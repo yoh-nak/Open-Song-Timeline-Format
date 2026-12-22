@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  稳定保证 **16** · 有限支持 **1** ([扩展记谱](#scope-notation-options)) · 预览版 **18** · 实验阶段 **14** · 参考示例 **7**
+**实现与提供情况**  稳定保证 **17** · 有限支持 **1** ([扩展记谱](#scope-notation-options)) · 预览版 **17** · 实验阶段 **14** · 参考示例 **7**
 
 **规划与缺口**  规划中 **1** ([音频时间变形渲染](#scope-warp-render)) · 暂不支持 **3** ([压缩 MXL 读取](#scope-mxl) / [MusicXML 导出](#scope-xml-export) / [按乐器分轨](#scope-stems))
 
@@ -77,7 +77,7 @@
 |---|---|---|
 | [乐曲与工程读写](../SCOPE.json)<a id="scope-score-io"></a> | **稳定保证** | TypeScript 和 Python。稳定承诺仅覆盖 SDK 1.0 规定的九项契约。 |
 | [Package C · 读取预检](../FEATURES.tsv)<a id="scope-native-package"></a> | **稳定保证** | ABI 1 核验原始文件和指定素材，返回经验证的乐谱摘要。 |
-| [Package C · 扩展报告](../SCOPE.json)<a id="scope-package-report"></a> | **预览版** | 读取报告中的操作状态及保留音频详情可能变化。 |
+| [Package C · 扩展报告](../SCOPE.json)<a id="scope-package-report"></a> | **稳定保证** | ABI 1 返回各操作的判断、已验证的外部素材与可解析的保留音频引用。播放需另行检查。 |
 | [OSTFP 读取（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **稳定保证** | C++17 只读源码契约适用于支持的 ZIP32 版本组合及 ASCII 路径。 |
 | [Rust · OSTFP 读取](../rust/README.md)<a id="scope-rust"></a> | **稳定保证** | 仅保证支持的版本组合、ASCII 路径和 ZIP32 只读源码接口。 |
 | [Rust · 二进制兼容性](../FEATURES.tsv)<a id="scope-rust-abi"></a> | **无保证** | Rust 源码契约不保证编译后二进制之间的 ABI 兼容。 |

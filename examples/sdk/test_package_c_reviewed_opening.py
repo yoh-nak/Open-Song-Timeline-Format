@@ -209,7 +209,24 @@ def main():
     matched = read(reviewed, (*original, pin, len(pin)))
     assert matched == expected
     assert matched["operations"]["readScore"]["status"] == "ready"
-    assert matched["operations"]["preview"]["status"] == "requires-check"
+    # Freeze only the public fields. Future additive keys can be ignored by clients.
+    handoffs = {
+        "read": "edition-companion-validation-required",
+        "edit": "edit-scope-and-dependencies-required",
+        "preview": "retained-audio-subjects-and-decoder-required",
+        "offlineRender": "render-invocation-and-resources-required",
+        "realTime": "runtime-abi-and-host-evidence-required",
+    }
+    for operation, reason in handoffs.items():
+        row = matched["operations"][operation]
+        assert (row["status"], row["reason"]) == ("requires-check", reason)
+    candidate, = matched["retainedAudioCandidates"]
+    required = {
+        "id": "retained-alternative", "deviceId": "fx", "graphId": "portable-alternative",
+        "assetId": "retained-audio", "assetStatus": "bound", "savedRegionIds": ["retained-region"],
+        "relationship": "unassessed", "issues": [],
+    }
+    assert {key: candidate[key] for key in required} == required
     with ZipFile(BytesIO(archive)) as project:
         manifest = json.loads(project.read("manifest.json"))
     index = next(index for index, row in enumerate(manifest["externalAssets"]) if row["id"] == "required-preset")
@@ -243,6 +260,9 @@ def main():
     }
     for case in ("missing", "mismatch", "stale", "damaged"):
         assert "verifiedExternalAssets" not in native[case], case
+        assert "retainedAudioCandidates" not in native[case], case
+        assert all(native[case]["operations"][operation]["status"] == "blocked"
+                   for operation in handoffs), case
     script_limits = OstfpLimits(max_archive_bytes=limit.archive, max_expanded_bytes=limit.expanded,
                                 max_members=limit.members)
     options = {"include_score_overview": True, "expected_archive_sha256": pin.decode("ascii")}

@@ -43,23 +43,23 @@
   },
   "package-report": {
     "area": "files",
-    "level": "preview",
+    "level": "stable",
     "target": "../SCOPE.json",
     "en": [
       "Package C · extended report",
-      "Operation status and retained audio details in opening reports may change."
+      "ABI 1 reports operation gates, verified external assets and saved retained-audio references when resolved. Playback requires its own checks."
     ],
     "ja": [
       "Package C・詳細レポート",
-      "読込前レポートに含まれる個別操作の可否や保持音声の詳細は変更される可能性があります。"
+      "ABI 1で操作ごとの可否、照合済み外部素材、確認できた代替音声の参照を返します。実際の再生は別途確認します。"
     ],
     "es": [
       "Package C · informe ampliado",
-      "El estado de operaciones y los detalles del audio conservado en el informe pueden cambiar."
+      "ABI 1 informa del estado de cada operación, los recursos externos verificados y las referencias de audio conservado que pudo resolver."
     ],
     "zh": [
       "Package C · 扩展报告",
-      "读取报告中的操作状态及保留音频详情可能变化。"
+      "ABI 1 返回各操作的判断、已验证的外部素材与可解析的保留音频引用。播放需另行检查。"
     ]
   },
   "native-package-languages": {

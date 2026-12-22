@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  安定保証 **16** · 限定対応 **1** ([和音・複声部などの記譜](#scope-notation-options)) · プレビュー **18** · 実験段階 **14** · 参照例 **7**
+**実装・提供状況**  安定保証 **17** · 限定対応 **1** ([和音・複声部などの記譜](#scope-notation-options)) · プレビュー **17** · 実験段階 **14** · 参照例 **7**
 
 **計画・未対応**  計画段階 **1** ([音声のワープ処理](#scope-warp-render)) · 未対応 **3** ([圧縮MXLの読込](#scope-mxl) / [MusicXML書出](#scope-xml-export) / [楽器別ステム分離](#scope-stems))
 
@@ -77,7 +77,7 @@
 |---|---|---|
 | [スコア・プロジェクト入出力](../SCOPE.json)<a id="scope-score-io"></a> | **安定保証** | TypeScript・Python。安定保証はSDK 1.0で定めた9項目の範囲に限ります。 |
 | [Package C・読込前検査](../FEATURES.tsv)<a id="scope-native-package"></a> | **安定保証** | ABI 1で原本と指定素材を照合し、検証済みのスコア概要を取得できます。 |
-| [Package C・詳細レポート](../SCOPE.json)<a id="scope-package-report"></a> | **プレビュー** | 読込前レポートに含まれる個別操作の可否や保持音声の詳細は変更される可能性があります。 |
+| [Package C・詳細レポート](../SCOPE.json)<a id="scope-package-report"></a> | **安定保証** | ABI 1で操作ごとの可否、照合済み外部素材、確認できた代替音声の参照を返します。実際の再生は別途確認します。 |
 | [OSTFP読込（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **安定保証** | C++17で対応する版の組合せのZIP32を検証し、スコアを読みます。ASCIIパスの読込専用ソース契約です。 |
 | [Rust・OSTFP読込](../rust/README.md)<a id="scope-rust"></a> | **安定保証** | 対応する版の組合せで、ASCIIパスのZIP32を読むソース互換性を保証します。 |
 | [Rust・バイナリ互換性](../FEATURES.tsv)<a id="scope-rust-abi"></a> | **保証なし** | Rustのソース互換契約は、ビルド済みバイナリ間のABI互換を保証しません。 |

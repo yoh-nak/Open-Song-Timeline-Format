@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+Package C detailed opening report	Native SDK	Package C ABI 1 opening and reviewed opening report v1	Windows x64	SDK 1.1.27 native CI and extended Windows replay; operation gates and saved audio references	Stable	SCOPE.json
 DSP rendering	SDK public API	renderPortableDspSerial / render_portable_dsp_serial	Windows x64	Offline Portable DSP 1.0.0 from reset, SDK 1.1.27 and development, 50 cases, no native ABI or real-time host	Stable	https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/serial-dsp/stable.md
 Native restore assessment	SDK public API	assessOstfpNativeRestore / assess_ostfp_native_restore	Windows x64	SDK 1.1.27 installed preflight replay; host restore separate	Stable	API_REFERENCE.md
 PCM evidence	SDK public API	verifyPackagedPcmAudit / verify_packaged_pcm_audit	Windows x64	SDK 1.1.27 installed audit and CLI replay; no listening assessment	Stable	API_REFERENCE.md

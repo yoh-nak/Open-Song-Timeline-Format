@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **16** · Soporte limitado **1** ([Notación ampliada](#scope-notation-options)) · Vista previa **18** · Experimental **14** · Ejemplo de referencia **7**
+**Implementación**  Contrato estable **17** · Soporte limitado **1** ([Notación ampliada](#scope-notation-options)) · Vista previa **17** · Experimental **14** · Ejemplo de referencia **7**
 
 **Planes y carencias**  Previsto **1** ([Renderizado de deformación temporal](#scope-warp-render)) · Sin soporte **3** ([Lectura de MXL comprimido](#scope-mxl) / [Exportación MusicXML](#scope-xml-export) / [Separación por instrumento](#scope-stems))
 
@@ -77,7 +77,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 |---|---|---|
 | [Entrada y salida de partituras y proyectos](../SCOPE.json)<a id="scope-score-io"></a> | **Contrato estable** | TypeScript y Python. La garantía solo cubre los nueve contratos del SDK 1.0. |
 | [Package C · comprobación previa](../FEATURES.tsv)<a id="scope-native-package"></a> | **Contrato estable** | La ABI 1 verifica el archivo y los recursos aportados y devuelve un resumen validado. |
-| [Package C · informe ampliado](../SCOPE.json)<a id="scope-package-report"></a> | **Vista previa** | El estado de operaciones y los detalles del audio conservado en el informe pueden cambiar. |
+| [Package C · informe ampliado](../SCOPE.json)<a id="scope-package-report"></a> | **Contrato estable** | ABI 1 informa del estado de cada operación, los recursos externos verificados y las referencias de audio conservado que pudo resolver. |
 | [Lectura OSTFP · C++](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **Contrato estable** | Contrato de lectura C++17 para pares ZIP32 compatibles y rutas ASCII. |
 | [Rust · lectura OSTFP](../rust/README.md)<a id="scope-rust"></a> | **Contrato estable** | Contrato de código de solo lectura para pares de versiones admitidos en ZIP32 con rutas ASCII. |
 | [Rust · compatibilidad binaria](../FEATURES.tsv)<a id="scope-rust-abi"></a> | **Sin garantía** | El contrato de código Rust no garantiza la ABI entre binarios. |

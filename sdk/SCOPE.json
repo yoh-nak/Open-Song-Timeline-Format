@@ -593,9 +593,48 @@
     ],
     "compatibility": "ABI 1 preserves the named signatures, structure layouts, status values, caller-owned buffer and refusal rules, the meaning of stable report fields and their documented types. JSON objects may add fields and diagnostics. Consumers must tolerate unknown fields and can inspect findings even when the return status is OK.",
     "scope": "Bounded control-thread reading of the supported stored OSTFP archives. Check original and local member identity, verify caller-selected external bytes, preflight opening and obtain the verified Score overview. Hosts retain the immutable original and supply any external bytes. Preflight does not open external URIs.",
-    "limits": "Full edition read and companion semantics, editing, audition, offline rendering, real-time execution, state restoration, other ZIP layouts and the C++ and Rust source contracts have separate scope. Other operation status and retained-audio details in opening reports remain preview.",
+    "limits": "Full edition read and companion semantics, editing, audition, offline rendering, real-time execution, state restoration, other ZIP layouts and the C++ and Rust source contracts have separate scope. See packageCOpeningReportStable for operation status and retained-audio report fields.",
     "evidence": "../docs/releases/receipts/SDK-1.1.27.json",
     "verification": "Installed and relocated C consumer in SDK 1.1.27 native-candidate CI on Windows x64, Ubuntu x86_64 and macOS arm64. Replayed missing, mismatched, recovered, stale and damaged input and output-buffer controls on Windows."
+  },
+  "packageCOpeningReportStable": {
+    "status": "stable",
+    "abiVersion": 1,
+    "reportVersion": 1,
+    "implementationBaseline": "sdk-v1.1.27",
+    "apis": [
+      "ostf_package_preflight_opening_v1",
+      "ostf_package_preflight_reviewed_opening_v1"
+    ],
+    "operationFields": [
+      "preserve",
+      "readScore",
+      "read",
+      "edit",
+      "preview",
+      "offlineRender",
+      "realTime"
+    ],
+    "operationContract": "Each operation carries status and reason. Only original preservation and bounded Score overview can be ready. Other operations may be blocked or require a separate check. The reviewed entry point requires the original archive pin and refuses a mismatch before inspecting member bytes.",
+    "externalAssetFields": [
+      "id",
+      "pointer",
+      "identity.byteLength",
+      "identity.sha256"
+    ],
+    "retainedAudioCandidateFields": [
+      "id",
+      "deviceId",
+      "graphId",
+      "assetId",
+      "assetStatus",
+      "savedRegionIds",
+      "relationship",
+      "issues"
+    ],
+    "candidateContract": "When present, the list describes saved bound candidates, with relationship unassessed. Omission means that a complete candidate inventory is unavailable at this stage. A listed asset still requires subject, membership and decoder checks before audition, as applicable.",
+    "compatibility": "Preserve the v1 field types, meanings and documented status/reason pairs for existing cases. Hosts support additive fields and reasons and assess findings before enabling an operation. The caller-owned buffer contract is unchanged.",
+    "evidence": "Published SDK 1.1.27 native CI for Windows x64, Ubuntu x86_64 and macOS arm64. Extended replay on Windows x64 matched C/Python/JavaScript, including independent operation gates and retained-audio candidate fields after supplied-asset recovery."
   },
   "nativeOstfpStableReading": {
     "status": "stable",

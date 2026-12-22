@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  Stable contract **16** · Limited support **1** ([Extended notation](#scope-notation-options)) · Preview **18** · Experimental **14** · Reference example **7**
+**Implementation**  Stable contract **17** · Limited support **1** ([Extended notation](#scope-notation-options)) · Preview **17** · Experimental **14** · Reference example **7**
 
 **Plans and gaps**  Planned **1** ([Audio warp rendering](#scope-warp-render)) · Unsupported **3** ([Compressed MXL input](#scope-mxl) / [MusicXML export](#scope-xml-export) / [Instrument stems](#scope-stems))
 
@@ -77,7 +77,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 |---|---|---|
 | [Score and project I/O](../SCOPE.json)<a id="scope-score-io"></a> | **Stable contract** | TypeScript and Python. Stability covers only the nine SDK 1.0 contracts. |
 | [Package C · preflight](../FEATURES.tsv)<a id="scope-native-package"></a> | **Stable contract** | ABI 1 verifies the archive, checks supplied assets and returns a verified score overview. |
-| [Package C · extended report](../SCOPE.json)<a id="scope-package-report"></a> | **Preview** | Operation status and retained audio details in opening reports may change. |
+| [Package C · extended report](../SCOPE.json)<a id="scope-package-report"></a> | **Stable contract** | ABI 1 reports operation gates, verified external assets and saved retained-audio references when resolved. Playback requires its own checks. |
 | [OSTFP reader · C++](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **Stable contract** | C++17 read-only source contract for supported ZIP32 edition pairs and ASCII paths. |
 | [Rust · OSTFP reader](../rust/README.md)<a id="scope-rust"></a> | **Stable contract** | Read-only source contract for ZIP32 packages with supported version pairs and ASCII paths. |
 | [Rust · binary compatibility](../FEATURES.tsv)<a id="scope-rust-abi"></a> | **No guarantee** | The Rust source contract gives no binary ABI guarantee. |

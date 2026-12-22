@@ -27792,5 +27792,13 @@
     "verified": "Windows x64, Node 24.19.0 and CPython 3.12.14. Published SDK 1.1.27 npm and wheel and develop source passed 159 cases each. No DAW or renderer.",
     "limits": "No new package or public signature. Optional features remain scoped. Full SDK distribution suite not run.",
     "next": "Run tools/check_sdk_distribution.mjs for the next SDK package candidate."
+  },
+  "packageCOpeningReportStable": {
+    "branch": "develop",
+    "status": "stable-package-c-opening-detailed-report",
+    "sourceBaseline": "sdk-v1.1.27",
+    "verification": "Windows x64 expanded the relocated Package C acceptance against SHA-verified public SDK Python wheel and npm assets. Covered per-operation reason pairs, matched retained-audio IDs and unassessed relationship, omission before asset recovery, stale archive and damaged package. Published native CI was checked on Windows, Linux and macOS; expanded assertions ran locally on Windows.",
+    "limits": "Opening preflight and saved references. Companion semantics, retained-audio subjects, decoding and real-time execution remain host checks.",
+    "next": "Replay the expanded assertions in subsequent native-candidate CI."
   }
 }
