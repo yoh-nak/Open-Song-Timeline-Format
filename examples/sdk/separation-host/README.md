@@ -332,3 +332,79 @@ se guarda un proyecto de DAW.
 单独提供源 WAV、时间线起始帧和可选的音高引导文件。两条音轨均通过验证后才一起替换，
 失败时保留原有音轨。读取时使用绝对帧位置。编辑时调用 cancel，结束时调用 close。
 示例仅使用临时副本，不写入实际 DAW 工程。
+
+<a id="session"></a>
+## Save and reopen · separation-host/5
+
+[track_session.py](track_session.py) · [check_track_session.py](check_track_session.py) · [Pair placement](#import)
+
+Use the folders created in [WAV delivery](#wav). The save and open commands
+use the Python standard library and this repository. Only the test needs the
+installed separation library. Select a new destination each time.
+
+~~~sh
+python examples/sdk/separation-host/track_session.py save input.wav attacks components-session --origin 96000
+python examples/sdk/separation-host/track_session.py save input.wav notes notes-session --origin 0 --guide guide.json
+python examples/sdk/separation-host/track_session.py open notes-session
+python examples/sdk/separation-host/check_track_session.py LIBRARY
+~~~
+
+~~~text
+Timeline.commit → save_session(timeline, destination) → new folder
+    session.json       format, integer origin and JSON digests
+    source.wav         original PCM16 WAV bytes
+    result.json        unchanged placement, roles, scale and audio digests
+    guide.json         original guide bytes when pitch-guided
+    two role WAVs      harmonic + percussive / pitched-target + residual
+folder → open_session(folder) → verified Timeline → Track.read(origin, frames)
+~~~
+
+The host retains the source snapshot until replacement or close. Save copies
+the last committed pair, including unknown result metadata. It never follows
+the original input paths. Move the whole folder to relocate it. The host checks
+the JSON digests, WAV hashes, sample clocks and reconstruction on reopen.
+Serialize saves and edits, and control the output directory exclusively.
+Files are staged beside the destination and renamed together. File errors or
+invalid content raise exceptions. Always close the timeline when finished.
+
+~~~python
+from track_session import open_session, save_session
+candidate = open_session(folder)  # keep the existing session if validation fails
+try:
+    first, second = candidate.tracks
+    first_frame = first.read(first.start, 1)
+    save_session(candidate, new_folder)
+finally:
+    candidate.close()
+~~~
+
+The local separation-host-session/1 folder holds one pair. It includes the
+original recording. Check permission before sharing. Allow disk space for the
+three WAVs in temporary storage and again in the destination. No crash recovery,
+authenticity guarantee, OSTFP serialization or DAW project write is implied.
+
+### 日本語
+
+[WAVの書き出し](#wav)で作ったフォルダーを上の save に指定します。
+新しい保存先には元の録音も含まれるため、共有前に利用条件を確認してください。
+音高指定時は元のガイドも含めます。フォルダーごと移動すれば、元の場所や分離用DLLに
+依存せず open で復元できます。復元時はファイルのハッシュ、フレーム位置、再合成を
+再確認します。検証後にだけ使用中のセッションと入れ替え、不要になったら close を呼びます。
+
+配置済みの1組を保存する参照例です。既存の保存先には上書きしません。保存時は
+一時領域と保存先のそれぞれにWAV 3本分と管理領域を確保してください。停電復旧や
+真正性の保証、OSTFPや実DAWのプロジェクトへの保存は対象外です。
+
+### Español
+
+Use save con una carpeta nueva y mueva la carpeta completa. Incluye la grabación
+original, ambas pistas y la guía cuando corresponda. open verifica los archivos
+antes de devolver la sesión. Mantenga la sesión anterior hasta que termine la
+validación. Cierre la sesión con close. El ejemplo guarda un solo par y no
+escribe un proyecto de DAW ni OSTFP.
+
+### 简体中文
+
+用 save 保存到新目录，移动时请保留整个目录。目录中包含原始录音、两条音轨和可选的
+音高引导文件。open 验证文件后才返回会话。验证成功前保留当前会话，用完后调用 close。
+此示例仅保存一对音轨，不写入实际 DAW 工程或 OSTFP。

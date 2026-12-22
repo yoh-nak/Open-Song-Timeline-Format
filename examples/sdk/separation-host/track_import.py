@@ -73,12 +73,14 @@ class Timeline:
         self.origin = origin
         self.guide_path = guide_path
         self.tracks = ()
+        self.snapshot = None
         self._ticket = None
         self._storage = ExitStack()
 
     def close(self):
         self._ticket = None
         self.tracks = ()
+        self.snapshot = None
         self._storage.close()
 
     def begin(self):
@@ -104,6 +106,7 @@ class Timeline:
                 "Source or guide changed")
         old = self._storage
         self._storage = pending.take()
+        self.snapshot = pending.snapshot
         self.tracks = pending.tracks
         self._ticket = None
         old.close()
@@ -125,6 +128,7 @@ class Pending:
         self.request = request
         self.ready = False
         self.tracks = ()
+        self.snapshot = None
 
     def take(self):
         require(self.ready, "Closed request")
@@ -144,7 +148,9 @@ def prepare(request, folder):
     """Worker step. Copy verified audio into private, seekable temporary files."""
     pending = Pending(request)
     try:
-        pending.tracks, pending.source_hash, pending.guide_hash = verify(request, folder, pending.files)
+        pending.tracks, pending.snapshot = verify(request, folder, pending.files)
+        pending.source_hash = pending.snapshot.source_hash
+        pending.guide_hash = pending.snapshot.guide_hash
         pending.ready = True
         return pending
     except BaseException:
@@ -152,9 +158,18 @@ def prepare(request, folder):
         raise
 
 
+@dataclass(frozen=True)
+class Snapshot:
+    source: object
+    source_hash: str
+    manifest: bytes
+    guide: bytes | None
+    guide_hash: str | None
+
+
 def verify(request, folder, files):
     source = request.paths[0]
-    guide = guide_hash = None
+    guide = guide_hash = raw = None
     if len(request.paths) == 2:
         raw = request.paths[1].read_bytes()
         guide_hash = hashlib.sha256(raw).hexdigest()
@@ -162,7 +177,8 @@ def verify(request, folder, files):
         require(isinstance(guide, list), "Missing guide")
     manifest = folder / "result.json"
     require(manifest.is_file() and not manifest.is_symlink(), "Invalid manifest")
-    meta = json.loads(manifest.read_bytes(), object_pairs_hook=unique)
+    manifest_bytes = manifest.read_bytes()
+    meta = json.loads(manifest_bytes, object_pairs_hook=unique)
     require(isinstance(meta, dict) and meta.get("format") == "separation-result/1"
             and meta.get("frame_mapping") == "identity", "Unknown result")
     key = tuple(meta.get(k) for k in ("capability", "method", "method_version"))
@@ -180,7 +196,7 @@ def verify(request, folder, files):
     require(isinstance(outputs, list) and len(outputs) == 2, "Expected a pair")
     tracks = []
     with ExitStack() as readers:
-        snapshot = readers.enter_context(tempfile.TemporaryFile())
+        snapshot = files.enter_context(tempfile.TemporaryFile())
         require(digest(source, snapshot) == meta.get("input_sha256"), "Wrong source")
         snapshot.seek(0)
         original = readers.enter_context(wave.open(snapshot, "rb"))
@@ -224,7 +240,7 @@ def verify(request, folder, files):
             require(all(abs(x / 32768 - (y + z) / scale) <= 1 / scale + 1e-7
                         for x, y, z in zip(dry, a, b)), "Pair does not reconstruct input")
         require(scale == 32768 or peak == 32767, "Unexpected normalization")
-    return tuple(tracks), meta["input_sha256"], guide_hash
+    return tuple(tracks), Snapshot(snapshot, meta["input_sha256"], manifest_bytes, raw, guide_hash)
 
 
 if __name__ == "__main__":
