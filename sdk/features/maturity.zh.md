@@ -176,7 +176,7 @@
 | [音高引导提取](analysis.zh.md#attacks)<a id="scope-guided"></a> | **预览版** | pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。 |
 | [分平面音频分离](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **预览版** | 原生离线处理按通道使用缓冲区，需暂存完整结果。 |
 | [分块分离与会话恢复](analysis.zh.md#separation-blocks)<a id="scope-separation-host"></a> | **参考示例** | Python 宿主验证 8 kHz 分块，两种方法在 48 kHz 单声道及立体声下移动、重开并重存的 WAV 完全一致。 每个文件夹限一组。 |
-| [起音分析](analysis.zh.md#analysis)<a id="scope-onsets"></a> | **实验阶段** | 离线单声道起音分析、弱峰筛选与误检分类。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [起音分析](analysis.zh.md#analysis)<a id="scope-onsets"></a> | **实验阶段** | 离线单声道起音检测、弱峰筛选与谐波诊断。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [按乐器分轨](../source-separation/README.md)<a id="scope-stems"></a> | **暂不支持** | instrument-stems 暂无合格方法。 |
 
 <a id="area-tools"></a>

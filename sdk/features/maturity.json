@@ -1349,19 +1349,19 @@
     "target": "analysis{lang}.md#analysis",
     "en": [
       "Onset analysis",
-      "Offline mono onset analysis, weak peak filtering and false positive attribution. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "Offline mono onset detection, weak peak selection and harmonic diagnostics. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "ja": [
       "発音時刻の解析",
-      "モノラル音声のオフライン発音解析、弱い候補の選別と誤検出の分類。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "モノラルのオフライン発音解析、弱い候補の選別と倍音の診断。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "es": [
       "Análisis de ataques",
-      "Análisis mono sin conexión, filtrado de picos débiles y clasificación de falsos positivos. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "Detección mono sin conexión, selección de picos débiles y diagnóstico armónico. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "zh": [
       "起音分析",
-      "离线单声道起音分析、弱峰筛选与误检分类。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "离线单声道起音检测、弱峰筛选与谐波诊断。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ]
   },
   "stems": {

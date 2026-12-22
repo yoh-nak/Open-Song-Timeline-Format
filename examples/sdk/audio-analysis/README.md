@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[Harmonic changes / 倍音の変化 / Cambios armónicos / 谐波变化](string-harmonics.md)
+
 [False positives / 誤検出の内訳 / Falsos positivos / 误检分类](string-audit.md)
 
 [Skipping weak peaks / 弱い候補の見送り / Omitir picos débiles / 跳过弱峰](string-gate.md)
