@@ -118,6 +118,53 @@ int main() {
     }
     wav.close();
     CHECK(wav && k==100);
+    auto state=static_cast<const clap_plugin_state_t*>(p->get_extension(p,CLAP_EXT_STATE));
+    CHECK(state);
+    q.items.clear();
+    for (int c=0;c<16;c++) {
+        q.add(0,192+c,c%4);
+        q.add(0,176+c,7,110-c);
+        q.add(0,176+c,10,4+c*8);
+        q.add(0,176+c,11,120-c);
+        q.add(0,176+c,74,30+c*5);
+        q.add(0,176+c,72,10+c*7);
+    }
+    q.add(1,0xbf,64,127);
+    q.add(2,0xef,0,0);
+    q.add(3,0x9f,48,100);
+    b.frames_count=64; // save while ramps and a note are active
+    CHECK(p->process(p,&b)==CLAP_PROCESS_CONTINUE);
+    std::ofstream file("setup.bin",std::ios::binary);
+    clap_ostream_t stream{&file,[](const clap_ostream_t *s,const void *data,uint64_t n)->int64_t {
+        auto &out=*static_cast<std::ofstream*>(s->ctx);
+        auto size=std::min<uint64_t>(n,7);
+        out.write(static_cast<const char*>(data),size);
+        return out ? int64_t(size) : -1;
+    }};
+    CHECK(state->save(p,&stream));
+    file.close();
+    CHECK(file);
+    p->reset(p);
+    q.items.clear();
+    std::ofstream midi("recall.events");
+    for (int c=0;c<16;++c) {
+        unsigned at=127*c;
+        q.add(at,144+c,48+c,90);
+        midi<<at<<" "<<144+c<<" "<<48+c<<" 90\n";
+    }
+    for (int c=0;c<16;++c) {
+        unsigned at=2048+63*c;
+        q.add(at,128+c,48+c);
+        midi<<at<<" "<<128+c<<" "<<48+c<<" 0\n";
+    }
+    midi.close();
+    CHECK(midi);
+    b.frames_count=8192;
+    CHECK(p->process(p,&b)==CLAP_PROCESS_CONTINUE);
+    std::ofstream pcm("recall.f32",std::ios::binary);
+    for (auto channel:channels) pcm.write(reinterpret_cast<char*>(channel),8192*sizeof(float));
+    pcm.close();
+    CHECK(pcm);
     p->stop_processing(p);
     p->deactivate(p);
     p->destroy(p);
