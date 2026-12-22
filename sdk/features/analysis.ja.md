@@ -49,8 +49,8 @@
 <a id="separation-blocks"></a>
 ## separation-host/2
 
-長い録音をブロック単位で分離します。
+長尺音源を分割処理し、保存した2トラックを同じ位置に配置します。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64、rc.4のブロック処理例。8 kHzでモノラル180秒・ステレオ90秒に各37フレームを加えて検証。一時ファイルを使うオフライン処理です。 Windows x64、Python 3.12.14、rc.4でWAV保存を検証。12条件で2本のPCM16 WAVが一括処理と一致。失敗時の破棄8件。DAWへの取り込みは未検証。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) |
+| Windows x64、rc.4、Python 3.12.14。8 kHzでモノラル180秒・ステレオ90秒を分割処理。WAV比較12件、失敗時の破棄8件。両方式で48 kHzの70,037フレームをモノラル・ステレオで一括配置。参照ホスト内のみ。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) |

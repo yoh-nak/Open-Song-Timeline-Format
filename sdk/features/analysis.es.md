@@ -49,8 +49,8 @@ Descarta resultados obsoletos al editar o reabrir.
 <a id="separation-blocks"></a>
 ## separation-host/2
 
-Separa grabaciones largas por bloques.
+Separa grabaciones por bloques y coloca juntas las dos pistas guardadas.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Ejemplo por bloques con rc.4 en Windows x64. A 8 kHz, 180 s mono y 90 s estéreo más 37 fotogramas. Archivos temporales sin conexión. Windows x64, Python 3.12.14 y rc.4. Dos WAV PCM16 idénticos al proceso completo en 12 pruebas y ocho casos de descarte. Sin importación a DAW. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) |
+| Windows x64, rc.4, Python 3.12.14. Bloques a 8 kHz, 180 s mono y 90 s estéreo. 12 comparaciones WAV y 8 descartes. Ambos métodos colocaron 70 037 fotogramas a 48 kHz en mono y estéreo. Sesión temporal sin DAW. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) |

@@ -1470,7 +1470,9 @@
     "blockChecks": "Windows x64 installed public rc.4 DLL, Clang 23.1.6 Ninja Release. CTest 3/3. 8 kHz synthetic 1440037 mono and 720037 stereo frames. Largest read 69859 frames. Peak reconstruction error 2.98023e-8. 48 kHz mono/stereo sample parity, cancellation, stale completion, I/O exceptions, missing temp storage and cleanup verified.",
     "wavHost": "separation-host/3 in examples/sdk/separation-host/wav_host.py. Repository example using installed rc.4 callback ABI. PCM16 WAV snapshot, two scaled tracks and separation-result/1 with input_sha256. No change to distributed library.",
     "wavChecks": "Windows x64 Python 3.12.14 check_wav_host.py --takes: matched whole-clip WAV bytes or SHA-256 in 4 generated 48 kHz renders and 8 renders of 4 pinned 44.1 kHz singing takes. Eight rollback cases. Peak generated reconstruction error 3.141e-5 after PCM16.",
-    "next": "Validate track folder ingestion and reject stale or damaged files before project insertion. DAW and VST3 untested."
+    "trackImport": "separation-host/4. examples/sdk/separation-host/track_import.py loads the two separation-host/3 PCM16 outputs into private snapshots at the independently supplied position. Repository example only.",
+    "importChecks": "Windows x64 Python 3.12.14, installed rc.4. check_track_import.py exercised HPSS and pitch-comb, mono and stereo, 70037 generated frames at 48 kHz from frame 18014398509482021. Checked every frame, stale selection, wrong guide, missing integrity, clock and role errors, replacement with updated hash, cancellation and rollback.",
+    "next": "Test persistence and reopen of committed track pairs. No real DAW, VST3 or native project import verified."
   },
   "singingStoredHost": {
     "branch": "develop",
