@@ -1,4 +1,13 @@
 {
+  "interleavedDelayHost": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "10a24e5118af44c61f83b06725cd5abbb4037520",
+    "source": "examples/sdk/effects-host/ping_insert.c",
+    "contract": "examples/sdk/effects-host/C-INSERT.md",
+    "verified": "Portable DSP 2026.12.20-rc.5 C ABI 1, Windows x64, CTest 3/3 at 44.1/48 kHz, static direct-call audit with 3 negative controls. Muted interleaved WASAPI MMCSS Audio 48 kHz, 30 s, 3000 packets, 810000 events, exact PCM, peak 281.6 us, no block or padding overruns or empty queues.",
+    "limits": "Reference C99 host only. No SDK export, DAW certification or deadline guarantee.",
+    "next": "python examples/sdk/effects-host/check_dense.py examples/sdk/effects-host/ping-interleaved.csv"
+  },
   "pitchCurveSlide": {
     "branch": "develop",
     "verifiedSource": "ac3fb70d9cfd224df7f8d709c8f25b66a087f31c",
