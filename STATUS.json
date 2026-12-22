@@ -1,4 +1,13 @@
 {
+  "portableDspCInsert": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "1c269fde57d12692a814febed54b5dce21b065e9",
+    "source": "examples/sdk/effects-host/C-INSERT.md",
+    "dependency": "Installed Portable DSP 2026.12.20-rc.5 C ABI 1 DLL",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6. Both CTest cases passed. Offline 44.1/48 kHz. Muted WASAPI 48 kHz stereo, 482 direct and 488 CMake submissions, 240-960 frames. Wet automation and stopped seek PCM matched. No observed block overruns, empty queues or padding overruns. Clang -O2 direct-call audit of ping_process, 6 definitions, 3 negative controls. Four-language catalog checks and 3 tests passed.",
+    "limits": "Reference host only. Fixed feedback, interleaved stereo. Static call audit does not instrument the loaded DLL. No real DAW, audible output, drain or hard deadline claim. No SDK export or release changes.",
+    "next": "ctest --test-dir build --output-on-failure then verify planar host buffers against the same stereo reference."
+  },
   "singingMorningGates": {
     "branch": "develop",
     "verifiedSource": "5bfc4dd553d3505c785d632b5949c55cf40cbcf2",
