@@ -176,8 +176,8 @@
       "distribution": "develop only, Python CLI",
       "import": "ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf",
       "export": "ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml",
-      "scope": "One part, 1–2 voices, single staff or two-staff piano, exact 480 PPQ. Normalize supported defaults and compare the regenerated XML tree before saving.",
-      "limitations": "No general round trip, MXL, lyrics, repeats, arbitrary layout, multiple parts or external host guarantee.",
+      "scope": "1–8 aligned parts, 1–2 voices each, single staff or two-staff piano, exact 480 PPQ. Normalize supported defaults and compare the regenerated XML tree before saving.",
+      "limitations": "No general round trip, MXL, lyrics, repeats, arbitrary layout, independent part clocks or external host guarantee.",
       "verification": "sdk/python/tests/test_musicxml_export.py",
       "guide": "examples/sdk/musicxml-playback/roundtrip.md"
     },
@@ -218,7 +218,7 @@
       "status": "scoped",
       "distribution": "develop only, Python CLI",
       "command": "ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml",
-      "input": "Core 6.0.0 SDK melody or piano profile, 1-2 staves, 1-2 voices, 480 PPQ, 1-64 measures, up to 1 MiB",
+      "input": "Core 6.0.0 SDK melody or piano profile, 1-8 aligned parts, 1-2 staves and 1-2 voices per part, 480 PPQ, 1-64 measures, up to 1 MiB",
       "output": "UTF-8 MusicXML 4.0 score-partwise",
       "compatibility": "Preserve command, version 1 report fields, no-overwrite behavior, pitches, gates, voices, supported notation, initial tempo and meters. Reject unrepresented score content.",
       "verification": "sdk/python/tests/test_musicxml_export.py",
@@ -628,6 +628,18 @@
     "limits": "Full edition read and companion semantics, editing, audition, offline rendering, real-time execution, state restoration, other ZIP layouts and the C++ and Rust source contracts have separate scope. See packageCOpeningReportStable for operation status and retained-audio report fields.",
     "evidence": "../docs/releases/receipts/SDK-1.1.27.json",
     "verification": "Installed and relocated C consumer in SDK 1.1.27 native-candidate CI on Windows x64, Ubuntu x86_64 and macOS arm64. Replayed missing, mismatched, recovered, stale and damaged input and output-buffer controls on Windows."
+  },
+  "rustScoreCAbiReference": {
+    "status": "preview-reference-windows-x64-verified",
+    "purpose": "Read the title of a standalone Core score using a Rust-produced replacement library.",
+    "abiVersion": 1,
+    "exports": [
+      "ostf_rust_score_abi_version",
+      "ostf_rust_score_title_v1"
+    ],
+    "header": "rust/score-c-abi/ostf_rust_score.h",
+    "limits": "Trusted DLL, bounded Core inspection, fixed-width C arguments and caller-owned bytes. No Rust types or ownership cross the boundary. The Rust compiler ABI remains outside the compatibility scope.",
+    "evidence": "Windows x64 Rust 1.85.1, one independent executable and two Rust DLL builds using default and increased optimization. UTF-8 title, exact query size, short buffer, invalid input, resource limit and overlapping spans tested."
   },
   "rustPackageCBinaryCompatibility": {
     "status": "stable-package-c-abi-path",

@@ -42,6 +42,76 @@ class SimulatedReverb:
         return {"status": "applied", "value": self.value}
 
 
+class LiveReplacementTest(unittest.TestCase):
+    def setUp(self):
+        self.old, self.other, self.new = SimulatedReverb(), SimulatedReverb(), SimulatedReverb()
+        self.devices = {"lead": self.old, "backing": self.other}
+        self.session = ReferencePluginSession("mix", self.devices, lambda _: True, lambda *_: True)
+        self.client = ReferenceParameterClient(self.session, lambda _: True, lambda *_args: _args[-1] == "wet",
+                                               lambda *_: True)
+        self.addCleanup(self.client.close)
+        self.source = make_typed_request(self.client.read_catalog("lead"), 25)
+
+    def swap(self, revision=1):
+        return self.session.replace_live_instance("lead", self.old, self.new, expected_revision=revision)
+
+    def test_reject_stale_alias_and_broken_device_without_losing_undo(self):
+        self.assertEqual(self.client.apply_change("lead", self.source, request_id="one")["revision"], 2)
+        self.assertEqual(self.swap()["status"], "stale")
+        for expected, device, status in [(self.other, self.new, "stale"), (self.old, self.other, "already-attached"),
+                                         (self.old, self.old, "already-attached")]:
+            self.assertEqual(self.session.replace_live_instance("lead", expected, device,
+                                                                expected_revision=2)["status"], status)
+        self.new.snapshot = Mock(side_effect=OSError("worker failed"))
+        self.assertEqual(self.swap(2)["status"], "unavailable")
+        self.assertEqual(self.client.read_catalog("lead")["projectRevision"], 2)
+        self.assertEqual(self.client.undo_change("lead")["revision"], 3)
+        self.assertEqual(self.old.value, 35)
+
+    def test_replacement_during_confirmation_invalidates_pending_apply(self):
+        def confirm(*_):
+            self.assertEqual(self.swap(), {"status": "replaced", "revision": 2})
+            return True
+        self.client._confirm = confirm
+        self.assertEqual(self.client.apply_change("lead", self.source), {"status": "denied"})
+        self.assertIsNone(self.client.read_catalog("lead"))
+        self.assertEqual(self.client.read_catalog("backing")["projectRevision"], 2)
+        self.assertEqual((self.old.value, self.new.value), (35, 35))
+
+    def test_invalid_catalog_never_replaces_working_device(self):
+        self.new.controls["catalogRevision"] = False
+        self.assertEqual(self.swap(), {"status": "unavailable"})
+        self.assertEqual(self.client.apply_change("lead", self.source)["revision"], 2)
+        self.assertEqual((self.old.value, self.new.value), (25, 35))
+
+    def test_edit_during_candidate_snapshot_cancels_replacement(self):
+        snapshot = self.new.snapshot
+
+        def concurrent_edit():
+            self.assertEqual(self.client.apply_change("lead", self.source)["revision"], 2)
+            return snapshot()
+
+        self.new.snapshot = concurrent_edit
+        self.assertEqual(self.swap(), {"status": "stale"})
+        self.assertEqual((self.old.value, self.new.value), (25, 35))
+        self.assertEqual(self.client.undo_change("lead")["revision"], 3)
+        self.assertEqual(self.old.value, 35)
+
+    def test_no_reentry_from_native_write(self):
+        def callback():
+            self.assertEqual(self.swap(), {"status": "busy"})
+        self.assertEqual(self.client.apply_change("lead", self.source, before_write=callback)["revision"], 2)
+        self.assertEqual((self.old.value, self.new.value), (25, 35))
+        self.assertEqual(self.swap(2)["status"], "replaced")
+        self.assertEqual(self.client.undo_change("lead"), {"status": "denied"})
+
+    def test_saved_and_layout_owners_keep_control(self):
+        for options in (dict(reconcile_checkpoint=lambda _: None), dict(capture_inventory_layout=lambda: None)):
+            session = ReferencePluginSession("mix", self.devices, lambda _: True, lambda *_: True, **options)
+            self.assertEqual(session.replace_live_instance("lead", self.old, self.new, expected_revision=1),
+                             {"status": "unsupported"})
+
+
 class ParameterReferenceTest(unittest.TestCase):
     def test_pipe_disconnect_is_checked_before_dispatch_and_at_native_write(self):
         for when in ("buffered-request", "during-confirmation"):

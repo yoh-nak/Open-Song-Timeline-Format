@@ -21,6 +21,10 @@ def partials(samples, center):
     if left < 0 or left+SIZE > len(samples):
         raise ValueError("Incomplete FFT context")
     bins = [math.expm1(x) for x in spectrum(samples, left)]
+    return supported_partials(bins, SIZE, 180)
+
+
+def supported_partials(bins, size, low_hz):
     i = max(range(len(bins)), key=bins.__getitem__)
     if i == 0 or i == len(bins)-1 or bins[i] < 1e-5:
         return None
@@ -30,8 +34,8 @@ def partials(samples, center):
     # Interpolate the log magnitude of the Hann peak.
     l, r = math.log(max(a/b, 1e-12)), math.log(max(c/b, 1e-12))
     position = i+1+0.5*(l-r)/(l+r)
-    hz = position*RATE/SIZE
-    if not 180 <= hz <= 1500:
+    hz = position*RATE/size
+    if not low_hz <= hz <= 1500:
         return None
     supported = []
     for multiple in range(2, 6):

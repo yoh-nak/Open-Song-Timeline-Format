@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide) · Experimental MusicXML interchange for one part including piano grand staff.
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide) · Experimental · Python CLI. 1–8 aligned parts, each with one staff or piano and 1–2 voices. Tested flute and piano and eight parts with ties, tuplets and meter changes. No lyrics or repeats.
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide) · Experimental exchange with SVP, VSQX, VPR, USTX and DAWproject. The Python example reopened 24 notes across three tracks. No editor verification.
 
@@ -20,6 +20,8 @@
 [separation-host/5](../../../../examples/sdk/separation-host/README.md#session) · Windows x64 Python 3.12.14. Four committed pairs survived relocation, reopen and resave with exact WAVs. One reference session, no DAW or OSTFP.
 
 [separation-host/6](../../../../examples/sdk/separation-host/README.md#set) · Windows x64 rc.4, Python 3.12.14. 8 kHz mono/stereo blocks, 12 WAV comparisons and 8 rollback cases. Both methods placed and reopened 70,037 frames at 48 kHz. Three placements, six tracks, exact overlapping reads and rejection of a damaged pair. One rate, no DAW or OSTFP.
+
+[separation-host/7](../../../../examples/sdk/separation-host/README.md#remix) · Windows x64 rc.4, Python 3.12.14. Offline stereo float32 WAV with per-track gain and mute. All 70,140 frames matched at block sizes 257 and 4093. Failed reads left no output.
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
@@ -1100,6 +1102,8 @@ The audio-analysis example compares four weak peak rankings on string passages w
 The audio-analysis example compares equal counts of weak peaks at three minimum distances from retained string onsets.
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
+
+The offline onset-string-windows/1 example retained 32 complete sets of dominant peaks and recovered 27 of 45 with a 60 Hz floor and a longer fallback window. This measures coverage only.
 
 The offline onset-string-harmonics/1 example found incomplete dominant peaks for 45 of 77 additions and no shared harmonic order for 12 more. Two of three continuous candidates matched annotated starts. No veto was applied.
 

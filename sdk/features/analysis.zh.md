@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · Python 3.12.14 · 44.1 kHz 单声道离线。钢琴13段录音26个片段，四种乐器8段16个片段，弦乐4段20个片段。另24个片段中，20 ms容差下新增61次误检，其中44次在持续音内。77个新增候选中57个谐波证据不足。未测DAW，无自动编辑。 | [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再发音分析](../../examples/sdk/audio-analysis/string-misses.md) · [弱峰筛选](../../examples/sdk/audio-analysis/string-ranking.md) · [峰值间隔](../../examples/sdk/audio-analysis/string-spacing.md) · [跳过弱峰](../../examples/sdk/audio-analysis/string-gate.md) · [误检分类](../../examples/sdk/audio-analysis/string-audit.md) · [谐波变化](../../examples/sdk/audio-analysis/string-harmonics.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| Windows x64 · Python 3.12.14 · 44.1 kHz 单声道离线。钢琴13段录音26个片段，四种乐器8段16个片段，弦乐4段20个片段。另24个片段中，60 Hz下限配合1024→2048帧窗保留原32个完整候选并补齐45个中的27个。未测DAW，无自动编辑。 | [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再发音分析](../../examples/sdk/audio-analysis/string-misses.md) · [弱峰筛选](../../examples/sdk/audio-analysis/string-ranking.md) · [峰值间隔](../../examples/sdk/audio-analysis/string-spacing.md) · [跳过弱峰](../../examples/sdk/audio-analysis/string-gate.md) · [误检分类](../../examples/sdk/audio-analysis/string-audit.md) · [谐波变化](../../examples/sdk/audio-analysis/string-harmonics.md) · [分析窗比较](../../examples/sdk/audio-analysis/string-windows.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 
 <a id="attacks"></a>
 ## pitch-comb
@@ -53,4 +53,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64、rc.4、Python 3.12.14。8 kHz 分块处理，12 次 WAV 对比和 8 次回滚。两种方法均在 48 kHz 下放置并恢复 70,037 帧。三组六轨的重叠部分逐样本一致，损坏的音轨组被拒绝。仅限相同采样率，不涉及 DAW 或 OSTFP。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) |
+| Windows x64 rc.4 Python 3.12.14。8 kHz 下12次 WAV 比较、8次回滚。两种方法均恢复48 kHz 的70,037帧，三组重叠一致，拒绝损坏文件。增益与静音混合的立体声 float32 WAV 以257和4093帧分块，全70,140帧一致。失败无输出。单采样率，不含 DAW 或 OSTFP。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) · [separation-host/7](../../examples/sdk/separation-host/README.md#remix) |

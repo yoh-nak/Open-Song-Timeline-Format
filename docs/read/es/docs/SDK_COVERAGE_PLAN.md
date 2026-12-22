@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · Intercambio MusicXML experimental para una parte, incluido el piano en dos pentagramas.
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · Experimental · CLI Python. De 1 a 8 partes sincronizadas, una o dos voces por parte. Probados flauta y piano y ocho partes con ligaduras, grupos especiales y cambios de compás. Sin letra ni repeticiones.
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.es) · Intercambio experimental con SVP, VSQX, VPR, USTX y DAWproject. El ejemplo Python verificó 24 notas en tres pistas. Sin pruebas en editores.
 
@@ -20,6 +20,8 @@
 [separation-host/5](../../../../examples/sdk/separation-host/README.md#session) · Windows x64, Python 3.12.14. Cuatro pares conservaron los WAV al mover, reabrir y guardar. Una sesión de referencia, sin DAW ni OSTFP.
 
 [separation-host/6](../../../../examples/sdk/separation-host/README.md#set) · Windows x64, rc.4, Python 3.12.14. Bloques a 8 kHz, 12 comparaciones WAV y 8 descartes. Ambos métodos recuperaron 70 037 fotogramas a 48 kHz. Tres pares y seis pistas, lectura exacta en solapamientos y rechazo de un par dañado. Una frecuencia, sin DAW ni OSTFP.
+
+[separation-host/7](../../../../examples/sdk/separation-host/README.md#remix) · Windows x64 rc.4, Python 3.12.14. Mezcla estéreo WAV float32 sin conexión con nivel y silencio por pista. Coincidieron los 70 140 fotogramas con bloques de 257 y 4093. Un fallo de lectura no dejó salida.
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
@@ -1100,6 +1102,8 @@ El ejemplo audio-analysis compara cuatro métodos de selección de picos débile
 El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres distancias mínimas de los ataques de cuerda conservados.
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
+
+El ejemplo sin conexión onset-string-windows/1 conservó 32 conjuntos completos y recuperó 27 de 45 con un mínimo de 60 Hz y una ventana larga de respaldo. Solo mide cobertura.
 
 En el ejemplo sin conexión onset-string-harmonics/1, 45 de 77 candidatos no tenían picos dominantes completos y otros 12 carecían de orden armónico común. Dos de los tres casos continuos coincidieron con ataques. No se aplicó veto.
 

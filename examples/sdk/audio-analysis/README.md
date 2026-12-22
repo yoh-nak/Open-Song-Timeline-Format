@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[Window comparison / 解析窓の比較 / Comparación de ventanas / 分析窗比较](string-windows.md)
+
 [Harmonic changes / 倍音の変化 / Cambios armónicos / 谐波变化](string-harmonics.md)
 
 [False positives / 誤検出の内訳 / Falsos positivos / 误检分类](string-audit.md)

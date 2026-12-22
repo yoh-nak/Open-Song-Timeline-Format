@@ -487,3 +487,52 @@ conjunto antes de cerrar el anterior. No se escribe un proyecto DAW ni OSTFP.
 起点。read 只返回与指定区间重叠的部分，不混音。offset 是相对读取窗口起点的帧数。
 每次放置都保存源音频及两路输出。请使用新目录，成功打开新集合后再关闭旧集合。
 不写入实际 DAW 工程或 OSTFP。
+
+<a id="remix"></a>
+## separation-host/7 · Offline mix / 再ミックス / Mezcla / 混音
+
+[remix.py](remix.py) · [check_remix.py](check_remix.py) · [TrackSet](#set)
+
+```sh
+python examples/sdk/separation-host/remix.py song-set mix.wav 0 80037 --gain A harmonic 0.5 --mute A percussive
+python examples/sdk/separation-host/check_remix.py LIBRARY
+```
+
+```text
+A harmonic   × 0.5 ─┬─ L + B pitched-target L + B residual L → mix.wav L
+                    └─ R + B pitched-target R + B residual R → mix.wav R
+A percussive × 0   (mute)
+```
+
+`remix.render(timeline, destination, start, frames, gains=(), *, block=4093) -> float`
+
+**English** — Use the saved set above with mono A and stereo B. The last two numbers
+select the first frame and length. The return value is the absolute sample peak.
+Each (clip ID, role, linear gain) defaults to unity. Zero mutes. Mono feeds both
+channels equally, gaps are silent. Settings apply only to this render.
+Use blocks of 1–65536 frames and a new Path on a filesystem supporting hard links.
+Unknown or duplicate tracks, negative or nonfinite gain and oversized RIFF raise
+ValueError. Float overflow or I/O errors abort export. The stereo float32 WAV
+can exceed ±1. Check the peak before playback. No limiter or resampling.
+
+**日本語** — 上のセットでAをモノ、Bをステレオとした例です。開始フレームと長さを指定し、
+左右を通した絶対ピークを取得します。クリップIDと出力名ごとに線形倍率を指定します。
+既定は1、0でミュートです。モノは左右に同じ値を送り、空白は無音になります。設定は今回の出力だけに適用します。
+分割幅は1～65536フレームです。ハードリンク対応の保存先に新規ファイルを指定します。
+不明または重複するトラック、負の倍率や非有限値、RIFF上限超過はValueErrorになります。
+浮動小数点の範囲超過や入出力エラー時は書き出しを中止します。リミッターやリサンプリングはありません。
+ステレオfloat32 WAVの値は±1を超える場合があるため、再生前にピークを確認してください。
+
+**Español** — Indique inicio y duración en fotogramas. A mono alimenta ambos canales,
+B conserva el estéreo. Los huecos son silencio. El nivel lineal por ID y salida vale
+1 por defecto y 0 silencia solo en esta mezcla. Use bloques de 1 a 65536 y una ruta
+nueva con enlaces físicos. Se rechazan pistas desconocidas o repetidas, niveles negativos
+o no finitos y tamaños fuera de RIFF. Los errores de lectura o desbordamiento abortan
+la exportación. Compruebe el pico absoluto devuelto antes de escuchar el WAV float32
+estéreo sin limitador ni remuestreo. Puede superar ±1.
+
+**简体中文** — 指定起始帧和帧数。单声道 A 同时送入左右声道，B 保持立体声，空白处补零。
+按片段 ID 和输出名设置线性增益，默认 1，0 为静音，仅本次生效。每块 1 至 65536 帧。
+请在支持硬链接的文件系统中指定新文件。拒绝未知或重复的音轨、负数或非有限增益以及超出
+RIFF 限制的长度。溢出或读写失败时中止导出。立体声 float32 WAV 不限幅、不重采样，
+可能超出 ±1，播放前请检查返回的绝对峰值。

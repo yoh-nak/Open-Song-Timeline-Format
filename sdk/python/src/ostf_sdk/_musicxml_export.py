@@ -9,6 +9,7 @@ from xml.etree import ElementTree as ET
 
 from . import ByteSequence, SdkError
 from ._json import parse_json
+from ._musicxml_parts import _check, _split_scores
 from ._notation_melody import _LIMIT, _review
 
 
@@ -104,7 +105,7 @@ def _note(bar, event, voice, chord, ties, tuplets, piano):
                 element.set("show-number", "actual")
 
 
-def _export_musicxml(data):
+def _export_part(data):
     notation, title, bpm, meters = _score(data)
     piano = len(notation["staves"]) == 2
     root = ET.Element("score-partwise", version="4.0")
@@ -166,3 +167,31 @@ def _export_musicxml(data):
     return output, {"reportVersion": 1, "operation": "export-musicxml", "musicXmlVersion": "4.0",
                     "measures": len(notation["measures"]), "voices": len(notation["voices"]),
                     "sourceSha256": sha256(data).hexdigest(), "outputSha256": sha256(output).hexdigest()}
+
+
+def _export_musicxml(data):
+    parts = _split_scores(data)
+    output, report = _export_part(parts[0])
+    if len(parts) == 1:
+        return output, report
+    root = ET.fromstring(output)
+    definitions = root.find("part-list")
+    for index, source in enumerate(parts[1:], 2):
+        other, info = _export_part(source)
+        _check(info["measures"] == report["measures"])
+        tree = ET.fromstring(other)
+        definition = tree.find("part-list/score-part")
+        part = tree.find("part")
+        definition.set("id", f"P{index}")
+        part.set("id", f"P{index}")
+        # The shared tempo is emitted once, on the first part.
+        opening = part.find("measure")
+        opening.remove(opening.find("direction"))
+        definitions.append(definition)
+        root.append(part)
+        report["voices"] += info["voices"]
+    output = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    if len(output) > _LIMIT:
+        raise SdkError("SDK.RESOURCE_LIMIT", "Combined MusicXML exceeds 1 MiB.")
+    report.update(parts=len(parts), sourceSha256=sha256(data).hexdigest(), outputSha256=sha256(output).hexdigest())
+    return output, report

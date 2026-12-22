@@ -1,4 +1,7 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 06d7ef0cb · [Node to C# stem patches](../examples/sdk/offline-singing/stem-session.md#en) Windows x64, two voices, exact reconstruction and superseded edits. No DAW or real-time test.
+
+2026-12-22 - 12df08008 - [Pitch handoff](../tools/audio_editing.md#handoff) - Windows x64 Python preview to Node, 13 exact replays after relocation. Re-edit and stale input checks. No real DAW or listening evidence.
 2026-12-22 · e11b5a429 · [Partial singing updates to C#](../examples/sdk/offline-singing/refresh-host.md#en) Windows x64, two voices, checkpoint resume and exact track replacement, no DAW or real-time test.
 
 2026-12-22 - ac3fb70d9 - [Pitch selection slide](../tools/audio_editing.md#slide-curve) - Windows x64 Python preview and Node, 48 matching WAVs on four vocals. Overlapping equal-length ranges only. DAW and listening checks pending.
@@ -279,12 +282,16 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 [separation-host/6](../examples/sdk/separation-host/README.md#set) · Windows x64 rc.4, Python 3.12.14. 8 kHz mono/stereo blocks, 12 WAV comparisons and 8 rollback cases. Both methods placed and reopened 70,037 frames at 48 kHz. Three placements, six tracks, exact overlapping reads and rejection of a damaged pair. One rate, no DAW or OSTFP.
 
+[separation-host/7](../examples/sdk/separation-host/README.md#remix) · Windows x64 rc.4, Python 3.12.14. Offline stereo float32 WAV with per-track gain and mute. All 70,140 frames matched at block sizes 257 and 4093. Failed reads left no output.
+
 
 2026-12-21 · 01c0194f6 · [Pitch edge A/B](../tools/pitch_edge_study.md#edge-listen) · Internal f2/up comparison on Windows x64. Balanced start and end pairs with separate identical controls. Muted Edge 159 playback and synthetic answer round trip only. 現行版と試作版の比較用。人の聴感と実DAWは未確認。既存の境界処理とSDKは変更なし。
 2026-12-21 · d6df50e74 · [Native singing host](../examples/sdk/offline-singing/native-singing.md#en) singing-host/1 reference example. Windows x64 C++17 embedding CPython 3.12, Node.js parity for two stems, mix and six block reads. Extracted source kit rebuilt locally. Shared projection, no public ABI or real DAW verification.
 
 
 2026-12-21 · 1a9c423fc · [Native pitch edge study](../tools/pitch_edge_study.md#edge-native) · Windows x64, the same 12 saved vocal edits matched Python via Node alone, the installed rc.8 C ABI client plus C99 edges, and C++17 plus C99 edges. No SDK surface or renderer change. 境界処理はSDK外の比較試験で、実DAWと聴感は未確認。
+
+[Live replacement](../examples/sdk/tools-editing/README.md#live-replacement) · Windows x64 VST3 and CLAP reference workers verified that a replacement with identical state requires fresh access. Old proposals, receipts and Undo cannot target it. The sibling remains editable. No saved layouts, Project Sync or external DAW coverage.
 
 [CLAP pair](../examples/sdk/tools-editing/README.md#clap-pair) · Windows x64 and macOS 15 arm64 reference hosts verified same-process stereo gain and state isolation through Undo and sibling destruction. Two workers separately verified saved device bindings, restart, stale rejection and Undo on one OSTFP channel. Windows also passed direct OSTFP storage. No external DAW certification.
 
@@ -1633,6 +1640,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+The offline onset-string-windows/1 example retained 32 complete sets of dominant peaks and recovered 27 of 45 with a 60 Hz floor and a longer fallback window. This measures coverage only.
+
 The offline onset-string-harmonics/1 example found incomplete dominant peaks for 45 of 77 additions and no shared harmonic order for 12 more. Two of three continuous candidates matched annotated starts. No veto was applied.
 
 The offline onset-string-audit/1 example traced 44 of 61 extra false positives at 20 ms to sustained notes over 50 ms from a scored start in 24 mono string excerpts. No automatic edits.
@@ -1926,7 +1935,7 @@ Before the reference replay asks for an edit, it checks each catalog against the
 
 The reference pipe and optional MCP adapter publish output schemas for the authorized parameter catalog, immediate Preview, Apply, receipt lookup and Undo. Independent Windows clients validated live VST3 and CLAP replies, including read-only and unavailable instances, and saved OSTFP results with both SQLite journal modes. macOS CI verified AUv3 catalog discovery. The SDK catalog parser still validates constraints that depend on multiple fields. [Reply discovery](../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[HTTP edit recovery](../examples/sdk/network/README.md) uses SDK 1.1.27 on Windows. Python and Node.js clients alternate two preapproved 5.4 title proposals over loopback HTTP. The host starts with the base and approved identities only. It requests missing Score and Manifest ranges, accepts reordered duplicates, rejects mismatched inventories and verifies complete members before commit. Python prepares messages for both clients. The Python host atomically saves the project, previous bytes and EfficientCommitHost checkpoint in SQLite. Both orders recovered the receipt after forced exit and rejected a stale base. This covers local HTTP and a temporary grant per proposal. Remote identity, audio asset upload, HTTPS and synchronized playback remain open. [Network maturity](../sdk/features/maturity.md#area-network)
+[HTTP edit recovery](../examples/sdk/network/README.md) uses SDK 1.1.27 on Windows. Python and Node.js clients alternate two preapproved 5.4 title proposals over loopback HTTP. The host starts with the base and approved identities only. It requests missing Score and Manifest ranges, accepts reordered duplicates, rejects mismatched inventories and verifies complete members before commit. Python prepares messages for both clients. The Python host atomically saves the project, previous bytes and EfficientCommitHost checkpoint in SQLite. Both orders recovered the receipt after forced exit and rejected a stale base. This covers local HTTP and a temporary grant per proposal. The [WAV restart test](../examples/sdk/network/test_wav_resume.py) reuses a backing resource and sends a complete replacement WAV plus two documents. Six verified ranges survive host termination. Node.js sends the other six after a fresh grant. The committed project and Undo bytes match the fixture. Corrupt and revoked staging cannot resume. Long recordings, remote identity, HTTPS and synchronized playback remain open. [Network maturity](../sdk/features/maturity.md#area-network)
 
 The installed SDK checkpoint checks for fixed Distributed Session 0.7 include recovery after a lost SQLite acknowledgement. An equivalent JSON retry replays, and changed assignment content with the same event ID is rejected. Two processes race with different valid checkpoints at the same storage revision, and the saved bytes match the winner. The npm and wheel built by macOS CI were verified and installed offline on Windows. Both produced the original checkpoint identities and passed exact replay, handoff, competing writes, lost acknowledgement, and reordered lifecycle delivery. [Save recovery](guides/en/sessions.md#session-save-recovery) · [macOS candidate packages](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/47623951466/artifacts/15976218749)
 
@@ -3931,7 +3940,7 @@ The following is a development priority map, not a supported-capability report. 
 
 [Stable MusicXML import](../examples/sdk/musicxml-playback/stable-import.md) covers opening tempo into Core and one mapped finite repeat into Core or supported OSTFP. Windows x64 replay matched 13 SDK 1.1.27 outcomes. Development adds 10 playback tempo boundary and malformed-input cases. MXL and full notation round trips remain outside the contract.
 
-[MusicXML interchange](../examples/sdk/musicxml-playback/roundtrip.md) is experimental. The bounded Python CLI writer and new standalone reader cover one part with one staff or two piano staves. Re-export compares normalized XML before writing Core. Windows x64 tests cover note gates, cross-staff chords and ties, pickups, meter changes, tuplets and tempo. Multiple parts, lyrics, layout, general repeats, MXL and host playback remain open.
+[MusicXML interchange](../examples/sdk/musicxml-playback/roundtrip.md) is experimental. The bounded Python CLI writer and new standalone reader cover 1–8 aligned parts with one staff or two piano staves per part. Re-export compares normalized XML before writing Core. Windows x64 tests cover note gates, cross-staff chords and ties, pickups, meter changes, tuplets and tempo. The flute and piano example combines 12 and 4 divisions per quarter. The eight-part test covers tuplets, ties and meter changes. Lyrics, layout, general repeats, MXL and host playback remain open.
 
 The Conversion API in TypeScript, JavaScript and Python previews and stages the opening tempo from uncompressed MusicXML 4.0 against an existing standalone Core 6.0.0 score. The distribution fixture compares the result reports, exact candidate bytes, and omission locations. [Opening tempo API](../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
 

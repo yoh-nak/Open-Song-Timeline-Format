@@ -3,25 +3,25 @@
     "en": {
       "name": "Project range transfer",
       "purpose": "Fetch only missing project bytes.",
-      "status": "Efficient Exchange 1.0.0. Windows loopback HTTP example sends missing Manifest and Score ranges, checks duplicate and reversed delivery and rejects corrupt data. No audio transfer.",
+      "status": "Efficient Exchange 1.0.0. Windows loopback HTTP example replaces one complete WAV plus Score and Manifest, reuses backing audio and resumes 6 of 12 ranges after restart. Synthetic 200 ms audio.",
       "links": "[Guide](../../docs/guides/en/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md)"
     },
     "ja": {
       "name": "プロジェクトの分割転送",
       "purpose": "不足している区間だけを取り寄せます。",
-      "status": "Efficient Exchange 1.0.0。WindowsのループバックHTTP参照例でManifestとスコアの不足区間を転送。逆順・重複を処理し、破損を拒否。音声素材は未検証です。",
+      "status": "Efficient Exchange 1.0.0。WindowsのループバックHTTPで200ミリ秒の合成音を検証。伴奏を再利用し、WAV全体とスコア・Manifestを転送。再起動後は12区間のうち残り6区間を送信。",
       "links": "[ガイド](../../docs/guides/ja/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md)"
     },
     "es": {
       "name": "Transferencia por rangos",
       "purpose": "Descarga solo los bytes que faltan.",
-      "status": "Efficient Exchange 1.0.0. HTTP local en Windows envía rangos faltantes de Manifest y Score, acepta duplicados y orden inverso y rechaza datos dañados. Sin prueba de audio.",
+      "status": "Efficient Exchange 1.0.0. HTTP local en Windows reemplaza un WAV de 200 ms, Score y Manifest. Reutiliza el acompañamiento y reanuda 6 de 12 rangos tras reiniciar. Audio sintético.",
       "links": "[Guía](../../docs/guides/es/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md)"
     },
     "zh": {
       "name": "工程分段传输",
       "purpose": "仅获取缺失的工程字节。",
-      "status": "Efficient Exchange 1.0.0。Windows 本机 HTTP 示例仅发送 Manifest 和乐曲所缺分段，支持乱序和重复，拒绝损坏的数据。未验证音频传输。",
+      "status": "Efficient Exchange 1.0.0。Windows 本机 HTTP 传输完整的 200 毫秒合成 WAV、乐曲和 Manifest，复用伴奏，重启后续传 12 段中的剩余 6 段。",
       "links": "[指南](../../docs/guides/zh/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md)"
     }
   },
@@ -55,25 +55,25 @@
     "en": {
       "name": "Recover an edit after disconnect",
       "purpose": "Check whether an edit was saved after losing the reply.",
-      "status": "Windows loopback HTTP. Python and Node.js clients recover a title edit after the Python host restarts. SQLite preserves one revision and the previous project.",
+      "status": "Windows loopback HTTP, Python host and Python or Node.js clients. SQLite restores verified ranges and receipts. Corrupt staging and revoked participants cannot resume. No TLS or DAW.",
       "links": "[HTTP](../../examples/sdk/network/README.md)"
     },
     "ja": {
       "name": "切断後の編集結果の照会",
       "purpose": "応答が途切れた編集が保存されたかを確認します。",
-      "status": "WindowsのループバックHTTPで曲名変更を検証。Pythonホストの再起動後、Python・Node.jsクライアントが確定結果を照会。SQLiteで改訂1回と元のプロジェクトを保持。",
+      "status": "WindowsのループバックHTTPでPythonホストとPython・Node.jsクライアントを検証。SQLiteから受信区間と確定結果を復旧。記録の破損・参加権限の失効時は再開を拒否。TLS・DAWは未検証。",
       "links": "[HTTP](../../examples/sdk/network/README.md)"
     },
     "es": {
       "name": "Recuperar el resultado tras un corte",
       "purpose": "Comprueba si se guardó un cambio tras perder la respuesta.",
-      "status": "HTTP local en Windows. Tras reiniciar el anfitrión Python, clientes Python y Node.js consultan el cambio de título. SQLite conserva una revisión y el original.",
+      "status": "HTTP local en Windows con anfitrión Python y clientes Python y Node.js. SQLite recupera rangos y recibos. Rechaza datos dañados y accesos revocados. Sin probar TLS ni DAW.",
       "links": "[HTTP](../../examples/sdk/network/README.md)"
     },
     "zh": {
       "name": "断线后查询编辑结果",
       "purpose": "在响应丢失后确认编辑是否已保存。",
-      "status": "Windows 本机 HTTP。Python 宿主重启后，Python 和 Node.js 客户端可查询曲名变更结果。SQLite 保留一次修订和原工程。",
+      "status": "Windows 本机 HTTP，Python 宿主与 Python、Node.js 客户端。SQLite 恢复已校验分段和回执。拒绝损坏记录或已撤权参与者续传。未验证 TLS 和 DAW。",
       "links": "[HTTP](../../examples/sdk/network/README.md)"
     }
   },

@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · MusicXML相互変換は実験段階です。ピアノ2段譜を含む1パートを往復検証しました。
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · 実験段階 · Python CLIで1〜8パートを往復。各パートは1段譜またはピアノ2段譜、最大2声。フルートとピアノの合奏、8パートの連符・タイ・拍子変更を確認。歌詞と反復は対象外です。
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.ja) · SVP・VSQX・VPR・USTX・DAWprojectとの試験的な相互変換。Pythonで3声24音を往復確認。各製品での読込は未検証です。
 
@@ -20,6 +20,8 @@
 [separation-host/5](../../../../examples/sdk/separation-host/README.md#session) · Windows x64、Python 3.12.14で4条件の移動・復元・再保存後にWAVの完全一致を確認。参照ホストの1組のみ。実DAW・OSTFPは対象外。
 
 [separation-host/6](../../../../examples/sdk/separation-host/README.md#set) · Windows x64、rc.4、Python 3.12.14。8 kHzの分割処理、WAV比較12件、異常系8件。両方式で48 kHzの70,037フレームを配置・復元。3組6トラックの重なりを全サンプル照合し、破損した組を拒否。同一レートのみ。実DAW・OSTFPは対象外。
+
+[separation-host/7](../../../../examples/sdk/separation-host/README.md#remix) · Windows x64 rc.4, Python 3.12.14. 各トラックの音量とミュートを反映し、オフラインでステレオfloat32 WAVを出力。257と4093フレームの分割で全70,140フレームが一致。読み出し失敗時は出力なし。
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
@@ -1100,6 +1102,8 @@ audio-analysisの参照例で弦楽器の弱いピークを選ぶ4方式を、�
 audio-analysisの参照例で弦楽器の既存の発音候補からの最小間隔を3通りに変え、同数の弱いピークを追加して比較する。
 
 audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追加を見送る条件を追加なし・固定5件と比較する。
+
+オフライン例 onset-string-windows/1 では下限60 Hzで短い窓を優先し、不足時に長い窓を使うと、主ピークが揃う32件を維持し、未取得45件中27件を補えた。取得率のみの比較。
 
 オフライン例 onset-string-harmonics/1 で追加77件中45件は主ピークが揃わず、別の12件は共通の倍音次数がなかった。連続と判定した3件中2件は発音注釈に一致したため、除外は行わない。
 

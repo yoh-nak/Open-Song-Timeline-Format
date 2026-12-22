@@ -36,11 +36,15 @@ duet.ostf · lower singer    reused         full            1
 
 ## ja
 
+[Node → C# · singing-stem-edit/1](stem-session.md#ja)
+
 DAWの編集ごとに inspect をやり直す。refresh(scoreBytes, plan, prior?) は Promise で全声部とミックスを返す。初回は prior を省略。以後は同じホストの直前の refresh 戻り値をそのまま渡す。コピーや別ホストの結果は拒否する。古い計画は stale-plan。再起動後は全体から始める。保存用のOSTFPとは別のメモリ内処理。
 
 各声部の update.mode を参照。full は全体を入れ替える。reused と partial は手元の声部の requestId と previousRequestId が一致する場合だけ適用し、不一致なら新しい全体を使う。partial は曲頭基準の replacedFrames の開始以上・終了未満を差し替える。resumedAt からの重複は照合用。全声部がそろってから編集世代を切り替え、古い非同期結果は破棄する。全PCMを転送し、合成とトラックへの反映を部分化する。声部ごとの能力確認は毎回実施。C#で読み出した編集後の二声は全体合成と全サンプル一致。実機DAW、リアルタイム、聴感、一般的な言語対応は未検証。
 
 ## en
+
+[Node → C# · singing-stem-edit/1](stem-session.md#en)
 
 Inspect each edit. refresh(scoreBytes, plan, prior?) returns a Promise of complete stems and mix. Omit prior initially, then pass the actual refresh result from this host. Copies and foreign results fail. An outdated plan fails with stale-plan. Start fresh after restart. This in-memory example has no persistent cache.
 
@@ -48,11 +52,15 @@ Read update.mode per stem. Replace full entirely. Apply reused or partial only w
 
 ## es
 
+[Node → C# · singing-stem-edit/1](stem-session.md#es)
+
 Inspeccione cada edición. refresh(scoreBytes, plan, prior?) devuelve una promesa con voces completas y mezcla. Omita prior al inicio y después pase el resultado original de refresh del mismo host. Se rechazan copias, resultados ajenos y planes antiguos (stale-plan). Tras reiniciar se comienza de cero.
 
 Consulte update.mode por voz. Sustituya full por completo. Aplique reused o partial solo si previousRequestId coincide con requestId de la pista. En otro caso use la voz nueva completa. Para partial reemplace el intervalo absoluto replacedFrames, sin incluir el final. El solapamiento desde resumedAt sirve para verificar. Confirme las pistas juntas y descarte resultados obsoletos. Se transfiere todo el PCM y se revisan capacidades cada vez. Ambas pistas leídas con C# coincidieron muestra a muestra con la síntesis completa. Sin evaluar DAW, tiempo real, escucha ni idiomas en general.
 
 ## zh
+
+[Node → C# · singing-stem-edit/1](stem-session.md#zh)
 
 每次编辑重新执行 inspect。refresh(scoreBytes, plan, prior?) 返回包含完整声部与混音的 Promise。首次省略 prior，此后传入同一主机原始的 refresh 返回对象。拒绝副本、其他主机的结果和过期计划（stale-plan）。重启后重新完整合成。
 

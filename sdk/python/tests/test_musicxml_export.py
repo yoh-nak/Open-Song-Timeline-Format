@@ -110,6 +110,92 @@ class MusicXmlExport(unittest.TestCase):
             self.assertEqual(score["timeline"]["tempoChanges"], [{"at": 0, "bpm": 90}])
             self.assertEqual(score["song"]["title"], "Flute")
 
+    def test_ensemble(self):
+        fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/ensemble-input.musicxml"
+        xml = fixture.read_bytes()
+        if self.schema is not None:
+            from lxml import etree
+            self.schema.assertValid(etree.fromstring(xml))
+        data = self.import_cli(xml)
+        score = json.loads(data)
+        self.assertEqual([p["name"] for p in score["notation"]["parts"]], ["Flute", "Grand Piano"])
+        self.assertEqual([p["order"] for p in score["notation"]["parts"]], [0, 1])
+        self.assertEqual([t["id"] for t in score["tracks"]], ["p1:melody", "p2:melody", "p2:lower"])
+        self.assertEqual(len(score["notation"]["staves"]), 3)
+        self.assertEqual(score["timeline"]["duration"], 1440)
+        replay = self.export_ensemble(data)
+        self.assertEqual(self.import_cli(replay), data)
+        root = ET.fromstring(replay)
+        self.assertEqual(len(root.findall(".//sound")), 1)
+        self.assertEqual([p.get("id") for p in root.findall("part")], ["P1", "P2"])
+        self.assertEqual(self.part_gates(root[2]), ([(1, 69, 480, 960)], 1440))
+        self.assertEqual(self.part_gates(root[3]), ([(1, 55, 480, 960), (1, 60, 0, 480),
+                                                       (1, 64, 0, 480), (2, 48, 0, 960)], 1440))
+        self.assertEqual(root[3].findall(".//note/staff")[2].text, "2")
+        for old, new in [(b'p2:staff', b'p1:staff'), (b'p2:clip', b'p3:clip'),
+                         (b'"order":1', b'"order":9')]:
+            self.assertIn(old, data)
+            self.run_cli(data.replace(old, new, 1), "SDK.")
+            self.assertFalse(self.target.exists())
+        for old, new in [(b'id="Keys"', b'id="Wind"'), (b'<part id="Keys"', b'<part id="Other"'),
+                         (b'<divisions>4', b'<divisions>7'), (b'</part-list>', b'<part-group/></part-list>'),
+                         (b'<work>', b'<credit/><work>')]:
+            self.assertIn(old, xml)
+            self.import_cli(xml.replace(old, new), "SDK.")
+        # A second, explicit opening tempo is allowed only if it agrees.
+        first, second = xml.split(b'<part id="Keys">')
+        marker = b'<part id="Keys">'
+        conflict = second.replace(b'</attributes>', b'</attributes><sound tempo="96.5"/>')
+        self.assertEqual(self.import_cli(first + marker + conflict), data)
+        self.import_cli(first + marker + conflict.replace(b"96.5", b"95"), "SDK.")
+
+    @staticmethod
+    def part_gates(part):
+        wrapper = ET.Element("score-partwise")
+        wrapper.append(part)
+        return gates(wrapper)
+
+    def export_ensemble(self, data):
+        self.source.write_bytes(data)
+        out, err = StringIO(), StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            status = main(["export-musicxml", str(self.source), str(self.target)])
+        self.assertEqual(status, 0, err.getvalue())
+        xml = self.target.read_bytes()
+        self.target.unlink()
+        if self.schema is not None:
+            from lxml import etree
+            self.schema.assertValid(etree.fromstring(xml))
+        report = json.loads(out.getvalue())
+        self.assertEqual(report["parts"], len(ET.fromstring(xml).findall("part")))
+        self.assertEqual(report["outputSha256"], sha256(xml).hexdigest())
+        return xml
+
+    def test_ensemble_limits_and_references(self):
+        # Identical local IDs in each part include tuplets, ties and meter changes.
+        base = melody(2, [Note("a", 0, 160, 60), Note("b", 960, 1920, 67)],
+                      tuplets=[("melody", 0, 3)], meters=[(0, 3, 4), (1, 4, 4)])
+        xml = self.run_cli(base)
+        root = ET.fromstring(xml)
+        for i in range(2, 10):
+            part = ET.fromstring(xml)
+            definition = part.find("part-list/score-part")
+            definition.set("id", f"P{i}")
+            root.find("part-list").append(definition)
+            body = part.find("part")
+            body.set("id", f"P{i}")
+            root.append(body)
+            if i == 8:
+                data = self.import_cli(ET.tostring(root))
+                score = json.loads(data)
+                self.assertEqual(len(score["tracks"]), 8)
+                self.assertEqual(len(score["notation"]["attributeChanges"]), 8)
+                self.assertEqual(self.import_cli(self.export_ensemble(data)), data)
+                bad = ET.fromstring(ET.tostring(root))
+                bad.findall("part")[-1].remove(bad.findall("part")[-1][-1])
+                self.import_cli(ET.tostring(bad), "SDK.")
+        self.import_cli(ET.tostring(root), "SDK.")
+
     def test_independent_piano(self):
         fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/piano-input.musicxml"
         xml = fixture.read_bytes()

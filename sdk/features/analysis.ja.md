@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · Python 3.12.14 · 44.1 kHz モノラル・オフライン。ピアノ13録音26区間、4楽器8録音16区間、弦4録音20区間。別24区間の20 ms判定で増えた誤検出61件中44件は持続音内。追加77件中57件は倍音の判定材料不足。DAW未検証、自動編集なし。 | [発音直前の音量](../../examples/sdk/audio-analysis/prelevel.md) · [楽器別の発音時刻](../../examples/sdk/audio-analysis/instruments.md) · [弦楽器の前倒し補正](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再発音の検証](../../examples/sdk/audio-analysis/string-misses.md) · [弱いピークの選別](../../examples/sdk/audio-analysis/string-ranking.md) · [ピークの間隔](../../examples/sdk/audio-analysis/string-spacing.md) · [弱い候補の見送り](../../examples/sdk/audio-analysis/string-gate.md) · [誤検出の内訳](../../examples/sdk/audio-analysis/string-audit.md) · [倍音の変化](../../examples/sdk/audio-analysis/string-harmonics.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| Windows x64 · Python 3.12.14 · 44.1 kHz モノラル・オフライン。ピアノ13録音26区間、4楽器8録音16区間、弦4録音20区間。別24区間で下限60 Hz、1024→2048フレームの併用により、主ピークが揃った32件を維持し、未取得45件中27件を補完。DAW未検証、自動編集なし。 | [発音直前の音量](../../examples/sdk/audio-analysis/prelevel.md) · [楽器別の発音時刻](../../examples/sdk/audio-analysis/instruments.md) · [弦楽器の前倒し補正](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再発音の検証](../../examples/sdk/audio-analysis/string-misses.md) · [弱いピークの選別](../../examples/sdk/audio-analysis/string-ranking.md) · [ピークの間隔](../../examples/sdk/audio-analysis/string-spacing.md) · [弱い候補の見送り](../../examples/sdk/audio-analysis/string-gate.md) · [誤検出の内訳](../../examples/sdk/audio-analysis/string-audit.md) · [倍音の変化](../../examples/sdk/audio-analysis/string-harmonics.md) · [解析窓の比較](../../examples/sdk/audio-analysis/string-windows.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 
 <a id="attacks"></a>
 ## pitch-comb
@@ -53,4 +53,4 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64、rc.4、Python 3.12.14。8 kHzの分割処理、WAV比較12件、異常系8件。両方式で48 kHzの70,037フレームを配置・復元。3組6トラックの重なりを全サンプル照合し、破損した組を拒否。同一レートのみ。実DAW・OSTFPは対象外。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) |
+| Windows x64 rc.4 Python 3.12.14。8 kHzでWAV比較12件、異常系8件。両方式で48 kHzの70,037フレームを復元。3組の重なりと破損拒否を確認。音量・ミュート付きステレオfloat32 WAVは257と4093分割幅で全70,140フレーム一致。失敗時は出力なし。単一レート、DAW・OSTFP対象外。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) · [separation-host/5](../../examples/sdk/separation-host/README.md#session) · [separation-host/6](../../examples/sdk/separation-host/README.md#set) · [separation-host/7](../../examples/sdk/separation-host/README.md#remix) |

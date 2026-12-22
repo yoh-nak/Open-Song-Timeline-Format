@@ -7,9 +7,11 @@
 <a id="ja"></a>
 ## 日本語
 
+外部アプリやプラグインから [C99ライブラリ](#embed) だけをリンクできます。音声処理を担当するスレッドで切替位置の直前まで処理して ping_set_bypass を呼びます。1で原音へ、0で処理音へ、1フレームに1/64ずつ移ります。途中の反転も可能です。原音だけの間も内部の反復音とWetは進み、CPU処理は続きます。ping_get_settings でWetの目標値とバイパスを取得し、ホスト側で各値を保存します。停止中に ping_restore_stopped で復元すると、残響を消して目標値を即時適用します。ping_seek_stopped が再現するのは初期設定からのWet履歴のみです。バイパス履歴はホスト側で再生してください。
+
 左右交互のFloat32なら ping_process_packet に同じ入出力バッファを渡します。samples は frames の2倍です。左右別と同じ上限・イベント規則で、ホスト側の分割は不要です。末尾の不正な入力でも処理前に拒否します。
 
-ホストのステレオトラックに挿し、原音を遅らせずに左右交互の反復音を足します。公開版のC ABI 1を使うサンプルです。下記の8関数はサンプル内で定義します。処理の前に1ストリームにつき1個作成し、同時に複数のスレッドから呼ばないでください。停止中にリセットすると残響とランプが消え、Wetが50%に戻ります。シーク時に履歴を保つには先頭から移動先の直前まで出力せず再処理します。最後に破棄します。
+ホストのステレオトラックに挿し、原音を遅らせずに左右交互の反復音を足します。公開版のC ABI 1を使うサンプルです。下記の11関数はサンプル内で定義します。処理の前に1ストリームにつき1個作成し、同時に複数のスレッドから呼ばないでください。停止中にリセットすると残響とランプが消え、Wetが50%に戻ります。シーク時に履歴を保つには先頭から移動先の直前まで出力せず再処理します。最後に破棄します。
 
 停止中のシークには ping_seek_stopped を使います。使用中と予備の2個を同じレート・最大長で事前に作り、音声コールバックを止めてから呼びます。0以上length未満の移動先と、保存した左右の入力、先頭から移動先の直前までのWet変更を絶対フレームの昇順で渡します。履歴の欠落は自動検出できません。成功時だけホストの位置を移し、移動先のイベントは再開パケットの位置0で渡します。失敗時は元の処理位置で継続できます。予備側の状態は破棄可能です。復元時間は移動先までの長さに比例します。
 
@@ -24,9 +26,11 @@ Windows x64のWASAPI共有出力で試験ストリームだけを消音し、処
 <a id="en"></a>
 ## English
 
+Link the [C99 library](#embed) from an application or plug-in. On the audio owner, split at the change and call ping_set_bypass. Move toward dry (1) or processed (0) by 1/64 per frame, reversible mid-fade. Echo history, Wet and CPU work continue under bypass. Use ping_get_settings between calls and persist the two targets individually. On stopped transport ping_restore_stopped clears echoes and applies targets immediately. ping_seek_stopped replays only Wet from defaults. Replay bypass changes yourself when reconstructing the fade.
+
 For interleaved Float32, call ping_process_packet in place with samples equal to twice frames. It uses the planar packet limits and event rules, splits internally and rejects invalid trailing input before processing.
 
-Insert the example on a stereo track for alternating echoes with zero dry latency. These eight local functions consume the published C ABI 1. Create one instance per stream before playback and serialize calls. Reset while stopped to clear echoes and ramps and restore 50% wet. To retain history across a seek, replay silently from zero up to but excluding the target. Destroy after stopping.
+Insert the example on a stereo track for alternating echoes with zero dry latency. These eleven local functions consume the published C ABI 1. Create one instance per stream before playback and serialize calls. Reset while stopped to clear echoes and ramps and restore 50% wet. To retain history across a seek, replay silently from zero up to but excluding the target. Destroy after stopping.
 
 For ping_seek_stopped prepare a second instance with the same rate and maximum. Stop callbacks and supply retained stereo input, a destination in [0,length) and all wet events in [0,target) in increasing absolute frames. Missing events cannot be inferred. Advance the host cursor only on success. Submit an event at the destination at offset zero in the resumed packet. On failure continue at the old processing cursor. The spare is scratch. Work grows with the replayed prefix.
 
@@ -41,9 +45,11 @@ Windows x64 shared WASAPI muted only this stream and submitted processed buffers
 <a id="es"></a>
 ## Español
 
+Enlace la [biblioteca C99](#embed) desde una aplicación o complemento. En el hilo de audio divida el bloque en el punto de cambio y llame a ping_set_bypass. La mezcla avanza 1/64 por trama hacia la señal directa (1) o procesada (0) y puede invertirse. El eco, Wet y el cálculo continúan. Guarde por separado ambos objetivos de ping_get_settings. Con el transporte parado, ping_restore_stopped limpia los ecos y aplica los valores al instante. ping_seek_stopped solo reproduce Wet desde los valores iniciales. El anfitrión debe reproducir los cambios de bypass.
+
 Para Float32 intercalado, use ping_process_packet en el mismo búfer con dos muestras por trama. Se aplican los límites y eventos del paquete planar. La división es interna y se rechazan datos finales inválidos antes de procesar.
 
-Inserte el ejemplo en una pista estéreo para ecos alternos sin retrasar el sonido directo. Las ocho funciones locales usan la ABI C 1 publicada. Cree una instancia por flujo y serialice las llamadas. Con el transporte detenido, reinicie para borrar ecos y rampas y volver al 50% de mezcla. Para conservar el historial procese desde cero hasta justo antes del destino sin emitir audio. Destruya la instancia al detenerse.
+Inserte el ejemplo en una pista estéreo para ecos alternos sin retrasar el sonido directo. Las once funciones locales usan la ABI C 1 publicada. Cree una instancia por flujo y serialice las llamadas. Con el transporte detenido, reinicie para borrar ecos y rampas y volver al 50% de mezcla. Para conservar el historial procese desde cero hasta justo antes del destino sin emitir audio. Destruya la instancia al detenerse.
 
 Para ping_seek_stopped prepare otra instancia con la misma frecuencia y máximo. Detenga las llamadas de audio y entregue la entrada estéreo, un destino en [0,length) y todos los eventos de [0,target) en cuadros absolutos crecientes. No se detectan omisiones. Mueva el cursor solo si hay éxito. Aplique el evento de destino en la posición cero del paquete reanudado. Si falla, continúe desde el cursor anterior. La reserva es temporal. El coste crece con el prefijo.
 
@@ -58,9 +64,11 @@ En Windows x64 se enviaron búferes procesados por WASAPI compartido con solo es
 <a id="zh"></a>
 ## 简体中文
 
+应用或插件可单独链接 [C99 库](#embed)。音频线程在切换处拆分音频块并调用 ping_set_bypass，每帧向干声（1）或处理声（0）移动 1/64，可中途反向。旁通时回声、Wet 和计算继续。用 ping_get_settings 读取并分别保存两个目标值。停止后调用 ping_restore_stopped 清空回声并立即应用目标。ping_seek_stopped 只从默认值重放 Wet，旁通历史须由宿主重放。
+
 交错 Float32 请用 ping_process_packet 原地处理，samples 为 frames 的两倍。沿用分平面包的上限和事件规则，内部自动分块，在处理前拒绝末尾无效输入。
 
-将示例插入立体声轨道，在不延迟干声的情况下添加左右交替的回声。八个本地函数使用已发布的 C ABI 1。每条流创建一个实例，串行调用。停止后重置可清除回声和渐变并恢复 50% 湿声。跳转时如需保留历史，从零静默处理到目标帧之前。停止后销毁实例。
+将示例插入立体声轨道，在不延迟干声的情况下添加左右交替的回声。十一个本地函数使用已发布的 C ABI 1。每条流创建一个实例，串行调用。停止后重置可清除回声和渐变并恢复 50% 湿声。跳转时如需保留历史，从零静默处理到目标帧之前。停止后销毁实例。
 
 调用 ping_seek_stopped 前，按相同采样率和最大帧数准备备用实例并停止回调。传入保留的立体声输入、[0,length) 内的目标帧以及 [0,target) 内全部湿声事件，按绝对帧递增排列。无法自动识别遗漏事件。仅成功后移动主机游标。目标帧事件在恢复包的偏移零处提交。失败时从原处理位置继续。备用状态可丢弃，耗时随重放长度增加。
 
@@ -199,3 +207,32 @@ Both host layouts now require the rc.5 gain smoother and delay **planar** symbol
 | CMake Release | 488 | 240–480 | 552.7 | 556.8 | 0 / 0 / 0 |
 
 DSP includes fixture input and output copies. Service spans GetBuffer through ReleaseBuffer. Compare DSP with frames / Hz and service with nonzero queued frames / Hz at entry. Empty queues are counted separately. Startup silence and stopped replay are outside these intervals. The Clang -O2 IR check follows direct calls from all four processing entry points across the example and rc.5 source, rejects unknown calls and tests allocation, wait and indirect-call negatives. This static check covers neither the loaded DLL at runtime nor OS scheduling.
+
+<a id="embed"></a>
+## C99 · [CMake](embed/CMakeLists.txt) · [Consumer](embed/main.c)
+
+```cmake
+find_package(PortableDSP CONFIG REQUIRED)
+add_subdirectory(path/to/examples/sdk/effects-host ping-dsp)
+target_link_libraries(my_audio_target PRIVATE OSTF::ping_insert)
+```
+
+```c
+#include <ping_insert.h>
+int32_t ping_set_bypass(ping_insert *s, int bypass);
+int32_t ping_get_settings(const ping_insert *s, ping_settings *out);
+int32_t ping_restore_stopped(ping_insert *s, ping_settings settings);
+```
+
+Wet [0,1] · bypass {0,1} · invalid values → PORTABLE_DSP_C_INVALID_ARGUMENT.
+One owner. Store fields separately, never struct bytes. Deploy the matching rc.5 C ABI library.
+
+```sh
+cmake -S embed -B build-embed -DCMAKE_PREFIX_PATH=/path/to/installed/PortableDSP
+cmake --build build-embed --config Release
+ctest --test-dir build-embed -C Release --output-on-failure
+./build/ping_wasapi.exe --wasapi-bypass > bypass.csv
+python check_dense.py bypass.csv
+```
+
+[Windows x64 · WASAPI · MMCSS Audio · muted](ping-bypass.csv) · 48 kHz × 30 s · 3000 × 480 frames · 810000 Wet events · 5624 bypass transitions at 256-frame intervals · exact stereo PCM · peak 356.5 µs · minimum queue margin 19638.8 µs · 0 overruns / empty queues / late releases. Single run. No DAW guarantee.

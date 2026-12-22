@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Notación y MusicXML](#xml-status) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
+[Notación y MusicXML](#xml-status) · [Mover notas entre pentagramas](#piano-staff) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
 
 Texto con asistencia automática.
 
@@ -17,7 +17,16 @@ Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · CLI Python, Core 6.0 ↔ MusicXML 4.0. Una parte con uno o dos pentagramas de piano. Verifica la reexportación. Sin letra, repeticiones ni varias partes. Windows x64 · Python 3.12.14 · XSD + ida y vuelta | [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es) |
+| Experimental · CLI Python. De 1 a 8 partes sincronizadas, una o dos voces por parte. Probados flauta y piano y ocho partes con ligaduras, grupos especiales y cambios de compás. Sin letra ni repeticiones. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es) |
+
+<a id="piano-staff"></a>
+## Mover notas entre pentagramas
+
+Mueva notas y sus segmentos ligados sin cambiar la voz ni los tiempos de reproducción.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Ejemplo Python. Reapertura TypeScript y prueba OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## Reconocimiento de partituras

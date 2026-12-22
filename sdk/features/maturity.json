@@ -146,6 +146,27 @@
       "crate 契约覆盖源码兼容。需要二进制兼容时使用 Package C。"
     ]
   },
+  "rust-score-c-abi": {
+    "area": "files",
+    "level": "example",
+    "target": "../rust/score-c-abi/README.md",
+    "en": [
+      "Rust-built library · replaceable Score reader",
+      "One Windows x64 Rust executable loaded two Rust-built DLLs through the same versioned C interface."
+    ],
+    "ja": [
+      "Rust製ライブラリ・差し替え可能なスコア読込",
+      "Windows x64で、同じRust実行ファイルが、同じC ABIを持つ2つのRust製DLLから曲名を取得できました。"
+    ],
+    "es": [
+      "Biblioteca Rust · lector de partitura intercambiable",
+      "El mismo ejecutable Rust para Windows x64 leyó dos DLL de Rust mediante la misma interfaz C."
+    ],
+    "zh": [
+      "Rust 库 · 可替换的乐曲读取器",
+      "同一个 Windows x64 Rust 可执行文件通过相同的 C 接口使用两个 Rust DLL 读取乐曲标题。"
+    ]
+  },
   "lite": {
     "area": "files",
     "level": "stable",
@@ -320,19 +341,19 @@
     "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
     "en": [
       "MusicXML interchange",
-      "Python CLI, Core 6.0 ↔ MusicXML 4.0. One part, one staff or piano grand staff. Re-export is checked before saving. No lyrics, repeats or multi-part conversion."
+      "Python CLI. 1–8 aligned parts, each with one staff or piano and 1–2 voices. Tested flute and piano and eight parts with ties, tuplets and meter changes. No lyrics or repeats."
     ],
     "ja": [
       "MusicXML相互変換",
-      "開発版Python CLIでCore 6.0とMusicXML 4.0を往復。1パートの1段譜・ピアノ2段譜に対応し、再書出で照合。歌詞、反復、複数パートは未対応です。"
+      "Python CLIで1〜8パートを往復。各パートは1段譜またはピアノ2段譜、最大2声。フルートとピアノの合奏、8パートの連符・タイ・拍子変更を確認。歌詞と反復は対象外です。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python, Core 6.0 ↔ MusicXML 4.0. Una parte con uno o dos pentagramas de piano. Verifica la reexportación. Sin letra, repeticiones ni varias partes."
+      "CLI Python. De 1 a 8 partes sincronizadas, una o dos voces por parte. Probados flauta y piano y ocho partes con ligaduras, grupos especiales y cambios de compás. Sin letra ni repeticiones."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "开发版 Python CLI 支持 Core 6.0 与 MusicXML 4.0 双向转换。单声部谱表或钢琴双谱表，保存前核对重新导出结果。不含歌词、反复及多乐部。"
+      "Python CLI 支持 1 至 8 个对齐的乐部，每个乐部最多两个声部。已验证长笛与钢琴合奏及 8 乐部的连音组、延音线和变拍号。不含歌词和反复。"
     ]
   },
   "musicxml": {
@@ -383,19 +404,19 @@
     "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
-      "One SDK melody or piano part with up to two voices. No general notation export."
+      "1–8 aligned SDK parts, 1–2 voices per part. No general notation export."
     ],
     "ja": [
       "MusicXML 4.0 · Python CLI書出",
-      "SDK作成の1段譜またはピアノ2段譜、最大2声。汎用の楽譜書出は未対応です。"
+      "SDKの対応形式で小節位置がそろった1〜8パート、各1〜2声。任意の楽譜の書出は未対応です。"
     ],
     "es": [
       "MusicXML 4.0 · Exportación CLI de Python",
-      "Una parte de melodía o piano del SDK con hasta dos voces. Sin exportación general."
+      "De 1 a 8 partes del SDK alineadas, con una o dos voces por parte. Sin exportación general."
     ],
     "zh": [
       "MusicXML 4.0 · Python CLI 导出",
-      "SDK 创建的单谱表或钢琴双谱表，最多两个声部。不支持通用乐谱导出。"
+      "可导出 SDK 中小节对齐的 1 至 8 个乐部，每个乐部 1 至 2 个声部。暂不支持通用乐谱导出。"
     ]
   },
   "layout": {
@@ -459,6 +480,27 @@
     "zh": [
       "扩展记谱",
       "单谱表最多两个声部，每个声部的和弦最多八音。包括变拍、弱起、附点、三连音和五连音。Windows x64 上的 TypeScript 和 Python 已验证 72 例。"
+    ]
+  },
+  "piano-staff": {
+    "area": "notation",
+    "level": "example",
+    "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
+    "en": [
+      "Move piano notes between staves",
+      "Python example, TypeScript reopen and OSTFP check. No DAW or rendering. Windows x64 · SDK 1.1.27 + develop"
+    ],
+    "ja": [
+      "ピアノ譜の譜表移動",
+      "Python参照例。TypeScriptで再読込しOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+    ],
+    "es": [
+      "Mover notas entre pentagramas",
+      "Ejemplo Python. Reapertura TypeScript y prueba OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+    ],
+    "zh": [
+      "钢琴谱跨谱表移动",
+      "Python 示例。TypeScript 重新打开并验证 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {
@@ -1496,19 +1538,19 @@
     "target": "analysis{lang}.md#analysis",
     "en": [
       "Onset analysis",
-      "Offline mono onset detection, weak peak selection and harmonic diagnostics. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "Offline mono onset analysis, harmonic diagnostics and window comparison. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "ja": [
       "発音時刻の解析",
-      "モノラルのオフライン発音解析、弱い候補の選別と倍音の診断。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "モノラルのオフライン発音解析、倍音診断と解析窓の比較。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "es": [
       "Análisis de ataques",
-      "Detección mono sin conexión, selección de picos débiles y diagnóstico armónico. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "Análisis mono sin conexión, diagnóstico armónico y comparación de ventanas. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "zh": [
       "起音分析",
-      "离线单声道起音检测、弱峰筛选与谐波诊断。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "离线单声道起音分析、谐波诊断与窗长比较。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ]
   },
   "stems": {
@@ -1580,19 +1622,19 @@
     "target": "hosts{lang}.md#tools-status",
     "en": [
       "Tools discovery and execution",
-      "Discovery, proposal transport, host execution and undo are experimental in reference hosts."
+      "Windows reference host verified VST3/CLAP replacement. Previous grants, proposals and Undo cannot affect the new instance."
     ],
     "ja": [
       "Toolsの発見・実行",
-      "参照ホストでの発見、提案の転送、実行とUndoは実験段階です。"
+      "Windows参照ホストでVST3・CLAPの差し替えを検証。以前の権限、提案、Undoは新しい機器に適用できません。"
     ],
     "es": [
       "Detección y ejecución de Tools",
-      "Detección, transferencia de propuestas, ejecución y deshacer en anfitriones de referencia siguen en fase experimental."
+      "En Windows se verificó el reemplazo de VST3/CLAP en el anfitrión de referencia. Se invalidan permisos, propuestas y deshacer anteriores."
     ],
     "zh": [
       "Tools 发现与执行",
-      "参考宿主的发现、提案传输、执行及撤销仍处于实验阶段。"
+      "已在 Windows 参考宿主验证 VST3/CLAP 替换。原有权限、提案和撤销均不能用于新实例。"
     ]
   },
   "tools-approval": {
@@ -1622,19 +1664,19 @@
     "target": "hosts{lang}.md#mac-playback",
     "en": [
       "VST3 host",
-      "Windows and macOS reference hosts tested two instances of the same product."
+      "Windows and macOS reference hosts tested two instances of the same product. Live replacement on Windows. [VST3](../../examples/sdk/tools-editing/README.md#live-replacement)"
     ],
     "ja": [
       "VST3ホスト",
-      "Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。"
+      "Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。 Windowsで差し替えを検証。 [VST3](../../examples/sdk/tools-editing/README.md#live-replacement)"
     ],
     "es": [
       "Anfitrión VST3",
-      "Dos instancias del mismo producto en anfitriones de referencia de Windows y macOS."
+      "Dos instancias del mismo producto en anfitriones de referencia de Windows y macOS. Sustitución en Windows. [VST3](../../examples/sdk/tools-editing/README.md#live-replacement)"
     ],
     "zh": [
       "VST3 宿主",
-      "Windows 与 macOS 参考宿主已验证同一产品的两个实例。"
+      "Windows 与 macOS 参考宿主已验证同一产品的两个实例。 Windows 已验证替换。 [VST3](../../examples/sdk/tools-editing/README.md#live-replacement)"
     ]
   },
   "clap": {
@@ -1643,19 +1685,19 @@
     "target": "compatibility{lang}.md#hosts",
     "en": [
       "CLAP host",
-      "Windows and macOS verified two gain instances, stereo isolation, Undo, OSTFP recall and pairing with VST3. Reference hosts only. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
+      "Windows and macOS reference hosts tested stereo isolation, Undo, OSTFP recall and VST3 pairing. Live replacement on Windows. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
     ],
     "ja": [
       "CLAPホスト",
-      "Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
+      "Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 Windowsで差し替えを検証。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
     ],
     "es": [
       "Anfitrión CLAP",
-      "Windows y macOS verificaron dos instancias, estéreo, deshacer, OSTFP y uso con VST3 en anfitriones de referencia. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
+      "Windows y macOS probaron dos instancias, estéreo, deshacer, OSTFP y VST3 en hosts de referencia. Sustitución en Windows. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
     ],
     "zh": [
       "CLAP 宿主",
-      "Windows 和 macOS 参考宿主验证同一产品两个实例的双声道和状态隔离、撤销、OSTFP 恢复及与 VST3 并用。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
+      "Windows 和 macOS 参考宿主验证同一产品两个实例的双声道和状态隔离、撤销、OSTFP 恢复及与 VST3 并用。 Windows 已验证替换。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair)"
     ]
   },
   "au": {
@@ -1727,19 +1769,19 @@
     "target": "network{lang}.md#exchange-ranges",
     "en": [
       "Project range transfer",
-      "Efficient Exchange 1.0.0. Windows loopback HTTP example sends missing Manifest and Score ranges, checks duplicate and reversed delivery and rejects corrupt data. No audio transfer."
+      "Efficient Exchange 1.0.0. Windows loopback HTTP example replaces one complete WAV plus Score and Manifest, reuses backing audio and resumes 6 of 12 ranges after restart. Synthetic 200 ms audio."
     ],
     "ja": [
       "プロジェクトの分割転送",
-      "Efficient Exchange 1.0.0。WindowsのループバックHTTP参照例でManifestとスコアの不足区間を転送。逆順・重複を処理し、破損を拒否。音声素材は未検証です。"
+      "Efficient Exchange 1.0.0。WindowsのループバックHTTPで200ミリ秒の合成音を検証。伴奏を再利用し、WAV全体とスコア・Manifestを転送。再起動後は12区間のうち残り6区間を送信。"
     ],
     "es": [
       "Transferencia por rangos",
-      "Efficient Exchange 1.0.0. HTTP local en Windows envía rangos faltantes de Manifest y Score, acepta duplicados y orden inverso y rechaza datos dañados. Sin prueba de audio."
+      "Efficient Exchange 1.0.0. HTTP local en Windows reemplaza un WAV de 200 ms, Score y Manifest. Reutiliza el acompañamiento y reanuda 6 de 12 rangos tras reiniciar. Audio sintético."
     ],
     "zh": [
       "工程分段传输",
-      "Efficient Exchange 1.0.0。Windows 本机 HTTP 示例仅发送 Manifest 和乐曲所缺分段，支持乱序和重复，拒绝损坏的数据。未验证音频传输。"
+      "Efficient Exchange 1.0.0。Windows 本机 HTTP 传输完整的 200 毫秒合成 WAV、乐曲和 Manifest，复用伴奏，重启后续传 12 段中的剩余 6 段。"
     ]
   },
   "exchange-review": {
@@ -1769,19 +1811,19 @@
     "target": "network{lang}.md#network-recovery",
     "en": [
       "Recover an edit after disconnect",
-      "Windows loopback HTTP. Python and Node.js clients recover a title edit after the Python host restarts. SQLite preserves one revision and the previous project."
+      "Windows loopback HTTP, Python host and Python or Node.js clients. SQLite restores verified ranges and receipts. Corrupt staging and revoked participants cannot resume. No TLS or DAW."
     ],
     "ja": [
       "切断後の編集結果の照会",
-      "WindowsのループバックHTTPで曲名変更を検証。Pythonホストの再起動後、Python・Node.jsクライアントが確定結果を照会。SQLiteで改訂1回と元のプロジェクトを保持。"
+      "WindowsのループバックHTTPでPythonホストとPython・Node.jsクライアントを検証。SQLiteから受信区間と確定結果を復旧。記録の破損・参加権限の失効時は再開を拒否。TLS・DAWは未検証。"
     ],
     "es": [
       "Recuperar el resultado tras un corte",
-      "HTTP local en Windows. Tras reiniciar el anfitrión Python, clientes Python y Node.js consultan el cambio de título. SQLite conserva una revisión y el original."
+      "HTTP local en Windows con anfitrión Python y clientes Python y Node.js. SQLite recupera rangos y recibos. Rechaza datos dañados y accesos revocados. Sin probar TLS ni DAW."
     ],
     "zh": [
       "断线后查询编辑结果",
-      "Windows 本机 HTTP。Python 宿主重启后，Python 和 Node.js 客户端可查询曲名变更结果。SQLite 保留一次修订和原工程。"
+      "Windows 本机 HTTP，Python 宿主与 Python、Node.js 客户端。SQLite 恢复已校验分段和回执。拒绝损坏记录或已撤权参与者续传。未验证 TLS 和 DAW。"
     ]
   },
   "session-history": {

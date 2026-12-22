@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  稳定保证 **19** · 有限支持 **5** · 预览版 **17** · 实验阶段 **20** · 参考示例 **8**
+**实现与提供情况**  稳定保证 **19** · 有限支持 **5** · 预览版 **17** · 实验阶段 **20** · 参考示例 **10**
 
 **规划与缺口**  规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -58,7 +58,7 @@
 | [轨道冻结](../reference/python/archive.md#stage_draft_track_freeze) | 部分支持 | 草案接口保存已验证的渲染音频并保留源素材。 | 轨道渲染与播放源切换 |
 | [混缩与 WAV 导出](compatibility.zh.md#formats) | 部分支持 | 串联 DSP 生成 PCM，离线示例展示 WAV 写入。 | 渲染全部音轨、混合总线、处理尾音并编码 |
 | [分轨导出](../../examples/sdk/offline-singing/native-stems.md) | 参考示例 | Node 和 C# 示例可交换两个合成歌声分轨。 | 选择任意轨道或总线并批量导出 |
-| [网络协作](network.zh.md#network-recovery) | 参考示例 | 传输缺失分段，重启后查询编辑回执。 | 身份认证、跨设备传输和授权 |
+| [网络协作](network.zh.md#network-recovery) | 参考示例 | 续传替换的 WAV 并查询保存结果。 | 身份认证、跨设备传输和授权 |
 
 <a id="details"></a>
 ## 功能成熟度与依据
@@ -83,6 +83,7 @@
 | [Rust · OSTFP 读取](../rust/README.md)<a id="scope-rust"></a> | **稳定保证** | 仅保证支持的版本组合、ASCII 路径和 ZIP32 只读源码接口。 |
 | [Rust · 通过 Package C 实现二进制兼容](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **稳定保证** | Windows x64 上，同一个 Rust 可执行文件可以使用不同的兼容 Package C ABI 1 DLL 预检 OSTFP。 |
 | [Rust crate · 编译器 ABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **无保证** | crate 契约覆盖源码兼容。需要二进制兼容时使用 Package C。 |
+| [Rust 库 · 可替换的乐曲读取器](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **参考示例** | 同一个 Windows x64 Rust 可执行文件通过相同的 C 接口使用两个 Rust DLL 读取乐曲标题。 |
 | [OSTF Lite](../reference/README.zh.md#lite-stable-scope)<a id="scope-lite"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
 | [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
 | [OSTFP 插件状态](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **稳定保证** | 替换并重新读取独占绑定的本地 VST3、CLAP 或 AU 状态。 |
@@ -97,13 +98,14 @@
 
 | 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh)<a id="scope-musicxml-roundtrip"></a> | **实验阶段** | 开发版 Python CLI 支持 Core 6.0 与 MusicXML 4.0 双向转换。单声部谱表或钢琴双谱表，保存前核对重新导出结果。不含歌词、反复及多乐部。 |
+| [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh)<a id="scope-musicxml-roundtrip"></a> | **实验阶段** | Python CLI 支持 1 至 8 个对齐的乐部，每个乐部最多两个声部。已验证长笛与钢琴合奏及 8 乐部的连音组、延音线和变拍号。不含歌词和反复。 |
 | [MusicXML 4.0 · 部分导入](notation.zh.md#xml-status)<a id="scope-musicxml"></a> | **稳定保证** | 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
 | [压缩 MXL 读取](../SCOPE.json)<a id="scope-mxl"></a> | **暂不支持** | 导入接口仅接受未压缩的 MusicXML。 |
-| [MusicXML 4.0 · Python CLI 导出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh)<a id="scope-xml-export"></a> | **有限支持** | SDK 创建的单谱表或钢琴双谱表，最多两个声部。不支持通用乐谱导出。 |
+| [MusicXML 4.0 · Python CLI 导出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh)<a id="scope-xml-export"></a> | **有限支持** | 可导出 SDK 中小节对齐的 1 至 8 个乐部，每个乐部 1 至 2 个声部。暂不支持通用乐谱导出。 |
 | [乐谱布局](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **预览版** | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [单声部记谱](../../examples/sdk/notation-melody/stable.md#melody.zh)<a id="scope-melody"></a> | **稳定保证** | TypeScript 和 Python，4/4 拍、PPQ 480、八分音符网格、1–64 小节。含休止与延音线的创建、替换和重读已在 Windows x64 验证 159 例。 |
 | [扩展记谱](../../examples/sdk/notation-melody/voices.md#voices.zh)<a id="scope-notation-options"></a> | **稳定保证** | 单谱表最多两个声部，每个声部的和弦最多八音。包括变拍、弱起、附点、三连音和五连音。Windows x64 上的 TypeScript 和 Python 已验证 72 例。 |
+| [钢琴谱跨谱表移动](../../examples/sdk/notation-melody/staff.md#staff.zh)<a id="scope-piano-staff"></a> | **参考示例** | Python 示例。TypeScript 重新打开并验证 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop |
 | [节拍分组](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **预览版** | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |
 | [多小节休止符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **预览版** | 显示和编辑多小节休止符。在单个分谱的固定演奏顺序中，可按播放位置展开或拆分。 |
 | [多小节休止建议](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **预览版** | TypeScript 和 Python 通过可选参数读取建议，不修改乐谱。 |
@@ -183,7 +185,7 @@
 | [音高引导提取](analysis.zh.md#attacks)<a id="scope-guided"></a> | **预览版** | pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。 |
 | [分平面音频分离](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **预览版** | 原生离线处理按通道使用缓冲区，需暂存完整结果。 |
 | [分块分离与会话恢复](analysis.zh.md#separation-blocks)<a id="scope-separation-host"></a> | **参考示例** | Python 宿主验证 8 kHz 分块，两种方法在 48 kHz 单声道及立体声下移动、重开并重存的 WAV 完全一致。 每个文件夹限一组。 |
-| [起音分析](analysis.zh.md#analysis)<a id="scope-onsets"></a> | **实验阶段** | 离线单声道起音检测、弱峰筛选与谐波诊断。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [起音分析](analysis.zh.md#analysis)<a id="scope-onsets"></a> | **实验阶段** | 离线单声道起音分析、谐波诊断与窗长比较。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [按乐器分轨](../source-separation/README.md)<a id="scope-stems"></a> | **暂不支持** | instrument-stems 暂无合格方法。 |
 
 <a id="area-tools"></a>
@@ -193,10 +195,10 @@
 |---|---|---|
 | [Tools 协商（TypeScript / JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **稳定保证** | 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。 [API](../typescript/README.md#tools-negotiation) |
 | [Tools 协商（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **稳定保证** | 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 None。 [API](../python/README.md#tools-negotiation) |
-| [Tools 发现与执行](hosts.zh.md#tools-status)<a id="scope-tools-runtime"></a> | **实验阶段** | 参考宿主的发现、提案传输、执行及撤销仍处于实验阶段。 |
+| [Tools 发现与执行](hosts.zh.md#tools-status)<a id="scope-tools-runtime"></a> | **实验阶段** | 已在 Windows 参考宿主验证 VST3/CLAP 替换。原有权限、提案和撤销均不能用于新实例。 |
 | [Tools 编辑审批](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **宿主负责** | 协商后由宿主审核并授权编辑。 |
-| [VST3 宿主](hosts.zh.md#mac-playback)<a id="scope-hosts"></a> | **实验阶段** | Windows 与 macOS 参考宿主已验证同一产品的两个实例。 |
-| [CLAP 宿主](compatibility.zh.md#hosts)<a id="scope-clap"></a> | **实验阶段** | Windows 和 macOS 参考宿主验证同一产品两个实例的双声道和状态隔离、撤销、OSTFP 恢复及与 VST3 并用。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
+| [VST3 宿主](hosts.zh.md#mac-playback)<a id="scope-hosts"></a> | **实验阶段** | Windows 与 macOS 参考宿主已验证同一产品的两个实例。 Windows 已验证替换。 [VST3](../../examples/sdk/tools-editing/README.md#live-replacement) |
+| [CLAP 宿主](compatibility.zh.md#hosts)<a id="scope-clap"></a> | **实验阶段** | Windows 和 macOS 参考宿主验证同一产品两个实例的双声道和状态隔离、撤销、OSTFP 恢复及与 VST3 并用。 Windows 已验证替换。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
 | [AUv3 宿主](compatibility.zh.md#hosts)<a id="scope-au"></a> | **实验阶段** | macOS 参考宿主已验证 AUv3 与 CLAP 共用。 |
 | [AUv2 宿主](compatibility.zh.md#hosts)<a id="scope-auv2"></a> | **未验证** | 尚无 AUv2 加载或恢复记录，AUv3 的结果不适用于 AUv2。 |
 | [AAX 适配器](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **范围之外** | 不在 Tools 适配范围内，仍可记录已保存的设备格式名。 |
@@ -206,9 +208,9 @@
 
 | 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [工程分段传输](network.zh.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **有限支持** | Efficient Exchange 1.0.0。Windows 本机 HTTP 示例仅发送 Manifest 和乐曲所缺分段，支持乱序和重复，拒绝损坏的数据。未验证音频传输。 |
+| [工程分段传输](network.zh.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **有限支持** | Efficient Exchange 1.0.0。Windows 本机 HTTP 传输完整的 200 毫秒合成 WAV、乐曲和 Manifest，复用伴奏，重启后续传 12 段中的剩余 6 段。 |
 | [编辑提案与冲突](network.zh.md#exchange-review)<a id="scope-exchange-review"></a> | **有限支持** | 仅限依赖完整的 5.4 音乐快照。宿主审批编辑范围并同时保存工程和回执。 |
-| [断线后查询编辑结果](network.zh.md#network-recovery)<a id="scope-network-recovery"></a> | **参考示例** | Windows 本机 HTTP。Python 宿主重启后，Python 和 Node.js 客户端可查询曲名变更结果。SQLite 保留一次修订和原工程。 |
+| [断线后查询编辑结果](network.zh.md#network-recovery)<a id="scope-network-recovery"></a> | **参考示例** | Windows 本机 HTTP，Python 宿主与 Python、Node.js 客户端。SQLite 恢复已校验分段和回执。拒绝损坏记录或已撤权参与者续传。未验证 TLS 和 DAW。 |
 | [Distributed Session 0.7 历史恢复](network.zh.md#session-history)<a id="scope-session-history"></a> | **有限支持** | 从可信快照校验事件并恢复音轨分配和演奏位置。SQLite 存储修订与演奏状态修订分开管理。 |
 | [Distributed Session 0.8 读取](network.zh.md#session-read)<a id="scope-session-read"></a> | **有限支持** | Core 6.0.0 读取器检查快照和事件的文档角色与绑定。尚未实现全部事件的应用。 |
 | [参与者身份和权限](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **宿主负责** | 示例仅临时授权一项已批准的编辑。跨设备认证、撤权和 TLS 由宿主负责。 |

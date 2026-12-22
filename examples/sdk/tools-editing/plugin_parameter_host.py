@@ -56,11 +56,28 @@ def _undo_source(revision):
     return ("undo", revision) if type(revision) is int and 0 < revision <= MAX_SAFE_INTEGER else None
 
 
+class _ControlLock:
+    """Allow nested queries, but never detach a backend from inside its own callback."""
+
+    def __init__(self):
+        self._lock = RLock()
+        self._depth = 0
+
+    def __enter__(self):
+        self._lock.acquire()
+        self._depth += 1
+        return self._depth == 1
+
+    def __exit__(self, *exc):
+        self._depth -= 1
+        self._lock.release()
+
+
 class _ProjectState:
     def __init__(self):
         self.revision = 1
         self.reopen_required = False
-        self.lock = RLock()
+        self.lock = _ControlLock()
 
 
 class _WriteAccessRevoked(Exception):
@@ -470,6 +487,50 @@ class ReferencePluginSession:
         self._instances = {key: self._build_instance(key, backend) for key, backend in backends.items()}
         self._clients = {None: (allows_instance, dict.fromkeys(self._instances), None, {}, lambda *_: None)}
 
+    def replace_live_instance(self, instance_id, expected_backend, replacement, *, expected_revision):
+        """Trusted control thread only. The caller owns both devices and their lifetimes."""
+        with self._state.lock as outermost:
+            if not outermost:
+                return {"status": "busy"}
+            if self._closed or self._state.reopen_required:
+                return {"status": "reopen-required"}
+            if (self._sync is not None or self._capture_inventory_layout is not None
+                    or self._reconcile_checkpoint is not None or self._commit_global_mix is not None
+                    or self._global_mix_transactions):
+                return {"status": "unsupported"}
+            current = self._instances.get(instance_id) if isinstance(instance_id, str) else None
+            if (not current or current[1]._backend is not expected_backend
+                    or type(expected_revision) is not int or expected_revision != self._state.revision):
+                return {"status": "stale"}
+            if expected_revision >= MAX_SAFE_INTEGER:
+                return {"status": "revision-exhausted"}
+            if any(host._backend is replacement for _, host in self._instances.values()):
+                return {"status": "already-attached"}
+            try:
+                if (not callable(getattr(replacement, "compare_and_set", None))
+                        or getattr(replacement, "requires_reopen", False)):
+                    return {"status": "unavailable"}
+                candidate = self._build_instance(instance_id, replacement)
+                catalog = candidate[1]._typed_catalog(lambda *_: True)
+                parse_draft_tool_parameter_catalog(json.dumps(catalog, allow_nan=False).encode())
+            except (OSError, RuntimeError, ValueError, KeyError, AttributeError, TypeError):
+                return {"status": "unavailable"}
+
+            # Snapshotting may call into the host. Never publish across a concurrent edit.
+            if (self._closed or self._state.reopen_required or self._sync is not None
+                    or self._state.revision != expected_revision or self._instances.get(instance_id) is not current):
+                return {"status": "stale"}
+            # Preserve each client's previous poll snapshot so it observes the removal.
+            # A new host grant is required even for an identical product in the same slot.
+            for client, (_, scopes, _, _, _) in self._clients.items():
+                if client is not None:
+                    scopes.pop(instance_id, None)
+            current[1]._typed_scopes.clear()
+            current[1]._undo = None
+            self._instances[instance_id] = candidate
+            self._state.revision += 1
+            return {"status": "replaced", "revision": self._state.revision}
+
     def _build_instance(self, instance_id, backend):
         def allows(access, parameter_id):
             return self._allows_instance(instance_id) and self._allows_parameter(instance_id, access, parameter_id)
@@ -611,7 +672,8 @@ class ReferencePluginSession:
 
     def _route(self, instance_id, caller_scope):
         entry = self._client(caller_scope)
-        if entry and isinstance(instance_id, str) and instance_id in self._instances and entry[0](instance_id):
+        if (entry and isinstance(instance_id, str) and instance_id in self._instances
+                and instance_id in entry[1] and entry[0](instance_id)):
             return self._instances[instance_id][1], entry[1][instance_id]
         return None, None
 
@@ -621,7 +683,8 @@ class ReferencePluginSession:
             if entry is None:
                 return []
             return [{"instanceId": instance_id, "plugin": plugin.copy()}
-                    for instance_id, (plugin, _) in self._instances.items() if entry[0](instance_id)]
+                    for instance_id, (plugin, _) in self._instances.items()
+                    if instance_id in entry[1] and entry[0](instance_id)]
 
     def catalog(self, instance_id, *, caller_scope=None):
         with self._state.lock:

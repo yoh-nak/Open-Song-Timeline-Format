@@ -26,17 +26,22 @@ ROOTS = [cmath.exp(-2j*math.pi*i/SIZE) for i in range(SIZE//2)]
 
 def complex_spectrum(samples, start):
     """Bit-reversed input followed by radix-2 FFT, excluding DC and Nyquist."""
-    bins = [samples[start+i]*WINDOW[i] for i in REVERSE]
+    return windowed_fft(samples, start, WINDOW, REVERSE, ROOTS)
+
+
+def windowed_fft(samples, start, window, reverse, roots):
+    size = len(window)
+    bins = [samples[start+i]*window[i] for i in reverse]
     half = 1
-    while half < SIZE:
-        stride = SIZE//(2*half)
-        for base in range(0, SIZE, 2*half):
+    while half < size:
+        stride = size//(2*half)
+        for base in range(0, size, 2*half):
             for k in range(half):
                 i = base+k
-                a, b = bins[i], bins[i+half]*ROOTS[k*stride]
+                a, b = bins[i], bins[i+half]*roots[k*stride]
                 bins[i], bins[i+half] = a+b, a-b
         half *= 2
-    return bins[1:SIZE//2]
+    return bins[1:size//2]
 
 
 def spectrum(samples, start):

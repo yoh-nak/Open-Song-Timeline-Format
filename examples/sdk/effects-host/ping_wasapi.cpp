@@ -41,16 +41,16 @@ struct Fixture {
     unsigned hz,lag,length,pos=0;
     std::vector<float> source,expected,rendered;
     // The endpoint is interleaved. Only this host boundary packs planar output.
-    bool planar,packet;
+    bool planar,packet,bypass_test;
     std::vector<float> left,right,out_l,out_r;
     Change changes[2];
     std::vector<Change> automation;
     unsigned last_count=0;
     std::unique_ptr<ping_insert,decltype(&ping_destroy)> insert{nullptr,ping_destroy};
 
-    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
+    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
         source(2*length),expected(2*length),rendered(2*length),
-        planar(split),packet(slice),left(length),right(length),out_l(capacity),out_r(capacity),
+        planar(split),packet(slice),bypass_test(toggle),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
         if (dense_seconds) {
             CHECK(packet);
@@ -75,6 +75,11 @@ struct Fixture {
                 wet=phase<8 ? .5f+(phase+1)/32.f :
                     phase<16 ? .75f-(phase-7)/16.f : (phase-15)/32.f;
             }
+            if (toggle) {
+                const unsigned phase=i%512;
+                if (phase>=256) wet*=1.f-ramp(i-phase+256);
+                else if (i>=512) wet*=ramp(i-phase);
+            }
             for (unsigned j=2*i;j<2*i+2;++j) {
                 const float echo=i<lag ? 0 : send[(j-2*lag)^1u];
                 send[j]=source[j]+.5f*echo;
@@ -84,6 +89,20 @@ struct Fixture {
     }
     // No I/O, locks, dynamic storage, timers or device calls inside this path.
     bool process(float* dst,unsigned n) noexcept {
+        if (!bypass_test) return slice(dst,n);
+        unsigned total=0;
+        while (n) {
+            if (pos%256==0 && ping_set_bypass(insert.get(),(pos/256)%2)) return false;
+            const auto width=std::min(n,256-pos%256);
+            if (!slice(dst,width)) return false;
+            total+=last_count;
+            dst+=2*width;
+            n-=width;
+        }
+        last_count=total;
+        return true;
+    }
+    bool slice(float* dst,unsigned n) noexcept {
         if (!n || n>length-pos) return false;
         Change sparse[2];
         Change* local=automation.empty() ? sparse : automation.data();
@@ -258,7 +277,7 @@ void short_offline(unsigned hz) {
     }
 }
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -298,7 +317,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
     const unsigned limit=small ? 64 : capacity;
-    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0);
+    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle);
     Transport transport;
     if (restart) transport.prepare(f);
     // One frame per packet is the worst case. Never grow storage during playback.
@@ -407,13 +426,23 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
 int main(int argc,char** argv) try {
     if (argc==1) {
         for (unsigned hz:{44100u,48000u}) { short_offline(hz); dense_offline(hz,true); dense_offline(hz,false); }
+        for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) {
+            Fixture f(hz,1025,planar,true,2,true);
+            float block[2050];
+            for (unsigned start:{0u,271u,hz+13,0u}) {
+                f.seek(start,1025);
+                while (f.pos<f.length) CHECK(f.process(block,std::min(509u,f.length-f.pos)));
+                CHECK(f.rendered==f.expected);
+            }
+        }
         for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) offline(hz,planar);
         return 0;
     }
     const bool minimum=argc==2 && std::string_view(argv[1])=="--wasapi-64-min";
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
     const bool interleaved=argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense";
-    const bool dense=interleaved || (argc==2 && std::string_view(argv[1])=="--wasapi-dense");
+    const bool toggle=argc==2 && std::string_view(argv[1])=="--wasapi-bypass";
+    const bool dense=toggle || interleaved || (argc==2 && std::string_view(argv[1])=="--wasapi-dense");
     const bool restart=argc==2 && std::string_view(argv[1])=="--wasapi-restart";
     const bool packet=restart || dense || (argc==2 && std::string_view(argv[1])=="--wasapi-packet");
     const bool mmcss=packet || small || (argc==2 && std::string_view(argv[1])=="--wasapi-planar-mmcss");
@@ -421,7 +450,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  安定保証 **19** · 限定対応 **5** · プレビュー **17** · 実験段階 **20** · 参照例 **8**
+**実装・提供状況**  安定保証 **19** · 限定対応 **5** · プレビュー **17** · 実験段階 **20** · 参照例 **10**
 
 **計画・未対応**  計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [別端末間の共同編集](#scope-network-devices) / [複数端末の同期再生](#scope-network-playback)) · 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -58,7 +58,7 @@
 | [トラックのフリーズ](../reference/python/archive.md#stage_draft_track_freeze) | 部分対応 | 草案APIで検証済みの音声と元の素材を保存。 | トラックの音声生成、再生元の切替 |
 | [ミックスダウン・WAV書出](compatibility.ja.md#formats) | 部分対応 | 直列DSPでPCMを生成。WAV保存はオフライン例で確認。 | 全トラックの描画、バス合成、残響末尾処理、符号化 |
 | [ステム書き出し](../../examples/sdk/offline-singing/native-stems.md) | 参照例 | NodeとC#の例で合成歌声2パートを個別に受け渡し。 | 任意のトラック・バス選択と一括書出 |
-| [ネットワークと共同制作](network.ja.md#network-recovery) | 参照例 | 不足区間を転送し、ホスト再起動後に編集結果を照会します。 | 端末間の通信、本人確認、権限管理 |
+| [ネットワークと共同制作](network.ja.md#network-recovery) | 参照例 | WAVの差し替えを中断した区間から再開し、保存結果を照会します。 | 端末間の通信、本人確認、権限管理 |
 
 <a id="details"></a>
 ## 機能別の成熟度と根拠
@@ -83,6 +83,7 @@
 | [Rust・OSTFP読込](../rust/README.md)<a id="scope-rust"></a> | **安定保証** | 対応する版の組合せで、ASCIIパスのZIP32を読むソース互換性を保証します。 |
 | [Rust・バイナリ互換性（Package C経由）](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **安定保証** | Windows x64で、対応するPackage C ABI 1のDLLを差し替えても、同じRust実行ファイルでOSTFPの読込前確認ができます。 |
 | [Rustクレート・コンパイラーABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **保証なし** | クレートはソース互換を保証します。バイナリ互換が必要な場合はPackage Cを使います。 |
+| [Rust製ライブラリ・差し替え可能なスコア読込](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **参照例** | Windows x64で、同じRust実行ファイルが、同じC ABIを持つ2つのRust製DLLから曲名を取得できました。 |
 | [OSTF Lite](../reference/README.ja.md#lite-stable-scope)<a id="scope-lite"></a> | **安定保証** | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
 | [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **安定保証** | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
 | [OSTFP内のプラグイン状態](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **安定保証** | 単独で紐付けたローカルのVST3・CLAP・AU状態を差し替え、再読込できます。 |
@@ -97,13 +98,14 @@
 
 | 機能・判定範囲 | 判定 | 現在の対応内容と根拠 |
 |---|---|---|
-| [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-musicxml-roundtrip"></a> | **実験段階** | 開発版Python CLIでCore 6.0とMusicXML 4.0を往復。1パートの1段譜・ピアノ2段譜に対応し、再書出で照合。歌詞、反復、複数パートは未対応です。 |
+| [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-musicxml-roundtrip"></a> | **実験段階** | Python CLIで1〜8パートを往復。各パートは1段譜またはピアノ2段譜、最大2声。フルートとピアノの合奏、8パートの連符・タイ・拍子変更を確認。歌詞と反復は対象外です。 |
 | [MusicXML 4.0・部分取込](notation.ja.md#xml-status)<a id="scope-musicxml"></a> | **安定保証** | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
 | [圧縮MXLの読込](../SCOPE.json)<a id="scope-mxl"></a> | **未対応** | 圧縮ファイルを直接読み込む経路はありません。 |
-| [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-xml-export"></a> | **限定対応** | SDK作成の1段譜またはピアノ2段譜、最大2声。汎用の楽譜書出は未対応です。 |
+| [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-xml-export"></a> | **限定対応** | SDKの対応形式で小節位置がそろった1〜8パート、各1〜2声。任意の楽譜の書出は未対応です。 |
 | [楽譜レイアウト](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **プレビュー** | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
 | [単旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja)<a id="scope-melody"></a> | **安定保証** | TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。 |
 | [和音・複声部などの記譜](../../examples/sdk/notation-melody/voices.md#voices.ja)<a id="scope-notation-options"></a> | **安定保証** | 1譜表に最大2声部、和音は各声部8音まで。拍子変更、弱起、付点、3連符・5連符を含む72例をWindows x64のTypeScriptとPythonで確認。 |
+| [ピアノ譜の譜表移動](../../examples/sdk/notation-melody/staff.md#staff.ja)<a id="scope-piano-staff"></a> | **参照例** | Python参照例。TypeScriptで再読込しOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop |
 | [拍のグループ化](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **プレビュー** | Python・JavaScriptで拍のまとまりを計算します。Windowsのコマンドラインで検証しました。 |
 | [複小節休符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **プレビュー** | 複小節休符の表示・編集。1パートの固定演奏順で再生位置から部分解除・分割が可能。 |
 | [複小節休符の候補表示](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **プレビュー** | TypeScript・Pythonの任意指定で候補を読み取ります。スコアは変更しません。 |
@@ -183,7 +185,7 @@
 | [音高指定の抽出](analysis.ja.md#attacks)<a id="scope-guided"></a> | **プレビュー** | pitch-combには音符区間と周波数が必要です。倍音が重なる音も残る場合があります。 |
 | [チャンネル別バッファでの分離](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **プレビュー** | ネイティブのオフライン処理でチャンネル別バッファを使い、結果全体を一時保持します。 |
 | [分割処理と分離結果の再読込](analysis.ja.md#separation-blocks)<a id="scope-separation-host"></a> | **参照例** | Python参照ホストで8 kHzの分割処理を確認。48 kHzのモノ・ステレオで両方式の結果を移動・再読込し、再保存したWAVが一致。 元録音を含む1組に限定。 |
-| [発音時刻の解析](analysis.ja.md#analysis)<a id="scope-onsets"></a> | **実験段階** | モノラルのオフライン発音解析、弱い候補の選別と倍音の診断。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [発音時刻の解析](analysis.ja.md#analysis)<a id="scope-onsets"></a> | **実験段階** | モノラルのオフライン発音解析、倍音診断と解析窓の比較。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [楽器別ステム分離](../source-separation/README.md)<a id="scope-stems"></a> | **未対応** | instrument-stemsに適格な方式は登録されていません。 |
 
 <a id="area-tools"></a>
@@ -193,10 +195,10 @@
 |---|---|---|
 | [Tools機能交渉（TypeScript・JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **安定保証** | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のnullを保証。 [API](../typescript/README.md#tools-negotiation) |
 | [Tools機能交渉（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **安定保証** | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のNoneを保証。 [API](../python/README.md#tools-negotiation) |
-| [Toolsの発見・実行](hosts.ja.md#tools-status)<a id="scope-tools-runtime"></a> | **実験段階** | 参照ホストでの発見、提案の転送、実行とUndoは実験段階です。 |
+| [Toolsの発見・実行](hosts.ja.md#tools-status)<a id="scope-tools-runtime"></a> | **実験段階** | Windows参照ホストでVST3・CLAPの差し替えを検証。以前の権限、提案、Undoは新しい機器に適用できません。 |
 | [Toolsの編集承認](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **ホスト担当** | 機能交渉後の編集内容の確認と実行許可はホストが担当します。 |
-| [VST3ホスト](hosts.ja.md#mac-playback)<a id="scope-hosts"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。 |
-| [CLAPホスト](compatibility.ja.md#hosts)<a id="scope-clap"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
+| [VST3ホスト](hosts.ja.md#mac-playback)<a id="scope-hosts"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。 Windowsで差し替えを検証。 [VST3](../../examples/sdk/tools-editing/README.md#live-replacement) |
+| [CLAPホスト](compatibility.ja.md#hosts)<a id="scope-clap"></a> | **実験段階** | Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 Windowsで差し替えを検証。 [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
 | [AUv3ホスト](compatibility.ja.md#hosts)<a id="scope-au"></a> | **実験段階** | macOSの参照ホストでCLAPとの併用を確認しました。 |
 | [AUv2ホスト](compatibility.ja.md#hosts)<a id="scope-auv2"></a> | **未検証** | AUv2のロードや状態復元の検証記録はありません。AUv3の結果は適用できません。 |
 | [AAXアダプター](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **対象外** | Toolsの連携対象外です。保存済みデバイスの形式名としては記録できます。 |
@@ -206,9 +208,9 @@
 
 | 機能・判定範囲 | 判定 | 現在の対応内容と根拠 |
 |---|---|---|
-| [プロジェクトの分割転送](network.ja.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **限定対応** | Efficient Exchange 1.0.0。WindowsのループバックHTTP参照例でManifestとスコアの不足区間を転送。逆順・重複を処理し、破損を拒否。音声素材は未検証です。 |
+| [プロジェクトの分割転送](network.ja.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **限定対応** | Efficient Exchange 1.0.0。WindowsのループバックHTTPで200ミリ秒の合成音を検証。伴奏を再利用し、WAV全体とスコア・Manifestを転送。再起動後は12区間のうち残り6区間を送信。 |
 | [編集案の作成と競合判定](network.ja.md#exchange-review)<a id="scope-exchange-review"></a> | **限定対応** | 固定5.4の依存関係が閉じた音楽スナップショットに限定。ホストが編集範囲を承認し、プロジェクトと受領記録を一括保存します。 |
-| [切断後の編集結果の照会](network.ja.md#network-recovery)<a id="scope-network-recovery"></a> | **参照例** | WindowsのループバックHTTPで曲名変更を検証。Pythonホストの再起動後、Python・Node.jsクライアントが確定結果を照会。SQLiteで改訂1回と元のプロジェクトを保持。 |
+| [切断後の編集結果の照会](network.ja.md#network-recovery)<a id="scope-network-recovery"></a> | **参照例** | WindowsのループバックHTTPでPythonホストとPython・Node.jsクライアントを検証。SQLiteから受信区間と確定結果を復旧。記録の破損・参加権限の失効時は再開を拒否。TLS・DAWは未検証。 |
 | [Distributed Session 0.7の履歴復旧](network.ja.md#session-history)<a id="scope-session-history"></a> | **限定対応** | 信頼済みの初期状態からイベントを検証し、担当トラックと演奏位置を復元。SQLiteの保存改訂と演奏状態の改訂は別に扱います。 |
 | [Distributed Session 0.8の読込](network.ja.md#session-read)<a id="scope-session-read"></a> | **限定対応** | Core 6.0.0でスナップショットとイベントの役割・参照関係を検査。全イベントを適用する処理は未完了です。 |
 | [参加者認証と権限管理](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **ホスト担当** | 参照例は承認済みの1案に一時的な権限を付与。端末間の認証・失効管理・TLSはホストの担当です。 |

@@ -17,7 +17,7 @@ Discover a tool, negotiate a revision and ask the host to confirm or undo an edi
 
 | Current support | Usage and evidence |
 |---|---|
-| Stable capability negotiation in Python and TypeScript/JS. Python wheel verified on Windows and Ubuntu. Discovery, transport, execution and Undo remain experimental. | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) |
+| Stable capability negotiation in Python and TypeScript/JS. Python wheel verified on Windows and Ubuntu. Discovery, transport, execution and Undo remain experimental. Windows reference host verified VST3/CLAP replacement. Previous grants, proposals and Undo cannot affect the new instance. | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

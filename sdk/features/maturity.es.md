@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **19** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **8**
+**Implementación**  Contrato estable **19** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **10**
 
 **Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -58,7 +58,7 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 | [Congelación de pistas](../reference/python/archive.md#stage_draft_track_freeze) | Parcial | La API en borrador guarda audio verificado y conserva el origen. | Renderizar y cambiar la fuente de reproducción |
 | [Mezcla final y exportación WAV](compatibility.es.md#formats) | Parcial | El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión. | Renderizar pistas, mezclar buses, gestionar colas y codificar |
 | [Exportación por pistas](../../examples/sdk/offline-singing/native-stems.md) | Ejemplo | Ejemplo Node y C# con dos pistas vocales sintetizadas. | Seleccionar y exportar pistas o buses por lotes |
-| [Colaboración en red](network.es.md#network-recovery) | Ejemplo | Transfiere rangos faltantes y recupera el recibo al reiniciar. | Autenticación, transporte remoto y permisos |
+| [Colaboración en red](network.es.md#network-recovery) | Ejemplo | Reanuda el envío de un WAV y consulta el resultado guardado. | Autenticación, transporte remoto y permisos |
 
 <a id="details"></a>
 ## Madurez y pruebas por función
@@ -83,6 +83,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Rust · lectura OSTFP](../rust/README.md)<a id="scope-rust"></a> | **Contrato estable** | Contrato de código de solo lectura para pares de versiones admitidos en ZIP32 con rutas ASCII. |
 | [Rust · compatibilidad binaria vía Package C](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **Contrato estable** | En Windows x64, el mismo ejecutable puede verificar OSTFP con distintas DLL compatibles de Package C ABI 1. |
 | [Crate de Rust · ABI del compilador](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **Sin garantía** | El contrato del crate es de código fuente. Para compatibilidad binaria, usa Package C. |
+| [Biblioteca Rust · lector de partitura intercambiable](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **Ejemplo de referencia** | El mismo ejecutable Rust para Windows x64 leyó dos DLL de Rust mediante la misma interfaz C. |
 | [OSTF Lite](../reference/README.es.md#lite-stable-scope)<a id="scope-lite"></a> | **Contrato estable** | Conversión de Lite 1.0 a Core y exportación acotada desde Core y OSTFP en TypeScript, JavaScript y Python. Revisa las omisiones antes de guardar. |
 | [Intervalos de notas Lite](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **Contrato estable** | TypeScript, JavaScript y Python devuelven las notas completas que se solapan con un intervalo semiabierto de ticks de Lite 1.0.0. |
 | [Estado de complementos en OSTFP](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **Contrato estable** | Sustituye y vuelve a leer un estado local VST3, CLAP o AU con vínculo exclusivo. |
@@ -97,13 +98,14 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 
 | Función o alcance | Estado | Soporte actual y pruebas |
 |---|---|---|
-| [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | CLI Python, Core 6.0 ↔ MusicXML 4.0. Una parte con uno o dos pentagramas de piano. Verifica la reexportación. Sin letra, repeticiones ni varias partes. |
+| [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | CLI Python. De 1 a 8 partes sincronizadas, una o dos voces por parte. Probados flauta y piano y ocho partes con ligaduras, grupos especiales y cambios de compás. Sin letra ni repeticiones. |
 | [MusicXML 4.0 · importación](notation.es.md#xml-status)<a id="scope-musicxml"></a> | **Contrato estable** | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
 | [Lectura de MXL comprimido](../SCOPE.json)<a id="scope-mxl"></a> | **Sin soporte** | El importador solo acepta MusicXML sin comprimir. |
-| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **Soporte limitado** | Una parte de melodía o piano del SDK con hasta dos voces. Sin exportación general. |
+| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **Soporte limitado** | De 1 a 8 partes del SDK alineadas, con una o dos voces por parte. Sin exportación general. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Vista previa** | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
 | [Notación de una voz](../../examples/sdk/notation-melody/stable.md#melody.es)<a id="scope-melody"></a> | **Contrato estable** | TypeScript y Python, 4/4, PPQ 480, corcheas, 1–64 compases. Creación, sustitución y lectura con silencios y ligaduras. 159 casos en Windows x64. |
 | [Notación ampliada](../../examples/sdk/notation-melody/voices.md#voices.es)<a id="scope-notation-options"></a> | **Contrato estable** | Un pentagrama, hasta dos voces y ocho notas por acorde. Cambios de compás, anacrusa, puntillos, tresillos y quintillos. TypeScript y Python, Windows x64, 72 casos. |
+| [Mover notas entre pentagramas](../../examples/sdk/notation-melody/staff.md#staff.es)<a id="scope-piano-staff"></a> | **Ejemplo de referencia** | Ejemplo Python. Reapertura TypeScript y prueba OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop |
 | [Agrupación métrica](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **Vista previa** | Python y JavaScript calculan grupos métricos. Probado en consola de Windows. |
 | [Silencios de varios compases](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **Vista previa** | Silencios agrupados. Apertura y división por tick de reproducción con visitas fijas en una parte. |
 | [Sugerencias de silencios múltiples](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **Vista previa** | Opción v1 en TypeScript y Python. Las sugerencias conservan la partitura. |
@@ -183,7 +185,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Extracción guiada por tono](analysis.es.md#attacks)<a id="scope-guided"></a> | **Vista previa** | pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos. |
 | [Separación con canales independientes](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **Vista previa** | El proceso nativo sin conexión usa un búfer por canal y almacena el resultado completo. |
 | [Separación por bloques y reapertura](analysis.es.md#separation-blocks)<a id="scope-separation-host"></a> | **Ejemplo de referencia** | Anfitrión Python con bloques a 8 kHz. A 48 kHz, ambos métodos conservaron el WAV al mover, reabrir y guardar en mono y estéreo. Un par por carpeta. |
-| [Análisis de ataques](analysis.es.md#analysis)<a id="scope-onsets"></a> | **Experimental** | Detección mono sin conexión, selección de picos débiles y diagnóstico armónico. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [Análisis de ataques](analysis.es.md#analysis)<a id="scope-onsets"></a> | **Experimental** | Análisis mono sin conexión, diagnóstico armónico y comparación de ventanas. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [Separación por instrumento](../source-separation/README.md)<a id="scope-stems"></a> | **Sin soporte** | No hay métodos aprobados para instrument-stems. |
 
 <a id="area-tools"></a>
@@ -193,10 +195,10 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 |---|---|---|
 | [Negociación Tools · TypeScript / JS](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **Contrato estable** | Mayor revisión común, operaciones compatibles en orden o null. [API](../typescript/README.md#tools-negotiation) |
 | [Negociación Tools · Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **Contrato estable** | Mayor revisión común, operaciones compatibles en orden o None. [API](../python/README.md#tools-negotiation) |
-| [Detección y ejecución de Tools](hosts.es.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | Detección, transferencia de propuestas, ejecución y deshacer en anfitriones de referencia siguen en fase experimental. |
+| [Detección y ejecución de Tools](hosts.es.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | En Windows se verificó el reemplazo de VST3/CLAP en el anfitrión de referencia. Se invalidan permisos, propuestas y deshacer anteriores. |
 | [Autorización de cambios de Tools](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **Responsabilidad del anfitrión** | El anfitrión revisa y autoriza los cambios tras la negociación. |
-| [Anfitrión VST3](hosts.es.md#mac-playback)<a id="scope-hosts"></a> | **Experimental** | Dos instancias del mismo producto en anfitriones de referencia de Windows y macOS. |
-| [Anfitrión CLAP](compatibility.es.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows y macOS verificaron dos instancias, estéreo, deshacer, OSTFP y uso con VST3 en anfitriones de referencia. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
+| [Anfitrión VST3](hosts.es.md#mac-playback)<a id="scope-hosts"></a> | **Experimental** | Dos instancias del mismo producto en anfitriones de referencia de Windows y macOS. Sustitución en Windows. [VST3](../../examples/sdk/tools-editing/README.md#live-replacement) |
+| [Anfitrión CLAP](compatibility.es.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows y macOS probaron dos instancias, estéreo, deshacer, OSTFP y VST3 en hosts de referencia. Sustitución en Windows. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
 | [Anfitrión AUv3](compatibility.es.md#hosts)<a id="scope-au"></a> | **Experimental** | El anfitrión de macOS probó AUv3 junto con CLAP. |
 | [Anfitrión AUv2](compatibility.es.md#hosts)<a id="scope-auv2"></a> | **Sin verificar** | No constan pruebas de carga o restauración de AUv2. Los resultados de AUv3 solo cubren AUv3. |
 | [Adaptador AAX](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **Fuera de alcance** | Fuera del alcance de Tools. Puede conservarse el identificador de formato. |
@@ -206,9 +208,9 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 
 | Función o alcance | Estado | Soporte actual y pruebas |
 |---|---|---|
-| [Transferencia por rangos](network.es.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Soporte limitado** | Efficient Exchange 1.0.0. HTTP local en Windows envía rangos faltantes de Manifest y Score, acepta duplicados y orden inverso y rechaza datos dañados. Sin prueba de audio. |
+| [Transferencia por rangos](network.es.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Soporte limitado** | Efficient Exchange 1.0.0. HTTP local en Windows reemplaza un WAV de 200 ms, Score y Manifest. Reutiliza el acompañamiento y reanuda 6 de 12 rangos tras reiniciar. Audio sintético. |
 | [Propuestas y conflictos](network.es.md#exchange-review)<a id="scope-exchange-review"></a> | **Soporte limitado** | Solo instantáneas musicales cerradas de 5.4. El anfitrión autoriza los cambios y guarda el proyecto y el recibo juntos. |
-| [Recuperar el resultado tras un corte](network.es.md#network-recovery)<a id="scope-network-recovery"></a> | **Ejemplo de referencia** | HTTP local en Windows. Tras reiniciar el anfitrión Python, clientes Python y Node.js consultan el cambio de título. SQLite conserva una revisión y el original. |
+| [Recuperar el resultado tras un corte](network.es.md#network-recovery)<a id="scope-network-recovery"></a> | **Ejemplo de referencia** | HTTP local en Windows con anfitrión Python y clientes Python y Node.js. SQLite recupera rangos y recibos. Rechaza datos dañados y accesos revocados. Sin probar TLS ni DAW. |
 | [Historial de Distributed Session 0.7](network.es.md#session-history)<a id="scope-session-history"></a> | **Soporte limitado** | Recupera eventos, pistas asignadas y posición a partir de una instantánea fiable. La revisión de SQLite se separa del estado musical. |
 | [Lectura de Distributed Session 0.8](network.es.md#session-read)<a id="scope-session-read"></a> | **Soporte limitado** | El lector de Core 6.0.0 valida funciones y vínculos de instantáneas y eventos. Falta la aplicación completa de eventos. |
 | [Acceso de participantes](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **Responsabilidad del anfitrión** | El ejemplo otorga acceso temporal a una propuesta. El anfitrión gestiona autenticación, revocación y TLS entre equipos. |

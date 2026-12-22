@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[楽譜編集・MusicXML](#xml-status) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead) · [再生中の小節の前で休みを分割](#split-playhead)
+[楽譜編集・MusicXML](#xml-status) · [ピアノ譜の譜表移動](#piano-staff) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead) · [再生中の小節の前で休みを分割](#split-playhead)
 
 機械支援で作成した資料です。
 
@@ -17,7 +17,16 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実験段階 · 開発版Python CLIでCore 6.0とMusicXML 4.0を往復。1パートの1段譜・ピアノ2段譜に対応し、再書出で照合。歌詞、反復、複数パートは未対応です。 Windows x64 · Python 3.12.14 · XSD + 往復 | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) |
+| 実験段階 · Python CLIで1〜8パートを往復。各パートは1段譜またはピアノ2段譜、最大2声。フルートとピアノの合奏、8パートの連符・タイ・拍子変更を確認。歌詞と反復は対象外です。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) |
+
+<a id="piano-staff"></a>
+## ピアノ譜の譜表移動
+
+声部と再生位置を保ち、選択した音とタイでつながる音符をまとめて別の譜表へ移します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Python参照例。TypeScriptで再読込しOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## 楽譜認識

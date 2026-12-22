@@ -11,6 +11,18 @@ extern "C" {
 typedef struct ping_insert ping_insert;
 int32_t ping_create(unsigned hz, size_t maximum, ping_insert **out);
 int32_t ping_reset(ping_insert *s);
+/* Host-owned parameter targets only. Never serialize the raw struct or handles.
+   Read on the processing owner between calls. Restore while stopped, clearing
+   echo history and applying both targets immediately. */
+typedef struct ping_settings {
+    float wet;
+    int bypass;
+} ping_settings;
+int32_t ping_get_settings(const ping_insert *s, ping_settings *out);
+int32_t ping_restore_stopped(ping_insert *s, ping_settings settings);
+/* Audio owner, between calls. Split at the desired frame. 64 frames end to
+   end, reversible, with the delay and wet automation running underneath. */
+int32_t ping_set_bypass(ping_insert *s, int bypass);
 void ping_destroy(ping_insert *s);
 /* In-place interleaved stereo. At most 16 ordered wet events per block.
    Supply normalized samples. On an internal failure discard the block and

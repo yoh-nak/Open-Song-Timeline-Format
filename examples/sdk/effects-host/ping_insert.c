@@ -10,6 +10,8 @@ struct ping_insert {
     unsigned hz;
     size_t maximum, cursor;
     int fault;
+    ping_settings targets;
+    unsigned active_steps;
     float pending[2][batch];
     float *weights;
 };
@@ -31,6 +33,8 @@ int32_t ping_create(unsigned hz, size_t maximum, ping_insert **out) {
         return PORTABLE_DSP_C_INTERNAL_ERROR;
     ping_insert *s = calloc(1, sizeof *s);
     if (!s) return PORTABLE_DSP_C_OUT_OF_MEMORY;
+    s->targets.wet = .5f;
+    s->active_steps = 64;
     s->hz = hz;
     s->maximum = maximum;
     s->weights = calloc(maximum, sizeof(float));
@@ -45,14 +49,36 @@ int32_t ping_create(unsigned hz, size_t maximum, ping_insert **out) {
     return PORTABLE_DSP_C_OK;
 }
 
+int32_t ping_get_settings(const ping_insert *s, ping_settings *out) {
+    if (!s || !out) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    if (s->fault) return PORTABLE_DSP_C_INTERNAL_ERROR;
+    *out = s->targets;
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t ping_set_bypass(ping_insert *s, int bypass) {
+    if (!s || (bypass != 0 && bypass != 1)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    if (s->fault) return PORTABLE_DSP_C_INTERNAL_ERROR;
+    s->targets.bypass = bypass;
+    return PORTABLE_DSP_C_OK;
+}
+
 int32_t ping_reset(ping_insert *s) {
-    if (!s) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return ping_restore_stopped(s, (ping_settings){.5f, 0});
+}
+
+int32_t ping_restore_stopped(ping_insert *s, ping_settings settings) {
+    if (!s || !(settings.wet >= 0.f && settings.wet <= 1.f) ||
+        (settings.bypass != 0 && settings.bypass != 1))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
     s->fault = 1;
-    int32_t rc = portable_dsp_c_gain_smoother_reset(s->wet, .5f);
+    int32_t rc = portable_dsp_c_gain_smoother_reset(s->wet, settings.wet);
     if (!rc) rc = portable_dsp_c_delay_reset(s->line);
     if (rc) return rc;
     memset(s->pending, 0, sizeof s->pending);
     s->cursor = 0;
+    s->targets = settings;
+    s->active_steps = settings.bypass ? 0 : 64;
     s->fault = 0;
     return PORTABLE_DSP_C_OK;
 }
@@ -78,14 +104,19 @@ static int32_t process(ping_insert *s, const float *left, const float *right,
     int32_t rc = portable_dsp_c_gain_smoother_process_planar(
         s->wet, control, &s->weights, frames, 1, events, count);
     if (rc) return rc;
+    if (count) s->targets.wet = events[count-1].linear_gain;
     for (size_t i = 0; i < frames; ++i) {
         const float dry_l = left[stride*i], dry_r = right[stride*i];
         const float l = s->pending[1][s->cursor], r = s->pending[0][s->cursor];
-        const float wet = s->weights[i];
+        // Integer steps keep reversal and end points independent of partitioning.
+        if (s->targets.bypass) {
+            if (s->active_steps) --s->active_steps;
+        } else if (s->active_steps < 64) ++s->active_steps;
+        const float wet = s->weights[i] * (s->active_steps / 64.f);
         s->pending[0][s->cursor] = dry_l + .5f*l;
         s->pending[1][s->cursor] = dry_r + .5f*r;
-        out_l[stride*i] = (1-wet)*dry_l + wet*l;
-        out_r[stride*i] = (1-wet)*dry_r + wet*r;
+        out_l[stride*i] = s->active_steps ? (1-wet)*dry_l + wet*l : dry_l;
+        out_r[stride*i] = s->active_steps ? (1-wet)*dry_r + wet*r : dry_r;
         if (++s->cursor == batch) {
             const float *in[] = {s->pending[0], s->pending[1]};
             float *out[] = {s->pending[0], s->pending[1]};
