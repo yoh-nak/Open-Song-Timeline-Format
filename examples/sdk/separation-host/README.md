@@ -583,3 +583,60 @@ con ambas salidas por clip. Para lectores antiguos restablezca los valores inici
 未知音轨、无效增益或非布尔静音值会触发 ValueError，原设置保持不变。read 返回原始分离音轨。
 临时增益覆盖保存的增益，但不会取消静音。请保存到新目录。所有输出均为增益 1 且未静音时
 保存为 /1，否则保存为 /2，每个片段必须包含两路设置。旧版无法读取 /2，请恢复默认值后另存。
+
+<a id="history"></a>
+## separation-host/9 · Mix history / 編集履歴 / Historial / 编辑历史
+
+[track_set.py](track_set.py) · [check_history.py](check_history.py) · [Saved mix](#controls)
+
+`TrackSet.edit_controls(edits) -> bool` · `TrackSet.undo_controls() -> bool` · `TrackSet.redo_controls() -> bool`
+
+Run in the example directory with the [two placements](#set).
+
+```python
+from pathlib import Path
+from track_set import TrackSet
+
+song = TrackSet.open(Path("song-set"))
+try:
+    changed = song.edit_controls({
+        ("A", "harmonic"): {"gain": 0.25},
+        ("B", "residual"): {"gain": 0.4, "muted": True},
+        ("B", "pitched-target"): {"gain": 0.5},
+    })
+    if changed:
+        song.undo_controls()
+        song.redo_controls()
+finally:
+    song.close()
+```
+
+```text
+                      edit    undo    redo
+A harmonic       1 → 0.25  →  1   →  0.25
+B residual       1 → mute  →  1   →  mute (gain 0.4)
+B pitched-target 1 → 0.50  →  1   →  0.50
+```
+
+`python check_history.py LIBRARY`
+
+**English** — Map each (clip ID, role) to gain, muted or both. Invalid targets or fields
+raise ValueError without changing controls or history. False means no change or no
+available step. Only a real edit clears redo. Single set_control calls count too.
+The last 128 mix steps stay in memory. Moves are independent. Reopening restores
+the saved mix with empty history.
+
+**日本語** — クリップIDと出力名の組ごとに gain と muted の一方または両方を指定します。
+対象や値が不正なら ValueError となり、設定も履歴も変わりません。変更がない場合や
+戻す操作がない場合は False を返します。実際に変更したときだけ、やり直し履歴を消します。
+set_control を含め直近128回分をメモリーに保持します。音量を戻してもクリップの位置は
+変わりません。開き直すと保存時の設定から始まり、履歴は空になります。
+
+**Español** — Indique gain o muted, o ambos, por ID y salida. Un destino o valor inválido
+produce ValueError sin cambios. False indica que nada cambió o no hay pasos disponibles.
+Solo un cambio real borra la opción de rehacer. Se guardan en memoria 128 pasos, incluido
+set_control. Las posiciones no cambian. Al abrir se recupera la mezcla sin historial.
+
+**简体中文** — 按片段 ID 和输出名设置 gain、muted 或两者。目标或值无效时抛出 ValueError，
+设置和历史不变。无变化或无可用步骤时返回 False。只有实际修改才会清空重做记录。
+内存保留最近 128 步，包括 set_control。撤销不改变片段位置。重新打开时恢复已保存的混音，历史为空。
