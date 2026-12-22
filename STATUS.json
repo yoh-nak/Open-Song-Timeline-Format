@@ -1,4 +1,11 @@
 {
+  "pitchRelativeSpan": {
+    "branch": "develop",
+    "verifiedSource": "a9ae98516576bc211f598084e002dd4aea104426",
+    "scope": "tools/pitch_revise_span.py --relative and tools/test_pitch_revise_span.py. Offline reference only. No SDK or release change.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3. Four VocalSet sustains, 8 relative shifts and 8 exact inverse WAVs. Protected mixed spans tested on controlled audio. No DAW or listening evidence.",
+    "next": "python -B tools/test_pitch_revise_span.py takes --node node then audition transitions on the relative-shift examples."
+  },
   "onsetStringRanks": {
     "branch": "develop",
     "verifiedSource": "b6f7a8d07e5a732b9cf19760ef298b546fcf16d2",
