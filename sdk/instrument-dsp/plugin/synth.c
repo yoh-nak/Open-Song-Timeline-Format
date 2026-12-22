@@ -9,8 +9,31 @@ typedef struct {
     unsigned bank, program, engine;
     float wave[SIZE];
 } patch;
+/* Signed controller displacement from 64. Advance once per channel frame,
+   including silent frames. Re-target from the last value actually rendered. */
+typedef struct {
+    float value, target, delta;
+    unsigned remaining;
+} ramp;
+
+static void set_target(ramp *r, unsigned value, unsigned rate) {
+    float target=(float)((int)value-64);
+    if (target==r->target) return;
+    r->target=target;
+    r->remaining=(rate+199)/200;
+    r->delta=(target-r->value)/r->remaining;
+}
+
+static void advance(ramp *r) {
+    if (r->remaining) {
+        if (--r->remaining) r->value+=r->delta;
+        else r->value=r->target;
+    }
+}
+
 typedef struct {
     unsigned bank, slot, pedal, volume, pan, expression;
+    ramp brightness, release;
 } part;
 typedef struct {
     unsigned active, channel, key, slot, down, releasing;
@@ -31,7 +54,7 @@ void ostf_synth_reset(ostf_synth *s) {
     if (!s) return;
     memset(s->v,0,sizeof s->v);
     s->clock=0;
-    for (unsigned c=0;c<16;c++) s->parts[c]=(part){0,0,0,100,64,127};
+    for (unsigned c=0;c<16;c++) s->parts[c]=(part){0,0,0,100,64,127,{0},{0}};
 }
 
 ostf_synth *ostf_synth_create(uint32_t rate, uint32_t voices) {
@@ -113,6 +136,8 @@ static void dispatch(ostf_synth *s, synth_event e) {
         return;
     }
     if (op==11) {
+        if (e.a==74) { set_target(&p->brightness,e.b,s->rate); return; }
+        if (e.a==72) { set_target(&p->release,e.b,s->rate); return; }
         if (e.a==7) p->volume=e.b;
         if (e.a==10) p->pan=e.b;
         if (e.a==11) p->expression=e.b;
@@ -142,6 +167,8 @@ static float lookup(const float *wave,float phase) {
 static float sample(ostf_synth *s,unsigned i) {
     voice *v=&s->v[i];
     const patch *p=&s->patches[v->slot];
+    const part *channel=&s->parts[v->channel];
+    float tone=channel->brightness.value/64.f;
     float t=v->phase,d=v->step,x;
     v->phase+=d;
     if (v->phase>=1) v->phase-=1;
@@ -150,14 +177,18 @@ static float sample(ostf_synth *s,unsigned i) {
         x=2*t-1;
         if (t<d) { float u=1-t/d; x+=u*u; }
         else if (t>1-d) { float u=1+(t-1)/d; x-=u*u; }
-        v->filter+=0.28f*(x-v->filter);
+        v->filter+=(0.28f+tone*(tone<0 ? 0.26f : 0.7f))*(x-v->filter);
         x=v->filter;
         break;
     case SYN_FM:
-        x=lookup(s->sine,t+0.32f*v->velocity*lookup(s->sine,2*t));
+        x=lookup(s->sine,t+(0.32f+tone*0.32f)*v->velocity*lookup(s->sine,2*t));
         break;
     case SYN_TABLE:
         x=lookup(p->wave,t);
+        v->filter+=0.035f*(x-v->filter);
+        if (fabsf(v->filter)<1e-18f) v->filter=0;
+        if (tone<0) x+=(-tone)*(v->filter-x);
+        else if (tone>0) x+=tone*0.5f*(lookup(p->wave,t*2)-x);
         break;
     default:
         /* Excite one delay cell per frame, never clear a full line on note-on. */
@@ -167,7 +198,10 @@ static float sample(ostf_synth *s,unsigned i) {
             v->fill++;
         } else {
             float a=s->delay[i][v->pos];
-            x=0.498f*(a+v->last);
+            /* Reduce averaging for a brighter string while keeping loop gain < 1. */
+            float mix=0.5f-0.4f*fmaxf(0,tone);
+            x=tone==0 ? 0.498f*(a+v->last) :
+                (0.996f+0.06f*fminf(0,tone))*((1-mix)*a+mix*v->last);
             v->last=a;
             if (fabsf(x)<1e-18f) x=0;
         }
@@ -175,7 +209,9 @@ static float sample(ostf_synth *s,unsigned i) {
         if (++v->pos==v->length) v->pos=0;
     }
     if (v->releasing) {
-        v->level-=25.f/s->rate;
+        float release=channel->release.value;
+        float ms=40.f+release*(release<0 ? 35.f/64.f : 280.f/63.f);
+        v->level-=(1000.f/ms)/s->rate;
         if (v->level<=0) { v->active=0; return 0; }
     } else if (v->level<1) {
         v->level+=500.f/s->rate;
@@ -201,13 +237,17 @@ int ostf_synth_process(ostf_synth *s,float *l,float *r,uint32_t n,
             e.a>127 || e.b>127 || (op!=8 && op!=9 && op!=11 && op!=12) ||
             (op==12 && e.b)) return SYN_MIDI;
         if (op==11 && e.a!=0 && e.a!=32 && e.a!=7 && e.a!=10 && e.a!=11 &&
-            e.a!=64 && e.a!=120 && e.a!=123) return SYN_MIDI;
+            e.a!=64 && e.a!=72 && e.a!=74 && e.a!=120 && e.a!=123) return SYN_MIDI;
         if (op==12 || (op==11 && (e.a==0 || e.a==32)))
             if (select_patch(s,&preview[e.status&15],e)) return SYN_UNMAPPED;
     }
     unsigned k=0;
     for (unsigned j=0;j<n;j++) {
         while (k<count && events[k].frame==j) dispatch(s,events[k++]);
+        for (unsigned c=0;c<16;c++) {
+            advance(&s->parts[c].brightness);
+            advance(&s->parts[c].release);
+        }
         for (unsigned i=0;i<s->limit;i++) if (s->v[i].active) {
             const part *p=&s->parts[s->v[i].channel];
             float x=sample(s,i)*(p->volume*p->expression)*(0.16f/(127*127));

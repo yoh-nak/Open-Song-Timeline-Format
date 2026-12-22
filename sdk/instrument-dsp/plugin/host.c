@@ -97,9 +97,14 @@ static int measure(ostf_synth *s,unsigned width) {
         chord[i]=(synth_event){0,(uint8_t)(0xc0+i),(uint8_t)(i%4),0,0};
     for (unsigned i=0;i<32;i++)
         chord[16+i]=(synth_event){0,(uint8_t)(0x90+i%16),(uint8_t)(42+i),90,0};
+    synth_event automation[32];
     for (int j=0;j<N;j++) {
+        for (unsigned c=0;c<16;c++) {
+            automation[c]=(synth_event){0,(uint8_t)(0xb0+c),74,(uint8_t)((j+c*8)%128),0};
+            automation[c+16]=(synth_event){width-1,(uint8_t)(0xb0+c),72,(uint8_t)(127-j%128),0};
+        }
         QueryPerformanceCounter(&start);
-        int rc=ostf_synth_process(s,l,r,width,chord,j%64 ? 0 : 48);
+        int rc=ostf_synth_process(s,l,r,width,j%64 ? automation : chord,j%64 ? 32 : 48);
         QueryPerformanceCounter(&end);
         CHECK(!rc);
         times[j]=(end.QuadPart-start.QuadPart)*1e6/hz.QuadPart;
