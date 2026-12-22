@@ -146,6 +146,27 @@
       "crate 契约覆盖源码兼容。需要二进制兼容时使用 Package C。"
     ]
   },
+  "rust-score-c-abi": {
+    "area": "files",
+    "level": "example",
+    "target": "../rust/score-c-abi/README.md",
+    "en": [
+      "Rust-built library · replaceable Score reader",
+      "One Windows x64 Rust executable loaded two Rust-built DLLs through the same versioned C interface."
+    ],
+    "ja": [
+      "Rust製ライブラリ・差し替え可能なスコア読込",
+      "Windows x64で、同じRust実行ファイルが、同じC ABIを持つ2つのRust製DLLから曲名を取得できました。"
+    ],
+    "es": [
+      "Biblioteca Rust · lector de partitura intercambiable",
+      "El mismo ejecutable Rust para Windows x64 leyó dos DLL de Rust mediante la misma interfaz C."
+    ],
+    "zh": [
+      "Rust 库 · 可替换的乐曲读取器",
+      "同一个 Windows x64 Rust 可执行文件通过相同的 C 接口使用两个 Rust DLL 读取乐曲标题。"
+    ]
+  },
   "lite": {
     "area": "files",
     "level": "stable",

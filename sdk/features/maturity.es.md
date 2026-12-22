@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **19** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **9**
+**Implementación**  Contrato estable **19** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **10**
 
 **Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -83,6 +83,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Rust · lectura OSTFP](../rust/README.md)<a id="scope-rust"></a> | **Contrato estable** | Contrato de código de solo lectura para pares de versiones admitidos en ZIP32 con rutas ASCII. |
 | [Rust · compatibilidad binaria vía Package C](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **Contrato estable** | En Windows x64, el mismo ejecutable puede verificar OSTFP con distintas DLL compatibles de Package C ABI 1. |
 | [Crate de Rust · ABI del compilador](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **Sin garantía** | El contrato del crate es de código fuente. Para compatibilidad binaria, usa Package C. |
+| [Biblioteca Rust · lector de partitura intercambiable](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **Ejemplo de referencia** | El mismo ejecutable Rust para Windows x64 leyó dos DLL de Rust mediante la misma interfaz C. |
 | [OSTF Lite](../reference/README.es.md#lite-stable-scope)<a id="scope-lite"></a> | **Contrato estable** | Conversión de Lite 1.0 a Core y exportación acotada desde Core y OSTFP en TypeScript, JavaScript y Python. Revisa las omisiones antes de guardar. |
 | [Intervalos de notas Lite](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **Contrato estable** | TypeScript, JavaScript y Python devuelven las notas completas que se solapan con un intervalo semiabierto de ticks de Lite 1.0.0. |
 | [Estado de complementos en OSTFP](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **Contrato estable** | Sustituye y vuelve a leer un estado local VST3, CLAP o AU con vínculo exclusivo. |
