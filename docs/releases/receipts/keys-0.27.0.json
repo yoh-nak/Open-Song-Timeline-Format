@@ -2,7 +2,7 @@
   "unit": "instrument-dsp",
   "version": "0.27.0",
   "channel": "stable",
-  "status": "verified-awaiting-approval",
+  "status": "published-verified",
   "sourceCommit": "f71bd176fd63fc144f81c499412bb4d8c1a609ae",
   "file": "instrument-dsp-0.27.0-f71bd176fd63.zip",
   "bytes": 128230,
@@ -20,5 +20,23 @@
     "0.27.0-rc.1 C11 host and sustained playback binaries, 432000 and 864000 exact stereo frames"
   ],
   "liveEvidence": "sdk/instrument-dsp/c-api/stable-live.txt",
-  "limits": "Silent WASAPI observed two empty buffers. No real-time deadline, DAW, C++ binary compatibility or GM/GM2 claim. No publication."
+  "limits": "Silent WASAPI observed two empty buffers. No real-time deadline, DAW, C++ binary compatibility or GM/GM2 claim.",
+  "tag": "instrument-dsp-v0.27.0",
+  "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.27.0",
+  "download": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.27.0/instrument-dsp-0.27.0-f71bd176fd63.zip",
+  "releaseId": 492161210,
+  "approvalEvidenceCommit": "9faa29047ea35a25f36a2158f990818aef9985c0",
+  "publicVerification": {
+    "date": "2026-12-22",
+    "tools": "VS 2022 17.14.45, MSVC 14.44.35207 x64, Python 3.12.14",
+    "archive": "Public URL, approved SHA-256, 55 entries including SHA256SUMS.txt, all 54 checksums and SOURCE.json commit matched.",
+    "commands": [
+      "Invoke-WebRequest -Uri <download> -OutFile <file>",
+      "From empty build folder in x64 developer prompt, SRC set to extracted package root",
+      "call \"%SRC%/c-api/verify.cmd\"",
+      "python -X utf8 -B \"%SRC%/c-api/verify_abi.py\"",
+      "bin/host.exe"
+    ],
+    "result": "C11 0.27.0 host: 6 passes, 432000 stereo frames, maximum absolute error 0. All 3072 partitions exact. ctypes: 144000 exact frames and 8 expected rejections. State and DSP tests passed. No DAW or live test in this rerun."
+  }
 }

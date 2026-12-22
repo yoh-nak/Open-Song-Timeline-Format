@@ -3209,8 +3209,10 @@
     "unit": "sdk/instrument-dsp/c-api, Keys 0.27.0, stable Windows x64 C ABI 1 and KeysState 1 restore",
     "checks": "MSVC 2022, 3072 exact partitions, previous C binaries 432000 and 864000 frames, independent consumer 144000 frames, eight state rejections. See c-api/STABILITY.md.",
     "limits": "No C++ binary guarantee, no DAW or real-time guarantee. Silent WASAPI 48 kHz 480 frames had two empty observations.",
+    "published": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.27.0",
+    "publicCheck": "ZIP verified, 3072 partitions exact, 432000 C11 and 144000 ctypes stereo frames exact.",
     "receipt": "docs/releases/receipts/keys-0.27.0.json",
-    "next": "Await owner approval for the verified instrument-dsp 0.27.0 source ZIP."
+    "next": "Investigate the two empty WASAPI observations before extending real-time coverage."
   },
   "keysCContinuousHost": {
     "branch": "codex/keys-c-abi",
