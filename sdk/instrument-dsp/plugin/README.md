@@ -1,4 +1,6 @@
-# Instrument DSP 0.28.0-rc.3 · C11 synth preview
+# Instrument DSP 0.28.0-rc.4 · C11 synth preview
+
+[Windows x64 CLAP](CLAP.md) · [Module](instrument.cpp) · [Independent host](clap_host.cpp)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted
 
@@ -124,7 +126,7 @@ int first_block(ostf_synth *s, float *left, float *right) {
 - SYN_OK is zero. SYN_ARGUMENT covers invalid setup or buffers. Invalid output geometry is untouched. Valid outputs with invalid event storage, SYN_MIDI (unsupported or malformed message) or SYN_UNMAPPED (unknown program) are silenced without advancing state. Call ostf_synth_reset(s) at transport discontinuities to clear voices, pedals and channel state while retaining patches.
 - PolyBLEP saw with variable low-pass, sine phase modulation at 2:1, linear cyclic interpolation and Karplus–Strong with fractional delay during bends. High notes may alias and string tuning is approximate. Preview symbols and sound may change.
 
-## Windows 11 x64 · MSVC 2022 17.14.45 /O2 · 48 kHz
+## C11 rc.3 benchmark · Windows 11 x64 · MSVC 2022 17.14.45 /O2 · 48 kHz
 
 Independent C11 DLL consumer. QPC elapsed microseconds for 4096 back-to-back calls per row. 32 notes on 16 channels, eight per engine, retriggered every 64 calls. Other calls send CC74 at offset zero, a pitch wheel message halfway through and CC72 on the last frame on all channels. Nearest-rank p99. Late means elapsed over frames / 48000 seconds. No endpoint, CPU-time attribution or DAW test.
 

@@ -4,7 +4,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#if defined(_WIN32) && defined(OSTF_SYNTH_BUILD)
+#if defined(OSTF_SYNTH_STATIC)
+#define SYN_API
+#elif defined(_WIN32) && defined(OSTF_SYNTH_BUILD)
 #define SYN_API __declspec(dllexport)
 #elif defined(_WIN32)
 #define SYN_API __declspec(dllimport)
