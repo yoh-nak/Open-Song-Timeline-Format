@@ -526,23 +526,23 @@
   },
   "serial": {
     "area": "sound",
-    "level": "scoped",
-    "target": "../typescript/FEATURES.tsv",
+    "level": "stable",
+    "target": "../../examples/sdk/serial-dsp/stable.md#serial{lang}",
     "en": [
       "Serial DSP rendering",
-      "TypeScript and Python render supported serial chains. Check the native ABI separately."
+      "TypeScript and Python · Portable DSP 1.0.0 from reset, mono/stereo offline. Windows x64, SDK 1.1.27 and development builds, 50 cases each. Native ABI and real-time hosts excluded."
     ],
     "ja": [
       "DSPの直列処理",
-      "TypeScript・Pythonで対応する処理を直列に適用します。ネイティブABIは別契約です。"
+      "TypeScript・PythonでPortable DSP 1.0.0を初期状態からモノ／ステレオでオフライン処理。Windows x64でSDK 1.1.27と開発版を各50例で確認。ネイティブABIと実時間ホストは対象外。"
     ],
     "es": [
       "DSP en serie",
-      "TypeScript y Python procesan cadenas en serie. La ABI nativa tiene otro contrato."
+      "TypeScript y Python · Portable DSP 1.0.0 desde cero, mono o estéreo sin conexión. Windows x64, 50 casos por versión en SDK 1.1.27 y desarrollo. Se excluyen la ABI nativa y el tiempo real."
     ],
     "zh": [
       "串联 DSP 渲染",
-      "TypeScript 和 Python 渲染支持的串联处理链，原生 ABI 另有契约。"
+      "TypeScript 和 Python 从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声。在 Windows x64 上验证 SDK 1.1.27 和开发版，各 50 例。不含原生 ABI 和实时宿主。"
     ]
   },
   "dsp": {

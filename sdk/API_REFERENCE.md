@@ -452,6 +452,8 @@ print([note.pitch for note in notes])
 
 Import the renderer from `ostf-sdk-development/rendering` or `ostf_sdk.rendering`. The package root also exposes the same renderer.
 
+[Stable offline scope and package replay](../examples/sdk/serial-dsp/stable.md#serial) · Portable DSP 1.0.0. Version 1.1.0 remains scoped.
+
 `renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. Supply decoded frames at the graph rate for its main input. The supported node chain includes static gain, integer delay, hard-clip and tanh saturation, biquad, FIR, limiter and compressor.
 
 For gain, delay length and individual biquad coefficient validation, `SdkError.pointer` identifies the saved DSP field using the original graph and node indices. The delay history budget refusal also points to the responsible delay length. An instability that depends on both denominator coefficients identifies the biquad node. Read the containing node's ID in the active Portable DSP document. A pointer to a missing field still identifies its intended position. These refusals keep their existing diagnostic codes and messages.

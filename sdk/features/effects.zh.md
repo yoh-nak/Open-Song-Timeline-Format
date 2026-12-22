@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Preview · 按已安装库查询 C ABI 和功能 ID。 | [WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.zh.md#dsp) |
+| Preview · 按已安装库查询 C ABI 和功能 ID。 TypeScript 和 Python 从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声。在 Windows x64 上验证 SDK 1.1.27 和开发版，各 50 例。不含原生 ABI 和实时宿主。 | [WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.zh.md#dsp) · [稳定的离线串联 DSP](../../examples/sdk/serial-dsp/stable.md#serial.zh) |
 
 <a id="keys"></a>
 ## Keys DSP

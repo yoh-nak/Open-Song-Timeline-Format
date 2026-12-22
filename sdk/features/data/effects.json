@@ -3,26 +3,26 @@
     "en": {
       "name": "Portable DSP",
       "purpose": "Adjust level and tone or add reverb to a recording.",
-      "status": "Preview · C ABI availability depends on the installed library and capability query.",
-      "links": "[WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.md#dsp)"
+      "status": "Preview · C ABI availability depends on the installed library and capability query. TypeScript and Python · Portable DSP 1.0.0 from reset, mono/stereo offline. Windows x64, SDK 1.1.27 and development builds, 50 cases each. Native ABI and real-time hosts excluded.",
+      "links": "[WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.md#dsp) · [Stable offline serial DSP](../../examples/sdk/serial-dsp/stable.md#serial)"
     },
     "ja": {
       "name": "Portable DSP",
       "purpose": "録音の音量や音色を調整し、残響を加えます。",
-      "status": "Preview · 導入版で使えるC ABIと機能IDを照会して選択。",
-      "links": "[WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.ja.md#dsp)"
+      "status": "Preview · 導入版で使えるC ABIと機能IDを照会して選択。 TypeScript・PythonでPortable DSP 1.0.0を初期状態からモノ／ステレオでオフライン処理。Windows x64でSDK 1.1.27と開発版を各50例で確認。ネイティブABIと実時間ホストは対象外。",
+      "links": "[WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.ja.md#dsp) · [DSPの直列処理の安定範囲](../../examples/sdk/serial-dsp/stable.md#serial.ja)"
     },
     "es": {
       "name": "Portable DSP",
       "purpose": "Ajusta el nivel y el timbre o añade reverberación a una grabación.",
-      "status": "Preview · Consulta las funciones de la biblioteca instalada.",
-      "links": "[WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.es.md#dsp)"
+      "status": "Preview · Consulta las funciones de la biblioteca instalada. TypeScript y Python · Portable DSP 1.0.0 desde cero, mono o estéreo sin conexión. Windows x64, 50 casos por versión en SDK 1.1.27 y desarrollo. Se excluyen la ABI nativa y el tiempo real.",
+      "links": "[WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.es.md#dsp) · [DSP en serie estable sin conexión](../../examples/sdk/serial-dsp/stable.md#serial.es)"
     },
     "zh": {
       "name": "Portable DSP",
       "purpose": "调整录音的音量、音色或添加混响。",
-      "status": "Preview · 按已安装库查询 C ABI 和功能 ID。",
-      "links": "[WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.zh.md#dsp)"
+      "status": "Preview · 按已安装库查询 C ABI 和功能 ID。 TypeScript 和 Python 从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声。在 Windows x64 上验证 SDK 1.1.27 和开发版，各 50 例。不含原生 ABI 和实时宿主。",
+      "links": "[WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.zh.md#dsp) · [稳定的离线串联 DSP](../../examples/sdk/serial-dsp/stable.md#serial.zh)"
     }
   },
   "keys": {

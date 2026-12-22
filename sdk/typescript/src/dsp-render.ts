@@ -686,7 +686,10 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
   const detectorSamples = detectorInput && new DataView(detectorInput.copyBytes().buffer);
   const output = new Uint8Array(frames * channels * 8), view = new DataView(output.buffer);
   const prepareScalar = (s: ScalarStage) => {
-    if ("delaySamples" in s) return {id: s.id, ring: new Float64Array(s.delaySamples), cursor: 0};
+    // A reset delay at least as long as the entire request (including tail)
+    // returns only zeros. Keep the declared budget check and all upstream work.
+    if ("delaySamples" in s) return {id: s.id, cursor: 0,
+      ring: s.delaySamples >= frames * channels ? null : new Float64Array(s.delaySamples)};
     if ("coefficients" in s) return {...s, history: new Float64Array(channels * 4)};
     if ("kernels" in s) return {...s, ring: new Float64Array(s.historySamples)};
     return s;
@@ -727,6 +730,7 @@ export async function renderPortableDspSerial(project: OstfpInspection<CoreReadV
           else if ("drive" in stage) value = saturate(value, stage);
           else if ("history" in stage) value = biquad(value, channel, stage);
           else if ("kernels" in stage) value = convolve(value, sampleIndex, channels, stage.kernels[channel] ?? stage.kernels[0]!, stage.ring);
+          else if (!stage.ring) value = 0;
           else {
             const old = stage.ring[stage.cursor]!;
             stage.ring[stage.cursor] = value;

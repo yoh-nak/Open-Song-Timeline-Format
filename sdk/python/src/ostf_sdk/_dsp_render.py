@@ -745,7 +745,10 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
             phases.append((scalar, (key, operation)))
             scalar = []
         else:
-            scalar.append((key, operation, array("d", [0.0]) * length))
+            # From reset, no sample can leave this delay inside the requested
+            # interval. The planner still charges its full declared history.
+            silent_delay = operation is None and length >= frames * channels
+            scalar.append((key, operation, None if silent_delay else array("d", [0.0]) * length))
     phases.append((scalar, None))
     frame_values = [0.0] * channels
     silent_detector = [0.0] * detector_channels
@@ -770,6 +773,8 @@ def render_portable_dsp_serial(project, graph_id, input_f64le, options):
                         value = operation.process(value, sample_index, channels, ring)
                     elif operation is not None:
                         value *= operation
+                    elif ring is None:
+                        value = 0.0
                     else:
                         cursor = sample_index % len(ring)
                         value, ring[cursor] = ring[cursor], value

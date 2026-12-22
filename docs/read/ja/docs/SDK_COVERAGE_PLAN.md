@@ -3992,3 +3992,5 @@ Portable DSP rc.5で8秒の無音後のラウドネス検出を44100 Hzと48000 
 [ゲイン変更の中断](../../../../examples/sdk/effects-host/README.md#ja)は直前のゲインから次の変化を開始し、既存の反復音を保持する。オフライン比較限定。
 
 [旋律の記譜](../../../../examples/sdk/notation-melody/stable.md#melody.ja) · 4/4拍子・8分音符単位の単旋律を作成・差し替え・再読込。タイと休符を含む159例をWindows x64のTypeScriptとPythonで確認。和音や複声部などのオプションは限定範囲。
+
+[DSPの直列処理の安定範囲](../../../../examples/sdk/serial-dsp/stable.md#serial.ja) · TypeScript・PythonでPortable DSP 1.0.0を初期状態からモノ／ステレオでオフライン処理。Windows x64でSDK 1.1.27と開発版を各50例で確認。ネイティブABIと実時間ホストは対象外。

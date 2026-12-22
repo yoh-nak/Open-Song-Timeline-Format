@@ -17,7 +17,7 @@ Adjust level and tone or add reverb to a recording.
 
 | Current support | Usage and evidence |
 |---|---|
-| Preview · C ABI availability depends on the installed library and capability query. | [WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.md#dsp) |
+| Preview · C ABI availability depends on the installed library and capability query. TypeScript and Python · Portable DSP 1.0.0 from reset, mono/stereo offline. Windows x64, SDK 1.1.27 and development builds, 50 cases each. Native ABI and real-time hosts excluded. | [WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.md#dsp) · [Stable offline serial DSP](../../examples/sdk/serial-dsp/stable.md#serial) |
 
 <a id="keys"></a>
 ## Keys DSP

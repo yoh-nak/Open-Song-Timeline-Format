@@ -38,7 +38,7 @@
 | [サンプラー・ドラムパッド](../FEATURES.tsv) | ホスト主体 | パッケージ素材は取得可能。汎用サンプラーの提供は未確認。 | 鍵域、強弱別の音色切替、発音管理 |
 | [チャンネルミキサー](effects.ja.md#dsp-status) | 部分対応 | ブロック単位のゲイン処理と音量変化の平滑化。 | トラックの加算、パン則、ソロ・ミュート |
 | [バス・センド・サイドチェイン](../reference/python/audio.md#render_portable_dsp_serial) | 部分対応 | 直列DSPのコンプレッサーに外部検出信号を入力可能。 | バス経路、リターン、遅延補正 |
-| [直列インサート処理](../typescript/FEATURES.tsv) | 直接対応 | レート・チャンネル数の合うPCMに対応エフェクトを直列適用。 | 処理順の指定とバッファ供給 |
+| [直列インサート処理](../../examples/sdk/serial-dsp/stable.md#serial.ja) | 直接対応 | レート・チャンネル数の合うPCMに対応エフェクトを直列適用。 | 処理順の指定とバッファ供給 |
 | [パラメーターの自動制御](../reference/python/archive.md#insert_ostfp_device_automation_point) | 部分対応 | OSTFPの指定Tickでデバイスの段階的な制御点を編集。 | 操作の記録、曲線補間、再生時の反映 |
 | [外部プラグイン利用](compatibility.ja.md#hosts) | 参照例 | 参照ホストでVST3・CLAP・AUv3の一部構成を検証。 | スキャン、障害隔離、製品別の互換検証 |
 | [ラウドネス・周波数分析](../portable-dsp/FEATURES.tsv) | 直接対応 | C++17のメーターで入力サンプルを計測。 | 計測位置の指定とメーター表示 |
@@ -105,7 +105,7 @@
 |---|---|---|
 | [Keys鍵盤音源](effects.ja.md#keys) | 安定範囲 | Windows (x64)のC ABI 1、ブロック描画、KeysState 1復元。実時間の処理期限は保証外です。 |
 | [正弦波音源](../portable-dsp/FEATURES.tsv) | プレビュー | C++17の単音・複数ボイス。Windowsでソフトウェア合成を検証しました。 |
-| [DSPの直列処理](../typescript/FEATURES.tsv) | 限定対応 | TypeScript・Pythonで対応する処理を直列に適用します。ネイティブABIは別契約です。 |
+| [DSPの直列処理](../../examples/sdk/serial-dsp/stable.md#serial.ja) | 安定範囲 | TypeScript・PythonでPortable DSP 1.0.0を初期状態からモノ／ステレオでオフライン処理。Windows x64でSDK 1.1.27と開発版を各50例で確認。ネイティブABIと実時間ホストは対象外。 |
 | [Portable DSPブロック処理](effects.ja.md#dsp-status) | プレビュー | 導入版で機能を照会します。ステレオC ABI例は左右別のパケット分割と、保存した入力とイベントによる停止中の復元に対応します。 |
 | [フィルター・EQ](compatibility.ja.md#dsp) | プレビュー | ブロック処理の前にフィルター係数を準備します。 |
 | [コンプレッサー・リミッター](compatibility.ja.md#dsp) | プレビュー | 連動圧縮のサイドチェインはモノ・ステレオに対応。チャンネル数は処理ごとに異なります。 |

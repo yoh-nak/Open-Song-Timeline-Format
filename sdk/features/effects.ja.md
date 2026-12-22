@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Preview · 導入版で使えるC ABIと機能IDを照会して選択。 | [WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.ja.md#dsp) |
+| Preview · 導入版で使えるC ABIと機能IDを照会して選択。 TypeScript・PythonでPortable DSP 1.0.0を初期状態からモノ／ステレオでオフライン処理。Windows x64でSDK 1.1.27と開発版を各50例で確認。ネイティブABIと実時間ホストは対象外。 | [WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.ja.md#dsp) · [DSPの直列処理の安定範囲](../../examples/sdk/serial-dsp/stable.md#serial.ja) |
 
 <a id="keys"></a>
 ## Keys DSP

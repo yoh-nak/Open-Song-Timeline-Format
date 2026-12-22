@@ -38,7 +38,7 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 | [Muestreador y pads](../FEATURES.tsv) | Anfitrión | Lee recursos del paquete. Sin muestreador general verificado. | Zonas, capas de velocidad y voces |
 | [Mezclador de canales](effects.es.md#dsp-status) | Parcial | Aplica ganancia y suaviza cambios por bloques. | Suma, ley panorámica, solo y silencio |
 | [Buses, envíos y cadenas laterales](../reference/python/audio.md#render_portable_dsp_serial) | Parcial | El compresor en serie admite una señal de detección externa. | Rutas de bus, retornos y compensación |
-| [Efectos de inserción en serie](../typescript/FEATURES.tsv) | Directo | Procesa PCM compatible con una cadena de efectos admitidos. | Elegir la cadena y aportar búferes |
+| [Efectos de inserción en serie](../../examples/sdk/serial-dsp/stable.md#serial.es) | Directo | Procesa PCM compatible con una cadena de efectos admitidos. | Elegir la cadena y aportar búferes |
 | [Automatización de parámetros](../reference/python/archive.md#insert_ostfp_device_automation_point) | Parcial | Edita puntos escalonados de dispositivos en ticks de OSTFP. | Grabar gestos, interpolar y programar |
 | [Complementos externos](compatibility.es.md#hosts) | Ejemplo | Anfitriones de referencia para configuraciones VST3, CLAP y AUv3 concretas. | Exploración, aislamiento y pruebas por producto |
 | [Medición de sonoridad y espectro](../portable-dsp/FEATURES.tsv) | Directo | Medidores C++17 analizan las muestras recibidas. | Elegir puntos de medida y dibujar indicadores |
@@ -105,7 +105,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 |---|---|---|
 | [Instrumentos Keys](effects.es.md#keys) | Alcance estable | Windows (x64), C ABI 1, bloques y restauración KeysState 1. Se excluyen los plazos en tiempo real. |
 | [Sintetizador sinusoidal](../portable-dsp/FEATURES.tsv) | Vista previa | Voces individuales y grupos en C++17. Síntesis por software probada en Windows. |
-| [DSP en serie](../typescript/FEATURES.tsv) | Soporte limitado | TypeScript y Python procesan cadenas en serie. La ABI nativa tiene otro contrato. |
+| [DSP en serie](../../examples/sdk/serial-dsp/stable.md#serial.es) | Alcance estable | TypeScript y Python · Portable DSP 1.0.0 desde cero, mono o estéreo sin conexión. Windows x64, 50 casos por versión en SDK 1.1.27 y desarrollo. Se excluyen la ABI nativa y el tiempo real. |
 | [Procesamiento DSP por bloques](effects.es.md#dsp-status) | Vista previa | Consulta la biblioteca instalada. El ejemplo estéreo con ABI C divide paquetes por planos y restaura el estado en pausa con audio y eventos guardados. |
 | [Filtros y ecualización](compatibility.es.md#dsp) | Vista previa | Se preparan los coeficientes antes de procesar los bloques. |
 | [Dinámica](compatibility.es.md#dsp) | Vista previa | Compresión enlazada con entrada lateral mono o estéreo. Los canales dependen del efecto. |

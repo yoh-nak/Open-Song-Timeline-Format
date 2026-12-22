@@ -17,7 +17,7 @@ Ajusta el nivel y el timbre o añade reverberación a una grabación.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Preview · Consulta las funciones de la biblioteca instalada. | [WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.es.md#dsp) |
+| Preview · Consulta las funciones de la biblioteca instalada. TypeScript y Python · Portable DSP 1.0.0 desde cero, mono o estéreo sin conexión. Windows x64, 50 casos por versión en SDK 1.1.27 y desarrollo. Se excluyen la ABI nativa y el tiempo real. | [WASAPI](../../examples/sdk/effects-host/README.md) · [DSP](compatibility.es.md#dsp) · [DSP en serie estable sin conexión](../../examples/sdk/serial-dsp/stable.md#serial.es) |
 
 <a id="keys"></a>
 ## Keys DSP

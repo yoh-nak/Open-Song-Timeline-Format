@@ -347,8 +347,16 @@
     "coverage": "Captured package bytes, document pins, authority roster identity, active context identity and scoped asset bindings."
   },
   "serialPortableDsp": {
+    "stable": {
+      "profileVersion": "1.0.0",
+      "baseline": "SDK 1.1.27",
+      "entries": ["renderPortableDspSerial", "render_portable_dsp_serial"],
+      "contract": "examples/sdk/serial-dsp/stable.md",
+      "acceptance": "tools/check_serial_dsp.mjs",
+      "excludes": ["preflight", "native ABI", "real-time", "automation", "arbitrary routing"]
+    },
     "versions": ["1.0.0", "1.1.0"],
-    "primitives": ["gain", "delay", "saturator:hard-clip", "saturator:tanh"],
+    "primitives": ["gain", "delay", "saturator:hard-clip", "saturator:tanh", "biquad", "fir", "limiter", "compressor"],
     "tanhExample": "examples/sdk/serial-tanh.ostfp",
     "tanhReference": "sdk/fixtures/serial-tanh.json",
     "hardClipExample": "examples/sdk/serial-hard-clip.ostfp",

@@ -3994,3 +3994,5 @@ Portable DSP rc.5 verifies loudness recovery after eight seconds of silence at 4
 [Interrupted gain ramps](../../../../examples/sdk/effects-host/README.md#en) start from the last applied gain and preserve prior echoes. Offline comparison only.
 
 [Melody notation](../../../../examples/sdk/notation-melody/stable.md#melody) · One voice in 4/4 on an eighth-note grid. Create, replace and reopen with ties and rests. TypeScript and Python, Windows x64, 159 cases. Optional features remain scoped.
+
+[Stable offline serial DSP](../../../../examples/sdk/serial-dsp/stable.md#serial) · TypeScript and Python · Portable DSP 1.0.0 from reset, mono/stereo offline. Windows x64, SDK 1.1.27 and development builds, 50 cases each. Native ABI and real-time hosts excluded.

@@ -38,7 +38,7 @@
 | [采样器与鼓垫](../FEATURES.tsv) | 宿主为主 | 可读取包内素材，未确认通用采样器。 | 键域、力度分层与发声分配 |
 | [通道混音台](effects.zh.md#dsp-status) | 部分支持 | 分块增益处理与平滑音量变化。 | 轨道求和、声像法则、独奏与静音 |
 | [总线、发送与侧链](../reference/python/audio.md#render_portable_dsp_serial) | 部分支持 | 串联压缩器支持外部检测信号。 | 总线路由、返回与延迟补偿 |
-| [串联插入效果](../typescript/FEATURES.tsv) | 直接支持 | 对采样率和通道数匹配的 PCM 应用支持的效果链。 | 指定处理顺序并提供缓冲区 |
+| [串联插入效果](../../examples/sdk/serial-dsp/stable.md#serial.zh) | 直接支持 | 对采样率和通道数匹配的 PCM 应用支持的效果链。 | 指定处理顺序并提供缓冲区 |
 | [参数自动化](../reference/python/archive.md#insert_ostfp_device_automation_point) | 部分支持 | 按 OSTFP 源时间刻度编辑设备阶梯控制点。 | 录制操作、曲线插值与回放调度 |
 | [第三方插件](compatibility.zh.md#hosts) | 参考示例 | 参考宿主已验证部分 VST3、CLAP 和 AUv3 配置。 | 扫描、故障隔离与逐个兼容验证 |
 | [响度与频谱测量](../portable-dsp/FEATURES.tsv) | 直接支持 | C++17 仪表分析输入样本。 | 指定测量点并绘制仪表 |
@@ -105,7 +105,7 @@
 |---|---|---|
 | [Keys 键盘音源](effects.zh.md#keys) | 稳定范围 | Windows (x64) 的 C ABI 1、分块渲染和 KeysState 1 恢复。不保证实时期限。 |
 | [正弦波音源](../portable-dsp/FEATURES.tsv) | 预览版 | C++17 单音及多声部，已在 Windows 验证软件合成。 |
-| [串联 DSP 渲染](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 渲染支持的串联处理链，原生 ABI 另有契约。 |
+| [串联 DSP 渲染](../../examples/sdk/serial-dsp/stable.md#serial.zh) | 稳定范围 | TypeScript 和 Python 从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声。在 Windows x64 上验证 SDK 1.1.27 和开发版，各 50 例。不含原生 ABI 和实时宿主。 |
 | [Portable DSP 分块处理](effects.zh.md#dsp-status) | 预览版 | 查询已安装库。立体声 C ABI 示例支持分声道包拆分及停止后使用保留的音频和事件恢复状态。 |
 | [滤波与均衡](compatibility.zh.md#dsp) | 预览版 | 处理音频块前需准备滤波器系数。 |
 | [动态处理](compatibility.zh.md#dsp) | 预览版 | 联动压缩支持单声道或立体声侧链，通道限制因效果而异。 |

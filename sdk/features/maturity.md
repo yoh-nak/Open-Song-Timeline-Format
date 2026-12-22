@@ -38,7 +38,7 @@ Counts cover the selected tasks only. They measure neither development effort no
 | [Sampler and drum pads](../FEATURES.tsv) | Host-led | Package assets can be read. No general sampler verified. | Key zones, velocity layers and voice allocation |
 | [Channel mixer](effects.md#dsp-status) | Partial | Apply gain and smooth changes in audio blocks. | Track summing, pan law, solo and mute |
 | [Buses, sends and sidechains](../reference/python/audio.md#render_portable_dsp_serial) | Partial | Serial DSP accepts a separate detector signal for compression. | Build the bus graph, returns and delay compensation |
-| [Serial insert effects](../typescript/FEATURES.tsv) | Direct | Render supported DSP chains from matched PCM input. | Choose the chain and supply buffers |
+| [Serial insert effects](../../examples/sdk/serial-dsp/stable.md#serial) | Direct | Render supported DSP chains from matched PCM input. | Choose the chain and supply buffers |
 | [Parameter automation](../reference/python/archive.md#insert_ostfp_device_automation_point) | Partial | Edit step automation points at source ticks in OSTFP. | Record gestures, interpolate and schedule playback |
 | [Third-party plug-ins](compatibility.md#hosts) | Example | Reference hosts cover selected VST3, CLAP and AUv3 configurations. | Scan, isolate and qualify each plug-in |
 | [Loudness and spectrum metering](../portable-dsp/FEATURES.tsv) | Direct | C++17 meters analyze the supplied samples. | Choose tap points and draw meters |
@@ -105,7 +105,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 |---|---|---|
 | [Keys instruments](effects.md#keys) | Stable scope | Windows (x64) C ABI 1, block rendering and KeysState 1 restore. Real-time deadlines excluded. |
 | [Sine synthesizer](../portable-dsp/FEATURES.tsv) | Preview | C++17 single voices and voice pools. Windows tests cover software synthesis. |
-| [Serial DSP rendering](../typescript/FEATURES.tsv) | Limited support | TypeScript and Python render supported serial chains. Check the native ABI separately. |
+| [Serial DSP rendering](../../examples/sdk/serial-dsp/stable.md#serial) | Stable scope | TypeScript and Python · Portable DSP 1.0.0 from reset, mono/stereo offline. Windows x64, SDK 1.1.27 and development builds, 50 cases each. Native ABI and real-time hosts excluded. |
 | [Portable DSP block processing](effects.md#dsp-status) | Preview | Query the installed library. Stereo C ABI examples cover planar packet splitting and stopped replay using retained PCM and events. |
 | [Filters and EQ](compatibility.md#dsp) | Preview | Prepare filter coefficients before processing audio blocks. |
 | [Dynamics](compatibility.md#dsp) | Preview | Linked compression supports mono or stereo sidechain input. Check channel limits per effect. |
