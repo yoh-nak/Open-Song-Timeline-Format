@@ -3,8 +3,13 @@
 #include "../host_example.hpp"
 #include <memory>
 #include <new>
+#include <cstddef>
+#include <limits>
 
-static_assert(sizeof(ostf_keys_event)==8 && sizeof(float)==4);
+static_assert(sizeof(ostf_keys_event)==8 && alignof(ostf_keys_event)==4);
+static_assert(offsetof(ostf_keys_event,frame)==0 && offsetof(ostf_keys_event,track)==4 &&
+              offsetof(ostf_keys_event,midi)==5);
+static_assert(sizeof(float)==4 && std::numeric_limits<float>::is_iec559);
 static_assert(OSTF_KEYS_MAX_EVENTS==KeysHost::Engine::maxEvents);
 static_assert(OSTF_KEYS_MAX_FRAMES==KeysHost::Engine::maxFrames);
 
@@ -77,14 +82,17 @@ int32_t OSTF_KEYS_CALL ostf_keys_process(ostf_keys* k,float* l,float* r,uint32_t
     if (!k || !l || !r) return OSTF_KEYS_ARGUMENT;
     if (!n || n>k->limit) return OSTF_KEYS_BLOCK;
     const auto a=reinterpret_cast<uintptr_t>(l), b=reinterpret_cast<uintptr_t>(r);
-    if ((a>b ? a-b : b-a)<n*sizeof(float)) return OSTF_KEYS_ARGUMENT;
+    if (a%alignof(float) || b%alignof(float) || (a>b ? a-b : b-a)<n*sizeof(float))
+        return OSTF_KEYS_ARGUMENT;
     auto silence=[&](int32_t result) {
         std::fill_n(l,n,0.f);
         std::fill_n(r,n,0.f);
         return result;
     };
     if (!k->running) return silence(OSTF_KEYS_STOPPED);
-    if (count>OSTF_KEYS_MAX_EVENTS || (count && !events)) return silence(OSTF_KEYS_EVENTS);
+    if (count>OSTF_KEYS_MAX_EVENTS ||
+        (count && (!events || reinterpret_cast<uintptr_t>(events)%alignof(ostf_keys_event))))
+        return silence(OSTF_KEYS_EVENTS);
     for (uint32_t i=0;i<count;++i) {
         const auto& e=events[i];
         k->events[i]=KeysHost::Event::midi(e.frame,e.track,{e.midi[0],e.midi[1],e.midi[2]});

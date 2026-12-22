@@ -1,8 +1,8 @@
-# Keys 0.27.0-rc.1 · Tocar un arreglo para teclado a dos partes
+# Keys 0.27.0 · Tocar un arreglo para teclado a dos partes
 
 [English](START.en.md) · [日本語](START.ja.md) · [Español](START.es.md) · [简体中文](START.zh.md)
 
-[C ABI 1 · Compilar la DLL y procesar bloques estéreo desde C](c-api/README.md#es) · [ostf_keys_process](c-api/ostf_keys.h)
+[Compatibilidad estable y migración en Windows x64](c-api/STABILITY.md#es) · [C ABI 1 · Compilar la DLL y procesar bloques estéreo desde C](c-api/README.md#es) · [ostf_keys_process](c-api/ostf_keys.h)
 
 Machine-assisted · [日本語 API](README.md) · [C++17](demo.cpp) · [MIT](LICENSE)
 

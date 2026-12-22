@@ -4543,3 +4543,7 @@ Independent source candidate 0.27.0-rc.1, existing KeysState identity 0.26.0-rc.
 ### [Keys continuous C11 consumer](../examples/sdk/keys-c-host/README.md)
 
 Windows 11 x64, instrument-dsp 0.27.0-rc.1 C ABI 1. The reference host slices variable requests into at most 512 frames and rejects invalid event density before processing. Two 18-second silent WASAPI runs matched an offline control at 48 kHz. One of 1794 live 480-frame renders exceeded 10 ms. None of 897 live 960-frame renders exceeded 20 ms. The installed DLL and exported ABI are unchanged.
+
+### [Keys 0.27.0 stable scope](../sdk/instrument-dsp/c-api/STABILITY.md)
+
+Windows x64 C ABI 1 preserves the six calls, block and MIDI semantics, error values and KeysState 1 restoration for the existing identity. Prior C executables passed with the rebuilt DLL. No main SDK exports changed. Two empty observations in silent WASAPI preclude a continuity guarantee. Device timing, C++ object layout and DAW integration are outside this contract.

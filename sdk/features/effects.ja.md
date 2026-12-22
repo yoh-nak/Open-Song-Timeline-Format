@@ -26,7 +26,7 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 0.27.0-rc.1 · C ABI 1、Windows 11 x64、48 kHz。C11ホストで1〜4096フレームを最大512ずつ処理。864000ステレオフレームが一致。無音WASAPIの処理時間超過は480で1/1794、960で0/897。DAW未検証。 | [C11 host](../../examples/sdk/keys-c-host/README.md#ja) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#ja) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
+| 0.27.0 · Windows x64のC ABI 1とKeysState 1復元を互換保証。旧C11ホストで再生し、6レート×512ブロック長で音声一致。無音WASAPIで残量ゼロを2回観測。処理期限とDAW適合は保証外。 | [ABI 1](../instrument-dsp/c-api/STABILITY.md#ja) · [Tests](../instrument-dsp/c-api/verify.cmd) · [0.27.0 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.27.0/instrument-dsp-0.27.0-f71bd176fd63.zip) · [ZIP SHA-256](../../docs/releases/receipts/keys-0.27.0.json) · [C11 host](../../examples/sdk/keys-c-host/README.md#ja) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#ja) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay

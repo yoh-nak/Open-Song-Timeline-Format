@@ -24,7 +24,7 @@
 | [Score recognition](notation.md#recognition) | Experimental | PDF and PNG fixtures produce candidate scores. Scanner and DAW integration unverified. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 | [Arrangement generation](score.md#arrangement) | Experimental | Compare and undo candidates in a reference host. External AI and DAW use unverified. |
 | [Portable DSP effects](effects.md#dsp-status) | Preview | Query the installed library. Stereo C ABI examples cover planar packet splitting and stopped replay using retained PCM and events. |
-| [Keys instruments](effects.md#keys) | Release candidate | C11 consumer with variable host buffers and silent WASAPI. No guaranteed deadlines. |
+| [Keys instruments](effects.md#keys) | Stable scope | Windows (x64) C ABI 1, block rendering and KeysState 1 restore. Real-time deadlines excluded. |
 | [Offline pitch processing](../portable-dsp/FEATURES.tsv) | Preview | Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate. |
 | [Audio editing](pitch.md#audio-editing) | Experimental | Prototype for range selection and boundary checks. Warp rendering is planned. |
 | [Built-in singing synthesis](singing.md#ipa) | Preview | WAV preview using a limited IPA inventory, constant tempo and up to 60 seconds. |

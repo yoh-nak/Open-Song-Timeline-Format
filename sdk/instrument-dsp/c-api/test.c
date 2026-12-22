@@ -23,6 +23,12 @@ int main(void) {
     CHECK(silent(l,128) && silent(r,128));
     CHECK(!ostf_keys_start(k) && !ostf_keys_start(other));
     l[0]=42;
+    /* Reject bad alignment before dereferencing either buffer. */
+    CHECK(ostf_keys_process(k,(float*)((unsigned char*)l+1),r,127,NULL,0)==OSTF_KEYS_ARGUMENT);
+    CHECK(l[0]==42);
+    CHECK(ostf_keys_process(k,l,r,128,(ostf_keys_event*)((unsigned char*)events+1),1)==OSTF_KEYS_EVENTS);
+    CHECK(silent(l,128) && silent(r,128));
+    l[0]=42;
     CHECK(ostf_keys_process(k,l,l+1,128,NULL,0)==OSTF_KEYS_ARGUMENT && l[0]==42);
     CHECK(ostf_keys_process(k,l,r,129,NULL,0)==OSTF_KEYS_BLOCK && l[0]==42);
     CHECK(ostf_keys_process(k,l,r,128,NULL,1)==OSTF_KEYS_EVENTS);

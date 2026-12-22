@@ -220,23 +220,23 @@
     ]
   },
   "keys": {
-    "level": "candidate",
+    "level": "stable",
     "target": "effects{lang}.md#keys",
     "en": [
       "Keys instruments",
-      "C11 consumer with variable host buffers and silent WASAPI. No guaranteed deadlines."
+      "Windows (x64) C ABI 1, block rendering and KeysState 1 restore. Real-time deadlines excluded."
     ],
     "ja": [
       "Keys鍵盤音源",
-      "C11ホストで可変長バッファと無音WASAPIを検証。処理期限の保証はありません。"
+      "Windows (x64)のC ABI 1、ブロック描画、KeysState 1復元。実時間の処理期限は保証外です。"
     ],
     "es": [
       "Instrumentos Keys",
-      "Host C11 con bloques variables y WASAPI silencioso. Sin garantía de plazos."
+      "Windows (x64), C ABI 1, bloques y restauración KeysState 1. Se excluyen los plazos en tiempo real."
     ],
     "zh": [
       "Keys 键盘音源",
-      "已验证 C11 宿主的可变长度缓冲区和静音 WASAPI，不保证实时期限。"
+      "Windows (x64) 的 C ABI 1、分块渲染和 KeysState 1 恢复。不保证实时期限。"
     ]
   },
   "pitch": {

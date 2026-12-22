@@ -3203,6 +3203,17 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysStableAbi": {
+    "branch": "codex/keys-c-abi",
+    "base": "7c7c04b7c5866eace80804ef6a3ceafeca9accde",
+    "unit": "sdk/instrument-dsp/c-api, Keys 0.27.0, stable Windows x64 C ABI 1 and KeysState 1 restore",
+    "checks": "MSVC 2022, 3072 exact partitions, previous C binaries 432000 and 864000 frames, independent consumer 144000 frames, eight state rejections. See c-api/STABILITY.md.",
+    "limits": "No C++ binary guarantee, no DAW or real-time guarantee. Silent WASAPI 48 kHz 480 frames had two empty observations.",
+    "published": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.27.0",
+    "publicCheck": "ZIP verified, 3072 partitions exact, 432000 C11 and 144000 ctypes stereo frames exact.",
+    "receipt": "docs/releases/receipts/keys-0.27.0.json",
+    "next": "Investigate the two empty WASAPI observations before extending real-time coverage."
+  },
   "keysCContinuousHost": {
     "branch": "codex/keys-c-abi",
     "base": "43d5a0b04e0fb320dbf21cd25e2fbf77f8a809af",
