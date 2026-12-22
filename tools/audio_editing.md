@@ -292,3 +292,54 @@ Windows x64 · Python 3.12.14 + Node 24.22.3 · mono PCM16 44100 Hz · 4 VocalSe
 - EN　Both f2 50 ms examples matched the original adjacent PCM16 steps at the two joins (179 and 233). These are single-step observations. No DAW or listening test. Existing boundary figures still apply to the unchanged renderer.
 - ES　En los dos ejemplos de 50 ms de f2, las diferencias entre muestras contiguas en las uniones coincidieron con el original (179 y 233). Se midió un solo salto por unión. Sin DAW ni escucha. Las figuras previas siguen vigentes.
 - ZH　f2 平移 50 ms 的两种设置在起止接点的相邻采样差值均与原音一致（179、233）。每处仅测一个采样间隔。未验证实际 DAW 或听感。渲染器未变，沿用原边界图。
+
+<a id="handoff"></a>
+## Reopen and apply · 編集の再開と適用 · Reabrir y aplicar · 重新打开并应用
+
+[Python CLI](pitch_handoff.py) · [Node renderer](../sdk/portable-dsp/examples/c-api/pitch_render.cjs) · [Tests](test_pitch_handoff.py) · [Prepare inputs](#slide-curve)
+
+```text
+preview SOURCE.wav ANALYSIS.json CURVE.json NEW_FOLDER
+reopen  SOURCE.wav EDIT.json HANDOFF_SHA256 [--export NEW_FOLDER] [--node NODE]
+apply   SOURCE.wav EDIT.json HANDOFF_SHA256 NEW.wav [--node NODE]
+```
+
+```python
+# After the slide example, use the original recording and the saved hold edit.
+tool = [sys.executable, "-B", "tools/pitch_handoff.py"]
+preview = run(tool + ["preview", wav, "slide-hold/analysis.json", "slide-hold/curve.json", "review"])
+trusted = preview["handoffSha256"]  # retain separately in the host
+# Audition review/preview.wav before choosing to apply.
+inputs = [wav, "review/edit.json", trusted]
+checked = run(tool + ["reopen", *inputs, "--export", "editable"])
+assert checked == preview["receipt"]
+applied = run(tool + ["apply", *inputs, "approved.wav"])
+assert applied == checked
+assert Path("approved.wav").read_bytes() == Path("review/preview.wav").read_bytes()
+```
+
+```sh
+python -B tools/test_pitch_handoff.py takes offsets --node node
+```
+
+| Operation | Input → result |
+|---|---|
+| preview | Original + exact analysis and curve bytes → preview.wav, edit.json, stdout {handoffSha256, receipt} |
+| reopen | Original + edit.json + trusted hash → verified pitch-render-v1 receipt. Optional export of analysis.json, curve.json and receipt.json |
+| apply | Same inputs → verified pitch-render-v1 receipt and a new WAV. Existing paths refused |
+
+- JA　試聴後に採用する編集の handoffSha256 をホスト側で別に保持してください。別の場所で元WAVと edit.json を指定して開き直せます。試聴用WAVは不要です。適用時も毎回元音声から再生成し、WAV全体とレンダー記録の一致を確認してから新規保存します。再編集は取り出したカーブのコピーを変更して再度 preview を実行します。照合値はユーザーの承認や試聴の証明にはなりません。
+- EN　Keep handoffSha256 separately in trusted host state for the edit selected after audition. Reopen with the relocated original WAV and edit.json. The preview WAV is optional. Apply renders again from the original, verifies the complete receipt and WAV, then publishes a new file. To revise, edit a copy of the exported curve and preview again. The digest does not establish listener approval.
+- ES　Conserve handoffSha256 por separado en el anfitrión tras elegir la edición. Reabra el WAV original y edit.json desde otra ruta sin el WAV de escucha. Al aplicar, se vuelve a renderizar y se comprueban el registro y el WAV completos antes de crear el archivo. Para modificar la edición, cambie una copia de la curva exportada y repita preview. El resumen no acredita la aprobación del oyente.
+- ZH　试听选定编辑后，由宿主单独保存可信的 handoffSha256。可在新位置用原始 WAV 和 edit.json 重新打开，无需试听文件。应用时从原音重新渲染，核对整份记录和 WAV 后另存。再次编辑时修改导出曲线的副本并重新预览。摘要不能证明用户已经试听或批准。
+
+Internal pitch-handoff/1 JSON stores analysis and curve as exact UTF-8 strings and receipt as an object. Keep the JSON bytes intact. No embedded original audio. Canonical mono PCM16 WAV (44-byte header), 16–48 kHz, ≤64 MiB, ≤2 s selection, handoff ≤1 MiB. Temporary and output volumes need hard links. Commands return JSON on success and exit 2 on refusal. Existing [session limits and diagrams](../sdk/portable-dsp/README.md#pitch-session-v1) apply because DSP is unchanged.
+
+| Check | Windows x64 · Python 3.12.14 → Node 24.22.3 |
+|---|---|
+| Renamed originals, separate directories | 4 VocalSet takes × 3 curves + 1 shifted range, 13/13 exact WAVs and receipts |
+| Re-edit | Exported analysis and curve bytes exact. A revised point produced a distinct preview and digest |
+| Refusals | Wrong handoff digest, changed source outside selection, altered analysis, curve or receipt, existing destination |
+| CLI example | f2 hold, 50 ms earlier, 6126-byte edit.json, preview and apply exact |
+
+JA　同一PC内の試験。実DAW・聴感・別OSは未検証。　EN　One machine, no DAW, listening or cross-OS test.　ES　Un equipo, sin DAW, escucha ni pruebas entre sistemas.　ZH　仅在同一台电脑测试，未验证实际 DAW、听感或跨系统兼容性。
