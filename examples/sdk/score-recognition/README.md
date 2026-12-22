@@ -162,6 +162,26 @@ Source beat    | m1b1      |        m1b2       | m1b3           | m1b4      |
 
 Windows Python CLI, electronic PDF and synthetic PNG produced identical Core SHA-256 7b0a0b92db9681d0a6a62bd31cc82fcab37ce139f871695e16933466c0654f5e. The probes assume the study spacing, low E4–B4 noteheads and upward stems. No general duration detection, real scan or DAW was tested.
 
+### Beat positions
+
+[Run check_onset.py](check_onset.py) with python -B check_onset.py here. Use the dependencies listed above. The staff-grid 0.8 reference reader keeps the 0.3 review format and the same approval steps. Regenerate the recognition result and review after an engine change.
+
+| First head on beat 2 / 第2拍の符頭 | Position on the page (pt) / 位置 | Core ticks |
+|---|---:|---|
+| Left / 左 | 182 | 480–720, 720–960 |
+| Reference / 基準 | 192 | 480–720, 720–960 |
+| Right / 右 | 200 | 480–720, 720–960 |
+
+**日本語**　五線と小節線から拍の位置を概算し、符頭と符幹を探して確認範囲を移します。第2拍の音符を左右にずらしても再生時刻は保たれます。候補が競合したときは未読として扱います。
+
+**English** · The first filled head must have an attached stem within 1.2 staff spaces of the estimated beat. The second head search follows it. Competing heads block the beat before rest recognition. Eight paired readings retained the reference Core bytes, four quarter readings retained pitch and followed the new location, and four conflicting or distant readings stayed unresolved.
+
+**Español** · La región sigue la cabeza y la plica sin cambiar el tiempo musical. Si dos cabezas compiten por el mismo pulso, se solicita una revisión.
+
+**简体中文** · 复核区域随符头和符干移动，播放时间保持不变。同一拍出现互相冲突的符头时，保留未读状态。
+
+Windows Python CLI on the two-bar CC0 layout, electronic PDF and simulated PNG. Only the second beat was displaced in these checks. No arbitrary beat segmentation, moving rest detection, physical scanner or DAW was tested.
+
 ### Printed spacing
 
 [Run check_spacing.py](check_spacing.py) with python -B check_spacing.py from this folder. The same dependencies as check_rhythm.py apply. The reader staff-grid 0.7 locates the second head on both sides of staff rules and checks whether the beam joins both stems. Opt in with --eighth-pairs as above. Review 0.3, IDs, Core timing and the approval procedure are unchanged.
@@ -179,7 +199,7 @@ Windows Python CLI, electronic PDF and synthetic PNG produced identical Core SHA
 
 **简体中文** · 复核区域随第二个符头移动。用 PDF 和模拟 PNG 测试两种间距以及上下符干，每个八分音符仍为 240 tick。
 
-Windows Python CLI on this two-bar engraving only. The first head stays on the study grid. The tested spacings are examples, not a guarantee for all intervening layouts. No physical scanner, arbitrary score or DAW was tested.
+Windows Python CLI on this two-bar engraving only. The 0.7 first head stayed on the study grid. See the 0.8 search above. The tested spacings are examples, not a guarantee for all intervening layouts. No physical scanner, arbitrary score or DAW was tested.
 
 ### Downward stems
 

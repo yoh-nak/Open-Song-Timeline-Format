@@ -21,6 +21,34 @@ def recognize(pdf, request):
     return result
 
 
+def first_head(ink):
+    """Locate a filled head and attached stem within the beat search window."""
+    candidates = []
+    for step in range(9):
+        y = step / 2
+        hits = []
+        for j in range(-14, 15):
+            x = j / 10
+            if not all(ink(x+dx, y+dy) for dx in (-.2, 0, .2) for dy in (-.26, .26)):
+                continue
+            if any(all(any(ink(x+side*.55+offset, y+side*height)
+                           for offset in (-.09, 0, .09))
+                       for height in (.55, .8, 1.2, 1.55)) for side in (-1, 1)):
+                hits.append(j)
+        if hits:
+            if any(b-a > 2 for a,b in zip(hits,hits[1:])):
+                return (0, None)
+            candidates.append(((hits[0]+hits[-1])/20, step))
+    if not candidates:
+        return None
+    if len(candidates) != 1:
+        return (0, None)
+    shift, step = candidates[0]
+    if abs(shift) > 1.2:
+        return (0, None)
+    return (0 if abs(shift) <= .1 else shift), step
+
+
 def read_page(page):
     layout = locate(page, 2)
     width, height = layout["width"], layout["height"]
@@ -32,8 +60,17 @@ def read_page(page):
         raise ValueError("unsupported measure geometry")
     pixels = page.split(b"\n", 3)[3]
     cells = []
+    layout["beatCenters"] = []
     for i in range(8):
         origin = middle + (i-3.5)*(right-middle)*64/264
+        def sample(dx, dy):
+            col, row = int(origin+dx*unit), int(bottom-dy*unit)
+            return 0 <= col < width and 0 <= row < height and pixels[row*width+col] < 155
+
+        head = first_head(sample)
+        if head is not None:
+            origin += head[0]*unit
+        layout["beatCenters"].append(origin)
         box = [(origin-2.6*unit)/width, (bottom-5.6*unit)/height,
                (origin+1.2*unit)/width, (bottom+1.5*unit)/height]
         if min(box) < 0 or max(box) > 1:
@@ -45,10 +82,9 @@ def read_page(page):
             return pixels[y*width+x] < 155
 
         choices = []
-        for step in range(9):
+        if head is not None and head[1] is not None:
+            step = head[1]
             h = step/2
-            if not all(ink(dx, h+dy) for dx in (-.27, 0, .27) for dy in (-.19, .19)):
-                continue
             # Probe the vertical strokes away from staff lines.
             def stroke(x, y):
                 return any(ink(x+d, h+y) for d in (-.07, 0, .07))
@@ -61,7 +97,8 @@ def read_page(page):
                 sign = "natural"
             choices.append(dict(kind="note", step="EFGABCDEF"[step],
                                 octave=4 + (step+2)//7, accidental=sign))
-        if not choices and all(any(ink(d/10, y) for d in range(-5, 6))
+        # Competing heads must not fall through to the rest template.
+        if head is None and all(any(ink(d/10, y) for d in range(-5, 6))
                                for y in (3.3, 2.6, 1.7, 1.3, .7)):
             choices.append(dict(kind="rest"))
         cells.append(dict(id=f"m{i//4+1}b{i%4+1}", page=1, box=box,

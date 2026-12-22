@@ -26,7 +26,7 @@ Extract a candidate Core score from a PDF or PNG.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows Python CLI, study PDF and synthetic PNG. Both stem directions at two spacings. 16 matching Core candidates, 32 blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+| Experimental · Windows Python CLI, study PDF and synthetic PNG. Shifted beat 2, 8 pair matches, 4 quarters located, 4 blocked. No physical scan or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#beat-positions) |
 
 <a id="delete"></a>
 ## Delete a phrase

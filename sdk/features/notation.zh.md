@@ -26,7 +26,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Experimental · Windows Python CLI 验证了示例 PDF 和模拟 PNG 的上下符干与两种间距。16 个 Core 候选与基准一致，拦截 32 个异常样例。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+| Experimental · Windows Python CLI 验证了示例 PDF 和模拟 PNG 中第二拍的位置变化。8 组连桁结果一致，定位 4 个四分音符，拦截 4 个异常样例。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#beat-positions) |
 
 <a id="delete"></a>
 ## 删除乐句

@@ -1,4 +1,22 @@
 {
+  "scoreBeatPositions": {
+    "branch": "develop",
+    "base": "3587b33b3",
+    "engine": "staff-grid 0.8",
+    "source": "examples/sdk/score-recognition/staff.py",
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_staff.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_header.py"
+    ],
+    "evidence": "Windows Python CLI: 8 pairs matched, 4 quarters located, 4 ambiguous or distant readings blocked. PDF and synthetic PNG.",
+    "limits": "Study beat 2 shifts only. No real scanner, DAW or release.",
+    "next": "Test shifted rests without guessing unread beats."
+  },
   "portableDspDensePackets": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "dd55cee82179f2e08ffc72954bd467ee8eb883d7",

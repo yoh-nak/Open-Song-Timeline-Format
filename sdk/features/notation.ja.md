@@ -26,7 +26,7 @@ PDFやPNGの楽譜からCoreスコアの候補を作ります。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Experimental · WindowsのPython CLIで付属PDFと模擬PNGの上下の符幹・音符間隔2種を検証。Core候補16件が一致、異常32件を保留。実機スキャン・DAWは未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+| Experimental · WindowsのPython CLIで付属PDF・模擬PNGの第2拍を移動。連桁8件のCore候補が一致し、四分音符4件を検出、4件を保留。実機スキャン・DAWは未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#beat-positions) |
 
 <a id="delete"></a>
 ## フレーズ削除

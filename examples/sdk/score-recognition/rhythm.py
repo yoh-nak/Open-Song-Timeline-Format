@@ -3,12 +3,11 @@
 
 def read_pairs(page, layout, cells, marks, pairs):
     w, h = layout["width"], layout["height"]
-    _, middle, end = layout["barlines"]
     unit = layout["space"]
     base = layout["lines"][-1]
     pixels = page.split(b"\n", 3)[3]
     for i, cell in enumerate(cells):
-        x = middle + (i-3.5)*(end-middle)*64/264
+        x = layout["beatCenters"][i]
 
         def ink(dx, dy):
             col, row = int(x+dx*unit), int(base-dy*unit)
