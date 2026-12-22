@@ -19,30 +19,37 @@ def read_mixed(page, layout, cells, enabled):
         def stroke(x,y):
             return any(ink(x+d,y) for d in (-.06,0,.06))
 
-        def rest(x):
-            dot = all(ink(x-.26+d,2.64+h) for d,h in ((0,.1),(-.11,0),(.11,0),(0,-.1)))
-            slash = all(stroke(x+.4-(2.85-y)*.4,y) for y in (2.72,2.4,1.72,1.43,1.17))
+        def rest(x,dy):
+            dot = all(ink(x-.26+d,2.64+h+dy) for d,h in ((0,.1),(-.11,0),(.11,0),(0,-.1)))
+            slash = all(stroke(x+.4-(2.85-y)*.4,y+dy) for y in (2.72,2.4,1.72,1.43,1.17))
             return dot and slash
 
         def rest_hits(x):
             # Keep separate clusters distinct even if they imply the same duration.
-            return [i for i in range(-6,7) if rest(x+i/10)]
+            return [(i,j) for i in range(-6,7) for j in (-5,0,5)
+                    if rest(x+i/10,j/10)]
 
-        def flagged(x):
+        def flagged(x,down=False):
             # A single horizontal scale must explain the whole curve.
-            return any(all(stroke(x+.55+dx*scale,y)
+            stem = x-.55 if down else x+.55
+            return any(all(stroke(stem+dx*scale,4-y if down else y)
                            for dx,y in ((.32,3.16),(.63,2.85),(.74,2.42)))
                        for scale in (.8,1,1.2))
 
         def note(x):
-            positions = [i for i in range(4) if all(ink(x+d,i/2+h)
+            positions = [i for i in range(9) if all(ink(x+d,i/2+h)
                          for d in (-.24,0,.24) for h in (-.2,.2))]
-            if len(positions)!=1 or not flagged(x):
+            if len(positions)!=1:
                 return None
             pos = positions[0]
-            if not all(stroke(x+.55,k/10) for k in range(5*pos+3,34,2)):
+            down = pos > 4
+            if pos == 4 or not flagged(x,down) or flagged(x,not down):
                 return None
-            return dict(kind="note",step="EFGA"[pos],octave=4,accidental="none")
+            sign = -1 if down else 1
+            start = 5*(8-pos if down else pos)+3
+            if not all(stroke(x+sign*.55,4-k/10 if down else k/10) for k in range(start,34,2)):
+                return None
+            return dict(kind="note",step="EFGABCDEF"[pos],octave=4+(pos+2)//7,accidental="none")
 
         # The preceding wide flag can graze the left edge of a quarter rest
         # probe. Retry only a centered rest, keeping competing heads unresolved.
@@ -54,7 +61,10 @@ def read_mixed(page, layout, cells, enabled):
                 cell.update(choices=[dict(kind="rest")], confidence=1)
 
         left, right = rest_hits(0), rest_hits(3.2)
-        if not (left or right or flagged(0) or flagged(3.2)):
+        # A nearby beamed head can resemble a downward flag. Without a rest,
+        # require its attached stem and head before claiming the beat.
+        if not (left or right or any(flagged(x) or (flagged(x,True) and note(x))
+                                     for x in (0,3.2))):
             continue
         # Preserve a single detected group as unread on older profiles or damage.
         handled.add(index)
@@ -62,7 +72,7 @@ def read_mixed(page, layout, cells, enabled):
         cell["box"][2] = min(1,(origin+4.8*unit)/width)
         cell.update(choices=[],confidence=0)
         hits = left or right
-        if not enabled or not hits or (left and right) or hits[-1]-hits[0] > 2:
+        if not enabled or not hits or (left and right) or hits[-1][0]-hits[0][0] > 2 or len({j for _,j in hits}) != 1:
             continue
         silence = dict(kind="rest")
         if right:

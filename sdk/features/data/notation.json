@@ -29,25 +29,25 @@
     "en": {
       "name": "Score recognition",
       "purpose": "Extract a candidate Core score from a PDF or PNG.",
-      "status": "Experimental · Windows Python CLI, staff-grid 0.12. PDF and simulated scans with shifted rests and varied flags. 30 matches, 153 blocked. No scanner or DAW.",
+      "status": "Experimental · Windows Python CLI, staff-grid 0.13. PDF and simulated scans, F♯4 up and E5 down with three rest heights. 60 matches, 333 blocked. No scanner or DAW.",
       "links": "[Score recognition](../../examples/sdk/score-recognition/README.md#mixed-eighths)"
     },
     "ja": {
       "name": "楽譜認識",
       "purpose": "PDFやPNGの楽譜からCoreスコアの候補を作ります。",
-      "status": "Experimental · Windows Python CLI、staff-grid 0.12。電子PDFと模擬スキャンで休符位置と符尾幅を変更。30件一致、欠損・重複153件を保留。実機・DAW未検証。",
+      "status": "Experimental · Windows Python CLI、staff-grid 0.13。電子PDFと模擬スキャンで上向き符幹のF♯4、下向き符幹のE5、休符の高さ3通りを検証。60件一致、333件保留。実機・DAW未検証。",
       "links": "[楽譜認識](../../examples/sdk/score-recognition/README.md#mixed-eighths)"
     },
     "es": {
       "name": "Reconocimiento de partituras",
       "purpose": "Extrae una partitura Core candidata de un PDF o PNG.",
-      "status": "Experimental · Python en Windows, staff-grid 0.12. PDF y escaneos simulados con silencios desplazados y corchetes de distinto ancho. 30 aciertos y 153 bloqueos. Sin escáner físico ni DAW.",
+      "status": "Experimental · Python en Windows, staff-grid 0.13. PDF y escaneos simulados con plicas en ambos sentidos y tres alturas de silencio. 60 aciertos y 333 bloqueos. Sin escáner físico ni DAW.",
       "links": "[Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#mixed-eighths)"
     },
     "zh": {
       "name": "乐谱识别",
       "purpose": "从 PDF 或 PNG 乐谱提取候选 Core 乐曲。",
-      "status": "Experimental · Windows Python CLI，staff-grid 0.12。PDF 和模拟扫描中改变休止符位置与符尾宽度，30 例一致，153 例残缺或重复输入被拦截。未测试实体扫描仪或 DAW。",
+      "status": "Experimental · Windows Python CLI，staff-grid 0.13。PDF 和模拟扫描中验证上行符干 F♯4、下行符干 E5 与三种休止符高度。60 例一致，拦截 333 例。未测试实体扫描仪或 DAW。",
       "links": "[乐谱识别](../../examples/sdk/score-recognition/README.md#mixed-eighths)"
     }
   },

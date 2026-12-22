@@ -8,7 +8,7 @@ from check_rest import HERE, Canvas, PdfReader, PdfWriter, sources, capture, bri
 from ostf_sdk.core import read_core_note_window
 
 
-def page(rest_first=False,damage=None, shift=0, scale=1):
+def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0):
     buf = BytesIO()
     c = Canvas(buf,pagesize=(640,160),invariant=1)
     c.setFillGray(1)
@@ -18,13 +18,20 @@ def page(rest_first=False,damage=None, shift=0, scale=1):
     for y in range(60,101,10):
         c.line(172,y,242,y)
     x,r = (224,192) if rest_first else (192,224)
+    c.saveState()
+    if down:
+        c.translate(0,160)
+        c.scale(1,-1)
     c.ellipse(x-6,61,x+6,69,fill=1,stroke=0)
     c.setLineWidth(1.5)
-    c.line(x+5.5,65,x+5.5,94)
+    stem = x-5.5 if down else x+5.5
+    if damage != "stem":
+        c.line(stem,65,stem,94)
     if damage!="flag":
         c.setLineWidth(2.6)
-        stem = x+5.5
         c.bezier(stem,94,stem+2.5*scale,92,stem+10.5*scale,89,stem+6.5*scale,81)
+    c.restoreState()
+    c.translate(0,dy)
     for r in ([r-6,r+6] if damage=="two" else [r+shift]):
         if damage not in ("dot","blank"):
             c.circle(r-2.6,86.4,2.3,fill=1,stroke=0)
@@ -32,6 +39,7 @@ def page(rest_first=False,damage=None, shift=0, scale=1):
             c.setLineWidth(1.7)
             c.bezier(r-2.5,85,r,84,r+3,87,r+4,88.5)
             c.line(r+4,88.5,r-3,71)
+    c.translate(0,-dy)
     if damage == "hook":
         c.setFillGray(1)
         c.rect(248,74,16,4,fill=1,stroke=0)
@@ -45,7 +53,7 @@ def page(rest_first=False,damage=None, shift=0, scale=1):
     return out.getvalue()
 
 
-def check():
+def check(*, down=False, dy=0):
     from ostf_sdk.core import read_core_note_window
     outputs = {}
     for rest_first in (False,True):
@@ -53,12 +61,16 @@ def check():
                  "m1.voice":"single","m2.voice":"single","m1.beam":"none",
                  "m2.beam":"none","m1.repeat":"none","m2.repeat":"none"}
         variants = [(0,1),(-5,.8),(5,.8),(-5,1.2),(5,1.2)]
+        if down or dy:
+            variants = [(0,1)]
         cases = [(dx,width,fault) for dx,width in variants
                  for fault in (None,"flag","dot","slash","blank","two")]
-        if rest_first:
+        if down or dy:
+            cases.append((0,1,"stem"))
+        elif rest_first:
             cases.append((5,1.2,"hook"))
         for shift,scale,damage in cases:
-            for source,kind in sources(page(rest_first,damage,shift,scale)):
+            for source,kind in sources(page(rest_first,damage,shift,scale,down=down,dy=dy)):
                 result = capture(source,kind,mixed=True)
                 req = result["request"]
                 raw = bridge.dump(result).encode()
@@ -80,7 +92,7 @@ def check():
                 assert outputs.setdefault(rest_first,data)==data
                 notes = read_core_note_window(data,0,3840,100000,10000)
                 start = 720 if rest_first else 480
-                assert len(notes)==7 and (notes[1].start_tick,notes[1].end_tick,notes[1].pitch)==(start,start+240,66)
+                assert len(notes)==7 and (notes[1].start_tick,notes[1].end_tick,notes[1].pitch)==(start,start+240,76 if down else 66)
                 assert notes[2].start_tick==1440 and notes[1].id==("m1b2.2" if rest_first else "m1b2.1")
                 pair = beat["choices"][0]
                 for invalid in ([],pair["notes"][:1],[{"kind":"rest"}]*2):
@@ -109,8 +121,13 @@ def check():
                         stale = subprocess.run([*cli,"stage",*args,approval],capture_output=True)
                         assert stale.returncode and not stale.stdout
                 print(kind,start,report["candidate"]["candidateSha256"],flush=True)
-    print("30 mixed beats and 153 blocked readings")
+    return outputs
 
 
 if __name__=="__main__":
-    check()
+    for down in (True,False):
+        baseline = check(down=down)
+        for dy in (-5,5):
+            shifted = check(down=down,dy=dy)
+            assert shifted == baseline
+    print("60 mixed beats and 333 blocked readings")
