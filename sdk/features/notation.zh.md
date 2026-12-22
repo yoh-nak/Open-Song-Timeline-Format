@@ -26,7 +26,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Experimental · Windows Python CLI 验证了 4/4 示例。PDF 与两种模拟扫描的二分及全休止符结果一致，拦截 15 个异常输入。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#long-rests) |
+| Experimental · Windows Python CLI 验证了八分音符与八分休止符的两种顺序。PDF 和模拟扫描共 6 例起音正确，拦截 24 个残缺样例。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#mixed-eighths) |
 
 <a id="delete"></a>
 ## 删除乐句

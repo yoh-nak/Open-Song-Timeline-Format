@@ -26,7 +26,7 @@ Extract a candidate Core score from a PDF or PNG.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows Python CLI, 4/4 study. Half and whole rests matched across PDF and simulated scans, 15 blocked inputs. No physical scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#long-rests) |
+| Experimental · Windows Python CLI, two study rhythms. PDF and simulated scans matched six mixed eighth beats. 24 damaged beats blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#mixed-eighths) |
 
 <a id="delete"></a>
 ## Delete a phrase

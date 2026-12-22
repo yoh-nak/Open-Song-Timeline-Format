@@ -1,4 +1,28 @@
 {
+  "scoreMixedEighths": {
+    "branch": "develop",
+    "base": "5f4620e56",
+    "engine": "staff-grid 0.11",
+    "profile": "ostf.score-recognition/0.5",
+    "source": [
+      "examples/sdk/score-recognition/mixed.py",
+      "sdk/score-recognition/review.py",
+      "sdk/score-recognition/bridge.py"
+    ],
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_mixed.py",
+      "python -B examples/sdk/score-recognition/check_long_rests.py",
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py"
+    ],
+    "result": "Windows CLI, 6 readings, attacks at 480 and 720, 24 damaged inputs blocked. Reversed edits invalidated approval.",
+    "limits": "Study grid and upward flags only. No physical scanner, DAW or release.",
+    "next": "Test more flag shapes and independent rest spacing."
+  },
   "stagedHeldEdges": {
     "branch": "develop",
     "verifiedCommit": "bb12293484e6344ae2e5473c86bb0a14f80864e0",

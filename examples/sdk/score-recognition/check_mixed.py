@@ -1,0 +1,101 @@
+"""CC0 study: replace beat 2 with an eighth note and an eighth rest."""
+from io import BytesIO
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from check_rest import HERE, Canvas, PdfReader, PdfWriter, sources, capture, bridge, review, scan, Image
+from ostf_sdk.core import read_core_note_window
+
+
+def page(rest_first=False,damage=None):
+    buf = BytesIO()
+    c = Canvas(buf,pagesize=(640,160),invariant=1)
+    c.setFillGray(1)
+    c.rect(172,44,70,70,fill=1,stroke=0)
+    c.setFillGray(0)
+    c.setLineWidth(.7)
+    for y in range(60,101,10):
+        c.line(172,y,242,y)
+    x,r = (224,192) if rest_first else (192,224)
+    c.ellipse(x-6,61,x+6,69,fill=1,stroke=0)
+    c.setLineWidth(1.5)
+    c.line(x+5.5,65,x+5.5,94)
+    if damage!="flag":
+        c.setLineWidth(2.6)
+        c.bezier(x+5.5,94,x+8,92,x+16,89,x+12,81)
+    if damage not in ("dot","blank"):
+        c.circle(r-2.6,86.4,2.3,fill=1,stroke=0)
+    if damage not in ("slash","blank"):
+        c.setLineWidth(1.7)
+        c.bezier(r-2.5,85,r,84,r+3,87,r+4,88.5)
+        c.line(r+4,88.5,r-3,71)
+    c.save()
+    p = PdfReader(HERE/"study.pdf").pages[0]
+    p.merge_page(PdfReader(buf).pages[0])
+    w = PdfWriter()
+    w.add_page(p)
+    out = BytesIO()
+    w.write(out)
+    return out.getvalue()
+
+
+def check():
+    from ostf_sdk.core import read_core_note_window
+    outputs = {}
+    for rest_first in (False,True):
+        edits = {"key":"0","m1.measure":"complete","m2.measure":"complete",
+                 "m1.voice":"single","m2.voice":"single","m1.beam":"none",
+                 "m2.beam":"none","m1.repeat":"none","m2.repeat":"none"}
+        for damage in (None,"flag","dot","slash","blank"):
+            for source,kind in sources(page(rest_first,damage)):
+                result = capture(source,kind,mixed=True)
+                req = result["request"]
+                raw = bridge.dump(result).encode()
+                first,_ = review.review(req,raw)
+                fixes = dict(resultSha256=first["resultSha256"],edits=edits)
+                report,data = review.review(req,raw,fixes)
+                beat = result["cells"][1]
+                if damage:
+                    assert not data and not beat["choices"], (rest_first,damage,kind,beat)
+                    assert any(d["id"]=="m1b2" and d["box"]==beat["box"] for d in report["diagnostics"])
+                    continue
+                assert data and report["canStage"],report["diagnostics"]
+                assert not capture(source,kind,long_rests=True)["cells"][1]["choices"]
+                assert outputs.setdefault(rest_first,data)==data
+                notes = read_core_note_window(data,0,3840,100000,10000)
+                start = 720 if rest_first else 480
+                assert len(notes)==7 and (notes[1].start_tick,notes[1].end_tick,notes[1].pitch)==(start,start+240,66)
+                assert notes[2].start_tick==1440 and notes[1].id==("m1b2.2" if rest_first else "m1b2.1")
+                pair = beat["choices"][0]
+                for invalid in ([],pair["notes"][:1],[{"kind":"rest"}]*2):
+                    bad = dict(fixes,edits={**edits,"m1b2":dict(kind="mixedEighths",notes=invalid)})
+                    try:
+                        review.review(req,raw,bad)
+                    except ValueError:
+                        continue
+                    raise AssertionError("invalid mixed group accepted")
+                swapped = dict(fixes,edits={**edits,"m1b2":dict(pair,notes=pair["notes"][::-1])})
+                _,changed = review.review(req,raw,swapped)
+                assert changed != data and outputs.setdefault(not rest_first,changed)==changed
+                blocked,empty = review.review(req,raw,dict(fixes,edits={**edits,"m1.beam":"pair-b2"}))
+                assert empty is None and blocked["diagnostics"][0]["code"]=="beam.rhythm-conflict"
+                if kind=="electronic-pdf":
+                    with TemporaryDirectory() as tmp:
+                        pdf,res,change,approval = [Path(tmp)/n for n in ("study.pdf","raw","fix","review")]
+                        pdf.write_bytes(source)
+                        res.write_bytes(raw)
+                        change.write_bytes(bridge.dump(fixes).encode())
+                        cli = [sys.executable,"-B",review.__file__,"--mixed-eighths"]
+                        args = [pdf,kind,"2",res,change]
+                        approval.write_bytes(subprocess.check_output([*cli,"correct",*args]))
+                        assert subprocess.check_output([*cli,"stage",*args,approval]) == data
+                        change.write_bytes(bridge.dump(swapped).encode())
+                        stale = subprocess.run([*cli,"stage",*args,approval],capture_output=True)
+                        assert stale.returncode and not stale.stdout
+                print(kind,start,report["candidate"]["candidateSha256"],flush=True)
+    print("6 mixed beats and 24 blocked readings")
+
+
+if __name__=="__main__":
+    check()

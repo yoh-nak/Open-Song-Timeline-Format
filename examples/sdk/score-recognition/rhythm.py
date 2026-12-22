@@ -1,12 +1,14 @@
 """Study-only straight beam and second eighth-note probes."""
 
 
-def read_pairs(page, layout, cells, marks, pairs):
+def read_pairs(page, layout, cells, marks, pairs, handled=()):
     w, h = layout["width"], layout["height"]
     unit = layout["space"]
     base = layout["lines"][-1]
     pixels = page.split(b"\n", 3)[3]
     for i, cell in enumerate(cells):
+        if i in handled:
+            continue
         x = layout["beatCenters"][i]
 
         def ink(dx, dy):

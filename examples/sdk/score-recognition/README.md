@@ -162,6 +162,36 @@ Source beat    | m1b1      |        m1b2       | m1b3           | m1b4      |
 
 Windows Python CLI, electronic PDF and synthetic PNG produced identical Core SHA-256 7b0a0b92db9681d0a6a62bd31cc82fcab37ce139f871695e16933466c0654f5e. The probes assume the study spacing, low E4–B4 noteheads and upward stems. No general duration detection, real scan or DAW was tested.
 
+### Mixed eighths
+
+[Reader](mixed.py) · [CC0 variation generator and test](check_mixed.py) · [Review contract](../../../sdk/score-recognition/README.md#mixed-eighths-05)
+
+![Beat two with the note first above and rest first below. 第2拍の上段は音符が先、下段は休符が先。](mixed.png)
+
+Run in this folder with the dependencies above. The example generates two PDFs in memory and renders each as a simulated PNG scan and an image-only PDF. The CLI example reads the second variation.
+
+~~~sh
+python -B check_mixed.py
+python -B -c "from check_mixed import page, Path; Path('rest-first.pdf').write_bytes(page(True))"
+python replay.py --mixed-eighths electronic-pdf rest-first.pdf > mixed.json
+python ../../../sdk/score-recognition/review.py --mixed-eighths inspect rest-first.pdf electronic-pdf 2 mixed.json
+~~~
+
+| Beat 2 / 第2拍 | Core ID | MIDI | Sounding ticks / 発音区間 |
+|---|---|---:|---|
+| Note then rest / 音符が先 | m1b2.1 | 66 | [480, 720) |
+| Rest then note / 休符が先 | m1b2.2 | 66 | [720, 960) |
+
+**日本語**　8分音符の旗と8分休符の丸い部分・斜線を照合します。休符が先なら、先行するシャープを保ったままファの発音が半拍遅れます。順番を訂正した場合は再承認が必要です。
+
+**English** · The note flag and both strokes of the rest must agree. The rest delays the F sharp by half a beat when placed first. Changing the order requires a new approval.
+
+**Español** · Se comprueban el corchete y el silencio de corchea. Si el silencio va primero, el fa sostenido empieza medio pulso después. Cambiar el orden exige una nueva aprobación.
+
+**简体中文** · 核对八分音符的符尾和八分休止符的形状。休止符在前时，升 F 晚半拍发声。调换顺序后须重新确认。
+
+Staff-grid 0.11 reference example, Windows Python CLI. Six readings matched their respective Core references. Removing the flag, the rest dot, the slash or the entire rest blocked 24 readings. The image reader assumes the study’s spacing, upward flag, and low note range. It does not recognize arbitrary subdivisions or independently locate each half. No physical scanner or DAW test.
+
 ### Long rests
 
 [Original CC0 variation](long-rests.pdf) · [Reader](long_rests.py) · [Checks and fixture generator](check_long_rests.py) · [Review 0.4](../../../sdk/score-recognition/README.md#long-rests-04)

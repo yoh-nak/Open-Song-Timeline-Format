@@ -26,7 +26,7 @@ Extrae una partitura Core candidata de un PDF o PNG.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · Python en Windows, estudio en 4/4. Silencios de blanca y redonda en PDF y dos escaneos simulados. 15 casos bloqueados. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#long-rests) |
+| Experimental · Python en Windows, dos ritmos en PDF y escaneos simulados. Seis pulsos mixtos correctos y 24 bloqueos. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#mixed-eighths) |
 
 <a id="delete"></a>
 ## Borrar una frase

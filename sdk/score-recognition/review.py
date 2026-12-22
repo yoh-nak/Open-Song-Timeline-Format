@@ -1,4 +1,4 @@
-"""Source-tree recognition review 0.2 and opt-in 0.3/0.4. An engine proposes, a host approves."""
+"""Source-tree recognition review 0.2 and opt-in 0.3/0.4/0.5. An engine proposes, a host approves."""
 from hashlib import sha256
 import re
 import sys
@@ -9,6 +9,7 @@ from bridge import dump, fields, number, parse, read, require
 PROFILE = "ostf.score-recognition/0.2"
 PAIR_PROFILE = "ostf.score-recognition/0.3"
 REST_PROFILE = "ostf.score-recognition/0.4"
+MIXED_PROFILE = "ostf.score-recognition/0.5"
 SIGNATURES = {"electronic-pdf": b"%PDF-", "scan-pdf": b"%PDF-",
               "scan-png": b"\x89PNG\r\n\x1a\n"}
 HEADER = {"layout": "single-system", "meter": "4/4", "key": "0"}
@@ -36,6 +37,18 @@ def rest_choice(value, path):
     rhythm_choice(value, path)
 
 
+def mixed_choice(value, path):
+    if type(value) is dict and value.get("kind") == "mixedEighths":
+        fields(value, "kind notes", path)
+        notes = value["notes"]
+        require(type(notes) is list and len(notes) == 2, path)
+        for event in notes:
+            bridge.choice(event, path)
+        require({event["kind"] for event in notes} == {"note","rest"}, path)
+        return
+    rest_choice(value, path)
+
+
 def rest_conflicts(items, diagnostics, bars):
     by_id = {item["id"]:item for item in items}
     for n in range(1,bars+1):
@@ -59,11 +72,12 @@ def rest_conflicts(items, diagnostics, bars):
                                         code="event.rest-conflict",blocking=True,supported=None))
 
 
-def request(source, kind, bars, *, pairs=False, long_rests=False):
+def request(source, kind, bars, *, pairs=False, long_rests=False, mixed=False):
     require(kind in SIGNATURES and type(source) is bytes and len(source) <= 16 << 20
             and source.startswith(SIGNATURES[kind]), "source type")
     require(type(bars) is int and 1 <= bars <= 16, "bars")
-    return dict(profile=REST_PROFILE if long_rests else PAIR_PROFILE if pairs else PROFILE, sourceType=kind, sha256=sha256(source).hexdigest(),
+    profile = MIXED_PROFILE if mixed else REST_PROFILE if long_rests else PAIR_PROFILE if pairs else PROFILE
+    return dict(profile=profile, sourceType=kind, sha256=sha256(source).hexdigest(),
                 page=1, bars=bars)
 
 
@@ -79,9 +93,10 @@ def review(req, raw, fixes=None):
     fields(result, "request engine version cells marks", "result")
     require(dump(result["request"]) == dump(req), "stale source")
     bars = req["bars"]
-    long_rests = req["profile"] == REST_PROFILE
+    mixed = req["profile"] == MIXED_PROFILE
+    long_rests = mixed or req["profile"] == REST_PROFILE
     pairs = long_rests or req["profile"] == PAIR_PROFILE
-    check = rest_choice if long_rests else rhythm_choice if pairs else bridge.choice
+    check = mixed_choice if mixed else rest_choice if long_rests else rhythm_choice if pairs else bridge.choice
     bridge._validate_cells(bars, result, check)
     marks = result["marks"]
     expected = dict(structure(bars))
@@ -167,10 +182,10 @@ def review(req, raw, fixes=None):
     return report, data
 
 
-def main(op, path, kind, bars, *files, pairs=False, long_rests=False):
+def main(op, path, kind, bars, *files, pairs=False, long_rests=False, mixed=False):
     require(op in ("request", "inspect", "correct", "stage")
             and len(files) == ("request", "inspect", "correct", "stage").index(op), "arguments")
-    req = request(read(path, 16 << 20), kind, int(bars), pairs=pairs, long_rests=long_rests)
+    req = request(read(path, 16 << 20), kind, int(bars), pairs=pairs, long_rests=long_rests, mixed=mixed)
     if op == "request":
         print(dump(req))
         return
@@ -188,7 +203,8 @@ if __name__ == "__main__":
         require(len(sys.argv) >= 5, "operation source sourceType bars [result [fixes [approval]]]")
         use_pairs = sys.argv[1] == "--eighth-pairs"
         use_rests = sys.argv[1] == "--long-rests"
-        require(not (use_pairs or use_rests) or len(sys.argv) >= 6, "missing arguments")
-        main(*sys.argv[2 if use_pairs or use_rests else 1:], pairs=use_pairs, long_rests=use_rests)
+        use_mixed = sys.argv[1] == "--mixed-eighths"
+        require(not (use_pairs or use_rests or use_mixed) or len(sys.argv) >= 6, "missing arguments")
+        main(*sys.argv[2 if use_pairs or use_rests or use_mixed else 1:], pairs=use_pairs, long_rests=use_rests, mixed=use_mixed)
     except (ValueError, OSError, RecursionError) as exc:
         sys.exit(str(exc))
