@@ -180,6 +180,38 @@ The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OST
 
 The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.
 
+<a id="clap-pair"></a>
+### CLAP · Two instances on one channel
+
+同じゲインエフェクトを2台使い、片方の変更とUndoがもう片方の音声と保存状態に影響しないことを調べます。実DAWと市販プラグインは未検証です。
+
+Use two instances of the same gain effect. One process tests stereo samples and state after edits, inverse edits and sibling destruction. The OSTFP adapter uses two isolated worker processes. It checks two device IDs on one shared Production channel across restart. External DAWs and commercial plug-ins remain untested.
+
+Dos instancias del mismo efecto de ganancia comparten un canal. Se comprueban el audio estéreo y el estado por separado en un proceso. Dos procesos verifican la reapertura de OSTFP y la función de deshacer.
+
+同一通道上的两个增益效果器实例分别保存状态。在同一进程检查双声道音频及状态隔离，另用两个独立进程检查 OSTFP 重开和撤销。
+
+| Action | Lead gain | Backing gain |
+|---|---:|---:|
+| Open | 75% | 50% |
+| Apply lead | 25% | 50% |
+| Apply backing | 25% | 25% |
+| Undo backing | 25% | 50% |
+
+Build the CLAP gain module and `portable_dsp_clap_test` from `sdk/portable-dsp/examples/clap`. Run from the repository root with Python 3.12. Set PROBE and MODULE to the executable and module paths and use an unused directory for evidence.
+
+```sh
+"$PROBE" "$MODULE" --gain-pair
+export PYTHONPATH=sdk/python/src
+checker=examples/sdk/tools-editing/check_parameter_checkpoint.py
+set -- --require-saved-ostfp --require-device-bindings --require-instance-scope --require-device-isolation --artifacts pair-exports
+python3 "$checker" --clap-pair-fixture "$@" --host-build "CLAP pair" --evidence pair.json \
+  --host-adapter python3 examples/sdk/tools-editing/clap_pair_checkpoint_adapter.py "$PROBE" "$MODULE"
+python3 "$checker" --verify-evidence pair.json --expect-fixture clap-pair "$@"
+```
+
+The pair checks reject a mixed product, unexpected format, aliased device or different channel before editing. Use the mixed fixture for a VST3 and CLAP combination.
+
 On Windows, `--vst3-pair-fixture` with `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` exercises two instances of the same VST3 product on one saved Production channel. Use the same archive and device isolation flags as for the mixed fixture, and pass `--expect-fixture vst3-pair` when verifying the recorded evidence.
 
 CI records the full source SHA with `--source-commit`. For the same check locally, use the recorded commit's checkout and supply its full SHA with `--verify-evidence`. The checker compares the expected SHA and its own file identity with the report. Earlier reports can be replayed without this option.

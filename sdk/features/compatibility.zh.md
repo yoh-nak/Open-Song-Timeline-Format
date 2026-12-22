@@ -52,7 +52,7 @@
 | 格式 | 检测 | 加载 | 读取参数 | 修改 | 预设与状态 | 多实例 |
 |---|---|---|---|---|---|---|
 | VST3 · Windows | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 同产品两个实例 |
-| CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 与 VST3 并用 |
+| CLAP · Windows | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 同一产品两个实例及与 VST3 并用 |
 | VST3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 同一产品两个实例，也与 CLAP 并用 |
 | CLAP · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 与 VST3 或 AUv3 并用 |
 | AUv3 · macOS | ✓ | ✓ | ✓ | Apply / Undo | 保存与重开 | 与 CLAP 并用 |

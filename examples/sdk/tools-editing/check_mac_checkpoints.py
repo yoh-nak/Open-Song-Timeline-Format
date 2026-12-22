@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Capture and independently replay the two native Mac gain configurations."""
+"""Capture and independently replay the native Mac gain configurations."""
 from pathlib import Path
 import subprocess
 import sys
@@ -11,7 +11,7 @@ def verify(build, destination, commit):
     vst = [build / "ostf_mac_host", build / "plugins/ToolsGain.vst3"]
     clap = [build / "clap/portable_dsp_clap_test", build / "plugins/PortableGain.clap"]
     destination.mkdir(parents=True, exist_ok=False)
-    for fixture, devices in (("vst3-pair", [vst]), ("vst3-clap", [vst, clap])):
+    for fixture, devices in (("vst3-pair", [vst]), ("vst3-clap", [vst, clap]), ("clap-pair", [clap])):
         adapter = here / (fixture.replace("-", "_") + "_checkpoint_adapter.py")
         evidence = destination / (fixture + ".json")
         checks = ["--require-saved-ostfp", "--require-device-bindings", "--require-instance-scope",
