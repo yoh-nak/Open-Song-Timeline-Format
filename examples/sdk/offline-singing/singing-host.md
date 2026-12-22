@@ -42,6 +42,8 @@ voice.lower    | silence | /a/                             | tail       |
 
 ## ja
 
+[refresh → C#](refresh-host.md#ja)
+
 [C# · singing-stems/1](native-stems.md#ja)
 
 外部アプリでスコアを開き、声部ごとに歌声エンジンを選ぶためのオフライン接続例。Windows、Node.js 24.19.0、Python 3.12.14、Python SDK 1.1.27 のソースで確認。上のコマンドはリポジトリまたは展開したキットのルートで実行し、新しい出力先に `plan.json` と `mix.wav` を作る。WAVの先頭をスコアの21000フレームに置く。上図の主旋律は母音合成、下声は時刻確認用の信号。自然さ、言語一般、実DAW、リアルタイム動作は未評価。
@@ -50,17 +52,23 @@ voice.lower    | silence | /a/                             | tail       |
 
 ## en
 
+[refresh → C#](refresh-host.md#en)
+
 [C# · singing-stems/1](native-stems.md#en)
 
 Offline reference for assigning trusted callbacks to score voice IDs outside the audio thread. Run the command at the repository or extracted kit root with a fresh output folder. Windows, Node.js 24.19.0, Python 3.12.14 and Python SDK 1.1.27 sources tested. Place the first sample of `mix.wav` at frame 21000. The diagram shows a formant lead and a timing probe below it. The plan in `plan.json` carries the projected lyrics, pronunciation, IPA, note and phoneme timing, pitch and diagnostics. Any unsupported event blocks the whole render. Change the engine identity or capabilities when changing resources. No real DAW, live, listening or general language claim.
 
 ## es
 
+[refresh → C#](refresh-host.md#es)
+
 [C# · singing-stems/1](native-stems.md#es)
 
 Ejemplo sin conexión para asignar funciones de confianza a las voces fuera del hilo de audio. Ejecutar desde la raíz del repositorio o del kit en una carpeta de salida nueva. Windows, Node.js 24.19.0, Python 3.12.14 y fuentes del SDK 1.1.27. Colocar el inicio de `mix.wav` en la muestra 21000. La figura muestra una voz por formantes y una señal de prueba. Revisar letra, pronunciación, IPA, notas, tiempos y tono en `plan.json`. Un fonema incompatible bloquea todas las voces. Actualizar la identidad del motor al cambiar recursos. Sin evaluación auditiva ni pruebas en DAW o en tiempo real.
 
 ## zh
+
+[refresh → C#](refresh-host.md#zh)
 
 [C# · singing-stems/1](native-stems.md#zh)
 

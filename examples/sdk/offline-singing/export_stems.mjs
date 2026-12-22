@@ -21,7 +21,7 @@ export function exportStems(plan, output, directory) {
     if (engineId!==job.capabilities.engineId || pcm.startFrame!==job.pcm.startFrame ||
         pcm.frameCount!==job.pcm.frameCount+job.capabilities.timing.tailFrames)
       throw Error("unsupported PCM");
-    return packet(sourceSha256,planId,i,pcm,audio,{voiceId,engineId,requestId,diagnostics:stem.diagnostics});
+    return packet(sourceSha256,planId,i,pcm,audio,{voiceId,engineId,requestId,diagnostics:stem.diagnostics,...(stem.update ? {update:stem.update} : {})});
   });
   return publish(directory,packets,{sourceSha256,planId});
 }

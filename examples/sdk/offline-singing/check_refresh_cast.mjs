@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import {singingHost,processEngine} from "./singing_host.mjs";
+
+const file = name=>fileURLToPath(new URL(name,import.meta.url));
+const score = readFileSync(file("duet.ostf"));
+const engine = name=>processEngine(process.argv[2],["-B","-X","utf8",file("continuous.py"),"--singer",name]);
+const lead=engine("extended");
+let lower=lead;
+const host=singingHost(process.argv[2],[["voice.lead",lead],["voice.lower",(...args)=>lower(...args)]]);
+const original=await host.inspect(score);
+const first=await host.refresh(score,original);
+lower=engine("compact-unrounded");
+await assert.rejects(host.refresh(score,original,first),/stale-plan/);
+const changed=await host.inspect(score);
+const next=await host.refresh(score,changed,first);
+assert.deepEqual(next.stems.map(s=>s.update.mode),["reused","full"]);
+assert.notEqual(next.stems[1].engineId,first.stems[1].engineId);
+const cold=await host.render(score,changed);
+assert.deepEqual(next.audio,cold.audio);
+for(const [i,s] of next.stems.entries()) assert.deepEqual(s.audio,cold.stems[i].audio);
+console.log("changed singer", next.stems.map(s=>[s.engineId,s.update.mode]));
