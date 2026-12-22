@@ -1,4 +1,5 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 - aa067ed5a - [Pitch span revision](../tools/audio_editing.md#revise-span) - Windows x64 Python and Node, 8 vocal and 2 synthetic edits, exact exterior PCM. No DAW or listening evidence.
 2026-12-22 · 06d7ef0cb · [Node to C# stem patches](../examples/sdk/offline-singing/stem-session.md#en) Windows x64, two voices, exact reconstruction and superseded edits. No DAW or real-time test.
 
 2026-12-22 - 12df08008 - [Pitch handoff](../tools/audio_editing.md#handoff) - Windows x64 Python preview to Node, 13 exact replays after relocation. Re-edit and stale input checks. No real DAW or listening evidence.

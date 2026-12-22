@@ -1,4 +1,11 @@
 {
+  "pitchSpanRevision": {
+    "branch": "develop",
+    "verifiedSource": "aa067ed5ad7775a7f62810f63fdae51fc0709e44",
+    "scope": "tools/pitch_revise_span.py and tools/test_pitch_revise_span.py. Offline pitch-handoff/1 preview. No SDK, ABI or release change.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3. Four VocalSet takes, 8 vocal and 2 synthetic edits matched. Exterior PCM exact. Central-window mean absolute error 0.492 cents. No natural consonant detection, DAW or listening acceptance.",
+    "next": "python -B tools/test_pitch_revise_span.py takes --node node then audition the single-span example and assess naturally occurring transitions."
+  },
   "onsetStringBoundary": {
     "branch": "develop",
     "verifiedSource": "2afd56806afcf300152192a719757128272a0887",
