@@ -1784,6 +1784,18 @@ A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty 
 
 An existing AAX device remains readable as saved Production data. Its format declaration and bound state bytes survive an edit to a different supported device in the same package. AAX state replacement through this API returns SDK.INVALID_ARGUMENT. [Preservation check](../examples/sdk/tools-editing/check_opaque_plugin_state.py)
 
+<a id="assess-native-restore"></a>
+
+## Assess native restoration before applying state
+
+The stable Plugin API `assessOstfpNativeRestore(project, request)` and `assess_ostfp_native_restore(project, request)` lets a DAW show why a saved instrument cannot be restored or what the host needs to check next. Pass an inspected OSTFP and a request with `expectedArchiveSha256`, `channelId`, `deviceId` and the observed `renderer`. A completed scan with no match uses explicit `null` or Python `None`.
+
+- `blocked` reports an archive, device, renderer or state check that failed, with a reason and a finding containing `code`, `pointer`, `targetId` and `cause`.
+- `requires-check` asks the host to apply and verify native state, or to review the renderer version first if the declared version differs or is missing. The result carries the archive identity and any verified renderer and saved state identities.
+- A malformed request raises `SDK.INVALID_ARGUMENT`. A stale archive is refused before returning saved-state metadata.
+
+The host supplies the renderer observation and verifies restoration by applying the state and checking readback or playback. [Compatibility scope](SCOPE.json) · [Independent replay](../examples/sdk/check-native-restore-preflight.py)
+
 ## Read saved sidechain controls
 
 Use `project.inspectProductionSidechain(connectionId)` or Python's `project.inspect_production_sidechain(connection_id)` to get an `OstfpProductionSidechain`. The immutable result names the source channel and its saved width, gain, pan and mute, the target channel, device and port, and the connection gain, tap point, mute-follow and enabled flag.

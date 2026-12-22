@@ -69,7 +69,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [OSTF Lite](../reference/README.md#lite-stable-scope) | Stable scope | Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving. |
 | [Lite note windows](../API_REFERENCE.md#read-a-lite-note-window) | Stable scope | TypeScript, JavaScript and Python return full note gates overlapping a half-open Lite 1.0.0 Source Tick window. |
 | [Packaged plug-in state](../typescript/FEATURES.tsv) | Stable scope | Stable replacement and reopening of one locally bound VST3, CLAP or AU state in OSTFP. Native restoration and playback are separate. |
-| [Native restore assessment](../python/src/ostf_sdk/FEATURES.tsv) | Preview | TypeScript and Python assess restore conditions. The check does not load a plug-in. |
+| [Native restore assessment](../python/src/ostf_sdk/FEATURES.tsv) | Stable scope | Check archive, device, renderer identity and saved state before native restoration. The host applies and verifies the state. |
 | [PCM audit](../typescript/FEATURES.tsv) | Stable scope | TypeScript, JavaScript and Python verify the saved report, complete resource identities and package or external resource origins. |
 
 <a id="area-notation"></a>

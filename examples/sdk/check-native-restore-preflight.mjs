@@ -16,6 +16,8 @@ const result = {};
 for (const [name, { archive, request }] of Object.entries(entries)) {
   result[name] = await assessOstfpNativeRestore(projects.get(archive), request);
 }
-await rejects(assessOstfpNativeRestore(projects.get("original"), invalid),
-  error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT" && error.pointer === "/expectedArchiveSha256");
+for (const [request, pointer] of invalid) {
+  await rejects(assessOstfpNativeRestore(projects.get("original"), request),
+    error => error.diagnostic?.code === "SDK.INVALID_ARGUMENT" && error.pointer === pointer);
+}
 console.log(JSON.stringify(result, null, 2));

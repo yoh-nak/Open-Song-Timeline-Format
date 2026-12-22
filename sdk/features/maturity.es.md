@@ -69,7 +69,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [OSTF Lite](../reference/README.es.md#lite-stable-scope) | Alcance estable | Conversión de Lite 1.0 a Core y exportación acotada desde Core y OSTFP en TypeScript, JavaScript y Python. Revisa las omisiones antes de guardar. |
 | [Intervalos de notas Lite](../API_REFERENCE.md#read-a-lite-note-window) | Alcance estable | TypeScript, JavaScript y Python devuelven las notas completas que se solapan con un intervalo semiabierto de ticks de Lite 1.0.0. |
 | [Estado del complemento en OSTFP](../typescript/FEATURES.tsv) | Alcance estable | Sustitución y reapertura estables de un estado VST3, CLAP o AU vinculado localmente en OSTFP. La restauración y reproducción son independientes. |
-| [Evaluación de restauración nativa](../python/src/ostf_sdk/FEATURES.tsv) | Vista previa | TypeScript y Python evalúan condiciones sin cargar el complemento. |
+| [Evaluación de restauración nativa](../python/src/ostf_sdk/FEATURES.tsv) | Alcance estable | Comprueba el archivo, el dispositivo, el motor y el estado guardado antes de restaurar. El anfitrión aplica y verifica el estado. |
 | [Verificación de PCM](../typescript/FEATURES.tsv) | Alcance estable | TypeScript, JavaScript y Python verifican el informe guardado, la identidad íntegra de los recursos y su origen dentro o fuera del paquete. |
 
 <a id="area-notation"></a>

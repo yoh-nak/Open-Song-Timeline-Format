@@ -49,7 +49,8 @@ def main():
     namespaced = {**renderer, "namespace": "fixture-vendor"}
     archives = {"original": original, "versioned": edit_device(original, plugin=versioned),
                 "namespaced": edit_device(original, plugin=namespaced),
-                "bypassed": edit_device(original, bypass=True), "stateless": edit_device(original, stateAssetId=None)}
+                "bypassed": edit_device(original, bypass=True), "disabled": edit_device(original, enabled=False),
+                "stateless": edit_device(original, stateAssetId=None)}
     projects = {name: inspect_edition_ostfp(data, limits) for name, data in archives.items()}
     default = {"channelId": "lead-channel", "deviceId": "instrument", "renderer": renderer}
     cases = {
@@ -62,6 +63,7 @@ def main():
         "staleArchive": ("versioned", {"expectedArchiveSha256": sha256(original).hexdigest()},
                          "blocked", "archive-review-required"),
         "bypassed": ("bypassed", {}, "blocked", "device-inactive"),
+        "disabled": ("disabled", {}, "blocked", "device-inactive"),
         "stateless": ("stateless", {}, "blocked", "state-unresolved"),
         "matchingNamespace": ("namespaced", {"renderer": namespaced}, "requires-check", "apply-and-verify-native-state"),
         "missingNamespace": ("namespaced", {}, "blocked", "renderer-mismatch"),
@@ -87,14 +89,29 @@ def main():
         raise ValueError("Expected a diagnostic for the missing renderer namespace.")
     if reports["matched"]["savedState"] != reports["missing"]["savedState"]:
         raise ValueError("The renderer absence must preserve the saved asset identity.")
-    invalid = {**requests["matched"]["request"], "expectedArchiveSha256": sha256(original).hexdigest() + "\n"}
-    try:
-        assess_ostfp_native_restore(project, invalid)
-    except SdkError as error:
-        if (error.diagnostic.code, error.pointer) != ("SDK.INVALID_ARGUMENT", "/expectedArchiveSha256"):
-            raise
-    else:
-        raise ValueError("The Python SDK accepted a malformed archive pin.")
+    matched = reports["matched"]
+    if matched["savedState"] != {"assetId": "instrument-state", "sha256": sha256(b"OSTF reference state").hexdigest(),
+                                 "byteLength": len(b"OSTF reference state")}:
+        raise ValueError("Expected verified state fingerprint without the state payload.")
+    if any(key in reports["staleArchive"] for key in ("savedRenderer", "savedState")):
+        raise ValueError("A stale archive must be refused before reading the target state.")
+    if matched["archiveIdentity"] != project.original.identify().as_dict() or matched["findings"]:
+        raise ValueError("A matched renderer still requires a host check of this exact archive.")
+    request = requests["matched"]["request"]
+    invalid = [
+        ({**request, "expectedArchiveSha256": sha256(original).hexdigest() + "\n"}, "/expectedArchiveSha256"),
+        ({key: value for key, value in request.items() if key != "renderer"}, "/renderer"),
+        ({**request, "renderer": {**renderer, "version": ""}}, "/renderer"),
+        ({**request, "channelId": ""}, "/channelId"),
+    ]
+    for malformed, pointer in invalid:
+        try:
+            assess_ostfp_native_restore(project, malformed)
+        except SdkError as error:
+            if (error.diagnostic.code, error.pointer) != ("SDK.INVALID_ARGUMENT", pointer):
+                raise
+        else:
+            raise ValueError(f"The Python SDK accepted an invalid request at {pointer}.")
     inputs = {"entries": requests, "invalid": invalid, "archives": {name: b64encode(data).decode("ascii") for name, data in archives.items()}}
     with TemporaryDirectory(prefix="ostf-native-restore-") as tmp:
         file = Path(tmp) / "requests.json"

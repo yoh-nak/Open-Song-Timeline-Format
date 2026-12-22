@@ -69,7 +69,7 @@
 | [OSTF Lite](../reference/README.zh.md#lite-stable-scope) | 稳定范围 | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
 | [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window) | 稳定范围 | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
 | [插件状态存储](../typescript/FEATURES.tsv) | 稳定范围 | 稳定支持替换并重新读取 OSTFP 内本地绑定的 VST3、CLAP 或 AU 状态。实际插件恢复和播放使用独立契约。 |
-| [原生恢复评估](../python/src/ostf_sdk/FEATURES.tsv) | 预览版 | TypeScript 和 Python 检查恢复条件，不加载插件。 |
+| [原生恢复评估](../python/src/ostf_sdk/FEATURES.tsv) | 稳定范围 | 在恢复前核对归档、设备、渲染器和保存状态。应用状态与验证运行结果由宿主负责。 |
 | [PCM 核验](../typescript/FEATURES.tsv) | 稳定范围 | TypeScript、JavaScript 和 Python 验证已保存的报告、素材的完整标识及包内外的来源。 |
 
 <a id="area-notation"></a>

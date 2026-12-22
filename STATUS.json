@@ -27624,5 +27624,13 @@
     "verification": "Windows x64: verified public npm and Python package SHA-256, then ran both focused Implementation Profile tests including packaged audit CLI checks. Bound and supplied evidence matched; missing or changed resources and budget overrun were refused. Added whole-verifier coverage for an equivalent repack without a package pin and rejection of that same repack with a pin.",
     "limits": "Audit evidence verification only. This contract does not recalculate audio similarity or judge listening quality.",
     "next": "Retain the pinned and unpinned packaged audit regressions for future SDK distributions."
+  },
+  "nativeRestoreAssessmentStable": {
+    "branch": "develop",
+    "status": "stable-native-restore-assessment",
+    "sourceBaseline": "sdk-v1.1.27",
+    "verification": "Windows x64 public npm and Python package digests verified. Installed bindings agreed on 15 assessments and four malformed request diagnostics. Includes disabled and bypassed devices, missing state or renderer, namespace mismatch, different renderer version, missing request field, and stale archive refusal before saved-state metadata is returned.",
+    "limits": "Preflight on inspected archive and host-observed renderer identity. Live plug-in load, state application and playback are separate.",
+    "next": "Keep installed parity coverage and track actual restore and playback independently."
   }
 }

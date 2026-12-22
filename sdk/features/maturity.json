@@ -148,23 +148,23 @@
   },
   "restore": {
     "area": "files",
-    "level": "preview",
+    "level": "stable",
     "target": "../python/src/ostf_sdk/FEATURES.tsv",
     "en": [
       "Native restore assessment",
-      "TypeScript and Python assess restore conditions. The check does not load a plug-in."
+      "Check archive, device, renderer identity and saved state before native restoration. The host applies and verifies the state."
     ],
     "ja": [
       "ネイティブ環境の復元可否判定",
-      "TypeScript・Pythonで復元条件を調べます。プラグインのロードは行いません。"
+      "原本、デバイス、レンダラー、保存状態を照合し、拒否理由や次に必要な確認を返します。状態の適用と動作確認はホストが行います。"
     ],
     "es": [
       "Evaluación de restauración nativa",
-      "TypeScript y Python evalúan condiciones sin cargar el complemento."
+      "Comprueba el archivo, el dispositivo, el motor y el estado guardado antes de restaurar. El anfitrión aplica y verifica el estado."
     ],
     "zh": [
       "原生恢复评估",
-      "TypeScript 和 Python 检查恢复条件，不加载插件。"
+      "在恢复前核对归档、设备、渲染器和保存状态。应用状态与验证运行结果由宿主负责。"
     ]
   },
   "pcm": {

@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+Native restore assessment	SDK public API	assessOstfpNativeRestore / assess_ostfp_native_restore	Windows x64	SDK 1.1.27 installed preflight replay; host restore separate	Stable	API_REFERENCE.md
 PCM evidence	SDK public API	verifyPackagedPcmAudit / verify_packaged_pcm_audit	Windows x64	SDK 1.1.27 installed audit and CLI replay; no listening assessment	Stable	API_REFERENCE.md
 Plugin state	SDK public API	replaceOstfpPluginState / replace_ostfp_plugin_state	Windows x64	SDK 1.1.27 installed archive replay for VST3, CLAP and AU; native restore separate	Stable	API_REFERENCE.md
 Lite note window	SDK public API	readLiteNoteWindow / read_lite_note_window	Windows x64	SDK 1.1.27 public package replay; 19 cases; no DAW certification	Stable	API_REFERENCE.md

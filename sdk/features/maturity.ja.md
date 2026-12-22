@@ -69,7 +69,7 @@
 | [OSTF Lite](../reference/README.ja.md#lite-stable-scope) | 安定範囲 | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
 | [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window) | 安定範囲 | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
 | [プラグイン状態の保存](../typescript/FEATURES.tsv) | 安定範囲 | OSTFP内でローカルに紐付けられたVST3・CLAP・AUの状態を差し替え、再読込できます。実プラグインでの状態復元・再生は別の契約です。 |
-| [ネイティブ環境の復元可否判定](../python/src/ostf_sdk/FEATURES.tsv) | プレビュー | TypeScript・Pythonで復元条件を調べます。プラグインのロードは行いません。 |
+| [ネイティブ環境の復元可否判定](../python/src/ostf_sdk/FEATURES.tsv) | 安定範囲 | 原本、デバイス、レンダラー、保存状態を照合し、拒否理由や次に必要な確認を返します。状態の適用と動作確認はホストが行います。 |
 | [PCM照合](../typescript/FEATURES.tsv) | 安定範囲 | TypeScript・JavaScript・Pythonで、保存済みの照合記録、素材の同一性、OSTFP内外の参照元を確認できます。 |
 
 <a id="area-notation"></a>

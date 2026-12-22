@@ -271,6 +271,21 @@
     "omittableSongFields": ["subtitle", "description", "languages"],
     "identity": "Whole original archive and completed Lite output; losses use the actual score member path."
   },
+  "nativeRestoreAssessment": {
+    "status": "stable",
+    "implementationBaseline": "sdk-v1.1.27",
+    "typescript": "assessOstfpNativeRestore",
+    "python": "assess_ostfp_native_restore",
+    "input": "An inspected OSTFP with the reviewed SHA-256, channel and device IDs, and renderer identity observed by the host. An explicit null records a completed scan with no match.",
+    "outcomes": [
+      "blocked",
+      "requires-check"
+    ],
+    "result": "Archive identity and selected target, bounded findings with code, request pointer, target ID and cause, and saved renderer and state fingerprints when verified. An exact match requests apply-and-verify-native-state. A missing or changed saved renderer version requests renderer-version-review-required.",
+    "compatibility": "Preserve public signatures, outcomes and documented reason, diagnostic and pointer meanings. A stale archive is refused before reading device evidence. State payloads and the original archive remain unchanged.",
+    "limits": "The host provides renderer discovery evidence and is responsible for loading the device, applying state and confirming readback or playback. A requires-check result is a preflight, not successful restoration.",
+    "verification": "Published SDK 1.1.27 npm and wheel on Windows x64; 15 matched reports and four identical malformed-input diagnostics using the installed acceptance sample."
+  },
   "pluginStateReplacement": {
     "status": "stable",
     "implementationBaseline": "sdk-v1.1.27",
