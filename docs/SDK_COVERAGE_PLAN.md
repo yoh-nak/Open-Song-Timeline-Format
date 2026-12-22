@@ -1,4 +1,11 @@
 # SDK coverage plan / SDK対応範囲計画
+
+## Stable native OSTFP reading
+
+The optional Package C ABI 1 contract covers reading within caller limits: exact archive identity, local member verification, external bytes selected by the host, and a verified Score overview for supported stored OSTFP. The accepted pairs are OSTFP 1.4.0 with Core 5.4.0 and OSTFP 2.0.0 with Core 6.0.0. Check the status and findings, then consult `operations.readScore` before using `scoreOverview`. The host retains the original bytes. Full project opening and playback have separate checks.
+
+[Stable scope and report fields](../sdk/SCOPE.json) · [C API and consumer](../sdk/abi/README.md) · [SDK 1.1.27 evidence](releases/receipts/SDK-1.1.27.json)
+
 2026-12-22 · 5bfc4dd55 · [Japanese stem inspection](../examples/sdk/offline-singing/morning-timing.md#en) Windows, two assignments, 34 gates, 136 sine controls, exact full PCM, CPython 3.12.14. Listening pending.
 
 2026-12-22 · 6b8328d94 · [Japanese glide minimum](../examples/sdk/offline-singing/morning-timing.md#en) Windows, two assignments, 4/4 narrower semitone transitions, exact full PCM, CPython 3.12.14. Listening pending.

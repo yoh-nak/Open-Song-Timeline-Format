@@ -20,23 +20,43 @@
     ]
   },
   "native-package": {
-    "level": "preview",
+    "level": "stable",
     "target": "../FEATURES.tsv",
     "en": [
-      "Native OSTFP readers",
-      "C ABI and C++ readers have their own version boundary. Rust is read-only."
+      "Native OSTFP reading (Package C)",
+      "ABI 1 covers archive verification, external asset preflight and verified Score overview. Full project operations have separate contracts."
     ],
     "ja": [
-      "OSTFPネイティブ読込",
-      "C ABI・C++は独立した互換範囲です。Rustは読込専用です。"
+      "OSTFPネイティブ読込（Package C）",
+      "ABI 1で原本・素材の照合と検証済みスコア概要の取得を保証します。プロジェクト全体の操作には別の契約があります。"
     ],
     "es": [
-      "Lectores nativos de OSTFP",
-      "La ABI de C y C++ tienen límites propios. Rust solo admite lectura."
+      "Lectura nativa de OSTFP (Package C)",
+      "ABI 1 cubre la identidad del archivo, los recursos externos y el resumen verificado de la partitura. Las operaciones completas tienen contratos propios."
     ],
     "zh": [
-      "OSTFP 原生读取",
-      "C ABI 和 C++ 有独立兼容范围。Rust 仅读取。"
+      "OSTFP 原生读取（Package C）",
+      "ABI 1 支持验证原始文件、核对外部素材和读取经验证的乐曲概要。完整工程操作使用各自的契约。"
+    ]
+  },
+  "native-package-language-previews": {
+    "level": "preview",
+    "target": "../cpp/README.md",
+    "en": [
+      "OSTFP C++ and Rust readers",
+      "The C++ and Rust interfaces have their own compatibility boundaries."
+    ],
+    "ja": [
+      "OSTFPのC++・Rust読込",
+      "C++とRustのインターフェースはそれぞれの互換範囲に従います。"
+    ],
+    "es": [
+      "Lectores OSTFP en C++ y Rust",
+      "Las interfaces de C++ y Rust tienen sus propios límites de compatibilidad."
+    ],
+    "zh": [
+      "OSTFP C++ 与 Rust 读取",
+      "C++ 与 Rust 接口各有兼容范围。"
     ]
   },
   "lite": {

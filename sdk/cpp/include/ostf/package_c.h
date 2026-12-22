@@ -23,7 +23,8 @@
 extern "C" {
 #endif
 
-/* Optional OSTFP package ABI preview. Its version is independent of Portable DSP. */
+/* Optional OSTFP package ABI. Its stable reading scope is packageCStableReading
+   in sdk/SCOPE.json. Its version is independent of Portable DSP. */
 #define OSTF_PACKAGE_C_ABI_VERSION UINT32_C(1)
 #define OSTF_PACKAGE_C_OK INT32_C(0)
 #define OSTF_PACKAGE_C_BUFFER_TOO_SMALL INT32_C(1)
@@ -89,7 +90,7 @@ OSTF_PACKAGE_C_API int32_t OSTF_PACKAGE_C_CALL ostf_package_preflight_external_a
     uint64_t* report_size);
 
 
-/* Preview opening assessment with the same caller-owned output and error rules.
+/* Bounded opening assessment with the same caller-owned output and error rules.
    Reports the declared version pair, original byte identity and separately
    gated operations. When readScore is ready, scoreOverview contains the verified
    memberPath, version, title, ppq and identity (byteLength and SHA-256).

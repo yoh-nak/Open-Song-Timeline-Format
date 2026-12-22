@@ -27416,5 +27416,13 @@
     "publicPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1",
     "verification": "Unauthenticated download and standalone examples passed. Partial reveal preserved source positions and playback order.",
     "next": "Add a permanent regression for rest cursor updates after partial reveal in sdk/multi-rests/check_edits.py"
+  },
+  "nativeOstfpStableReading": {
+    "branch": "develop",
+    "sourceBaseline": "sdk-v1.1.27 (3c0c143b745afa5e3158a67bd0100c90a3409611)",
+    "status": "package-c-abi-1-bounded-ostfp-reading-stable",
+    "verification": "Published SDK 1.1.27 native-candidate CI passed on Windows x64, Ubuntu x86_64 and macOS arm64. Local Windows replay with the published npm and Python assets matched C ABI 1 recovered, missing, mismatch, stale and damaged cases with no-write controls. Legacy 1.4.0/5.4.0 overview and original SHA-256 matched.",
+    "pending": "C++ and Rust public interface stability; full edition and playback remain separate.",
+    "next": "Evaluate C++ and Rust public reader compatibility separately with old installed clients."
   }
 }

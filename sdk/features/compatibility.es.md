@@ -14,7 +14,8 @@
 | Función | Madurez | Alcance y límites |
 |---|---|---|
 | [Entrada y salida de partituras y proyectos](../SCOPE.json) | Alcance estable | TypeScript y Python. La garantía solo cubre los nueve contratos del SDK 1.0. |
-| [Lectores nativos de OSTFP](../FEATURES.tsv) | Vista previa | La ABI de C y C++ tienen límites propios. Rust solo admite lectura. |
+| [Lectura nativa de OSTFP (Package C)](../FEATURES.tsv) | Alcance estable | ABI 1 cubre la identidad del archivo, los recursos externos y el resumen verificado de la partitura. Las operaciones completas tienen contratos propios. |
+| [Lectores OSTFP en C++ y Rust](../cpp/README.md) | Vista previa | Las interfaces de C++ y Rust tienen sus propios límites de compatibilidad. |
 | [OSTF Lite](../reference/README.es.md) | Soporte limitado | Acordes, melodía y secciones. Revisa las pérdidas al reducir una partitura Core. |
 | [Intercambio MusicXML](notation.es.md#xml-status) | Soporte limitado | Tempo inicial y repeticiones en una partitura existente. Sin verificar la ida y vuelta completa. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv) | Vista previa | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
