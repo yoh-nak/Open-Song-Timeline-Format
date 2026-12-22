@@ -53,5 +53,4 @@ Inspect analysis windows before editing audio.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python preview, 44 + 12 measurements checked, 12 replays. Warp rendering planned. | [Audio Editing](../../tools/audio_editing.md#en) |
-| Windows x64 Python preview, 52 ranges, 156 exact WAVs. Node checked one. | [Reselect](../../tools/audio_editing.md#reselect) |
+| Python preview, 44 + 12 measurements checked, 12 replays. Warp rendering planned. Windows x64 Python preview, 52 ranges, 156 exact WAVs. Node checked one. | [Audio Editing](../../tools/audio_editing.md#en) · [Reselect](../../tools/audio_editing.md#reselect) |

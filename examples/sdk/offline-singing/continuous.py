@@ -55,6 +55,27 @@ def coefficients(frequencies):
     return result
 
 
+def _mid_vowel_balance(source, pitch, duration):
+    """Estimate harmonic energy in the parallel vowel filters once per note."""
+    weight = (_ease((pitch-600.)/120.)*_ease((1600.-pitch)/160.)
+              *_ease((duration-.100*RATE)/(.080*RATE)))
+    if not weight:
+        return 0.
+    poles = coefficients(source)
+    energy = 0.
+    for k in range(1, 6):
+        angle = math.tau*pitch*k/RATE
+        z = complex(math.cos(angle), -math.sin(angle))
+        response = sum(w*g/(1-a*z+b*z*z)
+                       for w,(a,b,g) in zip((1.,.7,.4), poles))
+        energy += abs(response/k)**2
+    # Compensate only part of the predicted loss. Preserve dynamics and
+    # leave headroom for vibrato and differences from the ideal source.
+    target = -21. if source[1] > 1500 else -18.
+    db = .42*(target-10*math.log10(max(energy, 1e-12)))
+    return weight*max(-2., min(3., db))
+
+
 def _breath_onset(voice_id, event_id):
     """Stable aspiration texture, ±1 dB and a 72–84% voicing crossover."""
     key = json.dumps([voice_id, event_id], ensure_ascii=False, separators=(",", ":"))
@@ -194,7 +215,7 @@ def _held_pair(event, following, notes):
             and notes[following["resolvedNoteId"]]["startFrame"] == stop)
 
 
-def _legato(event, following, notes, curves, carry=False, arrival=False):
+def _legato(event, following, notes, curves, carry=False, arrival=False, *, wide=False):
     """Anticipate the next gate only for one uninterrupted, explicitly timed vowel."""
     stop = event["endFrame"]
     if carry:
@@ -224,8 +245,13 @@ def _legato(event, following, notes, curves, carry=False, arrival=False):
             return 0, 0
         pitches.append(100 * note["midi"] + (curve["points"][0]["value"] if curve else 0))
     delta = pitches[1] - pitches[0]
-    length = min(LEGATO_FRAMES, (stop - max(left["startFrame"], event["startFrame"])) // 2)
-    if not 0 < abs(delta) <= 1200 or length < RATE // 100:
+    extend = wide and not carry and left["id"] not in curves and right["id"] not in curves
+    span = LEGATO_FRAMES
+    if extend:
+        # Spread large intervals over up to 72 ms, retaining half the gate.
+        span += round((SLIDE_FRAMES-LEGATO_FRAMES)*_ease((abs(delta)-600)/600))
+    length = min(span, (stop - max(left["startFrame"], event["startFrame"])) // 2)
+    if not 0 < abs(delta) <= (1800 if extend else 1200) or length < RATE // 100:
         return 0, 0
     return length, delta
 
@@ -293,7 +319,7 @@ def _syllable_slide(left, right, notes, curves, vowels, *, brief=False, front=Fa
     return length, cents
 
 
-def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False, *, curved_z=False):
+def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False, *, curved_z=False, full_tap=False):
     """Carry the departing voiced pitch only into a contiguous pre-note consonant."""
     start, end = right["startFrame"], right["endFrame"]
     # None rejects the join. Zero still permits a pitch target.
@@ -301,6 +327,10 @@ def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False, *, 
     # glottis. Reserve the original onset rule for longer fricatives and stops.
     short_tap = smooth and right["symbol"] == "ɾ"
     minimum = RATE*(0 if short_nasal else 6 if short_tap else 20 if smooth else 36)//1000
+    if full_tap and short_tap and end-start < RATE*12//1000:
+        # The glide already fits in the available frames. Scaling its
+        # interval as well would move the missing cents to the first frame.
+        minimum = 1
     if curved_z:
         minimum = 1
     if (left["endFrame"] != start or right["alphabet"] != "ipa"
@@ -311,6 +341,8 @@ def _consonant_weight(left, right, notes, phones, smooth, short_nasal=False, *, 
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
     if a["endFrame"] != end or b["startFrame"] != end or start <= a["startFrame"]:
         return None
+    if full_tap and short_tap and end-start < RATE*12//1000:
+        return 1.
     if curved_z:
         # Shorten the glide with the consonant, never scale its endpoints.
         return 1. if end-start <= RATE*220//1000 else None
@@ -368,13 +400,13 @@ def _consonant_offset(left, right, notes, curves, phones, smooth=False, *, wide_
 
 
 def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *,
-                   wide_nasal=False, full_short_slide=False):
+                   wide_nasal=False, full_short_slide=False, full_tap=False, wide_tap=False):
     """Offsets relative to the receiving note, for an enabled pre-note consonant."""
     if right["symbol"] not in phones:
         return 0., 0.
     a, b = (notes[p["resolvedNoteId"]] for p in (left, right))
     outgoing, incoming = curves.get(a["id"]), curves.get(b["id"])
-    if not (short_nasal or outgoing or incoming):
+    if not (short_nasal or outgoing or incoming or full_tap or wide_tap):
         return 0., 0.
     for note, curve in ((a, outgoing), (b, incoming)):
         if curve and (curve["points"][0]["frame"] != note["startFrame"]
@@ -397,11 +429,14 @@ def _pre_note_bend(left, right, notes, curves, phones, short_nasal=False, *,
     arrival = incoming["points"][0]["value"] if incoming else 0.
     interval = 100*(a["midi"]-b["midi"]) + departure-arrival
     # A voiced nasal interpolates in cents between the two sounding pitches.
-    # Crossing an octave must not discard either endpoint. Keep the tap limit.
-    if abs(interval) > 1200 and not (short_nasal and wide_nasal):
+    # A small authored bend can take an octave past 1200 cents. Use the
+    # full interval only where the tap reaches both endpoints at full weight.
+    wide_join = (wide_tap and right["symbol"] == "ɾ" and abs(interval) <= 1800
+                 and 0 < right["endFrame"]-cut <= RATE*220//1000)
+    if abs(interval) > 1200 and not (short_nasal and wide_nasal) and not wide_join:
         return 0., 0.
     weight = _consonant_weight(left, right, notes, phones, True, short_nasal,
-                               curved_z=right["symbol"] == "z")
+                               curved_z=right["symbol"] == "z", full_tap=full_tap)
     if weight is None:
         return 0., 0.
     if short_nasal and full_short_slide and right["endFrame"]-cut < .018*RATE:
@@ -634,7 +669,7 @@ def _matching_pitch(left, right, curves, allow_plain=False):
     return departure == 100*right["midi"] + (b["points"][0]["value"] if b else 0)
 
 
-def _held_end(events, index, notes, curves, repeats, limit, join_curves=False, plain_hold=False):
+def _held_end(events, index, notes, curves, repeats, limit, join_curves=False, plain_hold=False, *, wide_ids=()):
     event = events[index]
     end = min(event["endFrame"], notes[event["resolvedNoteId"]]["endFrame"])
     left = event
@@ -648,14 +683,23 @@ def _held_end(events, index, notes, curves, repeats, limit, join_curves=False, p
             if not join_curves or not _matching_pitch(prev_note, next_note, curves, plain_hold):
                 break
         elif (prev_note["midi"] != next_note["midi"]
-              and not _legato(left, right, notes, curves)[0]):
+              and not _legato(left, right, notes, curves, wide=right["id"] in wide_ids)[0]):
             break
         end = min(right["endFrame"], next_note["endFrame"])
         left, last = right, i
     return end, last
 
 
-def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_exit=False):
+def _nucleus_depth(event, note, curve):
+    """Fade in pitch motion on a vowel that leaves room for a final consonant."""
+    start, stop = event["startFrame"], event["endFrame"]
+    if (curve is not None or event.get("namespace") is not None
+            or start < note["startFrame"] or stop >= note["endFrame"]):
+        return 0.
+    return _ease((stop-start-.400*RATE)/(.200*RATE))
+
+
+def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_exit=False, ramp=False, wide_ids=()):
     """Look through short gates only as far as the onset and fade require."""
     event = events[index]
     note = notes[event["resolvedNoteId"]]
@@ -667,10 +711,10 @@ def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_
     limit = end + RATE*110//1000
     if not saved[0]:
         limit = max(limit, start + RATE*600//1000)
-    if curve_exit and saved[0]:
+    if (curve_exit or ramp) and saved[0]:
         # Reconstruct the depth from the saved onset even on short split notes.
         limit = max(limit, saved[1]+RATE*340//1000)
-    end, last = _held_end(events, index, notes, curves, repeats, limit)
+    end, last = _held_end(events, index, notes, curves, repeats, limit, wide_ids=wide_ids)
     short_exit = False
     if curve_exit and last+1 < len(events) and end < start+RATE*600//1000:
         left, right = events[last:last+2]
@@ -681,7 +725,7 @@ def _held_vibrato(events, index, notes, curves, repeats, voice, saved, *, curve_
         motion = (saved[1], end, saved[2], saved[3])
     else:
         motion = _vibrato_window(dict(event, endFrame=end), dict(note, endFrame=end), None, voice,
-                                 short_exit=short_exit)
+                                 short_exit=short_exit or ramp)
     return motion, bool(motion and end > event["endFrame"])
 
 
@@ -915,6 +959,44 @@ def _tap_opening(audio, edge, duration, tap_frames, *, short=False):
         struct.pack_into("<h", audio, at, round(value*10**(-cut*envelope/20)))
 
 
+def _settle_tap_fall(audio, edge, duration, strength, *, decay=False):
+    """Trim only a measured onset excess on a sustained vowel after a fall."""
+    ms = RATE//1000
+    if duration <= 90*ms or not strength:
+        return
+    def power(offset, width):
+        values = struct.unpack_from(f"<{width*ms}h", audio, 2*(edge+offset*ms))
+        return sum(x*x for x in values)/len(values)
+    body = power(50, 40)
+    onset = power(0, 20)
+    if body < 100**2 or onset <= body:
+        return
+    excess = 10*math.log10(onset/body)-.2
+    if excess <= 0:
+        return
+    amount = strength*_ease((duration-90*ms)/(30*ms))
+    depth = min(1.2, excess)*amount
+    blend = 0.
+    if decay:
+        # A fast release can already be near the sustained level at 20 ms.
+        # Crossfade in dB so the slower envelope cannot carve a second dip.
+        peak = 10*math.log10(max(1.,power(0,10))/body)
+        middle = 10*math.log10(max(1.,power(20,20))/body)
+        blend = _ease((peak-middle-.8)/.6)*_ease((peak-.8)/.6)
+        # The fast envelope averages about 0.62 over the first 20 ms.
+        fast = min(2.4,excess/.62)*amount
+    for i in range(64*ms):
+        at = 2*(edge+i)
+        value, = struct.unpack_from("<h", audio, at)
+        weight = _ease(i/(4*ms))*_ease((64*ms-1-i)/(48*ms))
+        cut = depth*weight
+        if blend:
+            envelope = _ease(i/(2*ms))*math.exp(-max(0,i-4*ms)/(13*ms))
+            envelope *= _ease((64*ms-1-i)/(12*ms))
+            cut += blend*(fast*envelope-cut)
+        struct.pack_into("<h", audio, at, round(value*10**(-cut/20)))
+
+
 def _ease_tap_release(audio, edge, duration, tap_frames, *, isolated=False):
     """Tame a voiced release only when it exceeds both vowel onset and body."""
     ms = RATE//1000
@@ -1094,13 +1176,16 @@ def _lift_linked_i(audio, start, length):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(gain*weight/20)))
 
 
-def _bridge_tap(audio, start, length, body, support):
+def _bridge_tap(audio, start, length, body, support, *, brief=False):
     """Check the approach against the preceding vowel, even after a resume."""
     ms = RATE//1000
-    weight = _ease((length-8*ms)/(8*ms))*_ease((60*ms-length)/(20*ms))
+    # A short approach may have fewer than eight milliseconds of open
+    # cycles. Stay inside this phone even when restarting at its boundary.
+    rise = _ease((length-4*ms)/(6*ms)) if brief else _ease((length-8*ms)/(8*ms))
+    weight = rise*_ease((60*ms-length)/(20*ms))
     if not (0 < support <= 1 and math.isfinite(body) and body >= 100**2 and weight):
         return
-    width = 8*ms
+    width = min(length,8*ms)
     x = struct.unpack_from(f"<{length+6*ms}h", audio, 2*start)
     # The last open cycles may already be loud at the tap's first frame.
     power = sum(v*v for v in x[length-width:length])/width
@@ -1108,8 +1193,13 @@ def _bridge_tap(audio, start, length, body, support):
     if excess <= 0:
         return
     cut = support*weight*min(3., excess)*_ease(excess)
+    ramp = min(length, 12*ms)
+    if brief:
+        # Reach the measured attenuation before contact. Rejoin the
+        # original ramp continuously by 16 ms of open voicing.
+        ramp *= .45+.55*_ease((length-10*ms)/(6*ms))
     for i, value in enumerate(x):
-        shape = _ease(min(i/min(length, 12*ms), (len(x)-1-i)/(6*ms)))
+        shape = _ease(min(i/ramp, (len(x)-1-i)/(6*ms)))
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(-cut*shape/20)))
 
 
@@ -1426,6 +1516,93 @@ def _sustain_curve_weight(curve, start, window_ms=160, *, allow_offset=False):
         fastest = max(fastest, RATE*abs(delta)/length*edge)
     # Fade over 15 cents of opposing motion, keeping the speed limit.
     return entry*_ease((800-fastest)/400)*_ease(1.-min(up, down)/15.)
+
+
+def _support_s_i(audio, start, duration):
+    """Lift a weak voiced /i/ after /s/ without raising the preceding hiss."""
+    ms = RATE//1000
+    room = _ease((duration-56*ms)/(20*ms))
+    if not room:
+        return
+    # A following consonant can already be closing a short /i/ at 60 ms.
+    # Blend bounded gains so a loud reference cannot dominate a quiet one.
+    blend = _ease((duration-80*ms)/(20*ms))
+    release = _ease((duration-100*ms)/(40*ms))
+    span = (80 if blend else 48)*ms
+    x = struct.unpack_from(f"<{span}h", audio, 2*start)
+    early = sum(v*v for v in x[8*ms:20*ms])/(12*ms)
+    if early <= 100**2:
+        return
+
+    def correction(samples):
+        body = sum(v*v for v in samples)/len(samples)
+        if body <= early:
+            return 0.
+        return min(2.5, .7*max(0., 10*math.log10(body/early)-2.))
+
+    requested = (1.-blend)*correction(x[32*ms:48*ms])
+    if blend:
+        requested += blend*correction(x[48*ms:])
+    # Keep the original attack contour. Use one headroom limit for the
+    # whole gain envelope instead of clipping individual waveform peaks.
+    room *= _ease((10*math.log10(early/32768**2)+36)/10)
+    peak = max(map(abs,x[4*ms:44*ms]))
+    boost = min(requested, 20*math.log10(32767/peak))
+    if boost <= 0:
+        return
+    # Only extend the envelope once the early reference is out of use.
+    end = 32*ms+round(12*ms*release)
+    for i in range(4*ms,end):
+        shape = _ease((i-4*ms)/(8*ms))*_ease((end-1-i)/(end-18*ms))
+        struct.pack_into("<h",audio,2*(start+i),round(x[i]*10**(boost*room*shape/20)))
+
+
+def _spread_s_i_attack(audio, start, duration, friction):
+    """Spread a steep initial rise after sustained /s/ over the first 18 ms."""
+    ms = RATE//1000
+    room = _ease((duration-60*ms)/(40*ms))*_ease((friction-30*ms)/(30*ms))
+    if not room:
+        return
+    x = struct.unpack_from(f"<{18*ms}h", audio, 2*start)
+    head = sum(v*v for v in x[:2*ms])
+    pulse = sum(v*v for v in x[4*ms:6*ms])
+    body = sum(v*v for v in x[6*ms:10*ms])/2
+    if head < 2*ms*100**2 or min(pulse, body) <= head:
+        return
+    # Keep the air at the boundary. Attenuate only if several cycles
+    # confirm the rise, and ease back to unity before the vowel settles.
+    rise = 10*math.log10(min(pulse, body)/head)
+    depth = room*min(3., .65*max(0.,rise-8.))
+    if not depth:
+        return
+    for i in range(ms, len(x)):
+        weight = _ease((i-ms)/(4*ms))*_ease((len(x)-1-i)/(12*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-depth*weight/20)))
+
+
+def _ease_s_vowel_crest(audio, start, duration):
+    """Reduce a delayed voiced crest without masking the initial /s/ release."""
+    ms = RATE//1000
+    weight = _ease((duration-100*ms)/(40*ms))
+    if not weight:
+        return
+    x = struct.unpack_from(f"<{80*ms}h", audio, 2*start)
+    attack = sum(v*v for v in x[6*ms:18*ms])/(12*ms)
+    body = sum(v*v for v in x[40*ms:])/(40*ms)
+    if body <= 100**2 or attack <= body:
+        return
+    excess = 10*math.log10(attack/body)-1.4
+    if excess <= 0:
+        return
+    # A quiet body can reflect a deliberately soft articulation.
+    weight *= _ease((10*math.log10(body/32768**2)+24)/8)
+    # 4:1 compression above a 0.4 dB soft knee. Its slope never reverses
+    # the order of accents, and the maximum reduction is 2 dB.
+    over = excess**2/.8 if excess < .4 else excess-.2
+    cut = weight*min(2.,.75*over)
+    for i in range(3*ms,40*ms):
+        shape = _ease((i-3*ms)/(5*ms))*_ease((40*ms-1-i)/(24*ms))
+        struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(-cut*shape/20)))
 
 
 def _settle_s_sustain(audio, start, duration, bend_weight=1.):
@@ -1979,6 +2156,60 @@ def _shape_air_entry(audio, start, strength):
         struct.pack_into("<h", audio, 2*(start+i), round(value*10**(db/20)))
 
 
+def _rest_e_curve_weight(curve, start, stop):
+    """Bound the actual cents heard on [start, stop), including clipped ramps."""
+    if curve is None:
+        return 1.
+    points = curve["points"]
+    step = curve["interpolation"] == "step"
+    # Each segment is monotone. Its extrema occur on the first and last
+    # audible frames. Hold the outer points as in the pitch oscillator.
+    depth = 0.
+    for i, p in enumerate(points):
+        if i and p["frame"] >= stop:
+            break
+        q = points[i+1] if i+1 < len(points) else None
+        left = max(start, p["frame"]) if i else start
+        right = min(stop, q["frame"]) if q else stop
+        if left >= right:
+            continue
+        for frame in (left, right-1):
+            value = p["value"]
+            if not step and q and frame > p["frame"]:
+                value += (q["value"]-value)*(frame-p["frame"])/(q["frame"]-p["frame"])
+            depth = max(depth, abs(value))
+    return _ease(((35 if step else 65)-depth)/30.)
+
+
+def _support_upper_e(audio, offset, duration, midi, air):
+    """Keep the breath dry and lift only a weak voiced /e/ after a rest."""
+    ms = RATE//1000
+    weight = air*_ease((midi-74)/5)*_ease((duration-100*ms)/(50*ms))
+    if weight <= 0:
+        return
+    core = struct.unpack_from(f"<{40*ms}h", audio, 2*(offset+50*ms))
+    power = sum(v*v for v in core)/len(core)
+    # Reject near-silence. Do not normalize different singers to the same RMS.
+    if power <= 100**2:
+        return
+    level = 10*math.log10(power/32768**2)
+    gain = 3.5*weight*_ease((level+42)/10)*_ease((-16-level)/7)
+    if gain <= 0:
+        return
+    for i in range(12*ms, duration):
+        envelope = _ease((i-12*ms)/(36*ms))*_ease((duration-i)/(40*ms))
+        at = 2*(offset+i)
+        sample, = struct.unpack_from("<h", audio, at)
+        # Leave full-scale peaks untouched, with a monotone soft knee.
+        scale = 10**(gain*envelope/20)
+        value = sample*scale
+        if abs(value) > 22000:
+            ceiling = 32767 if sample >= 0 else 32768
+            excess = (abs(value)-22000)/(ceiling*scale-22000)
+            value = math.copysign(22000+(ceiling-22000)*excess, sample)
+        struct.pack_into("<h", audio, at, round(value))
+
+
 def _clarify_e(audio, start, duration, f2, hz=None):
     """Support the lower harmonics and the mid-front vowel's upper resonance."""
     room = _ease((duration-.060*RATE)/(.060*RATE))
@@ -2360,12 +2591,181 @@ def _short_s_curve(audio, start, duration):
         struct.pack_into("<h",audio,2*(start+i),round(x[i]*gain))
 
 
-def _support_before_s(audio, edge, duration, consonant_frames, *, front=False, brief=False):
+def _quick_dip(audio, edge, room):
+    """Return a bounded centi-dB correction from the outgoing vowel only."""
+    ms = RATE//1000
+    strength = _ease((60*ms-room)/(10*ms))
+    if not strength:
+        return 0
+    x = struct.unpack_from(f"<{20*ms}h",audio,2*(edge-20*ms))
+    body = sum(v*v for v in x[:8*ms])/(8*ms)
+    end = sum(v*v for v in x[-3*ms:])/(3*ms)
+    if end < 100**2 or body <= end:
+        return 0
+    excess = max(0.,10*math.log10(body/end)-5.)
+    return round(100*strength*min(2.5,.85*excess))
+
+
+def _quick_gain(audio, start, code, *, arriving):
+    """Meet at equal gain, with a soft ceiling for large samples."""
+    if not code:
+        return
+    span = RATE*9//1000
+    for i in range(span):
+        pos = 2*(start+i)
+        v, = struct.unpack_from("<h",audio,pos)
+        t = (span-1-i if arriving else i)/(span-1)
+        gain = 10**(code*_ease(t)/2000)
+        value = v*gain/math.sqrt(1+(gain*gain-1)*(v/32768)**2)
+        struct.pack_into("<h",audio,pos,round(value))
+
+
+def _sweep_cut(audio, edge):
+    """Centi-dB attenuation for a rising boundary, measured before the gate."""
+    ms = RATE//1000
+    def power(start,n):
+        x = struct.unpack_from(f"<{n}h",audio,2*start)
+        return sum(v*v for v in x)/n
+    body = power(edge-72*ms,20*ms)
+    end = power(edge-5*ms,5*ms)
+    if body < 100**2 or end <= body:
+        return 0
+    return round(100*min(2.5,max(0.,10*math.log10(end/body)-1.75)))
+
+
+def _sweep_lift(audio, edge):
+    """Return a negative cut in centi-dB only for a deep voiced dip."""
+    ms = RATE//1000
+    samples = struct.unpack_from(f"<{90*ms}h",audio,2*(edge-90*ms))
+    body = sum(x*x for x in samples[:20*ms])/(20*ms)
+    end = sum(x*x for x in samples[-5*ms:])/(5*ms)
+    if end < 100**2 or body <= end:
+        return 0
+    return -round(100*min(3.,max(0.,10*math.log10(body/end)-2.5)))
+
+
+def _sweep_sample(v,gain):
+    if gain<=1:
+        return round(v*gain)
+    return round(v*gain/math.sqrt(1+(gain*gain-1)*(v/32768)**2))
+
+
+def _bridge_sweep_dip(audio, edge, interval):
+    """Fill a local trough only if the rising vowel has recovered by the gate."""
+    hop = RATE*2//1000
+    samples = struct.unpack_from(f"<{16*hop}h",audio,2*(edge-16*hop))
+    power = [sum(v*v for v in samples[k:k+2*hop])/(2*hop)
+             for k in range(0,15*hop,hop)]
+    left = sum(power[:5])/5
+    right = power[-1]
+    floor = min(left,right)
+    if min(power)<100**2:
+        return
+    depth = _ease((interval-800)/400)
+    boosts = [0.]*17
+    for k in range(5,15):
+        if power[k-1]<floor:
+            loss = 10*math.log10(floor/power[k-1])
+            boosts[k] = depth*min(3.,max(0.,loss-1.))
+    # Smooth the measured envelope before interpolating between window centers.
+    gain_db = [0.]+[(boosts[k-1]+2*boosts[k]+boosts[k+1])/4 for k in range(1,16)]+[0.]
+    for k in range(3,16):
+        a,b = gain_db[k:k+2]
+        if a or b:
+            for i in range(hop):
+                j = k*hop+i
+                gain = 10**((a+(b-a)*_ease(i/hop))/20)
+                v = _sweep_sample(samples[j],gain)
+                struct.pack_into("<h",audio,2*(edge-16*hop+j),v)
+
+
+def _sweep_hops(interval,glide,duration):
+    """Extend the 40 ms window into a long descent, in 2 ms steps."""
+    hop = RATE*2//1000
+    room = min(36,glide//hop,(duration-32*(RATE//1000))//hop)
+    return 20+round(max(0,room-20)*_ease((-interval-400)/800))
+
+
+def _ease_swept_peak(audio, edge, code=0, *, hops=20):
+    """Reduce excess power inside a connected vowel sweep, before the new gate."""
+    ms = RATE//1000
+    hop = 2*ms
+    span = hops*hop
+    # Place the reference 12 ms before the start of the correction.
+    count = span+32*ms
+    samples = struct.unpack_from(f"<{count}h",audio,2*(edge-count))
+    body = sum(x*x for x in samples[:20*ms])/(20*ms)
+    if body < 100**2:
+        return
+    cuts = [0.]*(hops+1)
+    for k in range(2,hops-1):
+        start = (14+k)*hop
+        power = sum(x*x for x in samples[start:start+4*hop])/(4*hop)
+        if power>body:
+            cuts[k] = min(4.,max(0.,10*math.log10(power/body)-1.75))
+    for i in range(span):
+        k,j = divmod(i,hop)
+        cut = cuts[k]+(cuts[k+1]-cuts[k])*_ease(j/hop)
+        if cut or code:
+            mix = _ease((span-i-1)/(6*ms))
+            gain = 10**(-(cut*mix+code*.01*(1-mix))/20)
+            struct.pack_into("<h",audio,2*(edge-span+i),_sweep_sample(samples[32*ms+i],gain))
+
+
+def _balance_vowel_end(audio, edge, tail, depth):
+    """Bound extreme changes in the last 5 ms relative to the same vowel."""
+    ms = RATE//1000
+    def power(at):
+        samples = struct.unpack_from(f"<{5*ms}h",audio,2*at)
+        return sum(x*x for x in samples)/(5*ms)
+    body,end = power(edge-50*ms),power(edge-5*ms)
+    if body < 100**2 or end < 16**2 or end >= body:
+        return
+    delta = 10*math.log10(body/end)-23
+    db = depth*math.copysign(min(2.5,max(0.,abs(delta)-.75)),delta)
+    if not db:
+        return
+    for frame in range(edge-14*ms,edge+tail):
+        gain = 10**(db*_ease((frame-edge+14*ms)/(10*ms))/20)
+        v, = struct.unpack_from("<h",audio,2*frame)
+        value = v*gain/math.sqrt(1+(max(1.,gain*gain)-1)*(v/32768)**2)
+        struct.pack_into("<h",audio,2*frame,round(value))
+
+
+def _quick_recovery(audio, start, room, duration):
+    """Ease a local overshoot after a short vowel, without lifting quiet PCM."""
+    ms = RATE//1000
+    strength = _ease((60*ms-room)/(10*ms))*_ease((duration-60*ms)/(10*ms))
+    if not strength:
+        return
+    hop = 2*ms
+    samples = struct.unpack_from(f"<{16*hop}h",audio,2*start)
+    energy = [sum(v*v for v in samples[k:k+2*hop])/(2*hop)
+              for k in range(0,15*hop,hop)]
+    cuts = [0.]*16
+    for i in range(3,12):
+        floor = min(energy[i+1:i+5])
+        if floor >= 100**2 and energy[i] > floor:
+            drop = 10*math.log10(energy[i]/floor)
+            cuts[i+1] = strength*min(1.6,.8*max(0.,drop-.25))
+    # Ease the gain in dB between window centers. Never extend into the release.
+    for k in range(1,14):
+        a,b = [(cuts[j-1]+2*cuts[j]+cuts[j+1])/4 for j in (k,k+1)]
+        if a or b:
+            for i in range(hop):
+                frame = k*hop+i
+                gain = 10**(-(a+(b-a)*_ease(i/hop))/20)
+                struct.pack_into("<h",audio,2*(start+frame),round(samples[frame]*gain))
+
+
+def _support_before_s(audio, edge, duration, consonant_frames, *, front=False, brief=False, open_vowel=False):
     """Ease a steep loss of voicing before a separate /s/ without moving it."""
     ms = RATE//1000
     room = _ease((duration-20*ms)/(5*ms))*_ease((50*ms-duration)/(10*ms))
     if front:
         room += _ease((duration-50*ms)/(25*ms))
+    if open_vowel:
+        room += _ease((duration-100*ms)/(40*ms))
     # Read only the first 3 ms of hiss. A longer /i/ can bridge a
     # short anticipation without changing the noise or the next vowel.
     minimum = 6 if brief and front and duration>50*ms else 9
@@ -2382,7 +2782,13 @@ def _support_before_s(audio, edge, duration, consonant_frames, *, front=False, b
     hiss = sum(v*v for v in onset)
     if hiss<=late:
         return
-    depth = room*min(5.,10*math.log10(hiss/late),max(0.,10*math.log10(mid/late)-5.))
+    slope = 10*math.log10(mid/late)-5.
+    if open_vowel and duration>100*ms:
+        # A long open vowel can lose most of its energy one window
+        # earlier. Leave small differences at the noise boundary alone.
+        slope = max(slope,10*math.log10(early/late)-9.)
+        room *= _ease((10*math.log10(hiss/late)-.5)/1.5)
+    depth = room*min(5.,10*math.log10(hiss/late),max(0.,slope))
     if not depth:
         return
     weights = [_ease(i/(4*ms))*_ease((2*block-1-i)/ms) for i in range(2*block)]
@@ -2754,7 +3160,7 @@ def _balance_carry(audio, end, length):
             struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(gain/20)))
 
 
-def _smooth_rise(audio, end, length, strength):
+def _smooth_rise(audio, end, length, strength, *, support=False, crest=False):
     """Ease residual short peaks and dips without flattening the overall crescendo."""
     ms = RATE//1000
     if length < 32*ms or strength <= 0:
@@ -2772,15 +3178,29 @@ def _smooth_rise(audio, end, length, strength):
     levels = [level(i) for i in range(steps+1)]
     if min(levels) < 40:
         return
-    ceiling = min(1., 20*math.log10(32767/max(map(abs, x))))
+    ceiling = min(4. if support else 1., 20*math.log10(32767/max(map(abs, x))))
+    if support and ceiling <= 0:
+        return
     gains = []
+    # The quieter endpoint can be far below the other one on high vowels.
+    # Only trim a crest that also exceeds the louder endpoint.
+    reference = max(levels[0],levels[-1])
     for i, value in enumerate(levels):
         trend = levels[0]+(levels[-1]-levels[0])*i/steps
-        gains.append(max(-1., min(ceiling, trend-value)))
+        if support:
+            lift = max(0., min(ceiling, trend-value-.75))
+            cut = min(4., max(0., value-reference-1.25)) if crest else 0.
+            gains.append(lift-cut)
+        else:
+            gains.append(max(-1., min(ceiling, trend-value)))
+    if support:
+        gains = [sum(gains[max(0,i-3):i+4])/7 for i in range(steps+1)]
     for i in range(width//2, length-width//2):
         t = (i-width//2)*steps/(length-width)
         k = int(t)
         gain = gains[k]+(gains[k+1]-gains[k])*(t-k)
+        if support:
+            gain *= _ease(min(t,steps-t)/4)
         struct.pack_into("<h", audio, 2*(start+i), round(x[i]*10**(strength*gain/20)))
 
 
@@ -3348,8 +3768,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
     initial_seed = zlib.crc32(job["voice"]["id"].encode("utf8")) if glottal else 1977
     air_phones = {"h", "ç", "ɸ", "p", "k", "kʲ", "t", "t͡s", "t͡ɕ", "ɕ"}.intersection(caps["supportedIPA"])
     repeat_ids = set(caps.get("reattackEvents", ()))
+    light_ids = set(caps.get("lightReattackEvents", ()))
     long_vowels = {tuple(pair) for pair in caps.get("longVowelPairs", ())}
     state_format = caps["range"].get("stateFormat", "")
+    supported_sweep = state_format.endswith("+sweep-join/2")
+    joined_sweep = supported_sweep or state_format.endswith("+sweep-join/1")
+    state_format = state_format.removesuffix("+sweep-join/2")
+    state_format = state_format.removesuffix("+sweep-join/1")
+    tap_fall = state_format.endswith("+tap-fall/1")
+    state_format = state_format.removesuffix("+tap-fall/1")
     tap_opening = state_format.endswith("+tap-opening/1")
     state_format = state_format.removesuffix("+tap-opening/1")
     nasal_link = state_format.endswith("+nasal-link/1")
@@ -3411,8 +3838,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
     vowel_blend = state_format.endswith("+vowel-blend/1")
     state_format = state_format.removesuffix("+vowel-blend/1")
     wide_slide = caps.get("wideReentrySlide", False)
-    brief_repeat = state_format.endswith("+brief-reattack/1")
-    state_format = state_format.removesuffix("+brief-reattack/1")
+    quick_level = state_format.endswith("+brief-reattack/3")
+    quick_light = quick_level or state_format.endswith("+brief-reattack/2")
+    repeat_suffix = "+brief-reattack/2" if quick_light else "+brief-reattack/1"
+    if quick_level:
+        repeat_suffix = "+brief-reattack/3"
+    brief_repeat = state_format.endswith(repeat_suffix)
+    state_format = state_format.removesuffix(repeat_suffix)
     reentry_slide = state_format.endswith("+reentry-slide/1")
     state_format = state_format.removesuffix("+reentry-slide/1")
     breath_variation = state_format.endswith("+breath-variation/1")
@@ -3450,8 +3882,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
     state_format = state_format.removesuffix("+rest-dynamics/1")
     phrase_phases = caps.get("phraseVibratoDegrees", {})
     phrase_ids = {u["id"]: u.get("phraseId") for u in job["units"]} if rest_dynamics or phrase_phases else {}
-    rest_entry = state_format.endswith("+rest-entry/1")
-    state_format = state_format.removesuffix("+rest-entry/1")
+    rest_air_span = state_format.endswith("+rest-entry/2")
+    rest_suffix = "+rest-entry/2" if rest_air_span else "+rest-entry/1"
+    rest_entry = state_format.endswith(rest_suffix)
+    state_format = state_format.removesuffix(rest_suffix)
+    entry_limit = FULL_REST if rest_air_span else ENTRY_AIR
     phrase_join = state_format.endswith("+phrase-join/1")
     state_format = state_format.removesuffix("+phrase-join/1")
     vibrato_join = state_format.endswith("+vibrato-join/1")
@@ -3570,8 +4005,14 @@ def render(job, caps=CAPS, vowels=VOWELS):
         gap_index = len(codec.unpack(initial)) - 10
         gap_offset = codec.size
         codec = struct.Struct(codec.format + "H")
-        initial += struct.pack("<H", ENTRY_AIR)
+        initial += struct.pack("<H", entry_limit)
         reset += bytes(2)
+    if tap_fall:
+        fall_index = len(codec.unpack(initial)) - 10
+        codec = struct.Struct(codec.format + "B")
+        initial += bytes(1)
+        if entry:
+            reset += bytes(1)
     if tap_opening:
         tap_length_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "H")
@@ -3648,6 +4089,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(2)
         reset += bytes(2)
     if brief_repeat:
+        if quick_level:
+            dip_index = len(codec.unpack(initial)) - 10
+            codec = struct.Struct(codec.format + "B")
+            initial += bytes(1)
+            reset += bytes(1)
         # Store the shorter vowel duration for symmetric pitch ramps after resume.
         repeat_index = len(codec.unpack(initial)) - 10
         codec = struct.Struct(codec.format + "H")
@@ -3710,6 +4156,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
         initial += bytes(2)
         if entry:
             reset += bytes(2)
+    if joined_sweep:
+        sweep_index = len(codec.unpack(initial))-10
+        width = 2 if supported_sweep else 1
+        codec = struct.Struct(codec.format+("h" if supported_sweep else "B"))
+        initial += bytes(width)
+        if entry:
+            reset += bytes(width)
     if slide_phones:
         # The preceding vowel may be absent from a resumed request.
         codec = struct.Struct(codec.format + "d")
@@ -3723,6 +4176,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if resume["frame"] != origin or resume["eventId"] != job["phonemes"][0]["id"]:
             raise ValueError("wrong resume point")
         state = base64.b64decode(resume["state"], validate=True)
+        if brief_repeat or joined_sweep:
+            extra_bytes = len(state)-codec.size
+            if extra_bytes<0 or (extra_bytes and (not rest_dynamics or extra_bytes % BREATH_POINT.size)):
+                raise ValueError("incompatible sweep checkpoint length" if joined_sweep
+                                 else "incompatible reattack checkpoint length")
         if rest_dynamics:
             state, extra = state[:codec.size], state[codec.size:]
             breath_mix = tuple(BREATH_POINT.iter_unpack(extra))
@@ -3734,6 +4192,13 @@ def render(job, caps=CAPS, vowels=VOWELS):
     ahead = caps["timing"]["lookaheadFrames"]
     vowel_ahead = caps.get("vowelLookaheadFrames", ahead)
     events = job["phonemes"]
+    # Use identical eligibility for the glide, vibrato clock and level followers.
+    wide_ids = set()
+    if caps.get("wideHeldSlide"):
+        wide_ids = {right["id"] for left,right in zip(events, events[1:])
+                    if left["alphabet"] == "ipa" and left["symbol"] in vowels
+                    and right["id"] not in repeat_ids and right["id"] not in hold_ids
+                    and _held_pair(left, right, notes)}
     pending_jet = None
     pending_tap = None
     pending_s = None
@@ -3753,7 +4218,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     prior = codec.unpack(state)[10:]
             if prior is None:
                 breath_mix = ()
-            if rest_entry and ordinal and ENTRY_DRY < gap < ENTRY_AIR:
+            if rest_entry and ordinal and ENTRY_DRY < gap < entry_limit:
                 state = bytearray(initial)
                 struct.pack_into("<H", state, gap_offset, gap)
             else:
@@ -3808,6 +4273,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
         if breath_mix:
             checkpoint = bytes(state)+b"".join(BREATH_POINT.pack(*p) for p in breath_mix)
         checkpoints.append(dict(eventId=event["id"], frame=start, state=base64.b64encode(checkpoint).decode()))
+        if rest_air_span:
+            # Keep the full gap in the checkpoint, but preserve the old
+            # 100 ms saturation for every other articulation and consonant.
+            air_gap = history[gap_index]
+            history[gap_index] = min(air_gap, ENTRY_AIR)
         symbol = event["symbol"]
         if event["alphabet"] != "ipa" or symbol not in caps["supportedIPA"]:
             diagnostics.append(dict(eventId=event["id"], code="unsupported-phoneme", action="silence",
@@ -3910,7 +4380,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         repeat_out = False
         out_room = RATE//10
         in_room = history[repeat_index] if brief_repeat and repeat_in else RATE//10
-        if not RATE//20 <= in_room <= RATE//10:
+        # The incoming marker is available even when resuming on the
+        # second phone. Only v2 light markers admit a sub-50 ms gate.
+        minimum_room = RATE//25 if quick_light and event["id"] in light_ids else RATE//20
+        if not minimum_room <= in_room <= RATE//10:
             raise ValueError("invalid reattack duration")
         hold_in = entry and history[4] >= 3
         if hold_in:
@@ -3923,6 +4396,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Very short vowels need a voiced core. Ease both the gap and
                 # the available vowel duration, keeping the same pulse clock.
                 air_weight = _ease((history[gap_index]-ENTRY_DRY)/(ENTRY_AIR-ENTRY_DRY))
+                if rest_air_span:
+                    air_weight *= .55+.45*_ease((air_gap-ENTRY_DRY)/(FULL_REST-ENTRY_DRY))
                 air_weight *= _ease((stop-start-VOWEL_DRY)/(VOWEL_AIR-VOWEL_DRY))
             if (rest_entry and air_weight) or (not rest_entry and stop-start >= RATE//10):
                 onset = min(RATE*42//1000, (stop-start)//3)
@@ -3941,14 +4416,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 saved = history[motion_index:motion_index+7]
                 motion, continue_motion = _held_vibrato(
                     events, ordinal, notes, curves, repeat_ids, job["voice"]["id"], saved,
-                    curve_exit=caps.get("curveVibratoExit", False))
+                    curve_exit=caps.get("curveVibratoExit", False),
+                    ramp=caps.get("heldVibratoRamp", False), wide_ids=wide_ids)
                 # A connected bend already supplied part of the vowel attack.
                 # Start the depth ramp no earlier than the first unscored frame.
                 if (motion and not saved[0] and caps.get("curveVibratoEntry")
                         and "vibratoOnsetMs" not in caps):
                     vibrato_onset = max(start, motion[0]-history[swell_index])
                     motion = (vibrato_onset, *motion[1:])
-                if motion and caps.get("curveVibratoExit"):
+                if motion and (caps.get("curveVibratoExit") or caps.get("heldVibratoRamp")):
                     # The stored clock stays at 260 ms across split notes.
                     # Count usable time from the requested envelope onset.
                     # Reach full depth by 600 ms even for a late entrance,
@@ -4030,6 +4506,33 @@ def render(job, caps=CAPS, vowels=VOWELS):
                                     *_ease((departure_hz-440)/30)*_ease((clearance-8)/27))
                     late_share += long_descent*(.65-late_share)*_ease(clearance/35)**2
         source = nasals[symbol][0] if nasal else vowels.get(symbol, vowels["a"])
+        mid_gain = 0.
+        track_mid = False
+        step_balance = False
+        # Open vowels can end before the gate when a consonant leads
+        # into the next syllable. Use only the actual vowel duration.
+        open_vowel = caps.get("openVowelBalance") and symbol in ("a","ɑ")
+        if (caps.get("midVowelBalance") and symbol in vowels
+                and (open_vowel or symbol in ("e","o") or (symbol=="ɛ" and caps.get("openMidBalance")))
+                and event.get("namespace") is None and start == note["startFrame"]
+                and (stop == note["endFrame"] or (open_vowel and stop < note["endFrame"]))):
+            if curve is None:
+                mid_gain = _mid_vowel_balance(source, 440*2**((note["midi"]-69)/12), stop-start)
+            elif caps.get("midVowelCurve") and stop-start > .100*RATE:
+                track_mid = True
+                relative_mid = open_vowel and caps.get("openRelative")
+                if relative_mid:
+                    # Reserve headroom for large boosts. Use the note's
+                    # authored points only, never another phone's audio.
+                    peak = max((_mid_vowel_balance(
+                        source, 440*2**((note["midi"]-69+p["value"]/100)/12), stop-start)
+                        for p in curve["points"] if start <= p["frame"] < stop), default=0.)
+                    anchor_weight = _ease((1.5-peak)/1.5)
+                step_balance = caps.get("midVowelStep") and curve["interpolation"] == "step"
+                if step_balance:
+                    step_fast = step_slow = step_mean = step_mix = 0.
+                    step_edge = None
+                mid_alpha = 1-math.exp(-1/(.008*RATE))
         attenuation = nasals[symbol][1] if nasal else (0., 0., 0.)
         reduction = attenuation
         transition = vowel_ahead
@@ -4261,11 +4764,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 carry = _consonant_offset(event, following, notes, curves, slide_phones, smooth,
                                           wide_z=caps.get("wideZSlide"))
                 short_nasal = short_nasals and phone in ("m", "n")
-                if phone in curved_phones and (short_nasal or curve or following["resolvedNoteId"] in curves):
+                full_tap = (phone == "ɾ" and caps.get("fullTapSlide")
+                            and following["endFrame"]-stop < RATE*12//1000)
+                wide_tap = phone == "ɾ" and caps.get("wideTapSlide")
+                if phone in curved_phones and (full_tap or wide_tap or short_nasal or curve
+                                               or following["resolvedNoteId"] in curves):
                     carry, bend_arrival = _pre_note_bend(
                         event, following, notes, curves, slide_phones, short_nasal,
                         wide_nasal=caps.get("wideNasalSlide", False),
-                        full_short_slide=caps.get("fullShortNasalSlide", False))
+                        full_short_slide=caps.get("fullShortNasalSlide", False),
+                        full_tap=full_tap, wide_tap=wide_tap)
                 if (anticipate_z and phone == "z" and curve is None
                         and symbol in vowels and event["alphabet"] == "ipa"):
                     z_duration = following["endFrame"]-stop
@@ -4293,6 +4801,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                               and vowels[following["symbol"]][0] < 400
                               and event["alphabet"] == "ipa")
                 minimum = RATE//20 if brief_repeat and close_pair else RATE//10
+                if quick_light and close_pair and following["id"] in light_ids:
+                    minimum = RATE//25
                 repeat_out = _can_repeat(event, following, notes, close_pair=close_pair, minimum=minimum)
                 if brief_repeat and repeat_out:
                     out_room = min(out_room, stop-start, following["endFrame"]-stop)
@@ -4308,7 +4818,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 marked = ((event["id"], following["id"]) in long_vowels
                           and following["id"] not in repeat_ids and event["unit_id"] != following["unit_id"])
                 glide, interval = _legato(event, following, notes, curves, carry=marked,
-                                           arrival=caps.get("carryArrival", False))
+                                           arrival=caps.get("carryArrival", False), wide=following["id"] in wide_ids)
                 if caps.get("fallingCarry") and marked and glide and interval < -400:
                     # Reserve at least half the sung gate at the written pitch.
                     available = stop-max(start, note["startFrame"])
@@ -4415,6 +4925,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         target, next_attenuation = vowels[next_symbol], (0., 0., 0.)
                 elif vowel_ahead and not nasal:
                     target = vowels.get(following["symbol"])
+                    if caps.get("adaptiveVowelOverlap") and target and target != source:
+                        # Keep half the outgoing vowel steady when possible. The
+                        # incoming duration matters only inside the 48 ms bound.
+                        room_frames = min((stop-start)//2, following["endFrame"]-stop)
+                        transition = min(transition, max(RATE*30//1000, room_frames))
                     if (caps.get("reattackVowelCore") and repeat_in and repeat_out
                             and target and target != source):
                         # Keep the central third on its own vowel tract. Move
@@ -4519,7 +5034,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             # Only the first 1.5 s and the last 750 ms affect the swell.
             limit = max(swell_start+SWELL_FRAMES, stop+SWELL_FRAMES//2)
             swell_end, last_gate = _held_end(events, ordinal, notes, curves, repeat_ids, limit,
-                                             curve_swell, caps.get("plainHold", False))
+                                             curve_swell, caps.get("plainHold", False), wide_ids=wide_ids)
         close_support = (caps.get("closeSupport") and symbol in vowels and source[0] < 400
                          and not (tune_carry or high_vowels))
         close_elapsed = 0
@@ -4534,7 +5049,7 @@ def render(job, caps=CAPS, vowels=VOWELS):
             close_start -= close_elapsed
             limit = max(close_start+RATE//10, stop+RATE*30//1000)
             close_end, close_last = _held_end(events, ordinal, notes, curves, repeat_ids, limit,
-                                              join_curves, caps.get("plainHold", False))
+                                              join_curves, caps.get("plainHold", False), wide_ids=wide_ids)
             if not dynamics and not phrase_join:
                 swell_start, swell_end, last_gate = close_start, close_end, close_last
             # A separate lyric with a marked reattack has its own voiced dip.
@@ -4652,6 +5167,24 @@ def render(job, caps=CAPS, vowels=VOWELS):
                         span -= round(rest_blend*(PHRASE_END-RATE*55//1000))
                         end_weight -= .78*rest_blend
                 ending = min(span, (swell_end-swell_start)//2)
+        balance_end = 0.
+        if (caps.get("cycleRelease") and release and ending and symbol in vowels
+                and event.get("namespace") is None and curve is None
+                and stop == end == swell_end == note["endFrame"] and not caps.get("finalBreath")):
+            # Reserve up to seven cycles for the last voiced decay at low pitches.
+            # Leave the oscillator, the resonance tail and authored bends alone.
+            hz = 440*2**((note["midi"]-69)/12)
+            span = min(.036*RATE,7*RATE/hz)
+            if caps.get("balancedCycles"):
+                # A time floor keeps the decay from collapsing near G4.
+                # Return to the original high-register envelope over one octave.
+                floor = .028-.010*_ease((note["midi"]-69)/12)
+                span = max(span,floor*RATE)
+            weight = _ease((stop-start-.300*RATE)/(.200*RATE))
+            release += round(weight*max(0,span-release))
+            if caps.get("vowelRelease"):
+                # Avoid sub-cycle windows in the bass and leave high notes alone.
+                balance_end = weight*_ease((hz-250)/100)*_ease((600-hz)/120)
         coda_span = 0
         if (soft_end and caps.get("stopEnding") and symbol in vowels and ordinal+2 == len(events)
                 and event.get("namespace") is None and swell_end == stop and swell_start == start):
@@ -4671,8 +5204,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     release = max(release, round(RATE*.024*strength))
         rest_taper = min(144, (swell_end-swell_start)//2) if rest_blend else 0
         taper_depth = _ease(2*rest_blend)
-        if (caps.get("restEdge") and symbol in vowels and last_gate+1 < len(events)
-                and events[last_gate+1]["startFrame"] > swell_end):
+        # A bounded excerpt may end in the gap before the next onset is
+        # visible. The PCM body still establishes silence after this gate.
+        gap_after = (events[last_gate+1]["startFrame"] > swell_end
+                     if last_gate+1 < len(events) else
+                     caps.get("restEdgeOnly") and swell_end < end)
+        if caps.get("restEdge") and symbol in vowels and gap_after:
             # The vocal tract resets at silence even when the phrase fade
             # is already deep. Keep its residual from ending on a step.
             rest_taper = min(RATE*3//1000, max(1, (swell_end-swell_start)//2))
@@ -4835,6 +5372,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     opening_max = _ni_span(hz_at_note, source[0])
             available = min(opening_max, stop-start-RATE*16//1000)
             transition = NASAL_FRAMES + round(room*(available-NASAL_FRAMES))
+            rest_open = ((caps.get("restMOpening") and symbol=="m")
+                         or (caps.get("restNOpening") and symbol=="n"))
+            if (rest_open and next_symbol in ("e","o")
+                    and curve is None and following["unit_id"]==event["unit_id"]):
+                # A fresh closure has room for a slower opening. The saved
+                # pause is also available on a resume at the nasal itself.
+                span = min(RATE*46//1000,stop-start-RATE*30//1000)
+                amount = _ease((history[gap_index]-ENTRY_DRY)/(ENTRY_AIR-ENTRY_DRY))
+                transition += round(amount*max(0,span-transition))
         closing = (caps.get("nasalClosure") and symbol in vowels and next_attenuation is not None
                    and next_symbol in nasals)
         # Sweep nearby first resonances. For a larger opening, estimate
@@ -4904,6 +5450,16 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 descent_in = _ease((history[-1]-400.)/300.)
             if next_symbol == "n":
                 descent_out = _ease((carry-400.)/300.)
+        if (caps.get("highRestN") and symbol=="n" and not approach and opening
+                and next_symbol in ("e","o") and curve is None
+                and event.get("namespace") is None and following.get("namespace") is None
+                and following["unit_id"]==event["unit_id"]
+                and following["resolvedNoteId"]==note["id"]
+                and stop==following["startFrame"]==note["startFrame"]):
+            # After silence there is no departing pitch to carry. Reuse the
+            # high nasal resonance without inserting any pitch bend.
+            descent_in = (_ease((history[gap_index]-ENTRY_DRY)/(ENTRY_AIR-ENTRY_DRY))
+                          *_ease((stop-start-.048*RATE)/(.024*RATE)))
         focus_in = focus_out = 0.
         body_in = body_out = 0.
         if caps.get("nasalFocus"):
@@ -5135,6 +5691,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 transition += round(carry_fraction*blend_amount*max(0, width-transition)*_ease((boundary_hz-900)/80.))
         support = 0.
         join_out = False
+        recover_mid = (caps.get("highMidRecovery") and symbol in ("e","o")
+                       and curve is None and event.get("namespace") is None)
         if high_vowels and symbol in vowels and stop-start >= RATE//10:
             fundamental, support = _high_support(note["midi"], source)
             if support:
@@ -5186,6 +5744,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
             elif incoming_cents or outgoing:
                 moving_half = in_half if incoming_cents else out_half
                 core_ratio = min(1., (stop-start)/(3*moving_half))
+        # Both sides identify the arriving phone, including a resume
+        # at the boundary. Keep the gate and pitch trajectory unchanged.
+        light_out = repeat_out and following["id"] in light_ids
+        light_in = repeat_in and event["id"] in light_ids
+        # For brief light articulations both sides use the same duration
+        # saved by briefReattack. Preserve the central vowel and timing.
+        light_fall = .42
+        light_lift = 0.
+        if caps.get("briefLight"):
+            light_fall -= .11*_ease((.100*RATE-out_room)/(.040*RATE))
+            light_lift = .11*_ease((.100*RATE-in_room)/(.040*RATE))
         fall_repeat = out_room*24//100
         rise_repeat = in_room*32//100
         # Measure the dry vowel after glottal normalization. Keep phrase
@@ -5246,10 +5815,22 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if "vibratoRateHz" in caps:
                     motion = (motion[0], motion[1], caps["vibratoRateHz"], motion[3])
                 balance = level_vibrato
+        # A following consonant shortens the nucleus without shortening the
+        # note. Use the vowel clock and the same ramp as full-note cadences.
+        nucleus = 0.
+        if (vibrato and not vibrato_join and caps.get("nucleusVibrato") and motion is None and symbol in vowels
+                and not (hold_in or hold_out or repeat_in or repeat_out)):
+            nucleus = _nucleus_depth(event, note, curve)
+            if nucleus:
+                motion_depth = nucleus
+                motion = _vibrato_window(event, note, None, job["voice"]["id"], short_exit=True)
+                if "vibratoRateHz" in caps:
+                    motion = (motion[0], motion[1], caps["vibratoRateHz"], motion[3])
+                balance = level_vibrato
         air_pitch = fall_pitch = 0.
         if (caps.get("phraseContour") and symbol in vowels and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
-                and stop <= note["endFrame"] and not (hold_in or repeat_in) and (not motion or cadence)):
+                and stop <= note["endFrame"] and not (hold_in or repeat_in) and (not motion or cadence or nucleus)):
             # Keep scored curves, legato slides and sustained vibrato independent.
             # The incoming air span and breath age are checkpointed.
             length = stop-start
@@ -5262,6 +5843,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if ending and swell_end == stop and swell_start == start and not (outgoing or glide):
                 fall_span = min(ending, .120*RATE)
                 fall_pitch = 24*room*end_weight*_ease((fall_span-.030*RATE)/(.060*RATE))
+        if nucleus:
+            air_pitch *= 1-nucleus
+            fall_pitch *= 1-nucleus
         held_release = 0.
         if cadence:
             # Blend from the short-note contour without doubling its pitch fall.
@@ -5421,6 +6005,40 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 if curve["interpolation"] == "linear" and index+1 < len(points) and frame > p["frame"]:
                     q = points[index+1]
                     cents += (q["value"] - cents) * (frame-p["frame"]) / (q["frame"]-p["frame"])
+            if track_mid and frame < stop:
+                # Use the authored cents before automatic gestures. Sample
+                # the response every millisecond and smooth even step curves.
+                # A checkpoint always resumes at the phone boundary.
+                if step_balance:
+                    if frame > start and cents != step_previous:
+                        # Do not reset the envelope on closely spaced changes.
+                        depth = _ease((abs(cents-step_previous)-50.)/100.)
+                        depth *= _ease((frame-start-.020*RATE)/(.025*RATE))
+                        depth *= _ease((note["midi"]-69)/7)
+                        if depth:
+                            step_edge = frame
+                            step_depth = depth
+                    step_previous = cents
+                if (frame-start) % (RATE//1000) == 0:
+                    mid_pitch = 440*2**((note["midi"]-69+cents/100)/12)
+                    mid_target = _mid_vowel_balance(source, mid_pitch, stop-start)
+                    if frame == start:
+                        mid_gain = mid_anchor = mid_target
+                        mid_initial = cents
+                    # Avoid turning small inflections into a volume wobble.
+                    # Crossfade from fixed balance over the second semitone.
+                    follow = _ease((abs(cents-mid_initial)-100.)/100.)
+                    mid_target = mid_anchor + follow*(mid_target-mid_anchor)
+                    if relative_mid and mid_anchor < 0.:
+                        # A constant negative offset changes the transfer slope
+                        # of the output limiter even on a stable vowel. Keep
+                        # only the excursion from the starting attenuation.
+                        offset = mid_target-mid_anchor
+                        offset *= _ease((abs(offset)-.20)/.30)
+                        mid_target = min(3.,mid_anchor+offset-anchor_weight*min(0.,mid_anchor))
+                        if frame == start:
+                            mid_gain = mid_target
+                mid_gain += mid_alpha*(mid_target-mid_gain)
             if glide and stop - glide <= frame < stop:
                 # Smoothstep in cents, ending at the next pitch with zero slope.
                 progress = (frame - (stop - glide)) / glide
@@ -6084,6 +6702,11 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 # Track vocal energy smoothly without boosting a quiet release indefinitely.
                 power = history[1]
                 tau = .018 if sample*sample > power else .065
+                if recover_mid and tau == .065:
+                    # Above the first resonance, the previous loud glide can
+                    # suppress the new vowel. Release on the actual pitch clock
+                    # so splitting a held vowel never restarts an attack.
+                    tau -= .045*_ease((hz/source[0]-1.08)/.32)*_ease((hz-560.)/160.)
                 power += (sample*sample - power) / (tau * RATE)
                 history[1] = power
                 if close_support and i_weight and frame < stop and frame-start < attack_ramp:
@@ -6317,13 +6940,31 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if hold_in and frame < start+rise_frames:
                 sample *= (1-rise_depth) + rise_depth*_ease((frame-start)/rise_frames)
             if repeat_out and frame >= stop-fall_repeat:
-                sample *= 1 - .66*_ease((frame-stop+fall_repeat)/fall_repeat)
+                sample *= 1 - (light_fall if light_out else .66)*_ease((frame-stop+fall_repeat)/fall_repeat)
             if repeat_in and frame < start+rise_repeat:
-                sample *= .34 + .66*_ease((frame-start)/rise_repeat)
+                progress = _ease((frame-start)/rise_repeat)
+                sample *= (.58 + light_lift + (.42-light_lift)*progress) if light_in else (.34 + .66*progress)
             if rest_taper and frame >= swell_end-rest_taper:
                 # Taper residual filter energy inside the gate, never into the rest.
                 sample *= 1 - taper_depth*_ease(1 - (swell_end-1-frame)/rest_taper)
             fade = min(1, (end+tail-1-frame)/tail)
+            if mid_gain and frame < stop:
+                window = _ease(min((frame-start)/(.045*RATE), (stop-1-frame)/(.055*RATE)))
+                sample *= 10**(mid_gain*window/20)
+            if step_balance and frame < stop:
+                # Track the uncorrected signal after vowel and phrase shaping. A pair
+                # of short filters suppresses individual glottal cycles.
+                step_fast += (sample*sample-step_fast)/(.003*RATE)
+                step_slow += (step_fast-step_slow)/(.003*RATE)
+                step_mean += (step_slow-step_mean)/(.045*RATE)
+                if step_edge is not None:
+                    elapsed = (frame-step_edge)/RATE
+                    target_mix = step_depth*_ease((.100-elapsed)/.045)
+                    step_mix += (target_mix-step_mix)/(.002*RATE)
+                    error_db = 10*math.log10((step_mean+.001)/(step_slow+.001))
+                    gain_db = max(-3., min(3., .65*error_db))*_ease((abs(error_db)-1.5)/1.5)
+                    taper = _ease((stop-1-frame)/(.025*RATE))
+                    sample *= 10**(gain_db*step_mix*taper/20)
             if na_depth:
                 position = (frame-start)/(stop-start-1)
                 fade *= 10**(-na_depth*_ease((position-.06)/.22)*_ease((1-position)/.58)/20)
@@ -6356,7 +6997,8 @@ def render(job, caps=CAPS, vowels=VOWELS):
             _ease_tap_rise(audio, start-origin, contact_start-start)
             if (tap_bridge and target and following.get("namespace") is None
                     and following["resolvedNoteId"] not in curves):
-                _bridge_tap(audio, start-origin, contact_start-start, *history[body_index:body_index+2])
+                _bridge_tap(audio, start-origin, contact_start-start, *history[body_index:body_index+2],
+                            brief=caps.get("briefTapBridge",False))
         if ((tap_from or isolated_tap) and caps.get("tapRelease") and target
                 and event.get("namespace") is None and curve is None):
             pending_tap = (stop, stop-start, isolated_tap)
@@ -6396,6 +7038,12 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     _apply_lift(audio, stop-origin-rise, rise, gain_db, True)
             # Store inactive lifts as positive zero in every mode.
             history[lift_index] = gain_db or 0.
+        if (caps.get("heldSlideLevel") and glide and abs(interval)>600
+                and following and following["id"] in wide_ids and curve is None
+                and following["resolvedNoteId"] not in curves):
+            strength = _ease((abs(interval)-600)/600)*_ease((glide-.032*RATE)/(.016*RATE))
+            _smooth_rise(audio, stop-origin, glide, strength, support=True,
+                         crest=caps.get("heldSlideCrest", False))
         if tune_out and caps.get("carryBalance"):
             peak_hz = 440*2**((note["midi"]-69+max(0., interval)/100)/12)
             if peak_hz > source[0]+35:
@@ -6447,6 +7095,38 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     span = min((stop-start)*2//3, RATE*30//1000)
                     _deep_lift(audio, stop-origin-span, span, lift, True)
                     history[oi_index] = lift
+        if joined_sweep:
+            code = history[sweep_index]
+            if code:
+                if (not -300<=code<=250 or symbol not in vowels or stop-start<RATE//10
+                        or curve is not None or (code<0 and stop-start<RATE//4)):
+                    raise ValueError("invalid sweep checkpoint")
+                span = RATE*(90 if code<0 else 30)//1000
+                for i in range(span):
+                    pos = 2*(start-origin+i)
+                    v, = struct.unpack_from("<h",audio,pos)
+                    gain = 10**(-code*_ease(1-i/(span-1))/2000)
+                    struct.pack_into("<h",audio,pos,_sweep_sample(v,gain))
+            history[sweep_index] = 0
+        if (caps.get("sweepLevel") and not blend_vowels and glide and transition
+                and symbol in vowels and next_symbol in vowels and symbol!=next_symbol
+                and stop-start>=RATE//10 and following["endFrame"]-stop>=RATE//10
+                and curve is None and following["resolvedNoteId"] not in curves
+                and stop==note["endFrame"]==following["startFrame"]
+                and event["unit_id"]!=following["unit_id"]
+                and not (hold_in or hold_out or repeat_in or repeat_out)):
+            cut = 0
+            if joined_sweep and interval>0:
+                cut = _sweep_cut(audio,stop-origin)
+                if (supported_sweep and not cut and interval>=500 and stop-start>=RATE//4
+                        and following["endFrame"]-stop>=RATE//4):
+                    cut = _sweep_lift(audio,stop-origin)
+                history[sweep_index] = cut
+            hops = _sweep_hops(interval,glide,stop-start) if caps.get("sweepFall") else 20
+            _ease_swept_peak(audio,stop-origin,cut,hops=hops)
+            if (caps.get("sweepBridge") and interval>800 and not cut
+                    and min(stop-start,following["endFrame"]-stop)>=RATE//4):
+                _bridge_sweep_dip(audio,stop-origin,interval)
         if (caps.get("vowelLevel") and blend_vowels and symbol in vowels
                 and next_symbol in vowels and curve is None and following["resolvedNoteId"] not in curves):
             # Only touch samples owned by this event. No additional lookahead
@@ -6701,6 +7381,17 @@ def render(job, caps=CAPS, vowels=VOWELS):
                 _ease_s_voicing(audio,start-origin,stop-start,history[0],period,second_end)
                 if caps.get("sEntryEnvelope") and second_end is not None:
                     _steady_s_entry(audio,start-origin,stop-start,history[0],period)
+            if caps.get("sIEntry") and event["alphabet"] == "ipa" and symbol == "i":
+                _support_s_i(audio,start-origin,stop-start)
+                if caps.get("sIRise") and curve is None:
+                    _spread_s_i_attack(audio,start-origin,stop-start,history[0])
+            if caps.get("sVowelCrest") and event["alphabet"] == "ipa" and symbol in ("a","o"):
+                _ease_s_vowel_crest(audio,start-origin,stop-start)
+        if (onset and caps.get("upperRestE") and symbol == "e"
+                and event.get("namespace") is None and start == note["startFrame"]
+                and stop <= note["endFrame"]):
+            _support_upper_e(audio, start-origin, stop-start, note["midi"],
+                             air_weight*_rest_e_curve_weight(curve, start, stop))
         if (onset and caps.get("restEntryLevel") and curve is None
                 and event.get("namespace") is None and start == note["startFrame"]
                 and stop <= note["endFrame"]):
@@ -6724,10 +7415,10 @@ def render(job, caps=CAPS, vowels=VOWELS):
         # Only revise a vowel rendered in this request. A resume on the
         # consonant has no preceding PCM to patch. Read 3 ms into /s/.
         if pending_release:
-            boundary,duration,front = pending_release
+            boundary,duration,front,open_tail = pending_release
             if symbol=="s" and start==boundary and stop-start>=RATE*6//1000:
                 _support_before_s(audio,start-origin,duration,stop-start,
-                                  front=front,brief=caps.get("briefSJoin"))
+                                  front=front,brief=caps.get("briefSJoin"),open_vowel=open_tail)
             pending_release = None
         if (caps.get("linkedSRelease") and symbol in vowels and release
                 and event.get("namespace") is None and ordinal+1<len(events)):
@@ -6737,7 +7428,9 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and consonant["startFrame"]==stop<consonant["endFrame"]==note["endFrame"]
                     and note["endFrame"]==notes[consonant["resolvedNoteId"]]["startFrame"]):
                 front = symbol=="i" and event["alphabet"]=="ipa" and caps.get("linkedI")
-                pending_release = (stop,stop-start,front)
+                open_tail = (caps.get("openSRelease") and symbol in ("a","ɑ")
+                             and event["alphabet"]=="ipa")
+                pending_release = (stop,stop-start,front,open_tail)
         if (caps.get("stopClosure") and symbol in vowels and stop-start >= RATE*50//1000
                 and ordinal+1 < len(events) and event.get("namespace") is None):
             consonant = events[ordinal+1]
@@ -6897,6 +7590,15 @@ def render(job, caps=CAPS, vowels=VOWELS):
                     and following.get("namespace") is None and stop == following["startFrame"]
                     and following["resolvedNoteId"] == note["id"] and following["unit_id"] == event["unit_id"]):
                 history[tap_length_index] = min(stop-start, RATE)
+        if tap_fall:
+            if symbol in vowels and event.get("namespace") is None:
+                _settle_tap_fall(audio, start-origin, stop-start, history[fall_index]/255.,
+                                 decay=caps.get("tapFallDecay",False))
+            history[fall_index] = 0
+            if (tap_from and target and approach and event.get("namespace") is None
+                    and following.get("namespace") is None and stop == following["startFrame"]
+                    and following["resolvedNoteId"] == note["id"] and following["unit_id"] == event["unit_id"]):
+                history[fall_index] = round(255*_ease((history[-1]-900.)/300.))
         if tap_carry:
             history[tap_index] = tap_out
         if curved_phones:
@@ -6980,6 +7682,20 @@ def render(job, caps=CAPS, vowels=VOWELS):
             if caps.get("nasalPhaseLead") and history[-1]>2400:
                 _nasal_phase_lead(audio,start-origin,cycle_phase,
                                   cycle_weight*_ease((history[-1]-2400)/600))
+        if quick_level:
+            code = history[dip_index]
+            if code > 250 or (code and (not light_in or in_room >= RATE*60//1000 or stop-start < in_room)):
+                raise ValueError("invalid light reattack gain")
+            if code:
+                _quick_gain(audio,start-origin,code,arriving=True)
+            if light_in and caps.get("quickRecovery"):
+                _quick_recovery(audio,start-origin,in_room,stop-start)
+            code = _quick_dip(audio,stop-origin,out_room) if light_out else 0
+            if code:
+                _quick_gain(audio,stop-origin-RATE*9//1000,code,arriving=False)
+            history[dip_index] = code
+        if balance_end:
+            _balance_vowel_end(audio,stop-origin,tail,balance_end)
         if slide_phones:
             history[-1] = carry
         state = codec.pack(phase, gain, noise, y1, y2, z1, z2, w1, w2, seed, *history)
@@ -7045,6 +7761,12 @@ if __name__ == "__main__":
                         help="strengthen mid-front e resonances inside sustained vowels")
     parser.add_argument("--bent-s-attack", action="store_true",
                         help="extend post-s attack balancing to gentle linear pitch curves")
+    parser.add_argument("--s-i-rise", action="store_true",
+                        help="spread steep /i/ onsets after sustained /s/")
+    parser.add_argument("--s-i-entry", action="store_true",
+                        help="support weak voicing in /si/ after the consonant release")
+    parser.add_argument("--s-vowel-crest", action="store_true",
+                        help="ease a delayed voiced peak on /sa/ and /so/")
     parser.add_argument("--s-attack-balance", action="store_true",
                         help="ease strong vowel entries after s relative to the following voiced body")
     parser.add_argument("--s-rise-control", action="store_true",
@@ -7083,6 +7805,8 @@ if __name__ == "__main__":
                         help="ease steep IPA /a/ entries after short /s/ with --s-rise-control")
     parser.add_argument("--brief-s-join", action="store_true",
                         help="ease longer IPA /i/ before a brief anticipated /s/ with --linked-i and --linked-s-release")
+    parser.add_argument("--open-s-release", action="store_true",
+                        help="support the final six milliseconds of sustained /a/ or /ɑ/ before /s/")
     parser.add_argument("--linked-s-release", action="store_true",
                         help="support short vowels and, with --linked-i, longer IPA /i/ before the next syllable's /s/ (requires --soft-s)")
     parser.add_argument("--short-u-balance", action="store_true",
@@ -7105,6 +7829,18 @@ if __name__ == "__main__":
                         help="sing explicitly timed IPA ɴ with nasal resonance and optional sustained dynamics")
     parser.add_argument("--nasal-n", action="store_true",
                         help="support voiced IPA n with distinct nasal resonance")
+    parser.add_argument("--high-mid-recovery", action="store_true",
+                        help="let high /e/ and /o/ recover sooner after a loud glide")
+    parser.add_argument("--held-slide-crest", action="store_true",
+                        help="ease peaks above both endpoints of a wide held slide")
+    parser.add_argument("--held-slide-level", action="store_true",
+                        help="support level dips during wide held vowel slides")
+    parser.add_argument("--wide-held-slide", action="store_true",
+                        help="connect unscored held vowels up to 18 semitones")
+    parser.add_argument("--held-vibrato-ramp", action="store_true",
+                        help="grade vibrato over the total connected vowel duration")
+    parser.add_argument("--nucleus-vibrato", action="store_true",
+                        help="grade vibrato by vowel duration before a note ends")
     parser.add_argument("--vibrato", action="store_true",
                         help="gradually introduce vibrato on long vowels without a pitch curve")
     parser.add_argument("--aspirate", action="store_true",
@@ -7188,6 +7924,8 @@ if __name__ == "__main__":
                         help="recover weak high IPA y and u before phrase dynamics")
     parser.add_argument("--vowel-rise", action="store_true",
                         help="spread a late level rise before a connected vowel")
+    parser.add_argument("--sweep-level", nargs="?", const="out", choices=("out","joined","supported","bridge","adaptive"),
+                        help="ease peaks before a connected vowel change on the swept tract")
     parser.add_argument("--vowel-level", action="store_true",
                         help="tame excess level within an uncurved vowel overlap")
     parser.add_argument("--vowel-blend", action="store_true", help="crossfade neighboring vowel resonances")
@@ -7233,6 +7971,18 @@ if __name__ == "__main__":
                         help="retain marked rearticulation across distinct close vowels")
     parser.add_argument("--reattack-support", action="store_true",
                         help="retain close-vowel resonance under a pitch-matched marked reattack")
+    parser.add_argument("--cycle-release", nargs="?", const="low", choices=("low","balanced","vowel"),
+                        help="extend final decay in low or middle registers, optionally balance vowel levels")
+    parser.add_argument("--quick-recovery", action="store_true",
+                        help="ease early level peaks after short marked vowels")
+    parser.add_argument("--quick-level", action="store_true",
+                        help="ease deep level dips across short marked light reattacks")
+    parser.add_argument("--quick-light", action="store_true",
+                        help="allow selected light close-vowel boundaries down to 40 ms")
+    parser.add_argument("--brief-light", action="store_true",
+                        help="ease selected light reattacks on close vowels shorter than 100 ms")
+    parser.add_argument("--light-reattack", action="append", default=[], metavar="EVENT_ID",
+                        help="use a shallower dip at a selected --reattack event")
     parser.add_argument("--reattack", action="append", default=[], metavar="EVENT_ID",
                         help="mark an incoming repeated vowel on a separate lyric and note")
     parser.add_argument("--syllable-slide", action="store_true",
@@ -7313,6 +8063,8 @@ if __name__ == "__main__":
     tap_mode = parser.add_mutually_exclusive_group()
     parser.add_argument("--tap-ending", action="store_true",
                         help="start the final tap decrescendo on its vowel")
+    parser.add_argument("--brief-tap-bridge", action="store_true",
+                        help="control pre-contact peaks on short voiced taps")
     parser.add_argument("--tap-bridge", action="store_true",
                         help="compare a voiced tap with the preceding vowel across a checkpoint")
     parser.add_argument("--tap-approach", action="store_true",
@@ -7321,6 +8073,14 @@ if __name__ == "__main__":
                         help="balance isolated tap lead-ins and releases against the incoming vowel")
     parser.add_argument("--tap-release", action="store_true",
                         help="ease out of a voiced tap into the adjacent vowel")
+    parser.add_argument("--tap-fall-decay", action="store_true",
+                        help="release gain early when a descending tap onset fades rapidly")
+    parser.add_argument("--tap-fall", action="store_true",
+                        help="balance a sustained vowel after a descending tap slide")
+    parser.add_argument("--wide-tap-slide", action="store_true",
+                        help="allow voiced tap slides through 1800 cents including bends")
+    parser.add_argument("--full-tap-slide", action="store_true",
+                        help="retain both pitch endpoints on short pre-note IPA taps")
     parser.add_argument("--tap-curve", action="store_true", help="join authored pitches through a pre-note tap")
     tap_mode.add_argument("--tap-smooth", action="store_true", help="scale tap resonance and glide by duration")
     tap_mode.add_argument("--tap-carry", action="store_true", help="keep the preceding vowel into long taps")
@@ -7396,6 +8156,8 @@ if __name__ == "__main__":
                         help="shape a held vowel as one swell across connected notes")
     parser.add_argument("--brief-gap-release", action="store_true",
                         help="retain voicing before short in-phrase rests leading to a vowel, m, n or s")
+    parser.add_argument("--rest-edge", action="store_true",
+                        help="taper residual vowel energy in the last 3 ms before silence")
     parser.add_argument("--short-rest", action="store_true",
                         help="scale the phrase release before gaps shorter than 250 ms")
     parser.add_argument("--ni-range", action="store_true",
@@ -7450,6 +8212,8 @@ if __name__ == "__main__":
                         help="retain high close vowel resonance during a pre-rest breath")
     parser.add_argument("--medium-breath-tail", action="store_true",
                         help="retain air during medium vowel releases before rests")
+    parser.add_argument("--upper-rest-e", action="store_true",
+                        help="support a quiet high /e/ after a breath")
     parser.add_argument("--short-tap-opening", action="store_true",
                         help="exclude the final fade from short post-tap vowel measurements")
     parser.add_argument("--tap-opening", action="store_true",
@@ -7480,6 +8244,26 @@ if __name__ == "__main__":
                         help="soften the early m/n rise after a short rest")
     parser.add_argument("--rest-entry-level", action="store_true",
                         help="ease early voiced peaks on aspirated vowel entries")
+    parser.add_argument("--open-mid-balance", action="store_true",
+                        help="use the singer's native /ɛ/ resonances for mid-vowel balance")
+    parser.add_argument("--open-relative", action="store_true",
+                        help="anchor curved open vowel balance to the initial attenuation")
+    parser.add_argument("--open-vowel-balance", action="store_true",
+                        help="use the singer's /ɑ/ and /a/ resonances for mid-vowel balance")
+    parser.add_argument("--mid-vowel-step", action="store_true",
+                        help="ease sudden level changes at stepped /e/ and /o/ pitch points")
+    parser.add_argument("--mid-vowel-curve", action="store_true",
+                        help="track explicit pitch curves in sustained /e/ and /o/ balance")
+    parser.add_argument("--mid-vowel-balance", action="store_true",
+                        help="balance sustained high /e/ and /o/ against the singer's harmonic response")
+    parser.add_argument("--high-rest-n", action="store_true",
+                        help="support high pre-note /n/ after a rest before /e/ or /o/")
+    parser.add_argument("--rest-n-opening", action="store_true",
+                        help="open pre-note /n/ gradually into /e/ and /o/ after silence")
+    parser.add_argument("--rest-m-opening", action="store_true",
+                        help="open pre-note /m/ gradually on a fresh vowel attack")
+    parser.add_argument("--rest-air-span", action="store_true",
+                        help="grade vowel breath through 250 ms of preceding silence")
     parser.add_argument("--rest-entry", action="store_true",
                         help="blend direct and aspirated vowel attacks across 20–100 ms rests")
     parser.add_argument("--long-breath", action="store_true",
@@ -7679,6 +8463,8 @@ if __name__ == "__main__":
         parser.error("--medium-breath-tail requires --breath-tail")
     if args.short_tap_opening and not args.tap_opening:
         parser.error("--short-tap-opening requires --tap-opening")
+    if args.upper_rest_e and not args.rest_entry:
+        parser.error("--upper-rest-e requires --rest-entry")
     if args.tap_opening and not args.tap_smooth:
         parser.error("--tap-opening requires --tap-smooth")
     if args.upper_mi_body and not args.smooth_pickup_mi:
@@ -7709,10 +8495,30 @@ if __name__ == "__main__":
         parser.error("--nasal-reentry requires --rest-entry and --nasal-m or --nasal-n")
     if args.rest_entry_level and not args.rest_entry:
         parser.error("--rest-entry-level requires --rest-entry")
+    if args.open_mid_balance and not args.mid_vowel_balance:
+        parser.error("--open-mid-balance requires --mid-vowel-balance")
+    if args.open_relative and not (args.open_vowel_balance and args.mid_vowel_curve):
+        parser.error("--open-relative requires --open-vowel-balance and --mid-vowel-curve")
+    if args.open_vowel_balance and not args.mid_vowel_balance:
+        parser.error("--open-vowel-balance requires --mid-vowel-balance")
+    if args.mid_vowel_step and not args.mid_vowel_curve:
+        parser.error("--mid-vowel-step requires --mid-vowel-curve")
+    if args.mid_vowel_curve and not args.mid_vowel_balance:
+        parser.error("--mid-vowel-curve requires --mid-vowel-balance")
+    if args.high_rest_n and not (args.rest_n_opening and args.nasal_register and args.n_fundamental):
+        parser.error("--high-rest-n requires --rest-n-opening, --nasal-register and --n-fundamental")
+    if args.rest_n_opening and not (args.rest_entry and args.nasal_n and args.oral_opening and args.mid_front_opening):
+        parser.error("--rest-n-opening requires --rest-entry, --nasal-n, --oral-opening and --mid-front-opening")
+    if args.rest_m_opening and not (args.rest_entry and args.nasal_m and args.oral_opening and args.mid_front_opening):
+        parser.error("--rest-m-opening requires --rest-entry, --nasal-m, --oral-opening and --mid-front-opening")
+    if args.rest_air_span and not args.rest_entry:
+        parser.error("--rest-air-span requires --rest-entry")
     if args.rest_entry and not args.vowel_entry:
         parser.error("--rest-entry requires --vowel-entry")
     if args.brief_gap_release and not (args.short_rest and args.breath_release and args.rest_dynamics):
         parser.error("--brief-gap-release requires --short-rest, --breath-release and --rest-dynamics")
+    if args.rest_edge and not args.legato:
+        parser.error("--rest-edge requires --legato")
     if args.short_rest and not args.phrase_dynamics:
         parser.error("--short-rest requires --phrase-dynamics")
     if args.phrase_join and not (args.phrase_dynamics and args.legato):
@@ -7776,6 +8582,18 @@ if __name__ == "__main__":
         parser.error("--vibrato-rate requires --vibrato and a rate from 4 to 7 Hz")
     if args.timed_vibrato and not args.phrase_v5:
         parser.error("--timed-vibrato requires --phrase-v5 or --phrase-v6")
+    if args.high_mid_recovery and not args.held_slide_crest:
+        parser.error("--high-mid-recovery requires --held-slide-crest")
+    if args.held_slide_crest and not args.held_slide_level:
+        parser.error("--held-slide-crest requires --held-slide-level")
+    if args.held_slide_level and not args.wide_held_slide:
+        parser.error("--held-slide-level requires --wide-held-slide")
+    if args.wide_held_slide and not args.held_vibrato_ramp:
+        parser.error("--wide-held-slide requires --held-vibrato-ramp")
+    if args.held_vibrato_ramp and not args.vibrato_join:
+        parser.error("--held-vibrato-ramp requires --vibrato-join")
+    if args.nucleus_vibrato and (not args.vibrato or args.vibrato_join):
+        parser.error("--nucleus-vibrato requires --vibrato without --vibrato-join")
     if args.evolving_vibrato and not args.vibrato:
         parser.error("--evolving-vibrato requires --vibrato")
     if args.vibrato_level and not args.vibrato:
@@ -7784,6 +8602,8 @@ if __name__ == "__main__":
         parser.error("--nasal-curve requires --nasal-slide and --nasal-m or --nasal-n")
     if args.tap_ending and not (args.tap_approach and args.phrase_dynamics):
         parser.error("--tap-ending requires --tap-approach and --phrase-dynamics")
+    if args.brief_tap_bridge and not args.tap_bridge:
+        parser.error("--brief-tap-bridge requires --tap-bridge")
     if args.tap_bridge and not args.tap_approach:
         parser.error("--tap-bridge requires --tap-approach")
     if args.tap_arrival and not args.tap_smooth:
@@ -7794,6 +8614,14 @@ if __name__ == "__main__":
         parser.error("--tap-entry requires --tap-release")
     if args.tap_release and not args.tap_smooth:
         parser.error("--tap-release requires --tap-smooth")
+    if args.tap_fall_decay and not args.tap_fall:
+        parser.error("--tap-fall-decay requires --tap-fall")
+    if args.tap_fall and not args.wide_tap_slide:
+        parser.error("--tap-fall requires --wide-tap-slide")
+    if args.wide_tap_slide and not args.full_tap_slide:
+        parser.error("--wide-tap-slide requires --full-tap-slide")
+    if args.full_tap_slide and not args.tap_curve:
+        parser.error("--full-tap-slide requires --tap-curve")
     if args.tap_curve and not args.tap_smooth:
         parser.error("--tap-curve requires --tap-smooth")
     if args.tap_smooth and not args.tap_r:
@@ -7962,6 +8790,8 @@ if __name__ == "__main__":
         parser.error("--rounded-level requires --glottal")
     if args.vowel_rise and not args.vowel_level:
         parser.error("--vowel-rise requires --vowel-level")
+    if args.sweep_level and (not args.legato or not args.syllable_slide or args.vowel_blend):
+        parser.error("--sweep-level requires --legato and --syllable-slide without --vowel-blend")
     if args.vowel_level and not args.vowel_blend:
         parser.error("--vowel-level requires --vowel-blend")
     if args.short_vowels and not args.vowel_blend:
@@ -7975,6 +8805,18 @@ if __name__ == "__main__":
     if args.hold_attack and (not args.vowel_entry or not all(args.hold_attack)
                              or set(args.hold_attack).intersection(args.reattack)):
         parser.error("--hold-attack requires --vowel-entry and nonempty IDs distinct from --reattack")
+    if args.cycle_release and (not args.phrase_dynamics or args.final_breath):
+        parser.error("--cycle-release requires --phrase-dynamics without --final-breath")
+    if args.quick_recovery and not args.quick_level:
+        parser.error("--quick-recovery requires --quick-level")
+    if args.quick_level and not args.quick_light:
+        parser.error("--quick-level requires --quick-light")
+    if args.quick_light and not (args.brief_light and args.reattack_core):
+        parser.error("--quick-light requires --brief-light and --reattack-core")
+    if args.brief_light and not (args.brief_reattack and args.light_reattack):
+        parser.error("--brief-light requires --brief-reattack and --light-reattack")
+    if not set(args.light_reattack).issubset(args.reattack):
+        parser.error("--light-reattack requires the same EVENT_ID in --reattack")
     if args.reattack_core and not args.brief_reattack:
         parser.error("--reattack-core requires --brief-reattack")
     if args.brief_reattack and not (args.close_reattack and args.reentry_slide):
@@ -8045,6 +8887,12 @@ if __name__ == "__main__":
         parser.error("--s-rise-control requires --s-onset-level")
     if args.bent_s_attack and not args.s_attack_balance:
         parser.error("--bent-s-attack requires --s-attack-balance")
+    if args.s_i_rise and not args.s_i_entry:
+        parser.error("--s-i-rise requires --s-i-entry")
+    if args.s_i_entry and not args.s_onset_level:
+        parser.error("--s-i-entry requires --s-onset-level")
+    if args.s_vowel_crest and not args.s_onset_level:
+        parser.error("--s-vowel-crest requires --s-onset-level")
     if args.s_attack_balance and not args.s_onset_level:
         parser.error("--s-attack-balance requires --s-onset-level")
     if args.s_onset_level and not (args.s_release and args.soft_onset):
@@ -8081,6 +8929,8 @@ if __name__ == "__main__":
         parser.error("--s-voicing-ease requires --s-rise-control")
     if args.brief_s_join and not (args.linked_s_release and args.linked_i):
         parser.error("--brief-s-join requires --linked-s-release and --linked-i")
+    if args.open_s_release and not args.linked_s_release:
+        parser.error("--open-s-release requires --linked-s-release")
     if args.linked_s_release and not args.soft_s:
         parser.error("--linked-s-release requires --soft-s")
     if args.short_u_balance and not args.short_u_resonance:
@@ -8195,6 +9045,11 @@ if __name__ == "__main__":
         digest = hashlib.sha256(json.dumps(ids).encode()).hexdigest()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-repeat-{digest}/1",
                     reattackEvents=ids, range=dict(caps["range"], stateFormat="glottal-repeat-state-le/1"))
+        if args.light_reattack:
+            light = sorted(set(args.light_reattack))
+            digest = hashlib.sha256(json.dumps(light).encode()).hexdigest()
+            caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + f"-light-{digest}/1",
+                        lightReattackEvents=light)
     if args.hold_attack:
         ids = sorted(set(args.hold_attack))
         digest = hashlib.sha256(json.dumps(ids).encode()).hexdigest()
@@ -8206,6 +9061,9 @@ if __name__ == "__main__":
     if args.even_hold_attack:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-even-hold/1",
                     evenHoldAttack=True)
+    if args.rest_edge:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restedge/1",
+                    restEdge=True, restEdgeOnly=True)
     if args.short_rest:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-shortrest2/1", restEdge=True,
                     timing=dict(caps["timing"], lookaheadFrames=max(
@@ -8339,6 +9197,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-highvowels/1")
     if args.vibrato:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibrato/1")
+    if args.nucleus_vibrato:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nucleusvib/1", nucleusVibrato=True)
     if args.soft_voice:
         amount_id = struct.pack(">d", args.soft_voice).hex()
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+f"-soft{amount_id}/1",
@@ -8384,6 +9244,21 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-vibjoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(RATE*600//1000, caps["timing"]["lookaheadFrames"])),
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+vibrato-join/1"))
+    if args.high_mid_recovery:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-highmidrecovery/1",
+                    highMidRecovery=True)
+    if args.held_slide_crest:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldslidecrest/1",
+                    heldSlideCrest=True)
+    if args.held_slide_level:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldslidelevel/1",
+                    heldSlideLevel=True)
+    if args.wide_held_slide:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-wideheldslide/1",
+                    wideHeldSlide=True)
+    if args.held_vibrato_ramp:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-heldvibramp/1",
+                    heldVibratoRamp=True)
     if args.phrase_join:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-phrasejoin/1",
                     timing=dict(caps["timing"], lookaheadFrames=max(SWELL_FRAMES, caps["timing"]["lookaheadFrames"])),
@@ -8391,6 +9266,39 @@ if __name__ == "__main__":
     if args.rest_entry:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1") + "-restentry/1",
                     range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"] + "+rest-entry/1"))
+    if args.open_mid_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openmidbalance/1",
+                    openMidBalance=True)
+    if args.open_relative:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openrelative/1",
+                    openRelative=True)
+    if args.open_vowel_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-openvowelbalance/1",
+                    openVowelBalance=True)
+    if args.mid_vowel_step:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-midvowelstep/1",
+                    midVowelStep=True)
+    if args.mid_vowel_curve:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-midvowelcurve/1",
+                    midVowelCurve=True)
+    if args.mid_vowel_balance:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-midvowelbalance/1",
+                    midVowelBalance=True)
+    if args.high_rest_n:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-highrestn/1",
+                    highRestN=True)
+    if args.rest_n_opening:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restnopening/1",
+                    restNOpening=True, timing=dict(caps["timing"],lookaheadFrames=max(
+                        RATE*46//1000,caps["timing"]["lookaheadFrames"])))
+    if args.rest_m_opening:
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restmopening/1",
+                    restMOpening=True, timing=dict(caps["timing"],lookaheadFrames=max(
+                        RATE*46//1000,caps["timing"]["lookaheadFrames"])))
+    if args.rest_air_span:
+        fmt = caps["range"]["stateFormat"].removesuffix("+rest-entry/1")
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-restairspan/1",
+                    range=dict(caps["range"], stateFormat=fmt+"+rest-entry/2"))
     if args.ni_range:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-nirange/1", niRange=True)
     if args.ni_bridge:
@@ -8534,9 +9442,28 @@ if __name__ == "__main__":
     if args.reattack_core:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-repeatcore6/1",
                     reattackCore=True, reattackVowelCore=True, shortFallLanding=True)
+    if args.brief_light:
+        caps = dict(caps, engineId=caps["engineId"]+"-brieflight/1", briefLight=True)
     if args.brief_reattack:
-        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/1",
-                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+brief-reattack/1"))
+        version = "3" if args.quick_level else ("2" if args.quick_light else "1")
+        caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-briefrepeat/"+version,
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+brief-reattack/"+version))
+        if args.quick_light:
+            caps = dict(caps, engineId=caps["engineId"]+"-quicklight/1",quickLight=True)
+    if args.quick_level:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"]+"-quicklevel/1",quickLevel=True,
+                    timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*9//1000))
+    if args.cycle_release:
+        caps = dict(caps, engineId=caps["engineId"]+"-cycles/1",cycleRelease=True)
+        if args.cycle_release in ("balanced","vowel"):
+            caps = dict(caps, engineId=caps["engineId"][:-1]+"2",balancedCycles=True)
+            if args.cycle_release=="vowel":
+                caps = dict(caps,engineId=caps["engineId"][:-1]+"3",vowelRelease=True)
+    if args.quick_recovery:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"]+"-recovery/1",quickRecovery=True,
+                    timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*32//1000))
     if args.slide_landing:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-slidelanding/1", slideLanding=True)
     if args.wide_reentry_slide:
@@ -8594,6 +9521,10 @@ if __name__ == "__main__":
                     roundedLevel=True)
     if args.vowel_rise:
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+"-vowelrise/1", vowelRise=True)
+    if args.sweep_level:
+        ahead=max(40*RATE//1000,caps["timing"]["lookaheadFrames"])
+        caps=dict(caps,engineId=caps["engineId"].removesuffix("/1")+"-sweeplevel/1",
+                  timing=dict(caps["timing"],lookaheadFrames=ahead),sweepLevel=True)
     if args.vowel_level:
         suffix = "-vowellevel4/1" if args.syllable_slide else "-vowellevel/1"
         caps = dict(caps, engineId=caps["engineId"].removesuffix("/1")+suffix, vowelLevel=True)
@@ -8991,6 +9922,8 @@ if __name__ == "__main__":
         caps = dict(caps, engineId=caps["engineId"]+"-svoicing/1", sVoicingEase=True)
     if args.brief_s_join:
         caps = dict(caps, engineId=caps["engineId"]+"-briefsjoin/1", briefSJoin=True)
+    if args.open_s_release:
+        caps = dict(caps, engineId=caps["engineId"]+"-opensrelease/1", openSRelease=True)
     if args.linked_s_release:
         # The earliest changed sample is 6 ms before the consonant. Its
         # duration gate reads 12 ms, and its first 3 ms may have lookahead.
@@ -9090,6 +10023,44 @@ if __name__ == "__main__":
                     timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*59//1000))
     if args.short_tap_opening:
         caps = dict(caps, engineId=caps["engineId"]+"-shorttapopening/1", shortTapOpening=True)
+    if args.upper_rest_e:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"]+"-upperreste/3", upperRestE=True,
+                    vowelLookaheadFrames=caps.get("vowelLookaheadFrames", ahead),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*90//1000))
+    if args.s_vowel_crest:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps,engineId=caps["engineId"]+"-svowelcrest/1",sVowelCrest=True,
+                    vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
+                    timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*80//1000))
+    if args.s_i_rise:
+        caps = dict(caps,engineId=caps["engineId"]+"-sirise/1",sIRise=True)
+    if args.s_i_entry:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps,engineId=caps["engineId"]+"-sientry/2",sIEntry=True,
+                    vowelLookaheadFrames=caps.get("vowelLookaheadFrames",ahead),
+                    timing=dict(caps["timing"],lookaheadFrames=ahead+RATE*80//1000))
+    if args.brief_tap_bridge:
+        caps = dict(caps,engineId=caps["engineId"]+"-brieftapbridge/1",briefTapBridge=True)
+    if args.full_tap_slide:
+        caps = dict(caps,engineId=caps["engineId"]+"-fulltapslide/1",fullTapSlide=True)
+    if args.wide_tap_slide:
+        caps = dict(caps,engineId=caps["engineId"]+"-widetapslide/1",wideTapSlide=True)
+    if args.tap_fall:
+        ahead = caps["timing"]["lookaheadFrames"]
+        caps = dict(caps, engineId=caps["engineId"]+"-tapfall/1",
+                    range=dict(caps["range"], stateFormat=caps["range"]["stateFormat"]+"+tap-fall/1"),
+                    timing=dict(caps["timing"], lookaheadFrames=ahead+RATE*120//1000))
+    if args.tap_fall_decay:
+        caps = dict(caps, engineId=caps["engineId"]+"-tapfalldecay/1", tapFallDecay=True)
+    if args.sweep_level in ("joined","supported","bridge","adaptive"):
+        version = "1" if args.sweep_level=="joined" else "2"
+        caps=dict(caps,engineId=caps["engineId"]+"-sweepjoin/"+version,
+                  range=dict(caps["range"],stateFormat=caps["range"]["stateFormat"]+"+sweep-join/"+version))
+    if args.sweep_level in ("bridge","adaptive"):
+        caps=dict(caps,engineId=caps["engineId"]+"-sweepbridge/1",sweepBridge=True)
+    if args.sweep_level=="adaptive":
+        caps=dict(caps,engineId=caps["engineId"]+"-sweepfall/1",sweepFall=True)
     job = json.load(sys.stdin)
     if job["protocol"] != caps["protocol"]:
         raise ValueError("protocol")

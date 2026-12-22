@@ -4,6 +4,8 @@
 
 [Portable DSP 2026.12.20-rc.5 ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/portable-dsp-v2026.12.20-rc.5/portable-dsp-2026.12.20-rc.5-3c28cec634e9.zip) · [SHA-256](../../../docs/releases/receipts/portable-dsp-v2026.12.20-rc.5.json)
 
+[Ping Pong Delay · C99 / WASAPI · C ABI 1](C-INSERT.md)
+
 <a id="ja"></a>
 ## ゲインとラウドネスの再生試験
 

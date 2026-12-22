@@ -1,4 +1,8 @@
-# Instrument DSP · Keys 0.26.0-rc.1
+# Instrument DSP · Keys 0.27.0-rc.1
+
+[C ABI 1 · Windows DLL / C11 ホスト](c-api/README.md) · [ostf_keys.h](c-api/ostf_keys.h) · [host.c](c-api/host.c)
+
+配布候補にC ABIを追加しました。既存のC++17音源とKeysStateの識別版は0.26.0-rc.1のままです。
 
 [English](START.en.md) · [日本語](START.ja.md) · [Español](START.es.md) · [简体中文](START.zh.md)
 

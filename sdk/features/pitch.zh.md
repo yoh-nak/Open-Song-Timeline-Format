@@ -53,5 +53,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 预览核对44和12个测量窗，重现12次。变速渲染处于规划阶段。 | [Audio Editing](../../tools/audio_editing.md#zh) |
-| Windows x64 Python 预览，52 个区间，156 个 WAV 一致。Node 验证 1 个。 | [重新选区](../../tools/audio_editing.md#reselect) |
+| Python 预览核对44和12个测量窗，重现12次。变速渲染处于规划阶段。 Windows x64 Python 预览，52 个区间，156 个 WAV 一致。Node 验证 1 个。 | [Audio Editing](../../tools/audio_editing.md#zh) · [重新选区](../../tools/audio_editing.md#reselect) |

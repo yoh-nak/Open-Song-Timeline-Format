@@ -1,4 +1,247 @@
 # SDK coverage plan / SDK対応範囲計画
+
+## Stable native OSTFP reading
+
+The optional Package C ABI 1 contract covers reading within caller limits: exact archive identity, local member verification, external bytes selected by the host, and a verified Score overview for supported stored OSTFP. The accepted pairs are OSTFP 1.4.0 with Core 5.4.0 and OSTFP 2.0.0 with Core 6.0.0. Check the status and findings, then consult `operations.readScore` before using `scoreOverview`. The host retains the original bytes. Full project opening and playback have separate checks.
+
+[Stable scope and report fields](../sdk/SCOPE.json) · [C API and consumer](../sdk/abi/README.md) · [SDK 1.1.27 evidence](releases/receipts/SDK-1.1.27.json)
+
+2026-12-22 · 5bfc4dd55 · [Japanese stem inspection](../examples/sdk/offline-singing/morning-timing.md#en) Windows, two assignments, 34 gates, 136 sine controls, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 6b8328d94 · [Japanese glide minimum](../examples/sdk/offline-singing/morning-timing.md#en) Windows, two assignments, 4/4 narrower semitone transitions, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · ac6993e61 · [Japanese glide timing](../examples/sdk/offline-singing/morning-timing.md#en) Windows, two assignments, 34 variable pitch transitions, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 995fab6b1 · [Japanese pitch transitions](../examples/sdk/offline-singing/morning-pitch.md#en) Windows, two assignments, 34 pitch transitions, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 92f76388b · [Japanese phrase dynamics](../examples/sdk/offline-singing/morning-arc.md#en) Windows, two assignments, 40 stem and 20 mix joins, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 10284a72c · [Japanese phrase release](../examples/sdk/offline-singing/blue-morning.md#en) Windows, two assignments, 15 notes per voice, 2 rests, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · fb1104bdd · [Mixed consonant lengths](../examples/sdk/offline-singing/varied-s.md#en) Windows, two assignments, 24 mixes, 4 lengths, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · bc7989e62 · [Upper-band consonant balance](../examples/sdk/offline-singing/upper-s.md#en) Windows, two assignments, 48 mixes, 28 corrected consonants, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 0b01e3b3c · [Dual-band consonant balance](../examples/sdk/offline-singing/dual-s.md#en) Windows, two assignments, 24 mixes, 3 corrected consonants, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 9d454c3b8 · [Fricative balance](../examples/sdk/offline-singing/band-s.md#en) Windows, two assignments, 48 mixes, 33 corrected consonants, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · f6acb6d53 · [Short consonant support](../examples/sdk/offline-singing/short-s.md#en) Windows, two assignments, 24 mixes, 6.25 and 12.5 ms, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · c5375d3f6 · [Three-syllable mix support](../examples/sdk/offline-singing/chain-s.md#en) Windows, two assignments, 24 mixes, 12 corrected transitions, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 8b8399c75 · [Connected syllable attenuation](../examples/sdk/offline-singing/joined-s.md#en) Windows, two assignments, 24 mixes, 12 rest controls, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 6c96b5b96 · [Level-aware vowel focus](../examples/sdk/offline-singing/weighted-s.md#en) Windows, two assignments, 4 offsets, 3 faders, 48 mixes, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · bc83784c0 · [Staggered vowel focus](../examples/sdk/offline-singing/focus-s.md#en) Windows, two assignments, 75 ms overlap, 2 velocities, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 48d57ede0 · [High vowel dynamics](../examples/sdk/offline-singing/dynamics-s.md#en) Windows, two assignments, 32 high vowels, 2 velocities, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · ef7b7aadc · [Local vowel shifts](../examples/sdk/offline-singing/shift-s.md#en) Windows, two assignments, 48 high vowels, 3 lengths, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 51d92556a · [High vowel lengths](../examples/sdk/offline-singing/length-s.md#en) Windows, two assignments, 48 high vowels, 3 lengths, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 79bf3e2a4 · [High vowel harmonics](../examples/sdk/offline-singing/high-s.md#en) Windows, two assignments, 16 high vowels, 288 controls, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 8fc856f5a · [High sa phase](../examples/sdk/offline-singing/peak-sa.md#en) Windows, two assignments, 4 high sa entries, 192 controls, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 44bf2c797 · [Sa register](../examples/sdk/offline-singing/register-sa.md#en) Windows, two assignments, 12 sa entries, 48 sine controls, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 8c1e6cfef · [Vowel rotations](../examples/sdk/offline-singing/rotate-s.md#en) Windows, two assignments, 64 entries, four rotations, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 5841c3aa1 · [Connected s vowels](../examples/sdk/offline-singing/s-vowels.md#en) Windows, two assignments, 16 entries, 1 bypass, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · ef5fea14b · [Overlapping envelope](../examples/sdk/offline-singing/contour-si.md#en) Windows, two assignments, 480 RMS windows, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · dd8501f8c · [Vowel envelope](../examples/sdk/offline-singing/envelope-si.md#en) Windows, two assignments, 288 RMS windows, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · c7e8894a0 · [Residual phase](../examples/sdk/offline-singing/residual-si.md#en) Windows, two assignments, 720 phase probes, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · ea9bf2023 · [Early turns](../examples/sdk/offline-singing/early-si.md#en) Windows, two assignments, 288 pitch probes, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 8382941db · [Pitch turns](../examples/sdk/offline-singing/turn-si.md#en) Windows, two assignments, 144 pitch probes, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · b6c20e29a · [Pitch bends](../examples/sdk/offline-singing/bend-si.md#en) Windows, two assignments, 108 pitch probes, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 42ba6856e · [Vowel onset](../examples/sdk/offline-singing/settle-si.md#en) Windows, two assignments, 60 pitch probes, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 00ee66275 · [Adaptive sibilants](../examples/sdk/offline-singing/adaptive-si.md#en) Windows, two assignments, 20 gates, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 91aac023d · [Soft sibilants](../examples/sdk/offline-singing/soft-si.md#en) Windows, two assignments, 8 gates, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · fef398b32 · [Velocity refresh](../examples/sdk/offline-singing/refresh-velocity.md#en) Windows, Node 24.19.0, two assignments, 630 of 677 blocks reused, exact full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · fa17761b8 · [Velocity cache](../examples/sdk/offline-singing/cache-velocity.md#en) Windows, Node 24.19.0, two assignments, exact loop and full PCM, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 0627824e4 · [Velocity ranges](../examples/sdk/offline-singing/slice-velocity.md#en) Windows, Node 24.19.0, two assignments, 76 exact PCM ranges, CPython 3.12.14. Listening pending.
+
+2026-12-22 · abb4fff5e · [Velocity replay](../examples/sdk/offline-singing/receive-velocity.md#en) Windows, Node 24.19.0, two assignments, stored and replay WAV match, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 50a84e58b · [Legato velocity](../examples/sdk/offline-singing/legato-velocity.md#en) Windows, two assignments, six measured vowel joins, full PCM match, CPython 3.12.14. Listening pending.
+
+2026-12-22 · cfbbd16df · [Velocity remix](../examples/sdk/offline-singing/remix-si.md#en) Windows, two assignments, no engine process during remix, full PCM match, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 23d0e5f18 · [Dynamics and pitch](../examples/sdk/offline-singing/intent-si.md#en) Windows, two assignments, two velocities, 12 pitch probes, full PCM match, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 291cfb195 · [High notes](../examples/sdk/offline-singing/support-si.md#en) Windows, two assignments, eight raised vowels, full PCM match, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 2313da68e · [Short notes](../examples/sdk/offline-singing/register-si.md#en) Windows, two assignments, 16 short gates, full PCM match, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 78e6eb226 · [Swapped duet](../examples/sdk/offline-singing/swap-si.md#en) Windows, two assignments, 20 boundaries, full PCM match, CPython 3.12.14. Listening pending.
+
+2026-12-22 · cb2f83e88 · [Routed duet](../examples/sdk/offline-singing/cross-s.md#en) Windows, two reference processes, 12 spectral windows, full PCM match, CPython 3.12.14. Listening pending.
+
+2026-12-22 · f96192906 · [Level-dependent sibilant control](../examples/sdk/offline-singing/local-deess.md#en) Windows, 4 casts, 48 spectral windows, 6 kHz peak step 40 to 1, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 92c16af82 · [Overlapping consonants](../examples/sdk/offline-singing/paired-s.md#en) Windows, 4 casts, 48 spectral windows, 2 backing pitch resumes, CPython 3.12.14. Listening pending.
+
+2026-12-22 · eecd7a555 · [Staggered voices](../examples/sdk/offline-singing/staggered-si.md#en) Windows, 4 casts, two independent ends, 2 backing pitch resumes, CPython 3.12.14. Listening pending.
+
+2026-12-22 · d936311c8 · [Duet mix](../examples/sdk/offline-singing/connected-mix.md#en) Windows, 4 casts, 20 transitions, verified render receipts, CPython 3.12.14. Listening pending.
+
+2026-12-22 · bb5a58051 · [Connected releases](../examples/sdk/offline-singing/connected-s.md#en) Windows, two resumed pitch edits, ten lead releases, five duet regressions, six controls, CPython 3.12.14. Listening pending.
+
+2026-12-22 · a856c0b84 · [Onset phase](../examples/sdk/offline-singing/phase-si.md#en) Windows, two vowel seeks, 264 internal phase probes, 24 controls, 4 ms exceptions, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 5d53744c3 · [Low vowel periods](../examples/sdk/offline-singing/cycle-si.md#en) Windows, two vowel seeks, 192 isolated gates, 4 ms exceptions, CPython 3.12.14. Listening pending.
+
+2026-12-22 · bf9973386 · [Vowel attack](../examples/sdk/offline-singing/ease-si.md#en) Windows, two vowel seeks, 164 isolated gates, low-note exceptions, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 72989b0f3 · [Vowel seek](../examples/sdk/offline-singing/join-si.md#en) Windows, two vowel seeks, six controls, 28 WAV probes, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 2140a71fe · [External /si/](../examples/sdk/offline-singing/engine-si.md#en) Windows, two external pitch resumes, 28 WAV probes, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 47e988cdb · [Duet /si/](../examples/sdk/offline-singing/duet-si.md#en) Windows, two casts, one friction source, 20 ms WAV spectra, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 045aab9d4 · [Duet balance](../examples/sdk/offline-singing/duet-fader.md#en) Windows, two casts, ten shared gates, 20 held-out windows, CPython 3.12.14. Listening pending.
+
+2026-12-22 · b386520d9 · [Vowel level](../examples/sdk/offline-singing/duet-vowel-gain.md#en) Windows, 20 vowels, 208 pitch samples, four processed stem matches, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 4222997d5 · [Sustain preview](../examples/sdk/offline-singing/sustain-preview.md#en) Windows, two singers, 208 pitch samples, four partial matches, Node 24.19.0, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 5df7f07ae · [Steady entry](../examples/sdk/offline-singing/steady-entry.md#en) Windows, two singers, 384 repeated attacks, two exact resumes, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 41718f1d7 · [Phrase entry](../examples/sdk/offline-singing/phrase-entry.md#en) Windows, two singers, 96 attack probes, two exact resumes, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 1b2de3483 · [Rest release](../examples/sdk/offline-singing/rest-release.md#en) Windows, two singers, eight rest gates, two partial mixes exact, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 8a1a70865 · [Pitch edit PCM differences](../examples/sdk/offline-singing/pitch-dependency.md#en) Windows, two singers, four edit and undo matches, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 79213b747 · [Graded consonant level](../examples/sdk/offline-singing/graded-s.md#en) Windows, 36 duration probes, eight partial PCM matches, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 1159f1175 · [Relative consonant level](../examples/sdk/offline-singing/relative-s.md#en) Windows, 192 DSP cases, eight partial PCM matches, CPython 3.12.14. Listening pending.
+
+2026-12-22 · ab0b78fe9 · [Sibilant attacks](../examples/sdk/offline-singing/parallel-sibilant.md#en) Windows, 48 DSP cases, eight partial PCM matches, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 3ade659be · [Adaptive vowel filters](../examples/sdk/offline-singing/adaptive.md#en) Windows, 112 DSP cases, three partial PCM matches, old pin playback only, CPython 3.12.14. Listening pending.
+
+2026-12-22 · de697699a · [Rapid vowel filters](../examples/sdk/offline-singing/rapid.md#en) Windows, 96 DSP cases, two partial PCM matches, CPython 3.12.14. Listening pending.
+
+2026-12-22 · b09b7fb52 · [Brief vowel filters](../examples/sdk/offline-singing/brief.md#en) Windows, 96 DSP cases, two partial PCM matches, CPython 3.12.14. Listening pending.
+
+2026-12-22 · 0b2afe506 · [Parallel vowel filters](../examples/sdk/offline-singing/parallel.md#en) Windows, two casts, four partial PCM matches, CPython 3.12.14. Listening pending.
+
+2026-12-22 · baf21ff63 · [OSTFP pitch approach](../examples/sdk/offline-singing/approach.md#en) Windows Node 24.19.0, 3 ranges, two casts, four partial WAVs exact, CPython 3.12.14. Listening pending.
+
+2026-12-22 · cb33de8cd · [OSTFP selected IPA](../examples/sdk/offline-singing/cast-ranges.md#en) Windows Node 24.19.0, 16 selections, two casts, four IPA mappings, CPython 3.12.14. Listening pending.
+
+2026-12-22 · a180c9a67 · [OSTFP strict tick resynthesis](../examples/sdk/offline-singing/fresh-ticks.md#en) Windows Node 24.19.0, 22 selections, two voices, 42 state resumes, CPython 3.12.14. Listening pending.
+
+2026-12-22 · afe003890 · [OSTFP tick ranges](../examples/sdk/offline-singing/stored-ticks.md#en) Windows Node 24.19.0, 22 selections, two voices, playback only. Listening pending.
+
+2026-12-22 · 60373c9d5 · [OSTFP stored ranges](../examples/sdk/offline-singing/stored-ranges.md#en) Windows Node 24.19.0, 16 selections, two voices, playback only. Listening pending.
+
+2026-12-22 · d4adcdbb0 · [Empty context playback](../examples/sdk/offline-singing/empty-playback.md#en) Windows CPython 3.12.14, verified local lower voice playback, adapter exit 42. Listening pending.
+
+2026-12-22 · 14e298442 · [Leading audio](../examples/sdk/offline-singing/leading-audio.md#en) Windows CPython 3.12.14, two voices, 57 verified selections and two profiles. Listening pending.
+
+2026-12-22 · 534b5d03d · [Sharing render contexts](../examples/sdk/offline-singing/batch-context.md#en) Windows CPython 3.12.14, two voices, 54 verified selections and two profiles. Listening pending.
+
+2026-12-22 · c30b57f47 · [Batch PCM across rests](../examples/sdk/offline-singing/batch-pcm.md#en) Windows CPython 3.12.14, two voices, 28 verified selections and two profiles. Listening pending.
+
+2026-12-22 · fdd59c0f3 · [Descending octave vowel level](../examples/sdk/offline-singing/sweep-fall.md#en) Windows CPython 3.12.14, two voices, 8 external excerpts and two profiles. Listening pending.
+
+2026-12-22 · debd0f49e · [Rising octave vowel level](../examples/sdk/offline-singing/sweep-bridge.md#en) Windows CPython 3.12.14, two voices, 8 external excerpts and two profiles. Listening pending.
+
+2026-12-22 · 391fff3d7 · [Vowel level on rising fifths](../examples/sdk/offline-singing/sweep-support.md#en) Windows CPython 3.12.14, two voices, 8 external excerpts and two profiles. Listening pending.
+
+2026-12-22 · 67a1fa3c7 · [Rising vowel transition](../examples/sdk/offline-singing/sweep-join.md#en) Windows CPython 3.12.14, two voices, 8 external excerpts and two profiles. Listening pending.
+
+2026-12-22 · 30560c83a · [Vowel transition peaks](../examples/sdk/offline-singing/swept-level.md#en) Windows CPython 3.12.14, two voices, 8 external excerpts and two profiles. Listening pending.
+
+2026-12-22 · 16748da14 · [Vowel release balance](../examples/sdk/offline-singing/vowel-release.md#en) Windows CPython 3.12.14, two voices, 4 external excerpts and two profiles. Listening pending.
+
+2026-12-22 · 36656c413 · [Middle register vowel decay](../examples/sdk/offline-singing/register-release.md#en) Windows CPython 3.12.14, two voices, 4 external excerpts and two profiles. Listening pending.
+
+2026-12-22 · 58474c821 · [Low final vowel decay](../examples/sdk/offline-singing/cycle-release.md#en) Windows CPython 3.12.14, two voices, 4 external excerpts and two profiles. Listening pending.
+
+2026-12-22 · 7a111c351 · [Lead release before chorus end](../examples/sdk/offline-singing/chain-exit.md#en) Windows CPython 3.12.14, two voices, 12 external excerpts and two profiles. Listening pending.
+
+2026-12-22 · 1faccfc91 · [Vowel onset recovery](../examples/sdk/offline-singing/quick-recovery.md#en) Windows CPython 3.12.14, two voices, 12 resumes and two profiles. Listening pending.
+
+2026-12-22 · d0516306e · [Short vowel boundary gain](../examples/sdk/offline-singing/quick-level.md#en) Windows CPython 3.12.14, two voices, 12 resumes and two profiles. Listening pending.
+
+2026-12-22 · efcecbe14 · [Tempo changes inside short vowels](../examples/sdk/offline-singing/quick-light.md#en) Windows CPython 3.12.14, two voices, 12 resumes and two profiles. Listening pending.
+
+2026-12-22 · 324a4da2f · [Short consecutive reattacks](../examples/sdk/offline-singing/brief-light.md#en) Windows CPython 3.12.14, two voices, six resumes and two profiles. Listening pending.
+
+2026-12-22 · 0d686d476 · [Light syllable reattack](../examples/sdk/offline-singing/light-reattack.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
+
+2026-12-22 · 28b068daf · [Spanish si onset](../examples/sdk/offline-singing/s-i-rise.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
+
+2026-12-22 · 3bc650069 · [Open vowel to s transition](../examples/sdk/offline-singing/open-s-release.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
+
+2026-12-21 · a3c2537ea · [Relative open vowel balance](../examples/sdk/offline-singing/open-relative.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
+
+2026-12-21 · 405f972ae · [Open vowels before s](../examples/sdk/offline-singing/open-vowel-balance.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
+
+2026-12-21 · 4c9565a38 · [Mixed-language vowel balance](../examples/sdk/offline-singing/open-mid-balance.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and three profiles. Listening pending.
+
+2026-12-21 · 784dee1d3 · [Stepped vowel balance](../examples/sdk/offline-singing/mid-vowel-step.md#en) Windows CPython 3.12.14, two voices, 76 excerpts and two vowels. Listening pending.
+
+2026-12-21 · 0750b31bb · [Curved vowel balance](../examples/sdk/offline-singing/mid-vowel-curve.md#en) Windows CPython 3.12.14, two voices, 64 excerpts and two vowels. Listening pending.
+
+2026-12-21 · 49b73a6a6 · [Sustained vowel balance](../examples/sdk/offline-singing/mid-vowel-balance.md#en) Windows CPython 3.12.14, two voices, 64 excerpts and two vowels. Listening pending.
+
+2026-12-21 · aa65709db · [High pre-note /n/](../examples/sdk/offline-singing/high-rest-n.md#en) Windows CPython 3.12.14, two voices, 48 excerpts and two vowels. Listening pending.
+
+2026-12-21 · edb1232c8 · [Pre-note /n/](../examples/sdk/offline-singing/rest-n-opening.md#en) Windows CPython 3.12.14, two voices, 48 excerpts and two vowels. Listening pending.
+
+2026-12-21 · 8b73240b8 · [Nasal after a rest](../examples/sdk/offline-singing/rest-m-opening.md#en) Windows CPython 3.12.14, two voices, 48 excerpts and two vowels. Listening pending.
+
+2026-12-21 · 37dac9450 · [Vowel after a rest](../examples/sdk/offline-singing/rest-air-span.md#en) Windows CPython 3.12.14, two voices, 40 excerpts and two vowels. Listening pending.
+
+2026-12-21 · 937a66398 · [Vowel before silence](../examples/sdk/offline-singing/vowel-rest-edge.md#en) Windows CPython 3.12.14, two voices, 48 excerpts and two vowels. Listening pending.
+
+2026-12-21 · b03501db8 · [High vowel recovery](../examples/sdk/offline-singing/high-mid-recovery.md#en) Windows CPython 3.12.14, two voices, 8 resumes and two vowels. Listening pending.
+
+2026-12-21 · ac8700deb · [Held vowel slide peaks](../examples/sdk/offline-singing/held-slide-crest.md#en) Windows CPython 3.12.14, two voices, 8 resumes and two vowels. Listening pending.
+
+2026-12-21 · 4d3747c6d · [Held vowel slide level](../examples/sdk/offline-singing/held-slide-level.md#en) Windows CPython 3.12.14, two voices, 4 resumes and lower reuse. Listening pending.
+
+2026-12-21 · 4c74b15bc · [Wide held vowel slides](../examples/sdk/offline-singing/wide-held-slide.md#en) Windows CPython 3.12.14, two voices, 4 resumes and lower reuse. Listening pending.
+
+2026-12-21 · c664eaa4c · [Held vibrato across note splits](../examples/sdk/offline-singing/held-vibrato-ramp.md#en) Windows CPython 3.12.14, two voices, 8 resumes and lower reuse. Listening pending.
+
+2026-12-21 · 8fa20f69f · [Nucleus vibrato across tempo edits](../examples/sdk/offline-singing/nucleus-vibrato.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and partial edit equality. Listening pending.
+
+2026-12-21 · 53f552f8f · [Rapid vowel decay after descending tap](../examples/sdk/offline-singing/tap-fall-decay.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and partial edit equality. Listening pending.
+
+2026-12-21 · efa03a9e8 · [Vowel after descending tap](../examples/sdk/offline-singing/tap-fall.md#en) Windows CPython 3.12.14, two voices, 12 excerpts and partial edit equality. Listening pending.
+
+2026-12-21 · 3b40620f9 · [Octave-crossing tap](../examples/sdk/offline-singing/wide-tap-slide.md#en) Windows CPython 3.12.14, two voices, 10 excerpts and partial edit equality. Listening pending.
+
+2026-12-21 · e1b9294e7 · [Short tap pitch](../examples/sdk/offline-singing/full-tap-slide.md#en) Windows CPython 3.12.14, two voices, 10 excerpts and partial edit equality. Listening pending.
+
+2026-12-21 · 8c5e3a5bc · [Brief voiced tap](../examples/sdk/offline-singing/brief-tap-bridge.md#en) Windows CPython 3.12.14, two lower routes, 10 excerpts and partial edit equality. Listening pending.
+
+2026-12-21 · 960273b9a · [Short and sustained /si/](../examples/sdk/offline-singing/fast-si.md#en) Windows CPython 3.12.14 sientry/2, two lead singers, 101 lengths, partial edit and 24 prior WAVs matched. Listening pending.
+
+2026-12-21 · 60f181f79 · [Vowel attacks after /s/](../examples/sdk/offline-singing/s-vowel-crest.md#en) Windows CPython 3.12.14, two lead singers, 8 excerpts and partial edit equality. Listening pending.
+
+2026-12-21 · 56e06d762 · [High /e/ with pitch lanes](../examples/sdk/offline-singing/upper-rest-e.md#en) Windows CPython 3.12.14 upperreste/3. Vowel-end automation, two lead singers, 4488 windows, partial edit WAV equality. Listening pending.
+
 2026-12-21 - 8577de77f - [Pitch reselection](../tools/audio_editing.md#reselect) - Python preview, 52 selections and 156 exact baseline WAVs. One Node reopen. No DAW or listening claim.
 2026-12-21 · af4a51d8d · [Offline audition](../examples/sdk/offline-singing/audition-duet.md#en) Windows x64 Python + Node timing probe, C++ verified playback, full render then slice. No SDK API change.
 
@@ -4283,3 +4526,11 @@ Windows 11 x64, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 frames. Three co
 ### [Keys stopped long-gap recovery](../examples/sdk/keys-recovery/README.md#long-gap)
 
 Windows 11 x64 reference host, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 frames. The suspended control thread replays up to four bounded chunks on a private player. Ten offline cases and rollback checks passed. All 24 silent WASAPI trials matched the saved stereo source. Eight recoveries exceeded 10 ms. The SDK and running refill limit remain unchanged.
+
+### [Keys C ABI 1](../sdk/instrument-dsp/c-api/README.md)
+
+Independent source candidate 0.27.0-rc.1, existing KeysState identity 0.26.0-rc.1. Six exported C functions, stereo planar output, block-relative MIDI. MSVC 2022 Windows 11 x64 isolated C11 host. Offline exact replay and two silent WASAPI runs passed sample comparison. One of 300 480-frame submissions exceeded 10 ms. External DAWs and other platforms remain unverified.
+
+### [Keys continuous C11 consumer](../examples/sdk/keys-c-host/README.md)
+
+Windows 11 x64, instrument-dsp 0.27.0-rc.1 C ABI 1. The reference host slices variable requests into at most 512 frames and rejects invalid event density before processing. Two 18-second silent WASAPI runs matched an offline control at 48 kHz. One of 1794 live 480-frame renders exceeded 10 ms. None of 897 live 960-frame renders exceeded 20 ms. The installed DLL and exported ABI are unchanged.

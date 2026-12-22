@@ -1,6 +1,8 @@
-# Keys 0.26.0-rc.1 · Play a two-part keyboard arrangement
+# Keys 0.27.0-rc.1 · Play a two-part keyboard arrangement
 
 [English](START.en.md) · [日本語](START.ja.md) · [Español](START.es.md) · [简体中文](START.zh.md)
+
+[C ABI 1 · Build the DLL and process stereo blocks from C](c-api/README.md#en) · [ostf_keys_process](c-api/ostf_keys.h)
 
 Machine-assisted · [日本語 API](README.md) · [C++17](demo.cpp) · [MIT](LICENSE)
 

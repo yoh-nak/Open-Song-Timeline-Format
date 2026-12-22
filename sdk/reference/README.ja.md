@@ -8,6 +8,16 @@
 
 [機能別API構成とSDK 1.0への移行案](../../docs/read/ja/sdk/API_ARCHITECTURE.ja.md)
 
+<a id="lite-stable-scope"></a>
+
+## OSTF Liteの安定範囲
+
+SDK 1.0の安定契約は、TypeScript・JavaScript・PythonでのLite 1.0.0からCore 5.4.0への展開と、仕様で定めた範囲のCore・OSTFPからLiteへの変換を対象とします。内容がLite形式なら、旧拡張子 `.ostfl.json` のファイルも原本のバイト列を保持して展開します。Core 6.0への移行は別工程です。
+
+保存前に結果を確認できます。`complete` は省略なしの候補、`partial` は明示的に許可した項目を省いた候補、`rejected` は候補なしの診断です。楽曲データはSDK間で比較でき、出力バイト列は各SDKのレポートで照合できます。
+
+[展開契約](../API_REFERENCE.md#lite-expansion) · [Coreの変換結果](../API_REFERENCE.md#core-to-lite-result) · [OSTFPの変換結果](../API_REFERENCE.md#ostfp-to-lite-result)
+
 ## プログラミング言語別
 
 | 言語 | 収録範囲 |

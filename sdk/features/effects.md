@@ -22,11 +22,11 @@ Adjust level and tone or add reverb to a recording.
 <a id="keys"></a>
 ## Keys DSP
 
-Recreate audio from saved instrument state and MIDI to compare playback after a delay.
+Play a two-part keyboard from a C host with block-relative MIDI and saved state.
 
 | Current support | Usage and evidence |
 |---|---|
-| 0.26.0-rc.1 · Windows 11 x64, 48 kHz, 480 frames. Normal recovery up to 8192 frames. With playback stopped, replay up to 32768 frames and retain the original player on failure. All 24 silent WASAPI refills matched. Eight recoveries exceeded 10 ms. Audible output and DAWs unverified. | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch) |
+| 0.27.0-rc.1 · C ABI 1, Windows 11 x64, 48 kHz. C11 host splits 1–4096 frames into calls up to 512. Exact 864000-frame stereo replay. Silent WASAPI over budget at 480 frames 1/1794, at 960 frames 0/897. No DAW guarantee. | [C11 host](../../examples/sdk/keys-c-host/README.md#en) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#en) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay
@@ -35,7 +35,7 @@ Vary the dry/wet mix while echoes alternate between channels.
 
 | Current support | Usage and evidence |
 |---|---|
-| rc.5 · Offline stereo example on Windows x64, 44.1/48 kHz. Dry/Wet ramps preserve feedback. No DAW timing guarantee. | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) |
+| rc.5 C ABI 1 · Windows x64, offline 44.1/48 kHz. Muted WASAPI 48 kHz MMCSS Audio, 30 s, 810000 wet events across 3000 packets. No overruns observed. Prior misses without MMCSS. No DAW guarantee. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) |
 
 <a id="feedback"></a>
 ## Feedback

@@ -22,11 +22,11 @@ Ajusta el nivel y el timbre o añade reverberación a una grabación.
 <a id="keys"></a>
 ## Keys DSP
 
-Recrea audio a partir del estado guardado y MIDI para comparar la reproducción tras un retraso.
+Toque dos partes desde C con el estado guardado y posiciones MIDI relativas al bloque.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| 0.26.0-rc.1 · Windows 11 x64, 48 kHz, 480 fotogramas. Recuperación normal hasta 8192 fotogramas y hasta 32768 con reproducción detenida, conservando el estado si falla. Coincidieron las 24 recargas WASAPI silenciosas. Ocho recuperaciones superaron 10 ms. Salida audible y DAW sin verificar. | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch) |
+| 0.27.0-rc.1 · C ABI 1, Windows 11 x64, 48 kHz. El host C11 divide 1–4096 fotogramas en tramos de hasta 512. Coincidieron 864000 fotogramas estéreo. Excesos en WASAPI silencioso de 480 y 960 fotogramas, 1/1794 y 0/897. Sin validar en DAW. | [C11 host](../../examples/sdk/keys-c-host/README.md#es) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#es) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay
@@ -35,7 +35,7 @@ Cambia la mezcla entre señal original y ecos alternos.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| rc.5 · Ejemplo estéreo sin conexión en Windows x64 a 44,1/48 kHz. Dry/Wet conserva la realimentación. Sin garantía de plazos en DAW. | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) |
+| rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz con MMCSS Audio, 30 s, 810000 eventos en 3000 paquetes sin excesos. Hubo excesos sin MMCSS. Sin garantía en DAW. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) |
 
 <a id="feedback"></a>
 ## Feedback

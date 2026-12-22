@@ -28,53 +28,53 @@
   "keys": {
     "en": {
       "name": "Keys DSP",
-      "purpose": "Recreate audio from saved instrument state and MIDI to compare playback after a delay.",
-      "status": "0.26.0-rc.1 · Windows 11 x64, 48 kHz, 480 frames. Normal recovery up to 8192 frames. With playback stopped, replay up to 32768 frames and retain the original player on failure. All 24 silent WASAPI refills matched. Eight recoveries exceeded 10 ms. Audible output and DAWs unverified.",
-      "links": "[C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch)"
+      "purpose": "Play a two-part keyboard from a C host with block-relative MIDI and saved state.",
+      "status": "0.27.0-rc.1 · C ABI 1, Windows 11 x64, 48 kHz. C11 host splits 1–4096 frames into calls up to 512. Exact 864000-frame stereo replay. Silent WASAPI over budget at 480 frames 1/1794, at 960 frames 0/897. No DAW guarantee.",
+      "links": "[C11 host](../../examples/sdk/keys-c-host/README.md#en) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#en) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap)"
     },
     "ja": {
       "name": "Keys DSP",
-      "purpose": "保存した音源の状態とMIDIから音声を再現し、再生が遅れた箇所を比較します。",
-      "status": "0.26.0-rc.1 · Windows 11 x64、48 kHz、480フレーム。通常の復帰は8192フレームまで。停止中は最大32768フレームを処理し、途中で失敗した場合は元の音源を保持。無音WASAPIで24回すべての再充填元が一致。復帰だけで10 ms超は8回。出音とDAW適合は未確認。",
-      "links": "[C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch)"
+      "purpose": "Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵盤音源を鳴らします。",
+      "status": "0.27.0-rc.1 · C ABI 1、Windows 11 x64、48 kHz。C11ホストで1〜4096フレームを最大512ずつ処理。864000ステレオフレームが一致。無音WASAPIの処理時間超過は480で1/1794、960で0/897。DAW未検証。",
+      "links": "[C11 host](../../examples/sdk/keys-c-host/README.md#ja) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#ja) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap)"
     },
     "es": {
       "name": "Keys DSP",
-      "purpose": "Recrea audio a partir del estado guardado y MIDI para comparar la reproducción tras un retraso.",
-      "status": "0.26.0-rc.1 · Windows 11 x64, 48 kHz, 480 fotogramas. Recuperación normal hasta 8192 fotogramas y hasta 32768 con reproducción detenida, conservando el estado si falla. Coincidieron las 24 recargas WASAPI silenciosas. Ocho recuperaciones superaron 10 ms. Salida audible y DAW sin verificar.",
-      "links": "[C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch)"
+      "purpose": "Toque dos partes desde C con el estado guardado y posiciones MIDI relativas al bloque.",
+      "status": "0.27.0-rc.1 · C ABI 1, Windows 11 x64, 48 kHz. El host C11 divide 1–4096 fotogramas en tramos de hasta 512. Coincidieron 864000 fotogramas estéreo. Excesos en WASAPI silencioso de 480 y 960 fotogramas, 1/1794 y 0/897. Sin validar en DAW.",
+      "links": "[C11 host](../../examples/sdk/keys-c-host/README.md#es) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#es) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap)"
     },
     "zh": {
       "name": "Keys DSP",
-      "purpose": "根据保存的音源状态和 MIDI 重建音频，比较播放延迟处的声音。",
-      "status": "0.26.0-rc.1 · Windows 11 x64，48 kHz，480 帧。常规恢复最多 8192 帧，停止播放后最多 32768 帧，失败时保留原始状态。24 次静音 WASAPI 填充源帧均一致。恢复有 8 次超过 10 毫秒。未验证实际出声和 DAW 兼容性。",
-      "links": "[C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch)"
+      "purpose": "从 C 宿主传入保存状态和块内 MIDI 事件，演奏双声部键盘音源。",
+      "status": "0.27.0-rc.1 · C ABI 1，Windows 11 x64，48 kHz。C11 宿主将 1–4096 帧分成每段最多 512 帧。864000 个立体声帧一致。静音 WASAPI 480 帧超时 1/1794，960 帧超时 0/897。未验证 DAW。",
+      "links": "[C11 host](../../examples/sdk/keys-c-host/README.md#zh) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#zh) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap)"
     }
   },
   "delay": {
     "en": {
       "name": "Ping Pong Delay",
       "purpose": "Vary the dry/wet mix while echoes alternate between channels.",
-      "status": "rc.5 · Offline stereo example on Windows x64, 44.1/48 kHz. Dry/Wet ramps preserve feedback. No DAW timing guarantee.",
-      "links": "[ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en)"
+      "status": "rc.5 C ABI 1 · Windows x64, offline 44.1/48 kHz. Muted WASAPI 48 kHz MMCSS Audio, 30 s, 810000 wet events across 3000 packets. No overruns observed. Prior misses without MMCSS. No DAW guarantee.",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv)"
     },
     "ja": {
       "name": "Ping Pong Delay",
       "purpose": "左右交互に鳴る反復音と原音の混合比を変えます。",
-      "status": "rc.5 · Windows x64のステレオ実装例。44.1/48 kHzでDry/Wet変更中の反復音をオフライン検証。実DAWの処理期限は未検証。",
-      "links": "[ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja)"
+      "status": "rc.5 C ABI 1 · Windows x64、オフライン44.1/48 kHz。消音WASAPI 48 kHz、MMCSS Audioで30秒、3000パケットにWet変更81万件。超過0回。通常優先度で過去に超過あり。実DAW未検証。",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv)"
     },
     "es": {
       "name": "Ping Pong Delay",
       "purpose": "Cambia la mezcla entre señal original y ecos alternos.",
-      "status": "rc.5 · Ejemplo estéreo sin conexión en Windows x64 a 44,1/48 kHz. Dry/Wet conserva la realimentación. Sin garantía de plazos en DAW.",
-      "links": "[ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es)"
+      "status": "rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz con MMCSS Audio, 30 s, 810000 eventos en 3000 paquetes sin excesos. Hubo excesos sin MMCSS. Sin garantía en DAW.",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv)"
     },
     "zh": {
       "name": "Ping Pong Delay",
       "purpose": "调整原声与左右交替回声的混合比例。",
-      "status": "rc.5 · Windows x64 立体声示例。44.1/48 kHz 离线验证 Dry/Wet 变化期间的反馈。未验证 DAW 时限。",
-      "links": "[ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh)"
+      "status": "rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，MMCSS Audio，30 秒内 3000 包共 81 万次湿声变化，未超时。普通调度曾超时。未验证 DAW。",
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv)"
     }
   },
   "feedback": {

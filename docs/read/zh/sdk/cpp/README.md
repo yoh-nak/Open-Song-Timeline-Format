@@ -1,13 +1,23 @@
 <a id="c-sdk-development-preview"></a>
-# C++ SDK 开发预览版
+# C++ SDK
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/cpp/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/cpp/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/cpp/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](README.md)
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../sdk/cpp/README.md)
 
+<a id="ostfp-stable-reading"></a>
+
+## OSTFP 读取的稳定范围
+
+源码稳定契约覆盖 OSTFP 1.4.0／Core 5.4.0 和 OSTFP 2.0.0／Core 6.0.0 的有界读取，支持使用 ASCII 路径和受支持的无压缩或 Deflate 成员的 ZIP32。编辑、播放、ZIP64 和其余接口有各自的范围。
+
+内存输入用 `inspectOstfpReadOnly`，宿主流用 `readOstfpReadOnly`。受支持的工程包返回经验证的乐曲概要。由宿主处理的版本组合仅返回声明的版本和空概要。请使用选定的 SDK 重新编译。
+
+[兼容性契约](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
 
-C++17 预览版可在原生应用中显示项目的曲名和轨道，也可在宿主中发现兼容的 VST3 工具。
+
+C++17 SDK 可在原生应用中显示项目的曲名和轨道，也可在宿主中发现兼容的 VST3 工具。
 
 [按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../../../OVERVIEW.zh.md#choose-sdk)
 

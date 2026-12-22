@@ -1,0 +1,4 @@
+hz,capacity,start,frames,calls,min_n,max_n,peak_dsp_us,peak_service_us,block_overruns,empty_queue,padding_overruns
+48000,1440,0,96000,197,480,960,87.500,228.600,0,0,0
+48000,1440,48000,48000,100,480,480,49.900,72.100,0,0,0
+48000,1440,6000,90000,185,240,960,145.500,2003.900,0,0,0

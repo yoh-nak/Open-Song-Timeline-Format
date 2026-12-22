@@ -1,4 +1,1110 @@
 {
+  "portableDspDensePackets": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "dd55cee82179f2e08ffc72954bd467ee8eb883d7",
+    "source": "examples/sdk/effects-host/C-INSERT.md",
+    "dependency": "Installed Portable DSP 2026.12.20-rc.5 C ABI 1 DLL",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6. Three CTests and four Python trace tests. Offline 44.1/48 kHz. Muted WASAPI MMCSS Audio 48 kHz for 30 s, 3000 packets of 480 frames, 810000 wet events, all stereo samples matched. Peak DSP 232 us, max service gap 10956.7 us, minimum estimated queue margin 19765.5 us. No observed overruns or empty queues. Clang -O2 static audit 9 definitions, 3 negative controls. Four-language catalog checks and 3 tests passed.",
+    "limits": "Reference host only. Fixed feedback, planar stereo. Shared engine minimum and default both 480 frames. No native 64-frame device trial. Static call audit does not instrument the loaded DLL. No real DAW, audible output, drain or hard deadline claim. No SDK export or release changes.",
+    "next": "ctest --test-dir build --output-on-failure then exercise transport discontinuities and restart with dense automation on the device."
+  },
+  "portableDspShortPackets": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "eb1da01754eee2eeed59f9a497cffd1cea7493f0",
+    "source": "examples/sdk/effects-host/C-INSERT.md",
+    "dependency": "Installed Portable DSP 2026.12.20-rc.5 C ABI 1 DLL",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6. Three CTests, two Python packet checks. Offline 44.1/48 kHz. Muted WASAPI MMCSS Audio 48 kHz, 488 C99 split packets plus 7800 timed host slices up to 64 frames, no observed overruns or empty queues. Minimum estimated positive-padding margin 11952.1 us. Clang -O2 static audit 9 definitions, 3 negative controls. Four-language catalog checks and 3 tests passed.",
+    "limits": "Reference host only. Fixed feedback, planar stereo. Shared engine minimum and default both 480 frames. No native 64-frame device trial. Static call audit does not instrument the loaded DLL. No real DAW, audible output, drain or hard deadline claim. No SDK export or release changes.",
+    "next": "ctest --test-dir build --output-on-failure then stress sustained packet splitting with dense automation and record service gaps."
+  },
+  "portableDspPlanarInsert": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "26ec773e77061514e65d2a731b6d23253278c464",
+    "source": "examples/sdk/effects-host/C-INSERT.md",
+    "dependency": "Installed Portable DSP 2026.12.20-rc.5 C ABI 1 DLL",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6. All three CTest cases passed at 44.1/48 kHz including mixed layouts, overlap rejection and stopped seeks. Muted WASAPI 48 kHz: interleaved 485 calls, zero overruns or empty queues. Planar default 940 calls, 1 overrun and 13 empty queues. Planar MMCSS Audio 976 calls, zero overruns or empty queues. Clang -O2 direct-call audit of both entry points, 8 definitions, 3 negative controls. Four-language catalog checks and 3 tests passed.",
+    "limits": "Reference host only. Fixed feedback, stereo only. Both layouts require planar symbols. Short trials do not establish causation. Static call audit does not instrument the loaded DLL. No real DAW, audible output, drain or hard deadline claim. No SDK export or release changes.",
+    "next": "ctest --test-dir build --output-on-failure then measure per-block scheduling and queue headroom for planar output."
+  },
+  "portableDspCInsert": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "1c269fde57d12692a814febed54b5dce21b065e9",
+    "source": "examples/sdk/effects-host/C-INSERT.md",
+    "dependency": "Installed Portable DSP 2026.12.20-rc.5 C ABI 1 DLL",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6. Both CTest cases passed. Offline 44.1/48 kHz. Muted WASAPI 48 kHz stereo, 482 direct and 488 CMake submissions, 240-960 frames. Wet automation and stopped seek PCM matched. No observed block overruns, empty queues or padding overruns. Clang -O2 direct-call audit of ping_process, 6 definitions, 3 negative controls. Four-language catalog checks and 3 tests passed.",
+    "limits": "Reference host only. Fixed feedback, interleaved stereo. Static call audit does not instrument the loaded DLL. No real DAW, audible output, drain or hard deadline claim. No SDK export or release changes.",
+    "next": "ctest --test-dir build --output-on-failure then verify planar host buffers against the same stereo reference."
+  },
+  "singingMorningGates": {
+    "branch": "develop",
+    "verifiedSource": "5bfc4dd553d3505c785d632b5949c55cf40cbcf2",
+    "scope": "examples/sdk/offline-singing/inspect_morning_gates.py, check_morning_pitch.py, morning-timing.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. 30 ms mean absolute midpoint deviations at 34 gates in cents, raw 10.23, processed 10.04, 136 sine controls 0.57. 14 increased. Four matched stem excerpts. Window dependent.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-morning-gates-example.zip SHA-256 194c3e2c9db9699c003ae9deee9cf6fca5c0cc85bb0a7ba103aa7fd2a697b467",
+    "next": "Probe the gain envelope through the /a/ to /i/ transition at frame 194400."
+  },
+  "singingMorningMinimum": {
+    "branch": "develop",
+    "verifiedSource": "6b8328d9416225b02373fb9c74bccf058a41bef0",
+    "scope": "examples/sdk/offline-singing/morning_timing.py, morning_pitch.py, check_morning_timing.py, morning-timing.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. --minimum lengthened 14 of 34 transitions. All four semitone widths decreased, mean 33.35 to 21.78 cents. Eight widths increased overall. Mean absolute midpoint error 10.14 to 10.04 cents, 14 increased. Default regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-morning-minimum-example.zip SHA-256 ab2e8ddd34276c1fc4d7784330c6ad5b30ba01382638be9281453bae7b296d2e",
+    "next": "Measure the two stems separately at the largest gate errors with check_morning_timing.py."
+  },
+  "singingMorningTiming": {
+    "branch": "develop",
+    "verifiedSource": "ac6993e610e6bd72f3562026acaf6814ec4ac453",
+    "scope": "examples/sdk/offline-singing/morning_timing.py, morning_pitch.py, check_morning_timing.py, morning-timing.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. 34 transitions. Four semitone descent width 253.20 to 189.37 cents across +/-15 ms. Five widths increased. Mean absolute midpoint error 11.15 to 10.14 cents, 11 increased. Original and existing curves retained.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-morning-timing-example.zip SHA-256 3924f6e6fe3bdedd9e2f169c7ab3ad5155daee8735f066dc0f187ed10ef1ebf4",
+    "next": "Compare a minimum transition time for small intervals with morning_timing.py."
+  },
+  "singingMorningPitch": {
+    "branch": "develop",
+    "verifiedSource": "995fab6b1aee4a5c94ecc5ee9ff6daefdaf3886e",
+    "scope": "examples/sdk/offline-singing/morning_pitch.py, morning_arc.py, check_morning_pitch.py, morning-pitch.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. 34 narrower changes across +/-15 ms. Rising mean 219.00 to 113.87 cents, falling 230.12 to 122.21. 4 uncertain baseline gates excluded from midpoint only. 8 of 30 midpoint deviations increased. Original and existing curves retained.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-morning-pitch-example.zip SHA-256 b9daafb1f73cecf6aacdcc35f150ae6d4c9284bbb882e500b75c58e1b6ebe4d3",
+    "next": "Check midpoint deviations and phrase balance on varied intervals and timings."
+  },
+  "singingMorningArc": {
+    "branch": "develop",
+    "verifiedSource": "92f76388be8e93078d941eabddb75c983a340b62",
+    "scope": "examples/sdk/offline-singing/morning_arc.py, blue_morning.py, check_morning_arc.py, morning-arc.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. Mean absolute 30 ms RMS step fell from 1.508 to 0.572 dB on 40 stem joins and 0.924 to 0.317 on 20 mix joins. Three increases on stems 70-100 ms away. Autocorrelation pitch estimate difference below 0.01 cent at 60 vowel centers.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-morning-arc-example.zip SHA-256 aa84890fbe7fa8c956a74dc5578471ab029908c9390eff0b35be5f8981e68088",
+    "next": "Check wider transition windows and phrase emphasis on other melodic contours."
+  },
+  "singingBlueMorning": {
+    "branch": "develop",
+    "verifiedSource": "10284a72c03182f1704c96f297830f970b32fbda",
+    "scope": "examples/sdk/offline-singing/blue_morning.py, varied_s.py, check_blue_morning.py, blue-morning.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Manual Japanese IPA, compact fallback. Both resumed pairs matched full renders. All four raw mix rest jumps reduced from 2072-9439 to zero. Pitch estimate change under 1.14 cents in first 60 ms of each fade.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-blue-morning-example.zip SHA-256 727712699b6446e5d0347f482914ea4e3839729c025bda56b0990d447f381ce4",
+    "next": "Check linked vowel transitions and phrase stress in the Japanese duet."
+  },
+  "singingVariedLengths": {
+    "branch": "develop",
+    "verifiedSource": "fb1104bdd72d031eddbbe68f3c08f1004255104e",
+    "scope": "examples/sdk/offline-singing/varied_s.py, upper_s.py, check_varied_s.py, varied-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 8 resumed pairs matched full PCM. 24 reference WAVs matched d8521508946c822000a1e651bc849c82ff4eb9be. 9 changed phones across 6 mixes at 12.5, 18.75 and 25 ms. Outside PCM and 6.25 ms preserved.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-varied-s-example.zip SHA-256 eba7d38d510a7a234ffb7266ba1adc57019700d8f98581507e49f5f1fa9cba3c",
+    "next": "Compare consonant-to-vowel articulation in a longer melodic line with rests."
+  },
+  "singingUpperBand": {
+    "branch": "develop",
+    "verifiedSource": "bc7989e62abf871eca8422cb4d88d250970a9b35",
+    "scope": "examples/sdk/offline-singing/upper_s.py, dual_s.py, check_upper_s.py, upper-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 resumed pairs matched full PCM. Held-out MIDI 62 and 74, 13 of 21 phones adjusted. Mean 10-14 kHz drift 0.0776 to 0.0099 dB. Prior inputs 15 of 21, 0.0959 to 0.0095 dB. Held-out WAV 5-9 kHz drift rose in 11 cases by up to 0.0051 dB.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-upper-s-example.zip SHA-256 251b9696711ad7d8ae815915efb9055090710a2f583b8e161c3785032298d3ff",
+    "next": "Check longer consonants and compare matched phrase excerpts for perceptual evaluation."
+  },
+  "singingDualBand": {
+    "branch": "develop",
+    "verifiedSource": "0b01e3b3cd8d72818b8f307e48da4ea6a8a952ed",
+    "scope": "examples/sdk/offline-singing/dual_s.py, band_s.py, measure_band_s.py, check_dual_s.py, dual-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 8 resumed pairs matched full PCM. 3 of 21 boosted consonants changed. Their maximum 5-9 kHz drift fell from 0.540 to 0.182 dB. All three also improved at 4-10 kHz. One 10-14 kHz drift rose from 0.123 to 0.149 dB. Same tuning and verification inputs.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-dual-s-example.zip SHA-256 42123ea70cbc3f611192e7c408d8b9252e5898c0a1d177c768e5e83acd8afabb",
+    "next": "Check unseen vowel orders and avoid upper band drift on other inputs."
+  },
+  "singingFricativeBalance": {
+    "branch": "develop",
+    "verifiedSource": "9d454c3b8f386607f02441a08b6888eb52796b83",
+    "scope": "examples/sdk/offline-singing/band_s.py, short_s.py, measure_band_s.py, check_band_s.py, band-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 resumed pairs matched full PCM. All 33 corrected phones chose 40 frames. Mean absolute relative 4-10 kHz drift 0.219 to 0.126 dB on 21 new phones and 0.173 to 0.094 on 12 earlier phones. Separate 5-9 kHz WAV DFT improved 18 and worsened 3, max 0.467 to 0.540 dB.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-band-s-example.zip SHA-256 d7c3dbde3baa3e7eaf2ec2e9a947256f602ba6e7614a24fd05752d1672ce623a",
+    "next": "Investigate the three 5-9 kHz regressions without changing vowel samples."
+  },
+  "singingShortConsonantSupport": {
+    "branch": "develop",
+    "verifiedSource": "f6acb6d538801d96fde9b0a42849f3aaf4eef00b",
+    "scope": "examples/sdk/offline-singing/short_s.py, chain_s.py, check_short_s.py, short-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 8 resumed pairs matched full PCM, 24 mixes. 12 corrected 6.25 or 12.5 ms consonants measured 3 dB below per-syllable processing within 0.001 dB. Samples changed outside consonants vs joined before normalization fell from 11106 to zero. Peak boost 2.970 dB. Silence and s16 probes passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-short-s-example.zip SHA-256 26b39f5fb2c549da34c17021311d2f59d143355fd13457491df7bf1de49df9e0",
+    "next": "Compare consonant energy and spectral balance at additional pitches and vowel transitions."
+  },
+  "singingChainSupport": {
+    "branch": "develop",
+    "verifiedSource": "c5375d3f6e659515cb08746fab94cc1a2d0ae86d",
+    "scope": "examples/sdk/offline-singing/chain_s.py, joined_s.py, check_chain_s.py, chain-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 8 resumed pairs matched full PCM. Of 24 mixes, 16 unchanged. 12 of 18 connected transitions corrected. Mix RMS loss vs per-syllable processing fell from 3.175-5.392 to 3.000 dB. Isolated lead over backing 26.392-34.375 dB in 4-10 kHz. Silence, gain cap and s16 peak probes passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-chain-s-example.zip SHA-256 019baaa754bb212fc0333a91b6fabd164a9e163413633145e5b5a6fdc57b8644",
+    "next": "Measure vowel-to-consonant edges and shorter consonants with changing note stress."
+  },
+  "singingConnectedAttenuation": {
+    "branch": "develop",
+    "verifiedSource": "8b8399c7581bd516a2bfd73a29a602510e6bcac6",
+    "scope": "examples/sdk/offline-singing/joined_s.py, weighted_s.py, check_joined_s.py, joined-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 8 resumed pairs matched full PCM. 6 connected /so sa/ mixes without gain rebound on constant probe, 6 skipped and 12 rest controls unchanged. Mix RMS fell by 1.445 to 5.392 dB during /s/. No pre-normalization changes outside [139487,142753). Previous 48 checks passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-joined-s-example.zip SHA-256 3720bc199bcc154e9330f72f92f1651158d3c7783a662fb3b882a5e85a433bc3",
+    "next": "Check consonant masking and loudness on longer chains with varying stress."
+  },
+  "singingWeightedFocus": {
+    "branch": "develop",
+    "verifiedSource": "6c96b5b967092b18b1ea65ce5ee905732bc2b72e",
+    "scope": "examples/sdk/offline-singing/weighted_s.py, focus_s.py, check_weighted_s.py, weighted-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 full and resumed renders matched. Of 48 mixes, 24 earlier or simultaneous and 10 quiet cases retained original PCM. Four intermediate gains, ten full cuts of 6 dB. At -9 dB backing, measured mixed contrast increased 0.193 to 0.723 dB vs fixed at 35-45 ms. Fixed regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-weighted-s-example.zip SHA-256 12d1a9a8dea4ab30a117ce31c033828b003e5925c81db89c57e3f2414450dd38",
+    "next": "Check repeated adjacent syllables and changing backing levels for audible pumping."
+  },
+  "singingStaggeredFocus": {
+    "branch": "develop",
+    "verifiedSource": "bc83784c0badf01783048d0bbe0e0641ab963588",
+    "scope": "examples/sdk/offline-singing/focus_s.py, dynamics_s.py, check_focus_s.py, focus-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. Staggered /so/ mix contrast at 35-45 ms rose from 1.989 to 4.141 dB and 1.042 to 2.578 dB. Later onset stayed at 7 dB. Unnormalized samples outside [136800,140400) unchanged. Full and resumed mixes matched.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-focus-s-example.zip SHA-256 e9a65e5e00bd65b3d1e2e1b6928533e91f2bac2ffd52f6360a92278f4f36bb80",
+    "next": "Compare softer fades and guard coincident syllables at additional offsets."
+  },
+  "singingVowelDynamics": {
+    "localStorage": "Deduplicated 118448984 logical bytes of generated WAV intermediates with SHA-256 matched hard links. Observed free space increased from 0 to 102125568 bytes.",
+    "branch": "develop",
+    "verifiedSource": "48d57ede09e58e79270011bdf07064d9370d5810",
+    "scope": "examples/sdk/offline-singing/dynamics_s.py, shift_s.py, check_dynamics_s.py, dynamics-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 32 MIDI 81 entries across four turns and two velocities. Phase RMS 4.413 to 1.938 and 2.707 to 1.442 degrees. Mean peak deviation 1.782 to 1.386 and 1.662 to 1.363 cents, one worse per velocity. 7 dB contrast at 35-45 ms on stems, 1.042 to 1.989 dB on mixed /so/. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-dynamics-s-example.zip SHA-256 880b76bc87b8331046307a9396bebe28ea9fc797666a5ae12b96e2dfd5d9ff46",
+    "next": "Inspect voice overlap at /so/ and test staggered entries."
+  },
+  "singingLocalShift": {
+    "branch": "develop",
+    "verifiedSource": "ef7b7aadca335db88626185b3bb77c30f08b1533",
+    "scope": "examples/sdk/offline-singing/shift_s.py, high_s.py, peak_sa.py, check_shift_s.py, shift-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 MIDI 81 attacks repeated at 50, 100 and 250 ms. Four improved per duration, 12 unchanged. Max H2-H5 change 0.486 to 0.464 dB over 1441 centers. Phase RMS 1.779 to 1.328 degrees and mean peak deviation 1.741 to 0.747 cents. Full and resumed PCM identical. Sliding regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-shift-s-example.zip SHA-256 bc991453aa26b2d1a2686df9488e12ea23d10eef79ad2ce8745853d261ca0fe3",
+    "next": "Check local time shifts with other pitch shapes and dynamics outside the tuning fixture."
+  },
+  "singingVowelLengths": {
+    "branch": "develop",
+    "verifiedSource": "51d92556ab74708b8e2ba2f29ce156be26bf7e00",
+    "scope": "examples/sdk/offline-singing/length_s.py, high_s.py, check_length_s.py, length-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 48 MIDI 81 entries at 50, 100 and 250 ms. Max H2-H5 change 0.756 to 0.486 dB over 1441 centers. Phase RMS 1.695 to 1.779 degrees and mean peak deviation 1.397 to 1.741 cents. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-length-s-example.zip SHA-256 59a817825bb996af9f16fc89d33edfd6997b8142502a04342117844bcc111944",
+    "next": "Check phase-only shifts against waveform crossfades at the same harmonic limit."
+  },
+  "singingHighHarmonics": {
+    "branch": "develop",
+    "verifiedSource": "79bf3e2a47e0c3b05edc30f1d9921f9a4c31de2c",
+    "scope": "examples/sdk/offline-singing/high_s.py, peak_sa.py, check_high_s.py, high-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 MIDI 81 entries. Phase RMS 3.255 to 1.695 degrees. Mean peak deviation 4.682 to 1.397 cents, 2 worse. Max H2-H5 change 0.498 dB in nine windows. 288 harmonic controls. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-high-s-example.zip SHA-256 d8c3c56adf647bacbec327b2aa78f46207183d39da7bdfaf2204f9c59c7db5db",
+    "next": "Probe spectral changes between analysis windows and with alternate vowel lengths."
+  },
+  "singingSaPeak": {
+    "branch": "develop",
+    "verifiedSource": "8fc856f5a383599eda3b74b9a5802667c76e8de3",
+    "scope": "examples/sdk/offline-singing/peak_sa.py, register_sa.py, check_peak_sa.py, peak-sa.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 4 high sa notes at MIDI 81. Phase RMS 4.304 to 0.459 degrees. Phase-slope mean deviation 4.921 to 0.815 cents, autocorrelation 16.825 to 17.112 cents. 144 sine turns and 48 flat controls. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-peak-sa-example.zip SHA-256 426e9e3d8060fc470c7c14482b3e6088a44c59fcc5c432bc2c1b4172ef389d6a",
+    "next": "Check harmonic-rich controls and high vowel timbre before expanding correction."
+  },
+  "singingSaRegister": {
+    "branch": "develop",
+    "verifiedSource": "44bf2c797001dd3ad902a444e783decd474fd1c0",
+    "scope": "examples/sdk/offline-singing/register_sa.py, check_s_vowels.py, check_register_sa.py, register-sa.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 12 sa entries with only note pitch varied. Adaptive phase RMS 0.374, 0.416 and 4.304 degrees at MIDI 57, 69 and 81. Fixed better at 69. 48 sine controls estimated 38.00 to 39.66 cents for a 55 cent turn. Six matched reels. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-register-sa-example.zip SHA-256 4c9aa8116c086ece3d4d797566068f09acf7242cea743afde7738b1518e3a7a4",
+    "next": "Test a varying-frequency phase estimator on known curves before comparing high-register attacks."
+  },
+  "singingVowelRotations": {
+    "branch": "develop",
+    "verifiedSource": "8c1e6cfef3c16a33641bce1077cc6b5373fc0685",
+    "scope": "examples/sdk/offline-singing/rotate_s.py, s_vowels.py, check_rotate_s.py, rotate-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 64 entries across four vowel rotations. Initial sa phase RMS 0.516 to 0.374 degrees. Overall phase RMS 1.852 to 1.834 degrees, mean pitch deviation 15.567 to 15.800 cents. Phase worse on 6 and pitch worse on 20 vs fixed. Prior syllable regression passed. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rotate-s-example.zip SHA-256 63ab2c72abb015b48897214b2597da53b446b9c7261b694bb70bf7f48183a120",
+    "next": "Isolate pitch from note length and phonetic context by transposing the same syllable."
+  },
+  "singingSVowels": {
+    "branch": "develop",
+    "verifiedSource": "5841c3aa1d18decee353b00e3e22f425b9b19a3b",
+    "scope": "examples/sdk/offline-singing/s_vowels.py, bend_si.py, check_s_vowels.py, s-vowels.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Japanese vowels alternating with Spanish syllables. 16 curved sa se so su entries, 15 blended, 1 lower so restored for level. Phase RMS worsened on all four sa notes. Prior si regression passed. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-s-vowels-example.zip SHA-256 45545002b779325dcf7272366bbd0ebc2f4b33e48e6f74bab1dac1d66c4030fd",
+    "next": "Check whether low-register sa benefits from a less aggressive cycle blend."
+  },
+  "singingOverlappingEnvelope": {
+    "branch": "develop",
+    "verifiedSource": "ef5fea14b2f892d2dcdafc5e7eb49f89fa9aaa42",
+    "scope": "examples/sdk/offline-singing/envelope_si.py, bend_si.py, check_envelope_si.py, contour-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 48 Spanish si turns. Mean absolute deviation in independent RMS windows 1.393% to 0.872%, pitch 5.746 to 5.683 cents, phase 1.050 to 0.917 degrees. Peak pitch deviation increased from 21.88 to 22.14 cents. No gain-only polarity changes. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-contour-si-example.zip SHA-256 8e22a883ae6a5fe09d323706a064ff896c00ad6aeda99b9cd31ef66a51a6471a",
+    "next": "Test onset correction on connected vowels outside the si fixture."
+  },
+  "singingVowelEnvelope": {
+    "branch": "develop",
+    "verifiedSource": "dd8501f8c772d7170aaf6a694c0f68826dd61152",
+    "scope": "examples/sdk/offline-singing/envelope_si.py, bend_si.py, check_envelope_si.py, envelope-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 48 Spanish si turns. Mean absolute onset RMS deviation 6.717% to 0.062% at 10 ms, shifted 5 ms windows 7.543% to 1.501%. Mean pitch and phase deviations rose from 5.599 to 5.746 cents and 1.040 to 1.050 degrees. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-envelope-si-example.zip SHA-256 baaaf3727bbc8bf0511112fdfcf1e7d27b1c945b791ac7be1924344bd8d49e8e",
+    "next": "Compare pitch and phase with and without envelope normalization in the estimator."
+  },
+  "singingResidualPhase": {
+    "branch": "develop",
+    "verifiedSource": "c7e8894a0e947ad50a172fff98221e168c10a55f",
+    "scope": "examples/sdk/offline-singing/residual_si.py, bend_si.py, check_residual_si.py, residual-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 48 Spanish si turns. Phase RMS degrees at 12.5, 25 and held-out 18.75 ms: 1.205 to 0.800, 2.854 to 2.223 and 1.690 to 1.160. 87 of 720 probes worse. Full and resumed PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-residual-si-example.zip SHA-256 8ac81736c841af1bc3fe88523cada5dd6a91f1d0d8b5ab984bc76afb006595cf",
+    "next": "Measure and limit transient gain changes on the held-out entry."
+  },
+  "singingEarlyTurns": {
+    "branch": "develop",
+    "verifiedSource": "ea9bf2023e49489d21ae4c47846348c2a4c4dc6d",
+    "scope": "examples/sdk/offline-singing/turn_si.py, bend_si.py, check_turn_si.py, early-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 32 Spanish si turns at 12.5 and 25 ms. Early center differences 9.43 to 8.60 cents, 48 of 144 worse, window spans peak. Cubic sampling reduced isolated sine errors at 1, 4 and 8 kHz. Early linear vs cubic peak delta 6 s16 units. Full and resumed PCM identical. Linear bend regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-early-si-example.zip SHA-256 0ff94f67e7d3574ef3fe79965700352d76c96700dad84f3b0e2dca39c7bb336d",
+    "next": "Compare phase residuals against a variable pitch reference across turns."
+  },
+  "singingPitchTurns": {
+    "branch": "develop",
+    "verifiedSource": "8382941db25465509daa6f45ed6ec6e9969c77a2",
+    "scope": "examples/sdk/offline-singing/turn_si.py, bend_si.py, check_turn_si.py, turn-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 16 Spanish si turns. Mean absolute error 4.10 to 2.31 cents, max 15.70 to 7.74, 27 of 144 probes worsened. Entry RMS ratio 0.926 to 1.082. Full and resumed PCM identical. Linear bend regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-turn-si-example.zip SHA-256 87b4c533cd83970cad410b066e0bdcfd6ac05ee75257d5e86a3c11c8b6129d14",
+    "next": "Probe onset reversals earlier than 15 ms."
+  },
+  "singingBentSi": {
+    "branch": "develop",
+    "verifiedSource": "b6c20e29a3f7008412e9588d8a1dd40f64f42afd",
+    "scope": "examples/sdk/offline-singing/bend_si.py, settle_si.py, check_bend_si.py, bend-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 12 Spanish si bends, linear cents -60 to +60 and reverse. Direction preserved. Peak error 11.63 to 4.98 cents, 13 of 108 probes worsened. Full and resumed PCM identical. Fixed onset regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-bend-si-example.zip SHA-256 24616d6ff35ae078d506c37f2086bb4183ef4706e2e0d7cc9656b04193d033c1",
+    "next": "Check multi-point pitch shapes and bends with direction changes."
+  },
+  "singingSettledSi": {
+    "branch": "develop",
+    "verifiedSource": "42ba6856e44049c8b9c7a498f0a292bd208a44cd",
+    "scope": "examples/sdk/offline-singing/settle_si.py, check_settle_si.py, settle-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 18 of 20 Spanish si onsets processed. At +12.5 ms peak pitch error fell from 10.54 to 5.03 cents. 5 of 60 windowed probes worsened. First 10 ms RMS change -0.477 to +0.796 dB. Resumed and full PCM identical. Adaptive regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-settle-si-example.zip SHA-256 bbbc0df862354d9d8b739b1a4795b1f2beb7090ce3131edd2ec313458681b995",
+    "next": "Assess early pitch and attack changes across input phase and intentional pitch bends."
+  },
+  "singingAdaptiveSi": {
+    "branch": "develop",
+    "verifiedSource": "00ee662756feecdd8a11fe43250e8b31f2005a52",
+    "scope": "examples/sdk/offline-singing/adaptive_si.py, soft_si.py, check_adaptive_si.py, adaptive-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 20 Spanish si gates. 12.5 ms core gains -2.387 to -2.144 dB, 18.75 ms -8 dB. Constant control step at 1440 frames fell from 950 to zero. Center vowel pitch unchanged. Full and resumed PCM identical. Fixed-mode regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-adaptive-si-example.zip SHA-256 3b023a576a505e26e9025c71835fa5460746fb846bd11d59926542430f3875df",
+    "next": "Check pitch and vowel onset continuity when short and sustained consonants share a phrase."
+  },
+  "singingSoftSi": {
+    "branch": "develop",
+    "verifiedSource": "91aac023d2a77a481e829714ddfb0b0a4df47143",
+    "scope": "examples/sdk/offline-singing/soft_si.py, check_soft_si.py, soft-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 8 Spanish si gates. 100 to 80 BPM. Mix RMS in central 55 ms of s fell 4.947 and 5.318 dB. First mix change 133 or 131 frames before stem change. Center pitch unchanged. Resumed and full PCM identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-soft-si-example.zip SHA-256 109cee445bb80347906ce94baf9f4dac70ba734c0bda9909f8e0f6bba364b13a",
+    "next": "Probe brief and faint consonants and tune the friction level from measured context."
+  },
+  "singingVelocityRefresh": {
+    "branch": "develop",
+    "verifiedSource": "fef398b323f8de71ac3fe3e092dace660c4159d0",
+    "scope": "examples/sdk/offline-singing/refresh_velocity.py, cache_velocity.mjs, check_refresh_velocity.py, refresh-velocity.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Node 24.19.0, velocity 64 to 24. Both casts reused 151200 frames, refreshed 11280 including preceding 480 frames. Exact fresh full PCM after host gains. Sender needs complete target monitor.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-refresh-velocity-example.zip SHA-256 7c6ab554b4cca453115592143bcf82f85baa2746591d3d1fa832e823dc0a90b4",
+    "next": "Check adjacent edits across the tempo boundary and cache reuse for a continuous phrase."
+  },
+  "singingVelocityCache": {
+    "branch": "develop",
+    "verifiedSource": "fa17761b89bab5be5b43d1030cc02b444331fad9",
+    "scope": "examples/sdk/offline-singing/cache_velocity.mjs, check_cache_velocity.py, cache-velocity.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Node 24.19.0 fixed in-memory cache. Stored and replayed overlaps reused 18402 frames per assignment. Full PCM and 33100-frame loop matched. Rejected foreign parent, conflicting samples, gaps and whole PCM mismatch.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-cache-velocity-example.zip SHA-256 8703d04ce8aaee6fc1e2465f0be5aef944f6a222224cf97c89d2ed872bdd2060",
+    "next": "Validate selective reuse of unaffected frames after a velocity edit."
+  },
+  "singingVelocityRanges": {
+    "branch": "develop",
+    "verifiedSource": "0627824e49a897280e32b60c27feb9c5d7a5155a",
+    "scope": "examples/sdk/offline-singing/slice_velocity.py, receive_velocity.mjs, check_slice_velocity.py, slice-velocity.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Node 24.19.0, 19 ranges delivered in reverse per cast and mode, 76 exact PCM slices. Stored and gain replay, single-frame cuts, joins, tempo change and tail. Full regression passed. No voice regeneration.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-slice-velocity-example.zip SHA-256 71771219db6bc1019ee6dfe50ec97670bb7ffd4c7415fa36957df39c8cddd1ea",
+    "next": "Check overlapping DAW requests and parent-aware assembly of cached ranges."
+  },
+  "singingVelocityReceiver": {
+    "branch": "develop",
+    "verifiedSource": "abb4fff5e62b152b661a186cd6b09873dc4c248d",
+    "scope": "examples/sdk/offline-singing/export_velocity.py, receive_velocity.mjs, check_receive_velocity.py, receive-velocity.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Node 24.19.0 isolated stored and replay modes matched 325004 WAV bytes in both assignments. Missing or changed inputs and stale envelope fields rejected. Gain replay only, no voice regeneration or OSTFP extension.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-receive-velocity-example.zip SHA-256 dba34a53eaba0fc95f0c4374ff2fd366b1ec7d5104e2a3d2a0b573fe654414be",
+    "next": "Check replay after partial transfer and range selection across joined vowels."
+  },
+  "singingLegatoVelocity": {
+    "branch": "develop",
+    "verifiedSource": "50a84e58b3d37b3d0c83779214666f17e1d7a3e7",
+    "scope": "examples/sdk/offline-singing/remix_si.py --then, support_si.py, check_legato_velocity.py, legato-velocity.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Six edits, three joins per assignment. Lead gain in 2 ms windows -0.088 to -0.033 dB before, -6.094 to -5.430 dB joined. Engine-free remix matched full renders with same host envelope. Single edit regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-legato-velocity-example.zip SHA-256 3248aa947bda80153345ce06fe57811881ac56229de6d24aa6da5a300347e8ba",
+    "next": "Verify replay of saved envelope choices and stale edit rejection."
+  },
+  "singingVelocityRemix": {
+    "branch": "develop",
+    "verifiedSource": "cfbbd16dfb0526e58722ed094370e291319d09e9",
+    "scope": "examples/sdk/offline-singing/remix_si.py, check_remix_si.py, remix-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Reused trusted stems without subprocesses. Lower velocity 64 to 32, 4736 and 4694 changed frames only in target gate, matched fresh full renders. Rejected stale pitch, phoneme and PCM.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-remix-si-example.zip SHA-256 8ff3afa45b38570cf5317f548e98a08211a402e09869528b2217e890f5efdcf1",
+    "next": "Check compound dynamic edits and gain continuity across consecutive notes."
+  },
+  "singingVelocityPitch": {
+    "branch": "develop",
+    "verifiedSource": "23d0e5f186f4bc915b168effcbf389aaa74cd408",
+    "scope": "examples/sdk/offline-singing/intent_si.py, support_si.py, check_intent_si.py, intent-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Host velocity 48 and 64 produced -6 and -4 dB within 0.001 dB outside ramps. Linear -60 to +60 cents, 12 probes up to 2.02 cents error. Full and partial equal. Prior no-velocity files byte-identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-intent-si-example.zip SHA-256 d78bf373182d525ec42d4d90118a32dc18d5203e27645cbc79e5d8924e01276d",
+    "next": "Test velocity-only edits against changed score bindings and reusable dry stems."
+  },
+  "singingUpperSupport": {
+    "branch": "develop",
+    "verifiedSource": "291cfb195e6ce5d6aef86addd262b919f3bea0c6",
+    "scope": "examples/sdk/offline-singing/support_si.py, check_support_si.py, support-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Eight vowels. MIDI 81 RMS deficit vs preceding vowel 13.351-15.154 to 7.267-7.679 dB. Maximum pitch error 0.61 cents at +15 ms, 0.04 at center. Full and partial matched. Intentional dynamics may be compressed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-support-si-example.zip SHA-256 7eec3535e28390a71b920815126887e5c2f51858778eddb55a44db23d4979596",
+    "next": "Test upper vowel level support with authored dynamic changes and pitch contours."
+  },
+  "singingShortRegisters": {
+    "branch": "develop",
+    "verifiedSource": "2313da68e7c4e6e31165d355d6d8939a24b59a1c",
+    "scope": "examples/sdk/offline-singing/register_si.py, swap_si.py, cross_s.py, check_register_si.py, register-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. 16 short Spanish si gates. Stem boundary RMS 202-432 to 663-1321. Center pitch error up to 0.42 cents, unchanged. High notes still weak. Both backing resumes at 100800 matched full.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-register-si-example.zip SHA-256 450dc9e115643123589b2c3fd963726f81a02d75040fc21e460e04211352f670",
+    "next": "Compare high vowel levels against nearby context without flattening dynamics."
+  },
+  "singingSwappedDuet": {
+    "branch": "develop",
+    "verifiedSource": "78e6eb2261ebac7e6b79b2bfed26c0606dd89a11",
+    "scope": "examples/sdk/offline-singing/swap_si.py, cross_s.py, check_swap_si.py, swap-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two assignments with shared reference code. Compact stem 1 ms boundary RMS 180-458 to 599-856 across 10 transitions. Other 10 bypassed. Both backing resumes at 100800 matched full.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-swap-si-example.zip SHA-256 e1c7d0800a8a85cc900bcc190d4f517e4a30b372e7dcda2bb94f09ecb78b2106",
+    "next": "Check pitch periodicity and short IPA si transitions across note registers."
+  },
+  "singingRoutedDuet": {
+    "branch": "develop",
+    "verifiedSource": "cb2f83e88b6260c9740c7ae6c6eec376fbabbf7e",
+    "scope": "examples/sdk/offline-singing/cross_s.py, paired_mix.py, check_cross_s.py, cross-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. One routed duet, shared reference code, Japanese IPA approximation, Spanish s. Backing resumed at 100800, full match. 12 windows, 4-10 kHz vs stronger stem at mix gain -0.801 to +0.765 dB with local control, -0.022 to +0.503 dB with focused control.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-cross-s-example.zip SHA-256 a143097066edcbab70777365df2c2f72c5280135b9d8fa4da31190d694884e1f",
+    "next": "Reverse the voice routes and measure consonant-to-vowel transitions."
+  },
+  "singingLocalDeess": {
+    "branch": "develop",
+    "verifiedSource": "f9619290641195c1d947febf830ed034bd530bf6",
+    "scope": "examples/sdk/offline-singing/paired_mix.py --local, check_paired_s.py, check_local_deess.py, local-deess.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Four casts, shared friction design. 48 windows of 20 ms, 4-10 kHz relative to strongest stem at mix gain +1.867 to +3.351 dB before, +0.340 to +1.437 dB after. Unchanged outside overlaps. Partial and full identical. 6 kHz amplitude 108..269, largest output peak step 40 to 1.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-local-deess-example.zip SHA-256 8765e25f3ba340cab682fc00525be03017e4385d1648939a6ff3514f8f4f6a0c",
+    "next": "Run paired_mix.py --local with independent friction generators."
+  },
+  "singingPairedS": {
+    "branch": "develop",
+    "verifiedSource": "92c16af82892795e2645aba116e0a6ae5dc1364c",
+    "scope": "examples/sdk/offline-singing/paired_mix.py, paired_s.py, check_paired_s.py, paired-s.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Four casts, shared friction design. 48 windows of 20 ms, 4-10 kHz relative to strongest stem at mix gain +1.867 to +3.351 dB before, -0.085 to +1.474 dB after. Unchanged outside overlaps. Two backing resumes at 100800 matched full.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-paired-s-example.zip SHA-256 4bdbc921b76b3f57b7c80126dede4c66b3fdd55c43bfcc9fc0f5170f7bd69f8c",
+    "next": "Probe independently varied sibilant duration, phase and gain at overlap thresholds."
+  },
+  "singingStaggeredVoices": {
+    "branch": "develop",
+    "verifiedSource": "eecd7a555121eb7641e1d00ba9d77a34c0cc8cc9",
+    "scope": "examples/sdk/offline-singing/connected_mix.py --voice-ends, connected_si.py, staggered_si.py, check_staggered_si.py, staggered-si.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Two backing pitch resumes at 103200, 4 casts matched full, solo intervals and 480-frame tails preserved. 11 of 20 drops smaller, nine within 0.001 dB at 10 ms, 1 ms hop. Equal-length regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-staggered-si-example.zip SHA-256 b90529bf1f6965a9b5f259042f2da3f555547aa715a42851e70851f7f2ee7ce2",
+    "next": "Measure consonant overlap in independently timed lead and backing syllables."
+  },
+  "singingConnectedMix": {
+    "branch": "develop",
+    "verifiedSource": "d936311c8dccc067ad74e1fb4e363034cb5fb1d6",
+    "scope": "examples/sdk/offline-singing/connected_mix.py, check_connected_mix.py, connected-mix.md. Offline reference mixer.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. 4 casts, 20 releases. Mean peak 10 ms drop 4.557 to 4.172 dB with 1 ms hop. Full and partial PCM identical. Rejected five invalid combinations.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-connected-mix-example.zip SHA-256 6ebb5b9766f8a3069e5f41d26a900ecdd8216d5c94a25b68ed204af0b4612350",
+    "next": "Verify connected transitions with unequal vocal timing and offbeat harmony entrances."
+  },
+  "singingConnectedS": {
+    "branch": "develop",
+    "verifiedSource": "bb5a58051583ead9c6348ee12b1562a4b4bfc141",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --connected-s, connected_si.py, check_connected_si.py, check_connected_controls.py, check_connected_context.py, connected-s.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. Ten connected vowel releases, all lead 10 ms drops reduced but five increased in duet. Six unchanged controls. 20 pitch probes max 0.02 cents. Both pitch edits resumed at 136800 with identical PCM, checkpoints and mix to full renders.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-connected-s-example.zip SHA-256 18ba4830ca51bd5bf06db212c266fd7e78430982379d0c87337020d6f9175762",
+    "next": "Investigate mixed-voice cancellation at the five connected release regressions."
+  },
+  "singingPhaseSi": {
+    "branch": "develop",
+    "verifiedSource": "a856c0b848341abbe58515a5b16889b2086a1e01",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --phase-si, check_phase_si.py, check_phase_levels.py, repeat_si_phase.py, check_cycle_si.py, phase-si.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. 264 internal phase probes, mean onset SD 1.837 to 0.919 dB at 4 ms and 1.179 to 0.587 dB for first period, worst adjacent rise regression 0.409 dB. 24 MIDI 60 controls identical. Two external pitch edits and vowel seeks matched full, cycle regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-phase-si-example.zip SHA-256 00dde666fed76d70bd2d16fc95be85788fbae3d5d0d7b8b5e55c570ac48b3cfe",
+    "next": "Check onset variation in connected phrases with changing vowel context and natural incoming state."
+  },
+  "singingCycleSi": {
+    "branch": "develop",
+    "verifiedSource": "5d53744c3d55735e148c755e95590e20b424da18",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --cycle-si, check_cycle_si.py, check_cycle_levels.py, check_cycle_pitch.py, cycle-si.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. 192 isolated gates. Held-out 96 mean peak period rise 2.589 to 1.956 dB, 4 ms worst regression 1.004 dB. Two external pitch resumes and vowel seeks matched full. Equal target pitch matched vowel PCM with shared initial state only.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-cycle-si-example.zip SHA-256 6ba7734dc9e0a310de20c5ca95b9a3d83a7bd015b45ce8f42c4e0f1092f12e11",
+    "next": "Probe first-cycle phase sensitivity and abrupt 4 ms rises across new onset positions."
+  },
+  "singingEaseSi": {
+    "branch": "develop",
+    "verifiedSource": "bf99733867d6b15b9dacbf332ba0855f060de417",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --ease-si, check_ease_si.py, check_si_levels.py, ease-si.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. 164 isolated gates, worst 4 ms RMS rise 17.63 to 10.74 dB. Some MIDI 45/46/48 cases worse by up to approx 0.38 dB. Two pitch resumes and vowel seeks matched full. 28 WAV probes max 0.04 cents.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-ease-si-example.zip SHA-256 10cae92f9beada1e30f22272629aedc21a8bf2e7bd3b6810a718be191978b2c6",
+    "next": "Measure pitch-period-aware onset envelopes for low notes and compare low-register outliers."
+  },
+  "singingJoinSi": {
+    "branch": "develop",
+    "verifiedSource": "72989b0f323dca7726fde2eda9d6bedd38da76e9",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --join-si, check_join_si.py, join-si.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. UTF-8 stdin. Two pitch resumes and two fresh process vowel seeks matched full renders. Six unchanged controls. 1 ms boundary RMS 254 to 844 and 221 to 854. 28 WAV probes max 0.04 cents.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-join-si-example.zip SHA-256 32b472bd82e59770f7d23ada304d6655e96c0086bede1b4c239319cf23be569e",
+    "next": "Check short-window level jumps in the first voiced cycles across additional pitches."
+  },
+  "singingEngineSi": {
+    "branch": "develop",
+    "verifiedSource": "2140a71fecce1985e352646a53b17f67a689b262",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py --soft-si, duet_si.py, check_engine_si.py, check_duet_si.py, engine-si.md. Reference subprocess.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, Python SDK 1.1.27. 50, 75, 125 ms /s/, MIDI 60 and 76. Two pitch resumes matched full PCM, checkpoints and mix. Two boundary edits required full lead renders. 28 WAV probes max 0.04 cents.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-engine-si-example.zip SHA-256 4b9875e6780772c9a4f091b2a595580bd6ebcce178458f8efa06de99824cf26d",
+    "next": "Measure and improve the transition from consonant noise into voiced onset at different pitches."
+  },
+  "singingDuetSi": {
+    "branch": "develop",
+    "verifiedSource": "47e988cdbc5beaa8508ce5cfed0d2f984c5cd5e5",
+    "scope": "examples/sdk/offline-singing/duet_si.py, check_duet_si.py, duet-si.md. Optional reference postprocess only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, two casts sharing one friction source, WAV 6-10 kHz delta -3.953 and -3.950 dB over 20 ms before /i/, full and assembled partial stems identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-duet-si-example.zip SHA-256 75ce1cc9ba2c6181cb7e06811ac5c43c9ed24d545f3db25e4df983dc70345c86",
+    "next": "Verify sibilant transitions across independent pitches, durations and score offsets."
+  },
+  "singingDuetFader": {
+    "branch": "develop",
+    "verifiedSource": "045aab9d446a626f4c198390237216ea610231e1",
+    "scope": "examples/sdk/offline-singing/duet_fader.py, check_duet_fader.py, duet-fader.md. Optional reference postprocess only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, 10 notes across two casts, 20 held-out windows +1.30 to +2.38 dB lead over lower, post-calibration +/-3 dB errors below 0.002 dB, one-frame gate mismatch rejected.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-duet-fader-example.zip SHA-256 731e3b55db2d1a031f9e052dd07b4d4bf6637231b8a05029c004ddc841cbc711",
+    "next": "Compare vowel band energy and consonant audibility around overlapping entrances."
+  },
+  "singingVowelLevel": {
+    "branch": "develop",
+    "verifiedSource": "b386520d94d19c7e28c9a41ccfb1771df81cfb36",
+    "scope": "examples/sdk/offline-singing/duet_vowel_gain.py, check_duet_vowel_gain.py, duet-vowel-gain.md. Optional reference postprocess only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2, 20 vowels. Max within-stem spread 11.031 to 5.515 dB. 208 pitch errors below 0.75 cents. 4 assembled partial stems identical to full after processing.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-duet-vowel-gain-example.zip SHA-256 a6540df99eb773ea5e3951c7e69eb973024707de431203e8e2384ba493af810c",
+    "next": "Check inter-voice masking and preservation of intended dynamic contrasts."
+  },
+  "singingSustainPreview": {
+    "branch": "develop",
+    "verifiedSource": "4222997d5b5c0a9ebc8a1a5c58b07df1caddeaa4",
+    "scope": "examples/sdk/offline-singing/sustain_preview.py, receive_transfer.mjs, check_sustain_receiver.py, check_sustain_preview.py, sustain-preview.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 208 pitch samples across two casts, max 0.741 cents, 4 partial PCM exact. Node 24.19.0 TS SDK 1.1.27 transfer/2 original engine same score 2259499 bytes, 6 selections rejoined 247539 frames, 3000001 bytes rejected.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-sustain-preview-example.zip SHA-256 30e48e294739d85ae35a0088910211b3e98f950e200fab067b9e21a542b3dd96",
+    "next": "Measure sustained vowel level across vibrato cycles and pitch changes."
+  },
+  "singingSteadyEntry": {
+    "branch": "develop",
+    "verifiedSource": "5df7f07ae3c7401b18bb15719fafebf45cd757c9",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_steady_entry.py, steady-entry.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 384 attacks, mean first-window SD 2.085 to 0.460 dB across 24 groups. Duet extended first step 10.00 to 7.79 dB, compact 6.85 to 6.97. Two exact resumes and partial renders. Prior 96 probes passed and 4 audition files exact.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-steady-entry-example.zip SHA-256 ecf01fb740a0622d0cfdd60ac552ee82a964d41a0b362dbdc1834c27db62880a",
+    "next": "Measure pitch stability and articulation on longer connected phrases with mixed breath and consonant entries."
+  },
+  "singingPhraseEntry": {
+    "branch": "develop",
+    "verifiedSource": "41718f1d7ebab4f1c41d50be80043a05989c4d8d",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_phrase_entry.py, phrase-entry.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 48 fresh vowels, 48 unchanged s pickups. Linear RMS steps fell, first extended dB step rose from 9.57 to 10.00. Both singers resumed exactly at 41760, partial PCM exact, lower reused. Prior rest mixes identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-phrase-entry-example.zip SHA-256 7f5dcdba2c1aeea8bce5afae025ddcc6e8a071442855f2ad8504f14c218c9edc",
+    "next": "Check onset variation across repeated vowels and voice IDs at matched levels."
+  },
+  "singingRestRelease": {
+    "branch": "develop",
+    "verifiedSource": "1b2de3483ba90a68d79661ec8bb80d32b92cc840",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_rest_release.py, rest-release.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 8 internal rests (50 to 6000 frames) ended vowels at zero, 2 contiguous controls unchanged. At 25 ms both singers preserved post-rest PCM and checkpoint state after pitch edits, lower reused, partial mixes exact. Previous pitch edit WAVs identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rest-release-example.zip SHA-256 6a23aaaa0605255175963581e67cadeb6792bac134f70fcb32e1726c37ba6198",
+    "next": "Measure attacks after rests and compare sustained vowels with consonant pickups."
+  },
+  "singingPitchDependency": {
+    "branch": "develop",
+    "verifiedSource": "8a1a7086507deaeff286105dad0f7a4a474eb110",
+    "scope": "examples/sdk/offline-singing/negotiate.py, check_pitch_dependency.py, pitch-dependency.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. MIDI 70 first change 26525 and 26531 before frame 26880. Both casts edit and undo exact vs full, lower reused. MIDI 69 compact control first changed 26889. Negotiation regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-pitch-dependency-example.zip SHA-256 e60025909e19fd9f80095a78c8afd3ab07d09a10072cb030618987c528e55084",
+    "next": "Check dependencies across rest boundaries and verify unchanged phrase PCM after pitch edits."
+  },
+  "singingGradedS": {
+    "branch": "develop",
+    "verifiedSource": "79213b747975d76dec8f6a6f1af9f84ee9b28c86",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_graded_s.py, graded-s.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 36 duration probes at MIDI 59. At 6 ms the largest measured one-frame correction step fell from 2.96811 to 0.00175 dB. Vowel PCM and states exact. 154 ms lookahead. Eight edits matched full PCM. Strict compact map and 192 prior probes passed, four prior WAVs identical.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-graded-s-example.zip SHA-256 23bf2a64d06e95ac5aa7c93b5cb745f61115c247e0e91401395a28b215d62af8",
+    "next": "Verify expression changes on the next vowel invalidate dependent consonant audio."
+  },
+  "singingRelativeS": {
+    "branch": "develop",
+    "verifiedSource": "1159f117542f9cbe7be815bbcca37171e7405cfa",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_relative_s.py, relative-s.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 192 probes: 156 raised, 36 unchanged, max 2.951 dB. Vowel PCM and state exact. 148 ms lookahead, balanced edits resumed at 12000, 8 partial PCM matches across both modes. Strict compact map and previous sibilant regression passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-relative-s-example.zip SHA-256 76a00a59a362980a39e0191435d5be3151a0735fae66d77c963e863c5172f3bf",
+    "next": "Check threshold continuity for very short consonants and vowels."
+  },
+  "singingSibilantVowels": {
+    "branch": "develop",
+    "verifiedSource": "ab0b78fe9703b12d2fd051859c1cfe8ed345e987",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_sibilant_vowels.py, parallel-sibilant.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 48 probes: 4 to under 12 kHz share increased, overall /s/ RMS decreased. Vowel 20-40 ms within 0.2 dB. Both casts, 8 edits resumed at frames 24000 and 26880, full PCM and checkpoints matched. Strict compact map rendered both voices.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-parallel-sibilant-verified-example.zip SHA-256 e4d66e63a7ceba0cdb93672027fc574056b40f2cd20d00b3b320939a2b8e1c33",
+    "next": "Compare sibilant level across short pickups and sustained vowels at different pitches."
+  },
+  "singingAdaptiveVowels": {
+    "branch": "develop",
+    "verifiedSource": "3ade659beebb4a8bb52228fd978dcd2b2b9e9a7c",
+    "scope": "examples/sdk/offline-singing/continuous.py, parallel_vowels.py, check_adaptive_vowels.py, adaptive.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 112 unequal pairs at MIDI 59. Three modes resumed at frame 24000 and matched full PCM. 192 prior DSP cases passed. Node 24.19.0 old pin: 3 stored windows exact, fresh denied. New default 4 stored and 9 regenerated WAVs exact vs previous. Older pins require matching continuous.py for regeneration.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-adaptive-example.zip SHA-256 d244bb8594468a6828f8a76a163799fd59cb1e5e8d18c728f976ad88dc864962",
+    "next": "Measure consonant clarity and vowel onset across rapid and sustained phrases."
+  },
+  "singingRapidVowels": {
+    "branch": "develop",
+    "verifiedSource": "de697699a5d84a0876ee647a9391e1a0c4e4e368",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_rapid_vowels.py, rapid.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 96 DSP cases, 60 ms vowels at six pitches. Cycle-window reversal fell at all six, fixed-window MIDI 48 rose 1.9629 to 2.0545 dB. Pickup PCM and checkpoint phases matched. Lower edits resumed at frame 7200 and matched full PCM. Strict compact map rendered both voices. Prior brief 96 cases passed.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rapid-example.zip SHA-256 81c19b36a972bc3387217a521238c855cebb74718f1693d6f1769c3dc9893d96",
+    "next": "Test uneven neighboring durations and the transition from rapid to sustained vowels."
+  },
+  "singingBriefVowels": {
+    "branch": "develop",
+    "verifiedSource": "b09b7fb52cbd5c18c9441759a607daa7942e459c",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_brief_vowels.py, brief.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 96 DSP cases, MIDI 59. Mean level reversal at 72 ms fell from 0.583 to 0.002 dB. 96 and 160 ms PCM unchanged. Two lower edits resumed at frame 7200 and matched full PCM. Strict compact map rendered both voices.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-brief-example.zip SHA-256 52c0ffc092abaa13fc2bcdfe9bdc53efdbdce7217913161279b7d4e26cf7d367",
+    "next": "Investigate residual 60 ms vowel reversals across pitches."
+  },
+  "singingParallelVowels": {
+    "branch": "develop",
+    "verifiedSource": "0b2afe50665f1377f75c65577462ceede6181f5d",
+    "scope": "examples/sdk/offline-singing/parallel_vowels.py, check_parallel_vowels.py, parallel.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, offline-singing/0.2 subprocess. 4 partial PCM exact, phase matched at checkpoints. Lower rise wideband differences 113.46 to 23.10 and 98.57 to 20.40 cents. Local RMS up to +3.22 dB. Strict rejected 8 events, explicit compact mapping rendered both voices.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-parallel-example.zip SHA-256 acd483008133c45fba5bdd780065d8126bec98860d65177f21165ab60187f89b",
+    "next": "Check local level and pitch across additional vowel transitions and durations."
+  },
+  "singingApproachPreview": {
+    "branch": "develop",
+    "verifiedSource": "baf21ff632684075797c0ee9cdac7f0a97eef7ff",
+    "scope": "examples/sdk/offline-singing/approach_preview.py, receive_transfer.mjs, check_approach_receiver.py, check_approach.py, approach.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, TypeScript SDK 1.1.27, singing-transfer/2 OSTFP tick resynthesis. PPQ 960 fractional BPM. Three pitch approaches, six smaller two-point F0 differences, lower rise estimator-dependent. Four partial WAVs match full. Clip-relative pitch verification fixed, three ranges regenerated.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-approach-example.zip SHA-256 e0b541aedf4906e39beb5bdd7fed44c793c709ed3be3a127aadbe0961cc6bd7e",
+    "next": "Investigate the lower rising vowel transition near frame 87491 with separate excitation and filter measurements."
+  },
+  "singingCastRanges": {
+    "branch": "develop",
+    "verifiedSource": "cb33de8cdaed4bfedd82e330402d00ae03b5042a",
+    "scope": "examples/sdk/offline-singing/stored_ranges.mjs, check_cast_ranges.py, cast-ranges.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, TypeScript SDK 1.1.27, singing-transfer/2 OSTFP tick resynthesis. PPQ 960 fractional BPM. Swapped compact and extended across 16 selections, 32 regenerated stems and 16 mixes exact before gain. Four IPA mappings, two exact policy refusals. Matched A/B 148104 frames each, RMS 2048.001 and 2048.006.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-cast-ranges-example.zip SHA-256 adb84c30ea22f366b4e5da7e6c6ce8687bb0c871b231d32ee4268e0e914162db",
+    "next": "Measure voiced pitch and transition continuity across the matched casts."
+  },
+  "singingFreshTicks": {
+    "branch": "develop",
+    "verifiedSource": "a180c9a67edf1ca9db67afb36537286836e8bf48",
+    "scope": "examples/sdk/offline-singing/stored_ranges.mjs, check_fresh_ticks.py, fresh-ticks.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, TypeScript SDK 1.1.27, singing-transfer/2 OSTFP tick resynthesis. PPQ 960 and 960000 at fractional BPM, 22 selections, 44 stems and 22 mixes exact. Both stems rejoined to 148104 frames. 15 invalid tick inputs rejected. 42/44 state resumes. Missing Python rejected at both PPQs.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-fresh-ticks-example.zip SHA-256 009e9d8305171cb86d52c298c687d4a8267429aabf63a82d0e40b5c8035240b8",
+    "next": "Check singer switches with explicit IPA approximations across fractional tempo boundaries."
+  },
+  "singingStoredTicks": {
+    "branch": "develop",
+    "verifiedSource": "afe0038906a42dbc86bb3a1e2a85c5a8bb6934fa",
+    "scope": "examples/sdk/offline-singing/stored_ranges.mjs, check_stored_ticks.py, stored-ticks.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, TypeScript SDK 1.1.27, singing-transfer/2 OSTFP tick playback. PPQ 960 and 960000 at fractional BPM, 22 selections, 44 stems and 22 mixes exact. Both stems rejoined to 148104 frames. 15 invalid tick inputs rejected. Frame regression 16 selections and 8 rejections. No resynthesis tested.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-stored-ticks-example.zip SHA-256 7a677dfe95dc799f728e5cd86d497b3c03583e6a16fd3239b3f842ec8e6d7638",
+    "next": "Compare stored and regenerated tick windows at fractional tempos."
+  },
+  "singingStoredRanges": {
+    "branch": "develop",
+    "verifiedSource": "60373c9d5c72d8dbc5c42ce905a4e0e2c157845c",
+    "scope": "examples/sdk/offline-singing/stored_ranges.mjs, check_stored_ranges.py, stored-ranges.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0, TypeScript SDK 1.1.27, singing-transfer/2 OSTFP direct playback without engine files. 16 selections, 32 stem WAVs and 16 mixes exact, 8 rejection cases. No resynthesis tested.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-stored-ranges-example.zip SHA-256 969610fd08e93b937835a1b3c7f3470e912e7591f417b3e420c49fe042c4e3e7",
+    "next": "Check stored range placement under fractional tempo edits."
+  },
+  "singingEmptyPlayback": {
+    "branch": "develop",
+    "verifiedSource": "d4adcdbb0e7397d0dfee4a23e6e76a65c8a51f49",
+    "scope": "examples/sdk/offline-singing/checkpoint_excerpt.py and checkpoint_batch.py, check_empty_playback.py, empty-playback.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Extended lower voice, trusted external fixture exit 42. Single and batch verified-stem playback matched 2999 frames. Mixed playback and resynthesis distinguished. Other codes, nonempty refusal, stale PCM and mismatched render rejected. Local receipt only, no direct OSTFP route.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-empty-playback-example.zip SHA-256 d1db4095fcbb8d343d85d48b8ff2efa1e95c9f6fcea5131bc40613fa9b79ff0e",
+    "next": "Verify independently pinned OSTFP stems for playback-only range selections."
+  },
+  "singingLeadingAudio": {
+    "branch": "develop",
+    "verifiedSource": "14e2984420aa85b65a8c4e595184243f9e61972c",
+    "scope": "examples/sdk/offline-singing/checkpoint_excerpt.py and checkpoint_batch.py, check_leading_audio.py, leading-audio.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 40 batch and 16 single excerpts aligned at the pickup. Lead consonant precedes lower voice by 3000 frames. Delayed fixture with empty event context matched 2999 PCM frames.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-leading-audio-example.zip SHA-256 41de07a863293d1b3e72320d343803d911d119b2b330664ed71bb21ee8d0cadf",
+    "next": "Check engine rejection of empty contexts and fallback to verified audio."
+  },
+  "singingBatchContext": {
+    "branch": "develop",
+    "verifiedSource": "534b5d03db08b1a315bd343174137b391fbec89f",
+    "scope": "examples/sdk/offline-singing/checkpoint_batch.py --share-context, check_batch_context.py, batch-context.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 54 selections matched saved PCM across six batches. Extended lower voice nine selections, 8 to 3 render calls, 830160 to 411120 body frames. Compact edited CLI outputs checked. No wall time claim.",
+    "listening": "No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-batch-context-example.zip SHA-256 a4553f1bc1e066d84ba2f676cb0dd59b1d130411ffdaa4d52e84a78240cc9005",
+    "next": "Check leading silence before the first available checkpoint."
+  },
+  "singingBatchPcm": {
+    "branch": "develop",
+    "verifiedSource": "c30b57f47a74971a409e3fbc452f685ba2364a64",
+    "scope": "examples/sdk/offline-singing/checkpoint_batch.py, check_repeat_fall.py, batch-pcm.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, Repeated descending octaves with 6000 silent frames. 28 selections in four render groups and four mid-rest resumes matched. Final semitone edit reused lead and partially rendered lower voice. Both stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-batch-pcm-example.zip SHA-256 4dc63e5b90b62c119f317aea3a261be99807e684399e19f27bbb3c1ea1075054",
+    "next": "Review repeat-test/compare.html blind and verify separate nonadjacent range groups."
+  },
+  "singingSweepFall": {
+    "branch": "develop",
+    "verifiedSource": "fdd59c0f3b785529d323d44cd9366123041be605",
+    "scope": "examples/sdk/offline-singing/continuous.py --sweep-level=adaptive, check_sweep_fall.py, sweep-fall.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, A4 to A3 before /o/. Maximum 10 ms RMS rise at 100 and 90 BPM, Extended 3.08 to 2.05 and 3.18 to 1.93 dB, Compact 4.73 to 2.52 and 4.63 to 2.28 dB. Monotone window bounds and constant PCM checked. Oscillator trace unchanged over 82 ms. Eight external excerpts exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-sweep-fall-example.zip SHA-256 5a44f5f556afb5d7954d53dd679fcf5a20508e6bf031f315b866c369bf194532",
+    "next": "Review fall-test/compare.html blind and compare repeated downward intervals with rests."
+  },
+  "singingSweepBridge": {
+    "branch": "develop",
+    "verifiedSource": "debd0f49ed00a01ad730cef039b50021a023a698",
+    "scope": "examples/sdk/offline-singing/continuous.py --sweep-level=bridge, check_sweep_bridge.py, sweep-bridge.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, A4 to A5 before /o/. Minimum 5 ms RMS dip at 100 and 90 BPM, Extended 4.09 to 1.72 and 3.95 to 1.74 dB, Compact 5.01 to 3.55 and 5.14 to 3.27 dB. Quiet-window, flat and small-interval bypass. Oscillator trace unchanged over 60 ms. Eight external excerpts exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-sweep-bridge-example.zip SHA-256 9d51b5be8b1f4a63dde2b4bf4d2861eff05691d169f9aa40eecfd2a45e7516fd",
+    "next": "Review bridge-test/compare.html blind and check descending octaves."
+  },
+  "singingSweepSupport": {
+    "branch": "develop",
+    "verifiedSource": "391fff3d71867c834292c053c781285033f6e28b",
+    "scope": "examples/sdk/offline-singing/continuous.py --sweep-level=supported, check_sweep_support.py, sweep-support.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, A4 to E5 across /o/. Extended 10 ms dip 6.16 to 3.29 dB and 6.19 to 3.31 dB at 100 and 90 BPM. Compact bypass. Missing and invalid signed checkpoint values rejected. Oscillator trace unchanged over 60 ms. Eight external excerpts exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-sweep-support-example.zip SHA-256 7dcd0d05d0a1ac35c60bd0a682e9fc4ec4b23e5224b6eceba05d96bbf255fb61",
+    "next": "Review support-test/compare.html blind and measure octave leaps."
+  },
+  "singingSweepJoin": {
+    "branch": "develop",
+    "verifiedSource": "67a1fa3c7c50497889ad9314499d7621d3444882",
+    "scope": "examples/sdk/offline-singing/continuous.py --sweep-level=joined, check_sweep_join.py, sweep-join.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, A4 to B4 across /o/. 5 ms peak above reference in dB at 100 and 90 BPM, Extended 4.97 to 2.80 and 4.87 to 2.68, Compact 5.25 to 3.31 and 5.16 to 3.39. Missing and invalid checkpoint byte rejected. Oscillator trace unchanged over 60 ms. Eight external excerpts exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-sweep-join-example.zip SHA-256 554e97a646fa190582e1d1b68ac9b375545a66a2b3512649496bb51ae4161c4d",
+    "next": "Review join-test/compare.html blind and check the A4 to E5 dip."
+  },
+  "singingSweptLevel": {
+    "branch": "develop",
+    "verifiedSource": "30560c83aa2e960c85a4f8c11f32cf62536d39d0",
+    "scope": "examples/sdk/offline-singing/continuous.py --sweep-level, check_swept_level.py, swept-level.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, A4 to G4 before /o/. 5 ms peak above reference in dB at 100 and 90 BPM, Extended 5.06 to 2.44 and 5.16 to 2.54, Compact 5.95 to 2.25 and 6.08 to 2.26. Oscillator trace unchanged over 60 ms. Eight external excerpts exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-swept-level-example.zip SHA-256 908717c175e6974f146638f4dc903a00b8e1585b495630d4a630398f7a327976",
+    "next": "Review sweep-test/compare.html blind and measure ascending transitions."
+  },
+  "singingVowelRelease": {
+    "branch": "develop",
+    "verifiedSource": "16748da14114bc2299fc837d875c444aab0c4135",
+    "scope": "examples/sdk/offline-singing/continuous.py --cycle-release=vowel, check_vowel_release.py, vowel-release.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, G4 final /o/ drop 25.52 to 23.77 and 26.58 to 24.10 dB at 100 BPM. Fixed-state 6 ms drop range across 8 Extended vowels 4.79 to 2.42 dB, 5 Compact vowels 5.20 to 2.13 dB. Same oscillator trace at 100 BPM. Step curve bypass. Four external final 50 ms clips and resumed tails exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-vowel-release-example.zip SHA-256 3ed4fdff2063deb3b8fcad9084d7b971fe8944b8b3574db35f4b4112d5b69100",
+    "next": "Review vowel-test/compare.html blind and check transitions into the sustained vowel."
+  },
+  "singingRegisterRelease": {
+    "branch": "develop",
+    "verifiedSource": "36656c413bc67272c338cd276db596e3cd126e81",
+    "scope": "examples/sdk/offline-singing/continuous.py --cycle-release=balanced, check_register_release.py, register-release.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, Transposed lower voice ending at G4. 3 to 15 dB decay in ms, Extended 8 to 12.5 and 8 to 12, Compact 8.5 to 11.5 and 8 to 11.5. Fixed-state seven-note sweep, identical PCM at A2, A3 and A5. Same oscillator trace at 100 BPM. Step curve bypass. Four external final 50 ms clips and resumed tails exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-register-release-example.zip SHA-256 213c2611824c75793a677d712dcd7b4092737471bb1cb2bf137ade299f125026",
+    "next": "Review register-test/compare.html blind and check vowel-specific release balance."
+  },
+  "singingCycleRelease": {
+    "branch": "develop",
+    "verifiedSource": "58474c821bb9cc9b3974e3201e1fd3cdd23f12f2",
+    "scope": "examples/sdk/offline-singing/continuous.py --cycle-release, check_cycle_release.py, cycle-release.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, Final A3 held 1 s. First 3 to 15 dB fall in ms, Extended 8.5 to 13.5 and 7 to 15, Compact 8 to 13 and 7 to 14. Same 480-frame tail length, lookahead and oscillator trace at 100 BPM. Step curve bypass. Four external final 50 ms clips and resumed tails exact. Both edited stems and mix matched fresh renders.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-cycle-release-example.zip SHA-256 8e07692c745a752f2884b7851c650353b22478dbaeea83f1787dcc7876f96cb8",
+    "next": "Review cycle-test/compare.html blind and compare release slopes across pitches."
+  },
+  "singingChainExit": {
+    "branch": "develop",
+    "verifiedSource": "7a111c3515dcd8d07cc00ff1ed5e310d0dbea293",
+    "scope": "examples/sdk/offline-singing/continuous.py --short-rest + --rest-edge, check_chain_exit.py, chain-exit.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 42.5 and 45.83 ms vowels. Last sample before silence 21, 7, -84, 29 to zero. Changes confined to final 144 frames. 12 adjacent external process extracts and four 9000-frame clips exact. Both edited stems and mix matched fresh renders. Same lookahead.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-chain-exit-example.zip SHA-256 d279af23648bd9b6866b210c225f6b9d76ee078a6be0df766d0813cef8711dd5",
+    "next": "Review exit-test/compare.html blind and check vocal endings at the actual PCM tail."
+  },
+  "singingQuickRecovery": {
+    "branch": "develop",
+    "verifiedSource": "1faccfc919e238a4d9ea79f5e52ad7d157dec0a3",
+    "scope": "examples/sdk/offline-singing/continuous.py --quick-recovery, check_quick_recovery.py, quick-recovery.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 42.5 and 45.83 ms vowels. Maximum early fall over 8 ms at 100 and 90 BPM, Extended 1.321 to 1.026 and 1.003 to 0.659 dB, Compact 0.981 to 0.684 and 0.912 to 0.758 dB. PCM outside the first 28 ms exact. Oscillator trace identical at 100 BPM. Twelve resumes exact. Both edited stems and mix matched fresh renders. 1536 extra lookahead frames. State v3 unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-quick-recovery-example.zip SHA-256 7f8062a400107afb50f1487cbbcf2dc4ae21f1dba812109408dafe10cf50ef6b",
+    "next": "Review recovery-test/compare.html blind and compare the vowel release into silence."
+  },
+  "singingQuickLevel": {
+    "branch": "develop",
+    "verifiedSource": "d0516306eb726d1c40d0f3879cb67a8a7edda4d3",
+    "scope": "examples/sdk/offline-singing/continuous.py --quick-level, check_quick_level.py, quick-level.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 42.5 and 45.83 ms vowels. Extended second dip 8.16 to 5.91 dB (edit 8.46 to 6.45). PCM outside +/-9 ms exact. Oscillator trace identical at 100 BPM. Twelve resumes exact. Both edited stems and mix matched fresh renders. 432 extra lookahead frames. State v3 and v2 reject mismatched lengths. Prior frame limits passed.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-quick-level-example.zip SHA-256 a2e731fe9ceb918280f8179f315e532efd23965c799e395e25d2a7e18d632922",
+    "next": "Review level-test/compare.html blind and measure the following vowel recovery."
+  },
+  "singingQuickLight": {
+    "branch": "develop",
+    "verifiedSource": "efcecbe14a867e73837ccfc23ec5a2e6e0b768f9",
+    "scope": "examples/sdk/offline-singing/continuous.py --quick-light, check_quick_light.py, quick-light.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices 120 to 60 to 100 (edit 90) to 60 BPM. Two profiles, 42.5 and 45.83 ms vowels. Peak oscillator step 700 to 0.647 cents at 100 BPM. Extended second dip 8.16 dB. Twelve resumes exact, both voices rendered again after tempo edit and matched fresh stems and mix. Frame limits 1919/1920 and 2399/2400, v1 rejected shorter state.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-quick-light-example.zip SHA-256 9d7462cd37bc8ac11017901cb3466e3c513e0a7a740021e606126e32795f14c2",
+    "next": "Review quick-test/compare.html blind and inspect short outgoing vowel dips."
+  },
+  "singingBriefLight": {
+    "branch": "develop",
+    "verifiedSource": "324a4da2ffbd7f8132b9b11e807680424be8d1f1",
+    "scope": "examples/sdk/offline-singing/continuous.py --brief-light, check_light_chain.py, brief-light.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Two profiles, 62.5 ms central vowel. Boundary dips narrowed by 1.36-1.41 dB. Middle third and 10800 oscillator frames exact per profile. Six resumes, partial lead and reused lower matched fresh renders. Seven duration probes and independent markers.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-brief-light-example.zip SHA-256 e9ed718fc034228261a986bc9a7406961f9cb59466995705ecdf8a90ba8e68a1",
+    "next": "Review chain-test/compare.html blind and test unequal gates across tempo changes."
+  },
+  "singingLightReattack": {
+    "branch": "develop",
+    "verifiedSource": "0d686d47694d2da0ddb097da81387a450c74b4f4",
+    "scope": "examples/sdk/offline-singing/continuous.py --light-reattack, check_light_reattack.py, light-reattack.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. Spanish i to Mandarin y. Normal vs light marked boundary dip 8.81 to 4.39 and 8.83 to 4.42 dB with identical oscillator traces over 2976 frames per profile. Compact retained regular i to i with previous stems and mix exact.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-light-reattack-example.zip SHA-256 0fb894564d57ae8265755795ce264bdf8d79535503ea89ee16ae07c708fb9dcf",
+    "next": "Review syllables/comparison/compare.html blind and test consecutive marked syllables."
+  },
+  "singingSiRise": {
+    "branch": "develop",
+    "verifiedSource": "28b068daf3111ba0b13bb85e3ce132449734dd87",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-i-rise, check_mixed_si.py, s-i-rise.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. Spanish si after 125 ms s, maximum 4 ms RMS rise from 8.45 to 6.90 and 6.43 to 5.44 dB. Initial millisecond, PCM from 18 ms and checkpoints exact. Isolated sweep 26 of 30 lower, four equal. Three explicit curves unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-s-i-rise-example.zip SHA-256 02b9b9b2c61b0491bfd428f1d5413f8003ff014cb2f630fd20a661216e1c6148",
+    "next": "Review si-test/comparison/compare.html blind and check the following rounded vowel transition."
+  },
+  "singingOpenSRelease": {
+    "branch": "develop",
+    "verifiedSource": "3bc65006922c2cdde5071d7a15633b30cd10241f",
+    "scope": "examples/sdk/offline-singing/continuous.py --open-s-release, check_mixed_s_release.py, open-s-release.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. English ah before Spanish s, support restricted to final 6 ms, terminal 3 ms RMS up 1.93-4.64 dB. Following PCM, peak bound and checkpoints verified. Descending probe 6.69 to 2.24 dB in extended, two profiles unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-open-s-release-example.zip SHA-256 72de9b4eb16d974c3d63ae96157e183ff83adf52e027acba4d31d63cb345a386",
+    "next": "Review join-test/comparison/compare.html blind and measure s to i entry."
+  },
+  "singingOpenRelative": {
+    "branch": "develop",
+    "verifiedSource": "a3c2537ea1fef91da27bedeb14b1ed35f175a77c",
+    "scope": "examples/sdk/offline-singing/continuous.py --open-relative, check_mixed_ah.py, open-relative.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. English ah -400 cents before a 125 ms s. Oscillator timing and following PCM exact. Isolated vowel RMS ranges vs uncorrected 19 narrower, 5 same. Versus previous 13 narrower, 9 same, 2 wider by up to 0.095 dB.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-open-relative-example.zip SHA-256 aa09ac57a2eaf467a56fb6e35fb03ca1e86673a57e0e9867ed8819cd1bb60082",
+    "next": "Review fall-test/comparison/compare.html blind and test transitions between syllables."
+  },
+  "singingMixedAh": {
+    "branch": "develop",
+    "verifiedSource": "405f972aee57f2eb99bcec0fdda3bec2f3540bb0",
+    "scope": "examples/sdk/offline-singing/continuous.py --open-vowel-balance, check_mixed_ah.py, open-vowel-balance.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. English ah +400 cents before a 125 ms s. RMS span 9.77 to 5.21, 1.70 to 1.61 and 13.20 to 7.71 dB. Subsequent PCM exact. Separate renderer probes narrowed 20 of 24 spans, four falling cases increased by up to 0.15 dB.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-open-vowel-balance-example.zip SHA-256 3f8f45603fe0d611a5e6f016da1c0be174cf4267aadb4b62c097ccd47fdc51ea",
+    "next": "Review ah-test/comparison/compare.html blind and investigate the four descending cases."
+  },
+  "singingMixedOpenMid": {
+    "branch": "develop",
+    "verifiedSource": "4c9565a387eada7abc0918e2a4e53b90045361d0",
+    "scope": "examples/sdk/offline-singing/continuous.py --open-mid-balance, check_mixed_open_mid.py, open-mid-balance.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Two voices at 120 to 60 BPM. Five tagged IPA examples in one score, three profiles, 12 exact excerpts. Native French epsilon 20 ms RMS range 16.68 to 10.13 and 6.40 to 4.46 dB. Compact strict rejection and four explicit approximations, fresh mix exact with lower stem reuse. Last oscillator matched +400 cent step timing.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-open-mid-balance-example.zip SHA-256 70f753e2645496bd055ddce8278b887001e6b9e40454a8d56b3f03439d425895",
+    "next": "Review mixed-test/comparison/compare.html blind and check rising and falling high open vowels."
+  },
+  "singingMidVowelStep": {
+    "branch": "develop",
+    "verifiedSource": "784dee1d3f361e2305a61d2b07ebb788e51745c3",
+    "scope": "examples/sdk/offline-singing/continuous.py --mid-vowel-step, check_mid_vowel_step.py, mid-vowel-step.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. MIDI 81 ne and 78 no, 64 excerpts exact, reused lower and full lead matched fresh WAVs. Oscillator trace identical for +400 cent return. Step +/-200 and +/-400 cents reduced 20 ms RMS span by 0.017-5.071 dB in 16 cases. Flat, +50 cents, linear and absent curves unchanged. 12 further rapid-step excerpts exact.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-mid-vowel-step-example.zip SHA-256 47bce8a10d6f6a4fe4cecd2ac1bd58b11c5963a8c743a259c119cb6289ddccd5",
+    "next": "Review steps/e/compare.html and steps/o/compare.html blind and test mixed-language phrases."
+  },
+  "singingMidVowelCurve": {
+    "branch": "develop",
+    "verifiedSource": "0750b31bb0df34b604a9a7bacd491d9f1b4ead02",
+    "scope": "examples/sdk/offline-singing/continuous.py --mid-vowel-curve, check_mid_vowel_curve.py, mid-vowel-curve.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. MIDI 81 ne and 78 no, 64 excerpts exact, reused lower and full lead matched fresh WAVs. Oscillator trace identical for +400 cent return. Linear +/-400 cent arcs reduced 20 ms RMS span by 0.83-3.31 dB. Flat and +/-100 controls measured, absent curves byte exact. Step curves untested.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-mid-vowel-curve-example.zip SHA-256 8ad0175afbe73748786232a609daad6efca15c4fe6aff6371e26bc4a149662b9",
+    "next": "Review bend/e/compare.html and bend/o/compare.html blind and check step interpolation."
+  },
+  "singingMidVowelBalance": {
+    "branch": "develop",
+    "verifiedSource": "49b73a6a6d779efc9f7e7dc764d0eb6774fd309d",
+    "scope": "examples/sdk/offline-singing/continuous.py --mid-vowel-balance, check_mid_vowel_balance.py, mid-vowel-balance.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. MIDI 81 ne and 78 no, 64 excerpts exact, reused lower and full lead matched fresh WAVs. Local correlation lag 55 and 65 samples unchanged. Renderer sweep MIDI 77-90 reduced RMS span by 3.92-4.43 dB across four profile/vowel pairs. MIDI 66 controls unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-mid-vowel-balance-example.zip SHA-256 6c87b545b25aec71605a9a8b522c401b85d6aeb37f5dda78b969717ecbc4f31a",
+    "next": "Review mid/e/compare.html and mid/o/compare.html blind and test explicit curves."
+  },
+  "singingHighRestN": {
+    "branch": "develop",
+    "verifiedSource": "aa65709db755a285ec0e121f7f8073ec2a124382",
+    "scope": "examples/sdk/offline-singing/continuous.py --high-rest-n, check_high_rest_n.py, high-rest-n.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. 75 ms pre-note n at MIDI 84. Nasal RMS +7.43 to +8.96 dB, vowel RMS delta under 0.004 dB. Previous four renders and checkpoints exact. 48 excerpts exact including 725 ms rests. Full lead and reused lower matched fresh WAVs. Renderer controls MIDI 54,60,66,72,78 unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-high-rest-n-example.zip SHA-256 c8f641c1fc078f248b7c7af4e9461466cdd5805a9d5403583bc2e7eed7a684d8",
+    "next": "Review high/e/compare.html and high/o/compare.html blind and check intermediate pitches."
+  },
+  "singingRestNOpening": {
+    "branch": "develop",
+    "verifiedSource": "edb1232c8383fd6b85dd1828eb277b0fd9ba45ae",
+    "scope": "examples/sdk/offline-singing/continuous.py --rest-n-opening, check_rest_n_opening.py, rest-n-opening.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me ne and mo no, two profiles, 120 to 60 BPM. 75 ms pre-note n, peak 4 ms RMS rise 0.916-1.155 to 0.817-0.930 dB after 100 ms. 48 excerpts exact including 725 ms rests. Full lead and reused lower matched fresh WAVs. 16 gap and length controls, four previous m renders exact. Renderer sweep 23/24 smaller, Extended ne MIDI 60 +0.006 dB.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rest-n-opening-example.zip SHA-256 9b555f251c516ceb3883757b36f5d64c76d7e1c5b6be43c741095dda250bc54c",
+    "next": "Review nasal/e/compare.html and nasal/o/compare.html blind and check high-register nasal tone."
+  },
+  "singingRestMOpening": {
+    "branch": "develop",
+    "verifiedSource": "8b73240b8e20b55eacd2af3310453f9964504b25",
+    "scope": "examples/sdk/offline-singing/continuous.py --rest-m-opening, check_rest_m_opening.py, rest-m-opening.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me and mo, two profiles, 120 to 60 BPM. 75 ms pre-note m, peak 4 ms RMS rise 1.373-1.533 to 1.256-1.308 dB after 100 ms. 48 excerpts exact including 725 ms rests. Full lead and reused lower matched fresh WAVs. 16 gap and length controls, four previous vowel renders exact.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rest-m-opening-example.zip SHA-256 05199c3bc7e44fd26068ff983ddcb035e22a33ed2e499668a72341a3ea20f230",
+    "next": "Review nasal/e/compare.html and nasal/o/compare.html blind and check the transition for n."
+  },
+  "singingRestAirSpan": {
+    "branch": "develop",
+    "verifiedSource": "37dac945054ab1766620da0aee6a8127055d4412",
+    "scope": "examples/sdk/offline-singing/continuous.py --rest-air-span, check_rest_air_span.py, rest-air-span.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me and mo, two profiles, 120 to 60 BPM. 100 ms rest, first 10 ms correlation .809-.844 to .959-.961. 725 ms legacy PCM identical. 40 excerpts exact. Full lead and reused lower matched fresh WAVs. +rest-entry/2 checkpoints.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-rest-air-span-example.zip SHA-256 516df4f78f631b3dbaae3fff24913dacb15a1e6e494df748882d2cce27d33f11",
+    "next": "Review air/e/compare.html and air/o/compare.html blind and compare consonant-led reentries."
+  },
+  "singingVowelRestEdge": {
+    "branch": "develop",
+    "verifiedSource": "937a66398384e262a9eef2bc410ce56b30298553",
+    "scope": "examples/sdk/offline-singing/continuous.py --rest-edge, check_vowel_rest_edge.py, vowel-rest-edge.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me and mo, two profiles, 120 to 60 BPM. 100 ms high note, last sample zero before silence. 48 excerpts across 100 and 725 ms rests matched full PCM. Full lead and reused lower matched fresh WAVs. check_rest_edge.py passed.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-vowel-rest-edge-example.zip SHA-256 48216176ada8da3a79369478d99a3f0ec2df0a57a0e5598876a9e44fe153d688",
+    "next": "Review edge/e/compare.html and edge/o/compare.html blind and compare vowel onsets following rests."
+  },
+  "singingHighMidRecovery": {
+    "branch": "develop",
+    "verifiedSource": "b03501db89ab241384cae5c3c1d2d77de3a1244a",
+    "scope": "examples/sdk/offline-singing/continuous.py --high-mid-recovery, check_high_mid_recovery.py, high-mid-recovery.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me and mo, two profiles, 120 to 60 BPM. 875 ms high note. RMS deficit 3.57-4.82 to 1.33-2.01 dB. Identical oscillator pitches and eight exact resumes. Renderer splits at 250 and 500 ms and +20 cent guard matched PCM.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-high-mid-recovery-example.zip SHA-256 837ef0ed52cc4db1d2ced18e0277613fbf7831f9fa18e081c57015866ece6f52",
+    "next": "Review recovery/e/compare.html and recovery/o/compare.html blind and check short high vowel releases."
+  },
+  "singingHeldSlideCrest": {
+    "branch": "develop",
+    "verifiedSource": "ac8700deb007ec2db1dfcd75766285c95396dbc8",
+    "scope": "examples/sdk/offline-singing/continuous.py --held-slide-crest, check_held_slide_crest.py, held-slide-crest.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese me and mo, two profiles, 120 to 60 BPM. RMS peaks over louder endpoint 2.47-5.63 to 1.35-1.75 dB. Identical oscillator frequencies. Eight exact resumes. Previous four mi renders identical. Renderer-only a i u unchanged.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-held-slide-crest-example.zip SHA-256 848fe44a5379e8592b4136889ce1b0514bd0448d0c5be225ef1cbafeefa9ade8",
+    "next": "Review crest/e/compare.html and crest/o/compare.html blind and measure high vowel sustain."
+  },
+  "singingHeldSlideLevel": {
+    "branch": "develop",
+    "verifiedSource": "4d3747c6d8bae203b1c94807eebbaaa568d78e52",
+    "scope": "examples/sdk/offline-singing/continuous.py --held-slide-level, check_held_slide_level.py, held-slide-level.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese mi, two singers, 120 to 60 BPM. MIDI 66-79-66 RMS dips 4.41-6.06 to 1.64-2.48 dB. Identical oscillator frequencies, harmonic shares within 0.68 percentage points. Four exact resumes. MIDI 78 edit, full lead and reused lower matched fresh WAVs. Five level controls.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-held-slide-level-example.zip SHA-256 2ef1930d33d3eef344028090433efa9158d31649d06a65e46dd6c10780404bfc",
+    "next": "Review balance/compare.html blind and compare wider vowel inventories."
+  },
+  "singingWideHeldSlide": {
+    "branch": "develop",
+    "verifiedSource": "4c74b15bc94491bd13bfb202bb9779e510cbcb6b",
+    "scope": "examples/sdk/offline-singing/continuous.py --wide-held-slide, check_wide_held_slide.py, wide-held-slide.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese mi, two singers, 120 to 60 BPM. MIDI 66-79-66 maximum oscillator step 1300 to 0.65 cent per frame. Four exact resumes. MIDI 78 edit, full lead and reused lower matched fresh WAVs. Eligibility tested 1-19 semitones.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-wide-held-slide-example.zip SHA-256 557dfb71a14f674fcc365a0c1b05fd41120a012cbad47a164c28c1a5b309e3ad",
+    "next": "Review wide/compare.html blind and measure level through wide pitch changes."
+  },
+  "singingHeldVibratoRamp": {
+    "branch": "develop",
+    "verifiedSource": "c664eaa4c94946f2a9a0902e46582f3396def265",
+    "scope": "examples/sdk/offline-singing/continuous.py --held-vibrato-ramp, check_held_vibrato_ramp.py, held-vibrato-ramp.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Japanese mi, two singers, 120 to 60.01 BPM. One and three same-pitch notes matched PCM at 500 and 599.9375 ms. Eight exact audio and state resumes. Full lead and reused lower matched fresh WAVs. check_vibrato_join.py passed. Four additional renderer-only MIDI 75-79-75 resumes matched audio and state.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-held-vibrato-ramp-example.zip SHA-256 f7b1578853ecb21366e81d31415188f680380f89ed0807f7b56b3ad3dd5c6307",
+    "next": "Review held/compare.html blind and measure short transitions between different pitches."
+  },
+  "singingNucleusVibrato": {
+    "branch": "develop",
+    "verifiedSource": "8fa20f69f0a7f008a6b93a21319a1fe188954423",
+    "scope": "examples/sdk/offline-singing/continuous.py --nucleus-vibrato, check_nucleus_vibrato.py, nucleus-vibrato.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Sirena. 90.01 vs 90 BPM, 28797 vs 28800 frames, matching PCM pitch probes within 0.015 cent. 500 ms graded case. Both legacy 600 ms stems identical. 12 exact excerpts. Partial lower edit and reused lead matched fresh WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-nucleus-vibrato-example.zip SHA-256 bad62289f25cbe73071aa2831df46d83f4e0eff930d3a574d2534e02ef63e8b2",
+    "next": "Review nucleus/focus/compare.html blind and check transitions at full-note durations."
+  },
+  "singingTapFallDecay": {
+    "branch": "develop",
+    "verifiedSource": "53f552f8f72e7d3d02214e3edd23dea7b832822a",
+    "scope": "examples/sdk/offline-singing/continuous.py --tap-fall-decay, check_tap_fall_decay.py, tap-fall-decay.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Sirena. 72 to 104 BPM, five vowels, 12 exact excerpts. First two 20 ms window differences 1.169 to 0.247 dB /i/ and 0.726 to 0.235 dB /u/ lead. Eight stems unchanged. Prior /i/ mode identical. PCM unchanged outside first 64 ms. Partial lower edit and reused lead matched fresh WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-tap-fall-decay-example.zip SHA-256 2dfe7b4f3bdd672e694b62374406cacd2cff1b0a58bd591dacc891e2b00c90c6",
+    "next": "Review slow/i/focus/compare.html blind and measure sustained vowel pitch motion."
+  },
+  "singingTapFall": {
+    "branch": "develop",
+    "verifiedSource": "efa03a9e851c916a001432bf85de44255b39e380",
+    "scope": "examples/sdk/offline-singing/continuous.py --tap-fall, check_tap_fall.py, tap-fall.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Sirena. 4 controls, 12 exact excerpts. Vowel onset excess 0.540 to 0.243 dB lead and 0.521 to 0.234 dB lower. PCM unchanged outside first 64 ms. Partial lower edit and reused lead matched fresh WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-tap-fall-example.zip SHA-256 b88ef53c05fc4fb316b35f382c9c4ba99b4b130ce06e6919d7e55a87885b3640",
+    "next": "Review balance/focus/compare.html blind and check other vowels at slower tempi."
+  },
+  "singingWideTapSlide": {
+    "branch": "develop",
+    "verifiedSource": "3b40620f92616fd953dec80c692715c19b4d1135",
+    "scope": "examples/sdk/offline-singing/continuous.py --wide-tap-slide, check_wide_tap_slide.py, wide-tap-slide.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Sirena. 126 offset cases, 2880 prior offset cases, 10 exact excerpts. 1201 and 1245 cent descents, maximum oscillator step below 0.76 cent. PCM arrival within 0.09 cent. Partial lower edit and reused lead matched fresh WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-wide-tap-slide-example.zip SHA-256 90a3e97a88b529520a83c5369642286545f0b4f3560c4655a334811612b94445",
+    "next": "Review fall/focus/compare.html blind and check vowel balance after wide descents."
+  },
+  "singingFullTapSlide": {
+    "branch": "develop",
+    "verifiedSource": "e1b9294e789b775e17246be796e9f1324383d650",
+    "scope": "examples/sdk/offline-singing/continuous.py --full-tap-slide, check_full_tap_slide.py, full-tap-slide.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Mira. 2880 offset cases, ten exact excerpts, maximum oscillator step below one cent on 388-frame tap in both voices. PCM arrival pitch within 0.2 cents. Partial lower edit matched fresh WAVs. check_tap_curve.py passed.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-full-tap-slide-example.zip SHA-256 93d3516cced1f5635bc54876fb334ce2462aebaea70b31c90c321018b82659e2",
+    "next": "Review slide/focus/compare.html blind and verify descending taps in another phrase."
+  },
+  "singingBriefTapBridge": {
+    "branch": "develop",
+    "verifiedSource": "8c5e3a5bce4b2923380e759205c3e8a5984b6430",
+    "scope": "examples/sdk/offline-singing/continuous.py --brief-tap-bridge, check_brief_tap_bridge.py, brief-tap-bridge.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Mira. 961 approach lengths, ten exact excerpts, lower pre-contact rise 4.72 to 2.23 dB, alternate route 5.46 to 2.99 dB. Partial lower and reused lead matched full WAVs.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-brief-tap-bridge-example.zip SHA-256 151d2cafcbc932ea4655cfddf80e6d5452d8d2fa5be34dd2a1ae05fd1442a595",
+    "next": "Review taps/focus/compare.html blind. Check continuity across short contact and release durations."
+  },
+  "singingFastSi": {
+    "branch": "develop",
+    "verifiedSource": "960273b9a9ca40b8eb9323415f8f2bfb3e21b1a0",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-i-entry (sientry/2), check_fast_si.py, check_short_si.py, fast-si.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14. Short /i/ 3724 frames: compact-unrounded +0.69 dB, extended +0.79 dB. Lower unchanged, ten exact excerpts, partial edit matched fresh audio. 101 synthetic lengths. Long regression: 24 prior WAVs identical.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-fast-si-2-example.zip SHA-256 bc74e6c7d4798886c129ea131ff84e89cc4157cf2425ab5072635f3e0310f63a",
+    "next": "Listen blind to short-si/focus/compare.html and check the tap into /e/ on connected notes."
+  },
+  "singingSVowelCrest": {
+    "branch": "develop",
+    "verifiedSource": "60f181f7964a3c7068bd3ff2e0b739c551174fc1",
+    "scope": "examples/sdk/offline-singing/continuous.py --s-vowel-crest, check_s_vowel_crest.py, s-vowel-crest.md. Reference CLI only.",
+    "verified": "Windows x64 CPython 3.12.14, Morning Sea Japanese and Spanish. Two lead singers, lower WAV unchanged, eight exact excerpts, 121 ordered accent levels, partial edit and lower reuse matched full render.",
+    "listening": "Matched blind pairs created. No listening, DAW or real-time verdict.",
+    "candidate": "Local source overlay OSTF-s-vowel-crest-example.zip SHA-256 81ee7e9d6d62824ff2ab455d142f6e7a37eee67c48f8c358339f25d43b0896dd",
+    "next": "Compare comparison/focus/compare.html blind and test rapid sung consonant sequences."
+  },
+  "singingUpperRestE": {
+    "branch": "develop",
+    "verifiedSource": "56e06d762488cc6e4eab974c46908d48319f1f14",
+    "scope": "examples/sdk/offline-singing/continuous.py --upper-rest-e (upperreste/3), check_upper_rest_e.py, check_rest_e_curve.py, check_rest_e_gaps.py, check_rest_e_end.py and upper-rest-e.md.",
+    "verified": "Windows x64 CPython 3.12.14. Japanese/Spanish duet. Late 100-cent edit, extended -19.28 to -17.70 dBFS, compact-unrounded -23.01 to -19.51. 4488 windows, 5 excerpts, partial edit, lower reuse, full WAV parity. Previous pitch and gap checks passed.",
+    "listening": "Level-matched blind pairs prepared. Intelligibility, naturalness, breath and balance not rated. No real-time or DAW test.",
+    "candidate": "Local overlay OSTF-upper-rest-e-3-example.zip SHA-256 076f4040d5cf0c347066192f54eedd9057d7a52a996a17530ac233531cbb7409",
+    "next": "Compare late-folder/focus/compare.html blind for intelligibility and breath."
+  },
+  "sdkFeatureMaturity": {
+    "branch": "develop",
+    "source": "0e358737d84555ef87acf89007523ee6636c0b67",
+    "scope": "sdk/features/maturity.json defines 23 features in eight categories for the four compatibility pages. Audio selection evidence retained in sdk/features/data/pitch.json.",
+    "checks": "Catalog regeneration, local links and generator tests on Windows. Documentation only. SDK runtime and hosts not retested.",
+    "next": "Update the existing feature ID when its supported scope changes."
+  },
   "pitchReselection": {
     "branch": "develop",
     "verifiedSource": "8577de77fd12d69b58ea68cf14fb91585368d278",
@@ -2043,6 +3149,22 @@
     "checks": "Windows Python 3.12.14 and Node 24.19.0. check_variant_edits.py with pinned prior archive, check_variants.py, preview_variants.py --against, links and inventory. Lead pitch then shared vowel. All eight members identical to fresh at each step, two edited receiver ranges per step, 32 legacy windows. Rejected stale pin, foreign state and unsupported vowel. Both preview halves -14.446 dBFS RMS.",
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
+  },
+  "keysCContinuousHost": {
+    "branch": "codex/keys-c-abi",
+    "base": "43d5a0b04e0fb320dbf21cd25e2fbf77f8a809af",
+    "unit": "examples/sdk/keys-c-host/keys_render.h and sustain.c against instrument-dsp 0.27.0-rc.1 C ABI 1",
+    "checks": "Windows 11 x64, MSVC 2022, 48 kHz. Exact 864000 stereo frames per pass. Silent WASAPI 480 and 960 frames, 2880 queue, 1/1794 and 0/897 late. C boundary tests and two trace tests passed.",
+    "limits": "Elapsed time includes scheduling. No CPU attribution, audible playback or third-party DAW evidence. Fault after an accepted slice requires restart.",
+    "next": "Repeat bin/sustain.exe --wasapi with smaller queues and measure underrun exposure."
+  },
+  "keysCBlockAbi": {
+    "branch": "codex/keys-c-abi",
+    "base": "0e0273dd6b3a2152c1749bb36fbbf52f90d175ee",
+    "unit": "sdk/instrument-dsp/c-api/ostf_keys.h and ostf_keys.cpp, source candidate 0.27.0-rc.1, C ABI 1",
+    "checks": "Windows 11 x64 MSVC 2022, C11 DLL import and export match, 44.1 kHz contract tests, 432000 exact stereo frames at 48 kHz. Two silent WASAPI runs of 150 blocks at 480 frames.",
+    "limits": "One 331.7933 ms render interval and one empty queue observation. No third-party DAW, audible output or real-time qualification.",
+    "next": "Repeat the isolated C consumer under sustained load and measure scheduling separately."
   },
   "keysStoppedLongGap": {
     "branch": "develop",
@@ -26329,5 +27451,29 @@
     "publicPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1",
     "verification": "Unauthenticated download and standalone examples passed. Partial reveal preserved source positions and playback order.",
     "next": "Add a permanent regression for rest cursor updates after partial reveal in sdk/multi-rests/check_edits.py"
+  },
+  "nativeOstfpStableReading": {
+    "branch": "develop",
+    "sourceBaseline": "sdk-v1.1.27 (3c0c143b745afa5e3158a67bd0100c90a3409611)",
+    "status": "package-c-abi-1-bounded-ostfp-reading-stable",
+    "verification": "Published SDK 1.1.27 native-candidate CI passed on Windows x64, Ubuntu x86_64 and macOS arm64. Local Windows replay with the published npm and Python assets matched C ABI 1 recovered, missing, mismatch, stale and damaged cases with no-write controls. Legacy 1.4.0/5.4.0 overview and original SHA-256 matched.",
+    "pending": "C++ and Rust public interface stability; full edition and playback remain separate.",
+    "next": "Evaluate C++ and Rust public reader compatibility separately with old installed clients."
+  },
+  "liteStableConversionCatalog": {
+    "branch": "develop",
+    "status": "existing-sdk-1.0-stable-scope-published-in-feature-catalog",
+    "scope": "bounded-lite-conversion in sdk/SCOPE.json; no runtime or format changes",
+    "verification": "Windows x64 replay against the hashed public SDK 1.1.27 npm and Python archives passed all seven outcomes with source/output artifact identities and omission parity. four-bars.ostfl and the 5.4 baseline 01-song.ostfl.json expanded to equivalent Core 5.4.0 while retaining original bytes in both bindings. SDK 1.1.27 distribution CI passed on Windows, Ubuntu and macOS.",
+    "evidence": "docs/releases/receipts/SDK-1.1.27.json",
+    "next": "Keep unsupported Score-to-Lite losses and additional Lite features separately classified."
+  },
+  "nativeOstfpLanguageStableReading": {
+    "branch": "develop",
+    "status": "stable-bounded-source-reading",
+    "sourceBaseline": "sdk-v1.1.27",
+    "verification": "Published native-candidate jobs passed on Windows x64, Ubuntu x86_64 and macOS arm64. Windows installed C++ reference executable matched title and versions for current stored, current Deflate and legacy OSTFP. Three existing Windows Rust binary fixtures repeated stored archive retention and refusal, Deflate and baseline reads, and exact Manifest member verification. The current reader runtime sources match the published tag for these paths.",
+    "limits": "C++ and Rust source compatibility only. Full project semantics, editing and audio remain separate.",
+    "next": "Evaluate companion semantics and state restoration independently with installed hosts."
   }
 }

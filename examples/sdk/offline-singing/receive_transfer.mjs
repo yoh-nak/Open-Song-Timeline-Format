@@ -88,7 +88,9 @@ function verifyScore(score, j, voice, frame) {
       startFrame:frame(start_tick), endFrame:frame(end_tick)};
   }));
   assert.deepEqual(j.pitchCurves, perf.pitchCurves.map(c => {
-    const t = j.notes.find(n => n.id === c.targetNoteId).startTick;
+    assert.ok(j.notes.some(n => n.id === c.targetNoteId), "unknown pitch target");
+    // Curve offsets share the clip clock, including curves on later notes.
+    const t = clip.start;
     assert.equal(c.unit, "cents");
     assert.ok(["step","linear"].includes(c.interpolation));
     const points = c.points.map(p => ({...p, frame:frame(t+p.at)}));
@@ -107,7 +109,10 @@ function verifyScore(score, j, voice, frame) {
 
 export async function readTransfer(bytes, trustedHash, profile) {
   assert.equal(hash(bytes), trustedHash, "unconfirmed project");
-  const project = await openProject(bytes, limits);
+  // Four confirmed WAVs plus the per-voice curve samples in transfer/2.
+  const budget = profile === "singing-transfer/2"
+    ? { ...limits, maxArchiveBytes: 3_000_000, maxExpandedBytes: 3_000_000 } : limits;
+  const project = await openProject(bytes, budget);
   const read = path => Buffer.from(project.readMember(path).copyBytes());
   const manifest = JSON.parse(read("manifest.json"));
   const score = read("score.ostf"), data = JSON.parse(score);

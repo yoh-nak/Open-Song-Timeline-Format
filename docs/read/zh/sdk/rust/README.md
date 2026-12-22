@@ -1,9 +1,19 @@
 <a id="rust-sdk-development-preview"></a>
-# Rust SDK 预览版
+# Rust SDK
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/rust/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/rust/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/rust/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](README.md)
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../sdk/rust/README.md)
+
+<a id="ostfp-stable-reading"></a>
+
+## OSTFP 读取的稳定范围
+
+源码稳定契约覆盖 OSTFP 1.4.0／Core 5.4.0 和 OSTFP 2.0.0／Core 6.0.0 的有界读取，支持使用 ASCII 路径和受支持的无压缩或 Deflate 成员的 ZIP32。编辑、播放、ZIP64 和其余接口有各自的范围。
+
+无压缩文件使用 `inspect_ostfp_stored_zip`，Deflate 文件向 `inspect_ostfp_zip32` 提供宿主解压函数。借用成员字节时应保留检查结果。用 `verify_ostfp_manifest_members`、`decode_ostfp_manifest_json` 和 `sha256` 验证乐曲，再调用 `inspect_score_overview`。
+
+[兼容性契约](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
 
 
@@ -12,7 +22,7 @@
 <a id="use-the-crate-from-a-separate-application"></a>
 ## 从独立应用使用 crate
 
-从仓库根目录构建本地 Cargo 归档。Rust 读取器仍处于开发预览阶段，该归档供本地使用。
+从仓库根目录构建本地 Cargo 归档。该归档供本地使用。
 
 ```sh
 cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml

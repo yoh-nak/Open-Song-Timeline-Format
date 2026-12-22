@@ -5,20 +5,38 @@
 [← SDK機能カタログと対応状況](README.ja.md) · 機械支援で作成した資料です。
 
 <a id="capabilities"></a>
-## 操作別の成熟度
+## 機能別の成熟度
 
-実装済みは記載した操作を実行できる範囲です。Previewは仕様変更の可能性があり、Experimentalは実験用の例です。未対応はその経路を使えないことを示します。表の「—」は今回確認できた記録がない箇所です。
+- 安定範囲は互換性を保証する契約、限定対応は条件を絞って実装した拡張機能です。
+- プレビューは仕様変更の可能性がある機能、候補版は配布に向けて評価中のパッケージです。実験段階は試作、参照例はサンプル内で使える範囲を示します。
+- 未対応は条件を満たす実装がない機能、対象外は対応範囲に含めない機能です。表の「—」は確認記録がないことを示します。
 
-| 操作 | 成熟度 | 対応の境界 |
+| 機能 | 成熟度 | 適用範囲と制限 |
 |---|---|---|
-| [Core / OSTFP / Lite](../reference/README.ja.md) | 実装済み | 読み込み、範囲指定の編集、対応範囲の変換。採用前に欠落項目を確認します。 |
-| [楽譜認識](../../examples/sdk/score-recognition/README.md#printed-spacing) | Experimental | [状況](notation.ja.md#recognition) |
-| MusicXML | 実装済み | 既存スコアへ冒頭テンポや反復を取り込む候補を作成。 |
-| Portable DSP / HPSS / pitch-comb | Preview | 導入版で使えるC ABIと機能IDを照会して選択。 |
-| WAV / IPA | Preview | 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 |
-| singing-host/1 | Experimental | Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C++17は確認済みの配役を単独再生。合成には別途CPythonが必要。 [状況](singing.ja.md#singing) |
-| [OSTF Tools](../../examples/sdk/tool-session/README.md) / [audio-analysis](../../examples/sdk/audio-analysis/README.md) | Experimental | ホストとの任意の連携仕様とオフライン解析例で必要条件が異なります。 [audio-analysis](analysis.ja.md#analysis) |
-| instrument-stems / AAX | 未対応 | 楽器別ステムの適格な方式は未登録。AAXはToolsアダプターの対象外です。 |
+| [スコア・プロジェクト入出力](../SCOPE.json) | 安定範囲 | TypeScript・Python。安定保証はSDK 1.0で定めた9項目の範囲に限ります。 |
+| [OSTFPネイティブ読込（Package C）](../FEATURES.tsv) | 安定範囲 | ABI 1で原本・素材の照合と検証済みスコア概要の取得を保証します。プロジェクト全体の操作には別の契約があります。 |
+| [OSTFPのC++・Rust読込](../cpp/README.md#ostfp-stable-reading) | 安定範囲 | 対応するOSTFPの検証とスコアの読込が安定範囲です。C++とRustには言語別のソース互換契約があります。 |
+| [OSTF Lite](../reference/README.ja.md#lite-stable-scope) | 安定範囲 | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
+| [MusicXML連携](notation.ja.md#xml-status) | 限定対応 | 既存スコアの冒頭テンポと反復に対応。楽譜全体の往復変換は未確認です。 |
+| [楽譜レイアウト](../score-layout/FEATURES.tsv) | プレビュー | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
+| [複小節休符](../multi-rests/FEATURES.tsv) | プレビュー | 対象小節をまとめた表示と編集に対応。スコアや声部の条件を確認してください。 |
+| [フレーズ編集](notation.ja.md#delete) | 参照例 | 選択声部を編集するPython例。例のZIP公開とSDKの安定保証は別です。 |
+| [楽譜認識](notation.ja.md#recognition) | 実験段階 | PDF・PNGからスコア候補を生成。実機スキャンやDAW連携は未検証です。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+| [編曲生成](score.ja.md#arrangement) | 実験段階 | 参照ホストで候補の比較と取り消しを検証。外部AIや実DAWとの接続は未検証です。 |
+| [Portable DSPエフェクト](effects.ja.md#dsp-status) | プレビュー | 導入版で機能を照会します。C ABI例は左右別のパケットをフレーム数とイベント数で分割します。単一ブロックとオフライン処理は別契約です。 |
+| [Keys鍵盤音源](effects.ja.md#keys) | 候補版 | C11ホストで可変長バッファと無音WASAPIを検証。処理期限の保証はありません。 |
+| [オフライン音程処理](../portable-dsp/FEATURES.tsv) | プレビュー | C ABIのモノラルPCM16レンダリングが対象です。試聴・編集の試作は別に扱います。 |
+| [音声編集](pitch.ja.md#audio-editing) | 実験段階 | 区間選択や境界の確認は試作段階。ワープ処理は計画段階です。 |
+| [内蔵歌声合成](singing.ja.md#ipa) | プレビュー | 限定したIPA音素と一定テンポで、最長60秒のWAVを生成します。 |
+| [外部歌声エンジン連携](singing.ja.md#singing) | 実験段階 | オフラインの参照構成です。合成にはCPythonが必要で、実時間動作は未検証です。 |
+| [歌声MIDI連携](singing.ja.md#midi) | 参照例 | 単音声部を扱うPythonのSMF 1例です。発音記号と声質は対象外です。 |
+| [調波・打撃成分の分離](analysis.ja.md#separation) | プレビュー | HPSSで2成分をオフライン推定。個々の楽器を特定する機能は含みません。 |
+| [音高指定の抽出](analysis.ja.md#attacks) | プレビュー | pitch-combには音符区間と周波数が必要です。倍音が重なる音も残る場合があります。 |
+| [発音時刻の解析](analysis.ja.md#analysis) | 実験段階 | モノラル録音のオフライン解析。結果はスコアへ自動適用しません。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [楽器別ステム分離](../source-separation/README.md) | 未対応 | instrument-stemsに適格な方式は登録されていません。 |
+| [OSTF Tools機能交渉](../typescript/FEATURES.tsv) | 限定対応 | 草案の契約を扱うSDK拡張です。使える機能はホストと契約版に依存します。 [Tools](../../examples/sdk/tool-session/README.md) |
+| [プラグインホスト連携](hosts.ja.md#mac-playback) | 実験段階 | 参照ホストで形式・環境を限定して検証。詳細はホスト対応表を参照してください。 |
+| [AAXアダプター](../../docs/DEVELOPMENT_PLAN.ja.md) | 対象外 | Toolsの連携対象外です。保存済みデバイスの形式名としては記録できます。 |
 
 <a id="dsp"></a>
 ## DSP・エフェクトカタログ

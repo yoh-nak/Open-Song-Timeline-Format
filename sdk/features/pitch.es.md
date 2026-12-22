@@ -53,5 +53,4 @@ Examina las ventanas de análisis antes de editar.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Vista previa Python, 44 y 12 mediciones, 12 reproducciones. Renderizado warp previsto. | [Audio Editing](../../tools/audio_editing.md#es) |
-| Windows x64 Python preliminar, 52 intervalos y 156 WAV idénticos. Uno en Node. | [Cambiar intervalo](../../tools/audio_editing.md#reselect) |
+| Vista previa Python, 44 y 12 mediciones, 12 reproducciones. Renderizado warp previsto. Windows x64 Python preliminar, 52 intervalos y 156 WAV idénticos. Uno en Node. | [Audio Editing](../../tools/audio_editing.md#es) · [Cambiar intervalo](../../tools/audio_editing.md#reselect) |

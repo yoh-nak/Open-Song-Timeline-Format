@@ -22,11 +22,11 @@
 <a id="keys"></a>
 ## Keys DSP
 
-根据保存的音源状态和 MIDI 重建音频，比较播放延迟处的声音。
+从 C 宿主传入保存状态和块内 MIDI 事件，演奏双声部键盘音源。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 0.26.0-rc.1 · Windows 11 x64，48 kHz，480 帧。常规恢复最多 8192 帧，停止播放后最多 32768 帧，失败时保留原始状态。24 次静音 WASAPI 填充源帧均一致。恢复有 8 次超过 10 毫秒。未验证实际出声和 DAW 兼容性。 | [C++17](../../examples/sdk/keys-recovery/README.md#cpu-batch) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) · [WASAPI](../../examples/sdk/keys-recovery/README.md#refill-pairs) · [Start](../../examples/sdk/keys-recovery/README.md#restart-stages) · [CPU](../../examples/sdk/keys-recovery/README.md#cpu-batch) |
+| 0.27.0-rc.1 · C ABI 1，Windows 11 x64，48 kHz。C11 宿主将 1–4096 帧分成每段最多 512 帧。864000 个立体声帧一致。静音 WASAPI 480 帧超时 1/1794，960 帧超时 0/897。未验证 DAW。 | [C11 host](../../examples/sdk/keys-c-host/README.md#zh) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#zh) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay
@@ -35,7 +35,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| rc.5 · Windows x64 立体声示例。44.1/48 kHz 离线验证 Dry/Wet 变化期间的反馈。未验证 DAW 时限。 | [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) |
+| rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，MMCSS Audio，30 秒内 3000 包共 81 万次湿声变化，未超时。普通调度曾超时。未验证 DAW。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) |
 
 <a id="feedback"></a>
 ## Feedback

@@ -1,9 +1,19 @@
 <a id="rust-sdk-development-preview"></a>
-# Rust SDK preview
+# Rust SDK
 
 [![English](../../../../images/nav/lang-en.svg)](README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/rust/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/rust/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/rust/README.md)
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../sdk/rust/README.md)
+
+<a id="ostfp-stable-reading"></a>
+
+## Stable OSTFP reading
+
+The stable source contract covers bounded OSTFP 1.4.0/Core 5.4.0 and OSTFP 2.0.0/Core 6.0.0 reading. It covers ZIP32 with supported stored or Deflate members and ASCII paths. Project editing, media playback, ZIP64 and the remaining interfaces have separate scope.
+
+Use `inspect_ostfp_stored_zip` or pass a host raw-Deflate inflater to `inspect_ostfp_zip32`. Keep the archive inspection alive when borrowing exact member bytes. Verify the Score with `verify_ostfp_manifest_members`, `decode_ostfp_manifest_json` and `sha256`, then call `inspect_score_overview` on the verified bytes.
+
+[Compatibility scope](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
 
 
@@ -11,7 +21,7 @@ Read the title and track names of an OSTF score for a Rust song catalog.
 
 ## Use the crate from a separate application
 
-Build a local Cargo archive from the repository root. The Rust reader is a development preview and the archive is for local use.
+Build a local Cargo archive from the repository root. The Cargo archive is for local use.
 
 ```sh
 cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml

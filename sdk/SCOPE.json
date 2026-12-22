@@ -98,7 +98,7 @@
     "otherAreas": {
       "coreAndDspExtensions": "Additional Core edits, window readers and DSP graphs remain available with their documented experimental or verified bounds. Review their operation-specific evidence before adding them to the stability proposal.",
       "portableDspCAbi": "Track independently by ABI revision, operating system and library build. Confirm the installed 1.0 candidate and the published ABI replay.",
-      "nativeFormatReaders": "C++ and Rust readers remain previews.",
+      "nativeFormatReaders": "Bounded OSTFP reading is stable under nativeOstfpStableReading for C++ and Rust source consumers and under packageCStableReading for Package C ABI 1.",
       "toolsAndPlugins": "OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
   },
@@ -153,7 +153,7 @@
     "example": "examples/sdk/musicxml-playback/README.md"
   },
   "coreToLiteConversionResult": {
-    "status": "develop",
+    "status": "stable-scope",
     "firstReleasedSdkVersion": "0.13.0",
     "typescript": "convertCoreToLiteResult",
     "python": "convert_core_to_lite_result",
@@ -163,7 +163,7 @@
     "examples": ["examples/sdk/lite-projection/result.mjs", "examples/sdk/lite-projection/result.py"]
   },
   "ostfpToLiteConversionResult": {
-    "status": "develop",
+    "status": "stable-scope",
     "firstReleasedSdkVersion": "0.13.0",
     "typescript": "convertOstfpToLiteResult",
     "python": "convert_ostfp_to_lite_result",
@@ -456,20 +456,99 @@
       "buildBackendPin": "setuptools==77.0.3"
     }
   ],
+  "packageCStableReading": {
+    "status": "stable",
+    "component": "package_c",
+    "abiVersion": 1,
+    "implementationBaseline": "sdk-v1.1.27",
+    "publicHeader": "cpp/include/ostf/package_c.h",
+    "apis": [
+      "ostf_package_c_abi_version",
+      "ostf_package_status_code_v1",
+      "ostf_package_check_archive_sha256_v1",
+      "ostf_package_preflight_external_assets_v1",
+      "ostf_package_preflight_opening_v1",
+      "ostf_package_preflight_reviewed_opening_v1"
+    ],
+    "editionPairs": [
+      {
+        "package": "1.4.0",
+        "score": "5.4.0"
+      },
+      {
+        "package": "2.0.0",
+        "score": "6.0.0"
+      }
+    ],
+    "stableReportFields": [
+      "originalIdentity",
+      "findings",
+      "unresolvedOptionalAssetIds",
+      "version (opening)",
+      "packageAbiVersion (opening)",
+      "declaredVersions (opening)",
+      "operations.preserve (opening)",
+      "operations.readScore (opening)",
+      "scoreOverview (opening, when ready)"
+    ],
+    "compatibility": "ABI 1 preserves the named signatures, structure layouts, status values, caller-owned buffer and refusal rules, the meaning of stable report fields and their documented types. JSON objects may add fields and diagnostics. Consumers must tolerate unknown fields and can inspect findings even when the return status is OK.",
+    "scope": "Bounded control-thread reading of the supported stored OSTFP archives. Check original and local member identity, verify caller-selected external bytes, preflight opening and obtain the verified Score overview. Hosts retain the immutable original and supply any external bytes. Preflight does not open external URIs.",
+    "limits": "Full edition read and companion semantics, editing, audition, offline rendering, real-time execution, state restoration, other ZIP layouts and the C++ and Rust source contracts have separate scope. Other operation status and retained-audio details in opening reports remain preview.",
+    "evidence": "../docs/releases/receipts/SDK-1.1.27.json",
+    "verification": "Installed and relocated C consumer in SDK 1.1.27 native-candidate CI on Windows x64, Ubuntu x86_64 and macOS arm64. Replayed missing, mismatched, recovered, stale and damaged input and output-buffer controls on Windows."
+  },
+  "nativeOstfpStableReading": {
+    "status": "stable",
+    "baseline": "sdk-v1.1.27 source distribution (C++17 and Rust 1.85.1 evidence)",
+    "editionPairs": [
+      {
+        "package": "1.4.0",
+        "score": "5.4.0"
+      },
+      {
+        "package": "2.0.0",
+        "score": "6.0.0"
+      }
+    ],
+    "commonScope": "Bounded, read-only project identification and Score reading for supported single-disk ZIP32 archives and ASCII member paths. Member verification checks declared sizes and identities before the Score is used. Each language keeps its existing error handling and ownership.",
+    "cpp": {
+      "header": "cpp/include/ostf/ostfp_read_only.hpp",
+      "apis": [
+        "ostf::inspectOstfpReadOnly",
+        "ostf::readOstfpReadOnly"
+      ],
+      "result": "Declared version pair and verified Score overview for supported input, or a declared pair with no overview when delegated to a host reader.",
+      "compatibility": "Source compatibility for the named APIs, their input contracts, version and overview result, and documented ByteError meanings. Rebuild C++ clients with the selected SDK source and toolchain. Use the separate Package C ABI contract for binary compatibility."
+    },
+    "rust": {
+      "apis": [
+        "inspect_ostfp_stored_zip",
+        "inspect_ostfp_zip32",
+        "verify_ostfp_manifest_members",
+        "decode_ostfp_manifest_json",
+        "sha256",
+        "inspect_score_overview"
+      ],
+      "result": "Immutable archive bytes and member slices tied to the inspection, verified Score bytes from the member verifier, and a bounded Score overview from the verified bytes.",
+      "compatibility": "Source compatibility for these crate-root imports and their existing module re-exports, arguments, borrowed result and error meanings. Stored ZIP needs no inflater. For Deflate, the caller provides a raw inflater that consumes all input and fills the bounded output."
+    },
+    "limits": "The guarantee is for bounded read paths. Whole-project semantics, writing, external asset resolution, ZIP64, plugin state, audition and rendering have separate maturity. There is no new binary or registry distribution.",
+    "evidence": "../docs/releases/receipts/SDK-1.1.27.json"
+  },
   "cppPreview": {
     "path": "cpp",
     "status": "partial-source-and-interop-verification",
     "packageCPreview": {
       "component": "package_c",
       "abiVersion": 1,
-      "status": "preview-windows-x64-installed-reference-verified",
+      "status": "stable-subset-see-packageCStableReading",
       "scope": "OSTFP local member and caller-authorized external asset preflight, original archive identity and caller-owned JSON report",
-      "limits": "Control-thread checks for stored ZIP in the receipt. External resource binding, playback and other operating systems are outside this evidence."
+      "limits": "Control-thread checks for stored ZIP in the receipt. See packageCStableReading for platform evidence. External resource binding and playback require separate checks."
     },
     "packageCArchiveFreshness": {
       "api": "ostf_package_check_archive_sha256_v1",
       "abiVersion": 1,
-      "status": "preview-windows-x64-installed-relocation-verified",
+      "status": "see-packageCStableReading",
       "scope": "Bounded exact archive identity comparison before host-authorized external assets are opened",
       "staleStatus": "SDK.STALE_ARTIFACT",
       "limits": "Caller retains and reuses the unchanged byte snapshot. This is a control-thread identity check. Full opening and operation readiness are separate."
@@ -477,16 +556,16 @@
     "packageCReviewedOpening": {
       "api": "ostf_package_preflight_reviewed_opening_v1",
       "abiVersion": 1,
-      "status": "preview-windows-x64-reference-verified",
+      "status": "see-packageCStableReading",
       "scope": "Same-call opening of the exact reviewed bytes with structured stale archive refusal and preservation status",
-      "limits": "Control-thread preview. Linux and macOS acceptance awaits CI. Does not qualify later editing or audio execution."
+      "limits": "Control-thread preflight. See packageCStableReading for platform evidence. Later editing and audio execution require separate checks."
     },
     "packageCOpeningPreflight": {
       "api": "ostf_package_preflight_opening_v1",
       "abiVersion": 1,
-      "status": "preview-windows-x64-reference-verified",
+      "status": "see-packageCStableReading",
       "scope": "Declared OSTFP and Score versions, archive identity, structured blocking and optional asset findings and per-operation status",
-      "limits": "The bounded Score overview has a ready status. Full edition reading, editing, retained preview, offline rendering and real-time execution require separate checks. macOS and Linux evidence is pending."
+      "limits": "The bounded Score overview has a ready status. Full edition reading, editing, retained preview, offline rendering and real-time execution require separate checks. See packageCStableReading for platform evidence."
     },
     "externalAssetPreflight": {
       "api": "ostf::preflightOstfpExternalAssets",

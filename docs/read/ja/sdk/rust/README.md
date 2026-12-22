@@ -1,9 +1,19 @@
 <a id="rust-sdk-development-preview"></a>
-# Rust SDKプレビュー
+# Rust SDK
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/rust/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/rust/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/rust/README.md)
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../sdk/rust/README.md)
+
+<a id="ostfp-stable-reading"></a>
+
+## OSTFP読込の安定範囲
+
+安定範囲はOSTFP 1.4.0／Core 5.4.0とOSTFP 2.0.0／Core 6.0.0の読込です。ASCIIパスと、対応する無圧縮・DeflateメンバーのZIP32を対象とします。編集・音声再生・ZIP64・その他のインターフェースは別の対応範囲です。
+
+無圧縮では `inspect_ostfp_stored_zip`、Deflateではホストの展開関数を渡す `inspect_ostfp_zip32` を使います。メンバーのバイト列を借用する間は検査結果を保持します。`verify_ostfp_manifest_members` に `decode_ostfp_manifest_json` と `sha256` を渡し、検証済みスコアを `inspect_score_overview` で読みます。
+
+[互換性契約](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
 
 
@@ -12,7 +22,7 @@ Rust製の曲目管理ツール向けに、OSTFの楽譜から曲名とトラッ
 <a id="use-the-crate-from-a-separate-application"></a>
 ## 別のアプリからクレートを使う
 
-リポジトリのルートからローカル用のCargoアーカイブを作成します。Rustリーダーは開発プレビューです。
+リポジトリのルートからローカル用のCargoアーカイブを作成します。セットアップにはローカルのクレートを使います。
 
 ```sh
 cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml
