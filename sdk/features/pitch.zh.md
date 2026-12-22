@@ -53,4 +53,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 预览核对44和12个测量窗，重现12次。变速渲染处于规划阶段。 Windows x64 Python 预览，52 个区间，156 个 WAV 一致。Node 验证 1 个。 Windows x64 Python 预览与 Node 的 12 个 WAV 一致。端点取整须明确指定。未验证实际 DAW 或听感。 Windows x64 Python 预览与 Node 的 48 个 WAV 一致。仅限单音，未验证实际 DAW 或听感。 | [Audio Editing](../../tools/audio_editing.md#zh) · [重新选区](../../tools/audio_editing.md#reselect) · [裁剪曲线](../../tools/audio_editing.md#trim-curve) · [延长曲线](../../tools/audio_editing.md#extend-curve) |
+| Python预览核对44+12个窗口，复现12例。计划支持变形渲染。Windows x64 Python预览验证52个区间、156个WAV一致，Node核对1例。Python与Node核对12个WAV及单音延长的48个WAV，均一致。小数端点须明确舍入。未验证DAW或听感。 | [Audio Editing](../../tools/audio_editing.md#zh) · [重新选区](../../tools/audio_editing.md#reselect) · [裁剪曲线](../../tools/audio_editing.md#trim-curve) · [延长曲线](../../tools/audio_editing.md#extend-curve) |
