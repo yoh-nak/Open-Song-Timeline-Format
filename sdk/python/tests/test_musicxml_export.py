@@ -70,7 +70,7 @@ class MusicXmlExport(unittest.TestCase):
         self.source = Path(directory.name) / "score.ostf"
         self.target = self.source.with_suffix(".musicxml")
 
-    def import_cli(self, xml, error=None):
+    def import_cli(self, xml, error=None, splits=0):
         target = self.source.with_name("reopened.ostf")
         self.target.write_bytes(xml)
         out, err = StringIO(), StringIO()
@@ -90,6 +90,7 @@ class MusicXmlExport(unittest.TestCase):
         target.unlink()
         report = json.loads(out.getvalue())
         self.assertTrue(report["projectionChecked"])
+        self.assertEqual(report["splitNoteCount"], splits)
         self.assertEqual(report["sourceSha256"], sha256(xml).hexdigest())
         self.assertEqual(report["outputSha256"], sha256(data).hexdigest())
         return data
@@ -117,7 +118,7 @@ class MusicXmlExport(unittest.TestCase):
         if self.schema is not None:
             from lxml import etree
             self.schema.assertValid(etree.fromstring(xml))
-        data = self.import_cli(xml)
+        data = self.import_cli(xml, splits=1)
         validate_core_vocal_references(data, len(data))
         score = json.loads(data)
         written = score["notation"]["lyrics"]
@@ -145,6 +146,35 @@ class MusicXmlExport(unittest.TestCase):
             self.assertIn(old, data)
             self.run_cli(data.replace(old, new, 1), "SDK.")
             self.assertFalse(self.target.exists())
+
+    def test_syncopated_spelling(self):
+        for ticks, value, pieces in [(480, "quarter", [240, 240]), (960, "half", [240, 480, 240])]:
+            with self.subTest(value=value):
+                source = self.run_cli(melody(1, [Note("n", 240, 240 + ticks, 60)]))
+                root = ET.fromstring(source)
+                bar = root.find("part/measure")
+                attack, *tail = [n for n in bar.findall("note") if n.find("pitch") is not None]
+                for note in tail:
+                    bar.remove(note)
+                attack.remove(attack.find("tie"))
+                attack.remove(attack.find("notations"))
+                attack.find("duration").text = str(ticks)
+                attack.find("type").text = value
+                ET.SubElement(ET.SubElement(attack, "lyric"), "text").text = "la"
+                xml = ET.tostring(root)
+                data = self.import_cli(xml, splits=1)
+                replay = self.run_cli(data)
+                result = ET.fromstring(replay)
+                self.assertEqual(gates(result), ([(1, 60, 240, 240 + ticks)], 1920))
+                pitched = [n for n in result.findall(".//note") if n.find("pitch") is not None]
+                self.assertEqual([int(n.findtext("duration")) for n in pitched], pieces)
+                self.assertEqual([n.findtext("lyric/text") for n in pitched], ["la"] + [None] * len(tail))
+                self.assertEqual(self.import_cli(replay), data)
+                for bad in [xml.replace(f"<type>{value}</type>".encode(), b"<type>whole</type>"),
+                            xml.replace(b"</type><lyric>", b"</type><dot/><lyric>"),
+                            xml.replace(b"<lyric>", b"<notations><fermata/></notations><lyric>")]:
+                    self.assertNotEqual(bad, xml)
+                    self.import_cli(bad, "SDK.UNSUPPORTED_FORMAT")
 
     def test_core_only_lyric(self):
         score = json.loads(melody(1, [Note("a", 0, 480, 60)]))
