@@ -153,7 +153,7 @@
     "example": "examples/sdk/musicxml-playback/README.md"
   },
   "coreToLiteConversionResult": {
-    "status": "develop",
+    "status": "stable-scope",
     "firstReleasedSdkVersion": "0.13.0",
     "typescript": "convertCoreToLiteResult",
     "python": "convert_core_to_lite_result",
@@ -163,7 +163,7 @@
     "examples": ["examples/sdk/lite-projection/result.mjs", "examples/sdk/lite-projection/result.py"]
   },
   "ostfpToLiteConversionResult": {
-    "status": "develop",
+    "status": "stable-scope",
     "firstReleasedSdkVersion": "0.13.0",
     "typescript": "convertOstfpToLiteResult",
     "python": "convert_ostfp_to_lite_result",

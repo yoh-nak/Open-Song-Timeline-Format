@@ -16,7 +16,7 @@
 | [乐曲与工程读写](../SCOPE.json) | 稳定范围 | TypeScript 和 Python。稳定承诺仅覆盖 SDK 1.0 规定的九项契约。 |
 | [OSTFP 原生读取（Package C）](../FEATURES.tsv) | 稳定范围 | ABI 1 支持验证原始文件、核对外部素材和读取经验证的乐曲概要。完整工程操作使用各自的契约。 |
 | [OSTFP C++ 与 Rust 读取](../cpp/README.md) | 预览版 | C++ 与 Rust 接口各有兼容范围。 |
-| [OSTF Lite](../reference/README.zh.md) | 有限支持 | 交换和弦、旋律和段落。从 Core 精简时检查省略项。 |
+| [OSTF Lite](../reference/README.zh.md#lite-stable-scope) | 稳定范围 | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
 | [MusicXML 交换](notation.zh.md#xml-status) | 有限支持 | 支持现有乐曲的初始速度和反复，未确认完整乐谱往返。 |
 | [乐谱布局](../score-layout/FEATURES.tsv) | 预览版 | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [多小节休止符](../multi-rests/FEATURES.tsv) | 预览版 | 支持有条件的多小节合并显示与编辑，需检查乐曲及声部限制。 |

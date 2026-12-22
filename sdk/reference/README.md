@@ -8,6 +8,16 @@ Choose a musical task or the programming language you use. Each entry explains w
 
 [Functional API groups and the SDK 1.0 plan](../../docs/read/en/sdk/API_ARCHITECTURE.ja.md)
 
+<a id="lite-stable-scope"></a>
+
+## OSTF Lite stable scope
+
+The SDK 1.0 contract covers Lite 1.0.0 to Core 5.4.0 and documented Core-to-Lite and OSTFP-to-Lite exports in TypeScript, JavaScript and Python. Expansion keeps the input bytes, including legacy `.ostfl.json` files whose contents identify them as Lite. Moving from the expanded Core to Core 6.0 is a separate migration.
+
+Before saving, read the result: `complete` has a candidate with no omissions, `partial` has a candidate with explicitly authorized omissions, and `rejected` has a report without a candidate. The stable contract covers these outcomes within the supported input subset. Compare musical data across SDKs and use each report to check its own bytes.
+
+[Expansion contract](../API_REFERENCE.md#lite-expansion) · [Core result](../API_REFERENCE.md#core-to-lite-result) · [OSTFP result](../API_REFERENCE.md#ostfp-to-lite-result)
+
 ## Programming languages
 
 | Language | Coverage |

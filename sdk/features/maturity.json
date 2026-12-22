@@ -60,23 +60,23 @@
     ]
   },
   "lite": {
-    "level": "scoped",
-    "target": "../reference/README{lang}.md",
+    "level": "stable",
+    "target": "../reference/README{lang}.md#lite-stable-scope",
     "en": [
       "OSTF Lite",
-      "Chords, melody and sections. Check losses before reducing a Core score."
+      "Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving."
     ],
     "ja": [
       "OSTF Lite",
-      "コード進行、メロディー、セクションを交換。Coreからの縮小時は省略項目を確認します。"
+      "TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。"
     ],
     "es": [
       "OSTF Lite",
-      "Acordes, melodía y secciones. Revisa las pérdidas al reducir una partitura Core."
+      "Conversión de Lite 1.0 a Core y exportación acotada desde Core y OSTFP en TypeScript, JavaScript y Python. Revisa las omisiones antes de guardar."
     ],
     "zh": [
       "OSTF Lite",
-      "交换和弦、旋律和段落。从 Core 精简时检查省略项。"
+      "TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。"
     ]
   },
   "musicxml": {

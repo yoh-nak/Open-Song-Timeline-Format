@@ -8,6 +8,16 @@
 
 Elige una tarea musical o el lenguaje con el que trabajas. Cada entrada explica cuándo usar la API, qué se obtiene y cómo llamarla. El mapa indica a qué parte de OSTF pertenece cada operación. [Mapa de OSTF](../../docs/OVERVIEW.es.md)
 
+<a id="lite-stable-scope"></a>
+
+## Alcance estable de OSTF Lite
+
+El contrato del SDK 1.0 cubre Lite 1.0.0 a Core 5.4.0 y las exportaciones acotadas de Core y OSTFP a Lite en TypeScript, JavaScript y Python. La expansión conserva los bytes originales y admite `.ostfl.json` cuando el contenido identifica el formato Lite. La migración a Core 6.0 es un paso separado.
+
+Antes de guardar, consulta el resultado. `complete` ofrece un candidato sin omisiones, `partial` ofrece uno con las omisiones autorizadas y `rejected` devuelve un informe sin candidato. El informe identifica los bytes producidos por cada SDK.
+
+[Contrato de expansión](../API_REFERENCE.md#lite-expansion) · [Resultado de Core](../API_REFERENCE.md#core-to-lite-result) · [Resultado de OSTFP](../API_REFERENCE.md#ostfp-to-lite-result)
+
 ## Lenguajes de programación
 
 | Lenguaje | Alcance |
