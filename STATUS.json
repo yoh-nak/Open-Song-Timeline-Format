@@ -1,4 +1,12 @@
 {
+  "onsetStringGate": {
+    "branch": "develop",
+    "verifiedSource": "0e06427303dff29bf2b8c1e671b220f81dd6aa7c",
+    "scope": "examples/sdk/audio-analysis/onset_string_gate.py, string-gate.md, test_onset_string_gate.py. Offline onset-string-gate/1.",
+    "verified": "Windows x64 Python 3.12.14. Eight analysis tests and three catalog tests passed. On 24 excerpts height filtering gained one repeat but added 61 false positives at 20 ms over none. Compared with fixed five, nine fewer matches and 34 fewer false positives.",
+    "limits": "Same four recordings. Eleven of twelve tail excerpts are cello. No automatic edits, SDK exports, DAW or realtime verification. Unrelated generated score pages excluded.",
+    "next": "Classify extra detections. Run python onset_string_gate.py MUSICNET_DIR NEW_REPORT.json and set OSTF_GATE_REPORT to the result for python -m unittest test_onset_string_gate in examples/sdk/audio-analysis."
+  },
   "stagedArrangementGrooveV3": {
     "branch": "develop",
     "verifiedCommit": "0651f789cdb0751bad67dd5d70e797e4c4676ab4",

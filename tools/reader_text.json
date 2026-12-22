@@ -1,4 +1,16 @@
 {
+  "追加した弱いピークの誤検出を、近接する発音注釈と持続音に照らして分類する。": {
+    "en": "Compare false positives from optional weak peaks with neighboring annotations and sustained notes.",
+    "ja": "追加した弱いピークの誤検出を、近接する発音注釈と持続音に照らして分類する。",
+    "es": "Clasificar los falsos positivos de picos débiles según ataques cercanos y notas sostenidas.",
+    "zh": "按邻近起音标注和持续音对新增弱峰的误检分类。"
+  },
+  "The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.": {
+    "en": "The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.",
+    "ja": "audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追加を見送る条件を追加なし・固定5件と比較する。",
+    "es": "El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.",
+    "zh": "audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和固定添加五个候选。"
+  },
   "別の弦楽器区間で弱いピークを追加しない場合と比較し、候補の追加を見送る条件を検証する。": {
     "en": "Evaluate when to skip weak peaks entirely by comparing with no additions on separate string passages.",
     "ja": "別の弦楽器区間で弱いピークを追加しない場合と比較し、候補の追加を見送る条件を検証する。",
