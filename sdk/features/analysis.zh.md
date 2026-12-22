@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · Python 3.12.14 · 44.1 kHz 单声道离线。钢琴13段录音26个片段，四种乐器8段16个片段，弦乐4段20个片段。另24个片段中，20 ms容差下新增61次误检，其中44次在持续音内。77个新增候选中57个谐波证据不足。未测DAW，无自动编辑。 | [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再发音分析](../../examples/sdk/audio-analysis/string-misses.md) · [弱峰筛选](../../examples/sdk/audio-analysis/string-ranking.md) · [峰值间隔](../../examples/sdk/audio-analysis/string-spacing.md) · [跳过弱峰](../../examples/sdk/audio-analysis/string-gate.md) · [误检分类](../../examples/sdk/audio-analysis/string-audit.md) · [谐波变化](../../examples/sdk/audio-analysis/string-harmonics.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| Windows x64 · Python 3.12.14 · 44.1 kHz 单声道离线。钢琴13段录音26个片段，四种乐器8段16个片段，弦乐4段20个片段。另24个片段中，60 Hz下限配合1024→2048帧窗保留原32个完整候选并补齐45个中的27个。未测DAW，无自动编辑。 | [起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再发音分析](../../examples/sdk/audio-analysis/string-misses.md) · [弱峰筛选](../../examples/sdk/audio-analysis/string-ranking.md) · [峰值间隔](../../examples/sdk/audio-analysis/string-spacing.md) · [跳过弱峰](../../examples/sdk/audio-analysis/string-gate.md) · [误检分类](../../examples/sdk/audio-analysis/string-audit.md) · [谐波变化](../../examples/sdk/audio-analysis/string-harmonics.md) · [分析窗比较](../../examples/sdk/audio-analysis/string-windows.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 
 <a id="attacks"></a>
 ## pitch-comb

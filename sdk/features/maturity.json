@@ -1496,19 +1496,19 @@
     "target": "analysis{lang}.md#analysis",
     "en": [
       "Onset analysis",
-      "Offline mono onset detection, weak peak selection and harmonic diagnostics. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "Offline mono onset analysis, harmonic diagnostics and window comparison. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "ja": [
       "発音時刻の解析",
-      "モノラルのオフライン発音解析、弱い候補の選別と倍音の診断。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "モノラルのオフライン発音解析、倍音診断と解析窓の比較。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "es": [
       "Análisis de ataques",
-      "Detección mono sin conexión, selección de picos débiles y diagnóstico armónico. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "Análisis mono sin conexión, diagnóstico armónico y comparación de ventanas. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "zh": [
       "起音分析",
-      "离线单声道起音检测、弱峰筛选与谐波诊断。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "离线单声道起音分析、谐波诊断与窗长比较。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ]
   },
   "stems": {

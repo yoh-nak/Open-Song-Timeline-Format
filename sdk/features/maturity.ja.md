@@ -183,7 +183,7 @@
 | [音高指定の抽出](analysis.ja.md#attacks)<a id="scope-guided"></a> | **プレビュー** | pitch-combには音符区間と周波数が必要です。倍音が重なる音も残る場合があります。 |
 | [チャンネル別バッファでの分離](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **プレビュー** | ネイティブのオフライン処理でチャンネル別バッファを使い、結果全体を一時保持します。 |
 | [分割処理と分離結果の再読込](analysis.ja.md#separation-blocks)<a id="scope-separation-host"></a> | **参照例** | Python参照ホストで8 kHzの分割処理を確認。48 kHzのモノ・ステレオで両方式の結果を移動・再読込し、再保存したWAVが一致。 元録音を含む1組に限定。 |
-| [発音時刻の解析](analysis.ja.md#analysis)<a id="scope-onsets"></a> | **実験段階** | モノラルのオフライン発音解析、弱い候補の選別と倍音の診断。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [発音時刻の解析](analysis.ja.md#analysis)<a id="scope-onsets"></a> | **実験段階** | モノラルのオフライン発音解析、倍音診断と解析窓の比較。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [楽器別ステム分離](../source-separation/README.md)<a id="scope-stems"></a> | **未対応** | instrument-stemsに適格な方式は登録されていません。 |
 
 <a id="area-tools"></a>
