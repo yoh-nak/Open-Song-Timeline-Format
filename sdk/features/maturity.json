@@ -104,25 +104,46 @@
       "仅保证支持的版本组合、ASCII 路径和 ZIP32 只读源码接口。"
     ]
   },
+  "rust-package-c-binary": {
+    "area": "files",
+    "level": "stable",
+    "target": "../../examples/sdk/package-c-rust/README.md",
+    "en": [
+      "Rust · binary compatibility via Package C",
+      "Windows x64 OSTFP preflight with a compatible Package C ABI 1 DLL. The executable can remain fixed across DLL changes."
+    ],
+    "ja": [
+      "Rust・バイナリ互換性（Package C経由）",
+      "Windows x64で、対応するPackage C ABI 1のDLLを差し替えても、同じRust実行ファイルでOSTFPの読込前確認ができます。"
+    ],
+    "es": [
+      "Rust · compatibilidad binaria vía Package C",
+      "En Windows x64, el mismo ejecutable puede verificar OSTFP con distintas DLL compatibles de Package C ABI 1."
+    ],
+    "zh": [
+      "Rust · 通过 Package C 实现二进制兼容",
+      "Windows x64 上，同一个 Rust 可执行文件可以使用不同的兼容 Package C ABI 1 DLL 预检 OSTFP。"
+    ]
+  },
   "rust-abi": {
     "area": "files",
     "level": "unguaranteed",
-    "target": "../FEATURES.tsv",
+    "target": "../rust/README.md#package-c-binary-boundary",
     "en": [
-      "Rust · binary compatibility",
-      "The Rust source contract gives no binary ABI guarantee."
+      "Rust crate · compiler ABI",
+      "The crate contract is source-level. Use the separate Package C path for binary compatibility."
     ],
     "ja": [
-      "Rust・バイナリ互換性",
-      "Rustのソース互換契約は、ビルド済みバイナリ間のABI互換を保証しません。"
+      "Rustクレート・コンパイラーABI",
+      "クレートはソース互換を保証します。バイナリ互換が必要な場合はPackage Cを使います。"
     ],
     "es": [
-      "Rust · compatibilidad binaria",
-      "El contrato de código Rust no garantiza la ABI entre binarios."
+      "Crate de Rust · ABI del compilador",
+      "El contrato del crate es de código fuente. Para compatibilidad binaria, usa Package C."
     ],
     "zh": [
-      "Rust · 二进制兼容性",
-      "Rust 源码契约不保证编译后二进制之间的 ABI 兼容。"
+      "Rust crate · 编译器 ABI",
+      "crate 契约覆盖源码兼容。需要二进制兼容时使用 Package C。"
     ]
   },
   "lite": {

@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+Rust Package C binary compatibility	Reference example	Windows x64 client of stable Package C ABI 1	Windows x64	One Rust executable replayed with two independent DLLs; ABI mismatch and missing export refused	Stable	../examples/sdk/package-c-rust/README.md
 Vocal file exchange	Reference example	examples/sdk/note_exchange.py CLI; no SDK API	Windows x64	LibreSVIP 2.9.3; SVP VSQX VPR USTX; 24 notes; no host	Experimental	SCOPE.json
 DAWproject note exchange	Reference example	examples/sdk/note_exchange.py CLI; no SDK API	Windows x64	24 notes; Project and MetaData XSD; no host	Experimental	SCOPE.json
 Package C detailed opening report	Native SDK	Package C ABI 1 opening and reviewed opening report v1	Windows x64	SDK 1.1.27 native CI and extended Windows replay; operation gates and saved audio references	Stable	SCOPE.json

@@ -13,11 +13,11 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  稳定保证 **18** · 有限支持 **5** · 预览版 **17** · 实验阶段 **20** · 参考示例 **8**
+**实现与提供情况**  稳定保证 **19** · 有限支持 **5** · 预览版 **17** · 实验阶段 **20** · 参考示例 **8**
 
 **规划与缺口**  规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
-**验证与保证限制**  未验证 **7** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [实时歌声合成](#scope-singing-host-verification) / [AUv2 宿主](#scope-auv2)) · 无保证 **3** ([Rust · 二进制兼容性](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
+**验证与保证限制**  未验证 **7** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [实时歌声合成](#scope-singing-host-verification) / [AUv2 宿主](#scope-auv2)) · 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
 **职责与范围**  宿主负责 **4** · 范围之外 **2** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax))
 
@@ -81,7 +81,8 @@
 | [Package C · 扩展报告](../SCOPE.json)<a id="scope-package-report"></a> | **稳定保证** | ABI 1 返回各操作的判断、已验证的外部素材与可解析的保留音频引用。播放需另行检查。 |
 | [OSTFP 读取（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **稳定保证** | C++17 只读源码契约适用于支持的 ZIP32 版本组合及 ASCII 路径。 |
 | [Rust · OSTFP 读取](../rust/README.md)<a id="scope-rust"></a> | **稳定保证** | 仅保证支持的版本组合、ASCII 路径和 ZIP32 只读源码接口。 |
-| [Rust · 二进制兼容性](../FEATURES.tsv)<a id="scope-rust-abi"></a> | **无保证** | Rust 源码契约不保证编译后二进制之间的 ABI 兼容。 |
+| [Rust · 通过 Package C 实现二进制兼容](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **稳定保证** | Windows x64 上，同一个 Rust 可执行文件可以使用不同的兼容 Package C ABI 1 DLL 预检 OSTFP。 |
+| [Rust crate · 编译器 ABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **无保证** | crate 契约覆盖源码兼容。需要二进制兼容时使用 Package C。 |
 | [OSTF Lite](../reference/README.zh.md#lite-stable-scope)<a id="scope-lite"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
 | [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **稳定保证** | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
 | [OSTFP 插件状态](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **稳定保证** | 替换并重新读取独占绑定的本地 VST3、CLAP 或 AU 状态。 |

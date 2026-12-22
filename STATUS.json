@@ -27918,5 +27918,13 @@
     "regression": "159 single voice cases passed on develop.",
     "limits": "No new package or API signature. Full distribution suite not run.",
     "next": "Run tools/check_sdk_distribution.mjs against the next SDK candidate."
+  },
+  "rustPackageCBinaryCompatibility": {
+    "branch": "develop",
+    "status": "rust-windows-x64-package-c-binary-replay-verified",
+    "sourceBaseline": "sdk-v1.1.27 and develop 5f4620e56a227a60e3e93cd50149f12197e8f90e",
+    "verification": "Rust 1.85.1 -D warnings and MSVC x64. The same executable passed missing, recovered and stale with DLL SHA-256 cb6a1041c61b40a2aad2e1d09a37a961bc7f0f1246da795ad4b433771813d2cf and abe90a27ed35875871ed0cefdd46ec56d7c6e68385c4e8eb90151bfd6607bf05. A version-only ABI 2 DLL and an early ABI 1 build missing an export were refused.",
+    "limits": "Reviewed OSTFP opening through the Package C DLL. Rust crate ABI, Linux and macOS consumers are outside this Windows replay.",
+    "next": "Add a packaged Windows consumer CI replay and expand OS coverage using the same C boundary."
   }
 }
