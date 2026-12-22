@@ -4,11 +4,12 @@
 from staff import first_head, quarter_rest
 
 
-def read_mixed(page, layout, cells, enabled):
+def read_mixed(page, layout, cells, enabled, marks):
     pixels = page.split(b"\n",3)[3]
     width, height = layout["width"], layout["height"]
     unit, base = layout["space"], layout["lines"][-1]
     handled = set()
+    conflicts = {}
     for index,cell in enumerate(cells):
         origin = layout["beatCenters"][index]
 
@@ -26,7 +27,7 @@ def read_mixed(page, layout, cells, enabled):
 
         def rest_hits(x):
             # Keep separate clusters distinct even if they imply the same duration.
-            return [(i,j) for i in range(-6,7) for j in (-5,0,5)
+            return [(i,j) for i in range(-6,7) for j in (-10,-5,0,5,10)
                     if rest(x+i/10,j/10)]
 
         def flagged(x,down=False):
@@ -72,7 +73,16 @@ def read_mixed(page, layout, cells, enabled):
         cell["box"][2] = min(1,(origin+4.8*unit)/width)
         cell.update(choices=[],confidence=0)
         hits = left or right
-        if not enabled or not hits or (left and right) or hits[-1][0]-hits[0][0] > 2 or len({j for _,j in hits}) != 1:
+        if not enabled or not hits or (left and right):
+            continue
+        heights = {j for _,j in hits}
+        x = 0 if right else 3.2
+        if (len(heights) > 1 or hits[-1][0]-hits[0][0] > 2
+                or (flagged(x) and flagged(x,True))):
+            conflicts.setdefault(f"m{index//4+1}.voice", []).append(cell["box"])
+            continue
+        # Outer offsets are evidence of extra ink, never accepted on their own.
+        if abs(hits[0][1]) > 5:
             continue
         silence = dict(kind="rest")
         if right:
@@ -87,4 +97,7 @@ def read_mixed(page, layout, cells, enabled):
                 continue
             parts = [silence,event]
         cell.update(choices=[dict(kind="mixedEighths",notes=parts)],confidence=1)
+    for key, boxes in conflicts.items():
+        # Retain the unresolved voice decision, localize its supporting evidence.
+        marks[key]["box"] = [op(values) for op,values in zip((min,min,max,max),zip(*boxes))]
     return handled

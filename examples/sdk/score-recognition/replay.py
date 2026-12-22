@@ -36,7 +36,7 @@ def capture(source, kind, *, pairs=False, long_rests=False, mixed=False):
             return dict(page=1, box=[0,0,1,1], confidence=0, choices=[])
         cells = [dict(id=f"m{i//4+1}b{i%4+1}", **missing()) for i in range(8)]
         marks = {key:missing() for key,_ in review.structure(2)}
-        return dict(request=req, engine="staff-grid", version="0.13", cells=cells, marks=marks)
+        return dict(request=req, engine="staff-grid", version="0.14", cells=cells, marks=marks)
     width, height = layout["width"], layout["height"]
     left, mid, end = layout["barlines"]
     space = layout["space"]
@@ -57,11 +57,11 @@ def capture(source, kind, *, pairs=False, long_rests=False, mixed=False):
         marks[f"m{bar}.voice"] = mark(a,b,[],0)
         marks[f"m{bar}.beam"] = mark(a,b,[],0,-1.5,1.5)
         marks[f"m{bar}.repeat"] = mark(b-space,b+space,[],0)
-    handled = read_mixed(page, layout, cells, mixed)
+    handled = read_mixed(page, layout, cells, mixed, marks)
     read_pairs(page, layout, cells, marks, pairs or long_rests or mixed, handled)
     if long_rests or mixed:
         read_long_rests(page, layout, cells)
-    return dict(request=req, engine="staff-grid", version="0.13", cells=cells, marks=marks)
+    return dict(request=req, engine="staff-grid", version="0.14", cells=cells, marks=marks)
 
 
 def example(kind):

@@ -223,6 +223,22 @@ Staff-grid 0.13 · Windows Python CLI · electronic PDF, simulated scan PDF and 
 | E5 ↓ | −0.5, 0, +0.5 | 18 | 108 |
 | F♯4 ↑ | −0.5, +0.5 | 12 | 72 |
 
+#### Mixed eighth conflicts
+
+![第1小節と第2拍の声部確認範囲 / Measure and beat-level voice review boxes](mixed-conflict.png)
+
+**日本語**　青枠は小節、赤枠は第2拍と声部の確認位置です。八分休符が上下に重なる場合や逆向きの符尾が同時に見える場合は確信度を0にし、拍を未読にします。単声と確認できた例だけ、拍の内容を訂正し、声部と小節を個別に確認します。複数声部の自動分離には対応していません。
+
+**English** · The blue box covers the measure. The red box localizes the unread beat and voice evidence. Resolve the beat, voice and measure separately. Confirm a single voice only when justified. The reader does not separate polyphony. The outer rest probes at ±1 staff space detect conflicts only.
+
+**Español** · El marco azul indica el compás. El rojo localiza el pulso y la voz que requieren revisión. Corrija el pulso y confirme por separado la voz y el compás. No se separan voces automáticamente.
+
+**简体中文** · 蓝框表示小节，红框标出待复核的拍和声部。修正该拍后还需分别确认声部和小节。此示例不自动分离多声部。
+
+Run `python check_conflicts.py` and `python check_conflicts.py --figure` in this directory. [CC0 fixture generator](check_mixed.py) · [Verification and diagram](check_conflicts.py) · [Review contract](../../../sdk/score-recognition/README.md#mixed-eighths-05).
+
+Windows Python CLI, staff-grid 0.14, recognition 0.5. Two rest overlaps (above or below) and opposing flags × two written orders × two stem directions × electronic PDF, simulated scan PDF and PNG. All 36 inputs gave identical observations on replay. Omitting one of three confirmations blocked 108 reviews. All 36 explicit single-voice corrections yielded the expected pitch, attack and 240-tick duration. No physical scanner or DAW.
+
 ### Long rests
 
 [Original CC0 variation](long-rests.pdf) · [Reader](long_rests.py) · [Checks and fixture generator](check_long_rests.py) · [Review 0.4](../../../sdk/score-recognition/README.md#long-rests-04)

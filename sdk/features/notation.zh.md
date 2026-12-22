@@ -35,7 +35,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Experimental · Windows Python CLI，staff-grid 0.13。PDF 和模拟扫描中验证上行符干 F♯4、下行符干 E5 与三种休止符高度。60 例一致，拦截 333 例。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#mixed-eighths) |
+| Experimental · Windows Python CLI，staff-grid 0.14。PDF 和模拟扫描中定位 36 例休止符或符尾冲突，拦截 108 次不完整复核，修正后生成 36 个 Core 候选。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts) |
 
 <a id="delete"></a>
 ## 删除乐句
