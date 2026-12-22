@@ -1,4 +1,4 @@
-"""A 200 ms mono take and an unchanged backing recording for the 5.4 fixture."""
+"""A synthetic mono take and an unchanged backing recording for the 5.4 fixture."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -12,16 +12,16 @@ from ostf_sdk import check_efficient_proposal_resources, make_efficient_proposal
 from transfer import LIMITS, MAX_BODY, local_members
 
 
-def tone(hz):
+def tone(hz, blocks=1):
     out = BytesIO()
     with wave.open(out, "wb") as audio:
         audio.setparams((1, 2, 48000, 0, "NONE", ""))
         frames = (round(12000 * math.sin(2 * math.pi * hz * n / 48000)) for n in range(9600))
-        audio.writeframes(struct.pack("<9600h", *frames))
+        audio.writeframes(struct.pack("<9600h", *frames) * blocks)
     return out.getvalue()
 
 
-def take_edit():
+def take_edit(blocks=1):
     members = baseline_members()
     backing = tone(110)
 
@@ -49,7 +49,7 @@ def take_edit():
         return out.getvalue()
 
     base = snapshot(tone(220), "take-before")
-    result = snapshot(tone(330), "take-after")
+    result = snapshot(tone(330, blocks), "take-after")
     intent = json.loads((ROOT / "examples/sdk/score-proposal-intent.json").read_bytes())
     intent.update(id="take-proposal", transactionId="take-transaction", messageId="take-message",
                   idempotencyKey="take-once", description="Replace one approved recording.",

@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Efficient Exchange 1.0.0。Windows 本机 HTTP 传输完整的 200 毫秒合成 WAV、乐曲和 Manifest，复用伴奏，重启后续传 12 段中的剩余 6 段。 | [指南](../../docs/guides/zh/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) |
+| Efficient Exchange 1.0.0。Windows 本机 HTTP 替换 60 秒合成 WAV，含乐曲和 Manifest 共 46 段，存入 SQLite。最终校验将整个工程读入内存。 | [指南](../../docs/guides/zh/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
 
 <a id="exchange-review"></a>
 ## 编辑提案与冲突
@@ -35,7 +35,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows 本机 HTTP，Python 宿主与 Python、Node.js 客户端。SQLite 恢复已校验分段和回执。拒绝损坏记录或已撤权参与者续传。未验证 TLS 和 DAW。 | [HTTP](../../examples/sdk/network/README.md) |
+| Windows 本机 HTTP。Python 在传输或提交时遇到 SQLite 空间不足，恢复容量后重试只产生一次修订。短编辑也测试了 Node.js。未验证 TLS 或 DAW。 | [HTTP](../../examples/sdk/network/README.md) · [60 s WAV](../../examples/sdk/network/test_long_take.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7 历史恢复

@@ -1,9 +1,8 @@
 """SQLite holds at most one bounded transfer per approved participant."""
 from hashlib import sha256
-import sqlite3
 
 from ostf_sdk import SdkError
-from transfer import MAX_BODY, MAX_PARTS, Transfer
+from transfer import MAX_BODY, MAX_PARTS, MAX_RANGE_BODY, Transfer
 
 
 class Staging:
@@ -20,23 +19,34 @@ class Staging:
                 if actor not in approvals:
                     self.clear(actor)
                     continue
-                rows = db.execute("SELECT base, approval, part, CASE WHEN length(body)<=? THEN body END "
-                                  "FROM pending WHERE actor=? "
-                                  "ORDER BY part LIMIT ?", (MAX_BODY, actor, MAX_PARTS + 2)).fetchall()
-                grant = approvals[actor]
                 try:
-                    if (len(rows) > MAX_PARTS + 1 or rows[0][2] != -1
-                            or any(pin != self.pin or digest != grant["envelope"] or not isinstance(data, bytes)
-                                   or not isinstance(index, int)
-                                   for pin, digest, index, data in rows)):
-                        raise ValueError("Staging identity changed")
-                    stage = Transfer(base, grant, rows[0][3])
-                    for _, _, index, data in rows[1:]:
-                        stage.receive(index, data)
-                    self.active[actor] = stage
+                    self.active[actor] = self.restore(actor)
                 except (ValueError, SdkError, RecursionError):
-                    # Never adopt a partial or untrusted restoration. Keep S0 and receipts intact.
                     self.clear(actor)
+
+    def body(self, actor, part):
+        limit = MAX_BODY if part == -1 else MAX_RANGE_BODY
+        row = self.db.execute("SELECT body FROM pending WHERE actor=? AND part=? AND base=? "
+                              "AND approval=? AND typeof(body)='blob' AND length(body)<=?",
+                              (actor, part, self.pin, self.approvals[actor]["envelope"], limit)).fetchone()
+        if row is None:
+            raise ValueError("Missing or mismatched staging record")
+        return row[0]
+
+    def restore(self, actor):
+        stage = Transfer(self.base, self.approvals[actor], self.body(actor, -1))
+        rows = self.db.execute("SELECT part FROM pending WHERE actor=? AND part != -1 LIMIT ?",
+                               (actor, MAX_PARTS + 1))
+        for index, in rows:
+            if not isinstance(index, int):
+                raise ValueError("Invalid persisted part")
+            stage.record(index, stage.inspect(index, self.body(actor, index)))
+        self.finish_if_complete(actor, stage)
+        return stage
+
+    def finish_if_complete(self, actor, stage):
+        if not stage.ready and len(stage.chunks) == len(stage.requests):
+            stage.finish(lambda index: stage.inspect(index, self.body(actor, index)))
 
     def clear(self, actor):
         self.db.execute("DELETE FROM pending WHERE actor=?", (actor,))
@@ -56,18 +66,21 @@ class Staging:
 
     def receive(self, actor, index, data):
         stage = self.active[actor]
+        chunk = stage.inspect(index, data)
+        if index in stage.chunks:
+            stage.record(index, chunk)
+            return stage.status()
+        # Record progress only after the corresponding SQLite commit succeeds.
+        with self.db:
+            self.save(actor, index, data)
+        stage.record(index, chunk)
         try:
-            stage.receive(index, data)
-        except (SdkError, ValueError):
-            if not stage.chunks:
-                with self.db:
-                    self.db.execute("DELETE FROM pending WHERE actor=? AND part>=0", (actor,))
-            raise
-        try:
+            self.finish_if_complete(actor, stage)
+        except (ValueError, SdkError, RecursionError):
+            stage.chunks.clear()
+            for blob in stage.missing:
+                stage.blobs.pop(blob.sha256, None)
             with self.db:
-                self.save(actor, index, data)
-        except sqlite3.Error:
-            # A failed durable save must never leave a committable in-memory result.
-            self.active.pop(actor, None)
+                self.db.execute("DELETE FROM pending WHERE actor=? AND part>=0", (actor,))
             raise
         return stage.status()

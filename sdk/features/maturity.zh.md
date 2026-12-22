@@ -208,9 +208,9 @@
 
 | 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
-| [工程分段传输](network.zh.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **有限支持** | Efficient Exchange 1.0.0。Windows 本机 HTTP 传输完整的 200 毫秒合成 WAV、乐曲和 Manifest，复用伴奏，重启后续传 12 段中的剩余 6 段。 |
+| [工程分段传输](network.zh.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **有限支持** | Efficient Exchange 1.0.0。Windows 本机 HTTP 替换 60 秒合成 WAV，含乐曲和 Manifest 共 46 段，存入 SQLite。最终校验将整个工程读入内存。 |
 | [编辑提案与冲突](network.zh.md#exchange-review)<a id="scope-exchange-review"></a> | **有限支持** | 仅限依赖完整的 5.4 音乐快照。宿主审批编辑范围并同时保存工程和回执。 |
-| [断线后查询编辑结果](network.zh.md#network-recovery)<a id="scope-network-recovery"></a> | **参考示例** | Windows 本机 HTTP，Python 宿主与 Python、Node.js 客户端。SQLite 恢复已校验分段和回执。拒绝损坏记录或已撤权参与者续传。未验证 TLS 和 DAW。 |
+| [断线后查询编辑结果](network.zh.md#network-recovery)<a id="scope-network-recovery"></a> | **参考示例** | Windows 本机 HTTP。Python 在传输或提交时遇到 SQLite 空间不足，恢复容量后重试只产生一次修订。短编辑也测试了 Node.js。未验证 TLS 或 DAW。 |
 | [Distributed Session 0.7 历史恢复](network.zh.md#session-history)<a id="scope-session-history"></a> | **有限支持** | 从可信快照校验事件并恢复音轨分配和演奏位置。SQLite 存储修订与演奏状态修订分开管理。 |
 | [Distributed Session 0.8 读取](network.zh.md#session-read)<a id="scope-session-read"></a> | **有限支持** | Core 6.0.0 读取器检查快照和事件的文档角色与绑定。尚未实现全部事件的应用。 |
 | [参与者身份和权限](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **宿主负责** | 示例仅临时授权一项已批准的编辑。跨设备认证、撤权和 TLS 由宿主负责。 |
