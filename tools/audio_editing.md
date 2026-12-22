@@ -413,3 +413,40 @@ Windows x64 · Python 3.12.14 + Node 24.22.3 · 2026-12-22 · 10 matching previe
 - EN　The middle 440 vocal frames were deliberately shorter than one analysis window. Natural consonant detection was not tested. Seam checks cover the joins only. No DAW or listening test. Existing boundary figures apply to the unchanged renderer.
 - ES　Los 440 fotogramas centrales se dejaron por debajo del tamaño de la ventana. No se evaluaron consonantes naturales. Solo se midieron las uniones. Sin DAW ni escucha. El renderizador no cambió.
 - ZH　实唱中间的 440 帧被刻意划为短于分析窗的区间。未验证自然辅音检测。边界仅测接点，未验证实际 DAW 或听感。渲染器未变。
+
+<a id="relative-span"></a>
+## Shift a curve · カーブの相対移調 · Transponer una curva · 曲线相对移调
+
+[CLI](pitch_revise_span.py) · [Tests](test_pitch_revise_span.py) · [Prepare f2](#revise-span)
+
+```text
+python -B tools/pitch_revise_span.py SOURCE.wav EDIT.json TRUSTED_SHA256 START END CENTS NEW_FOLDER --relative [--node NODE]
+```
+
+```python
+undefined```
+
+| f2 source frame | Previous cents | −200 | +200 |
+|---|---:|---:|---:|
+| 264600 | −50 | −250 | 150 |
+| 266400 | 50 | −150 | 250 |
+| 270528 | 50 | −150 | 250 |
+| 272328 (exclusive) | 0 | −200 | 200 |
+
+- JA　単一の有声区間で --relative を指定すると、元の各編集点の位置と点間の音程差を保って整数セント分を加えます。指定しない場合は従来どおり定数に置き換えます。再レンダーの入力は元WAVです。内部の終了境界では直前のサンプルまでを移調し、次の区間を保護します。音声の始端・終端には従来の境界処理が適用されます。
+- EN　Use --relative to add integer cents throughout one voiced span while retaining control positions and interval differences. Omit it for constant replacement. Always render from the original WAV. At an internal end the last shifted frame is end−1. Existing boundary fades still apply.
+- ES　Con --relative se suman cents enteros a un tramo sonoro conservando posiciones e intervalos. Si se omite se mantiene el reemplazo constante. Se renderiza desde el WAV original. En un límite interior el último fotograma transpuesto es end−1. Se mantienen las transiciones.
+- ZH　指定 --relative 时，对一个有声区间整体加上整数音分，保留控制点位置及点间音程差。省略时仍按固定音程替换。始终从原始 WAV 渲染。内部结束边界只移调到 end−1，沿用原有边界淡化处理。
+
+| Result | Meaning |
+|---|---|
+| relative = true | cents is the signed increment. The returned handoff contains ordinary absolute pitch-curve-v1 points. |
+| invalid-cents / shift-out-of-range | The increment and every resulting value must each be within ±600 cents. No clipping. |
+| fractional-guard / too-many-points | Reject inexact integer boundaries or more than 256 points including guards. Use the earlier handoff to undo. |
+
+Windows x64 · Python 3.12.14 + Node 24.22.3 · 4 VocalSet sustains × ±200 cents · 8/8 matching WAVs and receipts · 8/8 exact inverse renders.
+
+- JA　中央の平坦な2208フレームを各1窓測定し、前のレンダーからの移調量の絶対誤差は平均0.186、最大0.308セントでした。傾斜部は制御点の一致を確認しました。合成音で無声音・未検出部・隣の有声音を保持。実DAWと聴感は未確認です。
+- EN　One central 2208-frame window per flat plateau gave mean/max absolute shift errors of 0.186/0.308 cents versus the previous render. Slopes were checked by control points. Controlled audio preserved unvoiced, undetected and neighboring voiced samples. No DAW or listening test.
+- ES　Una ventana central de 2208 fotogramas por tramo plano dio errores absolutos medio y máximo de 0,186 y 0,308 cents respecto al renderizado anterior. Se verificaron los puntos de las pendientes. La prueba sintética conservó los tramos sordos, no detectados y sonoros vecinos. Sin DAW ni escucha.
+- ZH　每段平坦部分中央测量一个 2208 帧窗口，相对前次渲染的移调绝对误差平均 0.186 音分，最大 0.308 音分。斜坡核对控制点。合成音测试保留了清音、未检出段及相邻有声段。未验证实际 DAW 或听感。

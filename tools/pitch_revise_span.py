@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Replace the cent offset of one verified voiced span and create a new preview."""
+"""Replace or shift the cent offset of one verified voiced span and create a new preview."""
 import argparse
 from fractions import Fraction
 import json
@@ -14,7 +14,7 @@ from pitch_handoff import encode, preview, reopen
 from pitch_session import _document, _frames, _json, _require, _sha
 
 
-def replace_span(points, start, end, cents):
+def replace_span(points, start, end, cents, *, relative=False):
     """Preserve the old linear function at every integer frame outside [start, end)."""
     _require(type(cents) is int and -600 <= cents <= 600, "invalid-cents")
     first, last = points[0][0], points[-1][0]
@@ -28,18 +28,29 @@ def replace_span(points, start, end, cents):
                 return int(value)
         raise ValueError("missing-guard")
 
+    if relative and cents == 0:
+        return [list(point) for point in points]
+
     kept = {i: v for i, v in points if i < start or i >= end}
     if start > first:
         kept[start-1] = original(start-1)
     if end < last:
         kept[end] = original(end)
-    kept[start] = cents
-    kept[end if end == last else end-1] = cents
+    final = end if end == last else end-1
+    if relative:
+        # At an internal cut, end belongs to the next span. The last
+        # editable sample must be anchored at end-1, not at end.
+        kept.update((i, v+cents) for i, v in points if start < i < final)
+        kept[start] = original(start) + cents
+        kept[final] = original(final) + cents
+        _require(all(-600 <= value <= 600 for value in kept.values()), "shift-out-of-range")
+    else:
+        kept[start] = kept[final] = cents
     _require(len(kept) <= 256, "too-many-points")
     return [[i, kept[i]] for i in sorted(kept)]
 
 
-def revise(source, handoff, trusted, start, end, cents, folder, node="node"):
+def revise(source, handoff, trusted, start, end, cents, folder, node="node", *, relative=False):
     raw = _document(handoff)
     _require(_sha(raw) == trusted, "untrusted-handoff")
     with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
@@ -50,7 +61,7 @@ def revise(source, handoff, trusted, start, end, cents, folder, node="node"):
         _require([start, end, "voiced"] in prior["spans"], "expected-one-voiced-span")
         doc = _json(raw)
         edit = _json(doc["curve"])
-        edit["points"] = replace_span(edit["points"], start, end, cents)
+        edit["points"] = replace_span(edit["points"], start, end, cents, relative=relative)
         analysis, curve = stage/"analysis.json", stage/"curve.json"
         analysis.write_bytes(doc["analysis"].encode())
         curve.write_bytes(encode(edit))
@@ -71,6 +82,8 @@ def revise(source, handoff, trusted, start, end, cents, folder, node="node"):
             os.link(draft/name, folder/name)
         result.update(previousHandoffSha256=trusted, revisedFrames=[start, end],
                       cents=cents, changed=old != new)
+        if relative:
+            result["relative"] = True
         return result
 
 
@@ -82,6 +95,7 @@ if __name__ == "__main__":
     for key in ("start", "end", "cents"):
         parser.add_argument(key, type=int)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--relative", action="store_true", help="add cents to the existing curve")
     parser.add_argument("--node", default="node")
     try:
         print(json.dumps(revise(**vars(parser.parse_args()))))
