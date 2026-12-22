@@ -1484,6 +1484,17 @@
     "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
     "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
   },
+  "livePluginReplacement": {
+    "branch": "develop",
+    "verifiedCommit": "1ab440a43628b95ba57e748ab78e76721c5035bf",
+    "scope": "Tools revision 1 reference host only. examples/sdk/tools-editing/plugin_parameter_host.py and check_live_replacement.py. No SDK ABI or distribution change.",
+    "verified": "Windows x64 VST3 and CLAP workers. Matching state, revoked grants, stale proposal and Undo isolation, sibling edits and byte-exact state and PCM after Undo. Windows also passed CLAP pair OSTFP restart and 74 regression tests including invalid catalogs and edits during preparation.",
+    "evidence": [
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51011253238/job/157487863558"
+    ],
+    "limits": "No persistent layout, Project Sync, real-time or external DAW coverage. macOS replacement verification pending.",
+    "next": "Exercise replacement across a saved OSTFP restart with per-device grants. Reproduce live checks via examples/sdk/tools-editing/README.md#live-replacement."
+  },
   "clapPairHost": {
     "branch": "develop",
     "verifiedCommit": "49cea713cdf3694324d4dffdf06a24982a3f07fc",

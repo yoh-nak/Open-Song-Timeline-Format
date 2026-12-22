@@ -202,6 +202,8 @@ global mix transactions and real-time callbacks.
 - Español　Al sustituir un efecto, los clientes pierden acceso solo a esa ranura. Un permiso nuevo tampoco permite reutilizar la propuesta ni deshacer el cambio anterior. Se comprueban ambos estados y señales sin persistencia ni sincronización.
 - 简体中文　替换效果器后，原连接仅失去该槽位的访问权。重新授权也不能应用旧提案或撤销旧编辑。参考宿主在无持久化和同步的会话中验证两路音频及状态恢复。
 
+Windows x64 · [Windows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51011253238/job/157487863558)
+
 Run each fixture from the repository root with its matching probe executable and module.
 
 ```sh
