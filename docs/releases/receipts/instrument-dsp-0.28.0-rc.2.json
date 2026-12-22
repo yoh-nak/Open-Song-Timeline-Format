@@ -5,7 +5,7 @@
   "file": "instrument-dsp-0.28.0-rc.2-c822440286e0.zip",
   "sha256": "7d3c2fe895834974fc20cdc9c92390a630e96d5bba47a6c087d0a6c04680fd40",
   "byteLength": 144417,
-  "status": "verified-awaiting-approval",
+  "status": "published-verified",
   "channel": "preview",
   "freeBytesBeforeStage": 15616380928,
   "estimatedStagingBytes": 418766,
@@ -43,5 +43,70 @@
       4
     ]
   ],
-  "limits": "Wall time includes scheduling. No device, DAW, deadline or GM/GM2 claim. No publication."
+  "limits": "Wall time includes scheduling. No device, DAW, deadline or GM/GM2 claim.",
+  "tag": "instrument-dsp-v0.28.0-rc.2",
+  "release": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.2",
+  "download": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.2/instrument-dsp-0.28.0-rc.2-c822440286e0.zip",
+  "releaseId": 492422868,
+  "approvalEvidenceCommit": "d8a2f0c70dce9cc748ed1eb8bf8772bd3696ad46",
+  "publicVerification": {
+    "date": "2026-12-22",
+    "archive": "Public download, 144417 bytes, approved SHA-256, 62 entries, 61 checksums and source commit matched.",
+    "commands": [
+      "Invoke-WebRequest -Uri <download> -OutFile <file>",
+      "In an empty VS 2022 x64 build directory, set SRC to the extracted plugin folder",
+      "call \"%SRC%/build.cmd\"",
+      "host.exe --mmcss",
+      "python -X utf8 -B \"%SRC%/listen.py\"",
+      "python -X utf8 -B \"%SRC%/automation.py\""
+    ],
+    "audio": "10 exact partitions in both C11 runs. Python 3.12.14 ctypes: four engines, 32/44.1/48/96 kHz, isolation, exact partitions, reset, ramps and tails passed. Both WAV hashes matched.",
+    "timing": "48 kHz, 32 voices, 4096 calls per row. Values are frames, median/p99/max elapsed microseconds, late count. No endpoint or DAW.",
+    "normal": [
+      [
+        64,
+        42.6,
+        373.5,
+        8019.7,
+        20
+      ],
+      [
+        128,
+        83.7,
+        1633.6,
+        10792.9,
+        37
+      ],
+      [
+        480,
+        334.9,
+        8045,
+        128105.3,
+        34
+      ]
+    ],
+    "mmcssAudio": [
+      [
+        64,
+        41.6,
+        52,
+        180.5,
+        0
+      ],
+      [
+        128,
+        83.4,
+        128.6,
+        2132.2,
+        0
+      ],
+      [
+        480,
+        310.2,
+        2362.6,
+        2459.9,
+        0
+      ]
+    ]
+  }
 }
