@@ -1,4 +1,11 @@
 {
+  "pitchEditHandoff": {
+    "branch": "develop",
+    "verifiedSource": "12df08008dac2bf0520cd5530c5d7774b232ef91",
+    "scope": "tools/pitch_handoff.py and tools/test_pitch_handoff.py. Offline pitch-handoff/1 reference preview. No SDK, ABI or release change.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3. Four VocalSet takes and a shifted range. 13 exact WAVs and receipts in new directories. Re-edit and six refusal paths checked. No DAW or listening acceptance.",
+    "next": "python -B tools/test_pitch_handoff.py takes offsets --node node then check handoff of mixed voiced and unvoiced ranges."
+  },
   "onsetStringWindows": {
     "branch": "develop",
     "verifiedSource": "fe48381e34396db0d54fb6a4f1f32617ad5911f3",

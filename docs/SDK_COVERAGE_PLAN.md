@@ -1,4 +1,5 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 - 12df08008 - [Pitch handoff](../tools/audio_editing.md#handoff) - Windows x64 Python preview to Node, 13 exact replays after relocation. Re-edit and stale input checks. No real DAW or listening evidence.
 2026-12-22 · e11b5a429 · [Partial singing updates to C#](../examples/sdk/offline-singing/refresh-host.md#en) Windows x64, two voices, checkpoint resume and exact track replacement, no DAW or real-time test.
 
 2026-12-22 - ac3fb70d9 - [Pitch selection slide](../tools/audio_editing.md#slide-curve) - Windows x64 Python preview and Node, 48 matching WAVs on four vocals. Overlapping equal-length ranges only. DAW and listening checks pending.
