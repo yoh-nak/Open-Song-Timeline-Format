@@ -1,4 +1,13 @@
 {
+  "stagedVerseInset": {
+    "branch": "develop",
+    "verifiedCommit": "d648052ede31811d3459e78c5b65e3c508e7ad7e",
+    "source": "examples/sdk/scoped-generation/inset_demo.py, patterns.py, staged.py, staged-review.mjs, test_groove.py",
+    "scope": "SDK 1.1.27 checkout reference hosts, Tools revision 1. Regenerate whole bars in one existing section with reused chords and unchanged section metadata.",
+    "verified": "Windows CPython 3.12.14 and Node.js 24.19.0. TypeScript build, 45 scoped tests, 7 groove tests including altered window rejection, four reader editions and catalog links. Selected 6/8 melody and drums at [3360,4800), held F, semitone joins, no false fill, compare/apply and byte-exact Undo.",
+    "limits": "Fully replaceable target clips only. No new package or public SDK export. No DAW, listening or live AI checks.",
+    "next": "Exercise regeneration with a sustained note in a separate clip crossing the boundary. Run python examples/sdk/scoped-generation/test_groove.py with sdk/python/src on PYTHONPATH."
+  },
   "networkCollaborationRoadmap": {
     "date": "2026-12-22",
     "branch": "develop",
