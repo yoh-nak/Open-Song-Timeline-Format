@@ -4,8 +4,51 @@
 
 [← 功能目录](README.zh.md) · [兼容性表](compatibility.zh.md)
 
-<!-- Generated from sdk/features/maturity.json. Update the existing feature ID. -->
+<!-- Generated from sdk/features/daw.json and maturity.json. Update the existing feature ID. -->
 <a id="capabilities"></a>
+[DAW 功能覆盖范围](#daw) · [功能成熟度与依据](#details)
+
+<a id="daw"></a>
+## DAW 功能覆盖范围
+
+**共 24 项** · 直接支持 **5** · 部分支持 **10** · 参考示例 **5** · 宿主为主 **4**
+
+此处 SDK 包含需单独构建的音源和 DSP 模块。SDK 提供乐谱读写和音频处理，宿主负责录音设备控制、播放定时及多轨混音。
+
+直接支持表示在所列条件下可执行主要处理。部分支持仅覆盖部分流程。参考示例表示在示例中验证。宿主为主表示尚未确认 SDK 已实现核心处理。
+
+数量仅统计本表选取的功能，不代表开发工作量或整套 DAW 的完成度。点击功能名称可查看依据。
+
+| DAW 功能 | 覆盖范围 | SDK 提供的能力 | 宿主需要提供的能力 |
+|---|---|---|---|
+| [读写 OSTFP](../SCOPE.json) | 直接支持 | 读取乐谱和素材，保存支持的编辑。 | 文件选择与自动保存 |
+| [播放、停止与循环](../reference/python/sessions.md#inspect_score_performance_plan_route) | 部分支持 | 解析已保存的反复与跳转顺序。 | 播放时钟、定位与循环调度 |
+| [多轨录音](../../examples/sdk/effects-host/FEATURES.tsv) | 宿主为主 | WASAPI 示例验证输出，未确认多轨输入。 | 设备输入、录音待命、监听与写盘 |
+| [实时 MIDI 录制](../reference/python/score.md#read_core_midi_event_window) | 宿主为主 | 可读取 Core 已存事件，未确认实时采集。 | MIDI 端口、时间戳与延迟补偿 |
+| [钢琴卷帘](../reference/python/score.md#read_core_note_window) | 部分支持 | 读取区间内重叠音符的音高和完整起止时间。 | 网格绘制、拖动编辑与试听 |
+| [MIDI 文件交换](singing.zh.md#midi) | 参考示例 | Python 示例可读写单音歌声声部的 SMF 1。 | 通用复音导入与轨道映射 |
+| [量化与摇摆](notation.zh.md#swing-quantize) | 参考示例 | 单声部示例可调强度，受记谱网格限制。 | 多轨选择与预览 |
+| [速度与拍号图](notation.zh.md#xml-status) | 部分支持 | 导入 MusicXML 初始速度，SMF 示例可交换变速和拍号变化。 | 速度曲线、同步与节拍器 |
+| [音频片段编辑](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | 部分支持 | 生成已绑定区域的移动与裁剪候选，保留 WAV 原件。 | 波形显示、交叉淡化与确认 |
+| [多遍录音选段](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | 部分支持 | 为一次反复选择录音或静音，保留其他选择。 | 分层录制、试听与拼接 |
+| [音频时间伸缩与变形](pitch.zh.md#audio-editing) | 宿主为主 | 支持分析窗口，未确认通用变速渲染器。 | 变形标记与时间伸缩引擎 |
+| [离线单声道移调](../portable-dsp/FEATURES.tsv) | 直接支持 | 通过音高 ABI 渲染单声道 PCM16。 | 选择区间并提供音高数据 |
+| [撤销与重做](score.zh.md#arrangement) | 参考示例 | SQLite 示例可在重启后恢复编曲历史。 | 跨编辑器的统一历史管理 |
+| [键盘音源合成](effects.zh.md#keys) | 直接支持 | Windows x64 的 Keys ABI 1 可生成音频块并恢复状态。 | MIDI 调度与设备时限管理 |
+| [采样器与鼓垫](../FEATURES.tsv) | 宿主为主 | 可读取包内素材，未确认通用采样器。 | 键域、力度分层与发声分配 |
+| [通道混音台](effects.zh.md#dsp-status) | 部分支持 | 分块增益处理与平滑音量变化。 | 轨道求和、声像法则、独奏与静音 |
+| [总线、发送与侧链](../reference/python/audio.md#render_portable_dsp_serial) | 部分支持 | 串联压缩器支持外部检测信号。 | 总线路由、返回与延迟补偿 |
+| [串联插入效果](../typescript/FEATURES.tsv) | 直接支持 | 对采样率和通道数匹配的 PCM 应用支持的效果链。 | 指定处理顺序并提供缓冲区 |
+| [参数自动化](../reference/python/archive.md#insert_ostfp_device_automation_point) | 部分支持 | 按 OSTFP 源时间刻度编辑设备阶梯控制点。 | 录制操作、曲线插值与回放调度 |
+| [第三方插件](compatibility.zh.md#hosts) | 参考示例 | 参考宿主已验证部分 VST3、CLAP 和 AUv3 配置。 | 扫描、故障隔离与逐个兼容验证 |
+| [响度与频谱测量](../portable-dsp/FEATURES.tsv) | 直接支持 | C++17 仪表分析输入样本。 | 指定测量点并绘制仪表 |
+| [轨道冻结](../reference/python/archive.md#stage_draft_track_freeze) | 部分支持 | 草案接口保存已验证的渲染音频并保留源素材。 | 轨道渲染与播放源切换 |
+| [混缩与 WAV 导出](compatibility.zh.md#formats) | 部分支持 | 串联 DSP 生成 PCM，离线示例展示 WAV 写入。 | 渲染全部音轨、混合总线、处理尾音并编码 |
+| [分轨导出](../../examples/sdk/offline-singing/native-stems.md) | 参考示例 | Node 和 C# 示例可交换两个合成歌声分轨。 | 选择任意轨道或总线并批量导出 |
+
+<a id="details"></a>
+## 功能成熟度与依据
+
 点击功能名称查看依据。评级仅适用于所列接口和环境。 本文使用机器辅助编写。
 
 [乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 与宿主](#area-tools)

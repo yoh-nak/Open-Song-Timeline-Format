@@ -4,8 +4,51 @@
 
 [← Catálogo](README.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-<!-- Generated from sdk/features/maturity.json. Update the existing feature ID. -->
+<!-- Generated from sdk/features/daw.json and maturity.json. Update the existing feature ID. -->
 <a id="capabilities"></a>
+[Cobertura de funciones de una DAW](#daw) · [Madurez y pruebas por función](#details)
+
+<a id="daw"></a>
+## Cobertura de funciones de una DAW
+
+**24 funciones** · Directo **5** · Parcial **10** · Ejemplo **5** · Anfitrión **4**
+
+Se incluyen módulos de instrumentos y DSP compilados aparte. El SDK ofrece lectura y escritura de partituras y procesamiento de audio. El anfitrión gestiona la grabación, el reloj y la mezcla multipista.
+
+Directo cubre el proceso principal bajo las condiciones indicadas. Parcial cubre una etapa. Ejemplo indica un flujo de referencia. Anfitrión indica que no se verificó la función principal en el SDK.
+
+El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje de desarrollo de una DAW. Cada función enlaza a sus pruebas.
+
+| Función de la DAW | Cobertura | Qué ofrece el SDK | Qué aporta el anfitrión |
+|---|---|---|---|
+| [Abrir y guardar OSTFP](../SCOPE.json) | Directo | Lee partituras y recursos y guarda cambios compatibles. | Selector y guardado automático |
+| [Transporte y bucles](../reference/python/sessions.md#inspect_score_performance_plan_route) | Parcial | Resuelve repeticiones y saltos guardados. | Reloj, búsqueda y control del bucle |
+| [Grabación multipista](../../examples/sdk/effects-host/FEATURES.tsv) | Anfitrión | El ejemplo WASAPI prueba salida. No consta captura multipista. | Entrada, armado, monitorización y escritura |
+| [Grabación MIDI en vivo](../reference/python/score.md#read_core_midi_event_window) | Anfitrión | Lee eventos guardados en Core. Sin captura en vivo verificada. | Puertos, marcas de tiempo y compensación |
+| [Editor de piano](../reference/python/score.md#read_core_note_window) | Parcial | Lee tono e intervalos completos de las notas superpuestas. | Cuadrícula, edición con ratón y escucha |
+| [Intercambio de archivos MIDI](singing.es.md#midi) | Ejemplo | Ejemplo Python de SMF 1 para voces monofónicas. | Importación polifónica general y asignación de pistas |
+| [Cuantización y swing](notation.es.md#swing-quantize) | Ejemplo | Ejemplo de una voz con intensidad ajustable y límites de cuadrícula. | Selección multipista y preescucha |
+| [Mapas de tempo y compás](notation.es.md#xml-status) | Parcial | Importa tempo inicial de MusicXML. El ejemplo SMF intercambia cambios de tempo y compás. | Curvas, sincronización y metrónomo |
+| [Edición de clips de audio](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | Parcial | Prepara movimientos y recortes sin modificar el WAV vinculado. | Forma de onda, fundidos cruzados y confirmación |
+| [Selección de tomas](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | Parcial | Propone una toma o silencio para una repetición sin alterar las demás. | Carriles, escucha y empalmes |
+| [Estiramiento y ajuste temporal](pitch.es.md#audio-editing) | Anfitrión | Hay ventanas de análisis. No se verificó un motor de ajuste general. | Marcadores y motor de estiramiento |
+| [Transposición mono sin conexión](../portable-dsp/FEATURES.tsv) | Directo | Procesa PCM16 mono mediante la ABI de tono. | Selección de intervalos y datos de tono |
+| [Deshacer y rehacer](score.es.md#arrangement) | Ejemplo | El ejemplo SQLite recupera el historial de arreglos tras reiniciar. | Historial común de todos los editores |
+| [Síntesis de teclado](effects.es.md#keys) | Directo | Keys ABI 1 genera bloques y restaura estado en Windows x64. | Programación MIDI y plazos del dispositivo |
+| [Muestreador y pads](../FEATURES.tsv) | Anfitrión | Lee recursos del paquete. Sin muestreador general verificado. | Zonas, capas de velocidad y voces |
+| [Mezclador de canales](effects.es.md#dsp-status) | Parcial | Aplica ganancia y suaviza cambios por bloques. | Suma, ley panorámica, solo y silencio |
+| [Buses, envíos y cadenas laterales](../reference/python/audio.md#render_portable_dsp_serial) | Parcial | El compresor en serie admite una señal de detección externa. | Rutas de bus, retornos y compensación |
+| [Efectos de inserción en serie](../typescript/FEATURES.tsv) | Directo | Procesa PCM compatible con una cadena de efectos admitidos. | Elegir la cadena y aportar búferes |
+| [Automatización de parámetros](../reference/python/archive.md#insert_ostfp_device_automation_point) | Parcial | Edita puntos escalonados de dispositivos en ticks de OSTFP. | Grabar gestos, interpolar y programar |
+| [Complementos externos](compatibility.es.md#hosts) | Ejemplo | Anfitriones de referencia para configuraciones VST3, CLAP y AUv3 concretas. | Exploración, aislamiento y pruebas por producto |
+| [Medición de sonoridad y espectro](../portable-dsp/FEATURES.tsv) | Directo | Medidores C++17 analizan las muestras recibidas. | Elegir puntos de medida y dibujar indicadores |
+| [Congelación de pistas](../reference/python/archive.md#stage_draft_track_freeze) | Parcial | La API en borrador guarda audio verificado y conserva el origen. | Renderizar y cambiar la fuente de reproducción |
+| [Mezcla final y exportación WAV](compatibility.es.md#formats) | Parcial | El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión. | Renderizar pistas, mezclar buses, gestionar colas y codificar |
+| [Exportación por pistas](../../examples/sdk/offline-singing/native-stems.md) | Ejemplo | Ejemplo Node y C# con dos pistas vocales sintetizadas. | Seleccionar y exportar pistas o buses por lotes |
+
+<a id="details"></a>
+## Madurez y pruebas por función
+
 Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados. Texto con asistencia automática.
 
 [Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Tools y anfitriones](#area-tools)

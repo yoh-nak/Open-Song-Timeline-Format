@@ -33,9 +33,17 @@ class CatalogTests(unittest.TestCase):
         for lang in catalog.LANGS:
             pages = dict(catalog.render(catalog.load_records(), lang))
             page = catalog.edition(catalog.MATURITY_PAGE, lang)
-            lines = pages[page].splitlines()
+            overview, detail = pages[page].split(catalog.anchor("details"))
+            tasks = json.loads(catalog.DAW.read_text("utf8"))
+            coverage = [line.split("|")[2].strip() for line in overview.splitlines() if line.startswith("| [")]
+            self.assertEqual(coverage, [catalog.COVERAGE[r["coverage"]][catalog.LANGS.index(lang)]
+                                        for r in tasks.values()])
+            for kind in catalog.COVERAGE.values():
+                label = kind[catalog.LANGS.index(lang)]
+                self.assertIn(f"{label} **{coverage.count(label)}**", overview)
+            lines = detail.splitlines()
             self.assertIn(f"]({page.name})", pages[catalog.edition(catalog.INDEX, lang)])
-            self.assertEqual(sum(line.startswith("## ") for line in lines), len(catalog.AREAS))
+            self.assertEqual(sum(line.startswith("## ") for line in lines), len(catalog.AREAS) + 1)
             labels = [line.split("|")[2].strip() for line in lines if line.startswith("| [")]
             self.assertEqual(labels, [catalog.LEVELS[r["level"]][catalog.LANGS.index(lang)]
                                       for area in catalog.AREAS for r in rows.values() if r["area"] == area])
@@ -45,6 +53,16 @@ class CatalogTests(unittest.TestCase):
             path.write_text(json.dumps(rows), encoding="utf8")
             with patch.object(catalog, "MATURITY", path), self.assertRaises(ValueError):
                 dict(catalog.render(catalog.load_records(), "ja"))
+
+    def test_daw_rejects_unknown_evidence_and_coverage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "daw.json"
+            for field in ("coverage", "evidence"):
+                rows = json.loads(catalog.DAW.read_text("utf8"))
+                rows["project"][field] = "unknown"
+                path.write_text(json.dumps(rows), encoding="utf8")
+                with patch.object(catalog, "DAW", path), self.assertRaises(ValueError):
+                    catalog.daw_section("ja", json.loads(catalog.MATURITY.read_text("utf8")))
 
     def test_direct_append_fails_check_and_is_replaced_on_write(self):
         with tempfile.TemporaryDirectory() as tmp:

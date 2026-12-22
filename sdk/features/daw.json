@@ -1,0 +1,578 @@
+{
+  "project": {
+    "coverage": "direct",
+    "evidence": "score-io",
+    "en": [
+      "Open and save OSTFP",
+      "Read scores and assets and save supported edits.",
+      "File picker and autosave"
+    ],
+    "ja": [
+      "OSTFPの読込・保存",
+      "スコアと素材を読み、対応する編集結果を保存。",
+      "ファイル選択・自動保存"
+    ],
+    "es": [
+      "Abrir y guardar OSTFP",
+      "Lee partituras y recursos y guarda cambios compatibles.",
+      "Selector y guardado automático"
+    ],
+    "zh": [
+      "读写 OSTFP",
+      "读取乐谱和素材，保存支持的编辑。",
+      "文件选择与自动保存"
+    ]
+  },
+  "transport": {
+    "coverage": "part",
+    "evidence": "../reference/python/sessions.md#inspect_score_performance_plan_route",
+    "en": [
+      "Transport and loops",
+      "Resolve saved repeats and jumps in playback order.",
+      "Playback clock, seeking and loop scheduling"
+    ],
+    "ja": [
+      "再生・停止・ループ",
+      "保存された反復・ジャンプから演奏順を取得。",
+      "再生時計、シーク、ループ制御"
+    ],
+    "es": [
+      "Transporte y bucles",
+      "Resuelve repeticiones y saltos guardados.",
+      "Reloj, búsqueda y control del bucle"
+    ],
+    "zh": [
+      "播放、停止与循环",
+      "解析已保存的反复与跳转顺序。",
+      "播放时钟、定位与循环调度"
+    ]
+  },
+  "record": {
+    "coverage": "host",
+    "evidence": "../../examples/sdk/effects-host/FEATURES.tsv",
+    "en": [
+      "Multitrack audio recording",
+      "The WASAPI example tests output. No multitrack input path verified.",
+      "Device input, arming, monitoring and disk streaming"
+    ],
+    "ja": [
+      "マルチトラック録音",
+      "WASAPI例の検証は出力側。多入力録音の提供は未確認。",
+      "入力機器、録音待機、モニター、ディスク書込"
+    ],
+    "es": [
+      "Grabación multipista",
+      "El ejemplo WASAPI prueba salida. No consta captura multipista.",
+      "Entrada, armado, monitorización y escritura"
+    ],
+    "zh": [
+      "多轨录音",
+      "WASAPI 示例验证输出，未确认多轨输入。",
+      "设备输入、录音待命、监听与写盘"
+    ]
+  },
+  "midi-live": {
+    "coverage": "host",
+    "evidence": "../reference/python/score.md#read_core_midi_event_window",
+    "en": [
+      "Live MIDI recording",
+      "Reads events already stored in Core. No live capture verified.",
+      "MIDI ports, timestamps and latency compensation"
+    ],
+    "ja": [
+      "MIDIリアルタイム録音",
+      "Coreに保存済みのイベントを参照。実機入力の収録は未確認。",
+      "MIDIポート、時刻記録、遅延補正"
+    ],
+    "es": [
+      "Grabación MIDI en vivo",
+      "Lee eventos guardados en Core. Sin captura en vivo verificada.",
+      "Puertos, marcas de tiempo y compensación"
+    ],
+    "zh": [
+      "实时 MIDI 录制",
+      "可读取 Core 已存事件，未确认实时采集。",
+      "MIDI 端口、时间戳与延迟补偿"
+    ]
+  },
+  "roll": {
+    "coverage": "part",
+    "evidence": "../reference/python/score.md#read_core_note_window",
+    "en": [
+      "Piano roll",
+      "Read notes overlapping a range with pitch and full timing.",
+      "Grid, mouse editing and audition"
+    ],
+    "ja": [
+      "ピアノロール",
+      "選択範囲に重なるノートの音高と元の開始・終了位置を取得。",
+      "グリッド描画、ドラッグ編集、試聴"
+    ],
+    "es": [
+      "Editor de piano",
+      "Lee tono e intervalos completos de las notas superpuestas.",
+      "Cuadrícula, edición con ratón y escucha"
+    ],
+    "zh": [
+      "钢琴卷帘",
+      "读取区间内重叠音符的音高和完整起止时间。",
+      "网格绘制、拖动编辑与试听"
+    ]
+  },
+  "smf": {
+    "coverage": "example",
+    "evidence": "vocal-midi",
+    "en": [
+      "MIDI file exchange",
+      "Python SMF 1 example for monophonic vocal parts.",
+      "General polyphonic import and track mapping"
+    ],
+    "ja": [
+      "MIDIファイル交換",
+      "Python例で単音の歌声パートをSMF 1入出力。",
+      "汎用の多音取込、トラック割当"
+    ],
+    "es": [
+      "Intercambio de archivos MIDI",
+      "Ejemplo Python de SMF 1 para voces monofónicas.",
+      "Importación polifónica general y asignación de pistas"
+    ],
+    "zh": [
+      "MIDI 文件交换",
+      "Python 示例可读写单音歌声声部的 SMF 1。",
+      "通用复音导入与轨道映射"
+    ]
+  },
+  "timing": {
+    "coverage": "example",
+    "evidence": "quantize",
+    "en": [
+      "Quantize and swing",
+      "Single-voice example with adjustable strength and grid limits.",
+      "Multi-track selection and preview"
+    ],
+    "ja": [
+      "クオンタイズ・スウィング",
+      "1声部の参照例で強度と揺れを指定。記譜可能な位置に限定。",
+      "複数トラック選択とプレビュー"
+    ],
+    "es": [
+      "Cuantización y swing",
+      "Ejemplo de una voz con intensidad ajustable y límites de cuadrícula.",
+      "Selección multipista y preescucha"
+    ],
+    "zh": [
+      "量化与摇摆",
+      "单声部示例可调强度，受记谱网格限制。",
+      "多轨选择与预览"
+    ]
+  },
+  "tempo": {
+    "coverage": "part",
+    "evidence": "musicxml",
+    "en": [
+      "Tempo and meter maps",
+      "Import initial MusicXML tempo. The SMF example carries tempo and meter changes.",
+      "Tempo curves, clock sync and metronome"
+    ],
+    "ja": [
+      "テンポ・拍子マップ",
+      "MusicXMLの冒頭テンポを取込。SMF例ではテンポ・拍子変更を交換。",
+      "テンポ曲線、同期、メトロノーム"
+    ],
+    "es": [
+      "Mapas de tempo y compás",
+      "Importa tempo inicial de MusicXML. El ejemplo SMF intercambia cambios de tempo y compás.",
+      "Curvas, sincronización y metrónomo"
+    ],
+    "zh": [
+      "速度与拍号图",
+      "导入 MusicXML 初始速度，SMF 示例可交换变速和拍号变化。",
+      "速度曲线、同步与节拍器"
+    ]
+  },
+  "region": {
+    "coverage": "part",
+    "evidence": "../reference/python/archive.md#stage_ostfp_native_audio_region_crop",
+    "en": [
+      "Audio clip editing",
+      "Stage moves and trims of bound regions without rewriting the WAV.",
+      "Waveform view, crossfades and commit"
+    ],
+    "ja": [
+      "オーディオクリップ編集",
+      "紐付け済みリージョンの移動・トリミング案を作成。元のWAVを保持。",
+      "波形表示、クロスフェード、変更確定"
+    ],
+    "es": [
+      "Edición de clips de audio",
+      "Prepara movimientos y recortes sin modificar el WAV vinculado.",
+      "Forma de onda, fundidos cruzados y confirmación"
+    ],
+    "zh": [
+      "音频片段编辑",
+      "生成已绑定区域的移动与裁剪候选，保留 WAV 原件。",
+      "波形显示、交叉淡化与确认"
+    ]
+  },
+  "comp": {
+    "coverage": "part",
+    "evidence": "../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection",
+    "en": [
+      "Take comping",
+      "Stage a take or silence for one repeat while preserving other choices.",
+      "Recording lanes, audition and joins"
+    ],
+    "ja": [
+      "テイク選択・コンピング",
+      "反復の1回だけ別テイクまたは無音にする候補を作成。",
+      "テイク収録、聴き比べ、つなぎ処理"
+    ],
+    "es": [
+      "Selección de tomas",
+      "Propone una toma o silencio para una repetición sin alterar las demás.",
+      "Carriles, escucha y empalmes"
+    ],
+    "zh": [
+      "多遍录音选段",
+      "为一次反复选择录音或静音，保留其他选择。",
+      "分层录制、试听与拼接"
+    ]
+  },
+  "warp": {
+    "coverage": "host",
+    "evidence": "audio-editing",
+    "en": [
+      "Time stretching and warp",
+      "Analysis windows are available. No general warp renderer verified.",
+      "Warp markers and time-stretch engine"
+    ],
+    "ja": [
+      "録音のタイムストレッチ・ワープ",
+      "解析区間は確認可能。録音全体のワープ処理は未確認。",
+      "ワープマーカー、伸縮エンジン"
+    ],
+    "es": [
+      "Estiramiento y ajuste temporal",
+      "Hay ventanas de análisis. No se verificó un motor de ajuste general.",
+      "Marcadores y motor de estiramiento"
+    ],
+    "zh": [
+      "音频时间伸缩与变形",
+      "支持分析窗口，未确认通用变速渲染器。",
+      "变形标记与时间伸缩引擎"
+    ]
+  },
+  "tune": {
+    "coverage": "direct",
+    "evidence": "pitch",
+    "en": [
+      "Offline mono pitch shift",
+      "Render mono PCM16 through the pitch ABI.",
+      "Select intervals and supply pitch data"
+    ],
+    "ja": [
+      "モノ音声のオフライン移調",
+      "音程処理ABIでモノPCM16をレンダリング。",
+      "区間選択と音高データの準備"
+    ],
+    "es": [
+      "Transposición mono sin conexión",
+      "Procesa PCM16 mono mediante la ABI de tono.",
+      "Selección de intervalos y datos de tono"
+    ],
+    "zh": [
+      "离线单声道移调",
+      "通过音高 ABI 渲染单声道 PCM16。",
+      "选择区间并提供音高数据"
+    ]
+  },
+  "undo": {
+    "coverage": "example",
+    "evidence": "arrangement",
+    "en": [
+      "Undo and redo",
+      "SQLite example restores arrangement history across restarts.",
+      "Unified history across all editors"
+    ],
+    "ja": [
+      "取り消し・やり直し",
+      "SQLite例で再起動後も編曲案の履歴を復元。",
+      "各エディターを横断する履歴管理"
+    ],
+    "es": [
+      "Deshacer y rehacer",
+      "El ejemplo SQLite recupera el historial de arreglos tras reiniciar.",
+      "Historial común de todos los editores"
+    ],
+    "zh": [
+      "撤销与重做",
+      "SQLite 示例可在重启后恢复编曲历史。",
+      "跨编辑器的统一历史管理"
+    ]
+  },
+  "keys": {
+    "coverage": "direct",
+    "evidence": "keys",
+    "en": [
+      "Keyboard synthesis",
+      "Keys ABI 1 renders blocks and restores state on Windows x64.",
+      "Schedule MIDI and meet device deadlines"
+    ],
+    "ja": [
+      "鍵盤音源の合成",
+      "Windows x64のKeys ABI 1で音声ブロック生成と状態復元。",
+      "MIDI配信と出力期限の管理"
+    ],
+    "es": [
+      "Síntesis de teclado",
+      "Keys ABI 1 genera bloques y restaura estado en Windows x64.",
+      "Programación MIDI y plazos del dispositivo"
+    ],
+    "zh": [
+      "键盘音源合成",
+      "Windows x64 的 Keys ABI 1 可生成音频块并恢复状态。",
+      "MIDI 调度与设备时限管理"
+    ]
+  },
+  "sampler": {
+    "coverage": "host",
+    "evidence": "native-package",
+    "en": [
+      "Sampler and drum pads",
+      "Package assets can be read. No general sampler verified.",
+      "Key zones, velocity layers and voice allocation"
+    ],
+    "ja": [
+      "サンプラー・ドラムパッド",
+      "パッケージ素材は取得可能。汎用サンプラーの提供は未確認。",
+      "鍵域、強弱別の音色切替、発音管理"
+    ],
+    "es": [
+      "Muestreador y pads",
+      "Lee recursos del paquete. Sin muestreador general verificado.",
+      "Zonas, capas de velocidad y voces"
+    ],
+    "zh": [
+      "采样器与鼓垫",
+      "可读取包内素材，未确认通用采样器。",
+      "键域、力度分层与发声分配"
+    ]
+  },
+  "mix": {
+    "coverage": "part",
+    "evidence": "dsp",
+    "en": [
+      "Channel mixer",
+      "Apply gain and smooth changes in audio blocks.",
+      "Track summing, pan law, solo and mute"
+    ],
+    "ja": [
+      "チャンネルミキサー",
+      "ブロック単位のゲイン処理と音量変化の平滑化。",
+      "トラックの加算、パン則、ソロ・ミュート"
+    ],
+    "es": [
+      "Mezclador de canales",
+      "Aplica ganancia y suaviza cambios por bloques.",
+      "Suma, ley panorámica, solo y silencio"
+    ],
+    "zh": [
+      "通道混音台",
+      "分块增益处理与平滑音量变化。",
+      "轨道求和、声像法则、独奏与静音"
+    ]
+  },
+  "bus": {
+    "coverage": "part",
+    "evidence": "../reference/python/audio.md#render_portable_dsp_serial",
+    "en": [
+      "Buses, sends and sidechains",
+      "Serial DSP accepts a separate detector signal for compression.",
+      "Build the bus graph, returns and delay compensation"
+    ],
+    "ja": [
+      "バス・センド・サイドチェイン",
+      "直列DSPのコンプレッサーに外部検出信号を入力可能。",
+      "バス経路、リターン、遅延補正"
+    ],
+    "es": [
+      "Buses, envíos y cadenas laterales",
+      "El compresor en serie admite una señal de detección externa.",
+      "Rutas de bus, retornos y compensación"
+    ],
+    "zh": [
+      "总线、发送与侧链",
+      "串联压缩器支持外部检测信号。",
+      "总线路由、返回与延迟补偿"
+    ]
+  },
+  "inserts": {
+    "coverage": "direct",
+    "evidence": "serial",
+    "en": [
+      "Serial insert effects",
+      "Render supported DSP chains from matched PCM input.",
+      "Choose the chain and supply buffers"
+    ],
+    "ja": [
+      "直列インサート処理",
+      "レート・チャンネル数の合うPCMに対応エフェクトを直列適用。",
+      "処理順の指定とバッファ供給"
+    ],
+    "es": [
+      "Efectos de inserción en serie",
+      "Procesa PCM compatible con una cadena de efectos admitidos.",
+      "Elegir la cadena y aportar búferes"
+    ],
+    "zh": [
+      "串联插入效果",
+      "对采样率和通道数匹配的 PCM 应用支持的效果链。",
+      "指定处理顺序并提供缓冲区"
+    ]
+  },
+  "automation": {
+    "coverage": "part",
+    "evidence": "../reference/python/archive.md#insert_ostfp_device_automation_point",
+    "en": [
+      "Parameter automation",
+      "Edit step automation points at source ticks in OSTFP.",
+      "Record gestures, interpolate and schedule playback"
+    ],
+    "ja": [
+      "パラメーターの自動制御",
+      "OSTFPの指定Tickでデバイスの段階的な制御点を編集。",
+      "操作の記録、曲線補間、再生時の反映"
+    ],
+    "es": [
+      "Automatización de parámetros",
+      "Edita puntos escalonados de dispositivos en ticks de OSTFP.",
+      "Grabar gestos, interpolar y programar"
+    ],
+    "zh": [
+      "参数自动化",
+      "按 OSTFP 源时间刻度编辑设备阶梯控制点。",
+      "录制操作、曲线插值与回放调度"
+    ]
+  },
+  "plugins": {
+    "coverage": "example",
+    "evidence": "compatibility{lang}.md#hosts",
+    "en": [
+      "Third-party plug-ins",
+      "Reference hosts cover selected VST3, CLAP and AUv3 configurations.",
+      "Scan, isolate and qualify each plug-in"
+    ],
+    "ja": [
+      "外部プラグイン利用",
+      "参照ホストでVST3・CLAP・AUv3の一部構成を検証。",
+      "スキャン、障害隔離、製品別の互換検証"
+    ],
+    "es": [
+      "Complementos externos",
+      "Anfitriones de referencia para configuraciones VST3, CLAP y AUv3 concretas.",
+      "Exploración, aislamiento y pruebas por producto"
+    ],
+    "zh": [
+      "第三方插件",
+      "参考宿主已验证部分 VST3、CLAP 和 AUv3 配置。",
+      "扫描、故障隔离与逐个兼容验证"
+    ]
+  },
+  "meter": {
+    "coverage": "direct",
+    "evidence": "meters",
+    "en": [
+      "Loudness and spectrum metering",
+      "C++17 meters analyze the supplied samples.",
+      "Choose tap points and draw meters"
+    ],
+    "ja": [
+      "ラウドネス・周波数分析",
+      "C++17のメーターで入力サンプルを計測。",
+      "計測位置の指定とメーター表示"
+    ],
+    "es": [
+      "Medición de sonoridad y espectro",
+      "Medidores C++17 analizan las muestras recibidas.",
+      "Elegir puntos de medida y dibujar indicadores"
+    ],
+    "zh": [
+      "响度与频谱测量",
+      "C++17 仪表分析输入样本。",
+      "指定测量点并绘制仪表"
+    ]
+  },
+  "freeze": {
+    "coverage": "part",
+    "evidence": "../reference/python/archive.md#stage_draft_track_freeze",
+    "en": [
+      "Track freeze",
+      "Draft API packages a verified render and preserves the source.",
+      "Render the track and switch playback sources"
+    ],
+    "ja": [
+      "トラックのフリーズ",
+      "草案APIで検証済みの音声と元の素材を保存。",
+      "トラックの音声生成、再生元の切替"
+    ],
+    "es": [
+      "Congelación de pistas",
+      "La API en borrador guarda audio verificado y conserva el origen.",
+      "Renderizar y cambiar la fuente de reproducción"
+    ],
+    "zh": [
+      "轨道冻结",
+      "草案接口保存已验证的渲染音频并保留源素材。",
+      "轨道渲染与播放源切换"
+    ]
+  },
+  "bounce": {
+    "coverage": "part",
+    "evidence": "compatibility{lang}.md#formats",
+    "en": [
+      "Mixdown and WAV export",
+      "Serial DSP produces PCM. WAV writing is shown in offline examples.",
+      "Render all tracks, mix buses, handle tails and encode"
+    ],
+    "ja": [
+      "ミックスダウン・WAV書出",
+      "直列DSPでPCMを生成。WAV保存はオフライン例で確認。",
+      "全トラックの描画、バス合成、残響末尾処理、符号化"
+    ],
+    "es": [
+      "Mezcla final y exportación WAV",
+      "El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión.",
+      "Renderizar pistas, mezclar buses, gestionar colas y codificar"
+    ],
+    "zh": [
+      "混缩与 WAV 导出",
+      "串联 DSP 生成 PCM，离线示例展示 WAV 写入。",
+      "渲染全部音轨、混合总线、处理尾音并编码"
+    ]
+  },
+  "stems": {
+    "coverage": "example",
+    "evidence": "vocals",
+    "en": [
+      "Stem export",
+      "Node and C# example exchanges two synthesized vocal stems.",
+      "Select and batch-render arbitrary tracks or buses"
+    ],
+    "ja": [
+      "ステム書き出し",
+      "NodeとC#の例で合成歌声2パートを個別に受け渡し。",
+      "任意のトラック・バス選択と一括書出"
+    ],
+    "es": [
+      "Exportación por pistas",
+      "Ejemplo Node y C# con dos pistas vocales sintetizadas.",
+      "Seleccionar y exportar pistas o buses por lotes"
+    ],
+    "zh": [
+      "分轨导出",
+      "Node 和 C# 示例可交换两个合成歌声分轨。",
+      "选择任意轨道或总线并批量导出"
+    ]
+  }
+}

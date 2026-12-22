@@ -1160,10 +1160,10 @@
   },
   "sdkFeatureMaturity": {
     "branch": "develop",
-    "verifiedSource": "73953833f1dba9c6a8703afc47ddeb64fe25ffc4",
-    "scope": "sdk/features/maturity.json and maturity*.md. 54 features across eight areas. Reviewed SDK 1.1.27, native scope records and Keys 0.27.0. Retained groove and curve evidence in data/score.json and data/pitch.json.",
-    "checks": "Windows catalog generation, tests and local routes in four languages. Documentation only. SDK and host tests not rerun.",
-    "next": "Update the owning feature by ID and regenerate with python tools/build_feature_catalog.py --write."
+    "verifiedSource": "291bed4b3e2841b17a5e018ecbe8123dec7530c8",
+    "scope": "sdk/features/daw.json maps 24 common DAW tasks to SDK capabilities and host responsibilities. The four maturity*.md editions retain the separate 54-feature maturity guide. Includes standalone instrument and DSP modules.",
+    "checks": "Windows catalog generation, tests and relative links. Reviewed Python API contracts, FEATURES.tsv and host examples. No new SDK runtime or DAW tests.",
+    "next": "Update existing task IDs in sdk/features/daw.json when workflow coverage changes and regenerate with tools/build_feature_catalog.py --write."
   },
   "pitchReselection": {
     "branch": "develop",

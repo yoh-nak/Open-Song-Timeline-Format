@@ -4,8 +4,51 @@
 
 [← Catalog](README.md) · [Compatibility tables](compatibility.md)
 
-<!-- Generated from sdk/features/maturity.json. Update the existing feature ID. -->
+<!-- Generated from sdk/features/daw.json and maturity.json. Update the existing feature ID. -->
 <a id="capabilities"></a>
+[DAW workflow coverage](#daw) · [Feature maturity and evidence](#details)
+
+<a id="daw"></a>
+## DAW workflow coverage
+
+**24 tasks** · Direct **5** · Partial **10** · Example **5** · Host-led **4**
+
+The SDK includes separately built instrument and DSP modules here. It supplies score I/O and audio processing. Plan for host-managed recording, playback timing and mixing.
+
+Direct covers the named processing within its limits. Partial covers one stage. Example means a reference workflow. Host-led means no SDK implementation of the main task was verified.
+
+Counts cover the selected tasks only. They measure neither development effort nor overall DAW completeness. Follow a task for evidence.
+
+| DAW task | Coverage | What the SDK provides | What the host supplies |
+|---|---|---|---|
+| [Open and save OSTFP](../SCOPE.json) | Direct | Read scores and assets and save supported edits. | File picker and autosave |
+| [Transport and loops](../reference/python/sessions.md#inspect_score_performance_plan_route) | Partial | Resolve saved repeats and jumps in playback order. | Playback clock, seeking and loop scheduling |
+| [Multitrack audio recording](../../examples/sdk/effects-host/FEATURES.tsv) | Host-led | The WASAPI example tests output. No multitrack input path verified. | Device input, arming, monitoring and disk streaming |
+| [Live MIDI recording](../reference/python/score.md#read_core_midi_event_window) | Host-led | Reads events already stored in Core. No live capture verified. | MIDI ports, timestamps and latency compensation |
+| [Piano roll](../reference/python/score.md#read_core_note_window) | Partial | Read notes overlapping a range with pitch and full timing. | Grid, mouse editing and audition |
+| [MIDI file exchange](singing.md#midi) | Example | Python SMF 1 example for monophonic vocal parts. | General polyphonic import and track mapping |
+| [Quantize and swing](notation.md#swing-quantize) | Example | Single-voice example with adjustable strength and grid limits. | Multi-track selection and preview |
+| [Tempo and meter maps](notation.md#xml-status) | Partial | Import initial MusicXML tempo. The SMF example carries tempo and meter changes. | Tempo curves, clock sync and metronome |
+| [Audio clip editing](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | Partial | Stage moves and trims of bound regions without rewriting the WAV. | Waveform view, crossfades and commit |
+| [Take comping](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | Partial | Stage a take or silence for one repeat while preserving other choices. | Recording lanes, audition and joins |
+| [Time stretching and warp](pitch.md#audio-editing) | Host-led | Analysis windows are available. No general warp renderer verified. | Warp markers and time-stretch engine |
+| [Offline mono pitch shift](../portable-dsp/FEATURES.tsv) | Direct | Render mono PCM16 through the pitch ABI. | Select intervals and supply pitch data |
+| [Undo and redo](score.md#arrangement) | Example | SQLite example restores arrangement history across restarts. | Unified history across all editors |
+| [Keyboard synthesis](effects.md#keys) | Direct | Keys ABI 1 renders blocks and restores state on Windows x64. | Schedule MIDI and meet device deadlines |
+| [Sampler and drum pads](../FEATURES.tsv) | Host-led | Package assets can be read. No general sampler verified. | Key zones, velocity layers and voice allocation |
+| [Channel mixer](effects.md#dsp-status) | Partial | Apply gain and smooth changes in audio blocks. | Track summing, pan law, solo and mute |
+| [Buses, sends and sidechains](../reference/python/audio.md#render_portable_dsp_serial) | Partial | Serial DSP accepts a separate detector signal for compression. | Build the bus graph, returns and delay compensation |
+| [Serial insert effects](../typescript/FEATURES.tsv) | Direct | Render supported DSP chains from matched PCM input. | Choose the chain and supply buffers |
+| [Parameter automation](../reference/python/archive.md#insert_ostfp_device_automation_point) | Partial | Edit step automation points at source ticks in OSTFP. | Record gestures, interpolate and schedule playback |
+| [Third-party plug-ins](compatibility.md#hosts) | Example | Reference hosts cover selected VST3, CLAP and AUv3 configurations. | Scan, isolate and qualify each plug-in |
+| [Loudness and spectrum metering](../portable-dsp/FEATURES.tsv) | Direct | C++17 meters analyze the supplied samples. | Choose tap points and draw meters |
+| [Track freeze](../reference/python/archive.md#stage_draft_track_freeze) | Partial | Draft API packages a verified render and preserves the source. | Render the track and switch playback sources |
+| [Mixdown and WAV export](compatibility.md#formats) | Partial | Serial DSP produces PCM. WAV writing is shown in offline examples. | Render all tracks, mix buses, handle tails and encode |
+| [Stem export](../../examples/sdk/offline-singing/native-stems.md) | Example | Node and C# example exchanges two synthesized vocal stems. | Select and batch-render arbitrary tracks or buses |
+
+<a id="details"></a>
+## Feature maturity and evidence
+
 Follow each feature link for evidence. The rating covers only the stated interface and environment. Machine-assisted text.
 
 [Scores and projects](#area-files) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools and hosts](#area-tools)

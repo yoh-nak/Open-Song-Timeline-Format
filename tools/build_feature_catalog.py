@@ -187,6 +187,69 @@ GUIDE = {
 }
 
 
+DAW = ROOT / BASE / "daw.json"
+COVERAGE = {
+    "direct": ("Direct", "直接対応", "Directo", "直接支持"),
+    "part": ("Partial", "部分対応", "Parcial", "部分支持"),
+    "example": ("Example", "参照例", "Ejemplo", "参考示例"),
+    "host": ("Host-led", "ホスト主体", "Anfitrión", "宿主为主"),
+}
+DAW_TEXT = {
+    "en": ("DAW workflow coverage", "Feature maturity and evidence",
+           "DAW task | Coverage | What the SDK provides | What the host supplies",
+           "Direct covers the named processing within its limits. Partial covers one stage. Example means a reference workflow. Host-led means no SDK implementation of the main task was verified.",
+           "Counts cover the selected tasks only. They measure neither development effort nor overall DAW completeness. Follow a task for evidence."),
+    "ja": ("DAWの機能別に見る対応範囲", "機能別の成熟度と根拠",
+           "DAWの機能 | 対応範囲 | SDKでできること | ホスト側で用意するもの",
+           "直接対応は記載条件で主な処理を実行できます。部分対応は工程の一部、参照例はサンプルで確認した範囲です。ホスト主体は主な処理を担うSDK実装を確認できなかった項目です。",
+           "件数はこの表で選んだ機能の内訳です。開発工数やDAW全体の完成率は示しません。機能名から根拠を確認できます。"),
+    "es": ("Cobertura de funciones de una DAW", "Madurez y pruebas por función",
+           "Función de la DAW | Cobertura | Qué ofrece el SDK | Qué aporta el anfitrión",
+           "Directo cubre el proceso principal bajo las condiciones indicadas. Parcial cubre una etapa. Ejemplo indica un flujo de referencia. Anfitrión indica que no se verificó la función principal en el SDK.",
+           "El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje de desarrollo de una DAW. Cada función enlaza a sus pruebas."),
+    "zh": ("DAW 功能覆盖范围", "功能成熟度与依据",
+           "DAW 功能 | 覆盖范围 | SDK 提供的能力 | 宿主需要提供的能力",
+           "直接支持表示在所列条件下可执行主要处理。部分支持仅覆盖部分流程。参考示例表示在示例中验证。宿主为主表示尚未确认 SDK 已实现核心处理。",
+           "数量仅统计本表选取的功能，不代表开发工作量或整套 DAW 的完成度。点击功能名称可查看依据。"),
+}
+
+
+def daw_section(lang, features):
+    rows = json.loads(DAW.read_text("utf8"), object_pairs_hook=unique)
+    i = LANGS.index(lang)
+    title, detail, header, guide, note = DAW_TEXT[lang]
+    scope = ("The SDK includes separately built instrument and DSP modules here. It supplies score I/O and audio processing. Plan for host-managed recording, playback timing and mixing.",
+             "ここでは別途ビルドする音源・DSPもSDKに含めます。スコアの読み書きや音声処理を利用でき、録音機器の制御、再生タイミングの管理、複数トラックのミックスはホスト側で組み立てます。",
+             "Se incluyen módulos de instrumentos y DSP compilados aparte. El SDK ofrece lectura y escritura de partituras y procesamiento de audio. El anfitrión gestiona la grabación, el reloj y la mezcla multipista.",
+             "此处 SDK 包含需单独构建的音源和 DSP 模块。SDK 提供乐谱读写和音频处理，宿主负责录音设备控制、播放定时及多轨混音。")[i]
+    counts = dict.fromkeys(COVERAGE, 0)
+    entries = []
+    names = set()
+    for key, row in rows.items():
+        if set(row) != {"coverage", "evidence", *LANGS} or row["coverage"] not in COVERAGE:
+            raise ValueError(f"Invalid DAW coverage: {key}")
+        name, sdk, host = row[lang]
+        if name in names or any(not v.strip() or len(v) > 160 or LOG.search(v)
+                                or re.search(r"[|\r\n]", v) for v in (name, sdk, host)):
+            raise ValueError(f"Invalid DAW entry: {key}/{lang}")
+        names.add(name)
+        evidence = row["evidence"]
+        if evidence in features:
+            evidence = features[evidence]["target"]
+        elif ".md#" not in evidence and not evidence.endswith(".tsv"):
+            raise ValueError(f"Unknown DAW evidence: {evidence}")
+        target = evidence.format(lang="" if lang == "en" else "." + lang)
+        kind = row["coverage"]
+        counts[kind] += 1
+        entries.append(f"| [{name}]({target}) | {COVERAGE[kind][i]} | {sdk} | {host} |")
+    total = (f"{len(rows)} tasks", f"全{len(rows)}項目", f"{len(rows)} funciones", f"共 {len(rows)} 项")[i]
+    summary = f"**{total}** · " + " · ".join(f"{COVERAGE[k][i]} **{n}**" for k, n in counts.items())
+    return [f"[{title}](#daw) · [{detail}](#details)", "",
+            anchor("daw"), "## " + title, "", summary, "", scope, "", guide, "", note, "",
+            f"| {header} |", "|---|---|---|---|", *entries, "",
+            anchor("details"), "## " + detail, ""]
+
+
 def maturity_section(lang, home, ref, note):
     rows = json.loads(MATURITY.read_text("utf8"), object_pairs_hook=unique)
     title, header, *guide = GUIDE[lang]
@@ -198,8 +261,8 @@ def maturity_section(lang, home, ref, note):
              "点击功能名称查看依据。评级仅适用于所列接口和环境。")[i]
     lines = ["# " + title, "", switcher(MATURITY_PAGE, page), "",
              f"[← {home}]({edition(INDEX, lang).name}) · [{ref}]({edition(REFERENCE, lang).name})", "",
-             "<!-- Generated from sdk/features/maturity.json. Update the existing feature ID. -->",
-             anchor("capabilities"), intro + " " + note, "",
+             "<!-- Generated from sdk/features/daw.json and maturity.json. Update the existing feature ID. -->",
+             anchor("capabilities"), *daw_section(lang, rows), intro + " " + note, "",
              " · ".join(f"[{v[i]}](#area-{k})" for k, v in AREAS.items()), "",
              *("- " + line for line in guide), ""]
     groups = {key: [] for key in AREAS}

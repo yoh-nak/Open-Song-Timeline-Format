@@ -20,6 +20,14 @@ Update level, evidence target and all four scopes in maturity.json by feature ID
 Keep one row per feature across operations, tests and versions. Use area for grouping. Regenerate maturity*.md. Only edit the compatibility
 tables in compatibility*.md directly. Do not append test logs.
 
+DAWの対応範囲は daw.json の既存IDで更新する。coverage は作業の提供範囲を表し、
+成熟度とは独立して判定する。evidence には maturity.json のIDか根拠資料への相対リンクを指定する。
+各言語の配列は機能名、SDKの範囲、ホストの役割の順。件数は自動集計する。
+
+Edit DAW tasks in daw.json by ID. Assess workflow coverage independently of maturity.
+Use a maturity.json ID or a relative evidence link. Each translation contains the task,
+SDK scope and host responsibility. Counts are generated.
+
 python tools/build_feature_catalog.py --write
 python tools/build_feature_catalog.py
 python tools/test_feature_catalog.py
