@@ -1631,6 +1631,18 @@
     "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
     "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
   },
+  "unavailableEffectRecovery": {
+    "branch": "develop",
+    "verifiedCommit": "f430c0d2ea7d6d1bbdc9f3168e5c50af57863399",
+    "scope": "Tools revision 1 reference host only. examples/sdk/tools-editing/saved_parameter_backend.py and check_unavailable_effects.py. No SDK ABI or distribution change.",
+    "verified": "Windows x64 native VST3 and CLAP fixtures. Each of three onUnavailable preferences survived sibling editing, exact OSTFP Undo and restart. Reversed worker order, wrong product refusal, fresh grants, two-stage restoration and stereo PCM verified. Saved replacement checks, 74 regression tests and 5 catalog tests passed locally.",
+    "limits": "Explicitly absent workers with enabled, bound effects only. No automatic discovery, substitute DSP rendering or external DAW evidence. macOS pending. Unrelated pitch pages differ from the catalog generator.",
+    "checks": [
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51041607490",
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51041607577/job/157590907308"
+    ],
+    "next": "Verify discovery-driven missing-module reporting. Reproduce with examples/sdk/tools-editing/README.md#missing-effects."
+  },
   "savedPluginReplacement": {
     "branch": "develop",
     "verifiedCommit": "c2cac7657f65e46c2f4dfab9cec08a5e02cdebcb",
