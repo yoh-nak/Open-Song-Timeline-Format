@@ -1,4 +1,17 @@
 {
+  "serialDspStability": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "bc5f2513aca5eb52270d7dee3a518286492fc1a5",
+    "source": [
+      "sdk/typescript/src/dsp-render.ts",
+      "sdk/python/src/ostf_sdk/_dsp_render.py"
+    ],
+    "scope": "Stable offline Portable DSP 1.0.0 serial subset from reset. Skip unused delay storage without relaxing quotas.",
+    "contract": "examples/sdk/serial-dsp/stable.md",
+    "verified": "Windows x64, Node 24.22.3 and Python 3.12.14. Installed SDK 1.1.27 and development each passed 50 paired cases (35 complete, 3 partial, 12 rejected). 13 focused tests per language and four-language catalog checked.",
+    "limits": "No 1.1.0 promotion, native ABI, real-time host or full distribution run. No new release.",
+    "next": "node tools/check_serial_dsp.mjs sdk/typescript python sdk/python/src"
+  },
   "stableCandidateDiagnostics": {
     "branch": "develop",
     "verifiedCommit": "f194241595dfb575082375bf7852e529c3d5aed9",
