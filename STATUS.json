@@ -27585,8 +27585,10 @@
       "sdk/multi-rests/check_note_entry.py"
     ],
     "status": "swing-quantize-reference-verified",
+    "verifiedCommit": "29e6bdc192f8502df6d43de9ed7660f17b829532",
+    "receipt": "docs/releases/receipts/multi-rests-v0.24.0-rc.1.json",
     "verification": "Windows x64 public Python SDK 1.1.27, all three unit suites, runnable README example, and four-language catalog checks. A chord at 960 moved to 1440 or 1200 at 100% or 50% strength, pair boundary remained at 1920, a later offbeat moved to 3360 at 100%, and undo and redo restored exact bytes. Collision, out-of-selection, midpoint and invalid values were checked.",
     "limits": "Supported standalone Core notation and one selected voice. Native DAW and audio were not tested.",
-    "next": "Stage and verify the independent source candidate; evaluate triplet notation support for swing grids outside the current score subdivision."
+    "next": "Retain the verified candidate pending publication. Evaluate triplet notation support for swing grids outside the current score subdivision."
   }
 }

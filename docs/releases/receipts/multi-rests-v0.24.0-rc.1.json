@@ -1,0 +1,22 @@
+{
+  "unit": "multi-rests",
+  "version": "0.24.0-rc.1",
+  "sourceCommit": "29e6bdc192f8502df6d43de9ed7660f17b829532",
+  "file": "multi-rests-0.24.0-rc.1-29e6bdc192f8.zip",
+  "sha256": "63588f71a7e1597a76190c019bcb29a5a209e6cf3377b85c94dff61aea8504ac",
+  "byteLength": 71354,
+  "status": "verified-preview-candidate",
+  "channel": "preview",
+  "freeBytesBeforeStage": 21263568896,
+  "published": false,
+  "checks": [
+    "check_note_entry.py",
+    "check_edits.py",
+    "check.py",
+    "swing README example",
+    "reproducible ZIP",
+    "all member SHA-256"
+  ],
+  "sdkWheel": "ostf_sdk_development-1.1.27-py3-none-any.whl",
+  "sdkWheelSha256": "e1115b858c0007755f17324243be993e3f0c832fa69a4dfaf9812c4bfdae08ea"
+}
