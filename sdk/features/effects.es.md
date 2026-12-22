@@ -35,7 +35,7 @@ Cambia la mezcla entre señal original y ecos alternos.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz con MMCSS Audio, 30 s por formato planar e intercalado, 810000 eventos en 3000 paquetes sin excesos. Hubo excesos sin MMCSS. Sin garantía en DAW. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [LR CSV](../../examples/sdk/effects-host/ping-interleaved.csv) · [Seek](#seek) |
+| rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz con MMCSS Audio, 30 s por formato planar e intercalado, 810000 eventos en 3000 paquetes sin excesos. Hubo excesos sin MMCSS. Sin garantía en DAW. Biblioteca C99 y restauración verificadas. Otra prueba de 30 s con 5624 cambios de bypass sin excesos. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Bypass CSV](../../examples/sdk/effects-host/ping-bypass.csv) · [LR CSV](../../examples/sdk/effects-host/ping-interleaved.csv) · [Seek](#seek) |
 
 <a id="feedback"></a>
 ## Feedback
