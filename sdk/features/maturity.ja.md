@@ -13,18 +13,18 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  安定保証 **17** · 限定対応 **1** ([和音・複声部などの記譜](#scope-notation-options)) · プレビュー **17** · 実験段階 **14** · 参照例 **7**
+**実装・提供状況**  安定保証 **17** · 限定対応 **5** · プレビュー **17** · 実験段階 **14** · 参照例 **8**
 
-**計画・未対応**  計画段階 **1** ([音声のワープ処理](#scope-warp-render)) · 未対応 **3** ([圧縮MXLの読込](#scope-mxl) / [MusicXML書出](#scope-xml-export) / [楽器別ステム分離](#scope-stems))
+**計画・未対応**  計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [別端末間の共同編集](#scope-network-devices) / [複数端末の同期再生](#scope-network-playback)) · 未対応 **3** ([圧縮MXLの読込](#scope-mxl) / [MusicXML書出](#scope-xml-export) / [楽器別ステム分離](#scope-stems))
 
 **検証・保証の制限**  未検証 **7** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の実時間動作](#scope-singing-host-verification) / [AUv2ホスト](#scope-auv2)) · 保証なし **3** ([Rust・バイナリ互換性](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
-**役割・仕様の境界**  ホスト担当 **3** ([実機での状態復元・再生](#scope-restore-host) / [生成候補の採用判断](#scope-adoption) / [Toolsの編集承認](#scope-tools-approval)) · 対象外 **2** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax))
+**役割・仕様の境界**  ホスト担当 **4** · 対象外 **2** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax))
 
 <a id="daw"></a>
 ## DAWの機能別に見る対応範囲
 
-**全24項目** · 直接対応 **5** · 部分対応 **10** · 参照例 **5** · ホスト主体 **4**
+**全25項目** · 直接対応 **5** · 部分対応 **10** · 参照例 **6** · ホスト主体 **4**
 
 ここでは別途ビルドする音源・DSPもSDKに含めます。スコアの読み書きや音声処理を利用でき、録音機器の制御、再生タイミングの管理、複数トラックのミックスはホスト側で組み立てます。
 
@@ -58,13 +58,14 @@
 | [トラックのフリーズ](../reference/python/archive.md#stage_draft_track_freeze) | 部分対応 | 草案APIで検証済みの音声と元の素材を保存。 | トラックの音声生成、再生元の切替 |
 | [ミックスダウン・WAV書出](compatibility.ja.md#formats) | 部分対応 | 直列DSPでPCMを生成。WAV保存はオフライン例で確認。 | 全トラックの描画、バス合成、残響末尾処理、符号化 |
 | [ステム書き出し](../../examples/sdk/offline-singing/native-stems.md) | 参照例 | NodeとC#の例で合成歌声2パートを個別に受け渡し。 | 任意のトラック・バス選択と一括書出 |
+| [ネットワークと共同制作](network.ja.md#network-recovery) | 参照例 | 応答が途切れた編集が保存されたかを確認します。 | 端末間の通信、本人確認、権限管理 |
 
 <a id="details"></a>
 ## 機能別の成熟度と根拠
 
 機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。 機械支援で作成した資料です。
 
-[スコア・プロジェクト](#area-files) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・ホスト連携](#area-tools)
+[スコア・プロジェクト](#area-files) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・ホスト連携](#area-tools) · [ネットワークと共同制作](#area-network)
 
 - 安定保証は記載した入力とインターフェースの互換性に限ります。限定対応は実装済みの拡張、プレビューは変更の可能性がある機能、候補版は評価用の配布物です。
 - 実験段階は試作、参照例はサンプルで確認した範囲です。計画段階は計画が明記されたもの、未対応は条件を満たす実装がないものです。
@@ -192,3 +193,17 @@
 | [AUv3ホスト](compatibility.ja.md#hosts)<a id="scope-au"></a> | **実験段階** | macOSの参照ホストでCLAPとの併用を確認しました。 |
 | [AUv2ホスト](compatibility.ja.md#hosts)<a id="scope-auv2"></a> | **未検証** | AUv2のロードや状態復元の検証記録はありません。AUv3の結果は適用できません。 |
 | [AAXアダプター](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **対象外** | Toolsの連携対象外です。保存済みデバイスの形式名としては記録できます。 |
+
+<a id="area-network"></a>
+## ネットワークと共同制作
+
+| 機能・判定範囲 | 判定 | 現在の対応内容と根拠 |
+|---|---|---|
+| [プロジェクトの分割転送](network.ja.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **限定対応** | Efficient Exchange 1.0.0で受信区間と復元後のバイト列を照合。PythonとNode.js間はローカルパイプで確認。保存先とアクセス制御はホストが担当します。 |
+| [編集案の作成と競合判定](network.ja.md#exchange-review)<a id="scope-exchange-review"></a> | **限定対応** | 固定5.4の依存関係が閉じた音楽スナップショットに限定。ホストが編集範囲を承認し、プロジェクトと受領記録を一括保存します。 |
+| [切断後の編集結果の照会](network.ja.md#network-recovery)<a id="scope-network-recovery"></a> | **参照例** | WindowsのループバックHTTPで曲名変更を検証。Pythonホストの再起動後、Python・Node.jsクライアントが確定結果を照会。SQLiteで改訂1回と元のプロジェクトを保持。 |
+| [Distributed Session 0.7の履歴復旧](network.ja.md#session-history)<a id="scope-session-history"></a> | **限定対応** | 信頼済みの初期状態からイベントを検証し、担当トラックと演奏位置を復元。SQLiteの保存改訂と演奏状態の改訂は別に扱います。 |
+| [Distributed Session 0.8の読込](network.ja.md#session-read)<a id="scope-session-read"></a> | **限定対応** | Core 6.0.0でスナップショットとイベントの役割・参照関係を検査。全イベントを適用する処理は未完了です。 |
+| [参加者認証と権限管理](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **ホスト担当** | 参照例は承認済みの1案に一時的な権限を付与。端末間の認証・失効管理・TLSはホストの担当です。 |
+| [別端末間の共同編集](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **計画段階** | 次は認証付きHTTPSで遅延・欠落・再送時の受領記録を別端末間で照合します。 |
+| [複数端末の同期再生](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **計画段階** | 端末間の時計のずれとVisitの一致を測定する計画です。遠隔合奏の遅延は保証していません。 |

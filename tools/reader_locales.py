@@ -23,6 +23,7 @@ SIBLING_EDITIONS = {
     Path("sdk/features/pitch.md"),
     Path("sdk/features/analysis.md"),
     Path("sdk/features/hosts.md"),
+    Path("sdk/features/network.md"),
     Path("sdk/features/compatibility.md"),
     Path("sdk/features/maturity.md"),
     Path("sdk/abi/README.md"),

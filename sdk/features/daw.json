@@ -574,5 +574,29 @@
       "Node 和 C# 示例可交换两个合成歌声分轨。",
       "选择任意轨道或总线并批量导出"
     ]
+  },
+  "network-review": {
+    "coverage": "example",
+    "evidence": "network-recovery",
+    "en": [
+      "Network collaboration",
+      "Check whether an edit was saved after losing the reply.",
+      "Authentication, remote transport and access policy"
+    ],
+    "ja": [
+      "ネットワークと共同制作",
+      "応答が途切れた編集が保存されたかを確認します。",
+      "端末間の通信、本人確認、権限管理"
+    ],
+    "es": [
+      "Colaboración en red",
+      "Comprueba si se guardó un cambio tras perder la respuesta.",
+      "Autenticación, transporte remoto y permisos"
+    ],
+    "zh": [
+      "网络协作",
+      "在响应丢失后确认编辑是否已保存。",
+      "身份认证、跨设备传输和授权"
+    ]
   }
 }

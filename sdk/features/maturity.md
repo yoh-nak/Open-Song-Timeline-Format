@@ -13,18 +13,18 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  Stable contract **17** · Limited support **1** ([Extended notation](#scope-notation-options)) · Preview **17** · Experimental **14** · Reference example **7**
+**Implementation**  Stable contract **17** · Limited support **5** · Preview **17** · Experimental **14** · Reference example **8**
 
-**Plans and gaps**  Planned **1** ([Audio warp rendering](#scope-warp-render)) · Unsupported **3** ([Compressed MXL input](#scope-mxl) / [MusicXML export](#scope-xml-export) / [Instrument stems](#scope-stems))
+**Plans and gaps**  Planned **3** ([Audio warp rendering](#scope-warp-render) / [Two-device collaboration](#scope-network-devices) / [Synchronized remote playback](#scope-network-playback)) · Unsupported **3** ([Compressed MXL input](#scope-mxl) / [MusicXML export](#scope-xml-export) / [Instrument stems](#scope-stems))
 
 **Evidence and guarantees**  Unverified **7** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Live vocal synthesis](#scope-singing-host-verification) / [AUv2 host](#scope-auv2)) · No guarantee **3** ([Rust · binary compatibility](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
-**Responsibility and scope**  Host responsibility **3** ([Applying plug-in state](#scope-restore-host) / [Candidate adoption](#scope-adoption) / [Tool edit approval](#scope-tools-approval)) · Out of scope **2** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax))
+**Responsibility and scope**  Host responsibility **4** · Out of scope **2** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax))
 
 <a id="daw"></a>
 ## DAW workflow coverage
 
-**24 tasks** · Direct **5** · Partial **10** · Example **5** · Host-led **4**
+**25 tasks** · Direct **5** · Partial **10** · Example **6** · Host-led **4**
 
 The SDK includes separately built instrument and DSP modules here. It supplies score I/O and audio processing. Plan for host-managed recording, playback timing and mixing.
 
@@ -58,13 +58,14 @@ Counts cover the selected tasks only. They measure neither development effort no
 | [Track freeze](../reference/python/archive.md#stage_draft_track_freeze) | Partial | Draft API packages a verified render and preserves the source. | Render the track and switch playback sources |
 | [Mixdown and WAV export](compatibility.md#formats) | Partial | Serial DSP produces PCM. WAV writing is shown in offline examples. | Render all tracks, mix buses, handle tails and encode |
 | [Stem export](../../examples/sdk/offline-singing/native-stems.md) | Example | Node and C# example exchanges two synthesized vocal stems. | Select and batch-render arbitrary tracks or buses |
+| [Network collaboration](network.md#network-recovery) | Example | Check whether an edit was saved after losing the reply. | Authentication, remote transport and access policy |
 
 <a id="details"></a>
 ## Feature maturity and evidence
 
 Follow each feature link for evidence. The rating covers only the stated interface and environment. Machine-assisted text.
 
-[Scores and projects](#area-files) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools and hosts](#area-tools)
+[Scores and projects](#area-files) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools and hosts](#area-tools) · [Network collaboration](#area-network)
 
 - Stable contracts apply only to the stated interfaces and inputs. Limited support covers implemented extensions. A preview may change. A candidate is packaged for evaluation.
 - Experimental means prototype. An example covers the sample workflow. Planned means explicitly documented work. Unsupported means no qualifying implementation.
@@ -192,3 +193,17 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [AUv3 host](compatibility.md#hosts)<a id="scope-au"></a> | **Experimental** | The macOS reference host tested AUv3 alongside CLAP. |
 | [AUv2 host](compatibility.md#hosts)<a id="scope-auv2"></a> | **Unverified** | No recorded AUv2 loading or state recall test. AUv3 results cover only AUv3. |
 | [AAX adapter](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **Out of scope** | Outside the Tools adapter scope. A saved format identifier can still be present. |
+
+<a id="area-network"></a>
+## Network collaboration
+
+| Feature or scope | Status | Current support and evidence |
+|---|---|---|
+| [Project range transfer](network.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Limited support** | Efficient Exchange 1.0.0 verifies ranges and assembled bytes. Python and Node.js used local pipes. The host supplies storage and access control. |
+| [Edit proposals and conflicts](network.md#exchange-review)<a id="scope-exchange-review"></a> | **Limited support** | Closed 5.4 musical snapshots only. The host approves each scope and commits the project and receipt together. |
+| [Recover an edit after disconnect](network.md#network-recovery)<a id="scope-network-recovery"></a> | **Reference example** | Windows loopback HTTP. Python and Node.js clients recover a title edit after the Python host restarts. SQLite preserves one revision and the previous project. |
+| [Distributed Session 0.7 history](network.md#session-history)<a id="scope-session-history"></a> | **Limited support** | Replay verified events, track assignments and position from a trusted snapshot. SQLite storage revisions are separate from performance state. |
+| [Distributed Session 0.8 reading](network.md#session-read)<a id="scope-session-read"></a> | **Limited support** | Core 6.0.0 reader checks document roles and bindings for snapshots and events. Full event application remains open. |
+| [Participant access](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **Host responsibility** | The example grants temporary access to one approved edit. Authentication, revocation and TLS between devices belong to the host. |
+| [Two-device collaboration](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **Planned** | Next test the same receipt over authenticated HTTPS with delay, loss and retries. |
+| [Synchronized remote playback](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **Planned** | Measure clock drift and Visit alignment across devices. No live ensemble latency guarantee. |

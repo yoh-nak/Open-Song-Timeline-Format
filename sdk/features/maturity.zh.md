@@ -13,18 +13,18 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  稳定保证 **17** · 有限支持 **1** ([扩展记谱](#scope-notation-options)) · 预览版 **17** · 实验阶段 **14** · 参考示例 **7**
+**实现与提供情况**  稳定保证 **17** · 有限支持 **5** · 预览版 **17** · 实验阶段 **14** · 参考示例 **8**
 
-**规划与缺口**  规划中 **1** ([音频时间变形渲染](#scope-warp-render)) · 暂不支持 **3** ([压缩 MXL 读取](#scope-mxl) / [MusicXML 导出](#scope-xml-export) / [按乐器分轨](#scope-stems))
+**规划与缺口**  规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · 暂不支持 **3** ([压缩 MXL 读取](#scope-mxl) / [MusicXML 导出](#scope-xml-export) / [按乐器分轨](#scope-stems))
 
 **验证与保证限制**  未验证 **7** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [实时歌声合成](#scope-singing-host-verification) / [AUv2 宿主](#scope-auv2)) · 无保证 **3** ([Rust · 二进制兼容性](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
-**职责与范围**  宿主负责 **3** ([插件状态应用与回放](#scope-restore-host) / [候选采纳](#scope-adoption) / [Tools 编辑审批](#scope-tools-approval)) · 范围之外 **2** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax))
+**职责与范围**  宿主负责 **4** · 范围之外 **2** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax))
 
 <a id="daw"></a>
 ## DAW 功能覆盖范围
 
-**共 24 项** · 直接支持 **5** · 部分支持 **10** · 参考示例 **5** · 宿主为主 **4**
+**共 25 项** · 直接支持 **5** · 部分支持 **10** · 参考示例 **6** · 宿主为主 **4**
 
 此处 SDK 包含需单独构建的音源和 DSP 模块。SDK 提供乐谱读写和音频处理，宿主负责录音设备控制、播放定时及多轨混音。
 
@@ -58,13 +58,14 @@
 | [轨道冻结](../reference/python/archive.md#stage_draft_track_freeze) | 部分支持 | 草案接口保存已验证的渲染音频并保留源素材。 | 轨道渲染与播放源切换 |
 | [混缩与 WAV 导出](compatibility.zh.md#formats) | 部分支持 | 串联 DSP 生成 PCM，离线示例展示 WAV 写入。 | 渲染全部音轨、混合总线、处理尾音并编码 |
 | [分轨导出](../../examples/sdk/offline-singing/native-stems.md) | 参考示例 | Node 和 C# 示例可交换两个合成歌声分轨。 | 选择任意轨道或总线并批量导出 |
+| [网络协作](network.zh.md#network-recovery) | 参考示例 | 在响应丢失后确认编辑是否已保存。 | 身份认证、跨设备传输和授权 |
 
 <a id="details"></a>
 ## 功能成熟度与依据
 
 点击功能名称查看依据。评级仅适用于所列接口和环境。 本文使用机器辅助编写。
 
-[乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 与宿主](#area-tools)
+[乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 与宿主](#area-tools) · [网络协作](#area-network)
 
 - 稳定保证仅适用于所列输入和接口。有限支持表示已实现的扩展，预览版可能变更，候选版供评估。
 - 实验阶段指原型，参考示例仅涵盖示例流程。规划中表示有明确计划，暂不支持表示没有符合条件的实现。
@@ -192,3 +193,17 @@
 | [AUv3 宿主](compatibility.zh.md#hosts)<a id="scope-au"></a> | **实验阶段** | macOS 参考宿主已验证 AUv3 与 CLAP 共用。 |
 | [AUv2 宿主](compatibility.zh.md#hosts)<a id="scope-auv2"></a> | **未验证** | 尚无 AUv2 加载或恢复记录，AUv3 的结果不适用于 AUv2。 |
 | [AAX 适配器](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **范围之外** | 不在 Tools 适配范围内，仍可记录已保存的设备格式名。 |
+
+<a id="area-network"></a>
+## 网络协作
+
+| 功能与范围 | 状态 | 当前支持情况与依据 |
+|---|---|---|
+| [工程分段传输](network.zh.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **有限支持** | Efficient Exchange 1.0.0 校验分段和合并后的字节。Python 与 Node.js 之间使用本地管道。宿主管理存储和权限。 |
+| [编辑提案与冲突](network.zh.md#exchange-review)<a id="scope-exchange-review"></a> | **有限支持** | 仅限依赖完整的 5.4 音乐快照。宿主审批编辑范围并同时保存工程和回执。 |
+| [断线后查询编辑结果](network.zh.md#network-recovery)<a id="scope-network-recovery"></a> | **参考示例** | Windows 本机 HTTP。Python 宿主重启后，Python 和 Node.js 客户端可查询曲名变更结果。SQLite 保留一次修订和原工程。 |
+| [Distributed Session 0.7 历史恢复](network.zh.md#session-history)<a id="scope-session-history"></a> | **有限支持** | 从可信快照校验事件并恢复音轨分配和演奏位置。SQLite 存储修订与演奏状态修订分开管理。 |
+| [Distributed Session 0.8 读取](network.zh.md#session-read)<a id="scope-session-read"></a> | **有限支持** | Core 6.0.0 读取器检查快照和事件的文档角色与绑定。尚未实现全部事件的应用。 |
+| [参与者身份和权限](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **宿主负责** | 示例仅临时授权一项已批准的编辑。跨设备认证、撤权和 TLS 由宿主负责。 |
+| [跨设备协作](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **规划中** | 计划通过经认证的 HTTPS 在延迟、丢失和重试条件下核对回执。 |
+| [多设备同步播放](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **规划中** | 计划测量设备间时钟漂移和 Visit 对齐情况。尚无法保证远程合奏延迟。 |

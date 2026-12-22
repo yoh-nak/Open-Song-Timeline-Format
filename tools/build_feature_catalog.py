@@ -19,6 +19,7 @@ TOPICS = {
     "pitch": ("Pitch and audio editing", "ピッチ・音声編集", "Tono y edición de audio", "音高与音频编辑"),
     "analysis": ("Analysis and separation", "音源解析・分離", "Análisis y separación", "音频分析与分离"),
     "hosts": ("Tools and hosts", "Tools・ホスト連携", "Tools y anfitriones", "Tools 与宿主"),
+    "network": ("Network collaboration", "ネットワークと共同制作", "Colaboración en red", "网络协作"),
 }
 # The register makes new operations explicit. A new test or release keeps the same ID.
 REGISTER = {
@@ -29,6 +30,7 @@ REGISTER = {
     "pitch": "pitch audition offsets smoothing audio-editing",
     "analysis": "analysis attacks separation separation-host separation-blocks",
     "hosts": "tools-status mac-playback",
+    "network": "exchange-ranges exchange-review network-recovery session-history session-read",
 }
 FIELDS = ("name", "purpose", "status", "links")
 LINK = re.compile(r"\[([^\[\]\n]+)\]\(([^()\s]+)\)")
@@ -154,6 +156,7 @@ AREAS = {
     "voice": ("Singing", "歌声合成", "Síntesis vocal", "歌声合成"),
     "analysis": ("Analysis and separation", "解析・音源分離", "Análisis y separación", "分析与分离"),
     "tools": ("Tools and hosts", "Tools・ホスト連携", "Tools y anfitriones", "Tools 与宿主"),
+    "network": ("Network collaboration", "ネットワークと共同制作", "Colaboración en red", "网络协作"),
 }
 MATURITY = ROOT / BASE / "maturity.json"
 LEVELS = {

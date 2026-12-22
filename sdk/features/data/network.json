@@ -1,0 +1,132 @@
+{
+  "exchange-ranges": {
+    "en": {
+      "name": "Project range transfer",
+      "purpose": "Fetch only missing project bytes.",
+      "status": "Efficient Exchange 1.0.0 verifies ranges and assembled bytes. Python and Node.js used local pipes. The host supplies storage and access control.",
+      "links": "[Guide](../../docs/guides/en/sessions.md#cloud)"
+    },
+    "ja": {
+      "name": "プロジェクトの分割転送",
+      "purpose": "不足している区間だけを取り寄せます。",
+      "status": "Efficient Exchange 1.0.0で受信区間と復元後のバイト列を照合。PythonとNode.js間はローカルパイプで確認。保存先とアクセス制御はホストが担当します。",
+      "links": "[ガイド](../../docs/guides/ja/sessions.md#cloud)"
+    },
+    "es": {
+      "name": "Transferencia por rangos",
+      "purpose": "Descarga solo los bytes que faltan.",
+      "status": "Efficient Exchange 1.0.0 verifica rangos y bytes finales. Python y Node.js usan canales locales. El anfitrión gestiona almacenamiento y permisos.",
+      "links": "[Guía](../../docs/guides/es/sessions.md#cloud)"
+    },
+    "zh": {
+      "name": "工程分段传输",
+      "purpose": "仅获取缺失的工程字节。",
+      "status": "Efficient Exchange 1.0.0 校验分段和合并后的字节。Python 与 Node.js 之间使用本地管道。宿主管理存储和权限。",
+      "links": "[指南](../../docs/guides/zh/sessions.md#cloud)"
+    }
+  },
+  "exchange-review": {
+    "en": {
+      "name": "Edit proposals and conflicts",
+      "purpose": "Review competing changes to the same song.",
+      "status": "Closed 5.4 musical snapshots only. The host approves each scope and commits the project and receipt together.",
+      "links": "[Guide](../../docs/guides/en/sessions.md#coedit)"
+    },
+    "ja": {
+      "name": "編集案の作成と競合判定",
+      "purpose": "同じ曲への複数の変更案を比較します。",
+      "status": "固定5.4の依存関係が閉じた音楽スナップショットに限定。ホストが編集範囲を承認し、プロジェクトと受領記録を一括保存します。",
+      "links": "[ガイド](../../docs/guides/ja/sessions.md#coedit)"
+    },
+    "es": {
+      "name": "Propuestas y conflictos",
+      "purpose": "Revisa cambios simultáneos de una canción.",
+      "status": "Solo instantáneas musicales cerradas de 5.4. El anfitrión autoriza los cambios y guarda el proyecto y el recibo juntos.",
+      "links": "[Guía](../../docs/guides/es/sessions.md#coedit)"
+    },
+    "zh": {
+      "name": "编辑提案与冲突",
+      "purpose": "比较同一首曲目的多项修改。",
+      "status": "仅限依赖完整的 5.4 音乐快照。宿主审批编辑范围并同时保存工程和回执。",
+      "links": "[指南](../../docs/guides/zh/sessions.md#coedit)"
+    }
+  },
+  "network-recovery": {
+    "en": {
+      "name": "Recover an edit after disconnect",
+      "purpose": "Check whether an edit was saved after losing the reply.",
+      "status": "Windows loopback HTTP. Python and Node.js clients recover a title edit after the Python host restarts. SQLite preserves one revision and the previous project.",
+      "links": "[HTTP](../../examples/sdk/network/README.md)"
+    },
+    "ja": {
+      "name": "切断後の編集結果の照会",
+      "purpose": "応答が途切れた編集が保存されたかを確認します。",
+      "status": "WindowsのループバックHTTPで曲名変更を検証。Pythonホストの再起動後、Python・Node.jsクライアントが確定結果を照会。SQLiteで改訂1回と元のプロジェクトを保持。",
+      "links": "[HTTP](../../examples/sdk/network/README.md)"
+    },
+    "es": {
+      "name": "Recuperar el resultado tras un corte",
+      "purpose": "Comprueba si se guardó un cambio tras perder la respuesta.",
+      "status": "HTTP local en Windows. Tras reiniciar el anfitrión Python, clientes Python y Node.js consultan el cambio de título. SQLite conserva una revisión y el original.",
+      "links": "[HTTP](../../examples/sdk/network/README.md)"
+    },
+    "zh": {
+      "name": "断线后查询编辑结果",
+      "purpose": "在响应丢失后确认编辑是否已保存。",
+      "status": "Windows 本机 HTTP。Python 宿主重启后，Python 和 Node.js 客户端可查询曲名变更结果。SQLite 保留一次修订和原工程。",
+      "links": "[HTTP](../../examples/sdk/network/README.md)"
+    }
+  },
+  "session-history": {
+    "en": {
+      "name": "Distributed Session 0.7 history",
+      "purpose": "Resume with the last confirmed track assignments.",
+      "status": "Replay verified events, track assignments and position from a trusted snapshot. SQLite storage revisions are separate from performance state.",
+      "links": "[Guide](../../docs/guides/en/sessions.md#session-save-recovery)"
+    },
+    "ja": {
+      "name": "Distributed Session 0.7の履歴復旧",
+      "purpose": "最後に確定したトラックの担当で再開します。",
+      "status": "信頼済みの初期状態からイベントを検証し、担当トラックと演奏位置を復元。SQLiteの保存改訂と演奏状態の改訂は別に扱います。",
+      "links": "[ガイド](../../docs/guides/ja/sessions.md#session-save-recovery)"
+    },
+    "es": {
+      "name": "Historial de Distributed Session 0.7",
+      "purpose": "Recupera las últimas asignaciones de pistas.",
+      "status": "Recupera eventos, pistas asignadas y posición a partir de una instantánea fiable. La revisión de SQLite se separa del estado musical.",
+      "links": "[Guía](../../docs/guides/es/sessions.md#session-save-recovery)"
+    },
+    "zh": {
+      "name": "Distributed Session 0.7 历史恢复",
+      "purpose": "恢复上次确认的音轨分配。",
+      "status": "从可信快照校验事件并恢复音轨分配和演奏位置。SQLite 存储修订与演奏状态修订分开管理。",
+      "links": "[指南](../../docs/guides/zh/sessions.md#session-save-recovery)"
+    }
+  },
+  "session-read": {
+    "en": {
+      "name": "Distributed Session 0.8 reading",
+      "purpose": "Inspect session documents attached to a project.",
+      "status": "Core 6.0.0 reader checks document roles and bindings for snapshots and events. Full event application remains open.",
+      "links": "[API](../API_REFERENCE.md) · [Python](../../examples/sdk/full_companions.py)"
+    },
+    "ja": {
+      "name": "Distributed Session 0.8の読込",
+      "purpose": "プロジェクトに含まれるセッション文書を確認します。",
+      "status": "Core 6.0.0でスナップショットとイベントの役割・参照関係を検査。全イベントを適用する処理は未完了です。",
+      "links": "[API](../API_REFERENCE.md) · [Python](../../examples/sdk/full_companions.py)"
+    },
+    "es": {
+      "name": "Lectura de Distributed Session 0.8",
+      "purpose": "Consulta los documentos de sesión del proyecto.",
+      "status": "El lector de Core 6.0.0 valida funciones y vínculos de instantáneas y eventos. Falta la aplicación completa de eventos.",
+      "links": "[API](../API_REFERENCE.md) · [Python](../../examples/sdk/full_companions.py)"
+    },
+    "zh": {
+      "name": "Distributed Session 0.8 读取",
+      "purpose": "检查工程所附的会话文档。",
+      "status": "Core 6.0.0 读取器检查快照和事件的文档角色与绑定。尚未实现全部事件的应用。",
+      "links": "[API](../API_REFERENCE.md) · [Python](../../examples/sdk/full_companions.py)"
+    }
+  }
+}

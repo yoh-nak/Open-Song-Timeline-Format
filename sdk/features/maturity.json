@@ -1573,5 +1573,173 @@
       "AAX 适配器",
       "不在 Tools 适配范围内，仍可记录已保存的设备格式名。"
     ]
+  },
+  "exchange-ranges": {
+    "area": "network",
+    "level": "scoped",
+    "target": "network{lang}.md#exchange-ranges",
+    "en": [
+      "Project range transfer",
+      "Efficient Exchange 1.0.0 verifies ranges and assembled bytes. Python and Node.js used local pipes. The host supplies storage and access control."
+    ],
+    "ja": [
+      "プロジェクトの分割転送",
+      "Efficient Exchange 1.0.0で受信区間と復元後のバイト列を照合。PythonとNode.js間はローカルパイプで確認。保存先とアクセス制御はホストが担当します。"
+    ],
+    "es": [
+      "Transferencia por rangos",
+      "Efficient Exchange 1.0.0 verifica rangos y bytes finales. Python y Node.js usan canales locales. El anfitrión gestiona almacenamiento y permisos."
+    ],
+    "zh": [
+      "工程分段传输",
+      "Efficient Exchange 1.0.0 校验分段和合并后的字节。Python 与 Node.js 之间使用本地管道。宿主管理存储和权限。"
+    ]
+  },
+  "exchange-review": {
+    "area": "network",
+    "level": "scoped",
+    "target": "network{lang}.md#exchange-review",
+    "en": [
+      "Edit proposals and conflicts",
+      "Closed 5.4 musical snapshots only. The host approves each scope and commits the project and receipt together."
+    ],
+    "ja": [
+      "編集案の作成と競合判定",
+      "固定5.4の依存関係が閉じた音楽スナップショットに限定。ホストが編集範囲を承認し、プロジェクトと受領記録を一括保存します。"
+    ],
+    "es": [
+      "Propuestas y conflictos",
+      "Solo instantáneas musicales cerradas de 5.4. El anfitrión autoriza los cambios y guarda el proyecto y el recibo juntos."
+    ],
+    "zh": [
+      "编辑提案与冲突",
+      "仅限依赖完整的 5.4 音乐快照。宿主审批编辑范围并同时保存工程和回执。"
+    ]
+  },
+  "network-recovery": {
+    "area": "network",
+    "level": "example",
+    "target": "network{lang}.md#network-recovery",
+    "en": [
+      "Recover an edit after disconnect",
+      "Windows loopback HTTP. Python and Node.js clients recover a title edit after the Python host restarts. SQLite preserves one revision and the previous project."
+    ],
+    "ja": [
+      "切断後の編集結果の照会",
+      "WindowsのループバックHTTPで曲名変更を検証。Pythonホストの再起動後、Python・Node.jsクライアントが確定結果を照会。SQLiteで改訂1回と元のプロジェクトを保持。"
+    ],
+    "es": [
+      "Recuperar el resultado tras un corte",
+      "HTTP local en Windows. Tras reiniciar el anfitrión Python, clientes Python y Node.js consultan el cambio de título. SQLite conserva una revisión y el original."
+    ],
+    "zh": [
+      "断线后查询编辑结果",
+      "Windows 本机 HTTP。Python 宿主重启后，Python 和 Node.js 客户端可查询曲名变更结果。SQLite 保留一次修订和原工程。"
+    ]
+  },
+  "session-history": {
+    "area": "network",
+    "level": "scoped",
+    "target": "network{lang}.md#session-history",
+    "en": [
+      "Distributed Session 0.7 history",
+      "Replay verified events, track assignments and position from a trusted snapshot. SQLite storage revisions are separate from performance state."
+    ],
+    "ja": [
+      "Distributed Session 0.7の履歴復旧",
+      "信頼済みの初期状態からイベントを検証し、担当トラックと演奏位置を復元。SQLiteの保存改訂と演奏状態の改訂は別に扱います。"
+    ],
+    "es": [
+      "Historial de Distributed Session 0.7",
+      "Recupera eventos, pistas asignadas y posición a partir de una instantánea fiable. La revisión de SQLite se separa del estado musical."
+    ],
+    "zh": [
+      "Distributed Session 0.7 历史恢复",
+      "从可信快照校验事件并恢复音轨分配和演奏位置。SQLite 存储修订与演奏状态修订分开管理。"
+    ]
+  },
+  "session-read": {
+    "area": "network",
+    "level": "scoped",
+    "target": "network{lang}.md#session-read",
+    "en": [
+      "Distributed Session 0.8 reading",
+      "Core 6.0.0 reader checks document roles and bindings for snapshots and events. Full event application remains open."
+    ],
+    "ja": [
+      "Distributed Session 0.8の読込",
+      "Core 6.0.0でスナップショットとイベントの役割・参照関係を検査。全イベントを適用する処理は未完了です。"
+    ],
+    "es": [
+      "Lectura de Distributed Session 0.8",
+      "El lector de Core 6.0.0 valida funciones y vínculos de instantáneas y eventos. Falta la aplicación completa de eventos."
+    ],
+    "zh": [
+      "Distributed Session 0.8 读取",
+      "Core 6.0.0 读取器检查快照和事件的文档角色与绑定。尚未实现全部事件的应用。"
+    ]
+  },
+  "network-access": {
+    "area": "network",
+    "level": "host",
+    "target": "../../examples/sdk/network/README.md",
+    "en": [
+      "Participant access",
+      "The example grants temporary access to one approved edit. Authentication, revocation and TLS between devices belong to the host."
+    ],
+    "ja": [
+      "参加者認証と権限管理",
+      "参照例は承認済みの1案に一時的な権限を付与。端末間の認証・失効管理・TLSはホストの担当です。"
+    ],
+    "es": [
+      "Acceso de participantes",
+      "El ejemplo otorga acceso temporal a una propuesta. El anfitrión gestiona autenticación, revocación y TLS entre equipos."
+    ],
+    "zh": [
+      "参与者身份和权限",
+      "示例仅临时授权一项已批准的编辑。跨设备认证、撤权和 TLS 由宿主负责。"
+    ]
+  },
+  "network-devices": {
+    "area": "network",
+    "level": "planned",
+    "target": "../../examples/sdk/network/README.md",
+    "en": [
+      "Two-device collaboration",
+      "Next test the same receipt over authenticated HTTPS with delay, loss and retries."
+    ],
+    "ja": [
+      "別端末間の共同編集",
+      "次は認証付きHTTPSで遅延・欠落・再送時の受領記録を別端末間で照合します。"
+    ],
+    "es": [
+      "Colaboración entre dos equipos",
+      "Se prevé comprobar recibos por HTTPS autenticado con retrasos, pérdidas y reintentos."
+    ],
+    "zh": [
+      "跨设备协作",
+      "计划通过经认证的 HTTPS 在延迟、丢失和重试条件下核对回执。"
+    ]
+  },
+  "network-playback": {
+    "area": "network",
+    "level": "planned",
+    "target": "../../examples/sdk/network/README.md",
+    "en": [
+      "Synchronized remote playback",
+      "Measure clock drift and Visit alignment across devices. No live ensemble latency guarantee."
+    ],
+    "ja": [
+      "複数端末の同期再生",
+      "端末間の時計のずれとVisitの一致を測定する計画です。遠隔合奏の遅延は保証していません。"
+    ],
+    "es": [
+      "Reproducción sincronizada",
+      "Se medirán la deriva del reloj y la alineación de Visit entre equipos. Sin garantía de latencia para tocar en directo."
+    ],
+    "zh": [
+      "多设备同步播放",
+      "计划测量设备间时钟漂移和 Visit 对齐情况。尚无法保证远程合奏延迟。"
+    ]
   }
 }

@@ -88,7 +88,7 @@
   "networkCollaborationRoadmap": {
     "date": "2026-12-22",
     "branch": "develop",
-    "status": "Development direction only. No format, public API, maturity or distribution change.",
+    "status": "Loopback HTTP reference example verified for two preapproved 5.4 title edits. SDK Core unchanged.",
     "verifiedSource": "7cb00801a117c3363b9eb5e51e506ac2b2341418",
     "sdk": "TypeScript and Python 1.1.27, source checkout",
     "evidence": [
@@ -109,8 +109,14 @@
       "Add resumable notifications with a snapshot fallback. Keep Distributed Session 0.7 lifecycle history separate from the project revision and storage revision. Establish an independent 0.8 event application matrix for Core 6.0.0 before claiming parity.",
       "Measure clock uncertainty, drift and Visit alignment before synchronized playback. Evaluate live audio latency and jitter separately. Automatic musical merges and low-latency ensemble playing are outside the first scope."
     ],
-    "notRun": "No network, authentication, two-device playback or external DAW test in this review.",
-    "next": "Inspect git grep -n EfficientCommitHost -- sdk/typescript/tests sdk/python/tests and build a two-client loopback reference under examples/sdk using the existing transaction fixtures. Start with a lost commit reply and a read-only receipt lookup."
+    "notRun": "No two-device HTTPS, DAW, live playback, arbitrary upload or audio take transfer. No package release.",
+    "next": "Extend examples/sdk/network/test_recovery.py with independently supplied approved snapshots and missing range transfer before authenticated two-device tests.",
+    "localReference": {
+      "source": "examples/sdk/network/",
+      "command": "PYTHONPATH=sdk/python/src python examples/sdk/network/test_recovery.py -v",
+      "evidence": "Windows Python 3.12.14 host, Python and Node.js 24.19.0 clients, two sender orders. Committed before forced exit. Fresh grant, receipt lookup, exact retry, stale-base rejection, original Undo bytes, unchanged revision, revoked and cross-scope grants, wrong content and size checked. Node uses fetch only.",
+      "catalog": "sdk/features/maturity.ja.md#area-network"
+    }
   },
   "singingNativeStems": {
     "branch": "develop",

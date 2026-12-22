@@ -13,18 +13,18 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **17** · Soporte limitado **1** ([Notación ampliada](#scope-notation-options)) · Vista previa **17** · Experimental **14** · Ejemplo de referencia **7**
+**Implementación**  Contrato estable **17** · Soporte limitado **5** · Vista previa **17** · Experimental **14** · Ejemplo de referencia **8**
 
-**Planes y carencias**  Previsto **1** ([Renderizado de deformación temporal](#scope-warp-render)) · Sin soporte **3** ([Lectura de MXL comprimido](#scope-mxl) / [Exportación MusicXML](#scope-xml-export) / [Separación por instrumento](#scope-stems))
+**Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **3** ([Lectura de MXL comprimido](#scope-mxl) / [Exportación MusicXML](#scope-xml-export) / [Separación por instrumento](#scope-stems))
 
 **Pruebas y garantías**  Sin verificar **7** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Síntesis vocal en tiempo real](#scope-singing-host-verification) / [Anfitrión AUv2](#scope-auv2)) · Sin garantía **3** ([Rust · compatibilidad binaria](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
-**Responsabilidad y alcance**  Responsabilidad del anfitrión **3** ([Aplicación del estado del complemento](#scope-restore-host) / [Aceptación de candidatos](#scope-adoption) / [Autorización de cambios de Tools](#scope-tools-approval)) · Fuera de alcance **2** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax))
+**Responsabilidad y alcance**  Responsabilidad del anfitrión **4** · Fuera de alcance **2** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax))
 
 <a id="daw"></a>
 ## Cobertura de funciones de una DAW
 
-**24 funciones** · Directo **5** · Parcial **10** · Ejemplo **5** · Anfitrión **4**
+**25 funciones** · Directo **5** · Parcial **10** · Ejemplo **6** · Anfitrión **4**
 
 Se incluyen módulos de instrumentos y DSP compilados aparte. El SDK ofrece lectura y escritura de partituras y procesamiento de audio. El anfitrión gestiona la grabación, el reloj y la mezcla multipista.
 
@@ -58,13 +58,14 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 | [Congelación de pistas](../reference/python/archive.md#stage_draft_track_freeze) | Parcial | La API en borrador guarda audio verificado y conserva el origen. | Renderizar y cambiar la fuente de reproducción |
 | [Mezcla final y exportación WAV](compatibility.es.md#formats) | Parcial | El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión. | Renderizar pistas, mezclar buses, gestionar colas y codificar |
 | [Exportación por pistas](../../examples/sdk/offline-singing/native-stems.md) | Ejemplo | Ejemplo Node y C# con dos pistas vocales sintetizadas. | Seleccionar y exportar pistas o buses por lotes |
+| [Colaboración en red](network.es.md#network-recovery) | Ejemplo | Comprueba si se guardó un cambio tras perder la respuesta. | Autenticación, transporte remoto y permisos |
 
 <a id="details"></a>
 ## Madurez y pruebas por función
 
 Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados. Texto con asistencia automática.
 
-[Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Tools y anfitriones](#area-tools)
+[Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Tools y anfitriones](#area-tools) · [Colaboración en red](#area-network)
 
 - El contrato estable solo cubre las interfaces y entradas indicadas. El soporte limitado corresponde a extensiones implementadas. La vista previa puede cambiar. Una versión candidata se prepara para evaluación.
 - Experimental indica un prototipo. El ejemplo cubre el flujo mostrado. Previsto requiere un plan explícito. Sin soporte indica que falta una implementación apta.
@@ -192,3 +193,17 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Anfitrión AUv3](compatibility.es.md#hosts)<a id="scope-au"></a> | **Experimental** | El anfitrión de macOS probó AUv3 junto con CLAP. |
 | [Anfitrión AUv2](compatibility.es.md#hosts)<a id="scope-auv2"></a> | **Sin verificar** | No constan pruebas de carga o restauración de AUv2. Los resultados de AUv3 solo cubren AUv3. |
 | [Adaptador AAX](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **Fuera de alcance** | Fuera del alcance de Tools. Puede conservarse el identificador de formato. |
+
+<a id="area-network"></a>
+## Colaboración en red
+
+| Función o alcance | Estado | Soporte actual y pruebas |
+|---|---|---|
+| [Transferencia por rangos](network.es.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Soporte limitado** | Efficient Exchange 1.0.0 verifica rangos y bytes finales. Python y Node.js usan canales locales. El anfitrión gestiona almacenamiento y permisos. |
+| [Propuestas y conflictos](network.es.md#exchange-review)<a id="scope-exchange-review"></a> | **Soporte limitado** | Solo instantáneas musicales cerradas de 5.4. El anfitrión autoriza los cambios y guarda el proyecto y el recibo juntos. |
+| [Recuperar el resultado tras un corte](network.es.md#network-recovery)<a id="scope-network-recovery"></a> | **Ejemplo de referencia** | HTTP local en Windows. Tras reiniciar el anfitrión Python, clientes Python y Node.js consultan el cambio de título. SQLite conserva una revisión y el original. |
+| [Historial de Distributed Session 0.7](network.es.md#session-history)<a id="scope-session-history"></a> | **Soporte limitado** | Recupera eventos, pistas asignadas y posición a partir de una instantánea fiable. La revisión de SQLite se separa del estado musical. |
+| [Lectura de Distributed Session 0.8](network.es.md#session-read)<a id="scope-session-read"></a> | **Soporte limitado** | El lector de Core 6.0.0 valida funciones y vínculos de instantáneas y eventos. Falta la aplicación completa de eventos. |
+| [Acceso de participantes](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **Responsabilidad del anfitrión** | El ejemplo otorga acceso temporal a una propuesta. El anfitrión gestiona autenticación, revocación y TLS entre equipos. |
+| [Colaboración entre dos equipos](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **Previsto** | Se prevé comprobar recibos por HTTPS autenticado con retrasos, pérdidas y reintentos. |
+| [Reproducción sincronizada](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **Previsto** | Se medirán la deriva del reloj y la alineación de Visit entre equipos. Sin garantía de latencia para tocar en directo. |
