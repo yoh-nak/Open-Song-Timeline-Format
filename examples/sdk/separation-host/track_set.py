@@ -1,6 +1,7 @@
 """Offline reference timeline containing independent, movable separation pairs."""
 # SPDX-License-Identifier: MIT
 import argparse
+from collections import deque
 from dataclasses import dataclass, replace
 import json
 import os
@@ -12,6 +13,7 @@ from track_session import checksum, open_session, save_session
 
 FORMAT = "separation-host-set/1"
 MIX_FORMAT = "separation-host-set/2"
+HISTORY_LIMIT = 128
 
 
 def check_gain(value):
@@ -71,6 +73,8 @@ class TrackSet:
         self._rate = rate
         self._pairs = {}
         self._controls = {}
+        self._undo = deque(maxlen=HISTORY_LIMIT)
+        self._redo = deque(maxlen=HISTORY_LIMIT)
 
     @property
     def rate(self):
@@ -85,6 +89,8 @@ class TrackSet:
             pair.close()
         self._pairs.clear()
         self._controls.clear()
+        self._undo.clear()
+        self._redo.clear()
 
     def control(self, clip_id, role):
         key = clip_id, role
@@ -92,9 +98,42 @@ class TrackSet:
         return self._controls[key]
 
     def set_control(self, clip_id, role, **changes):
-        require(changes and changes.keys() <= {"gain", "muted"}, "Invalid control fields")
-        updated = replace(self.control(clip_id, role), **changes)
-        self._controls[clip_id, role] = updated
+        self.edit_controls({(clip_id, role): changes})
+
+    def edit_controls(self, edits):
+        """Validate the entire group before applying one undoable mix change."""
+        require(isinstance(edits, dict), "Expected a track dictionary")
+        before, after = {}, {}
+        for key, changes in edits.items():
+            require(key in self._controls, "Unknown track")
+            require(isinstance(changes, dict) and changes and
+                    changes.keys() <= {"gain", "muted"}, "Invalid control fields")
+            old = self._controls[key]
+            new = replace(old, **changes)
+            if old != new:
+                before[key], after[key] = old, new
+        if not after:
+            return False
+        self._undo.append((before, after))
+        self._controls.update(after)
+        self._redo.clear()
+        return True
+
+    def undo_controls(self):
+        if not self._undo:
+            return False
+        change = self._undo.pop()
+        self._controls.update(change[0])
+        self._redo.append(change)
+        return True
+
+    def redo_controls(self):
+        if not self._redo:
+            return False
+        change = self._redo.pop()
+        self._controls.update(change[1])
+        self._undo.append(change)
+        return True
 
     def add(self, clip_id, folder, start):
         require(isinstance(clip_id, str) and clip_id.strip() and clip_id not in self._pairs,
@@ -182,7 +221,7 @@ class TrackSet:
                     for role, values in controls.items():
                         require(isinstance(values, dict) and set(values) == {"gain", "muted"},
                                 "Invalid saved control")
-                        candidate.set_control(item.clip_id, role, **values)
+                        candidate._controls[item.clip_id, role] = Control(**values)
                 require(item.record() == row, "Session binding mismatch")
             return candidate
         except BaseException:
@@ -213,13 +252,17 @@ if __name__ == "__main__":
                 timeline.add(name, Path(source), int(start))
             timeline.save(args.folder)
         elif args.action == "edit":
+            edits = {}
             for name, role, gain in args.gain:
-                timeline.set_control(name, role, gain=float(gain))
+                value = float(gain)
+                check_gain(value)
+                edits.setdefault((name, role), {})["gain"] = value
             for name, role in args.mute:
-                timeline.set_control(name, role, muted=True)
+                edits.setdefault((name, role), {})["muted"] = True
             for name, role in args.unmute:
                 require([name, role] not in args.mute, "Conflicting mute settings")
-                timeline.set_control(name, role, muted=False)
+                edits.setdefault((name, role), {})["muted"] = False
+            timeline.edit_controls(edits)
             timeline.save(args.destination)
         for clip in timeline.placements:
             print(clip.clip_id, clip.start, clip.frames, clip.channels, *clip.roles)
