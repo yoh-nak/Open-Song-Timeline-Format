@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 冒頭テンポ・反復を取込。PythonでSDK作成の1段譜を書出。MXL・楽譜全体の往復は対象外です。 Windows x64 · TypeScript/Python 13 + 10 · Python CLI (develop) · MusicXML 4.0 XSD × 143 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) |
+| 実験段階 · 開発版Python CLIでCore 6.0とMusicXML 4.0を往復。1パートの1段譜・ピアノ2段譜に対応し、再書出で照合。歌詞、反復、複数パートは未対応です。 Windows x64 · Python 3.12.14 · XSD + 往復 | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) |
 
 <a id="recognition"></a>
 ## 楽譜認識

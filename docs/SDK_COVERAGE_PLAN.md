@@ -3925,7 +3925,7 @@ The following is a development priority map, not a supported-capability report. 
 
 [Stable MusicXML import](../examples/sdk/musicxml-playback/stable-import.md) covers opening tempo into Core and one mapped finite repeat into Core or supported OSTFP. Windows x64 replay matched 13 SDK 1.1.27 outcomes. Development adds 10 playback tempo boundary and malformed-input cases. MXL and full notation round trips remain outside the contract.
 
-[MusicXML 4.0 melody export](../examples/sdk/musicxml-playback/export.md) is a separate stable Python CLI contract on develop. The local wheel passed 143 schema and note-gate checks on Windows x64, including 136 eighth-grid intervals. This covers one staff with up to two voices. General notation import and external host reproduction remain open.
+[MusicXML interchange](../examples/sdk/musicxml-playback/roundtrip.md) is experimental. The bounded Python CLI writer and new standalone reader cover one part with one staff or two piano staves. Re-export compares normalized XML before writing Core. Windows x64 tests cover note gates, cross-staff chords and ties, pickups, meter changes, tuplets and tempo. Multiple parts, lyrics, layout, general repeats, MXL and host playback remain open.
 
 The Conversion API in TypeScript, JavaScript and Python previews and stages the opening tempo from uncompressed MusicXML 4.0 against an existing standalone Core 6.0.0 score. The distribution fixture compares the result reports, exact candidate bytes, and omission locations. [Opening tempo API](../sdk/API_REFERENCE.md#import-an-opening-tempo-from-musicxml)
 

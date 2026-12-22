@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  安定保証 **18** · 限定対応 **5** · プレビュー **17** · 実験段階 **19** · 参照例 **8**
+**実装・提供状況**  安定保証 **17** · 限定対応 **6** · プレビュー **17** · 実験段階 **20** · 参照例 **8**
 
 **計画・未対応**  計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [別端末間の共同編集](#scope-network-devices) / [複数端末の同期再生](#scope-network-playback)) · 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -96,9 +96,10 @@
 
 | 機能・判定範囲 | 判定 | 現在の対応内容と根拠 |
 |---|---|---|
+| [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-musicxml-roundtrip"></a> | **実験段階** | 開発版Python CLIでCore 6.0とMusicXML 4.0を往復。1パートの1段譜・ピアノ2段譜に対応し、再書出で照合。歌詞、反復、複数パートは未対応です。 |
 | [MusicXML 4.0・部分取込](notation.ja.md#xml-status)<a id="scope-musicxml"></a> | **安定保証** | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
 | [圧縮MXLの読込](../SCOPE.json)<a id="scope-mxl"></a> | **未対応** | 圧縮ファイルを直接読み込む経路はありません。 |
-| [MusicXML 4.0・メロディー書出](notation.ja.md#xml-status)<a id="scope-xml-export"></a> | **安定保証** | 開発版のPython CLIでSDK作成のメロディーを1段譜・最大2声で書き出します。和音、タイ、連符、拍子変更に対応します。 |
+| [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-xml-export"></a> | **限定対応** | SDK作成の1段譜またはピアノ2段譜、最大2声。汎用の楽譜書出は未対応です。 |
 | [楽譜レイアウト](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **プレビュー** | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
 | [単旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja)<a id="scope-melody"></a> | **安定保証** | TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。 |
 | [和音・複声部などの記譜](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **限定対応** | 和音、複声部、拍子指定、付点音符、連符は実装済みの拡張です。単旋律と同じ互換保証はありません。 |

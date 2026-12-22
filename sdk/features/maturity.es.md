@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **18** · Soporte limitado **5** · Vista previa **17** · Experimental **19** · Ejemplo de referencia **8**
+**Implementación**  Contrato estable **17** · Soporte limitado **6** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **8**
 
 **Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -96,9 +96,10 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 
 | Función o alcance | Estado | Soporte actual y pruebas |
 |---|---|---|
+| [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | CLI Python, Core 6.0 ↔ MusicXML 4.0. Una parte con uno o dos pentagramas de piano. Verifica la reexportación. Sin letra, repeticiones ni varias partes. |
 | [MusicXML 4.0 · importación](notation.es.md#xml-status)<a id="scope-musicxml"></a> | **Contrato estable** | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
 | [Lectura de MXL comprimido](../SCOPE.json)<a id="scope-mxl"></a> | **Sin soporte** | El importador solo acepta MusicXML sin comprimir. |
-| [MusicXML 4.0 · exportar melodía](notation.es.md#xml-status)<a id="scope-xml-export"></a> | **Contrato estable** | CLI de Python en desarrollo. Exporta melodías del SDK en un pentagrama con hasta dos voces, acordes, ligaduras de prolongación, grupos especiales y cambios de compás. |
+| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **Soporte limitado** | Una parte de melodía o piano del SDK con hasta dos voces. Sin exportación general. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Vista previa** | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
 | [Notación de una voz](../../examples/sdk/notation-melody/stable.md#melody.es)<a id="scope-melody"></a> | **Contrato estable** | TypeScript y Python, 4/4, PPQ 480, corcheas, 1–64 compases. Creación, sustitución y lectura con silencios y ligaduras. 159 casos en Windows x64. |
 | [Notación ampliada](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **Soporte limitado** | Acordes, voces adicionales, compases opcionales, puntillos y grupos irregulares tienen soporte limitado. |

@@ -27860,5 +27860,13 @@
     "verification": "Windows x64 CPython 3.12.14. examples/sdk/check_note_exchange.py passed 3 tracks, 24 notes, 96 BPM, 4/4 via SVP, VSQX, VPR and USTX (optional LibreSVIP 2.9.3) and DAWproject 1.0. Project and MetaData passed upstream XSD checks. Eight existing Visit tests passed.",
     "limits": "Trusted inputs only. VSQX language setting needed, VPR names regenerated. No editor, rendering, tuning or audio restore verification.",
     "next": "Compare independently authored projects and editor playback against the note and lyric reports."
+  },
+  "musicXmlScoreInterchange": {
+    "branch": "develop",
+    "scope": "MusicXML interchange experimental, export limited. Existing score tempo and mapped repeat contracts remain stable.",
+    "implementation": "sdk/python/src/ostf_sdk/_musicxml_import.py and _musicxml_export.py, Python CLI, develop only",
+    "verification": "Windows x64 CPython 3.12.14 local wheel, lxml 6.1.1 and W3C MusicXML 4.0 XSD. All 10 tests in sdk/python/tests/test_musicxml_export.py passed, including the 136 gate grid and independent piano input. Installed import, export and reimport returned identical Core bytes for piano-input.musicxml.",
+    "limitations": "One part, up to two voices. Strict normalized tree comparison. No lyrics, repeat reconstruction, MXL or external editor verification.",
+    "next": "Check independently exported multi-part files and measure unsupported notation before expanding the mapping."
   }
 }
