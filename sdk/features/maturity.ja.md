@@ -94,7 +94,7 @@
 
 | 機能 | 成熟度 | 適用範囲と制限 |
 |---|---|---|
-| [生成候補の検証](../python/src/ostf_sdk/FEATURES.tsv) | 限定対応 | TypeScript・Pythonで採用前の候補を検証します。検証自体に生成エンジンは不要です。 |
+| [生成候補の検証](../../examples/sdk/generation-validation/README.md#validation.ja) | 安定範囲 | Python・TypeScriptで検査済み候補の7種類の診断について、順序・重大度・証拠の参照先を保証します。採用の判断はホストが行います。 |
 | [編曲生成](score.ja.md#arrangement) | 実験段階 | 参照ホストで候補の比較と取り消しを検証。外部AIや実DAWとの接続は未検証です。 |
 | [リズム伴奏生成](../../examples/sdk/scoped-generation/README.md#groove) | 実験段階 | 参照ホストで拍子に応じたドラムの発音位置とUndoを確認。実DAW・聴感は未検証です。 |
 

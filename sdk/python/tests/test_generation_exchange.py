@@ -1,6 +1,7 @@
 """Run the same pinned Generation Exchange scenarios as the TypeScript SDK."""
 
 import json
+import runpy
 from dataclasses import replace
 from pathlib import Path
 import sys
@@ -21,6 +22,11 @@ def read(name):
 
 def encode(message):
     return json.dumps(message, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+# Run the portable diagnostic vectors even without an extracted reference tree.
+CandidateContract = runpy.run_path(str(Path(__file__).resolve().parents[3] /
+                                        "examples/sdk/generation-validation/check.py"))["Contract"]
 
 
 @unittest.skipUnless((ROOT / "13-generation-exchange.json").is_file(), "Extract the pinned baseline with tools/bootstrap_baseline.py")

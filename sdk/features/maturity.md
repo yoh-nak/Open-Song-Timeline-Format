@@ -94,7 +94,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 
 | Feature | Maturity | Scope and limits |
 |---|---|---|
-| [Generation candidate validation](../python/src/ostf_sdk/FEATURES.tsv) | Limited support | TypeScript and Python validate candidates before adoption. No generator is required for this check. |
+| [Generation candidate validation](../../examples/sdk/generation-validation/README.md#validation) | Stable scope | Python and TypeScript guarantee the order, severity and evidence references of seven local diagnostics for inspected candidates. Adoption remains with the host. |
 | [Arrangement generation](score.md#arrangement) | Experimental | Compare and undo candidates in a reference host. External AI and DAW use unverified. |
 | [Rhythm accompaniment](../../examples/sdk/scoped-generation/README.md#groove) | Experimental | The reference receiver checks drum timing and supports undo. No DAW or listening test. |
 
