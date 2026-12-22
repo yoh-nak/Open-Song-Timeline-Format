@@ -32,7 +32,7 @@
 | [Vocal MIDI exchange](singing.md#midi) | Reference example | Python SMF 1 example for monophonic parts. Phonetics and timbre are excluded. |
 | [Harmonic and percussive separation](analysis.md#separation) | Preview | HPSS produces two offline estimates. They do not identify instruments. |
 | [Pitch-guided extraction](analysis.md#attacks) | Preview | pitch-comb needs note spans and frequencies. Other sounds can share harmonics. |
-| [Onset analysis](analysis.md#analysis) | Experimental | Offline mono measurements. Results are not automatically applied to a score. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [Onset analysis](analysis.md#analysis) | Experimental | Offline mono onset analysis and optional candidate filtering. No automatic score edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [Instrument stems](../source-separation/README.md) | Unsupported | No qualified method is registered for instrument-stems. |
 | [OSTF Tools negotiation](../typescript/FEATURES.tsv) | Limited support | SDK extension for draft contracts. Available functions depend on the host and revision. [Tools](../../examples/sdk/tool-session/README.md) |
 | [Plug-in hosting](hosts.md#mac-playback) | Experimental | Reference hosts cover selected formats and platforms. See the host table for details. |

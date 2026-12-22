@@ -32,7 +32,7 @@
 | [歌声MIDI連携](singing.ja.md#midi) | 参照例 | 単音声部を扱うPythonのSMF 1例です。発音記号と声質は対象外です。 |
 | [調波・打撃成分の分離](analysis.ja.md#separation) | プレビュー | HPSSで2成分をオフライン推定。個々の楽器を特定する機能は含みません。 |
 | [音高指定の抽出](analysis.ja.md#attacks) | プレビュー | pitch-combには音符区間と周波数が必要です。倍音が重なる音も残る場合があります。 |
-| [発音時刻の解析](analysis.ja.md#analysis) | 実験段階 | モノラル録音のオフライン解析。結果はスコアへ自動適用しません。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [発音時刻の解析](analysis.ja.md#analysis) | 実験段階 | モノラル録音の発音時刻をオフラインで解析し、追加候補を選別。スコアへの自動適用なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [楽器別ステム分離](../source-separation/README.md) | 未対応 | instrument-stemsに適格な方式は登録されていません。 |
 | [OSTF Tools機能交渉](../typescript/FEATURES.tsv) | 限定対応 | 草案の契約を扱うSDK拡張です。使える機能はホストと契約版に依存します。 [Tools](../../examples/sdk/tool-session/README.md) |
 | [プラグインホスト連携](hosts.ja.md#mac-playback) | 実験段階 | 参照ホストで形式・環境を限定して検証。詳細はホスト対応表を参照してください。 |

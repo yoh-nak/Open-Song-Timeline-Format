@@ -384,19 +384,19 @@
     "target": "analysis{lang}.md#analysis",
     "en": [
       "Onset analysis",
-      "Offline mono measurements. Results are not automatically applied to a score. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "Offline mono onset analysis and optional candidate filtering. No automatic score edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "ja": [
       "発音時刻の解析",
-      "モノラル録音のオフライン解析。結果はスコアへ自動適用しません。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "モノラル録音の発音時刻をオフラインで解析し、追加候補を選別。スコアへの自動適用なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "es": [
       "Análisis de ataques",
-      "Mediciones mono sin conexión. No se aplican automáticamente a la partitura. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "Análisis mono sin conexión y selección opcional de ataques. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "zh": [
       "起音分析",
-      "离线分析单声道录音，不自动应用到乐曲。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "离线分析单声道起音时间，可筛选新增候选，不自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ]
   },
   "stems": {

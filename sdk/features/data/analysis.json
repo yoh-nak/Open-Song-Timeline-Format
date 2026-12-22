@@ -3,26 +3,26 @@
     "en": {
       "name": "Onset analysis",
       "purpose": "Estimate note onsets and inspect weak or repeated attacks.",
-      "status": "Windows x64 · Python 3.12.14 · 44.1 kHz mono offline. Piano 13 takes / 26 excerpts, four instruments 8 / 16. Strings 4 / 20, −10 ms, 24 repeats, four rankings, 1/3/5 additions. onset-string-spacing/1 compares 0/50/90 ms gaps. No automatic edits or DAW test.",
-      "links": "[Pre-onset level](../../examples/sdk/audio-analysis/prelevel.md) · [Instrument timing](../../examples/sdk/audio-analysis/instruments.md) · [String advance](../../examples/sdk/audio-analysis/strings-advance.md) · [Repeat diagnostics](../../examples/sdk/audio-analysis/string-misses.md) · [Weak peak ranking](../../examples/sdk/audio-analysis/string-ranking.md) · [Peak spacing](../../examples/sdk/audio-analysis/string-spacing.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "status": "Windows x64 · Python 3.12.14 · 44.1 kHz mono offline. Piano 13 takes / 26 excerpts, four instruments 8 / 16. Strings 4 / 20, −10 ms, 24 repeats, four rankings and three gaps. onset-string-gate/1 compares skipping or adding weak peaks on 24 other excerpts. No automatic edits or DAW test.",
+      "links": "[Pre-onset level](../../examples/sdk/audio-analysis/prelevel.md) · [Instrument timing](../../examples/sdk/audio-analysis/instruments.md) · [String advance](../../examples/sdk/audio-analysis/strings-advance.md) · [Repeat diagnostics](../../examples/sdk/audio-analysis/string-misses.md) · [Weak peak ranking](../../examples/sdk/audio-analysis/string-ranking.md) · [Peak spacing](../../examples/sdk/audio-analysis/string-spacing.md) · [Skipping weak peaks](../../examples/sdk/audio-analysis/string-gate.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     },
     "ja": {
       "name": "発音時刻の解析",
       "purpose": "発音時刻を推定し、弱い音や同音の弾き直しを調べます。",
-      "status": "Windows x64・Python 3.12.14・44.1 kHzモノのオフライン解析。ピアノ13録音26区間、独奏4楽器8録音16区間。弦4録音20区間で10 ms前倒し、再発音24件、4方式で1・3・5件追加。onset-string-spacing/1で最小間隔0・50・90 msを比較。自動適用なし。DAW未検証。",
-      "links": "[発音直前の音量](../../examples/sdk/audio-analysis/prelevel.md) · [楽器別の発音時刻](../../examples/sdk/audio-analysis/instruments.md) · [弦楽器の前倒し補正](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再発音の検証](../../examples/sdk/audio-analysis/string-misses.md) · [弱いピークの選別](../../examples/sdk/audio-analysis/string-ranking.md) · [ピークの間隔](../../examples/sdk/audio-analysis/string-spacing.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "status": "Windows x64・Python 3.12.14・44.1 kHzモノのオフライン解析。ピアノ13録音26区間、独奏4楽器8録音16区間。弦4録音20区間で10 ms前倒し、再発音24件、4方式・3間隔を比較。onset-string-gate/1で別24区間の追加見送りを検証。自動適用なし。DAW未検証。",
+      "links": "[発音直前の音量](../../examples/sdk/audio-analysis/prelevel.md) · [楽器別の発音時刻](../../examples/sdk/audio-analysis/instruments.md) · [弦楽器の前倒し補正](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再発音の検証](../../examples/sdk/audio-analysis/string-misses.md) · [弱いピークの選別](../../examples/sdk/audio-analysis/string-ranking.md) · [ピークの間隔](../../examples/sdk/audio-analysis/string-spacing.md) · [弱い候補の見送り](../../examples/sdk/audio-analysis/string-gate.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     },
     "es": {
       "name": "Análisis de ataques",
       "purpose": "Estima el inicio de notas y examina ataques débiles o repetidos.",
-      "status": "Windows x64 · Python 3.12.14 · 44,1 kHz mono sin conexión. Piano 13 tomas / 26 fragmentos, cuatro instrumentos 8 / 16. Cuerdas 4 / 20, −10 ms, 24 repeticiones, cuatro métodos, 1/3/5 adiciones. onset-string-spacing/1 compara distancias de 0/50/90 ms. Sin edición automática ni pruebas en DAW.",
-      "links": "[Nivel previo](../../examples/sdk/audio-analysis/prelevel.md) · [Tiempo por instrumento](../../examples/sdk/audio-analysis/instruments.md) · [Adelanto en cuerdas](../../examples/sdk/audio-analysis/strings-advance.md) · [Diagnóstico de repeticiones](../../examples/sdk/audio-analysis/string-misses.md) · [Selección de picos débiles](../../examples/sdk/audio-analysis/string-ranking.md) · [Distancia entre picos](../../examples/sdk/audio-analysis/string-spacing.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "status": "Windows x64 · Python 3.12.14 · 44,1 kHz mono sin conexión. Piano 13 tomas / 26 fragmentos, cuatro instrumentos 8 / 16. Cuerdas 4 / 20, −10 ms, 24 repeticiones, cuatro métodos y tres distancias. onset-string-gate/1 compara omitir o añadir picos en otros 24 fragmentos. Sin edición automática ni pruebas en DAW.",
+      "links": "[Nivel previo](../../examples/sdk/audio-analysis/prelevel.md) · [Tiempo por instrumento](../../examples/sdk/audio-analysis/instruments.md) · [Adelanto en cuerdas](../../examples/sdk/audio-analysis/strings-advance.md) · [Diagnóstico de repeticiones](../../examples/sdk/audio-analysis/string-misses.md) · [Selección de picos débiles](../../examples/sdk/audio-analysis/string-ranking.md) · [Distancia entre picos](../../examples/sdk/audio-analysis/string-spacing.md) · [Omitir picos débiles](../../examples/sdk/audio-analysis/string-gate.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     },
     "zh": {
       "name": "起音分析",
       "purpose": "估计起音时间并检查弱起音和同音重复。",
-      "status": "Windows x64、Python 3.12.14、44.1 kHz 单声道离线。钢琴13段录音26个片段，4种乐器8段录音16个片段。弦乐4段录音20个片段，提前10 ms，24次同音再发音，4种方法新增1/3/5个候选。onset-string-spacing/1 比较0/50/90 ms间隔。无自动编辑，未验证DAW。",
-      "links": "[起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再发音分析](../../examples/sdk/audio-analysis/string-misses.md) · [弱峰筛选](../../examples/sdk/audio-analysis/string-ranking.md) · [峰值间隔](../../examples/sdk/audio-analysis/string-spacing.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "status": "Windows x64、Python 3.12.14、44.1 kHz 单声道离线。钢琴13段录音26个片段，4种乐器8段录音16个片段。弦乐4段录音20个片段，提前10 ms，24次同音再发音，4种排名和3种间隔。onset-string-gate/1 另选24个片段验证跳过弱峰。无自动编辑，未验证DAW。",
+      "links": "[起音前电平](../../examples/sdk/audio-analysis/prelevel.md) · [分乐器起音时间](../../examples/sdk/audio-analysis/instruments.md) · [弦乐起音提前](../../examples/sdk/audio-analysis/strings-advance.md) · [同音再发音分析](../../examples/sdk/audio-analysis/string-misses.md) · [弱峰筛选](../../examples/sdk/audio-analysis/string-ranking.md) · [峰值间隔](../../examples/sdk/audio-analysis/string-spacing.md) · [跳过弱峰](../../examples/sdk/audio-analysis/string-gate.md) · [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     }
   },
   "attacks": {

@@ -32,7 +32,7 @@
 | [Intercambio MIDI vocal](singing.es.md#midi) | Ejemplo de referencia | Ejemplo Python SMF 1 para voces monofónicas. No incluye fonética ni timbre. |
 | [Separación armónica y percusiva](analysis.es.md#separation) | Vista previa | HPSS estima dos componentes sin conexión. No identifica instrumentos. |
 | [Extracción guiada por tono](analysis.es.md#attacks) | Vista previa | pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos. |
-| [Análisis de ataques](analysis.es.md#analysis) | Experimental | Mediciones mono sin conexión. No se aplican automáticamente a la partitura. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [Análisis de ataques](analysis.es.md#analysis) | Experimental | Análisis mono sin conexión y selección opcional de ataques. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [Separación por instrumento](../source-separation/README.md) | Sin soporte | No hay métodos aprobados para instrument-stems. |
 | [Negociación de OSTF Tools](../typescript/FEATURES.tsv) | Soporte limitado | Extensión del SDK para borradores. Depende del anfitrión y de la revisión. [Tools](../../examples/sdk/tool-session/README.md) |
 | [Integración de complementos](hosts.es.md#mac-playback) | Experimental | Anfitriones de referencia en formatos y sistemas concretos. Consulta la tabla de anfitriones. |

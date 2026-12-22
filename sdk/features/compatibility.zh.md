@@ -32,7 +32,7 @@
 | [歌声 MIDI 交换](singing.zh.md#midi) | 参考示例 | 单音声部的 Python SMF 1 示例，不含音标及音色。 |
 | [谐波与打击成分分离](analysis.zh.md#separation) | 预览版 | HPSS 离线估计两种成分，不能据此识别乐器。 |
 | [音高引导提取](analysis.zh.md#attacks) | 预览版 | pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。 |
-| [起音分析](analysis.zh.md#analysis) | 实验阶段 | 离线分析单声道录音，不自动应用到乐曲。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [起音分析](analysis.zh.md#analysis) | 实验阶段 | 离线分析单声道起音时间，可筛选新增候选，不自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [按乐器分轨](../source-separation/README.md) | 暂不支持 | instrument-stems 暂无合格方法。 |
 | [OSTF Tools 功能协商](../typescript/FEATURES.tsv) | 有限支持 | SDK 扩展支持草案协议，功能取决于宿主和协议版本。 [Tools](../../examples/sdk/tool-session/README.md) |
 | [插件宿主集成](hosts.zh.md#mac-playback) | 实验阶段 | 仅在指定格式与平台的参考宿主验证，详见宿主表。 |
