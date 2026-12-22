@@ -6,6 +6,8 @@
 <a id="ja"></a>
 ## 日本語
 
+[Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · 同じ音源と出力を開いたまま3区間を連続試聴し、独立再生と左右PCMが一致しました。最大8区間、合計10秒までを事前に指定します。
+
 [Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · VST3の可変テンポ試聴とオフライン途中停止を44.1・48・96 kHzで確認。既定出力は48 kHzで消音前の左右PCMが一致。48 kHzの消音出力で、停止指示と切断の両方で余韻の後に無音になり、次の音が鳴らないことを確認。 停止後に同じVST3音源で別の範囲を試聴し、新規音源の左右PCMと完全一致。 実DAWとスピーカーは未検証。
 
 同一プロセス内でVST3を2台同時に動かし、片方の変更とUndoがもう片方の値・PCM・状態バイトに影響しないことを確認しました。別の試験ではVST3同士とVST3＋CLAPをOSTFPに保存し、再起動後に2系統の音声と機器の対応を照合しました。ToolsGainの試聴案を選択トラックのNoteInstrument.vst3で鳴らし、2音のPCMと途中停止後の無音を確認しました。選択範囲の途中でテンポを変え、44.1・48・96 kHzでフレームを直接指定した場合と全サンプルが一致しました。オフライン試験です。実DAWとスピーカー出力は未検証です。
@@ -21,6 +23,8 @@
 <a id="en"></a>
 ## English
 
+[Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · Three scheduled ranges on one instrument and one open output matched independent stereo renders. Queue up to eight ranges totalling ten seconds.
+
 [Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · VST3 tempo changes and offline early stop passed at 44.1, 48 and 96 kHz. Both channels matched before muting the default output at 48 kHz. Stop and disconnect released the voice and cancelled the next note on the muted 48 kHz output. After stopping, the same VST3 processor played a different selection with identical stereo PCM to a fresh instance. External DAWs and speakers remain untested.
 
 Two VST3 instances ran in one process with isolated values, PCM and state during edits and Undo. Separate OSTFP runs reopened a VST3 pair and a VST3 plus CLAP pair, checking both PCM streams and device bindings. ToolsGain audition drove NoteInstrument.vst3 on the selected track. The offline host checked two tones and silence following early stop at 44.1, 48 and 96 kHz. With tempo changes inside the selection, every sample matched direct frame scheduling. No external DAW or speaker test.
@@ -32,6 +36,8 @@ Audition requires separate start, stop and selected-track instrument output capa
 <a id="es"></a>
 ## Español
 
+[Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · Tres intervalos con el mismo instrumento y la misma salida abierta coincidieron con reproducciones estéreo independientes. Se programan hasta ocho intervalos con un máximo total de diez segundos.
+
 [Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · Se verificaron los cambios de tempo VST3 y la parada anticipada sin conexión a 44,1, 48 y 96 kHz. Ambos canales coincidieron antes de silenciar la salida predeterminada a 48 kHz. En la salida silenciada a 48 kHz, al detener o desconectar se comprobó la cola en los datos PCM y no se inició la nota siguiente. Tras la parada, el mismo procesador VST3 reprodujo otro intervalo con PCM estéreo idéntico al de una instancia nueva. Sin pruebas en DAW externos ni altavoces.
 
 Dos instancias VST3 en el mismo proceso conservaron valores, PCM y estados independientes al editar y deshacer. En pruebas separadas se reabrieron archivos OSTFP con dos VST3 y con VST3 y CLAP. Se verificaron ambos flujos PCM y los dispositivos. ToolsGain envió dos notas a NoteInstrument.vst3 en la pista seleccionada. Se verificaron el PCM y el silencio tras la parada anticipada a 44,1, 48 y 96 kHz. Con cambios de tempo dentro de la selección, cada muestra coincidió con la programación directa por fotogramas de audio. Prueba sin conexión, sin DAW externo ni altavoces.
@@ -42,6 +48,8 @@ La escucha exige inicio, parada y salida al instrumento de la pista seleccionada
 
 <a id="zh"></a>
 ## 简体中文
+
+[Core Audio](../../../docs/MAC_PLUGINS.md#continuous-output) · 保持同一音源和输出开启，连续试听三个区间，双声道 PCM 与独立渲染一致。可预设最多八个区间，总长不超过十秒。
 
 [Core Audio](../../../docs/MAC_PLUGINS.md#core-audio) · 已在 44.1、48 和 96 kHz 下验证 VST3 变速试听和离线提前停止。48 kHz 默认输出静音前的双声道 PCM 完全一致。在 48 kHz 静音输出下，停止和断开连接均保留了尾音，并取消了下一个音符。 停止后用同一 VST3 音源试听另一区间，双声道 PCM 与新实例完全一致。 尚未验证外部 DAW 和扬声器。
 

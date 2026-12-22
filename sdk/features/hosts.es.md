@@ -26,4 +26,4 @@ Escucha un fragmento y reproduce otro con el mismo instrumento tras detenerlo.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Core Audio. El estéreo coincide con una instancia nueva. Tempo y parada sin conexión a 44,1/48/96 kHz. Salida silenciada a 48 kHz: parada y desconexión respetan la cola y el silencio. Sin DAW externo ni altavoces. Salida continua pendiente de verificación. | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Pruebas de ganancia, cambio inverso y restauración en hosts de referencia con Apple Silicon y Rosetta](../../docs/MAC_PLUGINS.md#es) |
+| Core Audio en Apple Silicon y Rosetta. Tres intervalos en una sola salida coincidieron con instancias nuevas a 44,1/48/96 kHz (lectura manual) y 48 kHz (dispositivo silenciado). Tempo, parada, cola y desconexión verificados. Hasta 8 intervalos previstos en 10 s. Sin DAW externo ni altavoces. | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Pruebas de ganancia, cambio inverso y restauración en hosts de referencia con Apple Silicon y Rosetta](../../docs/MAC_PLUGINS.md#es) |

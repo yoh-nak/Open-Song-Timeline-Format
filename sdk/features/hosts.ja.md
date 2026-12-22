@@ -26,4 +26,4 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Core Audio参照ホスト。同一音源の再試聴で新規音源と左右PCMが一致。44.1・48・96 kHzで可変テンポと途中停止を確認。48 kHz消音出力では停止・切断後に余韻を残して無音。実DAW・スピーカー未検証。 出力を開いたままの連続試聴は検証待ち。 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Macの参照ホストでゲイン変更・逆操作・状態復元を検証。Apple SiliconとRosettaでの結果](../../docs/MAC_PLUGINS.md#ja) |
+| Core Audio参照ホスト（Apple Silicon・Rosetta）。出力を開いたまま3区間を試聴し、新規音源と左右PCMが一致。手動取得は44.1・48・96 kHz、消音した既定出力は48 kHz。変速・停止・余韻・切断も確認。事前指定の最大8区間、計10秒。実DAW・スピーカー未検証。 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Macの参照ホストでゲイン変更・逆操作・状態復元を検証。Apple SiliconとRosettaでの結果](../../docs/MAC_PLUGINS.md#ja) |
