@@ -1,4 +1,16 @@
 {
+  "窓の移動で主ピークが50セントを超えて変化した7窓について、競合するスペクトルピークを調べる。": {
+    "en": "Inspect competing spectral peaks in the seven shifted windows above 50 cents.",
+    "ja": "窓の移動で主ピークが50セントを超えて変化した7窓について、競合するスペクトルピークを調べる。",
+    "es": "Examinar los picos espectrales competidores de las siete ventanas desplazadas con cambios superiores a 50 cents.",
+    "zh": "检查窗口外移后主峰变化超过50音分的七个窗口中的竞争频谱峰。"
+  },
+  "The offline onset-string-boundary/1 example retained 39 candidates with shared harmonic orders when masking 142 frames across the boundary and 35 after shifting windows. All three modes kept the same 58 complete peak sets.": {
+    "en": "The offline onset-string-boundary/1 example retained 39 candidates with shared harmonic orders when masking 142 frames across the boundary and 35 after shifting windows. All three modes kept the same 58 complete peak sets.",
+    "ja": "オフライン例 onset-string-boundary/1 で境界を越える142フレームをゼロにすると共通の倍音次数がある39件を維持し、窓を移すと35件になった。全方式で同じ58件の主ピークが揃った。",
+    "es": "El ejemplo sin conexión onset-string-boundary/1 conservó 39 casos de orden común al silenciar 142 muestras y 35 al desplazar ventanas. Los tres métodos conservaron los mismos 58 conjuntos completos.",
+    "zh": "离线示例 onset-string-boundary/1 将越界142帧置零后保留39个共同谐波次数案例，窗口外移后保留35个。三种方式均保留相同的58个完整主峰组。"
+  },
   "長い解析窓が発音候補をまたぐ場合と前後を分ける場合で、主ピークと倍音の取得率を比較する。": {
     "en": "Compare long windows that cross the candidate with windows confined to each side.",
     "ja": "長い解析窓が発音候補をまたぐ場合と前後を分ける場合で、主ピークと倍音の取得率を比較する。",

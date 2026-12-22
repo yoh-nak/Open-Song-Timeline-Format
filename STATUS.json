@@ -1,4 +1,12 @@
 {
+  "onsetStringBoundary": {
+    "branch": "develop",
+    "verifiedSource": "2afd56806afcf300152192a719757128272a0887",
+    "scope": "examples/sdk/audio-analysis/onset_string_boundary.py, string-boundary.md, test_onset_string_boundary.py. Offline onset-string-boundary/1.",
+    "verified": "Windows x64 Python 3.12.14, 24 mono 44100 Hz excerpts. 18 onset tests and five catalog tests passed. Baseline identical to previous report. 308 baseline windows identical. Masking retained 39 shared-order candidates, moving retained 35.",
+    "limits": "Four recordings from the previous audit. No automatic veto, F0 claim, DAW test or release.",
+    "next": "Inspect competing peaks in seven shifts above 50 cents. Reproduce with python onset_string_boundary.py MUSICNET_DIR audit.json boundary.json"
+  },
   "singingStemSession": {
     "branch": "develop",
     "verifiedSource": "06d7ef0cbfaa961b862d9ccd04526f3453fd1d0b",
