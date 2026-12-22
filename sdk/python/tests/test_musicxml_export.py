@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from xml.etree import ElementTree as ET
 
-from ostf_sdk import CoreNotePlacement as Note, preview_musicxml_initial_tempo, stage_notation_melody, stage_notation_repeats
+from ostf_sdk import CoreNotePlacement as Note, preview_musicxml_initial_tempo, stage_notation_melody, stage_notation_repeats, stage_piano_score
 from ostf_sdk.convert_cli import main
 
 
@@ -70,6 +70,85 @@ class MusicXmlExport(unittest.TestCase):
         self.source = Path(directory.name) / "score.ostf"
         self.target = self.source.with_suffix(".musicxml")
 
+    def import_cli(self, xml, error=None):
+        target = self.source.with_name("reopened.ostf")
+        self.target.write_bytes(xml)
+        out, err = StringIO(), StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            status = main(["import-musicxml", str(self.target), str(target)])
+        self.assertEqual(self.target.read_bytes(), xml)
+        self.target.unlink()
+        if error:
+            self.assertEqual(status, 1)
+            self.assertIn(error, err.getvalue())
+            self.assertFalse(out.getvalue())
+            if error != "CLI.OUTPUT_EXISTS":
+                self.assertFalse(target.exists())
+            return
+        self.assertEqual(status, 0, err.getvalue())
+        data = target.read_bytes()
+        target.unlink()
+        report = json.loads(out.getvalue())
+        self.assertTrue(report["projectionChecked"])
+        self.assertEqual(report["sourceSha256"], sha256(xml).hexdigest())
+        self.assertEqual(report["outputSha256"], sha256(data).hexdigest())
+        return data
+
+    def test_external_quarter_tempo_forms(self):
+        for tempo in ('<sound tempo="90"/>',
+                      '<direction><direction-type><metronome><beat-unit>quarter</beat-unit>'
+                      '<per-minute>90</per-minute></metronome></direction-type></direction>'):
+            xml = ('<score-partwise version="4.0"><part-list><score-part id="A"><part-name>Flute</part-name>'
+                   '</score-part></part-list><part id="A"><measure number="1"><attributes><divisions>1</divisions>'
+                   '<time><beats>4</beats><beat-type>4</beat-type></time></attributes>' + tempo +
+                   '<note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration>'
+                   '<type>whole</type></note></measure></part></score-partwise>').encode()
+            if self.schema is not None:
+                from lxml import etree
+                self.schema.assertValid(etree.fromstring(xml))
+            score = json.loads(self.import_cli(xml))
+            self.assertEqual(score["timeline"]["tempoChanges"], [{"at": 0, "bpm": 90}])
+            self.assertEqual(score["song"]["title"], "Flute")
+
+    def test_independent_piano(self):
+        fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/piano-input.musicxml"
+        xml = fixture.read_bytes()
+        if self.schema is not None:
+            from lxml import etree
+            self.schema.assertValid(etree.fromstring(xml))
+        data = self.import_cli(xml)
+        score = json.loads(data)
+        self.assertEqual(score["timeline"]["tempoChanges"], [{"at": 0, "bpm": 96.5}])
+        self.assertEqual(score["notation"]["parts"][0]["name"], "Grand Piano")
+        self.assertEqual(len(score["notation"]["staves"]), 2)
+        self.assertEqual(score["song"]["title"], "両手の練習 & étude")
+        exported = self.run_cli(data)
+        self.assertEqual(gates(ET.fromstring(exported)), ([
+            (1, 55, 480, 960), (1, 60, 0, 480), (1, 64, 0, 480), (2, 48, 0, 960)], 1440))
+        self.assertEqual(ET.fromstring(exported).findall(".//note/staff")[2].text, "2")
+        self.assertEqual(self.import_cli(exported), data)
+
+    def test_cross_staff_tied_chord(self):
+        data = stage_piano_score(2, [Note("c", 1440, 2880, 60), Note("e", 1440, 2880, 64)],
+                                 [Note("bass", 0, 1920, 48)], ["c"]).copy_bytes()
+        xml = self.run_cli(data)
+        self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
+
+    def test_unsupported_import(self):
+        xml = self.run_cli(melody(2, [Note("n", 1440, 2400, 60)]))
+        for old, new in [(b'<tie type="stop"', b'<tie type="start"'), (b'<duration>480', b'<duration>481'),
+                         (b'</note>', b'<lyric><text>la</text></lyric></note>'),
+                         (b'</part>', b'</part><part id="P2" />'), (b'<voice>1', b'<voice>3'),
+                         (b'tempo="120"', b'tempo="121"'), (b'<score-partwise', b'<!DOCTYPE x><score-partwise')]:
+            with self.subTest(old=old):
+                self.assertIn(old, xml)
+                self.import_cli(xml.replace(old, new, 1), "SDK.")
+        self.import_cli(b"PK\x03\x04", "SDK.")
+        target = self.source.with_name("reopened.ostf")
+        target.write_bytes(b"keep")
+        self.import_cli(xml, "CLI.OUTPUT_EXISTS")
+        self.assertEqual(target.read_bytes(), b"keep")
+
     def run_cli(self, data, error=None):
         self.source.write_bytes(data)
         out, err = StringIO(), StringIO()
@@ -100,6 +179,13 @@ class MusicXmlExport(unittest.TestCase):
         self.assertEqual(gates(root), (expected, score["timeline"]["duration"]))
         preview = preview_musicxml_initial_tempo(xml, data, measure_id="bar:0", mark_id="opening")
         self.assertEqual(preview["playback"]["action"], "reuse")
+        back = json.loads(self.import_cli(xml))
+        self.assertEqual(back["timeline"], score["timeline"])
+        self.assertEqual(back["song"], score["song"])
+        self.assertEqual(back["notation"]["staves"], score["notation"]["staves"])
+        restored = sorted((v, n["pitch"], n["start"], n["start"] + n["duration"])
+                          for v, track in enumerate(back["tracks"], 1) for n in track["clips"][0]["notes"])
+        self.assertEqual(restored, expected)
         return xml
 
     def test_all_eighth_grid_gates(self):

@@ -1,5 +1,7 @@
 # MusicXML notation and playback fixture
 
+[MusicXML ↔ OSTF · 相互変換 · Intercambio · 双向转换](roundtrip.md)
+
 [Export a melody · メロディー書出 · Exportar melodía · 导出旋律](export.md)
 
 [Import compatibility · 取込の互換性 · Compatibilidad de importación · 导入兼容性](stable-import.md)
@@ -40,7 +42,7 @@ Run after installing the repository's Python SDK.
 python examples/sdk/musicxml-playback/check.py
 ```
 
-The check reads this fixture's XML and compares it with the authored expectations. It also compares representative note gates from a Core plan built from the derived playback order. The [Python export command](export.md) writes single-staff SDK melodies. General score conversion and playback rendering remain future work. [W3C MusicXML 4.0 reference](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+The check reads this fixture's XML and compares it with the authored expectations. It also compares representative note gates from a Core plan built from the derived playback order. The [Python export command](export.md) writes single-staff SDK scores and piano grand staves. General score conversion and playback rendering remain future work. [W3C MusicXML 4.0 reference](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
 
 <a id="notation-app-export"></a>
 

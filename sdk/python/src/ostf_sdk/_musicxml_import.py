@@ -1,0 +1,193 @@
+"""Rebuild a bounded standalone Core score and check its MusicXML projection."""
+
+from decimal import Decimal
+from hashlib import sha256
+import json
+import re
+from xml.etree import ElementTree as ET
+
+from . import SdkError
+from ._musicxml import MusicXmlTempoError, read_xml
+from ._musicxml_export import _export_musicxml
+from ._notation_melody import _LIMIT, stage_notation_melody, stage_piano_score
+from ._note_staging import CoreNotePlacement
+
+
+def _require(condition, message):
+    if not condition:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", message)
+
+
+def _number(value):
+    _require(value and re.fullmatch(r"[0-9]{1,9}", value), "Expected a bounded unsigned integer.")
+    return int(value)
+
+
+def _signature(element, depth=0):
+    _require(depth <= 12 and not (element.tail or "").strip(), "Unexpected XML nesting or mixed content.")
+    text = element.text or ""
+    if element.tag not in ("work-title", "part-name"):
+        text = text.strip()
+    return (element.tag, element.attrib, text, [_signature(child, depth + 1) for child in element])
+
+
+def _normalize(root):
+    # Convert divisions exactly. Compare the rest of the XML tree after re-export,
+    # including rests, stems, tie endpoints, staff assignments and tuplet markings.
+    part = root.find("part")
+    definition = root.find("part-list/score-part")
+    _require(part is not None and definition is not None and part.get("id")
+             and part.get("id") == definition.get("id") and 1 <= len(part) <= 64,
+             "Expected one named part with 1–64 measures.")
+    definition.set("id", "P1")
+    part.set("id", "P1")
+    if root.find("work") is None:
+        work = ET.Element("work")
+        ET.SubElement(work, "work-title").text = definition.findtext("part-name")
+        root.insert(0, work)
+    opening = part[0]
+    attributes = opening.find("attributes")
+    _require(attributes is not None, "Expected opening attributes.")
+    if attributes.find("clef") is None and attributes.find("staves") is None:
+        clef = ET.SubElement(attributes, "clef")
+        ET.SubElement(clef, "sign").text = "G"
+        ET.SubElement(clef, "line").text = "2"
+    # A bare playback tempo and a printed quarter mark are both unambiguous.
+    # Keep any extra attributes or children visible to the final comparison.
+    sound = opening.find("sound")
+    if sound is not None:
+        position = list(opening).index(sound)
+        opening.remove(sound)
+        direction = ET.Element("direction")
+        mark = ET.SubElement(ET.SubElement(direction, "direction-type"), "metronome")
+        ET.SubElement(mark, "beat-unit").text = "quarter"
+        ET.SubElement(mark, "per-minute").text = sound.get("tempo")
+        direction.append(sound)
+        opening.insert(position, direction)
+    direction = opening.find("direction")
+    if direction is not None and direction.find("sound") is None:
+        mark = direction.find("direction-type/metronome")
+        _require(mark is not None and mark.findtext("beat-unit") == "quarter"
+                 and mark.find("beat-unit-dot") is None, "Expected an undotted opening quarter mark.")
+        ET.SubElement(direction, "sound", tempo=mark.findtext("per-minute", ""))
+    divisions = attributes.find("divisions")
+    scale = _number(divisions.text if divisions is not None else None)
+    _require(scale > 0, "Missing positive opening divisions.")
+    divisions.text = "480"
+    for bar in part:
+        _require(bar.tag == "measure", "Expected measures.")
+        for item in bar:
+            if item.tag not in ("note", "backup"):
+                continue
+            duration = item.find("duration")
+            value, remainder = divmod(_number(item.findtext("duration")) * 480, scale)
+            _require(not remainder and 0 < value <= 2880, "Duration is outside the 480 PPQ measure grid.")
+            duration.text = str(value)
+            if item.tag == "note" and item.find("voice") is None:
+                index = list(item).index(duration) + 1 + len(item.findall("tie"))
+                voice = ET.Element("voice")
+                voice.text = "1"
+                item.insert(index, voice)
+    return part, definition.findtext("part-name")
+
+
+def _read_notes(part, piano):
+    voices = [[], []]
+    pending = {}
+    cross = []
+    groups = []
+    meters = []
+    pickup = start = 0
+    dual = dotted = False
+    for index, bar in enumerate(part):
+        meter = bar.find("attributes/time")
+        if meter is not None:
+            beats = (meter.findtext("beats") or "").split("+")
+            _require(len(beats) <= 6, "Too many beat groups.")
+            beats = [_number(b) for b in beats]
+            unit = _number(meter.findtext("beat-type"))
+            signature = (index, sum(beats), unit)
+            meters.append((*signature, beats) if len(beats) > 1 else signature)
+        _require(meters, "An opening time signature is required.")
+        cursor = start
+        previous = None
+        hand = 0
+        for item in bar:
+            if item.tag == "backup":
+                _require(hand == 0 and int(item.findtext("duration")) == cursor - start,
+                         "Only a full-measure backup between two voices is supported.")
+                dual = True
+                cursor, previous, hand = start, None, 1
+            if item.tag != "note":
+                continue
+            _require(item.findtext("voice") == str(hand + 1), "Expected voices 1 and optionally 2.")
+            chord = item.find("chord") is not None
+            _require(not chord or previous is not None, "Chord has no preceding note.")
+            onset = previous if chord else cursor
+            end = onset + int(item.findtext("duration"))
+            _require(not chord or end == cursor, "Chord members must have equal gates.")
+            cursor = end
+            previous = onset if item.find("pitch") is not None else None
+            modification = item.find("time-modification")
+            if modification is not None and item.find("notations/tuplet[@type='start']") is not None:
+                groups.append(("lower" if hand else "melody", onset, _number(modification.findtext("actual-notes"))))
+            if item.find("dot") is not None or item.findtext("type") == "16th" and modification is None:
+                dotted = True
+            if previous is None:
+                continue
+            step = item.findtext("pitch/step")
+            _require(step in tuple("CDEFGAB"), "Invalid pitch step.")
+            pitch = ((_number(item.findtext("pitch/octave")) + 1) * 12
+                     + "C D EF G A B".index(step) + _number(item.findtext("pitch/alter", "0")))
+            key = hand, pitch
+            if item.find("tie[@type='stop']") is not None:
+                old = pending.pop(key, None)
+                _require(old is not None and old[2] == onset, "Tie does not continue a matching note.")
+                old[2] = end
+                row = old
+            else:
+                _require(len(voices[hand]) < 512 and key not in pending, "Too many notes or unclosed tie.")
+                name = f"xml{hand + 1}.{len(voices[hand])}"
+                row = [name, onset, end, pitch]
+                voices[hand].append(row)
+                if piano and item.findtext("staff") != str(hand + 1):
+                    cross.append(name)
+            if item.find("tie[@type='start']") is not None:
+                pending[key] = row
+        if not index and bar.get("implicit") == "yes":
+            pickup = cursor - start
+        start = cursor
+    _require(not pending, "Unclosed tie.")
+    upper, lower = [[CoreNotePlacement(*row) for row in voice] for voice in voices]
+    options = dict(dotted=dotted, tuplets=groups, meters=meters, pickup_ticks=pickup)
+    if piano:
+        return stage_piano_score(len(part), upper, lower, cross, **options)
+    return stage_notation_melody(len(part), upper, lower_voice=lower if dual else None, allow_chords=True, **options)
+
+
+def _import_musicxml(data):
+    try:
+        root = read_xml(bytes(data))
+    except MusicXmlTempoError as error:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", str(error)) from None
+    part, name = _normalize(root)
+    expected = _signature(root)
+    piano = part.findtext("measure/attributes/staves") == "2"
+    sound = part.find("measure/direction/sound")
+    bpm = sound.get("tempo", "") if sound is not None else ""
+    _require(re.fullmatch(r"(?:0|[1-9][0-9]{0,3})(?:\.[0-9]{1,6})?", bpm) and 0 < Decimal(bpm) <= 1000,
+             "Expected an opening playback tempo in (0, 1000] with up to six decimal places.")
+    staged = _read_notes(part, piano)
+    score = json.loads(staged.copy_bytes())
+    score["song"]["title"] = root.findtext("work/work-title")
+    score["notation"]["parts"][0]["name"] = name
+    # Insert the validated decimal token without a binary floating-point round trip.
+    result = json.dumps(score, separators=(",", ":")).replace('"bpm":120', '"bpm":' + bpm, 1).encode()
+    _require(len(result) <= _LIMIT, "Reconstructed score exceeds 1 MiB.")
+    reopened, _ = _export_musicxml(result)
+    _require(expected == _signature(ET.fromstring(reopened)),
+             "MusicXML contains notation or structure the SDK cannot reproduce. No output written.")
+    return result, {"reportVersion": 1, "operation": "import-musicxml", "musicXmlVersion": "4.0",
+                    "measures": len(part), "voices": len(score["tracks"]), "staves": 2 if piano else 1,
+                    "sourceSha256": sha256(data).hexdigest(), "outputSha256": sha256(result).hexdigest(),
+                    "regenerated": ["IDs", "480 PPQ", "SDK clip layout"], "projectionChecked": True}

@@ -170,7 +170,18 @@
     "limits": "Trusted input, 480 PPQ exact grid, fixed 4/4 and tempo, no audio, tuning, plugins or host guarantees"
   },
   "musicXmlConversion": {
-    "status": "stable",
+    "status": "experimental",
+    "roundTrip": {
+      "status": "experimental",
+      "distribution": "develop only, Python CLI",
+      "import": "ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf",
+      "export": "ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml",
+      "scope": "One part, 1–2 voices, single staff or two-staff piano, exact 480 PPQ. Normalize supported defaults and compare the regenerated XML tree before saving.",
+      "limitations": "No general round trip, MXL, lyrics, repeats, arbitrary layout, multiple parts or external host guarantee.",
+      "verification": "sdk/python/tests/test_musicxml_export.py",
+      "guide": "examples/sdk/musicxml-playback/roundtrip.md"
+    },
+    "existingScoreOperationsStatus": "stable",
     "implementationBaseline": "sdk-v1.1.27",
     "compatibility": "Preserve preview and stage signatures, result fields, input identity checks, omission policy, documented diagnostics and candidate semantics for supported inputs. Development rejects out-of-range Core playback tempos.",
     "verification": "Windows x64 TypeScript and Python. tools/check_installed_musicxml.mjs pins 13 published outcomes. tools/check_musicxml_tempo_range.mjs covers 10 development cases.",
@@ -204,10 +215,10 @@
       }
     },
     "export": {
-      "status": "stable",
+      "status": "scoped",
       "distribution": "develop only, Python CLI",
       "command": "ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml",
-      "input": "Core 6.0.0 SDK melody profile, one staff, 1-2 voices, 480 PPQ, 1-64 measures, up to 1 MiB",
+      "input": "Core 6.0.0 SDK melody or piano profile, 1-2 staves, 1-2 voices, 480 PPQ, 1-64 measures, up to 1 MiB",
       "output": "UTF-8 MusicXML 4.0 score-partwise",
       "compatibility": "Preserve command, version 1 report fields, no-overwrite behavior, pitches, gates, voices, supported notation, initial tempo and meters. Reject unrepresented score content.",
       "verification": "sdk/python/tests/test_musicxml_export.py",

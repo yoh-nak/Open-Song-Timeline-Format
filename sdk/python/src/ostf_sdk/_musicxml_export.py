@@ -13,7 +13,7 @@ from ._notation_melody import _LIMIT, _review
 
 
 def _unsupported():
-    return SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a supported single-staff SDK melody score.")
+    return SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a supported SDK melody or piano score.")
 
 
 def _score(data):
@@ -32,9 +32,17 @@ def _score(data):
             raise _unsupported()
         score["song"]["title"] = "Melody"
         score["timeline"]["tempoChanges"][0]["bpm"] = 120
+        notation = score["notation"]
+        piano = len(notation["staves"]) == 2
+        name = notation["parts"][0]["name"]
+        if (not isinstance(name, str) or not name.strip() or len(name) > 256
+                or re.search(r"[\x00-\x1f\ud800-\udfff\ufffe\uffff]", name)):
+            raise _unsupported()
+        notation["parts"][0]["name"] = "Piano" if piano else "Melody"
         canonical = json.dumps(score, separators=(",", ":")).encode()
         _, _, _, _, _, plan, beams, meters, _, ending, repeats, jump, directions = _review(
-            canonical, True, False, True)
+            canonical, True, True, True)
+        notation["parts"][0]["name"] = name
     except (KeyError, IndexError, TypeError, ValueError, InvalidOperation, SdkError, RecursionError):
         raise _unsupported() from None
     if plan or beams or repeats or jump or any(directions) or ending != (0, "regular"):
@@ -53,7 +61,7 @@ def _text(parent, name, value):
     ET.SubElement(parent, name).text = str(value)
 
 
-def _note(bar, event, voice, chord, ties, tuplets):
+def _note(bar, event, voice, chord, ties, tuplets, piano):
     note = ET.SubElement(bar, "note")
     if chord:
         ET.SubElement(note, "chord")
@@ -83,6 +91,8 @@ def _note(bar, event, voice, chord, ties, tuplets):
         _text(timing, "normal-notes", modification["normal"])
     if "stem" in event:
         _text(note, "stem", event["stem"])
+    if piano:
+        _text(note, "staff", 2 if event["staffId"] == "bass" else 1)
     if ties or tuplets:
         notation = ET.SubElement(note, "notations")
         for kind in ties:
@@ -96,6 +106,7 @@ def _note(bar, event, voice, chord, ties, tuplets):
 
 def _export_musicxml(data):
     notation, title, bpm, meters = _score(data)
+    piano = len(notation["staves"]) == 2
     root = ET.Element("score-partwise", version="4.0")
     _text(ET.SubElement(root, "work"), "work-title", title)
     parts = ET.SubElement(root, "part-list")
@@ -128,9 +139,15 @@ def _export_musicxml(data):
             _text(time, "beats", "+".join(map(str, meter[2])) if len(meter) == 3 else meter[0])
             _text(time, "beat-type", meter[1])
             if i == 0:
-                clef = ET.SubElement(attributes, "clef")
-                _text(clef, "sign", "G")
-                _text(clef, "line", 2)
+                if piano:
+                    _text(attributes, "staves", 2)
+                for staff in notation["staves"]:
+                    clef = ET.SubElement(attributes, "clef")
+                    if piano:
+                        clef.set("number", str(staff["number"]))
+                    value = staff["initialAttributes"]["clef"]
+                    _text(clef, "sign", value["sign"])
+                    _text(clef, "line", value["line"])
                 direction = ET.SubElement(bar, "direction")
                 mark = ET.SubElement(ET.SubElement(direction, "direction-type"), "metronome")
                 _text(mark, "beat-unit", "quarter")
@@ -143,7 +160,7 @@ def _export_musicxml(data):
             for event in events[measure["id"], voice["id"]]:
                 group = event.get("chordGroup")
                 ties = [kind for kind, ids in (("stop", stops), ("start", starts)) if event["id"] in ids]
-                _note(bar, event, number, group is not None and group == previous, ties, tuplets[event["id"]])
+                _note(bar, event, number, group is not None and group == previous, ties, tuplets[event["id"]], piano)
                 previous = group
     output = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     return output, {"reportVersion": 1, "operation": "export-musicxml", "musicXmlVersion": "4.0",

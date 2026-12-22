@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  稳定保证 **18** · 有限支持 **5** · 预览版 **17** · 实验阶段 **19** · 参考示例 **8**
+**实现与提供情况**  稳定保证 **17** · 有限支持 **6** · 预览版 **17** · 实验阶段 **20** · 参考示例 **8**
 
 **规划与缺口**  规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -96,9 +96,10 @@
 
 | 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
+| [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh)<a id="scope-musicxml-roundtrip"></a> | **实验阶段** | 开发版 Python CLI 支持 Core 6.0 与 MusicXML 4.0 双向转换。单声部谱表或钢琴双谱表，保存前核对重新导出结果。不含歌词、反复及多乐部。 |
 | [MusicXML 4.0 · 部分导入](notation.zh.md#xml-status)<a id="scope-musicxml"></a> | **稳定保证** | 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
 | [压缩 MXL 读取](../SCOPE.json)<a id="scope-mxl"></a> | **暂不支持** | 导入接口仅接受未压缩的 MusicXML。 |
-| [MusicXML 4.0 · 旋律导出](notation.zh.md#xml-status)<a id="scope-xml-export"></a> | **稳定保证** | 开发版 Python 命令行可将 SDK 创建的旋律导出为单谱表，最多两个声部，支持和弦、延音线、连音组和拍号变化。 |
+| [MusicXML 4.0 · Python CLI 导出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh)<a id="scope-xml-export"></a> | **有限支持** | SDK 创建的单谱表或钢琴双谱表，最多两个声部。不支持通用乐谱导出。 |
 | [乐谱布局](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **预览版** | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [单声部记谱](../../examples/sdk/notation-melody/stable.md#melody.zh)<a id="scope-melody"></a> | **稳定保证** | TypeScript 和 Python，4/4 拍、PPQ 480、八分音符网格、1–64 小节。含休止与延音线的创建、替换和重读已在 Windows x64 验证 159 例。 |
 | [扩展记谱](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **有限支持** | 和弦、多声部、可选拍号、附点和连音为已实现扩展，兼容保证有限。 |

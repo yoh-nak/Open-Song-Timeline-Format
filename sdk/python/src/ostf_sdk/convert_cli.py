@@ -16,12 +16,14 @@ from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidat
                inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, replace_candidate_package_title_and_reissue_evidence, set_candidate_score_subtitle,
                validate_baseline_audio_render_projections, verify_candidate_audio_render_migration)
 from ._musicxml_export import _export_musicxml
+from ._musicxml_import import _import_musicxml
 from ._cli_input import _LIMITS, _read_bounded
 from ._lite import LiteCollapseError, LiteConversionLocations, convert_ostfp_to_lite
 from ._json import parse_json
 
 
 _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
+          "       ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf\n"
           "       ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml\n"
           "       ostf-convert collapse-package-lite FILE.ostfp OUTPUT.ostfl [--wrapper-project-id ID]\n"
           "       ostf-convert extract-migration-review FILE.ostfp MEMBER_PATH OUTPUT\n"
@@ -215,8 +217,8 @@ def main(argv: list[str] | None = None) -> int:
     required = 2 if plan_only else 3
     options = _read_migration_options(args[required:]) if (plan_only or migrate) and len(args) >= required else None
     migration_command = options is not None
-    export_musicxml = operation == "export-musicxml" and len(args) == 3
-    if (not export_musicxml and not collapse_package and not extract_review and not restore and not restore_candidate and not restore_snapshot and not verify_renders and not verify_candidate
+    musicxml = operation in ("import-musicxml", "export-musicxml") and len(args) == 3
+    if (not musicxml and not collapse_package and not extract_review and not restore and not restore_candidate and not restore_snapshot and not verify_renders and not verify_candidate
             and hop_count is None and not migration_command and not candidate and not append_snapshot and not reissue_snapshot and not reissue_title and not edit_candidate and not edit_candidate_core and not candidate_core
             and not project_candidate and replay_options is None and not extract_candidate_evidence
             and (len(args) != 4 or args[0] != "extract-original")):
@@ -224,8 +226,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     operation, source = args[:2]
     try:
-        if export_musicxml:
-            payload, report = _export_musicxml(_read_bounded(Path(source), 1024 * 1024))
+        if musicxml:
+            convert_xml = _import_musicxml if operation == "import-musicxml" else _export_musicxml
+            payload, report = convert_xml(_read_bounded(Path(source), 1024 * 1024))
             _write_new(Path(args[2]), payload)
             print(json.dumps(report))
             return 0

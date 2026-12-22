@@ -293,6 +293,27 @@
       "核查已存证据的契约不包括听感评分或重新计算 PCM。"
     ]
   },
+  "musicxml-roundtrip": {
+    "area": "notation",
+    "level": "experimental",
+    "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
+    "en": [
+      "MusicXML interchange",
+      "Python CLI, Core 6.0 ↔ MusicXML 4.0. One part, one staff or piano grand staff. Re-export is checked before saving. No lyrics, repeats or multi-part conversion."
+    ],
+    "ja": [
+      "MusicXML相互変換",
+      "開発版Python CLIでCore 6.0とMusicXML 4.0を往復。1パートの1段譜・ピアノ2段譜に対応し、再書出で照合。歌詞、反復、複数パートは未対応です。"
+    ],
+    "es": [
+      "Intercambio MusicXML",
+      "CLI Python, Core 6.0 ↔ MusicXML 4.0. Una parte con uno o dos pentagramas de piano. Verifica la reexportación. Sin letra, repeticiones ni varias partes."
+    ],
+    "zh": [
+      "MusicXML 双向转换",
+      "开发版 Python CLI 支持 Core 6.0 与 MusicXML 4.0 双向转换。单声部谱表或钢琴双谱表，保存前核对重新导出结果。不含歌词、反复及多乐部。"
+    ]
+  },
   "musicxml": {
     "area": "notation",
     "level": "stable",
@@ -337,23 +358,23 @@
   },
   "xml-export": {
     "area": "notation",
-    "level": "stable",
-    "target": "notation{lang}.md#xml-status",
+    "level": "scoped",
+    "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
     "en": [
-      "MusicXML 4.0 · melody export",
-      "Python CLI on develop. Write one staff with up to two voices from SDK melody scores, including chords, ties, tuplets and meter changes."
+      "MusicXML 4.0 · Python CLI export",
+      "One SDK melody or piano part with up to two voices. No general notation export."
     ],
     "ja": [
-      "MusicXML 4.0・メロディー書出",
-      "開発版のPython CLIでSDK作成のメロディーを1段譜・最大2声で書き出します。和音、タイ、連符、拍子変更に対応します。"
+      "MusicXML 4.0 · Python CLI書出",
+      "SDK作成の1段譜またはピアノ2段譜、最大2声。汎用の楽譜書出は未対応です。"
     ],
     "es": [
-      "MusicXML 4.0 · exportar melodía",
-      "CLI de Python en desarrollo. Exporta melodías del SDK en un pentagrama con hasta dos voces, acordes, ligaduras de prolongación, grupos especiales y cambios de compás."
+      "MusicXML 4.0 · Exportación CLI de Python",
+      "Una parte de melodía o piano del SDK con hasta dos voces. Sin exportación general."
     ],
     "zh": [
-      "MusicXML 4.0 · 旋律导出",
-      "开发版 Python 命令行可将 SDK 创建的旋律导出为单谱表，最多两个声部，支持和弦、延音线、连音组和拍号变化。"
+      "MusicXML 4.0 · Python CLI 导出",
+      "SDK 创建的单谱表或钢琴双谱表，最多两个声部。不支持通用乐谱导出。"
     ]
   },
   "layout": {

@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  Stable contract **18** · Limited support **5** · Preview **17** · Experimental **19** · Reference example **8**
+**Implementation**  Stable contract **17** · Limited support **6** · Preview **17** · Experimental **20** · Reference example **8**
 
 **Plans and gaps**  Planned **3** ([Audio warp rendering](#scope-warp-render) / [Two-device collaboration](#scope-network-devices) / [Synchronized remote playback](#scope-network-playback)) · Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -96,9 +96,10 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 
 | Feature or scope | Status | Current support and evidence |
 |---|---|---|
+| [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | Python CLI, Core 6.0 ↔ MusicXML 4.0. One part, one staff or piano grand staff. Re-export is checked before saving. No lyrics, repeats or multi-part conversion. |
 | [MusicXML 4.0 · import](notation.md#xml-status)<a id="scope-musicxml"></a> | **Stable contract** | Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. |
 | [Compressed MXL input](../SCOPE.json)<a id="scope-mxl"></a> | **Unsupported** | The importer accepts uncompressed MusicXML only. |
-| [MusicXML 4.0 · melody export](notation.md#xml-status)<a id="scope-xml-export"></a> | **Stable contract** | Python CLI on develop. Write one staff with up to two voices from SDK melody scores, including chords, ties, tuplets and meter changes. |
+| [MusicXML 4.0 · Python CLI export](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-xml-export"></a> | **Limited support** | One SDK melody or piano part with up to two voices. No general notation export. |
 | [Score layout](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Preview** | Coordinates for one staff and measure. No full engraving guarantee. |
 | [Single-voice notation](../../examples/sdk/notation-melody/stable.md#melody)<a id="scope-melody"></a> | **Stable contract** | TypeScript and Python, 4/4, PPQ 480, eighth grid, 1–64 bars. Create, replace and reopen including rests and ties. 159 Windows x64 cases. |
 | [Extended notation](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **Limited support** | Chords, extra voices, optional meters, dotted notes and tuplets are implemented extensions with narrower guarantees. |
