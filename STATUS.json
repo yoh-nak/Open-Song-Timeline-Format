@@ -1,4 +1,11 @@
 {
+  "pitchTrimCurve": {
+    "branch": "develop",
+    "verifiedSource": "b991f9fe217f7d902d2bf35dae3cca3ac9e04907",
+    "scope": "tools/pitch_trim_curve.py and tools/test_pitch_trim_curve.py. Internal offline pitch-curve-v1 preview. No SDK or ABI change.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3. Three tests and tutorial. Four VocalSet sustains, 12 matching WAVs and receipts. No DAW or listening acceptance.",
+    "next": "python -B tools/test_pitch_trim_curve.py takes offsets --node node then audition trim boundaries and compare the rounded ramp."
+  },
   "onsetStringGate": {
     "branch": "develop",
     "verifiedSource": "0e06427303dff29bf2b8c1e671b220f81dd6aa7c",
