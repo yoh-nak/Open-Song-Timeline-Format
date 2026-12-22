@@ -17,16 +17,16 @@ Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · CLI Python. De 1 a 8 partes sincronizadas, una o dos voces por parte. Probados flauta y piano y ocho partes con ligaduras, grupos especiales y cambios de compás. Sin letra ni repeticiones. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es) |
+| Experimental · CLI Python. De 1 a 8 partes y hasta dos voces por parte. Dos estrofas, sílabas, idiomas y ataques ligados verificados. Sin prolongaciones de letra ni repeticiones. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es) |
 
 <a id="piano-staff"></a>
 ## Mover notas entre pentagramas
 
-Mueva notas y sus segmentos ligados sin cambiar la voz ni los tiempos de reproducción.
+Seleccione notas, segmentos ligados o adornos. Mueva la nota principal con sus adornos sin cambiar la reproducción.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Ejemplo Python. Reapertura TypeScript y prueba OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Ejemplo Python. TypeScript verificó ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## Reconocimiento de partituras

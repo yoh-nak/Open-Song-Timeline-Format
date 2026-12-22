@@ -17,16 +17,16 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Python CLI. 1–8 aligned parts, each with one staff or piano and 1–2 voices. Tested flute and piano and eight parts with ties, tuplets and meter changes. No lyrics or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) |
+| Experimental · Python CLI. 1–8 aligned parts, up to two voices each. Verified two verses, syllabic text, language tags and tied attacks. No lyric extensions or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) |
 
 <a id="piano-staff"></a>
 ## Move piano notes between staves
 
-Move selected notes and tied segments while retaining voice and playback timing.
+Select playback notes, tied segments or graces. Move the entire principal with its graces and retain playback timing.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python example, TypeScript reopen and OSTFP check. No DAW or rendering. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python selection by note or event ID. TypeScript verified ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## Score recognition

@@ -11,7 +11,7 @@ import sys
 
 from ostf_sdk import EfficientCommitHost, EfficientTransactionStore
 from ostf_sdk import SdkError
-from transfer import MAX_BODY, inventory
+from transfer import MAX_BODY, MAX_RANGE_BODY, inventory
 from staging import Staging
 
 SCOPE = "project-efficient/review"
@@ -66,6 +66,10 @@ def serve(path, interrupt):
     base = b64decode(config["base"], validate=True)
     approvals = config["approvals"]
     staging, process = open_review(db, base, approvals)
+    # Optional trusted test setting. Limit only this SQLite connection.
+    if "extra_pages" in config:
+        pages = db.execute("PRAGMA page_count").fetchone()[0] + int(config["extra_pages"])
+        db.execute(f"PRAGMA max_page_count={pages}")
     stages = staging.active
     grants = {actor: secrets.token_hex(32) for actor in approvals}
 
@@ -87,10 +91,13 @@ def serve(path, interrupt):
                 return self.send_error(404)
             action = self.path[len(route):]
             apply = self.command == "POST"
+            limit = MAX_BODY
+            if action.startswith("/ranges/") and actor in stages and stages[actor].large:
+                limit = MAX_RANGE_BODY
             lengths = self.headers.get_all("Content-Length", [] if apply else ["0"])
             if ("Transfer-Encoding" in self.headers or len(lengths) != 1
-                    or not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 5
-                    or int(lengths[0]) > MAX_BODY or (not apply and lengths[0] != "0")):
+                    or not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 6
+                    or int(lengths[0]) > limit or (not apply and lengths[0] != "0")):
                 return self.send_error(400)
             data = self.rfile.read(int(lengths[0]))
             if len(data) != int(lengths[0]):
@@ -111,8 +118,8 @@ def serve(path, interrupt):
                         os._exit(42)  # Test fault after SQLite commit and before any response.
                 else:
                     return self.send_error(404)
-            except sqlite3.Error:
-                return self.send_error(503)
+            except sqlite3.Error as exc:
+                return self.send_error(507 if getattr(exc, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL else 503)
             except (SdkError, ValueError, RecursionError):
                 return self.send_error(409)
             body = json.dumps(response).encode()

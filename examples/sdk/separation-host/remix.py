@@ -7,7 +7,7 @@ from pathlib import Path
 import struct
 import tempfile
 
-from track_set import TrackSet, check_range, require
+from track_set import TrackSet, check_gain, check_range, require
 
 
 def render(timeline, destination, start, frames, gains=(), *, block=4093):
@@ -17,14 +17,14 @@ def render(timeline, destination, start, frames, gains=(), *, block=4093):
     require(50 + frames * 8 < 2**32 and timeline.rate * 8 < 2**32, "RIFF size limit")
     clips = timeline.placements
     require(clips and all(item.channels in (1, 2) for item in clips), "Need mono/stereo clips")
-    keys = {(item.clip_id, role) for item in clips for role in item.roles}
+    saved = {(item.clip_id, role): timeline.control(item.clip_id, role)
+             for item in clips for role in item.roles}
     levels = {}
     for name, role, value in gains:
         key = name, role
-        require(key in keys and key not in levels, "Unknown or duplicate track")
-        require(type(value) in (int, float) and 0 <= value <= 3.4028234663852886e38,
-                "Expected nonnegative finite float32 gain")
-        levels[key] = float(value)
+        require(key in saved and key not in levels, "Unknown or duplicate track")
+        check_gain(value)
+        levels[key] = 0.0 if saved[key].muted else float(value)
     if os.path.lexists(destination):
         raise FileExistsError(destination)
     peak = 0.0
@@ -38,7 +38,8 @@ def render(timeline, destination, start, frames, gains=(), *, block=4093):
                 count = min(block, frames-pos)
                 mixed = [0.0] * (2*count)
                 for part in timeline.read(start+pos, count):
-                    gain = levels.get((part.clip_id, part.role), 1.0)
+                    key = part.clip_id, part.role
+                    gain = levels.get(key, saved[key].level)
                     if gain == 0:
                         continue
                     step = part.channels

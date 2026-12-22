@@ -176,8 +176,8 @@
       "distribution": "develop only, Python CLI",
       "import": "ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf",
       "export": "ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml",
-      "scope": "1–8 aligned parts, 1–2 voices each, single staff or two-staff piano, exact 480 PPQ. Normalize supported defaults and compare the regenerated XML tree before saving.",
-      "limitations": "No general round trip, MXL, lyrics, repeats, arbitrary layout, independent part clocks or external host guarantee.",
+      "scope": "1–8 aligned parts, 1–2 voices each, single staff or two-staff piano, exact 480 PPQ. Map text verses to notation events and vocal note alignments. Normalize supported defaults and compare the regenerated XML tree before saving.",
+      "limitations": "No general round trip, MXL, lyric extensions, phonetics, repeats, arbitrary layout, independent part clocks or external host guarantee.",
       "verification": "sdk/python/tests/test_musicxml_export.py",
       "guide": "examples/sdk/musicxml-playback/roundtrip.md"
     },
@@ -639,7 +639,8 @@
     ],
     "header": "rust/score-c-abi/ostf_rust_score.h",
     "limits": "Trusted DLL, bounded Core inspection, fixed-width C arguments and caller-owned bytes. No Rust types or ownership cross the boundary. The Rust compiler ABI remains outside the compatibility scope.",
-    "evidence": "Windows x64 Rust 1.85.1, one independent executable and two Rust DLL builds using default and increased optimization. UTF-8 title, exact query size, short buffer, invalid input, resource limit and overlapping spans tested."
+    "evidence": "Windows x64 MSVC: Rust 1.85.1 and 1.86.0 consumers each loaded both producer DLLs, with Unicode and buffer refusal checks. Direct cross-version .rlib use was refused in both directions (E0514).",
+    "verification": "rust/score-c-abi/check_toolchains.py; automated workflow .github/workflows/rust-score-c-abi.yml"
   },
   "rustPackageCBinaryCompatibility": {
     "status": "stable-package-c-abi-path",

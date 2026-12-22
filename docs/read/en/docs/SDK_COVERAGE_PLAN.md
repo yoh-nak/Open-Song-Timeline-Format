@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide) · Experimental · Python CLI. 1–8 aligned parts, each with one staff or piano and 1–2 voices. Tested flute and piano and eight parts with ties, tuplets and meter changes. No lyrics or repeats.
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide) · Experimental · Python CLI. 1–8 aligned parts, up to two voices each. Verified two verses, syllabic text, language tags and tied attacks. No lyric extensions or repeats.
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide) · Experimental exchange with SVP, VSQX, VPR, USTX and DAWproject. The Python example reopened 24 notes across three tracks. No editor verification.
 
@@ -22,6 +22,8 @@
 [separation-host/6](../../../../examples/sdk/separation-host/README.md#set) · Windows x64 rc.4, Python 3.12.14. 8 kHz mono/stereo blocks, 12 WAV comparisons and 8 rollback cases. Both methods placed and reopened 70,037 frames at 48 kHz. Three placements, six tracks, exact overlapping reads and rejection of a damaged pair. One rate, no DAW or OSTFP.
 
 [separation-host/7](../../../../examples/sdk/separation-host/README.md#remix) · Windows x64 rc.4, Python 3.12.14. Offline stereo float32 WAV with per-track gain and mute. All 70,140 frames matched at block sizes 257 and 4093. Failed reads left no output.
+
+[separation-host/8](../../../../examples/sdk/separation-host/README.md#controls) · Windows x64 rc.4, Python 3.12.14. Saved gain and mute survived move and relocation. Both muted and unmuted WAVs matched for 70,120 frames. Old readers reject /2.
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
@@ -1102,6 +1104,8 @@ The audio-analysis example compares four weak peak rankings on string passages w
 The audio-analysis example compares equal counts of weak peaks at three minimum distances from retained string onsets.
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
+
+The offline onset-string-boundary/1 example retained 39 candidates with shared harmonic orders when masking 142 frames across the boundary and 35 after shifting windows. All three modes kept the same 58 complete peak sets.
 
 The offline onset-string-windows/1 example retained 32 complete sets of dominant peaks and recovered 27 of 45 with a 60 Hz floor and a longer fallback window. This measures coverage only.
 

@@ -82,8 +82,8 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [OSTFP reader · C++](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **Stable contract** | C++17 read-only source contract for supported ZIP32 edition pairs and ASCII paths. |
 | [Rust · OSTFP reader](../rust/README.md)<a id="scope-rust"></a> | **Stable contract** | Read-only source contract for ZIP32 packages with supported version pairs and ASCII paths. |
 | [Rust · binary compatibility via Package C](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **Stable contract** | Windows x64 OSTFP preflight with a compatible Package C ABI 1 DLL. The executable can remain fixed across DLL changes. |
-| [Rust crate · compiler ABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **No guarantee** | The crate contract is source-level. Use the separate Package C path for binary compatibility. |
-| [Rust-built library · replaceable Score reader](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **Reference example** | One Windows x64 Rust executable loaded two Rust-built DLLs through the same versioned C interface. |
+| [Rust crate · compiler ABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **No guarantee** | Rust 1.85.1 and 1.86.0 reject each other's .rlib metadata. Rebuild Rust crates together or use the tested DLL C ABI. |
+| [Rust-built library · replaceable Score reader](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **Reference example** | Windows x64 consumers built with Rust 1.85.1 and 1.86.0 each loaded DLLs built with both versions through the C ABI. |
 | [OSTF Lite](../reference/README.md#lite-stable-scope)<a id="scope-lite"></a> | **Stable contract** | Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving. |
 | [Lite note windows](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **Stable contract** | TypeScript, JavaScript and Python return full note gates overlapping a half-open Lite 1.0.0 Source Tick window. |
 | [Plug-in state in OSTFP](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **Stable contract** | Replace and reopen one exclusively bound local VST3, CLAP or AU state. |
@@ -98,14 +98,14 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 
 | Feature or scope | Status | Current support and evidence |
 |---|---|---|
-| [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | Python CLI. 1–8 aligned parts, each with one staff or piano and 1–2 voices. Tested flute and piano and eight parts with ties, tuplets and meter changes. No lyrics or repeats. |
+| [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | Python CLI. 1–8 aligned parts, up to two voices each. Verified two verses, syllabic text, language tags and tied attacks. No lyric extensions or repeats. |
 | [MusicXML 4.0 · import](notation.md#xml-status)<a id="scope-musicxml"></a> | **Stable contract** | Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. |
 | [Compressed MXL input](../SCOPE.json)<a id="scope-mxl"></a> | **Unsupported** | The importer accepts uncompressed MusicXML only. |
-| [MusicXML 4.0 · Python CLI export](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-xml-export"></a> | **Limited support** | 1–8 aligned SDK parts, 1–2 voices per part. No general notation export. |
+| [MusicXML 4.0 · Python CLI export](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-xml-export"></a> | **Limited support** | 1–8 aligned SDK parts. Written verses or plain one-to-one vocal text. No phonetics. |
 | [Score layout](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Preview** | Coordinates for one staff and measure. No full engraving guarantee. |
 | [Single-voice notation](../../examples/sdk/notation-melody/stable.md#melody)<a id="scope-melody"></a> | **Stable contract** | TypeScript and Python, 4/4, PPQ 480, eighth grid, 1–64 bars. Create, replace and reopen including rests and ties. 159 Windows x64 cases. |
 | [Extended notation](../../examples/sdk/notation-melody/voices.md#voices)<a id="scope-notation-options"></a> | **Stable contract** | One staff, up to two voices and eight notes per chord. Meter changes, pickups, dotted rhythm, triplets and quintuplets. TypeScript and Python, Windows x64, 72 cases. |
-| [Move piano notes between staves](../../examples/sdk/notation-melody/staff.md#staff)<a id="scope-piano-staff"></a> | **Reference example** | Python example, TypeScript reopen and OSTFP check. No DAW or rendering. Windows x64 · SDK 1.1.27 + develop |
+| [Move piano notes between staves](../../examples/sdk/notation-melody/staff.md#staff)<a id="scope-piano-staff"></a> | **Reference example** | Python selection by note or event ID. TypeScript verified ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop |
 | [Grouped meter](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **Preview** | Python and JavaScript calculate group spans. Tested in Windows command-line clients. |
 | [Multi-measure rests](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **Preview** | Grouped display and editing. Reveal or split by Performance Tick with fixed visits in one part. |
 | [Rest grouping suggestions](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **Preview** | Optional v1 flag in TypeScript and Python. Suggestions leave the score unchanged. |
@@ -185,7 +185,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [Pitch-guided extraction](analysis.md#attacks)<a id="scope-guided"></a> | **Preview** | pitch-comb needs note spans and frequencies. Other sounds can share harmonics. |
 | [Planar clip separation](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **Preview** | Native offline processing uses separate channel buffers and stages the entire result. |
 | [Block separation and session recall](analysis.md#separation-blocks)<a id="scope-separation-host"></a> | **Reference example** | Python host tested 8 kHz blocks and 48 kHz mono/stereo relocation and reopening with exact WAV resave for both methods. One source pair per folder. |
-| [Onset analysis](analysis.md#analysis)<a id="scope-onsets"></a> | **Experimental** | Offline mono onset analysis, harmonic diagnostics and window comparison. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [Onset analysis](analysis.md#analysis)<a id="scope-onsets"></a> | **Experimental** | Offline mono onset analysis, harmonic diagnostics and window boundary comparison. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [Instrument stems](../source-separation/README.md)<a id="scope-stems"></a> | **Unsupported** | No qualified method is registered for instrument-stems. |
 
 <a id="area-tools"></a>
@@ -195,10 +195,10 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 |---|---|---|
 | [Tools negotiation · TypeScript / JS](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **Stable contract** | Highest common revision, eligible operations in tool order or null. [API](../typescript/README.md#tools-negotiation) |
 | [Tools negotiation · Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **Stable contract** | Highest common revision, eligible operations in tool order or None. [API](../python/README.md#tools-negotiation) |
-| [Tools discovery and execution](hosts.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | Windows reference host verified VST3/CLAP replacement. Previous grants, proposals and Undo cannot affect the new instance. |
+| [Tools discovery and execution](hosts.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | Windows reference hosts verified live and saved VST3/CLAP replacement. Previous grants, proposals and Undo cannot affect the new instance. |
 | [Tool edit approval](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **Host responsibility** | The host reviews and authorizes edits after negotiation. |
-| [VST3 host](hosts.md#mac-playback)<a id="scope-hosts"></a> | **Experimental** | Windows and macOS reference hosts tested two instances of the same product. Live replacement on Windows. [VST3](../../examples/sdk/tools-editing/README.md#live-replacement) |
-| [CLAP host](compatibility.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows and macOS reference hosts tested stereo isolation, Undo, OSTFP recall and VST3 pairing. Live replacement on Windows. [CLAP](../../examples/sdk/tools-editing/README.md#clap-pair) |
+| [VST3 host](hosts.md#mac-playback)<a id="scope-hosts"></a> | **Experimental** | Windows and macOS reference hosts tested two instances of the same product. Windows tested OSTFP rebind. [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) |
+| [CLAP host](compatibility.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows and macOS reference hosts tested stereo isolation, Undo, OSTFP recall and VST3 pairing. Windows tested OSTFP rebind. [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) |
 | [AUv3 host](compatibility.md#hosts)<a id="scope-au"></a> | **Experimental** | The macOS reference host tested AUv3 alongside CLAP. |
 | [AUv2 host](compatibility.md#hosts)<a id="scope-auv2"></a> | **Unverified** | No recorded AUv2 loading or state recall test. AUv3 results cover only AUv3. |
 | [AAX adapter](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **Out of scope** | Outside the Tools adapter scope. A saved format identifier can still be present. |
@@ -208,9 +208,9 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 
 | Feature or scope | Status | Current support and evidence |
 |---|---|---|
-| [Project range transfer](network.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Limited support** | Efficient Exchange 1.0.0. Windows loopback HTTP example replaces one complete WAV plus Score and Manifest, reuses backing audio and resumes 6 of 12 ranges after restart. Synthetic 200 ms audio. |
+| [Project range transfer](network.md#exchange-ranges)<a id="scope-exchange-ranges"></a> | **Limited support** | Efficient Exchange 1.0.0. Windows loopback HTTP example replaces a 60 s synthetic WAV in 46 ranges including Score and Manifest. SQLite stores ranges. Final checks load the whole project. |
 | [Edit proposals and conflicts](network.md#exchange-review)<a id="scope-exchange-review"></a> | **Limited support** | Closed 5.4 musical snapshots only. The host approves each scope and commits the project and receipt together. |
-| [Recover an edit after disconnect](network.md#network-recovery)<a id="scope-network-recovery"></a> | **Reference example** | Windows loopback HTTP, Python host and Python or Node.js clients. SQLite restores verified ranges and receipts. Corrupt staging and revoked participants cannot resume. No TLS or DAW. |
+| [Recover an edit after disconnect](network.md#network-recovery)<a id="scope-network-recovery"></a> | **Reference example** | Windows loopback HTTP. Python resumes after SQLite fills during upload or commit. A retry produces one revision. Python and Node.js also recover short edits. No TLS or DAW. |
 | [Distributed Session 0.7 history](network.md#session-history)<a id="scope-session-history"></a> | **Limited support** | Replay verified events, track assignments and position from a trusted snapshot. SQLite storage revisions are separate from performance state. |
 | [Distributed Session 0.8 reading](network.md#session-read)<a id="scope-session-read"></a> | **Limited support** | Core 6.0.0 reader checks document roles and bindings for snapshots and events. Full event application remains open. |
 | [Participant access](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **Host responsibility** | The example grants temporary access to one approved edit. Authentication, revocation and TLS between devices belong to the host. |

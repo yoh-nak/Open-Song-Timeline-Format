@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [再生位置の移動](#seek)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [再生位置の移動](#seek) · [ステレオコンプレッサー](#duck)
 
 機械支援で作成した資料です。
 
@@ -63,3 +63,12 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | rc.5 · Windows x64、44.1/48 kHzオフラインで同時変更36、時間変更44、反転50地点の波形とメーターが一致。C99消音WASAPI 48 kHzで失敗時の継続を含む8区間を確認。停止中の復元には入力とイベント履歴が必要。実DAW未検証。 | [C99](../../examples/sdk/effects-host/C-INSERT.md#ja) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) |
+
+<a id="duck"></a>
+## ステレオコンプレッサー
+
+ボーカルに合わせて伴奏を下げたり、圧縮音を原音に混ぜたりします。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、モノ検出で30秒間に81万件の変更、超過なし。実DAW未検証。 | [C99](../../examples/sdk/effects-host/DUCK.md#ja) · [CSV](../../examples/sdk/effects-host/duck.csv) |

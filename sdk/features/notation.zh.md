@@ -17,16 +17,16 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个乐部最多两个声部。已验证长笛与钢琴合奏及 8 乐部的连音组、延音线和变拍号。不含歌词和反复。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh) |
+| 实验阶段 · Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。不含歌词延长线及反复。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh) |
 
 <a id="piano-staff"></a>
 ## 钢琴谱跨谱表移动
 
-将选中的音符和延音片段移到另一谱表，保留声部与播放位置。
+选择播放音符、延音片段或倚音，将主音及其倚音一起移至另一谱表，保留播放位置。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 示例。TypeScript 重新打开并验证 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python 示例。TypeScript 验证了延音线、倚音锚点与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## 乐谱识别

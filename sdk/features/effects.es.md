@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [Salto de posición](#seek)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [Salto de posición](#seek) · [Compresor estéreo](#duck)
 
 Texto con asistencia automática.
 
@@ -63,3 +63,12 @@ Reanuda el retardo automatizado en otra posición.
 | Estado actual | Uso y pruebas |
 |---|---|
 | rc.5 · Windows x64, 44.1/48 kHz sin conexión, audio y medidor coincidentes en 36 rampas dobles, 44 cambios y 50 inversiones. C99 WASAPI silenciado 48 kHz, 8 inicios con recuperación tras fallo. Requiere entrada y eventos guardados y transporte detenido. Sin garantía en DAW. | [C99](../../examples/sdk/effects-host/C-INSERT.md#es) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) |
+
+<a id="duck"></a>
+## Compresor estéreo
+
+Atenuar música con la voz o mezclar señal comprimida y directa.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, detector mono, 810000 eventos en 30 s sin excesos. Sin garantía en DAW. | [C99](../../examples/sdk/effects-host/DUCK.md#es) · [CSV](../../examples/sdk/effects-host/duck.csv) |

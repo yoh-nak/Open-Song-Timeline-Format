@@ -12,7 +12,7 @@ def inspect(units):
     for ir in units:
         for name, body in re.findall(r"^define [^@\n]*@([^(]+)\([^\n]*\{(.*?)^\}", ir, re.M | re.S):
             bodies.setdefault(name, set()).add(body)
-    pending = ["ping_set_bypass", "ping_get_settings", "ping_process", "ping_process_planar", "ping_process_planar_packet", "ping_process_packet"]
+    pending = ["duck_process", "duck_set_mix", "ping_set_bypass", "ping_get_settings", "ping_process", "ping_process_planar", "ping_process_planar_packet", "ping_process_packet"]
     visited = set()
     while pending:
         name = pending.pop()
@@ -27,11 +27,15 @@ def inspect(units):
                 if not callee:
                     raise ValueError(f"Unresolved call {line}")
                 target = callee[1]
+                # C runtime math is a leaf of this source audit. It does not
+                # inspect the implementation loaded by the OS.
+                if target in {"exp", "log", "llvm.log.f64", "llvm.exp.f64"}:
+                    continue
                 if not re.fullmatch(r"llvm\.(?:lifetime\.(?:start|end)|memcpy|memset|memmove|is\.fpclass|"
                                     r"umul\.with\.overflow|uadd\.with\.overflow|umin|umax|smin|smax|fmuladd|fma|fabs|assume|experimental\.noalias\.scope\.decl)"
                                     r"(?:\.[a-z0-9]+)*", target):
                     pending.append(target)
-    required = {"portable_dsp_c_gain_smoother_process_planar", "portable_dsp_c_delay_process_planar"}
+    required = {"portable_dsp_c_compressor_process_sidechain_curve_planar", "portable_dsp_c_gain_smoother_process_planar", "portable_dsp_c_delay_process_planar"}
     if not required <= visited:
         raise ValueError("Missing ABI paths")
     return visited
@@ -40,8 +44,8 @@ def inspect(units):
 def main(sdk):
     units = []
     with tempfile.TemporaryDirectory() as tmp:
-        for src in [Path(__file__).with_name("ping_insert.c"),
-                    *(sdk/"src"/name for name in ("c_api.cpp", "gain.cpp", "delay.cpp"))]:
+        for src in [Path(__file__).with_name("ping_insert.c"), Path(__file__).with_name("duck_insert.c"),
+                    *(sdk/"src"/name for name in ("c_api.cpp", "gain.cpp", "delay.cpp", "compressor.cpp"))]:
             out = Path(tmp)/"unit.ll"
             cmd = ["clang", "-std=c99"] if src.suffix == ".c" else [
                 "clang++", "-std=c++17", "-DPORTABLE_DSP_C_BUILDING_LIBRARY"]
@@ -58,7 +62,7 @@ def main(sdk):
         except ValueError:
             continue
         raise ValueError(f"Missed injected call {call}")
-    print("Four processing paths and two controls direct-call audit passed", len(visited), "definitions, 3 negative controls")
+    print("Five processing paths and three controls direct-call audit passed", len(visited), "definitions, 3 negative controls")
 
 
 if __name__ == "__main__":

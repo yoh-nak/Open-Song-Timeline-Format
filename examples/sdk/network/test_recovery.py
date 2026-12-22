@@ -21,11 +21,13 @@ HERE = Path(__file__).resolve().parent
 
 
 @contextmanager
-def running(path, base, edits, interrupt=False):
+def running(path, base, edits, interrupt=False, *, extra_pages=None):
     approvals = {name: {"tx": p.transaction_id, "digest": p.proposal_identity.sha256,
                         "envelope": sha256(p.original.copy_bytes()).hexdigest()}
                  for name, (p, _, _) in edits.items()}
     config = {"base": b64encode(base).decode(), "approvals": approvals}
+    if extra_pages is not None:
+        config["extra_pages"] = extra_pages
     args = [sys.executable, str(HERE / "host.py"), path]
     with subprocess.Popen(args + (["--interrupt"] if interrupt else []), stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as child:
@@ -47,7 +49,7 @@ def request(port, route, token, body=None, node=False):
         output = subprocess.check_output(["node", str(HERE / "client.mjs")],
                                          input=json.dumps(data).encode(), timeout=10)
         return json.loads(output)
-    conn = HTTPConnection("127.0.0.1", port, timeout=5)
+    conn = HTTPConnection("127.0.0.1", port, timeout=30)
     try:
         conn.request("GET" if body is None else "POST", route, body,
                      {"Authorization": "Bearer " + token})

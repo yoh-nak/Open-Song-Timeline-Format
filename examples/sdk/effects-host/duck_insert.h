@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MIT
+#ifndef OSTF_EXAMPLE_DUCK_INSERT_H
+#define OSTF_EXAMPLE_DUCK_INSERT_H
+#include <portable_dsp/c_api.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+typedef struct duck_insert duck_insert;
+/* One owner. Create, reset and destroy off the audio thread. Reset clears
+   the envelope, retains the latest curve and snaps to the mix target. */
+int32_t duck_create(unsigned hz, size_t maximum,
+                    const portable_dsp_c_compressor_settings *settings,
+                    float mix, duck_insert **out);
+void duck_destroy(duck_insert *s);
+int32_t duck_reset(duck_insert *s);
+/* Audio owner between blocks. 0 = dry bypass, 1 = fully compressed.
+   A new target ramps from the current mix over 64 samples. */
+int32_t duck_set_mix(duck_insert *s, float mix);
+/* Stereo Float32 planes. Outputs may replace their own inputs exactly.
+   Use NULL/0 for self detection or 1/2 separate read-only key planes.
+   Up to one ordered threshold/ratio event per frame. On error, output,
+   envelope, curve and mix progression are unchanged. Keep all pointer
+   arrays and event storage separate from audio. */
+int32_t duck_process(duck_insert *s, const float *const *in, float *const *out,
+                     size_t frames, const float *const *key, size_t key_channels,
+                     const portable_dsp_c_compressor_curve_event *events, size_t count);
+#ifdef __cplusplus
+}
+#endif
+#endif

@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const [npm, python, site] = process.argv.slice(2);
-const { stagePianoScore, stageNotationSpelling, openProject, packageScore } =
+const { stagePianoScore, stageNotationSpelling, stageNotationGraceNotes, openProject, packageScore } =
   await import(pathToFileURL(resolve(npm, "dist/core-entry.js")).href);
 const folder = new URL("../examples/sdk/notation-melody/", import.meta.url);
 const script = fileURLToPath(new URL("move_staff.py", folder));
@@ -80,4 +80,38 @@ assert.deepEqual(signs(changed),{"event:first:0":"sharp","event:second:0":"sharp
 assert.deepEqual(JSON.parse(changed).tracks,JSON.parse(initial).tracks);
 assert.deepEqual(Buffer.from(stagePianoScore(1,upper,lower,["first"],changed).copyBytes()),changed);
 assert.deepEqual(run(changed,"home",["first"]),initial);
-console.log("PASS piano staff selection: accidentals, both directions, retained crossings, tied chord, exact return, OSTFP and 5 rejections");
+// A tied chord member already shown on the opposite staff. Keep the other
+// chord member and its own grace in place. Select by either end of the tie.
+const graces = [
+  ["lead:1","inner:c","before",58,"16th",true],
+  ["lead:2","inner:c","before",59,"16th",true],
+  ["tail","inner:c","after",61,"32nd",false],
+  ["other","bass-g","before",42,"eighth",true]
+];
+const decorated = Buffer.from(stageNotationGraceNotes(original,graces).copyBytes());
+const events = data => JSON.parse(data).notation.events;
+const tail = events(decorated).find(e=>e.id==="grace:tail");
+assert.notEqual(tail.grace.anchorEventId,"event:inner:c:0");
+const restored = run(decorated,"home",["--event-id","grace:tail"]);
+check(restored,[]);
+const expected = Buffer.from(stageNotationGraceNotes(home,graces).copyBytes());
+assert.deepEqual(restored,expected);
+assert.deepEqual(run(decorated,"lower",["--event-id",tail.grace.anchorEventId]),expected);
+assert.deepEqual(run(decorated,"lower",["inner:c","--event-id","grace:lead:1",
+  "--event-id","grace:lead:2"]),expected);
+assert.deepEqual(run(restored,"upper",["--event-id","grace:lead:2"]),decorated);
+const afterEvents = new Map(events(restored).map(e=>[e.id,e]));
+for (const e of events(decorated).filter(e=>e.grace)) {
+  const after = afterEvents.get(e.id);
+  assert.deepEqual(after.grace,e.grace);
+  assert.equal(after.staffId,afterEvents.get(e.grace.anchorEventId).staffId);
+  assert.equal(after.voiceId,e.voiceId);
+  assert.equal(after.durationQuarter.numerator,0);
+  if (e.id==="grace:other") assert.deepEqual(after,e);
+}
+const rest = events(initial).find(e=>e.kind==="rest");
+run(initial,"upper",["cancel","--event-id",rest.id],"NOT_NOTE");
+run(decorated,"upper",["--event-id","event:inner:c:999"],"UNKNOWN_EVENT");
+run(decorated,"upper",["--event-id","grace:tail","--event-id","grace:tail"],"INVALID_SELECTION");
+run(decorated,"home",["--event-id","grace:tail"],"STALE_SOURCE",hash(original));
+console.log("PASS piano staff selection: grace anchors, written segments, accidentals, both directions, retained crossings, tied chord, exact return, OSTFP and 9 rejections");

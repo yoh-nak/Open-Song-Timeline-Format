@@ -9,6 +9,7 @@ from xml.etree import ElementTree as ET
 
 from . import ByteSequence, SdkError
 from ._json import parse_json
+from ._musicxml_lyrics import detach_lines, write_lines
 from ._musicxml_parts import _check, _split_scores
 from ._notation_melody import _LIMIT, _review
 
@@ -40,6 +41,7 @@ def _score(data):
                 or re.search(r"[\x00-\x1f\ud800-\udfff\ufffe\uffff]", name)):
             raise _unsupported()
         notation["parts"][0]["name"] = "Piano" if piano else "Melody"
+        lyrics = detach_lines(score)
         canonical = json.dumps(score, separators=(",", ":")).encode()
         _, _, _, _, _, plan, beams, meters, _, ending, repeats, jump, directions = _review(
             canonical, True, True, True)
@@ -48,7 +50,7 @@ def _score(data):
         raise _unsupported() from None
     if plan or beams or repeats or jump or any(directions) or ending != (0, "regular"):
         raise _unsupported()
-    return score["notation"], title, format(Decimal(bpm), "f"), {row[0]: row[1:] for row in meters}
+    return score["notation"], lyrics, title, format(Decimal(bpm), "f"), {row[0]: row[1:] for row in meters}
 
 
 def _ticks(q):
@@ -106,7 +108,7 @@ def _note(bar, event, voice, chord, ties, tuplets, piano):
 
 
 def _export_part(data):
-    notation, title, bpm, meters = _score(data)
+    notation, lyrics, title, bpm, meters = _score(data)
     piano = len(notation["staves"]) == 2
     root = ET.Element("score-partwise", version="4.0")
     _text(ET.SubElement(root, "work"), "work-title", title)
@@ -163,7 +165,10 @@ def _export_part(data):
                 ties = [kind for kind, ids in (("stop", stops), ("start", starts)) if event["id"] in ids]
                 _note(bar, event, number, group is not None and group == previous, ties, tuplets[event["id"]], piano)
                 previous = group
+                write_lines(bar[-1], lyrics.get(event["id"], ()))
     output = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    if len(output) > _LIMIT:
+        raise SdkError("SDK.RESOURCE_LIMIT", "MusicXML exceeds 1 MiB.")
     return output, {"reportVersion": 1, "operation": "export-musicxml", "musicXmlVersion": "4.0",
                     "measures": len(notation["measures"]), "voices": len(notation["voices"]),
                     "sourceSha256": sha256(data).hexdigest(), "outputSha256": sha256(output).hexdigest()}

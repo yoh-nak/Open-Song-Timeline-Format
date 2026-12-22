@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 和 TypeScript/JS 的能力协商属于稳定范围。已在 Windows 和 Ubuntu 验证 Python wheel。发现、传输、执行及撤销仍为实验功能。 已在 Windows 参考宿主验证 VST3/CLAP 替换。原有权限、提案和撤销均不能用于新实例。 | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) |
+| Python 和 TypeScript/JS 的能力协商属于稳定范围。已在 Windows 和 Ubuntu 验证 Python wheel。发现、传输、执行及撤销仍为实验功能。 Windows 参考宿主已验证 VST3/CLAP 在线替换和 OSTFP 重启。原有权限、提案和撤销不转移。 | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) · [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

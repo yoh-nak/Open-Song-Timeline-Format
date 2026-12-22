@@ -536,3 +536,50 @@ estéreo sin limitador ni remuestreo. Puede superar ±1.
 请在支持硬链接的文件系统中指定新文件。拒绝未知或重复的音轨、负数或非有限增益以及超出
 RIFF 限制的长度。溢出或读写失败时中止导出。立体声 float32 WAV 不限幅、不重采样，
 可能超出 ±1，播放前请检查返回的绝对峰值。
+
+<a id="controls"></a>
+## separation-host/8 · Saved mix / ミックスの保存 / Mezcla guardada / 保存混音
+
+[track_set.py](track_set.py) · [remix.py](remix.py) · [check_controls.py](check_controls.py) · [TrackSet](#set)
+
+```sh
+python examples/sdk/separation-host/track_set.py edit song-set muted --gain A harmonic 0.25 --mute A harmonic
+python examples/sdk/separation-host/track_set.py edit muted restored --unmute A harmonic
+python examples/sdk/separation-host/remix.py restored restored.wav 0 80037
+python examples/sdk/separation-host/check_controls.py LIBRARY
+```
+
+```text
+A harmonic    0.25 × mute → 0    → move +83 frames → save → open → unmute → 0.25
+B harmonic    1.00        → 1.00 → unchanged       → save → open →          1.00
+```
+
+`TrackSet.set_control(clip_id, role, **changes) -> None` · `TrackSet.control(clip_id, role) -> Control`
+
+**English** — Set gain, muted or both. A keeps its gain while muted. B can use the same
+recording independently. Unknown tracks, invalid gains (see above) and non-boolean mute
+raise ValueError without changing either field. read returns the original tracks.
+Temporary render gains replace saved gains but never cancel mute.
+Save to a new folder. Default controls use separation-host-set/1 (gain 1, mute off).
+Custom settings use separation-host-set/2 with both roles required for every clip.
+Older readers reject /2. Reset all controls to defaults to save /1 again.
+
+**日本語** — gain と muted は片方ずつでも同時でも変更できます。同じ録音を使うBには
+影響しません。存在しない出力、不正な倍率（上記参照）、真偽値以外の muted は
+ValueError となり、両方の設定を保持します。read は元の分離音を返します。
+書き出し時の一時倍率は保存した倍率に優先しますが、ミュートは維持します。
+保存先は新規フォルダーです。全出力が倍率1、ミュート解除なら従来の /1 で保存します。
+変更時は各クリップの両出力の設定を必須とする /2 で保存します。旧版で開くには
+全設定を既定値に戻して別途保存してください。
+
+**Español** — Cambie gain y muted juntos o por separado. B conserva sus ajustes aunque
+use el mismo audio. Una pista desconocida, un nivel inválido o un silencio no booleano
+provocan ValueError sin modificar nada. read devuelve las pistas originales. El nivel
+temporal sustituye al guardado y respeta el silencio. Guarde en otra carpeta. Con nivel 1
+y silencio desactivado en todas las pistas se escribe /1. En otro caso se escribe /2
+con ambas salidas por clip. Para lectores antiguos restablezca los valores iniciales.
+
+**简体中文** — gain 和 muted 可以单独或一起修改。即使 B 使用同一录音也不受影响。
+未知音轨、无效增益或非布尔静音值会触发 ValueError，原设置保持不变。read 返回原始分离音轨。
+临时增益覆盖保存的增益，但不会取消静音。请保存到新目录。所有输出均为增益 1 且未静音时
+保存为 /1，否则保存为 /2，每个片段必须包含两路设置。旧版无法读取 /2，请恢复默认值后另存。
