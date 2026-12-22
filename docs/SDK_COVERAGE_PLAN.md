@@ -4530,3 +4530,7 @@ Windows 11 x64 reference host, instrument-dsp-v0.26.0-rc.1, 48 kHz stereo, 480 f
 ### [Keys C ABI 1](../sdk/instrument-dsp/c-api/README.md)
 
 Independent source candidate 0.27.0-rc.1, existing KeysState identity 0.26.0-rc.1. Six exported C functions, stereo planar output, block-relative MIDI. MSVC 2022 Windows 11 x64 isolated C11 host. Offline exact replay and two silent WASAPI runs passed sample comparison. One of 300 480-frame submissions exceeded 10 ms. External DAWs and other platforms remain unverified.
+
+### [Keys continuous C11 consumer](../examples/sdk/keys-c-host/README.md)
+
+Windows 11 x64, instrument-dsp 0.27.0-rc.1 C ABI 1. The reference host slices variable requests into at most 512 frames and rejects invalid event density before processing. Two 18-second silent WASAPI runs matched an offline control at 48 kHz. One of 1794 live 480-frame renders exceeded 10 ms. None of 897 live 960-frame renders exceeded 20 ms. The installed DLL and exported ABI are unchanged.

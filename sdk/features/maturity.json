@@ -224,19 +224,19 @@
     "target": "effects{lang}.md#keys",
     "en": [
       "Keys instruments",
-      "C ABI candidate tested with a C11 host and silent WASAPI. Deadlines unguaranteed."
+      "C11 consumer with variable host buffers and silent WASAPI. No guaranteed deadlines."
     ],
     "ja": [
       "Keys鍵盤音源",
-      "C ABI候補版をC11ホストと無音WASAPIで検証。処理期限の保証はありません。"
+      "C11ホストで可変長バッファと無音WASAPIを検証。処理期限の保証はありません。"
     ],
     "es": [
       "Instrumentos Keys",
-      "C ABI candidata probada con C11 y WASAPI silencioso. Sin garantía de plazos."
+      "Host C11 con bloques variables y WASAPI silencioso. Sin garantía de plazos."
     ],
     "zh": [
       "Keys 键盘音源",
-      "已用 C11 宿主和静音 WASAPI 验证 C ABI 候选版。不保证实时期限。"
+      "已验证 C11 宿主的可变长度缓冲区和静音 WASAPI，不保证实时期限。"
     ]
   },
   "pitch": {

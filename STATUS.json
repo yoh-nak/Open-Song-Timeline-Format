@@ -3132,6 +3132,14 @@
     "limits": "Fixed reference package, same-language single shared vowel and MIDI pitch edits only. No real DAW, listening, realtime, external model or conversion evidence.",
     "next": "Test changes to a shared consonant-vowel unit with explicit gates in examples/sdk/offline-singing/check_variant_edits.py."
   },
+  "keysCContinuousHost": {
+    "branch": "codex/keys-c-abi",
+    "base": "43d5a0b04e0fb320dbf21cd25e2fbf77f8a809af",
+    "unit": "examples/sdk/keys-c-host/keys_render.h and sustain.c against instrument-dsp 0.27.0-rc.1 C ABI 1",
+    "checks": "Windows 11 x64, MSVC 2022, 48 kHz. Exact 864000 stereo frames per pass. Silent WASAPI 480 and 960 frames, 2880 queue, 1/1794 and 0/897 late. C boundary tests and two trace tests passed.",
+    "limits": "Elapsed time includes scheduling. No CPU attribution, audible playback or third-party DAW evidence. Fault after an accepted slice requires restart.",
+    "next": "Repeat bin/sustain.exe --wasapi with smaller queues and measure underrun exposure."
+  },
   "keysCBlockAbi": {
     "branch": "codex/keys-c-abi",
     "base": "0e0273dd6b3a2152c1749bb36fbbf52f90d175ee",

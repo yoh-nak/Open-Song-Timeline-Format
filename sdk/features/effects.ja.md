@@ -26,7 +26,7 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 0.27.0-rc.1 · C ABI 1、Windows 11 x64。C11ホストで48 kHzのオフライン出力432000ステレオフレームが一致。無音WASAPIは480フレーム×300回中1回が期限超過。DAW適合は未確認。 | [C ABI 1](../instrument-dsp/c-api/README.md#ja) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
+| 0.27.0-rc.1 · C ABI 1、Windows 11 x64、48 kHz。C11ホストで1〜4096フレームを最大512ずつ処理。864000ステレオフレームが一致。無音WASAPIの処理時間超過は480で1/1794、960で0/897。DAW未検証。 | [C11 host](../../examples/sdk/keys-c-host/README.md#ja) · [TSV](../../examples/sdk/keys-c-host/sustained.tsv) · [C ABI 1](../instrument-dsp/c-api/README.md#ja) · [ostf_keys_process](../instrument-dsp/c-api/ostf_keys.h) · [C11](../instrument-dsp/c-api/host.c) · [WASAPI](../instrument-dsp/c-api/README.md#evidence) · [--long-gap](../../examples/sdk/keys-recovery/README.md#long-gap) |
 
 <a id="delay"></a>
 ## Ping Pong Delay
