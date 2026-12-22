@@ -1,4 +1,13 @@
 {
+  "embeddedDelayControls": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "9cdeee99df30f2fbf833d757ba79514e2a641628",
+    "source": "examples/sdk/effects-host/ping_insert.c",
+    "contract": "examples/sdk/effects-host/C-INSERT.md#embed",
+    "verified": "Windows x64 LLVM-MinGW 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded C99 consumer 1/1, standalone tests 3/3, direct-call audit 13 definitions and 3 negatives. Muted WASAPI MMCSS Audio 48 kHz 30 s, 5624 bypass transitions, 810000 Wet events, exact PCM, peak 356.5 us, no observed misses.",
+    "limits": "Source integration example, no plug-in binary or DAW certification. Stopped recall resets echo history. No deadline guarantee.",
+    "next": "python examples/sdk/effects-host/check_dense.py examples/sdk/effects-host/ping-bypass.csv"
+  },
   "pitchEditHandoff": {
     "branch": "develop",
     "verifiedSource": "12df08008dac2bf0520cd5530c5d7774b232ef91",
