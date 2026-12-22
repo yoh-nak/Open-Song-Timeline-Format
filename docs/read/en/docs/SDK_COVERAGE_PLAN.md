@@ -1091,6 +1091,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+The offline onset-string-audit/1 example traced 44 of 61 extra false positives at 20 ms to sustained notes over 50 ms from a scored start in 24 mono string excerpts. No automatic edits.
+
 The offline audio-analysis/2 example accepts up to 1920000 frames per request. Pitch windows and onset history span reads. Separate requests reset state.
 
 The audio-analysis/1 repository example binds pitch, onset, tempo and integrated loudness to original PCM frames, evidence and uncovered intervals. A score and explicit placement enable rational Source Ticks. Reviewed guides are separate from WAV rendering and score edits.

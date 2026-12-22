@@ -1,4 +1,12 @@
 {
+  "onsetStringAudit": {
+    "branch": "develop",
+    "verifiedSource": "0a85152722fa0c91ca34c60a5c8f922929d8e805",
+    "scope": "examples/sdk/audio-analysis/onset_string_audit.py, string-audit.md, test_onset_string_audit.py. Offline onset-string-audit/1.",
+    "verified": "Windows x64 Python 3.12.14, 24 mono 44100 Hz excerpts. Fresh analysis matched replay of onset-string-gate/1. Eight tests passed. At 20 ms, 44 inside sustained notes beyond 50 ms and 17 within 50 ms. At 50 ms, 52 unmatched additions and five displaced originals for height.",
+    "limits": "Same four recordings. No causal inference, DAW, automatic edits or distribution change.",
+    "next": "Compare harmonic changes at sustained peaks and matched starts. Reproduce with python onset_string_audit.py MUSICNET_DIR audit.json"
+  },
   "stagedVerseInset": {
     "branch": "develop",
     "verifiedCommit": "d648052ede31811d3459e78c5b65e3c508e7ad7e",

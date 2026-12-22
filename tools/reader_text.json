@@ -1,4 +1,16 @@
 {
+  "持続音内の弱いピークと発音に一致したピークの前後で倍音の変化を比較する。": {
+    "en": "Compare harmonic changes around weak peaks in sustained notes with those at matched starts.",
+    "ja": "持続音内の弱いピークと発音に一致したピークの前後で倍音の変化を比較する。",
+    "es": "Comparar los cambios armónicos alrededor de picos débiles en notas sostenidas y ataques acertados.",
+    "zh": "比较持续音内弱峰与匹配起音前后的谐波变化。"
+  },
+  "The offline onset-string-audit/1 example traced 44 of 61 extra false positives at 20 ms to sustained notes over 50 ms from a scored start in 24 mono string excerpts. No automatic edits.": {
+    "en": "The offline onset-string-audit/1 example traced 44 of 61 extra false positives at 20 ms to sustained notes over 50 ms from a scored start in 24 mono string excerpts. No automatic edits.",
+    "ja": "オフライン例 onset-string-audit/1 で弦楽器のモノラル24区間を集計した。20 ms判定で増えた誤検出61件中44件は、最寄りの発音注釈から50 msを超えて離れた持続音内だった。自動編集は行わない。",
+    "es": "El ejemplo sin conexión onset-string-audit/1 evaluó 24 tramos mono de cuerda. A 20 ms, 44 de los 61 falsos positivos adicionales estaban en notas sostenidas a más de 50 ms del inicio evaluado más cercano. Sin edición automática.",
+    "zh": "离线示例 onset-string-audit/1 评估了24个单声道弦乐片段。20 ms 容差下新增的61次误检中，44次位于持续音内，距最近的计分起音超过50 ms。无自动编辑。"
+  },
   "追加した弱いピークの誤検出を、近接する発音注釈と持続音に照らして分類する。": {
     "en": "Compare false positives from optional weak peaks with neighboring annotations and sustained notes.",
     "ja": "追加した弱いピークの誤検出を、近接する発音注釈と持続音に照らして分類する。",
