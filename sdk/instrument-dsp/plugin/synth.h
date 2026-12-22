@@ -22,7 +22,10 @@ SYN_API ostf_synth *ostf_synth_create(uint32_t rate, uint32_t voices);
 SYN_API void ostf_synth_destroy(ostf_synth *s);
 SYN_API int ostf_synth_patch(ostf_synth *s, uint32_t bank, uint32_t program,
                              uint32_t engine, const float *table);
-/* Serialize all calls. Reset retains patches. Events are relative to this block. */
+/* Serialize all calls. Reset retains patches. Events are relative to this block.
+   Since 0.28.0-rc.2, CC74 brightness and CC72 release accept 0..127 per
+   channel, default 64. Ramps start on the event frame and last ceil(rate/200)
+   frames. Reset restores both defaults. No change to the event layout. */
 SYN_API void ostf_synth_reset(ostf_synth *s);
 SYN_API int ostf_synth_process(ostf_synth *s, float *left, float *right,
     uint32_t frames, const synth_event *events, uint32_t count);

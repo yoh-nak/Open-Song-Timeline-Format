@@ -1,4 +1,4 @@
-# Instrument DSP 0.28.0-rc.1 · C11 synth preview
+# Instrument DSP 0.28.0-rc.2 · C11 synth preview
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted
 
@@ -31,6 +31,29 @@ flowchart LR
  C --> D[Shared voice pool 1..32]
  D --> E[Planar float L and R]
 ```
+
+<a id="automation"></a>
+## CC74 / CC72 · 0.28.0-rc.2
+
+[Controller test and audio demo](automation.py) · [MIDI event layout](synth.h)
+
+日本語 · CC74で鋸歯状波のフィルター、FMの変調量、波表の倍音、弦の減衰を調整します。CC72は離鍵後の余韻を変えます。各チャンネルの初期値は両方とも64です。イベント位置から5 msかけて変化し、途中の再指定は現在値から始まります。旧版ではこの2つのCCを拒否します。
+
+English · CC74 changes saw filtering, FM depth, table harmonics and string damping. CC72 sets release. Both start at 64 per channel. Each change ramps from the current value over 5 ms starting on the event frame. Older rc.1 rejects these CCs.
+
+Español · CC74 ajusta el filtro de sierra, la profundidad FM, los armónicos de la tabla y la amortiguación de la cuerda. CC72 controla la liberación. Ambos parten de 64 por canal. Cada cambio comienza en el fotograma indicado desde el valor actual y tarda 5 ms. La versión rc.1 rechaza estos controles.
+
+简体中文 · CC74 控制锯齿波滤波、FM 深度、波表谐波和弦阻尼。CC72 控制释音。每个通道的初值均为 64。从事件所在帧起，用 5 毫秒从当前值过渡到目标值。旧版 rc.1 拒绝这两个控制器。
+
+```c
+/* In a 128-frame callback, brighten channel 2 and extend its release. */
+synth_event controls[] = {{16,0xb1,74,110,0}, {96,0xb1,72,96,0}};
+int result = ostf_synth_process(s,left,right,128,controls,2);
+```
+
+Use 0–127. At 48 kHz a change at offset 16 takes its first step there and reaches its target 239 frames later. Ramps span calls and silence. Repeating a target does not restart it. Reset clears ramps. CC72 values 0, 64, 127 correspond to linear decay from full level in 5, 40, 320 ms. Changing CC72 during release changes the remaining slope. Positive CC74 mixes the table at twice the frequency. Negative CC74 filters it. For strings the feedback changes after excitation. The event layout is unchanged. Keep the rc.1 event subset when targeting older DLLs.
+
+Run `python "%EX%\automation.py"` beside the DLL. The peak-normalized automation.wav gives each engine three seconds, moving from dark to bright with increasing release. The test checks 32, 44.1, 48 and 96 kHz, widths 1, 63, 128, 257 and 512 against a 4096-frame control, untouched channel, reset and release lengths (±12 frames). The original listen.py WAV without automation matched rc.1 byte for byte.
 
 ## Integration
 
@@ -65,21 +88,21 @@ int first_block(ostf_synth *s, float *left, float *right) {
 - ostf_synth_create(rate, voices) returns an owned handle or NULL. Integer 32000–96000 Hz, 1–32 voices. Release via ostf_synth_destroy(s) off the audio thread. One caller at a time. No KeysState import or change to Keys ABI 1.
 - ostf_synth_patch(s, bank, program, engine, table) installs or replaces one of 128 slots when no voices are active. Bank = 128 × MSB + LSB, program 0–127. Slot zero initially maps 0/0 to saw. SYN_TABLE copies 1024 normalized samples, other engines require NULL. Reset before editing. SYN_FULL means no free slot.
 - ostf_synth_process(s, left, right, frames, events, count) overwrites 1–4096 nonoverlapping aligned float frames per channel. Leave mix headroom. No limiter. Separate readable event storage, 0–256 events sorted by zero-based frame within the block. Equal offsets retain order. Set reserved and the unused Program Change byte to zero. NULL events only at zero count. No allocation, file I/O or locking in processing.
-- MIDI 1.0 channels 1–16. Note On/Off, velocity zero, CC0/32 latched until Program Change, CC7/10/11, CC64, CC120/123. Existing notes keep their patch. Repeated notes release oldest held first. Steal oldest releasing voice then oldest active. Stolen notes have no persistent ID. CC changes and stealing can click. No pitch bend, SysEx, drum mapping or GM reset. Filter unsupported messages in the wrapper.
+- MIDI 1.0 channels 1–16. Note On/Off, velocity zero, CC0/32 latched until Program Change, CC7/10/11, CC64, CC72/74, CC120/123. Existing notes keep their patch. Repeated notes release oldest held first. Steal oldest releasing voice then oldest active. Stolen notes have no persistent ID. Instant gain/pan changes and stealing can click. No pitch bend, SysEx, drum mapping or GM reset. Filter unsupported messages in the wrapper.
 - SYN_OK is zero. SYN_ARGUMENT covers invalid setup or buffers. Invalid output geometry is untouched. Valid outputs with invalid event storage, SYN_MIDI (unsupported or malformed message) or SYN_UNMAPPED (unknown program) are silenced without advancing state. Call ostf_synth_reset(s) at transport discontinuities to clear voices, pedals and channel state while retaining patches.
-- PolyBLEP saw with fixed low-pass, sine phase modulation at 2:1, linear cyclic interpolation and Karplus–Strong with integer delay. High notes may alias and string tuning is approximate. Preview symbols and sound may change.
+- PolyBLEP saw with variable low-pass, sine phase modulation at 2:1, linear cyclic interpolation and Karplus–Strong with integer delay. High notes may alias and string tuning is approximate. Preview symbols and sound may change.
 
 ## Windows 11 x64 · MSVC 2022 17.14.45 /O2 · 48 kHz
 
-Independent C11 DLL consumer. QPC elapsed microseconds for 4096 back-to-back calls per row. 32 notes on 16 channels, eight per engine, retriggered every 64 calls. Nearest-rank p99. Late means elapsed over frames / 48000 seconds. No endpoint, CPU-time attribution or DAW test.
+Independent C11 DLL consumer. QPC elapsed microseconds for 4096 back-to-back calls per row. 32 notes on 16 channels, eight per engine, retriggered every 64 calls. Other calls send CC74 at offset zero and CC72 on the last frame on all channels. Nearest-rank p99. Late means elapsed over frames / 48000 seconds. No endpoint, CPU-time attribution or DAW test.
 
 |Thread|Frames|Median µs|p99 µs|Max µs|Late|
 |---|---:|---:|---:|---:|---:|
-|Normal|64|29.1|102.4|5500.1|9|
-|Normal|128|59.9|219.5|4466.7|1|
-|Normal|480|227.8|2659.0|11198.9|1|
-|MMCSS Audio|64|30.6|43.7|56.8|0|
-|MMCSS Audio|128|60.8|87.2|2080.9|0|
-|MMCSS Audio|480|229.5|320.2|2282.5|0|
+|Normal|64|42.0|258.9|12016.0|19|
+|Normal|128|82.9|1648.7|46078.7|29|
+|Normal|480|322.6|4023.1|22245.7|5|
+|MMCSS Audio|64|41.5|84.8|178.6|0|
+|MMCSS Audio|128|83.5|119.7|2151.8|0|
+|MMCSS Audio|480|313.0|497.5|2372.1|0|
 
 One run per row. Background load varied. Ten power-of-two block sizes 1–512 matched the 4096-frame control exactly. Tests cover pedal, release, panic, invalid blocks, program rejection and nonzero engine output. Python ctypes rendered 576000 stereo frames in 128-frame blocks. The earlier Keys timing evidence applies only to Keys.

@@ -1,0 +1,47 @@
+{
+  "unit": "instrument-dsp",
+  "version": "0.28.0-rc.2",
+  "sourceCommit": "c822440286e08a0fd522d962820c1079925e7100",
+  "file": "instrument-dsp-0.28.0-rc.2-c822440286e0.zip",
+  "sha256": "7d3c2fe895834974fc20cdc9c92390a630e96d5bba47a6c087d0a6c04680fd40",
+  "byteLength": 144417,
+  "status": "verified-awaiting-approval",
+  "channel": "preview",
+  "freeBytesBeforeStage": 15616380928,
+  "estimatedStagingBytes": 418766,
+  "platform": "Windows 11 x64 MSVC 2022 17.14.45 /O2 Python 3.12.14",
+  "scope": "Independent C11 synth source, no TypeScript or Python SDK dependency. Same C ABI layout. CC72/74 require rc.2.",
+  "reproduce": "python tools/release_units.py instrument-dsp 0.28.0-rc.2 --commit c822440286e08a0fd522d962820c1079925e7100",
+  "checks": [
+    "Two byte-identical ZIPs, 62 entries with verified manifest and source commit",
+    "Run plugin/build.cmd in an empty VS x64 build directory, then Python plugin/listen.py and plugin/automation.py using the extracted sources",
+    "C11 host exact on 10 partitions. ctypes 32/44.1/48/96 kHz x four engines x five widths exact. Channel isolation, ramp, reset and tail tests passed. Both WAV files reproduced byte-for-byte."
+  ],
+  "legacyWavSha256": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3",
+  "automationWavSha256": "4cca63a6ab91ef18d3bdedba7eeebb04810faf12e38962c85d2e7bc6988d1077",
+  "timing": "48 kHz, 32 voices. Width, median/p99/max elapsed us, late per 4096. Source measurements including MMCSS in plugin/README.md.",
+  "cleanNormal": [
+    [
+      64,
+      40.9,
+      241.3,
+      6613.1,
+      14
+    ],
+    [
+      128,
+      82.4,
+      1074.6,
+      15961.8,
+      28
+    ],
+    [
+      480,
+      315.8,
+      3361.8,
+      32034.3,
+      4
+    ]
+  ],
+  "limits": "Wall time includes scheduling. No device, DAW, deadline or GM/GM2 claim. No publication."
+}
