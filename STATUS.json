@@ -27868,5 +27868,14 @@
     "verification": "Windows x64 CPython 3.12.14 local wheel, lxml 6.1.1 and W3C MusicXML 4.0 XSD. All 10 tests in sdk/python/tests/test_musicxml_export.py passed, including the 136 gate grid and independent piano input. Installed import, export and reimport returned identical Core bytes for piano-input.musicxml.",
     "limitations": "One part, up to two voices. Strict normalized tree comparison. No lyrics, repeat reconstruction, MXL or external editor verification.",
     "next": "Check independently exported multi-part files and measure unsupported notation before expanding the mapping."
+  },
+  "notationVoicesStability": {
+    "branch": "develop",
+    "contract": "examples/sdk/notation-melody/voices.md",
+    "check": "tools/check_notation_voices.mjs",
+    "verified": "Windows x64, Node 24.19.0 and CPython 3.12.14. SDK 1.1.27 npm and wheel and development source passed 72 cases. No DAW or renderer.",
+    "regression": "159 single voice cases passed on develop.",
+    "limits": "No new package or API signature. Full distribution suite not run.",
+    "next": "Run tools/check_sdk_distribution.mjs against the next SDK candidate."
   }
 }

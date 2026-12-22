@@ -33,7 +33,7 @@ Machine-assisted translations · 機械翻訳補助あり · Traducción asistid
 | Source Tick | 0 ≤ start < end ≤ 1920 × bars, end exclusive, multiples of 240, no overlaps |
 | `SDK.INVALID_ARGUMENT` | Invalid placements, IDs, grid, count or overlap |
 | `SDK.UNSUPPORTED_FORMAT` | Valid JSON with unrecognized additions or changed serialization. Keep the original bytes. |
-| Excluded / 対象外 / Fuera de alcance / 不包含 | Optional arguments, chords, multiple voices, other meters, arbitrary OSTF, OSTFP and layout |
+| Excluded / 対象外 / Fuera de alcance / 不包含 | [Separate stable contract for chords, voices and meter options](voices.md). Arbitrary OSTF, OSTFP and layout remain outside this scope. |
 
 ```text
 Source Tick         1440        1920        2400

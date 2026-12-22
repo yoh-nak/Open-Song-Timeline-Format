@@ -4023,6 +4023,8 @@ Portable DSP rc.5 verifica la medición tras ocho segundos de silencio a 44100 y
 
 [Rampas interrumpidas](../../../../examples/sdk/effects-host/README.md#es) parten de la última ganancia y conservan los ecos anteriores. Solo sin conexión.
 
-[Notación de melodías](../../../../examples/sdk/notation-melody/stable.md#melody.es) · Una voz en 4/4 con rejilla de corcheas. Crear, sustituir y reabrir con ligaduras y silencios. TypeScript y Python, Windows x64, 159 casos. Opciones con alcance limitado.
+[Notación de melodías](../../../../examples/sdk/notation-melody/stable.md#melody.es) · Una voz en 4/4 con rejilla de corcheas. Crear, sustituir y reabrir con ligaduras y silencios. TypeScript y Python, Windows x64, 159 casos.
+
+[Notación ampliada](../../../../examples/sdk/notation-melody/voices.md#voices.es) · Un pentagrama, hasta dos voces y ocho notas por acorde. Cambios de compás, anacrusa, puntillos, tresillos y quintillos. TypeScript y Python, Windows x64, 72 casos.
 
 [DSP en serie estable sin conexión](../../../../examples/sdk/serial-dsp/stable.md#serial.es) · TypeScript y Python · Portable DSP 1.0.0 desde cero, mono o estéreo sin conexión. Windows x64, 50 casos por versión en SDK 1.1.27 y desarrollo. Se excluyen la ABI nativa y el tiempo real.
