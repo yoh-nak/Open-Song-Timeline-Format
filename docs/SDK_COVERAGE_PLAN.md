@@ -1,4 +1,6 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-22 · 1b724bbd9 · [Host-selected IPA voices](../examples/sdk/offline-singing/voice-binding.md#en) Windows x64, two external formant files, exact C# PCM and singer switch. No DAW or real-time test.
+
 2026-12-22 - aa067ed5a - [Pitch span revision](../tools/audio_editing.md#revise-span) - Windows x64 Python and Node, 8 vocal and 2 synthetic edits, exact exterior PCM. No DAW or listening evidence.
 2026-12-22 · 06d7ef0cb · [Node to C# stem patches](../examples/sdk/offline-singing/stem-session.md#en) Windows x64, two voices, exact reconstruction and superseded edits. No DAW or real-time test.
 

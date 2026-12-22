@@ -1,4 +1,13 @@
 {
+  "singingVoiceBinding": {
+    "branch": "develop",
+    "verifiedSource": "1b724bbd9a911197ec3f666ad77903476936325e",
+    "scope": "examples/sdk/offline-singing/ipa_font.py, bind_voice.mjs, render_voices.mjs, check_voice_binding.mjs, voice-binding.md. ipa-formants/1.",
+    "verified": "Windows x64 Node 24.19.0, .NET Framework x64, CPython 3.12.14. Two external formant files chosen by host. Lower swap changed only lower PCM. C# exactly matched all stem samples. CLI output matched Node. Rejected missing files, stale selection, singer, version, hash and unsupported IPA. Existing 166 blocks per voice passed.",
+    "limitations": "Two synthetic fonts, one manually tagged ja/en/es/zh/fr fixture, no DAW, real time or listening test.",
+    "candidate": "Local source overlay OSTF-voice-binding-example.zip SHA-256 71416ea53885fca898929d85b1c921479e31475068a7b0b75006a85e222e97bf",
+    "next": "Check host-selected voice binding across stored playback and fresh rendering."
+  },
   "embeddedStereoCompressor": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "23fad432ec1edb47b35ce85cc5ef6979fb53d1c8",
