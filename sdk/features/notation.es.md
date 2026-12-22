@@ -26,7 +26,7 @@ Extrae una partitura Core candidata de un PDF o PNG.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · Python en Windows, PDF y PNG sintético. Segundo pulso desplazado, 8 pares coincidentes, 4 negras localizadas y 4 bloqueos. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#beat-positions) |
+| Experimental · Python en Windows, PDF y escaneos simulados PDF/PNG. Seis silencios desplazados localizados y 18 casos bloqueados. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#quarter-rests) |
 
 <a id="delete"></a>
 ## Borrar una frase

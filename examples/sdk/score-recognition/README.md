@@ -162,6 +162,27 @@ Source beat    | m1b1      |        m1b2       | m1b3           | m1b4      |
 
 Windows Python CLI, electronic PDF and synthetic PNG produced identical Core SHA-256 7b0a0b92db9681d0a6a62bd31cc82fcab37ce139f871695e16933466c0654f5e. The probes assume the study spacing, low E4–B4 noteheads and upward stems. No general duration detection, real scan or DAW was tested.
 
+### Quarter rests
+
+[Run check_rest.py](check_rest.py) from this folder with the Python dependencies and Poppler above. Use python -B check_rest.py for the assertions and python -B check_rest.py --preview to redraw the figure. The CC0 generator modifies the third beat of study.pdf in memory. The staff-grid 0.9 reader retains the 0.3 review contract. Refresh old results and approvals after changing engine versions.
+
+![Top row, shifted quarter rests. Bottom row, missing hook and a vertical stroke. 上段は左右に動かした四分休符、下段は下端の欠損と縦線。](rest-preview.png)
+
+| Beat 3 / 第3拍 | Electronic PDF | Scan PDF | PNG |
+|---|---:|---:|---:|
+| Rest moved −10 or +8 pt / 休符の移動 | 2 | 2 | 2 |
+| Blocked / 未読で保留 | 6 | 6 | 6 |
+
+**日本語**　折れ曲がりと下端の形から四分休符を探します。位置を変えても960～1440 tickの休みを維持します。空白、縦線、上端や下端の欠損、休符の重複、探索範囲外は未読です。元の資料で休符を確認してから訂正します。
+
+**English** · Eight horizontal samples follow the bends and a separate check verifies the hook. The printed position can move while the musical gap stays at ticks [960, 1440). Blank, vertical line, clipped top or hook, duplicate rests and an out-of-range displacement return event.unread at m1b3. The test restores these only from the known original. Never automatically fill unread beats.
+
+**Español** · Se comprueban el zigzag y el gancho del silencio de negra. El desplazamiento conserva el intervalo de 960 a 1440 ticks. Si falta el símbolo o es ambiguo, se revisa el original antes de corregirlo.
+
+**简体中文** · 根据折线与下端弯钩定位四分休止符。符号移动后仍保留第 960 至 1440 tick 的休止区间。符号缺失或有歧义时，须核对原件再修正。
+
+Windows Python CLI, two-bar study only. Both scans are simulated. The review box follows accepted rests. Unread beats retain their expected region. The six shifted cases and eighteen explicit repairs match the original Core SHA-256 above. No other rest values, physical scanner or DAW tested.
+
 ### Beat positions
 
 [Run check_onset.py](check_onset.py) with python -B check_onset.py here. Use the dependencies listed above. The staff-grid 0.8 reference reader keeps the 0.3 review format and the same approval steps. Regenerate the recognition result and review after an engine change.
