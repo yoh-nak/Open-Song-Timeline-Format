@@ -1,0 +1,53 @@
+{
+  "unit": "instrument-dsp",
+  "version": "0.28.0-rc.4",
+  "sourceCommit": "6d687f73c4dc3dff27757f58864a55516d2e0ab0",
+  "file": "instrument-dsp-0.28.0-rc.4-6d687f73c4dc.zip",
+  "sha256": "18c95ff3e3b7a6e5c1308cdc0aa1048c8a61a2a56a5fd8f3c3ac709b7529a884",
+  "byteLength": 157282,
+  "status": "verified-awaiting-approval",
+  "channel": "preview",
+  "freeBytesBeforeStage": 14062231552,
+  "estimatedStagingBytes": 449311,
+  "platform": "Windows 11 x64 MSVC 2022 17.14.45 /O2 Python 3.12.14",
+  "scope": "Source ZIP only. No binary, CLAP SDK, validator, TypeScript or Python SDK packaged. Local Windows audition kit outside release scope.",
+  "reproduce": "python tools/release_units.py instrument-dsp 0.28.0-rc.4 --commit 6d687f73c4dc3dff27757f58864a55516d2e0ab0",
+  "headers": "free-audio/clap 1.2.7 MIT 29ffcc273be7c7c651f6c9953b99e69700e2387a",
+  "validator": "clap-validator 0.4.1 Windows x64 SHA256 825439ad3ff98770a24656013eeb11591407687b97058e1db9549c4f7d53e38a",
+  "checks": [
+    "Two identical ZIPs, 68 entries, manifest and source commit verified",
+    "Empty VS x64 directory, CLAP_SDK points to header checkout. Extracted plugin/clap-build.cmd and clap-test.cmd, then build.cmd, Python listen.py, automation.py and bend.py",
+    "Instrument probe 1: dynamic loading, 100 MIDI events with 1 to 8192 frame blocks, offset 4096, stop/resume, reset, overflow and recovery, 576000 stereo PCM16 frames exact at 48 kHz",
+    "clap-validator validate OSTFSynth.clap: 19 passed, 0 failed, 0 warnings, 25 skipped, repeated from clean ZIP",
+    "Separate C11 DLL: 10 partitions exact. Three WAVs matched rc.3. CC72/74 and pitch bend tests at 32/44.1/48/96 kHz passed."
+  ],
+  "timing": "C11 DLL only, normal thread: 48 kHz, 32 voices. Frames, median/p99/max elapsed microseconds, late per 4096.",
+  "cleanNormal": [
+    [
+      64,
+      46.7,
+      336,
+      12198.9,
+      22
+    ],
+    [
+      128,
+      91.5,
+      692.4,
+      9142.5,
+      17
+    ],
+    [
+      480,
+      352.8,
+      3545.2,
+      17106.3,
+      4
+    ]
+  ],
+  "limits": "No DAW, device or CLAP timing evidence. No state, editor, native CLAP notes, GM/GM2 or deadline guarantee. No publication.",
+  "legacyWavSha256": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3",
+  "automationWavSha256": "4cca63a6ab91ef18d3bdedba7eeebb04810faf12e38962c85d2e7bc6988d1077",
+  "bendWavSha256": "d62bf075052c4b870d23f7895d112f28ebd09150f58847889ce56d2333936e31",
+  "clapWavSha256": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3"
+}
