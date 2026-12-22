@@ -98,7 +98,7 @@
     "otherAreas": {
       "coreAndDspExtensions": "Additional Core edits, window readers and DSP graphs remain available with their documented experimental or verified bounds. Review their operation-specific evidence before adding them to the stability proposal.",
       "portableDspCAbi": "Track independently by ABI revision, operating system and library build. Confirm the installed 1.0 candidate and the published ABI replay.",
-      "nativeFormatReaders": "Package C ABI 1 bounded reading is stable under its separate packageCStableReading contract. C++ and Rust interfaces remain previews.",
+      "nativeFormatReaders": "Bounded OSTFP reading is stable under nativeOstfpStableReading for C++ and Rust source consumers and under packageCStableReading for Package C ABI 1.",
       "toolsAndPlugins": "OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
   },
@@ -493,9 +493,47 @@
     ],
     "compatibility": "ABI 1 preserves the named signatures, structure layouts, status values, caller-owned buffer and refusal rules, the meaning of stable report fields and their documented types. JSON objects may add fields and diagnostics. Consumers must tolerate unknown fields and can inspect findings even when the return status is OK.",
     "scope": "Bounded control-thread reading of the supported stored OSTFP archives. Check original and local member identity, verify caller-selected external bytes, preflight opening and obtain the verified Score overview. Hosts retain the immutable original and supply any external bytes. Preflight does not open external URIs.",
-    "limits": "Full edition read and companion semantics, editing, audition, offline rendering, real-time execution, state restoration, other ZIP layouts and the C++ and Rust interfaces have separate maturity. Other operation status and retained-audio details in opening reports remain preview.",
+    "limits": "Full edition read and companion semantics, editing, audition, offline rendering, real-time execution, state restoration, other ZIP layouts and the C++ and Rust source contracts have separate scope. Other operation status and retained-audio details in opening reports remain preview.",
     "evidence": "../docs/releases/receipts/SDK-1.1.27.json",
     "verification": "Installed and relocated C consumer in SDK 1.1.27 native-candidate CI on Windows x64, Ubuntu x86_64 and macOS arm64. Replayed missing, mismatched, recovered, stale and damaged input and output-buffer controls on Windows."
+  },
+  "nativeOstfpStableReading": {
+    "status": "stable",
+    "baseline": "sdk-v1.1.27 source distribution (C++17 and Rust 1.85.1 evidence)",
+    "editionPairs": [
+      {
+        "package": "1.4.0",
+        "score": "5.4.0"
+      },
+      {
+        "package": "2.0.0",
+        "score": "6.0.0"
+      }
+    ],
+    "commonScope": "Bounded, read-only project identification and Score reading for supported single-disk ZIP32 archives and ASCII member paths. Member verification checks declared sizes and identities before the Score is used. Each language keeps its existing error handling and ownership.",
+    "cpp": {
+      "header": "cpp/include/ostf/ostfp_read_only.hpp",
+      "apis": [
+        "ostf::inspectOstfpReadOnly",
+        "ostf::readOstfpReadOnly"
+      ],
+      "result": "Declared version pair and verified Score overview for supported input, or a declared pair with no overview when delegated to a host reader.",
+      "compatibility": "Source compatibility for the named APIs, their input contracts, version and overview result, and documented ByteError meanings. Rebuild C++ clients with the selected SDK source and toolchain. Use the separate Package C ABI contract for binary compatibility."
+    },
+    "rust": {
+      "apis": [
+        "inspect_ostfp_stored_zip",
+        "inspect_ostfp_zip32",
+        "verify_ostfp_manifest_members",
+        "decode_ostfp_manifest_json",
+        "sha256",
+        "inspect_score_overview"
+      ],
+      "result": "Immutable archive bytes and member slices tied to the inspection, verified Score bytes from the member verifier, and a bounded Score overview from the verified bytes.",
+      "compatibility": "Source compatibility for these crate-root imports and their existing module re-exports, arguments, borrowed result and error meanings. Stored ZIP needs no inflater. For Deflate, the caller provides a raw inflater that consumes all input and fills the bounded output."
+    },
+    "limits": "The guarantee is for bounded read paths. Whole-project semantics, writing, external asset resolution, ZIP64, plugin state, audition and rendering have separate maturity. There is no new binary or registry distribution.",
+    "evidence": "../docs/releases/receipts/SDK-1.1.27.json"
   },
   "cppPreview": {
     "path": "cpp",

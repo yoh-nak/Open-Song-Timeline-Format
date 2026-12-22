@@ -39,24 +39,24 @@
       "ABI 1 支持验证原始文件、核对外部素材和读取经验证的乐曲概要。完整工程操作使用各自的契约。"
     ]
   },
-  "native-package-language-previews": {
-    "level": "preview",
-    "target": "../cpp/README.md",
+  "native-package-languages": {
+    "level": "stable",
+    "target": "../cpp/README.md#ostfp-stable-reading",
     "en": [
       "OSTFP C++ and Rust readers",
-      "The C++ and Rust interfaces have their own compatibility boundaries."
+      "Bounded archive and Score reading. The C++ and Rust source contracts are verified independently."
     ],
     "ja": [
       "OSTFPのC++・Rust読込",
-      "C++とRustのインターフェースはそれぞれの互換範囲に従います。"
+      "対応するOSTFPの検証とスコアの読込が安定範囲です。C++とRustには言語別のソース互換契約があります。"
     ],
     "es": [
       "Lectores OSTFP en C++ y Rust",
-      "Las interfaces de C++ y Rust tienen sus propios límites de compatibilidad."
+      "Lectura acotada del archivo y de la partitura. C++ y Rust tienen contratos de compatibilidad de código fuente propios."
     ],
     "zh": [
       "OSTFP C++ 与 Rust 读取",
-      "C++ 与 Rust 接口各有兼容范围。"
+      "稳定范围覆盖有界的工程包验证和乐曲读取，C++ 与 Rust 各有源码兼容契约。"
     ]
   },
   "lite": {

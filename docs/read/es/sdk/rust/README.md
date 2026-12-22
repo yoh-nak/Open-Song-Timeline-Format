@@ -1,9 +1,19 @@
 <a id="rust-sdk-development-preview"></a>
-# Vista previa del SDK para Rust
+# SDK de Rust
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/rust/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/rust/README.md) [![Español](../../../../images/nav/lang-es.svg)](README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/rust/README.md)
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../sdk/rust/README.md)
+
+<a id="ostfp-stable-reading"></a>
+
+## Lectura estable de OSTFP
+
+El contrato estable de código fuente cubre la lectura acotada de OSTFP 1.4.0 con Core 5.4.0 y OSTFP 2.0.0 con Core 6.0.0. Admite ZIP32 con rutas ASCII y miembros almacenados o Deflate dentro del perfil indicado. La edición, la reproducción, ZIP64 y las demás interfaces tienen su propio alcance.
+
+Usa `inspect_ostfp_stored_zip` o proporciona un descompresor Deflate del anfitrión a `inspect_ostfp_zip32`. Conserva la inspección mientras se toman prestados los bytes. Verifica la partitura con `verify_ostfp_manifest_members`, `decode_ostfp_manifest_json` y `sha256`, y obtén el resumen con `inspect_score_overview`.
+
+[Contrato de compatibilidad](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
 
 
@@ -12,7 +22,7 @@ Lee el título y las pistas de una partitura OSTF para crear un catálogo escrit
 <a id="use-the-crate-from-a-separate-application"></a>
 ## Usar el crate desde una aplicación independiente
 
-Prepare un archivo local de Cargo desde la raíz del repositorio. El lector de Rust es una versión preliminar de desarrollo y el archivo está pensado para uso local.
+Prepare un archivo local de Cargo desde la raíz del repositorio. El archivo se usa como dependencia local.
 
 ```sh
 cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml

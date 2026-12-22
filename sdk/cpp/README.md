@@ -1,8 +1,20 @@
-# C++ SDK development preview
+<a id="c-sdk-development-preview"></a>
+
+# C++ SDK
 
 [![English](../../docs/images/nav/lang-en.svg)](../../docs/read/en/sdk/cpp/README.md) [![日本語](../../docs/images/nav/lang-ja.svg)](../../docs/read/ja/sdk/cpp/README.md) [![Español](../../docs/images/nav/lang-es.svg)](../../docs/read/es/sdk/cpp/README.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](../../docs/read/zh/sdk/cpp/README.md)
 
-Use this C++17 preview to show a packaged song’s title and tracks in a native application, or to discover compatible VST3 tools in a host.
+<a id="ostfp-stable-reading"></a>
+
+## Stable OSTFP reading
+
+The stable source contract covers bounded OSTFP 1.4.0/Core 5.4.0 and OSTFP 2.0.0/Core 6.0.0 reading. It covers ZIP32 with supported stored or Deflate members and ASCII paths. Project editing, media playback, ZIP64 and the remaining interfaces have separate scope.
+
+Use `inspectOstfpReadOnly` for memory or `readOstfpReadOnly` for a host stream. A supported package returns a verified Score overview. If the version pair is delegated to the host, the result carries declared versions and an empty overview. Rebuild against the chosen SDK for C++ source compatibility.
+
+[Compatibility scope](../SCOPE.json) · [SDK 1.1.27](../../docs/releases/receipts/SDK-1.1.27.json)
+
+Use this C++17 SDK to show a packaged song’s title and tracks in a native application, or to discover compatible VST3 tools in a host.
 
 [Choose an SDK for your app and try the C++ and Rust examples](../../docs/OVERVIEW.md#choose-sdk)
 

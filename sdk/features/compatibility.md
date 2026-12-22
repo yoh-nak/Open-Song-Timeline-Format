@@ -15,7 +15,7 @@
 |---|---|---|
 | [Score and project I/O](../SCOPE.json) | Stable scope | TypeScript and Python. Stability covers only the nine SDK 1.0 contracts. |
 | [Native OSTFP reading (Package C)](../FEATURES.tsv) | Stable scope | ABI 1 covers archive verification, external asset preflight and verified Score overview. Full project operations have separate contracts. |
-| [OSTFP C++ and Rust readers](../cpp/README.md) | Preview | The C++ and Rust interfaces have their own compatibility boundaries. |
+| [OSTFP C++ and Rust readers](../cpp/README.md#ostfp-stable-reading) | Stable scope | Bounded archive and Score reading. The C++ and Rust source contracts are verified independently. |
 | [OSTF Lite](../reference/README.md#lite-stable-scope) | Stable scope | Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving. |
 | [MusicXML exchange](notation.md#xml-status) | Limited support | Initial tempo and repeats for an existing score. Full notation round trips are unverified. |
 | [Score layout](../score-layout/FEATURES.tsv) | Preview | Coordinates for one staff and measure. No full engraving guarantee. |

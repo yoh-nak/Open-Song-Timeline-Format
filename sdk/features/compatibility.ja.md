@@ -15,7 +15,7 @@
 |---|---|---|
 | [スコア・プロジェクト入出力](../SCOPE.json) | 安定範囲 | TypeScript・Python。安定保証はSDK 1.0で定めた9項目の範囲に限ります。 |
 | [OSTFPネイティブ読込（Package C）](../FEATURES.tsv) | 安定範囲 | ABI 1で原本・素材の照合と検証済みスコア概要の取得を保証します。プロジェクト全体の操作には別の契約があります。 |
-| [OSTFPのC++・Rust読込](../cpp/README.md) | プレビュー | C++とRustのインターフェースはそれぞれの互換範囲に従います。 |
+| [OSTFPのC++・Rust読込](../cpp/README.md#ostfp-stable-reading) | 安定範囲 | 対応するOSTFPの検証とスコアの読込が安定範囲です。C++とRustには言語別のソース互換契約があります。 |
 | [OSTF Lite](../reference/README.ja.md#lite-stable-scope) | 安定範囲 | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
 | [MusicXML連携](notation.ja.md#xml-status) | 限定対応 | 既存スコアの冒頭テンポと反復に対応。楽譜全体の往復変換は未確認です。 |
 | [楽譜レイアウト](../score-layout/FEATURES.tsv) | プレビュー | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |

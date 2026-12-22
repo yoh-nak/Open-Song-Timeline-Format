@@ -15,7 +15,7 @@
 |---|---|---|
 | [Entrada y salida de partituras y proyectos](../SCOPE.json) | Alcance estable | TypeScript y Python. La garantía solo cubre los nueve contratos del SDK 1.0. |
 | [Lectura nativa de OSTFP (Package C)](../FEATURES.tsv) | Alcance estable | ABI 1 cubre la identidad del archivo, los recursos externos y el resumen verificado de la partitura. Las operaciones completas tienen contratos propios. |
-| [Lectores OSTFP en C++ y Rust](../cpp/README.md) | Vista previa | Las interfaces de C++ y Rust tienen sus propios límites de compatibilidad. |
+| [Lectores OSTFP en C++ y Rust](../cpp/README.md#ostfp-stable-reading) | Alcance estable | Lectura acotada del archivo y de la partitura. C++ y Rust tienen contratos de compatibilidad de código fuente propios. |
 | [OSTF Lite](../reference/README.es.md#lite-stable-scope) | Alcance estable | Conversión de Lite 1.0 a Core y exportación acotada desde Core y OSTFP en TypeScript, JavaScript y Python. Revisa las omisiones antes de guardar. |
 | [Intercambio MusicXML](notation.es.md#xml-status) | Soporte limitado | Tempo inicial y repeticiones en una partitura existente. Sin verificar la ida y vuelta completa. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv) | Vista previa | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
