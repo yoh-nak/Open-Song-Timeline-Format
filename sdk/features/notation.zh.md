@@ -125,4 +125,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 0.25.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py) |
+| 0.25.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.25.0-rc.1.json) |
