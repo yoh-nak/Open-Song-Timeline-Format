@@ -27656,7 +27656,7 @@
       "check.py: OSTF and MusicXML round trips",
       "check_note_entry.py with SDK 1.1.27"
     ],
-    "limits": "Windows x64 CPython 3.12.14. One part, fixed visits. All visits share one written edit. No DAW or renderer. No publication.",
+    "limits": "Windows x64 CPython 3.12.14. One part, fixed visits. All visits share one written edit. No DAW or renderer.",
     "verifiedCommit": "f0ce48ce3888962027caf54d9766b92b0223f801",
     "receipt": "docs/releases/receipts/multi-rests-v0.23.0-rc.1.json",
     "next": "Await separate approval before publication"
@@ -27724,6 +27724,8 @@
     "limits": "Windows x64 CPython 3.12.14. One part, fixed visits. All visits share one written edit. No DAW or renderer. No publication.",
     "verifiedCommit": "df3bdbcb887204a428f6ac3da986747490c583eb",
     "receipt": "docs/releases/receipts/multi-rests-v0.25.0-rc.1.json",
-    "next": "Await separate approval before publication"
+    "publicPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.25.0-rc.1",
+    "verification": "Public ZIP matched. Standalone checks and 16 measure boundary cases passed.",
+    "next": "Extend split verification to unequal group lengths."
   }
 }

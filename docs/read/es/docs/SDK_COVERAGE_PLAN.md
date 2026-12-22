@@ -41,7 +41,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 > Se conserva el registro original de mediciones. Los enlaces llevan a los procedimientos y condiciones de prueba en cada idioma.
 
-[Dividir un silencio antes del compás actual](../../../../sdk/multi-rests/README.md#split-playhead) · Divida el silencio al inicio del compás en reproducción. Cada lado debe conservar al menos dos compases. 0.25.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
+[Dividir un silencio antes del compás actual](../../../../sdk/multi-rests/README.md#split-playhead) · Divida el silencio al inicio del compás en reproducción. Cada lado debe conservar al menos dos compases. 0.25.0-rc.1 · ZIP de la vista previa pública descargado y verificado en ambos extremos de cada compás en las dos pasadas. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [Mostrar el compás en reproducción](../../../../sdk/multi-rests/README.md#reveal-playhead) · Abra el compás actual de un silencio guardado. Los tramos de dos o más compases siguen agrupados. 0.23.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
 
