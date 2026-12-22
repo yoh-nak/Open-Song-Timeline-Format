@@ -2133,7 +2133,7 @@ Create a standalone OSTF 6.0.0 score or replace the complete melody in an exact 
 
 One treble staff, 1–64 bars (default 4/4), 120 BPM, 480 PPQ. Each voice accepts up to 512 MIDI notes (0–127) on a 240-tick grid. Enable chords on creation and reopening for 2–8 distinct pitches with identical endpoints within a voice. Supply a lower voice to overlap independent rhythms on two tracks. Submit both complete lists on every edit. Omitting an existing lower voice is rejected. An empty lower list writes rests. In-place OSTFP editing is unsupported.
 
-[Stable single-voice contract](../examples/sdk/notation-melody/stable.md) · Default 4/4, eighth grid. The chord example below uses a scoped option.
+[Stable single-voice contract](../examples/sdk/notation-melody/stable.md) · Default 4/4, eighth grid. [Stable chords, voices, meters and rhythm](../examples/sdk/notation-melody/voices.md).
 
 [`stageNotationMelody`](../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../examples/sdk/notation-melody/edit.py)
 

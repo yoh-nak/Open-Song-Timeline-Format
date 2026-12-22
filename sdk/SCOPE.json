@@ -960,5 +960,19 @@
     "contract": "examples/sdk/notation-melody/stable.md",
     "verification": "Windows x64, Node 24.19.0 and CPython 3.12.14. Published SDK 1.1.27 npm and wheel and develop source passed 159 cases each. No DAW or renderer.",
     "check": "tools/check_notation_melody.mjs"
+  },
+  "notationVoices": {
+    "status": "stable",
+    "operations": [
+      "stageNotationMelody",
+      "stage_notation_melody"
+    ],
+    "baseline": "1.1.27",
+    "scope": "One staff, one or two voices, up to eight distinct equal-gate chord tones per voice. Listed meters, dotted grid, pickup and beat-local triplets and quintuplets.",
+    "guarantees": "Written and playback pitches, gates, voice-specific rests and ties, complete-list replacement, exact reopening and documented diagnostics for supported outputs.",
+    "exclusions": "Arbitrary documents, cross-staff notation, nested tuplets and rendering.",
+    "verification": "Windows x64, Node 24.19.0 and CPython 3.12.14. SDK 1.1.27 npm and wheel and development source passed 72 cases. No DAW or renderer.",
+    "contract": "examples/sdk/notation-melody/voices.md",
+    "check": "tools/check_notation_voices.mjs"
   }
 }

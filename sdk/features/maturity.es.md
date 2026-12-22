@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **17** · Soporte limitado **6** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **8**
+**Implementación**  Contrato estable **18** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **8**
 
 **Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -102,7 +102,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **Soporte limitado** | Una parte de melodía o piano del SDK con hasta dos voces. Sin exportación general. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Vista previa** | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
 | [Notación de una voz](../../examples/sdk/notation-melody/stable.md#melody.es)<a id="scope-melody"></a> | **Contrato estable** | TypeScript y Python, 4/4, PPQ 480, corcheas, 1–64 compases. Creación, sustitución y lectura con silencios y ligaduras. 159 casos en Windows x64. |
-| [Notación ampliada](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **Soporte limitado** | Acordes, voces adicionales, compases opcionales, puntillos y grupos irregulares tienen soporte limitado. |
+| [Notación ampliada](../../examples/sdk/notation-melody/voices.md#voices.es)<a id="scope-notation-options"></a> | **Contrato estable** | Un pentagrama, hasta dos voces y ocho notas por acorde. Cambios de compás, anacrusa, puntillos, tresillos y quintillos. TypeScript y Python, Windows x64, 72 casos. |
 | [Agrupación métrica](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **Vista previa** | Python y JavaScript calculan grupos métricos. Probado en consola de Windows. |
 | [Silencios de varios compases](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **Vista previa** | Silencios agrupados. Apertura y división por tick de reproducción con visitas fijas en una parte. |
 | [Sugerencias de silencios múltiples](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **Vista previa** | Opción v1 en TypeScript y Python. Las sugerencias conservan la partitura. |

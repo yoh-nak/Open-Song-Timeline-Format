@@ -421,23 +421,23 @@
   },
   "notation-options": {
     "area": "notation",
-    "level": "scoped",
-    "target": "../typescript/FEATURES.tsv",
+    "level": "stable",
+    "target": "../../examples/sdk/notation-melody/voices.md#voices{lang}",
     "en": [
       "Extended notation",
-      "Chords, extra voices, optional meters, dotted notes and tuplets are implemented extensions with narrower guarantees."
+      "One staff, up to two voices and eight notes per chord. Meter changes, pickups, dotted rhythm, triplets and quintuplets. TypeScript and Python, Windows x64, 72 cases."
     ],
     "ja": [
       "和音・複声部などの記譜",
-      "和音、複声部、拍子指定、付点音符、連符は実装済みの拡張です。単旋律と同じ互換保証はありません。"
+      "1譜表に最大2声部、和音は各声部8音まで。拍子変更、弱起、付点、3連符・5連符を含む72例をWindows x64のTypeScriptとPythonで確認。"
     ],
     "es": [
       "Notación ampliada",
-      "Acordes, voces adicionales, compases opcionales, puntillos y grupos irregulares tienen soporte limitado."
+      "Un pentagrama, hasta dos voces y ocho notas por acorde. Cambios de compás, anacrusa, puntillos, tresillos y quintillos. TypeScript y Python, Windows x64, 72 casos."
     ],
     "zh": [
       "扩展记谱",
-      "和弦、多声部、可选拍号、附点和连音为已实现扩展，兼容保证有限。"
+      "单谱表最多两个声部，每个声部的和弦最多八音。包括变拍、弱起、附点、三连音和五连音。Windows x64 上的 TypeScript 和 Python 已验证 72 例。"
     ]
   },
   "meter": {

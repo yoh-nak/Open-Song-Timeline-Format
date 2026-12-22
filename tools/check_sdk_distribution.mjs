@@ -187,6 +187,8 @@ run(python, ["-I", "-c",
 console.log("PASS installed Python MusicXML import/export, piano and note gate replay");
 console.log(run(process.execPath, [join(root, "tools", "check_notation_melody.mjs"),
   installed, python, pythonTarget]));
+console.log(run(process.execPath, [join(root, "tools", "check_notation_voices.mjs"),
+  installed, python, pythonTarget]));
 console.log(run(process.execPath, [join(root, "tools", "check_serial_dsp.mjs"),
   installed, python, pythonTarget]));
 const liteProjectionDir = join(npmTarget, "lite-projection");

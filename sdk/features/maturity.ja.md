@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  安定保証 **17** · 限定対応 **6** · プレビュー **17** · 実験段階 **20** · 参照例 **8**
+**実装・提供状況**  安定保証 **18** · 限定対応 **5** · プレビュー **17** · 実験段階 **20** · 参照例 **8**
 
 **計画・未対応**  計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [別端末間の共同編集](#scope-network-devices) / [複数端末の同期再生](#scope-network-playback)) · 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -102,7 +102,7 @@
 | [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-xml-export"></a> | **限定対応** | SDK作成の1段譜またはピアノ2段譜、最大2声。汎用の楽譜書出は未対応です。 |
 | [楽譜レイアウト](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **プレビュー** | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
 | [単旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja)<a id="scope-melody"></a> | **安定保証** | TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。 |
-| [和音・複声部などの記譜](../typescript/FEATURES.tsv)<a id="scope-notation-options"></a> | **限定対応** | 和音、複声部、拍子指定、付点音符、連符は実装済みの拡張です。単旋律と同じ互換保証はありません。 |
+| [和音・複声部などの記譜](../../examples/sdk/notation-melody/voices.md#voices.ja)<a id="scope-notation-options"></a> | **安定保証** | 1譜表に最大2声部、和音は各声部8音まで。拍子変更、弱起、付点、3連符・5連符を含む72例をWindows x64のTypeScriptとPythonで確認。 |
 | [拍のグループ化](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **プレビュー** | Python・JavaScriptで拍のまとまりを計算します。Windowsのコマンドラインで検証しました。 |
 | [複小節休符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **プレビュー** | 複小節休符の表示・編集。1パートの固定演奏順で再生位置から部分解除・分割が可能。 |
 | [複小節休符の候補表示](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **プレビュー** | TypeScript・Pythonの任意指定で候補を読み取ります。スコアは変更しません。 |

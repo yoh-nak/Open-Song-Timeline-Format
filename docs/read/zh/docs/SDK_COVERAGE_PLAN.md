@@ -4022,6 +4022,8 @@ Portable DSP rc.5 验证了 44100 和 48000 Hz 下八秒静音后的响度检测
 
 [中断增益渐变](../../../../examples/sdk/effects-host/README.md#zh)从前一帧增益开始并保留已有回声。仅供离线比较。
 
-[旋律记谱](../../../../examples/sdk/notation-melody/stable.md#melody.zh) · 4/4 拍、八分音符网格的单声部旋律。可创建、替换和重新打开，含延音线与休止符。Windows x64 上的 TypeScript 和 Python 已验证 159 例。附加选项仍为有限支持。
+[旋律记谱](../../../../examples/sdk/notation-melody/stable.md#melody.zh) · 4/4 拍、八分音符网格的单声部旋律。可创建、替换和重新打开，含延音线与休止符。Windows x64 上的 TypeScript 和 Python 已验证 159 例。
+
+[扩展记谱](../../../../examples/sdk/notation-melody/voices.md#voices.zh) · 单谱表最多两个声部，每个声部的和弦最多八音。包括变拍、弱起、附点、三连音和五连音。Windows x64 上的 TypeScript 和 Python 已验证 72 例。
 
 [稳定的离线串联 DSP](../../../../examples/sdk/serial-dsp/stable.md#serial.zh) · TypeScript 和 Python 从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声。在 Windows x64 上验证 SDK 1.1.27 和开发版，各 50 例。不含原生 ABI 和实时宿主。
