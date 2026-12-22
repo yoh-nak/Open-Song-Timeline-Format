@@ -259,3 +259,76 @@ matched the reference hashes. These compare delivery, not separation quality.
 48 kHzの合成音4条件と44.1 kHzの歌声8条件で一括処理と一致しました。
 途中・最終ブロックのキャンセル、入力・ガイドの変更、WAVの欠損、メタデータ・
 2本目の保存失敗、既存出力先の計8条件で、不完全な結果は公開されませんでした。
+
+<a id="import"></a>
+## Pair placement · separation-host/4
+
+[track_import.py](track_import.py) · [check_track_import.py](check_track_import.py) · [WAV export](#wav)
+
+Use the folders from the commands above. Supply the source and the intended
+timeline origin independently of the manifest. Only the test needs the DLL.
+Run from the repository root with Python 3.12.
+
+~~~sh
+python examples/sdk/separation-host/track_import.py input.wav attacks --origin 96000
+python examples/sdk/separation-host/track_import.py input.wav notes --origin 0 --guide guide.json
+python examples/sdk/separation-host/check_track_import.py LIBRARY
+~~~
+
+The CLI loads both tracks, prints their roles, positions, lengths, channels and
+rate, then closes the timeline. To retain them in an offline editor, use the
+following sequence with pathlib.Path arguments and a worker executor.
+
+~~~python
+from track_import import Timeline, prepare
+timeline = Timeline(source, origin, guide_path)  # None for HPSS
+future = executor.submit(prepare, timeline.begin(), folder)
+# After completion on the serialized host thread
+with future.result() as pending:
+    timeline.commit(pending)
+first_role, second_role = timeline.tracks  # two roles, each contains all channels
+first_frame = first_role.read(origin, 1)
+timeline.close()
+~~~
+
+~~~text
+host selection + result.json + two WAVs
+                  ↓ validate and copy
+pending pair → commit → role 0  [origin, origin + frames)
+                      → role 1  [origin, origin + frames)
+~~~
+
+begin() supersedes older requests. Call cancel() on edits, undo or removal.
+commit() rechecks the source and guide, then replaces one pair. A failed
+import leaves the previous pair available. A successful replacement or close()
+ends its lifetime. Read absolute integer frames, receiving interleaved floats
+with the shared PCM16 scale undone. Serialize reads, commits and close. Reserve
+temporary storage for the source, both tracks and any previous pair. Keep
+external edits serialized at handoff. This session is temporary and does not
+write a DAW project. The host trusts the producer. Hashes, roles, clocks and
+reconstruction check consistency, not authenticity or musical isolation.
+Only the two rc.4 methods exported by wav_host.py are accepted. Missing source
+hashes, malformed or stale pairs raise ValueError or file/decoder errors.
+
+### 日本語
+
+上のコマンドで保存したフォルダーを指定します。元のWAV、ホストが把握している
+開始フレーム、音高指定時のガイドを別に渡します。検証後に2トラックを同時に配置し、
+失敗した場合は前の2トラックを保持します。図の2行は左右のチャンネルではなく、
+それぞれが全チャンネルを含む分離結果です。read にはタイムライン上の絶対フレームを
+指定します。編集や取り消しの際は cancel を呼び、反映時は外部の変更と読み出しを
+直列化します。確認用の一時コピーを使い、終了時に close で解放します。参照ホスト内の
+配置までが対象です。実DAWのプロジェクトには書き込みません。
+
+### Español
+
+Indique el WAV de origen, la posición inicial y, si procede, la guía. El editor
+valida ambas pistas antes de sustituir el par. Use posiciones absolutas al leer.
+Llame a cancel al editar y a close al terminar. Las copias son temporales y no
+se guarda un proyecto de DAW.
+
+### 简体中文
+
+单独提供源 WAV、时间线起始帧和可选的音高引导文件。两条音轨均通过验证后才一起替换，
+失败时保留原有音轨。读取时使用绝对帧位置。编辑时调用 cancel，结束时调用 close。
+示例仅使用临时副本，不写入实际 DAW 工程。

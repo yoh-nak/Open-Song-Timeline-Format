@@ -49,8 +49,8 @@ Discard stale separation output after an edit or reopen.
 <a id="separation-blocks"></a>
 ## separation-host/2
 
-Process long recordings in blocks.
+Separate long recordings in blocks and place both saved tracks together.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 rc.4 block host. 8 kHz mono 180 s and stereo 90 s plus 37 frames. Temporary files, offline only. Windows x64 Python 3.12.14, rc.4. Two PCM16 WAVs matched the whole-clip reference on 12 renders. Eight rollback cases. No project import. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) |
+| Windows x64 rc.4, Python 3.12.14. 8 kHz blocks, 180 s mono and 90 s stereo. 12 WAV comparisons and 8 rollback cases. Both methods placed 70,037 frames at 48 kHz in mono and stereo. Temporary offline timeline, no DAW. | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3](../../examples/sdk/separation-host/README.md#wav) · [separation-host/4](../../examples/sdk/separation-host/README.md#import) |
