@@ -107,26 +107,26 @@
     "en": {
       "name": "Audio Editing",
       "purpose": "Inspect analysis windows before editing audio.",
-      "status": "Python preview, 44 + 12 measurements checked, 12 replays. Warp rendering planned. Windows x64 Python preview, 52 ranges, 156 exact WAVs. Node checked one.",
-      "links": "[Audio Editing](../../tools/audio_editing.md#en) · [Reselect](../../tools/audio_editing.md#reselect)"
+      "status": "Python preview, 44 + 12 measurements checked, 12 replays. Warp rendering planned. Windows x64 Python preview, 52 ranges, 156 exact WAVs. Node checked one. Windows x64 Python preview + Node, 12 matching WAVs. Fractional endpoints require explicit rounding. No DAW or listening test.",
+      "links": "[Audio Editing](../../tools/audio_editing.md#en) · [Reselect](../../tools/audio_editing.md#reselect) · [Trim curve](../../tools/audio_editing.md#trim-curve)"
     },
     "ja": {
       "name": "Audio Editing",
       "purpose": "音声編集に使う解析区間を確認します。",
-      "status": "Python試作で44窓と12窓を照合、12件再現。ワープ処理は計画段階。 Windows x64 Python試作で52区間、156件のWAVが一致。Nodeは1件。",
-      "links": "[Audio Editing](../../tools/audio_editing.md#ja) · [区間再指定](../../tools/audio_editing.md#reselect)"
+      "status": "Python試作で44窓と12窓を照合、12件再現。ワープ処理は計画段階。 Windows x64 Python試作で52区間、156件のWAVが一致。Nodeは1件。 Windows x64 Python試作とNodeでWAV全12件一致。端点の丸めは明示指定。実DAW・聴感未確認。",
+      "links": "[Audio Editing](../../tools/audio_editing.md#ja) · [区間再指定](../../tools/audio_editing.md#reselect) · [カーブの切り出し](../../tools/audio_editing.md#trim-curve)"
     },
     "es": {
       "name": "Audio Editing",
       "purpose": "Examina las ventanas de análisis antes de editar.",
-      "status": "Vista previa Python, 44 y 12 mediciones, 12 reproducciones. Renderizado warp previsto. Windows x64 Python preliminar, 52 intervalos y 156 WAV idénticos. Uno en Node.",
-      "links": "[Audio Editing](../../tools/audio_editing.md#es) · [Cambiar intervalo](../../tools/audio_editing.md#reselect)"
+      "status": "Vista previa Python, 44 y 12 mediciones, 12 reproducciones. Renderizado warp previsto. Windows x64 Python preliminar, 52 intervalos y 156 WAV idénticos. Uno en Node. Windows x64 Python preliminar y Node, 12 WAV iguales. Redondeo explícito de extremos. Sin DAW ni escucha.",
+      "links": "[Audio Editing](../../tools/audio_editing.md#es) · [Cambiar intervalo](../../tools/audio_editing.md#reselect) · [Recortar curva](../../tools/audio_editing.md#trim-curve)"
     },
     "zh": {
       "name": "Audio Editing",
       "purpose": "检查音频编辑所用的分析窗口。",
-      "status": "Python 预览核对44和12个测量窗，重现12次。变速渲染处于规划阶段。 Windows x64 Python 预览，52 个区间，156 个 WAV 一致。Node 验证 1 个。",
-      "links": "[Audio Editing](../../tools/audio_editing.md#zh) · [重新选区](../../tools/audio_editing.md#reselect)"
+      "status": "Python 预览核对44和12个测量窗，重现12次。变速渲染处于规划阶段。 Windows x64 Python 预览，52 个区间，156 个 WAV 一致。Node 验证 1 个。 Windows x64 Python 预览与 Node 的 12 个 WAV 一致。端点取整须明确指定。未验证实际 DAW 或听感。",
+      "links": "[Audio Editing](../../tools/audio_editing.md#zh) · [重新选区](../../tools/audio_editing.md#reselect) · [裁剪曲线](../../tools/audio_editing.md#trim-curve)"
     }
   }
 }

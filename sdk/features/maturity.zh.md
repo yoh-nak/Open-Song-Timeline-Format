@@ -1,0 +1,117 @@
+# 各功能的成熟度
+
+[![English](../../docs/images/nav/lang-en.svg)](maturity.md) [![日本語](../../docs/images/nav/lang-ja.svg)](maturity.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](maturity.es.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](maturity.zh.md)
+
+[← 功能目录](README.zh.md) · [兼容性表](compatibility.zh.md)
+
+<!-- Generated from sdk/features/maturity.json. Update the existing feature ID. -->
+<a id="capabilities"></a>
+点击功能名称查看依据。评级仅适用于所列接口和环境。 本文使用机器辅助编写。
+
+[乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 与宿主](#area-tools)
+
+- 稳定范围指有兼容性保证的契约。有限支持指已实现但有使用条件的扩展功能。
+- 预览版的接口可能变化。候选版是供评估的待发布软件包。实验阶段指原型。参考示例仅涵盖示例中的用法。
+- 暂不支持表示没有符合条件的实现。范围之外表示明确排除的功能。表中的“—”表示暂无验证记录。
+
+<a id="area-files"></a>
+## 乐谱与工程
+
+| 功能 | 成熟度 | 适用范围与限制 |
+|---|---|---|
+| [乐曲与工程读写](../SCOPE.json) | 稳定范围 | TypeScript 和 Python。稳定承诺仅覆盖 SDK 1.0 规定的九项契约。 |
+| [OSTFP 原生读取（Package C）](../FEATURES.tsv) | 稳定范围 | ABI 1 支持验证原始文件、核对外部素材和读取经验证的乐曲概要。完整工程操作使用各自的契约。 |
+| [OSTFP 读取（C++）](../cpp/README.md#ostfp-stable-reading) | 稳定范围 | 保证支持范围内的 OSTFP 验证与乐谱读取源码兼容。 |
+| [OSTFP 读取（Rust）](../rust/README.md) | 稳定范围 | 仅保证支持范围内的只读源码接口，无稳定二进制 ABI。 |
+| [OSTF Lite](../reference/README.zh.md#lite-stable-scope) | 稳定范围 | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
+| [Lite 音符区间](../python/src/ostf_sdk/FEATURES.tsv) | 有限支持 | Python 可读取指定区间的音符，Lite 转换保证不涵盖此接口。 |
+| [插件状态存储](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 可替换包内状态，宿主播放需另行验证。 |
+| [原生恢复评估](../python/src/ostf_sdk/FEATURES.tsv) | 预览版 | TypeScript 和 Python 检查恢复条件，不加载插件。 |
+| [PCM 核验](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 核验包内 PCM 记录，不评估听感。 |
+
+<a id="area-notation"></a>
+## 记谱与编辑
+
+| 功能 | 成熟度 | 适用范围与限制 |
+|---|---|---|
+| [MusicXML 交换](notation.zh.md#xml-status) | 有限支持 | 支持现有乐曲的初始速度和反复，未确认完整乐谱往返。 |
+| [乐谱布局](../score-layout/FEATURES.tsv) | 预览版 | 提供单谱表和小节坐标，不保证整谱排版。 |
+| [旋律记谱](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 生成旋律记谱候选，供采纳前审核。 |
+| [节拍分组](../grouped-meter/FEATURES.tsv) | 预览版 | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |
+| [多小节休止符](../multi-rests/FEATURES.tsv) | 预览版 | 显示和编辑多小节休止符。按演奏位置展开小节仅支持一个分谱及固定演奏顺序。 |
+| [多小节休止建议](../typescript/FEATURES.tsv) | 预览版 | TypeScript 和 Python 通过可选参数读取建议，不修改乐谱。 |
+| [音符与和弦编辑](../FEATURES.tsv) | 参考示例 | Python 示例可编辑支持的 Core 乐谱中的音符及和弦组成音。 |
+| [乐句编辑](notation.zh.md#delete) | 参考示例 | 用于选定声部的 Python 示例，发布示例 ZIP 不扩大 SDK 稳定承诺。 |
+| [节奏量化](notation.zh.md#swing-quantize) | 参考示例 | 单声部可调力度与摇摆，位置须能用记谱网格表示。 |
+| [演奏顺序与音符跟踪](notation.zh.md#playhead) | 参考示例 | 将反复段落的播放位置映射到单声部音符，未验证 DAW 显示。 |
+| [乐谱识别](notation.zh.md#recognition) | 实验阶段 | 从 PDF、PNG 生成候选乐曲，未验证扫描仪及 DAW。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+
+<a id="area-arrangement"></a>
+## 编曲与生成
+
+| 功能 | 成熟度 | 适用范围与限制 |
+|---|---|---|
+| [生成候选验证](../python/src/ostf_sdk/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 在采纳前核验候选，检查本身无需生成引擎。 |
+| [编曲生成](score.zh.md#arrangement) | 实验阶段 | 已在参考宿主验证候选比较与撤销，未验证外部 AI 或 DAW。 |
+| [节奏伴奏生成](../../examples/sdk/scoped-generation/README.md#groove) | 实验阶段 | 参考宿主已验证鼓点位置和撤销，未做 DAW 或听感测试。 |
+
+<a id="area-sound"></a>
+## 音源与 DSP
+
+| 功能 | 成熟度 | 适用范围与限制 |
+|---|---|---|
+| [Keys 键盘音源](effects.zh.md#keys) | 稳定范围 | Windows (x64) 的 C ABI 1、分块渲染和 KeysState 1 恢复。不保证实时期限。 |
+| [正弦波音源](../portable-dsp/FEATURES.tsv) | 预览版 | C++17 单音及多声部，已在 Windows 验证软件合成。 |
+| [串联 DSP 渲染](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 渲染支持的串联处理链，原生 ABI 另有契约。 |
+| [Portable DSP 分块处理](effects.zh.md#dsp-status) | 预览版 | 查询已安装库。立体声 C ABI 示例支持分声道包拆分及停止后使用保留的音频和事件恢复状态。 |
+| [滤波与均衡](compatibility.zh.md#dsp) | 预览版 | 处理音频块前需准备滤波器系数。 |
+| [动态处理](compatibility.zh.md#dsp) | 预览版 | 联动压缩支持单声道或立体声侧链，通道限制因效果而异。 |
+| [立体声延迟](effects.zh.md#delay) | 预览版 | 左右交替延迟可调混合比与反馈量，已在 44.1 和 48 kHz 离线验证。 |
+| [离线混响](../portable-dsp/FEATURES.tsv) | 预览版 | 支持 Hall、Room、Plate 和反向混响，前三类 C ABI 方案限 48 kHz。 |
+| [响度与频谱](../portable-dsp/FEATURES.tsv) | 预览版 | C++17 也支持立体声分析，播放与离线测量范围不同。 |
+
+<a id="area-pitch"></a>
+## 音高与音频编辑
+
+| 功能 | 成熟度 | 适用范围与限制 |
+|---|---|---|
+| [离线音高处理](../portable-dsp/FEATURES.tsv) | 预览版 | 仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。 |
+| [音频编辑](pitch.zh.md#audio-editing) | 实验阶段 | 选区与边界检查处于原型阶段，时间变形渲染尚在规划中。 |
+| [音高曲线编辑](pitch.zh.md#audio-editing) | 实验阶段 | Python 与 Node 的 12 个 WAV 片段一致，非整数端点需指定取整方式。 |
+| [音高对比试听](pitch.zh.md#audition) | 实验阶段 | 仅验证浏览器静音播放和模拟回答，无听众评分。 |
+
+<a id="area-voice"></a>
+## 歌声合成
+
+| 功能 | 成熟度 | 适用范围与限制 |
+|---|---|---|
+| [IPA 歌声 WAV 试听](singing.zh.md#ipa) | 预览版 | 使用部分 IPA 音素及固定速度生成最长 60 秒的 WAV。 |
+| [Python 内部歌声引擎](../python/src/ostf_sdk/FEATURES.tsv) | 实验阶段 | Windows 离线 PCM 内部实现，无公开 Python 接口。 |
+| [外部歌声引擎](singing.zh.md#singing) | 实验阶段 | 离线参考流程，合成需要 CPython，未验证实时运行。 |
+| [混合歌声回放](singing.zh.md#hybrid) | 实验阶段 | Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。 |
+| [歌声分轨交换](../../examples/sdk/offline-singing/native-stems.md) | 参考示例 | Windows 上 Node 与 C# 交换两个合成声部，仅验证离线音频块。 |
+| [歌声 MIDI 交换](singing.zh.md#midi) | 参考示例 | 单音声部的 Python SMF 1 示例，不含音标及音色。 |
+
+<a id="area-analysis"></a>
+## 分析与分离
+
+| 功能 | 成熟度 | 适用范围与限制 |
+|---|---|---|
+| [谐波与打击成分分离](analysis.zh.md#separation) | 预览版 | HPSS 离线估计两种成分，不能据此识别乐器。 |
+| [音高引导提取](analysis.zh.md#attacks) | 预览版 | pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。 |
+| [分平面音频分离](../source-separation/FEATURES.tsv) | 预览版 | 原生离线处理按通道使用缓冲区，需暂存完整结果。 |
+| [分块分离宿主](analysis.zh.md#separation-blocks) | 参考示例 | Python 离线参考宿主已验证 8 kHz 单声道与立体声，无实时保证。 |
+| [起音分析](analysis.zh.md#analysis) | 实验阶段 | 离线分析单声道起音时间，可筛选新增候选，不自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [按乐器分轨](../source-separation/README.md) | 暂不支持 | instrument-stems 暂无合格方法。 |
+
+<a id="area-tools"></a>
+## Tools 与宿主
+
+| 功能 | 成熟度 | 适用范围与限制 |
+|---|---|---|
+| [Tools · TypeScript / JavaScript](../typescript/FEATURES.tsv) | 稳定范围 | TypeScript/JS 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。宿主执行另行约定。 [API](../typescript/README.md#tools-negotiation) |
+| [Tools 协商（Python）](../python/src/ostf_sdk/FEATURES.tsv) | 有限支持 | negotiate_draft_tool 属于有限支持的扩展，不适用 TypeScript 保证。 |
+| [VST3 宿主](hosts.zh.md#mac-playback) | 实验阶段 | Windows 与 macOS 参考宿主已验证同一产品的两个实例。 |
+| [CLAP 宿主](compatibility.zh.md#hosts) | 实验阶段 | Windows 和 macOS 参考宿主验证了状态恢复及与 VST3 共用。 |
+| [AUv3 宿主](compatibility.zh.md#hosts) | 实验阶段 | macOS 参考宿主已验证与 CLAP 共用，AUv2 暂无验证记录。 |
+| [AAX 适配器](../../docs/DEVELOPMENT_PLAN.ja.md) | 范围之外 | 不在 Tools 适配范围内，仍可记录已保存的设备格式名。 |

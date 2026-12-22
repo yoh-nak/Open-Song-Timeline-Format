@@ -1160,10 +1160,10 @@
   },
   "sdkFeatureMaturity": {
     "branch": "develop",
-    "source": "0e358737d84555ef87acf89007523ee6636c0b67",
-    "scope": "sdk/features/maturity.json defines 23 features in eight categories for the four compatibility pages. Audio selection evidence retained in sdk/features/data/pitch.json.",
-    "checks": "Catalog regeneration, local links and generator tests on Windows. Documentation only. SDK runtime and hosts not retested.",
-    "next": "Update the existing feature ID when its supported scope changes."
+    "verifiedSource": "73953833f1dba9c6a8703afc47ddeb64fe25ffc4",
+    "scope": "sdk/features/maturity.json and maturity*.md. 54 features across eight areas. Reviewed SDK 1.1.27, native scope records and Keys 0.27.0. Retained groove and curve evidence in data/score.json and data/pitch.json.",
+    "checks": "Windows catalog generation, tests and local routes in four languages. Documentation only. SDK and host tests not rerun.",
+    "next": "Update the owning feature by ID and regenerate with python tools/build_feature_catalog.py --write."
   },
   "pitchReselection": {
     "branch": "develop",

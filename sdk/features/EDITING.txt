@@ -9,7 +9,7 @@ links は使い方と根拠へのリンク。測定の詳細は試験資料、�
 変更の履歴は Git に残す。該当パッケージの FEATURES.tsv も併せて更新する。
 新たに選べる独立した操作だけを tools/build_feature_catalog.py の REGISTER に登録する。
 機能別の成熟度は maturity.json の既存IDで level と根拠のリンク、4言語の範囲を更新する。
-操作・試験・版ごとに行を増やさない。compatibility*.md の成熟度以外の表は4言語で直接更新する。
+操作・試験・版ごとに行を増やさない。area は分野を指定する。maturity*.md は生成物。compatibility*.md の互換表は4言語で直接更新する。
 
 Edit one existing ID in data/<topic>.json in en, ja, es and zh. Replace status in place.
 Keep name and purpose about the operation. Summarize current coverage in status, including
@@ -17,7 +17,7 @@ version, environment, measured scope and limits. Use links for examples and evid
 Keep benchmark detail in test reports, hashes in receipts and history in Git. Update the
 owning FEATURES.tsv when applicable. Only register a new ID for a distinct user operation.
 Update level, evidence target and all four scopes in maturity.json by feature ID.
-Keep one row per feature across operations, tests and versions. Only edit the remaining
+Keep one row per feature across operations, tests and versions. Use area for grouping. Regenerate maturity*.md. Only edit the compatibility
 tables in compatibility*.md directly. Do not append test logs.
 
 python tools/build_feature_catalog.py --write

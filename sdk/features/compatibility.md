@@ -5,38 +5,7 @@
 [← SDK feature reference](README.md) · Machine-assisted text.
 
 <a id="capabilities"></a>
-## Maturity by feature
-
-- Stable scope covers guaranteed contracts. Limited support covers implemented extensions with specific limits.
-- Preview interfaces may change. A release candidate is packaged for evaluation. Experimental features are prototypes. A reference example covers only the sample.
-- Unsupported means no qualifying implementation. Out of scope means deliberately excluded. A dash (—) means no evidence is recorded.
-
-| Feature | Maturity | Scope and limits |
-|---|---|---|
-| [Score and project I/O](../SCOPE.json) | Stable scope | TypeScript and Python. Stability covers only the nine SDK 1.0 contracts. |
-| [Native OSTFP reading (Package C)](../FEATURES.tsv) | Stable scope | ABI 1 covers archive verification, external asset preflight and verified Score overview. Full project operations have separate contracts. |
-| [OSTFP C++ and Rust readers](../cpp/README.md#ostfp-stable-reading) | Stable scope | Bounded archive and Score reading. The C++ and Rust source contracts are verified independently. |
-| [OSTF Lite](../reference/README.md#lite-stable-scope) | Stable scope | Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving. |
-| [MusicXML exchange](notation.md#xml-status) | Limited support | Initial tempo and repeats for an existing score. Full notation round trips are unverified. |
-| [Score layout](../score-layout/FEATURES.tsv) | Preview | Coordinates for one staff and measure. No full engraving guarantee. |
-| [Multi-measure rests](../multi-rests/FEATURES.tsv) | Preview | Grouped display and editing. Reveal by Performance Tick supports fixed visits in one part. |
-| [Phrase editing](notation.md#delete) | Reference example | Python examples for a selected voice. A published example ZIP does not extend SDK guarantees. |
-| [Score recognition](notation.md#recognition) | Experimental | PDF and PNG fixtures produce candidate scores. Scanner and DAW integration unverified. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
-| [Arrangement generation](score.md#arrangement) | Experimental | Compare and undo candidates in a reference host. External AI and DAW use unverified. |
-| [Portable DSP effects](effects.md#dsp-status) | Preview | Query the installed library. Stereo C ABI examples cover planar packet splitting and stopped replay using retained PCM and events. |
-| [Keys instruments](effects.md#keys) | Stable scope | Windows (x64) C ABI 1, block rendering and KeysState 1 restore. Real-time deadlines excluded. |
-| [Offline pitch processing](../portable-dsp/FEATURES.tsv) | Preview | Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate. |
-| [Audio editing](pitch.md#audio-editing) | Experimental | Prototype for range selection and boundary checks. Warp rendering is planned. |
-| [Built-in singing synthesis](singing.md#ipa) | Preview | WAV preview using a limited IPA inventory, constant tempo and up to 60 seconds. |
-| [External singing engines](singing.md#singing) | Experimental | Offline reference workflow. CPython is required for synthesis. No real-time verification. |
-| [Vocal MIDI exchange](singing.md#midi) | Reference example | Python SMF 1 example for monophonic parts. Phonetics and timbre are excluded. |
-| [Harmonic and percussive separation](analysis.md#separation) | Preview | HPSS produces two offline estimates. They do not identify instruments. |
-| [Pitch-guided extraction](analysis.md#attacks) | Preview | pitch-comb needs note spans and frequencies. Other sounds can share harmonics. |
-| [Onset analysis](analysis.md#analysis) | Experimental | Offline mono onset analysis and optional candidate filtering. No automatic score edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
-| [Instrument stems](../source-separation/README.md) | Unsupported | No qualified method is registered for instrument-stems. |
-| [OSTF Tools negotiation](../typescript/FEATURES.tsv) | Stable scope | TypeScript/JS · Highest shared revision, eligible operations in tool order or null. Host execution remains separate. [API](../typescript/README.md#tools-negotiation) |
-| [Plug-in hosting](hosts.md#mac-playback) | Experimental | Reference hosts cover selected formats and platforms. See the host table for details. |
-| [AAX adapter](../../docs/DEVELOPMENT_PLAN.ja.md) | Out of scope | Outside the Tools adapter scope. A saved format identifier can still be present. |
+**[Maturity by feature](maturity.md)**
 
 <a id="dsp"></a>
 ## DSP and effects catalog

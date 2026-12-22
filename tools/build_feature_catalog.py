@@ -102,8 +102,10 @@ def render(records, lang):
     note = label("Machine-assisted text.", "機械支援で作成した資料です。", "Texto con asistencia automática.", "本文使用机器辅助编写。")
     ref = label("Compatibility tables", "対応表", "Tablas de compatibilidad", "兼容性表")
     home = label("Catalog", "機能一覧", "Catálogo", "功能目录")
+    maturity = f"[{GUIDE[lang][0]}]({filename(MATURITY_PAGE)})"
+    yield edition(MATURITY_PAGE, lang), maturity_section(lang, home, ref, note)
     index = top(INDEX, title)
-    index += [f"[API](../reference/{filename(INDEX)}) · [C ABI](../abi/{filename(INDEX)}) · [SDK](../README.md) · [{ref}]({filename(REFERENCE)})", "",
+    index += [f"[API](../reference/{filename(INDEX)}) · [C ABI](../abi/{filename(INDEX)}) · [SDK](../README.md) · {maturity} · [{ref}]({filename(REFERENCE)})", "",
               label("Select an operation for its purpose, current support and evidence. Some examples require a separate build.",
                     "操作名を選ぶと、機能の説明、現在の対応状況、確認に使った資料を読めます。実行例には別途ビルドが必要なものがあります。",
                     "Elige una operación para ver su uso, soporte actual y pruebas. Algunos ejemplos requieren compilación aparte.",
@@ -121,7 +123,7 @@ def render(records, lang):
             links.append(f'{anchor(key)}[{name}]({filename(source)}#{key})')
             local.append(f'[{name}](#{key})')
         index.append(f'| [{names[i]}]({filename(source)}) | {" · ".join(links)} |')
-        page += [f"[← {home}]({filename(INDEX)}) · [{ref}]({filename(REFERENCE)})", "",
+        page += [f"[← {home}]({filename(INDEX)}) · {maturity} · [{ref}]({filename(REFERENCE)})", "",
                  " · ".join(local), "", note, ""]
         for key in keys:
             row = records[key][lang]
@@ -130,9 +132,8 @@ def render(records, lang):
                            "| Estado actual | Uso y pruebas |", "| 当前状态 | 用法与依据 |"),
                      "|---|---|", f'| {row["status"]} | {row["links"]} |', ""]
         yield edition(source, lang), "\n".join(page)
-    index += ["", "## " + ref, ""]
+    index += ["", "## " + ref, "", f'- {anchor("capabilities")}{maturity}']
     for key, titles in (
-        ("capabilities", ("Maturity", "成熟度", "Madurez", "成熟度")),
         ("dsp", ("DSP and effects", "DSP・エフェクト", "DSP y efectos", "DSP 与效果")),
         ("formats", ("Formats", "フォーマット", "Formatos", "格式")),
         ("hosts", ("Plug-in hosts", "ホスト・プラグイン", "Anfitriones", "宿主与插件")),
@@ -143,6 +144,17 @@ def render(records, lang):
     yield edition(INDEX, lang), "\n".join(index) + "\n"
 
 
+MATURITY_PAGE = BASE / "maturity.md"
+AREAS = {
+    "files": ("Scores and projects", "スコア・プロジェクト", "Partituras y proyectos", "乐谱与工程"),
+    "notation": ("Notation and editing", "記譜・楽譜編集", "Notación y edición", "记谱与编辑"),
+    "arrangement": ("Arrangement", "編曲・生成", "Arreglos y generación", "编曲与生成"),
+    "sound": ("Instruments and DSP", "音源・DSP", "Instrumentos y DSP", "音源与 DSP"),
+    "pitch": ("Pitch and audio editing", "音程・音声編集", "Tono y edición de audio", "音高与音频编辑"),
+    "voice": ("Singing", "歌声合成", "Síntesis vocal", "歌声合成"),
+    "analysis": ("Analysis and separation", "解析・音源分離", "Análisis y separación", "分析与分离"),
+    "tools": ("Tools and hosts", "Tools・ホスト連携", "Tools y anfitriones", "Tools 与宿主"),
+}
 MATURITY = ROOT / BASE / "maturity.json"
 LEVELS = {
     "stable": ("Stable scope", "安定範囲", "Alcance estable", "稳定范围"),
@@ -175,25 +187,42 @@ GUIDE = {
 }
 
 
-def maturity_section(lang):
+def maturity_section(lang, home, ref, note):
     rows = json.loads(MATURITY.read_text("utf8"), object_pairs_hook=unique)
     title, header, *guide = GUIDE[lang]
-    lines = [anchor("capabilities"), "## " + title, "", *("- " + line for line in guide),
-             "", f"| {header} |", "|---|---|---|"]
+    i = LANGS.index(lang)
+    page = edition(MATURITY_PAGE, lang)
+    intro = ("Follow each feature link for evidence. The rating covers only the stated interface and environment.",
+             "機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。",
+             "Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados.",
+             "点击功能名称查看依据。评级仅适用于所列接口和环境。")[i]
+    lines = ["# " + title, "", switcher(MATURITY_PAGE, page), "",
+             f"[← {home}]({edition(INDEX, lang).name}) · [{ref}]({edition(REFERENCE, lang).name})", "",
+             "<!-- Generated from sdk/features/maturity.json. Update the existing feature ID. -->",
+             anchor("capabilities"), intro + " " + note, "",
+             " · ".join(f"[{v[i]}](#area-{k})" for k, v in AREAS.items()), "",
+             *("- " + line for line in guide), ""]
+    groups = {key: [] for key in AREAS}
     names = set()
     for key, row in rows.items():
-        if (set(row) != {"level", "target", *LANGS} or row["level"] not in LEVELS
+        if (set(row) != {"area", "level", "target", *LANGS} or row["level"] not in LEVELS
+                or row["area"] not in AREAS
                 or not re.fullmatch(r"[a-z][a-z0-9-]*", key)):
             raise ValueError(f"Invalid maturity record: {key}")
         name, scope = row[lang]
         target = row["target"].format(lang="" if lang == "en" else "." + lang)
         if (name in names or not all(s.strip() and not re.search(r"[|\r\n]", s)
-                                     for s in (name, scope, target)) or len(scope) > 200):
+                                     for s in (name, scope, target)) or LOG.search(scope) or len(scope) > 200):
             raise ValueError(f"Invalid feature in {lang}: {key}")
         names.add(name)
         level = LEVELS[row["level"]][LANGS.index(lang)]
-        lines.append(f"| [{name}]({target}) | {level} | {scope} |")
-    return "\n".join(lines) + "\n\n"
+        groups[row["area"]].append(f"| [{name}]({target}) | {level} | {scope} |")
+    for key, entries in groups.items():
+        if not entries:
+            raise ValueError(f"Empty maturity area: {key}")
+        lines += [anchor("area-" + key), "## " + AREAS[key][i], "",
+                  f"| {header} |", "|---|---|---|", *entries, ""]
+    return "\n".join(lines)
 
 
 def main():
@@ -212,9 +241,10 @@ def main():
         _, end, after = rest.partition(anchor("dsp"))
         if not start or not end:
             raise SystemExit(f"Missing maturity section in {path}")
-        body = before + maturity_section(lang) + end + after
+        link = f"[{GUIDE[lang][0]}]({edition(MATURITY_PAGE, lang).name})"
+        body = before + start + "\n**" + link + "**\n\n" + end + after
         tables = re.findall(r"(?:^\|.*\|\n)+", body, re.M)
-        if len(tables) != 6 or any(len(set(line.count("|") for line in table.splitlines())) != 1 for table in tables):
+        if len(tables) != 5 or any(len(set(line.count("|") for line in table.splitlines())) != 1 for table in tables):
             raise SystemExit(f"Unexpected compatibility table shape in {path}")
         for line in body.splitlines():
             plain = LINK.sub(r"\1", line)

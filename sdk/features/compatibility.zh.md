@@ -5,38 +5,7 @@
 [← SDK 功能目录与支持情况](README.zh.md) · 本文使用机器辅助编写。
 
 <a id="capabilities"></a>
-## 各功能的成熟度
-
-- 稳定范围指有兼容性保证的契约。有限支持指已实现但有使用条件的扩展功能。
-- 预览版的接口可能变化。候选版是供评估的待发布软件包。实验阶段指原型。参考示例仅涵盖示例中的用法。
-- 暂不支持表示没有符合条件的实现。范围之外表示明确排除的功能。表中的“—”表示暂无验证记录。
-
-| 功能 | 成熟度 | 适用范围与限制 |
-|---|---|---|
-| [乐曲与工程读写](../SCOPE.json) | 稳定范围 | TypeScript 和 Python。稳定承诺仅覆盖 SDK 1.0 规定的九项契约。 |
-| [OSTFP 原生读取（Package C）](../FEATURES.tsv) | 稳定范围 | ABI 1 支持验证原始文件、核对外部素材和读取经验证的乐曲概要。完整工程操作使用各自的契约。 |
-| [OSTFP C++ 与 Rust 读取](../cpp/README.md#ostfp-stable-reading) | 稳定范围 | 稳定范围覆盖有界的工程包验证和乐曲读取，C++ 与 Rust 各有源码兼容契约。 |
-| [OSTF Lite](../reference/README.zh.md#lite-stable-scope) | 稳定范围 | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
-| [MusicXML 交换](notation.zh.md#xml-status) | 有限支持 | 支持现有乐曲的初始速度和反复，未确认完整乐谱往返。 |
-| [乐谱布局](../score-layout/FEATURES.tsv) | 预览版 | 提供单谱表和小节坐标，不保证整谱排版。 |
-| [多小节休止符](../multi-rests/FEATURES.tsv) | 预览版 | 显示和编辑多小节休止符。按演奏位置展开小节仅支持一个分谱及固定演奏顺序。 |
-| [乐句编辑](notation.zh.md#delete) | 参考示例 | 用于选定声部的 Python 示例，发布示例 ZIP 不扩大 SDK 稳定承诺。 |
-| [乐谱识别](notation.zh.md#recognition) | 实验阶段 | 从 PDF、PNG 生成候选乐曲，未验证扫描仪及 DAW。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
-| [编曲生成](score.zh.md#arrangement) | 实验阶段 | 已在参考宿主验证候选比较与撤销，未验证外部 AI 或 DAW。 |
-| [Portable DSP 效果](effects.zh.md#dsp-status) | 预览版 | 查询已安装库。立体声 C ABI 示例支持分声道包拆分及停止后使用保留的音频和事件恢复状态。 |
-| [Keys 键盘音源](effects.zh.md#keys) | 稳定范围 | Windows (x64) 的 C ABI 1、分块渲染和 KeysState 1 恢复。不保证实时期限。 |
-| [离线音高处理](../portable-dsp/FEATURES.tsv) | 预览版 | 仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。 |
-| [音频编辑](pitch.zh.md#audio-editing) | 实验阶段 | 选区与边界检查处于原型阶段，时间变形渲染尚在规划中。 |
-| [内置歌声合成](singing.zh.md#ipa) | 预览版 | 使用部分 IPA 音素及固定速度生成最长 60 秒的 WAV。 |
-| [外部歌声引擎](singing.zh.md#singing) | 实验阶段 | 离线参考流程，合成需要 CPython，未验证实时运行。 |
-| [歌声 MIDI 交换](singing.zh.md#midi) | 参考示例 | 单音声部的 Python SMF 1 示例，不含音标及音色。 |
-| [谐波与打击成分分离](analysis.zh.md#separation) | 预览版 | HPSS 离线估计两种成分，不能据此识别乐器。 |
-| [音高引导提取](analysis.zh.md#attacks) | 预览版 | pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。 |
-| [起音分析](analysis.zh.md#analysis) | 实验阶段 | 离线分析单声道起音时间，可筛选新增候选，不自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
-| [按乐器分轨](../source-separation/README.md) | 暂不支持 | instrument-stems 暂无合格方法。 |
-| [OSTF Tools 功能协商](../typescript/FEATURES.tsv) | 稳定范围 | TypeScript/JS 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。宿主执行另行约定。 [API](../typescript/README.md#tools-negotiation) |
-| [插件宿主集成](hosts.zh.md#mac-playback) | 实验阶段 | 仅在指定格式与平台的参考宿主验证，详见宿主表。 |
-| [AAX 适配器](../../docs/DEVELOPMENT_PLAN.ja.md) | 范围之外 | 不在 Tools 适配范围内，仍可记录已保存的设备格式名。 |
+**[各功能的成熟度](maturity.zh.md)**
 
 <a id="dsp"></a>
 ## DSP 与效果目录

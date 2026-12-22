@@ -5,38 +5,7 @@
 [← Catálogo de funciones y compatibilidad del SDK](README.es.md) · Texto con asistencia automática.
 
 <a id="capabilities"></a>
-## Madurez por función
-
-- El alcance estable cubre contratos garantizados. El soporte limitado cubre extensiones implementadas con restricciones.
-- La vista previa puede cambiar. La versión candidata se distribuye para evaluación. Experimental indica un prototipo. El ejemplo de referencia solo cubre la muestra.
-- Sin soporte indica que falta una implementación apta. Fuera de alcance indica una exclusión expresa. Una raya (—) indica que faltan datos.
-
-| Función | Madurez | Alcance y límites |
-|---|---|---|
-| [Entrada y salida de partituras y proyectos](../SCOPE.json) | Alcance estable | TypeScript y Python. La garantía solo cubre los nueve contratos del SDK 1.0. |
-| [Lectura nativa de OSTFP (Package C)](../FEATURES.tsv) | Alcance estable | ABI 1 cubre la identidad del archivo, los recursos externos y el resumen verificado de la partitura. Las operaciones completas tienen contratos propios. |
-| [Lectores OSTFP en C++ y Rust](../cpp/README.md#ostfp-stable-reading) | Alcance estable | Lectura acotada del archivo y de la partitura. C++ y Rust tienen contratos de compatibilidad de código fuente propios. |
-| [OSTF Lite](../reference/README.es.md#lite-stable-scope) | Alcance estable | Conversión de Lite 1.0 a Core y exportación acotada desde Core y OSTFP en TypeScript, JavaScript y Python. Revisa las omisiones antes de guardar. |
-| [Intercambio MusicXML](notation.es.md#xml-status) | Soporte limitado | Tempo inicial y repeticiones en una partitura existente. Sin verificar la ida y vuelta completa. |
-| [Diseño de partituras](../score-layout/FEATURES.tsv) | Vista previa | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
-| [Silencios de varios compases](../multi-rests/FEATURES.tsv) | Vista previa | Visualización y edición de silencios agrupados. La apertura por tick de reproducción admite visitas fijas en una parte. |
-| [Edición de frases](notation.es.md#delete) | Ejemplo de referencia | Ejemplos Python para una voz. Publicar el ZIP no amplía la garantía del SDK. |
-| [Reconocimiento de partituras](notation.es.md#recognition) | Experimental | Candidatos a partir de PDF y PNG. Sin verificar escáner ni DAW. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
-| [Generación de arreglos](score.es.md#arrangement) | Experimental | Comparación y deshacer en anfitrión de referencia. Sin verificar IA externa ni DAW. |
-| [Efectos Portable DSP](effects.es.md#dsp-status) | Vista previa | Consulta la biblioteca instalada. El ejemplo estéreo con ABI C divide paquetes por planos y restaura el estado en pausa con audio y eventos guardados. |
-| [Instrumentos Keys](effects.es.md#keys) | Alcance estable | Windows (x64), C ABI 1, bloques y restauración KeysState 1. Se excluyen los plazos en tiempo real. |
-| [Procesamiento de tono sin conexión](../portable-dsp/FEATURES.tsv) | Vista previa | Renderizado PCM16 mono mediante ABI de C. Las pruebas de escucha y edición son independientes. |
-| [Edición de audio](pitch.es.md#audio-editing) | Experimental | Prototipo de selección y revisión de límites. Renderizado con deformación previsto. |
-| [Síntesis de canto integrada](singing.es.md#ipa) | Vista previa | WAV de hasta 60 segundos con tempo fijo e inventario IPA limitado. |
-| [Motores de canto externos](singing.es.md#singing) | Experimental | Flujo de referencia sin conexión. Requiere CPython para sintetizar. Sin pruebas en tiempo real. |
-| [Intercambio MIDI vocal](singing.es.md#midi) | Ejemplo de referencia | Ejemplo Python SMF 1 para voces monofónicas. No incluye fonética ni timbre. |
-| [Separación armónica y percusiva](analysis.es.md#separation) | Vista previa | HPSS estima dos componentes sin conexión. No identifica instrumentos. |
-| [Extracción guiada por tono](analysis.es.md#attacks) | Vista previa | pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos. |
-| [Análisis de ataques](analysis.es.md#analysis) | Experimental | Análisis mono sin conexión y selección opcional de ataques. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
-| [Separación por instrumento](../source-separation/README.md) | Sin soporte | No hay métodos aprobados para instrument-stems. |
-| [Negociación de OSTF Tools](../typescript/FEATURES.tsv) | Alcance estable | TypeScript/JS · Revisión común más alta, operaciones aptas en orden o null. La ejecución en el anfitrión es independiente. [API](../typescript/README.md#tools-negotiation) |
-| [Integración de complementos](hosts.es.md#mac-playback) | Experimental | Anfitriones de referencia en formatos y sistemas concretos. Consulta la tabla de anfitriones. |
-| [Adaptador AAX](../../docs/DEVELOPMENT_PLAN.ja.md) | Fuera de alcance | Fuera del alcance de Tools. Puede conservarse el identificador de formato. |
+**[Madurez por función](maturity.es.md)**
 
 <a id="dsp"></a>
 ## Catálogo de DSP y efectos

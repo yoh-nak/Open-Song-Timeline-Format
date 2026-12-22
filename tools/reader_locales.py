@@ -24,6 +24,7 @@ SIBLING_EDITIONS = {
     Path("sdk/features/analysis.md"),
     Path("sdk/features/hosts.md"),
     Path("sdk/features/compatibility.md"),
+    Path("sdk/features/maturity.md"),
     Path("sdk/abi/README.md"),
     Path("docs/OVERVIEW.md"),
     Path("docs/MUSIC_GENERATION_ENGINE.md"),

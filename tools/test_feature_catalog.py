@@ -31,16 +31,20 @@ class CatalogTests(unittest.TestCase):
     def test_feature_maturity(self):
         rows = json.loads(catalog.MATURITY.read_text("utf8"))
         for lang in catalog.LANGS:
-            lines = catalog.maturity_section(lang).splitlines()
+            pages = dict(catalog.render(catalog.load_records(), lang))
+            page = catalog.edition(catalog.MATURITY_PAGE, lang)
+            lines = pages[page].splitlines()
+            self.assertIn(f"]({page.name})", pages[catalog.edition(catalog.INDEX, lang)])
+            self.assertEqual(sum(line.startswith("## ") for line in lines), len(catalog.AREAS))
             labels = [line.split("|")[2].strip() for line in lines if line.startswith("| [")]
             self.assertEqual(labels, [catalog.LEVELS[r["level"]][catalog.LANGS.index(lang)]
-                                      for r in rows.values()])
+                                      for area in catalog.AREAS for r in rows.values() if r["area"] == area])
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "maturity.json"
             rows["lite"]["level"] = "unknown"
             path.write_text(json.dumps(rows), encoding="utf8")
             with patch.object(catalog, "MATURITY", path), self.assertRaises(ValueError):
-                catalog.maturity_section("ja")
+                dict(catalog.render(catalog.load_records(), "ja"))
 
     def test_direct_append_fails_check_and_is_replaced_on_write(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -58,10 +62,15 @@ class CatalogTests(unittest.TestCase):
                     catalog.main()
                 catalog.main()
                 self.assertEqual(index.read_bytes(), expected)
-                ref = root / catalog.REFERENCE
+                for lang in catalog.LANGS:
+                    previous = (root / catalog.edition(catalog.REFERENCE, lang)).read_text("utf8")
+                    section = previous.split(catalog.anchor("capabilities"))[1].split(catalog.anchor("dsp"))[0]
+                    self.assertIn(f"]({catalog.edition(catalog.MATURITY_PAGE, lang).name})", section)
+                    self.assertNotIn("|", section)
+                ref = root / catalog.MATURITY_PAGE
                 original = ref.read_bytes()
-                ref.write_bytes(original.replace(b"## Maturity", b"Extra log entry\n## Maturity"))
-                with patch.object(sys, "argv", ["catalog"]), self.assertRaisesRegex(SystemExit, "compatibility"):
+                ref.write_bytes(original.replace(b"# Maturity", b"Extra log entry\n## Maturity"))
+                with patch.object(sys, "argv", ["catalog"]), self.assertRaisesRegex(SystemExit, "maturity"):
                     catalog.main()
                 catalog.main()
                 self.assertEqual(ref.read_bytes(), original)

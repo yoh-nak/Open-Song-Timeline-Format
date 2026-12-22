@@ -5,38 +5,7 @@
 [← SDK機能カタログと対応状況](README.ja.md) · 機械支援で作成した資料です。
 
 <a id="capabilities"></a>
-## 機能別の成熟度
-
-- 安定範囲は互換性を保証する契約、限定対応は条件を絞って実装した拡張機能です。
-- プレビューは仕様変更の可能性がある機能、候補版は配布に向けて評価中のパッケージです。実験段階は試作、参照例はサンプル内で使える範囲を示します。
-- 未対応は条件を満たす実装がない機能、対象外は対応範囲に含めない機能です。表の「—」は確認記録がないことを示します。
-
-| 機能 | 成熟度 | 適用範囲と制限 |
-|---|---|---|
-| [スコア・プロジェクト入出力](../SCOPE.json) | 安定範囲 | TypeScript・Python。安定保証はSDK 1.0で定めた9項目の範囲に限ります。 |
-| [OSTFPネイティブ読込（Package C）](../FEATURES.tsv) | 安定範囲 | ABI 1で原本・素材の照合と検証済みスコア概要の取得を保証します。プロジェクト全体の操作には別の契約があります。 |
-| [OSTFPのC++・Rust読込](../cpp/README.md#ostfp-stable-reading) | 安定範囲 | 対応するOSTFPの検証とスコアの読込が安定範囲です。C++とRustには言語別のソース互換契約があります。 |
-| [OSTF Lite](../reference/README.ja.md#lite-stable-scope) | 安定範囲 | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
-| [MusicXML連携](notation.ja.md#xml-status) | 限定対応 | 既存スコアの冒頭テンポと反復に対応。楽譜全体の往復変換は未確認です。 |
-| [楽譜レイアウト](../score-layout/FEATURES.tsv) | プレビュー | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
-| [複小節休符](../multi-rests/FEATURES.tsv) | プレビュー | 複小節休符の表示・編集。再生位置からの部分解除は1パートの固定演奏順に対応。 |
-| [フレーズ編集](notation.ja.md#delete) | 参照例 | 選択声部を編集するPython例。例のZIP公開とSDKの安定保証は別です。 |
-| [楽譜認識](notation.ja.md#recognition) | 実験段階 | PDF・PNGからスコア候補を生成。実機スキャンやDAW連携は未検証です。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
-| [編曲生成](score.ja.md#arrangement) | 実験段階 | 参照ホストで候補の比較と取り消しを検証。外部AIや実DAWとの接続は未検証です。 |
-| [Portable DSPエフェクト](effects.ja.md#dsp-status) | プレビュー | 導入版で機能を照会します。ステレオC ABI例は左右別のパケット分割と、保存した入力とイベントによる停止中の復元に対応します。 |
-| [Keys鍵盤音源](effects.ja.md#keys) | 安定範囲 | Windows (x64)のC ABI 1、ブロック描画、KeysState 1復元。実時間の処理期限は保証外です。 |
-| [オフライン音程処理](../portable-dsp/FEATURES.tsv) | プレビュー | C ABIのモノラルPCM16レンダリングが対象です。試聴・編集の試作は別に扱います。 |
-| [音声編集](pitch.ja.md#audio-editing) | 実験段階 | 区間選択や境界の確認は試作段階。ワープ処理は計画段階です。 |
-| [内蔵歌声合成](singing.ja.md#ipa) | プレビュー | 限定したIPA音素と一定テンポで、最長60秒のWAVを生成します。 |
-| [外部歌声エンジン連携](singing.ja.md#singing) | 実験段階 | オフラインの参照構成です。合成にはCPythonが必要で、実時間動作は未検証です。 |
-| [歌声MIDI連携](singing.ja.md#midi) | 参照例 | 単音声部を扱うPythonのSMF 1例です。発音記号と声質は対象外です。 |
-| [調波・打撃成分の分離](analysis.ja.md#separation) | プレビュー | HPSSで2成分をオフライン推定。個々の楽器を特定する機能は含みません。 |
-| [音高指定の抽出](analysis.ja.md#attacks) | プレビュー | pitch-combには音符区間と周波数が必要です。倍音が重なる音も残る場合があります。 |
-| [発音時刻の解析](analysis.ja.md#analysis) | 実験段階 | モノラル録音の発音時刻をオフラインで解析し、追加候補を選別。スコアへの自動適用なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
-| [楽器別ステム分離](../source-separation/README.md) | 未対応 | instrument-stemsに適格な方式は登録されていません。 |
-| [OSTF Tools機能交渉](../typescript/FEATURES.tsv) | 安定範囲 | TypeScript・JavaScriptで共通の最高版、対象・必須機能による操作の絞り込み、返却順と不成立時のnullを保証。ホストでの実行は別契約です。 [API](../typescript/README.md#tools-negotiation) |
-| [プラグインホスト連携](hosts.ja.md#mac-playback) | 実験段階 | 参照ホストで形式・環境を限定して検証。詳細はホスト対応表を参照してください。 |
-| [AAXアダプター](../../docs/DEVELOPMENT_PLAN.ja.md) | 対象外 | Toolsの連携対象外です。保存済みデバイスの形式名としては記録できます。 |
+**[機能別の成熟度](maturity.ja.md)**
 
 <a id="dsp"></a>
 ## DSP・エフェクトカタログ

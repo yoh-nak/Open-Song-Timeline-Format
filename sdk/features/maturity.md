@@ -1,0 +1,117 @@
+# Maturity by feature
+
+[![English](../../docs/images/nav/lang-en.svg)](maturity.md) [![日本語](../../docs/images/nav/lang-ja.svg)](maturity.ja.md) [![Español](../../docs/images/nav/lang-es.svg)](maturity.es.md) [![简体中文](../../docs/images/nav/lang-zh.svg)](maturity.zh.md)
+
+[← Catalog](README.md) · [Compatibility tables](compatibility.md)
+
+<!-- Generated from sdk/features/maturity.json. Update the existing feature ID. -->
+<a id="capabilities"></a>
+Follow each feature link for evidence. The rating covers only the stated interface and environment. Machine-assisted text.
+
+[Scores and projects](#area-files) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools and hosts](#area-tools)
+
+- Stable scope covers guaranteed contracts. Limited support covers implemented extensions with specific limits.
+- Preview interfaces may change. A release candidate is packaged for evaluation. Experimental features are prototypes. A reference example covers only the sample.
+- Unsupported means no qualifying implementation. Out of scope means deliberately excluded. A dash (—) means no evidence is recorded.
+
+<a id="area-files"></a>
+## Scores and projects
+
+| Feature | Maturity | Scope and limits |
+|---|---|---|
+| [Score and project I/O](../SCOPE.json) | Stable scope | TypeScript and Python. Stability covers only the nine SDK 1.0 contracts. |
+| [Native OSTFP reading (Package C)](../FEATURES.tsv) | Stable scope | ABI 1 covers archive verification, external asset preflight and verified Score overview. Full project operations have separate contracts. |
+| [OSTFP reader · C++](../cpp/README.md#ostfp-stable-reading) | Stable scope | Source compatibility for validation and score reading within the supported package profile. |
+| [OSTFP reader · Rust](../rust/README.md) | Stable scope | Read-only source contract for supported packages. No stable binary ABI. |
+| [OSTF Lite](../reference/README.md#lite-stable-scope) | Stable scope | Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving. |
+| [Lite note windows](../python/src/ostf_sdk/FEATURES.tsv) | Limited support | Python reads notes in a selected interval. The Lite conversion guarantee covers a different API. |
+| [Packaged plug-in state](../typescript/FEATURES.tsv) | Limited support | TypeScript and Python replace stored state. Host playback requires separate checks. |
+| [Native restore assessment](../python/src/ostf_sdk/FEATURES.tsv) | Preview | TypeScript and Python assess restore conditions. The check does not load a plug-in. |
+| [PCM audit](../typescript/FEATURES.tsv) | Limited support | TypeScript and Python verify packaged PCM evidence. Listening quality is outside this check. |
+
+<a id="area-notation"></a>
+## Notation and editing
+
+| Feature | Maturity | Scope and limits |
+|---|---|---|
+| [MusicXML exchange](notation.md#xml-status) | Limited support | Initial tempo and repeats for an existing score. Full notation round trips are unverified. |
+| [Score layout](../score-layout/FEATURES.tsv) | Preview | Coordinates for one staff and measure. No full engraving guarantee. |
+| [Melody notation](../typescript/FEATURES.tsv) | Limited support | TypeScript and Python stage a melody for review before adoption. |
+| [Grouped meter](../grouped-meter/FEATURES.tsv) | Preview | Python and JavaScript calculate group spans. Tested in Windows command-line clients. |
+| [Multi-measure rests](../multi-rests/FEATURES.tsv) | Preview | Grouped display and editing. Reveal by Performance Tick supports fixed visits in one part. |
+| [Rest grouping suggestions](../typescript/FEATURES.tsv) | Preview | Optional v1 flag in TypeScript and Python. Suggestions leave the score unchanged. |
+| [Note and chord editing](../FEATURES.tsv) | Reference example | Python examples edit individual notes and chord voicings in supported Core scores. |
+| [Phrase editing](notation.md#delete) | Reference example | Python examples for a selected voice. A published example ZIP does not extend SDK guarantees. |
+| [Rhythm quantization](notation.md#swing-quantize) | Reference example | One voice, with strength and swing. Swing positions must fit the notation grid. |
+| [Score playback tracking](notation.md#playhead) | Reference example | Map repeated passages to sounding notes in one voice. No DAW display test. |
+| [Score recognition](notation.md#recognition) | Experimental | PDF and PNG fixtures produce candidate scores. Scanner and DAW integration unverified. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+
+<a id="area-arrangement"></a>
+## Arrangement
+
+| Feature | Maturity | Scope and limits |
+|---|---|---|
+| [Generation candidate validation](../python/src/ostf_sdk/FEATURES.tsv) | Limited support | TypeScript and Python validate candidates before adoption. No generator is required for this check. |
+| [Arrangement generation](score.md#arrangement) | Experimental | Compare and undo candidates in a reference host. External AI and DAW use unverified. |
+| [Rhythm accompaniment](../../examples/sdk/scoped-generation/README.md#groove) | Experimental | The reference receiver checks drum timing and supports undo. No DAW or listening test. |
+
+<a id="area-sound"></a>
+## Instruments and DSP
+
+| Feature | Maturity | Scope and limits |
+|---|---|---|
+| [Keys instruments](effects.md#keys) | Stable scope | Windows (x64) C ABI 1, block rendering and KeysState 1 restore. Real-time deadlines excluded. |
+| [Sine synthesizer](../portable-dsp/FEATURES.tsv) | Preview | C++17 single voices and voice pools. Windows tests cover software synthesis. |
+| [Serial DSP rendering](../typescript/FEATURES.tsv) | Limited support | TypeScript and Python render supported serial chains. Check the native ABI separately. |
+| [Portable DSP block processing](effects.md#dsp-status) | Preview | Query the installed library. Stereo C ABI examples cover planar packet splitting and stopped replay using retained PCM and events. |
+| [Filters and EQ](compatibility.md#dsp) | Preview | Prepare filter coefficients before processing audio blocks. |
+| [Dynamics](compatibility.md#dsp) | Preview | Linked compression supports mono or stereo sidechain input. Check channel limits per effect. |
+| [Stereo delay](effects.md#delay) | Preview | Ping-pong delay with mix and feedback changes. Offline checks at 44.1 and 48 kHz. |
+| [Offline reverb](../portable-dsp/FEATURES.tsv) | Preview | Hall, Room, Plate and reverse reverb. C ABI plans for the first three use 48 kHz. |
+| [Loudness and spectrum](../portable-dsp/FEATURES.tsv) | Preview | C++17 meters include stereo analysis. Playback and offline coverage differ. |
+
+<a id="area-pitch"></a>
+## Pitch and audio editing
+
+| Feature | Maturity | Scope and limits |
+|---|---|---|
+| [Offline pitch processing](../portable-dsp/FEATURES.tsv) | Preview | Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate. |
+| [Audio editing](pitch.md#audio-editing) | Experimental | Prototype for range selection and boundary checks. Warp rendering is planned. |
+| [Pitch curve editing](pitch.md#audio-editing) | Experimental | Python and Node agree on 12 WAV excerpts. Fractional endpoints need a rounding choice. |
+| [Pitch audition](pitch.md#audition) | Experimental | Muted browser playback and mock responses only. No listener ratings. |
+
+<a id="area-voice"></a>
+## Singing
+
+| Feature | Maturity | Scope and limits |
+|---|---|---|
+| [IPA to WAV preview](singing.md#ipa) | Preview | WAV preview using a limited IPA inventory, constant tempo and up to 60 seconds. |
+| [Internal Python singing engine](../python/src/ostf_sdk/FEATURES.tsv) | Experimental | Internal offline PCM implementation on Windows. No public Python API. |
+| [External singing engines](singing.md#singing) | Experimental | Offline reference workflow. CPython is required for synthesis. No real-time verification. |
+| [Hybrid vocal playback](singing.md#hybrid) | Experimental | Windows C++17 and CPython switch each voice between saved audio and offline synthesis. |
+| [Vocal stem exchange](../../examples/sdk/offline-singing/native-stems.md) | Reference example | Node and C# exchange two synthesized voices on Windows. Offline block checks only. |
+| [Vocal MIDI exchange](singing.md#midi) | Reference example | Python SMF 1 example for monophonic parts. Phonetics and timbre are excluded. |
+
+<a id="area-analysis"></a>
+## Analysis and separation
+
+| Feature | Maturity | Scope and limits |
+|---|---|---|
+| [Harmonic and percussive separation](analysis.md#separation) | Preview | HPSS produces two offline estimates. They do not identify instruments. |
+| [Pitch-guided extraction](analysis.md#attacks) | Preview | pitch-comb needs note spans and frequencies. Other sounds can share harmonics. |
+| [Planar clip separation](../source-separation/FEATURES.tsv) | Preview | Native offline processing uses separate channel buffers and stages the entire result. |
+| [Block-based separation host](analysis.md#separation-blocks) | Reference example | Python offline host for mono and stereo at 8 kHz. No real-time guarantee. |
+| [Onset analysis](analysis.md#analysis) | Experimental | Offline mono onset analysis and optional candidate filtering. No automatic score edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [Instrument stems](../source-separation/README.md) | Unsupported | No qualified method is registered for instrument-stems. |
+
+<a id="area-tools"></a>
+## Tools and hosts
+
+| Feature | Maturity | Scope and limits |
+|---|---|---|
+| [Tools · TypeScript / JavaScript](../typescript/FEATURES.tsv) | Stable scope | TypeScript/JS · Highest shared revision, eligible operations in tool order or null. Host execution remains separate. [API](../typescript/README.md#tools-negotiation) |
+| [Tools negotiation · Python](../python/src/ostf_sdk/FEATURES.tsv) | Limited support | Python exposes negotiate_draft_tool as a scoped extension. The TypeScript guarantee is language-specific. |
+| [VST3 host](hosts.md#mac-playback) | Experimental | Windows and macOS reference hosts tested two instances of the same product. |
+| [CLAP host](compatibility.md#hosts) | Experimental | Windows and macOS reference hosts test state recall and use alongside VST3. |
+| [AUv3 host](compatibility.md#hosts) | Experimental | macOS reference host with CLAP. AUv2 has no recorded verification. |
+| [AAX adapter](../../docs/DEVELOPMENT_PLAN.ja.md) | Out of scope | Outside the Tools adapter scope. A saved format identifier can still be present. |
