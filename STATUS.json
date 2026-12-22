@@ -1,4 +1,13 @@
 {
+  "stagedArrangementGrooveV3": {
+    "branch": "develop",
+    "verifiedCommit": "0651f789cdb0751bad67dd5d70e797e4c4676ab4",
+    "source": "examples/sdk/scoped-generation/groove.py, staged.py, staged-review.mjs, groove_demo.py, test_groove.py",
+    "scope": "SDK 1.1.27 checkout reference hosts, Tools revision 1. Meter-aware v2 pitched gates and v3 drum subdivision with optional section fills.",
+    "verified": "Windows, CPython 3.12.14, Node.js 24.19.0. TypeScript build, 43 scoped tests, four reader editions and catalog links. Four bars 32/36 drum attacks. Python/Node comparison, apply and byte-exact Undo with created harmony and reused 5/4 to 7/8 harmony.",
+    "limits": "Reference example only. No independent package, DAW, live AI or listening verification.",
+    "next": "Extend the cross-host test to compound-meter regeneration inside a longer section. Run python -m unittest discover -s examples/sdk/scoped-generation -p test_groove.py with sdk/python/src on PYTHONPATH."
+  },
   "scoreBeatPositions": {
     "branch": "develop",
     "base": "3587b33b3",
