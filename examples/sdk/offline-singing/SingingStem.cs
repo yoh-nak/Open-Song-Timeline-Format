@@ -37,6 +37,38 @@ public sealed class SingingStem
         }
     }
 
+    // Host supplies the trusted target digest for the entire reconstructed stem.
+    // Never mutate the playing buffer. An absent patch denotes exact reuse.
+    public SingingStem Apply(SingingStem patch, string expectedPcmSha256)
+    {
+        var next = this;
+        if (patch != null)
+        {
+            if (patch.StartFrame < StartFrame ||
+                patch.StartFrame+patch.FrameCount > StartFrame+FrameCount ||
+                patch.FrameCount == 0) throw new InvalidDataException("patch bounds");
+            var copy = (byte[])packet.Clone();
+            Buffer.BlockCopy(patch.packet,24,copy,24,64);
+            Buffer.BlockCopy(patch.packet,Header,copy,Header+2*(int)(patch.StartFrame-StartFrame),
+                             2*patch.FrameCount);
+            next = new SingingStem(copy,StartFrame,FrameCount);
+        }
+        using (var sha = SHA256.Create())
+        {
+            var hash = sha.ComputeHash(next.packet,Header,2*FrameCount);
+            if (BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()!=expectedPcmSha256)
+                throw new InvalidDataException("wrong reconstructed PCM");
+        }
+        return next;
+    }
+
+    private SingingStem(byte[] bytes, long start, int count)
+    {
+        packet = bytes;
+        StartFrame = start;
+        FrameCount = count;
+    }
+
     public int Read(long frame, float[] target, int offset, int count)
     {
         if (target == null || offset < 0 || count < 0 || offset > target.Length-count ||
