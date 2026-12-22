@@ -42,6 +42,8 @@ voice.lower    | silence | /a/                             | tail       |
 
 ## ja
 
+[IPA → OSTFP → C#](voice-archive.md#ja)
+
 [シンガーと声フォントの指定](voice-binding.md#ja)
 
 [Node → C# · singing-stem-edit/1](stem-session.md#ja)
@@ -56,6 +58,8 @@ voice.lower    | silence | /a/                             | tail       |
 
 ## en
 
+[IPA → OSTFP → C#](voice-archive.md#en)
+
 [Select singer and voice font](voice-binding.md#en)
 
 [Node → C# · singing-stem-edit/1](stem-session.md#en)
@@ -68,6 +72,8 @@ Offline reference for assigning trusted callbacks to score voice IDs outside the
 
 ## es
 
+[IPA → OSTFP → C#](voice-archive.md#es)
+
 [Elegir cantante y voz](voice-binding.md#es)
 
 [Node → C# · singing-stem-edit/1](stem-session.md#es)
@@ -79,6 +85,8 @@ Offline reference for assigning trusted callbacks to score voice IDs outside the
 Ejemplo sin conexión para asignar funciones de confianza a las voces fuera del hilo de audio. Ejecutar desde la raíz del repositorio o del kit en una carpeta de salida nueva. Windows, Node.js 24.19.0, Python 3.12.14 y fuentes del SDK 1.1.27. Colocar el inicio de `mix.wav` en la muestra 21000. La figura muestra una voz por formantes y una señal de prueba. Revisar letra, pronunciación, IPA, notas, tiempos y tono en `plan.json`. Un fonema incompatible bloquea todas las voces. Actualizar la identidad del motor al cambiar recursos. Sin evaluación auditiva ni pruebas en DAW o en tiempo real.
 
 ## zh
+
+[IPA → OSTFP → C#](voice-archive.md#zh)
 
 [选择歌手和音色](voice-binding.md#zh)
 

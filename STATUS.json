@@ -1,4 +1,13 @@
 {
+  "singingVoiceArchive": {
+    "branch": "develop",
+    "verifiedSource": "978ca487eeca86994f3403a0557c3e8eec9590d0",
+    "scope": "examples/sdk/offline-singing/save_voices.py, voice_archive.mjs, receive_voice_archive.mjs, check_voice_archive.mjs, voice-archive.md. ipa-voice-transfer/1.",
+    "verified": "Windows x64 Node 24.19.0, .NET Framework x64, CPython 3.12.14. TypeScript and Python SDK 1.1.27. Original score and two matching WAVs. Stored playback without Python or fonts, missing lower font and strict full resynthesis delivered identical C# samples on [88400,112800). Rejected mismatched selections, stale package and incorrect PCM in strict mode. Prior singing-transfer/2 playback passed.",
+    "limitations": "Two synthetic fonts, one manually tagged ja/en/es/zh/fr fixture, no DAW, real time or listening test.",
+    "candidate": "Local source overlay OSTF-voice-archive-example.zip SHA-256 5bbb5397e00fd48db803c0771663fc6d2b453023db972d8e78d3c30ea8cecf8f",
+    "next": "Exercise changed score and cast invalidation on resaving an IPA project."
+  },
   "stagedRetainedNotes": {
     "branch": "develop",
     "verifiedCommit": "dd827cb34e73f1ef1884bcc5e7cff35046ea9fc3",

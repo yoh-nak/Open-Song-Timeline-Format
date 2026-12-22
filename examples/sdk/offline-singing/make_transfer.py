@@ -100,7 +100,7 @@ def build(path, mixed=False, tempo_onset=False, fractional=False, ppq=960):
     return package(path, encode(score), mixed)
 
 
-def package(path, source, mixed, prior=None, reports=None):
+def package(path, source, mixed, prior=None, reports=None, *, build_contract=None):
     assets = []
     files = {"score.ostf": source}
 
@@ -109,7 +109,9 @@ def package(path, source, mixed, prior=None, reports=None):
         assets.append(dict(id=key, path=name, purpose=purpose, mediaType=media,
                            sizeBytes=len(data), sha256=digest(data)))
 
-    if mixed:
+    if build_contract is not None:
+        contract = build_contract(source, add)
+    elif mixed:
         from singer_variants import variants
         contract = variants(source, add, prior, reports)
     else:
@@ -120,7 +122,7 @@ def package(path, source, mixed, prior=None, reports=None):
         tone_stems(source, engine, add, contract)
     add("transfer", "assets/transfer.json", encode(contract), "other", "application/json")
     manifest = dict(packageFormat="OSTFP", packageVersion="2.0.0", projectId="singing-transfer",
-                    title="Two voices with a rest", documents=[], bindings=[], assets=assets,
+                    title="IPA voices" if build_contract else "Two voices with a rest", documents=[], bindings=[], assets=assets,
                     score=dict(path="score.ostf", format="OSTF", version="6.0.0", sha256=digest(source)))
     # Only clean up files this invocation created. An existing input is never replaced.
     output = path.open("xb")
