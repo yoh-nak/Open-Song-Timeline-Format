@@ -1,4 +1,13 @@
 {
+  "singingStemSession": {
+    "branch": "develop",
+    "verifiedSource": "06d7ef0cbfaa961b862d9ccd04526f3453fd1d0b",
+    "scope": "examples/sdk/offline-singing/export_stems.mjs, SingingStem.cs, CheckStemEdit.cs, check_stem_session.mjs, stem-session.md. singing-stem-edit/1 example.",
+    "verified": "Windows x64 Node 24.19.0, .NET Framework x64, CPython 3.12.14. Node to C# payloads 925920 initial, 0 repeat, 99840 lower note, 199680 shared lyric. Reconstructed PCM exactly matched cold stems. Rejected stale completion, duplicate commit, wrong base and wrong digests. Retried failed load. Existing 166 blocks per voice passed.",
+    "limitations": "Full PCM between Python and Node. Two-voice offline example, no DAW, real time or listening test.",
+    "candidate": "Local source overlay OSTF-stem-session-example.zip SHA-256 076038f36523ddb501205ee9ea0b1db21ad349e9eec15ea0e34ca49b1a0a53d2",
+    "next": "Check host session recovery across tempo changes and voice removal in check_stem_session.mjs."
+  },
   "embeddedDelayControls": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "9cdeee99df30f2fbf833d757ba79514e2a641628",
