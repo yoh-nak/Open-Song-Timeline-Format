@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Efficient Exchange 1.0.0 校验分段和合并后的字节。Python 与 Node.js 之间使用本地管道。宿主管理存储和权限。 | [指南](../../docs/guides/zh/sessions.md#cloud) |
+| Efficient Exchange 1.0.0。Windows 本机 HTTP 示例仅发送 Manifest 和乐曲所缺分段，支持乱序和重复，拒绝损坏的数据。未验证音频传输。 | [指南](../../docs/guides/zh/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) |
 
 <a id="exchange-review"></a>
 ## 编辑提案与冲突

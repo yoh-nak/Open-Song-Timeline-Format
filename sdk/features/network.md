@@ -17,7 +17,7 @@ Fetch only missing project bytes.
 
 | Current support | Usage and evidence |
 |---|---|
-| Efficient Exchange 1.0.0 verifies ranges and assembled bytes. Python and Node.js used local pipes. The host supplies storage and access control. | [Guide](../../docs/guides/en/sessions.md#cloud) |
+| Efficient Exchange 1.0.0. Windows loopback HTTP example sends missing Manifest and Score ranges, checks duplicate and reversed delivery and rejects corrupt data. No audio transfer. | [Guide](../../docs/guides/en/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) |
 
 <a id="exchange-review"></a>
 ## Edit proposals and conflicts

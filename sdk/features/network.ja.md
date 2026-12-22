@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Efficient Exchange 1.0.0で受信区間と復元後のバイト列を照合。PythonとNode.js間はローカルパイプで確認。保存先とアクセス制御はホストが担当します。 | [ガイド](../../docs/guides/ja/sessions.md#cloud) |
+| Efficient Exchange 1.0.0。WindowsのループバックHTTP参照例でManifestとスコアの不足区間を転送。逆順・重複を処理し、破損を拒否。音声素材は未検証です。 | [ガイド](../../docs/guides/ja/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) |
 
 <a id="exchange-review"></a>
 ## 編集案の作成と競合判定

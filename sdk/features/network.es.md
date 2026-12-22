@@ -17,7 +17,7 @@ Descarga solo los bytes que faltan.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Efficient Exchange 1.0.0 verifica rangos y bytes finales. Python y Node.js usan canales locales. El anfitrión gestiona almacenamiento y permisos. | [Guía](../../docs/guides/es/sessions.md#cloud) |
+| Efficient Exchange 1.0.0. HTTP local en Windows envía rangos faltantes de Manifest y Score, acepta duplicados y orden inverso y rechaza datos dañados. Sin prueba de audio. | [Guía](../../docs/guides/es/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) |
 
 <a id="exchange-review"></a>
 ## Propuestas y conflictos
