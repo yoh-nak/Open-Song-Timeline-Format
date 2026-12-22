@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [播放定位](#seek)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [播放定位](#seek) · [立体声压缩器](#duck)
 
 本文使用机器辅助编写。
 
@@ -63,3 +63,12 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | rc.5 · Windows x64，离线 44.1/48 kHz，36 处双渐变、44 处延迟切换和 50 处反向渐变的波形与电平表一致。C99 静音 WASAPI 48 kHz 验证 8 段启动，含跳转失败后的继续。停止后恢复需保留输入和事件。未验证 DAW。 | [C99](../../examples/sdk/effects-host/C-INSERT.md#zh) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) |
+
+<a id="duck"></a>
+## 立体声压缩器
+
+根据人声降低伴奏音量，或混合压缩声与干声。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz。静音 WASAPI 48 kHz，单声道检测，30 秒内 81 万次更新，未超时。未验证 DAW。 | [C99](../../examples/sdk/effects-host/DUCK.md#zh) · [CSV](../../examples/sdk/effects-host/duck.csv) |

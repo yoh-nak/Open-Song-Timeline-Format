@@ -154,5 +154,31 @@
       "status": "rc.5 · Windows x64，离线 44.1/48 kHz，36 处双渐变、44 处延迟切换和 50 处反向渐变的波形与电平表一致。C99 静音 WASAPI 48 kHz 验证 8 段启动，含跳转失败后的继续。停止后恢复需保留输入和事件。未验证 DAW。",
       "links": "[C99](../../examples/sdk/effects-host/C-INSERT.md#zh) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh)"
     }
+  },
+  "duck": {
+    "en": {
+      "name": "Stereo compressor",
+      "purpose": "Duck music under a voice or blend compressed and dry audio.",
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz. Muted WASAPI 48 kHz, mono key, 810000 events in 30 s, no misses. No DAW guarantee.",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#en) · [CSV](../../examples/sdk/effects-host/duck.csv)"
+    },
+    "ja": {
+      "name": "ステレオコンプレッサー",
+      "purpose": "ボーカルに合わせて伴奏を下げたり、圧縮音を原音に混ぜたりします。",
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、モノ検出で30秒間に81万件の変更、超過なし。実DAW未検証。",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#ja) · [CSV](../../examples/sdk/effects-host/duck.csv)"
+    },
+    "es": {
+      "name": "Compresor estéreo",
+      "purpose": "Atenuar música con la voz o mezclar señal comprimida y directa.",
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, detector mono, 810000 eventos en 30 s sin excesos. Sin garantía en DAW.",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#es) · [CSV](../../examples/sdk/effects-host/duck.csv)"
+    },
+    "zh": {
+      "name": "立体声压缩器",
+      "purpose": "根据人声降低伴奏音量，或混合压缩声与干声。",
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz。静音 WASAPI 48 kHz，单声道检测，30 秒内 81 万次更新，未超时。未验证 DAW。",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#zh) · [CSV](../../examples/sdk/effects-host/duck.csv)"
+    }
   }
 }
