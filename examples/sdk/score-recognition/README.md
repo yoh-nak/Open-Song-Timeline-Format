@@ -162,6 +162,35 @@ Source beat    | m1b1      |        m1b2       | m1b3           | m1b4      |
 
 Windows Python CLI, electronic PDF and synthetic PNG produced identical Core SHA-256 7b0a0b92db9681d0a6a62bd31cc82fcab37ce139f871695e16933466c0654f5e. The probes assume the study spacing, low E4–B4 noteheads and upward stems. No general duration detection, real scan or DAW was tested.
 
+### Long rests
+
+[Original CC0 variation](long-rests.pdf) · [Reader](long_rests.py) · [Checks and fixture generator](check_long_rests.py) · [Review 0.4](../../../sdk/score-recognition/README.md#long-rests-04)
+
+![Two notes followed by a half rest on the middle line and a whole rest below the next line. 2音の後に第3線上の2分休符と第4線下の全休符。](long-rests.png)
+
+~~~sh
+python -B check_long_rests.py
+python replay.py --long-rests electronic-pdf long-rests.pdf > rests.json
+python ../../../sdk/score-recognition/review.py --long-rests inspect long-rests.pdf electronic-pdf 2 rests.json
+~~~
+
+Use the same environment as the quarter-rest checks below. The test generates the score in memory with page(), checks review and approval, then reads back the notes. The PNG above is a reduced preview. The synthetic scan tests use a 1280-pixel rendering.
+
+| Written mark / 記号 | Source IDs | Silent ticks, end exclusive |
+|---|---|---|
+| Half / 2分休符 | m1b3–m1b4 | 960–1920 |
+| Whole / 全休符 | m2b1–m2b4 | 1920–3840 |
+
+**日本語**　五線の上に載る2分休符と、線の下にぶら下がる全休符を区別します。音符と重なる場合は音符を保持し、空白を休符に置き換えません。休符の一部を訂正して拍の整合が崩れた場合は、該当する位置を確認します。
+
+**English** · The study reader checks both the supporting line and the expected beat group. A half rest stands on the middle line. A whole rest hangs from the line above. Empty space alone never completes a group. Other ink or existing notes prevent automatic grouping.
+
+**Español** · El silencio de blanca se apoya en la tercera línea y el de redonda cuelga de la cuarta. El espacio vacío no basta para reconocerlos. Si una corrección contradice el grupo, se señala el pulso afectado.
+
+**简体中文** · 二分休止符位于第三线上方，全休止符悬在第四线下方。仅有空白时不推断休止符。修改造成时值冲突时，标出需要复核的拍位。
+
+Staff-grid 0.10, Windows Python CLI. Electronic PDF, image PDF and PNG yielded identical Core SHA-256 bff9a8f4d7f874a4f3020620aa09bb4fbc2524b92bcc5ee994e3b73b6e760a5b. Blank, thin, exchanged symbols, extra ink and overlapping notes blocked 15 inputs. Both scan types are synthetic. Only the aligned two-bar 4/4 study is covered. Other engraving conventions and physical scanning remain unverified.
+
 ### Quarter rests
 
 [Run check_rest.py](check_rest.py) from this folder with the Python dependencies and Poppler above. Use python -B check_rest.py for the assertions and python -B check_rest.py --preview to redraw the figure. The CC0 generator modifies the third beat of study.pdf in memory. The staff-grid 0.9 reader retains the 0.3 review contract. Refresh old results and approvals after changing engine versions.

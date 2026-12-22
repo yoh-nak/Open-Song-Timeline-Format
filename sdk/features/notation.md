@@ -26,7 +26,7 @@ Extract a candidate Core score from a PDF or PNG.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows Python CLI, study PDF and simulated PDF/PNG scans. Six shifted quarter rests located, 18 unread beats blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#quarter-rests) |
+| Experimental · Windows Python CLI, 4/4 study. Half and whole rests matched across PDF and simulated scans, 15 blocked inputs. No physical scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#long-rests) |
 
 <a id="delete"></a>
 ## Delete a phrase
