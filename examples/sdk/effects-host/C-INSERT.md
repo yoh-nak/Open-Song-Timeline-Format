@@ -9,7 +9,7 @@
 
 ホストのステレオトラックに挿し、原音を遅らせずに左右交互の反復音を足します。公開版のC ABI 1を使うサンプルです。下記の6関数はサンプル内で定義します。処理の前に1ストリームにつき1個作成し、同時に複数のスレッドから呼ばないでください。停止中にリセットすると残響とランプが消え、Wetが50%に戻ります。シーク時に履歴を保つには先頭から移動先の直前まで出力せず再処理します。最後に破棄します。
 
-ホストの要求が準備した最大長を超えるときは、ping_process_planar_packet に左右別のバッファをまとめて渡します。最大65,536フレーム、パケット全体でWetイベント16件までです。パケット先頭からの位置を指定すると、全体を検査してから分割し、各ブロックの位置に換算します。--wasapi-packet はこのC99関数を使います。--wasapi-64 と --wasapi-64-min は計測用にホスト側で分割し、各呼び出しを記録します。今回の共有周期は標準も最短も480フレームで、64フレームは内部の上限です。
+ホストの要求が準備した最大長を超えるときは、ping_process_planar_packet に左右別のバッファをまとめて渡します。最大65,536フレーム、各フレームにWetイベントを1件まで指定できます。イベント配列と音声を分離し、位置を昇順に並べます。17件目の直前か準備した最大長で区切ります。パケット先頭からの位置を指定すると、全体を検査してから分割し、各ブロックの位置に換算します。--wasapi-packet はこのC99関数を使います。--wasapi-64 と --wasapi-64-min は計測用にホスト側で分割し、各呼び出しを記録します。今回の共有周期は標準も最短も480フレームで、64フレームは内部の上限です。
 
 左右別のFloat32バッファには ping_process_planar を使います。入力と出力は各2本で、各出力は同じ側の入力と完全に同一か、他の全領域から独立させます。ポインター配列と音声は分離してください。0フレームでは配列を省略できます。形式を切り替えても反復音とランプが続きます。WASAPIに渡す直前に左右を交互に並べます。--wasapi-planar-mmcss は再生中だけ処理スレッドをMMCSSのAudioに登録します。通常時は940回中1回の時間超過、キューの空き13回を観測しました。登録時の976回では両方とも0回でした。短時間の観測で、因果関係や期限の保証はありません。
 
@@ -22,7 +22,7 @@ Windows x64のWASAPI共有出力で試験ストリームだけを消音し、処
 
 Insert the example on a stereo track for alternating echoes with zero dry latency. These six local functions consume the published C ABI 1. Create one instance per stream before playback and serialize calls. Reset while stopped to clear echoes and ramps and restore 50% wet. To retain history across a seek, replay silently from zero up to but excluding the target. Destroy after stopping.
 
-When a host request exceeds the prepared maximum, pass both planes to ping_process_planar_packet. It validates the entire packet before slicing and rebases up to 16 packet-relative wet events across at most 65536 frames. --wasapi-packet uses this C99 function. The two timing modes split in the host to measure individual calls. Both default and minimum shared periods were 480 frames. The 64-frame limit applies inside the host.
+When a host request exceeds the prepared maximum, pass both planes to ping_process_planar_packet. It validates the entire packet before slicing and rebases up to one wet event per frame across at most 65536 frames. Keep events separate from audio and strictly ordered. Split before event 17 or at the prepared frame limit. --wasapi-packet uses this C99 function. The two timing modes split in the host to measure individual calls. Both default and minimum shared periods were 480 frames. The 64-frame limit applies inside the host.
 
 For separate Float32 planes use ping_process_planar with two inputs and two outputs. Each output must exactly replace its own input or be disjoint from every other plane. Keep pointer arrays separate. Zero frames allow null arrays. Layout changes retain both ramps and echoes. Pack channels only at the WASAPI boundary. --wasapi-planar-mmcss registers the servicing thread with MMCSS Audio only during playback. Default scheduling had one overrun and 13 empty queues in 940 calls. Both were zero in 976 registered calls. Short runs do not establish causation or guarantee deadlines.
 
@@ -35,7 +35,7 @@ Windows x64 shared WASAPI muted only this stream and submitted processed buffers
 
 Inserte el ejemplo en una pista estéreo para ecos alternos sin retrasar el sonido directo. Las seis funciones locales usan la ABI C 1 publicada. Cree una instancia por flujo y serialice las llamadas. Con el transporte detenido, reinicie para borrar ecos y rampas y volver al 50% de mezcla. Para conservar el historial procese desde cero hasta justo antes del destino sin emitir audio. Destruya la instancia al detenerse.
 
-Si el anfitrión solicita más cuadros de los preparados, pase ambos planos a ping_process_planar_packet. Valida todo el paquete antes de dividirlo y reajusta hasta 16 eventos relativos al paquete de hasta 65536 cuadros. --wasapi-packet usa esta función C99. Los dos modos de medición dividen en el anfitrión para cronometrar cada llamada. Los períodos compartidos normal y mínimo fueron de 480 cuadros. El límite de 64 es interno.
+Si el anfitrión solicita más cuadros de los preparados, pase ambos planos a ping_process_planar_packet. Valida todo el paquete antes de dividirlo y reajusta hasta un evento por cuadro en paquetes de hasta 65536 cuadros. Separe los eventos del audio y ordénelos sin repetir posiciones. Se divide antes del evento 17 o al llegar al límite preparado. --wasapi-packet usa esta función C99. Los dos modos de medición dividen en el anfitrión para cronometrar cada llamada. Los períodos compartidos normal y mínimo fueron de 480 cuadros. El límite de 64 es interno.
 
 Para planos Float32 use ping_process_planar con dos entradas y dos salidas. Cada salida puede sustituir exactamente su entrada o quedar separada de todos los planos. Separe las matrices de punteros. Con cero cuadros se admiten matrices nulas. Cambiar de formato conserva rampas y ecos. WASAPI recibe canales intercalados. --wasapi-planar-mmcss registra el hilo en MMCSS Audio solo durante la reproducción. Sin registro hubo un exceso y 13 colas vacías en 940 llamadas. Con registro ambos fueron cero en 976 llamadas. Sin garantía temporal ni causal.
 
@@ -48,7 +48,7 @@ En Windows x64 se enviaron búferes procesados por WASAPI compartido con solo es
 
 将示例插入立体声轨道，在不延迟干声的情况下添加左右交替的回声。六个本地函数使用已发布的 C ABI 1。每条流创建一个实例，串行调用。停止后重置可清除回声和渐变并恢复 50% 湿声。跳转时如需保留历史，从零静默处理到目标帧之前。停止后销毁实例。
 
-主机请求超过准备上限时，将两个声道交给 ping_process_planar_packet。先验证整个包，再按上限分块并换算事件位置。每包最多 65536 帧、16 个相对包起点的湿声事件。--wasapi-packet 调用该 C99 函数。两个计时模式由主机分块以测量每次调用。本次共享设备默认和最短周期均为 480 帧，64 帧是内部上限。
+主机请求超过准备上限时，将两个声道交给 ping_process_planar_packet。先验证整个包，再按上限分块并换算事件位置。每包最多 65536 帧，每帧最多一个湿声事件。事件与音频分开存放，位置严格递增。在第 17 个事件之前或准备的帧数上限处分块。--wasapi-packet 调用该 C99 函数。两个计时模式由主机分块以测量每次调用。本次共享设备默认和最短周期均为 480 帧，64 帧是内部上限。
 
 左右声道独立时使用 ping_process_planar，输入和输出各两路 Float32。每路输出只能与本路输入完全相同或与其他所有平面分离。指针数组与音频分开。零帧可传空数组。切换布局保留渐变和回声。仅在提交 WASAPI 时交错排列。--wasapi-planar-mmcss 只在播放时将处理线程注册到 MMCSS Audio。普通模式 940 次中超时 1 次，空队列 13 次。注册后 976 次中两项均为零。短时观察不证明因果关系或保证时限。
 
@@ -76,9 +76,9 @@ void ping_destroy(ping_insert *s);
 |---|---|
 | hz / maximum | 44100 or 48000 Hz / 1…65536 frames |
 | channels (planar) | 2, including empty blocks. Each plane holds at least frames samples. |
-| frames (packet) | 0…65536, events relative to packet start, 16 total |
+| frames (packet) | 0…65536, 0…frames events relative to packet start, strictly increasing |
 | frames / samples (single block) | 0…maximum / 2 × frames |
-| count | 0…min(16, frames), strictly increasing offsets in [0, frames) |
+| count (single block) | 0…min(16, frames), strictly increasing offsets in [0, frames) |
 | ramp_frames | 0 = immediate, otherwise linear across blocks |
 | status | PORTABLE_DSP_C_OK = 0, PORTABLE_DSP_C_INVALID_ARGUMENT = 1, other errors propagate |
 | dry / wet | 0 / 5513 or 6000 frames |
@@ -97,9 +97,35 @@ ctest --test-dir build --output-on-failure
 ./build/ping_wasapi.exe --wasapi-64 > default.csv
 ./build/ping_wasapi.exe --wasapi-64-min > minimum.csv
 python -B check_packets.py default.csv minimum.csv
+./build/ping_wasapi.exe --wasapi-dense > dense.csv
+python -B check_dense.py dense.csv
 python -B test_packets.py
 python -B audit_insert.py "$env:DSP_SOURCE"
 ```
+
+### Wet · 30 s · Windows x64 · 48 kHz · MMCSS Audio
+
+[WASAPI CSV](ping-dense.csv) · [Python](check_dense.py) · [C99](ping_planes.c)
+
+32 frames × 45,000 → 810,000 events · 480 frames/packet → 270 events/packet
+
+| Frame mod 32 | Wet target | Ramp frames | Wet reached |
+|---|---:|---:|---:|
+| 0 | 1 | 16 | 0.75 at frame 7 |
+| 8 | 0.25 | 8 | 0.25 at frame 15 |
+| 16…31 | 1/32…16/32 | 0 | 0.5 at frame 31 |
+
+| Packets | Peak DSP µs | Max gap µs | Min estimated margin µs | Overruns / empty / late |
+|---:|---:|---:|---:|---:|
+| 3000 | 232.0 | 10956.7 | 19765.5 | 0 / 0 / 0 |
+
+--wasapi-dense は32フレームごとにランプを途中で切り替え、続く16フレームでは毎回即時変更します。消音した30秒の全サンプルを独立計算と比較します。処理時間はイベント生成と出力コピーを含むパケット単位です。単一ブロック関数は従来どおり16件までです。
+
+--wasapi-dense interrupts a ramp every 32 frames and applies immediate changes throughout the final 16 frames of each cycle. All samples of the muted 30-second run are checked against a closed form. Packet timing includes event generation and output copies. Single-block calls still accept at most 16 events.
+
+--wasapi-dense interrumpe una rampa cada 32 cuadros y aplica cambios inmediatos en los 16 últimos. Compara todas las muestras de 30 segundos silenciados con un cálculo independiente. El tiempo por paquete incluye generar eventos y copiar la salida. Las llamadas de un solo bloque siguen limitadas a 16 eventos.
+
+--wasapi-dense 每 32 帧中途改变一次渐变，最后 16 帧逐帧立即更新。静音运行 30 秒，将所有样本与独立计算比较。每包计时包括生成事件和复制输出。单块调用仍限 16 个事件。
 
 ### 64 frames · MMCSS Audio · Windows x64 · 48 kHz
 

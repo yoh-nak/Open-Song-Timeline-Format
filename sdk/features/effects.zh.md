@@ -35,7 +35,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，MMCSS Audio，488 个 C99 包和 7800 个最多 64 帧的分声道块。设备周期 480 帧。普通调度曾超时。未验证 DAW。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [64 CSV](../../examples/sdk/effects-host/ping-64.csv) |
+| rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，MMCSS Audio，30 秒内 3000 包共 81 万次湿声变化，未超时。普通调度曾超时。未验证 DAW。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) |
 
 <a id="feedback"></a>
 ## Feedback

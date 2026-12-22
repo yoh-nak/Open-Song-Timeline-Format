@@ -100,7 +100,49 @@ static void packets(unsigned hz, size_t limit) {
     ping_destroy(small);
 }
 
+static void dense(size_t limit) {
+    ping_insert *s=NULL, *ref=NULL;
+    CHECK(!ping_create(48000,limit,&s) && !ping_create(48000,1,&ref));
+    enum { n=257 };
+    float l[n], r[n], a[n], b[n];
+    const float *in[]={l,r};
+    float *out[]={a,b};
+    portable_dsp_c_gain_event events[n];
+    for (size_t k=0; k<64; ++k) {
+        for (size_t i=0; i<n; ++i) {
+            l[i]=i==0 ? .5f : -.125f;
+            r[i]=(float)(i%7)/8.f;
+            a[i]=b[i]=3.f;
+            events[i]=(portable_dsp_c_gain_event){i, (float)((i+k)%9)/8.f, (i%3)*8};
+        }
+        events[n-1].frame_offset=n-2;
+        CHECK(ping_process_planar_packet(s,in,out,n,2,events,n)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        events[n-1].frame_offset=n-1;
+        const float gain=events[n-1].linear_gain;
+        events[n-1].linear_gain=NAN;
+        CHECK(ping_process_planar_packet(s,in,out,n,2,events,n)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        events[n-1].linear_gain=gain;
+        CHECK(ping_process_planar(s,in,out,n,2,events,n)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        for (size_t i=0; i<n; ++i) CHECK(a[i]==3.f && b[i]==3.f);
+        CHECK(!ping_process_planar_packet(s,in,out,n,2,events,n));
+        for (size_t i=0; i<n; ++i) {
+            float pair[]={l[i],r[i]};
+            portable_dsp_c_gain_event event=events[i];
+            CHECK(event.frame_offset==i);
+            event.frame_offset=0;
+            CHECK(!ping_process(ref,pair,1,2,&event,1));
+            CHECK(pair[0]==a[i] && pair[1]==b[i]);
+        }
+    }
+    ping_destroy(ref);
+    ping_destroy(s);
+}
+
 int main(void) {
+    dense(1);
+    dense(16);
+    dense(64);
+    dense(257);
     packets(44100,1);
     packets(44100,64);
     packets(48000,64);

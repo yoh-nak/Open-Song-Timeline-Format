@@ -35,7 +35,7 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| rc.5 C ABI 1 · Windows x64、オフライン44.1/48 kHz。消音WASAPI 48 kHz、MMCSS AudioでC99パケット488回と最大64フレームのPlanar分割7800回を測定。機器周期480フレーム。通常優先度では超過実績あり。実DAW未検証。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [64 CSV](../../examples/sdk/effects-host/ping-64.csv) |
+| rc.5 C ABI 1 · Windows x64、オフライン44.1/48 kHz。消音WASAPI 48 kHz、MMCSS Audioで30秒、3000パケットにWet変更81万件。超過0回。通常優先度で過去に超過あり。実DAW未検証。 | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) |
 
 <a id="feedback"></a>
 ## Feedback
