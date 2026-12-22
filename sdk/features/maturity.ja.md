@@ -81,7 +81,7 @@
 | [楽譜レイアウト](../score-layout/FEATURES.tsv) | プレビュー | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
 | [旋律の記譜](../typescript/FEATURES.tsv) | 限定対応 | TypeScript・Pythonで旋律の記譜案を作り、採用前に確認できます。 |
 | [拍のグループ化](../grouped-meter/FEATURES.tsv) | プレビュー | Python・JavaScriptで拍のまとまりを計算します。Windowsのコマンドラインで検証しました。 |
-| [複小節休符](../multi-rests/FEATURES.tsv) | プレビュー | 複小節休符の表示・編集。再生位置からの部分解除は1パートの固定演奏順に対応。 |
+| [複小節休符](../multi-rests/FEATURES.tsv) | プレビュー | 複小節休符の表示・編集。1パートの固定演奏順で再生位置から部分解除・分割が可能。 |
 | [複小節休符の候補表示](../typescript/FEATURES.tsv) | プレビュー | TypeScript・Pythonの任意指定で候補を読み取ります。スコアは変更しません。 |
 | [音符・和音編集](../FEATURES.tsv) | 参照例 | 対応するCoreスコアの音符や和音の構成音を編集するPython例です。 |
 | [フレーズ編集](notation.ja.md#delete) | 参照例 | 選択声部を編集するPython例。例のZIP公開とSDKの安定保証は別です。 |

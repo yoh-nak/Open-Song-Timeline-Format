@@ -27703,5 +27703,23 @@
     "verification": "Windows x64 public npm and Python package digests verified. Installed bindings agreed on 15 assessments and four malformed request diagnostics. Includes disabled and bypassed devices, missing state or renderer, namespace mismatch, different renderer version, missing request field, and stale archive refusal before saved-state metadata is returned.",
     "limits": "Preflight on inspected archive and host-observed renderer identity. Live plug-in load, state application and playback are separate.",
     "next": "Keep installed parity coverage and track actual restore and playback independently."
+  },
+  "multiRestSplit25": {
+    "branch": "develop",
+    "unit": "sdk/multi-rests",
+    "version": "0.25.0-rc.1",
+    "scope": "edit_rests.py stage_split_playhead and splitPlayhead for saved D6-113 groups. No SDK export or schema change.",
+    "preflight": {
+      "outputFree": 17770524672,
+      "tempFree": 17770524672,
+      "estimateEach": 2097152
+    },
+    "tests": [
+      "check_edits.py: second pass, split, regroup and cursor update, full document comparison excluding group spans, undo/redo, CLI",
+      "check.py: OSTF and MusicXML round trips",
+      "check_note_entry.py with SDK 1.1.27"
+    ],
+    "limits": "Windows x64 CPython 3.12.14. One part, fixed visits. All visits share one written edit. No DAW or renderer. No publication.",
+    "next": "python tools/release_units.py multi-rests 0.25.0-rc.1"
   }
 }

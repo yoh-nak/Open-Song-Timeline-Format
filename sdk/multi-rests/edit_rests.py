@@ -120,10 +120,25 @@ def stage_reveal(source: bytes, report: dict, measure_ids: list[str]) -> RestEdi
 def stage_reveal_playhead(source: bytes, report: dict, *, plan_id: str,
                           performance_tick: int) -> RestEdit:
     """Expose the written bar under the playhead on every visit to that bar."""
+    checked, hit = _playing_rest(source, report, plan_id, performance_tick)
+    return _reveal_checked(source, checked, [hit["measureId"]])
+
+
+def _playing_rest(source, report, plan_id, performance_tick):
     doc, checked = _checked(source, report)
     hit = _rest_at_tick(doc, checked, plan_id, integer(performance_tick))
     require(hit is not None, "NO_GROUP_AT_PLAYHEAD")
-    return _reveal_checked(source, checked, [hit["measureId"]])
+    return checked, hit
+
+
+def stage_split_playhead(source: bytes, report: dict, *, plan_id: str,
+                         performance_tick: int) -> RestEdit:
+    """Split before the playing measure, keeping at least two bars on either side."""
+    checked, hit = _playing_rest(source, report, plan_id, performance_tick)
+    group = hit["measureIds"]
+    index = hit["measureNumberInRest"] - 1
+    require(2 <= index <= len(group) - 2, "REST_SIDE_TOO_SHORT")
+    return stage_rests(source, checked, remove=[group], add=[group[:index], group[index:]])
 
 
 def _reveal_checked(source, report, measure_ids):
@@ -270,12 +285,14 @@ if __name__ == "__main__":
         request = json.loads(raw, object_pairs_hook=unique)
         require(isinstance(request, dict) and "report" in request, "INVALID_REQUEST")
         source = sys.stdin.buffer.read(LIMIT+1)
-        if "revealPlayhead" in request:
-            point = request["revealPlayhead"]
-            require(set(request) == {"report", "revealPlayhead"} and isinstance(point, dict)
+        if "revealPlayhead" in request or "splitPlayhead" in request:
+            action = "splitPlayhead" if "splitPlayhead" in request else "revealPlayhead"
+            point = request[action]
+            require(set(request) == {"report", action} and isinstance(point, dict)
                     and set(point) == {"planId", "performanceTick"}, "INVALID_REQUEST")
-            edit = stage_reveal_playhead(source, request["report"], plan_id=point["planId"],
-                                         performance_tick=point["performanceTick"])
+            stage = stage_split_playhead if action == "splitPlayhead" else stage_reveal_playhead
+            edit = stage(source, request["report"], plan_id=point["planId"],
+                         performance_tick=point["performanceTick"])
         elif "revealTicks" in request:
             ticks = request["revealTicks"]
             require(set(request) == {"report", "revealTicks"} and isinstance(ticks, list)

@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-from edit_rests import stage_rests, stage_reveal, stage_regroup, stage_reveal_ticks, stage_reveal_playhead
+from edit_rests import stage_rests, stage_reveal, stage_regroup, stage_reveal_ticks, stage_reveal_playhead, stage_split_playhead
 from multi_rests import inspect_rests, inspect_rest_playhead, LEGACY
 
 HERE = Path(__file__).resolve().parent
@@ -137,6 +137,39 @@ def check():
     merged = stage_rests(pair, read(pair), remove=[second, third], add=[second+third])
     split = stage_rests(merged.after, read(merged.after), remove=[second+third], add=[second, third])
     assert split.after == pair and split.undo(pair) == merged.after
+    # Repeat the entire four-bar rest. Each bar spans 1440 ticks after the meter change.
+    loop = json.loads(merged.after)
+    loop["performancePlans"] = [dict(id="notation-repeat", mode="orderedFinite",
+        defaultRealization="fixed", visits=[
+            dict(id=f"pass:{i}", ordinal=i, parts=[], sourceRange=dict(start=start, duration=length))
+            for i, (start, length) in enumerate([(0, 10080), (4320, 11520)])])]
+    loop["notation"]["performancePlanRefs"] = json.loads(preview)["notation"]["performancePlanRefs"]
+    repeated_rest = pack(loop)
+
+    def divide(t, data=repeated_rest, review=None):
+        return stage_split_playhead(data, read(data) if review is None else review,
+                                    plan_id="notation-repeat", performance_tick=t)
+
+    divided = divide(7200)
+    assert divided.after == divide(12960).after == divide(14399).after
+    assert divided.after == stage_rests(repeated_rest, read(repeated_rest),
+                                        remove=[second+third], add=[second, third]).after
+    assert divided.undo(divided.after) == repeated_rest and divided.redo(repeated_rest) == divided.after
+    assert stage_regroup(divided.after, read(divided.after), second+third).after == repeated_rest
+    for tick in (4320, 7199, 7200, 10079, 10080, 12959, 12960, 15839):
+        prior, current = locate(repeated_rest, tick), locate(divided.after, tick)
+        assert current == dict(prior, measureCount=2, measureIds=second if prior["measureNumberInRest"] <= 2 else third,
+                               measureNumberInRest=(prior["measureNumberInRest"] - 1) % 2 + 1)
+    for t in (4320, 7199, 8640, 12959, 14400):
+        rejected("REST_SIDE_TOO_SHORT", lambda: divide(t))
+    rejected("NO_GROUP_AT_PLAYHEAD", lambda: divide(15840))
+    rejected("REST_SIDE_TOO_SHORT", lambda: divide(19680, preview))
+    rejected("STALE_SOURCE", lambda: divide(7200, divided.after, read(repeated_rest)))
+    rejected("INVALID_INTEGER", lambda: divide(False))
+    before, after = json.loads(repeated_rest), json.loads(divided.after)
+    for doc in (before, after):
+        doc["notation"]["spans"] = [s for s in doc["notation"]["spans"] if s.get("code") != "ostf:multi-measure-rest"]
+    assert before == after
     # Use the final four-bar run for independent endpoint and singleton checks.
     edge = stage_reveal(merged.after, read(merged.after), [second[0], third[1]])
     assert read(edge.after)["saved"][0]["measureIds"] == [second[1], third[0]]
@@ -191,6 +224,13 @@ def check():
         assert subprocess.check_output(cmd, input=preview) == opened.after
         request.write_bytes(pack(dict(report=read(preview), revealTicks=[10080, 12960])))
         assert subprocess.check_output(cmd, input=preview) == ticks.after
+        split_point = dict(planId="notation-repeat", performanceTick=12960)
+        request.write_bytes(pack(dict(report=read(repeated_rest), splitPlayhead=split_point)))
+        assert subprocess.check_output(cmd, input=repeated_rest) == divided.after
+        request.write_bytes(pack(dict(report=read(repeated_rest), splitPlayhead=split_point,
+                                      revealPlayhead=split_point)))
+        denied = subprocess.run(cmd, input=repeated_rest, capture_output=True)
+        assert denied.returncode == 2 and not denied.stdout and json.loads(denied.stderr)["error"] == "INVALID_REQUEST"
         point = dict(planId="notation-repeat", performanceTick=7200)
         request.write_bytes(pack(dict(report=read(preview), revealPlayhead=point)))
         assert subprocess.check_output(cmd, input=preview) == repeated.after
@@ -206,6 +246,7 @@ def check():
         denied = subprocess.run(cmd, input=preview, capture_output=True)
         assert denied.returncode == 2 and not denied.stdout
         assert json.loads(denied.stderr)["error"] == "INVALID_REQUEST"
+    print("Playhead split: 4 to 2+2 on both visits, preserved positions, exact regroup, undo and CLI passed.")
     print("Playhead reveal: both visits, partial groups, unchanged score data, undo and CLI passed.")
     print("Selection, resize, split, merge, clear, regroup, exact undo/redo and CLI checks passed.")
 

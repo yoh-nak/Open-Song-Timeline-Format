@@ -39,6 +39,8 @@
 
 > 開発時の計測記録は原文です。各項目のリンクから各言語の手順と測定条件を確認できます。
 
+[再生中の小節の前で休みを分割](../../../../sdk/multi-rests/README.md#split-playhead) · 複小節休符を現在の小節の直前で分け、前後をそれぞれ2小節以上のまとまりとして表示します。 0.25.0-rc.1 · 候補。1パートの固定演奏順。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14)
+
 [再生中の小節を開く](../../../../sdk/multi-rests/README.md#reveal-playhead) · 複小節休符から再生中の小節を開き、前後で2小節以上続く休みをまとめ直します。 0.23.0-rc.1 · 候補。1パートの固定演奏順。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [複小節休符の再生位置](../../../../sdk/multi-rests/README.md#rest-playhead) · 演奏順の Tick から、保存済みの複小節休符の何小節目にいるかを取得します。 [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · 公開プレビュー。1パート、固定の演奏順に限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14)

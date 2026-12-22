@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Notación y MusicXML](#xml-status) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead)
+[Notación y MusicXML](#xml-status) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
 
 Texto con asistencia automática.
 
@@ -117,3 +117,12 @@ Abra el compás actual de un silencio guardado. Los tramos de dos o más compase
 | Estado actual | Uso y pruebas |
 |---|---|
 | 0.23.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json) |
+
+<a id="split-playhead"></a>
+## Dividir un silencio antes del compás actual
+
+Divida el silencio al inicio del compás en reproducción. Cada lado debe conservar al menos dos compases.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| 0.25.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py) |

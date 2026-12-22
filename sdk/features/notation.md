@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Notation / MusicXML](#xml-status) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead)
+[Notation / MusicXML](#xml-status) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead) · [Split a rest before the playing bar](#split-playhead)
 
 Machine-assisted text.
 
@@ -117,3 +117,12 @@ Open the playing bar in a saved multi-measure rest. Keep remaining runs of two o
 | Current support | Usage and evidence |
 |---|---|
 | 0.23.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json) |
+
+<a id="split-playhead"></a>
+## Split a rest before the playing bar
+
+Divide a saved rest at the start of the playing measure. Each side must retain at least two bars.
+
+| Current support | Usage and evidence |
+|---|---|
+| 0.25.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py) |

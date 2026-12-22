@@ -1,4 +1,4 @@
-# OSTF multi-rests 0.23.0-rc.1
+# OSTF multi-rests 0.25.0-rc.1
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · [API](#api)
 
@@ -6,6 +6,8 @@ Machine-assisted guide / 機械支援 / Traducción asistida / 机器辅助
 
 <a id="ja"></a>
 ## 日本語
+
+[再生中の小節の前で休みを分割](#split-playhead) · 複小節休符を現在の小節の直前で分け、前後をそれぞれ2小節以上のまとまりとして表示します。 0.25.0-rc.1 · 候補。1パートの固定演奏順。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [再生中の小節を開く](#reveal-playhead) · 複小節休符から再生中の小節を開き、前後で2小節以上続く休みをまとめ直します。 0.23.0-rc.1 · 候補。1パートの固定演奏順。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
@@ -56,6 +58,8 @@ DAWのパート譜で複小節休符を提案します。Python 3.11以上でこ
 <a id="en"></a>
 ## English
 
+[Split a rest before the playing bar](#split-playhead) · Divide a saved rest at the start of the playing measure. Each side must retain at least two bars. 0.25.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)
+
 [Reveal the playing measure](#reveal-playhead) · Open the playing bar in a saved multi-measure rest. Keep remaining runs of two or more grouped. 0.23.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [Follow a multi-measure rest](#rest-playhead) · Locate the current bar within a saved rest group by Performance Tick. [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · Public preview. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)
@@ -105,6 +109,8 @@ Published OSTF 6.0.0 carries the individual rests, meter, repeats and play order
 <a id="es"></a>
 ## Español
 
+[Dividir un silencio antes del compás actual](#split-playhead) · Divida el silencio al inicio del compás en reproducción. Cada lado debe conservar al menos dos compases. 0.25.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
+
 [Mostrar el compás en reproducción](#reveal-playhead) · Abra el compás actual de un silencio guardado. Los tramos de dos o más compases siguen agrupados. 0.23.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [Seguir un silencio de varios compases](#rest-playhead) · Localice el compás actual dentro de un silencio guardado a partir del tick de reproducción. [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · Versión preliminar pública. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)
@@ -153,6 +159,8 @@ OSTF 6.0.0 conserva los silencios, el compás, la repetición y el orden de ejec
 
 <a id="zh"></a>
 ## 简体中文
+
+[在当前小节前拆分休止符](#split-playhead) · 在正在演奏的小节起点拆分多小节休止符，两侧各保留至少两个小节。 0.25.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [展开当前演奏的小节](#reveal-playhead) · 从多小节休止符中展开正在演奏的小节，保留前后连续两个或更多小节的分组。 0.23.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
@@ -1219,3 +1227,52 @@ NO_GROUP_AT_PLAYHEAD covers ungrouped bars, unsaved candidates and the plan end.
 unknown plans and unsupported visits follow the reader errors. STALE_SOURCE and STALE_REPORT
 reject outdated input. PREVIEW_REQUIRED and MIGRATE_LEGACY_FIRST prevent implicit conversions.
 Do not combine revealPlayhead with another action (INVALID_REQUEST). See [tests](check_edits.py).
+
+<a id="split-playhead"></a>
+## Split before the playing bar · 0.25.0-rc.1
+
+`edit_rests.stage_split_playhead(source: bytes, report: dict, *, plan_id: str, performance_tick: int) -> RestEdit`
+
+Use a fresh D6-113 report and a nonnegative integer Performance Tick in a fixed orderedFinite plan.
+The split occurs at the start of the current written measure, including when the cursor is inside it.
+The same change appears on every visit. The selected measure starts the second group.
+To open the measure itself instead, use [stage_reveal_playhead](#reveal-playhead).
+No SDK installation or file migration is required for native preview groups.
+
+反復のどちらで操作しても、第3小節目の直前で4小節休みが2小節ずつに分かれます。
+Either pass yields the same two pairs. The original rests and performance plan are preserved.
+
+~~~text
+Written ID        bar:3    bar:4    bar:5    bar:6
+Pass 1 Tick        4320     5760     7200     8640
+Pass 2 Tick       10080    11520    12960    14400
+Before           [            4 bars              ]
+After            [    2 bars     ] [    2 bars    ]
+~~~
+
+~~~python
+import json
+from pathlib import Path
+from multi_rests import inspect_rests
+from edit_rests import stage_rests, stage_split_playhead
+# Make a test plan that repeats all four silent bars together.
+doc = json.loads(Path("acceptance.ostf").read_bytes())
+del doc["notation"]["navigation"]
+for visit, (start, length) in zip(doc["performancePlans"][0]["visits"], [(0, 10080), (4320, 11520)]):
+    visit["sourceRange"] = dict(start=start, duration=length)
+src = json.dumps(doc).encode()
+def report(data):
+    return inspect_rests(data, origin_tick=0)
+bars = ["bar:3", "bar:4", "bar:5", "bar:6"]
+grouped = stage_rests(src, report(src), add=[bars]).after
+edit = stage_split_playhead(grouped, report(grouped), plan_id="notation-repeat", performance_tick=12960)
+assert [g["measureIds"] for g in report(edit.after)["saved"]] == [bars[:2], bars[2:]]
+assert edit.undo(edit.after) == grouped and edit.redo(grouped) == edit.after
+~~~
+
+The JSON CLI accepts `"splitPlayhead": {"planId": "notation-repeat", "performanceTick": 12960}`
+alongside the report for the grouped input in this example. Use only one action per request.
+REST_SIDE_TOO_SHORT rejects either side below two measures. NO_GROUP_AT_PLAYHEAD covers ordinary
+bars and the end of the plan. The same freshness, plan, migration and target errors apply as for
+[reveal](#reveal-playhead). Invalid combinations return INVALID_REQUEST and no score bytes.
+See [tests](check_edits.py).

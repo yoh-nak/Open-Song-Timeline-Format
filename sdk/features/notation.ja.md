@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[楽譜編集・MusicXML](#xml-status) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead)
+[楽譜編集・MusicXML](#xml-status) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead) · [再生中の小節の前で休みを分割](#split-playhead)
 
 機械支援で作成した資料です。
 
@@ -117,3 +117,12 @@ PDFやPNGの楽譜からCoreスコアの候補を作ります。
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | 0.23.0-rc.1 · 候補。1パートの固定演奏順。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json) |
+
+<a id="split-playhead"></a>
+## 再生中の小節の前で休みを分割
+
+複小節休符を現在の小節の直前で分け、前後をそれぞれ2小節以上のまとまりとして表示します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| 0.25.0-rc.1 · 候補。1パートの固定演奏順。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py) |

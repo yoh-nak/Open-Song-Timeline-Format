@@ -310,5 +310,31 @@
       "status": "0.23.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)",
       "links": "[stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json)"
     }
+  },
+  "split-playhead": {
+    "ja": {
+      "name": "再生中の小節の前で休みを分割",
+      "purpose": "複小節休符を現在の小節の直前で分け、前後をそれぞれ2小節以上のまとまりとして表示します。",
+      "status": "0.25.0-rc.1 · 候補。1パートの固定演奏順。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14)",
+      "links": "[stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py)"
+    },
+    "en": {
+      "name": "Split a rest before the playing bar",
+      "purpose": "Divide a saved rest at the start of the playing measure. Each side must retain at least two bars.",
+      "status": "0.25.0-rc.1 · Candidate. One part, fixed visits. No DAW or renderer test. (D6-113, Windows x64 CLI, CPython 3.12.14)",
+      "links": "[stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py)"
+    },
+    "es": {
+      "name": "Dividir un silencio antes del compás actual",
+      "purpose": "Divida el silencio al inicio del compás en reproducción. Cada lado debe conservar al menos dos compases.",
+      "status": "0.25.0-rc.1 · Candidato. Una parte y visitas fijas. Sin pruebas en DAW ni de representación gráfica. (D6-113, Windows x64 CLI, CPython 3.12.14)",
+      "links": "[stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py)"
+    },
+    "zh": {
+      "name": "在当前小节前拆分休止符",
+      "purpose": "在正在演奏的小节起点拆分多小节休止符，两侧各保留至少两个小节。",
+      "status": "0.25.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)",
+      "links": "[stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py)"
+    }
   }
 }

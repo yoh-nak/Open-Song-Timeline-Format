@@ -278,19 +278,19 @@
     "target": "../multi-rests/FEATURES.tsv",
     "en": [
       "Multi-measure rests",
-      "Grouped display and editing. Reveal by Performance Tick supports fixed visits in one part."
+      "Grouped display and editing. Reveal or split by Performance Tick with fixed visits in one part."
     ],
     "ja": [
       "複小節休符",
-      "複小節休符の表示・編集。再生位置からの部分解除は1パートの固定演奏順に対応。"
+      "複小節休符の表示・編集。1パートの固定演奏順で再生位置から部分解除・分割が可能。"
     ],
     "es": [
       "Silencios de varios compases",
-      "Visualización y edición de silencios agrupados. La apertura por tick de reproducción admite visitas fijas en una parte."
+      "Silencios agrupados. Apertura y división por tick de reproducción con visitas fijas en una parte."
     ],
     "zh": [
       "多小节休止符",
-      "显示和编辑多小节休止符。按演奏位置展开小节仅支持一个分谱及固定演奏顺序。"
+      "显示和编辑多小节休止符。在单个分谱的固定演奏顺序中，可按播放位置展开或拆分。"
     ]
   },
   "rest-hints": {

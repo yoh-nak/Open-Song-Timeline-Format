@@ -81,7 +81,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [Score layout](../score-layout/FEATURES.tsv) | Preview | Coordinates for one staff and measure. No full engraving guarantee. |
 | [Melody notation](../typescript/FEATURES.tsv) | Limited support | TypeScript and Python stage a melody for review before adoption. |
 | [Grouped meter](../grouped-meter/FEATURES.tsv) | Preview | Python and JavaScript calculate group spans. Tested in Windows command-line clients. |
-| [Multi-measure rests](../multi-rests/FEATURES.tsv) | Preview | Grouped display and editing. Reveal by Performance Tick supports fixed visits in one part. |
+| [Multi-measure rests](../multi-rests/FEATURES.tsv) | Preview | Grouped display and editing. Reveal or split by Performance Tick with fixed visits in one part. |
 | [Rest grouping suggestions](../typescript/FEATURES.tsv) | Preview | Optional v1 flag in TypeScript and Python. Suggestions leave the score unchanged. |
 | [Note and chord editing](../FEATURES.tsv) | Reference example | Python examples edit individual notes and chord voicings in supported Core scores. |
 | [Phrase editing](notation.md#delete) | Reference example | Python examples for a selected voice. A published example ZIP does not extend SDK guarantees. |

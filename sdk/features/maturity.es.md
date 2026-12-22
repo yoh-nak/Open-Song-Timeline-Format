@@ -81,7 +81,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Diseño de partituras](../score-layout/FEATURES.tsv) | Vista previa | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
 | [Notación de melodías](../typescript/FEATURES.tsv) | Soporte limitado | TypeScript y Python preparan una propuesta de melodía para revisión. |
 | [Agrupación métrica](../grouped-meter/FEATURES.tsv) | Vista previa | Python y JavaScript calculan grupos métricos. Probado en consola de Windows. |
-| [Silencios de varios compases](../multi-rests/FEATURES.tsv) | Vista previa | Visualización y edición de silencios agrupados. La apertura por tick de reproducción admite visitas fijas en una parte. |
+| [Silencios de varios compases](../multi-rests/FEATURES.tsv) | Vista previa | Silencios agrupados. Apertura y división por tick de reproducción con visitas fijas en una parte. |
 | [Sugerencias de silencios múltiples](../typescript/FEATURES.tsv) | Vista previa | Opción v1 en TypeScript y Python. Las sugerencias conservan la partitura. |
 | [Edición de notas y acordes](../FEATURES.tsv) | Ejemplo de referencia | Ejemplos de Python para notas y voces de acordes en partituras Core compatibles. |
 | [Edición de frases](notation.es.md#delete) | Ejemplo de referencia | Ejemplos Python para una voz. Publicar el ZIP no amplía la garantía del SDK. |

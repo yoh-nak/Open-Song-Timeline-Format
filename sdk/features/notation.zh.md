@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[乐谱编辑与 MusicXML](#xml-status) · [乐谱识别](#recognition) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [摇摆量化](#swing-quantize) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead)
+[乐谱编辑与 MusicXML](#xml-status) · [乐谱识别](#recognition) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [摇摆量化](#swing-quantize) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead) · [在当前小节前拆分休止符](#split-playhead)
 
 本文使用机器辅助编写。
 
@@ -117,3 +117,12 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | 0.23.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.23.0-rc.1.json) |
+
+<a id="split-playhead"></a>
+## 在当前小节前拆分休止符
+
+在正在演奏的小节起点拆分多小节休止符，两侧各保留至少两个小节。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| 0.25.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py) |

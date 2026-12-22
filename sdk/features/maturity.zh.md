@@ -81,7 +81,7 @@
 | [乐谱布局](../score-layout/FEATURES.tsv) | 预览版 | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [旋律记谱](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 生成旋律记谱候选，供采纳前审核。 |
 | [节拍分组](../grouped-meter/FEATURES.tsv) | 预览版 | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |
-| [多小节休止符](../multi-rests/FEATURES.tsv) | 预览版 | 显示和编辑多小节休止符。按演奏位置展开小节仅支持一个分谱及固定演奏顺序。 |
+| [多小节休止符](../multi-rests/FEATURES.tsv) | 预览版 | 显示和编辑多小节休止符。在单个分谱的固定演奏顺序中，可按播放位置展开或拆分。 |
 | [多小节休止建议](../typescript/FEATURES.tsv) | 预览版 | TypeScript 和 Python 通过可选参数读取建议，不修改乐谱。 |
 | [音符与和弦编辑](../FEATURES.tsv) | 参考示例 | Python 示例可编辑支持的 Core 乐谱中的音符及和弦组成音。 |
 | [乐句编辑](notation.zh.md#delete) | 参考示例 | 用于选定声部的 Python 示例，发布示例 ZIP 不扩大 SDK 稳定承诺。 |

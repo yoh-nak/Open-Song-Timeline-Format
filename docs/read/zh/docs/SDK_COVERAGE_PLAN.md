@@ -39,6 +39,8 @@
 
 > 测量记录保留原文。各条目链接提供相应语言的操作步骤与测试条件。
 
+[在当前小节前拆分休止符](../../../../sdk/multi-rests/README.md#split-playhead) · 在正在演奏的小节起点拆分多小节休止符，两侧各保留至少两个小节。 0.25.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)
+
 [展开当前演奏的小节](../../../../sdk/multi-rests/README.md#reveal-playhead) · 从多小节休止符中展开正在演奏的小节，保留前后连续两个或更多小节的分组。 0.23.0-rc.1 · 候选版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)
 
 [跟踪多小节休止符](../../../../sdk/multi-rests/README.md#rest-playhead) · 根据演奏 Tick 确定当前位于已保存的多小节休止符中的第几小节。 [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · 公开预览版。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)

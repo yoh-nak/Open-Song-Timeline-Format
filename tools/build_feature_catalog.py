@@ -23,7 +23,7 @@ TOPICS = {
 # The register makes new operations explicit. A new test or release keeps the same ID.
 REGISTER = {
     "score": "core-status arrangement",
-    "notation": "xml-status recognition delete stretch transpose quantize strength swing-quantize visits playhead rest-playhead reveal-playhead",
+    "notation": "xml-status recognition delete stretch transpose quantize strength swing-quantize visits playhead rest-playhead reveal-playhead split-playhead",
     "effects": "dsp-status keys delay feedback both seek",
     "singing": "ipa singing hybrid audition-duet midi",
     "pitch": "pitch audition offsets smoothing audio-editing",
