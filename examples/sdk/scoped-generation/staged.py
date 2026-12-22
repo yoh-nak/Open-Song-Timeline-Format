@@ -284,10 +284,14 @@ class Arrangement:
                 "section scope")
         cursor = q["start"]
         boundaries = {at for at, _, _ in self._bars} | {q["end"]}
+        # Only an unchanged, single enclosing section can be read as partial context.
+        partial = len(active) == 1 and q["harmony"] == "reuse"
         for section in planned:
-            require(section["start"] == cursor and end(section) > cursor and end(section) in boundaries,
-                    "section boundary")
-            cursor = end(section)
+            start, stop = section["start"], end(section)
+            if partial:
+                start, stop = max(start, q["start"]), min(stop, q["end"])
+            require(start == cursor and stop > cursor and stop in boundaries, "section boundary")
+            cursor = stop
         require(cursor == q["end"], "incomplete structure")
         if not active:
             require(all(set(s) == {"id", "name", "start", "duration"} and type(s["start"]) is int

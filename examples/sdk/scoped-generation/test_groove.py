@@ -6,6 +6,7 @@ import json
 import subprocess
 import unittest
 
+from inset_demo import example as inset, inputs as inset_inputs
 from groove import subdivision
 from groove_demo import example
 from scoped import encode, sdk
@@ -64,10 +65,49 @@ class GrooveTests(unittest.TestCase):
     def test_receiver(self):
         for create in (True, False):
             with self.subTest(create=create):
-                self.check_receiver(create)
+                self.check_receiver(example(create))
 
-    def check_receiver(self, create):
-        source,q,session,results = example(create)
+    def test_inset(self):
+        source, q, session, results = inset()
+        self.assertEqual(results, inset()[-1])
+        for result in results.values():
+            before, after = json.loads(source), json.loads(result["score"])
+            self.assertEqual([(c["role"], c["start"], c["end"]) for c in result["changes"]],
+                             [("melody",3360,4800), ("rhythm",3360,4800)])
+            lead, _, drums = after["tracks"]
+            self.assertEqual([n["pitch"] for n in lead["clips"][1]["notes"]], [72,65])
+            self.assertEqual(lead["clips"][1]["start"] + lead["clips"][1]["notes"][1]["start"],
+                             4320 if result is results["a"] else 4080)
+            self.assertEqual(len(drums["clips"][1]["notes"]), 6)
+            for i in (0,2):
+                clip = after["tracks"][i]["clips"][1]
+                self.assertTrue(all(3360 <= clip["start"]+n["start"] and
+                                    clip["start"]+n["start"]+n["duration"] <= 4800 for n in clip["notes"]))
+                clip["notes"] = before["tracks"][i]["clips"][1]["notes"]
+            self.assertEqual(before, after)
+        self.check_receiver((source, q, session, results))
+
+    def test_inset_guards(self):
+        for problem in ("permission", "section", "crossing"):
+            source, q = inset_inputs()
+            if problem == "permission":
+                q["replace"] = {}
+            elif problem == "section":
+                q["template"]["layouts"][0]["sections"][0].update(start=3360, duration=1440)
+            else:
+                score = json.loads(source)
+                score["tracks"][0]["clips"][1]["notes"][0]["start"] -= 1
+                source = encode(score)
+                q["sha256"] = digest(source)
+            session = Arrangement(source, q)
+            for stage in ("structure","harmony",*q["parts"]):
+                select(session, stage)
+            with self.subTest(problem=problem), self.assertRaisesRegex(ValueError, "section scope|unapproved replacement"):
+                session.preflight(source, q["revision"], USE)
+
+    def check_receiver(self, case):
+        source,q,session,results = case
+        left, right = results
         choices = {k:v["selected"] for k,v in results.items()}
         records = {cid:session.export_record(cid).decode("ascii") for ids in choices.values() for cid in ids.values()}
         with TemporaryDirectory() as folder:
@@ -76,21 +116,25 @@ class GrooveTests(unittest.TestCase):
                 data = encode(dict(source=b64encode(source).decode(),context=q,selections=choices,records=records))
                 return json.loads(subprocess.check_output(command+[name,"save"],input=data))
             saved = save("ok")
-            compare = ["compare",USE,"straight","groove"]
+            compare = ["compare",USE,left,right]
             diff = json.loads(subprocess.check_output(command+["ok",*compare]))
-            self.assertEqual(diff["right"],results["groove"]["resultSha256"])
-            self.assertEqual(diff["left"],results["straight"]["resultSha256"])
+            self.assertEqual(diff["right"],results[right]["resultSha256"])
+            self.assertEqual(diff["left"],results[left]["resultSha256"])
             self.assertTrue(diff["events"])
             self.assertNotEqual(diff["left"], diff["right"])
-            applied = json.loads(subprocess.check_output(command+["ok","apply",USE,"1","groove",diff["right"]]))
+            applied = json.loads(subprocess.check_output(command+["ok","apply",USE,"1",right,diff["right"]]))
             self.assertEqual(applied["sha256"],diff["right"])
             restored = json.loads(subprocess.check_output(command+["ok","undo",USE,"2"]))
             self.assertEqual(restored["score"],saved["score"])
-            item = json.loads(records[choices["groove"]["rhythm"]])
-            item["request"]["input"]["settings"]["drumGrid"]["fill"] = False
+            item = json.loads(records[choices[right]["rhythm"]])
+            request = item["request"]["input"]
+            if q["start"] > q["template"]["layouts"][0]["sections"][0]["start"]:
+                request["windows"][0]["start"] -= 1
+            else:
+                request["settings"]["drumGrid"]["fill"] = False
             raw = encode(item)
             records[digest(raw)] = raw.decode("ascii")
-            choices["groove"]["rhythm"] = digest(raw)
+            choices[right]["rhythm"] = digest(raw)
             save("broken")
             rejected = subprocess.run(command+["broken",*compare],capture_output=True)
             self.assertNotEqual(rejected.returncode,0)

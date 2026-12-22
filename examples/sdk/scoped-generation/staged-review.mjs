@@ -179,13 +179,16 @@ function checkStructure(score, q, layout, bars) {
   const ids = new Set(score.timeline.sections.map(s => s.id));
   let cursor = q.start;
   for (const s of layout.sections) {
-    assert(s.start === cursor && tick(s.duration) && s.duration > 0 && bars.some(b => b.stop === end(s)));
+    const partial = active.length === 1 && q.harmony === "reuse";
+    const start = partial ? Math.max(s.start,q.start) : s.start;
+    const stop = partial ? Math.min(end(s),q.end) : end(s);
+    assert(start === cursor && tick(s.duration) && stop > cursor && bars.some(b => b.stop === stop));
     if (!active.length) {
       keys(s, ["id","name","start","duration"]);
       assert(typeof s.id === "string" && s.id && !ids.has(s.id) && typeof s.name === "string" && s.name);
       ids.add(s.id);
     }
-    cursor = end(s);
+    cursor = stop;
   }
   assert.equal(cursor,q.end);
   const roles = Object.keys(layout.roles);

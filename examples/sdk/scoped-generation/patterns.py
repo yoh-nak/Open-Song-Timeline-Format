@@ -33,7 +33,8 @@ def perform(role, settings, layout, score, chords, windows):
         previous = adjacent(track, windows[0][0], True)
         following = adjacent(track, windows[-1][1], False)
     require(settings.keys() <= allowed, "unexpected pattern setting")
-    boundaries = {s["start"] for s in layout["sections"]}
+    # Start a local motif at the edit boundary without inventing a section ending.
+    boundaries = {max(s["start"], windows[0][0]) for s in layout["sections"]}
     changes = {c["start"] for c in chords}
     rows = []
     section = -1

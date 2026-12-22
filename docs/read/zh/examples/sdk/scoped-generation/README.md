@@ -388,3 +388,27 @@ python examples/sdk/scoped-generation/test_groove.py
 `Arrangement.offer_groove(role, seed, *, swing=50, fill=True) -> dict` returns a detached candidate. Call `session.choose(item["id"])` before preflight. Use an enabled `melody`, `bass` or `rhythm` role, an unsigned 32-bit seed, integer swing 50–75 and boolean fill. Invalid settings or insufficient tick resolution raise ValueError. Swing affects 3/4 and 4/4. The 6/8 pulses retain three subdivisions. Explicit groups determine accents in 5/4 and 7/8. Fill affects drums only. Pitched gates respect chord boundaries.
 
 For SDK 1.1.27 checkout examples, pitched parts retain v2 gates. Subdivided drums require `example.org/staged-arrangement-v3` on Tools revision 1 with `settings.drumGrid` and resolved gates. A missing capability raises SdkError. Existing v1/v2 proposals keep their timing. No new SDK export. Machine-assisted text.
+
+<a id="inset"></a>
+
+## 段落内重新生成
+
+保留完整的现有段落，将 start 和 end 设在该段落内的小节边界，并指定 harmony=reuse。只绑定选中的片段，在 replace 中列出所有允许替换的音符ID。两个方案的第二个音相差240 tick，旋律与前后音均相隔半音。F和弦持续不变，选区末尾不加鼓花。 两个宿主均验证了段落内一个6/8小节的结果，并用Undo恢复原始数据。
+
+```text
+Verse / F    1920       3360             4800         6720
+Meter        3/4      | 6/8            | 4/4
+MIDI A           71   | 72     65      | 66
+MIDI B           71   | 72   65        | 66
+Tick A                  3360   4320
+Tick B                  3360 4080
+```
+
+[Python](../../../../../../examples/sdk/scoped-generation/inset_demo.py) · [Tests](../../../../../../examples/sdk/scoped-generation/test_groove.py) · [Node.js](../../../../../../examples/sdk/scoped-generation/staged-review.mjs)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/inset_demo.py
+```
+
+SDK 1.1.27 checkout example. The selected clips must be empty or fully replaceable. A note crossing the selection boundary in a target clip, missing permission or altered section fails preflight. Existing whole-section proposals keep their wire format. Machine-assisted text.
