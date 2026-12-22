@@ -26,7 +26,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Experimental · Windows Python CLI 验证了示例 PDF 和模拟扫描 PDF、PNG。定位 6 个移位的四分休止符，拦截 18 个未读样例。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#quarter-rests) |
+| Experimental · Windows Python CLI 验证了 4/4 示例。PDF 与两种模拟扫描的二分及全休止符结果一致，拦截 15 个异常输入。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#long-rests) |
 
 <a id="delete"></a>
 ## 删除乐句

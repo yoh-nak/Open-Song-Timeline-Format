@@ -26,7 +26,7 @@ PDFやPNGの楽譜からCoreスコアの候補を作ります。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Experimental · WindowsのPython CLIで付属PDFと模擬スキャンPDF・PNGを検証。移動した四分休符6件を検出、未読18件を保留。実機スキャン・DAWは未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#quarter-rests) |
+| Experimental · WindowsのPython CLIで4/4の例を検証。電子PDFと模擬スキャン2種で2分・全休符のCore候補が一致し、異常15件を保留。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#long-rests) |
 
 <a id="delete"></a>
 ## フレーズ削除

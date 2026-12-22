@@ -1,4 +1,24 @@
 {
+  "scoreLongRests": {
+    "branch": "develop",
+    "base": "a3116ddea",
+    "engine": "staff-grid 0.10",
+    "profile": "ostf.score-recognition/0.4",
+    "source": [
+      "examples/sdk/score-recognition/long_rests.py",
+      "sdk/score-recognition/review.py"
+    ],
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_long_rests.py",
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -X utf8 -B tools/build_feature_catalog.py"
+    ],
+    "result": "Windows CLI, 3 identical reviewed Core outputs, 15 negative inputs blocked. Overlap and stale grouping approvals rejected. 40 catalog pages.",
+    "limits": "Study 4/4, half on beat 1 or 3, whole on beat 1. No actual scanner, DAW or release.",
+    "next": "Review eighth rests inside subdivided beats."
+  },
   "pluginSynth": {
     "publishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.1",
     "publicCheck": "ZIP and WAV verified. Normal 38/12288 late, MMCSS Audio 0/12288. No DAW test.",

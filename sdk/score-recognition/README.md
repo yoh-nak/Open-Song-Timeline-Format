@@ -81,3 +81,11 @@ One quarter-beat cell can represent a single beamed pair. Use this same choice s
 Exactly two pitched events in written order share the beat box and confidence. The corresponding mN.beam value must be pair-b1, pair-b2, pair-b3 or pair-b4 for that beat. Use none if no pair occurs. At most one pair per bar. A mismatch or additional pair blocks staging with beam.rhythm-conflict once the affected beats and beam resolve. Fix both fields together when regrouping. Keep unread beats empty. No nested groups or rests inside the pair.
 
 For beat m1b2 the candidate rows have IDs m1b2.1 and m1b2.2, sourceId m1b2 and durationTick 240 at PPQ 480. Apply accidentals in order. The Core notes retain timing and pitch. Keep the review for beam engraving, written spelling and image provenance. No Notation or stable SDK export is added.
+
+## Long rests 0.4
+
+For one aligned half rest or a full bar of silence in 4/4, pass --long-rests before the operation to review.py. Use the same flag on replay.py. This selects ostf.score-recognition/0.4 including eighth pairs. Defaults and --eighth-pairs are unchanged. Recreate the request, result, fixes and approval when switching profiles. [Input and checks](../../examples/sdk/score-recognition/README.md#long-rests).
+
+A choice or correction for a half rest starting at beat 3 is {"kind":"longRest","value":"half","startBeat":3}. Repeat it in both covered cells. A half starts at beat 1 or 3. A whole starts at beat 1 and repeats {"kind":"longRest","value":"whole","startBeat":1} in all four cells. Beat numbers are one-based within the measure. Use the same source box for cells referring to the same glyph. Never infer these choices from empty cells.
+
+The host reviews all covered IDs. A conflicting resolved value yields event.rest-conflict at its beat. Unresolved choices keep their original diagnostics. Invalid start beats, types and shapes are rejected. To split a whole into halves replace all four cells and approve the new review, even if the Core bytes remain identical. Rows still advance one quarter each. Core stores the silent time and track duration. Keep the review to recover the written rest grouping. No new Core fields or package exports.
