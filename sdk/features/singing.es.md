@@ -53,4 +53,4 @@ Intercambia voces monofónicas con cambios de tempo y compás. Recupera clips se
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows Python 3.12.14 · Ida y vuelta de los 128 valores de liberación y su omisión. 4096 eventos por mapa. Canales 3/16, dos clips y pulsos 24/12/36 recuperados. Misma altura en 240, fin en 239 aceptado y 240/241 rechazados en ambos órdenes. Sin DAW. | [Pruebas en Windows con Python 3.12.14](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#es) |
+| Windows Python 3.12.14 · 3 bytes de estado omitidos, 7 casos rechazados. 128 valores de liberación y omisión, 4096 eventos por mapa, canales 3/16, dos clips y pulsos 24/12/36. Para la misma altura en 240 se aceptó el fin en 239 y se rechazaron 240/241 en ambos órdenes. Sin DAW. | [Pruebas en Windows con Python 3.12.14](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#es) |

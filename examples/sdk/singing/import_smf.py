@@ -18,6 +18,8 @@ class Reader:
     def __init__(self, data):
         self.data = data
         self.pos = 0
+        self.running = None
+        self.omitted = 0
 
     def take(self, size):
         start = self.pos
@@ -25,6 +27,19 @@ class Reader:
             raise ValueError(f"truncated data at offset {start}")
         self.pos += size
         return self.data[start:self.pos]
+
+    def note_message(self, first):
+        if first >= 128:
+            if not 128 <= first <= 159:
+                raise ValueError("expected MIDI note status")
+            self.running = first
+            pitch, velocity = self.take(2)
+        else:
+            if self.running is None:
+                raise ValueError("missing MIDI status at track or meta boundary")
+            self.omitted += 1
+            pitch, velocity = first, self.take(1)[0]
+        return self.running, pitch, velocity
 
     def expect(self, value):
         if self.take(len(value)) != value:
@@ -118,6 +133,7 @@ def vocal(reader, index, lyrics, extend):
         status = reader.take(1)[0]
         text = None
         if status == 255:
+            reader.running = None
             kind = reader.take(1)[0]
             if kind == 47:
                 reader.expect(b"\0")
@@ -128,14 +144,14 @@ def vocal(reader, index, lyrics, extend):
             text = reader.text()
             reader.expect(b"\0")
             status = reader.take(1)[0]
+        status, pitch, velocity = reader.note_message(status)
         if not 144 <= status <= 159 or channel not in (None, status - 144):
             raise ValueError(f"expected single-channel note-on at tick {tick}")
         channel = status - 144
-        pitch, velocity = reader.take(2)
         duration = reader.vlq()
         if pitch > 127 or not 1 <= velocity <= 127 or not duration:
             raise ValueError("invalid note-on or duration")
-        status, key_off, release = reader.take(3)
+        status, key_off, release = reader.note_message(reader.take(1)[0])
         if key_off != pitch or not (status == 128 + channel and release <= 127
                                     or status == 144 + channel and release == 0):
             raise ValueError(f"invalid note ending at tick {tick + duration}")
@@ -247,9 +263,12 @@ def convert(source, extend=False, *, clip_report=None):
     changes, timing, meters, clicks, conductor_end = conductor(reader.chunk(), ppq)
     lyrics = {key: [] for key in ("documents", "phrases", "units", "voices", "alignments")}
     tracks, channels = [], []
+    omitted = 0
     for index in range(1, count):
         try:
-            track, channel = vocal(reader.chunk(), index, lyrics, extend)
+            part = reader.chunk()
+            track, channel = vocal(part, index, lyrics, extend)
+            omitted += part.omitted
         except ValueError as exc:
             raise ValueError(f"track {index}: {exc}") from exc
         tracks.append(track)
@@ -280,6 +299,7 @@ def convert(source, extend=False, *, clip_report=None):
                   omitted=["channel routing", "metronome settings in standalone Core"],
                   unavailable=["phonetics", "timbre", "original alignment IDs"])
     report.update(shared_channel_info(tracks, channels))
+    report["omittedStatusBytes"] = omitted
     report["implicitNoteOffNotes"] = [n["id"] for t in tracks for c in t["clips"]
                                       for n in c["notes"] if "releaseVelocity" not in n]
     report["clipMode"] = "single" if clip_report is None else "report"

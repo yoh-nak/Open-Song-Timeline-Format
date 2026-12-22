@@ -127,6 +127,17 @@ def vocal(source, track, channel, duration, report):
     encoded = name.encode()
     data = bytearray(b"\0\xff\x03" + vlq(len(encoded)) + encoded)
     last = 0
+    running = None
+
+    def message(status, pitch, velocity):
+        nonlocal running
+        if report["runningStatus"] and running == status:
+            report["omittedStatusBytes"] += 1
+        else:
+            data.append(status)
+        data.extend((pitch, velocity))
+        running = status
+
     for note in notes:
         begin, end = bounds[note.clip_id]
         if (note.id not in links or note.pitch is None or note.probability != 1
@@ -135,6 +146,7 @@ def vocal(source, track, channel, duration, report):
         data += vlq(note.start_tick - last)
         unit, offset = links[note.id]
         if not offset:
+            running = None  # Lyric meta events cancel running status.
             lyric = window.unit_text[unit].encode()
             if not window.unit_text[unit].strip():
                 raise ValueError("empty lyric")
@@ -143,12 +155,12 @@ def vocal(source, track, channel, duration, report):
             report["extendMissingLyrics"] = True
         if note.velocity is None:
             report["defaultVelocityNotes"].append(note.id)
-        data += bytes([144 + channel, note.pitch, note.velocity or 88])
+        message(144 + channel, note.pitch, note.velocity or 88)
         data += vlq(note.end_tick - note.start_tick)
         if note.id in releases:
-            data += bytes([128 + channel, note.pitch, releases[note.id]])
+            message(128 + channel, note.pitch, releases[note.id])
         else:
-            data += bytes([144 + channel, note.pitch, 0])
+            message(144 + channel, note.pitch, 0)
             report["implicitNoteOffNotes"].append(note.id)
         if len(data) > LIMIT:
             raise ValueError("SMF exceeds 1 MiB")
@@ -208,7 +220,9 @@ def resolve_channels(tracks, report, channel_map, channel_source, allow_shared_c
 
 
 def export(source, *, click_source=None, clocks_per_click=None, channel_map=None, channel_source=None,
-           allow_shared_channels=False):
+           allow_shared_channels=False, running_status=False):
+    if type(running_status) is not bool:
+        raise ValueError("running_status must be boolean")
     validate_core_vocal_references(source, CORE_LIMIT)
     score = json.loads(source, parse_float=Decimal)
     timeline, tracks, ppq = score["timeline"], score["tracks"], score["ppq"]
@@ -217,6 +231,7 @@ def export(source, *, click_source=None, clocks_per_click=None, channel_map=None
             or type(duration) is not int or not 1 <= duration < 2**53 or not 1 <= len(tracks) <= 8):
         raise ValueError("expected Core 6.0.0, SMF PPQ, explicit duration and 1–8 vocal tracks")
     report = dict(sourceSha256=hashlib.sha256(source).hexdigest(), ppq=ppq, tempoMap=[], tracks=[],
+                  runningStatus=running_status, omittedStatusBytes=0,
                   defaultVelocity=88, defaultVelocityNotes=[], implicitNoteOffNotes=[], extendMissingLyrics=False,
                   omitted=["original IDs", "clip boundaries in standalone MIDI", "phonetics", "timbre", "expression", "port routing",
                            "harmony", "sections", "other score data"])
@@ -264,6 +279,8 @@ def main():
                           help="restore channels from matching imported tracks by ID")
     parser.add_argument("--allow-shared-channels", action="store_true",
                         help="allow separate tracks on one channel if equal pitches never overlap or touch")
+    parser.add_argument("--running-status", action="store_true",
+                        help="omit repeated note status bytes within each track, resetting after lyrics")
     args = parser.parse_args()
     try:
         with args.score.open("rb") as stream:
@@ -278,7 +295,7 @@ def main():
                 channel_source = stream.read(LIMIT + 1)
         data, report = export(source, click_source=donor, clocks_per_click=args.clocks_per_click,
                               channel_map=parse_channels(args.channel), channel_source=channel_source,
-                              allow_shared_channels=args.allow_shared_channels)
+                              allow_shared_channels=args.allow_shared_channels, running_status=args.running_status)
         args.output.mkdir()
         (args.output / "source.ostf").write_bytes(source)
         (args.output / "voices.mid").write_bytes(data)

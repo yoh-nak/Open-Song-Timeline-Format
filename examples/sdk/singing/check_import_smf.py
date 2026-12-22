@@ -131,6 +131,40 @@ def duet(first, second):
     return head + b"".join(b"MTrk" + len(x).to_bytes(4, "big") + x for x in (clock, first, second))
 
 
+# Independent bytes: pitch zero, then a 128-tick gap and an unlabelled note.
+clock = initial + bytes.fromhex("8838 ff2f00")
+prefix = bytes.fromhex("00 ff0301 52 00 ff0501 61 00")
+short = prefix + bytes.fromhex("92007f 8170 0000 8100 3c41 78 823c7f 00 ff0501 62 00 923e40 78 3e00 00 ff2f00")
+full = prefix + bytes.fromhex("92007f 8170 920000 8100 923c41 78 823c7f 00 ff0501 62 00 923e40 78 923e00 00 ff2f00")
+compact, explicit = fixture(short, clock), fixture(full, clock)
+run_core, run_info = convert(compact, True)
+assert run_info["omittedStatusBytes"] == 3
+assert convert(explicit, True)[0] == run_core and convert(explicit, True)[1]["omittedStatusBytes"] == 0
+assert export(run_core, channel_source=compact)[0] == explicit
+packed, packed_report = export(run_core, channel_source=explicit, running_status=True)
+assert packed == compact and packed_report["omittedStatusBytes"] == len(explicit) - len(packed) == 3
+assert convert(packed, True, clip_report=json.dumps(packed_report).encode())[0] == run_core
+assert export(result, running_status=True)[0] == written
+assert export(result, running_status=True)[1]["omittedStatusBytes"] == 0
+assert [n.get("releaseVelocity") for n in json.loads(run_core)["tracks"][0]["clips"][0]["notes"]] == [None, 127, None]
+# Even if the previous event used 9n, a lyric cancels that status.
+no_first = prefix + bytes.fromhex("3c40 78 3c00 00 ff2f00")
+invalid_run = [
+    fixture(prefix + bytes.fromhex("923c40 78 3c00 00 ff0501 62 00 3e40 78 3e00 00 ff2f00")),
+    fixture(no_first), duet(short, no_first),
+    fixture(prefix + bytes.fromhex("923c40 78 3c")),
+    fixture(prefix + bytes.fromhex("923c40 78 3c01 00 ff2f00")),
+    fixture(prefix + bytes.fromhex("923c40 78 823c00 00 3e40 78 3e00 00 ff2f00")),
+    fixture(prefix + bytes.fromhex("923c40 78 3d00 00 ff2f00")),
+]
+for malformed in invalid_run:
+    try:
+        convert(malformed, True)
+    except ValueError:
+        continue
+    raise AssertionError("invalid running status accepted")
+assert convert(duet(short, short), True)[1]["omittedStatusBytes"] == 6
+
 high = bytes.fromhex("00 ff0301 41 00 ff0501 75 00 9f4555 8360 8f4500 8458 ff2f00")
 pair = duet(part, high)
 pair_core, pair_info = convert(pair)
@@ -516,6 +550,16 @@ with tempfile.TemporaryDirectory() as folder:
     subprocess.run([*export_cmd[:2], str(incoming / "candidate.ostf"), str(outgoing),
                     "--channels-from", str(release_path)], check=True)
     assert (outgoing / "voices.mid").read_bytes() == release_path.read_bytes()
+    compact_path = Path(folder) / "compact.mid"
+    compact_path.write_bytes(compact)
+    run_in, run_out = Path(folder) / "run-in", Path(folder) / "run-out"
+    subprocess.run([*cmd[:2], str(compact_path), str(run_in), "--extend-missing-lyrics"], check=True)
+    subprocess.run([*export_cmd[:2], str(run_in / "candidate.ostf"), str(run_out),
+                    "--channels-from", str(compact_path), "--running-status"], check=True)
+    assert (run_out / "voices.mid").read_bytes() == compact
+    for directory in (run_in, run_out):
+        assert json.loads((directory / "report.json").read_bytes())["omittedStatusBytes"] == 3
+print("Running status: independent bytes, 3 omissions, two tracks, 7 refusals, CLI OK")
 print("Release: 0-127, implicit Note On zero, split clips, CLI bytes OK")
 print("Shared channel 3: independent bytes, 239/240/241 in both orders, 4 refusals + 2 CLI")
 print("Split channels: 3/16 restored, swapped lyric edit, CLI, 7 stale cases rejected")
