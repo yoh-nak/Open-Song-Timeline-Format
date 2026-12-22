@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Preview or save a trimmed or extended pitch selection without stretching its curve."""
+"""Preview or save a trimmed, extended or shifted pitch selection without stretching its curve."""
 import argparse
 from fractions import Fraction
 import json
@@ -56,7 +56,7 @@ def extend_points(points, regions, start, end, mode):
     return result, expanded
 
 
-def trim(source, previous, curve, trusted, start, end, round_cents=False, *, extend=None):
+def trim(source, previous, curve, trusted, start, end, round_cents=False, *, extend=None, slide=None):
     _require(_sha(curve) == trusted, "untrusted-curve")
     edit = _json(curve)
     _require(isinstance(edit, dict) and set(edit) == {"format", "analysisSha256", "points"}
@@ -66,9 +66,21 @@ def trim(source, previous, curve, trusted, start, end, round_cents=False, *, ext
     regions = old["regions"]
     _validate_regions(regions, old["source"]["sampleRateHz"], old["source"]["frames"])
     bounds = regions[0][0], regions[-1][1]
+    _require(extend is None or slide is None, "incompatible-options")
     if extend is None:
-        points, errors = clip_points(edit["points"], bounds, start, end, round_cents)
-        kept = [[max(a, start), min(b, end), kind] for a, b, kind in regions if a < end and start < b]
+        left, right = start, end
+        if slide is not None:
+            a, b = bounds
+            _require(_frames([start, end]) and start >= 0 and end-start == b-a
+                     and start != a and start < b and end > a, "expected-overlapping-slide")
+            _require(end <= old["source"]["frames"], "outside-source")
+            left, right = max(start, a), min(end, b)
+        points, errors = clip_points(edit["points"], bounds, left, right, round_cents)
+        kept = [[max(a, left), min(b, right), kind] for a, b, kind in regions if a < right and left < b]
+        if slide is not None:
+            # Extend only after clipping. The cut endpoint keeps its rounding error
+            # and the opposite endpoint is an exact copy or zero.
+            points, kept = extend_points(points, kept, start, end, slide)
     else:
         _require(not round_cents, "incompatible-options")
         validate_points(edit["points"], bounds)
@@ -87,6 +99,8 @@ def trim(source, previous, curve, trusted, start, end, round_cents=False, *, ext
                   points=points, endpointErrorCents=errors)
     if extend is not None:
         report["extension"] = extend
+    if slide is not None:
+        report.update(slide=slide, offsetFrames=start-bounds[0], overlap=[left, right])
     return analysis, data, report
 
 
@@ -106,13 +120,15 @@ if __name__ == "__main__":
     parser.add_argument("start", type=int)
     parser.add_argument("end", type=int)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--round-cents", action="store_true")
+    parser.add_argument("--round-cents", action="store_true")
+    mode.add_argument("--slide", choices=("hold", "to-zero"), help="move an overlapping range of equal length")
     mode.add_argument("--extend", choices=("hold", "to-zero"), help="added audio must be monophonic")
     parser.add_argument("--save", type=Path, help="new folder, omit for preview")
     args = parser.parse_args()
     try:
         analysis, curve, report = trim(args.source, _document(args.analysis), _document(args.curve),
-                                       args.trusted, args.start, args.end, args.round_cents, extend=args.extend)
+                                       args.trusted, args.start, args.end, args.round_cents,
+                                       extend=args.extend, slide=args.slide)
         if args.save:
             save(args.save, analysis, curve)
         print(json.dumps(report))

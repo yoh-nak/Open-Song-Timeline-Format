@@ -102,7 +102,53 @@ class Trim(unittest.TestCase):
             self.check_vocals(0, 220, policy)
             self.check_vocals(-220, 0, policy)
 
+    def test_slide_guards(self):
+        import struct
+        import wave
+
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder)
+            source, info = p/"tone.wav", p/"analysis.json"
+            values = [v for v in (10000, 7071, 0, -7071, -10000, -7071, 0, 7071) for _ in range(10)]*50
+            with wave.open(str(source), "wb") as w:
+                w.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+                w.writeframes(struct.pack("<4000h", *values))
+            regions = [[800, 1800, "mono"], [1800, 2200, "unvoiced"], [2200, 3200, "mono"]]
+            prior = _session(source, info, regions=regions)
+            old = info.read_bytes()
+            curve = json.dumps(dict(format="pitch-curve-v1", analysisSha256=prior["analysisSha256"],
+                                    points=[[800, 0], [2000, 100], [3200, 0]])).encode()
+            inputs = source, old, curve, _sha(curve)
+            for a, b in ((800, 3200), (920, 3200), (3200, 5600), (3201, 5601), (-1, 2399)):
+                with self.assertRaisesRegex(ValueError, "expected-overlapping-slide"):
+                    trim(*inputs, a, b, slide="hold")
+            with self.assertRaisesRegex(ValueError, "incompatible-options"):
+                trim(*inputs, 920, 3320, extend="hold", slide="hold")
+            with self.assertRaisesRegex(ValueError, "outside-source"):
+                trim(*inputs, 1640, 4040, slide="hold")
+            analysis, data, result = trim(*inputs, 920, 3320, slide="hold")
+            self.assertEqual(result["points"], [[920, 10], [2000, 100], [3200, 0], [3320, 0]])
+            self.assertIn(regions[1], result["spans"])
+            target = p/"slide"
+            save(target, analysis, data)
+            edit = target/"curve.json"
+            original = p/"previous.json"
+            original.write_bytes(curve)
+            with self.assertRaisesRegex(ValueError, "stale-curve"):
+                _session(source, target/"analysis.json", curve=original, destination=p/"bad.wav")
+            self.assertFalse((p/"bad.wav").exists())
+            _session(source, target/"analysis.json", curve=edit, destination=p/"new.wav")
+            raw, out = source.read_bytes(), (p/"new.wav").read_bytes()
+            self.assertEqual(raw[44+2*1800:44+2*2200], out[44+2*1800:44+2*2200])
+            self.assertEqual(raw[:44+2*920], out[:44+2*920])
+
+    def test_slides(self):
+        for policy in ("hold", "to-zero"):
+            for offset in (-220, 220):
+                self.check_vocals(offset, offset, policy)
+
     def check_vocals(self, left, right, policy):
+        moving = left == right
         index = (args.offsets / "index.json").read_bytes()
         self.assertEqual(_sha(index), INDEX)
         rows = json.loads(index)["ranges"]
@@ -119,12 +165,27 @@ class Trim(unittest.TestCase):
                 old, curve = prior["analysis"].encode(), prior["curve"].encode()
                 inputs = source, old, curve, _sha(curve), a, b
                 ramp = case["key"] == "ramp"
-                if ramp and not policy:
+                if ramp and (not policy or moving):
                     with self.assertRaisesRegex(ValueError, "fractional-endpoint"):
-                        trim(*inputs)
-                analysis, data, result = trim(*inputs, round_cents=ramp and not policy, extend=policy)
+                        trim(*inputs, slide=policy if moving else None)
+                if moving:
+                    analysis, data, result = trim(*inputs, round_cents=ramp, slide=policy)
+                else:
+                    analysis, data, result = trim(*inputs, round_cents=ramp and not policy, extend=policy)
                 self.assertEqual(analysis, self.record(check)["analysis"].encode())
-                if policy:
+                if moving:
+                    prior_points = json.loads(curve)["points"]
+                    self.assertEqual(result["offsetFrames"], left)
+                    self.assertEqual(result["overlap"], [max(a, row["start"]), min(b, row["end"])])
+                    self.assertEqual(result["slide"], policy)
+                    if left < 0:
+                        extra = prior_points[0][1] if policy == "hold" else 0
+                        expected = [[a, extra], *prior_points[:-1], [b, 6 if ramp else prior_points[-1][1]]]
+                    else:
+                        extra = prior_points[-1][1] if policy == "hold" else 0
+                        expected = [[a, -89 if ramp else prior_points[0][1]], *prior_points[1:], [b, extra]]
+                    self.assertEqual(result["points"], expected)
+                elif policy:
                     prior_points = json.loads(curve)["points"]
                     extra = [a, prior_points[0][1]] if left else [b, prior_points[-1][1]]
                     if policy == "to-zero":

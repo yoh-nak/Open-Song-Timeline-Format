@@ -241,3 +241,54 @@ for name in ("hold.wav", "to-zero.wav"):
 - EN　One 50 ms f2 window gave −99.68 cents for hold and −39.40 for to-zero. The latter estimates a changing pitch across the window, not endpoint error. Both trims back reproduced the previous edit WAV. No DAW or listening evidence.
 - ES　Una ventana de 50 ms de f2 dio −99,68 cents para hold y −39,40 para to-zero. La segunda cifra estima el tono variable de la ventana. No mide el error del extremo. Ambos recortes recuperaron el WAV editado. Sin DAW ni escucha.
 - ZH　f2 新增的 50 ms 单窗测量为 hold −99.68 音分、to-zero −39.40 音分。后者是变化区间的估计值，不代表端点误差。两种方式裁回原范围后均重现原编辑 WAV。未验证实际 DAW 或听感。
+
+<a id="slide-curve"></a>
+## Slide a selection · 編集区間の移動 · Desplazar la selección · 平移选区
+
+[Python CLI](pitch_trim_curve.py) · [Tests](test_pitch_trim_curve.py) · [Original session](#trim-curve)
+
+```python
+# Continue the trim example using the original curve and render receipt.
+for mode in ("hold", "to-zero"):
+    slide = [sys.executable, "-B", "tools/pitch_trim_curve.py", wav, "original.json",
+             "original.curve.json", receipt["curveSha256"], "262395", "270123",
+             "--slide", mode, "--round-cents"]
+    plan = run(slide)
+    assert plan["offsetFrames"] == -2205 and plan["overlap"] == [264600, 270123]
+    assert plan["points"] == [[262395, -100 if mode == "hold" else 0],
+                              [264600, -100], [268464, 100], [270123, 57]]
+    folder = "slide-" + mode
+    assert run(slide + ["--save", folder]) == plan
+    run(host + ["render", wav, folder+"/analysis.json", folder+"/curve.json", folder+".wav"])
+```
+
+| Source frame · 44100 Hz | Previous cents | hold | to-zero |
+|---:|---:|---:|---:|
+| 262395 | — | −100 | 0 |
+| 264600 | −100 | −100 | −100 |
+| 268464 | +100 | +100 | +100 |
+| 270123 | 2625/46 | +57 | +57 |
+| 272328 | 0 | — | — |
+
+- JA　前の切り出し例の元データを使い、長さ7728フレームの編集区間を50 ms早めます。音声自体は移動しません。重なる部分では元の編集点を残し、追加する単音部分だけを hold または to-zero で延長します。切る端は元のカーブを補間し、小数セントは --round-cents を指定した場合だけ丸めます。丸めで隣の線分の傾きが変わる場合があります。移動前の区間から外れた部分は元の音声に戻ります。履歴を戻すには保存済みの元の解析とカーブを使います。
+- EN　Start 50 ms earlier with the same 7728-frame duration. Audio stays in place. Retain control points in the overlap and extend only the added monophonic material with hold or to-zero. Interpolate the cut end. Fractional cents require --round-cents and may change the adjacent slope. Samples outside the new range come from the original recording. Restore the saved prior analysis and curve to undo.
+- ES　Adelante 50 ms la selección de 7728 fotogramas sin mover el audio. Conserve los puntos comunes y extienda el nuevo tramo monofónico con hold o to-zero. Interpole el extremo recortado. Las fracciones requieren --round-cents y el redondeo puede alterar la pendiente contigua. Fuera de la selección se conserva el original. Para deshacer, recupere el análisis y la curva anteriores.
+- ZH　选区提前 50 ms，保持 7728 帧长度，音频本身不移动。保留重叠区内的控制点，仅对新增单音段应用 hold 或 to-zero。裁剪端按原曲线插值，非整数音分需指定 --round-cents，取整可能改变相邻线段的斜率。新区间外恢复原音。撤销时请使用先前保存的分析与曲线。
+
+| Result | Meaning |
+|---|---|
+| offsetFrames | Signed source-frame displacement |
+| overlap | Original frames [start, end) shared by both selections |
+| endpointErrorCents | Saved minus exact cents, start then end |
+| expected-overlapping-slide | Reject zero offset, different duration, negative start or no overlap |
+| outside-source | End exceeds source length |
+| incompatible-options | Do not combine --slide and --extend |
+
+[Extension limits](#extend-curve) · [Rounding and trust](#trim-curve)
+
+Windows x64 · Python 3.12.14 + Node 24.22.3 · mono PCM16 44100 Hz · 4 VocalSet takes × 3 curves × 2 policies × ±220 frames · 48/48 WAVs and receipts identical between hosts · exterior PCM exact · zero alignment delay and tail.
+
+- JA　f2の50 ms移動例では、両設定とも開始・終了の隣接サンプルの絶対差が原音と同じ179・233でした。接続点だけの測定です。実DAWと聴感は未確認。レンダー処理は同じなので既存の境界処理図が適用されます。
+- EN　Both f2 50 ms examples matched the original adjacent PCM16 steps at the two joins (179 and 233). These are single-step observations. No DAW or listening test. Existing boundary figures still apply to the unchanged renderer.
+- ES　En los dos ejemplos de 50 ms de f2, las diferencias entre muestras contiguas en las uniones coincidieron con el original (179 y 233). Se midió un solo salto por unión. Sin DAW ni escucha. Las figuras previas siguen vigentes.
+- ZH　f2 平移 50 ms 的两种设置在起止接点的相邻采样差值均与原音一致（179、233）。每处仅测一个采样间隔。未验证实际 DAW 或听感。渲染器未变，沿用原边界图。

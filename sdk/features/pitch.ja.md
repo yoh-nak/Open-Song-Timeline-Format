@@ -53,4 +53,4 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Python試作で44窓と12窓を照合、12件再現。ワープ処理は計画段階。Windows x64 Python試作で52区間、156件のWAVが一致。Nodeは1件。PythonとNodeで端点の丸めを明示した12件とカーブ延長48件のWAVが一致。延長は単音限定。実DAW・聴感未確認。 | [Audio Editing](../../tools/audio_editing.md#ja) · [区間再指定](../../tools/audio_editing.md#reselect) · [カーブの切り出し](../../tools/audio_editing.md#trim-curve) · [カーブ延長](../../tools/audio_editing.md#extend-curve) |
+| Python試作で44窓と12窓を照合、12件再現。ワープ処理は計画段階。Windows x64 Python試作で52区間、156件のWAVが一致。Nodeは1件。PythonとNodeで端点の丸めを明示した12件とカーブ延長48件のWAVが一致。延長は単音限定。実DAW・聴感未確認。 Windows x64 Python試作とNodeで、長さを保つ重複区間の移動48件のWAVが一致。 | [Audio Editing](../../tools/audio_editing.md#ja) · [区間再指定](../../tools/audio_editing.md#reselect) · [カーブの切り出し](../../tools/audio_editing.md#trim-curve) · [カーブ延長](../../tools/audio_editing.md#extend-curve) · [区間移動](../../tools/audio_editing.md#slide-curve) |
