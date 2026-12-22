@@ -1,0 +1,30 @@
+{
+  "unit": "instrument-dsp",
+  "version": "0.28.0-rc.5",
+  "sourceCommit": "ee0f5b76bc194f3be5ee0bdc276267a730909259",
+  "file": "instrument-dsp-0.28.0-rc.5-ee0f5b76bc19.zip",
+  "sha256": "8f0dda6a20eefc6f3f58d5a3ac22bc736ec2bd33010d68a7935ab908d3f8ad0e",
+  "byteLength": 165640,
+  "status": "verified-awaiting-approval",
+  "channel": "preview",
+  "freeBytesBeforeStage": 13686521856,
+  "estimatedStagingBytes": 472531,
+  "platform": "Windows 11 x64 MSVC 2022 17.14.45 /O2 Python 3.12.14",
+  "scope": "CLAP state preview, source ZIP only. No binary or third-party SDK packaged. Local audition kit outside public scope. No OSTF TypeScript or Python SDK dependency.",
+  "reproduce": "python tools/release_units.py instrument-dsp 0.28.0-rc.5 --commit ee0f5b76bc194f3be5ee0bdc276267a730909259",
+  "headers": "free-audio/clap 1.2.7 MIT 29ffcc273be7c7c651f6c9953b99e69700e2387a",
+  "checks": [
+    "Two identical ZIPs with 70 entries, checksums and source commit verified",
+    "Empty VS x64 directory, CLAP_SDK points to header checkout. Extracted plugin/clap-build.cmd then clap-test.cmd, python plugin/recall.py",
+    "Instrument probe 1 and Python Recall reader 1, 48 kHz, 16 channels, 132 bytes. 32 MIDI events. 8192 versus 127 frames, 8192 stereo float frames bit exact. Original 576000-frame CLAP demo WAV exact.",
+    "Nine bad records and two I/O errors, independent identity and version checks. Stubs for apply and verify errors. Earlier d6467d5ad build failed overlapping recall. Revised two-bank snapshot passed 10 x 256 overlapping load/save pairs on each of source and clean ZIP builds.",
+    "clap-validator 0.4.1 validate OSTFSynth.clap: 21 passed, 0 failed, 0 warnings, 23 skipped."
+  ],
+  "limits": "No DAW, physical endpoint, deadline or GM/GM2 claim. Saves settings only. No publication.",
+  "fixtureHashes": {
+    "setup.bin": "49cccbfcef1926c0555a7a55e060fa3cd7afcd09313fd5559db70be94c9acba6",
+    "recall.events": "f23d69cf8765320dfea6f68cc8180d466b8ca9519621deb04f845763aa80e4a5",
+    "recall.f32": "9a8ba2d477b0ae91a4206feab45aac8273bb4e15921b13773d5bdc0c3b7559be",
+    "clap-demo.wav": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3"
+  }
+}

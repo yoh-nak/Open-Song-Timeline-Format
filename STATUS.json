@@ -255,6 +255,7 @@
     "automationPublicCheck": "Both WAV hashes verified. Normal 91/12288 late, MMCSS Audio 0/12288. No device or DAW test.",
     "pitchBendPublishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.3",
     "pitchBendPublicCheck": "Three WAV hashes verified. Normal 123/12288 late, MMCSS Audio 0/12288. No device or DAW test.",
+    "clapRecallReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.5.json",
     "clapRecall": "sdk/instrument-dsp/plugin/CLAP.md 0.28.0-rc.5, codex/keys-c-abi base 8d54a372f. Windows 11 x64 CLAP 1.2.7, 132-byte setup, 8192 exact stereo frames at 48 kHz, nine invalid records and two stream failures rejected. Double-buffered publication passed 10 x 256 concurrent load/save pairs. Validator 21 passed, 23 skipped. No DAW or deadline claim.",
     "clapPreviewReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.4.json",
     "clapPreview": "sdk/instrument-dsp/plugin/CLAP.md 0.28.0-rc.4, codex/keys-c-abi base 5afcea0f3. Windows x64 MSVC 2022, CLAP 1.2.7. Probe 1: 576000 exact PCM16 frames. Validator 0.4.1 passed 19, failed 0, skipped 25. No DAW or timing claim.",
