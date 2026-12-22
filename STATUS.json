@@ -1522,6 +1522,18 @@
     "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
     "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
   },
+  "savedPluginReplacement": {
+    "branch": "develop",
+    "verifiedCommit": "c2cac7657f65e46c2f4dfab9cec08a5e02cdebcb",
+    "scope": "Tools revision 1 reference host. examples/sdk/tools-editing/saved_parameter_backend.py, plugin_parameter_host.py and check_saved_replacement.py. No SDK ABI or distribution change.",
+    "verified": "Windows x64 local VST3 and CLAP gain workers on one channel. Failed load rollback, old Project Sync closed, new grants, conflicting save refused without losing sibling Undo, exact OSTFP bytes after Undo, fresh-worker stereo PCM and state after restart, same-revision stale proposal rejected. Live replacement replay, 74 regression and 5 catalog tests passed.",
+    "limits": "Reference modules, same product and saved binding, single-writer OSTFP plus journal. No external DAW or real-time evidence. macOS replacement pending. Catalog generation differs on four unrelated pitch pages.",
+    "checks": [
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51025140462",
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51025140756/job/157534742997"
+    ],
+    "next": "Check macOS reference workers and exercise missing modules during saved reopen. Reproduce via examples/sdk/tools-editing/README.md#saved-replacement."
+  },
   "livePluginReplacement": {
     "branch": "develop",
     "verifiedCommit": "1ab440a43628b95ba57e748ab78e76721c5035bf",

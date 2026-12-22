@@ -180,6 +180,44 @@ The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OST
 
 The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.
 
+<a id="saved-replacement"></a>
+### Replacing one worker in a saved OSTFP session
+
+Use this when a host needs to reload an effect from its saved state while the other
+worker stays open. On the control thread, call the session returned by
+`open_saved_plugin_session` with the current worker and a separate, prepared
+worker for the same format and product.
+
+```python
+session, sync = session.replace_saved_instance(
+    "lead", old_worker, new_worker, expected_revision=catalog["projectRevision"])
+```
+
+The host owns worker lifetimes. Close the retired worker after success. A successful
+handoff closes the old Project Sync and **all** client grants. Subscribe and grant
+access again using the returned session and sync. The saved revision stays unchanged.
+The new session starts at revision 1 with a new identity and empty Undo history.
+Stale revisions and conflicting saves raise RuntimeError. Loading or validation errors
+propagate. On failure discard the candidate and refresh the original session.
+This single-writer fixture keeps the device binding and product unchanged.
+
+| Operation | Saved revision | Session revision |
+| --- | --- | --- |
+| Edit lead | 2 | 2 |
+| Reload lead from OSTFP | 2 | 1 |
+| Edit and undo both devices | 6 | 5 |
+| Restart both and reject the old proposal | 6 | 1 |
+
+- 日本語　保存済みの同じ製品を再読込し、もう一方の機器を維持します。切替後は全接続を再許可します。準備中に別の編集が保存された場合、その編集とUndoを保持して切替を拒否します。
+- Español　Se recarga el mismo producto sin cerrar el otro dispositivo. Se renuevan todos los permisos. Si se guarda otra edición durante la carga, se cancela la sustitución y se conserva la opción de deshacer esa edición.
+- 简体中文　从存档重新加载同一产品，另一设备保持运行。切换后所有连接均须重新授权。若加载期间保存了其他编辑，宿主拒绝切换并保留该编辑及其撤销记录。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_saved_replacement.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_saved_replacement.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
 <a id="live-replacement"></a>
 ### Live VST3 and CLAP replacement
 

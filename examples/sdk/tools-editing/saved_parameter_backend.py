@@ -1,6 +1,7 @@
 """Connect a live reference parameter adapter to one OSTFP checkpoint and Project Sync."""
 
 from functools import partial
+from uuid import uuid4
 from sqlite3 import Error as SqliteError
 
 from native_plugin_state_package import NativeState, fixture_binding, read_bound_states
@@ -16,6 +17,47 @@ def _matches_checkpoint(current, expected):
 
 def open_saved_plugin_session(project_id, natives, store, capture_views, allows_instance, allows_parameter, *, bindings=None):
     """Open native instances by their channel and device IDs on one durable checkpoint."""
+    return _open_session(project_id, natives, store, capture_views, allows_instance, allows_parameter, bindings)
+
+
+class _SavedSession(ReferencePluginSession):
+    def replace_saved_instance(self, instance_id, expected_native, replacement, *, expected_revision):
+        """Reopen one saved device under new session-wide grants. Caller owns worker lifetimes."""
+        with self._state.lock as outermost:
+            require(outermost and not self._closed and not self._state.reopen_required
+                    and self._sync is None, "saved session is busy or closed")
+            natives, bindings, store, sync, capture_views, offset = self._saved
+            require(type(expected_revision) is int and expected_revision == self._state.revision
+                    and sync.project_revision == expected_revision, "stale session revision")
+            require(instance_id in natives and natives[instance_id] is expected_native,
+                    "stale native device")
+            require(all(replacement is not native for native in natives.values())
+                    and callable(getattr(replacement, "compare_and_set", None))
+                    and not getattr(replacement, "requires_reopen", False), "invalid replacement worker")
+            checkpoint = store.read(PROJECT)
+            require(checkpoint is not None and int(checkpoint.revision) == expected_revision + offset,
+                    "stale saved checkpoint")
+            states = read_bound_states(checkpoint.bytes.copy_bytes(), bindings)
+            require(all(not self._instances[key][1]._backend.requires_reopen
+                        and native.capture_state() == states[key].data for key, native in natives.items()),
+                    "live device differs from saved checkpoint")
+
+            def still_current():
+                return not self._closed and self._state.revision == expected_revision and (
+                    sync.project_revision == expected_revision)
+
+            # The sibling worker remains attached. Never restore or roll it back during handoff.
+            next_session = _open_session(
+                f"native-checkpoint-{uuid4().hex}", {**natives, instance_id: replacement},
+                store, capture_views, self._allows_instance, self._allows_parameter, bindings,
+                handoff=(instance_id, checkpoint, still_current))
+            self._invalidate_session()
+            sync.close()
+            return next_session
+
+
+def _open_session(project_id, natives, store, capture_views, allows_instance, allows_parameter, bindings,
+                  *, handoff=None):
     natives = dict(natives)
     bindings = ({key: fixture_binding(native.format) for key, native in natives.items()}
                 if bindings is None else dict(bindings))
@@ -24,6 +66,9 @@ def open_saved_plugin_session(project_id, natives, store, capture_views, allows_
             "each live instance needs a distinct saved device binding")
     checkpoint = store.read(PROJECT)
     require(checkpoint is not None, "no saved multi-device checkpoint to open")
+    if handoff:
+        target, expected, still_current = handoff
+        require(_matches_checkpoint(checkpoint, expected), "saved checkpoint changed before handoff")
     archive = checkpoint.bytes.copy_bytes()
 
     def saved_states(data):
@@ -43,24 +88,33 @@ def open_saved_plugin_session(project_id, natives, store, capture_views, allows_
 
     states = saved_states(archive)
     previous = []
+    sync = None
     try:
         for key, native in natives.items():
+            if handoff and key != target:
+                continue
             previous.append((native, native.capture_state()))
             SavedParameterBackend._restore_native(native, states[key].data)
         sync = ProjectSyncHost(project_id, project_views(archive))
         backends = {key: SavedParameterBackend(native, store, sync, partial(project_views, active=key),
                                                storage_revision=int(checkpoint.revision), binding=bindings[key])
                     for key, native in natives.items()}
-        require(_matches_checkpoint(store.read(PROJECT), checkpoint), "saved multi-device checkpoint changed during open")
+        session = _SavedSession(
+            project_id, backends, allows_instance, allows_parameter,
+            reconcile_checkpoint=partial(_reconcile_devices, store, sync, int(checkpoint.revision) - sync.project_revision,
+                                         natives, backends, saved_states, project_views),
+        )
+        session._saved = natives, bindings, store, sync, capture_views, int(checkpoint.revision) - sync.project_revision
+        if handoff:
+            session._instances[target][1]._validate_backend_catalog()
+        require(_matches_checkpoint(store.read(PROJECT), checkpoint) and (not handoff or still_current()),
+                "saved multi-device checkpoint changed during open")
     except Exception:
+        if sync is not None:
+            sync.close()
         for native, state in reversed(previous):
             SavedParameterBackend._restore_native(native, state)
         raise
-    session = ReferencePluginSession(
-        project_id, backends, allows_instance, allows_parameter,
-        reconcile_checkpoint=partial(_reconcile_devices, store, sync, int(checkpoint.revision) - sync.project_revision,
-                                     natives, backends, saved_states, project_views),
-    )
     return session, sync
 
 
