@@ -6,8 +6,8 @@ import subprocess
 import sys
 import tempfile
 
-from edit_rests import stage_rests, stage_reveal, stage_regroup, stage_reveal_ticks
-from multi_rests import inspect_rests, LEGACY
+from edit_rests import stage_rests, stage_reveal, stage_regroup, stage_reveal_ticks, stage_reveal_playhead
+from multi_rests import inspect_rests, inspect_rest_playhead, LEGACY
 
 HERE = Path(__file__).resolve().parent
 
@@ -42,6 +42,42 @@ def check():
     ticks = stage_reveal_ticks(preview, read(preview), 10080, 12960)
     assert ticks.after == stage_reveal(preview, read(preview), last[:1]).after
     assert ticks.undo(ticks.after) == preview
+
+    def locate(data, tick):
+        return inspect_rest_playhead(data, origin_tick=0, plan_id="notation-repeat", performance_tick=tick)
+
+    def expose(data, tick, review=None, plan="notation-repeat"):
+        return stage_reveal_playhead(data, read(data) if review is None else review,
+                                     plan_id=plan, performance_tick=tick)
+
+    # The second pass resolves to the same written bar as the first, after a pickup.
+    repeated = expose(preview, 7200)
+    assert repeated.after == expose(preview, 480).after == stage_reveal(preview, read(preview), first[:1]).after
+    assert locate(repeated.after, 480) is None and locate(repeated.after, 7200) is None
+    assert expose(preview, 7199).after == stage_reveal(preview, read(preview), second[-1:]).after
+    assert repeated.undo(repeated.after) == preview and repeated.redo(preview) == repeated.after
+
+    partial = expose(preview, 18240)
+    assert partial.after == ticks.after == expose(preview, 19679).after
+    assert locate(partial.after, 18240) is None
+    for t, position in [(19680, 1), (21120, 2), (22559, 2)]:
+        before, after = locate(preview, t), locate(partial.after, t)
+        assert after == dict(before, measureIds=last[1:], measureCount=2, measureNumberInRest=position)
+    assert expose(preview, 19680).after == stage_reveal(preview, read(preview), last).after
+    assert partial.undo(partial.after) == preview
+    for data in (partial.after, repeated.after):
+        a, b = json.loads(preview), json.loads(data)
+        for doc in (a, b):
+            doc["notation"]["spans"] = [s for s in doc["notation"]["spans"] if s.get("code") != "ostf:multi-measure-rest"]
+        assert a == b
+    for t in (479, 16800, 22560):
+        rejected("NO_GROUP_AT_PLAYHEAD", lambda: expose(preview, t))
+    rejected("NO_GROUP_AT_PLAYHEAD", lambda: expose(base, 480))
+    rejected("INVALID_INTEGER", lambda: expose(preview, True))
+    rejected("UNKNOWN_PLAN", lambda: expose(preview, 480, plan="other"))
+    rejected("STALE_SOURCE", lambda: expose(partial.after, 19680, read(preview)))
+    rejected("PREVIEW_REQUIRED", lambda: expose(preview, 480, inspect_rests(
+        preview, origin_tick=0, target="ostf-6.0.0")))
     assert stage_reveal_ticks(preview, read(preview), 10080, 12961).after == stage_reveal(
         preview, read(preview), last).after
     for a, b in [(False, 960), (-1, 960), (480, 480), (0, 15841)]:
@@ -155,12 +191,22 @@ def check():
         assert subprocess.check_output(cmd, input=preview) == opened.after
         request.write_bytes(pack(dict(report=read(preview), revealTicks=[10080, 12960])))
         assert subprocess.check_output(cmd, input=preview) == ticks.after
+        point = dict(planId="notation-repeat", performanceTick=7200)
+        request.write_bytes(pack(dict(report=read(preview), revealPlayhead=point)))
+        assert subprocess.check_output(cmd, input=preview) == repeated.after
+        for args, reason in [({"revealPlayhead": point, "reveal": first}, "INVALID_REQUEST"),
+                             ({"revealPlayhead": dict(point, sourceTick=480)}, "INVALID_REQUEST"),
+                             ({"revealPlayhead": dict(point, performanceTick=16800)}, "NO_GROUP_AT_PLAYHEAD")]:
+            request.write_bytes(pack(dict(report=read(preview), **args)))
+            denied = subprocess.run(cmd, input=preview, capture_output=True)
+            assert denied.returncode == 2 and not denied.stdout and json.loads(denied.stderr)["error"] == reason
         request.write_bytes(pack(dict(report=report, regroup=all_ids)))
         assert subprocess.check_output(cmd, input=base) == preview
         request.write_bytes(pack(dict(report=read(preview), reveal=last, remove=[first])))
         denied = subprocess.run(cmd, input=preview, capture_output=True)
         assert denied.returncode == 2 and not denied.stdout
         assert json.loads(denied.stderr)["error"] == "INVALID_REQUEST"
+    print("Playhead reveal: both visits, partial groups, unchanged score data, undo and CLI passed.")
     print("Selection, resize, split, merge, clear, regroup, exact undo/redo and CLI checks passed.")
 
 

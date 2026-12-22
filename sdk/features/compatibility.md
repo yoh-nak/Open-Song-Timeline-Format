@@ -19,7 +19,7 @@
 | [OSTF Lite](../reference/README.md#lite-stable-scope) | Stable scope | Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving. |
 | [MusicXML exchange](notation.md#xml-status) | Limited support | Initial tempo and repeats for an existing score. Full notation round trips are unverified. |
 | [Score layout](../score-layout/FEATURES.tsv) | Preview | Coordinates for one staff and measure. No full engraving guarantee. |
-| [Multi-measure rests](../multi-rests/FEATURES.tsv) | Preview | Bounded display and editing of grouped measures. Check score and voice constraints. |
+| [Multi-measure rests](../multi-rests/FEATURES.tsv) | Preview | Grouped display and editing. Reveal by Performance Tick supports fixed visits in one part. |
 | [Phrase editing](notation.md#delete) | Reference example | Python examples for a selected voice. A published example ZIP does not extend SDK guarantees. |
 | [Score recognition](notation.md#recognition) | Experimental | PDF and PNG fixtures produce candidate scores. Scanner and DAW integration unverified. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
 | [Arrangement generation](score.md#arrangement) | Experimental | Compare and undo candidates in a reference host. External AI and DAW use unverified. |

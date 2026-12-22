@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [対応表](compatibility.ja.md)
 
-[楽譜編集・MusicXML](#xml-status) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead)
+[楽譜編集・MusicXML](#xml-status) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead)
 
 機械支援で作成した資料です。
 
@@ -99,3 +99,12 @@ PDFやPNGの楽譜からCoreスコアの候補を作ります。
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | 0.22.0-rc.1 · 公開プレビュー。1パート、固定の演奏順に限定。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14) | [0.22.0-rc.1](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/multi-rests-v0.22.0-rc.1) · [inspect_rest_playhead](../multi-rests/README.md#rest-playhead) · [check.py](../multi-rests/check.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.22.0-rc.1.json) |
+
+<a id="reveal-playhead"></a>
+## 再生中の小節を開く
+
+複小節休符から再生中の小節を開き、前後で2小節以上続く休みをまとめ直します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| 0.23.0-rc.1 · 候補。1パートの固定演奏順。DAW・描画は未検証。 (D6-113, Windows x64 CLI, CPython 3.12.14) | [stage_reveal_playhead](../multi-rests/README.md#reveal-playhead) · [check_edits.py](../multi-rests/check_edits.py) |

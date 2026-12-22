@@ -124,19 +124,19 @@
     "target": "../multi-rests/FEATURES.tsv",
     "en": [
       "Multi-measure rests",
-      "Bounded display and editing of grouped measures. Check score and voice constraints."
+      "Grouped display and editing. Reveal by Performance Tick supports fixed visits in one part."
     ],
     "ja": [
       "複小節休符",
-      "対象小節をまとめた表示と編集に対応。スコアや声部の条件を確認してください。"
+      "複小節休符の表示・編集。再生位置からの部分解除は1パートの固定演奏順に対応。"
     ],
     "es": [
       "Silencios de varios compases",
-      "Visualización y edición limitada de compases agrupados según partitura y voz."
+      "Visualización y edición de silencios agrupados. La apertura por tick de reproducción admite visitas fijas en una parte."
     ],
     "zh": [
       "多小节休止符",
-      "支持有条件的多小节合并显示与编辑，需检查乐曲及声部限制。"
+      "显示和编辑多小节休止符。按演奏位置展开小节仅支持一个分谱及固定演奏顺序。"
     ]
   },
   "phrase": {

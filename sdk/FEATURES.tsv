@@ -33,3 +33,4 @@ Quantize note onsets	Reference example	stage_phrase_quantize 0.19.0-rc.1, requir
 Quantize strength	Reference example	stage_phrase_quantize strength_percent; OSTF Python SDK 1.1.27	Windows x64	Standalone Core; native DAW and audio unverified	Example	multi-rests/note_entry.py
 Locate sounding notes	Reference example	inspect_playhead 0.20.0-rc.1 (public preview ZIP verified), requires OSTF Python SDK 1.1.27	Windows x64 build 22621	CPython 3.12.14 CLI, published wheel, no DAW or renderer	Example	multi-rests/note_entry.py
 Follow a multi-measure rest	Independent source	inspect_rest_playhead 0.22.0-rc.1 (public preview ZIP verified)	Windows x64 build 22621	CPython 3.12.14 CLI, standard library only, no DAW or renderer	Preview	multi-rests/multi_rests.py
+Reveal the playing measure	Independent source	stage_reveal_playhead and revealPlayhead 0.23.0-rc.1	Windows x64 build 22621	CPython 3.12.14 CLI, standard library only, no DAW or renderer	Preview	multi-rests/edit_rests.py
