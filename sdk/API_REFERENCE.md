@@ -866,6 +866,8 @@ The two SDKs produce equivalent Lite data and may serialize numbers differently.
 
 ## Import an opening tempo from MusicXML
 
+[Stable import contract and migration](../examples/sdk/musicxml-playback/stable-import.md). Development checks the selected quarter-note BPM and every saved playback tempo before staging. Values must be numeric and in (0, 1000]. A selected tempo above the maximum raises `tempo-out-of-range`. A missing, nonnumeric or out-of-range saved BPM raises `invalid-tempo-map`.
+
 Use the Conversion group in TypeScript, JavaScript or Python. Supply uncompressed UTF-8 MusicXML 4.0 score-partwise bytes up to 1 MiB and an existing OSTF Core 6.0.0 score up to 8 MiB. When a printed metronome mark is present, supply the mapped opening Notation measure ID. To insert a mark, also supply an unused mark ID.
 
 ```ts

@@ -24,6 +24,21 @@ def preview(core):
 
 
 class TempoPlanTest(unittest.TestCase):
+    def test_playback_range_including_later_events(self):
+        core = json.loads(SCORE)
+        core["timeline"]["tempoChanges"] = [{"at": 480, "bpm": 1000}]
+        score = json.dumps(core).encode()
+        upper = XML.replace(b'tempo="108.125"', b'tempo="1000"')
+        self.assertEqual(plan_initial_tempo(upper, score, measure_id=MEASURE)["playback"]["bpmDecimal"], "1000")
+        with self.assertRaises(TempoError) as failure:
+            plan_initial_tempo(upper.replace(b'tempo="1000"', b'tempo="1001"'), score, measure_id=MEASURE)
+        self.assertEqual(failure.exception.code, "tempo-out-of-range")
+        for event in [{"at": 480}] + [{"at": 480, "bpm": b} for b in (0, -1, 1001, True, "120", None)]:
+            with self.subTest(event=event), self.assertRaises(TempoError) as failure:
+                core["timeline"]["tempoChanges"] = [{"at": 0, "bpm": 108.125}, event]
+                preview(core)
+            self.assertEqual(failure.exception.code, "invalid-tempo-map")
+
     def test_same_values_are_reused_with_exact_hashes(self):
         plan = plan_initial_tempo(XML, SCORE, measure_id=MEASURE)
         self.assertEqual(plan["baseSha256"], hashlib.sha256(SCORE).hexdigest())

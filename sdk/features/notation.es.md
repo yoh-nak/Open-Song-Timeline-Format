@@ -17,7 +17,7 @@ Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Implementado · Prepara tempo inicial y repeticiones para una partitura existente. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
+| Importación estable · MusicXML 4.0 · Tempo inicial en Core y una repetición finita con mapa de compases en Core u OSTFP. Sin MXL ni exportación. Windows x64 · 13 casos del SDK 1.1.27 y 10 pruebas de tempo en desarrollo con TypeScript y Python. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) |
 
 <a id="recognition"></a>
 ## Reconocimiento de partituras

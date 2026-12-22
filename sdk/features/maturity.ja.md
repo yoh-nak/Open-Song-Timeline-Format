@@ -77,7 +77,7 @@
 
 | 機能 | 成熟度 | 適用範囲と制限 |
 |---|---|---|
-| [MusicXML連携](notation.ja.md#xml-status) | 限定対応 | 既存スコアの冒頭テンポと反復に対応。楽譜全体の往復変換は未確認です。 |
+| [MusicXML連携](notation.ja.md#xml-status) | 安定範囲 | 冒頭テンポはCoreへ、小節対応表を使う有限反復1組はCoreまたはOSTFPへ取り込みます。MXL・書出は対象外です。 |
 | [楽譜レイアウト](../score-layout/FEATURES.tsv) | プレビュー | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
 | [旋律の記譜](../typescript/FEATURES.tsv) | 限定対応 | TypeScript・Pythonで旋律の記譜案を作り、採用前に確認できます。 |
 | [拍のグループ化](../grouped-meter/FEATURES.tsv) | プレビュー | Python・JavaScriptで拍のまとまりを計算します。Windowsのコマンドラインで検証しました。 |

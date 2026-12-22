@@ -17,7 +17,7 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 
 | Current support | Usage and evidence |
 |---|---|
-| Implemented · Stage selected tempo and repeat data into an existing score. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
+| Stable import · MusicXML 4.0 · Initial tempo into Core and one mapped finite repeat into Core or OSTFP. No MXL or export. Windows x64 · 13 SDK 1.1.27 replays and 10 develop tempo checks in TypeScript and Python. | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) |
 
 <a id="recognition"></a>
 ## Score recognition

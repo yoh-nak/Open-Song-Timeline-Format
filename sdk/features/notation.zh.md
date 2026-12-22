@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 已实现 · 为现有乐曲准备起始速度及反复信息。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
+| 稳定范围 · MusicXML 4.0 · 将起始速度导入 Core，按小节映射将一组有限反复导入 Core 或 OSTFP。不含 MXL 和导出。 Windows x64 的 TypeScript 和 Python 已核对 SDK 1.1.27 的 13 个案例及开发版的 10 个速度案例。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) |
 
 <a id="recognition"></a>
 ## 乐谱识别

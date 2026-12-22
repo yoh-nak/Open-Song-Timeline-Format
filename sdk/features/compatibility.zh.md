@@ -39,7 +39,7 @@
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | 乐曲与素材 | OSTFP | 使用 SDK 保存。C 预检仅报告可用性。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | 和弦、旋律与段落。从 Core 缩减时核对省略项。 |
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core 事件 / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | ¹ Python 歌声示例。每声部单音，分别保留起音和离键力度，双向支持速度、拍号变化及运行状态（running status）。 共享通道需显式启用。不同声部的同音高音符若重叠或首尾处于同一 Tick，则拒绝共享导出。 不含发音及音色。 尚未实现 SVP、VSQ/VSQX、VPR 和 UST/USTX 的直接导入导出。 单独使用 MIDI 时每声部一个片段。配合导出报告可恢复互不重叠的片段。 [状态](singing.zh.md#midi) |
-| [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | 速度与反复 | — | Core / OSTFP | — | 预览后生成反复候选。未验证完整乐谱往返。 |
+| [MusicXML](../reference/python/migrate.md#stage_musicxml_repeat) | 速度与反复 | — | Core / OSTFP | — | [稳定范围](notation.zh.md#xml-status) · 将起始速度导入 Core，按小节映射将一组有限反复导入 Core 或 OSTFP。不含 MXL 和导出。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | 离线效果示例。按效果检查采样率和声道限制。 |
 
 <a id="hosts"></a>

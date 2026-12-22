@@ -77,7 +77,7 @@
 
 | 功能 | 成熟度 | 适用范围与限制 |
 |---|---|---|
-| [MusicXML 交换](notation.zh.md#xml-status) | 有限支持 | 支持现有乐曲的初始速度和反复，未确认完整乐谱往返。 |
+| [MusicXML 交换](notation.zh.md#xml-status) | 稳定范围 | 将起始速度导入 Core，按小节映射将一组有限反复导入 Core 或 OSTFP。不含 MXL 和导出。 |
 | [乐谱布局](../score-layout/FEATURES.tsv) | 预览版 | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [旋律记谱](../typescript/FEATURES.tsv) | 有限支持 | TypeScript 和 Python 生成旋律记谱候选，供采纳前审核。 |
 | [节拍分组](../grouped-meter/FEATURES.tsv) | 预览版 | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |

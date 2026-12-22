@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実装済み · 既存スコアへ冒頭テンポや反復を取り込む候補を作成。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) |
+| 安定範囲 · MusicXML 4.0 · 冒頭テンポはCoreへ、小節対応表を使う有限反復1組はCoreまたはOSTFPへ取り込みます。MXL・書出は対象外です。 Windows x64のTypeScript・PythonでSDK 1.1.27との比較13件、開発版のテンポ検証10件を確認。 | [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) |
 
 <a id="recognition"></a>
 ## 楽譜認識

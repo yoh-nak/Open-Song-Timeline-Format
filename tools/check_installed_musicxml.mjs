@@ -43,6 +43,12 @@ if (referenceReport !== undefined) {
   console.log("PASS installed SDK files match the recorded npm and wheel archives");
 }
 
+// Freeze the original 1.1.27 fixture results independently of both implementations.
+// Keep new cases separate so a simultaneous regression cannot redefine the baseline.
+const expectedDigest = {
+  tempo: "d31e1f26cc8cdf5417743fa2fdb5090d8ce387290359c038f5a8b5bff982afec",
+  repeat: "4c294e0869dc3413ffb4a24f99aa2e0e2a23c087189e44cd105b51606717cc06",
+};
 await mkdir(output, { recursive: true });
 for (const operation of ["tempo", "repeat"]) {
   const name = `musicxml-${operation}-conversion-cases.json`;
@@ -51,6 +57,8 @@ for (const operation of ["tempo", "repeat"]) {
   const path = resolve(output, name);
   await writeFile(path, evidence, { flag: "wx" });
   console.log(run(process.execPath, [join(examples, `check_${operation}_conversion_cases.mjs`), entry, path]));
+  assert.equal(createHash("sha256").update(evidence).digest("hex"), expectedDigest[operation],
+    'MusicXML ' + operation + ' replay differs from SDK 1.1.27');
   if (reference !== undefined) {
     assert.ok(evidence.equals(await readFile(join(reference, name))), `MusicXML ${operation} evidence differs`);
     console.log(`PASS byte-identical installed MusicXML ${operation} evidence`);
