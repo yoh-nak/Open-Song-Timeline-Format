@@ -336,5 +336,31 @@
       "status": "0.25.0-rc.1 · 已下载公开预览版 ZIP，并验证两次演奏中每小节的起点和末尾。仅限一个分谱及固定演奏顺序。未测试 DAW 或制谱渲染。 (D6-113, Windows x64 CLI, CPython 3.12.14)",
       "links": "[stage_split_playhead](../multi-rests/README.md#split-playhead) · [check_edits.py](../multi-rests/check_edits.py) · [ZIP SHA-256](../../docs/releases/receipts/multi-rests-v0.25.0-rc.1.json) · [ZIP](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/multi-rests-v0.25.0-rc.1/multi-rests-0.25.0-rc.1-df3bdbcb8872.zip)"
     }
+  },
+  "piano-staff": {
+    "en": {
+      "name": "Move piano notes between staves",
+      "purpose": "Move selected notes and tied segments while retaining voice and playback timing.",
+      "status": "Python example, TypeScript reopen and OSTFP check. No DAW or rendering. Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs)"
+    },
+    "ja": {
+      "name": "ピアノ譜の譜表移動",
+      "purpose": "声部と再生位置を保ち、選択した音とタイでつながる音符をまとめて別の譜表へ移します。",
+      "status": "Python参照例。TypeScriptで再読込しOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs)"
+    },
+    "es": {
+      "name": "Mover notas entre pentagramas",
+      "purpose": "Mueva notas y sus segmentos ligados sin cambiar la voz ni los tiempos de reproducción.",
+      "status": "Ejemplo Python. Reapertura TypeScript y prueba OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs)"
+    },
+    "zh": {
+      "name": "钢琴谱跨谱表移动",
+      "purpose": "将选中的音符和延音片段移到另一谱表，保留声部与播放位置。",
+      "status": "Python 示例。TypeScript 重新打开并验证 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs)"
+    }
   }
 }
