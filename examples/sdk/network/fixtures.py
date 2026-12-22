@@ -13,14 +13,18 @@ LIMITS = OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_me
 MAX_BODY = 30000
 
 
-def approved_edits():
+def baseline_members():
     lock = json.loads((ROOT / "baseline.lock.json").read_bytes())
     source = (ROOT / lock["archive"]).read_bytes()
     if sha256(source).hexdigest() != lock["sha256"]:
         raise ValueError("Wrong baseline archive")
     with ZipFile(BytesIO(source)) as archive:
         rows = json.loads(archive.read("examples/08-efficient-exchange.json"))["artifacts"]
-    members = {row["id"]: b64decode(row["dataBase64"]) for row in rows}
+    return {row["id"]: b64decode(row["dataBase64"]) for row in rows}
+
+
+def approved_edits():
+    members = baseline_members()
     blobs = {}
 
     def project(manifest, score):

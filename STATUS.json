@@ -189,7 +189,7 @@
   "networkCollaborationRoadmap": {
     "date": "2026-12-22",
     "branch": "develop",
-    "status": "Loopback HTTP proposal delivery, missing ranges and commit recovery verified on Windows for two approved 5.4 score-only snapshots. SDK Core unchanged.",
+    "status": "Windows loopback reference verified for two 5.4 title edits and a single bound WAV replacement, including durable staging and receipt recovery. SDK Core unchanged.",
     "verifiedSource": "7cb00801a117c3363b9eb5e51e506ac2b2341418",
     "sdk": "TypeScript and Python 1.1.27, source checkout",
     "evidence": [
@@ -210,14 +210,15 @@
       "Add resumable notifications with a snapshot fallback. Keep Distributed Session 0.7 lifecycle history separate from the project revision and storage revision. Establish an independent 0.8 event application matrix for Core 6.0.0 before claiming parity.",
       "Measure clock uncertainty, drift and Visit alignment before synchronized playback. Evaluate live audio latency and jitter separately. Automatic musical merges and low-latency ensemble playing are outside the first scope."
     ],
-    "notRun": "No two-device HTTPS, DAW, live playback, arbitrary upload or audio take transfer. No package release.",
-    "next": "Extend examples/sdk/network/transfer.py to one approved WAV replacement with bounded storage. Check unchanged assets and byte-exact restart before authenticated two-device tests.",
+    "notRun": "Long recordings, playback, two-device HTTPS, external DAW and real login not tested. 32 ranges of up to 2048 bytes for WAV projects. No SDK package release.",
+    "next": "Add a bounded file-backed transfer for longer recordings in examples/sdk/network. Verify archive limits, storage exhaustion and restart before authenticated two-device tests.",
     "localReference": {
       "source": "examples/sdk/network/",
-      "command": "PYTHONPATH=sdk/python/src python examples/sdk/network/test_recovery.py -v",
+      "command": "PYTHONPATH=sdk/python/src python -m unittest discover -s examples/sdk/network -p 'test_*.py' -v",
       "evidence": "Windows Python 3.12.14 host, Python and Node.js 24.19.0 clients, two sender orders. Committed before forced exit. Fresh grant, receipt lookup, exact retry, stale-base rejection, original Undo bytes, unchanged revision, revoked and cross-scope grants, wrong content and size checked. Node uses fetch only.",
       "catalog": "sdk/features/maturity.ja.md#area-network",
-      "transfer": "examples/sdk/network/transfer.py and test_recovery.py. Two passing sender orders. Manifest and Score only, 4 ranges (843 or 841 bytes). Tested swapped inventory, wrong range, bad chunk digest, incomplete commit, reverse and duplicate delivery, pending lookup and whole-member failure with valid chunk digest. Incomplete transfers are memory only."
+      "transfer": "examples/sdk/network/transfer.py and test_recovery.py. Two passing sender orders. Manifest and Score only, 4 ranges (843 or 841 bytes). Tested swapped inventory, wrong range, bad chunk digest, incomplete commit, reverse and duplicate delivery, pending lookup and whole-member failure with valid chunk digest.",
+      "wav": "examples/sdk/network/{transfer.py,staging.py,wav_fixture.py,test_wav_resume.py,host.py}. Five HTTP tests passed including two title regressions. Synthetic 48 kHz mono PCM16, 9600 frames. 19244 WAV bytes plus 1736 Score and Manifest bytes. Python delivered six ranges, Node.js the remaining six after restart. Exact project, backing and Undo bytes, receipt replay, invalid stored range and revoked access checked."
     }
   },
   "singingNativeStems": {

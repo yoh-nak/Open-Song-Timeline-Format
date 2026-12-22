@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Efficient Exchange 1.0.0。WindowsのループバックHTTP参照例でManifestとスコアの不足区間を転送。逆順・重複を処理し、破損を拒否。音声素材は未検証です。 | [ガイド](../../docs/guides/ja/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) |
+| Efficient Exchange 1.0.0。WindowsのループバックHTTPで200ミリ秒の合成音を検証。伴奏を再利用し、WAV全体とスコア・Manifestを転送。再起動後は12区間のうち残り6区間を送信。 | [ガイド](../../docs/guides/ja/sessions.md#cloud) · [HTTP](../../examples/sdk/network/README.md) |
 
 <a id="exchange-review"></a>
 ## 編集案の作成と競合判定
@@ -35,7 +35,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| WindowsのループバックHTTPで曲名変更を検証。Pythonホストの再起動後、Python・Node.jsクライアントが確定結果を照会。SQLiteで改訂1回と元のプロジェクトを保持。 | [HTTP](../../examples/sdk/network/README.md) |
+| WindowsのループバックHTTPでPythonホストとPython・Node.jsクライアントを検証。SQLiteから受信区間と確定結果を復旧。記録の破損・参加権限の失効時は再開を拒否。TLS・DAWは未検証。 | [HTTP](../../examples/sdk/network/README.md) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7の履歴復旧

@@ -1,4 +1,4 @@
-"""Bounded staging for one approved, score-only 5.4 proposal."""
+"""Bounded staging for one approved, 5.4 proposal."""
 from base64 import b64decode
 from hashlib import sha256
 from io import BytesIO
@@ -13,6 +13,7 @@ from ostf_sdk import (ByteSequence, OstfpLimits, SdkError, assemble_efficient_bl
 LIMITS = OstfpLimits(max_archive_bytes=100000, max_expanded_bytes=100000, max_members=10)
 MAX_BODY = 30000
 CHUNK = 256
+WAV_CHUNK = 2048
 MAX_PARTS = 32
 PATHS = ("mimetype", "manifest.json", "score.ostf")
 
@@ -36,9 +37,19 @@ class Transfer:
         if sha256(raw).hexdigest() != approval["envelope"]:
             raise ValueError("Unapproved proposal")
         self.target = inspect_bound_inventory(record, MAX_BODY, 10000)
-        if tuple(m.path for m in self.target.members) != PATHS:
-            raise ValueError("Expected a score-only snapshot")
-        self.inventories = [inventory(base), self.target]
+        initial = inventory(base)
+        paths = tuple(m.path for m in self.target.members)
+        if paths != tuple(m.path for m in initial.members) or paths[:3] != PATHS:
+            raise ValueError("Only replacements in an existing snapshot are supported")
+        audio = self.target.members[3:]
+        if audio:
+            if any(m.media_type != "audio/wav" or not m.path.endswith(".wav")
+                   for m in (*initial.members[3:], *audio)):
+                raise ValueError("Only WAV attachments are supported")
+            if sum(a.sha256 != b.sha256 for a, b in zip(initial.members[3:], audio)) != 1:
+                raise ValueError("Expected one changed WAV")
+        self.chunk_size = WAV_CHUNK if audio else CHUNK
+        self.inventories = [initial, self.target]
         self.proposal = inspect_efficient_proposal(raw, MAX_BODY, 10000, 10000, self.inventories)
         if (self.proposal.transaction_id != approval["tx"]
                 or self.proposal.proposal_identity.sha256 != approval["digest"]
@@ -54,16 +65,16 @@ class Transfer:
         self.chunks = {}
         self.ready = None
         for blob in self.missing:
-            if not 0 < blob.byte_length <= CHUNK * MAX_PARTS:
+            if not 0 < blob.byte_length <= self.chunk_size * MAX_PARTS:
                 raise ValueError("Unsupported member length")
-            for offset in range(0, blob.byte_length, CHUNK):
+            for offset in range(0, blob.byte_length, self.chunk_size):
                 if len(self.requests) >= MAX_PARTS:
                     raise ValueError("Transfer too large")
                 self.requests.append({
                     "protocol": "OSTF-Efficient-Exchange", "protocolVersion": "1.0.0",
                     "operation": "blobRequest", "messageId": f"part.{len(self.requests)}",
                     "payload": {"blob": blob.as_dict(), "offset": offset,
-                                "byteLength": min(CHUNK, blob.byte_length - offset)}})
+                                "byteLength": min(self.chunk_size, blob.byte_length - offset)}})
         if not self.requests:
             self.finish()
 
@@ -75,7 +86,7 @@ class Transfer:
         if not 0 <= index < len(self.requests):
             raise ValueError("Unknown range")
         request = json.dumps(self.requests[index]).encode()
-        chunk = restore_efficient_blob_chunk(request, body, MAX_BODY, CHUNK)
+        chunk = restore_efficient_blob_chunk(request, body, MAX_BODY, self.chunk_size)
         if index in self.chunks and self.chunks[index].chunk.copy_bytes() != chunk.chunk.copy_bytes():
             raise ValueError("Conflicting retry")
         self.chunks[index] = chunk
@@ -93,7 +104,7 @@ class Transfer:
     def finish(self):
         for blob in self.missing:
             parts = [part for part in self.chunks.values() if part.blob == blob]
-            self.blobs[blob.sha256] = assemble_efficient_blob(blob, parts, CHUNK * MAX_PARTS, MAX_PARTS)
+            self.blobs[blob.sha256] = assemble_efficient_blob(blob, parts, self.chunk_size * MAX_PARTS, MAX_PARTS)
         checked = self.check()
         if checked.state != "local-checks-passed":
             raise ValueError("Incomplete edit")
