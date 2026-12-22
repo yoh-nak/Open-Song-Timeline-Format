@@ -1,4 +1,12 @@
 {
+  "onsetStringHarmonics": {
+    "branch": "develop",
+    "verifiedSource": "058de6a5f9215861d68a0ae4225b01c71138e374",
+    "scope": "examples/sdk/audio-analysis/onset_string_harmonics.py, string-harmonics.md, test_onset_string_harmonics.py. Offline onset-string-harmonics/1.",
+    "verified": "Windows x64 Python 3.12.14, 24 mono 44100 Hz excerpts. 12 onset tests and five catalog tests passed. 45 missing dominant peaks and 12 without a common multiple among 77 additions.",
+    "limits": "Four recordings from the previous audit. No automatic veto, F0 claim, DAW test or release.",
+    "next": "Compare frequency and window limits. Reproduce with python onset_string_harmonics.py MUSICNET_DIR audit.json harmonic.json"
+  },
   "scoreLongRests": {
     "branch": "develop",
     "base": "a3116ddea",

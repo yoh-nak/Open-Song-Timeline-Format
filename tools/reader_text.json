@@ -1,4 +1,16 @@
 {
+  "主ピークを取得できなかった弦楽器の弱い候補45件で周波数範囲と解析窓の長さの影響を比較する。": {
+    "en": "Compare frequency limits and window lengths for the 45 weak string candidates missing dominant peaks.",
+    "ja": "主ピークを取得できなかった弦楽器の弱い候補45件で周波数範囲と解析窓の長さの影響を比較する。",
+    "es": "Comparar límites de frecuencia y longitudes de ventana en los 45 candidatos de cuerda sin picos dominantes completos.",
+    "zh": "对45个主峰不完整的弦乐弱峰候选比较频率范围与窗长的影响。"
+  },
+  "The offline onset-string-harmonics/1 example found incomplete dominant peaks for 45 of 77 additions and no shared harmonic order for 12 more. Two of three continuous candidates matched annotated starts. No veto was applied.": {
+    "en": "The offline onset-string-harmonics/1 example found incomplete dominant peaks for 45 of 77 additions and no shared harmonic order for 12 more. Two of three continuous candidates matched annotated starts. No veto was applied.",
+    "ja": "オフライン例 onset-string-harmonics/1 で追加77件中45件は主ピークが揃わず、別の12件は共通の倍音次数がなかった。連続と判定した3件中2件は発音注釈に一致したため、除外は行わない。",
+    "es": "En el ejemplo sin conexión onset-string-harmonics/1, 45 de 77 candidatos no tenían picos dominantes completos y otros 12 carecían de orden armónico común. Dos de los tres casos continuos coincidieron con ataques. No se aplicó veto.",
+    "zh": "离线示例 onset-string-harmonics/1 的77个新增候选中，45个主峰不完整，另12个无共同谐波次数。三个连续候选中有两个匹配起音，未予排除。"
+  },
   "持続音内の弱いピークと発音に一致したピークの前後で倍音の変化を比較する。": {
     "en": "Compare harmonic changes around weak peaks in sustained notes with those at matched starts.",
     "ja": "持続音内の弱いピークと発音に一致したピークの前後で倍音の変化を比較する。",
