@@ -5,6 +5,23 @@ from check_packets import check, read
 
 
 import check_dense
+import check_restart
+
+
+class Restart(unittest.TestCase):
+    def test_restart(self):
+        rows = check_restart.read(Path(__file__).with_name("ping-restart.csv"))
+        check_restart.check(rows)
+        with self.assertRaises(ValueError):
+            check_restart.check(rows[:-1])
+        for i, key, value in ((1, "start", "48005"), (1, "rejected", "0"), (2, "events", "0"),
+                              (3, "left", "nan"), (4, "peak_dsp_ns", "-1"), (5, "from", "0"),
+                              (6, "right", "0"), (7, "target", "1")):
+            bad = rows.copy()
+            bad[i] = dict(rows[i], **{key: value})
+            with self.subTest(i=i, key=key), self.assertRaises(ValueError):
+                check_restart.check(bad)
+
 
 
 class Dense(unittest.TestCase):

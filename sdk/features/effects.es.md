@@ -35,7 +35,7 @@ Cambia la mezcla entre señal original y ecos alternos.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz con MMCSS Audio, 30 s, 810000 eventos en 3000 paquetes sin excesos. Hubo excesos sin MMCSS. Sin garantía en DAW. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) |
+| rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz con MMCSS Audio, 30 s, 810000 eventos en 3000 paquetes sin excesos. Hubo excesos sin MMCSS. Sin garantía en DAW. | [C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Seek](#seek) |
 
 <a id="feedback"></a>
 ## Feedback
@@ -62,4 +62,4 @@ Reanuda el retardo automatizado en otra posición.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| rc.5 · Windows x64 · 44,1/48 kHz sin conexión. Audio y medidores coinciden con la reproducción continua en 36 saltos con ambas rampas, 44 con transiciones de 64 fotogramas y 50 con inversión durante el fundido. Sin verificar plazos en DAW. | [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) |
+| rc.5 · Windows x64, 44.1/48 kHz sin conexión, audio y medidor coincidentes en 36 rampas dobles, 44 cambios y 50 inversiones. C99 WASAPI silenciado 48 kHz, 8 inicios con recuperación tras fallo. Requiere entrada y eventos guardados y transporte detenido. Sin garantía en DAW. | [C99](../../examples/sdk/effects-host/C-INSERT.md#es) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) |

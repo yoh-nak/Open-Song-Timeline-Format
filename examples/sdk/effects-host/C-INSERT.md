@@ -7,7 +7,9 @@
 <a id="ja"></a>
 ## 日本語
 
-ホストのステレオトラックに挿し、原音を遅らせずに左右交互の反復音を足します。公開版のC ABI 1を使うサンプルです。下記の6関数はサンプル内で定義します。処理の前に1ストリームにつき1個作成し、同時に複数のスレッドから呼ばないでください。停止中にリセットすると残響とランプが消え、Wetが50%に戻ります。シーク時に履歴を保つには先頭から移動先の直前まで出力せず再処理します。最後に破棄します。
+ホストのステレオトラックに挿し、原音を遅らせずに左右交互の反復音を足します。公開版のC ABI 1を使うサンプルです。下記の7関数はサンプル内で定義します。処理の前に1ストリームにつき1個作成し、同時に複数のスレッドから呼ばないでください。停止中にリセットすると残響とランプが消え、Wetが50%に戻ります。シーク時に履歴を保つには先頭から移動先の直前まで出力せず再処理します。最後に破棄します。
+
+停止中のシークには ping_seek_stopped を使います。使用中と予備の2個を同じレート・最大長で事前に作り、音声コールバックを止めてから呼びます。0以上length未満の移動先と、保存した左右の入力、先頭から移動先の直前までのWet変更を絶対フレームの昇順で渡します。履歴の欠落は自動検出できません。成功時だけホストの位置を移し、移動先のイベントは再開パケットの位置0で渡します。失敗時は元の処理位置で継続できます。予備側の状態は破棄可能です。復元時間は移動先までの長さに比例します。
 
 ホストの要求が準備した最大長を超えるときは、ping_process_planar_packet に左右別のバッファをまとめて渡します。最大65,536フレーム、各フレームにWetイベントを1件まで指定できます。イベント配列と音声を分離し、位置を昇順に並べます。17件目の直前か準備した最大長で区切ります。パケット先頭からの位置を指定すると、全体を検査してから分割し、各ブロックの位置に換算します。--wasapi-packet はこのC99関数を使います。--wasapi-64 と --wasapi-64-min は計測用にホスト側で分割し、各呼び出しを記録します。今回の共有周期は標準も最短も480フレームで、64フレームは内部の上限です。
 
@@ -20,7 +22,9 @@ Windows x64のWASAPI共有出力で試験ストリームだけを消音し、処
 <a id="en"></a>
 ## English
 
-Insert the example on a stereo track for alternating echoes with zero dry latency. These six local functions consume the published C ABI 1. Create one instance per stream before playback and serialize calls. Reset while stopped to clear echoes and ramps and restore 50% wet. To retain history across a seek, replay silently from zero up to but excluding the target. Destroy after stopping.
+Insert the example on a stereo track for alternating echoes with zero dry latency. These seven local functions consume the published C ABI 1. Create one instance per stream before playback and serialize calls. Reset while stopped to clear echoes and ramps and restore 50% wet. To retain history across a seek, replay silently from zero up to but excluding the target. Destroy after stopping.
+
+For ping_seek_stopped prepare a second instance with the same rate and maximum. Stop callbacks and supply retained stereo input, a destination in [0,length) and all wet events in [0,target) in increasing absolute frames. Missing events cannot be inferred. Advance the host cursor only on success. Submit an event at the destination at offset zero in the resumed packet. On failure continue at the old processing cursor. The spare is scratch. Work grows with the replayed prefix.
 
 When a host request exceeds the prepared maximum, pass both planes to ping_process_planar_packet. It validates the entire packet before slicing and rebases up to one wet event per frame across at most 65536 frames. Keep events separate from audio and strictly ordered. Split before event 17 or at the prepared frame limit. --wasapi-packet uses this C99 function. The two timing modes split in the host to measure individual calls. Both default and minimum shared periods were 480 frames. The 64-frame limit applies inside the host.
 
@@ -33,7 +37,9 @@ Windows x64 shared WASAPI muted only this stream and submitted processed buffers
 <a id="es"></a>
 ## Español
 
-Inserte el ejemplo en una pista estéreo para ecos alternos sin retrasar el sonido directo. Las seis funciones locales usan la ABI C 1 publicada. Cree una instancia por flujo y serialice las llamadas. Con el transporte detenido, reinicie para borrar ecos y rampas y volver al 50% de mezcla. Para conservar el historial procese desde cero hasta justo antes del destino sin emitir audio. Destruya la instancia al detenerse.
+Inserte el ejemplo en una pista estéreo para ecos alternos sin retrasar el sonido directo. Las siete funciones locales usan la ABI C 1 publicada. Cree una instancia por flujo y serialice las llamadas. Con el transporte detenido, reinicie para borrar ecos y rampas y volver al 50% de mezcla. Para conservar el historial procese desde cero hasta justo antes del destino sin emitir audio. Destruya la instancia al detenerse.
+
+Para ping_seek_stopped prepare otra instancia con la misma frecuencia y máximo. Detenga las llamadas de audio y entregue la entrada estéreo, un destino en [0,length) y todos los eventos de [0,target) en cuadros absolutos crecientes. No se detectan omisiones. Mueva el cursor solo si hay éxito. Aplique el evento de destino en la posición cero del paquete reanudado. Si falla, continúe desde el cursor anterior. La reserva es temporal. El coste crece con el prefijo.
 
 Si el anfitrión solicita más cuadros de los preparados, pase ambos planos a ping_process_planar_packet. Valida todo el paquete antes de dividirlo y reajusta hasta un evento por cuadro en paquetes de hasta 65536 cuadros. Separe los eventos del audio y ordénelos sin repetir posiciones. Se divide antes del evento 17 o al llegar al límite preparado. --wasapi-packet usa esta función C99. Los dos modos de medición dividen en el anfitrión para cronometrar cada llamada. Los períodos compartidos normal y mínimo fueron de 480 cuadros. El límite de 64 es interno.
 
@@ -46,7 +52,9 @@ En Windows x64 se enviaron búferes procesados por WASAPI compartido con solo es
 <a id="zh"></a>
 ## 简体中文
 
-将示例插入立体声轨道，在不延迟干声的情况下添加左右交替的回声。六个本地函数使用已发布的 C ABI 1。每条流创建一个实例，串行调用。停止后重置可清除回声和渐变并恢复 50% 湿声。跳转时如需保留历史，从零静默处理到目标帧之前。停止后销毁实例。
+将示例插入立体声轨道，在不延迟干声的情况下添加左右交替的回声。七个本地函数使用已发布的 C ABI 1。每条流创建一个实例，串行调用。停止后重置可清除回声和渐变并恢复 50% 湿声。跳转时如需保留历史，从零静默处理到目标帧之前。停止后销毁实例。
+
+调用 ping_seek_stopped 前，按相同采样率和最大帧数准备备用实例并停止回调。传入保留的立体声输入、[0,length) 内的目标帧以及 [0,target) 内全部湿声事件，按绝对帧递增排列。无法自动识别遗漏事件。仅成功后移动主机游标。目标帧事件在恢复包的偏移零处提交。失败时从原处理位置继续。备用状态可丢弃，耗时随重放长度增加。
 
 主机请求超过准备上限时，将两个声道交给 ping_process_planar_packet。先验证整个包，再按上限分块并换算事件位置。每包最多 65536 帧，每帧最多一个湿声事件。事件与音频分开存放，位置严格递增。在第 17 个事件之前或准备的帧数上限处分块。--wasapi-packet 调用该 C99 函数。两个计时模式由主机分块以测量每次调用。本次共享设备默认和最短周期均为 480 帧，64 帧是内部上限。
 
@@ -68,6 +76,9 @@ int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
 int32_t ping_process_planar_packet(ping_insert *s, const float *const *inputs,
                                    float *const *outputs, size_t frames, size_t channels,
                                    const portable_dsp_c_gain_event *events, size_t count);
+int32_t ping_seek_stopped(ping_insert *active, ping_insert *spare,
+                          const float *const *inputs, size_t length, size_t target,
+                          const portable_dsp_c_gain_event *events, size_t count);
 int32_t ping_reset(ping_insert *s);
 void ping_destroy(ping_insert *s);
 ```
@@ -99,9 +110,24 @@ ctest --test-dir build --output-on-failure
 python -B check_packets.py default.csv minimum.csv
 ./build/ping_wasapi.exe --wasapi-dense > dense.csv
 python -B check_dense.py dense.csv
+./build/ping_wasapi.exe --wasapi-restart > restart.csv
+python -B check_restart.py restart.csv
 python -B test_packets.py
 python -B audit_insert.py "$env:DSP_SOURCE"
 ```
+
+### Stop / seek / restart · Windows x64 · muted WASAPI · 48 kHz · MMCSS Audio
+
+[8 runs](ping-restart.csv) · [Independent stereo check](check_restart.py) · [C99 failure tests](ping_planes.c)
+
+| From | Target | Result | First submitted frame | L | R |
+|---:|---:|---|---:|---:|---:|
+| 12013 | 48005 | Invalid prefix | 12013 | 0.0126953125 | 0.0439453125 |
+| 24026 | 48005 | OK | 48005 | 0.0234642029 | 0.000885009766 |
+| 60021 | 48005 | OK | 48005 | 0.0234642029 | 0.000885009766 |
+| 60018 | 90000 | Tail | 90000 | −0.00222977996 | 0.000272274017 |
+
+195 packets · 90091 stereo frames · 50668 wet events · 0 overruns / empty queues / late releases. Peak stopped preparation 1559.2 µs, peak packet DSP 98.3 µs, peak service 101.7 µs. The invalid prefix includes an event outside the replay range. The host stops and clears the endpoint queue before restarting. From and start are processing positions, not audible playback positions. Startup silence, replay and final drain are outside packet timing. No DAW or gapless playback claim.
 
 ### Wet · 30 s · Windows x64 · 48 kHz · MMCSS Audio
 

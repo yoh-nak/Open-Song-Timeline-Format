@@ -138,7 +138,47 @@ static void dense(size_t limit) {
     ping_destroy(s);
 }
 
+static void stopped_seek(void) {
+    ping_insert *active=NULL, *spare=NULL, *reference=NULL, *wrong=NULL;
+    CHECK(!ping_create(48000,64,&active) && !ping_create(48000,64,&spare));
+    CHECK(!ping_create(48000,64,&reference) && !ping_create(44100,64,&wrong));
+    enum { len=6400, target=6005 };
+    float l[len]={.5f}, r[len]={0}, a[len], b[len], x[len], y[len];
+    l[5]=.25f;
+    const float *in[]={l,r};
+    float *out[]={a,b}, *ref[]={x,y};
+    portable_dsp_c_gain_event ev[]={{5999,1,16},{target,.25f,8}};
+    CHECK(!ping_process_planar_packet(reference,in,ref,len,2,ev,2));
+    CHECK(!ping_process_planar_packet(active,in,out,6000,2,ev,1));
+    const int bad=PORTABLE_DSP_C_INVALID_ARGUMENT;
+    CHECK(ping_seek_stopped(active,active,in,len,target,ev,1)==bad);
+    CHECK(ping_seek_stopped(active,wrong,in,len,target,ev,1)==bad);
+    CHECK(ping_seek_stopped(active,spare,in,len,len,ev,1)==bad);
+    CHECK(ping_seek_stopped(active,spare,in,len,target,ev,2)==bad);
+    l[target-1]=NAN;
+    CHECK(ping_seek_stopped(active,spare,in,len,target,ev,1)==bad);
+    l[target-1]=0;
+    const float *tail[]={l+6000,r+6000};
+    portable_dsp_c_gain_event next={5,.25f,8};
+    CHECK(!ping_process_planar_packet(active,tail,out,len-6000,2,&next,1));
+    CHECK(b[0]!=0 && !memcmp(b,y+6000,(len-6000)*sizeof(float)));
+    CHECK(!ping_seek_stopped(active,spare,in,len,target,ev,1));
+    next.frame_offset=0;
+    const float *resume[]={l+target,r+target};
+    CHECK(!ping_process_planar_packet(active,resume,out,len-target,2,&next,1));
+    CHECK(!memcmp(a,x+target,(len-target)*sizeof(float)));
+    CHECK(b[0]!=0 && !memcmp(b,y+target,(len-target)*sizeof(float)));
+    CHECK(!ping_seek_stopped(active,spare,NULL,len,0,NULL,0));
+    CHECK(!ping_process_planar_packet(active,in,out,len,2,ev,2));
+    CHECK(!memcmp(a,x,sizeof a) && !memcmp(b,y,sizeof b));
+    ping_destroy(wrong);
+    ping_destroy(reference);
+    ping_destroy(spare);
+    ping_destroy(active);
+}
+
 int main(void) {
+    stopped_seek();
     dense(1);
     dense(16);
     dense(64);

@@ -29,6 +29,13 @@ int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
 int32_t ping_process_planar_packet(ping_insert *s, const float *const *inputs,
                                    float *const *outputs, size_t frames, size_t channels,
                                    const portable_dsp_c_gain_event *events, size_t count);
+/* Stopped transport only. Supply two distinct, identically prepared instances,
+   retained stereo PCM and all strictly ordered absolute wet events in [0,target).
+   On success active is ready for target. On failure active is unchanged.
+   Spare is scratch on either outcome. No other call may run concurrently. */
+int32_t ping_seek_stopped(ping_insert *active, ping_insert *spare,
+                          const float *const *inputs, size_t length, size_t target,
+                          const portable_dsp_c_gain_event *events, size_t count);
 #ifdef __cplusplus
 }
 #endif

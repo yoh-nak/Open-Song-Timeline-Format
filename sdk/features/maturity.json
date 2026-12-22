@@ -204,19 +204,19 @@
     "target": "effects{lang}.md#dsp-status",
     "en": [
       "Portable DSP effects",
-      "Query the installed library. The C ABI example splits stereo planar packets by frame and event limits. Single blocks and offline effects have separate contracts."
+      "Query the installed library. Stereo C ABI examples cover planar packet splitting and stopped replay using retained PCM and events."
     ],
     "ja": [
       "Portable DSPエフェクト",
-      "導入版で機能を照会します。C ABI例は左右別のパケットをフレーム数とイベント数で分割します。単一ブロックとオフライン処理は別契約です。"
+      "導入版で機能を照会します。ステレオC ABI例は左右別のパケット分割と、保存した入力とイベントによる停止中の復元に対応します。"
     ],
     "es": [
       "Efectos Portable DSP",
-      "Consulta la biblioteca instalada. El ejemplo con ABI C divide paquetes estéreo por planos según cuadros y eventos. Los bloques individuales y los efectos sin conexión tienen contratos distintos."
+      "Consulta la biblioteca instalada. El ejemplo estéreo con ABI C divide paquetes por planos y restaura el estado en pausa con audio y eventos guardados."
     ],
     "zh": [
       "Portable DSP 效果",
-      "查询已安装库。C ABI 示例根据帧数和事件数拆分立体声分声道包。单块和离线处理另有约定。"
+      "查询已安装库。立体声 C ABI 示例支持分声道包拆分及停止后使用保留的音频和事件恢复状态。"
     ]
   },
   "keys": {

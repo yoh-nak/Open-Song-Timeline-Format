@@ -7,6 +7,7 @@
 #include "ping_insert.h"
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <memory>
 #include <stdexcept>
@@ -27,6 +28,15 @@ struct Event {
 };
 using Clock=std::chrono::steady_clock;
 using Change=portable_dsp_c_gain_event;
+bool wet_change(unsigned frame,Change& event) {
+    const unsigned phase=frame%32;
+    if (!phase) event={frame,1.f,16};
+    else if (phase==8) event={frame,.25f,8};
+    else if (phase>=16) event={frame,(phase-15)/32.f,0};
+    else return false;
+    return true;
+}
+
 struct Fixture {
     unsigned hz,lag,length,pos=0;
     std::vector<float> source,expected,rendered;
@@ -81,10 +91,7 @@ struct Fixture {
         if (!automation.empty()) {
             if (n>automation.size()) return false;
             for (unsigned i=0;i<n;++i) {
-                const unsigned phase=(pos+i)%32;
-                if (!phase) local[count++]={i,1.f,16};
-                else if (phase==8) local[count++]={i,.25f,8};
-                else if (phase>=16) local[count++]={i,(phase-15)/32.f,0};
+                if (wet_change(pos+i,local[count])) local[count++].frame_offset=i;
             }
         } else for (auto ev:changes) if (ev.frame_offset>=pos && ev.frame_offset<pos+n) {
             ev.frame_offset-=pos;
@@ -182,15 +189,48 @@ bool render_packet(Fixture& f,float* dst,unsigned n,Block* trace,unsigned& used)
     return true;
 }
 
+// Stopped-only replay uses the original absolute event timeline. The first
+// packet after restart owns the event at the destination, if present.
+struct Transport {
+    std::unique_ptr<ping_insert,decltype(&ping_destroy)> spare{nullptr,ping_destroy};
+    std::vector<Change> timeline;
+    void prepare(const Fixture& f) {
+        ping_insert* handle=nullptr;
+        CHECK(!ping_create(f.hz,64,&handle));
+        spare.reset(handle);
+        for (unsigned i=0;i<f.length;++i) {
+            Change ev{};
+            if (wet_change(i,ev)) timeline.push_back(ev);
+        }
+    }
+    void move(Fixture& f,unsigned target,bool reject=false) {
+        const auto end=std::lower_bound(timeline.begin(),timeline.end(),target,
+            [](const Change& ev,unsigned at){ return ev.frame_offset<at; });
+        const size_t count=end-timeline.begin();
+        if (reject) CHECK(end!=timeline.end());
+        const float* in[]={f.left.data(),f.right.data()};
+        // Negative control includes the first event outside the prefix.
+        const auto rc=ping_seek_stopped(f.insert.get(),spare.get(),in,f.length,target,
+                                       timeline.data(),count+unsigned(reject));
+        if (reject) { CHECK(rc==PORTABLE_DSP_C_INVALID_ARGUMENT); return; }
+        CHECK(!rc);
+        f.pos=target;
+    }
+};
+
 void dense_offline(unsigned hz) {
     Fixture f(hz,1025,true,true,2);
     constexpr unsigned widths[]={1,16,17,32,63,64,65,127,480,1025};
     float buffer[2050];
-    for (unsigned start:{0u,hz+5,f.lag+7,0u}) {
-        f.seek(start,1025);
+    Transport transport;
+    transport.prepare(f);
+    for (unsigned start:{0u,hz+5,f.lag+7,hz+8,f.length-f.lag,f.length-1,0u}) {
+        transport.move(f,start);
+        transport.move(f,hz+5,true);
+        std::fill(f.rendered.begin(),f.rendered.end(),9.f);
         for (unsigned k=0;f.pos<f.length;++k)
             CHECK(f.process(buffer,std::min(widths[k%10],f.length-f.pos)));
-        CHECK(f.rendered==f.expected);
+        CHECK(std::equal(f.rendered.begin()+2*start,f.rendered.end(),f.expected.begin()+2*start));
     }
 }
 
@@ -216,7 +256,7 @@ void short_offline(unsigned hz) {
     }
 }
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -256,17 +296,32 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
     const unsigned limit=small ? 64 : capacity;
-    Fixture f(hz,limit,planar,packet,dense ? 30 : 0);
+    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0);
+    Transport transport;
+    if (restart) transport.prepare(f);
     // One frame per packet is the worst case. Never grow storage during playback.
     std::vector<Block> blocks(small ? f.length : 0);
     std::vector<Packet> packets(small ? f.length : 0);
     struct Timing { unsigned pos,n,events,padding; long long gap,dsp,service; };
     std::vector<Timing> timings(dense ? f.length : 0);
-    if (dense) std::puts("hz,capacity,pos,frames,events,padding,gap_ns,dsp_ns,service_ns");
+    if (restart) std::puts("hz,from,target,rejected,start,frames,calls,events,seek_ns,peak_dsp_ns,peak_service_ns,over,empty,late,left,right");
+    else if (dense) std::puts("hz,capacity,pos,frames,events,padding,gap_ns,dsp_ns,service_ns");
     else if (small) std::puts("hz,requested,capacity,start,packet,frames,padding,gap_ns,service_ns,pos,n,dsp_ns");
     else std::puts("hz,capacity,start,frames,calls,min_n,max_n,peak_dsp_us,peak_service_us,block_overruns,empty_queue,padding_overruns");
-    for (unsigned start:{0u,hz,f.lag}) {
-        f.seek(start,limit);
+    const std::vector<unsigned> targets=restart
+        ? std::vector<unsigned>{0,hz+5,hz+5,f.lag+7,hz+8,hz+5,f.length-f.lag,0}
+        : std::vector<unsigned>{0,hz,f.lag};
+    for (unsigned run=0;run<targets.size();++run) {
+        const unsigned from=f.pos,target=targets[run];
+        const bool reject=restart && run==1;
+        const auto prep=Clock::now();
+        if (restart) transport.move(f,target,reject);
+        else f.seek(target,limit);
+        const auto seek_ns=ns(Clock::now()-prep);
+        const unsigned start=f.pos;
+        const unsigned stop=restart ? std::min(f.length,start+hz/4+13) : f.length;
+        unsigned events=0;
+        if (restart) std::fill(f.rendered.begin()+2*start,f.rendered.begin()+2*stop,9.f);
         unsigned used=0;
         BYTE* data=nullptr;
         HR(sink->GetBuffer(capacity,&data));
@@ -276,12 +331,12 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
         AudioTask task(mmcss);
         HR(client->Start());
         auto previous=Clock::now();
-        while (f.pos<f.length) {
+        while (f.pos<stop) {
             CHECK(WaitForSingleObject(ready.h,2000)==WAIT_OBJECT_0);
             UINT32 padding=0;
             HR(client->GetCurrentPadding(&padding));
             CHECK(padding<=capacity);
-            const unsigned n=std::min(capacity-padding,f.length-f.pos);
+            const unsigned n=std::min(capacity-padding,stop-f.pos);
             if (!n) continue;
             const auto begin=Clock::now();
             HR(sink->GetBuffer(n,&data));
@@ -306,11 +361,21 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
             over+=us*hz>1e6*n;
             empty+=padding==0;
             late+=padding && total*hz>1e6*padding;
+            events+=f.last_count;
             ++calls;
         }
         HR(client->Stop());
         task.finish();
         HR(client->Reset());
+        if (restart) {
+            CHECK(f.pos==stop && std::equal(f.rendered.begin()+2*start,f.rendered.begin()+2*stop,
+                                           f.expected.begin()+2*start));
+            std::printf("%u,%u,%u,%u,%u,%u,%u,%u,%lld,%lld,%lld,%u,%u,%u,%.9g,%.9g\n",
+                        hz,from,target,unsigned(reject),start,stop-start,calls,events,seek_ns,
+                        std::llround(peak*1000),std::llround(service*1000),over,empty,late,
+                        f.rendered[2*start],f.rendered[2*start+1]);
+            continue;
+        }
         CHECK(f.rendered==f.expected);
         if (dense) {
             for (unsigned k=0;k<calls;++k) {
@@ -346,13 +411,14 @@ int main(int argc,char** argv) try {
     const bool minimum=argc==2 && std::string_view(argv[1])=="--wasapi-64-min";
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
     const bool dense=argc==2 && std::string_view(argv[1])=="--wasapi-dense";
-    const bool packet=dense || (argc==2 && std::string_view(argv[1])=="--wasapi-packet");
+    const bool restart=argc==2 && std::string_view(argv[1])=="--wasapi-restart";
+    const bool packet=restart || dense || (argc==2 && std::string_view(argv[1])=="--wasapi-packet");
     const bool mmcss=packet || small || (argc==2 && std::string_view(argv[1])=="--wasapi-planar-mmcss");
     const bool planar=mmcss || (argc==2 && std::string_view(argv[1])=="--wasapi-planar");
     CHECK(argc==2 && (planar || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense);
+    device(planar,mmcss,small,minimum,packet,dense,restart);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

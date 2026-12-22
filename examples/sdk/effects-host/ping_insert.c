@@ -7,6 +7,7 @@ enum { batch = 256, max_events = 16 };
 struct ping_insert {
     portable_dsp_c_gain_smoother *wet;
     portable_dsp_c_delay *line;
+    unsigned hz;
     size_t maximum, cursor;
     int fault;
     float pending[2][batch];
@@ -30,6 +31,7 @@ int32_t ping_create(unsigned hz, size_t maximum, ping_insert **out) {
         return PORTABLE_DSP_C_INTERNAL_ERROR;
     ping_insert *s = calloc(1, sizeof *s);
     if (!s) return PORTABLE_DSP_C_OUT_OF_MEMORY;
+    s->hz = hz;
     s->maximum = maximum;
     s->weights = calloc(maximum, sizeof(float));
     if (!s->weights) { ping_destroy(s); return PORTABLE_DSP_C_OUT_OF_MEMORY; }
@@ -167,4 +169,40 @@ int32_t ping_process_planar(ping_insert *s, const float *const *inputs,
                             const portable_dsp_c_gain_event *events, size_t count) {
     if (!s || frames > s->maximum || count > max_events) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     return ping_process_planar_packet(s, inputs, outputs, frames, channels, events, count);
+}
+
+int32_t ping_seek_stopped(ping_insert *active, ping_insert *spare,
+                          const float *const *inputs, size_t length, size_t target,
+                          const portable_dsp_c_gain_event *events, size_t count) {
+    if (!active || !spare || active == spare || active->hz != spare->hz ||
+        active->maximum != spare->maximum || target >= length ||
+        length > SIZE_MAX/sizeof(float) || count > target || count > SIZE_MAX/sizeof(*events) ||
+        (count && !events) || (target && (!inputs || !inputs[0] || !inputs[1])))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    int32_t rc = ping_reset(spare);
+    if (rc) return rc;
+    float scratch[2][batch];
+    float *out[] = {scratch[0], scratch[1]};
+    portable_dsp_c_gain_event local[batch];
+    size_t next = 0;
+    for (size_t pos=0; pos<target; ) {
+        const size_t n = target-pos < batch ? target-pos : batch;
+        const float *in[] = {inputs[0]+pos, inputs[1]+pos};
+        size_t used = 0;
+        while (next<count && events[next].frame_offset < pos+n) {
+            if (events[next].frame_offset < pos || used >= n)
+                return PORTABLE_DSP_C_INVALID_ARGUMENT;
+            local[used] = events[next++];
+            local[used++].frame_offset -= pos;
+        }
+        rc = ping_process_planar_packet(spare, in, out, n, 2, local, used);
+        if (rc) return rc;
+        pos += n;
+    }
+    if (next != count) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    // Keep the caller's handle addresses stable, including on subsequent resets.
+    ping_insert previous = *active;
+    *active = *spare;
+    *spare = previous;
+    return PORTABLE_DSP_C_OK;
 }

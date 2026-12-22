@@ -56,25 +56,25 @@
       "name": "Ping Pong Delay",
       "purpose": "Vary the dry/wet mix while echoes alternate between channels.",
       "status": "rc.5 C ABI 1 · Windows x64, offline 44.1/48 kHz. Muted WASAPI 48 kHz MMCSS Audio, 30 s, 810000 wet events across 3000 packets. No overruns observed. Prior misses without MMCSS. No DAW guarantee.",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv)"
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#en) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Seek](#seek)"
     },
     "ja": {
       "name": "Ping Pong Delay",
       "purpose": "左右交互に鳴る反復音と原音の混合比を変えます。",
       "status": "rc.5 C ABI 1 · Windows x64、オフライン44.1/48 kHz。消音WASAPI 48 kHz、MMCSS Audioで30秒、3000パケットにWet変更81万件。超過0回。通常優先度で過去に超過あり。実DAW未検証。",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv)"
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#ja) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Seek](#seek)"
     },
     "es": {
       "name": "Ping Pong Delay",
       "purpose": "Cambia la mezcla entre señal original y ecos alternos.",
       "status": "rc.5 ABI C 1 · Windows x64, sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz con MMCSS Audio, 30 s, 810000 eventos en 3000 paquetes sin excesos. Hubo excesos sin MMCSS. Sin garantía en DAW.",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv)"
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#es) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Seek](#seek)"
     },
     "zh": {
       "name": "Ping Pong Delay",
       "purpose": "调整原声与左右交替回声的混合比例。",
       "status": "rc.5 C ABI 1 · Windows x64，离线 44.1/48 kHz。静音 WASAPI 48 kHz，MMCSS Audio，30 秒内 3000 包共 81 万次湿声变化，未超时。普通调度曾超时。未验证 DAW。",
-      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv)"
+      "links": "[C99 / WASAPI](../../examples/sdk/effects-host/C-INSERT.md#zh) · [ping-mix.csv](../../examples/sdk/effects-host/ping-mix.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh) · [Planar CSV](../../examples/sdk/effects-host/ping-layouts.csv) · [Wet CSV](../../examples/sdk/effects-host/ping-dense.csv) · [Seek](#seek)"
     }
   },
   "feedback": {
@@ -133,26 +133,26 @@
     "en": {
       "name": "Seek",
       "purpose": "Resume an automated delay at another position.",
-      "status": "rc.5 · Windows x64 · 44.1/48 kHz offline. Audio and meter history matched continuous playback at 36 dual-ramp seeks, 44 seeks across 64-frame delay crossfades and 50 mid-fade reversals. DAW deadlines unverified.",
-      "links": "[ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en)"
+      "status": "rc.5 · Windows x64 · offline 44.1/48 kHz, PCM and meter matched at 36 dual ramps, 44 delay changes and 50 reversals. C99 muted WASAPI 48 kHz, 8 starts including failed seek recovery. Stopped replay requires retained input and events. No DAW guarantee.",
+      "links": "[C99](../../examples/sdk/effects-host/C-INSERT.md#en) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#en)"
     },
     "ja": {
       "name": "再生位置の移動",
       "purpose": "ディレイの設定が変化する途中から再生を再開します。",
-      "status": "rc.5 · Windows x64 · 44.1/48 kHz。オフラインで両設定変更中の36地点、固定ディレイを64フレームで切り替える44地点、切り替えを反転する50地点で波形とメーター履歴が連続再生と一致。実DAWの処理期限は未検証。",
-      "links": "[ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja)"
+      "status": "rc.5 · Windows x64、44.1/48 kHzオフラインで同時変更36、時間変更44、反転50地点の波形とメーターが一致。C99消音WASAPI 48 kHzで失敗時の継続を含む8区間を確認。停止中の復元には入力とイベント履歴が必要。実DAW未検証。",
+      "links": "[C99](../../examples/sdk/effects-host/C-INSERT.md#ja) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#ja)"
     },
     "es": {
       "name": "Salto de posición",
       "purpose": "Reanuda el retardo automatizado en otra posición.",
-      "status": "rc.5 · Windows x64 · 44,1/48 kHz sin conexión. Audio y medidores coinciden con la reproducción continua en 36 saltos con ambas rampas, 44 con transiciones de 64 fotogramas y 50 con inversión durante el fundido. Sin verificar plazos en DAW.",
-      "links": "[ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es)"
+      "status": "rc.5 · Windows x64, 44.1/48 kHz sin conexión, audio y medidor coincidentes en 36 rampas dobles, 44 cambios y 50 inversiones. C99 WASAPI silenciado 48 kHz, 8 inicios con recuperación tras fallo. Requiere entrada y eventos guardados y transporte detenido. Sin garantía en DAW.",
+      "links": "[C99](../../examples/sdk/effects-host/C-INSERT.md#es) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#es)"
     },
     "zh": {
       "name": "播放定位",
       "purpose": "在自动化延迟中从另一位置恢复播放。",
-      "status": "rc.5 · Windows x64 · 44.1/48 kHz。离线检查双参数变化 36 处、64 帧延迟交叉淡化 44 处、切换中反向 50 处。波形及电平表历史与连续播放一致，未验证 DAW 实时期限。",
-      "links": "[ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh)"
+      "status": "rc.5 · Windows x64，离线 44.1/48 kHz，36 处双渐变、44 处延迟切换和 50 处反向渐变的波形与电平表一致。C99 静音 WASAPI 48 kHz 验证 8 段启动，含跳转失败后的继续。停止后恢复需保留输入和事件。未验证 DAW。",
+      "links": "[C99](../../examples/sdk/effects-host/C-INSERT.md#zh) · [WASAPI CSV](../../examples/sdk/effects-host/ping-restart.csv) · [ping-both-seek.csv](../../examples/sdk/effects-host/ping-both-seek.csv) · [ping-time-seek.csv](../../examples/sdk/effects-host/ping-time-seek.csv) · [ping-time-reverse.csv](../../examples/sdk/effects-host/ping-time-reverse.csv) · [Ping Pong Delay](../../examples/sdk/effects-host/README.md#zh)"
     }
   }
 }
