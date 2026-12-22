@@ -28043,9 +28043,11 @@
   "rustScoreCrossToolchainAbi": {
     "branch": "develop",
     "status": "rust-score-c-abi-cross-toolchain-windows-verified",
+    "hostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51032645689",
+    "verifiedCommit": "96e0b2fd8ab9563e189ff6f2c7cd086b4cbaeb01",
     "verification": "Windows x64 MSVC, Rust 1.85.1 (4eb161250) and 1.86.0 (05f9846f8). Both fixed executables loaded both DLLs and passed Unicode title, size query, short buffer, malformed input, byte budget and overlap; direct cross-version .rlib metadata was refused in both directions with E0514.",
     "workflow": ".github/workflows/rust-score-c-abi.yml",
     "limits": "Standalone Core title over the C ABI. No native Rust compiler ABI guarantee; other targets and versions remain unverified.",
-    "next": "Check the hosted Windows replay and retain the explicit toolchain matrix."
+    "next": "Retain the verified Windows matrix. Expand platforms and compiler versions as separate checks."
   }
 }
