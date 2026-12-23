@@ -6,9 +6,12 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[楽譜編集・MusicXML](#xml-status) · [ピアノ譜の譜表移動と連桁編集](#piano-staff) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead) · [再生中の小節の前で休みを分割](#split-playhead)
+[楽譜編集・MusicXML](#xml-status) · [ピアノ譜の譜表移動と連桁編集](#piano-staff) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead) · [再生中の小節の前で休みを分割](#split-playhead)
 
 機械支援で作成した資料です。
+
+<a id="recognition"></a>
+[楽譜認識 · PDF / PNG → OSTF](conversion.ja.md#recognition) · [楽譜PDF書出 · OSTF → PDF](conversion.ja.md#pdf-export)
 
 <a id="xml-status"></a>
 ## 楽譜編集・MusicXML
@@ -27,15 +30,6 @@
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | Python参照例。弱起・短縮最終小節・連符・譜表間の連桁・OSTFP往復を確認。DAW・描画は未検証。 338例 · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py) |
-
-<a id="recognition"></a>
-## 楽譜認識
-
-PDFやPNGの楽譜からCoreスコアの候補を作ります。
-
-| 現在の対応状況 | 使い方・根拠 |
-|---|---|
-| Experimental · Windows Python CLI、staff-grid 0.17。電子PDFと模擬スキャンで小節末の間隔5通りを検証。正常30件と訂正後60件が一致。確認途中120件と欠損12件を保留。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="delete"></a>
 ## フレーズ削除

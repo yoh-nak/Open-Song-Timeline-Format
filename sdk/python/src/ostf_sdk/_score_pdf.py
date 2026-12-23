@@ -1,0 +1,252 @@
+"""Experimental A4 treble scores. ReportLab is optional and loaded only on export."""
+
+from hashlib import sha256
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+
+from . import SdkError
+from ._json import parse_json
+from ._musicxml_export import _score
+from ._notation_melody import stage_notation_melody
+from ._note_staging import CoreNotePlacement
+
+
+def _require(ok, reason):
+    if not ok:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", reason)
+
+
+def _written(data):
+    # Recognition candidates intentionally omit notation. Only reconstruct the
+    # exact single-track SDK profile, never guess a meter or drop other tracks.
+    parse_json(data)
+    source = json.loads(data)
+    if isinstance(source, dict) and "notation" in source:
+        return data, False
+    try:
+        bars, extra = divmod(source["timeline"]["duration"], 1920)
+        rows = source["tracks"][0]["clips"][0]["notes"]
+        notes = [CoreNotePlacement(n["id"], n["start"], n["start"] + n["duration"], n["pitch"]) for n in rows]
+        _require(not extra and 1 <= bars <= 64, "Expected complete 4/4 bars.")
+        rebuilt = stage_notation_melody(bars, notes).copy_bytes()
+        plain = json.loads(rebuilt)
+        del plain["notation"]
+        _require(json.dumps(plain, sort_keys=True) == json.dumps(source, sort_keys=True),
+                 "Expected the unmodified recognition candidate profile.")
+        return rebuilt, True
+    except (KeyError, TypeError, ValueError, IndexError, OverflowError):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a written score or a recognition candidate.") from None
+
+
+def _clef(c, x, y):
+    # Scale the original curves from examples/sdk/score-recognition/generate.py.
+    c.saveState()
+    c.translate(x, y)
+    c.scale(.71, .71)
+    c.translate(-47, -60)
+    p = c.beginPath()
+    p.moveTo(51, 64)
+    for curve in [(37, 62, 39, 81, 51, 80), (67, 80, 64, 56, 45, 60),
+                  (25, 65, 38, 85, 48, 95), (58, 106, 47, 126, 44, 107),
+                  (42, 93, 58, 43, 48, 43), (40, 41, 40, 49, 43, 49)]:
+        p.curveTo(*curve)
+    c.setLineWidth(2)
+    c.drawPath(p)
+    c.circle(43, 49, 2.3, fill=1, stroke=0)
+    c.restoreState()
+
+
+def _rest(c, x, y, value):
+    if value in ("half", "whole"):
+        c.rect(x-4, y+(14 if value == "half" else 17.5), 8, 3.5, stroke=0, fill=1)
+    elif value == "quarter":
+        p = c.beginPath()
+        p.moveTo(x-2, y+25)
+        for dx, dy in [(3, 19), (-1, 14), (3, 9), (-2, 11)]:
+            p.lineTo(x+dx, y+dy)
+        p.curveTo(x-6, y+11, x-4, y+6, x, y+4)
+        c.setLineWidth(1.9)
+        c.drawPath(p)
+    else:
+        c.setLineWidth(1)
+        c.circle(x-2, y+18, 1.8, fill=1, stroke=0)
+        c.bezier(x-2, y+17, x, y+15, x+2, y+17, x+4, y+19)
+        c.line(x+4, y+19, x, y+6)
+
+
+def _note(c, x, y, pos, value, accidental):
+    h = y + 3.5 * pos
+    c.setLineWidth(.85)
+    for line in range(-2, pos-1, -2) if pos < 0 else range(10, pos+1, 2):
+        c.line(x-7, y+line*3.5, x+7, y+line*3.5)
+    if accidental is not None:
+        c.setLineWidth(.8)
+        c.line(x-13, h-(7 if accidental else 3), x-13, h+7)
+        c.line(x-10, h-7, x-10, h+(7 if accidental else 3))
+        for dy in (-3, 2):
+            c.setLineWidth(1.5)
+            extra = 1.7 if accidental else 0
+            c.line(x-13-extra, h+dy, x-10+extra, h+dy+1.5)
+    c.saveState()
+    c.translate(x, h)
+    c.rotate(0 if value == "whole" else 20)
+    c.setLineWidth(1.45)
+    c.ellipse(-4.2, -2.7, 4.2, 2.7, fill=1, stroke=1)
+    if value in ("half", "whole"):
+        c.setFillColorRGB(1, 1, 1)
+        c.ellipse(-3.1, -1.6, 3.1, 1.6, fill=1, stroke=0)
+    c.restoreState()
+    if value != "whole":
+        sign = 1 if pos < 4 else -1
+        stem = x + sign*4
+        tip = h + sign*24
+        c.setLineWidth(.95)
+        c.line(stem, h, stem, tip)
+        if value == "eighth":
+            c.setLineWidth(1.6)
+            c.bezier(stem, tip, stem+1, tip-6*sign, stem+9, tip-6*sign, stem+5, tip-15*sign)
+
+
+def _tie(c, left, right, h, pos):
+    sign = -1 if pos < 4 else 1
+    c.setLineWidth(.95)
+    c.bezier(left, h+sign*4, left+5, h+sign*10, right-5, h+sign*10, right, h+sign*4)
+
+
+def _font(text, metrics):
+    if text.isascii():
+        return "Times-Roman"
+    from reportlab.pdfbase.ttfonts import TTFont, TTFError
+    default = Path(os.environ.get("WINDIR", "/nonexistent")) / "Fonts" / "meiryo.ttc"
+    path = Path(os.environ.get("OSTF_PDF_FONT", default))
+    _require(path.is_file(), "Set OSTF_PDF_FONT to an embeddable TrueType font for non-ASCII text.")
+    try:
+        font = TTFont("ScoreText", str(path))
+    except (OSError, TTFError):
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "Set OSTF_PDF_FONT to a readable embeddable TrueType font.") from None
+    _require(all(font.face.charToGlyph.get(ord(ch)) for ch in text), "Missing text glyph in OSTF_PDF_FONT.")
+    metrics.registerFont(font)
+    return font.fontName
+
+
+def export_pdf(data):
+    try:
+        from reportlab.lib.pagesizes import A4
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfgen.canvas import Canvas
+    except ImportError:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "PDF export requires the optional pdf extra (ReportLab).") from None
+    raw, rebuilt = _written(data)
+    score, lyrics, title, bpm, meters = _score(raw)
+    _require(len(score["voices"]) == len(score["staves"]) == len(score["parts"]) == 1,
+             "PDF export supports one treble staff and one voice.")
+    _require(all(len(m) == 2 and m[1] == 4 and m[0] in (3, 4) for m in meters.values()),
+             "Expected 3/4 or 4/4.")
+    _require(all(s["kind"] == "tie" for s in score["spans"]), "PDF tuplets are not supported.")
+    starts = {s["start"]["eventId"] for s in score["spans"]}
+    stops = {s["end"]["eventId"] for s in score["spans"]}
+    words = {}
+    for key, lines in lyrics.items():
+        _require(len(lines) == 1 and lines[0]["verse"] == "1" and lines[0].get("placement", "below") == "below"
+                 and lines[0]["components"][0].get("syllabic", "single") == "single",
+                 "Expected one plain lyric below each attack.")
+        words[key] = lines[0]["components"][0]["text"]
+    part_name = score["parts"][0]["name"]
+    font = _font(title + part_name + "".join(words.values()), pdfmetrics)
+    _require(pdfmetrics.stringWidth(part_name, font, 10) <= 230, "Part name does not fit the page.")
+    width, height = A4
+    left, right = 46, width-46
+    title_size = min(24, (right-left)/max(1, pdfmetrics.stringWidth(title, font, 1)))
+    _require(title_size >= 12, "Title does not fit the page.")
+    bars = {m["id"]: [] for m in score["measures"]}
+    for e in score["events"]:
+        _require("chordGroup" not in e and e["value"]["type"] in ("whole", "half", "quarter", "eighth"),
+                 "PDF export requires monophonic whole to eighth values.")
+        _require(pdfmetrics.stringWidth(words.get(e["id"], ""), font, 10) <= 24, "Lyric exceeds its column.")
+        bars[e["measureId"]].append(e)
+    # Equal columns guarantee space for accidentals, flags and lyric text.
+    rows = []
+    for i, events in enumerate(bars.values()):
+        minimum = max(110, 32*len(events)+12) + (22 if i in meters else 0)
+        if not rows or sum(b[2] for b in rows[-1])+minimum > right-left-30:
+            rows.append([])
+        rows[-1].append((i, events, minimum))
+    if len(rows) > 1 and len(rows[-1]) == 1 and len(rows[-2]) >= 3:
+        if rows[-2][-1][2] + rows[-1][0][2] <= right-left-30:
+            rows[-1].insert(0, rows[-2].pop())
+    output = BytesIO()
+    c = Canvas(output, pagesize=A4, invariant=1, pageCompression=1)
+    c.setTitle(title)
+    c.setCreator("Open Song Timeline Format")
+    pages = (len(rows)+5)//6
+    for row_index, row in enumerate(rows):
+        if row_index % 6 == 0:
+            if row_index:
+                c.showPage()
+            c.setFont(font, title_size)
+            c.drawCentredString(width/2, height-63, title)
+            c.setFont("Helvetica", 9)
+            c.drawString(left, height-91, "Quarter = " + bpm)
+            c.setFont(font, 10)
+            c.drawRightString(right, height-91, part_name)
+            c.setLineWidth(.55)
+            c.line(left, height-100, right, height-100)
+            c.setFont("Helvetica", 8)
+            c.drawCentredString(width/2, 32, f"{row_index//6+1}   /   {pages}")
+        y = height-174-112*(row_index % 6)
+        c.setLineWidth(.55)
+        for line in range(5):
+            c.line(left, y+7*line, right, y+7*line)
+        _clef(c, left+13, y)
+        x = left+30
+        scale = (right-x)/sum(b[2] for b in row)
+        previous = None
+        for i, events, minimum in row:
+            end = x+minimum*scale
+            c.setFont("Helvetica", 7)
+            c.drawString(x, y+48, score["measures"][i]["label"])
+            if i in meters:
+                c.setFont("Times-Bold", 18)
+                for j, number in enumerate(meters[i]):
+                    c.drawCentredString(x+8, y+15-14*j, str(number))
+                x += 22
+            step = (end-x)/len(events)
+            accidentals = {}
+            for j, event in enumerate(events):
+                cx = x+(j+.5)*step
+                key, value = event["id"], event["value"]["type"]
+                if event["kind"] == "rest":
+                    _rest(c, cx, y, value)
+                    pos = 5
+                else:
+                    pitch = event["writtenPitch"]
+                    pos = (pitch["octave"]-4)*7 + "CDEFGAB".index(pitch["step"])-2
+                    _require(-4 <= pos <= 12, "PDF treble range is A3 to C6.")
+                    alter = pitch["alter"]["numerator"]
+                    mark = alter if accidentals.get(pos, 0) != alter and key not in stops else None
+                    if key not in stops:
+                        accidentals[pos] = alter
+                    _note(c, cx, y, pos, value, mark)
+                    if key in stops:
+                        _tie(c, left+26 if previous is None else previous+4, cx-4, y+pos*3.5, pos)
+                    if key in starts and i == row[-1][0] and j == len(events)-1:
+                        _tie(c, cx+4, right-1, y+pos*3.5, pos)
+                    previous = cx
+                    if key in words:
+                        c.setFont(font, 10)
+                        c.drawCentredString(cx, y-35, words[key])
+                for d in range(event["value"]["dots"]):
+                    c.circle(cx+8+d*4, y+(pos if pos % 2 else pos+1)*3.5, 1.15, stroke=0, fill=1)
+            x = end
+            c.setLineWidth(.8)
+            if i == len(bars)-1:
+                c.line(x-4, y, x-4, y+28)
+                c.setLineWidth(2.5)
+            c.line(x, y, x, y+28)
+    c.save()
+    payload = output.getvalue()
+    return payload, dict(reportVersion=1, operation="export-pdf", pages=pages, measures=len(bars),
+                         notationRebuilt=rebuilt, sourceSha256=sha256(data).hexdigest(),
+                         outputSha256=sha256(payload).hexdigest())

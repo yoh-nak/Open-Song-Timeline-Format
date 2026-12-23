@@ -16,6 +16,9 @@ classifiers = [
   "Programming Language :: Python :: 3",
 ]
 
+[project.optional-dependencies]
+pdf = ["reportlab==4.4.9"]
+
 [project.scripts]
 ostf-lite = "ostf_sdk.lite_cli:main"
 ostf-validate = "ostf_sdk.validate_cli:main"

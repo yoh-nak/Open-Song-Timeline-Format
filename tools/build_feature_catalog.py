@@ -24,9 +24,9 @@ TOPICS = {
 }
 # The register makes new operations explicit. A new test or release keeps the same ID.
 REGISTER = {
-    "conversion": "svp vsqx vpr ustx dawproject musicxml-import musicxml-io",
+    "conversion": "svp vsqx vpr ustx dawproject recognition pdf-export musicxml-import musicxml-io",
     "score": "core-status arrangement",
-    "notation": "xml-status piano-staff recognition delete stretch transpose quantize strength swing-quantize visits playhead rest-playhead reveal-playhead split-playhead",
+    "notation": "xml-status piano-staff delete stretch transpose quantize strength swing-quantize visits playhead rest-playhead reveal-playhead split-playhead",
     "effects": "dsp-status keys delay feedback both seek duck",
     "singing": "singing voice-binding voice-archive refresh-host stem-session hybrid audition-duet ipa midi",
     "pitch": "pitch audition offsets smoothing audio-editing",
@@ -131,6 +131,12 @@ def render(records, lang):
         index.append(f'| [{names[i]}]({filename(source)}) | {" · ".join(links)} |')
         page += [f"[← {home}]({filename(INDEX)}) · {maturity} · [{ref}]({filename(REFERENCE)})", "",
                  " · ".join(local), "", note, ""]
+        if topic == "notation":
+            # Retain the old recognition fragment for incoming links.
+            conversion = filename(BASE / "conversion.md")
+            page += [anchor("recognition"),
+                     " · ".join(f'[{records[k][lang]["name"]}]({conversion}#{k})'
+                                for k in ("recognition", "pdf-export")), ""]
         if topic == "conversion":
             page += [conversion_plan(lang), "", label(
                 "Keep the original. The Python examples report known losses on reopen. Install LibreSVIP for the four vocal formats. A successful conversion does not verify playback in the destination editor.",

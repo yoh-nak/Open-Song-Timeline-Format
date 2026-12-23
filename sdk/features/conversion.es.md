@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[SVP · Synthesizer V](#svp) · [VSQX · VOCALOID](#vsqx) · [VPR · VOCALOID](#vpr) · [USTX · OpenUtau](#ustx) · [DAWproject 1.0](#dawproject) · [MusicXML 4.0 · importación](#musicxml-import) · [Intercambio MusicXML](#musicxml-io)
+[SVP · Synthesizer V](#svp) · [VSQX · VOCALOID](#vsqx) · [VPR · VOCALOID](#vpr) · [USTX · OpenUtau](#ustx) · [DAWproject 1.0](#dawproject) · [Reconocimiento · PDF / PNG → OSTF](#recognition) · [Exportar partitura · OSTF → PDF](#pdf-export) · [MusicXML 4.0 · importación](#musicxml-import) · [Intercambio MusicXML](#musicxml-io)
 
 Texto con asistencia automática.
 
@@ -59,6 +59,24 @@ Intercambia notas y velocidad entre Core y un proyecto de DAW.
 | Estado actual | Uso y pruebas |
 |---|---|
 | CLI Python experimental. 4/4 y tempo fijos, un clip completo por pista, canal 0. Se verificaron 24 notas y ambos esquemas XML. Sin letras, audio, rutas, dispositivos ni automatización. | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+
+<a id="recognition"></a>
+## Reconocimiento · PDF / PNG → OSTF
+
+Extrae una partitura Core candidata de un PDF o PNG.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Experimental · Python en Windows, staff-grid 0.17. PDF y escaneos simulados con cinco separaciones en el último pulso. Coincidieron 30 casos limpios y 60 corregidos. Se bloquearon 120 revisiones parciales y 12 pulsos dañados. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#barline-review) |
+
+<a id="pdf-export"></a>
+## Exportar partitura · OSTF → PDF
+
+Crea una partitura vectorial A4 de una melodía Core o de un candidato revisado.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Experimental · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares. | [Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · importación

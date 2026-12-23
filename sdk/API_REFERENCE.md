@@ -881,6 +881,15 @@ For [ensemble exchange](../examples/sdk/musicxml-playback/ensemble-input.musicxm
 
 On success the JSON report includes the export identity and count fields below, `operation` = `import-musicxml`, `staves`, `regenerated` and `projectionChecked`. The same exit codes and no-overwrite behavior apply. Unsupported notation returns `SDK.UNSUPPORTED_FORMAT` or an authoring diagnostic such as `SDK.INVALID_ARGUMENT`. This experimental command and the bounded writer are on develop only.
 
+<a id="export-pdf"></a>
+## Export a treble melody to PDF (experimental)
+
+`ostf-convert export-pdf FILE.ostf OUTPUT.pdf` creates a new A4 vector score for printing. Use the development Python package with the optional `pdf` extra. [Score, output and limits](../examples/sdk/score-pdf/README.md#en). The original input remains unchanged.
+
+Input is at most 1 MiB. Supply an SDK melody in SDK field order, single treble voice A3–C6, 480 PPQ, 1–64 bars, 3/4 or 4/4. A notation-free candidate matching the recognition bridge's single-track 4/4 profile is rebuilt only after comparison with the original Core data. Its spelling, rests and page breaks can change. This does not validate or approve recognition. Chords, tuplets, repeats, sixteenths and unsupported text or layout are refused. Use a local embeddable TrueType font via `OSTF_PDF_FONT` for non-ASCII text (default Windows Meiryo if present).
+
+Exit 0 prints JSON with `reportVersion` 1, `operation` = `export-pdf`, `pages`, `measures`, `notationRebuilt`, `sourceSha256` and `outputSha256`. Exit 1 reports an SDK diagnostic, including `SDK.UNSUPPORTED_FORMAT` for missing PDF support, or `CLI.IO` / `CLI.OUTPUT_EXISTS`. Exit 2 indicates incorrect arguments. No overwrite. Existing conversion commands do not need the extra.
+
 <a id="export-musicxml"></a>
 ## Export an SDK score to MusicXML (stable Python CLI contract)
 

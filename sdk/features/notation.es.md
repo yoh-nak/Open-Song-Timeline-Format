@@ -6,9 +6,12 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Notación y MusicXML](#xml-status) · [Pentagramas y barras de piano](#piano-staff) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
+[Notación y MusicXML](#xml-status) · [Pentagramas y barras de piano](#piano-staff) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
 
 Texto con asistencia automática.
+
+<a id="recognition"></a>
+[Reconocimiento · PDF / PNG → OSTF](conversion.es.md#recognition) · [Exportar partitura · OSTF → PDF](conversion.es.md#pdf-export)
 
 <a id="xml-status"></a>
 ## Notación y MusicXML
@@ -27,15 +30,6 @@ Consulte los límites reales de cada compás y las acciones por voz. Mueva notas
 | Estado actual | Uso y pruebas |
 |---|---|
 | Python. Anacrusa, cierre abreviado, grupos irregulares, barras entre pentagramas y OSTFP. Sin DAW ni renderizado. 338 casos · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py) |
-
-<a id="recognition"></a>
-## Reconocimiento de partituras
-
-Extrae una partitura Core candidata de un PDF o PNG.
-
-| Estado actual | Uso y pruebas |
-|---|---|
-| Experimental · Python en Windows, staff-grid 0.17. PDF y escaneos simulados con cinco separaciones en el último pulso. Coincidieron 30 casos limpios y 60 corregidos. Se bloquearon 120 revisiones parciales y 12 pulsos dañados. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="delete"></a>
 ## Borrar una frase

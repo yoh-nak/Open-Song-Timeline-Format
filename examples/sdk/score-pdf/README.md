@@ -1,0 +1,59 @@
+# OSTF → PDF
+
+[English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh)
+
+[Across the Meadow · OSTF](meadow.ostf) → [A4 · PDF](meadow.pdf) · [API](../../../sdk/API_REFERENCE.md#export-pdf) · [PDF / PNG → OSTF](../score-recognition/README.md) · [Tests](../../../sdk/python/tests/test_score_pdf.py)
+
+```sh
+python -m pip install "./sdk/python[pdf]"
+ostf-convert export-pdf examples/sdk/score-pdf/meadow.ostf printed.pdf
+```
+
+![Across the Meadow · first systems / 冒頭の五線 / Primeros sistemas / 开头谱表](meadow.png)
+
+<a id="ja"></a>
+## 日本語
+
+開発版のPython CLIでスコアを印刷用のA4ベクター楽譜にします。リポジトリ直下から上記を実行します。譜例は16小節で、第3小節のファにシャープとナチュラルが付きます。改行と改ページは自動です。既存ファイルは上書きしません。
+
+- SDKの単旋律スコア、ト音記号1声、A3〜C6、480 PPQ、3/4・4/4拍子、1〜64小節、1 MiBまで。全音符から八分音符、休符、付点、タイに対応。歌詞は1番のみで、1音につき下側の短いテキスト1つ（幅24ポイントまで）。和音、複数声部、連符、反復、十六分音符などは拒否します。
+- 日本語には埋め込み可能なTrueTypeフォントのローカルパスを環境変数 `OSTF_PDF_FONT` で指定します。Windowsでは利用可能な場合にメイリオを既定で使用します。
+- [認識例](../score-recognition/README.md)の確認済み候補は、記譜情報を持たない所定の4/4単旋律に限り五線を再構築し、レポートに `notationRebuilt: true` を返します。元のフラットがシャープに変わる場合があります。原本の配置は復元しません。任意のPDFの再認識は未検証です。
+
+<a id="en"></a>
+## English
+
+Run the commands above from the checkout to print a new A4 vector score with automatic line and page breaks. The 16-bar example shows F sharp and F natural in bar 3. No overwrite.
+
+The experimental develop CLI accepts one SDK treble melody, A3–C6, 480 PPQ, 3/4 or 4/4, 1–64 bars and at most 1 MiB. Whole through eighth notes, rests, dots, ties and a short plain verse 1 below each attack (24 pt wide) are supported. Chords, multiple voices, tuplets, repeats and sixteenth notes are refused. For non-ASCII text set `OSTF_PDF_FONT` to a local TrueType font licensed for embedding. Windows defaults to Meiryo when present.
+
+Reviewed notation-free 4/4 candidates matching the recognition profile are re-engraved with `notationRebuilt: true`. Flats may become sharps. The original layout is not restored. The reader has not been verified on arbitrary PDFs.
+
+<a id="es"></a>
+## Español
+
+Desde la raíz del repositorio, los comandos crean una partitura vectorial A4 con saltos automáticos sin sobrescribir archivos. El ejemplo tiene 16 compases y muestra fa sostenido y fa natural en el tercero.
+
+La CLI experimental admite una melodía del SDK en clave de sol, A3–C6, 480 PPQ, 3/4 o 4/4, 1–64 compases y hasta 1 MiB. Admite de redondas a corcheas, silencios, puntillos, ligaduras y un texto breve de la primera estrofa bajo cada ataque (24 puntos de ancho). Rechaza acordes, varias voces, grupos irregulares, repeticiones y semicorcheas. Para texto no ASCII indique una fuente TrueType local con permiso de incrustación en `OSTF_PDF_FONT`. En Windows se usa Meiryo si está disponible.
+
+Los candidatos revisados sin notación del perfil de reconocimiento en 4/4 se vuelven a grabar con `notationRebuilt: true`. Los bemoles pueden convertirse en sostenidos. No se restaura la disposición original ni se ha verificado la lectura de PDF arbitrarios.
+
+<a id="zh"></a>
+## 简体中文
+
+在仓库根目录运行上述命令，即可新建自动换行和分页的 A4 矢量乐谱，不覆盖已有文件。示例共 16 小节，第 3 小节显示升 F 和还原 F。
+
+实验性开发版 CLI 支持 SDK 高音谱号单声部旋律，A3 至 C6，480 PPQ，3/4 或 4/4 拍，1 至 64 小节，最大 1 MiB。支持全音符至八分音符、休止符、附点、延音线和每个起音下方的一段短歌词（第 1 段，宽度不超过 24 点）。拒绝和弦、多声部、连音组、反复和十六分音符。非 ASCII 文本请通过 `OSTF_PDF_FONT` 指定允许嵌入的本地 TrueType 字体。Windows 默认使用可用的 Meiryo。
+
+符合识别配置且不含记谱信息的已复核 4/4 候选乐曲可重新排版，报告返回 `notationRebuilt: true`。降音可能改写为升音。原版面不会恢复，未验证任意 PDF 的识别。
+
+## Verification / 検証 / Verificación / 验证
+
+Windows x64 · CPython 3.12.14 · [ReportLab 4.4.9, BSD](https://pypi.org/project/reportlab/4.4.9/) · pypdf 6.21.4 · Poppler. [Recognition fixture prerequisites](../score-recognition/README.md) · [Replay](check.py)
+
+```sh
+python -m unittest discover -s sdk/python/tests -p test_score_pdf.py
+python examples/sdk/score-pdf/check.py
+```
+
+Machine-assisted translations · 機械翻訳併用 · Traducción asistida · 机器辅助翻译

@@ -36,7 +36,7 @@ class CatalogTests(unittest.TestCase):
             maturity = pages[catalog.edition(catalog.MATURITY_PAGE, lang)]
             compatibility = (catalog.ROOT / catalog.edition(catalog.REFERENCE, lang)).read_text("utf8")
             for topic, ids in (("conversion", ("svp", "vsqx", "vpr", "ustx", "dawproject",
-                                               "musicxml-import", "musicxml-io")),
+                                               "recognition", "pdf-export", "musicxml-import", "musicxml-io")),
                                ("singing", ("voice-binding", "voice-archive", "refresh-host", "stem-session"))):
                 page = catalog.edition(catalog.BASE / (topic + ".md"), lang)
                 for key in ids:
@@ -54,7 +54,8 @@ class CatalogTests(unittest.TestCase):
             cells = catalog.integration_cells(features, lang)
             self.assertIn(catalog.anchor("plan" + suffix), plan)
             for key in ("exchange-svp", "exchange-vsqx", "exchange-vpr", "exchange-ustx",
-                        "exchange-dawproject", "musicxml-roundtrip", "musicxml", "xml-export"):
+                        "exchange-dawproject", "musicxml-roundtrip", "musicxml", "xml-export",
+                        "recognition", "pdf-export"):
                 self.assertEqual(cells[key].split(" | ")[2],
                                  f"[◇](../../examples/sdk/external-conversion.md#plan{suffix})")
             self.assertEqual(cells["mxl"].split(" | ")[2], "—")

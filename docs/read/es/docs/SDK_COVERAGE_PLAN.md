@@ -5,6 +5,10 @@
 
 [MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones. [Exportación estable en desarrollo con verificación previa al guardado.](../../../../examples/sdk/musicxml-playback/export.md#es)
 
+[Reconocimiento · PDF / PNG → OSTF](../../../../sdk/features/conversion.es.md#recognition) · Candidato para revisión. Pueden cambiar el diseño y las alteraciones.
+
+[Exportar partitura · OSTF → PDF](../../../../examples/sdk/score-pdf/README.md#es) · Experimental · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares.
+
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.es) · Intercambio experimental con SVP, VSQX, VPR, USTX y DAWproject. El ejemplo Python verificó 24 notas en tres pistas. Sin pruebas en editores.
 
 [ostf_separation_planar_v1](../sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64, anfitrión C independiente y módulo dinámico con biblioteca compartida o estática. HPSS y pitch-comb en mono y estéreo, progreso y cancelación sin conexión. Sin pruebas en DAW ni VST3.

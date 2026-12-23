@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **30** · ◐ Limited support **6** · P Preview **26** · △ Experimental **31** · E Reference example **36**
+**Implementation**  ◎ Stable contract **30** · ◐ Limited support **6** · P Preview **26** · △ Experimental **32** · E Reference example **36**
 
 **Plans and gaps**  ◇ Planned **4** · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -31,7 +31,7 @@ Each row rates one scope. A stable feature can have an experimental extension. C
 - **DAW · ✓ Tested (4)**　[Sine synthesizer](#scope-sine) · [Portable DSP block processing](#scope-dsp) · [Filters and EQ](#scope-filters) · [Dynamics](#scope-dynamics)
 - **Plug-in · T Test host (24)**　[OSTF Synth · CLAP instrument](#scope-instrument-clap) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [Apply, save and undo score changes](#scope-tool-save) · [Project Sync · change notifications](#scope-sync-view) · [Read permissions and background refresh](#scope-sync-grants) · [Undo and delayed notifications](#scope-sync-undo) · [Read plug-in parameters](#scope-param-list) · [Live parameter changes](#scope-param-write) · [Parameter change notifications](#scope-param-notify) · [Block automation](#scope-param-block) · [Saved automation points](#scope-param-points) · [Independent plug-in instances](#scope-param-pair) · [Save and restore plug-in state](#scope-param-state) · [Inspect and reorder effects](#scope-chain-order) · [Insert an effect](#scope-chain-add) · [Remove an effect](#scope-chain-remove) · [Replace and recover effects](#scope-chain-replace) · [External app control](#scope-tools-client) · [VST3 host](#scope-hosts) · [CLAP host](#scope-clap) · [AUv3 host](#scope-au)
 - **Plug-in · ✓ Tested (4)**　[Sine synthesizer](#scope-sine) · [Portable DSP block processing](#scope-dsp) · [Filters and EQ](#scope-filters) · [Dynamics](#scope-dynamics)
-- **External device · ◇ Planned (8)**　[DAWproject note exchange](#scope-exchange-dawproject) · [MusicXML interchange](#scope-musicxml-roundtrip) · [MusicXML 4.0 · import](#scope-musicxml) · [MusicXML 4.0 · Python CLI export](#scope-xml-export) · [Vocal project exchange · SVP](#scope-exchange-svp) · [Vocal project exchange · VSQX](#scope-exchange-vsqx) · [Vocal project exchange · VPR](#scope-exchange-vpr) · [Vocal project exchange · USTX](#scope-exchange-ustx)
+- **External device · ◇ Planned (10)**　[DAWproject note exchange](#scope-exchange-dawproject) · [MusicXML interchange](#scope-musicxml-roundtrip) · [MusicXML 4.0 · import](#scope-musicxml) · [MusicXML 4.0 · Python CLI export](#scope-xml-export) · [Score recognition · PDF / PNG → OSTF](#scope-recognition) · [Score PDF export · OSTF → PDF](#scope-pdf-export) · [Vocal project exchange · SVP](#scope-exchange-svp) · [Vocal project exchange · VSQX](#scope-exchange-vsqx) · [Vocal project exchange · VPR](#scope-exchange-vpr) · [Vocal project exchange · USTX](#scope-exchange-ustx)
 - **External device · O OS output (8)**　[Keys · block synthesis](#scope-keys) · [Keys · real-time deadlines](#scope-keys-deadline) · [Portable DSP · C ABI](#scope-native-dsp) · [DSP · real-time playback](#scope-dsp-realtime) · [Portable DSP block processing](#scope-dsp) · [Dynamics](#scope-dynamics) · [Stereo delay](#scope-delay) · [Loudness and spectrum](#scope-meters)
 
 - Compare targets in each feature row. Links identify evidence for the specific path and environment.
@@ -127,6 +127,9 @@ Linked symbols open the supporting evidence.
 | [MusicXML 4.0 · import](conversion.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. |
 | [Compressed MXL input](../SCOPE.json)<a id="scope-mxl"></a> | **×** | × | × | — | × | The importer accepts uncompressed MusicXML only. |
 | [MusicXML 4.0 · Python CLI export](../../examples/sdk/musicxml-playback/export.md#export)<a id="scope-xml-export"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Develop CLI. 1–8 aligned parts, 1–2 voices each. Reopens and compares tempo, meters, notes, ties, rests and lyrics before creating a new file. Version 1 report. |
+| [Score recognition · PDF / PNG → OSTF](conversion.md#recognition)<a id="scope-recognition"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | PDF and PNG fixtures produce candidate scores. Unread items are held for review. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+| [Score PDF export · OSTF → PDF](conversion.md#pdf-export)<a id="scope-pdf-export"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Experimental · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. |
+| [Scanner and DAW integration](conversion.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | Tests used supplied files and simulated scans. Physical scanners and DAW integration remain unverified. |
 | [Vocal project exchange · SVP](conversion.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. |
 | [Vocal project exchange · VSQX](conversion.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Specify output language to avoid lyric changes. |
 | [Vocal project exchange · VPR](conversion.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Blank track names are regenerated. |
@@ -188,7 +191,7 @@ Linked symbols open the supporting evidence.
 <a id="area-notation"></a>
 ## Notation and editing
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **△** Experimental · **E** Reference example · **?** Unverified
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **E** Reference example · **?** Unverified
 
 **DAW / PLG / EXT**　**A** Component · **E** Example only · **?** Unknown · **—** Not applicable
 
@@ -208,8 +211,6 @@ Linked symbols open the supporting evidence.
 | [Rhythm quantization](notation.md#swing-quantize)<a id="scope-quantize"></a> | **E** | E | ? | — | ? | One voice, with strength and swing. Swing positions must fit the notation grid. |
 | [Score playback tracking](notation.md#playhead)<a id="scope-playback"></a> | **E** | E | ? | — | ? | Map repeated passages to sounding notes in one voice. |
 | [DAW playhead display](notation.md#playhead)<a id="scope-playback-verification"></a> | **?** | ? | ? | — | ? | No DAW display test for the reference note mapping. |
-| [Score recognition](notation.md#recognition)<a id="scope-recognition"></a> | **△** | A | ? | ? | ? | PDF and PNG fixtures produce candidate scores. Unread items are held for review. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
-| [Scanner and DAW integration](notation.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | Tests used supplied files and simulated scans. Physical scanners and DAW integration remain unverified. |
 
 <a id="area-arrangement"></a>
 ## Arrangement

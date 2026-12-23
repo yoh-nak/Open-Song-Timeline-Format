@@ -5,6 +5,10 @@
 
 [MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide) · Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, grouped rests, dotted and double-dotted ties, equal-length chords up to 8 pitches. No lyric extensions or repeats. [Stable develop export with pre-save replay.](../../../../examples/sdk/musicxml-playback/export.md#en)
 
+[Score recognition · PDF / PNG → OSTF](../../../../sdk/features/conversion.md#recognition) · Reviewed candidate only. Original layout and accidental spelling may change.
+
+[Score PDF export · OSTF → PDF](../../../../examples/sdk/score-pdf/README.md#en) · Experimental · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets.
+
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide) · Experimental exchange with SVP, VSQX, VPR, USTX and DAWproject. The Python example reopened 24 notes across three tracks. No editor verification.
 
 [ostf_separation_planar_v1](../sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64, offline C host and dynamically loaded module with shared and static libraries. Mono/stereo HPSS and pitch-comb, progress and cancellation. No DAW or VST3 test.

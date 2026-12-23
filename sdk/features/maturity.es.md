@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **30** · ◐ Soporte limitado **6** · P Vista previa **26** · △ Experimental **31** · E Ejemplo de referencia **36**
+**Implementación**  ◎ Contrato estable **30** · ◐ Soporte limitado **6** · P Vista previa **26** · △ Experimental **32** · E Ejemplo de referencia **36**
 
 **Planes y carencias**  ◇ Previsto **4** · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -31,7 +31,7 @@ Cada fila evalúa un alcance. Una función estable puede tener extensiones exper
 - **DAW · ✓ Probado (4)**　[Sintetizador sinusoidal](#scope-sine) · [Procesamiento DSP por bloques](#scope-dsp) · [Filtros y ecualización](#scope-filters) · [Dinámica](#scope-dynamics)
 - **Complemento · T Host de prueba (24)**　[OSTF Synth · instrumento CLAP](#scope-instrument-clap) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Aplicación, guardado y deshacer](#scope-tool-save) · [Project Sync · avisos de cambios](#scope-sync-view) · [Permisos y actualización en segundo plano](#scope-sync-grants) · [Deshacer y avisos tardíos](#scope-sync-undo) · [Lectura de parámetros](#scope-param-list) · [Cambios de parámetros en vivo](#scope-param-write) · [Avisos de cambios de parámetros](#scope-param-notify) · [Automatización por bloque](#scope-param-block) · [Edición de puntos guardados](#scope-param-points) · [Control de varias instancias](#scope-param-pair) · [Guardado y restauración del estado](#scope-param-state) · [Consulta y orden de efectos](#scope-chain-order) · [Inserción de efectos](#scope-chain-add) · [Eliminación de efectos](#scope-chain-remove) · [Sustitución y recuperación](#scope-chain-replace) · [Control desde aplicaciones externas](#scope-tools-client) · [Anfitrión VST3](#scope-hosts) · [Anfitrión CLAP](#scope-clap) · [Anfitrión AUv3](#scope-au)
 - **Complemento · ✓ Probado (4)**　[Sintetizador sinusoidal](#scope-sine) · [Procesamiento DSP por bloques](#scope-dsp) · [Filtros y ecualización](#scope-filters) · [Dinámica](#scope-dynamics)
-- **Dispositivo externo · ◇ Previsto (8)**　[Intercambio de notas DAWproject](#scope-exchange-dawproject) · [Intercambio MusicXML](#scope-musicxml-roundtrip) · [MusicXML 4.0 · importación](#scope-musicxml) · [MusicXML 4.0 · Exportación CLI de Python](#scope-xml-export) · [Intercambio vocal · SVP](#scope-exchange-svp) · [Intercambio vocal · VSQX](#scope-exchange-vsqx) · [Intercambio vocal · VPR](#scope-exchange-vpr) · [Intercambio vocal · USTX](#scope-exchange-ustx)
+- **Dispositivo externo · ◇ Previsto (10)**　[Intercambio de notas DAWproject](#scope-exchange-dawproject) · [Intercambio MusicXML](#scope-musicxml-roundtrip) · [MusicXML 4.0 · importación](#scope-musicxml) · [MusicXML 4.0 · Exportación CLI de Python](#scope-xml-export) · [Reconocimiento · PDF / PNG → OSTF](#scope-recognition) · [Exportar partitura · OSTF → PDF](#scope-pdf-export) · [Intercambio vocal · SVP](#scope-exchange-svp) · [Intercambio vocal · VSQX](#scope-exchange-vsqx) · [Intercambio vocal · VPR](#scope-exchange-vpr) · [Intercambio vocal · USTX](#scope-exchange-ustx)
 - **Dispositivo externo · O Salida SO (8)**　[Keys · síntesis por bloques](#scope-keys) · [Keys · plazos en tiempo real](#scope-keys-deadline) · [Portable DSP · ABI de C](#scope-native-dsp) · [DSP · reproducción en tiempo real](#scope-dsp-realtime) · [Procesamiento DSP por bloques](#scope-dsp) · [Dinámica](#scope-dynamics) · [Retardo estéreo](#scope-delay) · [Sonoridad y espectro](#scope-meters)
 
 - Compara los destinos en cada fila. Los enlaces documentan la ruta y el entorno concretos.
@@ -127,6 +127,9 @@ Los símbolos enlazados llevan a las pruebas.
 | [MusicXML 4.0 · importación](conversion.es.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.es.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
 | [Lectura de MXL comprimido](../SCOPE.json)<a id="scope-mxl"></a> | **×** | × | × | — | × | El importador solo acepta MusicXML sin comprimir. |
 | [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/export.md#export.es)<a id="scope-xml-export"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | CLI de desarrollo. 1–8 partes alineadas, 1–2 voces por parte. Relee y compara tempo, compases, notas, ligaduras, silencios y letra antes de crear un archivo. Informe de versión 1. |
+| [Reconocimiento · PDF / PNG → OSTF](conversion.es.md#recognition)<a id="scope-recognition"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Los PDF y PNG producen propuestas y dejan pendientes los elementos ilegibles. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
+| [Exportar partitura · OSTF → PDF](conversion.es.md#pdf-export)<a id="scope-pdf-export"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Experimental · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares. |
+| [Escáner y conexión a DAW](conversion.es.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | Se usaron archivos y escaneos simulados. Faltan pruebas con escáner real y DAW. |
 | [Intercambio vocal · SVP](conversion.es.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
 | [Intercambio vocal · VSQX](conversion.es.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Especifique el idioma de salida. |
 | [Intercambio vocal · VPR](conversion.es.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Se generan nombres de pista vacíos al leer y se sustituyen. |
@@ -188,7 +191,7 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-notation"></a>
 ## Notación y edición
 
-[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **P** Vista previa · **E** Ejemplo de referencia · **?** Sin verificar
 
 **DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
 
@@ -208,8 +211,6 @@ Los símbolos enlazados llevan a las pruebas.
 | [Cuantización rítmica](notation.es.md#swing-quantize)<a id="scope-quantize"></a> | **E** | E | ? | — | ? | Una voz con intensidad y swing. Las posiciones deben caber en la cuadrícula de notación. |
 | [Seguimiento de la reproducción](notation.es.md#playhead)<a id="scope-playback"></a> | **E** | E | ? | — | ? | Relaciona repeticiones con notas de una voz. |
 | [Seguimiento visual en DAW](notation.es.md#playhead)<a id="scope-playback-verification"></a> | **?** | ? | ? | — | ? | No se verificó el seguimiento de notas en la pantalla de una DAW. |
-| [Reconocimiento de partituras](notation.es.md#recognition)<a id="scope-recognition"></a> | **△** | A | ? | ? | ? | Los PDF y PNG producen propuestas y dejan pendientes los elementos ilegibles. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing) |
-| [Escáner y conexión a DAW](notation.es.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | Se usaron archivos y escaneos simulados. Faltan pruebas con escáner real y DAW. |
 
 <a id="area-arrangement"></a>
 ## Arreglos y generación
