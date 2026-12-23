@@ -1,5 +1,5 @@
 # SDK coverage plan / SDK対応範囲計画
-2026-12-23 - 9ad56aae4 - [Pitch batch history](../tools/audio_editing.md#pitch-history) - Windows x64 Python and Node preview, 4 exact undo and redo pairs after relocation. Direct version selection matched undo on all four. Device and LLM requests through host DSP are planned only. No DAW or listening evidence.
+2026-12-23 - 9ad56aae4 - [Pitch batch history](../tools/audio_editing.md#pitch-history) - Windows x64 Python and Node preview, 4 exact undo and redo pairs after relocation. Direct version selection matched undo on all four. [Natural breaks](../tools/audio_editing.md#natural-breaks) preserved across four voiced edits in two recordings. Device and LLM requests through host DSP are planned only. No DAW or listening evidence.
 2026-12-23 - bb0e21a01 - [Batch pitch revision](../tools/audio_editing.md#batch-span) - Windows x64 Python and Node preview, four two-span vocal edits, eight matches to independent spans. No DAW or listening evidence.
 2026-12-22 · 978ca487e · [OSTFP for host-selected IPA voices](../examples/sdk/offline-singing/voice-archive.md#en) Windows x64, two voices, verified stored and resynthesized C# PCM. No DAW or real-time test.
 
