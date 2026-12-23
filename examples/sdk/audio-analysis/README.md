@@ -4,6 +4,8 @@
 
 [External analysis plan / 外部解析の設計案 / Plan de análisis externo / 外部分析计划](external-analysis.md)
 
+[Upper-band peaks / 高域ピーク / Picos de alta frecuencia / 高频峰值](noise-peaks.md)
+
 [Noise correlation / 雑音の相関 / Correlación del ruido / 噪声相关性](noise-covariance.md)
 
 [Noise and upper partials / 相関雑音と高次倍音 / Ruido y parciales / 相关噪声与高次谐波](noise-shapes.md)

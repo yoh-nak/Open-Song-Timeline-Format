@@ -34,7 +34,13 @@ def fit(samples):
 def correct(samples,initial):
     if not initial:
         return None
-    model = fit(samples)
+    return correct_model(samples,initial,fit(samples))
+
+
+def correct_model(samples,initial,model):
+    """Apply the same residual correction to an explicitly supplied noise fit."""
+    if not initial:
+        return None
     n = LONG-math.ceil(RATE/MIN_HZ)-1
     power = rms(samples[:n])**2
     if not power:

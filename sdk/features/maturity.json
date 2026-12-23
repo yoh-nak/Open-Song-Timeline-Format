@@ -2357,19 +2357,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Using adjacent-sample covariance, 585 of 648 synthetic windows fell within 25 cents. This measures pitch estimation only. Recorded noise remains."
+      "Within 25 cents in 585/648 synthetic windows. A separate upper-partial study reached 288/324. No audio edits. [Upper-band peaks](../../examples/sdk/audio-analysis/noise-peaks.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "隣接サンプルの雑音の相関を考慮すると、合成音648窓中585窓で推定誤差が25セント以内。補正するのは推定値で、録音の雑音は残ります。"
+      "合成音648窓中585窓が25セント以内。別の高域ピーク試験では解析用コピーで周期を再推定し324窓中288窓が許容内。原音は編集しません。 [高域ピーク](../../examples/sdk/audio-analysis/noise-peaks.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "La covarianza entre muestras vecinas dio un error máximo de 25 cents en 585 de 648 ventanas sintéticas. Solo corrige la estimación. El ruido permanece."
+      "Dentro de 25 cents en 585/648 ventanas sintéticas. Otra prueba con parciales altos dio 288/324. Sin edición. [Picos de alta frecuencia](../../examples/sdk/audio-analysis/noise-peaks.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "考虑相邻采样的噪声协方差后，648 个合成窗口中有 585 个音高误差在 25 音分以内。仅修正估计值，原录音仍有噪声。"
+      "合成音648窗中585窗在25音分以内。另测高频峰值，在分析副本中重新估计周期后324窗中288窗达标。未编辑原音。 [高频峰值](../../examples/sdk/audio-analysis/noise-peaks.md)"
     ]
   },
   "noise-reduction": {
