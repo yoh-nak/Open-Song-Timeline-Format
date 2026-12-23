@@ -11,13 +11,15 @@
 <a id="status"></a>
 ## Status overview
 
+◎ covers only a published SDK commitment or a versioned ABI checked against an older consumer or frozen implementation. ◆ records comparison with SDK 1.1.27 on the stated cases. Neither predicts field reliability. R marks a failing regression check.
+
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **42** · ◐ Limited support **12** · P Preview **26** · △ Experimental **31** · E Reference example **45**
+**Implementation**  ◎ Stable contract **5** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **27** · P Preview **30** · △ Experimental **32** · E Reference example **52**
 
 **Plans and gaps**  ◇ Planned **4** · × Unsupported **1** ([Instrument stems](#scope-stems))
 
-**Evidence and guarantees**  ? Unverified **15** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Complete song from a text prompt](#scope-gen-full-song) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Extract lyrics from singing](#scope-singing-transcription) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
+**Evidence and guarantees**  R Failing check **1** ([Duplicate Manifest binding diagnostic](#scope-manifest-duplicate-diagnostic)) · ? Unverified **15** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Complete song from a text prompt](#scope-gen-full-song) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Extract lyrics from singing](#scope-singing-transcription) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
 **Responsibility and scope**  H Host responsibility **5** · — Out of scope **2** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax))
 
@@ -47,7 +49,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 
 [Piano roll and MIDI editing](#area-midi-editing) · [Rhythm quantization](#scope-quantize)
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **△** Experimental · **E** Reference example · **◇** Planned · **H** Host responsibility
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **◆** Compared with 1.1.27 · **◐** Limited support · **P** Preview · **△** Experimental · **E** Reference example · **◇** Planned · **H** Host responsibility
 
 **DAW / PLG / EXT**　**✓** Tested · **●** Wired · **D** Dev build · **T** Test host · **O** OS output · **A** Component · **E** Example only · **F** File only · **H** Host work · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
 
@@ -55,14 +57,14 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Open and save OSTFP](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#ostfp) | ? | — | ? | **SDK**　Read scores and assets and save supported edits.<br>**Host**　File picker and autosave |
-| [Transport and loops (frame control)](#scope-transport-frame-control) | **◎** | A | ? | — | ? | **SDK**　Python plans play, stop, seek and loop blocks.<br>**Host**　Audio device clock and instrument/DSP restoration |
+| [Open and save OSTFP](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#ostfp) | ? | — | ? | **SDK**　Open supported scores and packages, retain original bytes and package a score.<br>**Host**　File picker and autosave |
+| [Transport and loops (frame control)](#scope-transport-frame-control) | **◐** | A | ? | — | ? | **SDK**　Python plans play, stop, seek and loop blocks.<br>**Host**　Audio device clock and instrument/DSP restoration |
 | [Multitrack audio recording](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | H | **SDK**　The WASAPI example tests output. No multitrack input path verified.<br>**Host**　Device input, arming, monitoring and disk streaming |
 | [Live MIDI recording](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　Reads events already stored in Core. No live capture verified.<br>**Host**　MIDI ports, timestamps and latency compensation |
 | [MIDI file exchange](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python SMF 1 example for monophonic vocal parts.<br>**Host**　General polyphonic import and track mapping |
-| [Tempo and meter maps](#scope-core-tempo-meter-map) | **◎** | A | ? | — | ? | **SDK**　Read the full authored Core map and convert Source Tick and audio-frame positions.<br>**Host**　Metronome, external clock and device playback |
-| [Audio clip editing (crop and move)](#scope-native-audio-region-edit) | **◎** | A | ? | — | ? | **SDK**　Stage source crops and timeline moves in device-free OSTFP. Preserve the original WAV.<br>**Host**　Waveform view, crossfade editing, commit and Undo |
-| [Take comping (selection per Visit)](#scope-audio-visit-comp-selection) | **◎** | A | ? | — | ? | **SDK**　Stage an existing Comp, silence or the saved default for one repeat. Preserve other Visits and media.<br>**Host**　Recording lanes, audition and building a new Comp |
+| [Tempo and meter maps](#scope-core-tempo-meter-map) | **◐** | A | ? | — | ? | **SDK**　Read the full authored Core map and convert Source Tick and audio-frame positions.<br>**Host**　Metronome, external clock and device playback |
+| [Audio clip editing (crop and move)](#scope-native-audio-region-edit) | **◐** | A | ? | — | ? | **SDK**　Stage source crops and timeline moves in device-free OSTFP. Preserve the original WAV.<br>**Host**　Waveform view, crossfade editing, commit and Undo |
+| [Take comping (selection per Visit)](#scope-audio-visit-comp-selection) | **◐** | A | ? | — | ? | **SDK**　Stage an existing Comp, silence or the saved default for one repeat. Preserve other Visits and media.<br>**Host**　Recording lanes, audition and building a new Comp |
 | [Time stretching and warp](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　Window analysis is experimental. Warp rendering is planned.<br>**Host**　Warp markers and time-stretch engine |
 | [Offline mono pitch shift](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　Render mono PCM16 through the pitch ABI.<br>**Host**　Select intervals and supply pitch data |
 | [Undo and redo](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　SQLite example restores arrangement history across restarts.<br>**Host**　Unified history across all editors |
@@ -70,15 +72,15 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 | [Sampler and drum pads](#scope-native-package) | **H** | H | ? | — | H | **SDK**　Package assets can be read. No general sampler verified.<br>**Host**　Key zones, velocity layers and voice allocation |
 | [Channel mixer](#scope-dsp) | **P** | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | **SDK**　Apply gain and smooth changes in audio blocks.<br>**Host**　Track summing, pan law, solo and mute |
 | [Buses, sends and sidechains](#scope-dynamics) | **P** | [✓](../../docs/SDK_ADOPTION.md#measure-the-projected-clap-route-in-two-daws) | [✓](../../docs/SDK_ADOPTION.md#measure-the-projected-clap-route-in-two-daws) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | **SDK**　Serial DSP accepts a separate detector signal for compression.<br>**Host**　Build the bus graph, returns and delay compensation |
-| [Serial insert effects](#scope-serial) | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#dsp) | ? | — | ? | **SDK**　Stable for offline Portable DSP 1.0.0 mono and stereo chains from reset.<br>**Host**　Choose the chain and supply buffers |
-| [Parameter automation](#scope-param-points) | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | [✓](#scope-param-points) | **SDK**　Edit step automation points at source ticks in OSTFP.<br>**Host**　Record gestures, interpolate and schedule playback |
+| [Serial insert effects](#scope-serial) | **◆** | [D](../../docs/STUDIO_INTEGRATION.md#dsp) | ? | — | ? | **SDK**　Compared offline mono and stereo Portable DSP 1.0.0 chains from reset.<br>**Host**　Choose the chain and supply buffers |
+| [Parameter automation](#scope-param-points) | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | [✓](#scope-param-points) | **SDK**　Edit step automation points at source ticks in OSTFP.<br>**Host**　Record gestures, interpolate and schedule playback |
 | [Third-party plug-ins](#scope-tools-runtime) | **△** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](compatibility.md#hosts) | — | [◐](#scope-param-list) | **SDK**　Reference hosts cover selected VST3, CLAP and AUv3 configurations.<br>**Host**　Scan, isolate and qualify each plug-in |
 | [Loudness and spectrum metering](#scope-meters) | **P** | A | A | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | **SDK**　C++17 meters analyze the supplied samples.<br>**Host**　Choose tap points and draw meters |
 | [Track freeze](../reference/python/archive.md#stage_draft_track_freeze) | **△** | A | ? | — | ? | **SDK**　Draft API packages a verified render and preserves the source.<br>**Host**　Render the track and switch playback sources |
 | [Mixdown and WAV export](compatibility.md#formats) | **E** | E | ? | — | ? | **SDK**　Serial DSP produces PCM. WAV writing is shown in offline examples.<br>**Host**　Render all tracks, mix buses, handle tails and encode |
 | [Stem export](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　Node and C# example exchanges two synthesized vocal stems.<br>**Host**　Select and batch-render arbitrary tracks or buses |
 | [Network collaboration](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　Approve a WAV edit, send it over mutual TLS and export the saved project.<br>**Host**　Enrollment, certificate issuance and revocation, and cross-device trust policy belong to the host. |
-| [Project note exchange](#scope-exchange-dawproject) | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | **SDK**　Experimental Core interchange with DAWproject and four vocal formats. Lyrics and velocity support differ.<br>**Host**　Review losses and test in the destination editor |
+| [Project note exchange](#scope-exchange-dawproject) | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | **SDK**　Experimental Core interchange with DAWproject and four vocal formats. Lyrics and velocity support differ.<br>**Host**　Review losses and test in the destination editor |
 | [Vocal arrangement and recall](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　Two-voice IPA example with selective resynthesis and verified stored WAVs.<br>**Host**　Manage cast, fonts and playback policy |
 
 <a id="details"></a>
@@ -93,7 +95,7 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 
 **Maturity**
 
-**◎** Stable contract · **◐** Limited support · **P** Preview · **C** Release candidate · **△** Experimental · **E** Reference example · **◇** Planned · **×** Unsupported · **?** Unverified · **!** No guarantee · **H** Host responsibility · **—** Out of scope
+**◎** Stable contract · **◆** Compared with 1.1.27 · **R** Failing check · **◐** Limited support · **P** Preview · **C** Release candidate · **△** Experimental · **E** Reference example · **◇** Planned · **×** Unsupported · **?** Unverified · **!** No guarantee · **H** Host responsibility · **—** Out of scope
 
 **Integration**　DAW · PLG = Plug-in · EXT = External device
 
@@ -114,7 +116,7 @@ Linked symbols open the supporting evidence.
 
 [◇ Device and LLM conversion requests via a host · planned only](../../examples/sdk/external-conversion.md#plan)
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **?** Unverified
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **△** Experimental · **E** Reference example · **?** Unverified
 
 **DAW / PLG / EXT**　**D** Dev build · **F** File only · **?** Unknown · **◇** Planned · **—** Not applicable
 
@@ -122,25 +124,25 @@ Linked symbols open the supporting evidence.
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [DAWproject note exchange](conversion.md#dawproject)<a id="scope-exchange-dawproject"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python, constant tempo and 4/4, one full clip per track. Rechecked 24 notes and velocities. Both XML files passed XSD checks. |
-| [MusicXML interchange](conversion.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. |
-| [MusicXML 4.0 · import](conversion.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. |
-| [Compressed MXL interchange](conversion.md#musicxml-io)<a id="scope-mxl"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks. |
-| [MusicXML 4.0 · Python CLI export](../../examples/sdk/musicxml-playback/export.md#export)<a id="scope-xml-export"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Develop CLI. 1–8 aligned parts, 1–2 voices each. Reopens and compares tempo, meters, notes, ties, rests and lyrics before creating a new file. Version 1 report. |
-| [Score recognition · PDF / PNG → OSTF](conversion.md#recognition)<a id="scope-recognition"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Reviewed PDF/PNG fixtures only. Reopens the Core candidate to check note IDs, pitches and timing before accepting approval. |
-| [Score PDF export · OSTF → PDF](conversion.md#pdf-export)<a id="scope-pdf-export"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI, ReportLab 4.4.9. A4 treble melody, 3/4 or 4/4, 1–64 bars. Checks page count, cross-reference offset and file ending. |
+| [DAWproject note exchange](conversion.md#dawproject)<a id="scope-exchange-dawproject"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python, constant tempo and 4/4, one full clip per track. Rechecked 24 notes and velocities. Both XML files passed XSD checks. |
+| [MusicXML interchange](conversion.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. |
+| [MusicXML 4.0 · import](conversion.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. [SDK 1.0 · musicxml-opening-tempo / musicxml-repeat](../../docs/releases/SDK-1.1.27.md) · [Check](../python/tests/test_bytes.py) |
+| [Compressed MXL interchange](conversion.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks. |
+| [MusicXML 4.0 · Python CLI export](../../examples/sdk/musicxml-playback/export.md#export)<a id="scope-xml-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Develop CLI. 1–8 aligned parts, 1–2 voices each. Reopens and compares tempo, meters, notes, ties, rests and lyrics before creating a new file. Version 1 report. |
+| [Score recognition · PDF / PNG → OSTF](conversion.md#recognition)<a id="scope-recognition"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Reviewed PDF/PNG fixtures only. Reopens the Core candidate to check note IDs, pitches and timing before accepting approval. |
+| [Score PDF export · OSTF → PDF](conversion.md#pdf-export)<a id="scope-pdf-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI, ReportLab 4.4.9. A4 treble melody, 3/4 or 4/4, 1–64 bars. Checks page count, cross-reference offset and file ending. |
 | [Scanner and DAW integration](conversion.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | Tests used supplied files and simulated scans. Physical scanners and DAW integration remain unverified. |
-| [Vocal project exchange · SVP](conversion.md#svp)<a id="scope-exchange-svp"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. |
-| [Vocal project exchange · VSQX](conversion.md#vsqx)<a id="scope-exchange-vsqx"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. Set the output language. |
-| [Vocal project exchange · VPR](conversion.md#vpr)<a id="scope-exchange-vpr"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. Empty names regenerated. |
-| [Vocal project exchange · USTX](conversion.md#ustx)<a id="scope-exchange-ustx"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. |
-| [VSQ / UST](../../examples/sdk/note-exchange.md#guide)<a id="scope-legacy-vocal-files"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Rechecks pitch, timing and lyrics. |
+| [Vocal project exchange · SVP](conversion.md#svp)<a id="scope-exchange-svp"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. |
+| [Vocal project exchange · VSQX](conversion.md#vsqx)<a id="scope-exchange-vsqx"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. Set the output language. |
+| [Vocal project exchange · VPR](conversion.md#vpr)<a id="scope-exchange-vpr"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. Empty names regenerated. |
+| [Vocal project exchange · USTX](conversion.md#ustx)<a id="scope-exchange-ustx"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. |
+| [VSQ / UST](../../examples/sdk/note-exchange.md#guide)<a id="scope-legacy-vocal-files"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Rechecks pitch, timing and lyrics. |
 | [Playback in vocal editors](../../examples/sdk/note-exchange.md#guide)<a id="scope-vocal-editor-check"></a> | **?** | ? | ? | — | ? | The conversion checks compare note data. Opening the files and singing in the destination products remain untested. |
 
 <a id="area-files"></a>
 ## Scores and projects
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **?** Unverified · **!** No guarantee · **H** Host responsibility · **—** Out of scope
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **◆** Compared with 1.1.27 · **R** Failing check · **◐** Limited support · **E** Reference example · **?** Unverified · **!** No guarantee · **H** Host responsibility · **—** Out of scope
 
 **DAW / PLG / EXT**　**●** Wired · **D** Dev build · **A** Component · **H** Host work · **?** Unknown · **—** Not applicable
 
@@ -148,27 +150,28 @@ Linked symbols open the supporting evidence.
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Score and project I/O](../SCOPE.json)<a id="scope-score-io"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#ostfp) | ? | — | ? | TypeScript and Python. Stability covers only the nine SDK 1.0 contracts. |
-| [Package C · preflight](../FEATURES.tsv)<a id="scope-native-package"></a> | **◎** | A | ? | — | ? | ABI 1 verifies the archive, checks supplied assets and returns a verified score overview. |
-| [Package C · extended report](../SCOPE.json)<a id="scope-package-report"></a> | **◎** | A | ? | — | ? | ABI 1 reports operation gates, verified external assets and saved retained-audio references when resolved. Playback requires its own checks. |
-| [OSTFP reader · C++](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **◎** | A | ? | — | ? | C++17 read-only source contract for supported ZIP32 edition pairs and ASCII paths. |
-| [Rust · OSTFP reader](../rust/README.md)<a id="scope-rust"></a> | **◎** | A | ? | — | ? | Read-only source contract for ZIP32 packages with supported version pairs and ASCII paths. |
-| [Rust · binary compatibility via Package C](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **◎** | A | ? | — | ? | Windows x64 OSTFP preflight with a compatible Package C ABI 1 DLL. The executable can remain fixed across DLL changes. |
+| [Score and project I/O](../SCOPE.json)<a id="scope-score-io"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#ostfp) | ? | — | ? | TypeScript and Python open supported Core and OSTFP inputs, preserve original bytes and package a score. See the separate duplicate-binding check below. [SDK 1.0 · project-byte-preservation](../../docs/releases/SDK-1.1.27.md) · [Check](../python/tests/test_bytes.py) |
+| [Duplicate Manifest binding diagnostic](../python/tests/test_bytes.py)<a id="scope-manifest-duplicate-diagnostic"></a> | **R** | A | ? | — | ? | Both SDKs rejected the duplicate. The diagnostic differed from the assertion in one Python and one [TypeScript test](../typescript/tests/bytes.test.mjs). |
+| [Package C · preflight](../FEATURES.tsv)<a id="scope-native-package"></a> | **◐** | A | ? | — | ? | ABI 1 verifies the archive, checks supplied assets and returns a verified score overview. |
+| [Package C · extended report](../SCOPE.json)<a id="scope-package-report"></a> | **◐** | A | ? | — | ? | ABI 1 reports operation gates, verified external assets and saved retained-audio references when resolved. Playback requires its own checks. |
+| [OSTFP reader · C++](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **◐** | A | ? | — | ? | C++17 read-only source contract for supported ZIP32 edition pairs and ASCII paths. |
+| [Rust · OSTFP reader](../rust/README.md)<a id="scope-rust"></a> | **◐** | A | ? | — | ? | Read-only source contract for ZIP32 packages with supported version pairs and ASCII paths. |
+| [Rust · binary compatibility via Package C](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **E** | A | ? | — | ? | Windows x64 OSTFP preflight with a compatible Package C ABI 1 DLL. The executable can remain fixed across DLL changes. |
 | [Rust crate · compiler ABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **!** | — | — | — | ? | Rust 1.85.1 and 1.86.0 reject each other's .rlib metadata. Rebuild Rust crates together or use the tested DLL C ABI. |
-| [Rust-built library · replaceable Score reader](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **◎** | A | ? | — | ? | Stable C ABI v1 for standalone Core score titles. The independent C client verified the frozen producer and Rust 1.85.1 and 1.86.0 builds on Windows x64 / Linux x64 / macOS arm64. |
-| [OSTF Lite](../reference/README.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#score) | ? | — | ? | Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving. |
-| [Lite note windows](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **◎** | A | ? | — | ? | TypeScript, JavaScript and Python return full note gates overlapping a half-open Lite 1.0.0 Source Tick window. |
-| [Plug-in state in OSTFP](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **◎** | A | A | — | ? | Replace and reopen one exclusively bound local VST3, CLAP or AU state. |
-| [Restore preflight](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **◎** | A | A | — | ? | Checks archive, device, renderer and state. Returns blocked or requires-check with findings. |
+| [Rust-built library · replaceable Score reader](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **◎** | A | ? | — | ? | Stable C ABI v1 for standalone Core score titles. The independent C client verified the frozen producer and Rust 1.85.1 and 1.86.0 builds on Windows x64 / Linux x64 / macOS arm64. [Rust · Score C ABI v1](../rust/score-c-abi/README.md) · [Check](../rust/score-c-abi/check_toolchains.py) |
+| [OSTF Lite](../reference/README.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#score) | ? | — | ? | Lite 1.0 conversion to Core and bounded Core/OSTFP export in TypeScript, JavaScript and Python. Review reported omissions before saving. [SDK 1.0 · bounded-lite-conversion](../../docs/releases/SDK-1.1.27.md) · [Check](../typescript/tests/bytes.test.mjs) |
+| [Lite note windows](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **◆** | A | ? | — | ? | TypeScript, JavaScript and Python return full note gates overlapping a half-open Lite 1.0.0 Source Tick window. |
+| [Plug-in state in OSTFP](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **◆** | A | A | — | ? | Replace and reopen one exclusively bound local VST3, CLAP or AU state. |
+| [Restore preflight](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **◆** | A | A | — | ? | Checks archive, device, renderer and state. Returns blocked or requires-check with findings. |
 | [Applying plug-in state](../SCOPE.json)<a id="scope-restore-host"></a> | **H** | H | H | — | H | The host loads the plug-in, applies state and checks readback or playback. Preflight alone cannot confirm success. |
-| [PCM audit](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **◎** | A | ? | — | ? | TypeScript, JavaScript and Python verify the saved report, complete resource identities and package or external resource origins. |
+| [PCM audit](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **◆** | A | ? | — | ? | TypeScript, JavaScript and Python verify the saved report, complete resource identities and package or external resource origins. |
 | [PCM audit · perceived quality](../SCOPE.json)<a id="scope-pcm-quality"></a> | **—** | — | — | — | — | The saved evidence check does not rate the sound or recompute the PCM. |
 | [External MIDI input](maturity.md#daw)<a id="scope-midi-device"></a> | **?** | H | ? | ? | ? | File exchange and injected note events do not verify MIDI ports, device timestamps or live capture. |
 
 <a id="area-midi-editing"></a>
 ## Piano roll and MIDI editing
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **◐** Limited support · **P** Preview · **E** Reference example · **◇** Planned
+[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **E** Reference example · **◇** Planned
 
 **DAW / PLG / EXT**　**●** Wired · **T** Test host · **A** Component · **E** Example only · **?** Unknown · **◇** Planned · **—** Not applicable
 
@@ -176,8 +179,8 @@ Linked symbols open the supporting evidence.
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Note velocity editing](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#compare-score-edits) | SDK 1.x Python and TypeScript, revision 1. For direct notes in one clip, check selection and prior values, then apply attack velocities 1–127 together. Preserve unchanged score bytes. |
-| [Note splitting](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | SDK 1.x Python and TypeScript, revision 1. Split direct notes in one clip within their original intervals. Keep pitch, enabled state and the first ID. The host assigns later IDs. |
+| [Note velocity editing](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#compare-score-edits) | SDK 1.x Python and TypeScript, revision 1. For direct notes in one clip, check selection and prior values, then apply attack velocities 1–127 together. Preserve unchanged score bytes. |
+| [Note splitting](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | SDK 1.x Python and TypeScript, revision 1. Split direct notes in one clip within their original intervals. Keep pitch, enabled state and the first ID. The host assigns later IDs. |
 | [Piano roll note ranges](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | ? | Python reads pitches and original gates for overlapping Core 6 notes. |
 | [Note placement in an empty clip](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | ? | Python stages nonoverlapping notes in one empty enabled melodic clip. |
 | [Control Change (CC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. |
@@ -191,7 +194,7 @@ Linked symbols open the supporting evidence.
 <a id="area-notation"></a>
 ## Notation and editing
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **E** Reference example · **?** Unverified
+[Symbol key](#legend) · **Status**　**◆** Compared with 1.1.27 · **P** Preview · **E** Reference example · **?** Unverified
 
 **DAW / PLG / EXT**　**A** Component · **E** Example only · **?** Unknown · **—** Not applicable
 
@@ -200,8 +203,8 @@ Linked symbols open the supporting evidence.
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Score layout](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | Coordinates for one staff and measure. No full engraving guarantee. |
-| [Single-voice notation](../../examples/sdk/notation-melody/stable.md#melody)<a id="scope-melody"></a> | **◎** | A | ? | — | ? | TypeScript and Python, 4/4, PPQ 480, eighth grid, 1–64 bars. Create, replace and reopen including rests and ties. 159 Windows x64 cases. |
-| [Extended notation](../../examples/sdk/notation-melody/voices.md#voices)<a id="scope-notation-options"></a> | **◎** | A | ? | — | ? | One staff, up to two voices and eight notes per chord. Meter changes, pickups, dotted rhythm, triplets and quintuplets. TypeScript and Python, Windows x64, 72 cases. |
+| [Single-voice notation](../../examples/sdk/notation-melody/stable.md#melody)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript and Python, 4/4, PPQ 480, eighth grid, 1–64 bars. Create, replace and reopen including rests and ties. 159 Windows x64 cases. |
+| [Extended notation](../../examples/sdk/notation-melody/voices.md#voices)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | One staff, up to two voices and eight notes per chord. Meter changes, pickups, dotted rhythm, triplets and quintuplets. TypeScript and Python, Windows x64, 72 cases. |
 | [Piano staff, beam and rest editing](../../examples/sdk/notation-melody/staff.md#staff)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | Python example. Adjacent rests, pickup, short final bar, cross-staff beams and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop |
 | [Grouped meter](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **P** | A | ? | — | ? | Python and JavaScript calculate group spans. Tested in Windows command-line clients. |
 | [Multi-measure rests](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **P** | A | ? | — | ? | Grouped display and editing. Reveal or split by Performance Tick with fixed visits in one part. |
@@ -275,7 +278,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 <a id="area-generation-review"></a>
 ## Review, audition and adoption
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **△** Experimental · **E** Reference example · **?** Unverified · **H** Host responsibility
+[Symbol key](#legend) · **Status**　**◆** Compared with 1.1.27 · **△** Experimental · **E** Reference example · **?** Unverified · **H** Host responsibility
 
 **DAW / PLG / EXT**　**A** Component · **E** Example only · **H** Host work · **?** Unknown · **—** Not applicable
 
@@ -287,7 +290,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 | [Audition a generated passage](../../examples/sdk/preview-generated-phrase.py)<a id="scope-gen-audition"></a> | **E** | E | ? | — | ? | Turn reviewed notes into a separate DSP program for playback. Rendering and mixing the final audio require additional steps. |
 | [Complete song from a text prompt](../../examples/sdk/compose-offline.py)<a id="scope-gen-full-song"></a> | **?** | ? | ? | ? | ? | The four-bar example starts with a prepared score. No verified path turns a genre or mood prompt alone into a complete recording with vocals and a final mix. |
 | [Compare an earlier take](../../examples/sdk/scoped-generation/README.md#recall)<a id="scope-gen-recall"></a> | **E** | E | ? | — | ? | Compare a bass-only revision with the later melody and bass revision. The saved session keeps both rounds. Comparison leaves the score untouched. |
-| [Generation candidate diagnostics](../../examples/sdk/generation-validation/README.md#validation)<a id="scope-validation"></a> | **◎** | A | ? | — | ? | Python and TypeScript preserve the order, severity and evidence references of seven diagnostics on inspected candidates. |
+| [Generation candidate diagnostics](../../examples/sdk/generation-validation/README.md#validation)<a id="scope-validation"></a> | **◆** | A | ? | — | ? | Python and TypeScript preserve the order, severity and evidence references of seven diagnostics on inspected candidates. |
 | [Candidate adoption](../../examples/sdk/generation-validation/README.md#validation)<a id="scope-adoption"></a> | **H** | H | H | — | H | The host decides whether to apply a candidate after reviewing diagnostics. |
 | [Live AI and DAW connection](score.md#arrangement)<a id="scope-arrangement-verification"></a> | **?** | ? | ? | — | ? | Local tests do not establish live provider or DAW behavior. |
 | [Accompaniment in a DAW](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | ? | No DAW playback or listening evaluation for the generated groove. |
@@ -295,7 +298,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 <a id="area-transport"></a>
 ## Playback, tempo and meter
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **H** Host responsibility
+[Symbol key](#legend) · **Status**　**◐** Limited support · **H** Host responsibility
 
 **DAW / PLG / EXT**　**A** Component · **H** Host work · **?** Unknown · **—** Not applicable
 
@@ -303,14 +306,14 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Play, stop, seek and loop (frame control)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | ? | Python plans the playback frame spans, trailing silence and next position. Exact loop wraps give the same frame sequence across block partitions. |
+| [Play, stop, seek and loop (frame control)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◐** | A | ? | — | ? | Python plans the playback frame spans, trailing silence and next position. Exact loop wraps give the same frame sequence across block partitions. |
 | [Device playback and seek restoration](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | The host drives the audio device and restores voices, MIDI state and DSP state after a seek. |
-| [Core tempo and meter maps](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◎** | A | ? | — | ? | Python reads the complete authored Core 5.4.0 and 6.0.0 maps with exact step BPM, meter changes and optional beat groups. |
+| [Core tempo and meter maps](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | A | ? | — | ? | Python reads the complete authored Core 5.4.0 and 6.0.0 maps with exact step BPM, meter changes and optional beat groups. |
 
 <a id="area-sound"></a>
 ## Instruments and DSP
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **?** Unverified · **!** No guarantee
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **◆** Compared with 1.1.27 · **P** Preview · **?** Unverified · **!** No guarantee
 
 **DAW / PLG / EXT**　**✓** Tested · **D** Dev build · **T** Test host · **O** OS output · **A** Component · **H** Host work · **?** Unknown · **—** Not applicable
 
@@ -318,11 +321,11 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Keys · block synthesis](effects.md#keys)<a id="scope-keys"></a> | **◎** | A | A | [O](effects.md#keys) | ? | Keys 0.27.0 on Windows x64 covers C ABI 1, block rendering and KeysState 1 restore. |
+| [Keys · block synthesis](effects.md#keys)<a id="scope-keys"></a> | **◎** | A | A | [O](effects.md#keys) | ? | Keys 0.27.0 on Windows x64 covers C ABI 1, block rendering and KeysState 1 restore. [Keys 0.27.0 · C ABI 1](../instrument-dsp/c-api/STABILITY.md) · [Check](../instrument-dsp/c-api/verify_abi.py) |
 | [OSTF Synth · CLAP instrument](../instrument-dsp/plugin/CLAP.md)<a id="scope-instrument-clap"></a> | **P** | ? | [T](../instrument-dsp/FEATURES.tsv) | ? | ? | Windows x64, MIDI 1.0, 16 channels and 96 controls. A reference host checked automation and state recall. DAW use and hardware input remain unverified. |
 | [Keys · real-time deadlines](effects.md#keys)<a id="scope-keys-deadline"></a> | **!** | ? | ? | [O](effects.md#keys) | ? | Silent WASAPI trials saw two empty queues. A separate MMCSS Audio run saw none in 7,182 refills. Results depend on the host. |
 | [Sine synthesizer](../portable-dsp/FEATURES.tsv)<a id="scope-sine"></a> | **P** | [✓](../../docs/SDK_ADOPTION.md#translate-vst3-events-to-portable-dsp-voices) | [✓](../../docs/SDK_ADOPTION.md#translate-vst3-events-to-portable-dsp-voices) | ? | ? | C++17 single voices and voice pools. Windows tests cover software synthesis. |
-| [Offline serial DSP](../../examples/sdk/serial-dsp/stable.md#serial)<a id="scope-serial"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#dsp) | ? | — | ? | TypeScript and Python process Portable DSP 1.0.0 mono or stereo from reset. 50 cases each on SDK 1.1.27 and development builds, Windows x64. |
+| [Offline serial DSP](../../examples/sdk/serial-dsp/stable.md#serial)<a id="scope-serial"></a> | **◆** | [D](../../docs/STUDIO_INTEGRATION.md#dsp) | ? | — | ? | TypeScript and Python process Portable DSP 1.0.0 mono or stereo from reset. 50 cases each on SDK 1.1.27 and development builds, Windows x64. |
 | [Portable DSP · C ABI](../portable-dsp/FEATURES.tsv)<a id="scope-native-dsp"></a> | **P** | A | A | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | Optional C ABI 1 build. Query individual effect capabilities in the installed library. |
 | [DSP · real-time playback](../../examples/sdk/effects-host/FEATURES.tsv)<a id="scope-dsp-realtime"></a> | **!** | ? | ? | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | Windows WASAPI reference runs observed an empty output queue. Measure the target device and buffer size. |
 | [Portable DSP block processing](effects.md#dsp-status)<a id="scope-dsp"></a> | **P** | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | Query the installed library. Stereo C ABI examples cover planar packet splitting and stopped replay using retained PCM and events. DAW evidence covers the CLAP gain chain. |
@@ -336,7 +339,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 <a id="area-pitch"></a>
 ## Pitch and audio editing
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **△** Experimental · **◇** Planned · **?** Unverified
+[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **△** Experimental · **◇** Planned · **?** Unverified
 
 **DAW / PLG / EXT**　**A** Component · **E** Example only · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
 
@@ -350,8 +353,8 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 | [Pitch curve trim and extension](pitch.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python and Node matched 12 excerpt WAVs with explicit endpoint rounding and 48 mono extension WAVs. |
 | [Pitch audition](pitch.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | Muted browser playback and simulated responses tested. |
 | [Pitch listening assessment](pitch.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | No human listener ratings are recorded. |
-| [Audio clip crop and move](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◎** | A | ? | — | ? | Python, TypeScript and JavaScript stage bound native PCM WAV clips in device-free OSTFP 2.0.0. Windows reference save, reopen, PCM and Undo checks passed. |
-| [Audio Comp selection for one Visit](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◎** | A | ? | — | ? | Python, TypeScript and JavaScript choose an existing Comp, silence or the saved default for one finite Visit. Check bindings for the chosen output. |
+| [Audio clip crop and move](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | A | ? | — | ? | Python, TypeScript and JavaScript stage bound native PCM WAV clips in device-free OSTFP 2.0.0. Windows reference save, reopen, PCM and Undo checks passed. |
+| [Audio Comp selection for one Visit](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | A | ? | — | ? | Python, TypeScript and JavaScript choose an existing Comp, silence or the saved default for one finite Visit. Check bindings for the chosen output. |
 
 <a id="area-voice"></a>
 ## Singing
@@ -458,7 +461,7 @@ Negotiation selects a shared version and available operations. The host grants a
 
 [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats)
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **△** Experimental · **E** Reference example · **H** Host responsibility
+[Symbol key](#legend) · **Status**　**◆** Compared with 1.1.27 · **△** Experimental · **E** Reference example · **H** Host responsibility
 
 **DAW / PLG / EXT**　**●** Wired · **T** Test host · **A** Component · **E** Example only · **H** Host work · **?** Unknown · **—** Not applicable
 
@@ -466,8 +469,8 @@ Negotiation selects a shared version and available operations. The host grants a
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Tools negotiation · TypeScript / JS](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **◎** | A | ? | — | — | Highest common revision, eligible operations in tool order or null. [API](../typescript/README.md#tools-negotiation) |
-| [Tools negotiation · Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **◎** | A | ? | — | — | Highest common revision, eligible operations in tool order or None. [API](../python/README.md#tools-negotiation) |
+| [Tools negotiation · TypeScript / JS](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **◆** | A | ? | — | — | Highest common revision, eligible operations in tool order or null. [API](../typescript/README.md#tools-negotiation) |
+| [Tools negotiation · Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **◆** | A | ? | — | — | Highest common revision, eligible operations in tool order or None. [API](../python/README.md#tools-negotiation) |
 | [Plug-in discovery and loading](../../examples/sdk/tools-editing/README.md#find-vst3-and-clap-in-selected-folders)<a id="scope-tools-runtime"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](compatibility.md#hosts) | — | — | The host scans selected folders for VST3 and CLAP on Windows and rechecks approved modules before loading. The DAW connection covers VST3 discovery and proposals. |
 | [Tool edit approval](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)<a id="scope-tools-approval"></a> | **H** | H | H | — | — | The host reviews and authorizes edits after negotiation. |
 | [Tool discovery and launch](../../examples/sdk/tools-editing/README.md#initialize-a-tool-over-draft-framed-stdio)<a id="scope-tool-start"></a> | **E** | E | ? | — | — | Scan descriptors in approved folders, resolve a saved reference and check local approval before starting a stdio session. |
@@ -477,7 +480,7 @@ Negotiation selects a shared version and available operations. The host grants a
 
 Editing Profile r1 lets a Tool propose changes to selected project data. The Core and OSTFP schemas stay unchanged. [Draft](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **E** Reference example
+[Symbol key](#legend) · **Status**　**◐** Limited support · **E** Reference example
 
 **DAW / PLG / EXT**　**●** Wired · **T** Test host · **E** Example only · **?** Unknown · **—** Not applicable
 
@@ -485,7 +488,7 @@ Editing Profile r1 lets a Tool propose changes to selected project data. The Cor
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Scale additions](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.x Python and TypeScript, revision 1. Read intersecting chords and scales in saved order. Add non-overlapping scales with fresh IDs inside one range. Studio receives additions only. |
+| [Scale additions](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.x Python and TypeScript, revision 1. Read intersecting chords and scales in saved order. Add non-overlapping scales with fresh IDs inside one range. Studio receives additions only. |
 | [Apply, save and undo score changes](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | JavaScript and Python hosts validate proposals, save and reopen Core or a score-only OSTFP, then restore the original bytes on undo. |
 | [MIDI audition and take adoption](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | — | The optional revision 1 example separates a MIDI audition request from adding and adopting a Core take. |
 
@@ -494,7 +497,7 @@ Editing Profile r1 lets a Tool propose changes to selected project data. The Cor
 
 Project Sync r1 tells Tools sharing an open project about committed changes. See [network collaboration](#area-network) for separate machines. [Draft](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **△** Experimental · **E** Reference example · **?** Unverified
+[Symbol key](#legend) · **Status**　**◐** Limited support · **△** Experimental · **E** Reference example · **?** Unverified
 
 **DAW / PLG / EXT**　**T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
 
@@ -502,7 +505,7 @@ Project Sync r1 tells Tools sharing an open project about committed changes. See
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Project Sync · change notifications](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.x Python and TypeScript in-process hosts let all subscribers poll the latest commit before saving. Windows x64 tests cover 24 delivery orders and competing writes. |
+| [Project Sync · change notifications](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.x Python and TypeScript in-process hosts let all subscribers poll the latest commit before saving. Windows x64 tests cover 24 delivery orders and competing writes. |
 | [Read permissions and background refresh](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | Refresh the authorized project view while preserving the current selection. A note editor can receive updated harmony without gaining broader access. |
 | [Undo and delayed notifications](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | Two test VST3 instances on Windows read the changed and undone views. Revision checks prevent applying an obsolete proposal. |
 | [Reopen and resolve conflicting saves](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | — | The SQLite example checks the stored revision and operation ID after reopening. A lost reply can be checked before retrying a save. |
@@ -513,7 +516,7 @@ Project Sync r1 tells Tools sharing an open project about committed changes. See
 
 Tool → host → plug-in. The host loads the plug-in, exposes permitted parameters and checks requests. Each row covers only the tested path. [Draft](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **△** Experimental · **E** Reference example
+[Symbol key](#legend) · **Status**　**◐** Limited support · **△** Experimental · **E** Reference example
 
 **DAW / PLG / EXT**　**T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
 
@@ -521,11 +524,11 @@ Tool → host → plug-in. The host loads the plug-in, exposes permitted paramet
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Read plug-in parameters](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.x reads Parameter Catalog revision 1 per instance. Windows x64 tests cover numbers, booleans, choices and all 16 access combinations in Python and TypeScript. |
+| [Read plug-in parameters](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.x reads Parameter Catalog revision 1 per instance. Windows x64 tests cover numbers, booleans, choices and all 16 access combinations in Python and TypeScript. |
 | [Live parameter changes](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | Change exposed VST3 and CLAP gain, read back the value and check audio and undo. CLAP examples also cover switches and choices. |
 | [Parameter change notifications](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | Refresh only the affected device catalog after CLAP value or metadata changes or a VST3 title change. |
-| [Block automation](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.x checks step and linear ramp proposals for a host-issued block. Windows x64 Python and TypeScript tests cover 900 boundary cases. VST3 and CLAP fixtures render offline steps. |
-| [Saved automation points](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | — | SDK 1.x inserts, replaces or removes numeric OSTFP device step points at Source Ticks. Windows x64 Python and TypeScript tests cover identical output, Project Sync and exact Undo. |
+| [Block automation](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.x checks step and linear ramp proposals for a host-issued block. Windows x64 Python and TypeScript tests cover 900 boundary cases. VST3 and CLAP fixtures render offline steps. |
+| [Saved automation points](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | — | SDK 1.x inserts, replaces or removes numeric OSTFP device step points at Source Ticks. Windows x64 Python and TypeScript tests cover identical output, Project Sync and exact Undo. |
 | [Independent plug-in instances](../../examples/sdk/tools-editing/README.md#clap-pair)<a id="scope-param-pair"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#clap-pair) | — | — | Target one of two CLAP instances and check that the other retains its values, audio and saved state. |
 | [Save and restore plug-in state](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)<a id="scope-param-state"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances) | — | — | Save VST3 and CLAP state in an OSTFP checkpoint and restore it in new instances. Preset browsing is a separate capability. |
 | [Global Mix batch edits](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)<a id="scope-param-mix"></a> | **E** | E | ? | — | — | Preview a batch, confirm, read back and undo as one transaction. The reference host requires adapters with exact state restoration. |

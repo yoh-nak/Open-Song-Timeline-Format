@@ -1,0 +1,32 @@
+{
+  "score-io": {
+    "contract": "SDK 1.0 · project-byte-preservation",
+    "source": "../../docs/releases/SDK-1.1.27.md",
+    "check": "../python/tests/test_bytes.py",
+    "scopeSha256": "ca99719965ab7cb32745c1b673e0a8ff66ccaacb55c77fd7aab09c6526c90e80"
+  },
+  "lite": {
+    "contract": "SDK 1.0 · bounded-lite-conversion",
+    "source": "../../docs/releases/SDK-1.1.27.md",
+    "check": "../typescript/tests/bytes.test.mjs",
+    "scopeSha256": "953b4e9cf29f871de95361e59be668f419627f380ab73f540e94b20617d04353"
+  },
+  "musicxml": {
+    "contract": "SDK 1.0 · musicxml-opening-tempo / musicxml-repeat",
+    "source": "../../docs/releases/SDK-1.1.27.md",
+    "check": "../python/tests/test_bytes.py",
+    "scopeSha256": "0f80a6737aa8dce2ffedae4cf562d0ab7b3216350908aecf83e272eb48c7694f"
+  },
+  "keys": {
+    "contract": "Keys 0.27.0 · C ABI 1",
+    "source": "../instrument-dsp/c-api/STABILITY.md",
+    "check": "../instrument-dsp/c-api/verify_abi.py",
+    "scopeSha256": "97d8b1df38798e62e5f11c36cff9786a35dd5557efaa938f75cb194b62930cb3"
+  },
+  "rust-score-c-abi": {
+    "contract": "Rust · Score C ABI v1",
+    "source": "../rust/score-c-abi/README.md",
+    "check": "../rust/score-c-abi/check_toolchains.py",
+    "scopeSha256": "2dda3196bbcb72dd02134e52cfdf22a5f53081514b83cb1b956c08b20c775cdb"
+  }
+}

@@ -172,6 +172,16 @@ class CatalogTests(unittest.TestCase):
             with patch.object(catalog, "MATURITY", path), self.assertRaises(ValueError):
                 dict(catalog.render(catalog.load_records(), "ja"))
 
+    def test_stable_requires_reviewed_scope(self):
+        rows = json.loads(catalog.MATURITY.read_text("utf8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "maturity.json"
+            for key in ("transport-frame-control", "lite"):
+                altered = dict(rows[key], level="stable", en=["Different scope", "All possible inputs."])
+                path.write_text(json.dumps({**rows, key: altered}), encoding="utf8")
+                with patch.object(catalog, "MATURITY", path), self.assertRaisesRegex(ValueError, "contract review"):
+                    dict(catalog.render(catalog.load_records(), "ja"))
+
     def test_separate_contracts_from_gaps(self):
         levels = [level for _, group in catalog.STATUS_GROUPS for level in group]
         self.assertCountEqual(levels, catalog.LEVELS.keys())

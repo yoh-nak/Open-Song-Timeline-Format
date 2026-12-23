@@ -1,5 +1,6 @@
 """Render the four catalog editions from one current record per feature."""
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -228,7 +229,10 @@ def tools_links(i, path=""):
 
 
 MATURITY = ROOT / BASE / "maturity.json"
+STABLE_CONTRACTS = ROOT / BASE / "stable-contracts.json"
 LEVELS = {
+    "compared": ("Compared with 1.1.27", "1.1.27と照合", "Comparado con 1.1.27", "已与 1.1.27 比对"),
+    "recheck": ("Failing check", "試験不一致", "Prueba fallida", "测试不一致"),
     "stable": ("Stable contract", "安定保証", "Contrato estable", "稳定保证"),
     "planned": ("Planned", "計画段階", "Previsto", "规划中"),
     "unverified": ("Unverified", "未検証", "Sin verificar", "未验证"),
@@ -264,11 +268,11 @@ GUIDE = {
 
 STATUS_GROUPS = (
     (("Implementation", "実装・提供状況", "Implementación", "实现与提供情况"),
-     ("stable", "scoped", "preview", "candidate", "experimental", "example")),
+     ("stable", "compared", "scoped", "preview", "candidate", "experimental", "example")),
     (("Plans and gaps", "計画・未対応", "Planes y carencias", "规划与缺口"),
      ("planned", "unavailable")),
     (("Evidence and guarantees", "検証・保証の制限", "Pruebas y garantías", "验证与保证限制"),
-     ("unverified", "unguaranteed")),
+     ("recheck", "unverified", "unguaranteed")),
     (("Responsibility and scope", "役割・仕様の境界", "Responsabilidad y alcance", "职责与范围"),
      ("host", "excluded")),
 )
@@ -281,7 +285,12 @@ def status_overview(rows, lang):
              "同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。",
              "Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.",
              "同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。")[i]
-    lines = [anchor("status"), "## " + title, "", intro, ""]
+    qualification = (
+        "◎ covers only a published SDK commitment or a versioned ABI checked against an older consumer or frozen implementation. ◆ records comparison with SDK 1.1.27 on the stated cases. Neither predicts field reliability. R marks a failing regression check.",
+        "◎は公開SDKで約束した範囲、または旧クライアントや固定した旧実装と照合した版付きABIに限定します。◆は記載の条件でSDK 1.1.27と比較した記録です。実運用の信頼性は別途確認が必要です。Rは回帰試験の不一致です。",
+        "◎ cubre compromisos publicados del SDK o una ABI versionada contrastada con un cliente anterior o implementación fija. ◆ indica comparación con SDK 1.1.27 en casos concretos. La fiabilidad en producción se evalúa aparte. R señala una prueba fallida.",
+        "◎ 仅限已发布的 SDK 承诺，或经过旧客户端或固定旧实现比对的版本化 ABI。◆ 表示所列条件下已与 SDK 1.1.27 比对。实际运行可靠性需单独验证。R 表示回归测试不一致。")[i]
+    lines = [anchor("status"), "## " + title, "", qualification, "", intro, ""]
     for group, levels in STATUS_GROUPS:
         entries = []
         for level in levels:
@@ -384,7 +393,7 @@ def daw_section(lang, features, header, rows, tools):
             raise ValueError(f"Use the dedicated editing table: {key}")
         if set(row) == {"evidence", *LANGS} and evidence in features:
             level, routes[key] = features[evidence]["level"], states[evidence]
-        elif set(row) == {"level", "routes", "evidence", *LANGS} and row["level"] in LEVELS:
+        elif set(row) == {"level", "routes", "evidence", *LANGS} and row["level"] in LEVELS and row["level"] != "stable":
             level, routes[key] = row["level"], row["routes"]
         else:
             raise ValueError(f"Invalid DAW maturity: {key}")
@@ -511,7 +520,7 @@ CONNECTION_GUIDE = {
 
 # One visible character per cell. Shared meanings keep the same mark across columns.
 LEVEL_MARKS = {
-    "stable": "◎", "scoped": "◐", "preview": "P", "candidate": "C",
+    "stable": "◎", "compared": "◆", "recheck": "R", "scoped": "◐", "preview": "P", "candidate": "C",
     "experimental": "△", "example": "E", "planned": "◇", "unavailable": "×",
     "unverified": "?", "unguaranteed": "!", "host": "H", "excluded": "—",
 }
@@ -583,7 +592,19 @@ def speech_links(i, path=""):
     return " · ".join(f"[{name}]({path}#scope-{key})" for name, key in zip(names, keys))
 
 
+def stable_evidence(key, row, contracts, i):
+    evidence = contracts.get(key, {})
+    encoded = json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    if (set(evidence) != {"contract", "source", "check", "scopeSha256"}
+            or not all(evidence.values()) or evidence["source"] == evidence["check"]
+            or hashlib.sha256(encoded).hexdigest() != evidence["scopeSha256"]):
+        raise ValueError(f"Separate stable scope and limitations: missing or changed contract review for {key}")
+    check = ("Check", "検証", "Prueba", "验证")[i]
+    return f" [{evidence['contract']}]({evidence['source']}) · [{check}]({evidence['check']})"
+
+
 def maturity_section(lang, home, ref, note):
+    contracts = json.loads(STABLE_CONTRACTS.read_text("utf8"), object_pairs_hook=unique)
     rows = json.loads(MATURITY.read_text("utf8"), object_pairs_hook=unique)
     title, header, *guide = GUIDE[lang]
     highlights = [{} for _ in DESTINATIONS]
@@ -634,12 +655,16 @@ def maturity_section(lang, home, ref, note):
                 r"\b(?:excluded|unsupported|unverified|out of scope|no guarantee|sin soporte|sin garantía|fuera de alcance)\b",
                 scope, re.I):
             raise ValueError(f"Separate stable scope and limitations: {key}/{lang}")
+        if row["level"] == "stable":
+            scope += stable_evidence(key, row, contracts, i)
         names.add(name)
         level = LEVEL_MARKS[row["level"]]
         used[row["area"]].add(row["level"])
         tool_states[row["area"]].add(tools[key][0])
         ref = anchor("scope-" + key)
         groups[row["area"]].append(f"| [{name}]({target}){ref} | **{level}** | {connections[key]} | {tools[key][1]} | {scope} |")
+    if contracts.keys() != {key for key, row in rows.items() if row["level"] == "stable"}:
+        raise ValueError("Stable contract register differs from maturity rows")
     for key, entries in groups.items():
         if not entries:
             raise ValueError(f"Empty maturity area: {key}")

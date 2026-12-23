@@ -11,13 +11,15 @@
 <a id="status"></a>
 ## 開発状況の一覧
 
+◎は公開SDKで約束した範囲、または旧クライアントや固定した旧実装と照合した版付きABIに限定します。◆は記載の条件でSDK 1.1.27と比較した記録です。実運用の信頼性は別途確認が必要です。Rは回帰試験の不一致です。
+
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **42** · ◐ 限定対応 **12** · P プレビュー **26** · △ 実験段階 **31** · E 参照例 **45**
+**実装・提供状況**  ◎ 安定保証 **5** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **27** · P プレビュー **30** · △ 実験段階 **32** · E 参照例 **52**
 
 **計画・未対応**  ◇ 計画段階 **4** · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
-**検証・保証の制限**  ? 未検証 **15** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [文章から1曲分の完成音源を生成](#scope-gen-full-song) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [歌声から歌詞を自動抽出](#scope-singing-transcription) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
+**検証・保証の制限**  R 試験不一致 **1** ([Manifestの重複指定の診断](#scope-manifest-duplicate-diagnostic)) · ? 未検証 **15** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [文章から1曲分の完成音源を生成](#scope-gen-full-song) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [歌声から歌詞を自動抽出](#scope-singing-transcription) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
 **役割・仕様の境界**  H ホスト担当 **5** · — 対象外 **2** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax))
 
@@ -47,7 +49,7 @@
 
 [ピアノロール・MIDI編集](#area-midi-editing) · [リズムのクオンタイズ](#scope-quantize)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **P** プレビュー · **△** 実験段階 · **E** 参照例 · **◇** 計画段階 · **H** ホスト担当
+[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **◆** 1.1.27と照合 · **◐** 限定対応 · **P** プレビュー · **△** 実験段階 · **E** 参照例 · **◇** 計画段階 · **H** ホスト担当
 
 **DAW / PLG / EXT**　**✓** 実測 · **●** 接続 · **D** 開発版 · **T** 試験ホスト · **O** OS出力 · **A** 部品あり · **E** 例のみ · **F** ファイル · **H** 要実装 · **?** 未確認 · **◇** 計画中 · **×** 非対応 · **—** 非該当
 
@@ -55,14 +57,14 @@
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [OSTFPの読込・保存](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) | ? | — | ? | **SDK**　スコアと素材を読み、対応する編集結果を保存。<br>**ホスト**　ファイル選択・自動保存 |
-| [再生・停止・ループ（フレーム制御）](#scope-transport-frame-control) | **◎** | A | ? | — | ? | **SDK**　Pythonで再生・停止・シーク・ループの読み出し区間を計算。<br>**ホスト**　実機の音声時計と音源・DSPの状態復元 |
+| [OSTFPの読込・保存](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) | ? | — | ? | **SDK**　対応するスコアとプロジェクトを開き、原本を保持してスコアをパッケージ化。<br>**ホスト**　ファイル選択・自動保存 |
+| [再生・停止・ループ（フレーム制御）](#scope-transport-frame-control) | **◐** | A | ? | — | ? | **SDK**　Pythonで再生・停止・シーク・ループの読み出し区間を計算。<br>**ホスト**　実機の音声時計と音源・DSPの状態復元 |
 | [マルチトラック録音](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | H | **SDK**　WASAPI例の検証は出力側。多入力録音の提供は未確認。<br>**ホスト**　入力機器、録音待機、モニター、ディスク書込 |
 | [MIDIリアルタイム録音](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　Coreに保存済みのイベントを参照。実機入力の収録は未確認。<br>**ホスト**　MIDIポート、時刻記録、遅延補正 |
 | [MIDIファイル交換](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python例で単音の歌声パートをSMF 1入出力。<br>**ホスト**　汎用の多音取込、トラック割当 |
-| [テンポ・拍子マップ](#scope-core-tempo-meter-map) | **◎** | A | ? | — | ? | **SDK**　Coreに保存した全テンポ点・拍子点を参照し、Source Tickと音声フレームを換算。<br>**ホスト**　メトロノーム、外部クロック、実機再生 |
-| [オーディオクリップ編集（トリミング・移動）](#scope-native-audio-region-edit) | **◎** | A | ? | — | ? | **SDK**　デバイスのないOSTFPで、元のWAVを保って素材範囲のトリミングと曲上の移動を候補化。<br>**ホスト**　波形表示、クロスフェード編集、確定とUndo |
-| [テイク選択・コンピング（反復ごとの選択）](#scope-audio-visit-comp-selection) | **◎** | A | ? | — | ? | **SDK**　反復の1回だけ既存Compまたは無音に変更し、解除で既定の選択に戻す。他の反復と素材は保持。<br>**ホスト**　テイク収録、聴き比べ、新しいCompの作成 |
+| [テンポ・拍子マップ](#scope-core-tempo-meter-map) | **◐** | A | ? | — | ? | **SDK**　Coreに保存した全テンポ点・拍子点を参照し、Source Tickと音声フレームを換算。<br>**ホスト**　メトロノーム、外部クロック、実機再生 |
+| [オーディオクリップ編集（トリミング・移動）](#scope-native-audio-region-edit) | **◐** | A | ? | — | ? | **SDK**　デバイスのないOSTFPで、元のWAVを保って素材範囲のトリミングと曲上の移動を候補化。<br>**ホスト**　波形表示、クロスフェード編集、確定とUndo |
+| [テイク選択・コンピング（反復ごとの選択）](#scope-audio-visit-comp-selection) | **◐** | A | ? | — | ? | **SDK**　反復の1回だけ既存Compまたは無音に変更し、解除で既定の選択に戻す。他の反復と素材は保持。<br>**ホスト**　テイク収録、聴き比べ、新しいCompの作成 |
 | [録音のタイムストレッチ・ワープ](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　解析区間の確認は試作段階。音声のワープ処理は計画段階です。<br>**ホスト**　ワープマーカー、伸縮エンジン |
 | [モノ音声のオフライン移調](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　音程処理ABIでモノPCM16をレンダリング。<br>**ホスト**　区間選択と音高データの準備 |
 | [取り消し・やり直し](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　SQLite例で再起動後も編曲案の履歴を復元。<br>**ホスト**　各エディターを横断する履歴管理 |
@@ -70,15 +72,15 @@
 | [サンプラー・ドラムパッド](#scope-native-package) | **H** | H | ? | — | H | **SDK**　パッケージ素材は取得可能。汎用サンプラーの提供は未確認。<br>**ホスト**　鍵域、強弱別の音色切替、発音管理 |
 | [チャンネルミキサー](#scope-dsp) | **P** | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | **SDK**　ブロック単位のゲイン処理と音量変化の平滑化。<br>**ホスト**　トラックの加算、パン則、ソロ・ミュート |
 | [バス・センド・サイドチェイン](#scope-dynamics) | **P** | [✓](../../docs/SDK_ADOPTION.md#measure-the-projected-clap-route-in-two-daws) | [✓](../../docs/SDK_ADOPTION.md#measure-the-projected-clap-route-in-two-daws) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | **SDK**　直列DSPのコンプレッサーに外部検出信号を入力可能。<br>**ホスト**　バス経路、リターン、遅延補正 |
-| [直列インサート処理](#scope-serial) | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#dsp) | ? | — | ? | **SDK**　Portable DSP 1.0.0の初期状態からのモノ・ステレオ直列処理をオフラインで保証。<br>**ホスト**　処理順の指定とバッファ供給 |
-| [パラメーターの自動制御](#scope-param-points) | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | [✓](#scope-param-points) | **SDK**　OSTFPの指定Tickでデバイスの段階的な制御点を編集。<br>**ホスト**　操作の記録、曲線補間、再生時の反映 |
+| [直列インサート処理](#scope-serial) | **◆** | [D](../../docs/STUDIO_INTEGRATION.ja.md#dsp) | ? | — | ? | **SDK**　Portable DSP 1.0.0の初期状態からのモノ・ステレオ直列処理をオフラインで照合。<br>**ホスト**　処理順の指定とバッファ供給 |
+| [パラメーターの自動制御](#scope-param-points) | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | [✓](#scope-param-points) | **SDK**　OSTFPの指定Tickでデバイスの段階的な制御点を編集。<br>**ホスト**　操作の記録、曲線補間、再生時の反映 |
 | [外部プラグイン利用](#scope-tools-runtime) | **△** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](compatibility.ja.md#hosts) | — | [◐](#scope-param-list) | **SDK**　参照ホストでVST3・CLAP・AUv3の一部構成を検証。<br>**ホスト**　スキャン、障害隔離、製品別の互換検証 |
 | [ラウドネス・周波数分析](#scope-meters) | **P** | A | A | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | **SDK**　C++17のメーターで入力サンプルを計測。<br>**ホスト**　計測位置の指定とメーター表示 |
 | [トラックのフリーズ](../reference/python/archive.md#stage_draft_track_freeze) | **△** | A | ? | — | ? | **SDK**　草案APIで検証済みの音声と元の素材を保存。<br>**ホスト**　トラックの音声生成、再生元の切替 |
 | [ミックスダウン・WAV書出](compatibility.ja.md#formats) | **E** | E | ? | — | ? | **SDK**　直列DSPでPCMを生成。WAV保存はオフライン例で確認。<br>**ホスト**　全トラックの描画、バス合成、残響末尾処理、符号化 |
 | [ステム書き出し](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　NodeとC#の例で合成歌声2パートを個別に受け渡し。<br>**ホスト**　任意のトラック・バス選択と一括書出 |
 | [ネットワークと共同制作](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　WAVの差し替え案を承認し、相互TLSで送信して確定済みのプロジェクトを書き出します。<br>**ホスト**　利用者登録、証明書の発行・失効、別端末間の信頼設定はホストが担当します。 |
-| [プロジェクト間の音符交換](#scope-exchange-dawproject) | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | **SDK**　CoreとDAWproject・歌声4形式を往復する試験例。歌詞とベロシティの扱いは形式ごとに異なります。<br>**ホスト**　欠落の確認、受け側製品での検証 |
+| [プロジェクト間の音符交換](#scope-exchange-dawproject) | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | **SDK**　CoreとDAWproject・歌声4形式を往復する試験例。歌詞とベロシティの扱いは形式ごとに異なります。<br>**ホスト**　欠落の確認、受け側製品での検証 |
 | [歌手の割当と歌声の再現](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　2声のIPA例で、声部別の再合成と検証済み保存WAVの再生を確認。<br>**ホスト**　配役、声フォント管理、再生方法の選択 |
 
 <a id="details"></a>
@@ -93,7 +95,7 @@
 
 **判定（成熟度）**
 
-**◎** 安定保証 · **◐** 限定対応 · **P** プレビュー · **C** 候補版 · **△** 実験段階 · **E** 参照例 · **◇** 計画段階 · **×** 未対応 · **?** 未検証 · **!** 保証なし · **H** ホスト担当 · **—** 対象外
+**◎** 安定保証 · **◆** 1.1.27と照合 · **R** 試験不一致 · **◐** 限定対応 · **P** プレビュー · **C** 候補版 · **△** 実験段階 · **E** 参照例 · **◇** 計画段階 · **×** 未対応 · **?** 未検証 · **!** 保証なし · **H** ホスト担当 · **—** 対象外
 
 **結合状況**　DAW · PLG = プラグイン · EXT = 外部デバイス
 
@@ -114,7 +116,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 [◇ 外部機器・LLMからホスト経由で変換を依頼する設計案（未実装）](../../examples/sdk/external-conversion.md#plan.ja)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **?** 未検証
+[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **P** プレビュー · **△** 実験段階 · **E** 参照例 · **?** 未検証
 
 **DAW / PLG / EXT**　**D** 開発版 · **F** ファイル · **?** 未確認 · **◇** 計画中 · **—** 非該当
 
@@ -122,25 +124,25 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [DAWproject相互変換](conversion.ja.md#dawproject)<a id="scope-exchange-dawproject"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python。固定4/4・一定テンポ、各トラックに全長1クリップ。24音の音高・発音区間・ベロシティを往復。両XMLのXSD適合を確認。 |
-| [MusicXML相互変換](conversion.ja.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 |
-| [MusicXML 4.0・部分取込](conversion.ja.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
-| [圧縮MXL相互変換](conversion.ja.md#musicxml-io)<a id="scope-mxl"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 |
-| [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/export.md#export.ja)<a id="scope-xml-export"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版CLI。小節がそろった1〜8パート、各1〜2声。保存前に再読込してテンポ・拍子・音符・タイ・休符・歌詞を照合。新規ファイルとバージョン1のレポートを出力します。 |
-| [楽譜認識 · PDF / PNG → OSTF](conversion.ja.md#recognition)<a id="scope-recognition"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 指定のPDF・PNGの確認済み認識結果からスコア候補を生成。音符ID・音高・発音区間を再読込で照合し、承認内容の一致を確認。 |
-| [楽譜PDF書出 · OSTF → PDF](conversion.ja.md#pdf-export)<a id="scope-pdf-export"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。 |
+| [DAWproject相互変換](conversion.ja.md#dawproject)<a id="scope-exchange-dawproject"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python。固定4/4・一定テンポ、各トラックに全長1クリップ。24音の音高・発音区間・ベロシティを往復。両XMLのXSD適合を確認。 |
+| [MusicXML相互変換](conversion.ja.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 |
+| [MusicXML 4.0・部分取込](conversion.ja.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 [SDK 1.0 · musicxml-opening-tempo / musicxml-repeat](../../docs/releases/SDK-1.1.27.md) · [検証](../python/tests/test_bytes.py) |
+| [圧縮MXL相互変換](conversion.ja.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 |
+| [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/export.md#export.ja)<a id="scope-xml-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版CLI。小節がそろった1〜8パート、各1〜2声。保存前に再読込してテンポ・拍子・音符・タイ・休符・歌詞を照合。新規ファイルとバージョン1のレポートを出力します。 |
+| [楽譜認識 · PDF / PNG → OSTF](conversion.ja.md#recognition)<a id="scope-recognition"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 指定のPDF・PNGの確認済み認識結果からスコア候補を生成。音符ID・音高・発音区間を再読込で照合し、承認内容の一致を確認。 |
+| [楽譜PDF書出 · OSTF → PDF](conversion.ja.md#pdf-export)<a id="scope-pdf-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。 |
 | [実機スキャン・DAW連携](conversion.ja.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | 付属ファイルと模擬スキャンで確認。実機スキャナーとDAWの接続は未検証です。 |
-| [歌声プロジェクト相互変換 · SVP](conversion.ja.md#svp)<a id="scope-exchange-svp"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。 |
-| [歌声プロジェクト相互変換 · VSQX](conversion.ja.md#vsqx)<a id="scope-exchange-vsqx"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。出力言語を指定。 |
-| [歌声プロジェクト相互変換 · VPR](conversion.ja.md#vpr)<a id="scope-exchange-vpr"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。空のトラック名は再生成。 |
-| [歌声プロジェクト相互変換 · USTX](conversion.ja.md#ustx)<a id="scope-exchange-ustx"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。 |
-| [VSQ / UST](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-legacy-vocal-files"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3、Shift_JISのかな歌詞。VSQは3声24音、USTは単声8音で音高・発音区間・歌詞を往復照合。 |
+| [歌声プロジェクト相互変換 · SVP](conversion.ja.md#svp)<a id="scope-exchange-svp"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。 |
+| [歌声プロジェクト相互変換 · VSQX](conversion.ja.md#vsqx)<a id="scope-exchange-vsqx"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。出力言語を指定。 |
+| [歌声プロジェクト相互変換 · VPR](conversion.ja.md#vpr)<a id="scope-exchange-vpr"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。空のトラック名は再生成。 |
+| [歌声プロジェクト相互変換 · USTX](conversion.ja.md#ustx)<a id="scope-exchange-ustx"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。 |
+| [VSQ / UST](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-legacy-vocal-files"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3、Shift_JISのかな歌詞。VSQは3声24音、USTは単声8音で音高・発音区間・歌詞を往復照合。 |
 | [歌声編集ソフトでの再生](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-vocal-editor-check"></a> | **?** | ? | ? | — | ? | 再読込で照合したのは音符データです。変換先の製品での読込と歌声合成は未検証です。 |
 
 <a id="area-files"></a>
 ## スコア・プロジェクト
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **?** 未検証 · **!** 保証なし · **H** ホスト担当 · **—** 対象外
+[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **◆** 1.1.27と照合 · **R** 試験不一致 · **◐** 限定対応 · **E** 参照例 · **?** 未検証 · **!** 保証なし · **H** ホスト担当 · **—** 対象外
 
 **DAW / PLG / EXT**　**●** 接続 · **D** 開発版 · **A** 部品あり · **H** 要実装 · **?** 未確認 · **—** 非該当
 
@@ -148,27 +150,28 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [スコア・プロジェクト入出力](../SCOPE.json)<a id="scope-score-io"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) | ? | — | ? | TypeScript・Python。安定保証はSDK 1.0で定めた9項目の範囲に限ります。 |
-| [Package C・読込前検査](../FEATURES.tsv)<a id="scope-native-package"></a> | **◎** | A | ? | — | ? | ABI 1で原本と指定素材を照合し、検証済みのスコア概要を取得できます。 |
-| [Package C・詳細レポート](../SCOPE.json)<a id="scope-package-report"></a> | **◎** | A | ? | — | ? | ABI 1で操作ごとの可否、照合済み外部素材、確認できた代替音声の参照を返します。実際の再生は別途確認します。 |
-| [OSTFP読込（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **◎** | A | ? | — | ? | C++17で対応する版の組合せのZIP32を検証し、スコアを読みます。ASCIIパスの読込専用ソース契約です。 |
-| [Rust・OSTFP読込](../rust/README.md)<a id="scope-rust"></a> | **◎** | A | ? | — | ? | 対応する版の組合せで、ASCIIパスのZIP32を読むソース互換性を保証します。 |
-| [Rust・バイナリ互換性（Package C経由）](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **◎** | A | ? | — | ? | Windows x64で、対応するPackage C ABI 1のDLLを差し替えても、同じRust実行ファイルでOSTFPの読込前確認ができます。 |
+| [スコア・プロジェクト入出力](../SCOPE.json)<a id="scope-score-io"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) | ? | — | ? | TypeScript・Pythonで対応版のCore・OSTFPを開き、原本を保持してスコアをパッケージ化する範囲です。重複指定の診断は別行で判定します。 [SDK 1.0 · project-byte-preservation](../../docs/releases/SDK-1.1.27.md) · [検証](../python/tests/test_bytes.py) |
+| [Manifestの重複指定の診断](../python/tests/test_bytes.py)<a id="scope-manifest-duplicate-diagnostic"></a> | **R** | A | ? | — | ? | 同じ素材の結合を二重に指定した入力は両言語とも拒否しました。エラー文が期待と異なり、Pythonと[TypeScript](../typescript/tests/bytes.test.mjs)で各1件失敗しました。 |
+| [Package C・読込前検査](../FEATURES.tsv)<a id="scope-native-package"></a> | **◐** | A | ? | — | ? | ABI 1で原本と指定素材を照合し、検証済みのスコア概要を取得できます。 |
+| [Package C・詳細レポート](../SCOPE.json)<a id="scope-package-report"></a> | **◐** | A | ? | — | ? | ABI 1で操作ごとの可否、照合済み外部素材、確認できた代替音声の参照を返します。実際の再生は別途確認します。 |
+| [OSTFP読込（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **◐** | A | ? | — | ? | C++17で対応する版の組合せのZIP32を検証し、スコアを読みます。ASCIIパスの読込専用ソース契約です。 |
+| [Rust・OSTFP読込](../rust/README.md)<a id="scope-rust"></a> | **◐** | A | ? | — | ? | 対応する版の組合せで、ASCIIパスのZIP32を読むソース互換性を確認しました。 |
+| [Rust・バイナリ互換性（Package C経由）](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **E** | A | ? | — | ? | Windows x64で、対応するPackage C ABI 1のDLLを差し替えても、同じRust実行ファイルでOSTFPの読込前確認ができます。 |
 | [Rustクレート・コンパイラーABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **!** | — | — | — | ? | Rust 1.85.1と1.86.0は相手の .rlib を拒否します。クレートを同じ版で再ビルドするか、検証済みのDLLのC ABIを使います。 |
-| [Rust製ライブラリ・差し替え可能なスコア読込](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **◎** | A | ? | — | ? | 単体Coreスコアの曲名取得用C ABI v1は安定。Windows x64 / Linux x64で、固定した旧実装とRust 1.85.1・1.86.0のビルドを独立したCクライアントで検証しました。 |
-| [OSTF Lite](../reference/README.ja.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#score) | ? | — | ? | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
-| [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **◎** | A | ? | — | ? | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
-| [OSTFP内のプラグイン状態](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **◎** | A | A | — | ? | 単独で紐付けたローカルのVST3・CLAP・AU状態を差し替え、再読込できます。 |
-| [復元前の条件確認](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **◎** | A | A | — | ? | 原本・デバイス・レンダラー・保存状態を照合し、blocked または requires-check とその理由を返します。 |
+| [Rust製ライブラリ・差し替え可能なスコア読込](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **◎** | A | ? | — | ? | 単体Coreスコアの曲名取得用C ABI v1は安定。Windows x64 / Linux x64で、固定した旧実装とRust 1.85.1・1.86.0のビルドを独立したCクライアントで検証しました。 [Rust · Score C ABI v1](../rust/score-c-abi/README.md) · [検証](../rust/score-c-abi/check_toolchains.py) |
+| [OSTF Lite](../reference/README.ja.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#score) | ? | — | ? | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 [SDK 1.0 · bounded-lite-conversion](../../docs/releases/SDK-1.1.27.md) · [検証](../typescript/tests/bytes.test.mjs) |
+| [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **◆** | A | ? | — | ? | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
+| [OSTFP内のプラグイン状態](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **◆** | A | A | — | ? | 単独で紐付けたローカルのVST3・CLAP・AU状態を差し替え、再読込できます。 |
+| [復元前の条件確認](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **◆** | A | A | — | ? | 原本・デバイス・レンダラー・保存状態を照合し、blocked または requires-check とその理由を返します。 |
 | [実機での状態復元・再生](../SCOPE.json)<a id="scope-restore-host"></a> | **H** | H | H | — | H | ホストがプラグインをロードし、状態を適用して再読込や再生を確認します。事前検査だけでは復元の成否は分かりません。 |
-| [PCM照合](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **◎** | A | ? | — | ? | TypeScript・JavaScript・Pythonで、保存済みの照合記録、素材の同一性、OSTFP内外の参照元を確認できます。 |
+| [PCM照合](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **◆** | A | ? | — | ? | TypeScript・JavaScript・Pythonで、保存済みの照合記録、素材の同一性、OSTFP内外の参照元を確認できます。 |
 | [PCM照合と聴感品質](../SCOPE.json)<a id="scope-pcm-quality"></a> | **—** | — | — | — | — | 保存済みの証拠を照合する契約に、音質の評価やPCMの再計算は含みません。 |
 | [外部MIDI機器からの入力](maturity.ja.md#daw)<a id="scope-midi-device"></a> | **?** | H | ? | ? | ? | SMF変換やホストが送るノートイベントの試験では、実機ポートの接続、入力時刻、演奏の収録は確認できません。 |
 
 <a id="area-midi-editing"></a>
 ## ピアノロール・MIDI編集
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **◐** 限定対応 · **P** プレビュー · **E** 参照例 · **◇** 計画段階
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー · **E** 参照例 · **◇** 計画段階
 
 **DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **◇** 計画中 · **—** 非該当
 
@@ -176,8 +179,8 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [選択音符のベロシティ編集](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#compare-score-edits) | SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップの直下にある音符の選択IDと元値を照合し、発音ベロシティ1～127を一括反映。変更しないスコア部分はバイト単位で保持します。 |
-| [音符の分割](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップ直下の選択音符を元の発音区間内で分割します。音高・有効状態・先頭のIDを保ち、後続のIDはホストが割り当てます。 |
+| [選択音符のベロシティ編集](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#compare-score-edits) | SDK 1.xのPython・TypeScriptで改訂1を検証。1クリップの直下にある音符の選択IDと元値を照合し、発音ベロシティ1～127を一括反映。変更しないスコア部分はバイト単位で保持します。 |
+| [音符の分割](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | SDK 1.xのPython・TypeScriptで改訂1を検証。1クリップ直下の選択音符を元の発音区間内で分割します。音高・有効状態・先頭のIDを保ち、後続のIDはホストが割り当てます。 |
 | [ピアノロール・ノート範囲参照](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | ? | Pythonで範囲に重なるCore 6ノートの音高と元の発音区間を参照します。 |
 | [空のクリップへのノート入力](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | ? | Pythonで空の有効なメロディークリップ1つに重ならないノートを入力できます。 |
 | [コントロールチェンジ（CC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
@@ -191,7 +194,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 <a id="area-notation"></a>
 ## 記譜・楽譜編集
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **P** プレビュー · **E** 参照例 · **?** 未検証
+[記号の凡例](#legend) · **判&#8288;定**　**◆** 1.1.27と照合 · **P** プレビュー · **E** 参照例 · **?** 未検証
 
 **DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
 
@@ -200,8 +203,8 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [楽譜レイアウト](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
-| [単旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja)<a id="scope-melody"></a> | **◎** | A | ? | — | ? | TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。 |
-| [和音・複声部などの記譜](../../examples/sdk/notation-melody/voices.md#voices.ja)<a id="scope-notation-options"></a> | **◎** | A | ? | — | ? | 1譜表に最大2声部、和音は各声部8音まで。拍子変更、弱起、付点、3連符・5連符を含む72例をWindows x64のTypeScriptとPythonで確認。 |
+| [単旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。 |
+| [和音・複声部などの記譜](../../examples/sdk/notation-melody/voices.md#voices.ja)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | 1譜表に最大2声部、和音は各声部8音まで。拍子変更、弱起、付点、3連符・5連符を含む72例をWindows x64のTypeScriptとPythonで確認。 |
 | [ピアノ譜の譜表移動・連桁・休符編集](../../examples/sdk/notation-melody/staff.md#staff.ja)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | Python参照例。隣接休符、弱起、短縮最終小節、譜表間の連桁とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop |
 | [拍のグループ化](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **P** | A | ? | — | ? | Python・JavaScriptで拍のまとまりを計算します。Windowsのコマンドラインで検証しました。 |
 | [複小節休符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **P** | A | ? | — | ? | 複小節休符の表示・編集。1パートの固定演奏順で再生位置から部分解除・分割が可能。 |
@@ -275,7 +278,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 <a id="area-generation-review"></a>
 ## 生成案の比較・試聴・採用
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **△** 実験段階 · **E** 参照例 · **?** 未検証 · **H** ホスト担当
+[記号の凡例](#legend) · **判&#8288;定**　**◆** 1.1.27と照合 · **△** 実験段階 · **E** 参照例 · **?** 未検証 · **H** ホスト担当
 
 **DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **H** 要実装 · **?** 未確認 · **—** 非該当
 
@@ -287,7 +290,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [生成したフレーズの試聴準備](../../examples/sdk/preview-generated-phrase.py)<a id="scope-gen-audition"></a> | **E** | E | ? | — | ? | 確認したノートを試聴用のDSPプログラムに変換します。完成音声を得るには、音源によるレンダリングやミックスが別途必要です。 |
 | [文章から1曲分の完成音源を生成](../../examples/sdk/compose-offline.py)<a id="scope-gen-full-song"></a> | **?** | ? | ? | ? | ? | 4小節の例は準備済みのスコアを使います。ジャンルや雰囲気を文章で指定するだけで、歌声やミックスを含む1曲分の完成音源を作る経路は未確認です。 |
 | [以前の編曲案を呼び戻して比較](../../examples/sdk/scoped-generation/README.md#recall)<a id="scope-gen-recall"></a> | **E** | E | ? | — | ? | ベースだけを変更した案と、その後に旋律も変更した案を再比較します。両方の履歴を保持し、適用するまでスコアは変わりません。 |
-| [生成候補の診断](../../examples/sdk/generation-validation/README.md#validation.ja)<a id="scope-validation"></a> | **◎** | A | ? | — | ? | Python・TypeScriptで検査済み候補の7種類の診断について、順序・重大度・証拠の参照先を保証します。 |
+| [生成候補の診断](../../examples/sdk/generation-validation/README.md#validation.ja)<a id="scope-validation"></a> | **◆** | A | ? | — | ? | Python・TypeScriptで検査済み候補の7種類の診断について、順序・重大度・証拠の参照先を確認しました。 |
 | [生成候補の採用判断](../../examples/sdk/generation-validation/README.md#validation.ja)<a id="scope-adoption"></a> | **H** | H | H | — | H | 診断結果を基に候補を採用するかはホストが決めます。 |
 | [外部AI・実DAWへの編曲接続](score.ja.md#arrangement)<a id="scope-arrangement-verification"></a> | **?** | ? | ? | — | ? | 外部AIへの実接続と実際のDAW内での動作は未検証です。 |
 | [伴奏のDAW再生・聴感評価](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | ? | 生成した伴奏の実DAWでの再生や聴感は未評価です。 |
@@ -295,7 +298,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 <a id="area-transport"></a>
 ## 再生制御・テンポ・拍子
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **H** ホスト担当
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **H** ホスト担当
 
 **DAW / PLG / EXT**　**A** 部品あり · **H** 要実装 · **?** 未確認 · **—** 非該当
 
@@ -303,14 +306,14 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [再生・停止・シーク・ループ（フレーム制御）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | ? | Pythonで読み出し区間、末尾の無音、次の位置を計算。ブロックの分け方を変えても同じフレーム順でループします。 |
+| [再生・停止・シーク・ループ（フレーム制御）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◐** | A | ? | — | ? | Pythonで読み出し区間、末尾の無音、次の位置を計算。ブロックの分け方を変えても同じフレーム順でループします。 |
 | [音声デバイスの再生とシーク時の状態復元](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | ホストが音声デバイスを駆動し、シーク時の発音、MIDI、DSPの状態を復元します。 |
-| [Coreのテンポ・拍子マップ](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◎** | A | ? | — | ? | PythonでCore 5.4.0・6.0.0の保存済み全テンポ点と全拍子点を参照。BPMの十進値と拍のグループを保持します。 |
+| [Coreのテンポ・拍子マップ](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | A | ? | — | ? | PythonでCore 5.4.0・6.0.0の保存済み全テンポ点と全拍子点を参照。BPMの十進値と拍のグループを保持します。 |
 
 <a id="area-sound"></a>
 ## 音源・DSP
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **P** プレビュー · **?** 未検証 · **!** 保証なし
+[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **◆** 1.1.27と照合 · **P** プレビュー · **?** 未検証 · **!** 保証なし
 
 **DAW / PLG / EXT**　**✓** 実測 · **D** 開発版 · **T** 試験ホスト · **O** OS出力 · **A** 部品あり · **H** 要実装 · **?** 未確認 · **—** 非該当
 
@@ -318,11 +321,11 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Keys・ブロック音声合成](effects.ja.md#keys)<a id="scope-keys"></a> | **◎** | A | A | [O](effects.ja.md#keys) | ? | Keys 0.27.0のWindows x64でC ABI 1、ブロック描画、KeysState 1復元を保証します。 |
+| [Keys・ブロック音声合成](effects.ja.md#keys)<a id="scope-keys"></a> | **◎** | A | A | [O](effects.ja.md#keys) | ? | Keys 0.27.0のWindows x64でC ABI 1、ブロック描画、KeysState 1復元を保証します。 [Keys 0.27.0 · C ABI 1](../instrument-dsp/c-api/STABILITY.md) · [検証](../instrument-dsp/c-api/verify_abi.py) |
 | [OSTF Synth・CLAP音源](../instrument-dsp/plugin/CLAP.md)<a id="scope-instrument-clap"></a> | **P** | ? | [T](../instrument-dsp/FEATURES.tsv) | ? | ? | Windows x64でMIDI 1.0、16チャンネル、96パラメーター。参照ホストで自動制御と状態復元を確認。実DAWと外部MIDI入力は未検証です。 |
 | [Keys・実時間の処理期限](effects.ja.md#keys)<a id="scope-keys-deadline"></a> | **!** | ? | ? | [O](effects.ja.md#keys) | ? | 無音WASAPI試験で残量ゼロを2回観測。別のMMCSS Audio試験では7,182回の補充で0回でした。ホスト条件で変わります。 |
 | [正弦波音源](../portable-dsp/FEATURES.tsv)<a id="scope-sine"></a> | **P** | [✓](../../docs/SDK_ADOPTION.md#translate-vst3-events-to-portable-dsp-voices) | [✓](../../docs/SDK_ADOPTION.md#translate-vst3-events-to-portable-dsp-voices) | ? | ? | C++17の単音・複数ボイス。Windowsでソフトウェア合成を検証しました。 |
-| [オフライン直列DSP](../../examples/sdk/serial-dsp/stable.md#serial.ja)<a id="scope-serial"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#dsp) | ? | — | ? | TypeScript・PythonでPortable DSP 1.0.0を初期状態からモノ／ステレオ処理。Windows x64でSDK 1.1.27と開発版を各50例確認。 |
+| [オフライン直列DSP](../../examples/sdk/serial-dsp/stable.md#serial.ja)<a id="scope-serial"></a> | **◆** | [D](../../docs/STUDIO_INTEGRATION.ja.md#dsp) | ? | — | ? | TypeScript・PythonでPortable DSP 1.0.0を初期状態からモノ／ステレオ処理。Windows x64でSDK 1.1.27と開発版を各50例確認。 |
 | [Portable DSP・ネイティブC ABI](../portable-dsp/FEATURES.tsv)<a id="scope-native-dsp"></a> | **P** | A | A | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | C ABI 1は別途ビルドし、導入したライブラリでエフェクトごとの対応を照会します。 |
 | [DSP・実時間再生の処理期限](../../examples/sdk/effects-host/FEATURES.tsv)<a id="scope-dsp-realtime"></a> | **!** | ? | ? | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | WindowsのWASAPI参照試験で出力キューが空になる事象を観測。利用する機器とバッファ長での確認が必要です。 |
 | [Portable DSPブロック処理](effects.ja.md#dsp-status)<a id="scope-dsp"></a> | **P** | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | ? | 導入版で機能を照会します。ステレオC ABI例は左右別のパケット分割と、保存した入力とイベントによる停止中の復元に対応します。 DAW実測はCLAPのゲイン処理を含む経路です。 |
@@ -336,7 +339,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 <a id="area-pitch"></a>
 ## 音程・音声編集
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **P** プレビュー · **△** 実験段階 · **◇** 計画段階 · **?** 未検証
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー · **△** 実験段階 · **◇** 計画段階 · **?** 未検証
 
 **DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **?** 未確認 · **◇** 計画中 · **×** 非対応 · **—** 非該当
 
@@ -350,8 +353,8 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [音程カーブの切り出し・延長](pitch.ja.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python・Nodeで端点の丸め方を指定した切り出し12件と単音の延長48件でWAVが一致。 |
 | [音程の聴き比べ](pitch.ja.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | ブラウザーの消音再生と模擬回答を確認しました。 |
 | [音程編集の聴感評価](pitch.ja.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | 聴取者による音質評価の記録はありません。 |
-| [オーディオクリップのトリミング・移動](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◎** | A | ? | — | ? | Python・TypeScript・JavaScriptで、デバイスのないOSTFP 2.0.0に保存されたPCM WAVのクリップを編集。Windowsで保存・再読込・PCM照合・Undoを検証。 |
-| [反復ごとのオーディオComp選択](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◎** | A | ? | — | ? | Python・TypeScript・JavaScriptで、有限Visitの1回に既存Compまたは無音を指定・解除。選択先で使う素材の結合を確認します。 |
+| [オーディオクリップのトリミング・移動](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | A | ? | — | ? | Python・TypeScript・JavaScriptで、デバイスのないOSTFP 2.0.0に保存されたPCM WAVのクリップを編集。Windowsで保存・再読込・PCM照合・Undoを検証。 |
+| [反復ごとのオーディオComp選択](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | A | ? | — | ? | Python・TypeScript・JavaScriptで、有限Visitの1回に既存Compまたは無音を指定・解除。選択先で使う素材の結合を確認します。 |
 
 <a id="area-voice"></a>
 ## 歌声合成
@@ -458,7 +461,7 @@ HPSSとpitch-combは分離した音を出力します。歌声・ベース・ド
 
 [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **△** 実験段階 · **E** 参照例 · **H** ホスト担当
+[記号の凡例](#legend) · **判&#8288;定**　**◆** 1.1.27と照合 · **△** 実験段階 · **E** 参照例 · **H** ホスト担当
 
 **DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **A** 部品あり · **E** 例のみ · **H** 要実装 · **?** 未確認 · **—** 非該当
 
@@ -466,8 +469,8 @@ HPSSとpitch-combは分離した音を出力します。歌声・ベース・ド
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Tools機能交渉（TypeScript・JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **◎** | A | ? | — | — | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のnullを保証。 [API](../typescript/README.md#tools-negotiation) |
-| [Tools機能交渉（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **◎** | A | ? | — | — | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のNoneを保証。 [API](../python/README.md#tools-negotiation) |
+| [Tools機能交渉（TypeScript・JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **◆** | A | ? | — | — | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のnullを確認。 [API](../typescript/README.md#tools-negotiation) |
+| [Tools機能交渉（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **◆** | A | ? | — | — | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のNoneを確認。 [API](../python/README.md#tools-negotiation) |
 | [プラグインの探索・ロード](../../examples/sdk/tools-editing/README.md#find-vst3-and-clap-in-selected-folders)<a id="scope-tools-runtime"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](compatibility.ja.md#hosts) | — | — | Windowsで指定フォルダーからVST3・CLAPを検出し、許可済みモジュールをロード直前に再照合。DAW接続の確認はVST3の検出と提案までです。 |
 | [Toolsの編集承認](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)<a id="scope-tools-approval"></a> | **H** | H | H | — | — | 機能交渉後の編集内容の確認と実行許可はホストが担当します。 |
 | [Toolの探索と起動](../../examples/sdk/tools-editing/README.md#initialize-a-tool-over-draft-framed-stdio)<a id="scope-tool-start"></a> | **E** | E | ? | — | — | 指定フォルダーの記述子から保存済みのToolを探し、ローカルの許可を確認して標準入出力で接続する例です。 |
@@ -477,7 +480,7 @@ HPSSとpitch-combは分離した音を出力します。歌声・ベース・ド
 
 Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対する変更を提案します。Core と OSTFP のファイル仕様は変わりません。 [仕様草案](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **E** 参照例
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **E** 参照例
 
 **DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **E** 例のみ · **?** 未確認 · **—** 非該当
 
@@ -485,7 +488,7 @@ Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対�
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [スケールの追加](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.xのPython・TypeScriptで改訂1を保証。指定範囲にかかるコードとスケールを保存順で読み、新しいIDのスケールを範囲内に重なりなく一括追加します。Studioの接続確認は追加提案までです。 |
+| [スケールの追加](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.xのPython・TypeScriptで改訂1を検証。指定範囲にかかるコードとスケールを保存順で読み、新しいIDのスケールを範囲内に重なりなく一括追加します。Studioの接続確認は追加提案までです。 |
 | [スコア変更の適用・保存・Undo](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | JavaScriptとPythonの参照ホストで提案を検査し、CoreまたはスコアのみのOSTFPを保存・再読込。Undoで原本のバイト列に戻します。 |
 | [MIDI試聴とテイク採用](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | — | 任意のrevision 1の例で、MIDIの試聴依頼とCoreへのテイク追加・採用を分けて扱います。 |
 
@@ -494,7 +497,7 @@ Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対�
 
 Project Sync r1 は同じプロジェクトを開いている各 Tool に確定した変更を通知します。別端末との同期は[ネットワークと共同制作](#area-network)を参照してください。 [仕様草案](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **△** 実験段階 · **E** 参照例 · **?** 未検証
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **△** 実験段階 · **E** 参照例 · **?** 未検証
 
 **DAW / PLG / EXT**　**T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
 
@@ -502,7 +505,7 @@ Project Sync r1 は同じプロジェクトを開いている各 Tool に確定�
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Project Sync・変更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.xのPython・TypeScriptで依頼元を含む全購読者が保存前に最新の確定内容を取得できます。Windows x64の同一プロセス内で通知順24通りと公開競合を検証。 |
+| [Project Sync・変更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.xのPython・TypeScriptで依頼元を含む全購読者が保存前に最新の確定内容を取得できます。Windows x64の同一プロセス内で通知順24通りと公開競合を検証。 |
 | [参照権限とバックグラウンド更新](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | 選択中の音符を保ったまま、参照を許可された和声情報も更新します。購読範囲を狭めた後は新しい権限で再取得します。 |
 | [Undoと遅延通知の反映](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | Windowsの試験用VST3を2台開き、編集後とUndo後の状態を両方で確認。古い改訂に対する提案はそのまま適用しません。 |
 | [再読込・保存競合の解決](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | — | SQLite参照例で保存改訂と操作IDを照合します。保存応答が失われても、再読込後に確定の有無を調べてから再試行できます。 |
@@ -513,7 +516,7 @@ Project Sync r1 は同じプロジェクトを開いている各 Tool に確定�
 
 Tool → ホスト → プラグインの順に操作が伝わります。ホストはプラグインを読み込み、許可したパラメーターを公開し、要求を確認します。各行の判定は記載の接続経路に限ります。 [仕様草案](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **△** 実験段階 · **E** 参照例
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **△** 実験段階 · **E** 参照例
 
 **DAW / PLG / EXT**　**T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
 
@@ -521,11 +524,11 @@ Tool → ホスト → プラグインの順に操作が伝わります。ホス
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [プラグインのパラメーター取得](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.xでインスタンス別にParameter Catalog revision 1の項目名、範囲、単位、選択肢、現在値と権限を取得します。Windows x64のPython・TypeScriptで3型と権限16通りを検証。 |
+| [プラグインのパラメーター取得](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.xでインスタンス別にParameter Catalog revision 1の項目名、範囲、単位、選択肢、現在値と権限を取得します。Windows x64のPython・TypeScriptで3型と権限16通りを検証。 |
 | [パラメーターの即時変更](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | VST3・CLAPの公開ゲインを変更し、値の再取得、音声、Undoを照合。CLAPではオン・オフと選択式の変更も確認しています。 |
 | [値・項目名の変更通知](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | CLAPの値・属性変更やVST3の項目名変更を受け、対象機器のカタログを更新します。 |
-| [ブロック内の自動制御](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.xで音声ブロック内のステップ変更と直線ランプの提案を検証します。Windows x64のPython・TypeScriptで境界条件900件、VST3・CLAP試験用音源でオフラインのステップ変更を確認。 |
-| [自動制御点の追加・変更・削除](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | — | SDK 1.xでOSTFPのデバイス用ステップ制御点をSource Tick単位で追加・変更・削除します。Windows x64のPython・TypeScriptで出力のバイト一致、Project SyncとUndoを検証。 |
+| [ブロック内の自動制御](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.xで音声ブロック内のステップ変更と直線ランプの提案を検証します。Windows x64のPython・TypeScriptで境界条件900件、VST3・CLAP試験用音源でオフラインのステップ変更を確認。 |
+| [自動制御点の追加・変更・削除](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | — | SDK 1.xでOSTFPのデバイス用ステップ制御点をSource Tick単位で追加・変更・削除します。Windows x64のPython・TypeScriptで出力のバイト一致、Project SyncとUndoを検証。 |
 | [複数インスタンスの個別操作](../../examples/sdk/tools-editing/README.md#clap-pair)<a id="scope-param-pair"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#clap-pair) | — | — | 同一チャンネルのCLAP 2台から対象を指定。片方の変更やUndoで、他方の値・音声・保存状態が変わらないことを確認。 |
 | [プラグイン状態の保存・復元](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)<a id="scope-param-state"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances) | — | — | VST3・CLAPの状態をOSTFPにまとめて保存し、新しいインスタンスで復元。プリセット一覧取得は別機能です。 |
 | [複数機器の一括変更](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)<a id="scope-param-mix"></a> | **E** | E | ? | — | — | 一括変更案を確認し、適用・再読込・Undoを1単位で扱います。状態を正確に復元できる参照アダプターが必要です。 |

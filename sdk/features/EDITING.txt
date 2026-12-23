@@ -57,3 +57,11 @@ python tools/build_feature_catalog.py
 python tools/test_feature_catalog.py
 
 status 上限 / Maximum status length: ja, zh 180 · en, es 340.
+
+◎ の変更時は stable-contracts.json で契約の版・公開資料・独立した試験を確認する。
+公開SDKの保証または旧利用側または固定した旧実装と検証した版付きABIだけを対象とする。単体試験の成功だけで昇格させない。
+◆ は SDK 1.1.27 との比較記録、R は試験不一致。DAW表は元の機能の判定を継承する。
+Review the published contract and regression evidence in stable-contracts.json before changing ◎.
+Only published SDK commitments and versioned ABIs verified with prior consumers or frozen producers qualify.
+The scope digest is SHA-256 of the entire reviewed row encoded as sorted compact UTF-8 JSON with literal Unicode.
+Never refresh a digest solely to pass a test. Recheck changed scope and all translations first.
