@@ -1,4 +1,16 @@
 {
+  "時間相関のある雑音や高次倍音が強い音で、オクターブ誤推定の補正が有効な範囲を検証する。": {
+    "en": "Test octave error compensation with correlated noise and strong upper partials.",
+    "ja": "時間相関のある雑音や高次倍音が強い音で、オクターブ誤推定の補正が有効な範囲を検証する。",
+    "es": "Evaluar la corrección de octava con ruido correlacionado y parciales superiores fuertes.",
+    "zh": "在时间相关噪声和强高次谐波下验证八度误差校正。"
+  },
+  "In the offline onset-noise-grid/1 experiment, white noise compensation raised pitch estimates within 25 cents from 108 to 129 of 285 synthetic cases. All 45 cases at −6 dB lacked an initial period.": {
+    "en": "In the offline onset-noise-grid/1 experiment, white noise compensation raised pitch estimates within 25 cents from 108 to 129 of 285 synthetic cases. All 45 cases at −6 dB lacked an initial period.",
+    "ja": "オフライン例 onset-noise-grid/1 の合成音285件で白色雑音の影響を補正すると、音高誤差が25セント以内の例は108件から129件に増えた。−6 dBの45件はすべて初期周期を推定できなかった。",
+    "es": "En el ejemplo sin conexión onset-noise-grid/1, la compensación del ruido blanco elevó de 108 a 129 los aciertos dentro de 25 cents entre 285 casos sintéticos. Faltó el periodo inicial en los 45 casos a −6 dB.",
+    "zh": "离线示例 onset-noise-grid/1 的285个合成测试中，补偿白噪声影响后，音高误差在25音分以内的从108增至129。−6 dB的45个样本均未估出初始周期。"
+  },
   "基音の強さと雑音レベルを独立に変え、オクターブ誤推定が起きる範囲を測定する。": {
     "en": "Measure octave errors as fundamental strength and noise level vary independently.",
     "ja": "基音の強さと雑音レベルを独立に変え、オクターブ誤推定が起きる範囲を測定する。",

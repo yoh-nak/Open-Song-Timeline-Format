@@ -1,4 +1,12 @@
 {
+  "onsetNoiseGrid": {
+    "branch": "develop",
+    "verifiedSource": "343e7a2a0d641cbe379b2c494505f153787d75ae",
+    "scope": "examples/sdk/audio-analysis/onset_noise_grid.py, noise-grid.md, test_onset_noise_grid.py. Offline onset-noise-grid/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 12 analysis tests and six catalog tests passed. 285 synthetic windows. Trial within 25 cents 129 vs 108, 108 octave high, 3 other errors and 45 missing.",
+    "limits": "White noise and two partials. No real recording accuracy claim, audio denoising, DAW test or release.",
+    "next": "Test correlated noise and upper partials. Reproduce with python onset_noise_grid.py grid.json"
+  },
   "keysAudioQuality": {
     "branch": "codex/keys-audio-quality",
     "baseline": "9516632969e97e61dabaae1b4d8e82f57172509e",

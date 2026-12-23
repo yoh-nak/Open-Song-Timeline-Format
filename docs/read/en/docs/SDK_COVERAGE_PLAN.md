@@ -1109,6 +1109,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+In the offline onset-noise-grid/1 experiment, white noise compensation raised pitch estimates within 25 cents from 108 to 129 of 285 synthetic cases. All 45 cases at −6 dB lacked an initial period.
+
 In the offline onset-tone-controls/1 example, checking twice the period raised synthetic pitch shifts within 25 cents from 62 to 75 of 75. A separate weak fundamental still produced an octave error.
 
 The offline onset-string-ranks/1 example compared 130 of 154 window pairs. Three of seven shifts above 50 cents reversed peak ranks on one recording. Four stayed within one bin.
