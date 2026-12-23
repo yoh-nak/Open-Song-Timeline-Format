@@ -27,10 +27,14 @@ def save(path):
 
 
 def new_bass(path, saved, seed):
-    # Use only stored inputs. The melody and its provider are never called.
+    return new_part(path, saved, "ab", "bass", seed)
+
+
+def new_part(path, saved, name, role, seed):
+    """Generate one part from the selected saved structure and harmony."""
     def read(stage):
-        item = call(path, "candidate", USE, "ab", stage)
-        if item["id"] != saved["selections"]["ab"][stage]:
+        item = call(path, "candidate", USE, name, stage)
+        if item["id"] != saved["selections"][name][stage]:
             raise ValueError("saved selection changed")
         return item
 
@@ -39,7 +43,7 @@ def new_bass(path, saved, seed):
     session = Arrangement(b64decode(saved["score"]), q)
     for item in (structure, read("harmony")):
         session.choose(session.restore(item)["id"])
-    candidate = session.offer_groove("bass", seed)
+    candidate = session.offer_groove(role, seed)
     cid = candidate["id"]
     return dict(id=cid, raw=session.export_record(cid).decode("ascii"))
 

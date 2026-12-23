@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // One host-owned selection session per namespace. No executable handles are persisted.
+import {isDeepStrictEqual} from "node:util";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {ByteSequence} from "../../../sdk/typescript/dist/index.js";
@@ -204,6 +205,40 @@ export class SavedArrangement {
     const round = captureRound(context,{original,variation:{...original,[role]:id}}, {...records,[id]:raw});
     data.schema = extended;
     (data.rounds ??= []).push(round);
+    data.history.push(advance(state,"stage"));
+    return this.#save(data,version);
+  }
+
+  async choices(use) {
+    const {state,version,data} = await this.#load(use);
+    const active = roundAt(data);
+    const rounds = [data,...(data.rounds ?? [])].map(({context,selections},round) => ({
+      round, selections, revision:context.revision, sha256:context.sha256,
+      compatible:state.pending && isDeepStrictEqual(context,active.context)
+    }));
+    return {version,pending:state.pending,rounds};
+  }
+
+  async recall(use, expectedVersion, currentName, priorRound, priorName) {
+    const {state,version,data} = await this.#load(use);
+    assert.equal(version,expectedVersion,"stale checkpoint");
+    assert(state.pending,"selection is closed");
+    assert((typeof priorRound === "string" && /^(0|[1-9][0-9]*)$/.test(priorRound)) ||
+      (Number.isSafeInteger(priorRound) && priorRound >= 0),"invalid round");
+    assert(Number(priorRound) < state.round,"expected an earlier round");
+    const active = roundAt(data);
+    const prior = roundAt(data,priorRound);
+    assert(isDeepStrictEqual(active.context,prior.context),"incompatible generation context");
+    assert(Object.hasOwn(active.selections,currentName) &&
+      Object.hasOwn(prior.selections,priorName),"unknown selection");
+    const current = active.selections[currentName], recalled = prior.selections[priorName];
+    assert(!isDeepStrictEqual(current,recalled),"identical choices");
+    // Verify each record in its own round before sharing content-addressed bytes.
+    const a = captureRound(active.context,{current},active.records);
+    const b = captureRound(prior.context,{recalled},prior.records);
+    const round = captureRound(active.context,{current,recalled},{...a.records,...b.records});
+    data.schema = extended;
+    data.rounds.push(round);
     data.history.push(advance(state,"stage"));
     return this.#save(data,version);
   }

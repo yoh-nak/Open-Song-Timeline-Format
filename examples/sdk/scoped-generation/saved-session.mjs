@@ -17,7 +17,7 @@ try {
     const {context,selections,records} = JSON.parse(readFileSync(0));
     result = await session.stage(args[0],args[1],context,selections,records);
   } else {
-    if (!["open","candidate","compare","apply","undo","redo"].includes(action)) throw new Error("Unknown command");
+    if (!["open","candidate","choices","recall","compare","apply","undo","redo"].includes(action)) throw new Error("Unknown command");
     result = await session[action](...args);
   }
   process.stdout.write(JSON.stringify(result));

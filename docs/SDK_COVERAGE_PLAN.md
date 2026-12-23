@@ -590,6 +590,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 [Offline pitch session](../sdk/portable-dsp/README.md#pitch-session-v1) · Separate source-bound analysis, integer-cent curves and render receipts. Two reference hosts reopened six identical WAVs with one engine. Listening acceptance remains open. Existing frame diagrams apply because all positions use the original PCM clock. [Measurements](../sdk/portable-dsp/examples/c-api/pitch_session_results.json)
 
+[Saved choice history](../examples/sdk/scoped-generation/README.md#recall) lists prior selections and recalls one into a new comparison with the same pending context. Node restarts between bass and melody retries, recall, application, Undo and Redo. No provider is called to recall a take.
+
 [Single-part retry](../examples/sdk/scoped-generation/README.md#retry-part) creates a pending comparison from one replacement candidate and the stored selection. SQLite replay measures a bass-only difference with retained melody, rejects stale or mismatched records, and verifies Undo and Redo after process restarts.
 
 [Combined melody and bass](../examples/sdk/scoped-generation/README.md#ensemble-infill) validates a complete role selection without changing the active choices. Python and Node compare two v5 combinations, apply and undo both tracks together and reject a bass collision without saving the melody.

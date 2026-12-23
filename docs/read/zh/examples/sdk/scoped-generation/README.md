@@ -540,3 +540,36 @@ python examples/sdk/scoped-generation/retry_part.py
 `SavedArrangement.stagePart(use, expectedVersion, name, role, id, raw)` returns a Promise of the updated session summary. For a pending selection, pass the checkpoint version string, saved name, requested role, SHA-256 ID and exact UTF-8 candidate record string. The receiver builds a new staged-session/2 round with original and variation. The previous round remains accessible by number. The score revision stays fixed until apply.
 
 Wrong use, stale version, changed parents or context, invalid ID, wrong role and closed selections reject the Promise. Registration checks identity and lineage. Compare and apply still validate musical content. Existing stage and v1/v2 readers remain available. SDK 1.1.27 checkout example only. Machine-assisted text.
+
+<a id="recall"></a>
+
+## 调回历史方案
+
+依次重新生成贝斯和旋律，将最新组合与只更换贝斯的方案比较。调回方案会保留历史候选，应用前不修改乐曲。
+
+```text
+Round 0    ab          melody A    bass B
+Round 1    variation   melody A    bass seed 3
+Round 2    variation   melody 4    bass seed 3
+Round 3    current     melody 4    bass seed 3
+           recalled    melody A    bass seed 3
+```
+
+[Python](../../../../../../examples/sdk/scoped-generation/recall_demo.py) · [Node.js](../../../../../../examples/sdk/scoped-generation/saved-arrangement.mjs) · [Tests](../../../../../../examples/sdk/scoped-generation/test_saved_session.py)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+npm --prefix sdk/typescript run build
+python examples/sdk/scoped-generation/recall_demo.py
+```
+
+```js
+const history = await session.choices(use);
+const pair = await session.recall(use, history.version, "variation", 1, "variation");
+const diff = await session.compare(use, "current", "recalled");
+await session.apply(use, pair.version, "recalled", diff.right);
+```
+
+`SavedArrangement.choices(use)` returns a Promise with version, pending and rounds. Round 0 is the initial selection. Each entry lists its revision, source digest, selection IDs and whether its context matches the pending round. Compatibility alone gives no approval to apply.
+
+`SavedArrangement.recall(use, expectedVersion, currentName, priorRound, priorName)` returns a Promise of the updated summary. Use an earlier zero-based round number and the current checkpoint version. A stale version, closed selection, different context, unknown selection, identical pair or damaged record rejects the request. Apply rechecks the result digest. Existing staged-session/2 readers can replay the new comparison as a normal round. The existing 128-event and 4 MiB checkpoint limits apply. SDK 1.1.27 checkout example only. Machine-assisted text.

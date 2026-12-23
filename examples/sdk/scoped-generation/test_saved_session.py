@@ -10,6 +10,7 @@ import unittest
 
 from scoped import encode
 from retry_part import call, save, new_bass
+from recall_demo import changed, rounds
 from staged import digest
 from staged import Arrangement
 from test_staged import USE, inputs, select
@@ -33,6 +34,40 @@ def fixture():
         for cid in selections[name].values():
             records[cid] = session.export_record(cid).decode("ascii")
     return dict(source=b64encode(source).decode(), context=q, selections=selections, records=records), expected
+
+
+class RecallTests(unittest.TestCase):
+    def test_two_retries_then_recall(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"duet.sqlite"
+            bass, first, duet, second = rounds(path)
+            self.assertEqual(changed(first), ["bass"])
+            self.assertEqual(changed(second), ["melody"])
+            self.assertEqual(first["right"], second["left"])
+            history = call(path,"choices",USE)
+            self.assertEqual([r["round"] for r in history["rounds"]], [0,1,2])
+            self.assertTrue(all(r["compatible"] for r in history["rounds"]))
+            prior = history["rounds"][1]["selections"]["variation"]
+            current = duet["selections"]["variation"]
+            self.assertEqual(prior["bass"], current["bass"])
+            self.assertNotEqual(prior["melody"], current["melody"])
+            review = call(path,"recall",USE,history["version"],"variation","1","variation")
+            self.assertEqual(review["selections"],dict(current=current,recalled=prior))
+            self.assertEqual(review["score"], bass["score"])
+            diff = call(path,"compare",USE,"current","recalled")
+            self.assertEqual((diff["left"],diff["right"]), (second["right"],first["right"]))
+            self.assertEqual(changed(diff),["melody"])
+            applied = call(path,"apply",USE,review["version"],"recalled",diff["right"])
+            self.assertEqual(applied["sha256"],first["right"])
+            self.assertEqual(applied["history"][-1]["selected"],prior)
+            restored = call(path,"undo",USE,applied["version"])
+            self.assertEqual(restored["score"],bass["score"])
+            again = call(path,"redo",USE,restored["version"])
+            self.assertEqual(again["score"],applied["score"])
+            closed = call(path,"choices",USE)
+            self.assertFalse(closed["pending"])
+            self.assertFalse(any(r["compatible"] for r in closed["rounds"]))
+            self.assertEqual(closed["rounds"][1]["selections"]["variation"],prior)
 
 
 class PartRetryTests(unittest.TestCase):
@@ -143,6 +178,20 @@ class SavedTests(unittest.TestCase):
         self.assertEqual(b64decode(applied["score"]), outputs["B"]["score"])
         self.assertNotEqual(saved["score"], applied["score"])
         return applied
+
+    def test_recall_guards(self):
+        first = self.call("apply", USE, "1", "B", self.expected["B"]["resultSha256"])
+        self.call("recall",USE,first["version"],"B","0","A",reject="selection is closed")
+        data, _ = self.regenerate(first,"melody")
+        staged = self.call("stage",USE,first["version"],data=data)
+        version = staged["version"]
+        history = self.call("choices",USE)
+        self.assertEqual([r["compatible"] for r in history["rounds"]],[False,True])
+        self.call("recall",USE,version,"B","0","A",reject="incompatible generation context")
+        self.call("recall",USE,version,"B","1","A",reject="expected an earlier round")
+        self.call("recall",USE,version,"B","", "A",reject="invalid round")
+        self.call("recall",USE,first["version"],"B","0","A",reject="stale checkpoint")
+        self.assertEqual(self.call("open",USE),staged)
 
     def test_three_rounds_across_restarts(self):
         first = self.call("apply", USE, "1", "B", self.expected["B"]["resultSha256"])
