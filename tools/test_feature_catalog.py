@@ -46,6 +46,30 @@ class CatalogTests(unittest.TestCase):
                     if topic == "conversion" or key in ("voice-binding", "voice-archive"):
                         self.assertIn(link, compatibility)
 
+    def test_integration_requires_explicit_target_evidence(self):
+        features = json.loads(catalog.MATURITY.read_text("utf8"))
+        states = json.loads(catalog.INTEGRATION.read_text("utf8"))
+        for lang in catalog.LANGS:
+            cells = catalog.integration_cells(features, lang)
+            page = dict(catalog.render(catalog.load_records(), lang))[catalog.edition(catalog.MATURITY_PAGE, lang)]
+            for key in features:
+                line = next(x for x in page.splitlines() if catalog.anchor("scope-" + key) in x)
+                self.assertEqual(line.count("|"), 7)
+                self.assertIn(" | " + cells[key] + " | ", line)
+            self.assertIn("../instrument-dsp/FEATURES.tsv", cells["instrument-clap"].split(" | ")[1])
+            self.assertNotIn(catalog.READINESS["tested"][catalog.LANGS.index(lang)], cells["keys"].split(" | ")[2])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "integration.json"
+            for invalid in ([], ["api", "unknown", "tested"], ["api", "gain-daw", "na"], None):
+                bad = states.copy()
+                if invalid is None:
+                    del bad["keys"]
+                else:
+                    bad["keys"] = invalid
+                path.write_text(json.dumps(bad), encoding="utf8")
+                with patch.object(catalog, "INTEGRATION", path), self.assertRaises(ValueError):
+                    catalog.integration_cells(features, "ja")
+
     def test_feature_maturity(self):
         rows = json.loads(catalog.MATURITY.read_text("utf8"))
         for lang in catalog.LANGS:

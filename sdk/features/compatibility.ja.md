@@ -5,7 +5,7 @@
 [← SDK機能カタログと対応状況](README.ja.md) · 機械支援で作成した資料です。
 
 <a id="capabilities"></a>
-**[機能別の成熟度](maturity.ja.md)**
+**[機能別の成熟度](maturity.ja.md) · [接続先別の結合状況](maturity.ja.md#integration)**
 
 <a id="dsp"></a>
 ## DSP・エフェクトカタログ

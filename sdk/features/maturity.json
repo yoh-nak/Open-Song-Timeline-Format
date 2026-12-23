@@ -860,6 +860,27 @@
       "Keys 0.27.0 在 Windows x64 保证 C ABI 1、分块渲染和 KeysState 1 恢复。"
     ]
   },
+  "instrument-clap": {
+    "area": "sound",
+    "level": "preview",
+    "target": "../instrument-dsp/plugin/CLAP.md",
+    "en": [
+      "OSTF Synth · CLAP instrument",
+      "Windows x64, MIDI 1.0, 16 channels and 96 controls. A reference host checked automation and state recall. DAW use and hardware input remain unverified."
+    ],
+    "ja": [
+      "OSTF Synth・CLAP音源",
+      "Windows x64でMIDI 1.0、16チャンネル、96パラメーター。参照ホストで自動制御と状態復元を確認。実DAWと外部MIDI入力は未検証です。"
+    ],
+    "es": [
+      "OSTF Synth · instrumento CLAP",
+      "Windows x64, MIDI 1.0, 16 canales y 96 controles. Automatización y estado en anfitrión de referencia. Sin prueba de DAW ni entrada física."
+    ],
+    "zh": [
+      "OSTF Synth · CLAP 乐器",
+      "Windows x64，MIDI 1.0、16 通道、96 个参数。参考宿主已验证自动化和状态恢复。实际 DAW 和外部 MIDI 输入尚未验证。"
+    ]
+  },
   "keys-deadline": {
     "area": "sound",
     "level": "unguaranteed",
@@ -971,19 +992,19 @@
     "target": "effects{lang}.md#dsp-status",
     "en": [
       "Portable DSP block processing",
-      "Query the installed library. Stereo C ABI examples cover planar packet splitting and stopped replay using retained PCM and events."
+      "Query the installed library. Stereo C ABI examples cover planar packet splitting and stopped replay using retained PCM and events. DAW evidence covers the CLAP gain chain."
     ],
     "ja": [
       "Portable DSPブロック処理",
-      "導入版で機能を照会します。ステレオC ABI例は左右別のパケット分割と、保存した入力とイベントによる停止中の復元に対応します。"
+      "導入版で機能を照会します。ステレオC ABI例は左右別のパケット分割と、保存した入力とイベントによる停止中の復元に対応します。 DAW実測はCLAPのゲイン処理を含む経路です。"
     ],
     "es": [
       "Procesamiento DSP por bloques",
-      "Consulta la biblioteca instalada. El ejemplo estéreo con ABI C divide paquetes por planos y restaura el estado en pausa con audio y eventos guardados."
+      "Consulta la biblioteca instalada. El ejemplo estéreo con ABI C divide paquetes por planos y restaura el estado en pausa con audio y eventos guardados. En DAW se midió la cadena de ganancia CLAP."
     ],
     "zh": [
       "Portable DSP 分块处理",
-      "查询已安装库。立体声 C ABI 示例支持分声道包拆分及停止后使用保留的音频和事件恢复状态。"
+      "查询已安装库。立体声 C ABI 示例支持分声道包拆分及停止后使用保留的音频和事件恢复状态。 DAW 实测为 CLAP 增益链。"
     ]
   },
   "filters": {
@@ -992,19 +1013,19 @@
     "target": "compatibility{lang}.md#dsp",
     "en": [
       "Filters and EQ",
-      "Prepare filter coefficients before processing audio blocks."
+      "Prepare filter coefficients before processing audio blocks. DAW evidence covers the filter in the CLAP gain chain."
     ],
     "ja": [
       "フィルター・EQ",
-      "ブロック処理の前にフィルター係数を準備します。"
+      "ブロック処理の前にフィルター係数を準備します。 DAW実測はCLAPのゲイン処理に続くフィルターです。"
     ],
     "es": [
       "Filtros y ecualización",
-      "Se preparan los coeficientes antes de procesar los bloques."
+      "Se preparan los coeficientes antes de procesar los bloques. En DAW se probó el filtro tras la ganancia CLAP."
     ],
     "zh": [
       "滤波与均衡",
-      "处理音频块前需准备滤波器系数。"
+      "处理音频块前需准备滤波器系数。 DAW 实测为 CLAP 增益后的滤波器。"
     ]
   },
   "dynamics": {
@@ -1013,19 +1034,19 @@
     "target": "compatibility{lang}.md#dsp",
     "en": [
       "Dynamics",
-      "Linked compression supports mono or stereo sidechain input. Check channel limits per effect."
+      "Linked compression supports mono or stereo sidechain input. Check channel limits per effect. DAW and plug-in results cover the compressor sidechain only."
     ],
     "ja": [
       "コンプレッサー・リミッター",
-      "連動圧縮のサイドチェインはモノ・ステレオに対応。チャンネル数は処理ごとに異なります。"
+      "連動圧縮のサイドチェインはモノ・ステレオに対応。チャンネル数は処理ごとに異なります。 DAW・プラグインの実測はコンプレッサーのサイドチェインに限ります。"
     ],
     "es": [
       "Dinámica",
-      "Compresión enlazada con entrada lateral mono o estéreo. Los canales dependen del efecto."
+      "Compresión enlazada con entrada lateral mono o estéreo. Los canales dependen del efecto. Las pruebas en DAW y complementos solo cubren la cadena lateral del compresor."
     ],
     "zh": [
       "动态处理",
-      "联动压缩支持单声道或立体声侧链，通道限制因效果而异。"
+      "联动压缩支持单声道或立体声侧链，通道限制因效果而异。 DAW 和插件实测仅涵盖压缩器侧链。"
     ]
   },
   "delay": {
@@ -1532,6 +1553,48 @@
       "单音声部的 Python SMF 1 示例，不含音标及音色。"
     ]
   },
+  "midi-device": {
+    "area": "files",
+    "level": "unverified",
+    "target": "maturity{lang}.md#daw",
+    "en": [
+      "External MIDI input",
+      "File exchange and injected note events do not verify MIDI ports, device timestamps or live capture."
+    ],
+    "ja": [
+      "外部MIDI機器からの入力",
+      "SMF変換やホストが送るノートイベントの試験では、実機ポートの接続、入力時刻、演奏の収録は確認できません。"
+    ],
+    "es": [
+      "Entrada MIDI externa",
+      "Los archivos y eventos simulados no acreditan puertos físicos, marcas de tiempo ni captura en vivo."
+    ],
+    "zh": [
+      "外部 MIDI 输入",
+      "文件交换和宿主发送的音符事件不能验证实体端口、时间戳或实时录制。"
+    ]
+  },
+  "audio-device": {
+    "area": "sound",
+    "level": "unverified",
+    "target": "maturity{lang}.md#daw",
+    "en": [
+      "Multichannel audio input",
+      "Output and loopback observations do not establish microphone or audio interface recording. The host must manage input and monitoring."
+    ],
+    "ja": [
+      "外部オーディオ機器からの多チャンネル録音",
+      "出力やループバックの記録から、マイクや外部インターフェースによる録音は判断できません。入力とモニターはホストが担当します。"
+    ],
+    "es": [
+      "Grabación multicanal externa",
+      "Las pruebas de salida y bucle no verifican grabación con micrófono o interfaz. El anfitrión gestiona la entrada y monitorización."
+    ],
+    "zh": [
+      "外部设备多通道录音",
+      "输出与回环记录无法证明麦克风或外置音频接口录音可用。输入和监听由宿主负责。"
+    ]
+  },
   "hpss": {
     "area": "analysis",
     "level": "preview",
@@ -1706,19 +1769,19 @@
     "target": "hosts{lang}.md#tools-status",
     "en": [
       "Tools discovery and execution",
-      "Windows and macOS reference hosts verified VST3/CLAP replacement and missing effect recovery. Windows also verified discovery with authorized workers."
+      "Windows and macOS reference hosts verified VST3/CLAP replacement and missing effect recovery. Windows also verified discovery with authorized workers. The DAW connection covers VST3 proposals."
     ],
     "ja": [
       "Toolsの発見・実行",
-      "Windows・macOS参照ホストでVST3・CLAPの差し替え、旧権限の失効と未接続機器の復旧を検証。Windowsでは許可済み候補の再検出も確認。"
+      "Windows・macOS参照ホストでVST3・CLAPの差し替え、旧権限の失効と未接続機器の復旧を検証。Windowsでは許可済み候補の再検出も確認。 DAW接続はVST3の提案経路です。"
     ],
     "es": [
       "Detección y ejecución de Tools",
-      "Hosts de referencia de Windows y macOS verificaron sustitución y recuperación VST3/CLAP. Windows probó detección con módulos autorizados."
+      "Hosts de referencia de Windows y macOS verificaron sustitución y recuperación VST3/CLAP. Windows probó detección con módulos autorizados. La conexión DAW cubre propuestas VST3."
     ],
     "zh": [
       "Tools 发现与执行",
-      "Windows 和 macOS 参考宿主已验证 VST3/CLAP 替换、权限撤销和缺失设备恢复。Windows 还验证了重新检测已授权的模块。"
+      "Windows 和 macOS 参考宿主已验证 VST3/CLAP 替换、权限撤销和缺失设备恢复。Windows 还验证了重新检测已授权的模块。 DAW 已接入 VST3 提案。"
     ]
   },
   "tools-approval": {
@@ -1748,19 +1811,19 @@
     "target": "hosts{lang}.md#mac-playback",
     "en": [
       "VST3 host",
-      "Windows/macOS reference hosts verified two instances and recovery. Windows also tested rediscovery. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
+      "Windows/macOS probes tested two instances and recovery. Windows rediscovery. DAW path covers VST3 discovery and proposals. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "ja": [
       "VST3ホスト",
-      "Windows・macOS参照ホストで同一製品2台と保存状態の復旧を検証。Windowsでは再検出も確認。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
+      "Windows・macOS参照ホストで同一製品2台と保存状態の復旧を検証。Windowsでは再検出も確認。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery) DAW接続はVST3検出と提案受信です。"
     ],
     "es": [
       "Anfitrión VST3",
-      "Windows y macOS verificaron dos instancias y recuperación en hosts de referencia. Windows probó redetección. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
+      "Pruebas en Windows/macOS con dos instancias y recuperación. Redetección en Windows. DAW: detección y propuestas VST3. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "zh": [
       "VST3 宿主",
-      "Windows 和 macOS 参考宿主已验证两个实例及恢复。Windows 还验证了重新检测。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
+      "Windows 和 macOS 参考宿主已验证两个实例及恢复。Windows 还验证了重新检测。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery) DAW 接入仅指 VST3 发现和提案接收。"
     ]
   },
   "clap": {

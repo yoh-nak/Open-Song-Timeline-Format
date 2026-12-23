@@ -1661,6 +1661,13 @@
     "checks": "Four localized catalogs regenerated, generator tests and local links checked. Existing examples and recorded results reviewed. No runtime, third-party editor or listening tests repeated.",
     "next": "Update the existing format and voice entries when verified conversion fidelity or supported engine routes change."
   },
+  "sdkIntegrationReadiness": {
+    "branch": "develop",
+    "verifiedSource": "83d573c4162170daf8597cc683dde2f69a776c64",
+    "scope": "sdk/features/integration.json and maturity.json. Separate DAW, plug-in and external device evidence. Reviewed SDK_ADOPTION.md, STUDIO_INTEGRATION, OSTF Synth 0.28.0-rc.6, Keys 0.27.0 and effects host reports. Retained pitch undo evidence in its source record.",
+    "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
+    "next": "Update the matching destination with a linked trace when a host or physical device is tested."
+  },
   "sdkFeatureMaturity": {
     "branch": "develop",
     "verifiedSource": "6e531ac66c8c779f5e079f05f5802f3c5720a19e",
