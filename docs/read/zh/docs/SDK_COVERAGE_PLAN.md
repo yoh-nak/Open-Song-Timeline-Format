@@ -29,6 +29,8 @@
 
 [separation-host/10](../../../../examples/sdk/separation-host/README.md#cancel) · Windows x64 rc.4, Python 3.12.14. 60秒分88块导出。开始、中途或最后通知时取消均无残留 WAV。API 和 CLI 重试的70,116帧一致。
 
+[separation-host/11](../../../../examples/sdk/separation-host/README.md#queue) · Windows x64 rc.4, Python 3.12.14. 单工作线程输出70,116帧一致。验证编辑后丢弃、排队与运行时取消、文件冲突和失败清理。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。

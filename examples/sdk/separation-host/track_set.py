@@ -71,6 +71,7 @@ class TrackSet:
     def __init__(self, rate):
         require(type(rate) is int and 0 < rate < 2**32, "Invalid clock")
         self._rate = rate
+        self._revision = 0
         self._pairs = {}
         self._controls = {}
         self._undo = deque(maxlen=HISTORY_LIMIT)
@@ -81,10 +82,15 @@ class TrackSet:
         return self._rate
 
     @property
+    def revision(self):
+        return self._revision
+
+    @property
     def placements(self):
         return tuple(item for item, _ in self._pairs.values())
 
     def close(self):
+        self._revision += 1
         for _, pair in self._pairs.values():
             pair.close()
         self._pairs.clear()
@@ -116,6 +122,7 @@ class TrackSet:
             return False
         self._undo.append((before, after))
         self._controls.update(after)
+        self._revision += 1
         self._redo.clear()
         return True
 
@@ -124,6 +131,7 @@ class TrackSet:
             return False
         change = self._undo.pop()
         self._controls.update(change[0])
+        self._revision += 1
         self._redo.append(change)
         return True
 
@@ -132,6 +140,7 @@ class TrackSet:
             return False
         change = self._redo.pop()
         self._controls.update(change[1])
+        self._revision += 1
         self._undo.append(change)
         return True
 
@@ -150,6 +159,7 @@ class TrackSet:
             self._pairs[clip_id] = item, pair
             for role in item.roles:
                 self._controls[clip_id, role] = Control()
+            self._revision += 1
             return item
         except BaseException:
             pair.close()
@@ -158,7 +168,10 @@ class TrackSet:
     def move(self, clip_id, start):
         item, pair = self._pairs[clip_id]
         check_range(start, item.frames)
+        if start == item.start:
+            return
         self._pairs[clip_id] = replace(item, start=start), pair
+        self._revision += 1
 
     def read(self, start, frames):
         """Return both roles of every intersecting clip, without summing or padding."""
