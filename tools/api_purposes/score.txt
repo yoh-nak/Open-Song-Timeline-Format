@@ -99,3 +99,7 @@ stageNotationBeams | core | 拍に合わせて連桁をまとめ、指定した�
 stageNotationTransposition | core | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。
 TransportBlock | core | 再生ブロックの処理結果を受け取りたい | 読む区間と無音フレーム数、次の再生状態を確認できます。
 plan_transport_block | core | 停止・シーク・ループを含む再生ブロックの読み出し区間を計算したい | 音声デバイスに依存せず、再生区間と次の位置を取得できます。
+CoreTempoPoint | core | 保存したテンポ点のBPMを誤差なく取得したい | 元のTickと四分音符BPMの既約分数を得られる。
+CoreMeterPoint | core | 拍子と拍のグループを表示したい | 元のTick、拍子、保存された拍グループを得られる。
+CoreTempoMeterMap | core | テンポ点と拍子点を同じ時間軸で一覧したい | PPQと独立した2つのマップ、小節起点と長さを得られる。
+read_core_tempo_meter_map | core | DAWのテンポレーンと拍子マーカーを曲の途中まで表示したい | Coreの全テンポ点と拍子点を元のSource Tickで取得できる。

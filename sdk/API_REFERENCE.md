@@ -2851,3 +2851,13 @@ Frames use the host's playback clock after any score repeats and jumps are expan
 The method accepts safe nonnegative integer frames and a required span cap from 1 through 4096. A malformed interval or input raises `SDK.INVALID_ARGUMENT`. Exceeding the span cap raises `SDK.RESOURCE_LIMIT` before returning a partial block. Audio I/O, instrument note lifecycle and DSP state restoration belong to the host.
 
 [Design and replay in Japanese](TRANSPORT.ja.md) · [Runnable Python fixture](../examples/sdk/check_transport_block.py)
+
+## Read the Core tempo and meter map
+
+Python `ostf_sdk.core.read_core_tempo_meter_map(source, max_input_bytes, max_points)` returns an immutable `CoreTempoMeterMap` from standalone Core 5.4.0 or 6.0.0 bytes. Both ordered maps start at Source Tick zero. Each point takes effect at its recorded tick. Change times in the two maps are independent.
+
+- `CoreTempoPoint` exposes exact reduced quarter-note BPM. The numerator and denominator are decimal integer strings, so the saved decimal does not become a binary floating-point approximation.
+- `CoreMeterPoint` exposes the numerator, denominator and optional beat groups. Groups are measured in units of the denominator and sum to the numerator. Meter changes and groups do not shift saved note timestamps.
+- The map includes PPQ and the authored optional duration and bar-number origin. Use `read_core_source_frame_positions` and `read_core_source_tick_positions` for exact conversion on the same written tempo clock.
+
+The point limit covers both maps together. The API returns a diagnostic before returning a result for malformed or over-limit inputs. For a packaged score, inspect the OSTFP and pass its original score bytes. See the [tempo and meter map guide](TEMPO_METER_MAP.ja.md) and the [runnable fixture](../examples/sdk/check_core_tempo_meter_map.py).

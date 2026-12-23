@@ -607,6 +607,7 @@
 | `CoreInspection` | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 | [_core.py](python/src/ostf_sdk/_core.py#L20) |
 | `CoreInterchangeInspection` | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L17) |
 | `CoreLyricWindow` | 選んだ歌唱区間を歌詞付きで別のエディターに渡したい | 歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L2026) |
+| `CoreMeterPoint` | 拍子と拍のグループを表示したい | 元のTick、拍子、保存された拍グループを得られる。 | [_core_time_map.py](python/src/ostf_sdk/_core_time_map.py#L21) |
 | `CoreMigrationSource` | 旧版Scoreを移行する前に何が引っかかるか知りたい | 原本、版、素材宣言、移行を妨げる項目を確認できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L756) |
 | `CoreNotePlacement` | 音高と曲全体での開始・終了位置を指定したい | MIDI音高と整数Source Tickの範囲とノートIDを指定する。 | [_note_staging.py](python/src/ostf_sdk/_note_staging.py#L13) |
 | `CoreResourceStructureDiagnostic` | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L231) |
@@ -619,6 +620,8 @@
 | `CoreSubtitlePresenceEditPreview` | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 | [_core.py](python/src/ostf_sdk/_core.py#L222) |
 | `CoreTakeGroupDiagnostic` | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 | [_validation.py](python/src/ostf_sdk/_validation.py#L1526) |
 | `CoreTakeGroupInspection` | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 | [_validation.py](python/src/ostf_sdk/_validation.py#L1532) |
+| `CoreTempoMeterMap` | テンポ点と拍子点を同じ時間軸で一覧したい | PPQと独立した2つのマップ、小節起点と長さを得られる。 | [_core_time_map.py](python/src/ostf_sdk/_core_time_map.py#L31) |
+| `CoreTempoPoint` | 保存したテンポ点のBPMを誤差なく取得したい | 元のTickと四分音符BPMの既約分数を得られる。 | [_core_time_map.py](python/src/ostf_sdk/_core_time_map.py#L12) |
 | `CoreTitleEditPreview` | 曲名変更を確定する前に、元データと変更後の影響を比較したい | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 | [_core.py](python/src/ostf_sdk/_core.py#L157) |
 | `CoreVisitNote` | 同じ元ノートの複数の演奏をピアノロール上で区別したい | Visit IDと演奏位置で各出現を区別し、noteから元クリップ・元ノートIDと編集前の区間をたどれる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L1926) |
 | `CoreVocalReferenceInspection` | 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい | 検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L72) |
@@ -1062,6 +1065,7 @@
 | `read_core_phoneme_window` | 歌唱エディターでノートに先行する子音の位置を表示したい | 音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L2089) |
 | `read_core_source_frame_positions` | テンポ変更を含むスコア上の打点を音声のサンプル位置に変換したい | 元のBPM値から音声フレームを正確に積分し、分数と丸め後の位置を返す。 | [_package.py](python/src/ostf_sdk/_package.py#L1841) |
 | `read_core_source_tick_positions` | WAVの開始位置からノート候補をスコア上の時刻に合わせたい | 音声フレームの位置をテンポ変更に沿ってSource Tickの既約分数に変換する。 | [_package.py](python/src/ostf_sdk/_package.py#L1880) |
+| `read_core_tempo_meter_map` | DAWのテンポレーンと拍子マーカーを曲の途中まで表示したい | Coreの全テンポ点と拍子点を元のSource Tickで取得できる。 | [_core_time_map.py](python/src/ostf_sdk/_core_time_map.py#L45) |
 | `read_core_visit_note_window` | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | 演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。 | [_validation.py](python/src/ostf_sdk/_validation.py#L1934) |
 | `read_draft_adoption` | 生成候補の採用を、元の状態から追跡したい | 採用開始時のチェックポイントを作成し、保存した採用状態を後から読み取れる。 | [_native_adoption.py](python/src/ostf_sdk/_native_adoption.py#L32) |
 | `read_draft_scale_context` | 選択した小節のコードとスケールをツールへ渡したい | 区間と交差する和声イベントを元の範囲・順序で読み、その文脈を提案要求用に符号化できる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L59) |

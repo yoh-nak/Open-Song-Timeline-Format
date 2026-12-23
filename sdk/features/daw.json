@@ -127,32 +127,26 @@
     ]
   },
   "tempo": {
-    "evidence": "musicxml",
+    "evidence": "core-tempo-meter-map",
     "en": [
       "Tempo and meter maps",
-      "MusicXML 4.0 initial tempo import is stable. SMF tempo and meter changes use an example.",
-      "Tempo curves, clock sync and metronome"
+      "Read the full authored Core map and convert Source Tick and audio-frame positions.",
+      "Metronome, external clock and device playback"
     ],
     "ja": [
       "テンポ・拍子マップ",
-      "MusicXML 4.0の冒頭テンポ取込は安定保証。SMFのテンポ・拍子変更は参照例で交換。",
-      "テンポ曲線、同期、メトロノーム"
+      "Coreに保存した全テンポ点・拍子点を参照し、Source Tickと音声フレームを換算。",
+      "メトロノーム、外部クロック、実機再生"
     ],
     "es": [
       "Mapas de tempo y compás",
-      "Importación estable del tempo inicial de MusicXML 4.0. Los cambios de tempo y compás en SMF se muestran en un ejemplo.",
-      "Curvas, sincronización y metrónomo"
+      "Lee el mapa completo de Core y convierte pulsos de origen y fotogramas de audio.",
+      "Metrónomo, reloj externo y reproducción en dispositivo"
     ],
     "zh": [
       "速度与拍号图",
-      "MusicXML 4.0 初始速度导入有稳定保证，SMF 速度和拍号变化通过示例交换。",
-      "速度曲线、同步与节拍器"
-    ],
-    "level": "scoped",
-    "routes": [
-      "file",
-      "unknown",
-      "na"
+      "读取 Core 的完整变速和拍号，并换算源 Tick 与音频帧。",
+      "节拍器、外部时钟和设备播放"
     ]
   },
   "region": {

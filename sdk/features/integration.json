@@ -137,5 +137,6 @@
   "piano-roll-general-edit": ["pending", "pending", "na"],
   "midi-tool-value-transport": ["sample", "unknown", "na"],
   "transport-frame-control": ["api", "unknown", "na"],
-  "transport-device-playback": ["host", "host", "host"]
+  "transport-device-playback": ["host", "host", "host"],
+  "core-tempo-meter-map": ["api", "unknown", "na"]
 }

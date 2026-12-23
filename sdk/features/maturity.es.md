@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **27** · ◐ Soporte limitado **7** · P Vista previa **23** · △ Experimental **28** · E Ejemplo de referencia **26**
+**Implementación**  ◎ Contrato estable **28** · ◐ Soporte limitado **7** · P Vista previa **23** · △ Experimental **28** · E Ejemplo de referencia **26**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback) / [Mover, redimensionar y eliminar notas](#scope-piano-roll-general-edit)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -58,7 +58,7 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 | [Grabación multipista](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | **SDK**　El ejemplo WASAPI prueba salida. No consta captura multipista.<br>**Anfitrión**　Entrada, armado, monitorización y escritura |
 | [Grabación MIDI en vivo](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | **SDK**　Lee eventos guardados en Core. Sin captura en vivo verificada.<br>**Anfitrión**　Puertos, marcas de tiempo y compensación |
 | [Intercambio de archivos MIDI](#scope-vocal-midi) | **E** | F | ? | — | **SDK**　Ejemplo Python de SMF 1 para voces monofónicas.<br>**Anfitrión**　Importación polifónica general y asignación de pistas |
-| [Mapas de tempo y compás](#scope-musicxml) | **◐** | F | ? | — | **SDK**　Importación estable del tempo inicial de MusicXML 4.0. Los cambios de tempo y compás en SMF se muestran en un ejemplo.<br>**Anfitrión**　Curvas, sincronización y metrónomo |
+| [Mapas de tempo y compás](#scope-core-tempo-meter-map) | **◎** | A | ? | — | **SDK**　Lee el mapa completo de Core y convierte pulsos de origen y fotogramas de audio.<br>**Anfitrión**　Metrónomo, reloj externo y reproducción en dispositivo |
 | [Edición de clips de audio](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | **◐** | A | ? | — | **SDK**　Prepara movimientos y recortes sin modificar el WAV vinculado.<br>**Anfitrión**　Forma de onda, fundidos cruzados y confirmación |
 | [Selección de tomas](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | **SDK**　Propone una toma o silencio para una repetición sin alterar las demás.<br>**Anfitrión**　Carriles, escucha y empalmes |
 | [Estiramiento y ajuste temporal](#scope-warp-render) | **◇** | × | × | — | **SDK**　El análisis de ventanas es experimental. El ajuste temporal está previsto.<br>**Anfitrión**　Marcadores y motor de estiramiento |
@@ -214,6 +214,7 @@ Los símbolos enlazados llevan a las pruebas.
 | [Escucha del acompañamiento en DAW](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | Sin pruebas de reproducción en DAW ni de escucha. |
 | [Reproducción, parada, búsqueda y bucle (control por fotogramas)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | Python calcula tramos, silencio final y siguiente posición. La secuencia del bucle coincide con distintas divisiones de bloque. |
 | [Salida de audio y restauración tras búsqueda](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | El anfitrión controla el dispositivo y restaura voces, MIDI y DSP tras un salto. |
+| [Mapas Core de tempo y compás](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◎** | A | ? | — | Python lee los mapas completos de Core 5.4.0 y 6.0.0 con BPM exactos, cambios de compás y agrupaciones de pulsos. |
 
 <a id="area-sound"></a>
 ## Instrumentos y DSP

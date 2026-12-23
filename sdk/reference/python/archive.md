@@ -2989,7 +2989,7 @@ read_core_source_tick_positions(source: bytes | bytearray, audio_frames: Sequenc
 
 **戻り値 / Returns** `tuple[CoreSourceTickPosition, ...]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L1880) · [実際の呼び出し / Example](../../../examples/sdk/audio-analysis/analysis.py#L83)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L1880) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-core-tempo-and-meter-map) · [実際の呼び出し / Example](../../../examples/sdk/audio-analysis/analysis.py#L83)
 
 ## read_ostfp_document_bytes
 

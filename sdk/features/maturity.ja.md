@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **27** · ◐ 限定対応 **7** · P プレビュー **23** · △ 実験段階 **28** · E 参照例 **26**
+**実装・提供状況**  ◎ 安定保証 **28** · ◐ 限定対応 **7** · P プレビュー **23** · △ 実験段階 **28** · E 参照例 **26**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback) / [ノートの移動・長さ変更・削除](#scope-piano-roll-general-edit)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -58,7 +58,7 @@
 | [マルチトラック録音](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | **SDK**　WASAPI例の検証は出力側。多入力録音の提供は未確認。<br>**ホスト**　入力機器、録音待機、モニター、ディスク書込 |
 | [MIDIリアルタイム録音](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | **SDK**　Coreに保存済みのイベントを参照。実機入力の収録は未確認。<br>**ホスト**　MIDIポート、時刻記録、遅延補正 |
 | [MIDIファイル交換](#scope-vocal-midi) | **E** | F | ? | — | **SDK**　Python例で単音の歌声パートをSMF 1入出力。<br>**ホスト**　汎用の多音取込、トラック割当 |
-| [テンポ・拍子マップ](#scope-musicxml) | **◐** | F | ? | — | **SDK**　MusicXML 4.0の冒頭テンポ取込は安定保証。SMFのテンポ・拍子変更は参照例で交換。<br>**ホスト**　テンポ曲線、同期、メトロノーム |
+| [テンポ・拍子マップ](#scope-core-tempo-meter-map) | **◎** | A | ? | — | **SDK**　Coreに保存した全テンポ点・拍子点を参照し、Source Tickと音声フレームを換算。<br>**ホスト**　メトロノーム、外部クロック、実機再生 |
 | [オーディオクリップ編集](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | **◐** | A | ? | — | **SDK**　紐付け済みリージョンの移動・トリミング案を作成。元のWAVを保持。<br>**ホスト**　波形表示、クロスフェード、変更確定 |
 | [テイク選択・コンピング](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | **SDK**　反復の1回だけ別テイクまたは無音にする候補を作成。<br>**ホスト**　テイク収録、聴き比べ、つなぎ処理 |
 | [録音のタイムストレッチ・ワープ](#scope-warp-render) | **◇** | × | × | — | **SDK**　解析区間の確認は試作段階。音声のワープ処理は計画段階です。<br>**ホスト**　ワープマーカー、伸縮エンジン |
@@ -214,6 +214,7 @@
 | [伴奏のDAW再生・聴感評価](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | 生成した伴奏の実DAWでの再生や聴感は未評価です。 |
 | [再生・停止・シーク・ループ（フレーム制御）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | Pythonで読み出し区間、末尾の無音、次の位置を計算。ブロックの分け方を変えても同じフレーム順でループします。 |
 | [音声デバイスの再生とシーク時の状態復元](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | ホストが音声デバイスを駆動し、シーク時の発音、MIDI、DSPの状態を復元します。 |
+| [Coreのテンポ・拍子マップ](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◎** | A | ? | — | PythonでCore 5.4.0・6.0.0の保存済み全テンポ点と全拍子点を参照。BPMの十進値と拍のグループを保持します。 |
 
 <a id="area-sound"></a>
 ## 音源・DSP

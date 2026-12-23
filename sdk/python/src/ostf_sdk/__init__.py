@@ -515,5 +515,8 @@ __all__ += ["stage_core_midi_event_values"]
 from ._core_transport import TransportBlock, plan_transport_block
 __all__ += ["TransportBlock", "plan_transport_block"]
 
+from ._core_time_map import CoreMeterPoint, CoreTempoMeterMap, CoreTempoPoint, read_core_tempo_meter_map
+__all__ += ["CoreMeterPoint", "CoreTempoMeterMap", "CoreTempoPoint", "read_core_tempo_meter_map"]
+
 from ._notation_melody import stage_notation_melody, stage_piano_score, stage_notation_spelling, stage_notation_beams, stage_notation_ending, stage_notation_repeats, stage_notation_jump, stage_notation_marks, stage_notation_phrasing, stage_notation_grace_notes, stage_notation_courtesy_accidentals, stage_notation_splits, stage_notation_rests, export_notation_multi_measure_rests, stage_notation_multi_measure_rests, read_notation_multi_measure_rests, stage_notation_transposition
 __all__ += ["stage_notation_melody", "stage_piano_score", "stage_notation_spelling", "stage_notation_beams", "stage_notation_ending", "stage_notation_repeats", "stage_notation_jump", "stage_notation_marks", "stage_notation_phrasing", "stage_notation_grace_notes", "stage_notation_courtesy_accidentals", "stage_notation_splits", "stage_notation_rests", "export_notation_multi_measure_rests", "stage_notation_multi_measure_rests", "read_notation_multi_measure_rests", "stage_notation_transposition"]

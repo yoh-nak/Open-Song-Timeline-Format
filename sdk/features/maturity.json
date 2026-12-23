@@ -2917,5 +2917,26 @@
       "音频设备播放与定位后的状态恢复",
       "宿主驱动音频设备，并在定位后恢复发声、MIDI 与 DSP 状态。"
     ]
+  },
+  "core-tempo-meter-map": {
+    "area": "arrangement",
+    "level": "stable",
+    "target": "../TEMPO_METER_MAP.ja.md",
+    "en": [
+      "Core tempo and meter maps",
+      "Python reads the complete authored Core 5.4.0 and 6.0.0 maps with exact step BPM, meter changes and optional beat groups."
+    ],
+    "ja": [
+      "Coreのテンポ・拍子マップ",
+      "PythonでCore 5.4.0・6.0.0の保存済み全テンポ点と全拍子点を参照。BPMの十進値と拍のグループを保持します。"
+    ],
+    "es": [
+      "Mapas Core de tempo y compás",
+      "Python lee los mapas completos de Core 5.4.0 y 6.0.0 con BPM exactos, cambios de compás y agrupaciones de pulsos."
+    ],
+    "zh": [
+      "Core 速度与拍号图",
+      "Python 读取 Core 5.4.0 和 6.0.0 中保存的全部变速与拍号点，保留精确 BPM 与拍组。"
+    ]
   }
 }

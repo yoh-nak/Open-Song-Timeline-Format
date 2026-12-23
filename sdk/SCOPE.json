@@ -4,6 +4,13 @@
   "isNativeImplementationProfile": false,
   "sdkVersion": "1.1.27",
   "pythonPackageVersion": "1.1.27",
+  "coreTempoMeterMap": {
+    "status": "stable",
+    "pythonApi": "ostf_sdk.core.read_core_tempo_meter_map",
+    "scope": "Read authored Source Tick tempo and meter maps in Core 5.4.0 and 6.0.0. Preserve decimal BPM ratios, beat groups and optional timeline metadata.",
+    "verification": "../examples/sdk/check_core_tempo_meter_map.py",
+    "separateOperations": "Conversion, editing, expanded playback and device synchronization."
+  },
   "transportFrameControl": {
     "status": "stable",
     "pythonApi": "ostf_sdk.core.plan_transport_block",

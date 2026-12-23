@@ -1861,7 +1861,7 @@ def read_core_source_frame_positions(
                                    _placement_tempos(score, original, spend), spend)
 
 
-def _placement_tempos(score, original, spend):
+def _placement_tempos(score, original, spend=None):
     tempos = _source_tempos(score, spend, source=original)
     if not tempos or tempos[0][0] != 0:
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected a valid tempo map starting at Source Tick zero.")
