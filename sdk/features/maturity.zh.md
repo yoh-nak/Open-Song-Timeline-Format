@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **29** · ◐ 有限支持 **7** · P 预览版 **23** · △ 实验阶段 **28** · E 参考示例 **26**
+**实现与提供情况**  ◎ 稳定保证 **29** · ◐ 有限支持 **7** · P 预览版 **23** · △ 实验阶段 **28** · E 参考示例 **28**
 
 **规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback) / [移动、调整长度和删除音符](#scope-piano-roll-general-edit)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -77,7 +77,7 @@
 | [轨道冻结](../reference/python/archive.md#stage_draft_track_freeze) | **△** | A | ? | — | ? | **SDK**　草案接口保存已验证的渲染音频并保留源素材。<br>**宿主**　轨道渲染与播放源切换 |
 | [混缩与 WAV 导出](compatibility.zh.md#formats) | **E** | E | ? | — | ? | **SDK**　串联 DSP 生成 PCM，离线示例展示 WAV 写入。<br>**宿主**　渲染全部音轨、混合总线、处理尾音并编码 |
 | [分轨导出](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　Node 和 C# 示例可交换两个合成歌声分轨。<br>**宿主**　选择任意轨道或总线并批量导出 |
-| [网络协作](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　批准 WAV 替换提案，通过双向 TLS 发送并导出已保存的工程。<br>**宿主**　宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
+| [网络协作](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　批准 WAV 替换提案，通过双向 TLS 发送并导出已保存的工程。<br>**宿主**　宿主负责用户注册、证书签发与吊销及跨设备信任策略。 |
 | [工程间音符交换](#scope-exchange-dawproject) | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | **SDK**　Core 与 DAWproject 及四种歌声格式的实验性往返。歌词与力度支持因格式而异。<br>**宿主**　检查损失并验证目标软件 |
 | [歌手分配与歌声恢复](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　双声部 IPA 示例支持选择性重合成和已验证 WAV 回放。<br>**宿主**　管理配唱、声库与回放策略 |
 
@@ -437,9 +437,11 @@ Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查
 | [断线后查询编辑结果](network.zh.md#network-recovery)<a id="scope-network-recovery"></a> | **E** | E | ? | — | ? | Windows 本机 HTTP。Python 在传输或提交时遇到 SQLite 空间不足，恢复容量后重试只产生一次修订。短编辑也测试了 Node.js。未验证 DAW。 |
 | [Distributed Session 0.7 历史恢复](network.zh.md#session-history)<a id="scope-session-history"></a> | **◐** | A | ? | — | ? | 从可信快照校验事件并恢复音轨分配和演奏位置。SQLite 存储修订与演奏状态修订分开管理。 |
 | [Distributed Session 0.8 读取](network.zh.md#session-read)<a id="scope-session-read"></a> | **◐** | A | ? | — | ? | Core 6.0.0 读取器检查快照和事件的文档角色与绑定。尚未实现全部事件的应用。 |
-| [参与者身份和权限](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **H** | H | ? | ? | H | 宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
+| [参与者身份和权限](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **H** | H | ? | ? | H | 宿主负责用户注册、证书签发与吊销及跨设备信任策略。 |
 | [跨设备协作](../../examples/sdk/network/README.md#standalone)<a id="scope-network-devices"></a> | **?** | ? | ? | ◇ | ? | 可指定私有 IPv4，尚未测量跨设备通信、网络延迟和丢包。 |
 | [多设备同步播放](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **◇** | ? | ? | ◇ | × | 计划测量设备间时钟漂移和 Visit 对齐情况。尚无法保证远程合奏延迟。 |
 | [使用双向 TLS 恢复编辑](network.zh.md#network-mtls)<a id="scope-network-mtls"></a> | **E** | E | ? | — | ? | Windows 本机 HTTPS，TLS 1.3。更换证书后由 Node.js 继续 Python 的 200 毫秒 WAV 传输并恢复回执。重启后拒绝旧证书和旧许可。 |
 | [HTTPS 传输自动恢复](network.zh.md#network-delivery)<a id="scope-network-delivery"></a> | **E** | E | ? | — | ? | Windows 本机双向 TLS，Python 在延迟、消息丢失及旧响应下仅重发 200 毫秒 WAV 的一个分段。60 秒 WAV 的 46 段各发送一次，修订一次。未测跨设备丢包。 |
 | [独立启动协作宿主与发送端](network.zh.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | ? | Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。 |
+| [连接诊断与传输进度](network.zh.md#network-status)<a id="scope-network-status"></a> | **E** | E | ? | ? | ? | Windows 本机双向 TLS，Python CLI 只读核对事务并显示宿主实例、剩余字节及回执。耗时包含建立连接。 |
+| [暂停和恢复参与者权限](network.zh.md#network-suspend)<a id="scope-network-suspend"></a> | **E** | E | ? | ? | ? | Windows 本机示例。SQLite 保存暂停状态，重启后仍有效。恢复后须获取新许可。证书吊销另行管理。 |

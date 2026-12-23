@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[プロジェクトの分割転送](#exchange-ranges) · [編集案の作成と競合判定](#exchange-review) · [切断後の編集結果の照会](#network-recovery) · [相互TLSによる編集再開](#network-mtls) · [HTTPS転送の自動復旧](#network-delivery) · [共同編集ホストと送信側の独立起動](#network-standalone) · [Distributed Session 0.7の履歴復旧](#session-history) · [Distributed Session 0.8の読込](#session-read)
+[プロジェクトの分割転送](#exchange-ranges) · [編集案の作成と競合判定](#exchange-review) · [切断後の編集結果の照会](#network-recovery) · [相互TLSによる編集再開](#network-mtls) · [HTTPS転送の自動復旧](#network-delivery) · [共同編集ホストと送信側の独立起動](#network-standalone) · [接続診断と転送状況の照会](#network-status) · [参加者のアクセス停止と再開](#network-suspend) · [Distributed Session 0.7の履歴復旧](#session-history) · [Distributed Session 0.8の読込](#session-read)
 
 機械支援で作成した資料です。
 
@@ -63,6 +63,24 @@ WAVの差し替え案を承認し、相互TLSで送信して確定済みのプ�
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | Windowsの127.0.0.2でPython CLIを別プロセス・別フォルダー・別証明書で検証。再起動後の結果照会とOSTFPの書き出しに成功。試験データはバイト単位で一致。別端末間は未検証。 | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
+
+<a id="network-status"></a>
+## 接続診断と転送状況の照会
+
+編集を送らずに、接続先・WAVの残り区間・確定結果を確認します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Windowsのループバック相互TLSでPython CLIを検証。読み取り専用の照会で取引を照合し、ホストの起動識別子、残りバイト数、確定結果を表示。照会時間は接続処理を含みます。 | [CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py) |
+
+<a id="network-suspend"></a>
+## 参加者のアクセス停止と再開
+
+受信済みの区間を保持して、参加者の転送と確定を一時停止します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Windowsのループバック参照例。ホスト側のSQLiteに停止状態を保存し、再起動後も維持。再開には新しい編集許可が必要です。証明書自体の失効は対象外です。 | [CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7の履歴復旧

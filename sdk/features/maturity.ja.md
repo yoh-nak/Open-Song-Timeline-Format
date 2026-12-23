@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **29** · ◐ 限定対応 **7** · P プレビュー **23** · △ 実験段階 **28** · E 参照例 **26**
+**実装・提供状況**  ◎ 安定保証 **29** · ◐ 限定対応 **7** · P プレビュー **23** · △ 実験段階 **28** · E 参照例 **28**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback) / [ノートの移動・長さ変更・削除](#scope-piano-roll-general-edit)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -77,7 +77,7 @@
 | [トラックのフリーズ](../reference/python/archive.md#stage_draft_track_freeze) | **△** | A | ? | — | ? | **SDK**　草案APIで検証済みの音声と元の素材を保存。<br>**ホスト**　トラックの音声生成、再生元の切替 |
 | [ミックスダウン・WAV書出](compatibility.ja.md#formats) | **E** | E | ? | — | ? | **SDK**　直列DSPでPCMを生成。WAV保存はオフライン例で確認。<br>**ホスト**　全トラックの描画、バス合成、残響末尾処理、符号化 |
 | [ステム書き出し](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　NodeとC#の例で合成歌声2パートを個別に受け渡し。<br>**ホスト**　任意のトラック・バス選択と一括書出 |
-| [ネットワークと共同制作](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　WAVの差し替え案を承認し、相互TLSで送信して確定済みのプロジェクトを書き出します。<br>**ホスト**　利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。 |
+| [ネットワークと共同制作](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　WAVの差し替え案を承認し、相互TLSで送信して確定済みのプロジェクトを書き出します。<br>**ホスト**　利用者登録、証明書の発行・失効、別端末間の信頼設定はホストが担当します。 |
 | [プロジェクト間の音符交換](#scope-exchange-dawproject) | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | **SDK**　CoreとDAWproject・歌声4形式を往復する試験例。歌詞とベロシティの扱いは形式ごとに異なります。<br>**ホスト**　欠落の確認、受け側製品での検証 |
 | [歌手の割当と歌声の再現](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　2声のIPA例で、声部別の再合成と検証済み保存WAVの再生を確認。<br>**ホスト**　配役、声フォント管理、再生方法の選択 |
 
@@ -437,9 +437,11 @@ Tool → ホスト → プラグインの順に操作が伝わります。ホス
 | [切断後の編集結果の照会](network.ja.md#network-recovery)<a id="scope-network-recovery"></a> | **E** | E | ? | — | ? | WindowsのループバックHTTPで、転送中・確定時のSQLite容量不足からPythonで復旧。再送後も改訂は1回。短い編集はNode.jsでも確認。DAWは未検証。 |
 | [Distributed Session 0.7の履歴復旧](network.ja.md#session-history)<a id="scope-session-history"></a> | **◐** | A | ? | — | ? | 信頼済みの初期状態からイベントを検証し、担当トラックと演奏位置を復元。SQLiteの保存改訂と演奏状態の改訂は別に扱います。 |
 | [Distributed Session 0.8の読込](network.ja.md#session-read)<a id="scope-session-read"></a> | **◐** | A | ? | — | ? | Core 6.0.0でスナップショットとイベントの役割・参照関係を検査。全イベントを適用する処理は未完了です。 |
-| [参加者認証と権限管理](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **H** | H | ? | ? | H | 利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。 |
+| [参加者認証と権限管理](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **H** | H | ? | ? | H | 利用者登録、証明書の発行・失効、別端末間の信頼設定はホストが担当します。 |
 | [別端末間の共同編集](../../examples/sdk/network/README.md#standalone)<a id="scope-network-devices"></a> | **?** | ? | ? | ◇ | ? | プライベートIPv4の指定に対応。別端末間の通信、実回線での遅延・パケット損失は未測定です。 |
 | [複数端末の同期再生](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **◇** | ? | ? | ◇ | × | 端末間の時計のずれとVisitの一致を測定する計画です。遠隔合奏の遅延は保証していません。 |
 | [相互TLSによる編集再開](network.ja.md#network-mtls)<a id="scope-network-mtls"></a> | **E** | E | ? | — | ? | WindowsのループバックHTTPSでTLS 1.3を使用。証明書を更新し、PythonからNode.jsへ200ミリ秒のWAV転送を引き継ぎ、確定結果を復旧。再起動後は旧証明書と旧許可を拒否。 |
 | [HTTPS転送の自動復旧](network.ja.md#network-delivery)<a id="scope-network-delivery"></a> | **E** | E | ? | — | ? | Windowsのループバック相互TLSでPythonを検証。遅延・欠落・古い応答がある200ミリ秒のWAVは1区間のみ再送。60秒のWAVは全46区間を各1回送信し、改訂は1回。端末間は未検証。 |
 | [共同編集ホストと送信側の独立起動](network.ja.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | ? | Windowsの127.0.0.2でPython CLIを別プロセス・別フォルダー・別証明書で検証。再起動後の結果照会とOSTFPの書き出しに成功。試験データはバイト単位で一致。別端末間は未検証。 |
+| [接続診断と転送状況の照会](network.ja.md#network-status)<a id="scope-network-status"></a> | **E** | E | ? | ? | ? | Windowsのループバック相互TLSでPython CLIを検証。読み取り専用の照会で取引を照合し、ホストの起動識別子、残りバイト数、確定結果を表示。照会時間は接続処理を含みます。 |
+| [参加者のアクセス停止と再開](network.ja.md#network-suspend)<a id="scope-network-suspend"></a> | **E** | E | ? | ? | ? | Windowsのループバック参照例。ホスト側のSQLiteに停止状態を保存し、再起動後も維持。再開には新しい編集許可が必要です。証明書自体の失効は対象外です。 |

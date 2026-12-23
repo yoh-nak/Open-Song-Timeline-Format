@@ -2525,19 +2525,19 @@
     "target": "../../examples/sdk/network/README.md",
     "en": [
       "Participant access",
-      "Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities."
+      "Enrollment, certificate issuance and revocation, and cross-device trust policy belong to the host."
     ],
     "ja": [
       "参加者認証と権限管理",
-      "利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。"
+      "利用者登録、証明書の発行・失効、別端末間の信頼設定はホストが担当します。"
     ],
     "es": [
       "Acceso de participantes",
-      "El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos."
+      "El anfitrión gestiona altas, emisión y revocación de certificados y confianza entre equipos."
     ],
     "zh": [
       "参与者身份和权限",
-      "宿主负责注册、证书签发、运行时吊销和跨设备信任策略。"
+      "宿主负责用户注册、证书签发与吊销及跨设备信任策略。"
     ]
   },
   "network-devices": {
@@ -2958,6 +2958,48 @@
     "zh": [
       "音频片段裁剪与移动",
       "Python、TypeScript 和 JavaScript 为无设备的 OSTFP 2.0.0 中已绑定 PCM WAV 的片段生成编辑候选。在 Windows 验证保存、重开、PCM 和撤销。"
+    ]
+  },
+  "network-status": {
+    "area": "network",
+    "level": "example",
+    "target": "network{lang}.md#network-status",
+    "en": [
+      "Check review progress",
+      "Python CLI, Windows loopback mTLS. Read-only status checks the transaction and reports a host instance, pending bytes and receipt. Elapsed time includes connection setup."
+    ],
+    "ja": [
+      "接続診断と転送状況の照会",
+      "Windowsのループバック相互TLSでPython CLIを検証。読み取り専用の照会で取引を照合し、ホストの起動識別子、残りバイト数、確定結果を表示。照会時間は接続処理を含みます。"
+    ],
+    "es": [
+      "Consultar el progreso",
+      "CLI Python con mTLS local en Windows. Consulta de solo lectura con instancia del anfitrión, bytes pendientes y recibo. El tiempo incluye la conexión."
+    ],
+    "zh": [
+      "连接诊断与传输进度",
+      "Windows 本机双向 TLS，Python CLI 只读核对事务并显示宿主实例、剩余字节及回执。耗时包含建立连接。"
+    ]
+  },
+  "network-suspend": {
+    "area": "network",
+    "level": "example",
+    "target": "network{lang}.md#network-suspend",
+    "en": [
+      "Pause participant access",
+      "Windows loopback example. Local SQLite controls persist across restarts. Resuming requires a fresh grant. Certificate revocation is separate."
+    ],
+    "ja": [
+      "参加者のアクセス停止と再開",
+      "Windowsのループバック参照例。ホスト側のSQLiteに停止状態を保存し、再起動後も維持。再開には新しい編集許可が必要です。証明書自体の失効は対象外です。"
+    ],
+    "es": [
+      "Suspender y reanudar el acceso",
+      "Ejemplo local de Windows. La suspensión persiste en SQLite tras reiniciar. Al reanudar se necesita un permiso nuevo. La revocación del certificado es independiente."
+    ],
+    "zh": [
+      "暂停和恢复参与者权限",
+      "Windows 本机示例。SQLite 保存暂停状态，重启后仍有效。恢复后须获取新许可。证书吊销另行管理。"
     ]
   }
 }
