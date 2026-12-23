@@ -5,22 +5,22 @@
 <a id="ja"></a>
 ## 日本語
 
-OSTFSynth.clap をホストがスキャンする CLAP フォルダーに置き、再スキャン後にインストゥルメントとして読み込みます。MIDI 1.0 を有効にしてノートを送ります。初期音色は鋸歯状波です。各チャンネルで下表の Program Change をノートより先に送ってください。ホストがCLAPの状態を保存すると、16チャンネルの音色、音量、パン、エクスプレッション、明るさ、余韻を復元できます。発音中の音、ペダル、ベンドはリセットします。専用画面はありません。実 DAW と再生期限は未検証です。
+OSTFSynth.clap をホストがスキャンする CLAP フォルダーに置き、再スキャン後にインストゥルメントとして読み込みます。MIDI 1.0 を有効にしてノートを送ります。初期音色は鋸歯状波です。各チャンネルで下表の Program Change をノートより先に送ってください。ホストがCLAPの状態を保存すると、16チャンネルの音色、音量、パン、エクスプレッション、明るさ、余韻を復元できます。発音中の音、ペダル、ベンドはリセットします。専用画面はありません。実 DAW は未検証です。独立ホストで期限超過を観測しました。
 
 <a id="en"></a>
 ## English
 
-Place OSTFSynth.clap in a CLAP folder scanned by the host. Rescan, insert OSTF Synth as an instrument and send MIDI 1.0. The default is saw. Send the program before the first note on each channel. CLAP state restores the program, volume, pan, expression, brightness and release on all 16 channels. Voices, pedal and bend reset. No editor. DAW operation and audio deadlines remain unverified.
+Place OSTFSynth.clap in a CLAP folder scanned by the host. Rescan, insert OSTF Synth as an instrument and send MIDI 1.0. The default is saw. Send the program before the first note on each channel. CLAP state restores the program, volume, pan, expression, brightness and release on all 16 channels. Voices, pedal and bend reset. No editor. DAW operation is unverified. The standalone probe missed deadlines.
 
 <a id="es"></a>
 ## Español
 
-Coloque OSTFSynth.clap en una carpeta CLAP que examine el anfitrión. Vuelva a explorar, inserte OSTF Synth como instrumento y envíe MIDI 1.0. La onda inicial es de sierra. Envíe el programa antes de la primera nota de cada canal. El estado CLAP restaura programa, volumen, panorama, expresión, brillo y liberación en los 16 canales. Se reinician voces, pedal y rueda de tono. Sin editor. No se verificaron DAW ni plazos de audio.
+Coloque OSTFSynth.clap en una carpeta CLAP que examine el anfitrión. Vuelva a explorar, inserte OSTF Synth como instrumento y envíe MIDI 1.0. La onda inicial es de sierra. Envíe el programa antes de la primera nota de cada canal. El estado CLAP restaura programa, volumen, panorama, expresión, brillo y liberación en los 16 canales. Se reinician voces, pedal y rueda de tono. Sin editor. Sin verificar en DAW. Se superaron los plazos en la prueba independiente.
 
 <a id="zh"></a>
 ## 简体中文
 
-将 OSTFSynth.clap 放入宿主扫描的 CLAP 文件夹。重新扫描并加载 OSTF Synth 乐器，发送 MIDI 1.0。默认波形为锯齿波。各通道先发送音色切换，再发送音符。CLAP 状态可恢复 16 个通道的音色、音量、声像、表情、亮度和释音。重置发声、踏板和弯音。无编辑器。未验证实际 DAW 或音频处理期限。
+将 OSTFSynth.clap 放入宿主扫描的 CLAP 文件夹。重新扫描并加载 OSTF Synth 乐器，发送 MIDI 1.0。默认波形为锯齿波。各通道先发送音色切换，再发送音符。CLAP 状态可恢复 16 个通道的音色、音量、声像、表情、亮度和释音。重置发声、踏板和弯音。无编辑器。尚未验证实际 DAW。独立宿主测试出现超时。
 
 |Program Change (wire byte)|日本語|English|Español|简体中文|
 |---:|---|---|---|---|
@@ -117,3 +117,33 @@ Español · Guarde desde el hilo principal. Compruebe el ID antes de cargar y co
 Use exact format and namespace, plug-in ID and layout revision. No KeysState conversion. Hosts own their own IDs. CLAP returns a boolean for load/save. The host distinguishes missing module, absent extension and ID mismatch before load. The reader fixture reports missing, unsupported, format, id, revision, corrupt, apply and verify. Invalid ranges count as corrupt. Host stubs exercise apply and verify failures. Reject short, trailing or invalid records without changing settings. Compare a new save to detect readback mismatch. A pending save reflects the accepted setup before rendering. The audio thread rechecks the applied fields, with process failure on mismatch. A load racing a callback can take effect one block later. A newer pending load supersedes the previous one. Save can return false under contention. Retry from the main thread. No active notes, delay memory, automation progress, bend, pedal or host routing in the record. Ramps resume at their targets.
 
 Run the commands above in order with Python 3.10+ without optimization. The C++ host writes setup.bin in up to seven-byte chunks, recall.events as decimal frame/status/data tuples and recall.f32 as planar little-endian float32. The independent Python CLAP consumer reads three bytes at a time and compares the same 32 events in 127-frame calls against one 8192-frame call. At 48 kHz on Windows x64, all 8192 stereo frames matched bit for bit. Nine malformed states, two stream failures and 256 concurrent load/save pairs per run were tested in ten runs. The writer fills an inactive bank before publishing it, so a paused write leaves the previous setup available. This is an offline functional check, not a deadline test.
+
+<a id="timing"></a>
+## CLAP timing · Instrument probe 1 · 2026-12-23
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-rc.6
+SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
+
+`clap-build.cmd` → `clap-test.cmd` → `clap_host.exe --timing` → `timing-{64,128,480}.csv`
+
+**日本語**　計測には develop の試験ホストを使用します。rc.6 ZIP にこのオプションはありません。空の作業フォルダーで上記を実行します。48 kHz、16チャンネル、32音、4音色。64ブロックごとに再打鍵し、他のブロックでは先頭にCC74、中央にベンド、末尾にCC72を送ります。各条件で64ブロックの予熱後、休止を挟まず4096回測定しました。全条件で期限を超えた回があります。実DAWや音声デバイスでの音切れは未確認です。合計の差にはCPU時間の丸め誤差が含まれ、個別のOS待ち時間は特定できません。
+
+**English** Use the develop host in an empty working directory. The rc.6 ZIP predates this option. At 48 kHz, retrigger 32 voices on 16 channels across four programs every 64 blocks. Other blocks carry CC74 at frame zero, bend halfway and CC72 on the last frame, 48 events per call. After 64 warm-up calls per width, run 4096 unpaced calls. All widths missed deadlines. DAW and device dropouts were not tested. The aggregate residual includes CPU accounting error and cannot isolate per-block OS waits.
+
+**Español** Use el anfitrión de develop en una carpeta vacía. El ZIP rc.6 es anterior a esta opción. A 48 kHz se reactivan 32 voces en 16 canales con cuatro programas cada 64 bloques. Los demás llevan CC74 al inicio, inflexión a mitad y CC72 al final. Tras 64 bloques de calentamiento se miden 4096 sin pausas por tamaño. Hubo retrasos en todos. Sin prueba de cortes en DAW o dispositivo. La diferencia total incluye el redondeo del tiempo de CPU y no separa la espera del sistema por bloque.
+
+**简体中文**　在空目录中使用 develop 的测试宿主。rc.6 ZIP 尚无此选项。48 kHz、16 通道、32 声部、4 种音色，每 64 块重新触发。其他块在首帧、中间和末帧分别发送 CC74、弯音和 CC72。每种块长预热 64 块后连续测量 4096 块。所有块长均出现超时，未测试实际 DAW 或设备的音频中断。总差值包含 CPU 计时误差，无法分离每块的系统等待时间。
+
+| Frames | Deadline µs | Median µs | p99 µs | Max µs | Late / 4096 | Thread cycles median / p99 / max | Cycles at max µs |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 64 | 1333.33 | 51.1 | 1289.2 | 81482.3 | 40 | 172713 / 276792 / 545494 | 235284 |
+| 128 | 2666.67 | 103.3 | 6481.5 | 119518.9 | 77 | 340492 / 444342 / 1109020 | 397282 |
+| 480 | 10000 | 379.4 | 15335.9 | 171861.2 | 64 | 1204535 / 1495554 / 2635580 | 1232376 |
+
+| Frames | Loop wall ms | Thread CPU ms | Wall − CPU ms |
+|---:|---:|---:|---:|
+| 64 | 637.717 | 250.000 | 387.717 |
+| 128 | 1614.914 | 468.750 | 1146.164 |
+| 480 | 4381.841 | 1437.500 | 2944.341 |
+
+[Measurement code](clap_timing.hpp) uses QueryPerformanceCounter around process and QueryThreadCycleTime around both counter reads. Cycles are reported without time conversion. Median averages the middle pair. p99 uses nearest rank. A miss means elapsed time strictly exceeds frames / 48000 seconds. Loop totals include host work between calls. GetThreadTimes adds kernel and user time with [coarse accounting](../HOST_REALTIME.ja.md). CSV writing and sorting follow the timed loop. Use a fresh directory because each run replaces the CSV files.

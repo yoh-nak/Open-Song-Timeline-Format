@@ -25,7 +25,10 @@ struct Queue {
     }
 };
 
-int main() {
+#include "clap_timing.hpp"
+
+int main(int argc,char **argv) {
+    CHECK(argc==1 || (argc==2 && !std::strcmp(argv[1],"--timing")));
     auto lib=LoadLibraryW(L".\\OSTFSynth.clap");
     CHECK(lib);
     auto entry=reinterpret_cast<const clap_plugin_entry_t*>(GetProcAddress(lib,"clap_entry"));
@@ -55,6 +58,16 @@ int main() {
     b.audio_outputs=&output;
     b.audio_outputs_count=1;
     b.in_events=&q.api;
+    if (argc==2) {
+        for (unsigned width:{64u,128u,480u})
+            CHECK(!measure_blocks(p,b,q,width));
+        p->stop_processing(p);
+        p->deactivate(p);
+        p->destroy(p);
+        entry->deinit();
+        CHECK(FreeLibrary(lib));
+        return 0;
+    }
     b.frames_count=8192;
     q.add(4096,0x90,69,100);
     CHECK(p->process(p,&b)==CLAP_PROCESS_CONTINUE);
