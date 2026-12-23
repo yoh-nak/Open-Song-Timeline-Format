@@ -29,25 +29,25 @@
     "en": {
       "name": "Score recognition",
       "purpose": "Extract a candidate Core score from a PDF or PNG.",
-      "status": "Experimental · Windows Python CLI, staff-grid 0.14. PDF and simulated scans. 36 localized conflicts, 108 incomplete reviews blocked, 36 corrected Core candidates. No scanner or DAW.",
+      "status": "Experimental · Windows Python CLI, staff-grid 0.15. PDF and simulated scans. 24 shifted-rest inputs and 24 corrected two-beat conflicts matched Core references. No scanner or DAW.",
       "links": "[Score recognition](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts)"
     },
     "ja": {
       "name": "楽譜認識",
       "purpose": "PDFやPNGの楽譜からCoreスコアの候補を作ります。",
-      "status": "Experimental · Windows Python CLI、staff-grid 0.14。電子PDFと模擬スキャンで休符・符尾の競合36件を位置付きで検出。未確認108件を保留、訂正後36件をCore候補に変換。実機・DAW未検証。",
+      "status": "Experimental · Windows Python CLI、staff-grid 0.15。電子PDFと模擬スキャンで休符の位置ずれ24件と、隣接2拍の競合を訂正した24件のCore候補が一致。実機・DAW未検証。",
       "links": "[楽譜認識](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts)"
     },
     "es": {
       "name": "Reconocimiento de partituras",
       "purpose": "Extrae una partitura Core candidata de un PDF o PNG.",
-      "status": "Experimental · Python en Windows, staff-grid 0.14. PDF y escaneos simulados. 36 conflictos localizados, 108 revisiones incompletas bloqueadas y 36 candidatos Core tras corregir. Sin escáner físico ni DAW.",
+      "status": "Experimental · Python en Windows, staff-grid 0.15. PDF y escaneos simulados. Coincidieron 24 casos con silencios desplazados y 24 con conflictos corregidos en dos pulsos. Sin escáner físico ni DAW.",
       "links": "[Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts)"
     },
     "zh": {
       "name": "乐谱识别",
       "purpose": "从 PDF 或 PNG 乐谱提取候选 Core 乐曲。",
-      "status": "Experimental · Windows Python CLI，staff-grid 0.14。PDF 和模拟扫描中定位 36 例休止符或符尾冲突，拦截 108 次不完整复核，修正后生成 36 个 Core 候选。未测试实体扫描仪或 DAW。",
+      "status": "Experimental · Windows Python CLI，staff-grid 0.15。PDF 和模拟扫描中，24 例休止符偏移与 24 例相邻两拍冲突修正后的 Core 候选一致。未测试实体扫描仪或 DAW。",
       "links": "[乐谱识别](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts)"
     }
   },

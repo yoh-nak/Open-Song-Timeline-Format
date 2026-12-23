@@ -22,12 +22,14 @@ def read_mixed(page, layout, cells, enabled, marks):
 
         def rest(x,dy):
             dot = all(ink(x-.26+d,2.64+h+dy) for d,h in ((0,.1),(-.11,0),(.11,0),(0,-.1)))
+            if not dot:
+                return False
             slash = all(stroke(x+.4-(2.85-y)*.4,y+dy) for y in (2.72,2.4,1.72,1.43,1.17))
-            return dot and slash
+            return slash
 
         def rest_hits(x):
             # Keep separate clusters distinct even if they imply the same duration.
-            return [(i,j) for i in range(-6,7) for j in (-10,-5,0,5,10)
+            return [(i,j) for i in range(-6,7) for j in range(-10,11)
                     if rest(x+i/10,j/10)]
 
         def flagged(x,down=False):
@@ -61,6 +63,11 @@ def read_mixed(page, layout, cells, enabled, marks):
                     and quarter_rest(lambda x,y: x > -1.45 and ink(x,y)) == 0):
                 cell.update(choices=[dict(kind="rest")], confidence=1)
 
+        # The hook of an independently verified quarter rest can resemble a
+        # shifted eighth rest. Require a neighboring flag before overriding it.
+        if cell["choices"] == [dict(kind="rest")] and not (
+                flagged(3.2) or flagged(3.2,True)):
+            continue
         left, right = rest_hits(0), rest_hits(3.2)
         # A nearby beamed head can resemble a downward flag. Without a rest,
         # require its attached stem and head before claiming the beat.
@@ -75,14 +82,17 @@ def read_mixed(page, layout, cells, enabled, marks):
         hits = left or right
         if not enabled or not hits or (left and right):
             continue
-        heights = {j for _,j in hits}
+        # Neighboring samples can lie inside the same printed dot. Separate
+        # the two marks only when their span exceeds a single matching band.
+        heights = [j for _,j in hits]
+        low, high = min(heights), max(heights)
         x = 0 if right else 3.2
-        if (len(heights) > 1 or hits[-1][0]-hits[0][0] > 2
+        if (high-low > 3 or hits[-1][0]-hits[0][0] > 2
                 or (flagged(x) and flagged(x,True))):
             conflicts.setdefault(f"m{index//4+1}.voice", []).append(cell["box"])
             continue
         # Outer offsets are evidence of extra ink, never accepted on their own.
-        if abs(hits[0][1]) > 5:
+        if abs(low+high) > 11:
             continue
         silence = dict(kind="rest")
         if right:

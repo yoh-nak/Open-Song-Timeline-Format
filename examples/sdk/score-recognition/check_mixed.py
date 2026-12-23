@@ -8,7 +8,7 @@ from check_rest import HERE, Canvas, PdfReader, PdfWriter, sources, capture, bri
 from ostf_sdk.core import read_core_note_window
 
 
-def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0):
+def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0, gap=10, repeat=False):
     buf = BytesIO()
     c = Canvas(buf,pagesize=(640,160),invariant=1)
     c.setFillGray(1)
@@ -44,7 +44,7 @@ def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0):
     if damage == "two":
         rests = [(r-6,dy),(r+6,dy)]
     elif damage in ("stacked","below"):
-        rests.append((r+shift,dy+(10 if damage=="stacked" else -10)))
+        rests.append((r+shift,dy+(gap if damage=="stacked" else -gap)))
     for r,height in rests:
         c.saveState()
         c.translate(0,height)
@@ -60,7 +60,13 @@ def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0):
         c.rect(248,74,16,4,fill=1,stroke=0)
     c.save()
     p = PdfReader(HERE/"study.pdf").pages[0]
-    p.merge_page(PdfReader(buf).pages[0])
+    overlay = PdfReader(buf).pages[0]
+    p.merge_page(overlay)
+    if repeat:
+        from pypdf import Transformation
+        overlay.cropbox.lower_left = (180,44)
+        overlay.cropbox.upper_right = (242,114)
+        p.merge_transformed_page(overlay, Transformation().translate(64,0))
     w = PdfWriter()
     w.add_page(p)
     out = BytesIO()

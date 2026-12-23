@@ -225,6 +225,21 @@ Staff-grid 0.13 · Windows Python CLI · electronic PDF, simulated scan PDF and 
 
 #### Mixed eighth conflicts
 
+[Adjacent-beat test](check_adjacent.py) · Run `python -B check_adjacent.py` with staff-grid 0.15 on the same CC0 study. The figure below illustrates one conflict. With two adjacent conflicts the voice box spans both beats.
+
+| Rest offset or separation in staff spaces | Inputs | Review result |
+| --- | ---: | --- |
+| −0.2 or +0.2 | 24 | Both beats read |
+| Second rest 0.7 above or 0.8 below | 24 | Both beats blocked, then one, then neither after correction |
+
+**日本語**　同じ小節の第2拍と第3拍で休符が重なる場合、声部の枠は両方の拍を囲みます。拍ごとの位置は別々に残るので、第2拍を訂正した後も第3拍を確認できます。上下に少しずれた単独の休符は従来の発音位置を保ちます。
+
+**English** · On Windows the 24 corrected inputs produced the same Core bytes as the shifted single rests for each pitch and order. Both events, measure and voice require separate decisions. The scan PDF and PNG are synthetic. The reader does not separate voices or support arbitrary offsets.
+
+**Español** · Si los pulsos segundo y tercero presentan conflictos, el marco de voz abarca ambos. Corregir el segundo conserva la ubicación pendiente del tercero.
+
+**简体中文** · 第二拍和第三拍同时冲突时，声部框覆盖两拍。修正第二拍后，第三拍仍保留独立的待复核位置。
+
 ![第1小節と第2拍の声部確認範囲 / Measure and beat-level voice review boxes](mixed-conflict.png)
 
 **日本語**　青枠は小節、赤枠は第2拍と声部の確認位置です。八分休符が上下に重なる場合や逆向きの符尾が同時に見える場合は確信度を0にし、拍を未読にします。単声と確認できた例だけ、拍の内容を訂正し、声部と小節を個別に確認します。複数声部の自動分離には対応していません。

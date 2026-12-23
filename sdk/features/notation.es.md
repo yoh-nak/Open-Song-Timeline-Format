@@ -35,7 +35,7 @@ Extrae una partitura Core candidata de un PDF o PNG.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · Python en Windows, staff-grid 0.14. PDF y escaneos simulados. 36 conflictos localizados, 108 revisiones incompletas bloqueadas y 36 candidatos Core tras corregir. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts) |
+| Experimental · Python en Windows, staff-grid 0.15. PDF y escaneos simulados. Coincidieron 24 casos con silencios desplazados y 24 con conflictos corregidos en dos pulsos. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts) |
 
 <a id="delete"></a>
 ## Borrar una frase
