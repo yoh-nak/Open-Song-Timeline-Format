@@ -236,7 +236,7 @@ def status_overview(rows, lang):
             matches = [key for key, r in rows.items() if r["level"] == level]
             if not matches:
                 continue
-            label = f"{LEVELS[level][i]} **{len(matches)}**"
+            label = f"{LEVEL_MARKS[level]} {LEVELS[level][i]} **{len(matches)}**"
             if len(matches) <= 3 or level == "unverified":
                 links = [f'[{rows[key][lang][0]}](#scope-{key})' for key in matches]
                 label += " (" + " / ".join(links) + ")"
@@ -304,7 +304,7 @@ def daw_section(lang, features):
         entries.append(f"| [{name}]({target}) | {COVERAGE[kind][i]} | {sdk} | {host} |")
     total = (f"{len(rows)} tasks", f"全{len(rows)}項目", f"{len(rows)} funciones", f"共 {len(rows)} 项")[i]
     summary = f"**{total}** · " + " · ".join(f"{COVERAGE[k][i]} **{n}**" for k, n in counts.items())
-    return [f"[{CONNECTION_TITLE[i]}](#integration) · [{title}](#daw) · [{detail}](#details)", "",
+    return [f"[{LEGEND[i]}](#legend) · [{CONNECTION_TITLE[i]}](#integration) · [{title}](#daw) · [{detail}](#details)", "",
             *status_overview(features, lang),
             anchor("daw"), "## " + title, "", summary, "", scope, "", guide, "", note, "",
             f"| {header} |", "|---|---|---|---|", *entries, "",
@@ -384,6 +384,38 @@ CONNECTION_GUIDE = {
 }
 
 
+# One visible character per cell. Shared meanings keep the same mark across columns.
+LEVEL_MARKS = {
+    "stable": "◎", "scoped": "◐", "preview": "P", "candidate": "C",
+    "experimental": "△", "example": "E", "planned": "◇", "unavailable": "×",
+    "unverified": "?", "unguaranteed": "!", "host": "H", "excluded": "—",
+}
+ROUTE_MARKS = {
+    "tested": "✓", "connected": "●", "dev": "D", "probe": "T", "output": "O",
+    "api": "A", "sample": "E", "file": "F", "host": "H", "unknown": "?",
+    "pending": "◇", "blocked": "×", "na": "—",
+}
+LEGEND = ("Symbol key", "記号の凡例", "Leyenda", "符号说明")
+
+
+def mark_key(marks, labels, i, selected=None):
+    return " · ".join(f"**{mark}** {labels[key][i]}" for key, mark in marks.items()
+                      if selected is None or key in selected)
+
+
+def symbol_legend(i):
+    level = ("Maturity", "判定（成熟度）", "Madurez", "成熟度")[i]
+    targets = ("Integration", "結合状況", "Integración", "集成情况")[i]
+    hint = ("Linked symbols open the supporting evidence.", "リンク付きの記号から確認記録を開けます。",
+            "Los símbolos enlazados llevan a las pruebas.", "点击带链接的符号可查看验证依据。")[i]
+    na = ("Not applicable", "非該当", "No aplica", "不适用")[i]
+    return [anchor("legend"), "### " + LEGEND[i], "",
+            f"**{level}**", "", mark_key(LEVEL_MARKS, LEVELS, i), "",
+            f"**{targets}**　DAW · PLG = {DESTINATIONS[1][i]} · EXT = {DESTINATIONS[2][i]}", "",
+            mark_key(ROUTE_MARKS, READINESS, i, ROUTE_MARKS.keys() - {"na"}) + f" · **—** {na}",
+            "", hint, ""]
+
+
 def integration_cells(rows, lang, highlights=None):
     states = json.loads(INTEGRATION.read_text("utf8"), object_pairs_hook=unique)
     if states.keys() != rows.keys():
@@ -396,16 +428,16 @@ def integration_cells(rows, lang, highlights=None):
         cells = []
         for column, code in enumerate(codes):
             if code in BASE_STATES:
-                cells.append(READINESS[code][i])
+                cells.append(ROUTE_MARKS[code])
                 continue
             if code not in ROUTES or ROUTES[code][0] != column:
                 raise ValueError(f"Unknown or misplaced integration route: {key}/{code}")
             _, state, path = ROUTES[code]
             evidence = path.format(lang="" if lang == "en" else "." + lang)
             label = READINESS[state][i]
-            cells.append(f"[{label}]({evidence})")
+            cells.append(f"[{ROUTE_MARKS[state]}]({evidence})")
             if highlights is not None:
-                highlights[column].setdefault(label, []).append(f"[{rows[key][lang][0]}](#scope-{key})")
+                highlights[column].setdefault(f"{ROUTE_MARKS[state]} {label}", []).append(f"[{rows[key][lang][0]}](#scope-{key})")
         result[key] = " | ".join(cells)
     return result
 
@@ -418,7 +450,9 @@ def maturity_section(lang, home, ref, note):
     i = LANGS.index(lang)
     page = edition(MATURITY_PAGE, lang)
     columns = header.split(" | ")
-    header = " | ".join([*columns[:2], *(dest[i] for dest in DESTINATIONS), columns[2]])
+    # Word joiners keep the short CJK heading on one line on GitHub.
+    rating = "&#8288;".join(columns[1]) if lang in ("ja", "zh") else columns[1]
+    header = " | ".join([columns[0], rating, "DAW", "PLG", "EXT", columns[2]])
     jumps = " · ".join(f"[{v[i]}](#area-{k})" for k, v in AREAS.items())
     intro = ("Follow each feature link for evidence. The rating covers only the stated interface and environment.",
              "機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。",
@@ -428,7 +462,7 @@ def maturity_section(lang, home, ref, note):
              f"[← {home}]({edition(INDEX, lang).name}) · [{ref}]({edition(REFERENCE, lang).name})", "",
              "<!-- Generated from sdk/features/daw.json, integration.json and maturity.json. Update the existing feature ID. -->",
              anchor("capabilities"), *daw_section(lang, rows), intro + " " + note, "",
-             jumps, "",
+             jumps, "", *symbol_legend(i),
              *("- " + line for line in guide), ""]
     # Keep the connection guide above the longer workflow and feature tables.
     position = lines.index(anchor("daw"))
@@ -438,6 +472,7 @@ def maturity_section(lang, home, ref, note):
             overview.append(f"- **{destination[i]} · {label} ({len(links)})**　" + " · ".join(links))
     lines[position:position] = [*overview, "", *("- " + t for t in CONNECTION_GUIDE[lang]), ""]
     groups = {key: [] for key in AREAS}
+    used = {key: set() for key in AREAS}
     names = set()
     for key, row in rows.items():
         if (set(row) != {"area", "level", "target", *LANGS} or row["level"] not in LEVELS
@@ -455,14 +490,16 @@ def maturity_section(lang, home, ref, note):
                 scope, re.I):
             raise ValueError(f"Separate stable scope and limitations: {key}/{lang}")
         names.add(name)
-        level = LEVELS[row["level"]][LANGS.index(lang)]
+        level = LEVEL_MARKS[row["level"]]
+        used[row["area"]].add(row["level"])
         ref = anchor("scope-" + key)
         groups[row["area"]].append(f"| [{name}]({target}){ref} | **{level}** | {connections[key]} | {scope} |")
     for key, entries in groups.items():
         if not entries:
             raise ValueError(f"Empty maturity area: {key}")
         lines += [anchor("area-" + key), "## " + AREAS[key][i], "",
-                  f"| {header} |", "|---|---|---|---|---|---|", *entries, ""]
+                  f"[{LEGEND[i]}](#legend) · " + mark_key(LEVEL_MARKS, LEVELS, i, used[key]), "",
+                  f"| {header} |", "|---|:---:|:---:|:---:|:---:|---|", *entries, ""]
     return "\n".join(lines)
 
 

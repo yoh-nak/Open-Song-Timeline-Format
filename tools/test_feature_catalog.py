@@ -57,7 +57,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(line.count("|"), 7)
                 self.assertIn(" | " + cells[key] + " | ", line)
             self.assertIn("../instrument-dsp/FEATURES.tsv", cells["instrument-clap"].split(" | ")[1])
-            self.assertNotIn(catalog.READINESS["tested"][catalog.LANGS.index(lang)], cells["keys"].split(" | ")[2])
+            self.assertNotIn(catalog.ROUTE_MARKS["tested"], cells["keys"].split(" | ")[2])
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "integration.json"
             for invalid in ([], ["api", "unknown", "tested"], ["api", "gain-daw", "na"], None):
@@ -69,6 +69,27 @@ class CatalogTests(unittest.TestCase):
                 path.write_text(json.dumps(bad), encoding="utf8")
                 with patch.object(catalog, "INTEGRATION", path), self.assertRaises(ValueError):
                     catalog.integration_cells(features, "ja")
+
+    def test_compact_marks_and_legend(self):
+        for marks, labels in ((catalog.LEVEL_MARKS, catalog.LEVELS),
+                              (catalog.ROUTE_MARKS, catalog.READINESS)):
+            self.assertEqual(marks.keys(), labels.keys())
+            self.assertEqual(len(marks), len(set(marks.values())))
+            self.assertTrue(all(len(mark) == 1 for mark in marks.values()))
+        records = catalog.load_records()
+        for lang in catalog.LANGS:
+            pages = dict(catalog.render(records, lang))
+            page = pages[catalog.edition(catalog.MATURITY_PAGE, lang)]
+            self.assertEqual(page.count(catalog.anchor("legend")), 1)
+            self.assertEqual(page.count("](#legend)"), len(catalog.AREAS) + 1)
+            self.assertEqual(page.count("|---|:---:|:---:|:---:|:---:|---|"), len(catalog.AREAS))
+            legend = page.split(catalog.anchor("legend"))[1].split(catalog.anchor("area-" + next(iter(catalog.AREAS))))[0]
+            for symbol in set(catalog.LEVEL_MARKS.values()) | set(catalog.ROUTE_MARKS.values()):
+                self.assertIn(f"**{symbol}**", legend)
+            for line in page.splitlines():
+                if 'id="scope-' in line:
+                    for cell in line.split("|")[2:6]:
+                        self.assertEqual(len(catalog.LINK.sub(r"\1", cell).strip().strip("*")), 1)
 
     def test_feature_maturity(self):
         rows = json.loads(catalog.MATURITY.read_text("utf8"))
@@ -91,7 +112,7 @@ class CatalogTests(unittest.TestCase):
             self.assertIn(f"]({page.name})", pages[catalog.edition(catalog.INDEX, lang)])
             self.assertEqual(sum(line.startswith("## ") for line in lines), len(catalog.AREAS) + 1)
             labels = [line.split("|")[2].strip().strip("*") for line in lines if line.startswith("| [")]
-            self.assertEqual(labels, [catalog.LEVELS[r["level"]][catalog.LANGS.index(lang)]
+            self.assertEqual(labels, [catalog.LEVEL_MARKS[r["level"]]
                                       for area in catalog.AREAS for r in rows.values() if r["area"] == area])
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "maturity.json"

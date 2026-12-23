@@ -1661,6 +1661,13 @@
     "checks": "Four localized catalogs regenerated, generator tests and local links checked. Existing examples and recorded results reviewed. No runtime, third-party editor or listening tests repeated.",
     "next": "Update the existing format and voice entries when verified conversion fidelity or supported engine routes change."
   },
+  "sdkMaturityDisplay": {
+    "branch": "develop",
+    "verifiedSource": "c32f72686916c14e778da94d47a0e5d498bacc2d",
+    "scope": "Compact maturity and integration marks in sdk/features/maturity*.md. Shared legend and area keys. No SDK behavior or classification changes.",
+    "checks": "Four-language regeneration, catalog unit tests and Markdown links. No live host tests. GitHub viewport rendering not measured.",
+    "next": "Keep new states mapped to one symbol in tools/build_feature_catalog.py and verify with tools/test_feature_catalog.py."
+  },
   "sdkIntegrationReadiness": {
     "branch": "develop",
     "verifiedSource": "83d573c4162170daf8597cc683dde2f69a776c64",
