@@ -67,7 +67,7 @@ PDFやPNGの楽譜からCoreスコアの候補を作ります。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Experimental · Windows Python CLI、staff-grid 0.17。電子PDFと模擬スキャンで小節末の間隔5通りを検証。正常30件と訂正後60件が一致。確認途中120件と欠損12件を保留。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review) |
+| Experimental · Windows Python CLI、staff-grid 0.18。電子PDFと模擬スキャンで小節末の4音高と左右の位置ずれを検証。正常24件と訂正後72件が一致。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="pdf-export"></a>
 ## 楽譜PDF書出 · OSTF → PDF

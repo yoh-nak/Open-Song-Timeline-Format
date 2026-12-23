@@ -81,9 +81,12 @@ def read_page(page):
         raise ValueError("unsupported measure geometry")
     pixels = page.split(b"\n", 3)[3]
     cells = []
+    layout["beatGrid"] = []
     layout["beatCenters"] = []
     for i in range(8):
         origin = middle + (i-3.5)*(right-middle)*64/264
+        layout["beatGrid"].append(origin)
+
         def sample(dx, dy):
             col, row = int(origin+dx*unit), int(bottom-dy*unit)
             return 0 <= col < width and 0 <= row < height and pixels[row*width+col] < 155

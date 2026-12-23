@@ -14,9 +14,11 @@ def read_mixed(page, layout, cells, enabled, marks):
         origin = layout["beatCenters"][index]
 
         bar_end = layout["barlines"][index//4+1]
-        # On the study's last beat the standard second slot hits the barline.
-        compact = origin + 3.2*unit >= bar_end - .15*unit
-        second = 2.2 if compact else 3.2
+        # Test the printed grid before applying the detected head shift.
+        # Where the nominal second slot hits a barline, the study leaves
+        # one staff space between the symbol center and the line.
+        compact = layout["beatGrid"][index] + 3.2*unit >= bar_end - .15*unit
+        second = (bar_end-origin)/unit-1 if compact else 3.2
 
         def ink(x,y):
             col,row = int(origin+x*unit), int(base-y*unit)
@@ -29,6 +31,12 @@ def read_mixed(page, layout, cells, enabled, marks):
             dot = all(ink(x-.26+d,2.64+h+dy) for d,h in ((0,.1),(-.11,0),(.11,0),(0,-.1)))
             if not dot:
                 return False
+            if compact and x > 1:
+                # A nearby flag or C5 head can satisfy both positive probes.
+                # A rest dot has a clear edge above and below its center.
+                if not all(any(not ink(x-.26,2.64+dy+side*h) for h in (.25,.3,.35))
+                           for side in (-1,1)):
+                    return False
             slash = all(stroke(x+.4-(2.85-y)*.4,y+dy) for y in (2.72,2.4,1.72,1.43,1.17))
             return slash
 
