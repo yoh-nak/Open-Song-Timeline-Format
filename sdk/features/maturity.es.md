@@ -249,7 +249,7 @@ Los símbolos enlazados llevan a las pruebas.
 | [Extracción guiada por tono](analysis.es.md#attacks)<a id="scope-guided"></a> | **P** | A | A | — | pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos. |
 | [Separación con canales independientes](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **P** | A | A | — | El proceso nativo sin conexión usa un búfer por canal y almacena el resultado completo. |
 | [Separación por bloques y reapertura](analysis.es.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | — | Anfitrión Python con bloques a 8 kHz. A 48 kHz, ambos métodos conservaron el WAV al mover, reabrir y guardar en mono y estéreo. Un par por carpeta. |
-| [Análisis de ataques](analysis.es.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | — | Análisis mono sin conexión, orden de picos y pruebas de tono sintético con ruido. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [Análisis de ataques](analysis.es.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | Ataques mono sin conexión y tono sintético. Se prevén llamadas al DSP con resultados para dispositivos y LLM. [Plan de análisis externo](../../examples/sdk/audio-analysis/external-analysis.md) |
 | [Separación por instrumento](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | — | No hay métodos aprobados para instrument-stems. |
 
 <a id="area-tools"></a>

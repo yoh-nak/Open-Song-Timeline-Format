@@ -2,6 +2,10 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[External analysis plan / 外部解析の設計案 / Plan de análisis externo / 外部分析计划](external-analysis.md)
+
+[Noise and upper partials / 相関雑音と高次倍音 / Ruido y parciales / 相关噪声与高次谐波](noise-shapes.md)
+
 [Pitch under noise / 雑音下の音高推定 / Tono con ruido / 噪声下的音高估计](noise-grid.md)
 
 [Synthetic pitch controls / 合成音の音高検証 / Pruebas de tono sintético / 合成音音高验证](tone-controls.md)

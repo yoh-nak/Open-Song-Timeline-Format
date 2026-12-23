@@ -79,7 +79,7 @@
   "guided": ["api", "api", "na"],
   "planar": ["api", "api", "na"],
   "separation-host": ["sample", "unknown", "na"],
-  "onsets": ["sample", "unknown", "na"],
+  "onsets": ["sample", "unknown", "pending"],
   "stems": ["blocked", "blocked", "na"],
   "negotiation": ["api", "unknown", "na"],
   "python-tools": ["api", "unknown", "na"],
