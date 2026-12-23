@@ -36,7 +36,9 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
-Test octave error compensation with correlated noise and strong upper partials.
+Test correlation-aware octave checks on adjacent-sum noise.
+
+Plan read-only requests from devices and LLM tools through a permission-checking host. Run local analysis DSP and return bounded results. Keep proposals and approved edits separate. No connection is implemented.
 
 <a id="オーディオ解析の分類と開発順の根拠"></a>
 ### Audio Analysis delivery order and evidence

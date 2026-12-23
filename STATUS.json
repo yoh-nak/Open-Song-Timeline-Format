@@ -1,4 +1,12 @@
 {
+  "onsetNoiseShapes": {
+    "branch": "develop",
+    "verifiedSource": "a7099a09b8074a412bb02aaea7093b03eee1155a",
+    "scope": "examples/sdk/audio-analysis/onset_noise_shapes.py, noise-shapes.md, test_onset_noise_shapes.py. Offline onset-noise-shapes/1. Device and LLM plan in examples/sdk/audio-analysis/external-analysis.md.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 13 analysis tests and eight catalog tests passed. 324 synthetic windows, 237 within 25 cents vs 162, 87 octave high. 36 prior controls identical.",
+    "limits": "No improvement on adjacent sums. No recording accuracy claim, external connection, LLM execution, DAW test or release.",
+    "next": "Test correlation-aware compensation. Reproduce with python onset_noise_shapes.py shapes.json"
+  },
   "stagedEnsembleInfill": {
     "branch": "develop",
     "verifiedCommit": "b76d60351b3e03d55efbec22c71f1eeaff2a202d",

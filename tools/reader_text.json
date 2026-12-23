@@ -1,4 +1,22 @@
 {
+  "隣接サンプルの和で作った雑音に対し、時間相関を考慮した周期補正を検証する。": {
+    "en": "Test correlation-aware octave checks on adjacent-sum noise.",
+    "ja": "隣接サンプルの和で作った雑音に対し、時間相関を考慮した周期補正を検証する。",
+    "es": "Probar la corrección de periodo sensible a la correlación con ruido de sumas adyacentes.",
+    "zh": "使用相邻样本求和的噪声验证考虑时间相关性的周期校正。"
+  },
+  "外部機器やLLMツールから、権限を確認するホストを通して読み取り専用の解析を依頼し、ローカルの解析DSPから必要な範囲の結果を受け取る構成を計画する。提案と承認後の適用は分ける。接続は未実装。": {
+    "en": "Plan read-only requests from devices and LLM tools through a permission-checking host. Run local analysis DSP and return bounded results. Keep proposals and approved edits separate. No connection is implemented.",
+    "ja": "外部機器やLLMツールから、権限を確認するホストを通して読み取り専用の解析を依頼し、ローカルの解析DSPから必要な範囲の結果を受け取る構成を計画する。提案と承認後の適用は分ける。接続は未実装。",
+    "es": "Prever solicitudes de solo lectura desde dispositivos y herramientas de LLM mediante un anfitrión que comprueba permisos. Ejecutar DSP local y devolver resultados limitados. Separar propuestas y aplicación aprobada. Conexión sin implementar.",
+    "zh": "规划外部设备及LLM工具通过核验权限的宿主发起只读请求，由本地分析DSP返回限定范围的结果。建议与批准后的应用分离。连接尚未实现。"
+  },
+  "The offline onset-noise-shapes/1 trial placed 237 of 324 synthetic windows within 25 cents. Adjacent-sum noise showed no improvement. Device and LLM access is planned only.": {
+    "en": "The offline onset-noise-shapes/1 trial placed 237 of 324 synthetic windows within 25 cents. Adjacent-sum noise showed no improvement. Device and LLM access is planned only.",
+    "ja": "オフライン例 onset-noise-shapes/1 で合成音324件中237件が25セント以内だった。隣接和の雑音では改善しなかった。外部機器とLLMからの解析依頼は計画段階。",
+    "es": "En el ejemplo sin conexión onset-noise-shapes/1, 237 de 324 ventanas sintéticas quedaron dentro de 25 cents. El ruido de sumas adyacentes no mejoró. El acceso desde dispositivos y LLM está en planificación.",
+    "zh": "离线示例 onset-noise-shapes/1 的324个合成音窗口中237个误差在25音分以内。相邻求和噪声组没有改善。外部设备和LLM访问仅在规划中。"
+  },
   "時間相関のある雑音や高次倍音が強い音で、オクターブ誤推定の補正が有効な範囲を検証する。": {
     "en": "Test octave error compensation with correlated noise and strong upper partials.",
     "ja": "時間相関のある雑音や高次倍音が強い音で、オクターブ誤推定の補正が有効な範囲を検証する。",
