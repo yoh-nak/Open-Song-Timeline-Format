@@ -1217,6 +1217,8 @@ npm --prefix sdk/typescript run build
 python tools/check_selected_velocity.py --operation split
 ```
 
+The [installed-package checks](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51266137916) passed on Windows Server 2022 and Ubuntu 24.04 with Python 3.12 and Node 22.13.1. The native test below was verified separately on Windows x64.
+
 ### Native Windows reference test
 
 Use the existing LLVM-MinGW, VST3 SDK header root and jsoncons 1.5.0 include root. Set `$vstSdk` and `$jsoncons` to those include paths. Build the TypeScript SDK first.
