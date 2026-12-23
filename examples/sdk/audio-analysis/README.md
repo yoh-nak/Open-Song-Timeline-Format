@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[Pitch under noise / 雑音下の音高推定 / Tono con ruido / 噪声下的音高估计](noise-grid.md)
+
 [Synthetic pitch controls / 合成音の音高検証 / Pruebas de tono sintético / 合成音音高验证](tone-controls.md)
 
 [Spectral peak ranks / スペクトルピークの順位 / Orden de picos / 频谱峰排名](string-ranks.md)
