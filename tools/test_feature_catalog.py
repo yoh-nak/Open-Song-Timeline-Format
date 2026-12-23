@@ -67,7 +67,7 @@ class CatalogTests(unittest.TestCase):
             page = dict(catalog.render(catalog.load_records(), lang))[catalog.edition(catalog.MATURITY_PAGE, lang)]
             for key in features:
                 line = next(x for x in page.splitlines() if catalog.anchor("scope-" + key) in x)
-                self.assertEqual(line.count("|"), 7)
+                self.assertEqual(line.count("|"), 8)
                 self.assertIn(" | " + cells[key] + " | ", line)
             self.assertIn("../instrument-dsp/FEATURES.tsv", cells["instrument-clap"].split(" | ")[1])
             self.assertNotIn(catalog.ROUTE_MARKS["tested"], cells["keys"].split(" | ")[2])
@@ -95,13 +95,13 @@ class CatalogTests(unittest.TestCase):
             page = pages[catalog.edition(catalog.MATURITY_PAGE, lang)]
             self.assertEqual(page.count(catalog.anchor("legend")), 1)
             self.assertEqual(page.count("](#legend)"), len(catalog.AREAS) + 2)
-            self.assertEqual(page.count("|---|:---:|:---:|:---:|:---:|---|"), len(catalog.AREAS) + 1)
+            self.assertEqual(page.count("|---|:---:|:---:|:---:|:---:|:---:|---|"), len(catalog.AREAS) + 1)
             legend = page.split(catalog.anchor("legend"))[1].split(catalog.anchor("area-" + next(iter(catalog.AREAS))))[0]
             for symbol in set(catalog.LEVEL_MARKS.values()) | set(catalog.ROUTE_MARKS.values()):
                 self.assertIn(f"**{symbol}**", legend)
             for line in page.splitlines():
                 if 'id="scope-' in line:
-                    for cell in line.split("|")[2:6]:
+                    for cell in line.split("|")[2:7]:
                         self.assertEqual(len(catalog.LINK.sub(r"\1", cell).strip().strip("*")), 1)
 
     def test_local_legends_cover_each_column(self):
@@ -111,13 +111,29 @@ class CatalogTests(unittest.TestCase):
             areas = page.split('<a id="area-')
             areas[0] = areas[0].split(catalog.anchor("daw"))[1].split(catalog.anchor("details"))[0]
             for area in areas:
-                intro, table = area.split("|---|:---:|:---:|:---:|:---:|---|")
+                intro, table = area.split("|---|:---:|:---:|:---:|:---:|:---:|---|")
+                intro, tools = intro.split("**Tools**")
                 ratings, routes = intro.split("**DAW / PLG / EXT**")
                 for row in table.splitlines():
                     if row.startswith("| ["):
-                        for column, cell in enumerate(row.split("|")[2:6]):
+                        for column, cell in enumerate(row.split("|")[2:7]):
                             mark = cell.strip().strip("*").split("]")[0].lstrip("[")
-                            self.assertIn(f"**{mark}**", routes if column else ratings, row)
+                            self.assertIn(f"**{mark}**", tools if column == 4 else routes if column else ratings, row)
+
+    def test_tools_access(self):
+        features = json.loads(catalog.MATURITY.read_text("utf8"))
+        tasks = json.loads(catalog.DAW.read_text("utf8"))
+        cells = catalog.tools_cells(features, tasks)
+        self.assertEqual(len(cells), len(features) + len(tasks))
+        for key, feature in features.items():
+            if feature["area"] in catalog.TOOLS_AREAS or key == "midi-tool-value-transport":
+                self.assertEqual(cells[key], ("na", "—"))
+        self.assertEqual(cells["tool-velocity"][0], "proposal")
+        self.assertEqual(cells["midi-edit-cc"][0], "example")
+        self.assertEqual(cells["daw:automation"][0], "proposal")
+        self.assertEqual(cells["daw:plugins"][0], "limited")
+        self.assertEqual(cells["daw:project"], cells["score-io"])
+        self.assertEqual(cells["mxl"][0], "blocked")
 
     def test_feature_maturity(self):
         rows = json.loads(catalog.MATURITY.read_text("utf8"))
@@ -138,7 +154,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(line[2].strip(), f"**{catalog.LEVEL_MARKS[level]}**")
                 if "routes" not in task:
                     self.assertEqual("|".join(line[3:6]).strip(), cells[ref])
-                self.assertIn(task[lang][2], line[6])
+                self.assertIn(task[lang][2], line[7])
             for key, names in catalog.LEVELS.items():
                 count = sum(row["level"] == key for row in rows.values())
                 if count:

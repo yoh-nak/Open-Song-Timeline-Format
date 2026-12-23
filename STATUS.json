@@ -1741,6 +1741,13 @@
     "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
     "next": "Update the matching destination with a linked trace when a host or physical device is tested."
   },
+  "sdkToolsAccess": {
+    "branch": "develop",
+    "verifiedSource": "2b433e448da28cd6ff7e7c3752d8dea5897a8385",
+    "scope": "sdk/features/tools-access.json and tools/build_feature_catalog.py expose OSTF Tool requests separately from DAW, plug-in and device integration. Tools infrastructure is not applicable.",
+    "checks": "Four locales, 48 generated pages, 11 catalog tests and local link checks passed. No new host or plug-in tests.",
+    "next": "Add operation evidence when a host or Tool confirms a previously unknown request path."
+  },
   "sdkDawMaturity": {
     "branch": "develop",
     "verifiedSource": "a4433a9dbdc8f9df7b02afab57553d9a10955c69",

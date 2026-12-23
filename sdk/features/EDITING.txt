@@ -47,6 +47,11 @@ Edit DAW rows by ID in daw.json. Use a maturity.json ID as evidence to inherit i
 Only for a distinct scope, set both level and routes with supporting evidence. Each translation lists
 the feature, SDK scope and host responsibility. Keep piano roll and MIDI edits in midi-editing and quantization in quantize.
 
+Tools 列の利用経路は tools-access.json に機能IDと根拠リンクを記録する。DAW固有の範囲は daw:ID を使う。
+SDK単体の実装から利用可と推定しない。Tools 自体の機能は対象外。参照例と仕様上の変更提案を区別する。
+Record evidenced Tool requests in tools-access.json by feature ID or daw:ID for a distinct workflow.
+SDK availability alone gives no Tools access. Separate proposals from examples and exclude Tools infrastructure.
+
 python tools/build_feature_catalog.py --write
 python tools/build_feature_catalog.py
 python tools/test_feature_catalog.py

@@ -298,15 +298,68 @@ DAW_TEXT = {
 }
 
 
-def maturity_table(i, header, levels, routes, entries):
+TOOLS_ACCESS = ROOT / BASE / "tools-access.json"
+TOOLS_AREAS = {"tools", "score-tools", "project-sync", "plugin-control", "plugin-formats"}
+TOOLS_MARKS = {"proposal": "✓", "limited": "◐", "example": "E", "host": "H",
+               "unknown": "?", "blocked": "×", "na": "—"}
+TOOLS_LABELS = {
+    "proposal": ("Edit proposal", "変更提案可", "Propuesta de edición", "可提议修改"),
+    "limited": ("Selected operations", "一部操作可", "Operaciones concretas", "部分操作可用"),
+    "example": ("Reference example", "参照例のみ", "Solo ejemplo", "仅参考示例"),
+    "host": ("Host action", "ホスト担当", "A cargo del anfitrión", "宿主负责"),
+    "unknown": ("No confirmed route", "経路未確認", "Vía sin verificar", "路径未确认"),
+    "blocked": ("Unavailable", "利用不可", "No disponible", "不可用"),
+    "na": ("Not applicable", "対象外", "No aplica", "不适用"),
+}
+TOOLS_HINT = (
+    "Tools shows what an OSTF Tool can request through the host. The host must grant access, negotiate the operation and approve changes. An SDK API alone does not establish a route. Tools infrastructure itself uses —.",
+    "Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の合意と権限が必要で、変更の採否はホストが決めます。SDKのAPIだけが確認できる場合は「?」、Tools自体の仕組みは「—」です。",
+    "Tools indica qué puede solicitar una OSTF Tool al anfitrión. Se negocia la operación y el anfitrión autoriza el acceso y los cambios. Una API por sí sola se marca con ?. La infraestructura de Tools lleva —.",
+    "Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，由宿主授权并决定是否采纳。仅确认 SDK API 时标为 ?，Tools 自身机制标为 —。",
+)
+
+
+def tools_cells(features, tasks):
+    access = json.loads(TOOLS_ACCESS.read_text("utf8"), object_pairs_hook=unique)
+    if access.keys() - (features.keys() | {"daw:" + k for k in tasks}):
+        raise ValueError("Unknown Tools access ID")
+    result = {}
+
+    def cell(key, level, infrastructure=False):
+        if infrastructure:
+            if key in access:
+                raise ValueError(f"Tools infrastructure cannot rate itself: {key}")
+            return "na", TOOLS_MARKS["na"]
+        if key in access:
+            state, link = access[key]
+            if state not in {"proposal", "limited", "example", "host"} or not link:
+                raise ValueError(f"Missing Tools evidence: {key}")
+            return state, f"[{TOOLS_MARKS[state]}]({link})"
+        state = {"host": "host", "planned": "blocked", "unavailable": "blocked",
+                 "excluded": "na"}.get(level, "unknown")
+        return state, TOOLS_MARKS[state]
+
+    for key, row in features.items():
+        result[key] = cell(key, row["level"], row["area"] in TOOLS_AREAS or key == "midi-tool-value-transport")
+    for key, row in tasks.items():
+        ref = row["evidence"]
+        name = "daw:" + key
+        if name not in access and "level" not in row and ref in result and result[ref][0] != "na":
+            result[name] = result[ref]
+        else:
+            result[name] = cell(name, row.get("level", features.get(ref, {}).get("level")))
+    return result
+
+
+def maturity_table(i, header, levels, routes, tools, entries):
     rating = header.split(" | ")[1]
     return [f"[{LEGEND[i]}](#legend) · **{rating}**　" + mark_key(LEVEL_MARKS, LEVELS, i, levels), "",
             "**DAW / PLG / EXT**　" + mark_key(ROUTE_MARKS, READINESS, i, routes), "",
-            f"| {header} |", "|---|:---:|:---:|:---:|:---:|---|", *entries, ""]
+            "**Tools**　" + mark_key(TOOLS_MARKS, TOOLS_LABELS, i, tools), "",
+            f"| {header} |", "|---|:---:|:---:|:---:|:---:|:---:|---|", *entries, ""]
 
 
-def daw_section(lang, features, header):
-    rows = json.loads(DAW.read_text("utf8"), object_pairs_hook=unique)
+def daw_section(lang, features, header, rows, tools):
     states = json.loads(INTEGRATION.read_text("utf8"), object_pairs_hook=unique)
     i = LANGS.index(lang)
     title, detail, host_label, note = DAW_TEXT[lang]
@@ -336,13 +389,13 @@ def daw_section(lang, features, header):
         entries.append((key, name, target, level, sdk, host))
     used = {"daw": set()}
     cells = render_connections({key: {"area": "daw"} for key in rows}, routes, lang, None, used)
-    body = [f"| [{name}]({target}) | **{LEVEL_MARKS[level]}** | {cells[key]} | **SDK**　{sdk}<br>**{host_label}**　{host} |"
+    body = [f"| [{name}]({target}) | **{LEVEL_MARKS[level]}** | {cells[key]} | {tools['daw:' + key][1]} | **SDK**　{sdk}<br>**{host_label}**　{host} |"
             for key, name, target, level, sdk, host in entries]
     return [f"[{LEGEND[i]}](#legend) · [{CONNECTION_TITLE[i]}](#integration) · [{title}](#daw) · [{detail}](#details)", "",
             *status_overview(features, lang),
             anchor("daw"), "## " + title, "", note, "",
             f"[{AREAS['midi-editing'][i]}](#area-midi-editing) · [{features['quantize'][lang][0]}](#scope-quantize)", "",
-            *maturity_table(i, header, levels, used["daw"], body),
+            *maturity_table(i, header, levels, used["daw"], {tools["daw:" + k][0] for k in rows}, body),
             anchor("details"), "## " + detail, ""]
 
 
@@ -470,7 +523,7 @@ def symbol_legend(i):
             f"**{level}**", "", mark_key(LEVEL_MARKS, LEVELS, i), "",
             f"**{targets}**　DAW · PLG = {DESTINATIONS[1][i]} · EXT = {DESTINATIONS[2][i]}", "",
             mark_key(ROUTE_MARKS, READINESS, i),
-            "", hint, ""]
+            "", "**OSTF Tools**　" + mark_key(TOOLS_MARKS, TOOLS_LABELS, i), "", TOOLS_HINT[i], "", hint, ""]
 
 
 def integration_cells(rows, lang, highlights=None, by_area=None):
@@ -518,16 +571,18 @@ def maturity_section(lang, home, ref, note):
     columns = header.split(" | ")
     # Word joiners keep the short CJK heading on one line on GitHub.
     rating = "&#8288;".join(columns[1]) if lang in ("ja", "zh") else columns[1]
-    header = " | ".join([columns[0], rating, "DAW", "PLG", "EXT", columns[2]])
+    header = " | ".join([columns[0], rating, "DAW", "PLG", "EXT", "Tools", columns[2]])
     jumps = " · ".join(f"[{v[i]}](#area-{k})" for k, v in AREAS.items())
     intro = ("Follow each feature link for evidence. The rating covers only the stated interface and environment.",
              "機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。",
              "Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados.",
              "点击功能名称查看依据。评级仅适用于所列接口和环境。")[i]
+    tasks = json.loads(DAW.read_text("utf8"), object_pairs_hook=unique)
+    tools = tools_cells(rows, tasks)
     lines = ["# " + title, "", switcher(MATURITY_PAGE, page), "",
              f"[← {home}]({edition(INDEX, lang).name}) · [{ref}]({edition(REFERENCE, lang).name})", "",
-             "<!-- Generated from sdk/features/daw.json, integration.json and maturity.json. Update the existing feature ID. -->",
-             anchor("capabilities"), *daw_section(lang, rows, header), intro + " " + note, "",
+             "<!-- Generated from sdk/features/daw.json, integration.json, maturity.json and tools-access.json. Update the existing feature ID. -->",
+             anchor("capabilities"), *daw_section(lang, rows, header, tasks, tools), intro + " " + note, "",
              jumps, "", *symbol_legend(i),
              *("- " + line for line in guide), ""]
     # Keep the connection guide above the longer workflow and feature tables.
@@ -537,6 +592,7 @@ def maturity_section(lang, home, ref, note):
         for label, links in grouped.items():
             overview.append(f"- **{destination[i]} · {label} ({len(links)})**　" + " · ".join(links))
     lines[position:position] = [*overview, "", *("- " + t for t in CONNECTION_GUIDE[lang]), ""]
+    tool_states = {key: set() for key in AREAS}
     groups = {key: [] for key in AREAS}
     used = {key: set() for key in AREAS}
     names = set()
@@ -558,8 +614,9 @@ def maturity_section(lang, home, ref, note):
         names.add(name)
         level = LEVEL_MARKS[row["level"]]
         used[row["area"]].add(row["level"])
+        tool_states[row["area"]].add(tools[key][0])
         ref = anchor("scope-" + key)
-        groups[row["area"]].append(f"| [{name}]({target}){ref} | **{level}** | {connections[key]} | {scope} |")
+        groups[row["area"]].append(f"| [{name}]({target}){ref} | **{level}** | {connections[key]} | {tools[key][1]} | {scope} |")
     for key, entries in groups.items():
         if not entries:
             raise ValueError(f"Empty maturity area: {key}")
@@ -574,7 +631,7 @@ def maturity_section(lang, home, ref, note):
             lines += [tools_links(i), ""]
         if key == "plugin-formats":
             lines += [f"↑ [{AREAS['plugin-control'][i]}](#area-plugin-control)", ""]
-        lines += maturity_table(i, header, used[key], by_area[key], entries)
+        lines += maturity_table(i, header, used[key], by_area[key], tool_states[key], entries)
     return "\n".join(lines)
 
 

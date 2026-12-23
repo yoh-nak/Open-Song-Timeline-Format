@@ -1,0 +1,50 @@
+{
+  "tool-velocity": [
+    "proposal",
+    "../../examples/sdk/tools-editing/README.md#compare-score-edits"
+  ],
+  "tool-split": [
+    "proposal",
+    "../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison"
+  ],
+  "arrangement": [
+    "example",
+    "../../examples/sdk/scoped-generation/README.md#staged-review"
+  ],
+  "groove": [
+    "example",
+    "../../examples/sdk/scoped-generation/README.md#groove"
+  ],
+  "midi-edit-cc": [
+    "example",
+    "#scope-midi-tool-value-transport"
+  ],
+  "midi-edit-pc": [
+    "example",
+    "#scope-midi-tool-value-transport"
+  ],
+  "midi-edit-bend": [
+    "example",
+    "#scope-midi-tool-value-transport"
+  ],
+  "midi-edit-channel-pressure": [
+    "example",
+    "#scope-midi-tool-value-transport"
+  ],
+  "midi-edit-poly-pressure": [
+    "example",
+    "#scope-midi-tool-value-transport"
+  ],
+  "daw:automation": [
+    "proposal",
+    "#scope-param-points"
+  ],
+  "daw:plugins": [
+    "limited",
+    "#scope-param-list"
+  ],
+  "daw:undo": [
+    "host",
+    "#scope-tool-save"
+  ]
+}
