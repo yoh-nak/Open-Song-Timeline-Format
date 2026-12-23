@@ -31,6 +31,7 @@ Each row rates one scope. A stable feature can have an experimental extension. C
 - **DAW · ✓ Tested (4)**　[Sine synthesizer](#scope-sine) · [Portable DSP block processing](#scope-dsp) · [Filters and EQ](#scope-filters) · [Dynamics](#scope-dynamics)
 - **Plug-in · T Test host (5)**　[OSTF Synth · CLAP instrument](#scope-instrument-clap) · [Tools discovery and execution](#scope-tools-runtime) · [VST3 host](#scope-hosts) · [CLAP host](#scope-clap) · [AUv3 host](#scope-au)
 - **Plug-in · ✓ Tested (4)**　[Sine synthesizer](#scope-sine) · [Portable DSP block processing](#scope-dsp) · [Filters and EQ](#scope-filters) · [Dynamics](#scope-dynamics)
+- **External device · ◇ Planned (8)**　[DAWproject note exchange](#scope-exchange-dawproject) · [MusicXML interchange](#scope-musicxml-roundtrip) · [MusicXML 4.0 · import](#scope-musicxml) · [MusicXML 4.0 · Python CLI export](#scope-xml-export) · [Vocal project exchange · SVP](#scope-exchange-svp) · [Vocal project exchange · VSQX](#scope-exchange-vsqx) · [Vocal project exchange · VPR](#scope-exchange-vpr) · [Vocal project exchange · USTX](#scope-exchange-ustx)
 - **External device · O OS output (8)**　[Keys · block synthesis](#scope-keys) · [Keys · real-time deadlines](#scope-keys-deadline) · [Portable DSP · C ABI](#scope-native-dsp) · [DSP · real-time playback](#scope-dsp-realtime) · [Portable DSP block processing](#scope-dsp) · [Dynamics](#scope-dynamics) · [Stereo delay](#scope-delay) · [Loudness and spectrum](#scope-meters)
 
 - Compare targets in each feature row. Links identify evidence for the specific path and environment.
@@ -107,19 +108,21 @@ Linked symbols open the supporting evidence.
 <a id="area-conversion"></a>
 ## File conversion
 
+[◇ Device and LLM conversion requests via a host · planned only](../../examples/sdk/external-conversion.md#plan)
+
 [Symbol key](#legend) · **◎** Stable contract · **◐** Limited support · **△** Experimental · **×** Unsupported · **?** Unverified · **—** Out of scope
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
-| [DAWproject note exchange](conversion.md#dawproject)<a id="scope-exchange-dawproject"></a> | **△** | F | ? | — | Python, constant 4/4, one beat clip per track. 24 notes and velocities reopened. Both XML files passed XSD. No audio or plug-ins. |
-| [MusicXML interchange](conversion.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **△** | F | ? | — | Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, language tags, ties for dotted and double-dotted notes and equal-length chords up to 8 pitches. No lyric extensions or repeats. |
-| [MusicXML 4.0 · import](conversion.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#musicxml) | ? | — | Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. |
+| [DAWproject note exchange](conversion.md#dawproject)<a id="scope-exchange-dawproject"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | Python, constant 4/4, one beat clip per track. 24 notes and velocities reopened. Both XML files passed XSD. No audio or plug-ins. |
+| [MusicXML interchange](conversion.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, grouped rests, dotted and double-dotted ties, equal-length chords up to 8 pitches. No lyric extensions or repeats. |
+| [MusicXML 4.0 · import](conversion.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan) | Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. |
 | [Compressed MXL input](../SCOPE.json)<a id="scope-mxl"></a> | **×** | × | × | — | The importer accepts uncompressed MusicXML only. |
-| [MusicXML 4.0 · Python CLI export](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-xml-export"></a> | **◐** | F | ? | — | 1–8 aligned SDK parts. Written verses or plain one-to-one vocal text. No phonetics. |
-| [Vocal project exchange · SVP](conversion.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | — | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. |
-| [Vocal project exchange · VSQX](conversion.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | — | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Specify output language to avoid lyric changes. |
-| [Vocal project exchange · VPR](conversion.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | — | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Blank track names are regenerated. |
-| [Vocal project exchange · USTX](conversion.md#ustx)<a id="scope-exchange-ustx"></a> | **△** | F | ? | — | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. |
+| [MusicXML 4.0 · Python CLI export](../../examples/sdk/musicxml-playback/roundtrip.md#guide)<a id="scope-xml-export"></a> | **◐** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | 1–8 aligned SDK parts. Written verses or plain one-to-one vocal text. No phonetics. Preserves explicit rest groups. |
+| [Vocal project exchange · SVP](conversion.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. |
+| [Vocal project exchange · VSQX](conversion.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Specify output language to avoid lyric changes. |
+| [Vocal project exchange · VPR](conversion.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Blank track names are regenerated. |
+| [Vocal project exchange · USTX](conversion.md#ustx)<a id="scope-exchange-ustx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. |
 | [VSQ / UST](../../examples/sdk/note-exchange.md#guide)<a id="scope-legacy-vocal-files"></a> | **—** | × | × | — | Legacy VSQ and UST are outside this converter. VSQX and USTX are separate formats. |
 | [Playback in vocal editors](../../examples/sdk/note-exchange.md#guide)<a id="scope-vocal-editor-check"></a> | **?** | ? | ? | — | The conversion checks compare note data. Opening the files and singing in the destination products remain untested. |
 

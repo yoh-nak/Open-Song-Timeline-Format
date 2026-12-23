@@ -31,6 +31,7 @@
 - **DAW · ✓ 実測 (4)**　[正弦波音源](#scope-sine) · [Portable DSPブロック処理](#scope-dsp) · [フィルター・EQ](#scope-filters) · [コンプレッサー・リミッター](#scope-dynamics)
 - **プラグイン · T 試験ホスト (5)**　[OSTF Synth・CLAP音源](#scope-instrument-clap) · [Toolsの発見・実行](#scope-tools-runtime) · [VST3ホスト](#scope-hosts) · [CLAPホスト](#scope-clap) · [AUv3ホスト](#scope-au)
 - **プラグイン · ✓ 実測 (4)**　[正弦波音源](#scope-sine) · [Portable DSPブロック処理](#scope-dsp) · [フィルター・EQ](#scope-filters) · [コンプレッサー・リミッター](#scope-dynamics)
+- **外部デバイス · ◇ 計画中 (8)**　[DAWproject相互変換](#scope-exchange-dawproject) · [MusicXML相互変換](#scope-musicxml-roundtrip) · [MusicXML 4.0・部分取込](#scope-musicxml) · [MusicXML 4.0 · Python CLI書出](#scope-xml-export) · [歌声プロジェクト相互変換 · SVP](#scope-exchange-svp) · [歌声プロジェクト相互変換 · VSQX](#scope-exchange-vsqx) · [歌声プロジェクト相互変換 · VPR](#scope-exchange-vpr) · [歌声プロジェクト相互変換 · USTX](#scope-exchange-ustx)
 - **外部デバイス · O OS出力 (8)**　[Keys・ブロック音声合成](#scope-keys) · [Keys・実時間の処理期限](#scope-keys-deadline) · [Portable DSP・ネイティブC ABI](#scope-native-dsp) · [DSP・実時間再生の処理期限](#scope-dsp-realtime) · [Portable DSPブロック処理](#scope-dsp) · [コンプレッサー・リミッター](#scope-dynamics) · [ステレオディレイ](#scope-delay) · [ラウドネス・スペクトル計測](#scope-meters)
 
 - 下の機能別表で接続先を横に比較できます。リンクは根拠です。判定は記録のある処理と環境に限ります。
@@ -107,19 +108,21 @@
 <a id="area-conversion"></a>
 ## ファイル変換
 
+[◇ 外部機器・LLMからホスト経由で変換を依頼する設計案（未実装）](../../examples/sdk/external-conversion.md#plan.ja)
+
 [記号の凡例](#legend) · **◎** 安定保証 · **◐** 限定対応 · **△** 実験段階 · **×** 未対応 · **?** 未検証 · **—** 対象外
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
-| [DAWproject相互変換](conversion.ja.md#dawproject)<a id="scope-exchange-dawproject"></a> | **△** | F | ? | — | Pythonで固定4/4・各トラック1クリップの24音とベロシティを往復。両XMLのXSD適合を確認。音声・プラグインは対象外です。 |
-| [MusicXML相互変換](conversion.ja.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **△** | F | ? | — | Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグを確認。付点・複付点を含む単音と、長さがそろった最大8音の和音を小節内でタイでつなげます。歌詞の伸長線と反復は未対応です。 |
-| [MusicXML 4.0・部分取込](conversion.ja.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) | ? | — | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
+| [DAWproject相互変換](conversion.ja.md#dawproject)<a id="scope-exchange-dawproject"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | Pythonで固定4/4・各トラック1クリップの24音とベロシティを往復。両XMLのXSD適合を確認。音声・プラグインは対象外です。 |
+| [MusicXML相互変換](conversion.ja.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、声部ごとの休符の区切り、付点休符を確認。付点・複付点を含む単音と同じ長さの最大8音の和音をタイでつなげます。歌詞の伸長線と反復は未対応です。 |
+| [MusicXML 4.0・部分取込](conversion.ja.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
 | [圧縮MXLの読込](../SCOPE.json)<a id="scope-mxl"></a> | **×** | × | × | — | 圧縮ファイルを直接読み込む経路はありません。 |
-| [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-xml-export"></a> | **◐** | F | ? | — | 小節がそろった1〜8パート。楽譜の歌詞、または1音1単位の歌唱用テキストに対応。発音記号は対象外です。 |
-| [歌声プロジェクト相互変換 · SVP](conversion.ja.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | — | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 |
-| [歌声プロジェクト相互変換 · VSQX](conversion.ja.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | — | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 歌詞の変化を防ぐため出力言語を指定。 |
-| [歌声プロジェクト相互変換 · VPR](conversion.ja.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | — | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 空のトラック名は再生成。 |
-| [歌声プロジェクト相互変換 · USTX](conversion.ja.md#ustx)<a id="scope-exchange-ustx"></a> | **△** | F | ? | — | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 |
+| [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja)<a id="scope-xml-export"></a> | **◐** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | 小節がそろった1〜8パート。楽譜の歌詞、または1音1単位の歌唱用テキストに対応。発音記号は対象外です。指定した休符の区切りを保持します。 |
+| [歌声プロジェクト相互変換 · SVP](conversion.ja.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 |
+| [歌声プロジェクト相互変換 · VSQX](conversion.ja.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 歌詞の変化を防ぐため出力言語を指定。 |
+| [歌声プロジェクト相互変換 · VPR](conversion.ja.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 空のトラック名は再生成。 |
+| [歌声プロジェクト相互変換 · USTX](conversion.ja.md#ustx)<a id="scope-exchange-ustx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 |
 | [VSQ / UST](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-legacy-vocal-files"></a> | **—** | × | × | — | 旧VSQとUSTはこの変換例の対象外です。VSQX・USTXとは別の形式です。 |
 | [歌声編集ソフトでの再生](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-vocal-editor-check"></a> | **?** | ? | ? | — | 再読込で照合したのは音符データです。変換先の製品での読込と歌声合成は未検証です。 |
 

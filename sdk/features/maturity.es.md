@@ -31,6 +31,7 @@ Cada fila evalúa un alcance. Una función estable puede tener extensiones exper
 - **DAW · ✓ Probado (4)**　[Sintetizador sinusoidal](#scope-sine) · [Procesamiento DSP por bloques](#scope-dsp) · [Filtros y ecualización](#scope-filters) · [Dinámica](#scope-dynamics)
 - **Complemento · T Host de prueba (5)**　[OSTF Synth · instrumento CLAP](#scope-instrument-clap) · [Detección y ejecución de Tools](#scope-tools-runtime) · [Anfitrión VST3](#scope-hosts) · [Anfitrión CLAP](#scope-clap) · [Anfitrión AUv3](#scope-au)
 - **Complemento · ✓ Probado (4)**　[Sintetizador sinusoidal](#scope-sine) · [Procesamiento DSP por bloques](#scope-dsp) · [Filtros y ecualización](#scope-filters) · [Dinámica](#scope-dynamics)
+- **Dispositivo externo · ◇ Previsto (8)**　[Intercambio de notas DAWproject](#scope-exchange-dawproject) · [Intercambio MusicXML](#scope-musicxml-roundtrip) · [MusicXML 4.0 · importación](#scope-musicxml) · [MusicXML 4.0 · Exportación CLI de Python](#scope-xml-export) · [Intercambio vocal · SVP](#scope-exchange-svp) · [Intercambio vocal · VSQX](#scope-exchange-vsqx) · [Intercambio vocal · VPR](#scope-exchange-vpr) · [Intercambio vocal · USTX](#scope-exchange-ustx)
 - **Dispositivo externo · O Salida SO (8)**　[Keys · síntesis por bloques](#scope-keys) · [Keys · plazos en tiempo real](#scope-keys-deadline) · [Portable DSP · ABI de C](#scope-native-dsp) · [DSP · reproducción en tiempo real](#scope-dsp-realtime) · [Procesamiento DSP por bloques](#scope-dsp) · [Dinámica](#scope-dynamics) · [Retardo estéreo](#scope-delay) · [Sonoridad y espectro](#scope-meters)
 
 - Compara los destinos en cada fila. Los enlaces documentan la ruta y el entorno concretos.
@@ -107,19 +108,21 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-conversion"></a>
 ## Conversión de archivos
 
+[◇ Solicitudes de conversión desde dispositivos y LLM mediante un anfitrión · solo diseño](../../examples/sdk/external-conversion.md#plan.es)
+
 [Leyenda](#legend) · **◎** Contrato estable · **◐** Soporte limitado · **△** Experimental · **×** Sin soporte · **?** Sin verificar · **—** Fuera de alcance
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
-| [Intercambio de notas DAWproject](conversion.es.md#dawproject)<a id="scope-exchange-dawproject"></a> | **△** | F | ? | — | Python, 4/4 fijo y un clip por pista. 24 notas con velocidad y ambos XML validados con XSD. Sin audio ni complementos. |
-| [Intercambio MusicXML](conversion.es.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **△** | F | ? | — | CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas e idiomas. Ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas de igual duración. Sin extensiones ni repeticiones. |
-| [MusicXML 4.0 · importación](conversion.es.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.es.md#musicxml) | ? | — | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
+| [Intercambio de notas DAWproject](conversion.es.md#dawproject)<a id="scope-exchange-dawproject"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | Python, 4/4 fijo y un clip por pista. 24 notas con velocidad y ambos XML validados con XSD. Sin audio ni complementos. |
+| [Intercambio MusicXML](conversion.es.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones. |
+| [MusicXML 4.0 · importación](conversion.es.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.es.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
 | [Lectura de MXL comprimido](../SCOPE.json)<a id="scope-mxl"></a> | **×** | × | × | — | El importador solo acepta MusicXML sin comprimir. |
-| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **◐** | F | ? | — | De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas. |
-| [Intercambio vocal · SVP](conversion.es.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | — | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
-| [Intercambio vocal · VSQX](conversion.es.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | — | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Especifique el idioma de salida. |
-| [Intercambio vocal · VPR](conversion.es.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | — | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Se generan nombres de pista vacíos al leer y se sustituyen. |
-| [Intercambio vocal · USTX](conversion.es.md#ustx)<a id="scope-exchange-ustx"></a> | **△** | F | ? | — | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
+| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **◐** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas. Conserva los grupos de silencios. |
+| [Intercambio vocal · SVP](conversion.es.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
+| [Intercambio vocal · VSQX](conversion.es.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Especifique el idioma de salida. |
+| [Intercambio vocal · VPR](conversion.es.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Se generan nombres de pista vacíos al leer y se sustituyen. |
+| [Intercambio vocal · USTX](conversion.es.md#ustx)<a id="scope-exchange-ustx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
 | [VSQ / UST](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-legacy-vocal-files"></a> | **—** | × | × | — | VSQ y UST antiguos quedan fuera de este conversor. VSQX y USTX son formatos distintos. |
 | [Reproducción en editores vocales](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-vocal-editor-check"></a> | **?** | ? | ? | — | Se cotejaron las notas al reabrir. Falta verificar la carga y síntesis en los productos de destino. |
 

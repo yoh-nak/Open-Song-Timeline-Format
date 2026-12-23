@@ -12,7 +12,7 @@ from ._musicxml import MusicXmlTempoError, read_xml
 from ._musicxml_export import _export_musicxml, _export_part
 from ._musicxml_lyrics import read_lines, vocal_data
 from ._musicxml_parts import _MAX_PARTS, _check, _join_scores
-from ._notation_melody import _DOTTED, _LIMIT, _VALUES, stage_notation_melody, stage_piano_score
+from ._notation_melody import _DOTTED, _LIMIT, _VALUES, stage_notation_melody, stage_notation_rests, stage_piano_score
 from ._note_staging import CoreNotePlacement
 
 
@@ -97,7 +97,7 @@ def _normalize(root):
     return part, definition.findtext("part-name")
 
 
-def _read_notes(part, piano, lines):
+def _read_notes(part, piano, lines, rests):
     voices = [[], []]
     pending = {}
     cross = []
@@ -140,6 +140,9 @@ def _read_notes(part, piano, lines):
             if item.find("dot") is not None or item.findtext("type") == "16th" and modification is None:
                 dotted = True
             if previous is None:
+                rest = item.find("rest")
+                if rest is not None and rest.get("measure") is None and modification is None:
+                    rests.append(("lower" if hand else "melody", index, onset - start, end - onset))
                 continue
             step = item.findtext("pitch/step")
             _require(step in tuple("CDEFGAB"), "Invalid pitch step.")
@@ -250,6 +253,12 @@ def _expand_ties(part, replay):
     return count
 
 
+def _rest_ticks(quarter):
+    ticks, remainder = divmod(quarter["numerator"] * 480, quarter["denominator"])
+    _require(not remainder, "Rest is outside the 480 PPQ grid.")
+    return ticks
+
+
 def _import_part(root, data, normalized=False):
     if normalized:
         part, name = root.find("part"), root.findtext("part-list/score-part/part-name")
@@ -262,8 +271,21 @@ def _import_part(root, data, normalized=False):
     _require(re.fullmatch(r"(?:0|[1-9][0-9]{0,3})(?:\.[0-9]{1,6})?", bpm) and 0 < Decimal(bpm) <= 1000,
              "Expected an opening playback tempo in (0, 1000] with up to six decimal places.")
     lines = []
-    staged = _read_notes(part, piano, lines)
-    score = json.loads(staged.copy_bytes())
+    rests = []
+    staged = _read_notes(part, piano, lines, rests).copy_bytes()
+    score = json.loads(staged)
+    if rests:
+        # Preserve the existing Core bytes when the automatic rests already match.
+        # Explicit groups change only the spelling of silent gaps in one voice.
+        automatic = {(event["voiceId"], event["measureId"], _rest_ticks(event["offsetQuarter"]),
+                      _rest_ticks(event["durationQuarter"]))
+                     for event in score["notation"]["events"]
+                     if event["kind"] == "rest" and not event.get("fullMeasureRest")}
+        custom = [(track, bar, offset, length) for track, bar, offset, length in rests
+                  if ("voice" if track == "melody" else "lower-voice", f"bar:{bar}", offset, length)
+                  not in automatic]
+        if custom:
+            score = json.loads(stage_notation_rests(staged, custom).copy_bytes())
     if lines:
         score["notation"]["lyrics"] = lines
         score["lyrics"] = vocal_data(score, lines)

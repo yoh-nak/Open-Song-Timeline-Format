@@ -176,6 +176,37 @@ class MusicXmlExport(unittest.TestCase):
                     self.assertNotEqual(bad, xml)
                     self.import_cli(bad, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_written_rest_groups(self):
+        fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/rests-input.musicxml"
+        xml = fixture.read_bytes()
+        if self.schema is not None:
+            from lxml import etree
+            self.schema.assertValid(etree.fromstring(xml))
+        data = self.import_cli(xml)
+        replay = self.run_cli(data)
+        root = ET.fromstring(replay)
+        self.assertEqual(gates(root), ([(1, 62, 480, 960)], 3840))
+        self.assertEqual(root.findtext(".//lyric/text"), "星")
+        rests = root.findall(".//note[rest]")
+        self.assertEqual([(n.findtext("type"), len(n.findall("dot"))) for n in rests],
+                         [("eighth", 0), ("eighth", 0), ("quarter", 1), ("eighth", 0),
+                          ("half", 0), ("half", 0)])
+        self.assertTrue(all(n.find("rest").get("measure") is None for n in rests))
+        self.assertEqual(self.import_cli(replay), data)
+        for old, new in [(b"<dot/>", b""), (b"<rest/>", b'<rest measure="yes"/>'),
+                         (b"<rest/>", b'<rest/><lyric><text>x</text></lyric>'),
+                         (b"<type>half</type>", b"<type>quarter</type>")]:
+            self.import_cli(xml.replace(old, new, 1), "SDK.")
+
+    def test_lower_voice_rest_groups(self):
+        from ostf_sdk import stage_notation_rests
+        base = melody(1, [Note("a", 0, 1920, 72)], lower_voice=[Note("b", 960, 1920, 60)])
+        grouped = stage_notation_rests(base, [("lower", 0, 0, 480), ("lower", 0, 480, 480)]).copy_bytes()
+        xml = self.run_cli(grouped)
+        self.assertEqual(gates(ET.fromstring(xml)), ([(1, 72, 0, 1920), (2, 60, 960, 1920)], 1920))
+        self.assertEqual([n.findtext("voice") for n in ET.fromstring(xml).findall(".//note[rest]")], ["2", "2"])
+        self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
+
     def test_syncopated_triad(self):
         fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/chord-input.musicxml"
         xml = fixture.read_bytes()

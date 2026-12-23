@@ -2,9 +2,13 @@
 
 [English](#guide) · [日本語](#guide.ja) · [Español](#guide.es) · [简体中文](#guide.zh)
 
-[Triad · 三和音 · Tríada · 三和弦 .musicxml](chord-input.musicxml) · [Dotted · 複付点 · Doble puntillo · 复附点 .musicxml](dotted-input.musicxml) · [Choir · 合唱譜 · Coro · 合唱谱 .musicxml](choir-input.musicxml) · [Flute + piano .musicxml](ensemble-input.musicxml) · [Independent piano input .musicxml](piano-input.musicxml) · [Single staff .ostf](melody-export.ostf) · [CLI](../../../sdk/API_REFERENCE.md#import-musicxml) · [Tests](../../../sdk/python/tests/test_musicxml_export.py)
+[Rests · 休符 · Silencios · 休止符 .musicxml](rests-input.musicxml) · [Triad · 三和音 · Tríada · 三和弦 .musicxml](chord-input.musicxml) · [Dotted · 複付点 · Doble puntillo · 复附点 .musicxml](dotted-input.musicxml) · [Choir · 合唱譜 · Coro · 合唱谱 .musicxml](choir-input.musicxml) · [Flute + piano .musicxml](ensemble-input.musicxml) · [Independent piano input .musicxml](piano-input.musicxml) · [Single staff .ostf](melody-export.ostf) · [CLI](../../../sdk/API_REFERENCE.md#import-musicxml) · [Tests](../../../sdk/python/tests/test_musicxml_export.py)
 
 ```sh
+ostf-convert import-musicxml examples/sdk/musicxml-playback/rests-input.musicxml rests.ostf
+ostf-convert export-musicxml rests.ostf rests.musicxml
+ostf-convert import-musicxml rests.musicxml rests-back.ostf
+
 ostf-convert import-musicxml examples/sdk/musicxml-playback/chord-input.musicxml chord.ostf
 ostf-convert export-musicxml chord.ostf chord.musicxml
 ostf-convert import-musicxml chord.musicxml chord-back.ostf
@@ -41,6 +45,8 @@ ostf-convert import-musicxml replay.musicxml replay.ostf
 <a id="guide"></a>
 ## English
 
+In `rests-input.musicxml`, two eighth rests precede D4. A dotted quarter rest and an eighth rest follow it. The next silent bar retains two half rests. Each voice keeps its own grouping. Custom rests start on a sixteenth grid within a bar outside tuplet beats.
+
 In `chord-input.musicxml`, C4, E4 and G4 sound together from tick 240 to 1200. Each half note becomes an eighth, a quarter and an eighth tied together. Only the attack of E4 carries “海”. Use up to eight distinct pitches in ascending order with equal durations. `splitNoteCount` counts pitches, so it is 3 on import and 0 on reimport.
 
 The choir example keeps two verses on the same soprano notes. Each track and verse has its own vocal voice. The alto half note on beat two of 3/4 becomes two tied quarters with the lyric only on the first. The import report shows `splitNoteCount` of 1, then 0 on reimport. In `dotted-input.musicxml`, an eighth rest precedes a double-dotted half. Export ties an eighth to a dotted half. The lyric stays on the attack, with one sounding note from tick 240 to 1920. Styled dots cannot be split. Preserve both written text and vocal alignments when editing. One plain text per attack and verse is supported, including syllabic values and language tags. Phonemes, elisions and extensions are refused.
@@ -53,6 +59,8 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 ## 日本語
 
 `dotted-input.musicxml` では八分休符の後の複付点二分音符を、八分音符と付点二分音符に分けてタイでつなぎます。「空」は先頭だけに付き、240〜1920ティックの間に発音する音は1つです。表示位置や色を指定した付点の分割は対象外です。
+
+`rests-input.musicxml` では、八分休符2つの後に「星」を歌い、続いて付点四分休符と八分休符を置きます。次の小節は二分休符2つのままです。休符の区切りは声部ごとに保持します。明示する休符は小節内の十六分音符単位の位置から始め、連符の拍を避けてください。
 
 `chord-input.musicxml` ではド・ミ・ソが240ティック目に同時に始まり、1200ティック目に終わります。各二分音符を八分・四分・八分音符に分け、タイでつなぎます。「海」はミの先頭にだけ付きます。異なる音高を低い順に最大8音まで並べ、長さをそろえてください。`splitNoteCount` は分割した構成音の数なので、初回は3、再取込は0です。
 
@@ -69,6 +77,8 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 
 En `dotted-input.musicxml`, tras un silencio de corchea, la blanca con doble puntillo se escribe como una corchea ligada a una blanca con puntillo. La letra queda en el único ataque, con sonido del tick 240 al 1920. No se dividen puntillos con atributos de estilo.
 
+En `rests-input.musicxml`, dos silencios de corchea preceden al re. Le siguen un silencio de negra con puntillo y uno de corchea. El compás siguiente conserva dos silencios de blanca. Cada voz mantiene su agrupación dentro del compás, con inicios en la rejilla de semicorcheas fuera de los grupos irregulares.
+
 En `chord-input.musicxml`, do, mi y sol suenan del tick 240 al 1200. Cada blanca se divide en corchea, negra y corchea ligadas. Solo el ataque de mi lleva «海». Use hasta ocho alturas distintas en orden ascendente y de igual duración. `splitNoteCount` cuenta las notas divididas, 3 al importar y 0 al reimportar.
 
 El coro conserva dos estrofas en las mismas notas de soprano. Cada pista y estrofa tiene su propia voz. La blanca de contralto en el segundo pulso de 3/4 se convierte en dos negras ligadas con la letra solo en la primera. El campo `splitNoteCount` cuenta las notas individuales divididas dentro del compás. Vale 1 al importar y 0 al reimportar. Mantenga sincronizados el texto escrito y las alineaciones vocales. Se admiten sílabas e idioma, sin fonemas, elisiones ni prolongaciones.
@@ -81,6 +91,8 @@ De 1 a 8 partes con una o dos voces cada una. La flauta entra en el segundo puls
 ## 简体中文
 
 在 `dotted-input.musicxml` 中，八分休止符后的复附点二分音符拆成八分音符和附点二分音符，用延音线连接。歌词仅保留在起音处，从第 240 到第 1920 刻度只发音一次。不拆分带样式属性的附点。
+
+在 `rests-input.musicxml` 中，两个八分休止符后是 D4，接着是一个附点四分休止符和一个八分休止符。下一小节保留两个二分休止符。每个声部独立保留分组。指定的休止符须在小节内从十六分音符网格开始，避开连音组所在的拍。
 
 在 `chord-input.musicxml` 中，C4、E4、G4 从第 240 到第 1200 刻度同时发声。每个二分音符拆成用延音线连接的八分、四分和八分音符。“海”只保留在 E4 的起音上。请按音高升序排列最多八个不同的等长音。`splitNoteCount` 统计拆分的原音数量，首次导入为 3，再次导入为 0。
 

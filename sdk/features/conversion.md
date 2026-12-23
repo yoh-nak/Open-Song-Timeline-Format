@@ -10,6 +10,8 @@
 
 Machine-assisted text.
 
+[◇ Device and LLM conversion requests via a host · planned only](../../examples/sdk/external-conversion.md#plan)
+
 Keep the original. The Python examples report known losses on reopen. Install LibreSVIP for the four vocal formats. A successful conversion does not verify playback in the destination editor.
 [MIDI](singing.md#midi) · [OSTF Lite / WAV](compatibility.md#formats)
 
@@ -74,4 +76,4 @@ Create a new Core score from MusicXML or exchange a multipart score with lyrics.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, language tags, ties for dotted and double-dotted notes and equal-length chords up to 8 pitches. No lyric extensions or repeats. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) |
+| Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, grouped rests, dotted and double-dotted ties, equal-length chords up to 8 pitches. No lyric extensions or repeats. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) |

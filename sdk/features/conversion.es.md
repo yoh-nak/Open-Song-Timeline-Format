@@ -10,6 +10,8 @@
 
 Texto con asistencia automática.
 
+[◇ Solicitudes de conversión desde dispositivos y LLM mediante un anfitrión · solo diseño](../../examples/sdk/external-conversion.md#plan.es)
+
 Conserva el original y revisa las pérdidas al volver a abrirlo. Los cuatro formatos vocales requieren LibreSVIP. No se verificó la reproducción en el editor de destino.
 [MIDI](singing.es.md#midi) · [OSTF Lite / WAV](compatibility.es.md#formats)
 
@@ -74,4 +76,4 @@ Crea una partitura Core desde MusicXML o intercambia varias partes con letra.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas e idiomas. Ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas de igual duración. Sin extensiones ni repeticiones. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) |
+| Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) |

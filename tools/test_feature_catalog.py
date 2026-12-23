@@ -46,6 +46,19 @@ class CatalogTests(unittest.TestCase):
                     if topic == "conversion" or key in ("voice-binding", "voice-archive"):
                         self.assertIn(link, compatibility)
 
+    def test_external_conversion_is_planned_only(self):
+        features = json.loads(catalog.MATURITY.read_text("utf8"))
+        plan = (catalog.ROOT / "examples/sdk/external-conversion.md").read_text("utf8")
+        for lang in catalog.LANGS:
+            suffix = "" if lang == "en" else "." + lang
+            cells = catalog.integration_cells(features, lang)
+            self.assertIn(catalog.anchor("plan" + suffix), plan)
+            for key in ("exchange-svp", "exchange-vsqx", "exchange-vpr", "exchange-ustx",
+                        "exchange-dawproject", "musicxml-roundtrip", "musicxml", "xml-export"):
+                self.assertEqual(cells[key].split(" | ")[2],
+                                 f"[◇](../../examples/sdk/external-conversion.md#plan{suffix})")
+            self.assertEqual(cells["mxl"].split(" | ")[2], "—")
+
     def test_integration_requires_explicit_target_evidence(self):
         features = json.loads(catalog.MATURITY.read_text("utf8"))
         states = json.loads(catalog.INTEGRATION.read_text("utf8"))

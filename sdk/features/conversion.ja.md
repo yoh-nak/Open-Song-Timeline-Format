@@ -10,6 +10,8 @@
 
 機械支援で作成した資料です。
 
+[◇ 外部機器・LLMからホスト経由で変換を依頼する設計案（未実装）](../../examples/sdk/external-conversion.md#plan.ja)
+
 原本を残し、再読込の結果と既知の欠落を確認してください。歌声4形式の変換には別途LibreSVIPが必要です。変換先の製品での再生は未検証です。
 [MIDI](singing.ja.md#midi) · [OSTF Lite / WAV](compatibility.ja.md#formats)
 
@@ -74,4 +76,4 @@ MusicXMLから新規Coreスコアを作成し、歌詞を含む合奏譜を往�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実験段階・Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグを確認。付点・複付点を含む単音と、長さがそろった最大8音の和音を小節内でタイでつなげます。歌詞の伸長線と反復は未対応です。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) |
+| 実験段階・Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、声部ごとの休符の区切り、付点休符を確認。付点・複付点を含む単音と同じ長さの最大8音の和音をタイでつなげます。歌詞の伸長線と反復は未対応です。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) |

@@ -31,6 +31,7 @@
 - **DAW · ✓ 实测 (4)**　[正弦波音源](#scope-sine) · [Portable DSP 分块处理](#scope-dsp) · [滤波与均衡](#scope-filters) · [动态处理](#scope-dynamics)
 - **插件 · T 测试宿主 (5)**　[OSTF Synth · CLAP 乐器](#scope-instrument-clap) · [Tools 发现与执行](#scope-tools-runtime) · [VST3 宿主](#scope-hosts) · [CLAP 宿主](#scope-clap) · [AUv3 宿主](#scope-au)
 - **插件 · ✓ 实测 (4)**　[正弦波音源](#scope-sine) · [Portable DSP 分块处理](#scope-dsp) · [滤波与均衡](#scope-filters) · [动态处理](#scope-dynamics)
+- **外部设备 · ◇ 规划中 (8)**　[DAWproject 音符双向转换](#scope-exchange-dawproject) · [MusicXML 双向转换](#scope-musicxml-roundtrip) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [MusicXML 4.0 · Python CLI 导出](#scope-xml-export) · [歌声工程双向转换 · SVP](#scope-exchange-svp) · [歌声工程双向转换 · VSQX](#scope-exchange-vsqx) · [歌声工程双向转换 · VPR](#scope-exchange-vpr) · [歌声工程双向转换 · USTX](#scope-exchange-ustx)
 - **外部设备 · O 系统输出 (8)**　[Keys · 分块合成](#scope-keys) · [Keys · 实时处理时限](#scope-keys-deadline) · [Portable DSP · 原生 C ABI](#scope-native-dsp) · [DSP · 实时播放时限](#scope-dsp-realtime) · [Portable DSP 分块处理](#scope-dsp) · [动态处理](#scope-dynamics) · [立体声延迟](#scope-delay) · [响度与频谱](#scope-meters)
 
 - 在下方功能表中横向比较各个目标。链接指向相应路径与环境的依据。
@@ -107,19 +108,21 @@
 <a id="area-conversion"></a>
 ## 文件转换
 
+[◇ 外部设备和 LLM 通过宿主请求转换的设计方案（未实现）](../../examples/sdk/external-conversion.md#plan.zh)
+
 [符号说明](#legend) · **◎** 稳定保证 · **◐** 有限支持 · **△** 实验阶段 · **×** 暂不支持 · **?** 未验证 · **—** 范围之外
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
-| [DAWproject 音符双向转换](conversion.zh.md#dawproject)<a id="scope-exchange-dawproject"></a> | **△** | F | ? | — | Python，固定 4/4，每轨一个片段，往返核对 24 个音符和力度。两份 XML 通过 XSD。不含音频和插件。 |
-| [MusicXML 双向转换](conversion.zh.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **△** | F | ? | — | Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。支持小节内单音与最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 |
-| [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.zh.md#musicxml) | ? | — | 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
+| [DAWproject 音符双向转换](conversion.zh.md#dawproject)<a id="scope-exchange-dawproject"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | Python，固定 4/4，每轨一个片段，往返核对 24 个音符和力度。两份 XML 通过 XSD。不含音频和插件。 |
+| [MusicXML 双向转换](conversion.zh.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、分声部休止符分组和附点休止符。支持单音及最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 |
+| [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.zh.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
 | [压缩 MXL 读取](../SCOPE.json)<a id="scope-mxl"></a> | **×** | × | × | — | 导入接口仅接受未压缩的 MusicXML。 |
-| [MusicXML 4.0 · Python CLI 导出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh)<a id="scope-xml-export"></a> | **◐** | F | ? | — | 1 至 8 个对齐的乐部。支持谱面歌词或每音一个文本单元。不含音素。 |
-| [歌声工程双向转换 · SVP](conversion.zh.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | — | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 |
-| [歌声工程双向转换 · VSQX](conversion.zh.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | — | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 需指定输出语言。 |
-| [歌声工程双向转换 · VPR](conversion.zh.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | — | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 空轨名会重新生成。 |
-| [歌声工程双向转换 · USTX](conversion.zh.md#ustx)<a id="scope-exchange-ustx"></a> | **△** | F | ? | — | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 |
+| [MusicXML 4.0 · Python CLI 导出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh)<a id="scope-xml-export"></a> | **◐** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | 1 至 8 个对齐的乐部。支持谱面歌词或每音一个文本单元。不含音素。保留指定的休止符分组。 |
+| [歌声工程双向转换 · SVP](conversion.zh.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 |
+| [歌声工程双向转换 · VSQX](conversion.zh.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 需指定输出语言。 |
+| [歌声工程双向转换 · VPR](conversion.zh.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 空轨名会重新生成。 |
+| [歌声工程双向转换 · USTX](conversion.zh.md#ustx)<a id="scope-exchange-ustx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 |
 | [VSQ / UST](../../examples/sdk/note-exchange.md#guide.zh)<a id="scope-legacy-vocal-files"></a> | **—** | × | × | — | 此示例不覆盖旧版 VSQ 与 UST。它们不同于 VSQX 与 USTX。 |
 | [歌声编辑器内回放](../../examples/sdk/note-exchange.md#guide.zh)<a id="scope-vocal-editor-check"></a> | **?** | ? | ? | — | 重读时核对了音符，未验证在目标产品中的加载和歌声合成。 |
 

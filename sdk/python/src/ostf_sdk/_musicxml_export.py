@@ -48,7 +48,8 @@ def _score(data):
         notation["parts"][0]["name"] = name
     except (KeyError, IndexError, TypeError, ValueError, InvalidOperation, SdkError, RecursionError):
         raise _unsupported() from None
-    if plan or beams or repeats or jump or any(directions) or ending != (0, "regular"):
+    # Reviewed written rest groups (slot 7) are fully encoded by the rest events.
+    if plan or beams or repeats or jump or any(directions[:7] + directions[8:]) or ending != (0, "regular"):
         raise _unsupported()
     return score["notation"], lyrics, title, format(Decimal(bpm), "f"), {row[0]: row[1:] for row in meters}
 

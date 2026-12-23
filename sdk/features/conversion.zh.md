@@ -10,6 +10,8 @@
 
 本文使用机器辅助编写。
 
+[◇ 外部设备和 LLM 通过宿主请求转换的设计方案（未实现）](../../examples/sdk/external-conversion.md#plan.zh)
+
 请保留原件，重读后检查已知损失。四种歌声格式需另装 LibreSVIP。目标软件的播放尚未验证。
 [MIDI](singing.zh.md#midi) · [OSTF Lite / WAV](compatibility.zh.md#formats)
 
@@ -74,4 +76,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。支持小节内单音与最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) |
+| 实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、分声部休止符分组和附点休止符。支持单音及最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) |

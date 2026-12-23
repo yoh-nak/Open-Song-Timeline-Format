@@ -341,19 +341,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, language tags, ties for dotted and double-dotted notes and equal-length chords up to 8 pitches. No lyric extensions or repeats."
+      "Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, grouped rests, dotted and double-dotted ties, equal-length chords up to 8 pitches. No lyric extensions or repeats."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグを確認。付点・複付点を含む単音と、長さがそろった最大8音の和音を小節内でタイでつなげます。歌詞の伸長線と反復は未対応です。"
+      "Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、声部ごとの休符の区切り、付点休符を確認。付点・複付点を含む単音と同じ長さの最大8音の和音をタイでつなげます。歌詞の伸長線と反復は未対応です。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas e idiomas. Ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas de igual duración. Sin extensiones ni repeticiones."
+      "CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。支持小节内单音与最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。"
+      "Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、分声部休止符分组和附点休止符。支持单音及最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。"
     ]
   },
   "musicxml": {
@@ -404,19 +404,19 @@
     "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
-      "1–8 aligned SDK parts. Written verses or plain one-to-one vocal text. No phonetics."
+      "1–8 aligned SDK parts. Written verses or plain one-to-one vocal text. No phonetics. Preserves explicit rest groups."
     ],
     "ja": [
       "MusicXML 4.0 · Python CLI書出",
-      "小節がそろった1〜8パート。楽譜の歌詞、または1音1単位の歌唱用テキストに対応。発音記号は対象外です。"
+      "小節がそろった1〜8パート。楽譜の歌詞、または1音1単位の歌唱用テキストに対応。発音記号は対象外です。指定した休符の区切りを保持します。"
     ],
     "es": [
       "MusicXML 4.0 · Exportación CLI de Python",
-      "De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas."
+      "De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas. Conserva los grupos de silencios."
     ],
     "zh": [
       "MusicXML 4.0 · Python CLI 导出",
-      "1 至 8 个对齐的乐部。支持谱面歌词或每音一个文本单元。不含音素。"
+      "1 至 8 个对齐的乐部。支持谱面歌词或每音一个文本单元。不含音素。保留指定的休止符分组。"
     ]
   },
   "layout": {

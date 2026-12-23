@@ -130,7 +130,7 @@ def render(records, lang):
         page += [f"[← {home}]({filename(INDEX)}) · {maturity} · [{ref}]({filename(REFERENCE)})", "",
                  " · ".join(local), "", note, ""]
         if topic == "conversion":
-            page += [label(
+            page += [conversion_plan(lang), "", label(
                 "Keep the original. The Python examples report known losses on reopen. Install LibreSVIP for the four vocal formats. A successful conversion does not verify playback in the destination editor.",
                 "原本を残し、再読込の結果と既知の欠落を確認してください。歌声4形式の変換には別途LibreSVIPが必要です。変換先の製品での再生は未検証です。",
                 "Conserva el original y revisa las pérdidas al volver a abrirlo. Los cuatro formatos vocales requieren LibreSVIP. No se verificó la reproducción en el editor de destino.",
@@ -337,7 +337,19 @@ READINESS = {
 ADOPTION = "../../docs/SDK_ADOPTION.md#"
 STUDIO = "../../docs/STUDIO_INTEGRATION{lang}.md#"
 # target column, evidence class, trace or contract
+CONVERSION_PLAN = "../../examples/sdk/external-conversion.md#plan{lang}"
+
+
+def conversion_plan(lang):
+    text = ("Device and LLM conversion requests via a host · planned only",
+            "外部機器・LLMからホスト経由で変換を依頼する設計案（未実装）",
+            "Solicitudes de conversión desde dispositivos y LLM mediante un anfitrión · solo diseño",
+            "外部设备和 LLM 通过宿主请求转换的设计方案（未实现）")[LANGS.index(lang)]
+    return f"[◇ {text}]({CONVERSION_PLAN.format(lang='' if lang == 'en' else '.' + lang)})"
+
+
 ROUTES = {
+    "conversion-plan": (2, "pending", CONVERSION_PLAN),
     "studio-open": (0, "connected", STUDIO + "ostfp"),
     "studio-tools": (0, "connected", STUDIO + "tools"),
     "dev-lite": (0, "dev", STUDIO + "score"),
@@ -497,8 +509,10 @@ def maturity_section(lang, home, ref, note):
     for key, entries in groups.items():
         if not entries:
             raise ValueError(f"Empty maturity area: {key}")
-        lines += [anchor("area-" + key), "## " + AREAS[key][i], "",
-                  f"[{LEGEND[i]}](#legend) · " + mark_key(LEVEL_MARKS, LEVELS, i, used[key]), "",
+        lines += [anchor("area-" + key), "## " + AREAS[key][i], ""]
+        if key == "conversion":
+            lines += [conversion_plan(lang), ""]
+        lines += [f"[{LEGEND[i]}](#legend) · " + mark_key(LEVEL_MARKS, LEVELS, i, used[key]), "",
                   f"| {header} |", "|---|:---:|:---:|:---:|:---:|---|", *entries, ""]
     return "\n".join(lines)
 
