@@ -1,4 +1,13 @@
 {
+  "embeddedCompressorMeter": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "c383862b2200101e73ed60b25f57be0a0552a04c",
+    "source": "examples/sdk/effects-host/duck_insert.c",
+    "contract": "examples/sdk/effects-host/DUCK.md#meter",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded C tests 2/2, host 3/3, direct-call audit 23 definitions and 3 negatives. 44.1/48 kHz silent input, active key, bypass, restore. Muted WASAPI MMCSS Audio 48 kHz 30 s, 810000 events, 3000 matched meter reads and exact stereo PCM, peak 248.8 us, no observed misses. Catalog 4 languages, 8 tests passed.",
+    "limits": "Optional C99 embedding example. Single processing owner. Host transfers readings to UI. No DAW deadline guarantee. Unix math linkage untested.",
+    "next": "python examples/sdk/effects-host/check_dense.py examples/sdk/effects-host/duck-meter.csv"
+  },
   "pitchBatchHistory": {
     "branch": "develop",
     "verifiedSource": "9ad56aae4ebf3f73f45e57a16fb752e6bbb7a3e7",
