@@ -264,12 +264,12 @@ Los símbolos enlazados llevan a las pruebas.
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
-| [Separación armónica y percusiva](analysis.es.md#separation)<a id="scope-hpss"></a> | **P** | A | A | — | HPSS estima dos componentes sin conexión. No identifica instrumentos. |
-| [Extracción guiada por tono](analysis.es.md#attacks)<a id="scope-guided"></a> | **P** | A | A | — | pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos. |
+| [Separación armónica y percusiva](analysis.es.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | HPSS estima dos componentes sin conexión. No identifica instrumentos. |
+| [Extracción guiada por tono](analysis.es.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos. |
 | [Separación con canales independientes](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **P** | A | A | — | El proceso nativo sin conexión usa un búfer por canal y almacena el resultado completo. |
-| [Separación por bloques y reapertura](analysis.es.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | — | Anfitrión Python con bloques a 8 kHz. A 48 kHz, ambos métodos conservaron el WAV al mover, reabrir y guardar en mono y estéreo. Un par por carpeta. |
+| [Separación por bloques y reapertura](analysis.es.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | ◇ | Anfitrión Python con bloques a 8 kHz. A 48 kHz, ambos métodos conservaron el WAV al mover, reabrir y guardar en mono y estéreo. Un par por carpeta. |
 | [Análisis de ataques](analysis.es.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | Ataques mono sin conexión y tono sintético. Se prevén llamadas al DSP con resultados para dispositivos y LLM. [Plan de análisis externo](../../examples/sdk/audio-analysis/external-analysis.md) |
-| [Separación por instrumento](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | — | No hay métodos aprobados para instrument-stems. |
+| [Separación por instrumento](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | ◇ | No hay métodos aprobados para instrument-stems. [Plan para dispositivos y LLM](../../examples/sdk/separation-host/README.md#external) |
 
 <a id="area-tools"></a>
 ## Detección y negociación de Tools

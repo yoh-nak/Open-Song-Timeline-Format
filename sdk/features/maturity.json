@@ -1706,19 +1706,19 @@
     "target": "../source-separation/README.md",
     "en": [
       "Instrument stems",
-      "No qualified method is registered for instrument-stems."
+      "No qualified method is registered for instrument-stems. [Device/LLM request plan](../../examples/sdk/separation-host/README.md#external)"
     ],
     "ja": [
       "楽器別ステム分離",
-      "instrument-stemsに適格な方式は登録されていません。"
+      "instrument-stemsに適格な方式は登録されていません。 [外部機器・LLMからの分離依頼の設計案](../../examples/sdk/separation-host/README.md#external)"
     ],
     "es": [
       "Separación por instrumento",
-      "No hay métodos aprobados para instrument-stems."
+      "No hay métodos aprobados para instrument-stems. [Plan para dispositivos y LLM](../../examples/sdk/separation-host/README.md#external)"
     ],
     "zh": [
       "按乐器分轨",
-      "instrument-stems 暂无合格方法。"
+      "instrument-stems 暂无合格方法。 [外部设备与 LLM 分离请求计划](../../examples/sdk/separation-host/README.md#external)"
     ]
   },
   "negotiation": {

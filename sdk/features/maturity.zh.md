@@ -264,12 +264,12 @@
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
-| [谐波与打击成分分离](analysis.zh.md#separation)<a id="scope-hpss"></a> | **P** | A | A | — | HPSS 离线估计两种成分，不能据此识别乐器。 |
-| [音高引导提取](analysis.zh.md#attacks)<a id="scope-guided"></a> | **P** | A | A | — | pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。 |
+| [谐波与打击成分分离](analysis.zh.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | HPSS 离线估计两种成分，不能据此识别乐器。 |
+| [音高引导提取](analysis.zh.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。 |
 | [分平面音频分离](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **P** | A | A | — | 原生离线处理按通道使用缓冲区，需暂存完整结果。 |
-| [分块分离与会话恢复](analysis.zh.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | — | Python 宿主验证 8 kHz 分块，两种方法在 48 kHz 单声道及立体声下移动、重开并重存的 WAV 完全一致。 每个文件夹限一组。 |
+| [分块分离与会话恢复](analysis.zh.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | ◇ | Python 宿主验证 8 kHz 分块，两种方法在 48 kHz 单声道及立体声下移动、重开并重存的 WAV 完全一致。 每个文件夹限一组。 |
 | [起音分析](analysis.zh.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | 离线单声道起音分析与合成音音高测试。外部设备和LLM通过宿主调用分析DSP并获取结果的功能尚在规划中。 [外部分析计划](../../examples/sdk/audio-analysis/external-analysis.md) |
-| [按乐器分轨](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | — | instrument-stems 暂无合格方法。 |
+| [按乐器分轨](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | ◇ | instrument-stems 暂无合格方法。 [外部设备与 LLM 分离请求计划](../../examples/sdk/separation-host/README.md#external) |
 
 <a id="area-tools"></a>
 ## Tools 发现与协商

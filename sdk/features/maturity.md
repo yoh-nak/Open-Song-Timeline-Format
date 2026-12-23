@@ -264,12 +264,12 @@ Linked symbols open the supporting evidence.
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
-| [Harmonic and percussive separation](analysis.md#separation)<a id="scope-hpss"></a> | **P** | A | A | — | HPSS produces two offline estimates. They do not identify instruments. |
-| [Pitch-guided extraction](analysis.md#attacks)<a id="scope-guided"></a> | **P** | A | A | — | pitch-comb needs note spans and frequencies. Other sounds can share harmonics. |
+| [Harmonic and percussive separation](analysis.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | HPSS produces two offline estimates. They do not identify instruments. |
+| [Pitch-guided extraction](analysis.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | pitch-comb needs note spans and frequencies. Other sounds can share harmonics. |
 | [Planar clip separation](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **P** | A | A | — | Native offline processing uses separate channel buffers and stages the entire result. |
-| [Block separation and session recall](analysis.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | — | Python host tested 8 kHz blocks and 48 kHz mono/stereo relocation and reopening with exact WAV resave for both methods. One source pair per folder. |
+| [Block separation and session recall](analysis.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | ◇ | Python host tested 8 kHz blocks and 48 kHz mono/stereo relocation and reopening with exact WAV resave for both methods. One source pair per folder. |
 | [Onset analysis](analysis.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | Offline mono onsets and synthetic pitch tests. Device and LLM calls to host DSP with results planned only. [External analysis plan](../../examples/sdk/audio-analysis/external-analysis.md) |
-| [Instrument stems](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | — | No qualified method is registered for instrument-stems. |
+| [Instrument stems](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | ◇ | No qualified method is registered for instrument-stems. [Device/LLM request plan](../../examples/sdk/separation-host/README.md#external) |
 
 <a id="area-tools"></a>
 ## Tools discovery and negotiation
