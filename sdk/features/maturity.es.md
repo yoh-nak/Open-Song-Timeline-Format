@@ -13,18 +13,18 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **32** · ◐ Soporte limitado **12** · P Vista previa **26** · △ Experimental **39** · E Ejemplo de referencia **41**
+**Implementación**  ◎ Contrato estable **32** · ◐ Soporte limitado **12** · P Vista previa **26** · △ Experimental **39** · E Ejemplo de referencia **45**
 
 **Planes y carencias**  ◇ Previsto **4** · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
-**Pruebas y garantías**  ? Sin verificar **14** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Canción completa a partir de texto](#scope-gen-full-song) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Reducción automática de ruido con salida de audio](#scope-noise-reduction) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
+**Pruebas y garantías**  ? Sin verificar **15** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Canción completa a partir de texto](#scope-gen-full-song) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Reducción automática de ruido con salida de audio](#scope-noise-reduction) / [Extraer la letra del canto](#scope-singing-transcription) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
 **Responsabilidad y alcance**  H Responsabilidad del anfitrión **5** · — Fuera de alcance **3** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## Estado de integración
 
-[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Generación musical por parte](#area-arrangement) · [Arreglos de varios compases](#area-composition) · [Regeneración selectiva](#area-regeneration) · [Comparación, escucha y adopción](#area-generation-review) · [Transporte, tempo y compás](#area-transport) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Ataques, tono y tempo](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Generación musical por parte](#area-arrangement) · [Arreglos de varios compases](#area-composition) · [Regeneración selectiva](#area-regeneration) · [Comparación, escucha y adopción](#area-generation-review) · [Transporte, tempo y compás](#area-transport) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis de audio, voz y letras](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
 - **DAW · ● Conectado (6)**　[Entrada y salida de partituras y proyectos](#scope-score-io) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Anfitrión VST3](#scope-hosts)
 - **DAW · D En desarrollo (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · importación](#scope-musicxml) · [DSP en serie sin conexión](#scope-serial)
@@ -86,7 +86,7 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 
 Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados. Texto con asistencia automática.
 
-[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Generación musical por parte](#area-arrangement) · [Arreglos de varios compases](#area-composition) · [Regeneración selectiva](#area-regeneration) · [Comparación, escucha y adopción](#area-generation-review) · [Transporte, tempo y compás](#area-transport) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Ataques, tono y tempo](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Generación musical por parte](#area-arrangement) · [Arreglos de varios compases](#area-composition) · [Regeneración selectiva](#area-regeneration) · [Comparación, escucha y adopción](#area-generation-review) · [Transporte, tempo y compás](#area-transport) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis de audio, voz y letras](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
 <a id="legend"></a>
 ### Leyenda
@@ -377,15 +377,19 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 | [Intercambio MIDI vocal](singing.es.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | Ejemplo Python SMF 1 para voces monofónicas. No incluye fonética ni timbre. |
 
 <a id="area-analysis"></a>
-## Ataques, tono y tempo
+## Análisis de audio, voz y letras
 
 Las mediciones sin conexión sugieren cortes, afinación y rejilla. Para procesar audio, consulta las dos tablas siguientes.
 
 [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation)
 
-[Leyenda](#legend) · **Estado**　**△** Experimental · **E** Ejemplo de referencia · **◇** Previsto
+[Transcripción](#scope-speech-text) · [Letra del canto](#scope-singing-transcription) · [Sincronizar la letra](#scope-lyrics-align) · [LRC](#scope-lyrics-lrc)
 
-**DAW / PLG / EXT**　**E** Solo ejemplo · **?** Sin verificar · **◇** Previsto · **—** No aplica
+Los ejemplos Python de voz y letra usan un canal de WAV PCM16 mono o estéreo, de 8 a 48 kHz, hasta 60 segundos. No forman parte de la API pública.
+
+[Leyenda](#legend) · **Estado**　**△** Experimental · **E** Ejemplo de referencia · **◇** Previsto · **?** Sin verificar
+
+**DAW / PLG / EXT**　**E** Solo ejemplo · **F** Archivo · **?** Sin verificar · **◇** Previsto · **—** No aplica
 
 **Tools**　**?** Vía sin verificar · **×** No disponible
 
@@ -398,6 +402,11 @@ Las mediciones sin conexión sugieren cortes, afinación y rejilla. Para procesa
 | [Altura y periodicidad de una nota](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tone"></a> | **E** | E | ? | — | ? | Permite revisar afinación o preparar una guía con una nota sostenida. La periodicidad mide la repetición de la señal. No identifica al cantante. |
 | [Capa de revisión de propuestas](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-guide"></a> | **E** | E | ? | — | ? | Envía medidas a una capa de revisión. Con la partitura y el origen se ubican en Source Ticks. Se conservan audio y partitura. |
 | [Análisis continuo por bloques](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-blocks"></a> | **E** | E | ? | — | ? | audio-analysis/2 conserva ventanas y ataques entre bloques de una solicitud para evitar duplicados. Cada solicitud nueva reinicia el historial. |
+| [Transcripción de voz hablada en WAV](../portable-dsp/README.md#locate-spoken-words-in-a-wav)<a id="scope-speech-text"></a> | **E** | F | ? | — | ? | El ejemplo Python requiere el idioma instalado en Windows. Reconoció dos frases de voz sintética japonesa sin guion y devolvió texto para revisar. |
+| [Localizar palabras en la grabación](../portable-dsp/README.md#locate-spoken-words-in-a-wav)<a id="scope-speech-words"></a> | **E** | F | ? | — | ? | Busca palabras en el JSON. Las frases usan posiciones de la grabación original. Los límites de palabra y la confianza son estimaciones. El silencio no produce texto. |
+| [Extraer la letra del canto](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-singing-transcription"></a> | **?** | ? | ? | — | ? | Sin letra previa, el ejemplo propone texto con un reconocedor de voz. La precisión con canto real o música de fondo sigue sin verificarse. |
+| [Sincronizar una letra existente](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-lyrics-align"></a> | **E** | F | ? | — | ? | Asigna líneas UTF-8 a los pasajes según el nivel cada 10 ms. No requiere reconocimiento y no verifica la letra. La música de fondo puede ocultar pausas. |
+| [Exportar texto sincronizado a LRC](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-lyrics-lrc"></a> | **E** | F | ? | — | ? | Exporta las líneas reconocidas o aportadas con inicios redondeados a 0,01 s. El JSON conserva finales y palabras. La partitura queda intacta. |
 | [Solicitudes externas de análisis](../../examples/sdk/audio-analysis/external-analysis.md)<a id="scope-analysis-external"></a> | **◇** | ◇ | ? | ◇ | × | Se prevé solicitar análisis DSP desde un dispositivo o un LLM a través del anfitrión. No se ha verificado la ejecución externa. |
 
 <a id="area-noise"></a>

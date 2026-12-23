@@ -144,6 +144,8 @@ def render(records, lang):
                 "Conserva el original y revisa las pérdidas al volver a abrirlo. Los cuatro formatos vocales requieren LibreSVIP. No se verificó la reproducción en el editor de destino.",
                 "请保留原件，重读后检查已知损失。四种歌声格式需另装 LibreSVIP。目标软件的播放尚未验证。"),
                 f"[MIDI]({filename(BASE / 'singing.md')}#midi) · [OSTF Lite / WAV]({filename(REFERENCE)}#formats)", ""]
+        elif topic == "analysis":
+            page += [speech_links(i, filename(MATURITY_PAGE)), ""]
         elif topic == "hosts":
             page += [TOOLS_GUIDE["tools"][1][i], "", tools_links(i, filename(MATURITY_PAGE)), ""]
         elif topic == "singing":
@@ -186,7 +188,7 @@ AREAS = {
     "sound": ("Instruments and DSP", "音源・DSP", "Instrumentos y DSP", "音源与 DSP"),
     "pitch": ("Pitch and audio editing", "音程・音声編集", "Tono y edición de audio", "音高与音频编辑"),
     "voice": ("Singing", "歌声合成", "Síntesis vocal", "歌声合成"),
-    "analysis": ("Audio timing and pitch", "音声解析・発音位置・音高・テンポ", "Ataques, tono y tempo", "音频分析、起音、音高与速度"),
+    "analysis": ("Audio analysis, speech and lyrics", "音声解析・発音位置・音高・テンポ・文字起こし", "Análisis de audio, voz y letras", "音频分析、语音与歌词"),
     "noise": ("Noise checks and reduction", "ノイズの点検と低減", "Detección y reducción de ruido", "噪声排查与降噪"),
     "separation": ("Source separation and WAV export", "音源分離とWAV書き出し", "Separación de fuentes y exportación WAV", "音源分离与 WAV 导出"),
     "tools": ("Tools discovery and negotiation", "Tools・探索と機能交渉", "Detección y negociación de Tools", "Tools 发现与协商"),
@@ -572,6 +574,15 @@ def render_connections(rows, states, lang, highlights, by_area):
     return result
 
 
+def speech_links(i, path=""):
+    names = (("Speech to text", "Lyrics from singing", "Align existing lyrics", "LRC"),
+             ("話し声の文字起こし", "歌声からの歌詞抽出", "既存歌詞の時刻合わせ", "LRC出力"),
+             ("Transcripción", "Letra del canto", "Sincronizar la letra", "LRC"),
+             ("语音转文字", "歌声提词", "已有歌词对齐", "LRC 导出"))[i]
+    keys = ("speech-text", "singing-transcription", "lyrics-align", "lyrics-lrc")
+    return " · ".join(f"[{name}]({path}#scope-{key})" for name, key in zip(names, keys))
+
+
 def maturity_section(lang, home, ref, note):
     rows = json.loads(MATURITY.read_text("utf8"), object_pairs_hook=unique)
     title, header, *guide = GUIDE[lang]
@@ -649,6 +660,11 @@ def maturity_section(lang, home, ref, note):
                        "Las mediciones sin conexión sugieren cortes, afinación y rejilla. Para procesar audio, consulta las dos tablas siguientes.",
                        "下表离线分析用于选择剪辑点、检查音准和估算网格。音频处理见后两表。")[i], "",
                       " · ".join(f"[{AREAS[k][i]}](#area-{k})" for k in ("noise", "separation")), ""]
+            lines += [speech_links(i), "",
+                      ("Speech and lyric examples use one channel of mono or stereo PCM16 WAV, 8–48 kHz, up to 60 seconds. They are Python examples outside the SDK API.",
+                       "文字起こし・歌詞処理はPythonの参照例です。入力は8～48 kHzのPCM16 WAVで、モノまたはステレオの片方を最長60秒まで指定できます。SDKの公開APIには含まれません。",
+                       "Los ejemplos Python de voz y letra usan un canal de WAV PCM16 mono o estéreo, de 8 a 48 kHz, hasta 60 segundos. No forman parte de la API pública.",
+                       "语音和歌词功能为 Python 参考示例，未纳入 SDK 公共 API。可选取 8–48 kHz 单声道或立体声 PCM16 WAV 中的一个声道，最长 60 秒。")[i], ""]
         if key == "noise":
             lines += [("To attenuate a band manually, see [filters and EQ](#scope-filters). Automatic cleanup is unverified.",
                        "特定の帯域を手動で弱めるには[フィルター・EQ](#scope-filters)を使えます。自動ノイズ低減は未確認です。",

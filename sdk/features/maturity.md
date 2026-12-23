@@ -13,18 +13,18 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **32** · ◐ Limited support **12** · P Preview **26** · △ Experimental **39** · E Reference example **41**
+**Implementation**  ◎ Stable contract **32** · ◐ Limited support **12** · P Preview **26** · △ Experimental **39** · E Reference example **45**
 
 **Plans and gaps**  ◇ Planned **4** · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
-**Evidence and guarantees**  ? Unverified **14** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Complete song from a text prompt](#scope-gen-full-song) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
+**Evidence and guarantees**  ? Unverified **15** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Complete song from a text prompt](#scope-gen-full-song) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Extract lyrics from singing](#scope-singing-transcription) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
 **Responsibility and scope**  H Host responsibility **5** · — Out of scope **3** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## Integration readiness
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio timing and pitch](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio analysis, speech and lyrics](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 - **DAW · ● Wired (6)**　[Score and project I/O](#scope-score-io) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [VST3 host](#scope-hosts)
 - **DAW · D Dev build (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · import](#scope-musicxml) · [Offline serial DSP](#scope-serial)
@@ -86,7 +86,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 
 Follow each feature link for evidence. The rating covers only the stated interface and environment. Machine-assisted text.
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio timing and pitch](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio analysis, speech and lyrics](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 <a id="legend"></a>
 ### Symbol key
@@ -377,15 +377,19 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 | [Vocal MIDI exchange](singing.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | Python SMF 1 example for monophonic parts. Phonetics and timbre are excluded. |
 
 <a id="area-analysis"></a>
-## Audio timing and pitch
+## Audio analysis, speech and lyrics
 
 For cut markers, tuning and grid suggestions, start with the offline measurements below. For processed audio, see the next two tables.
 
 [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation)
 
-[Symbol key](#legend) · **Status**　**△** Experimental · **E** Reference example · **◇** Planned
+[Speech to text](#scope-speech-text) · [Lyrics from singing](#scope-singing-transcription) · [Align existing lyrics](#scope-lyrics-align) · [LRC](#scope-lyrics-lrc)
 
-**DAW / PLG / EXT**　**E** Example only · **?** Unknown · **◇** Planned · **—** Not applicable
+Speech and lyric examples use one channel of mono or stereo PCM16 WAV, 8–48 kHz, up to 60 seconds. They are Python examples outside the SDK API.
+
+[Symbol key](#legend) · **Status**　**△** Experimental · **E** Reference example · **◇** Planned · **?** Unverified
+
+**DAW / PLG / EXT**　**E** Example only · **F** File only · **?** Unknown · **◇** Planned · **—** Not applicable
 
 **Tools**　**?** No confirmed route · **×** Unavailable
 
@@ -398,6 +402,11 @@ For cut markers, tuning and grid suggestions, start with the offline measurement
 | [Single-note pitch and periodicity](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tone"></a> | **E** | E | ? | — | ? | Check tuning or prepare a pitch guide from a sustained note. Periodicity describes repetition in the signal. It cannot identify a singer in a mix. |
 | [Review layer for edit candidates](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-guide"></a> | **E** | E | ? | — | ? | Send selected measurements to a review layer. With a score and frame-zero mapping, locate them in Source Ticks. The score and audio stay unchanged. |
 | [Continuous analysis across blocks](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-blocks"></a> | **E** | E | ? | — | ? | audio-analysis/2 retains pitch windows and attack history across reads within one request. Avoid double counting at block boundaries. New requests reset history. |
+| [Speech to text from WAV](../portable-dsp/README.md#locate-spoken-words-in-a-wav)<a id="scope-speech-text"></a> | **E** | F | ? | — | ? | Windows speech recognition needs the matching language installed. The Python example recognized two synthetic Japanese phrases without a transcript. It returns text candidates. |
+| [Find words in the recording](../portable-dsp/README.md#locate-spoken-words-in-a-wav)<a id="scope-speech-words"></a> | **E** | F | ? | — | ? | Search the JSON transcript for a cue. Phrase boundaries use source frames. Word times and confidence are estimates. Silence returns no recognition. |
+| [Extract lyrics from singing](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-singing-transcription"></a> | **?** | ? | ? | — | ? | Without supplied lyrics the example uses a speech recognizer. Accuracy on sung vocals and songs with backing music remains unverified. |
+| [Align supplied lyrics to audio](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-lyrics-align"></a> | **E** | F | ? | — | ? | Match UTF-8 lines in order to passages detected from 10 ms signal levels. No recognizer is needed. It cannot check the words, and backing music may hide gaps. |
+| [Export timed text to LRC](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-lyrics-lrc"></a> | **E** | F | ? | — | ? | Export recognized or supplied lines with starts rounded to 0.01 s. Keep JSON for end times and word details. The example leaves the score unchanged. |
 | [External analysis requests](../../examples/sdk/audio-analysis/external-analysis.md)<a id="scope-analysis-external"></a> | **◇** | ◇ | ? | ◇ | × | A device or LLM would request DSP analysis via a host and receive measurements. No external execution has been verified. |
 
 <a id="area-noise"></a>

@@ -13,18 +13,18 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **32** · ◐ 有限支持 **12** · P 预览版 **26** · △ 实验阶段 **39** · E 参考示例 **41**
+**实现与提供情况**  ◎ 稳定保证 **32** · ◐ 有限支持 **12** · P 预览版 **26** · △ 实验阶段 **39** · E 参考示例 **45**
 
 **规划与缺口**  ◇ 规划中 **4** · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
-**验证与保证限制**  ? 未验证 **14** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [按文字生成整首成品音频](#scope-gen-full-song) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [自动降噪与音频输出](#scope-noise-reduction) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
+**验证与保证限制**  ? 未验证 **15** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [按文字生成整首成品音频](#scope-gen-full-song) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [自动降噪与音频输出](#scope-noise-reduction) / [从歌声自动提取歌词](#scope-singing-transcription) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
 **职责与范围**  H 宿主负责 **5** · — 范围之外 **3** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## 各目标集成情况
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、起音、音高与速度](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、语音与歌词](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 - **DAW · ● 已接入 (6)**　[乐曲与工程读写](#scope-score-io) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [VST3 宿主](#scope-hosts)
 - **DAW · D 开发版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [离线串联 DSP](#scope-serial)
@@ -86,7 +86,7 @@
 
 点击功能名称查看依据。评级仅适用于所列接口和环境。 本文使用机器辅助编写。
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、起音、音高与速度](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、语音与歌词](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 <a id="legend"></a>
 ### 符号说明
@@ -377,15 +377,19 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [歌声 MIDI 交换](singing.zh.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | 单音声部的 Python SMF 1 示例，不含音标及音色。 |
 
 <a id="area-analysis"></a>
-## 音频分析、起音、音高与速度
+## 音频分析、语音与歌词
 
 下表离线分析用于选择剪辑点、检查音准和估算网格。音频处理见后两表。
 
 [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation)
 
-[符号说明](#legend) · **状&#8288;态**　**△** 实验阶段 · **E** 参考示例 · **◇** 规划中
+[语音转文字](#scope-speech-text) · [歌声提词](#scope-singing-transcription) · [已有歌词对齐](#scope-lyrics-align) · [LRC 导出](#scope-lyrics-lrc)
 
-**DAW / PLG / EXT**　**E** 仅示例 · **?** 未确认 · **◇** 规划中 · **—** 不适用
+语音和歌词功能为 Python 参考示例，未纳入 SDK 公共 API。可选取 8–48 kHz 单声道或立体声 PCM16 WAV 中的一个声道，最长 60 秒。
+
+[符号说明](#legend) · **状&#8288;态**　**△** 实验阶段 · **E** 参考示例 · **◇** 规划中 · **?** 未验证
+
+**DAW / PLG / EXT**　**E** 仅示例 · **F** 文件交换 · **?** 未确认 · **◇** 规划中 · **—** 不适用
 
 **Tools**　**?** 路径未确认 · **×** 不可用
 
@@ -398,6 +402,11 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [单音音高与周期性](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tone"></a> | **E** | E | ? | — | ? | 可检查长音音准或准备提取引导。周期性反映波形重复程度，不能识别混音中的歌手。 |
 | [分析结果审阅层](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-guide"></a> | **E** | E | ? | — | ? | 把选定结果放入审阅层。提供乐谱和首帧映射后可按 Source Tick 定位，原音和乐谱保持不变。 |
 | [长录音分块分析](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-blocks"></a> | **E** | E | ? | — | ? | audio-analysis/2 在同一请求的分块间保留音高窗口和起音历史，减少边界重复检测。新请求会重置历史。 |
+| [WAV 语音转文字](../portable-dsp/README.md#locate-spoken-words-in-a-wav)<a id="scope-speech-text"></a> | **E** | F | ? | — | ? | Python 示例使用 Windows 已安装的对应语言识别器，无需原稿即可从日语合成语音中识别两句，输出待审文本。 |
+| [按单词定位录音](../portable-dsp/README.md#locate-spoken-words-in-a-wav)<a id="scope-speech-words"></a> | **E** | F | ? | — | ? | 在 JSON 中搜索单词以定位录音。语句按原始帧记录，词边界和置信度是估计值。静音不产生文本。 |
+| [从歌声自动提取歌词](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-singing-transcription"></a> | **?** | ? | ? | — | ? | 不提供歌词时可通过语音识别生成歌词候选。真实歌声及带伴奏歌曲的识别准确率尚未验证。 |
+| [为已有歌词对齐时间](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-lyrics-align"></a> | **E** | F | ? | — | ? | 按 10 毫秒音量窗口检测区段，依次匹配 UTF-8 歌词行。无需识别器，不能核对歌词，连续伴奏可能掩盖间隔。 |
+| [导出带时间的 LRC 歌词](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-lyrics-lrc"></a> | **E** | F | ? | — | ? | 将识别或提供的文本按行导出为 LRC，开始时间取整至 0.01 秒。结束时间和词信息保留在 JSON 中，不自动修改乐谱。 |
 | [外部分析请求](../../examples/sdk/audio-analysis/external-analysis.md)<a id="scope-analysis-external"></a> | **◇** | ◇ | ? | ◇ | × | 计划由设备或大语言模型通过宿主请求 DSP 分析并接收测量值。尚未验证外部调用。 |
 
 <a id="area-noise"></a>

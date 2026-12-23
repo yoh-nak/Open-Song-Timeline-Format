@@ -10,6 +10,8 @@
 
 Texto con asistencia automática.
 
+[Transcripción](maturity.es.md#scope-speech-text) · [Letra del canto](maturity.es.md#scope-singing-transcription) · [Sincronizar la letra](maturity.es.md#scope-lyrics-align) · [LRC](maturity.es.md#scope-lyrics-lrc)
+
 <a id="analysis"></a>
 ## Análisis de ataques
 

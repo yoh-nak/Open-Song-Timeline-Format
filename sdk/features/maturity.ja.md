@@ -13,18 +13,18 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **32** · ◐ 限定対応 **12** · P プレビュー **26** · △ 実験段階 **39** · E 参照例 **41**
+**実装・提供状況**  ◎ 安定保証 **32** · ◐ 限定対応 **12** · P プレビュー **26** · △ 実験段階 **39** · E 参照例 **45**
 
 **計画・未対応**  ◇ 計画段階 **4** · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
-**検証・保証の制限**  ? 未検証 **14** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [文章から1曲分の完成音源を生成](#scope-gen-full-song) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
+**検証・保証の制限**  ? 未検証 **15** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [文章から1曲分の完成音源を生成](#scope-gen-full-song) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [歌声から歌詞を自動抽出](#scope-singing-transcription) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
 **役割・仕様の境界**  H ホスト担当 **5** · — 対象外 **3** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## 接続先別の結合状況
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ・文字起こし](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 - **DAW · ● 接続 (6)**　[スコア・プロジェクト入出力](#scope-score-io) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [VST3ホスト](#scope-hosts)
 - **DAW · D 開発版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0・部分取込](#scope-musicxml) · [オフライン直列DSP](#scope-serial)
@@ -86,7 +86,7 @@
 
 機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。 機械支援で作成した資料です。
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ・文字起こし](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 <a id="legend"></a>
 ### 記号の凡例
@@ -377,15 +377,19 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [歌声MIDI連携](singing.ja.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | 単音声部を扱うPythonのSMF 1例です。発音記号と声質は対象外です。 |
 
 <a id="area-analysis"></a>
-## 音声解析・発音位置・音高・テンポ
+## 音声解析・発音位置・音高・テンポ・文字起こし
 
 録音を切る位置や音程、グリッドの目安を得るには下のオフライン解析を使います。音声を加工したい場合は次の2表を参照してください。
 
 [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation)
 
-[記号の凡例](#legend) · **判&#8288;定**　**△** 実験段階 · **E** 参照例 · **◇** 計画段階
+[話し声の文字起こし](#scope-speech-text) · [歌声からの歌詞抽出](#scope-singing-transcription) · [既存歌詞の時刻合わせ](#scope-lyrics-align) · [LRC出力](#scope-lyrics-lrc)
 
-**DAW / PLG / EXT**　**E** 例のみ · **?** 未確認 · **◇** 計画中 · **—** 非該当
+文字起こし・歌詞処理はPythonの参照例です。入力は8～48 kHzのPCM16 WAVで、モノまたはステレオの片方を最長60秒まで指定できます。SDKの公開APIには含まれません。
+
+[記号の凡例](#legend) · **判&#8288;定**　**△** 実験段階 · **E** 参照例 · **◇** 計画段階 · **?** 未検証
+
+**DAW / PLG / EXT**　**E** 例のみ · **F** ファイル · **?** 未確認 · **◇** 計画中 · **—** 非該当
 
 **Tools**　**?** 経路未確認 · **×** 利用不可
 
@@ -398,6 +402,11 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [単音の音高と周期性](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tone"></a> | **E** | E | ? | — | ? | 伸ばした単音の音程確認や抽出ガイドの準備に使えます。周期性は波形の繰り返しの強さです。ミックス中の歌手は特定できません。 |
 | [解析結果の編集ガイド化](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-guide"></a> | **E** | E | ? | — | ? | 選んだ解析結果を確認用レイヤーにまとめます。スコアと先頭フレームの対応を指定するとSource Tickで位置を確認できます。原音とスコアはそのままです。 |
 | [長い録音の分割解析](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-blocks"></a> | **E** | E | ? | — | ? | audio-analysis/2は同じ依頼内で音高窓と直前の発音情報を保持し、ブロック境界の二重検出を抑えます。別の依頼には引き継ぎません。 |
+| [WAVの話し声を文字起こし](../portable-dsp/README.md#locate-spoken-words-in-a-wav)<a id="scope-speech-text"></a> | **E** | F | ? | — | ? | Windowsの言語別音声認識を使うPython例です。原稿なしで日本語の合成話声2件を文字起こしし、確認用のテキスト候補を取得しました。 |
+| [単語から録音位置を検索](../portable-dsp/README.md#locate-spoken-words-in-a-wav)<a id="scope-speech-words"></a> | **E** | F | ? | — | ? | JSONから単語を検索し、録音の該当箇所に移動する手がかりを得ます。発話区間は原音のフレーム位置で記録し、単語の境界と信頼度は推定値です。無音は認識結果なしになります。 |
+| [歌声から歌詞を自動抽出](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-singing-transcription"></a> | **?** | ? | ? | — | ? | 歌詞ファイルを渡さず音声認識から歌詞候補を作る経路があります。実際に歌った声や伴奏入りの曲で、歌詞をどの程度正しく抽出できるかは未検証です。 |
+| [用意した歌詞に時刻を付与](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-lyrics-align"></a> | **E** | F | ? | — | ? | UTF-8の歌詞を1行ずつ、10 ms単位の音量から検出した区間に順番に割り当てます。認識器は不要です。歌詞の正誤は判定できず、伴奏が続くと区切りを見失う場合があります。 |
+| [時刻付き歌詞のLRC出力](../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav)<a id="scope-lyrics-lrc"></a> | **E** | F | ? | — | ? | 認識した文や用意した歌詞を、行頭の時刻を0.01秒単位に丸めてLRCに書き出します。終了位置や単語情報はJSONに残ります。スコアへの自動反映はありません。 |
 | [機器・LLMからの解析依頼](../../examples/sdk/audio-analysis/external-analysis.md)<a id="scope-analysis-external"></a> | **◇** | ◇ | ? | ◇ | × | ホストを介して解析DSPを呼び出し、測定結果を受け取る設計案です。外部からの実行は未検証です。 |
 
 <a id="area-noise"></a>

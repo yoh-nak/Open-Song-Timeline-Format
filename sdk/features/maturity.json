@@ -2540,6 +2540,111 @@
       "instrument-stems 暂无合格方法。 [外部设备与 LLM 分离请求计划](../../examples/sdk/separation-host/README.md#external)"
     ]
   },
+  "speech-text": {
+    "area": "analysis",
+    "level": "example",
+    "target": "../portable-dsp/README.md#locate-spoken-words-in-a-wav",
+    "en": [
+      "Speech to text from WAV",
+      "Windows speech recognition needs the matching language installed. The Python example recognized two synthetic Japanese phrases without a transcript. It returns text candidates."
+    ],
+    "ja": [
+      "WAVの話し声を文字起こし",
+      "Windowsの言語別音声認識を使うPython例です。原稿なしで日本語の合成話声2件を文字起こしし、確認用のテキスト候補を取得しました。"
+    ],
+    "es": [
+      "Transcripción de voz hablada en WAV",
+      "El ejemplo Python requiere el idioma instalado en Windows. Reconoció dos frases de voz sintética japonesa sin guion y devolvió texto para revisar."
+    ],
+    "zh": [
+      "WAV 语音转文字",
+      "Python 示例使用 Windows 已安装的对应语言识别器，无需原稿即可从日语合成语音中识别两句，输出待审文本。"
+    ]
+  },
+  "speech-words": {
+    "area": "analysis",
+    "level": "example",
+    "target": "../portable-dsp/README.md#locate-spoken-words-in-a-wav",
+    "en": [
+      "Find words in the recording",
+      "Search the JSON transcript for a cue. Phrase boundaries use source frames. Word times and confidence are estimates. Silence returns no recognition."
+    ],
+    "ja": [
+      "単語から録音位置を検索",
+      "JSONから単語を検索し、録音の該当箇所に移動する手がかりを得ます。発話区間は原音のフレーム位置で記録し、単語の境界と信頼度は推定値です。無音は認識結果なしになります。"
+    ],
+    "es": [
+      "Localizar palabras en la grabación",
+      "Busca palabras en el JSON. Las frases usan posiciones de la grabación original. Los límites de palabra y la confianza son estimaciones. El silencio no produce texto."
+    ],
+    "zh": [
+      "按单词定位录音",
+      "在 JSON 中搜索单词以定位录音。语句按原始帧记录，词边界和置信度是估计值。静音不产生文本。"
+    ]
+  },
+  "singing-transcription": {
+    "area": "analysis",
+    "level": "unverified",
+    "target": "../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav",
+    "en": [
+      "Extract lyrics from singing",
+      "Without supplied lyrics the example uses a speech recognizer. Accuracy on sung vocals and songs with backing music remains unverified."
+    ],
+    "ja": [
+      "歌声から歌詞を自動抽出",
+      "歌詞ファイルを渡さず音声認識から歌詞候補を作る経路があります。実際に歌った声や伴奏入りの曲で、歌詞をどの程度正しく抽出できるかは未検証です。"
+    ],
+    "es": [
+      "Extraer la letra del canto",
+      "Sin letra previa, el ejemplo propone texto con un reconocedor de voz. La precisión con canto real o música de fondo sigue sin verificarse."
+    ],
+    "zh": [
+      "从歌声自动提取歌词",
+      "不提供歌词时可通过语音识别生成歌词候选。真实歌声及带伴奏歌曲的识别准确率尚未验证。"
+    ]
+  },
+  "lyrics-align": {
+    "area": "analysis",
+    "level": "example",
+    "target": "../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav",
+    "en": [
+      "Align supplied lyrics to audio",
+      "Match UTF-8 lines in order to passages detected from 10 ms signal levels. No recognizer is needed. It cannot check the words, and backing music may hide gaps."
+    ],
+    "ja": [
+      "用意した歌詞に時刻を付与",
+      "UTF-8の歌詞を1行ずつ、10 ms単位の音量から検出した区間に順番に割り当てます。認識器は不要です。歌詞の正誤は判定できず、伴奏が続くと区切りを見失う場合があります。"
+    ],
+    "es": [
+      "Sincronizar una letra existente",
+      "Asigna líneas UTF-8 a los pasajes según el nivel cada 10 ms. No requiere reconocimiento y no verifica la letra. La música de fondo puede ocultar pausas."
+    ],
+    "zh": [
+      "为已有歌词对齐时间",
+      "按 10 毫秒音量窗口检测区段，依次匹配 UTF-8 歌词行。无需识别器，不能核对歌词，连续伴奏可能掩盖间隔。"
+    ]
+  },
+  "lyrics-lrc": {
+    "area": "analysis",
+    "level": "example",
+    "target": "../portable-dsp/README.md#preview-a-timed-lyric-track-from-a-wav",
+    "en": [
+      "Export timed text to LRC",
+      "Export recognized or supplied lines with starts rounded to 0.01 s. Keep JSON for end times and word details. The example leaves the score unchanged."
+    ],
+    "ja": [
+      "時刻付き歌詞のLRC出力",
+      "認識した文や用意した歌詞を、行頭の時刻を0.01秒単位に丸めてLRCに書き出します。終了位置や単語情報はJSONに残ります。スコアへの自動反映はありません。"
+    ],
+    "es": [
+      "Exportar texto sincronizado a LRC",
+      "Exporta las líneas reconocidas o aportadas con inicios redondeados a 0,01 s. El JSON conserva finales y palabras. La partitura queda intacta."
+    ],
+    "zh": [
+      "导出带时间的 LRC 歌词",
+      "将识别或提供的文本按行导出为 LRC，开始时间取整至 0.01 秒。结束时间和词信息保留在 JSON 中，不自动修改乐谱。"
+    ]
+  },
   "analysis-external": {
     "area": "analysis",
     "level": "planned",

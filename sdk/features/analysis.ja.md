@@ -10,6 +10,8 @@
 
 機械支援で作成した資料です。
 
+[話し声の文字起こし](maturity.ja.md#scope-speech-text) · [歌声からの歌詞抽出](maturity.ja.md#scope-singing-transcription) · [既存歌詞の時刻合わせ](maturity.ja.md#scope-lyrics-align) · [LRC出力](maturity.ja.md#scope-lyrics-lrc)
+
 <a id="analysis"></a>
 ## 発音時刻の解析
 

@@ -10,6 +10,8 @@
 
 本文使用机器辅助编写。
 
+[语音转文字](maturity.zh.md#scope-speech-text) · [歌声提词](maturity.zh.md#scope-singing-transcription) · [已有歌词对齐](maturity.zh.md#scope-lyrics-align) · [LRC 导出](maturity.zh.md#scope-lyrics-lrc)
+
 <a id="analysis"></a>
 ## 起音分析
 

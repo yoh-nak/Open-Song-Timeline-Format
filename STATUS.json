@@ -1852,6 +1852,13 @@
     "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
     "next": "Update the matching destination with a linked trace when a host or physical device is tested."
   },
+  "sdkSpeechLyrics": {
+    "branch": "develop",
+    "verifiedSource": "d44907e5dbd9dbf761f98b0c173ca18efcd7d79b",
+    "scope": "sdk/portable-dsp/examples/c-api/portable_dsp_transcribe.py and portable_dsp_lyrics.py listed as reference examples in sdk/features/maturity.json and sdk/portable-dsp/FEATURES.tsv.",
+    "checks": "Windows x64 Python 3.12.14, System.Speech ja-JP with Microsoft Haruka Desktop. All 12 transcription and lyric tests passed, including silence. Synthetic speech produced two LRC starts at 0.00 and 2.23 s. 11 catalog tests and links passed in four languages. No sung audio or DAW test.",
+    "next": "Evaluate actual singing with and without accompaniment against a reviewed transcript before rating lyric recognition accuracy."
+  },
   "sdkMusicGenerationMaturity": {
     "branch": "develop",
     "verifiedSource": "9d674ca7ed93dc88351cecd41357038a5ea86f81",

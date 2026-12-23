@@ -10,6 +10,8 @@
 
 Machine-assisted text.
 
+[Speech to text](maturity.md#scope-speech-text) · [Lyrics from singing](maturity.md#scope-singing-transcription) · [Align existing lyrics](maturity.md#scope-lyrics-align) · [LRC](maturity.md#scope-lyrics-lrc)
+
 <a id="analysis"></a>
 ## Onset analysis
 
