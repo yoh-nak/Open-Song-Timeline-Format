@@ -40,14 +40,8 @@ def _review_piano(source, expected_sha256):
     return notation, hands, home, crossed
 
 
-def edit_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -> bytes:
-    """Change one primary beam boundary before a written attack, preserving other cuts."""
-    notation, _, _, _ = _review_piano(source, expected_sha256)
-    if action not in ("split", "join") or not isinstance(event_id, str):
-        raise StaffEditError("INVALID_SELECTION")
+def _beam_map(source, notation):
     events = {e["id"]: e for e in notation["events"]}
-    if event_id not in events:
-        raise StaffEditError("UNKNOWN_EVENT")
     # Default groups delimit legal adjacent attacks. Even two isolated notes
     # have a cut between them if they belong to the same default group.
     automatic = json.loads(stage_notation_beams(source).copy_bytes())["notation"]
@@ -55,7 +49,8 @@ def edit_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -
                   if span["kind"] == "beam" and span["beamLevel"] == 1
                   for key in span["eventIds"]}
     cuts = set()
-    boundary = None
+    boundaries = {}
+    heads = set()
     for span in automatic["spans"]:
         if span["kind"] != "beam" or span["beamLevel"] != 1:
             continue
@@ -67,8 +62,65 @@ def edit_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -
                 if previous is not None and (current not in membership
                                              or membership[current] != membership.get(previous)):
                     cuts.add(current)
-            if key == event_id and previous is not None:
-                boundary = current
+            if previous is None:
+                heads.add(key)
+            else:
+                boundaries[key] = current
+    return boundaries, cuts, heads
+
+
+def inspect_beams(source: bytes) -> dict:
+    """Read available primary beam edits at written events in an exact SDK piano score."""
+    if not isinstance(source, bytes) or len(source) > LIMIT:
+        raise StaffEditError("INVALID_SOURCE")
+    revision = hashlib.sha256(source).hexdigest()
+    notation, _, _, _ = _review_piano(source, revision)
+    boundaries, cuts, heads = _beam_map(source, notation)
+
+    def ticks(q):
+        # Exact SDK piano output uses 480 PPQ, including 160/96-tick tuplet steps.
+        value, remainder = divmod(480 * q["numerator"], q["denominator"])
+        if remainder:
+            raise StaffEditError("UNSUPPORTED_SOURCE")
+        return value
+
+    starts = {}
+    cursor = 0
+    for measure in notation["measures"]:
+        starts[measure["id"]] = cursor
+        cursor += ticks(measure["durationQuarter"])
+    rows = []
+    for event in notation["events"]:
+        key = event["id"]
+        boundary = boundaries.get(key)
+        action = reason = None
+        if boundary is not None:
+            action = "join" if boundary in cuts else "split"
+        elif event["kind"] == "rest":
+            reason = "REST"
+        elif "grace" in event:
+            reason = "GRACE"
+        elif key in heads:
+            reason = "GROUP_START"
+        else:
+            reason = "OUTSIDE_BEAM_GROUP"
+        rows.append({"eventId": key, "measureId": event["measureId"],
+                     "voiceId": event["voiceId"], "staffId": event["staffId"],
+                     "sourceTick": starts[event["measureId"]] + ticks(event["offsetQuarter"]),
+                     "boundaryEventId": boundary, "action": action, "reason": reason})
+    return {"sourceSha256": revision, "ppq": 480, "events": rows}
+
+
+def edit_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -> bytes:
+    """Change one primary beam boundary before a written attack, preserving other cuts."""
+    notation, _, _, _ = _review_piano(source, expected_sha256)
+    if action not in ("split", "join") or not isinstance(event_id, str):
+        raise StaffEditError("INVALID_SELECTION")
+    events = {e["id"]: e for e in notation["events"]}
+    if event_id not in events:
+        raise StaffEditError("UNKNOWN_EVENT")
+    boundaries, cuts, _ = _beam_map(source, notation)
+    boundary = boundaries.get(event_id)
     if boundary is None:
         raise StaffEditError("NOT_BEAM_BOUNDARY")
     if action == "split":
@@ -150,16 +202,23 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join"])
+    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join", "inspect"])
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--event-id", action="append", default=[],
                         help="Written note or grace event ID. Repeat for a selection.")
-    parser.add_argument("--sha256", required=True)
+    parser.add_argument("--sha256", help="Reviewed revision, required except for inspect.")
     parser.add_argument("--preview", action="store_true",
                         help="Report changed beams as JSON for split or join, without writing a score.")
     args = parser.parse_args()
+    if args.target != "inspect" and not args.sha256:
+        parser.error("--sha256 is required for edits and previews")
     try:
         source = sys.stdin.buffer.read(LIMIT + 1)
+        if args.target == "inspect":
+            if args.ids or args.event_id or args.preview or args.sha256 is not None:
+                raise StaffEditError("INVALID_SELECTION")
+            print(json.dumps(inspect_beams(source)))
+            return 0
         if args.target in ("split", "join"):
             if args.ids or len(args.event_id) != 1:
                 raise StaffEditError("INVALID_SELECTION")

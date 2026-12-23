@@ -22,11 +22,11 @@ Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la
 <a id="piano-staff"></a>
 ## Pentagramas y barras de piano
 
-Mueva notas y adornos, separe o una barras y consulte los cambios de agrupación y dirección de las barras parciales.
+Consulte acciones y exclusiones por tick de origen y voz. Mueva notas, examine barras parciales y separe o una barras.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| CLI Python. TypeScript verificó barras parciales en 6/8, ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Ejemplo Python. Anacrusa, tresillos, quintillos, barras entre pentagramas y OSTFP. Sin DAW ni renderizado. 112 casos · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [112 casos](../../examples/sdk/notation-melody/check_beam_pickups.py) |
 
 <a id="recognition"></a>
 ## Reconocimiento de partituras

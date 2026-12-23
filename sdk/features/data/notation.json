@@ -340,27 +340,27 @@
   "piano-staff": {
     "en": {
       "name": "Piano staff and beam editing",
-      "purpose": "Move notes and graces, split or rejoin beams and preview changes to beam groups and hooks.",
-      "status": "Python CLI. TypeScript verified cross-staff 6/8 hooks, ties, graces and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs)"
+      "purpose": "Inspect beam actions and exclusions by Source Tick and voice. Move notes and graces, preview hooks, split and rejoin beams.",
+      "status": "Python example. Pickup, triplets, quintuplets, cross-staff hooks and OSTFP. No DAW or renderer. 112 cases · Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [112 cases](../../examples/sdk/notation-melody/check_beam_pickups.py)"
     },
     "ja": {
       "name": "ピアノ譜の譜表移動と連桁編集",
-      "purpose": "音符を装飾音ごと移動し、連桁を分割・再接続できます。適用前に連桁のまとまりと部分連桁の向きの変化を確認できます。",
-      "status": "Python参照例。TypeScriptで6/8拍子の譜表間の部分連桁、タイ、装飾音、OSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs)"
+      "purpose": "声部とSource Tickごとに連桁の操作候補や対象外の理由を確認できます。譜表移動、部分連桁のプレビュー、分割・再接続に対応します。",
+      "status": "Python参照例。弱起・3連符・5連符、譜表間の部分連桁とOSTFP往復を確認。DAW・描画は未検証。 112例 · Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [112例](../../examples/sdk/notation-melody/check_beam_pickups.py)"
     },
     "es": {
       "name": "Pentagramas y barras de piano",
-      "purpose": "Mueva notas y adornos, separe o una barras y consulte los cambios de agrupación y dirección de las barras parciales.",
-      "status": "CLI Python. TypeScript verificó barras parciales en 6/8, ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs)"
+      "purpose": "Consulte acciones y exclusiones por tick de origen y voz. Mueva notas, examine barras parciales y separe o una barras.",
+      "status": "Ejemplo Python. Anacrusa, tresillos, quintillos, barras entre pentagramas y OSTFP. Sin DAW ni renderizado. 112 casos · Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [112 casos](../../examples/sdk/notation-melody/check_beam_pickups.py)"
     },
     "zh": {
       "name": "钢琴谱跨谱表移动与符杠编辑",
-      "purpose": "移动音符及倚音，拆分或重连符杠，并在应用前查看分组及短符杠方向变化。",
-      "status": "Python 示例。TypeScript 验证了 6/8 拍跨谱表短符杠、延音线、倚音与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs)"
+      "purpose": "按源时间刻度与声部查看符杠操作及不可用原因。支持跨谱表移动、短符杠预览、拆分和重连。",
+      "status": "Python 示例。已检查弱起、三连音、五连音、跨谱表短符杠和 OSTFP 往返。未测试 DAW 或渲染。 112 例 · Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [112 例](../../examples/sdk/notation-melody/check_beam_pickups.py)"
     }
   }
 }

@@ -157,7 +157,7 @@
 | [乐谱布局](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [单声部记谱](../../examples/sdk/notation-melody/stable.md#melody.zh)<a id="scope-melody"></a> | **◎** | A | ? | — | TypeScript 和 Python，4/4 拍、PPQ 480、八分音符网格、1–64 小节。含休止与延音线的创建、替换和重读已在 Windows x64 验证 159 例。 |
 | [扩展记谱](../../examples/sdk/notation-melody/voices.md#voices.zh)<a id="scope-notation-options"></a> | **◎** | A | ? | — | 单谱表最多两个声部，每个声部的和弦最多八音。包括变拍、弱起、附点、三连音和五连音。Windows x64 上的 TypeScript 和 Python 已验证 72 例。 |
-| [钢琴谱跨谱表移动与符杠编辑](../../examples/sdk/notation-melody/staff.md#staff.zh)<a id="scope-piano-staff"></a> | **E** | E | ? | — | Python 示例。TypeScript 验证了 6/8 拍跨谱表短符杠、延音线、倚音与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop |
+| [钢琴谱跨谱表移动与符杠编辑](../../examples/sdk/notation-melody/staff.md#staff.zh)<a id="scope-piano-staff"></a> | **E** | E | ? | — | Python 示例。已检查弱起、三连音、五连音、跨谱表短符杠和 OSTFP 往返。未测试 DAW 或渲染。 112 例 · Windows x64 · SDK 1.1.27 + develop |
 | [节拍分组](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **P** | A | ? | — | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |
 | [多小节休止符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **P** | A | ? | — | 显示和编辑多小节休止符。在单个分谱的固定演奏顺序中，可按播放位置展开或拆分。 |
 | [多小节休止建议](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **P** | A | ? | — | TypeScript 和 Python 通过可选参数读取建议，不修改乐谱。 |
