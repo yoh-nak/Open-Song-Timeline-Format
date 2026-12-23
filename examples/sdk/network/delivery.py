@@ -43,6 +43,18 @@ def checked_pending(row, total):
     return indices
 
 
+class AccessDenied(Rejected):
+    """An expired grant and an administrative refusal both return HTTP 403."""
+
+
+def session_identity(grant):
+    store, instance, generation = (grant.get(k) for k in ("store", "instance", "generation"))
+    if (not all(isinstance(x, str) and re.fullmatch("[a-f0-9]{32}", x) for x in (store, instance))
+            or type(generation) is not int or generation < 1):
+        raise Rejected("Invalid restart evidence")
+    return store, instance, generation
+
+
 class ReviewClient:
     def __init__(self, port, token, tls, *, address="127.0.0.1", timeout=5, max_losses=5):
         if not 0 < timeout <= 30 or type(max_losses) is not int or not 0 <= max_losses <= 10:
@@ -65,6 +77,8 @@ class ReviewClient:
             reply = conn.getresponse()
             if reply.status in (408, 502, 503, 504):
                 return None
+            if reply.status == 403:
+                raise AccessDenied("HTTP 403")
             if reply.status != 200:
                 raise Rejected(f"HTTP {reply.status}")
             if reply.getheader("X-Review-Request") != tag:
@@ -85,7 +99,7 @@ class ReviewClient:
         finally:
             conn.close()
 
-    def deliver(self, actor, base, proposal, result):
+    def deliver(self, actor, base, proposal, result, *, recover_restart=False):
         """Send one approved edit. A new invocation first looks for its receipt."""
         tx = proposal.transaction_id
         digest = proposal.proposal_identity.sha256
@@ -120,42 +134,67 @@ class ReviewClient:
                 pass
             return reply
 
-        if self.token is None:
+        def get_grant():
             grant = query("/grant")
-            if not re.fullmatch("[a-f0-9]{64}", str(grant.get("token", ""))):
+            token = grant.get("token")
+            if not isinstance(token, str) or not re.fullmatch("[a-f0-9]{64}", token):
                 raise Rejected("Invalid session grant")
-            self.token = grant["token"]
-        row = query("")
-        if checked_outcome(row, tx, digest, target) != "unknown":
-            return row
-        # Re-offering the identical envelope preserves all verified ranges.
-        while (row := send("/offer", offer)) is None:
-            pass
-        if row.get("requests") != plan.requests:
-            raise Rejected("Unexpected requested ranges")
-        remaining = checked_pending(row, len(plan.requests))
-        while remaining:
-            index = remaining[0]
-            item = plan.requests[index]
-            chunk = read_blob_range(json.dumps(item).encode(), item["messageId"] + ".reply",
-                                    lambda req: blobs.get(req.blob.sha256),
-                                    max_blob_bytes=LIMITS.max_expanded_bytes,
-                                    max_chunk_bytes=plan.chunk_size, max_message_bytes=MAX_RANGE_BODY)
-            reply = send(f"/ranges/{index}", chunk.copy_bytes())
-            after = checked_pending(query("/offer") if reply is None else reply, len(plan.requests))
-            if not set(after).issubset(remaining) or (reply is not None and index in after):
-                raise Rejected("Inconsistent range acknowledgement")
-            remaining = after
-        while True:
-            row = send("", raw)
-            if row is not None:
-                if checked_outcome(row, tx, digest, target) == "unknown":
-                    raise DeliveryUnknown("Commit outcome unknown")
-                return row
+            return grant
+
+        def transfer():
             row = query("")
             if checked_outcome(row, tx, digest, target) != "unknown":
                 return row
-            # A lost request may never have reached the host. Use the identical
-            # commit only after a fresh receipt lookup and readiness check.
-            if checked_pending(query("/offer"), len(plan.requests)):
-                raise DeliveryUnknown("Staged ranges no longer complete")
+            # Re-offering the identical envelope preserves all verified ranges.
+            while (row := send("/offer", offer)) is None:
+                pass
+            if row.get("requests") != plan.requests:
+                raise Rejected("Unexpected requested ranges")
+            remaining = checked_pending(row, len(plan.requests))
+            while remaining:
+                index = remaining[0]
+                item = plan.requests[index]
+                chunk = read_blob_range(json.dumps(item).encode(), item["messageId"] + ".reply",
+                                        lambda req: blobs.get(req.blob.sha256),
+                                        max_blob_bytes=LIMITS.max_expanded_bytes,
+                                        max_chunk_bytes=plan.chunk_size, max_message_bytes=MAX_RANGE_BODY)
+                reply = send(f"/ranges/{index}", chunk.copy_bytes())
+                after = checked_pending(query("/offer") if reply is None else reply, len(plan.requests))
+                if not set(after).issubset(remaining) or (reply is not None and index in after):
+                    raise Rejected("Inconsistent range acknowledgement")
+                remaining = after
+            while True:
+                row = send("", raw)
+                if row is not None:
+                    if checked_outcome(row, tx, digest, target) == "unknown":
+                        raise DeliveryUnknown("Commit outcome unknown")
+                    return row
+                row = query("")
+                if checked_outcome(row, tx, digest, target) != "unknown":
+                    return row
+                # A lost request may never have reached the host. Use the identical
+                # commit only after a fresh receipt lookup and readiness check.
+                if checked_pending(query("/offer"), len(plan.requests)):
+                    raise DeliveryUnknown("Staged ranges no longer complete")
+
+        if recover_restart and self.token is not None:
+            raise Rejected("Restart recovery requires a fresh standalone session")
+        if self.token is None:
+            grant = get_grant()
+            if recover_restart:
+                store, instance, generation = session_identity(grant)
+            self.token = grant["token"]
+        try:
+            return transfer()
+        except AccessDenied:
+            if not recover_restart:
+                raise
+            # A restart invalidates the bearer. Never replay a rejected write directly.
+            self.token = None
+            fresh = get_grant()
+            new_store, new_instance, new_generation = session_identity(fresh)
+            if (new_store != store or new_instance == instance or new_generation != generation
+                    or fresh["token"] == grant["token"]):
+                raise Rejected("Review store, restart or access generation mismatch")
+            self.token = fresh["token"]
+            return transfer()

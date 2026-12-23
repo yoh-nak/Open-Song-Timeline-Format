@@ -62,7 +62,7 @@ Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| CLI Python en Windows, 127.0.0.2. Procesos, credenciales y carpetas separados. Tras reiniciar se recuperó el recibo y se exportó el archivo de prueba idéntico. Sin segundo equipo. | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
+| CLI Python en Windows, 127.0.0.2. Procesos, credenciales y carpetas separados. Tras reiniciar se recuperó el recibo y se exportó el archivo de prueba idéntico. Sin segundo equipo. Con --recover-restart se reanuda una vez tras comprobar la base y la generación de acceso, sin repetir rangos guardados ni confirmaciones. | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) · [Restart](../../examples/sdk/network/README.md#restart) |
 
 <a id="network-status"></a>
 ## Consultar el progreso

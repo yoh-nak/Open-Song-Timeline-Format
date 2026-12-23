@@ -3512,19 +3512,19 @@
     "target": "network{lang}.md#network-standalone",
     "en": [
       "Standalone review host and sender",
-      "Python CLI on Windows, 127.0.0.2. Separate processes, credentials and working directories. Restart recovered the receipt and exported the exact fixture. No second device."
+      "Windows loopback mTLS. Separate Python CLI processes, exact export. --recover-restart resumes once with the same store ID and access generation. No second device."
     ],
     "ja": [
       "共同編集ホストと送信側の独立起動",
-      "Windowsの127.0.0.2でPython CLIを別プロセス・別フォルダー・別証明書で検証。再起動後の結果照会とOSTFPの書き出しに成功。試験データはバイト単位で一致。別端末間は未検証。"
+      "Windowsのループバック相互TLSでPython CLIの別プロセス間転送と書き出し結果の一致を確認。--recover-restart で保存先の識別子と権限の世代が同じ場合に一度だけ自動再開。別端末間は未検証。"
     ],
     "es": [
       "Anfitrión y remitente independientes",
-      "CLI Python en Windows, 127.0.0.2. Procesos, credenciales y carpetas separados. Tras reiniciar se recuperó el recibo y se exportó el archivo de prueba idéntico. Sin segundo equipo."
+      "Python CLI con mTLS local en Windows. Exportación exacta. --recover-restart permite un reinicio con el mismo ID de base y generación de acceso. Sin segundo equipo."
     ],
     "zh": [
       "独立启动协作宿主与发送端",
-      "Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。"
+      "Windows 本机双向 TLS，Python CLI 跨进程传输，导出文件逐字节一致。--recover-restart 核对库标识与权限代次后可自动恢复一次。未验证两台设备。"
     ]
   },
   "piano-roll-note-read": {

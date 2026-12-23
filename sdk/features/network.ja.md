@@ -62,7 +62,7 @@ WAVの差し替え案を承認し、相互TLSで送信して確定済みのプ�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windowsの127.0.0.2でPython CLIを別プロセス・別フォルダー・別証明書で検証。再起動後の結果照会とOSTFPの書き出しに成功。試験データはバイト単位で一致。別端末間は未検証。 | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
+| Windowsの127.0.0.2でPython CLIを別プロセス・別フォルダー・別証明書で検証。再起動後の結果照会とOSTFPの書き出しに成功。試験データはバイト単位で一致。別端末間は未検証。 --recover-restart で保存先と権限の世代を照合し、ホスト再起動後に一度だけ自動再開。保存済み区間と確定済み編集の再送を防ぎます。 | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) · [Restart](../../examples/sdk/network/README.md#restart) |
 
 <a id="network-status"></a>
 ## 接続診断と転送状況の照会

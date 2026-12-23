@@ -65,6 +65,28 @@ python $cli export --db review.sqlite --out saved.ostfp
 | `send` | Repeat for receipt after restart / 再起動後は同じ操作で結果照会 / Repetir para recuperar el recibo / 重启后重复操作查询回执 |
 | `export` | New file only, verified project members / 新規ファイルのみ、メンバーを照合 / Solo archivo nuevo y miembros verificados / 仅新文件，校验成员 |
 
+<a id="restart"></a>
+## Restart recovery · 再起動時の自動再開 · Recuperación tras reinicio · 重启恢复
+
+[Client](delivery.py) · [Host](host.py) · [Test](test_session_status.py)
+
+```powershell
+python $cli send --recover-restart --base base.ostfp --offer offer.json --result result.ostfp --actor guest --ca ca.pem --cert client.pem --key client.key --address $ip
+```
+
+```text
+WAV  0..3 saved → restart → grant → receipt unknown → 4..11 → commit
+      commit saved → restart → grant → receipt applied → done
+```
+
+**English** · To continue a WAV upload after one host restart, add `--recover-restart` to the original send. Keep the same address, port and SQLite database. The host adds a persistent random store ID on startup. The sender checks a new instance and grant, unchanged store ID and access generation, then reads the receipt first. A copied database retains its ID. This cannot detect rollback. Older hosts lack the required evidence. The original retry budget still applies. On failure check `status` before another send. Without the option, restart recovery remains manual.
+
+**日本語** · WAV送信中のホスト再起動に一度だけ対応するには、最初の送信に `--recover-restart` を付けます。同じアドレス、ポート、SQLiteファイルでホストを起動してください。初回起動時に保存先の識別子を自動で記録します。起動識別子と編集許可が新しく、保存先の識別子と権限の世代が前回と同じ場合だけ再開します。再開時はまず確定結果を照会します。データベースのコピーにも識別子が残るため、過去の状態への巻き戻しは検知できません。旧ホストでは必要な情報が得られません。再試行回数の上限は引き継ぎます。失敗時は `status` で結果を確認してください。オプションを省略すると従来どおり手動で再開します。
+
+**Español** · Añade `--recover-restart` al envío inicial para tolerar un reinicio. Conserva dirección, puerto y base SQLite. El anfitrión guarda un ID al iniciar. Con una instancia y un permiso nuevos, se exige el mismo ID y la misma generación de acceso antes de consultar el recibo. Las copias conservan el ID y no se detecta una restauración anterior. Se mantiene el límite de reintentos. Los anfitriones antiguos carecen de estos datos. Si falla, consulta `status`. Sin la opción se reanuda manualmente.
+
+**简体中文** · 首次发送时添加 `--recover-restart`，可在宿主重启后自动恢复一次。请沿用相同地址、端口和 SQLite 数据库。宿主启动时保存随机库标识。发送端确认实例和许可已更新、库标识和权限代次不变后，先查询回执。数据库副本保留标识，无法检测回滚。旧宿主缺少必要信息。重试次数上限保持不变。失败时先用 `status` 查询。默认仍为手动恢复。
+
 <a id="status"></a>
 ## Session status · 接続と進捗の照会 · Estado de la sesión · 会话状态
 

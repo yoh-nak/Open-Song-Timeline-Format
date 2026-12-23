@@ -155,6 +155,9 @@ def main():
             cmd.add_argument("--base", type=Path, required=True)
         if name in ("prepare", "send"):
             cmd.add_argument("--result", type=Path, required=True)
+        if name == "send":
+            cmd.add_argument("--recover-restart", action="store_true",
+                             help="Resume once after restart with the same store and access generation")
         if name == "prepare":
             cmd.add_argument("--intent", type=Path, required=True)
         if name in ("prepare", "export"):
@@ -204,7 +207,8 @@ def main():
         if args.command == "status":
             return diagnose(args, tls, base, offer, approval, summary)
         client = ReviewClient(args.port, None, tls, address=args.address, timeout=20)
-        return client.deliver(args.actor, base, proposal, read(args.result))
+        return client.deliver(args.actor, base, proposal, read(args.result),
+                              recover_restart=args.recover_restart)
     if summary["offer_sha256"] != args.approve_sha256:
         raise ValueError("Offer differs from the approved file")
     der = ssl.PEM_cert_to_DER_cert(read(args.participant_cert, 65536).decode("ascii"))

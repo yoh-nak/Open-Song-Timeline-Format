@@ -62,7 +62,7 @@ Approve a WAV edit, send it over mutual TLS and export the saved project.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python CLI on Windows, 127.0.0.2. Separate processes, credentials and working directories. Restart recovered the receipt and exported the exact fixture. No second device. | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
+| Python CLI on Windows, 127.0.0.2. Separate processes, credentials and working directories. Restart recovered the receipt and exported the exact fixture. No second device. Optional --recover-restart resumes once after checking the store and access generation. Saved ranges and confirmed commits are not repeated. | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) · [Restart](../../examples/sdk/network/README.md#restart) |
 
 <a id="network-status"></a>
 ## Check review progress

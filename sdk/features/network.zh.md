@@ -62,7 +62,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。 | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
+| Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。 --recover-restart 核对库标识与权限代次后可在重启时自动恢复一次，跳过已保存分段和已确认的提交。 | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) · [Restart](../../examples/sdk/network/README.md#restart) |
 
 <a id="network-status"></a>
 ## 连接诊断与传输进度

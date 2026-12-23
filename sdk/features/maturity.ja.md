@@ -565,6 +565,6 @@ Tool → ホスト → プラグインの順に操作が伝わります。ホス
 | [複数端末の同期再生](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **◇** | ? | ? | ◇ | × | 端末間の時計のずれとVisitの一致を測定する計画です。遠隔合奏の遅延は保証していません。 |
 | [相互TLSによる編集再開](network.ja.md#network-mtls)<a id="scope-network-mtls"></a> | **E** | E | ? | — | ? | WindowsのループバックHTTPSでTLS 1.3を使用。証明書を更新し、PythonからNode.jsへ200ミリ秒のWAV転送を引き継ぎ、確定結果を復旧。再起動後は旧証明書と旧許可を拒否。 |
 | [HTTPS転送の自動復旧](network.ja.md#network-delivery)<a id="scope-network-delivery"></a> | **E** | E | ? | — | ? | Windowsのループバック相互TLSでPythonを検証。遅延・欠落・古い応答がある200ミリ秒のWAVは1区間のみ再送。60秒のWAVは全46区間を各1回送信し、改訂は1回。端末間は未検証。 |
-| [共同編集ホストと送信側の独立起動](network.ja.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | ? | Windowsの127.0.0.2でPython CLIを別プロセス・別フォルダー・別証明書で検証。再起動後の結果照会とOSTFPの書き出しに成功。試験データはバイト単位で一致。別端末間は未検証。 |
+| [共同編集ホストと送信側の独立起動](network.ja.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | ? | Windowsのループバック相互TLSでPython CLIの別プロセス間転送と書き出し結果の一致を確認。--recover-restart で保存先の識別子と権限の世代が同じ場合に一度だけ自動再開。別端末間は未検証。 |
 | [接続診断と転送状況の照会](network.ja.md#network-status)<a id="scope-network-status"></a> | **E** | E | ? | ? | ? | Windowsのループバック相互TLSでPython CLIを検証。読み取り専用の照会で取引を照合し、ホストの起動識別子、残りバイト数、確定結果を表示。照会時間は接続処理を含みます。 |
 | [参加者のアクセス停止と再開](network.ja.md#network-suspend)<a id="scope-network-suspend"></a> | **E** | E | ? | ? | ? | Windowsのループバック参照例。ホスト側のSQLiteに停止状態を保存し、再起動後も維持。再開には新しい編集許可が必要です。証明書自体の失効は対象外です。 |

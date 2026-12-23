@@ -565,6 +565,6 @@ Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查
 | [多设备同步播放](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **◇** | ? | ? | ◇ | × | 计划测量设备间时钟漂移和 Visit 对齐情况。尚无法保证远程合奏延迟。 |
 | [使用双向 TLS 恢复编辑](network.zh.md#network-mtls)<a id="scope-network-mtls"></a> | **E** | E | ? | — | ? | Windows 本机 HTTPS，TLS 1.3。更换证书后由 Node.js 继续 Python 的 200 毫秒 WAV 传输并恢复回执。重启后拒绝旧证书和旧许可。 |
 | [HTTPS 传输自动恢复](network.zh.md#network-delivery)<a id="scope-network-delivery"></a> | **E** | E | ? | — | ? | Windows 本机双向 TLS，Python 在延迟、消息丢失及旧响应下仅重发 200 毫秒 WAV 的一个分段。60 秒 WAV 的 46 段各发送一次，修订一次。未测跨设备丢包。 |
-| [独立启动协作宿主与发送端](network.zh.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | ? | Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。 |
+| [独立启动协作宿主与发送端](network.zh.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | ? | Windows 本机双向 TLS，Python CLI 跨进程传输，导出文件逐字节一致。--recover-restart 核对库标识与权限代次后可自动恢复一次。未验证两台设备。 |
 | [连接诊断与传输进度](network.zh.md#network-status)<a id="scope-network-status"></a> | **E** | E | ? | ? | ? | Windows 本机双向 TLS，Python CLI 只读核对事务并显示宿主实例、剩余字节及回执。耗时包含建立连接。 |
 | [暂停和恢复参与者权限](network.zh.md#network-suspend)<a id="scope-network-suspend"></a> | **E** | E | ? | ? | ? | Windows 本机示例。SQLite 保存暂停状态，重启后仍有效。恢复后须获取新许可。证书吊销另行管理。 |

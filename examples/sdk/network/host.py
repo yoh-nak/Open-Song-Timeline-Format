@@ -87,6 +87,9 @@ def serve(path, interrupt, *, delivery_hook=None, launch=None, address="127.0.0.
             db.execute("INSERT OR IGNORE INTO review_scope VALUES (1,?)", (scope_pin,))
             if db.execute("SELECT pin FROM review_scope WHERE id=1").fetchone() != (scope_pin,):
                 raise ValueError("Database belongs to another review")
+            db.execute("CREATE TABLE IF NOT EXISTS review_store (id INTEGER PRIMARY KEY, identity TEXT NOT NULL)")
+            db.execute("INSERT OR IGNORE INTO review_store VALUES (1,?)", (secrets.token_hex(16),))
+            store = db.execute("SELECT identity FROM review_store WHERE id=1").fetchone()[0]
             db.execute("CREATE TABLE IF NOT EXISTS review_access (actor TEXT PRIMARY KEY, "
                        "enabled INTEGER NOT NULL, generation INTEGER NOT NULL)")
             db.executemany("INSERT OR IGNORE INTO review_access VALUES (?,1,1)", [(a,) for a in approvals])
@@ -159,7 +162,8 @@ def serve(path, interrupt, *, delivery_hook=None, launch=None, address="127.0.0.
                         if generations.get(actor) != generation:
                             grants[actor] = secrets.token_hex(32)
                             generations[actor] = generation
-                        response = {"token": grants[actor]}
+                        response = {"token": grants[actor], "store": store, "instance": instance,
+                                    "generation": generation}
                     elif pinned and action == "/status":
                         receipt = process(actor, False)
                         stage = stages.get(actor) if receipt["outcome"] == "unknown" else None
