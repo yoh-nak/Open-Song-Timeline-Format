@@ -13,18 +13,18 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **29** · ◐ 限定対応 **7** · P プレビュー **23** · △ 実験段階 **28** · E 参照例 **28**
+**実装・提供状況**  ◎ 安定保証 **29** · ◐ 限定対応 **7** · P プレビュー **26** · △ 実験段階 **31** · E 参照例 **36**
 
-**計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback) / [ノートの移動・長さ変更・削除](#scope-piano-roll-general-edit)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
+**計画・未対応**  ◇ 計画段階 **4** · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
-**検証・保証の制限**  ? 未検証 **12** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
+**検証・保証の制限**  ? 未検証 **13** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
 **役割・仕様の境界**  H ホスト担当 **5** · — 対象外 **3** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## 接続先別の結合状況
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 - **DAW · ● 接続 (6)**　[スコア・プロジェクト入出力](#scope-score-io) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [VST3ホスト](#scope-hosts)
 - **DAW · D 開発版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0・部分取込](#scope-musicxml) · [オフライン直列DSP](#scope-serial)
@@ -86,7 +86,7 @@
 
 機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。 機械支援で作成した資料です。
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 <a id="legend"></a>
 ### 記号の凡例
@@ -301,21 +301,69 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [歌声MIDI連携](singing.ja.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | 単音声部を扱うPythonのSMF 1例です。発音記号と声質は対象外です。 |
 
 <a id="area-analysis"></a>
-## 解析・音源分離
+## 音声解析・発音位置・音高・テンポ
 
-[記号の凡例](#legend) · **判&#8288;定**　**P** プレビュー · **△** 実験段階 · **E** 参照例 · **×** 未対応
+録音を切る位置や音程、グリッドの目安を得るには下のオフライン解析を使います。音声を加工したい場合は次の2表を参照してください。
 
-**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **?** 未確認 · **◇** 計画中 · **×** 非対応 · **—** 非該当
+[ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation)
+
+[記号の凡例](#legend) · **判&#8288;定**　**△** 実験段階 · **E** 参照例 · **◇** 計画段階
+
+**DAW / PLG / EXT**　**E** 例のみ · **?** 未確認 · **◇** 計画中 · **—** 非該当
 
 **Tools**　**?** 経路未確認 · **×** 利用不可
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [調波・打撃成分の分離](analysis.ja.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | ? | HPSSで2成分をオフライン推定。個々の楽器を特定する機能は含みません。 |
-| [音高指定の抽出](analysis.ja.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | ? | pitch-combには音符区間と周波数が必要です。倍音が重なる音も残る場合があります。 |
+| [音量変化から発音位置を検出](../../examples/sdk/audio-analysis/README.md)<a id="scope-onset-level"></a> | **E** | E | ? | — | ? | 隣り合う10 ms窓の実効値（RMS）を比べ、録音を切る位置の候補を得ます。最初の窓は比較用で、音声の分割は行いません。 |
+| [楽器ごとの発音時刻のずれ](analysis.ja.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | ? | 4楽器の16区間で検出時刻と注釈を比較。編集前にマーカーの早まりや遅れを点検できます。演奏を自動でそろえる処理はありません。 |
+| [同音の弾き直しと余韻](../../examples/sdk/audio-analysis/repeat.md)<a id="scope-onset-repeat"></a> | **△** | E | ? | — | ? | 前の音が減衰する間に同じ音を弾き直した箇所を調べます。マーカーの二重検出や見落としを点検するオフライン実験です。 |
+| [発音間隔からテンポを推定](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tempo"></a> | **E** | E | ? | — | ? | 発音間隔からグリッドのBPM候補を得ます。1発音を1拍と仮定するため、半分・倍のテンポは聴いて確認します。 |
+| [単音の音高と周期性](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tone"></a> | **E** | E | ? | — | ? | 伸ばした単音の音程確認や抽出ガイドの準備に使えます。周期性は波形の繰り返しの強さです。ミックス中の歌手は特定できません。 |
+| [解析結果の編集ガイド化](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-guide"></a> | **E** | E | ? | — | ? | 選んだ解析結果を確認用レイヤーにまとめます。スコアと先頭フレームの対応を指定するとSource Tickで位置を確認できます。原音とスコアはそのままです。 |
+| [長い録音の分割解析](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-blocks"></a> | **E** | E | ? | — | ? | audio-analysis/2は同じ依頼内で音高窓と直前の発音情報を保持し、ブロック境界の二重検出を抑えます。別の依頼には引き継ぎません。 |
+| [機器・LLMからの解析依頼](../../examples/sdk/audio-analysis/external-analysis.md)<a id="scope-analysis-external"></a> | **◇** | ◇ | ? | ◇ | × | ホストを介して解析DSPを呼び出し、測定結果を受け取る設計案です。外部からの実行は未検証です。 |
+
+<a id="area-noise"></a>
+## ノイズの点検と低減
+
+特定の帯域を手動で弱めるには[フィルター・EQ](#scope-filters)を使えます。自動ノイズ低減は未確認です。
+
+[記号の凡例](#legend) · **判&#8288;定**　**P** プレビュー · **△** 実験段階 · **E** 参照例 · **?** 未検証
+
+**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
+
+**Tools**　**?** 経路未確認
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [周波数分布とハム音の点検](../portable-dsp/README.md#compare-a-take-with-background-noise)<a id="scope-spectrum-check"></a> | **P** | A | A | ? | ? | SpectrumAnalyzerで低域に残るピークを調べ、EQを試す帯域を絞れます。楽音もピークになるため、ハム音かどうかは聴いて判断します。 |
+| [環境音を基準にした帯域別の比較](../portable-dsp/examples/noise_profile.cpp)<a id="scope-noise-profile"></a> | **E** | E | ? | — | ? | 同じゲインとサンプルレートで、環境音だけの区間と演奏区間を比較。C++例で帯域ごとの増減をdBで確認できます。音源の特定、S/N比の算出、雑音除去はできません。 |
+| [ノイズ処理前後の音量比較](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | 外部処理の前後で同一区間のLUFSを測り、音量をそろえて聴き比べます。LUFSだけでは雑音が何dB減ったかは分かりません。 |
+| [左右の相関とモノ互換性](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | 処理後の中央成分と左右の差のレベル、左右相関からモノ化で音が弱まるおそれを点検します。中央成分には歌声以外の音も含まれます。 |
+| [白色雑音による音高の誤検出](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 44.1 kHzの合成モノ音285窓で、白色雑音により音高推定が崩れる条件を調査。抽出ガイドの見直しに使える試験で、除去後の音声は出力しません。 |
+| [相関雑音下の推定音高の補正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 隣接サンプルの雑音の相関を考慮すると、合成音648窓中585窓で推定誤差が25セント以内。補正するのは推定値で、録音の雑音は残ります。 |
+| [自動ノイズ低減と音声出力](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | 雑音の特徴を学習し、除去後の音声を書き出す経路は未確認です。指定帯域をフィルターで弱めると、その帯域の楽音も弱まります。 |
+
+<a id="area-separation"></a>
+## 音源分離とWAV書き出し
+
+HPSSとpitch-combは分離した音を出力します。歌声・ベース・ドラムなどを楽器別のステムに分ける機能は未対応です。
+
+[記号の凡例](#legend) · **判&#8288;定**　**P** プレビュー · **E** 参照例 · **×** 未対応
+
+**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **F** ファイル · **?** 未確認 · **◇** 計画中 · **×** 非対応 · **—** 非該当
+
+**Tools**　**?** 経路未確認 · **×** 利用不可
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [持続音と打撃音の分離（HPSS）](analysis.ja.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | ? | リズムを聴き取るときは打撃成分、伸びる音を追うときは調波成分を試聴できます。ピアノの打鍵も打撃側に入るため、ドラムだけを取り出す用途には限界があります。 |
+| [音高を指定した抽出と残りの音](analysis.ja.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | ? | 音符の区間と周波数をpitch-combに渡し、旋律を強調した音と残りの音を聴き比べます。同じ倍音を持つ伴奏も混ざることがあります。 |
+| [抽出ガイドの音程ずれ補正](../source-separation/README.md#pitch-guided)<a id="scope-guide-refine"></a> | **E** | E | ? | — | ? | 指定した音程と実際の歌声が少しずれる場合に、Python例で位相や倍音からガイドを補正します。初期ガイドが必要で、伴奏の混入も試聴で確認します。 |
+| [分離結果のWAV書き出し](../source-separation/FEATURES.tsv)<a id="scope-separation-wav"></a> | **E** | F | ? | — | ? | Python例で分離した音をWAVに保存し、separation-result/1に結果を記録します。DAWの別トラックに読み込んで試聴できます。例では全区間をメモリに保持します。 |
 | [チャンネル別バッファでの分離](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **P** | A | A | — | ? | ネイティブのオフライン処理でチャンネル別バッファを使い、結果全体を一時保持します。 |
 | [分割処理と分離結果の再読込](analysis.ja.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | ◇ | ? | Python参照ホストで8 kHzの分割処理を確認。48 kHzのモノ・ステレオで両方式の結果を移動・再読込し、再保存したWAVが一致。 元録音を含む1組に限定。 |
-| [発音時刻の解析](analysis.ja.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | ? | オフライン発音解析と相関雑音下の音高試験。機器やLLMからホスト経由で解析DSPを呼び出し、結果を受け取る機能は計画段階。 [外部解析の設計案](../../examples/sdk/audio-analysis/external-analysis.md) |
 | [楽器別ステム分離](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | ◇ | × | instrument-stemsに適格な方式は登録されていません。 [外部機器・LLMからの分離依頼の設計案](../../examples/sdk/separation-host/README.md#external) |
 
 <a id="area-tools"></a>

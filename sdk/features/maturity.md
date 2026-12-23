@@ -13,18 +13,18 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **29** · ◐ Limited support **7** · P Preview **23** · △ Experimental **28** · E Reference example **28**
+**Implementation**  ◎ Stable contract **29** · ◐ Limited support **7** · P Preview **26** · △ Experimental **31** · E Reference example **36**
 
-**Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback) / [Move, resize and delete notes](#scope-piano-roll-general-edit)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
+**Plans and gaps**  ◇ Planned **4** · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
-**Evidence and guarantees**  ? Unverified **12** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
+**Evidence and guarantees**  ? Unverified **13** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
 **Responsibility and scope**  H Host responsibility **5** · — Out of scope **3** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## Integration readiness
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio timing and pitch](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 - **DAW · ● Wired (6)**　[Score and project I/O](#scope-score-io) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [VST3 host](#scope-hosts)
 - **DAW · D Dev build (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · import](#scope-musicxml) · [Offline serial DSP](#scope-serial)
@@ -86,7 +86,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 
 Follow each feature link for evidence. The rating covers only the stated interface and environment. Machine-assisted text.
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio timing and pitch](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 <a id="legend"></a>
 ### Symbol key
@@ -301,21 +301,69 @@ Linked symbols open the supporting evidence.
 | [Vocal MIDI exchange](singing.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | Python SMF 1 example for monophonic parts. Phonetics and timbre are excluded. |
 
 <a id="area-analysis"></a>
-## Analysis and separation
+## Audio timing and pitch
 
-[Symbol key](#legend) · **Status**　**P** Preview · **△** Experimental · **E** Reference example · **×** Unsupported
+For cut markers, tuning and grid suggestions, start with the offline measurements below. For processed audio, see the next two tables.
 
-**DAW / PLG / EXT**　**A** Component · **E** Example only · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
+[Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation)
+
+[Symbol key](#legend) · **Status**　**△** Experimental · **E** Reference example · **◇** Planned
+
+**DAW / PLG / EXT**　**E** Example only · **?** Unknown · **◇** Planned · **—** Not applicable
 
 **Tools**　**?** No confirmed route · **×** Unavailable
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Harmonic and percussive separation](analysis.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | ? | HPSS produces two offline estimates. They do not identify instruments. |
-| [Pitch-guided extraction](analysis.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | ? | pitch-comb needs note spans and frequencies. Other sounds can share harmonics. |
+| [Attack markers from level changes](../../examples/sdk/audio-analysis/README.md)<a id="scope-onset-level"></a> | **E** | E | ? | — | ? | Compare adjacent 10 ms RMS windows to mark possible cuts. The first window is a baseline. No audio is cut. |
+| [Onset timing by instrument](analysis.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | ? | Compare estimated and annotated attacks across 16 excerpts from four instruments. Check marker offsets before editing. No automatic alignment. |
+| [Repeated notes and lingering sound](../../examples/sdk/audio-analysis/repeat.md)<a id="scope-onset-repeat"></a> | **△** | E | ? | — | ? | Review suspected new attacks during a decay. The offline comparison helps identify duplicate markers and missed repeats. |
+| [Tempo from attack spacing](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tempo"></a> | **E** | E | ? | — | ? | Use the spacing of attacks to suggest a grid tempo. One attack per beat is assumed, so check half or double time by ear. |
+| [Single-note pitch and periodicity](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tone"></a> | **E** | E | ? | — | ? | Check tuning or prepare a pitch guide from a sustained note. Periodicity describes repetition in the signal. It cannot identify a singer in a mix. |
+| [Review layer for edit candidates](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-guide"></a> | **E** | E | ? | — | ? | Send selected measurements to a review layer. With a score and frame-zero mapping, locate them in Source Ticks. The score and audio stay unchanged. |
+| [Continuous analysis across blocks](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-blocks"></a> | **E** | E | ? | — | ? | audio-analysis/2 retains pitch windows and attack history across reads within one request. Avoid double counting at block boundaries. New requests reset history. |
+| [External analysis requests](../../examples/sdk/audio-analysis/external-analysis.md)<a id="scope-analysis-external"></a> | **◇** | ◇ | ? | ◇ | × | A device or LLM would request DSP analysis via a host and receive measurements. No external execution has been verified. |
+
+<a id="area-noise"></a>
+## Noise checks and reduction
+
+To attenuate a band manually, see [filters and EQ](#scope-filters). Automatic cleanup is unverified.
+
+[Symbol key](#legend) · **Status**　**P** Preview · **△** Experimental · **E** Reference example · **?** Unverified
+
+**DAW / PLG / EXT**　**A** Component · **E** Example only · **?** Unknown · **—** Not applicable
+
+**Tools**　**?** No confirmed route
+
+| Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Frequency peaks and hum checks](../portable-dsp/README.md#compare-a-take-with-background-noise)<a id="scope-spectrum-check"></a> | **P** | A | A | ? | ? | Use SpectrumAnalyzer to look for persistent peaks at low frequencies and decide where to try EQ. A peak can also be a musical note. |
+| [Band power vs room tone](../portable-dsp/examples/noise_profile.cpp)<a id="scope-noise-profile"></a> | **E** | E | ? | — | ? | Compare a quiet passage and a take at the same gain and sample rate. The C++ example reports changes in dB per band. This is neither an SNR reading nor a noise remover. |
+| [Loudness before and after cleanup](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | Measure the same selection in LUFS before and after external processing to level-match an audition. LUFS alone cannot quantify noise removal. |
+| [Stereo balance and mono compatibility](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | Compare mid and side levels and L/R correlation after processing. Check for cancellation in mono. Centered sound can include several instruments. |
+| [Pitch errors in white noise](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 285 synthetic mono windows at 44.1 kHz test when a pitch guide becomes unreliable. No cleaned waveform is produced. |
+| [Pitch correction for correlated noise](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | Using adjacent-sample covariance, 585 of 648 synthetic windows fell within 25 cents. This measures pitch estimation only. Recorded noise remains. |
+| [Automatic noise reduction to audio](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | No verified path estimates a noise profile and exports cleaned audio. A filter can attenuate a chosen band, including music in that band. |
+
+<a id="area-separation"></a>
+## Source separation and WAV export
+
+HPSS and pitch-comb produce audio estimates. Isolating vocals, bass and drums by instrument remains unsupported.
+
+[Symbol key](#legend) · **Status**　**P** Preview · **E** Reference example · **×** Unsupported
+
+**DAW / PLG / EXT**　**A** Component · **E** Example only · **F** File only · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
+
+**Tools**　**?** No confirmed route · **×** Unavailable
+
+| Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Sustained sounds and attacks (HPSS)](analysis.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | ? | Audition two estimated audio tracks to focus on rhythm or sustained tones. Piano attacks can enter the percussive track. It is not an isolated drum kit. |
+| [Pitch-guided extraction and residual](analysis.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | ? | Supply note intervals and frequencies to pitch-comb. Audition the target and residual to check a melody. Shared harmonics can bring other sounds along. |
+| [Refining an extraction guide](../source-separation/README.md#pitch-guided)<a id="scope-guide-refine"></a> | **E** | E | ? | — | ? | Try Python --refine-guide or --refine-harmonics to follow detuning from supplied notes. Check accompaniment leakage by ear. An initial guide is required. |
+| [Exporting estimates to WAV](../source-separation/FEATURES.tsv)<a id="scope-separation-wav"></a> | **E** | F | ? | — | ? | The Python example writes WAV files and a separation-result/1 manifest. Import the pair into separate DAW tracks for audition. The example holds the clip in memory. |
 | [Planar clip separation](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **P** | A | A | — | ? | Native offline processing uses separate channel buffers and stages the entire result. |
 | [Block separation and session recall](analysis.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | ◇ | ? | Python host tested 8 kHz blocks and 48 kHz mono/stereo relocation and reopening with exact WAV resave for both methods. One source pair per folder. |
-| [Onset analysis](analysis.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | ? | Offline mono onsets and noise correlation tests. Host DSP calls from devices and LLMs planned only. [External analysis plan](../../examples/sdk/audio-analysis/external-analysis.md) |
 | [Instrument stems](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | ◇ | × | No qualified method is registered for instrument-stems. [Device/LLM request plan](../../examples/sdk/separation-host/README.md#external) |
 
 <a id="area-tools"></a>

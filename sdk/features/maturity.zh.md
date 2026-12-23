@@ -13,18 +13,18 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **29** · ◐ 有限支持 **7** · P 预览版 **23** · △ 实验阶段 **28** · E 参考示例 **28**
+**实现与提供情况**  ◎ 稳定保证 **29** · ◐ 有限支持 **7** · P 预览版 **26** · △ 实验阶段 **31** · E 参考示例 **36**
 
-**规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback) / [移动、调整长度和删除音符](#scope-piano-roll-general-edit)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
+**规划与缺口**  ◇ 规划中 **4** · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
-**验证与保证限制**  ? 未验证 **12** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
+**验证与保证限制**  ? 未验证 **13** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [自动降噪与音频输出](#scope-noise-reduction) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
 **职责与范围**  H 宿主负责 **5** · — 范围之外 **3** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## 各目标集成情况
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、起音、音高与速度](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 - **DAW · ● 已接入 (6)**　[乐曲与工程读写](#scope-score-io) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [VST3 宿主](#scope-hosts)
 - **DAW · D 开发版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [离线串联 DSP](#scope-serial)
@@ -86,7 +86,7 @@
 
 点击功能名称查看依据。评级仅适用于所列接口和环境。 本文使用机器辅助编写。
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、起音、音高与速度](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 <a id="legend"></a>
 ### 符号说明
@@ -301,21 +301,69 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [歌声 MIDI 交换](singing.zh.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | 单音声部的 Python SMF 1 示例，不含音标及音色。 |
 
 <a id="area-analysis"></a>
-## 分析与分离
+## 音频分析、起音、音高与速度
 
-[符号说明](#legend) · **状&#8288;态**　**P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **×** 暂不支持
+下表离线分析用于选择剪辑点、检查音准和估算网格。音频处理见后两表。
 
-**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
+[噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation)
+
+[符号说明](#legend) · **状&#8288;态**　**△** 实验阶段 · **E** 参考示例 · **◇** 规划中
+
+**DAW / PLG / EXT**　**E** 仅示例 · **?** 未确认 · **◇** 规划中 · **—** 不适用
 
 **Tools**　**?** 路径未确认 · **×** 不可用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [谐波与打击成分分离](analysis.zh.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | ? | HPSS 离线估计两种成分，不能据此识别乐器。 |
-| [音高引导提取](analysis.zh.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | ? | pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。 |
+| [按电平变化定位起音](../../examples/sdk/audio-analysis/README.md)<a id="scope-onset-level"></a> | **E** | E | ? | — | ? | 比较相邻 10 毫秒窗口的 RMS，标记剪辑候选位置。首窗作基准，不切割音频。 |
+| [各乐器的起音偏差](analysis.zh.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | ? | 在四种乐器的 16 个片段中对比检测与标注时间，检查标记提前或滞后，不自动对齐演奏。 |
+| [同音重奏与余音](../../examples/sdk/audio-analysis/repeat.md)<a id="scope-onset-repeat"></a> | **△** | E | ? | — | ? | 离线检查前音衰减时的再次起音，查找重复标记和漏检。 |
+| [按起音间隔估算速度](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tempo"></a> | **E** | E | ? | — | ? | 按起音间隔估计网格 BPM。假定每拍一次起音，需试听确认倍速或半速。 |
+| [单音音高与周期性](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tone"></a> | **E** | E | ? | — | ? | 可检查长音音准或准备提取引导。周期性反映波形重复程度，不能识别混音中的歌手。 |
+| [分析结果审阅层](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-guide"></a> | **E** | E | ? | — | ? | 把选定结果放入审阅层。提供乐谱和首帧映射后可按 Source Tick 定位，原音和乐谱保持不变。 |
+| [长录音分块分析](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-blocks"></a> | **E** | E | ? | — | ? | audio-analysis/2 在同一请求的分块间保留音高窗口和起音历史，减少边界重复检测。新请求会重置历史。 |
+| [外部分析请求](../../examples/sdk/audio-analysis/external-analysis.md)<a id="scope-analysis-external"></a> | **◇** | ◇ | ? | ◇ | × | 计划由设备或大语言模型通过宿主请求 DSP 分析并接收测量值。尚未验证外部调用。 |
+
+<a id="area-noise"></a>
+## 噪声排查与降噪
+
+手动衰减指定频段见[滤波器与均衡器](#scope-filters)。自动降噪尚未验证。
+
+[符号说明](#legend) · **状&#8288;态**　**P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+
+**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
+
+**Tools**　**?** 路径未确认
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [频谱峰值与嗡声排查](../portable-dsp/README.md#compare-a-take-with-background-noise)<a id="scope-spectrum-check"></a> | **P** | A | A | ? | ? | 用 SpectrumAnalyzer 检查 低频的持续峰值，选择试调 EQ 的频段。乐音也可能产生峰值，需试听判断。 |
+| [以环境声为基准比较各频带](../portable-dsp/examples/noise_profile.cpp)<a id="scope-noise-profile"></a> | **E** | E | ? | — | ? | 在相同增益和采样率下比较环境声和演奏片段。C++ 示例显示各频带变化的分贝数，不能据此识别声源、计算信噪比或降噪。 |
+| [降噪前后响度比较](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | 外部处理前后测量同一区段的 LUFS，匹配响度后试听。仅凭 LUFS 无法量化降噪量。 |
+| [立体声相关性与单声道兼容性](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | 比较中侧电平和左右相关性，检查单声道合并时的抵消风险。中央声部也可能包含多种乐器。 |
+| [白噪声下的音高误差](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 用 44.1 kHz 合成单声道的 285 个窗口检查何时需复核音高引导，不输出降噪音频。 |
+| [相关噪声下的音高估计修正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 考虑相邻采样的噪声协方差后，648 个合成窗口中有 585 个音高误差在 25 音分以内。仅修正估计值，原录音仍有噪声。 |
+| [自动降噪与音频输出](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | 尚未验证估计噪声特征并导出降噪音频的路径。滤波会同时削弱该频段的乐音。 |
+
+<a id="area-separation"></a>
+## 音源分离与 WAV 导出
+
+HPSS 和 pitch-comb 可输出估算的音频。尚不支持按人声、贝斯和鼓等乐器分轨。
+
+[符号说明](#legend) · **状&#8288;态**　**P** 预览版 · **E** 参考示例 · **×** 暂不支持
+
+**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **F** 文件交换 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
+
+**Tools**　**?** 路径未确认 · **×** 不可用
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [持续音与打击音分离（HPSS）](analysis.zh.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | ? | 可分别试听打击成分和谐波成分，跟随节奏或持续音。钢琴起音也可能进入打击声轨，无法保证只保留鼓声。 |
+| [按音高提取与残余信号](analysis.zh.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | ? | 向 pitch-comb 提供音符区间和频率，对比提取的旋律与剩余声音。共享谐波的伴奏可能混入。 |
+| [提取引导的音高校正](../source-separation/README.md#pitch-guided)<a id="scope-guide-refine"></a> | **E** | E | ? | — | ? | 当歌声与指定音高略有偏差时，Python 示例可按相位或谐波修正初始引导。仍需试听检查伴奏泄漏。 |
+| [分离结果导出 WAV](../source-separation/FEATURES.tsv)<a id="scope-separation-wav"></a> | **E** | F | ? | — | ? | Python 示例输出 WAV 和 separation-result/1 清单。可分别导入 DAW 轨道试听。示例将完整片段保存在内存中。 |
 | [分平面音频分离](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **P** | A | A | — | ? | 原生离线处理按通道使用缓冲区，需暂存完整结果。 |
 | [分块分离与会话恢复](analysis.zh.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | ◇ | ? | Python 宿主验证 8 kHz 分块，两种方法在 48 kHz 单声道及立体声下移动、重开并重存的 WAV 完全一致。 每个文件夹限一组。 |
-| [起音分析](analysis.zh.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | ? | 离线起音分析与相关噪声下的音高测试。设备和LLM通过宿主调用分析DSP并获取结果的功能尚在规划中。 [外部分析计划](../../examples/sdk/audio-analysis/external-analysis.md) |
 | [按乐器分轨](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | ◇ | × | instrument-stems 暂无合格方法。 [外部设备与 LLM 分离请求计划](../../examples/sdk/separation-host/README.md#external) |
 
 <a id="area-tools"></a>

@@ -13,18 +13,18 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **29** · ◐ Soporte limitado **7** · P Vista previa **23** · △ Experimental **28** · E Ejemplo de referencia **28**
+**Implementación**  ◎ Contrato estable **29** · ◐ Soporte limitado **7** · P Vista previa **26** · △ Experimental **31** · E Ejemplo de referencia **36**
 
-**Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback) / [Mover, redimensionar y eliminar notas](#scope-piano-roll-general-edit)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
+**Planes y carencias**  ◇ Previsto **4** · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
-**Pruebas y garantías**  ? Sin verificar **12** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
+**Pruebas y garantías**  ? Sin verificar **13** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Reducción automática de ruido con salida de audio](#scope-noise-reduction) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
 **Responsabilidad y alcance**  H Responsabilidad del anfitrión **5** · — Fuera de alcance **3** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## Estado de integración
 
-[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Ataques, tono y tempo](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
 - **DAW · ● Conectado (6)**　[Entrada y salida de partituras y proyectos](#scope-score-io) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Anfitrión VST3](#scope-hosts)
 - **DAW · D En desarrollo (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · importación](#scope-musicxml) · [DSP en serie sin conexión](#scope-serial)
@@ -86,7 +86,7 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 
 Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados. Texto con asistencia automática.
 
-[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Ataques, tono y tempo](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
 <a id="legend"></a>
 ### Leyenda
@@ -301,21 +301,69 @@ Los símbolos enlazados llevan a las pruebas.
 | [Intercambio MIDI vocal](singing.es.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | Ejemplo Python SMF 1 para voces monofónicas. No incluye fonética ni timbre. |
 
 <a id="area-analysis"></a>
-## Análisis y separación
+## Ataques, tono y tempo
 
-[Leyenda](#legend) · **Estado**　**P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **×** Sin soporte
+Las mediciones sin conexión sugieren cortes, afinación y rejilla. Para procesar audio, consulta las dos tablas siguientes.
 
-**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
+[Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation)
+
+[Leyenda](#legend) · **Estado**　**△** Experimental · **E** Ejemplo de referencia · **◇** Previsto
+
+**DAW / PLG / EXT**　**E** Solo ejemplo · **?** Sin verificar · **◇** Previsto · **—** No aplica
 
 **Tools**　**?** Vía sin verificar · **×** No disponible
 
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Separación armónica y percusiva](analysis.es.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | ? | HPSS estima dos componentes sin conexión. No identifica instrumentos. |
-| [Extracción guiada por tono](analysis.es.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | ? | pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos. |
+| [Ataques por cambios de nivel](../../examples/sdk/audio-analysis/README.md)<a id="scope-onset-level"></a> | **E** | E | ? | — | ? | Compara el nivel RMS en ventanas contiguas de 10 ms para sugerir cortes. La primera sirve de referencia. No corta el audio. |
+| [Desfase de ataque por instrumento](analysis.es.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | ? | Compara ataques detectados y anotados en 16 fragmentos de cuatro instrumentos. Permite revisar marcadores sin alinear el audio. |
+| [Repetición de nota y resonancia](../../examples/sdk/audio-analysis/repeat.md)<a id="scope-onset-repeat"></a> | **△** | E | ? | — | ? | Examina nuevos ataques durante el decaimiento para detectar marcas duplicadas o repeticiones omitidas en pruebas sin conexión. |
+| [Tempo por intervalos entre ataques](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tempo"></a> | **E** | E | ? | — | ? | Sugiere los BPM de la rejilla a partir de los ataques. Supone un ataque por pulso. Comprueba de oído el tempo doble o mitad. |
+| [Altura y periodicidad de una nota](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-tone"></a> | **E** | E | ? | — | ? | Permite revisar afinación o preparar una guía con una nota sostenida. La periodicidad mide la repetición de la señal. No identifica al cantante. |
+| [Capa de revisión de propuestas](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-guide"></a> | **E** | E | ? | — | ? | Envía medidas a una capa de revisión. Con la partitura y el origen se ubican en Source Ticks. Se conservan audio y partitura. |
+| [Análisis continuo por bloques](../../examples/sdk/audio-analysis/README.md)<a id="scope-analysis-blocks"></a> | **E** | E | ? | — | ? | audio-analysis/2 conserva ventanas y ataques entre bloques de una solicitud para evitar duplicados. Cada solicitud nueva reinicia el historial. |
+| [Solicitudes externas de análisis](../../examples/sdk/audio-analysis/external-analysis.md)<a id="scope-analysis-external"></a> | **◇** | ◇ | ? | ◇ | × | Se prevé solicitar análisis DSP desde un dispositivo o un LLM a través del anfitrión. No se ha verificado la ejecución externa. |
+
+<a id="area-noise"></a>
+## Detección y reducción de ruido
+
+Para atenuar una banda manualmente, consulta [filtros y EQ](#scope-filters). La limpieza automática no se ha verificado.
+
+[Leyenda](#legend) · **Estado**　**P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar
+
+**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
+
+**Tools**　**?** Vía sin verificar
+
+| Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Picos espectrales y zumbido](../portable-dsp/README.md#compare-a-take-with-background-noise)<a id="scope-spectrum-check"></a> | **P** | A | A | ? | ? | Busca picos persistentes a bajas frecuencias con SpectrumAnalyzer para elegir bandas de EQ. Una nota también puede producir un pico. |
+| [Potencia por banda frente al ruido de sala](../portable-dsp/examples/noise_profile.cpp)<a id="scope-noise-profile"></a> | **E** | E | ? | — | ? | Compara ambiente y toma con igual ganancia y frecuencia de muestreo. El ejemplo C++ indica cambios en dB por banda. No mide la relación señal/ruido ni elimina ruido. |
+| [Sonoridad antes y después de la limpieza](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | Mide los LUFS del mismo tramo antes y después del proceso externo para igualar niveles al escuchar. Los LUFS no miden por sí solos el ruido eliminado. |
+| [Correlación estéreo y compatibilidad mono](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | Compara niveles central y lateral y la correlación estéreo para detectar cancelaciones en mono. El centro puede contener varios instrumentos. |
+| [Errores de tono con ruido blanco](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 285 ventanas mono sintéticas a 44,1 kHz muestran cuándo conviene revisar la guía de tono. No se genera audio limpio. |
+| [Corrección de tono estimado con ruido correlacionado](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | La covarianza entre muestras vecinas dio un error máximo de 25 cents en 585 de 648 ventanas sintéticas. Solo corrige la estimación. El ruido permanece. |
+| [Reducción automática de ruido con salida de audio](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | No se ha verificado una vía que estime el perfil de ruido y exporte audio limpio. Un filtro atenúa también la música de la banda elegida. |
+
+<a id="area-separation"></a>
+## Separación de fuentes y exportación WAV
+
+HPSS y pitch-comb generan audio estimado. Aún no se admite separar voces, bajo y batería por instrumento.
+
+[Leyenda](#legend) · **Estado**　**P** Vista previa · **E** Ejemplo de referencia · **×** Sin soporte
+
+**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **F** Archivo · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
+
+**Tools**　**?** Vía sin verificar · **×** No disponible
+
+| Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Sonidos sostenidos y ataques (HPSS)](analysis.es.md#separation)<a id="scope-hpss"></a> | **P** | A | A | ◇ | ? | Escucha la pista percusiva para seguir el ritmo o la armónica para oír las notas sostenidas. Los ataques del piano pueden mezclarse con la batería. |
+| [Extracción por altura y señal residual](analysis.es.md#attacks)<a id="scope-guided"></a> | **P** | A | A | ◇ | ? | Indica intervalos y frecuencias a pitch-comb. Compara la melodía extraída con el resto. Pueden filtrarse instrumentos que comparten armónicos. |
+| [Ajuste de la guía de extracción](../source-separation/README.md#pitch-guided)<a id="scope-guide-refine"></a> | **E** | E | ? | — | ? | El ejemplo Python usa fase o armónicos para ajustar una guía inicial si la voz se desvía. Comprueba de oído si se cuela acompañamiento. |
+| [Exportación de estimaciones a WAV](../source-separation/FEATURES.tsv)<a id="scope-separation-wav"></a> | **E** | F | ? | — | ? | El ejemplo Python guarda WAV y un manifiesto separation-result/1. Importa ambos audios en pistas separadas para comparar. Se conserva el clip entero en memoria. |
 | [Separación con canales independientes](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **P** | A | A | — | ? | El proceso nativo sin conexión usa un búfer por canal y almacena el resultado completo. |
 | [Separación por bloques y reapertura](analysis.es.md#separation-blocks)<a id="scope-separation-host"></a> | **E** | E | ? | ◇ | ? | Anfitrión Python con bloques a 8 kHz. A 48 kHz, ambos métodos conservaron el WAV al mover, reabrir y guardar en mono y estéreo. Un par por carpeta. |
-| [Análisis de ataques](analysis.es.md#analysis)<a id="scope-onsets"></a> | **△** | E | ? | ◇ | ? | Ataques mono y ruido correlacionado. Llamadas de dispositivos y LLM al DSP previstas. [Plan de análisis externo](../../examples/sdk/audio-analysis/external-analysis.md) |
 | [Separación por instrumento](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | ◇ | × | No hay métodos aprobados para instrument-stems. [Plan para dispositivos y LLM](../../examples/sdk/separation-host/README.md#external) |
 
 <a id="area-tools"></a>

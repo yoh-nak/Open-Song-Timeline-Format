@@ -176,7 +176,9 @@ AREAS = {
     "sound": ("Instruments and DSP", "音源・DSP", "Instrumentos y DSP", "音源与 DSP"),
     "pitch": ("Pitch and audio editing", "音程・音声編集", "Tono y edición de audio", "音高与音频编辑"),
     "voice": ("Singing", "歌声合成", "Síntesis vocal", "歌声合成"),
-    "analysis": ("Analysis and separation", "解析・音源分離", "Análisis y separación", "分析与分离"),
+    "analysis": ("Audio timing and pitch", "音声解析・発音位置・音高・テンポ", "Ataques, tono y tempo", "音频分析、起音、音高与速度"),
+    "noise": ("Noise checks and reduction", "ノイズの点検と低減", "Detección y reducción de ruido", "噪声排查与降噪"),
+    "separation": ("Source separation and WAV export", "音源分離とWAV書き出し", "Separación de fuentes y exportación WAV", "音源分离与 WAV 导出"),
     "tools": ("Tools discovery and negotiation", "Tools・探索と機能交渉", "Detección y negociación de Tools", "Tools 发现与协商"),
     "score-tools": ("Tools score edits and saving", "Tools・スコア編集と保存", "Edición y guardado con Tools", "Tools 乐谱编辑与保存"),
     "project-sync": ("Tools project sync", "Tools・プロジェクト同期", "Sincronización del proyecto con Tools", "Tools 工程同步"),
@@ -621,6 +623,22 @@ def maturity_section(lang, home, ref, note):
         if not entries:
             raise ValueError(f"Empty maturity area: {key}")
         lines += [anchor("area-" + key), "## " + AREAS[key][i], ""]
+        if key == "analysis":
+            lines += [("For cut markers, tuning and grid suggestions, start with the offline measurements below. For processed audio, see the next two tables.",
+                       "録音を切る位置や音程、グリッドの目安を得るには下のオフライン解析を使います。音声を加工したい場合は次の2表を参照してください。",
+                       "Las mediciones sin conexión sugieren cortes, afinación y rejilla. Para procesar audio, consulta las dos tablas siguientes.",
+                       "下表离线分析用于选择剪辑点、检查音准和估算网格。音频处理见后两表。")[i], "",
+                      " · ".join(f"[{AREAS[k][i]}](#area-{k})" for k in ("noise", "separation")), ""]
+        if key == "noise":
+            lines += [("To attenuate a band manually, see [filters and EQ](#scope-filters). Automatic cleanup is unverified.",
+                       "特定の帯域を手動で弱めるには[フィルター・EQ](#scope-filters)を使えます。自動ノイズ低減は未確認です。",
+                       "Para atenuar una banda manualmente, consulta [filtros y EQ](#scope-filters). La limpieza automática no se ha verificado.",
+                       "手动衰减指定频段见[滤波器与均衡器](#scope-filters)。自动降噪尚未验证。")[i], ""]
+        if key == "separation":
+            lines += [("HPSS and pitch-comb produce audio estimates. Isolating vocals, bass and drums by instrument remains unsupported.",
+                       "HPSSとpitch-combは分離した音を出力します。歌声・ベース・ドラムなどを楽器別のステムに分ける機能は未対応です。",
+                       "HPSS y pitch-comb generan audio estimado. Aún no se admite separar voces, bajo y batería por instrumento.",
+                       "HPSS 和 pitch-comb 可输出估算的音频。尚不支持按人声、贝斯和鼓等乐器分轨。")[i], ""]
         if key == "conversion":
             lines += [conversion_plan(lang), ""]
         if key in TOOLS_GUIDE:
