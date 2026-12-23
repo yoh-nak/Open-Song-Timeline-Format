@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **19** · ◐ Soporte limitado **5** · P Vista previa **18** · △ Experimental **20** · E Ejemplo de referencia **17**
+**Implementación**  ◎ Contrato estable **20** · ◐ Soporte limitado **5** · P Vista previa **18** · △ Experimental **20** · E Ejemplo de referencia **16**
 
 **Planes y carencias**  ◇ Previsto **2** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -126,7 +126,7 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-files"></a>
 ## Partituras y proyectos
 
-[Leyenda](#legend) · **◎** Contrato estable · **E** Ejemplo de referencia · **?** Sin verificar · **!** Sin garantía · **H** Responsabilidad del anfitrión · **—** Fuera de alcance
+[Leyenda](#legend) · **◎** Contrato estable · **?** Sin verificar · **!** Sin garantía · **H** Responsabilidad del anfitrión · **—** Fuera de alcance
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
@@ -137,7 +137,7 @@ Los símbolos enlazados llevan a las pruebas.
 | [Rust · lectura OSTFP](../rust/README.md)<a id="scope-rust"></a> | **◎** | A | ? | — | Contrato de código de solo lectura para pares de versiones admitidos en ZIP32 con rutas ASCII. |
 | [Rust · compatibilidad binaria vía Package C](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **◎** | A | ? | — | En Windows x64, el mismo ejecutable puede verificar OSTFP con distintas DLL compatibles de Package C ABI 1. |
 | [Crate de Rust · ABI del compilador](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **!** | — | — | — | Rust 1.85.1 y 1.86.0 rechazan el .rlib de la otra versión. Recompila con la misma versión o usa la ABI de C de la DLL. |
-| [Biblioteca Rust · lector de partitura intercambiable](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **E** | A | ? | — | El cliente de la revisión fija y las bibliotecas actuales se verificaron mediante la ABI de C en Windows x64, Linux x64, macOS arm64. |
+| [Biblioteca Rust · lector de partitura intercambiable](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **◎** | A | ? | — | ABI C v1 estable para leer títulos Core. Un cliente C independiente verificó el productor fijado y las versiones Rust 1.85.1 y 1.86.0 en Windows x64, Linux x64 y macOS arm64. |
 | [OSTF Lite](../reference/README.es.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.es.md#score) | ? | — | Conversión de Lite 1.0 a Core y exportación acotada desde Core y OSTFP en TypeScript, JavaScript y Python. Revisa las omisiones antes de guardar. |
 | [Intervalos de notas Lite](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **◎** | A | ? | — | TypeScript, JavaScript y Python devuelven las notas completas que se solapan con un intervalo semiabierto de ticks de Lite 1.0.0. |
 | [Estado de complementos en OSTFP](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **◎** | A | A | — | Sustituye y vuelve a leer un estado local VST3, CLAP o AU con vínculo exclusivo. |

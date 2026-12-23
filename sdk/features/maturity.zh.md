@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  ◎ 稳定保证 **19** · ◐ 有限支持 **5** · P 预览版 **18** · △ 实验阶段 **20** · E 参考示例 **17**
+**实现与提供情况**  ◎ 稳定保证 **20** · ◐ 有限支持 **5** · P 预览版 **18** · △ 实验阶段 **20** · E 参考示例 **16**
 
 **规划与缺口**  ◇ 规划中 **2** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -126,7 +126,7 @@
 <a id="area-files"></a>
 ## 乐谱与工程
 
-[符号说明](#legend) · **◎** 稳定保证 · **E** 参考示例 · **?** 未验证 · **!** 无保证 · **H** 宿主负责 · **—** 范围之外
+[符号说明](#legend) · **◎** 稳定保证 · **?** 未验证 · **!** 无保证 · **H** 宿主负责 · **—** 范围之外
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -137,7 +137,7 @@
 | [Rust · OSTFP 读取](../rust/README.md)<a id="scope-rust"></a> | **◎** | A | ? | — | 仅保证支持的版本组合、ASCII 路径和 ZIP32 只读源码接口。 |
 | [Rust · 通过 Package C 实现二进制兼容](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **◎** | A | ? | — | Windows x64 上，同一个 Rust 可执行文件可以使用不同的兼容 Package C ABI 1 DLL 预检 OSTFP。 |
 | [Rust crate · 编译器 ABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **!** | — | — | — | Rust 1.85.1 和 1.86.0 会拒绝对方的 .rlib。用相同版本重新编译，或使用已验证的 DLL C ABI。 |
-| [Rust 库 · 可替换的乐曲读取器](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **E** | A | ? | — | 在 Windows x64, Linux x64, macOS arm64 上已通过 C ABI 验证固定旧版与当前乐曲读取库。 |
+| [Rust 库 · 可替换的乐曲读取器](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **◎** | A | ? | — | 独立 Core 乐谱标题读取提供稳定的 C ABI v1。独立 C 客户端已在 Windows x64 / Linux x64 验证固定旧实现及 Rust 1.85.1 和 1.86.0 构建。 |
 | [OSTF Lite](../reference/README.zh.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.zh.md#score) | ? | — | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 |
 | [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **◎** | A | ? | — | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
 | [OSTFP 插件状态](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **◎** | A | A | — | 替换并重新读取独占绑定的本地 VST3、CLAP 或 AU 状态。 |

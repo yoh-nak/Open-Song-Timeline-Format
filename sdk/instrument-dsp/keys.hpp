@@ -48,8 +48,32 @@ class Keys {
         double glide{1}, glideStep{1};
         bool sounded{};
         bool active{}, released{}, pending{}, bound{};
+        // Keep the counters in the two padding gaps of the x64 voice.
+        // Each overtone can re-enter independently on consecutive bends.
+        std::uint8_t lower[3]{};
         std::uint32_t id{};
         bool custom{};
+        std::uint8_t upper[2]{};
+        bool guardUsed{};
+
+        double overtoneGain(std::size_t index, double increment) noexcept {
+            auto& left = index < 3 ? lower[index] : upper[index-3];
+            constexpr unsigned ramp = 16;
+            if (increment >= tau*.48) {
+                left = ramp;
+                return 0;
+            }
+            const double target = bandGain(increment);
+            if (!left) return target;
+            // Gradual crossings already have a frequency taper.
+            if (left == ramp && increment > tau*.46) {
+                left = 0;
+                return target;
+            }
+            const double x = (ramp-left)/double(ramp);
+            --left;
+            return target*x*x*(3-2*x);
+        }
         detail::Envelope envelope;
         void release() noexcept {
             pending = false;
@@ -307,6 +331,10 @@ public:
                 const double voiceRatio = ratio*v.glide;
                 if (v.glideLeft) v.glide = --v.glideLeft ? v.glide*v.glideStep : 1.0;
                 double sample = 0;
+                // Most notes never reach the guard band. After the first
+                // crossing, keep checking until voice reuse so a re-entry
+                // ramp cannot be skipped by a second pitch change.
+                if (v.tones.back().step*voiceRatio > tau*.46) v.guardUsed = true;
 #ifdef INSTRUMENT_KEYS_FAST_SINE
                 // All six partials start in phase and share the pitch trajectory.
                 // sin((k+1)x) = 2 cos(x) sin(kx) - sin((k-1)x).
@@ -319,8 +347,13 @@ public:
                     // muted harmonics so a downward bend can bring them back.
                     if (t.gain < 1e-12) break;
                     const double increment = t.step*voiceRatio;
-                    if (increment < tau*.48)
-                        sample += wave*t.gain * (&t == &base ? 1 : bandGain(increment));
+                    if (!v.guardUsed) sample += wave*t.gain;
+                    else if (&t == &base) {
+                        if (increment < tau*.48) sample += wave*t.gain;
+                    } else {
+                        const double gain = v.overtoneGain(&t - v.tones.data() - 1, increment);
+                        if (gain) sample += wave*t.gain*gain;
+                    }
                     t.gain *= t.decay;
                     const double next = twiceCos*wave-previous;
                     previous = wave;
@@ -336,9 +369,12 @@ public:
                     if (t.gain < 1e-12) continue;
                     const double increment = t.step * voiceRatio;
                     // Advance inaudible partials too, preserving phase on re-entry.
-                    if (increment < tau*.48)
-                        sample += std::sin(t.phase) * t.gain *
-                                  (&t == &v.tones[0] ? 1 : bandGain(increment));
+                    if (!v.guardUsed) sample += std::sin(t.phase)*t.gain;
+                    else {
+                        const double gain = &t == &v.tones[0] ? double(increment < tau*.48)
+                            : v.overtoneGain(&t - v.tones.data() - 1, increment);
+                        if (gain) sample += std::sin(t.phase)*t.gain*gain;
+                    }
                     t.phase += increment;
                     if (t.phase >= tau) {
                         t.phase -= tau;

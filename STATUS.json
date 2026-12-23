@@ -34,12 +34,11 @@
   },
   "keysAudioQuality": {
     "branch": "codex/keys-audio-quality",
-    "baseline": "9516632969e97e61dabaae1b4d8e82f57172509e",
-    "previous": "f62b6fb1cf62ac6536093ca9e6e0a39850781f04",
+    "baseline": "165d58b7923ad2566cdaf6e30dc73c0a471f26fb",
     "source": "sdk/instrument-dsp/keys.hpp",
-    "evidence": "tools/audio_quality/KEYS.md",
-    "verified": "Windows x64 MSVC 2022, default and fast, tests.cpp and 30 offline cases each. Sparse bend filtered peaks 0.56-1.56 dB lower than cubic, per-frame peaks up to 1.16 dB worse. No listening or host claim.",
-    "next": "Check CPU cost and larger bend jumps. Replay python tools/audio_quality/compare_motion.py hard.f32 cubic.f32 current.f32"
+    "evidence": "tools/audio_quality/JUMP.md",
+    "verified": "Windows x64 MSVC 2022 default and fast sine. 400 jumps per build, 25.98-53.73 dB filtered peak reduction, 30 unchanged motion probes and tests.cpp. Local timings only. No listening, DAW or release claim.",
+    "next": "Measure simultaneous returns and interrupted ramps using tools/audio_quality/keys_jump.cpp"
   },
   "stagedMultiBarInfill": {
     "branch": "develop",
@@ -28420,5 +28419,13 @@
     "hostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51233668367",
     "hostedPlatforms": "Windows x64, Linux x64, macOS arm64",
     "macJob": "success"
+  },
+  "rustScoreIndependentCConsumer": {
+    "branch": "develop",
+    "status": "stable-score-c-abi-v1",
+    "verification": "Windows x64 / Linux x64 / macOS arm64: standalone C11 client passed against the frozen producer and the current Rust 1.85.1 and 1.86.0 builds. Verified UTF-8 title, length query, short buffer, and byte cap.",
+    "next": "Retain the pinned producer, C header client and cross-toolchain replay as ABI regression coverage. Use the separate Package C ABI for OSTFP.",
+    "sourceCommit": "7e7dfd25daec2ae081660050fa3492f8fd4cc286",
+    "workflow": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51249918900"
   }
 }
