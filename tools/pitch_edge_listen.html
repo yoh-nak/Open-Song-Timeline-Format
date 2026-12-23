@@ -16,7 +16,7 @@ legend{padding:0 0 10px;font-weight:700}small{color:#47665f;overflow-wrap:anywhe
 <h1>歌声の継ぎ目を聴き比べる</h1>
 <p>音量を下げて始めてください。AとBはそれぞれ短い歌声を2回再生します。中央の継ぎ目でクリックや音量の落ち込みが気になるか聴いてください。同じ音の組もあります。</p>
 <main>
-<strong id="count"></strong><progress max="6" value="0" aria-label="回答済み"></progress>
+<strong id="count"></strong><progress max="1" value="0" aria-label="回答済み"></progress>
 <label>音量　<input type="range" min="0" max="100" value="25"></label>
 <nav><button id="A">▶ A</button><button id="B">▶ B</button></nav>
 <p id="status" role="status"></p>
@@ -36,7 +36,8 @@ const heard = data.trials.map(() => new Set()), answers = data.trials.map(() => 
 let position = 0, current = null;
 function refresh() {
   const complete = answers.filter(Boolean).length;
-  get('#count').textContent = '第 ' + (position+1) + ' 組 / 6　・　回答済み ' + complete;
+  get('#count').textContent = '第 ' + (position+1) + ' 組 / ' + answers.length + '　・　回答済み ' + complete;
+  get('progress').max = answers.length;
   get('progress').value = complete;
   for (const side of ['A','B']) get('#'+side).textContent = '▶ '+side+(heard[position].has(side)?'　✓':'');
   options.forEach((button,i) => {
@@ -44,10 +45,10 @@ function refresh() {
     button.setAttribute('aria-pressed',String(answers[position] === values[i]));
   });
   get('#prev').disabled = position === 0;
-  get('#next').hidden = position === 5;
-  get('#next').disabled = !answers[position] || position === 5;
-  get('#save').hidden = position !== 5;
-  get('#save').disabled = complete !== 6;
+  get('#next').hidden = position === answers.length-1;
+  get('#next').disabled = !answers[position] || position === answers.length-1;
+  get('#save').hidden = position !== answers.length-1;
+  get('#save').disabled = complete !== answers.length;
 }
 function stop() {
   if (current) current.pause();

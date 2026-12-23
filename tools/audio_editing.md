@@ -605,3 +605,23 @@ Windows x64 · Python 3.12.14 · Node 24.19.0 · mono PCM16 · 44100 Hz · pitch
 - EN　Edit the two voiced spans of at least 8832 frames in each two-second mono analysis in sequence. Require median absolute shift error below 10 cents over three adjacent 2208-frame central windows using the shared estimator. Undetected gaps and all samples outside each edit matched the preceding version. Boundary step changes, delay and added frames were zero. Restoring the first edit reproduced WAV and edit bytes. Same boundary processing as illustrated. No listening or DAW test.
 - ES　Se editaron en orden dos tramos sonoros de al menos 8832 cuadros por análisis mono de dos segundos. El estimador común exige un error absoluto mediano inferior a 10 cents en tres ventanas centrales contiguas de 2208 cuadros. Pausas sin detección y exterior intactos. Sin cambio del salto de borde, latencia ni cuadros añadidos. WAV y registro de la primera edición idénticos al restaurar. Sin escucha ni DAW.
 - ZH　每段两秒单声道分析依次编辑两个至少 8832 帧的有声区间。用共用分析器测量中央三个连续的 2208 帧窗口，移调绝对误差中位数须低于 10 音分。未检出区间及编辑范围外与前一版一致。边界相邻采样差的变化、延迟和新增帧均为零。恢复第一版后 WAV 和编辑记录逐字节一致。未试听或验证实际 DAW。
+
+<a id="phrase-listen"></a>
+
+### Phrase boundary A/B · Experimental
+
+[Prepare and decode](pitch_phrase_listen.py) · [Check](test_pitch_phrase_listen.py) · [Source frames and credits](#natural-breaks)
+
+```sh
+python -B tools/pitch_phrase_listen.py prepare artifacts/pitch-listen-v1 review
+python -B tools/test_pitch_phrase_listen.py review artifacts/pitch-listen-v1
+# After a listening session
+python -B tools/pitch_phrase_listen.py decode review/key.json pitch-edge-answers.json
+```
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · 16 WAV clips · 8 boundaries × 3 pairs · 24 simulated answers · 4 rejected inputs.
+
+- JA　新規フォルダーに生成し、聴取者には listen.html のみを渡します。小音量から始め、中央のクリックや音量の落ち込みを比べます。各境界の前後150 msを外端のみ5 msフェードし、200 msの間隔で2回再生します。baseline は原音、trial は移調後。順序を入れ替えた2組と原音同士の対照1組を無作為に並べます。音程差は聴き取れるため、隠すのはラベルのみです。回答は同じ回の key.json と照合します。模擬回答のみで、聴感評価は未実施です。
+- EN　Use a new folder. Share only listen.html. Start quietly and compare clicks or dips at the center. Each ±150 ms excerpt fades only the outer 5 ms and repeats after 200 ms. Each boundary has both orders of original (baseline) and transposed (trial), plus an identical original pair. Order is randomized. Only labels are hidden, pitch can reveal the edit. Decode with the matching key.json. Simulated answers only, no listening judgment.
+- ES　Use una carpeta nueva y comparta solo listen.html. Empiece a volumen bajo y compare clics o caídas en el centro. Cada fragmento de ±150 ms tiene fundidos exteriores de 5 ms y se repite tras 200 ms. Se mezclan ambos órdenes del original (baseline) y la transposición (trial) y un par idéntico del original. Solo se ocultan las etiquetas. Use el key.json correspondiente. Solo respuestas simuladas, sin valoración humana.
+- ZH　使用新目录，只分享 listen.html。从低音量开始，比较中央的咔哒声或音量下降。边界前后各 150 ms，仅外端淡化 5 ms，间隔 200 ms 后重复。随机排列原音（baseline）与移调音（trial）的两种顺序及一组相同原音。只隐藏标签，音高可能暴露编辑。用同次 key.json 解读。仅验证模拟回答，未做人工听评。

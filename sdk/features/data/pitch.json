@@ -29,26 +29,26 @@
     "en": {
       "name": "A/B",
       "purpose": "Compare the original phrase with the pitch edit.",
-      "status": "f2 +200 cents, Edge 159 muted, 6 synthetic ratings only.",
-      "links": "[A/B](../../tools/pitch_edge_study.md#edge-listen)"
+      "status": "f2 +200 cents, Edge 159 muted, 6 synthetic ratings only. Windows x64 Python/Node, f1/m2 ±200 cents, 8 boundaries, 24 simulated responses. No human ratings.",
+      "links": "[A/B](../../tools/pitch_edge_study.md#edge-listen) · [Phrases](../../tools/audio_editing.md#phrase-listen)"
     },
     "ja": {
       "name": "聴き比べ",
       "purpose": "原音と音程を変更した音声を比較します。",
-      "status": "f2 ＋200セント、Edge 159で消音再生、模擬回答6件のみ。",
-      "links": "[聴き比べ](../../tools/pitch_edge_study.md#edge-listen)"
+      "status": "f2 ＋200セント、Edge 159で消音再生、模擬回答6件のみ。 Windows x64 Python・Nodeでf1/m2の±200 cent、8境界・模擬回答24件を確認。人の評価なし。",
+      "links": "[聴き比べ](../../tools/pitch_edge_study.md#edge-listen) · [フレーズ境界](../../tools/audio_editing.md#phrase-listen)"
     },
     "es": {
       "name": "A/B",
       "purpose": "Compara el original con la edición de tono.",
-      "status": "f2 +200 cents, Edge 159 sin sonido, 6 respuestas simuladas.",
-      "links": "[A/B](../../tools/pitch_edge_study.md#edge-listen)"
+      "status": "f2 +200 cents, Edge 159 sin sonido, 6 respuestas simuladas. Windows x64 Python/Node, f1/m2 ±200 cents, 8 límites y 24 respuestas simuladas. Sin oyentes.",
+      "links": "[A/B](../../tools/pitch_edge_study.md#edge-listen) · [Frases](../../tools/audio_editing.md#phrase-listen)"
     },
     "zh": {
       "name": "试听对比",
       "purpose": "比较原声与音高编辑结果。",
-      "status": "f2 升 200 音分，Edge 159 静音播放，仅 6 项模拟回答。",
-      "links": "[试听对比](../../tools/pitch_edge_study.md#edge-listen)"
+      "status": "f2 升 200 音分，Edge 159 静音播放，仅 6 项模拟回答。 Windows x64 Python/Node，f1/m2 ±200 音分，8 处边界和 24 份模拟回答。无人工评价。",
+      "links": "[试听对比](../../tools/pitch_edge_study.md#edge-listen) · [乐句边界](../../tools/audio_editing.md#phrase-listen)"
     }
   },
   "offsets": {

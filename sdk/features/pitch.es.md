@@ -26,7 +26,7 @@ Compara el original con la edición de tono.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| f2 +200 cents, Edge 159 sin sonido, 6 respuestas simuladas. | [A/B](../../tools/pitch_edge_study.md#edge-listen) |
+| f2 +200 cents, Edge 159 sin sonido, 6 respuestas simuladas. Windows x64 Python/Node, f1/m2 ±200 cents, 8 límites y 24 respuestas simuladas. Sin oyentes. | [A/B](../../tools/pitch_edge_study.md#edge-listen) · [Frases](../../tools/audio_editing.md#phrase-listen) |
 
 <a id="offsets"></a>
 ## Desplazamientos

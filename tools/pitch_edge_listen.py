@@ -62,8 +62,8 @@ def prepare(source, record):
     return clips
 
 
-def pairs():
-    return [[edge, left, right] for edge in EDGES for left, right in
+def pairs(edges=EDGES):
+    return [[edge, left, right] for edge in edges for left, right in
             (("baseline", "trial"), ("trial", "baseline"), ("baseline", "baseline"))]
 
 
@@ -97,13 +97,17 @@ def evaluate(key, report, clips):
              and key["clips"] == {name: _sha(audio) for name, audio in clips.items()}
              and isinstance(key["order"], list) and len(key["order"]) == 6
              and all(pair in key["order"] for pair in pairs()), "invalid key")
+    return score(key, report, EDGES)
+
+
+def score(key, report, edges):
     _require(isinstance(report, dict) and set(report) == {"format", "session", "answers"}
              and report["format"] == "pitch-edge-answers/1" and report["session"] == identity(key),
              "wrong session")
     answers = report["answers"]
-    _require(isinstance(answers, list) and len(answers) == 6 and all(a in CHOICES for a in answers),
+    _require(isinstance(answers, list) and len(answers) == len(key["order"]) and all(a in CHOICES for a in answers),
              "incomplete or invalid answers")
-    votes = {edge: Counter() for edge in EDGES}
+    votes = {edge: Counter() for edge in edges}
     controls = {}
     for (edge, left, right), answer in zip(key["order"], answers):
         if left == right:

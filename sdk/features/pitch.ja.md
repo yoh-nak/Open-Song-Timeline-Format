@@ -26,7 +26,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| f2 ＋200セント、Edge 159で消音再生、模擬回答6件のみ。 | [聴き比べ](../../tools/pitch_edge_study.md#edge-listen) |
+| f2 ＋200セント、Edge 159で消音再生、模擬回答6件のみ。 Windows x64 Python・Nodeでf1/m2の±200 cent、8境界・模擬回答24件を確認。人の評価なし。 | [聴き比べ](../../tools/pitch_edge_study.md#edge-listen) · [フレーズ境界](../../tools/audio_editing.md#phrase-listen) |
 
 <a id="offsets"></a>
 ## 編集位置の比較

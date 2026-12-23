@@ -46,15 +46,16 @@ get("#A").click();
 audio.finish();
 assert(choices.every(button => button.disabled));
 get("input").value = 25;
-for (let i = 0; i < 6; ++i) {
+for (let i = 0; i < state.trials.length; ++i) {
   assert(get("#next").disabled);
   for (const side of ["#A", "#B"]) {
     get(side).click();
     audio.finish();
   }
   choices[3].click();
+  assert.equal(get("progress").max, state.trials.length);
   assert.equal(get("progress").value, i+1);
-  if (i < 5) get("#next").click();
+  if (i+1 < state.trials.length) get("#next").click();
 }
 get("#prev").click();
 assert.equal(choices[3]["aria-pressed"], "true");
@@ -62,6 +63,6 @@ get("#next").click();
 get("#save").click();
 assert(saved);
 saved.text().then(raw => {
-  assert.deepEqual(JSON.parse(raw).answers, Array(6).fill("unsure"));
+  assert.deepEqual(JSON.parse(raw).answers, Array(state.trials.length).fill("unsure"));
   process.stdout.write(raw);
 });
