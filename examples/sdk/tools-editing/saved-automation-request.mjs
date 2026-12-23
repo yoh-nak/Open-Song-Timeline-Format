@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { encodeDraftToolProposalRequest } from "../../../sdk/typescript/dist/index.js";
+import { sdkModule } from "./reference-sdk.mjs";
+const { encodeDraftToolProposalRequest } = await import(sdkModule("index.js"));
 
 const inserting = process.argv.includes("--insert");
 const removing = process.argv.includes("--remove");

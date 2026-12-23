@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  ◎ 稳定保证 **25** · ◐ 有限支持 **6** · P 预览版 **18** · △ 实验阶段 **28** · E 参考示例 **25**
+**实现与提供情况**  ◎ 稳定保证 **26** · ◐ 有限支持 **5** · P 预览版 **18** · △ 实验阶段 **28** · E 参考示例 **25**
 
 **规划与缺口**  ◇ 规划中 **2** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -329,7 +329,7 @@ Project Sync r1 将已提交的修改通知打开同一工程的各个 Tool。�
 
 Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查请求。每行仅适用于所列路径。 [草案](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **◐** 有限支持 · **△** 实验阶段 · **E** 参考示例
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例
 
 **DAW / PLG / EXT**　**T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
@@ -339,7 +339,7 @@ Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查
 | [实时修改参数](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 修改 VST3 和 CLAP 公开增益，核对回读值、音频与撤销。CLAP 另验证开关和选项。 |
 | [参数值与名称变更通知](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 接收 CLAP 值或元数据变更以及 VST3 名称变更，刷新对应设备目录。 |
 | [音频块内自动化](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 核对宿主指定音频块内的帧位置与允许值，不写入持久自动化轨道。 |
-| [增改和删除自动化点](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | 在 OSTFP 的指定源时间刻度插入、替换或删除阶梯控制点。提交和撤销后由 Project Sync 刷新订阅视图。 |
+| [增改和删除自动化点](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | SDK 1.x 按源时间刻度增改和删除 OSTFP 设备的数值阶梯控制点。在 Windows x64 上验证了 Python 与 TypeScript 输出字节一致、Project Sync 及精确撤销。 |
 | [独立控制多个实例](../../examples/sdk/tools-editing/README.md#clap-pair)<a id="scope-param-pair"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#clap-pair) | — | 在同一通道的两个 CLAP 实例中指定一个，确认修改和撤销不会改变另一个的参数、音频及状态。 |
 | [插件状态保存与恢复](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)<a id="scope-param-state"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances) | — | 将 VST3 和 CLAP 状态保存到 OSTFP，再在新实例中恢复。浏览预设属于独立功能。 |
 | [Global Mix 批量修改](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)<a id="scope-param-mix"></a> | **E** | E | ? | — | 预览、确认、回读和撤销整批修改。参考宿主要求适配器可精确恢复状态。 |

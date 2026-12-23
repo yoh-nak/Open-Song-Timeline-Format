@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **25** · ◐ Soporte limitado **6** · P Vista previa **18** · △ Experimental **28** · E Ejemplo de referencia **25**
+**Implementación**  ◎ Contrato estable **26** · ◐ Soporte limitado **5** · P Vista previa **18** · △ Experimental **28** · E Ejemplo de referencia **25**
 
 **Planes y carencias**  ◇ Previsto **2** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -329,7 +329,7 @@ Project Sync r1 avisa de cambios confirmados a las Tools del mismo proyecto abie
 
 Tool → anfitrión → complemento. El anfitrión carga el complemento, expone los parámetros autorizados y comprueba las solicitudes. Cada fila cubre solo la vía indicada. [Borrador](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **◐** Soporte limitado · **△** Experimental · **E** Ejemplo de referencia
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **△** Experimental · **E** Ejemplo de referencia
 
 **DAW / PLG / EXT**　**T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
 
@@ -339,7 +339,7 @@ Tool → anfitrión → complemento. El anfitrión carga el complemento, expone 
 | [Cambios de parámetros en vivo](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Se cambia la ganancia VST3 y CLAP y se verifica lectura, audio y deshacer. CLAP también admite interruptores y opciones en la prueba. |
 | [Avisos de cambios de parámetros](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Actualiza el catálogo del dispositivo tras cambios de valor o metadatos CLAP o del título VST3. |
 | [Automatización por bloque](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Valida posiciones y valores dentro del bloque asignado. No escribe una pista permanente de automatización. |
-| [Edición de puntos guardados](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | Inserta, cambia o elimina un punto escalonado de OSTFP en un tick de origen. Project Sync actualiza las vistas al confirmar o deshacer. |
+| [Edición de puntos guardados](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | SDK 1.x edita puntos numéricos escalonados de dispositivos OSTFP en Source Ticks. En Windows x64 se verificaron bytes idénticos, Project Sync y deshacer en Python y TypeScript. |
 | [Control de varias instancias](../../examples/sdk/tools-editing/README.md#clap-pair)<a id="scope-param-pair"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#clap-pair) | — | Se elige una de dos instancias CLAP y se comprueba que la otra conserva valores, audio y estado al editar o deshacer. |
 | [Guardado y restauración del estado](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)<a id="scope-param-state"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances) | — | Guarda estados VST3 y CLAP en OSTFP y los restaura en instancias nuevas. La exploración de preajustes es independiente. |
 | [Cambios por lotes en Global Mix](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)<a id="scope-param-mix"></a> | **E** | E | ? | — | Previsualiza, confirma, vuelve a leer y deshace el lote como una transacción. Requiere adaptadores con restauración exacta. |

@@ -1046,6 +1046,16 @@ Revision 4 restores the exact ZIP from revision 2. The proposal issued at revisi
 
 ## Sync saved automation after commit
 
+SDK 1.x supports one numeric device step point per edit in a supported OSTFP with one Production Session companion. Address the lane by ID and use a nonnegative safe integer Source Tick. Insert only at an empty tick. Replace or remove only an existing point. Values range from 0 to 1 inclusive. Removing the last point is refused. After removing the first point, the baseline before the next point is unresolved.
+
+The writers return candidate bytes. They reject a stale ZIP identity and preserve the original bytes on an unchanged replacement. The reference host checks the saved revision even after an exact Undo. Only boolean `true` confirms a save or grants permission. Hosts that supplied strings or numbers must pass explicit booleans. SDK signatures are unchanged.
+
+- 日本語 — 追加は空いている位置、変更・削除は既存の点が対象です。保存の承認と書込権限には真偽値を使います。Undoで元の内容に戻っても古い提案は再利用できません。
+- Español — Inserte en un tick libre y cambie o borre un punto existente. Use booleanos para confirmar y autorizar. Tras deshacer debe renovar la propuesta.
+- 简体中文 — 只能在空刻度插入，修改和删除须指定现有点。确认和授权使用布尔值。撤销后须重新提交新提案。
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation points` for the installed wheel and npm package. The test compares complete ZIP bytes for all three edits, refuses non-boolean grants, reopens SQLite and checks exact Undo. It uses opaque fixture states. The native checks below separately measure audio and notifications.
+
 The same edit replay reads the committed SQLite checkpoints into both SDKs' Project Sync hosts. The editor keeps its CLAP selection while the VST3 point at Source Tick 4 changes in its background view.
 
 | Checkpoint | VST3 watcher value | Editor scope | Revision notice |

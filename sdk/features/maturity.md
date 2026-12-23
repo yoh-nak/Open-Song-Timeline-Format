@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **25** · ◐ Limited support **6** · P Preview **18** · △ Experimental **28** · E Reference example **25**
+**Implementation**  ◎ Stable contract **26** · ◐ Limited support **5** · P Preview **18** · △ Experimental **28** · E Reference example **25**
 
 **Plans and gaps**  ◇ Planned **2** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -329,7 +329,7 @@ Project Sync r1 tells Tools sharing an open project about committed changes. See
 
 Tool → host → plug-in. The host loads the plug-in, exposes permitted parameters and checks requests. Each row covers only the tested path. [Draft](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **◐** Limited support · **△** Experimental · **E** Reference example
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **△** Experimental · **E** Reference example
 
 **DAW / PLG / EXT**　**T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
 
@@ -339,7 +339,7 @@ Tool → host → plug-in. The host loads the plug-in, exposes permitted paramet
 | [Live parameter changes](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Change exposed VST3 and CLAP gain, read back the value and check audio and undo. CLAP examples also cover switches and choices. |
 | [Parameter change notifications](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Refresh only the affected device catalog after CLAP value or metadata changes or a VST3 title change. |
 | [Block automation](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Validate frame offsets and allowed values inside a host-issued block. This does not write a permanent automation lane. |
-| [Saved automation points](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | Insert, replace or remove an OSTFP step point at a Source Tick. Project Sync refreshes subscribed Tools after commit and undo. |
+| [Saved automation points](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | SDK 1.x inserts, replaces or removes numeric OSTFP device step points at Source Ticks. Windows x64 Python and TypeScript tests cover identical output, Project Sync and exact Undo. |
 | [Independent plug-in instances](../../examples/sdk/tools-editing/README.md#clap-pair)<a id="scope-param-pair"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#clap-pair) | — | Target one of two CLAP instances and check that the other retains its values, audio and saved state. |
 | [Save and restore plug-in state](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)<a id="scope-param-state"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances) | — | Save VST3 and CLAP state in an OSTFP checkpoint and restore it in new instances. Preset browsing is a separate capability. |
 | [Global Mix batch edits](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)<a id="scope-param-mix"></a> | **E** | E | ? | — | Preview a batch, confirm, read back and undo as one transaction. The reference host requires adapters with exact state restoration. |

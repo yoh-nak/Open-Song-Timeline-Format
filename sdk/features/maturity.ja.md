@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  ◎ 安定保証 **25** · ◐ 限定対応 **6** · P プレビュー **18** · △ 実験段階 **28** · E 参照例 **25**
+**実装・提供状況**  ◎ 安定保証 **26** · ◐ 限定対応 **5** · P プレビュー **18** · △ 実験段階 **28** · E 参照例 **25**
 
 **計画・未対応**  ◇ 計画段階 **2** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -329,7 +329,7 @@ Project Sync r1 は同じプロジェクトを開いている各 Tool に確定�
 
 Tool → ホスト → プラグインの順に操作が伝わります。ホストはプラグインを読み込み、許可したパラメーターを公開し、要求を確認します。各行の判定は記載の接続経路に限ります。 [仕様草案](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **◐** 限定対応 · **△** 実験段階 · **E** 参照例
+[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **△** 実験段階 · **E** 参照例
 
 **DAW / PLG / EXT**　**T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
 
@@ -339,7 +339,7 @@ Tool → ホスト → プラグインの順に操作が伝わります。ホス
 | [パラメーターの即時変更](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | VST3・CLAPの公開ゲインを変更し、値の再取得、音声、Undoを照合。CLAPではオン・オフと選択式の変更も確認しています。 |
 | [値・項目名の変更通知](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | CLAPの値・属性変更やVST3の項目名変更を受け、対象機器のカタログを更新します。 |
 | [ブロック内の自動制御](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | ホストが指定した音声ブロック内で、変更するフレーム位置と許容値を検査。スコア上の自動制御点の保存とは別の処理です。 |
-| [自動制御点の追加・変更・削除](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | OSTFPの指定Source Tickにある段階的な制御点を追加・置換・削除します。確定・Undo後にProject Syncで購読中のToolに反映します。 |
+| [自動制御点の追加・変更・削除](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | SDK 1.xでOSTFPのデバイス用ステップ制御点をSource Tick単位で追加・変更・削除します。Windows x64のPython・TypeScriptで出力のバイト一致、Project SyncとUndoを検証。 |
 | [複数インスタンスの個別操作](../../examples/sdk/tools-editing/README.md#clap-pair)<a id="scope-param-pair"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#clap-pair) | — | 同一チャンネルのCLAP 2台から対象を指定。片方の変更やUndoで、他方の値・音声・保存状態が変わらないことを確認。 |
 | [プラグイン状態の保存・復元](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)<a id="scope-param-state"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances) | — | VST3・CLAPの状態をOSTFPにまとめて保存し、新しいインスタンスで復元。プリセット一覧取得は別機能です。 |
 | [複数機器の一括変更](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)<a id="scope-param-mix"></a> | **E** | E | ? | — | 一括変更案を確認し、適用・再読込・Undoを1単位で扱います。状態を正確に復元できる参照アダプターが必要です。 |

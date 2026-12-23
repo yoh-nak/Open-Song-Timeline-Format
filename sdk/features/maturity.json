@@ -2122,23 +2122,23 @@
   },
   "param-points": {
     "area": "plugin-control",
-    "level": "scoped",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit",
     "en": [
       "Saved automation points",
-      "Insert, replace or remove an OSTFP step point at a Source Tick. Project Sync refreshes subscribed Tools after commit and undo."
+      "SDK 1.x inserts, replaces or removes numeric OSTFP device step points at Source Ticks. Windows x64 Python and TypeScript tests cover identical output, Project Sync and exact Undo."
     ],
     "ja": [
       "自動制御点の追加・変更・削除",
-      "OSTFPの指定Source Tickにある段階的な制御点を追加・置換・削除します。確定・Undo後にProject Syncで購読中のToolに反映します。"
+      "SDK 1.xでOSTFPのデバイス用ステップ制御点をSource Tick単位で追加・変更・削除します。Windows x64のPython・TypeScriptで出力のバイト一致、Project SyncとUndoを検証。"
     ],
     "es": [
       "Edición de puntos guardados",
-      "Inserta, cambia o elimina un punto escalonado de OSTFP en un tick de origen. Project Sync actualiza las vistas al confirmar o deshacer."
+      "SDK 1.x edita puntos numéricos escalonados de dispositivos OSTFP en Source Ticks. En Windows x64 se verificaron bytes idénticos, Project Sync y deshacer en Python y TypeScript."
     ],
     "zh": [
       "增改和删除自动化点",
-      "在 OSTFP 的指定源时间刻度插入、替换或删除阶梯控制点。提交和撤销后由 Project Sync 刷新订阅视图。"
+      "SDK 1.x 按源时间刻度增改和删除 OSTFP 设备的数值阶梯控制点。在 Windows x64 上验证了 Python 与 TypeScript 输出字节一致、Project Sync 及精确撤销。"
     ]
   },
   "param-pair": {

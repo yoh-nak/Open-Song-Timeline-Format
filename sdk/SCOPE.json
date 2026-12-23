@@ -102,6 +102,24 @@
       "toolsAndPlugins": "Except for scaleAdditions, selectedNoteSplit, selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
   },
+  "savedDeviceAutomationPoints": {
+    "status": "stable-scope",
+    "revision": 1,
+    "typescript": [
+      "insertOstfpDeviceAutomationPoint",
+      "replaceOstfpDeviceAutomationPoint",
+      "removeOstfpDeviceAutomationPoint"
+    ],
+    "python": [
+      "insert_ostfp_device_automation_point",
+      "replace_ostfp_device_automation_point",
+      "remove_ostfp_device_automation_point"
+    ],
+    "target": "saved-device-automation-point",
+    "compatibility": "SDK 1.x retains signatures, return types and diagnostics. One supported OSTFP Production Session companion, numeric step device lane, nonnegative safe integer Source Tick and normalized values in [0,1]. A single edit returns candidate bytes bound to the original ZIP identity. Removal retains at least one point.",
+    "exclusions": "Linear curves, opaque dependencies, native host persistence and independent DAW guarantees. The reference host owns confirmation, SQLite, notifications and Undo.",
+    "evidence": "python tools/check_selected_velocity.py --operation points"
+  },
   "parameterCatalogRead": {
     "status": "stable-scope",
     "revision": 1,

@@ -71,7 +71,7 @@ def handle_request(store, request_bytes, allows, *, confirmed=False, operation_i
     if fields["projectId"] != PROJECT:
         return {"state": "wrong-target"}
     lane = fields["laneId"]
-    if not allows(lane, tick):
+    if allows(lane, tick) is not True:
         return {"state": "denied"}
     checkpoint = store.read(PROJECT)
     if checkpoint is None or checkpoint.revision != fields["baseRevision"]:
@@ -104,10 +104,10 @@ def handle_request(store, request_bytes, allows, *, confirmed=False, operation_i
             staged = replace_ostfp_device_automation_point(source, identity, LIMITS, lane, tick, after)
     if staged.identify() == identity:
         return {"state": "unchanged"}
-    if not confirmed:
+    if confirmed is not True:
         return {"state": "checked"}
     _prepare(store, checkpoint, staged, operation_id)
-    if not allows(lane, tick):
+    if allows(lane, tick) is not True:
         return {"state": "denied"}
     saved = store.replace(PROJECT, checkpoint.revision, staged, operation_id)
     if saved.state == "saved":

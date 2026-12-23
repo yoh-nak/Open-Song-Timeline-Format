@@ -137,6 +137,16 @@ Pass decoded declarations with nonempty names. Use the highest shared positive i
 
 For a single available feature pass `{"stop"}` or `["stop"]`. A bare string or bytes now returns `None` to prevent substring matches. Malformed requirement lists cannot grant an operation. Use an empty list for no requirements. Validate wire declarations before negotiating. Recheck after host or selection changes. Discovery, proposal transport, authorization, execution and Undo have separate contracts.
 
+## Saved device automation points
+
+`insert_ostfp_device_automation_point`, `replace_ostfp_device_automation_point`, `remove_ostfp_device_automation_point`
+
+SDK 1.x supports one numeric device step point per edit in a supported OSTFP with one Production Session companion. Address the lane by ID and use a nonnegative safe integer Source Tick. Insert only at an empty tick. Replace or remove only an existing point. Values range from 0 to 1 inclusive. Removing the last point is refused. After removing the first point, the baseline before the next point is unresolved.
+
+The writers return candidate bytes. They reject a stale ZIP identity and preserve the original bytes on an unchanged replacement. The reference host checks the saved revision even after an exact Undo. Only boolean `true` confirms a save or grants permission. Hosts that supplied strings or numbers must pass explicit booleans. SDK signatures are unchanged.
+
+[Run the paired example](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
 ## Parameter Catalog reads
 
 `parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog`
