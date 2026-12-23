@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオコンプレッサー
 
+表示更新が音声処理より遅い場合は、[表示用の集約機能](#display)を使います。音声スレッド1本が正常な空でないブロックごとに1回発行し、表示スレッド1本が前回取得後の最大ピーク、最小ゲイン、最後のゲイン、ブロック数とフレーム数を受け取ります。取得結果が0なら前の表示を保ち、次の更新で再試行します。表示側からコンプレッサー本体を直接呼ばないでください。シークなどで集計を区切るには両者を止めてリセットします。
+
 圧縮量を表示するには duck_create_metered で作成し、処理スレッドでブロック間に duck_read_meter を呼びます。結果をホスト側にコピーしてから画面表示に使います。入力と最終出力のピークは左右別、圧縮ゲインは左右共通です。メイクアップと原音混合の前の値なので、バイパス中や伴奏が無音のときも検出信号に反応します。最小ゲインが最も強い圧縮を表します。frames が0なら未計測です。
 
 プロジェクトを開き直すには、処理を担当するスレッドでブロック間に duck_save_settings を呼び、56バイトをホスト側にコピーします。ファイルへの書き込みは音声処理の外で行います。停止中に同じレートのインスタンスに duck_restore_stopped で戻します。最大ブロック長は変更できます。最後に正常に適用したしきい値と比率、ニー、アタック、リリース、メイクアップ、ミックスの目標値が戻ります。検出履歴は空になり、ミックスは目標値から始まります。シークには入力とイベントの再処理が必要です。復元失敗時は元の状態を保ちます。
@@ -17,6 +19,8 @@
 
 <a id="en"></a>
 ## Stereo compressor
+
+For slower screen refresh use the [display bridge](#display). One audio thread publishes once per successful nonempty block. One display thread receives the maximum peaks, minimum gain, last gain and block and frame counts since its previous successful take. On zero keep the prior display until the next tick. Never access the compressor from the display thread. Stop both owners to reset the window on a seek.
 
 For a meter, create with duck_create_metered and call duck_read_meter between blocks on the processing owner. Pass a copy to the display. Input and final output sample peaks are per channel. Linked gain precedes makeup and blending, so it can show compression during dry bypass or silence with an active key. Minimum gain means strongest compression. Zero frames means no reading.
 
@@ -31,6 +35,8 @@ Prepare for the maximum block before audio starts. Serialize calls on one owner.
 <a id="es"></a>
 ## Compresor estéreo
 
+Para una pantalla más lenta use el [puente de lectura](#display). Un hilo de audio publica una vez por bloque válido no vacío. Un hilo de pantalla recibe los picos máximos, la ganancia mínima y final y los recuentos desde la última lectura correcta. Si recibe cero, mantenga la vista hasta la próxima actualización. No acceda al compresor desde la pantalla. Pare ambos hilos antes de reiniciar la ventana tras un salto.
+
 Para medir, cree con duck_create_metered y llame a duck_read_meter entre bloques en el hilo de procesamiento. Envíe una copia a la pantalla. Los picos de entrada y salida final se indican por canal. La ganancia común se mide antes de compensar y mezclar, incluso en bypass o con música en silencio y detector activo. La ganancia mínima indica la mayor compresión. Cero tramas indica que aún no hay lectura.
 
 Para reabrir una sesión, llame a duck_save_settings entre bloques en el hilo de procesamiento. Copie los 56 bytes y escriba el archivo fuera del hilo de audio. Use duck_restore_stopped con el transporte parado a la misma frecuencia. Puede cambiar el bloque máximo. Se recuperan umbral y relación aplicados, rodilla, ataque, liberación, ganancia de compensación y mezcla objetivo. La envolvente se reinicia y la mezcla comienza en su objetivo. Para saltos, reproduzca entradas y eventos. Un fallo conserva el estado anterior.
@@ -43,6 +49,8 @@ Prepare el bloque máximo antes del audio. Use un solo hilo por instancia. Entre
 
 <a id="zh"></a>
 ## 立体声压缩器
+
+界面刷新较慢时可使用[显示汇总](#display)。单个音频线程每成功处理一个非空块发布一次，单个显示线程获取上次成功读取以来的最大峰值、最小增益、最终增益、块数和帧数。返回零时保留原显示，等下次刷新再读取。显示线程不可直接调用压缩器。跳转时先停止两个线程再重置汇总。
 
 需要仪表时用 duck_create_metered 创建，在处理线程的块间调用 duck_read_meter，将结果副本交给界面。输入和最终输出分别报告左右采样峰值。联动增益在补偿与混合前测量，旁通或伴奏静音时也会响应外部检测信号。最低增益表示最大压缩量。frames 为零表示暂无读数。
 
@@ -179,4 +187,51 @@ Example key peaks 4, 16, 1, 4 at threshold 0 dBFS, ratio 2, hard knee, no smooth
 ```sh
 ./build/ping_wasapi.exe --wasapi-duck-meter > meter.csv
 python check_dense.py meter.csv
+```
+
+<a id="display"></a>
+## [duck_display.h](duck_display.h) · [C99 consumer](embed/display.c) · [C11 implementation](duck_display.c)
+
+Link `OSTF::duck_display` to include the compressor and optional bridge. The bridge uses C11 atomics internally and exposes a C99 header. The original `OSTF::duck_insert` target remains independent.
+
+```c
+#include <duck_display.h>
+// Setup off audio. Check rc before starting either thread.
+duck_display *display = NULL;
+int32_t rc = duck_display_create(&display);
+
+// Audio owner, once after each successful nonempty metered block
+duck_meter r;
+if (duck_read_meter(fx, &r) == PORTABLE_DSP_C_OK && r.frames)
+    rc = duck_display_publish(display, &r);
+
+// Display owner only, once per refresh
+duck_window w;
+if (duck_display_take(display, &w)) {
+    // Render w.minimum_gain, w.final_gain, w.input_peak and w.output_peak.
+}
+
+// Both owners stopped
+duck_display_reset(display);   // discard pending data before reuse
+duck_display_destroy(display);
+```
+
+| Call | Result |
+|---|---|
+| int32_t duck_display_create(duck_display **out) | OK, INVALID_ARGUMENT, OUT_OF_MEMORY or INTERNAL_ERROR if unsigned atomics are not lock-free |
+| int32_t duck_display_publish(duck_display *d, const duck_meter *r) | OK or INVALID_ARGUMENT for null or empty reading |
+| int duck_display_take(duck_display *d, duck_window *out) | 1 consumes a window. 0 leaves output unchanged for busy, empty or null arguments |
+| void duck_display_reset(duck_display *d) | Discards unread data independently of compressor reset and DCK1 restore |
+| void duck_display_destroy(duck_display *d) | Releases both slots |
+
+The audio owner updates a fixed two-slot buffer without allocation, waiting or retry loops. The display acquires a slot before reading its contents. Counts are uint64_t. A window contains extrema and the latest gain, without a per-block history. Peak and gain units follow [duck_meter](#meter). After playback stops take once more to drain pending data.
+
+[Muted WASAPI run](duck-display.csv) · Windows x64, LLVM-MinGW Clang 23.1.6, 48 kHz LRLR, 30 s, 810000 curve events, 3000 blocks, 1440000 frames. A separate [simulated display thread](ping_wasapi.cpp) requested 33 ms sleeps with one 250 ms pause. All 629 windows matched the underlying readings, longest 25 blocks. Peak DSP including publication 243.3 µs, minimum queue margin 19751.9 µs, no observed overruns, empty queues or late returns. Timing CSV stores packets. The executable checks window contents after stopping and prints the summary on stderr. Scheduling affects counts. No graphical UI or DAW timing guarantee.
+
+[Concurrent test](display_stress.cpp) checked one million synthetic publications per run, with periodic test-only rendezvous to ensure multiple handoffs. The [C99 test](embed/display.c) retained a single-frame peak across 65536 later readings and checked totals above 32 bits.
+
+```sh
+./build/ping_wasapi.exe --wasapi-duck-display > display.csv
+python check_dense.py display.csv
+./build/display_stress.exe
 ```

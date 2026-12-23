@@ -12,7 +12,7 @@ def inspect(units):
     for ir in units:
         for name, body in re.findall(r"^define [^@\n]*@([^(]+)\([^\n]*\{(.*?)^\}", ir, re.M | re.S):
             bodies.setdefault(name, set()).add(body)
-    pending = ["duck_read_meter", "duck_save_settings", "duck_process_interleaved", "duck_process", "duck_set_mix", "ping_set_bypass", "ping_get_settings", "ping_process", "ping_process_planar", "ping_process_planar_packet", "ping_process_packet"]
+    pending = ["duck_display_publish", "duck_display_take", "duck_read_meter", "duck_save_settings", "duck_process_interleaved", "duck_process", "duck_set_mix", "ping_set_bypass", "ping_get_settings", "ping_process", "ping_process_planar", "ping_process_planar_packet", "ping_process_packet"]
     visited = set()
     while pending:
         name = pending.pop()
@@ -47,9 +47,10 @@ def main(sdk):
     units = []
     with tempfile.TemporaryDirectory() as tmp:
         for src in [Path(__file__).with_name("ping_insert.c"), Path(__file__).with_name("duck_insert.c"),
+                    Path(__file__).with_name("duck_display.c"),
                     *(sdk/"src"/name for name in ("c_api.cpp", "gain.cpp", "delay.cpp", "compressor.cpp"))]:
             out = Path(tmp)/"unit.ll"
-            cmd = ["clang", "-std=c99"] if src.suffix == ".c" else [
+            cmd = ["clang", "-std=c11" if src.name=="duck_display.c" else "-std=c99"] if src.suffix == ".c" else [
                 "clang++", "-std=c++17", "-DPORTABLE_DSP_C_BUILDING_LIBRARY"]
             subprocess.run([*cmd, "-O2", "-S", "-emit-llvm", "-I", sdk/"include", src, "-o", out],
                            check=True)
@@ -64,7 +65,7 @@ def main(sdk):
         except ValueError:
             continue
         raise ValueError(f"Missed injected call {call}")
-    print("Six processing paths and five controls direct-call audit passed", len(visited), "definitions, 3 negative controls")
+    print("Six processing paths and seven controls direct-call audit passed", len(visited), "definitions, 3 negative controls")
 
 
 if __name__ == "__main__":
