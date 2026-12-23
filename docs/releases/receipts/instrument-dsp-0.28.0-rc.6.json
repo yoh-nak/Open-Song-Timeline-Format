@@ -1,0 +1,64 @@
+{
+  "unit": "instrument-dsp",
+  "version": "0.28.0-rc.6",
+  "sourceCommit": "c4241e103779868d1cedd5b60f1699e8031c17cc",
+  "file": "instrument-dsp-0.28.0-rc.6-c4241e103779.zip",
+  "sha256": "f418bb7dcbe203ec98d66f44ec1e9af77828b5de2eeeaf11a16dfa4ec8479c52",
+  "byteLength": 172363,
+  "status": "verified-awaiting-approval",
+  "channel": "preview",
+  "freeBytesBeforeStage": 8357519360,
+  "estimatedStagingBytes": 491577,
+  "platform": "Windows 11 x64 MSVC 2022 17.14.45 /O2 Python 3.12.14",
+  "scope": "CLAP automation source preview. Local trial binary outside release scope. Independent of TypeScript/Python SDK.",
+  "reproduce": "python tools/release_units.py instrument-dsp 0.28.0-rc.6 --commit c4241e103779868d1cedd5b60f1699e8031c17cc",
+  "headers": "free-audio/clap 1.2.7 MIT 29ffcc273be7c7c651f6c9953b99e69700e2387a",
+  "checks": [
+    "Two byte-identical ZIPs, 72 members, SHA256SUMS and SOURCE checked. Clean extraction, plugin/clap-build.cmd and clap-test.cmd.",
+    "Instrument probe 1, 48 kHz, 96 controls, 8192 stereo frames equal MIDI, 8192 automation events plus MIDI in both final-frame orders. 576000 frames, 100 MIDI events, stop/resume, reset and overflow.",
+    "Python Recall reader 1, recall.py, 16 channels, 8192 stereo frames exact, inactive/active load, 9 invalid states, 2 I/O failures, 256 overlapping saves. First four hashes match rc.5.",
+    "clap-validator 0.4.1: 44 tests, 33 passed, 0 failed, 0 warnings, 11 skipped.",
+    "plugin/build.cmd C11 host exact partitions, automation.py 32/44.1/48/96 kHz and automation.wav exact. Windows SDK winbase.h C5105 warning."
+  ],
+  "limits": "No real DAW or CLAP deadline claim. No GM/GM2 or per-note controls. No publication.",
+  "c11Timing": {
+    "condition": "plugin/host.c 48 kHz 32 voices 16 channels 48 events/block, 4096 blocks each. QueryPerformanceCounter wall time only, CPU and OS waits unresolved.",
+    "columns": [
+      "frames",
+      "medianUs",
+      "p99Us",
+      "maxUs",
+      "late"
+    ],
+    "rows": [
+      [
+        64,
+        47.8,
+        314.7,
+        7483.2,
+        17
+      ],
+      [
+        128,
+        97.4,
+        1652.6,
+        25319.9,
+        35
+      ],
+      [
+        480,
+        372.7,
+        4195.3,
+        20074,
+        10
+      ]
+    ]
+  },
+  "fixtureHashes": {
+    "setup.bin": "49cccbfcef1926c0555a7a55e060fa3cd7afcd09313fd5559db70be94c9acba6",
+    "recall.events": "f23d69cf8765320dfea6f68cc8180d466b8ca9519621deb04f845763aa80e4a5",
+    "recall.f32": "9a8ba2d477b0ae91a4206feab45aac8273bb4e15921b13773d5bdc0c3b7559be",
+    "clap-demo.wav": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3",
+    "automation.wav": "4cca63a6ab91ef18d3bdedba7eeebb04810faf12e38962c85d2e7bc6988d1077"
+  }
+}
