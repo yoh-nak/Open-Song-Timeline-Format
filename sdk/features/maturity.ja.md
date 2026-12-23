@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  ◎ 安定保証 **19** · ◐ 限定対応 **5** · P プレビュー **18** · △ 実験段階 **20** · E 参照例 **17**
+**実装・提供状況**  ◎ 安定保証 **20** · ◐ 限定対応 **5** · P プレビュー **18** · △ 実験段階 **20** · E 参照例 **16**
 
 **計画・未対応**  ◇ 計画段階 **2** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -126,7 +126,7 @@
 <a id="area-files"></a>
 ## スコア・プロジェクト
 
-[記号の凡例](#legend) · **◎** 安定保証 · **E** 参照例 · **?** 未検証 · **!** 保証なし · **H** ホスト担当 · **—** 対象外
+[記号の凡例](#legend) · **◎** 安定保証 · **?** 未検証 · **!** 保証なし · **H** ホスト担当 · **—** 対象外
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -137,7 +137,7 @@
 | [Rust・OSTFP読込](../rust/README.md)<a id="scope-rust"></a> | **◎** | A | ? | — | 対応する版の組合せで、ASCIIパスのZIP32を読むソース互換性を保証します。 |
 | [Rust・バイナリ互換性（Package C経由）](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **◎** | A | ? | — | Windows x64で、対応するPackage C ABI 1のDLLを差し替えても、同じRust実行ファイルでOSTFPの読込前確認ができます。 |
 | [Rustクレート・コンパイラーABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **!** | — | — | — | Rust 1.85.1と1.86.0は相手の .rlib を拒否します。クレートを同じ版で再ビルドするか、検証済みのDLLのC ABIを使います。 |
-| [Rust製ライブラリ・差し替え可能なスコア読込](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **E** | A | ? | — | Windows x64・Linux x64・macOS arm64で、固定した旧版と現行版のスコア読込をC ABI経由で相互検証しました。 |
+| [Rust製ライブラリ・差し替え可能なスコア読込](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **◎** | A | ? | — | 単体Coreスコアの曲名取得用C ABI v1は安定。Windows x64 / Linux x64で、固定した旧実装とRust 1.85.1・1.86.0のビルドを独立したCクライアントで検証しました。 |
 | [OSTF Lite](../reference/README.ja.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#score) | ? | — | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 |
 | [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **◎** | A | ? | — | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
 | [OSTFP内のプラグイン状態](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **◎** | A | A | — | 単独で紐付けたローカルのVST3・CLAP・AU状態を差し替え、再読込できます。 |

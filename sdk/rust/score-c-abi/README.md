@@ -1,6 +1,6 @@
 # Rust-built Score reader shared library
 
-This reference, previously verified across compiler versions on Windows x64 and Linux x64, exposes one operation from the existing Rust reader through a versioned C interface. It reads the UTF-8 title of a bounded, standalone Core 5.4.0 or 6.0.0 score. The Rust client is compiled once for its host platform and can load either compiler's shared library on that platform. Use a trusted library from an explicit path.
+The stable C ABI v1 exposes one operation from the existing Rust reader. It reads the UTF-8 title of a bounded, standalone Core 5.4.0 or 6.0.0 score. The Rust client is compiled once for its host platform and can load either compiler's shared library on that platform. Use a trusted library from an explicit path.
 
 - **日本語**　Rust製DLLから単体Coreスコアの曲名を取得する参照実装です。呼ぶ側のRust実行ファイルを再ビルドせず、同じC ABIを持つ別ビルドのDLLへ差し替えられます。
 - **Español**　Este ejemplo lee el título de una partitura Core mediante una DLL escrita en Rust. El mismo ejecutable puede cargar otra compilación que mantenga la ABI de C.
@@ -9,6 +9,12 @@ This reference, previously verified across compiler versions on Windows x64 and 
 The [C header](ostf_rust_score.h) defines two exports, the ABI query and the title query. The caller owns the input and output buffers. Query the UTF-8 byte count first, then retry with the same score bytes and room for the whole title. The count excludes a NUL terminator. On insufficient capacity, the function reports the required size and preserves the output. Other errors preserve both output slots. The title query applies the SDK’s existing bounded Core inspection.
 
 [Rust compiler ABI and separate Package C contract](../README.md#package-c-binary-boundary) · [Rust Reference](https://doc.rust-lang.org/reference/items/functions.html#extern-function-qualifier)
+
+## C ABI compatibility
+
+The two public exports retain their C signatures, status codes and caller-owned buffer rules. An incompatible change requires a separately versioned entry point. Load a library built for the same operating system and architecture. The implementation is built from source.
+
+The [independent C11 client](check_c.c) compiles against the public header. It checks the same frozen producer and both current Rust builds on Windows x64 / Linux x64 / macOS arm64. It verifies the UTF-8 title, required byte count, untouched short buffer and input-size limit. [CI results](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51249918900)
 
 ## Verify across Rust compiler versions
 

@@ -28391,8 +28391,10 @@
   },
   "rustScoreIndependentCConsumer": {
     "branch": "develop",
-    "status": "independent-c-consumer-windows-local-verified",
-    "verification": "Windows x64: MSVC C11 client built with the public header and tested against the pinned DLL and both current Rust builds. Exact UTF-8 title, length query, short buffer and byte cap checked.",
-    "next": "Confirm hosted Windows, Linux and macOS jobs before publishing the bounded Score C ABI guarantee."
+    "status": "stable-score-c-abi-v1",
+    "verification": "Windows x64 / Linux x64 / macOS arm64: standalone C11 client passed against the frozen producer and the current Rust 1.85.1 and 1.86.0 builds. Verified UTF-8 title, length query, short buffer, and byte cap.",
+    "next": "Retain the pinned producer, C header client and cross-toolchain replay as ABI regression coverage. Use the separate Package C ABI for OSTFP.",
+    "sourceCommit": "7e7dfd25daec2ae081660050fa3492f8fd4cc286",
+    "workflow": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51249918900"
   }
 }

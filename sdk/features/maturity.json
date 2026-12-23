@@ -148,23 +148,23 @@
   },
   "rust-score-c-abi": {
     "area": "files",
-    "level": "example",
+    "level": "stable",
     "target": "../rust/score-c-abi/README.md",
     "en": [
       "Rust-built library · replaceable Score reader",
-      "A fixed prior client and current builds passed the Score C ABI replay on Windows x64, Linux x64 and macOS arm64."
+      "Stable C ABI v1 for standalone Core score titles. The independent C client verified the frozen producer and Rust 1.85.1 and 1.86.0 builds on Windows x64 / Linux x64 / macOS arm64."
     ],
     "ja": [
       "Rust製ライブラリ・差し替え可能なスコア読込",
-      "Windows x64・Linux x64・macOS arm64で、固定した旧版と現行版のスコア読込をC ABI経由で相互検証しました。"
+      "単体Coreスコアの曲名取得用C ABI v1は安定。Windows x64 / Linux x64で、固定した旧実装とRust 1.85.1・1.86.0のビルドを独立したCクライアントで検証しました。"
     ],
     "es": [
       "Biblioteca Rust · lector de partitura intercambiable",
-      "El cliente de la revisión fija y las bibliotecas actuales se verificaron mediante la ABI de C en Windows x64, Linux x64, macOS arm64."
+      "ABI C v1 estable para leer títulos Core. Un cliente C independiente verificó el productor fijado y las versiones Rust 1.85.1 y 1.86.0 en Windows x64, Linux x64 y macOS arm64."
     ],
     "zh": [
       "Rust 库 · 可替换的乐曲读取器",
-      "在 Windows x64, Linux x64, macOS arm64 上已通过 C ABI 验证固定旧版与当前乐曲读取库。"
+      "独立 Core 乐谱标题读取提供稳定的 C ABI v1。独立 C 客户端已在 Windows x64 / Linux x64 验证固定旧实现及 Rust 1.85.1 和 1.86.0 构建。"
     ]
   },
   "lite": {

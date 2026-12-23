@@ -22,7 +22,7 @@ Read the title and track names of an OSTF score for a Rust song catalog.
 
 The Rust source contract covers recompiling a Rust application. For Windows x64 applications that need to swap a compatible OSTFP reader DLL while keeping the Rust executable fixed, use the versioned Package C ABI 1. The independent example checks the version and required exports before requesting a reviewed-opening report. [Rust consumer and replay](../../examples/sdk/package-c-rust/README.md)
 
-A Rust-built provider can also expose a versioned C boundary. The Score reader example keeps the Rust executable fixed while swapping two Rust DLL builds and preserving caller-owned buffers. [Rust-built DLL and replay](score-c-abi/README.md). The replay crosses Rust 1.85.1 and 1.86.0 in both directions on Windows x64 and Linux x64. Direct native .rlib reuse is rejected by the pinned compilers. [Compiler diagnostic E0514](https://doc.rust-lang.org/error_codes/E0514.html)
+The stable Score C ABI v1 covers title reads from standalone Core scores. A compiled client can load a compatible Rust-built shared library for the same OS and architecture. Direct reuse of native Rust libraries across compiler versions remains dependent on the compiler. [Score C ABI compatibility and replay](score-c-abi/README.md) · [Compiler diagnostic E0514](https://doc.rust-lang.org/error_codes/E0514.html)
 
 ## Use the crate from a separate application
 

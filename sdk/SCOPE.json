@@ -630,7 +630,7 @@
     "verification": "Installed and relocated C consumer in SDK 1.1.27 native-candidate CI on Windows x64, Ubuntu x86_64 and macOS arm64. Replayed missing, mismatched, recovered, stale and damaged input and output-buffer controls on Windows."
   },
   "rustScoreCAbiReference": {
-    "status": "preview-reference-three-platforms-verified",
+    "status": "stable-score-c-abi-v1",
     "purpose": "Read the title of a standalone Core score using a Rust-produced replacement library.",
     "abiVersion": 1,
     "exports": [
@@ -644,7 +644,14 @@
     "hostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51048173785",
     "crossRevisionBaseline": "11bd67873dc2fbc58b01d54c3776bc4e1b19049c",
     "crossRevisionEvidence": "Windows x64, Linux x64 and macOS arm64: fixed 1.85.1 consumer replayed both current producer builds. Current 1.86.0 consumer also loaded the fixed 1.85.1 library.",
-    "crossRevisionHostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51233668367"
+    "crossRevisionHostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51233668367",
+    "compatibility": "Keep both v1 C exports, their status codes and their buffer semantics compatible. Use a separately versioned entry point for incompatible changes.",
+    "independentCConsumer": {
+      "platforms": "Windows x64 / Linux x64 / macOS arm64",
+      "sourceCommit": "7e7dfd25daec2ae081660050fa3492f8fd4cc286",
+      "hostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51249918900",
+      "verification": "Independent C11 client passed with the frozen producer and both pinned Rust builds on all three hosted environments."
+    }
   },
   "rustPackageCBinaryCompatibility": {
     "status": "stable-package-c-abi-path",
