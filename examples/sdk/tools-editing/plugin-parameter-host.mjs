@@ -1,4 +1,5 @@
-import { parseDraftToolProposalRequest } from "../../../sdk/typescript/dist/index.js";
+import { sdkModule } from "./reference-sdk.mjs";
+const { parseDraftToolProposalRequest } = await import(sdkModule("index.js"));
 
 export const operation = "set-plugin-parameter";
 export const target = "plugin-parameter";
@@ -7,6 +8,7 @@ export const target = "plugin-parameter";
 // synchronous native compare-and-set with exact readback for one parameter.
 export class ReferenceParameterHost {
   #revision = 1;
+  #closed = false;
   #undo;
   #projectId;
   #instanceId;
@@ -21,6 +23,7 @@ export class ReferenceParameterHost {
   }
 
   catalog() {
+    if (this.#closed) return null;
     const snapshot = this.#backend.snapshot();
     return {
       projectId: this.#projectId,
@@ -32,6 +35,7 @@ export class ReferenceParameterHost {
   }
 
   #write(input, confirm) {
+    if (this.#closed) return { status: "reopen-required" };
     if (input.projectId !== this.#projectId || input.instanceId !== this.#instanceId) return { status: "wrong-target" };
     if (!this.#allows("read", input.parameterId) || !this.#allows("write", input.parameterId)) {
       return { status: "denied" };
@@ -50,6 +54,12 @@ export class ReferenceParameterHost {
     // The backend compares the same catalog and native value when it writes.
     // A backend with delayed or uncertain readback requires a different contract.
     const result = this.#backend.compareAndSet(catalogRevision, input.parameterId, input.before, input.after);
+    if (typeof result?.status !== "string" ||
+        (result.status === "applied" && result.value !== input.after)) {
+      this.#closed = true;
+      this.#undo = undefined;
+      return { status: "reopen-required" };
+    }
     if (result.status !== "applied") return result;
     this.#revision++;
     return { status: "applied", revision: this.#revision, value: result.value };

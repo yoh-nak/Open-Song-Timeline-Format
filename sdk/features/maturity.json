@@ -3004,23 +3004,23 @@
   },
   "param-write": {
     "area": "plugin-control",
-    "level": "experimental",
+    "level": "scoped",
     "target": "../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls",
     "en": [
       "Live parameter changes",
-      "Change exposed VST3 and CLAP gain, read back the value and check audio and undo. CLAP examples also cover switches and choices."
+      "Windows x64 reference hosts verify VST3 and CLAP gain, audio and Undo. A missing or mismatched value on success requires reopening. Python and TypeScript check 240 immediate proposals."
     ],
     "ja": [
       "パラメーターの即時変更",
-      "VST3・CLAPの公開ゲインを変更し、値の再取得、音声、Undoを照合。CLAPではオン・オフと選択式の変更も確認しています。"
+      "Windows x64の参照ホストでVST3・CLAPのゲイン変更、音声、Undoを確認。成功応答の値が欠落・不一致なら再接続が必要です。Python・TypeScriptで即時変更の提案240件を検証。"
     ],
     "es": [
       "Cambios de parámetros en vivo",
-      "Se cambia la ganancia VST3 y CLAP y se verifica lectura, audio y deshacer. CLAP también admite interruptores y opciones en la prueba."
+      "En Windows x64 se verifican ganancia, audio y deshacer en VST3 y CLAP. Si el valor falta o difiere, se exige reabrir. Python y TypeScript comprueban 240 propuestas."
     ],
     "zh": [
       "实时修改参数",
-      "修改 VST3 和 CLAP 公开增益，核对回读值、音频与撤销。CLAP 另验证开关和选项。"
+      "Windows x64 参照宿主验证了 VST3 和 CLAP 的增益修改、音频及撤销。成功响应缺少值或值不符时须重新打开会话。Python 和 TypeScript 验证了 240 个即时修改提案。"
     ]
   },
   "param-notify": {

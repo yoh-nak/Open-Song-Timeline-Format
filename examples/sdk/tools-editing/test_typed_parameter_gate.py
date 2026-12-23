@@ -69,6 +69,31 @@ class TypedParameterGateTest(unittest.TestCase):
 
         self.compare(cases, expected)
 
+    def test_immediate_access_and_revision_matrix(self):
+        from itertools import product
+
+        cases, expected = [], []
+        for item, after, invalid in zip(CATALOG["parameters"][:3], (0, True, "plate"), (True, 1, "Plate"), strict=True):
+            for flags in product((False, True), repeat=4):
+                parameter = deepcopy(item)
+                parameter["access"] = dict(zip(("read", "write", "automate", "modulate"), flags))
+                if not flags[0]:
+                    del parameter["value"]
+                for result, changes in (
+                    ("checked", {}), ("unchanged", {"after": item["value"]}),
+                    ("invalid-value", {"after": invalid}), ("stale", {"projectRevision": 4}),
+                    ("catalog-changed", {"catalogRevision": 1}),
+                ):
+                    fields = dict(INPUT, parameterId=item["id"], before=item["value"], after=after)
+                    if item["type"] == "number":
+                        fields["unit"] = item["unit"]
+                    fields.update(changes)
+                    cases.append(dict(catalog=dict(CATALOG, parameters=[parameter]),
+                                      request=dict(revision=1, operation="set-typed-plugin-parameter",
+                                                   target="plugin-parameter", input=fields)))
+                    expected.append(result if flags[0] and flags[1] else "denied")
+        self.compare(cases, expected)
+
     def test_validate_automation(self):
         cases = []
         expected = []

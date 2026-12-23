@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { encodeDraftToolProposalRequest } from "../../../sdk/typescript/dist/index.js";
+import { sdkModule } from "./reference-sdk.mjs";
+const { encodeDraftToolProposalRequest } = await import(sdkModule("index.js"));
 import { ReferenceParameterHost, operation, target } from "./plugin-parameter-host.mjs";
 
 function setup(baseInput = {}) {
@@ -29,7 +30,7 @@ function setup(baseInput = {}) {
       projectId: "song-session", instanceId: "vocal-reverb", parameterId: "wet",
       baseRevision: 1, catalogRevision: 1, before: 35, after: 25, unit: "percent", ...baseInput, ...changes,
     })));
-  return { host, proposal, parameter, controls };
+  return { host, proposal, parameter, controls, backend };
 }
 
 test("plays the shared request and receipt vectors", () => {
@@ -98,4 +99,21 @@ test("rechecks grant, catalog and value after validation, and protects later edi
   parameter.value = 33;
   assert.equal(host.undo(true).status, "stale");
   assert.equal(parameter.value, 33);
+});
+
+test("uncertain Apply and Undo never produce a successful receipt or a retry", () => {
+  for (const undo of [false, true]) {
+    for (const response of [null, {}, { status: "applied" }, { status: "applied", value: 24 }]) {
+      const { host, proposal, backend } = setup();
+      if (undo) assert.equal(host.proposal(proposal(), true).status, "applied");
+      let writes = 0;
+      backend.compareAndSet = () => { writes++; return response; };
+      const result = undo ? host.undo(true) : host.proposal(proposal(), true);
+      assert.equal(result.status, "reopen-required");
+      assert.equal(host.catalog(), null);
+      assert.equal(host.proposal(proposal(), true).status, "reopen-required");
+      assert.equal(host.undo(true).status, "no-undo");
+      assert.equal(writes, 1);
+    }
+  }
 });

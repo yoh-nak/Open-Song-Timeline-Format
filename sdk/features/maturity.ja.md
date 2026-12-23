@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **42** · ◐ 限定対応 **12** · P プレビュー **26** · △ 実験段階 **31** · E 参照例 **45**
+**実装・提供状況**  ◎ 安定保証 **42** · ◐ 限定対応 **13** · P プレビュー **26** · △ 実験段階 **30** · E 参照例 **45**
 
 **計画・未対応**  ◇ 計画段階 **4** · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -513,7 +513,7 @@ Project Sync r1 は同じプロジェクトを開いている各 Tool に確定�
 
 Tool → ホスト → プラグインの順に操作が伝わります。ホストはプラグインを読み込み、許可したパラメーターを公開し、要求を確認します。各行の判定は記載の接続経路に限ります。 [仕様草案](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **△** 実験段階 · **E** 参照例
+[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **◐** 限定対応 · **△** 実験段階 · **E** 参照例
 
 **DAW / PLG / EXT**　**T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
 
@@ -522,7 +522,7 @@ Tool → ホスト → プラグインの順に操作が伝わります。ホス
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [プラグインのパラメーター取得](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.xでインスタンス別にParameter Catalog revision 1の項目名、範囲、単位、選択肢、現在値と権限を取得します。Windows x64のPython・TypeScriptで3型と権限16通りを検証。 |
-| [パラメーターの即時変更](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | VST3・CLAPの公開ゲインを変更し、値の再取得、音声、Undoを照合。CLAPではオン・オフと選択式の変更も確認しています。 |
+| [パラメーターの即時変更](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **◐** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | Windows x64の参照ホストでVST3・CLAPのゲイン変更、音声、Undoを確認。成功応答の値が欠落・不一致なら再接続が必要です。Python・TypeScriptで即時変更の提案240件を検証。 |
 | [値・項目名の変更通知](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | CLAPの値・属性変更やVST3の項目名変更を受け、対象機器のカタログを更新します。 |
 | [ブロック内の自動制御](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.xで音声ブロック内のステップ変更と直線ランプの提案を検証します。Windows x64のPython・TypeScriptで境界条件900件、VST3・CLAP試験用音源でオフラインのステップ変更を確認。 |
 | [自動制御点の追加・変更・削除](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | — | SDK 1.xでOSTFPのデバイス用ステップ制御点をSource Tick単位で追加・変更・削除します。Windows x64のPython・TypeScriptで出力のバイト一致、Project SyncとUndoを検証。 |

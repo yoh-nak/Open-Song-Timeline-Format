@@ -310,6 +310,13 @@ class ReferenceParameterHost:
                 result = write(catalog_revision, parameter_id, before, after)
         except _WriteAccessRevoked:
             return {"status": "denied"}
+        # A native write may already have happened. Never publish an unverified
+        # revision or attempt a compensating write against an unknown value.
+        if (not isinstance(result, dict) or not isinstance(result.get("status"), str)
+                or (result["status"] == "applied" and
+                    (result.get("value") != after or not _matches_parameter_type(parameter, result["value"])))):
+            self._project_state.reopen_required = True
+            return {"status": "reopen-required", "sessionClosed": True}
         if result["status"] == "reopen-required":
             self._project_state.reopen_required = True
         if result["status"] != "applied":
@@ -554,8 +561,6 @@ class ReferencePluginSession:
             result = self._reconcile_checkpoint(self._state.revision)
             if result.get("sessionClosed"):
                 self._invalidate_session()
-                if self._sync is not None:
-                    self._sync.close()
             elif result["status"] == "reconciled":
                 self._state.revision = result["revision"]
                 self._mix_batch_undo = None
@@ -567,6 +572,8 @@ class ReferencePluginSession:
 
     def _invalidate_session(self):
         self._closed = True
+        if self._sync is not None:
+            self._sync.close()
         self._effect_reorder_undo = None
         self._effect_insert_undo = None
         self._effect_remove_undo = None
@@ -1411,8 +1418,6 @@ class ReferencePluginSession:
         if result["status"] == "rollback-incomplete" or result.get("cause") == "save-unresolved":
             self._state.reopen_required = True
             self._invalidate_session()
-            if self._sync is not None:
-                self._sync.close()
         return result
 
     def _mix_commit(self, action):

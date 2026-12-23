@@ -97,6 +97,36 @@ class LiveReplacementTest(unittest.TestCase):
         self.assertEqual(self.client.undo_change("lead")["revision"], 3)
         self.assertEqual(self.old.value, 35)
 
+    def test_wrong_apply_readback_closes_all_clients_and_sync(self):
+        from ostf_sdk import ByteSequence
+        sync = self.session.enable_project_sync(lambda: {"gain": ByteSequence.capture(b"35", 16)})
+        initial = sync.subscribe("gain")
+        self.old.compare_and_set = Mock(return_value={"status": "applied", "value": 24})
+        self.assertEqual(self.client.apply_change("lead", self.source, request_id="uncertain"),
+                         {"status": "reopen-required"})
+        self.assertEqual(self.client.list_instances(), [])
+        self.assertIsNone(self.client.read_catalog("backing"))
+        self.assertEqual(self.client.read_change_receipt("lead", "uncertain"), {"status": "denied"})
+        self.assertEqual(self.client.undo_change("lead"), {"status": "denied"})
+        self.assertEqual(sync.project_revision, 1)
+        with self.assertRaises(SdkError) as caught:
+            sync.read(initial.subscription_id, 1)
+        self.assertEqual(caught.exception.diagnostic.code, "SDK.STALE_ARTIFACT")
+        self.old.compare_and_set.assert_called_once()
+
+    def test_missing_undo_readback_cannot_issue_a_receipt(self):
+        self.assertEqual(self.client.apply_change("lead", self.source)["revision"], 2)
+        self.old.compare_and_set = Mock(return_value={"status": "applied"})
+        self.assertEqual(self.client.undo_change("lead", expected_revision=2, request_id="uncertain"),
+                         {"status": "reopen-required"})
+        self.assertEqual(self.client.read_change_receipt("lead", "uncertain"), {"status": "denied"})
+        self.old.compare_and_set.assert_called_once()
+
+    def test_boolean_is_not_numeric_readback(self):
+        source = make_typed_request(self.client.read_catalog("lead"), 1)
+        self.old.compare_and_set = Mock(return_value={"status": "applied", "value": True})
+        self.assertEqual(self.client.apply_change("lead", source), {"status": "reopen-required"})
+
     def test_no_reentry_from_native_write(self):
         def callback():
             self.assertEqual(self.swap(), {"status": "busy"})

@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **42** · ◐ Soporte limitado **12** · P Vista previa **26** · △ Experimental **31** · E Ejemplo de referencia **45**
+**Implementación**  ◎ Contrato estable **42** · ◐ Soporte limitado **13** · P Vista previa **26** · △ Experimental **30** · E Ejemplo de referencia **45**
 
 **Planes y carencias**  ◇ Previsto **4** · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
@@ -513,7 +513,7 @@ Project Sync r1 avisa de cambios confirmados a las Tools del mismo proyecto abie
 
 Tool → anfitrión → complemento. El anfitrión carga el complemento, expone los parámetros autorizados y comprueba las solicitudes. Cada fila cubre solo la vía indicada. [Borrador](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **△** Experimental · **E** Ejemplo de referencia
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **◐** Soporte limitado · **△** Experimental · **E** Ejemplo de referencia
 
 **DAW / PLG / EXT**　**T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
 
@@ -522,7 +522,7 @@ Tool → anfitrión → complemento. El anfitrión carga el complemento, expone 
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Lectura de parámetros](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.x lee Parameter Catalog revisión 1 por instancia. Windows x64 cubre números, booleanos, opciones y 16 combinaciones de permisos en Python y TypeScript. |
-| [Cambios de parámetros en vivo](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | Se cambia la ganancia VST3 y CLAP y se verifica lectura, audio y deshacer. CLAP también admite interruptores y opciones en la prueba. |
+| [Cambios de parámetros en vivo](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **◐** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | En Windows x64 se verifican ganancia, audio y deshacer en VST3 y CLAP. Si el valor falta o difiere, se exige reabrir. Python y TypeScript comprueban 240 propuestas. |
 | [Avisos de cambios de parámetros](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | Actualiza el catálogo del dispositivo tras cambios de valor o metadatos CLAP o del título VST3. |
 | [Automatización por bloque](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.x valida propuestas de pasos y rampas lineales en un bloque. Python y TypeScript cubren 900 casos límite en Windows x64. Pruebas VST3 y CLAP con pasos sin conexión. |
 | [Edición de puntos guardados](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | — | SDK 1.x edita puntos numéricos escalonados de dispositivos OSTFP en Source Ticks. En Windows x64 se verificaron bytes idénticos, Project Sync y deshacer en Python y TypeScript. |

@@ -126,6 +126,16 @@ The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the in
 
 [SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#note-window)
 
+## Immediate parameter changes
+
+`checkDraftToolParameterProposal(catalog, request)`
+
+Use a fresh typed catalog to check a proposed gain change. The SDK checks the target, revisions, read and write grants, current value and domain. The host owns confirmation and native dispatch. Existing SDK signatures are unchanged.
+
+For Apply and Undo the synchronous reference adapter must return the exact observed value with `applied`. A missing, mistyped or different value produces `reopen-required`. The write may already have occurred. Reopen and inspect the device before retrying. The reference host does not issue a success receipt or advance the revision in this case. The Python session also closes Project Sync and revokes client handles.
+
+[Run the reference checks](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)
+
 ## Block automation validation
 
 `checkDraftToolParameterProposal(catalog, request, block)`

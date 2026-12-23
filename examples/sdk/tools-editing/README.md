@@ -49,6 +49,16 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 ## Compare the live VST3 and CLAP gain controls
 
+Use a fresh typed catalog to check a proposed gain change. The SDK checks the target, revisions, read and write grants, current value and domain. The host owns confirmation and native dispatch. Existing SDK signatures are unchanged.
+
+For Apply and Undo the synchronous reference adapter must return the exact observed value with `applied`. A missing, mistyped or different value produces `reopen-required`. The write may already have occurred. Reopen and inspect the device before retrying. The reference host does not issue a success receipt or advance the revision in this case. The Python session also closes Project Sync and revokes client handles.
+
+- 日本語 — 適用時とUndo時に、返された値の型と内容を照合します。結果が不明な場合はセッションを開き直し、現在値を確認してから再試行してください。
+- Español — Al aplicar o deshacer se comprueban el tipo y el valor devuelto. Si hay dudas, vuelva a abrir la sesión y consulte el valor antes de reintentar.
+- 简体中文 — 应用和撤销时均检查返回值的类型和内容。结果不确定时，请重新打开会话并读取当前值后再重试。
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation immediate`. The installed packages check three parameter types, all 16 grant combinations and five decisions per combination. The reference tests also inject invalid readback during Apply and Undo.
+
 Build the independent Portable DSP CLAP gain and host test. Set `$ClapHost` and `$ClapGain` to the resulting host executable and gain module. Run the same bridge with both formats:
 
 ```powershell

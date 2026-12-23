@@ -16,7 +16,7 @@ NPM = shutil.which("npm.cmd") or shutil.which("npm")
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-build-isolation", action="store_true")
-    parser.add_argument("--operation", choices=("velocity", "split", "scale", "sync", "catalog", "points", "block", "both", "all"), default="velocity")
+    parser.add_argument("--operation", choices=("velocity", "split", "scale", "sync", "catalog", "points", "block", "immediate", "both", "all"), default="velocity")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="ostf-velocity-") as folder:
         work = Path(folder)
@@ -40,8 +40,20 @@ def main():
                        cwd=work, check=True)
         env = dict(os.environ, OSTF_TEST_INSTALLED_NPM=str(work / "node_modules/ostf-sdk-development"),
                    OSTF_TEST_INSTALLED_PYTHON=str(site), PYTHONPATH="", PYTHONNOUSERSITE="1")
-        suites = {"both": ("velocity", "split"), "all": ("velocity", "split", "scale", "sync", "catalog", "points", "block")}
+        suites = {"both": ("velocity", "split"), "all": ("velocity", "split", "scale", "sync", "catalog", "points", "block", "immediate")}
         for operation in suites.get(args.operation, (args.operation,)):
+            if operation == "immediate":
+                examples = ROOT / "examples/sdk/tools-editing"
+                installed = dict(env, PYTHONPATH=str(site))
+                # The block suite already runs the complete paired proposal tests.
+                if args.operation != "all":
+                    subprocess.run([sys.executable, "-B", examples / "test_typed_parameter_gate.py"],
+                                   cwd=work, env=installed, check=True)
+                subprocess.run([sys.executable, "-B", examples / "test_plugin_parameter.py"],
+                               cwd=work, env=installed, check=True)
+                subprocess.run(["node", "--test", examples / "plugin-parameter.test.mjs"],
+                               cwd=work, env=installed, check=True)
+                continue
             if operation == "block":
                 for name in ("test_typed_parameter_gate.py", "test_timed_offer.py"):
                     subprocess.run([sys.executable, "-B", ROOT / "examples/sdk/tools-editing" / name],

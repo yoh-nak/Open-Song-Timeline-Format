@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **42** · ◐ 有限支持 **12** · P 预览版 **26** · △ 实验阶段 **31** · E 参考示例 **45**
+**实现与提供情况**  ◎ 稳定保证 **42** · ◐ 有限支持 **13** · P 预览版 **26** · △ 实验阶段 **30** · E 参考示例 **45**
 
 **规划与缺口**  ◇ 规划中 **4** · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
@@ -513,7 +513,7 @@ Project Sync r1 将已提交的修改通知打开同一工程的各个 Tool。�
 
 Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查请求。每行仅适用于所列路径。 [草案](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **◐** 有限支持 · **△** 实验阶段 · **E** 参考示例
 
 **DAW / PLG / EXT**　**T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
@@ -522,7 +522,7 @@ Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [读取插件参数](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.x 按实例读取 Parameter Catalog 修订版 1 的名称、范围、单位、选项、当前值和权限。在 Windows x64 上使用 Python 和 TypeScript 验证了 3 种类型和 16 种权限组合。 |
-| [实时修改参数](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | 修改 VST3 和 CLAP 公开增益，核对回读值、音频与撤销。CLAP 另验证开关和选项。 |
+| [实时修改参数](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **◐** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | Windows x64 参照宿主验证了 VST3 和 CLAP 的增益修改、音频及撤销。成功响应缺少值或值不符时须重新打开会话。Python 和 TypeScript 验证了 240 个即时修改提案。 |
 | [参数值与名称变更通知](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | 接收 CLAP 值或元数据变更以及 VST3 名称变更，刷新对应设备目录。 |
 | [音频块内自动化](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | — | SDK 1.x 检查音频块中的阶梯和线性渐变提案。Windows x64 上的 Python 和 TypeScript 验证了 900 个边界用例，VST3 和 CLAP 测试模块验证了离线阶梯控制。 |
 | [增改和删除自动化点](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | — | SDK 1.x 按源时间刻度增改和删除 OSTFP 设备的数值阶梯控制点。在 Windows x64 上验证了 Python 与 TypeScript 输出字节一致、Project Sync 及精确撤销。 |
