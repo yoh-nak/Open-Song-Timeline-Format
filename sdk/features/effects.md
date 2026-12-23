@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [Seek](#seek) · [Stereo compressor](#duck)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [Seek](#seek) · [Stereo compressor](#duck) · [Stereo sample-peak limiter](#peak)
 
 Machine-assisted text.
 
@@ -72,3 +72,12 @@ Duck music under a voice or blend compressed and dry audio.
 | Current support | Usage and evidence |
 |---|---|
 | C99 · rc.5 C ABI 1 · Windows x64 · Planar/LR, DCK1 recall and meter boundaries at 44.1/48 kHz. Optional C11 bridge. Muted WASAPI 48 kHz, 3000 blocks in 609 reads, no overruns. No DAW guarantee. | [C99](../../examples/sdk/effects-host/DUCK.md#en) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv) · [Display CSV](../../examples/sdk/effects-host/duck-display.csv) · [Segment CSV](../../examples/sdk/effects-host/duck-segment.csv) |
+
+<a id="peak"></a>
+## Stereo sample-peak limiter
+
+Limit stereo output after compression with linked gain.
+
+| Current support | Usage and evidence |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz including lookahead. Muted WASAPI 48 kHz, zero lookahead, 3000 packets without overruns. No true-peak or DAW guarantee. | [C99](../../examples/sdk/effects-host/PEAK.md#en) · [CSV](../../examples/sdk/effects-host/peak.csv) |

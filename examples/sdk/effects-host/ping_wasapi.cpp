@@ -7,6 +7,7 @@
 #include "ping_insert.h"
 #include "duck_insert.h"
 #include "duck_display.h"
+#include "peak_insert.h"
 #include <atomic>
 #include <thread>
 #include <algorithm>
@@ -48,6 +49,7 @@ struct Fixture {
     bool planar,packet,bypass_test;
     std::vector<float> left,right,out_l,out_r;
     std::unique_ptr<duck_insert,decltype(&duck_destroy)> duck{nullptr,duck_destroy};
+    std::unique_ptr<peak_insert,decltype(&peak_destroy)> limiter{nullptr,peak_destroy};
     bool snapshot=false;
     uint8_t saved[DUCK_SETTINGS_BYTES]{};
     std::vector<float> key;
@@ -57,13 +59,19 @@ struct Fixture {
     unsigned last_count=0;
     std::unique_ptr<ping_insert,decltype(&ping_destroy)> insert{nullptr,ping_destroy};
 
-    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
+    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false,bool limit_output=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
         source(2*length),expected(2*length),rendered(2*length),
         planar(split),packet(slice),bypass_test(toggle),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
         if (dense_seconds) {
             CHECK(packet);
             automation.resize(capacity);
+        }
+        if (limit_output) {
+            CHECK(ducking);
+            peak_insert* stage=nullptr;
+            CHECK(!peak_create(hz,capacity,0,0,0,0,2,&stage));
+            limiter.reset(stage);
         }
         if (ducking) {
             CHECK(dense_seconds && !toggle);
@@ -82,6 +90,10 @@ struct Fixture {
             if (dense_seconds ? i<length-lag : i<hz+128) {
                 source[2*i]=i==0 ? .5f : (int(i%31)-15)/256.f;
                 source[2*i+1]=(int(i%17)-8)/128.f;
+            }
+            if (limit_output && i<length-lag && i%97==0) {
+                source[2*i]=1.f;
+                source[2*i+1]=-.25f;
             }
             left[i]=source[2*i];
             right[i]=source[2*i+1];
@@ -102,6 +114,18 @@ struct Fixture {
                 const float gain=compress && key[i] ? .75f : 1.f;
                 expected[2*i]=gain*left[i];
                 expected[2*i+1]=gain*right[i];
+                if (limit_output) {
+                    // All non-impulse inputs stay below the ceiling even at 4x.
+                    const float delta=std::min(64u,i%256+1)/32.f;
+                    const float trim=(i/256)%2 ? 4-delta : 2+delta;
+                    if (left[i]>=.5f) {
+                        expected[2*i]=1.f;
+                        expected[2*i+1]=-.25f;
+                    } else {
+                        expected[2*i]*=trim;
+                        expected[2*i+1]*=trim;
+                    }
+                }
                 continue;
             }
             if (toggle) {
@@ -171,6 +195,16 @@ struct Fixture {
                                  : ping_process(insert.get(),dst,n,2*n,local,count);
             if (rc) return false;
         }
+        if (limiter) {
+            for (unsigned at=0;at<n;) {
+                const unsigned frame=pos+at;
+                if (frame%256==0 && peak_set_trim(limiter.get(),(frame/256)%2 ? 2.f : 4.f))
+                    return false;
+                const unsigned width=std::min(n-at,256-frame%256);
+                if (peak_process_lr(limiter.get(),dst+2*at,width,2*width)) return false;
+                at+=width;
+            }
+        }
         if (snapshot && duck_save_settings(duck.get(),saved,sizeof saved)) return false;
         std::copy_n(dst,2*n,rendered.data()+2*pos);
         pos+=n;
@@ -179,6 +213,7 @@ struct Fixture {
     void seek(unsigned target,unsigned capacity) {
         CHECK(target<length && !ping_reset(insert.get()));
         if (duck) CHECK(!duck_reset(duck.get()));
+        if (limiter) CHECK(!peak_reset(limiter.get(),2));
         pos=0;
         std::vector<float> scratch(2*capacity);
         while (pos<target) CHECK(process(scratch.data(),std::min(capacity,target-pos)));
@@ -382,7 +417,7 @@ struct DisplayTest {
     }
 };
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -422,7 +457,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
     const unsigned limit=small ? 64 : capacity;
-    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter);
+    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output);
     Transport transport;
     f.snapshot=save;
     DisplayTest ui;
@@ -559,8 +594,8 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
 }
 int main(int argc,char** argv) try {
     if (argc==1) {
-        for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) {
-            Fixture f(hz,1025,planar,true,2,false,true);
+        for (bool limit_output:{false,true}) for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) {
+            Fixture f(hz,1025,planar,true,2,false,true,false,limit_output);
             float block[2050];
             for (unsigned start:{0u,271u,hz+13,0u}) {
                 f.seek(start,1025);
@@ -586,7 +621,8 @@ int main(int argc,char** argv) try {
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
     const bool display=argc==2 && std::string_view(argv[1])=="--wasapi-duck-display";
     const bool meter=display || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter");
-    const bool duck_lr=meter || save || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-lr");
+    const bool limit_output=argc==2 && std::string_view(argv[1])=="--wasapi-peak";
+    const bool duck_lr=limit_output || meter || save || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-lr");
     const bool interleaved=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense");
     const bool toggle=argc==2 && std::string_view(argv[1])=="--wasapi-bypass";
     const bool ducking=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-duck");
@@ -598,7 +634,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());
