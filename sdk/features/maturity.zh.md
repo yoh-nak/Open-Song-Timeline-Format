@@ -13,18 +13,18 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **30** · ◐ 有限支持 **6** · P 预览版 **26** · △ 实验阶段 **32** · E 参考示例 **36**
+**实现与提供情况**  ◎ 稳定保证 **30** · ◐ 有限支持 **12** · P 预览版 **26** · △ 实验阶段 **40** · E 参考示例 **41**
 
 **规划与缺口**  ◇ 规划中 **4** · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
-**验证与保证限制**  ? 未验证 **13** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [自动降噪与音频输出](#scope-noise-reduction) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
+**验证与保证限制**  ? 未验证 **14** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [按文字生成整首成品音频](#scope-gen-full-song) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [自动降噪与音频输出](#scope-noise-reduction) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
 **职责与范围**  H 宿主负责 **5** · — 范围之外 **3** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## 各目标集成情况
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、起音、音高与速度](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、起音、音高与速度](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 - **DAW · ● 已接入 (6)**　[乐曲与工程读写](#scope-score-io) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [VST3 宿主](#scope-hosts)
 - **DAW · D 开发版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [离线串联 DSP](#scope-serial)
@@ -86,7 +86,7 @@
 
 点击功能名称查看依据。评级仅适用于所列接口和环境。 本文使用机器辅助编写。
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、起音、音高与速度](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、起音、音高与速度](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 <a id="legend"></a>
 ### 符号说明
@@ -213,9 +213,69 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [DAW 播放定位显示](notation.zh.md#playhead)<a id="scope-playback-verification"></a> | **?** | ? | ? | — | ? | 尚无在实际 DAW 中显示对应音符的验证记录。 |
 
 <a id="area-arrangement"></a>
-## 编曲与生成
+## 音乐生成与各声部
 
-[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **△** 实验阶段 · **?** 未验证 · **H** 宿主负责
+离线 SDK 在预设乐谱中提出和弦和音符方案。每个声部以一小节为单位，和弦进行以四小节为单位。示例长度不代表整曲长度上限。
+
+[多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review)
+
+[SDK 测试](../python/tests/test_music_generation.py) · [四小节编曲](#scope-gen-four) · [文字生成整曲](#scope-gen-full-song)
+
+[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持
+
+**DAW / PLG / EXT**　**A** 已有组件 · **?** 未确认 · **—** 不适用
+
+**Tools**　**?** 路径未确认
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [四小节和弦进行](../reference/python/generation.md#generate_harmony)<a id="scope-gen-chords"></a> | **◐** | A | ? | — | ? | 指定调性和四个空小节，按大调、自然小调或和声小调每小节建议一个和弦。 |
+| [终止式与进行变体](../../examples/sdk/offline-harmony.py)<a id="scope-gen-ending"></a> | **◐** | A | ? | — | ? | 可在主和弦结束、停在属和弦或用变格终止。C 大调可用 C–Am–Dm–G 衔接下句。种子从预设进行中选取。 |
+| [单小节旋律](../reference/python/generation.md#generate_melody)<a id="scope-gen-lead"></a> | **◐** | A | ? | — | ? | 指定和弦和音区，在空旋律片段中生成单音。基本型在 4/4 为四个四分音符，在 6/8 为两个附点四分音符。 |
+| [根音与五音低音线](../reference/python/generation.md#generate_bass)<a id="scope-gen-bass"></a> | **◐** | A | ? | — | ? | 指定根音和空低音片段。4/4 示例用一个二分音符和两个四分音符支撑和声，也支持 3/4 和 6/8。 |
+| [底鼓、军鼓与踩镲](../reference/python/generation.md#generate_rhythm)<a id="scope-gen-drums"></a> | **◐** | A | ? | — | ? | 指定鼓组中的三个音色槽，生成一小节鼓点。6/8 测试分两组共八次击打，播放还需要音源。 |
+| [同一小节的三个声部](../reference/python/generation.md#generate_phrase)<a id="scope-gen-phrase"></a> | **◐** | A | ? | — | ? | 基于同一预设小节生成旋律、低音和鼓。6/8 测试有两个旋律音、两个低音和八个鼓点。 |
+
+<a id="area-composition"></a>
+## 多小节编曲与节奏
+
+[符号说明](#legend) · **状&#8288;态**　**△** 实验阶段 · **E** 参考示例
+
+**DAW / PLG / EXT**　**E** 仅示例 · **?** 未确认 · **—** 不适用
+
+**Tools**　**E** 仅参考示例 · **?** 路径未确认
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [两小节乐句](../../examples/sdk/offline-phrase-sequence.py)<a id="scope-gen-two"></a> | **E** | E | ? | — | ? | Python 示例逐小节生成，两个小节均通过检查后才写出。固定使用 3/4、4/4 或 6/8。 |
+| [带和弦的四小节三声部编曲](../../examples/sdk/compose-offline.py)<a id="scope-gen-four"></a> | **E** | E | ? | — | ? | 在 Core 或 OSTFP 中准备四小节片段。3/4 示例生成 4 个和弦、12 个旋律音、8 个低音和 36 次击打。6/8 示例为 4 个和弦、8 个旋律音、8 个低音和 32 次击打。 |
+| [从前奏后生成四小节](../../examples/sdk/composition-mixed-meter.ostf)<a id="scope-gen-intro"></a> | **E** | E | ? | — | ? | 使用 compose-offline.py 从 4/4 前奏后的第 1920 Tick 开始，生成四小节 6/8。若从零开始则跨越拍号变化，程序拒绝生成。 |
+| [段落结构与轨道分配](../../examples/sdk/scoped-generation/README.md#staged)<a id="scope-gen-layout"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged) | 从宿主提供的模板选择段落顺序和轨道角色，再依次生成和声与各声部候选。需预先准备片段。 |
+| [动机重复与变奏](../../examples/sdk/scoped-generation/README.md#motif)<a id="scope-gen-motif"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#motif) | 四小节示例前两小节重复 C–E–G–E，结尾变为 C–G–E–C。低音跟随和弦变化，鼓保持节拍。 |
+| [休止、反拍与时值](../../examples/sdk/scoped-generation/README.md#timed-parts)<a id="scope-gen-gates"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#timed-parts) | 可将第二拍的音推迟半拍并延长至第三拍之后。四小节三声部示例的起音数从 50 减至 43。 |
+| [变拍子与小节内和弦变化](../../examples/sdk/scoped-generation/README.md#group-chords)<a id="scope-gen-groups"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#group-chords) | 在 5/4 转 7/8 的片段中按已有 F–Dm–B♭ 编曲。指定拍组和和弦 ID，仅在拍组边界换和弦。 |
+| [摇摆节奏与鼓过门](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#groove) | 480 PPQ 示例将反拍从第 240 Tick 推迟到第 288 Tick，仅在选定段落的最后一拍加鼓过门。 |
+
+<a id="area-regeneration"></a>
+## 保留原演奏的局部再生成
+
+[符号说明](#legend) · **状&#8288;态**　**△** 实验阶段
+
+**DAW / PLG / EXT**　**E** 仅示例 · **?** 未确认 · **—** 不适用
+
+**Tools**　**E** 仅参考示例
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [保留原音并填补空隙](../../examples/sdk/scoped-generation/README.md#infill)<a id="scope-gen-infill"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#infill) | 保留 6/8 小节中的原有 A 音，比较前后空隙中的两个乐句方案。新音不能与保留音重叠。 |
+| [保留长音重编旋律与低音](../../examples/sdk/scoped-generation/README.md#ensemble-infill)<a id="scope-gen-duet"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#ensemble-infill) | 跨越 5/4 与 7/8 时保留两个声部的 D 音，比较旋律 A 配低音 B 和相反组合。 |
+| [只改写桥段旋律](../../examples/sdk/scoped-generation/README.md#staged-review)<a id="scope-gen-bridge"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | 指定可替换的音符 ID。桥段示例中选定的九个音符全部改变，改写仅限指定片段。 |
+| [固定旋律只重写低音](../../examples/sdk/scoped-generation/README.md#retry-part)<a id="scope-gen-retry"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#retry-part) | 重新打开保存的二声部编曲，保留旋律并比较两个低音方案。可应用其中一个并撤销。 |
+
+<a id="area-generation-review"></a>
+## 生成方案的比较、试听与采纳
+
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证 · **H** 宿主负责
 
 **DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
@@ -223,12 +283,26 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
+| [比较并应用两个编曲方案](../../examples/sdk/scoped-generation/README.md#staged-review)<a id="scope-arrangement"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | Python 与 JavaScript 比较两个三声部方案。50 个音中有 17 个旋律音不同。应用 B 后撤销可恢复原始字节。 |
+| [准备试听生成的乐句](../../examples/sdk/preview-generated-phrase.py)<a id="scope-gen-audition"></a> | **E** | E | ? | — | ? | 将确认的音符转换为独立的试听 DSP 程序。成品音频还需渲染与混音。 |
+| [按文字生成整首成品音频](../../examples/sdk/compose-offline.py)<a id="scope-gen-full-song"></a> | **?** | ? | ? | ? | ? | 四小节示例需要预设乐谱。尚未验证仅凭风格或情绪描述生成带人声和混音的整首录音。 |
+| [调回旧方案比较](../../examples/sdk/scoped-generation/README.md#recall)<a id="scope-gen-recall"></a> | **E** | E | ? | — | ? | 比较只修改低音的版本和随后也修改旋律的版本。保留两轮历史，应用前不改变乐谱。 |
 | [生成候选诊断](../../examples/sdk/generation-validation/README.md#validation.zh)<a id="scope-validation"></a> | **◎** | A | ? | — | ? | Python 和 TypeScript 保证已检查候选的七类诊断顺序、严重程度和证据引用。 |
 | [候选采纳](../../examples/sdk/generation-validation/README.md#validation.zh)<a id="scope-adoption"></a> | **H** | H | H | — | H | 宿主根据诊断结果决定是否采纳候选。 |
-| [编曲生成](score.zh.md#arrangement)<a id="scope-arrangement"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | 参考宿主已验证编曲候选比较、批量应用和撤销。 |
 | [外部 AI 与 DAW 编曲接入](score.zh.md#arrangement)<a id="scope-arrangement-verification"></a> | **?** | ? | ? | — | ? | 未验证外部 AI 实际连接及 DAW 内运行。 |
-| [节奏伴奏生成](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#groove) | 两个参考宿主已验证含 6/8 拍小节的鼓点位置与撤销。 |
 | [伴奏的 DAW 回放与听感](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | ? | 生成的伴奏尚未进行 DAW 回放和听感评估。 |
+
+<a id="area-transport"></a>
+## 播放控制、速度与拍号
+
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **H** 宿主负责
+
+**DAW / PLG / EXT**　**A** 已有组件 · **H** 需实现 · **?** 未确认 · **—** 不适用
+
+**Tools**　**H** 宿主负责 · **?** 路径未确认
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
 | [播放、停止、定位与循环（帧控制）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | ? | Python 计算读取区间、末尾静音和下一位置。不同的块划分得到相同的循环帧顺序。 |
 | [音频设备播放与定位后的状态恢复](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | 宿主驱动音频设备，并在定位后恢复发声、MIDI 与 DSP 状态。 |
 | [Core 速度与拍号图](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◎** | A | ? | — | ? | Python 读取 Core 5.4.0 和 6.0.0 中保存的全部变速与拍号点，保留精确 BPM 与拍组。 |

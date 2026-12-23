@@ -13,18 +13,18 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **30** · ◐ 限定対応 **6** · P プレビュー **26** · △ 実験段階 **32** · E 参照例 **36**
+**実装・提供状況**  ◎ 安定保証 **30** · ◐ 限定対応 **12** · P プレビュー **26** · △ 実験段階 **40** · E 参照例 **41**
 
 **計画・未対応**  ◇ 計画段階 **4** · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
-**検証・保証の制限**  ? 未検証 **13** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
+**検証・保証の制限**  ? 未検証 **14** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [文章から1曲分の完成音源を生成](#scope-gen-full-song) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
 **役割・仕様の境界**  H ホスト担当 **5** · — 対象外 **3** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## 接続先別の結合状況
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 - **DAW · ● 接続 (6)**　[スコア・プロジェクト入出力](#scope-score-io) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [VST3ホスト](#scope-hosts)
 - **DAW · D 開発版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0・部分取込](#scope-musicxml) · [オフライン直列DSP](#scope-serial)
@@ -86,7 +86,7 @@
 
 機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。 機械支援で作成した資料です。
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 <a id="legend"></a>
 ### 記号の凡例
@@ -213,9 +213,69 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [DAWでの音符追跡表示](notation.ja.md#playhead)<a id="scope-playback-verification"></a> | **?** | ? | ? | — | ? | 音符との対応付けを実際のDAW画面で確認した記録はありません。 |
 
 <a id="area-arrangement"></a>
-## 編曲・生成
+## 音楽生成・コードと各パート
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **△** 実験段階 · **?** 未検証 · **H** ホスト担当
+オフラインで、用意したスコアにコードやノートを提案します。各パートは1小節、コード進行は4小節が基本単位です。以下の小節数は実例の規模で、曲全体の長さの上限ではありません。
+
+[複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review)
+
+[SDKの試験条件](../python/tests/test_music_generation.py) · [4小節の編曲例](#scope-gen-four) · [文章からの楽曲生成](#scope-gen-full-song)
+
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応
+
+**DAW / PLG / EXT**　**A** 部品あり · **?** 未確認 · **—** 非該当
+
+**Tools**　**?** 経路未確認
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [4小節のコード進行](../reference/python/generation.md#generate_harmony)<a id="scope-gen-chords"></a> | **◐** | A | ? | — | ? | 調と空き4小節を指定すると、長調・自然短音階・和声的短音階で1小節に1コード、計4つの和音を提案します。 |
+| [終止形と進行の選び分け](../../examples/sdk/offline-harmony.py)<a id="scope-gen-ending"></a> | **◐** | A | ? | — | ? | 主和音で終える、属和音で次へつなぐ、変格終止にする、の3通り。ハ長調の例は C–Am–Dm–G。シードで用意された進行から選びます。 |
+| [1小節のメロディー](../reference/python/generation.md#generate_melody)<a id="scope-gen-lead"></a> | **◐** | A | ? | — | ? | コードと音域を指定し、空の旋律クリップに単音を配置します。基本形は4/4で四分音符4つ、6/8で付点四分音符2つです。 |
+| [ルートと第5音のベース](../reference/python/generation.md#generate_bass)<a id="scope-gen-bass"></a> | **◐** | A | ? | — | ? | ルートと空のベースクリップを指定します。4/4の例は二分音符1つと四分音符2つで、コードの土台を作ります。3/4と6/8にも対応します。 |
+| [キック・スネア・ハイハット](../reference/python/generation.md#generate_rhythm)<a id="scope-gen-drums"></a> | **◐** | A | ? | — | ? | キットの3つの発音先を指定し、1小節のドラムノートを作ります。6/8の試験は2グループで計8打。音を鳴らすには音源が必要です。 |
+| [1小節を3パートで生成](../reference/python/generation.md#generate_phrase)<a id="scope-gen-phrase"></a> | **◐** | A | ? | — | ? | 同じ小節を基に旋律・ベース・ドラムを一緒に提案します。6/8の試験では旋律2音、ベース2音、ドラム8打です。 |
+
+<a id="area-composition"></a>
+## 複数小節の編曲とリズム
+
+[記号の凡例](#legend) · **判&#8288;定**　**△** 実験段階 · **E** 参照例
+
+**DAW / PLG / EXT**　**E** 例のみ · **?** 未確認 · **—** 非該当
+
+**Tools**　**E** 参照例のみ · **?** 経路未確認
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [2小節のフレーズ](../../examples/sdk/offline-phrase-sequence.py)<a id="scope-gen-two"></a> | **E** | E | ? | — | ? | 1小節ずつ生成し、両方の検査が通った場合に2小節分を書き出すPython例です。全体を3/4・4/4・6/8のいずれかに固定します。 |
+| [コード付き4小節の3パート編曲](../../examples/sdk/compose-offline.py)<a id="scope-gen-four"></a> | **E** | E | ? | — | ? | CoreまたはOSTFPに4小節分のクリップを用意します。実行例は3/4で4コード・旋律12音・ベース8音・ドラム36打、6/8で4コード・旋律8音・ベース8音・ドラム32打です。 |
+| [イントロの後から4小節を生成](../../examples/sdk/composition-mixed-meter.ostf)<a id="scope-gen-intro"></a> | **E** | E | ? | — | ? | compose-offline.pyで4/4のイントロ後、1920 Tickから6/8の4小節を生成できました。先頭から指定すると拍子の変更をまたぐため拒否されます。 |
+| [曲の構成とパートの割り当て](../../examples/sdk/scoped-generation/README.md#staged)<a id="scope-gen-layout"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged) | ホストが用意した構成案からセクションの並びと各トラックの役割を選び、コード進行、各パートの順に候補を作ります。 |
+| [モチーフの反復と変奏](../../examples/sdk/scoped-generation/README.md#motif)<a id="scope-gen-motif"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#motif) | 4小節の例では最初の2小節で「ド・ミ・ソ・ミ」を反復し、最後は「ド・ソ・ミ・ド」に変奏。ベースはコード変更に追従し、ドラムは拍を保ちます。 |
+| [休符・裏拍・音の長さ](../../examples/sdk/scoped-generation/README.md#timed-parts)<a id="scope-gen-gates"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#timed-parts) | 2拍目の音を半拍遅らせて3拍目を越えて伸ばすなど、リズムを指定できます。4小節・3パートの例では発音数が50から43に減りました。 |
+| [変拍子と小節途中のコード変更](../../examples/sdk/scoped-generation/README.md#group-chords)<a id="scope-gen-groups"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#group-chords) | 5/4から7/8に移る区間で既存のF–Dm–B♭に合わせて編曲。拍のまとまりとコードIDを指定し、まとまりの境界でコードを切り替えます。 |
+| [スウィングとドラムフィル](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#groove) | 480 PPQの例では裏拍を240から288 Tickに遅らせます。選んだセクションの最終拍だけにフィルを入れます。 |
+
+<a id="area-regeneration"></a>
+## 既存の演奏を残した部分再生成
+
+[記号の凡例](#legend) · **判&#8288;定**　**△** 実験段階
+
+**DAW / PLG / EXT**　**E** 例のみ · **?** 未確認 · **—** 非該当
+
+**Tools**　**E** 参照例のみ
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [既存の音を残した穴埋め](../../examples/sdk/scoped-generation/README.md#infill)<a id="scope-gen-infill"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#infill) | 6/8の1小節で元の「ラ」を残し、前後の空き時間に入る2案を比較します。残す音と重なるノートは追加しません。 |
+| [持続音を保った旋律とベースの再生成](../../examples/sdk/scoped-generation/README.md#ensemble-infill)<a id="scope-gen-duet"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#ensemble-infill) | 5/4から7/8をまたぐ両声部の「レ」を保ち、旋律A＋ベースBと旋律B＋ベースAを比較します。 |
+| [ブリッジの旋律だけを変更](../../examples/sdk/scoped-generation/README.md#staged-review)<a id="scope-gen-bridge"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | 置き換えるノートIDを指定します。ブリッジだけを作り直した例では対象9音すべてが変わりました。 |
+| [旋律を固定してベースだけ再生成](../../examples/sdk/scoped-generation/README.md#retry-part)<a id="scope-gen-retry"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#retry-part) | 保存した二声の編曲を開き直し、旋律を残してベースの2案を比較します。片方だけを適用し、Undoで戻せます。 |
+
+<a id="area-generation-review"></a>
+## 生成案の比較・試聴・採用
+
+[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **△** 実験段階 · **E** 参照例 · **?** 未検証 · **H** ホスト担当
 
 **DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **H** 要実装 · **?** 未確認 · **—** 非該当
 
@@ -223,12 +283,26 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
+| [編曲2案の比較と一括適用](../../examples/sdk/scoped-generation/README.md#staged-review)<a id="scope-arrangement"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | PythonとJavaScriptで3パートの2案を比較。50音中、旋律17音に違いがありました。B案の一括適用後にUndoで原本のバイト列を復元しました。 |
+| [生成したフレーズの試聴準備](../../examples/sdk/preview-generated-phrase.py)<a id="scope-gen-audition"></a> | **E** | E | ? | — | ? | 確認したノートを試聴用のDSPプログラムに変換します。完成音声を得るには、音源によるレンダリングやミックスが別途必要です。 |
+| [文章から1曲分の完成音源を生成](../../examples/sdk/compose-offline.py)<a id="scope-gen-full-song"></a> | **?** | ? | ? | ? | ? | 4小節の例は準備済みのスコアを使います。ジャンルや雰囲気を文章で指定するだけで、歌声やミックスを含む1曲分の完成音源を作る経路は未確認です。 |
+| [以前の編曲案を呼び戻して比較](../../examples/sdk/scoped-generation/README.md#recall)<a id="scope-gen-recall"></a> | **E** | E | ? | — | ? | ベースだけを変更した案と、その後に旋律も変更した案を再比較します。両方の履歴を保持し、適用するまでスコアは変わりません。 |
 | [生成候補の診断](../../examples/sdk/generation-validation/README.md#validation.ja)<a id="scope-validation"></a> | **◎** | A | ? | — | ? | Python・TypeScriptで検査済み候補の7種類の診断について、順序・重大度・証拠の参照先を保証します。 |
 | [生成候補の採用判断](../../examples/sdk/generation-validation/README.md#validation.ja)<a id="scope-adoption"></a> | **H** | H | H | — | H | 診断結果を基に候補を採用するかはホストが決めます。 |
-| [編曲生成](score.ja.md#arrangement)<a id="scope-arrangement"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | 参照ホストで編曲候補の比較、一括適用、Undoを確認しました。 |
 | [外部AI・実DAWへの編曲接続](score.ja.md#arrangement)<a id="scope-arrangement-verification"></a> | **?** | ? | ? | — | ? | 外部AIへの実接続と実際のDAW内での動作は未検証です。 |
-| [リズム伴奏生成](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#groove) | 両参照ホストで6/8拍子の小節を含むドラムの発音位置とUndoを確認。 |
 | [伴奏のDAW再生・聴感評価](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | ? | 生成した伴奏の実DAWでの再生や聴感は未評価です。 |
+
+<a id="area-transport"></a>
+## 再生制御・テンポ・拍子
+
+[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **H** ホスト担当
+
+**DAW / PLG / EXT**　**A** 部品あり · **H** 要実装 · **?** 未確認 · **—** 非該当
+
+**Tools**　**H** ホスト担当 · **?** 経路未確認
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
 | [再生・停止・シーク・ループ（フレーム制御）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | ? | Pythonで読み出し区間、末尾の無音、次の位置を計算。ブロックの分け方を変えても同じフレーム順でループします。 |
 | [音声デバイスの再生とシーク時の状態復元](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | ホストが音声デバイスを駆動し、シーク時の発音、MIDI、DSPの状態を復元します。 |
 | [Coreのテンポ・拍子マップ](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◎** | A | ? | — | ? | PythonでCore 5.4.0・6.0.0の保存済み全テンポ点と全拍子点を参照。BPMの十進値と拍のグループを保持します。 |

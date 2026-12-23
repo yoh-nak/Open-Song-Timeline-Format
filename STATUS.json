@@ -1800,6 +1800,13 @@
     "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
     "next": "Update the matching destination with a linked trace when a host or physical device is tested."
   },
+  "sdkMusicGenerationMaturity": {
+    "branch": "develop",
+    "verifiedSource": "9d674ca7ed93dc88351cecd41357038a5ea86f81",
+    "scope": "sdk/features/maturity.json separates generation by part, arrangement, regeneration, review and playback. SDK 1.1.27 reference examples.",
+    "checks": "32 sdk/python/tests/test_music_generation.py tests passed. examples/sdk/compose-offline.py on four bars in 3/4 and 6/8 gave 4 chords each and lead/bass/drums 12/8/36 and 8/8/32. Mixed meter rejected at tick 0 and passed at 1920. No external model, DAW or listening test.",
+    "next": "Verify independent host playback and listening quality before changing the review ratings."
+  },
   "sdkAudioAnalysisMaturity": {
     "branch": "develop",
     "verifiedSource": "de9f85311746fb658cf7953c7f4b4640cd61bcf0",
