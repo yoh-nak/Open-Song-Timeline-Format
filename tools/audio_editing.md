@@ -499,3 +499,59 @@ Windows x64 · Python 3.12.14 + Node 24.22.3 · VocalSet mono PCM16 44100 Hz · 
 - EN　One central 2208-frame window per span gave mean/max absolute errors of 0.484/0.961 cents against the original. The 440-frame middle region was deliberately too short for detection. Synthetic audio verified noise and silence preservation and order independence. Boundary diagrams still apply to the unchanged renderer. No DAW or listening test.
 - ES　Una ventana central de 2208 fotogramas por tramo dio errores absolutos medio y máximo de 0,484 y 0,961 cents. Los 440 fotogramas intermedios eran demasiado breves por diseño. Con audio sintético se comprobaron la conservación del ruido y silencio y la independencia del orden. Sin DAW ni escucha.
 - ZH　各段中央 2208 帧测量的绝对误差平均为 0.484 音分，最大 0.961 音分。中间 440 帧故意短于检测窗。合成音验证了噪声与静音保留及顺序无关性。未验证实际 DAW 或听感。
+
+<a id="pitch-history"></a>
+## Undo and redo · 取り消しとやり直し · Deshacer y rehacer · 撤销与重做
+
+[Offline CLI](pitch_history.py) · [Test](test_pitch_history.py) · [Prepare f2](#batch-span) · [Handoff](#handoff)
+
+```text
+python -B tools/pitch_history.py start SOURCE.wav EDIT.json HANDOFF_SHA256 NEW_FOLDER
+python -B tools/pitch_history.py edit SOURCE.wav HISTORY.json HISTORY_SHA256 NEW_FOLDER --plan PLAN.json
+python -B tools/pitch_history.py {reopen,undo,redo} SOURCE.wav HISTORY.json HISTORY_SHA256 NEW_FOLDER
+python -B tools/test_pitch_history.py takes --node node
+```
+
+```python
+# Continue the f2 batch example using its original "before" preview and edits.json.
+history = "tools/pitch_history.py"
+start = run(history, "start", source, "before/edit.json", old["handoffSha256"], "v0")
+edit = run(history, "edit", source, "v0/history.json", start["historySha256"],
+           "v1", "--plan", "edits.json")
+back = run(history, "undo", source, "v1/history.json", edit["historySha256"], "back")
+again = run(history, "redo", source, "back/history.json", back["historySha256"], "again")
+assert back["receipt"] == start["receipt"] and again == edit
+assert Path("again/preview.wav").read_bytes() == Path("both.wav").read_bytes()
+# After review, apply the selected version using its handoff digest.
+assert run(handoff, "apply", source, "again/edit.json", again["handoffSha256"],
+           "selected.wav") == again["receipt"]
+```
+
+| f2 · 44100 Hz | cursor | undoCount | redoCount | WAV SHA-256 prefix |
+|---|---:|---:|---:|---|
+| start | 0 | 0 | 0 | c772c1e0a2f4 |
+| edit (2 spans) | 1 | 1 | 0 | 672a959c8e3d |
+| undo | 0 | 0 | 1 | c772c1e0a2f4 |
+| redo | 1 | 1 | 0 | 672a959c8e3d |
+
+- JA　開始時のプレビューを第0版とし、1回の一括編集で1版進みます。各操作は新しいフォルダに history.json、選択中の edit.json、試聴用 preview.wav を出力します。元WAVと履歴を移動しても、別途保管した historySha256 で開き直せます。適用には選択版の handoffSha256 を使います。取り消し後に編集すると新しい履歴のやり直し候補は消えます。以前のフォルダから元の分岐を再開できます。
+- EN　Version zero is the starting preview. Each batch adds one version. Every action creates a new folder with history.json, the current edit.json and preview.wav. Relocate the original WAV and history together or separately. Keep historySha256 independently for reopening and use handoffSha256 for application. Editing after undo drops redo entries from the new history only. Keep the prior folder to revisit that branch.
+- ES　La vista previa inicial es la versión cero. Cada lote añade una versión. Cada acción crea una carpeta con history.json, edit.json y preview.wav. Para reabrir tras mover el WAV y el historial, conserve historySha256 por separado. Aplique con handoffSha256. Editar después de deshacer elimina las opciones de rehacer solo en la nueva rama. La carpeta anterior conserva la otra rama.
+- ZH　初始预览为第零版，每次批量编辑新增一版。每步在新目录中生成 history.json、当前 edit.json 和 preview.wav。移动原始 WAV 与历史文件后，用单独保存的 historySha256 重新打开。应用时使用 handoffSha256。撤销后再编辑只清除新分支的重做记录，原目录仍可恢复旧分支。
+
+| pitch-history/1 | Contract |
+|---|---|
+| versions, cursor | Exact handoff strings for one analysis, zero-based cursor. No WAVs or host paths in the history. |
+| history-full, history-too-large | 16 versions including the starting edit, 1 MiB total JSON. No silent eviction. |
+| nothing-to-undo, nothing-to-redo | Stop at either end. No new folder. |
+| untrusted-record, stale-analysis, stale-version | Reject digest or source mismatches. Node verifies the selected render from the original. |
+| unchanged-curve | Identical curve data does not consume a version. |
+
+JA　解析を変えた場合は新しい履歴を開始します。　EN　Start a new history when analysis changes.　ES　Inicie otro historial si cambia el análisis.　ZH　分析变更后请新建历史。
+
+Windows x64 · Python 3.12.14 + Node 24.22.3 · 4 VocalSet takes · 4/4 undo and 4/4 redo WAVs and edit records exact after relocation · two-version history sizes 11178–11246 bytes.
+
+- JA　合成音で分岐、履歴上限、古い照合値、原音変更、無声音と無音の保持を確認しました。既存のレンダー処理と境界図はそのままです。実DAW・聴感・他OSは未検証です。
+- EN　Controlled audio covered branching, version limit, stale digest, changed source and preserved noise and silence. Renderer and boundary figures are unchanged. No DAW, listening or cross-OS checks.
+- ES　Se probaron ramas, límite de versiones, resumen obsoleto, fuente modificada y conservación de ruido y silencio con audio sintético. Sin DAW, escucha ni pruebas entre sistemas.
+- ZH　合成音验证了分支、版本上限、过期摘要、原音变更及噪声与静音保留。未验证实际 DAW、听感或跨系统兼容性。
