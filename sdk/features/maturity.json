@@ -1685,19 +1685,19 @@
     "target": "analysis{lang}.md#analysis",
     "en": [
       "Onset analysis",
-      "Offline mono onsets and synthetic pitch tests. Device and LLM calls to host DSP with results planned only. [External analysis plan](../../examples/sdk/audio-analysis/external-analysis.md)"
+      "Offline mono onsets and noise correlation tests. Host DSP calls from devices and LLMs planned only. [External analysis plan](../../examples/sdk/audio-analysis/external-analysis.md)"
     ],
     "ja": [
       "発音時刻の解析",
-      "モノラルのオフライン発音解析と合成音の音高検証。外部機器やLLMがホスト経由で解析DSPを呼び出し、結果を受け取る機能は計画段階。 [外部解析の設計案](../../examples/sdk/audio-analysis/external-analysis.md)"
+      "オフライン発音解析と相関雑音下の音高試験。機器やLLMからホスト経由で解析DSPを呼び出し、結果を受け取る機能は計画段階。 [外部解析の設計案](../../examples/sdk/audio-analysis/external-analysis.md)"
     ],
     "es": [
       "Análisis de ataques",
-      "Ataques mono sin conexión y tono sintético. Se prevén llamadas al DSP con resultados para dispositivos y LLM. [Plan de análisis externo](../../examples/sdk/audio-analysis/external-analysis.md)"
+      "Ataques mono y ruido correlacionado. Llamadas de dispositivos y LLM al DSP previstas. [Plan de análisis externo](../../examples/sdk/audio-analysis/external-analysis.md)"
     ],
     "zh": [
       "起音分析",
-      "离线单声道起音分析与合成音音高测试。外部设备和LLM通过宿主调用分析DSP并获取结果的功能尚在规划中。 [外部分析计划](../../examples/sdk/audio-analysis/external-analysis.md)"
+      "离线起音分析与相关噪声下的音高测试。设备和LLM通过宿主调用分析DSP并获取结果的功能尚在规划中。 [外部分析计划](../../examples/sdk/audio-analysis/external-analysis.md)"
     ]
   },
   "stems": {
