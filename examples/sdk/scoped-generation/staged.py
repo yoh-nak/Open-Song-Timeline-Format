@@ -17,8 +17,9 @@ OP = "example.org/staged-arrangement-v1"
 TIMED = "example.org/staged-arrangement-v2"
 DRUM_GRID = "example.org/staged-arrangement-v3"
 INFILL = "example.org/staged-arrangement-v4"
+MULTI_INFILL = "example.org/staged-arrangement-v5"
 CAPS = dict(revisions=[1], operations=[dict(operation=op, target="core-selection",
-                                         requiredHostFeatures=["edit-transaction"]) for op in (OP, TIMED, DRUM_GRID, INFILL)])
+                                         requiredHostFeatures=["edit-transaction"]) for op in (OP, TIMED, DRUM_GRID, INFILL, MULTI_INFILL)])
 LOCAL = {"id": "local", "version": "1", "sdk": "1.1.27"}
 
 
@@ -181,9 +182,11 @@ class Arrangement:
             request["material"]["clips"] = [c for c in track["clips"]
                                             if c["id"] in {binding["clips"][str(at)] for at, _, _ in self._bars}]
             if "keepNoteIds" in binding:
-                require(stage in ("melody", "bass") and len(self._bars) == 1 and "gates" in settings
-                        and self._q["harmony"] == "reuse", "infill requires one timed pitched bar")
+                require(stage in ("melody", "bass") and "gates" in settings
+                        and self._q["harmony"] == "reuse", "infill requires timed pitched bars")
                 clip = single(request["material"]["clips"], "infill clip")
+                require(all(binding["clips"][str(a)] == clip["id"] for a, _, _ in self._bars),
+                        "one shared infill clip required")
                 require(clip["id"] not in self._q["replace"], "conflicting replacement")
                 retained(clip, binding["keepNoteIds"])
             request["windows"] = []
@@ -200,7 +203,7 @@ class Arrangement:
             timed_windows(settings, request["windows"], request["upstream"]["harmony"], stage)
             op = DRUM_GRID if "drumGrid" in settings else TIMED
             if "keepNoteIds" in binding:
-                op = INFILL
+                op = INFILL if len(self._bars) == 1 else MULTI_INFILL
         return encode_draft_tool_proposal_request(self._host, CAPS, "core-selection",
                                                   ["edit-transaction"], op, encode(request))
 
@@ -213,23 +216,22 @@ class Arrangement:
         windows = [(a,b,p,grid_for(chords,a,b,p,role)[0]) for a,b,p in self._bars]
         groove = dict(swing=swing, fill=fill)
         gates = plan(role, windows, self._q["meters"], layout["sections"], chords, seed, groove)
-        if role != "rhythm" and len(windows) == 1:
-            at, stop, _, spans = windows[0]
-            binding = layout["roles"][role]
+        binding = layout["roles"][role]
+        if role != "rhythm" and (len(windows) == 1 or "keepNoteIds" in binding):
             track = single((t for t in self._score["tracks"] if t["id"] == binding["track"]), "track")
-            left, right = free_window(track, binding["clips"][str(at)], at, stop)
             occupied = []
             if "keepNoteIds" in binding:
-                clip = single((c for c in track["clips"] if c["id"] == binding["clips"][str(at)]), "clip")
+                target = binding["clips"][str(windows[0][0])]
+                clip = single((c for c in track["clips"] if c["id"] == target), "clip")
                 occupied = retained(clip, binding["keepNoteIds"])
-            row = gates[str(at)]
-            for i, ((offset, _), (delay, length)) in enumerate(zip(spans, row, strict=True)):
-                start = at + offset + delay
-                onset = max(start, left)
-                release = min(start + length, right)
-                onset, release = fit_gap(onset, release, occupied)
-                row[i] = [onset-at-offset, release-onset] if onset < release else None
-            require(any(row), "no playable attacks in available gaps")
+            for at, stop, _, spans in windows:
+                left, right = free_window(track, binding["clips"][str(at)], at, stop)
+                row = gates[str(at)]
+                for i, ((offset, _), (delay, length)) in enumerate(zip(spans, row, strict=True)):
+                    start = at + offset + delay
+                    onset, release = fit_gap(max(start, left), min(start + length, right), occupied)
+                    row[i] = [onset-at-offset, release-onset] if onset < release else None
+            require(any(any(row) for row in gates.values()), "no playable attacks in available gaps")
         settings = dict(seed=seed, gates=gates)
         if role == "rhythm":
             settings["drumGrid"] = groove
@@ -420,8 +422,14 @@ class Arrangement:
             rows = record["payload"]
             request = record["request"]["input"]
             timing = (timed_windows(request["settings"], request["windows"], chords, role)
-                      if record["request"]["operation"] in (TIMED, DRUM_GRID, INFILL) else [None]*len(self._bars))
+                      if record["request"]["operation"] in (TIMED, DRUM_GRID, INFILL, MULTI_INFILL) else [None]*len(self._bars))
             require(isinstance(rows, list) and len(rows) == len(self._bars), "part length")
+            infill = record["request"]["operation"] in (INFILL, MULTI_INFILL)
+            if infill:
+                # Compare with the original snapshot once, before appending any bar.
+                original = single(request["material"]["clips"], "infill clip")
+                busy = retained(original, binding["keepNoteIds"])
+                require(any(any(g) for g in timing), "no playable attacks")
             for row, (at, stop, grid), gates in zip(rows, self._bars, timing, strict=True):
                 spans, roots = grid_for(chords, at, stop, grid, role)
                 if record["request"]["operation"] == DRUM_GRID:
@@ -436,10 +444,8 @@ class Arrangement:
                                    "unknown track")
                 clip_id = binding["clips"][str(at)]
                 ci, clip = single(((i,c) for i,c in enumerate(track["clips"]) if c["id"] == clip_id), "unknown clip")
-                infill = record["request"]["operation"] == INFILL
                 if infill:
-                    busy = retained(clip, binding["keepNoteIds"])
-                    require(any(gates) and all(not g or all(at+g[0]+g[1] <= a or at+g[0] >= b for a,b in busy)
+                    require(all(not g or all(at+g[0]+g[1] <= a or at+g[0] >= b for a,b in busy)
                                                for g in gates), "gate overlaps retained note")
                 elif clip["notes"]:
                     expected = replacements.pop(clip_id, None)
@@ -459,7 +465,10 @@ class Arrangement:
                     req = cls(*args, (60 if role == "melody" else 36) + roots[0], row["velocity"])
                 work, _ = grouped_part(work, json.loads(work), req, role, stop, spans, roots,
                                        None, LIMIT, indices=row["indices"], gates=gates,
-                                       infill=infill, reserve_edges=role != "rhythm" and gates is not None and len(self._bars) == 1)
+                                       infill=infill, reserve_edges=infill or (
+                                           role != "rhythm" and gates is not None and len(self._bars) == 1))
+                if infill and not any(gates):
+                    continue
                 changes.append(dict(role=role, track=track["id"], clip=clip_id, start=at, end=stop))
         require(not replacements, "unused replacement permissions")
         return dict(score=work, resultSha256=digest(work), revision=revision, baseSha256=q["sha256"],

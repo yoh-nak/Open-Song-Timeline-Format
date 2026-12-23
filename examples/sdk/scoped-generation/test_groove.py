@@ -7,6 +7,8 @@ import subprocess
 import unittest
 
 from inset_demo import example as inset, held_inputs, infill_inputs, inputs as inset_inputs
+from multi_infill import example as multi, material
+from staged import MULTI_INFILL
 from groove import subdivision
 from groove_demo import example
 from scoped import encode, sdk
@@ -191,6 +193,46 @@ class GrooveTests(unittest.TestCase):
             self.assertEqual(len(notes),2)
             self.assertEqual(clip["start"]+notes[1]["start"],4080)
 
+    def test_multi_infill(self):
+        for full in (False, True):
+            case = multi(full)
+            source, q, session, results = case
+            self.assertEqual(results, multi(full)[-1])
+            for name, result in results.items():
+                score = json.loads(result["score"])
+                notes = score["tracks"][0]["clips"][0]["notes"]
+                fresh = notes[1:]
+                expected = [(4560,180), (4800,420) if name == "a" else (5040,210), (5280,630)]
+                if not full:
+                    expected = [(1920,1260), (3360,720)] + expected
+                self.assertEqual([(1920+n["start"],n["duration"]) for n in fresh], expected)
+                self.assertEqual([c["start"] for c in result["changes"]], [4320] if full else [1920,4320])
+                del notes[1:]
+                self.assertEqual(score, json.loads(source))
+                item = session.candidate(result["selected"]["melody"])
+                self.assertEqual(item["request"]["operation"], MULTI_INFILL)
+            self.check_receiver(case, infill=True)
+            settings = item["request"]["input"]["settings"]
+            settings["gates"]["4320"][0][0] -= 1
+            session.choose(session.offer("melody",settings)["id"])
+            with self.assertRaisesRegex(ValueError,"overlaps retained"):
+                session.preflight(source,q["revision"],USE)
+
+    def test_multi_infill_scope(self):
+        for invalid in ("legacy", "split"):
+            source, q = material()
+            host = CAPS
+            if invalid == "legacy":
+                host = dict(revisions=[1],operations=[o for o in CAPS["operations"]
+                                                      if o["operation"] != MULTI_INFILL])
+            else:
+                q["template"]["layouts"][0]["roles"]["melody"]["clips"]["4320"] = "missing"
+            session = Arrangement(source,q,host)
+            select(session,"structure")
+            select(session,"harmony")
+            with self.assertRaises(sdk.SdkError if invalid == "legacy" else ValueError):
+                session.offer_groove("melody",1)
+
     def test_infill_contract(self):
         self.assertEqual(fit_gap(0, 100, [(20,40),(30,80)]), (0,20))
         self.assertEqual(fit_gap(0, 100, [(10,20),(30,40)]), (40,100))
@@ -267,7 +309,9 @@ class GrooveTests(unittest.TestCase):
             role = "melody" if held or infill else "rhythm"
             item = json.loads(records[choices[right][role]])
             request = item["request"]["input"]
-            if infill:
+            if infill and "4320" in request["settings"]["gates"]:
+                request["settings"]["gates"]["4320"][0][0] -= 1
+            elif infill:
                 request["settings"]["gates"]["3360"][0][1] += 1
             elif held:
                 request["settings"]["gates"]["3360"][1][1] += 1

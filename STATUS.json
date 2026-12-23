@@ -1,4 +1,13 @@
 {
+  "stagedMultiBarInfill": {
+    "branch": "develop",
+    "verifiedCommit": "9e204efb07977ce92b30542433d2a9af4845b3a4",
+    "source": "examples/sdk/scoped-generation/{staged.py,staged-review.mjs,multi_infill.py,test_groove.py}",
+    "scope": "SDK 1.1.27 reference hosts. Tools revision 1 staged-arrangement-v5 for timed pitched bars sharing one clip and original keepNoteIds with reused harmony. Single-bar v4 unchanged.",
+    "verified": "Windows CPython 3.12.14, Node 24.19.0. TypeScript build, 53 scoped generation tests on f80f63c86 plus changes, 4 catalog editions. D held [4080,4560) across 5/4 to 7/8 under Dm [3360,5280). Full first bar omitted from changes, one-tick collision rejected, compare, apply and byte-exact Undo.",
+    "limits": "Two-bar melody measured. One shared clip per retained role, up to 32 complete bars. No live provider, DAW, audio or standalone package.",
+    "next": "Check multi-bar bass and melody together. Run python examples/sdk/scoped-generation/multi_infill.py with sdk/python/src on PYTHONPATH."
+  },
   "embeddedCompressorRecall": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "b0a6fedfa9d8f6a2f5ce2468772c88563ec6a92e",
