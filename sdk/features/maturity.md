@@ -13,23 +13,23 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **20** · ◐ Limited support **5** · P Preview **18** · △ Experimental **20** · E Reference example **16**
+**Implementation**  ◎ Stable contract **20** · ◐ Limited support **11** · P Preview **18** · △ Experimental **28** · E Reference example **25**
 
 **Plans and gaps**  ◇ Planned **2** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
-**Evidence and guarantees**  ? Unverified **11** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
+**Evidence and guarantees**  ? Unverified **12** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
 **Responsibility and scope**  H Host responsibility **4** · — Out of scope **3** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## Integration readiness
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools and hosts](#area-tools) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
-- **DAW · ● Wired (3)**　[Score and project I/O](#scope-score-io) · [Tools discovery and execution](#scope-tools-runtime) · [VST3 host](#scope-hosts)
+- **DAW · ● Wired (6)**　[Score and project I/O](#scope-score-io) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [VST3 host](#scope-hosts)
 - **DAW · D Dev build (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · import](#scope-musicxml) · [Offline serial DSP](#scope-serial)
 - **DAW · ✓ Tested (4)**　[Sine synthesizer](#scope-sine) · [Portable DSP block processing](#scope-dsp) · [Filters and EQ](#scope-filters) · [Dynamics](#scope-dynamics)
-- **Plug-in · T Test host (5)**　[OSTF Synth · CLAP instrument](#scope-instrument-clap) · [Tools discovery and execution](#scope-tools-runtime) · [VST3 host](#scope-hosts) · [CLAP host](#scope-clap) · [AUv3 host](#scope-au)
+- **Plug-in · T Test host (24)**　[OSTF Synth · CLAP instrument](#scope-instrument-clap) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [Apply, save and undo score changes](#scope-tool-save) · [Project Sync · change notifications](#scope-sync-view) · [Read permissions and background refresh](#scope-sync-grants) · [Undo and delayed notifications](#scope-sync-undo) · [Read plug-in parameters](#scope-param-list) · [Live parameter changes](#scope-param-write) · [Parameter change notifications](#scope-param-notify) · [Block automation](#scope-param-block) · [Saved automation points](#scope-param-points) · [Independent plug-in instances](#scope-param-pair) · [Save and restore plug-in state](#scope-param-state) · [Inspect and reorder effects](#scope-chain-order) · [Insert an effect](#scope-chain-add) · [Remove an effect](#scope-chain-remove) · [Replace and recover effects](#scope-chain-replace) · [External app control](#scope-tools-client) · [VST3 host](#scope-hosts) · [CLAP host](#scope-clap) · [AUv3 host](#scope-au)
 - **Plug-in · ✓ Tested (4)**　[Sine synthesizer](#scope-sine) · [Portable DSP block processing](#scope-dsp) · [Filters and EQ](#scope-filters) · [Dynamics](#scope-dynamics)
 - **External device · ◇ Planned (8)**　[DAWproject note exchange](#scope-exchange-dawproject) · [MusicXML interchange](#scope-musicxml-roundtrip) · [MusicXML 4.0 · import](#scope-musicxml) · [MusicXML 4.0 · Python CLI export](#scope-xml-export) · [Vocal project exchange · SVP](#scope-exchange-svp) · [Vocal project exchange · VSQX](#scope-exchange-vsqx) · [Vocal project exchange · VPR](#scope-exchange-vpr) · [Vocal project exchange · USTX](#scope-exchange-ustx)
 - **External device · O OS output (8)**　[Keys · block synthesis](#scope-keys) · [Keys · real-time deadlines](#scope-keys-deadline) · [Portable DSP · C ABI](#scope-native-dsp) · [DSP · real-time playback](#scope-dsp-realtime) · [Portable DSP block processing](#scope-dsp) · [Dynamics](#scope-dynamics) · [Stereo delay](#scope-delay) · [Loudness and spectrum](#scope-meters)
@@ -86,7 +86,7 @@ Counts cover the selected tasks only. They measure neither development effort no
 
 Follow each feature link for evidence. The rating covers only the stated interface and environment. Machine-assisted text.
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools and hosts](#area-tools) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 <a id="legend"></a>
 ### Symbol key
@@ -110,7 +110,9 @@ Linked symbols open the supporting evidence.
 
 [◇ Device and LLM conversion requests via a host · planned only](../../examples/sdk/external-conversion.md#plan)
 
-[Symbol key](#legend) · **◎** Stable contract · **◐** Limited support · **△** Experimental · **×** Unsupported · **?** Unverified · **—** Out of scope
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **◐** Limited support · **△** Experimental · **×** Unsupported · **?** Unverified · **—** Out of scope
+
+**DAW / PLG / EXT**　**D** Dev build · **F** File only · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
@@ -129,7 +131,9 @@ Linked symbols open the supporting evidence.
 <a id="area-files"></a>
 ## Scores and projects
 
-[Symbol key](#legend) · **◎** Stable contract · **?** Unverified · **!** No guarantee · **H** Host responsibility · **—** Out of scope
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **?** Unverified · **!** No guarantee · **H** Host responsibility · **—** Out of scope
+
+**DAW / PLG / EXT**　**●** Wired · **D** Dev build · **A** Component · **H** Host work · **?** Unknown · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
@@ -153,7 +157,9 @@ Linked symbols open the supporting evidence.
 <a id="area-notation"></a>
 ## Notation and editing
 
-[Symbol key](#legend) · **◎** Stable contract · **P** Preview · **△** Experimental · **E** Reference example · **?** Unverified
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **△** Experimental · **E** Reference example · **?** Unverified
+
+**DAW / PLG / EXT**　**A** Component · **E** Example only · **?** Unknown · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
@@ -175,7 +181,9 @@ Linked symbols open the supporting evidence.
 <a id="area-arrangement"></a>
 ## Arrangement
 
-[Symbol key](#legend) · **◎** Stable contract · **△** Experimental · **?** Unverified · **H** Host responsibility
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **△** Experimental · **?** Unverified · **H** Host responsibility
+
+**DAW / PLG / EXT**　**A** Component · **E** Example only · **H** Host work · **?** Unknown · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
@@ -189,7 +197,9 @@ Linked symbols open the supporting evidence.
 <a id="area-sound"></a>
 ## Instruments and DSP
 
-[Symbol key](#legend) · **◎** Stable contract · **P** Preview · **?** Unverified · **!** No guarantee
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **?** Unverified · **!** No guarantee
+
+**DAW / PLG / EXT**　**✓** Tested · **D** Dev build · **T** Test host · **O** OS output · **A** Component · **H** Host work · **?** Unknown · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
@@ -211,7 +221,9 @@ Linked symbols open the supporting evidence.
 <a id="area-pitch"></a>
 ## Pitch and audio editing
 
-[Symbol key](#legend) · **P** Preview · **△** Experimental · **◇** Planned · **?** Unverified
+[Symbol key](#legend) · **Status**　**P** Preview · **△** Experimental · **◇** Planned · **?** Unverified
+
+**DAW / PLG / EXT**　**A** Component · **E** Example only · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
@@ -225,7 +237,9 @@ Linked symbols open the supporting evidence.
 <a id="area-voice"></a>
 ## Singing
 
-[Symbol key](#legend) · **P** Preview · **△** Experimental · **E** Reference example · **?** Unverified
+[Symbol key](#legend) · **Status**　**P** Preview · **△** Experimental · **E** Reference example · **?** Unverified
+
+**DAW / PLG / EXT**　**E** Example only · **F** File only · **?** Unknown · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
@@ -244,7 +258,9 @@ Linked symbols open the supporting evidence.
 <a id="area-analysis"></a>
 ## Analysis and separation
 
-[Symbol key](#legend) · **P** Preview · **△** Experimental · **E** Reference example · **×** Unsupported
+[Symbol key](#legend) · **Status**　**P** Preview · **△** Experimental · **E** Reference example · **×** Unsupported
+
+**DAW / PLG / EXT**　**A** Component · **E** Example only · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
@@ -256,16 +272,94 @@ Linked symbols open the supporting evidence.
 | [Instrument stems](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | — | No qualified method is registered for instrument-stems. |
 
 <a id="area-tools"></a>
-## Tools and hosts
+## Tools discovery and negotiation
 
-[Symbol key](#legend) · **◎** Stable contract · **△** Experimental · **?** Unverified · **H** Host responsibility · **—** Out of scope
+Negotiation selects a shared version and available operations. The host grants access and decides which proposals to apply. [Draft](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
+[Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats)
+
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **△** Experimental · **E** Reference example · **H** Host responsibility
+
+**DAW / PLG / EXT**　**●** Wired · **T** Test host · **A** Component · **E** Example only · **H** Host work · **?** Unknown · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
 | [Tools negotiation · TypeScript / JS](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **◎** | A | ? | — | Highest common revision, eligible operations in tool order or null. [API](../typescript/README.md#tools-negotiation) |
 | [Tools negotiation · Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **◎** | A | ? | — | Highest common revision, eligible operations in tool order or None. [API](../python/README.md#tools-negotiation) |
-| [Tools discovery and execution](hosts.md#tools-status)<a id="scope-tools-runtime"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](compatibility.md#hosts) | — | Windows/macOS reference hosts verified VST3/CLAP replacement and recovery. Windows verified folder scans and changed-file rejection. The DAW connection covers VST3 proposals. |
-| [Tool edit approval](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **H** | H | H | — | The host reviews and authorizes edits after negotiation. |
+| [Plug-in discovery and loading](../../examples/sdk/tools-editing/README.md#find-vst3-and-clap-in-selected-folders)<a id="scope-tools-runtime"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](compatibility.md#hosts) | — | The host scans selected folders for VST3 and CLAP on Windows and rechecks approved modules before loading. The DAW connection covers VST3 discovery and proposals. |
+| [Tool edit approval](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)<a id="scope-tools-approval"></a> | **H** | H | H | — | The host reviews and authorizes edits after negotiation. |
+| [Tool discovery and launch](../../examples/sdk/tools-editing/README.md#initialize-a-tool-over-draft-framed-stdio)<a id="scope-tool-start"></a> | **E** | E | ? | — | Scan descriptors in approved folders, resolve a saved reference and check local approval before starting a stdio session. |
+
+<a id="area-score-tools"></a>
+## Tools score edits and saving
+
+Editing Profile r1 lets a Tool propose changes to selected project data. The Core and OSTFP schemas stay unchanged. [Draft](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
+[Symbol key](#legend) · **Status**　**◐** Limited support · **E** Reference example
+
+**DAW / PLG / EXT**　**●** Wired · **T** Test host · **E** Example only · **?** Unknown · **—** Not applicable
+
+| Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|---|
+| [Note velocity editing](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Change only the attack velocity of selected note IDs. The host checks the track, clip and revision before applying the proposal. |
+| [Note splitting](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Split selected notes into strokes. Keep pitch and the first ID, and allocate new IDs to subsequent strokes. |
+| [Scale additions](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Read chords and scales in the selected harmony range. Add validated non-overlapping scales. The Studio connection covers additions only. |
+| [Apply, save and undo score changes](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | JavaScript and Python hosts validate proposals, save and reopen Core or a score-only OSTFP, then restore the original bytes on undo. |
+| [MIDI audition and take adoption](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | The optional revision 1 example separates a MIDI audition request from adding and adopting a Core take. |
+
+<a id="area-project-sync"></a>
+## Tools project sync
+
+Project Sync r1 tells Tools sharing an open project about committed changes. See [network collaboration](#area-network) for separate machines. [Draft](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
+
+[Symbol key](#legend) · **Status**　**◐** Limited support · **△** Experimental · **E** Reference example · **?** Unverified
+
+**DAW / PLG / EXT**　**T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
+
+| Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|---|
+| [Project Sync · change notifications](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | The TypeScript and Python in-process hosts notify all subscribed Tools after commit, including the originator. Saving to disk is optional. |
+| [Read permissions and background refresh](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Refresh the authorized project view while preserving the current selection. A note editor can receive updated harmony without gaining broader access. |
+| [Undo and delayed notifications](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Two test VST3 instances on Windows read the changed and undone views. Revision checks prevent applying an obsolete proposal. |
+| [Reopen and resolve conflicting saves](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | The SQLite example checks the stored revision and operation ID after reopening. A lost reply can be checked before retrying a save. |
+| [Independent DAW integration](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | A reference host and the VST3 fixture cover the notification path. Independent DAW save, reopen and undo need separate traces. |
+
+<a id="area-plugin-control"></a>
+## Plug-in control from Tools
+
+Tool → host → plug-in. The host loads the plug-in, exposes permitted parameters and checks requests. Each row covers only the tested path. [Draft](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+[Symbol key](#legend) · **Status**　**◐** Limited support · **△** Experimental · **E** Reference example
+
+**DAW / PLG / EXT**　**T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
+
+| Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|---|
+| [Read plug-in parameters](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Read the permitted instance ID, parameter types, ranges, units, choices, current values and write access in Parameter Catalog revision 1. |
+| [Live parameter changes](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Change exposed VST3 and CLAP gain, read back the value and check audio and undo. CLAP examples also cover switches and choices. |
+| [Parameter change notifications](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Refresh only the affected device catalog after CLAP value or metadata changes or a VST3 title change. |
+| [Block automation](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Validate frame offsets and allowed values inside a host-issued block. This does not write a permanent automation lane. |
+| [Saved automation points](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | Insert, replace or remove an OSTFP step point at a Source Tick. Project Sync refreshes subscribed Tools after commit and undo. |
+| [Independent plug-in instances](../../examples/sdk/tools-editing/README.md#clap-pair)<a id="scope-param-pair"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#clap-pair) | — | Target one of two CLAP instances and check that the other retains its values, audio and saved state. |
+| [Save and restore plug-in state](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)<a id="scope-param-state"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances) | — | Save VST3 and CLAP state in an OSTFP checkpoint and restore it in new instances. Preset browsing is a separate capability. |
+| [Global Mix batch edits](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)<a id="scope-param-mix"></a> | **E** | E | ? | — | Preview a batch, confirm, read back and undo as one transaction. The reference host requires adapters with exact state restoration. |
+| [Inspect and reorder effects](../../examples/sdk/tools-editing/README.md#save-the-new-order-in-ostfp)<a id="scope-chain-order"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#save-the-new-order-in-ostfp) | — | Inspect the chain, preview the new order and save it in OSTFP. The host checks the previous order and project revision. |
+| [Insert an effect](../../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp)<a id="scope-chain-add"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp) | — | Choose an effect offered by the host and a position. The reference workflow checks the saved chain and undo. |
+| [Remove an effect](../../examples/sdk/tools-editing/README.md#preview-removal-of-an-existing-effect)<a id="scope-chain-remove"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#preview-removal-of-an-existing-effect) | — | Check dependencies before removing an instance. The Windows reference host tested saved removal, undo and reopening with only the remaining VST3. |
+| [Replace and recover effects](../../examples/sdk/tools-editing/README.md#live-replacement)<a id="scope-chain-replace"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#live-replacement) | — | Replace a VST3 or CLAP worker, invalidate the previous authorization and recover missing effects in the reference host. |
+| [External app control](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)<a id="scope-tools-client"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | A local client can request an authorized parameter change through the host. JSON pipes and MCP examples cover selected actions, not unrestricted plug-in control. |
+
+<a id="area-plugin-formats"></a>
+## Host support by plug-in format
+
+↑ [Plug-in control from Tools](#area-plugin-control)
+
+[Symbol key](#legend) · **Status**　**△** Experimental · **?** Unverified · **—** Out of scope
+
+**DAW / PLG / EXT**　**●** Wired · **T** Test host · **?** Unknown · **×** Unavailable · **—** Not applicable
+
+| Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|---|
 | [VST3 host](hosts.md#mac-playback)<a id="scope-hosts"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](compatibility.md#hosts) | — | Windows/macOS probes verified two instances and recovery. Windows folder scan. DAW supports VST3 discovery and proposals. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-roots) |
 | [CLAP host](compatibility.md#hosts)<a id="scope-clap"></a> | **△** | ? | [T](compatibility.md#hosts) | — | Windows/macOS reference tests cover stereo isolation, Undo, OSTFP recovery and VST3 pairing. Windows tested folder scans. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-roots) |
 | [AUv3 host](compatibility.md#hosts)<a id="scope-au"></a> | **△** | ? | [T](compatibility.md#hosts) | — | The macOS reference host tested AUv3 alongside CLAP. |
@@ -275,7 +369,9 @@ Linked symbols open the supporting evidence.
 <a id="area-network"></a>
 ## Network collaboration
 
-[Symbol key](#legend) · **◐** Limited support · **E** Reference example · **◇** Planned · **?** Unverified · **H** Host responsibility
+[Symbol key](#legend) · **Status**　**◐** Limited support · **E** Reference example · **◇** Planned · **?** Unverified · **H** Host responsibility
+
+**DAW / PLG / EXT**　**A** Component · **E** Example only · **H** Host work · **?** Unknown · **◇** Planned · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|

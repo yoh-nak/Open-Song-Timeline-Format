@@ -104,6 +104,19 @@ class CatalogTests(unittest.TestCase):
                     for cell in line.split("|")[2:6]:
                         self.assertEqual(len(catalog.LINK.sub(r"\1", cell).strip().strip("*")), 1)
 
+    def test_local_legends_cover_each_column(self):
+        records = catalog.load_records()
+        for lang in catalog.LANGS:
+            page = dict(catalog.render(records, lang))[catalog.edition(catalog.MATURITY_PAGE, lang)]
+            for area in page.split(catalog.anchor("area-" + next(iter(catalog.AREAS))))[-1].split('<a id="area-'):
+                intro, table = area.split("|---|:---:|:---:|:---:|:---:|---|")
+                ratings, routes = intro.split("**DAW / PLG / EXT**")
+                for row in table.splitlines():
+                    if row.startswith("| ["):
+                        for column, cell in enumerate(row.split("|")[2:6]):
+                            mark = cell.strip().strip("*").split("]")[0].lstrip("[")
+                            self.assertIn(f"**{mark}**", routes if column else ratings, row)
+
     def test_feature_maturity(self):
         rows = json.loads(catalog.MATURITY.read_text("utf8"))
         for lang in catalog.LANGS:

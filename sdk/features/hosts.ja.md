@@ -10,6 +10,10 @@
 
 機械支援で作成した資料です。
 
+機能交渉では共通の版と利用できる操作を選びます。ホストが権限を付与し、どの提案を適用するか決めます。
+
+[Tools・スコア編集と保存](maturity.ja.md#area-score-tools) · [Tools・プロジェクト同期](maturity.ja.md#area-project-sync) · [Tools・プラグイン操作](maturity.ja.md#area-plugin-control) · [プラグイン形式別の接続](maturity.ja.md#area-plugin-formats)
+
 <a id="tools-status"></a>
 ## OSTF Tools
 

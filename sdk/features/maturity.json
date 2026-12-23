@@ -1766,28 +1766,28 @@
   "tools-runtime": {
     "area": "tools",
     "level": "experimental",
-    "target": "hosts{lang}.md#tools-status",
+    "target": "../../examples/sdk/tools-editing/README.md#find-vst3-and-clap-in-selected-folders",
     "en": [
-      "Tools discovery and execution",
-      "Windows/macOS reference hosts verified VST3/CLAP replacement and recovery. Windows verified folder scans and changed-file rejection. The DAW connection covers VST3 proposals."
+      "Plug-in discovery and loading",
+      "The host scans selected folders for VST3 and CLAP on Windows and rechecks approved modules before loading. The DAW connection covers VST3 discovery and proposals."
     ],
     "ja": [
-      "Toolsの発見・実行",
-      "Windows・macOS参照ホストでVST3・CLAPの差し替え、旧権限の失効と復旧を検証。Windowsでは指定フォルダーの探索と変更済みファイルの拒否も確認。DAW接続はVST3の提案経路です。"
+      "プラグインの探索・ロード",
+      "Windowsで指定フォルダーからVST3・CLAPを検出し、許可済みモジュールをロード直前に再照合。DAW接続の確認はVST3の検出と提案までです。"
     ],
     "es": [
-      "Detección y ejecución de Tools",
-      "Windows/macOS probaron sustitución y recuperación VST3/CLAP. Windows probó carpetas y rechazo de módulos modificados. La conexión DAW cubre propuestas VST3."
+      "Detección y carga de complementos",
+      "Windows busca VST3 y CLAP en carpetas elegidas y vuelve a comprobar los módulos antes de cargarlos. La DAW cubre detección y propuestas VST3."
     ],
     "zh": [
-      "Tools 发现与执行",
-      "Windows 和 macOS 参考宿主已验证 VST3/CLAP 替换、权限撤销和恢复。Windows 已验证目录扫描和拒绝变更的模块。DAW 已接入 VST3 提案。"
+      "插件发现与加载",
+      "Windows 从指定目录发现 VST3 和 CLAP，加载前复核已批准模块。DAW 接入仅验证 VST3 发现与提案。"
     ]
   },
   "tools-approval": {
     "area": "tools",
     "level": "host",
-    "target": "../../examples/sdk/tools-editing/README.md",
+    "target": "../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md",
     "en": [
       "Tool edit approval",
       "The host reviews and authorizes edits after negotiation."
@@ -1805,8 +1805,512 @@
       "协商后由宿主审核并授权编辑。"
     ]
   },
-  "hosts": {
+  "tool-start": {
     "area": "tools",
+    "level": "example",
+    "target": "../../examples/sdk/tools-editing/README.md#initialize-a-tool-over-draft-framed-stdio",
+    "en": [
+      "Tool discovery and launch",
+      "Scan descriptors in approved folders, resolve a saved reference and check local approval before starting a stdio session."
+    ],
+    "ja": [
+      "Toolの探索と起動",
+      "指定フォルダーの記述子から保存済みのToolを探し、ローカルの許可を確認して標準入出力で接続する例です。"
+    ],
+    "es": [
+      "Detección e inicio de Tools",
+      "Busca descriptores en carpetas autorizadas, resuelve la referencia y comprueba el permiso local antes de iniciar la sesión por stdio."
+    ],
+    "zh": [
+      "Tool 发现与启动",
+      "在指定目录扫描描述文件，解析已存 Tool 引用，核对本地许可后通过标准输入输出建立会话。"
+    ]
+  },
+  "tool-velocity": {
+    "area": "score-tools",
+    "level": "scoped",
+    "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
+    "en": [
+      "Note velocity editing",
+      "Change only the attack velocity of selected note IDs. The host checks the track, clip and revision before applying the proposal."
+    ],
+    "ja": [
+      "選択音符のベロシティ編集",
+      "選択した音符IDの発音ベロシティだけを変更します。ホストが対象トラック、クリップ、改訂を照合してから適用します。"
+    ],
+    "es": [
+      "Edición de velocidad de notas",
+      "Cambia solo la velocidad de ataque de las notas seleccionadas. El anfitrión comprueba pista, clip y revisión antes de aplicar."
+    ],
+    "zh": [
+      "音符力度编辑",
+      "只修改所选音符的起音力度。宿主在应用前核对轨道、片段和修订号。"
+    ]
+  },
+  "tool-split": {
+    "area": "score-tools",
+    "level": "scoped",
+    "target": "../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison",
+    "en": [
+      "Note splitting",
+      "Split selected notes into strokes. Keep pitch and the first ID, and allocate new IDs to subsequent strokes."
+    ],
+    "ja": [
+      "音符の分割",
+      "選択音を複数の発音に分けます。音高と先頭の音符IDを保ち、後続の音符には新しいIDを割り当てます。"
+    ],
+    "es": [
+      "División de notas",
+      "Divide las notas seleccionadas. Mantiene la altura y el primer ID y asigna nuevos ID al resto."
+    ],
+    "zh": [
+      "音符拆分",
+      "将所选音符拆成多次发音。保留音高和首音 ID，其余分配新 ID。"
+    ]
+  },
+  "tool-scale": {
+    "area": "score-tools",
+    "level": "scoped",
+    "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
+    "en": [
+      "Scale additions",
+      "Read chords and scales in the selected harmony range. Add validated non-overlapping scales. The Studio connection covers additions only."
+    ],
+    "ja": [
+      "スケールの追加",
+      "指定範囲のコードとスケールを参照し、重複のないスケールを追加します。Studioとの接続確認は追加提案までです。"
+    ],
+    "es": [
+      "Adición de escalas",
+      "Consulta acordes y escalas del intervalo y añade escalas sin solaparlas. La conexión con Studio solo cubre adiciones."
+    ],
+    "zh": [
+      "添加音阶",
+      "读取选区内的和弦与音阶，添加不重叠的音阶。Studio 仅确认添加提案的接入。"
+    ]
+  },
+  "tool-save": {
+    "area": "score-tools",
+    "level": "example",
+    "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
+    "en": [
+      "Apply, save and undo score changes",
+      "JavaScript and Python hosts validate proposals, save and reopen Core or a score-only OSTFP, then restore the original bytes on undo."
+    ],
+    "ja": [
+      "スコア変更の適用・保存・Undo",
+      "JavaScriptとPythonの参照ホストで提案を検査し、CoreまたはスコアのみのOSTFPを保存・再読込。Undoで原本のバイト列に戻します。"
+    ],
+    "es": [
+      "Aplicación, guardado y deshacer",
+      "Los anfitriones JavaScript y Python validan, guardan y reabren Core u OSTFP con solo la partitura. Deshacer restaura los bytes originales."
+    ],
+    "zh": [
+      "乐谱修改的应用、保存与撤销",
+      "JavaScript 和 Python 参考宿主校验提案，保存并重开 Core 或仅含乐谱的 OSTFP。撤销恢复原始字节。"
+    ]
+  },
+  "tool-take": {
+    "area": "score-tools",
+    "level": "example",
+    "target": "../../examples/sdk/tool-session/README.md",
+    "en": [
+      "MIDI audition and take adoption",
+      "The optional revision 1 example separates a MIDI audition request from adding and adopting a Core take."
+    ],
+    "ja": [
+      "MIDI試聴とテイク採用",
+      "任意のrevision 1の例で、MIDIの試聴依頼とCoreへのテイク追加・採用を分けて扱います。"
+    ],
+    "es": [
+      "Escucha MIDI y selección de toma",
+      "El ejemplo opcional de revisión 1 separa la escucha MIDI de la adición y selección de una toma en Core."
+    ],
+    "zh": [
+      "MIDI 试听与录音片段采纳",
+      "可选修订版 1 示例将 MIDI 试听请求与向 Core 添加及采纳片段分开处理。"
+    ]
+  },
+  "sync-view": {
+    "area": "project-sync",
+    "level": "scoped",
+    "target": "../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit",
+    "en": [
+      "Project Sync · change notifications",
+      "The TypeScript and Python in-process hosts notify all subscribed Tools after commit, including the originator. Saving to disk is optional."
+    ],
+    "ja": [
+      "Project Sync・変更通知",
+      "TypeScript・Pythonの同一プロセス内で、編集確定後に依頼元を含む購読中の全Toolへ通知。ディスク保存前でも同期できます。"
+    ],
+    "es": [
+      "Project Sync · avisos de cambios",
+      "Los anfitriones TypeScript y Python notifican tras confirmar a todos los Tools suscritos, incluido el emisor, sin exigir escritura en disco."
+    ],
+    "zh": [
+      "Project Sync · 变更通知",
+      "TypeScript 和 Python 进程内宿主在提交后通知所有订阅的 Tool，包括发起方。无需先写入磁盘。"
+    ]
+  },
+  "sync-grants": {
+    "area": "project-sync",
+    "level": "experimental",
+    "target": "../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants",
+    "en": [
+      "Read permissions and background refresh",
+      "Refresh the authorized project view while preserving the current selection. A note editor can receive updated harmony without gaining broader access."
+    ],
+    "ja": [
+      "参照権限とバックグラウンド更新",
+      "選択中の音符を保ったまま、参照を許可された和声情報も更新します。購読範囲を狭めた後は新しい権限で再取得します。"
+    ],
+    "es": [
+      "Permisos y actualización en segundo plano",
+      "Actualiza la armonía autorizada sin perder la selección de notas. Tras reducir permisos se vuelve a leer con el nuevo alcance."
+    ],
+    "zh": [
+      "读取授权与后台刷新",
+      "保留当前音符选择并刷新获准读取的和声。缩小订阅范围后按新权限重新获取。"
+    ]
+  },
+  "sync-undo": {
+    "area": "project-sync",
+    "level": "experimental",
+    "target": "../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding",
+    "en": [
+      "Undo and delayed notifications",
+      "Two test VST3 instances on Windows read the changed and undone views. Revision checks prevent applying an obsolete proposal."
+    ],
+    "ja": [
+      "Undoと遅延通知の反映",
+      "Windowsの試験用VST3を2台開き、編集後とUndo後の状態を両方で確認。古い改訂に対する提案はそのまま適用しません。"
+    ],
+    "es": [
+      "Deshacer y avisos tardíos",
+      "Dos instancias VST3 en Windows leen el estado editado y el restaurado. Se comprueba la revisión para evitar propuestas obsoletas."
+    ],
+    "zh": [
+      "撤销与延迟通知",
+      "Windows 上两个 VST3 测试实例读取编辑和撤销后的状态。修订检查防止沿用过期提案。"
+    ]
+  },
+  "sync-save": {
+    "area": "project-sync",
+    "level": "example",
+    "target": "../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id",
+    "en": [
+      "Reopen and resolve conflicting saves",
+      "The SQLite example checks the stored revision and operation ID after reopening. A lost reply can be checked before retrying a save."
+    ],
+    "ja": [
+      "再読込・保存競合の解決",
+      "SQLite参照例で保存改訂と操作IDを照合します。保存応答が失われても、再読込後に確定の有無を調べてから再試行できます。"
+    ],
+    "es": [
+      "Reapertura y conflictos al guardar",
+      "El ejemplo SQLite comprueba revisión e ID tras reabrir. Si se pierde la respuesta se consulta el resultado antes de reintentar."
+    ],
+    "zh": [
+      "重开与保存冲突处理",
+      "SQLite 示例在重开后核对存储修订号及操作 ID。丢失响应时先确认结果再重试。"
+    ]
+  },
+  "sync-daw": {
+    "area": "project-sync",
+    "level": "unverified",
+    "target": "../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw",
+    "en": [
+      "Independent DAW integration",
+      "A reference host and the VST3 fixture cover the notification path. Independent DAW save, reopen and undo need separate traces."
+    ],
+    "ja": [
+      "独立DAWでの同期検証",
+      "参照ホストと試験用VST3で通知経路を確認。独立したDAW固有の保存・再読込・Undoを含む同期は別途検証が必要です。"
+    ],
+    "es": [
+      "Pruebas en DAW independientes",
+      "Se probó la notificación en el anfitrión de referencia y VST3. Faltan trazas propias de guardado, reapertura y deshacer en DAW independientes."
+    ],
+    "zh": [
+      "独立 DAW 同步验证",
+      "参考宿主和测试 VST3 已验证通知路径。独立 DAW 的保存、重开与撤销同步仍需单独验证。"
+    ]
+  },
+  "param-list": {
+    "area": "plugin-control",
+    "level": "scoped",
+    "target": "../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog",
+    "en": [
+      "Read plug-in parameters",
+      "Read the permitted instance ID, parameter types, ranges, units, choices, current values and write access in Parameter Catalog revision 1."
+    ],
+    "ja": [
+      "プラグインのパラメーター取得",
+      "Parameter Catalog revision 1で、許可されたインスタンスの項目名、型、範囲、単位、選択肢、現在値、書込権限を取得します。"
+    ],
+    "es": [
+      "Lectura de parámetros",
+      "Parameter Catalog revisión 1 expone nombres, tipos, rangos, unidades, opciones, valores y permisos de la instancia autorizada."
+    ],
+    "zh": [
+      "读取插件参数",
+      "通过 Parameter Catalog 修订版 1 读取已授权实例的参数名称、类型、范围、单位、选项、当前值和写入权限。"
+    ]
+  },
+  "param-write": {
+    "area": "plugin-control",
+    "level": "experimental",
+    "target": "../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls",
+    "en": [
+      "Live parameter changes",
+      "Change exposed VST3 and CLAP gain, read back the value and check audio and undo. CLAP examples also cover switches and choices."
+    ],
+    "ja": [
+      "パラメーターの即時変更",
+      "VST3・CLAPの公開ゲインを変更し、値の再取得、音声、Undoを照合。CLAPではオン・オフと選択式の変更も確認しています。"
+    ],
+    "es": [
+      "Cambios de parámetros en vivo",
+      "Se cambia la ganancia VST3 y CLAP y se verifica lectura, audio y deshacer. CLAP también admite interruptores y opciones en la prueba."
+    ],
+    "zh": [
+      "实时修改参数",
+      "修改 VST3 和 CLAP 公开增益，核对回读值、音频与撤销。CLAP 另验证开关和选项。"
+    ]
+  },
+  "param-notify": {
+    "area": "plugin-control",
+    "level": "experimental",
+    "target": "../../examples/sdk/tools-editing/README.md#multi-metadata-rescan",
+    "en": [
+      "Parameter change notifications",
+      "Refresh only the affected device catalog after CLAP value or metadata changes or a VST3 title change."
+    ],
+    "ja": [
+      "値・項目名の変更通知",
+      "CLAPの値・属性変更やVST3の項目名変更を受け、対象機器のカタログを更新します。"
+    ],
+    "es": [
+      "Avisos de cambios de parámetros",
+      "Actualiza el catálogo del dispositivo tras cambios de valor o metadatos CLAP o del título VST3."
+    ],
+    "zh": [
+      "参数值与名称变更通知",
+      "接收 CLAP 值或元数据变更以及 VST3 名称变更，刷新对应设备目录。"
+    ]
+  },
+  "param-block": {
+    "area": "plugin-control",
+    "level": "experimental",
+    "target": "../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal",
+    "en": [
+      "Block automation",
+      "Validate frame offsets and allowed values inside a host-issued block. This does not write a permanent automation lane."
+    ],
+    "ja": [
+      "ブロック内の自動制御",
+      "ホストが指定した音声ブロック内で、変更するフレーム位置と許容値を検査。スコア上の自動制御点の保存とは別の処理です。"
+    ],
+    "es": [
+      "Automatización por bloque",
+      "Valida posiciones y valores dentro del bloque asignado. No escribe una pista permanente de automatización."
+    ],
+    "zh": [
+      "音频块内自动化",
+      "核对宿主指定音频块内的帧位置与允许值，不写入持久自动化轨道。"
+    ]
+  },
+  "param-points": {
+    "area": "plugin-control",
+    "level": "scoped",
+    "target": "../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit",
+    "en": [
+      "Saved automation points",
+      "Insert, replace or remove an OSTFP step point at a Source Tick. Project Sync refreshes subscribed Tools after commit and undo."
+    ],
+    "ja": [
+      "自動制御点の追加・変更・削除",
+      "OSTFPの指定Source Tickにある段階的な制御点を追加・置換・削除します。確定・Undo後にProject Syncで購読中のToolに反映します。"
+    ],
+    "es": [
+      "Edición de puntos guardados",
+      "Inserta, cambia o elimina un punto escalonado de OSTFP en un tick de origen. Project Sync actualiza las vistas al confirmar o deshacer."
+    ],
+    "zh": [
+      "增改和删除自动化点",
+      "在 OSTFP 的指定源时间刻度插入、替换或删除阶梯控制点。提交和撤销后由 Project Sync 刷新订阅视图。"
+    ]
+  },
+  "param-pair": {
+    "area": "plugin-control",
+    "level": "experimental",
+    "target": "../../examples/sdk/tools-editing/README.md#clap-pair",
+    "en": [
+      "Independent plug-in instances",
+      "Target one of two CLAP instances and check that the other retains its values, audio and saved state."
+    ],
+    "ja": [
+      "複数インスタンスの個別操作",
+      "同一チャンネルのCLAP 2台から対象を指定。片方の変更やUndoで、他方の値・音声・保存状態が変わらないことを確認。"
+    ],
+    "es": [
+      "Control de varias instancias",
+      "Se elige una de dos instancias CLAP y se comprueba que la otra conserva valores, audio y estado al editar o deshacer."
+    ],
+    "zh": [
+      "独立控制多个实例",
+      "在同一通道的两个 CLAP 实例中指定一个，确认修改和撤销不会改变另一个的参数、音频及状态。"
+    ]
+  },
+  "param-state": {
+    "area": "plugin-control",
+    "level": "experimental",
+    "target": "../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances",
+    "en": [
+      "Save and restore plug-in state",
+      "Save VST3 and CLAP state in an OSTFP checkpoint and restore it in new instances. Preset browsing is a separate capability."
+    ],
+    "ja": [
+      "プラグイン状態の保存・復元",
+      "VST3・CLAPの状態をOSTFPにまとめて保存し、新しいインスタンスで復元。プリセット一覧取得は別機能です。"
+    ],
+    "es": [
+      "Guardado y restauración del estado",
+      "Guarda estados VST3 y CLAP en OSTFP y los restaura en instancias nuevas. La exploración de preajustes es independiente."
+    ],
+    "zh": [
+      "插件状态保存与恢复",
+      "将 VST3 和 CLAP 状态保存到 OSTFP，再在新实例中恢复。浏览预设属于独立功能。"
+    ]
+  },
+  "param-mix": {
+    "area": "plugin-control",
+    "level": "example",
+    "target": "../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host",
+    "en": [
+      "Global Mix batch edits",
+      "Preview a batch, confirm, read back and undo as one transaction. The reference host requires adapters with exact state restoration."
+    ],
+    "ja": [
+      "複数機器の一括変更",
+      "一括変更案を確認し、適用・再読込・Undoを1単位で扱います。状態を正確に復元できる参照アダプターが必要です。"
+    ],
+    "es": [
+      "Cambios por lotes en Global Mix",
+      "Previsualiza, confirma, vuelve a leer y deshace el lote como una transacción. Requiere adaptadores con restauración exacta."
+    ],
+    "zh": [
+      "Global Mix 批量修改",
+      "预览、确认、回读和撤销整批修改。参考宿主要求适配器可精确恢复状态。"
+    ]
+  },
+  "chain-order": {
+    "area": "plugin-control",
+    "level": "example",
+    "target": "../../examples/sdk/tools-editing/README.md#save-the-new-order-in-ostfp",
+    "en": [
+      "Inspect and reorder effects",
+      "Inspect the chain, preview the new order and save it in OSTFP. The host checks the previous order and project revision."
+    ],
+    "ja": [
+      "エフェクト順の確認・並べ替え",
+      "処理順を取得し、並べ替え案を確認してOSTFPへ保存。ホストが変更前の順序とプロジェクト改訂を照合します。"
+    ],
+    "es": [
+      "Consulta y orden de efectos",
+      "Lee la cadena, previsualiza el orden y lo guarda en OSTFP tras comprobar orden previo y revisión."
+    ],
+    "zh": [
+      "查看与重排效果链",
+      "读取效果链，预览新顺序并保存到 OSTFP。宿主核对原顺序和工程修订号。"
+    ]
+  },
+  "chain-add": {
+    "area": "plugin-control",
+    "level": "example",
+    "target": "../../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp",
+    "en": [
+      "Insert an effect",
+      "Choose an effect offered by the host and a position. The reference workflow checks the saved chain and undo."
+    ],
+    "ja": [
+      "エフェクトの挿入",
+      "ホストが提示したエフェクトと挿入位置を選びます。参照例で挿入後の保存、再読込とUndoを確認しました。"
+    ],
+    "es": [
+      "Inserción de efectos",
+      "Selecciona un efecto ofrecido por el anfitrión y su posición. Se probaron guardado, reapertura y deshacer."
+    ],
+    "zh": [
+      "插入效果",
+      "选择宿主提供的效果及插入位置。参考示例验证保存、重开及撤销。"
+    ]
+  },
+  "chain-remove": {
+    "area": "plugin-control",
+    "level": "example",
+    "target": "../../examples/sdk/tools-editing/README.md#preview-removal-of-an-existing-effect",
+    "en": [
+      "Remove an effect",
+      "Check dependencies before removing an instance. The Windows reference host tested saved removal, undo and reopening with only the remaining VST3."
+    ],
+    "ja": [
+      "エフェクトの削除",
+      "対象の依存関係を照合して削除します。Windows参照ホストで削除の保存、Undo、残したVST3だけでの再読込を確認。"
+    ],
+    "es": [
+      "Eliminación de efectos",
+      "Se comprueban dependencias antes de eliminar. En Windows se verificaron guardado, deshacer y reapertura con el VST3 restante."
+    ],
+    "zh": [
+      "删除效果",
+      "删除前检查实例依赖。Windows 参考宿主验证删除后保存、撤销以及仅加载剩余 VST3 的重开。"
+    ]
+  },
+  "chain-replace": {
+    "area": "plugin-control",
+    "level": "experimental",
+    "target": "../../examples/sdk/tools-editing/README.md#live-replacement",
+    "en": [
+      "Replace and recover effects",
+      "Replace a VST3 or CLAP worker, invalidate the previous authorization and recover missing effects in the reference host."
+    ],
+    "ja": [
+      "機器の差し替え・欠落時の復旧",
+      "VST3・CLAPの処理を差し替えて旧権限を失効させ、見つからないエフェクトを再探索・復旧します。"
+    ],
+    "es": [
+      "Sustitución y recuperación",
+      "Sustituye el proceso VST3 o CLAP, invalida los permisos anteriores y recupera efectos ausentes."
+    ],
+    "zh": [
+      "替换与缺失恢复",
+      "替换 VST3 或 CLAP 工作进程、撤销原授权并重新查找和恢复缺失效果。"
+    ]
+  },
+  "tools-client": {
+    "area": "plugin-control",
+    "level": "example",
+    "target": "../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client",
+    "en": [
+      "External app control",
+      "A local client can request an authorized parameter change through the host. JSON pipes and MCP examples cover selected actions, not unrestricted plug-in control."
+    ],
+    "ja": [
+      "外部アプリからの操作",
+      "ローカルのJSONパイプやMCPから、ホストに許可済みの変更を依頼します。参照例で扱う操作と対象機器に限ります。"
+    ],
+    "es": [
+      "Control desde aplicaciones externas",
+      "Un cliente local solicita cambios autorizados al anfitrión por canales JSON o MCP. Solo se cubren las operaciones y dispositivos de ejemplo."
+    ],
+    "zh": [
+      "外部应用控制",
+      "本地客户端通过 JSON 管道或 MCP 请求宿主执行已授权修改，仅限示例支持的操作和设备。"
+    ]
+  },
+  "hosts": {
+    "area": "plugin-formats",
     "level": "experimental",
     "target": "hosts{lang}.md#mac-playback",
     "en": [
@@ -1827,7 +2331,7 @@
     ]
   },
   "clap": {
-    "area": "tools",
+    "area": "plugin-formats",
     "level": "experimental",
     "target": "compatibility{lang}.md#hosts",
     "en": [
@@ -1848,7 +2352,7 @@
     ]
   },
   "au": {
-    "area": "tools",
+    "area": "plugin-formats",
     "level": "experimental",
     "target": "compatibility{lang}.md#hosts",
     "en": [
@@ -1869,7 +2373,7 @@
     ]
   },
   "auv2": {
-    "area": "tools",
+    "area": "plugin-formats",
     "level": "unverified",
     "target": "compatibility{lang}.md#hosts",
     "en": [
@@ -1890,7 +2394,7 @@
     ]
   },
   "aax": {
-    "area": "tools",
+    "area": "plugin-formats",
     "level": "excluded",
     "target": "../../docs/DEVELOPMENT_PLAN.ja.md",
     "en": [

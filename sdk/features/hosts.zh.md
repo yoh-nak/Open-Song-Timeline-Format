@@ -10,6 +10,10 @@
 
 本文使用机器辅助编写。
 
+协商选择共同版本和可用操作。宿主授予权限并决定采纳哪些提案。
+
+[Tools 乐谱编辑与保存](maturity.zh.md#area-score-tools) · [Tools 工程同步](maturity.zh.md#area-project-sync) · [通过 Tools 控制插件](maturity.zh.md#area-plugin-control) · [各插件格式的宿主支持](maturity.zh.md#area-plugin-formats)
+
 <a id="tools-status"></a>
 ## OSTF Tools
 

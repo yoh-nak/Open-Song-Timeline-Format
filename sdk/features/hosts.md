@@ -10,6 +10,10 @@
 
 Machine-assisted text.
 
+Negotiation selects a shared version and available operations. The host grants access and decides which proposals to apply.
+
+[Tools score edits and saving](maturity.md#area-score-tools) · [Tools project sync](maturity.md#area-project-sync) · [Plug-in control from Tools](maturity.md#area-plugin-control) · [Host support by plug-in format](maturity.md#area-plugin-formats)
+
 <a id="tools-status"></a>
 ## OSTF Tools
 

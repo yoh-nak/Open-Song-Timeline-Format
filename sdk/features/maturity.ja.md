@@ -13,23 +13,23 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  ◎ 安定保証 **20** · ◐ 限定対応 **5** · P プレビュー **18** · △ 実験段階 **20** · E 参照例 **16**
+**実装・提供状況**  ◎ 安定保証 **20** · ◐ 限定対応 **11** · P プレビュー **18** · △ 実験段階 **28** · E 参照例 **25**
 
 **計画・未対応**  ◇ 計画段階 **2** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
-**検証・保証の制限**  ? 未検証 **11** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
+**検証・保証の制限**  ? 未検証 **12** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
 **役割・仕様の境界**  H ホスト担当 **4** · — 対象外 **3** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## 接続先別の結合状況
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・ホスト連携](#area-tools) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
-- **DAW · ● 接続 (3)**　[スコア・プロジェクト入出力](#scope-score-io) · [Toolsの発見・実行](#scope-tools-runtime) · [VST3ホスト](#scope-hosts)
+- **DAW · ● 接続 (6)**　[スコア・プロジェクト入出力](#scope-score-io) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [VST3ホスト](#scope-hosts)
 - **DAW · D 開発版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0・部分取込](#scope-musicxml) · [オフライン直列DSP](#scope-serial)
 - **DAW · ✓ 実測 (4)**　[正弦波音源](#scope-sine) · [Portable DSPブロック処理](#scope-dsp) · [フィルター・EQ](#scope-filters) · [コンプレッサー・リミッター](#scope-dynamics)
-- **プラグイン · T 試験ホスト (5)**　[OSTF Synth・CLAP音源](#scope-instrument-clap) · [Toolsの発見・実行](#scope-tools-runtime) · [VST3ホスト](#scope-hosts) · [CLAPホスト](#scope-clap) · [AUv3ホスト](#scope-au)
+- **プラグイン · T 試験ホスト (24)**　[OSTF Synth・CLAP音源](#scope-instrument-clap) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [スコア変更の適用・保存・Undo](#scope-tool-save) · [Project Sync・変更通知](#scope-sync-view) · [参照権限とバックグラウンド更新](#scope-sync-grants) · [Undoと遅延通知の反映](#scope-sync-undo) · [プラグインのパラメーター取得](#scope-param-list) · [パラメーターの即時変更](#scope-param-write) · [値・項目名の変更通知](#scope-param-notify) · [ブロック内の自動制御](#scope-param-block) · [自動制御点の追加・変更・削除](#scope-param-points) · [複数インスタンスの個別操作](#scope-param-pair) · [プラグイン状態の保存・復元](#scope-param-state) · [エフェクト順の確認・並べ替え](#scope-chain-order) · [エフェクトの挿入](#scope-chain-add) · [エフェクトの削除](#scope-chain-remove) · [機器の差し替え・欠落時の復旧](#scope-chain-replace) · [外部アプリからの操作](#scope-tools-client) · [VST3ホスト](#scope-hosts) · [CLAPホスト](#scope-clap) · [AUv3ホスト](#scope-au)
 - **プラグイン · ✓ 実測 (4)**　[正弦波音源](#scope-sine) · [Portable DSPブロック処理](#scope-dsp) · [フィルター・EQ](#scope-filters) · [コンプレッサー・リミッター](#scope-dynamics)
 - **外部デバイス · ◇ 計画中 (8)**　[DAWproject相互変換](#scope-exchange-dawproject) · [MusicXML相互変換](#scope-musicxml-roundtrip) · [MusicXML 4.0・部分取込](#scope-musicxml) · [MusicXML 4.0 · Python CLI書出](#scope-xml-export) · [歌声プロジェクト相互変換 · SVP](#scope-exchange-svp) · [歌声プロジェクト相互変換 · VSQX](#scope-exchange-vsqx) · [歌声プロジェクト相互変換 · VPR](#scope-exchange-vpr) · [歌声プロジェクト相互変換 · USTX](#scope-exchange-ustx)
 - **外部デバイス · O OS出力 (8)**　[Keys・ブロック音声合成](#scope-keys) · [Keys・実時間の処理期限](#scope-keys-deadline) · [Portable DSP・ネイティブC ABI](#scope-native-dsp) · [DSP・実時間再生の処理期限](#scope-dsp-realtime) · [Portable DSPブロック処理](#scope-dsp) · [コンプレッサー・リミッター](#scope-dynamics) · [ステレオディレイ](#scope-delay) · [ラウドネス・スペクトル計測](#scope-meters)
@@ -86,7 +86,7 @@
 
 機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。 機械支援で作成した資料です。
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・ホスト連携](#area-tools) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 <a id="legend"></a>
 ### 記号の凡例
@@ -110,7 +110,9 @@
 
 [◇ 外部機器・LLMからホスト経由で変換を依頼する設計案（未実装）](../../examples/sdk/external-conversion.md#plan.ja)
 
-[記号の凡例](#legend) · **◎** 安定保証 · **◐** 限定対応 · **△** 実験段階 · **×** 未対応 · **?** 未検証 · **—** 対象外
+[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **◐** 限定対応 · **△** 実験段階 · **×** 未対応 · **?** 未検証 · **—** 対象外
+
+**DAW / PLG / EXT**　**D** 開発版 · **F** ファイル · **?** 未確認 · **◇** 計画中 · **×** 非対応 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -129,7 +131,9 @@
 <a id="area-files"></a>
 ## スコア・プロジェクト
 
-[記号の凡例](#legend) · **◎** 安定保証 · **?** 未検証 · **!** 保証なし · **H** ホスト担当 · **—** 対象外
+[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **?** 未検証 · **!** 保証なし · **H** ホスト担当 · **—** 対象外
+
+**DAW / PLG / EXT**　**●** 接続 · **D** 開発版 · **A** 部品あり · **H** 要実装 · **?** 未確認 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -153,7 +157,9 @@
 <a id="area-notation"></a>
 ## 記譜・楽譜編集
 
-[記号の凡例](#legend) · **◎** 安定保証 · **P** プレビュー · **△** 実験段階 · **E** 参照例 · **?** 未検証
+[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **P** プレビュー · **△** 実験段階 · **E** 参照例 · **?** 未検証
+
+**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -175,7 +181,9 @@
 <a id="area-arrangement"></a>
 ## 編曲・生成
 
-[記号の凡例](#legend) · **◎** 安定保証 · **△** 実験段階 · **?** 未検証 · **H** ホスト担当
+[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **△** 実験段階 · **?** 未検証 · **H** ホスト担当
+
+**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **H** 要実装 · **?** 未確認 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -189,7 +197,9 @@
 <a id="area-sound"></a>
 ## 音源・DSP
 
-[記号の凡例](#legend) · **◎** 安定保証 · **P** プレビュー · **?** 未検証 · **!** 保証なし
+[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **P** プレビュー · **?** 未検証 · **!** 保証なし
+
+**DAW / PLG / EXT**　**✓** 実測 · **D** 開発版 · **T** 試験ホスト · **O** OS出力 · **A** 部品あり · **H** 要実装 · **?** 未確認 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -211,7 +221,9 @@
 <a id="area-pitch"></a>
 ## 音程・音声編集
 
-[記号の凡例](#legend) · **P** プレビュー · **△** 実験段階 · **◇** 計画段階 · **?** 未検証
+[記号の凡例](#legend) · **判定**　**P** プレビュー · **△** 実験段階 · **◇** 計画段階 · **?** 未検証
+
+**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **?** 未確認 · **◇** 計画中 · **×** 非対応 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -225,7 +237,9 @@
 <a id="area-voice"></a>
 ## 歌声合成
 
-[記号の凡例](#legend) · **P** プレビュー · **△** 実験段階 · **E** 参照例 · **?** 未検証
+[記号の凡例](#legend) · **判定**　**P** プレビュー · **△** 実験段階 · **E** 参照例 · **?** 未検証
+
+**DAW / PLG / EXT**　**E** 例のみ · **F** ファイル · **?** 未確認 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -244,7 +258,9 @@
 <a id="area-analysis"></a>
 ## 解析・音源分離
 
-[記号の凡例](#legend) · **P** プレビュー · **△** 実験段階 · **E** 参照例 · **×** 未対応
+[記号の凡例](#legend) · **判定**　**P** プレビュー · **△** 実験段階 · **E** 参照例 · **×** 未対応
+
+**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **?** 未確認 · **◇** 計画中 · **×** 非対応 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -256,16 +272,94 @@
 | [楽器別ステム分離](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | — | instrument-stemsに適格な方式は登録されていません。 |
 
 <a id="area-tools"></a>
-## Tools・ホスト連携
+## Tools・探索と機能交渉
 
-[記号の凡例](#legend) · **◎** 安定保証 · **△** 実験段階 · **?** 未検証 · **H** ホスト担当 · **—** 対象外
+機能交渉では共通の版と利用できる操作を選びます。ホストが権限を付与し、どの提案を適用するか決めます。 [仕様草案](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
+[Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats)
+
+[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **△** 実験段階 · **E** 参照例 · **H** ホスト担当
+
+**DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **A** 部品あり · **E** 例のみ · **H** 要実装 · **?** 未確認 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
 | [Tools機能交渉（TypeScript・JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **◎** | A | ? | — | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のnullを保証。 [API](../typescript/README.md#tools-negotiation) |
 | [Tools機能交渉（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **◎** | A | ? | — | 共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のNoneを保証。 [API](../python/README.md#tools-negotiation) |
-| [Toolsの発見・実行](hosts.ja.md#tools-status)<a id="scope-tools-runtime"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](compatibility.ja.md#hosts) | — | Windows・macOS参照ホストでVST3・CLAPの差し替え、旧権限の失効と復旧を検証。Windowsでは指定フォルダーの探索と変更済みファイルの拒否も確認。DAW接続はVST3の提案経路です。 |
-| [Toolsの編集承認](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **H** | H | H | — | 機能交渉後の編集内容の確認と実行許可はホストが担当します。 |
+| [プラグインの探索・ロード](../../examples/sdk/tools-editing/README.md#find-vst3-and-clap-in-selected-folders)<a id="scope-tools-runtime"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](compatibility.ja.md#hosts) | — | Windowsで指定フォルダーからVST3・CLAPを検出し、許可済みモジュールをロード直前に再照合。DAW接続の確認はVST3の検出と提案までです。 |
+| [Toolsの編集承認](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)<a id="scope-tools-approval"></a> | **H** | H | H | — | 機能交渉後の編集内容の確認と実行許可はホストが担当します。 |
+| [Toolの探索と起動](../../examples/sdk/tools-editing/README.md#initialize-a-tool-over-draft-framed-stdio)<a id="scope-tool-start"></a> | **E** | E | ? | — | 指定フォルダーの記述子から保存済みのToolを探し、ローカルの許可を確認して標準入出力で接続する例です。 |
+
+<a id="area-score-tools"></a>
+## Tools・スコア編集と保存
+
+Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対する変更を提案します。Core と OSTFP のファイル仕様は変わりません。 [仕様草案](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
+[記号の凡例](#legend) · **判定**　**◐** 限定対応 · **E** 参照例
+
+**DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **E** 例のみ · **?** 未確認 · **—** 非該当
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|---|
+| [選択音符のベロシティ編集](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | 選択した音符IDの発音ベロシティだけを変更します。ホストが対象トラック、クリップ、改訂を照合してから適用します。 |
+| [音符の分割](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | 選択音を複数の発音に分けます。音高と先頭の音符IDを保ち、後続の音符には新しいIDを割り当てます。 |
+| [スケールの追加](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | 指定範囲のコードとスケールを参照し、重複のないスケールを追加します。Studioとの接続確認は追加提案までです。 |
+| [スコア変更の適用・保存・Undo](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | JavaScriptとPythonの参照ホストで提案を検査し、CoreまたはスコアのみのOSTFPを保存・再読込。Undoで原本のバイト列に戻します。 |
+| [MIDI試聴とテイク採用](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | 任意のrevision 1の例で、MIDIの試聴依頼とCoreへのテイク追加・採用を分けて扱います。 |
+
+<a id="area-project-sync"></a>
+## Tools・プロジェクト同期
+
+Project Sync r1 は同じプロジェクトを開いている各 Tool に確定した変更を通知します。別端末との同期は[ネットワークと共同制作](#area-network)を参照してください。 [仕様草案](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
+
+[記号の凡例](#legend) · **判定**　**◐** 限定対応 · **△** 実験段階 · **E** 参照例 · **?** 未検証
+
+**DAW / PLG / EXT**　**T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|---|
+| [Project Sync・変更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | TypeScript・Pythonの同一プロセス内で、編集確定後に依頼元を含む購読中の全Toolへ通知。ディスク保存前でも同期できます。 |
+| [参照権限とバックグラウンド更新](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | 選択中の音符を保ったまま、参照を許可された和声情報も更新します。購読範囲を狭めた後は新しい権限で再取得します。 |
+| [Undoと遅延通知の反映](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Windowsの試験用VST3を2台開き、編集後とUndo後の状態を両方で確認。古い改訂に対する提案はそのまま適用しません。 |
+| [再読込・保存競合の解決](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | SQLite参照例で保存改訂と操作IDを照合します。保存応答が失われても、再読込後に確定の有無を調べてから再試行できます。 |
+| [独立DAWでの同期検証](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | 参照ホストと試験用VST3で通知経路を確認。独立したDAW固有の保存・再読込・Undoを含む同期は別途検証が必要です。 |
+
+<a id="area-plugin-control"></a>
+## Tools・プラグイン操作
+
+Tool → ホスト → プラグインの順に操作が伝わります。ホストはプラグインを読み込み、許可したパラメーターを公開し、要求を確認します。各行の判定は記載の接続経路に限ります。 [仕様草案](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+[記号の凡例](#legend) · **判定**　**◐** 限定対応 · **△** 実験段階 · **E** 参照例
+
+**DAW / PLG / EXT**　**T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|---|
+| [プラグインのパラメーター取得](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Parameter Catalog revision 1で、許可されたインスタンスの項目名、型、範囲、単位、選択肢、現在値、書込権限を取得します。 |
+| [パラメーターの即時変更](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | VST3・CLAPの公開ゲインを変更し、値の再取得、音声、Undoを照合。CLAPではオン・オフと選択式の変更も確認しています。 |
+| [値・項目名の変更通知](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | CLAPの値・属性変更やVST3の項目名変更を受け、対象機器のカタログを更新します。 |
+| [ブロック内の自動制御](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | ホストが指定した音声ブロック内で、変更するフレーム位置と許容値を検査。スコア上の自動制御点の保存とは別の処理です。 |
+| [自動制御点の追加・変更・削除](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | OSTFPの指定Source Tickにある段階的な制御点を追加・置換・削除します。確定・Undo後にProject Syncで購読中のToolに反映します。 |
+| [複数インスタンスの個別操作](../../examples/sdk/tools-editing/README.md#clap-pair)<a id="scope-param-pair"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#clap-pair) | — | 同一チャンネルのCLAP 2台から対象を指定。片方の変更やUndoで、他方の値・音声・保存状態が変わらないことを確認。 |
+| [プラグイン状態の保存・復元](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)<a id="scope-param-state"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances) | — | VST3・CLAPの状態をOSTFPにまとめて保存し、新しいインスタンスで復元。プリセット一覧取得は別機能です。 |
+| [複数機器の一括変更](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)<a id="scope-param-mix"></a> | **E** | E | ? | — | 一括変更案を確認し、適用・再読込・Undoを1単位で扱います。状態を正確に復元できる参照アダプターが必要です。 |
+| [エフェクト順の確認・並べ替え](../../examples/sdk/tools-editing/README.md#save-the-new-order-in-ostfp)<a id="scope-chain-order"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#save-the-new-order-in-ostfp) | — | 処理順を取得し、並べ替え案を確認してOSTFPへ保存。ホストが変更前の順序とプロジェクト改訂を照合します。 |
+| [エフェクトの挿入](../../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp)<a id="scope-chain-add"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp) | — | ホストが提示したエフェクトと挿入位置を選びます。参照例で挿入後の保存、再読込とUndoを確認しました。 |
+| [エフェクトの削除](../../examples/sdk/tools-editing/README.md#preview-removal-of-an-existing-effect)<a id="scope-chain-remove"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#preview-removal-of-an-existing-effect) | — | 対象の依存関係を照合して削除します。Windows参照ホストで削除の保存、Undo、残したVST3だけでの再読込を確認。 |
+| [機器の差し替え・欠落時の復旧](../../examples/sdk/tools-editing/README.md#live-replacement)<a id="scope-chain-replace"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#live-replacement) | — | VST3・CLAPの処理を差し替えて旧権限を失効させ、見つからないエフェクトを再探索・復旧します。 |
+| [外部アプリからの操作](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)<a id="scope-tools-client"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | ローカルのJSONパイプやMCPから、ホストに許可済みの変更を依頼します。参照例で扱う操作と対象機器に限ります。 |
+
+<a id="area-plugin-formats"></a>
+## プラグイン形式別の接続
+
+↑ [Tools・プラグイン操作](#area-plugin-control)
+
+[記号の凡例](#legend) · **判定**　**△** 実験段階 · **?** 未検証 · **—** 対象外
+
+**DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **?** 未確認 · **×** 非対応 · **—** 非該当
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|---|
 | [VST3ホスト](hosts.ja.md#mac-playback)<a id="scope-hosts"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](compatibility.ja.md#hosts) | — | Windows・macOS参照ホストで同一製品2台と保存状態の復旧を検証。Windowsで指定フォルダーを探索。DAW接続はVST3検出と提案受信です。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-roots) |
 | [CLAPホスト](compatibility.ja.md#hosts)<a id="scope-clap"></a> | **△** | ? | [T](compatibility.ja.md#hosts) | — | Windows・macOS参照ホストで2台の左右PCM・状態の独立性、Undo、OSTFP復旧、VST3との併用を検証。Windowsでは指定フォルダーからの復旧も確認。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-roots) |
 | [AUv3ホスト](compatibility.ja.md#hosts)<a id="scope-au"></a> | **△** | ? | [T](compatibility.ja.md#hosts) | — | macOSの参照ホストでCLAPとの併用を確認しました。 |
@@ -275,7 +369,9 @@
 <a id="area-network"></a>
 ## ネットワークと共同制作
 
-[記号の凡例](#legend) · **◐** 限定対応 · **E** 参照例 · **◇** 計画段階 · **?** 未検証 · **H** ホスト担当
+[記号の凡例](#legend) · **判定**　**◐** 限定対応 · **E** 参照例 · **◇** 計画段階 · **?** 未検証 · **H** ホスト担当
+
+**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **H** 要実装 · **?** 未確認 · **◇** 計画中 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|

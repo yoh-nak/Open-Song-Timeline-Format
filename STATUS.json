@@ -1732,6 +1732,13 @@
     "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
     "next": "Update the matching destination with a linked trace when a host or physical device is tested."
   },
+  "sdkToolsMaturity": {
+    "branch": "develop",
+    "verifiedSource": "6abeb0aa32bbb71d74c4fd33bb46332aad3a0ec2",
+    "scope": "sdk/features/maturity.json and integration.json separate Tools negotiation, Editing Profile r1, Project Sync r1, parameter and chain control, and format probes. tools/build_feature_catalog.py generates per-table rating and connection keys.",
+    "checks": "Four locales, 48 generated pages, 10 catalog tests and local link checks passed. Documentation only. No new host, device or SDK runtime tests.",
+    "next": "Check independent DAW save, reopen and undo evidence before promoting sync-daw."
+  },
   "sdkFeatureMaturity": {
     "branch": "develop",
     "verifiedSource": "6e531ac66c8c779f5e079f05f5802f3c5720a19e",

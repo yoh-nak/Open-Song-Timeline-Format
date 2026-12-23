@@ -126,6 +126,8 @@ def render(records, lang):
             name = records[key][lang]["name"]
             links.append(f'{anchor(key)}[{name}]({filename(source)}#{key})')
             local.append(f'[{name}](#{key})')
+        if topic == "hosts":
+            links.append(tools_links(i, filename(MATURITY_PAGE)))
         index.append(f'| [{names[i]}]({filename(source)}) | {" · ".join(links)} |')
         page += [f"[← {home}]({filename(INDEX)}) · {maturity} · [{ref}]({filename(REFERENCE)})", "",
                  " · ".join(local), "", note, ""]
@@ -136,6 +138,8 @@ def render(records, lang):
                 "Conserva el original y revisa las pérdidas al volver a abrirlo. Los cuatro formatos vocales requieren LibreSVIP. No se verificó la reproducción en el editor de destino.",
                 "请保留原件，重读后检查已知损失。四种歌声格式需另装 LibreSVIP。目标软件的播放尚未验证。"),
                 f"[MIDI]({filename(BASE / 'singing.md')}#midi) · [OSTF Lite / WAV]({filename(REFERENCE)}#formats)", ""]
+        elif topic == "hosts":
+            page += [TOOLS_GUIDE["tools"][1][i], "", tools_links(i, filename(MATURITY_PAGE)), ""]
         elif topic == "singing":
             page += [label(
                 "The score supplies notes and pronunciation. The host chooses the singer, voice font and engine per voice. The examples below cover offline rendering and stored playback.",
@@ -172,9 +176,42 @@ AREAS = {
     "pitch": ("Pitch and audio editing", "音程・音声編集", "Tono y edición de audio", "音高与音频编辑"),
     "voice": ("Singing", "歌声合成", "Síntesis vocal", "歌声合成"),
     "analysis": ("Analysis and separation", "解析・音源分離", "Análisis y separación", "分析与分离"),
-    "tools": ("Tools and hosts", "Tools・ホスト連携", "Tools y anfitriones", "Tools 与宿主"),
+    "tools": ("Tools discovery and negotiation", "Tools・探索と機能交渉", "Detección y negociación de Tools", "Tools 发现与协商"),
+    "score-tools": ("Tools score edits and saving", "Tools・スコア編集と保存", "Edición y guardado con Tools", "Tools 乐谱编辑与保存"),
+    "project-sync": ("Tools project sync", "Tools・プロジェクト同期", "Sincronización del proyecto con Tools", "Tools 工程同步"),
+    "plugin-control": ("Plug-in control from Tools", "Tools・プラグイン操作", "Control de complementos desde Tools", "通过 Tools 控制插件"),
+    "plugin-formats": ("Host support by plug-in format", "プラグイン形式別の接続", "Compatibilidad por formato de complemento", "各插件格式的宿主支持"),
     "network": ("Network collaboration", "ネットワークと共同制作", "Colaboración en red", "网络协作"),
 }
+TOOLS_GUIDE = {
+    "tools": ("DRAFT.ja", (
+        "Negotiation selects a shared version and available operations. The host grants access and decides which proposals to apply.",
+        "機能交渉では共通の版と利用できる操作を選びます。ホストが権限を付与し、どの提案を適用するか決めます。",
+        "La negociación elige una versión común y las operaciones disponibles. El anfitrión concede permisos y decide qué propuestas aplicar.",
+        "协商选择共同版本和可用操作。宿主授予权限并决定采纳哪些提案。")),
+    "score-tools": ("EDITING_PROFILE", (
+        "Editing Profile r1 lets a Tool propose changes to selected project data. The Core and OSTFP schemas stay unchanged.",
+        "Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対する変更を提案します。Core と OSTFP のファイル仕様は変わりません。",
+        "Editing Profile r1 permite proponer cambios en datos seleccionados del proyecto. Los esquemas de Core y OSTFP se mantienen.",
+        "Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core 与 OSTFP 的模式保持不变。")),
+    "project-sync": ("PROJECT_SYNC", (
+        "Project Sync r1 tells Tools sharing an open project about committed changes. See [network collaboration](#area-network) for separate machines.",
+        "Project Sync r1 は同じプロジェクトを開いている各 Tool に確定した変更を通知します。別端末との同期は[ネットワークと共同制作](#area-network)を参照してください。",
+        "Project Sync r1 avisa de cambios confirmados a las Tools del mismo proyecto abierto. Para otros equipos, consulta [colaboración en red](#area-network).",
+        "Project Sync r1 将已提交的修改通知打开同一工程的各个 Tool。跨设备同步见[网络协作](#area-network)。")),
+    "plugin-control": ("PARAMETER_CATALOG", (
+        "Tool → host → plug-in. The host loads the plug-in, exposes permitted parameters and checks requests. Each row covers only the tested path.",
+        "Tool → ホスト → プラグインの順に操作が伝わります。ホストはプラグインを読み込み、許可したパラメーターを公開し、要求を確認します。各行の判定は記載の接続経路に限ります。",
+        "Tool → anfitrión → complemento. El anfitrión carga el complemento, expone los parámetros autorizados y comprueba las solicitudes. Cada fila cubre solo la vía indicada.",
+        "Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查请求。每行仅适用于所列路径。")),
+}
+
+
+def tools_links(i, path=""):
+    return " · ".join(f"[{AREAS[k][i]}]({path}#area-{k})"
+                      for k in ("score-tools", "project-sync", "plugin-control", "plugin-formats"))
+
+
 MATURITY = ROOT / BASE / "maturity.json"
 LEVELS = {
     "stable": ("Stable contract", "安定保証", "Contrato estable", "稳定保证"),
@@ -332,7 +369,7 @@ READINESS = {
     "unknown": ("Unknown", "未確認", "Sin verificar", "未确认"),
     "pending": ("Planned", "計画中", "Previsto", "规划中"),
     "blocked": ("Unavailable", "非対応", "No disponible", "不支持"),
-    "na": ("—", "—", "—", "—"),
+    "na": ("Not applicable", "非該当", "No aplica", "不适用"),
 }
 ADOPTION = "../../docs/SDK_ADOPTION.md#"
 STUDIO = "../../docs/STUDIO_INTEGRATION{lang}.md#"
@@ -348,7 +385,18 @@ def conversion_plan(lang):
     return f"[◇ {text}]({CONVERSION_PLAN.format(lang='' if lang == 'en' else '.' + lang)})"
 
 
+EDITING = "../../examples/sdk/tools-editing/README.md#"
 ROUTES = {
+    "tool-edit": (1, "probe", EDITING + "run-the-windows-vst3-comparison"),
+    "tool-sync": (1, "probe", EDITING + "verify-the-native-project-sync-binding"),
+    "tool-params": (1, "probe", EDITING + "control-vst3-and-clap-from-one-client"),
+    "tool-points": (1, "probe", EDITING + "request-a-saved-point-edit-from-vst3"),
+    "tool-pair": (1, "probe", EDITING + "clap-pair"),
+    "tool-state": (1, "probe", EDITING + "restore-state-in-fresh-instances"),
+    "tool-chain": (1, "probe", EDITING + "save-the-new-order-in-ostfp"),
+    "tool-insert": (1, "probe", EDITING + "save-an-inserted-effect-and-undo-in-ostfp"),
+    "tool-remove": (1, "probe", EDITING + "preview-removal-of-an-existing-effect"),
+    "tool-replace": (1, "probe", EDITING + "live-replacement"),
     "conversion-plan": (2, "pending", CONVERSION_PLAN),
     "studio-open": (0, "connected", STUDIO + "ostfp"),
     "studio-tools": (0, "connected", STUDIO + "tools"),
@@ -420,15 +468,14 @@ def symbol_legend(i):
     targets = ("Integration", "結合状況", "Integración", "集成情况")[i]
     hint = ("Linked symbols open the supporting evidence.", "リンク付きの記号から確認記録を開けます。",
             "Los símbolos enlazados llevan a las pruebas.", "点击带链接的符号可查看验证依据。")[i]
-    na = ("Not applicable", "非該当", "No aplica", "不适用")[i]
     return [anchor("legend"), "### " + LEGEND[i], "",
             f"**{level}**", "", mark_key(LEVEL_MARKS, LEVELS, i), "",
             f"**{targets}**　DAW · PLG = {DESTINATIONS[1][i]} · EXT = {DESTINATIONS[2][i]}", "",
-            mark_key(ROUTE_MARKS, READINESS, i, ROUTE_MARKS.keys() - {"na"}) + f" · **—** {na}",
+            mark_key(ROUTE_MARKS, READINESS, i),
             "", hint, ""]
 
 
-def integration_cells(rows, lang, highlights=None):
+def integration_cells(rows, lang, highlights=None, by_area=None):
     states = json.loads(INTEGRATION.read_text("utf8"), object_pairs_hook=unique)
     if states.keys() != rows.keys():
         raise ValueError(f"Missing or extra integration IDs: {sorted(states.keys() ^ rows.keys())}")
@@ -440,11 +487,15 @@ def integration_cells(rows, lang, highlights=None):
         cells = []
         for column, code in enumerate(codes):
             if code in BASE_STATES:
+                if by_area is not None:
+                    by_area[rows[key]["area"]].add(code)
                 cells.append(ROUTE_MARKS[code])
                 continue
             if code not in ROUTES or ROUTES[code][0] != column:
                 raise ValueError(f"Unknown or misplaced integration route: {key}/{code}")
             _, state, path = ROUTES[code]
+            if by_area is not None:
+                by_area[rows[key]["area"]].add(state)
             evidence = path.format(lang="" if lang == "en" else "." + lang)
             label = READINESS[state][i]
             cells.append(f"[{ROUTE_MARKS[state]}]({evidence})")
@@ -458,7 +509,8 @@ def maturity_section(lang, home, ref, note):
     rows = json.loads(MATURITY.read_text("utf8"), object_pairs_hook=unique)
     title, header, *guide = GUIDE[lang]
     highlights = [{} for _ in DESTINATIONS]
-    connections = integration_cells(rows, lang, highlights)
+    by_area = {key: set() for key in AREAS}
+    connections = integration_cells(rows, lang, highlights, by_area)
     i = LANGS.index(lang)
     page = edition(MATURITY_PAGE, lang)
     columns = header.split(" | ")
@@ -512,7 +564,16 @@ def maturity_section(lang, home, ref, note):
         lines += [anchor("area-" + key), "## " + AREAS[key][i], ""]
         if key == "conversion":
             lines += [conversion_plan(lang), ""]
-        lines += [f"[{LEGEND[i]}](#legend) · " + mark_key(LEVEL_MARKS, LEVELS, i, used[key]), "",
+        if key in TOOLS_GUIDE:
+            spec, descriptions = TOOLS_GUIDE[key]
+            link = ("Draft", "仕様草案", "Borrador", "草案")[i]
+            lines += [f"{descriptions[i]} [{link}](../../spec/6.0/OSTF_TOOLS_{spec}.md)", ""]
+        if key == "tools":
+            lines += [tools_links(i), ""]
+        if key == "plugin-formats":
+            lines += [f"↑ [{AREAS['plugin-control'][i]}](#area-plugin-control)", ""]
+        lines += [f"[{LEGEND[i]}](#legend) · **{columns[1]}**　" + mark_key(LEVEL_MARKS, LEVELS, i, used[key]), "",
+                  "**DAW / PLG / EXT**　" + mark_key(ROUTE_MARKS, READINESS, i, by_area[key]), "",
                   f"| {header} |", "|---|:---:|:---:|:---:|:---:|---|", *entries, ""]
     return "\n".join(lines)
 

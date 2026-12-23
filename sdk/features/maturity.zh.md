@@ -13,23 +13,23 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  ◎ 稳定保证 **20** · ◐ 有限支持 **5** · P 预览版 **18** · △ 实验阶段 **20** · E 参考示例 **16**
+**实现与提供情况**  ◎ 稳定保证 **20** · ◐ 有限支持 **11** · P 预览版 **18** · △ 实验阶段 **28** · E 参考示例 **25**
 
 **规划与缺口**  ◇ 规划中 **2** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
-**验证与保证限制**  ? 未验证 **11** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
+**验证与保证限制**  ? 未验证 **12** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
 **职责与范围**  H 宿主负责 **4** · — 范围之外 **3** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## 各目标集成情况
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 与宿主](#area-tools) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
-- **DAW · ● 已接入 (3)**　[乐曲与工程读写](#scope-score-io) · [Tools 发现与执行](#scope-tools-runtime) · [VST3 宿主](#scope-hosts)
+- **DAW · ● 已接入 (6)**　[乐曲与工程读写](#scope-score-io) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [VST3 宿主](#scope-hosts)
 - **DAW · D 开发版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [离线串联 DSP](#scope-serial)
 - **DAW · ✓ 实测 (4)**　[正弦波音源](#scope-sine) · [Portable DSP 分块处理](#scope-dsp) · [滤波与均衡](#scope-filters) · [动态处理](#scope-dynamics)
-- **插件 · T 测试宿主 (5)**　[OSTF Synth · CLAP 乐器](#scope-instrument-clap) · [Tools 发现与执行](#scope-tools-runtime) · [VST3 宿主](#scope-hosts) · [CLAP 宿主](#scope-clap) · [AUv3 宿主](#scope-au)
+- **插件 · T 测试宿主 (24)**　[OSTF Synth · CLAP 乐器](#scope-instrument-clap) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [乐谱修改的应用、保存与撤销](#scope-tool-save) · [Project Sync · 变更通知](#scope-sync-view) · [读取授权与后台刷新](#scope-sync-grants) · [撤销与延迟通知](#scope-sync-undo) · [读取插件参数](#scope-param-list) · [实时修改参数](#scope-param-write) · [参数值与名称变更通知](#scope-param-notify) · [音频块内自动化](#scope-param-block) · [增改和删除自动化点](#scope-param-points) · [独立控制多个实例](#scope-param-pair) · [插件状态保存与恢复](#scope-param-state) · [查看与重排效果链](#scope-chain-order) · [插入效果](#scope-chain-add) · [删除效果](#scope-chain-remove) · [替换与缺失恢复](#scope-chain-replace) · [外部应用控制](#scope-tools-client) · [VST3 宿主](#scope-hosts) · [CLAP 宿主](#scope-clap) · [AUv3 宿主](#scope-au)
 - **插件 · ✓ 实测 (4)**　[正弦波音源](#scope-sine) · [Portable DSP 分块处理](#scope-dsp) · [滤波与均衡](#scope-filters) · [动态处理](#scope-dynamics)
 - **外部设备 · ◇ 规划中 (8)**　[DAWproject 音符双向转换](#scope-exchange-dawproject) · [MusicXML 双向转换](#scope-musicxml-roundtrip) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [MusicXML 4.0 · Python CLI 导出](#scope-xml-export) · [歌声工程双向转换 · SVP](#scope-exchange-svp) · [歌声工程双向转换 · VSQX](#scope-exchange-vsqx) · [歌声工程双向转换 · VPR](#scope-exchange-vpr) · [歌声工程双向转换 · USTX](#scope-exchange-ustx)
 - **外部设备 · O 系统输出 (8)**　[Keys · 分块合成](#scope-keys) · [Keys · 实时处理时限](#scope-keys-deadline) · [Portable DSP · 原生 C ABI](#scope-native-dsp) · [DSP · 实时播放时限](#scope-dsp-realtime) · [Portable DSP 分块处理](#scope-dsp) · [动态处理](#scope-dynamics) · [立体声延迟](#scope-delay) · [响度与频谱](#scope-meters)
@@ -86,7 +86,7 @@
 
 点击功能名称查看依据。评级仅适用于所列接口和环境。 本文使用机器辅助编写。
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 与宿主](#area-tools) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 <a id="legend"></a>
 ### 符号说明
@@ -110,7 +110,9 @@
 
 [◇ 外部设备和 LLM 通过宿主请求转换的设计方案（未实现）](../../examples/sdk/external-conversion.md#plan.zh)
 
-[符号说明](#legend) · **◎** 稳定保证 · **◐** 有限支持 · **△** 实验阶段 · **×** 暂不支持 · **?** 未验证 · **—** 范围之外
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **◐** 有限支持 · **△** 实验阶段 · **×** 暂不支持 · **?** 未验证 · **—** 范围之外
+
+**DAW / PLG / EXT**　**D** 开发版 · **F** 文件交换 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -129,7 +131,9 @@
 <a id="area-files"></a>
 ## 乐谱与工程
 
-[符号说明](#legend) · **◎** 稳定保证 · **?** 未验证 · **!** 无保证 · **H** 宿主负责 · **—** 范围之外
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **?** 未验证 · **!** 无保证 · **H** 宿主负责 · **—** 范围之外
+
+**DAW / PLG / EXT**　**●** 已接入 · **D** 开发版 · **A** 已有组件 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -153,7 +157,9 @@
 <a id="area-notation"></a>
 ## 记谱与编辑
 
-[符号说明](#legend) · **◎** 稳定保证 · **P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+
+**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -175,7 +181,9 @@
 <a id="area-arrangement"></a>
 ## 编曲与生成
 
-[符号说明](#legend) · **◎** 稳定保证 · **△** 实验阶段 · **?** 未验证 · **H** 宿主负责
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **△** 实验阶段 · **?** 未验证 · **H** 宿主负责
+
+**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -189,7 +197,9 @@
 <a id="area-sound"></a>
 ## 音源与 DSP
 
-[符号说明](#legend) · **◎** 稳定保证 · **P** 预览版 · **?** 未验证 · **!** 无保证
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **P** 预览版 · **?** 未验证 · **!** 无保证
+
+**DAW / PLG / EXT**　**✓** 实测 · **D** 开发版 · **T** 测试宿主 · **O** 系统输出 · **A** 已有组件 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -211,7 +221,9 @@
 <a id="area-pitch"></a>
 ## 音高与音频编辑
 
-[符号说明](#legend) · **P** 预览版 · **△** 实验阶段 · **◇** 规划中 · **?** 未验证
+[符号说明](#legend) · **状态**　**P** 预览版 · **△** 实验阶段 · **◇** 规划中 · **?** 未验证
+
+**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -225,7 +237,9 @@
 <a id="area-voice"></a>
 ## 歌声合成
 
-[符号说明](#legend) · **P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+[符号说明](#legend) · **状态**　**P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+
+**DAW / PLG / EXT**　**E** 仅示例 · **F** 文件交换 · **?** 未确认 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -244,7 +258,9 @@
 <a id="area-analysis"></a>
 ## 分析与分离
 
-[符号说明](#legend) · **P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **×** 暂不支持
+[符号说明](#legend) · **状态**　**P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **×** 暂不支持
+
+**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -256,16 +272,94 @@
 | [按乐器分轨](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | — | instrument-stems 暂无合格方法。 |
 
 <a id="area-tools"></a>
-## Tools 与宿主
+## Tools 发现与协商
 
-[符号说明](#legend) · **◎** 稳定保证 · **△** 实验阶段 · **?** 未验证 · **H** 宿主负责 · **—** 范围之外
+协商选择共同版本和可用操作。宿主授予权限并决定采纳哪些提案。 [草案](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
+[Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats)
+
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例 · **H** 宿主负责
+
+**DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
 | [Tools 协商（TypeScript / JS）](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **◎** | A | ? | — | 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。 [API](../typescript/README.md#tools-negotiation) |
 | [Tools 协商（Python）](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **◎** | A | ? | — | 保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 None。 [API](../python/README.md#tools-negotiation) |
-| [Tools 发现与执行](hosts.zh.md#tools-status)<a id="scope-tools-runtime"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](compatibility.zh.md#hosts) | — | Windows 和 macOS 参考宿主已验证 VST3/CLAP 替换、权限撤销和恢复。Windows 已验证目录扫描和拒绝变更的模块。DAW 已接入 VST3 提案。 |
-| [Tools 编辑审批](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **H** | H | H | — | 协商后由宿主审核并授权编辑。 |
+| [插件发现与加载](../../examples/sdk/tools-editing/README.md#find-vst3-and-clap-in-selected-folders)<a id="scope-tools-runtime"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](compatibility.zh.md#hosts) | — | Windows 从指定目录发现 VST3 和 CLAP，加载前复核已批准模块。DAW 接入仅验证 VST3 发现与提案。 |
+| [Tools 编辑审批](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)<a id="scope-tools-approval"></a> | **H** | H | H | — | 协商后由宿主审核并授权编辑。 |
+| [Tool 发现与启动](../../examples/sdk/tools-editing/README.md#initialize-a-tool-over-draft-framed-stdio)<a id="scope-tool-start"></a> | **E** | E | ? | — | 在指定目录扫描描述文件，解析已存 Tool 引用，核对本地许可后通过标准输入输出建立会话。 |
+
+<a id="area-score-tools"></a>
+## Tools 乐谱编辑与保存
+
+Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core 与 OSTFP 的模式保持不变。 [草案](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
+[符号说明](#legend) · **状态**　**◐** 有限支持 · **E** 参考示例
+
+**DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **E** 仅示例 · **?** 未确认 · **—** 不适用
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|---|
+| [音符力度编辑](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | 只修改所选音符的起音力度。宿主在应用前核对轨道、片段和修订号。 |
+| [音符拆分](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | 将所选音符拆成多次发音。保留音高和首音 ID，其余分配新 ID。 |
+| [添加音阶](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | 读取选区内的和弦与音阶，添加不重叠的音阶。Studio 仅确认添加提案的接入。 |
+| [乐谱修改的应用、保存与撤销](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | JavaScript 和 Python 参考宿主校验提案，保存并重开 Core 或仅含乐谱的 OSTFP。撤销恢复原始字节。 |
+| [MIDI 试听与录音片段采纳](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | 可选修订版 1 示例将 MIDI 试听请求与向 Core 添加及采纳片段分开处理。 |
+
+<a id="area-project-sync"></a>
+## Tools 工程同步
+
+Project Sync r1 将已提交的修改通知打开同一工程的各个 Tool。跨设备同步见[网络协作](#area-network)。 [草案](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
+
+[符号说明](#legend) · **状态**　**◐** 有限支持 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+
+**DAW / PLG / EXT**　**T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|---|
+| [Project Sync · 变更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | TypeScript 和 Python 进程内宿主在提交后通知所有订阅的 Tool，包括发起方。无需先写入磁盘。 |
+| [读取授权与后台刷新](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | 保留当前音符选择并刷新获准读取的和声。缩小订阅范围后按新权限重新获取。 |
+| [撤销与延迟通知](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Windows 上两个 VST3 测试实例读取编辑和撤销后的状态。修订检查防止沿用过期提案。 |
+| [重开与保存冲突处理](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | SQLite 示例在重开后核对存储修订号及操作 ID。丢失响应时先确认结果再重试。 |
+| [独立 DAW 同步验证](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | 参考宿主和测试 VST3 已验证通知路径。独立 DAW 的保存、重开与撤销同步仍需单独验证。 |
+
+<a id="area-plugin-control"></a>
+## 通过 Tools 控制插件
+
+Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查请求。每行仅适用于所列路径。 [草案](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+[符号说明](#legend) · **状态**　**◐** 有限支持 · **△** 实验阶段 · **E** 参考示例
+
+**DAW / PLG / EXT**　**T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|---|
+| [读取插件参数](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 通过 Parameter Catalog 修订版 1 读取已授权实例的参数名称、类型、范围、单位、选项、当前值和写入权限。 |
+| [实时修改参数](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 修改 VST3 和 CLAP 公开增益，核对回读值、音频与撤销。CLAP 另验证开关和选项。 |
+| [参数值与名称变更通知](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 接收 CLAP 值或元数据变更以及 VST3 名称变更，刷新对应设备目录。 |
+| [音频块内自动化](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 核对宿主指定音频块内的帧位置与允许值，不写入持久自动化轨道。 |
+| [增改和删除自动化点](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | 在 OSTFP 的指定源时间刻度插入、替换或删除阶梯控制点。提交和撤销后由 Project Sync 刷新订阅视图。 |
+| [独立控制多个实例](../../examples/sdk/tools-editing/README.md#clap-pair)<a id="scope-param-pair"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#clap-pair) | — | 在同一通道的两个 CLAP 实例中指定一个，确认修改和撤销不会改变另一个的参数、音频及状态。 |
+| [插件状态保存与恢复](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)<a id="scope-param-state"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances) | — | 将 VST3 和 CLAP 状态保存到 OSTFP，再在新实例中恢复。浏览预设属于独立功能。 |
+| [Global Mix 批量修改](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)<a id="scope-param-mix"></a> | **E** | E | ? | — | 预览、确认、回读和撤销整批修改。参考宿主要求适配器可精确恢复状态。 |
+| [查看与重排效果链](../../examples/sdk/tools-editing/README.md#save-the-new-order-in-ostfp)<a id="scope-chain-order"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#save-the-new-order-in-ostfp) | — | 读取效果链，预览新顺序并保存到 OSTFP。宿主核对原顺序和工程修订号。 |
+| [插入效果](../../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp)<a id="scope-chain-add"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp) | — | 选择宿主提供的效果及插入位置。参考示例验证保存、重开及撤销。 |
+| [删除效果](../../examples/sdk/tools-editing/README.md#preview-removal-of-an-existing-effect)<a id="scope-chain-remove"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#preview-removal-of-an-existing-effect) | — | 删除前检查实例依赖。Windows 参考宿主验证删除后保存、撤销以及仅加载剩余 VST3 的重开。 |
+| [替换与缺失恢复](../../examples/sdk/tools-editing/README.md#live-replacement)<a id="scope-chain-replace"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#live-replacement) | — | 替换 VST3 或 CLAP 工作进程、撤销原授权并重新查找和恢复缺失效果。 |
+| [外部应用控制](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)<a id="scope-tools-client"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 本地客户端通过 JSON 管道或 MCP 请求宿主执行已授权修改，仅限示例支持的操作和设备。 |
+
+<a id="area-plugin-formats"></a>
+## 各插件格式的宿主支持
+
+↑ [通过 Tools 控制插件](#area-plugin-control)
+
+[符号说明](#legend) · **状态**　**△** 实验阶段 · **?** 未验证 · **—** 范围之外
+
+**DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **?** 未确认 · **×** 不支持 · **—** 不适用
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|---|
 | [VST3 宿主](hosts.zh.md#mac-playback)<a id="scope-hosts"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](compatibility.zh.md#hosts) | — | Windows 和 macOS 参考宿主已验证双实例和恢复。Windows 已验证目录扫描。DAW 接入仅指 VST3 发现和提案接收。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-roots) |
 | [CLAP 宿主](compatibility.zh.md#hosts)<a id="scope-clap"></a> | **△** | ? | [T](compatibility.zh.md#hosts) | — | Windows 和 macOS 参考宿主验证双声道隔离、撤销、OSTFP 恢复及与 VST3 并用。Windows 还验证了目录扫描和恢复。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-roots) |
 | [AUv3 宿主](compatibility.zh.md#hosts)<a id="scope-au"></a> | **△** | ? | [T](compatibility.zh.md#hosts) | — | macOS 参考宿主已验证 AUv3 与 CLAP 共用。 |
@@ -275,7 +369,9 @@
 <a id="area-network"></a>
 ## 网络协作
 
-[符号说明](#legend) · **◐** 有限支持 · **E** 参考示例 · **◇** 规划中 · **?** 未验证 · **H** 宿主负责
+[符号说明](#legend) · **状态**　**◐** 有限支持 · **E** 参考示例 · **◇** 规划中 · **?** 未验证 · **H** 宿主负责
+
+**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **◇** 规划中 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|

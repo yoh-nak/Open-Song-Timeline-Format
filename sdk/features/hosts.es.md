@@ -10,6 +10,10 @@
 
 Texto con asistencia automática.
 
+La negociación elige una versión común y las operaciones disponibles. El anfitrión concede permisos y decide qué propuestas aplicar.
+
+[Edición y guardado con Tools](maturity.es.md#area-score-tools) · [Sincronización del proyecto con Tools](maturity.es.md#area-project-sync) · [Control de complementos desde Tools](maturity.es.md#area-plugin-control) · [Compatibilidad por formato de complemento](maturity.es.md#area-plugin-formats)
+
 <a id="tools-status"></a>
 ## OSTF Tools
 

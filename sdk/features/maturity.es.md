@@ -13,23 +13,23 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **20** · ◐ Soporte limitado **5** · P Vista previa **18** · △ Experimental **20** · E Ejemplo de referencia **16**
+**Implementación**  ◎ Contrato estable **20** · ◐ Soporte limitado **11** · P Vista previa **18** · △ Experimental **28** · E Ejemplo de referencia **25**
 
 **Planes y carencias**  ◇ Previsto **2** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
-**Pruebas y garantías**  ? Sin verificar **11** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
+**Pruebas y garantías**  ? Sin verificar **12** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
 **Responsabilidad y alcance**  H Responsabilidad del anfitrión **4** · — Fuera de alcance **3** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## Estado de integración
 
-[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Tools y anfitriones](#area-tools) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
-- **DAW · ● Conectado (3)**　[Entrada y salida de partituras y proyectos](#scope-score-io) · [Detección y ejecución de Tools](#scope-tools-runtime) · [Anfitrión VST3](#scope-hosts)
+- **DAW · ● Conectado (6)**　[Entrada y salida de partituras y proyectos](#scope-score-io) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Anfitrión VST3](#scope-hosts)
 - **DAW · D En desarrollo (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · importación](#scope-musicxml) · [DSP en serie sin conexión](#scope-serial)
 - **DAW · ✓ Probado (4)**　[Sintetizador sinusoidal](#scope-sine) · [Procesamiento DSP por bloques](#scope-dsp) · [Filtros y ecualización](#scope-filters) · [Dinámica](#scope-dynamics)
-- **Complemento · T Host de prueba (5)**　[OSTF Synth · instrumento CLAP](#scope-instrument-clap) · [Detección y ejecución de Tools](#scope-tools-runtime) · [Anfitrión VST3](#scope-hosts) · [Anfitrión CLAP](#scope-clap) · [Anfitrión AUv3](#scope-au)
+- **Complemento · T Host de prueba (24)**　[OSTF Synth · instrumento CLAP](#scope-instrument-clap) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Aplicación, guardado y deshacer](#scope-tool-save) · [Project Sync · avisos de cambios](#scope-sync-view) · [Permisos y actualización en segundo plano](#scope-sync-grants) · [Deshacer y avisos tardíos](#scope-sync-undo) · [Lectura de parámetros](#scope-param-list) · [Cambios de parámetros en vivo](#scope-param-write) · [Avisos de cambios de parámetros](#scope-param-notify) · [Automatización por bloque](#scope-param-block) · [Edición de puntos guardados](#scope-param-points) · [Control de varias instancias](#scope-param-pair) · [Guardado y restauración del estado](#scope-param-state) · [Consulta y orden de efectos](#scope-chain-order) · [Inserción de efectos](#scope-chain-add) · [Eliminación de efectos](#scope-chain-remove) · [Sustitución y recuperación](#scope-chain-replace) · [Control desde aplicaciones externas](#scope-tools-client) · [Anfitrión VST3](#scope-hosts) · [Anfitrión CLAP](#scope-clap) · [Anfitrión AUv3](#scope-au)
 - **Complemento · ✓ Probado (4)**　[Sintetizador sinusoidal](#scope-sine) · [Procesamiento DSP por bloques](#scope-dsp) · [Filtros y ecualización](#scope-filters) · [Dinámica](#scope-dynamics)
 - **Dispositivo externo · ◇ Previsto (8)**　[Intercambio de notas DAWproject](#scope-exchange-dawproject) · [Intercambio MusicXML](#scope-musicxml-roundtrip) · [MusicXML 4.0 · importación](#scope-musicxml) · [MusicXML 4.0 · Exportación CLI de Python](#scope-xml-export) · [Intercambio vocal · SVP](#scope-exchange-svp) · [Intercambio vocal · VSQX](#scope-exchange-vsqx) · [Intercambio vocal · VPR](#scope-exchange-vpr) · [Intercambio vocal · USTX](#scope-exchange-ustx)
 - **Dispositivo externo · O Salida SO (8)**　[Keys · síntesis por bloques](#scope-keys) · [Keys · plazos en tiempo real](#scope-keys-deadline) · [Portable DSP · ABI de C](#scope-native-dsp) · [DSP · reproducción en tiempo real](#scope-dsp-realtime) · [Procesamiento DSP por bloques](#scope-dsp) · [Dinámica](#scope-dynamics) · [Retardo estéreo](#scope-delay) · [Sonoridad y espectro](#scope-meters)
@@ -86,7 +86,7 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 
 Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados. Texto con asistencia automática.
 
-[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Tools y anfitriones](#area-tools) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
 <a id="legend"></a>
 ### Leyenda
@@ -110,7 +110,9 @@ Los símbolos enlazados llevan a las pruebas.
 
 [◇ Solicitudes de conversión desde dispositivos y LLM mediante un anfitrión · solo diseño](../../examples/sdk/external-conversion.md#plan.es)
 
-[Leyenda](#legend) · **◎** Contrato estable · **◐** Soporte limitado · **△** Experimental · **×** Sin soporte · **?** Sin verificar · **—** Fuera de alcance
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **◐** Soporte limitado · **△** Experimental · **×** Sin soporte · **?** Sin verificar · **—** Fuera de alcance
+
+**DAW / PLG / EXT**　**D** En desarrollo · **F** Archivo · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
@@ -129,7 +131,9 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-files"></a>
 ## Partituras y proyectos
 
-[Leyenda](#legend) · **◎** Contrato estable · **?** Sin verificar · **!** Sin garantía · **H** Responsabilidad del anfitrión · **—** Fuera de alcance
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **?** Sin verificar · **!** Sin garantía · **H** Responsabilidad del anfitrión · **—** Fuera de alcance
+
+**DAW / PLG / EXT**　**●** Conectado · **D** En desarrollo · **A** Componente · **H** Por integrar · **?** Sin verificar · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
@@ -153,7 +157,9 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-notation"></a>
 ## Notación y edición
 
-[Leyenda](#legend) · **◎** Contrato estable · **P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar
+
+**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
@@ -175,7 +181,9 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-arrangement"></a>
 ## Arreglos y generación
 
-[Leyenda](#legend) · **◎** Contrato estable · **△** Experimental · **?** Sin verificar · **H** Responsabilidad del anfitrión
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **△** Experimental · **?** Sin verificar · **H** Responsabilidad del anfitrión
+
+**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **H** Por integrar · **?** Sin verificar · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
@@ -189,7 +197,9 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-sound"></a>
 ## Instrumentos y DSP
 
-[Leyenda](#legend) · **◎** Contrato estable · **P** Vista previa · **?** Sin verificar · **!** Sin garantía
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **P** Vista previa · **?** Sin verificar · **!** Sin garantía
+
+**DAW / PLG / EXT**　**✓** Probado · **D** En desarrollo · **T** Host de prueba · **O** Salida SO · **A** Componente · **H** Por integrar · **?** Sin verificar · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
@@ -211,7 +221,9 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-pitch"></a>
 ## Tono y edición de audio
 
-[Leyenda](#legend) · **P** Vista previa · **△** Experimental · **◇** Previsto · **?** Sin verificar
+[Leyenda](#legend) · **Estado**　**P** Vista previa · **△** Experimental · **◇** Previsto · **?** Sin verificar
+
+**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
@@ -225,7 +237,9 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-voice"></a>
 ## Síntesis vocal
 
-[Leyenda](#legend) · **P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar
+[Leyenda](#legend) · **Estado**　**P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar
+
+**DAW / PLG / EXT**　**E** Solo ejemplo · **F** Archivo · **?** Sin verificar · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
@@ -244,7 +258,9 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-analysis"></a>
 ## Análisis y separación
 
-[Leyenda](#legend) · **P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **×** Sin soporte
+[Leyenda](#legend) · **Estado**　**P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **×** Sin soporte
+
+**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
@@ -256,16 +272,94 @@ Los símbolos enlazados llevan a las pruebas.
 | [Separación por instrumento](../source-separation/README.md)<a id="scope-stems"></a> | **×** | × | × | — | No hay métodos aprobados para instrument-stems. |
 
 <a id="area-tools"></a>
-## Tools y anfitriones
+## Detección y negociación de Tools
 
-[Leyenda](#legend) · **◎** Contrato estable · **△** Experimental · **?** Sin verificar · **H** Responsabilidad del anfitrión · **—** Fuera de alcance
+La negociación elige una versión común y las operaciones disponibles. El anfitrión concede permisos y decide qué propuestas aplicar. [Borrador](../../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
+
+[Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats)
+
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **△** Experimental · **E** Ejemplo de referencia · **H** Responsabilidad del anfitrión
+
+**DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **A** Componente · **E** Solo ejemplo · **H** Por integrar · **?** Sin verificar · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
 | [Negociación Tools · TypeScript / JS](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **◎** | A | ? | — | Mayor revisión común, operaciones compatibles en orden o null. [API](../typescript/README.md#tools-negotiation) |
 | [Negociación Tools · Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **◎** | A | ? | — | Mayor revisión común, operaciones compatibles en orden o None. [API](../python/README.md#tools-negotiation) |
-| [Detección y ejecución de Tools](hosts.es.md#tools-status)<a id="scope-tools-runtime"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](compatibility.es.md#hosts) | — | Windows/macOS probaron sustitución y recuperación VST3/CLAP. Windows probó carpetas y rechazo de módulos modificados. La conexión DAW cubre propuestas VST3. |
-| [Autorización de cambios de Tools](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **H** | H | H | — | El anfitrión revisa y autoriza los cambios tras la negociación. |
+| [Detección y carga de complementos](../../examples/sdk/tools-editing/README.md#find-vst3-and-clap-in-selected-folders)<a id="scope-tools-runtime"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](compatibility.es.md#hosts) | — | Windows busca VST3 y CLAP en carpetas elegidas y vuelve a comprobar los módulos antes de cargarlos. La DAW cubre detección y propuestas VST3. |
+| [Autorización de cambios de Tools](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)<a id="scope-tools-approval"></a> | **H** | H | H | — | El anfitrión revisa y autoriza los cambios tras la negociación. |
+| [Detección e inicio de Tools](../../examples/sdk/tools-editing/README.md#initialize-a-tool-over-draft-framed-stdio)<a id="scope-tool-start"></a> | **E** | E | ? | — | Busca descriptores en carpetas autorizadas, resuelve la referencia y comprueba el permiso local antes de iniciar la sesión por stdio. |
+
+<a id="area-score-tools"></a>
+## Edición y guardado con Tools
+
+Editing Profile r1 permite proponer cambios en datos seleccionados del proyecto. Los esquemas de Core y OSTFP se mantienen. [Borrador](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
+
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **E** Ejemplo de referencia
+
+**DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
+
+| Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|---|
+| [Edición de velocidad de notas](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Cambia solo la velocidad de ataque de las notas seleccionadas. El anfitrión comprueba pista, clip y revisión antes de aplicar. |
+| [División de notas](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Divide las notas seleccionadas. Mantiene la altura y el primer ID y asigna nuevos ID al resto. |
+| [Adición de escalas](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Consulta acordes y escalas del intervalo y añade escalas sin solaparlas. La conexión con Studio solo cubre adiciones. |
+| [Aplicación, guardado y deshacer](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Los anfitriones JavaScript y Python validan, guardan y reabren Core u OSTFP con solo la partitura. Deshacer restaura los bytes originales. |
+| [Escucha MIDI y selección de toma](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | El ejemplo opcional de revisión 1 separa la escucha MIDI de la adición y selección de una toma en Core. |
+
+<a id="area-project-sync"></a>
+## Sincronización del proyecto con Tools
+
+Project Sync r1 avisa de cambios confirmados a las Tools del mismo proyecto abierto. Para otros equipos, consulta [colaboración en red](#area-network). [Borrador](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
+
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar
+
+**DAW / PLG / EXT**　**T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
+
+| Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|---|
+| [Project Sync · avisos de cambios](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Los anfitriones TypeScript y Python notifican tras confirmar a todos los Tools suscritos, incluido el emisor, sin exigir escritura en disco. |
+| [Permisos y actualización en segundo plano](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Actualiza la armonía autorizada sin perder la selección de notas. Tras reducir permisos se vuelve a leer con el nuevo alcance. |
+| [Deshacer y avisos tardíos](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Dos instancias VST3 en Windows leen el estado editado y el restaurado. Se comprueba la revisión para evitar propuestas obsoletas. |
+| [Reapertura y conflictos al guardar](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | El ejemplo SQLite comprueba revisión e ID tras reabrir. Si se pierde la respuesta se consulta el resultado antes de reintentar. |
+| [Pruebas en DAW independientes](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | Se probó la notificación en el anfitrión de referencia y VST3. Faltan trazas propias de guardado, reapertura y deshacer en DAW independientes. |
+
+<a id="area-plugin-control"></a>
+## Control de complementos desde Tools
+
+Tool → anfitrión → complemento. El anfitrión carga el complemento, expone los parámetros autorizados y comprueba las solicitudes. Cada fila cubre solo la vía indicada. [Borrador](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
+
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **△** Experimental · **E** Ejemplo de referencia
+
+**DAW / PLG / EXT**　**T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
+
+| Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|---|
+| [Lectura de parámetros](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Parameter Catalog revisión 1 expone nombres, tipos, rangos, unidades, opciones, valores y permisos de la instancia autorizada. |
+| [Cambios de parámetros en vivo](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Se cambia la ganancia VST3 y CLAP y se verifica lectura, audio y deshacer. CLAP también admite interruptores y opciones en la prueba. |
+| [Avisos de cambios de parámetros](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Actualiza el catálogo del dispositivo tras cambios de valor o metadatos CLAP o del título VST3. |
+| [Automatización por bloque](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Valida posiciones y valores dentro del bloque asignado. No escribe una pista permanente de automatización. |
+| [Edición de puntos guardados](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)<a id="scope-param-points"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | Inserta, cambia o elimina un punto escalonado de OSTFP en un tick de origen. Project Sync actualiza las vistas al confirmar o deshacer. |
+| [Control de varias instancias](../../examples/sdk/tools-editing/README.md#clap-pair)<a id="scope-param-pair"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#clap-pair) | — | Se elige una de dos instancias CLAP y se comprueba que la otra conserva valores, audio y estado al editar o deshacer. |
+| [Guardado y restauración del estado](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances)<a id="scope-param-state"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#restore-state-in-fresh-instances) | — | Guarda estados VST3 y CLAP en OSTFP y los restaura en instancias nuevas. La exploración de preajustes es independiente. |
+| [Cambios por lotes en Global Mix](../../examples/sdk/tools-editing/README.md#apply-and-undo-a-global-mix-batch-in-the-reference-host)<a id="scope-param-mix"></a> | **E** | E | ? | — | Previsualiza, confirma, vuelve a leer y deshace el lote como una transacción. Requiere adaptadores con restauración exacta. |
+| [Consulta y orden de efectos](../../examples/sdk/tools-editing/README.md#save-the-new-order-in-ostfp)<a id="scope-chain-order"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#save-the-new-order-in-ostfp) | — | Lee la cadena, previsualiza el orden y lo guarda en OSTFP tras comprobar orden previo y revisión. |
+| [Inserción de efectos](../../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp)<a id="scope-chain-add"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#save-an-inserted-effect-and-undo-in-ostfp) | — | Selecciona un efecto ofrecido por el anfitrión y su posición. Se probaron guardado, reapertura y deshacer. |
+| [Eliminación de efectos](../../examples/sdk/tools-editing/README.md#preview-removal-of-an-existing-effect)<a id="scope-chain-remove"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#preview-removal-of-an-existing-effect) | — | Se comprueban dependencias antes de eliminar. En Windows se verificaron guardado, deshacer y reapertura con el VST3 restante. |
+| [Sustitución y recuperación](../../examples/sdk/tools-editing/README.md#live-replacement)<a id="scope-chain-replace"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#live-replacement) | — | Sustituye el proceso VST3 o CLAP, invalida los permisos anteriores y recupera efectos ausentes. |
+| [Control desde aplicaciones externas](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client)<a id="scope-tools-client"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Un cliente local solicita cambios autorizados al anfitrión por canales JSON o MCP. Solo se cubren las operaciones y dispositivos de ejemplo. |
+
+<a id="area-plugin-formats"></a>
+## Compatibilidad por formato de complemento
+
+↑ [Control de complementos desde Tools](#area-plugin-control)
+
+[Leyenda](#legend) · **Estado**　**△** Experimental · **?** Sin verificar · **—** Fuera de alcance
+
+**DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **?** Sin verificar · **×** No disponible · **—** No aplica
+
+| Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|---|
 | [Anfitrión VST3](hosts.es.md#mac-playback)<a id="scope-hosts"></a> | **△** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](compatibility.es.md#hosts) | — | Windows/macOS verificaron dos instancias y recuperación. Windows probó carpetas. El DAW detecta VST3 y recibe propuestas. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-roots) |
 | [Anfitrión CLAP](compatibility.es.md#hosts)<a id="scope-clap"></a> | **△** | ? | [T](compatibility.es.md#hosts) | — | Windows y macOS verificaron estéreo, deshacer, recuperación OSTFP y uso con VST3. Windows probó carpetas. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-roots) |
 | [Anfitrión AUv3](compatibility.es.md#hosts)<a id="scope-au"></a> | **△** | ? | [T](compatibility.es.md#hosts) | — | El anfitrión de macOS probó AUv3 junto con CLAP. |
@@ -275,7 +369,9 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-network"></a>
 ## Colaboración en red
 
-[Leyenda](#legend) · **◐** Soporte limitado · **E** Ejemplo de referencia · **◇** Previsto · **?** Sin verificar · **H** Responsabilidad del anfitrión
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **E** Ejemplo de referencia · **◇** Previsto · **?** Sin verificar · **H** Responsabilidad del anfitrión
+
+**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **H** Por integrar · **?** Sin verificar · **◇** Previsto · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
