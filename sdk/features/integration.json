@@ -139,5 +139,7 @@
   "transport-frame-control": ["api", "unknown", "na"],
   "transport-device-playback": ["host", "host", "host"],
   "core-tempo-meter-map": ["api", "unknown", "na"],
-  "native-audio-region-edit": ["api", "unknown", "na"]
+  "native-audio-region-edit": ["api", "unknown", "na"],
+  "network-status": ["sample", "unknown", "unknown"],
+  "network-suspend": ["sample", "unknown", "unknown"]
 }

@@ -21,6 +21,28 @@ class Rejected(Exception):
     """Permanent HTTP refusal or inconsistent evidence. Do not retry blindly."""
 
 
+def checked_outcome(row, tx, digest, target):
+    if (row.get("transaction_id") != tx or row.get("proposal_sha256") != digest
+            or row.get("commit_key") != "commit-" + tx):
+        raise Rejected("Mismatched receipt")
+    outcome = row.get("outcome")
+    if outcome == "applied":
+        if row.get("result_inventory_sha256") != target.inventory_identity.sha256:
+            raise Rejected("Wrong committed inventory")
+    elif outcome not in ("unknown", "not-applied"):
+        raise Rejected("Invalid outcome")
+    return outcome
+
+
+def checked_pending(row, total):
+    indices = row.get("pending")
+    if (not isinstance(indices, list)
+            or any(type(i) is not int or not 0 <= i < total for i in indices)
+            or indices != sorted(set(indices)) or row.get("ready") is not (not indices)):
+        raise Rejected("Invalid progress")
+    return indices
+
+
 class ReviewClient:
     def __init__(self, port, token, tls, *, address="127.0.0.1", timeout=5, max_losses=5):
         if not 0 < timeout <= 30 or type(max_losses) is not int or not 0 <= max_losses <= 10:
@@ -31,6 +53,7 @@ class ReviewClient:
         self.timeout, self.max_losses = timeout, max_losses
 
     def exchange(self, route, body=None):
+        self.last_error = None
         tag = secrets.token_hex(16)
         conn = HTTPSConnection(self.address, self.port, timeout=self.timeout, context=self.context)
         try:
@@ -38,6 +61,7 @@ class ReviewClient:
             if self.token is not None:
                 headers["Authorization"] = "Bearer " + self.token
             conn.request("GET" if body is None else "POST", route, body, headers)
+            self.tls_version = conn.sock.version()
             reply = conn.getresponse()
             if reply.status in (408, 502, 503, 504):
                 return None
@@ -55,7 +79,8 @@ class ReviewClient:
             if not isinstance(value, dict):
                 raise Rejected("Expected a review record")
             return value
-        except (ConnectionError, TimeoutError, IncompleteRead, ssl.SSLEOFError):
+        except (ConnectionError, TimeoutError, IncompleteRead, ssl.SSLEOFError) as exc:
+            self.last_error = type(exc)
             return None
         finally:
             conn.close()
@@ -95,40 +120,20 @@ class ReviewClient:
                 pass
             return reply
 
-        def receipt(row):
-            if (row.get("transaction_id") != tx or row.get("proposal_sha256") != digest
-                    or row.get("commit_key") != "commit-" + tx):
-                raise Rejected("Mismatched receipt")
-            outcome = row.get("outcome")
-            if outcome == "applied":
-                if row.get("result_inventory_sha256") != target.inventory_identity.sha256:
-                    raise Rejected("Wrong committed inventory")
-            elif outcome not in ("unknown", "not-applied"):
-                raise Rejected("Invalid outcome")
-            return outcome
-
-        def pending(row):
-            indices = row.get("pending")
-            if (not isinstance(indices, list)
-                    or any(type(i) is not int or not 0 <= i < len(plan.requests) for i in indices)
-                    or indices != sorted(set(indices)) or row.get("ready") is not (not indices)):
-                raise Rejected("Invalid progress")
-            return indices
-
         if self.token is None:
             grant = query("/grant")
             if not re.fullmatch("[a-f0-9]{64}", str(grant.get("token", ""))):
                 raise Rejected("Invalid session grant")
             self.token = grant["token"]
         row = query("")
-        if receipt(row) != "unknown":
+        if checked_outcome(row, tx, digest, target) != "unknown":
             return row
         # Re-offering the identical envelope preserves all verified ranges.
         while (row := send("/offer", offer)) is None:
             pass
         if row.get("requests") != plan.requests:
             raise Rejected("Unexpected requested ranges")
-        remaining = pending(row)
+        remaining = checked_pending(row, len(plan.requests))
         while remaining:
             index = remaining[0]
             item = plan.requests[index]
@@ -137,20 +142,20 @@ class ReviewClient:
                                     max_blob_bytes=LIMITS.max_expanded_bytes,
                                     max_chunk_bytes=plan.chunk_size, max_message_bytes=MAX_RANGE_BODY)
             reply = send(f"/ranges/{index}", chunk.copy_bytes())
-            after = pending(query("/offer") if reply is None else reply)
+            after = checked_pending(query("/offer") if reply is None else reply, len(plan.requests))
             if not set(after).issubset(remaining) or (reply is not None and index in after):
                 raise Rejected("Inconsistent range acknowledgement")
             remaining = after
         while True:
             row = send("", raw)
             if row is not None:
-                if receipt(row) == "unknown":
+                if checked_outcome(row, tx, digest, target) == "unknown":
                     raise DeliveryUnknown("Commit outcome unknown")
                 return row
             row = query("")
-            if receipt(row) != "unknown":
+            if checked_outcome(row, tx, digest, target) != "unknown":
                 return row
             # A lost request may never have reached the host. Use the identical
             # commit only after a fresh receipt lookup and readiness check.
-            if pending(query("/offer")):
+            if checked_pending(query("/offer"), len(plan.requests)):
                 raise DeliveryUnknown("Staged ranges no longer complete")

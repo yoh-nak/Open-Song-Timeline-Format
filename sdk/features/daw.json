@@ -552,22 +552,22 @@
     "en": [
       "Network collaboration",
       "Approve a WAV edit, send it over mutual TLS and export the saved project.",
-      "Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities."
+      "Enrollment, certificate issuance and revocation, and cross-device trust policy belong to the host."
     ],
     "ja": [
       "ネットワークと共同制作",
       "WAVの差し替え案を承認し、相互TLSで送信して確定済みのプロジェクトを書き出します。",
-      "利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。"
+      "利用者登録、証明書の発行・失効、別端末間の信頼設定はホストが担当します。"
     ],
     "es": [
       "Colaboración en red",
       "Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado.",
-      "El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos."
+      "El anfitrión gestiona altas, emisión y revocación de certificados y confianza entre equipos."
     ],
     "zh": [
       "网络协作",
       "批准 WAV 替换提案，通过双向 TLS 发送并导出已保存的工程。",
-      "宿主负责注册、证书签发、运行时吊销和跨设备信任策略。"
+      "宿主负责用户注册、证书签发与吊销及跨设备信任策略。"
     ]
   },
   "file-exchange": {

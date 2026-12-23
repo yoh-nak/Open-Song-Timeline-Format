@@ -35,7 +35,8 @@ def open_review(db, base, approvals):
         tx = approvals[actor]["tx"]
         key = "commit-" + tx
         with db:
-            db.execute("BEGIN IMMEDIATE" if apply else "BEGIN")
+            if not db.in_transaction:
+                db.execute("BEGIN IMMEDIATE" if apply else "BEGIN")
             project, saved = db.execute("SELECT project, checkpoint FROM review").fetchone()
             host, store = EfficientCommitHost.restore(saved, MAX_STATE, 2, 2, scope, inventory(project))
             receipt = host.recover(tx, approvals[actor]["digest"], key)
@@ -86,6 +87,9 @@ def serve(path, interrupt, *, delivery_hook=None, launch=None, address="127.0.0.
             db.execute("INSERT OR IGNORE INTO review_scope VALUES (1,?)", (scope_pin,))
             if db.execute("SELECT pin FROM review_scope WHERE id=1").fetchone() != (scope_pin,):
                 raise ValueError("Database belongs to another review")
+            db.execute("CREATE TABLE IF NOT EXISTS review_access (actor TEXT PRIMARY KEY, "
+                       "enabled INTEGER NOT NULL, generation INTEGER NOT NULL)")
+            db.executemany("INSERT OR IGNORE INTO review_access VALUES (?,1,1)", [(a,) for a in approvals])
     staging, process = open_review(db, base, approvals)
     # Optional trusted test setting. Limit only this SQLite connection.
     if "extra_pages" in config:
@@ -93,6 +97,9 @@ def serve(path, interrupt, *, delivery_hook=None, launch=None, address="127.0.0.
         db.execute(f"PRAGMA max_page_count={pages}")
     stages = staging.active
     grants = {actor: secrets.token_hex(32) for actor in approvals}
+
+    generations = {}
+    instance = secrets.token_hex(16)
 
     class Handler(BaseHTTPRequestHandler):
         timeout = 4
@@ -104,9 +111,9 @@ def serve(path, interrupt, *, delivery_hook=None, launch=None, address="127.0.0.
             headers = self.headers.get_all("Authorization", [])
             actor = next((name for name, token in grants.items()
                           if headers == ["Bearer " + token]), None)
-            issuing = (launch is not None and not headers and self.command == "GET"
-                       and self.path.endswith("/grant"))
-            if issuing:
+            pinned = (launch is not None and not headers and self.command == "GET"
+                      and self.path.endswith(("/grant", "/status")))
+            if pinned:
                 actor = next((name for name in grants if self.server.allows(self.connection, name)), None)
             if not actor or not self.server.allows(self.connection, actor):
                 return self.send_error(403)
@@ -119,7 +126,7 @@ def serve(path, interrupt, *, delivery_hook=None, launch=None, address="127.0.0.
             if self.path != route and not self.path.startswith(route + "/"):
                 return self.send_error(404)
             action = self.path[len(route):]
-            if issuing and action != "/grant":
+            if pinned and action not in ("/grant", "/status"):
                 return self.send_error(404)
             apply = self.command == "POST"
             limit = MAX_BODY
@@ -136,23 +143,44 @@ def serve(path, interrupt, *, delivery_hook=None, launch=None, address="127.0.0.
             if delivery_hook and not delivery_hook("receive", self.command, action, tag):
                 return
             try:
-                if issuing:
-                    response = {"token": grants[actor]}
-                elif action == "/offer" and apply:
-                    stage = staging.offer(actor, data)
-                    response = {"requests": stage.requests, **stage.status()}
-                elif action == "/offer" and actor in stages:
-                    response = stages[actor].status()
-                elif action.startswith("/ranges/") and apply and actor in stages:
-                    response = staging.receive(actor, int(action.removeprefix("/ranges/")), data)
-                elif not action:
-                    if apply and sha256(data).hexdigest() != grant["envelope"]:
-                        return self.send_error(409)
-                    response = process(actor, apply)
-                    if interrupt and apply and response["outcome"] == "applied":
-                        os._exit(42)  # Test fault after SQLite commit and before any response.
-                else:
-                    return self.send_error(404)
+                with db:
+                    if launch is not None:
+                        # Serialize authorization with the write, even if an administrator
+                        # suspended access while this request body was being received.
+                        db.execute("BEGIN IMMEDIATE" if apply else "BEGIN")
+                        access = db.execute("SELECT enabled, generation FROM review_access WHERE actor=?",
+                                            (actor,)).fetchone()
+                        if not access or access[0] != 1:
+                            return self.send_error(403)
+                        generation = access[1]
+                        if not pinned and generations.get(actor) != generation:
+                            return self.send_error(403)
+                    if pinned and action == "/grant":
+                        if generations.get(actor) != generation:
+                            grants[actor] = secrets.token_hex(32)
+                            generations[actor] = generation
+                        response = {"token": grants[actor]}
+                    elif pinned and action == "/status":
+                        receipt = process(actor, False)
+                        stage = stages.get(actor) if receipt["outcome"] == "unknown" else None
+                        response = {"instance": instance, "generation": generation, "actor": actor,
+                                    "project": project, "envelope": grant["envelope"], "receipt": receipt,
+                                    "progress": stage.status() if stage else None}
+                    elif action == "/offer" and apply:
+                        stage = staging.offer(actor, data)
+                        response = {"requests": stage.requests, **stage.status()}
+                    elif action == "/offer" and actor in stages:
+                        response = stages[actor].status()
+                    elif action.startswith("/ranges/") and apply and actor in stages:
+                        response = staging.receive(actor, int(action.removeprefix("/ranges/")), data)
+                    elif not action:
+                        if apply and sha256(data).hexdigest() != grant["envelope"]:
+                            return self.send_error(409)
+                        response = process(actor, apply)
+                        if interrupt and apply and response["outcome"] == "applied":
+                            os._exit(42)  # Test fault after SQLite commit and before any response.
+                    else:
+                        return self.send_error(404)
             except sqlite3.Error as exc:
                 return self.send_error(507 if getattr(exc, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL else 503)
             except (SdkError, ValueError, RecursionError):

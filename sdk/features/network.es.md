@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Transferencia por rangos](#exchange-ranges) · [Propuestas y conflictos](#exchange-review) · [Recuperar el resultado tras un corte](#network-recovery) · [Reanudar una edición con TLS mutuo](#network-mtls) · [Recuperación automática por HTTPS](#network-delivery) · [Anfitrión y remitente independientes](#network-standalone) · [Historial de Distributed Session 0.7](#session-history) · [Lectura de Distributed Session 0.8](#session-read)
+[Transferencia por rangos](#exchange-ranges) · [Propuestas y conflictos](#exchange-review) · [Recuperar el resultado tras un corte](#network-recovery) · [Reanudar una edición con TLS mutuo](#network-mtls) · [Recuperación automática por HTTPS](#network-delivery) · [Anfitrión y remitente independientes](#network-standalone) · [Consultar el progreso](#network-status) · [Suspender y reanudar el acceso](#network-suspend) · [Historial de Distributed Session 0.7](#session-history) · [Lectura de Distributed Session 0.8](#session-read)
 
 Texto con asistencia automática.
 
@@ -63,6 +63,24 @@ Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado.
 | Estado actual | Uso y pruebas |
 |---|---|
 | CLI Python en Windows, 127.0.0.2. Procesos, credenciales y carpetas separados. Tras reiniciar se recuperó el recibo y se exportó el archivo de prueba idéntico. Sin segundo equipo. | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
+
+<a id="network-status"></a>
+## Consultar el progreso
+
+Consulta la conexión, los rangos pendientes y el resultado sin enviar cambios.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| CLI Python con mTLS local en Windows. Consulta de solo lectura con instancia del anfitrión, bytes pendientes y recibo. El tiempo incluye la conexión. | [CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py) |
+
+<a id="network-suspend"></a>
+## Suspender y reanudar el acceso
+
+Bloquea temporalmente el envío y la confirmación sin perder rangos recibidos.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Ejemplo local de Windows. La suspensión persiste en SQLite tras reiniciar. Al reanudar se necesita un permiso nuevo. La revocación del certificado es independiente. | [CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py) |
 
 <a id="session-history"></a>
 ## Historial de Distributed Session 0.7

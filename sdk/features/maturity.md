@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **29** · ◐ Limited support **7** · P Preview **23** · △ Experimental **28** · E Reference example **26**
+**Implementation**  ◎ Stable contract **29** · ◐ Limited support **7** · P Preview **23** · △ Experimental **28** · E Reference example **28**
 
 **Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback) / [Move, resize and delete notes](#scope-piano-roll-general-edit)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -77,7 +77,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 | [Track freeze](../reference/python/archive.md#stage_draft_track_freeze) | **△** | A | ? | — | ? | **SDK**　Draft API packages a verified render and preserves the source.<br>**Host**　Render the track and switch playback sources |
 | [Mixdown and WAV export](compatibility.md#formats) | **E** | E | ? | — | ? | **SDK**　Serial DSP produces PCM. WAV writing is shown in offline examples.<br>**Host**　Render all tracks, mix buses, handle tails and encode |
 | [Stem export](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　Node and C# example exchanges two synthesized vocal stems.<br>**Host**　Select and batch-render arbitrary tracks or buses |
-| [Network collaboration](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　Approve a WAV edit, send it over mutual TLS and export the saved project.<br>**Host**　Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities. |
+| [Network collaboration](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　Approve a WAV edit, send it over mutual TLS and export the saved project.<br>**Host**　Enrollment, certificate issuance and revocation, and cross-device trust policy belong to the host. |
 | [Project note exchange](#scope-exchange-dawproject) | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | **SDK**　Experimental Core interchange with DAWproject and four vocal formats. Lyrics and velocity support differ.<br>**Host**　Review losses and test in the destination editor |
 | [Vocal arrangement and recall](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　Two-voice IPA example with selective resynthesis and verified stored WAVs.<br>**Host**　Manage cast, fonts and playback policy |
 
@@ -437,9 +437,11 @@ Tool → host → plug-in. The host loads the plug-in, exposes permitted paramet
 | [Recover an edit after disconnect](network.md#network-recovery)<a id="scope-network-recovery"></a> | **E** | E | ? | — | ? | Windows loopback HTTP. Python resumes after SQLite fills during upload or commit. A retry produces one revision. Python and Node.js also recover short edits. No DAW. |
 | [Distributed Session 0.7 history](network.md#session-history)<a id="scope-session-history"></a> | **◐** | A | ? | — | ? | Replay verified events, track assignments and position from a trusted snapshot. SQLite storage revisions are separate from performance state. |
 | [Distributed Session 0.8 reading](network.md#session-read)<a id="scope-session-read"></a> | **◐** | A | ? | — | ? | Core 6.0.0 reader checks document roles and bindings for snapshots and events. Full event application remains open. |
-| [Participant access](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **H** | H | ? | ? | H | Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities. |
+| [Participant access](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **H** | H | ? | ? | H | Enrollment, certificate issuance and revocation, and cross-device trust policy belong to the host. |
 | [Two-device collaboration](../../examples/sdk/network/README.md#standalone)<a id="scope-network-devices"></a> | **?** | ? | ? | ◇ | ? | A private IPv4 endpoint is configurable. Two physical machines, network delay and packet loss need separate measurements. |
 | [Synchronized remote playback](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **◇** | ? | ? | ◇ | × | Measure clock drift and Visit alignment across devices. No live ensemble latency guarantee. |
 | [Resume an edit with mutual TLS](network.md#network-mtls)<a id="scope-network-mtls"></a> | **E** | E | ? | — | ? | Windows loopback HTTPS, TLS 1.3. Python and Node.js resume a 200 ms WAV after certificate rotation and recover a lost receipt. Old certificates and grants are rejected on restart. |
 | [Automatic HTTPS recovery](network.md#network-delivery)<a id="scope-network-delivery"></a> | **E** | E | ? | — | ? | Python, Windows loopback mTLS. A 200 ms WAV needed one range retry after delay, loss and replay. A 60 s WAV used 46 ranges sent once and one revision. No two-device packet test. |
 | [Standalone review host and sender](network.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | ? | Python CLI on Windows, 127.0.0.2. Separate processes, credentials and working directories. Restart recovered the receipt and exported the exact fixture. No second device. |
+| [Check review progress](network.md#network-status)<a id="scope-network-status"></a> | **E** | E | ? | ? | ? | Python CLI, Windows loopback mTLS. Read-only status checks the transaction and reports a host instance, pending bytes and receipt. Elapsed time includes connection setup. |
+| [Pause participant access](network.md#network-suspend)<a id="scope-network-suspend"></a> | **E** | E | ? | ? | ? | Windows loopback example. Local SQLite controls persist across restarts. Resuming requires a fresh grant. Certificate revocation is separate. |

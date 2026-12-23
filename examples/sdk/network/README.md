@@ -65,6 +65,48 @@ python $cli export --db review.sqlite --out saved.ostfp
 | `send` | Repeat for receipt after restart / 再起動後は同じ操作で結果照会 / Repetir para recuperar el recibo / 重启后重复操作查询回执 |
 | `export` | New file only, verified project members / 新規ファイルのみ、メンバーを照合 / Solo archivo nuevo y miembros verificados / 仅新文件，校验成员 |
 
+<a id="status"></a>
+## Session status · 接続と進捗の照会 · Estado de la sesión · 会话状态
+
+[CLI](review.py) · [Host](host.py) · [Test](test_session_status.py)
+
+```powershell
+# Sender, using the same files and address as send. No result.ostfp is needed.
+python $cli status --base base.ostfp --offer offer.json --actor guest --ca ca.pem --cert client.pem --key client.key --address $ip
+
+# Host only, using its local database
+python $cli suspend --db review.sqlite --actor guest
+python $cli resume --db review.sqlite --actor guest
+```
+
+| phase | English / 日本語 / Español / 简体中文 |
+|---|---|
+| `not-started` | No staged offer / 転送前 / Sin propuesta preparada / 尚未暂存 |
+| `transferring` | Missing ranges / 未受信区間あり / Faltan rangos / 仍缺分段 |
+| `ready` | Complete, awaiting commit / 受信完了・確定待ち / Pendiente de confirmación / 已接收，待提交 |
+| `applied` | Receipt verified / 確定記録を照合済み / Recibo verificado / 已验证提交回执 |
+| `not-applied` | Not adopted / 不採用 / Sin aplicar / 未采用 |
+
+```text
+12 ranges · 20,980 B
+[0,1,3] saved → 9 pending · 17,196 B → suspend → 403 → resume → new grant
+ready · 0 B pending · unknown → commit → applied
+```
+
+**English** · One authenticated GET checks the approved envelope, actor and transaction. It neither obtains a write grant nor sends a project. The instance ID changes on host restart. The access generation changes on each actual suspension or resumption. Suspension persists across restarts and blocks status, upload and commit. Run send again for a fresh grant after resuming. Saved ranges and committed edits remain intact. This local control does not revoke the certificate itself.
+
+**日本語** · 認証済みのGETを1回送り、承認済みの提案、参加者、取引を照合します。書き込み許可は取得せず、プロジェクトも送信しません。`instance` はホスト再起動時に、`generation` は権限状態が切り替わるたびに変わります。停止中は照会・転送・確定を拒否し、再起動後も停止を維持します。再開後は同じ `send` を実行して新しい許可を取得します。受信済み区間と確定済みの編集は残ります。証明書自体の失効は別途管理します。
+
+**Español** · Una consulta GET autenticada comprueba propuesta, participante y transacción sin pedir permiso de escritura ni enviar el proyecto. El identificador de instancia cambia al reiniciar y la generación cambia al suspender o reanudar. La suspensión persiste y bloquea consulta, envío y confirmación. Repite send tras reanudar para recibir un permiso nuevo. Se conservan los rangos y las ediciones guardadas. El certificado sigue vigente.
+
+**简体中文** · 单次认证 GET 核对提案、参与者和事务，不获取写入许可，也不发送工程。宿主重启时实例标识会变化，暂停或恢复时权限代次会变化。暂停后无法查询、传输或提交，重启后仍保持暂停。恢复后重新运行 send 获取新许可。已接收分段和已提交编辑均保留。证书吊销另行管理。
+
+| JSON | Meaning / 意味 / Significado / 含义 |
+|---|---|
+| `elapsedMs` | One HTTPS exchange including connection setup / 接続を含む照会時間 / Consulta con conexión / 含建连的查询耗时 |
+| `pending`, `remainingBytes` | Missing indices and payload bytes / 不足区間番号と正味バイト数 / Índices y bytes pendientes / 缺失的分段编号和净字节数 |
+| `error` (exit 3) | `local-credentials`, `connection-refused`, `timeout`, `server-certificate`, `tls-handshake`, `access-denied`, `review-mismatch`, `invalid-response`, `no-verified-response`, `connection-failed` |
+
 <a id="delivery"></a>
 ## HTTPS · Request recovery / 自動復旧 / Recuperación / 自动恢复
 
@@ -122,13 +164,13 @@ Python  + cert B + grant 3 → GET receipt → applied
 Node.js + cert B + grant 3 → same commit → revision 1
 ```
 
-**English** · Set `tls` in trusted host startup JSON to `{ca, cert, key, participants}`. The first three values are PEM file paths. Map each participant to a distinct lowercase SHA-256 digest of their DER certificate. Clients use their own `{ca, cert, key}`. The host checks a trusted chain, the participant certificate and a fresh edit grant. A host restart activates a replacement allowlist. The 200 ms WAV test uses a temporary CA and leaves system trust untouched. This checks certificate possession. User enrollment, live revocation and cross-device operation remain open.
+**English** · Set `tls` in trusted host startup JSON to `{ca, cert, key, participants}`. The first three values are PEM file paths. Map each participant to a distinct lowercase SHA-256 digest of their DER certificate. Clients use their own `{ca, cert, key}`. The host checks a trusted chain, the participant certificate and a fresh edit grant. A host restart activates a replacement allowlist. The 200 ms WAV test uses a temporary CA and leaves system trust untouched. This checks certificate possession. User enrollment, CA revocation and cross-device operation remain open.
 
-**日本語** · ホストの起動設定で `tls` に `{ca, cert, key, participants}` を指定します。先頭3項目はPEMファイルのパスです。参加者ごとにDER証明書のSHA-256を小文字の16進数で1つずつ割り当てます。クライアントは自分の `{ca, cert, key}` を使います。ホストは証明書の信頼関係、参加者との対応、編集許可を確認します。許可リストの更新は再起動時に反映します。200ミリ秒のWAV試験では一時的な認証局を使い、OSの信頼設定は変更しません。検証したのは証明書に対応する秘密鍵の所持です。利用者登録、稼働中の失効処理、端末間通信は未検証です。
+**日本語** · ホストの起動設定で `tls` に `{ca, cert, key, participants}` を指定します。先頭3項目はPEMファイルのパスです。参加者ごとにDER証明書のSHA-256を小文字の16進数で1つずつ割り当てます。クライアントは自分の `{ca, cert, key}` を使います。ホストは証明書の信頼関係、参加者との対応、編集許可を確認します。許可リストの更新は再起動時に反映します。200ミリ秒のWAV試験では一時的な認証局を使い、OSの信頼設定は変更しません。検証したのは証明書に対応する秘密鍵の所持です。利用者登録、認証局による証明書の失効処理、端末間通信は未検証です。
 
-**Español** · Configura `tls` con rutas PEM `{ca, cert, key}` y un mapa `participants` que asigne a cada participante la huella SHA-256 hexadecimal en minúsculas de su certificado DER. Cada cliente usa sus propios archivos. El anfitrión valida la cadena, la identidad y el permiso de edición. Los permisos nuevos se cargan al reiniciar. La prueba del WAV de 200 ms usa una CA temporal sin cambiar la confianza del sistema. No se probaron altas, revocación en vivo ni equipos separados.
+**Español** · Configura `tls` con rutas PEM `{ca, cert, key}` y un mapa `participants` que asigne a cada participante la huella SHA-256 hexadecimal en minúsculas de su certificado DER. Cada cliente usa sus propios archivos. El anfitrión valida la cadena, la identidad y el permiso de edición. Los permisos nuevos se cargan al reiniciar. La prueba del WAV de 200 ms usa una CA temporal sin cambiar la confianza del sistema. No se probaron altas, revocación de certificados ni equipos separados.
 
-**简体中文** · 在宿主启动配置的 `tls` 中设置 PEM 路径 `{ca, cert, key}`，并通过 `participants` 为每名参与者指定唯一的 DER 证书 SHA-256 小写十六进制指纹。客户端使用自己的证书和密钥。宿主检查信任链、参与者绑定及编辑许可，重启后更新许可名单。200 毫秒 WAV 测试使用临时 CA，不修改系统信任设置。未验证用户注册、运行时吊销或跨设备通信。
+**简体中文** · 在宿主启动配置的 `tls` 中设置 PEM 路径 `{ca, cert, key}`，并通过 `participants` 为每名参与者指定唯一的 DER 证书 SHA-256 小写十六进制指纹。客户端使用自己的证书和密钥。宿主检查信任链、参与者绑定及编辑许可，重启后更新许可名单。200 毫秒 WAV 测试使用临时 CA，不修改系统信任设置。未验证用户注册、证书吊销或跨设备通信。
 
 Python ssl + Node.js https · [X.509 test fixture documentation](https://cryptography.io/en/latest/x509/tutorial/) · cryptography 50.0.2 (Apache-2.0 OR BSD-3-Clause, tests only)
 
