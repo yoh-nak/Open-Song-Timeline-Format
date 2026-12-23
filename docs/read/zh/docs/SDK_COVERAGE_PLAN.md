@@ -3,13 +3,13 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · 实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、分声部休止符分组和附点休止符。支持单音及最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 [开发版导出提供稳定保证，保存前重新读取并核对。](../../../../examples/sdk/musicxml-playback/export.md#zh)
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · 稳定保证 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。
 
 [乐谱识别 · PDF / PNG → OSTF](../../../../sdk/features/conversion.zh.md#recognition) · 生成待复核的候选乐曲，版面和临时记号写法可能改变。
 
-[乐谱 PDF 导出 · OSTF → PDF](../../../../examples/sdk/score-pdf/README.md#zh) · 实验阶段 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。
+[乐谱 PDF 导出 · OSTF → PDF](../../../../examples/sdk/score-pdf/README.md#zh) · 稳定保证 · Python CLI、ReportLab 4.4.9。A4 高音谱号单声部，3/4 或 4/4，1–64 小节。保存前检查页数、交叉引用表位置及文件末尾。
 
-[OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.zh) · 与 SVP、VSQX、VPR、USTX 和 DAWproject 的实验性双向转换。Python 示例已往返验证 3 轨 24 个音符，未在实际编辑器中验证。
+[OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.zh) · 稳定保证 · SVP / VSQX / VPR / USTX / DAWproject · LibreSVIP 2.9.3，Shift_JIS 假名歌词。VSQ 三轨 24 音、UST 单轨 8 音，往返核对音高、起止时间及歌词。
 
 [ostf_separation_planar_v1](../sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64 独立 C 宿主加载动态模块，验证共享库和静态库的单声道及立体声 HPSS、pitch-comb、进度与取消。仅限离线处理，未测试实际 DAW 或 VST3。
 

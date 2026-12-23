@@ -22,7 +22,7 @@ Synthesizer VとCoreの間で音高、発音区間、歌詞を受け渡します
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実験段階・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| 安定保証・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実験段階・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 歌詞の変化を防ぐため出力言語の指定が必要です。 | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| 安定保証・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 歌詞の変化を防ぐため出力言語の指定が必要です。 | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -40,7 +40,7 @@ VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実験段階・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 空のトラック名は再生成します。 | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| 安定保証・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 空のトラック名は再生成します。 | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="ustx"></a>
 ## USTX · OpenUtau
@@ -49,7 +49,7 @@ OpenUtauとCoreの間で音高、発音区間、歌詞を受け渡します。�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実験段階・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| 安定保証・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
@@ -58,7 +58,7 @@ CoreとDAWプロジェクトの間で音符とベロシティを交換します�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実験段階のPython CLI。固定4/4・一定テンポ・トラックごとに全長1クリップ、チャンネル0。24音の往復と両XMLのXSD適合を確認。歌詞、音声、経路、機器、自動制御は移しません。 | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| 安定保証・Python CLI。固定4/4・一定テンポ・トラックごとに全長1クリップ、チャンネル0。24音の往復と両XMLのXSD適合を確認。歌詞、音声、経路、機器、自動制御は移しません。 | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="recognition"></a>
 ## 楽譜認識 · PDF / PNG → OSTF
@@ -67,7 +67,7 @@ PDFやPNGの楽譜からCoreスコアの候補を作ります。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Experimental · Windows Python CLI、staff-grid 0.18。電子PDFと模擬スキャンで小節末の4音高と左右の位置ずれを検証。正常24件と訂正後72件が一致。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review) |
+| 安定保証 · Windows x64 · 指定のPDF・PNGの確認済み認識結果からスコア候補を生成。音符ID・音高・発音区間を再読込で照合し、承認内容の一致を確認。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="pdf-export"></a>
 ## 楽譜PDF書出 · OSTF → PDF
@@ -76,7 +76,7 @@ Coreのメロディーや認識後に確認したスコア候補をA4のベク�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実験段階 · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。 | [ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| 安定保証 · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。 | [ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0・部分取込
@@ -94,4 +94,4 @@ MusicXMLから新規Coreスコアを作成し、歌詞を含む合奏譜を往�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 開発版CLIの書出は安定保証。1〜8パート、各1〜2声。保存前に音符・休符・歌詞を再照合。相互変換は実験段階です。Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) |
+| 安定保証 · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) |

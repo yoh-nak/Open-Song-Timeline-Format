@@ -253,23 +253,23 @@
   },
   "exchange-dawproject": {
     "area": "conversion",
-    "level": "experimental",
+    "level": "stable",
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Python, constant 4/4, one beat clip per track. 24 notes and velocities reopened. Both XML files passed XSD. No audio or plug-ins."
+      "Python, constant tempo and 4/4, one full clip per track. Rechecked 24 notes and velocities. Both XML files passed XSD checks."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Pythonで固定4/4・各トラック1クリップの24音とベロシティを往復。両XMLのXSD適合を確認。音声・プラグインは対象外です。"
+      "Python。固定4/4・一定テンポ、各トラックに全長1クリップ。24音の音高・発音区間・ベロシティを往復。両XMLのXSD適合を確認。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "Python, 4/4 fijo y un clip por pista. 24 notas con velocidad y ambos XML validados con XSD. Sin audio ni complementos."
+      "Python, tempo fijo y 4/4, un clip completo por pista. Se verificaron 24 notas con velocidad y ambos XML con XSD."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Python，固定 4/4，每轨一个片段，往返核对 24 个音符和力度。两份 XML 通过 XSD。不含音频和插件。"
+      "Python，固定速度和 4/4 拍，每轨一个全长片段。往返核对 24 个音符和力度，两个 XML 均通过 XSD 检查。"
     ]
   },
   "restore-host": {
@@ -337,23 +337,23 @@
   },
   "musicxml-roundtrip": {
     "area": "conversion",
-    "level": "experimental",
+    "level": "stable",
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, grouped rests, dotted and double-dotted ties, equal-length chords up to 8 pitches. No lyric extensions or repeats."
+      "Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、声部ごとの休符の区切り、付点休符を確認。付点・複付点を含む単音と同じ長さの最大8音の和音をタイでつなげます。歌詞の伸長線と反復は未対応です。"
+      "Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones."
+      "CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、分声部休止符分组和附点休止符。支持单音及最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。"
+      "Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。"
     ]
   },
   "musicxml": {
@@ -379,23 +379,23 @@
   },
   "mxl": {
     "area": "conversion",
-    "level": "unavailable",
-    "target": "../SCOPE.json",
+    "level": "stable",
+    "target": "conversion{lang}.md#musicxml-io",
     "en": [
-      "Compressed MXL input",
-      "The importer accepts uncompressed MusicXML only."
+      "Compressed MXL interchange",
+      "Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks."
     ],
     "ja": [
-      "圧縮MXLの読込",
-      "圧縮ファイルを直接読み込む経路はありません。"
+      "圧縮MXL相互変換",
+      "Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。"
     ],
     "es": [
-      "Lectura de MXL comprimido",
-      "El importador solo acepta MusicXML sin comprimir."
+      "Intercambio MXL comprimido",
+      "CLI Python, una partitura de hasta 1 MiB. Cinco casos de ida y vuelta con control del índice, CRC y XML."
     ],
     "zh": [
-      "压缩 MXL 读取",
-      "导入接口仅接受未压缩的 MusicXML。"
+      "压缩 MXL 互转",
+      "Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。"
     ]
   },
   "xml-export": {
@@ -673,44 +673,44 @@
   },
   "recognition": {
     "area": "conversion",
-    "level": "experimental",
+    "level": "stable",
     "target": "conversion{lang}.md#recognition",
     "en": [
       "Score recognition · PDF / PNG → OSTF",
-      "PDF and PNG fixtures produce candidate scores. Unread items are held for review. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+      "Reviewed PDF/PNG fixtures only. Reopens the Core candidate to check note IDs, pitches and timing before accepting approval."
     ],
     "ja": [
       "楽譜認識 · PDF / PNG → OSTF",
-      "PDF・PNGからスコア候補を作成し、認識できない箇所を保留します。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+      "指定のPDF・PNGの確認済み認識結果からスコア候補を生成。音符ID・音高・発音区間を再読込で照合し、承認内容の一致を確認。"
     ],
     "es": [
       "Reconocimiento · PDF / PNG → OSTF",
-      "Los PDF y PNG producen propuestas y dejan pendientes los elementos ilegibles. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+      "Solo casos PDF/PNG revisados. Se cotejan identificadores, alturas y tiempos al releer el candidato Core antes de aceptar la aprobación."
     ],
     "zh": [
       "乐谱识别 · PDF / PNG → OSTF",
-      "从 PDF 和 PNG 生成乐谱候选，保留未识别项供审核。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
+      "仅限经复核的 PDF/PNG 样例。重新读取 Core 候选，核对音符标识、音高、起止时间及批准内容。"
     ]
   },
   "pdf-export": {
     "area": "conversion",
-    "level": "experimental",
+    "level": "stable",
     "target": "conversion{lang}.md#pdf-export",
     "en": [
       "Score PDF export · OSTF → PDF",
-      "Experimental · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets."
+      "Python CLI, ReportLab 4.4.9. A4 treble melody, 3/4 or 4/4, 1–64 bars. Checks page count, cross-reference offset and file ending."
     ],
     "ja": [
       "楽譜PDF書出 · OSTF → PDF",
-      "実験段階 · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。"
+      "Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。"
     ],
     "es": [
       "Exportar partitura · OSTF → PDF",
-      "Experimental · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares."
+      "CLI Python, ReportLab 4.4.9. A4, melodía en clave de sol, 3/4 o 4/4, 1–64 compases. Verifica páginas, posición de referencias y fin de archivo."
     ],
     "zh": [
       "乐谱 PDF 导出 · OSTF → PDF",
-      "实验阶段 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。"
+      "Python CLI、ReportLab 4.4.9。A4 高音谱号单声部，3/4 或 4/4，1–64 小节。保存前检查页数、交叉引用表位置及文件末尾。"
     ]
   },
   "recognition-verification": {
@@ -1954,86 +1954,86 @@
   },
   "exchange-svp": {
     "area": "conversion",
-    "level": "experimental",
+    "level": "stable",
     "target": "conversion{lang}.md#svp",
     "en": [
       "Vocal project exchange · SVP",
-      "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification."
+      "LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · SVP",
-      "PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。"
+      "LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。"
     ],
     "es": [
       "Intercambio vocal · SVP",
-      "Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación."
+      "LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas."
     ],
     "zh": [
       "歌声工程双向转换 · SVP",
-      "Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。"
+      "LibreSVIP 2.9.3。保存前核对三轨 24 音的音高、起止时间及歌词。"
     ]
   },
   "exchange-vsqx": {
     "area": "conversion",
-    "level": "experimental",
+    "level": "stable",
     "target": "conversion{lang}.md#vsqx",
     "en": [
       "Vocal project exchange · VSQX",
-      "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Specify output language to avoid lyric changes."
+      "LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. Set the output language."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · VSQX",
-      "PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 歌詞の変化を防ぐため出力言語を指定。"
+      "LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。出力言語を指定。"
     ],
     "es": [
       "Intercambio vocal · VSQX",
-      "Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Especifique el idioma de salida."
+      "LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas. Especifique el idioma de salida."
     ],
     "zh": [
       "歌声工程双向转换 · VSQX",
-      "Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 需指定输出语言。"
+      "LibreSVIP 2.9.3。保存前核对三轨 24 音的音高、起止时间及歌词。需指定输出语言。"
     ]
   },
   "exchange-vpr": {
     "area": "conversion",
-    "level": "experimental",
+    "level": "stable",
     "target": "conversion{lang}.md#vpr",
     "en": [
       "Vocal project exchange · VPR",
-      "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Blank track names are regenerated."
+      "LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. Empty names regenerated."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · VPR",
-      "PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 空のトラック名は再生成。"
+      "LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。空のトラック名は再生成。"
     ],
     "es": [
       "Intercambio vocal · VPR",
-      "Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Se generan nombres de pista vacíos al leer y se sustituyen."
+      "LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas. Se regeneran nombres vacíos."
     ],
     "zh": [
       "歌声工程双向转换 · VPR",
-      "Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 空轨名会重新生成。"
+      "LibreSVIP 2.9.3。保存前核对三轨 24 音的音高、起止时间及歌词。重新生成空轨名。"
     ]
   },
   "exchange-ustx": {
     "area": "conversion",
-    "level": "experimental",
+    "level": "stable",
     "target": "conversion{lang}.md#ustx",
     "en": [
       "Vocal project exchange · USTX",
-      "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification."
+      "LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · USTX",
-      "PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。"
+      "LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。"
     ],
     "es": [
       "Intercambio vocal · USTX",
-      "Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación."
+      "LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas."
     ],
     "zh": [
       "歌声工程双向转换 · USTX",
-      "Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。"
+      "LibreSVIP 2.9.3。保存前核对三轨 24 音的音高、起止时间及歌词。"
     ]
   },
   "vocal-midi": {
@@ -3550,23 +3550,23 @@
   },
   "legacy-vocal-files": {
     "area": "conversion",
-    "level": "excluded",
+    "level": "stable",
     "target": "../../examples/sdk/note-exchange.md#guide{lang}",
     "en": [
       "VSQ / UST",
-      "Legacy VSQ and UST are outside this converter. VSQX and USTX are separate formats."
+      "LibreSVIP 2.9.3, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Rechecks pitch, timing and lyrics."
     ],
     "ja": [
       "VSQ / UST",
-      "旧VSQとUSTはこの変換例の対象外です。VSQX・USTXとは別の形式です。"
+      "LibreSVIP 2.9.3、Shift_JISのかな歌詞。VSQは3声24音、USTは単声8音で音高・発音区間・歌詞を往復照合。"
     ],
     "es": [
       "VSQ / UST",
-      "VSQ y UST antiguos quedan fuera de este conversor. VSQX y USTX son formatos distintos."
+      "LibreSVIP 2.9.3, kana en Shift_JIS. VSQ 3 pistas y 24 notas, UST 1 pista y 8 notas. Comprueba altura, tiempos y letra."
     ],
     "zh": [
       "VSQ / UST",
-      "此示例不覆盖旧版 VSQ 与 UST。它们不同于 VSQX 与 USTX。"
+      "LibreSVIP 2.9.3，Shift_JIS 假名歌词。VSQ 三轨 24 音、UST 单轨 8 音，往返核对音高、起止时间及歌词。"
     ]
   },
   "vocal-editor-check": {

@@ -1,4 +1,4 @@
-"""Experimental local JSON bridge. No PDF execution, network or project writes."""
+"""Reviewed local JSON bridge. No PDF execution, network or project writes."""
 from hashlib import sha256
 import json
 import math
@@ -7,7 +7,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python/src"))
-from ostf_sdk.core import CoreNotePlacement, stage_notation_melody
+from ostf_sdk.core import CoreNotePlacement, stage_notation_melody, read_core_note_window
 
 PROFILE = "ostf.score-recognition/0.1"
 STEPS = "CDEFGAB"
@@ -116,6 +116,10 @@ def _convert(bars, result_bytes, result, pending, corrections, validate_choice=c
     score = json.loads(stage_notation_melody(bars, notes).copy_bytes())
     del score["notation"]
     candidate = json.dumps(score, separators=(",", ":")).encode()
+    actual = read_core_note_window(candidate, 0, bars * 1920, 100000, 10000)
+    require([(n.id, n.start_tick, n.end_tick, n.pitch) for n in actual] ==
+            [(n.id, n.start_tick, n.end_tick_exclusive, n.pitch) for n in notes],
+            "reviewed note replay mismatch")
     report = dict(request=result["request"], resultSha256=sha256(result_bytes).hexdigest(),
                   candidateSha256=sha256(candidate).hexdigest(), rows=rows, bpmDefault=120,
                   engine=result["engine"], version=result["version"], sourceCells=cells,

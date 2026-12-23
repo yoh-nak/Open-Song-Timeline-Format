@@ -22,7 +22,7 @@ Exchange pitch, timing and lyrics between Core and Synthesizer V. Use one syllab
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Stable contract · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable pe
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. Specify the output language to prevent lyric changes. | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Stable contract · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. Specify the output language to prevent lyric changes. | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -40,7 +40,7 @@ Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable pe
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. Blank track names are regenerated. | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Stable contract · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. Blank track names are regenerated. | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="ustx"></a>
 ## USTX · OpenUtau
@@ -49,7 +49,7 @@ Exchange pitch, timing and lyrics between Core and OpenUtau. Use one syllable pe
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Stable contract · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
@@ -58,7 +58,7 @@ Exchange notes and velocity between Core and a DAW project.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental Python CLI. Fixed 4/4 and tempo, one full-length clip per track, channel 0. Verified 24 notes and both XML schemas. No lyrics, audio, routing, devices or automation. | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Stable contract Python CLI. Fixed 4/4 and tempo, one full-length clip per track, channel 0. Verified 24 notes and both XML schemas. No lyrics, audio, routing, devices or automation. | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="recognition"></a>
 ## Score recognition · PDF / PNG → OSTF
@@ -67,7 +67,7 @@ Extract a candidate Core score from a PDF or PNG.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows Python CLI, staff-grid 0.18. PDF and simulated scans, four final-beat pitches and two offsets. 24 clean and 72 corrected inputs matched. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#barline-review) |
+| Stable contract · Windows x64 · Reviewed PDF/PNG fixtures only. Reopens the Core candidate to check note IDs, pitches and timing before accepting approval. | [Score recognition](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="pdf-export"></a>
 ## Score PDF export · OSTF → PDF
@@ -76,7 +76,7 @@ Create an A4 vector score from a Core melody or reviewed recognition candidate.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. | [Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| Stable contract · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. | [Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · import
@@ -94,4 +94,4 @@ Create a new Core score from MusicXML or exchange a multipart score with lyrics.
 
 | Current support | Usage and evidence |
 |---|---|
-| Stable develop export, 1–8 aligned parts. Checks notes, voices and lyrics before saving. Experimental round trip. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) |
+| Stable contract · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) |

@@ -321,13 +321,13 @@
     "evidence": "examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight"
   },
   "experimentalNoteExchange": {
-    "status": "experimental",
+    "status": "stable",
     "distribution": "Python reference example only, no SDK API or bundled plugins",
     "entry": "examples/sdk/note_exchange.py",
     "verification": "examples/sdk/check_note_exchange.py",
     "guide": "examples/sdk/note-exchange.md",
     "directions": "Standalone Core 6.0.0 to and from each format, explicit projection consent",
-    "singing": "SVP, VSQX, VPR, USTX via optional LibreSVIP 2.9.3, one lyric per monophonic note",
+    "singing": "SVP, VSQX, VPR, USTX, VSQ and single-track UST (legacy kana, Shift_JIS) via optional LibreSVIP 2.9.3, one lyric per monophonic note",
     "dawproject": "1.0 note-only beat clips, one per track, MIDI velocity",
     "limits": "Trusted input, 480 PPQ exact grid, fixed 4/4 and tempo, no audio, tuning, plugins or host guarantees"
   },
@@ -340,13 +340,13 @@
   "scorePdfConversion": {
     "group": "conversion",
     "recognition": {
-      "status": "experimental",
+      "status": "stable",
       "input": "Reviewed PDF / PNG fixture profiles only",
       "output": "Core candidate, user review required",
       "guide": "examples/sdk/score-recognition/README.md"
     },
     "export": {
-      "status": "experimental",
+      "status": "stable",
       "distribution": "develop Python CLI, optional pdf extra (ReportLab 4.4.9)",
       "command": "ostf-convert export-pdf FILE.ostf OUTPUT.pdf",
       "input": "SDK treble melody or matching notation-free recognition candidate, 480 PPQ, 1-64 bars, A3-C6",
@@ -357,15 +357,17 @@
     }
   },
   "musicXmlConversion": {
-    "status": "experimental",
+    "status": "stable",
     "roundTrip": {
-      "status": "experimental",
+      "status": "stable",
       "distribution": "develop only, Python CLI",
-      "import": "ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf",
+      "import": "ostf-convert import-musicxml FILE.musicxml|FILE.mxl OUTPUT.ostf",
+      "compressedExport": "ostf-convert export-mxl FILE.ostf OUTPUT.mxl",
+      "container": "One score, 1 MiB archive and score limits, UTF-8 META-INF/container.xml up to 16 KiB, optional mimetype",
       "export": "ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml",
       "scope": "1–8 aligned parts, 1–2 voices each, single staff or two-staff piano, exact 480 PPQ. Map text verses to notation events and vocal note alignments. Report within-bar subdivision of single notes and equal-length chords of up to eight distinct pitches, counting each pitch separately, including dotted eighths, quarters and halves and double-dotted quarters and halves as splitNoteCount. Preserve supported written rest groups per voice. Normalize supported defaults and compare the regenerated XML tree before saving.",
-      "limitations": "No general round trip, MXL, lyric extensions, phonetics, repeats, arbitrary layout, independent part clocks or external host guarantee.",
-      "verification": "sdk/python/tests/test_musicxml_export.py",
+      "limitations": "No general round trip, lyric extensions, phonetics, repeats, arbitrary layout, independent part clocks or external host guarantee.",
+      "verification": "sdk/python/tests/test_musicxml_export.py and sdk/python/tests/test_musicxml_container.py",
       "guide": "examples/sdk/musicxml-playback/roundtrip.md"
     },
     "existingScoreOperationsStatus": "stable",
@@ -413,7 +415,7 @@
       "verification": "sdk/python/tests/test_musicxml_export.py and examples/sdk/musicxml-playback/check_export_cli.py on Windows x64, installed development wheel, 7 pinned outputs",
       "guide": "examples/sdk/musicxml-playback/export.md"
     },
-    "unsupported": ["general MusicXML conversion", "compressed MXL", "full notation round trip"],
+    "unsupported": ["general MusicXML conversion", "multi-resource MXL", "full notation round trip"],
     "example": "examples/sdk/musicxml-playback/README.md"
   },
   "coreToLiteConversionResult": {

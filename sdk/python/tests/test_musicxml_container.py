@@ -1,0 +1,67 @@
+"""Check both archive identity and the score recovered by the public CLI."""
+from contextlib import redirect_stderr, redirect_stdout
+from hashlib import sha256
+from io import BytesIO, StringIO
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+from ostf_sdk.convert_cli import main
+
+FIXTURES = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback"
+
+
+def bundle(xml, path="music/part.xml", extra=False):
+    stream = BytesIO()
+    with ZipFile(stream, "w") as z:
+        z.writestr("META-INF/container.xml", (
+            f'<container><rootfiles><rootfile full-path="{path}"/></rootfiles></container>'))
+        z.writestr(path, xml)
+        if extra:
+            z.writestr("another.xml", xml)
+    return stream.getvalue()
+
+
+class Container(unittest.TestCase):
+    def run_cli(self, action, source, reject=False):
+        with TemporaryDirectory() as folder:
+            src, dst = Path(folder) / "入力", Path(folder) / "output"
+            src.write_bytes(source)
+            out, err = StringIO(), StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                code = main([action, str(src), str(dst)])
+            self.assertEqual(src.read_bytes(), source)
+            if reject:
+                self.assertEqual(code, 1)
+                self.assertIn("SDK.", err.getvalue())
+                self.assertFalse(dst.exists())
+                return
+            self.assertEqual(code, 0, err.getvalue())
+            result = dst.read_bytes()
+            report = json.loads(out.getvalue())
+            self.assertTrue(report["projectionChecked"])
+            self.assertEqual(report["sourceSha256"], sha256(source).hexdigest())
+            self.assertEqual(report["outputSha256"], sha256(result).hexdigest())
+            return result
+
+    def test_archive_identity(self):
+        for name in ("choir-input", "ensemble-input", "piano-input", "rests-input", "chord-input"):
+            with self.subTest(name=name):
+                xml = (FIXTURES / (name + ".musicxml")).read_bytes()
+                core = self.run_cli("import-musicxml", xml)
+                self.assertEqual(self.run_cli("import-musicxml", bundle(xml)), core)
+                packed = self.run_cli("export-mxl", core)
+                self.assertEqual(self.run_cli("export-mxl", core), packed)
+                with ZipFile(BytesIO(packed)) as z:
+                    self.assertEqual(z.namelist()[0], "mimetype")
+                    self.assertEqual(z.read("score.musicxml"), self.run_cli("export-musicxml", core))
+                self.assertEqual(self.run_cli("import-musicxml", packed), core)
+
+    def test_refusals(self):
+        xml = (FIXTURES / "choir-input.musicxml").read_bytes()
+        for bad in (bundle(xml, "../song.xml"), bundle(xml, extra=True), bundle(xml)[:-10],
+                    bundle(xml).replace(xml, b"!" + xml[1:]), bundle(b"not XML"),
+                    bundle(xml).replace(b"<container>", b"<!DOCTYPE x")):
+            self.run_cli("import-musicxml", bad, True)

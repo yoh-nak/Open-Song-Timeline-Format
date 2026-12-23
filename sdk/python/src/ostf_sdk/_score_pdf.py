@@ -4,6 +4,7 @@ from hashlib import sha256
 from io import BytesIO
 import json
 import os
+import re
 from pathlib import Path
 
 from . import SdkError
@@ -247,6 +248,13 @@ def export_pdf(data):
             c.line(x, y, x, y+28)
     c.save()
     payload = output.getvalue()
+    # The pinned writer emits classic cross-references and uncompressed page dictionaries.
+    trailer = re.search(rb"startxref\s+([0-9]{1,10})\s+%%EOF\s*\Z", payload)
+    _require(payload.startswith(b"%PDF-") and trailer is not None
+             and payload.startswith(b"xref", int(trailer[1]))
+             and len(re.findall(rb"/Type\s*/Page\b", payload)) == pages,
+             "Incomplete PDF or unexpected page count.")
     return payload, dict(reportVersion=1, operation="export-pdf", pages=pages, measures=len(bars),
+                         structureChecked=True,
                          notationRebuilt=rebuilt, sourceSha256=sha256(data).hexdigest(),
                          outputSha256=sha256(payload).hexdigest())
