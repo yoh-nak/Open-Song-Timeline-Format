@@ -1578,7 +1578,7 @@ stage_notation_rests(source: bytes | bytearray, rests: Sequence[tuple[str, int, 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1297) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#musicxml-interchange-experimental) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/rests.py#L17)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1297) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#musicxml-interchange-experimental) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_rest_split.py#L28)
 
 ## stage_notation_spelling
 

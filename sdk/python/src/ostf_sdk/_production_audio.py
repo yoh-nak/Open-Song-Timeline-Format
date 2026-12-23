@@ -238,7 +238,9 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     if len(matches) != 1:
         raise SdkError("SDK.INVALID_STRUCTURE", "The Audio Take Group ID is ambiguous.")
     index, group = matches[0]
-    if comp_id is not None and not any(comp["id"] == comp_id for comp in group["comps"]):
+    expected_comp = group["activeCompId"] if clear else comp_id
+    output = next(((i, comp) for i, comp in enumerate(group["comps"]) if comp["id"] == expected_comp), None)
+    if expected_comp is not None and output is None:
         raise SdkError("SDK.UNRESOLVED_RESOURCE", "The Comp does not exist in the selected Audio Take Group.")
     if (clear and selected.source == "saved") or (not clear and selected.source == "visit" and selected.comp_id == comp_id):
         return project.original
@@ -259,9 +261,21 @@ def _stage_audio_visit_comp_change(source, expected, limits, group_id, plan_id, 
     visit = reopened.inspect_audio_visit(plan_id, visit_id, max_checks)
     selected = next((row for row in visit.groups if row.group_id == group_id), None)
     expected_source = "saved" if clear else "visit"
-    expected_comp = group["activeCompId"] if clear else comp_id
     if selected is None or selected.source != expected_source or selected.comp_id != expected_comp:
         raise SdkError("SDK.INVALID_STRUCTURE", "The staged Visit Comp selection could not be resolved.")
+    if output is not None:
+        comp_index, comp = output
+        region_ids = set(comp["outputAudioRegionIds"])
+        asset_ids = dict.fromkeys(row.asset_id for row in visit.slices if row.region_id in region_ids)
+        for asset_id in asset_ids:
+            try:
+                reopened.resolve_resource(path, "productionAsset", asset_id)
+            except SdkError as error:
+                if error.diagnostic.code != "SDK.UNRESOLVED_RESOURCE":
+                    raise
+                pointer = f"/audioTakeGroups/{index}/comps/{comp_index}/outputAudioRegionIds"
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", f"Selected Visit Comp needs audio asset {asset_id}.",
+                               pointer=pointer) from error
     return reopened.original
 
 

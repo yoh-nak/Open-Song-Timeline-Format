@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **31** · ◐ Limited support **12** · P Preview **26** · △ Experimental **39** · E Reference example **41**
+**Implementation**  ◎ Stable contract **32** · ◐ Limited support **12** · P Preview **26** · △ Experimental **39** · E Reference example **41**
 
 **Plans and gaps**  ◇ Planned **4** · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -47,7 +47,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 
 [Piano roll and MIDI editing](#area-midi-editing) · [Rhythm quantization](#scope-quantize)
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **◐** Limited support · **P** Preview · **△** Experimental · **E** Reference example · **◇** Planned · **H** Host responsibility
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **△** Experimental · **E** Reference example · **◇** Planned · **H** Host responsibility
 
 **DAW / PLG / EXT**　**✓** Tested · **●** Wired · **D** Dev build · **T** Test host · **O** OS output · **A** Component · **E** Example only · **F** File only · **H** Host work · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
 
@@ -62,7 +62,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 | [MIDI file exchange](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python SMF 1 example for monophonic vocal parts.<br>**Host**　General polyphonic import and track mapping |
 | [Tempo and meter maps](#scope-core-tempo-meter-map) | **◎** | A | ? | — | ? | **SDK**　Read the full authored Core map and convert Source Tick and audio-frame positions.<br>**Host**　Metronome, external clock and device playback |
 | [Audio clip editing (crop and move)](#scope-native-audio-region-edit) | **◎** | A | ? | — | ? | **SDK**　Stage source crops and timeline moves in device-free OSTFP. Preserve the original WAV.<br>**Host**　Waveform view, crossfade editing, commit and Undo |
-| [Take comping](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | ? | **SDK**　Stage a take or silence for one repeat while preserving other choices.<br>**Host**　Recording lanes, audition and joins |
+| [Take comping (selection per Visit)](#scope-audio-visit-comp-selection) | **◎** | A | ? | — | ? | **SDK**　Stage an existing Comp, silence or the saved default for one repeat. Preserve other Visits and media.<br>**Host**　Recording lanes, audition and building a new Comp |
 | [Time stretching and warp](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　Window analysis is experimental. Warp rendering is planned.<br>**Host**　Warp markers and time-stretch engine |
 | [Offline mono pitch shift](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　Render mono PCM16 through the pitch ABI.<br>**Host**　Select intervals and supply pitch data |
 | [Undo and redo](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　SQLite example restores arrangement history across restarts.<br>**Host**　Unified history across all editors |
@@ -351,6 +351,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 | [Pitch audition](pitch.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | Muted browser playback and simulated responses tested. |
 | [Pitch listening assessment](pitch.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | No human listener ratings are recorded. |
 | [Audio clip crop and move](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◎** | A | ? | — | ? | Python, TypeScript and JavaScript stage bound native PCM WAV clips in device-free OSTFP 2.0.0. Windows reference save, reopen, PCM and Undo checks passed. |
+| [Audio Comp selection for one Visit](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◎** | A | ? | — | ? | Python, TypeScript and JavaScript choose an existing Comp, silence or the saved default for one finite Visit. Check bindings for the chosen output. |
 
 <a id="area-voice"></a>
 ## Singing

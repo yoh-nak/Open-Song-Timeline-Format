@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **31** · ◐ Soporte limitado **12** · P Vista previa **26** · △ Experimental **39** · E Ejemplo de referencia **41**
+**Implementación**  ◎ Contrato estable **32** · ◐ Soporte limitado **12** · P Vista previa **26** · △ Experimental **39** · E Ejemplo de referencia **41**
 
 **Planes y carencias**  ◇ Previsto **4** · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -47,7 +47,7 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 
 [Piano roll y edición MIDI](#area-midi-editing) · [Cuantización rítmica](#scope-quantize)
 
-[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **◐** Soporte limitado · **P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **◇** Previsto · **H** Responsabilidad del anfitrión
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **◇** Previsto · **H** Responsabilidad del anfitrión
 
 **DAW / PLG / EXT**　**✓** Probado · **●** Conectado · **D** En desarrollo · **T** Host de prueba · **O** Salida SO · **A** Componente · **E** Solo ejemplo · **F** Archivo · **H** Por integrar · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
 
@@ -62,7 +62,7 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 | [Intercambio de archivos MIDI](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Ejemplo Python de SMF 1 para voces monofónicas.<br>**Anfitrión**　Importación polifónica general y asignación de pistas |
 | [Mapas de tempo y compás](#scope-core-tempo-meter-map) | **◎** | A | ? | — | ? | **SDK**　Lee el mapa completo de Core y convierte pulsos de origen y fotogramas de audio.<br>**Anfitrión**　Metrónomo, reloj externo y reproducción en dispositivo |
 | [Edición de clips de audio (recorte y movimiento)](#scope-native-audio-region-edit) | **◎** | A | ? | — | ? | **SDK**　Prepara recortes de origen y movimientos en OSTFP sin dispositivos. Conserva el WAV original.<br>**Anfitrión**　Forma de onda, edición de fundidos cruzados, confirmación y deshacer |
-| [Selección de tomas](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | ? | **SDK**　Propone una toma o silencio para una repetición sin alterar las demás.<br>**Anfitrión**　Carriles, escucha y empalmes |
+| [Selección de tomas (por visita)](#scope-audio-visit-comp-selection) | **◎** | A | ? | — | ? | **SDK**　Selecciona un Comp existente, silencio o el valor guardado en una repetición y conserva las demás y sus recursos.<br>**Anfitrión**　Grabación, escucha y creación de nuevos Comps |
 | [Estiramiento y ajuste temporal](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　El análisis de ventanas es experimental. El ajuste temporal está previsto.<br>**Anfitrión**　Marcadores y motor de estiramiento |
 | [Transposición mono sin conexión](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　Procesa PCM16 mono mediante la ABI de tono.<br>**Anfitrión**　Selección de intervalos y datos de tono |
 | [Deshacer y rehacer](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　El ejemplo SQLite recupera el historial de arreglos tras reiniciar.<br>**Anfitrión**　Historial común de todos los editores |
@@ -351,6 +351,7 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 | [Escucha comparativa de tono](pitch.es.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | Se probaron reproducción silenciada y respuestas simuladas. |
 | [Evaluación auditiva de tono](pitch.es.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | No constan evaluaciones de oyentes. |
 | [Recorte y movimiento de clips de audio](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◎** | A | ? | — | ? | Python, TypeScript y JavaScript preparan cambios en clips PCM WAV de OSTFP 2.0.0 sin dispositivos. Guardado, reapertura, PCM y deshacer probados en Windows. |
+| [Selección de Comp de audio para una visita](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◎** | A | ? | — | ? | Python, TypeScript y JavaScript seleccionan un Comp existente, silencio o el ajuste guardado para una visita finita y verifican sus vínculos. |
 
 <a id="area-voice"></a>
 ## Síntesis vocal

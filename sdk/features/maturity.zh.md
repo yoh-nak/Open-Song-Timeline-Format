@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **31** · ◐ 有限支持 **12** · P 预览版 **26** · △ 实验阶段 **39** · E 参考示例 **41**
+**实现与提供情况**  ◎ 稳定保证 **32** · ◐ 有限支持 **12** · P 预览版 **26** · △ 实验阶段 **39** · E 参考示例 **41**
 
 **规划与缺口**  ◇ 规划中 **4** · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -47,7 +47,7 @@
 
 [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [节奏量化](#scope-quantize)
 
-[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **◐** 有限支持 · **P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **◇** 规划中 · **H** 宿主负责
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **◇** 规划中 · **H** 宿主负责
 
 **DAW / PLG / EXT**　**✓** 实测 · **●** 已接入 · **D** 开发版 · **T** 测试宿主 · **O** 系统输出 · **A** 已有组件 · **E** 仅示例 · **F** 文件交换 · **H** 需实现 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
 
@@ -62,7 +62,7 @@
 | [MIDI 文件交换](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python 示例可读写单音歌声声部的 SMF 1。<br>**宿主**　通用复音导入与轨道映射 |
 | [速度与拍号图](#scope-core-tempo-meter-map) | **◎** | A | ? | — | ? | **SDK**　读取 Core 的完整变速和拍号，并换算源 Tick 与音频帧。<br>**宿主**　节拍器、外部时钟和设备播放 |
 | [音频片段编辑（裁剪与移动）](#scope-native-audio-region-edit) | **◎** | A | ? | — | ? | **SDK**　在无设备的 OSTFP 中生成素材裁剪和时间轴移动候选，保留原始 WAV。<br>**宿主**　波形显示、交叉淡化编辑、确认与撤销 |
-| [多遍录音选段](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | ? | **SDK**　为一次反复选择录音或静音，保留其他选择。<br>**宿主**　分层录制、试听与拼接 |
+| [多遍录音选段（按演奏段选择）](#scope-audio-visit-comp-selection) | **◎** | A | ? | — | ? | **SDK**　为一次反复选择现有 Comp、静音或恢复默认值，并保留其他反复与素材。<br>**宿主**　分层录制、试听与创建新 Comp |
 | [音频时间伸缩与变形](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　区间分析处于实验阶段，时间变形渲染仍在规划。<br>**宿主**　变形标记与时间伸缩引擎 |
 | [离线单声道移调](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　通过音高 ABI 渲染单声道 PCM16。<br>**宿主**　选择区间并提供音高数据 |
 | [撤销与重做](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　SQLite 示例可在重启后恢复编曲历史。<br>**宿主**　跨编辑器的统一历史管理 |
@@ -351,6 +351,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [音高对比试听](pitch.zh.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | 已验证浏览器静音播放和模拟回答。 |
 | [音高编辑听感评估](pitch.zh.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | 暂无听众音质评价记录。 |
 | [音频片段裁剪与移动](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◎** | A | ? | — | ? | Python、TypeScript 和 JavaScript 为无设备的 OSTFP 2.0.0 中已绑定 PCM WAV 的片段生成编辑候选。在 Windows 验证保存、重开、PCM 和撤销。 |
+| [单个演奏段的音频 Comp 选择](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◎** | A | ? | — | ? | Python、TypeScript 和 JavaScript 可为单个有限演奏段选择现有 Comp、静音或保存的默认选择，并核对素材绑定。 |
 
 <a id="area-voice"></a>
 ## 歌声合成

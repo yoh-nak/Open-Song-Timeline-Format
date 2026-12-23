@@ -3778,5 +3778,26 @@
       "暂停和恢复参与者权限",
       "Windows 本机示例。SQLite 保存暂停状态，重启后仍有效。恢复后须获取新许可。证书吊销另行管理。"
     ]
+  },
+  "audio-visit-comp-selection": {
+    "area": "pitch",
+    "level": "stable",
+    "target": "../TAKE_COMP_EDITING.ja.md",
+    "en": [
+      "Audio Comp selection for one Visit",
+      "Python, TypeScript and JavaScript choose an existing Comp, silence or the saved default for one finite Visit. Check bindings for the chosen output."
+    ],
+    "ja": [
+      "反復ごとのオーディオComp選択",
+      "Python・TypeScript・JavaScriptで、有限Visitの1回に既存Compまたは無音を指定・解除。選択先で使う素材の結合を確認します。"
+    ],
+    "es": [
+      "Selección de Comp de audio para una visita",
+      "Python, TypeScript y JavaScript seleccionan un Comp existente, silencio o el ajuste guardado para una visita finita y verifican sus vínculos."
+    ],
+    "zh": [
+      "单个演奏段的音频 Comp 选择",
+      "Python、TypeScript 和 JavaScript 可为单个有限演奏段选择现有 Comp、静音或保存的默认选择，并核对素材绑定。"
+    ]
   }
 }

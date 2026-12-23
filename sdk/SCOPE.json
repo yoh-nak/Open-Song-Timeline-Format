@@ -4,6 +4,13 @@
   "isNativeImplementationProfile": false,
   "sdkVersion": "1.1.27",
   "pythonPackageVersion": "1.1.27",
+  "audioVisitCompSelection": {
+    "status": "stable",
+    "apis": ["stageOstfpAudioVisitCompSelection", "clearOstfpAudioVisitCompSelection", "stage_ostfp_audio_visit_comp_selection", "clear_ostfp_audio_visit_comp_selection"],
+    "scope": "Stage one existing Audio Comp, explicit silence or a return to the saved selection in one finite Visit. Check the changed-to Comp's output bindings in that Visit and preserve unrelated choices and media.",
+    "verification": "../tools/check_production_wave_binding.py",
+    "hostResponsibilities": "Own recording, Comp authoring, audition, revision-checked commit, Undo and real-time playback."
+  },
   "nativeAudioRegionEditing": {
     "status": "stable",
     "apis": ["stageOstfpNativeAudioRegionCrop", "stageOstfpNativeAudioRegionMove", "stage_ostfp_native_audio_region_crop", "stage_ostfp_native_audio_region_move"],

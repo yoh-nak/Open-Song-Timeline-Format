@@ -42,6 +42,31 @@ const cleared = await clearOstfpAudioVisitCompSelection(selected.copyBytes(), aw
   "room-group", "fade-plan", "fade-repeat", 512);
 assert.deepEqual(Buffer.from(cleared.copyBytes()), await readFile(join(directory, "precise-visit-result.ostfp")));
 
+const missingCompCases = JSON.parse(await readFile(join(directory, "comp-missing-cases.json"), "utf8"));
+for (const test of missingCompCases) {
+  const saved = await readFile(join(directory, test.sourceFile));
+  const original = await inspectEditionOstfp(saved, preciseLimits);
+  const identity = await original.original.identify();
+  const edit = (source, expected) => test.mode === "clear"
+    ? clearOstfpAudioVisitCompSelection(source, expected, preciseLimits, "room-group", "fade-plan", "fade-repeat", 512)
+    : stageOstfpAudioVisitCompSelection(source, expected, preciseLimits, "room-group", "fade-plan", "fade-repeat", test.compId, 512);
+  const input = Buffer.from(saved);
+  await assert.rejects(() => edit(input, identity), error => error.diagnostic?.code === "SDK.UNRESOLVED_RESOURCE"
+    && error.pointer === test.pointer && error.message.includes(test.resourceId));
+  assert.deepEqual(input, saved);
+  if (test.mode === "select") {
+    const silent = await stageOstfpAudioVisitCompSelection(saved, identity, preciseLimits,
+      "room-group", "fade-plan", "fade-repeat", null, 512);
+    const after = await inspectEditionOstfp(silent.copyBytes(), preciseLimits);
+    assert.deepEqual(after.inspectAudioVisit("fade-plan", "fade-repeat", 512).groups,
+      [{ groupId: "room-group", source: "visit", compId: null }]);
+  }
+  const wav = await readFile(join(directory, test.wavFile));
+  const recovered = await bindOstfpProductionWave(input, identity, preciseLimits, test.resourceId, test.assetId, test.memberPath, wav);
+  const candidate = await edit(recovered.copyBytes(), await recovered.identify());
+  assert.deepEqual(Buffer.from(candidate.copyBytes()), await readFile(join(directory, test.outputFile)));
+}
+
 function renderReferencePcm(project, placed, limits) {
   const outputRate = 48_000;
   const ticks = [...new Set(placed.map(row => row.start.sourceTick))].sort((a, b) => a - b);

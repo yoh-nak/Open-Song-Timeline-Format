@@ -173,32 +173,26 @@
     ]
   },
   "comp": {
-    "evidence": "../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection",
+    "evidence": "audio-visit-comp-selection",
     "en": [
-      "Take comping",
-      "Stage a take or silence for one repeat while preserving other choices.",
-      "Recording lanes, audition and joins"
+      "Take comping (selection per Visit)",
+      "Stage an existing Comp, silence or the saved default for one repeat. Preserve other Visits and media.",
+      "Recording lanes, audition and building a new Comp"
     ],
     "ja": [
-      "テイク選択・コンピング",
-      "反復の1回だけ別テイクまたは無音にする候補を作成。",
-      "テイク収録、聴き比べ、つなぎ処理"
+      "テイク選択・コンピング（反復ごとの選択）",
+      "反復の1回だけ既存Compまたは無音に変更し、解除で既定の選択に戻す。他の反復と素材は保持。",
+      "テイク収録、聴き比べ、新しいCompの作成"
     ],
     "es": [
-      "Selección de tomas",
-      "Propone una toma o silencio para una repetición sin alterar las demás.",
-      "Carriles, escucha y empalmes"
+      "Selección de tomas (por visita)",
+      "Selecciona un Comp existente, silencio o el valor guardado en una repetición y conserva las demás y sus recursos.",
+      "Grabación, escucha y creación de nuevos Comps"
     ],
     "zh": [
-      "多遍录音选段",
-      "为一次反复选择录音或静音，保留其他选择。",
-      "分层录制、试听与拼接"
-    ],
-    "level": "scoped",
-    "routes": [
-      "api",
-      "unknown",
-      "na"
+      "多遍录音选段（按演奏段选择）",
+      "为一次反复选择现有 Comp、静音或恢复默认值，并保留其他反复与素材。",
+      "分层录制、试听与创建新 Comp"
     ]
   },
   "warp": {

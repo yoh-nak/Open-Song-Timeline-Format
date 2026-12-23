@@ -195,7 +195,7 @@ async function stageAudioVisitCompChange(
     audioRegions?: Record<string, unknown>[];
     assets?: Record<string, unknown>[];
     automation?: { target: { kind: string; parameter: string; sendId?: string }; points: { value: unknown }[] }[];
-    audioTakeGroups?: { id: string; activeCompId: string | null; comps: { id: string }[];
+    audioTakeGroups?: { id: string; activeCompId: string | null; comps: { id: string; outputAudioRegionIds: string[] }[];
       visitSelections?: { performancePlanId: string; visitId: string; compId: string | null }[] }[];
   };
   const fields = ["profile", "profileVersion", "score", "channels", "devices", "assets", "audioRegions", "audioTakeGroups", "notes",
@@ -264,7 +264,11 @@ async function stageAudioVisitCompChange(
     throw new SdkError("SDK.INVALID_STRUCTURE", "The Audio Take Group ID is ambiguous.");
   }
   const group = groups[index]!;
-  if (typeof compId === "string" && !group.comps.some(comp => comp.id === compId)) {
+  const expectedSource = compId === undefined ? "saved" : "visit";
+  const expectedComp = compId === undefined ? group.activeCompId : compId;
+  const compIndex = group.comps.findIndex(comp => comp.id === expectedComp);
+  const output = group.comps[compIndex];
+  if (expectedComp !== null && !output) {
     throw new SdkError("SDK.UNRESOLVED_RESOURCE", "The Comp does not exist in the selected Audio Take Group.");
   }
   if (compId === undefined ? selected.source === "saved" : selected.source === "visit" && selected.compId === compId) {
@@ -285,11 +289,23 @@ async function stageAudioVisitCompChange(
     changed = replaceValidatedArrayScalars(production, selectionPath, "compId", new Map([[existing, compId]]), limit);
   }
   const reopened = await reopenProductionEdit(project, manifest, documents, indexOfProduction, changed, companions, limits, evidenceReview);
-  const actual = reopened.inspectAudioVisit(planId, visitId, maxChecks).groups.find(row => row.groupId === groupId);
-  const expectedSource = compId === undefined ? "saved" : "visit";
-  const expectedComp = compId === undefined ? group.activeCompId : compId;
+  const visit = reopened.inspectAudioVisit(planId, visitId, maxChecks);
+  const actual = visit.groups.find(row => row.groupId === groupId);
   if (actual?.source !== expectedSource || actual.compId !== expectedComp) {
     throw new SdkError("SDK.INVALID_STRUCTURE", "The staged Visit Comp selection could not be resolved.");
+  }
+  if (output) {
+    const regionIds = new Set(output.outputAudioRegionIds);
+    const assetIds = new Set(visit.slices.filter(row => regionIds.has(row.regionId)).map(row => row.assetId));
+    for (const assetId of assetIds) {
+      try {
+        reopened.resolveResource(path, "productionAsset", assetId);
+      } catch (error) {
+        if (!(error instanceof SdkError) || error.diagnostic.code !== "SDK.UNRESOLVED_RESOURCE") throw error;
+        throw new SdkError("SDK.UNRESOLVED_RESOURCE", `Selected Visit Comp needs audio asset ${assetId}.`,
+          `/audioTakeGroups/${index}/comps/${compIndex}/outputAudioRegionIds`);
+      }
+    }
   }
   return reopened.original;
 }
