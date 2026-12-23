@@ -1,4 +1,12 @@
 {
+  "onsetNoiseCovariance": {
+    "branch": "develop",
+    "verifiedSource": "0fe18f7059cf47fc2bb5a0a830a49e3393d289ab",
+    "scope": "examples/sdk/audio-analysis/onset_noise_covariance.py, noise-covariance.md, test_onset_noise_covariance.py. Offline onset-noise-covariance/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 13 analysis tests and 11 catalog tests passed. First 324 windows 237 to 292 within 25 cents, additional seeds 240 to 293, zero prior passes lost with conditional selection.",
+    "limits": "63 octave-high results. Tones above 5 kHz can bias the noise fit. No real recording accuracy claim, external connection, DAW test or release.",
+    "next": "Test upper-band tonal interference. Reproduce with python onset_noise_covariance.py covariance.json"
+  },
   "stagedPartRetry": {
     "branch": "develop",
     "verifiedCommit": "7a0473e7cc7fabe39139828f309f87909130bacd",

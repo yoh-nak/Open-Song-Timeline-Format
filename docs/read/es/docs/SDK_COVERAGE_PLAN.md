@@ -1111,6 +1111,8 @@ El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres di
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
 
+En el ejemplo sin conexión onset-noise-covariance/1, la corrección condicional elevó de 477 a 585 los casos dentro de 25 cents entre 648 ventanas sintéticas con dos grupos de semillas de ruido.
+
 En el ejemplo sin conexión onset-noise-shapes/1, 237 de 324 ventanas sintéticas quedaron dentro de 25 cents. El ruido de sumas adyacentes no mejoró. El acceso desde dispositivos y LLM está en planificación.
 
 En el ejemplo sin conexión onset-noise-grid/1, la compensación del ruido blanco elevó de 108 a 129 los aciertos dentro de 25 cents entre 285 casos sintéticos. Faltó el periodo inicial en los 45 casos a −6 dB.
