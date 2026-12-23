@@ -1,4 +1,13 @@
 {
+  "embeddedStereoPeakLimiter": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "f05225fb0fd446ac7f9d25b3829a27d49d0c49b4",
+    "source": "examples/sdk/effects-host/peak_insert.c",
+    "contract": "examples/sdk/effects-host/PEAK.md",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. C99 consumer 4/4, host 4/4, static audit 40 definitions and 3 negatives. Offline 44.1/48 kHz latency, drain, reset, ramps and layouts. Muted WASAPI MMCSS Audio 48 kHz compressor plus zero-lookahead limiter, 30 s, 810000 compressor events, 3000 packets, exact PCM, peak 338.1 us, no observed misses. Catalog 4 languages, 11 tests passed.",
+    "limits": "Sample peaks only. Positive lookahead verified offline. No DAW deadline guarantee.",
+    "next": "python examples/sdk/effects-host/check_dense.py examples/sdk/effects-host/peak.csv"
+  },
   "onsetNoisePeaks": {
     "branch": "develop",
     "verifiedSource": "b859be3f27127f698967056def2bd457804d5487",
