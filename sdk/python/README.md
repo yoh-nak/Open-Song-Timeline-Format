@@ -53,6 +53,25 @@ The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the in
 
 [SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#note-window)
 
+<a id="selected-velocity"></a>
+## Selected attack velocity · SDK 1.x
+
+Use the package root to soften selected notes in one clip without changing pitch, timing or release velocity.
+
+```text
+parse_draft_velocity_changes(source) -> tuple[DraftVelocityChange, ...]
+write_draft_core_note_velocities(source, max_byte_length, *, track_id, clip_id, selected_note_ids, changes) -> DraftCoreVelocityOutput
+write_ostfp_note_velocities(source, expected, limits, *, track_id, clip_id, selected_note_ids, changes, candidate=False, external_assets=None, reviewed_score=None) -> ByteSequence
+```
+
+Revision 1 accepts a JSON array of `{noteId, before, after}` up to 65,536 UTF-8 bytes.
+Use null only for an absent prior value. Supply unique selected IDs and at least one change.
+For direct Core 5.4.0 and 6.0.0 notes, read the candidate from `output`. For a score-only OSTFP
+supply the original archive identity and use candidate mode for the native edition.
+Check freshness before committing. Existing draft names remain valid. Duplicate selections now
+fail before dispatch and unchanged velocity tokens retain their spelling.
+See [contract, diagnostics and examples](../../examples/sdk/tools-editing/README.md#compare-score-edits).
+
 <a id="tools-negotiation"></a>
 ## Stable Tools negotiation · SDK 1.x
 

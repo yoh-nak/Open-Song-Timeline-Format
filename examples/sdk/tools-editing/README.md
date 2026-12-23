@@ -1058,6 +1058,53 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
 
 ## Compare score edits
 
+### Selected note velocity · stable SDK 1.x contract
+
+Use `edit-note-velocity` revision 1 with `note-selection` to soften a chord without
+moving notes. This contract covers the [Python](../../../sdk/python/README.md#selected-velocity)
+and [TypeScript](../../../sdk/typescript/README.md#selected-velocity) package roots for
+direct notes of one Track and Clip in supported 5.4.0 or 6.0.0 Core and score-only
+OSTFP inputs. It preserves the existing draft function names. The optional Tools
+transport, comp and take resolution, multiple clips, external dependencies and
+each DAW's persistence and Undo implementation have separate scopes.
+
+| Input or action | Result |
+| --- | --- |
+| Select unique IDs in any order | The host sends notes in Clip order. A proposal may change a subset. |
+| `[{"noteId":"n1","before":60,"after":70},{"noteId":"n2","before":null,"after":50}]` | Replace 60 with 70 and add 50 only if n2 had no attack velocity. |
+| Unchanged value, including `6.00e1` → 60 | Keep the original numeric spelling. An entirely unchanged proposal creates no host Undo entry. |
+| Missing or ambiguous Track or Clip | `SDK.UNRESOLVED_RESOURCE` |
+| Empty or duplicate selection, unknown selected note, change outside selection or empty edit | `SDK.INVALID_ARGUMENT` |
+| Stale velocity or mismatched archive identity | `SDK.STALE_ARTIFACT` |
+| Duplicate proposal ID, invalid attack velocity or retained deviation endpoint outside 1–127 | `SDK.INVALID_STRUCTURE` |
+| Proposal larger than 65,536 UTF-8 bytes | `SDK.RESOURCE_LIMIT` |
+
+Validate every change before returning a candidate. Preserve the bytes outside
+modified Score tokens, including unknown data allowed by the edit policy. The
+host checks project identity and revision again at commit. A competing edit
+prevents commit or Undo. Archive pins are updated on save. Undo restores the
+original bytes in the reference hosts. Existing callers should remove duplicate
+selection IDs before submission. No method rename or file migration is needed.
+
+- 日本語　SDK 1.xでは、1つのクリップに直接含まれる選択音符の発音ベロシティを保証します。元値がない場合は `null` を指定し、変更後の値と偏差適用後の値を1～127に収めます。1件でも不一致なら全体を拒否し、変更しない音符の表記を保持します。
+- Español　El SDK 1.x garantiza la edición de la velocidad de ataque de notas directas de un clip. Use `null` si falta el valor previo. El valor y el resultado con desviación deben quedar entre 1 y 127. Un conflicto rechaza todo el lote y se conserva la escritura de los valores intactos.
+- 简体中文　SDK 1.x 保证编辑单个片段直接包含的所选音符起音力度。原值缺失时使用 `null`。新值和加上偏差后的值都须在 1–127 之间。任一冲突都会拒绝整批修改，未变更的数值保留原始写法。
+
+Run the [independent consumer](check_velocity_contract.py) and its
+[Node counterpart](velocity-contract.mjs) with freshly packaged SDKs.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py
+```
+
+The Windows x64 local package check covers 147 Core cases per language,
+22 paired host scenarios and 16 prelaunch refusals. It does not certify
+a published package. The diagram below also applies to the selected-note
+contract because the request and transaction sequence is unchanged.
+
+### Compare the three reference operations
+
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.
 
 ```mermaid

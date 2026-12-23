@@ -1828,23 +1828,23 @@
   },
   "tool-velocity": {
     "area": "score-tools",
-    "level": "scoped",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
     "en": [
       "Note velocity editing",
-      "Change only the attack velocity of selected note IDs. The host checks the track, clip and revision before applying the proposal."
+      "SDK 1.x Python and TypeScript, revision 1. For direct notes in one clip, check selection and prior values, then apply attack velocities 1–127 together. Preserve unchanged score bytes."
     ],
     "ja": [
       "選択音符のベロシティ編集",
-      "選択した音符IDの発音ベロシティだけを変更します。ホストが対象トラック、クリップ、改訂を照合してから適用します。"
+      "SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップの直下にある音符の選択IDと元値を照合し、発音ベロシティ1～127を一括反映。変更しないスコア部分はバイト単位で保持します。"
     ],
     "es": [
       "Edición de velocidad de notas",
-      "Cambia solo la velocidad de ataque de las notas seleccionadas. El anfitrión comprueba pista, clip y revisión antes de aplicar."
+      "SDK 1.x, Python y TypeScript, revisión 1. Para notas directas de un clip, valida selección y valores previos, aplica velocidades de ataque de 1 a 127 en bloque y conserva los demás bytes del score."
     ],
     "zh": [
       "音符力度编辑",
-      "只修改所选音符的起音力度。宿主在应用前核对轨道、片段和修订号。"
+      "SDK 1.x Python 和 TypeScript 保证修订版 1。对单个片段直接包含的音符核对选中标识和原值，一次应用 1–127 的起音力度，保留未修改的乐谱字节。"
     ]
   },
   "tool-split": {

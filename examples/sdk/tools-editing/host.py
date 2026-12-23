@@ -85,12 +85,19 @@ def check_split_source(score, selection):
 
 
 def capture_notes(core, selection):
-    track = next(row for row in core["tracks"] if row["id"] == selection["target"]["trackId"])
-    clip = next(row for row in track["clips"] if row["id"] == selection["target"]["clipId"])
+    target = selection.get("target")
+    if not isinstance(target, dict):
+        raise sdk.SdkError("SDK.INVALID_ARGUMENT", "Expected a Track and Clip target.")
+    tracks = [row for row in core["tracks"] if row["id"] == target.get("trackId")]
+    clips = ([row for row in tracks[0].get("clips", []) if row["id"] == target.get("clipId")]
+             if len(tracks) == 1 else [])
+    if len(clips) != 1:
+        raise sdk.SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous Clip owner.")
+    clip = clips[0]
     ids = set(selection["noteIds"])
-    notes = [note for note in clip["notes"] if note["id"] in ids]
-    if len(notes) != len(ids):
-        raise ValueError("Incomplete note selection.")
+    notes = [note for note in clip.get("notes", []) if note.get("id") in ids]
+    if len(notes) != len(ids) or {note["id"] for note in notes} != ids:
+        raise sdk.SdkError("SDK.INVALID_ARGUMENT", "Incomplete note selection.")
     return clip["start"], notes
 
 
@@ -260,6 +267,8 @@ def inspect_project_source(path, original, selection, observation, asset_paths=N
             observation.update(diagnostic="TOOLS.PROJECT_DEPENDENCIES_REQUIRE_CHECK", packageDependencies=dependencies)
             return None, "dependency-review-required", None
     score = open_score(path, original, assets)
+    if operation == "edit-note-velocity":
+        capture_notes(json.loads(score), selection)
     if review_dependencies:
         target = selection["target"]
         _, notes = capture_notes(json.loads(score), selection)
@@ -306,6 +315,11 @@ def run(path, selection, output, observation, database=None, *, exchange=tool, r
             raise ValueError("Recovered edits require an archive pin and dependency review. Preview first, then supply the proposal and reviewed Score for apply.")
     undo = []
     observation["undoDepth"] = [len(undo)] * 3
+    if operation == "edit-note-velocity":
+        ids = selection.get("noteIds")
+        if (not isinstance(ids, list) or not ids or any(not isinstance(key, str) or not key for key in ids)
+                or len(set(ids)) != len(ids)):
+            raise sdk.SdkError("SDK.INVALID_ARGUMENT", "Expected unique selected Note IDs.")
     try:
         original = read_project(path, LIMIT)
     except OSError:
