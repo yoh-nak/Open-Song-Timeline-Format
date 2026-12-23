@@ -1,6 +1,5 @@
 {
   "project": {
-    "coverage": "direct",
     "evidence": "score-io",
     "en": [
       "Open and save OSTFP",
@@ -24,7 +23,6 @@
     ]
   },
   "transport": {
-    "coverage": "part",
     "evidence": "../reference/python/sessions.md#inspect_score_performance_plan_route",
     "en": [
       "Transport and loops",
@@ -45,10 +43,15 @@
       "播放、停止与循环",
       "解析已保存的反复与跳转顺序。",
       "播放时钟、定位与循环调度"
+    ],
+    "level": "scoped",
+    "routes": [
+      "api",
+      "unknown",
+      "na"
     ]
   },
   "record": {
-    "coverage": "host",
     "evidence": "../../examples/sdk/effects-host/FEATURES.tsv",
     "en": [
       "Multitrack audio recording",
@@ -69,10 +72,15 @@
       "多轨录音",
       "WASAPI 示例验证输出，未确认多轨输入。",
       "设备输入、录音待命、监听与写盘"
+    ],
+    "level": "host",
+    "routes": [
+      "host",
+      "unknown",
+      "unknown"
     ]
   },
   "midi-live": {
-    "coverage": "host",
     "evidence": "../reference/python/score.md#read_core_midi_event_window",
     "en": [
       "Live MIDI recording",
@@ -93,34 +101,15 @@
       "实时 MIDI 录制",
       "可读取 Core 已存事件，未确认实时采集。",
       "MIDI 端口、时间戳与延迟补偿"
-    ]
-  },
-  "roll": {
-    "coverage": "part",
-    "evidence": "maturity{lang}.md#area-midi-editing",
-    "en": [
-      "Piano roll",
-      "Read notes, stage bounded note edits and edit values in five stored MIDI lanes.",
-      "Grid, mouse editing and audition"
     ],
-    "ja": [
-      "ピアノロール",
-      "ノート参照、範囲を限ったノート編集、保存済みMIDIの5種類のレーンの値編集の候補を作成。",
-      "グリッド描画、ドラッグ編集、試聴"
-    ],
-    "es": [
-      "Editor de piano",
-      "Lee notas y prepara ediciones acotadas de notas y valores en cinco carriles MIDI.",
-      "Cuadrícula, edición con ratón y escucha"
-    ],
-    "zh": [
-      "钢琴卷帘",
-      "读取音符、预备受限音符编辑及五种已存 MIDI 轨道的值修改。",
-      "网格绘制、拖动编辑与试听"
+    "level": "host",
+    "routes": [
+      "host",
+      "unknown",
+      "unknown"
     ]
   },
   "smf": {
-    "coverage": "example",
     "evidence": "vocal-midi",
     "en": [
       "MIDI file exchange",
@@ -143,32 +132,7 @@
       "通用复音导入与轨道映射"
     ]
   },
-  "timing": {
-    "coverage": "example",
-    "evidence": "quantize",
-    "en": [
-      "Quantize and swing",
-      "Single-voice example with adjustable strength and grid limits.",
-      "Multi-track selection and preview"
-    ],
-    "ja": [
-      "クオンタイズ・スウィング",
-      "1声部の参照例で強度と揺れを指定。記譜可能な位置に限定。",
-      "複数トラック選択とプレビュー"
-    ],
-    "es": [
-      "Cuantización y swing",
-      "Ejemplo de una voz con intensidad ajustable y límites de cuadrícula.",
-      "Selección multipista y preescucha"
-    ],
-    "zh": [
-      "量化与摇摆",
-      "单声部示例可调强度，受记谱网格限制。",
-      "多轨选择与预览"
-    ]
-  },
   "tempo": {
-    "coverage": "part",
     "evidence": "musicxml",
     "en": [
       "Tempo and meter maps",
@@ -189,10 +153,15 @@
       "速度与拍号图",
       "MusicXML 4.0 初始速度导入有稳定保证，SMF 速度和拍号变化通过示例交换。",
       "速度曲线、同步与节拍器"
+    ],
+    "level": "scoped",
+    "routes": [
+      "file",
+      "unknown",
+      "na"
     ]
   },
   "region": {
-    "coverage": "part",
     "evidence": "../reference/python/archive.md#stage_ostfp_native_audio_region_crop",
     "en": [
       "Audio clip editing",
@@ -213,10 +182,15 @@
       "音频片段编辑",
       "生成已绑定区域的移动与裁剪候选，保留 WAV 原件。",
       "波形显示、交叉淡化与确认"
+    ],
+    "level": "scoped",
+    "routes": [
+      "api",
+      "unknown",
+      "na"
     ]
   },
   "comp": {
-    "coverage": "part",
     "evidence": "../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection",
     "en": [
       "Take comping",
@@ -237,11 +211,16 @@
       "多遍录音选段",
       "为一次反复选择录音或静音，保留其他选择。",
       "分层录制、试听与拼接"
+    ],
+    "level": "scoped",
+    "routes": [
+      "api",
+      "unknown",
+      "na"
     ]
   },
   "warp": {
-    "coverage": "host",
-    "evidence": "audio-editing",
+    "evidence": "warp-render",
     "en": [
       "Time stretching and warp",
       "Window analysis is experimental. Warp rendering is planned.",
@@ -264,7 +243,6 @@
     ]
   },
   "tune": {
-    "coverage": "direct",
     "evidence": "pitch",
     "en": [
       "Offline mono pitch shift",
@@ -288,7 +266,6 @@
     ]
   },
   "undo": {
-    "coverage": "example",
     "evidence": "arrangement",
     "en": [
       "Undo and redo",
@@ -309,10 +286,15 @@
       "撤销与重做",
       "SQLite 示例可在重启后恢复编曲历史。",
       "跨编辑器的统一历史管理"
+    ],
+    "level": "example",
+    "routes": [
+      "sample",
+      "unknown",
+      "na"
     ]
   },
   "keys": {
-    "coverage": "direct",
     "evidence": "keys",
     "en": [
       "Keyboard synthesis",
@@ -336,7 +318,6 @@
     ]
   },
   "sampler": {
-    "coverage": "host",
     "evidence": "native-package",
     "en": [
       "Sampler and drum pads",
@@ -357,10 +338,15 @@
       "采样器与鼓垫",
       "可读取包内素材，未确认通用采样器。",
       "键域、力度分层与发声分配"
+    ],
+    "level": "host",
+    "routes": [
+      "host",
+      "unknown",
+      "na"
     ]
   },
   "mix": {
-    "coverage": "part",
     "evidence": "dsp",
     "en": [
       "Channel mixer",
@@ -384,8 +370,7 @@
     ]
   },
   "bus": {
-    "coverage": "part",
-    "evidence": "../reference/python/audio.md#render_portable_dsp_serial",
+    "evidence": "dynamics",
     "en": [
       "Buses, sends and sidechains",
       "Serial DSP accepts a separate detector signal for compression.",
@@ -408,7 +393,6 @@
     ]
   },
   "inserts": {
-    "coverage": "direct",
     "evidence": "serial",
     "en": [
       "Serial insert effects",
@@ -432,8 +416,7 @@
     ]
   },
   "automation": {
-    "coverage": "part",
-    "evidence": "../reference/python/archive.md#insert_ostfp_device_automation_point",
+    "evidence": "param-points",
     "en": [
       "Parameter automation",
       "Edit step automation points at source ticks in OSTFP.",
@@ -456,8 +439,7 @@
     ]
   },
   "plugins": {
-    "coverage": "example",
-    "evidence": "compatibility{lang}.md#hosts",
+    "evidence": "tools-runtime",
     "en": [
       "Third-party plug-ins",
       "Reference hosts cover selected VST3, CLAP and AUv3 configurations.",
@@ -480,7 +462,6 @@
     ]
   },
   "meter": {
-    "coverage": "direct",
     "evidence": "meters",
     "en": [
       "Loudness and spectrum metering",
@@ -504,7 +485,6 @@
     ]
   },
   "freeze": {
-    "coverage": "part",
     "evidence": "../reference/python/archive.md#stage_draft_track_freeze",
     "en": [
       "Track freeze",
@@ -525,10 +505,15 @@
       "轨道冻结",
       "草案接口保存已验证的渲染音频并保留源素材。",
       "轨道渲染与播放源切换"
+    ],
+    "level": "experimental",
+    "routes": [
+      "api",
+      "unknown",
+      "na"
     ]
   },
   "bounce": {
-    "coverage": "part",
     "evidence": "compatibility{lang}.md#formats",
     "en": [
       "Mixdown and WAV export",
@@ -549,10 +534,15 @@
       "混缩与 WAV 导出",
       "串联 DSP 生成 PCM，离线示例展示 WAV 写入。",
       "渲染全部音轨、混合总线、处理尾音并编码"
+    ],
+    "level": "example",
+    "routes": [
+      "sample",
+      "unknown",
+      "na"
     ]
   },
   "stems": {
-    "coverage": "example",
     "evidence": "vocals",
     "en": [
       "Stem export",
@@ -576,7 +566,6 @@
     ]
   },
   "network-review": {
-    "coverage": "example",
     "evidence": "network-standalone",
     "en": [
       "Network collaboration",
@@ -600,7 +589,6 @@
     ]
   },
   "file-exchange": {
-    "coverage": "example",
     "evidence": "exchange-dawproject",
     "en": [
       "Project note exchange",
@@ -624,7 +612,6 @@
     ]
   },
   "voice-casting": {
-    "coverage": "example",
     "evidence": "voice-binding",
     "en": [
       "Vocal arrangement and recall",

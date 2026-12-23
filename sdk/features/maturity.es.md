@@ -6,7 +6,7 @@
 
 <!-- Generated from sdk/features/daw.json, integration.json and maturity.json. Update the existing feature ID. -->
 <a id="capabilities"></a>
-[Leyenda](#legend) · [Estado de integración](#integration) · [Cobertura de funciones de una DAW](#daw) · [Madurez y pruebas por función](#details)
+[Leyenda](#legend) · [Estado de integración](#integration) · [Madurez del SDK por función de la DAW](#daw) · [Madurez y pruebas por función](#details)
 
 <a id="status"></a>
 ## Resumen de estado
@@ -41,45 +41,43 @@ Cada fila evalúa un alcance. Una función estable puede tener extensiones exper
 - Se probaron voces sinusoidales VST3, ganancia y filtros CLAP y compresión con cadena lateral. La columna de complementos incluye el alojamiento. Solo se cubren las configuraciones documentadas.
 
 <a id="daw"></a>
-## Cobertura de funciones de una DAW
+## Madurez del SDK por función de la DAW
 
-**27 funciones** · Directo **5** · Parcial **10** · Ejemplo **8** · Anfitrión **4**
+La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Esta vista no se suma al recuento detallado.
 
-Se incluyen módulos de instrumentos y DSP compilados aparte. El SDK ofrece lectura y escritura de partituras y procesamiento de audio. El anfitrión gestiona la grabación, el reloj y la mezcla multipista.
+[Piano roll y edición MIDI](#area-midi-editing) · [Cuantización rítmica](#scope-quantize)
 
-Directo cubre el proceso principal bajo las condiciones indicadas. Parcial cubre una etapa. Ejemplo indica un flujo de referencia. Anfitrión indica que no se verificó la función principal en el SDK.
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **◐** Soporte limitado · **P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **◇** Previsto · **H** Responsabilidad del anfitrión
 
-El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje de desarrollo de una DAW. Cada función enlaza a sus pruebas.
+**DAW / PLG / EXT**　**✓** Probado · **●** Conectado · **D** En desarrollo · **T** Host de prueba · **O** Salida SO · **A** Componente · **E** Solo ejemplo · **F** Archivo · **H** Por integrar · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
 
-| Función de la DAW | Cobertura | Qué ofrece el SDK | Qué aporta el anfitrión |
-|---|---|---|---|
-| [Abrir y guardar OSTFP](../SCOPE.json) | Directo | Lee partituras y recursos y guarda cambios compatibles. | Selector y guardado automático |
-| [Transporte y bucles](../reference/python/sessions.md#inspect_score_performance_plan_route) | Parcial | Resuelve repeticiones y saltos guardados. | Reloj, búsqueda y control del bucle |
-| [Grabación multipista](../../examples/sdk/effects-host/FEATURES.tsv) | Anfitrión | El ejemplo WASAPI prueba salida. No consta captura multipista. | Entrada, armado, monitorización y escritura |
-| [Grabación MIDI en vivo](../reference/python/score.md#read_core_midi_event_window) | Anfitrión | Lee eventos guardados en Core. Sin captura en vivo verificada. | Puertos, marcas de tiempo y compensación |
-| [Editor de piano](maturity.es.md#area-midi-editing) | Parcial | Lee notas y prepara ediciones acotadas de notas y valores en cinco carriles MIDI. | Cuadrícula, edición con ratón y escucha |
-| [Intercambio de archivos MIDI](singing.es.md#midi) | Ejemplo | Ejemplo Python de SMF 1 para voces monofónicas. | Importación polifónica general y asignación de pistas |
-| [Cuantización y swing](notation.es.md#swing-quantize) | Ejemplo | Ejemplo de una voz con intensidad ajustable y límites de cuadrícula. | Selección multipista y preescucha |
-| [Mapas de tempo y compás](conversion.es.md#musicxml-import) | Parcial | Importación estable del tempo inicial de MusicXML 4.0. Los cambios de tempo y compás en SMF se muestran en un ejemplo. | Curvas, sincronización y metrónomo |
-| [Edición de clips de audio](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | Parcial | Prepara movimientos y recortes sin modificar el WAV vinculado. | Forma de onda, fundidos cruzados y confirmación |
-| [Selección de tomas](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | Parcial | Propone una toma o silencio para una repetición sin alterar las demás. | Carriles, escucha y empalmes |
-| [Estiramiento y ajuste temporal](pitch.es.md#audio-editing) | Anfitrión | El análisis de ventanas es experimental. El ajuste temporal está previsto. | Marcadores y motor de estiramiento |
-| [Transposición mono sin conexión](../portable-dsp/FEATURES.tsv) | Directo | Procesa PCM16 mono mediante la ABI de tono. | Selección de intervalos y datos de tono |
-| [Deshacer y rehacer](score.es.md#arrangement) | Ejemplo | El ejemplo SQLite recupera el historial de arreglos tras reiniciar. | Historial común de todos los editores |
-| [Síntesis de teclado](effects.es.md#keys) | Directo | Keys ABI 1 genera bloques y restaura estado en Windows x64. | Programación MIDI y plazos del dispositivo |
-| [Muestreador y pads](../FEATURES.tsv) | Anfitrión | Lee recursos del paquete. Sin muestreador general verificado. | Zonas, capas de velocidad y voces |
-| [Mezclador de canales](effects.es.md#dsp-status) | Parcial | Aplica ganancia y suaviza cambios por bloques. | Suma, ley panorámica, solo y silencio |
-| [Buses, envíos y cadenas laterales](../reference/python/audio.md#render_portable_dsp_serial) | Parcial | El compresor en serie admite una señal de detección externa. | Rutas de bus, retornos y compensación |
-| [Efectos de inserción en serie](../../examples/sdk/serial-dsp/stable.md#serial.es) | Directo | Garantía para cadenas mono y estéreo sin conexión desde el estado inicial de Portable DSP 1.0.0. | Elegir la cadena y aportar búferes |
-| [Automatización de parámetros](../reference/python/archive.md#insert_ostfp_device_automation_point) | Parcial | Edita puntos escalonados de dispositivos en ticks de OSTFP. | Grabar gestos, interpolar y programar |
-| [Complementos externos](compatibility.es.md#hosts) | Ejemplo | Anfitriones de referencia para configuraciones VST3, CLAP y AUv3 concretas. | Exploración, aislamiento y pruebas por producto |
-| [Medición de sonoridad y espectro](../portable-dsp/FEATURES.tsv) | Directo | Medidores C++17 analizan las muestras recibidas. | Elegir puntos de medida y dibujar indicadores |
-| [Congelación de pistas](../reference/python/archive.md#stage_draft_track_freeze) | Parcial | La API en borrador guarda audio verificado y conserva el origen. | Renderizar y cambiar la fuente de reproducción |
-| [Mezcla final y exportación WAV](compatibility.es.md#formats) | Parcial | El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión. | Renderizar pistas, mezclar buses, gestionar colas y codificar |
-| [Exportación por pistas](../../examples/sdk/offline-singing/native-stems.md) | Ejemplo | Ejemplo Node y C# con dos pistas vocales sintetizadas. | Seleccionar y exportar pistas o buses por lotes |
-| [Colaboración en red](network.es.md#network-standalone) | Ejemplo | Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado. | El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos. |
-| [Intercambio de notas entre proyectos](conversion.es.md#dawproject) | Ejemplo | Ejemplo experimental entre Core, DAWproject y cuatro formatos vocales. Letra y velocidad dependen del formato. | Revisar pérdidas y probar el destino |
-| [Reparto vocal y recuperación](singing.es.md#voice-binding) | Ejemplo | Ejemplo AFI de dos voces con resíntesis selectiva y WAV guardados verificados. | Gestionar reparto, fuentes y modo de reproducción |
+| Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|---|
+| [Abrir y guardar OSTFP](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.es.md#ostfp) | ? | — | **SDK**　Lee partituras y recursos y guarda cambios compatibles.<br>**Anfitrión**　Selector y guardado automático |
+| [Transporte y bucles](../reference/python/sessions.md#inspect_score_performance_plan_route) | **◐** | A | ? | — | **SDK**　Resuelve repeticiones y saltos guardados.<br>**Anfitrión**　Reloj, búsqueda y control del bucle |
+| [Grabación multipista](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | **SDK**　El ejemplo WASAPI prueba salida. No consta captura multipista.<br>**Anfitrión**　Entrada, armado, monitorización y escritura |
+| [Grabación MIDI en vivo](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | **SDK**　Lee eventos guardados en Core. Sin captura en vivo verificada.<br>**Anfitrión**　Puertos, marcas de tiempo y compensación |
+| [Intercambio de archivos MIDI](#scope-vocal-midi) | **E** | F | ? | — | **SDK**　Ejemplo Python de SMF 1 para voces monofónicas.<br>**Anfitrión**　Importación polifónica general y asignación de pistas |
+| [Mapas de tempo y compás](#scope-musicxml) | **◐** | F | ? | — | **SDK**　Importación estable del tempo inicial de MusicXML 4.0. Los cambios de tempo y compás en SMF se muestran en un ejemplo.<br>**Anfitrión**　Curvas, sincronización y metrónomo |
+| [Edición de clips de audio](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | **◐** | A | ? | — | **SDK**　Prepara movimientos y recortes sin modificar el WAV vinculado.<br>**Anfitrión**　Forma de onda, fundidos cruzados y confirmación |
+| [Selección de tomas](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | **SDK**　Propone una toma o silencio para una repetición sin alterar las demás.<br>**Anfitrión**　Carriles, escucha y empalmes |
+| [Estiramiento y ajuste temporal](#scope-warp-render) | **◇** | × | × | — | **SDK**　El análisis de ventanas es experimental. El ajuste temporal está previsto.<br>**Anfitrión**　Marcadores y motor de estiramiento |
+| [Transposición mono sin conexión](#scope-pitch) | **P** | A | A | ◇ | **SDK**　Procesa PCM16 mono mediante la ABI de tono.<br>**Anfitrión**　Selección de intervalos y datos de tono |
+| [Deshacer y rehacer](#scope-arrangement) | **E** | E | ? | — | **SDK**　El ejemplo SQLite recupera el historial de arreglos tras reiniciar.<br>**Anfitrión**　Historial común de todos los editores |
+| [Síntesis de teclado](#scope-keys) | **◎** | A | A | [O](effects.es.md#keys) | **SDK**　Keys ABI 1 genera bloques y restaura estado en Windows x64.<br>**Anfitrión**　Programación MIDI y plazos del dispositivo |
+| [Muestreador y pads](#scope-native-package) | **H** | H | ? | — | **SDK**　Lee recursos del paquete. Sin muestreador general verificado.<br>**Anfitrión**　Zonas, capas de velocidad y voces |
+| [Mezclador de canales](#scope-dsp) | **P** | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | **SDK**　Aplica ganancia y suaviza cambios por bloques.<br>**Anfitrión**　Suma, ley panorámica, solo y silencio |
+| [Buses, envíos y cadenas laterales](#scope-dynamics) | **P** | [✓](../../docs/SDK_ADOPTION.md#measure-the-projected-clap-route-in-two-daws) | [✓](../../docs/SDK_ADOPTION.md#measure-the-projected-clap-route-in-two-daws) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | **SDK**　El compresor en serie admite una señal de detección externa.<br>**Anfitrión**　Rutas de bus, retornos y compensación |
+| [Efectos de inserción en serie](#scope-serial) | **◎** | [D](../../docs/STUDIO_INTEGRATION.es.md#dsp) | ? | — | **SDK**　Garantía para cadenas mono y estéreo sin conexión desde el estado inicial de Portable DSP 1.0.0.<br>**Anfitrión**　Elegir la cadena y aportar búferes |
+| [Automatización de parámetros](#scope-param-points) | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | **SDK**　Edita puntos escalonados de dispositivos en ticks de OSTFP.<br>**Anfitrión**　Grabar gestos, interpolar y programar |
+| [Complementos externos](#scope-tools-runtime) | **△** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](compatibility.es.md#hosts) | — | **SDK**　Anfitriones de referencia para configuraciones VST3, CLAP y AUv3 concretas.<br>**Anfitrión**　Exploración, aislamiento y pruebas por producto |
+| [Medición de sonoridad y espectro](#scope-meters) | **P** | A | A | [O](../../examples/sdk/effects-host/FEATURES.tsv) | **SDK**　Medidores C++17 analizan las muestras recibidas.<br>**Anfitrión**　Elegir puntos de medida y dibujar indicadores |
+| [Congelación de pistas](../reference/python/archive.md#stage_draft_track_freeze) | **△** | A | ? | — | **SDK**　La API en borrador guarda audio verificado y conserva el origen.<br>**Anfitrión**　Renderizar y cambiar la fuente de reproducción |
+| [Mezcla final y exportación WAV](compatibility.es.md#formats) | **E** | E | ? | — | **SDK**　El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión.<br>**Anfitrión**　Renderizar pistas, mezclar buses, gestionar colas y codificar |
+| [Exportación por pistas](#scope-vocals) | **E** | E | ? | — | **SDK**　Ejemplo Node y C# con dos pistas vocales sintetizadas.<br>**Anfitrión**　Seleccionar y exportar pistas o buses por lotes |
+| [Colaboración en red](#scope-network-standalone) | **E** | E | ? | ? | **SDK**　Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado.<br>**Anfitrión**　El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos. |
+| [Intercambio de notas entre proyectos](#scope-exchange-dawproject) | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | **SDK**　Ejemplo experimental entre Core, DAWproject y cuatro formatos vocales. Letra y velocidad dependen del formato.<br>**Anfitrión**　Revisar pérdidas y probar el destino |
+| [Reparto vocal y recuperación](#scope-voice-binding) | **E** | E | ? | — | **SDK**　Ejemplo AFI de dos voces con resíntesis selectiva y WAV guardados verificados.<br>**Anfitrión**　Gestionar reparto, fuentes y modo de reproducción |
 
 <a id="details"></a>
 ## Madurez y pruebas por función

@@ -6,7 +6,7 @@
 
 <!-- Generated from sdk/features/daw.json, integration.json and maturity.json. Update the existing feature ID. -->
 <a id="capabilities"></a>
-[Symbol key](#legend) · [Integration readiness](#integration) · [DAW workflow coverage](#daw) · [Feature maturity and evidence](#details)
+[Symbol key](#legend) · [Integration readiness](#integration) · [SDK maturity by DAW feature](#daw) · [Feature maturity and evidence](#details)
 
 <a id="status"></a>
 ## Status overview
@@ -41,45 +41,43 @@ Each row rates one scope. A stable feature can have an experimental extension. C
 - Tests cover VST3 sine voices, CLAP gain and filters, and compressor sidechains. The plug-in column includes hosting. Results apply only to the recorded configurations.
 
 <a id="daw"></a>
-## DAW workflow coverage
+## SDK maturity by DAW feature
 
-**27 tasks** · Direct **5** · Partial **10** · Example **8** · Host-led **4**
+Ratings cover the SDK contribution in each row. The host supplies the remaining steps. The detailed totals count each underlying scope once.
 
-The SDK includes separately built instrument and DSP modules here. It supplies score I/O and audio processing. Plan for host-managed recording, playback timing and mixing.
+[Piano roll and MIDI editing](#area-midi-editing) · [Rhythm quantization](#scope-quantize)
 
-Direct covers the named processing within its limits. Partial covers one stage. Example means a reference workflow. Host-led means no SDK implementation of the main task was verified.
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **◐** Limited support · **P** Preview · **△** Experimental · **E** Reference example · **◇** Planned · **H** Host responsibility
 
-Counts cover the selected tasks only. They measure neither development effort nor overall DAW completeness. Follow a task for evidence.
+**DAW / PLG / EXT**　**✓** Tested · **●** Wired · **D** Dev build · **T** Test host · **O** OS output · **A** Component · **E** Example only · **F** File only · **H** Host work · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
 
-| DAW task | Coverage | What the SDK provides | What the host supplies |
-|---|---|---|---|
-| [Open and save OSTFP](../SCOPE.json) | Direct | Read scores and assets and save supported edits. | File picker and autosave |
-| [Transport and loops](../reference/python/sessions.md#inspect_score_performance_plan_route) | Partial | Resolve saved repeats and jumps in playback order. | Playback clock, seeking and loop scheduling |
-| [Multitrack audio recording](../../examples/sdk/effects-host/FEATURES.tsv) | Host-led | The WASAPI example tests output. No multitrack input path verified. | Device input, arming, monitoring and disk streaming |
-| [Live MIDI recording](../reference/python/score.md#read_core_midi_event_window) | Host-led | Reads events already stored in Core. No live capture verified. | MIDI ports, timestamps and latency compensation |
-| [Piano roll](maturity.md#area-midi-editing) | Partial | Read notes, stage bounded note edits and edit values in five stored MIDI lanes. | Grid, mouse editing and audition |
-| [MIDI file exchange](singing.md#midi) | Example | Python SMF 1 example for monophonic vocal parts. | General polyphonic import and track mapping |
-| [Quantize and swing](notation.md#swing-quantize) | Example | Single-voice example with adjustable strength and grid limits. | Multi-track selection and preview |
-| [Tempo and meter maps](conversion.md#musicxml-import) | Partial | MusicXML 4.0 initial tempo import is stable. SMF tempo and meter changes use an example. | Tempo curves, clock sync and metronome |
-| [Audio clip editing](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | Partial | Stage moves and trims of bound regions without rewriting the WAV. | Waveform view, crossfades and commit |
-| [Take comping](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | Partial | Stage a take or silence for one repeat while preserving other choices. | Recording lanes, audition and joins |
-| [Time stretching and warp](pitch.md#audio-editing) | Host-led | Window analysis is experimental. Warp rendering is planned. | Warp markers and time-stretch engine |
-| [Offline mono pitch shift](../portable-dsp/FEATURES.tsv) | Direct | Render mono PCM16 through the pitch ABI. | Select intervals and supply pitch data |
-| [Undo and redo](score.md#arrangement) | Example | SQLite example restores arrangement history across restarts. | Unified history across all editors |
-| [Keyboard synthesis](effects.md#keys) | Direct | Keys ABI 1 renders blocks and restores state on Windows x64. | Schedule MIDI and meet device deadlines |
-| [Sampler and drum pads](../FEATURES.tsv) | Host-led | Package assets can be read. No general sampler verified. | Key zones, velocity layers and voice allocation |
-| [Channel mixer](effects.md#dsp-status) | Partial | Apply gain and smooth changes in audio blocks. | Track summing, pan law, solo and mute |
-| [Buses, sends and sidechains](../reference/python/audio.md#render_portable_dsp_serial) | Partial | Serial DSP accepts a separate detector signal for compression. | Build the bus graph, returns and delay compensation |
-| [Serial insert effects](../../examples/sdk/serial-dsp/stable.md#serial) | Direct | Stable for offline Portable DSP 1.0.0 mono and stereo chains from reset. | Choose the chain and supply buffers |
-| [Parameter automation](../reference/python/archive.md#insert_ostfp_device_automation_point) | Partial | Edit step automation points at source ticks in OSTFP. | Record gestures, interpolate and schedule playback |
-| [Third-party plug-ins](compatibility.md#hosts) | Example | Reference hosts cover selected VST3, CLAP and AUv3 configurations. | Scan, isolate and qualify each plug-in |
-| [Loudness and spectrum metering](../portable-dsp/FEATURES.tsv) | Direct | C++17 meters analyze the supplied samples. | Choose tap points and draw meters |
-| [Track freeze](../reference/python/archive.md#stage_draft_track_freeze) | Partial | Draft API packages a verified render and preserves the source. | Render the track and switch playback sources |
-| [Mixdown and WAV export](compatibility.md#formats) | Partial | Serial DSP produces PCM. WAV writing is shown in offline examples. | Render all tracks, mix buses, handle tails and encode |
-| [Stem export](../../examples/sdk/offline-singing/native-stems.md) | Example | Node and C# example exchanges two synthesized vocal stems. | Select and batch-render arbitrary tracks or buses |
-| [Network collaboration](network.md#network-standalone) | Example | Approve a WAV edit, send it over mutual TLS and export the saved project. | Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities. |
-| [Project note exchange](conversion.md#dawproject) | Example | Experimental Core interchange with DAWproject and four vocal formats. Lyrics and velocity support differ. | Review losses and test in the destination editor |
-| [Vocal arrangement and recall](singing.md#voice-binding) | Example | Two-voice IPA example with selective resynthesis and verified stored WAVs. | Manage cast, fonts and playback policy |
+| Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|---|
+| [Open and save OSTFP](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#ostfp) | ? | — | **SDK**　Read scores and assets and save supported edits.<br>**Host**　File picker and autosave |
+| [Transport and loops](../reference/python/sessions.md#inspect_score_performance_plan_route) | **◐** | A | ? | — | **SDK**　Resolve saved repeats and jumps in playback order.<br>**Host**　Playback clock, seeking and loop scheduling |
+| [Multitrack audio recording](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | **SDK**　The WASAPI example tests output. No multitrack input path verified.<br>**Host**　Device input, arming, monitoring and disk streaming |
+| [Live MIDI recording](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | **SDK**　Reads events already stored in Core. No live capture verified.<br>**Host**　MIDI ports, timestamps and latency compensation |
+| [MIDI file exchange](#scope-vocal-midi) | **E** | F | ? | — | **SDK**　Python SMF 1 example for monophonic vocal parts.<br>**Host**　General polyphonic import and track mapping |
+| [Tempo and meter maps](#scope-musicxml) | **◐** | F | ? | — | **SDK**　MusicXML 4.0 initial tempo import is stable. SMF tempo and meter changes use an example.<br>**Host**　Tempo curves, clock sync and metronome |
+| [Audio clip editing](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | **◐** | A | ? | — | **SDK**　Stage moves and trims of bound regions without rewriting the WAV.<br>**Host**　Waveform view, crossfades and commit |
+| [Take comping](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | **SDK**　Stage a take or silence for one repeat while preserving other choices.<br>**Host**　Recording lanes, audition and joins |
+| [Time stretching and warp](#scope-warp-render) | **◇** | × | × | — | **SDK**　Window analysis is experimental. Warp rendering is planned.<br>**Host**　Warp markers and time-stretch engine |
+| [Offline mono pitch shift](#scope-pitch) | **P** | A | A | ◇ | **SDK**　Render mono PCM16 through the pitch ABI.<br>**Host**　Select intervals and supply pitch data |
+| [Undo and redo](#scope-arrangement) | **E** | E | ? | — | **SDK**　SQLite example restores arrangement history across restarts.<br>**Host**　Unified history across all editors |
+| [Keyboard synthesis](#scope-keys) | **◎** | A | A | [O](effects.md#keys) | **SDK**　Keys ABI 1 renders blocks and restores state on Windows x64.<br>**Host**　Schedule MIDI and meet device deadlines |
+| [Sampler and drum pads](#scope-native-package) | **H** | H | ? | — | **SDK**　Package assets can be read. No general sampler verified.<br>**Host**　Key zones, velocity layers and voice allocation |
+| [Channel mixer](#scope-dsp) | **P** | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | **SDK**　Apply gain and smooth changes in audio blocks.<br>**Host**　Track summing, pan law, solo and mute |
+| [Buses, sends and sidechains](#scope-dynamics) | **P** | [✓](../../docs/SDK_ADOPTION.md#measure-the-projected-clap-route-in-two-daws) | [✓](../../docs/SDK_ADOPTION.md#measure-the-projected-clap-route-in-two-daws) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | **SDK**　Serial DSP accepts a separate detector signal for compression.<br>**Host**　Build the bus graph, returns and delay compensation |
+| [Serial insert effects](#scope-serial) | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#dsp) | ? | — | **SDK**　Stable for offline Portable DSP 1.0.0 mono and stereo chains from reset.<br>**Host**　Choose the chain and supply buffers |
+| [Parameter automation](#scope-param-points) | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | **SDK**　Edit step automation points at source ticks in OSTFP.<br>**Host**　Record gestures, interpolate and schedule playback |
+| [Third-party plug-ins](#scope-tools-runtime) | **△** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](compatibility.md#hosts) | — | **SDK**　Reference hosts cover selected VST3, CLAP and AUv3 configurations.<br>**Host**　Scan, isolate and qualify each plug-in |
+| [Loudness and spectrum metering](#scope-meters) | **P** | A | A | [O](../../examples/sdk/effects-host/FEATURES.tsv) | **SDK**　C++17 meters analyze the supplied samples.<br>**Host**　Choose tap points and draw meters |
+| [Track freeze](../reference/python/archive.md#stage_draft_track_freeze) | **△** | A | ? | — | **SDK**　Draft API packages a verified render and preserves the source.<br>**Host**　Render the track and switch playback sources |
+| [Mixdown and WAV export](compatibility.md#formats) | **E** | E | ? | — | **SDK**　Serial DSP produces PCM. WAV writing is shown in offline examples.<br>**Host**　Render all tracks, mix buses, handle tails and encode |
+| [Stem export](#scope-vocals) | **E** | E | ? | — | **SDK**　Node and C# example exchanges two synthesized vocal stems.<br>**Host**　Select and batch-render arbitrary tracks or buses |
+| [Network collaboration](#scope-network-standalone) | **E** | E | ? | ? | **SDK**　Approve a WAV edit, send it over mutual TLS and export the saved project.<br>**Host**　Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities. |
+| [Project note exchange](#scope-exchange-dawproject) | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | **SDK**　Experimental Core interchange with DAWproject and four vocal formats. Lyrics and velocity support differ.<br>**Host**　Review losses and test in the destination editor |
+| [Vocal arrangement and recall](#scope-voice-binding) | **E** | E | ? | — | **SDK**　Two-voice IPA example with selective resynthesis and verified stored WAVs.<br>**Host**　Manage cast, fonts and playback policy |
 
 <a id="details"></a>
 ## Feature maturity and evidence

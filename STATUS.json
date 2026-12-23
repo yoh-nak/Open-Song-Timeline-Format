@@ -1741,6 +1741,13 @@
     "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
     "next": "Update the matching destination with a linked trace when a host or physical device is tested."
   },
+  "sdkDawMaturity": {
+    "branch": "develop",
+    "verifiedSource": "a4433a9dbdc8f9df7b02afab57553d9a10955c69",
+    "scope": "sdk/features/daw.json projects 25 DAW features into the shared maturity table. Piano roll and MIDI edits link to midi-editing and quantize. Matching scopes reuse maturity.json and integration.json.",
+    "checks": "48 pages in four languages, 10 catalog tests and local link validation passed. No runtime changes or new DAW measurements.",
+    "next": "Keep DAW-specific limits in daw.json and update shared ratings at their source."
+  },
   "sdkToolsMaturity": {
     "branch": "develop",
     "verifiedSource": "6abeb0aa32bbb71d74c4fd33bb46332aad3a0ec2",

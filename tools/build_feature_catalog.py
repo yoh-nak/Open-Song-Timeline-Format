@@ -264,9 +264,9 @@ def status_overview(rows, lang):
     i = LANGS.index(lang)
     title = ("Status overview", "開発状況の一覧", "Resumen de estado", "开发状态概览")[i]
     intro = ("Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.",
-             "同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。",
+             "同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。",
              "Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.",
-             "同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。")[i]
+             "同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。")[i]
     lines = [anchor("status"), "## " + title, "", intro, ""]
     for group, levels in STATUS_GROUPS:
         entries = []
@@ -286,66 +286,63 @@ def status_overview(rows, lang):
 
 
 DAW = ROOT / BASE / "daw.json"
-COVERAGE = {
-    "direct": ("Direct", "直接対応", "Directo", "直接支持"),
-    "part": ("Partial", "部分対応", "Parcial", "部分支持"),
-    "example": ("Example", "参照例", "Ejemplo", "参考示例"),
-    "host": ("Host-led", "ホスト主体", "Anfitrión", "宿主为主"),
-}
 DAW_TEXT = {
-    "en": ("DAW workflow coverage", "Feature maturity and evidence",
-           "DAW task | Coverage | What the SDK provides | What the host supplies",
-           "Direct covers the named processing within its limits. Partial covers one stage. Example means a reference workflow. Host-led means no SDK implementation of the main task was verified.",
-           "Counts cover the selected tasks only. They measure neither development effort nor overall DAW completeness. Follow a task for evidence."),
-    "ja": ("DAWの機能別に見る対応範囲", "機能別の成熟度と根拠",
-           "DAWの機能 | 対応範囲 | SDKでできること | ホスト側で用意するもの",
-           "直接対応は記載条件で主な処理を実行できます。部分対応は工程の一部、参照例はサンプルで確認した範囲です。ホスト主体は主な処理を担うSDK実装を確認できなかった項目です。",
-           "件数はこの表で選んだ機能の内訳です。開発工数やDAW全体の完成率は示しません。機能名から根拠を確認できます。"),
-    "es": ("Cobertura de funciones de una DAW", "Madurez y pruebas por función",
-           "Función de la DAW | Cobertura | Qué ofrece el SDK | Qué aporta el anfitrión",
-           "Directo cubre el proceso principal bajo las condiciones indicadas. Parcial cubre una etapa. Ejemplo indica un flujo de referencia. Anfitrión indica que no se verificó la función principal en el SDK.",
-           "El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje de desarrollo de una DAW. Cada función enlaza a sus pruebas."),
-    "zh": ("DAW 功能覆盖范围", "功能成熟度与依据",
-           "DAW 功能 | 覆盖范围 | SDK 提供的能力 | 宿主需要提供的能力",
-           "直接支持表示在所列条件下可执行主要处理。部分支持仅覆盖部分流程。参考示例表示在示例中验证。宿主为主表示尚未确认 SDK 已实现核心处理。",
-           "数量仅统计本表选取的功能，不代表开发工作量或整套 DAW 的完成度。点击功能名称可查看依据。"),
+    "en": ("SDK maturity by DAW feature", "Feature maturity and evidence", "Host",
+           "Ratings cover the SDK contribution in each row. The host supplies the remaining steps. The detailed totals count each underlying scope once."),
+    "ja": ("DAW機能別のSDK成熟度", "機能別の成熟度と根拠", "ホスト",
+           "判定は各行に示すSDKの処理に限ります。ホスト側で用意する処理も併記します。開発状況の集計にはこの表を重ねて数えません。"),
+    "es": ("Madurez del SDK por función de la DAW", "Madurez y pruebas por función", "Anfitrión",
+           "La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Esta vista no se suma al recuento detallado."),
+    "zh": ("DAW 各功能的 SDK 成熟度", "功能成熟度与依据", "宿主",
+           "评级仅涵盖各行所列的 SDK 处理，并列出宿主负责的部分。开发状态统计不重复计入本表。"),
 }
 
 
-def daw_section(lang, features):
+def maturity_table(i, header, levels, routes, entries):
+    rating = header.split(" | ")[1]
+    return [f"[{LEGEND[i]}](#legend) · **{rating}**　" + mark_key(LEVEL_MARKS, LEVELS, i, levels), "",
+            "**DAW / PLG / EXT**　" + mark_key(ROUTE_MARKS, READINESS, i, routes), "",
+            f"| {header} |", "|---|:---:|:---:|:---:|:---:|---|", *entries, ""]
+
+
+def daw_section(lang, features, header):
     rows = json.loads(DAW.read_text("utf8"), object_pairs_hook=unique)
+    states = json.loads(INTEGRATION.read_text("utf8"), object_pairs_hook=unique)
     i = LANGS.index(lang)
-    title, detail, header, guide, note = DAW_TEXT[lang]
-    scope = ("The SDK includes separately built instrument and DSP modules here. It supplies score I/O and audio processing. Plan for host-managed recording, playback timing and mixing.",
-             "ここでは別途ビルドする音源・DSPもSDKに含めます。スコアの読み書きや音声処理を利用でき、録音機器の制御、再生タイミングの管理、複数トラックのミックスはホスト側で組み立てます。",
-             "Se incluyen módulos de instrumentos y DSP compilados aparte. El SDK ofrece lectura y escritura de partituras y procesamiento de audio. El anfitrión gestiona la grabación, el reloj y la mezcla multipista.",
-             "此处 SDK 包含需单独构建的音源和 DSP 模块。SDK 提供乐谱读写和音频处理，宿主负责录音设备控制、播放定时及多轨混音。")[i]
-    counts = dict.fromkeys(COVERAGE, 0)
-    entries = []
-    names = set()
+    title, detail, host_label, note = DAW_TEXT[lang]
+    names, levels, routes, entries = set(), set(), {}, []
     for key, row in rows.items():
-        if set(row) != {"coverage", "evidence", *LANGS} or row["coverage"] not in COVERAGE:
-            raise ValueError(f"Invalid DAW coverage: {key}")
+        evidence = row["evidence"]
+        if key in {"roll", "timing"} or features.get(evidence, {}).get("area") == "midi-editing" or evidence == "quantize":
+            raise ValueError(f"Use the dedicated editing table: {key}")
+        if set(row) == {"evidence", *LANGS} and evidence in features:
+            level, routes[key] = features[evidence]["level"], states[evidence]
+        elif set(row) == {"level", "routes", "evidence", *LANGS} and row["level"] in LEVELS:
+            level, routes[key] = row["level"], row["routes"]
+        else:
+            raise ValueError(f"Invalid DAW maturity: {key}")
+        levels.add(level)
         name, sdk, host = row[lang]
         if name in names or any(not v.strip() or len(v) > 160 or LOG.search(v)
                                 or re.search(r"[|\r\n]", v) for v in (name, sdk, host)):
             raise ValueError(f"Invalid DAW entry: {key}/{lang}")
         names.add(name)
-        evidence = row["evidence"]
         if evidence in features:
-            evidence = features[evidence]["target"]
-        elif ".md#" not in evidence and not evidence.endswith(".tsv"):
+            target = "#scope-" + evidence
+        elif ".md#" in evidence or evidence.endswith(".tsv"):
+            target = evidence.format(lang="" if lang == "en" else "." + lang)
+        else:
             raise ValueError(f"Unknown DAW evidence: {evidence}")
-        target = evidence.format(lang="" if lang == "en" else "." + lang)
-        kind = row["coverage"]
-        counts[kind] += 1
-        entries.append(f"| [{name}]({target}) | {COVERAGE[kind][i]} | {sdk} | {host} |")
-    total = (f"{len(rows)} tasks", f"全{len(rows)}項目", f"{len(rows)} funciones", f"共 {len(rows)} 项")[i]
-    summary = f"**{total}** · " + " · ".join(f"{COVERAGE[k][i]} **{n}**" for k, n in counts.items())
+        entries.append((key, name, target, level, sdk, host))
+    used = {"daw": set()}
+    cells = render_connections({key: {"area": "daw"} for key in rows}, routes, lang, None, used)
+    body = [f"| [{name}]({target}) | **{LEVEL_MARKS[level]}** | {cells[key]} | **SDK**　{sdk}<br>**{host_label}**　{host} |"
+            for key, name, target, level, sdk, host in entries]
     return [f"[{LEGEND[i]}](#legend) · [{CONNECTION_TITLE[i]}](#integration) · [{title}](#daw) · [{detail}](#details)", "",
             *status_overview(features, lang),
-            anchor("daw"), "## " + title, "", summary, "", scope, "", guide, "", note, "",
-            f"| {header} |", "|---|---|---|---|", *entries, "",
+            anchor("daw"), "## " + title, "", note, "",
+            f"[{AREAS['midi-editing'][i]}](#area-midi-editing) · [{features['quantize'][lang][0]}](#scope-quantize)", "",
+            *maturity_table(i, header, levels, used["daw"], body),
             anchor("details"), "## " + detail, ""]
 
 
@@ -478,6 +475,10 @@ def symbol_legend(i):
 
 def integration_cells(rows, lang, highlights=None, by_area=None):
     states = json.loads(INTEGRATION.read_text("utf8"), object_pairs_hook=unique)
+    return render_connections(rows, states, lang, highlights, by_area)
+
+
+def render_connections(rows, states, lang, highlights, by_area):
     if states.keys() != rows.keys():
         raise ValueError(f"Missing or extra integration IDs: {sorted(states.keys() ^ rows.keys())}")
     result = {}
@@ -526,7 +527,7 @@ def maturity_section(lang, home, ref, note):
     lines = ["# " + title, "", switcher(MATURITY_PAGE, page), "",
              f"[← {home}]({edition(INDEX, lang).name}) · [{ref}]({edition(REFERENCE, lang).name})", "",
              "<!-- Generated from sdk/features/daw.json, integration.json and maturity.json. Update the existing feature ID. -->",
-             anchor("capabilities"), *daw_section(lang, rows), intro + " " + note, "",
+             anchor("capabilities"), *daw_section(lang, rows, header), intro + " " + note, "",
              jumps, "", *symbol_legend(i),
              *("- " + line for line in guide), ""]
     # Keep the connection guide above the longer workflow and feature tables.
@@ -573,9 +574,7 @@ def maturity_section(lang, home, ref, note):
             lines += [tools_links(i), ""]
         if key == "plugin-formats":
             lines += [f"↑ [{AREAS['plugin-control'][i]}](#area-plugin-control)", ""]
-        lines += [f"[{LEGEND[i]}](#legend) · **{columns[1]}**　" + mark_key(LEVEL_MARKS, LEVELS, i, used[key]), "",
-                  "**DAW / PLG / EXT**　" + mark_key(ROUTE_MARKS, READINESS, i, by_area[key]), "",
-                  f"| {header} |", "|---|:---:|:---:|:---:|:---:|---|", *entries, ""]
+        lines += maturity_table(i, header, used[key], by_area[key], entries)
     return "\n".join(lines)
 
 

@@ -6,12 +6,12 @@
 
 <!-- Generated from sdk/features/daw.json, integration.json and maturity.json. Update the existing feature ID. -->
 <a id="capabilities"></a>
-[符号说明](#legend) · [各目标集成情况](#integration) · [DAW 功能覆盖范围](#daw) · [功能成熟度与依据](#details)
+[符号说明](#legend) · [各目标集成情况](#integration) · [DAW 各功能的 SDK 成熟度](#daw) · [功能成熟度与依据](#details)
 
 <a id="status"></a>
 ## 开发状态概览
 
-同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
+同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
 **实现与提供情况**  ◎ 稳定保证 **26** · ◐ 有限支持 **7** · P 预览版 **23** · △ 实验阶段 **28** · E 参考示例 **26**
 
@@ -41,45 +41,43 @@
 - 实测包括 VST3 正弦波音源、CLAP 增益与滤波器、压缩器侧链。插件栏也包括宿主加载插件的情况，仅涵盖所记录的配置。
 
 <a id="daw"></a>
-## DAW 功能覆盖范围
+## DAW 各功能的 SDK 成熟度
 
-**共 27 项** · 直接支持 **5** · 部分支持 **10** · 参考示例 **8** · 宿主为主 **4**
+评级仅涵盖各行所列的 SDK 处理，并列出宿主负责的部分。开发状态统计不重复计入本表。
 
-此处 SDK 包含需单独构建的音源和 DSP 模块。SDK 提供乐谱读写和音频处理，宿主负责录音设备控制、播放定时及多轨混音。
+[钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [节奏量化](#scope-quantize)
 
-直接支持表示在所列条件下可执行主要处理。部分支持仅覆盖部分流程。参考示例表示在示例中验证。宿主为主表示尚未确认 SDK 已实现核心处理。
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **◐** 有限支持 · **P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **◇** 规划中 · **H** 宿主负责
 
-数量仅统计本表选取的功能，不代表开发工作量或整套 DAW 的完成度。点击功能名称可查看依据。
+**DAW / PLG / EXT**　**✓** 实测 · **●** 已接入 · **D** 开发版 · **T** 测试宿主 · **O** 系统输出 · **A** 已有组件 · **E** 仅示例 · **F** 文件交换 · **H** 需实现 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
 
-| DAW 功能 | 覆盖范围 | SDK 提供的能力 | 宿主需要提供的能力 |
-|---|---|---|---|
-| [读写 OSTFP](../SCOPE.json) | 直接支持 | 读取乐谱和素材，保存支持的编辑。 | 文件选择与自动保存 |
-| [播放、停止与循环](../reference/python/sessions.md#inspect_score_performance_plan_route) | 部分支持 | 解析已保存的反复与跳转顺序。 | 播放时钟、定位与循环调度 |
-| [多轨录音](../../examples/sdk/effects-host/FEATURES.tsv) | 宿主为主 | WASAPI 示例验证输出，未确认多轨输入。 | 设备输入、录音待命、监听与写盘 |
-| [实时 MIDI 录制](../reference/python/score.md#read_core_midi_event_window) | 宿主为主 | 可读取 Core 已存事件，未确认实时采集。 | MIDI 端口、时间戳与延迟补偿 |
-| [钢琴卷帘](maturity.zh.md#area-midi-editing) | 部分支持 | 读取音符、预备受限音符编辑及五种已存 MIDI 轨道的值修改。 | 网格绘制、拖动编辑与试听 |
-| [MIDI 文件交换](singing.zh.md#midi) | 参考示例 | Python 示例可读写单音歌声声部的 SMF 1。 | 通用复音导入与轨道映射 |
-| [量化与摇摆](notation.zh.md#swing-quantize) | 参考示例 | 单声部示例可调强度，受记谱网格限制。 | 多轨选择与预览 |
-| [速度与拍号图](conversion.zh.md#musicxml-import) | 部分支持 | MusicXML 4.0 初始速度导入有稳定保证，SMF 速度和拍号变化通过示例交换。 | 速度曲线、同步与节拍器 |
-| [音频片段编辑](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | 部分支持 | 生成已绑定区域的移动与裁剪候选，保留 WAV 原件。 | 波形显示、交叉淡化与确认 |
-| [多遍录音选段](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | 部分支持 | 为一次反复选择录音或静音，保留其他选择。 | 分层录制、试听与拼接 |
-| [音频时间伸缩与变形](pitch.zh.md#audio-editing) | 宿主为主 | 区间分析处于实验阶段，时间变形渲染仍在规划。 | 变形标记与时间伸缩引擎 |
-| [离线单声道移调](../portable-dsp/FEATURES.tsv) | 直接支持 | 通过音高 ABI 渲染单声道 PCM16。 | 选择区间并提供音高数据 |
-| [撤销与重做](score.zh.md#arrangement) | 参考示例 | SQLite 示例可在重启后恢复编曲历史。 | 跨编辑器的统一历史管理 |
-| [键盘音源合成](effects.zh.md#keys) | 直接支持 | Windows x64 的 Keys ABI 1 可生成音频块并恢复状态。 | MIDI 调度与设备时限管理 |
-| [采样器与鼓垫](../FEATURES.tsv) | 宿主为主 | 可读取包内素材，未确认通用采样器。 | 键域、力度分层与发声分配 |
-| [通道混音台](effects.zh.md#dsp-status) | 部分支持 | 分块增益处理与平滑音量变化。 | 轨道求和、声像法则、独奏与静音 |
-| [总线、发送与侧链](../reference/python/audio.md#render_portable_dsp_serial) | 部分支持 | 串联压缩器支持外部检测信号。 | 总线路由、返回与延迟补偿 |
-| [串联插入效果](../../examples/sdk/serial-dsp/stable.md#serial.zh) | 直接支持 | 保证从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声效果链。 | 指定处理顺序并提供缓冲区 |
-| [参数自动化](../reference/python/archive.md#insert_ostfp_device_automation_point) | 部分支持 | 按 OSTFP 源时间刻度编辑设备阶梯控制点。 | 录制操作、曲线插值与回放调度 |
-| [第三方插件](compatibility.zh.md#hosts) | 参考示例 | 参考宿主已验证部分 VST3、CLAP 和 AUv3 配置。 | 扫描、故障隔离与逐个兼容验证 |
-| [响度与频谱测量](../portable-dsp/FEATURES.tsv) | 直接支持 | C++17 仪表分析输入样本。 | 指定测量点并绘制仪表 |
-| [轨道冻结](../reference/python/archive.md#stage_draft_track_freeze) | 部分支持 | 草案接口保存已验证的渲染音频并保留源素材。 | 轨道渲染与播放源切换 |
-| [混缩与 WAV 导出](compatibility.zh.md#formats) | 部分支持 | 串联 DSP 生成 PCM，离线示例展示 WAV 写入。 | 渲染全部音轨、混合总线、处理尾音并编码 |
-| [分轨导出](../../examples/sdk/offline-singing/native-stems.md) | 参考示例 | Node 和 C# 示例可交换两个合成歌声分轨。 | 选择任意轨道或总线并批量导出 |
-| [网络协作](network.zh.md#network-standalone) | 参考示例 | 批准 WAV 替换提案，通过双向 TLS 发送并导出已保存的工程。 | 宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
-| [工程间音符交换](conversion.zh.md#dawproject) | 参考示例 | Core 与 DAWproject 及四种歌声格式的实验性往返。歌词与力度支持因格式而异。 | 检查损失并验证目标软件 |
-| [歌手分配与歌声恢复](singing.zh.md#voice-binding) | 参考示例 | 双声部 IPA 示例支持选择性重合成和已验证 WAV 回放。 | 管理配唱、声库与回放策略 |
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|---|
+| [读写 OSTFP](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#ostfp) | ? | — | **SDK**　读取乐谱和素材，保存支持的编辑。<br>**宿主**　文件选择与自动保存 |
+| [播放、停止与循环](../reference/python/sessions.md#inspect_score_performance_plan_route) | **◐** | A | ? | — | **SDK**　解析已保存的反复与跳转顺序。<br>**宿主**　播放时钟、定位与循环调度 |
+| [多轨录音](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | **SDK**　WASAPI 示例验证输出，未确认多轨输入。<br>**宿主**　设备输入、录音待命、监听与写盘 |
+| [实时 MIDI 录制](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | **SDK**　可读取 Core 已存事件，未确认实时采集。<br>**宿主**　MIDI 端口、时间戳与延迟补偿 |
+| [MIDI 文件交换](#scope-vocal-midi) | **E** | F | ? | — | **SDK**　Python 示例可读写单音歌声声部的 SMF 1。<br>**宿主**　通用复音导入与轨道映射 |
+| [速度与拍号图](#scope-musicxml) | **◐** | F | ? | — | **SDK**　MusicXML 4.0 初始速度导入有稳定保证，SMF 速度和拍号变化通过示例交换。<br>**宿主**　速度曲线、同步与节拍器 |
+| [音频片段编辑](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | **◐** | A | ? | — | **SDK**　生成已绑定区域的移动与裁剪候选，保留 WAV 原件。<br>**宿主**　波形显示、交叉淡化与确认 |
+| [多遍录音选段](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | **SDK**　为一次反复选择录音或静音，保留其他选择。<br>**宿主**　分层录制、试听与拼接 |
+| [音频时间伸缩与变形](#scope-warp-render) | **◇** | × | × | — | **SDK**　区间分析处于实验阶段，时间变形渲染仍在规划。<br>**宿主**　变形标记与时间伸缩引擎 |
+| [离线单声道移调](#scope-pitch) | **P** | A | A | ◇ | **SDK**　通过音高 ABI 渲染单声道 PCM16。<br>**宿主**　选择区间并提供音高数据 |
+| [撤销与重做](#scope-arrangement) | **E** | E | ? | — | **SDK**　SQLite 示例可在重启后恢复编曲历史。<br>**宿主**　跨编辑器的统一历史管理 |
+| [键盘音源合成](#scope-keys) | **◎** | A | A | [O](effects.zh.md#keys) | **SDK**　Windows x64 的 Keys ABI 1 可生成音频块并恢复状态。<br>**宿主**　MIDI 调度与设备时限管理 |
+| [采样器与鼓垫](#scope-native-package) | **H** | H | ? | — | **SDK**　可读取包内素材，未确认通用采样器。<br>**宿主**　键域、力度分层与发声分配 |
+| [通道混音台](#scope-dsp) | **P** | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [✓](../../docs/SDK_ADOPTION.md#replay-the-saved-gain-steps-in-a-clap-callback) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | **SDK**　分块增益处理与平滑音量变化。<br>**宿主**　轨道求和、声像法则、独奏与静音 |
+| [总线、发送与侧链](#scope-dynamics) | **P** | [✓](../../docs/SDK_ADOPTION.md#measure-the-projected-clap-route-in-two-daws) | [✓](../../docs/SDK_ADOPTION.md#measure-the-projected-clap-route-in-two-daws) | [O](../../examples/sdk/effects-host/FEATURES.tsv) | **SDK**　串联压缩器支持外部检测信号。<br>**宿主**　总线路由、返回与延迟补偿 |
+| [串联插入效果](#scope-serial) | **◎** | [D](../../docs/STUDIO_INTEGRATION.zh.md#dsp) | ? | — | **SDK**　保证从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声效果链。<br>**宿主**　指定处理顺序并提供缓冲区 |
+| [参数自动化](#scope-param-points) | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#request-a-saved-point-edit-from-vst3) | — | **SDK**　按 OSTFP 源时间刻度编辑设备阶梯控制点。<br>**宿主**　录制操作、曲线插值与回放调度 |
+| [第三方插件](#scope-tools-runtime) | **△** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](compatibility.zh.md#hosts) | — | **SDK**　参考宿主已验证部分 VST3、CLAP 和 AUv3 配置。<br>**宿主**　扫描、故障隔离与逐个兼容验证 |
+| [响度与频谱测量](#scope-meters) | **P** | A | A | [O](../../examples/sdk/effects-host/FEATURES.tsv) | **SDK**　C++17 仪表分析输入样本。<br>**宿主**　指定测量点并绘制仪表 |
+| [轨道冻结](../reference/python/archive.md#stage_draft_track_freeze) | **△** | A | ? | — | **SDK**　草案接口保存已验证的渲染音频并保留源素材。<br>**宿主**　轨道渲染与播放源切换 |
+| [混缩与 WAV 导出](compatibility.zh.md#formats) | **E** | E | ? | — | **SDK**　串联 DSP 生成 PCM，离线示例展示 WAV 写入。<br>**宿主**　渲染全部音轨、混合总线、处理尾音并编码 |
+| [分轨导出](#scope-vocals) | **E** | E | ? | — | **SDK**　Node 和 C# 示例可交换两个合成歌声分轨。<br>**宿主**　选择任意轨道或总线并批量导出 |
+| [网络协作](#scope-network-standalone) | **E** | E | ? | ? | **SDK**　批准 WAV 替换提案，通过双向 TLS 发送并导出已保存的工程。<br>**宿主**　宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
+| [工程间音符交换](#scope-exchange-dawproject) | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | **SDK**　Core 与 DAWproject 及四种歌声格式的实验性往返。歌词与力度支持因格式而异。<br>**宿主**　检查损失并验证目标软件 |
+| [歌手分配与歌声恢复](#scope-voice-binding) | **E** | E | ? | — | **SDK**　双声部 IPA 示例支持选择性重合成和已验证 WAV 回放。<br>**宿主**　管理配唱、声库与回放策略 |
 
 <a id="details"></a>
 ## 功能成熟度与依据
@@ -110,7 +108,7 @@
 
 [◇ 外部设备和 LLM 通过宿主请求转换的设计方案（未实现）](../../examples/sdk/external-conversion.md#plan.zh)
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **◐** 有限支持 · **△** 实验阶段 · **×** 暂不支持 · **?** 未验证 · **—** 范围之外
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **◐** 有限支持 · **△** 实验阶段 · **×** 暂不支持 · **?** 未验证 · **—** 范围之外
 
 **DAW / PLG / EXT**　**D** 开发版 · **F** 文件交换 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
 
@@ -131,7 +129,7 @@
 <a id="area-files"></a>
 ## 乐谱与工程
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **?** 未验证 · **!** 无保证 · **H** 宿主负责 · **—** 范围之外
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **?** 未验证 · **!** 无保证 · **H** 宿主负责 · **—** 范围之外
 
 **DAW / PLG / EXT**　**●** 已接入 · **D** 开发版 · **A** 已有组件 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
@@ -157,7 +155,7 @@
 <a id="area-midi-editing"></a>
 ## 钢琴卷帘与 MIDI 编辑
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **◐** 有限支持 · **P** 预览版 · **E** 参考示例 · **◇** 规划中
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **◐** 有限支持 · **P** 预览版 · **E** 参考示例 · **◇** 规划中
 
 **DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **◇** 规划中 · **—** 不适用
 
@@ -178,7 +176,7 @@
 <a id="area-notation"></a>
 ## 记谱与编辑
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
 
 **DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
@@ -202,7 +200,7 @@
 <a id="area-arrangement"></a>
 ## 编曲与生成
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **△** 实验阶段 · **?** 未验证 · **H** 宿主负责
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **△** 实验阶段 · **?** 未验证 · **H** 宿主负责
 
 **DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
@@ -218,7 +216,7 @@
 <a id="area-sound"></a>
 ## 音源与 DSP
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **P** 预览版 · **?** 未验证 · **!** 无保证
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **P** 预览版 · **?** 未验证 · **!** 无保证
 
 **DAW / PLG / EXT**　**✓** 实测 · **D** 开发版 · **T** 测试宿主 · **O** 系统输出 · **A** 已有组件 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
@@ -242,7 +240,7 @@
 <a id="area-pitch"></a>
 ## 音高与音频编辑
 
-[符号说明](#legend) · **状态**　**P** 预览版 · **△** 实验阶段 · **◇** 规划中 · **?** 未验证
+[符号说明](#legend) · **状&#8288;态**　**P** 预览版 · **△** 实验阶段 · **◇** 规划中 · **?** 未验证
 
 **DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
 
@@ -258,7 +256,7 @@
 <a id="area-voice"></a>
 ## 歌声合成
 
-[符号说明](#legend) · **状态**　**P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+[符号说明](#legend) · **状&#8288;态**　**P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
 
 **DAW / PLG / EXT**　**E** 仅示例 · **F** 文件交换 · **?** 未确认 · **—** 不适用
 
@@ -279,7 +277,7 @@
 <a id="area-analysis"></a>
 ## 分析与分离
 
-[符号说明](#legend) · **状态**　**P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **×** 暂不支持
+[符号说明](#legend) · **状&#8288;态**　**P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **×** 暂不支持
 
 **DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
 
@@ -299,7 +297,7 @@
 
 [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats)
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例 · **H** 宿主负责
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例 · **H** 宿主负责
 
 **DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
@@ -316,7 +314,7 @@
 
 Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core 与 OSTFP 的模式保持不变。 [草案](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **E** 参考示例
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **E** 参考示例
 
 **DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
@@ -331,7 +329,7 @@ Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core
 
 Project Sync r1 将已提交的修改通知打开同一工程的各个 Tool。跨设备同步见[网络协作](#area-network)。 [草案](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
 
 **DAW / PLG / EXT**　**T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
@@ -348,7 +346,7 @@ Project Sync r1 将已提交的修改通知打开同一工程的各个 Tool。�
 
 Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查请求。每行仅适用于所列路径。 [草案](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例
 
 **DAW / PLG / EXT**　**T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
@@ -373,7 +371,7 @@ Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查
 
 ↑ [通过 Tools 控制插件](#area-plugin-control)
 
-[符号说明](#legend) · **状态**　**△** 实验阶段 · **?** 未验证 · **—** 范围之外
+[符号说明](#legend) · **状&#8288;态**　**△** 实验阶段 · **?** 未验证 · **—** 范围之外
 
 **DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **?** 未确认 · **×** 不支持 · **—** 不适用
 
@@ -388,7 +386,7 @@ Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查
 <a id="area-network"></a>
 ## 网络协作
 
-[符号说明](#legend) · **状态**　**◐** 有限支持 · **E** 参考示例 · **◇** 规划中 · **?** 未验证 · **H** 宿主负责
+[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **E** 参考示例 · **◇** 规划中 · **?** 未验证 · **H** 宿主负责
 
 **DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **◇** 规划中 · **—** 不适用
 
