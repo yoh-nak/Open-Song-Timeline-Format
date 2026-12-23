@@ -120,6 +120,30 @@ class TypedParameterGateTest(unittest.TestCase):
         case("stale-block", block_id="wrong", points=[{"frameOffset": -1, "value": 101}])
         self.compare(cases, expected)
 
+    def test_block_boundaries(self):
+        cases, expected = [], []
+        for size in (1, 2, 4, 512, 0xffff_ffff):
+            offsets = (-1, 0, 1, 2, 3, 4) if size <= 2 else (-1, 0, 1, size - 1, size, size + 1)
+            for first in offsets:
+                for second in offsets:
+                    for duration in (None, 0, 1, size, size + 1):
+                        points = [{"frameOffset": frame, "value": 50} for frame in (first, second)]
+                        operation = "automate-typed-plugin-parameter"
+                        valid = 0 <= first < second < size
+                        if duration is not None:
+                            operation = "ramp-typed-plugin-parameter"
+                            for point in points:
+                                point["durationFrames"] = duration
+                            valid = valid and 0 < duration <= size and first + duration <= second
+                        fields = dict(INPUT, blockId="test", parameterId="mix", before=25.5,
+                                      unit="percent", points=points)
+                        cases.append(dict(catalog=CATALOG, block=dict(id="test", frameCount=size,
+                                                                     linearParameterIds=["mix"]),
+                                          request=dict(revision=1, operation=operation,
+                                                       target="plugin-parameter", input=fields)))
+                        expected.append("checked" if valid else "invalid-point")
+        self.compare(cases, expected)
+
     def test_validate_linear_ramps(self):
         cases, expected = [], []
         first = {"frameOffset": 0, "durationFrames": 2, "value": 50}

@@ -924,6 +924,16 @@ To run this replay with VST3, build the [Windows VST3 fixture](../../../sdk/cpp/
 
 ## Check a block automation proposal
 
+SDK 1.x checks one revision 1 step or linear ramp proposal against an authorized catalog and host-issued block. Frame offsets must increase strictly within `[0, frameCount)`. Ramps require an explicitly enabled numeric parameter. Durations are positive integers up to the block length. A ramp may finish in the next block. The host tracks outstanding events across requests.
+
+A `checked` result permits further review. The reference host requires boolean grants, confirms separately and rechecks access, block identity and catalog after the handoff callback. An expired or replaced offer returns `stale-block`. Revoked access returns `denied`. Neither dispatches audio. Existing SDK signatures and decisions are unchanged.
+
+- 日本語 — 音声処理の直前に参照権限、自動制御の許可、対象ブロックを再確認します。ブロックをまたぐランプの管理はホストが担当します。
+- Español — Antes de procesar audio se revisan el bloque y los permisos de lectura y automatización. El anfitrión gestiona las rampas entre bloques.
+- 简体中文 — 处理音频前重新检查目标块、读取和自动化权限。跨块渐变由宿主管理。
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation block` against installed packages. The paired tests cover 900 combinations of frame positions, block lengths and step or ramp durations. Native audio checks below cover offline steps.
+
 The same reference test, `python examples/sdk/tools-editing/test_typed_parameter_gate.py`, also checks 26 automation proposals in both SDKs. The host's four-frame block accepts offsets 0 through 3. The example below sets 25.5% at frame 0 and 50% at frame 3. It checks the project and catalog revision, current value, block ID and the explicit automation grant before accepting points.
 
 | Frame offset | 0 | 1 | 2 | 3 |

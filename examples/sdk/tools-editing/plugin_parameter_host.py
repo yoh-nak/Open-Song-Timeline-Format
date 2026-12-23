@@ -1564,10 +1564,14 @@ class ReferencePluginSession:
             def authorized(fields):
                 key = fields.get("parameterId")
                 return (fields.get("projectId") == self._project_id and fields.get("instanceId") == instance_id
-                        and isinstance(key, str) and grant[0]("read", key) and grant[0]("automate", key))
+                        and isinstance(key, str) and grant[0]("read", key) is True
+                        and grant[0]("automate", key) is True
+                        and self._route(instance_id, caller_scope) == (host, scope)
+                        and host._typed_scope(scope) is grant)
 
             confirm = (lambda: True) if confirmed_offer is not None else None
-            return offer.submit(source, confirm=confirm, authorize=authorized, before_render=before_render), offer
+            return offer.submit(source, confirm=confirm, authorize=authorized, before_render=before_render,
+                                is_current=lambda: find_offer(instance_id) is offer), offer
 
     def allows_timed_audio(self, instance_id, parameter_id, *, caller_scope):
         with self._state.lock:

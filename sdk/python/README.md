@@ -139,6 +139,16 @@ Pass decoded declarations with nonempty names. Use the highest shared positive i
 
 For a single available feature pass `{"stop"}` or `["stop"]`. A bare string or bytes now returns `None` to prevent substring matches. Malformed requirement lists cannot grant an operation. Use an empty list for no requirements. Validate wire declarations before negotiating. Recheck after host or selection changes. Discovery, proposal transport, authorization, execution and Undo have separate contracts.
 
+## Block automation validation
+
+`check_draft_tool_parameter_proposal(catalog, request, block)`
+
+SDK 1.x checks one revision 1 step or linear ramp proposal against an authorized catalog and host-issued block. Frame offsets must increase strictly within `[0, frameCount)`. Ramps require an explicitly enabled numeric parameter. Durations are positive integers up to the block length. A ramp may finish in the next block. The host tracks outstanding events across requests.
+
+A `checked` result permits further review. The reference host requires boolean grants, confirms separately and rechecks access, block identity and catalog after the handoff callback. An expired or replaced offer returns `stale-block`. Revoked access returns `denied`. Neither dispatches audio. Existing SDK signatures and decisions are unchanged.
+
+[Run the paired checks](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
 ## Saved device automation points
 
 `insert_ostfp_device_automation_point`, `replace_ostfp_device_automation_point`, `remove_ostfp_device_automation_point`

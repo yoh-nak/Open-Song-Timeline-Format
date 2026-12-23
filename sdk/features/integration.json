@@ -116,7 +116,7 @@
   "param-list": ["api", "tool-params", "na"],
   "param-write": ["sample", "tool-params", "na"],
   "param-notify": ["sample", "tool-params", "na"],
-  "param-block": ["sample", "tool-params", "na"],
+  "param-block": ["api", "tool-params", "na"],
   "param-points": ["api", "tool-points", "na"],
   "param-pair": ["sample", "tool-pair", "na"],
   "param-state": ["sample", "tool-state", "na"],

@@ -126,6 +126,16 @@ The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the in
 
 [SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#note-window)
 
+## Block automation validation
+
+`checkDraftToolParameterProposal(catalog, request, block)`
+
+SDK 1.x checks one revision 1 step or linear ramp proposal against an authorized catalog and host-issued block. Frame offsets must increase strictly within `[0, frameCount)`. Ramps require an explicitly enabled numeric parameter. Durations are positive integers up to the block length. A ramp may finish in the next block. The host tracks outstanding events across requests.
+
+A `checked` result permits further review. The reference host requires boolean grants, confirms separately and rechecks access, block identity and catalog after the handoff callback. An expired or replaced offer returns `stale-block`. Revoked access returns `denied`. Neither dispatches audio. Existing SDK signatures and decisions are unchanged.
+
+[Run the paired checks](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)
+
 ## Saved device automation points
 
 `insertOstfpDeviceAutomationPoint`, `replaceOstfpDeviceAutomationPoint`, `removeOstfpDeviceAutomationPoint`

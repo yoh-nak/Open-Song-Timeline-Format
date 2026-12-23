@@ -132,6 +132,23 @@
       "toolsAndPlugins": "Except for scaleAdditions, selectedNoteSplit, selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
   },
+  "blockAutomationValidation": {
+    "status": "stable-scope",
+    "revision": 1,
+    "typescript": [
+      "checkDraftToolParameterProposal"
+    ],
+    "python": [
+      "check_draft_tool_parameter_proposal"
+    ],
+    "operations": [
+      "automate-typed-plugin-parameter",
+      "ramp-typed-plugin-parameter"
+    ],
+    "compatibility": "SDK 1.x retains proposal checker signatures and decisions for a single issued uint32 frame count block, explicit automation access, strictly ordered step offsets and permitted numeric linear ramps. A ramp may end in the following block.",
+    "exclusions": "Scheduling across requests, native rendering, device latency, real-time deadlines and saved OSTFP edits are separate host responsibilities.",
+    "evidence": "python tools/check_selected_velocity.py --operation block"
+  },
   "savedDeviceAutomationPoints": {
     "status": "stable-scope",
     "revision": 1,

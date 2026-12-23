@@ -57,7 +57,7 @@ jobs:
         run: |
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm run build --prefix sdk/typescript
-      - name: Verify selected velocity, note splitting, scale additions, Project Sync, parameter catalogs and saved automation points against the installed wheel and npm package
+      - name: Verify selected velocity, note splitting, scale additions, Project Sync, parameter catalogs, saved points and block automation against the installed wheel and npm package
         run: python tools/check_selected_velocity.py --operation all
       - name: Check stable Python Tools negotiation against the installed wheel
         run: python tools/check_python_tool_negotiation.py

@@ -2458,23 +2458,23 @@
   },
   "param-block": {
     "area": "plugin-control",
-    "level": "experimental",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal",
     "en": [
       "Block automation",
-      "Validate frame offsets and allowed values inside a host-issued block. This does not write a permanent automation lane."
+      "SDK 1.x checks step and linear ramp proposals for a host-issued block. Windows x64 Python and TypeScript tests cover 900 boundary cases. VST3 and CLAP fixtures render offline steps."
     ],
     "ja": [
       "ブロック内の自動制御",
-      "ホストが指定した音声ブロック内で、変更するフレーム位置と許容値を検査。スコア上の自動制御点の保存とは別の処理です。"
+      "SDK 1.xで音声ブロック内のステップ変更と直線ランプの提案を検証します。Windows x64のPython・TypeScriptで境界条件900件、VST3・CLAP試験用音源でオフラインのステップ変更を確認。"
     ],
     "es": [
       "Automatización por bloque",
-      "Valida posiciones y valores dentro del bloque asignado. No escribe una pista permanente de automatización."
+      "SDK 1.x valida propuestas de pasos y rampas lineales en un bloque. Python y TypeScript cubren 900 casos límite en Windows x64. Pruebas VST3 y CLAP con pasos sin conexión."
     ],
     "zh": [
       "音频块内自动化",
-      "核对宿主指定音频块内的帧位置与允许值，不写入持久自动化轨道。"
+      "SDK 1.x 检查音频块中的阶梯和线性渐变提案。Windows x64 上的 Python 和 TypeScript 验证了 900 个边界用例，VST3 和 CLAP 测试模块验证了离线阶梯控制。"
     ]
   },
   "param-points": {

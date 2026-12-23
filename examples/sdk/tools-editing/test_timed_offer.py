@@ -172,6 +172,35 @@ class TimedOfferTest(unittest.TestCase):
             client.render_timed("lead", self.proposal().encode(), before_render=cancel)
         self.assertIsNotNone(self.exchange(client, instanceId="lead")["offer"])
 
+    def test_handoff_rechecks_grant_and_offer_before_dispatch(self):
+        for change, status in (("revoke", "denied"), ("hide", "denied"), ("close", "denied"),
+                               ("replace", "stale-block"), ("expire", "stale-block")):
+            with self.subTest(change=change):
+                self.offer = self.make_offer()
+                granted = True
+                client = self.client(visible=lambda _: change != "hide" or granted,
+                                     allows=lambda _, access, key: change == "hide" or access == "read" or granted,
+                                     confirm=lambda *_: True)
+                self.assertIsNotNone(self.exchange(client, instanceId="lead")["offer"])
+
+                def handoff():
+                    nonlocal granted
+                    if change in ("hide", "revoke"):
+                        granted = False
+                    elif change == "close":
+                        client.close()
+                    elif change == "replace":
+                        self.offer = self.make_offer()
+                    else:
+                        self.offer.expire()
+
+                result = client.render_timed("lead", self.proposal().encode(), before_render=handoff)
+                self.assertEqual(result, {"status": status})
+                if change == "revoke":
+                    granted = True
+                    self.assertEqual(client.preview_timed_render("lead", self.proposal().encode()),
+                                     {"status": "checked"})
+
     def test_pcm_layout_and_result_validation(self):
         request = {"instanceId": "lead", "proposal": self.proposal()}
         cases = [

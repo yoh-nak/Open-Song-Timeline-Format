@@ -16,7 +16,7 @@ NPM = shutil.which("npm.cmd") or shutil.which("npm")
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-build-isolation", action="store_true")
-    parser.add_argument("--operation", choices=("velocity", "split", "scale", "sync", "catalog", "points", "both", "all"), default="velocity")
+    parser.add_argument("--operation", choices=("velocity", "split", "scale", "sync", "catalog", "points", "block", "both", "all"), default="velocity")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="ostf-velocity-") as folder:
         work = Path(folder)
@@ -40,8 +40,13 @@ def main():
                        cwd=work, check=True)
         env = dict(os.environ, OSTF_TEST_INSTALLED_NPM=str(work / "node_modules/ostf-sdk-development"),
                    OSTF_TEST_INSTALLED_PYTHON=str(site), PYTHONPATH="", PYTHONNOUSERSITE="1")
-        suites = {"both": ("velocity", "split"), "all": ("velocity", "split", "scale", "sync", "catalog", "points")}
+        suites = {"both": ("velocity", "split"), "all": ("velocity", "split", "scale", "sync", "catalog", "points", "block")}
         for operation in suites.get(args.operation, (args.operation,)):
+            if operation == "block":
+                for name in ("test_typed_parameter_gate.py", "test_timed_offer.py"):
+                    subprocess.run([sys.executable, "-B", ROOT / "examples/sdk/tools-editing" / name],
+                                   cwd=work, env=dict(env, PYTHONPATH=str(site)), check=True)
+                continue
             consumer = ROOT / f"examples/sdk/tools-editing/check_{operation}_contract.py"
             subprocess.run([sys.executable, "-B", consumer], cwd=work, env=env, check=True)
 

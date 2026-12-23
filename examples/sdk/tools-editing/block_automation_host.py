@@ -71,7 +71,7 @@ class OfflineStepOffer:
         parameter_ids = [
             item["id"] for item in catalog["parameters"]
             if item["access"]["read"] and item["access"]["automate"]
-            and allows_parameter("read", item["id"]) and allows_parameter("automate", item["id"])
+            and allows_parameter("read", item["id"]) is True and allows_parameter("automate", item["id"]) is True
             and (not linear or (item["type"] == "number" and item["id"] in block.get("linearParameterIds", ())))
         ]
         if block is not self._block or not parameter_ids:
@@ -94,7 +94,7 @@ class OfflineStepOffer:
         return {
             **catalog,
             "parameters": [
-                {**item, "access": {**item["access"], "automate": self._block is not None and self._allows_step(item["id"])}}
+                {**item, "access": {**item["access"], "automate": self._block is not None and self._allows_step(item["id"]) is True}}
                 for item in catalog["parameters"]
             ],
         }
@@ -110,7 +110,7 @@ class OfflineStepOffer:
             return "unsupported"
         return decision
 
-    def submit(self, source, *, confirm=None, authorize=None, before_render=None):
+    def submit(self, source, *, confirm=None, authorize=None, before_render=None, is_current=None):
         """Preview with no callback; recheck both the live grant and block after confirmation."""
         try:
             request = parse_draft_tool_proposal_request(source)
@@ -118,30 +118,36 @@ class OfflineStepOffer:
             return {"status": "invalid-proposal"}
         if request["operation"] != self._operation:
             return {"status": "invalid-proposal"}
-        if authorize is not None and not authorize(request["input"]):
+        if authorize is not None and authorize(request["input"]) is not True:
             return {"status": "denied"}
         decision = self._check(request)
         if decision != "checked" or confirm is None:
             return {"status": decision}
         if confirm() is not True:
             return {"status": "confirmation-declined"}
-        if authorize is not None and not authorize(request["input"]):
+        if authorize is not None and authorize(request["input"]) is not True:
             return {"status": "denied"}
         decision = self._check(request)
         if decision != "checked":
             return {"status": decision}
         fields = request["input"]
-        if authorize is not None and not authorize(fields):
+        block = self._block
+        if before_render is not None:
+            before_render()
+            # The handoff may revoke access, advance the project or consume this offer.
+            decision = self._check(request)
+            if decision != "checked":
+                return {"status": decision}
+        if authorize is not None and authorize(fields) is not True:
             return {"status": "denied"}
+        if is_current is not None and is_current() is not True:
+            return {"status": "stale-block"}
+        if block is None or self._block is not block:
+            return {"status": "stale-block"}
         if self._operation == LINEAR_RAMP:
             points = [(int(point["frameOffset"]), int(point["durationFrames"]), point["value"]) for point in fields["points"]]
         else:
             points = [(int(point["frameOffset"]), point["value"]) for point in fields["points"]]
-        block = self._block
-        if before_render is not None:
-            before_render()
-        if self._block is not block:
-            return {"status": "stale-block"}
         self.expire()
         result = self._render_steps(fields["parameterId"], points)
         if not self.has_pcm_format:
