@@ -31,6 +31,8 @@
 
 [separation-host/11](../../../../examples/sdk/separation-host/README.md#queue) · Windows x64 rc.4, Python 3.12.14. ワーカー1本で70,116フレーム一致。編集後の破棄、待機中・実行中の中断、出力先競合、失敗時の後始末を確認。
 
+[separation-host/12](../../../../examples/sdk/separation-host/README.md#status) · Windows x64 rc.4, Python 3.12.14. 反復音源60秒と短い処理で7状態を照会。全フレーム処理後も未確定。確定待ちの編集で失効。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。

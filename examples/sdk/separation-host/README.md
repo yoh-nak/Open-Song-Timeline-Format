@@ -766,6 +766,56 @@ pending 时继续查询，直到 published、stale 或 cancelled。编辑或撤�
 finish 传递错误，重复使用已消费的任务会触发 KeyError。close 请求取消、等待并丢弃未发布的输出。
 验证输入时取消可能延迟。仅供离线使用。
 
+<a id="status"></a>
+## separation-host/12 · Job status / 処理状況 / Estado del trabajo / 任务状态
+
+[mix_queue.py](mix_queue.py) · [check_mix_status.py](check_mix_status.py) · [MixQueue](#queue)
+
+`MixQueue.status(job) -> JobStatus` · `phase: str` · `staged_frames: int` ·
+`total_frames: int` · `stale: bool`
+
+```python
+def poll(queue, job):
+    view = queue.status(job)
+    print(view.phase, view.staged_frames, view.total_frames, view.stale)
+    if view.phase in ("ready", "failed", "cancelled"):
+        return queue.finish(job)
+    return "pending"
+```
+
+```text
+queued → preparing → rendering (0 → 4093 → … → 2880000) → ready → finish
+                     cancelling → cancelled                        ├─ published
+                     failed → finish → exception                   └─ stale
+```
+
+`python check_mix_status.py LIBRARY`
+
+**English** — Call poll on the editor timer until it stops returning pending or raises.
+status takes an immutable snapshot without consuming the job. Counts cover the requested
+window, including silence. Polls may skip blocks. Even a full count or ready does not
+publish a WAV. stale tracks edits independently of the worker phase. finish checks again
+and can still fail, for example if another writer created the file. After consumption
+status raises KeyError. Use the creating thread while the queue is open.
+
+**日本語** — 編集スレッドのタイマーから poll を呼び、pending の間だけ繰り返します。
+status はジョブを消費せず、その時点の値を返します。フレーム数は無音を含む指定区間内の値です。
+照会間隔によっては途中の値を飛ばします。全フレーム処理済みでも ready でも出力は未確定です。
+stale は処理段階とは独立して編集による失効を示します。finish が再確認し、保存先の競合などは
+例外で通知します。確定・破棄後の再照会は KeyError になります。キューを作成したスレッドで、
+閉じる前に使ってください。
+
+**Español** — Llame a poll desde el hilo creador mientras devuelva pending. status
+devuelve una captura inmutable sin consumir el trabajo. Cuenta el intervalo con silencios
+y puede saltar bloques. Ni el total ni ready publican el WAV. stale indica si hubo
+ediciones. finish lo comprueba de nuevo y puede lanzar una excepción por conflicto.
+Después de consumir el trabajo, status lanza KeyError.
+
+**简体中文** — 在创建队列的编辑线程上定时调用 poll，仅在返回 pending 时继续。
+status 返回不可变快照，不消耗任务。帧数包括所选区间内的静音，轮询可能跳过部分块。
+达到总帧数或 ready 时仍未发布 WAV。stale 独立表示编辑导致的失效。finish 再次检查，
+遇到文件冲突等情况会抛出异常。任务被消费后再查询会触发 KeyError。
+
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
 
