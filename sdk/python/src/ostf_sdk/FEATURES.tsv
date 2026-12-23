@@ -20,3 +20,4 @@ PCM evidence	SDK public API	verify_packaged_pcm_audit; no native ABI	Windows x64
 Singing preview	Reference implementation	No public API; internal _singing	Windows	Offline PCM example only	Experimental	_singing.py
 Multi-measure rest suggestions	SDK public API	read_notation_multi_measure_rests optional boolean v1, no native ABI	Windows	SDK tests only, no DAW	Preview	_notation_melody.py
 Native restore assessment	SDK public API	assess_ostfp_native_restore; no native ABI	Windows x64	SDK 1.1.27 installed preflight replay; host restore separate	Stable	_ostfp_native_restore.py
+Piano roll MIDI value editing	Python public API	stage_core_midi_event_values	Windows x64	Headless standalone Core 6.0.0 save, reopen and byte-exact Undo; Tool transport planned	Preview	../../../HEADLESS_DAW.ja.md

@@ -126,5 +126,14 @@
   "legacy-vocal-files": ["blocked", "blocked", "na"],
   "vocal-editor-check": ["unknown", "unknown", "na"],
   "network-delivery": ["sample", "unknown", "na"],
-  "network-standalone": ["sample", "unknown", "unknown"]
+  "network-standalone": ["sample", "unknown", "unknown"],
+  "piano-roll-note-read": ["api", "unknown", "na"],
+  "piano-roll-note-place": ["api", "unknown", "na"],
+  "midi-edit-cc": ["api", "unknown", "na"],
+  "midi-edit-pc": ["api", "unknown", "na"],
+  "midi-edit-bend": ["api", "unknown", "na"],
+  "midi-edit-channel-pressure": ["api", "unknown", "na"],
+  "midi-edit-poly-pressure": ["api", "unknown", "na"],
+  "piano-roll-general-edit": ["pending", "pending", "na"],
+  "midi-tool-value-transport": ["sample", "unknown", "na"]
 }

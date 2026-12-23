@@ -4,6 +4,15 @@
   "isNativeImplementationProfile": false,
   "sdkVersion": "1.1.27",
   "pythonPackageVersion": "1.1.27",
+  "headlessCoreMidiValueStaging": {
+    "maturity": "preview",
+    "python": "ostf_sdk.core.stage_core_midi_event_values",
+    "claim": "core-midi-value-staging",
+    "format": "Standalone Core 6.0.0",
+    "scope": "One clip and reviewed Source Tick selection. Change existing CC, program, bend and pressure value tokens while preserving other bytes.",
+    "evidence": "../examples/sdk/tools-editing/check_headless_midi_edit.py",
+    "hostResponsibilities": "Own revision, commit and Undo. Tool transport and OSTFP edit adoption require separate contracts."
+  },
   "sdkInterimRelease": {
     "notes": "docs/releases/SDK-1.1.27.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",

@@ -517,7 +517,7 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 
 **戻り値 / Returns** `bytes`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L38)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L76) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L38)
 
 ## encode_draft_tool_proposal_request
 
@@ -577,7 +577,7 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 
 **戻り値 / Returns** `ToolAgreement | None`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_parameter_pipe.py#L72)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tool-session/negotiation.py#L40)
 
 ## parse_draft_global_mix_inventory
 
@@ -617,7 +617,7 @@ parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 **戻り値 / Returns** `tuple[dict, ...]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L138)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L480) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L145)
 
 ## parse_draft_scale_additions
 
@@ -637,7 +637,7 @@ parse_draft_scale_additions(source: bytes, start_tick: int, end_tick: int) -> tu
 
 **戻り値 / Returns** `tuple[dict, ...]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L138) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L47)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L157) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L47)
 
 ## parse_draft_tool_description
 
@@ -657,7 +657,7 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 
 **戻り値 / Returns** `ToolCapabilities`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_native_velocity_edit.py#L44)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [実際の呼び出し / Example](../../../examples/sdk/tool-session/session.py#L137)
 
 ## parse_draft_tool_parameter_catalog
 
@@ -677,7 +677,7 @@ parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog
 
 **戻り値 / Returns** `DraftToolParameterCatalog`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L172) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-tool-operations-and-plug-in-parameters) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_au_mixer.py#L171)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L172) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#inspect-tool-operations-and-plug-in-parameters) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/catalog_reply.py#L6)
 
 ## parse_draft_tool_proposal_request
 
@@ -757,7 +757,7 @@ preview_draft_global_mix_batch(inventory: DraftGlobalMixInventory, request: Tool
 
 **戻り値 / Returns** `DraftGlobalMixBatchPreview`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#preview-global-mix-batch-changes) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin_parameter_host.py#L1305)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#preview-global-mix-batch-changes) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin_parameter_host.py#L1371)
 
 ## ProjectSyncClient
 
@@ -784,7 +784,7 @@ ProjectSyncClient
 | `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | ホストが権限と編集範囲を確認した提案を受理する。 Accept only a complete reply satisfying the latest outstanding refresh. |
 | `disconnect(self) -> None` | Hide the view and ignore all late replies; reconnect with a new client. |
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-after-a-project-sync-notice)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L120) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-after-a-project-sync-notice)
 
 ## ProjectSyncHost
 
@@ -856,7 +856,7 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 
 **戻り値 / Returns** `DraftScaleContext`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L36)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L36)
 
 ## resolve_draft_core_comp_output_notes
 
@@ -1036,7 +1036,7 @@ stage_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 **戻り値 / Returns** `tuple[dict, ...]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L426) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L125)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L443) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L125)
 
 ## stage_draft_scale_additions
 
@@ -1056,7 +1056,7 @@ stage_draft_scale_additions(source: bytes, start_tick: int, end_tick: int, expec
 
 **戻り値 / Returns** `tuple[dict, ...]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L97) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../sdk/python/tests/test_tool_negotiation.py#L447)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L116) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_scale_contract.py#L94)
 
 ## ToolAgreement
 
@@ -1193,7 +1193,7 @@ write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte
 
 **戻り値 / Returns** `DraftCoreNoteSplitOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L83)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_split_contract.py#L77)
 
 ## write_draft_core_note_velocities
 
@@ -1217,7 +1217,7 @@ write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int
 
 **戻り値 / Returns** `DraftCoreVelocityOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/host.py#L133)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_velocity_contract.py#L49)
 
 ## write_draft_core_scale_additions
 
@@ -1237,7 +1237,7 @@ write_draft_core_scale_additions(source: bytes, expected_identity: ArtifactIdent
 
 **戻り値 / Returns** `DraftCoreScaleOutput`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L61)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_scale.py#L87) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#note-split-editing) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L61)
 
 ## write_draft_core_velocity_batch
 

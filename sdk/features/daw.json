@@ -97,25 +97,25 @@
   },
   "roll": {
     "coverage": "part",
-    "evidence": "../reference/python/score.md#read_core_note_window",
+    "evidence": "maturity{lang}.md#area-midi-editing",
     "en": [
       "Piano roll",
-      "Read notes overlapping a range with pitch and full timing.",
+      "Read notes, stage bounded note edits and edit values in five stored MIDI lanes.",
       "Grid, mouse editing and audition"
     ],
     "ja": [
       "ピアノロール",
-      "選択範囲に重なるノートの音高と元の開始・終了位置を取得。",
+      "ノート参照、範囲を限ったノート編集、保存済みMIDIの5種類のレーンの値編集の候補を作成。",
       "グリッド描画、ドラッグ編集、試聴"
     ],
     "es": [
       "Editor de piano",
-      "Lee tono e intervalos completos de las notas superpuestas.",
+      "Lee notas y prepara ediciones acotadas de notas y valores en cinco carriles MIDI.",
       "Cuadrícula, edición con ratón y escucha"
     ],
     "zh": [
       "钢琴卷帘",
-      "读取区间内重叠音符的音高和完整起止时间。",
+      "读取音符、预备受限音符编辑及五种已存 MIDI 轨道的值修改。",
       "网格绘制、拖动编辑与试听"
     ]
   },

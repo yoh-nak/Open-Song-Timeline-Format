@@ -12,6 +12,8 @@
 
 [Read the MIDI messages under a held note](../docs/guides/en/score.md#midi-messages) · [Read the consonant before a note](../docs/guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../docs/guides/en/score.md#lyric-window)
 
+[Piano roll and MIDI editing maturity](features/maturity.md#area-midi-editing) · [画面なしで使うDAW編集の設計と実行例](HEADLESS_DAW.ja.md)
+
 [アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../docs/OVERVIEW.ja.md#choose-sdk)
 
 [Portable DSP 単体C++プレビュー](portable-dsp/README.md)では、インストールしたライブラリを独立アプリから呼び出して固定ゲインを処理できます。リポジトリのルートから `git archive --format=zip --output=PortableDSP-source.zip HEAD:sdk/portable-dsp` を実行すると、この部分のソースだけをZIPで取り出せます。

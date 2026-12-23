@@ -170,6 +170,7 @@ MATURITY_PAGE = BASE / "maturity.md"
 AREAS = {
     "conversion": ("File conversion", "ファイル変換", "Conversión de archivos", "文件转换"),
     "files": ("Scores and projects", "スコア・プロジェクト", "Partituras y proyectos", "乐谱与工程"),
+    "midi-editing": ("Piano roll and MIDI editing", "ピアノロール・MIDI編集", "Piano roll y edición MIDI", "钢琴卷帘与 MIDI 编辑"),
     "notation": ("Notation and editing", "記譜・楽譜編集", "Notación y edición", "记谱与编辑"),
     "arrangement": ("Arrangement", "編曲・生成", "Arreglos y generación", "编曲与生成"),
     "sound": ("Instruments and DSP", "音源・DSP", "Instrumentos y DSP", "音源与 DSP"),

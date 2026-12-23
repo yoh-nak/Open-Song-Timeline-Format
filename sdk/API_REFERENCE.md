@@ -2824,3 +2824,20 @@ SDK.UNSUPPORTED_FORMAT = nonmatching score
 node examples/sdk/notation-melody/transpose.mjs
 python examples/sdk/notation-melody/transpose.py
 ~~~
+
+## Stage existing Core MIDI event values
+
+Use Python `ostf_sdk.core.stage_core_midi_event_values` after reading a saved controller lane. The SDK returns candidate `ByteSequence` data for standalone Core 6.0.0. The host supplies the reviewed score SHA-256, Track and Clip IDs, a half-open Source Tick range, the selected event IDs and the old and proposed values. The Python capability snapshot lists this edit separately from the read operation as `core-midi-value-staging`.
+
+`changes` maps stable event IDs to `(before, after)` integer tuples. The caller limits the source and candidate size with `max_input_bytes` and bounds the event query with `max_checks`. The operation accepts at most 1024 selected IDs and 1024 changes in one clip.
+
+| Saved Core event type | Field changed | Range |
+|---|---|---|
+| `controlChange` | `value` | 0–127 |
+| `programChange` | `program` | 0–127 |
+| `pitchBend` | `value14` | 0–16383, centered at 8192 |
+| `channelPressure`, `polyPressure` | `value` | 0–127 |
+
+Only numeric value tokens are replaced. The event's position, channel, order, controller number, pitch and note link stay intact. Bank Select values can be changed as CC values, so review the associated Program Change when staging such an edit. This operation works on existing events. Changes to routing or note identity, event insertion and deletion, Channel Mode editing and package updates have separate requirements.
+
+The writer rejects edits beyond the selection or range, invalid values, stale bytes or old values, and unreviewed current extensions that declare dependencies. The host verifies the same project revision before saving the candidate. See the [headless workflow and runnable example](HEADLESS_DAW.ja.md).

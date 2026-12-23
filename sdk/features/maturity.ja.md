@@ -13,9 +13,9 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  ◎ 安定保証 **26** · ◐ 限定対応 **5** · P プレビュー **18** · △ 実験段階 **28** · E 参照例 **25**
+**実装・提供状況**  ◎ 安定保証 **26** · ◐ 限定対応 **7** · P プレビュー **23** · △ 実験段階 **28** · E 参照例 **26**
 
-**計画・未対応**  ◇ 計画段階 **2** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
+**計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback) / [ノートの移動・長さ変更・削除](#scope-piano-roll-general-edit)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
 **検証・保証の制限**  ? 未検証 **12** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
@@ -24,7 +24,7 @@
 <a id="integration"></a>
 ## 接続先別の結合状況
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 - **DAW · ● 接続 (6)**　[スコア・プロジェクト入出力](#scope-score-io) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [VST3ホスト](#scope-hosts)
 - **DAW · D 開発版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0・部分取込](#scope-musicxml) · [オフライン直列DSP](#scope-serial)
@@ -57,7 +57,7 @@
 | [再生・停止・ループ](../reference/python/sessions.md#inspect_score_performance_plan_route) | 部分対応 | 保存された反復・ジャンプから演奏順を取得。 | 再生時計、シーク、ループ制御 |
 | [マルチトラック録音](../../examples/sdk/effects-host/FEATURES.tsv) | ホスト主体 | WASAPI例の検証は出力側。多入力録音の提供は未確認。 | 入力機器、録音待機、モニター、ディスク書込 |
 | [MIDIリアルタイム録音](../reference/python/score.md#read_core_midi_event_window) | ホスト主体 | Coreに保存済みのイベントを参照。実機入力の収録は未確認。 | MIDIポート、時刻記録、遅延補正 |
-| [ピアノロール](../reference/python/score.md#read_core_note_window) | 部分対応 | 選択範囲に重なるノートの音高と元の開始・終了位置を取得。 | グリッド描画、ドラッグ編集、試聴 |
+| [ピアノロール](maturity.ja.md#area-midi-editing) | 部分対応 | ノート参照、範囲を限ったノート編集、保存済みMIDIの5種類のレーンの値編集の候補を作成。 | グリッド描画、ドラッグ編集、試聴 |
 | [MIDIファイル交換](singing.ja.md#midi) | 参照例 | Python例で単音の歌声パートをSMF 1入出力。 | 汎用の多音取込、トラック割当 |
 | [クオンタイズ・スウィング](notation.ja.md#swing-quantize) | 参照例 | 1声部の参照例で強度と揺れを指定。記譜可能な位置に限定。 | 複数トラック選択とプレビュー |
 | [テンポ・拍子マップ](conversion.ja.md#musicxml-import) | 部分対応 | MusicXML 4.0の冒頭テンポ取込は安定保証。SMFのテンポ・拍子変更は参照例で交換。 | テンポ曲線、同期、メトロノーム |
@@ -86,7 +86,7 @@
 
 機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。 機械支援で作成した資料です。
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [編曲・生成](#area-arrangement) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [解析・音源分離](#area-analysis) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 <a id="legend"></a>
 ### 記号の凡例
@@ -153,6 +153,27 @@
 | [PCM照合](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **◎** | A | ? | — | TypeScript・JavaScript・Pythonで、保存済みの照合記録、素材の同一性、OSTFP内外の参照元を確認できます。 |
 | [PCM照合と聴感品質](../SCOPE.json)<a id="scope-pcm-quality"></a> | **—** | — | — | — | 保存済みの証拠を照合する契約に、音質の評価やPCMの再計算は含みません。 |
 | [外部MIDI機器からの入力](maturity.ja.md#daw)<a id="scope-midi-device"></a> | **?** | H | ? | ? | SMF変換やホストが送るノートイベントの試験では、実機ポートの接続、入力時刻、演奏の収録は確認できません。 |
+
+<a id="area-midi-editing"></a>
+## ピアノロール・MIDI編集
+
+[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **◐** 限定対応 · **P** プレビュー · **E** 参照例 · **◇** 計画段階
+
+**DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **◇** 計画中 · **—** 非該当
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|---|
+| [選択音符のベロシティ編集](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップの直下にある音符の選択IDと元値を照合し、発音ベロシティ1～127を一括反映。変更しないスコア部分はバイト単位で保持します。 |
+| [音符の分割](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップ直下の選択音符を元の発音区間内で分割します。音高・有効状態・先頭のIDを保ち、後続のIDはホストが割り当てます。 |
+| [ピアノロール・ノート範囲参照](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | Pythonで範囲に重なるCore 6ノートの音高と元の発音区間を参照します。 |
+| [空のクリップへのノート入力](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | Pythonで空の有効なメロディークリップ1つに重ならないノートを入力できます。 |
+| [コントロールチェンジ（CC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
+| [プログラムチェンジ（PC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | PythonでCoreの保存済みイベントを参照し、program 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
+| [ピッチベンド](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | PythonでCoreの保存済みイベントを参照し、value14 0–16383 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
+| [チャンネルアフタータッチ](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
+| [ポリフォニックアフタータッチ](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
+| [ノートの移動・長さ変更・削除](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **◇** | ◇ | ◇ | — | 歌詞・ノート単位の表現・Takeの参照を検査できる汎用編集を計画します。 |
+| [Tools・プラグインからのMIDI値編集提案](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | 同一プロセス内のホストと試験用Toolが、共通エンベロープで草案の操作を交渉。独立ホストとネイティブ接続の試験が残ります。 |
 
 <a id="area-notation"></a>
 ## 記譜・楽譜編集
@@ -301,8 +322,6 @@ Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対�
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
-| [選択音符のベロシティ編集](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップの直下にある音符の選択IDと元値を照合し、発音ベロシティ1～127を一括反映。変更しないスコア部分はバイト単位で保持します。 |
-| [音符の分割](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップ直下の選択音符を元の発音区間内で分割します。音高・有効状態・先頭のIDを保ち、後続のIDはホストが割り当てます。 |
 | [スケールの追加](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.xのPython・TypeScriptで改訂1を保証。指定範囲にかかるコードとスケールを保存順で読み、新しいIDのスケールを範囲内に重なりなく一括追加します。Studioの接続確認は追加提案までです。 |
 | [スコア変更の適用・保存・Undo](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | JavaScriptとPythonの参照ホストで提案を検査し、CoreまたはスコアのみのOSTFPを保存・再読込。Undoで原本のバイト列に戻します。 |
 | [MIDI試聴とテイク採用](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | 任意のrevision 1の例で、MIDIの試聴依頼とCoreへのテイク追加・採用を分けて扱います。 |

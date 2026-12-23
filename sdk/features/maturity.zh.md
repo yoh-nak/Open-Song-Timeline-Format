@@ -13,9 +13,9 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  ◎ 稳定保证 **26** · ◐ 有限支持 **5** · P 预览版 **18** · △ 实验阶段 **28** · E 参考示例 **25**
+**实现与提供情况**  ◎ 稳定保证 **26** · ◐ 有限支持 **7** · P 预览版 **23** · △ 实验阶段 **28** · E 参考示例 **26**
 
-**规划与缺口**  ◇ 规划中 **2** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
+**规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback) / [移动、调整长度和删除音符](#scope-piano-roll-general-edit)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
 **验证与保证限制**  ? 未验证 **12** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
@@ -24,7 +24,7 @@
 <a id="integration"></a>
 ## 各目标集成情况
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 - **DAW · ● 已接入 (6)**　[乐曲与工程读写](#scope-score-io) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [VST3 宿主](#scope-hosts)
 - **DAW · D 开发版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [离线串联 DSP](#scope-serial)
@@ -57,7 +57,7 @@
 | [播放、停止与循环](../reference/python/sessions.md#inspect_score_performance_plan_route) | 部分支持 | 解析已保存的反复与跳转顺序。 | 播放时钟、定位与循环调度 |
 | [多轨录音](../../examples/sdk/effects-host/FEATURES.tsv) | 宿主为主 | WASAPI 示例验证输出，未确认多轨输入。 | 设备输入、录音待命、监听与写盘 |
 | [实时 MIDI 录制](../reference/python/score.md#read_core_midi_event_window) | 宿主为主 | 可读取 Core 已存事件，未确认实时采集。 | MIDI 端口、时间戳与延迟补偿 |
-| [钢琴卷帘](../reference/python/score.md#read_core_note_window) | 部分支持 | 读取区间内重叠音符的音高和完整起止时间。 | 网格绘制、拖动编辑与试听 |
+| [钢琴卷帘](maturity.zh.md#area-midi-editing) | 部分支持 | 读取音符、预备受限音符编辑及五种已存 MIDI 轨道的值修改。 | 网格绘制、拖动编辑与试听 |
 | [MIDI 文件交换](singing.zh.md#midi) | 参考示例 | Python 示例可读写单音歌声声部的 SMF 1。 | 通用复音导入与轨道映射 |
 | [量化与摇摆](notation.zh.md#swing-quantize) | 参考示例 | 单声部示例可调强度，受记谱网格限制。 | 多轨选择与预览 |
 | [速度与拍号图](conversion.zh.md#musicxml-import) | 部分支持 | MusicXML 4.0 初始速度导入有稳定保证，SMF 速度和拍号变化通过示例交换。 | 速度曲线、同步与节拍器 |
@@ -86,7 +86,7 @@
 
 点击功能名称查看依据。评级仅适用于所列接口和环境。 本文使用机器辅助编写。
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [编曲与生成](#area-arrangement) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [分析与分离](#area-analysis) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 <a id="legend"></a>
 ### 符号说明
@@ -153,6 +153,27 @@
 | [PCM 核验](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **◎** | A | ? | — | TypeScript、JavaScript 和 Python 验证已保存的报告、素材的完整标识及包内外的来源。 |
 | [PCM 审核与听感](../SCOPE.json)<a id="scope-pcm-quality"></a> | **—** | — | — | — | 核查已存证据的契约不包括听感评分或重新计算 PCM。 |
 | [外部 MIDI 输入](maturity.zh.md#daw)<a id="scope-midi-device"></a> | **?** | H | ? | ? | 文件交换和宿主发送的音符事件不能验证实体端口、时间戳或实时录制。 |
+
+<a id="area-midi-editing"></a>
+## 钢琴卷帘与 MIDI 编辑
+
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **◐** 有限支持 · **P** 预览版 · **E** 参考示例 · **◇** 规划中
+
+**DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **◇** 规划中 · **—** 不适用
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|---|
+| [音符力度编辑](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python 和 TypeScript 保证修订版 1。对单个片段直接包含的音符核对选中标识和原值，一次应用 1–127 的起音力度，保留未修改的乐谱字节。 |
+| [音符拆分](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python 和 TypeScript 保证修订版 1。在单个片段内按原音符的时间范围分割所选音符。保留音高、启用状态和首个标识，其余标识由宿主分配。 |
+| [钢琴卷帘音符区间](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | Python 读取区间内重叠 Core 6 音符的音高与原始起止位置。 |
+| [在空片段中输入音符](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | Python 可在单个启用的空旋律片段中预备互不重叠的音符。 |
+| [控制变更（CC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
+| [音色变更（PC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | Python 读取已存 Core 事件并预备 program 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
+| [弯音](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | Python 读取已存 Core 事件并预备 value14 0–16383 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
+| [通道触后](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
+| [复音触后](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
+| [移动、调整长度和删除音符](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **◇** | ◇ | ◇ | — | 规划可核对歌词、逐音符表情和录音版本引用的编辑。 |
+| [Tools 与插件提出 MIDI 值编辑](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | 同一进程内的宿主和测试 Tool 通过通用提案信封协商草案操作。独立宿主及原生适配器仍需验证。 |
 
 <a id="area-notation"></a>
 ## 记谱与编辑
@@ -301,8 +322,6 @@ Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
-| [音符力度编辑](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python 和 TypeScript 保证修订版 1。对单个片段直接包含的音符核对选中标识和原值，一次应用 1–127 的起音力度，保留未修改的乐谱字节。 |
-| [音符拆分](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python 和 TypeScript 保证修订版 1。在单个片段内按原音符的时间范围分割所选音符。保留音高、启用状态和首个标识，其余标识由宿主分配。 |
 | [添加音阶](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python 和 TypeScript 保证修订版 1。按保存顺序读取与选区相交的和弦和音阶，在选区内批量添加标识全新且不重叠的音阶。Studio 仅验证添加提案。 |
 | [乐谱修改的应用、保存与撤销](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | JavaScript 和 Python 参考宿主校验提案，保存并重开 Core 或仅含乐谱的 OSTFP。撤销恢复原始字节。 |
 | [MIDI 试听与录音片段采纳](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | 可选修订版 1 示例将 MIDI 试听请求与向 Core 添加及采纳片段分开处理。 |

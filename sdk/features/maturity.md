@@ -13,9 +13,9 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **26** · ◐ Limited support **5** · P Preview **18** · △ Experimental **28** · E Reference example **25**
+**Implementation**  ◎ Stable contract **26** · ◐ Limited support **7** · P Preview **23** · △ Experimental **28** · E Reference example **26**
 
-**Plans and gaps**  ◇ Planned **2** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
+**Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback) / [Move, resize and delete notes](#scope-piano-roll-general-edit)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
 **Evidence and guarantees**  ? Unverified **12** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
@@ -24,7 +24,7 @@ Each row rates one scope. A stable feature can have an experimental extension. C
 <a id="integration"></a>
 ## Integration readiness
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 - **DAW · ● Wired (6)**　[Score and project I/O](#scope-score-io) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [VST3 host](#scope-hosts)
 - **DAW · D Dev build (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · import](#scope-musicxml) · [Offline serial DSP](#scope-serial)
@@ -57,7 +57,7 @@ Counts cover the selected tasks only. They measure neither development effort no
 | [Transport and loops](../reference/python/sessions.md#inspect_score_performance_plan_route) | Partial | Resolve saved repeats and jumps in playback order. | Playback clock, seeking and loop scheduling |
 | [Multitrack audio recording](../../examples/sdk/effects-host/FEATURES.tsv) | Host-led | The WASAPI example tests output. No multitrack input path verified. | Device input, arming, monitoring and disk streaming |
 | [Live MIDI recording](../reference/python/score.md#read_core_midi_event_window) | Host-led | Reads events already stored in Core. No live capture verified. | MIDI ports, timestamps and latency compensation |
-| [Piano roll](../reference/python/score.md#read_core_note_window) | Partial | Read notes overlapping a range with pitch and full timing. | Grid, mouse editing and audition |
+| [Piano roll](maturity.md#area-midi-editing) | Partial | Read notes, stage bounded note edits and edit values in five stored MIDI lanes. | Grid, mouse editing and audition |
 | [MIDI file exchange](singing.md#midi) | Example | Python SMF 1 example for monophonic vocal parts. | General polyphonic import and track mapping |
 | [Quantize and swing](notation.md#swing-quantize) | Example | Single-voice example with adjustable strength and grid limits. | Multi-track selection and preview |
 | [Tempo and meter maps](conversion.md#musicxml-import) | Partial | MusicXML 4.0 initial tempo import is stable. SMF tempo and meter changes use an example. | Tempo curves, clock sync and metronome |
@@ -86,7 +86,7 @@ Counts cover the selected tasks only. They measure neither development effort no
 
 Follow each feature link for evidence. The rating covers only the stated interface and environment. Machine-assisted text.
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Analysis and separation](#area-analysis) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 <a id="legend"></a>
 ### Symbol key
@@ -153,6 +153,27 @@ Linked symbols open the supporting evidence.
 | [PCM audit](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **◎** | A | ? | — | TypeScript, JavaScript and Python verify the saved report, complete resource identities and package or external resource origins. |
 | [PCM audit · perceived quality](../SCOPE.json)<a id="scope-pcm-quality"></a> | **—** | — | — | — | The saved evidence check does not rate the sound or recompute the PCM. |
 | [External MIDI input](maturity.md#daw)<a id="scope-midi-device"></a> | **?** | H | ? | ? | File exchange and injected note events do not verify MIDI ports, device timestamps or live capture. |
+
+<a id="area-midi-editing"></a>
+## Piano roll and MIDI editing
+
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **◐** Limited support · **P** Preview · **E** Reference example · **◇** Planned
+
+**DAW / PLG / EXT**　**●** Wired · **T** Test host · **A** Component · **E** Example only · **?** Unknown · **◇** Planned · **—** Not applicable
+
+| Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|---|
+| [Note velocity editing](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python and TypeScript, revision 1. For direct notes in one clip, check selection and prior values, then apply attack velocities 1–127 together. Preserve unchanged score bytes. |
+| [Note splitting](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python and TypeScript, revision 1. Split direct notes in one clip within their original intervals. Keep pitch, enabled state and the first ID. The host assigns later IDs. |
+| [Piano roll note ranges](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | Python reads pitches and original gates for overlapping Core 6 notes. |
+| [Note placement in an empty clip](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | Python stages nonoverlapping notes in one empty enabled melodic clip. |
+| [Control Change (CC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. |
+| [Program Change (PC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | Python reads saved Core events and stages program 0–127 changes. Windows headless save, reopen and Undo replay. |
+| [Pitch bend](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | Python reads saved Core events and stages value14 0–16383 changes. Windows headless save, reopen and Undo replay. |
+| [Channel aftertouch](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. |
+| [Polyphonic aftertouch](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. |
+| [Move, resize and delete notes](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **◇** | ◇ | ◇ | — | Plan scoped changes that account for lyrics, per-note expression and Take references. |
+| [MIDI value proposals from Tools and plug-ins](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | In-process host and fixture Tool negotiate a draft operation over the shared proposal envelope. Independent hosts and native adapters require verification. |
 
 <a id="area-notation"></a>
 ## Notation and editing
@@ -301,8 +322,6 @@ Editing Profile r1 lets a Tool propose changes to selected project data. The Cor
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
-| [Note velocity editing](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python and TypeScript, revision 1. For direct notes in one clip, check selection and prior values, then apply attack velocities 1–127 together. Preserve unchanged score bytes. |
-| [Note splitting](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python and TypeScript, revision 1. Split direct notes in one clip within their original intervals. Keep pitch, enabled state and the first ID. The host assigns later IDs. |
 | [Scale additions](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python and TypeScript, revision 1. Read intersecting chords and scales in saved order. Add non-overlapping scales with fresh IDs inside one range. Studio receives additions only. |
 | [Apply, save and undo score changes](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | JavaScript and Python hosts validate proposals, save and reopen Core or a score-only OSTFP, then restore the original bytes on undo. |
 | [MIDI audition and take adoption](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | The optional revision 1 example separates a MIDI audition request from adding and adopting a Core take. |

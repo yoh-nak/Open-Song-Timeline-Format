@@ -13,9 +13,9 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **26** · ◐ Soporte limitado **5** · P Vista previa **18** · △ Experimental **28** · E Ejemplo de referencia **25**
+**Implementación**  ◎ Contrato estable **26** · ◐ Soporte limitado **7** · P Vista previa **23** · △ Experimental **28** · E Ejemplo de referencia **26**
 
-**Planes y carencias**  ◇ Previsto **2** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
+**Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback) / [Mover, redimensionar y eliminar notas](#scope-piano-roll-general-edit)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
 **Pruebas y garantías**  ? Sin verificar **12** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
@@ -24,7 +24,7 @@ Cada fila evalúa un alcance. Una función estable puede tener extensiones exper
 <a id="integration"></a>
 ## Estado de integración
 
-[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
 - **DAW · ● Conectado (6)**　[Entrada y salida de partituras y proyectos](#scope-score-io) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Anfitrión VST3](#scope-hosts)
 - **DAW · D En desarrollo (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · importación](#scope-musicxml) · [DSP en serie sin conexión](#scope-serial)
@@ -57,7 +57,7 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 | [Transporte y bucles](../reference/python/sessions.md#inspect_score_performance_plan_route) | Parcial | Resuelve repeticiones y saltos guardados. | Reloj, búsqueda y control del bucle |
 | [Grabación multipista](../../examples/sdk/effects-host/FEATURES.tsv) | Anfitrión | El ejemplo WASAPI prueba salida. No consta captura multipista. | Entrada, armado, monitorización y escritura |
 | [Grabación MIDI en vivo](../reference/python/score.md#read_core_midi_event_window) | Anfitrión | Lee eventos guardados en Core. Sin captura en vivo verificada. | Puertos, marcas de tiempo y compensación |
-| [Editor de piano](../reference/python/score.md#read_core_note_window) | Parcial | Lee tono e intervalos completos de las notas superpuestas. | Cuadrícula, edición con ratón y escucha |
+| [Editor de piano](maturity.es.md#area-midi-editing) | Parcial | Lee notas y prepara ediciones acotadas de notas y valores en cinco carriles MIDI. | Cuadrícula, edición con ratón y escucha |
 | [Intercambio de archivos MIDI](singing.es.md#midi) | Ejemplo | Ejemplo Python de SMF 1 para voces monofónicas. | Importación polifónica general y asignación de pistas |
 | [Cuantización y swing](notation.es.md#swing-quantize) | Ejemplo | Ejemplo de una voz con intensidad ajustable y límites de cuadrícula. | Selección multipista y preescucha |
 | [Mapas de tempo y compás](conversion.es.md#musicxml-import) | Parcial | Importación estable del tempo inicial de MusicXML 4.0. Los cambios de tempo y compás en SMF se muestran en un ejemplo. | Curvas, sincronización y metrónomo |
@@ -86,7 +86,7 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 
 Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados. Texto con asistencia automática.
 
-[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
 <a id="legend"></a>
 ### Leyenda
@@ -153,6 +153,27 @@ Los símbolos enlazados llevan a las pruebas.
 | [Verificación de PCM](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **◎** | A | ? | — | TypeScript, JavaScript y Python verifican el informe guardado, la identidad íntegra de los recursos y su origen dentro o fuera del paquete. |
 | [Auditoría PCM y calidad perceptiva](../SCOPE.json)<a id="scope-pcm-quality"></a> | **—** | — | — | — | La comprobación de pruebas guardadas no califica el sonido ni recalcula PCM. |
 | [Entrada MIDI externa](maturity.es.md#daw)<a id="scope-midi-device"></a> | **?** | H | ? | ? | Los archivos y eventos simulados no acreditan puertos físicos, marcas de tiempo ni captura en vivo. |
+
+<a id="area-midi-editing"></a>
+## Piano roll y edición MIDI
+
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **◐** Soporte limitado · **P** Vista previa · **E** Ejemplo de referencia · **◇** Previsto
+
+**DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **◇** Previsto · **—** No aplica
+
+| Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|---|
+| [Edición de velocidad de notas](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x, Python y TypeScript, revisión 1. Para notas directas de un clip, valida selección y valores previos, aplica velocidades de ataque de 1 a 127 en bloque y conserva los demás bytes del score. |
+| [División de notas](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x, Python y TypeScript, revisión 1. Divide notas directas de un clip dentro de su intervalo. Conserva altura, activación e ID inicial. El anfitrión asigna los demás ID. |
+| [Intervalos de notas en piano roll](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | Python lee alturas y duraciones originales de las notas Core 6 que se solapan. |
+| [Inserción de notas en un clip vacío](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | Python prepara notas sin solapamiento en un clip melódico vacío y activo. |
+| [Cambio de control (CC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. |
+| [Cambio de programa (PC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | Python lee eventos Core guardados y prepara cambios de program 0–127. Prueba sin interfaz en Windows. |
+| [Inflexión de tono](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | Python lee eventos Core guardados y prepara cambios de value14 0–16383. Prueba sin interfaz en Windows. |
+| [Presión de canal](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. |
+| [Presión polifónica](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. |
+| [Mover, redimensionar y eliminar notas](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **◇** | ◇ | ◇ | — | Plan para editar respetando letra, expresión por nota y referencias a tomas. |
+| [Propuestas MIDI desde Tools y complementos](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | El anfitrión y una Tool de prueba negocian la operación con el sobre común. Faltan pruebas con anfitriones independientes y adaptadores nativos. |
 
 <a id="area-notation"></a>
 ## Notación y edición
@@ -301,8 +322,6 @@ Editing Profile r1 permite proponer cambios en datos seleccionados del proyecto.
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
-| [Edición de velocidad de notas](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x, Python y TypeScript, revisión 1. Para notas directas de un clip, valida selección y valores previos, aplica velocidades de ataque de 1 a 127 en bloque y conserva los demás bytes del score. |
-| [División de notas](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x, Python y TypeScript, revisión 1. Divide notas directas de un clip dentro de su intervalo. Conserva altura, activación e ID inicial. El anfitrión asigna los demás ID. |
 | [Adición de escalas](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x, Python y TypeScript, revisión 1. Lee acordes y escalas en orden guardado y añade escalas con ID nuevos sin solapamientos dentro del rango. Studio recibe propuestas de adición. |
 | [Aplicación, guardado y deshacer](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Los anfitriones JavaScript y Python validan, guardan y reabren Core u OSTFP con solo la partitura. Deshacer restaura los bytes originales. |
 | [Escucha MIDI y selección de toma](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | El ejemplo opcional de revisión 1 separa la escucha MIDI de la adición y selección de una toma en Core. |

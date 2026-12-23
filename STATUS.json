@@ -28502,5 +28502,14 @@
     "next": "Retain the pinned producer, C header client and cross-toolchain replay as ABI regression coverage. Use the separate Package C ABI for OSTFP.",
     "sourceCommit": "7e7dfd25daec2ae081660050fa3492f8fd4cc286",
     "workflow": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51249918900"
+  },
+  "headlessCoreMidiValueStaging": {
+    "branch": "develop",
+    "sdkBaseline": "1.1.27",
+    "maturity": "preview",
+    "source": "sdk/python/src/ostf_sdk/_core_midi_edit.py; examples/sdk/tools-editing/check_headless_midi_edit.py",
+    "verified": "On Windows x64: five MIDI value fields staged, saved and reopened, then restored byte-for-byte by host Undo; 13 refusal cases and in-process Tool negotiation, 50 existing MIDI-reader cases, 10 catalog tests and the API index check passed.",
+    "limits": "Standalone Core 6.0.0, one reviewed clip range, existing MIDI values only; Python. Tool wire, OSTFP persistence, TypeScript parity and native/live host integration remain separate.",
+    "next": "Add TypeScript MIDI-value candidate parity and a negotiated Tools operation. Compare two independent hosts across commit, reload and Undo."
   }
 }

@@ -1827,7 +1827,7 @@
     ]
   },
   "tool-velocity": {
-    "area": "score-tools",
+    "area": "midi-editing",
     "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
     "en": [
@@ -1848,7 +1848,7 @@
     ]
   },
   "tool-split": {
-    "area": "score-tools",
+    "area": "midi-editing",
     "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison",
     "en": [
@@ -2685,6 +2685,195 @@
     "zh": [
       "独立启动协作宿主与发送端",
       "Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。"
+    ]
+  },
+  "piano-roll-note-read": {
+    "area": "midi-editing",
+    "level": "scoped",
+    "target": "../reference/python/score.md#read_core_note_window",
+    "en": [
+      "Piano roll note ranges",
+      "Python reads pitches and original gates for overlapping Core 6 notes."
+    ],
+    "ja": [
+      "ピアノロール・ノート範囲参照",
+      "Pythonで範囲に重なるCore 6ノートの音高と元の発音区間を参照します。"
+    ],
+    "es": [
+      "Intervalos de notas en piano roll",
+      "Python lee alturas y duraciones originales de las notas Core 6 que se solapan."
+    ],
+    "zh": [
+      "钢琴卷帘音符区间",
+      "Python 读取区间内重叠 Core 6 音符的音高与原始起止位置。"
+    ]
+  },
+  "piano-roll-note-place": {
+    "area": "midi-editing",
+    "level": "scoped",
+    "target": "../reference/python/score.md#stage_core_note_placements",
+    "en": [
+      "Note placement in an empty clip",
+      "Python stages nonoverlapping notes in one empty enabled melodic clip."
+    ],
+    "ja": [
+      "空のクリップへのノート入力",
+      "Pythonで空の有効なメロディークリップ1つに重ならないノートを入力できます。"
+    ],
+    "es": [
+      "Inserción de notas en un clip vacío",
+      "Python prepara notas sin solapamiento en un clip melódico vacío y activo."
+    ],
+    "zh": [
+      "在空片段中输入音符",
+      "Python 可在单个启用的空旋律片段中预备互不重叠的音符。"
+    ]
+  },
+  "midi-edit-cc": {
+    "area": "midi-editing",
+    "level": "preview",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Control Change (CC)",
+      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay."
+    ],
+    "ja": [
+      "コントロールチェンジ（CC）",
+      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+    ],
+    "es": [
+      "Cambio de control (CC)",
+      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows."
+    ],
+    "zh": [
+      "控制变更（CC）",
+      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+    ]
+  },
+  "midi-edit-pc": {
+    "area": "midi-editing",
+    "level": "preview",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Program Change (PC)",
+      "Python reads saved Core events and stages program 0–127 changes. Windows headless save, reopen and Undo replay."
+    ],
+    "ja": [
+      "プログラムチェンジ（PC）",
+      "PythonでCoreの保存済みイベントを参照し、program 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+    ],
+    "es": [
+      "Cambio de programa (PC)",
+      "Python lee eventos Core guardados y prepara cambios de program 0–127. Prueba sin interfaz en Windows."
+    ],
+    "zh": [
+      "音色变更（PC）",
+      "Python 读取已存 Core 事件并预备 program 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+    ]
+  },
+  "midi-edit-bend": {
+    "area": "midi-editing",
+    "level": "preview",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Pitch bend",
+      "Python reads saved Core events and stages value14 0–16383 changes. Windows headless save, reopen and Undo replay."
+    ],
+    "ja": [
+      "ピッチベンド",
+      "PythonでCoreの保存済みイベントを参照し、value14 0–16383 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+    ],
+    "es": [
+      "Inflexión de tono",
+      "Python lee eventos Core guardados y prepara cambios de value14 0–16383. Prueba sin interfaz en Windows."
+    ],
+    "zh": [
+      "弯音",
+      "Python 读取已存 Core 事件并预备 value14 0–16383 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+    ]
+  },
+  "midi-edit-channel-pressure": {
+    "area": "midi-editing",
+    "level": "preview",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Channel aftertouch",
+      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay."
+    ],
+    "ja": [
+      "チャンネルアフタータッチ",
+      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+    ],
+    "es": [
+      "Presión de canal",
+      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows."
+    ],
+    "zh": [
+      "通道触后",
+      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+    ]
+  },
+  "midi-edit-poly-pressure": {
+    "area": "midi-editing",
+    "level": "preview",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Polyphonic aftertouch",
+      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay."
+    ],
+    "ja": [
+      "ポリフォニックアフタータッチ",
+      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+    ],
+    "es": [
+      "Presión polifónica",
+      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows."
+    ],
+    "zh": [
+      "复音触后",
+      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+    ]
+  },
+  "piano-roll-general-edit": {
+    "area": "midi-editing",
+    "level": "planned",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Move, resize and delete notes",
+      "Plan scoped changes that account for lyrics, per-note expression and Take references."
+    ],
+    "ja": [
+      "ノートの移動・長さ変更・削除",
+      "歌詞・ノート単位の表現・Takeの参照を検査できる汎用編集を計画します。"
+    ],
+    "es": [
+      "Mover, redimensionar y eliminar notas",
+      "Plan para editar respetando letra, expresión por nota y referencias a tomas."
+    ],
+    "zh": [
+      "移动、调整长度和删除音符",
+      "规划可核对歌词、逐音符表情和录音版本引用的编辑。"
+    ]
+  },
+  "midi-tool-value-transport": {
+    "area": "midi-editing",
+    "level": "example",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "MIDI value proposals from Tools and plug-ins",
+      "In-process host and fixture Tool negotiate a draft operation over the shared proposal envelope. Independent hosts and native adapters require verification."
+    ],
+    "ja": [
+      "Tools・プラグインからのMIDI値編集提案",
+      "同一プロセス内のホストと試験用Toolが、共通エンベロープで草案の操作を交渉。独立ホストとネイティブ接続の試験が残ります。"
+    ],
+    "es": [
+      "Propuestas MIDI desde Tools y complementos",
+      "El anfitrión y una Tool de prueba negocian la operación con el sobre común. Faltan pruebas con anfitriones independientes y adaptadores nativos."
+    ],
+    "zh": [
+      "Tools 与插件提出 MIDI 值编辑",
+      "同一进程内的宿主和测试 Tool 通过通用提案信封协商草案操作。独立宿主及原生适配器仍需验证。"
     ]
   }
 }
