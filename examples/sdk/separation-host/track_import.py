@@ -12,7 +12,7 @@ import sys
 import tempfile
 import wave
 
-from wav_host import digest, pitch_args, revision
+from wav_host import digest, pitch_args, revision, uninterrupted
 
 METHODS = {
     ("harmonic-percussive", "hpss", "2"): ("harmonic", "percussive"),
@@ -95,15 +95,17 @@ class Timeline:
     def cancel(self):
         self._ticket = None
 
-    def commit(self, pending):
+    def commit(self, pending, *, checkpoint=uninterrupted):
         request = pending.request
         require(self._ticket is request.ticket and pending.ready, "Stale or consumed request")
         paths = (self.source,) if self.guide_path is None else (self.source, self.guide_path)
         require(paths == request.paths and self.origin == request.origin and
                 tuple(revision(p) for p in paths) == request.versions, "Selection changed")
-        require(digest(self.source) == pending.source_hash and
-                (self.guide_path is None or digest(self.guide_path) == pending.guide_hash),
+        require(digest(self.source, checkpoint=checkpoint) == pending.source_hash and
+                (self.guide_path is None or
+                 digest(self.guide_path, checkpoint=checkpoint) == pending.guide_hash),
                 "Source or guide changed")
+        checkpoint()
         old = self._storage
         self._storage = pending.take()
         self.snapshot = pending.snapshot
@@ -144,11 +146,11 @@ class Pending:
         self.files.close()
 
 
-def prepare(request, folder):
+def prepare(request, folder, *, checkpoint=uninterrupted):
     """Worker step. Copy verified audio into private, seekable temporary files."""
     pending = Pending(request)
     try:
-        pending.tracks, pending.snapshot = verify(request, folder, pending.files)
+        pending.tracks, pending.snapshot = verify(request, folder, pending.files, checkpoint=checkpoint)
         pending.source_hash = pending.snapshot.source_hash
         pending.guide_hash = pending.snapshot.guide_hash
         pending.ready = True
@@ -167,7 +169,8 @@ class Snapshot:
     guide_hash: str | None
 
 
-def verify(request, folder, files):
+def verify(request, folder, files, *, checkpoint=uninterrupted):
+    checkpoint()
     source = request.paths[0]
     guide = guide_hash = raw = None
     if len(request.paths) == 2:
@@ -197,7 +200,8 @@ def verify(request, folder, files):
     tracks = []
     with ExitStack() as readers:
         snapshot = files.enter_context(tempfile.TemporaryFile())
-        require(digest(source, snapshot) == meta.get("input_sha256"), "Wrong source")
+        require(digest(source, snapshot, checkpoint=checkpoint) == meta.get("input_sha256"),
+                "Wrong source")
         snapshot.seek(0)
         original = readers.enter_context(wave.open(snapshot, "rb"))
         channels, width, rate, frames = original.getparams()[:4]
@@ -209,6 +213,7 @@ def verify(request, folder, files):
             require(8000 <= rate <= 192000, "Unsupported guide clock")
             end = 0
             for span in pitch_args(guide, frames):
+                checkpoint()
                 require(span.start_frame >= end and span.frames >= math.ceil(6 * (rate / span.frequency_hz)),
                         "Invalid pitch span range")
                 end = span.start_frame + span.frames
@@ -225,7 +230,8 @@ def verify(request, folder, files):
             path = folder / name
             require(path.is_file() and not path.is_symlink(), "Invalid track file")
             copy = files.enter_context(tempfile.TemporaryFile())
-            require(digest(path, copy) == item.get("sha256"), "Track digest mismatch")
+            require(digest(path, copy, checkpoint=checkpoint) == item.get("sha256"),
+                    "Track digest mismatch")
             copy.seek(0)
             reader = readers.enter_context(wave.open(copy, "rb"))
             require(reader.getparams()[:4] == (channels, 2, rate, frames), "Track clock mismatch")
@@ -234,6 +240,7 @@ def verify(request, folder, files):
         # A shared gain and two rounded PCM16 values allow one quantization step.
         peak = 0
         for start in range(0, frames, 8192):
+            checkpoint()
             n = min(8192, frames-start)
             dry, a, b = (samples(r, n) for r in (original, *audio))
             peak = max(peak, max(map(abs, a)), max(map(abs, b)))

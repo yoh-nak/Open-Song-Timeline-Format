@@ -741,7 +741,7 @@ save a new set after adding audio. Up to eight outstanding jobs, one per new pat
 Call finish until published, stale or cancelled. Any real edit, including undo,
 increments revision and invalidates earlier work. Errors propagate from finish.
 Consumed tickets raise KeyError. close cancels, waits and discards unpublished files.
-Cancellation is cooperative and can wait for input verification. Use offline only.
+Cancellation is cooperative, including during [input verification](#prepare-cancel). Use offline only.
 
 **日本語** — 作成した編集スレッドからタイマーなどで finish を呼びます。上の例は端末用です。
 ワーカー1本が依頼ごとに保存済みセットを開き、依頼時の配置と音量・ミュートを反映します。
@@ -750,21 +750,21 @@ Cancellation is cooperative and can wait for input verification. Use offline onl
 published（確定）、stale（編集で失効）、cancelled（中断）で終了します。
 Undoを含む変更で revision が進みます。処理エラーは finish で伝わり、使用済みの依頼は
 KeyError になります。close は中断を要求し、終了を待って未確定の出力を破棄します。
-入力検証中は中断まで待つ場合があります。オフライン専用です。
+[入力検証中の中断](#prepare-cancel)にも対応します。オフライン専用です。
 
 **Español** — Consulte finish con un temporizador en el hilo creador. Un trabajador abre
 el conjunto guardado y aplica las posiciones y niveles capturados. Conserve los clips
 en orden y vuelva a guardar tras añadir audio. Hasta ocho trabajos con rutas nuevas
 distintas. pending continúa hasta published, stale o cancelled. Editar o deshacer
 invalida trabajos anteriores. finish propaga errores y reutilizar un ticket da KeyError.
-close cancela, espera y descarta resultados pendientes. La validación puede demorar
-la cancelación. Solo sin conexión.
+close cancela, espera y descarta resultados pendientes. Se puede cancelar durante
+la [verificación](#prepare-cancel). Solo sin conexión.
 
 **简体中文** — 在创建队列的编辑线程上定时调用 finish。单个工作线程重新打开保存的集合并应用提交时的
 位置和混音设置。保持片段与顺序不变，添加音频后重新保存并新建队列。最多八个任务，各用不同的新路径。
 pending 时继续查询，直到 published、stale 或 cancelled。编辑或撤销会使旧任务失效。
 finish 传递错误，重复使用已消费的任务会触发 KeyError。close 请求取消、等待并丢弃未发布的输出。
-验证输入时取消可能延迟。仅供离线使用。
+[验证输入时](#prepare-cancel)也可取消。仅供离线使用。
 
 <a id="status"></a>
 ## separation-host/12 · Job status / 処理状況 / Estado del trabajo / 任务状态
@@ -815,6 +815,47 @@ Después de consumir el trabajo, status lanza KeyError.
 status 返回不可变快照，不消耗任务。帧数包括所选区间内的静音，轮询可能跳过部分块。
 达到总帧数或 ready 时仍未发布 WAV。stale 独立表示编辑导致的失效。finish 再次检查，
 遇到文件冲突等情况会抛出异常。任务被消费后再查询会触发 KeyError。
+
+<a id="prepare-cancel"></a>
+## separation-host/13 · Cancel preparation / 準備中の中断 / Cancelar la preparación / 取消准备
+
+[mix_queue.py](mix_queue.py) · [check_prepare_cancel.py](check_prepare_cancel.py) · [Status](#status)
+
+```python
+def stop_export(queue, job):
+    queue.cancel(job)
+    return queue.finish(job)
+```
+
+```text
+preparing → cancelling → cancelled → finish → cancelled
+              0 staged frames                 no WAV
+```
+
+`python check_prepare_cancel.py LIBRARY`
+
+**English** — Use the existing cancel call on the editor thread. If finish returns pending,
+poll again with the [status example](#status). Verification checks the stop request between
+64 KiB digest blocks and 8192-frame reconstruction blocks. It releases previously opened
+pairs and partial snapshots. A pending file read or JSON parse can still delay cancellation.
+This does not guarantee a maximum response time. No change to the saved set or ABI.
+
+**日本語** — 編集スレッドで従来の cancel を呼びます。finish が pending を返したら
+[状態照会の例](#status)で確認を続けます。音源のコピーとハッシュ照合は64 KiBごと、
+再合成の検証は8,192フレームごとに停止要求を確認します。中断時は検証済みの組も含め、
+ワーカーが作った一時ファイルを解放します。実行中の読み取りやJSON解析の終了を待つ場合があり、
+応答時間の上限は保証しません。保存形式とABIは従来どおりです。
+
+**Español** — Llame a cancel desde el editor. Si finish devuelve pending, siga
+[consultando](#status). Se comprueba la cancelación entre bloques de 64 KiB al verificar
+los archivos y de 8192 fotogramas al comparar la reconstrucción. Se liberan los archivos
+temporales de todos los pares. Una lectura o el análisis de JSON pueden retrasar la
+cancelación sin plazo garantizado. No cambia el formato ni la ABI.
+
+**简体中文** — 在编辑线程调用 cancel。如果 finish 返回 pending，请继续[查询](#status)。
+文件复制和哈希校验每 64 KiB 检查一次，重建验证每 8192 帧检查一次。取消时释放工作线程
+创建的临时文件，包括已验证的音轨组。正在执行的读取或 JSON 解析可能延迟取消，
+不保证响应时间上限。保存格式和 ABI 不变。
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
