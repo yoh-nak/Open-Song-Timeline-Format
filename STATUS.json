@@ -28260,10 +28260,14 @@
   },
   "rustScoreCrossRevisionAbi": {
     "branch": "develop",
-    "status": "windows-local-cross-revision-verified",
+    "status": "cross-revision-hosted-verified",
     "baseline": "11bd67873dc2fbc58b01d54c3776bc4e1b19049c",
     "verification": "Windows x64 with Rust 1.85.1/1.86.0. Fixed prior executable used both current DLL builds without changing its bytes. Current 1.86.0 executable loaded the prior 1.85.1 DLL. UTF-8 title, bounds and refusal checks passed.",
     "limits": "Standalone Core title through C ABI 1. No native Rust ABI guarantee.",
-    "next": "Check the hosted Windows, Linux and macOS matrix."
+    "next": "Use this matrix as the compatibility regression for future Score ABI 1 reader changes.",
+    "verifiedCommit": "1c8ce3cae5565017997315b749b27307c20c3cc8",
+    "hostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51233668367",
+    "hostedPlatforms": "Windows x64, Linux x64, macOS arm64",
+    "macJob": "success"
   }
 }

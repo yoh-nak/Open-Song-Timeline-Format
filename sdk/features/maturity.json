@@ -152,19 +152,19 @@
     "target": "../rust/score-c-abi/README.md",
     "en": [
       "Rust-built library · replaceable Score reader",
-      "The replay pairs fixed revision and current clients with Score C ABI libraries. Windows x64 passed the cross-revision test."
+      "A fixed prior client and current builds passed the Score C ABI replay on Windows x64, Linux x64 and macOS arm64."
     ],
     "ja": [
       "Rust製ライブラリ・差し替え可能なスコア読込",
-      "固定した旧版と現行版を、スコア読込のC ABIで相互に照合します。Windows x64で版をまたぐ交換試験に合格しました。"
+      "Windows x64・Linux x64・macOS arm64で、固定した旧版と現行版のスコア読込をC ABI経由で相互検証しました。"
     ],
     "es": [
       "Biblioteca Rust · lector de partitura intercambiable",
-      "La prueba combina clientes de una revisión fija y de la actual con bibliotecas de la ABI C. Windows x64 pasó esta prueba."
+      "El cliente de la revisión fija y las bibliotecas actuales se verificaron mediante la ABI de C en Windows x64, Linux x64, macOS arm64."
     ],
     "zh": [
       "Rust 库 · 可替换的乐曲读取器",
-      "通过乐曲读取 C ABI 交叉验证固定旧版与当前版本。Windows x64 已通过跨修订版测试。"
+      "在 Windows x64, Linux x64, macOS arm64 上已通过 C ABI 验证固定旧版与当前乐曲读取库。"
     ]
   },
   "lite": {
