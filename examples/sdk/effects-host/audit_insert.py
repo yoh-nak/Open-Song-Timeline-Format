@@ -12,7 +12,7 @@ def inspect(units):
     for ir in units:
         for name, body in re.findall(r"^define [^@\n]*@([^(]+)\([^\n]*\{(.*?)^\}", ir, re.M | re.S):
             bodies.setdefault(name, set()).add(body)
-    pending = ["duck_display_publish", "duck_display_take", "duck_read_meter", "duck_save_settings", "duck_process_interleaved", "duck_process", "duck_set_mix", "ping_set_bypass", "ping_get_settings", "ping_process", "ping_process_planar", "ping_process_planar_packet", "ping_process_packet"]
+    pending = ["duck_display_begin_segment", "duck_display_publish", "duck_display_take", "duck_read_meter", "duck_save_settings", "duck_process_interleaved", "duck_process", "duck_set_mix", "ping_set_bypass", "ping_get_settings", "ping_process", "ping_process_planar", "ping_process_planar_packet", "ping_process_packet"]
     visited = set()
     while pending:
         name = pending.pop()
@@ -65,7 +65,7 @@ def main(sdk):
         except ValueError:
             continue
         raise ValueError(f"Missed injected call {call}")
-    print("Six processing paths and seven controls direct-call audit passed", len(visited), "definitions, 3 negative controls")
+    print("Six processing paths and eight controls direct-call audit passed", len(visited), "definitions, 3 negative controls")
 
 
 if __name__ == "__main__":

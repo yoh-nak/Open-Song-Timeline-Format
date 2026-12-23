@@ -353,7 +353,12 @@ struct DisplayTest {
         size_t offset=0;
         uint64_t longest=0, frames=0;
         for (const auto& w:windows) {
-            CHECK(w.blocks && w.blocks<=calls-offset);
+            CHECK(w.segment==1);
+            if (!w.blocks) {
+                CHECK(!offset && !w.frames && w.minimum_gain==1 && w.final_gain==1);
+                continue;
+            }
+            CHECK(w.blocks<=calls-offset);
             longest=std::max(longest,w.blocks);
             uint64_t n=0;
             float minimum=1, in[2]={}, out[2]={};
@@ -452,7 +457,10 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
         HR(sink->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT));
         unsigned calls=0,lo=capacity,hi=0,over=0,empty=0,late=0;
         double peak=0,service=0;
-        if (display) ui.start();
+        if (display) {
+            ui.start();
+            duck_display_begin_segment(ui.bridge.get());
+        }
         AudioTask task(mmcss);
         HR(client->Start());
         auto previous=Clock::now();

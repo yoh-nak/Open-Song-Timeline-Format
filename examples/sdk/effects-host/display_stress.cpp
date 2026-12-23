@@ -24,6 +24,7 @@ int main() {
                 while (consumed.load()<i && std::chrono::steady_clock::now()<deadline)
                     std::this_thread::yield();
                 if (consumed.load()!=i) break;
+                duck_display_begin_segment(d);
             }
         }
         done.store(true);
@@ -38,6 +39,12 @@ int main() {
             std::this_thread::yield();
             continue;
         }
+        if (!w.blocks) {
+            valid=valid && seen%16384==0 && w.segment==seen/16384 && !w.frames &&
+                w.minimum_gain==1 && w.final_gain==1 && !w.input_peak[0] && !w.output_peak[1];
+            continue;
+        }
+        valid=valid && w.segment==seen/16384;
         const float first=float(seen+1), reverse=float(total-seen);
         seen+=unsigned(w.blocks);
         valid=valid && w.blocks && w.blocks==w.frames && seen<=total &&
