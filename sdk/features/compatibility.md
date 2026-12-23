@@ -5,7 +5,7 @@
 [← SDK feature reference](README.md) · Machine-assisted text.
 
 <a id="capabilities"></a>
-**[Maturity by feature](maturity.md)**
+**[Maturity by feature](maturity.md) · [Integration readiness](maturity.md#integration)**
 
 <a id="dsp"></a>
 ## DSP and effects catalog

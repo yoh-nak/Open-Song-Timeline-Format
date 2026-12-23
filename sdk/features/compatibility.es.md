@@ -5,7 +5,7 @@
 [← Catálogo de funciones y compatibilidad del SDK](README.es.md) · Texto con asistencia automática.
 
 <a id="capabilities"></a>
-**[Madurez por función](maturity.es.md)**
+**[Madurez por función](maturity.es.md) · [Estado de integración](maturity.es.md#integration)**
 
 <a id="dsp"></a>
 ## Catálogo de DSP y efectos

@@ -5,7 +5,7 @@
 [← SDK 功能目录与支持情况](README.zh.md) · 本文使用机器辅助编写。
 
 <a id="capabilities"></a>
-**[各功能的成熟度](maturity.zh.md)**
+**[各功能的成熟度](maturity.zh.md) · [各目标集成情况](maturity.zh.md#integration)**
 
 <a id="dsp"></a>
 ## DSP 与效果目录

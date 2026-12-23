@@ -109,7 +109,7 @@ def render(records, lang):
     maturity = f"[{GUIDE[lang][0]}]({filename(MATURITY_PAGE)})"
     yield edition(MATURITY_PAGE, lang), maturity_section(lang, home, ref, note)
     index = top(INDEX, title)
-    index += [f"[API](../reference/{filename(INDEX)}) · [C ABI](../abi/{filename(INDEX)}) · [SDK](../README.md) · {maturity} · [{ref}]({filename(REFERENCE)})", "",
+    index += [f"[API](../reference/{filename(INDEX)}) · [C ABI](../abi/{filename(INDEX)}) · [SDK](../README.md) · {maturity} · [{CONNECTION_TITLE[i]}]({filename(MATURITY_PAGE)}#integration) · [{ref}]({filename(REFERENCE)})", "",
               label("Select an operation for its purpose, current support and evidence. Some examples require a separate build.",
                     "操作名を選ぶと、機能の説明、現在の対応状況、確認に使った資料を読めます。実行例には別途ビルドが必要なものがあります。",
                     "Elige una operación para ver su uso, soporte actual y pruebas. Algunos ejemplos requieren compilación aparte.",
@@ -304,27 +304,139 @@ def daw_section(lang, features):
         entries.append(f"| [{name}]({target}) | {COVERAGE[kind][i]} | {sdk} | {host} |")
     total = (f"{len(rows)} tasks", f"全{len(rows)}項目", f"{len(rows)} funciones", f"共 {len(rows)} 项")[i]
     summary = f"**{total}** · " + " · ".join(f"{COVERAGE[k][i]} **{n}**" for k, n in counts.items())
-    return [f"[{title}](#daw) · [{detail}](#details)", "", *status_overview(features, lang),
+    return [f"[{CONNECTION_TITLE[i]}](#integration) · [{title}](#daw) · [{detail}](#details)", "",
+            *status_overview(features, lang),
             anchor("daw"), "## " + title, "", summary, "", scope, "", guide, "", note, "",
             f"| {header} |", "|---|---|---|---|", *entries, "",
             anchor("details"), "## " + detail, ""]
 
 
+INTEGRATION = ROOT / BASE / "integration.json"
+DESTINATIONS = (
+    ("DAW", "DAW", "DAW", "DAW"),
+    ("Plug-in", "プラグイン", "Complemento", "插件"),
+    ("External device", "外部デバイス", "Dispositivo externo", "外部设备"),
+)
+# The three columns evaluate the same scope independently. Only an explicit
+# route can claim a connection. SDK maturity never implies host evidence.
+READINESS = {
+    "tested": ("Tested", "実測", "Probado", "实测"),
+    "connected": ("Wired", "接続", "Conectado", "已接入"),
+    "dev": ("Dev build", "開発版", "En desarrollo", "开发版"),
+    "probe": ("Test host", "試験ホスト", "Host de prueba", "测试宿主"),
+    "output": ("OS output", "OS出力", "Salida SO", "系统输出"),
+    "api": ("Component", "部品あり", "Componente", "已有组件"),
+    "sample": ("Example only", "例のみ", "Solo ejemplo", "仅示例"),
+    "file": ("File only", "ファイル", "Archivo", "文件交换"),
+    "host": ("Host work", "要実装", "Por integrar", "需实现"),
+    "unknown": ("Unknown", "未確認", "Sin verificar", "未确认"),
+    "pending": ("Planned", "計画中", "Previsto", "规划中"),
+    "blocked": ("Unavailable", "非対応", "No disponible", "不支持"),
+    "na": ("—", "—", "—", "—"),
+}
+ADOPTION = "../../docs/SDK_ADOPTION.md#"
+STUDIO = "../../docs/STUDIO_INTEGRATION{lang}.md#"
+# target column, evidence class, trace or contract
+ROUTES = {
+    "studio-open": (0, "connected", STUDIO + "ostfp"),
+    "studio-tools": (0, "connected", STUDIO + "tools"),
+    "dev-lite": (0, "dev", STUDIO + "score"),
+    "dev-xml": (0, "dev", STUDIO + "musicxml"),
+    "dev-serial": (0, "dev", STUDIO + "dsp"),
+    "gain-daw": (0, "tested", ADOPTION + "replay-the-saved-gain-steps-in-a-clap-callback"),
+    "vst-daw": (0, "tested", ADOPTION + "translate-vst3-events-to-portable-dsp-voices"),
+    "side-daw": (0, "tested", ADOPTION + "measure-the-projected-clap-route-in-two-daws"),
+    "vst-voice": (1, "tested", ADOPTION + "translate-vst3-events-to-portable-dsp-voices"),
+    "gain-plugin": (1, "tested", ADOPTION + "replay-the-saved-gain-steps-in-a-clap-callback"),
+    "side-plugin": (1, "tested", ADOPTION + "measure-the-projected-clap-route-in-two-daws"),
+    "synth": (1, "probe", "../instrument-dsp/FEATURES.tsv"),
+    "tools": (1, "probe", "compatibility{lang}.md#hosts"),
+    "keys-output": (2, "output", "effects{lang}.md#keys"),
+    "effects-output": (2, "output", "../../examples/sdk/effects-host/FEATURES.tsv"),
+}
+BASE_STATES = {"api", "sample", "file", "host", "unknown", "pending", "blocked", "na"}
+CONNECTION_TITLE = ("Integration readiness", "接続先別の結合状況", "Estado de integración", "各目标集成情况")
+CONNECTION_GUIDE = {
+    "ja": (
+        "下の機能別表で接続先を横に比較できます。リンクは根拠です。判定は記録のある処理と環境に限ります。",
+        "**実測**は実際のDAWで処理を確認。**接続**は公開アプリのコード、**開発版**は開発版のソースや試験記録で接続を確認。**試験ホスト**はプラグインの読込や処理を参照環境で確認した段階です。",
+        "**OS出力**はWindowsのWASAPI経路での測定です。無音試験を含みます。外部機器の型番別動作、マイク入力、MIDI実機接続、処理期限は別途確認が必要です。",
+        "**部品あり**は組み込める処理、**例のみ**は試作の出発点、**ファイル**はデータ交換までです。**要実装**はホストの担当、**未確認**は根拠不足、**非対応**は現行経路なし、**—** はその接続を評価する対象外です。",
+        "実測例は正弦波音源のVST3、ゲイン・フィルターのCLAP、コンプレッサーのサイドチェインです。プラグイン欄にはホスト側からの利用も含みます。全形式・全設定の保証はありません。"),
+    "en": (
+        "Compare targets in each feature row. Links identify evidence for the specific path and environment.",
+        "**Tested** means processing in a real DAW. **Wired** identifies an integration in public application code. **Dev build** uses development code or test records. **Test host** covers plug-in loading or processing in a reference host.",
+        "**OS output** covers Windows WASAPI measurements, including muted tests. Device models, microphone input, physical MIDI and deadlines require separate checks.",
+        "**Component** needs integration. **Example only** is a starting point. **File only** covers exchange. **Host work** needs host implementation. **Unknown** lacks evidence. **Unavailable** has no current path. **—** means inapplicable.",
+        "Tests cover VST3 sine voices, CLAP gain and filters, and compressor sidechains. The plug-in column includes hosting. Results apply only to the recorded configurations."),
+    "es": (
+        "Compara los destinos en cada fila. Los enlaces documentan la ruta y el entorno concretos.",
+        "**Probado** indica procesamiento en una DAW real. **Conectado** identifica código público integrado. **En desarrollo** se limita a una compilación de desarrollo. **Host de prueba** indica carga o ejecución en un anfitrión de referencia.",
+        "**Salida SO** indica mediciones WASAPI en Windows, incluso en silencio. El modelo físico, la entrada de micrófono, MIDI real y los plazos requieren pruebas propias.",
+        "**Componente** requiere integración. **Solo ejemplo** ofrece un punto de partida. **Archivo** cubre intercambio. **Por integrar** corresponde al anfitrión. **Sin verificar** indica falta de pruebas. **No disponible** indica que no hay ruta actual. **—** significa que no aplica.",
+        "Se probaron voces sinusoidales VST3, ganancia y filtros CLAP y compresión con cadena lateral. La columna de complementos incluye el alojamiento. Solo se cubren las configuraciones documentadas."),
+    "zh": (
+        "在下方功能表中横向比较各个目标。链接指向相应路径与环境的依据。",
+        "**实测**表示已在实际 DAW 中运行。**已接入**表示在公开应用代码中确认接入，**开发版**仅限开发构建。**测试宿主**表示已在参考宿主中验证插件加载或处理。",
+        "**系统输出**指 Windows WASAPI 测量，含静音测试。具体外设型号、麦克风输入、实体 MIDI 连接及处理时限需单独验证。",
+        "**已有组件**需要集成，**仅示例**供原型参考，**文件交换**仅传递数据。**需实现**由宿主负责，**未确认**表示证据不足，**不支持**表示当前无可用途径，**—** 表示不适用。",
+        "实测包括 VST3 正弦波音源、CLAP 增益与滤波器、压缩器侧链。插件栏也包括宿主加载插件的情况，仅涵盖所记录的配置。"),
+}
+
+
+def integration_cells(rows, lang, highlights=None):
+    states = json.loads(INTEGRATION.read_text("utf8"), object_pairs_hook=unique)
+    if states.keys() != rows.keys():
+        raise ValueError(f"Missing or extra integration IDs: {sorted(states.keys() ^ rows.keys())}")
+    result = {}
+    i = LANGS.index(lang)
+    for key, codes in states.items():
+        if not isinstance(codes, list) or len(codes) != len(DESTINATIONS):
+            raise ValueError(f"Expected DAW, plug-in and device states for {key}")
+        cells = []
+        for column, code in enumerate(codes):
+            if code in BASE_STATES:
+                cells.append(READINESS[code][i])
+                continue
+            if code not in ROUTES or ROUTES[code][0] != column:
+                raise ValueError(f"Unknown or misplaced integration route: {key}/{code}")
+            _, state, path = ROUTES[code]
+            evidence = path.format(lang="" if lang == "en" else "." + lang)
+            label = READINESS[state][i]
+            cells.append(f"[{label}]({evidence})")
+            if highlights is not None:
+                highlights[column].setdefault(label, []).append(f"[{rows[key][lang][0]}](#scope-{key})")
+        result[key] = " | ".join(cells)
+    return result
+
+
 def maturity_section(lang, home, ref, note):
     rows = json.loads(MATURITY.read_text("utf8"), object_pairs_hook=unique)
     title, header, *guide = GUIDE[lang]
+    highlights = [{} for _ in DESTINATIONS]
+    connections = integration_cells(rows, lang, highlights)
     i = LANGS.index(lang)
     page = edition(MATURITY_PAGE, lang)
+    columns = header.split(" | ")
+    header = " | ".join([*columns[:2], *(dest[i] for dest in DESTINATIONS), columns[2]])
+    jumps = " · ".join(f"[{v[i]}](#area-{k})" for k, v in AREAS.items())
     intro = ("Follow each feature link for evidence. The rating covers only the stated interface and environment.",
              "機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。",
              "Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados.",
              "点击功能名称查看依据。评级仅适用于所列接口和环境。")[i]
     lines = ["# " + title, "", switcher(MATURITY_PAGE, page), "",
              f"[← {home}]({edition(INDEX, lang).name}) · [{ref}]({edition(REFERENCE, lang).name})", "",
-             "<!-- Generated from sdk/features/daw.json and maturity.json. Update the existing feature ID. -->",
+             "<!-- Generated from sdk/features/daw.json, integration.json and maturity.json. Update the existing feature ID. -->",
              anchor("capabilities"), *daw_section(lang, rows), intro + " " + note, "",
-             " · ".join(f"[{v[i]}](#area-{k})" for k, v in AREAS.items()), "",
+             jumps, "",
              *("- " + line for line in guide), ""]
+    # Keep the connection guide above the longer workflow and feature tables.
+    position = lines.index(anchor("daw"))
+    overview = [anchor("integration"), "## " + CONNECTION_TITLE[i], "", jumps, ""]
+    for destination, grouped in zip(DESTINATIONS, highlights):
+        for label, links in grouped.items():
+            overview.append(f"- **{destination[i]} · {label} ({len(links)})**　" + " · ".join(links))
+    lines[position:position] = [*overview, "", *("- " + t for t in CONNECTION_GUIDE[lang]), ""]
     groups = {key: [] for key in AREAS}
     names = set()
     for key, row in rows.items():
@@ -345,12 +457,12 @@ def maturity_section(lang, home, ref, note):
         names.add(name)
         level = LEVELS[row["level"]][LANGS.index(lang)]
         ref = anchor("scope-" + key)
-        groups[row["area"]].append(f"| [{name}]({target}){ref} | **{level}** | {scope} |")
+        groups[row["area"]].append(f"| [{name}]({target}){ref} | **{level}** | {connections[key]} | {scope} |")
     for key, entries in groups.items():
         if not entries:
             raise ValueError(f"Empty maturity area: {key}")
         lines += [anchor("area-" + key), "## " + AREAS[key][i], "",
-                  f"| {header} |", "|---|---|---|", *entries, ""]
+                  f"| {header} |", "|---|---|---|---|---|---|", *entries, ""]
     return "\n".join(lines)
 
 
@@ -371,6 +483,7 @@ def main():
         if not start or not end:
             raise SystemExit(f"Missing maturity section in {path}")
         link = f"[{GUIDE[lang][0]}]({edition(MATURITY_PAGE, lang).name})"
+        link += f" · [{CONNECTION_TITLE[LANGS.index(lang)]}]({edition(MATURITY_PAGE, lang).name}#integration)"
         body = before + start + "\n**" + link + "**\n\n" + end + after
         tables = re.findall(r"(?:^\|.*\|\n)+", body, re.M)
         if len(tables) != 5 or any(len(set(line.count("|") for line in table.splitlines())) != 1 for table in tables):

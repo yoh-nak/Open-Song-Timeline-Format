@@ -29,6 +29,16 @@ Keep each stable row within its compatibility contract. Use adjacent IDs for dis
 Separate documented plans, missing evidence, absent guarantees, host duties and explicit
 exclusions. Missing verification alone does not establish missing implementation.
 
+結合先は integration.json で maturity.json の各IDに DAW・プラグイン・外部機器の順に
+3件を指定する。APIの安定保証と結合実績は別に評価する。実測・接続とする場合は
+tools/build_feature_catalog.py の ROUTES に接続先と試験またはソースへのリンクを登録する。
+OS出力と実機入力、参照ホストと実DAWを分ける。証拠不足は unknown、非該当は na。
+
+In integration.json give each maturity ID three decisions in order (DAW, plug-in, external device).
+Use a destination-specific ROUTES entry with evidence for any observed connection. Keep OS output
+separate from physical input, and reference hosts separate from DAWs. Use unknown for missing
+evidence and na for inapplicable targets. Reassess these decisions independently of API stability.
+
 DAWの対応範囲は daw.json の既存IDで更新する。coverage は作業の提供範囲を表し、
 成熟度とは独立して判定する。evidence には maturity.json のIDか根拠資料への相対リンクを指定する。
 各言語の配列は機能名、SDKの範囲、ホストの役割の順。件数は自動集計する。

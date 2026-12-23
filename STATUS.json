@@ -1661,6 +1661,13 @@
     "checks": "Four localized catalogs regenerated, generator tests and local links checked. Existing examples and recorded results reviewed. No runtime, third-party editor or listening tests repeated.",
     "next": "Update the existing format and voice entries when verified conversion fidelity or supported engine routes change."
   },
+  "sdkIntegrationReadiness": {
+    "branch": "develop",
+    "verifiedSource": "83d573c4162170daf8597cc683dde2f69a776c64",
+    "scope": "sdk/features/integration.json and maturity.json. Separate DAW, plug-in and external device evidence. Reviewed SDK_ADOPTION.md, STUDIO_INTEGRATION, OSTF Synth 0.28.0-rc.6, Keys 0.27.0 and effects host reports. Retained pitch undo evidence in its source record.",
+    "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
+    "next": "Update the matching destination with a linked trace when a host or physical device is tested."
+  },
   "sdkFeatureMaturity": {
     "branch": "develop",
     "verifiedSource": "6e531ac66c8c779f5e079f05f5802f3c5720a19e",
@@ -1785,6 +1792,18 @@
     "evidence": "Same harmony and timeline, bridge leap 8 to 5 semitones in four-bar fixture. Answer score SHA-256 e64091327d164e4e823b8b7150261268010c0838d9603fa31c0a7baf516ce5b9. Node replay, SQLite Apply and Undo verified.",
     "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
     "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
+  },
+  "effectFolderDiscovery": {
+    "branch": "develop",
+    "verifiedCommit": "255b0bf701250379c106f91811bd41837c6230d7",
+    "scope": "Tools revision 1 reference example. examples/sdk/tools-editing/effect_roots.py and check_effect_roots.py. No SDK ABI or package change.",
+    "verified": "Windows x64 VST3 and CLAP fixtures in private local roots. Overlapping roots, removal, changed content refused before worker startup, new scan, matching state, PCM and OSTFP bytes. Synthetic bundle resource changes. Mixed inventory replay and 74 regression tests passed. After integration, 7 catalog tests and 4-language generation passed.",
+    "limits": "Host-selected stable roots and approved worker factories only. No system-wide scan, external DAW folder test or macOS folder result. Previous macOS worker discovery run cancelled.",
+    "checks": [
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51228991750/job/158237369405",
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51228991942"
+    ],
+    "next": "Verify bundle recovery on macOS and interrupted startup. Reproduce via examples/sdk/tools-editing/README.md#effect-roots."
   },
   "savedEffectDiscovery": {
     "branch": "develop",
