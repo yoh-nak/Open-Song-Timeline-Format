@@ -3,22 +3,22 @@
     "evidence": "score-io",
     "en": [
       "Open and save OSTFP",
-      "Read scores and assets and save supported edits.",
+      "Open supported scores and packages, retain original bytes and package a score.",
       "File picker and autosave"
     ],
     "ja": [
       "OSTFPの読込・保存",
-      "スコアと素材を読み、対応する編集結果を保存。",
+      "対応するスコアとプロジェクトを開き、原本を保持してスコアをパッケージ化。",
       "ファイル選択・自動保存"
     ],
     "es": [
       "Abrir y guardar OSTFP",
-      "Lee partituras y recursos y guarda cambios compatibles.",
+      "Abrir partituras y proyectos compatibles, conservar los bytes originales y empaquetar la partitura.",
       "Selector y guardado automático"
     ],
     "zh": [
       "读写 OSTFP",
-      "读取乐谱和素材，保存支持的编辑。",
+      "打开支持的乐谱与工程，保留原始字节并打包乐谱。",
       "文件选择与自动保存"
     ]
   },
@@ -372,22 +372,22 @@
     "evidence": "serial",
     "en": [
       "Serial insert effects",
-      "Stable for offline Portable DSP 1.0.0 mono and stereo chains from reset.",
+      "Compared offline mono and stereo Portable DSP 1.0.0 chains from reset.",
       "Choose the chain and supply buffers"
     ],
     "ja": [
       "直列インサート処理",
-      "Portable DSP 1.0.0の初期状態からのモノ・ステレオ直列処理をオフラインで保証。",
+      "Portable DSP 1.0.0の初期状態からのモノ・ステレオ直列処理をオフラインで照合。",
       "処理順の指定とバッファ供給"
     ],
     "es": [
       "Efectos de inserción en serie",
-      "Garantía para cadenas mono y estéreo sin conexión desde el estado inicial de Portable DSP 1.0.0.",
+      "Se compararon cadenas mono y estéreo sin conexión desde el estado inicial de Portable DSP 1.0.0.",
       "Elegir la cadena y aportar búferes"
     ],
     "zh": [
       "串联插入效果",
-      "保证从初始状态离线处理 Portable DSP 1.0.0 单声道或立体声效果链。",
+      "已比对从初始状态离线处理的 Portable DSP 1.0.0 单声道和立体声效果链。",
       "指定处理顺序并提供缓冲区"
     ]
   },

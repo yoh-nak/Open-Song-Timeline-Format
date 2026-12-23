@@ -1870,6 +1870,18 @@
     "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
     "next": "Update the matching destination with a linked trace when a host or physical device is tested."
   },
+  "sdkMaturityReview": {
+    "branch": "develop",
+    "verifiedSource": "6ab0671138fc2498f72d15e1bbb7387d31c24478",
+    "scope": "Reviewed 42 stable catalog rows against sdk-v1.1.27, sdk/SCOPE.json, contract documents, tests and FEATURES.tsv evidence. Retained 5 scoped commitments, identified 10 prior-version comparisons, 15 limited implementations, 7 examples, 4 development CLI previews and 1 experimental recognition path. No changes to published contracts or SDK runtime.",
+    "checks": [
+      "Windows x64, CPython 3.12.14 unittest discover -s sdk/python/tests: 206/207 passed. Built TypeScript and ran Node 24.19.0 --test tests/*.test.mjs: 228/229 passed using a hard-link-capable temp directory. Two CLI output tests failed on a volume without usable hard links and passed after changing temporary storage.",
+      "Both suites rejected the repeated Manifest resource binding, but expected ambiguous Manifest binding instead of Binding resource is declared more than once for this document and kind. The current Python assertion also failed against sdk-v1.1.27 source.",
+      "examples/sdk/check_transport_block.py passed 13968 cases plus explicit checks and refusals. examples/sdk/check_core_tempo_meter_map.py passed. tools/check_production_wave_binding.py passed for crop, Comp, 48 kHz, save, Undo and refusals. Native toolchains and external DAWs not rerun.",
+      "tools/test_feature_catalog.py: 12 tests. Four reader editions and relative links checked."
+    ],
+    "next": "Resolve the public diagnostic contract for duplicate Manifest bindings in sdk/python/tests/test_bytes.py and sdk/typescript/tests/bytes.test.mjs before clearing the recheck rating."
+  },
   "sdkSpeechLyrics": {
     "branch": "develop",
     "verifiedSource": "d44907e5dbd9dbf761f98b0c173ca18efcd7d79b",

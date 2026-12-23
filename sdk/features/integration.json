@@ -1,5 +1,6 @@
 {
   "score-io": ["studio-open", "unknown", "na"],
+  "manifest-duplicate-diagnostic": ["api", "unknown", "na"],
   "native-package": ["api", "unknown", "na"],
   "package-report": ["api", "unknown", "na"],
   "native-package-languages": ["api", "unknown", "na"],

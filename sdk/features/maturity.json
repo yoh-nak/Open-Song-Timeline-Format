@@ -5,24 +5,45 @@
     "target": "../SCOPE.json",
     "en": [
       "Score and project I/O",
-      "TypeScript and Python. Stability covers only the nine SDK 1.0 contracts."
+      "TypeScript and Python open supported Core and OSTFP inputs, preserve original bytes and package a score. See the separate duplicate-binding check below."
     ],
     "ja": [
       "スコア・プロジェクト入出力",
-      "TypeScript・Python。安定保証はSDK 1.0で定めた9項目の範囲に限ります。"
+      "TypeScript・Pythonで対応版のCore・OSTFPを開き、原本を保持してスコアをパッケージ化する範囲です。重複指定の診断は別行で判定します。"
     ],
     "es": [
       "Entrada y salida de partituras y proyectos",
-      "TypeScript y Python. La garantía solo cubre los nueve contratos del SDK 1.0."
+      "TypeScript y Python abren Core y OSTFP compatibles, conservan los bytes originales y empaquetan la partitura. El diagnóstico de duplicados se evalúa aparte."
     ],
     "zh": [
       "乐曲与工程读写",
-      "TypeScript 和 Python。稳定承诺仅覆盖 SDK 1.0 规定的九项契约。"
+      "TypeScript 和 Python 可打开支持的 Core 和 OSTFP，保留原始字节并打包乐谱。重复绑定的诊断单独评估。"
+    ]
+  },
+  "manifest-duplicate-diagnostic": {
+    "area": "files",
+    "level": "recheck",
+    "target": "../python/tests/test_bytes.py",
+    "en": [
+      "Duplicate Manifest binding diagnostic",
+      "Both SDKs rejected the duplicate. The diagnostic differed from the assertion in one Python and one [TypeScript test](../typescript/tests/bytes.test.mjs)."
+    ],
+    "ja": [
+      "Manifestの重複指定の診断",
+      "同じ素材の結合を二重に指定した入力は両言語とも拒否しました。エラー文が期待と異なり、Pythonと[TypeScript](../typescript/tests/bytes.test.mjs)で各1件失敗しました。"
+    ],
+    "es": [
+      "Diagnóstico de vínculo duplicado",
+      "Ambos SDK rechazaron el vínculo repetido. El mensaje no coincidió con el esperado en una prueba de Python y otra de [TypeScript](../typescript/tests/bytes.test.mjs)."
+    ],
+    "zh": [
+      "Manifest 重复绑定诊断",
+      "两种实现均拒绝重复绑定。报错文本与预期不同，Python 和 [TypeScript](../typescript/tests/bytes.test.mjs) 各有一项测试失败。"
     ]
   },
   "native-package": {
     "area": "files",
-    "level": "stable",
+    "level": "scoped",
     "target": "../FEATURES.tsv",
     "en": [
       "Package C · preflight",
@@ -43,7 +64,7 @@
   },
   "package-report": {
     "area": "files",
-    "level": "stable",
+    "level": "scoped",
     "target": "../SCOPE.json",
     "en": [
       "Package C · extended report",
@@ -64,7 +85,7 @@
   },
   "native-package-languages": {
     "area": "files",
-    "level": "stable",
+    "level": "scoped",
     "target": "../cpp/README.md#ostfp-stable-reading",
     "en": [
       "OSTFP reader · C++",
@@ -85,7 +106,7 @@
   },
   "rust": {
     "area": "files",
-    "level": "stable",
+    "level": "scoped",
     "target": "../rust/README.md",
     "en": [
       "Rust · OSTFP reader",
@@ -93,7 +114,7 @@
     ],
     "ja": [
       "Rust・OSTFP読込",
-      "対応する版の組合せで、ASCIIパスのZIP32を読むソース互換性を保証します。"
+      "対応する版の組合せで、ASCIIパスのZIP32を読むソース互換性を確認しました。"
     ],
     "es": [
       "Rust · lectura OSTFP",
@@ -101,12 +122,12 @@
     ],
     "zh": [
       "Rust · OSTFP 读取",
-      "仅保证支持的版本组合、ASCII 路径和 ZIP32 只读源码接口。"
+      "仅验证支持的版本组合、ASCII 路径和 ZIP32 只读源码接口。"
     ]
   },
   "rust-package-c-binary": {
     "area": "files",
-    "level": "stable",
+    "level": "example",
     "target": "../../examples/sdk/package-c-rust/README.md",
     "en": [
       "Rust · binary compatibility via Package C",
@@ -190,7 +211,7 @@
   },
   "lite-window": {
     "area": "files",
-    "level": "stable",
+    "level": "compared",
     "target": "../API_REFERENCE.md#read-a-lite-note-window",
     "en": [
       "Lite note windows",
@@ -211,7 +232,7 @@
   },
   "plugin-state": {
     "area": "files",
-    "level": "stable",
+    "level": "compared",
     "target": "../typescript/FEATURES.tsv",
     "en": [
       "Plug-in state in OSTFP",
@@ -232,7 +253,7 @@
   },
   "restore": {
     "area": "files",
-    "level": "stable",
+    "level": "compared",
     "target": "../python/src/ostf_sdk/FEATURES.tsv",
     "en": [
       "Restore preflight",
@@ -253,7 +274,7 @@
   },
   "exchange-dawproject": {
     "area": "conversion",
-    "level": "stable",
+    "level": "example",
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
@@ -295,7 +316,7 @@
   },
   "pcm": {
     "area": "files",
-    "level": "stable",
+    "level": "compared",
     "target": "../typescript/FEATURES.tsv",
     "en": [
       "PCM audit",
@@ -337,7 +358,7 @@
   },
   "musicxml-roundtrip": {
     "area": "conversion",
-    "level": "stable",
+    "level": "preview",
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
@@ -379,7 +400,7 @@
   },
   "mxl": {
     "area": "conversion",
-    "level": "stable",
+    "level": "preview",
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "Compressed MXL interchange",
@@ -400,7 +421,7 @@
   },
   "xml-export": {
     "area": "conversion",
-    "level": "stable",
+    "level": "preview",
     "target": "../../examples/sdk/musicxml-playback/export.md#export{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
@@ -442,7 +463,7 @@
   },
   "melody": {
     "area": "notation",
-    "level": "stable",
+    "level": "compared",
     "target": "../../examples/sdk/notation-melody/stable.md#melody{lang}",
     "en": [
       "Single-voice notation",
@@ -463,7 +484,7 @@
   },
   "notation-options": {
     "area": "notation",
-    "level": "stable",
+    "level": "compared",
     "target": "../../examples/sdk/notation-melody/voices.md#voices{lang}",
     "en": [
       "Extended notation",
@@ -673,7 +694,7 @@
   },
   "recognition": {
     "area": "conversion",
-    "level": "stable",
+    "level": "experimental",
     "target": "conversion{lang}.md#recognition",
     "en": [
       "Score recognition · PDF / PNG → OSTF",
@@ -694,7 +715,7 @@
   },
   "pdf-export": {
     "area": "conversion",
-    "level": "stable",
+    "level": "preview",
     "target": "conversion{lang}.md#pdf-export",
     "en": [
       "Score PDF export · OSTF → PDF",
@@ -1198,7 +1219,7 @@
   },
   "validation": {
     "area": "generation-review",
-    "level": "stable",
+    "level": "compared",
     "target": "../../examples/sdk/generation-validation/README.md#validation{lang}",
     "en": [
       "Generation candidate diagnostics",
@@ -1206,7 +1227,7 @@
     ],
     "ja": [
       "生成候補の診断",
-      "Python・TypeScriptで検査済み候補の7種類の診断について、順序・重大度・証拠の参照先を保証します。"
+      "Python・TypeScriptで検査済み候補の7種類の診断について、順序・重大度・証拠の参照先を確認しました。"
     ],
     "es": [
       "Diagnósticos de candidatos",
@@ -1214,7 +1235,7 @@
     ],
     "zh": [
       "生成候选诊断",
-      "Python 和 TypeScript 保证已检查候选的七类诊断顺序、严重程度和证据引用。"
+      "Python 和 TypeScript 验证已检查候选的七类诊断顺序、严重程度和证据引用。"
     ]
   },
   "adoption": {
@@ -1282,7 +1303,7 @@
   },
   "transport-frame-control": {
     "area": "transport",
-    "level": "stable",
+    "level": "scoped",
     "target": "../TRANSPORT.ja.md",
     "en": [
       "Play, stop, seek and loop (frame control)",
@@ -1324,7 +1345,7 @@
   },
   "core-tempo-meter-map": {
     "area": "transport",
-    "level": "stable",
+    "level": "scoped",
     "target": "../TEMPO_METER_MAP.ja.md",
     "en": [
       "Core tempo and meter maps",
@@ -1429,7 +1450,7 @@
   },
   "serial": {
     "area": "sound",
-    "level": "stable",
+    "level": "compared",
     "target": "../../examples/sdk/serial-dsp/stable.md#serial{lang}",
     "en": [
       "Offline serial DSP",
@@ -1954,7 +1975,7 @@
   },
   "exchange-svp": {
     "area": "conversion",
-    "level": "stable",
+    "level": "example",
     "target": "conversion{lang}.md#svp",
     "en": [
       "Vocal project exchange · SVP",
@@ -1975,7 +1996,7 @@
   },
   "exchange-vsqx": {
     "area": "conversion",
-    "level": "stable",
+    "level": "example",
     "target": "conversion{lang}.md#vsqx",
     "en": [
       "Vocal project exchange · VSQX",
@@ -1996,7 +2017,7 @@
   },
   "exchange-vpr": {
     "area": "conversion",
-    "level": "stable",
+    "level": "example",
     "target": "conversion{lang}.md#vpr",
     "en": [
       "Vocal project exchange · VPR",
@@ -2017,7 +2038,7 @@
   },
   "exchange-ustx": {
     "area": "conversion",
-    "level": "stable",
+    "level": "example",
     "target": "conversion{lang}.md#ustx",
     "en": [
       "Vocal project exchange · USTX",
@@ -2668,7 +2689,7 @@
   },
   "negotiation": {
     "area": "tools",
-    "level": "stable",
+    "level": "compared",
     "target": "../typescript/FEATURES.tsv",
     "en": [
       "Tools negotiation · TypeScript / JS",
@@ -2676,7 +2697,7 @@
     ],
     "ja": [
       "Tools機能交渉（TypeScript・JS）",
-      "共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のnullを保証。 [API](../typescript/README.md#tools-negotiation)"
+      "共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のnullを確認。 [API](../typescript/README.md#tools-negotiation)"
     ],
     "es": [
       "Negociación Tools · TypeScript / JS",
@@ -2684,12 +2705,12 @@
     ],
     "zh": [
       "Tools 协商（TypeScript / JS）",
-      "保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。 [API](../typescript/README.md#tools-negotiation)"
+      "验证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 null。 [API](../typescript/README.md#tools-negotiation)"
     ]
   },
   "python-tools": {
     "area": "tools",
-    "level": "stable",
+    "level": "compared",
     "target": "../python/src/ostf_sdk/FEATURES.tsv",
     "en": [
       "Tools negotiation · Python",
@@ -2697,7 +2718,7 @@
     ],
     "ja": [
       "Tools機能交渉（Python）",
-      "共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のNoneを保証。 [API](../python/README.md#tools-negotiation)"
+      "共通の最高版、対象・必須機能による絞り込み、返却順と不成立時のNoneを確認。 [API](../python/README.md#tools-negotiation)"
     ],
     "es": [
       "Negociación Tools · Python",
@@ -2705,7 +2726,7 @@
     ],
     "zh": [
       "Tools 协商（Python）",
-      "保证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 None。 [API](../python/README.md#tools-negotiation)"
+      "验证选择最高共同版本、按目标和必需能力筛选操作、保留顺序及无结果时返回 None。 [API](../python/README.md#tools-negotiation)"
     ]
   },
   "tools-runtime": {
@@ -2773,7 +2794,7 @@
   },
   "tool-velocity": {
     "area": "midi-editing",
-    "level": "stable",
+    "level": "scoped",
     "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
     "en": [
       "Note velocity editing",
@@ -2781,7 +2802,7 @@
     ],
     "ja": [
       "選択音符のベロシティ編集",
-      "SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップの直下にある音符の選択IDと元値を照合し、発音ベロシティ1～127を一括反映。変更しないスコア部分はバイト単位で保持します。"
+      "SDK 1.xのPython・TypeScriptで改訂1を検証。1クリップの直下にある音符の選択IDと元値を照合し、発音ベロシティ1～127を一括反映。変更しないスコア部分はバイト単位で保持します。"
     ],
     "es": [
       "Edición de velocidad de notas",
@@ -2789,12 +2810,12 @@
     ],
     "zh": [
       "音符力度编辑",
-      "SDK 1.x Python 和 TypeScript 保证修订版 1。对单个片段直接包含的音符核对选中标识和原值，一次应用 1–127 的起音力度，保留未修改的乐谱字节。"
+      "SDK 1.x Python 和 TypeScript 验证修订版 1。对单个片段直接包含的音符核对选中标识和原值，一次应用 1–127 的起音力度，保留未修改的乐谱字节。"
     ]
   },
   "tool-split": {
     "area": "midi-editing",
-    "level": "stable",
+    "level": "scoped",
     "target": "../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison",
     "en": [
       "Note splitting",
@@ -2802,7 +2823,7 @@
     ],
     "ja": [
       "音符の分割",
-      "SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップ直下の選択音符を元の発音区間内で分割します。音高・有効状態・先頭のIDを保ち、後続のIDはホストが割り当てます。"
+      "SDK 1.xのPython・TypeScriptで改訂1を検証。1クリップ直下の選択音符を元の発音区間内で分割します。音高・有効状態・先頭のIDを保ち、後続のIDはホストが割り当てます。"
     ],
     "es": [
       "División de notas",
@@ -2810,12 +2831,12 @@
     ],
     "zh": [
       "音符拆分",
-      "SDK 1.x Python 和 TypeScript 保证修订版 1。在单个片段内按原音符的时间范围分割所选音符。保留音高、启用状态和首个标识，其余标识由宿主分配。"
+      "SDK 1.x Python 和 TypeScript 验证修订版 1。在单个片段内按原音符的时间范围分割所选音符。保留音高、启用状态和首个标识，其余标识由宿主分配。"
     ]
   },
   "tool-scale": {
     "area": "score-tools",
-    "level": "stable",
+    "level": "scoped",
     "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
     "en": [
       "Scale additions",
@@ -2823,7 +2844,7 @@
     ],
     "ja": [
       "スケールの追加",
-      "SDK 1.xのPython・TypeScriptで改訂1を保証。指定範囲にかかるコードとスケールを保存順で読み、新しいIDのスケールを範囲内に重なりなく一括追加します。Studioの接続確認は追加提案までです。"
+      "SDK 1.xのPython・TypeScriptで改訂1を検証。指定範囲にかかるコードとスケールを保存順で読み、新しいIDのスケールを範囲内に重なりなく一括追加します。Studioの接続確認は追加提案までです。"
     ],
     "es": [
       "Adición de escalas",
@@ -2831,7 +2852,7 @@
     ],
     "zh": [
       "添加音阶",
-      "SDK 1.x Python 和 TypeScript 保证修订版 1。按保存顺序读取与选区相交的和弦和音阶，在选区内批量添加标识全新且不重叠的音阶。Studio 仅验证添加提案。"
+      "SDK 1.x Python 和 TypeScript 验证修订版 1。按保存顺序读取与选区相交的和弦和音阶，在选区内批量添加标识全新且不重叠的音阶。Studio 仅验证添加提案。"
     ]
   },
   "tool-save": {
@@ -2878,7 +2899,7 @@
   },
   "sync-view": {
     "area": "project-sync",
-    "level": "stable",
+    "level": "scoped",
     "target": "../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit",
     "en": [
       "Project Sync · change notifications",
@@ -2983,7 +3004,7 @@
   },
   "param-list": {
     "area": "plugin-control",
-    "level": "stable",
+    "level": "scoped",
     "target": "../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog",
     "en": [
       "Read plug-in parameters",
@@ -3046,7 +3067,7 @@
   },
   "param-block": {
     "area": "plugin-control",
-    "level": "stable",
+    "level": "scoped",
     "target": "../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal",
     "en": [
       "Block automation",
@@ -3067,7 +3088,7 @@
   },
   "param-points": {
     "area": "plugin-control",
-    "level": "stable",
+    "level": "scoped",
     "target": "../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit",
     "en": [
       "Saved automation points",
@@ -3550,7 +3571,7 @@
   },
   "legacy-vocal-files": {
     "area": "conversion",
-    "level": "stable",
+    "level": "example",
     "target": "../../examples/sdk/note-exchange.md#guide{lang}",
     "en": [
       "VSQ / UST",
@@ -3823,7 +3844,7 @@
   },
   "native-audio-region-edit": {
     "area": "pitch",
-    "level": "stable",
+    "level": "scoped",
     "target": "../AUDIO_CLIP_EDITING.ja.md",
     "en": [
       "Audio clip crop and move",
@@ -3886,7 +3907,7 @@
   },
   "audio-visit-comp-selection": {
     "area": "pitch",
-    "level": "stable",
+    "level": "scoped",
     "target": "../TAKE_COMP_EDITING.ja.md",
     "en": [
       "Audio Comp selection for one Visit",

@@ -39,16 +39,16 @@
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | 乐曲与素材 | OSTFP | 使用 SDK 保存。C 预检仅报告可用性。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | 和弦、旋律与段落。从 Core 缩减时核对省略项。 |
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core 事件 / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | ¹ Python 歌声示例。每声部单音，分别保留起音和离键力度，双向支持速度、拍号变化及运行状态（running status）。 共享通道需显式启用。不同声部的同音高音符若重叠或首尾处于同一 Tick，则拒绝共享导出。 不含发音及音色。 单独使用 MIDI 时每声部一个片段。配合导出报告可恢复互不重叠的片段。 [状态](singing.zh.md#midi) |
-| [SVP · Synthesizer V](conversion.zh.md#svp) | 音符与歌词 | 音符与歌词 | → Core | Core → SVP | 稳定保证，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 |
+| [SVP · Synthesizer V](conversion.zh.md#svp) | 音符与歌词 | 音符与歌词 | → Core | Core → SVP | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 |
 | [VSQ / UST · 旧格式](../../examples/sdk/note-exchange.md#guide.zh) | VSQ / UST | VSQ / UST | → Core | Core → VSQ / UST | LibreSVIP 2.9.3，Shift_JIS 假名歌词。VSQ 三轨 24 音、UST 单轨 8 音，往返核对音高、起止时间及歌词。 |
-| [VSQX · VOCALOID](conversion.zh.md#vsqx) | 音符与歌词 | 音符与歌词 | → Core | Core → VSQX | 稳定保证，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 需指定输出语言以避免歌词变化。 |
-| [VPR · VOCALOID](conversion.zh.md#vpr) | 音符与歌词 | 音符与歌词 | → Core | Core → VPR | 稳定保证，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 空轨道名将重新生成。 |
-| [USTX · OpenUtau](conversion.zh.md#ustx) | 音符与歌词 | 音符与歌词 | → Core | Core → USTX | 稳定保证，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 |
-| [DAWproject 1.0](conversion.zh.md#dawproject) | 音符与力度 | 音符与力度 | → Core | Core → DAWproject | 稳定保证 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。 |
+| [VSQX · VOCALOID](conversion.zh.md#vsqx) | 音符与歌词 | 音符与歌词 | → Core | Core → VSQX | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 需指定输出语言以避免歌词变化。 |
+| [VPR · VOCALOID](conversion.zh.md#vpr) | 音符与歌词 | 音符与歌词 | → Core | Core → VPR | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 空轨道名将重新生成。 |
+| [USTX · OpenUtau](conversion.zh.md#ustx) | 音符与歌词 | 音符与歌词 | → Core | Core → USTX | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 |
+| [DAWproject 1.0](conversion.zh.md#dawproject) | 音符与力度 | 音符与力度 | → Core | Core → DAWproject | 参考示例 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。 |
 | [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | 稳定保证 · 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
-| [MusicXML 4.0 · Python CLI](conversion.zh.md#musicxml-io) | .musicxml / .mxl | .musicxml / .mxl | → Core | Core → MusicXML | 稳定保证 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 |
-| [乐谱识别 · PDF / PNG → OSTF](conversion.zh.md#recognition) | PDF / PNG | — | → Core | — | 稳定保证 · 仅限经复核的 PDF/PNG 样例。重新读取 Core 候选，核对音符标识、音高、起止时间及批准内容。 |
-| [乐谱 PDF 导出 · OSTF → PDF](conversion.zh.md#pdf-export) | Core | PDF | — | Core → PDF | 稳定保证 · Windows Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 |
+| [MusicXML 4.0 · Python CLI](conversion.zh.md#musicxml-io) | .musicxml / .mxl | .musicxml / .mxl | → Core | Core → MusicXML | 预览版 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 |
+| [乐谱识别 · PDF / PNG → OSTF](conversion.zh.md#recognition) | PDF / PNG | — | → Core | — | 实验阶段 · 仅限经复核的 PDF/PNG 样例。重新读取 Core 候选，核对音符标识、音高、起止时间及批准内容。 |
+| [乐谱 PDF 导出 · OSTF → PDF](conversion.zh.md#pdf-export) | Core | PDF | — | Core → PDF | 预览版 · Windows Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | 离线效果示例。按效果检查采样率和声道限制。 |
 
 <a id="hosts"></a>
@@ -91,7 +91,7 @@
 | 任务 | 单独测试 | C ABI | 外部应用或参考宿主 | Studio |
 |---|---|---|---|---|
 | [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [已接入](../../docs/STUDIO_INTEGRATION.zh.md#ostfp) |
-| [MusicXML](conversion.zh.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 对照外部制谱软件导出的 MIDI 播放顺序 | 稳定保证 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 |
+| [MusicXML](conversion.zh.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 对照外部制谱软件导出的 MIDI 播放顺序 | 预览版 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 |
 | Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | — |
 | Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [开发版离线接入](../../docs/STUDIO_INTEGRATION.zh.md#dsp) |
 | Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [状态](pitch.zh.md#pitch) | [自有](../../docs/STUDIO_INTEGRATION.zh.md#pitch) |
