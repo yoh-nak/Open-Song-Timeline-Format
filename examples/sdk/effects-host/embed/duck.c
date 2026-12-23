@@ -119,4 +119,88 @@ static int check(unsigned hz) {
     duck_destroy(s);
     return 0;
 }
-int main(void) { return check(44100) || check(48000); }
+// Independent vectors from Python struct.pack("<4sIdddIIdf", ...) + zlib.crc32.
+static int recall(unsigned hz) {
+    static const uint8_t expected[][DUCK_SETTINGS_BYTES]={
+        {68,67,75,49,68,172,0,0,0,0,0,0,0,128,
+         50,192,0,0,0,0,0,0,10,64,0,0,0,0,
+         0,0,16,64,11,0,0,0,73,0,0,0,0,0,
+         0,0,0,0,244,63,0,0,192,62,59,1,86,208},
+        {68,67,75,49,128,187,0,0,0,0,0,0,0,128,
+         50,192,0,0,0,0,0,0,10,64,0,0,0,0,
+         0,0,16,64,11,0,0,0,73,0,0,0,0,0,
+         0,0,0,0,244,63,0,0,192,62,255,40,44,119},
+        {68,67,75,49,128,187,0,0,0,0,0,0,0,128,
+         50,192,0,0,0,0,0,0,0,0,0,0,0,0,
+         0,0,16,64,11,0,0,0,73,0,0,0,0,0,
+         0,0,0,0,244,63,0,0,192,62,57,206,42,65},
+        {68,67,75,49,128,187,0,0,0,0,0,0,0,128,
+         50,192,0,0,0,0,0,0,10,64,0,0,0,0,
+         0,0,16,64,11,0,0,0,73,0,0,0,0,0,
+         0,0,0,0,244,63,0,0,192,127,249,89,247,118},
+        {68,67,75,50,128,187,0,0,0,0,0,0,0,128,
+         50,192,0,0,0,0,0,0,10,64,0,0,0,0,
+         0,0,16,64,11,0,0,0,73,0,0,0,0,0,
+         0,0,0,0,244,63,0,0,192,62,139,95,181,61},
+    };
+    const uint8_t *gold=expected[hz==48000];
+    const portable_dsp_c_compressor_settings cfg={-3,1,4,11,73,1.25};
+    const portable_dsp_c_compressor_settings final={-18.5,3.25,4,11,73,1.25};
+    duck_insert *fx=NULL,*ref=NULL;
+    CHECK(!duck_create(hz,64,&cfg,1,&fx));
+    CHECK(!duck_create(hz,64,&cfg,1,&ref));
+    float audio[128],other[128];
+    for (size_t i=0;i<128;++i) audio[i]=other[i]=(i%2 ? -.5f : 1.f);
+    portable_dsp_c_compressor_curve_event events[]={{0,-6,2},{7,-18.5,3.25}};
+    CHECK(!duck_set_mix(fx,.375f) && !duck_set_mix(ref,.375f));
+    CHECK(!duck_process_interleaved(fx,audio,8,16,NULL,0,0,events,2));
+    CHECK(!duck_process_interleaved(ref,other,8,16,NULL,0,0,events,2));
+    uint8_t saved[DUCK_SETTINGS_BYTES], bad[DUCK_SETTINGS_BYTES];
+    memset(saved,0xaa,sizeof saved);
+    CHECK(duck_save_settings(fx,saved,sizeof saved-1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(saved[0]==0xaa && saved[55]==0xaa);
+    CHECK(!duck_save_settings(fx,saved,sizeof saved));
+    CHECK(!memcmp(saved,gold,sizeof saved));
+    CHECK(duck_restore_stopped(fx,saved,sizeof saved-1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(duck_restore_stopped(fx,expected[hz!=48000],sizeof saved)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    for (size_t i=0;i<sizeof saved;++i) {
+        memcpy(bad,saved,sizeof bad);
+        bad[i]^=1;
+        CHECK(duck_restore_stopped(fx,bad,sizeof bad)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    }
+    // Correct checksum but invalid ratio, mix or version.
+    if (hz==48000) for (size_t i=2;i<5;++i)
+        CHECK(duck_restore_stopped(fx,expected[i],sizeof saved)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    float key[]={1.f,NAN};
+    CHECK(duck_process_interleaved(fx,audio,2,4,key,1,2,events,1)==PORTABLE_DSP_C_NUMERIC_ERROR);
+    CHECK(!duck_save_settings(fx,bad,sizeof bad) && !memcmp(saved,bad,sizeof saved));
+    CHECK(!duck_process_interleaved(fx,audio,64,128,NULL,0,0,NULL,0));
+    CHECK(!duck_process_interleaved(ref,other,64,128,NULL,0,0,NULL,0));
+    CHECK(!memcmp(audio,other,sizeof audio));
+    duck_destroy(fx);
+    duck_destroy(ref);
+
+    // Reopen at a different maximum, with deliberately different defaults.
+    const portable_dsp_c_compressor_settings defaults={0,1,0,0,0,0};
+    CHECK(!duck_create(hz,128,&defaults,0,&fx));
+    CHECK(!duck_create(hz,64,&final,.375f,&ref));
+    CHECK(!duck_restore_stopped(fx,saved,sizeof saved));
+    CHECK(!duck_save_settings(fx,bad,sizeof bad) && !memcmp(bad,gold,sizeof bad));
+    float l[64],r[64],k[64];
+    for (size_t i=0;i<64;++i) {
+        l[i]=other[2*i]=.5f;
+        r[i]=other[2*i+1]=-.25f;
+        k[i]=i<23 ? 1.f : 0.f;
+    }
+    const float *in[]={l,r}, *detector[]={k};
+    float *out[]={l,r};
+    CHECK(!duck_process(fx,in,out,64,detector,1,NULL,0));
+    CHECK(!duck_process_interleaved(ref,other,64,128,k,1,64,NULL,0));
+    for (size_t i=0;i<64;++i) CHECK(l[i]==other[2*i] && r[i]==other[2*i+1]);
+    CHECK(l[22]<.5f && l[63]>l[22]);
+    duck_destroy(fx);
+    duck_destroy(ref);
+    return 0;
+}
+
+int main(void) { return check(44100) || check(48000) || recall(44100) || recall(48000); }

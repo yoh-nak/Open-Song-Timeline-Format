@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: MIT
 #include "duck_insert.h"
 #include <stdlib.h>
+#include <float.h>
+#include <string.h>
 
 struct duck_insert {
     portable_dsp_c_compressor *compressor;
     size_t maximum;
     float *wet[2];
     float target, start;
-    unsigned elapsed;
+    unsigned elapsed, hz;
+    portable_dsp_c_compressor_settings settings;
 };
 
 void duck_destroy(duck_insert *s) {
@@ -34,6 +37,8 @@ int32_t duck_create(unsigned hz, size_t maximum,
     if (!s->wet[0]) { duck_destroy(s); return PORTABLE_DSP_C_OUT_OF_MEMORY; }
     s->wet[1] = s->wet[0]+maximum;
     s->maximum = maximum;
+    s->hz = hz;
+    s->settings = *settings;
     s->target = s->start = mix;
     s->elapsed = 64;
     *out = s;
@@ -89,6 +94,10 @@ int32_t duck_process(duck_insert *s, const float *const *in, float *const *out,
         s->compressor, in, s->wet, frames, 2, key ? key : in,
         key ? key_channels : 2, events, count);
     if (rc) return rc;
+    if (count) {
+        s->settings.threshold_db=events[count-1].threshold_db;
+        s->settings.ratio=events[count-1].ratio;
+    }
     for (size_t i=0; i<frames; ++i) {
         if (s->elapsed < 64) ++s->elapsed;
         const double mix = current(s);
@@ -133,5 +142,82 @@ int32_t duck_process_interleaved(duck_insert *s, float *audio, size_t frames, si
         audio[2*i] = left[i];
         audio[2*i+1] = right[i];
     }
+    return PORTABLE_DSP_C_OK;
+}
+
+// DCK1 uses little-endian IEEE binary32/binary64, never struct padding.
+typedef char duck_ieee_sizes[(sizeof(float)==4 && sizeof(double)==8 &&
+    FLT_RADIX==2 && FLT_MANT_DIG==24 && DBL_MANT_DIG==53) ? 1 : -1];
+
+static void put32(uint8_t *p, uint32_t v) {
+    for (unsigned i=0;i<4;++i) p[i]=(uint8_t)(v>>(8*i));
+}
+static uint32_t get32(const uint8_t *p) {
+    uint32_t v=0;
+    for (unsigned i=0;i<4;++i) v |= (uint32_t)p[i]<<(8*i);
+    return v;
+}
+static void put_double(uint8_t *p, double d) {
+    uint64_t v;
+    memcpy(&v,&d,sizeof v);
+    put32(p,(uint32_t)v);
+    put32(p+4,(uint32_t)(v>>32));
+}
+static double get_double(const uint8_t *p) {
+    uint64_t v=get32(p) | ((uint64_t)get32(p+4)<<32);
+    double d;
+    memcpy(&d,&v,sizeof d);
+    return d;
+}
+static uint32_t checksum(const uint8_t *p) {
+    uint32_t crc=UINT32_MAX;
+    for (size_t i=0;i<52;++i) {
+        crc ^= p[i];
+        for (unsigned bit=0;bit<8;++bit)
+            crc=(crc>>1) ^ ((crc&1) ? UINT32_C(0xedb88320) : 0);
+    }
+    return ~crc;
+}
+
+int32_t duck_save_settings(const duck_insert *s, uint8_t *data, size_t bytes) {
+    if (!s || !data || bytes!=DUCK_SETTINGS_BYTES) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    const portable_dsp_c_compressor_settings *cfg=&s->settings;
+    memcpy(data,"DCK1",4);
+    put32(data+4,s->hz);
+    put_double(data+8,cfg->threshold_db);
+    put_double(data+16,cfg->ratio);
+    put_double(data+24,cfg->knee_db);
+    put32(data+32,(uint32_t)cfg->attack_frames);
+    put32(data+36,(uint32_t)cfg->release_frames);
+    put_double(data+40,cfg->makeup_db);
+    uint32_t mix;
+    memcpy(&mix,&s->target,sizeof mix);
+    put32(data+48,mix);
+    put32(data+52,checksum(data));
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t duck_restore_stopped(duck_insert *s, const uint8_t *data, size_t bytes) {
+    if (!s || !data || bytes!=DUCK_SETTINGS_BYTES || memcmp(data,"DCK1",4) ||
+        get32(data+4)!=s->hz || get32(data+52)!=checksum(data))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    const portable_dsp_c_compressor_settings cfg={
+        get_double(data+8), get_double(data+16), get_double(data+24),
+        get32(data+32), get32(data+36), get_double(data+40)
+    };
+    const uint32_t bits=get32(data+48);
+    float mix;
+    memcpy(&mix,&bits,sizeof mix);
+    if (!(mix>=0 && mix<=1)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    // Allocate and validate a replacement first. No callback may run here.
+    portable_dsp_c_compressor *replacement=NULL;
+    int32_t rc=portable_dsp_c_compressor_create_with_curve(
+        s->hz,s->maximum,2,s->maximum,&cfg,&replacement);
+    if (rc) return rc;
+    portable_dsp_c_compressor_destroy(s->compressor);
+    s->compressor=replacement;
+    s->settings=cfg;
+    s->target=s->start=mix;
+    s->elapsed=64;
     return PORTABLE_DSP_C_OK;
 }

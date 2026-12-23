@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオコンプレッサー
 
+プロジェクトを開き直すには、処理を担当するスレッドでブロック間に duck_save_settings を呼び、56バイトをホスト側にコピーします。ファイルへの書き込みは音声処理の外で行います。停止中に同じレートのインスタンスに duck_restore_stopped で戻します。最大ブロック長は変更できます。最後に正常に適用したしきい値と比率、ニー、アタック、リリース、メイクアップ、ミックスの目標値が戻ります。検出履歴は空になり、ミックスは目標値から始まります。シークには入力とイベントの再処理が必要です。復元失敗時は元の状態を保ちます。
+
 左右交互のFloat32は duck_process_interleaved で入力を直接上書きします。音声は2×フレーム数、キーは検出チャンネル数×フレーム数のサンプルを渡します。自己検出は NULL, 0, 0 です。キーと出力を重ねないでください。ブロック間で左右別と切り替えても検出履歴とミックスの移行は続きます。準備時の追加領域は左右別だけを使う場合も最大フレーム数×16バイトです。
 
 ボーカルが入る間だけ伴奏の音量を下げるには、伴奏を左右の入力、ボーカルを外部キーに渡します。キーは出力に混ざりません。キーを NULL、幅を0にすると伴奏自体で検出します。左右に共通のゲインを使い、先読みはありません。下の例では圧縮音を50%混ぜると、ボーカルがある間の伴奏が元の75%になります。
@@ -13,6 +15,8 @@
 
 <a id="en"></a>
 ## Stereo compressor
+
+To reopen a session, call duck_save_settings on the processing owner between blocks. Copy the 56 bytes and perform file I/O off audio. Call duck_restore_stopped only when stopped at the same rate. The maximum block size may change. The last successful threshold and ratio, knee, attack, release, makeup and target mix return. The envelope clears and mix starts at its target. For seeks replay input and events. Failed restores preserve live state.
 
 Use duck_process_interleaved for in-place LRLR Float32. Supply twice the frame count in program samples and frames times key channels in disjoint key samples. NULL, 0, 0 selects self detection. Switching layouts between blocks retains envelope and mix progression. Preparation adds 16 bytes per maximum frame even for planar-only use.
 
@@ -23,6 +27,8 @@ Prepare for the maximum block before audio starts. Serialize calls on one owner.
 <a id="es"></a>
 ## Compresor estéreo
 
+Para reabrir una sesión, llame a duck_save_settings entre bloques en el hilo de procesamiento. Copie los 56 bytes y escriba el archivo fuera del hilo de audio. Use duck_restore_stopped con el transporte parado a la misma frecuencia. Puede cambiar el bloque máximo. Se recuperan umbral y relación aplicados, rodilla, ataque, liberación, ganancia de compensación y mezcla objetivo. La envolvente se reinicia y la mezcla comienza en su objetivo. Para saltos, reproduzca entradas y eventos. Un fallo conserva el estado anterior.
+
 Use duck_process_interleaved para Float32 LRLR en el mismo búfer. Pase dos muestras por trama de programa y una por canal detector y trama en memoria separada. NULL, 0, 0 activa la detección interna. Cambiar de formato entre bloques conserva la envolvente y la transición de mezcla. Se reservan 16 bytes adicionales por trama máxima incluso si solo se usan planos.
 
 Para atenuar la música al entrar una voz, envíe la música a las entradas estéreo y la voz al detector externo. La voz no se mezcla. NULL con cero canales usa la propia música. La ganancia es común sin anticipación. En el ejemplo, una mezcla del 50% deja el 75% de amplitud durante la voz.
@@ -31,6 +37,8 @@ Prepare el bloque máximo antes del audio. Use un solo hilo por instancia. Entre
 
 <a id="zh"></a>
 ## 立体声压缩器
+
+重新打开工程时，在处理线程的块间调用 duck_save_settings，复制 56 字节，在音频线程外写文件。停止后以相同采样率调用 duck_restore_stopped，最大块长可变。恢复最近成功应用的阈值、压缩比、拐点宽度、启动和释放时间、补偿增益与混合目标。包络清零，混合直接采用目标值。跳转需重放输入和事件。恢复失败保留原状态。
 
 交错 Float32 使用 duck_process_interleaved 原地处理。主输入样本数为帧数的两倍，独立检测缓冲区的样本数为帧数乘以检测通道数。NULL, 0, 0 表示自身检测。块间切换布局保留包络和混合渐变。准备时额外分配最大帧数乘以 16 字节，即使仅用分平面格式也一样。
 
@@ -101,3 +109,33 @@ python audit_insert.py /path/to/rc5/source
 Windows x64 · LLVM-MinGW Clang 23.1.6. Offline 44.1/48 kHz, self/mono/stereo, reset, replay, mix, rejected input and split envelope. Planar · Muted WASAPI MMCSS Audio 48 kHz, one 30 s run, mono key, 50% mix, zero attack/release, 3000 × 480 frames, 810000 curve events, exact stereo PCM. Peak DSP including host copies 293.1 µs, minimum queue margin 19702.1 µs, zero block overruns, empty queues or late releases. [Static direct-call check](audit_insert.py) covers source paths, excludes runtime log/exp implementations, loaded binaries and scheduling.
 
 [LRLR timing CSV](duck-lr.csv) · Windows x64, muted WASAPI MMCSS Audio, 48 kHz, mono key, 50% mix, zero attack/release. Separate 30 s run, 3000 × 480 frames, 810000 curve events, exact PCM, peak 335.0 µs including copies, minimum queue margin 19660.3 µs, zero block overruns, empty queues or late releases. Offline [layout comparison](embed/duck.c) at 44.1/48 kHz with self, mono and stereo keys compared 9 planar + 68 LRLR + 51 planar frames against 128 planar frames, with a mix ramp, attack/release and curve changes at frames 9 and 76. Invalid lengths, overlap and nonfinite key samples rejected before output commit.
+
+## DCK1 · [C99](duck_insert.h) · [Recall test](embed/duck.c)
+
+```c
+uint8_t data[DUCK_SETTINGS_BYTES];
+// Processing owner, between calls. Transfer a copy to the host on success.
+int32_t rc = duck_save_settings(fx, data, sizeof data);
+// Later, on a stopped instance. This can allocate and free memory.
+if (rc == PORTABLE_DSP_C_OK)
+    rc = duck_restore_stopped(reopened, data, sizeof data);
+```
+
+| Byte offset | Little-endian field |
+|---|---|
+| 0 | ASCII DCK1 |
+| 4 | uint32 Hz |
+| 8, 16, 24 | IEEE binary64 threshold dBFS, ratio, knee dB |
+| 32, 36 | uint32 attack and release in frames |
+| 40 | IEEE binary64 makeup dB |
+| 48 | IEEE binary32 mix target |
+| 52 | uint32 CRC-32/ISO-HDLC of bytes 0–51 |
+
+The host owns storage and routing. Pass exactly 56 bytes. Wrong version, rate, checksum, size or invalid values return PORTABLE_DSP_C_INVALID_ARGUMENT. Preparation errors propagate from the C ABI. No concurrent calls. DCK1 belongs to this embedding example. The CRC detects accidental damage.
+
+[Muted WASAPI, Windows x64](duck-save.csv) · 48 kHz LRLR, 30 s, mono key, 810000 curve events. Captured settings after each of 3000 packets and restored the final record after stopping. Exact PCM, peak DSP including capture 238.0 µs, minimum queue margin 19727.2 µs, no block overruns, empty queues or late releases. Disk I/O and restore excluded from callback timing. Offline recall at 44.1/48 kHz used independent Python struct and CRC vectors, rejected single-bit corruption at each byte position and compared reopened planar output with a fresh interleaved reference.
+
+```sh
+./build/ping_wasapi.exe --wasapi-duck-save > save.csv
+python check_dense.py save.csv
+```
