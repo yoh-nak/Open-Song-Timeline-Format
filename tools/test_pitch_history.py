@@ -46,7 +46,12 @@ class History(unittest.TestCase):
                 wav.write_bytes(source.read_bytes())
                 record = moved/"relocated.json"
                 record.write_bytes((root/"edited/history.json").read_bytes())
+                selected = step("select", wav, record, batch["historySha256"],
+                                moved/"selected", index=0, node=args.node)
                 undo = step("undo", wav, record, batch["historySha256"], moved/"undo", node=args.node)
+                self.assertEqual(selected, undo)
+                for name in ("history.json", "edit.json", "preview.wav"):
+                    self.assertEqual((moved/"selected"/name).read_bytes(), (moved/"undo"/name).read_bytes())
                 self.assertEqual((undo["undoCount"], undo["redoCount"]), (0, 1))
                 self.assertEqual(undo["receipt"], start["receipt"])
                 redo = step("redo", wav, moved/"undo/history.json", undo["historySha256"],
@@ -75,6 +80,20 @@ class History(unittest.TestCase):
             one = act("edit", "start", start, "one", [first])
             two = act("edit", "one", one, "two", [second])
             self.assertEqual(two["undoCount"], 2)
+            def select(old, receipt, name, index, action="select"):
+                return step(action, wav, root/old/"history.json", receipt["historySha256"],
+                            root/name, node=args.node, index=index)
+
+            initial = select("two", two, "initial", 0)
+            self.assertEqual(initial["receipt"], start["receipt"])
+            self.assertEqual(initial["redoCount"], 2)
+            self.assertEqual(select("initial", initial, "last", 2), two)
+            for invalid in (-1, 3, True, 1.5):
+                with self.assertRaisesRegex(ValueError, "invalid-index"):
+                    select("two", two, "bad", invalid)
+            for action, index in (("select", None), ("undo", 0)):
+                with self.assertRaisesRegex(ValueError, "expected-index-only-for-select"):
+                    select("two", two, "bad", index, action)
             back = act("undo", "two", two, "back")
             self.assertEqual(back["receipt"], one["receipt"])
             fork = act("edit", "back", back, "fork", [[24000, 30400, -100, "relative"]])

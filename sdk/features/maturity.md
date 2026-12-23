@@ -215,8 +215,8 @@ Linked symbols open the supporting evidence.
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
-| [Offline pitch processing](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | — | Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate. |
-| [Audio range editing](pitch.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | — | Python prototype checks analysis windows and boundaries. 156 WAVs matched over 52 ranges. |
+| [Offline pitch processing](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate. |
+| [Audio range editing](pitch.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | ◇ | Python prototype checks analysis windows and boundaries. 156 WAVs matched over 52 ranges. Device and LLM requests via host planned. |
 | [Audio warp rendering](pitch.md#audio-editing)<a id="scope-warp-render"></a> | **◇** | × | × | — | Time-warp rendering is planned. Window selection does not change the duration of a recording. |
 | [Pitch curve trim and extension](pitch.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | Python and Node matched 12 excerpt WAVs with explicit endpoint rounding and 48 mono extension WAVs. |
 | [Pitch audition](pitch.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | Muted browser playback and simulated responses tested. |

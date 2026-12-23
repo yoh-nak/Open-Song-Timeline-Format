@@ -215,8 +215,8 @@ Los símbolos enlazados llevan a las pruebas.
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
-| [Procesamiento de tono sin conexión](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | — | Renderizado PCM16 mono mediante ABI de C. Las pruebas de escucha y edición son independientes. |
-| [Edición de intervalos de audio](pitch.es.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | — | Prototipo Python para ventanas y límites. Coincidieron 156 WAV en 52 intervalos. |
+| [Procesamiento de tono sin conexión](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | Renderizado PCM16 mono mediante ABI de C. Las pruebas de escucha y edición son independientes. |
+| [Edición de intervalos de audio](pitch.es.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | ◇ | Prototipo Python para ventanas y límites. Coincidieron 156 WAV en 52 intervalos. Se prevén solicitudes de dispositivos y LLM mediante el anfitrión. |
 | [Renderizado de deformación temporal](pitch.es.md#audio-editing)<a id="scope-warp-render"></a> | **◇** | × | × | — | Se prevé modificar la duración del audio. Elegir la ventana de análisis conserva la duración. |
 | [Recorte y extensión de curvas de tono](pitch.es.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | Python y Node coincidieron en 12 recortes WAV con redondeo explícito y 48 extensiones monofónicas. |
 | [Escucha comparativa de tono](pitch.es.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | Se probaron reproducción silenciada y respuestas simuladas. |
