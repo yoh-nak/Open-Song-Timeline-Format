@@ -13,9 +13,14 @@ def read_mixed(page, layout, cells, enabled, marks):
     for index,cell in enumerate(cells):
         origin = layout["beatCenters"][index]
 
+        bar_end = layout["barlines"][index//4+1]
+        # On the study's last beat the standard second slot hits the barline.
+        compact = origin + 3.2*unit >= bar_end - .15*unit
+        second = 2.2 if compact else 3.2
+
         def ink(x,y):
             col,row = int(origin+x*unit), int(base-y*unit)
-            return 0 <= col < width and 0 <= row < height and pixels[row*width+col] < 155
+            return 0 <= col < min(width,bar_end) and 0 <= row < height and pixels[row*width+col] < 155
 
         def stroke(x,y):
             return any(ink(x+d,y) for d in (-.06,0,.06))
@@ -66,18 +71,18 @@ def read_mixed(page, layout, cells, enabled, marks):
         # The hook of an independently verified quarter rest can resemble a
         # shifted eighth rest. Require a neighboring flag before overriding it.
         if cell["choices"] == [dict(kind="rest")] and not (
-                flagged(3.2) or flagged(3.2,True)):
+                flagged(second) or flagged(second,True)):
             continue
-        left, right = rest_hits(0), rest_hits(3.2)
+        left, right = rest_hits(0), rest_hits(second)
         # A nearby beamed head can resemble a downward flag. Without a rest,
         # require its attached stem and head before claiming the beat.
         if not (left or right or any(flagged(x) or (flagged(x,True) and note(x))
-                                     for x in (0,3.2))):
+                                     for x in (0,second))):
             continue
         # Preserve a single detected group as unread on older profiles or damage.
         handled.add(index)
         original = cell["choices"]
-        cell["box"][2] = min(1,(origin+4.8*unit)/width)
+        cell["box"][2] = min(bar_end,origin+4.8*unit)/width
         cell.update(choices=[],confidence=0)
         hits = left or right
         if not enabled or not hits or (left and right):
@@ -86,7 +91,7 @@ def read_mixed(page, layout, cells, enabled, marks):
         # the two marks only when their span exceeds a single matching band.
         heights = [j for _,j in hits]
         low, high = min(heights), max(heights)
-        x = 0 if right else 3.2
+        x = 0 if right else second
         if (high-low > 3 or hits[-1][0]-hits[0][0] > 2
                 or (flagged(x) and flagged(x,True))):
             conflicts.setdefault(f"m{index//4+1}.voice", []).append(cell["box"])
@@ -101,8 +106,8 @@ def read_mixed(page, layout, cells, enabled, marks):
                 continue
             parts = [original[0],silence]
         else:
-            event = note(3.2)
-            if not event or original or any(ink(d/10,k/10) for d in range(12,21)
+            event = note(second)
+            if not event or original or any(ink(d/10,k/10) for d in range(12,15 if compact else 21)
                                              for k in range(-5,27,2) if k%10 in (3,5,7)):
                 continue
             parts = [silence,event]

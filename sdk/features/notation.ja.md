@@ -35,7 +35,7 @@ PDFやPNGの楽譜からCoreスコアの候補を作ります。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Experimental · Windows Python CLI、staff-grid 0.15。電子PDFと模擬スキャンで休符の位置ずれ24件と、隣接2拍の競合を訂正した24件のCore候補が一致。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts) |
+| Experimental · Windows Python CLI、staff-grid 0.16。電子PDFと模擬スキャンで小節線前後の正常6件と訂正後12件が一致。片方だけの確認24件を保留。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="delete"></a>
 ## フレーズ削除
