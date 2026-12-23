@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const [npm, python, site] = process.argv.slice(2);
-const { stagePianoScore, stageNotationBeams, stageNotationSpelling, stageNotationGraceNotes, openProject, packageScore } =
+const { stagePianoScore, stageNotationBeams, stageNotationEnding, stageNotationSpelling, stageNotationGraceNotes, openProject, packageScore } =
   await import(pathToFileURL(resolve(npm, "dist/core-entry.js")).href);
 const folder = new URL("../examples/sdk/notation-melody/", import.meta.url);
 const script = fileURLToPath(new URL("move_staff.py", folder));
@@ -226,4 +226,27 @@ for (const id of ["t2","t4","q2"]) {
 }
 run(study,"join",["--event-id",at("t3").eventId],"NOT_BEAM_BOUNDARY");
 run(study,"inspect",["--preview"],"INVALID_SELECTION",null);
-console.log("PASS piano staff selection: pickup and tuplet inspection, mixed beam preview, local beam split/join, grace anchors, written segments, accidentals, both directions, retained crossings, tied chord, exact return, OSTFP and 20 rejections");
+// 480-tick pickup in 4/4, then a full 5/8 and an independent 720-tick ending.
+const closingHand = runNotes("end:", Array.from({length:11},(_,i)=>240*i));
+const closingBase = stagePianoScore(3,closingHand,[],["end:8"],undefined,false,[],
+  [[0,4,4],[1,5,8,[3,2]]],480).copyBytes();
+const closing = stageNotationEnding(closingBase,720,"light-heavy").copyBytes();
+const shortScore = Buffer.from(stageNotationBeams(closing,["event:end:3:0"]).copyBytes());
+const shortReport = JSON.parse(run(shortScore,"inspect",[],undefined,null));
+assert.deepEqual(shortReport.measures.map(m=>[m.startTick,m.endTickExclusive,m.nominalTicks,
+  m.pickup,m.shortFinal,m.rightBarline]),[
+  [0,480,1920,true,false,"regular"],[480,1680,1200,false,false,"regular"],
+  [1680,2400,1200,false,true,"light-heavy"]
+]);
+const finalRows = shortReport.events.filter(e=>e.measureId==="bar:2" && e.voiceId==="voice");
+assert.deepEqual(finalRows.map(e=>[e.sourceTick,e.action]),[[1680,null],[1920,"split"],[2160,"split"]]);
+const endingArgs = ["--event-id",finalRows[1].eventId];
+const endPlan = JSON.parse(run(shortScore,"split",[...endingArgs,"--preview"]));
+const endSplit = run(shortScore,"split",endingArgs);
+assert.equal(endPlan.candidateSha256,hash(endSplit));
+assert.deepEqual(endSplit,Buffer.from(stageNotationBeams(closing,["event:end:3:0","event:end:8:0"]).copyBytes()));
+assert.deepEqual(JSON.parse(endSplit).timeline,JSON.parse(shortScore).timeline);
+assert.deepEqual(JSON.parse(endSplit).notation.measures,JSON.parse(shortScore).notation.measures);
+assert.deepEqual(run(endSplit,"join",endingArgs),shortScore);
+run(shortScore,"join",["--event-id",finalRows[0].eventId],"NOT_BEAM_BOUNDARY");
+console.log("PASS piano staff selection: short final bar, pickup and tuplet inspection, mixed beam preview, local beam split/join, grace anchors, written segments, accidentals, both directions, retained crossings, tied chord, exact return, OSTFP and 21 rejections");

@@ -37,7 +37,7 @@ def _review_piano(source, expected_sha256):
         raise
     except (SdkError, KeyError, IndexError, TypeError, ValueError, RecursionError, OverflowError):
         raise StaffEditError("UNSUPPORTED_SOURCE") from None
-    return notation, hands, home, crossed
+    return doc, hands, home, crossed
 
 
 def _beam_map(source, notation):
@@ -74,7 +74,8 @@ def inspect_beams(source: bytes) -> dict:
     if not isinstance(source, bytes) or len(source) > LIMIT:
         raise StaffEditError("INVALID_SOURCE")
     revision = hashlib.sha256(source).hexdigest()
-    notation, _, _, _ = _review_piano(source, revision)
+    doc, _, _, _ = _review_piano(source, revision)
+    notation = doc["notation"]
     boundaries, cuts, heads = _beam_map(source, notation)
 
     def ticks(q):
@@ -85,10 +86,24 @@ def inspect_beams(source: bytes) -> dict:
         return value
 
     starts = {}
+    measures = []
+    meters = {m["at"]: m for m in doc["timeline"]["meterChanges"]}
     cursor = 0
+    meter = meters[0]
     for measure in notation["measures"]:
-        starts[measure["id"]] = cursor
-        cursor += ticks(measure["durationQuarter"])
+        start = cursor
+        starts[measure["id"]] = start
+        meter = meters.get(start, meter)
+        nominal = 4 * doc["ppq"] * meter["numerator"] // meter["denominator"]
+        duration = ticks(measure["durationQuarter"])
+        cursor += duration
+        pickup = measure.get("implicit", False)
+        # Pickup length and the final barline do not determine closing length.
+        closing = measure is notation["measures"][-1] and not pickup and duration < nominal
+        measures.append({"measureId": measure["id"], "label": measure["label"],
+                         "startTick": start, "endTickExclusive": cursor,
+                         "nominalTicks": nominal, "pickup": pickup, "shortFinal": closing,
+                         "rightBarline": measure.get("rightBarline", "regular")})
     rows = []
     for event in notation["events"]:
         key = event["id"]
@@ -108,12 +123,13 @@ def inspect_beams(source: bytes) -> dict:
                      "voiceId": event["voiceId"], "staffId": event["staffId"],
                      "sourceTick": starts[event["measureId"]] + ticks(event["offsetQuarter"]),
                      "boundaryEventId": boundary, "action": action, "reason": reason})
-    return {"sourceSha256": revision, "ppq": 480, "events": rows}
+    return {"sourceSha256": revision, "ppq": doc["ppq"], "measures": measures, "events": rows}
 
 
 def edit_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -> bytes:
     """Change one primary beam boundary before a written attack, preserving other cuts."""
-    notation, _, _, _ = _review_piano(source, expected_sha256)
+    doc, _, _, _ = _review_piano(source, expected_sha256)
+    notation = doc["notation"]
     if action not in ("split", "join") or not isinstance(event_id, str):
         raise StaffEditError("INVALID_SELECTION")
     events = {e["id"]: e for e in notation["events"]}
@@ -164,7 +180,8 @@ def preview_beam(source: bytes, expected_sha256: str, event_id: str, action: str
 def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target: str,
                *, event_ids: list[str] | None = None) -> bytes:
     """Move complete playback notes selected directly or through written events."""
-    notation, hands, home, crossed = _review_piano(source, expected_sha256)
+    doc, hands, home, crossed = _review_piano(source, expected_sha256)
+    notation = doc["notation"]
     count = len(notation["measures"])
     if event_ids is None:
         event_ids = []

@@ -22,11 +22,11 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 <a id="piano-staff"></a>
 ## Piano staff and beam editing
 
-Inspect beam actions and exclusions by Source Tick and voice. Move notes and graces, preview hooks, split and rejoin beams.
+Inspect actual measure ranges and beam actions by voice. Move notes and graces, preview hooks, split and rejoin beams.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python example. Pickup, triplets, quintuplets, cross-staff hooks and OSTFP. No DAW or renderer. 112 cases · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [112 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) |
+| Python example. Pickups, short endings, tuplets, cross-staff beams and OSTFP. No DAW or renderer. 338 cases · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) |
 
 <a id="recognition"></a>
 ## Score recognition
