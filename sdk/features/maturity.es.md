@@ -13,18 +13,18 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **31** · ◐ Soporte limitado **6** · P Vista previa **26** · △ Experimental **31** · E Ejemplo de referencia **36**
+**Implementación**  ◎ Contrato estable **31** · ◐ Soporte limitado **12** · P Vista previa **26** · △ Experimental **39** · E Ejemplo de referencia **41**
 
 **Planes y carencias**  ◇ Previsto **4** · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
-**Pruebas y garantías**  ? Sin verificar **13** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Reducción automática de ruido con salida de audio](#scope-noise-reduction) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
+**Pruebas y garantías**  ? Sin verificar **14** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Canción completa a partir de texto](#scope-gen-full-song) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Reducción automática de ruido con salida de audio](#scope-noise-reduction) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
 **Responsabilidad y alcance**  H Responsabilidad del anfitrión **5** · — Fuera de alcance **3** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## Estado de integración
 
-[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Ataques, tono y tempo](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Generación musical por parte](#area-arrangement) · [Arreglos de varios compases](#area-composition) · [Regeneración selectiva](#area-regeneration) · [Comparación, escucha y adopción](#area-generation-review) · [Transporte, tempo y compás](#area-transport) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Ataques, tono y tempo](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
 - **DAW · ● Conectado (6)**　[Entrada y salida de partituras y proyectos](#scope-score-io) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Anfitrión VST3](#scope-hosts)
 - **DAW · D En desarrollo (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · importación](#scope-musicxml) · [DSP en serie sin conexión](#scope-serial)
@@ -86,7 +86,7 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 
 Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados. Texto con asistencia automática.
 
-[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Ataques, tono y tempo](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Generación musical por parte](#area-arrangement) · [Arreglos de varios compases](#area-composition) · [Regeneración selectiva](#area-regeneration) · [Comparación, escucha y adopción](#area-generation-review) · [Transporte, tempo y compás](#area-transport) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Ataques, tono y tempo](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
 <a id="legend"></a>
 ### Leyenda
@@ -213,9 +213,69 @@ Los símbolos enlazados llevan a las pruebas.
 | [Seguimiento visual en DAW](notation.es.md#playhead)<a id="scope-playback-verification"></a> | **?** | ? | ? | — | ? | No se verificó el seguimiento de notas en la pantalla de una DAW. |
 
 <a id="area-arrangement"></a>
-## Arreglos y generación
+## Generación musical por parte
 
-[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **△** Experimental · **?** Sin verificar · **H** Responsabilidad del anfitrión
+El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empieza con un compás por parte o cuatro de acordes. Las cifras describen ejemplos, no la duración máxima de una canción.
+
+[Arreglos de varios compases](#area-composition) · [Regeneración selectiva](#area-regeneration) · [Comparación, escucha y adopción](#area-generation-review)
+
+[Pruebas del SDK](../python/tests/test_music_generation.py) · [Cuatro compases](#scope-gen-four) · [Canción a partir de texto](#scope-gen-full-song)
+
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado
+
+**DAW / PLG / EXT**　**A** Componente · **?** Sin verificar · **—** No aplica
+
+**Tools**　**?** Vía sin verificar
+
+| Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Progresión de cuatro compases](../reference/python/generation.md#generate_harmony)<a id="scope-gen-chords"></a> | **◐** | A | ? | — | ? | Indica la tonalidad y cuatro compases vacíos. Propone un acorde por compás en modo mayor, menor natural o menor armónico. |
+| [Cadencias y variantes](../../examples/sdk/offline-harmony.py)<a id="scope-gen-ending"></a> | **◐** | A | ? | — | ? | Termina en la tónica, deja abierta la dominante o usa una cadencia plagal. En do mayor, C–Am–Dm–G prepara la continuación. La semilla selecciona patrones. |
+| [Melodía de un compás](../reference/python/generation.md#generate_melody)<a id="scope-gen-lead"></a> | **◐** | A | ? | — | ? | Rellena un clip vacío según acorde y registro. El patrón básico usa cuatro negras en 4/4 o dos negras con puntillo en 6/8. |
+| [Bajo de fundamental y quinta](../reference/python/generation.md#generate_bass)<a id="scope-gen-bass"></a> | **◐** | A | ? | — | ? | Elige la fundamental y un clip vacío. El ejemplo en 4/4 usa una blanca y dos negras. También admite 3/4 y 6/8. |
+| [Bombo, caja y charles](../reference/python/generation.md#generate_rhythm)<a id="scope-gen-drums"></a> | **◐** | A | ? | — | ? | Asigna tres sonidos del kit para un compás de notas. La prueba en 6/8 tiene ocho golpes en dos grupos. Hace falta un instrumento para oírlos. |
+| [Tres partes en un compás](../reference/python/generation.md#generate_phrase)<a id="scope-gen-phrase"></a> | **◐** | A | ? | — | ? | Propone melodía, bajo y batería para un mismo compás preparado. En la prueba de 6/8 hay dos notas de melodía, dos de bajo y ocho golpes. |
+
+<a id="area-composition"></a>
+## Arreglos de varios compases
+
+[Leyenda](#legend) · **Estado**　**△** Experimental · **E** Ejemplo de referencia
+
+**DAW / PLG / EXT**　**E** Solo ejemplo · **?** Sin verificar · **—** No aplica
+
+**Tools**　**E** Solo ejemplo · **?** Vía sin verificar
+
+| Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Frase de dos compases](../../examples/sdk/offline-phrase-sequence.py)<a id="scope-gen-two"></a> | **E** | E | ? | — | ? | Genera un compás cada vez y escribe solo si ambos pasan la validación. El ejemplo Python mantiene 3/4, 4/4 o 6/8. |
+| [Cuatro compases con acordes y tres partes](../../examples/sdk/compose-offline.py)<a id="scope-gen-four"></a> | **E** | E | ? | — | ? | Prepara cuatro compases en Core u OSTFP. Se generaron 4 acordes en ambos casos. En 3/4 hubo 12 notas de melodía, 8 de bajo y 36 golpes. En 6/8 fueron 8, 8 y 32. |
+| [Cuatro compases tras la introducción](../../examples/sdk/composition-mixed-meter.ostf)<a id="scope-gen-intro"></a> | **E** | E | ? | — | ? | Con compose-offline.py, desde el tick 1920 tras la introducción en 4/4 se generan cuatro compases de 6/8. Empezar en cero cruza el cambio de compás y se rechaza. |
+| [Secciones y reparto de pistas](../../examples/sdk/scoped-generation/README.md#staged)<a id="scope-gen-layout"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged) | Elige secciones y funciones de pista entre las plantillas del anfitrión. Después compara armonías y partes. Se necesitan clips preparados. |
+| [Repetición y variación de motivos](../../examples/sdk/scoped-generation/README.md#motif)<a id="scope-gen-motif"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#motif) | En cuatro compases, los dos primeros repiten do–mi–sol–mi y el final cambia a do–sol–mi–do. El bajo sigue los acordes y la batería mantiene el pulso. |
+| [Silencios, contratiempos y duración](../../examples/sdk/scoped-generation/README.md#timed-parts)<a id="scope-gen-gates"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#timed-parts) | Retrasa una nota medio pulso y sostenla más allá del tercer tiempo. El patrón redujo los ataques de 50 a 43 en cuatro compases y tres partes. |
+| [Cambios de compás y acordes internos](../../examples/sdk/scoped-generation/README.md#group-chords)<a id="scope-gen-groups"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#group-chords) | Arregla sobre F–Dm–Si♭ al pasar de 5/4 a 7/8. Indica grupos e identificadores de acorde. Solo cambia el acorde entre grupos. |
+| [Swing y redobles de batería](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#groove) | A 480 PPQ el contratiempo pasa del tick 240 al 288. Solo el último pulso de las secciones elegidas recibe un redoble. |
+
+<a id="area-regeneration"></a>
+## Regeneración selectiva
+
+[Leyenda](#legend) · **Estado**　**△** Experimental
+
+**DAW / PLG / EXT**　**E** Solo ejemplo · **?** Sin verificar · **—** No aplica
+
+**Tools**　**E** Solo ejemplo
+
+| Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Relleno alrededor de una nota](../../examples/sdk/scoped-generation/README.md#infill)<a id="scope-gen-infill"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#infill) | Conserva el la original en un compás de 6/8 y compara dos frases en los huecos. Las notas nuevas no pueden solaparse con él. |
+| [Melodía y bajo con notas sostenidas](../../examples/sdk/scoped-generation/README.md#ensemble-infill)<a id="scope-gen-duet"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#ensemble-infill) | Al pasar de 5/4 a 7/8 conserva el re de ambas voces. Compara melodía A con bajo B y la combinación inversa. |
+| [Regenerar la melodía del puente](../../examples/sdk/scoped-generation/README.md#staged-review)<a id="scope-gen-bridge"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | Indica los identificadores de las notas que se pueden sustituir. En el ejemplo cambiaron las nueve notas elegidas del puente. |
+| [Nuevo bajo para una melodía guardada](../../examples/sdk/scoped-generation/README.md#retry-part)<a id="scope-gen-retry"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#retry-part) | Reabre el dúo, conserva la melodía y compara dos bajos. El anfitrión aplica uno y puede deshacerlo. |
+
+<a id="area-generation-review"></a>
+## Comparación, escucha y adopción
+
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar · **H** Responsabilidad del anfitrión
 
 **DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **H** Por integrar · **?** Sin verificar · **—** No aplica
 
@@ -223,12 +283,26 @@ Los símbolos enlazados llevan a las pruebas.
 
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
+| [Comparar y aplicar dos arreglos](../../examples/sdk/scoped-generation/README.md#staged-review)<a id="scope-arrangement"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | Python y JavaScript comparan dos arreglos de tres partes. De 50 notas cambiaron 17 de melodía. Se aplicó B y se recuperaron los bytes originales al deshacer. |
+| [Preparar la escucha de una frase](../../examples/sdk/preview-generated-phrase.py)<a id="scope-gen-audition"></a> | **E** | E | ? | — | ? | Convierte las notas revisadas en un programa DSP de escucha. El audio final requiere renderizado y mezcla posteriores. |
+| [Canción completa a partir de texto](../../examples/sdk/compose-offline.py)<a id="scope-gen-full-song"></a> | **?** | ? | ? | ? | ? | El ejemplo parte de cuatro compases preparados. No se ha verificado la creación de audio completo con voz y mezcla solo a partir de un género o ambiente. |
+| [Comparar una versión anterior](../../examples/sdk/scoped-generation/README.md#recall)<a id="scope-gen-recall"></a> | **E** | E | ? | — | ? | Compara el cambio de bajo con la versión posterior que también cambia la melodía. Se guardan ambas rondas y la comparación no modifica la partitura. |
 | [Diagnósticos de candidatos](../../examples/sdk/generation-validation/README.md#validation.es)<a id="scope-validation"></a> | **◎** | A | ? | — | ? | Python y TypeScript conservan el orden, la gravedad y las referencias de siete diagnósticos de candidatos inspeccionados. |
 | [Aceptación de candidatos](../../examples/sdk/generation-validation/README.md#validation.es)<a id="scope-adoption"></a> | **H** | H | H | — | H | El anfitrión decide si aplica la propuesta tras revisar los diagnósticos. |
-| [Generación de arreglos](score.es.md#arrangement)<a id="scope-arrangement"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | Los anfitriones comparan propuestas y permiten aplicar en lote y deshacer. |
 | [Conexión a IA externa y DAW](score.es.md#arrangement)<a id="scope-arrangement-verification"></a> | **?** | ? | ? | — | ? | Faltan pruebas con un proveedor real y una DAW. |
-| [Acompañamiento rítmico](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#groove) | Ambos anfitriones verificaron ataques y deshacer con un compás de 6/8. |
 | [Escucha del acompañamiento en DAW](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | ? | Sin pruebas de reproducción en DAW ni de escucha. |
+
+<a id="area-transport"></a>
+## Transporte, tempo y compás
+
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **H** Responsabilidad del anfitrión
+
+**DAW / PLG / EXT**　**A** Componente · **H** Por integrar · **?** Sin verificar · **—** No aplica
+
+**Tools**　**H** A cargo del anfitrión · **?** Vía sin verificar
+
+| Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
+|---|:---:|:---:|:---:|:---:|:---:|---|
 | [Reproducción, parada, búsqueda y bucle (control por fotogramas)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | ? | Python calcula tramos, silencio final y siguiente posición. La secuencia del bucle coincide con distintas divisiones de bloque. |
 | [Salida de audio y restauración tras búsqueda](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | El anfitrión controla el dispositivo y restaura voces, MIDI y DSP tras un salto. |
 | [Mapas Core de tempo y compás](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◎** | A | ? | — | ? | Python lee los mapas completos de Core 5.4.0 y 6.0.0 con BPM exactos, cambios de compás y agrupaciones de pulsos. |

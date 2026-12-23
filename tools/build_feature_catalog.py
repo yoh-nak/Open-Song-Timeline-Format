@@ -178,7 +178,11 @@ AREAS = {
     "files": ("Scores and projects", "スコア・プロジェクト", "Partituras y proyectos", "乐谱与工程"),
     "midi-editing": ("Piano roll and MIDI editing", "ピアノロール・MIDI編集", "Piano roll y edición MIDI", "钢琴卷帘与 MIDI 编辑"),
     "notation": ("Notation and editing", "記譜・楽譜編集", "Notación y edición", "记谱与编辑"),
-    "arrangement": ("Arrangement", "編曲・生成", "Arreglos y generación", "编曲与生成"),
+    "arrangement": ("Music generation by part", "音楽生成・コードと各パート", "Generación musical por parte", "音乐生成与各声部"),
+    "composition": ("Multi-bar arrangements", "複数小節の編曲とリズム", "Arreglos de varios compases", "多小节编曲与节奏"),
+    "regeneration": ("Selective regeneration", "既存の演奏を残した部分再生成", "Regeneración selectiva", "保留原演奏的局部再生成"),
+    "generation-review": ("Review, audition and adoption", "生成案の比較・試聴・採用", "Comparación, escucha y adopción", "生成方案的比较、试听与采纳"),
+    "transport": ("Playback, tempo and meter", "再生制御・テンポ・拍子", "Transporte, tempo y compás", "播放控制、速度与拍号"),
     "sound": ("Instruments and DSP", "音源・DSP", "Instrumentos y DSP", "音源与 DSP"),
     "pitch": ("Pitch and audio editing", "音程・音声編集", "Tono y edición de audio", "音高与音频编辑"),
     "voice": ("Singing", "歌声合成", "Síntesis vocal", "歌声合成"),
@@ -629,6 +633,16 @@ def maturity_section(lang, home, ref, note):
         if not entries:
             raise ValueError(f"Empty maturity area: {key}")
         lines += [anchor("area-" + key), "## " + AREAS[key][i], ""]
+        if key == "arrangement":
+            lines += [("The offline SDK proposes chords and notes for a prepared score. Start with one bar per part or a four-bar progression. The examples below show tested sizes, not a song-length limit.",
+                       "オフラインで、用意したスコアにコードやノートを提案します。各パートは1小節、コード進行は4小節が基本単位です。以下の小節数は実例の規模で、曲全体の長さの上限ではありません。",
+                       "El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empieza con un compás por parte o cuatro de acordes. Las cifras describen ejemplos, no la duración máxima de una canción.",
+                       "离线 SDK 在预设乐谱中提出和弦和音符方案。每个声部以一小节为单位，和弦进行以四小节为单位。示例长度不代表整曲长度上限。")[i], "",
+                      " · ".join(f"[{AREAS[k][i]}](#area-{k})" for k in ("composition", "regeneration", "generation-review")), "",
+                      ("[SDK tests](../python/tests/test_music_generation.py) · [Four-bar example](#scope-gen-four) · [Full song from text](#scope-gen-full-song)",
+                       "[SDKの試験条件](../python/tests/test_music_generation.py) · [4小節の編曲例](#scope-gen-four) · [文章からの楽曲生成](#scope-gen-full-song)",
+                       "[Pruebas del SDK](../python/tests/test_music_generation.py) · [Cuatro compases](#scope-gen-four) · [Canción a partir de texto](#scope-gen-full-song)",
+                       "[SDK 测试](../python/tests/test_music_generation.py) · [四小节编曲](#scope-gen-four) · [文字生成整曲](#scope-gen-full-song)")[i], ""]
         if key == "analysis":
             lines += [("For cut markers, tuning and grid suggestions, start with the offline measurements below. For processed audio, see the next two tables.",
                        "録音を切る位置や音程、グリッドの目安を得るには下のオフライン解析を使います。音声を加工したい場合は次の2表を参照してください。",

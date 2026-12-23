@@ -46,5 +46,37 @@
   "daw:undo": [
     "host",
     "#scope-tool-save"
+  ],
+  "gen-layout": [
+    "example",
+    "../../examples/sdk/scoped-generation/README.md#staged"
+  ],
+  "gen-motif": [
+    "example",
+    "../../examples/sdk/scoped-generation/README.md#motif"
+  ],
+  "gen-gates": [
+    "example",
+    "../../examples/sdk/scoped-generation/README.md#timed-parts"
+  ],
+  "gen-groups": [
+    "example",
+    "../../examples/sdk/scoped-generation/README.md#group-chords"
+  ],
+  "gen-infill": [
+    "example",
+    "../../examples/sdk/scoped-generation/README.md#infill"
+  ],
+  "gen-duet": [
+    "example",
+    "../../examples/sdk/scoped-generation/README.md#ensemble-infill"
+  ],
+  "gen-bridge": [
+    "example",
+    "../../examples/sdk/scoped-generation/README.md#staged-review"
+  ],
+  "gen-retry": [
+    "example",
+    "../../examples/sdk/scoped-generation/README.md#retry-part"
   ]
 }

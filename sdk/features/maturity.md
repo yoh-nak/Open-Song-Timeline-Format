@@ -13,18 +13,18 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **31** · ◐ Limited support **6** · P Preview **26** · △ Experimental **31** · E Reference example **36**
+**Implementation**  ◎ Stable contract **31** · ◐ Limited support **12** · P Preview **26** · △ Experimental **39** · E Reference example **41**
 
 **Plans and gaps**  ◇ Planned **4** · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
-**Evidence and guarantees**  ? Unverified **13** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
+**Evidence and guarantees**  ? Unverified **14** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Complete song from a text prompt](#scope-gen-full-song) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
 **Responsibility and scope**  H Host responsibility **5** · — Out of scope **3** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## Integration readiness
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio timing and pitch](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio timing and pitch](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 - **DAW · ● Wired (6)**　[Score and project I/O](#scope-score-io) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [VST3 host](#scope-hosts)
 - **DAW · D Dev build (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · import](#scope-musicxml) · [Offline serial DSP](#scope-serial)
@@ -86,7 +86,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 
 Follow each feature link for evidence. The rating covers only the stated interface and environment. Machine-assisted text.
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Arrangement](#area-arrangement) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio timing and pitch](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio timing and pitch](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 <a id="legend"></a>
 ### Symbol key
@@ -213,9 +213,69 @@ Linked symbols open the supporting evidence.
 | [DAW playhead display](notation.md#playhead)<a id="scope-playback-verification"></a> | **?** | ? | ? | — | ? | No DAW display test for the reference note mapping. |
 
 <a id="area-arrangement"></a>
-## Arrangement
+## Music generation by part
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **△** Experimental · **?** Unverified · **H** Host responsibility
+The offline SDK proposes chords and notes for a prepared score. Start with one bar per part or a four-bar progression. The examples below show tested sizes, not a song-length limit.
+
+[Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review)
+
+[SDK tests](../python/tests/test_music_generation.py) · [Four-bar example](#scope-gen-four) · [Full song from text](#scope-gen-full-song)
+
+[Symbol key](#legend) · **Status**　**◐** Limited support
+
+**DAW / PLG / EXT**　**A** Component · **?** Unknown · **—** Not applicable
+
+**Tools**　**?** No confirmed route
+
+| Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Four-bar chord progression](../reference/python/generation.md#generate_harmony)<a id="scope-gen-chords"></a> | **◐** | A | ? | — | ? | Give the key and four empty bars. The offline generator proposes one chord per bar in major, natural minor or harmonic minor. |
+| [Cadence and alternatives](../../examples/sdk/offline-harmony.py)<a id="scope-gen-ending"></a> | **◐** | A | ? | — | ? | End on the tonic, leave the dominant open or use a plagal close. In C major try C–Am–Dm–G for a lead-in. A seed selects among preset patterns. |
+| [Single-bar melody](../reference/python/generation.md#generate_melody)<a id="scope-gen-lead"></a> | **◐** | A | ? | — | ? | Fill an empty melody clip from a chord and register. In 4/4 the basic pattern has four quarter notes. In 6/8 it uses two dotted-quarter slots. |
+| [Root and fifth bass line](../reference/python/generation.md#generate_bass)<a id="scope-gen-bass"></a> | **◐** | A | ? | — | ? | Choose a root and an empty bass clip. The 4/4 example uses one half note and two quarters. The API also handles 3/4 and 6/8. |
+| [Kick, snare and hi-hat](../reference/python/generation.md#generate_rhythm)<a id="scope-gen-drums"></a> | **◐** | A | ? | — | ? | Assign three kit slots to make one bar of drum notes. The 6/8 test has eight hits across two groups. Playback requires a sound source. |
+| [Three parts in one bar](../reference/python/generation.md#generate_phrase)<a id="scope-gen-phrase"></a> | **◐** | A | ? | — | ? | Generate melody, bass and drums against the same prepared bar. The 6/8 test has two melody notes, two bass notes and eight drum hits. |
+
+<a id="area-composition"></a>
+## Multi-bar arrangements
+
+[Symbol key](#legend) · **Status**　**△** Experimental · **E** Reference example
+
+**DAW / PLG / EXT**　**E** Example only · **?** Unknown · **—** Not applicable
+
+**Tools**　**E** Reference example · **?** No confirmed route
+
+| Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Two-bar phrase](../../examples/sdk/offline-phrase-sequence.py)<a id="scope-gen-two"></a> | **E** | E | ? | — | ? | Run the one-bar generator twice and write only after both bars pass validation. Choose a fixed 3/4, 4/4 or 6/8 meter. |
+| [Four-bar trio with chords](../../examples/sdk/compose-offline.py)<a id="scope-gen-four"></a> | **E** | E | ? | — | ? | Prepare four bars in Core or OSTFP. Both runs produced 4 chords. Melody notes, bass notes and drum hits totaled 12, 8 and 36 in 3/4 and 8, 8 and 32 in 6/8. |
+| [Four bars after an intro](../../examples/sdk/composition-mixed-meter.ostf)<a id="scope-gen-intro"></a> | **E** | E | ? | — | ? | In compose-offline.py start at tick 1920 after the 4/4 intro to arrange four bars of 6/8. Starting at zero crosses the meter change and is rejected. |
+| [Section and track layout](../../examples/sdk/scoped-generation/README.md#staged)<a id="scope-gen-layout"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged) | Choose among supplied section layouts and track roles, then compare harmony and parts. The host must supply the allowed layouts and clips. |
+| [Motif repetition and variation](../../examples/sdk/scoped-generation/README.md#motif)<a id="scope-gen-motif"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#motif) | In a four-bar example the first two bars repeat C–E–G–E. The ending changes to C–G–E–C. Bass follows the chord change while drums keep time. |
+| [Rests, offbeats and note lengths](../../examples/sdk/scoped-generation/README.md#timed-parts)<a id="scope-gen-gates"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#timed-parts) | Delay a note by half a beat and hold it across beat three. In the four-bar trio this timing pattern reduced attacks from 50 to 43. |
+| [Changing meter and chords within a bar](../../examples/sdk/scoped-generation/README.md#group-chords)<a id="scope-gen-groups"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#group-chords) | Arrange over an existing F–Dm–B♭ progression across 5/4 and 7/8. Supply beat groups and chord IDs. Chords may change only at group boundaries. |
+| [Swing and drum fills](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#groove) | At 480 PPQ the example shifts the offbeat from tick 240 to 288. A drum fill marks only the last pulse of selected sections. |
+
+<a id="area-regeneration"></a>
+## Selective regeneration
+
+[Symbol key](#legend) · **Status**　**△** Experimental
+
+**DAW / PLG / EXT**　**E** Example only · **?** Unknown · **—** Not applicable
+
+**Tools**　**E** Reference example
+
+| Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Fill gaps around a retained note](../../examples/sdk/scoped-generation/README.md#infill)<a id="scope-gen-infill"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#infill) | Keep the original A in a 6/8 bar and compare two phrases in the free space around it. Retained notes must not overlap new notes. |
+| [Melody and bass around held notes](../../examples/sdk/scoped-generation/README.md#ensemble-infill)<a id="scope-gen-duet"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#ensemble-infill) | Across 5/4 and 7/8, retain the D in both voices. Compare melody A with bass B against the reverse pairing. |
+| [Rewrite the bridge melody](../../examples/sdk/scoped-generation/README.md#staged-review)<a id="scope-gen-bridge"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | Select the note IDs to replace. The bridge comparison changed all nine selected notes while limiting the rewrite to the specified passage. |
+| [New bass under a saved melody](../../examples/sdk/scoped-generation/README.md#retry-part)<a id="scope-gen-retry"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#retry-part) | Reopen a saved duet, keep its melody and compare two bass choices. The host applies one and can undo the change. |
+
+<a id="area-generation-review"></a>
+## Review, audition and adoption
+
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **△** Experimental · **E** Reference example · **?** Unverified · **H** Host responsibility
 
 **DAW / PLG / EXT**　**A** Component · **E** Example only · **H** Host work · **?** Unknown · **—** Not applicable
 
@@ -223,12 +283,26 @@ Linked symbols open the supporting evidence.
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
+| [Compare and apply two arrangements](../../examples/sdk/scoped-generation/README.md#staged-review)<a id="scope-arrangement"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | Python and JavaScript compare two three-part scores. In one test 17 melody notes differed among 50 events. Apply B and undo to restore the original bytes. |
+| [Audition a generated passage](../../examples/sdk/preview-generated-phrase.py)<a id="scope-gen-audition"></a> | **E** | E | ? | — | ? | Turn reviewed notes into a separate DSP program for playback. Rendering and mixing the final audio require additional steps. |
+| [Complete song from a text prompt](../../examples/sdk/compose-offline.py)<a id="scope-gen-full-song"></a> | **?** | ? | ? | ? | ? | The four-bar example starts with a prepared score. No verified path turns a genre or mood prompt alone into a complete recording with vocals and a final mix. |
+| [Compare an earlier take](../../examples/sdk/scoped-generation/README.md#recall)<a id="scope-gen-recall"></a> | **E** | E | ? | — | ? | Compare a bass-only revision with the later melody and bass revision. The saved session keeps both rounds. Comparison leaves the score untouched. |
 | [Generation candidate diagnostics](../../examples/sdk/generation-validation/README.md#validation)<a id="scope-validation"></a> | **◎** | A | ? | — | ? | Python and TypeScript preserve the order, severity and evidence references of seven diagnostics on inspected candidates. |
 | [Candidate adoption](../../examples/sdk/generation-validation/README.md#validation)<a id="scope-adoption"></a> | **H** | H | H | — | H | The host decides whether to apply a candidate after reviewing diagnostics. |
-| [Arrangement generation](score.md#arrangement)<a id="scope-arrangement"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#staged-review) | Reference hosts compare candidates and support batch apply and undo. |
 | [Live AI and DAW connection](score.md#arrangement)<a id="scope-arrangement-verification"></a> | **?** | ? | ? | — | ? | Local tests do not establish live provider or DAW behavior. |
-| [Rhythm accompaniment](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | [E](../../examples/sdk/scoped-generation/README.md#groove) | Both reference hosts checked drum timing and undo, including a 6/8 bar. |
 | [Accompaniment in a DAW](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | ? | No DAW playback or listening evaluation for the generated groove. |
+
+<a id="area-transport"></a>
+## Playback, tempo and meter
+
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **H** Host responsibility
+
+**DAW / PLG / EXT**　**A** Component · **H** Host work · **?** Unknown · **—** Not applicable
+
+**Tools**　**H** Host action · **?** No confirmed route
+
+| Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|:---:|---|
 | [Play, stop, seek and loop (frame control)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | ? | Python plans the playback frame spans, trailing silence and next position. Exact loop wraps give the same frame sequence across block partitions. |
 | [Device playback and seek restoration](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | The host drives the audio device and restores voices, MIDI state and DSP state after a seek. |
 | [Core tempo and meter maps](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◎** | A | ? | — | ? | Python reads the complete authored Core 5.4.0 and 6.0.0 maps with exact step BPM, meter changes and optional beat groups. |
