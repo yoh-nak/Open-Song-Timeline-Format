@@ -467,6 +467,7 @@
     "clapRecallPublishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.5",
     "clapRecallPublicCheck": "70 entries and 4 fixture hashes verified. 8192 exact stereo frames, 2560 overlapping load/save pairs. No DAW test.",
     "clapControlsReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.6.json",
+    "clapPaced": "sdk/instrument-dsp/plugin/CLAP.md#paced develop probe on rc.6, Windows 11 x64 48 kHz 32 voices 64/128/480 frames, 3565/3308/1324 deadline misses per 4096, 3543/3270/1253 expired at entry. Timer simulation only. Next compare device callbacks.",
     "clapControls": "sdk/instrument-dsp/plugin/CLAP.md#controls 0.28.0-rc.6, codex/keys-c-abi base 47286c3d1. 96 CLAP parameters, Windows x64 48 kHz, 8192 exact frames vs MIDI, validator 33 passed 11 skipped. Separate develop probe sdk/instrument-dsp/plugin/CLAP.md#timing, Windows 11 x64 48 kHz 32 voices 64/128/480 frames missed 40/77/64 of 4096 each. C11 results separate. No DAW. Next correlate scheduler switches with callback outliers.",
     "clapRecallReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.5.json",
     "clapRecall": "sdk/instrument-dsp/plugin/CLAP.md 0.28.0-rc.5, codex/keys-c-abi base 8d54a372f. Windows 11 x64 CLAP 1.2.7, 132-byte setup, 8192 exact stereo frames at 48 kHz, nine invalid records and two stream failures rejected. Double-buffered publication passed 10 x 256 concurrent load/save pairs. Validator 21 passed, 23 skipped. No DAW or deadline claim.",
