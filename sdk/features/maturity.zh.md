@@ -212,8 +212,8 @@
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
-| [离线音高处理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | — | 仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。 |
-| [音频区间编辑](pitch.zh.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | — | Python 原型检查分析窗口和边界，52 个区间的 156 个 WAV 一致。 |
+| [离线音高处理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | 仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。 |
+| [音频区间编辑](pitch.zh.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | ◇ | Python 原型检查分析窗口和边界，52 个区间的 156 个 WAV 一致。 计划由宿主接收外设和 LLM 的编辑请求。 |
 | [音频时间变形渲染](pitch.zh.md#audio-editing)<a id="scope-warp-render"></a> | **◇** | × | × | — | 时间变形渲染仍在规划，选择分析区间不会改变录音长度。 |
 | [音高曲线裁剪与延长](pitch.zh.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | Python 与 Node 在 12 个指定端点取整的裁剪和 48 个单音延长样本中得到一致的 WAV。 |
 | [音高对比试听](pitch.zh.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | 已验证浏览器静音播放和模拟回答。 |

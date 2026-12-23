@@ -508,6 +508,7 @@ Windows x64 · Python 3.12.14 + Node 24.22.3 · VocalSet mono PCM16 44100 Hz · 
 ```text
 python -B tools/pitch_history.py start SOURCE.wav EDIT.json HANDOFF_SHA256 NEW_FOLDER
 python -B tools/pitch_history.py edit SOURCE.wav HISTORY.json HISTORY_SHA256 NEW_FOLDER --plan PLAN.json
+python -B tools/pitch_history.py select SOURCE.wav HISTORY.json HISTORY_SHA256 NEW_FOLDER --index 0
 python -B tools/pitch_history.py {reopen,undo,redo} SOURCE.wav HISTORY.json HISTORY_SHA256 NEW_FOLDER
 python -B tools/test_pitch_history.py takes --node node
 ```
@@ -520,6 +521,9 @@ edit = run(history, "edit", source, "v0/history.json", start["historySha256"],
            "v1", "--plan", "edits.json")
 back = run(history, "undo", source, "v1/history.json", edit["historySha256"], "back")
 again = run(history, "redo", source, "back/history.json", back["historySha256"], "again")
+initial = run(history, "select", source, "v1/history.json", edit["historySha256"],
+              "initial", "--index", "0")
+assert initial == back
 assert back["receipt"] == start["receipt"] and again == edit
 assert Path("again/preview.wav").read_bytes() == Path("both.wav").read_bytes()
 # After review, apply the selected version using its handoff digest.
@@ -543,6 +547,7 @@ assert run(handoff, "apply", source, "again/edit.json", again["handoffSha256"],
 |---|---|
 | versions, cursor | Exact handoff strings for one analysis, zero-based cursor. No WAVs or host paths in the history. |
 | history-full, history-too-large | 16 versions including the starting edit, 1 MiB total JSON. No silent eviction. |
+| expected-index-only-for-select, invalid-index | Supply an integer from 0 through len(versions) − 1 for select only. No output on error. |
 | nothing-to-undo, nothing-to-redo | Stop at either end. No new folder. |
 | untrusted-record, stale-analysis, stale-version | Reject digest or source mismatches. Node verifies the selected render from the original. |
 | unchanged-curve | Identical curve data does not consume a version. |
@@ -555,3 +560,19 @@ Windows x64 · Python 3.12.14 + Node 24.22.3 · 4 VocalSet takes · 4/4 undo and
 - EN　Controlled audio covered branching, version limit, stale digest, changed source and preserved noise and silence. Renderer and boundary figures are unchanged. No DAW, listening or cross-OS checks.
 - ES　Se probaron ramas, límite de versiones, resumen obsoleto, fuente modificada y conservación de ruido y silencio con audio sintético. Sin DAW, escucha ni pruebas entre sistemas.
 - ZH　合成音验证了分支、版本上限、过期摘要、原音变更及噪声与静音保留。未验证实际 DAW、听感或跨系统兼容性。
+
+### Direct selection · Experimental
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · VocalSet 4/4 · select 0 = undo (history.json, edit.json, preview.wav).
+
+- JA　同じ履歴内の版番号を指定すると、元音声からその版だけを再レンダーします。初版は0です。後続の版も残り、適用は別操作です。
+- EN　Select a version within the verified history (first index 0). Only that version renders from the source. Later versions remain available. Apply separately.
+- ES　Seleccione una versión del historial verificado desde el índice 0. Solo esa versión se renderiza desde el original. Las posteriores se conservan. Aplique por separado.
+- ZH　在已核验的历史中按编号选版（从 0 开始）。只从原音重新渲染所选版本，保留后续版本，另行应用。
+
+### External requests · Planned
+
+- JA　外部デバイスやLLMからの編集・別案生成指示は、ホストが共通の編集提案として受け取る想定です。ホストが対応機能、元音声の識別情報、履歴の照合値、フレーム区間と音程差（cent）を検証し、Portable DSPで試聴用の候補を生成します。適用はホスト側で別途承認します。EXTは機器の接続状況を示します。どちらの経路も未実装です。
+- EN　A host would accept device or LLM requests for edits or variants as shared proposals. It would check capabilities, source identity, history digest, frame range and cents before previewing via Portable DSP. Apply requires separate host approval. EXT tracks devices. Neither route is implemented.
+- ES　El anfitrión recibiría propuestas de edición o variantes de dispositivos o LLM. Antes de la escucha con Portable DSP comprobaría capacidades, fuente, resumen del historial, intervalo de cuadros y cents. Aplicar requeriría aprobación aparte. EXT indica dispositivos. Ambas vías están pendientes.
+- ZH　宿主计划以统一提案接收外设或 LLM 的编辑或变体请求，核验能力、原音标识、历史摘要、帧区间及音分偏移后，通过 Portable DSP 生成试听版本。应用须由宿主另行批准。EXT 仅指外设。两条路径均未实现。

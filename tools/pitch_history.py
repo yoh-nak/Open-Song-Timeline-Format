@@ -41,14 +41,18 @@ def validate(history):
     return versions, cursor
 
 
-def step(action, source, record, trusted, folder, *, plan=None, node="node"):
-    _require(action in ("start", "edit", "reopen", "undo", "redo"), "invalid-action")
+def step(action, source, record, trusted, folder, *, plan=None, node="node", index=None):
+    _require(action in ("start", "edit", "reopen", "undo", "redo", "select"), "invalid-action")
+    _require((action == "select") == (index is not None), "expected-index-only-for-select")
     _require((action == "edit") == (plan is not None), "expected-plan-only-for-edit")
     raw = _document(record)
     _require(_sha(raw) == trusted, "untrusted-record")
     history = (dict(format=HISTORY, cursor=0, versions=[raw.decode()])
                if action == "start" else _json(raw))
     versions, cursor = validate(history)
+    if action == "select":
+        _require(type(index) is int and 0 <= index < len(versions), "invalid-index")
+        cursor = index
     if action == "undo":
         _require(cursor > 0, "nothing-to-undo")
         cursor -= 1
@@ -90,7 +94,8 @@ def step(action, source, record, trusted, folder, *, plan=None, node="node"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("start", "edit", "reopen", "undo", "redo"))
+    parser.add_argument("action", choices=("start", "edit", "reopen", "undo", "redo", "select"))
+    parser.add_argument("--index", type=int, help="zero-based version in this history, select only")
     parser.add_argument("source", type=Path)
     parser.add_argument("record", type=Path, help="edit.json for start, history.json otherwise")
     parser.add_argument("trusted", help="handoffSha256 for start, historySha256 otherwise")

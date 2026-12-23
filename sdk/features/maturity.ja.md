@@ -212,8 +212,8 @@
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
-| [オフライン音程処理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | — | C ABIのモノラルPCM16レンダリングが対象です。試聴・編集の試作は別に扱います。 |
-| [音声区間の編集](pitch.ja.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | — | Python試作で解析区間と境界を確認。52区間でWAV 156件が一致しました。 |
+| [オフライン音程処理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | C ABIのモノラルPCM16レンダリングが対象です。試聴・編集の試作は別に扱います。 |
+| [音声区間の編集](pitch.ja.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | ◇ | Python試作で解析区間と境界を確認。52区間でWAV 156件が一致しました。 外部機器・LLMからホストへの編集指示は計画中。 |
 | [音声のワープ処理](pitch.ja.md#audio-editing)<a id="scope-warp-render"></a> | **◇** | × | × | — | 時間伸縮を伴う音声生成は計画段階です。解析区間の選択だけでは録音の長さは変わりません。 |
 | [音程カーブの切り出し・延長](pitch.ja.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | Python・Nodeで端点の丸め方を指定した切り出し12件と単音の延長48件でWAVが一致。 |
 | [音程の聴き比べ](pitch.ja.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ブラウザーの消音再生と模擬回答を確認しました。 |

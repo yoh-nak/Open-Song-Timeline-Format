@@ -1139,19 +1139,19 @@
     "target": "pitch{lang}.md#audio-editing",
     "en": [
       "Audio range editing",
-      "Python prototype checks analysis windows and boundaries. 156 WAVs matched over 52 ranges."
+      "Python prototype checks analysis windows and boundaries. 156 WAVs matched over 52 ranges. Device and LLM requests via host planned."
     ],
     "ja": [
       "音声区間の編集",
-      "Python試作で解析区間と境界を確認。52区間でWAV 156件が一致しました。"
+      "Python試作で解析区間と境界を確認。52区間でWAV 156件が一致しました。 外部機器・LLMからホストへの編集指示は計画中。"
     ],
     "es": [
       "Edición de intervalos de audio",
-      "Prototipo Python para ventanas y límites. Coincidieron 156 WAV en 52 intervalos."
+      "Prototipo Python para ventanas y límites. Coincidieron 156 WAV en 52 intervalos. Se prevén solicitudes de dispositivos y LLM mediante el anfitrión."
     ],
     "zh": [
       "音频区间编辑",
-      "Python 原型检查分析窗口和边界，52 个区间的 156 个 WAV 一致。"
+      "Python 原型检查分析窗口和边界，52 个区间的 156 个 WAV 一致。 计划由宿主接收外设和 LLM 的编辑请求。"
     ]
   },
   "warp-render": {

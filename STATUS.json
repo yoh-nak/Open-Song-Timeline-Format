@@ -29,7 +29,7 @@
     "branch": "develop",
     "verifiedSource": "9ad56aae4ebf3f73f45e57a16fb752e6bbb7a3e7",
     "scope": "tools/pitch_history.py and tools/test_pitch_history.py. Internal pitch-history/1 preview. No SDK or ABI change.",
-    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3, 4 VocalSet takes. Exact WAV and edit bytes on 4 undos and 4 redos after relocation. Synthetic branch and stale-input checks. No DAW or listening evidence.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3, 4 VocalSet takes. Exact WAV and edit bytes on 4 undos and 4 redos after relocation. Synthetic branch and stale-input checks. Direct select on Python 3.12.14 and Node 24.19.0 matched undo for 4 relocated takes, including history bytes. Device and LLM control planned only. No DAW or listening evidence.",
     "next": "python -B tools/test_pitch_history.py takes --node node then test revisions using multiple naturally separated phrases."
   },
   "onsetNoiseGrid": {
