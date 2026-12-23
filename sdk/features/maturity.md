@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  Stable contract **19** · Limited support **5** · Preview **17** · Experimental **20** · Reference example **15**
+**Implementation**  Stable contract **19** · Limited support **5** · Preview **17** · Experimental **20** · Reference example **16**
 
 **Plans and gaps**  Planned **3** ([Audio warp rendering](#scope-warp-render) / [Two-device collaboration](#scope-network-devices) / [Synchronized remote playback](#scope-network-playback)) · Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -58,7 +58,7 @@ Counts cover the selected tasks only. They measure neither development effort no
 | [Track freeze](../reference/python/archive.md#stage_draft_track_freeze) | Partial | Draft API packages a verified render and preserves the source. | Render the track and switch playback sources |
 | [Mixdown and WAV export](compatibility.md#formats) | Partial | Serial DSP produces PCM. WAV writing is shown in offline examples. | Render all tracks, mix buses, handle tails and encode |
 | [Stem export](../../examples/sdk/offline-singing/native-stems.md) | Example | Node and C# example exchanges two synthesized vocal stems. | Select and batch-render arbitrary tracks or buses |
-| [Network collaboration](network.md#network-recovery) | Example | Resume an interrupted WAV replacement and recover the saved result. | Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities. |
+| [Network collaboration](network.md#network-delivery) | Example | Check saved ranges and the receipt before retrying a WAV edit. | Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities. |
 | [Project note exchange](conversion.md#dawproject) | Example | Experimental Core interchange with DAWproject and four vocal formats. Lyrics and velocity support differ. | Review losses and test in the destination editor |
 | [Vocal arrangement and recall](singing.md#voice-binding) | Example | Two-voice IPA example with selective resynthesis and verified stored WAVs. | Manage cast, fonts and playback policy |
 
@@ -231,3 +231,4 @@ Follow each feature link for evidence. The rating covers only the stated interfa
 | [Two-device collaboration](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **Planned** | Next test the same receipt over authenticated HTTPS with delay, loss and retries. |
 | [Synchronized remote playback](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **Planned** | Measure clock drift and Visit alignment across devices. No live ensemble latency guarantee. |
 | [Resume an edit with mutual TLS](network.md#network-mtls)<a id="scope-network-mtls"></a> | **Reference example** | Windows loopback HTTPS, TLS 1.3. Python and Node.js resume a 200 ms WAV after certificate rotation and recover a lost receipt. Old certificates and grants are rejected on restart. |
+| [Automatic HTTPS recovery](network.md#network-delivery)<a id="scope-network-delivery"></a> | **Reference example** | Python, Windows loopback mTLS. A 200 ms WAV needed one range retry after delay, loss and replay. A 60 s WAV used 46 ranges sent once and one revision. No two-device packet test. |

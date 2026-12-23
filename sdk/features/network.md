@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Project range transfer](#exchange-ranges) · [Edit proposals and conflicts](#exchange-review) · [Recover an edit after disconnect](#network-recovery) · [Resume an edit with mutual TLS](#network-mtls) · [Distributed Session 0.7 history](#session-history) · [Distributed Session 0.8 reading](#session-read)
+[Project range transfer](#exchange-ranges) · [Edit proposals and conflicts](#exchange-review) · [Recover an edit after disconnect](#network-recovery) · [Resume an edit with mutual TLS](#network-mtls) · [Automatic HTTPS recovery](#network-delivery) · [Distributed Session 0.7 history](#session-history) · [Distributed Session 0.8 reading](#session-read)
 
 Machine-assisted text.
 
@@ -45,6 +45,15 @@ Continue a WAV upload after replacing a participant certificate.
 | Current support | Usage and evidence |
 |---|---|
 | Windows loopback HTTPS, TLS 1.3. Python and Node.js resume a 200 ms WAV after certificate rotation and recover a lost receipt. Old certificates and grants are rejected on restart. | [HTTPS](../../examples/sdk/network/README.md#mtls) · [TLS 1.3](../../examples/sdk/network/test_mtls.py) |
+
+<a id="network-delivery"></a>
+## Automatic HTTPS recovery
+
+Check saved ranges and the receipt before retrying a WAV edit.
+
+| Current support | Usage and evidence |
+|---|---|
+| Python, Windows loopback mTLS. A 200 ms WAV needed one range retry after delay, loss and replay. A 60 s WAV used 46 ranges sent once and one revision. No two-device packet test. | [HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7 history

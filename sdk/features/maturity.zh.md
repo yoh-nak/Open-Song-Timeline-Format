@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  稳定保证 **19** · 有限支持 **5** · 预览版 **17** · 实验阶段 **20** · 参考示例 **15**
+**实现与提供情况**  稳定保证 **19** · 有限支持 **5** · 预览版 **17** · 实验阶段 **20** · 参考示例 **16**
 
 **规划与缺口**  规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -58,7 +58,7 @@
 | [轨道冻结](../reference/python/archive.md#stage_draft_track_freeze) | 部分支持 | 草案接口保存已验证的渲染音频并保留源素材。 | 轨道渲染与播放源切换 |
 | [混缩与 WAV 导出](compatibility.zh.md#formats) | 部分支持 | 串联 DSP 生成 PCM，离线示例展示 WAV 写入。 | 渲染全部音轨、混合总线、处理尾音并编码 |
 | [分轨导出](../../examples/sdk/offline-singing/native-stems.md) | 参考示例 | Node 和 C# 示例可交换两个合成歌声分轨。 | 选择任意轨道或总线并批量导出 |
-| [网络协作](network.zh.md#network-recovery) | 参考示例 | 续传替换的 WAV 并查询保存结果。 | 宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
+| [网络协作](network.zh.md#network-delivery) | 参考示例 | 在重试 WAV 编辑之前查询已保存的分段和回执。 | 宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
 | [工程间音符交换](conversion.zh.md#dawproject) | 参考示例 | Core 与 DAWproject 及四种歌声格式的实验性往返。歌词与力度支持因格式而异。 | 检查损失并验证目标软件 |
 | [歌手分配与歌声恢复](singing.zh.md#voice-binding) | 参考示例 | 双声部 IPA 示例支持选择性重合成和已验证 WAV 回放。 | 管理配唱、声库与回放策略 |
 
@@ -231,3 +231,4 @@
 | [跨设备协作](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **规划中** | 计划通过经认证的 HTTPS 在延迟、丢失和重试条件下核对回执。 |
 | [多设备同步播放](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **规划中** | 计划测量设备间时钟漂移和 Visit 对齐情况。尚无法保证远程合奏延迟。 |
 | [使用双向 TLS 恢复编辑](network.zh.md#network-mtls)<a id="scope-network-mtls"></a> | **参考示例** | Windows 本机 HTTPS，TLS 1.3。更换证书后由 Node.js 继续 Python 的 200 毫秒 WAV 传输并恢复回执。重启后拒绝旧证书和旧许可。 |
+| [HTTPS 传输自动恢复](network.zh.md#network-delivery)<a id="scope-network-delivery"></a> | **参考示例** | Windows 本机双向 TLS，Python 在延迟、消息丢失及旧响应下仅重发 200 毫秒 WAV 的一个分段。60 秒 WAV 的 46 段各发送一次，修订一次。未测跨设备丢包。 |

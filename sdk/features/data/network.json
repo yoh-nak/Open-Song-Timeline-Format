@@ -154,5 +154,31 @@
       "status": "Windows 本机 HTTPS，TLS 1.3。更换证书后由 Node.js 继续 Python 的 200 毫秒 WAV 传输并恢复回执。重启后拒绝旧证书和旧许可。",
       "links": "[HTTPS](../../examples/sdk/network/README.md#mtls) · [TLS 1.3](../../examples/sdk/network/test_mtls.py)"
     }
+  },
+  "network-delivery": {
+    "en": {
+      "name": "Automatic HTTPS recovery",
+      "purpose": "Check saved ranges and the receipt before retrying a WAV edit.",
+      "status": "Python, Windows loopback mTLS. A 200 ms WAV needed one range retry after delay, loss and replay. A 60 s WAV used 46 ranges sent once and one revision. No two-device packet test.",
+      "links": "[HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py)"
+    },
+    "ja": {
+      "name": "HTTPS転送の自動復旧",
+      "purpose": "応答が途切れたときに、保存済みの区間と編集結果を確認してから再送します。",
+      "status": "Windowsのループバック相互TLSでPythonを検証。遅延・欠落・古い応答がある200ミリ秒のWAVは1区間のみ再送。60秒のWAVは全46区間を各1回送信し、改訂は1回。端末間は未検証。",
+      "links": "[HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py)"
+    },
+    "es": {
+      "name": "Recuperación automática por HTTPS",
+      "purpose": "Consulta los rangos guardados y el recibo antes de reenviar una edición WAV.",
+      "status": "Python y mTLS local en Windows. Con retrasos, pérdidas y respuestas antiguas se reenvió un rango del WAV de 200 ms. El WAV de 60 s usó 46 rangos y una revisión. Sin prueba entre equipos.",
+      "links": "[HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py)"
+    },
+    "zh": {
+      "name": "HTTPS 传输自动恢复",
+      "purpose": "在重试 WAV 编辑之前查询已保存的分段和回执。",
+      "status": "Windows 本机双向 TLS，Python 在延迟、消息丢失及旧响应下仅重发 200 毫秒 WAV 的一个分段。60 秒 WAV 的 46 段各发送一次，修订一次。未测跨设备丢包。",
+      "links": "[HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py)"
+    }
   }
 }

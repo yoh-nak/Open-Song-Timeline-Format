@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[工程分段传输](#exchange-ranges) · [编辑提案与冲突](#exchange-review) · [断线后查询编辑结果](#network-recovery) · [使用双向 TLS 恢复编辑](#network-mtls) · [Distributed Session 0.7 历史恢复](#session-history) · [Distributed Session 0.8 读取](#session-read)
+[工程分段传输](#exchange-ranges) · [编辑提案与冲突](#exchange-review) · [断线后查询编辑结果](#network-recovery) · [使用双向 TLS 恢复编辑](#network-mtls) · [HTTPS 传输自动恢复](#network-delivery) · [Distributed Session 0.7 历史恢复](#session-history) · [Distributed Session 0.8 读取](#session-read)
 
 本文使用机器辅助编写。
 
@@ -45,6 +45,15 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | Windows 本机 HTTPS，TLS 1.3。更换证书后由 Node.js 继续 Python 的 200 毫秒 WAV 传输并恢复回执。重启后拒绝旧证书和旧许可。 | [HTTPS](../../examples/sdk/network/README.md#mtls) · [TLS 1.3](../../examples/sdk/network/test_mtls.py) |
+
+<a id="network-delivery"></a>
+## HTTPS 传输自动恢复
+
+在重试 WAV 编辑之前查询已保存的分段和回执。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows 本机双向 TLS，Python 在延迟、消息丢失及旧响应下仅重发 200 毫秒 WAV 的一个分段。60 秒 WAV 的 46 段各发送一次，修订一次。未测跨设备丢包。 | [HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7 历史恢复

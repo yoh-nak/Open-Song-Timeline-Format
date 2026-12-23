@@ -11,6 +11,46 @@ python -m pip install -r examples/sdk/network/requirements-mtls.txt
 python -m unittest discover -s examples/sdk/network -p 'test_*.py' -v
 ```
 
+<a id="delivery"></a>
+## HTTPS · Request recovery / 自動復旧 / Recuperación / 自动恢复
+
+[Python](delivery.py) · [Test](test_delivery.py) · [Test host](impaired_host.py)
+
+```powershell
+python examples/sdk/network/test_delivery.py -v
+```
+
+```python
+# Within a running test session, using the same approved identities as test_delivery.py
+from delivery import ReviewClient
+client = ReviewClient(port, grants["alice"], files["alice"], timeout=5, max_losses=5)
+proposal, _, result = edits["alice"]
+receipt = client.deliver("alice", base, proposal, result)
+print(receipt["outcome"])
+```
+
+```text
+200 ms  POST range 2 → lost before storage → GET /offer → resend range 2
+        POST range 4 → saved, no reply    → GET /offer → continue with range 5
+ 60 s   POST commit  → lost before storage → GET receipt → unknown → GET /offer → ready
+        POST commit  → saved, no reply    → GET receipt → applied (revision 1)
+```
+
+**English** · Each HTTPS attempt carries a fresh X-Review-Request value. The Python client ignores a replayed response with a different value. The short WAV test delays a reply past a one-second timeout and drops selected messages. Only one of 12 ranges is resent. All 46 ranges of the 60 s test are sent once. These are application-level faults on Windows loopback. The test does not measure packet loss between devices.
+
+**日本語** · HTTPS要求ごとに X-Review-Request を更新し、識別子が古い応答を採用しません。短いWAVの試験では応答を1秒のタイムアウトより長く保留し、一部の要求と応答を破棄します。12区間のうち再送は保存されなかった1区間のみです。60秒のWAVは全46区間を各1回送信します。Windowsのループバック上でアプリケーションの送受信を中断する試験です。端末間のパケット損失は測定していません。
+
+**Español** · Cada intento HTTPS lleva un nuevo X-Review-Request. Python descarta respuestas antiguas. Con el WAV corto, el anfitrión retrasa una respuesta más de un segundo y descarta mensajes. Solo se reenvía uno de 12 rangos. Los 46 rangos del WAV de 60 s se envían una sola vez. Son fallos de aplicación en el bucle local de Windows. No se midió pérdida de paquetes entre equipos.
+
+**简体中文** · 每次 HTTPS 请求使用新的 X-Review-Request，Python 忽略旧响应。短 WAV 测试延迟响应超过一秒并丢弃部分消息，12 段中仅重发未保存的一段。60 秒 WAV 的 46 段均只发送一次。这是 Windows 本机回环应用层测试，未测量跨设备丢包。
+
+| Result | English / 日本語 / Español / 简体中文 |
+|---|---|
+| `applied` / `not-applied` | Check the receipt / 採否を確認 / Consultar el recibo / 查看回执 |
+| `DeliveryUnknown` | Query again with the same identity / 同じ取引を再照会 / Consultar la misma transacción / 重新查询同一事务 |
+| `Rejected` | Stop on refusal or mismatched evidence / 拒否・不一致で停止 / Detener ante rechazo o discrepancia / 拒绝或不一致时停止 |
+| `max_losses` | 0–10 per delivery, default 5 / 1回の転送全体で既定5回 / 5 por envío de forma predeterminada / 每次传输默认 5 次 |
+
 <a id="mtls"></a>
 ## HTTPS · TLS 1.3 · 127.0.0.1
 
