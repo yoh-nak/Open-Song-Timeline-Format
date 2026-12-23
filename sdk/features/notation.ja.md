@@ -22,11 +22,11 @@
 <a id="piano-staff"></a>
 ## ピアノ譜の譜表移動と連桁編集
 
-声部とSource Tickごとに連桁の操作候補や対象外の理由を確認できます。譜表移動、部分連桁のプレビュー、分割・再接続に対応します。
+小節の実範囲と声部別の連桁操作を確認し、音符と装飾音の譜表移動、部分連桁のプレビュー、分割・再接続ができます。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Python参照例。弱起・3連符・5連符、譜表間の部分連桁とOSTFP往復を確認。DAW・描画は未検証。 112例 · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [112例](../../examples/sdk/notation-melody/check_beam_pickups.py) |
+| Python参照例。弱起・短縮最終小節・連符・譜表間の連桁・OSTFP往復を確認。DAW・描画は未検証。 338例 · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py) |
 
 <a id="recognition"></a>
 ## 楽譜認識

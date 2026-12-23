@@ -170,7 +170,7 @@ For adoption, compare the current score against `sourceSha256` and repeat the sa
 
 `inspect_beams(source: bytes) -> dict` · `python move_staff.py inspect`
 
-Read the exact SDK piano score from stdin. No hash is needed for inspection. The JSON result contains `sourceSha256`, `ppq` and one row per written event in notation order, not playback order. Use the hash with preview and edit on that same snapshot. Discard the report after any change.
+Read the exact SDK piano score from stdin. No hash is needed for inspection. The JSON result contains `sourceSha256`, `ppq`, `measures` and one row per written event in notation order, not playback order. Use the hash with preview and edit on that same snapshot. Discard the report after any change.
 
 スコアを標準入力から読み取り、変更せずに記譜イベント順の一覧を返します。再生順に表示するときは Source Tick と声部を使います。同じ和音の音符は同じ `boundaryEventId` を共有するので、操作ボタンを1つにまとめられます。編集後は一覧を取り直します。
 
@@ -217,6 +217,42 @@ candidate = edit_beam(*args)
 assert sha256(candidate).hexdigest() == plan["candidateSha256"]
 ~~~
 
-[Pickup boundary checks / 弱起の境界試験](check_beam_pickups.py) · Run `python check_beam_pickups.py` in this directory with the SDK installed. Windows x64, CPython 3.12.14. SDK 1.1.27 and development each passed 112 cases across seven meters and two alternate groupings, with and without automatic beams.
+## Actual measure ranges · 小節の実範囲
 
-7種類の拍子に5/8と7/8の別グループを加え、各弱起の直後を3/4拍子にした112例を検証しました。弱起は元の拍子の末尾に合わせ、次の小節の先頭では接続を提案しません。
+`inspect_beams(source)["measures"]` adds a row per measure. Existing event rows are unchanged. Join them by `measureId`. Use the half-open range `[startTick, endTickExclusive)` on the Source Tick clock. The printed `label` is for display. `nominalTicks` follows the active meter. Read `pickup`, `shortFinal` and `rightBarline` independently.
+
+小節ごとの実範囲を `measures` に追加しました。既存のイベントとは `measureId` で対応させます。開始位置を含み、終了位置を含まない範囲です。拍子上の長さは `nominalTicks`、実際の長さは終了位置と開始位置の差です。弱起は拍子の末尾、短い最終小節は拍子の先頭に合わせて連桁を判定します。終止線だけでは短縮と判定しません。
+
+Cada fila de `measures` indica el intervalo real del compás, con inicio incluido y fin excluido. Use `measureId` para asociar los eventos. La anacrusa, el último compás abreviado y la barra final se indican por separado.
+
+`measures` 按小节返回实际起止位置，包含起点但不包含终点。用 `measureId` 关联事件。弱起、缩短的末小节和终止线分别标记。拍号变化后，`nominalTicks` 以当前拍号为准。
+
+~~~text
+Source Tick    0       480                1680          2400
+               |  4/4  |       5/8        |     5/8     ||
+Actual ticks      480         1200              720
+Nominal ticks    1920         1200             1200
+               pickup                     shortFinal
+~~~
+
+~~~python
+from ostf_sdk.core import CoreNotePlacement, stage_piano_score, stage_notation_ending, stage_notation_beams
+from move_staff import inspect_beams, edit_beam
+
+notes = [CoreNotePlacement(f"end:{i}", i*240, (i+1)*240, 50+i) for i in range(10)]
+piano = stage_piano_score(3, notes, [], ["end:8"], pickup_ticks=480,
+                          meters=[(0, 4, 4), (1, 5, 8, [3, 2])]).copy_bytes()
+short = stage_notation_ending(piano, 720, "light-heavy").copy_bytes()
+source = stage_notation_beams(short, ["event:end:3:0"]).copy_bytes()
+report = inspect_beams(source)
+last = report["measures"][-1]
+assert last["shortFinal"] and last["rightBarline"] == "light-heavy"
+assert (last["startTick"], last["endTickExclusive"]) == (1680, 2400)
+row = next(e for e in report["events"] if e["sourceTick"] == 1920 and e["action"])
+edited = edit_beam(source, report["sourceSha256"], row["eventId"], row["action"])
+assert inspect_beams(edited)["measures"] == report["measures"]
+~~~
+
+[Measure checks / 小節の境界試験](check_beam_pickups.py) · Run `python check_beam_pickups.py` with the SDK installed. Windows x64, CPython 3.12.14. Each SDK passed 112 pickup cases, 224 short endings and two single-measure controls across seven meters and two alternate groupings.
+
+公開版 SDK 1.1.27 と開発版で各338例を確認しました。弱起112例、最終小節の短縮224例、弱起または通常の小節だけで構成した対照例2件です。
