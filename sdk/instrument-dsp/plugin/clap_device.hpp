@@ -1,0 +1,117 @@
+// Instrument probe only. Shared render events, never capture or change endpoint settings.
+#include <mmdeviceapi.h>
+#include <audioclient.h>
+#include <wrl/client.h>
+#pragma comment(lib,"ole32.lib")
+
+#define DEVICE_OK(call) do { const HRESULT hr_=(call); if (FAILED(hr_)) { \
+    std::cerr<<#call<<" failed 0x"<<std::hex<<hr_<<std::dec<<"\n"; return 1; } } while(0)
+
+static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q) {
+    using Microsoft::WRL::ComPtr;
+    DEVICE_OK(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
+    struct Apartment { ~Apartment(){CoUninitialize();} } apartment;
+    struct Signal {
+        HANDLE value=CreateEventW(nullptr,FALSE,FALSE,nullptr);
+        ~Signal(){if (value) CloseHandle(value);}
+    } signal;
+    CHECK(signal.value);
+    ComPtr<IMMDeviceEnumerator> devices;
+    ComPtr<IMMDevice> endpoint;
+    ComPtr<IAudioClient> stream;
+    ComPtr<IAudioRenderClient> render;
+    DEVICE_OK(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,IID_PPV_ARGS(&devices)));
+    DEVICE_OK(devices->GetDefaultAudioEndpoint(eRender,eConsole,&endpoint));
+    DEVICE_OK(endpoint->Activate(__uuidof(IAudioClient),CLSCTX_ALL,nullptr,
+                                 reinterpret_cast<void**>(stream.GetAddressOf())));
+    WAVEFORMATEX *mix=nullptr;
+    DEVICE_OK(stream->GetMixFormat(&mix));
+    std::cout<<"mix "<<mix->nSamplesPerSec<<" Hz "<<mix->nChannels<<" channels\n";
+    CoTaskMemFree(mix);
+    WAVEFORMATEX format{WAVE_FORMAT_IEEE_FLOAT,2,48000,48000*8,8,32,0};
+    DEVICE_OK(stream->Initialize(AUDCLNT_SHAREMODE_SHARED,
+        AUDCLNT_STREAMFLAGS_EVENTCALLBACK|AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM|
+        AUDCLNT_STREAMFLAGS_NOPERSIST,0,0,&format,nullptr));
+    DEVICE_OK(stream->SetEventHandle(signal.value));
+    DEVICE_OK(stream->GetService(IID_PPV_ARGS(&render)));
+    UINT32 capacity=0;
+    DEVICE_OK(stream->GetBufferSize(&capacity));
+    CHECK(capacity && capacity<=8192);
+    REFERENCE_TIME period=0;
+    DEVICE_OK(stream->GetDevicePeriod(&period,nullptr));
+    std::cout<<"capacity "<<capacity<<" default period us "<<period/10.<<"\n";
+    struct Row { UINT32 frames,padding; double interval,process,submit,peak; };
+    constexpr unsigned count=512;
+    std::vector<Row> rows(2*count);
+    q.items.reserve(48);
+    LARGE_INTEGER hz;
+    CHECK(QueryPerformanceFrequency(&hz));
+    unsigned full=0;
+    for (unsigned pass=0;pass<2;++pass) {
+        if (pass) {
+            p->stop_processing(p);
+            CHECK(p->start_processing(p));
+        }
+        p->reset(p);
+        BYTE *data=nullptr;
+        DEVICE_OK(render->GetBuffer(capacity,&data));
+        DEVICE_OK(render->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT));
+        CHECK(ResetEvent(signal.value));
+        DEVICE_OK(stream->Start());
+        LARGE_INTEGER prev{};
+        for (unsigned i=0;i<count;) {
+            CHECK(WaitForSingleObject(signal.value,2000)==WAIT_OBJECT_0);
+            LARGE_INTEGER wake,start,end,sent;
+            CHECK(QueryPerformanceCounter(&wake));
+            UINT32 pad=0;
+            DEVICE_OK(stream->GetCurrentPadding(&pad));
+            CHECK(pad<=capacity);
+            if (pad==capacity) { CHECK(++full<=2*count); continue; }
+            const UINT32 n=capacity-pad;
+            block_events(q,n,i+64);
+            b.frames_count=n;
+            CHECK(QueryPerformanceCounter(&start));
+            auto result=p->process(p,&b);
+            CHECK(QueryPerformanceCounter(&end));
+            CHECK(result==CLAP_PROCESS_CONTINUE);
+            DEVICE_OK(render->GetBuffer(n,&data));
+            auto dst=reinterpret_cast<float*>(data);
+            float peak=0;
+            bool valid=true;
+            for (UINT32 j=0;j<n;++j) for (unsigned c=0;c<2;++c) {
+                float x=b.audio_outputs[0].data32[c][j];
+                valid=valid && std::isfinite(x);
+                dst[2*j+c]=x;
+                peak=std::max(peak,std::abs(x));
+            }
+            // Exercise the interleaving path without playing the stress chord.
+            DEVICE_OK(render->ReleaseBuffer(n,AUDCLNT_BUFFERFLAGS_SILENT));
+            CHECK(QueryPerformanceCounter(&sent) && valid);
+            rows[pass*count+i]={n,pad,i ? (wake.QuadPart-prev.QuadPart)*1e6/hz.QuadPart : 0.,
+                (end.QuadPart-start.QuadPart)*1e6/hz.QuadPart,
+                (sent.QuadPart-wake.QuadPart)*1e6/hz.QuadPart,peak};
+            prev=wake;
+            ++i;
+        }
+        DEVICE_OK(stream->Stop());
+        DEVICE_OK(stream->Reset());
+    }
+    std::ofstream out("wasapi.csv");
+    out<<"pass,block,frames,padding,interval_us,process_us,submit_us,peak\n"<<std::setprecision(17);
+    unsigned empty=0,late=0,slow=0;
+    for (unsigned i=0;i<rows.size();++i) {
+        const auto &x=rows[i];
+        out<<i/count<<','<<i%count<<','<<x.frames<<','<<x.padding<<','<<x.interval<<','
+           <<x.process<<','<<x.submit<<','<<x.peak<<'\n';
+        empty+=x.padding==0;
+        late+=x.process>x.frames*1e6/48000.;
+        slow+=x.submit>x.frames*1e6/48000.;
+        if (i%count==0) CHECK(x.peak>0);
+    }
+    out.close();
+    CHECK(out);
+    std::cout<<rows.size()<<" blocks, full wakes "<<full<<", zero padding "<<empty
+             <<", process over block "<<late<<", submit over block "<<slow<<"\n";
+    return 0;
+}
+#undef DEVICE_OK

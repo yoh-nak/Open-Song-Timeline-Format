@@ -26,6 +26,22 @@ struct PlaybackTimer {
     }
 };
 
+static void block_events(Queue &q,unsigned width,unsigned j) {
+    q.items.clear();
+    if (j%64==0) {
+        for (int c=0;c<16;++c) q.add(0,192+c,c%4);
+        for (int i=0;i<32;++i) q.add(0,144+i%16,42+i,90);
+    } else {
+        int step=int(j)-64;
+        for (int c=0;c<16;++c) q.add(0,176+c,74,(step+c*8+128)%128);
+        for (int c=0;c<16;++c) {
+            unsigned wheel=(j*157u+c*769u-64u*157u)&16383u;
+            q.add(width/2,224+c,wheel&127,wheel>>7);
+        }
+        for (int c=0;c<16;++c) q.add(width-1,176+c,72,127-(step+128)%128);
+    }
+}
+
 static int measure_blocks(const clap_plugin_t *p,clap_process_t &b,Queue &q,unsigned width,bool paced) {
     constexpr unsigned count=4096;
     struct Sample { double us; ULONG64 cycles; double delay,finish; };
@@ -44,19 +60,7 @@ static int measure_blocks(const clap_plugin_t *p,clap_process_t &b,Queue &q,unsi
     q.items.reserve(48);
     // Match the C11 host workload. Warm up a full 64-block chord cycle.
     for (unsigned j=0;j<count+64;++j) {
-        q.items.clear();
-        if (j%64==0) {
-            for (int c=0;c<16;++c) q.add(0,192+c,c%4);
-            for (int i=0;i<32;++i) q.add(0,144+i%16,42+i,90);
-        } else {
-            int step=int(j)-64;
-            for (int c=0;c<16;++c) q.add(0,176+c,74,(step+c*8+128)%128);
-            for (int c=0;c<16;++c) {
-                unsigned wheel=(j*157u+c*769u-64u*157u)&16383u;
-                q.add(width/2,224+c,wheel&127,wheel>>7);
-            }
-            for (int c=0;c<16;++c) q.add(width-1,176+c,72,127-(step+128)%128);
-        }
+        block_events(q,width,j);
         if (j<64) {
             CHECK(p->process(p,&b)==CLAP_PROCESS_CONTINUE);
             continue;

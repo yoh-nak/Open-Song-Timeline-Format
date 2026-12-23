@@ -121,7 +121,7 @@ Run the commands above in order with Python 3.10+ without optimization. The C++ 
 <a id="timing"></a>
 ## CLAP timing · Instrument probe 1 · 2026-12-23
 
-[Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
+[WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
 
 Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-rc.6
 SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
@@ -176,3 +176,30 @@ SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
 | 480 | 3523.4 / 68686.6 / 145674.6 | 400.1 / 6843.6 / 100432.6 | 4229.65 / 70383.6 / 151641.8 | 24 |
 
 The last column includes calls already expired at entry. Do not add it to the first table. Loop wall / coarse thread CPU totals in ms were 5468.917 / 328.125, 10927.443 / 437.500 and 40950.858 / 1515.625 respectively. The subsequent unpaced control run had 16, 28 and 5 calls longer than a period. The timer simulation has no audio device or driver callback. The existing rc.6 source ZIP remains unchanged.
+
+<a id="wasapi"></a>
+### WASAPI · Instrument probe 1 · develop
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-rc.6 · Python 3.12
+
+`clap-build.cmd` → `clap-test.cmd` → `clap_host.exe --wasapi` → `python PATH_TO_PLUGIN/wasapi.py`
+
+**日本語**　空の作業フォルダーで develop の試験ホストをビルドします。PATH_TO_PLUGIN は [集計スクリプト](wasapi.py) のあるフォルダーです。既定の出力を共有モードで開き、WASAPI の通知ごとに空き容量に合わせて CLAP を処理します。48 kHz、ステレオ、16チャンネル、32音で、512ブロック処理後に停止・リセットして再開しました。生成した音声を左右交互に格納し、デバイスには無音として渡します。全1024ブロックで無音化前の信号を確認しました。超過は処理時間がそのブロックの音声の長さを超えた回数です。残量ゼロや超過だけでは音切れは判定できません。実 DAW での再生は未検証です。
+
+**English** Build the develop probe in an empty working directory. PATH_TO_PLUGIN points to the directory containing [wasapi.py](wasapi.py). The [host](clap_device.hpp) waits for shared-mode events on the default console render endpoint and fills the available frames. Two 512-block passes at 48 kHz stereo use the 16-channel, 32-voice workload above with stop, reset and restart between passes. All 1024 blocks had finite, nonzero signal before silent submission. Interleaved samples are released with AUDCLNT_BUFFERFLAGS_SILENT. A duration over the rendered span or zero queued frames alone cannot establish audible dropout. No DAW was tested.
+
+**Español** Compile el anfitrión de develop en una carpeta vacía. PATH_TO_PLUGIN es el directorio del script. Cada aviso de la salida predeterminada compartida activa el procesamiento de los cuadros libres a 48 kHz en estéreo, con 16 canales y 32 voces. Se detuvo, reinició y reanudó el flujo entre dos tandas de 512 bloques. Los 1024 bloques tenían señal antes de entregarse en silencio. Superar la duración del bloque o encontrar la cola vacía no demuestra cortes audibles. No se probó en DAW.
+
+**简体中文**　在空目录构建 develop 测试宿主。PATH_TO_PLUGIN 指向脚本所在目录。默认输出以共享模式发送事件，宿主按空闲帧数调用 CLAP。48 kHz 立体声、16 通道、32 声部，运行两轮各 512 块，期间停止、重置并重启。全部 1024 块在静音提交前均有信号。处理时间超过块时长或队列为空均不能单独证明可听断音。未在实际 DAW 中验证。
+
+| Frames | Blocks | Zero padding | Process µs median / p99 / max | Wake to release µs median / p99 / max | Over span process / release |
+|---:|---:|---:|---:|---:|---:|
+| 480 | 1017 | 0 | 409.700 / 3188.300 / 70348.600 | 424.100 / 3201.900 / 70363.000 | 3 / 3 |
+| 576 | 2 | 0 | 471.750 / 473.600 / 473.600 | 478.900 / 480.600 / 480.600 | 0 / 0 |
+| 960 | 3 | 0 | 879.000 / 1160.400 / 1160.400 | 895.700 / 3742.500 / 3742.500 | 0 / 0 |
+| 1056 | 2 | 2 | 2232.400 / 2563.400 / 2563.400 | 2304.550 / 2581.400 / 2581.400 | 0 / 0 |
+| All | 1024 | 2 | 410.350 / 3188.300 / 70348.600 | 424.400 / 3282.300 / 70363.000 | 3 / 3 |
+
+The shared mix was stereo 48 kHz, capacity 1056 frames, default period 10 ms. Five full-buffer wakes were skipped. Intervals between serviced wakes within each pass were 10002.1 / 16989.0 / 70365.9 µs (median / nearest-rank p99 / max). QPC measures elapsed time including preemption. The two over-span columns overlap. Each compares against frames / 48000 seconds, independent of remaining queue time. No CPU or scheduler attribution. Small groups describe individual observations only.
+
+Each successful run replaces `wasapi.csv` after stopping. Use a fresh directory. No endpoint, unsupported format, capacity above 8192 frames or a two-second event timeout fails the probe. There is no timer fallback. The rc.6 ZIP predates the host option.

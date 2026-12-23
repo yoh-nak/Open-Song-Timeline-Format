@@ -26,10 +26,12 @@ struct Queue {
 };
 
 #include "clap_timing.hpp"
+#include "clap_device.hpp"
 
 int main(int argc,char **argv) {
     const bool paced=argc==2 && !std::strcmp(argv[1],"--paced");
-    CHECK(argc==1 || paced || (argc==2 && !std::strcmp(argv[1],"--timing")));
+    const bool device=argc==2 && !std::strcmp(argv[1],"--wasapi");
+    CHECK(argc==1 || device || paced || (argc==2 && !std::strcmp(argv[1],"--timing")));
     auto lib=LoadLibraryW(L".\\OSTFSynth.clap");
     CHECK(lib);
     auto entry=reinterpret_cast<const clap_plugin_entry_t*>(GetProcAddress(lib,"clap_entry"));
@@ -60,14 +62,16 @@ int main(int argc,char **argv) {
     b.audio_outputs_count=1;
     b.in_events=&q.api;
     if (argc==2) {
-        for (unsigned width:{64u,128u,480u})
+        int status=0;
+        if (device) status=device_run(p,b,q);
+        else for (unsigned width:{64u,128u,480u})
             CHECK(!measure_blocks(p,b,q,width,paced));
         p->stop_processing(p);
         p->deactivate(p);
         p->destroy(p);
         entry->deinit();
         CHECK(FreeLibrary(lib));
-        return 0;
+        return status;
     }
     b.frames_count=8192;
     q.add(4096,0x90,69,100);
