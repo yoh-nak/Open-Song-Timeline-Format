@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[SVP · Synthesizer V](#svp) · [VSQX · VOCALOID](#vsqx) · [VPR · VOCALOID](#vpr) · [USTX · OpenUtau](#ustx) · [DAWproject 1.0](#dawproject) · [MusicXML 4.0・部分取込](#musicxml-import) · [MusicXML相互変換](#musicxml-io)
+[SVP · Synthesizer V](#svp) · [VSQX · VOCALOID](#vsqx) · [VPR · VOCALOID](#vpr) · [USTX · OpenUtau](#ustx) · [DAWproject 1.0](#dawproject) · [楽譜認識 · PDF / PNG → OSTF](#recognition) · [楽譜PDF書出 · OSTF → PDF](#pdf-export) · [MusicXML 4.0・部分取込](#musicxml-import) · [MusicXML相互変換](#musicxml-io)
 
 機械支援で作成した資料です。
 
@@ -59,6 +59,24 @@ CoreとDAWプロジェクトの間で音符とベロシティを交換します�
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | 実験段階のPython CLI。固定4/4・一定テンポ・トラックごとに全長1クリップ、チャンネル0。24音の往復と両XMLのXSD適合を確認。歌詞、音声、経路、機器、自動制御は移しません。 | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+
+<a id="recognition"></a>
+## 楽譜認識 · PDF / PNG → OSTF
+
+PDFやPNGの楽譜からCoreスコアの候補を作ります。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Experimental · Windows Python CLI、staff-grid 0.17。電子PDFと模擬スキャンで小節末の間隔5通りを検証。正常30件と訂正後60件が一致。確認途中120件と欠損12件を保留。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review) |
+
+<a id="pdf-export"></a>
+## 楽譜PDF書出 · OSTF → PDF
+
+Coreのメロディーや認識後に確認したスコア候補をA4のベクター楽譜にします。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| 実験段階 · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。 | [ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0・部分取込

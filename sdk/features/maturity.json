@@ -672,30 +672,51 @@
     ]
   },
   "recognition": {
-    "area": "notation",
+    "area": "conversion",
     "level": "experimental",
-    "target": "notation{lang}.md#recognition",
+    "target": "conversion{lang}.md#recognition",
     "en": [
-      "Score recognition",
+      "Score recognition · PDF / PNG → OSTF",
       "PDF and PNG fixtures produce candidate scores. Unread items are held for review. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
     ],
     "ja": [
-      "楽譜認識",
+      "楽譜認識 · PDF / PNG → OSTF",
       "PDF・PNGからスコア候補を作成し、認識できない箇所を保留します。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
     ],
     "es": [
-      "Reconocimiento de partituras",
+      "Reconocimiento · PDF / PNG → OSTF",
       "Los PDF y PNG producen propuestas y dejan pendientes los elementos ilegibles. [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
     ],
     "zh": [
-      "乐谱识别",
+      "乐谱识别 · PDF / PNG → OSTF",
       "从 PDF 和 PNG 生成乐谱候选，保留未识别项供审核。 [PDF / PNG](../../examples/sdk/score-recognition/README.md#printed-spacing)"
     ]
   },
+  "pdf-export": {
+    "area": "conversion",
+    "level": "experimental",
+    "target": "conversion{lang}.md#pdf-export",
+    "en": [
+      "Score PDF export · OSTF → PDF",
+      "Experimental · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets."
+    ],
+    "ja": [
+      "楽譜PDF書出 · OSTF → PDF",
+      "実験段階 · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。"
+    ],
+    "es": [
+      "Exportar partitura · OSTF → PDF",
+      "Experimental · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares."
+    ],
+    "zh": [
+      "乐谱 PDF 导出 · OSTF → PDF",
+      "实验阶段 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。"
+    ]
+  },
   "recognition-verification": {
-    "area": "notation",
+    "area": "conversion",
     "level": "unverified",
-    "target": "notation{lang}.md#recognition",
+    "target": "conversion{lang}.md#recognition",
     "en": [
       "Scanner and DAW integration",
       "Tests used supplied files and simulated scans. Physical scanners and DAW integration remain unverified."

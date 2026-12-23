@@ -47,6 +47,8 @@ Read and write refer to the named data. Import and export refer to moving it bet
 | [DAWproject 1.0](conversion.md#dawproject) | Notes and velocity | Notes and velocity | → Core | Core → DAWproject | Experimental Python CLI. Fixed 4/4 and tempo, one full-length clip per track, channel 0. Verified 24 notes and both XML schemas. No lyrics, audio, routing, devices or automation. |
 | [MusicXML 4.0 · Partial import](conversion.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | Stable · Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. |
 | [MusicXML 4.0 · Python CLI](conversion.md#musicxml-io) | .musicxml | .musicxml | → Core | Core → MusicXML | Stable develop export with pre-save replay. Experimental round trip for 1–8 aligned parts with lyrics. No repeats, phonetic notation or compressed MXL. |
+| [Score recognition · PDF / PNG → OSTF](conversion.md#recognition) | PDF / PNG | — | → Core | — | Reviewed candidate only. Original layout and accidental spelling may change. |
+| [Score PDF export · OSTF → PDF](conversion.md#pdf-export) | Core | PDF | — | Core → PDF | A4 vector score, one treble voice, 1–64 bars. |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | Offline effects example. Check rate and channel limits per effect. |
 
 <a id="hosts"></a>

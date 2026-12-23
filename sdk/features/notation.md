@@ -6,9 +6,12 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Notation / MusicXML](#xml-status) · [Piano staff, beam and rest editing](#piano-staff) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead) · [Split a rest before the playing bar](#split-playhead)
+[Notation / MusicXML](#xml-status) · [Piano staff, beam and rest editing](#piano-staff) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead) · [Split a rest before the playing bar](#split-playhead)
 
 Machine-assisted text.
+
+<a id="recognition"></a>
+[Score recognition · PDF / PNG → OSTF](conversion.md#recognition) · [Score PDF export · OSTF → PDF](conversion.md#pdf-export)
 
 <a id="xml-status"></a>
 ## Notation / MusicXML
@@ -27,15 +30,6 @@ Move notes, inspect measures and beam actions, or preview and split a rest at a 
 | Current support | Usage and evidence |
 |---|---|
 | Python example. Rest gaps, pickup, short ending, cross-staff beams and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Split rest](../../examples/sdk/notation-melody/staff.md#split-rest) |
-
-<a id="recognition"></a>
-## Score recognition
-
-Extract a candidate Core score from a PDF or PNG.
-
-| Current support | Usage and evidence |
-|---|---|
-| Experimental · Windows Python CLI, staff-grid 0.17. PDF and simulated scans at five final-beat spacings. 30 clean and 60 corrected cases matched. 120 partial reviews and 12 damaged beats blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="delete"></a>
 ## Delete a phrase

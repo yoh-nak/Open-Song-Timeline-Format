@@ -47,6 +47,8 @@
 | [DAWproject 1.0](conversion.zh.md#dawproject) | 音符与力度 | 音符与力度 | → Core | Core → DAWproject | 实验性 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。 |
 | [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | 稳定保证 · 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
 | [MusicXML 4.0 · Python CLI](conversion.zh.md#musicxml-io) | .musicxml | .musicxml | → Core | Core → MusicXML | 开发版导出提供稳定保证，保存前重新读取并核对。实验性往返支持小节对齐的 1–8 个声部和多段歌词。不含反复、音标或压缩 MXL。 |
+| [乐谱识别 · PDF / PNG → OSTF](conversion.zh.md#recognition) | PDF / PNG | — | → Core | — | 生成待复核的候选乐曲，版面和临时记号写法可能改变。 |
+| [乐谱 PDF 导出 · OSTF → PDF](conversion.zh.md#pdf-export) | Core | PDF | — | Core → PDF | A4 矢量乐谱，高音谱号单声部，1 至 64 小节。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | 离线效果示例。按效果检查采样率和声道限制。 |
 
 <a id="hosts"></a>

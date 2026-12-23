@@ -313,6 +313,25 @@
     "scope": "Host-mediated device and LLM requests for advertised conversion directions only",
     "design": "examples/sdk/external-conversion.md"
   },
+  "scorePdfConversion": {
+    "group": "conversion",
+    "recognition": {
+      "status": "experimental",
+      "input": "Reviewed PDF / PNG fixture profiles only",
+      "output": "Core candidate, user review required",
+      "guide": "examples/sdk/score-recognition/README.md"
+    },
+    "export": {
+      "status": "experimental",
+      "distribution": "develop Python CLI, optional pdf extra (ReportLab 4.4.9)",
+      "command": "ostf-convert export-pdf FILE.ostf OUTPUT.pdf",
+      "input": "SDK treble melody or matching notation-free recognition candidate, 480 PPQ, 1-64 bars, A3-C6",
+      "output": "New A4 vector score, 3/4 or 4/4, one voice",
+      "limitations": "No chords, tuplets, repeats, piano, original layout or universal PDF recognition",
+      "guide": "examples/sdk/score-pdf/README.md",
+      "verification": "sdk/python/tests/test_score_pdf.py and examples/sdk/score-pdf/check.py"
+    }
+  },
   "musicXmlConversion": {
     "status": "experimental",
     "roundTrip": {

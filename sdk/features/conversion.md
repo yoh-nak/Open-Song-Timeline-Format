@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[SVP · Synthesizer V](#svp) · [VSQX · VOCALOID](#vsqx) · [VPR · VOCALOID](#vpr) · [USTX · OpenUtau](#ustx) · [DAWproject 1.0](#dawproject) · [MusicXML 4.0 · import](#musicxml-import) · [MusicXML interchange](#musicxml-io)
+[SVP · Synthesizer V](#svp) · [VSQX · VOCALOID](#vsqx) · [VPR · VOCALOID](#vpr) · [USTX · OpenUtau](#ustx) · [DAWproject 1.0](#dawproject) · [Score recognition · PDF / PNG → OSTF](#recognition) · [Score PDF export · OSTF → PDF](#pdf-export) · [MusicXML 4.0 · import](#musicxml-import) · [MusicXML interchange](#musicxml-io)
 
 Machine-assisted text.
 
@@ -59,6 +59,24 @@ Exchange notes and velocity between Core and a DAW project.
 | Current support | Usage and evidence |
 |---|---|
 | Experimental Python CLI. Fixed 4/4 and tempo, one full-length clip per track, channel 0. Verified 24 notes and both XML schemas. No lyrics, audio, routing, devices or automation. | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+
+<a id="recognition"></a>
+## Score recognition · PDF / PNG → OSTF
+
+Extract a candidate Core score from a PDF or PNG.
+
+| Current support | Usage and evidence |
+|---|---|
+| Experimental · Windows Python CLI, staff-grid 0.17. PDF and simulated scans at five final-beat spacings. 30 clean and 60 corrected cases matched. 120 partial reviews and 12 damaged beats blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#barline-review) |
+
+<a id="pdf-export"></a>
+## Score PDF export · OSTF → PDF
+
+Create an A4 vector score from a Core melody or reviewed recognition candidate.
+
+| Current support | Usage and evidence |
+|---|---|
+| Experimental · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. | [Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · import

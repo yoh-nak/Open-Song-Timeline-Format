@@ -25,32 +25,6 @@
       "links": "[MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh)"
     }
   },
-  "recognition": {
-    "en": {
-      "name": "Score recognition",
-      "purpose": "Extract a candidate Core score from a PDF or PNG.",
-      "status": "Experimental · Windows Python CLI, staff-grid 0.17. PDF and simulated scans at five final-beat spacings. 30 clean and 60 corrected cases matched. 120 partial reviews and 12 damaged beats blocked. No scanner or DAW.",
-      "links": "[Score recognition](../../examples/sdk/score-recognition/README.md#barline-review)"
-    },
-    "ja": {
-      "name": "楽譜認識",
-      "purpose": "PDFやPNGの楽譜からCoreスコアの候補を作ります。",
-      "status": "Experimental · Windows Python CLI、staff-grid 0.17。電子PDFと模擬スキャンで小節末の間隔5通りを検証。正常30件と訂正後60件が一致。確認途中120件と欠損12件を保留。実機・DAW未検証。",
-      "links": "[楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review)"
-    },
-    "es": {
-      "name": "Reconocimiento de partituras",
-      "purpose": "Extrae una partitura Core candidata de un PDF o PNG.",
-      "status": "Experimental · Python en Windows, staff-grid 0.17. PDF y escaneos simulados con cinco separaciones en el último pulso. Coincidieron 30 casos limpios y 60 corregidos. Se bloquearon 120 revisiones parciales y 12 pulsos dañados. Sin escáner físico ni DAW.",
-      "links": "[Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#barline-review)"
-    },
-    "zh": {
-      "name": "乐谱识别",
-      "purpose": "从 PDF 或 PNG 乐谱提取候选 Core 乐曲。",
-      "status": "Experimental · Windows Python CLI，staff-grid 0.17。PDF 和模拟扫描中验证小节末拍的五种间距，30 例正常输入与 60 例修正结果一致，拦截 120 次不完整复核及 12 例残缺输入。未测试实体扫描仪或 DAW。",
-      "links": "[乐谱识别](../../examples/sdk/score-recognition/README.md#barline-review)"
-    }
-  },
   "delete": {
     "en": {
       "name": "Delete a phrase",

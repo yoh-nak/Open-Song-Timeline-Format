@@ -6,9 +6,12 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[乐谱编辑与 MusicXML](#xml-status) · [钢琴谱跨谱表移动、符杠和休止符编辑](#piano-staff) · [乐谱识别](#recognition) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [摇摆量化](#swing-quantize) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead) · [在当前小节前拆分休止符](#split-playhead)
+[乐谱编辑与 MusicXML](#xml-status) · [钢琴谱跨谱表移动、符杠和休止符编辑](#piano-staff) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [摇摆量化](#swing-quantize) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead) · [在当前小节前拆分休止符](#split-playhead)
 
 本文使用机器辅助编写。
+
+<a id="recognition"></a>
+[乐谱识别 · PDF / PNG → OSTF](conversion.zh.md#recognition) · [乐谱 PDF 导出 · OSTF → PDF](conversion.zh.md#pdf-export)
 
 <a id="xml-status"></a>
 ## 乐谱编辑与 MusicXML
@@ -27,15 +30,6 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | Python 示例。已验证休止符间隔、弱起、缩短的末小节、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [拆分休止符](../../examples/sdk/notation-melody/staff.md#split-rest) |
-
-<a id="recognition"></a>
-## 乐谱识别
-
-从 PDF 或 PNG 乐谱提取候选 Core 乐曲。
-
-| 当前状态 | 用法与依据 |
-|---|---|
-| Experimental · Windows Python CLI，staff-grid 0.17。PDF 和模拟扫描中验证小节末拍的五种间距，30 例正常输入与 60 例修正结果一致，拦截 120 次不完整复核及 12 例残缺输入。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="delete"></a>
 ## 删除乐句

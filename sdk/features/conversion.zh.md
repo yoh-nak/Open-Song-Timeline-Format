@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[SVP · Synthesizer V](#svp) · [VSQX · VOCALOID](#vsqx) · [VPR · VOCALOID](#vpr) · [USTX · OpenUtau](#ustx) · [DAWproject 1.0](#dawproject) · [MusicXML 4.0 · 部分导入](#musicxml-import) · [MusicXML 双向转换](#musicxml-io)
+[SVP · Synthesizer V](#svp) · [VSQX · VOCALOID](#vsqx) · [VPR · VOCALOID](#vpr) · [USTX · OpenUtau](#ustx) · [DAWproject 1.0](#dawproject) · [乐谱识别 · PDF / PNG → OSTF](#recognition) · [乐谱 PDF 导出 · OSTF → PDF](#pdf-export) · [MusicXML 4.0 · 部分导入](#musicxml-import) · [MusicXML 双向转换](#musicxml-io)
 
 本文使用机器辅助编写。
 
@@ -59,6 +59,24 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | 实验性 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。 | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+
+<a id="recognition"></a>
+## 乐谱识别 · PDF / PNG → OSTF
+
+从 PDF 或 PNG 乐谱提取候选 Core 乐曲。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Experimental · Windows Python CLI，staff-grid 0.17。PDF 和模拟扫描中验证小节末拍的五种间距，30 例正常输入与 60 例修正结果一致，拦截 120 次不完整复核及 12 例残缺输入。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#barline-review) |
+
+<a id="pdf-export"></a>
+## 乐谱 PDF 导出 · OSTF → PDF
+
+从 Core 旋律或复核后的识别候选乐曲生成 A4 矢量乐谱。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| 实验阶段 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · 部分导入

@@ -28494,6 +28494,14 @@
     "limits": "Trusted inputs only. VSQX language setting needed, VPR names regenerated. No editor, rendering, tuning or audio restore verification.",
     "next": "Compare independently authored projects and editor playback against the note and lyric reports."
   },
+  "scorePdfConversion": {
+    "branch": "develop",
+    "status": "experimental",
+    "implementation": "sdk/python/src/ostf_sdk/_score_pdf.py and convert_cli.py, optional ReportLab 4.4.9. Recognition and export listed separately under conversion.",
+    "verification": "Windows x64, CPython 3.12.14, pypdf 6.21.4 and Poppler. Five PDF tests from source and the installed development wheel (1.1.27 metadata), 23 MusicXML regression tests and 11 catalog tests. The installed CLI matched meadow.pdf byte for byte. The study and synthetic scan produced identical seven-note Core candidates. Re-engraved that candidate and inspected A4 output with Latin and Japanese titles.",
+    "limitations": "One treble voice. No general PDF round trip, original spelling or layout fidelity, physical scanner, printer, DAW or external endpoint verification.",
+    "next": "Check multi-voice layout and independent printed scores before expanding the profile."
+  },
   "musicXmlScoreInterchange": {
     "branch": "develop",
     "scope": "MusicXML interchange experimental, Python CLI export stable for the documented develop profile. Existing score tempo and mapped repeat contracts remain stable.",

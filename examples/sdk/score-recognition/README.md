@@ -1,5 +1,7 @@
 # PDF → OSTF Core · recognition review
 
+[OSTF → PDF · 楽譜PDF書出 · Exportar PDF · 导出乐谱](../score-pdf/README.md)
+
 [JSON interface and limits](../../../sdk/score-recognition/README.md) · [Vector PDF](study.pdf) · [Synthetic scan PDF](scan.pdf) · [Readers](readers.py) · [Checks](verify.py)
 
 **日本語**　自作の2小節を図形と画素から別々に読み取ります。第1小節の第3拍は休符です。テストで第4拍を未読にし、第1拍の♯に別候補を加えます。両方を確認・修正すると、同一のCoreスコア候補が得られます。実機スキャンの精度は未検証です。
