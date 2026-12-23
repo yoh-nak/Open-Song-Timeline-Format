@@ -1,4 +1,13 @@
 {
+  "stagedEnsembleInfill": {
+    "branch": "develop",
+    "verifiedCommit": "b76d60351b3e03d55efbec22c71f1eeaff2a202d",
+    "source": "examples/sdk/scoped-generation/{staged.py,ensemble_infill.py,test_groove.py,saved-arrangement.mjs}",
+    "scope": "SDK 1.1.27 reference hosts, existing v5 operations. Arrangement.preflight_parts checks one full selection without changing active choices.",
+    "verified": "Windows CPython 3.12.14, Node 24.19.0. TypeScript build, 55 scoped tests on ceb1c9c0d plus changes, four catalog editions. Two 5/4 to 7/8 combinations retain melody and bass gates independently. Node applies both and restores source bytes. Rejected bass overlap leaves the reopened session unchanged.",
+    "limits": "Two-bar fixture only. No live provider, DAW, listening test or new SDK export.",
+    "next": "Exercise multiple retained parts in a later saved review round. Run python examples/sdk/scoped-generation/ensemble_infill.py with sdk/python/src on PYTHONPATH."
+  },
   "embeddedCompressorMeter": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "c383862b2200101e73ed60b25f57be0a0552a04c",
