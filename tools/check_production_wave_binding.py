@@ -3096,6 +3096,7 @@ def check_precise_manifest_edits(region_archive, visit_archive, directory):
     check_manifest(region, cropped)
     check_manifest(cropped, moved)
     (directory / "precise-region-result.ostfp").write_bytes(moved.copy_bytes())
+    check_native_region_wave_layout(cropped.copy_bytes(), directory)
 
     visit = prepare("visit", visit_archive)
     selected = stage_ostfp_audio_visit_comp_selection(visit.copy_bytes(), visit.identify(), LIMITS,
@@ -3105,6 +3106,50 @@ def check_precise_manifest_edits(region_archive, visit_archive, directory):
     check_manifest(visit, selected)
     check_manifest(selected, cleared)
     (directory / "precise-visit-result.ostfp").write_bytes(cleared.copy_bytes())
+
+
+def check_native_region_wave_layout(archive, directory):
+    project = inspect_edition_ostfp(archive, LIMITS)
+    members = {path: project.read_member(path).copy_bytes() for path in project.member_paths}
+    placement = project.inspect_native_audio_region_placement("take-region", 64)
+    production = json.loads(members[PRODUCTION])
+    asset_index = next(i for i, asset in enumerate(production["assets"]) if asset["id"] == placement.source_asset_id)
+    asset = production["assets"][asset_index]
+    original_asset = dict(asset)
+    operations = (
+        (stage_ostfp_native_audio_region_crop, (2, 4)),
+        (stage_ostfp_native_audio_region_crop, (placement.source_start_frame, placement.source_frame_count)),
+        (stage_ostfp_native_audio_region_move, (240,)),
+    )
+    cases = []
+    for label, field, value in (
+        ("short-count", "frameCount", original_asset["frameCount"] - 1),
+        ("long-count", "frameCount", original_asset["frameCount"] + 1),
+        ("wrong-channels", "audioChannels", 1 if original_asset["audioChannels"] == 2 else 2),
+    ):
+        asset.update(original_asset)
+        asset[field] = value
+        manifest = json.loads(members["manifest.json"])
+        changed = encode(production)
+        descriptor = next(row for row in manifest["documents"] if row["path"] == PRODUCTION)
+        descriptor["sha256"] = digest(changed)
+        bad = write_fixture_package({**members, PRODUCTION: changed, "manifest.json": encode(manifest)})
+        snapshot = inspect_edition_ostfp(bad, LIMITS)
+        assert snapshot.read_member(TARGET_PATH).copy_bytes() == members[TARGET_PATH]
+        pointer = f"/assets/{asset_index}/{field}"
+        for operation, args in operations:
+            mutable = bytearray(bad)
+            try:
+                operation(mutable, snapshot.original.identify(), LIMITS, "take-region", *args, 64)
+            except SdkError as error:
+                assert (error.diagnostic.code, error.pointer) == ("SDK.INVALID_STRUCTURE", pointer), error
+            else:
+                raise AssertionError(f"{operation.__name__} accepted a mismatched WAV layout: {label}")
+            assert mutable == bad
+        path = f"native-region-{label}.ostfp"
+        (directory / path).write_bytes(bad)
+        cases.append({"path": path, "pointer": pointer})
+    (directory / "native-region-layout.json").write_bytes(encode(cases))
 
 
 def main():

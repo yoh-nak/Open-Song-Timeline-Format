@@ -413,6 +413,12 @@ async function stageNativeAudioRegionChange(
   if (!wave || wave.sampleRate !== placement.sampleRateHz) {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires a bound PCM WAVE at the saved sample rate.");
   }
+  for (const [field, actual] of [["frameCount", wave.frameCount], ["audioChannels", wave.channels]] as const) {
+    if (Object.hasOwn(asset, field) && asset[field] !== actual) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Saved Production audio layout differs from the bound PCM WAVE.",
+        `/assets/${data.assets.indexOf(asset)}/${field}`);
+    }
+  }
   const { sourceStartFrame, sourceFrameCount } = "startTick" in change ? placement : change;
   if (sourceStartFrame + sourceFrameCount > wave.frameCount) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "The proposed crop exceeds its PCM WAVE.");

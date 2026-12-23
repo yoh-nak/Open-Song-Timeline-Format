@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **28** · ◐ Limited support **7** · P Preview **23** · △ Experimental **28** · E Reference example **26**
+**Implementation**  ◎ Stable contract **29** · ◐ Limited support **7** · P Preview **23** · △ Experimental **28** · E Reference example **26**
 
 **Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback) / [Move, resize and delete notes](#scope-piano-roll-general-edit)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -61,7 +61,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 | [Live MIDI recording](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　Reads events already stored in Core. No live capture verified.<br>**Host**　MIDI ports, timestamps and latency compensation |
 | [MIDI file exchange](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python SMF 1 example for monophonic vocal parts.<br>**Host**　General polyphonic import and track mapping |
 | [Tempo and meter maps](#scope-core-tempo-meter-map) | **◎** | A | ? | — | ? | **SDK**　Read the full authored Core map and convert Source Tick and audio-frame positions.<br>**Host**　Metronome, external clock and device playback |
-| [Audio clip editing](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | **◐** | A | ? | — | ? | **SDK**　Stage moves and trims of bound regions without rewriting the WAV.<br>**Host**　Waveform view, crossfades and commit |
+| [Audio clip editing (crop and move)](#scope-native-audio-region-edit) | **◎** | A | ? | — | ? | **SDK**　Stage source crops and timeline moves in device-free OSTFP. Preserve the original WAV.<br>**Host**　Waveform view, crossfade editing, commit and Undo |
 | [Take comping](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | ? | **SDK**　Stage a take or silence for one repeat while preserving other choices.<br>**Host**　Recording lanes, audition and joins |
 | [Time stretching and warp](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　Window analysis is experimental. Warp rendering is planned.<br>**Host**　Warp markers and time-stretch engine |
 | [Offline mono pitch shift](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　Render mono PCM16 through the pitch ABI.<br>**Host**　Select intervals and supply pitch data |
@@ -261,7 +261,7 @@ Linked symbols open the supporting evidence.
 <a id="area-pitch"></a>
 ## Pitch and audio editing
 
-[Symbol key](#legend) · **Status**　**P** Preview · **△** Experimental · **◇** Planned · **?** Unverified
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **△** Experimental · **◇** Planned · **?** Unverified
 
 **DAW / PLG / EXT**　**A** Component · **E** Example only · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
 
@@ -275,6 +275,7 @@ Linked symbols open the supporting evidence.
 | [Pitch curve trim and extension](pitch.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python and Node matched 12 excerpt WAVs with explicit endpoint rounding and 48 mono extension WAVs. |
 | [Pitch audition](pitch.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | Muted browser playback and simulated responses tested. |
 | [Pitch listening assessment](pitch.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | No human listener ratings are recorded. |
+| [Audio clip crop and move](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◎** | A | ? | — | ? | Python, TypeScript and JavaScript stage bound native PCM WAV clips in device-free OSTFP 2.0.0. Windows reference save, reopen, PCM and Undo checks passed. |
 
 <a id="area-voice"></a>
 ## Singing

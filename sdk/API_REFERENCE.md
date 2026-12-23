@@ -1951,6 +1951,8 @@ Crop, move and Visit Comp edits preserve the original decimal spelling of unrela
 
 A stale identity yields `SDK.STALE_ARTIFACT`. An unresolved region or binding yields `SDK.UNRESOLVED_RESOURCE`. An invalid or out-of-range crop yields `SDK.INVALID_ARGUMENT`, unsupported dependencies yield `SDK.UNSUPPORTED_FORMAT`, and exhausted bounds yield `SDK.RESOURCE_LIMIT`. The host can reopen the candidate to preview placement, then conditionally save it against its current revision and attach Undo to the accepted change.
 
+Both editors compare the bound PCM WAV with the saved Production audio layout before returning a candidate, including for a no-op. A conflicting frame count or declared channel count yields `SDK.INVALID_STRUCTURE` with a pointer to the Production asset field. A WAV at a different sample rate uses the existing unsupported-format diagnostic. [Editing contract and replay](AUDIO_CLIP_EDITING.ja.md)
+
 ```sh
 node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp cropped.ostfp room-region 3 3 crop-review.json
 ```

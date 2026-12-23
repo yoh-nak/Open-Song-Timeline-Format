@@ -17,6 +17,24 @@ const region = ByteSequence.capture(await readFile(join(directory, "precise-regi
 const cropped = await stageOstfpNativeAudioRegionCrop(region.copyBytes(), await region.identify(), preciseLimits, "take-region", 1, 6, 64);
 const moved = await stageOstfpNativeAudioRegionMove(cropped.copyBytes(), await cropped.identify(), preciseLimits, "take-region", 240, 64);
 assert.deepEqual(Buffer.from(moved.copyBytes()), await readFile(join(directory, "precise-region-result.ostfp")));
+const layoutCases = JSON.parse(await readFile(join(directory, "native-region-layout.json"), "utf8"));
+for (const test of layoutCases) {
+  const saved = await readFile(join(directory, test.path));
+  const snapshot = await inspectEditionOstfp(saved, preciseLimits);
+  const identity = await snapshot.original.identify();
+  const placement = snapshot.inspectNativeAudioRegionPlacement("take-region", 64);
+  const input = Buffer.from(saved);
+  const refusals = [
+    () => stageOstfpNativeAudioRegionCrop(input, identity, preciseLimits, "take-region", 2, 4, 64),
+    () => stageOstfpNativeAudioRegionCrop(input, identity, preciseLimits, "take-region",
+      placement.sourceStartFrame, placement.sourceFrameCount, 64),
+    () => stageOstfpNativeAudioRegionMove(input, identity, preciseLimits, "take-region", 240, 64),
+  ];
+  for (const refusal of refusals) {
+    await assert.rejects(refusal, error => error.diagnostic?.code === "SDK.INVALID_STRUCTURE" && error.pointer === test.pointer);
+    assert.deepEqual(input, saved);
+  }
+}
 const visit = ByteSequence.capture(await readFile(join(directory, "precise-visit-input.ostfp")), preciseLimits.maxArchiveBytes);
 const selected = await stageOstfpAudioVisitCompSelection(visit.copyBytes(), await visit.identify(), preciseLimits,
   "room-group", "fade-plan", "fade-repeat", "alternate-comp", 512);

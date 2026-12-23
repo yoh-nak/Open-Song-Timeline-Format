@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **28** · ◐ Soporte limitado **7** · P Vista previa **23** · △ Experimental **28** · E Ejemplo de referencia **26**
+**Implementación**  ◎ Contrato estable **29** · ◐ Soporte limitado **7** · P Vista previa **23** · △ Experimental **28** · E Ejemplo de referencia **26**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback) / [Mover, redimensionar y eliminar notas](#scope-piano-roll-general-edit)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -61,7 +61,7 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 | [Grabación MIDI en vivo](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　Lee eventos guardados en Core. Sin captura en vivo verificada.<br>**Anfitrión**　Puertos, marcas de tiempo y compensación |
 | [Intercambio de archivos MIDI](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Ejemplo Python de SMF 1 para voces monofónicas.<br>**Anfitrión**　Importación polifónica general y asignación de pistas |
 | [Mapas de tempo y compás](#scope-core-tempo-meter-map) | **◎** | A | ? | — | ? | **SDK**　Lee el mapa completo de Core y convierte pulsos de origen y fotogramas de audio.<br>**Anfitrión**　Metrónomo, reloj externo y reproducción en dispositivo |
-| [Edición de clips de audio](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | **◐** | A | ? | — | ? | **SDK**　Prepara movimientos y recortes sin modificar el WAV vinculado.<br>**Anfitrión**　Forma de onda, fundidos cruzados y confirmación |
+| [Edición de clips de audio (recorte y movimiento)](#scope-native-audio-region-edit) | **◎** | A | ? | — | ? | **SDK**　Prepara recortes de origen y movimientos en OSTFP sin dispositivos. Conserva el WAV original.<br>**Anfitrión**　Forma de onda, edición de fundidos cruzados, confirmación y deshacer |
 | [Selección de tomas](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | ? | **SDK**　Propone una toma o silencio para una repetición sin alterar las demás.<br>**Anfitrión**　Carriles, escucha y empalmes |
 | [Estiramiento y ajuste temporal](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　El análisis de ventanas es experimental. El ajuste temporal está previsto.<br>**Anfitrión**　Marcadores y motor de estiramiento |
 | [Transposición mono sin conexión](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　Procesa PCM16 mono mediante la ABI de tono.<br>**Anfitrión**　Selección de intervalos y datos de tono |
@@ -261,7 +261,7 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-pitch"></a>
 ## Tono y edición de audio
 
-[Leyenda](#legend) · **Estado**　**P** Vista previa · **△** Experimental · **◇** Previsto · **?** Sin verificar
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **P** Vista previa · **△** Experimental · **◇** Previsto · **?** Sin verificar
 
 **DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
 
@@ -275,6 +275,7 @@ Los símbolos enlazados llevan a las pruebas.
 | [Recorte y extensión de curvas de tono](pitch.es.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python y Node coincidieron en 12 recortes WAV con redondeo explícito y 48 extensiones monofónicas. |
 | [Escucha comparativa de tono](pitch.es.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | Se probaron reproducción silenciada y respuestas simuladas. |
 | [Evaluación auditiva de tono](pitch.es.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | No constan evaluaciones de oyentes. |
+| [Recorte y movimiento de clips de audio](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◎** | A | ? | — | ? | Python, TypeScript y JavaScript preparan cambios en clips PCM WAV de OSTFP 2.0.0 sin dispositivos. Guardado, reapertura, PCM y deshacer probados en Windows. |
 
 <a id="area-voice"></a>
 ## Síntesis vocal

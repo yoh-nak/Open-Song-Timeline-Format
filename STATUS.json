@@ -28543,5 +28543,14 @@
     "verification": "Windows x64; Core 5.4.0 and 6.0.0 at 44.1, 48 and 96 kHz; 48 exact frame positions, 18 inverse checks, two high-precision BPM checks and 17 refusals. Two existing frame tests, four MusicXML initial-tempo regressions, four catalog editions and public API index passed.",
     "limits": "Python authored Source Tick maps; step tempos only. Generic edits, full MusicXML/SMF import and export, expanded performance and external clock synchronization are separate.",
     "next": "Exercise the map in an independent DAW and define guarded tempo and meter replacement that lets the host preview affected clips and rendered dependencies."
+  },
+  "nativeAudioRegionEditing": {
+    "branch": "develop",
+    "sdkBaseline": "1.1.27",
+    "maturity": "stable-bounded-crop-and-move",
+    "source": "sdk/python/src/ostf_sdk/_production_audio.py; sdk/typescript/src/production-audio.ts; tools/check_production_wave_binding.py",
+    "verification": "Windows x64: built TypeScript, Python/JavaScript reference replay with retained WAV and exact 48 kHz PCM, reopened save, revision mismatch and byte-exact Undo. Nine malformed saved WAV layout refusals per binding, eleven feature catalog tests, four generated language editions and public API index.",
+    "limits": "Bound PCM WAV native Region in device-free OSTFP 2.0.0 with supported companions. DAW UI, live playback, crossfade editing and a negotiated Tools proposal route are separate.",
+    "next": "Connect crop and move to a negotiated external Tools route and validate guarded save and Undo in another independent DAW."
   }
 }

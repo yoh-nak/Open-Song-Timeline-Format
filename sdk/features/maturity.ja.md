@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **28** · ◐ 限定対応 **7** · P プレビュー **23** · △ 実験段階 **28** · E 参照例 **26**
+**実装・提供状況**  ◎ 安定保証 **29** · ◐ 限定対応 **7** · P プレビュー **23** · △ 実験段階 **28** · E 参照例 **26**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback) / [ノートの移動・長さ変更・削除](#scope-piano-roll-general-edit)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -61,7 +61,7 @@
 | [MIDIリアルタイム録音](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　Coreに保存済みのイベントを参照。実機入力の収録は未確認。<br>**ホスト**　MIDIポート、時刻記録、遅延補正 |
 | [MIDIファイル交換](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python例で単音の歌声パートをSMF 1入出力。<br>**ホスト**　汎用の多音取込、トラック割当 |
 | [テンポ・拍子マップ](#scope-core-tempo-meter-map) | **◎** | A | ? | — | ? | **SDK**　Coreに保存した全テンポ点・拍子点を参照し、Source Tickと音声フレームを換算。<br>**ホスト**　メトロノーム、外部クロック、実機再生 |
-| [オーディオクリップ編集](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | **◐** | A | ? | — | ? | **SDK**　紐付け済みリージョンの移動・トリミング案を作成。元のWAVを保持。<br>**ホスト**　波形表示、クロスフェード、変更確定 |
+| [オーディオクリップ編集（トリミング・移動）](#scope-native-audio-region-edit) | **◎** | A | ? | — | ? | **SDK**　デバイスのないOSTFPで、元のWAVを保って素材範囲のトリミングと曲上の移動を候補化。<br>**ホスト**　波形表示、クロスフェード編集、確定とUndo |
 | [テイク選択・コンピング](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | **◐** | A | ? | — | ? | **SDK**　反復の1回だけ別テイクまたは無音にする候補を作成。<br>**ホスト**　テイク収録、聴き比べ、つなぎ処理 |
 | [録音のタイムストレッチ・ワープ](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　解析区間の確認は試作段階。音声のワープ処理は計画段階です。<br>**ホスト**　ワープマーカー、伸縮エンジン |
 | [モノ音声のオフライン移調](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　音程処理ABIでモノPCM16をレンダリング。<br>**ホスト**　区間選択と音高データの準備 |
@@ -261,7 +261,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 <a id="area-pitch"></a>
 ## 音程・音声編集
 
-[記号の凡例](#legend) · **判&#8288;定**　**P** プレビュー · **△** 実験段階 · **◇** 計画段階 · **?** 未検証
+[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **P** プレビュー · **△** 実験段階 · **◇** 計画段階 · **?** 未検証
 
 **DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **?** 未確認 · **◇** 計画中 · **×** 非対応 · **—** 非該当
 
@@ -275,6 +275,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [音程カーブの切り出し・延長](pitch.ja.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python・Nodeで端点の丸め方を指定した切り出し12件と単音の延長48件でWAVが一致。 |
 | [音程の聴き比べ](pitch.ja.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | ブラウザーの消音再生と模擬回答を確認しました。 |
 | [音程編集の聴感評価](pitch.ja.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | 聴取者による音質評価の記録はありません。 |
+| [オーディオクリップのトリミング・移動](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◎** | A | ? | — | ? | Python・TypeScript・JavaScriptで、デバイスのないOSTFP 2.0.0に保存されたPCM WAVのクリップを編集。Windowsで保存・再読込・PCM照合・Undoを検証。 |
 
 <a id="area-voice"></a>
 ## 歌声合成

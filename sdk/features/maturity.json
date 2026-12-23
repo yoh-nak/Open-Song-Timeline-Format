@@ -2938,5 +2938,26 @@
       "Core 速度与拍号图",
       "Python 读取 Core 5.4.0 和 6.0.0 中保存的全部变速与拍号点，保留精确 BPM 与拍组。"
     ]
+  },
+  "native-audio-region-edit": {
+    "area": "pitch",
+    "level": "stable",
+    "target": "../AUDIO_CLIP_EDITING.ja.md",
+    "en": [
+      "Audio clip crop and move",
+      "Python, TypeScript and JavaScript stage bound native PCM WAV clips in device-free OSTFP 2.0.0. Windows reference save, reopen, PCM and Undo checks passed."
+    ],
+    "ja": [
+      "オーディオクリップのトリミング・移動",
+      "Python・TypeScript・JavaScriptで、デバイスのないOSTFP 2.0.0に保存されたPCM WAVのクリップを編集。Windowsで保存・再読込・PCM照合・Undoを検証。"
+    ],
+    "es": [
+      "Recorte y movimiento de clips de audio",
+      "Python, TypeScript y JavaScript preparan cambios en clips PCM WAV de OSTFP 2.0.0 sin dispositivos. Guardado, reapertura, PCM y deshacer probados en Windows."
+    ],
+    "zh": [
+      "音频片段裁剪与移动",
+      "Python、TypeScript 和 JavaScript 为无设备的 OSTFP 2.0.0 中已绑定 PCM WAV 的片段生成编辑候选。在 Windows 验证保存、重开、PCM 和撤销。"
+    ]
   }
 }

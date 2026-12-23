@@ -4,6 +4,13 @@
   "isNativeImplementationProfile": false,
   "sdkVersion": "1.1.27",
   "pythonPackageVersion": "1.1.27",
+  "nativeAudioRegionEditing": {
+    "status": "stable",
+    "apis": ["stageOstfpNativeAudioRegionCrop", "stageOstfpNativeAudioRegionMove", "stage_ostfp_native_audio_region_crop", "stage_ostfp_native_audio_region_move"],
+    "scope": "OSTFP 2.0.0 with a bound, device-free native PCM WAV Region and supported companion documents. The crop preserves the timeline placement. The move preserves the source crop. Both preserve the WAV.",
+    "verification": "../tools/check_production_wave_binding.py",
+    "hostResponsibilities": "Review and commit against the current revision, own Undo, drive waveform UI and playback."
+  },
   "coreTempoMeterMap": {
     "status": "stable",
     "pythonApi": "ostf_sdk.core.read_core_tempo_meter_map",

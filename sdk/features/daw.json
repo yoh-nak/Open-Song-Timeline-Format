@@ -150,32 +150,26 @@
     ]
   },
   "region": {
-    "evidence": "../reference/python/archive.md#stage_ostfp_native_audio_region_crop",
+    "evidence": "native-audio-region-edit",
     "en": [
-      "Audio clip editing",
-      "Stage moves and trims of bound regions without rewriting the WAV.",
-      "Waveform view, crossfades and commit"
+      "Audio clip editing (crop and move)",
+      "Stage source crops and timeline moves in device-free OSTFP. Preserve the original WAV.",
+      "Waveform view, crossfade editing, commit and Undo"
     ],
     "ja": [
-      "オーディオクリップ編集",
-      "紐付け済みリージョンの移動・トリミング案を作成。元のWAVを保持。",
-      "波形表示、クロスフェード、変更確定"
+      "オーディオクリップ編集（トリミング・移動）",
+      "デバイスのないOSTFPで、元のWAVを保って素材範囲のトリミングと曲上の移動を候補化。",
+      "波形表示、クロスフェード編集、確定とUndo"
     ],
     "es": [
-      "Edición de clips de audio",
-      "Prepara movimientos y recortes sin modificar el WAV vinculado.",
-      "Forma de onda, fundidos cruzados y confirmación"
+      "Edición de clips de audio (recorte y movimiento)",
+      "Prepara recortes de origen y movimientos en OSTFP sin dispositivos. Conserva el WAV original.",
+      "Forma de onda, edición de fundidos cruzados, confirmación y deshacer"
     ],
     "zh": [
-      "音频片段编辑",
-      "生成已绑定区域的移动与裁剪候选，保留 WAV 原件。",
-      "波形显示、交叉淡化与确认"
-    ],
-    "level": "scoped",
-    "routes": [
-      "api",
-      "unknown",
-      "na"
+      "音频片段编辑（裁剪与移动）",
+      "在无设备的 OSTFP 中生成素材裁剪和时间轴移动候选，保留原始 WAV。",
+      "波形显示、交叉淡化编辑、确认与撤销"
     ]
   },
   "comp": {

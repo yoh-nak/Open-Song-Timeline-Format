@@ -354,6 +354,12 @@ def _stage_native_audio_region_change(source, expected, limits, region_id, chang
     wave = _pcm_wave_frames(project.resolve_resource(path, "productionAsset", placement.source_asset_id))
     if wave is None or wave[2] != placement.sample_rate_hz:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Native Audio Region edit requires a bound PCM WAVE at the saved sample rate.")
+    asset = assets[placement.source_asset_id]
+    for field, actual in (("frameCount", wave[0]), ("audioChannels", wave[1])):
+        if field in asset and asset[field] != actual:
+            asset_index = data["assets"].index(asset)
+            raise SdkError("SDK.INVALID_STRUCTURE", "Saved Production audio layout differs from the bound PCM WAVE.",
+                           pointer=f"/assets/{asset_index}/{field}")
     source_start_frame = change.get("sourceStartFrame", placement.source_start_frame)
     source_frame_count = change.get("sourceFrameCount", placement.source_frame_count)
     if source_start_frame + source_frame_count > wave[0]:
