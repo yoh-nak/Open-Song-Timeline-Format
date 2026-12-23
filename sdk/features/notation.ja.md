@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実験段階 · Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグ、タイの先頭音への対応を確認。付点・複付点を含む単音を小節内でタイで2〜3音につなぐ例も検証済みです。歌詞の伸長線と反復は未対応です。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) |
+| 実験段階 · Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグを確認。付点・複付点を含む単音と、長さがそろった最大8音の和音を小節内でタイでつなげます。歌詞の伸長線と反復は未対応です。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) |
 
 <a id="piano-staff"></a>
 ## ピアノ譜の譜表移動

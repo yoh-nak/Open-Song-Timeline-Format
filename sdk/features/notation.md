@@ -17,7 +17,7 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, syllables, languages and tied attacks. Dotted and double-dotted notes can split into ties. No lyric extensions or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) |
+| Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, language tags, ties for dotted and double-dotted notes and equal-length chords up to 8 pitches. No lyric extensions or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) |
 
 <a id="piano-staff"></a>
 ## Move piano notes between staves

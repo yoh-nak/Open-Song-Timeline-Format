@@ -3,25 +3,25 @@
     "en": {
       "name": "Notation / MusicXML",
       "purpose": "Inspect score layout and preview an initial tempo or repeats before staging an edit.",
-      "status": "Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, syllables, languages and tied attacks. Dotted and double-dotted notes can split into ties. No lyric extensions or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, language tags, ties for dotted and double-dotted notes and equal-length chords up to 8 pitches. No lyric extensions or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en)"
     },
     "ja": {
       "name": "楽譜編集・MusicXML",
       "purpose": "楽譜の配置を調べ、冒頭テンポや反復の取り込み結果を確認してから編集候補を作ります。",
-      "status": "実験段階 · Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグ、タイの先頭音への対応を確認。付点・複付点を含む単音を小節内でタイで2〜3音につなぐ例も検証済みです。歌詞の伸長線と反復は未対応です。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "実験段階 · Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグを確認。付点・複付点を含む単音と、長さがそろった最大8音の和音を小節内でタイでつなげます。歌詞の伸長線と反復は未対応です。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja)"
     },
     "es": {
       "name": "Notación y MusicXML",
       "purpose": "Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la vista previa.",
-      "status": "Experimental · CLI Python. De 1 a 8 partes alineadas con una o dos voces. Dos estrofas, sílabas e idiomas. Ligaduras con puntillo y doble puntillo. Sin prolongaciones de letra ni repeticiones. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas e idiomas. Ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas de igual duración. Sin extensiones ni repeticiones. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es)"
     },
     "zh": {
       "name": "乐谱编辑与 MusicXML",
       "purpose": "检查乐谱布局，预览起始速度或反复记号后生成候选修改。",
-      "status": "实验阶段 · Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。已验证小节内单音（含附点和复附点）拆分为两个或三个以延音线相连的音符。不含歌词延长线及反复。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。支持小节内单音与最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh)"
     }
   },

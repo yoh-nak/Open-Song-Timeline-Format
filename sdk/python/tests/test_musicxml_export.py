@@ -176,6 +176,52 @@ class MusicXmlExport(unittest.TestCase):
                     self.assertNotEqual(bad, xml)
                     self.import_cli(bad, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_syncopated_triad(self):
+        fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/chord-input.musicxml"
+        xml = fixture.read_bytes()
+        if self.schema is not None:
+            from lxml import etree
+            self.schema.assertValid(etree.fromstring(xml))
+        data = self.import_cli(xml, splits=3)
+        score = json.loads(data)
+        self.assertEqual(score["lyrics"]["alignments"][0]["noteIds"], ["xml1.1"])
+        replay = self.run_cli(data)
+        root = ET.fromstring(replay)
+        self.assertEqual(gates(root), ([(1, p, 240, 1200) for p in (60, 64, 67)], 1920))
+        notes = root.findall(".//note[pitch]")
+        self.assertEqual([n.findtext("pitch/step") for n in notes], list("CEG" * 3))
+        self.assertEqual([n.findtext("lyric/text") for n in notes], [None, "海"] + [None] * 7)
+        self.assertEqual(self.import_cli(replay), data)
+        for tag, value in [("duration", "6"), ("type", "quarter"), ("pitch/step", "C")]:
+            bad = ET.fromstring(xml)
+            bad.findall(".//note[pitch]")[1].find(tag).text = value
+            self.import_cli(ET.tostring(bad), "SDK.")
+        for extra in ["dot", "notations", "tie"]:
+            bad = ET.fromstring(xml)
+            ET.SubElement(bad.findall(".//note[pitch]")[2], extra)
+            self.import_cli(ET.tostring(bad), "SDK.")
+
+    def test_dotted_chord_limit(self):
+        for size in (2, 8, 9):
+            fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/dotted-input.musicxml"
+            root = ET.fromstring(fixture.read_bytes())
+            bar = root.find("part/measure")
+            for i in range(1, size):
+                note = ET.fromstring(ET.tostring(bar.find("note[pitch]")))
+                note.remove(note.find("lyric"))
+                note.insert(0, ET.Element("chord"))
+                note.find("pitch/step").text = "CDEFGAB"[i % 7]
+                note.find("pitch/octave").text = str(4 + i // 7)
+                bar.append(note)
+            if size == 9:
+                self.import_cli(ET.tostring(root), "SDK.")
+                continue
+            data = self.import_cli(ET.tostring(root), splits=size)
+            replay = self.run_cli(data)
+            self.assertEqual(gates(ET.fromstring(replay)),
+                             ([(1, p, 240, 1920) for p in (60, 62, 64, 65, 67, 69, 71, 72)[:size]], 1920))
+            self.assertEqual(self.import_cli(replay), data)
+
     def test_double_dotted_input(self):
         fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/dotted-input.musicxml"
         xml = fixture.read_bytes()

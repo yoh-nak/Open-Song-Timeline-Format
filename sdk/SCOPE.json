@@ -176,7 +176,7 @@
       "distribution": "develop only, Python CLI",
       "import": "ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf",
       "export": "ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml",
-      "scope": "1–8 aligned parts, 1–2 voices each, single staff or two-staff piano, exact 480 PPQ. Map text verses to notation events and vocal note alignments. Report within-bar subdivision of single notes including dotted eighths, quarters and halves and double-dotted quarters and halves as splitNoteCount. Normalize supported defaults and compare the regenerated XML tree before saving.",
+      "scope": "1–8 aligned parts, 1–2 voices each, single staff or two-staff piano, exact 480 PPQ. Map text verses to notation events and vocal note alignments. Report within-bar subdivision of single notes and equal-length chords of up to eight distinct pitches, counting each pitch separately, including dotted eighths, quarters and halves and double-dotted quarters and halves as splitNoteCount. Normalize supported defaults and compare the regenerated XML tree before saving.",
       "limitations": "No general round trip, MXL, lyric extensions, phonetics, repeats, arbitrary layout, independent part clocks or external host guarantee.",
       "verification": "sdk/python/tests/test_musicxml_export.py",
       "guide": "examples/sdk/musicxml-playback/roundtrip.md"
