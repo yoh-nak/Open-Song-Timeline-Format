@@ -1933,6 +1933,17 @@
     "limits": "Reference modules only. No third-party DAW or arbitrary plug-in coverage. Unrelated pitch pages differ from the catalog generator.",
     "next": "Exercise dynamic removal and rebinding while the other instance remains active. Reproduce with examples/sdk/tools-editing/README.md#clap-pair."
   },
+  "selectedNoteVelocity": {
+    "branch": "develop",
+    "verifiedCommit": "24c1c347117c013c5a91c6eb5d8b132a1a8d1a59",
+    "scope": "SDK 1.x selectedNoteVelocity, revision 1 edit-note-velocity. sdk/python/src/ostf_sdk/_tool_velocity.py, sdk/typescript/src/tool-velocity-host.ts, examples/sdk/tools-editing/host.py and host.mjs. Direct notes of one Clip, supported Core and score-only OSTFP. Stable package root names retained.",
+    "verified": "Windows x64 (Python 3.12.14 and Node 24.19.0) local SDK 1.1.27 development wheel and npm tarball. The installed velocity step also passed on Windows Server 2022 and Ubuntu 24.04 with Python 3.12 and Node 22.13.1. tools/check_selected_velocity.py --no-build-isolation ran 147 cases per SDK, 22 paired Core/OSTFP scenarios and 16 prelaunch refusals. Python 13 and Node 15 existing SDK tests, 13 project preflight tests and 10 catalog tests passed. 48 catalog pages matched in four languages.",
+    "limits": "No published package change or external DAW certification. Multi-clip, comp, take resolution and external dependencies have separate scopes.",
+    "checks": [
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51262367328"
+    ],
+    "next": "Compare the same contract with the next SDK candidate via tools/check_selected_velocity.py. Review OS coverage from the editing-profile CI matrix."
+  },
   "pythonToolNegotiation": {
     "branch": "develop",
     "verifiedCommit": "8ab2ebeaed17a388461b2ec77c9085bea868feb0",

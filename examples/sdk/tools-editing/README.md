@@ -1098,7 +1098,7 @@ npm --prefix sdk/typescript run build
 python tools/check_selected_velocity.py
 ```
 
-The Windows x64 local package check covers 147 Core cases per language,
+The Windows x64 local check and [Windows Server 2022 and Ubuntu 24.04 package tests](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51262367328) cover 147 Core cases per language,
 22 paired host scenarios and 16 prelaunch refusals. It does not certify
 a published package. The diagram below also applies to the selected-note
 contract because the request and transaction sequence is unchanged.
