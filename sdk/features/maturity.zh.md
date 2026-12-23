@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  ◎ 稳定保证 **22** · ◐ 有限支持 **9** · P 预览版 **18** · △ 实验阶段 **28** · E 参考示例 **25**
+**实现与提供情况**  ◎ 稳定保证 **23** · ◐ 有限支持 **8** · P 预览版 **18** · △ 实验阶段 **28** · E 参考示例 **25**
 
 **规划与缺口**  ◇ 规划中 **2** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -295,7 +295,7 @@
 
 Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core 与 OSTFP 的模式保持不变。 [草案](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[符号说明](#legend) · **状态**　**◎** 稳定保证 · **◐** 有限支持 · **E** 参考示例
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **E** 参考示例
 
 **DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
@@ -303,7 +303,7 @@ Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core
 |---|:---:|:---:|:---:|:---:|---|
 | [音符力度编辑](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python 和 TypeScript 保证修订版 1。对单个片段直接包含的音符核对选中标识和原值，一次应用 1–127 的起音力度，保留未修改的乐谱字节。 |
 | [音符拆分](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python 和 TypeScript 保证修订版 1。在单个片段内按原音符的时间范围分割所选音符。保留音高、启用状态和首个标识，其余标识由宿主分配。 |
-| [添加音阶](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | 读取选区内的和弦与音阶，添加不重叠的音阶。Studio 仅确认添加提案的接入。 |
+| [添加音阶](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python 和 TypeScript 保证修订版 1。按保存顺序读取与选区相交的和弦和音阶，在选区内批量添加标识全新且不重叠的音阶。Studio 仅验证添加提案。 |
 | [乐谱修改的应用、保存与撤销](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | JavaScript 和 Python 参考宿主校验提案，保存并重开 Core 或仅含乐谱的 OSTFP。撤销恢复原始字节。 |
 | [MIDI 试听与录音片段采纳](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | 可选修订版 1 示例将 MIDI 试听请求与向 Core 添加及采纳片段分开处理。 |
 

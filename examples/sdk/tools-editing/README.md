@@ -1058,6 +1058,55 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
 
 ## Compare score edits
 
+### Adding scales · stable SDK 1.x contract
+
+Use revision 1 `edit-scale` with `harmony-range` to add a timed scale over an
+existing chord. The [Python](../../../sdk/python/README.md#scale-additions)
+and [TypeScript](../../../sdk/typescript/README.md#scale-additions) package roots
+cover supported Core 5.4.0 and 6.0.0 scores and score-only OSTFP projects.
+Existing public draft names and return types stay available.
+
+For a selection from Score Tick 480 up to 960, a chord starting at 470
+and ending at 500 appears in the context. The proposal below adds A minor
+for the full selection. An existing scale ending at 480 or starting at 960
+remains untouched.
+
+```json
+[{"id":"profile.scale","start":480,"duration":480,"tonic":{"step":"A","alter":0},"intervals":[0,2,3,5,7,8,10]}]
+```
+
+| Step | Result |
+| --- | --- |
+| Read and encode | Return PPQ, the half-open range and intersecting chord and scale placements in saved order. |
+| Parse | Require a nonempty array, unique IDs, integral ticks and positive durations inside the range. Tonic is A–G with integer alteration −2 to 2. Intervals are distinct integers 0–11 including 0. |
+| Stage | Check the live revision and all existing scale placements. Adjacent intervals are allowed. A one-tick overlap rejects the batch. |
+| Write | Check source identity, chord placements and fresh IDs. Append in proposal order, keeping existing score tokens. The host checks freshness again before commit and Undo. |
+
+Use a fresh ID of 1–128 ASCII characters starting with a letter or digit,
+followed by letters, digits or `._:-`. Writers now reserve existing `id`
+fields including references throughout the score, skipping opaque
+`extensions` payloads. A conflicting ID requires a new proposal.
+Use `SDK.INVALID_ARGUMENT` to diagnose an invalid range or revision,
+`SDK.INVALID_STRUCTURE` for invalid placements, overlaps or ID conflicts,
+`SDK.STALE_ARTIFACT` for a changed revision or source, and `SDK.RESOURCE_LIMIT`
+when the context or proposal exceeds 65,536 UTF-8 bytes.
+
+This contract covers additions. Replacement, deletion, key changes,
+dependent documents, transport and DAW storage have separate scopes.
+The existing comparison diagram applies because the transaction flow is unchanged.
+
+- 日本語　指定範囲と重なるコードとスケールを保存順で読みます。例では480ティックから960ティックの直前までイ短調のスケールを追加します。既存区間との境界は共有できます。1ティックでも重なる場合や、使用済みIDを指定した場合は一括で拒否します。
+- Español　Se leen los acordes y escalas que cruzan la selección en el orden guardado. Se añade la menor desde el tick 480 hasta el 960, sin incluirlo. Se admite el contacto entre extremos. Un solapamiento o un ID ocupado rechaza el lote.
+- 简体中文　按保存顺序读取与选区相交的和弦和音阶。示例在第 480 至 960 刻度之间添加 A 自然小调，不含终点。区间可以相邻。若有重叠或标识已占用，拒绝整批添加。
+
+Run the [Python consumer](check_scale_contract.py) and [Node consumer](scale-contract.mjs)
+against freshly packaged SDKs.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation scale
+```
+
 ### Selected note velocity · stable SDK 1.x contract
 
 Use `edit-note-velocity` revision 1 with `note-selection` to soften a chord without

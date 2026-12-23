@@ -610,6 +610,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 <!-- measured-log:begin -->
 
+[Stable scale additions](../examples/sdk/tools-editing/README.md#compare-score-edits) · SDK 1.x revision 1. Windows x64 packaged consumers verified 286 Core cases per SDK, 20 paired host scenarios and a separate 10-pair Windows VST3 fixture comparison. The writer preserves existing Scale and Chord bytes and rejects conflicting IDs. See scaleAdditions in sdk/SCOPE.json.
+
 [Stable selected note splitting](../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) · SDK 1.x revision 1 for direct notes in one Clip. Windows x64, Windows Server 2022 and Ubuntu 24.04 packaged consumers verified 268 Core cases per SDK and 22 paired host scenarios. Windows reference VST3 comparison verified 10 split pairs, including competing edits before commit and Undo. See selectedNoteSplit in sdk/SCOPE.json.
 
 [Stable selected note velocity](../examples/sdk/tools-editing/README.md#compare-score-edits) · SDK 1.x revision 1 for direct notes in one Clip. Windows x64, Windows Server 2022 and Ubuntu 24.04 [local wheel and npm replay](../tools/check_selected_velocity.py) verifies 147 Core cases per SDK, 22 paired Core and OSTFP scenarios and 16 prelaunch refusals. Scope and exclusions in sdk/SCOPE.json under selectedNoteVelocity. Host persistence and other Tools operations are rated separately.

@@ -53,6 +53,27 @@ The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the in
 
 [SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#note-window)
 
+<a id="scale-additions"></a>
+## Adding scales · SDK 1.x
+
+Use the package root to read the harmony crossing a selection and add a timed scale
+without changing existing chords or scales.
+
+```text
+read_draft_scale_context(source, max_byte_length, start_tick, end_tick) -> DraftScaleContext
+encode_draft_scale_context(context) -> bytes
+parse_draft_scale_additions(source, start_tick, end_tick) -> tuple[dict, ...]
+stage_draft_scale_additions(source, start_tick, end_tick, expected_revision, current_revision, existing) -> tuple[dict, ...]
+write_draft_core_scale_additions(source, expected_identity, max_byte_length, start_tick, end_tick, proposal) -> DraftCoreScaleOutput
+write_ostfp_scale_additions(source, expected, limits, start_tick, end_tick, proposal, *, candidate=False) -> ByteSequence
+```
+
+Pass a half-open range in Score Ticks. Staging needs all existing scale placements.
+Supply the original artifact identity to the writer. Use candidate mode for native
+OSTFP. Existing draft names remain valid. Writers now reject IDs already used elsewhere
+in the score and malformed chord placements. Allocate a fresh ID and refresh stale
+selections before retrying. See [revision 1 examples and errors](../../examples/sdk/tools-editing/README.md#compare-score-edits).
+
 <a id="selected-split"></a>
 ## Splitting selected notes · SDK 1.x
 

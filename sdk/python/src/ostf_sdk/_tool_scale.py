@@ -26,6 +26,36 @@ class DraftScaleContext:
     scales: tuple[dict, ...]
 
 
+def _overlapping(rows, kind, start_tick, end_tick):
+    ids = set()
+    result = []
+    for row in rows:
+        placement = row if isinstance(row, dict) else {}
+        identifier, start, duration = (placement.get(key) for key in ("id", "start", "duration"))
+        if (not isinstance(identifier, str) or not identifier or identifier in ids
+                or not _integer(start, 0, MAX_SAFE_INTEGER) or not _integer(duration, 1, MAX_SAFE_INTEGER - start)):
+            raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid or ambiguous {kind} placement.")
+        ids.add(identifier)
+        if start < end_tick and start_tick < start + duration:
+            result.append(row)
+    return tuple(result)
+
+
+def _check_fresh_scale_ids(root, additions):
+    # Reserve Core IDs and references without interpreting opaque extension payloads.
+    proposed = {row["id"] for row in additions}
+    pending = [root]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            if isinstance(value.get("id"), str) and value["id"] in proposed:
+                raise SdkError("SDK.INVALID_STRUCTURE", "Scale ID already used in the Score.")
+            pending.extend(child for key, child in value.items()
+                           if key != "extensions" and isinstance(child, (dict, list)))
+        elif isinstance(value, list):
+            pending.extend(child for child in value if isinstance(child, (dict, list)))
+
+
 def read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, end_tick: int) -> DraftScaleContext:
     """Read intersecting Core harmony placements in their authored order."""
     if not (_integer(start_tick, 0, MAX_SAFE_INTEGER) and _integer(end_tick, start_tick + 1, MAX_SAFE_INTEGER)):
@@ -37,23 +67,10 @@ def read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: in
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0, 6.0.0-draft.1 or 6.0.0.")
     inspection = _inspect_core_value(original, value, version)
 
-    def overlapping(rows, kind):
-        ids = set()
-        result = []
-        for row in rows:
-            placement = row if isinstance(row, dict) else {}
-            identifier, start, duration = (placement.get(key) for key in ("id", "start", "duration"))
-            if (not isinstance(identifier, str) or not identifier or identifier in ids
-                    or not _integer(start, 0, MAX_SAFE_INTEGER) or not _integer(duration, 1, MAX_SAFE_INTEGER - start)):
-                raise SdkError("SDK.INVALID_STRUCTURE", f"Invalid or ambiguous {kind} placement.")
-            ids.add(identifier)
-            if start < end_tick and start_tick < start + duration:
-                result.append(row)
-        return tuple(result)
-
     harmony = value["harmony"]
     return DraftScaleContext(original, inspection.ppq, start_tick, end_tick,
-                             overlapping(harmony["chords"], "Chord"), overlapping(harmony["scales"], "Scale"))
+                             _overlapping(harmony["chords"], "Chord", start_tick, end_tick),
+                             _overlapping(harmony["scales"], "Scale", start_tick, end_tick))
 
 
 def encode_draft_scale_context(context: DraftScaleContext) -> bytes:
@@ -86,6 +103,8 @@ def write_draft_core_scale_additions(
     if not isinstance(existing, list) or any(not isinstance(row, dict) or not isinstance(row.get("id"), str) for row in existing):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected existing Scale placements.")
     additions = _check_scale_placements(parse_draft_scale_additions(proposal, start_tick, end_tick), existing)
+    _overlapping(harmony["chords"], "Chord", start_tick, end_tick)
+    _check_fresh_scale_ids(value, additions)
     output = _append_validated_array_members(data, ("harmony", "scales"), additions, max_byte_length)
     return DraftCoreScaleOutput(original, output, _inspect_core_value(output, parse_json(output.copy_bytes()), version))
 
@@ -107,7 +126,7 @@ def stage_draft_scale_additions(
 
 
 def _check_scale_placements(additions, existing):
-    if not isinstance(existing, Sequence):
+    if not isinstance(existing, Sequence) or isinstance(existing, (str, bytes, bytearray)):
         raise SdkError("SDK.INVALID_STRUCTURE", "Expected existing Scale placements.")
     existing_ids: set[str] = set()
     for row in existing:

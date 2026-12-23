@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **22** · ◐ Limited support **9** · P Preview **18** · △ Experimental **28** · E Reference example **25**
+**Implementation**  ◎ Stable contract **23** · ◐ Limited support **8** · P Preview **18** · △ Experimental **28** · E Reference example **25**
 
 **Plans and gaps**  ◇ Planned **2** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -295,7 +295,7 @@ Negotiation selects a shared version and available operations. The host grants a
 
 Editing Profile r1 lets a Tool propose changes to selected project data. The Core and OSTFP schemas stay unchanged. [Draft](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **◐** Limited support · **E** Reference example
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **E** Reference example
 
 **DAW / PLG / EXT**　**●** Wired · **T** Test host · **E** Example only · **?** Unknown · **—** Not applicable
 
@@ -303,7 +303,7 @@ Editing Profile r1 lets a Tool propose changes to selected project data. The Cor
 |---|:---:|:---:|:---:|:---:|---|
 | [Note velocity editing](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python and TypeScript, revision 1. For direct notes in one clip, check selection and prior values, then apply attack velocities 1–127 together. Preserve unchanged score bytes. |
 | [Note splitting](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python and TypeScript, revision 1. Split direct notes in one clip within their original intervals. Keep pitch, enabled state and the first ID. The host assigns later IDs. |
-| [Scale additions](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Read chords and scales in the selected harmony range. Add validated non-overlapping scales. The Studio connection covers additions only. |
+| [Scale additions](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x Python and TypeScript, revision 1. Read intersecting chords and scales in saved order. Add non-overlapping scales with fresh IDs inside one range. Studio receives additions only. |
 | [Apply, save and undo score changes](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | JavaScript and Python hosts validate proposals, save and reopen Core or a score-only OSTFP, then restore the original bytes on undo. |
 | [MIDI audition and take adoption](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | The optional revision 1 example separates a MIDI audition request from adding and adopting a Core take. |
 

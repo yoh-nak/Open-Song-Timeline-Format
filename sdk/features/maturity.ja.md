@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  ◎ 安定保証 **22** · ◐ 限定対応 **9** · P プレビュー **18** · △ 実験段階 **28** · E 参照例 **25**
+**実装・提供状況**  ◎ 安定保証 **23** · ◐ 限定対応 **8** · P プレビュー **18** · △ 実験段階 **28** · E 参照例 **25**
 
 **計画・未対応**  ◇ 計画段階 **2** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -295,7 +295,7 @@
 
 Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対する変更を提案します。Core と OSTFP のファイル仕様は変わりません。 [仕様草案](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **◐** 限定対応 · **E** 参照例
+[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **E** 参照例
 
 **DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **E** 例のみ · **?** 未確認 · **—** 非該当
 
@@ -303,7 +303,7 @@ Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対�
 |---|:---:|:---:|:---:|:---:|---|
 | [選択音符のベロシティ編集](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップの直下にある音符の選択IDと元値を照合し、発音ベロシティ1～127を一括反映。変更しないスコア部分はバイト単位で保持します。 |
 | [音符の分割](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップ直下の選択音符を元の発音区間内で分割します。音高・有効状態・先頭のIDを保ち、後続のIDはホストが割り当てます。 |
-| [スケールの追加](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | 指定範囲のコードとスケールを参照し、重複のないスケールを追加します。Studioとの接続確認は追加提案までです。 |
+| [スケールの追加](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.xのPython・TypeScriptで改訂1を保証。指定範囲にかかるコードとスケールを保存順で読み、新しいIDのスケールを範囲内に重なりなく一括追加します。Studioの接続確認は追加提案までです。 |
 | [スコア変更の適用・保存・Undo](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | JavaScriptとPythonの参照ホストで提案を検査し、CoreまたはスコアのみのOSTFPを保存・再読込。Undoで原本のバイト列に戻します。 |
 | [MIDI試聴とテイク採用](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | 任意のrevision 1の例で、MIDIの試聴依頼とCoreへのテイク追加・採用を分けて扱います。 |
 

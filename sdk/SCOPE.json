@@ -99,8 +99,34 @@
       "coreAndDspExtensions": "Additional Core edits, window readers and DSP graphs remain available with their documented experimental or verified bounds. Review their operation-specific evidence before adding them to the stability proposal.",
       "portableDspCAbi": "Track independently by ABI revision, operating system and library build. Confirm the installed 1.0 candidate and the published ABI replay.",
       "nativeFormatReaders": "Bounded OSTFP reading is stable under nativeOstfpStableReading for C++ and Rust source consumers and under packageCStableReading for Package C ABI 1.",
-      "toolsAndPlugins": "Except for selectedNoteSplit, selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
+      "toolsAndPlugins": "Except for scaleAdditions, selectedNoteSplit, selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
+  },
+  "scaleAdditions": {
+    "status": "stable-scope",
+    "operation": "edit-scale",
+    "revision": 1,
+    "target": "harmony-range",
+    "typescript": [
+      "readDraftScaleContext",
+      "encodeDraftScaleContext",
+      "parseDraftScaleAdditions",
+      "stageDraftScaleAdditions",
+      "writeDraftCoreScaleAdditions",
+      "writeOstfpScaleAdditions"
+    ],
+    "python": [
+      "read_draft_scale_context",
+      "encode_draft_scale_context",
+      "parse_draft_scale_additions",
+      "stage_draft_scale_additions",
+      "write_draft_core_scale_additions",
+      "write_ostfp_scale_additions"
+    ],
+    "inputs": "Supported 5.4.0 and 6.0.0 Core and score-only OSTFP. One nonempty half-open Score Tick range. At most 65536 UTF-8 bytes each for encoded context and proposal.",
+    "compatibility": "SDK 1.x retains root names, signatures, return types and diagnostics. Read intersecting placements in saved order. Stage checks revision, Scale IDs and overlaps. Writers check source identity, chord placement and fresh IDs against Score id fields outside extensions. Append in proposal order without rewriting existing score tokens.",
+    "excludes": "Replacement, deletion, key changes, externally bound dependencies, DAW storage and transport.",
+    "check": "tools/check_selected_velocity.py --operation scale"
   },
   "selectedNoteSplit": {
     "status": "stable-scope",

@@ -1870,23 +1870,23 @@
   },
   "tool-scale": {
     "area": "score-tools",
-    "level": "scoped",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
     "en": [
       "Scale additions",
-      "Read chords and scales in the selected harmony range. Add validated non-overlapping scales. The Studio connection covers additions only."
+      "SDK 1.x Python and TypeScript, revision 1. Read intersecting chords and scales in saved order. Add non-overlapping scales with fresh IDs inside one range. Studio receives additions only."
     ],
     "ja": [
       "スケールの追加",
-      "指定範囲のコードとスケールを参照し、重複のないスケールを追加します。Studioとの接続確認は追加提案までです。"
+      "SDK 1.xのPython・TypeScriptで改訂1を保証。指定範囲にかかるコードとスケールを保存順で読み、新しいIDのスケールを範囲内に重なりなく一括追加します。Studioの接続確認は追加提案までです。"
     ],
     "es": [
       "Adición de escalas",
-      "Consulta acordes y escalas del intervalo y añade escalas sin solaparlas. La conexión con Studio solo cubre adiciones."
+      "SDK 1.x, Python y TypeScript, revisión 1. Lee acordes y escalas en orden guardado y añade escalas con ID nuevos sin solapamientos dentro del rango. Studio recibe propuestas de adición."
     ],
     "zh": [
       "添加音阶",
-      "读取选区内的和弦与音阶，添加不重叠的音阶。Studio 仅确认添加提案的接入。"
+      "SDK 1.x Python 和 TypeScript 保证修订版 1。按保存顺序读取与选区相交的和弦和音阶，在选区内批量添加标识全新且不重叠的音阶。Studio 仅验证添加提案。"
     ]
   },
   "tool-save": {

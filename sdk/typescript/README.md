@@ -10,6 +10,27 @@
 
 The Node.js SDK **1.1.27** is packaged as an npm tarball for GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [SDK releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
+<a id="scale-additions"></a>
+## Adding scales · SDK 1.x
+
+Use the package root to read the harmony crossing a selection and add a timed scale
+without changing existing chords or scales.
+
+```text
+readDraftScaleContext(source, maxByteLength, startTick, endTick) → { original, ppq, startTick, endTick, chords, scales }
+encodeDraftScaleContext(context) → Uint8Array
+parseDraftScaleAdditions(source, startTick, endTick) → readonly DraftScaleAddition[]
+stageDraftScaleAdditions(source, startTick, endTick, expectedRevision, currentRevision, existing) → readonly DraftScaleAddition[]
+writeDraftCoreScaleAdditions(source, expectedIdentity, maxByteLength, startTick, endTick, proposal) → Promise<{ original, output, inspection }>
+writeOstfpScaleAdditions(source, expected, limits, startTick, endTick, proposal, options?) → Promise<ByteSequence>
+```
+
+Pass a half-open range in Score Ticks. Staging needs all existing scale placements.
+Supply the original artifact identity to the writer. Use candidate mode for native
+OSTFP. Existing draft names remain valid. Writers now reject IDs already used elsewhere
+in the score and malformed chord placements. Allocate a fresh ID and refresh stale
+selections before retrying. See [revision 1 examples and errors](../../examples/sdk/tools-editing/README.md#compare-score-edits).
+
 <a id="selected-split"></a>
 ## Splitting selected notes · SDK 1.x
 
