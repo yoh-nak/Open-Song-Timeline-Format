@@ -717,6 +717,16 @@ The checker exports eight pairs of views from each SDK. The native host replays 
 
 ### Read a typed parameter catalog
 
+Read one host-authorized Parameter Catalog revision 1 (up to 65,536 UTF-8 bytes) to display a control. Use the parameter ID for selection. Names and choice labels may repeat. Show the current value only with read access. Write, automation and modulation are independent grants.
+
+The SDK validates structure and domains. Check the returned instance and product against discovery and the project and revision against the current request before displaying values. A denied pipe reply (`null`) differs from a valid empty parameter list. A mismatched reply must be discarded. Re-read before proposing an edit. SDK 1.x retains the existing signatures and diagnostics. No migration is needed.
+
+- 日本語 — 同一製品を複数開いたときも、取得先のインスタンスIDと製品情報を照合します。読取権限がない項目は値を表示しません。
+- Español — Compruebe la instancia y el producto aunque haya varias copias. Oculte el valor sin permiso de lectura.
+- 简体中文 — 即使打开同一产品的多个实例，也要核对实例 ID 和产品信息。没有读取权限时不显示值。
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation catalog`. The 122 paired Windows x64 cases cover three types, all 16 access combinations, identity mismatches and the UTF-8 boundary. The diagram below still describes the numeric adapters. Boolean and choice coverage comes from fixtures.
+
 The same native replay asks JavaScript and Python to read the gain catalog before Apply, after Apply and after Undo. Both adapters present percent to the client. VST3 declares a normalized source interval and CLAP declares a linear gain ratio.
 
 ```mermaid
@@ -1036,6 +1046,16 @@ Revision 4 restores the exact ZIP from revision 2. The proposal issued at revisi
 
 ## Sync saved automation after commit
 
+SDK 1.x supports one numeric device step point per edit in a supported OSTFP with one Production Session companion. Address the lane by ID and use a nonnegative safe integer Source Tick. Insert only at an empty tick. Replace or remove only an existing point. Values range from 0 to 1 inclusive. Removing the last point is refused. After removing the first point, the baseline before the next point is unresolved.
+
+The writers return candidate bytes. They reject a stale ZIP identity and preserve the original bytes on an unchanged replacement. The reference host checks the saved revision even after an exact Undo. Only boolean `true` confirms a save or grants permission. Hosts that supplied strings or numbers must pass explicit booleans. SDK signatures are unchanged.
+
+- 日本語 — 追加は空いている位置、変更・削除は既存の点が対象です。保存の承認と書込権限には真偽値を使います。Undoで元の内容に戻っても古い提案は再利用できません。
+- Español — Inserte en un tick libre y cambie o borre un punto existente. Use booleanos para confirmar y autorizar. Tras deshacer debe renovar la propuesta.
+- 简体中文 — 只能在空刻度插入，修改和删除须指定现有点。确认和授权使用布尔值。撤销后须重新提交新提案。
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation points` for the installed wheel and npm package. The test compares complete ZIP bytes for all three edits, refuses non-boolean grants, reopens SQLite and checks exact Undo. It uses opaque fixture states. The native checks below separately measure audio and notifications.
+
 The same edit replay reads the committed SQLite checkpoints into both SDKs' Project Sync hosts. The editor keeps its CLAP selection while the VST3 point at Source Tick 4 changes in its background view.
 
 | Checkpoint | VST3 watcher value | Editor scope | Revision notice |
@@ -1057,6 +1077,57 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
 ```
 
 ## Compare score edits
+
+### Adding scales · stable SDK 1.x contract
+
+Use revision 1 `edit-scale` with `harmony-range` to add a timed scale over an
+existing chord. The [Python](../../../sdk/python/README.md#scale-additions)
+and [TypeScript](../../../sdk/typescript/README.md#scale-additions) package roots
+cover supported Core 5.4.0 and 6.0.0 scores and score-only OSTFP projects.
+Existing public draft names and return types stay available.
+
+For a selection from Score Tick 480 up to 960, a chord starting at 470
+and ending at 500 appears in the context. The proposal below adds A minor
+for the full selection. An existing scale ending at 480 or starting at 960
+remains untouched.
+
+```json
+[{"id":"profile.scale","start":480,"duration":480,"tonic":{"step":"A","alter":0},"intervals":[0,2,3,5,7,8,10]}]
+```
+
+| Step | Result |
+| --- | --- |
+| Read and encode | Return PPQ, the half-open range and intersecting chord and scale placements in saved order. |
+| Parse | Require a nonempty array, unique IDs, integral ticks and positive durations inside the range. Tonic is A–G with integer alteration −2 to 2. Intervals are distinct integers 0–11 including 0. |
+| Stage | Check the live revision and all existing scale placements. Adjacent intervals are allowed. A one-tick overlap rejects the batch. |
+| Write | Check source identity, chord placements and fresh IDs. Append in proposal order, keeping existing score tokens. The host checks freshness again before commit and Undo. |
+
+Use a fresh ID of 1–128 ASCII characters starting with a letter or digit,
+followed by letters, digits or `._:-`. Writers now reserve existing `id`
+fields including references throughout the score, skipping opaque
+`extensions` payloads. A conflicting ID requires a new proposal.
+Use `SDK.INVALID_ARGUMENT` to diagnose an invalid range or revision,
+`SDK.INVALID_STRUCTURE` for invalid placements, overlaps or ID conflicts,
+`SDK.STALE_ARTIFACT` for a changed revision or source, and `SDK.RESOURCE_LIMIT`
+when the context or proposal exceeds 65,536 UTF-8 bytes.
+
+This contract covers additions. Replacement, deletion, key changes,
+dependent documents, transport and DAW storage have separate scopes.
+The existing comparison diagram applies because the transaction flow is unchanged.
+
+- 日本語　指定範囲と重なるコードとスケールを保存順で読みます。例では480ティックから960ティックの直前までイ短調のスケールを追加します。既存区間との境界は共有できます。1ティックでも重なる場合や、使用済みIDを指定した場合は一括で拒否します。
+- Español　Se leen los acordes y escalas que cruzan la selección en el orden guardado. Se añade la menor desde el tick 480 hasta el 960, sin incluirlo. Se admite el contacto entre extremos. Un solapamiento o un ID ocupado rechaza el lote.
+- 简体中文　按保存顺序读取与选区相交的和弦和音阶。示例在第 480 至 960 刻度之间添加 A 自然小调，不含终点。区间可以相邻。若有重叠或标识已占用，拒绝整批添加。
+
+The [installed SDK checks](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51268778704) passed on Windows Server 2022 and Ubuntu 24.04 with Python 3.12 and Node 22.13.1. Windows x64 also passed the separate VST3 reference comparison.
+
+Run the [Python consumer](check_scale_contract.py) and [Node consumer](scale-contract.mjs)
+against freshly packaged SDKs.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation scale
+```
 
 ### Selected note velocity · stable SDK 1.x contract
 
@@ -1135,6 +1206,16 @@ In the portable run, the test tool runs as a subprocess through standard input a
 
 ## Refresh background harmony after a commit
 
+SDK 1.x guarantees serialized in-process polling. Give each open project a unique ID. Poll `notice` from the last **accepted** revision, even for the sender. Repeat a missed poll. On `notify`, hide the old snapshot and use `read` and `accept` to refresh. A newer notice raises the minimum acceptable revision. Disconnect clients on close.
+
+Publish complete authorized views after commit. A competing commit or closure during capture raises `SDK.STALE_ARTIFACT`. A changed set of scopes raises `SDK.INVALID_ARGUMENT`. Neither failure publishes the rejected views. No signature migration is needed. Persistence and external DAWs are outside this guarantee.
+
+- 日本語 — 依頼元も最後に受理した改訂から再照会します。通知がまとめて届いても最新の表示だけを採用します。
+- Español — El emisor también consulta desde la última revisión aceptada. Si se agrupan avisos, solo se muestra la vista actualizada.
+- 简体中文 — 发起方也从上次接受的版本开始查询。合并通知后只显示最新视图。
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation sync` to test the installed wheel and npm tarball. Each consumer checks all 24 orders of four notices with replies in reverse order, plus a competing publication.
+
 These two examples run the same scale edit on the host. The Tool that displays Notes reads the updated harmony without changing its selection. The examples also test a notes-only read grant, a different open project, an old proposal, coalesced notices and Undo. They drive ProjectSyncClient with a delayed reply and verify that it exposes the refreshed view only after receiving the expected revision.
 
 ```sh
@@ -1157,6 +1238,69 @@ The examples also reject unrecognized scope names, objects and arrays during gra
 | 3 | Original harmony restored by Undo | Selection retained |
 
 ## Run the Windows VST3 comparison
+
+### Selected note splitting · stable SDK 1.x contract
+
+The [Python](../../../sdk/python/README.md#selected-split) and
+[TypeScript](../../../sdk/typescript/README.md#selected-split) package roots
+support revision 1 `split-notes` with `note-selection`. Use direct notes in one
+Clip of supported Core 5.4.0 or 6.0.0 scores or score-only OSTFP projects.
+The VST3 fixture below tests one way to carry a proposal. Discovery, native
+transport, playback and a DAW's storage and Undo are separate contracts.
+
+For a Clip starting at Score Tick 30720, split a sustained note into two
+attacks with a gap. The host supplies the second ID, here `new.1`.
+
+```json
+[{"noteId":"n1","strokes":[
+  {"startTick":30720,"endTick":31200,"velocity":72},
+  {"startTick":31680,"endTick":32640,"velocity":88}
+]}]
+```
+
+| Result | Clip-relative start | Duration | Attack |
+| --- | ---: | ---: | ---: |
+| n1 | 0 | 480 | 72 |
+| Gap | 480 | 480 | — |
+| new.1 | 960 | 960 | 88 |
+
+Use unique selected IDs and integer half-open Score Tick intervals. Strokes
+may touch or leave gaps within the original interval. The first keeps the
+source ID. Reserve one distinct, unused ID for every additional stroke in
+proposal order, even if the groups arrive in reverse Clip order. Use ASCII
+letters or digits first, then letters, digits or `._:-`, up to 128 characters.
+Retain pitch, enabled state, release velocity and supported deviation.
+An omitted group, empty strokes or an identical single stroke keeps the
+original note bytes. An absent velocity differs from an explicit value.
+Existing names and signatures remain valid. Pass ID sequences, never a bare string.
+
+| Rejected input | Diagnostic |
+| --- | --- |
+| Stale revision or changed source identity | `SDK.STALE_ARTIFACT` |
+| Duplicate selection, wrong ID count or occupied new ID | `SDK.INVALID_ARGUMENT` |
+| Unknown owner or note outside selection | `SDK.UNRESOLVED_RESOURCE` |
+| Overlap, zero duration, out-of-range stroke or attack outside 1–127 | `SDK.INVALID_STRUCTURE` |
+| Incompatible retained deviation, unsupported references or attributes | `SDK.UNSUPPORTED_FORMAT` |
+| Proposal over 65,536 UTF-8 bytes | `SDK.RESOURCE_LIMIT` |
+
+Validate the complete edit before committing a candidate. The host checks
+freshness again at commit and before Undo. Review lyrics, take references
+and dependent documents separately. The [independent consumer](check_split_contract.py)
+and [Node reader](split-contract.mjs) compare every interior cut of a 240-tick
+note, reverse-order groups, untouched notes and rejection of invalid batches.
+
+- 日本語　1クリップ内の選択音符を、元の区間を越えない複数の音符に分割します。先頭のIDと音高・有効状態を保ち、後続にはホストが重複しないIDを割り当てます。区間の重なりや古い提案があれば一括で拒否します。
+- Español　Divida notas de un clip dentro de sus intervalos originales. Se conservan la altura, la activación y el primer ID. El anfitrión asigna los demás. Un solapamiento o una revisión obsoleta impide aplicar el lote.
+- 简体中文　在一个片段内按原音符的时间范围进行分割。保留音高、启用状态和首个标识，其余标识由宿主分配。发生重叠或版本过期时拒绝整批修改。
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation split
+```
+
+The [installed-package checks](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51266137916) passed on Windows Server 2022 and Ubuntu 24.04 with Python 3.12 and Node 22.13.1. The native test below was verified separately on Windows x64.
+
+### Native Windows reference test
 
 Use the existing LLVM-MinGW, VST3 SDK header root and jsoncons 1.5.0 include root. Set `$vstSdk` and `$jsoncons` to those include paths. Build the TypeScript SDK first.
 

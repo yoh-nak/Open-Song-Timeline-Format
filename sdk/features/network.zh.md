@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[工程分段传输](#exchange-ranges) · [编辑提案与冲突](#exchange-review) · [断线后查询编辑结果](#network-recovery) · [使用双向 TLS 恢复编辑](#network-mtls) · [HTTPS 传输自动恢复](#network-delivery) · [独立启动协作宿主与发送端](#network-standalone) · [Distributed Session 0.7 历史恢复](#session-history) · [Distributed Session 0.8 读取](#session-read)
+[工程分段传输](#exchange-ranges) · [编辑提案与冲突](#exchange-review) · [断线后查询编辑结果](#network-recovery) · [使用双向 TLS 恢复编辑](#network-mtls) · [HTTPS 传输自动恢复](#network-delivery) · [独立启动协作宿主与发送端](#network-standalone) · [连接诊断与传输进度](#network-status) · [暂停和恢复参与者权限](#network-suspend) · [Distributed Session 0.7 历史恢复](#session-history) · [Distributed Session 0.8 读取](#session-read)
 
 本文使用机器辅助编写。
 
@@ -63,6 +63,24 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。 | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
+
+<a id="network-status"></a>
+## 连接诊断与传输进度
+
+不发送编辑即可查询连接、缺失的 WAV 分段及提交结果。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows 本机双向 TLS，Python CLI 只读核对事务并显示宿主实例、剩余字节及回执。耗时包含建立连接。 | [CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py) |
+
+<a id="network-suspend"></a>
+## 暂停和恢复参与者权限
+
+暂时禁止参与者传输和提交，同时保留已接收分段。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows 本机示例。SQLite 保存暂停状态，重启后仍有效。恢复后须获取新许可。证书吊销另行管理。 | [CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7 历史恢复

@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · 実験段階 · Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、声部ごとの休符の区切り、付点休符を確認。付点・複付点を含む単音と同じ長さの最大8音の和音をタイでつなげます。歌詞の伸長線と反復は未対応です。
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · 実験段階 · Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、声部ごとの休符の区切り、付点休符を確認。付点・複付点を含む単音と同じ長さの最大8音の和音をタイでつなげます。歌詞の伸長線と反復は未対応です。 [開発版の書出は保存前の再読込照合を含めて安定保証。](../../../../examples/sdk/musicxml-playback/export.md#ja)
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.ja) · SVP・VSQX・VPR・USTX・DAWprojectとの試験的な相互変換。Pythonで3声24音を往復確認。各製品での読込は未検証です。
 
@@ -30,6 +30,8 @@
 [separation-host/10](../../../../examples/sdk/separation-host/README.md#cancel) · Windows x64 rc.4, Python 3.12.14. 60秒を88分割で出力。開始・途中・最終通知での中断時は出力なし。APIとCLIの再試行は70,116フレーム一致。
 
 [separation-host/11](../../../../examples/sdk/separation-host/README.md#queue) · Windows x64 rc.4, Python 3.12.14. ワーカー1本で70,116フレーム一致。編集後の破棄、待機中・実行中の中断、出力先競合、失敗時の後始末を確認。
+
+[separation-host/12](../../../../examples/sdk/separation-host/README.md#status) · Windows x64 rc.4, Python 3.12.14. 反復音源60秒と短い処理で7状態を照会。全フレーム処理後も未確定。確定待ちの編集で失効。
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
@@ -1110,6 +1112,8 @@ audio-analysisの参照例で弦楽器の弱いピークを選ぶ4方式を、�
 audio-analysisの参照例で弦楽器の既存の発音候補からの最小間隔を3通りに変え、同数の弱いピークを追加して比較する。
 
 audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追加を見送る条件を追加なし・固定5件と比較する。
+
+オフライン例 onset-noise-covariance/1 で雑音の乱数を変えた2組の合成音を測定した。条件付き相関補正で音高誤差が25セント以内の例は648件中477件から585件に増えた。
 
 オフライン例 onset-noise-shapes/1 で合成音324件中237件が25セント以内だった。隣接和の雑音では改善しなかった。外部機器とLLMからの解析依頼は計画段階。
 

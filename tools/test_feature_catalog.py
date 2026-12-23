@@ -67,7 +67,7 @@ class CatalogTests(unittest.TestCase):
             page = dict(catalog.render(catalog.load_records(), lang))[catalog.edition(catalog.MATURITY_PAGE, lang)]
             for key in features:
                 line = next(x for x in page.splitlines() if catalog.anchor("scope-" + key) in x)
-                self.assertEqual(line.count("|"), 7)
+                self.assertEqual(line.count("|"), 8)
                 self.assertIn(" | " + cells[key] + " | ", line)
             self.assertIn("../instrument-dsp/FEATURES.tsv", cells["instrument-clap"].split(" | ")[1])
             self.assertNotIn(catalog.ROUTE_MARKS["tested"], cells["keys"].split(" | ")[2])
@@ -94,28 +94,46 @@ class CatalogTests(unittest.TestCase):
             pages = dict(catalog.render(records, lang))
             page = pages[catalog.edition(catalog.MATURITY_PAGE, lang)]
             self.assertEqual(page.count(catalog.anchor("legend")), 1)
-            self.assertEqual(page.count("](#legend)"), len(catalog.AREAS) + 1)
-            self.assertEqual(page.count("|---|:---:|:---:|:---:|:---:|---|"), len(catalog.AREAS))
+            self.assertEqual(page.count("](#legend)"), len(catalog.AREAS) + 2)
+            self.assertEqual(page.count("|---|:---:|:---:|:---:|:---:|:---:|---|"), len(catalog.AREAS) + 1)
             legend = page.split(catalog.anchor("legend"))[1].split(catalog.anchor("area-" + next(iter(catalog.AREAS))))[0]
             for symbol in set(catalog.LEVEL_MARKS.values()) | set(catalog.ROUTE_MARKS.values()):
                 self.assertIn(f"**{symbol}**", legend)
             for line in page.splitlines():
                 if 'id="scope-' in line:
-                    for cell in line.split("|")[2:6]:
+                    for cell in line.split("|")[2:7]:
                         self.assertEqual(len(catalog.LINK.sub(r"\1", cell).strip().strip("*")), 1)
 
     def test_local_legends_cover_each_column(self):
         records = catalog.load_records()
         for lang in catalog.LANGS:
             page = dict(catalog.render(records, lang))[catalog.edition(catalog.MATURITY_PAGE, lang)]
-            for area in page.split(catalog.anchor("area-" + next(iter(catalog.AREAS))))[-1].split('<a id="area-'):
-                intro, table = area.split("|---|:---:|:---:|:---:|:---:|---|")
+            areas = page.split('<a id="area-')
+            areas[0] = areas[0].split(catalog.anchor("daw"))[1].split(catalog.anchor("details"))[0]
+            for area in areas:
+                intro, table = area.split("|---|:---:|:---:|:---:|:---:|:---:|---|")
+                intro, tools = intro.split("**Tools**")
                 ratings, routes = intro.split("**DAW / PLG / EXT**")
                 for row in table.splitlines():
                     if row.startswith("| ["):
-                        for column, cell in enumerate(row.split("|")[2:6]):
+                        for column, cell in enumerate(row.split("|")[2:7]):
                             mark = cell.strip().strip("*").split("]")[0].lstrip("[")
-                            self.assertIn(f"**{mark}**", routes if column else ratings, row)
+                            self.assertIn(f"**{mark}**", tools if column == 4 else routes if column else ratings, row)
+
+    def test_tools_access(self):
+        features = json.loads(catalog.MATURITY.read_text("utf8"))
+        tasks = json.loads(catalog.DAW.read_text("utf8"))
+        cells = catalog.tools_cells(features, tasks)
+        self.assertEqual(len(cells), len(features) + len(tasks))
+        for key, feature in features.items():
+            if feature["area"] in catalog.TOOLS_AREAS or key == "midi-tool-value-transport":
+                self.assertEqual(cells[key], ("na", "—"))
+        self.assertEqual(cells["tool-velocity"][0], "proposal")
+        self.assertEqual(cells["midi-edit-cc"][0], "example")
+        self.assertEqual(cells["daw:automation"][0], "proposal")
+        self.assertEqual(cells["daw:plugins"][0], "limited")
+        self.assertEqual(cells["daw:project"], cells["score-io"])
+        self.assertEqual(cells["mxl"][0], "blocked")
 
     def test_feature_maturity(self):
         rows = json.loads(catalog.MATURITY.read_text("utf8"))
@@ -124,12 +142,19 @@ class CatalogTests(unittest.TestCase):
             page = catalog.edition(catalog.MATURITY_PAGE, lang)
             overview, detail = pages[page].split(catalog.anchor("details"))
             tasks = json.loads(catalog.DAW.read_text("utf8"))
-            coverage = [line.split("|")[2].strip() for line in overview.splitlines() if line.startswith("| [")]
-            self.assertEqual(coverage, [catalog.COVERAGE[r["coverage"]][catalog.LANGS.index(lang)]
-                                        for r in tasks.values()])
-            for kind in catalog.COVERAGE.values():
-                label = kind[catalog.LANGS.index(lang)]
-                self.assertIn(f"{label} **{coverage.count(label)}**", overview)
+            daw = overview.split(catalog.anchor("daw"))[1]
+            self.assertIn("](#area-midi-editing)", daw)
+            self.assertFalse({"roll", "timing"} & tasks.keys())
+            cells = catalog.integration_cells(rows, lang)
+            body = [line.split("|") for line in daw.splitlines() if line.startswith("| [")]
+            self.assertEqual(len(body), len(tasks))
+            for line, task in zip(body, tasks.values()):
+                ref = task["evidence"]
+                level = task["level"] if "level" in task else rows[ref]["level"]
+                self.assertEqual(line[2].strip(), f"**{catalog.LEVEL_MARKS[level]}**")
+                if "routes" not in task:
+                    self.assertEqual("|".join(line[3:6]).strip(), cells[ref])
+                self.assertIn(task[lang][2], line[7])
             for key, names in catalog.LEVELS.items():
                 count = sum(row["level"] == key for row in rows.values())
                 if count:
@@ -158,15 +183,15 @@ class CatalogTests(unittest.TestCase):
             with patch.object(catalog, "MATURITY", path), self.assertRaisesRegex(ValueError, "Separate stable"):
                 dict(catalog.render(catalog.load_records(), "ja"))
 
-    def test_daw_rejects_unknown_evidence_and_coverage(self):
+    def test_daw_rejects_unknown_evidence_and_maturity(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "daw.json"
-            for field in ("coverage", "evidence"):
+            for field in ("level", "evidence", "routes"):
                 rows = json.loads(catalog.DAW.read_text("utf8"))
-                rows["project"][field] = "unknown"
+                rows["transport"][field] = "unknown"
                 path.write_text(json.dumps(rows), encoding="utf8")
                 with patch.object(catalog, "DAW", path), self.assertRaises(ValueError):
-                    catalog.daw_section("ja", json.loads(catalog.MATURITY.read_text("utf8")))
+                    dict(catalog.render(catalog.load_records(), "ja"))
 
     def test_direct_append_fails_check_and_is_replaced_on_write(self):
         with tempfile.TemporaryDirectory() as tmp:

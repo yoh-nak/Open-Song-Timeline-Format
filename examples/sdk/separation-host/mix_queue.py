@@ -5,15 +5,39 @@ from dataclasses import dataclass, replace
 import os
 from pathlib import Path
 import tempfile
-from threading import Event, current_thread
+from threading import Event, Lock, current_thread
 
 from remix import render, RemixCancelled
 from track_set import TrackSet, check_range, require
 
 
-def _run(folder, clips, controls, rate, stage, start, frames, stop):
-    if stop.is_set():
+@dataclass(frozen=True)
+class JobStatus:
+    phase: str
+    staged_frames: int
+    total_frames: int
+    stale: bool
+
+
+class _Progress:
+    """Keep only the latest count, never call editor code from the worker."""
+
+    def __init__(self, frames):
+        self.stop = Event()
+        self.lock = Lock()
+        self.snapshot = JobStatus("queued", 0, frames, False)
+
+    def report(self, done, total):
+        with self.lock:
+            self.snapshot = JobStatus("rendering", done, total, False)
+        return self.stop.is_set()
+
+
+def _run(folder, clips, controls, rate, stage, start, frames, progress):
+    if progress.stop.is_set():
         raise RemixCancelled("Cancelled before opening")
+    with progress.lock:
+        progress.snapshot = replace(progress.snapshot, phase="preparing")
     source = TrackSet.open(folder)
     try:
         # Open independent file handles. Only positions and controls may differ.
@@ -22,7 +46,7 @@ def _run(folder, clips, controls, rate, stage, start, frames, stop):
             require(replace(saved, start=live.start) == live, "Changed clip binding")
             source.move(live.clip_id, live.start)
         source.edit_controls(controls)
-        return render(source, stage, start, frames, progress=lambda done, total: stop.is_set())
+        return render(source, stage, start, frames, progress=progress.report)
     finally:
         source.close()
 
@@ -33,7 +57,7 @@ class Job:
 
 
 class MixQueue:
-    """Serialize submit/cancel/finish/close on the creating thread."""
+    """Serialize submit/status/cancel/finish/close on the creating thread."""
 
     def __init__(self, timeline, folder):
         self._owner = current_thread()
@@ -61,32 +85,45 @@ class MixQueue:
         controls = {(c.clip_id, role): vars(host.control(c.clip_id, role)).copy()
                     for c in clips for role in c.roles}
         temp = tempfile.TemporaryDirectory(dir=path.parent, prefix=".mix-job-")
-        stop = Event()
+        progress = _Progress(frames)
         try:
             future = self._pool.submit(_run, self._folder, clips, controls, host.rate,
-                                       Path(temp.name)/"pending.wav", start, frames, stop)
+                                       Path(temp.name)/"pending.wav", start, frames, progress)
         except BaseException:
             temp.cleanup()
             raise
         job = Job(path)
-        self._jobs[job] = (host.revision, temp, stop, future)
+        self._jobs[job] = (host.revision, temp, progress, future)
         return job
+
+    def status(self, job):
+        """Inspect a job without waiting for completion, consuming it or publishing."""
+        self._check()
+        revision, _, progress, future = self._jobs[job]
+        with progress.lock:
+            snapshot = progress.snapshot
+            phase = snapshot.phase
+            if progress.stop.is_set():
+                phase = "cancelled" if future.done() else "cancelling"
+            elif future.done():
+                phase = "failed" if future.exception() is not None else "ready"
+        return replace(snapshot, phase=phase, stale=self._timeline.revision != revision)
 
     def cancel(self, job):
         self._check()
-        _, _, stop, future = self._jobs[job]
-        stop.set()
+        _, _, progress, future = self._jobs[job]
+        progress.stop.set()
         future.cancel()
 
     def finish(self, job):
         """Poll on the editor thread. Consume a completed job exactly once."""
         self._check()
-        revision, temp, stop, future = self._jobs[job]
+        revision, temp, progress, future = self._jobs[job]
         if not future.done():
             return "pending"
         del self._jobs[job]
         try:
-            if stop.is_set():
+            if progress.stop.is_set():
                 return "cancelled"
             future.result()
             if self._timeline.revision != revision:

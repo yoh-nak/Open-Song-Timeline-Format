@@ -23,6 +23,9 @@ export async function writeDraftCoreNoteSplits(
 ) {
   const original = ByteSequence.capture(source, maxBytes);
   const { sha256, byteLength } = expected;
+  if (!Array.isArray(selectedIds) || !Array.isArray(newNoteIds)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Note ID arrays.");
+  }
   const selection = [...selectedIds];
   const request = copyDraftToolProposal(proposal);
   const additions = [...newNoteIds];
@@ -360,15 +363,26 @@ export async function writeDraftCoreNoteSplits(
       throw new SdkError("SDK.INVALID_STRUCTURE", `Overlapping ${kind} Directions on the edited Track.`);
     }
   }
+  const wanted = new Set(selection);
+  if (wanted.size !== selection.length || selection.some(id => typeof id !== "string" || !id)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected unique selected Note IDs.");
+  }
+  const positions = new Map<string, number>();
+  clip.notes.forEach((note, index) => {
+    if (typeof note?.id !== "string" || !wanted.has(note.id)) return;
+    if (positions.has(note.id)) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Ambiguous selected Note.");
+    positions.set(note.id, index);
+  });
   const selected = selection.map(noteId => {
-    const matches = clip.notes.filter(note => note?.id === noteId);
-    if (matches.length !== 1) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous selected Note.");
-    const note = matches[0]!;
+    const index = positions.get(noteId);
+    if (index === undefined) throw new SdkError("SDK.UNRESOLVED_RESOURCE", "Missing selected Note.");
+    const note = clip.notes[index]!;
     const { start, duration, pitch, releaseVelocity, probability, velocityDeviation, velocity } = note;
     if (!fields(note, "id start duration pitch velocity enabled releaseVelocity probability velocityDeviation") || typeof start !== "number" ||
         !Number.isSafeInteger(start) || start < 0 || typeof duration !== "number" || !Number.isSafeInteger(duration) ||
         duration < 1 || duration > clip.duration - start || typeof pitch !== "number" ||
         !Number.isInteger(pitch) || pitch < 0 || pitch > 127 ||
+        (velocity !== undefined && (typeof velocity !== "number" || !Number.isInteger(velocity) || velocity < 1 || velocity > 127)) ||
         (releaseVelocity !== undefined && (typeof releaseVelocity !== "number" ||
           !Number.isInteger(releaseVelocity) || releaseVelocity < 0 || releaseVelocity > 127)) ||
         (probability !== undefined && probability !== 0 && probability !== 1) ||
@@ -383,10 +397,16 @@ export async function writeDraftCoreNoteSplits(
   });
   const reserved = root.tracks.flatMap(track => (track?.clips ?? []).flatMap(clip =>
     (clip?.notes ?? []).flatMap(note => typeof note?.id === "string" ? [note.id] : [])));
-  const plan = planNoteSplits(request, selected, [...reserved, ...chordIds, ...harmonyRanges.keys()], additions);
+  const plan = planNoteSplits(request, selected, [...reserved, ...chordIds, ...harmonyRanges.keys()], additions)
+    .filter(group => {
+      const note = clip.notes[positions.get(group.sourceNoteId)!]!;
+      const stroke = group.notes[0]!;
+      return group.notes.length !== 1 || stroke.startTick - clip.start !== note.start ||
+        stroke.endTick - stroke.startTick !== note.duration || stroke.velocity !== note.velocity;
+    });
   requireCoreNoteEditExtensionReview(root, bytes.byteLength, trackId, clipId, new Set(plan.map(group => group.sourceNoteId)));
   const replacements = new Map(plan.map(group => {
-    const index = clip.notes.findIndex(note => note.id === group.sourceNoteId);
+    const index = positions.get(group.sourceNoteId)!;
     const note = clip.notes[index]!;
     const deviation = note.velocityDeviation as number | undefined;
     if (deviation !== undefined && group.notes.some(stroke => stroke.velocity + deviation < 1 || stroke.velocity + deviation > 127)) {
@@ -422,9 +442,16 @@ export function stageDraftNoteSplits(
   return planNoteSplits(source, selectedNotes, reservedIds, newNoteIds);
 }
 
+function validIdList(ids: unknown): boolean {
+  return Array.isArray(ids) && [...ids].every(id => typeof id === "string" && id.length > 0);
+}
+
 function planNoteSplits(
   source: Uint8Array, selectedNotes: readonly DraftSplitNote[], reservedIds: readonly string[], newNoteIds: readonly string[],
 ) {
+  if (!validIdList(reservedIds) || !validIdList(newNoteIds)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Note ID arrays.");
+  }
   const groups = parseDraftNoteSplits(source, selectedNotes).filter(group => group.strokes.length > 0);
   const needed = groups.reduce((total, group) => total + group.strokes.length - 1, 0);
   if (newNoteIds.length !== needed) throw new SdkError("SDK.INVALID_ARGUMENT", "Incorrect number of new Note IDs.");
@@ -444,9 +471,10 @@ function planNoteSplits(
 /** Check proposed strokes against the host's snapshot of selected Note intervals. */
 export function parseDraftNoteSplits(source: Uint8Array, selectedNotes: readonly DraftSplitNote[]): readonly DraftNoteSplit[] {
   if (source.byteLength > draftToolProposalByteLimit) throw new SdkError("SDK.RESOURCE_LIMIT", "Note split proposal exceeds 65536 bytes.");
+  if (!Array.isArray(selectedNotes)) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected selected Note intervals.");
   const selected = new Map<string, DraftSplitNote>();
   for (const note of selectedNotes) {
-    if (typeof note.noteId !== "string" || !note.noteId || selected.has(note.noteId) ||
+    if (!note || typeof note.noteId !== "string" || !note.noteId || selected.has(note.noteId) ||
         !Number.isSafeInteger(note.startTick) || !Number.isSafeInteger(note.endTick) ||
         note.startTick < 0 || note.endTick <= note.startTick) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Invalid or duplicate selected Note interval.");

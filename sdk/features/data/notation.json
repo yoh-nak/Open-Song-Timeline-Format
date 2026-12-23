@@ -3,25 +3,25 @@
     "en": {
       "name": "Notation / MusicXML",
       "purpose": "Inspect score layout and preview an initial tempo or repeats before staging an edit.",
-      "status": "Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, grouped rests, dotted and double-dotted ties, equal-length chords up to 8 pitches. No lyric extensions or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "Stable develop export, 1–8 aligned parts. Checks notes, voices and lyrics before saving. Experimental round trip. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en)"
     },
     "ja": {
       "name": "楽譜編集・MusicXML",
       "purpose": "楽譜の配置を調べ、冒頭テンポや反復の取り込み結果を確認してから編集候補を作ります。",
-      "status": "実験段階 · Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、声部ごとの休符の区切り、付点休符を確認。付点・複付点を含む単音と同じ長さの最大8音の和音をタイでつなげます。歌詞の伸長線と反復は未対応です。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "開発版CLIの書出は安定保証。1〜8パート、各1〜2声。保存前に音符・休符・歌詞を再照合。相互変換は実験段階です。Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja)"
     },
     "es": {
       "name": "Notación y MusicXML",
       "purpose": "Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la vista previa.",
-      "status": "Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "Exportación estable en desarrollo, 1–8 partes. Comprueba notas, voces y letra al guardar. Ida y vuelta experimental. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es)"
     },
     "zh": {
       "name": "乐谱编辑与 MusicXML",
       "purpose": "检查乐谱布局，预览起始速度或反复记号后生成候选修改。",
-      "status": "实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、分声部休止符分组和附点休止符。支持单音及最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "开发版 CLI 导出提供稳定保证。1 至 8 个对齐的乐部，每个 1 至 2 个声部。保存前核对音符、休止符和歌词。双向转换仍处于实验阶段。Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
       "links": "[MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh)"
     }
   },
@@ -29,25 +29,25 @@
     "en": {
       "name": "Score recognition",
       "purpose": "Extract a candidate Core score from a PDF or PNG.",
-      "status": "Experimental · Windows Python CLI, staff-grid 0.16. PDF and simulated scans. 6 clean and 12 corrected barline cases matched, 24 partial reviews blocked. No scanner or DAW.",
+      "status": "Experimental · Windows Python CLI, staff-grid 0.17. PDF and simulated scans at five final-beat spacings. 30 clean and 60 corrected cases matched. 120 partial reviews and 12 damaged beats blocked. No scanner or DAW.",
       "links": "[Score recognition](../../examples/sdk/score-recognition/README.md#barline-review)"
     },
     "ja": {
       "name": "楽譜認識",
       "purpose": "PDFやPNGの楽譜からCoreスコアの候補を作ります。",
-      "status": "Experimental · Windows Python CLI、staff-grid 0.16。電子PDFと模擬スキャンで小節線前後の正常6件と訂正後12件が一致。片方だけの確認24件を保留。実機・DAW未検証。",
+      "status": "Experimental · Windows Python CLI、staff-grid 0.17。電子PDFと模擬スキャンで小節末の間隔5通りを検証。正常30件と訂正後60件が一致。確認途中120件と欠損12件を保留。実機・DAW未検証。",
       "links": "[楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review)"
     },
     "es": {
       "name": "Reconocimiento de partituras",
       "purpose": "Extrae una partitura Core candidata de un PDF o PNG.",
-      "status": "Experimental · Python en Windows, staff-grid 0.16. PDF y escaneos simulados. Coincidieron 6 casos limpios y 12 corregidos a ambos lados de la barra. Se bloquearon 24 revisiones parciales. Sin escáner físico ni DAW.",
+      "status": "Experimental · Python en Windows, staff-grid 0.17. PDF y escaneos simulados con cinco separaciones en el último pulso. Coincidieron 30 casos limpios y 60 corregidos. Se bloquearon 120 revisiones parciales y 12 pulsos dañados. Sin escáner físico ni DAW.",
       "links": "[Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#barline-review)"
     },
     "zh": {
       "name": "乐谱识别",
       "purpose": "从 PDF 或 PNG 乐谱提取候选 Core 乐曲。",
-      "status": "Experimental · Windows Python CLI，staff-grid 0.16。PDF 和模拟扫描中，小节线两侧 6 例正常输入与 12 例修正结果一致，拦截 24 次不完整复核。未测试实体扫描仪或 DAW。",
+      "status": "Experimental · Windows Python CLI，staff-grid 0.17。PDF 和模拟扫描中验证小节末拍的五种间距，30 例正常输入与 60 例修正结果一致，拦截 120 次不完整复核及 12 例残缺输入。未测试实体扫描仪或 DAW。",
       "links": "[乐谱识别](../../examples/sdk/score-recognition/README.md#barline-review)"
     }
   },
@@ -339,28 +339,28 @@
   },
   "piano-staff": {
     "en": {
-      "name": "Piano staff and beam editing",
-      "purpose": "Inspect actual measure ranges and beam actions by voice. Move notes and graces, preview hooks, split and rejoin beams.",
-      "status": "Python example. Pickups, short endings, tuplets, cross-staff beams and OSTFP. No DAW or renderer. 338 cases · Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py)"
+      "name": "Piano staff, beam and rest editing",
+      "purpose": "Move notes, inspect measures and beam actions, or preview and split a rest at a Source Tick. Keep other voices and beam cuts.",
+      "status": "Python example. Rest gaps, pickup, short ending, cross-staff beams and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Split rest](../../examples/sdk/notation-melody/staff.md#split-rest)"
     },
     "ja": {
-      "name": "ピアノ譜の譜表移動と連桁編集",
-      "purpose": "小節の実範囲と声部別の連桁操作を確認し、音符と装飾音の譜表移動、部分連桁のプレビュー、分割・再接続ができます。",
-      "status": "Python参照例。弱起・短縮最終小節・連符・譜表間の連桁・OSTFP往復を確認。DAW・描画は未検証。 338例 · Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py)"
+      "name": "ピアノ譜の譜表移動・連桁・休符編集",
+      "purpose": "小節の範囲と連桁操作を確認し、音符を移動できます。休符は指定した Source Tick で分割し、他の声部や手動の区切りを保ちます。",
+      "status": "Python参照例。休符による連桁の中断、弱起・短縮最終小節、譜表間の連桁とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [休符の分割](../../examples/sdk/notation-melody/staff.md#split-rest)"
     },
     "es": {
-      "name": "Pentagramas y barras de piano",
-      "purpose": "Consulte los límites reales de cada compás y las acciones por voz. Mueva notas y adornos, separe o una barras.",
-      "status": "Python. Anacrusa, cierre abreviado, grupos irregulares, barras entre pentagramas y OSTFP. Sin DAW ni renderizado. 338 casos · Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py)"
+      "name": "Pentagramas, barras y silencios de piano",
+      "purpose": "Mueva notas, consulte compases y barras, o divida un silencio en un tick de origen sin alterar otras voces ni cortes.",
+      "status": "Ejemplo Python. Silencios, anacrusa, cierre corto, barras y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Dividir un silencio](../../examples/sdk/notation-melody/staff.md#split-rest)"
     },
     "zh": {
-      "name": "钢琴谱跨谱表移动与符杠编辑",
-      "purpose": "查看每小节的实际范围和各声部的符杠操作。支持跨谱表移动、短符杠预览、拆分和重连。",
-      "status": "Python 示例。已验证弱起、缩短的末小节、连音、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 338 例 · Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 例](../../examples/sdk/notation-melody/check_beam_pickups.py)"
+      "name": "钢琴谱跨谱表移动、符杠和休止符编辑",
+      "purpose": "移动音符，检查小节和符杠操作，或在指定源时间刻度预览并拆分休止符，保留其他声部和分组。",
+      "status": "Python 示例。已验证休止符间隔、弱起、缩短的末小节、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [拆分休止符](../../examples/sdk/notation-melody/staff.md#split-rest)"
     }
   }
 }

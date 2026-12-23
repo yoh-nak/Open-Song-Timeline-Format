@@ -7,13 +7,14 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from preflight_editing_profile import SdkError
 from check_native_automation import automation_command, encode_plan, rendered_blocks
 from check_native_parameter import HERE, open_native, require
 from check_saved_automation import FORMATS, build_fixture, read_plan
 from native_plugin_state_package import LIMITS, PRODUCTION, NativeState, read_states
 from native_state_checkpoint import PROJECT, _prepare, _restart_undo, _store
 from ostf_sdk import (
-    ByteSequence, SdkError, encode_draft_tool_proposal_request, insert_ostfp_device_automation_point,
+    ByteSequence, encode_draft_tool_proposal_request, insert_ostfp_device_automation_point,
     inspect_edition_ostfp, parse_draft_tool_description,
     remove_ostfp_device_automation_point, replace_ostfp_device_automation_point,
 )

@@ -1,4 +1,16 @@
 {
+  "5 kHz以上の楽音ピークが雑音推定に与える影響と、ピーク除外の効果を検証する。": {
+    "en": "Check how tonal peaks above 5 kHz bias the noise fit and test excluding them.",
+    "ja": "5 kHz以上の楽音ピークが雑音推定に与える影響と、ピーク除外の効果を検証する。",
+    "es": "Evaluar el sesgo de los picos tonales sobre 5 kHz y el efecto de excluirlos.",
+    "zh": "验证5 kHz以上的乐音峰值对噪声估计的偏差及排除这些峰值的效果。"
+  },
+  "In the offline onset-noise-covariance/1 study, conditional correction increased synthetic estimates within 25 cents from 477 to 585 of 648. The same conditions used two sets of noise seeds.": {
+    "en": "In the offline onset-noise-covariance/1 study, conditional correction increased synthetic estimates within 25 cents from 477 to 585 of 648. The same conditions used two sets of noise seeds.",
+    "ja": "オフライン例 onset-noise-covariance/1 で雑音の乱数を変えた2組の合成音を測定した。条件付き相関補正で音高誤差が25セント以内の例は648件中477件から585件に増えた。",
+    "es": "En el ejemplo sin conexión onset-noise-covariance/1, la corrección condicional elevó de 477 a 585 los casos dentro de 25 cents entre 648 ventanas sintéticas con dos grupos de semillas de ruido.",
+    "zh": "离线示例 onset-noise-covariance/1 使用两组噪声种子。在648个合成音窗口中，条件相关补偿使误差在25音分以内的从477增至585。"
+  },
   "隣接サンプルの和で作った雑音に対し、時間相関を考慮した周期補正を検証する。": {
     "en": "Test correlation-aware octave checks on adjacent-sum noise.",
     "ja": "隣接サンプルの和で作った雑音に対し、時間相関を考慮した周期補正を検証する。",

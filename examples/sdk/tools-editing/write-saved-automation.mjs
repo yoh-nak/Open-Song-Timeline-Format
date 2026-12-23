@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
-import {
+import { sdkModule } from "./reference-sdk.mjs";
+const {
   insertOstfpDeviceAutomationPoint, inspectEditionOstfp, removeOstfpDeviceAutomationPoint,
   replaceOstfpDeviceAutomationPoint,
-} from "../../../sdk/typescript/dist/index.js";
+} = await import(sdkModule("index.js"));
 
 const [sourcePath, outputPath, linearPath, insertPath, removePath] = process.argv.slice(2);
 const limits = { maxArchiveBytes: 1_000_000, maxMembers: 16, maxExpandedBytes: 1_000_000 };

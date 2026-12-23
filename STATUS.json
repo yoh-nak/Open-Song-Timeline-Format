@@ -1,4 +1,21 @@
 {
+  "onsetNoiseCovariance": {
+    "branch": "develop",
+    "verifiedSource": "0fe18f7059cf47fc2bb5a0a830a49e3393d289ab",
+    "scope": "examples/sdk/audio-analysis/onset_noise_covariance.py, noise-covariance.md, test_onset_noise_covariance.py. Offline onset-noise-covariance/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 13 analysis tests and 11 catalog tests passed. First 324 windows 237 to 292 within 25 cents, additional seeds 240 to 293, zero prior passes lost with conditional selection.",
+    "limits": "63 octave-high results. Tones above 5 kHz can bias the noise fit. No real recording accuracy claim, external connection, DAW test or release.",
+    "next": "Test upper-band tonal interference. Reproduce with python onset_noise_covariance.py covariance.json"
+  },
+  "stagedPartRetry": {
+    "branch": "develop",
+    "verifiedCommit": "7a0473e7cc7fabe39139828f309f87909130bacd",
+    "source": "examples/sdk/scoped-generation/{saved-arrangement.mjs,saved-session.mjs,retry_part.py,test_saved_session.py}",
+    "scope": "SDK 1.1.27 reference hosts. SavedArrangement.stagePart adds a staged-session/2 comparison from one replacement record and a saved pending selection.",
+    "verified": "Windows CPython 3.12.14, Node 24.19.0. TypeScript build, 57 scoped tests on 02f32a59f plus changes, 4 catalog languages. Bass-only retry from stored structure and harmony after restart. Preserved melody ID, score revision, prior round, Undo and Redo. Rejected stale checkpoint, damaged digest, wrong role, parents, context and denied use.",
+    "limits": "Pending choices only. Bass replay measured on two bars, no DAW, live provider, listening check or public SDK export.",
+    "next": "Check a second consecutive retry with a different role and retain earlier rounds. Run python examples/sdk/scoped-generation/retry_part.py with sdk/python/src on PYTHONPATH."
+  },
   "onsetNoiseShapes": {
     "branch": "develop",
     "verifiedSource": "a7099a09b8074a412bb02aaea7093b03eee1155a",
@@ -29,8 +46,8 @@
     "branch": "develop",
     "verifiedSource": "9ad56aae4ebf3f73f45e57a16fb752e6bbb7a3e7",
     "scope": "tools/pitch_history.py and tools/test_pitch_history.py. Internal pitch-history/1 preview. No SDK or ABI change.",
-    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3, 4 VocalSet takes. Exact WAV and edit bytes on 4 undos and 4 redos after relocation. Synthetic branch and stale-input checks. Direct select on Python 3.12.14 and Node 24.19.0 matched undo for 4 relocated takes, including history bytes. Device and LLM control planned only. No DAW or listening evidence.",
-    "next": "python -B tools/test_pitch_history.py takes --node node then test revisions using multiple naturally separated phrases."
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3, 4 VocalSet takes. Exact WAV and edit bytes on 4 undos and 4 redos after relocation. Synthetic branch and stale-input checks. Direct select on Python 3.12.14 and Node 24.19.0 matched undo for 4 relocated takes, including history bytes. Two natural gaps, four independent shifts and two exact restores on Node 24.19.0. Device and LLM control planned only. No DAW or listening evidence.",
+    "next": "python -B tools/test_pitch_phrases.py artifacts/pitch-listen-v1 then compare the boundaries by ear."
   },
   "onsetNoiseGrid": {
     "branch": "develop",
@@ -42,11 +59,11 @@
   },
   "keysAudioQuality": {
     "branch": "codex/keys-audio-quality",
-    "baseline": "165d58b7923ad2566cdaf6e30dc73c0a471f26fb",
+    "baseline": "1f8aba93c6b13a3616fcc150aa10e8951015c5d0",
     "source": "sdk/instrument-dsp/keys.hpp",
-    "evidence": "tools/audio_quality/JUMP.md",
-    "verified": "Windows x64 MSVC 2022 default and fast sine. 400 jumps per build, 25.98-53.73 dB filtered peak reduction, 30 unchanged motion probes and tests.cpp. Local timings only. No listening, DAW or release claim.",
-    "next": "Measure simultaneous returns and interrupted ramps using tools/audio_quality/keys_jump.cpp"
+    "evidence": "tools/audio_quality/LOAD.md",
+    "verified": "Windows x64 MSVC 2022 default and fast sine. 550 offline cases per build matched baseline PCM, tests.cpp passed. Local 16-voice elapsed times only. No listening, DAW or release claim.",
+    "next": "Repeat python timing.py normal fast on a quiet host and measure sustained mixed registers."
   },
   "stagedMultiBarInfill": {
     "branch": "develop",
@@ -122,6 +139,37 @@
     "verified": "Windows x64 Python 3.12.14, 24 mono 44100 Hz excerpts. 21 onset tests and five catalog tests passed. 154 pairs checked against previous boundary report. 130 comparable, 24 unpaired. Three rank reversals on take 2217.",
     "limits": "Four recordings from the previous audit. No automatic veto, F0 claim, DAW test or release.",
     "next": "Test synthetic amplitude and frequency changes independently. Reproduce with python onset_string_ranks.py MUSICNET_DIR audit.json ranks.json"
+  },
+  "scoreFinalBeatSpacing": {
+    "branch": "develop",
+    "base": "8f8a2c94c",
+    "engine": "staff-grid 0.17",
+    "profile": "ostf.score-recognition/0.5",
+    "source": [
+      "examples/sdk/score-recognition/mixed.py",
+      "sdk/score-recognition/review.py",
+      "sdk/score-recognition/bridge.py",
+      "examples/sdk/score-recognition/check_mixed.py",
+      "examples/sdk/score-recognition/check_conflicts.py",
+      "examples/sdk/score-recognition/check_adjacent.py",
+      "examples/sdk/score-recognition/check_barline.py"
+    ],
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_barline.py",
+      "python -B examples/sdk/score-recognition/check_adjacent.py",
+      "python -B examples/sdk/score-recognition/check_conflicts.py",
+      "python -B examples/sdk/score-recognition/check_mixed.py",
+      "python -B examples/sdk/score-recognition/check_long_rests.py",
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py"
+    ],
+    "result": "Windows CLI, 30 clean and 60 corrected barline cases matched at five spacings. 120 partial reviews and 12 damaged final beats blocked. Recognition 0.5 unchanged.",
+    "limits": "CC0 two-bar study, discrete spacings 2.0 to 2.4. Missing stems or flags tested at the extremes on rest-first E5. No voice separation, physical scanner, DAW or release.",
+    "next": "Check other final-beat pitches and displaced first heads."
   },
   "scoreBarlineReview": {
     "branch": "develop",
@@ -427,6 +475,7 @@
     "clapRecallPublishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.5",
     "clapRecallPublicCheck": "70 entries and 4 fixture hashes verified. 8192 exact stereo frames, 2560 overlapping load/save pairs. No DAW test.",
     "clapControlsReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.6.json",
+    "clapPaced": "sdk/instrument-dsp/plugin/CLAP.md#paced develop probe on rc.6, Windows 11 x64 48 kHz 32 voices 64/128/480 frames, 3565/3308/1324 deadline misses per 4096, 3543/3270/1253 expired at entry. Timer simulation only. Next compare device callbacks.",
     "clapControls": "sdk/instrument-dsp/plugin/CLAP.md#controls 0.28.0-rc.6, codex/keys-c-abi base 47286c3d1. 96 CLAP parameters, Windows x64 48 kHz, 8192 exact frames vs MIDI, validator 33 passed 11 skipped. Separate develop probe sdk/instrument-dsp/plugin/CLAP.md#timing, Windows 11 x64 48 kHz 32 voices 64/128/480 frames missed 40/77/64 of 4096 each. C11 results separate. No DAW. Next correlate scheduler switches with callback outliers.",
     "clapRecallReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.5.json",
     "clapRecall": "sdk/instrument-dsp/plugin/CLAP.md 0.28.0-rc.5, codex/keys-c-abi base 8d54a372f. Windows 11 x64 CLAP 1.2.7, 132-byte setup, 8192 exact stereo frames at 48 kHz, nine invalid records and two stream failures rejected. Double-buffered publication passed 10 x 256 concurrent load/save pairs. Validator 21 passed, 23 skipped. No DAW or deadline claim.",
@@ -516,7 +565,7 @@
   "networkCollaborationRoadmap": {
     "date": "2026-12-23",
     "branch": "develop",
-    "status": "Standalone Python mTLS review CLI implemented. Verified on one Windows machine with separate sender and host processes. SDK Core unchanged.",
+    "status": "Python standalone mTLS review CLI includes read-only status and local suspend/resume. Windows loopback reference example, SDK Core unchanged.",
     "verifiedSource": "7cb00801a117c3363b9eb5e51e506ac2b2341418",
     "sdk": "TypeScript and Python 1.1.27, source checkout",
     "evidence": [
@@ -537,8 +586,8 @@
       "Add resumable notifications with a snapshot fallback. Keep Distributed Session 0.7 lifecycle history separate from the project revision and storage revision. Establish an independent 0.8 event application matrix for Core 6.0.0 before claiming parity.",
       "Measure clock uncertainty, drift and Visit alignment before synchronized playback. Evaluate live audio latency and jitter separately. Automatic musical merges and low-latency ensemble playing are outside the first scope."
     ],
-    "notRun": "No physical second device, LAN traffic, firewall changes, packet loss measurements, enrollment, live revocation, DAW, playback or release.",
-    "next": "Exercise the CLI on two trusted endpoints with separate private keys and an IP SAN. Compare approved inventory, transaction receipt and exported members, including restart. Preserve loopback default.",
+    "notRun": "No physical second device, LAN traffic, firewall changes, packet loss measurements, enrollment, CA revocation, DAW, playback or release.",
+    "next": "Capture paired host and client evidence on two authorized devices with matching IP SAN. Compare the session instance, progress, access generation, committed inventory and exported member identities.",
     "localReference": {
       "source": "examples/sdk/network/",
       "command": "PYTHONPATH=sdk/python/src python -m unittest discover -s examples/sdk/network -p 'test_*.py' -v",
@@ -549,7 +598,8 @@
       "longTake": "examples/sdk/network/{transfer.py,staging.py,host.py,wav_fixture.py,test_long_take.py}. Seven tests passed. Python sent 5760044 WAV bytes (48 kHz mono PCM16) plus Score and Manifest in 46 ranges. SQLite page limits caused HTTP 507 during staging and publication. After restart, only missing ranges were sent, ready survived termination and replay produced one revision with exact result and Undo bytes. Checked exact stored ZIP and expanded boundaries and one byte below.",
       "mtls": "examples/sdk/network/{transport.py,host.py,client.mjs,test_mtls.py,tls_fixture.py,requirements-mtls.txt}. Python 3.12.14, OpenSSL 3.5.8, Node.js 24.19.0, cryptography 50.0.2 test fixtures only. 11 network tests passed including four TLS cases. Certificate rotation at host restart, 6+6 range transfer of a 200 ms synthetic WAV, receipt after forced exit, exact retry. Wrong host, untrusted issuer, missing or wrong-purpose client certificate, duplicate pin, other participant, replaced certificate and stale grant refused.",
       "delivery": "examples/sdk/network/{delivery.py,impaired_host.py,test_delivery.py,host.py}. Python 3.12.14, SDK 1.1.27, TLS 1.3. One of 12 short WAV ranges resent after a pre-save drop, stale response, deadline and lost replies. The 60 s WAV used 46 ranges once, two commit requests and one revision. Permission denial, wrong inventory and recovery budget checked. A TLS refusal regression initially did not surface an exception. test_mtls.py now exposes abrupt EOF and the focused check passed three times. All 15 network tests and 6 catalog tests passed on rerun.",
-      "standalone": "examples/sdk/network/{review.py,transport.py,host.py,delivery.py,test_standalone.py}. SDK 1.1.27. Windows loopback 127.0.0.2, private IPv4 parameter checks, independent credentials and folders, one approved 12-range WAV replacement. CLI prepare, inspect, serve, send and export. Receipt after restart and byte-exact stored fixture verified. Wrong participant certificate, altered approval hash, database scope mismatch and export overwrite refused. All 17 network tests and 8 catalog tests passed."
+      "standalone": "examples/sdk/network/{review.py,transport.py,host.py,delivery.py,test_standalone.py}. SDK 1.1.27. Windows loopback 127.0.0.2, private IPv4 parameter checks, independent credentials and folders, one approved 12-range WAV replacement. CLI prepare, inspect, serve, send and export. Receipt after restart and byte-exact stored fixture verified. Wrong participant certificate, altered approval hash, database scope mismatch and export overwrite refused. All 17 network tests and 8 catalog tests passed.",
+      "sessionStatus": "examples/sdk/network/{review.py,host.py,delivery.py,test_session_status.py}. SDK 1.1.27. Windows loopback: 9 of 12 ranges pending (17196 bytes), unchanged table contents after queries, ready distinguished from applied. Local suspension persisted across restart. Restoring access preserved received ranges and rejected the previous grant. Checked refused connection, missing key, wrong review, unauthorized certificate and suspension during a partial HTTP body. All 19 network tests and 11 catalog tests passed."
     }
   },
   "singingNativeStems": {
@@ -1732,6 +1782,27 @@
     "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
     "next": "Update the matching destination with a linked trace when a host or physical device is tested."
   },
+  "sdkAudioAnalysisMaturity": {
+    "branch": "develop",
+    "verifiedSource": "de9f85311746fb658cf7953c7f4b4640cd61bcf0",
+    "scope": "sdk/features/maturity.json and integration.json distinguish timing and pitch, noise measurements and cleanup, component extraction and instrument stems. Sources include examples/sdk/audio-analysis/FEATURES.tsv, sdk/portable-dsp/examples/noise_profile.cpp and sdk/source-separation/FEATURES.tsv.",
+    "checks": "Four locales, 48 generated pages, 11 catalog tests and local links checked. Documentation only. No new audio measurement or DAW test.",
+    "next": "Require evidence of processed audio before changing the automatic noise reduction or instrument stem ratings."
+  },
+  "sdkToolsAccess": {
+    "branch": "develop",
+    "verifiedSource": "2b433e448da28cd6ff7e7c3752d8dea5897a8385",
+    "scope": "sdk/features/tools-access.json and tools/build_feature_catalog.py expose OSTF Tool requests separately from DAW, plug-in and device integration. Tools infrastructure is not applicable.",
+    "checks": "Four locales, 48 generated pages, 11 catalog tests and local link checks passed. No new host or plug-in tests.",
+    "next": "Add operation evidence when a host or Tool confirms a previously unknown request path."
+  },
+  "sdkDawMaturity": {
+    "branch": "develop",
+    "verifiedSource": "a4433a9dbdc8f9df7b02afab57553d9a10955c69",
+    "scope": "sdk/features/daw.json projects 25 DAW features into the shared maturity table. Piano roll and MIDI edits link to midi-editing and quantize. Matching scopes reuse maturity.json and integration.json.",
+    "checks": "48 pages in four languages, 10 catalog tests and local link validation passed. No runtime changes or new DAW measurements.",
+    "next": "Keep DAW-specific limits in daw.json and update shared ratings at their source."
+  },
   "sdkToolsMaturity": {
     "branch": "develop",
     "verifiedSource": "6abeb0aa32bbb71d74c4fd33bb46332aad3a0ec2",
@@ -1932,6 +2003,46 @@
     "verified": "Windows x64 LLVM-MinGW 23.1.6 and macOS 15 arm64. Simultaneous CLAP gain pair in one process and isolated-worker shared-channel OSTFP restart, stereo PCM, state isolation and Undo. Windows direct OSTFP replay, VST3 pair regression, 8 instance-scope, 4 direct publication and 5 catalog tests.",
     "limits": "Reference modules only. No third-party DAW or arbitrary plug-in coverage. Unrelated pitch pages differ from the catalog generator.",
     "next": "Exercise dynamic removal and rebinding while the other instance remains active. Reproduce with examples/sdk/tools-editing/README.md#clap-pair."
+  },
+  "savedDeviceAutomationPoints": {
+    "branch": "develop",
+    "scope": "SDK 1.1.27 local builds. sdk/typescript/src/package.ts and sdk/python/src/ostf_sdk/_package.py. examples/sdk/tools-editing/saved_automation_proposal.py requires explicit boolean confirmation and grants at staging and commit.",
+    "verified": "Windows x64 wheel and npm tarball, examples/sdk/tools-editing/check_points_contract.py. All three edits produced identical bytes across SDKs. SQLite reopen and exact Undo. check_saved_automation_edit.py with VST3 Tool, VST3 Sync, VST3 and CLAP gain fixtures passed audio, conflict and notification checks.",
+    "next": "Repeat installed point contracts on macOS and Linux. Independent DAW persistence unverified. No release."
+  },
+  "parameterCatalogRead": {
+    "branch": "develop",
+    "scope": "SDK 1.1.27 local builds. Parameter Catalog revision 1. sdk/typescript/src/tool-parameter-catalog.ts and sdk/python/src/ostf_sdk/_tool_parameter_catalog.py. Reference clients bind replies to requested instances and discovered products.",
+    "verified": "Windows x64 installed wheel and npm tarball. examples/sdk/tools-editing/check_catalog_contract.py passed 122 paired cases. 3 Python and 19 JS parser tests, 13 reference tests. check_parameter_checkpoint.py --clap-pair-fixture passed with evidence verification. No publication.",
+    "next": "Repeat installed catalog tests on Linux and macOS. External DAWs remain unverified."
+  },
+  "projectSyncNotifications": {
+    "branch": "develop",
+    "scope": "SDK 1.1.27 local builds, serialized in-process notifications in sdk/typescript/src/tool-project-sync.ts and sdk/python/src/ostf_sdk/_tool_project_sync.py",
+    "verified": "Windows x64 wheel and npm tarball. Each consumer passed 24 delivery orders, competing publication and harmony edit/Undo. examples/sdk/tools-editing/check_sync_contract.py",
+    "next": "Run tools/check_selected_velocity.py --operation sync on macOS and Linux. External DAW delivery unverified. No release."
+  },
+  "scaleAdditions": {
+    "branch": "develop",
+    "verifiedCommit": "da64ed9da8685e7c1766e7fc65b9cd09a0a506b3",
+    "scope": "SDK 1.x scaleAdditions, edit-scale revision 1 harmony-range. sdk/python/src/ostf_sdk/_tool_scale.py and sdk/typescript/src/tool-scale.ts. Supported Core and score-only OSTFP. Existing package root signatures retained.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.19.0 local SDK 1.1.27 development wheel and npm package. tools/check_selected_velocity.py --no-build-isolation --operation scale passed 286 Core cases per SDK and 20 paired host scenarios. The installed-package step passed on Windows Server 2022 and Ubuntu 24.04 (Python 3.12 and Node 22.13.1). Reference editing-profile.vst3 SHA-256 9f09aa7f19d298fd642ce1cd6d1f8207c80f28034befb465932ef1b869964ed6 via examples/sdk/tools-editing/check.py --vst3 passed 30 pairs including 10 scale pairs. Existing Python 13, Node 15 and catalog 10 tests passed. 48 pages matched.",
+    "limits": "Additions only. No release change, external DAW certification, scale replacement, deletion or key-change support implied. Writers conservatively reserve Score id fields outside extensions.",
+    "checks": [
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51268778704"
+    ],
+    "next": "Run the same contract against the next SDK candidate and review installed-package matrix evidence."
+  },
+  "selectedNoteSplit": {
+    "branch": "develop",
+    "verifiedCommit": "7fdf0439c5a9ca1a84865c26e332fe523a0a77eb",
+    "scope": "SDK 1.x selectedNoteSplit, revision 1 split-notes. sdk/python/src/ostf_sdk/_tool_note_split.py, sdk/typescript/src/tool-note-split.ts and package.ts. One direct Clip, supported Core and score-only OSTFP. Original API names and result types retained.",
+    "verified": "Windows x64 CPython 3.12.14 and Node 24.19.0. Local wheel and npm package (1.1.27 development), tools/check_selected_velocity.py --no-build-isolation --operation split. 268 cases per language including every interior cut of 240 ticks, 22 paired scenarios. The installed-package step also passed on Windows Server 2022 and Ubuntu 24.04 (Python 3.12 and Node 22.13.1). Existing editing-profile.vst3 SHA-256 9f09aa7f19d298fd642ce1cd6d1f8207c80f28034befb465932ef1b869964ed6 via examples/sdk/tools-editing/check.py --vst3, 30 paired cases including 10 split pairs. Python 13, Node 15 and catalog 10 tests passed. 48 pages matched.",
+    "limits": "No published SDK change. Reference VST3 only. Native ABI, DAW persistence, comp and take resolution and unsupported references remain separate.",
+    "checks": [
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51266137916"
+    ],
+    "next": "Verify the same contract on the next release candidate and track the OS matrix for the installed-package step."
   },
   "selectedNoteVelocity": {
     "branch": "develop",
@@ -2185,7 +2296,8 @@
     "mixHistory": "separation-host/9, examples/sdk/separation-host/track_set.py and check_history.py. Windows x64 Python 3.12.14 installed rc.4. Grouped gain and mute across mono HPSS and guided stereo at 48 kHz. Undo and redo matched 70116 frames each. Invalid groups preserved redo, new edits branched, 128 steps in memory only.",
     "mixCancellation": "separation-host/10, examples/sdk/separation-host/remix.py and check_remix_cancel.py. Windows x64 Python 3.12.14 installed rc.4. 48 kHz synthetic HPSS and guided stereo, one minute with repeated mono placements, 2880000 frames in 88 blocks. Start, mid and final cancellation, callback exception cleanup, exact 70116-frame API and CLI retries. Offline only, polling at block boundaries.",
     "mixQueue": "separation-host/11, examples/sdk/separation-host/mix_queue.py, track_set.py and check_mix_queue.py. Windows x64 Python 3.12.14 installed rc.4. Worker reopened synthetic HPSS mono and guided stereo at 48 kHz. 70116 frames matched synchronous output. Edit/undo and moves rejected stale results. Queued and active cancellation, wrong set, failure and destination race verified. Offline only.",
-    "next": "Expose background job progress to the editor and test polling during long exports. No real-time or DAW integration verified."
+    "mixStatus": "separation-host/12, examples/sdk/separation-host/mix_queue.py and check_mix_status.py. Windows x64 Python 3.12.14 installed rc.4. Synthetic mono HPSS repeated over 2880000 frames at 48 kHz and short jobs. Seven phases, immutable snapshots, stale after ready, errors and cancellation verified. Owner thread only. No external control.",
+    "next": "Evaluate cooperative cancellation during saved-set verification before mixing. No real-time or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",
@@ -28375,9 +28487,9 @@
   },
   "musicXmlScoreInterchange": {
     "branch": "develop",
-    "scope": "MusicXML interchange experimental, export limited. Existing score tempo and mapped repeat contracts remain stable.",
-    "implementation": "sdk/python/src/ostf_sdk/_musicxml_import.py, _musicxml_parts.py, _musicxml_lyrics.py and _musicxml_export.py. Python CLI, develop only.",
-    "verification": "Windows x64 CPython 3.12.14 source CLI, lxml 6.1.1 and W3C MusicXML 4.0 XSD. All 22 tests in sdk/python/tests/test_musicxml_export.py passed, including eight parts, two written verses, vocal references, tied attacks, plain Core lyric export and refusal of changed bindings. CLI reimport of choir-input.musicxml produced identical Core bytes after an alto half note became tied quarters. Checked splitNoteCount, all five dotted values, malformed dots and dotted-input.musicxml (one 1680-tick note, one lyric, byte-identical Core after reimport). Checked chord-input.musicxml (three pitches, middle lyric, identical Core after reimport), double-dotted dyad and eight-note chord, and refusal of nine pitches or inconsistent gates. Verified rests-input.musicxml with explicit and dotted rests, identical Core on reimport and separate lower-voice grouping in an SDK-authored score.",
+    "scope": "MusicXML interchange experimental, Python CLI export stable for the documented develop profile. Existing score tempo and mapped repeat contracts remain stable.",
+    "implementation": "sdk/python/src/ostf_sdk/_musicxml_checked.py, convert_cli.py, _musicxml_import.py, _musicxml_parts.py, _musicxml_lyrics.py and _musicxml_export.py. Python CLI, develop only.",
+    "verification": "Windows x64 CPython 3.12.14 source and locally installed development wheel (1.1.27 metadata), lxml 6.1.1 and W3C MusicXML 4.0 XSD. All 23 tests in sdk/python/tests/test_musicxml_export.py passed, including eight parts, two written verses, vocal references, tied attacks, plain Core lyric export and refusal of changed bindings. CLI reimport of choir-input.musicxml produced identical Core bytes after an alto half note became tied quarters. Checked splitNoteCount, all five dotted values, malformed dots and dotted-input.musicxml (one 1680-tick note, one lyric, byte-identical Core after reimport). Checked chord-input.musicxml (three pitches, middle lyric, identical Core after reimport), double-dotted dyad and eight-note chord, and refusal of nine pitches or inconsistent gates. examples/sdk/musicxml-playback/check_export_cli.py matched 7 outputs from b68f300b9cc01b561c4f7b26102ebf6fb48e3c73, checking no-overwrite, refusal, I/O and usage. Altered candidate pitch, title, BPM and lyric failed before write. Verified rests-input.musicxml with explicit and dotted rests, identical Core on reimport and separate lower-voice grouping in an SDK-authored score.",
     "limitations": "1–8 aligned parts, 1–2 voices per part, one text per verse per attack. No lyric extensions, phonetics, repeat reconstruction, MXL or external editor verification. Within-bar tie normalization changes engraving and requires ascending distinct pitches with equal gates (up to eight) and excludes styled dots, rests and tuplets.",
     "next": "Check independently authored files with lyric extensions. External device and LLM requests are design only in examples/sdk/external-conversion.md. No endpoint, device or LLM tested."
   },
@@ -28406,7 +28518,8 @@
     "limits": "Reference example for exact SDK piano output. No DAW, renderer or new package.",
     "accidentals": "Explicit C major recalculates sharp and natural. Default spelling retains written pitches.",
     "pickupCheck": "examples/sdk/notation-melody/check_beam_pickups.py passed 338 cases each on 1.1.27 and development (112 pickup, 224 short final, 2 controls).",
-    "next": "Verify beam suggestions around rest gaps and manual rest subdivisions."
+    "restSplit": "examples/sdk/notation-melody/check_rest_split.py and tools/check_rest_split.mjs passed on SDK 1.1.27 and development. Source Tick rest preview and split, preserved other groups and beam breaks, gap rejection, short ending, 10 negative cases and exact OSTFP reopen.",
+    "next": "Verify selection-based joining of adjacent written rests."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",
@@ -28453,5 +28566,41 @@
     "next": "Retain the pinned producer, C header client and cross-toolchain replay as ABI regression coverage. Use the separate Package C ABI for OSTFP.",
     "sourceCommit": "7e7dfd25daec2ae081660050fa3492f8fd4cc286",
     "workflow": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51249918900"
+  },
+  "headlessCoreMidiValueStaging": {
+    "branch": "develop",
+    "sdkBaseline": "1.1.27",
+    "maturity": "preview",
+    "source": "sdk/python/src/ostf_sdk/_core_midi_edit.py; examples/sdk/tools-editing/check_headless_midi_edit.py",
+    "verified": "On Windows x64: five MIDI value fields staged, saved and reopened, then restored byte-for-byte by host Undo; 13 refusal cases and in-process Tool negotiation, 50 existing MIDI-reader cases, 10 catalog tests and the API index check passed.",
+    "limits": "Standalone Core 6.0.0, one reviewed clip range, existing MIDI values only; Python. Tool wire, OSTFP persistence, TypeScript parity and native/live host integration remain separate.",
+    "next": "Add TypeScript MIDI-value candidate parity and a negotiated Tools operation. Compare two independent hosts across commit, reload and Undo."
+  },
+  "transportFrameControl": {
+    "branch": "develop",
+    "sdkBaseline": "1.1.27",
+    "maturity": "stable-python-frame-planning",
+    "source": "sdk/python/src/ostf_sdk/_core_transport.py; examples/sdk/check_transport_block.py",
+    "verification": "Windows x64: 13,968 deterministic transport cases with split-block comparison, four explicit checks, ten refusals, previous headless MIDI replay, and draft session stop/replay regression. Four catalog editions and public API index verified.",
+    "limits": "Playback-frame planning in Python. Device clock, playback/audio rendering, voice and DSP restoration, real-time callback safety and external DAW integration are separate.",
+    "next": "Verify against an independent native host that supplies a device clock and reconstructs held notes and DSP state at seeks and wraps."
+  },
+  "coreTempoMeterMap": {
+    "branch": "develop",
+    "sdkBaseline": "1.1.27",
+    "maturity": "stable-python-map-read",
+    "source": "sdk/python/src/ostf_sdk/_core_time_map.py; examples/sdk/check_core_tempo_meter_map.py",
+    "verification": "Windows x64; Core 5.4.0 and 6.0.0 at 44.1, 48 and 96 kHz; 48 exact frame positions, 18 inverse checks, two high-precision BPM checks and 17 refusals. Two existing frame tests, four MusicXML initial-tempo regressions, four catalog editions and public API index passed.",
+    "limits": "Python authored Source Tick maps; step tempos only. Generic edits, full MusicXML/SMF import and export, expanded performance and external clock synchronization are separate.",
+    "next": "Exercise the map in an independent DAW and define guarded tempo and meter replacement that lets the host preview affected clips and rendered dependencies."
+  },
+  "nativeAudioRegionEditing": {
+    "branch": "develop",
+    "sdkBaseline": "1.1.27",
+    "maturity": "stable-bounded-crop-and-move",
+    "source": "sdk/python/src/ostf_sdk/_production_audio.py; sdk/typescript/src/production-audio.ts; tools/check_production_wave_binding.py",
+    "verification": "Windows x64: built TypeScript, Python/JavaScript reference replay with retained WAV and exact 48 kHz PCM, reopened save, revision mismatch and byte-exact Undo. Nine malformed saved WAV layout refusals per binding, eleven feature catalog tests, four generated language editions and public API index.",
+    "limits": "Bound PCM WAV native Region in device-free OSTFP 2.0.0 with supported companions. DAW UI, live playback, crossfade editing and a negotiated Tools proposal route are separate.",
+    "next": "Connect crop and move to a negotiated external Tools route and validate guarded save and Undo in another independent DAW."
   }
 }

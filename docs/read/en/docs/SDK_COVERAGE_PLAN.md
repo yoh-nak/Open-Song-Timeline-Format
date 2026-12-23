@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide) · Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, grouped rests, dotted and double-dotted ties, equal-length chords up to 8 pitches. No lyric extensions or repeats.
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide) · Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, grouped rests, dotted and double-dotted ties, equal-length chords up to 8 pitches. No lyric extensions or repeats. [Stable develop export with pre-save replay.](../../../../examples/sdk/musicxml-playback/export.md#en)
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide) · Experimental exchange with SVP, VSQX, VPR, USTX and DAWproject. The Python example reopened 24 notes across three tracks. No editor verification.
 
@@ -30,6 +30,8 @@
 [separation-host/10](../../../../examples/sdk/separation-host/README.md#cancel) · Windows x64 rc.4, Python 3.12.14. 60 s mix, 88 blocks. Cancel at start, mid-export or final count left no WAV. API and CLI retries matched 70,116 frames.
 
 [separation-host/11](../../../../examples/sdk/separation-host/README.md#queue) · Windows x64 rc.4, Python 3.12.14. One worker matched 70,116 frames. Stale edits, queued and active cancellation, file conflicts and failure cleanup verified.
+
+[separation-host/12](../../../../examples/sdk/separation-host/README.md#status) · Windows x64 rc.4, Python 3.12.14. Polled seven worker states over 60 s of repeated audio and short jobs. Full count did not publish. Late edits invalidated output.
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
@@ -1110,6 +1112,8 @@ The audio-analysis example compares four weak peak rankings on string passages w
 The audio-analysis example compares equal counts of weak peaks at three minimum distances from retained string onsets.
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
+
+In the offline onset-noise-covariance/1 study, conditional correction increased synthetic estimates within 25 cents from 477 to 585 of 648. The same conditions used two sets of noise seeds.
 
 The offline onset-noise-shapes/1 trial placed 237 of 324 synthetic windows within 25 cents. Adjacent-sum noise showed no improvement. Device and LLM access is planned only.
 

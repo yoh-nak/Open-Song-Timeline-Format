@@ -76,4 +76,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、分声部休止符分组和附点休止符。支持单音及最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) |
+| 开发版 CLI 导出提供稳定保证。1 至 8 个对齐的乐部，每个 1 至 2 个声部。保存前核对音符、休止符和歌词。双向转换仍处于实验阶段。Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) |

@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Project range transfer](#exchange-ranges) · [Edit proposals and conflicts](#exchange-review) · [Recover an edit after disconnect](#network-recovery) · [Resume an edit with mutual TLS](#network-mtls) · [Automatic HTTPS recovery](#network-delivery) · [Standalone review host and sender](#network-standalone) · [Distributed Session 0.7 history](#session-history) · [Distributed Session 0.8 reading](#session-read)
+[Project range transfer](#exchange-ranges) · [Edit proposals and conflicts](#exchange-review) · [Recover an edit after disconnect](#network-recovery) · [Resume an edit with mutual TLS](#network-mtls) · [Automatic HTTPS recovery](#network-delivery) · [Standalone review host and sender](#network-standalone) · [Check review progress](#network-status) · [Pause participant access](#network-suspend) · [Distributed Session 0.7 history](#session-history) · [Distributed Session 0.8 reading](#session-read)
 
 Machine-assisted text.
 
@@ -63,6 +63,24 @@ Approve a WAV edit, send it over mutual TLS and export the saved project.
 | Current support | Usage and evidence |
 |---|---|
 | Python CLI on Windows, 127.0.0.2. Separate processes, credentials and working directories. Restart recovered the receipt and exported the exact fixture. No second device. | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
+
+<a id="network-status"></a>
+## Check review progress
+
+Check the connection, remaining WAV ranges and commit outcome without sending edits.
+
+| Current support | Usage and evidence |
+|---|---|
+| Python CLI, Windows loopback mTLS. Read-only status checks the transaction and reports a host instance, pending bytes and receipt. Elapsed time includes connection setup. | [CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py) |
+
+<a id="network-suspend"></a>
+## Pause participant access
+
+Temporarily stop a participant from sending or committing a take.
+
+| Current support | Usage and evidence |
+|---|---|
+| Windows loopback example. Local SQLite controls persist across restarts. Resuming requires a fresh grant. Certificate revocation is separate. | [CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7 history

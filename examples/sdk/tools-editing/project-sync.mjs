@@ -8,6 +8,55 @@ const { ProjectSyncClient, ProjectSyncHost } = await import(sdkModule("tools-ent
 const limit = 1_000_000;
 const encode = data => ByteSequence.capture(Buffer.from(JSON.stringify(data)), limit);
 const decode = bytes => JSON.parse(Buffer.from(bytes.copyBytes()));
+function* permutations(items) {
+  if (!items.length) yield [];
+  for (const item of items) {
+    for (const rest of permutations(items.filter(value => value !== item))) yield [item, ...rest];
+  }
+}
+
+function checkPublication() {
+  const views = n => new Map([["score", encode(n)]]);
+  const host = new ProjectSyncHost("test", views(1));
+  const initial = host.subscribe("score");
+  const id = initial.subscriptionId;
+  const racing = views(99);
+  racing[Symbol.iterator] = function* () {
+    host.publishCommitted(1, views(2));
+    yield* this.entries();
+  };
+  assert.throws(() => host.publishCommitted(1, racing), /revision changed/i);
+  assert.equal(host.projectRevision, 2);
+  assert.equal(decode(host.read(id, 2).view), 2);
+  assert.throws(() => host.publishCommitted(2, new Map([["other", encode(9)]])), /read scopes/i);
+  assert.equal(host.notice(id, 2), undefined);
+  const replies = [host.read(id, 2)];
+  for (let revision = 3; revision <= 5; revision++) {
+    host.publishCommitted(revision - 1, views(revision));
+    replies.push(host.read(id, revision));
+  }
+  for (const order of permutations(replies)) {
+    const client = new ProjectSyncClient(initial);
+    let latest = 1;
+    for (const reply of order) {
+      assert.equal(client.notify(reply), reply.projectRevision > latest);
+      latest = Math.max(latest, reply.projectRevision);
+    }
+    assert.equal(client.snapshot, undefined);
+    for (const reply of order.reverse()) assert.equal(client.accept(reply), reply.projectRevision === 5);
+    assert.equal(decode(client.snapshot.view), 5);
+  }
+  const client = new ProjectSyncClient(initial);
+  client.notify(replies[0]);
+  assert.equal(client.accept({ ...replies[0], get view() {
+    client.notify(host.notice(id, 1));
+    return replies[0].view;
+  } }), false);
+  assert.equal(client.snapshot, undefined);
+  assert.equal(client.accept(host.read(id, 5)), true);
+}
+checkPublication();
+
 const score = JSON.parse(await readFile(new URL("../../6.0/a-path-into-the-chorus.ostf", import.meta.url)));
 delete score.song.primaryLyricDocumentId;
 for (const key of Object.keys(score.lyrics)) score.lyrics[key] = [];

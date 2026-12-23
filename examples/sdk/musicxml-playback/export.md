@@ -15,33 +15,45 @@ ostf-convert export-musicxml examples/sdk/musicxml-playback/melody-export.ostf r
 | 1 | C4 + E4 · G4 → | → G4 | A4 ♩. |
 | 2 | C3 | D3 | 𝄻 |
 
+<a id="export"></a>
 <a id="en"></a>
 ## English
 
 Use the develop Python SDK to open a melody in a notation editor. The sample holds G4 across the first barline from tick 1440 to 2400. The two tied fragments sound as one note. Output is a new UTF-8 score-partwise file. The printed opening mark is derived from playback BPM. Identifiers and source formatting stay in OSTF.
 
-Use single-staff output from `stage_notation_melody` with one or two voices. Chords, rests, dots, ties, triplets, quintuplets, pickups and supported meter changes are included. Keep the SDK field order. Unsupported content such as repeats, lyric extensions, extra marks or misaligned parts stops export. Keep the original for editing. MXL, arbitrary OSTF scores and a full reverse conversion are outside this command.
+The stable develop CLI contract covers 1–8 aligned SDK parts, one or two voices per part, single staff or piano, 1–64 bars at 480 PPQ. Keep the SDK field order. Chords, grouped rests, ties, dotted notes, triplets, quintuplets, pickups, meter changes and text verses are supported. Preserve the original for editing. Repeats, phonetics, lyric extensions, arbitrary layouts and MXL are outside the profile.
 
+Before saving, the CLI reopens the candidate and checks timing, pitches, staves, written events and lyric bindings. Input, output and reconstructed Core must each fit 1 MiB. An unverifiable score can now fail before writing. Read the additive `projectionChecked` field in report v1. Existing files are never replaced. General reverse conversion remains experimental. External editors were not tested.
+
+<a id="export.ja"></a>
 <a id="ja"></a>
 ## 日本語
 
 開発版のPython SDKで作ったメロディーを楽譜ソフトに渡す例です。表のG4は1440 tickで始まり、最初の小節線を越えて2400 tickまで続きます。書出後はタイでつないだ2音で、発音は1回です。UTF-8のscore-partwise形式で新規ファイルを作り、冒頭の再生テンポからメトロノーム記号を生成します。元のIDとJSONの書式はOSTF側に残ります。
 
-`stage_notation_melody` の1段譜・1〜2声の出力を、SDKのフィールド順で渡します。和音、休符、付点、タイ、3連符、5連符、弱起、対応する拍子変更を扱えます。反復、歌詞の伸長線、追加の記号、小節のずれたパートなどがある場合は書き出しを停止します。MXL、任意のOSTFスコア、楽譜全体の逆変換は対象外です。編集用には元のスコアを残してください。
+開発版Python CLIの安定保証は、SDKのフィールド順で記録した480 PPQ、1〜64小節、小節がそろった1〜8パート、各1〜2声のスコアに適用します。1段譜とピアノ大譜表、和音、休符の区切り、タイ、付点、3連符・5連符、弱起、拍子変更、複数番の歌詞に対応します。反復、発音記号、歌詞の伸長線、任意のレイアウト、圧縮MXLは対象外です。
 
+保存前に出力候補を読み直し、時間位置・音高・譜表・記譜内容・歌詞の対応を元のスコアと照合します。入力・出力・再構築したCoreはそれぞれ1 MiBまでです。従来書き出せたスコアでも、照合できなければ保存を停止します。既存ファイルは上書きしません。成功時はバージョン1のレポートに `projectionChecked: true` が加わります。相互変換は実験段階で、外部楽譜ソフトの動作は未検証です。
+
+<a id="export.es"></a>
 <a id="es"></a>
 ## Español
 
 El SDK de Python en desarrollo genera un archivo nuevo UTF-8 score-partwise. En el ejemplo, Sol4 suena una vez entre los ticks 1440 y 2400 gracias a una ligadura entre compases. El tempo inicial genera una marca de metrónomo. Conserve el OSTF para editar y preservar los identificadores.
 
-Se admite la salida de `stage_notation_melody` en el orden del SDK con un pentagrama y una o dos voces, acordes, silencios, puntillos, ligaduras de prolongación, tresillos, quintillos, anacrusa y cambios de compás. Se rechazan repeticiones, prolongaciones de letra, marcas adicionales y partes desalineadas. No incluye MXL ni la conversión inversa completa.
+La garantía estable de la CLI de desarrollo cubre de 1 a 8 partes alineadas, una o dos voces por parte, pentagrama simple o piano, de 1 a 64 compases a 480 PPQ y el orden de campos del SDK. Admite acordes, silencios agrupados, ligaduras, puntillos, tresillos, quintillos, anacrusas, cambios de compás y estrofas. No incluye repeticiones, fonemas, prolongaciones de letra, maquetación arbitraria ni MXL.
 
+Antes de guardar se vuelven a leer y comparar tiempos, alturas, pentagramas, notación y letras. Entrada, salida y Core reconstruido tienen un límite individual de 1 MiB. Se rechazan resultados que antes podían guardarse sin verificar. No se sobrescriben archivos. El informe v1 añade `projectionChecked: true`. La conversión inversa sigue siendo experimental. No se probaron editores externos.
+
+<a id="export.zh"></a>
 <a id="zh"></a>
 ## 简体中文
 
 开发版 Python SDK 新建 UTF-8 score-partwise 文件。示例中 G4 从第 1440 tick 持续到第 2400 tick，跨小节的两个音符由延音线连接，只发音一次。起始播放速度生成节拍器标记。请保留原始 OSTF 以便编辑并保留标识符。
 
-按 SDK 字段顺序提供 `stage_notation_melody` 生成的单谱表一至两个声部。支持和弦、休止符、附点、延音线、三连音、五连音、弱起和拍号变化。遇到反复、歌词延长线、额外记号或小节未对齐的乐部时停止导出。不含 MXL 和完整逆向转换。
+开发版 Python CLI 的稳定保证适用于按 SDK 字段顺序保存的 480 PPQ 乐曲，1 至 64 小节、1 至 8 个对齐的乐部，每个乐部 1 至 2 个声部。支持单谱表、钢琴大谱表、和弦、休止符分组、延音线、附点、三连音、五连音、弱起、拍号变化和多段歌词。不含反复、音标、歌词延长线、任意排版及压缩 MXL。
+
+保存前重新读取候选文件，核对时间、音高、谱表、记谱内容和歌词对应关系。输入、输出和重建的 Core 各限 1 MiB。以前能写出的文件若无法核对，现在会停止保存。不会覆盖已有文件。版本 1 的报告新增 `projectionChecked: true`。双向转换仍处于实验阶段，未验证外部编辑器。
 
 ## Verification / 検証 / Verificación / 验证
 
@@ -51,8 +63,9 @@ Set `OSTF_MUSICXML_XSD` to the local `musicxml.xsd` alongside `xml.xsd` and `xli
 
 ```sh
 python sdk/python/tests/test_musicxml_export.py
+python examples/sdk/musicxml-playback/check_export_cli.py
 ```
 
-143 successful exports including repeat runs · 136 eighth-grid intervals · sample SHA-256 `a36c6ea0c88e4403d1cc2ca864baa2f8d2286923653622bdce9640185a4b06ad`
+[Installed CLI check](check_export_cli.py) · [7 baseline outputs](export-baseline.json) · 23 tests with XSD · 136 eighth-grid intervals · sample SHA-256 `a36c6ea0c88e4403d1cc2ca864baa2f8d2286923653622bdce9640185a4b06ad`
 
 Machine-assisted translations · 機械翻訳併用 · Traducciones asistidas · 机器辅助翻译

@@ -45,6 +45,8 @@ ostf-convert import-musicxml replay.musicxml replay.ostf
 <a id="guide"></a>
 ## English
 
+[◎ Stable Python CLI export and migration](export.md#en)
+
 In `rests-input.musicxml`, two eighth rests precede D4. A dotted quarter rest and an eighth rest follow it. The next silent bar retains two half rests. Each voice keeps its own grouping. Custom rests start on a sixteenth grid within a bar outside tuplet beats.
 
 In `chord-input.musicxml`, C4, E4 and G4 sound together from tick 240 to 1200. Each half note becomes an eighth, a quarter and an eighth tied together. Only the attack of E4 carries “海”. Use up to eight distinct pitches in ascending order with equal durations. `splitNoteCount` counts pitches, so it is 3 on import and 0 on reimport.
@@ -57,6 +59,8 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 
 <a id="guide.ja"></a>
 ## 日本語
+
+[◎ Python CLI書出の安定保証と移行上の注意](export.md#ja)
 
 `dotted-input.musicxml` では八分休符の後の複付点二分音符を、八分音符と付点二分音符に分けてタイでつなぎます。「空」は先頭だけに付き、240〜1920ティックの間に発音する音は1つです。表示位置や色を指定した付点の分割は対象外です。
 
@@ -75,6 +79,8 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 <a id="guide.es"></a>
 ## Español
 
+[◎ Garantía de exportación de la CLI de Python y migración](export.md#es)
+
 En `dotted-input.musicxml`, tras un silencio de corchea, la blanca con doble puntillo se escribe como una corchea ligada a una blanca con puntillo. La letra queda en el único ataque, con sonido del tick 240 al 1920. No se dividen puntillos con atributos de estilo.
 
 En `rests-input.musicxml`, dos silencios de corchea preceden al re. Le siguen un silencio de negra con puntillo y uno de corchea. El compás siguiente conserva dos silencios de blanca. Cada voz mantiene su agrupación dentro del compás, con inicios en la rejilla de semicorcheas fuera de los grupos irregulares.
@@ -89,6 +95,8 @@ De 1 a 8 partes con una o dos voces cada una. La flauta entra en el segundo puls
 
 <a id="guide.zh"></a>
 ## 简体中文
+
+[◎ Python CLI 导出稳定保证及迁移说明](export.md#zh)
 
 在 `dotted-input.musicxml` 中，八分休止符后的复附点二分音符拆成八分音符和附点二分音符，用延音线连接。歌词仅保留在起音处，从第 240 到第 1920 刻度只发音一次。不拆分带样式属性的附点。
 

@@ -206,5 +206,57 @@
       "status": "Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。",
       "links": "[CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py)"
     }
+  },
+  "network-status": {
+    "en": {
+      "name": "Check review progress",
+      "purpose": "Check the connection, remaining WAV ranges and commit outcome without sending edits.",
+      "status": "Python CLI, Windows loopback mTLS. Read-only status checks the transaction and reports a host instance, pending bytes and receipt. Elapsed time includes connection setup.",
+      "links": "[CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py)"
+    },
+    "ja": {
+      "name": "接続診断と転送状況の照会",
+      "purpose": "編集を送らずに、接続先・WAVの残り区間・確定結果を確認します。",
+      "status": "Windowsのループバック相互TLSでPython CLIを検証。読み取り専用の照会で取引を照合し、ホストの起動識別子、残りバイト数、確定結果を表示。照会時間は接続処理を含みます。",
+      "links": "[CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py)"
+    },
+    "es": {
+      "name": "Consultar el progreso",
+      "purpose": "Consulta la conexión, los rangos pendientes y el resultado sin enviar cambios.",
+      "status": "CLI Python con mTLS local en Windows. Consulta de solo lectura con instancia del anfitrión, bytes pendientes y recibo. El tiempo incluye la conexión.",
+      "links": "[CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py)"
+    },
+    "zh": {
+      "name": "连接诊断与传输进度",
+      "purpose": "不发送编辑即可查询连接、缺失的 WAV 分段及提交结果。",
+      "status": "Windows 本机双向 TLS，Python CLI 只读核对事务并显示宿主实例、剩余字节及回执。耗时包含建立连接。",
+      "links": "[CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py)"
+    }
+  },
+  "network-suspend": {
+    "en": {
+      "name": "Pause participant access",
+      "purpose": "Temporarily stop a participant from sending or committing a take.",
+      "status": "Windows loopback example. Local SQLite controls persist across restarts. Resuming requires a fresh grant. Certificate revocation is separate.",
+      "links": "[CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py)"
+    },
+    "ja": {
+      "name": "参加者のアクセス停止と再開",
+      "purpose": "受信済みの区間を保持して、参加者の転送と確定を一時停止します。",
+      "status": "Windowsのループバック参照例。ホスト側のSQLiteに停止状態を保存し、再起動後も維持。再開には新しい編集許可が必要です。証明書自体の失効は対象外です。",
+      "links": "[CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py)"
+    },
+    "es": {
+      "name": "Suspender y reanudar el acceso",
+      "purpose": "Bloquea temporalmente el envío y la confirmación sin perder rangos recibidos.",
+      "status": "Ejemplo local de Windows. La suspensión persiste en SQLite tras reiniciar. Al reanudar se necesita un permiso nuevo. La revocación del certificado es independiente.",
+      "links": "[CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py)"
+    },
+    "zh": {
+      "name": "暂停和恢复参与者权限",
+      "purpose": "暂时禁止参与者传输和提交，同时保留已接收分段。",
+      "status": "Windows 本机示例。SQLite 保存暂停状态，重启后仍有效。恢复后须获取新许可。证书吊销另行管理。",
+      "links": "[CLI](../../examples/sdk/network/README.md#status) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_session_status.py)"
+    }
   }
 }

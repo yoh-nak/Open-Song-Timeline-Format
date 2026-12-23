@@ -1,8 +1,9 @@
+import { readCatalogReply } from "./catalog-reply.mjs";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import {
-  encodeDraftToolProposalRequest, parseDraftToolDescription, parseDraftToolParameterCatalog,
+  encodeDraftToolProposalRequest, parseDraftToolDescription,
 } from "../../../sdk/typescript/dist/index.js";
 
 const MAX_DESCRIPTOR_BYTES = 128 * 1024;
@@ -21,9 +22,10 @@ async function exchange(method, arguments_ = {}) {
   return JSON.parse(reply.value);
 }
 
-async function catalogFor(instanceId) {
+async function catalogFor(expected) {
+  const { instanceId } = expected;
   const { catalog } = await exchange("read-catalog", { instanceId });
-  return parseDraftToolParameterCatalog(Buffer.from(JSON.stringify(catalog)));
+  return readCatalogReply(Buffer.from(JSON.stringify(catalog)), expected);
 }
 
 function makeProposal(capability, catalog, parameter, after) {
@@ -55,8 +57,7 @@ try {
     ["vocal", "vst3"], ["bass", "clap"],
   ]);
   for (const { instanceId, plugin } of instances) {
-    const catalog = await catalogFor(instanceId);
-    assert.deepEqual(catalog.plugin, plugin);
+    const catalog = await catalogFor({ instanceId, plugin });
     const gain = catalog.parameters.filter((parameter) => parameter.type === "number"
       && parameter.semantic?.id === "gain.linearMultiplier" && parameter.unit === "percent"
       && parameter.access.read && parameter.access.write);
@@ -77,8 +78,7 @@ try {
     assert.deepEqual(await exchange("apply-change", { ...request, proposal: makeProposal(capability, catalog, parameter, 50) }), {
       status: "request-id-conflict",
     });
-    const changed = await catalogFor(instanceId);
-    assert.equal(changed.projectRevision, receipt.revision);
+    const changed = await catalogFor({ instanceId, plugin, projectId: catalog.projectId, projectRevision: receipt.revision });
     assert.equal(changed.parameters.find(({ id }) => id === parameter.id).value, 25);
     const undo = { instanceId, requestId: "undo-gain", projectRevision: receipt.revision };
     const undone = { status: "applied", revision: receipt.revision + 1, value: parameter.value };

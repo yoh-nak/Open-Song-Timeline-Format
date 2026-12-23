@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Notation / MusicXML](#xml-status) · [Piano staff and beam editing](#piano-staff) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead) · [Split a rest before the playing bar](#split-playhead)
+[Notation / MusicXML](#xml-status) · [Piano staff, beam and rest editing](#piano-staff) · [Score recognition](#recognition) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead) · [Split a rest before the playing bar](#split-playhead)
 
 Machine-assisted text.
 
@@ -17,16 +17,16 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, grouped rests, dotted and double-dotted ties, equal-length chords up to 8 pitches. No lyric extensions or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) |
+| Stable develop export, 1–8 aligned parts. Checks notes, voices and lyrics before saving. Experimental round trip. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) |
 
 <a id="piano-staff"></a>
-## Piano staff and beam editing
+## Piano staff, beam and rest editing
 
-Inspect actual measure ranges and beam actions by voice. Move notes and graces, preview hooks, split and rejoin beams.
+Move notes, inspect measures and beam actions, or preview and split a rest at a Source Tick. Keep other voices and beam cuts.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python example. Pickups, short endings, tuplets, cross-staff beams and OSTFP. No DAW or renderer. 338 cases · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) |
+| Python example. Rest gaps, pickup, short ending, cross-staff beams and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Split rest](../../examples/sdk/notation-melody/staff.md#split-rest) |
 
 <a id="recognition"></a>
 ## Score recognition
@@ -35,7 +35,7 @@ Extract a candidate Core score from a PDF or PNG.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows Python CLI, staff-grid 0.16. PDF and simulated scans. 6 clean and 12 corrected barline cases matched, 24 partial reviews blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#barline-review) |
+| Experimental · Windows Python CLI, staff-grid 0.17. PDF and simulated scans at five final-beat spacings. 30 clean and 60 corrected cases matched. 120 partial reviews and 12 damaged beats blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="delete"></a>
 ## Delete a phrase

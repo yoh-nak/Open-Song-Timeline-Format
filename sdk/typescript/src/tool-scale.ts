@@ -18,6 +18,38 @@ export interface DraftScalePlacement {
   readonly duration: number;
 }
 
+function overlapping(rows: unknown[], kind: string, startTick: number, endTick: number) {
+  const ids = new Set<string>();
+  return rows.filter((row): row is Record<string, unknown> & DraftScalePlacement => {
+    const placement = row as Partial<DraftScalePlacement> | null;
+    if (!placement || typeof placement.id !== "string" || !placement.id || ids.has(placement.id) ||
+        typeof placement.start !== "number" || !Number.isSafeInteger(placement.start) || placement.start < 0 ||
+        typeof placement.duration !== "number" || !Number.isSafeInteger(placement.duration) ||
+        placement.duration <= 0 || placement.duration > Number.MAX_SAFE_INTEGER - placement.start) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid or ambiguous ${kind} placement.`);
+    }
+    ids.add(placement.id);
+    return placement.start < endTick && startTick < placement.start + placement.duration;
+  });
+}
+
+function checkFreshScaleIds(root: unknown, additions: readonly DraftScaleAddition[]) {
+  // Reserve Core IDs and references without interpreting opaque extension payloads.
+  const proposed = new Set(additions.map(row => row.id));
+  const pending = [root];
+  while (pending.length) {
+    const value = pending.pop();
+    if (!value || typeof value !== "object") continue;
+    const row = value as Record<string, unknown>;
+    if (typeof row.id === "string" && proposed.has(row.id)) {
+      throw new SdkError("SDK.INVALID_STRUCTURE", "Scale ID already used in the Score.");
+    }
+    for (const [key, child] of Object.entries(row)) {
+      if (key !== "extensions" && child && typeof child === "object") pending.push(child);
+    }
+  }
+}
+
 export function readDraftScaleContext(source: Uint8Array, maxByteLength: number, startTick: number, endTick: number) {
   if (!Number.isSafeInteger(startTick) || !Number.isSafeInteger(endTick) || startTick < 0 || endTick <= startTick) {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a nonempty score tick range.");
@@ -32,22 +64,8 @@ export function readDraftScaleContext(source: Uint8Array, maxByteLength: number,
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0, 6.0.0-draft.1 or 6.0.0.");
   }
   const { ppq } = inspectCoreVersion(original, value, version);
-  const overlapping = (rows: unknown[], kind: string) => {
-    const ids = new Set<string>();
-    return rows.filter((row): row is Record<string, unknown> & DraftScalePlacement => {
-      const placement = row as Partial<DraftScalePlacement> | null;
-      if (!placement || typeof placement.id !== "string" || !placement.id || ids.has(placement.id) ||
-          typeof placement.start !== "number" || !Number.isSafeInteger(placement.start) || placement.start < 0 ||
-          typeof placement.duration !== "number" || !Number.isSafeInteger(placement.duration) ||
-          placement.duration <= 0 || placement.duration > Number.MAX_SAFE_INTEGER - placement.start) {
-        throw new SdkError("SDK.INVALID_STRUCTURE", `Invalid or ambiguous ${kind} placement.`);
-      }
-      ids.add(placement.id);
-      return placement.start < endTick && startTick < placement.start + placement.duration;
-    });
-  };
-  return { original, ppq, startTick, endTick, chords: overlapping(value!.harmony.chords, "Chord"),
-    scales: overlapping(value!.harmony.scales, "Scale") };
+  return { original, ppq, startTick, endTick, chords: overlapping(value!.harmony.chords, "Chord", startTick, endTick),
+    scales: overlapping(value!.harmony.scales, "Scale", startTick, endTick) };
 }
 
 /** Encode only the public revision 1 request fields for IScaleProposal. */
@@ -71,7 +89,7 @@ export async function writeDraftCoreScaleAdditions(
     throw new SdkError("SDK.STALE_ARTIFACT", "Core bytes changed since the Scale selection.");
   }
   const bytes = original.copyBytes();
-  const value = parseJson(bytes) as { version?: unknown; harmony?: { scales?: DraftScalePlacement[] } } | null;
+  const value = parseJson(bytes) as { version?: unknown; harmony?: { chords: unknown[]; scales?: DraftScalePlacement[] } } | null;
   const version = value?.version;
   if (version !== "5.4.0" && version !== "6.0.0-draft.1" && version !== "6.0.0") {
     throw new SdkError("SDK.UNSUPPORTED_FORMAT", "Expected OSTF Core 5.4.0, 6.0.0-draft.1 or 6.0.0.");
@@ -82,6 +100,8 @@ export async function writeDraftCoreScaleAdditions(
     throw new SdkError("SDK.INVALID_STRUCTURE", "Expected existing Scale placements.");
   }
   const additions = checkScalePlacements(parseDraftScaleAdditions(request, startTick, endTick), existing);
+  overlapping(value!.harmony!.chords, "Chord", startTick, endTick);
+  checkFreshScaleIds(value, additions);
   const output = appendValidatedArrayMembers(bytes, ["harmony", "scales"], additions, maxByteLength);
   return Object.freeze({ original, output, inspection: inspectCoreVersion(output, parseJson(output.copyBytes()), version) });
 }

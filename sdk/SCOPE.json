@@ -4,6 +4,36 @@
   "isNativeImplementationProfile": false,
   "sdkVersion": "1.1.27",
   "pythonPackageVersion": "1.1.27",
+  "nativeAudioRegionEditing": {
+    "status": "stable",
+    "apis": ["stageOstfpNativeAudioRegionCrop", "stageOstfpNativeAudioRegionMove", "stage_ostfp_native_audio_region_crop", "stage_ostfp_native_audio_region_move"],
+    "scope": "OSTFP 2.0.0 with a bound, device-free native PCM WAV Region and supported companion documents. The crop preserves the timeline placement. The move preserves the source crop. Both preserve the WAV.",
+    "verification": "../tools/check_production_wave_binding.py",
+    "hostResponsibilities": "Review and commit against the current revision, own Undo, drive waveform UI and playback."
+  },
+  "coreTempoMeterMap": {
+    "status": "stable",
+    "pythonApi": "ostf_sdk.core.read_core_tempo_meter_map",
+    "scope": "Read authored Source Tick tempo and meter maps in Core 5.4.0 and 6.0.0. Preserve decimal BPM ratios, beat groups and optional timeline metadata.",
+    "verification": "../examples/sdk/check_core_tempo_meter_map.py",
+    "separateOperations": "Conversion, editing, expanded playback and device synchronization."
+  },
+  "transportFrameControl": {
+    "status": "stable",
+    "pythonApi": "ostf_sdk.core.plan_transport_block",
+    "scope": "Plan deterministic spans, trailing silence and next cursor for playback, stop, seek and half-open loops on an integer playback-frame clock.",
+    "verification": "../examples/sdk/check_transport_block.py",
+    "hostResponsibilities": "Device clock, media rendering, note or DSP restoration, threaded execution and external DAW transport."
+  },
+  "headlessCoreMidiValueStaging": {
+    "maturity": "preview",
+    "python": "ostf_sdk.core.stage_core_midi_event_values",
+    "claim": "core-midi-value-staging",
+    "format": "Standalone Core 6.0.0",
+    "scope": "One clip and reviewed Source Tick selection. Change existing CC, program, bend and pressure value tokens while preserving other bytes.",
+    "evidence": "../examples/sdk/tools-editing/check_headless_midi_edit.py",
+    "hostResponsibilities": "Own revision, commit and Undo. Tool transport and OSTFP edit adoption require separate contracts."
+  },
   "sdkInterimRelease": {
     "notes": "docs/releases/SDK-1.1.27.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
@@ -99,8 +129,96 @@
       "coreAndDspExtensions": "Additional Core edits, window readers and DSP graphs remain available with their documented experimental or verified bounds. Review their operation-specific evidence before adding them to the stability proposal.",
       "portableDspCAbi": "Track independently by ABI revision, operating system and library build. Confirm the installed 1.0 candidate and the published ABI replay.",
       "nativeFormatReaders": "Bounded OSTFP reading is stable under nativeOstfpStableReading for C++ and Rust source consumers and under packageCStableReading for Package C ABI 1.",
-      "toolsAndPlugins": "Except for selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
+      "toolsAndPlugins": "Except for scaleAdditions, selectedNoteSplit, selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
+  },
+  "savedDeviceAutomationPoints": {
+    "status": "stable-scope",
+    "revision": 1,
+    "typescript": [
+      "insertOstfpDeviceAutomationPoint",
+      "replaceOstfpDeviceAutomationPoint",
+      "removeOstfpDeviceAutomationPoint"
+    ],
+    "python": [
+      "insert_ostfp_device_automation_point",
+      "replace_ostfp_device_automation_point",
+      "remove_ostfp_device_automation_point"
+    ],
+    "target": "saved-device-automation-point",
+    "compatibility": "SDK 1.x retains signatures, return types and diagnostics. One supported OSTFP Production Session companion, numeric step device lane, nonnegative safe integer Source Tick and normalized values in [0,1]. A single edit returns candidate bytes bound to the original ZIP identity. Removal retains at least one point.",
+    "exclusions": "Linear curves, opaque dependencies, native host persistence and independent DAW guarantees. The reference host owns confirmation, SQLite, notifications and Undo.",
+    "evidence": "python tools/check_selected_velocity.py --operation points"
+  },
+  "parameterCatalogRead": {
+    "status": "stable-scope",
+    "revision": 1,
+    "typescript": "ostf-sdk-development/plugin#parseDraftToolParameterCatalog",
+    "python": "ostf_sdk.plugin.parse_draft_tool_parameter_catalog",
+    "compatibility": "SDK 1.x retains signatures, typed fields, SDK diagnostics and the 65536-byte UTF-8 limit. One authorized instance per catalog. Read access requires a value and its absence forbids one. The caller checks discovery identity and current revisions.",
+    "exclusions": "Native discovery, grant issuance, sound equivalence, writes, automation and DAW integration.",
+    "evidence": "python tools/check_selected_velocity.py --operation catalog"
+  },
+  "projectSyncNotifications": {
+    "status": "stable-scope",
+    "typescript": "ostf-sdk-development/tools",
+    "python": "ostf_sdk.tools",
+    "classes": [
+      "ProjectSyncHost",
+      "ProjectSyncClient",
+      "ProjectSyncSnapshot"
+    ],
+    "compatibility": "SDK 1.x retains signatures and diagnostics for serialized in-process subscription, committed publication, polling and refresh. One unique instance ID per opening. Positive safe integer revisions start at 1. A poll may coalesce commits. Only the latest authorized complete view is available.",
+    "exclusions": "Transport, concurrent threads, durable delivery, host grant policy, storage, native bindings and external DAWs.",
+    "evidence": "python tools/check_selected_velocity.py --operation sync"
+  },
+  "scaleAdditions": {
+    "status": "stable-scope",
+    "operation": "edit-scale",
+    "revision": 1,
+    "target": "harmony-range",
+    "typescript": [
+      "readDraftScaleContext",
+      "encodeDraftScaleContext",
+      "parseDraftScaleAdditions",
+      "stageDraftScaleAdditions",
+      "writeDraftCoreScaleAdditions",
+      "writeOstfpScaleAdditions"
+    ],
+    "python": [
+      "read_draft_scale_context",
+      "encode_draft_scale_context",
+      "parse_draft_scale_additions",
+      "stage_draft_scale_additions",
+      "write_draft_core_scale_additions",
+      "write_ostfp_scale_additions"
+    ],
+    "inputs": "Supported 5.4.0 and 6.0.0 Core and score-only OSTFP. One nonempty half-open Score Tick range. At most 65536 UTF-8 bytes each for encoded context and proposal.",
+    "compatibility": "SDK 1.x retains root names, signatures, return types and diagnostics. Read intersecting placements in saved order. Stage checks revision, Scale IDs and overlaps. Writers check source identity, chord placement and fresh IDs against Score id fields outside extensions. Append in proposal order without rewriting existing score tokens.",
+    "excludes": "Replacement, deletion, key changes, externally bound dependencies, DAW storage and transport.",
+    "check": "tools/check_selected_velocity.py --operation scale"
+  },
+  "selectedNoteSplit": {
+    "status": "stable-scope",
+    "operation": "split-notes",
+    "revision": 1,
+    "target": "note-selection",
+    "typescript": [
+      "parseDraftNoteSplits",
+      "stageDraftNoteSplits",
+      "writeDraftCoreNoteSplits",
+      "writeOstfpNoteSplits"
+    ],
+    "python": [
+      "parse_draft_note_splits",
+      "stage_draft_note_splits",
+      "write_draft_core_note_splits",
+      "write_ostfp_note_splits"
+    ],
+    "inputs": "Supported 5.4.0 and 6.0.0 Core and score-only OSTFP. Direct notes in one Clip, unique selected IDs, half-open Score Tick intervals and at most 65536 proposal bytes.",
+    "compatibility": "SDK 1.x retains package root names, signatures, results and diagnostic categories. Keep pitch and enabled state. First stroke retains the original ID, remaining strokes receive fresh host IDs in proposal order. Keep gaps, unchanged note bytes and all-or-nothing candidate validation.",
+    "excludes": "Unsupported references, take and comp resolution, stochastic playback, transport, native ABI, host persistence and external DAW guarantees.",
+    "check": "tools/check_selected_velocity.py --operation split"
   },
   "selectedNoteVelocity": {
     "status": "stable-scope",
@@ -241,13 +359,15 @@
       }
     },
     "export": {
-      "status": "scoped",
+      "status": "stable",
       "distribution": "develop only, Python CLI",
+      "baseline": "examples/sdk/musicxml-playback/export-baseline.json",
+      "preSaveCheck": "Reopen the exact candidate and compare each part, voice, note gate, written event, tie, tuplet, lyric binding and timeline. Reject mismatch before creating a file. Both the candidate and reconstructed Core must fit 1 MiB.",
       "command": "ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml",
       "input": "Core 6.0.0 SDK melody or piano profile, 1-8 aligned parts, 1-2 staves and 1-2 voices per part, 480 PPQ, 1-64 measures, up to 1 MiB",
       "output": "UTF-8 MusicXML 4.0 score-partwise",
       "compatibility": "Preserve command, version 1 report fields, no-overwrite behavior, pitches, gates, voices, supported notation, initial tempo and meters. Reject unrepresented score content.",
-      "verification": "sdk/python/tests/test_musicxml_export.py",
+      "verification": "sdk/python/tests/test_musicxml_export.py and examples/sdk/musicxml-playback/check_export_cli.py on Windows x64, installed development wheel, 7 pinned outputs",
       "guide": "examples/sdk/musicxml-playback/export.md"
     },
     "unsupported": ["general MusicXML conversion", "compressed MXL", "full notation round trip"],

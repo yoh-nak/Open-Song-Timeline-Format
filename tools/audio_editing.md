@@ -576,3 +576,32 @@ Windows x64 · Python 3.12.14 · Node 24.19.0 · VocalSet 4/4 · select 0 = undo
 - EN　A host would accept device or LLM requests for edits or variants as shared proposals. It would check capabilities, source identity, history digest, frame range and cents before previewing via Portable DSP. Apply requires separate host approval. EXT tracks devices. Neither route is implemented.
 - ES　El anfitrión recibiría propuestas de edición o variantes de dispositivos o LLM. Antes de la escucha con Portable DSP comprobaría capacidades, fuente, resumen del historial, intervalo de cuadros y cents. Aplicar requeriría aprobación aparte. EXT indica dispositivos. Ambas vías están pendientes.
 - ZH　宿主计划以统一提案接收外设或 LLM 的编辑或变体请求，核验能力、原音标识、历史摘要、帧区间及音分偏移后，通过 Portable DSP 生成试听版本。应用须由宿主另行批准。EXT 仅指外设。两条路径均未实现。
+
+<a id="natural-breaks"></a>
+
+### Natural breaks · Experimental
+
+[Regression test](test_pitch_phrases.py) · [VocalSet sources and credits](../sdk/portable-dsp/examples/c-api/pitch_listen.json)
+
+```sh
+python -B tools/test_pitch_phrases.py artifacts/pitch-listen-v1
+```
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · mono PCM16 · 44100 Hz · pitch-history/1
+
+| Take | Source frames [start, end) | Shift (cent) | Measured errors (cent) |
+|---|---|---:|---|
+| f1 | 273420–302676 | −200 | +2.425, −0.758, −1.205 |
+| f1 | 338556–361620 | +200 | +0.510, −0.021, −0.321 |
+| m2 | 79380–90972 | −200 | −1.200, +0.029, −0.468 |
+| m2 | 142860–167580 | +200 | −0.036, +0.087, −0.444 |
+
+| Take | Unedited frames between targets | Short voiced island kept dry |
+|---|---:|---|
+| f1 | 35880 | — |
+| m2 | 51888 | [138444, 140652) |
+
+- JA　2秒の単音解析で検出した8832フレーム以上の有声区間を順に編集。各区間中央の連続3窓（各2208フレーム）で共通解析による移調誤差の絶対値の中央値を10 cent未満とする回帰試験です。未検出区間と編集範囲外は直前の版と一致し、境界の隣接サンプル差の変化、遅延、追加フレームはいずれも0。初回編集のWAVと編集記録を完全復元しました。境界図の処理は同じです。試聴・実DAWは未検証です。
+- EN　Edit the two voiced spans of at least 8832 frames in each two-second mono analysis in sequence. Require median absolute shift error below 10 cents over three adjacent 2208-frame central windows using the shared estimator. Undetected gaps and all samples outside each edit matched the preceding version. Boundary step changes, delay and added frames were zero. Restoring the first edit reproduced WAV and edit bytes. Same boundary processing as illustrated. No listening or DAW test.
+- ES　Se editaron en orden dos tramos sonoros de al menos 8832 cuadros por análisis mono de dos segundos. El estimador común exige un error absoluto mediano inferior a 10 cents en tres ventanas centrales contiguas de 2208 cuadros. Pausas sin detección y exterior intactos. Sin cambio del salto de borde, latencia ni cuadros añadidos. WAV y registro de la primera edición idénticos al restaurar. Sin escucha ni DAW.
+- ZH　每段两秒单声道分析依次编辑两个至少 8832 帧的有声区间。用共用分析器测量中央三个连续的 2208 帧窗口，移调绝对误差中位数须低于 10 音分。未检出区间及编辑范围外与前一版一致。边界相邻采样差的变化、延迟和新增帧均为零。恢复第一版后 WAV 和编辑记录逐字节一致。未试听或验证实际 DAW。

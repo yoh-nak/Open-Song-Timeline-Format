@@ -8,10 +8,11 @@ import re
 import sqlite3
 import ssl
 import sys
+from time import monotonic
 
 from ostf_sdk import (EfficientCommitHost, SdkError, inspect_bound_inventory,
                       inspect_efficient_proposal, make_efficient_proposal)
-from delivery import DeliveryUnknown, Rejected, ReviewClient
+from delivery import DeliveryUnknown, Rejected, ReviewClient, checked_outcome, checked_pending
 from host import MAX_STATE, serve
 from transfer import LIMITS, MAX_BODY, Transfer, inventory
 from transport import endpoint
@@ -65,11 +66,91 @@ def export(database, output):
         db.close()
 
 
+def set_access(database, actor, enabled):
+    """Only a local administrator with write access to the review database can change this."""
+    db = sqlite3.connect(database.resolve().as_uri() + "?mode=rw", uri=True)
+    try:
+        with db:
+            db.execute("UPDATE review_access SET enabled=?, generation=generation+1 "
+                       "WHERE actor=? AND enabled != ?", (enabled, actor, enabled))
+            row = db.execute("SELECT enabled, generation FROM review_access WHERE actor=?", (actor,)).fetchone()
+            if row is None:
+                raise ValueError("Unknown participant")
+            return {"actor": actor, "enabled": bool(row[0]), "generation": row[1]}
+    finally:
+        db.close()
+
+
+def describe_status(row, actor, stage):
+    """Check the response against the local approved offer, before reporting progress."""
+    p = stage.proposal
+    tx, digest = p.transaction_id, p.proposal_identity.sha256
+    project = p.base_inventory.project_id
+    if (row.get("actor") != actor or row.get("project") != project
+            or row.get("envelope") != sha256(p.original.copy_bytes()).hexdigest()
+            or not isinstance(row.get("instance"), str) or not re.fullmatch("[a-f0-9]{32}", row["instance"])
+            or type(row.get("generation")) is not int or row["generation"] < 1
+            or not isinstance(row.get("receipt"), dict) or "progress" not in row):
+        raise Rejected("Inconsistent session identity")
+    phase = checked_outcome(row["receipt"], tx, digest, p.result_inventory)
+    lengths = [item["payload"]["byteLength"] for item in stage.requests]
+    progress = row["progress"]
+    if phase != "unknown":
+        if progress is not None:
+            raise Rejected("Terminal receipt with pending data")
+        pending = [] if phase == "applied" else None
+    elif progress is None:
+        pending = list(range(len(lengths)))
+        phase = "not-started"
+    elif isinstance(progress, dict):
+        pending = checked_pending(progress, len(lengths))
+        phase = "transferring" if pending else "ready"
+    else:
+        raise Rejected("Invalid progress")
+    return dict(actor=actor, project=project, transaction=tx, proposal=digest,
+                instance=row["instance"], generation=row["generation"], phase=phase,
+                outcome=row["receipt"]["outcome"], totalRanges=len(lengths), totalBytes=sum(lengths),
+                pending=pending, remainingBytes=None if pending is None else sum(lengths[i] for i in pending))
+
+
+def diagnose(args, tls, base, offer, approval, summary):
+    stage = Transfer(base, approval, offer)
+    route = f"/review/{summary['project']}/{args.actor}/{approval['tx']}/{approval['digest']}/status"
+    result = {"address": args.address, "port": args.port}
+    try:
+        client = ReviewClient(args.port, None, tls, address=args.address)
+    except (OSError, ValueError):
+        return dict(result, error="local-credentials")
+    start = monotonic()
+    try:
+        row = client.exchange(route)
+        if row is None:
+            code = {ConnectionRefusedError: "connection-refused", TimeoutError: "timeout"}.get(
+                client.last_error, "no-verified-response")
+            return dict(result, error=code)
+        elapsed = round((monotonic() - start) * 1000, 2)
+        return dict(result, tls=client.tls_version, elapsedMs=elapsed,
+                    **describe_status(row, args.actor, stage))
+    except ssl.SSLCertVerificationError:
+        return dict(result, error="server-certificate")
+    except ssl.SSLError:
+        return dict(result, error="tls-handshake")
+    except Rejected as exc:
+        code = {"HTTP 403": "access-denied", "HTTP 404": "review-mismatch"}.get(str(exc), "invalid-response")
+        return dict(result, error=code)
+    except OSError:
+        return dict(result, error="connection-failed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("prepare", "inspect", "serve", "send", "export"):
+    for name in ("prepare", "inspect", "serve", "send", "status", "suspend", "resume", "export"):
         cmd = commands.add_parser(name)
+        if name in ("suspend", "resume"):
+            cmd.add_argument("--db", type=Path, required=True)
+            cmd.add_argument("--actor", required=True)
+            continue
         if name != "export":
             cmd.add_argument("--base", type=Path, required=True)
         if name in ("prepare", "send"):
@@ -78,11 +159,11 @@ def main():
             cmd.add_argument("--intent", type=Path, required=True)
         if name in ("prepare", "export"):
             cmd.add_argument("--out", type=Path, required=True)
-        if name in ("inspect", "send", "serve"):
+        if name in ("inspect", "send", "serve", "status"):
             cmd.add_argument("--offer", type=Path, required=True)
         if name in ("serve", "export"):
             cmd.add_argument("--db", type=Path, required=True)
-        if name in ("serve", "send"):
+        if name in ("serve", "send", "status"):
             cmd.add_argument("--actor", required=True)
             cmd.add_argument("--address", default="127.0.0.1")
             cmd.add_argument("--port", type=int, default=8443)
@@ -92,6 +173,8 @@ def main():
             cmd.add_argument("--participant-cert", type=Path, required=True)
             cmd.add_argument("--approve-sha256", required=True)
     args = parser.parse_args()
+    if args.command in ("suspend", "resume"):
+        return set_access(args.db, args.actor, args.command == "resume")
     if args.command == "export":
         return export(args.db, args.out)
     base = read(args.base)
@@ -115,9 +198,11 @@ def main():
             raise ValueError("Unsupported review route")
     tls = dict(ca=args.ca, cert=args.cert, key=args.key)
     endpoint(args.address, args.port, secure=True)
-    if args.command == "send":
+    if args.command in ("send", "status"):
         if not args.port:
             raise ValueError("Specify the listening port")
+        if args.command == "status":
+            return diagnose(args, tls, base, offer, approval, summary)
         client = ReviewClient(args.port, None, tls, address=args.address, timeout=20)
         return client.deliver(args.actor, base, proposal, read(args.result))
     if summary["offer_sha256"] != args.approve_sha256:
@@ -133,6 +218,8 @@ if __name__ == "__main__":
         result = main()
         if result is not None:
             print(json.dumps(result))
+            if "error" in result:
+                sys.exit(3)
             if result.get("outcome") == "not-applied":
                 sys.exit(2)
     except DeliveryUnknown as exc:

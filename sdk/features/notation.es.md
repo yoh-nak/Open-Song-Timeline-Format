@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Notación y MusicXML](#xml-status) · [Pentagramas y barras de piano](#piano-staff) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
+[Notación y MusicXML](#xml-status) · [Pentagramas, barras y silencios de piano](#piano-staff) · [Reconocimiento de partituras](#recognition) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
 
 Texto con asistencia automática.
 
@@ -17,16 +17,16 @@ Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es) |
+| Exportación estable en desarrollo, 1–8 partes. Comprueba notas, voces y letra al guardar. Ida y vuelta experimental. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es) |
 
 <a id="piano-staff"></a>
-## Pentagramas y barras de piano
+## Pentagramas, barras y silencios de piano
 
-Consulte los límites reales de cada compás y las acciones por voz. Mueva notas y adornos, separe o una barras.
+Mueva notas, consulte compases y barras, o divida un silencio en un tick de origen sin alterar otras voces ni cortes.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Python. Anacrusa, cierre abreviado, grupos irregulares, barras entre pentagramas y OSTFP. Sin DAW ni renderizado. 338 casos · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py) |
+| Ejemplo Python. Silencios, anacrusa, cierre corto, barras y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Dividir un silencio](../../examples/sdk/notation-melody/staff.md#split-rest) |
 
 <a id="recognition"></a>
 ## Reconocimiento de partituras
@@ -35,7 +35,7 @@ Extrae una partitura Core candidata de un PDF o PNG.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · Python en Windows, staff-grid 0.16. PDF y escaneos simulados. Coincidieron 6 casos limpios y 12 corregidos a ambos lados de la barra. Se bloquearon 24 revisiones parciales. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#barline-review) |
+| Experimental · Python en Windows, staff-grid 0.17. PDF y escaneos simulados con cinco separaciones en el último pulso. Coincidieron 30 casos limpios y 60 corregidos. Se bloquearon 120 revisiones parciales y 12 pulsos dañados. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="delete"></a>
 ## Borrar una frase

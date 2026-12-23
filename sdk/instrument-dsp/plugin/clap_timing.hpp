@@ -10,9 +10,31 @@ static bool cpu_ticks(uint64_t &ticks) {
     return true;
 }
 
-static int measure_blocks(const clap_plugin_t *p,clap_process_t &b,Queue &q,unsigned width) {
+// One high-resolution timer per series. Keep all waits outside process().
+struct PlaybackTimer {
+    HANDLE timer=nullptr;
+    ~PlaybackTimer() { if (timer) CloseHandle(timer); }
+    bool wait_until(LONGLONG target,LONGLONG frequency) const {
+        for (;;) {
+            LARGE_INTEGER now,due;
+            if (!QueryPerformanceCounter(&now)) return false;
+            if (now.QuadPart>=target) return true;
+            due.QuadPart=-std::max<LONGLONG>(1,(target-now.QuadPart)*10000000/frequency);
+            if (!SetWaitableTimer(timer,&due,0,nullptr,nullptr,FALSE) ||
+                WaitForSingleObject(timer,INFINITE)!=WAIT_OBJECT_0) return false;
+        }
+    }
+};
+
+static int measure_blocks(const clap_plugin_t *p,clap_process_t &b,Queue &q,unsigned width,bool paced) {
     constexpr unsigned count=4096;
-    struct Sample { double us; ULONG64 cycles; };
+    struct Sample { double us; ULONG64 cycles; double delay,finish; };
+    PlaybackTimer clock;
+    if (paced) {
+        clock.timer=CreateWaitableTimerExW(nullptr,nullptr,CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                           TIMER_MODIFY_STATE|SYNCHRONIZE);
+        CHECK(clock.timer);
+    }
     std::vector<Sample> samples(count);
     LARGE_INTEGER hz,first{},last;
     uint64_t cpu0=0,cpu1;
@@ -40,6 +62,9 @@ static int measure_blocks(const clap_plugin_t *p,clap_process_t &b,Queue &q,unsi
             continue;
         }
         if (j==64) CHECK(cpu_ticks(cpu0) && QueryPerformanceCounter(&first));
+        // Round each absolute offset up to a counter tick. Never rebase after a miss.
+        const auto offset=(LONGLONG(j-64)*width*hz.QuadPart+47999)/48000;
+        if (paced) CHECK(clock.wait_until(first.QuadPart+offset,hz.QuadPart));
         LARGE_INTEGER start,end;
         ULONG64 before,after;
         CHECK(QueryThreadCycleTime(GetCurrentThread(),&before));
@@ -48,16 +73,25 @@ static int measure_blocks(const clap_plugin_t *p,clap_process_t &b,Queue &q,unsi
         CHECK(QueryPerformanceCounter(&end));
         CHECK(QueryThreadCycleTime(GetCurrentThread(),&after) && after>=before);
         CHECK(result==CLAP_PROCESS_CONTINUE);
-        samples[j-64]={(end.QuadPart-start.QuadPart)*1e6/hz.QuadPart,after-before};
+        const double us=(end.QuadPart-start.QuadPart)*1e6/hz.QuadPart;
+        const double delay=paced ? ((start.QuadPart-first.QuadPart)*48000-
+            LONGLONG(j-64)*width*hz.QuadPart)*1e6/(48000.*hz.QuadPart) : 0.;
+        samples[j-64]={us,after-before,delay,delay+us};
     }
     CHECK(QueryPerformanceCounter(&last) && cpu_ticks(cpu1));
     double elapsed=(last.QuadPart-first.QuadPart)*1e3/hz.QuadPart;
     double cpu=(cpu1-cpu0)/10000.;
-    std::ofstream out("timing-"+std::to_string(width)+".csv");
-    out<<"block,wall_us,thread_cycles\n"<<std::setprecision(17);
-    unsigned late=0;
+    std::ofstream out((paced ? "paced-" : "timing-")+std::to_string(width)+".csv");
+    out<<"block,wall_us,thread_cycles";
+    if (paced) out<<",start_delay_us,finish_us";
+    out<<"\n"<<std::setprecision(17);
+    unsigned late=0,missed=0,expired=0;
     for (unsigned j=0;j<count;++j) {
-        out<<j<<','<<samples[j].us<<','<<samples[j].cycles<<'\n';
+        out<<j<<','<<samples[j].us<<','<<samples[j].cycles;
+        if (paced) out<<','<<samples[j].delay<<','<<samples[j].finish;
+        out<<'\n';
+        missed+=samples[j].finish>width*1e6/48000.;
+        expired+=samples[j].delay>=width*1e6/48000.;
         late+=samples[j].us>width*1e6/48000.;
     }
     out.close();
@@ -70,8 +104,13 @@ static int measure_blocks(const clap_plugin_t *p,clap_process_t &b,Queue &q,unsi
     std::cout<<std::fixed<<std::setprecision(3)<<width<<" frames";
     report("wall_us",[](Sample x){return x.us;});
     report("cycles",[](Sample x){return x.cycles;});
+    if (paced) {
+        report("start_delay_us",[](Sample x){return x.delay;});
+        report("finish_us",[](Sample x){return x.finish;});
+        std::cout<<" missed "<<missed<<" expired_at_start "<<expired;
+    }
     // Coarse thread accounting can produce a negative residual. Keep it signed.
     std::cout<<" late "<<late<<"/"<<count<<" total_ms "<<elapsed<<" cpu_ms "<<cpu
-             <<" residual_ms "<<elapsed-cpu<<"\n";
+             <<(paced ? " residual_including_timer_ms " : " residual_ms ")<<elapsed-cpu<<"\n";
     return 0;
 }

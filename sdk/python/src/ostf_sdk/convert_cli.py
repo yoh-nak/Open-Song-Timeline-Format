@@ -15,7 +15,7 @@ from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidat
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
                inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, replace_candidate_package_title_and_reissue_evidence, set_candidate_score_subtitle,
                validate_baseline_audio_render_projections, verify_candidate_audio_render_migration)
-from ._musicxml_export import _export_musicxml
+from ._musicxml_checked import checked_export
 from ._musicxml_import import _import_musicxml
 from ._cli_input import _LIMITS, _read_bounded
 from ._lite import LiteCollapseError, LiteConversionLocations, convert_ostfp_to_lite
@@ -227,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     operation, source = args[:2]
     try:
         if musicxml:
-            convert_xml = _import_musicxml if operation == "import-musicxml" else _export_musicxml
+            convert_xml = _import_musicxml if operation == "import-musicxml" else checked_export
             payload, report = convert_xml(_read_bounded(Path(source), 1024 * 1024))
             _write_new(Path(args[2]), payload)
             print(json.dumps(report))

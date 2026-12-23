@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ByteSequence, ProjectSyncClient, ProjectSyncHost, inspectEditionOstfp } from "../../../sdk/typescript/dist/index.js";
+import { sdkModule } from "./reference-sdk.mjs";
+const { ByteSequence, ProjectSyncClient, ProjectSyncHost, inspectEditionOstfp } = await import(sdkModule("index.js"));
 import { readStoredDeviceGains } from "./native-parameter-views.mjs";
 
 const fixture = JSON.parse(await readFile(process.argv[2], "utf8"));

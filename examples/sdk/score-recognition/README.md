@@ -235,7 +235,22 @@ Staff-grid 0.13 · Windows Python CLI · electronic PDF, simulated scan PDF and 
 
 **简体中文** · 蓝框标出小节，红框分别标出小节线两侧待复核的声部。修正其中一小节后，另一小节仍需复核。前一小节的升 F 在下一小节还原为 F。
 
-Run [the test](check_barline.py) with `python -B check_barline.py` and regenerate the measured boxes with [the renderer](check_conflicts.py) using `python -B check_conflicts.py --barline`. Windows CLI, staff-grid 0.16, review 0.5. The CC0 two-bar grid uses 2.2 staff spaces between the last beat’s symbols and 3.2 on the following beat. Electronic PDF and simulated scan PDF/PNG gave 6 clean inputs and 12 matching corrected candidates. All 24 one-sided reviews were blocked. Arbitrary spacing, polyphonic separation, physical scanners and DAWs remain unverified.
+Run [the test](check_barline.py) with `python -B check_barline.py` and regenerate the measured boxes with [the renderer](check_conflicts.py) using `python -B check_conflicts.py --barline`. Windows CLI, staff-grid 0.17, review 0.5. The figure shows the unchanged 2.2-space reference. Electronic PDF, simulated scan PDF and PNG on the CC0 two-bar grid produced the same Core bytes for each written order.
+
+| Last beat spacing in staff spaces | Clean | Corrected | Partial reviews blocked | Missing stem or flag blocked |
+| --- | ---: | ---: | ---: | ---: |
+| 2.0 and 2.4 | 12 | 24 | 48 | 12 |
+| 2.1, 2.2 and 2.3 | 18 | 36 | 72 | untested |
+
+**日本語**　休符が先のときは、後半の符頭と符幹を探してから符尾を確認します。間隔を変えてもE5の発音は1680 tickのままです。最も狭い例と広い例では、符幹または符尾を消しても次の小節の先頭を読み取れました。
+
+**English** · For a rest followed by E5, the reader locates the head and stem before checking the flag. Spacing changes leave the attack at tick 1680. At both extremes removing the stem or flag blocks only the last beat. The next beat stays at 3.2 staff spaces.
+
+**Español** · Cuando el silencio precede a mi5, se localizan la cabeza y la plica antes de comprobar el corchete. El inicio se mantiene en 1680 ticks. Si falta la plica o el corchete, solo queda pendiente el último pulso.
+
+**简体中文** · 休止符在前时，先定位 E5 的符头和符干，再检查符尾。改变间距后起音仍为第 1680 tick。缺少符干或符尾时，仅小节末拍待复核。
+
+Arbitrary spacing, polyphonic separation, physical scanners and DAWs remain unverified.
 
 #### Mixed eighth conflicts
 

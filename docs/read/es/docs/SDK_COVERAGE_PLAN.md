@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones.
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones. [Exportación estable en desarrollo con verificación previa al guardado.](../../../../examples/sdk/musicxml-playback/export.md#es)
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.es) · Intercambio experimental con SVP, VSQX, VPR, USTX y DAWproject. El ejemplo Python verificó 24 notas en tres pistas. Sin pruebas en editores.
 
@@ -30,6 +30,8 @@
 [separation-host/10](../../../../examples/sdk/separation-host/README.md#cancel) · Windows x64 rc.4, Python 3.12.14. Mezcla de 60 s en 88 bloques. Cancelar al inicio, durante o al final no dejó WAV. Reintentos API y CLI idénticos en 70 116 fotogramas.
 
 [separation-host/11](../../../../examples/sdk/separation-host/README.md#queue) · Windows x64 rc.4, Python 3.12.14. Un trabajador, 70 116 fotogramas idénticos. Se probaron cambios, cancelación en cola y en ejecución, conflictos y limpieza.
+
+[separation-host/12](../../../../examples/sdk/separation-host/README.md#status) · Windows x64 rc.4, Python 3.12.14. Siete estados en 60 s de audio repetido y tareas cortas. El recuento completo no publicó el WAV. Editar antes de confirmar lo invalidó.
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
@@ -1110,6 +1112,8 @@ El ejemplo audio-analysis compara cuatro métodos de selección de picos débile
 El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres distancias mínimas de los ataques de cuerda conservados.
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
+
+En el ejemplo sin conexión onset-noise-covariance/1, la corrección condicional elevó de 477 a 585 los casos dentro de 25 cents entre 648 ventanas sintéticas con dos grupos de semillas de ruido.
 
 En el ejemplo sin conexión onset-noise-shapes/1, 237 de 324 ventanas sintéticas quedaron dentro de 25 cents. El ruido de sumas adyacentes no mejoró. El acceso desde dispositivos y LLM está en planificación.
 

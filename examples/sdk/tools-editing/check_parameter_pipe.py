@@ -8,10 +8,11 @@ import sys
 from threading import Timer
 
 from check_native_parameter import open_native, require
+from catalog_reply import read_catalog_reply
 from immediate_parameter_replay import (
     IMMEDIATE_GAIN_CAPABILITIES, check_catalog_binding, make_typed_request, replay_immediate_gain,
 )
-from ostf_sdk import negotiate_draft_tool, parse_draft_tool_description, parse_draft_tool_parameter_catalog
+from ostf_sdk import negotiate_draft_tool, parse_draft_tool_description
 from parameter_pipe import GLOBAL_INVENTORY_METHOD, MAX_FRAME_BYTES, decode_parameter_json, serve_parameter_pipe
 from plugin_parameter_host import TARGET, TYPED_OPERATION, ReferenceParameterClient, ReferencePluginSession
 
@@ -37,16 +38,21 @@ def read_reply(stream):
 class PipeReplayClient:
     def __init__(self, call=exchange):
         self.call = call
+        self._plugins = {}
 
     def list_instances(self):
-        return self.call("list-instances")["instances"]
+        instances = self.call("list-instances")["instances"]
+        plugins = {item["instanceId"]: dict(item["plugin"]) for item in instances}
+        require(len(plugins) == len(instances), "duplicate discovered instance ID")
+        self._plugins = plugins
+        return instances
 
     def read_catalog(self, instance_id):
         catalog = self.call("read-catalog", instanceId=instance_id)["catalog"]
         if catalog is None:
             return None
         source = json.dumps(catalog, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        return parse_draft_tool_parameter_catalog(source)
+        return read_catalog_reply(source, instance_id, plugin=self._plugins.get(instance_id))
 
     def preview_change(self, instance_id, proposal):
         return self.call("preview-change", instanceId=instance_id, proposal=proposal.decode("utf-8"))

@@ -6203,6 +6203,9 @@ export async function writeOstfpNoteSplits(
   options: { readonly candidate?: boolean } = {},
 ): Promise<ByteSequence> {
   const bounds = copyOstfpEditLimits(limits);
+  if (!Array.isArray(selectedIds) || !Array.isArray(newNoteIds)) {
+    throw new SdkError("SDK.INVALID_ARGUMENT", "Expected Note ID arrays.");
+  }
   const selection = [...selectedIds];
   const request = copyDraftToolProposal(proposal);
   const additions = [...newNoteIds];

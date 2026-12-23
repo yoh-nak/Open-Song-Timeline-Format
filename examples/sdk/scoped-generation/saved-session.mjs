@@ -10,6 +10,9 @@ try {
   if (action === "save") {
     const {source,context,selections,records} = JSON.parse(readFileSync(0));
     result = await session.saveCandidates(Buffer.from(source,"base64"),context,selections,records);
+  } else if (action === "stage-part") {
+    const {id,raw} = JSON.parse(readFileSync(0));
+    result = await session.stagePart(...args,id,raw);
   } else if (action === "stage") {
     const {context,selections,records} = JSON.parse(readFileSync(0));
     result = await session.stage(args[0],args[1],context,selections,records);

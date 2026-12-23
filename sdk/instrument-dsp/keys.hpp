@@ -40,6 +40,15 @@ class Keys {
     }
     struct Partial {
         double phase{}, step{}, gain{}, decay{};
+        void advance(double increment) noexcept {
+            phase += increment;
+            if (phase >= tau) {
+                phase -= tau;
+                // Below two periods, fmod is exactly one subtraction.
+                if (phase >= tau)
+                    phase = phase < 2*tau ? phase-tau : std::fmod(phase,tau);
+            }
+        }
     };
     struct Voice {
         std::array<Partial, 6> tones{};
@@ -56,9 +65,9 @@ class Keys {
         std::uint8_t upper[2]{};
         bool guardUsed{};
 
+        static constexpr std::uint8_t ramp = 16;
         double overtoneGain(std::size_t index, double increment) noexcept {
             auto& left = index < 3 ? lower[index] : upper[index-3];
-            constexpr unsigned ramp = 16;
             if (increment >= tau*.48) {
                 left = ramp;
                 return 0;
@@ -73,6 +82,38 @@ class Keys {
             const double x = (ramp-left)/double(ramp);
             --left;
             return target*x*x*(3-2*x);
+        }
+        // The third partial and all higher ones are above the cutoff.
+        // Preserve their phase (direct mode), natural decay and re-entry.
+        double renderHigh(double ratio) noexcept {
+            auto& base = tones[0];
+            auto& second = tones[1];
+            const double step = base.step*ratio;
+            const double wave = base.gain >= 1e-12 && step < tau*.48 ? std::sin(base.phase) : 0;
+            double sample = wave*base.gain;
+            if (second.gain >= 1e-12) {
+                const double gain = overtoneGain(0, second.step*ratio);
+                if (gain) {
+#ifdef INSTRUMENT_KEYS_FAST_SINE
+                    const double harmonic = (2*std::cos(base.phase))*wave;
+#else
+                    const double harmonic = std::sin(second.phase);
+#endif
+                    sample += harmonic*second.gain*gain;
+                }
+            }
+            lower[1] = lower[2] = upper[0] = upper[1] = ramp;
+            base.advance(step);
+            base.gain *= base.decay;
+            for (std::size_t i=1; i<tones.size(); ++i) {
+                auto& t = tones[i];
+                if (t.gain < 1e-12) break;
+#ifndef INSTRUMENT_KEYS_FAST_SINE
+                t.advance(t.step*ratio);
+#endif
+                t.gain *= t.decay;
+            }
+            return sample;
         }
         detail::Envelope envelope;
         void release() noexcept {
@@ -335,54 +376,50 @@ public:
                 // crossing, keep checking until voice reuse so a re-entry
                 // ramp cannot be skipped by a second pitch change.
                 if (v.tones.back().step*voiceRatio > tau*.46) v.guardUsed = true;
+                if (v.tones[2].step*voiceRatio >= tau*.48) {
+                    sample = v.renderHigh(voiceRatio);
+                } else {
 #ifdef INSTRUMENT_KEYS_FAST_SINE
-                // All six partials start in phase and share the pitch trajectory.
-                // sin((k+1)x) = 2 cos(x) sin(kx) - sin((k-1)x).
-                auto& base = v.tones[0];
-                const double step = base.step*voiceRatio;
-                const double twiceCos = 2*std::cos(base.phase);
-                double previous = 0, wave = std::sin(base.phase);
-                for (auto& t : v.tones) {
-                    // Gains decrease with harmonic number. Keep decaying
-                    // muted harmonics so a downward bend can bring them back.
-                    if (t.gain < 1e-12) break;
-                    const double increment = t.step*voiceRatio;
-                    if (!v.guardUsed) sample += wave*t.gain;
-                    else if (&t == &base) {
-                        if (increment < tau*.48) sample += wave*t.gain;
-                    } else {
-                        const double gain = v.overtoneGain(&t - v.tones.data() - 1, increment);
-                        if (gain) sample += wave*t.gain*gain;
+                    // All six partials start in phase and share the pitch trajectory.
+                    // sin((k+1)x) = 2 cos(x) sin(kx) - sin((k-1)x).
+                    auto& base = v.tones[0];
+                    const double step = base.step*voiceRatio;
+                    const double twiceCos = 2*std::cos(base.phase);
+                    double previous = 0, wave = std::sin(base.phase);
+                    for (auto& t : v.tones) {
+                        // Gains decrease with harmonic number. Keep decaying
+                        // muted harmonics so a downward bend can bring them back.
+                        if (t.gain < 1e-12) break;
+                        const double increment = t.step*voiceRatio;
+                        if (!v.guardUsed) sample += wave*t.gain;
+                        else if (&t == &base) {
+                            if (increment < tau*.48) sample += wave*t.gain;
+                        } else {
+                            const double gain = v.overtoneGain(&t - v.tones.data() - 1, increment);
+                            if (gain) sample += wave*t.gain*gain;
+                        }
+                        t.gain *= t.decay;
+                        const double next = twiceCos*wave-previous;
+                        previous = wave;
+                        wave = next;
                     }
-                    t.gain *= t.decay;
-                    const double next = twiceCos*wave-previous;
-                    previous = wave;
-                    wave = next;
-                }
-                base.phase += step;
-                if (base.phase >= tau) {
-                    base.phase -= tau;
-                    if (base.phase >= tau) base.phase = std::fmod(base.phase,tau);
-                }
+                    base.advance(step);
 #else
-                for (auto& t : v.tones) {
-                    if (t.gain < 1e-12) continue;
-                    const double increment = t.step * voiceRatio;
-                    // Advance inaudible partials too, preserving phase on re-entry.
-                    if (!v.guardUsed) sample += std::sin(t.phase)*t.gain;
-                    else {
-                        const double gain = &t == &v.tones[0] ? double(increment < tau*.48)
-                            : v.overtoneGain(&t - v.tones.data() - 1, increment);
-                        if (gain) sample += std::sin(t.phase)*t.gain*gain;
+                    for (auto& t : v.tones) {
+                        if (t.gain < 1e-12) continue;
+                        const double increment = t.step * voiceRatio;
+                        // Advance inaudible partials too, preserving phase on re-entry.
+                        if (!v.guardUsed) sample += std::sin(t.phase)*t.gain;
+                        else {
+                            const double gain = &t == &v.tones[0] ? double(increment < tau*.48)
+                                : v.overtoneGain(&t - v.tones.data() - 1, increment);
+                            if (gain) sample += std::sin(t.phase)*t.gain*gain;
+                        }
+                        t.advance(increment);
+                        t.gain *= t.decay;
                     }
-                    t.phase += increment;
-                    if (t.phase >= tau) {
-                        t.phase -= tau;
-                        if (t.phase >= tau) t.phase = std::fmod(t.phase,tau);
-                    }
-                    t.gain *= t.decay;
-                }
 #endif
+                }
                 if (v.custom) {
                     const double value = sample * v.envelope.next();
                     if (v.envelope.done() || v.tones[0].gain < 1e-8) v.active = false;

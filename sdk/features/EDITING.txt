@@ -39,13 +39,18 @@ Use a destination-specific ROUTES entry with evidence for any observed connectio
 separate from physical input, and reference hosts separate from DAWs. Use unknown for missing
 evidence and na for inapplicable targets. Reassess these decisions independently of API stability.
 
-DAWの対応範囲は daw.json の既存IDで更新する。coverage は作業の提供範囲を表し、
-成熟度とは独立して判定する。evidence には maturity.json のIDか根拠資料への相対リンクを指定する。
-各言語の配列は機能名、SDKの範囲、ホストの役割の順。件数は自動集計する。
+DAW表は daw.json の既存IDで更新する。evidence に maturity.json のIDを指定すると成熟度と結合状況を継承する。
+範囲が異なる場合のみ level と routes を両方指定し、根拠を示す。各言語の配列は機能名、SDKの範囲、ホストの役割の順。
+ピアノロールとMIDI編集は midi-editing、クオンタイズは quantize で管理する。
 
-Edit DAW tasks in daw.json by ID. Assess workflow coverage independently of maturity.
-Use a maturity.json ID or a relative evidence link. Each translation contains the task,
-SDK scope and host responsibility. Counts are generated.
+Edit DAW rows by ID in daw.json. Use a maturity.json ID as evidence to inherit its rating and connections.
+Only for a distinct scope, set both level and routes with supporting evidence. Each translation lists
+the feature, SDK scope and host responsibility. Keep piano roll and MIDI edits in midi-editing and quantization in quantize.
+
+Tools 列の利用経路は tools-access.json に機能IDと根拠リンクを記録する。DAW固有の範囲は daw:ID を使う。
+SDK単体の実装から利用可と推定しない。Tools 自体の機能は対象外。参照例と仕様上の変更提案を区別する。
+Record evidenced Tool requests in tools-access.json by feature ID or daw:ID for a distinct workflow.
+SDK availability alone gives no Tools access. Separate proposals from examples and exclude Tools infrastructure.
 
 python tools/build_feature_catalog.py --write
 python tools/build_feature_catalog.py

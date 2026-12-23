@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {ByteSequence} from "../../../sdk/typescript/dist/index.js";
 import {SqliteEfficientCheckpointStorage} from "../../../sdk/typescript/storage/sqlite.mjs";
+import {parseJson} from "../../../sdk/typescript/dist/json.js";
 import {ReviewHost} from "./staged-review.mjs";
 
 const limit = 4 * 1024 * 1024;
@@ -172,6 +173,35 @@ export class SavedArrangement {
     const round = captureRound(context,selections,records);
     const {state,version,data} = await this.#load(use);
     assert.equal(version,expectedVersion,"stale checkpoint");
+    data.schema = extended;
+    (data.rounds ??= []).push(round);
+    data.history.push(advance(state,"stage"));
+    return this.#save(data,version);
+  }
+
+  async stagePart(use, expectedVersion, name, role, id, raw) {
+    const {state,version,data} = await this.#load(use);
+    assert.equal(version,expectedVersion,"stale checkpoint");
+    assert(state.pending,"selection is closed");
+    const {context,selections,records} = roundAt(data);
+    assert(Object.hasOwn(selections,name),"unknown selection");
+    const original = selections[name];
+    assert(["melody","bass","rhythm"].includes(role) && context.parts.includes(role) &&
+      Object.hasOwn(original,role),"unknown part");
+    assert(typeof raw === "string" && Buffer.byteLength(raw) <= 262144 && digest(raw) === id,
+      "damaged replacement");
+    assert.notEqual(id,original[role],"unchanged candidate");
+    const record = parseJson(Buffer.from(raw),"round-trip");
+    assert.deepEqual(Object.keys(record).sort(),["payload","request"]);
+    const {stage,parents,context:base,provider} = record.request.input;
+    assert.equal(stage,role,"wrong part");
+    assert.deepEqual(parents,{structure:original.structure,harmony:original.harmony},"stale parents");
+    assert.deepEqual(base,context,"stale context");
+    if (Object.hasOwn(provider,"allowedUses")) {
+      assert(Array.isArray(provider.allowedUses) && provider.allowedUses.includes(use),"use denied");
+    }
+    // Reuse stored bytes. Only the selected combination is replayed on apply.
+    const round = captureRound(context,{original,variation:{...original,[role]:id}}, {...records,[id]:raw});
     data.schema = extended;
     (data.rounds ??= []).push(round);
     data.history.push(advance(state,"stage"));

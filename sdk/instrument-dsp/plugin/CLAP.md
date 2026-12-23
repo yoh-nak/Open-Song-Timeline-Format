@@ -121,6 +121,8 @@ Run the commands above in order with Python 3.10+ without optimization. The C++ 
 <a id="timing"></a>
 ## CLAP timing · Instrument probe 1 · 2026-12-23
 
+[Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
+
 Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-rc.6
 SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
 
@@ -147,3 +149,30 @@ SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
 | 480 | 4381.841 | 1437.500 | 2944.341 |
 
 [Measurement code](clap_timing.hpp) uses QueryPerformanceCounter around process and QueryThreadCycleTime around both counter reads. Cycles are reported without time conversion. Median averages the middle pair. p99 uses nearest rank. A miss means elapsed time strictly exceeds frames / 48000 seconds. Loop totals include host work between calls. GetThreadTimes adds kernel and user time with [coarse accounting](../HOST_REALTIME.ja.md). CSV writing and sorting follow the timed loop. Use a fresh directory because each run replaces the CSV files.
+
+<a id="paced"></a>
+### Periodic playback · develop · Windows 11 x64
+
+`clap_host.exe --paced` → `paced-{64,128,480}.csv` → `python PATH_TO_PLUGIN/paced.py`
+
+**日本語**　上記と同じビルド、音源、48 kHz・32音の負荷を使い、空の作業フォルダーで実行します。PATH_TO_PLUGIN は develop の [試験スクリプト](paced.py) があるフォルダーです。64回の予熱後、Windows の高分解能タイマーで4096回の呼び出しを予定します。遅延しても予定をずらさず全ブロックを処理します。開始時点で期限に達した回、期限前に開始して処理が1周期を超えた回、開始遅延と処理の合計で超えた回に分けました。開始遅延には前の処理の遅れとホストの準備も含みます。実機の音切れやOS待ち時間は測っていません。
+
+**English** Use the same build, binary and 48 kHz, 32-voice workload as above. Run in an empty directory with PATH_TO_PLUGIN pointing to the develop host sources. After 64 warm-ups a Windows high-resolution waitable timer targets 4096 absolute offsets from the first measured block. Never skip or rebase. A block misses if it finishes strictly after its scheduled end. Count it once, first as expired at entry, otherwise as a call longer than one period, otherwise as a combined delay. Start delay includes backlog and host preparation. Timer waits are outside process and included in loop totals. Neither device dropouts nor OS wait durations were measured.
+
+**Español** Use la misma compilación a 48 kHz con 32 voces en una carpeta vacía. PATH_TO_PLUGIN apunta al código del anfitrión de develop. Tras 64 llamadas de calentamiento, el temporizador de alta resolución de Windows programa 4096 bloques sin saltos ni reajustes. Cada retraso se cuenta una vez por orden de prioridad. El plazo ya venció al inicio, la llamada superó un período o la suma de demora y procesamiento agotó el margen. La demora incluye trabajo pendiente y preparación. No se midieron cortes de dispositivo ni esperas del sistema.
+
+**简体中文**　在空目录中使用上述构建和 48 kHz、32 声部负载，PATH_TO_PLUGIN 指向 develop 测试宿主源码目录。预热 64 次后，Windows 高分辨率计时器按固定时间表运行 4096 块，不跳块、不重设起点。每次超时按顺序只计一类，分别为开始时已到期、调用本身超过一周期、开始延迟与处理时间合计超时。开始延迟包括积压和宿主准备。未测量设备断音或系统等待时间。
+
+| Frames | On time | Missed | Expired at entry | Long call after timely entry | Combined |
+|---:|---:|---:|---:|---:|---:|
+| 64 | 531 | 3565 | 3543 | 3 | 19 |
+| 128 | 788 | 3308 | 3270 | 10 | 28 |
+| 480 | 2772 | 1324 | 1253 | 10 | 61 |
+
+| Frames | Start delay µs median / p99 / max | Process µs median / p99 / max | Finish from scheduled start µs median / p99 / max | All calls over one period |
+|---:|---:|---:|---:|---:|
+| 64 | 9432.467 / 85584 / 115134.467 | 55 / 1113.7 / 22215.4 | 9536.133 / 85632.9 / 115189.967 | 39 |
+| 128 | 8867.733 / 72682.933 / 104403.467 | 107.5 / 3519.6 / 40684.5 | 9090.483 / 73797.867 / 104522.667 | 52 |
+| 480 | 3523.4 / 68686.6 / 145674.6 | 400.1 / 6843.6 / 100432.6 | 4229.65 / 70383.6 / 151641.8 | 24 |
+
+The last column includes calls already expired at entry. Do not add it to the first table. Loop wall / coarse thread CPU totals in ms were 5468.917 / 328.125, 10927.443 / 437.500 and 40950.858 / 1515.625 respectively. The subsequent unpaced control run had 16, 28 and 5 calls longer than a period. The timer simulation has no audio device or driver callback. The existing rc.6 source ZIP remains unchanged.

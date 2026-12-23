@@ -400,23 +400,23 @@
   },
   "xml-export": {
     "area": "conversion",
-    "level": "scoped",
-    "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
+    "level": "stable",
+    "target": "../../examples/sdk/musicxml-playback/export.md#export{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
-      "1–8 aligned SDK parts. Written verses or plain one-to-one vocal text. No phonetics. Preserves explicit rest groups."
+      "Develop CLI. 1–8 aligned parts, 1–2 voices each. Reopens and compares tempo, meters, notes, ties, rests and lyrics before creating a new file. Version 1 report."
     ],
     "ja": [
       "MusicXML 4.0 · Python CLI書出",
-      "小節がそろった1〜8パート。楽譜の歌詞、または1音1単位の歌唱用テキストに対応。発音記号は対象外です。指定した休符の区切りを保持します。"
+      "開発版CLI。小節がそろった1〜8パート、各1〜2声。保存前に再読込してテンポ・拍子・音符・タイ・休符・歌詞を照合。新規ファイルとバージョン1のレポートを出力します。"
     ],
     "es": [
       "MusicXML 4.0 · Exportación CLI de Python",
-      "De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas. Conserva los grupos de silencios."
+      "CLI de desarrollo. 1–8 partes alineadas, 1–2 voces por parte. Relee y compara tempo, compases, notas, ligaduras, silencios y letra antes de crear un archivo. Informe de versión 1."
     ],
     "zh": [
       "MusicXML 4.0 · Python CLI 导出",
-      "1 至 8 个对齐的乐部。支持谱面歌词或每音一个文本单元。不含音素。保留指定的休止符分组。"
+      "开发版 CLI。1 至 8 个对齐的乐部，每个 1 至 2 个声部。新建文件前重新读取并核对速度、拍号、音符、延音线、休止符和歌词。报告版本为 1。"
     ]
   },
   "layout": {
@@ -487,20 +487,20 @@
     "level": "example",
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
-      "Piano staff and beam editing",
-      "Python example. Pickups, short endings, tuplets, cross-staff beams and OSTFP. No DAW or renderer. 338 cases · Windows x64 · SDK 1.1.27 + develop"
+      "Piano staff, beam and rest editing",
+      "Python example. Rest gaps, pickup, short ending, cross-staff beams and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
-      "ピアノ譜の譜表移動と連桁編集",
-      "Python参照例。弱起・短縮最終小節・連符・譜表間の連桁・OSTFP往復を確認。DAW・描画は未検証。 338例 · Windows x64 · SDK 1.1.27 + develop"
+      "ピアノ譜の譜表移動・連桁・休符編集",
+      "Python参照例。休符による連桁の中断、弱起・短縮最終小節、譜表間の連桁とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
-      "Pentagramas y barras de piano",
-      "Python. Anacrusa, cierre abreviado, grupos irregulares, barras entre pentagramas y OSTFP. Sin DAW ni renderizado. 338 casos · Windows x64 · SDK 1.1.27 + develop"
+      "Pentagramas, barras y silencios de piano",
+      "Ejemplo Python. Silencios, anacrusa, cierre corto, barras y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
-      "钢琴谱跨谱表移动与符杠编辑",
-      "Python 示例。已验证弱起、缩短的末小节、连音、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 338 例 · Windows x64 · SDK 1.1.27 + develop"
+      "钢琴谱跨谱表移动、符杠和休止符编辑",
+      "Python 示例。已验证休止符间隔、弱起、缩短的末小节、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {
@@ -1595,50 +1595,386 @@
       "输出与回环记录无法证明麦克风或外置音频接口录音可用。输入和监听由宿主负责。"
     ]
   },
-  "hpss": {
+  "onset-level": {
     "area": "analysis",
+    "level": "example",
+    "target": "../../examples/sdk/audio-analysis/README.md",
+    "en": [
+      "Attack markers from level changes",
+      "Compare adjacent 10 ms RMS windows to mark possible cuts. The first window is a baseline. No audio is cut."
+    ],
+    "ja": [
+      "音量変化から発音位置を検出",
+      "隣り合う10 ms窓の実効値（RMS）を比べ、録音を切る位置の候補を得ます。最初の窓は比較用で、音声の分割は行いません。"
+    ],
+    "es": [
+      "Ataques por cambios de nivel",
+      "Compara el nivel RMS en ventanas contiguas de 10 ms para sugerir cortes. La primera sirve de referencia. No corta el audio."
+    ],
+    "zh": [
+      "按电平变化定位起音",
+      "比较相邻 10 毫秒窗口的 RMS，标记剪辑候选位置。首窗作基准，不切割音频。"
+    ]
+  },
+  "onsets": {
+    "area": "analysis",
+    "level": "experimental",
+    "target": "analysis{lang}.md#analysis",
+    "en": [
+      "Onset timing by instrument",
+      "Compare estimated and annotated attacks across 16 excerpts from four instruments. Check marker offsets before editing. No automatic alignment."
+    ],
+    "ja": [
+      "楽器ごとの発音時刻のずれ",
+      "4楽器の16区間で検出時刻と注釈を比較。編集前にマーカーの早まりや遅れを点検できます。演奏を自動でそろえる処理はありません。"
+    ],
+    "es": [
+      "Desfase de ataque por instrumento",
+      "Compara ataques detectados y anotados en 16 fragmentos de cuatro instrumentos. Permite revisar marcadores sin alinear el audio."
+    ],
+    "zh": [
+      "各乐器的起音偏差",
+      "在四种乐器的 16 个片段中对比检测与标注时间，检查标记提前或滞后，不自动对齐演奏。"
+    ]
+  },
+  "onset-repeat": {
+    "area": "analysis",
+    "level": "experimental",
+    "target": "../../examples/sdk/audio-analysis/repeat.md",
+    "en": [
+      "Repeated notes and lingering sound",
+      "Review suspected new attacks during a decay. The offline comparison helps identify duplicate markers and missed repeats."
+    ],
+    "ja": [
+      "同音の弾き直しと余韻",
+      "前の音が減衰する間に同じ音を弾き直した箇所を調べます。マーカーの二重検出や見落としを点検するオフライン実験です。"
+    ],
+    "es": [
+      "Repetición de nota y resonancia",
+      "Examina nuevos ataques durante el decaimiento para detectar marcas duplicadas o repeticiones omitidas en pruebas sin conexión."
+    ],
+    "zh": [
+      "同音重奏与余音",
+      "离线检查前音衰减时的再次起音，查找重复标记和漏检。"
+    ]
+  },
+  "analysis-tempo": {
+    "area": "analysis",
+    "level": "example",
+    "target": "../../examples/sdk/audio-analysis/README.md",
+    "en": [
+      "Tempo from attack spacing",
+      "Use the spacing of attacks to suggest a grid tempo. One attack per beat is assumed, so check half or double time by ear."
+    ],
+    "ja": [
+      "発音間隔からテンポを推定",
+      "発音間隔からグリッドのBPM候補を得ます。1発音を1拍と仮定するため、半分・倍のテンポは聴いて確認します。"
+    ],
+    "es": [
+      "Tempo por intervalos entre ataques",
+      "Sugiere los BPM de la rejilla a partir de los ataques. Supone un ataque por pulso. Comprueba de oído el tempo doble o mitad."
+    ],
+    "zh": [
+      "按起音间隔估算速度",
+      "按起音间隔估计网格 BPM。假定每拍一次起音，需试听确认倍速或半速。"
+    ]
+  },
+  "analysis-tone": {
+    "area": "analysis",
+    "level": "example",
+    "target": "../../examples/sdk/audio-analysis/README.md",
+    "en": [
+      "Single-note pitch and periodicity",
+      "Check tuning or prepare a pitch guide from a sustained note. Periodicity describes repetition in the signal. It cannot identify a singer in a mix."
+    ],
+    "ja": [
+      "単音の音高と周期性",
+      "伸ばした単音の音程確認や抽出ガイドの準備に使えます。周期性は波形の繰り返しの強さです。ミックス中の歌手は特定できません。"
+    ],
+    "es": [
+      "Altura y periodicidad de una nota",
+      "Permite revisar afinación o preparar una guía con una nota sostenida. La periodicidad mide la repetición de la señal. No identifica al cantante."
+    ],
+    "zh": [
+      "单音音高与周期性",
+      "可检查长音音准或准备提取引导。周期性反映波形重复程度，不能识别混音中的歌手。"
+    ]
+  },
+  "analysis-guide": {
+    "area": "analysis",
+    "level": "example",
+    "target": "../../examples/sdk/audio-analysis/README.md",
+    "en": [
+      "Review layer for edit candidates",
+      "Send selected measurements to a review layer. With a score and frame-zero mapping, locate them in Source Ticks. The score and audio stay unchanged."
+    ],
+    "ja": [
+      "解析結果の編集ガイド化",
+      "選んだ解析結果を確認用レイヤーにまとめます。スコアと先頭フレームの対応を指定するとSource Tickで位置を確認できます。原音とスコアはそのままです。"
+    ],
+    "es": [
+      "Capa de revisión de propuestas",
+      "Envía medidas a una capa de revisión. Con la partitura y el origen se ubican en Source Ticks. Se conservan audio y partitura."
+    ],
+    "zh": [
+      "分析结果审阅层",
+      "把选定结果放入审阅层。提供乐谱和首帧映射后可按 Source Tick 定位，原音和乐谱保持不变。"
+    ]
+  },
+  "analysis-blocks": {
+    "area": "analysis",
+    "level": "example",
+    "target": "../../examples/sdk/audio-analysis/README.md",
+    "en": [
+      "Continuous analysis across blocks",
+      "audio-analysis/2 retains pitch windows and attack history across reads within one request. Avoid double counting at block boundaries. New requests reset history."
+    ],
+    "ja": [
+      "長い録音の分割解析",
+      "audio-analysis/2は同じ依頼内で音高窓と直前の発音情報を保持し、ブロック境界の二重検出を抑えます。別の依頼には引き継ぎません。"
+    ],
+    "es": [
+      "Análisis continuo por bloques",
+      "audio-analysis/2 conserva ventanas y ataques entre bloques de una solicitud para evitar duplicados. Cada solicitud nueva reinicia el historial."
+    ],
+    "zh": [
+      "长录音分块分析",
+      "audio-analysis/2 在同一请求的分块间保留音高窗口和起音历史，减少边界重复检测。新请求会重置历史。"
+    ]
+  },
+  "spectrum-check": {
+    "area": "noise",
+    "level": "preview",
+    "target": "../portable-dsp/README.md#compare-a-take-with-background-noise",
+    "en": [
+      "Frequency peaks and hum checks",
+      "Use SpectrumAnalyzer to look for persistent peaks at low frequencies and decide where to try EQ. A peak can also be a musical note."
+    ],
+    "ja": [
+      "周波数分布とハム音の点検",
+      "SpectrumAnalyzerで低域に残るピークを調べ、EQを試す帯域を絞れます。楽音もピークになるため、ハム音かどうかは聴いて判断します。"
+    ],
+    "es": [
+      "Picos espectrales y zumbido",
+      "Busca picos persistentes a bajas frecuencias con SpectrumAnalyzer para elegir bandas de EQ. Una nota también puede producir un pico."
+    ],
+    "zh": [
+      "频谱峰值与嗡声排查",
+      "用 SpectrumAnalyzer 检查 低频的持续峰值，选择试调 EQ 的频段。乐音也可能产生峰值，需试听判断。"
+    ]
+  },
+  "noise-profile": {
+    "area": "noise",
+    "level": "example",
+    "target": "../portable-dsp/examples/noise_profile.cpp",
+    "en": [
+      "Band power vs room tone",
+      "Compare a quiet passage and a take at the same gain and sample rate. The C++ example reports changes in dB per band. This is neither an SNR reading nor a noise remover."
+    ],
+    "ja": [
+      "環境音を基準にした帯域別の比較",
+      "同じゲインとサンプルレートで、環境音だけの区間と演奏区間を比較。C++例で帯域ごとの増減をdBで確認できます。音源の特定、S/N比の算出、雑音除去はできません。"
+    ],
+    "es": [
+      "Potencia por banda frente al ruido de sala",
+      "Compara ambiente y toma con igual ganancia y frecuencia de muestreo. El ejemplo C++ indica cambios en dB por banda. No mide la relación señal/ruido ni elimina ruido."
+    ],
+    "zh": [
+      "以环境声为基准比较各频带",
+      "在相同增益和采样率下比较环境声和演奏片段。C++ 示例显示各频带变化的分贝数，不能据此识别声源、计算信噪比或降噪。"
+    ]
+  },
+  "loudness-check": {
+    "area": "noise",
+    "level": "preview",
+    "target": "../portable-dsp/README.md",
+    "en": [
+      "Loudness before and after cleanup",
+      "Measure the same selection in LUFS before and after external processing to level-match an audition. LUFS alone cannot quantify noise removal."
+    ],
+    "ja": [
+      "ノイズ処理前後の音量比較",
+      "外部処理の前後で同一区間のLUFSを測り、音量をそろえて聴き比べます。LUFSだけでは雑音が何dB減ったかは分かりません。"
+    ],
+    "es": [
+      "Sonoridad antes y después de la limpieza",
+      "Mide los LUFS del mismo tramo antes y después del proceso externo para igualar niveles al escuchar. Los LUFS no miden por sí solos el ruido eliminado."
+    ],
+    "zh": [
+      "降噪前后响度比较",
+      "外部处理前后测量同一区段的 LUFS，匹配响度后试听。仅凭 LUFS 无法量化降噪量。"
+    ]
+  },
+  "stereo-check": {
+    "area": "noise",
+    "level": "preview",
+    "target": "../portable-dsp/README.md",
+    "en": [
+      "Stereo balance and mono compatibility",
+      "Compare mid and side levels and L/R correlation after processing. Check for cancellation in mono. Centered sound can include several instruments."
+    ],
+    "ja": [
+      "左右の相関とモノ互換性",
+      "処理後の中央成分と左右の差のレベル、左右相関からモノ化で音が弱まるおそれを点検します。中央成分には歌声以外の音も含まれます。"
+    ],
+    "es": [
+      "Correlación estéreo y compatibilidad mono",
+      "Compara niveles central y lateral y la correlación estéreo para detectar cancelaciones en mono. El centro puede contener varios instrumentos."
+    ],
+    "zh": [
+      "立体声相关性与单声道兼容性",
+      "比较中侧电平和左右相关性，检查单声道合并时的抵消风险。中央声部也可能包含多种乐器。"
+    ]
+  },
+  "white-noise-pitch": {
+    "area": "noise",
+    "level": "experimental",
+    "target": "../../examples/sdk/audio-analysis/noise-grid.md",
+    "en": [
+      "Pitch errors in white noise",
+      "285 synthetic mono windows at 44.1 kHz test when a pitch guide becomes unreliable. No cleaned waveform is produced."
+    ],
+    "ja": [
+      "白色雑音による音高の誤検出",
+      "44.1 kHzの合成モノ音285窓で、白色雑音により音高推定が崩れる条件を調査。抽出ガイドの見直しに使える試験で、除去後の音声は出力しません。"
+    ],
+    "es": [
+      "Errores de tono con ruido blanco",
+      "285 ventanas mono sintéticas a 44,1 kHz muestran cuándo conviene revisar la guía de tono. No se genera audio limpio."
+    ],
+    "zh": [
+      "白噪声下的音高误差",
+      "用 44.1 kHz 合成单声道的 285 个窗口检查何时需复核音高引导，不输出降噪音频。"
+    ]
+  },
+  "correlated-noise-pitch": {
+    "area": "noise",
+    "level": "experimental",
+    "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
+    "en": [
+      "Pitch correction for correlated noise",
+      "Using adjacent-sample covariance, 585 of 648 synthetic windows fell within 25 cents. This measures pitch estimation only. Recorded noise remains."
+    ],
+    "ja": [
+      "相関雑音下の推定音高の補正",
+      "隣接サンプルの雑音の相関を考慮すると、合成音648窓中585窓で推定誤差が25セント以内。補正するのは推定値で、録音の雑音は残ります。"
+    ],
+    "es": [
+      "Corrección de tono estimado con ruido correlacionado",
+      "La covarianza entre muestras vecinas dio un error máximo de 25 cents en 585 de 648 ventanas sintéticas. Solo corrige la estimación. El ruido permanece."
+    ],
+    "zh": [
+      "相关噪声下的音高估计修正",
+      "考虑相邻采样的噪声协方差后，648 个合成窗口中有 585 个音高误差在 25 音分以内。仅修正估计值，原录音仍有噪声。"
+    ]
+  },
+  "noise-reduction": {
+    "area": "noise",
+    "level": "unverified",
+    "target": "../../examples/sdk/audio-analysis/FEATURES.tsv",
+    "en": [
+      "Automatic noise reduction to audio",
+      "No verified path estimates a noise profile and exports cleaned audio. A filter can attenuate a chosen band, including music in that band."
+    ],
+    "ja": [
+      "自動ノイズ低減と音声出力",
+      "雑音の特徴を学習し、除去後の音声を書き出す経路は未確認です。指定帯域をフィルターで弱めると、その帯域の楽音も弱まります。"
+    ],
+    "es": [
+      "Reducción automática de ruido con salida de audio",
+      "No se ha verificado una vía que estime el perfil de ruido y exporte audio limpio. Un filtro atenúa también la música de la banda elegida."
+    ],
+    "zh": [
+      "自动降噪与音频输出",
+      "尚未验证估计噪声特征并导出降噪音频的路径。滤波会同时削弱该频段的乐音。"
+    ]
+  },
+  "hpss": {
+    "area": "separation",
     "level": "preview",
     "target": "analysis{lang}.md#separation",
     "en": [
-      "Harmonic and percussive separation",
-      "HPSS produces two offline estimates. They do not identify instruments."
+      "Sustained sounds and attacks (HPSS)",
+      "Audition two estimated audio tracks to focus on rhythm or sustained tones. Piano attacks can enter the percussive track. It is not an isolated drum kit."
     ],
     "ja": [
-      "調波・打撃成分の分離",
-      "HPSSで2成分をオフライン推定。個々の楽器を特定する機能は含みません。"
+      "持続音と打撃音の分離（HPSS）",
+      "リズムを聴き取るときは打撃成分、伸びる音を追うときは調波成分を試聴できます。ピアノの打鍵も打撃側に入るため、ドラムだけを取り出す用途には限界があります。"
     ],
     "es": [
-      "Separación armónica y percusiva",
-      "HPSS estima dos componentes sin conexión. No identifica instrumentos."
+      "Sonidos sostenidos y ataques (HPSS)",
+      "Escucha la pista percusiva para seguir el ritmo o la armónica para oír las notas sostenidas. Los ataques del piano pueden mezclarse con la batería."
     ],
     "zh": [
-      "谐波与打击成分分离",
-      "HPSS 离线估计两种成分，不能据此识别乐器。"
+      "持续音与打击音分离（HPSS）",
+      "可分别试听打击成分和谐波成分，跟随节奏或持续音。钢琴起音也可能进入打击声轨，无法保证只保留鼓声。"
     ]
   },
   "guided": {
-    "area": "analysis",
+    "area": "separation",
     "level": "preview",
     "target": "analysis{lang}.md#attacks",
     "en": [
-      "Pitch-guided extraction",
-      "pitch-comb needs note spans and frequencies. Other sounds can share harmonics."
+      "Pitch-guided extraction and residual",
+      "Supply note intervals and frequencies to pitch-comb. Audition the target and residual to check a melody. Shared harmonics can bring other sounds along."
     ],
     "ja": [
-      "音高指定の抽出",
-      "pitch-combには音符区間と周波数が必要です。倍音が重なる音も残る場合があります。"
+      "音高を指定した抽出と残りの音",
+      "音符の区間と周波数をpitch-combに渡し、旋律を強調した音と残りの音を聴き比べます。同じ倍音を持つ伴奏も混ざることがあります。"
     ],
     "es": [
-      "Extracción guiada por tono",
-      "pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos."
+      "Extracción por altura y señal residual",
+      "Indica intervalos y frecuencias a pitch-comb. Compara la melodía extraída con el resto. Pueden filtrarse instrumentos que comparten armónicos."
     ],
     "zh": [
-      "音高引导提取",
-      "pitch-comb 需要音符区间和频率，可能保留其他声音的重叠谐波。"
+      "按音高提取与残余信号",
+      "向 pitch-comb 提供音符区间和频率，对比提取的旋律与剩余声音。共享谐波的伴奏可能混入。"
+    ]
+  },
+  "guide-refine": {
+    "area": "separation",
+    "level": "example",
+    "target": "../source-separation/README.md#pitch-guided",
+    "en": [
+      "Refining an extraction guide",
+      "Try Python --refine-guide or --refine-harmonics to follow detuning from supplied notes. Check accompaniment leakage by ear. An initial guide is required."
+    ],
+    "ja": [
+      "抽出ガイドの音程ずれ補正",
+      "指定した音程と実際の歌声が少しずれる場合に、Python例で位相や倍音からガイドを補正します。初期ガイドが必要で、伴奏の混入も試聴で確認します。"
+    ],
+    "es": [
+      "Ajuste de la guía de extracción",
+      "El ejemplo Python usa fase o armónicos para ajustar una guía inicial si la voz se desvía. Comprueba de oído si se cuela acompañamiento."
+    ],
+    "zh": [
+      "提取引导的音高校正",
+      "当歌声与指定音高略有偏差时，Python 示例可按相位或谐波修正初始引导。仍需试听检查伴奏泄漏。"
+    ]
+  },
+  "separation-wav": {
+    "area": "separation",
+    "level": "example",
+    "target": "../source-separation/FEATURES.tsv",
+    "en": [
+      "Exporting estimates to WAV",
+      "The Python example writes WAV files and a separation-result/1 manifest. Import the pair into separate DAW tracks for audition. The example holds the clip in memory."
+    ],
+    "ja": [
+      "分離結果のWAV書き出し",
+      "Python例で分離した音をWAVに保存し、separation-result/1に結果を記録します。DAWの別トラックに読み込んで試聴できます。例では全区間をメモリに保持します。"
+    ],
+    "es": [
+      "Exportación de estimaciones a WAV",
+      "El ejemplo Python guarda WAV y un manifiesto separation-result/1. Importa ambos audios en pistas separadas para comparar. Se conserva el clip entero en memoria."
+    ],
+    "zh": [
+      "分离结果导出 WAV",
+      "Python 示例输出 WAV 和 separation-result/1 清单。可分别导入 DAW 轨道试听。示例将完整片段保存在内存中。"
     ]
   },
   "planar": {
-    "area": "analysis",
+    "area": "separation",
     "level": "preview",
     "target": "../source-separation/FEATURES.tsv",
     "en": [
@@ -1659,7 +1995,7 @@
     ]
   },
   "separation-host": {
-    "area": "analysis",
+    "area": "separation",
     "level": "example",
     "target": "analysis{lang}.md#separation-blocks",
     "en": [
@@ -1679,29 +2015,8 @@
       "Python 宿主验证 8 kHz 分块，两种方法在 48 kHz 单声道及立体声下移动、重开并重存的 WAV 完全一致。 每个文件夹限一组。"
     ]
   },
-  "onsets": {
-    "area": "analysis",
-    "level": "experimental",
-    "target": "analysis{lang}.md#analysis",
-    "en": [
-      "Onset analysis",
-      "Offline mono onsets and synthetic pitch tests. Device and LLM calls to host DSP with results planned only. [External analysis plan](../../examples/sdk/audio-analysis/external-analysis.md)"
-    ],
-    "ja": [
-      "発音時刻の解析",
-      "モノラルのオフライン発音解析と合成音の音高検証。外部機器やLLMがホスト経由で解析DSPを呼び出し、結果を受け取る機能は計画段階。 [外部解析の設計案](../../examples/sdk/audio-analysis/external-analysis.md)"
-    ],
-    "es": [
-      "Análisis de ataques",
-      "Ataques mono sin conexión y tono sintético. Se prevén llamadas al DSP con resultados para dispositivos y LLM. [Plan de análisis externo](../../examples/sdk/audio-analysis/external-analysis.md)"
-    ],
-    "zh": [
-      "起音分析",
-      "离线单声道起音分析与合成音音高测试。外部设备和LLM通过宿主调用分析DSP并获取结果的功能尚在规划中。 [外部分析计划](../../examples/sdk/audio-analysis/external-analysis.md)"
-    ]
-  },
   "stems": {
-    "area": "analysis",
+    "area": "separation",
     "level": "unavailable",
     "target": "../source-separation/README.md",
     "en": [
@@ -1719,6 +2034,27 @@
     "zh": [
       "按乐器分轨",
       "instrument-stems 暂无合格方法。 [外部设备与 LLM 分离请求计划](../../examples/sdk/separation-host/README.md#external)"
+    ]
+  },
+  "analysis-external": {
+    "area": "analysis",
+    "level": "planned",
+    "target": "../../examples/sdk/audio-analysis/external-analysis.md",
+    "en": [
+      "External analysis requests",
+      "A device or LLM would request DSP analysis via a host and receive measurements. No external execution has been verified."
+    ],
+    "ja": [
+      "機器・LLMからの解析依頼",
+      "ホストを介して解析DSPを呼び出し、測定結果を受け取る設計案です。外部からの実行は未検証です。"
+    ],
+    "es": [
+      "Solicitudes externas de análisis",
+      "Se prevé solicitar análisis DSP desde un dispositivo o un LLM a través del anfitrión. No se ha verificado la ejecución externa."
+    ],
+    "zh": [
+      "外部分析请求",
+      "计划由设备或大语言模型通过宿主请求 DSP 分析并接收测量值。尚未验证外部调用。"
     ]
   },
   "negotiation": {
@@ -1827,7 +2163,7 @@
     ]
   },
   "tool-velocity": {
-    "area": "score-tools",
+    "area": "midi-editing",
     "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
     "en": [
@@ -1848,45 +2184,45 @@
     ]
   },
   "tool-split": {
-    "area": "score-tools",
-    "level": "scoped",
+    "area": "midi-editing",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison",
     "en": [
       "Note splitting",
-      "Split selected notes into strokes. Keep pitch and the first ID, and allocate new IDs to subsequent strokes."
+      "SDK 1.x Python and TypeScript, revision 1. Split direct notes in one clip within their original intervals. Keep pitch, enabled state and the first ID. The host assigns later IDs."
     ],
     "ja": [
       "音符の分割",
-      "選択音を複数の発音に分けます。音高と先頭の音符IDを保ち、後続の音符には新しいIDを割り当てます。"
+      "SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップ直下の選択音符を元の発音区間内で分割します。音高・有効状態・先頭のIDを保ち、後続のIDはホストが割り当てます。"
     ],
     "es": [
       "División de notas",
-      "Divide las notas seleccionadas. Mantiene la altura y el primer ID y asigna nuevos ID al resto."
+      "SDK 1.x, Python y TypeScript, revisión 1. Divide notas directas de un clip dentro de su intervalo. Conserva altura, activación e ID inicial. El anfitrión asigna los demás ID."
     ],
     "zh": [
       "音符拆分",
-      "将所选音符拆成多次发音。保留音高和首音 ID，其余分配新 ID。"
+      "SDK 1.x Python 和 TypeScript 保证修订版 1。在单个片段内按原音符的时间范围分割所选音符。保留音高、启用状态和首个标识，其余标识由宿主分配。"
     ]
   },
   "tool-scale": {
     "area": "score-tools",
-    "level": "scoped",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
     "en": [
       "Scale additions",
-      "Read chords and scales in the selected harmony range. Add validated non-overlapping scales. The Studio connection covers additions only."
+      "SDK 1.x Python and TypeScript, revision 1. Read intersecting chords and scales in saved order. Add non-overlapping scales with fresh IDs inside one range. Studio receives additions only."
     ],
     "ja": [
       "スケールの追加",
-      "指定範囲のコードとスケールを参照し、重複のないスケールを追加します。Studioとの接続確認は追加提案までです。"
+      "SDK 1.xのPython・TypeScriptで改訂1を保証。指定範囲にかかるコードとスケールを保存順で読み、新しいIDのスケールを範囲内に重なりなく一括追加します。Studioの接続確認は追加提案までです。"
     ],
     "es": [
       "Adición de escalas",
-      "Consulta acordes y escalas del intervalo y añade escalas sin solaparlas. La conexión con Studio solo cubre adiciones."
+      "SDK 1.x, Python y TypeScript, revisión 1. Lee acordes y escalas en orden guardado y añade escalas con ID nuevos sin solapamientos dentro del rango. Studio recibe propuestas de adición."
     ],
     "zh": [
       "添加音阶",
-      "读取选区内的和弦与音阶，添加不重叠的音阶。Studio 仅确认添加提案的接入。"
+      "SDK 1.x Python 和 TypeScript 保证修订版 1。按保存顺序读取与选区相交的和弦和音阶，在选区内批量添加标识全新且不重叠的音阶。Studio 仅验证添加提案。"
     ]
   },
   "tool-save": {
@@ -1933,23 +2269,23 @@
   },
   "sync-view": {
     "area": "project-sync",
-    "level": "scoped",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit",
     "en": [
       "Project Sync · change notifications",
-      "The TypeScript and Python in-process hosts notify all subscribed Tools after commit, including the originator. Saving to disk is optional."
+      "SDK 1.x Python and TypeScript in-process hosts let all subscribers poll the latest commit before saving. Windows x64 tests cover 24 delivery orders and competing writes."
     ],
     "ja": [
       "Project Sync・変更通知",
-      "TypeScript・Pythonの同一プロセス内で、編集確定後に依頼元を含む購読中の全Toolへ通知。ディスク保存前でも同期できます。"
+      "SDK 1.xのPython・TypeScriptで依頼元を含む全購読者が保存前に最新の確定内容を取得できます。Windows x64の同一プロセス内で通知順24通りと公開競合を検証。"
     ],
     "es": [
       "Project Sync · avisos de cambios",
-      "Los anfitriones TypeScript y Python notifican tras confirmar a todos los Tools suscritos, incluido el emisor, sin exigir escritura en disco."
+      "SDK 1.x en Python y TypeScript dentro del proceso. Todo suscriptor consulta la revisión antes de guardar. Windows x64 cubre 24 órdenes de entrega y publicaciones en conflicto."
     ],
     "zh": [
       "Project Sync · 变更通知",
-      "TypeScript 和 Python 进程内宿主在提交后通知所有订阅的 Tool，包括发起方。无需先写入磁盘。"
+      "SDK 1.x 的 TypeScript 和 Python 进程内宿主支持包括发起方在内的所有订阅者在保存前查询最新提交。Windows x64 安装包已验证 24 种通知顺序及发布冲突。"
     ]
   },
   "sync-grants": {
@@ -2038,23 +2374,23 @@
   },
   "param-list": {
     "area": "plugin-control",
-    "level": "scoped",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog",
     "en": [
       "Read plug-in parameters",
-      "Read the permitted instance ID, parameter types, ranges, units, choices, current values and write access in Parameter Catalog revision 1."
+      "SDK 1.x reads Parameter Catalog revision 1 per instance. Windows x64 tests cover numbers, booleans, choices and all 16 access combinations in Python and TypeScript."
     ],
     "ja": [
       "プラグインのパラメーター取得",
-      "Parameter Catalog revision 1で、許可されたインスタンスの項目名、型、範囲、単位、選択肢、現在値、書込権限を取得します。"
+      "SDK 1.xでインスタンス別にParameter Catalog revision 1の項目名、範囲、単位、選択肢、現在値と権限を取得します。Windows x64のPython・TypeScriptで3型と権限16通りを検証。"
     ],
     "es": [
       "Lectura de parámetros",
-      "Parameter Catalog revisión 1 expone nombres, tipos, rangos, unidades, opciones, valores y permisos de la instancia autorizada."
+      "SDK 1.x lee Parameter Catalog revisión 1 por instancia. Windows x64 cubre números, booleanos, opciones y 16 combinaciones de permisos en Python y TypeScript."
     ],
     "zh": [
       "读取插件参数",
-      "通过 Parameter Catalog 修订版 1 读取已授权实例的参数名称、类型、范围、单位、选项、当前值和写入权限。"
+      "SDK 1.x 按实例读取 Parameter Catalog 修订版 1 的名称、范围、单位、选项、当前值和权限。在 Windows x64 上使用 Python 和 TypeScript 验证了 3 种类型和 16 种权限组合。"
     ]
   },
   "param-write": {
@@ -2122,23 +2458,23 @@
   },
   "param-points": {
     "area": "plugin-control",
-    "level": "scoped",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit",
     "en": [
       "Saved automation points",
-      "Insert, replace or remove an OSTFP step point at a Source Tick. Project Sync refreshes subscribed Tools after commit and undo."
+      "SDK 1.x inserts, replaces or removes numeric OSTFP device step points at Source Ticks. Windows x64 Python and TypeScript tests cover identical output, Project Sync and exact Undo."
     ],
     "ja": [
       "自動制御点の追加・変更・削除",
-      "OSTFPの指定Source Tickにある段階的な制御点を追加・置換・削除します。確定・Undo後にProject Syncで購読中のToolに反映します。"
+      "SDK 1.xでOSTFPのデバイス用ステップ制御点をSource Tick単位で追加・変更・削除します。Windows x64のPython・TypeScriptで出力のバイト一致、Project SyncとUndoを検証。"
     ],
     "es": [
       "Edición de puntos guardados",
-      "Inserta, cambia o elimina un punto escalonado de OSTFP en un tick de origen. Project Sync actualiza las vistas al confirmar o deshacer."
+      "SDK 1.x edita puntos numéricos escalonados de dispositivos OSTFP en Source Ticks. En Windows x64 se verificaron bytes idénticos, Project Sync y deshacer en Python y TypeScript."
     ],
     "zh": [
       "增改和删除自动化点",
-      "在 OSTFP 的指定源时间刻度插入、替换或删除阶梯控制点。提交和撤销后由 Project Sync 刷新订阅视图。"
+      "SDK 1.x 按源时间刻度增改和删除 OSTFP 设备的数值阶梯控制点。在 Windows x64 上验证了 Python 与 TypeScript 输出字节一致、Project Sync 及精确撤销。"
     ]
   },
   "param-pair": {
@@ -2525,19 +2861,19 @@
     "target": "../../examples/sdk/network/README.md",
     "en": [
       "Participant access",
-      "Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities."
+      "Enrollment, certificate issuance and revocation, and cross-device trust policy belong to the host."
     ],
     "ja": [
       "参加者認証と権限管理",
-      "利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。"
+      "利用者登録、証明書の発行・失効、別端末間の信頼設定はホストが担当します。"
     ],
     "es": [
       "Acceso de participantes",
-      "El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos."
+      "El anfitrión gestiona altas, emisión y revocación de certificados y confianza entre equipos."
     ],
     "zh": [
       "参与者身份和权限",
-      "宿主负责注册、证书签发、运行时吊销和跨设备信任策略。"
+      "宿主负责用户注册、证书签发与吊销及跨设备信任策略。"
     ]
   },
   "network-devices": {
@@ -2685,6 +3021,321 @@
     "zh": [
       "独立启动协作宿主与发送端",
       "Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。"
+    ]
+  },
+  "piano-roll-note-read": {
+    "area": "midi-editing",
+    "level": "scoped",
+    "target": "../reference/python/score.md#read_core_note_window",
+    "en": [
+      "Piano roll note ranges",
+      "Python reads pitches and original gates for overlapping Core 6 notes."
+    ],
+    "ja": [
+      "ピアノロール・ノート範囲参照",
+      "Pythonで範囲に重なるCore 6ノートの音高と元の発音区間を参照します。"
+    ],
+    "es": [
+      "Intervalos de notas en piano roll",
+      "Python lee alturas y duraciones originales de las notas Core 6 que se solapan."
+    ],
+    "zh": [
+      "钢琴卷帘音符区间",
+      "Python 读取区间内重叠 Core 6 音符的音高与原始起止位置。"
+    ]
+  },
+  "piano-roll-note-place": {
+    "area": "midi-editing",
+    "level": "scoped",
+    "target": "../reference/python/score.md#stage_core_note_placements",
+    "en": [
+      "Note placement in an empty clip",
+      "Python stages nonoverlapping notes in one empty enabled melodic clip."
+    ],
+    "ja": [
+      "空のクリップへのノート入力",
+      "Pythonで空の有効なメロディークリップ1つに重ならないノートを入力できます。"
+    ],
+    "es": [
+      "Inserción de notas en un clip vacío",
+      "Python prepara notas sin solapamiento en un clip melódico vacío y activo."
+    ],
+    "zh": [
+      "在空片段中输入音符",
+      "Python 可在单个启用的空旋律片段中预备互不重叠的音符。"
+    ]
+  },
+  "midi-edit-cc": {
+    "area": "midi-editing",
+    "level": "preview",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Control Change (CC)",
+      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay."
+    ],
+    "ja": [
+      "コントロールチェンジ（CC）",
+      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+    ],
+    "es": [
+      "Cambio de control (CC)",
+      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows."
+    ],
+    "zh": [
+      "控制变更（CC）",
+      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+    ]
+  },
+  "midi-edit-pc": {
+    "area": "midi-editing",
+    "level": "preview",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Program Change (PC)",
+      "Python reads saved Core events and stages program 0–127 changes. Windows headless save, reopen and Undo replay."
+    ],
+    "ja": [
+      "プログラムチェンジ（PC）",
+      "PythonでCoreの保存済みイベントを参照し、program 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+    ],
+    "es": [
+      "Cambio de programa (PC)",
+      "Python lee eventos Core guardados y prepara cambios de program 0–127. Prueba sin interfaz en Windows."
+    ],
+    "zh": [
+      "音色变更（PC）",
+      "Python 读取已存 Core 事件并预备 program 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+    ]
+  },
+  "midi-edit-bend": {
+    "area": "midi-editing",
+    "level": "preview",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Pitch bend",
+      "Python reads saved Core events and stages value14 0–16383 changes. Windows headless save, reopen and Undo replay."
+    ],
+    "ja": [
+      "ピッチベンド",
+      "PythonでCoreの保存済みイベントを参照し、value14 0–16383 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+    ],
+    "es": [
+      "Inflexión de tono",
+      "Python lee eventos Core guardados y prepara cambios de value14 0–16383. Prueba sin interfaz en Windows."
+    ],
+    "zh": [
+      "弯音",
+      "Python 读取已存 Core 事件并预备 value14 0–16383 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+    ]
+  },
+  "midi-edit-channel-pressure": {
+    "area": "midi-editing",
+    "level": "preview",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Channel aftertouch",
+      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay."
+    ],
+    "ja": [
+      "チャンネルアフタータッチ",
+      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+    ],
+    "es": [
+      "Presión de canal",
+      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows."
+    ],
+    "zh": [
+      "通道触后",
+      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+    ]
+  },
+  "midi-edit-poly-pressure": {
+    "area": "midi-editing",
+    "level": "preview",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Polyphonic aftertouch",
+      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay."
+    ],
+    "ja": [
+      "ポリフォニックアフタータッチ",
+      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+    ],
+    "es": [
+      "Presión polifónica",
+      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows."
+    ],
+    "zh": [
+      "复音触后",
+      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+    ]
+  },
+  "piano-roll-general-edit": {
+    "area": "midi-editing",
+    "level": "planned",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "Move, resize and delete notes",
+      "Plan scoped changes that account for lyrics, per-note expression and Take references."
+    ],
+    "ja": [
+      "ノートの移動・長さ変更・削除",
+      "歌詞・ノート単位の表現・Takeの参照を検査できる汎用編集を計画します。"
+    ],
+    "es": [
+      "Mover, redimensionar y eliminar notas",
+      "Plan para editar respetando letra, expresión por nota y referencias a tomas."
+    ],
+    "zh": [
+      "移动、调整长度和删除音符",
+      "规划可核对歌词、逐音符表情和录音版本引用的编辑。"
+    ]
+  },
+  "midi-tool-value-transport": {
+    "area": "midi-editing",
+    "level": "example",
+    "target": "../HEADLESS_DAW.ja.md",
+    "en": [
+      "MIDI value proposals from Tools and plug-ins",
+      "In-process host and fixture Tool negotiate a draft operation over the shared proposal envelope. Independent hosts and native adapters require verification."
+    ],
+    "ja": [
+      "Tools・プラグインからのMIDI値編集提案",
+      "同一プロセス内のホストと試験用Toolが、共通エンベロープで草案の操作を交渉。独立ホストとネイティブ接続の試験が残ります。"
+    ],
+    "es": [
+      "Propuestas MIDI desde Tools y complementos",
+      "El anfitrión y una Tool de prueba negocian la operación con el sobre común. Faltan pruebas con anfitriones independientes y adaptadores nativos."
+    ],
+    "zh": [
+      "Tools 与插件提出 MIDI 值编辑",
+      "同一进程内的宿主和测试 Tool 通过通用提案信封协商草案操作。独立宿主及原生适配器仍需验证。"
+    ]
+  },
+  "transport-frame-control": {
+    "area": "arrangement",
+    "level": "stable",
+    "target": "../TRANSPORT.ja.md",
+    "en": [
+      "Play, stop, seek and loop (frame control)",
+      "Python plans the playback frame spans, trailing silence and next position. Exact loop wraps give the same frame sequence across block partitions."
+    ],
+    "ja": [
+      "再生・停止・シーク・ループ（フレーム制御）",
+      "Pythonで読み出し区間、末尾の無音、次の位置を計算。ブロックの分け方を変えても同じフレーム順でループします。"
+    ],
+    "es": [
+      "Reproducción, parada, búsqueda y bucle (control por fotogramas)",
+      "Python calcula tramos, silencio final y siguiente posición. La secuencia del bucle coincide con distintas divisiones de bloque."
+    ],
+    "zh": [
+      "播放、停止、定位与循环（帧控制）",
+      "Python 计算读取区间、末尾静音和下一位置。不同的块划分得到相同的循环帧顺序。"
+    ]
+  },
+  "transport-device-playback": {
+    "area": "arrangement",
+    "level": "host",
+    "target": "../TRANSPORT.ja.md",
+    "en": [
+      "Device playback and seek restoration",
+      "The host drives the audio device and restores voices, MIDI state and DSP state after a seek."
+    ],
+    "ja": [
+      "音声デバイスの再生とシーク時の状態復元",
+      "ホストが音声デバイスを駆動し、シーク時の発音、MIDI、DSPの状態を復元します。"
+    ],
+    "es": [
+      "Salida de audio y restauración tras búsqueda",
+      "El anfitrión controla el dispositivo y restaura voces, MIDI y DSP tras un salto."
+    ],
+    "zh": [
+      "音频设备播放与定位后的状态恢复",
+      "宿主驱动音频设备，并在定位后恢复发声、MIDI 与 DSP 状态。"
+    ]
+  },
+  "core-tempo-meter-map": {
+    "area": "arrangement",
+    "level": "stable",
+    "target": "../TEMPO_METER_MAP.ja.md",
+    "en": [
+      "Core tempo and meter maps",
+      "Python reads the complete authored Core 5.4.0 and 6.0.0 maps with exact step BPM, meter changes and optional beat groups."
+    ],
+    "ja": [
+      "Coreのテンポ・拍子マップ",
+      "PythonでCore 5.4.0・6.0.0の保存済み全テンポ点と全拍子点を参照。BPMの十進値と拍のグループを保持します。"
+    ],
+    "es": [
+      "Mapas Core de tempo y compás",
+      "Python lee los mapas completos de Core 5.4.0 y 6.0.0 con BPM exactos, cambios de compás y agrupaciones de pulsos."
+    ],
+    "zh": [
+      "Core 速度与拍号图",
+      "Python 读取 Core 5.4.0 和 6.0.0 中保存的全部变速与拍号点，保留精确 BPM 与拍组。"
+    ]
+  },
+  "native-audio-region-edit": {
+    "area": "pitch",
+    "level": "stable",
+    "target": "../AUDIO_CLIP_EDITING.ja.md",
+    "en": [
+      "Audio clip crop and move",
+      "Python, TypeScript and JavaScript stage bound native PCM WAV clips in device-free OSTFP 2.0.0. Windows reference save, reopen, PCM and Undo checks passed."
+    ],
+    "ja": [
+      "オーディオクリップのトリミング・移動",
+      "Python・TypeScript・JavaScriptで、デバイスのないOSTFP 2.0.0に保存されたPCM WAVのクリップを編集。Windowsで保存・再読込・PCM照合・Undoを検証。"
+    ],
+    "es": [
+      "Recorte y movimiento de clips de audio",
+      "Python, TypeScript y JavaScript preparan cambios en clips PCM WAV de OSTFP 2.0.0 sin dispositivos. Guardado, reapertura, PCM y deshacer probados en Windows."
+    ],
+    "zh": [
+      "音频片段裁剪与移动",
+      "Python、TypeScript 和 JavaScript 为无设备的 OSTFP 2.0.0 中已绑定 PCM WAV 的片段生成编辑候选。在 Windows 验证保存、重开、PCM 和撤销。"
+    ]
+  },
+  "network-status": {
+    "area": "network",
+    "level": "example",
+    "target": "network{lang}.md#network-status",
+    "en": [
+      "Check review progress",
+      "Python CLI, Windows loopback mTLS. Read-only status checks the transaction and reports a host instance, pending bytes and receipt. Elapsed time includes connection setup."
+    ],
+    "ja": [
+      "接続診断と転送状況の照会",
+      "Windowsのループバック相互TLSでPython CLIを検証。読み取り専用の照会で取引を照合し、ホストの起動識別子、残りバイト数、確定結果を表示。照会時間は接続処理を含みます。"
+    ],
+    "es": [
+      "Consultar el progreso",
+      "CLI Python con mTLS local en Windows. Consulta de solo lectura con instancia del anfitrión, bytes pendientes y recibo. El tiempo incluye la conexión."
+    ],
+    "zh": [
+      "连接诊断与传输进度",
+      "Windows 本机双向 TLS，Python CLI 只读核对事务并显示宿主实例、剩余字节及回执。耗时包含建立连接。"
+    ]
+  },
+  "network-suspend": {
+    "area": "network",
+    "level": "example",
+    "target": "network{lang}.md#network-suspend",
+    "en": [
+      "Pause participant access",
+      "Windows loopback example. Local SQLite controls persist across restarts. Resuming requires a fresh grant. Certificate revocation is separate."
+    ],
+    "ja": [
+      "参加者のアクセス停止と再開",
+      "Windowsのループバック参照例。ホスト側のSQLiteに停止状態を保存し、再起動後も維持。再開には新しい編集許可が必要です。証明書自体の失効は対象外です。"
+    ],
+    "es": [
+      "Suspender y reanudar el acceso",
+      "Ejemplo local de Windows. La suspensión persiste en SQLite tras reiniciar. Al reanudar se necesita un permiso nuevo. La revocación del certificado es independiente."
+    ],
+    "zh": [
+      "暂停和恢复参与者权限",
+      "Windows 本机示例。SQLite 保存暂停状态，重启后仍有效。恢复后须获取新许可。证书吊销另行管理。"
     ]
   }
 }

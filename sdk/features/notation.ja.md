@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[楽譜編集・MusicXML](#xml-status) · [ピアノ譜の譜表移動と連桁編集](#piano-staff) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead) · [再生中の小節の前で休みを分割](#split-playhead)
+[楽譜編集・MusicXML](#xml-status) · [ピアノ譜の譜表移動・連桁・休符編集](#piano-staff) · [楽譜認識](#recognition) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead) · [再生中の小節の前で休みを分割](#split-playhead)
 
 機械支援で作成した資料です。
 
@@ -17,16 +17,16 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実験段階 · Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、声部ごとの休符の区切り、付点休符を確認。付点・複付点を含む単音と同じ長さの最大8音の和音をタイでつなげます。歌詞の伸長線と反復は未対応です。 Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) |
+| 開発版CLIの書出は安定保証。1〜8パート、各1〜2声。保存前に音符・休符・歌詞を再照合。相互変換は実験段階です。Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) |
 
 <a id="piano-staff"></a>
-## ピアノ譜の譜表移動と連桁編集
+## ピアノ譜の譜表移動・連桁・休符編集
 
-小節の実範囲と声部別の連桁操作を確認し、音符と装飾音の譜表移動、部分連桁のプレビュー、分割・再接続ができます。
+小節の範囲と連桁操作を確認し、音符を移動できます。休符は指定した Source Tick で分割し、他の声部や手動の区切りを保ちます。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Python参照例。弱起・短縮最終小節・連符・譜表間の連桁・OSTFP往復を確認。DAW・描画は未検証。 338例 · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py) |
+| Python参照例。休符による連桁の中断、弱起・短縮最終小節、譜表間の連桁とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [休符の分割](../../examples/sdk/notation-melody/staff.md#split-rest) |
 
 <a id="recognition"></a>
 ## 楽譜認識
@@ -35,7 +35,7 @@ PDFやPNGの楽譜からCoreスコアの候補を作ります。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Experimental · Windows Python CLI、staff-grid 0.16。電子PDFと模擬スキャンで小節線前後の正常6件と訂正後12件が一致。片方だけの確認24件を保留。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review) |
+| Experimental · Windows Python CLI、staff-grid 0.17。電子PDFと模擬スキャンで小節末の間隔5通りを検証。正常30件と訂正後60件が一致。確認途中120件と欠損12件を保留。実機・DAW未検証。 | [楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="delete"></a>
 ## フレーズ削除

@@ -32,7 +32,7 @@ profile = json.loads(describe_capabilities())
 print(SDK_VERSION, [offer["id"] for offer in profile["offers"]])
 ```
 
-Try `ostf-convert import-musicxml score.musicxml new.ostf` to create a standalone Core score. Use `ostf-convert export-musicxml melody.ostf melody.musicxml` to create a new MusicXML 4.0 file from a supported SDK melody or piano part. [Example and limits](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/roundtrip.md)
+Try `ostf-convert import-musicxml score.musicxml new.ostf` to create a standalone Core score. The [stable develop export contract](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/export.md#en) covers `ostf-convert export-musicxml melody.ostf melody.musicxml` for 1–8 aligned SDK parts. The CLI reopens and compares the candidate before writing a new file. Import and general interchange remain experimental. [Example and limits](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/roundtrip.md)
 
 Use `ostf-validate --auto-core song.ostf` to validate a standalone score. The JSON report identifies the executed checks. The SDK also provides `ostf-convert` and `ostf-lite`. Each operation has its own supported inputs, budgets and diagnostics. [API reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/sdk/API_REFERENCE.md) · [Examples](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop/examples/sdk)
 
@@ -52,6 +52,47 @@ At the repository root run `python tools/bootstrap_baseline.py`, then `python -m
 The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the included notices.
 
 [SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#note-window)
+
+<a id="scale-additions"></a>
+## Adding scales · SDK 1.x
+
+Use the package root to read the harmony crossing a selection and add a timed scale
+without changing existing chords or scales.
+
+```text
+read_draft_scale_context(source, max_byte_length, start_tick, end_tick) -> DraftScaleContext
+encode_draft_scale_context(context) -> bytes
+parse_draft_scale_additions(source, start_tick, end_tick) -> tuple[dict, ...]
+stage_draft_scale_additions(source, start_tick, end_tick, expected_revision, current_revision, existing) -> tuple[dict, ...]
+write_draft_core_scale_additions(source, expected_identity, max_byte_length, start_tick, end_tick, proposal) -> DraftCoreScaleOutput
+write_ostfp_scale_additions(source, expected, limits, start_tick, end_tick, proposal, *, candidate=False) -> ByteSequence
+```
+
+Pass a half-open range in Score Ticks. Staging needs all existing scale placements.
+Supply the original artifact identity to the writer. Use candidate mode for native
+OSTFP. Existing draft names remain valid. Writers now reject IDs already used elsewhere
+in the score and malformed chord placements. Allocate a fresh ID and refresh stale
+selections before retrying. See [revision 1 examples and errors](../../examples/sdk/tools-editing/README.md#compare-score-edits).
+
+<a id="selected-split"></a>
+## Splitting selected notes · SDK 1.x
+
+Use the package root to turn one sustained note into repeated attacks. Keep the first
+ID and provide a fresh ID for every subsequent stroke in proposal order.
+
+```text
+parse_draft_note_splits(source, selected_notes) -> tuple[dict, ...]
+stage_draft_note_splits(source, selected_notes, expected_revision, current_revision, reserved_ids, new_note_ids) -> tuple[dict, ...]
+write_draft_core_note_splits(source, expected, max_byte_length, track_id, clip_id, selected_ids, proposal, new_note_ids) -> DraftCoreNoteSplitOutput
+write_ostfp_note_splits(source, expected, limits, track_id, clip_id, selected_ids, proposal, new_note_ids, *, candidate=False) -> ByteSequence
+```
+
+The parser checks the proposal against selected half-open Score Tick intervals.
+Staging checks the revision and reserved IDs. Writers require the original artifact
+identity and validate the entire proposal before returning a candidate. Use candidate
+mode for native OSTFP. Pass ID lists, never a string. A single identical stroke now
+preserves the original note bytes. Existing names and call signatures are unchanged.
+See [revision 1, examples and errors](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison).
 
 <a id="selected-velocity"></a>
 ## Selected attack velocity · SDK 1.x
@@ -95,3 +136,31 @@ assert negotiate_draft_tool(host, tool, target, features) is None
 Pass decoded declarations with nonempty names. Use the highest shared positive integer up to 2**53 - 1. Booleans do not qualify. All rows apply to every advertised revision. Host rows identify supported operation and target pairs. For the exact target, each tool row requires every listed feature. Alternative rows qualify independently. Each operation appears once in first eligible tool order. No common revision or eligible operation returns `None`. Results are fresh dictionaries with independent mutable lists.
 
 For a single available feature pass `{"stop"}` or `["stop"]`. A bare string or bytes now returns `None` to prevent substring matches. Malformed requirement lists cannot grant an operation. Use an empty list for no requirements. Validate wire declarations before negotiating. Recheck after host or selection changes. Discovery, proposal transport, authorization, execution and Undo have separate contracts.
+
+## Saved device automation points
+
+`insert_ostfp_device_automation_point`, `replace_ostfp_device_automation_point`, `remove_ostfp_device_automation_point`
+
+SDK 1.x supports one numeric device step point per edit in a supported OSTFP with one Production Session companion. Address the lane by ID and use a nonnegative safe integer Source Tick. Insert only at an empty tick. Replace or remove only an existing point. Values range from 0 to 1 inclusive. Removing the last point is refused. After removing the first point, the baseline before the next point is unresolved.
+
+The writers return candidate bytes. They reject a stale ZIP identity and preserve the original bytes on an unchanged replacement. The reference host checks the saved revision even after an exact Undo. Only boolean `true` confirms a save or grants permission. Hosts that supplied strings or numbers must pass explicit booleans. SDK signatures are unchanged.
+
+[Run the paired example](../../examples/sdk/tools-editing/README.md#sync-saved-automation-after-commit)
+
+## Parameter Catalog reads
+
+`parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog`
+
+Read one host-authorized Parameter Catalog revision 1 (up to 65,536 UTF-8 bytes) to display a control. Use the parameter ID for selection. Names and choice labels may repeat. Show the current value only with read access. Write, automation and modulation are independent grants.
+
+The SDK validates structure and domains. Check the returned instance and product against discovery and the project and revision against the current request before displaying values. A denied pipe reply (`null`) differs from a valid empty parameter list. A mismatched reply must be discarded. Re-read before proposing an edit. SDK 1.x retains the existing signatures and diagnostics. No migration is needed.
+
+[Run the paired example](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
+## Project Sync notifications
+
+SDK 1.x guarantees serialized in-process polling. Give each open project a unique ID. Poll `notice` from the last **accepted** revision, even for the sender. Repeat a missed poll. On `notify`, hide the old snapshot and use `read` and `accept` to refresh. A newer notice raises the minimum acceptable revision. Disconnect clients on close.
+
+Publish complete authorized views after commit. A competing commit or closure during capture raises `SDK.STALE_ARTIFACT`. A changed set of scopes raises `SDK.INVALID_ARGUMENT`. Neither failure publishes the rejected views. No signature migration is needed. Persistence and external DAWs are outside this guarantee.
+
+[Run the paired example](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)

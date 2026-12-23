@@ -1,0 +1,42 @@
+{
+  "commit": "b68f300b9cc01b561c4f7b26102ebf6fb48e3c73",
+  "cases": {
+    "melody": {
+      "measures": 3,
+      "voices": 2,
+      "outputSha256": "a36c6ea0c88e4403d1cc2ca864baa2f8d2286923653622bdce9640185a4b06ad"
+    },
+    "piano": {
+      "measures": 1,
+      "voices": 2,
+      "outputSha256": "e423e76bf2e08c9eea3ea4edb5bc4d7bf51ddb4c3176e9c77ca32df9fec9c0c0"
+    },
+    "ensemble": {
+      "measures": 1,
+      "voices": 3,
+      "parts": 2,
+      "outputSha256": "4bc4e1b9ee580abe52d447489838fda41c1f57c109733f41922180160bca7901"
+    },
+    "choir": {
+      "measures": 1,
+      "voices": 2,
+      "parts": 2,
+      "outputSha256": "836b26beeace6f31adf82d41d3e761b72cb807bbaed1c29a6849f42993ef800b"
+    },
+    "chord": {
+      "measures": 1,
+      "voices": 1,
+      "outputSha256": "b38946e9de990e41425e7f5dd4d70d7f01646d1143ea4045edc077327b48e3a2"
+    },
+    "dotted": {
+      "measures": 1,
+      "voices": 1,
+      "outputSha256": "38a2c4139e04b8e256d5830a0201de8ddd4c7d50a72bdf3ee925d065918bf3e7"
+    },
+    "rests": {
+      "measures": 2,
+      "voices": 1,
+      "outputSha256": "1cd3bf504da094a3d228a314b19c3480dd1a16b1877a53a8e1babd91ce645bfc"
+    }
+  }
+}
