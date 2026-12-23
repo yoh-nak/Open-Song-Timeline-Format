@@ -28,7 +28,8 @@ struct Queue {
 #include "clap_timing.hpp"
 
 int main(int argc,char **argv) {
-    CHECK(argc==1 || (argc==2 && !std::strcmp(argv[1],"--timing")));
+    const bool paced=argc==2 && !std::strcmp(argv[1],"--paced");
+    CHECK(argc==1 || paced || (argc==2 && !std::strcmp(argv[1],"--timing")));
     auto lib=LoadLibraryW(L".\\OSTFSynth.clap");
     CHECK(lib);
     auto entry=reinterpret_cast<const clap_plugin_entry_t*>(GetProcAddress(lib,"clap_entry"));
@@ -60,7 +61,7 @@ int main(int argc,char **argv) {
     b.in_events=&q.api;
     if (argc==2) {
         for (unsigned width:{64u,128u,480u})
-            CHECK(!measure_blocks(p,b,q,width));
+            CHECK(!measure_blocks(p,b,q,width,paced));
         p->stop_processing(p);
         p->deactivate(p);
         p->destroy(p);
