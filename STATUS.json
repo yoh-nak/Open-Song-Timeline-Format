@@ -28389,5 +28389,11 @@
     "hostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51233668367",
     "hostedPlatforms": "Windows x64, Linux x64, macOS arm64",
     "macJob": "success"
+  },
+  "rustScoreIndependentCConsumer": {
+    "branch": "develop",
+    "status": "independent-c-consumer-windows-local-verified",
+    "verification": "Windows x64: MSVC C11 client built with the public header and tested against the pinned DLL and both current Rust builds. Exact UTF-8 title, length query, short buffer and byte cap checked.",
+    "next": "Confirm hosted Windows, Linux and macOS jobs before publishing the bounded Score C ABI guarantee."
   }
 }
