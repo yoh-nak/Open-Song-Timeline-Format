@@ -159,26 +159,26 @@
     "en": {
       "name": "Stereo compressor",
       "purpose": "Duck music under a voice or blend compressed and dry audio.",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Planar and interleaved stereo. Offline 44.1/48 kHz, self/mono/stereo key. Muted WASAPI 48 kHz, mono key, 810000 events in 30 s per layout, no misses. No DAW guarantee.",
-      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#en) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Planar/LR, DCK1 recall at 44.1/48 kHz. Muted WASAPI 48 kHz mono key, 810000 events and 3000 snapshots in 30 s, no misses. No DAW guarantee.",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#en) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv)"
     },
     "ja": {
       "name": "ステレオコンプレッサー",
       "purpose": "ボーカルに合わせて伴奏を下げたり、圧縮音を原音に混ぜたりします。",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 左右別・左右交互のステレオ。44.1/48 kHzで自己・モノ・ステレオ検出を確認。消音WASAPI 48 kHz、モノ検出で各形式30秒・81万件の変更、超過なし。実DAW未検証。",
-      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#ja) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 左右別・左右交互。44.1/48 kHzでDCK1設定復元を確認。消音WASAPI 48 kHz、モノ検出で30秒間に81万件の変更と設定取得3000回、超過なし。実DAW未検証。",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#ja) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv)"
     },
     "es": {
       "name": "Compresor estéreo",
       "purpose": "Atenuar música con la voz o mezclar señal comprimida y directa.",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Estéreo planar e intercalado. 44.1/48 kHz, detector interno, mono y estéreo. WASAPI silenciado a 48 kHz, detector mono, 810000 eventos en 30 s por formato sin excesos. Sin garantía en DAW.",
-      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#es) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Planar e intercalado, restauración DCK1 a 44.1/48 kHz. WASAPI silenciado a 48 kHz, detector mono, 810000 eventos y 3000 capturas en 30 s sin excesos. Sin garantía en DAW.",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#es) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv)"
     },
     "zh": {
       "name": "立体声压缩器",
       "purpose": "根据人声降低伴奏音量，或混合压缩声与干声。",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 分平面和交错立体声。44.1/48 kHz 验证自身、单声道和立体声检测。静音 WASAPI 48 kHz，单声道检测，两种格式各 30 秒、81 万次更新，未超时。未验证 DAW。",
-      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#zh) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 分平面和交错，44.1/48 kHz 验证 DCK1 设置恢复。静音 WASAPI 48 kHz，单声道检测，30 秒内 81 万次更新和 3000 次设置快照，未超时。未验证 DAW。",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#zh) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv)"
     }
   }
 }

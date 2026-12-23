@@ -71,4 +71,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · 分平面和交错立体声。44.1/48 kHz 验证自身、单声道和立体声检测。静音 WASAPI 48 kHz，单声道检测，两种格式各 30 秒、81 万次更新，未超时。未验证 DAW。 | [C99](../../examples/sdk/effects-host/DUCK.md#zh) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · 分平面和交错，44.1/48 kHz 验证 DCK1 设置恢复。静音 WASAPI 48 kHz，单声道检测，30 秒内 81 万次更新和 3000 次设置快照，未超时。未验证 DAW。 | [C99](../../examples/sdk/effects-host/DUCK.md#zh) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) |

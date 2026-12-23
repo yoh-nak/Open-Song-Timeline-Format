@@ -13,6 +13,13 @@ int32_t duck_create(unsigned hz, size_t maximum,
                     float mix, duck_insert **out);
 void duck_destroy(duck_insert *s);
 int32_t duck_reset(duck_insert *s);
+/* DCK1 parameter targets only. Save between calls on the processing owner
+   into exactly 56 caller-owned bytes. Persist them outside the callback.
+   Restore only while stopped, at the same rate. Success clears history
+   and applies the mix immediately. Failure preserves the live instance. */
+enum { DUCK_SETTINGS_BYTES = 56 };
+int32_t duck_save_settings(const duck_insert *s, uint8_t *data, size_t bytes);
+int32_t duck_restore_stopped(duck_insert *s, const uint8_t *data, size_t bytes);
 /* Audio owner between blocks. 0 = dry bypass, 1 = fully compressed.
    A new target ramps from the current mix over 64 samples. */
 int32_t duck_set_mix(duck_insert *s, float mix);
