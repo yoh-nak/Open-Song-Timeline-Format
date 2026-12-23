@@ -13,11 +13,11 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **19** · ◐ Soporte limitado **5** · P Vista previa **18** · △ Experimental **20** · E Ejemplo de referencia **16**
+**Implementación**  ◎ Contrato estable **19** · ◐ Soporte limitado **5** · P Vista previa **18** · △ Experimental **20** · E Ejemplo de referencia **17**
 
-**Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
+**Planes y carencias**  ◇ Previsto **2** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
-**Pruebas y garantías**  ? Sin verificar **10** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Anfitrión AUv2](#scope-auv2) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
+**Pruebas y garantías**  ? Sin verificar **11** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
 **Responsabilidad y alcance**  H Responsabilidad del anfitrión **4** · — Fuera de alcance **3** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
@@ -76,7 +76,7 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 | [Congelación de pistas](../reference/python/archive.md#stage_draft_track_freeze) | Parcial | La API en borrador guarda audio verificado y conserva el origen. | Renderizar y cambiar la fuente de reproducción |
 | [Mezcla final y exportación WAV](compatibility.es.md#formats) | Parcial | El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión. | Renderizar pistas, mezclar buses, gestionar colas y codificar |
 | [Exportación por pistas](../../examples/sdk/offline-singing/native-stems.md) | Ejemplo | Ejemplo Node y C# con dos pistas vocales sintetizadas. | Seleccionar y exportar pistas o buses por lotes |
-| [Colaboración en red](network.es.md#network-delivery) | Ejemplo | Consulta los rangos guardados y el recibo antes de reenviar una edición WAV. | El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos. |
+| [Colaboración en red](network.es.md#network-standalone) | Ejemplo | Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado. | El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos. |
 | [Intercambio de notas entre proyectos](conversion.es.md#dawproject) | Ejemplo | Ejemplo experimental entre Core, DAWproject y cuatro formatos vocales. Letra y velocidad dependen del formato. | Revisar pérdidas y probar el destino |
 | [Reparto vocal y recuperación](singing.es.md#voice-binding) | Ejemplo | Ejemplo AFI de dos voces con resíntesis selectiva y WAV guardados verificados. | Gestionar reparto, fuentes y modo de reproducción |
 
@@ -272,7 +272,7 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-network"></a>
 ## Colaboración en red
 
-[Leyenda](#legend) · **◐** Soporte limitado · **E** Ejemplo de referencia · **◇** Previsto · **H** Responsabilidad del anfitrión
+[Leyenda](#legend) · **◐** Soporte limitado · **E** Ejemplo de referencia · **◇** Previsto · **?** Sin verificar · **H** Responsabilidad del anfitrión
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
@@ -282,7 +282,8 @@ Los símbolos enlazados llevan a las pruebas.
 | [Historial de Distributed Session 0.7](network.es.md#session-history)<a id="scope-session-history"></a> | **◐** | A | ? | — | Recupera eventos, pistas asignadas y posición a partir de una instantánea fiable. La revisión de SQLite se separa del estado musical. |
 | [Lectura de Distributed Session 0.8](network.es.md#session-read)<a id="scope-session-read"></a> | **◐** | A | ? | — | El lector de Core 6.0.0 valida funciones y vínculos de instantáneas y eventos. Falta la aplicación completa de eventos. |
 | [Acceso de participantes](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **H** | H | ? | ? | El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos. |
-| [Colaboración entre dos equipos](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **◇** | ? | ? | ◇ | Se prevé comprobar recibos por HTTPS autenticado con retrasos, pérdidas y reintentos. |
+| [Colaboración entre dos equipos](../../examples/sdk/network/README.md#standalone)<a id="scope-network-devices"></a> | **?** | ? | ? | ◇ | IPv4 privada configurable. Falta medir dos equipos físicos, latencia y pérdida de paquetes. |
 | [Reproducción sincronizada](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **◇** | ? | ? | ◇ | Se medirán la deriva del reloj y la alineación de Visit entre equipos. Sin garantía de latencia para tocar en directo. |
 | [Reanudar una edición con TLS mutuo](network.es.md#network-mtls)<a id="scope-network-mtls"></a> | **E** | E | ? | — | HTTPS local en Windows, TLS 1.3. Python y Node.js reanudan un WAV de 200 ms tras rotar certificados y recuperan el recibo. Se rechazan certificados y permisos anteriores al reiniciar. |
 | [Recuperación automática por HTTPS](network.es.md#network-delivery)<a id="scope-network-delivery"></a> | **E** | E | ? | — | Python y mTLS local en Windows. Con retrasos, pérdidas y respuestas antiguas se reenvió un rango del WAV de 200 ms. El WAV de 60 s usó 46 rangos y una revisión. Sin prueba entre equipos. |
+| [Anfitrión y remitente independientes](network.es.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | CLI Python en Windows, 127.0.0.2. Procesos, credenciales y carpetas separados. Tras reiniciar se recuperó el recibo y se exportó el archivo de prueba idéntico. Sin segundo equipo. |

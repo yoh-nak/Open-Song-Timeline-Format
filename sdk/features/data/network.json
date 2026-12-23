@@ -180,5 +180,31 @@
       "status": "Windows 本机双向 TLS，Python 在延迟、消息丢失及旧响应下仅重发 200 毫秒 WAV 的一个分段。60 秒 WAV 的 46 段各发送一次，修订一次。未测跨设备丢包。",
       "links": "[HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py)"
     }
+  },
+  "network-standalone": {
+    "en": {
+      "name": "Standalone review host and sender",
+      "purpose": "Approve a WAV edit, send it over mutual TLS and export the saved project.",
+      "status": "Python CLI on Windows, 127.0.0.2. Separate processes, credentials and working directories. Restart recovered the receipt and exported the exact fixture. No second device.",
+      "links": "[CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py)"
+    },
+    "ja": {
+      "name": "共同編集ホストと送信側の独立起動",
+      "purpose": "WAVの差し替え案を承認し、相互TLSで送信して確定済みのプロジェクトを書き出します。",
+      "status": "Windowsの127.0.0.2でPython CLIを別プロセス・別フォルダー・別証明書で検証。再起動後の結果照会とOSTFPの書き出しに成功。試験データはバイト単位で一致。別端末間は未検証。",
+      "links": "[CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py)"
+    },
+    "es": {
+      "name": "Anfitrión y remitente independientes",
+      "purpose": "Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado.",
+      "status": "CLI Python en Windows, 127.0.0.2. Procesos, credenciales y carpetas separados. Tras reiniciar se recuperó el recibo y se exportó el archivo de prueba idéntico. Sin segundo equipo.",
+      "links": "[CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py)"
+    },
+    "zh": {
+      "name": "独立启动协作宿主与发送端",
+      "purpose": "批准 WAV 替换提案，通过双向 TLS 发送并导出已保存的工程。",
+      "status": "Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。",
+      "links": "[CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py)"
+    }
   }
 }

@@ -101,5 +101,6 @@
   "network-mtls": ["sample", "unknown", "na"],
   "legacy-vocal-files": ["blocked", "blocked", "na"],
   "vocal-editor-check": ["unknown", "unknown", "na"],
-  "network-delivery": ["sample", "unknown", "na"]
+  "network-delivery": ["sample", "unknown", "na"],
+  "network-standalone": ["sample", "unknown", "unknown"]
 }

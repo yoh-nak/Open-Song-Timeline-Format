@@ -469,7 +469,7 @@
   "networkCollaborationRoadmap": {
     "date": "2026-12-23",
     "branch": "develop",
-    "status": "Windows loopback mTLS automatic recovery example verified for short and 60 s WAV edits. SDK Core unchanged.",
+    "status": "Standalone Python mTLS review CLI implemented. Verified on one Windows machine with separate sender and host processes. SDK Core unchanged.",
     "verifiedSource": "7cb00801a117c3363b9eb5e51e506ac2b2341418",
     "sdk": "TypeScript and Python 1.1.27, source checkout",
     "evidence": [
@@ -490,8 +490,8 @@
       "Add resumable notifications with a snapshot fallback. Keep Distributed Session 0.7 lifecycle history separate from the project revision and storage revision. Establish an independent 0.8 event application matrix for Core 6.0.0 before claiming parity.",
       "Measure clock uncertainty, drift and Visit alignment before synchronized playback. Evaluate live audio latency and jitter separately. Automatic musical merges and low-latency ensemble playing are outside the first scope."
     ],
-    "notRun": "Physical packet loss, two devices, live revocation, user enrollment, playback and external DAW. No release.",
-    "next": "Define a two-device test harness for the same HTTPS exchange with explicit endpoints, certificate names and independent participant credentials. Keep the default host loopback-only.",
+    "notRun": "No physical second device, LAN traffic, firewall changes, packet loss measurements, enrollment, live revocation, DAW, playback or release.",
+    "next": "Exercise the CLI on two trusted endpoints with separate private keys and an IP SAN. Compare approved inventory, transaction receipt and exported members, including restart. Preserve loopback default.",
     "localReference": {
       "source": "examples/sdk/network/",
       "command": "PYTHONPATH=sdk/python/src python -m unittest discover -s examples/sdk/network -p 'test_*.py' -v",
@@ -501,7 +501,8 @@
       "wav": "examples/sdk/network/{transfer.py,staging.py,wav_fixture.py,test_wav_resume.py,host.py}. Five HTTP tests passed including two title regressions. Synthetic 48 kHz mono PCM16, 9600 frames. 19244 WAV bytes plus 1736 Score and Manifest bytes. Python delivered six ranges, Node.js the remaining six after restart. Exact project, backing and Undo bytes, receipt replay, invalid stored range and revoked access checked.",
       "longTake": "examples/sdk/network/{transfer.py,staging.py,host.py,wav_fixture.py,test_long_take.py}. Seven tests passed. Python sent 5760044 WAV bytes (48 kHz mono PCM16) plus Score and Manifest in 46 ranges. SQLite page limits caused HTTP 507 during staging and publication. After restart, only missing ranges were sent, ready survived termination and replay produced one revision with exact result and Undo bytes. Checked exact stored ZIP and expanded boundaries and one byte below.",
       "mtls": "examples/sdk/network/{transport.py,host.py,client.mjs,test_mtls.py,tls_fixture.py,requirements-mtls.txt}. Python 3.12.14, OpenSSL 3.5.8, Node.js 24.19.0, cryptography 50.0.2 test fixtures only. 11 network tests passed including four TLS cases. Certificate rotation at host restart, 6+6 range transfer of a 200 ms synthetic WAV, receipt after forced exit, exact retry. Wrong host, untrusted issuer, missing or wrong-purpose client certificate, duplicate pin, other participant, replaced certificate and stale grant refused.",
-      "delivery": "examples/sdk/network/{delivery.py,impaired_host.py,test_delivery.py,host.py}. Python 3.12.14, SDK 1.1.27, TLS 1.3. One of 12 short WAV ranges resent after a pre-save drop, stale response, deadline and lost replies. The 60 s WAV used 46 ranges once, two commit requests and one revision. Permission denial, wrong inventory and recovery budget checked. A TLS refusal regression initially did not surface an exception. test_mtls.py now exposes abrupt EOF and the focused check passed three times. All 15 network tests and 6 catalog tests passed on rerun."
+      "delivery": "examples/sdk/network/{delivery.py,impaired_host.py,test_delivery.py,host.py}. Python 3.12.14, SDK 1.1.27, TLS 1.3. One of 12 short WAV ranges resent after a pre-save drop, stale response, deadline and lost replies. The 60 s WAV used 46 ranges once, two commit requests and one revision. Permission denial, wrong inventory and recovery budget checked. A TLS refusal regression initially did not surface an exception. test_mtls.py now exposes abrupt EOF and the focused check passed three times. All 15 network tests and 6 catalog tests passed on rerun.",
+      "standalone": "examples/sdk/network/{review.py,transport.py,host.py,delivery.py,test_standalone.py}. SDK 1.1.27. Windows loopback 127.0.0.2, private IPv4 parameter checks, independent credentials and folders, one approved 12-range WAV replacement. CLI prepare, inspect, serve, send and export. Receipt after restart and byte-exact stored fixture verified. Wrong participant certificate, altered approval hash, database scope mismatch and export overwrite refused. All 17 network tests and 8 catalog tests passed."
     }
   },
   "singingNativeStems": {

@@ -1,6 +1,7 @@
-"""Loopback mTLS with a private CA and an explicit participant allowlist."""
+"""Review mTLS with a private CA and an explicit participant allowlist."""
 from hashlib import sha256
 from http.server import HTTPServer
+from ipaddress import IPv4Address, IPv4Network
 import re
 import ssl
 
@@ -27,11 +28,22 @@ def client_context(config):
     return context
 
 
+def endpoint(address, port, *, secure):
+    """A concrete loopback or explicitly chosen private IPv4 address."""
+    ip = IPv4Address(address)
+    lan = any(ip in IPv4Network(block) for block in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
+    if not ip.is_loopback and not (secure and lan):
+        raise ValueError("Choose loopback or a private IPv4 interface with mutual TLS")
+    if type(port) is not int or not 0 <= port <= 65535:
+        raise ValueError("Invalid port")
+    return str(ip), port
+
+
 class ReviewServer(HTTPServer):
-    def __init__(self, handler, context, pins):
+    def __init__(self, handler, context, pins, address='127.0.0.1', port=0):
         self.tls = context
         self.pins = pins
-        super().__init__(("127.0.0.1", 0), handler)
+        super().__init__(endpoint(address, port, secure=context is not None), handler)
 
     def get_request(self):
         sock, address = super().get_request()

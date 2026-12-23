@@ -11,6 +11,60 @@ python -m pip install -r examples/sdk/network/requirements-mtls.txt
 python -m unittest discover -s examples/sdk/network -p 'test_*.py' -v
 ```
 
+<a id="standalone"></a>
+## Separate processes · 独立起動 · Procesos separados · 独立进程
+
+[CLI](review.py) · [Windows test](test_standalone.py) · [TLS](transport.py) · [WAV fixture](wav_fixture.py)
+
+```powershell
+# Windows loopback test with temporary credentials and independent working directories
+python examples/sdk/network/test_standalone.py -v
+```
+
+```text
+Sender / 送信側                                  Host / ホスト
+base.ostfp + result.ostfp + intent.json           base.ostfp
+prepare → offer.json ─── separate handoff ──────► inspect → approve SHA-256
+client.key + client.pem                           server.key + server.pem + client.pem
+send ─────────────── mTLS + approved ranges ────► serve → review.sqlite
+     ◄──────────────────── receipt ──────────────        → export → saved.ostfp
+```
+
+**English** · Start from the same closed 5.4 snapshot. Prepare the offer with a scoped intent and give the host the offer and public client certificate separately. Check project, document pointers, assets and digests before approving. Inspection shows declared changes. The host checks the actual bytes during upload. Keep private keys on their respective endpoints. Use a trusted test network only. The certificate must include the server IP in its IP subject alternative names. The Python example defaults to 127.0.0.1 port 8443 and accepts an explicit private IPv4 address. Only separate processes on Windows 127.0.0.2 were tested here. Two physical devices remain unverified.
+
+**日本語** · 両者が同じ固定5.4のスナップショットを用意します。送信側は変更範囲を指定して提案を作成し、提案ファイルとクライアントの公開証明書をホストに別途渡します。ホストは対象プロジェクト、変更箇所、素材、ダイジェストを確認し、承認する提案のSHA-256を指定します。事前確認は申告内容が対象で、実データは転送時に検査します。秘密鍵は各端末で保管します。信頼できる試験用ネットワークに限定し、サーバー証明書のSANに接続先IPを登録してください。既定は127.0.0.1の8443番ポートです。プライベートIPv4を明示指定できます。今回はWindowsの127.0.0.2で別プロセスを検証しました。別端末間は未検証です。
+
+**Español** · Ambos usan la misma instantánea cerrada 5.4. Entrega al anfitrión la propuesta y el certificado público del cliente. Revisa el proyecto, los cambios declarados y las huellas antes de aprobar. Los bytes se validan al recibirlos. Conserva cada clave privada en su equipo. Usa una red de pruebas de confianza y un certificado con la IP del servidor en SAN. El valor inicial es 127.0.0.1 y puerto 8443. Se admite IPv4 privada explícita. Se probaron procesos separados en Windows con 127.0.0.2. Falta validar dos equipos.
+
+**简体中文** · 双方使用同一份依赖完整的 5.4 快照。将提案文件和客户端公钥证书另行交给宿主。批准前核对工程、声明的修改范围、素材和摘要，传输时再校验实际字节。各端保管自己的私钥。仅用于可信测试网络，服务器证书的 SAN 应包含目标 IP。默认地址为 127.0.0.1，端口为 8443，可明确指定私有 IPv4。已在 Windows 的 127.0.0.2 上验证独立进程，尚未验证两台设备。
+
+```powershell
+# Both sides, from the repository root with PYTHONPATH set as above
+$cli = "examples/sdk/network/review.py"
+$ip = "127.0.0.1"
+
+# Sender
+python $cli prepare --base base.ostfp --result result.ostfp --intent intent.json --out offer.json
+
+# Host, after receiving offer.json and client.pem
+python $cli inspect --base base.ostfp --offer offer.json
+$approved = Read-Host "Reviewed offer_sha256"
+python $cli serve --base base.ostfp --offer offer.json --approve-sha256 $approved --actor guest --participant-cert client.pem --ca ca.pem --cert server.pem --key server.key --address $ip --db review.sqlite
+
+# Sender, while the host is running
+python $cli send --base base.ostfp --offer offer.json --result result.ostfp --actor guest --ca ca.pem --cert client.pem --key client.key --address $ip
+
+# Host, after applied
+python $cli export --db review.sqlite --out saved.ostfp
+```
+
+| Operation | English / 日本語 / Español / 简体中文 |
+|---|---|
+| `GET /review/{project}/{actor}/{tx}/{digest}/grant` | Pinned client only / 登録した証明書のみ / Solo certificado autorizado / 仅限绑定证书 |
+| `serve` | One approved change per database / 1データベースにつき1案 / Una propuesta por base / 每库一项提案 |
+| `send` | Repeat for receipt after restart / 再起動後は同じ操作で結果照会 / Repetir para recuperar el recibo / 重启后重复操作查询回执 |
+| `export` | New file only, verified project members / 新規ファイルのみ、メンバーを照合 / Solo archivo nuevo y miembros verificados / 仅新文件，校验成员 |
+
 <a id="delivery"></a>
 ## HTTPS · Request recovery / 自動復旧 / Recuperación / 自动恢复
 

@@ -577,25 +577,25 @@
   },
   "network-review": {
     "coverage": "example",
-    "evidence": "network-delivery",
+    "evidence": "network-standalone",
     "en": [
       "Network collaboration",
-      "Check saved ranges and the receipt before retrying a WAV edit.",
+      "Approve a WAV edit, send it over mutual TLS and export the saved project.",
       "Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities."
     ],
     "ja": [
       "ネットワークと共同制作",
-      "応答が途切れたときに、保存済みの区間と編集結果を確認してから再送します。",
+      "WAVの差し替え案を承認し、相互TLSで送信して確定済みのプロジェクトを書き出します。",
       "利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。"
     ],
     "es": [
       "Colaboración en red",
-      "Consulta los rangos guardados y el recibo antes de reenviar una edición WAV.",
+      "Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado.",
       "El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos."
     ],
     "zh": [
       "网络协作",
-      "在重试 WAV 编辑之前查询已保存的分段和回执。",
+      "批准 WAV 替换提案，通过双向 TLS 发送并导出已保存的工程。",
       "宿主负责注册、证书签发、运行时吊销和跨设备信任策略。"
     ]
   },

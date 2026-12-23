@@ -13,11 +13,11 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **19** · ◐ Limited support **5** · P Preview **18** · △ Experimental **20** · E Reference example **16**
+**Implementation**  ◎ Stable contract **19** · ◐ Limited support **5** · P Preview **18** · △ Experimental **20** · E Reference example **17**
 
-**Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [Two-device collaboration](#scope-network-devices) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
+**Plans and gaps**  ◇ Planned **2** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
-**Evidence and guarantees**  ? Unverified **10** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [AUv2 host](#scope-auv2) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
+**Evidence and guarantees**  ? Unverified **11** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
 **Responsibility and scope**  H Host responsibility **4** · — Out of scope **3** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
@@ -76,7 +76,7 @@ Counts cover the selected tasks only. They measure neither development effort no
 | [Track freeze](../reference/python/archive.md#stage_draft_track_freeze) | Partial | Draft API packages a verified render and preserves the source. | Render the track and switch playback sources |
 | [Mixdown and WAV export](compatibility.md#formats) | Partial | Serial DSP produces PCM. WAV writing is shown in offline examples. | Render all tracks, mix buses, handle tails and encode |
 | [Stem export](../../examples/sdk/offline-singing/native-stems.md) | Example | Node and C# example exchanges two synthesized vocal stems. | Select and batch-render arbitrary tracks or buses |
-| [Network collaboration](network.md#network-delivery) | Example | Check saved ranges and the receipt before retrying a WAV edit. | Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities. |
+| [Network collaboration](network.md#network-standalone) | Example | Approve a WAV edit, send it over mutual TLS and export the saved project. | Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities. |
 | [Project note exchange](conversion.md#dawproject) | Example | Experimental Core interchange with DAWproject and four vocal formats. Lyrics and velocity support differ. | Review losses and test in the destination editor |
 | [Vocal arrangement and recall](singing.md#voice-binding) | Example | Two-voice IPA example with selective resynthesis and verified stored WAVs. | Manage cast, fonts and playback policy |
 
@@ -272,7 +272,7 @@ Linked symbols open the supporting evidence.
 <a id="area-network"></a>
 ## Network collaboration
 
-[Symbol key](#legend) · **◐** Limited support · **E** Reference example · **◇** Planned · **H** Host responsibility
+[Symbol key](#legend) · **◐** Limited support · **E** Reference example · **◇** Planned · **?** Unverified · **H** Host responsibility
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
@@ -282,7 +282,8 @@ Linked symbols open the supporting evidence.
 | [Distributed Session 0.7 history](network.md#session-history)<a id="scope-session-history"></a> | **◐** | A | ? | — | Replay verified events, track assignments and position from a trusted snapshot. SQLite storage revisions are separate from performance state. |
 | [Distributed Session 0.8 reading](network.md#session-read)<a id="scope-session-read"></a> | **◐** | A | ? | — | Core 6.0.0 reader checks document roles and bindings for snapshots and events. Full event application remains open. |
 | [Participant access](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **H** | H | ? | ? | Enrollment, certificate issuance, live revocation and cross-device trust policy remain host responsibilities. |
-| [Two-device collaboration](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **◇** | ? | ? | ◇ | Next test the same receipt over authenticated HTTPS with delay, loss and retries. |
+| [Two-device collaboration](../../examples/sdk/network/README.md#standalone)<a id="scope-network-devices"></a> | **?** | ? | ? | ◇ | A private IPv4 endpoint is configurable. Two physical machines, network delay and packet loss need separate measurements. |
 | [Synchronized remote playback](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **◇** | ? | ? | ◇ | Measure clock drift and Visit alignment across devices. No live ensemble latency guarantee. |
 | [Resume an edit with mutual TLS](network.md#network-mtls)<a id="scope-network-mtls"></a> | **E** | E | ? | — | Windows loopback HTTPS, TLS 1.3. Python and Node.js resume a 200 ms WAV after certificate rotation and recover a lost receipt. Old certificates and grants are rejected on restart. |
 | [Automatic HTTPS recovery](network.md#network-delivery)<a id="scope-network-delivery"></a> | **E** | E | ? | — | Python, Windows loopback mTLS. A 200 ms WAV needed one range retry after delay, loss and replay. A 60 s WAV used 46 ranges sent once and one revision. No two-device packet test. |
+| [Standalone review host and sender](network.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | Python CLI on Windows, 127.0.0.2. Separate processes, credentials and working directories. Restart recovered the receipt and exported the exact fixture. No second device. |
