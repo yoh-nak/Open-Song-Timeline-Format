@@ -223,6 +223,20 @@ Staff-grid 0.13 · Windows Python CLI · electronic PDF, simulated scan PDF and 
 | E5 ↓ | −0.5, 0, +0.5 | 18 | 108 |
 | F♯4 ↑ | −0.5, +0.5 | 12 | 72 |
 
+#### Barline review
+
+![小節線の前後に分かれた声部の確認枠 / Separate voice review boxes on either side of the barline](barline.png)
+
+**日本語**　青枠は各小節、赤枠は声部の確認位置です。第1小節の第4拍と第2小節の第1拍を個別に訂正します。図の重なりをそれぞれ八分休符1つに直すと、第1小節のF♯4は1440 tick、第2小節のF4は1920 tickで発音します。最初のシャープの効力は小節線で切れます。
+
+**English** · Blue outlines show measures. Red outlines isolate voice evidence on beats m1b4 and m2b1. Correcting one measure leaves the other beat, voice and measure pending. The F♯4 at tick 1440 becomes F4 at tick 1920. In the rest-first variant E5 starts at ticks 1680 and 2160. Each note lasts 240 ticks at PPQ 480.
+
+**Español** · Los marcos azules delimitan compases y los rojos localizan la voz. Corregir un compás deja el otro pendiente. El fa sostenido del primer compás pasa a fa natural en el segundo.
+
+**简体中文** · 蓝框标出小节，红框分别标出小节线两侧待复核的声部。修正其中一小节后，另一小节仍需复核。前一小节的升 F 在下一小节还原为 F。
+
+Run [the test](check_barline.py) with `python -B check_barline.py` and regenerate the measured boxes with [the renderer](check_conflicts.py) using `python -B check_conflicts.py --barline`. Windows CLI, staff-grid 0.16, review 0.5. The CC0 two-bar grid uses 2.2 staff spaces between the last beat’s symbols and 3.2 on the following beat. Electronic PDF and simulated scan PDF/PNG gave 6 clean inputs and 12 matching corrected candidates. All 24 one-sided reviews were blocked. Arbitrary spacing, polyphonic separation, physical scanners and DAWs remain unverified.
+
 #### Mixed eighth conflicts
 
 [Adjacent-beat test](check_adjacent.py) · Run `python -B check_adjacent.py` with staff-grid 0.15 on the same CC0 study. The figure below illustrates one conflict. With two adjacent conflicts the voice box spans both beats.

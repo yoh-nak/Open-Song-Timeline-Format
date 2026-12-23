@@ -45,24 +45,27 @@ def check():
     print(count, "repeatable conflicts, 108 partial reviews blocked, 36 corrected candidates")
 
 
-def figure():
+def figure(boundary=False):
     """Overlay measured normalized boxes on the original vector study."""
     from io import BytesIO
     import subprocess
     from check_mixed import Canvas, PdfReader, PdfWriter, HERE
 
-    source = page(True, "stacked", down=True)
+    source = page(not boundary, "stacked", down=not boundary, boundary=boundary)
     result = capture(source, "electronic-pdf", mixed=True)
     layer = BytesIO()
     canvas = Canvas(layer, pagesize=(640, 160), invariant=1)
-    for key, color, y in (("m1.measure", "#24618E", 127), ("m1.voice", "#B43B15", 27)):
+    labels = [("m1.measure", "#24618E", 127), ("m1.voice", "#B43B15", 27)]
+    if boundary:
+        labels.extend([("m2.measure", "#24618E", 127), ("m2.voice", "#B43B15", 27)])
+    for key, color, y in labels:
         left, top, right, bottom = result["marks"][key]["box"]
         canvas.setStrokeColor(color)
         canvas.setFillColor(color)
         canvas.setLineWidth(1.4)
         canvas.rect(640*left, 160*(1-bottom), 640*(right-left), 160*(bottom-top))
         canvas.setFont("Helvetica-Bold", 10)
-        label = key if key == "m1.measure" else "m1b2 / m1.voice"
+        label = key if boundary or key == "m1.measure" else "m1b2 / m1.voice"
         canvas.drawCentredString(320*(left+right), y, label)
     canvas.save()
     study = PdfReader(BytesIO(source)).pages[0]
@@ -72,12 +75,14 @@ def figure():
     output = BytesIO()
     writer.write(output)
     subprocess.run(["pdftoppm", "-singlefile", "-scale-to", "1280", "-png",
-                    "-", str(HERE/"mixed-conflict")], input=output.getvalue(), check=True)
+                    "-", str(HERE/("barline" if boundary else "mixed-conflict"))], input=output.getvalue(), check=True)
 
 
 if __name__ == "__main__":
     import sys
-    if sys.argv[1:] == ["--figure"]:
+    if sys.argv[1:] == ["--barline"]:
+        figure(boundary=True)
+    elif sys.argv[1:] == ["--figure"]:
         figure()
     else:
         check()
