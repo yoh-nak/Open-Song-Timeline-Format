@@ -1,4 +1,13 @@
 {
+  "stagedChoiceRecall": {
+    "branch": "develop",
+    "verifiedCommit": "06e45810a2eb2d8ea29f14e728406efbbd703435",
+    "source": "examples/sdk/scoped-generation/{saved-arrangement.mjs,saved-session.mjs,recall_demo.py,retry_part.py,test_saved_session.py}",
+    "scope": "SDK 1.1.27 reference hosts. SavedArrangement.choices lists stored selections. recall pairs an earlier choice with the current choice in a new staged-session/2 round.",
+    "verified": "Windows CPython 3.12.14, Node 24.19.0. TypeScript build, 59 scoped tests on e0d42cd19 plus changes, four catalog languages. Bass then melody across process restarts, earlier digest matched, source restored and Redo byte-identical. Stale version, closed session, malformed round and changed context rejected.",
+    "limits": "Pending, equal generation contexts only. No live provider, DAW, listening test or public SDK export.",
+    "next": "Exercise recall with a saved external provider fixture. Run python examples/sdk/scoped-generation/recall_demo.py with sdk/python/src on PYTHONPATH."
+  },
   "embeddedCompressorDisplay": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "8666e3ee660a9c1be9d8dc0f395040c8b25d9972",
