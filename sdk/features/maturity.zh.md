@@ -79,7 +79,7 @@
 | 功能与范围 | 状态 | 当前支持情况与依据 |
 |---|---|---|
 | [DAWproject 音符双向转换](conversion.zh.md#dawproject)<a id="scope-exchange-dawproject"></a> | **实验阶段** | Python，固定 4/4，每轨一个片段，往返核对 24 个音符和力度。两份 XML 通过 XSD。不含音频和插件。 |
-| [MusicXML 双向转换](conversion.zh.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **实验阶段** | Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。已验证小节内单音（含附点和复附点）拆分为两个或三个以延音线相连的音符。不含歌词延长线及反复。 |
+| [MusicXML 双向转换](conversion.zh.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **实验阶段** | Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。支持小节内单音与最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 |
 | [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import)<a id="scope-musicxml"></a> | **稳定保证** | 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
 | [压缩 MXL 读取](../SCOPE.json)<a id="scope-mxl"></a> | **暂不支持** | 导入接口仅接受未压缩的 MusicXML。 |
 | [MusicXML 4.0 · Python CLI 导出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh)<a id="scope-xml-export"></a> | **有限支持** | 1 至 8 个对齐的乐部。支持谱面歌词或每音一个文本单元。不含音素。 |

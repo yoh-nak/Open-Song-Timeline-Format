@@ -74,4 +74,4 @@ Crea una partitura Core desde MusicXML o intercambia varias partes con letra.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · CLI Python. De 1 a 8 partes alineadas con una o dos voces. Dos estrofas, sílabas e idiomas. Ligaduras con puntillo y doble puntillo. Sin prolongaciones de letra ni repeticiones. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) |
+| Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas e idiomas. Ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas de igual duración. Sin extensiones ni repeticiones. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) |

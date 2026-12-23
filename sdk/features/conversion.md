@@ -74,4 +74,4 @@ Create a new Core score from MusicXML or exchange a multipart score with lyrics.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, syllables, languages and tied attacks. Dotted and double-dotted notes can split into ties. No lyric extensions or repeats. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) |
+| Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, language tags, ties for dotted and double-dotted notes and equal-length chords up to 8 pitches. No lyric extensions or repeats. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) |

@@ -172,58 +172,80 @@ def _read_notes(part, piano, lines):
     return stage_notation_melody(len(part), upper, lower_voice=lower if dual else None, allow_chords=True, **options)
 
 
+def _split_member(note, lengths, types):
+    """Check each member's own spelling before replacing its duration and dots."""
+    remaining = sum(lengths)
+    _require(int(note.findtext("duration")) == remaining, "Chord members must have equal gates.")
+    dots = note.findall("dot")
+    _require(types.get(remaining) == (note.findtext("type"), len(dots)),
+             "Written value does not match the unsplit duration.")
+    # Dots are the only source elements removed during subdivision.
+    # Do not discard positioning, mixed content or unexpected children.
+    start = list(note).index(note.find("type")) + 1
+    _require(note[start:start + len(dots)] == dots and all(
+        not dot.attrib and not len(dot) and not (dot.text or "").strip() for dot in dots
+    ), "Expected plain dots immediately after the written type.")
+    pieces = []
+    for index, length in enumerate(lengths):
+        first = index == 0
+        remaining -= length
+        piece = deepcopy(note)
+        piece.find("duration").text = str(length)
+        value, dot_count = types[length]
+        piece.find("type").text = value
+        piece[start:start + len(dots)] = [ET.Element("dot") for _ in range(dot_count)]
+        if not first:
+            for lyric in piece.findall("lyric"):
+                piece.remove(lyric)
+        kinds = ([] if first else ["stop"]) + (["start"] if remaining else [])
+        marking = ET.Element("notations")
+        for offset, kind in enumerate(kinds, list(piece).index(piece.find("duration")) + 1):
+            piece.insert(offset, ET.Element("tie", type=kind))
+            ET.SubElement(marking, "tied", type=kind)
+        piece.insert(len(piece) - len(piece.findall("lyric")), marking)
+        pieces.append(piece)
+    return pieces
+
+
 def _expand_ties(part, replay):
-    """Expand single source attacks to the SDK's within-bar spelling for comparison."""
+    """Compare simultaneous attacks in segment order, preserving each source pitch."""
     types = {ticks: (name, 0) for ticks, name in _VALUES}
     types.update({ticks: (name, dots) for ticks, (name, dots, _) in _DOTTED.items()})
     count = 0
     for bar, written in zip(part, replay):
         expanded = []
-        for index, note in enumerate(bar):
+        index = 0
+        while index < len(bar):
+            start = index
+            index += 1
+            while index < len(bar) and bar[index].tag == "note" and bar[index].find("chord") is not None:
+                index += 1
+            group = bar[start:index]
             pos = len(expanded)
-            if (note.tag != "note" or pos >= len(written) or written[pos].find("tie[@type='start']") is None
-                    or note.find("pitch") is None or any(note.find(tag) is not None for tag in
-                        ("tie", "notations", "time-modification", "chord"))
-                    or index + 1 < len(bar) and bar[index + 1].find("chord") is not None):
-                expanded.append(note)
+            if (pos >= len(written) or written[pos].find("tie[@type='start']") is None
+                    or any(note.tag != "note" or note.find("pitch") is None
+                           or any(note.find(tag) is not None for tag in ("tie", "notations", "time-modification"))
+                           for note in group)):
+                expanded.extend(group)
                 continue
-            remaining = int(note.findtext("duration"))
-            dots = note.findall("dot")
-            _require(types.get(remaining) == (note.findtext("type"), len(dots)),
-                     "Written value does not match the unsplit duration.")
-            # Dots are the only source elements removed during subdivision.
-            # Do not discard positioning, mixed content or unexpected children.
-            start = list(note).index(note.find("type")) + 1
-            _require(note[start:start + len(dots)] == dots and all(
-                not dot.attrib and not len(dot) and not (dot.text or "").strip() for dot in dots
-            ), "Expected plain dots immediately after the written type.")
-            # Only use the generated lengths. All pitch, voice, staff, stem and
-            # attack text come from the input and still face the full tree check.
-            first = True
+            # Only the segment lengths come from re-export. The final XML check
+            # still compares every member, chord marker, staff, stem and lyric.
+            remaining = int(group[0].findtext("duration"))
+            lengths = []
             while remaining:
-                _require(len(expanded) < len(written), "Tie would cross a bar.")
-                target = written[len(expanded)]
+                _require(pos + len(group) <= len(written), "Tie would cross a bar.")
+                target = written[pos]
                 length = _number(target.findtext("duration"))
                 _require(target.tag == "note" and length in types and length <= remaining,
                          "Invalid tie subdivision.")
+                lengths.append(length)
                 remaining -= length
-                piece = deepcopy(note)
-                piece.find("duration").text = str(length)
-                value, dot_count = types[length]
-                piece.find("type").text = value
-                piece[start:start + len(dots)] = [ET.Element("dot") for _ in range(dot_count)]
-                if not first:
-                    for lyric in piece.findall("lyric"):
-                        piece.remove(lyric)
-                kinds = ([] if first else ["stop"]) + (["start"] if remaining else [])
-                marking = ET.Element("notations")
-                for offset, kind in enumerate(kinds, list(piece).index(piece.find("duration")) + 1):
-                    piece.insert(offset, ET.Element("tie", type=kind))
-                    ET.SubElement(marking, "tied", type=kind)
-                piece.insert(len(piece) - len(piece.findall("lyric")), marking)
-                expanded.append(piece)
-                first = False
-            count += 1
+                pos += len(group)
+            _require(len(lengths) > 1, "Expected a within-bar subdivision.")
+            members = [_split_member(note, lengths, types) for note in group]
+            for segment in zip(*members, strict=True):
+                expanded.extend(segment)
+            count += len(group)
         bar[:] = expanded
     return count
 
