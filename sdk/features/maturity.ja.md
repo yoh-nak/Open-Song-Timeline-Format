@@ -13,13 +13,13 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **26** · ◐ 限定対応 **7** · P プレビュー **23** · △ 実験段階 **28** · E 参照例 **26**
+**実装・提供状況**  ◎ 安定保証 **27** · ◐ 限定対応 **7** · P プレビュー **23** · △ 実験段階 **28** · E 参照例 **26**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback) / [ノートの移動・長さ変更・削除](#scope-piano-roll-general-edit)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
 **検証・保証の制限**  ? 未検証 **12** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
-**役割・仕様の境界**  H ホスト担当 **4** · — 対象外 **3** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
+**役割・仕様の境界**  H ホスト担当 **5** · — 対象外 **3** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## 接続先別の結合状況
@@ -54,7 +54,7 @@
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
 | [OSTFPの読込・保存](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) | ? | — | **SDK**　スコアと素材を読み、対応する編集結果を保存。<br>**ホスト**　ファイル選択・自動保存 |
-| [再生・停止・ループ](../reference/python/sessions.md#inspect_score_performance_plan_route) | **◐** | A | ? | — | **SDK**　保存された反復・ジャンプから演奏順を取得。<br>**ホスト**　再生時計、シーク、ループ制御 |
+| [再生・停止・ループ（フレーム制御）](#scope-transport-frame-control) | **◎** | A | ? | — | **SDK**　Pythonで再生・停止・シーク・ループの読み出し区間を計算。<br>**ホスト**　実機の音声時計と音源・DSPの状態復元 |
 | [マルチトラック録音](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | **SDK**　WASAPI例の検証は出力側。多入力録音の提供は未確認。<br>**ホスト**　入力機器、録音待機、モニター、ディスク書込 |
 | [MIDIリアルタイム録音](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | **SDK**　Coreに保存済みのイベントを参照。実機入力の収録は未確認。<br>**ホスト**　MIDIポート、時刻記録、遅延補正 |
 | [MIDIファイル交換](#scope-vocal-midi) | **E** | F | ? | — | **SDK**　Python例で単音の歌声パートをSMF 1入出力。<br>**ホスト**　汎用の多音取込、トラック割当 |
@@ -212,6 +212,8 @@
 | [外部AI・実DAWへの編曲接続](score.ja.md#arrangement)<a id="scope-arrangement-verification"></a> | **?** | ? | ? | — | 外部AIへの実接続と実際のDAW内での動作は未検証です。 |
 | [リズム伴奏生成](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | 両参照ホストで6/8拍子の小節を含むドラムの発音位置とUndoを確認。 |
 | [伴奏のDAW再生・聴感評価](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | 生成した伴奏の実DAWでの再生や聴感は未評価です。 |
+| [再生・停止・シーク・ループ（フレーム制御）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | Pythonで読み出し区間、末尾の無音、次の位置を計算。ブロックの分け方を変えても同じフレーム順でループします。 |
+| [音声デバイスの再生とシーク時の状態復元](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | ホストが音声デバイスを駆動し、シーク時の発音、MIDI、DSPの状態を復元します。 |
 
 <a id="area-sound"></a>
 ## 音源・DSP

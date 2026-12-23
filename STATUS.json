@@ -28518,5 +28518,14 @@
     "verified": "On Windows x64: five MIDI value fields staged, saved and reopened, then restored byte-for-byte by host Undo; 13 refusal cases and in-process Tool negotiation, 50 existing MIDI-reader cases, 10 catalog tests and the API index check passed.",
     "limits": "Standalone Core 6.0.0, one reviewed clip range, existing MIDI values only; Python. Tool wire, OSTFP persistence, TypeScript parity and native/live host integration remain separate.",
     "next": "Add TypeScript MIDI-value candidate parity and a negotiated Tools operation. Compare two independent hosts across commit, reload and Undo."
+  },
+  "transportFrameControl": {
+    "branch": "develop",
+    "sdkBaseline": "1.1.27",
+    "maturity": "stable-python-frame-planning",
+    "source": "sdk/python/src/ostf_sdk/_core_transport.py; examples/sdk/check_transport_block.py",
+    "verification": "Windows x64: 13,968 deterministic transport cases with split-block comparison, four explicit checks, ten refusals, previous headless MIDI replay, and draft session stop/replay regression. Four catalog editions and public API index verified.",
+    "limits": "Playback-frame planning in Python. Device clock, playback/audio rendering, voice and DSP restoration, real-time callback safety and external DAW integration are separate.",
+    "next": "Verify against an independent native host that supplies a device clock and reconstructs held notes and DSP state at seeks and wraps."
   }
 }

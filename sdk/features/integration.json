@@ -135,5 +135,7 @@
   "midi-edit-channel-pressure": ["api", "unknown", "na"],
   "midi-edit-poly-pressure": ["api", "unknown", "na"],
   "piano-roll-general-edit": ["pending", "pending", "na"],
-  "midi-tool-value-transport": ["sample", "unknown", "na"]
+  "midi-tool-value-transport": ["sample", "unknown", "na"],
+  "transport-frame-control": ["api", "unknown", "na"],
+  "transport-device-playback": ["host", "host", "host"]
 }

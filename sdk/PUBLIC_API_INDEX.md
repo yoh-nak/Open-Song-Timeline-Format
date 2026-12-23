@@ -870,6 +870,7 @@
 | `ToolCapabilities` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L19) |
 | `ToolOperation` | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L13) |
 | `ToolProposalRequest` | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 | [_tool_negotiation.py](python/src/ostf_sdk/_tool_negotiation.py#L29) |
+| `TransportBlock` | 再生ブロックの処理結果を受け取りたい | 読む区間と無音フレーム数、次の再生状態を確認できます。 | [_core_transport.py](python/src/ostf_sdk/_core_transport.py#L9) |
 | `UnboundOstfpResource` | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 | [_package.py](python/src/ostf_sdk/_package.py#L122) |
 | `add_candidate_production_host_extension` | 既存の制作セッションにホストの拡張設定を新規保存したい | 対応するProduction文書に拡張を追加したパッケージを得られる。 | [_package.py](python/src/ostf_sdk/_package.py#L7147) |
 | `add_core_subtitle` | 副題が未設定の譜面に副題を付けたい | 副題を追加した譜面またはプロジェクトのバイト列を得られる。 | [_core.py](python/src/ostf_sdk/_core.py#L275) |
@@ -1029,6 +1030,7 @@
 | `plan_draft_velocity_clip_edits` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [_tool_velocity.py](python/src/ostf_sdk/_tool_velocity.py#L207) |
 | `plan_native_ostfp_migration` | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L52) |
 | `plan_ostfp_generation_reissue` | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L191) |
+| `plan_transport_block` | 停止・シーク・ループを含む再生ブロックの読み出し区間を計算したい | 音声デバイスに依存せず、再生区間と次の位置を取得できます。 | [_core_transport.py](python/src/ostf_sdk/_core_transport.py#L18) |
 | `preflight_edition_ostfp` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L108) |
 | `preflight_portable_dsp_serial` | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 | [_dsp_render.py](python/src/ostf_sdk/_dsp_render.py#L690) |
 | `preview_core_subtitle_addition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [_core.py](python/src/ostf_sdk/_core.py#L237) |

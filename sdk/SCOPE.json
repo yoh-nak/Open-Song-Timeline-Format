@@ -4,6 +4,13 @@
   "isNativeImplementationProfile": false,
   "sdkVersion": "1.1.27",
   "pythonPackageVersion": "1.1.27",
+  "transportFrameControl": {
+    "status": "stable",
+    "pythonApi": "ostf_sdk.core.plan_transport_block",
+    "scope": "Plan deterministic spans, trailing silence and next cursor for playback, stop, seek and half-open loops on an integer playback-frame clock.",
+    "verification": "../examples/sdk/check_transport_block.py",
+    "hostResponsibilities": "Device clock, media rendering, note or DSP restoration, threaded execution and external DAW transport."
+  },
   "headlessCoreMidiValueStaging": {
     "maturity": "preview",
     "python": "ostf_sdk.core.stage_core_midi_event_values",

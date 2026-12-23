@@ -2841,3 +2841,13 @@ Use Python `ostf_sdk.core.stage_core_midi_event_values` after reading a saved co
 Only numeric value tokens are replaced. The event's position, channel, order, controller number, pitch and note link stay intact. Bank Select values can be changed as CC values, so review the associated Program Change when staging such an edit. This operation works on existing events. Changes to routing or note identity, event insertion and deletion, Channel Mode editing and package updates have separate requirements.
 
 The writer rejects edits beyond the selection or range, invalid values, stale bytes or old values, and unreviewed current extensions that declare dependencies. The host verifies the same project revision before saving the candidate. See the [headless workflow and runnable example](HEADLESS_DAW.ja.md).
+
+## Plan a playback-frame block
+
+Use Python `ostf_sdk.core.plan_transport_block` to compute the ordered playback spans that fill the next block. Each span is a pair of start frame and frame count. `TransportBlock` also gives the trailing silent frame count, next frame and next playing flag. The spans and silence together fill the requested block.
+
+Frames use the host's playback clock after any score repeats and jumps are expanded. To seek, supply the new position. With playback stopped, the entire block is silent and the cursor stays at the supplied position. A playing cursor stops at the project end and any remaining output is silent. A half-open loop wraps upon reaching its end, including when the end coincides with a block boundary. An explicit starting position at or after the loop end plays through to the project end.
+
+The method accepts safe nonnegative integer frames and a required span cap from 1 through 4096. A malformed interval or input raises `SDK.INVALID_ARGUMENT`. Exceeding the span cap raises `SDK.RESOURCE_LIMIT` before returning a partial block. Audio I/O, instrument note lifecycle and DSP state restoration belong to the host.
+
+[Design and replay in Japanese](TRANSPORT.ja.md) · [Runnable Python fixture](../examples/sdk/check_transport_block.py)

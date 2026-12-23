@@ -53,7 +53,7 @@ print([(n.id, n.sound_slot_id) for n in notes])  # [('pickup', None), ('hit', 'b
 | [対応能力・根拠・再現性を確かめる / Check capabilities and reproducibility](evidence.md) | 22 |
 | [Liteファイルを読み、版や形式を変換する / Read Lite and convert formats](migrate.md) | 106 |
 | [プロジェクトを開き、宣言・素材・参照をたどる / Open packages and resolve resources](archive.md) | 165 |
-| [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 72 |
+| [譜面・ノート・時間軸・編集履歴を調べる / Read scores, notes, timing and history](score.md) | 74 |
 | [原本のバイト・版・診断を扱う / Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
 
@@ -220,6 +220,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [PhraseGenerationRequest](generation.md#phrasegenerationrequest) | 同じ小節の3パートの生成対象を設定したい | 異なるトラックのMelody、Bass、Rhythmの依頼を1つにまとめる。 |
 | [PhraseProviders](generation.md#phraseproviders) | 1パートだけ生成器を差し替えたい | 必要なパートのProviderだけを渡し、それ以外は内蔵の処理を使う。 |
 | [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
+| [plan_transport_block](score.md#plan_transport_block) | 停止・シーク・ループを含む再生ブロックの読み出し区間を計算したい | 音声デバイスに依存せず、再生区間と次の位置を取得できます。 |
 | [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
 | [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
@@ -296,6 +297,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [stage_notation_splits](score.md#stage_notation_splits) | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 |
 | [stage_piano_score](score.md#stage_piano_score) | ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい | ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。 |
+| [TransportBlock](score.md#transportblock) | 再生ブロックの処理結果を受け取りたい | 読む区間と無音フレーム数、次の再生状態を確認できます。 |
 | [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [validate_core_interchange](score.md#validate_core_interchange) | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [validate_core_resource_structure](score.md#validate_core_resource_structure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -1443,6 +1445,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 |
 | [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 |
 | [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 |
+| [plan_transport_block](score.md#plan_transport_block) | 停止・シーク・ループを含む再生ブロックの読み出し区間を計算したい | 音声デバイスに依存せず、再生区間と次の位置を取得できます。 |
 | [preflight_edition_ostfp](archive.md#preflight_edition_ostfp) | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 |
 | [preflight_portable_dsp_serial](audio.md#preflight_portable_dsp_serial) | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 |
 | [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
@@ -1580,6 +1583,7 @@ APIが扱う文書や相互運用契約で探せます。変換など複数の�
 | [ToolOperation](tools.md#tooloperation) | 自作ホストで、選択範囲の編集に対応するツールだけを提示したい | ホストとツールで合意できる版・操作・対象を確認し、使える組み合わせを選べる。 |
 | [ToolProposalRequest](tools.md#toolproposalrequest) | 異なるツールへ同じ契約で編集案を依頼したい | 合意した操作と対象を要求にまとめ、対応するツールから提案を受け取れる。確定はホストの処理。 |
 | [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | レビューしたホスト拡張の設定をプロジェクトに反映したい | 対象の拡張ペイロードを更新したパッケージを得られる。意味の解釈や互換性の判断はホスト側で行う。 |
+| [TransportBlock](score.md#transportblock) | 再生ブロックの処理結果を受け取りたい | 読む区間と無音フレーム数、次の再生状態を確認できます。 |
 | [UnboundOstfpResource](archive.md#unboundostfpresource) | 文書中の資源IDが、パッケージ内のどの素材を指すか点検したい | 所属文書と資源の種類・IDを手掛かりに束縛をたどり、未解決の資源を特定できる。 |
 | [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | プロジェクトに保存された生成Contextが今の曲に対応するか確認したい | 有効なContextの照合結果と、問題が見つかった箇所を確認できる。 |
 | [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | 5.4に投影したレンダーを再現して照合したい | 投影の再実行で資料と参照を照合し、選択したレンダーまたは検査全体の結果を得られる。 |

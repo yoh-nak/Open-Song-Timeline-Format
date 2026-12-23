@@ -13,13 +13,13 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **26** · ◐ Limited support **7** · P Preview **23** · △ Experimental **28** · E Reference example **26**
+**Implementation**  ◎ Stable contract **27** · ◐ Limited support **7** · P Preview **23** · △ Experimental **28** · E Reference example **26**
 
 **Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback) / [Move, resize and delete notes](#scope-piano-roll-general-edit)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
 **Evidence and guarantees**  ? Unverified **12** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
-**Responsibility and scope**  H Host responsibility **4** · — Out of scope **3** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
+**Responsibility and scope**  H Host responsibility **5** · — Out of scope **3** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## Integration readiness
@@ -54,7 +54,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
 | [Open and save OSTFP](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#ostfp) | ? | — | **SDK**　Read scores and assets and save supported edits.<br>**Host**　File picker and autosave |
-| [Transport and loops](../reference/python/sessions.md#inspect_score_performance_plan_route) | **◐** | A | ? | — | **SDK**　Resolve saved repeats and jumps in playback order.<br>**Host**　Playback clock, seeking and loop scheduling |
+| [Transport and loops (frame control)](#scope-transport-frame-control) | **◎** | A | ? | — | **SDK**　Python plans play, stop, seek and loop blocks.<br>**Host**　Audio device clock and instrument/DSP restoration |
 | [Multitrack audio recording](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | **SDK**　The WASAPI example tests output. No multitrack input path verified.<br>**Host**　Device input, arming, monitoring and disk streaming |
 | [Live MIDI recording](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | **SDK**　Reads events already stored in Core. No live capture verified.<br>**Host**　MIDI ports, timestamps and latency compensation |
 | [MIDI file exchange](#scope-vocal-midi) | **E** | F | ? | — | **SDK**　Python SMF 1 example for monophonic vocal parts.<br>**Host**　General polyphonic import and track mapping |
@@ -212,6 +212,8 @@ Linked symbols open the supporting evidence.
 | [Live AI and DAW connection](score.md#arrangement)<a id="scope-arrangement-verification"></a> | **?** | ? | ? | — | Local tests do not establish live provider or DAW behavior. |
 | [Rhythm accompaniment](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | Both reference hosts checked drum timing and undo, including a 6/8 bar. |
 | [Accompaniment in a DAW](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | No DAW playback or listening evaluation for the generated groove. |
+| [Play, stop, seek and loop (frame control)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | Python plans the playback frame spans, trailing silence and next position. Exact loop wraps give the same frame sequence across block partitions. |
+| [Device playback and seek restoration](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | The host drives the audio device and restores voices, MIDI state and DSP state after a seek. |
 
 <a id="area-sound"></a>
 ## Instruments and DSP

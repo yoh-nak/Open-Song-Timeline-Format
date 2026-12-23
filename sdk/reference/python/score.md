@@ -40,6 +40,7 @@
 | [inspect_supplied_core_resource](#inspect_supplied_core_resource) | 単体スコアに記録した素材IDと受け取ったファイルを照合したい | 指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。 |
 | [NativeHistoryEntry](#nativehistoryentry) | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
 | [NativeHistoryValidation](#nativehistoryvalidation) | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
+| [plan_transport_block](#plan_transport_block) | 停止・シーク・ループを含む再生ブロックの読み出し区間を計算したい | 音声デバイスに依存せず、再生区間と次の位置を取得できます。 |
 | [preview_core_subtitle_addition](#preview_core_subtitle_addition) | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
 | [preview_core_subtitle_edit](#preview_core_subtitle_edit) | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [preview_core_subtitle_removal](#preview_core_subtitle_removal) | 副題の有無を変える際に変更を事前確認したい | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
@@ -72,6 +73,7 @@
 | [stage_notation_splits](#stage_notation_splits) | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 |
 | [stage_notation_transposition](#stage_notation_transposition) | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 |
 | [stage_piano_score](#stage_piano_score) | ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい | ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。 |
+| [TransportBlock](#transportblock) | 再生ブロックの処理結果を受け取りたい | 読む区間と無音フレーム数、次の再生状態を確認できます。 |
 | [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [validate_core_interchange](#validate_core_interchange) | 譜面に記録された外部形式の元資料と対象を確認したい | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [validate_core_resource_structure](#validate_core_resource_structure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -877,6 +879,26 @@ NativeHistoryValidation
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_native_history.py#L27)
 
+## plan_transport_block
+
+**使う場面 / When to use**　停止・シーク・ループを含む再生ブロックの読み出し区間を計算したい。
+
+**得られるもの / Outcome**　音声デバイスに依存せず、再生区間と次の位置を取得できます。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Plan a finite block starting at a host-selected playback frame.
+
+~~~python
+plan_transport_block(position_frame: int, total_frames: int, block_frames: int, *, playing: bool, loop: tuple[int, int] | None=None, max_spans: int) -> TransportBlock
+~~~
+
+**呼び出し方 / Call** `plan_transport_block(position_frame, total_frames, block_frames, playing=playing, loop=loop, max_spans=max_spans)`
+
+**戻り値 / Returns** `TransportBlock`
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_core_transport.py#L18) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#plan-a-playback-frame-block) · [実際の呼び出し / Example](../../../examples/sdk/check_transport_block.py#L42)
+
 ## preview_core_subtitle_addition
 
 **使う場面 / When to use**　副題を持たない曲に副題を追加する前に変更案を確認したい。
@@ -1536,6 +1558,33 @@ stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: 
 **戻り値 / Returns** `ByteSequence`
 
 [宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1172) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_beam_pickups.py#L22)
+
+## TransportBlock
+
+**使う場面 / When to use**　再生ブロックの処理結果を受け取りたい。
+
+**得られるもの / Outcome**　読む区間と無音フレーム数、次の再生状態を確認できます。
+
+**仕様分野 / Area**　[Core](../../../docs/OVERVIEW.md#core)
+
+Playback spans (start frame, frame count), then silence and the next state.
+
+~~~python
+TransportBlock
+~~~
+
+**公開メンバー / Members**
+
+| 宣言 / Declaration | 説明 / Description |
+|---|---|
+| `spans: tuple[tuple[int, int], ...]` | — |
+| `silence_frames: int` | — |
+| `next_frame: int` | — |
+| `playing: bool` | — |
+
+**この型を使う操作 / Used by** [plan_transport_block](score.md#plan_transport_block)
+
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_core_transport.py#L9) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#plan-a-playback-frame-block)
 
 ## validate_candidate_core_take_groups
 

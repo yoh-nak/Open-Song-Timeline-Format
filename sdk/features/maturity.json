@@ -2875,5 +2875,47 @@
       "Tools 与插件提出 MIDI 值编辑",
       "同一进程内的宿主和测试 Tool 通过通用提案信封协商草案操作。独立宿主及原生适配器仍需验证。"
     ]
+  },
+  "transport-frame-control": {
+    "area": "arrangement",
+    "level": "stable",
+    "target": "../TRANSPORT.ja.md",
+    "en": [
+      "Play, stop, seek and loop (frame control)",
+      "Python plans the playback frame spans, trailing silence and next position. Exact loop wraps give the same frame sequence across block partitions."
+    ],
+    "ja": [
+      "再生・停止・シーク・ループ（フレーム制御）",
+      "Pythonで読み出し区間、末尾の無音、次の位置を計算。ブロックの分け方を変えても同じフレーム順でループします。"
+    ],
+    "es": [
+      "Reproducción, parada, búsqueda y bucle (control por fotogramas)",
+      "Python calcula tramos, silencio final y siguiente posición. La secuencia del bucle coincide con distintas divisiones de bloque."
+    ],
+    "zh": [
+      "播放、停止、定位与循环（帧控制）",
+      "Python 计算读取区间、末尾静音和下一位置。不同的块划分得到相同的循环帧顺序。"
+    ]
+  },
+  "transport-device-playback": {
+    "area": "arrangement",
+    "level": "host",
+    "target": "../TRANSPORT.ja.md",
+    "en": [
+      "Device playback and seek restoration",
+      "The host drives the audio device and restores voices, MIDI state and DSP state after a seek."
+    ],
+    "ja": [
+      "音声デバイスの再生とシーク時の状態復元",
+      "ホストが音声デバイスを駆動し、シーク時の発音、MIDI、DSPの状態を復元します。"
+    ],
+    "es": [
+      "Salida de audio y restauración tras búsqueda",
+      "El anfitrión controla el dispositivo y restaura voces, MIDI y DSP tras un salto."
+    ],
+    "zh": [
+      "音频设备播放与定位后的状态恢复",
+      "宿主驱动音频设备，并在定位后恢复发声、MIDI 与 DSP 状态。"
+    ]
   }
 }

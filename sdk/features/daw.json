@@ -23,32 +23,26 @@
     ]
   },
   "transport": {
-    "evidence": "../reference/python/sessions.md#inspect_score_performance_plan_route",
+    "evidence": "transport-frame-control",
     "en": [
-      "Transport and loops",
-      "Resolve saved repeats and jumps in playback order.",
-      "Playback clock, seeking and loop scheduling"
+      "Transport and loops (frame control)",
+      "Python plans play, stop, seek and loop blocks.",
+      "Audio device clock and instrument/DSP restoration"
     ],
     "ja": [
-      "再生・停止・ループ",
-      "保存された反復・ジャンプから演奏順を取得。",
-      "再生時計、シーク、ループ制御"
+      "再生・停止・ループ（フレーム制御）",
+      "Pythonで再生・停止・シーク・ループの読み出し区間を計算。",
+      "実機の音声時計と音源・DSPの状態復元"
     ],
     "es": [
-      "Transporte y bucles",
-      "Resuelve repeticiones y saltos guardados.",
-      "Reloj, búsqueda y control del bucle"
+      "Transporte y bucles (control por fotogramas)",
+      "Python planifica bloques para reproducir, parar, saltar y repetir.",
+      "Reloj de audio y restauración de instrumentos y DSP"
     ],
     "zh": [
-      "播放、停止与循环",
-      "解析已保存的反复与跳转顺序。",
-      "播放时钟、定位与循环调度"
-    ],
-    "level": "scoped",
-    "routes": [
-      "api",
-      "unknown",
-      "na"
+      "播放、停止与循环（帧控制）",
+      "Python 计算播放、停止、定位及循环的读取区间。",
+      "音频设备时钟与音源及 DSP 的状态恢复"
     ]
   },
   "record": {

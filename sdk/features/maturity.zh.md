@@ -13,13 +13,13 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **26** · ◐ 有限支持 **7** · P 预览版 **23** · △ 实验阶段 **28** · E 参考示例 **26**
+**实现与提供情况**  ◎ 稳定保证 **27** · ◐ 有限支持 **7** · P 预览版 **23** · △ 实验阶段 **28** · E 参考示例 **26**
 
 **规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback) / [移动、调整长度和删除音符](#scope-piano-roll-general-edit)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
 **验证与保证限制**  ? 未验证 **12** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
-**职责与范围**  H 宿主负责 **4** · — 范围之外 **3** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
+**职责与范围**  H 宿主负责 **5** · — 范围之外 **3** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## 各目标集成情况
@@ -54,7 +54,7 @@
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
 | [读写 OSTFP](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#ostfp) | ? | — | **SDK**　读取乐谱和素材，保存支持的编辑。<br>**宿主**　文件选择与自动保存 |
-| [播放、停止与循环](../reference/python/sessions.md#inspect_score_performance_plan_route) | **◐** | A | ? | — | **SDK**　解析已保存的反复与跳转顺序。<br>**宿主**　播放时钟、定位与循环调度 |
+| [播放、停止与循环（帧控制）](#scope-transport-frame-control) | **◎** | A | ? | — | **SDK**　Python 计算播放、停止、定位及循环的读取区间。<br>**宿主**　音频设备时钟与音源及 DSP 的状态恢复 |
 | [多轨录音](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | **SDK**　WASAPI 示例验证输出，未确认多轨输入。<br>**宿主**　设备输入、录音待命、监听与写盘 |
 | [实时 MIDI 录制](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | **SDK**　可读取 Core 已存事件，未确认实时采集。<br>**宿主**　MIDI 端口、时间戳与延迟补偿 |
 | [MIDI 文件交换](#scope-vocal-midi) | **E** | F | ? | — | **SDK**　Python 示例可读写单音歌声声部的 SMF 1。<br>**宿主**　通用复音导入与轨道映射 |
@@ -212,6 +212,8 @@
 | [外部 AI 与 DAW 编曲接入](score.zh.md#arrangement)<a id="scope-arrangement-verification"></a> | **?** | ? | ? | — | 未验证外部 AI 实际连接及 DAW 内运行。 |
 | [节奏伴奏生成](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | 两个参考宿主已验证含 6/8 拍小节的鼓点位置与撤销。 |
 | [伴奏的 DAW 回放与听感](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | 生成的伴奏尚未进行 DAW 回放和听感评估。 |
+| [播放、停止、定位与循环（帧控制）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | Python 计算读取区间、末尾静音和下一位置。不同的块划分得到相同的循环帧顺序。 |
+| [音频设备播放与定位后的状态恢复](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | 宿主驱动音频设备，并在定位后恢复发声、MIDI 与 DSP 状态。 |
 
 <a id="area-sound"></a>
 ## 音源与 DSP

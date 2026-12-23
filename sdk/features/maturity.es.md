@@ -13,13 +13,13 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **26** · ◐ Soporte limitado **7** · P Vista previa **23** · △ Experimental **28** · E Ejemplo de referencia **26**
+**Implementación**  ◎ Contrato estable **27** · ◐ Soporte limitado **7** · P Vista previa **23** · △ Experimental **28** · E Ejemplo de referencia **26**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback) / [Mover, redimensionar y eliminar notas](#scope-piano-roll-general-edit)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
 **Pruebas y garantías**  ? Sin verificar **12** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
-**Responsabilidad y alcance**  H Responsabilidad del anfitrión **4** · — Fuera de alcance **3** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
+**Responsabilidad y alcance**  H Responsabilidad del anfitrión **5** · — Fuera de alcance **3** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="integration"></a>
 ## Estado de integración
@@ -54,7 +54,7 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
 | [Abrir y guardar OSTFP](#scope-score-io) | **◎** | [●](../../docs/STUDIO_INTEGRATION.es.md#ostfp) | ? | — | **SDK**　Lee partituras y recursos y guarda cambios compatibles.<br>**Anfitrión**　Selector y guardado automático |
-| [Transporte y bucles](../reference/python/sessions.md#inspect_score_performance_plan_route) | **◐** | A | ? | — | **SDK**　Resuelve repeticiones y saltos guardados.<br>**Anfitrión**　Reloj, búsqueda y control del bucle |
+| [Transporte y bucles (control por fotogramas)](#scope-transport-frame-control) | **◎** | A | ? | — | **SDK**　Python planifica bloques para reproducir, parar, saltar y repetir.<br>**Anfitrión**　Reloj de audio y restauración de instrumentos y DSP |
 | [Grabación multipista](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | **SDK**　El ejemplo WASAPI prueba salida. No consta captura multipista.<br>**Anfitrión**　Entrada, armado, monitorización y escritura |
 | [Grabación MIDI en vivo](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | **SDK**　Lee eventos guardados en Core. Sin captura en vivo verificada.<br>**Anfitrión**　Puertos, marcas de tiempo y compensación |
 | [Intercambio de archivos MIDI](#scope-vocal-midi) | **E** | F | ? | — | **SDK**　Ejemplo Python de SMF 1 para voces monofónicas.<br>**Anfitrión**　Importación polifónica general y asignación de pistas |
@@ -212,6 +212,8 @@ Los símbolos enlazados llevan a las pruebas.
 | [Conexión a IA externa y DAW](score.es.md#arrangement)<a id="scope-arrangement-verification"></a> | **?** | ? | ? | — | Faltan pruebas con un proveedor real y una DAW. |
 | [Acompañamiento rítmico](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove"></a> | **△** | E | ? | — | Ambos anfitriones verificaron ataques y deshacer con un compás de 6/8. |
 | [Escucha del acompañamiento en DAW](../../examples/sdk/scoped-generation/README.md#groove)<a id="scope-groove-verification"></a> | **?** | ? | ? | — | Sin pruebas de reproducción en DAW ni de escucha. |
+| [Reproducción, parada, búsqueda y bucle (control por fotogramas)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◎** | A | ? | — | Python calcula tramos, silencio final y siguiente posición. La secuencia del bucle coincide con distintas divisiones de bloque. |
+| [Salida de audio y restauración tras búsqueda](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | El anfitrión controla el dispositivo y restaura voces, MIDI y DSP tras un salto. |
 
 <a id="area-sound"></a>
 ## Instrumentos y DSP
