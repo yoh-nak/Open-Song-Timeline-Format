@@ -25,6 +25,13 @@ class Keys {
     friend class StateTransfer;
     friend class SharedKeys;
     static constexpr double tau = 6.283185307179586;
+    // Roll off upper partials before the existing cutoff. The fundamental
+    // keeps its original range even under extreme pitch bends.
+    static double bandGain(double increment) noexcept {
+        if (increment <= tau*.46) return 1;
+        const double x = (tau*.48-increment)/(tau*.02);
+        return x*x*(3-2*x);
+    }
     struct Partial {
         double phase{}, step{}, gain{}, decay{};
     };
@@ -305,7 +312,9 @@ public:
                     // Gains decrease with harmonic number. Keep decaying
                     // muted harmonics so a downward bend can bring them back.
                     if (t.gain < 1e-12) break;
-                    if (t.step*voiceRatio < tau*.48) sample += wave*t.gain;
+                    const double increment = t.step*voiceRatio;
+                    if (increment < tau*.48)
+                        sample += wave*t.gain * (&t == &base ? 1 : bandGain(increment));
                     t.gain *= t.decay;
                     const double next = twiceCos*wave-previous;
                     previous = wave;
@@ -321,7 +330,9 @@ public:
                     if (t.gain < 1e-12) continue;
                     const double increment = t.step * voiceRatio;
                     // Advance inaudible partials too, preserving phase on re-entry.
-                    if (increment < tau*.48) sample += std::sin(t.phase) * t.gain;
+                    if (increment < tau*.48)
+                        sample += std::sin(t.phase) * t.gain *
+                                  (&t == &v.tones[0] ? 1 : bandGain(increment));
                     t.phase += increment;
                     if (t.phase >= tau) {
                         t.phase -= tau;

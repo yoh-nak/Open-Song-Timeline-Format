@@ -1,4 +1,12 @@
 {
+  "keysAudioQuality": {
+    "branch": "codex/keys-audio-quality",
+    "baseline": "9516632969e97e61dabaae1b4d8e82f57172509e",
+    "source": "sdk/instrument-dsp/keys.hpp",
+    "evidence": "tools/audio_quality/KEYS.md",
+    "verified": "Windows x64 MSVC 2022 default and fast sine, tests.cpp and six offline sweeps each. Filtered residual peaks down 49.26-64.58 dB. No listening, host, timing or release claim.",
+    "next": "Measure coarser bend events and vibrato with tools/audio_quality/keys_sweep.cpp"
+  },
   "singingVoiceArchive": {
     "branch": "develop",
     "verifiedSource": "978ca487eeca86994f3403a0557c3e8eec9590d0",

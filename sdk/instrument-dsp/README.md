@@ -373,7 +373,7 @@ bool bendPhrase(instrument::SharedKeys& rack, instrument::SharedKeys::Block& out
 - [Keys](keys.hpp) の bool setPitchBend(int value) noexcept は 0～16383 を受け付け、範囲外は false で現状を維持します。prepare 成功後に指定してください。中央 8192 から下側は 8192 段階、上側は 8191 段階で両端が設定幅に対応します。既定は ±2 半音で、RPN 0 で変更できます。
 - [SharedKeys](shared_keys.hpp) は [MIDI 1.0 Pitch Bend Change](https://midi.org/summary-of-midi-1-0-messages) の 0xEn、下位 7 ビット、上位 7 ビットを受け付けます。中央は 00 40、上限は 7F 7F、下限は 00 00（16 進）。不正な長さやデータは invalidEvent、異なるチャンネルは channelMismatch です。
 - 同じパートの全トラック、SDK 打鍵、ペダル保持音、離鍵後の余韻と次の打鍵に適用します。指定したフレームから位相の進み方を変更します。音色変更時は維持し、reset、prepare 成功、SharedSetup 復元時には中央に戻ります。設定ファイルには記録しません。
-- 値の補間は行いません。滑らかに動かすにはデモのように中間値を送ります。サンプルレートの 48% 以上になる倍音は位相と減衰を進めながら出力を止めます。境界で音色が急変する場合があります。
+- 値の補間は行いません。滑らかに動かすにはデモのように中間値を送ります。サンプルレートの 48% 以上になる倍音は位相と減衰を進めながら出力を止めます。開発版では第2～第6倍音をサンプルレートの46%から48%まで滑らかに減衰させます。[測定と再現手順](../../tools/audio_quality/KEYS.md)
 - 以前 unsupportedMidi だった 0xEn を処理します。アプリ側で同じベンドを重ねて適用しないようにしてください。クラスのサイズ変更に伴い再ビルドが必要です。
 
 ## CC1 で旋律にビブラートを加える
