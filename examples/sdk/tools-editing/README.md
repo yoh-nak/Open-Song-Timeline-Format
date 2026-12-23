@@ -717,6 +717,16 @@ The checker exports eight pairs of views from each SDK. The native host replays 
 
 ### Read a typed parameter catalog
 
+Read one host-authorized Parameter Catalog revision 1 (up to 65,536 UTF-8 bytes) to display a control. Use the parameter ID for selection. Names and choice labels may repeat. Show the current value only with read access. Write, automation and modulation are independent grants.
+
+The SDK validates structure and domains. Check the returned instance and product against discovery and the project and revision against the current request before displaying values. A denied pipe reply (`null`) differs from a valid empty parameter list. A mismatched reply must be discarded. Re-read before proposing an edit. SDK 1.x retains the existing signatures and diagnostics. No migration is needed.
+
+- 日本語 — 同一製品を複数開いたときも、取得先のインスタンスIDと製品情報を照合します。読取権限がない項目は値を表示しません。
+- Español — Compruebe la instancia y el producto aunque haya varias copias. Oculte el valor sin permiso de lectura.
+- 简体中文 — 即使打开同一产品的多个实例，也要核对实例 ID 和产品信息。没有读取权限时不显示值。
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation catalog`. The 122 paired Windows x64 cases cover three types, all 16 access combinations, identity mismatches and the UTF-8 boundary. The diagram below still describes the numeric adapters. Boolean and choice coverage comes from fixtures.
+
 The same native replay asks JavaScript and Python to read the gain catalog before Apply, after Apply and after Undo. Both adapters present percent to the client. VST3 declares a normalized source interval and CLAP declares a linear gain ratio.
 
 ```mermaid

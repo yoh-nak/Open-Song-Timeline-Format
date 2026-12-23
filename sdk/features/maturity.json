@@ -2038,23 +2038,23 @@
   },
   "param-list": {
     "area": "plugin-control",
-    "level": "scoped",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog",
     "en": [
       "Read plug-in parameters",
-      "Read the permitted instance ID, parameter types, ranges, units, choices, current values and write access in Parameter Catalog revision 1."
+      "SDK 1.x reads Parameter Catalog revision 1 per instance. Windows x64 tests cover numbers, booleans, choices and all 16 access combinations in Python and TypeScript."
     ],
     "ja": [
       "プラグインのパラメーター取得",
-      "Parameter Catalog revision 1で、許可されたインスタンスの項目名、型、範囲、単位、選択肢、現在値、書込権限を取得します。"
+      "SDK 1.xでインスタンス別にParameter Catalog revision 1の項目名、範囲、単位、選択肢、現在値と権限を取得します。Windows x64のPython・TypeScriptで3型と権限16通りを検証。"
     ],
     "es": [
       "Lectura de parámetros",
-      "Parameter Catalog revisión 1 expone nombres, tipos, rangos, unidades, opciones, valores y permisos de la instancia autorizada."
+      "SDK 1.x lee Parameter Catalog revisión 1 por instancia. Windows x64 cubre números, booleanos, opciones y 16 combinaciones de permisos en Python y TypeScript."
     ],
     "zh": [
       "读取插件参数",
-      "通过 Parameter Catalog 修订版 1 读取已授权实例的参数名称、类型、范围、单位、选项、当前值和写入权限。"
+      "SDK 1.x 按实例读取 Parameter Catalog 修订版 1 的名称、范围、单位、选项、当前值和权限。在 Windows x64 上使用 Python 和 TypeScript 验证了 3 种类型和 16 种权限组合。"
     ]
   },
   "param-write": {

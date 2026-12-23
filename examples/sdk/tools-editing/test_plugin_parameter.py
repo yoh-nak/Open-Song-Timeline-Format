@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 HERE = Path(__file__).resolve().parent
 
-from check_parameter_pipe import check_descriptor, read_reply, replay_devices
+from check_parameter_pipe import PipeReplayClient, check_descriptor, read_reply, replay_devices
 from ostf_sdk import SdkError, encode_draft_tool_proposal_request
 from immediate_parameter_replay import make_typed_request
 from parameter_pipe import MAX_FRAME_BYTES, describe_parameter_pipe, serve_parameter_pipe
@@ -191,6 +191,26 @@ class ParameterReferenceTest(unittest.TestCase):
             self.assertEqual(fresh.read_change_receipt("verb", "apply"), result)
         finally:
             fresh.close()
+
+    def test_pipe_binds_every_catalog_to_the_discovered_device(self):
+        fixture = HERE.parents[2] / "sdk" / "fixtures" / "tool-parameter-catalog.json"
+        catalog = json.loads(fixture.read_bytes())["catalog"]
+        instance = {key: catalog[key] for key in ("instanceId", "plugin")}
+        call = Mock(side_effect=[
+            {"instances": [instance]}, {"catalog": catalog},
+            {"catalog": {**catalog, "instanceId": "second"}},
+            {"catalog": {**catalog, "plugin": {**catalog["plugin"], "pluginId": "replacement"}}},
+            {"catalog": None}, {"instances": [instance, instance]},
+        ])
+        client = PipeReplayClient(call)
+        client.list_instances()
+        self.assertEqual(client.read_catalog(instance["instanceId"]), catalog)
+        for _ in range(2):
+            with self.assertRaisesRegex(RuntimeError, "catalog identity"):
+                client.read_catalog(instance["instanceId"])
+        self.assertIsNone(client.read_catalog(instance["instanceId"]))
+        with self.assertRaisesRegex(RuntimeError, "duplicate discovered"):
+            client.list_instances()
 
     def test_replay_rejects_an_inconsistent_discovered_catalog_before_editing(self):
         fixture = HERE.parents[2] / "sdk" / "fixtures" / "tool-parameter-catalog.json"

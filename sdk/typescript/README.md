@@ -126,6 +126,16 @@ The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the in
 
 [SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#note-window)
 
+## Parameter Catalog reads
+
+`parseDraftToolParameterCatalog(source: Uint8Array): DraftToolParameterCatalog`
+
+Read one host-authorized Parameter Catalog revision 1 (up to 65,536 UTF-8 bytes) to display a control. Use the parameter ID for selection. Names and choice labels may repeat. Show the current value only with read access. Write, automation and modulation are independent grants.
+
+The SDK validates structure and domains. Check the returned instance and product against discovery and the project and revision against the current request before displaying values. A denied pipe reply (`null`) differs from a valid empty parameter list. A mismatched reply must be discarded. Re-read before proposing an edit. SDK 1.x retains the existing signatures and diagnostics. No migration is needed.
+
+[Run the paired example](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)
+
 ## Project Sync notifications
 
 SDK 1.x guarantees serialized in-process polling. Give each open project a unique ID. Poll `notice` from the last **accepted** revision, even for the sender. Repeat a missed poll. On `notify`, hide the old snapshot and use `read` and `accept` to refresh. A newer notice raises the minimum acceptable revision. Disconnect clients on close.

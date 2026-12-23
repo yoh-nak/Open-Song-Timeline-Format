@@ -102,6 +102,15 @@
       "toolsAndPlugins": "Except for scaleAdditions, selectedNoteSplit, selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
   },
+  "parameterCatalogRead": {
+    "status": "stable-scope",
+    "revision": 1,
+    "typescript": "ostf-sdk-development/plugin#parseDraftToolParameterCatalog",
+    "python": "ostf_sdk.plugin.parse_draft_tool_parameter_catalog",
+    "compatibility": "SDK 1.x retains signatures, typed fields, SDK diagnostics and the 65536-byte UTF-8 limit. One authorized instance per catalog. Read access requires a value and its absence forbids one. The caller checks discovery identity and current revisions.",
+    "exclusions": "Native discovery, grant issuance, sound equivalence, writes, automation and DAW integration.",
+    "evidence": "python tools/check_selected_velocity.py --operation catalog"
+  },
   "projectSyncNotifications": {
     "status": "stable-scope",
     "typescript": "ostf-sdk-development/tools",

@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  ◎ 稳定保证 **24** · ◐ 有限支持 **7** · P 预览版 **18** · △ 实验阶段 **28** · E 参考示例 **25**
+**实现与提供情况**  ◎ 稳定保证 **25** · ◐ 有限支持 **6** · P 预览版 **18** · △ 实验阶段 **28** · E 参考示例 **25**
 
 **规划与缺口**  ◇ 规划中 **2** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -329,13 +329,13 @@ Project Sync r1 将已提交的修改通知打开同一工程的各个 Tool。�
 
 Tool → 宿主 → 插件。宿主加载插件，公开获准的参数并检查请求。每行仅适用于所列路径。 [草案](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[符号说明](#legend) · **状态**　**◐** 有限支持 · **△** 实验阶段 · **E** 参考示例
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **◐** 有限支持 · **△** 实验阶段 · **E** 参考示例
 
 **DAW / PLG / EXT**　**T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
-| [读取插件参数](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 通过 Parameter Catalog 修订版 1 读取已授权实例的参数名称、类型、范围、单位、选项、当前值和写入权限。 |
+| [读取插件参数](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | SDK 1.x 按实例读取 Parameter Catalog 修订版 1 的名称、范围、单位、选项、当前值和权限。在 Windows x64 上使用 Python 和 TypeScript 验证了 3 种类型和 16 种权限组合。 |
 | [实时修改参数](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 修改 VST3 和 CLAP 公开增益，核对回读值、音频与撤销。CLAP 另验证开关和选项。 |
 | [参数值与名称变更通知](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 接收 CLAP 值或元数据变更以及 VST3 名称变更，刷新对应设备目录。 |
 | [音频块内自动化](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | 核对宿主指定音频块内的帧位置与允许值，不写入持久自动化轨道。 |

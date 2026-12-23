@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **24** · ◐ Limited support **7** · P Preview **18** · △ Experimental **28** · E Reference example **25**
+**Implementation**  ◎ Stable contract **25** · ◐ Limited support **6** · P Preview **18** · △ Experimental **28** · E Reference example **25**
 
 **Plans and gaps**  ◇ Planned **2** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -329,13 +329,13 @@ Project Sync r1 tells Tools sharing an open project about committed changes. See
 
 Tool → host → plug-in. The host loads the plug-in, exposes permitted parameters and checks requests. Each row covers only the tested path. [Draft](../../spec/6.0/OSTF_TOOLS_PARAMETER_CATALOG.md)
 
-[Symbol key](#legend) · **Status**　**◐** Limited support · **△** Experimental · **E** Reference example
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **◐** Limited support · **△** Experimental · **E** Reference example
 
 **DAW / PLG / EXT**　**T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
-| [Read plug-in parameters](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Read the permitted instance ID, parameter types, ranges, units, choices, current values and write access in Parameter Catalog revision 1. |
+| [Read plug-in parameters](../../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog)<a id="scope-param-list"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | SDK 1.x reads Parameter Catalog revision 1 per instance. Windows x64 tests cover numbers, booleans, choices and all 16 access combinations in Python and TypeScript. |
 | [Live parameter changes](../../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls)<a id="scope-param-write"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Change exposed VST3 and CLAP gain, read back the value and check audio and undo. CLAP examples also cover switches and choices. |
 | [Parameter change notifications](../../examples/sdk/tools-editing/README.md#multi-metadata-rescan)<a id="scope-param-notify"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Refresh only the affected device catalog after CLAP value or metadata changes or a VST3 title change. |
 | [Block automation](../../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal)<a id="scope-param-block"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#control-vst3-and-clap-from-one-client) | — | Validate frame offsets and allowed values inside a host-issued block. This does not write a permanent automation lane. |

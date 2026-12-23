@@ -612,6 +612,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 [Stable scale additions](../examples/sdk/tools-editing/README.md#compare-score-edits) · SDK 1.x revision 1. Windows x64, Windows Server 2022 and Ubuntu 24.04 packaged consumers verified 286 Core cases per SDK and 20 paired host scenarios. The Windows VST3 fixture separately verified 10 scale pairs. The writer preserves existing Scale and Chord bytes and rejects conflicting IDs. See scaleAdditions in sdk/SCOPE.json.
 
+[Stable Parameter Catalog reads](../examples/sdk/tools-editing/README.md#read-a-typed-parameter-catalog) · SDK 1.x revision 1. Windows x64 installed Python and TypeScript consumers passed 122 paired cases. A separate CLAP pair checkpoint verified numeric gain isolation, restart and Undo. The SDK guarantee covers catalog decoding. Request binding belongs to the client. Native writes and independent DAWs are separate.
+
 [Stable Project Sync notifications](../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit) · SDK 1.x serialized in-process polling. Windows x64 installed Python and TypeScript packages passed 24 delivery orders each, competing publication and a paired harmony edit/Undo. No durable transport or independent DAW claim. See projectSyncNotifications in sdk/SCOPE.json.
 
 [Stable selected note splitting](../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) · SDK 1.x revision 1 for direct notes in one Clip. Windows x64, Windows Server 2022 and Ubuntu 24.04 packaged consumers verified 268 Core cases per SDK and 22 paired host scenarios. Windows reference VST3 comparison verified 10 split pairs, including competing edits before commit and Undo. See selectedNoteSplit in sdk/SCOPE.json.
