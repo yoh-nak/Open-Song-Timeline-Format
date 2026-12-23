@@ -191,9 +191,9 @@ static void dispatch(ostf_synth *s, synth_event e) {
     if (op==11) {
         if (e.a==74) { set_target(&p->brightness,e.b-64.f,s->ramp_frames); return; }
         if (e.a==72) { set_target(&p->release,e.b-64.f,s->ramp_frames); return; }
-        if (e.a==7) p->volume=e.b;
-        if (e.a==10) p->pan=e.b;
-        if (e.a==11) p->expression=e.b;
+        if (e.a==7) { p->volume=e.b; return; }
+        if (e.a==10) { p->pan=e.b; return; }
+        if (e.a==11) { p->expression=e.b; return; }
         if (e.a==64) p->pedal=e.b>=64;
     }
     voice *oldest=NULL;
@@ -210,6 +210,13 @@ static void dispatch(ostf_synth *s, synth_event e) {
     }
     if (oldest) { oldest->down=0; oldest->releasing=!p->pedal; }
 }
+
+#ifdef OSTF_SYNTH_CLAP
+/* The CLAP adapter validates messages and renders up to the event frame first. */
+void ostf_synth_clap_control(ostf_synth *s, synth_event event) {
+    dispatch(s,event);
+}
+#endif
 
 static float lookup(const float *wave,float phase) {
     float x=(phase-floorf(phase))*SIZE;

@@ -11,6 +11,7 @@
 #include <vector>
 #define CHECK(x) do { if (!(x)) { std::cerr<<"failure at "<<__LINE__<<": "<<#x<<"\n"; return 1; } } while(0)
 
+#include "clap_controls_test.hpp"
 struct Queue {
     std::vector<clap_event_midi_t> items;
     clap_input_events_t api{this,
@@ -168,6 +169,7 @@ int main() {
     p->stop_processing(p);
     p->deactivate(p);
     p->destroy(p);
+    CHECK(!compare_controls(f,host,desc->id));
     entry->deinit();
     CHECK(FreeLibrary(lib));
     std::cout<<"576000 frames, 100 MIDI events, stop/resume, reset and overflow OK\n";

@@ -1,4 +1,4 @@
-# Instrument DSP 0.28.0-rc.5 · C11 synth preview
+# Instrument DSP 0.28.0-rc.6 · C11 synth preview
 
 [Windows x64 CLAP](CLAP.md) · [Module](instrument.cpp) · [Saving host](clap_host.cpp) · [Recall reader](recall.py) · [State format](CLAP.md#state)
 

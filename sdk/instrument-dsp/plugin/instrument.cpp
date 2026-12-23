@@ -2,6 +2,7 @@
 #include <clap/clap.h>
 #include "synth.h"
 #include "clap_state.hpp"
+#include "clap_controls.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -12,20 +13,24 @@ extern "C" ostf_synth *ostf_synth_create_clap(double, uint32_t);
 extern "C" void ostf_synth_clap_setup(ostf_synth*,const uint8_t*);
 extern "C" void ostf_synth_clap_read(const ostf_synth*,uint8_t*);
 
+extern "C" void ostf_synth_clap_control(ostf_synth*,synth_event);
+
 namespace {
 constexpr const char *features[]={CLAP_PLUGIN_FEATURE_INSTRUMENT,CLAP_PLUGIN_FEATURE_SYNTHESIZER,
                                   CLAP_PLUGIN_FEATURE_STEREO,nullptr};
 const clap_plugin_descriptor_t desc={CLAP_VERSION,"org.ostf.instrument.synth","OSTF Synth",
     "Open Song Timeline Format","https://github.com/yoh-nak/Open-Song-Timeline-Format",
-    "","","0.28.0-rc.5","Four synthesis engines with MIDI 1.0 control",features};
+    "","","0.28.0-rc.6","Four synthesis engines with MIDI 1.0 control",features};
 
 struct Instance {
     clap_plugin_t api{};
     ostf_synth *s=nullptr;
     uint32_t limit=0;
     bool running=false;
-    synth_event events[256]{};
     recall::Exchange state;
+    const clap_host_t *host=nullptr;
+    const clap_host_params_t *params=nullptr;
+    std::atomic<bool> pending_rescan{false};
 };
 Instance &self(const clap_plugin_t *p) { return *static_cast<Instance*>(p->plugin_data); }
 
@@ -84,6 +89,71 @@ void CLAP_ABI reset(const clap_plugin_t *p) {
     }
 }
 
+void rescan(Instance &i) {
+    if (i.params && i.params->rescan) i.params->rescan(i.host,CLAP_PARAM_RESCAN_VALUES);
+}
+void publish(Instance &i,const recall::Setup &updated) {
+    if (updated!=i.state.current) {
+        i.state.current=updated;
+        i.state.completed.publish(updated,i.state.applied);
+    }
+}
+void CLAP_ABI flush(const clap_plugin_t *p,const clap_input_events_t *in,const clap_output_events_t*) {
+    auto &i=self(p);
+    if (!in) return;
+    const uint32_t n=in->size(in);
+    if (n>4096) return;
+    if (i.state.accept() && i.s && !apply(i)) return;
+    auto updated=i.state.current;
+    for (uint32_t k=0;k<n;k++) {
+        const auto *h=in->get(in,k);
+        if (!h || h->size<sizeof *h || h->space_id!=CLAP_CORE_EVENT_SPACE_ID ||
+            h->type!=CLAP_EVENT_PARAM_VALUE) continue;
+        synth_event e;
+        if (!controls::translate(h,e)) continue;
+        auto key=controls::mapped(e);
+        updated[controls::index(key)]=key%8 ? e.b : e.a;
+        if (i.s) ostf_synth_clap_control(i.s,e);
+    }
+    if (!i.s) {
+        i.state.current=updated;
+        i.state.completed.publish(updated,i.state.applied);
+    } else publish(i,updated);
+}
+const clap_plugin_params_t parameters={
+    [](const clap_plugin_t*)->uint32_t { return controls::count; },controls::info,
+    [](const clap_plugin_t *p,clap_id key,double *out) {
+        recall::Setup values;
+        if (!out || !controls::valid(key) || !self(p).state.capture(values)) return false;
+        *out=values[controls::index(key)];
+        return true;
+    },controls::format,controls::parse,flush
+};
+
+// Validate the full list before moving the synth clock. CLAP input events
+// stay owned by the host and are valid for the duration of this callback.
+enum class Kind { ignore, invalid, midi, param };
+Kind decode(const clap_event_header_t *h,synth_event &e) {
+    if (h->space_id!=CLAP_CORE_EVENT_SPACE_ID) return Kind::ignore;
+    if (h->type==CLAP_EVENT_PARAM_VALUE) {
+        if (h->size<sizeof(clap_event_param_value_t)) return Kind::invalid;
+        return controls::translate(h,e) ? Kind::param : Kind::ignore;
+    }
+    if (h->type!=CLAP_EVENT_MIDI) return Kind::ignore;
+    if (h->size<sizeof(clap_event_midi_t)) return Kind::invalid;
+    const auto &m=*reinterpret_cast<const clap_event_midi_t*>(h);
+    if (m.port_index!=0) return Kind::ignore;
+    const uint8_t status=m.data[0], a=m.data[1], op=status>>4;
+    const uint8_t v=op==12 ? 0 : m.data[2];
+    if (op!=8 && op!=9 && op!=11 && op!=12 && op!=14) return Kind::ignore;
+    if (a>127 || v>127) return Kind::invalid;
+    if (op==12 && a>3) return Kind::ignore;
+    if (op==11 && a!=7 && a!=10 && a!=11 && a!=64 && a!=72 &&
+        a!=74 && a!=120 && a!=123) return Kind::ignore;
+    e={h->time,status,a,v,0};
+    return Kind::midi;
+}
+
 clap_process_status CLAP_ABI process(const clap_plugin_t *p,const clap_process_t *b) {
     auto &i=self(p);
     if (!b || !b->audio_outputs || b->audio_outputs_count!=1 || !b->frames_count ||
@@ -102,45 +172,44 @@ clap_process_status CLAP_ABI process(const clap_plugin_t *p,const clap_process_t
     };
     if (!i.running || (i.state.accept() && !apply(i))) return fail();
     const auto *in=b->in_events;
-    uint32_t count=0,prev=0;
+    uint32_t midi=0,prev=0;
     const uint32_t total=in ? in->size(in) : 0;
-    if (total>4096) return fail();
+    if (total>65536) return fail();
     for (uint32_t k=0;k<total;k++) {
         const auto *h=in->get(in,k);
         if (!h || h->size<sizeof *h || h->time<prev || h->time>=n) return fail();
         prev=h->time;
-        if (h->space_id!=CLAP_CORE_EVENT_SPACE_ID || h->type!=CLAP_EVENT_MIDI) continue;
-        if (h->size<sizeof(clap_event_midi_t)) return fail();
-        const auto &m=*reinterpret_cast<const clap_event_midi_t*>(h);
-        if (m.port_index!=0) continue;
-        const uint8_t status=m.data[0], a=m.data[1], op=status>>4;
-        const uint8_t v=op==12 ? 0 : m.data[2];
-        if (op!=8 && op!=9 && op!=11 && op!=12 && op!=14) continue;
-        if (a>127 || v>127) return fail();
-        // This wrapper has a single local bank. Ignore unrelated host controls.
-        if (op==12 && a>3) continue;
-        if (op==11 && a!=7 && a!=10 && a!=11 && a!=64 && a!=72 &&
-            a!=74 && a!=120 && a!=123) continue;
-        if (count==256) return fail();
-        i.events[count++]={h->time,status,a,v,0};
+        synth_event e;
+        auto kind=decode(h,e);
+        if (kind==Kind::invalid || (kind==Kind::midi && ++midi>256)) return fail();
     }
     out.constant_mask=0;
-    uint32_t next=0;
-    for (uint32_t at=0;at<n;) {
-        const uint32_t size=std::min(4096u,n-at);
-        uint32_t first=next;
-        while (next<count && i.events[next].frame<at+size) i.events[next++].frame-=at;
-        if (ostf_synth_process(i.s,l+at,r+at,size,i.events+first,next-first)) return fail();
-        at+=size;
+    bool missed=false;
+    uint32_t at=0;
+    auto render_to=[&](uint32_t until) {
+        while (at<until) {
+            uint32_t size=std::min(4096u,until-at);
+            if (ostf_synth_process(i.s,l+at,r+at,size,nullptr,0)) return false;
+            at+=size;
+        }
+        return true;
+    };
+    for (uint32_t k=0;k<total;k++) {
+        synth_event e;
+        auto kind=decode(in->get(in,k),e);
+        if (kind==Kind::ignore) continue;
+        if (kind==Kind::invalid || !render_to(e.frame)) return fail();
+        ostf_synth_clap_control(i.s,e);
+        if (kind==Kind::midi && !controls::notify(b->out_events,e)) missed=true;
     }
-    if (count) {
+    if (!render_to(n)) return fail();
+    if (total) {
         recall::Setup updated;
         ostf_synth_clap_read(i.s,updated.data());
-        if (updated!=i.state.current) {
-            i.state.current=updated;
-            i.state.completed.publish(updated,i.state.applied);
-        }
+        publish(i,updated);
     }
+    if (missed && i.params && i.host->request_callback && !i.pending_rescan.exchange(true))
+        i.host->request_callback(i.host);
     return CLAP_PROCESS_CONTINUE;
 }
 
@@ -162,9 +231,12 @@ const clap_plugin_note_ports_t notes={
 };
 const clap_plugin_state_t state={
     [](const clap_plugin_t *p,const clap_ostream_t *out){return recall::save(self(p).state,out);},
-    [](const clap_plugin_t *p,const clap_istream_t *in){return recall::load(self(p).state,in);}
+    [](const clap_plugin_t *p,const clap_istream_t *in){if (!recall::load(self(p).state,in)) return false;
+        rescan(self(p));
+        return true;}
 };
 const void *CLAP_ABI extension(const clap_plugin_t*,const char *id) {
+    if (!std::strcmp(id,CLAP_EXT_PARAMS)) return &parameters;
     if (!std::strcmp(id,CLAP_EXT_STATE)) return &state;
     if (!std::strcmp(id,CLAP_EXT_AUDIO_PORTS)) return &audio;
     if (!std::strcmp(id,CLAP_EXT_NOTE_PORTS)) return &notes;
@@ -178,9 +250,18 @@ const clap_plugin_factory_t factory={
             return nullptr;
         auto *i=new(std::nothrow) Instance;
         if (!i) return nullptr;
-        i->api={&desc,i,[](const clap_plugin_t*){return true;},
+        i->host=host;
+        i->api={&desc,i,[](const clap_plugin_t *p){
+                auto &instance=self(p);
+                if (instance.host->get_extension)
+                    instance.params=static_cast<const clap_host_params_t*>(
+                        instance.host->get_extension(instance.host,CLAP_EXT_PARAMS));
+                return true;
+            },
             [](const clap_plugin_t *p){deactivate(p); delete &self(p);},
-            activate,deactivate,start,stop,reset,process,extension,[](const clap_plugin_t*){}};
+            activate,deactivate,start,stop,reset,process,extension,[](const clap_plugin_t *p){
+                if (self(p).pending_rescan.exchange(false)) rescan(self(p));
+            }};
         return &i->api;
     }
 };

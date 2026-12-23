@@ -1,4 +1,4 @@
-# OSTF Synth 0.28.0-rc.5 · Windows x64 CLAP preview
+# OSTF Synth 0.28.0-rc.6 · Windows x64 CLAP preview
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted
 
@@ -36,11 +36,48 @@ flowchart LR
  C --> D[Float32 stereo]
 ```
 
+<a id="controls"></a>
+## CLAP parameters · 0.28.0-rc.6
+
+日本語 · ホストのオートメーション一覧で Channel 01～16 を開きます。例えば Channel 02 の Program を FM に設定し、Brightness を 20 から 110 へ動かすと、演奏中に変調量が変わります。音色変更は次の発音から、明るさと余韻は5 msかけて反映します。保存形式は rc.5 と共通です。
+
+English · Select Channel 01–16 in the host automation list. Set Channel 02 Program to FM and move Brightness from 20 to 110 to change modulation depth while playing. Program affects new notes. Brightness and Release ramp over 5 ms. State layout is shared with rc.5.
+
+Español · En la lista de automatización elija Channel 01–16. Seleccione FM en Program del Channel 02 y mueva Brightness de 20 a 110 para cambiar la profundidad de modulación. Program afecta a las notas nuevas. Brightness y Release cambian durante 5 ms. Se conserva el formato de estado de rc.5.
+
+简体中文 · 在宿主自动化列表中选择 Channel 01–16。将 Channel 02 的 Program 设为 FM，演奏时把 Brightness 从 20 调到 110 可改变调制深度。音色切换从新音符开始生效。亮度与释音在 5 毫秒内过渡。状态格式与 rc.5 相同。
+
+|Field|Host name|Range|Initial|MIDI equivalent|
+|---:|---|---|---:|---|
+|0|Program|0–3|0|Program Change|
+|1|Volume|0–127|100|CC7|
+|2|Pan|0–127|64|CC10|
+|3|Expression|0–127|127|CC11|
+|4|Brightness|0–127|64|CC74|
+|5|Release|0–127|64|CC72|
+
+```mermaid
+flowchart LR
+ A[Host parameter] --> C[Ordered frame events]
+ B[MIDI] --> C
+ C --> D[16 channels]
+ D --> E[Stereo output]
+ D --> F[State 1]
+```
+
+[Implementation](clap_controls.hpp) · [Independent test](clap_controls_test.hpp)
+
+Query CLAP_EXT_PARAMS. Stable IDs in this preview are 0x1000 + 8 × (channel − 1) + field. Fields 6 and 7 are reserved. For example 0x100C controls channel 2 brightness. Send CLAP_EVENT_PARAM_VALUE with note_id, port_index, channel and key all −1. Values are plain stepped numbers, clamped and truncated. Unknown IDs, nonfinite values and note-specific changes are ignored. No modulation extension. Time offsets are relative to the block. Equal offsets use input order. Gain and pan changes are immediate and may click.
+
+Use flush for edits outside process, never concurrently with it. Times are ignored during flush, which accepts up to 4096 headers. A mapped MIDI change produces CLAP_EVENT_DONT_RECORD feedback with its original offset. Host automation is not echoed. A rejected output event requests a main-thread value rescan when the host supports it. State load requests a value rescan. Older rc.5 hosts can restore the same 132-byte setup but the rc.5 module does not expose automation lanes. Keep automation in the host project.
+
+The Windows x64 probe enumerated all 96 controls, round-tripped every legal display value, verified inactive and active flush and compared parameter changes to MIDI across the 4096-frame split. All 8192 stereo float frames matched at 48 kHz. A further block contained 8192 parameter changes and one MIDI CC in both final-frame orders. This checks rendering correctness, not processing deadlines.
+
 ## Contract
 
-- ID `org.ostf.instrument.synth`. One MIDI 1.0 input, one main stereo float32 output, no audio input. No separate synth DLL. Host owns device and scheduling. No CLAP native note dialect, MIDI 2, MPE, GUI, exposed parameters or GM/GM2 bank.
+- ID `org.ostf.instrument.synth`. One MIDI 1.0 input, one main stereo float32 output, no audio input. No separate synth DLL. Host owns device and scheduling. No CLAP native note dialect, MIDI 2, MPE, GUI or GM/GM2 bank.
 - Port 0 takes Note On/Off, CC7/10/11/64/72/74/120/123, Pitch Bend ±2 semitones and local Program Change 0–3. Ignore other controls, bank selects, unrelated messages, ports and programs. Some hosts display programs as 1–4. At offset 0 send C0 01 then 90 45 64 to play FM A4 on channel 1. Send 80 45 00 to release.
-- Process in sorted frame order. Keep simultaneous events in input order. Split requests over 4096 frames internally. Up to 4096 input headers and 256 accepted events per callback. Invalid timing, malformed MIDI payloads and overload return CLAP_PROCESS_ERROR, silence valid stereo output and reset voices and transient controls. Stop/start retains voices. Reset and deactivation clear voices but retain the channel setup.
+- Process in sorted frame order. Keep simultaneous events in input order. Split requests over 4096 frames internally. Up to 65536 input headers and 256 accepted MIDI messages per process callback. Invalid timing, malformed MIDI payloads and overload return CLAP_PROCESS_ERROR, silence valid stereo output and reset voices and transient controls. Stop/start retains voices. Reset and deactivation clear voices but retain the channel setup.
 - CLAP activation accepts finite 1000–1000000 Hz including fractional rates. This is an input bound, not a quality guarantee. Delay storage scales with rate at activation. Notes whose fundamental could reach Nyquist at maximum bend are ignored. The separate C11 DLL retains integer 32000–96000 Hz. No allocation or device calls in the audio callback.
 
 ## Build and check
@@ -57,7 +94,7 @@ certutil -hashfile clap-demo.wav SHA256
 clap-validator validate "%CD%\OSTFSynth.clap"
 ```
 
-Windows 11 x64, MSVC 2022 17.14.45, instrument probe 1. The host loads the module dynamically with no DSP linkage. At 48 kHz, widths 1, 63, 128, 257, 512, 4096, 4097 and 8192 produced the same 576000 stereo PCM16 frames as the published C11 synth demo. WAV SHA-256 `a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3`. Also checked offset 4096, stop/resume, reset, event overflow, unordered events and recovery. clap-validator 0.4.1 reported 21 passed, 0 failed, 0 warnings, 23 skipped. Skips are not coverage. No physical audio endpoint or third-party DAW was tested.
+Windows 11 x64, MSVC 2022 17.14.45, instrument probe 1. The host loads the module dynamically with no DSP linkage. At 48 kHz, widths 1, 63, 128, 257, 512, 4096, 4097 and 8192 produced the same 576000 stereo PCM16 frames as the published C11 synth demo. WAV SHA-256 `a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3`. Also checked offset 4096, stop/resume, reset, event overflow, unordered events and recovery. clap-validator 0.4.1 reported 33 passed, 0 failed, 0 warnings, 11 skipped. Skips are not coverage. No physical audio endpoint or third-party DAW was tested.
 
 <a id="state"></a>
 ## CLAP state 1 · 0.28.0-rc.5
