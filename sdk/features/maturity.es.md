@@ -15,11 +15,11 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **5** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **30** · △ Experimental **31** · E Ejemplo de referencia **52**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **30** · △ Experimental **31** · E Ejemplo de referencia **52**
 
 **Planes y carencias**  ◇ Previsto **4** · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
-**Pruebas y garantías**  R Prueba fallida **1** ([Diagnóstico de vínculo duplicado](#scope-manifest-duplicate-diagnostic)) · ? Sin verificar **15** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Canción completa a partir de texto](#scope-gen-full-song) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Reducción automática de ruido con salida de audio](#scope-noise-reduction) / [Extraer la letra del canto](#scope-singing-transcription) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
+**Pruebas y garantías**  ? Sin verificar **15** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Canción completa a partir de texto](#scope-gen-full-song) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Reducción automática de ruido con salida de audio](#scope-noise-reduction) / [Extraer la letra del canto](#scope-singing-transcription) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
 **Responsabilidad y alcance**  H Responsabilidad del anfitrión **5** · — Fuera de alcance **2** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax))
 
@@ -142,7 +142,7 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-files"></a>
 ## Partituras y proyectos
 
-[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **◆** Comparado con 1.1.27 · **R** Prueba fallida · **◐** Soporte limitado · **E** Ejemplo de referencia · **?** Sin verificar · **!** Sin garantía · **H** Responsabilidad del anfitrión · **—** Fuera de alcance
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **◆** Comparado con 1.1.27 · **◐** Soporte limitado · **E** Ejemplo de referencia · **?** Sin verificar · **!** Sin garantía · **H** Responsabilidad del anfitrión · **—** Fuera de alcance
 
 **DAW / PLG / EXT**　**●** Conectado · **D** En desarrollo · **A** Componente · **H** Por integrar · **?** Sin verificar · **—** No aplica
 
@@ -151,7 +151,7 @@ Los símbolos enlazados llevan a las pruebas.
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Entrada y salida de partituras y proyectos](../SCOPE.json)<a id="scope-score-io"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.es.md#ostfp) | ? | — | ? | TypeScript y Python abren Core y OSTFP compatibles, conservan los bytes originales y empaquetan la partitura. El diagnóstico de duplicados se evalúa aparte. [SDK 1.0 · project-byte-preservation](../../docs/releases/SDK-1.1.27.md) · [Prueba](../python/tests/test_bytes.py) |
-| [Diagnóstico de vínculo duplicado](../python/tests/test_bytes.py)<a id="scope-manifest-duplicate-diagnostic"></a> | **R** | A | ? | — | ? | Ambos SDK rechazaron el vínculo repetido. El mensaje no coincidió con el esperado en una prueba de Python y otra de [TypeScript](../typescript/tests/bytes.test.mjs). |
+| [Diagnóstico de vínculo duplicado](../PROJECT_BINDING_DIAGNOSTICS.ja.md)<a id="scope-manifest-duplicate-diagnostic"></a> | **◎** | A | ? | — | ? | Python y JavaScript rechazan vínculos duplicados con el mismo código y puntero en SDK 1.1.27 y develop. La prevalidación de OSTFP 2.0 identifica el recurso. [OSTFP · duplicate binding diagnostic](../PROJECT_BINDING_DIAGNOSTICS.ja.md) · [Prueba](../python/tests/test_bytes.py) |
 | [Package C · comprobación previa](../FEATURES.tsv)<a id="scope-native-package"></a> | **◐** | A | ? | — | ? | La ABI 1 verifica el archivo y los recursos aportados y devuelve un resumen validado. |
 | [Package C · informe ampliado](../SCOPE.json)<a id="scope-package-report"></a> | **◐** | A | ? | — | ? | ABI 1 informa del estado de cada operación, los recursos externos verificados y las referencias de audio conservado que pudo resolver. |
 | [Lectura OSTFP · C++](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **◐** | A | ? | — | ? | Contrato de lectura C++17 para pares ZIP32 compatibles y rutas ASCII. |

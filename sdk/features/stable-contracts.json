@@ -28,5 +28,11 @@
     "source": "../rust/score-c-abi/README.md",
     "check": "../rust/score-c-abi/check_toolchains.py",
     "scopeSha256": "2dda3196bbcb72dd02134e52cfdf22a5f53081514b83cb1b956c08b20c775cdb"
+  },
+  "manifest-duplicate-diagnostic": {
+    "contract": "OSTFP · duplicate binding diagnostic",
+    "source": "../PROJECT_BINDING_DIAGNOSTICS.ja.md",
+    "check": "../python/tests/test_bytes.py",
+    "scopeSha256": "d01318cbb9539817b40b02ec01d3da8a1aec964b899f12a04c6ad77f97ab75f1"
   }
 }

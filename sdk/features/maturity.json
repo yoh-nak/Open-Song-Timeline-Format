@@ -22,23 +22,23 @@
   },
   "manifest-duplicate-diagnostic": {
     "area": "files",
-    "level": "recheck",
-    "target": "../python/tests/test_bytes.py",
+    "level": "stable",
+    "target": "../PROJECT_BINDING_DIAGNOSTICS.ja.md",
     "en": [
       "Duplicate Manifest binding diagnostic",
-      "Both SDKs rejected the duplicate. The diagnostic differed from the assertion in one Python and one [TypeScript test](../typescript/tests/bytes.test.mjs)."
+      "Python and JavaScript reject duplicate resource bindings with the same error code and Pointer in SDK 1.1.27 and develop. OSTFP 2.0 preflight identifies the resource."
     ],
     "ja": [
       "Manifestの重複指定の診断",
-      "同じ素材の結合を二重に指定した入力は両言語とも拒否しました。エラー文が期待と異なり、Pythonと[TypeScript](../typescript/tests/bytes.test.mjs)で各1件失敗しました。"
+      "SDK 1.1.27とdevelopのPython・JavaScriptで、重複した結合を同じコードと位置で拒否。OSTFP 2.0の読込前確認では対象IDも確認できます。"
     ],
     "es": [
       "Diagnóstico de vínculo duplicado",
-      "Ambos SDK rechazaron el vínculo repetido. El mensaje no coincidió con el esperado en una prueba de Python y otra de [TypeScript](../typescript/tests/bytes.test.mjs)."
+      "Python y JavaScript rechazan vínculos duplicados con el mismo código y puntero en SDK 1.1.27 y develop. La prevalidación de OSTFP 2.0 identifica el recurso."
     ],
     "zh": [
       "Manifest 重复绑定诊断",
-      "两种实现均拒绝重复绑定。报错文本与预期不同，Python 和 [TypeScript](../typescript/tests/bytes.test.mjs) 各有一项测试失败。"
+      "Python 和 JavaScript 在 SDK 1.1.27 与 develop 上以相同错误码和位置拒绝重复绑定。OSTFP 2.0 打开前检查还会标识资源。"
     ]
   },
   "native-package": {

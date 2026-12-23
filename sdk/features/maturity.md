@@ -15,11 +15,11 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **5** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **30** · △ Experimental **31** · E Reference example **52**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **30** · △ Experimental **31** · E Reference example **52**
 
 **Plans and gaps**  ◇ Planned **4** · × Unsupported **1** ([Instrument stems](#scope-stems))
 
-**Evidence and guarantees**  R Failing check **1** ([Duplicate Manifest binding diagnostic](#scope-manifest-duplicate-diagnostic)) · ? Unverified **15** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Complete song from a text prompt](#scope-gen-full-song) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Extract lyrics from singing](#scope-singing-transcription) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
+**Evidence and guarantees**  ? Unverified **15** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Complete song from a text prompt](#scope-gen-full-song) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Extract lyrics from singing](#scope-singing-transcription) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
 **Responsibility and scope**  H Host responsibility **5** · — Out of scope **2** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax))
 
@@ -142,7 +142,7 @@ Linked symbols open the supporting evidence.
 <a id="area-files"></a>
 ## Scores and projects
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **◆** Compared with 1.1.27 · **R** Failing check · **◐** Limited support · **E** Reference example · **?** Unverified · **!** No guarantee · **H** Host responsibility · **—** Out of scope
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **◆** Compared with 1.1.27 · **◐** Limited support · **E** Reference example · **?** Unverified · **!** No guarantee · **H** Host responsibility · **—** Out of scope
 
 **DAW / PLG / EXT**　**●** Wired · **D** Dev build · **A** Component · **H** Host work · **?** Unknown · **—** Not applicable
 
@@ -151,7 +151,7 @@ Linked symbols open the supporting evidence.
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Score and project I/O](../SCOPE.json)<a id="scope-score-io"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.md#ostfp) | ? | — | ? | TypeScript and Python open supported Core and OSTFP inputs, preserve original bytes and package a score. See the separate duplicate-binding check below. [SDK 1.0 · project-byte-preservation](../../docs/releases/SDK-1.1.27.md) · [Check](../python/tests/test_bytes.py) |
-| [Duplicate Manifest binding diagnostic](../python/tests/test_bytes.py)<a id="scope-manifest-duplicate-diagnostic"></a> | **R** | A | ? | — | ? | Both SDKs rejected the duplicate. The diagnostic differed from the assertion in one Python and one [TypeScript test](../typescript/tests/bytes.test.mjs). |
+| [Duplicate Manifest binding diagnostic](../PROJECT_BINDING_DIAGNOSTICS.ja.md)<a id="scope-manifest-duplicate-diagnostic"></a> | **◎** | A | ? | — | ? | Python and JavaScript reject duplicate resource bindings with the same error code and Pointer in SDK 1.1.27 and develop. OSTFP 2.0 preflight identifies the resource. [OSTFP · duplicate binding diagnostic](../PROJECT_BINDING_DIAGNOSTICS.ja.md) · [Check](../python/tests/test_bytes.py) |
 | [Package C · preflight](../FEATURES.tsv)<a id="scope-native-package"></a> | **◐** | A | ? | — | ? | ABI 1 verifies the archive, checks supplied assets and returns a verified score overview. |
 | [Package C · extended report](../SCOPE.json)<a id="scope-package-report"></a> | **◐** | A | ? | — | ? | ABI 1 reports operation gates, verified external assets and saved retained-audio references when resolved. Playback requires its own checks. |
 | [OSTFP reader · C++](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **◐** | A | ? | — | ? | C++17 read-only source contract for supported ZIP32 edition pairs and ASCII paths. |

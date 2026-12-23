@@ -15,11 +15,11 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **5** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **30** · △ 实验阶段 **31** · E 参考示例 **52**
+**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **30** · △ 实验阶段 **31** · E 参考示例 **52**
 
 **规划与缺口**  ◇ 规划中 **4** · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
-**验证与保证限制**  R 测试不一致 **1** ([Manifest 重复绑定诊断](#scope-manifest-duplicate-diagnostic)) · ? 未验证 **15** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [按文字生成整首成品音频](#scope-gen-full-song) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [自动降噪与音频输出](#scope-noise-reduction) / [从歌声自动提取歌词](#scope-singing-transcription) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
+**验证与保证限制**  ? 未验证 **15** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [按文字生成整首成品音频](#scope-gen-full-song) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [自动降噪与音频输出](#scope-noise-reduction) / [从歌声自动提取歌词](#scope-singing-transcription) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
 **职责与范围**  H 宿主负责 **5** · — 范围之外 **2** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax))
 
@@ -142,7 +142,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 <a id="area-files"></a>
 ## 乐谱与工程
 
-[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **◆** 已与 1.1.27 比对 · **R** 测试不一致 · **◐** 有限支持 · **E** 参考示例 · **?** 未验证 · **!** 无保证 · **H** 宿主负责 · **—** 范围之外
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **◆** 已与 1.1.27 比对 · **◐** 有限支持 · **E** 参考示例 · **?** 未验证 · **!** 无保证 · **H** 宿主负责 · **—** 范围之外
 
 **DAW / PLG / EXT**　**●** 已接入 · **D** 开发版 · **A** 已有组件 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
@@ -151,7 +151,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [乐曲与工程读写](../SCOPE.json)<a id="scope-score-io"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#ostfp) | ? | — | ? | TypeScript 和 Python 可打开支持的 Core 和 OSTFP，保留原始字节并打包乐谱。重复绑定的诊断单独评估。 [SDK 1.0 · project-byte-preservation](../../docs/releases/SDK-1.1.27.md) · [验证](../python/tests/test_bytes.py) |
-| [Manifest 重复绑定诊断](../python/tests/test_bytes.py)<a id="scope-manifest-duplicate-diagnostic"></a> | **R** | A | ? | — | ? | 两种实现均拒绝重复绑定。报错文本与预期不同，Python 和 [TypeScript](../typescript/tests/bytes.test.mjs) 各有一项测试失败。 |
+| [Manifest 重复绑定诊断](../PROJECT_BINDING_DIAGNOSTICS.ja.md)<a id="scope-manifest-duplicate-diagnostic"></a> | **◎** | A | ? | — | ? | Python 和 JavaScript 在 SDK 1.1.27 与 develop 上以相同错误码和位置拒绝重复绑定。OSTFP 2.0 打开前检查还会标识资源。 [OSTFP · duplicate binding diagnostic](../PROJECT_BINDING_DIAGNOSTICS.ja.md) · [验证](../python/tests/test_bytes.py) |
 | [Package C · 读取预检](../FEATURES.tsv)<a id="scope-native-package"></a> | **◐** | A | ? | — | ? | ABI 1 核验原始文件和指定素材，返回经验证的乐谱摘要。 |
 | [Package C · 扩展报告](../SCOPE.json)<a id="scope-package-report"></a> | **◐** | A | ? | — | ? | ABI 1 返回各操作的判断、已验证的外部素材与可解析的保留音频引用。播放需另行检查。 |
 | [OSTFP 读取（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **◐** | A | ? | — | ? | C++17 只读源码契约适用于支持的 ZIP32 版本组合及 ASCII 路径。 |

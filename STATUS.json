@@ -28750,5 +28750,18 @@
     "verification": "Windows x64 built TypeScript and ran Python/JavaScript shared OSTFP replay. Set, explicit silence, clear, preserved other Visits, refused missing selected and fallback audio, rebound correct WAV and compared candidate bytes, revision-checked save/reopen, byte-exact Undo and exact 48 kHz reference PCM. Eleven catalog tests, four language editions and public API index verified.",
     "limits": "One finite Visit and a supported existing Comp per edit. Recording, new Comp authoring, crossfade generation and external DAW or real-time audio are separate.",
     "next": "Exercise the same saved selection and Undo against a negotiated external Tool and independent host."
+  },
+  "scoreProjectBindingContract": {
+    "branch": "develop",
+    "baseline": "sdk-v1.1.27 published wheel and npm",
+    "contract": "Duplicate Manifest bindings are rejected with SDK.INVALID_MANIFEST and the later binding's JSON Pointer. Edition validation exposes an optional target resource ID through the same diagnostic path as opening preflight.",
+    "sources": [
+      "sdk/PROJECT_BINDING_DIAGNOSTICS.ja.md",
+      "sdk/python/src/ostf_sdk/_edition_ostfp_validation.py",
+      "sdk/typescript/src/edition-ostfp-validation.ts"
+    ],
+    "verification": "Windows x64: 208 Python tests, 230 JavaScript tests, 12 feature catalog tests and public API index. Released wheel/npm hashes verified and independent legacy/edition duplicate diagnostics compared. Verified immutable input, blocked reading and preserved original.",
+    "limits": "Bounded scripting SDK diagnostic contract. Native Package C, C++ and Rust maturity remains unchanged. Native rebuild and external DAW tests were not part of this milestone.",
+    "next": "Rebuild and replay the current Package C reviewed-opening and C++/Rust reader fixtures on their declared OS matrix before revisiting the limited ratings."
   }
 }

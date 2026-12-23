@@ -99,7 +99,7 @@
 | `DraftVelocityOwnerSpan` | 選択範囲をテイクやトラックの所有者ごとに分けて編集したい | 所有者別の対象ノートや時間区間を得て、別パートへの誤適用を避けられる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L72) |
 | `DraftVelocityScopeNote` | トラック・テイク・選択範囲の指定から編集可能なノートを決めたい | 指定対象のtick範囲やノートを特定し、強弱変更の提案対象を絞れる。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L66) |
 | `DraftVelocityWriteTarget` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L199) |
-| `EditionOstfpPreflight` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [edition-ostfp-validation.ts](typescript/src/edition-ostfp-validation.ts#L107) |
+| `EditionOstfpPreflight` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [edition-ostfp-validation.ts](typescript/src/edition-ostfp-validation.ts#L109) |
 | `EditionOstfpValidationReport` | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 | [edition-ostfp-validation.ts](typescript/src/edition-ostfp-validation.ts#L16) |
 | `EfficientCheckpointRecord` | 編集を中断してもトランザクションを再開できるようにしたい | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 | [efficient_checkpoint_storage.ts](typescript/src/efficient_checkpoint_storage.ts#L4) |
 | `EfficientCheckpointStorage` | 編集を中断してもトランザクションを再開できるようにしたい | チェックポイントの記録・書き込み・保管先を扱える。SQLiteを使う場合は対応する保存実装を選ぶ。 | [efficient_checkpoint_storage.ts](typescript/src/efficient_checkpoint_storage.ts#L10) |
@@ -390,7 +390,7 @@
 | `planDraftVelocityClipEdits` | 複数クリップにまたがる強弱の変更をまとめて適用したい | 所有者と対象クリップ・ノートの対応を確認し、クリップ単位の編集を一括書込に使える。 | [tool-velocity-host.ts](typescript/src/tool-velocity-host.ts#L209) |
 | `planNativeOstfpMigration` | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 | [conversion.ts](typescript/src/conversion.ts#L28) |
 | `planOstfpGenerationReissue` | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 | [conversion.ts](typescript/src/conversion.ts#L86) |
-| `preflightEditionOstfp` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [edition-ostfp-validation.ts](typescript/src/edition-ostfp-validation.ts#L145) |
+| `preflightEditionOstfp` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [edition-ostfp-validation.ts](typescript/src/edition-ostfp-validation.ts#L147) |
 | `preflightPortableDspSerial` | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 | [dsp-render.ts](typescript/src/dsp-render.ts#L646) |
 | `previewCoreSubtitleAddition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [core.ts](typescript/src/core.ts#L229) |
 | `previewCoreSubtitleEdit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [core.ts](typescript/src/core.ts#L222) |
@@ -518,7 +518,7 @@
 | `validateDraftAudioModel` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [package.ts](typescript/src/package.ts#L3485) |
 | `validateDraftAudioRenderMigrations` | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 | [conversion.ts](typescript/src/conversion.ts#L1407) |
 | `validateDraftAudioRenderScoreEdits` | 譜面メタデータ編集後に再発行したレンダー記録を確認したい | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 | [conversion.ts](typescript/src/conversion.ts#L1412) |
-| `validateEditionOstfp` | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 | [edition-ostfp-validation.ts](typescript/src/edition-ostfp-validation.ts#L25) |
+| `validateEditionOstfp` | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 | [edition-ostfp-validation.ts](typescript/src/edition-ostfp-validation.ts#L27) |
 | `validateGenerationCandidate` | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 | [generation_exchange.ts](typescript/src/generation_exchange.ts#L1859) |
 | `validateNativeOstfpHistory` | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 | [native-history.ts](typescript/src/native-history.ts#L20) |
 | `validateOstfp` | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 | [package.ts](typescript/src/package.ts#L3292) |
@@ -1034,7 +1034,7 @@
 | `plan_native_ostfp_migration` | 移行を始める前に、5.4プロジェクトが対象条件を満たすか調べたい | 元のZIPを変更せずに適格性や対応範囲を確認できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L52) |
 | `plan_ostfp_generation_reissue` | 古い生成依頼やContextを移行先に結び直す準備をしたい | 依頼履歴と対応する資料を確認し、再発行の対象を選べる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L191) |
 | `plan_transport_block` | 停止・シーク・ループを含む再生ブロックの読み出し区間を計算したい | 音声デバイスに依存せず、再生区間と次の位置を取得できます。 | [_core_transport.py](python/src/ostf_sdk/_core_transport.py#L18) |
-| `preflight_edition_ostfp` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L108) |
+| `preflight_edition_ostfp` | OSTFPを開く前に、利用できる操作と追加検証を知りたい | 原本保持、読み取り、試聴、編集、レンダー、リアルタイム処理を個別に確認できる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L111) |
 | `preflight_portable_dsp_serial` | 保存済みのDSPグラフを音声の読み込み前に検査したい | 主入力と検出入力、フレーム数、資源上限を調べ、オフラインレンダーに使う原本とDSP文書を特定できる。 | [_dsp_render.py](python/src/ostf_sdk/_dsp_render.py#L690) |
 | `preview_core_subtitle_addition` | 副題を持たない曲に副題を追加する前に変更案を確認したい | 追加操作のプレビューを得て、元の識別情報と照合できる。 | [_core.py](python/src/ostf_sdk/_core.py#L237) |
 | `preview_core_subtitle_edit` | 既存の副題の変更を確定前に見たい | 副題差し替えのプレビューで、原本と変更結果を比較できる。 | [_core.py](python/src/ostf_sdk/_core.py#L230) |
@@ -1164,7 +1164,7 @@
 | `validate_draft_audio_model` | 非破壊編集を再現する前に、保存されたAudio Modelとレンダー参照を点検したい | 検査できた範囲、診断位置、確認を保留したレンダーなどを識別できる。検査だけで新しい波形は生成されない。 | [_package.py](python/src/ostf_sdk/_package.py#L3829) |
 | `validate_draft_audio_render_migrations` | 5.4から移行したレンダーが現在の素材と正しく結び付くか確かめたい | 全件検査または指定レンダーの再照合により、元プロジェクトとの対応と問題箇所を調べられる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L754) |
 | `validate_draft_audio_render_score_edits` | 譜面メタデータ編集後に再発行したレンダー記録を確認したい | 編集前スナップショットとの結び付きを全件または対象ごとに検査できる。 | [_conversion.py](python/src/ostf_sdk/_conversion.py#L762) |
-| `validate_edition_ostfp` | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L32) |
+| `validate_edition_ostfp` | 6.0のプロジェクトを開き、テイクや付随文書の問題を調べたい | 検査結果から同梱文書のパスとJSON Pointerをたどれる。 | [_edition_ostfp_validation.py](python/src/ostf_sdk/_edition_ostfp_validation.py#L33) |
 | `validate_generation_candidate` | AIが出した編曲案を、比較や採用のための候補として渡したい | 候補文書と関連資料を作成・検査できる。音符や音声の生成自体は呼び出し元が行う。 | [_generation_exchange.py](python/src/ostf_sdk/_generation_exchange.py#L1404) |
 | `validate_native_ostfp_history` | パッケージに残された変更履歴を検査したい | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 | [_native_history.py](python/src/ostf_sdk/_native_history.py#L42) |
 | `validate_ostfp` | プロジェクトを開けない理由を段階別に利用者に示したい | ZIP、Manifest、参照などのどこまで読めたか、診断とともに判断できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3694) |

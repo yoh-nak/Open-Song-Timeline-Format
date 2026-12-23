@@ -486,7 +486,7 @@ evaluateDraftCoreTimeMap(source: Uint8Array, maxByteLength: number, mapId: strin
 
 **戻り値 / Returns** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[宣言 / Source](../../../sdk/typescript/src/native-time-map.ts#L52) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4374)
+[宣言 / Source](../../../sdk/typescript/src/native-time-map.ts#L52) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4410)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -506,7 +506,7 @@ evaluateDraftOstfpTimeMap(source: Uint8Array, limits: OstfpLimits, mapId: string
 
 **戻り値 / Returns** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/native-time-map.ts#L57) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4414)
+[宣言 / Source](../../../sdk/typescript/src/native-time-map.ts#L57) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4450)
 
 ## exportNotationMultiMeasureRests
 
@@ -606,7 +606,7 @@ inspectNativeCoreDraft(source: Uint8Array, maxByteLength: number): CoreInspectio
 
 **戻り値 / Returns** `CoreInspection<"6.0.0-draft.1">`
 
-[宣言 / Source](../../../sdk/typescript/src/validation.ts#L159) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4331)
+[宣言 / Source](../../../sdk/typescript/src/validation.ts#L159) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4367)
 
 ## inspectSuppliedCoreResource
 
@@ -1430,4 +1430,4 @@ validateNativeOstfpHistory(manifest: unknown, members: ReadonlyMap<string, ByteS
 
 **戻り値 / Returns** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[宣言 / Source](../../../sdk/typescript/src/native-history.ts#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4465)
+[宣言 / Source](../../../sdk/typescript/src/native-history.ts#L20) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/typescript/tests/bytes.test.mjs#L4501)

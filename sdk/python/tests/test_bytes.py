@@ -1442,10 +1442,47 @@ class ByteContractTests(unittest.TestCase):
         for binding in (core_binding, dsp_binding):
             data = project.resolve_resource(binding["documentPath"], binding["resourceKind"], binding["resourceId"])
             self.assertEqual(data.copy_bytes(), baseline.read_member(asset["path"]).copy_bytes())
-        with self.assertRaisesRegex(SdkError, "ambiguous Manifest binding"):
+        with self.assertRaises(SdkError) as duplicate:
             inspect(core_binding, core_binding)
+        self.assertEqual(duplicate.exception.diagnostic.code, "SDK.INVALID_MANIFEST")
+        self.assertEqual(duplicate.exception.pointer, f"/bindings/{len(manifest['bindings']) + 1}")
+        self.assertEqual(duplicate.exception.diagnostic.message,
+                         "Binding resource is declared more than once for this document and kind.")
         with self.assertRaisesRegex(SdkError, "disagrees with the packaged asset"):
             inspect({**core_binding, "assetId": "package-source-audio"})
+
+    def test_edition_duplicate_binding_preserves_project_and_reports_target(self):
+        limits = OstfpLimits(max_archive_bytes=120000, max_expanded_bytes=120000, max_members=16)
+        source = Path(__file__).resolve().parents[3] / "examples/sdk/portable-gain-audio-region.ostfp"
+        original = source.read_bytes()
+        project = ostf_sdk.inspect_edition_ostfp(original, limits)
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        binding = next(row for row in manifest["bindings"] if row["resourceId"] == "recording")
+        other_asset = next(row["id"] for row in manifest["assets"] if row["id"] != binding["assetId"])
+        members = [(row["path"], project.read_member(row["path"])) for row in manifest["documents"] + manifest["assets"]]
+        pointer = f"/bindings/{len(manifest['bindings'])}"
+
+        for asset in (binding["assetId"], other_asset):
+            with self.subTest(asset=asset):
+                data = json.dumps({**manifest, "bindings": [*manifest["bindings"], {**binding, "assetId": asset}]}).encode()
+                archive = _write_stored_ostfp(project.score_path, project.read_member("mimetype"),
+                    ByteSequence.capture(data, limits.max_expanded_bytes), project.score.original, members, limits)
+                mutant = bytearray(archive.copy_bytes())
+                checked = ostf_sdk.validate_edition_ostfp(mutant, limits)
+                self.assertIsNone(checked.project)
+                self.assertEqual((checked.error.code, checked.error_member_path, checked.error_pointer, checked.error_target_id),
+                                 ("SDK.INVALID_MANIFEST", "manifest.json", pointer, "recording"))
+                self.assertEqual(checked.error.message, "Binding resource is declared more than once for this document and kind.")
+                opening = ostf_sdk.preflight_edition_ostfp(mutant, limits)
+                self.assertEqual(opening["findings"], [{
+                    "code": "SDK.INVALID_MANIFEST", "memberPath": "manifest.json", "pointer": pointer,
+                    "targetId": "recording", "cause": checked.error.message,
+                }])
+                self.assertEqual(opening["operations"]["read"]["status"], "blocked")
+                self.assertEqual(opening["operations"]["preserve"]["status"], "ready")
+                self.assertEqual(opening["originalIdentity"], archive.identify().as_dict())
+                self.assertEqual(mutant, archive.copy_bytes())
+        self.assertIsNone(ostf_sdk.validate_edition_ostfp(original, limits).error_target_id)
 
     def test_shared_migration_baseline_projection_and_render_adoption(self):
         root = Path(__file__).resolve().parents[3]

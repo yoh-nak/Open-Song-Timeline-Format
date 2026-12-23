@@ -27,6 +27,7 @@ class EditionOstfpValidationReport:
     error: Diagnostic | None = None
     error_member_path: str | None = None
     error_pointer: str | None = None
+    error_target_id: str | None = None
 
 
 def validate_edition_ostfp(
@@ -34,7 +35,7 @@ def validate_edition_ostfp(
     external_assets: Mapping[str, bytes | bytearray] | None = None,
 ) -> EditionOstfpValidationReport:
     """Check bound members, Take Groups, Generation Context and the Reproducibility graph."""
-    report, _, _ = _validate_edition_ostfp(source, limits, external_assets)
+    report, _ = _validate_edition_ostfp(source, limits, external_assets)
     return report
 
 
@@ -44,7 +45,7 @@ def _validate_edition_ostfp(
     *, external_findings: list[_ExternalAssetError] | None = None,
     report_versions: Callable[[str, str], None] | None = None,
     report_score: Callable[[str, CoreInspection, str], None] | None = None,
-) -> tuple[EditionOstfpValidationReport, str | None, str | None]:
+) -> tuple[EditionOstfpValidationReport, str | None]:
     project = None
     member_path = None
     diagnostics = []
@@ -100,9 +101,11 @@ def _validate_edition_ostfp(
             member_path, target_id = "manifest.json", error.target_id
         elif isinstance(error, _MemberIdentityError):
             target_id, manifest_pointer = error.target_id, error.manifest_pointer
-        report = EditionOstfpValidationReport(project, tuple(diagnostics), error.diagnostic, member_path, error.pointer)
-        return report, target_id, manifest_pointer
-    return EditionOstfpValidationReport(project, tuple(diagnostics)), None, None
+        report = EditionOstfpValidationReport(
+            project, tuple(diagnostics), error.diagnostic, member_path, error.pointer, target_id,
+        )
+        return report, manifest_pointer
+    return EditionOstfpValidationReport(project, tuple(diagnostics)), None
 
 
 def preflight_edition_ostfp(
@@ -148,7 +151,7 @@ def preflight_edition_ostfp(
                          "cause": "The archive changed since the previous assessment."})
     elif snapshot is not None:
         external_findings: list[_ExternalAssetError] = []
-        report, target_id, manifest_pointer = _validate_edition_ostfp(snapshot, limits, external_assets,
+        report, manifest_pointer = _validate_edition_ostfp(snapshot, limits, external_assets,
                                                  external_findings=external_findings, report_versions=report_versions,
                                                  report_score=report_score if include_score_overview else None)
         if report.error is not None:
@@ -157,8 +160,8 @@ def preflight_edition_ostfp(
                 finding["memberPath"] = report.error_member_path
             if report.error_pointer is not None:
                 finding["pointer"] = report.error_pointer
-            if target_id is not None:
-                finding["targetId"] = target_id
+            if report.error_target_id is not None:
+                finding["targetId"] = report.error_target_id
             if manifest_pointer is not None:
                 finding["manifestPointer"] = manifest_pointer
             findings.append(finding)

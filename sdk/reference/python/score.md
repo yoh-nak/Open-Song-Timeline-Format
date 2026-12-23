@@ -886,7 +886,7 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **戻り値 / Returns** `CoreInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3693)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3730)
 
 ## inspect_supplied_core_resource
 
@@ -1578,7 +1578,7 @@ stage_notation_rests(source: bytes | bytearray, rests: Sequence[tuple[str, int, 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1297) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#musicxml-interchange-experimental) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_rest_split.py#L28)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1297) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#musicxml-interchange-documented-develop-profile) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_rest_split.py#L29)
 
 ## stage_notation_spelling
 
@@ -1785,7 +1785,7 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **戻り値 / Returns** `CoreSpecialTrackReferenceInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3451)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L3488)
 
 ## validate_core_take_groups
 

@@ -757,7 +757,7 @@ preview_draft_global_mix_batch(inventory: DraftGlobalMixInventory, request: Tool
 
 **戻り値 / Returns** `DraftGlobalMixBatchPreview`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#preview-global-mix-batch-changes) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin_parameter_host.py#L1371)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#preview-global-mix-batch-changes) · [実際の呼び出し / Example](../../../examples/sdk/tools-editing/plugin_parameter_host.py#L1378)
 
 ## ProjectSyncClient
 

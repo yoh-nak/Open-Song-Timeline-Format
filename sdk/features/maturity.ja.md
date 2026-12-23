@@ -15,11 +15,11 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **5** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **30** · △ 実験段階 **31** · E 参照例 **52**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **30** · △ 実験段階 **31** · E 参照例 **52**
 
 **計画・未対応**  ◇ 計画段階 **4** · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
-**検証・保証の制限**  R 試験不一致 **1** ([Manifestの重複指定の診断](#scope-manifest-duplicate-diagnostic)) · ? 未検証 **15** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [文章から1曲分の完成音源を生成](#scope-gen-full-song) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [歌声から歌詞を自動抽出](#scope-singing-transcription) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
+**検証・保証の制限**  ? 未検証 **15** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [文章から1曲分の完成音源を生成](#scope-gen-full-song) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [歌声から歌詞を自動抽出](#scope-singing-transcription) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
 **役割・仕様の境界**  H ホスト担当 **5** · — 対象外 **2** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax))
 
@@ -142,7 +142,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 <a id="area-files"></a>
 ## スコア・プロジェクト
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **◆** 1.1.27と照合 · **R** 試験不一致 · **◐** 限定対応 · **E** 参照例 · **?** 未検証 · **!** 保証なし · **H** ホスト担当 · **—** 対象外
+[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **◆** 1.1.27と照合 · **◐** 限定対応 · **E** 参照例 · **?** 未検証 · **!** 保証なし · **H** ホスト担当 · **—** 対象外
 
 **DAW / PLG / EXT**　**●** 接続 · **D** 開発版 · **A** 部品あり · **H** 要実装 · **?** 未確認 · **—** 非該当
 
@@ -151,7 +151,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [スコア・プロジェクト入出力](../SCOPE.json)<a id="scope-score-io"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) | ? | — | ? | TypeScript・Pythonで対応版のCore・OSTFPを開き、原本を保持してスコアをパッケージ化する範囲です。重複指定の診断は別行で判定します。 [SDK 1.0 · project-byte-preservation](../../docs/releases/SDK-1.1.27.md) · [検証](../python/tests/test_bytes.py) |
-| [Manifestの重複指定の診断](../python/tests/test_bytes.py)<a id="scope-manifest-duplicate-diagnostic"></a> | **R** | A | ? | — | ? | 同じ素材の結合を二重に指定した入力は両言語とも拒否しました。エラー文が期待と異なり、Pythonと[TypeScript](../typescript/tests/bytes.test.mjs)で各1件失敗しました。 |
+| [Manifestの重複指定の診断](../PROJECT_BINDING_DIAGNOSTICS.ja.md)<a id="scope-manifest-duplicate-diagnostic"></a> | **◎** | A | ? | — | ? | SDK 1.1.27とdevelopのPython・JavaScriptで、重複した結合を同じコードと位置で拒否。OSTFP 2.0の読込前確認では対象IDも確認できます。 [OSTFP · duplicate binding diagnostic](../PROJECT_BINDING_DIAGNOSTICS.ja.md) · [検証](../python/tests/test_bytes.py) |
 | [Package C・読込前検査](../FEATURES.tsv)<a id="scope-native-package"></a> | **◐** | A | ? | — | ? | ABI 1で原本と指定素材を照合し、検証済みのスコア概要を取得できます。 |
 | [Package C・詳細レポート](../SCOPE.json)<a id="scope-package-report"></a> | **◐** | A | ? | — | ? | ABI 1で操作ごとの可否、照合済み外部素材、確認できた代替音声の参照を返します。実際の再生は別途確認します。 |
 | [OSTFP読込（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **◐** | A | ? | — | ? | C++17で対応する版の組合せのZIP32を検証し、スコアを読みます。ASCIIパスの読込専用ソース契約です。 |

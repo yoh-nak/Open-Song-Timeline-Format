@@ -19,6 +19,8 @@ export interface EditionOstfpValidationReport {
   readonly error: Readonly<Diagnostic> | null;
   readonly errorMemberPath: string | null;
   readonly errorPointer: string | null;
+  /** Identifies the resource, asset or document named by the primary error, when available. */
+  readonly errorTargetId?: string;
 }
 
 /** Check a 6.0 OSTFP's bound members, Take Groups, Generation Context and Reproducibility graph. */
@@ -36,7 +38,7 @@ async function validateCapturedEditionOstfp(
   externalFindings?: ExternalAssetError[],
   reportVersions?: (packageVersion: string, scoreVersion: string) => void,
   reportScore?: (path: string, score: CoreInspection<"6.0.0">, sha256: string) => void,
-): Promise<{ report: EditionOstfpValidationReport; targetId: string | null; manifestPointer?: string }> {
+): Promise<{ report: EditionOstfpValidationReport; manifestPointer?: string }> {
   let project: EditionOstfpValidationReport["project"] = null;
   let memberPath: string | null = null;
   const diagnostics: Array<EditionOstfpValidationReport["diagnostics"][number]> = [];
@@ -89,14 +91,14 @@ async function validateCapturedEditionOstfp(
     const binding = rejected instanceof ManifestBindingError ? rejected : undefined;
     const member = rejected instanceof MemberDeclarationError ? rejected : undefined;
     const identity = rejected instanceof MemberIdentityError ? rejected : undefined;
+    const targetId = external?.assetId ?? binding?.resourceId ?? companion?.documentId ?? member?.targetId ?? identity?.targetId;
     return { report: Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: rejected.diagnostic,
       errorMemberPath: external || binding || member ? "manifest.json" : companion?.memberPath ?? memberPath,
-      errorPointer: rejected.pointer ?? null }),
-      targetId: external?.assetId ?? binding?.resourceId ?? companion?.documentId ?? member?.targetId ?? identity?.targetId ?? null,
+      errorPointer: rejected.pointer ?? null, ...(targetId === undefined ? {} : { errorTargetId: targetId }) }),
       ...(identity === undefined ? {} : { manifestPointer: identity.manifestPointer }) };
   }
   return { report: Object.freeze({ project, diagnostics: Object.freeze(diagnostics), error: null,
-    errorMemberPath: null, errorPointer: null }), targetId: null };
+    errorMemberPath: null, errorPointer: null }) };
 }
 
 type Operation = Readonly<{ status: "ready" | "blocked" | "requires-check"; reason: string }>;
@@ -184,7 +186,7 @@ export async function preflightEditionOstfp(
         code: report.error.code, cause: report.error.message,
         ...(report.errorMemberPath === null ? {} : { memberPath: report.errorMemberPath }),
         ...(report.errorPointer === null ? {} : { pointer: report.errorPointer }),
-        ...(validation.targetId === null ? {} : { targetId: validation.targetId }),
+        ...(report.errorTargetId === undefined ? {} : { targetId: report.errorTargetId }),
         ...(validation.manifestPointer === undefined ? {} : { manifestPointer: validation.manifestPointer }),
       });
     }

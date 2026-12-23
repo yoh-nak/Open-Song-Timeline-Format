@@ -2898,8 +2898,44 @@ test("Manifest resolves shared bytes within distinct document scopes", async () 
     assert.deepEqual(project.resolveResource(documentPath, resourceKind, resourceId).copyBytes(),
       baseline.readMember(asset.path).copyBytes());
   }
-  await assert.rejects(inspect([coreBinding, coreBinding]), /ambiguous Manifest binding/);
+  await assert.rejects(inspect([coreBinding, coreBinding]), error => error.diagnostic?.code === "SDK.INVALID_MANIFEST"
+    && error.pointer === `/bindings/${manifest.bindings.length + 1}`
+    && error.message === "Binding resource is declared more than once for this document and kind.");
   await assert.rejects(inspect([{ ...coreBinding, assetId: "package-source-audio" }]), /disagrees with the packaged asset/);
+});
+
+test("edition duplicate binding preserves project bytes and reports the target", async () => {
+  const limits = { maxArchiveBytes: 120000, maxExpandedBytes: 120000, maxMembers: 16 };
+  const original = await readFile(new URL("../../../examples/sdk/portable-gain-audio-region.ostfp", import.meta.url));
+  const project = await sdk.inspectEditionOstfp(original, limits);
+  const manifest = JSON.parse(Buffer.from(project.readMember("manifest.json").copyBytes()));
+  const binding = manifest.bindings.find(row => row.resourceId === "recording");
+  const other = manifest.assets.find(row => row.id !== binding.assetId);
+  const members = [...manifest.documents, ...manifest.assets].map(({ path }) => [path, project.readMember(path)]);
+  const pointer = `/bindings/${manifest.bindings.length}`;
+  const cause = "Binding resource is declared more than once for this document and kind.";
+  for (const assetId of [binding.assetId, other.id]) {
+    const data = ByteSequence.capture(Buffer.from(JSON.stringify({
+      ...manifest, bindings: [...manifest.bindings, { ...binding, assetId }],
+    })), limits.maxExpandedBytes);
+    const archive = writeStoredOstfp(project.scorePath, project.readMember("mimetype"), data, project.score.original, members, limits);
+    const input = archive.copyBytes();
+    const checked = await sdk.validateEditionOstfp(input, limits);
+    assert.equal(checked.project, null);
+    assert.equal(checked.error.code, "SDK.INVALID_MANIFEST");
+    assert.equal(checked.error.message, cause);
+    assert.equal(checked.errorMemberPath, "manifest.json");
+    assert.equal(checked.errorPointer, pointer);
+    assert.equal(checked.errorTargetId, "recording");
+    const opening = await sdk.preflightEditionOstfp(input, limits);
+    assert.deepEqual(opening.findings, [{ code: "SDK.INVALID_MANIFEST", memberPath: "manifest.json",
+      pointer, targetId: "recording", cause }]);
+    assert.equal(opening.operations.read.status, "blocked");
+    assert.equal(opening.operations.preserve.status, "ready");
+    assert.deepEqual(opening.originalIdentity, await archive.identify());
+    assert.deepEqual(input, archive.copyBytes());
+  }
+  assert.equal((await sdk.validateEditionOstfp(original, limits)).errorTargetId, undefined);
 });
 
 test("draft Audio Model checks bound source identity and frame limits", async () => {

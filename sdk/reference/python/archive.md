@@ -693,6 +693,7 @@ EditionOstfpValidationReport
 | `error: Diagnostic \| None` | — |
 | `error_member_path: str \| None` | — |
 | `error_pointer: str \| None` | — |
+| `error_target_id: str \| None` | — |
 
 **この型を使う操作 / Used by** [validate_edition_ostfp](archive.md#validate_edition_ostfp)
 
@@ -856,7 +857,7 @@ inspect_native_ostfp_draft(source: bytes | bytearray, limits: OstfpLimits) -> Os
 
 **戻り値 / Returns** `OstfpInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3788) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1672)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_package.py#L3788) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し / Example](../../../sdk/python/tests/test_bytes.py#L1709)
 
 ## inspect_ostfp
 
@@ -2844,7 +2845,7 @@ preflight_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, exter
 
 **戻り値 / Returns** `dict[str, object]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L108) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../examples/sdk/assess-ostfp-clap-chain.py#L36)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L111) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../examples/sdk/assess-ostfp-clap-chain.py#L36)
 
 ## preview_ostfp_score_subtitle_addition
 
@@ -3585,7 +3586,7 @@ validate_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, extern
 
 **戻り値 / Returns** `EditionOstfpValidationReport`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L32) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.py#L385)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L33) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#ostfp-host-inventory) · [実際の呼び出し / Example](../../../examples/sdk/check-ostfp-handoff.py#L385)
 
 ## validate_ostfp
 
