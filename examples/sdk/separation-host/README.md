@@ -504,7 +504,7 @@ A harmonic   × 0.5 ─┬─ L + B pitched-target L + B residual L → mix.wav 
 A percussive × 0   (mute)
 ```
 
-`remix.render(timeline, destination, start, frames, gains=(), *, block=4093) -> float`
+`remix.render(timeline, destination, start, frames, gains=(), *, block=4093, progress=None) -> float`
 
 **English** — Use the saved set above with mono A and stereo B. The last two numbers
 select the first frame and length. The return value is the absolute sample peak.
@@ -640,3 +640,61 @@ set_control. Las posiciones no cambian. Al abrir se recupera la mezcla sin histo
 **简体中文** — 按片段 ID 和输出名设置 gain、muted 或两者。目标或值无效时抛出 ValueError，
 设置和历史不变。无变化或无可用步骤时返回 False。只有实际修改才会清空重做记录。
 内存保留最近 128 步，包括 set_control。撤销不改变片段位置。重新打开时恢复已保存的混音，历史为空。
+
+<a id="cancel"></a>
+## separation-host/10 · Cancel export / 出力の中断 / Cancelar / 取消导出
+
+[remix.py](remix.py) · [check_remix_cancel.py](check_remix_cancel.py) · [Mix](#remix)
+
+```sh
+python examples/sdk/separation-host/remix.py song-set preview.wav 0 70116 --progress --cancel-file stop.flag
+python examples/sdk/separation-host/check_remix_cancel.py LIBRARY
+```
+
+```python
+from pathlib import Path
+from track_set import TrackSet
+from remix import render, RemixCancelled
+
+def progress(done, total):
+    print(done, total)
+    return done >= 8186
+
+song = TrackSet.open(Path("song-set"))
+try:
+    render(song, Path("try.wav"), 0, 70116, progress=progress)
+except RemixCancelled:
+    print("Cancelled")
+finally:
+    song.close()
+```
+
+```text
+0 / 70116 → 4093 / 70116 → 8186 / 70116 → cancel → no WAV
+0 / 70116 → 4093 / 70116 → … → 70116 / 70116 → close → link → peak
+```
+
+**English** — Run on a worker. progress(done, total) runs synchronously before the first
+read and after each block. Counts are frames relative to the export window. Return
+true to raise RemixCancelled (InterruptedError), even at the final count. Other callback
+errors propagate. Do not edit or close the set in the callback. Only a successful return
+confirms publication. The CLI reports counts on stderr and exits 130 if the marker
+exists at a check. The caller owns the marker. Use a fresh path for each job.
+
+**日本語** — ワーカー上で実行します。初回読み出し前と各ブロックの書き込み後に、
+出力区間内の処理済みフレーム数と総数を同期通知します。最後の通知でも真を返すと
+RemixCancelled（InterruptedError）で中断します。通知内の例外は呼び出し側に伝わります。
+通知中はセットを編集したり閉じたりしないでください。出力の確定は正常終了で判断します。
+CLIは標準エラーに進捗を表示し、確認時に指定ファイルが存在すると終了コード130で中断します。
+停止用ファイルは呼び出し側で管理し、処理ごとに別のパスを指定してください。
+
+**Español** — En un hilo de trabajo, progress recibe los fotogramas procesados y totales
+antes de leer y tras cada bloque. Devolver verdadero lanza RemixCancelled incluso al final.
+Las excepciones se propagan. No modifique ni cierre el conjunto al recibir avisos.
+Solo el retorno normal confirma el archivo. La CLI informa por stderr y sale con 130 si
+detecta el marcador. Gestione una ruta de marcador distinta por trabajo.
+
+**简体中文** — 在工作线程中运行。首次读取前及每块写入后，同步通知导出区间的已处理帧数和总帧数。
+即使在最后一次通知时返回真也会触发 RemixCancelled。回调异常向上传递。回调内请勿编辑或关闭集合。
+正常返回后才算导出成功。命令行向标准错误输出进度，检测到标记文件时以 130 退出。
+调用方应为每个任务管理独立的标记文件路径。

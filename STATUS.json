@@ -1513,7 +1513,8 @@
     "remix": "separation-host/7, examples/sdk/separation-host/remix.py and check_remix.py. Windows x64 Python 3.12.14 installed rc.4, synthetic HPSS mono and guided stereo at 48 kHz. Per-role gain, mute, exact float32 stereo WAV over 70140 frames at blocks 257 and 4093, CLI, no overwrite and read failure cleanup. Reference only, requires hard links.",
     "savedControls": "separation-host/8, examples/sdk/separation-host/track_set.py, remix.py and check_controls.py. Windows x64 Python 3.12.14 installed rc.4. Read /1, save /2 with per-output gain and mute. Two placements of synthetic 48 kHz mono HPSS, 70120 frames byte-identical to explicit mixes after move, relocation and unmute. Invalid controls rejected. Old hosts cannot read /2.",
     "mixHistory": "separation-host/9, examples/sdk/separation-host/track_set.py and check_history.py. Windows x64 Python 3.12.14 installed rc.4. Grouped gain and mute across mono HPSS and guided stereo at 48 kHz. Undo and redo matched 70116 frames each. Invalid groups preserved redo, new edits branched, 128 steps in memory only.",
-    "next": "Exercise cancellable offline mix export with cleanup. No real-time or DAW integration verified."
+    "mixCancellation": "separation-host/10, examples/sdk/separation-host/remix.py and check_remix_cancel.py. Windows x64 Python 3.12.14 installed rc.4. 48 kHz synthetic HPSS and guided stereo, one minute with repeated mono placements, 2880000 frames in 88 blocks. Start, mid and final cancellation, callback exception cleanup, exact 70116-frame API and CLI retries. Offline only, polling at block boundaries.",
+    "next": "Exercise queued background exports and stale-result handling. No real-time or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",
