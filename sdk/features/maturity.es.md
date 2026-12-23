@@ -98,7 +98,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 
 | Función o alcance | Estado | Soporte actual y pruebas |
 |---|---|---|
-| [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | CLI Python. 1–8 partes, hasta 2 voces por parte. Probados dos versos, sílabas, idiomas, ataques ligados y división en 2–3 notas ligadas en un compás. Sin prolongaciones de letra ni repeticiones. |
+| [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | CLI Python. De 1 a 8 partes alineadas con una o dos voces. Dos estrofas, sílabas e idiomas. Ligaduras con puntillo y doble puntillo. Sin prolongaciones de letra ni repeticiones. |
 | [MusicXML 4.0 · importación](notation.es.md#xml-status)<a id="scope-musicxml"></a> | **Contrato estable** | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
 | [Lectura de MXL comprimido](../SCOPE.json)<a id="scope-mxl"></a> | **Sin soporte** | El importador solo acepta MusicXML sin comprimir. |
 | [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **Soporte limitado** | De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas. |

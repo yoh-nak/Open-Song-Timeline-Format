@@ -176,6 +176,52 @@ class MusicXmlExport(unittest.TestCase):
                     self.assertNotEqual(bad, xml)
                     self.import_cli(bad, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_double_dotted_input(self):
+        fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/dotted-input.musicxml"
+        xml = fixture.read_bytes()
+        if self.schema is not None:
+            from lxml import etree
+            self.schema.assertValid(etree.fromstring(xml))
+        data = self.import_cli(xml, splits=1)
+        replay = self.run_cli(data)
+        root = ET.fromstring(replay)
+        self.assertEqual(gates(root), ([(1, 60, 240, 1920)], 1920))
+        notes = root.findall(".//note[pitch]")
+        self.assertEqual([(n.findtext("type"), len(n.findall("dot")), n.findtext("lyric/text"))
+                          for n in notes], [("eighth", 0, "空"), ("half", 1, None)])
+        self.assertEqual(self.import_cli(replay), data)
+        for dots in [b"<dot/>", b'<dot color="#000000"/><dot/>', b"<dot>bad</dot><dot/>",
+                     b"<dot><extra/></dot><dot/>", b"<dot/><dot/><dot/>"]:
+            self.import_cli(xml.replace(b"<dot/><dot/>", dots), "SDK.UNSUPPORTED_FORMAT")
+        self.import_cli(xml.replace(b"<dot/><dot/>", b"").replace(b"</lyric>", b"</lyric><dot/><dot/>"),
+                        "SDK.UNSUPPORTED_FORMAT")
+
+    def test_dotted_subdivisions(self):
+        for start, ticks, value, dots, pieces in [
+                (120, 360, "eighth", 1, [120, 240]),
+                (240, 720, "quarter", 1, [240, 480]),
+                (240, 840, "quarter", 2, [240, 480, 120]),
+                (240, 1440, "half", 1, [240, 480, 720])]:
+            with self.subTest(ticks=ticks):
+                source = self.run_cli(melody(1, [Note("n", start, start + ticks, 60)], dotted=True))
+                root = ET.fromstring(source)
+                bar = root.find("part/measure")
+                attack, *tail = bar.findall("note[pitch]")
+                for note in tail:
+                    bar.remove(note)
+                attack.remove(attack.find("tie"))
+                attack.remove(attack.find("notations"))
+                attack.find("duration").text = str(ticks)
+                attack.find("type").text = value
+                for _ in range(dots):
+                    ET.SubElement(attack, "dot")
+                data = self.import_cli(ET.tostring(root), splits=1)
+                replay = self.run_cli(data)
+                result = ET.fromstring(replay)
+                self.assertEqual(gates(result), ([(1, 60, start, start + ticks)], 1920))
+                self.assertEqual([int(n.findtext("duration")) for n in result.findall(".//note[pitch]")], pieces)
+                self.assertEqual(self.import_cli(replay), data)
+
     def test_core_only_lyric(self):
         score = json.loads(melody(1, [Note("a", 0, 480, 60)]))
         score["lyrics"] = dict(documents=[dict(id="d")], phrases=[dict(id="p", documentId="d", text="海")],
