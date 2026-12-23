@@ -28,6 +28,24 @@ class CatalogTests(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             catalog.load_records()
 
+    def test_conversion_and_voice_routes(self):
+        records = catalog.load_records()
+        for lang in catalog.LANGS:
+            pages = dict(catalog.render(records, lang))
+            index = pages[catalog.edition(catalog.INDEX, lang)]
+            maturity = pages[catalog.edition(catalog.MATURITY_PAGE, lang)]
+            compatibility = (catalog.ROOT / catalog.edition(catalog.REFERENCE, lang)).read_text("utf8")
+            for topic, ids in (("conversion", ("svp", "vsqx", "vpr", "ustx", "dawproject",
+                                               "musicxml-import", "musicxml-io")),
+                               ("singing", ("voice-binding", "voice-archive", "refresh-host", "stem-session"))):
+                page = catalog.edition(catalog.BASE / (topic + ".md"), lang)
+                for key in ids:
+                    link = f"]({page.name}#{key})"
+                    self.assertIn(link, index)
+                    self.assertIn(link, maturity)
+                    if topic == "conversion" or key in ("voice-binding", "voice-archive"):
+                        self.assertIn(link, compatibility)
+
     def test_feature_maturity(self):
         rows = json.loads(catalog.MATURITY.read_text("utf8"))
         for lang in catalog.LANGS:

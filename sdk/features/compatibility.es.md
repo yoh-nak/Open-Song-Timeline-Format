@@ -39,9 +39,14 @@ Lectura y escritura operan sobre los datos. Importar y exportar conectan flujos 
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | Partitura y recursos | OSTFP | Guarda con el SDK. La comprobación de C solo informa. |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | Acordes, melodía y secciones. Revisa las omisiones al reducir Core. |
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Eventos Core / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#es) | [.mid¹](../../examples/sdk/singing/import-smf.md#es) | ¹ Ejemplo vocal en Python. Voces monofónicas, ataque y liberación, tempo, compás y running status. Canal compartido opcional. Separe un tick las notas de igual altura entre voces. Sin fonética ni timbre. El MIDI solo produce un clip por voz. Con el informe de exportación se recuperan clips sin solapamiento. [Estado](singing.es.md#midi) |
-| [SVP / VSQX / VPR / USTX](../../examples/sdk/note-exchange.md#guide.es) | Notas y letra | Notas y letra | Core | Core | Experimental · Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
-| [DAWproject](../../examples/sdk/note-exchange.md#guide.es) | Notas y velocidad | Notas y velocidad | Core | Core | Experimental · Python, 4/4 fijo y un clip por pista. 24 notas con velocidad y ambos XML validados con XSD. Sin audio ni complementos. |
-| [MusicXML 4.0](notation.es.md#xml-status) | .musicxml | .musicxml | Core / OSTFP※ | Core → MusicXML | [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · Experimental · De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas. ※ OSTFP solo importa repeticiones. |
+| [SVP · Synthesizer V](conversion.es.md#svp) | Notas y letra | Notas y letra | → Core | Core → SVP | Experimental · LibreSVIP, una sílaba por nota y pistas monofónicas. Sin garantía de afinación ni cantante. |
+| [VSQ / UST · Formatos anteriores](../../examples/sdk/note-exchange.md#guide.es) | × | × | × | × | VSQ y UST antiguos quedan fuera de este conversor. VSQX y USTX son formatos distintos. |
+| [VSQX · VOCALOID](conversion.es.md#vsqx) | Notas y letra | Notas y letra | → Core | Core → VSQX | Experimental · LibreSVIP, una sílaba por nota y pistas monofónicas. Sin garantía de afinación ni cantante. Especifica el idioma de salida. |
+| [VPR · VOCALOID](conversion.es.md#vpr) | Notas y letra | Notas y letra | → Core | Core → VPR | Experimental · LibreSVIP, una sílaba por nota y pistas monofónicas. Sin garantía de afinación ni cantante. Se regeneran nombres vacíos. |
+| [USTX · OpenUtau](conversion.es.md#ustx) | Notas y letra | Notas y letra | → Core | Core → USTX | Experimental · LibreSVIP, una sílaba por nota y pistas monofónicas. Sin garantía de afinación ni cantante. |
+| [DAWproject 1.0](conversion.es.md#dawproject) | Notas y velocidad | Notas y velocidad | → Core | Core → DAWproject | CLI Python experimental. 4/4 y tempo fijos, un clip completo por pista, canal 0. Se verificaron 24 notas y ambos esquemas XML. Sin letras, audio, rutas, dispositivos ni automatización. |
+| [MusicXML 4.0 · Importación parcial](conversion.es.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | Estable · Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
+| [MusicXML 4.0 · Python CLI](conversion.es.md#musicxml-io) | .musicxml | .musicxml | → Core | Core → MusicXML | Exportación limitada. Ida y vuelta experimental para 1–8 partes alineadas con letra. Sin repeticiones, fonética ni MXL comprimido. |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | Ejemplo sin conexión. Comprueba frecuencia y canales por efecto. |
 
 <a id="hosts"></a>
@@ -68,6 +73,8 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 
 | Ruta | Ejecución | Requisitos externos | Modelo |
 |---|---|---|---|
+| [ipa-formants/1](singing.es.md#voice-binding) | Node.js + CPython | El anfitrión aporta identificadores, versiones y hash de la fuente. Se sintetiza con CPython. | Datos de formantes sintéticos |
+| [ipa-voice-transfer/1](singing.es.md#voice-archive) | Node.js + TypeScript SDK | Verifica el paquete y el reparto. stored usa WAV sin Python, auto elige por voz y fresh exige resíntesis. | Fuentes solo para resíntesis |
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | Ejemplo de síntesis interna | Ninguno |
 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) | Node.js / C++17 / CPython 3.12 | La síntesis requiere CPython. C++17 reproduce el reparto confirmado sin Python. | Según el motor |
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Biblioteca CPU independiente. El modo guiado requiere intervalos y Hz. [Estado](analysis.es.md#attacks) | Ninguno |
@@ -82,10 +89,10 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 | Tarea | Prueba aislada | ABI de C | Aplicación o anfitrión | Studio |
 |---|---|---|---|---|
 | [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [SDK](../../docs/STUDIO_INTEGRATION.es.md#ostfp) |
-| MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Comparación con MIDI exportado por un editor | [Propio y SDK (des.)](../../docs/STUDIO_INTEGRATION.es.md#musicxml) |
+| [MusicXML](conversion.es.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Comparación con MIDI exportado por un editor | [Propio y SDK (des.)](../../docs/STUDIO_INTEGRATION.es.md#musicxml) |
 | Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | — |
 | Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [SDK sin conexión (des.)](../../docs/STUDIO_INTEGRATION.es.md#dsp) |
 | Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Estado](pitch.es.md#pitch) | [Propio](../../docs/STUDIO_INTEGRATION.es.md#pitch) |
 | HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[Estado](analysis.es.md#separation) | [Sin confirmar](../../docs/STUDIO_INTEGRATION.es.md#separation) |
-| Canto | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [Propio](../../docs/STUDIO_INTEGRATION.es.md#singing) |
+| Canto | [Python](../../examples/sdk/singing/README.md) | — | [Node → C#](singing.es.md#stem-session) · [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [Propio](../../docs/STUDIO_INTEGRATION.es.md#singing) |
 | OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [VST3](../../docs/STUDIO_INTEGRATION.es.md#tools) |

@@ -1553,6 +1553,13 @@
     "candidate": "Local overlay OSTF-upper-rest-e-3-example.zip SHA-256 076f4040d5cf0c347066192f54eedd9057d7a52a996a17530ac233531cbb7409",
     "next": "Compare late-folder/focus/compare.html blind for intelligibility and breath."
   },
+  "sdkConversionVoiceCatalog": {
+    "branch": "develop",
+    "verifiedSource": "40ca39663f982e6f690056aec2deeb5287d41cca",
+    "scope": "sdk/features/data/conversion.json, singing.json, compatibility, DAW and maturity guides. Python note exchange and MusicXML 4.0 CLI, SDK 1.1.27 host examples for ipa-formants/1, ipa-voice-transfer/1, refresh and singing-stem-edit/1. Preserved direct pitch edits in data/pitch.json.",
+    "checks": "Four localized catalogs regenerated, generator tests and local links checked. Existing examples and recorded results reviewed. No runtime, third-party editor or listening tests repeated.",
+    "next": "Update the existing format and voice entries when verified conversion fidelity or supported engine routes change."
+  },
   "sdkFeatureMaturity": {
     "branch": "develop",
     "verifiedSource": "6e531ac66c8c779f5e079f05f5802f3c5720a19e",
