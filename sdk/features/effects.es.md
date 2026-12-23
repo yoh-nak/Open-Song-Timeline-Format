@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [Salto de posición](#seek) · [Compresor estéreo](#duck)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [Salto de posición](#seek) · [Compresor estéreo](#duck) · [Limitador de picos estéreo](#peak)
 
 Texto con asistencia automática.
 
@@ -72,3 +72,12 @@ Atenuar música con la voz o mezclar señal comprimida y directa.
 | Estado actual | Uso y pruebas |
 |---|---|
 | C99 · rc.5 C ABI 1 · Windows x64 · Planar e intercalado, DCK1 y cambio de segmento a 44.1/48 kHz. Puente C11 opcional. WASAPI silenciado a 48 kHz, 3000 bloques en 609 lecturas sin excesos. Sin garantía en DAW. | [C99](../../examples/sdk/effects-host/DUCK.md#es) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv) · [Display CSV](../../examples/sdk/effects-host/duck-display.csv) · [Segment CSV](../../examples/sdk/effects-host/duck-segment.csv) |
+
+<a id="peak"></a>
+## Limitador de picos estéreo
+
+Limitar los picos de muestra con ganancia común después del compresor.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44.1/48 kHz con anticipación. WASAPI silenciado a 48 kHz sin anticipación, 3000 paquetes sin excesos. Sin garantía de pico real ni de DAW. | [C99](../../examples/sdk/effects-host/PEAK.md#es) · [CSV](../../examples/sdk/effects-host/peak.csv) |

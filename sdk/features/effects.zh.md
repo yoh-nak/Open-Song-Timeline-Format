@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [播放定位](#seek) · [立体声压缩器](#duck)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [播放定位](#seek) · [立体声压缩器](#duck) · [立体声采样峰值限制器](#peak)
 
 本文使用机器辅助编写。
 
@@ -72,3 +72,12 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | C99 · rc.5 C ABI 1 · Windows x64 · 分平面和交错，44.1/48 kHz 验证 DCK1 恢复和显示区间切换。可选 C11 接口，静音 WASAPI 48 kHz，3000 块汇总为 609 次读数，无超时。未验证 DAW。 | [C99](../../examples/sdk/effects-host/DUCK.md#zh) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv) · [Display CSV](../../examples/sdk/effects-host/duck-display.csv) · [Segment CSV](../../examples/sdk/effects-host/duck-segment.csv) |
+
+<a id="peak"></a>
+## 立体声采样峰值限制器
+
+压缩后用联动增益限制左右声道的采样峰值。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz 验证前瞻和排空。静音 WASAPI 48 kHz，零前瞻 3000 包未超时。不含真峰值，未验证 DAW。 | [C99](../../examples/sdk/effects-host/PEAK.md#zh) · [CSV](../../examples/sdk/effects-host/peak.csv) |

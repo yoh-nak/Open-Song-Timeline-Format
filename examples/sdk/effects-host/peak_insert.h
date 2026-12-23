@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: MIT
+#ifndef OSTF_EXAMPLE_PEAK_INSERT_H
+#define OSTF_EXAMPLE_PEAK_INSERT_H
+#include <portable_dsp/c_api.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct peak_insert peak_insert;
+/* One owner. Prepare, reset and destroy off audio. Maximum 1..65536.
+   Trim is linear 0..4. The history budget applies only to lookahead. */
+int32_t peak_create(unsigned hz, size_t maximum, double ceiling_db,
+                    size_t release_frames, size_t lookahead, size_t history_bytes,
+                    float trim, peak_insert **out);
+void peak_destroy(peak_insert *s);
+int32_t peak_latency(const peak_insert *s, size_t *frames);
+int32_t peak_reset(peak_insert *s, float trim);
+/* Between blocks. Reach the new trim in 64 frames, including the next one. */
+int32_t peak_set_trim(peak_insert *s, float trim);
+/* Stereo Float32 in place. Disjoint planes or LRLR with exactly 2*n samples.
+   Invalid input preserves audio, trim ramp and limiter history. */
+int32_t peak_process(peak_insert *s, float *left, float *right, size_t n);
+int32_t peak_process_lr(peak_insert *s, float *lr, size_t n, size_t samples);
+/* Drain the delayed output in either layout. Stop on zero written with
+   positive capacity. Reset before resuming after a nonempty drain. */
+int32_t peak_drain(peak_insert *s, float *left, float *right, size_t capacity, size_t *written);
+int32_t peak_drain_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written);
+#ifdef __cplusplus
+}
+#endif
+#endif

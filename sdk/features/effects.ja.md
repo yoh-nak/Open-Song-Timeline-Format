@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [再生位置の移動](#seek) · [ステレオコンプレッサー](#duck)
+[Portable DSP](#dsp-status) · [Keys DSP](#keys) · [Ping Pong Delay](#delay) · [Feedback](#feedback) · [Dry/Wet + Feedback](#both) · [再生位置の移動](#seek) · [ステレオコンプレッサー](#duck) · [ステレオピークリミッター](#peak)
 
 機械支援で作成した資料です。
 
@@ -72,3 +72,12 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | C99 · rc.5 C ABI 1 · Windows x64 · 左右別・左右交互。44.1/48 kHzでDCK1復元と表示区間の切替を確認。任意のC11連携で消音WASAPI 48 kHz、3000ブロックを609回に集約、超過なし。実DAW未検証。 | [C99](../../examples/sdk/effects-host/DUCK.md#ja) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv) · [Display CSV](../../examples/sdk/effects-host/duck-display.csv) · [Segment CSV](../../examples/sdk/effects-host/duck-segment.csv) |
+
+<a id="peak"></a>
+## ステレオピークリミッター
+
+コンプレッサーの後段で左右のバランスを保ちながらサンプルピークを制限します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| C99 · rc.5 C ABI 1 · Windows x64 · 44.1/48 kHzで先読みと末尾の回収を確認。消音WASAPI 48 kHzでは先読みなしで3000パケット、超過なし。トゥルーピーク対象外、実DAW未検証。 | [C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) |

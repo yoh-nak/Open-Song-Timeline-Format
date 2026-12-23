@@ -12,7 +12,7 @@ def inspect(units):
     for ir in units:
         for name, body in re.findall(r"^define [^@\n]*@([^(]+)\([^\n]*\{(.*?)^\}", ir, re.M | re.S):
             bodies.setdefault(name, set()).add(body)
-    pending = ["duck_display_begin_segment", "duck_display_publish", "duck_display_take", "duck_read_meter", "duck_save_settings", "duck_process_interleaved", "duck_process", "duck_set_mix", "ping_set_bypass", "ping_get_settings", "ping_process", "ping_process_planar", "ping_process_planar_packet", "ping_process_packet"]
+    pending = ["peak_process", "peak_process_lr", "peak_set_trim", "peak_drain", "peak_drain_lr", "duck_display_begin_segment", "duck_display_publish", "duck_display_take", "duck_read_meter", "duck_save_settings", "duck_process_interleaved", "duck_process", "duck_set_mix", "ping_set_bypass", "ping_get_settings", "ping_process", "ping_process_planar", "ping_process_planar_packet", "ping_process_packet"]
     visited = set()
     while pending:
         name = pending.pop()
@@ -37,7 +37,7 @@ def inspect(units):
                                     r"umul\.with\.overflow|uadd\.with\.overflow|umin|umax|smin|smax|fmuladd|fma|fabs|assume|experimental\.noalias\.scope\.decl)"
                                     r"(?:\.[a-z0-9]+)*", target):
                     pending.append(target)
-    required = {"portable_dsp_c_compressor_process_sidechain_curve_planar", "portable_dsp_c_gain_smoother_process_planar", "portable_dsp_c_delay_process_planar"}
+    required = {"portable_dsp_c_sample_peak_limiter_process", "portable_dsp_c_compressor_process_sidechain_curve_planar", "portable_dsp_c_gain_smoother_process_planar", "portable_dsp_c_delay_process_planar"}
     if not required <= visited:
         raise ValueError("Missing ABI paths")
     return visited
@@ -47,8 +47,8 @@ def main(sdk):
     units = []
     with tempfile.TemporaryDirectory() as tmp:
         for src in [Path(__file__).with_name("ping_insert.c"), Path(__file__).with_name("duck_insert.c"),
-                    Path(__file__).with_name("duck_display.c"),
-                    *(sdk/"src"/name for name in ("c_api.cpp", "gain.cpp", "delay.cpp", "compressor.cpp"))]:
+                    Path(__file__).with_name("duck_display.c"), Path(__file__).with_name("peak_insert.c"),
+                    *(sdk/"src"/name for name in ("c_api.cpp", "gain.cpp", "delay.cpp", "compressor.cpp", "sample_peak_limiter.cpp"))]:
             out = Path(tmp)/"unit.ll"
             cmd = ["clang", "-std=c11" if src.name=="duck_display.c" else "-std=c99"] if src.suffix == ".c" else [
                 "clang++", "-std=c++17", "-DPORTABLE_DSP_C_BUILDING_LIBRARY"]
@@ -65,7 +65,7 @@ def main(sdk):
         except ValueError:
             continue
         raise ValueError(f"Missed injected call {call}")
-    print("Six processing paths and eight controls direct-call audit passed", len(visited), "definitions, 3 negative controls")
+    print("Ten processing/drain paths and nine controls direct-call audit passed", len(visited), "definitions, 3 negative controls")
 
 
 if __name__ == "__main__":
