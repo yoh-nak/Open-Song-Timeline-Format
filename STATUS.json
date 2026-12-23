@@ -1,4 +1,11 @@
 {
+  "pitchBatchHistory": {
+    "branch": "develop",
+    "verifiedSource": "9ad56aae4ebf3f73f45e57a16fb752e6bbb7a3e7",
+    "scope": "tools/pitch_history.py and tools/test_pitch_history.py. Internal pitch-history/1 preview. No SDK or ABI change.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3, 4 VocalSet takes. Exact WAV and edit bytes on 4 undos and 4 redos after relocation. Synthetic branch and stale-input checks. No DAW or listening evidence.",
+    "next": "python -B tools/test_pitch_history.py takes --node node then test revisions using multiple naturally separated phrases."
+  },
   "onsetNoiseGrid": {
     "branch": "develop",
     "verifiedSource": "343e7a2a0d641cbe379b2c494505f153787d75ae",
