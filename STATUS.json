@@ -1782,6 +1782,13 @@
     "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
     "next": "Update the matching destination with a linked trace when a host or physical device is tested."
   },
+  "sdkAudioAnalysisMaturity": {
+    "branch": "develop",
+    "verifiedSource": "de9f85311746fb658cf7953c7f4b4640cd61bcf0",
+    "scope": "sdk/features/maturity.json and integration.json distinguish timing and pitch, noise measurements and cleanup, component extraction and instrument stems. Sources include examples/sdk/audio-analysis/FEATURES.tsv, sdk/portable-dsp/examples/noise_profile.cpp and sdk/source-separation/FEATURES.tsv.",
+    "checks": "Four locales, 48 generated pages, 11 catalog tests and local links checked. Documentation only. No new audio measurement or DAW test.",
+    "next": "Require evidence of processed audio before changing the automatic noise reduction or instrument stem ratings."
+  },
   "sdkToolsAccess": {
     "branch": "develop",
     "verifiedSource": "2b433e448da28cd6ff7e7c3752d8dea5897a8385",
