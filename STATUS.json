@@ -1,4 +1,13 @@
 {
+  "stagedPartRetry": {
+    "branch": "develop",
+    "verifiedCommit": "7a0473e7cc7fabe39139828f309f87909130bacd",
+    "source": "examples/sdk/scoped-generation/{saved-arrangement.mjs,saved-session.mjs,retry_part.py,test_saved_session.py}",
+    "scope": "SDK 1.1.27 reference hosts. SavedArrangement.stagePart adds a staged-session/2 comparison from one replacement record and a saved pending selection.",
+    "verified": "Windows CPython 3.12.14, Node 24.19.0. TypeScript build, 57 scoped tests on 02f32a59f plus changes, 4 catalog languages. Bass-only retry from stored structure and harmony after restart. Preserved melody ID, score revision, prior round, Undo and Redo. Rejected stale checkpoint, damaged digest, wrong role, parents, context and denied use.",
+    "limits": "Pending choices only. Bass replay measured on two bars, no DAW, live provider, listening check or public SDK export.",
+    "next": "Check a second consecutive retry with a different role and retain earlier rounds. Run python examples/sdk/scoped-generation/retry_part.py with sdk/python/src on PYTHONPATH."
+  },
   "onsetNoiseShapes": {
     "branch": "develop",
     "verifiedSource": "a7099a09b8074a412bb02aaea7093b03eee1155a",
