@@ -372,17 +372,27 @@ def write_draft_core_note_splits(
         ranges.sort()
         if any(current[0] < previous[1] for previous, current in zip(ranges, ranges[1:])):
             raise SdkError("SDK.INVALID_STRUCTURE", f"Overlapping {kind} Directions on the edited Track.")
+    _check_ids(selected_ids)
+    wanted = set(selected_ids)
+    if len(wanted) != len(selected_ids):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Duplicate selected Note ID.")
     selected, positions = [], {}
+    for index, note in enumerate(clip["notes"]):
+        key = note.get("id") if isinstance(note, dict) else None
+        if isinstance(key, str) and key in wanted:
+            if key in positions:
+                raise SdkError("SDK.UNRESOLVED_RESOURCE", "Ambiguous selected Note.")
+            positions[key] = index, note
     for identifier in selected_ids:
-        matches = [(i, note) for i, note in enumerate(clip["notes"]) if isinstance(note, dict) and note.get("id") == identifier]
-        if len(matches) != 1:
-            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous selected Note.")
-        index, note = matches[0]
+        if identifier not in positions:
+            raise SdkError("SDK.UNRESOLVED_RESOURCE", "Missing selected Note.")
+        index, note = positions[identifier]
         at, length = note.get("start"), note.get("duration")
         probability, deviation, velocity = (note.get(key) for key in ("probability", "velocityDeviation", "velocity"))
         if (note.keys() - set("id start duration pitch velocity enabled releaseVelocity probability velocityDeviation".split())
                 or not _integer(at, 0, duration - 1) or not _integer(length, 1, duration - at)
                 or not _integer(note.get("pitch"), 0, 127)
+                or ("velocity" in note and not _integer(velocity, 1, 127))
                 or ("releaseVelocity" in note and not _integer(note["releaseVelocity"], 0, 127))
                 or ("probability" in note and not _integer(probability, 0, 1))
                 or ("velocityDeviation" in note and (not _integer(deviation, -126, 126)
@@ -390,10 +400,17 @@ def write_draft_core_note_splits(
                 or ("enabled" in note and type(note["enabled"]) is not bool)):
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Selected Note attributes or timing require review.")
         selected.append({"noteId": identifier, "startTick": int(start + at), "endTick": int(start + at + length)})
-        positions[identifier] = index, note
     reserved = [note["id"] for track in root["tracks"] for clip in track.get("clips", [])
                 for note in clip.get("notes", []) if isinstance(note, dict) and isinstance(note.get("id"), str)]
     edits = _plan_note_splits(proposal, selected, [*reserved, *chord_ids, *harmony_ranges], new_note_ids)
+    def unchanged(group):
+        _, note = positions[group["sourceNoteId"]]
+        stroke = group["notes"][0]
+        return (len(group["notes"]) == 1 and stroke["startTick"] == start + note["start"]
+                and stroke["endTick"] - stroke["startTick"] == note["duration"]
+                and stroke["velocity"] == note.get("velocity"))
+
+    edits = [group for group in edits if not unchanged(group)]
     _require_core_note_edit_extension_review(root, len(data), track_id, clip_id,
                                              {group["sourceNoteId"] for group in edits})
     replacements = {}
@@ -435,7 +452,15 @@ def stage_draft_note_splits(
     return _plan_note_splits(source, selected_notes, reserved_ids, new_note_ids)
 
 
+def _check_ids(ids):
+    if (not isinstance(ids, Sequence) or isinstance(ids, (str, bytes, bytearray))
+            or any(not isinstance(key, str) or not key for key in ids)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a sequence of Note IDs.")
+
+
 def _plan_note_splits(source, selected_notes, reserved_ids, new_note_ids):
+    _check_ids(reserved_ids)
+    _check_ids(new_note_ids)
     groups = [group for group in parse_draft_note_splits(source, selected_notes) if group["strokes"]]
     if len(new_note_ids) != sum(len(group["strokes"]) - 1 for group in groups):
         raise SdkError("SDK.INVALID_ARGUMENT", "Incorrect number of new Note IDs.")
@@ -457,7 +482,11 @@ def parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str,
     if len(source) > 65536:
         raise SdkError("SDK.RESOURCE_LIMIT", "Note split proposal exceeds 65536 bytes.")
     selected: dict[str, tuple[int, int]] = {}
+    if not isinstance(selected_notes, Sequence) or isinstance(selected_notes, (str, bytes, bytearray)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected selected Note intervals.")
     for note in selected_notes:
+        if not isinstance(note, Mapping):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a selected Note interval.")
         identifier, start, end = note.get("noteId"), note.get("startTick"), note.get("endTick")
         if (not isinstance(identifier, str) or not identifier or identifier in selected
                 or not _integer(start, 0, MAX_SAFE_INTEGER) or not _integer(end, start + 1, MAX_SAFE_INTEGER)):

@@ -10,6 +10,26 @@
 
 The Node.js SDK **1.1.27** is packaged as an npm tarball for GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [SDK releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
+<a id="selected-split"></a>
+## Splitting selected notes · SDK 1.x
+
+Use the package root to turn one sustained note into repeated attacks. Keep the first
+ID and provide a fresh ID for every subsequent stroke in proposal order.
+
+```text
+parseDraftNoteSplits(source, selectedNotes) → readonly DraftNoteSplit[]
+stageDraftNoteSplits(source, selectedNotes, expectedRevision, currentRevision, reservedIds, newNoteIds) → readonly groups
+writeDraftCoreNoteSplits(source, expected, maxBytes, trackId, clipId, selectedIds, proposal, newNoteIds) → Promise<{ original, output, inspection }>
+writeOstfpNoteSplits(source, expected, limits, trackId, clipId, selectedIds, proposal, newNoteIds, options?) → Promise<ByteSequence>
+```
+
+The parser checks the proposal against selected half-open Score Tick intervals.
+Staging checks the revision and reserved IDs. Writers require the original artifact
+identity and validate the entire proposal before returning a candidate. Use candidate
+mode for native OSTFP. Pass ID lists, never a string. A single identical stroke now
+preserves the original note bytes. Existing names and call signatures are unchanged.
+See [revision 1, examples and errors](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison).
+
 <a id="selected-velocity"></a>
 ## Selected attack velocity · SDK 1.x
 

@@ -1158,6 +1158,67 @@ The examples also reject unrecognized scope names, objects and arrays during gra
 
 ## Run the Windows VST3 comparison
 
+### Selected note splitting · stable SDK 1.x contract
+
+The [Python](../../../sdk/python/README.md#selected-split) and
+[TypeScript](../../../sdk/typescript/README.md#selected-split) package roots
+support revision 1 `split-notes` with `note-selection`. Use direct notes in one
+Clip of supported Core 5.4.0 or 6.0.0 scores or score-only OSTFP projects.
+The VST3 fixture below tests one way to carry a proposal. Discovery, native
+transport, playback and a DAW's storage and Undo are separate contracts.
+
+For a Clip starting at Score Tick 30720, split a sustained note into two
+attacks with a gap. The host supplies the second ID, here `new.1`.
+
+```json
+[{"noteId":"n1","strokes":[
+  {"startTick":30720,"endTick":31200,"velocity":72},
+  {"startTick":31680,"endTick":32640,"velocity":88}
+]}]
+```
+
+| Result | Clip-relative start | Duration | Attack |
+| --- | ---: | ---: | ---: |
+| n1 | 0 | 480 | 72 |
+| Gap | 480 | 480 | — |
+| new.1 | 960 | 960 | 88 |
+
+Use unique selected IDs and integer half-open Score Tick intervals. Strokes
+may touch or leave gaps within the original interval. The first keeps the
+source ID. Reserve one distinct, unused ID for every additional stroke in
+proposal order, even if the groups arrive in reverse Clip order. Use ASCII
+letters or digits first, then letters, digits or `._:-`, up to 128 characters.
+Retain pitch, enabled state, release velocity and supported deviation.
+An omitted group, empty strokes or an identical single stroke keeps the
+original note bytes. An absent velocity differs from an explicit value.
+Existing names and signatures remain valid. Pass ID sequences, never a bare string.
+
+| Rejected input | Diagnostic |
+| --- | --- |
+| Stale revision or changed source identity | `SDK.STALE_ARTIFACT` |
+| Duplicate selection, wrong ID count or occupied new ID | `SDK.INVALID_ARGUMENT` |
+| Unknown owner or note outside selection | `SDK.UNRESOLVED_RESOURCE` |
+| Overlap, zero duration, out-of-range stroke or attack outside 1–127 | `SDK.INVALID_STRUCTURE` |
+| Incompatible retained deviation, unsupported references or attributes | `SDK.UNSUPPORTED_FORMAT` |
+| Proposal over 65,536 UTF-8 bytes | `SDK.RESOURCE_LIMIT` |
+
+Validate the complete edit before committing a candidate. The host checks
+freshness again at commit and before Undo. Review lyrics, take references
+and dependent documents separately. The [independent consumer](check_split_contract.py)
+and [Node reader](split-contract.mjs) compare every interior cut of a 240-tick
+note, reverse-order groups, untouched notes and rejection of invalid batches.
+
+- 日本語　1クリップ内の選択音符を、元の区間を越えない複数の音符に分割します。先頭のIDと音高・有効状態を保ち、後続にはホストが重複しないIDを割り当てます。区間の重なりや古い提案があれば一括で拒否します。
+- Español　Divida notas de un clip dentro de sus intervalos originales. Se conservan la altura, la activación y el primer ID. El anfitrión asigna los demás. Un solapamiento o una revisión obsoleta impide aplicar el lote.
+- 简体中文　在一个片段内按原音符的时间范围进行分割。保留音高、启用状态和首个标识，其余标识由宿主分配。发生重叠或版本过期时拒绝整批修改。
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation split
+```
+
+### Native Windows reference test
+
 Use the existing LLVM-MinGW, VST3 SDK header root and jsoncons 1.5.0 include root. Set `$vstSdk` and `$jsoncons` to those include paths. Build the TypeScript SDK first.
 
 ```powershell

@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **21** · ◐ Soporte limitado **10** · P Vista previa **18** · △ Experimental **28** · E Ejemplo de referencia **25**
+**Implementación**  ◎ Contrato estable **22** · ◐ Soporte limitado **9** · P Vista previa **18** · △ Experimental **28** · E Ejemplo de referencia **25**
 
 **Planes y carencias**  ◇ Previsto **2** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -302,7 +302,7 @@ Editing Profile r1 permite proponer cambios en datos seleccionados del proyecto.
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
 | [Edición de velocidad de notas](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x, Python y TypeScript, revisión 1. Para notas directas de un clip, valida selección y valores previos, aplica velocidades de ataque de 1 a 127 en bloque y conserva los demás bytes del score. |
-| [División de notas](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Divide las notas seleccionadas. Mantiene la altura y el primer ID y asigna nuevos ID al resto. |
+| [División de notas](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | SDK 1.x, Python y TypeScript, revisión 1. Divide notas directas de un clip dentro de su intervalo. Conserva altura, activación e ID inicial. El anfitrión asigna los demás ID. |
 | [Adición de escalas](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Consulta acordes y escalas del intervalo y añade escalas sin solaparlas. La conexión con Studio solo cubre adiciones. |
 | [Aplicación, guardado y deshacer](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | Los anfitriones JavaScript y Python validan, guardan y reabren Core u OSTFP con solo la partitura. Deshacer restaura los bytes originales. |
 | [Escucha MIDI y selección de toma](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | El ejemplo opcional de revisión 1 separa la escucha MIDI de la adición y selección de una toma en Core. |

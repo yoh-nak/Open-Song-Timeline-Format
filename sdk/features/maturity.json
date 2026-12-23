@@ -1849,23 +1849,23 @@
   },
   "tool-split": {
     "area": "score-tools",
-    "level": "scoped",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison",
     "en": [
       "Note splitting",
-      "Split selected notes into strokes. Keep pitch and the first ID, and allocate new IDs to subsequent strokes."
+      "SDK 1.x Python and TypeScript, revision 1. Split direct notes in one clip within their original intervals. Keep pitch, enabled state and the first ID. The host assigns later IDs."
     ],
     "ja": [
       "音符の分割",
-      "選択音を複数の発音に分けます。音高と先頭の音符IDを保ち、後続の音符には新しいIDを割り当てます。"
+      "SDK 1.xのPython・TypeScriptで改訂1を保証。1クリップ直下の選択音符を元の発音区間内で分割します。音高・有効状態・先頭のIDを保ち、後続のIDはホストが割り当てます。"
     ],
     "es": [
       "División de notas",
-      "Divide las notas seleccionadas. Mantiene la altura y el primer ID y asigna nuevos ID al resto."
+      "SDK 1.x, Python y TypeScript, revisión 1. Divide notas directas de un clip dentro de su intervalo. Conserva altura, activación e ID inicial. El anfitrión asigna los demás ID."
     ],
     "zh": [
       "音符拆分",
-      "将所选音符拆成多次发音。保留音高和首音 ID，其余分配新 ID。"
+      "SDK 1.x Python 和 TypeScript 保证修订版 1。在单个片段内按原音符的时间范围分割所选音符。保留音高、启用状态和首个标识，其余标识由宿主分配。"
     ]
   },
   "tool-scale": {

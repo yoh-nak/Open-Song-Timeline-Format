@@ -53,6 +53,26 @@ The SDK is under the MIT license. See `LICENSE` and `UNICODE-LICENSE` for the in
 
 [SDK 0.2.0 note-window example and piano roll](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/docs/guides/en/score.md#note-window)
 
+<a id="selected-split"></a>
+## Splitting selected notes · SDK 1.x
+
+Use the package root to turn one sustained note into repeated attacks. Keep the first
+ID and provide a fresh ID for every subsequent stroke in proposal order.
+
+```text
+parse_draft_note_splits(source, selected_notes) -> tuple[dict, ...]
+stage_draft_note_splits(source, selected_notes, expected_revision, current_revision, reserved_ids, new_note_ids) -> tuple[dict, ...]
+write_draft_core_note_splits(source, expected, max_byte_length, track_id, clip_id, selected_ids, proposal, new_note_ids) -> DraftCoreNoteSplitOutput
+write_ostfp_note_splits(source, expected, limits, track_id, clip_id, selected_ids, proposal, new_note_ids, *, candidate=False) -> ByteSequence
+```
+
+The parser checks the proposal against selected half-open Score Tick intervals.
+Staging checks the revision and reserved IDs. Writers require the original artifact
+identity and validate the entire proposal before returning a candidate. Use candidate
+mode for native OSTFP. Pass ID lists, never a string. A single identical stroke now
+preserves the original note bytes. Existing names and call signatures are unchanged.
+See [revision 1, examples and errors](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison).
+
 <a id="selected-velocity"></a>
 ## Selected attack velocity · SDK 1.x
 

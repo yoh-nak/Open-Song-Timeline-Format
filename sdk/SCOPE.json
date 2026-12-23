@@ -99,8 +99,30 @@
       "coreAndDspExtensions": "Additional Core edits, window readers and DSP graphs remain available with their documented experimental or verified bounds. Review their operation-specific evidence before adding them to the stability proposal.",
       "portableDspCAbi": "Track independently by ABI revision, operating system and library build. Confirm the installed 1.0 candidate and the published ABI replay.",
       "nativeFormatReaders": "Bounded OSTFP reading is stable under nativeOstfpStableReading for C++ and Rust source consumers and under packageCStableReading for Package C ABI 1.",
-      "toolsAndPlugins": "Except for selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
+      "toolsAndPlugins": "Except for selectedNoteSplit, selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
+  },
+  "selectedNoteSplit": {
+    "status": "stable-scope",
+    "operation": "split-notes",
+    "revision": 1,
+    "target": "note-selection",
+    "typescript": [
+      "parseDraftNoteSplits",
+      "stageDraftNoteSplits",
+      "writeDraftCoreNoteSplits",
+      "writeOstfpNoteSplits"
+    ],
+    "python": [
+      "parse_draft_note_splits",
+      "stage_draft_note_splits",
+      "write_draft_core_note_splits",
+      "write_ostfp_note_splits"
+    ],
+    "inputs": "Supported 5.4.0 and 6.0.0 Core and score-only OSTFP. Direct notes in one Clip, unique selected IDs, half-open Score Tick intervals and at most 65536 proposal bytes.",
+    "compatibility": "SDK 1.x retains package root names, signatures, results and diagnostic categories. Keep pitch and enabled state. First stroke retains the original ID, remaining strokes receive fresh host IDs in proposal order. Keep gaps, unchanged note bytes and all-or-nothing candidate validation.",
+    "excludes": "Unsupported references, take and comp resolution, stochastic playback, transport, native ABI, host persistence and external DAW guarantees.",
+    "check": "tools/check_selected_velocity.py --operation split"
   },
   "selectedNoteVelocity": {
     "status": "stable-scope",

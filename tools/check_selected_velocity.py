@@ -1,4 +1,4 @@
-"""Build local SDK artifacts and replay the selected velocity contract against both."""
+"""Build local SDK artifacts and replay the selected note editing contracts against both."""
 import argparse
 import json
 import os
@@ -16,6 +16,7 @@ NPM = shutil.which("npm.cmd") or shutil.which("npm")
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-build-isolation", action="store_true")
+    parser.add_argument("--operation", choices=("velocity", "split", "both"), default="velocity")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="ostf-velocity-") as folder:
         work = Path(folder)
@@ -39,8 +40,9 @@ def main():
                        cwd=work, check=True)
         env = dict(os.environ, OSTF_TEST_INSTALLED_NPM=str(work / "node_modules/ostf-sdk-development"),
                    OSTF_TEST_INSTALLED_PYTHON=str(site), PYTHONPATH="", PYTHONNOUSERSITE="1")
-        subprocess.run([sys.executable, "-B", ROOT / "examples/sdk/tools-editing/check_velocity_contract.py"],
-                       cwd=work, env=env, check=True)
+        for operation in (("velocity", "split") if args.operation == "both" else (args.operation,)):
+            consumer = ROOT / f"examples/sdk/tools-editing/check_{operation}_contract.py"
+            subprocess.run([sys.executable, "-B", consumer], cwd=work, env=env, check=True)
 
 
 if __name__ == "__main__":
