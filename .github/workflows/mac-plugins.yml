@@ -13,6 +13,8 @@ on:
       - 'examples/sdk/tools-editing/check_live_replacement.py'
       - 'examples/sdk/tools-editing/check_saved_replacement.py'
       - 'examples/sdk/tools-editing/check_unavailable_effects.py'
+      - 'examples/sdk/tools-editing/discovered_effects.py'
+      - 'examples/sdk/tools-editing/check_discovered_effects.py'
       - 'examples/sdk/tool-session/**'
   workflow_dispatch:
 
@@ -71,6 +73,7 @@ jobs:
           python3 examples/sdk/tools-editing/check_live_replacement.py vst3 "$build/ostf_mac_host" "$build/plugins/ToolsGain.vst3"
           python3 examples/sdk/tools-editing/check_saved_replacement.py vst3 "$build/ostf_mac_host" "$build/plugins/ToolsGain.vst3"
           python3 examples/sdk/tools-editing/check_unavailable_effects.py vst3 "$build/ostf_mac_host" "$build/plugins/ToolsGain.vst3"
+          python3 examples/sdk/tools-editing/check_discovered_effects.py "$build/ostf_mac_host" "$build/plugins/ToolsGain.vst3" "$build/clap/portable_dsp_clap_test" "$build/plugins/PortableGain.clap"
       - name: Check simultaneous CLAP instances in one process
         run: '"$RUNNER_TEMP/mac-plugins/test/clap/portable_dsp_clap_test" "$RUNNER_TEMP/mac-plugins/test/plugins/PortableGain.clap" --gain-pair'
       - name: Save and replay VST3, CLAP and mixed pairs with per-device OSTFP checks

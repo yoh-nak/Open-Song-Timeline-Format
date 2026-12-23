@@ -1706,19 +1706,19 @@
     "target": "hosts{lang}.md#tools-status",
     "en": [
       "Tools discovery and execution",
-      "Windows reference hosts verified VST3/CLAP replacement, revoked grants, editing with missing effects and restoring their saved state."
+      "Windows and macOS reference hosts verified VST3/CLAP replacement and missing effect recovery. Windows also verified discovery with authorized workers."
     ],
     "ja": [
       "Toolsの発見・実行",
-      "Windows参照ホストでVST3・CLAPの差し替え、旧権限の失効、未接続時の他機器の編集と保存状態の復旧を検証。"
+      "Windows・macOS参照ホストでVST3・CLAPの差し替え、旧権限の失効と未接続機器の復旧を検証。Windowsでは許可済み候補の再検出も確認。"
     ],
     "es": [
       "Detección y ejecución de Tools",
-      "En Windows se probaron sustitución VST3/CLAP, revocación de permisos, edición sin un efecto y recuperación en hosts de referencia."
+      "Hosts de referencia de Windows y macOS verificaron sustitución y recuperación VST3/CLAP. Windows probó detección con módulos autorizados."
     ],
     "zh": [
       "Tools 发现与执行",
-      "Windows 参考宿主已验证 VST3/CLAP 替换、权限撤销、效果器缺失时编辑其他设备及恢复保存的状态。"
+      "Windows 和 macOS 参考宿主已验证 VST3/CLAP 替换、权限撤销和缺失设备恢复。Windows 还验证了重新检测已授权的模块。"
     ]
   },
   "tools-approval": {
@@ -1748,19 +1748,19 @@
     "target": "hosts{lang}.md#mac-playback",
     "en": [
       "VST3 host",
-      "Windows and macOS reference hosts tested two instances of the same product. Windows tested recovery. [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows/macOS reference hosts verified two instances and recovery. Windows also tested rediscovery. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "ja": [
       "VST3ホスト",
-      "Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。 Windowsで差し替えと未接続機器の復旧を検証。 [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows・macOS参照ホストで同一製品2台と保存状態の復旧を検証。Windowsでは再検出も確認。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "es": [
       "Anfitrión VST3",
-      "Dos instancias del mismo producto en anfitriones de referencia de Windows y macOS. Recuperación en Windows. [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows y macOS verificaron dos instancias y recuperación en hosts de referencia. Windows probó redetección. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "zh": [
       "VST3 宿主",
-      "Windows 与 macOS 参考宿主已验证同一产品的两个实例。 Windows 已验证替换和缺失设备恢复。 [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows 和 macOS 参考宿主已验证两个实例及恢复。Windows 还验证了重新检测。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ]
   },
   "clap": {
@@ -1769,19 +1769,19 @@
     "target": "compatibility{lang}.md#hosts",
     "en": [
       "CLAP host",
-      "Windows and macOS reference hosts tested stereo isolation, Undo, OSTFP recall and VST3 pairing. Windows tested recovery. [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows/macOS reference tests cover stereo isolation, Undo, OSTFP recovery and VST3 pairing. Windows tested rediscovery. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "ja": [
       "CLAPホスト",
-      "Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 Windowsで差し替えと未接続機器の復旧を検証。 [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows・macOS参照ホストで2台の左右PCM・状態の独立性、Undo、OSTFP復旧、VST3との併用を検証。Windowsでは再検出も確認。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "es": [
       "Anfitrión CLAP",
-      "Windows y macOS probaron dos instancias, estéreo, deshacer, OSTFP y VST3 en hosts de referencia. Recuperación en Windows. [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows y macOS verificaron estéreo, deshacer, recuperación OSTFP y uso con VST3. Windows probó redetección. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "zh": [
       "CLAP 宿主",
-      "Windows 和 macOS 参考宿主验证同一产品两个实例的双声道和状态隔离、撤销、OSTFP 恢复及与 VST3 并用。 Windows 已验证替换和缺失设备恢复。 [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows 和 macOS 参考宿主验证双声道隔离、撤销、OSTFP 恢复及与 VST3 并用。Windows 还验证了重新检测。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ]
   },
   "au": {
