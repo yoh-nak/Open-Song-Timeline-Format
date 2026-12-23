@@ -36,7 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
-Check how tonal peaks above 5 kHz bias the noise fit and test excluding them.
+Compare single and multiple peak projection for simultaneous upper partials.
 
 Plan read-only requests from devices and LLM tools through a permission-checking host. Run local analysis DSP and return bounded results. Keep proposals and approved edits separate. No connection is implemented.
 

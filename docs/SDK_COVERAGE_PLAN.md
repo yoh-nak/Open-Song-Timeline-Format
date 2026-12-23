@@ -1692,6 +1692,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+The offline onset-noise-peaks/1 study reduced median absolute noise power error from 9.37 to 0.16 dB. Repeating pitch analysis on a private copy raised synthetic windows within 25 cents from 96 to 288 of 324.
+
 In the offline onset-noise-covariance/1 study, conditional correction increased synthetic estimates within 25 cents from 477 to 585 of 648. The same conditions used two sets of noise seeds.
 
 The offline onset-noise-shapes/1 trial placed 237 of 324 synthetic windows within 25 cents. Adjacent-sum noise showed no improvement. Device and LLM access is planned only.

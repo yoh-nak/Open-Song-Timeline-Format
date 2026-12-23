@@ -1117,6 +1117,8 @@ El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres di
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
 
+En el ejemplo sin conexión onset-noise-peaks/1, la mediana del error absoluto de potencia del ruido bajó de 9,37 a 0,16 dB. Repetir el análisis en una copia elevó de 96 a 288 los aciertos dentro de 25 cents en 324 ventanas sintéticas.
+
 En el ejemplo sin conexión onset-noise-covariance/1, la corrección condicional elevó de 477 a 585 los casos dentro de 25 cents entre 648 ventanas sintéticas con dos grupos de semillas de ruido.
 
 En el ejemplo sin conexión onset-noise-shapes/1, 237 de 324 ventanas sintéticas quedaron dentro de 25 cents. El ruido de sumas adyacentes no mejoró. El acceso desde dispositivos y LLM está en planificación.

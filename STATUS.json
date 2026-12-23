@@ -1,4 +1,12 @@
 {
+  "onsetNoisePeaks": {
+    "branch": "develop",
+    "verifiedSource": "b859be3f27127f698967056def2bd457804d5487",
+    "scope": "examples/sdk/audio-analysis/onset_noise_peaks.py, noise-peaks.md, test_onset_noise_peaks.py. Offline onset-noise-peaks/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 17 analysis tests, 11 catalog tests, all 648 prior covariance windows reproduced. 96 to 288 of 324 within 25 cents, 36 octave high. Median absolute noise power error 9.37 to 0.16 dB.",
+    "limits": "Single stationary upper partial. No real recording accuracy claim, audio output, external connection, DAW test or release.",
+    "next": "Compare simultaneous upper peaks. Reproduce with python onset_noise_peaks.py peaks.json"
+  },
   "stagedChoiceRecall": {
     "branch": "develop",
     "verifiedCommit": "06e45810a2eb2d8ea29f14e728406efbbd703435",

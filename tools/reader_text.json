@@ -1,4 +1,16 @@
 {
+  "高域に複数の倍音が重なる条件で、単一ピークと複数ピークを解析用コピーから引いた場合の音高推定を比較する。": {
+    "en": "Compare single and multiple peak projection for simultaneous upper partials.",
+    "ja": "高域に複数の倍音が重なる条件で、単一ピークと複数ピークを解析用コピーから引いた場合の音高推定を比較する。",
+    "es": "Comparar la proyección de uno y varios picos con parciales altos simultáneos.",
+    "zh": "对同时存在的多个高频分量比较单峰和多峰投影。"
+  },
+  "The offline onset-noise-peaks/1 study reduced median absolute noise power error from 9.37 to 0.16 dB. Repeating pitch analysis on a private copy raised synthetic windows within 25 cents from 96 to 288 of 324.": {
+    "en": "The offline onset-noise-peaks/1 study reduced median absolute noise power error from 9.37 to 0.16 dB. Repeating pitch analysis on a private copy raised synthetic windows within 25 cents from 96 to 288 of 324.",
+    "ja": "オフライン例 onset-noise-peaks/1 で雑音パワーの絶対誤差の中央値が9.37 dBから0.16 dBに低下した。解析用コピーで周期を再推定すると合成音324窓中25セント以内の窓は96窓から288窓に増えた。",
+    "es": "En el ejemplo sin conexión onset-noise-peaks/1, la mediana del error absoluto de potencia del ruido bajó de 9,37 a 0,16 dB. Repetir el análisis en una copia elevó de 96 a 288 los aciertos dentro de 25 cents en 324 ventanas sintéticas.",
+    "zh": "离线示例 onset-noise-peaks/1 的噪声功率绝对误差中位数从9.37降至0.16 dB。在分析副本中重新估计周期后，324个合成音窗口中误差在25音分以内的从96增至288。"
+  },
   "5 kHz以上の楽音ピークが雑音推定に与える影響と、ピーク除外の効果を検証する。": {
     "en": "Check how tonal peaks above 5 kHz bias the noise fit and test excluding them.",
     "ja": "5 kHz以上の楽音ピークが雑音推定に与える影響と、ピーク除外の効果を検証する。",
