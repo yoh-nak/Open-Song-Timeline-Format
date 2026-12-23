@@ -581,3 +581,23 @@ await session.apply(use, pair.version, "recalled", diff.right);
 Each entry lists its revision, source digest, selection IDs and whether its context matches the pending round. Compatibility alone gives no approval to apply.
 
 `SavedArrangement.recall(use, expectedVersion, currentName, priorRound, priorName)` returns a Promise of the updated summary. Use an earlier zero-based round number and the current checkpoint version. A stale version, closed selection, different context, unknown selection, identical pair or damaged record rejects the request. Apply rechecks the result digest. Existing staged-session/2 readers can replay the new comparison as a normal round. The existing 128-event and 4 MiB checkpoint limits apply. SDK 1.1.27 checkout example only. Machine-assisted text.
+
+<a id="mixed-history"></a>
+## 候補の生成元
+
+`SavedArrangement.origins(use, name, round?) → Promise<{version, round, name, revision, sha256, use, stages}>`
+
+比較する前に保存案の生成元を確認します。履歴番号は0から始まり、省略時は最新です。段階ごとに候補ID、操作、生成元と版、シード、用途を返します。生成元が用途を指定しない場合はプロジェクトの用途を表示します。未知の番号や案名、IDの破損、親候補や前提の不一致、用途違反は拒否します。プロンプトと演奏内容は元の記録にだけ残ります。申告情報から権利や実際のモデルは確認できません。適用時には選んだ結果を再検証します。機械支援による説明です。
+
+[Python + Node.js · SDK 1.1.27](../../../../../../examples/sdk/scoped-generation/mixed_history.py) · SQLite · offline
+
+```js
+const saved = await session.origins(use, "mixed", 0);
+console.log(saved.stages.bass.provider.id, saved.stages.bass.seed); // fixture.ai 7
+```
+
+```text
+0  mixed       melody (local, 1) + bass (fixture.ai, 7)
+1  variation   melody (local, 4) + bass (fixture.ai, 7)
+2  recalled    melody (local, 1) + bass (fixture.ai, 7) → Apply → Undo
+```

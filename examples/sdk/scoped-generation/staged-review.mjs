@@ -141,7 +141,7 @@ function timedWindows(gates, grid, chords, role) {
   });
 }
 
-function selectedRecord(records, id, stage, parents, upstream, q, material, grid) {
+function checkedRecord(records, id, stage, parents, q) {
   assert.match(id, /^[0-9a-f]{64}$/);
   const raw = records[id];
   assert(typeof raw === "string" && Buffer.byteLength(raw) <= limit && hash(raw) === id, "candidate digest");
@@ -156,6 +156,35 @@ function selectedRecord(records, id, stage, parents, upstream, q, material, grid
     assert(Array.isArray(provider.allowedUses) && provider.allowedUses.every(x => typeof x === "string") &&
       provider.allowedUses.includes(q.use), "use denied");
   }
+  assert.equal(envelope.input.stage,stage,"wrong stage");
+  assert.deepEqual(envelope.input.parents,parents,"wrong parents");
+  assert.deepEqual(envelope.input.context,q,"wrong context");
+  return {record,envelope};
+}
+
+// Inspect only selected records. No prompts, provider-specific settings or payloads in the summary.
+export function selectionOrigins(records, selected, q) {
+  const stages = ["structure","harmony",...q.parts];
+  keys(selected,stages);
+  const parents = {};
+  const origins = {};
+  for (const stage of stages) {
+    assert(["structure","harmony","melody","bass","rhythm"].includes(stage));
+    const id = selected[stage];
+    const {envelope} = checkedRecord(records,id,stage,parents,q);
+    const {provider,settings} = envelope.input;
+    origins[stage] = {id,operation:envelope.operation,seed:settings.seed,
+      provider:{id:provider.id,version:provider.version},
+      allowedUses:provider.allowedUses ?? [q.use],
+      useSource:Object.hasOwn(provider,"allowedUses") ? "provider" : "context"};
+    if (stage === "structure" || stage === "harmony") parents[stage] = id;
+  }
+  return origins;
+}
+
+function selectedRecord(records, id, stage, parents, upstream, q, material, grid) {
+  const {record,envelope} = checkedRecord(records,id,stage,parents,q);
+  const {provider,settings} = envelope.input;
   const input = {stage, parents, upstream, context:q, material, provider, settings};
   const divided = Object.hasOwn(settings,"drumGrid");
   if (divided) {

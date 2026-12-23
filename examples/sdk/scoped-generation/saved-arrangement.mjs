@@ -6,7 +6,7 @@ import {createHash} from "node:crypto";
 import {ByteSequence} from "../../../sdk/typescript/dist/index.js";
 import {SqliteEfficientCheckpointStorage} from "../../../sdk/typescript/storage/sqlite.mjs";
 import {parseJson} from "../../../sdk/typescript/dist/json.js";
-import {ReviewHost} from "./staged-review.mjs";
+import {ReviewHost, selectionOrigins} from "./staged-review.mjs";
 
 const limit = 4 * 1024 * 1024;
 const schema = "staged-session/1";
@@ -158,6 +158,18 @@ export class SavedArrangement {
   async open(use) {
     const {data,version} = await this.#load(use);
     return this.#summary(data,version);
+  }
+
+  async origins(use, name, round) {
+    const {data,version} = await this.#load(use);
+    const index = round === undefined ? data.rounds?.length ?? 0 : round;
+    assert((typeof index === "string" && /^(0|[1-9][0-9]*)$/.test(index)) ||
+      (Number.isSafeInteger(index) && index >= 0),"invalid round");
+    const {context,selections,records} = roundAt(data,index);
+    assert.equal(context.use,use,"wrong use");
+    assert(Object.hasOwn(selections,name),"unknown selection");
+    return {version,round:Number(index),name,revision:context.revision,sha256:context.sha256,
+      use,stages:selectionOrigins(records,selections[name],context)};
   }
 
   async candidate(use, name, stage, round) {

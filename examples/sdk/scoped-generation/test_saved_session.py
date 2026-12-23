@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import unittest
 
+from mixed_history import mixed_inputs, reopen
 from scoped import encode
 from retry_part import call, save, new_bass
 from recall_demo import changed, rounds
@@ -34,6 +35,56 @@ def fixture():
         for cid in selections[name].values():
             records[cid] = session.export_record(cid).decode("ascii")
     return dict(source=b64encode(source).decode(), context=q, selections=selections, records=records), expected
+
+
+class MixedHistoryTests(unittest.TestCase):
+    def test_recalled_origins(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"mixed.sqlite"
+            data, expected = mixed_inputs()
+            origins, diff, applied, undone = reopen(path,data)
+            self.assertEqual(origins["round"],2)
+            self.assertEqual(origins["revision"],data["context"]["revision"])
+            self.assertEqual(origins["sha256"],digest(b64decode(data["source"])))
+            stages = origins["stages"]
+            self.assertEqual(stages,call(path,"origins",USE,"mixed","0")["stages"])
+            local = call(path,"origins",USE,"local","0")["stages"]
+            self.assertEqual([s for s in stages if stages[s] != local[s]],["bass"])
+            self.assertEqual(stages["melody"]["provider"]["id"],"local")
+            self.assertEqual(stages["melody"]["useSource"],"context")
+            bass = stages["bass"]
+            self.assertEqual(bass["provider"],dict(id="fixture.ai",version="2"))
+            self.assertEqual((bass["seed"],bass["allowedUses"],bass["useSource"]),(7,[USE],"provider"))
+            self.assertNotIn("prompt",json.dumps(origins))
+            self.assertNotIn("payload",json.dumps(origins))
+            record = call(path,"candidate",USE,"mixed","bass","0")
+            self.assertEqual(record["id"],bass["id"])
+            self.assertEqual(record["request"]["input"]["settings"]["prompt"],"Use the fifth")
+            self.assertEqual(changed(diff),["melody"])
+            self.assertEqual(applied["sha256"],expected["resultSha256"])
+            self.assertEqual(undone["score"],data["source"])
+
+    def test_reject_only_selected_origin(self):
+        for reason in (b"use denied",b"wrong parents"):
+            with self.subTest(reason=reason), TemporaryDirectory() as folder:
+                path = Path(folder)/"mixed.sqlite"
+                data, _ = mixed_inputs()
+                ids = data["selections"]["mixed"]
+                item = json.loads(data["records"].pop(ids["bass"]))
+                request = item["request"]["input"]
+                if reason == b"use denied":
+                    request["provider"]["allowedUses"] = ["other"]
+                else:
+                    request["parents"] = {}
+                raw = encode(item)
+                ids["bass"] = digest(raw)
+                data["records"][ids["bass"]] = raw.decode("ascii")
+                saved = call(path,"save",data=data)
+                self.assertEqual(call(path,"origins",USE,"local")["version"],saved["version"])
+                result = subprocess.run(["node",CLI,path,"duet","origins",USE,"mixed"],capture_output=True)
+                self.assertNotEqual(result.returncode,0)
+                self.assertIn(reason,result.stderr)
+                self.assertEqual(call(path,"open",USE),saved)
 
 
 class RecallTests(unittest.TestCase):

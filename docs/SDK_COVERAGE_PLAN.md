@@ -592,6 +592,14 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 [Offline pitch session](../sdk/portable-dsp/README.md#pitch-session-v1) · Separate source-bound analysis, integer-cent curves and render receipts. Two reference hosts reopened six identical WAVs with one engine. Listening acceptance remains open. Existing frame diagrams apply because all positions use the original PCM clock. [Measurements](../sdk/portable-dsp/examples/c-api/pitch_session_results.json)
 
+[Mixed candidate origins](../examples/sdk/scoped-generation/README.md#mixed-history)
+uses SDK 1.1.27 reference hosts on Windows with CPython 3.12.14 and Node 24.19.0.
+A local melody retry retains a fixed provider bass. Recall reproduces the Python
+result digest and Undo restores the original bytes. MixedHistoryTests also
+checks denied use and incorrect parents without blocking the local selection.
+No live provider, rights verification or DAW. The existing selection diagram
+still applies because inspection adds no checkpoint event.
+
 [Saved choice history](../examples/sdk/scoped-generation/README.md#recall) lists prior selections and recalls one into a new comparison with the same pending context. Node restarts between bass and melody retries, recall, application, Undo and Redo. No provider is called to recall a take.
 
 [Single-part retry](../examples/sdk/scoped-generation/README.md#retry-part) creates a pending comparison from one replacement candidate and the stored selection. SQLite replay measures a bass-only difference with retained melody, rejects stale or mismatched records, and verifies Undo and Redo after process restarts.

@@ -573,3 +573,23 @@ await session.apply(use, pair.version, "recalled", diff.right);
 `SavedArrangement.choices(use)` returns a Promise with version, pending and rounds. Round 0 is the initial selection. Each entry lists its revision, source digest, selection IDs and whether its context matches the pending round. Compatibility alone gives no approval to apply.
 
 `SavedArrangement.recall(use, expectedVersion, currentName, priorRound, priorName)` returns a Promise of the updated summary. Use an earlier zero-based round number and the current checkpoint version. A stale version, closed selection, different context, unknown selection, identical pair or damaged record rejects the request. Apply rechecks the result digest. Existing staged-session/2 readers can replay the new comparison as a normal round. The existing 128-event and 4 MiB checkpoint limits apply. SDK 1.1.27 checkout example only. Machine-assisted text.
+
+<a id="mixed-history"></a>
+## Origen de las propuestas
+
+`SavedArrangement.origins(use, name, round?) → Promise<{version, round, name, revision, sha256, use, stages}>`
+
+Consulta el origen antes de comparar tomas. La ronda empieza en 0 y se omite para ver la última. Cada etapa muestra ID, operación, proveedor, versión, semilla y usos. Si falta la lista, se muestra el uso del proyecto. Se rechazan rondas o nombres desconocidos, ID dañados, dependencias o contextos distintos y usos denegados. Las instrucciones y notas quedan en el registro completo. Los datos declarados no acreditan derechos ni identidad del modelo. Al aplicar se verifica el resultado elegido. Texto asistido por máquina.
+
+[Python + Node.js · SDK 1.1.27](../../../../../../examples/sdk/scoped-generation/mixed_history.py) · SQLite · offline
+
+```js
+const saved = await session.origins(use, "mixed", 0);
+console.log(saved.stages.bass.provider.id, saved.stages.bass.seed); // fixture.ai 7
+```
+
+```text
+0  mixed       melody (local, 1) + bass (fixture.ai, 7)
+1  variation   melody (local, 4) + bass (fixture.ai, 7)
+2  recalled    melody (local, 1) + bass (fixture.ai, 7) → Apply → Undo
+```
