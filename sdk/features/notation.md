@@ -25,11 +25,11 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 <a id="piano-staff"></a>
 ## Piano staff, beam and rest editing
 
-Move notes, inspect measures and beam actions, or preview and split a rest at a Source Tick. Keep other voices and beam cuts.
+Move notes, inspect measures, edit beams and preview rest splits or joins. Preserve other voices and beam cuts.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python example. Rest gaps, pickup, short ending, cross-staff beams and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Split rest](../../examples/sdk/notation-melody/staff.md#split-rest) |
+| Python example. Adjacent rests, pickup, short final bar, cross-staff beams and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Split rest](../../examples/sdk/notation-melody/staff.md#split-rest) · [Join rests](../../examples/sdk/notation-melody/staff.md#join-rests) |
 
 <a id="delete"></a>
 ## Delete a phrase

@@ -311,3 +311,56 @@ assert sha256(candidate).hexdigest() == plan["candidateSha256"]
 [Python checks](check_rest_split.py) · [TypeScript reconstruction and OSTFP](../../../tools/check_rest_split.mjs)
 
 Run `python check_rest_split.py` here. From the repository root after compiling TypeScript, run `node tools/check_rest_split.mjs sdk/typescript python sdk/python/src`. Windows x64, CPython 3.12.14 and Node 24.19.0, SDK 1.1.27 and development. No rendering or DAW integration tested.
+
+<a id="join-rests"></a>
+## Join adjacent rests · 隣り合う休符の結合
+
+`join_rests(source: bytes, expected_sha256: str, event_ids: list[str]) -> bytes`
+
+`preview_rest_join(source: bytes, expected_sha256: str, event_ids: list[str]) -> dict`
+
+Select at least two consecutive rests in one measure and voice. Selection order is immaterial. The helper first tries automatic notation, including a full-measure rest. If that changes a neighbor or produces several rests, it tries one explicit value. It rejects the edit if neither works. Keep the original bytes for undo because the same visible rest may have an explicit or automatic spelling.
+
+同じ小節・声部で連続する休符を2つ以上選びます。選択順は自由です。自動表記で1つの休符に戻せる場合はそれを使い、小節全体が休みなら小節休符に戻します。周囲まで変わる場合や複数の休符になる場合は音価を明示して再試行します。どちらでも表現できない場合は結合しません。同じ表示でも手動指定と自動表記が異なることがあるため、取り消し用に編集前のバイト列を保持してください。
+
+Seleccione al menos dos silencios consecutivos del mismo compás y voz, en cualquier orden. Se intenta primero la escritura automática y después una figura explícita. Si no se pueden conservar los demás eventos, se rechaza la edición. Guarde el original para deshacer.
+
+在同一小节和声部中任选顺序选中至少两个连续休止符。先尝试自动记谱，再尝试明确指定时值。无法保留其他事件时拒绝合并。请保留原始字节以便撤销。
+
+~~~text
+python move_staff.py join-rests --event-id FIRST --event-id SECOND --sha256 HEX [--preview]
+
+6/8 · Source Tick       480        1200        1920
+before / 結合前          | dotted 1/4 | dotted 1/4 |
+after  / 結合後          |     full-measure rest   |
+~~~
+
+~~~python
+from hashlib import sha256
+from ostf_sdk.core import stage_piano_score, stage_notation_rests
+from move_staff import inspect_beams, preview_rest_join, join_rests
+
+original = stage_piano_score(2, [], [], [], meters=[(0, 6, 8)], pickup_ticks=480).copy_bytes()
+source = stage_notation_rests(original, [("lower", 1, 0, 720), ("lower", 1, 720, 720)]).copy_bytes()
+review = inspect_beams(source)
+ids = [e["eventId"] for e in review["events"] if e["reason"] == "REST"
+       and e["voiceId"] == "lower-voice" and e["measureId"] == "bar:1"]
+args = source, review["sourceSha256"], ids[::-1]
+plan = preview_rest_join(*args)
+assert plan["eventIds"] == ids and plan["added"][0]["fullMeasureRest"]
+candidate = join_rests(*args)
+assert candidate == original and sha256(candidate).hexdigest() == plan["candidateSha256"]
+~~~
+
+The preview returns ordered `eventIds`, one event in `added`, `startTick`, `endTickExclusive`, `sourceSha256` and `candidateSha256`. Inspect the new score before selecting again. Each CLI ID needs its own `--event-id`. The join takes no `--at-tick`.
+
+プレビューは譜面順の ID、結合後の休符1つ、開始・終了位置、編集前後のハッシュを返します。採用後は再度一覧を取得します。
+
+| Diagnostic | Condition / 条件 |
+|---|---|
+| INVALID_SELECTION | Fewer than two unique IDs, duplicate IDs or incompatible arguments / 選択不足・重複・引数の不一致 |
+| DIFFERENT_VOICE / DIFFERENT_MEASURE | Crosses a voice or bar boundary / 声部または小節が異なる |
+| NONADJACENT_RESTS | Skipped rest or intervening note / 休符の選び漏れまたは音符の介在 |
+| UNSUPPORTED_REST_JOIN | Cannot represent the interval as a single supported rest / 1つの休符で表記できない区間 |
+
+The split diagnostics for stale input, missing events, notes, tuplets and unexpected collateral changes also apply.

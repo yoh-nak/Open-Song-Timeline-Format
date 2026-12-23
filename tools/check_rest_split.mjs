@@ -54,3 +54,19 @@ const limits={maxArchiveBytes:200000,maxExpandedBytes:200000,maxMembers:3};
 const archive=(await packageScore(candidate,limits,"rest-gap","Rest gap")).original.copyBytes();
 assert.deepEqual(Buffer.from((await openProject(archive,limits)).score.original.copyBytes()),candidate);
 console.log("PASS rest split: preview, both voices, retained manual cut, no join across silence, stale edit and OSTFP");
+// Rejoin the split gap in reverse selection order. The original eighth
+// starts off the eighth grid, so it needs an explicit rest group.
+const join = ["join-rests", ...preview.added.toReversed().flatMap(e=>["--event-id",e.id]),
+  "--sha256",hash(candidate)];
+const joinedPlan = JSON.parse(run(candidate,[...join,"--preview"]));
+assert.deepEqual(joinedPlan.eventIds,preview.added.map(e=>e.id));
+assert.deepEqual(joinedPlan.added,[before.notation.events[1]]);
+assert.equal(joinedPlan.candidateSha256,hash(source));
+assert.deepEqual(run(candidate,join),source);
+run(source,join,"STALE_SOURCE");
+run(candidate,[...join,"--at-tick","240"],"INVALID_SELECTION");
+const lowerId = after.notation.events.find(e=>e.voiceId==="lower-voice").id;
+run(candidate,[...join,"--event-id",lowerId],"DIFFERENT_VOICE");
+const restored = await openProject(archive,limits);
+assert.deepEqual(run(restored.score.original.copyBytes(),join),source);
+console.log("PASS rest join: reversed selection, exact restoration after OSTFP, stale and cross-voice rejection");

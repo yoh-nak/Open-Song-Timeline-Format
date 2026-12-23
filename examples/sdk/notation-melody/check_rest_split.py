@@ -4,7 +4,8 @@ import json
 
 from ostf_sdk.core import (CoreNotePlacement, stage_notation_beams, stage_notation_ending,
                            stage_notation_rests, stage_piano_score)
-from move_staff import StaffEditError, inspect_beams, preview_rest_split, split_rest
+from move_staff import (StaffEditError, inspect_beams, join_rests, preview_rest_join,
+                        preview_rest_split, split_rest)
 
 
 def digest(data):
@@ -59,7 +60,66 @@ def check():
     print("PASS pickup, compound full rest, short final bar, exact reversal and 10 rejection cases")
 
 
+def reject_join(code, source, ids, revision=None):
+    for operation in (preview_rest_join, join_rests):
+        try:
+            operation(source, revision or digest(source), ids)
+        except StaffEditError as exc:
+            assert str(exc) == code, (exc, code)
+        else:
+            raise AssertionError(code)
+
+
+def check_join():
+    # Two events of the lower voice fill the entire bar after a pickup.
+    base = stage_piano_score(2, [], [], [], meters=[(0, 6, 8)], pickup_ticks=480).copy_bytes()
+    kept = [("melody", 0, 0, 240), ("melody", 0, 240, 240)]
+    original = stage_notation_rests(base, kept).copy_bytes()
+    parts = kept + [("lower", 1, 0, 720), ("lower", 1, 720, 720)]
+    divided = stage_notation_rests(base, parts).copy_bytes()
+    rows = inspect_beams(divided)["events"]
+    lower = [e["eventId"] for e in rows if e["voiceId"] == "lower-voice"]
+    pair = lower[1:]
+    report = preview_rest_join(divided, digest(divided), pair[::-1])
+    assert report["eventIds"] == pair and report["added"][0]["fullMeasureRest"]
+    assert (report["startTick"], report["endTickExclusive"]) == (480, 1920)
+    assert join_rests(divided, digest(divided), pair) == original
+    assert report["candidateSha256"] == digest(original)
+    short = stage_notation_ending(original, 720).copy_bytes()
+    cut = split_rest(short, digest(short), report["added"][0]["id"], 960)
+    short_ids = [e["eventId"] for e in inspect_beams(cut)["events"]
+                 if e["measureId"] == "bar:1" and e["voiceId"] == "lower-voice"]
+    assert join_rests(cut, digest(cut), short_ids) == short
+
+    # Three eighth rests become a dotted quarter, keeping the final group.
+    groups = kept + [("lower", 1, i*240, 240) for i in range(3)] + [parts[-1]]
+    three = stage_notation_rests(base, groups).copy_bytes()
+    ids = [e["eventId"] for e in inspect_beams(three)["events"]
+           if e["measureId"] == "bar:1" and e["voiceId"] == "lower-voice"]
+    assert join_rests(three, digest(three), [ids[2], ids[0], ids[1]]) == divided
+    reject_join("NONADJACENT_RESTS", three, [ids[0], ids[2]])
+    reject_join("UNSUPPORTED_REST_JOIN", three, ids[2:])
+    reject_join("DIFFERENT_VOICE", divided, [rows[0]["eventId"], lower[0]])
+    reject_join("DIFFERENT_MEASURE", divided, lower[:2])
+    reject_join("UNKNOWN_EVENT", divided, [pair[0], "unknown"])
+    reject_join("STALE_SOURCE", divided, pair, digest(original))
+    reject_join("INVALID_SELECTION", divided, [pair[0], pair[0]])
+    reject_join("INVALID_SELECTION", divided, pair[:1])
+
+    note = CoreNotePlacement("n", 480, 960, 60)
+    sounding = stage_piano_score(1, [note], [], []).copy_bytes()
+    upper = [e["eventId"] for e in inspect_beams(sounding)["events"] if e["voiceId"] == "voice"]
+    reject_join("NOT_REST", sounding, upper[:2])
+    reject_join("NONADJACENT_RESTS", sounding, [upper[0], upper[2]])
+    triplet = stage_piano_score(1, [], [], [], tuplets=[("melody", 0, 3)]).copy_bytes()
+    tuplet_ids = [e["id"] for e in json.loads(triplet)["notation"]["events"]
+                  if "timeModification" in e["value"]]
+    reject_join("TUPLET_REST", triplet, tuplet_ids[:2])
+    print("PASS full-bar, short ending and three-rest joins, 11 rejection cases")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
     check()
+    check_join()

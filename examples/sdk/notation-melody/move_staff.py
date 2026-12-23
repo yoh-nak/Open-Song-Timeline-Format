@@ -1,4 +1,4 @@
-"""Stage a display-staff or beam edit in an exact SDK piano score. No in-place writes."""
+"""Stage a display-staff, beam or rest edit in an exact SDK piano score. No in-place writes."""
 import argparse
 import hashlib
 import json
@@ -77,18 +77,30 @@ def _ticks(q):
     return value
 
 
-def _split_rest(source, expected_sha256, event_id, source_tick):
+def _rest_edit(source, expected_sha256, event_ids, *, split=False, source_tick=None):
     doc, _, _, _ = _review_piano(source, expected_sha256)
     notation = doc["notation"]
     events = notation["events"]
-    index = next((i for i, e in enumerate(events) if e["id"] == event_id), None)
-    if index is None:
+    if (not isinstance(event_ids, list) or not (1 if split else 2) <= len(event_ids) <= len(events)
+            or not all(isinstance(key, str) for key in event_ids)
+            or len(set(event_ids)) != len(event_ids)):
+        raise StaffEditError("INVALID_SELECTION")
+    keys = set(event_ids)
+    indices = [i for i, e in enumerate(events) if e["id"] in keys]
+    if len(indices) != len(keys):
         raise StaffEditError("UNKNOWN_EVENT")
-    selected = events[index]
-    if selected["kind"] != "rest":
+    selected = [events[i] for i in indices]
+    if any(e["kind"] != "rest" for e in selected):
         raise StaffEditError("NOT_REST")
-    if "timeModification" in selected["value"]:
+    if any("timeModification" in e["value"] for e in selected):
         raise StaffEditError("TUPLET_REST")
+    if len({e["voiceId"] for e in selected}) != 1:
+        raise StaffEditError("DIFFERENT_VOICE")
+    if len({e["measureId"] for e in selected}) != 1:
+        raise StaffEditError("DIFFERENT_MEASURE")
+    index = indices[0]
+    if indices[-1] - index + 1 != len(indices):
+        raise StaffEditError("NONADJACENT_RESTS")
     measures = notation["measures"]
     orders = {m["id"]: i for i, m in enumerate(measures)}
 
@@ -96,36 +108,70 @@ def _split_rest(source, expected_sha256, event_id, source_tick):
         track = "melody" if e["voiceId"] == "voice" else "lower"
         return track, orders[e["measureId"]], _ticks(e["offsetQuarter"]), _ticks(e["durationQuarter"])
 
-    track, order, offset, duration = row(selected)
+    track, order, offset, duration = row(selected[0])
+    for e in selected[1:]:
+        _, _, next_offset, length = row(e)
+        if next_offset != offset + duration:
+            raise StaffEditError("NONADJACENT_RESTS")
+        duration += length
     start = sum(_ticks(m["durationQuarter"]) for m in measures[:order]) + offset
     end = start + duration
-    if type(source_tick) is not int or not start < source_tick < end:
-        raise StaffEditError("NOT_INSIDE_REST")
-    left = source_tick - start
-    # The SDK replaces all explicit rest groups. Carry forward both voices'
-    # groups, including those saved on the dotted grid.
-    groups = [row(e) for e in events if e is not selected and e["kind"] == "rest"
-              and e["id"].removeprefix("lower-voice:").startswith(("rest-group:", "rest-groupd:"))]
-    groups.extend([(track, order, offset, left), (track, order, offset + left, end - source_tick)])
-    try:
-        candidate = stage_notation_rests(source, groups).copy_bytes()
-    except SdkError as exc:
-        if exc.diagnostic.code == "SDK.INVALID_ARGUMENT":
-            raise StaffEditError("UNSUPPORTED_REST_SPLIT") from None
-        raise
-    # Reject collateral changes, including any regrouping of neighboring rests.
-    result = json.loads(candidate)
-    added = result["notation"]["events"][index:index+2]
-    if (len(added) != 2 or any(e["kind"] != "rest" or e["staffId"] != selected["staffId"]
-                                for e in added) or [row(e) for e in added] != groups[-2:]):
-        raise StaffEditError("UNEXPECTED_REST_CHANGE")
-    result["notation"]["events"][index:index+2] = [selected]
-    if result != doc:
-        raise StaffEditError("UNEXPECTED_REST_CHANGE")
-    return candidate, {"eventId": event_id, "sourceSha256": expected_sha256,
-                       "candidateSha256": hashlib.sha256(candidate).hexdigest(),
-                       "startTick": start, "splitTick": source_tick, "endTickExclusive": end,
-                       "added": added}
+    # Carry forward explicit groups from both voices, including dotted grids.
+    kept = [row(e) for e in events if e["id"] not in keys and e["kind"] == "rest"
+            and e["id"].removeprefix("lower-voice:").startswith(("rest-group:", "rest-groupd:"))]
+    if split:
+        if type(source_tick) is not int or not start < source_tick < end:
+            raise StaffEditError("NOT_INSIDE_REST")
+        left = source_tick - start
+        wanted = [(track, order, offset, left), (track, order, offset + left, end - source_tick)]
+        options = [wanted]
+        report = {"eventId": event_ids[0], "splitTick": source_tick}
+    else:
+        wanted = [(track, order, offset, duration)]
+        # First try automatic spelling (including a full-measure rest).
+        # An explicit value can preserve neighbors when automatic spacing cannot.
+        options = [[], wanted]
+        report = {"eventIds": [e["id"] for e in selected]}
+
+    for replacement in options:
+        try:
+            candidate = stage_notation_rests(source, kept + replacement).copy_bytes()
+        except SdkError as exc:
+            if exc.diagnostic.code == "SDK.INVALID_ARGUMENT":
+                continue
+            raise
+        result = json.loads(candidate)
+        updated = result["notation"]["events"]
+        added = updated[index:index + len(wanted)]
+        if (len(added) != len(wanted)
+                or any(e["kind"] != "rest" or e["staffId"] != selected[0]["staffId"] for e in added)
+                or [row(e) for e in added] != wanted):
+            if not replacement:
+                continue
+            raise StaffEditError("UNEXPECTED_REST_CHANGE")
+        updated[index:index + len(wanted)] = selected
+        if result != doc:
+            if not replacement:
+                continue
+            raise StaffEditError("UNEXPECTED_REST_CHANGE")
+        return candidate, dict(report, sourceSha256=expected_sha256,
+                               candidateSha256=hashlib.sha256(candidate).hexdigest(),
+                               startTick=start, endTickExclusive=end, added=added)
+    raise StaffEditError("UNSUPPORTED_REST_SPLIT" if split else "UNSUPPORTED_REST_JOIN")
+
+
+def _split_rest(source, expected_sha256, event_id, source_tick):
+    return _rest_edit(source, expected_sha256, [event_id], split=True, source_tick=source_tick)
+
+
+def join_rests(source: bytes, expected_sha256: str, event_ids: list[str]) -> bytes:
+    """Join adjacent written rests in one piano voice and measure."""
+    return _rest_edit(source, expected_sha256, event_ids)[0]
+
+
+def preview_rest_join(source: bytes, expected_sha256: str, event_ids: list[str]) -> dict:
+    """Review the ordered selection, candidate rest and hashes without adopting it."""
+    return _rest_edit(source, expected_sha256, event_ids)[1]
 
 
 def split_rest(source: bytes, expected_sha256: str, event_id: str, source_tick: int) -> bytes:
@@ -281,10 +327,10 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join", "inspect", "split-rest"])
+    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join", "inspect", "split-rest", "join-rests"])
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--event-id", action="append", default=[],
-                        help="Written note or grace event ID. Repeat for a selection.")
+                        help="Written note, grace or rest event ID. Repeat for a selection.")
     parser.add_argument("--sha256", help="Reviewed revision, required except for inspect.")
     parser.add_argument("--preview", action="store_true",
                         help="Report beam or rest changes as JSON without writing a score.")
@@ -294,10 +340,17 @@ def main():
         parser.error("--sha256 is required for edits and previews")
     try:
         source = sys.stdin.buffer.read(LIMIT + 1)
-        if args.target == "split-rest":
-            if args.ids or len(args.event_id) != 1 or args.at_tick is None:
+        if args.target in ("split-rest", "join-rests"):
+            if args.ids:
                 raise StaffEditError("INVALID_SELECTION")
-            candidate, report = _split_rest(source, args.sha256, args.event_id[0], args.at_tick)
+            if args.target == "join-rests":
+                if args.at_tick is not None:
+                    raise StaffEditError("INVALID_SELECTION")
+                candidate, report = _rest_edit(source, args.sha256, args.event_id)
+            else:
+                if len(args.event_id) != 1 or args.at_tick is None:
+                    raise StaffEditError("INVALID_SELECTION")
+                candidate, report = _split_rest(source, args.sha256, args.event_id[0], args.at_tick)
             if args.preview:
                 print(json.dumps(report))
             else:

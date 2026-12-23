@@ -25,11 +25,11 @@
 <a id="piano-staff"></a>
 ## ピアノ譜の譜表移動・連桁・休符編集
 
-小節の範囲と連桁操作を確認し、音符を移動できます。休符は指定した Source Tick で分割し、他の声部や手動の区切りを保ちます。
+小節の範囲を確認し、譜表移動や連桁編集ができます。休符の分割・結合を事前に確認し、別声部と手動の区切りを保ちます。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Python参照例。休符による連桁の中断、弱起・短縮最終小節、譜表間の連桁とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [休符の分割](../../examples/sdk/notation-melody/staff.md#split-rest) |
+| Python参照例。隣接休符、弱起、短縮最終小節、譜表間の連桁とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [休符の分割](../../examples/sdk/notation-melody/staff.md#split-rest) · [休符の結合](../../examples/sdk/notation-melody/staff.md#join-rests) |
 
 <a id="delete"></a>
 ## フレーズ削除
