@@ -35,7 +35,7 @@ Extract a candidate Core score from a PDF or PNG.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows Python CLI, staff-grid 0.13. PDF and simulated scans, F♯4 up and E5 down with three rest heights. 60 matches, 333 blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#mixed-eighths) |
+| Experimental · Windows Python CLI, staff-grid 0.15. PDF and simulated scans. 24 shifted-rest inputs and 24 corrected two-beat conflicts matched Core references. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts) |
 
 <a id="delete"></a>
 ## Delete a phrase

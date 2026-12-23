@@ -4,11 +4,12 @@
 from staff import first_head, quarter_rest
 
 
-def read_mixed(page, layout, cells, enabled):
+def read_mixed(page, layout, cells, enabled, marks):
     pixels = page.split(b"\n",3)[3]
     width, height = layout["width"], layout["height"]
     unit, base = layout["space"], layout["lines"][-1]
     handled = set()
+    conflicts = {}
     for index,cell in enumerate(cells):
         origin = layout["beatCenters"][index]
 
@@ -21,12 +22,14 @@ def read_mixed(page, layout, cells, enabled):
 
         def rest(x,dy):
             dot = all(ink(x-.26+d,2.64+h+dy) for d,h in ((0,.1),(-.11,0),(.11,0),(0,-.1)))
+            if not dot:
+                return False
             slash = all(stroke(x+.4-(2.85-y)*.4,y+dy) for y in (2.72,2.4,1.72,1.43,1.17))
-            return dot and slash
+            return slash
 
         def rest_hits(x):
             # Keep separate clusters distinct even if they imply the same duration.
-            return [(i,j) for i in range(-6,7) for j in (-5,0,5)
+            return [(i,j) for i in range(-6,7) for j in range(-10,11)
                     if rest(x+i/10,j/10)]
 
         def flagged(x,down=False):
@@ -60,6 +63,11 @@ def read_mixed(page, layout, cells, enabled):
                     and quarter_rest(lambda x,y: x > -1.45 and ink(x,y)) == 0):
                 cell.update(choices=[dict(kind="rest")], confidence=1)
 
+        # The hook of an independently verified quarter rest can resemble a
+        # shifted eighth rest. Require a neighboring flag before overriding it.
+        if cell["choices"] == [dict(kind="rest")] and not (
+                flagged(3.2) or flagged(3.2,True)):
+            continue
         left, right = rest_hits(0), rest_hits(3.2)
         # A nearby beamed head can resemble a downward flag. Without a rest,
         # require its attached stem and head before claiming the beat.
@@ -72,7 +80,19 @@ def read_mixed(page, layout, cells, enabled):
         cell["box"][2] = min(1,(origin+4.8*unit)/width)
         cell.update(choices=[],confidence=0)
         hits = left or right
-        if not enabled or not hits or (left and right) or hits[-1][0]-hits[0][0] > 2 or len({j for _,j in hits}) != 1:
+        if not enabled or not hits or (left and right):
+            continue
+        # Neighboring samples can lie inside the same printed dot. Separate
+        # the two marks only when their span exceeds a single matching band.
+        heights = [j for _,j in hits]
+        low, high = min(heights), max(heights)
+        x = 0 if right else 3.2
+        if (high-low > 3 or hits[-1][0]-hits[0][0] > 2
+                or (flagged(x) and flagged(x,True))):
+            conflicts.setdefault(f"m{index//4+1}.voice", []).append(cell["box"])
+            continue
+        # Outer offsets are evidence of extra ink, never accepted on their own.
+        if abs(low+high) > 11:
             continue
         silence = dict(kind="rest")
         if right:
@@ -87,4 +107,7 @@ def read_mixed(page, layout, cells, enabled):
                 continue
             parts = [silence,event]
         cell.update(choices=[dict(kind="mixedEighths",notes=parts)],confidence=1)
+    for key, boxes in conflicts.items():
+        # Retain the unresolved voice decision, localize its supporting evidence.
+        marks[key]["box"] = [op(values) for op,values in zip((min,min,max,max),zip(*boxes))]
     return handled

@@ -29,26 +29,26 @@
     "en": {
       "name": "Score recognition",
       "purpose": "Extract a candidate Core score from a PDF or PNG.",
-      "status": "Experimental · Windows Python CLI, staff-grid 0.13. PDF and simulated scans, F♯4 up and E5 down with three rest heights. 60 matches, 333 blocked. No scanner or DAW.",
-      "links": "[Score recognition](../../examples/sdk/score-recognition/README.md#mixed-eighths)"
+      "status": "Experimental · Windows Python CLI, staff-grid 0.15. PDF and simulated scans. 24 shifted-rest inputs and 24 corrected two-beat conflicts matched Core references. No scanner or DAW.",
+      "links": "[Score recognition](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts)"
     },
     "ja": {
       "name": "楽譜認識",
       "purpose": "PDFやPNGの楽譜からCoreスコアの候補を作ります。",
-      "status": "Experimental · Windows Python CLI、staff-grid 0.13。電子PDFと模擬スキャンで上向き符幹のF♯4、下向き符幹のE5、休符の高さ3通りを検証。60件一致、333件保留。実機・DAW未検証。",
-      "links": "[楽譜認識](../../examples/sdk/score-recognition/README.md#mixed-eighths)"
+      "status": "Experimental · Windows Python CLI、staff-grid 0.15。電子PDFと模擬スキャンで休符の位置ずれ24件と、隣接2拍の競合を訂正した24件のCore候補が一致。実機・DAW未検証。",
+      "links": "[楽譜認識](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts)"
     },
     "es": {
       "name": "Reconocimiento de partituras",
       "purpose": "Extrae una partitura Core candidata de un PDF o PNG.",
-      "status": "Experimental · Python en Windows, staff-grid 0.13. PDF y escaneos simulados con plicas en ambos sentidos y tres alturas de silencio. 60 aciertos y 333 bloqueos. Sin escáner físico ni DAW.",
-      "links": "[Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#mixed-eighths)"
+      "status": "Experimental · Python en Windows, staff-grid 0.15. PDF y escaneos simulados. Coincidieron 24 casos con silencios desplazados y 24 con conflictos corregidos en dos pulsos. Sin escáner físico ni DAW.",
+      "links": "[Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts)"
     },
     "zh": {
       "name": "乐谱识别",
       "purpose": "从 PDF 或 PNG 乐谱提取候选 Core 乐曲。",
-      "status": "Experimental · Windows Python CLI，staff-grid 0.13。PDF 和模拟扫描中验证上行符干 F♯4、下行符干 E5 与三种休止符高度。60 例一致，拦截 333 例。未测试实体扫描仪或 DAW。",
-      "links": "[乐谱识别](../../examples/sdk/score-recognition/README.md#mixed-eighths)"
+      "status": "Experimental · Windows Python CLI，staff-grid 0.15。PDF 和模拟扫描中，24 例休止符偏移与 24 例相邻两拍冲突修正后的 Core 候选一致。未测试实体扫描仪或 DAW。",
+      "links": "[乐谱识别](../../examples/sdk/score-recognition/README.md#mixed-eighth-conflicts)"
     }
   },
   "delete": {

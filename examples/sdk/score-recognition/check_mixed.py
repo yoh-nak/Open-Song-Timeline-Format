@@ -8,7 +8,7 @@ from check_rest import HERE, Canvas, PdfReader, PdfWriter, sources, capture, bri
 from ostf_sdk.core import read_core_note_window
 
 
-def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0):
+def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0, gap=10, repeat=False):
     buf = BytesIO()
     c = Canvas(buf,pagesize=(640,160),invariant=1)
     c.setFillGray(1)
@@ -31,21 +31,42 @@ def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0):
         c.setLineWidth(2.6)
         c.bezier(stem,94,stem+2.5*scale,92,stem+10.5*scale,89,stem+6.5*scale,81)
     c.restoreState()
-    c.translate(0,dy)
-    for r in ([r-6,r+6] if damage=="two" else [r+shift]):
+    if damage == "opposed":
+        other = x+5.5 if down else x-5.5
+        c.saveState()
+        if not down:
+            c.translate(0,160)
+            c.scale(1,-1)
+        c.setLineWidth(2.6)
+        c.bezier(other,94,other+2.5,92,other+10.5,89,other+6.5,81)
+        c.restoreState()
+    rests = [(r+shift,dy)]
+    if damage == "two":
+        rests = [(r-6,dy),(r+6,dy)]
+    elif damage in ("stacked","below"):
+        rests.append((r+shift,dy+(gap if damage=="stacked" else -gap)))
+    for r,height in rests:
+        c.saveState()
+        c.translate(0,height)
         if damage not in ("dot","blank"):
             c.circle(r-2.6,86.4,2.3,fill=1,stroke=0)
         if damage not in ("slash","blank"):
             c.setLineWidth(1.7)
             c.bezier(r-2.5,85,r,84,r+3,87,r+4,88.5)
             c.line(r+4,88.5,r-3,71)
-    c.translate(0,-dy)
+        c.restoreState()
     if damage == "hook":
         c.setFillGray(1)
         c.rect(248,74,16,4,fill=1,stroke=0)
     c.save()
     p = PdfReader(HERE/"study.pdf").pages[0]
-    p.merge_page(PdfReader(buf).pages[0])
+    overlay = PdfReader(buf).pages[0]
+    p.merge_page(overlay)
+    if repeat:
+        from pypdf import Transformation
+        overlay.cropbox.lower_left = (180,44)
+        overlay.cropbox.upper_right = (242,114)
+        p.merge_transformed_page(overlay, Transformation().translate(64,0))
     w = PdfWriter()
     w.add_page(p)
     out = BytesIO()

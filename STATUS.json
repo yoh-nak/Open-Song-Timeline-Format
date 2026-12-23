@@ -83,6 +83,62 @@
     "limits": "Four recordings from the previous audit. No automatic veto, F0 claim, DAW test or release.",
     "next": "Test synthetic amplitude and frequency changes independently. Reproduce with python onset_string_ranks.py MUSICNET_DIR audit.json ranks.json"
   },
+  "scoreAdjacentRests": {
+    "branch": "develop",
+    "base": "1d51e4ddc",
+    "engine": "staff-grid 0.15",
+    "profile": "ostf.score-recognition/0.5",
+    "source": [
+      "examples/sdk/score-recognition/mixed.py",
+      "sdk/score-recognition/review.py",
+      "sdk/score-recognition/bridge.py",
+      "examples/sdk/score-recognition/check_mixed.py",
+      "examples/sdk/score-recognition/check_conflicts.py",
+      "examples/sdk/score-recognition/check_adjacent.py"
+    ],
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_adjacent.py",
+      "python -B examples/sdk/score-recognition/check_conflicts.py",
+      "python -B examples/sdk/score-recognition/check_mixed.py",
+      "python -B examples/sdk/score-recognition/check_long_rests.py",
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py"
+    ],
+    "result": "Windows CLI, 24 shifted inputs and 24 corrected adjacent conflicts matched. Each beat remains separately reviewable. Recognition 0.5 unchanged.",
+    "limits": "CC0 two-bar study at measured offsets, simulated scans. No voice separation, physical scanner, DAW or release.",
+    "next": "Check nonadjacent conflicts across measure boundaries."
+  },
+  "scoreMixedConflicts": {
+    "branch": "develop",
+    "base": "8d54a372f",
+    "engine": "staff-grid 0.14",
+    "profile": "ostf.score-recognition/0.5",
+    "source": [
+      "examples/sdk/score-recognition/mixed.py",
+      "sdk/score-recognition/review.py",
+      "sdk/score-recognition/bridge.py",
+      "examples/sdk/score-recognition/check_mixed.py",
+      "examples/sdk/score-recognition/check_conflicts.py"
+    ],
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_conflicts.py",
+      "python -B examples/sdk/score-recognition/check_mixed.py",
+      "python -B examples/sdk/score-recognition/check_long_rests.py",
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py"
+    ],
+    "result": "Windows CLI, 36 deterministic conflicts, 108 incomplete reviews blocked and 36 corrected Core candidates. Recognition 0.5 unchanged.",
+    "limits": "CC0 two-bar study, simulated scans. No voice separation, physical scanner, DAW or release.",
+    "next": "Check overlaps at intermediate rest offsets and across multiple beats."
+  },
   "scoreMixedDownward": {
     "branch": "develop",
     "base": "a11465824",
