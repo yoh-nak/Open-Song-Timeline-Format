@@ -12,7 +12,7 @@ from ._musicxml import MusicXmlTempoError, read_xml
 from ._musicxml_export import _export_musicxml, _export_part
 from ._musicxml_lyrics import read_lines, vocal_data
 from ._musicxml_parts import _MAX_PARTS, _check, _join_scores
-from ._notation_melody import _LIMIT, _VALUES, stage_notation_melody, stage_piano_score
+from ._notation_melody import _DOTTED, _LIMIT, _VALUES, stage_notation_melody, stage_piano_score
 from ._note_staging import CoreNotePlacement
 
 
@@ -173,8 +173,9 @@ def _read_notes(part, piano, lines):
 
 
 def _expand_ties(part, replay):
-    """Expand only plain source attacks to the SDK's within-bar spelling for comparison."""
-    types = dict(_VALUES)
+    """Expand single source attacks to the SDK's within-bar spelling for comparison."""
+    types = {ticks: (name, 0) for ticks, name in _VALUES}
+    types.update({ticks: (name, dots) for ticks, (name, dots, _) in _DOTTED.items()})
     count = 0
     for bar, written in zip(part, replay):
         expanded = []
@@ -182,13 +183,20 @@ def _expand_ties(part, replay):
             pos = len(expanded)
             if (note.tag != "note" or pos >= len(written) or written[pos].find("tie[@type='start']") is None
                     or note.find("pitch") is None or any(note.find(tag) is not None for tag in
-                        ("tie", "notations", "dot", "time-modification", "chord"))
+                        ("tie", "notations", "time-modification", "chord"))
                     or index + 1 < len(bar) and bar[index + 1].find("chord") is not None):
                 expanded.append(note)
                 continue
             remaining = int(note.findtext("duration"))
-            _require(remaining in types and note.findtext("type") == types[remaining],
+            dots = note.findall("dot")
+            _require(types.get(remaining) == (note.findtext("type"), len(dots)),
                      "Written value does not match the unsplit duration.")
+            # Dots are the only source elements removed during subdivision.
+            # Do not discard positioning, mixed content or unexpected children.
+            start = list(note).index(note.find("type")) + 1
+            _require(note[start:start + len(dots)] == dots and all(
+                not dot.attrib and not len(dot) and not (dot.text or "").strip() for dot in dots
+            ), "Expected plain dots immediately after the written type.")
             # Only use the generated lengths. All pitch, voice, staff, stem and
             # attack text come from the input and still face the full tree check.
             first = True
@@ -201,7 +209,9 @@ def _expand_ties(part, replay):
                 remaining -= length
                 piece = deepcopy(note)
                 piece.find("duration").text = str(length)
-                piece.find("type").text = types[length]
+                value, dot_count = types[length]
+                piece.find("type").text = value
+                piece[start:start + len(dots)] = [ET.Element("dot") for _ in range(dot_count)]
                 if not first:
                     for lyric in piece.findall("lyric"):
                         piece.remove(lyric)

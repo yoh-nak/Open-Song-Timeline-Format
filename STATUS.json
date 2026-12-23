@@ -28086,9 +28086,9 @@
     "branch": "develop",
     "scope": "MusicXML interchange experimental, export limited. Existing score tempo and mapped repeat contracts remain stable.",
     "implementation": "sdk/python/src/ostf_sdk/_musicxml_import.py, _musicxml_parts.py, _musicxml_lyrics.py and _musicxml_export.py. Python CLI, develop only.",
-    "verification": "Windows x64 CPython 3.12.14 source CLI, lxml 6.1.1 and W3C MusicXML 4.0 XSD. All 16 tests in sdk/python/tests/test_musicxml_export.py passed, including eight parts, two written verses, vocal references, tied attacks, plain Core lyric export and refusal of changed bindings. CLI reimport of choir-input.musicxml produced identical Core bytes after an alto half note became tied quarters. Checked two and three segments, splitNoteCount and invalid duration refusal.",
-    "limitations": "1–8 aligned parts, 1–2 voices per part, one text per verse per attack. No lyric extensions, phonetics, repeat reconstruction, MXL or external editor verification. Within-bar tie normalization changes engraving and excludes chord members, dots, rests and tuplets.",
-    "next": "Check independently authored files with lyric extensions and dotted syncopations."
+    "verification": "Windows x64 CPython 3.12.14 source CLI, lxml 6.1.1 and W3C MusicXML 4.0 XSD. All 18 tests in sdk/python/tests/test_musicxml_export.py passed, including eight parts, two written verses, vocal references, tied attacks, plain Core lyric export and refusal of changed bindings. CLI reimport of choir-input.musicxml produced identical Core bytes after an alto half note became tied quarters. Checked splitNoteCount, all five dotted values, malformed dots and dotted-input.musicxml (one 1680-tick note, one lyric, byte-identical Core after reimport).",
+    "limitations": "1–8 aligned parts, 1–2 voices per part, one text per verse per attack. No lyric extensions, phonetics, repeat reconstruction, MXL or external editor verification. Within-bar tie normalization changes engraving and excludes chord members, styled dots, rests and tuplets.",
+    "next": "Check independently authored files with lyric extensions and syncopated chords."
   },
   "notationVoicesStability": {
     "branch": "develop",

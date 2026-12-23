@@ -341,19 +341,19 @@
     "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
     "en": [
       "MusicXML interchange",
-      "Python CLI. 1–8 aligned parts, up to two voices each. Verified two verses, syllabic text, language tags and tied attacks. An off-beat note can become two or three tied notes within one measure. No lyric extensions or repeats."
+      "Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, syllables, languages and tied attacks. Dotted and double-dotted notes can split into ties. No lyric extensions or repeats."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグ、タイの先頭音への対応を確認。小節内の単音をタイで2〜3音に分ける例も検証済みです。歌詞の伸長線と反復は未対応です。"
+      "Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグ、タイの先頭音への対応を確認。付点・複付点を含む単音を小節内でタイで2〜3音につなぐ例も検証済みです。歌詞の伸長線と反復は未対応です。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python. De 1 a 8 partes y hasta dos voces por parte. Dos estrofas, sílabas, idiomas y ataques ligados verificados. Se comprobó la división de una nota en dos o tres notas ligadas dentro del compás. Sin prolongaciones de letra ni repeticiones."
+      "CLI Python. De 1 a 8 partes alineadas con una o dos voces. Dos estrofas, sílabas e idiomas. Ligaduras con puntillo y doble puntillo. Sin prolongaciones de letra ni repeticiones."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。已验证小节内单音拆分为两个或三个以延音线相连的音符。不含歌词延长线及反复。"
+      "Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。已验证小节内单音（含附点和复附点）拆分为两个或三个以延音线相连的音符。不含歌词延长线及反复。"
     ]
   },
   "musicxml": {
