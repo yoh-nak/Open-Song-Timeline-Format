@@ -28336,10 +28336,11 @@
     "branch": "develop",
     "example": "examples/sdk/notation-melody/move_staff.py",
     "check": "tools/check_piano_staff.mjs",
-    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0. SDK 1.1.27 and development. Selected chord member, retained crossings, ties, exact return, OSTFP reopen and 18 refusals. Mixed eighths and sixteenths in 6/8: previewed backward and forward hooks, ignored unrelated renumbering, checked split/join hashes and exact reversal. Cross-staff beam split/join on a chord, adjacent isolated sixteenths, independent cuts and byte-exact reversal. Written event selection includes after-graces on a tied chord member, multiple before-graces, deduplication and exact reverse.",
+    "verified": "Windows x64 CPython 3.12.14, Node 24.19.0. SDK 1.1.27 and development. Selected chord member, retained crossings, ties, exact return, OSTFP reopen and 20 refusals. Read-only inspect_beams lists actions and reasons at exact Source Ticks. Pickup, simultaneous triplets and quintuplets verified through preview, edit and reversal. Mixed eighths and sixteenths in 6/8: previewed backward and forward hooks, ignored unrelated renumbering, checked split/join hashes and exact reversal. Cross-staff beam split/join on a chord, adjacent isolated sixteenths, independent cuts and byte-exact reversal. Written event selection includes after-graces on a tied chord member, multiple before-graces, deduplication and exact reverse.",
     "limits": "Reference example for exact SDK piano output. No DAW, renderer or new package.",
     "accidentals": "Explicit C major recalculates sharp and natural. Default spelling retains written pitches.",
-    "next": "Check beam previews at pickup boundaries and in simple-meter tuplets."
+    "pickupCheck": "examples/sdk/notation-melody/check_beam_pickups.py passed 112 cases each on 1.1.27 and development.",
+    "next": "Check beam choices for shortened final measures."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",

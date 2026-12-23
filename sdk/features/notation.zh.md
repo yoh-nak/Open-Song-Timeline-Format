@@ -22,11 +22,11 @@
 <a id="piano-staff"></a>
 ## 钢琴谱跨谱表移动与符杠编辑
 
-移动音符及倚音，拆分或重连符杠，并在应用前查看分组及短符杠方向变化。
+按源时间刻度与声部查看符杠操作及不可用原因。支持跨谱表移动、短符杠预览、拆分和重连。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 示例。TypeScript 验证了 6/8 拍跨谱表短符杠、延音线、倚音与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python 示例。已检查弱起、三连音、五连音、跨谱表短符杠和 OSTFP 往返。未测试 DAW 或渲染。 112 例 · Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [112 例](../../examples/sdk/notation-melody/check_beam_pickups.py) |
 
 <a id="recognition"></a>
 ## 乐谱识别

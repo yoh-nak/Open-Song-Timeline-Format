@@ -14,7 +14,7 @@ const script = fileURLToPath(new URL("move_staff.py", folder));
 const hash = data => createHash("sha256").update(data).digest("hex");
 function run(input, target, ids, error, revision = hash(input)) {
   const cmd = "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));sys.argv.pop(0);runpy.run_path(sys.argv[0],run_name='__main__')";
-  const result = spawnSync(python, ["-ISB","-c",cmd,resolve(site),script,target,...ids,"--sha256",revision],
+  const result = spawnSync(python, ["-ISB","-c",cmd,resolve(site),script,target,...ids,...(revision===null ? [] : ["--sha256",revision])],
     {input, maxBuffer: 2**21});
   assert.equal(result.status, error ? 2 : 0, result.stderr.toString());
   if (error) {
@@ -180,4 +180,50 @@ assert.deepEqual(run(applied,"join",args),grouped);
 run(applied,"join",[...args,"--preview"],"STALE_SOURCE",hash(grouped));
 run(grouped,"upper",["mix:1","--preview"],"INVALID_SELECTION");
 run(grouped,"split",["--event-id",ids[0],"--preview"],"NOT_BEAM_BOUNDARY");
-console.log("PASS piano staff selection: mixed beam preview, local beam split/join, grace anchors, written segments, accidentals, both directions, retained crossings, tied chord, exact return, OSTFP and 18 rejections");
+// A 720-tick pickup ends with a complete beat. The two hands then
+// subdivide the same 480 ticks differently without crossing the barline.
+const runNotes = (prefix,steps) => steps.slice(0,-1).map((startTick,i) =>
+  ({id:prefix+i,startTick,endTickExclusive:steps[i+1],pitch:50+i}));
+const triplets = runNotes("t",[0,240,480,720,880,1040,1200,1680]);
+const fifths = runNotes("q",[720,816,912,1008,1104,1200]);
+const pickup = stagePianoScore(2,triplets,fifths,["t4"],undefined,false,
+  [["melody",720,3],["lower",720,5]],[[0,4,4]],720).copyBytes();
+const study = Buffer.from(stageNotationBeams(pickup,["event:q2:0"]).copyBytes());
+function inspect(input) {
+  const report = JSON.parse(run(input,"inspect",[],undefined,null));
+  assert.equal(report.sourceSha256,hash(input));
+  assert.equal(report.ppq,480);
+  assert.deepEqual(report.events.map(e=>e.eventId),events(input).map(e=>e.id));
+  return new Map(report.events.map(e=>[e.eventId,e]));
+}
+const map = inspect(study);
+const at = id => map.get("event:"+id+":0");
+assert.deepEqual([...map.values()].filter(e=>e.action).map(e=>[e.sourceTick,e.action,e.voiceId]),[
+  [480,"split","voice"],[880,"split","voice"],[1040,"split","voice"],
+  [816,"split","lower-voice"],[912,"join","lower-voice"],[1008,"split","lower-voice"],
+  [1104,"split","lower-voice"]
+]);
+assert.equal(at("t1").reason,"GROUP_START");
+assert.equal(at("t3").reason,"GROUP_START");
+assert.equal(at("q0").reason,"GROUP_START");
+assert.equal(at("t3").measureId,"bar:1");
+assert.equal(at("t4").staffId,"bass");
+assert.equal(at("t6").reason,"OUTSIDE_BEAM_GROUP");
+assert.ok([...map.values()].some(e=>e.reason==="REST" && e.action===null));
+assert.equal(inspect(decorated).get("grace:tail").reason,"GRACE");
+assert.equal(inspect(crossed).get("event:chord:upper:0").boundaryEventId,"event:r:2:0");
+for (const id of ["t2","t4","q2"]) {
+  const row = at(id);
+  const selection = ["--event-id",row.eventId];
+  const plan = JSON.parse(run(study,row.action,[...selection,"--preview"]));
+  const edited = run(study,row.action,selection);
+  assert.equal(plan.candidateSha256,hash(edited));
+  const cuts = id==="q2" ? [] : ["event:q2:0",row.eventId];
+  assert.deepEqual(edited,Buffer.from(stageNotationBeams(pickup,cuts).copyBytes()));
+  const opposite = inspect(edited).get(row.eventId).action;
+  assert.equal(opposite,row.action==="split" ? "join" : "split");
+  assert.deepEqual(run(edited,opposite,selection),study);
+}
+run(study,"join",["--event-id",at("t3").eventId],"NOT_BEAM_BOUNDARY");
+run(study,"inspect",["--preview"],"INVALID_SELECTION",null);
+console.log("PASS piano staff selection: pickup and tuplet inspection, mixed beam preview, local beam split/join, grace anchors, written segments, accidentals, both directions, retained crossings, tied chord, exact return, OSTFP and 20 rejections");

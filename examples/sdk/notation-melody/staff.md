@@ -165,3 +165,58 @@ assert sha256(candidate).hexdigest() == report["candidateSha256"]
 For adoption, compare the current score against `sourceSha256` and repeat the same edit on that revision. Verify `candidateSha256` before saving. Preview and edit share the same rejection codes.
 
 採用時は現行スコアと `sourceSha256` の一致を確認し、その版に同じ編集を適用します。保存前に結果を `candidateSha256` と照合してください。
+
+## Inspect beam boundaries · 連桁の操作候補
+
+`inspect_beams(source: bytes) -> dict` · `python move_staff.py inspect`
+
+Read the exact SDK piano score from stdin. No hash is needed for inspection. The JSON result contains `sourceSha256`, `ppq` and one row per written event in notation order, not playback order. Use the hash with preview and edit on that same snapshot. Discard the report after any change.
+
+スコアを標準入力から読み取り、変更せずに記譜イベント順の一覧を返します。再生順に表示するときは Source Tick と声部を使います。同じ和音の音符は同じ `boundaryEventId` を共有するので、操作ボタンを1つにまとめられます。編集後は一覧を取り直します。
+
+La consulta devuelve un registro por evento escrito, en orden de notación. Use el tick de origen y la voz para ordenar la vista. Agrupe los miembros de un acorde por `boundaryEventId`. Vuelva a consultar tras cada cambio.
+
+按记谱事件顺序返回操作列表。按播放位置显示时请使用源时间刻度和声部。和弦各音共享同一 `boundaryEventId`。每次编辑后重新读取列表。
+
+| JSON | Meaning / 意味 |
+|---|---|
+| eventId, measureId, voiceId, staffId | Written event, bar, voice and display staff / 記譜イベント・小節・声部・表示譜表 |
+| sourceTick | Integer offset from score start at 480 PPQ, including the actual pickup length / 弱起の実長を含むスコア先頭からの位置 |
+| action | split, join or null / 分割・再接続・操作不可 |
+| boundaryEventId | Representative event of the selected attack or null / 同時に鳴る和音の代表イベント |
+| reason | null for an available action, otherwise REST, GRACE, GROUP_START or OUTSIDE_BEAM_GROUP / 操作可能なら null、不可なら休符・装飾音・自動連桁の先頭・対象グループ外 |
+
+A grace row uses its anchor's written offset. The helper reports legal boundaries for exact SDK piano output. It does not plan performance visits or render controls.
+
+~~~text
+Source Tick    0     240   480   | 720   816  880  912  1008  1040  1104
+Upper          -     -     split | -          split           split
+Lower          rest              | -     split     join split       split
+~~~
+
+~~~python
+from ostf_sdk.core import CoreNotePlacement, stage_piano_score, stage_notation_beams
+from move_staff import inspect_beams, preview_beam, edit_beam
+from hashlib import sha256
+
+def hand(prefix, ticks):
+    return [CoreNotePlacement(f"{prefix}{i}", a, b, 50+i)
+            for i, (a, b) in enumerate(zip(ticks, ticks[1:]))]
+
+right = hand("t", [0, 240, 480, 720, 880, 1040, 1200, 1680])
+left = hand("q", [720, 816, 912, 1008, 1104, 1200])
+piano = stage_piano_score(2, right, left, ["t4"], pickup_ticks=720,
+                          tuplets=[("melody", 720, 3), ("lower", 720, 5)]).copy_bytes()
+source = stage_notation_beams(piano, ["event:q2:0"]).copy_bytes()
+report = inspect_beams(source)
+row = next(e for e in report["events"] if e["sourceTick"] == 912)
+assert row["action"] == "join" and row["voiceId"] == "lower-voice"
+args = (source, report["sourceSha256"], row["eventId"], row["action"])
+plan = preview_beam(*args)
+candidate = edit_beam(*args)
+assert sha256(candidate).hexdigest() == plan["candidateSha256"]
+~~~
+
+[Pickup boundary checks / 弱起の境界試験](check_beam_pickups.py) · Run `python check_beam_pickups.py` in this directory with the SDK installed. Windows x64, CPython 3.12.14. SDK 1.1.27 and development each passed 112 cases across seven meters and two alternate groupings, with and without automatic beams.
+
+7種類の拍子に5/8と7/8の別グループを加え、各弱起の直後を3/4拍子にした112例を検証しました。弱起は元の拍子の末尾に合わせ、次の小節の先頭では接続を提案しません。
