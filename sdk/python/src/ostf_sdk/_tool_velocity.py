@@ -371,6 +371,9 @@ def write_draft_core_note_velocities(
                                                  or velocity is None or not _velocity(velocity + deviation)))):
             raise SdkError("SDK.INVALID_STRUCTURE", "Expected unique Note IDs and valid velocity fields.")
         note_indices[note["id"]] = index
+    if (not isinstance(selected_note_ids, Sequence) or isinstance(selected_note_ids, (str, bytes))
+            or any(not isinstance(key, str) or not key for key in selected_note_ids)):
+        raise SdkError("SDK.INVALID_ARGUMENT", "Expected a sequence of Note IDs.")
     selected = set(selected_note_ids)
     if not selected or len(selected) != len(selected_note_ids) or selected - note_indices.keys():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected unique selected Note IDs in the Clip.")
@@ -378,7 +381,8 @@ def write_draft_core_note_velocities(
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected at least one velocity change.")
     updates = {}
     for change in changes:
-        if change.note_id not in selected or note_indices[change.note_id] in updates:
+        if (not isinstance(change, DraftVelocityChange) or not isinstance(change.note_id, str)
+                or change.note_id not in selected or note_indices[change.note_id] in updates):
             raise SdkError("SDK.INVALID_ARGUMENT", "Change is outside selection or repeats a Note.")
         index = note_indices[change.note_id]
         note = notes[index]
@@ -387,7 +391,10 @@ def write_draft_core_note_velocities(
         if not _velocity(change.after) or not _velocity(change.after + note.get("velocityDeviation", 0)):
             raise SdkError("SDK.INVALID_STRUCTURE", "Velocity or retained deviation endpoint is out of range.")
         updates[index] = (change.before, int(change.after))
-    changed_notes = {notes[index]["id"] for index, (before, after) in updates.items() if before != after}
+    # Validate every row before filtering so a repeated no-op cannot bypass duplicate checks.
+    updates = {index: pair for index, pair in updates.items() if pair[0] != pair[1]}
+    changed_notes = {notes[index]["id"] for index in updates}
     _require_core_note_edit_extension_review(root, len(data), track_id, clip_id, changed_notes)
-    output = _rewrite_validated_note_velocities(data, track_index, clip_index, updates, max_byte_length)
+    output = (_rewrite_validated_note_velocities(data, track_index, clip_index, updates, max_byte_length)
+              if updates else original)
     return DraftCoreVelocityOutput(original, output, _inspect_core_value(output, parse_json(output.copy_bytes()), version))

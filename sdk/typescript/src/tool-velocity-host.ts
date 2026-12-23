@@ -397,7 +397,8 @@ export class DraftVelocityHost {
 
   select(noteIds: readonly string[]): Selection {
     const available = new Set(this.#take.notes.map(note => note.id));
-    if (!noteIds.length || new Set(noteIds).size !== noteIds.length || noteIds.some(id => !available.has(id))) {
+    if (!Array.isArray(noteIds) || !noteIds.length || new Set(noteIds).size !== noteIds.length ||
+        [...noteIds].some(id => typeof id !== "string" || !id || !available.has(id))) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected unique selected Note IDs in the Take.");
     }
     const selection = Object.freeze({ revision: this.#revision, noteIds: Object.freeze([...noteIds]) });
@@ -411,8 +412,12 @@ export class DraftVelocityHost {
     const selected = new Set(selection.noteIds);
     const current = new Map(this.#take.notes.map(note => [note.id, note]));
     const updates = new Map<string, number>();
-    if (!changes.length) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected at least one velocity change.");
-    for (const { noteId, before, after } of changes) {
+    if (!Array.isArray(changes) || !changes.length) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected at least one velocity change.");
+    }
+    for (const change of changes) {
+      if (!change || typeof change !== "object") throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a velocity change.");
+      const { noteId, before, after } = change;
       if (!selected.has(noteId) || updates.has(noteId)) {
         throw new SdkError("SDK.INVALID_ARGUMENT", "Change is outside selection or repeats a Note.");
       }
@@ -489,11 +494,11 @@ export function writeDraftCoreNoteVelocities(
   const byId = new Map(changes.map(change => [change.noteId, change]));
   const updates = new Map(notes.flatMap((note, index) => {
     const change = byId.get(note.id);
-    return change ? [[index, change] as const] : [];
+    return change && change.before !== change.after ? [[index, change] as const] : [];
   }));
   const changedNotes = new Set(changes.filter(change => change.before !== change.after).map(change => change.noteId));
   requireCoreNoteEditExtensionReview(value as Record<string, unknown>, bytes.byteLength, target.trackId, target.clipId, changedNotes);
-  const output = rewriteValidatedNoteVelocities(bytes, trackIndex, clipIndex, updates, maxByteLength);
+  const output = updates.size ? rewriteValidatedNoteVelocities(bytes, trackIndex, clipIndex, updates, maxByteLength) : original;
   const inspection = inspectCoreVersion(output, parseJson(output.copyBytes()), version);
   return Object.freeze({ original, output, inspection });
 }

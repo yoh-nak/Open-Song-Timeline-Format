@@ -1,0 +1,47 @@
+"""Build local SDK artifacts and replay the selected velocity contract against both."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SDK = ROOT / "sdk/typescript"
+NPM = shutil.which("npm.cmd") or shutil.which("npm")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--no-build-isolation", action="store_true")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="ostf-velocity-") as folder:
+        work = Path(folder)
+        source = work / "python-source"
+        shutil.copytree(ROOT / "sdk/python", source, ignore=shutil.ignore_patterns(
+            "build", "dist", "*.egg-info", "__pycache__", ".venv"))
+        pip = [sys.executable, "-m", "pip", "--disable-pip-version-check"]
+        options = ["--no-build-isolation", "--no-index"] if args.no_build_isolation else []
+        subprocess.run([*pip, "wheel", "--no-deps", *options, str(source)], cwd=work, check=True)
+        wheel, = work.glob("*.whl")
+        site = work / "site"
+        subprocess.run([*pip, "install", "--no-index", "--no-deps", "--target", str(site), str(wheel)],
+                       cwd=work, check=True)
+        packages = []
+        for module in (SDK / "node_modules/xmlchars", SDK / "node_modules/saxes", SDK):
+            output = subprocess.check_output(
+                [NPM, "pack", str(module), "--offline", "--ignore-scripts", "--json"], cwd=work)
+            packages.append(json.loads(output)[0]["filename"])
+        (work / "package.json").write_text('{"private":true}', encoding="utf8")
+        subprocess.run([NPM, "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", *packages],
+                       cwd=work, check=True)
+        env = dict(os.environ, OSTF_TEST_INSTALLED_NPM=str(work / "node_modules/ostf-sdk-development"),
+                   OSTF_TEST_INSTALLED_PYTHON=str(site), PYTHONPATH="", PYTHONNOUSERSITE="1")
+        subprocess.run([sys.executable, "-B", ROOT / "examples/sdk/tools-editing/check_velocity_contract.py"],
+                       cwd=work, env=env, check=True)
+
+
+if __name__ == "__main__":
+    main()

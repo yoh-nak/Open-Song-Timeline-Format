@@ -339,11 +339,18 @@ async function run(exchange, setAcknowledgedShutdown) {
 }
 
 function selectNotes(input) {
-  const track = input.tracks.find(row => row.id === target.trackId);
-  const clip = track.clips.find(row => row.id === target.clipId);
+  if (!target || typeof target !== "object" || Array.isArray(target)) {
+    throw new sdk.SdkError("SDK.INVALID_ARGUMENT", "Expected a Track and Clip target.");
+  }
+  const tracks = input.tracks.filter(row => row.id === target.trackId);
+  const clips = tracks.length === 1 ? (tracks[0].clips ?? []).filter(row => row.id === target.clipId) : [];
+  if (clips.length !== 1) throw new sdk.SdkError("SDK.UNRESOLVED_RESOURCE", "Missing or ambiguous Clip owner.");
+  const [clip] = clips;
   const ids = new Set(selection.noteIds);
-  const notes = clip.notes.filter(note => ids.has(note.id));
-  assert.equal(notes.length, ids.size);
+  const notes = (clip.notes ?? []).filter(note => ids.has(note.id));
+  if (notes.length !== ids.size || new Set(notes.map(note => note.id)).size !== ids.size) {
+    throw new sdk.SdkError("SDK.INVALID_ARGUMENT", "Incomplete note selection.");
+  }
   return notes.map(note => ({ note, clip }));
 }
 
@@ -393,6 +400,13 @@ async function inspectSelectedAssets() {
 }
 
 async function main() {
+  if (operation === "edit-note-velocity") {
+    const ids = selection.noteIds;
+    if (!Array.isArray(ids) || !ids.length || ids.some(id => typeof id !== "string" || !id) ||
+        new Set(ids).size !== ids.length) {
+      throw new sdk.SdkError("SDK.INVALID_ARGUMENT", "Expected unique selected Note IDs.");
+    }
+  }
   let externalAssets, opening;
   if (expectedSha256 !== undefined) {
     if (createHash("sha256").update(original).digest("hex") !== expectedSha256) {
@@ -423,6 +437,7 @@ async function main() {
   } else {
     recoveredAssets = externalAssets;
     score = await readScore(original);
+    if (operation === "edit-note-velocity") selectNotes(JSON.parse(score));
     if (reviewDependencies) {
       reviewObservation.opening = opening;
       // Exercise the writer's exact dependency checks before contacting the Tool.

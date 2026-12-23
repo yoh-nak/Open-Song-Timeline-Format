@@ -99,8 +99,28 @@
       "coreAndDspExtensions": "Additional Core edits, window readers and DSP graphs remain available with their documented experimental or verified bounds. Review their operation-specific evidence before adding them to the stability proposal.",
       "portableDspCAbi": "Track independently by ABI revision, operating system and library build. Confirm the installed 1.0 candidate and the published ABI replay.",
       "nativeFormatReaders": "Bounded OSTFP reading is stable under nativeOstfpStableReading for C++ and Rust source consumers and under packageCStableReading for Package C ABI 1.",
-      "toolsAndPlugins": "Except for pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
+      "toolsAndPlugins": "Except for selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
+  },
+  "selectedNoteVelocity": {
+    "status": "stable-scope",
+    "operation": "edit-note-velocity",
+    "revision": 1,
+    "target": "note-selection",
+    "typescript": [
+      "parseDraftVelocityChanges",
+      "writeDraftCoreNoteVelocities",
+      "writeOstfpNoteVelocities"
+    ],
+    "python": [
+      "parse_draft_velocity_changes",
+      "write_draft_core_note_velocities",
+      "write_ostfp_note_velocities"
+    ],
+    "inputs": "Supported 5.4.0 and 6.0.0 Core and score-only OSTFP. One Track and Clip, unique direct Note IDs. At most 65536 proposal bytes.",
+    "compatibility": "SDK 1.x retains existing names, parameters and output types. Validate prior attack velocity (null when absent), selection and retained deviation endpoint before producing one result. Keep unchanged Score tokens exact. Host checks project revision and binds Undo.",
+    "excludes": "Comp output, take resolution, multi-clip edits, external dependencies, transport and DAW persistence.",
+    "check": "tools/check_selected_velocity.py"
   },
   "pythonToolNegotiation": {
     "status": "stable-scope",

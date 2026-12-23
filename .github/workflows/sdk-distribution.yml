@@ -57,6 +57,8 @@ jobs:
         run: |
           npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
           npm run build --prefix sdk/typescript
+      - name: Verify selected note velocity against the installed wheel and npm package
+        run: python tools/check_selected_velocity.py
       - name: Check stable Python Tools negotiation against the installed wheel
         run: python tools/check_python_tool_negotiation.py
       - name: Check stable TypeScript Tools negotiation against the packed SDK

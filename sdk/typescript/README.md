@@ -10,6 +10,25 @@
 
 The Node.js SDK **1.1.27** is packaged as an npm tarball for GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [SDK releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
+<a id="selected-velocity"></a>
+## Selected attack velocity · SDK 1.x
+
+Use the package root to soften selected notes in one clip without changing pitch, timing or release velocity.
+
+```text
+parseDraftVelocityChanges(source) → readonly DraftVelocityChange[]
+writeDraftCoreNoteVelocities(source, maxByteLength, target, selectedNoteIds, changes) → { original, output, inspection }
+writeOstfpNoteVelocities(source, expected, limits, target, selectedNoteIds, changes, options?) → Promise<ByteSequence>
+```
+
+Revision 1 accepts a JSON array of `{noteId, before, after}` up to 65,536 UTF-8 bytes.
+Use null only for an absent prior value. Supply unique selected IDs and at least one change.
+For direct Core 5.4.0 and 6.0.0 notes, read the candidate from `output`. For a score-only OSTFP
+supply the original archive identity and use candidate mode for the native edition.
+Check freshness before committing. Existing draft names remain valid. Duplicate selections now
+fail before dispatch and unchanged velocity tokens retain their spelling.
+See [contract, diagnostics and examples](../../examples/sdk/tools-editing/README.md#compare-score-edits).
+
 <a id="tools-negotiation"></a>
 ## Stable Tools negotiation · SDK 1.x
 
