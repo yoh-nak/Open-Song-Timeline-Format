@@ -35,7 +35,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Experimental · Windows Python CLI，staff-grid 0.16。PDF 和模拟扫描中，小节线两侧 6 例正常输入与 12 例修正结果一致，拦截 24 次不完整复核。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#barline-review) |
+| Experimental · Windows Python CLI，staff-grid 0.17。PDF 和模拟扫描中验证小节末拍的五种间距，30 例正常输入与 60 例修正结果一致，拦截 120 次不完整复核及 12 例残缺输入。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="delete"></a>
 ## 删除乐句

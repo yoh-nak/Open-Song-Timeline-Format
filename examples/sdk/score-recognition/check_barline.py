@@ -2,23 +2,24 @@
 from check_mixed import page, sources, capture, bridge, review, read_core_note_window
 
 
-def check():
+def check(spacing=22):
     count = 0
     ids = ("m1b4", "m2b1")
+    outputs = []
     for rest_first in (False, True):
         events = [dict(kind="note", step="E" if rest_first else "F",
                        octave=5 if rest_first else 4, accidental="none"), dict(kind="rest")]
         pair = dict(kind="mixedEighths", notes=events[::-1] if rest_first else events)
         baseline = None
         for fault in (None, "stacked", "below"):
-            pdf = page(rest_first, fault, down=rest_first, boundary=True)
+            pdf = page(rest_first, fault, down=rest_first, boundary=True, spacing=spacing)
             for source, kind in sources(pdf):
                 result = capture(source, kind, mixed=True)
                 raw = bridge.dump(result).encode()
                 initial, data = review.review(result["request"], raw)
                 assert data is None
                 cells = result["cells"][3:5]
-                context = (rest_first, fault, kind, cells)
+                context = (spacing, rest_first, fault, kind, cells)
                 assert tuple(c["id"] for c in cells) == ids
                 marks = result["marks"]
                 line = marks["m1.measure"]["box"][2]
@@ -59,9 +60,39 @@ def check():
                     baseline = data
                 assert data == baseline, context
                 count += 1
+        outputs.append(baseline)
     assert count == 18
-    print("6 clean, 12 corrected, 24 partial reviews blocked across the barline")
+    print(spacing, "6 clean, 12 corrected, 24 partial reviews blocked across the barline", flush=True)
+    return outputs
+
+
+def check_damage():
+    count = 0
+    for spacing in (20, 24):
+        for fault in ("flag", "stem"):
+            pdf = page(True, fault, down=True, boundary=True, spacing=spacing)
+            for source, kind in sources(pdf):
+                result = capture(source, kind, mixed=True)
+                raw = bridge.dump(result).encode()
+                req = result["request"]
+                initial, _ = review.review(req, raw)
+                edits = dict(review.structure(2))
+                report, data = review.review(req, raw, dict(
+                    resultSha256=initial["resultSha256"], edits=edits))
+                last, following = result["cells"][3:5]
+                assert not last["choices"] and last["confidence"] == 0
+                assert following["choices"][0]["kind"] == "mixedEighths"
+                assert data is None and not report["canStage"]
+                diagnostic, = report["diagnostics"]
+                assert diagnostic["code"] == "event.unread" and diagnostic["id"] == "m1b4"
+                assert diagnostic["box"] == last["box"] and diagnostic["page"] == 1
+                count += 1
+    assert count == 12
+    print(count, "missing stems or flags blocked only the final beat", flush=True)
 
 
 if __name__ == "__main__":
-    check()
+    check_damage()
+    reference = check()
+    for spacing in (20, 24, 21, 23):
+        assert check(spacing) == reference

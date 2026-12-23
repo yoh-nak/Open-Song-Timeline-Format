@@ -68,6 +68,13 @@ def read_mixed(page, layout, cells, enabled, marks):
                     and quarter_rest(lambda x,y: x > -1.45 and ink(x,y)) == 0):
                 cell.update(choices=[dict(kind="rest")], confidence=1)
 
+        # Fit the last beat's second head before testing its flag. A barline
+        # or a detached flag alone cannot establish the horizontal offset.
+        head = first_head(lambda x,y: ink(second+x,y)) if compact else None
+        located = head is not None and head[1] is not None and abs(head[0]) <= .3
+        if located:
+            second += head[0]
+
         # The hook of an independently verified quarter rest can resemble a
         # shifted eighth rest. Require a neighboring flag before overriding it.
         if cell["choices"] == [dict(kind="rest")] and not (
@@ -106,8 +113,12 @@ def read_mixed(page, layout, cells, enabled, marks):
                 continue
             parts = [original[0],silence]
         else:
+            if compact and not located:
+                continue
             event = note(second)
-            if not event or original or any(ink(d/10,k/10) for d in range(12,15 if compact else 21)
+            # Keep the gap clear without sampling the relocated stem.
+            gap = range(10, round(second*10)-7) if compact else range(12,21)
+            if not event or original or any(ink(d/10,k/10) for d in gap
                                              for k in range(-5,27,2) if k%10 in (3,5,7)):
                 continue
             parts = [silence,event]

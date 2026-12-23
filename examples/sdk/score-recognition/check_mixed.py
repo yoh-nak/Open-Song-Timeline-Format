@@ -8,7 +8,8 @@ from check_rest import HERE, Canvas, PdfReader, PdfWriter, sources, capture, bri
 from ostf_sdk.core import read_core_note_window
 
 
-def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0, gap=10, repeat=False, boundary=False, overlay_only=False):
+def page(rest_first=False, damage=None, shift=0, scale=1, *, down=False, dy=0,
+         gap=10, repeat=False, boundary=False, overlay_only=False, spacing=22):
     buf = BytesIO()
     c = Canvas(buf,pagesize=(640,160),invariant=1)
     c.setFillGray(1)
@@ -17,7 +18,7 @@ def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0, ga
     c.setLineWidth(.7)
     for y in range(60,101,10):
         c.line(172,y,242,y)
-    second = 214 if boundary else 224
+    second = 192+spacing if boundary else 224
     x,r = (second,192) if rest_first else (192,second)
     c.saveState()
     if down:
@@ -67,9 +68,10 @@ def page(rest_first=False,damage=None, shift=0, scale=1, *, down=False, dy=0, ga
     if boundary:
         from pypdf import Transformation
         overlay.cropbox.lower_left = (174,44)
-        overlay.cropbox.upper_right = (222,114)
+        overlay.cropbox.upper_right = (223,114)
         p.merge_transformed_page(overlay, Transformation().translate(128,0))
-        following = page(rest_first, damage, down=down, overlay_only=True)
+        following = page(rest_first, None if damage in ("stem","flag") else damage,
+                         down=down, overlay_only=True)
         following.cropbox.lower_left = (174,44)
         following.cropbox.upper_right = (232,114)
         p.merge_transformed_page(following, Transformation().translate(192,0))

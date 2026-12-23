@@ -35,7 +35,7 @@ Extract a candidate Core score from a PDF or PNG.
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Windows Python CLI, staff-grid 0.16. PDF and simulated scans. 6 clean and 12 corrected barline cases matched, 24 partial reviews blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#barline-review) |
+| Experimental · Windows Python CLI, staff-grid 0.17. PDF and simulated scans at five final-beat spacings. 30 clean and 60 corrected cases matched. 120 partial reviews and 12 damaged beats blocked. No scanner or DAW. | [Score recognition](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="delete"></a>
 ## Delete a phrase
