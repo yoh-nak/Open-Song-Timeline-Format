@@ -10,6 +10,7 @@ import tempfile
 
 from track_import import require, unique
 from track_session import checksum, open_session, save_session
+from wav_host import uninterrupted
 
 FORMAT = "separation-host-set/1"
 MIX_FORMAT = "separation-host-set/2"
@@ -144,11 +145,12 @@ class TrackSet:
         self._undo.append(change)
         return True
 
-    def add(self, clip_id, folder, start):
+    def add(self, clip_id, folder, start, *, checkpoint=uninterrupted):
         require(isinstance(clip_id, str) and clip_id.strip() and clip_id not in self._pairs,
                 "Empty or duplicate clip ID")
         require(folder.is_dir() and not folder.is_symlink(), "Invalid session directory")
-        pair = open_session(folder)
+        checkpoint()
+        pair = open_session(folder, checkpoint=checkpoint)
         try:
             first, second = pair.tracks
             require(first.rate == self.rate, "Sample rate mismatch")
@@ -211,7 +213,8 @@ class TrackSet:
             stage.rename(destination)
 
     @classmethod
-    def open(cls, folder):
+    def open(cls, folder, *, checkpoint=uninterrupted):
+        checkpoint()
         path = folder / "set.json"
         require(path.is_file() and not path.is_symlink(), "Missing or linked index")
         doc = json.loads(path.read_bytes(), object_pairs_hook=unique)
@@ -226,7 +229,8 @@ class TrackSet:
         try:
             for i, row in enumerate(doc["clips"]):
                 require(isinstance(row, dict) and set(row) == fields, "Invalid clip")
-                item = candidate.add(row["id"], folder / f"pair-{i}", row["start"])
+                item = candidate.add(row["id"], folder / f"pair-{i}", row["start"],
+                                     checkpoint=checkpoint)
                 if custom:
                     controls = row.pop("controls")
                     require(isinstance(controls, dict) and set(controls) == set(item.roles),
@@ -236,6 +240,7 @@ class TrackSet:
                                 "Invalid saved control")
                         candidate._controls[item.clip_id, role] = Control(**values)
                 require(item.record() == row, "Session binding mismatch")
+            checkpoint()
             return candidate
         except BaseException:
             candidate.close()

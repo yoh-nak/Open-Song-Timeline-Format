@@ -38,14 +38,20 @@ def _run(folder, clips, controls, rate, stage, start, frames, progress):
         raise RemixCancelled("Cancelled before opening")
     with progress.lock:
         progress.snapshot = replace(progress.snapshot, phase="preparing")
-    source = TrackSet.open(folder)
+    def checkpoint():
+        if progress.stop.is_set():
+            raise RemixCancelled("Cancelled during input verification")
+
+    source = TrackSet.open(folder, checkpoint=checkpoint)
     try:
         # Open independent file handles. Only positions and controls may differ.
         require(source.rate == rate and len(source.placements) == len(clips), "Changed set")
         for saved, live in zip(source.placements, clips):
+            checkpoint()
             require(replace(saved, start=live.start) == live, "Changed clip binding")
             source.move(live.clip_id, live.start)
         source.edit_controls(controls)
+        checkpoint()
         return render(source, stage, start, frames, progress=progress.report)
     finally:
         source.close()

@@ -22,13 +22,19 @@ def revision(path):
     return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
 
 
-def digest(path, copy=None):
+def uninterrupted():
+    """Default checkpoint for synchronous callers."""
+
+
+def digest(path, copy=None, *, checkpoint=uninterrupted):
     sha = hashlib.sha256()
+    checkpoint()
     with path.open("rb") as src:
         while data := src.read(CHUNK):
             sha.update(data)
             if copy is not None and copy.write(data) != len(data):
                 raise OSError("Short snapshot write")
+            checkpoint()
     return sha.hexdigest()
 
 

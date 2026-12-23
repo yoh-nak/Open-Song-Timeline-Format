@@ -9,7 +9,7 @@ import shutil
 import tempfile
 
 from track_import import Timeline, prepare, require, unique
-from wav_host import digest
+from wav_host import digest, uninterrupted
 
 FORMAT = "separation-host-session/1"
 
@@ -51,7 +51,7 @@ def save_session(timeline, destination):
         staged.rename(destination)
 
 
-def open_session(folder):
+def open_session(folder, *, checkpoint=uninterrupted):
     """Build a separate timeline. The caller swaps it in only after success."""
     def member(name):
         path = folder / name
@@ -65,11 +65,11 @@ def open_session(folder):
     guide = None if index["guide_sha256"] is None else member("guide.json")
     timeline = Timeline(member("source.wav"), index["origin"], guide)
     try:
-        with prepare(timeline.begin(), folder) as pending:
+        with prepare(timeline.begin(), folder, checkpoint=checkpoint) as pending:
             require(checksum(pending.snapshot.manifest) == index["result_sha256"],
                     "Result metadata changed")
             require(pending.guide_hash == index["guide_sha256"], "Guide bytes changed")
-            timeline.commit(pending)
+            timeline.commit(pending, checkpoint=checkpoint)
         return timeline
     except BaseException:
         timeline.close()
