@@ -867,7 +867,7 @@ The two SDKs produce equivalent Lite data and may serialize numbers differently.
 `convertOstfpToLiteResult` and `convert_ostfp_to_lite_result` apply the same outcome contract to a project archive. Pass the archive bytes, archive limits, the dispensable wrapper project ID, output byte and event limits and artifact locations. Without a wrapper ID the strict operation checks that the project identity can be retained. Authorizing Song omissions requires the wrapper ID. Refusal entries carry a member path and JSON pointer. The source identity refers to the entire original archive. [JavaScript example](../examples/sdk/lite-projection/result.mjs) · [Python example](../examples/sdk/lite-projection/result.py)
 
 <a id="import-musicxml"></a>
-## MusicXML interchange (experimental)
+## MusicXML interchange (documented develop profile)
 
 `ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf` creates standalone Core 6.0.0 from an uncompressed UTF-8 score-partwise 4.0 document with 1–8 aligned parts without supplying an existing score. Use the [piano example](../examples/sdk/musicxml-playback/roundtrip.md) to exchange a two-hand phrase with cross-staff display. The existing preview/stage operations for edits to an existing score keep their separate compatibility scope.
 
@@ -879,12 +879,16 @@ Without written lyrics the exporter also accepts the SDK music profile with one 
 
 For [ensemble exchange](../examples/sdk/musicxml-playback/ensemble-input.musicxml), list parts in score-part order with distinct IDs. Use the same meter map, pickup and measure lengths. The first part supplies the tempo. Other parts may repeat the same marking. Export writes it once. For multiple parts the report adds `parts`, counts measures per part and sums voices and imported staves. Generated Core IDs use `p1:`, `p2:` and so on for tracks, clips, notes and notation references. Preserve the grouped order and IDs for re-export. Inconsistent bindings or clocks stop conversion.
 
-On success the JSON report includes the export identity and count fields below, `operation` = `import-musicxml`, `staves`, `regenerated` and `projectionChecked`. The same exit codes and no-overwrite behavior apply. Unsupported notation returns `SDK.UNSUPPORTED_FORMAT` or an authoring diagnostic such as `SDK.INVALID_ARGUMENT`. This experimental command and the bounded writer are on develop only.
+On success the JSON report includes the export identity and count fields below, `operation` = `import-musicxml`, `staves`, `regenerated` and `projectionChecked`. The same exit codes and no-overwrite behavior apply. Unsupported notation returns `SDK.UNSUPPORTED_FORMAT` or an authoring diagnostic such as `SDK.INVALID_ARGUMENT`. This import command and the bounded writer are on develop only.
+
+### Single-score MXL
+
+`ostf-convert export-mxl FILE.ostf OUTPUT.mxl` wraps the checked MusicXML export. `ostf-convert import-musicxml FILE.mxl OUTPUT.ostf` detects ZIP by content. Both keep version 1 reports, with `container` set to `mxl` and `musicXmlSha256` for the inner XML. The source and output digests always identify the actual files. The ZIP and score are each limited to 1 MiB. Use stored or deflated entries, a UTF-8 `META-INF/container.xml` of at most 16 KiB, one local root score and optional `mimetype`. Additional resources, unsafe paths, duplicate entries, bad CRCs and unsupported compression fail with `SDK.UNSUPPORTED_FORMAT`. The CLI writes only new files. See [replay cases](python/tests/test_musicxml_container.py).
 
 <a id="export-pdf"></a>
-## Export a treble melody to PDF (experimental)
+## Export a treble melody to PDF (documented develop profile)
 
-`ostf-convert export-pdf FILE.ostf OUTPUT.pdf` creates a new A4 vector score for printing. Use the development Python package with the optional `pdf` extra. [Score, output and limits](../examples/sdk/score-pdf/README.md#en). The original input remains unchanged.
+`ostf-convert export-pdf FILE.ostf OUTPUT.pdf` checks page count, cross-reference offset and EOF before writing a new A4 vector score for printing and reports `structureChecked: true`. Use the development Python package with the optional `pdf` extra. [Score, output and limits](../examples/sdk/score-pdf/README.md#en). The original input remains unchanged.
 
 Input is at most 1 MiB. Supply an SDK melody in SDK field order, single treble voice A3–C6, 480 PPQ, 1–64 bars, 3/4 or 4/4. A notation-free candidate matching the recognition bridge's single-track 4/4 profile is rebuilt only after comparison with the original Core data. Its spelling, rests and page breaks can change. This does not validate or approve recognition. Chords, tuplets, repeats, sixteenths and unsupported text or layout are refused. Use a local embeddable TrueType font via `OSTF_PDF_FONT` for non-ASCII text (default Windows Meiryo if present).
 

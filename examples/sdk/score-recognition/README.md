@@ -429,3 +429,10 @@ Windows Python in-memory checks on the study only. The tested high pair was E5�
 **Español** · Se verifican el grosor, la continuidad y las dos plicas. Cuatro inclinaciones del ejemplo conservaron los tiempos y las alturas. No se probaron escaneos físicos.
 
 **简体中文** · 检查连桁厚度、连续性及两端符干。示例中四种斜率均保持原音高和起音位置，未测试实体扫描件。 Default 0.2 review leaves a detected pair unread. The historical fixed readers are for their original fixtures only.
+
+## [Core](../../../sdk/score-recognition/bridge.py) · [PDF](../score-pdf/check.py)
+
+- EN · Stable for reviewed fixture results. Replay compares each note ID, pitch and gate before approval. General recognition accuracy and physical scans remain unverified.
+- 日本語 · 安定保証は所定の譜例で確認済みの認識結果からスコア候補を作る範囲です。承認前に音符ID・音高・発音区間を再照合します。一般の楽譜の認識精度や実機スキャンは未検証です。
+- ES · Contrato estable para resultados revisados de los ejemplos. Se verifican identificadores, alturas e intervalos antes de aprobar. Sin pruebas de escáner físico ni de precisión general.
+- 中文 · 稳定范围仅涵盖已复核样例到候选乐谱的转换。批准前核对音符标识、音高和起止时间。未验证实际扫描设备和通用识别精度。

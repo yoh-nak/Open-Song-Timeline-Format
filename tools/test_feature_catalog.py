@@ -55,10 +55,9 @@ class CatalogTests(unittest.TestCase):
             self.assertIn(catalog.anchor("plan" + suffix), plan)
             for key in ("exchange-svp", "exchange-vsqx", "exchange-vpr", "exchange-ustx",
                         "exchange-dawproject", "musicxml-roundtrip", "musicxml", "xml-export",
-                        "recognition", "pdf-export"):
+                        "recognition", "pdf-export", "mxl", "legacy-vocal-files"):
                 self.assertEqual(cells[key].split(" | ")[2],
                                  f"[◇](../../examples/sdk/external-conversion.md#plan{suffix})")
-            self.assertEqual(cells["mxl"].split(" | ")[2], "—")
 
     def test_integration_requires_explicit_target_evidence(self):
         features = json.loads(catalog.MATURITY.read_text("utf8"))
@@ -134,7 +133,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(cells["daw:automation"][0], "proposal")
         self.assertEqual(cells["daw:plugins"][0], "limited")
         self.assertEqual(cells["daw:project"], cells["score-io"])
-        self.assertEqual(cells["mxl"][0], "blocked")
+        self.assertEqual(cells["mxl"][0], cells["xml-export"][0])
 
     def test_feature_maturity(self):
         rows = json.loads(catalog.MATURITY.read_text("utf8"))

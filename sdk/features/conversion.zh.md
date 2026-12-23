@@ -22,7 +22,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验阶段，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| 稳定保证，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验阶段，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 需指定输出语言以避免歌词变化。 | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| 稳定保证，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 需指定输出语言以避免歌词变化。 | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -40,7 +40,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验阶段，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 空轨道名将重新生成。 | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| 稳定保证，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 空轨道名将重新生成。 | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="ustx"></a>
 ## USTX · OpenUtau
@@ -49,7 +49,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验阶段，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| 稳定保证，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
@@ -58,7 +58,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验性 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。 | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| 稳定保证 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。 | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="recognition"></a>
 ## 乐谱识别 · PDF / PNG → OSTF
@@ -67,7 +67,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Experimental · Windows Python CLI，staff-grid 0.18。PDF 和模拟扫描中验证末拍四种音高与左右偏移，24 例正常输入和 72 例修正结果一致。未测试实体扫描仪或 DAW。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#barline-review) |
+| 稳定保证 · Windows x64 · 仅限经复核的 PDF/PNG 样例。重新读取 Core 候选，核对音符标识、音高、起止时间及批准内容。 | [乐谱识别](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="pdf-export"></a>
 ## 乐谱 PDF 导出 · OSTF → PDF
@@ -76,7 +76,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 实验阶段 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| 稳定保证 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · 部分导入
@@ -94,4 +94,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 开发版 CLI 导出提供稳定保证。1 至 8 个对齐的乐部，每个 1 至 2 个声部。保存前核对音符、休止符和歌词。双向转换仍处于实验阶段。Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) |
+| 稳定保证 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) |

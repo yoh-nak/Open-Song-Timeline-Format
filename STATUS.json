@@ -28571,14 +28571,16 @@
   },
   "experimentalNoteExchange": {
     "branch": "develop",
-    "scope": "examples/sdk/note_exchange.py, experimental standalone Core 6.0.0 note exchange, no SDK API",
+    "developEvidence": "Additional checked profile in examples/sdk/check_note_exchange.py, VSQ 3 tracks/24 notes and UST 1 track/8 notes, kana in Shift_JIS. All seven formats passed on Windows x64 CPython 3.12.14.",
+    "scope": "examples/sdk/note_exchange.py, checked standalone Core 6.0.0 note exchange, no SDK API",
     "verification": "Windows x64 CPython 3.12.14. examples/sdk/check_note_exchange.py passed 3 tracks, 24 notes, 96 BPM, 4/4 via SVP, VSQX, VPR and USTX (optional LibreSVIP 2.9.3) and DAWproject 1.0. Project and MetaData passed upstream XSD checks. Eight existing Visit tests passed.",
     "limits": "Trusted inputs only. VSQX language setting needed, VPR names regenerated. No editor, rendering, tuning or audio restore verification.",
     "next": "Compare independently authored projects and editor playback against the note and lyric reports."
   },
   "scorePdfConversion": {
     "branch": "develop",
-    "status": "experimental",
+    "developEvidence": "Six source tests including truncated output refusal. sdk/score-recognition/bridge.py rechecks note identity and gates. Two reviewed PDFs matched, check_final_pitch.py covered 24 clean and 72 corrected cases. Poppler warned about Symbol and ArialUnicode fallback fonts. A4 sample visually checked.",
+    "status": "stable for reviewed examples and documented treble export",
     "implementation": "sdk/python/src/ostf_sdk/_score_pdf.py and convert_cli.py, optional ReportLab 4.4.9. Recognition and export listed separately under conversion.",
     "verification": "Windows x64, CPython 3.12.14, pypdf 6.21.4 and Poppler. Five PDF tests from source and the installed development wheel (1.1.27 metadata), 23 MusicXML regression tests and 11 catalog tests. The installed CLI matched meadow.pdf byte for byte. The study and synthetic scan produced identical seven-note Core candidates. Re-engraved that candidate and inspected A4 output with Latin and Japanese titles.",
     "limitations": "One treble voice. No general PDF round trip, original spelling or layout fidelity, physical scanner, printer, DAW or external endpoint verification.",
@@ -28586,10 +28588,11 @@
   },
   "musicXmlScoreInterchange": {
     "branch": "develop",
-    "scope": "MusicXML interchange experimental, Python CLI export stable for the documented develop profile. Existing score tempo and mapped repeat contracts remain stable.",
+    "developEvidence": "sdk/python/src/ostf_sdk/_musicxml_container.py, 23 source XML tests and 2 MXL tests in sdk/python/tests/test_musicxml_container.py with five scores and six refusals. Windows x64 CPython 3.12.14.",
+    "scope": "MusicXML and single-score MXL interchange stable for the documented subset, Python CLI export stable for the documented develop profile. Existing score tempo and mapped repeat contracts remain stable.",
     "implementation": "sdk/python/src/ostf_sdk/_musicxml_checked.py, convert_cli.py, _musicxml_import.py, _musicxml_parts.py, _musicxml_lyrics.py and _musicxml_export.py. Python CLI, develop only.",
     "verification": "Windows x64 CPython 3.12.14 source and locally installed development wheel (1.1.27 metadata), lxml 6.1.1 and W3C MusicXML 4.0 XSD. All 23 tests in sdk/python/tests/test_musicxml_export.py passed, including eight parts, two written verses, vocal references, tied attacks, plain Core lyric export and refusal of changed bindings. CLI reimport of choir-input.musicxml produced identical Core bytes after an alto half note became tied quarters. Checked splitNoteCount, all five dotted values, malformed dots and dotted-input.musicxml (one 1680-tick note, one lyric, byte-identical Core after reimport). Checked chord-input.musicxml (three pitches, middle lyric, identical Core after reimport), double-dotted dyad and eight-note chord, and refusal of nine pitches or inconsistent gates. examples/sdk/musicxml-playback/check_export_cli.py matched 7 outputs from b68f300b9cc01b561c4f7b26102ebf6fb48e3c73, checking no-overwrite, refusal, I/O and usage. Altered candidate pitch, title, BPM and lyric failed before write. Verified rests-input.musicxml with explicit and dotted rests, identical Core on reimport and separate lower-voice grouping in an SDK-authored score.",
-    "limitations": "1–8 aligned parts, 1–2 voices per part, one text per verse per attack. No lyric extensions, phonetics, repeat reconstruction, MXL or external editor verification. Within-bar tie normalization changes engraving and requires ascending distinct pitches with equal gates (up to eight) and excludes styled dots, rests and tuplets.",
+    "limitations": "1–8 aligned parts, 1–2 voices per part, one text per verse per attack. No lyric extensions, phonetics, repeat reconstruction, multi-resource MXL or external editor verification. Within-bar tie normalization changes engraving and requires ascending distinct pitches with equal gates (up to eight) and excludes styled dots, rests and tuplets.",
     "next": "Check independently authored files with lyric extensions. External device and LLM requests are design only in examples/sdk/external-conversion.md. No endpoint, device or LLM tested."
   },
   "notationVoicesStability": {

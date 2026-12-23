@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Experimental note exchange. Inputs must be trusted. See note-exchange.md."""
+"""Checked note exchange. Inputs must be trusted. See note-exchange.md."""
 
 import argparse
 from fractions import Fraction
@@ -137,8 +137,12 @@ def vocal_file(path, song=None, options=None):
         raise ValueError("singing file exceeds 4 MiB")
     if is_zipfile(path):
         with ZipFile(path) as archive:
+            if len(set(archive.namelist())) != len(archive.namelist()) or any(e.flag_bits & 1 for e in archive.infolist()):
+                raise ValueError("duplicate or encrypted singing archive member")
             if len(archive.infolist()) > 128 or sum(e.file_size for e in archive.infolist()) > 4 * LIMIT:
                 raise ValueError("archive exceeds singing projection limits")
+            if archive.testzip() is not None:
+                raise ValueError("singing archive checksum mismatch")
     project = plugin.load(path, {})
     if (len(project.song_tempo_list) != 1 or project.song_tempo_list[0].position != 0
             or len(project.time_signature_list) != 1 or project.time_signature_list[0].bar_index != 0
@@ -254,7 +258,7 @@ def convert(source, target, options=None):
     if exporting == (target.suffix.lower() == ".ostf"):
         raise ValueError("use exactly one standalone .ostf file")
     suffix = (target if exporting else source).suffix.lower()
-    if suffix not in (".dawproject", ".svp", ".vsqx", ".ustx", ".vpr"):
+    if suffix not in (".dawproject", ".svp", ".vsqx", ".ustx", ".vpr", ".vsq", ".ust"):
         raise ValueError("expected a tested project extension")
     singing = suffix != ".dawproject"
     if options is not None and not isinstance(options, dict):
@@ -268,6 +272,12 @@ def convert(source, target, options=None):
         path = Path(folder) / ("notes" + suffix)
         if exporting:
             song = from_core(data, singing)
+            if suffix == ".ust" and len(song["tracks"]) != 1:
+                raise ValueError("UST requires one voice")
+            if suffix in (".ust", ".vsq"):
+                for track in song["tracks"]:
+                    for note in track["notes"]:
+                        note["lyric"].encode("shift_jis")
             if singing:
                 reopened = vocal_file(path, song, options)
                 output = bounded(path)
@@ -284,10 +294,12 @@ def convert(source, target, options=None):
             reopened = from_core(output, singing)
         if len(output) > LIMIT or identity(song, singing) != identity(reopened, singing):
             raise ValueError("reopened note timing, pitch, lyrics/velocity, tempo or meter changed, or size exceeded")
+        if suffix == ".ust" and len(song["tracks"]) != 1:
+            raise ValueError("UST requires one voice")
         if bounded(source) != data:
             raise ValueError("source changed during conversion")
         write_new_handoff_file(target, output)
-    return dict(status="experimental-projection", format=suffix, sourceSha256=sha256(data).hexdigest(),
+    return dict(reportVersion=1, projectionChecked=True, status="checked-projection", format=suffix, sourceSha256=sha256(data).hexdigest(),
                 outputSha256=sha256(output).hexdigest(), tracks=len(song["tracks"]),
                 notes=sum(len(t["notes"]) for t in song["tracks"]), ppq=PPQ,
                 generatedTrackNames=reopened.get("generated", song.get("generated", [])),

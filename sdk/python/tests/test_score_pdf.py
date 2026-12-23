@@ -42,6 +42,7 @@ class ScorePdf(unittest.TestCase):
         self.dst.unlink()
         report = json.loads(out.getvalue())
         self.assertTrue(pdf.startswith(b"%PDF-") and pdf.rstrip().endswith(b"%%EOF"))
+        self.assertTrue(report["structureChecked"])
         self.assertEqual(report["operation"], "export-pdf")
         self.assertEqual(report["sourceSha256"], sha256(source).hexdigest())
         self.assertEqual(report["outputSha256"], sha256(pdf).hexdigest())
@@ -59,6 +60,11 @@ class ScorePdf(unittest.TestCase):
     def test_optional_dependency(self):
         with patch.dict("sys.modules", {"reportlab.pdfgen.canvas": None}):
             self.convert(melody(1, []), "optional pdf extra")
+
+    @unittest.skipUnless(find_spec("reportlab"), "optional pdf extra")
+    def test_incomplete_document(self):
+        with patch("reportlab.pdfgen.canvas.Canvas.save", return_value=None):
+            self.convert(melody(1, []), "Incomplete PDF")
 
     @unittest.skipUnless(find_spec("reportlab"), "optional pdf extra")
     def test_pages_and_ties(self):

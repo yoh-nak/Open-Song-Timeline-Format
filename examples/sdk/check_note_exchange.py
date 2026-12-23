@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from note_exchange import convert, from_core, identity, read_daw
+from note_exchange import convert, from_core, identity, read_daw, to_core
 
 SCORE = Path(__file__).parent / "singing" / "voices.ostf"
 
@@ -30,15 +30,38 @@ def replay(ext, options):
         folder = Path(directory)
         destination = folder / ("song." + ext)
         restored = folder / "restored.ostf"
-        report = convert(SCORE, destination, options)
+        original = SCORE
+        if ext in ("ust", "vsq"):
+            voice = from_core(data, True)
+            if ext == "ust":
+                refused(lambda: convert(original, destination), "one voice")
+                assert not destination.exists()
+                voice["tracks"] = voice["tracks"][:1]
+            incompatible = folder / "mixed.ostf"
+            incompatible.write_bytes(to_core(voice, True))
+            refused(lambda: convert(incompatible, destination), "shift_jis")
+            assert not destination.exists()
+            # A separate kana fixture. The converter must never substitute lyrics.
+            for track in voice["tracks"]:
+                for note, syllable in zip(track["notes"], "あいうえおかきく", strict=True):
+                    note["lyric"] = syllable
+            data = to_core(voice, True)
+            original = folder / "solo.ostf"
+            original.write_bytes(data)
+        report = convert(original, destination, options)
         back = convert(destination, restored)
         assert back["sourceSha256"] == report["outputSha256"]
-        assert back["notes"] == report["notes"] == 24 and back["tracks"] == 3
+        assert back["notes"] == report["notes"] == (8 if ext == "ust" else 24)
+        assert back["tracks"] == (1 if ext == "ust" else 3)
+        assert back["projectionChecked"] and report["projectionChecked"]
+        assert back["reportVersion"] == report["reportVersion"] == 1
         source = from_core(data, singing)
         result = from_core(restored.read_bytes(), singing)
         assert identity(result, singing) == identity(source, singing)
-        assert SCORE.read_bytes() == data
+        assert original.read_bytes() == data
         assert result["durationTicks"] == source["durationTicks"] == 3840
+        refused(lambda: convert(original, destination, options), "exists")
+        assert original.read_bytes() == data
         if not singing:
             assert result["title"] == source["title"]
             before = restored.read_bytes()
@@ -62,7 +85,7 @@ def replay(ext, options):
                     archive.writestr("project.xml", xml.replace(old, new, 1))
                     archive.writestr("metadata.xml", meta)
                 refused(lambda: read_daw(output.getvalue()), message)
-        print(f"PASS {ext}: 3 tracks, 24 notes, 96 BPM, 4/4, generated names {back['generatedTrackNames']}")
+        print(f"PASS {ext}: {back['tracks']} tracks, {back['notes']} notes, 96 BPM, 4/4, generated names {back['generatedTrackNames']}")
 
 
 if __name__ == "__main__":

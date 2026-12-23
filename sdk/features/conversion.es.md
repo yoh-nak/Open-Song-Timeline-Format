@@ -22,7 +22,7 @@ Intercambia tono, tiempos y letra entre Synthesizer V y Core. Una sílaba por no
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Contrato estable · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. Indica el idioma de salida para conservar la letra. | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Contrato estable · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. Indica el idioma de salida para conservar la letra. | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -40,7 +40,7 @@ Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. Se regeneran nombres vacíos. | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Contrato estable · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. Se regeneran nombres vacíos. | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="ustx"></a>
 ## USTX · OpenUtau
@@ -49,7 +49,7 @@ Intercambia tono, tiempos y letra entre OpenUtau y Core. Una sílaba por nota y 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Contrato estable · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
@@ -58,7 +58,7 @@ Intercambia notas y velocidad entre Core y un proyecto de DAW.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| CLI Python experimental. 4/4 y tempo fijos, un clip completo por pista, canal 0. Se verificaron 24 notas y ambos esquemas XML. Sin letras, audio, rutas, dispositivos ni automatización. | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Contrato estable de CLI Python. 4/4 y tempo fijos, un clip completo por pista, canal 0. Se verificaron 24 notas y ambos esquemas XML. Sin letras, audio, rutas, dispositivos ni automatización. | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
 
 <a id="recognition"></a>
 ## Reconocimiento · PDF / PNG → OSTF
@@ -67,7 +67,7 @@ Extrae una partitura Core candidata de un PDF o PNG.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · Python en Windows, staff-grid 0.18. PDF y escaneos simulados con cuatro alturas y dos desplazamientos en el último pulso. Coincidieron 24 casos limpios y 72 corregidos. Sin escáner físico ni DAW. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#barline-review) |
+| Contrato estable · Windows x64 · Solo casos PDF/PNG revisados. Se cotejan identificadores, alturas y tiempos al releer el candidato Core antes de aceptar la aprobación. | [Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#barline-review) |
 
 <a id="pdf-export"></a>
 ## Exportar partitura · OSTF → PDF
@@ -76,7 +76,7 @@ Crea una partitura vectorial A4 de una melodía Core o de un candidato revisado.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Experimental · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares. | [Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| Contrato estable · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares. | [Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · importación
@@ -94,4 +94,4 @@ Crea una partitura Core desde MusicXML o intercambia varias partes con letra.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Exportación estable en desarrollo, 1–8 partes. Comprueba notas, voces y letra al guardar. Ida y vuelta experimental. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) |
+| Contrato estable · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) |

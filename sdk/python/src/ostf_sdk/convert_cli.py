@@ -17,14 +17,15 @@ from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidat
                validate_baseline_audio_render_projections, verify_candidate_audio_render_migration)
 from ._musicxml_checked import checked_export
 from ._score_pdf import export_pdf
-from ._musicxml_import import _import_musicxml
+from ._musicxml_container import import_score, export_mxl
 from ._cli_input import _LIMITS, _read_bounded
 from ._lite import LiteCollapseError, LiteConversionLocations, convert_ostfp_to_lite
 from ._json import parse_json
 
 
 _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
-          "       ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf\n"
+          "       ostf-convert import-musicxml FILE.musicxml|FILE.mxl OUTPUT.ostf\n"
+          "       ostf-convert export-mxl FILE.ostf OUTPUT.mxl\n"
           "       ostf-convert export-pdf FILE.ostf OUTPUT.pdf\n"
           "       ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml\n"
           "       ostf-convert collapse-package-lite FILE.ostfp OUTPUT.ostfl [--wrapper-project-id ID]\n"
@@ -219,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     required = 2 if plan_only else 3
     options = _read_migration_options(args[required:]) if (plan_only or migrate) and len(args) >= required else None
     migration_command = options is not None
-    score_converters = {"import-musicxml": _import_musicxml, "export-musicxml": checked_export,
+    score_converters = {"import-musicxml": import_score, "export-mxl": export_mxl, "export-musicxml": checked_export,
                         "export-pdf": export_pdf}
     score_file = operation in score_converters and len(args) == 3
     if (not score_file and not collapse_package and not extract_review and not restore and not restore_candidate and not restore_snapshot and not verify_renders and not verify_candidate

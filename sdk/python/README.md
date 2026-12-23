@@ -32,9 +32,9 @@ profile = json.loads(describe_capabilities())
 print(SDK_VERSION, [offer["id"] for offer in profile["offers"]])
 ```
 
-With the optional `pdf` extra, run `ostf-convert export-pdf melody.ostf melody.pdf` to print a [single treble melody](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/score-pdf/README.md#en). Experimental development CLI only.
+With the optional `pdf` extra, run `ostf-convert export-pdf melody.ostf melody.pdf` to print a [single treble melody](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/score-pdf/README.md#en). Stable for the documented develop profile.
 
-Try `ostf-convert import-musicxml score.musicxml new.ostf` to create a standalone Core score. The [stable develop export contract](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/export.md#en) covers `ostf-convert export-musicxml melody.ostf melody.musicxml` for 1–8 aligned SDK parts. The CLI reopens and compares the candidate before writing a new file. Import and general interchange remain experimental. [Example and limits](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/roundtrip.md)
+Try `ostf-convert import-musicxml score.musicxml new.ostf` to create a standalone Core score. The [stable develop export contract](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/export.md#en) covers `ostf-convert export-musicxml melody.ostf melody.musicxml` for 1–8 aligned SDK parts. The CLI reopens and compares the candidate before writing a new file. Use `ostf-convert export-mxl melody.ostf melody.mxl` for a single compressed score. The same import command accepts MXL within the documented profile. [Example and limits](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/roundtrip.md)
 
 Use `ostf-validate --auto-core song.ostf` to validate a standalone score. The JSON report identifies the executed checks. The SDK also provides `ostf-convert` and `ostf-lite`. Each operation has its own supported inputs, budgets and diagnostics. [API reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/sdk/API_REFERENCE.md) · [Examples](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop/examples/sdk)
 

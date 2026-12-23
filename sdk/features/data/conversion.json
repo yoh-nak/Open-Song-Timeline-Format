@@ -3,25 +3,25 @@
     "en": {
       "name": "SVP · Synthesizer V",
       "purpose": "Exchange pitch, timing and lyrics between Core and Synthesizer V. Use one syllable per note and one melody per track.",
-      "status": "Experimental · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested.",
+      "status": "Stable contract · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested.",
       "links": "[Core ↔ SVP](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "ja": {
       "name": "SVP · Synthesizer V",
       "purpose": "Synthesizer VとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。",
-      "status": "実験段階・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。",
+      "status": "安定保証・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。",
       "links": "[Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "es": {
       "name": "SVP · Synthesizer V",
       "purpose": "Intercambia tono, tiempos y letra entre Synthesizer V y Core. Una sílaba por nota y una melodía por pista.",
-      "status": "Experimental · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor.",
+      "status": "Contrato estable · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor.",
       "links": "[Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "zh": {
       "name": "SVP · Synthesizer V",
       "purpose": "在 Synthesizer V 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。",
-      "status": "实验阶段，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。",
+      "status": "稳定保证，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。",
       "links": "[Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     }
   },
@@ -29,25 +29,25 @@
     "en": {
       "name": "VSQX · VOCALOID",
       "purpose": "Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable per note and one melody per track.",
-      "status": "Experimental · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. Specify the output language to prevent lyric changes.",
+      "status": "Stable contract · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. Specify the output language to prevent lyric changes.",
       "links": "[Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "ja": {
       "name": "VSQX · VOCALOID",
       "purpose": "VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。",
-      "status": "実験段階・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 歌詞の変化を防ぐため出力言語の指定が必要です。",
+      "status": "安定保証・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 歌詞の変化を防ぐため出力言語の指定が必要です。",
       "links": "[Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "es": {
       "name": "VSQX · VOCALOID",
       "purpose": "Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y una melodía por pista.",
-      "status": "Experimental · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. Indica el idioma de salida para conservar la letra.",
+      "status": "Contrato estable · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. Indica el idioma de salida para conservar la letra.",
       "links": "[Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "zh": {
       "name": "VSQX · VOCALOID",
       "purpose": "在 VOCALOID 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。",
-      "status": "实验阶段，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 需指定输出语言以避免歌词变化。",
+      "status": "稳定保证，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 需指定输出语言以避免歌词变化。",
       "links": "[Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     }
   },
@@ -55,25 +55,25 @@
     "en": {
       "name": "VPR · VOCALOID",
       "purpose": "Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable per note and one melody per track.",
-      "status": "Experimental · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. Blank track names are regenerated.",
+      "status": "Stable contract · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. Blank track names are regenerated.",
       "links": "[Core ↔ VPR](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "ja": {
       "name": "VPR · VOCALOID",
       "purpose": "VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。",
-      "status": "実験段階・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 空のトラック名は再生成します。",
+      "status": "安定保証・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 空のトラック名は再生成します。",
       "links": "[Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "es": {
       "name": "VPR · VOCALOID",
       "purpose": "Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y una melodía por pista.",
-      "status": "Experimental · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. Se regeneran nombres vacíos.",
+      "status": "Contrato estable · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. Se regeneran nombres vacíos.",
       "links": "[Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "zh": {
       "name": "VPR · VOCALOID",
       "purpose": "在 VOCALOID 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。",
-      "status": "实验阶段，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 空轨道名将重新生成。",
+      "status": "稳定保证，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 空轨道名将重新生成。",
       "links": "[Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     }
   },
@@ -81,25 +81,25 @@
     "en": {
       "name": "USTX · OpenUtau",
       "purpose": "Exchange pitch, timing and lyrics between Core and OpenUtau. Use one syllable per note and one melody per track.",
-      "status": "Experimental · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested.",
+      "status": "Stable contract · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested.",
       "links": "[Core ↔ USTX](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "ja": {
       "name": "USTX · OpenUtau",
       "purpose": "OpenUtauとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。",
-      "status": "実験段階・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。",
+      "status": "安定保証・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。",
       "links": "[Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "es": {
       "name": "USTX · OpenUtau",
       "purpose": "Intercambia tono, tiempos y letra entre OpenUtau y Core. Una sílaba por nota y una melodía por pista.",
-      "status": "Experimental · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor.",
+      "status": "Contrato estable · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor.",
       "links": "[Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "zh": {
       "name": "USTX · OpenUtau",
       "purpose": "在 OpenUtau 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。",
-      "status": "实验阶段，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。",
+      "status": "稳定保证，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。",
       "links": "[Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     }
   },
@@ -107,25 +107,25 @@
     "en": {
       "name": "DAWproject 1.0",
       "purpose": "Exchange notes and velocity between Core and a DAW project.",
-      "status": "Experimental Python CLI. Fixed 4/4 and tempo, one full-length clip per track, channel 0. Verified 24 notes and both XML schemas. No lyrics, audio, routing, devices or automation.",
+      "status": "Stable contract Python CLI. Fixed 4/4 and tempo, one full-length clip per track, channel 0. Verified 24 notes and both XML schemas. No lyrics, audio, routing, devices or automation.",
       "links": "[Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "ja": {
       "name": "DAWproject 1.0",
       "purpose": "CoreとDAWプロジェクトの間で音符とベロシティを交換します。",
-      "status": "実験段階のPython CLI。固定4/4・一定テンポ・トラックごとに全長1クリップ、チャンネル0。24音の往復と両XMLのXSD適合を確認。歌詞、音声、経路、機器、自動制御は移しません。",
+      "status": "安定保証・Python CLI。固定4/4・一定テンポ・トラックごとに全長1クリップ、チャンネル0。24音の往復と両XMLのXSD適合を確認。歌詞、音声、経路、機器、自動制御は移しません。",
       "links": "[Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "es": {
       "name": "DAWproject 1.0",
       "purpose": "Intercambia notas y velocidad entre Core y un proyecto de DAW.",
-      "status": "CLI Python experimental. 4/4 y tempo fijos, un clip completo por pista, canal 0. Se verificaron 24 notas y ambos esquemas XML. Sin letras, audio, rutas, dispositivos ni automatización.",
+      "status": "Contrato estable de CLI Python. 4/4 y tempo fijos, un clip completo por pista, canal 0. Se verificaron 24 notas y ambos esquemas XML. Sin letras, audio, rutas, dispositivos ni automatización.",
       "links": "[Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     },
     "zh": {
       "name": "DAWproject 1.0",
       "purpose": "在 Core 与 DAW 工程之间交换音符及力度。",
-      "status": "实验性 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。",
+      "status": "稳定保证 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。",
       "links": "[Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py)"
     }
   },
@@ -133,25 +133,25 @@
     "en": {
       "name": "Score recognition · PDF / PNG → OSTF",
       "purpose": "Extract a candidate Core score from a PDF or PNG.",
-      "status": "Experimental · Windows Python CLI, staff-grid 0.18. PDF and simulated scans, four final-beat pitches and two offsets. 24 clean and 72 corrected inputs matched. No scanner or DAW.",
+      "status": "Stable contract · Windows x64 · Reviewed PDF/PNG fixtures only. Reopens the Core candidate to check note IDs, pitches and timing before accepting approval.",
       "links": "[Score recognition](../../examples/sdk/score-recognition/README.md#barline-review)"
     },
     "ja": {
       "name": "楽譜認識 · PDF / PNG → OSTF",
       "purpose": "PDFやPNGの楽譜からCoreスコアの候補を作ります。",
-      "status": "Experimental · Windows Python CLI、staff-grid 0.18。電子PDFと模擬スキャンで小節末の4音高と左右の位置ずれを検証。正常24件と訂正後72件が一致。実機・DAW未検証。",
+      "status": "安定保証 · Windows x64 · 指定のPDF・PNGの確認済み認識結果からスコア候補を生成。音符ID・音高・発音区間を再読込で照合し、承認内容の一致を確認。",
       "links": "[楽譜認識](../../examples/sdk/score-recognition/README.md#barline-review)"
     },
     "es": {
       "name": "Reconocimiento · PDF / PNG → OSTF",
       "purpose": "Extrae una partitura Core candidata de un PDF o PNG.",
-      "status": "Experimental · Python en Windows, staff-grid 0.18. PDF y escaneos simulados con cuatro alturas y dos desplazamientos en el último pulso. Coincidieron 24 casos limpios y 72 corregidos. Sin escáner físico ni DAW.",
+      "status": "Contrato estable · Windows x64 · Solo casos PDF/PNG revisados. Se cotejan identificadores, alturas y tiempos al releer el candidato Core antes de aceptar la aprobación.",
       "links": "[Reconocimiento de partituras](../../examples/sdk/score-recognition/README.md#barline-review)"
     },
     "zh": {
       "name": "乐谱识别 · PDF / PNG → OSTF",
       "purpose": "从 PDF 或 PNG 乐谱提取候选 Core 乐曲。",
-      "status": "Experimental · Windows Python CLI，staff-grid 0.18。PDF 和模拟扫描中验证末拍四种音高与左右偏移，24 例正常输入和 72 例修正结果一致。未测试实体扫描仪或 DAW。",
+      "status": "稳定保证 · Windows x64 · 仅限经复核的 PDF/PNG 样例。重新读取 Core 候选，核对音符标识、音高、起止时间及批准内容。",
       "links": "[乐谱识别](../../examples/sdk/score-recognition/README.md#barline-review)"
     }
   },
@@ -159,25 +159,25 @@
     "en": {
       "name": "Score PDF export · OSTF → PDF",
       "purpose": "Create an A4 vector score from a Core melody or reviewed recognition candidate.",
-      "status": "Experimental · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets.",
+      "status": "Stable contract · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets.",
       "links": "[Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
     },
     "ja": {
       "name": "楽譜PDF書出 · OSTF → PDF",
       "purpose": "Coreのメロディーや認識後に確認したスコア候補をA4のベクター楽譜にします。",
-      "status": "実験段階 · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。",
+      "status": "安定保証 · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。",
       "links": "[ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
     },
     "es": {
       "name": "Exportar partitura · OSTF → PDF",
       "purpose": "Crea una partitura vectorial A4 de una melodía Core o de un candidato revisado.",
-      "status": "Experimental · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares.",
+      "status": "Contrato estable · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares.",
       "links": "[Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
     },
     "zh": {
       "name": "乐谱 PDF 导出 · OSTF → PDF",
       "purpose": "从 Core 旋律或复核后的识别候选乐曲生成 A4 矢量乐谱。",
-      "status": "实验阶段 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。",
+      "status": "稳定保证 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。",
       "links": "[指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
     }
   },
@@ -211,25 +211,25 @@
     "en": {
       "name": "MusicXML interchange",
       "purpose": "Create a new Core score from MusicXML or exchange a multipart score with lyrics.",
-      "status": "Stable develop export, 1–8 aligned parts. Checks notes, voices and lyrics before saving. Experimental round trip. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "Stable contract · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses.",
       "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en)"
     },
     "ja": {
       "name": "MusicXML相互変換",
       "purpose": "MusicXMLから新規Coreスコアを作成し、歌詞を含む合奏譜を往復します。",
-      "status": "開発版CLIの書出は安定保証。1〜8パート、各1〜2声。保存前に音符・休符・歌詞を再照合。相互変換は実験段階です。Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "安定保証 · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。",
       "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja)"
     },
     "es": {
       "name": "Intercambio MusicXML",
       "purpose": "Crea una partitura Core desde MusicXML o intercambia varias partes con letra.",
-      "status": "Exportación estable en desarrollo, 1–8 partes. Comprueba notas, voces y letra al guardar. Ida y vuelta experimental. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "Contrato estable · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas.",
       "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es)"
     },
     "zh": {
       "name": "MusicXML 双向转换",
       "purpose": "从 MusicXML 创建 Core 乐谱，往返交换含歌词的多声部乐谱。",
-      "status": "开发版 CLI 导出提供稳定保证。1 至 8 个对齐的乐部，每个 1 至 2 个声部。保存前核对音符、休止符和歌词。双向转换仍处于实验阶段。Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD",
+      "status": "稳定保证 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。",
       "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh)"
     }
   }
