@@ -1942,6 +1942,17 @@
     "limits": "Reference modules only. No third-party DAW or arbitrary plug-in coverage. Unrelated pitch pages differ from the catalog generator.",
     "next": "Exercise dynamic removal and rebinding while the other instance remains active. Reproduce with examples/sdk/tools-editing/README.md#clap-pair."
   },
+  "scaleAdditions": {
+    "branch": "develop",
+    "verifiedCommit": "da64ed9da8685e7c1766e7fc65b9cd09a0a506b3",
+    "scope": "SDK 1.x scaleAdditions, edit-scale revision 1 harmony-range. sdk/python/src/ostf_sdk/_tool_scale.py and sdk/typescript/src/tool-scale.ts. Supported Core and score-only OSTFP. Existing package root signatures retained.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.19.0 local SDK 1.1.27 development wheel and npm package. tools/check_selected_velocity.py --no-build-isolation --operation scale passed 286 Core cases per SDK and 20 paired host scenarios. The installed-package step passed on Windows Server 2022 and Ubuntu 24.04 (Python 3.12 and Node 22.13.1). Reference editing-profile.vst3 SHA-256 9f09aa7f19d298fd642ce1cd6d1f8207c80f28034befb465932ef1b869964ed6 via examples/sdk/tools-editing/check.py --vst3 passed 30 pairs including 10 scale pairs. Existing Python 13, Node 15 and catalog 10 tests passed. 48 pages matched.",
+    "limits": "Additions only. No release change, external DAW certification, scale replacement, deletion or key-change support implied. Writers conservatively reserve Score id fields outside extensions.",
+    "checks": [
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51268778704"
+    ],
+    "next": "Run the same contract against the next SDK candidate and review installed-package matrix evidence."
+  },
   "selectedNoteSplit": {
     "branch": "develop",
     "verifiedCommit": "7fdf0439c5a9ca1a84865c26e332fe523a0a77eb",

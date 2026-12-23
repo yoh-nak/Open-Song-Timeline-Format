@@ -1099,6 +1099,8 @@ The existing comparison diagram applies because the transaction flow is unchange
 - Español　Se leen los acordes y escalas que cruzan la selección en el orden guardado. Se añade la menor desde el tick 480 hasta el 960, sin incluirlo. Se admite el contacto entre extremos. Un solapamiento o un ID ocupado rechaza el lote.
 - 简体中文　按保存顺序读取与选区相交的和弦和音阶。示例在第 480 至 960 刻度之间添加 A 自然小调，不含终点。区间可以相邻。若有重叠或标识已占用，拒绝整批添加。
 
+The [installed SDK checks](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51268778704) passed on Windows Server 2022 and Ubuntu 24.04 with Python 3.12 and Node 22.13.1. Windows x64 also passed the separate VST3 reference comparison.
+
 Run the [Python consumer](check_scale_contract.py) and [Node consumer](scale-contract.mjs)
 against freshly packaged SDKs.
 
