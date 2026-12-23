@@ -1,4 +1,5 @@
 # SDK coverage plan / SDK対応範囲計画
+2026-12-23 - bb0e21a01 - [Batch pitch revision](../tools/audio_editing.md#batch-span) - Windows x64 Python and Node preview, four two-span vocal edits, eight matches to independent spans. No DAW or listening evidence.
 2026-12-22 · 978ca487e · [OSTFP for host-selected IPA voices](../examples/sdk/offline-singing/voice-archive.md#en) Windows x64, two voices, verified stored and resynthesized C# PCM. No DAW or real-time test.
 
 2026-12-22 - a9ae98516 - [Relative pitch revision](../tools/audio_editing.md#relative-span) - Windows x64 Python and Node preview, 8 vocal shifts and 8 exact inverse WAVs. No DAW or listening evidence.

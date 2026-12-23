@@ -1,4 +1,11 @@
 {
+  "pitchBatchSpans": {
+    "branch": "develop",
+    "verifiedSource": "bb0e21a0173ffaf1299ca0b0fe7a6d0bf4ae7160",
+    "scope": "tools/pitch_revise_batch.py, tools/pitch_revise_span.py and tools/test_pitch_revise_span.py. Offline reference only. No SDK or release change.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3. Four two-span VocalSet edits matched, eight spans matched single edits. Synthetic order and rejection checks. No DAW or listening evidence.",
+    "next": "python -B tools/test_pitch_revise_span.py takes --node node then audition the f2 batch and test naturally separated phrases."
+  },
   "onsetToneControls": {
     "branch": "develop",
     "verifiedSource": "059e75384d3293dcf766dadc75131aa3c75e913a",
