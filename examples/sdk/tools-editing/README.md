@@ -180,6 +180,49 @@ The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OST
 
 The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.
 
+<a id="effect-roots"></a>
+### Find VST3 and CLAP in selected folders
+
+After installing a missing effect, scan the host's absolute, trusted local roots
+on the control thread. `scan_effect_roots(roots)` returns an `EffectScan` without
+executing any modules. The host decides which exact candidates it trusts.
+Pass a mapping from approved records to zero-argument worker factories.
+Only the [inventory](#effect-discovery) step starts workers.
+
+```python
+from effect_roots import scan_effect_roots
+
+scan = scan_effect_roots(installation_roots)
+if scan.issues:
+    raise ValueError(scan.issues)
+approved = {item: factory_for(item.path) for item in scan.candidates if host_approves(item)}
+inventory = scan.inventory(approved)
+result = host.recover("lead", inventory, expected_revision=reviewed_revision)
+```
+
+| Stage | Host observation |
+| --- | --- |
+| Scan | One candidate per path, including overlapping roots. A bundle is one candidate. |
+| Approve | Each record binds path, format and a SHA-256 digest of length-prefixed relative file names, sizes and contents. |
+| Probe and load | Recheck before each worker starts. A changed file requires a new scan and approval. |
+| Recover | Match the live format and product ID. Renew grants after success. |
+
+The scan rejects links and Windows reparse points. Incomplete scans cannot create
+an inventory. Limits are 64 roots, 16,384 directory entries, 16 directory levels
+including each root, and per candidate 4,096 descendants, depth 24 and 512 MiB.
+Use stable local directories. Digest checks cannot prevent a concurrent change
+between verification and loading. The host remains responsible for code trust,
+signing checks, permissions and worker isolation.
+
+- 日本語　指定フォルダーを探索して候補を列挙します。ホストが許可した候補だけを読み込み、内容が変わっていたら再探索と再許可を求めます。
+- Español　Se enumeran las carpetas indicadas. Solo se cargan candidatos autorizados. Si cambia el contenido, vuelva a buscar y autorizar.
+- 简体中文　只扫描指定目录并加载宿主授权的候选项。内容变更后须重新扫描和授权。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_effect_roots.py "$VST3_PROBE" "$VST3_MODULE" "$CLAP_PROBE" "$CLAP_MODULE"
+```
+
 <a id="effect-discovery"></a>
 ### Find saved effects in the host inventory
 

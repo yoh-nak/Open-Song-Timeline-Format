@@ -307,6 +307,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 2026-12-21 · 1a9c423fc · [Native pitch edge study](../tools/pitch_edge_study.md#edge-native) · Windows x64, the same 12 saved vocal edits matched Python via Node alone, the installed rc.8 C ABI client plus C99 edges, and C++17 plus C99 edges. No SDK surface or renderer change. 境界処理はSDK外の比較試験で、実DAWと聴感は未確認。
 
+[Effect folder discovery](../examples/sdk/tools-editing/README.md#effect-roots) · Windows x64 private roots. Both native reference formats survived removal, changed-file rejection and rediscovery with exact state, PCM and OSTFP bytes. Synthetic bundle contents were checked separately. No system-wide scanning, signing or external DAW evidence.
+
 [Saved effect discovery](../examples/sdk/tools-editing/README.md#effect-discovery) · Windows x64 mixed VST3 and CLAP workers verified missing, duplicate and changed candidates, fresh grants, sibling Undo and restart PCM. Host-authorized factories only. [macOS 15 replacement and recovery evidence](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51041607490/job/157590904846) covers the earlier explicit worker path.
 
 [Unavailable effects](../examples/sdk/tools-editing/README.md#missing-effects) · Windows x64 and macOS 15 VST3 and CLAP reference workers retained each of the three onUnavailable preferences. Sibling edits and Undo, restart with both workers absent, identity rejection and staged recovery verified. The host reports unavailable DSP and does not synthesize fallback sound.
