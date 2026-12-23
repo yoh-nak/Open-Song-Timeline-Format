@@ -51,11 +51,11 @@
   },
   "keysAudioQuality": {
     "branch": "codex/keys-audio-quality",
-    "baseline": "165d58b7923ad2566cdaf6e30dc73c0a471f26fb",
+    "baseline": "1f8aba93c6b13a3616fcc150aa10e8951015c5d0",
     "source": "sdk/instrument-dsp/keys.hpp",
-    "evidence": "tools/audio_quality/JUMP.md",
-    "verified": "Windows x64 MSVC 2022 default and fast sine. 400 jumps per build, 25.98-53.73 dB filtered peak reduction, 30 unchanged motion probes and tests.cpp. Local timings only. No listening, DAW or release claim.",
-    "next": "Measure simultaneous returns and interrupted ramps using tools/audio_quality/keys_jump.cpp"
+    "evidence": "tools/audio_quality/LOAD.md",
+    "verified": "Windows x64 MSVC 2022 default and fast sine. 550 offline cases per build matched baseline PCM, tests.cpp passed. Local 16-voice elapsed times only. No listening, DAW or release claim.",
+    "next": "Repeat python timing.py normal fast on a quiet host and measure sustained mixed registers."
   },
   "stagedMultiBarInfill": {
     "branch": "develop",
