@@ -1,0 +1,109 @@
+"""One offline export worker. Only the owning editor thread may publish a result."""
+# SPDX-License-Identifier: MIT
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, replace
+import os
+from pathlib import Path
+import tempfile
+from threading import Event, current_thread
+
+from remix import render, RemixCancelled
+from track_set import TrackSet, check_range, require
+
+
+def _run(folder, clips, controls, rate, stage, start, frames, stop):
+    if stop.is_set():
+        raise RemixCancelled("Cancelled before opening")
+    source = TrackSet.open(folder)
+    try:
+        # Open independent file handles. Only positions and controls may differ.
+        require(source.rate == rate and len(source.placements) == len(clips), "Changed set")
+        for saved, live in zip(source.placements, clips):
+            require(replace(saved, start=live.start) == live, "Changed clip binding")
+            source.move(live.clip_id, live.start)
+        source.edit_controls(controls)
+        return render(source, stage, start, frames, progress=lambda done, total: stop.is_set())
+    finally:
+        source.close()
+
+
+@dataclass(frozen=True, eq=False)
+class Job:
+    destination: Path
+
+
+class MixQueue:
+    """Serialize submit/cancel/finish/close on the creating thread."""
+
+    def __init__(self, timeline, folder):
+        self._owner = current_thread()
+        self._timeline = timeline
+        self._folder = Path(folder).resolve()
+        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="remix")
+        self._jobs = {}
+
+    def _check(self):
+        require(current_thread() is self._owner and self._pool is not None,
+                "Wrong thread or closed queue")
+
+    def submit(self, destination, start, frames):
+        self._check()
+        check_range(start, frames)
+        require(len(self._jobs) < 8, "Finish pending jobs first")
+        path = Path(destination)
+        path = path.parent.resolve() / path.name
+        if os.path.lexists(path):
+            raise FileExistsError(path)
+        require(all(j.destination != path for j in self._jobs), "Destination already pending")
+        host = self._timeline
+        clips = host.placements
+        require(clips, "Empty set")
+        controls = {(c.clip_id, role): vars(host.control(c.clip_id, role)).copy()
+                    for c in clips for role in c.roles}
+        temp = tempfile.TemporaryDirectory(dir=path.parent, prefix=".mix-job-")
+        stop = Event()
+        try:
+            future = self._pool.submit(_run, self._folder, clips, controls, host.rate,
+                                       Path(temp.name)/"pending.wav", start, frames, stop)
+        except BaseException:
+            temp.cleanup()
+            raise
+        job = Job(path)
+        self._jobs[job] = (host.revision, temp, stop, future)
+        return job
+
+    def cancel(self, job):
+        self._check()
+        _, _, stop, future = self._jobs[job]
+        stop.set()
+        future.cancel()
+
+    def finish(self, job):
+        """Poll on the editor thread. Consume a completed job exactly once."""
+        self._check()
+        revision, temp, stop, future = self._jobs[job]
+        if not future.done():
+            return "pending"
+        del self._jobs[job]
+        try:
+            if stop.is_set():
+                return "cancelled"
+            future.result()
+            if self._timeline.revision != revision:
+                return "stale"
+            os.link(Path(temp.name)/"pending.wav", job.destination)
+            return "published"
+        finally:
+            temp.cleanup()
+
+    def close(self):
+        if self._pool is None:
+            return
+        self._check()
+        for job in self._jobs:
+            self.cancel(job)
+        self._pool.shutdown(wait=True)
+        self._pool = None
+        while self._jobs:
+            _, (_, temp, _, _) = self._jobs.popitem()
+            temp.cleanup()

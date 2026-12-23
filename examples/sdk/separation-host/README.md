@@ -698,3 +698,70 @@ detecta el marcador. Gestione una ruta de marcador distinta por trabajo.
 即使在最后一次通知时返回真也会触发 RemixCancelled。回调异常向上传递。回调内请勿编辑或关闭集合。
 正常返回后才算导出成功。命令行向标准错误输出进度，检测到标记文件时以 130 退出。
 调用方应为每个任务管理独立的标记文件路径。
+
+<a id="queue"></a>
+## separation-host/11 · Background export / 非同期出力 / Exportación en segundo plano / 后台导出
+
+[mix_queue.py](mix_queue.py) · [check_mix_queue.py](check_mix_queue.py) · [Saved set](#set)
+
+`MixQueue(timeline, folder)` · `submit(destination, start, frames) -> Job` ·
+`cancel(job) -> None` · `finish(job) -> str` · `close() -> None` · `TrackSet.revision -> int`
+
+```python
+from pathlib import Path
+import time
+from mix_queue import MixQueue
+from track_set import TrackSet
+
+folder = Path("song-set")
+song = TrackSet.open(folder)
+queue = MixQueue(song, folder)
+try:
+    song.set_control("A", "harmonic", gain=0.5)
+    job = queue.submit(Path("background.wav"), 0, 70116)
+    while (state := queue.finish(job)) == "pending":
+        time.sleep(0.02)
+    print(state)
+finally:
+    queue.close()
+    song.close()
+```
+
+```text
+editor   submit A → edit → undo → finish A (stale) → submit B → finish B (published)
+worker      └── open → render → stage ──┘               └── open → render → stage ──┘
+```
+
+`python check_mix_queue.py LIBRARY`
+
+**English** — Poll from the creating editor thread, e.g. on a timer. This console
+example sleeps between polls. One worker reopens the saved set per job and applies
+current positions and controls captured at submit. Keep the same ordered clips and
+save a new set after adding audio. Up to eight outstanding jobs, one per new path.
+Call finish until published, stale or cancelled. Any real edit, including undo,
+increments revision and invalidates earlier work. Errors propagate from finish.
+Consumed tickets raise KeyError. close cancels, waits and discards unpublished files.
+Cancellation is cooperative and can wait for input verification. Use offline only.
+
+**日本語** — 作成した編集スレッドからタイマーなどで finish を呼びます。上の例は端末用です。
+ワーカー1本が依頼ごとに保存済みセットを開き、依頼時の配置と音量・ミュートを反映します。
+クリップと順序は保存時と同じにします。追加後は別途保存し、新しいキューを作ります。
+同時に保持できるのは別々の新規出力先で最大8件です。pending の間は再確認し、
+published（確定）、stale（編集で失効）、cancelled（中断）で終了します。
+Undoを含む変更で revision が進みます。処理エラーは finish で伝わり、使用済みの依頼は
+KeyError になります。close は中断を要求し、終了を待って未確定の出力を破棄します。
+入力検証中は中断まで待つ場合があります。オフライン専用です。
+
+**Español** — Consulte finish con un temporizador en el hilo creador. Un trabajador abre
+el conjunto guardado y aplica las posiciones y niveles capturados. Conserve los clips
+en orden y vuelva a guardar tras añadir audio. Hasta ocho trabajos con rutas nuevas
+distintas. pending continúa hasta published, stale o cancelled. Editar o deshacer
+invalida trabajos anteriores. finish propaga errores y reutilizar un ticket da KeyError.
+close cancela, espera y descarta resultados pendientes. La validación puede demorar
+la cancelación. Solo sin conexión.
+
+**简体中文** — 在创建队列的编辑线程上定时调用 finish。单个工作线程重新打开保存的集合并应用提交时的
+位置和混音设置。保持片段与顺序不变，添加音频后重新保存并新建队列。最多八个任务，各用不同的新路径。
+pending 时继续查询，直到 published、stale 或 cancelled。编辑或撤销会使旧任务失效。
+finish 传递错误，重复使用已消费的任务会触发 KeyError。close 请求取消、等待并丢弃未发布的输出。
+验证输入时取消可能延迟。仅供离线使用。
