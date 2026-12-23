@@ -1,4 +1,4 @@
-"""Loopback only. Each capability is tied to one host-approved proposal."""
+"""Loopback by default. Each capability is tied to one host-approved proposal."""
 from base64 import b64decode
 from hashlib import sha256
 from dataclasses import asdict
@@ -14,9 +14,8 @@ from ostf_sdk import EfficientCommitHost, EfficientTransactionStore
 from ostf_sdk import SdkError
 from transfer import MAX_BODY, MAX_RANGE_BODY, inventory
 from staging import Staging
-from transport import ReviewServer, server_context
+from transport import ReviewServer, endpoint, server_context
 
-SCOPE = "project-efficient/review"
 MAX_STATE = 100000
 
 
@@ -25,8 +24,10 @@ def open_review(db, base, approvals):
     stages = staging.active
     db.execute("CREATE TABLE IF NOT EXISTS review (id INTEGER PRIMARY KEY CHECK(id=1), "
                "project BLOB, checkpoint BLOB, revision INTEGER, undo BLOB)")
-    host = EfficientCommitHost(inventory(base), 2)
-    initial = host.checkpoint(EfficientTransactionStore(2, SCOPE), MAX_STATE)
+    initial_inventory = inventory(base)
+    scope = initial_inventory.project_id + "/review"
+    host = EfficientCommitHost(initial_inventory, 2)
+    initial = host.checkpoint(EfficientTransactionStore(2, scope), MAX_STATE)
     db.execute("INSERT OR IGNORE INTO review VALUES (1,?,?,0,NULL)", (base, initial.copy_bytes()))
     db.commit()
 
@@ -36,7 +37,7 @@ def open_review(db, base, approvals):
         with db:
             db.execute("BEGIN IMMEDIATE" if apply else "BEGIN")
             project, saved = db.execute("SELECT project, checkpoint FROM review").fetchone()
-            host, store = EfficientCommitHost.restore(saved, MAX_STATE, 2, 2, SCOPE, inventory(project))
+            host, store = EfficientCommitHost.restore(saved, MAX_STATE, 2, 2, scope, inventory(project))
             receipt = host.recover(tx, approvals[actor]["digest"], key)
             if apply and receipt.outcome == "unknown":
                 if actor not in stages or not stages[actor].ready:
@@ -61,15 +62,30 @@ def open_review(db, base, approvals):
     return staging, process
 
 
-def serve(path, interrupt, *, delivery_hook=None):
+def serve(path, interrupt, *, delivery_hook=None, launch=None, address="127.0.0.1", port=0):
     # Trusted launch channel supplies only S0 and approved identities, never S1.
-    config = json.loads(sys.stdin.readline())
+    config = json.loads(sys.stdin.readline()) if launch is None else launch
+    if launch is not None and "tls" not in config:
+        raise ValueError("Standalone review requires mutual TLS")
     base = b64decode(config["base"], validate=True)
     approvals = config["approvals"]
     # Reject an invalid TLS configuration before touching saved work.
     context = server_context(config["tls"], approvals) if "tls" in config else None
     pins = config["tls"]["participants"] if context else {}
+    endpoint(address, port, secure=context is not None)
     db = sqlite3.connect(path)
+    project = inventory(base).project_id
+    if launch is not None:
+        # A standalone database belongs to exactly one approved review.
+        scope_pin = sha256(base + json.dumps(approvals, sort_keys=True).encode()).hexdigest()
+        with db:
+            db.execute("CREATE TABLE IF NOT EXISTS review_scope (id INTEGER PRIMARY KEY, pin TEXT)")
+            if not db.execute("SELECT 1 FROM review_scope").fetchone() and db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='review'").fetchone():
+                raise ValueError("Existing review has no standalone scope")
+            db.execute("INSERT OR IGNORE INTO review_scope VALUES (1,?)", (scope_pin,))
+            if db.execute("SELECT pin FROM review_scope WHERE id=1").fetchone() != (scope_pin,):
+                raise ValueError("Database belongs to another review")
     staging, process = open_review(db, base, approvals)
     # Optional trusted test setting. Limit only this SQLite connection.
     if "extra_pages" in config:
@@ -88,6 +104,10 @@ def serve(path, interrupt, *, delivery_hook=None):
             headers = self.headers.get_all("Authorization", [])
             actor = next((name for name, token in grants.items()
                           if headers == ["Bearer " + token]), None)
+            issuing = (launch is not None and not headers and self.command == "GET"
+                       and self.path.endswith("/grant"))
+            if issuing:
+                actor = next((name for name in grants if self.server.allows(self.connection, name)), None)
             if not actor or not self.server.allows(self.connection, actor):
                 return self.send_error(403)
             tags = self.headers.get_all("X-Review-Request", [])
@@ -95,10 +115,12 @@ def serve(path, interrupt, *, delivery_hook=None):
                 return self.send_error(400)
             tag = tags[0] if tags else None
             grant = approvals[actor]
-            route = f"/review/project-efficient/{actor}/{grant['tx']}/{grant['digest']}"
+            route = f"/review/{project}/{actor}/{grant['tx']}/{grant['digest']}"
             if self.path != route and not self.path.startswith(route + "/"):
                 return self.send_error(404)
             action = self.path[len(route):]
+            if issuing and action != "/grant":
+                return self.send_error(404)
             apply = self.command == "POST"
             limit = MAX_BODY
             if action.startswith("/ranges/") and actor in stages and stages[actor].large:
@@ -114,7 +136,9 @@ def serve(path, interrupt, *, delivery_hook=None):
             if delivery_hook and not delivery_hook("receive", self.command, action, tag):
                 return
             try:
-                if action == "/offer" and apply:
+                if issuing:
+                    response = {"token": grants[actor]}
+                elif action == "/offer" and apply:
                     stage = staging.offer(actor, data)
                     response = {"requests": stage.requests, **stage.status()}
                 elif action == "/offer" and actor in stages:
@@ -150,8 +174,10 @@ def serve(path, interrupt, *, delivery_hook=None):
 
         do_GET = do_POST = handle_review
 
-    with ReviewServer(Handler, context, pins) as server:
-        print(json.dumps([server.server_port, grants]), flush=True)
+    with ReviewServer(Handler, context, pins, address, port) as server:
+        info = [server.server_port, grants] if launch is None else {
+            "address": address, "port": server.server_port, "project": project}
+        print(json.dumps(info), flush=True)
         server.serve_forever()
 
 

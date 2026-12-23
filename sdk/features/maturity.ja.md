@@ -13,11 +13,11 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  ◎ 安定保証 **19** · ◐ 限定対応 **5** · P プレビュー **18** · △ 実験段階 **20** · E 参照例 **16**
+**実装・提供状況**  ◎ 安定保証 **19** · ◐ 限定対応 **5** · P プレビュー **18** · △ 実験段階 **20** · E 参照例 **17**
 
-**計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [別端末間の共同編集](#scope-network-devices) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
+**計画・未対応**  ◇ 計画段階 **2** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
-**検証・保証の制限**  ? 未検証 **10** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [AUv2ホスト](#scope-auv2) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
+**検証・保証の制限**  ? 未検証 **11** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
 **役割・仕様の境界**  H ホスト担当 **4** · — 対象外 **3** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
@@ -76,7 +76,7 @@
 | [トラックのフリーズ](../reference/python/archive.md#stage_draft_track_freeze) | 部分対応 | 草案APIで検証済みの音声と元の素材を保存。 | トラックの音声生成、再生元の切替 |
 | [ミックスダウン・WAV書出](compatibility.ja.md#formats) | 部分対応 | 直列DSPでPCMを生成。WAV保存はオフライン例で確認。 | 全トラックの描画、バス合成、残響末尾処理、符号化 |
 | [ステム書き出し](../../examples/sdk/offline-singing/native-stems.md) | 参照例 | NodeとC#の例で合成歌声2パートを個別に受け渡し。 | 任意のトラック・バス選択と一括書出 |
-| [ネットワークと共同制作](network.ja.md#network-delivery) | 参照例 | 応答が途切れたときに、保存済みの区間と編集結果を確認してから再送します。 | 利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。 |
+| [ネットワークと共同制作](network.ja.md#network-standalone) | 参照例 | WAVの差し替え案を承認し、相互TLSで送信して確定済みのプロジェクトを書き出します。 | 利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。 |
 | [プロジェクト間の音符交換](conversion.ja.md#dawproject) | 参照例 | CoreとDAWproject・歌声4形式を往復する試験例。歌詞とベロシティの扱いは形式ごとに異なります。 | 欠落の確認、受け側製品での検証 |
 | [歌手の割当と歌声の再現](singing.ja.md#voice-binding) | 参照例 | 2声のIPA例で、声部別の再合成と検証済み保存WAVの再生を確認。 | 配役、声フォント管理、再生方法の選択 |
 
@@ -272,7 +272,7 @@
 <a id="area-network"></a>
 ## ネットワークと共同制作
 
-[記号の凡例](#legend) · **◐** 限定対応 · **E** 参照例 · **◇** 計画段階 · **H** ホスト担当
+[記号の凡例](#legend) · **◐** 限定対応 · **E** 参照例 · **◇** 計画段階 · **?** 未検証 · **H** ホスト担当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -282,7 +282,8 @@
 | [Distributed Session 0.7の履歴復旧](network.ja.md#session-history)<a id="scope-session-history"></a> | **◐** | A | ? | — | 信頼済みの初期状態からイベントを検証し、担当トラックと演奏位置を復元。SQLiteの保存改訂と演奏状態の改訂は別に扱います。 |
 | [Distributed Session 0.8の読込](network.ja.md#session-read)<a id="scope-session-read"></a> | **◐** | A | ? | — | Core 6.0.0でスナップショットとイベントの役割・参照関係を検査。全イベントを適用する処理は未完了です。 |
 | [参加者認証と権限管理](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **H** | H | ? | ? | 利用者登録、証明書の発行、稼働中の失効管理、別端末間の信頼設定はホストが担当します。 |
-| [別端末間の共同編集](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **◇** | ? | ? | ◇ | 次は認証付きHTTPSで遅延・欠落・再送時の受領記録を別端末間で照合します。 |
+| [別端末間の共同編集](../../examples/sdk/network/README.md#standalone)<a id="scope-network-devices"></a> | **?** | ? | ? | ◇ | プライベートIPv4の指定に対応。別端末間の通信、実回線での遅延・パケット損失は未測定です。 |
 | [複数端末の同期再生](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **◇** | ? | ? | ◇ | 端末間の時計のずれとVisitの一致を測定する計画です。遠隔合奏の遅延は保証していません。 |
 | [相互TLSによる編集再開](network.ja.md#network-mtls)<a id="scope-network-mtls"></a> | **E** | E | ? | — | WindowsのループバックHTTPSでTLS 1.3を使用。証明書を更新し、PythonからNode.jsへ200ミリ秒のWAV転送を引き継ぎ、確定結果を復旧。再起動後は旧証明書と旧許可を拒否。 |
 | [HTTPS転送の自動復旧](network.ja.md#network-delivery)<a id="scope-network-delivery"></a> | **E** | E | ? | — | Windowsのループバック相互TLSでPythonを検証。遅延・欠落・古い応答がある200ミリ秒のWAVは1区間のみ再送。60秒のWAVは全46区間を各1回送信し、改訂は1回。端末間は未検証。 |
+| [共同編集ホストと送信側の独立起動](network.ja.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | Windowsの127.0.0.2でPython CLIを別プロセス・別フォルダー・別証明書で検証。再起動後の結果照会とOSTFPの書き出しに成功。試験データはバイト単位で一致。別端末間は未検証。 |

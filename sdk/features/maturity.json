@@ -2038,23 +2038,23 @@
   },
   "network-devices": {
     "area": "network",
-    "level": "planned",
-    "target": "../../examples/sdk/network/README.md",
+    "level": "unverified",
+    "target": "../../examples/sdk/network/README.md#standalone",
     "en": [
       "Two-device collaboration",
-      "Next test the same receipt over authenticated HTTPS with delay, loss and retries."
+      "A private IPv4 endpoint is configurable. Two physical machines, network delay and packet loss need separate measurements."
     ],
     "ja": [
       "別端末間の共同編集",
-      "次は認証付きHTTPSで遅延・欠落・再送時の受領記録を別端末間で照合します。"
+      "プライベートIPv4の指定に対応。別端末間の通信、実回線での遅延・パケット損失は未測定です。"
     ],
     "es": [
       "Colaboración entre dos equipos",
-      "Se prevé comprobar recibos por HTTPS autenticado con retrasos, pérdidas y reintentos."
+      "IPv4 privada configurable. Falta medir dos equipos físicos, latencia y pérdida de paquetes."
     ],
     "zh": [
       "跨设备协作",
-      "计划通过经认证的 HTTPS 在延迟、丢失和重试条件下核对回执。"
+      "可指定私有 IPv4，尚未测量跨设备通信、网络延迟和丢包。"
     ]
   },
   "network-playback": {
@@ -2160,6 +2160,27 @@
     "zh": [
       "HTTPS 传输自动恢复",
       "Windows 本机双向 TLS，Python 在延迟、消息丢失及旧响应下仅重发 200 毫秒 WAV 的一个分段。60 秒 WAV 的 46 段各发送一次，修订一次。未测跨设备丢包。"
+    ]
+  },
+  "network-standalone": {
+    "area": "network",
+    "level": "example",
+    "target": "network{lang}.md#network-standalone",
+    "en": [
+      "Standalone review host and sender",
+      "Python CLI on Windows, 127.0.0.2. Separate processes, credentials and working directories. Restart recovered the receipt and exported the exact fixture. No second device."
+    ],
+    "ja": [
+      "共同編集ホストと送信側の独立起動",
+      "Windowsの127.0.0.2でPython CLIを別プロセス・別フォルダー・別証明書で検証。再起動後の結果照会とOSTFPの書き出しに成功。試験データはバイト単位で一致。別端末間は未検証。"
+    ],
+    "es": [
+      "Anfitrión y remitente independientes",
+      "CLI Python en Windows, 127.0.0.2. Procesos, credenciales y carpetas separados. Tras reiniciar se recuperó el recibo y se exportó el archivo de prueba idéntico. Sin segundo equipo."
+    ],
+    "zh": [
+      "独立启动协作宿主与发送端",
+      "Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。"
     ]
   }
 }

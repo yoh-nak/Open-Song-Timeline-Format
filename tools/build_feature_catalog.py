@@ -32,7 +32,7 @@ REGISTER = {
     "pitch": "pitch audition offsets smoothing audio-editing",
     "analysis": "analysis attacks separation separation-host separation-blocks",
     "hosts": "tools-status mac-playback",
-    "network": "exchange-ranges exchange-review network-recovery network-mtls network-delivery session-history session-read",
+    "network": "exchange-ranges exchange-review network-recovery network-mtls network-delivery network-standalone session-history session-read",
 }
 FIELDS = ("name", "purpose", "status", "links")
 LINK = re.compile(r"\[([^\[\]\n]+)\]\(([^()\s]+)\)")

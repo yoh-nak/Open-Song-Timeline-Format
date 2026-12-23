@@ -13,11 +13,11 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  ◎ 稳定保证 **19** · ◐ 有限支持 **5** · P 预览版 **18** · △ 实验阶段 **20** · E 参考示例 **16**
+**实现与提供情况**  ◎ 稳定保证 **19** · ◐ 有限支持 **5** · P 预览版 **18** · △ 实验阶段 **20** · E 参考示例 **17**
 
-**规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [跨设备协作](#scope-network-devices) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
+**规划与缺口**  ◇ 规划中 **2** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
-**验证与保证限制**  ? 未验证 **10** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [AUv2 宿主](#scope-auv2) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
+**验证与保证限制**  ? 未验证 **11** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
 **职责与范围**  H 宿主负责 **4** · — 范围之外 **3** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
@@ -76,7 +76,7 @@
 | [轨道冻结](../reference/python/archive.md#stage_draft_track_freeze) | 部分支持 | 草案接口保存已验证的渲染音频并保留源素材。 | 轨道渲染与播放源切换 |
 | [混缩与 WAV 导出](compatibility.zh.md#formats) | 部分支持 | 串联 DSP 生成 PCM，离线示例展示 WAV 写入。 | 渲染全部音轨、混合总线、处理尾音并编码 |
 | [分轨导出](../../examples/sdk/offline-singing/native-stems.md) | 参考示例 | Node 和 C# 示例可交换两个合成歌声分轨。 | 选择任意轨道或总线并批量导出 |
-| [网络协作](network.zh.md#network-delivery) | 参考示例 | 在重试 WAV 编辑之前查询已保存的分段和回执。 | 宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
+| [网络协作](network.zh.md#network-standalone) | 参考示例 | 批准 WAV 替换提案，通过双向 TLS 发送并导出已保存的工程。 | 宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
 | [工程间音符交换](conversion.zh.md#dawproject) | 参考示例 | Core 与 DAWproject 及四种歌声格式的实验性往返。歌词与力度支持因格式而异。 | 检查损失并验证目标软件 |
 | [歌手分配与歌声恢复](singing.zh.md#voice-binding) | 参考示例 | 双声部 IPA 示例支持选择性重合成和已验证 WAV 回放。 | 管理配唱、声库与回放策略 |
 
@@ -272,7 +272,7 @@
 <a id="area-network"></a>
 ## 网络协作
 
-[符号说明](#legend) · **◐** 有限支持 · **E** 参考示例 · **◇** 规划中 · **H** 宿主负责
+[符号说明](#legend) · **◐** 有限支持 · **E** 参考示例 · **◇** 规划中 · **?** 未验证 · **H** 宿主负责
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
@@ -282,7 +282,8 @@
 | [Distributed Session 0.7 历史恢复](network.zh.md#session-history)<a id="scope-session-history"></a> | **◐** | A | ? | — | 从可信快照校验事件并恢复音轨分配和演奏位置。SQLite 存储修订与演奏状态修订分开管理。 |
 | [Distributed Session 0.8 读取](network.zh.md#session-read)<a id="scope-session-read"></a> | **◐** | A | ? | — | Core 6.0.0 读取器检查快照和事件的文档角色与绑定。尚未实现全部事件的应用。 |
 | [参与者身份和权限](../../examples/sdk/network/README.md)<a id="scope-network-access"></a> | **H** | H | ? | ? | 宿主负责注册、证书签发、运行时吊销和跨设备信任策略。 |
-| [跨设备协作](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **◇** | ? | ? | ◇ | 计划通过经认证的 HTTPS 在延迟、丢失和重试条件下核对回执。 |
+| [跨设备协作](../../examples/sdk/network/README.md#standalone)<a id="scope-network-devices"></a> | **?** | ? | ? | ◇ | 可指定私有 IPv4，尚未测量跨设备通信、网络延迟和丢包。 |
 | [多设备同步播放](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **◇** | ? | ? | ◇ | 计划测量设备间时钟漂移和 Visit 对齐情况。尚无法保证远程合奏延迟。 |
 | [使用双向 TLS 恢复编辑](network.zh.md#network-mtls)<a id="scope-network-mtls"></a> | **E** | E | ? | — | Windows 本机 HTTPS，TLS 1.3。更换证书后由 Node.js 继续 Python 的 200 毫秒 WAV 传输并恢复回执。重启后拒绝旧证书和旧许可。 |
 | [HTTPS 传输自动恢复](network.zh.md#network-delivery)<a id="scope-network-delivery"></a> | **E** | E | ? | — | Windows 本机双向 TLS，Python 在延迟、消息丢失及旧响应下仅重发 200 毫秒 WAV 的一个分段。60 秒 WAV 的 46 段各发送一次，修订一次。未测跨设备丢包。 |
+| [独立启动协作宿主与发送端](network.zh.md#network-standalone)<a id="scope-network-standalone"></a> | **E** | E | ? | ? | Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。 |

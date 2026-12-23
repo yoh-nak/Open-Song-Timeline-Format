@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[工程分段传输](#exchange-ranges) · [编辑提案与冲突](#exchange-review) · [断线后查询编辑结果](#network-recovery) · [使用双向 TLS 恢复编辑](#network-mtls) · [HTTPS 传输自动恢复](#network-delivery) · [Distributed Session 0.7 历史恢复](#session-history) · [Distributed Session 0.8 读取](#session-read)
+[工程分段传输](#exchange-ranges) · [编辑提案与冲突](#exchange-review) · [断线后查询编辑结果](#network-recovery) · [使用双向 TLS 恢复编辑](#network-mtls) · [HTTPS 传输自动恢复](#network-delivery) · [独立启动协作宿主与发送端](#network-standalone) · [Distributed Session 0.7 历史恢复](#session-history) · [Distributed Session 0.8 读取](#session-read)
 
 本文使用机器辅助编写。
 
@@ -54,6 +54,15 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | Windows 本机双向 TLS，Python 在延迟、消息丢失及旧响应下仅重发 200 毫秒 WAV 的一个分段。60 秒 WAV 的 46 段各发送一次，修订一次。未测跨设备丢包。 | [HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py) |
+
+<a id="network-standalone"></a>
+## 独立启动协作宿主与发送端
+
+批准 WAV 替换提案，通过双向 TLS 发送并导出已保存的工程。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows 的 127.0.0.2 上使用不同进程、目录和证书运行 Python CLI。重启后恢复回执，导出文件与测试样本逐字节一致。未验证两台设备。 | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7 历史恢复

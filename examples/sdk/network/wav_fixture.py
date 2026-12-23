@@ -21,13 +21,27 @@ def tone(hz, blocks=1):
     return out.getvalue()
 
 
-def take_edit(blocks=1):
+def take_intent():
+    intent = json.loads((ROOT / "examples/sdk/score-proposal-intent.json").read_bytes())
+    intent.update(id="take-proposal", transactionId="take-transaction", messageId="take-message",
+                  idempotencyKey="take-once", description="Replace one approved recording.",
+                  assets=[dict(path="assets/take.wav", operation="replace")])
+    document = intent["documents"][0]
+    document["allowedPointers"] = ["/resources/1/sha256", "/document/revisionId"]
+    document["protectedPointers"].remove("/resources")
+    document["protectedPointers"] += ["/resources/0", "/song"]
+    return intent
+
+
+def take_edit(blocks=1, *, project_id=None):
     members = baseline_members()
     backing = tone(110)
 
     def snapshot(take, revision):
         score = json.loads(members["base-score"])
         manifest = json.loads(members["base-manifest"])
+        if project_id is not None:
+            manifest["projectId"] = project_id
         mime = b"application/vnd.ostf-project+zip"
         score["document"]["revisionId"] = revision
         files = {"assets/backing.wav": backing, "assets/take.wav": take}
@@ -50,14 +64,7 @@ def take_edit(blocks=1):
 
     base = snapshot(tone(220), "take-before")
     result = snapshot(tone(330, blocks), "take-after")
-    intent = json.loads((ROOT / "examples/sdk/score-proposal-intent.json").read_bytes())
-    intent.update(id="take-proposal", transactionId="take-transaction", messageId="take-message",
-                  idempotencyKey="take-once", description="Replace one approved recording.",
-                  assets=[dict(path="assets/take.wav", operation="replace")])
-    document = intent["documents"][0]
-    document["allowedPointers"] = ["/resources/1/sha256", "/document/revisionId"]
-    document["protectedPointers"].remove("/resources")
-    document["protectedPointers"] += ["/resources/0", "/song"]
+    intent = take_intent()
     proposal = make_efficient_proposal(base, result, json.dumps(intent).encode(), LIMITS,
                                        max_proposal_bytes=10000, max_inventory_bytes=10000,
                                        max_record_bytes=MAX_BODY, max_message_bytes=MAX_BODY)

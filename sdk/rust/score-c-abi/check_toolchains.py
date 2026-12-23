@@ -69,6 +69,20 @@ def extract_baseline(folder):
         bundle.extractall(folder, filter="data")
 
 
+def build_c_consumer(tree, work):
+    source = tree / "sdk/rust/score-c-abi/check_c.c"
+    if sys.platform == "win32":
+        consumer = work / "check_c.exe"
+        run("cl", "/nologo", "/std:c11", "/W4", "/WX", source,
+            f"/Fe:{consumer}", f"/Fo:{work / 'check_c.obj'}")
+    else:
+        consumer = work / "check_c"
+        flags = ["-ldl"] if sys.platform == "linux" else []
+        run("cc", "-std=c11", "-Wall", "-Wextra", "-Werror", source,
+            "-o", consumer, *flags)
+    return consumer
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for version in VERSIONS:
@@ -105,6 +119,9 @@ def main():
             raise AssertionError("The baseline consumer changed during replay.")
         print("Current Rust 1.86.0 consumer against the baseline and current libraries", flush=True)
         run(outputs[VERSIONS[1]][0], fixture, title, prior_library, libraries[1])
+
+        c_consumer = build_c_consumer(ROOT, work)
+        run(c_consumer, fixture, title, prior_library, *libraries)
 
         # The pinned compilers reject each other's .rlib metadata. This checks
         # the Rust-native boundary separately from the DLL test above.

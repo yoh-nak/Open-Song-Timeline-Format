@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Transferencia por rangos](#exchange-ranges) · [Propuestas y conflictos](#exchange-review) · [Recuperar el resultado tras un corte](#network-recovery) · [Reanudar una edición con TLS mutuo](#network-mtls) · [Recuperación automática por HTTPS](#network-delivery) · [Historial de Distributed Session 0.7](#session-history) · [Lectura de Distributed Session 0.8](#session-read)
+[Transferencia por rangos](#exchange-ranges) · [Propuestas y conflictos](#exchange-review) · [Recuperar el resultado tras un corte](#network-recovery) · [Reanudar una edición con TLS mutuo](#network-mtls) · [Recuperación automática por HTTPS](#network-delivery) · [Anfitrión y remitente independientes](#network-standalone) · [Historial de Distributed Session 0.7](#session-history) · [Lectura de Distributed Session 0.8](#session-read)
 
 Texto con asistencia automática.
 
@@ -54,6 +54,15 @@ Consulta los rangos guardados y el recibo antes de reenviar una edición WAV.
 | Estado actual | Uso y pruebas |
 |---|---|
 | Python y mTLS local en Windows. Con retrasos, pérdidas y respuestas antiguas se reenvió un rango del WAV de 200 ms. El WAV de 60 s usó 46 rangos y una revisión. Sin prueba entre equipos. | [HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py) |
+
+<a id="network-standalone"></a>
+## Anfitrión y remitente independientes
+
+Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| CLI Python en Windows, 127.0.0.2. Procesos, credenciales y carpetas separados. Tras reiniciar se recuperó el recibo y se exportó el archivo de prueba idéntico. Sin segundo equipo. | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
 
 <a id="session-history"></a>
 ## Historial de Distributed Session 0.7

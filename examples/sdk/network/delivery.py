@@ -1,4 +1,4 @@
-"""Bounded, receipt-first delivery for the loopback HTTPS review example."""
+"""Bounded, receipt-first delivery for the HTTPS review example."""
 from base64 import b64encode
 from hashlib import sha256
 from http.client import HTTPSConnection, IncompleteRead
@@ -10,7 +10,7 @@ from time import sleep
 
 from ostf_sdk import read_blob_range
 from transfer import LIMITS, MAX_RANGE_BODY, Transfer, inventory, local_members
-from transport import client_context
+from transport import client_context, endpoint
 
 
 class DeliveryUnknown(Exception):
@@ -22,19 +22,22 @@ class Rejected(Exception):
 
 
 class ReviewClient:
-    def __init__(self, port, token, tls, *, timeout=5, max_losses=5):
+    def __init__(self, port, token, tls, *, address="127.0.0.1", timeout=5, max_losses=5):
         if not 0 < timeout <= 30 or type(max_losses) is not int or not 0 <= max_losses <= 10:
             raise ValueError("Invalid delivery limits")
         self.context = client_context(tls)
-        self.port, self.token = port, token
+        self.address, self.port = endpoint(address, port, secure=True)
+        self.token = token
         self.timeout, self.max_losses = timeout, max_losses
 
     def exchange(self, route, body=None):
         tag = secrets.token_hex(16)
-        conn = HTTPSConnection("127.0.0.1", self.port, timeout=self.timeout, context=self.context)
+        conn = HTTPSConnection(self.address, self.port, timeout=self.timeout, context=self.context)
         try:
-            conn.request("GET" if body is None else "POST", route, body,
-                         {"Authorization": "Bearer " + self.token, "X-Review-Request": tag})
+            headers = {"X-Review-Request": tag}
+            if self.token is not None:
+                headers["Authorization"] = "Bearer " + self.token
+            conn.request("GET" if body is None else "POST", route, body, headers)
             reply = conn.getresponse()
             if reply.status in (408, 502, 503, 504):
                 return None
@@ -112,6 +115,11 @@ class ReviewClient:
                 raise Rejected("Invalid progress")
             return indices
 
+        if self.token is None:
+            grant = query("/grant")
+            if not re.fullmatch("[a-f0-9]{64}", str(grant.get("token", ""))):
+                raise Rejected("Invalid session grant")
+            self.token = grant["token"]
         row = query("")
         if receipt(row) != "unknown":
             return row

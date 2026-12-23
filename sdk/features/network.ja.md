@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[プロジェクトの分割転送](#exchange-ranges) · [編集案の作成と競合判定](#exchange-review) · [切断後の編集結果の照会](#network-recovery) · [相互TLSによる編集再開](#network-mtls) · [HTTPS転送の自動復旧](#network-delivery) · [Distributed Session 0.7の履歴復旧](#session-history) · [Distributed Session 0.8の読込](#session-read)
+[プロジェクトの分割転送](#exchange-ranges) · [編集案の作成と競合判定](#exchange-review) · [切断後の編集結果の照会](#network-recovery) · [相互TLSによる編集再開](#network-mtls) · [HTTPS転送の自動復旧](#network-delivery) · [共同編集ホストと送信側の独立起動](#network-standalone) · [Distributed Session 0.7の履歴復旧](#session-history) · [Distributed Session 0.8の読込](#session-read)
 
 機械支援で作成した資料です。
 
@@ -54,6 +54,15 @@
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | Windowsのループバック相互TLSでPythonを検証。遅延・欠落・古い応答がある200ミリ秒のWAVは1区間のみ再送。60秒のWAVは全46区間を各1回送信し、改訂は1回。端末間は未検証。 | [HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py) |
+
+<a id="network-standalone"></a>
+## 共同編集ホストと送信側の独立起動
+
+WAVの差し替え案を承認し、相互TLSで送信して確定済みのプロジェクトを書き出します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Windowsの127.0.0.2でPython CLIを別プロセス・別フォルダー・別証明書で検証。再起動後の結果照会とOSTFPの書き出しに成功。試験データはバイト単位で一致。別端末間は未検証。 | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7の履歴復旧

@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
 
-def identities(folder, prefix=""):
+def identities(folder, prefix="", *, address="127.0.0.1"):
     folder = Path(folder)
     now = datetime.now(timezone.utc)
     issuer = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, prefix + "OSTF test CA")])
@@ -33,7 +33,7 @@ def identities(folder, prefix=""):
             usage = ExtendedKeyUsageOID.SERVER_AUTH if server else ExtendedKeyUsageOID.CLIENT_AUTH
             builder = builder.add_extension(x509.ExtendedKeyUsage([usage]), critical=False)
         if server:
-            names = x509.SubjectAlternativeName([x509.IPAddress(ip_address("127.0.0.1"))])
+            names = x509.SubjectAlternativeName([x509.IPAddress(ip_address(address))])
             builder = builder.add_extension(names, critical=False)
         return builder.sign(authority, hashes.SHA256())
 

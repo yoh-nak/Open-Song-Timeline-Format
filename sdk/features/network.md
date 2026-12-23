@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Project range transfer](#exchange-ranges) · [Edit proposals and conflicts](#exchange-review) · [Recover an edit after disconnect](#network-recovery) · [Resume an edit with mutual TLS](#network-mtls) · [Automatic HTTPS recovery](#network-delivery) · [Distributed Session 0.7 history](#session-history) · [Distributed Session 0.8 reading](#session-read)
+[Project range transfer](#exchange-ranges) · [Edit proposals and conflicts](#exchange-review) · [Recover an edit after disconnect](#network-recovery) · [Resume an edit with mutual TLS](#network-mtls) · [Automatic HTTPS recovery](#network-delivery) · [Standalone review host and sender](#network-standalone) · [Distributed Session 0.7 history](#session-history) · [Distributed Session 0.8 reading](#session-read)
 
 Machine-assisted text.
 
@@ -54,6 +54,15 @@ Check saved ranges and the receipt before retrying a WAV edit.
 | Current support | Usage and evidence |
 |---|---|
 | Python, Windows loopback mTLS. A 200 ms WAV needed one range retry after delay, loss and replay. A 60 s WAV used 46 ranges sent once and one revision. No two-device packet test. | [HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py) |
+
+<a id="network-standalone"></a>
+## Standalone review host and sender
+
+Approve a WAV edit, send it over mutual TLS and export the saved project.
+
+| Current support | Usage and evidence |
+|---|---|
+| Python CLI on Windows, 127.0.0.2. Separate processes, credentials and working directories. Restart recovered the receipt and exported the exact fixture. No second device. | [CLI](../../examples/sdk/network/README.md#standalone) · [Python](../../examples/sdk/network/review.py) · [Test](../../examples/sdk/network/test_standalone.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7 history
