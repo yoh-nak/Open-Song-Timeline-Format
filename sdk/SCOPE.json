@@ -641,7 +641,9 @@
     "limits": "Trusted DLL, bounded Core inspection, fixed-width C arguments and caller-owned bytes. No Rust types or ownership cross the boundary. The Rust compiler ABI remains outside the compatibility scope.",
     "evidence": "Rust 1.85.1 and 1.86.0 consumers each loaded both producer builds on Windows x64 and Linux x64. Unicode and buffer refusal checks passed. Direct cross-version .rlib use was refused in both directions (E0514).",
     "verification": "rust/score-c-abi/check_toolchains.py; automated workflow .github/workflows/rust-score-c-abi.yml",
-    "hostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51048173785"
+    "hostedRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51048173785",
+    "crossRevisionBaseline": "11bd67873dc2fbc58b01d54c3776bc4e1b19049c",
+    "crossRevisionEvidence": "Windows x64: reconstructed the pinned 1.85.1 client once and replayed it against both current DLL builds. The current 1.86.0 client also loaded the pinned 1.85.1 DLL. Hosted matrix pending."
   },
   "rustPackageCBinaryCompatibility": {
     "status": "stable-package-c-abi-path",

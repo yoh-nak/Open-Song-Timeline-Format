@@ -1,16 +1,20 @@
 """Build two Rust shared libraries and verify the C boundary in both compiler directions."""
 
 import argparse
+import io
 import json
 from pathlib import Path
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[3]
 SCORE = ROOT / "examples/6.0/a-path-into-the-chorus.ostf"
 VERSIONS = ("1.85.1", "1.86.0")
+# First revision with Windows and POSIX consumers for the Score C ABI.
+BASELINE_COMMIT = "11bd67873dc2fbc58b01d54c3776bc4e1b19049c"
 LIBRARY_NAMES = {
     "win32": "ostf_rust_score.dll",
     "linux": "libostf_rust_score.so",
@@ -36,6 +40,35 @@ def compiler(args, version):
     return [*command, "--edition", "2021", "-D", "warnings"]
 
 
+def build(tree, folder, cmd):
+    folder.mkdir()
+    source = tree / "sdk/rust/score-c-abi"
+    rlib = folder / "libostf_sdk_development.rlib"
+    library = folder / LIBRARY_NAMES[sys.platform]
+    consumer = folder / ("check.exe" if sys.platform == "win32" else "check")
+    run(*cmd, "--crate-name", "ostf_sdk_development", "--crate-type", "rlib",
+        tree / "sdk/rust/src/lib.rs", "-o", rlib)
+    run(*cmd, "--crate-name", "ostf_rust_score", "--crate-type", "cdylib",
+        "--extern", f"ostf_sdk_development={rlib}", source / "lib.rs", "-o", library)
+    run(*cmd, source / "check.rs", "-o", consumer)
+    return consumer, library, rlib
+
+
+def extract_baseline(folder):
+    repo = run("git", "rev-parse", "--show-toplevel", cwd=ROOT,
+               capture_output=True, text=True).stdout.strip()
+    archive = subprocess.run(
+        ["git", "archive", BASELINE_COMMIT, "sdk/rust",
+         "examples/sdk/package-c-rust/windows_dll.rs"],
+        cwd=repo, capture_output=True,
+    )
+    if archive.returncode:
+        raise RuntimeError(f"Cannot read ABI baseline {BASELINE_COMMIT}: "
+                           f"{archive.stderr.decode(errors='replace').strip()}")
+    with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as bundle:
+        bundle.extractall(folder, filter="data")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for version in VERSIONS:
@@ -47,7 +80,6 @@ def main():
     if sys.platform not in LIBRARY_NAMES:
         parser.error("The replay supports Windows, Linux and macOS.")
     commands = {version: compiler(args, version) for version in VERSIONS}
-    source = Path(__file__).resolve().parent
     with tempfile.TemporaryDirectory(prefix="rust-score-toolchains-", dir=args.temp_root) as directory:
         work = Path(directory)
         score = json.loads(SCORE.read_text(encoding="utf-8"))
@@ -57,26 +89,22 @@ def main():
         title = work / "title.txt"
         title.write_bytes(score["song"]["title"].encode("utf-8"))
 
-        outputs = {}
-        native_libraries = {}
-        for version, cmd in commands.items():
-            folder = work / version
-            folder.mkdir()
-            rlib = folder / "libostf_sdk_development.rlib"
-            library = folder / LIBRARY_NAMES[sys.platform]
-            consumer = folder / ("check.exe" if sys.platform == "win32" else "check")
-            run(*cmd, "--crate-name", "ostf_sdk_development", "--crate-type", "rlib",
-                ROOT / "sdk/rust/src/lib.rs", "-o", rlib)
-            run(*cmd, "--crate-name", "ostf_rust_score", "--crate-type", "cdylib",
-                "--extern", f"ostf_sdk_development={rlib}", source / "lib.rs", "-o", library)
-            run(*cmd, source / "check.rs", "-o", consumer)
-            outputs[version] = (consumer, library)
-            native_libraries[version] = rlib
-
-        libraries = [library for _, library in outputs.values()]
-        for version, (consumer, _) in outputs.items():
+        outputs = {version: build(ROOT, work / version, cmd) for version, cmd in commands.items()}
+        libraries = [library for _, library, _ in outputs.values()]
+        for version, (consumer, _, _) in outputs.items():
             print(f"Rust {version} consumer against both producer versions", flush=True)
             run(consumer, fixture, title, *libraries)
+
+        baseline = work / "baseline-source"
+        extract_baseline(baseline)
+        prior_consumer, prior_library, _ = build(baseline, work / "baseline-build", commands[VERSIONS[0]])
+        prior_executable = prior_consumer.read_bytes()
+        print(f"Baseline consumer {BASELINE_COMMIT} against both current libraries", flush=True)
+        run(prior_consumer, fixture, title, *libraries)
+        if prior_consumer.read_bytes() != prior_executable:
+            raise AssertionError("The baseline consumer changed during replay.")
+        print("Current Rust 1.86.0 consumer against the baseline and current libraries", flush=True)
+        run(outputs[VERSIONS[1]][0], fixture, title, prior_library, libraries[1])
 
         # The pinned compilers reject each other's .rlib metadata. This checks
         # the Rust-native boundary separately from the DLL test above.
@@ -85,7 +113,7 @@ def main():
         for consumer, producer in (VERSIONS, VERSIONS[::-1]):
             rejected = subprocess.run(
                 [*commands[consumer], "--error-format=json", "--emit=metadata",
-                 "--extern", f"ostf_sdk_development={native_libraries[producer]}",
+                 "--extern", f"ostf_sdk_development={outputs[producer][2]}",
                  probe, "-o", work / "native_probe.rmeta"],
                 capture_output=True, encoding="utf-8",
             )
