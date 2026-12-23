@@ -1515,7 +1515,8 @@
     "mixHistory": "separation-host/9, examples/sdk/separation-host/track_set.py and check_history.py. Windows x64 Python 3.12.14 installed rc.4. Grouped gain and mute across mono HPSS and guided stereo at 48 kHz. Undo and redo matched 70116 frames each. Invalid groups preserved redo, new edits branched, 128 steps in memory only.",
     "mixCancellation": "separation-host/10, examples/sdk/separation-host/remix.py and check_remix_cancel.py. Windows x64 Python 3.12.14 installed rc.4. 48 kHz synthetic HPSS and guided stereo, one minute with repeated mono placements, 2880000 frames in 88 blocks. Start, mid and final cancellation, callback exception cleanup, exact 70116-frame API and CLI retries. Offline only, polling at block boundaries.",
     "mixQueue": "separation-host/11, examples/sdk/separation-host/mix_queue.py, track_set.py and check_mix_queue.py. Windows x64 Python 3.12.14 installed rc.4. Worker reopened synthetic HPSS mono and guided stereo at 48 kHz. 70116 frames matched synchronous output. Edit/undo and moves rejected stale results. Queued and active cancellation, wrong set, failure and destination race verified. Offline only.",
-    "next": "Expose background job progress to the editor and test polling during long exports. No real-time or DAW integration verified."
+    "mixStatus": "separation-host/12, examples/sdk/separation-host/mix_queue.py and check_mix_status.py. Windows x64 Python 3.12.14 installed rc.4. Synthetic mono HPSS repeated over 2880000 frames at 48 kHz and short jobs. Seven phases, immutable snapshots, stale after ready, errors and cancellation verified. Owner thread only. No external control.",
+    "next": "Evaluate cooperative cancellation during saved-set verification before mixing. No real-time or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",
