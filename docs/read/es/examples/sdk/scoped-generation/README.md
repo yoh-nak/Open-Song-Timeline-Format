@@ -486,3 +486,30 @@ python examples/sdk/scoped-generation/multi_infill.py
 ```
 
 Map all selected bar starts to one clip spanning the selection. Supply its original `keepNoteIds` once, in storage order, with reused harmony. Use 2–32 whole bars and timed melody or bass. A bar covered by retained notes can remain silent. At least one new attack is required across the selection. A different clip per bar, stale IDs or overlapping attacks fail validation. Tools revision 1 requires `example.org/staged-arrangement-v5` for this option. Single-bar infill stays on v4. Older hosts reject v5 without downgrading. SDK 1.1.27 reference hosts only. Machine-assisted text.
+
+<a id="ensemble-infill"></a>
+
+## Melodía y bajo
+
+Compare la melodía A y el bajo B con la melodía B y el bajo A. Se conservan ambas notas re. Si falla el bajo, toda la partitura queda intacta.
+
+```text
+Source ticks    retained D     AB attack     BA attack
+Melody          [4080,4560)    4800          5040
+Bass            [3360,4800)    4800          5040
+```
+
+[Python](../../../../../../examples/sdk/scoped-generation/ensemble_infill.py) · [Node.js](../../../../../../examples/sdk/scoped-generation/saved-arrangement.mjs) · [Tests](../../../../../../examples/sdk/scoped-generation/test_groove.py)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+npm --prefix sdk/typescript run build
+python examples/sdk/scoped-generation/ensemble_infill.py
+```
+
+```python
+ids = {"melody": melody_a["id"], "bass": bass_b["id"]}
+review = session.preflight_parts(source, revision, use, ids)
+```
+
+`Arrangement.preflight_parts(source, revision, use, selections) -> dict` validates one complete combination after structure and harmony selection. Supply the original Core bytes, revision, usage condition and one retained candidate ID per requested role. The detached result has the same score, selection IDs, changes and digests as `preflight`. The active choices are unchanged on success and failure. Missing, extra, unknown, mismatched or stale choices raise ValueError. Existing callers can keep using `choose` and `preflight`. This SDK 1.1.27 checkout example reuses staged-arrangement-v5 for both parts. Machine-assisted text.

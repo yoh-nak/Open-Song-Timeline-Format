@@ -9,6 +9,7 @@ import unittest
 from inset_demo import example as inset, held_inputs, infill_inputs, inputs as inset_inputs
 from multi_infill import example as multi, material
 from staged import MULTI_INFILL
+from ensemble_infill import example as ensemble
 from groove import subdivision
 from groove_demo import example
 from scoped import encode, sdk
@@ -218,6 +219,48 @@ class GrooveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"overlaps retained"):
                 session.preflight(source,q["revision"],USE)
 
+    def test_ensemble_infill(self):
+        case = ensemble()
+        source, q, session, results = case
+        self.assertEqual(results, ensemble()[-1])
+        for name, result in results.items():
+            before, after = json.loads(source), json.loads(result["score"])
+            self.assertEqual([(c["role"],c["start"]) for c in result["changes"]],
+                             [(role,at) for role in ("melody","bass") for at in (1920,4320)])
+            for i, (left, right) in enumerate(((4080,4560),(3360,4800))):
+                clip = after["tracks"][i]["clips"][0]
+                notes = clip["notes"]
+                self.assertEqual(notes[:1], before["tracks"][i]["clips"][0]["notes"])
+                starts = [clip["start"]+n["start"] for n in notes[1:]]
+                self.assertEqual(starts[-2], 4800 if name == "ab" else 5040)
+                for at, note in zip(starts,notes[1:],strict=True):
+                    self.assertTrue(at+note["duration"] <= left or at >= right)
+                del notes[1:]
+            self.assertEqual(before,after)
+        self.check_receiver(case, infill=True, duet=True)
+
+    def test_part_preflight_is_detached(self):
+        source, q, session, results = ensemble()
+        def parts(name):
+            return {r: results[name]["selected"][r] for r in q["parts"]}
+        a, b = parts("ab"), parts("ba")
+        for cid in a.values():
+            session.choose(cid)
+        settings = session.candidate(b["bass"])["request"]["input"]["settings"]
+        settings["gates"]["4320"][0] = [0,1]
+        bad = session.offer("bass",settings)["id"]
+        def check(ids):
+            return session.preflight_parts(source,q["revision"],USE,ids)
+        self.assertEqual(check(b), results["ba"])
+        for invalid in ({"melody":b["melody"]}, dict(b, bass=b["melody"]),
+                        dict(b, bass="unknown"), dict(b, bass=bad), dict(b, rhythm=bad)):
+            with self.assertRaises(ValueError):
+                check(invalid)
+            self.assertEqual(session.preflight(source,q["revision"],USE),results["ab"])
+        with self.assertRaises(ValueError):
+            session.preflight_parts(source,"old",USE,b)
+        self.assertEqual(check(a),results["ab"])
+
     def test_multi_infill_scope(self):
         for invalid in ("legacy", "split"):
             source, q = material()
@@ -285,7 +328,7 @@ class GrooveTests(unittest.TestCase):
             with self.subTest(problem=problem), self.assertRaisesRegex(ValueError, "section scope|unapproved replacement"):
                 session.preflight(source, q["revision"], USE)
 
-    def check_receiver(self, case, held=False, infill=False):
+    def check_receiver(self, case, held=False, infill=False, duet=False):
         source,q,session,results = case
         left, right = results
         choices = {k: v["selected"].copy() for k, v in results.items()}
@@ -306,10 +349,12 @@ class GrooveTests(unittest.TestCase):
             self.assertEqual(applied["sha256"],diff["right"])
             restored = json.loads(subprocess.check_output(command+["ok","undo",USE,"2"]))
             self.assertEqual(restored["score"],saved["score"])
-            role = "melody" if held or infill else "rhythm"
+            role = "bass" if duet else ("melody" if held or infill else "rhythm")
             item = json.loads(records[choices[right][role]])
             request = item["request"]["input"]
-            if infill and "4320" in request["settings"]["gates"]:
+            if duet:
+                request["settings"]["gates"]["4320"][0] = [0,1]
+            elif infill and "4320" in request["settings"]["gates"]:
                 request["settings"]["gates"]["4320"][0][0] -= 1
             elif infill:
                 request["settings"]["gates"]["3360"][0][1] += 1
@@ -322,7 +367,13 @@ class GrooveTests(unittest.TestCase):
             raw = encode(item)
             records[digest(raw)] = raw.decode("ascii")
             choices[right][role] = digest(raw)
-            save("broken")
+            initial = save("broken")
+            if duet:
+                attempt = subprocess.run(command+["broken","apply",USE,"1",right,diff["right"]], capture_output=True)
+                self.assertNotEqual(attempt.returncode,0)
+                self.assertIn(b"gate overlaps retained note",attempt.stderr)
+                reopened = json.loads(subprocess.check_output(command+["broken","open",USE]))
+                self.assertEqual(reopened,initial)
             rejected = subprocess.run(command+["broken",*compare],capture_output=True)
             self.assertNotEqual(rejected.returncode,0)
             self.assertIn(b"AssertionError",rejected.stderr)
