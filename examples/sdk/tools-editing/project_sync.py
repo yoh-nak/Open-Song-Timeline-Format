@@ -21,7 +21,43 @@ def expect_error(action, code):
         raise AssertionError(f"Expected {code}")
 
 
+def check_publication():
+    from itertools import permutations
+    from collections import UserDict
+
+    host = ProjectSyncHost("test", {"score": encode(1)})
+    initial = host.subscribe("score")
+    key = initial.subscription_id
+
+    class RacingViews(UserDict):
+        def __getitem__(self, scope):
+            host.publish_committed(1, {"score": encode(2)})
+            return super().__getitem__(scope)
+
+    expect_error(lambda: host.publish_committed(1, RacingViews(score=encode(99))), "SDK.STALE_ARTIFACT")
+    assert host.project_revision == 2 and host.read(key, 2).view.copy_bytes() == b"2"
+    expect_error(lambda: host.publish_committed(2, {"other": encode(9)}), "SDK.INVALID_ARGUMENT")
+    assert host.notice(key, 2) is None
+    replies = [host.read(key, 2)]
+    for revision in range(3, 6):
+        host.publish_committed(revision - 1, {"score": encode(revision)})
+        replies.append(host.read(key, revision))
+    for order in permutations(replies):
+        client = ProjectSyncClient(initial)
+        latest = 1
+        for reply in order:
+            current = reply.project_revision
+            assert client.notify(dict(subscriptionId=key, projectRevision=current)) == (current > latest)
+            latest = max(latest, current)
+        assert client.snapshot is None
+        for reply in reversed(order):
+            assert client.accept(reply) == (reply.project_revision == 5)
+        assert client.snapshot.view.copy_bytes() == b"5"
+    assert host.notice(key, 1) == host.notice(key, 1) == dict(subscriptionId=key, projectRevision=5)
+
+
 def main():
+    check_publication()
     score_path = Path(__file__).resolve().parents[2] / "6.0/a-path-into-the-chorus.ostf"
     score = json.loads(score_path.read_bytes())
     del score["song"]["primaryLyricDocumentId"]

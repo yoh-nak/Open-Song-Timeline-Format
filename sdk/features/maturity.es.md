@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **23** · ◐ Soporte limitado **8** · P Vista previa **18** · △ Experimental **28** · E Ejemplo de referencia **25**
+**Implementación**  ◎ Contrato estable **24** · ◐ Soporte limitado **7** · P Vista previa **18** · △ Experimental **28** · E Ejemplo de referencia **25**
 
 **Planes y carencias**  ◇ Previsto **2** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -312,13 +312,13 @@ Editing Profile r1 permite proponer cambios en datos seleccionados del proyecto.
 
 Project Sync r1 avisa de cambios confirmados a las Tools del mismo proyecto abierto. Para otros equipos, consulta [colaboración en red](#area-network). [Borrador](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar
 
 **DAW / PLG / EXT**　**T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|---|
-| [Project Sync · avisos de cambios](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Los anfitriones TypeScript y Python notifican tras confirmar a todos los Tools suscritos, incluido el emisor, sin exigir escritura en disco. |
+| [Project Sync · avisos de cambios](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | SDK 1.x en Python y TypeScript dentro del proceso. Todo suscriptor consulta la revisión antes de guardar. Windows x64 cubre 24 órdenes de entrega y publicaciones en conflicto. |
 | [Permisos y actualización en segundo plano](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Actualiza la armonía autorizada sin perder la selección de notas. Tras reducir permisos se vuelve a leer con el nuevo alcance. |
 | [Deshacer y avisos tardíos](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Dos instancias VST3 en Windows leen el estado editado y el restaurado. Se comprueba la revisión para evitar propuestas obsoletas. |
 | [Reapertura y conflictos al guardar](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | El ejemplo SQLite comprueba revisión e ID tras reabrir. Si se pierde la respuesta se consulta el resultado antes de reintentar. |

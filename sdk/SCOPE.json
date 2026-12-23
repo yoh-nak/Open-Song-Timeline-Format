@@ -102,6 +102,19 @@
       "toolsAndPlugins": "Except for scaleAdditions, selectedNoteSplit, selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
   },
+  "projectSyncNotifications": {
+    "status": "stable-scope",
+    "typescript": "ostf-sdk-development/tools",
+    "python": "ostf_sdk.tools",
+    "classes": [
+      "ProjectSyncHost",
+      "ProjectSyncClient",
+      "ProjectSyncSnapshot"
+    ],
+    "compatibility": "SDK 1.x retains signatures and diagnostics for serialized in-process subscription, committed publication, polling and refresh. One unique instance ID per opening. Positive safe integer revisions start at 1. A poll may coalesce commits. Only the latest authorized complete view is available.",
+    "exclusions": "Transport, concurrent threads, durable delivery, host grant policy, storage, native bindings and external DAWs.",
+    "evidence": "python tools/check_selected_velocity.py --operation sync"
+  },
   "scaleAdditions": {
     "status": "stable-scope",
     "operation": "edit-scale",

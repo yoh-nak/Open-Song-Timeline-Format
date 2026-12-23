@@ -13,7 +13,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。下のDAW表では、制作工程のどこまでを担えるかを示します。
 
-**実装・提供状況**  ◎ 安定保証 **23** · ◐ 限定対応 **8** · P プレビュー **18** · △ 実験段階 **28** · E 参照例 **25**
+**実装・提供状況**  ◎ 安定保証 **24** · ◐ 限定対応 **7** · P プレビュー **18** · △ 実験段階 **28** · E 参照例 **25**
 
 **計画・未対応**  ◇ 計画段階 **2** ([音声のワープ処理](#scope-warp-render) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **2** ([圧縮MXLの読込](#scope-mxl) / [楽器別ステム分離](#scope-stems))
 
@@ -312,13 +312,13 @@ Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対�
 
 Project Sync r1 は同じプロジェクトを開いている各 Tool に確定した変更を通知します。別端末との同期は[ネットワークと共同制作](#area-network)を参照してください。 [仕様草案](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[記号の凡例](#legend) · **判定**　**◐** 限定対応 · **△** 実験段階 · **E** 参照例 · **?** 未検証
+[記号の凡例](#legend) · **判定**　**◎** 安定保証 · **△** 実験段階 · **E** 参照例 · **?** 未検証
 
 **DAW / PLG / EXT**　**T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|---|
-| [Project Sync・変更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | TypeScript・Pythonの同一プロセス内で、編集確定後に依頼元を含む購読中の全Toolへ通知。ディスク保存前でも同期できます。 |
+| [Project Sync・変更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | SDK 1.xのPython・TypeScriptで依頼元を含む全購読者が保存前に最新の確定内容を取得できます。Windows x64の同一プロセス内で通知順24通りと公開競合を検証。 |
 | [参照権限とバックグラウンド更新](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | 選択中の音符を保ったまま、参照を許可された和声情報も更新します。購読範囲を狭めた後は新しい権限で再取得します。 |
 | [Undoと遅延通知の反映](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Windowsの試験用VST3を2台開き、編集後とUndo後の状態を両方で確認。古い改訂に対する提案はそのまま適用しません。 |
 | [再読込・保存競合の解決](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | SQLite参照例で保存改訂と操作IDを照合します。保存応答が失われても、再読込後に確定の有無を調べてから再試行できます。 |

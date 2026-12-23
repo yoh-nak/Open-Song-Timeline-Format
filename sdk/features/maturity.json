@@ -1933,23 +1933,23 @@
   },
   "sync-view": {
     "area": "project-sync",
-    "level": "scoped",
+    "level": "stable",
     "target": "../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit",
     "en": [
       "Project Sync · change notifications",
-      "The TypeScript and Python in-process hosts notify all subscribed Tools after commit, including the originator. Saving to disk is optional."
+      "SDK 1.x Python and TypeScript in-process hosts let all subscribers poll the latest commit before saving. Windows x64 tests cover 24 delivery orders and competing writes."
     ],
     "ja": [
       "Project Sync・変更通知",
-      "TypeScript・Pythonの同一プロセス内で、編集確定後に依頼元を含む購読中の全Toolへ通知。ディスク保存前でも同期できます。"
+      "SDK 1.xのPython・TypeScriptで依頼元を含む全購読者が保存前に最新の確定内容を取得できます。Windows x64の同一プロセス内で通知順24通りと公開競合を検証。"
     ],
     "es": [
       "Project Sync · avisos de cambios",
-      "Los anfitriones TypeScript y Python notifican tras confirmar a todos los Tools suscritos, incluido el emisor, sin exigir escritura en disco."
+      "SDK 1.x en Python y TypeScript dentro del proceso. Todo suscriptor consulta la revisión antes de guardar. Windows x64 cubre 24 órdenes de entrega y publicaciones en conflicto."
     ],
     "zh": [
       "Project Sync · 变更通知",
-      "TypeScript 和 Python 进程内宿主在提交后通知所有订阅的 Tool，包括发起方。无需先写入磁盘。"
+      "SDK 1.x 的 TypeScript 和 Python 进程内宿主支持包括发起方在内的所有订阅者在保存前查询最新提交。Windows x64 安装包已验证 24 种通知顺序及发布冲突。"
     ]
   },
   "sync-grants": {

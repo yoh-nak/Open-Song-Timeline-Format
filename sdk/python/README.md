@@ -136,3 +136,11 @@ assert negotiate_draft_tool(host, tool, target, features) is None
 Pass decoded declarations with nonempty names. Use the highest shared positive integer up to 2**53 - 1. Booleans do not qualify. All rows apply to every advertised revision. Host rows identify supported operation and target pairs. For the exact target, each tool row requires every listed feature. Alternative rows qualify independently. Each operation appears once in first eligible tool order. No common revision or eligible operation returns `None`. Results are fresh dictionaries with independent mutable lists.
 
 For a single available feature pass `{"stop"}` or `["stop"]`. A bare string or bytes now returns `None` to prevent substring matches. Malformed requirement lists cannot grant an operation. Use an empty list for no requirements. Validate wire declarations before negotiating. Recheck after host or selection changes. Discovery, proposal transport, authorization, execution and Undo have separate contracts.
+
+## Project Sync notifications
+
+SDK 1.x guarantees serialized in-process polling. Give each open project a unique ID. Poll `notice` from the last **accepted** revision, even for the sender. Repeat a missed poll. On `notify`, hide the old snapshot and use `read` and `accept` to refresh. A newer notice raises the minimum acceptable revision. Disconnect clients on close.
+
+Publish complete authorized views after commit. A competing commit or closure during capture raises `SDK.STALE_ARTIFACT`. A changed set of scopes raises `SDK.INVALID_ARGUMENT`. Neither failure publishes the rejected views. No signature migration is needed. Persistence and external DAWs are outside this guarantee.
+
+[Run the paired example](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)

@@ -13,7 +13,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **23** · ◐ Limited support **8** · P Preview **18** · △ Experimental **28** · E Reference example **25**
+**Implementation**  ◎ Stable contract **24** · ◐ Limited support **7** · P Preview **18** · △ Experimental **28** · E Reference example **25**
 
 **Plans and gaps**  ◇ Planned **2** ([Audio warp rendering](#scope-warp-render) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **2** ([Compressed MXL input](#scope-mxl) / [Instrument stems](#scope-stems))
 
@@ -312,13 +312,13 @@ Editing Profile r1 lets a Tool propose changes to selected project data. The Cor
 
 Project Sync r1 tells Tools sharing an open project about committed changes. See [network collaboration](#area-network) for separate machines. [Draft](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[Symbol key](#legend) · **Status**　**◐** Limited support · **△** Experimental · **E** Reference example · **?** Unverified
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **△** Experimental · **E** Reference example · **?** Unverified
 
 **DAW / PLG / EXT**　**T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|---|
-| [Project Sync · change notifications](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | The TypeScript and Python in-process hosts notify all subscribed Tools after commit, including the originator. Saving to disk is optional. |
+| [Project Sync · change notifications](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | SDK 1.x Python and TypeScript in-process hosts let all subscribers poll the latest commit before saving. Windows x64 tests cover 24 delivery orders and competing writes. |
 | [Read permissions and background refresh](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Refresh the authorized project view while preserving the current selection. A note editor can receive updated harmony without gaining broader access. |
 | [Undo and delayed notifications](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Two test VST3 instances on Windows read the changed and undone views. Revision checks prevent applying an obsolete proposal. |
 | [Reopen and resolve conflicting saves](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | The SQLite example checks the stored revision and operation ID after reopening. A lost reply can be checked before retrying a save. |

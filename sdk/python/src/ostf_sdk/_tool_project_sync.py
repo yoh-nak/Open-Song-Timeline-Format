@@ -71,6 +71,10 @@ class ProjectSyncHost:
         if self._revision == MAX_SAFE_INTEGER:
             raise SdkError("SDK.RESOURCE_LIMIT", "Project revisions exhausted.")
         next_views = self._capture(views)
+        # A caller-provided mapping may publish or close while being copied.
+        self._require_open()
+        if expected_revision != self._revision:
+            raise SdkError("SDK.STALE_ARTIFACT", "Project revision changed.")
         if next_views.keys() != self._views.keys():
             raise SdkError("SDK.INVALID_ARGUMENT", "Published views must cover the existing read scopes.")
         self._views = next_views
@@ -104,6 +108,8 @@ class ProjectSyncHost:
 
     @staticmethod
     def _capture(views: Mapping[str, ByteSequence]) -> dict[str, ByteSequence]:
+        if not isinstance(views, Mapping):
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected named immutable project views.")
         copy = dict(views)
         if not copy or any(not isinstance(scope, str) or not scope or not isinstance(view, ByteSequence)
                            for scope, view in copy.items()):
@@ -138,7 +144,7 @@ class ProjectSyncClient:
         if identifier != self._subscription_id:
             return False
         revision = self._check_revision(notice.get("projectRevision"))
-        if revision <= self._minimum_revision:
+        if not self._connected or revision <= self._minimum_revision:
             return False
         self._minimum_revision = revision
         self._snapshot = None

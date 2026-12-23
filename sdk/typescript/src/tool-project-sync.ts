@@ -66,6 +66,9 @@ export class ProjectSyncHost {
     if (expectedRevision !== this.#revision) throw new SdkError("SDK.STALE_ARTIFACT", "Project revision changed.");
     if (this.#revision === Number.MAX_SAFE_INTEGER) throw new SdkError("SDK.RESOURCE_LIMIT", "Project revisions exhausted.");
     const next = this.#capture(views);
+    // Iterating caller-owned views can re-enter publication or close the host.
+    this.#requireOpen();
+    if (expectedRevision !== this.#revision) throw new SdkError("SDK.STALE_ARTIFACT", "Project revision changed.");
     if (next.size !== this.#views.size || [...this.#views.keys()].some(scope => !next.has(scope))) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Published views must cover the existing read scopes.");
     }
@@ -101,6 +104,9 @@ export class ProjectSyncHost {
   }
 
   #capture(views: ReadonlyMap<string, ByteSequence>): Map<string, ByteSequence> {
+    if (!views || typeof views[Symbol.iterator] !== "function") {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected named immutable project views.");
+    }
     const copy = new Map(views);
     if (!copy.size || [...copy].some(([scope, view]) => typeof scope !== "string" || !scope || !(view instanceof ByteSequence))) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected named immutable project views.");
@@ -117,12 +123,13 @@ export class ProjectSyncClient {
   #connected = true;
 
   constructor(initial: ProjectSyncSnapshot) {
-    if (!initial || typeof initial.subscriptionId !== "string" || !initial.subscriptionId) {
+    const id = initial?.subscriptionId;
+    if (typeof id !== "string" || !id) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an initial subscription snapshot.");
     }
-    this.#subscriptionId = initial.subscriptionId;
-    this.#minimumRevision = initial.projectRevision;
-    this.#snapshot = this.#capture(initial);
+    this.#subscriptionId = id;
+    this.#snapshot = this.#capture(initial.projectRevision, initial.view);
+    this.#minimumRevision = this.#snapshot.projectRevision;
   }
 
   /** A fresh view, unavailable while a refresh is pending or after disconnect. */
@@ -131,14 +138,15 @@ export class ProjectSyncClient {
   /** Apply a newer notice and hide the stale view; ignore duplicates and other subscriptions. */
   notify(notice: Omit<ProjectSyncSnapshot, "view">): boolean {
     if (!this.#connected) return false;
-    if (!notice || typeof notice !== "object" || Array.isArray(notice) ||
-      typeof notice.subscriptionId !== "string" || !notice.subscriptionId) {
+    const id = notice?.subscriptionId;
+    if (typeof notice !== "object" || Array.isArray(notice) || typeof id !== "string" || !id) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a project update notice with a subscription ID.");
     }
-    if (notice.subscriptionId !== this.#subscriptionId) return false;
-    this.#checkRevision(notice.projectRevision);
-    if (notice.projectRevision <= this.#minimumRevision) return false;
-    this.#minimumRevision = notice.projectRevision;
+    if (id !== this.#subscriptionId) return false;
+    const revision = notice.projectRevision;
+    this.#checkRevision(revision);
+    if (!this.#connected || revision <= this.#minimumRevision) return false;
+    this.#minimumRevision = revision;
     this.#snapshot = undefined;
     return true;
   }
@@ -152,14 +160,17 @@ export class ProjectSyncClient {
   /** Accept a complete reply only if it satisfies the latest outstanding refresh. */
   accept(snapshot: ProjectSyncSnapshot): boolean {
     if (!this.#connected || this.#snapshot) return false;
-    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot) ||
-      typeof snapshot.subscriptionId !== "string" || !snapshot.subscriptionId) {
+    const id = snapshot?.subscriptionId;
+    if (typeof snapshot !== "object" || Array.isArray(snapshot) || typeof id !== "string" || !id) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a project snapshot with a subscription ID.");
     }
-    if (snapshot.subscriptionId !== this.#subscriptionId) return false;
-    this.#checkRevision(snapshot.projectRevision);
-    if (snapshot.projectRevision < this.#minimumRevision) return false;
-    this.#snapshot = this.#capture(snapshot);
+    if (id !== this.#subscriptionId) return false;
+    const revision = snapshot.projectRevision;
+    this.#checkRevision(revision);
+    if (revision < this.#minimumRevision) return false;
+    const reply = this.#capture(revision, snapshot.view);
+    if (!this.#connected || this.#snapshot || revision < this.#minimumRevision) return false;
+    this.#snapshot = reply;
     this.#minimumRevision = this.#snapshot.projectRevision;
     return true;
   }
@@ -176,13 +187,13 @@ export class ProjectSyncClient {
     }
   }
 
-  #capture(snapshot: ProjectSyncSnapshot): ProjectSyncSnapshot {
-    this.#checkRevision(snapshot.projectRevision);
-    if (!(snapshot.view instanceof ByteSequence)) {
+  #capture(projectRevision: number, view: ByteSequence): ProjectSyncSnapshot {
+    this.#checkRevision(projectRevision);
+    if (!(view instanceof ByteSequence)) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected an immutable project view.");
     }
     return Object.freeze({
-      subscriptionId: this.#subscriptionId, projectRevision: snapshot.projectRevision, view: snapshot.view,
+      subscriptionId: this.#subscriptionId, projectRevision, view,
     });
   }
 }

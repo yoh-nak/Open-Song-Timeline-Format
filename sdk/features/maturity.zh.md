@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。下方 DAW 表说明制作流程的覆盖情况。
 
-**实现与提供情况**  ◎ 稳定保证 **23** · ◐ 有限支持 **8** · P 预览版 **18** · △ 实验阶段 **28** · E 参考示例 **25**
+**实现与提供情况**  ◎ 稳定保证 **24** · ◐ 有限支持 **7** · P 预览版 **18** · △ 实验阶段 **28** · E 参考示例 **25**
 
 **规划与缺口**  ◇ 规划中 **2** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -312,13 +312,13 @@ Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core
 
 Project Sync r1 将已提交的修改通知打开同一工程的各个 Tool。跨设备同步见[网络协作](#area-network)。 [草案](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[符号说明](#legend) · **状态**　**◐** 有限支持 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+[符号说明](#legend) · **状态**　**◎** 稳定保证 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
 
 **DAW / PLG / EXT**　**T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|---|
-| [Project Sync · 变更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | TypeScript 和 Python 进程内宿主在提交后通知所有订阅的 Tool，包括发起方。无需先写入磁盘。 |
+| [Project Sync · 变更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◎** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | SDK 1.x 的 TypeScript 和 Python 进程内宿主支持包括发起方在内的所有订阅者在保存前查询最新提交。Windows x64 安装包已验证 24 种通知顺序及发布冲突。 |
 | [读取授权与后台刷新](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | 保留当前音符选择并刷新获准读取的和声。缩小订阅范围后按新权限重新获取。 |
 | [撤销与延迟通知](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | Windows 上两个 VST3 测试实例读取编辑和撤销后的状态。修订检查防止沿用过期提案。 |
 | [重开与保存冲突处理](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | SQLite 示例在重开后核对存储修订号及操作 ID。丢失响应时先确认结果再重试。 |

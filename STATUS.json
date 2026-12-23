@@ -1942,6 +1942,12 @@
     "limits": "Reference modules only. No third-party DAW or arbitrary plug-in coverage. Unrelated pitch pages differ from the catalog generator.",
     "next": "Exercise dynamic removal and rebinding while the other instance remains active. Reproduce with examples/sdk/tools-editing/README.md#clap-pair."
   },
+  "projectSyncNotifications": {
+    "branch": "develop",
+    "scope": "SDK 1.1.27 local builds, serialized in-process notifications in sdk/typescript/src/tool-project-sync.ts and sdk/python/src/ostf_sdk/_tool_project_sync.py",
+    "verified": "Windows x64 wheel and npm tarball. Each consumer passed 24 delivery orders, competing publication and harmony edit/Undo. examples/sdk/tools-editing/check_sync_contract.py",
+    "next": "Run tools/check_selected_velocity.py --operation sync on macOS and Linux. External DAW delivery unverified. No release."
+  },
   "scaleAdditions": {
     "branch": "develop",
     "verifiedCommit": "da64ed9da8685e7c1766e7fc65b9cd09a0a506b3",

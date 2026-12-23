@@ -1186,6 +1186,16 @@ In the portable run, the test tool runs as a subprocess through standard input a
 
 ## Refresh background harmony after a commit
 
+SDK 1.x guarantees serialized in-process polling. Give each open project a unique ID. Poll `notice` from the last **accepted** revision, even for the sender. Repeat a missed poll. On `notify`, hide the old snapshot and use `read` and `accept` to refresh. A newer notice raises the minimum acceptable revision. Disconnect clients on close.
+
+Publish complete authorized views after commit. A competing commit or closure during capture raises `SDK.STALE_ARTIFACT`. A changed set of scopes raises `SDK.INVALID_ARGUMENT`. Neither failure publishes the rejected views. No signature migration is needed. Persistence and external DAWs are outside this guarantee.
+
+- 日本語 — 依頼元も最後に受理した改訂から再照会します。通知がまとめて届いても最新の表示だけを採用します。
+- Español — El emisor también consulta desde la última revisión aceptada. Si se agrupan avisos, solo se muestra la vista actualizada.
+- 简体中文 — 发起方也从上次接受的版本开始查询。合并通知后只显示最新视图。
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation sync` to test the installed wheel and npm tarball. Each consumer checks all 24 orders of four notices with replies in reverse order, plus a competing publication.
+
 These two examples run the same scale edit on the host. The Tool that displays Notes reads the updated harmony without changing its selection. The examples also test a notes-only read grant, a different open project, an old proposal, coalesced notices and Undo. They drive ProjectSyncClient with a delayed reply and verify that it exposes the refreshed view only after receiving the expected revision.
 
 ```sh
