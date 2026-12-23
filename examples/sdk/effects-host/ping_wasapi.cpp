@@ -6,6 +6,9 @@
 #include <avrt.h>
 #include "ping_insert.h"
 #include "duck_insert.h"
+#include "duck_display.h"
+#include <atomic>
+#include <thread>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -314,7 +317,72 @@ void short_offline(unsigned hz) {
     }
 }
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter) {
+// The simulated display owns all window storage. Neither sleeping nor
+// recording windows happens in the audio callback.
+struct DisplayTest {
+    std::unique_ptr<duck_display,decltype(&duck_display_destroy)> bridge{nullptr,duck_display_destroy};
+    std::vector<duck_window> windows;
+    std::atomic<bool> done{false};
+    std::thread reader;
+
+    void start() {
+        duck_display* handle=nullptr;
+        CHECK(!duck_display_create(&handle));
+        bridge.reset(handle);
+        windows.reserve(2048);
+        reader=std::thread([this] {
+            bool stalled=false;
+            do {
+                const bool stall=!stalled && windows.size()>=10;
+                if (stall) stalled=true;
+                std::this_thread::sleep_for(std::chrono::milliseconds(stall ? 250 : 33));
+                duck_window w{};
+                if (duck_display_take(bridge.get(),&w)) windows.push_back(w);
+            } while (!done.load());
+            duck_window tail{};
+            if (duck_display_take(bridge.get(),&tail)) windows.push_back(tail);
+        });
+    }
+    void stop() {
+        done.store(true);
+        if (reader.joinable()) reader.join();
+    }
+    ~DisplayTest() { stop(); }
+    void verify(const std::vector<duck_meter>& readings,unsigned calls) {
+        stop();
+        size_t offset=0;
+        uint64_t longest=0, frames=0;
+        for (const auto& w:windows) {
+            CHECK(w.segment==1);
+            if (!w.blocks) {
+                CHECK(!offset && !w.frames && w.minimum_gain==1 && w.final_gain==1);
+                continue;
+            }
+            CHECK(w.blocks<=calls-offset);
+            longest=std::max(longest,w.blocks);
+            uint64_t n=0;
+            float minimum=1, in[2]={}, out[2]={};
+            for (uint64_t i=0;i<w.blocks;++i) {
+                const auto& r=readings[offset++];
+                n+=r.frames;
+                minimum=std::min(minimum,r.minimum_gain);
+                for (unsigned c=0;c<2;++c) {
+                    in[c]=std::max(in[c],r.input_peak[c]);
+                    out[c]=std::max(out[c],r.output_peak[c]);
+                }
+            }
+            CHECK(w.frames==n && w.minimum_gain==minimum && w.final_gain==readings[offset-1].final_gain);
+            for (unsigned c=0;c<2;++c)
+                CHECK(w.input_peak[c]==in[c] && w.output_peak[c]==out[c]);
+            frames+=n;
+        }
+        CHECK(offset==calls && windows.size()>10 && longest>=10);
+        std::fprintf(stderr,"windows=%zu blocks=%zu frames=%llu longest=%llu\n",windows.size(),
+                     offset,(unsigned long long)frames,(unsigned long long)longest);
+    }
+};
+
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -357,6 +425,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter);
     Transport transport;
     f.snapshot=save;
+    DisplayTest ui;
     std::vector<duck_meter> readings(meter ? f.length : 0);
     if (restart) transport.prepare(f);
     // One frame per packet is the worst case. Never grow storage during playback.
@@ -388,6 +457,10 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
         HR(sink->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT));
         unsigned calls=0,lo=capacity,hi=0,over=0,empty=0,late=0;
         double peak=0,service=0;
+        if (display) {
+            ui.start();
+            duck_display_begin_segment(ui.bridge.get());
+        }
         AudioTask task(mmcss);
         HR(client->Start());
         auto previous=Clock::now();
@@ -405,6 +478,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
             auto* dst=reinterpret_cast<float*>(data);
             bool ok=small ? render_packet(f,dst,n,blocks.data(),used) : f.process(dst,n);
             if (ok && meter) ok=!duck_read_meter(f.duck.get(),&readings[calls]);
+            if (ok && display) ok=!duck_display_publish(ui.bridge.get(),&readings[calls]);
             const auto after=Clock::now();
             HR(sink->ReleaseBuffer(n,ok ? 0 : AUDCLNT_BUFFERFLAGS_SILENT));
             const auto released=Clock::now();
@@ -427,6 +501,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
         }
         HR(client->Stop());
         task.finish();
+        if (display) ui.verify(readings,calls);
         if (save) CHECK(!duck_restore_stopped(f.duck.get(),f.saved,sizeof f.saved));
         HR(client->Reset());
         if (restart) {
@@ -509,7 +584,8 @@ int main(int argc,char** argv) try {
     const bool minimum=argc==2 && std::string_view(argv[1])=="--wasapi-64-min";
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
-    const bool meter=argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter";
+    const bool display=argc==2 && std::string_view(argv[1])=="--wasapi-duck-display";
+    const bool meter=display || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter");
     const bool duck_lr=meter || save || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-lr");
     const bool interleaved=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense");
     const bool toggle=argc==2 && std::string_view(argv[1])=="--wasapi-bypass";
@@ -522,7 +598,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

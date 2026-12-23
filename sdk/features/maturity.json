@@ -487,20 +487,20 @@
     "level": "example",
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
-      "Piano staff and beam editing",
-      "Python example. Pickups, short endings, tuplets, cross-staff beams and OSTFP. No DAW or renderer. 338 cases · Windows x64 · SDK 1.1.27 + develop"
+      "Piano staff, beam and rest editing",
+      "Python example. Rest gaps, pickup, short ending, cross-staff beams and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
-      "ピアノ譜の譜表移動と連桁編集",
-      "Python参照例。弱起・短縮最終小節・連符・譜表間の連桁・OSTFP往復を確認。DAW・描画は未検証。 338例 · Windows x64 · SDK 1.1.27 + develop"
+      "ピアノ譜の譜表移動・連桁・休符編集",
+      "Python参照例。休符による連桁の中断、弱起・短縮最終小節、譜表間の連桁とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
-      "Pentagramas y barras de piano",
-      "Python. Anacrusa, cierre abreviado, grupos irregulares, barras entre pentagramas y OSTFP. Sin DAW ni renderizado. 338 casos · Windows x64 · SDK 1.1.27 + develop"
+      "Pentagramas, barras y silencios de piano",
+      "Ejemplo Python. Silencios, anacrusa, cierre corto, barras y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
-      "钢琴谱跨谱表移动与符杠编辑",
-      "Python 示例。已验证弱起、缩短的末小节、连音、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 338 例 · Windows x64 · SDK 1.1.27 + develop"
+      "钢琴谱跨谱表移动、符杠和休止符编辑",
+      "Python 示例。已验证休止符间隔、弱起、缩短的末小节、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {

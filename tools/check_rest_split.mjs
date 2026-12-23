@@ -1,0 +1,56 @@
+// Run with npm package root, Python executable and Python package directory.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const [npm, python, site] = process.argv.slice(2);
+const {stagePianoScore, stageNotationBeams, stageNotationRests, packageScore, openProject} =
+  await import(pathToFileURL(resolve(npm,"dist/core-entry.js")).href);
+const script = fileURLToPath(new URL("../examples/sdk/notation-melody/move_staff.py",import.meta.url));
+const hash = data => createHash("sha256").update(data).digest("hex");
+function run(input, args, error) {
+  const cmd = "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));sys.argv.pop(0);runpy.run_path(sys.argv[0],run_name='__main__')";
+  const out = spawnSync(python,["-ISB","-c",cmd,resolve(site),script,...args],{input});
+  assert.equal(out.status,error ? 2 : 0,out.stderr.toString());
+  if (!error) return out.stdout;
+  assert.equal(out.stdout.length,0);
+  assert.equal(JSON.parse(out.stderr).error,error);
+}
+const note = (id,startTick,pitch) => ({id,startTick,endTickExclusive:startTick+120,pitch});
+const upper = [0,360,480,600,720,840].map((s,i)=>note("p"+i,s,60+i));
+const piano = stagePianoScore(1,upper,[],["p3"],undefined,true).copyBytes();
+const beamed = stageNotationBeams(piano,["event:p4:0"]).copyBytes();
+const other = [["lower",0,0,480],["lower",0,480,1440],["melody",0,960,480]];
+const gap = ["melody",0,120,240];
+const source = Buffer.from(stageNotationRests(beamed,[...other,gap]).copyBytes());
+const expected = Buffer.from(stageNotationRests(beamed,[...other,["melody",0,120,120],["melody",0,240,120]]).copyBytes());
+const inspect = data => JSON.parse(run(data,["inspect"]));
+const report = inspect(source);
+const rest = report.events.find(e=>e.reason==="REST" && e.sourceTick===120);
+const args = ["split-rest","--event-id",rest.eventId,"--at-tick","240","--sha256",report.sourceSha256];
+const preview = JSON.parse(run(source,[...args,"--preview"]));
+const candidate = run(source,args);
+assert.deepEqual(candidate,expected);
+assert.equal(hash(source),preview.sourceSha256);
+assert.equal(hash(candidate),preview.candidateSha256);
+assert.deepEqual([preview.startTick,preview.splitTick,preview.endTickExclusive],[120,240,360]);
+const before = JSON.parse(source), after = JSON.parse(candidate);
+assert.deepEqual(preview.added,after.notation.events.slice(1,3));
+assert.deepEqual(after.tracks,before.tracks);
+assert.deepEqual(after.notation.spans,before.notation.spans);
+assert.deepEqual(after.notation.events.filter(e=>e.voiceId==="lower-voice"),
+  before.notation.events.filter(e=>e.voiceId==="lower-voice"));
+for (const map of [report,inspect(candidate)]) {
+  const following = map.events.find(e=>e.eventId==="event:p1:0");
+  assert.equal(following.action,null);
+  assert.equal(following.reason,"OUTSIDE_BEAM_GROUP");
+  assert.equal(map.events.find(e=>e.eventId==="event:p4:0").action,"join");
+}
+run(candidate,args,"STALE_SOURCE");
+run(candidate,["join","--event-id","event:p1:0","--sha256",hash(candidate)],"NOT_BEAM_BOUNDARY");
+const limits={maxArchiveBytes:200000,maxExpandedBytes:200000,maxMembers:3};
+const archive=(await packageScore(candidate,limits,"rest-gap","Rest gap")).original.copyBytes();
+assert.deepEqual(Buffer.from((await openProject(archive,limits)).score.original.copyBytes()),candidate);
+console.log("PASS rest split: preview, both voices, retained manual cut, no join across silence, stale edit and OSTFP");

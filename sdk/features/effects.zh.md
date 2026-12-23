@@ -71,4 +71,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · 分平面和交错，44.1/48 kHz 验证 DCK1 恢复和压缩量测量。静音 WASAPI 48 kHz，单声道检测，30 秒内 3000 次读数一致，无超时。未验证 DAW。 | [C99](../../examples/sdk/effects-host/DUCK.md#zh) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · 分平面和交错，44.1/48 kHz 验证 DCK1 恢复和显示区间切换。可选 C11 接口，静音 WASAPI 48 kHz，3000 块汇总为 609 次读数，无超时。未验证 DAW。 | [C99](../../examples/sdk/effects-host/DUCK.md#zh) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv) · [Display CSV](../../examples/sdk/effects-host/duck-display.csv) · [Segment CSV](../../examples/sdk/effects-host/duck-segment.csv) |

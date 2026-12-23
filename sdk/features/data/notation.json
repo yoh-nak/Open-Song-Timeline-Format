@@ -313,28 +313,28 @@
   },
   "piano-staff": {
     "en": {
-      "name": "Piano staff and beam editing",
-      "purpose": "Inspect actual measure ranges and beam actions by voice. Move notes and graces, preview hooks, split and rejoin beams.",
-      "status": "Python example. Pickups, short endings, tuplets, cross-staff beams and OSTFP. No DAW or renderer. 338 cases · Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py)"
+      "name": "Piano staff, beam and rest editing",
+      "purpose": "Move notes, inspect measures and beam actions, or preview and split a rest at a Source Tick. Keep other voices and beam cuts.",
+      "status": "Python example. Rest gaps, pickup, short ending, cross-staff beams and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Split rest](../../examples/sdk/notation-melody/staff.md#split-rest)"
     },
     "ja": {
-      "name": "ピアノ譜の譜表移動と連桁編集",
-      "purpose": "小節の実範囲と声部別の連桁操作を確認し、音符と装飾音の譜表移動、部分連桁のプレビュー、分割・再接続ができます。",
-      "status": "Python参照例。弱起・短縮最終小節・連符・譜表間の連桁・OSTFP往復を確認。DAW・描画は未検証。 338例 · Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py)"
+      "name": "ピアノ譜の譜表移動・連桁・休符編集",
+      "purpose": "小節の範囲と連桁操作を確認し、音符を移動できます。休符は指定した Source Tick で分割し、他の声部や手動の区切りを保ちます。",
+      "status": "Python参照例。休符による連桁の中断、弱起・短縮最終小節、譜表間の連桁とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [休符の分割](../../examples/sdk/notation-melody/staff.md#split-rest)"
     },
     "es": {
-      "name": "Pentagramas y barras de piano",
-      "purpose": "Consulte los límites reales de cada compás y las acciones por voz. Mueva notas y adornos, separe o una barras.",
-      "status": "Python. Anacrusa, cierre abreviado, grupos irregulares, barras entre pentagramas y OSTFP. Sin DAW ni renderizado. 338 casos · Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py)"
+      "name": "Pentagramas, barras y silencios de piano",
+      "purpose": "Mueva notas, consulte compases y barras, o divida un silencio en un tick de origen sin alterar otras voces ni cortes.",
+      "status": "Ejemplo Python. Silencios, anacrusa, cierre corto, barras y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Dividir un silencio](../../examples/sdk/notation-melody/staff.md#split-rest)"
     },
     "zh": {
-      "name": "钢琴谱跨谱表移动与符杠编辑",
-      "purpose": "查看每小节的实际范围和各声部的符杠操作。支持跨谱表移动、短符杠预览、拆分和重连。",
-      "status": "Python 示例。已验证弱起、缩短的末小节、连音、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 338 例 · Windows x64 · SDK 1.1.27 + develop",
-      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 例](../../examples/sdk/notation-melody/check_beam_pickups.py)"
+      "name": "钢琴谱跨谱表移动、符杠和休止符编辑",
+      "purpose": "移动音符，检查小节和符杠操作，或在指定源时间刻度预览并拆分休止符，保留其他声部和分组。",
+      "status": "Python 示例。已验证休止符间隔、弱起、缩短的末小节、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop",
+      "links": "[Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [拆分休止符](../../examples/sdk/notation-melody/staff.md#split-rest)"
     }
   }
 }

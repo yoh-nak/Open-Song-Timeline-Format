@@ -1,4 +1,13 @@
 {
+  "embeddedCompressorDisplay": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "8666e3ee660a9c1be9d8dc0f395040c8b25d9972",
+    "source": "examples/sdk/effects-host/duck_display.c",
+    "contract": "examples/sdk/effects-host/DUCK.md#display",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. C99 embedding 3/3, host 4/4, static audit 26 definitions, 3 negatives. DCK1 success/failure at 44.1/48 kHz. Three million synthetic publications with 61 segment changes per million. Muted WASAPI MMCSS Audio 48 kHz 30 s, startup boundary, 250 ms reader pause, 609 reads covered 3000 packets, peak DSP 284.2 us, no observed misses. Catalog 4 languages, 11 tests passed.",
+    "limits": "Optional C11 bridge, one producer and one reader. Rebuild consumers with matching duck_window header. No real DAW or UI guarantee. Restore outside callback.",
+    "next": "python examples/sdk/effects-host/check_dense.py examples/sdk/effects-host/duck-segment.csv"
+  },
   "onsetNoiseCovariance": {
     "branch": "develop",
     "verifiedSource": "0fe18f7059cf47fc2bb5a0a830a49e3393d289ab",
@@ -28526,7 +28535,8 @@
     "limits": "Reference example for exact SDK piano output. No DAW, renderer or new package.",
     "accidentals": "Explicit C major recalculates sharp and natural. Default spelling retains written pitches.",
     "pickupCheck": "examples/sdk/notation-melody/check_beam_pickups.py passed 338 cases each on 1.1.27 and development (112 pickup, 224 short final, 2 controls).",
-    "next": "Verify beam suggestions around rest gaps and manual rest subdivisions."
+    "restSplit": "examples/sdk/notation-melody/check_rest_split.py and tools/check_rest_split.mjs passed on SDK 1.1.27 and development. Source Tick rest preview and split, preserved other groups and beam breaks, gap rejection, short ending, 10 negative cases and exact OSTFP reopen.",
+    "next": "Verify selection-based joining of adjacent written rests."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",
