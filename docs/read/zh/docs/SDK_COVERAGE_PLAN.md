@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · 实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、分声部休止符分组和附点休止符。支持单音及最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · 实验阶段 · Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、分声部休止符分组和附点休止符。支持单音及最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 [开发版导出提供稳定保证，保存前重新读取并核对。](../../../../examples/sdk/musicxml-playback/export.md#zh)
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.zh) · 与 SVP、VSQX、VPR、USTX 和 DAWproject 的实验性双向转换。Python 示例已往返验证 3 轨 24 个音符，未在实际编辑器中验证。
 

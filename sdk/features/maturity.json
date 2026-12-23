@@ -400,23 +400,23 @@
   },
   "xml-export": {
     "area": "conversion",
-    "level": "scoped",
-    "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
+    "level": "stable",
+    "target": "../../examples/sdk/musicxml-playback/export.md#export{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
-      "1–8 aligned SDK parts. Written verses or plain one-to-one vocal text. No phonetics. Preserves explicit rest groups."
+      "Develop CLI. 1–8 aligned parts, 1–2 voices each. Reopens and compares tempo, meters, notes, ties, rests and lyrics before creating a new file. Version 1 report."
     ],
     "ja": [
       "MusicXML 4.0 · Python CLI書出",
-      "小節がそろった1〜8パート。楽譜の歌詞、または1音1単位の歌唱用テキストに対応。発音記号は対象外です。指定した休符の区切りを保持します。"
+      "開発版CLI。小節がそろった1〜8パート、各1〜2声。保存前に再読込してテンポ・拍子・音符・タイ・休符・歌詞を照合。新規ファイルとバージョン1のレポートを出力します。"
     ],
     "es": [
       "MusicXML 4.0 · Exportación CLI de Python",
-      "De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas. Conserva los grupos de silencios."
+      "CLI de desarrollo. 1–8 partes alineadas, 1–2 voces por parte. Relee y compara tempo, compases, notas, ligaduras, silencios y letra antes de crear un archivo. Informe de versión 1."
     ],
     "zh": [
       "MusicXML 4.0 · Python CLI 导出",
-      "1 至 8 个对齐的乐部。支持谱面歌词或每音一个文本单元。不含音素。保留指定的休止符分组。"
+      "开发版 CLI。1 至 8 个对齐的乐部，每个 1 至 2 个声部。新建文件前重新读取并核对速度、拍号、音符、延音线、休止符和歌词。报告版本为 1。"
     ]
   },
   "layout": {

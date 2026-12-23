@@ -46,7 +46,7 @@
 | [USTX · OpenUtau](conversion.ja.md#ustx) | 音符・歌詞 | 音符・歌詞 | → Core | Core → USTX | 実験段階・LibreSVIP経由。各トラック単音、1音に歌詞1単位。調声・歌手は保証外。 |
 | [DAWproject 1.0](conversion.ja.md#dawproject) | 音符・ベロシティ | 音符・ベロシティ | → Core | Core → DAWproject | 実験段階のPython CLI。固定4/4・一定テンポ・トラックごとに全長1クリップ、チャンネル0。24音の往復と両XMLのXSD適合を確認。歌詞、音声、経路、機器、自動制御は移しません。 |
 | [MusicXML 4.0 · 部分取込](conversion.ja.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | 安定保証・非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
-| [MusicXML 4.0 · Python CLI](conversion.ja.md#musicxml-io) | .musicxml | .musicxml | → Core | Core → MusicXML | 書出は限定対応。相互変換は実験段階で、小節のそろった1～8パートと複数番の歌詞に対応。反復、発音指定、圧縮MXLは扱いません。 |
+| [MusicXML 4.0 · Python CLI](conversion.ja.md#musicxml-io) | .musicxml | .musicxml | → Core | Core → MusicXML | 開発版の書出は保存前の再読込照合を含めて安定保証。相互変換は実験段階で、小節のそろった1～8パートと複数番の歌詞に対応。反復、発音指定、圧縮MXLは扱いません。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | オフライン処理例。レートとチャンネル数は処理ごとに確認。 |
 
 <a id="hosts"></a>

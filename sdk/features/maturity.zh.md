@@ -13,7 +13,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **29** · ◐ 有限支持 **7** · P 预览版 **23** · △ 实验阶段 **28** · E 参考示例 **28**
+**实现与提供情况**  ◎ 稳定保证 **30** · ◐ 有限支持 **6** · P 预览版 **23** · △ 实验阶段 **28** · E 参考示例 **28**
 
 **规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [多设备同步播放](#scope-network-playback) / [移动、调整长度和删除音符](#scope-piano-roll-general-edit)) · × 暂不支持 **2** ([压缩 MXL 读取](#scope-mxl) / [按乐器分轨](#scope-stems))
 
@@ -114,7 +114,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 
 [◇ 外部设备和 LLM 通过宿主请求转换的设计方案（未实现）](../../examples/sdk/external-conversion.md#plan.zh)
 
-[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **◐** 有限支持 · **△** 实验阶段 · **×** 暂不支持 · **?** 未验证 · **—** 范围之外
+[符号说明](#legend) · **状&#8288;态**　**◎** 稳定保证 · **△** 实验阶段 · **×** 暂不支持 · **?** 未验证 · **—** 范围之外
 
 **DAW / PLG / EXT**　**D** 开发版 · **F** 文件交换 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
 
@@ -126,7 +126,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [MusicXML 双向转换](conversion.zh.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python CLI 支持 1 至 8 个对齐的乐部，每个最多两个声部。已验证两段歌词、分声部休止符分组和附点休止符。支持单音及最多八个等长音组成的和弦拆分，含附点和复附点。不含歌词延长线及反复。 |
 | [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.zh.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
 | [压缩 MXL 读取](../SCOPE.json)<a id="scope-mxl"></a> | **×** | × | × | — | × | 导入接口仅接受未压缩的 MusicXML。 |
-| [MusicXML 4.0 · Python CLI 导出](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh)<a id="scope-xml-export"></a> | **◐** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 1 至 8 个对齐的乐部。支持谱面歌词或每音一个文本单元。不含音素。保留指定的休止符分组。 |
+| [MusicXML 4.0 · Python CLI 导出](../../examples/sdk/musicxml-playback/export.md#export.zh)<a id="scope-xml-export"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 开发版 CLI。1 至 8 个对齐的乐部，每个 1 至 2 个声部。新建文件前重新读取并核对速度、拍号、音符、延音线、休止符和歌词。报告版本为 1。 |
 | [歌声工程双向转换 · SVP](conversion.zh.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 |
 | [歌声工程双向转换 · VSQX](conversion.zh.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 需指定输出语言。 |
 | [歌声工程双向转换 · VPR](conversion.zh.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 空轨名会重新生成。 |

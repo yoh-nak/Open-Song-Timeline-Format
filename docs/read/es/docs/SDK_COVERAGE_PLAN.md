@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones.
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · Experimental · CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones. [Exportación estable en desarrollo con verificación previa al guardado.](../../../../examples/sdk/musicxml-playback/export.md#es)
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.es) · Intercambio experimental con SVP, VSQX, VPR, USTX y DAWproject. El ejemplo Python verificó 24 notas en tres pistas. Sin pruebas en editores.
 

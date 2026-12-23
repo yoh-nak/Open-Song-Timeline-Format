@@ -32,7 +32,7 @@ profile = json.loads(describe_capabilities())
 print(SDK_VERSION, [offer["id"] for offer in profile["offers"]])
 ```
 
-Try `ostf-convert import-musicxml score.musicxml new.ostf` to create a standalone Core score. Use `ostf-convert export-musicxml melody.ostf melody.musicxml` to create a new MusicXML 4.0 file from a supported SDK melody or piano part. [Example and limits](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/roundtrip.md)
+Try `ostf-convert import-musicxml score.musicxml new.ostf` to create a standalone Core score. The [stable develop export contract](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/export.md#en) covers `ostf-convert export-musicxml melody.ostf melody.musicxml` for 1–8 aligned SDK parts. The CLI reopens and compares the candidate before writing a new file. Import and general interchange remain experimental. [Example and limits](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/musicxml-playback/roundtrip.md)
 
 Use `ostf-validate --auto-core song.ostf` to validate a standalone score. The JSON report identifies the executed checks. The SDK also provides `ostf-convert` and `ostf-lite`. Each operation has its own supported inputs, budgets and diagnostics. [API reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/sdk/API_REFERENCE.md) · [Examples](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/develop/examples/sdk)
 

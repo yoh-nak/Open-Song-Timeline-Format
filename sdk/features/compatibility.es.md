@@ -46,7 +46,7 @@ Lectura y escritura operan sobre los datos. Importar y exportar conectan flujos 
 | [USTX · OpenUtau](conversion.es.md#ustx) | Notas y letra | Notas y letra | → Core | Core → USTX | Experimental · LibreSVIP, una sílaba por nota y pistas monofónicas. Sin garantía de afinación ni cantante. |
 | [DAWproject 1.0](conversion.es.md#dawproject) | Notas y velocidad | Notas y velocidad | → Core | Core → DAWproject | CLI Python experimental. 4/4 y tempo fijos, un clip completo por pista, canal 0. Se verificaron 24 notas y ambos esquemas XML. Sin letras, audio, rutas, dispositivos ni automatización. |
 | [MusicXML 4.0 · Importación parcial](conversion.es.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | Estable · Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
-| [MusicXML 4.0 · Python CLI](conversion.es.md#musicxml-io) | .musicxml | .musicxml | → Core | Core → MusicXML | Exportación limitada. Ida y vuelta experimental para 1–8 partes alineadas con letra. Sin repeticiones, fonética ni MXL comprimido. |
+| [MusicXML 4.0 · Python CLI](conversion.es.md#musicxml-io) | .musicxml | .musicxml | → Core | Core → MusicXML | Exportación estable en desarrollo con verificación previa al guardado. Ida y vuelta experimental para 1–8 partes alineadas con letra. Sin repeticiones, fonética ni MXL comprimido. |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | Ejemplo sin conexión. Comprueba frecuencia y canales por efecto. |
 
 <a id="hosts"></a>

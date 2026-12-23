@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **29** · ◐ Soporte limitado **7** · P Vista previa **23** · △ Experimental **28** · E Ejemplo de referencia **28**
+**Implementación**  ◎ Contrato estable **30** · ◐ Soporte limitado **6** · P Vista previa **23** · △ Experimental **28** · E Ejemplo de referencia **28**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Reproducción sincronizada](#scope-network-playback) / [Mover, redimensionar y eliminar notas](#scope-piano-roll-general-edit)) · × Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -114,7 +114,7 @@ Los símbolos enlazados llevan a las pruebas.
 
 [◇ Solicitudes de conversión desde dispositivos y LLM mediante un anfitrión · solo diseño](../../examples/sdk/external-conversion.md#plan.es)
 
-[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **◐** Soporte limitado · **△** Experimental · **×** Sin soporte · **?** Sin verificar · **—** Fuera de alcance
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **△** Experimental · **×** Sin soporte · **?** Sin verificar · **—** Fuera de alcance
 
 **DAW / PLG / EXT**　**D** En desarrollo · **F** Archivo · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
 
@@ -126,7 +126,7 @@ Los símbolos enlazados llevan a las pruebas.
 | [Intercambio MusicXML](conversion.es.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | CLI Python. 1–8 partes, 1–2 voces por parte. Dos estrofas, silencios agrupados, ligaduras con puntillo y doble puntillo y acordes de hasta 8 notas iguales en duración. Sin extensiones ni repeticiones. |
 | [MusicXML 4.0 · importación](conversion.es.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.es.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
 | [Lectura de MXL comprimido](../SCOPE.json)<a id="scope-mxl"></a> | **×** | × | × | — | × | El importador solo acepta MusicXML sin comprimir. |
-| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **◐** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas. Conserva los grupos de silencios. |
+| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/export.md#export.es)<a id="scope-xml-export"></a> | **◎** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | CLI de desarrollo. 1–8 partes alineadas, 1–2 voces por parte. Relee y compara tempo, compases, notas, ligaduras, silencios y letra antes de crear un archivo. Informe de versión 1. |
 | [Intercambio vocal · SVP](conversion.es.md#svp)<a id="scope-exchange-svp"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
 | [Intercambio vocal · VSQX](conversion.es.md#vsqx)<a id="scope-exchange-vsqx"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Especifique el idioma de salida. |
 | [Intercambio vocal · VPR](conversion.es.md#vpr)<a id="scope-exchange-vpr"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Se generan nombres de pista vacíos al leer y se sustituyen. |

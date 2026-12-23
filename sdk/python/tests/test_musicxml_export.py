@@ -380,6 +380,7 @@ class MusicXmlExport(unittest.TestCase):
             from lxml import etree
             self.schema.assertValid(etree.fromstring(xml))
         report = json.loads(out.getvalue())
+        self.assertTrue(report["projectionChecked"])
         self.assertEqual(report["parts"], len(ET.fromstring(xml).findall("part")))
         self.assertEqual(report["outputSha256"], sha256(xml).hexdigest())
         return xml
@@ -463,6 +464,9 @@ class MusicXmlExport(unittest.TestCase):
         xml = self.target.read_bytes()
         self.target.unlink()
         report = json.loads(out.getvalue())
+        self.assertTrue(report["projectionChecked"])
+        self.assertEqual((report["operation"], report["reportVersion"], report["musicXmlVersion"]),
+                         ("export-musicxml", 1, "4.0"))
         self.assertEqual(report["sourceSha256"], sha256(data).hexdigest())
         self.assertEqual(report["outputSha256"], sha256(xml).hexdigest())
         if self.schema is not None:
@@ -486,6 +490,23 @@ class MusicXmlExport(unittest.TestCase):
                           for v, track in enumerate(back["tracks"], 1) for n in track["clips"][0]["notes"])
         self.assertEqual(restored, expected)
         return xml
+
+    def test_recheck_before_write(self):
+        from unittest.mock import patch
+        from ostf_sdk._musicxml_export import _export_musicxml
+        source = melody(1, [Note("a", 0, 480, 60)])
+        output, report = _export_musicxml(source)
+        # These are parseable, internally consistent files, with correct hashes,
+        # but none describes the requested score.
+        for before, after in [(b"<step>C", b"<step>D"), (b">Melody<", b">Changed<"),
+                              (b"120", b"121"), (b"</note>", b"<lyric><text>la</text></lyric></note>")]:
+            changed = output.replace(before, after, 1) if before != b"120" else output.replace(before, after)
+            self.assertNotEqual(output, changed)
+            self.import_cli(changed)
+            forged = dict(report, outputSha256=sha256(changed).hexdigest())
+            with patch("ostf_sdk._musicxml_checked._export_musicxml", return_value=(changed, forged)):
+                self.run_cli(source, "SDK.UNSUPPORTED_FORMAT")
+            self.assertFalse(self.target.exists())
 
     def test_all_eighth_grid_gates(self):
         for start in range(0, 3840, 240):
