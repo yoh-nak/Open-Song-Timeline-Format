@@ -44,6 +44,8 @@ typedef struct {
     unsigned pos, length, seed, fill;
     uint64_t age;
     float phase, step, level, velocity, filter, last;
+    float saw_step, saw_gain[3];
+    unsigned saw_count;
 } voice;
 struct ostf_synth {
     unsigned limit, used, ramp_frames;
@@ -224,6 +226,40 @@ static float lookup(const float *wave,float phase) {
     return wave[i&1023]+(wave[(i+1)&1023]-wave[i&1023])*(x-i);
 }
 
+/* The quadratic PolyBLEP saw has sine amplitudes -2*sinc(k*d)^2/(pi*k).
+   Above 1/8 cycle per sample at most three harmonics fit. Keep their
+   levels and phase while excluding the higher, folded components. */
+static float saw_smooth(float x) {
+    return x*x*(3.f-2.f*x);
+}
+
+static float saw_limited(const float *sine,voice *v,float t,float d) {
+    /* A held pitch reuses coefficients. A bend updates them on its
+       exact sample, without quantizing the pitch or resetting phase. */
+    if (d!=v->saw_step) {
+        v->saw_step=d;
+        v->saw_count=0;
+        for (int k=1;k<=3;k++) {
+            float frequency=k*d;
+            if (frequency>=0.5f) break;
+            float a=lookup(sine,0.5f*frequency)/(3.14159265f*frequency);
+            float gain=a*a/k;
+            if (k>1 && frequency>0.465f)
+                gain*=saw_smooth((0.5f-frequency)/0.035f);
+            v->saw_gain[v->saw_count++]=gain;
+        }
+    }
+    float limited=0;
+    for (unsigned k=0;k<v->saw_count;k++) {
+        /* Phase is nonnegative and below three cycles. */
+        float x=(k+1)*t*SIZE;
+        unsigned i=(unsigned)x;
+        float a=sine[i&(SIZE-1)];
+        limited-=v->saw_gain[k]*(a+(sine[(i+1)&(SIZE-1)]-a)*(x-i));
+    }
+    return limited*0.636619772f;
+}
+
 static float sample(ostf_synth *s,unsigned i) {
     voice *v=&s->v[i];
     const patch *p=&s->patches[v->slot];
@@ -235,9 +271,15 @@ static float sample(ostf_synth *s,unsigned i) {
     if (v->phase>=1) v->phase-=1;
     switch (p->engine) {
     case SYN_SAW:
-        x=2*t-1;
-        if (t<d) { float u=1-t/d; x+=u*u; }
-        else if (t>1-d) { float u=1+(t-1)/d; x-=u*u; }
+        if (d>=0.16f) {
+            x=saw_limited(s->sine,v,t,d);
+        } else {
+            x=2*t-1;
+            if (t<d) { float u=1-t/d; x+=u*u; }
+            else if (t>1-d) { float u=1+(t-1)/d; x-=u*u; }
+            if (d>0.125f)
+                x+=saw_smooth((d-0.125f)/0.035f)*(saw_limited(s->sine,v,t,d)-x);
+        }
         v->filter+=(0.28f+tone*(tone<0 ? 0.26f : 0.7f))*(x-v->filter);
         x=v->filter;
         break;

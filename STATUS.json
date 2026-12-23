@@ -75,6 +75,14 @@
     "limits": "White noise and two partials. No real recording accuracy claim, audio denoising, DAW test or release.",
     "next": "Test correlated noise and upper partials. Reproduce with python onset_noise_grid.py grid.json"
   },
+  "sawAudioQuality": {
+    "branch": "codex/keys-audio-quality",
+    "baseline": "c97e47834856ce02d97ad48d00c867c1ce533143",
+    "source": "sdk/instrument-dsp/plugin/synth.c",
+    "evidence": "tools/audio_quality/SAW.md",
+    "verified": "Windows x64 MSVC C11 DLL, 13 high tones and 4 transition tones reduced weighted residual, 4 A4 PCM matches, C host, automation.py, bend.py and demo replay. Increased high-register cost. No DAW or listening claim.",
+    "next": "Measure dense pitch automation and reduce 32-voice high-register cost. Repeat python compare_saw.py with both builds."
+  },
   "keysAudioQuality": {
     "branch": "codex/keys-audio-quality",
     "baseline": "1f8aba93c6b13a3616fcc150aa10e8951015c5d0",
