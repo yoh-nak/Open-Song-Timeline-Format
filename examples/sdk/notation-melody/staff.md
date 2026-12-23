@@ -256,3 +256,58 @@ assert inspect_beams(edited)["measures"] == report["measures"]
 [Measure checks / 小節の境界試験](check_beam_pickups.py) · Run `python check_beam_pickups.py` with the SDK installed. Windows x64, CPython 3.12.14. Each SDK passed 112 pickup cases, 224 short endings and two single-measure controls across seven meters and two alternate groupings.
 
 公開版 SDK 1.1.27 と開発版で各338例を確認しました。弱起112例、最終小節の短縮224例、弱起または通常の小節だけで構成した対照例2件です。
+
+<a id="split-rest"></a>
+## Split a rest · 休符の分割
+
+Select a written rest in a reviewed SDK piano score. Specify an absolute Source Tick strictly inside it. The result replaces only that event with two rests in the same voice. Existing explicit rest groups and beam cuts stay in place. A rest still interrupts a beam. Save the input bytes for exact undo.
+
+確認したピアノ譜の休符を記譜イベント ID で選び、分割位置をスコア先頭からの Source Tick で指定します。選択した休符だけを同じ声部の2つの休符に置き換えます。別の休符や連桁の区切りは保持され、休符を越えて連桁をつなぐことはできません。元に戻す操作には編集前のバイト列を保存します。
+
+Seleccione un silencio por su ID de evento y un tick de origen absoluto en su interior. Se sustituye por dos silencios de la misma voz. Se conservan los demás silencios y cortes de barra. No se unen barras a través de silencios.
+
+按记谱事件 ID 选择休止符，并指定其内部的绝对源时间刻度。仅将该休止符拆成同声部的两个休止符。保留其他休止符和符杠分组，不能跨休止符连接符杠。
+
+`split_rest(source: bytes, expected_sha256: str, event_id: str, source_tick: int) -> bytes`
+
+`preview_rest_split(source: bytes, expected_sha256: str, event_id: str, source_tick: int) -> dict`
+
+~~~text
+python move_staff.py split-rest --event-id ID --at-tick 1200 --sha256 HEX [--preview]
+
+Source Tick      0       480           1200          1920
+6/8              pickup  |    dotted 1/4 | dotted 1/4 |
+Measure offset           0              720           1440
+~~~
+
+~~~python
+from hashlib import sha256
+from ostf_sdk.core import stage_piano_score
+from move_staff import inspect_beams, preview_rest_split, split_rest
+
+score = stage_piano_score(2, [], [], [], meters=[(0, 6, 8)], pickup_ticks=480).copy_bytes()
+report = inspect_beams(score)
+rest = next(e for e in report["events"] if e["reason"] == "REST"
+            and e["voiceId"] == "lower-voice" and e["sourceTick"] == 480)
+args = (score, report["sourceSha256"], rest["eventId"], 1200)
+plan = preview_rest_split(*args)
+assert [e["value"]["dots"] for e in plan["added"]] == [1, 1]
+candidate = split_rest(*args)
+assert sha256(candidate).hexdigest() == plan["candidateSha256"]
+~~~
+
+`--preview` returns the two complete events in `added`, the selected `eventId`, `startTick`, `splitTick`, `endTickExclusive` and both hashes. The existing beam reason `REST` disables beam editing only. Inspect again after adoption because the event IDs change.
+
+プレビューは2つの休符の記譜情報、開始・分割・終了位置と編集前後のハッシュを返します。連桁の候補一覧での `REST` は連桁操作だけが対象外という意味です。採用後は ID が変わるので一覧を更新してください。
+
+| Diagnostic | Meaning / 意味 |
+|---|---|
+| UNKNOWN_EVENT / NOT_REST | Missing event or wrong kind / 不明な ID または休符以外 |
+| NOT_INSIDE_REST | Expected an integer strictly inside the rest / 休符の内部の整数位置が必要 |
+| TUPLET_REST | Rest inside a tuplet / 連符内の休符は対象外 |
+| UNSUPPORTED_REST_SPLIT | SDK cannot write the pair on this grid or beat grouping / 音価・拍の区切りなどが SDK の対応範囲外 |
+| UNEXPECTED_REST_CHANGE | Other score data would change / 選択外にも変更が及ぶため拒否 |
+
+[Python checks](check_rest_split.py) · [TypeScript reconstruction and OSTFP](../../../tools/check_rest_split.mjs)
+
+Run `python check_rest_split.py` here. From the repository root after compiling TypeScript, run `node tools/check_rest_split.mjs sdk/typescript python sdk/python/src`. Windows x64, CPython 3.12.14 and Node 24.19.0, SDK 1.1.27 and development. No rendering or DAW integration tested.

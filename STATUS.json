@@ -28518,7 +28518,8 @@
     "limits": "Reference example for exact SDK piano output. No DAW, renderer or new package.",
     "accidentals": "Explicit C major recalculates sharp and natural. Default spelling retains written pitches.",
     "pickupCheck": "examples/sdk/notation-melody/check_beam_pickups.py passed 338 cases each on 1.1.27 and development (112 pickup, 224 short final, 2 controls).",
-    "next": "Verify beam suggestions around rest gaps and manual rest subdivisions."
+    "restSplit": "examples/sdk/notation-melody/check_rest_split.py and tools/check_rest_split.mjs passed on SDK 1.1.27 and development. Source Tick rest preview and split, preserved other groups and beam breaks, gap rejection, short ending, 10 negative cases and exact OSTFP reopen.",
+    "next": "Verify selection-based joining of adjacent written rests."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",

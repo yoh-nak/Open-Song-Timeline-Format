@@ -4,7 +4,7 @@ import hashlib
 import json
 import sys
 
-from ostf_sdk.core import CoreNotePlacement, SdkError, stage_notation_beams, stage_piano_score
+from ostf_sdk.core import CoreNotePlacement, SdkError, stage_notation_beams, stage_notation_rests, stage_piano_score
 
 LIMIT = 1024 * 1024
 
@@ -69,6 +69,75 @@ def _beam_map(source, notation):
     return boundaries, cuts, heads
 
 
+def _ticks(q):
+    # Exact SDK piano output uses 480 PPQ, including 160/96-tick tuplet steps.
+    value, remainder = divmod(480 * q["numerator"], q["denominator"])
+    if remainder:
+        raise StaffEditError("UNSUPPORTED_SOURCE")
+    return value
+
+
+def _split_rest(source, expected_sha256, event_id, source_tick):
+    doc, _, _, _ = _review_piano(source, expected_sha256)
+    notation = doc["notation"]
+    events = notation["events"]
+    index = next((i for i, e in enumerate(events) if e["id"] == event_id), None)
+    if index is None:
+        raise StaffEditError("UNKNOWN_EVENT")
+    selected = events[index]
+    if selected["kind"] != "rest":
+        raise StaffEditError("NOT_REST")
+    if "timeModification" in selected["value"]:
+        raise StaffEditError("TUPLET_REST")
+    measures = notation["measures"]
+    orders = {m["id"]: i for i, m in enumerate(measures)}
+
+    def row(e):
+        track = "melody" if e["voiceId"] == "voice" else "lower"
+        return track, orders[e["measureId"]], _ticks(e["offsetQuarter"]), _ticks(e["durationQuarter"])
+
+    track, order, offset, duration = row(selected)
+    start = sum(_ticks(m["durationQuarter"]) for m in measures[:order]) + offset
+    end = start + duration
+    if type(source_tick) is not int or not start < source_tick < end:
+        raise StaffEditError("NOT_INSIDE_REST")
+    left = source_tick - start
+    # The SDK replaces all explicit rest groups. Carry forward both voices'
+    # groups, including those saved on the dotted grid.
+    groups = [row(e) for e in events if e is not selected and e["kind"] == "rest"
+              and e["id"].removeprefix("lower-voice:").startswith(("rest-group:", "rest-groupd:"))]
+    groups.extend([(track, order, offset, left), (track, order, offset + left, end - source_tick)])
+    try:
+        candidate = stage_notation_rests(source, groups).copy_bytes()
+    except SdkError as exc:
+        if exc.diagnostic.code == "SDK.INVALID_ARGUMENT":
+            raise StaffEditError("UNSUPPORTED_REST_SPLIT") from None
+        raise
+    # Reject collateral changes, including any regrouping of neighboring rests.
+    result = json.loads(candidate)
+    added = result["notation"]["events"][index:index+2]
+    if (len(added) != 2 or any(e["kind"] != "rest" or e["staffId"] != selected["staffId"]
+                                for e in added) or [row(e) for e in added] != groups[-2:]):
+        raise StaffEditError("UNEXPECTED_REST_CHANGE")
+    result["notation"]["events"][index:index+2] = [selected]
+    if result != doc:
+        raise StaffEditError("UNEXPECTED_REST_CHANGE")
+    return candidate, {"eventId": event_id, "sourceSha256": expected_sha256,
+                       "candidateSha256": hashlib.sha256(candidate).hexdigest(),
+                       "startTick": start, "splitTick": source_tick, "endTickExclusive": end,
+                       "added": added}
+
+
+def split_rest(source: bytes, expected_sha256: str, event_id: str, source_tick: int) -> bytes:
+    """Split one written rest at an absolute Source Tick in a reviewed piano score."""
+    return _split_rest(source, expected_sha256, event_id, source_tick)[0]
+
+
+def preview_rest_split(source: bytes, expected_sha256: str, event_id: str, source_tick: int) -> dict:
+    """Return both written rests and hashes for review without adopting the score."""
+    return _split_rest(source, expected_sha256, event_id, source_tick)[1]
+
+
 def inspect_beams(source: bytes) -> dict:
     """Read available primary beam edits at written events in an exact SDK piano score."""
     if not isinstance(source, bytes) or len(source) > LIMIT:
@@ -77,13 +146,6 @@ def inspect_beams(source: bytes) -> dict:
     doc, _, _, _ = _review_piano(source, revision)
     notation = doc["notation"]
     boundaries, cuts, heads = _beam_map(source, notation)
-
-    def ticks(q):
-        # Exact SDK piano output uses 480 PPQ, including 160/96-tick tuplet steps.
-        value, remainder = divmod(480 * q["numerator"], q["denominator"])
-        if remainder:
-            raise StaffEditError("UNSUPPORTED_SOURCE")
-        return value
 
     starts = {}
     measures = []
@@ -95,7 +157,7 @@ def inspect_beams(source: bytes) -> dict:
         starts[measure["id"]] = start
         meter = meters.get(start, meter)
         nominal = 4 * doc["ppq"] * meter["numerator"] // meter["denominator"]
-        duration = ticks(measure["durationQuarter"])
+        duration = _ticks(measure["durationQuarter"])
         cursor += duration
         pickup = measure.get("implicit", False)
         # Pickup length and the final barline do not determine closing length.
@@ -121,7 +183,7 @@ def inspect_beams(source: bytes) -> dict:
             reason = "OUTSIDE_BEAM_GROUP"
         rows.append({"eventId": key, "measureId": event["measureId"],
                      "voiceId": event["voiceId"], "staffId": event["staffId"],
-                     "sourceTick": starts[event["measureId"]] + ticks(event["offsetQuarter"]),
+                     "sourceTick": starts[event["measureId"]] + _ticks(event["offsetQuarter"]),
                      "boundaryEventId": boundary, "action": action, "reason": reason})
     return {"sourceSha256": revision, "ppq": doc["ppq"], "measures": measures, "events": rows}
 
@@ -219,18 +281,30 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join", "inspect"])
+    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join", "inspect", "split-rest"])
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--event-id", action="append", default=[],
                         help="Written note or grace event ID. Repeat for a selection.")
     parser.add_argument("--sha256", help="Reviewed revision, required except for inspect.")
     parser.add_argument("--preview", action="store_true",
-                        help="Report changed beams as JSON for split or join, without writing a score.")
+                        help="Report beam or rest changes as JSON without writing a score.")
+    parser.add_argument("--at-tick", type=int, help="Absolute Source Tick for split-rest.")
     args = parser.parse_args()
     if args.target != "inspect" and not args.sha256:
         parser.error("--sha256 is required for edits and previews")
     try:
         source = sys.stdin.buffer.read(LIMIT + 1)
+        if args.target == "split-rest":
+            if args.ids or len(args.event_id) != 1 or args.at_tick is None:
+                raise StaffEditError("INVALID_SELECTION")
+            candidate, report = _split_rest(source, args.sha256, args.event_id[0], args.at_tick)
+            if args.preview:
+                print(json.dumps(report))
+            else:
+                sys.stdout.buffer.write(candidate)
+            return 0
+        if args.at_tick is not None:
+            raise StaffEditError("INVALID_SELECTION")
         if args.target == "inspect":
             if args.ids or args.event_id or args.preview or args.sha256 is not None:
                 raise StaffEditError("INVALID_SELECTION")
