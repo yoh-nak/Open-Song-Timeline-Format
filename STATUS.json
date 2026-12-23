@@ -1,4 +1,13 @@
 {
+  "embeddedCompressorRecall": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "b0a6fedfa9d8f6a2f5ce2468772c88563ec6a92e",
+    "source": "examples/sdk/effects-host/duck_insert.c",
+    "contract": "examples/sdk/effects-host/DUCK.md",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. C99 consumer tests 2/2, host 3/3, static audit 22 definitions and 3 negatives. DCK1 reference bytes and recall PCM checked at 44.1/48 kHz. Muted WASAPI MMCSS Audio 48 kHz 30 s, 810000 curve events and 3000 settings snapshots, peak 238 us, no observed overruns. Catalog 4 languages, 6 tests passed.",
+    "limits": "Embedding example. Same-rate stopped restore only. Envelope and in-flight mix history excluded. No DAW deadline certification.",
+    "next": "python examples/sdk/effects-host/check_dense.py examples/sdk/effects-host/duck-save.csv"
+  },
   "pitchBatchSpans": {
     "branch": "develop",
     "verifiedSource": "bb0e21a0173ffaf1299ca0b0fe7a6d0bf4ae7160",
