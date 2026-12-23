@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオコンプレッサー
 
+圧縮量を表示するには duck_create_metered で作成し、処理スレッドでブロック間に duck_read_meter を呼びます。結果をホスト側にコピーしてから画面表示に使います。入力と最終出力のピークは左右別、圧縮ゲインは左右共通です。メイクアップと原音混合の前の値なので、バイパス中や伴奏が無音のときも検出信号に反応します。最小ゲインが最も強い圧縮を表します。frames が0なら未計測です。
+
 プロジェクトを開き直すには、処理を担当するスレッドでブロック間に duck_save_settings を呼び、56バイトをホスト側にコピーします。ファイルへの書き込みは音声処理の外で行います。停止中に同じレートのインスタンスに duck_restore_stopped で戻します。最大ブロック長は変更できます。最後に正常に適用したしきい値と比率、ニー、アタック、リリース、メイクアップ、ミックスの目標値が戻ります。検出履歴は空になり、ミックスは目標値から始まります。シークには入力とイベントの再処理が必要です。復元失敗時は元の状態を保ちます。
 
 左右交互のFloat32は duck_process_interleaved で入力を直接上書きします。音声は2×フレーム数、キーは検出チャンネル数×フレーム数のサンプルを渡します。自己検出は NULL, 0, 0 です。キーと出力を重ねないでください。ブロック間で左右別と切り替えても検出履歴とミックスの移行は続きます。準備時の追加領域は左右別だけを使う場合も最大フレーム数×16バイトです。
@@ -15,6 +17,8 @@
 
 <a id="en"></a>
 ## Stereo compressor
+
+For a meter, create with duck_create_metered and call duck_read_meter between blocks on the processing owner. Pass a copy to the display. Input and final output sample peaks are per channel. Linked gain precedes makeup and blending, so it can show compression during dry bypass or silence with an active key. Minimum gain means strongest compression. Zero frames means no reading.
 
 To reopen a session, call duck_save_settings on the processing owner between blocks. Copy the 56 bytes and perform file I/O off audio. Call duck_restore_stopped only when stopped at the same rate. The maximum block size may change. The last successful threshold and ratio, knee, attack, release, makeup and target mix return. The envelope clears and mix starts at its target. For seeks replay input and events. Failed restores preserve live state.
 
@@ -27,6 +31,8 @@ Prepare for the maximum block before audio starts. Serialize calls on one owner.
 <a id="es"></a>
 ## Compresor estéreo
 
+Para medir, cree con duck_create_metered y llame a duck_read_meter entre bloques en el hilo de procesamiento. Envíe una copia a la pantalla. Los picos de entrada y salida final se indican por canal. La ganancia común se mide antes de compensar y mezclar, incluso en bypass o con música en silencio y detector activo. La ganancia mínima indica la mayor compresión. Cero tramas indica que aún no hay lectura.
+
 Para reabrir una sesión, llame a duck_save_settings entre bloques en el hilo de procesamiento. Copie los 56 bytes y escriba el archivo fuera del hilo de audio. Use duck_restore_stopped con el transporte parado a la misma frecuencia. Puede cambiar el bloque máximo. Se recuperan umbral y relación aplicados, rodilla, ataque, liberación, ganancia de compensación y mezcla objetivo. La envolvente se reinicia y la mezcla comienza en su objetivo. Para saltos, reproduzca entradas y eventos. Un fallo conserva el estado anterior.
 
 Use duck_process_interleaved para Float32 LRLR en el mismo búfer. Pase dos muestras por trama de programa y una por canal detector y trama en memoria separada. NULL, 0, 0 activa la detección interna. Cambiar de formato entre bloques conserva la envolvente y la transición de mezcla. Se reservan 16 bytes adicionales por trama máxima incluso si solo se usan planos.
@@ -37,6 +43,8 @@ Prepare el bloque máximo antes del audio. Use un solo hilo por instancia. Entre
 
 <a id="zh"></a>
 ## 立体声压缩器
+
+需要仪表时用 duck_create_metered 创建，在处理线程的块间调用 duck_read_meter，将结果副本交给界面。输入和最终输出分别报告左右采样峰值。联动增益在补偿与混合前测量，旁通或伴奏静音时也会响应外部检测信号。最低增益表示最大压缩量。frames 为零表示暂无读数。
 
 重新打开工程时，在处理线程的块间调用 duck_save_settings，复制 56 字节，在音频线程外写文件。停止后以相同采样率调用 duck_restore_stopped，最大块长可变。恢复最近成功应用的阈值、压缩比、拐点宽度、启动和释放时间、补偿增益与混合目标。包络清零，混合直接采用目标值。跳转需重放输入和事件。恢复失败保留原状态。
 
@@ -138,4 +146,37 @@ The host owns storage and routing. Pass exactly 56 bytes. Wrong version, rate, c
 ```sh
 ./build/ping_wasapi.exe --wasapi-duck-save > save.csv
 python check_dense.py save.csv
+```
+
+<a id="meter"></a>
+## [duck_meter](duck_insert.h) · [C99 checks](embed/duck.c)
+
+```c
+int32_t duck_create_metered(unsigned hz, size_t maximum,
+                            const portable_dsp_c_compressor_settings *settings,
+                            float mix, duck_insert **out);
+int32_t duck_read_meter(const duck_insert *s, duck_meter *out);
+
+// After a successful block, on the same thread
+duck_meter reading;
+if (duck_read_meter(fx, &reading) == PORTABLE_DSP_C_OK && reading.frames) {
+    // Copy reading into host-owned storage before the next call.
+}
+```
+
+| Field | Meaning | Measured example |
+|---|---|---|
+| frames | Latest nonempty block | 4 |
+| minimum_gain | Lowest linked linear gain before makeup | 0.25 (12.04 dB reduction) |
+| final_gain | Linked linear gain on last frame | 0.5 (6.02 dB reduction) |
+| input_peak[2] | Absolute sample peaks L/R | 2 / 0.5 |
+| output_peak[2] | Absolute sample peaks after 50% mix | 1.5 / 0.375 |
+
+Example key peaks 4, 16, 1, 4 at threshold 0 dBFS, ratio 2, hard knee, no smoothing or makeup. For display use `-20 * log10(gain)` off audio for positive gain, with a display floor for zero. These are block readings, with no peak hold. A private unity channel receives the program gain and never feeds detection. Float32 rounding applies. Metered preparation reserves three additional Float32 arrays of maximum block length including compressor scratch. The original duck_create omits the probe and duck_read_meter returns PORTABLE_DSP_C_INVALID_ARGUMENT for that instance. Empty or rejected blocks preserve the previous reading. Reset and successful DCK1 recall clear it. Meter selection belongs to the host and is not serialized.
+
+[Windows x64 · muted WASAPI · MMCSS Audio](duck-meter.csv) · 48 kHz LRLR, 30 s, mono detector, 50% mix, 810000 curve events. All six readings per packet matched the independent reference across 3000 packets of 480 frames. Exact stereo PCM. Peak DSP including meter read 248.8 µs, minimum queue margin 19748.4 µs. No observed block overruns, empty queues or late releases. Verification ran after playback. No DAW or display-thread deadline guarantee.
+
+```sh
+./build/ping_wasapi.exe --wasapi-duck-meter > meter.csv
+python check_dense.py meter.csv
 ```

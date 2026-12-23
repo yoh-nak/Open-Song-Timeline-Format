@@ -2,12 +2,16 @@
 #include "duck_insert.h"
 #include <stdlib.h>
 #include <float.h>
+#include <math.h>
 #include <string.h>
 
 struct duck_insert {
     portable_dsp_c_compressor *compressor;
     size_t maximum;
-    float *wet[2];
+    float *wet[3];
+    float *unity;
+    double inverse_makeup;
+    duck_meter meter;
     float target, start;
     unsigned elapsed, hz;
     portable_dsp_c_compressor_settings settings;
@@ -20,7 +24,7 @@ void duck_destroy(duck_insert *s) {
     free(s);
 }
 
-int32_t duck_create(unsigned hz, size_t maximum,
+static int32_t prepare(int metered, unsigned hz, size_t maximum,
                     const portable_dsp_c_compressor_settings *settings,
                     float mix, duck_insert **out) {
     if (!out) return PORTABLE_DSP_C_INVALID_ARGUMENT;
@@ -30,12 +34,19 @@ int32_t duck_create(unsigned hz, size_t maximum,
     duck_insert *s = calloc(1, sizeof *s);
     if (!s) return PORTABLE_DSP_C_OUT_OF_MEMORY;
     int32_t rc = portable_dsp_c_compressor_create_with_curve(
-        hz, maximum, 2, maximum, settings, &s->compressor);
+        hz, maximum, metered ? 3 : 2, maximum, settings, &s->compressor);
     if (rc) { free(s); return rc; }
     // Two wet, two program and two optional key planes, all in one allocation.
-    s->wet[0] = calloc(6*maximum, sizeof(float));
+    s->wet[0] = calloc((metered ? 8 : 6)*maximum, sizeof(float));
     if (!s->wet[0]) { duck_destroy(s); return PORTABLE_DSP_C_OUT_OF_MEMORY; }
     s->wet[1] = s->wet[0]+maximum;
+    if (metered) {
+        // Channel 3 has the same gain but is never part of the detector.
+        s->wet[2] = s->wet[0]+6*maximum;
+        s->unity = s->wet[2]+maximum;
+        for (size_t i=0; i<maximum; ++i) s->unity[i]=1.f;
+        s->inverse_makeup=pow(10.,-settings->makeup_db/20.);
+    }
     s->maximum = maximum;
     s->hz = hz;
     s->settings = *settings;
@@ -45,10 +56,31 @@ int32_t duck_create(unsigned hz, size_t maximum,
     return PORTABLE_DSP_C_OK;
 }
 
+int32_t duck_create(unsigned hz, size_t maximum,
+                    const portable_dsp_c_compressor_settings *settings,
+                    float mix, duck_insert **out) {
+    return prepare(0,hz,maximum,settings,mix,out);
+}
+
+int32_t duck_create_metered(unsigned hz, size_t maximum,
+                            const portable_dsp_c_compressor_settings *settings,
+                            float mix, duck_insert **out) {
+    return prepare(1,hz,maximum,settings,mix,out);
+}
+
+int32_t duck_read_meter(const duck_insert *s, duck_meter *out) {
+    if (!s || !s->unity || !out) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    *out=s->meter;
+    return PORTABLE_DSP_C_OK;
+}
+
 int32_t duck_reset(duck_insert *s) {
     if (!s) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     int32_t rc = portable_dsp_c_compressor_reset(s->compressor);
-    if (!rc) s->elapsed = 64;
+    if (!rc) {
+        s->elapsed = 64;
+        s->meter=(duck_meter){0};
+    }
     return rc;
 }
 
@@ -90,13 +122,32 @@ int32_t duck_process(duck_insert *s, const float *const *in, float *const *out,
             if (!key[j] || overlaps(out[c],key[j],frames))
                 return PORTABLE_DSP_C_INVALID_ARGUMENT;
     }
+    const float *program[]={in[0],in[1],s->unity};
     int32_t rc = portable_dsp_c_compressor_process_sidechain_curve_planar(
-        s->compressor, in, s->wet, frames, 2, key ? key : in,
+        s->compressor, program, s->wet, frames, s->unity ? 3 : 2, key ? key : in,
         key ? key_channels : 2, events, count);
     if (rc) return rc;
     if (count) {
         s->settings.threshold_db=events[count-1].threshold_db;
         s->settings.ratio=events[count-1].ratio;
+    }
+    if (s->unity) {
+        // Measure the input before in-place mixing overwrites it.
+        duck_meter m={0};
+        m.frames=frames;
+        float minimum=s->wet[2][0];
+        for (size_t i=0; i<frames; ++i) {
+            if (s->wet[2][i]<minimum) minimum=s->wet[2][i];
+            for (size_t c=0;c<2;++c) {
+                const float x=fabsf(in[c][i]);
+                if (x>m.input_peak[c]) m.input_peak[c]=x;
+            }
+        }
+        m.minimum_gain=(float)(minimum*s->inverse_makeup);
+        m.final_gain=(float)(s->wet[2][frames-1]*s->inverse_makeup);
+        if (m.minimum_gain>1) m.minimum_gain=1;
+        if (m.final_gain>1) m.final_gain=1;
+        s->meter=m;
     }
     for (size_t i=0; i<frames; ++i) {
         if (s->elapsed < 64) ++s->elapsed;
@@ -105,6 +156,14 @@ int32_t duck_process(duck_insert *s, const float *const *in, float *const *out,
             const float dry = in[c][i];
             out[c][i] = mix == 0 ? dry : (float)((1-mix)*dry + mix*s->wet[c][i]);
         }
+    }
+    if (s->unity) for (size_t c=0;c<2;++c) {
+        float peak=0;
+        for (size_t i=0;i<frames;++i) {
+            const float x=fabsf(out[c][i]);
+            if (x>peak) peak=x;
+        }
+        s->meter.output_peak[c]=peak;
     }
     return PORTABLE_DSP_C_OK;
 }
@@ -212,11 +271,13 @@ int32_t duck_restore_stopped(duck_insert *s, const uint8_t *data, size_t bytes) 
     // Allocate and validate a replacement first. No callback may run here.
     portable_dsp_c_compressor *replacement=NULL;
     int32_t rc=portable_dsp_c_compressor_create_with_curve(
-        s->hz,s->maximum,2,s->maximum,&cfg,&replacement);
+        s->hz,s->maximum,s->unity ? 3 : 2,s->maximum,&cfg,&replacement);
     if (rc) return rc;
     portable_dsp_c_compressor_destroy(s->compressor);
     s->compressor=replacement;
     s->settings=cfg;
+    if (s->unity) s->inverse_makeup=pow(10.,-cfg.makeup_db/20.);
+    s->meter=(duck_meter){0};
     s->target=s->start=mix;
     s->elapsed=64;
     return PORTABLE_DSP_C_OK;

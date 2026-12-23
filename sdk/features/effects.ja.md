@@ -71,4 +71,4 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · 左右別・左右交互。44.1/48 kHzでDCK1設定復元を確認。消音WASAPI 48 kHz、モノ検出で30秒間に81万件の変更と設定取得3000回、超過なし。実DAW未検証。 | [C99](../../examples/sdk/effects-host/DUCK.md#ja) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · 左右別・左右交互、DCK1復元と圧縮量計測を44.1/48 kHzで確認。消音WASAPI 48 kHz、モノ検出で30秒間の計測3000回が一致、超過なし。実DAW未検証。 | [C99](../../examples/sdk/effects-host/DUCK.md#ja) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv) |

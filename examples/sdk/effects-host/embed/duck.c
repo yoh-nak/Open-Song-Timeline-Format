@@ -203,4 +203,59 @@ static int recall(unsigned hz) {
     return 0;
 }
 
-int main(void) { return check(44100) || check(48000) || recall(44100) || recall(48000); }
+static int meter_check(unsigned hz) {
+    duck_insert *fx=NULL,*plain=NULL;
+    const portable_dsp_c_compressor_settings cfg={0,2,0,0,0,0};
+    CHECK(!duck_create_metered(hz,64,&cfg,.5f,&fx));
+    CHECK(!duck_create(hz,64,&cfg,.5f,&plain));
+    duck_meter m;
+    CHECK(duck_read_meter(plain,&m)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!duck_read_meter(fx,&m) && !m.frames);
+    // Silent program, active key. The unity probe is never in the detector.
+    float l[4]={0}, r[4]={0}, kl[4]={0}, kr[4]={4,16,1,4};
+    const float *in[]={l,r}, *key[]={kl,kr};
+    float *out[]={l,r};
+    CHECK(!duck_process(fx,in,out,4,key,2,NULL,0));
+    CHECK(!duck_read_meter(fx,&m) && m.frames==4);
+    CHECK(m.minimum_gain==.25f && m.final_gain==.5f);
+    CHECK(!m.input_peak[0] && !m.input_peak[1] && !m.output_peak[0] && !m.output_peak[1]);
+    CHECK(!duck_process(fx,NULL,NULL,0,NULL,0,NULL,0));
+    kr[3]=NAN;
+    CHECK(duck_process(fx,in,out,4,key,2,NULL,0)==PORTABLE_DSP_C_NUMERIC_ERROR);
+    CHECK(!duck_read_meter(fx,&m) && m.frames==4 && m.minimum_gain==.25f && m.final_gain==.5f);
+    kr[3]=4;
+    float a[]={-2,.5f,1,-.25f,1,.25f,1,.25f}, b[8];
+    memcpy(b,a,sizeof a);
+    CHECK(!duck_process_interleaved(fx,a,4,8,kr,1,4,NULL,0));
+    CHECK(!duck_process_interleaved(plain,b,4,8,kr,1,4,NULL,0));
+    CHECK(!memcmp(a,b,sizeof a) && !duck_read_meter(fx,&m));
+    CHECK(m.input_peak[0]==2 && m.input_peak[1]==.5f);
+    CHECK(m.output_peak[0]==1.5f && m.output_peak[1]==.375f);
+    CHECK(!duck_process(fx,in,out,4,key,1,NULL,0));
+    CHECK(!duck_read_meter(fx,&m) && m.minimum_gain==1 && m.final_gain==1);
+    CHECK(!duck_set_mix(fx,0) && !duck_reset(fx));
+    CHECK(!duck_read_meter(fx,&m) && !m.frames);
+    l[0]=16;
+    CHECK(!duck_process(fx,in,out,4,NULL,0,NULL,0));
+    CHECK(!duck_read_meter(fx,&m) && m.minimum_gain==.25f && m.final_gain==1);
+    CHECK(m.output_peak[0]==16 && l[0]==16);
+    // DCK1 omits transient readings and the host's metering choice.
+    uint8_t state[DUCK_SETTINGS_BYTES];
+    duck_destroy(plain);
+    const portable_dsp_c_compressor_settings makeup={-12.041199826559248,2,0,0,0,6.020599913279624};
+    CHECK(!duck_create(hz,64,&makeup,1,&plain));
+    CHECK(!duck_save_settings(plain,state,sizeof state));
+    CHECK(!duck_restore_stopped(fx,state,sizeof state));
+    CHECK(!duck_read_meter(fx,&m) && !m.frames);
+    l[0]=.0625f;
+    CHECK(!duck_process(fx,in,out,4,NULL,0,NULL,0));
+    CHECK(!duck_read_meter(fx,&m) && m.minimum_gain==1 && m.output_peak[0]==.125f);
+    CHECK(!duck_process(fx,in,out,4,key+1,1,NULL,0));
+    CHECK(!duck_read_meter(fx,&m) && m.minimum_gain==.125f && m.final_gain==.25f);
+    CHECK(m.output_peak[0]==.0625f);
+    duck_destroy(plain);
+    duck_destroy(fx);
+    return 0;
+}
+
+int main(void) { return meter_check(44100) || meter_check(48000) || check(44100) || check(48000) || recall(44100) || recall(48000); }

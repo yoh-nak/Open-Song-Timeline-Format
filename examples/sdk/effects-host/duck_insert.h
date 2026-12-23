@@ -11,6 +11,18 @@ typedef struct duck_insert duck_insert;
 int32_t duck_create(unsigned hz, size_t maximum,
                     const portable_dsp_c_compressor_settings *settings,
                     float mix, duck_insert **out);
+/* Optional linked-gain probe, before makeup and dry/wet mixing.
+   Read on the processing owner between calls. Copy the result to the host
+   for display. Linear 1 means no reduction. Zero frames means no reading. */
+typedef struct duck_meter {
+    size_t frames;
+    float minimum_gain, final_gain;
+    float input_peak[2], output_peak[2];
+} duck_meter;
+int32_t duck_create_metered(unsigned hz, size_t maximum,
+                            const portable_dsp_c_compressor_settings *settings,
+                            float mix, duck_insert **out);
+int32_t duck_read_meter(const duck_insert *s, duck_meter *out);
 void duck_destroy(duck_insert *s);
 int32_t duck_reset(duck_insert *s);
 /* DCK1 parameter targets only. Save between calls on the processing owner

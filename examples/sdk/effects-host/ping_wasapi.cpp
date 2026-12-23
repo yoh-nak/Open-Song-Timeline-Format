@@ -54,7 +54,7 @@ struct Fixture {
     unsigned last_count=0;
     std::unique_ptr<ping_insert,decltype(&ping_destroy)> insert{nullptr,ping_destroy};
 
-    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
+    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
         source(2*length),expected(2*length),rendered(2*length),
         planar(split),packet(slice),bypass_test(toggle),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
@@ -66,7 +66,7 @@ struct Fixture {
             CHECK(dense_seconds && !toggle);
             duck_insert* compressor=nullptr;
             const portable_dsp_c_compressor_settings settings{0,1,0,0,0,0};
-            CHECK(!duck_create(hz,capacity,&settings,.5f,&compressor));
+            CHECK(!(meter ? duck_create_metered : duck_create)(hz,capacity,&settings,.5f,&compressor));
             duck.reset(compressor);
             key.resize(length);
             curves.resize(capacity);
@@ -314,7 +314,7 @@ void short_offline(unsigned hz) {
     }
 }
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -354,9 +354,10 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
     const unsigned limit=small ? 64 : capacity;
-    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking);
+    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter);
     Transport transport;
     f.snapshot=save;
+    std::vector<duck_meter> readings(meter ? f.length : 0);
     if (restart) transport.prepare(f);
     // One frame per packet is the worst case. Never grow storage during playback.
     std::vector<Block> blocks(small ? f.length : 0);
@@ -402,7 +403,8 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
             const auto before=Clock::now();
             const auto first=used;
             auto* dst=reinterpret_cast<float*>(data);
-            const bool ok=small ? render_packet(f,dst,n,blocks.data(),used) : f.process(dst,n);
+            bool ok=small ? render_packet(f,dst,n,blocks.data(),used) : f.process(dst,n);
+            if (ok && meter) ok=!duck_read_meter(f.duck.get(),&readings[calls]);
             const auto after=Clock::now();
             HR(sink->ReleaseBuffer(n,ok ? 0 : AUDCLNT_BUFFERFLAGS_SILENT));
             const auto released=Clock::now();
@@ -440,6 +442,24 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
         if (dense) {
             for (unsigned k=0;k<calls;++k) {
                 const auto& t=timings[k];
+                if (meter) {
+                    const auto& m=readings[k];
+                    CHECK(m.frames==t.n);
+                    float lowest=1, last=1, input[2]={}, output[2]={};
+                    for (unsigned i=t.pos;i<t.pos+t.n;++i) {
+                        const unsigned phase=i%32;
+                        const bool active=phase<8 || (phase>=16 && !(phase%2));
+                        last=active && f.key[i] ? .5f : 1.f;
+                        lowest=std::min(lowest,last);
+                        for (unsigned c=0;c<2;++c) {
+                            input[c]=std::max(input[c],std::abs(f.source[2*i+c]));
+                            output[c]=std::max(output[c],std::abs(f.expected[2*i+c]));
+                        }
+                    }
+                    CHECK(m.minimum_gain==lowest && m.final_gain==last);
+                    for (unsigned c=0;c<2;++c)
+                        CHECK(m.input_peak[c]==input[c] && m.output_peak[c]==output[c]);
+                }
                 std::printf("%u,%u,%u,%u,%u,%u,%lld,%lld,%lld\n",hz,capacity,t.pos,t.n,t.events,
                             t.padding,t.gap,t.dsp,t.service);
             }
@@ -489,7 +509,8 @@ int main(int argc,char** argv) try {
     const bool minimum=argc==2 && std::string_view(argv[1])=="--wasapi-64-min";
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
-    const bool duck_lr=save || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-lr");
+    const bool meter=argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter";
+    const bool duck_lr=meter || save || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-lr");
     const bool interleaved=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense");
     const bool toggle=argc==2 && std::string_view(argv[1])=="--wasapi-bypass";
     const bool ducking=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-duck");
@@ -501,7 +522,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

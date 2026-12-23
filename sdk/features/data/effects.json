@@ -159,26 +159,26 @@
     "en": {
       "name": "Stereo compressor",
       "purpose": "Duck music under a voice or blend compressed and dry audio.",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Planar/LR, DCK1 recall at 44.1/48 kHz. Muted WASAPI 48 kHz mono key, 810000 events and 3000 snapshots in 30 s, no misses. No DAW guarantee.",
-      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#en) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Planar/LR, DCK1 recall and gain meter at 44.1/48 kHz. Muted WASAPI 48 kHz mono key, 3000 readings matched in 30 s, no overruns. No DAW guarantee.",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#en) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv)"
     },
     "ja": {
       "name": "ステレオコンプレッサー",
       "purpose": "ボーカルに合わせて伴奏を下げたり、圧縮音を原音に混ぜたりします。",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 左右別・左右交互。44.1/48 kHzでDCK1設定復元を確認。消音WASAPI 48 kHz、モノ検出で30秒間に81万件の変更と設定取得3000回、超過なし。実DAW未検証。",
-      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#ja) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 左右別・左右交互、DCK1復元と圧縮量計測を44.1/48 kHzで確認。消音WASAPI 48 kHz、モノ検出で30秒間の計測3000回が一致、超過なし。実DAW未検証。",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#ja) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv)"
     },
     "es": {
       "name": "Compresor estéreo",
       "purpose": "Atenuar música con la voz o mezclar señal comprimida y directa.",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Planar e intercalado, restauración DCK1 a 44.1/48 kHz. WASAPI silenciado a 48 kHz, detector mono, 810000 eventos y 3000 capturas en 30 s sin excesos. Sin garantía en DAW.",
-      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#es) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Planar e intercalado, DCK1 y medidor de ganancia a 44.1/48 kHz. WASAPI silenciado a 48 kHz, detector mono, 3000 lecturas correctas en 30 s sin excesos. Sin garantía en DAW.",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#es) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv)"
     },
     "zh": {
       "name": "立体声压缩器",
       "purpose": "根据人声降低伴奏音量，或混合压缩声与干声。",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 分平面和交错，44.1/48 kHz 验证 DCK1 设置恢复。静音 WASAPI 48 kHz，单声道检测，30 秒内 81 万次更新和 3000 次设置快照，未超时。未验证 DAW。",
-      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#zh) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 分平面和交错，44.1/48 kHz 验证 DCK1 恢复和压缩量测量。静音 WASAPI 48 kHz，单声道检测，30 秒内 3000 次读数一致，无超时。未验证 DAW。",
+      "links": "[C99](../../examples/sdk/effects-host/DUCK.md#zh) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv)"
     }
   }
 }

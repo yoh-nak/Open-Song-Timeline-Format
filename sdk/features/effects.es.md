@@ -71,4 +71,4 @@ Atenuar música con la voz o mezclar señal comprimida y directa.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · Planar e intercalado, restauración DCK1 a 44.1/48 kHz. WASAPI silenciado a 48 kHz, detector mono, 810000 eventos y 3000 capturas en 30 s sin excesos. Sin garantía en DAW. | [C99](../../examples/sdk/effects-host/DUCK.md#es) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · Planar e intercalado, DCK1 y medidor de ganancia a 44.1/48 kHz. WASAPI silenciado a 48 kHz, detector mono, 3000 lecturas correctas en 30 s sin excesos. Sin garantía en DAW. | [C99](../../examples/sdk/effects-host/DUCK.md#es) · [Planar CSV](../../examples/sdk/effects-host/duck.csv) · [LR CSV](../../examples/sdk/effects-host/duck-lr.csv) · [DCK1 CSV](../../examples/sdk/effects-host/duck-save.csv) · [Meter CSV](../../examples/sdk/effects-host/duck-meter.csv) |
