@@ -488,19 +488,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff and beam editing",
-      "Python example. TypeScript verified cross-staff beams, ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop"
+      "Python CLI. TypeScript verified cross-staff 6/8 hooks, ties, graces and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
       "ピアノ譜の譜表移動と連桁編集",
-      "Python参照例。TypeScriptで譜表をまたぐ連桁、タイ、装飾音の参照先とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "Python参照例。TypeScriptで6/8拍子の譜表間の部分連桁、タイ、装飾音、OSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
       "Pentagramas y barras de piano",
-      "Ejemplo Python. TypeScript verificó barras entre pentagramas, ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "CLI Python. TypeScript verificó barras parciales en 6/8, ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
       "钢琴谱跨谱表移动与符杠编辑",
-      "Python 示例。TypeScript 验证了跨谱表符杠、延音线、倚音锚点与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "Python 示例。TypeScript 验证了 6/8 拍跨谱表短符杠、延音线、倚音与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {

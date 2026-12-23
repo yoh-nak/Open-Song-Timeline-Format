@@ -22,11 +22,11 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 <a id="piano-staff"></a>
 ## Piano staff and beam editing
 
-Move notes and graces or split and rejoin a beam before one chord. Preserve other cuts and playback.
+Move notes and graces, split or rejoin beams and preview changes to beam groups and hooks.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python example. TypeScript verified cross-staff beams, ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python CLI. TypeScript verified cross-staff 6/8 hooks, ties, graces and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## Score recognition

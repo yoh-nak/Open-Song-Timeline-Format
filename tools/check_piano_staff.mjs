@@ -149,4 +149,35 @@ run(split,"join",["r:2"],"INVALID_SELECTION");
 run(split,"join",["--event-id","missing"],"UNKNOWN_EVENT");
 const beamArchive = (await packageScore(split,limits,"beam-study","Cross-staff beams")).original.copyBytes();
 assert.deepEqual(Buffer.from((await openProject(beamArchive,limits)).score.original.copyBytes()),split);
-console.log("PASS piano staff selection: local beam split/join, grace anchors, written segments, accidentals, both directions, retained crossings, tied chord, exact return, OSTFP and 15 rejections");
+// One 6/8 beat: eighth, sixteenth, sixteenth, eighth. Splitting the
+// middle pair creates two facing-away hooks on different staves.
+const mixed = [0,240,360,480].map((startTick,i,a) => ({
+  id:"mix:"+i, startTick, endTickExclusive:a[i+1] ?? 720, pitch:60+i
+}));
+const otherHand = mixed.map(n=>({...n,id:"other:"+n.id,pitch:n.pitch-12}));
+const mixedPiano = stagePianoScore(1,mixed,otherHand,["mix:2","mix:3"],
+  undefined,true,[],[[0,6,8]]).copyBytes();
+const grouped = Buffer.from(stageNotationBeams(mixedPiano).copyBytes());
+const ids = mixed.map(n=>"event:"+n.id+":0");
+const args = ["--event-id",ids[2]];
+const preview = JSON.parse(run(grouped,"split",[...args,"--preview"]));
+const applied = run(grouped,"split",args);
+assert.deepEqual(applied,Buffer.from(stageNotationBeams(mixedPiano,[ids[2]]).copyBytes()));
+const beam = (level,eventIds,hook=null) => ({level,eventIds,hook});
+assert.deepEqual(preview,{
+  action:"split",eventId:ids[2],sourceSha256:hash(grouped),candidateSha256:hash(applied),
+  removed:[beam(1,ids),beam(2,ids.slice(1,3))],
+  added:[beam(1,ids.slice(0,2)),beam(2,[ids[1]],"backward"),
+         beam(1,ids.slice(2)),beam(2,[ids[2]],"forward")]
+});
+assert.deepEqual(events(applied),events(grouped));
+assert.deepEqual(JSON.parse(applied).tracks,JSON.parse(grouped).tracks);
+const inverse = JSON.parse(run(applied,"join",[...args,"--preview"]));
+assert.deepEqual(inverse.added,preview.removed);
+assert.deepEqual(inverse.removed,preview.added);
+assert.equal(inverse.candidateSha256,hash(grouped));
+assert.deepEqual(run(applied,"join",args),grouped);
+run(applied,"join",[...args,"--preview"],"STALE_SOURCE",hash(grouped));
+run(grouped,"upper",["mix:1","--preview"],"INVALID_SELECTION");
+run(grouped,"split",["--event-id",ids[0],"--preview"],"NOT_BEAM_BOUNDARY");
+console.log("PASS piano staff selection: mixed beam preview, local beam split/join, grace anchors, written segments, accidentals, both directions, retained crossings, tied chord, exact return, OSTFP and 18 rejections");

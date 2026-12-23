@@ -22,11 +22,11 @@
 <a id="piano-staff"></a>
 ## ピアノ譜の譜表移動と連桁編集
 
-音符を装飾音ごと移動したり、和音の直前で連桁を分割・再接続したりできます。他の区切りと再生位置を保ちます。
+音符を装飾音ごと移動し、連桁を分割・再接続できます。適用前に連桁のまとまりと部分連桁の向きの変化を確認できます。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Python参照例。TypeScriptで譜表をまたぐ連桁、タイ、装飾音の参照先とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python参照例。TypeScriptで6/8拍子の譜表間の部分連桁、タイ、装飾音、OSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## 楽譜認識
