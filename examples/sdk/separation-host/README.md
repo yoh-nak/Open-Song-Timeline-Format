@@ -765,3 +765,36 @@ la cancelación. Solo sin conexión.
 pending 时继续查询，直到 published、stale 或 cancelled。编辑或撤销会使旧任务失效。
 finish 传递错误，重复使用已消费的任务会触发 KeyError。close 请求取消、等待并丢弃未发布的输出。
 验证输入时取消可能延迟。仅供离线使用。
+
+<a id="external"></a>
+## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
+
+Design only · 設計案、未実装 · Solo diseño · 仅设计
+
+**日本語** — 外部デバイス（EXT）の操作とLLMのツール呼び出しを、ホストが同じ分離要求に変換する想定です。
+たとえば「選択区間の打楽器成分を取り出す」という依頼では、ホストが利用権限、音源の版、フレーム範囲を確認し、
+SDKの能力照会で利用可能な方式を選びます。HPSSの調波・打楽器成分と、音符区間・周波数を要する
+pitch-combの対象音・残差を区別します。ボーカルやベースなどの楽器別分離には適格な方式が必要です。
+未対応ならその旨を返し、HPSSで代用しません。ホストはローカルで処理し、依頼IDに対応する状態、
+出力の役割、入力とのフレーム対応、許可された結果参照を返します。音声の外部送信やプロジェクトへの
+適用は別の許可を要する操作とします。取り消し・失効時は結果を適用しません。
+
+**English** — The host would translate device (EXT) actions and LLM tool calls into the same request.
+Check authorization, source revision, frame range and SDK capabilities before local execution.
+Distinguish HPSS harmonic/percussive from pitch-comb target/residual with timed pitch guidance.
+Return unsupported for instrument requests without a qualified method. Never substitute HPSS.
+Return status, roles, frame mapping and permitted result references by request ID.
+Sending audio and applying edits require separate authorization. Discard cancelled or stale results.
+
+**Español** — El anfitrión convertiría órdenes de dispositivos (EXT) y llamadas de herramientas de LLM
+en la misma solicitud. Verificaría permisos, versión del audio, intervalo y capacidades del SDK antes
+del proceso local. HPSS separa componentes armónicos y percusivos. pitch-comb requiere notas con tiempos
+y frecuencias para extraer un objetivo y su residuo. Sin método apto para instrumentos, se indicaría
+que no hay soporte, sin sustituirlo por HPSS. Se devolverían estado, funciones, posición y referencias
+autorizadas por solicitud. Enviar audio y aplicar cambios requieren permisos separados. Se descartan
+resultados cancelados o caducados.
+
+**简体中文** — 计划由宿主将外部设备（EXT）操作和 LLM 工具调用转换为同一种请求。
+本地处理前核对权限、音源版本、帧范围和 SDK 能力。HPSS 输出谐波与打击成分，
+pitch-comb 根据音符区间与频率输出目标音和残差。乐器分离缺少合格方法时返回不支持，不用 HPSS 替代。
+按请求 ID 返回状态、输出角色、帧映射和获准的结果引用。外发音频与应用编辑分别授权，取消或过期的结果不予应用。
