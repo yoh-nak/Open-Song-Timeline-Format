@@ -1107,6 +1107,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+In the offline onset-tone-controls/1 example, checking twice the period raised synthetic pitch shifts within 25 cents from 62 to 75 of 75. A separate weak fundamental still produced an octave error.
+
 The offline onset-string-ranks/1 example compared 130 of 154 window pairs. Three of seven shifts above 50 cents reversed peak ranks on one recording. Four stayed within one bin.
 
 The offline onset-string-boundary/1 example retained 39 candidates with shared harmonic orders when masking 142 frames across the boundary and 35 after shifting windows. All three modes kept the same 58 complete peak sets.

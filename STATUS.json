@@ -1,4 +1,12 @@
 {
+  "onsetToneControls": {
+    "branch": "develop",
+    "verifiedSource": "059e75384d3293dcf766dadc75131aa3c75e913a",
+    "scope": "examples/sdk/audio-analysis/onset_tone_controls.py, tone-controls.md, test_onset_tone_controls.py. Offline onset-tone-controls/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 11 analysis tests and five catalog tests passed. Synthetic shift estimates within 25 cents increased from 62 to 75 out of 75.",
+    "limits": "Exploratory thresholds on synthetic stationary sections. Extra 220 Hz case with amplitudes 0.002 and 0.6 failed by one octave. No recording accuracy claim, DAW test or release.",
+    "next": "Vary fundamental strength and noise independently. Reproduce with python onset_tone_controls.py tones.json"
+  },
   "singingVoiceArchive": {
     "branch": "develop",
     "verifiedSource": "978ca487eeca86994f3403a0557c3e8eec9590d0",
