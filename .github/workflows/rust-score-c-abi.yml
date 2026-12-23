@@ -39,6 +39,8 @@ jobs:
             python: python3
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch the pinned ABI baseline
+        run: git fetch --no-tags --depth=1 origin 11bd67873dc2fbc58b01d54c3776bc4e1b19049c
       - name: Install pinned Rust toolchains
         run: rustup toolchain install 1.85.1 1.86.0 --profile minimal
       - name: Replay both compiler directions

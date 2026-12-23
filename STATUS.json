@@ -28257,5 +28257,13 @@
     "verification": "The Windows x64 and Ubuntu x64 jobs each passed the full Rust 1.85.1/1.86.0 client and producer matrix and the native .rlib refusal controls. Windows also passed the local replay. The macOS arm64 job is still queued.",
     "limits": "Versioned C ABI for standalone Core title. Native compiler ABI and other toolchains or architectures are separate.",
     "next": "Verify the macOS arm64 job before extending the platform evidence."
+  },
+  "rustScoreCrossRevisionAbi": {
+    "branch": "develop",
+    "status": "windows-local-cross-revision-verified",
+    "baseline": "11bd67873dc2fbc58b01d54c3776bc4e1b19049c",
+    "verification": "Windows x64 with Rust 1.85.1/1.86.0. Fixed prior executable used both current DLL builds without changing its bytes. Current 1.86.0 executable loaded the prior 1.85.1 DLL. UTF-8 title, bounds and refusal checks passed.",
+    "limits": "Standalone Core title through C ABI 1. No native Rust ABI guarantee.",
+    "next": "Check the hosted Windows, Linux and macOS matrix."
   }
 }
