@@ -462,3 +462,27 @@ Tools revision 1 requires `example.org/staged-arrangement-v4` for this option. A
 第二个示例在第4200 tick从F切换到G，保留两个音。新增音符位于 [3600,3840) 和 [4200,4380)。
 
 `python examples/sdk/scoped-generation/test_groove.py GrooveTests.test_two_retained_notes_and_chord_change`
+
+<a id="multi-infill"></a>
+
+## 跨小节保留音符
+
+从5/4切换到7/8时保留跨小节的D音。两个小节指向同一片段。Dm从3360持续到5280，仅列出新增音符的小节。
+
+```text
+Meter     5/4 (3+2)             | 7/8 (2+2+3)
+Ticks     1920   3360    4080  4320  4560       5280    6000
+Chord     F      Dm-----------------------------Bb
+MIDI 62                  [-----------)
+New A                                4560 4800  5280
+New B                                4560 5040  5280
+```
+
+[Python](../../../../../../examples/sdk/scoped-generation/multi_infill.py) · [Node.js](../../../../../../examples/sdk/scoped-generation/staged-review.mjs) · [Tests](../../../../../../examples/sdk/scoped-generation/test_groove.py)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+python examples/sdk/scoped-generation/multi_infill.py
+```
+
+Map all selected bar starts to one clip spanning the selection. Supply its original `keepNoteIds` once, in storage order, with reused harmony. Use 2–32 whole bars and timed melody or bass. A bar covered by retained notes can remain silent. At least one new attack is required across the selection. A different clip per bar, stale IDs or overlapping attacks fail validation. Tools revision 1 requires `example.org/staged-arrangement-v5` for this option. Single-bar infill stays on v4. Older hosts reject v5 without downgrading. SDK 1.1.27 reference hosts only. Machine-assisted text.
