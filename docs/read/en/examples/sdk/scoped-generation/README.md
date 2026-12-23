@@ -513,3 +513,30 @@ review = session.preflight_parts(source, revision, use, ids)
 ```
 
 `Arrangement.preflight_parts(source, revision, use, selections) -> dict` validates one complete combination after structure and harmony selection. Supply the original Core bytes, revision, usage condition and one retained candidate ID per requested role. The detached result has the same score, selection IDs, changes and digests as `preflight`. The active choices are unchanged on success and failure. Missing, extra, unknown, mismatched or stale choices raise ValueError. Existing callers can keep using `choose` and `preflight`. This SDK 1.1.27 checkout example reuses staged-arrangement-v5 for both parts. Machine-assisted text.
+
+<a id="retry-part"></a>
+
+## Retry one part
+
+Reopen the saved duet, retain the melody and generate only a bass alternative. Each step starts a new Node process. Compare the two pending choices before applying one. Undo restores the source. Redo restores the applied score.
+
+```text
+SQLite 1   ab          structure 1   harmony 1   melody A   bass B
+SQLite 2   original    structure 1   harmony 1   melody A   bass B
+           variation   structure 1   harmony 1   melody A   bass seed 3
+SQLite 3   apply variation
+SQLite 4   undo
+SQLite 5   redo
+```
+
+[Python](../../../../../../examples/sdk/scoped-generation/retry_part.py) · [Node.js](../../../../../../examples/sdk/scoped-generation/saved-arrangement.mjs) · [Tests](../../../../../../examples/sdk/scoped-generation/test_saved_session.py)
+
+```powershell
+$env:PYTHONPATH = "sdk/python/src"
+npm --prefix sdk/typescript run build
+python examples/sdk/scoped-generation/retry_part.py
+```
+
+`SavedArrangement.stagePart(use, expectedVersion, name, role, id, raw)` returns a Promise of the updated session summary. For a pending selection, pass the checkpoint version string, saved name, requested role, SHA-256 ID and exact UTF-8 candidate record string. The receiver builds a new staged-session/2 round with original and variation. The previous round remains accessible by number. The score revision stays fixed until apply.
+
+Wrong use, stale version, changed parents or context, invalid ID, wrong role and closed selections reject the Promise. Registration checks identity and lineage. Compare and apply still validate musical content. Existing stage and v1/v2 readers remain available. SDK 1.1.27 checkout example only. Machine-assisted text.

@@ -9,6 +9,8 @@ import subprocess
 import unittest
 
 from scoped import encode
+from retry_part import call, save, new_bass
+from staged import digest
 from staged import Arrangement
 from test_staged import USE, inputs, select
 
@@ -31,6 +33,57 @@ def fixture():
         for cid in selections[name].values():
             records[cid] = session.export_record(cid).decode("ascii")
     return dict(source=b64encode(source).decode(), context=q, selections=selections, records=records), expected
+
+
+class PartRetryTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path = Path(temp.name) / "duet.sqlite"
+        save(self.path)
+        self.saved = call(self.path, "open", USE)
+        self.part = new_bass(self.path, self.saved, 3)
+
+    def stage(self):
+        return call(self.path, "stage-part", USE, "1", "ab", "bass", data=self.part)
+
+    def reject(self, item, reason):
+        proc = subprocess.run(["node", CLI, self.path, "duet", "stage-part", USE, "1", "ab", "bass"],
+                              input=encode(item), capture_output=True)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn(reason, proc.stderr)
+
+    def test_only_bass_changes(self):
+        self.assertEqual(self.part, new_bass(self.path,self.saved,3))
+        staged = self.stage()
+        self.assertEqual(staged["score"], self.saved["score"])
+        self.assertEqual(staged["revision"], self.saved["revision"])
+        original = self.saved["selections"]["ab"]
+        self.assertEqual(staged["selections"], dict(original=original, variation=dict(original,bass=self.part["id"])))
+        self.reject(self.part,b"stale checkpoint")
+        diff = call(self.path,"compare",USE,"original","variation")
+        self.assertFalse(diff["sectionsChanged"] or diff["chordsChanged"])
+        self.assertEqual({(e["before"] or e["after"])["role"] for e in diff["events"]}, {"bass"})
+        applied = call(self.path,"apply",USE,staged["version"],"variation",diff["right"])
+        self.assertEqual(applied["sha256"],diff["right"])
+        restored = call(self.path,"undo",USE,applied["version"])
+        self.assertEqual(restored["score"],self.saved["score"])
+        old = call(self.path,"candidate",USE,"ab","bass","0")
+        self.assertEqual(old["id"], original["bass"])
+        again = call(self.path,"redo",USE,restored["version"])
+        self.assertEqual(again["score"], applied["score"])
+
+    def test_reject_incompatible_part(self):
+        self.reject(dict(self.part,id="0"*64),b"damaged replacement")
+        for field, value, reason in (("stage","melody",b"wrong part"),
+                                     ("parents",{},b"stale parents"),
+                                     ("context",{},b"stale context"),
+                                     ("provider",dict(allowedUses=["other"]),b"use denied")):
+            item = json.loads(self.part["raw"])
+            item["request"]["input"][field] = value
+            raw = encode(item)
+            self.reject(dict(id=digest(raw),raw=raw.decode("ascii")),reason)
+        self.assertEqual(call(self.path,"open",USE),self.saved)
 
 
 class SavedTests(unittest.TestCase):
