@@ -1,4 +1,13 @@
 {
+  "stagedMixedHistory": {
+    "branch": "codex/scoped-generation",
+    "verifiedCommit": "a163566b87c9baf61c56aec1b6354f0febea8b8f",
+    "source": "examples/sdk/scoped-generation/mixed_history.py",
+    "contract": "examples/sdk/scoped-generation/README.md#mixed-history",
+    "verified": "SDK 1.1.27 checkout reference hosts on Windows CPython 3.12.14 and Node 24.19.0. Scoped generation 61/61 including 14 SQLite tests. MixedHistoryTests also rerun in the dedicated checkout. Local melody retry retains fixed provider bass. Recalled Apply matches Python digest and Undo restores bytes. Denied use and changed parents rejected for selected records. Four-language feature catalog checked.",
+    "limits": "Provider and usage declarations are self-reported. No live AI, DAW, listening test, new SDK export or separate distribution.",
+    "next": "Extend examples/sdk/scoped-generation/test_saved_session.py to test provider changes across harmony revisions. Run python examples/sdk/scoped-generation/test_saved_session.py MixedHistoryTests."
+  },
   "embeddedStereoPeakLimiter": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "f05225fb0fd446ac7f9d25b3829a27d49d0c49b4",
