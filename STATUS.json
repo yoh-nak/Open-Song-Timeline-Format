@@ -28642,5 +28642,14 @@
     "verification": "Windows x64: built TypeScript, Python/JavaScript reference replay with retained WAV and exact 48 kHz PCM, reopened save, revision mismatch and byte-exact Undo. Nine malformed saved WAV layout refusals per binding, eleven feature catalog tests, four generated language editions and public API index.",
     "limits": "Bound PCM WAV native Region in device-free OSTFP 2.0.0 with supported companions. DAW UI, live playback, crossfade editing and a negotiated Tools proposal route are separate.",
     "next": "Connect crop and move to a negotiated external Tools route and validate guarded save and Undo in another independent DAW."
+  },
+  "audioVisitCompSelection": {
+    "branch": "develop",
+    "sdkBaseline": "1.1.27",
+    "maturity": "stable-finite-visit-comp-selection",
+    "source": "sdk/python/src/ostf_sdk/_production_audio.py; sdk/typescript/src/production-audio.ts; tools/check_production_wave_binding.py",
+    "verification": "Windows x64 built TypeScript and ran Python/JavaScript shared OSTFP replay. Set, explicit silence, clear, preserved other Visits, refused missing selected and fallback audio, rebound correct WAV and compared candidate bytes, revision-checked save/reopen, byte-exact Undo and exact 48 kHz reference PCM. Eleven catalog tests, four language editions and public API index verified.",
+    "limits": "One finite Visit and a supported existing Comp per edit. Recording, new Comp authoring, crossfade generation and external DAW or real-time audio are separate.",
+    "next": "Exercise the same saved selection and Undo against a negotiated external Tool and independent host."
   }
 }

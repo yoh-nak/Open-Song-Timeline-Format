@@ -720,7 +720,7 @@ inspect_bound_inventory(source: bytes | bytearray, max_record_bytes: int, max_in
 
 **戻り値 / Returns** `BoundInventoryInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/network/review.py#L38)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/network/review.py#L39)
 
 ## inspect_efficient_blob_chunk
 
@@ -900,7 +900,7 @@ inspect_efficient_proposal(source: bytes | bytearray, max_message_bytes: int, ma
 
 **戻り値 / Returns** `EfficientProposalInspection`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1115) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/network/review.py#L39)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1115) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/network/review.py#L40)
 
 ## inspect_efficient_proposal_status
 
@@ -1173,7 +1173,7 @@ read_blob_range(source: bytes | bytearray, message_id: str, resolve: Callable[[E
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/network/delivery.py#L135)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#efficient-exchange-request-inspection) · [実際の呼び出し / Example](../../../examples/sdk/network/delivery.py#L140)
 
 ## reconstruct_efficient_blob_recipe
 

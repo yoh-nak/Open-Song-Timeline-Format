@@ -387,6 +387,62 @@ def check_visit_comp_writer(base, active_companion):
     return alternate, silent, cleared, stage(silent, "alternate-comp")
 
 
+def check_visit_comp_media_recovery(base, silent, directory):
+    cases = []
+    for archive, mode, resource_id, expected_comp, comp_index in (
+        (base, "select", "alternate-room", "alternate-comp", 1),
+        (silent, "clear", "room", "room-comp", 0),
+    ):
+        project = inspect_edition_ostfp(archive.copy_bytes(), LIMITS)
+        members = {name: project.read_member(name).copy_bytes() for name in project.member_paths}
+        manifest = json.loads(members["manifest.json"])
+        binding, = [row for row in manifest["bindings"] if row["documentPath"] == PRODUCTION
+                    and row["resourceKind"] == "productionAsset" and row["resourceId"] == resource_id]
+        asset, = [row for row in manifest["assets"] if row["id"] == binding["assetId"]]
+        wav = members.pop(asset["path"])
+        manifest["bindings"].remove(binding)
+        manifest["assets"].remove(asset)
+        members["manifest.json"] = encode(manifest)
+        missing = bytearray(write_fixture_package(members))
+        missing_bytes = bytes(missing)
+        pointer = f"/audioTakeGroups/0/comps/{comp_index}/outputAudioRegionIds"
+
+        def edit(source, identity):
+            if mode == "clear":
+                return clear_ostfp_audio_visit_comp_selection(source, identity, LIMITS, "room-group", "fade-plan", "fade-repeat", 512)
+            return stage_ostfp_audio_visit_comp_selection(source, identity, LIMITS, "room-group", "fade-plan",
+                                                         "fade-repeat", expected_comp, 512)
+
+        reviewed = inspect_edition_ostfp(missing, LIMITS).original.identify()
+        try:
+            edit(missing, reviewed)
+        except SdkError as error:
+            assert (error.diagnostic.code, error.pointer) == ("SDK.UNRESOLVED_RESOURCE", pointer), error
+            assert resource_id in error.diagnostic.message
+        else:
+            raise AssertionError("Visit writer accepted a selected Comp with missing audio.")
+        assert missing == missing_bytes
+        if mode == "select":
+            muted = stage_ostfp_audio_visit_comp_selection(missing_bytes, reviewed, LIMITS, "room-group",
+                                                          "fade-plan", "fade-repeat", None, 512)
+            result, = inspect_edition_ostfp(muted.copy_bytes(), LIMITS).inspect_audio_visit("fade-plan", "fade-repeat", 512).groups
+            assert result.comp_id is None and result.source == "visit"
+        recovered = bind_ostfp_production_wave(missing, reviewed, LIMITS, resource_id, asset["id"], asset["path"], wav)
+        candidate = edit(recovered.copy_bytes(), recovered.identify())
+        reopened = inspect_edition_ostfp(candidate.copy_bytes(), LIMITS)
+        result, = reopened.inspect_audio_visit("fade-plan", "fade-repeat", 512).groups
+        assert (result.comp_id, result.source) == (expected_comp, "saved" if mode == "clear" else "visit")
+        assert reopened.read_member(asset["path"]).copy_bytes() == wav
+        source_file, output_file, wav_file = (f"comp-missing-{mode}.{ext}" for ext in ("ostfp", "result.ostfp", "wav"))
+        (directory / source_file).write_bytes(missing)
+        (directory / output_file).write_bytes(candidate.copy_bytes())
+        (directory / wav_file).write_bytes(wav)
+        cases.append({"mode": mode, "sourceFile": source_file, "outputFile": output_file, "wavFile": wav_file,
+                      "resourceId": resource_id, "assetId": asset["id"], "memberPath": asset["path"],
+                      "compId": expected_comp, "pointer": pointer})
+    (directory / "comp-missing-cases.json").write_bytes(encode(cases))
+
+
 def check_visit_comp_companions(take, room, alternate_room, directory):
     original = fixture(take, room, frame_count=128, companions=True, score_expression=True, pin_dsp=False, companions_first=True,
                        tempo_change=True, overlap_render=True, alternate_room=alternate_room)
@@ -3430,6 +3486,7 @@ def main():
         (directory / "repeat-comp-candidate.ostfp").write_bytes(repeat_candidate)
         sdk_alternate, sdk_silent, sdk_cleared, sdk_rival = check_visit_comp_writer(
             repeat_base, ByteSequence.capture(with_lane, LIMITS.max_archive_bytes))
+        check_visit_comp_media_recovery(repeat_base, sdk_silent, directory)
         check_visit_comp_companions(mix_take, mix_room, alternate_room, directory)
         (directory / "repeat-comp-sdk-alternate.ostfp").write_bytes(sdk_alternate.copy_bytes())
         (directory / "repeat-comp-sdk-silent.ostfp").write_bytes(sdk_silent.copy_bytes())

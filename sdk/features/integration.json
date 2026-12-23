@@ -178,5 +178,6 @@
   "midi-tool-value-transport": ["sample", "unknown", "na"],
   "native-audio-region-edit": ["api", "unknown", "na"],
   "network-status": ["sample", "unknown", "unknown"],
-  "network-suspend": ["sample", "unknown", "unknown"]
+  "network-suspend": ["sample", "unknown", "unknown"],
+  "audio-visit-comp-selection": ["api", "unknown", "na"]
 }
