@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Reference API for a host-owned, staged Core 6.0 arrangement session."""
 from collections import Counter
+from copy import copy
 from hashlib import sha256
 import json
 
@@ -383,6 +384,21 @@ class Arrangement:
                     and all(type(x) is int for x in c["intervals"]), "structured triad required")
         grid_for(chords, q["start"], q["end"], [(0, q["end"]-q["start"])], "bass")
         return work
+
+    def preflight_parts(self, source, revision, use, selections):
+        """Validate a complete role-to-ID combination without changing the current choices."""
+        parts = self._q["parts"]
+        require(isinstance(selections, dict) and set(selections) == set(parts), "exact part selection required")
+        # Candidate bytes and the source are read-only. Isolate just the active lineage.
+        trial = copy(self)
+        trial._chosen = self._parents(parts[0])
+        for role in parts:
+            cid = selections[role]
+            require(isinstance(cid, str) and cid in self._store, "unknown part candidate")
+            request = self.candidate(cid)["request"]["input"]
+            require(request["stage"] == role, "candidate role mismatch")
+            trial.choose(cid)
+        return trial.preflight(source, revision, use)
 
     def preflight(self, source, revision, use):
         """Validate only the selected lineage and return detached Core bytes and its audit record."""
