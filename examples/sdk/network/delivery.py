@@ -1,0 +1,148 @@
+"""Bounded, receipt-first delivery for the loopback HTTPS review example."""
+from base64 import b64encode
+from hashlib import sha256
+from http.client import HTTPSConnection, IncompleteRead
+import json
+import re
+import secrets
+import ssl
+from time import sleep
+
+from ostf_sdk import read_blob_range
+from transfer import LIMITS, MAX_RANGE_BODY, Transfer, inventory, local_members
+from transport import client_context
+
+
+class DeliveryUnknown(Exception):
+    """No final receipt. Resume with the same approved identity."""
+
+
+class Rejected(Exception):
+    """Permanent HTTP refusal or inconsistent evidence. Do not retry blindly."""
+
+
+class ReviewClient:
+    def __init__(self, port, token, tls, *, timeout=5, max_losses=5):
+        if not 0 < timeout <= 30 or type(max_losses) is not int or not 0 <= max_losses <= 10:
+            raise ValueError("Invalid delivery limits")
+        self.context = client_context(tls)
+        self.port, self.token = port, token
+        self.timeout, self.max_losses = timeout, max_losses
+
+    def exchange(self, route, body=None):
+        tag = secrets.token_hex(16)
+        conn = HTTPSConnection("127.0.0.1", self.port, timeout=self.timeout, context=self.context)
+        try:
+            conn.request("GET" if body is None else "POST", route, body,
+                         {"Authorization": "Bearer " + self.token, "X-Review-Request": tag})
+            reply = conn.getresponse()
+            if reply.status in (408, 502, 503, 504):
+                return None
+            if reply.status != 200:
+                raise Rejected(f"HTTP {reply.status}")
+            if reply.getheader("X-Review-Request") != tag:
+                # A delayed reply from another attempt cannot establish progress.
+                return None
+            if reply.length is None or not 0 < reply.length <= MAX_RANGE_BODY:
+                raise Rejected("Unbounded response")
+            try:
+                value = json.loads(reply.read())
+            except ValueError as error:
+                raise Rejected("Invalid response JSON") from error
+            if not isinstance(value, dict):
+                raise Rejected("Expected a review record")
+            return value
+        except (ConnectionError, TimeoutError, IncompleteRead, ssl.SSLEOFError):
+            return None
+        finally:
+            conn.close()
+
+    def deliver(self, actor, base, proposal, result):
+        """Send one approved edit. A new invocation first looks for its receipt."""
+        tx = proposal.transaction_id
+        digest = proposal.proposal_identity.sha256
+        project = proposal.base_inventory.project_id
+        if not all(re.fullmatch(r"[a-zA-Z0-9_.-]+", s) and s not in (".", "..")
+                   for s in (project, actor, tx)):
+            raise Rejected("Unsupported review route")
+        route = f"/review/{project}/{actor}/{tx}/{digest}"
+        raw = proposal.original.copy_bytes()
+        target = proposal.result_inventory
+        if inventory(result).inventory_identity != target.inventory_identity:
+            raise Rejected("Wrong result project")
+        offer = json.dumps([b64encode(data).decode() for data in
+                            (raw, target.original.copy_bytes())]).encode()
+        # Derive the allowed ranges independently. Never serve arbitrary host paths.
+        plan = Transfer(base, dict(tx=tx, digest=digest, envelope=sha256(raw).hexdigest()), offer)
+        blobs = local_members(result)
+        losses = 0
+
+        def send(path="", data=None):
+            nonlocal losses
+            reply = self.exchange(route + path, data)
+            if reply is None:
+                losses += 1
+                if losses > self.max_losses:
+                    raise DeliveryUnknown("Recovery budget exhausted. Query this transaction again.")
+                sleep(min(0.05 * 2 ** (losses - 1), 0.4))
+            return reply
+
+        def query(path):
+            while (reply := send(path)) is None:
+                pass
+            return reply
+
+        def receipt(row):
+            if (row.get("transaction_id") != tx or row.get("proposal_sha256") != digest
+                    or row.get("commit_key") != "commit-" + tx):
+                raise Rejected("Mismatched receipt")
+            outcome = row.get("outcome")
+            if outcome == "applied":
+                if row.get("result_inventory_sha256") != target.inventory_identity.sha256:
+                    raise Rejected("Wrong committed inventory")
+            elif outcome not in ("unknown", "not-applied"):
+                raise Rejected("Invalid outcome")
+            return outcome
+
+        def pending(row):
+            indices = row.get("pending")
+            if (not isinstance(indices, list)
+                    or any(type(i) is not int or not 0 <= i < len(plan.requests) for i in indices)
+                    or indices != sorted(set(indices)) or row.get("ready") is not (not indices)):
+                raise Rejected("Invalid progress")
+            return indices
+
+        row = query("")
+        if receipt(row) != "unknown":
+            return row
+        # Re-offering the identical envelope preserves all verified ranges.
+        while (row := send("/offer", offer)) is None:
+            pass
+        if row.get("requests") != plan.requests:
+            raise Rejected("Unexpected requested ranges")
+        remaining = pending(row)
+        while remaining:
+            index = remaining[0]
+            item = plan.requests[index]
+            chunk = read_blob_range(json.dumps(item).encode(), item["messageId"] + ".reply",
+                                    lambda req: blobs.get(req.blob.sha256),
+                                    max_blob_bytes=LIMITS.max_expanded_bytes,
+                                    max_chunk_bytes=plan.chunk_size, max_message_bytes=MAX_RANGE_BODY)
+            reply = send(f"/ranges/{index}", chunk.copy_bytes())
+            after = pending(query("/offer") if reply is None else reply)
+            if not set(after).issubset(remaining) or (reply is not None and index in after):
+                raise Rejected("Inconsistent range acknowledgement")
+            remaining = after
+        while True:
+            row = send("", raw)
+            if row is not None:
+                if receipt(row) == "unknown":
+                    raise DeliveryUnknown("Commit outcome unknown")
+                return row
+            row = query("")
+            if receipt(row) != "unknown":
+                return row
+            # A lost request may never have reached the host. Use the identical
+            # commit only after a fresh receipt lookup and readiness check.
+            if pending(query("/offer")):
+                raise DeliveryUnknown("Staged ranges no longer complete")

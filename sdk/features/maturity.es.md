@@ -13,7 +13,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **19** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **15**
+**Implementación**  Contrato estable **19** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **16**
 
 **Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
@@ -58,7 +58,7 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 | [Congelación de pistas](../reference/python/archive.md#stage_draft_track_freeze) | Parcial | La API en borrador guarda audio verificado y conserva el origen. | Renderizar y cambiar la fuente de reproducción |
 | [Mezcla final y exportación WAV](compatibility.es.md#formats) | Parcial | El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión. | Renderizar pistas, mezclar buses, gestionar colas y codificar |
 | [Exportación por pistas](../../examples/sdk/offline-singing/native-stems.md) | Ejemplo | Ejemplo Node y C# con dos pistas vocales sintetizadas. | Seleccionar y exportar pistas o buses por lotes |
-| [Colaboración en red](network.es.md#network-recovery) | Ejemplo | Reanuda el envío de un WAV y consulta el resultado guardado. | El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos. |
+| [Colaboración en red](network.es.md#network-delivery) | Ejemplo | Consulta los rangos guardados y el recibo antes de reenviar una edición WAV. | El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos. |
 | [Intercambio de notas entre proyectos](conversion.es.md#dawproject) | Ejemplo | Ejemplo experimental entre Core, DAWproject y cuatro formatos vocales. Letra y velocidad dependen del formato. | Revisar pérdidas y probar el destino |
 | [Reparto vocal y recuperación](singing.es.md#voice-binding) | Ejemplo | Ejemplo AFI de dos voces con resíntesis selectiva y WAV guardados verificados. | Gestionar reparto, fuentes y modo de reproducción |
 
@@ -231,3 +231,4 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Colaboración entre dos equipos](../../examples/sdk/network/README.md)<a id="scope-network-devices"></a> | **Previsto** | Se prevé comprobar recibos por HTTPS autenticado con retrasos, pérdidas y reintentos. |
 | [Reproducción sincronizada](../../examples/sdk/network/README.md)<a id="scope-network-playback"></a> | **Previsto** | Se medirán la deriva del reloj y la alineación de Visit entre equipos. Sin garantía de latencia para tocar en directo. |
 | [Reanudar una edición con TLS mutuo](network.es.md#network-mtls)<a id="scope-network-mtls"></a> | **Ejemplo de referencia** | HTTPS local en Windows, TLS 1.3. Python y Node.js reanudan un WAV de 200 ms tras rotar certificados y recuperan el recibo. Se rechazan certificados y permisos anteriores al reiniciar. |
+| [Recuperación automática por HTTPS](network.es.md#network-delivery)<a id="scope-network-delivery"></a> | **Ejemplo de referencia** | Python y mTLS local en Windows. Con retrasos, pérdidas y respuestas antiguas se reenvió un rango del WAV de 200 ms. El WAV de 60 s usó 46 rangos y una revisión. Sin prueba entre equipos. |

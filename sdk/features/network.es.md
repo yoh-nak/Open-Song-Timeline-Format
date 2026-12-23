@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Transferencia por rangos](#exchange-ranges) · [Propuestas y conflictos](#exchange-review) · [Recuperar el resultado tras un corte](#network-recovery) · [Reanudar una edición con TLS mutuo](#network-mtls) · [Historial de Distributed Session 0.7](#session-history) · [Lectura de Distributed Session 0.8](#session-read)
+[Transferencia por rangos](#exchange-ranges) · [Propuestas y conflictos](#exchange-review) · [Recuperar el resultado tras un corte](#network-recovery) · [Reanudar una edición con TLS mutuo](#network-mtls) · [Recuperación automática por HTTPS](#network-delivery) · [Historial de Distributed Session 0.7](#session-history) · [Lectura de Distributed Session 0.8](#session-read)
 
 Texto con asistencia automática.
 
@@ -45,6 +45,15 @@ Continúa el envío de un WAV tras sustituir el certificado del participante.
 | Estado actual | Uso y pruebas |
 |---|---|
 | HTTPS local en Windows, TLS 1.3. Python y Node.js reanudan un WAV de 200 ms tras rotar certificados y recuperan el recibo. Se rechazan certificados y permisos anteriores al reiniciar. | [HTTPS](../../examples/sdk/network/README.md#mtls) · [TLS 1.3](../../examples/sdk/network/test_mtls.py) |
+
+<a id="network-delivery"></a>
+## Recuperación automática por HTTPS
+
+Consulta los rangos guardados y el recibo antes de reenviar una edición WAV.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Python y mTLS local en Windows. Con retrasos, pérdidas y respuestas antiguas se reenvió un rango del WAV de 200 ms. El WAV de 60 s usó 46 rangos y una revisión. Sin prueba entre equipos. | [HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py) |
 
 <a id="session-history"></a>
 ## Historial de Distributed Session 0.7

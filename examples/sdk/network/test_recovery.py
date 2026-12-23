@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 
 
 @contextmanager
-def running(path, base, edits, interrupt=False, *, extra_pages=None, tls=None):
+def running(path, base, edits, interrupt=False, *, extra_pages=None, tls=None, host_script="host.py", host_args=()):
     approvals = {name: {"tx": p.transaction_id, "digest": p.proposal_identity.sha256,
                         "envelope": sha256(p.original.copy_bytes()).hexdigest()}
                  for name, (p, _, _) in edits.items()}
@@ -31,7 +31,7 @@ def running(path, base, edits, interrupt=False, *, extra_pages=None, tls=None):
         config["tls"] = tls
     if extra_pages is not None:
         config["extra_pages"] = extra_pages
-    args = [sys.executable, str(HERE / "host.py"), path]
+    args = [sys.executable, str(HERE / host_script), path, *host_args]
     with subprocess.Popen(args + (["--interrupt"] if interrupt else []), stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as child:
         try:

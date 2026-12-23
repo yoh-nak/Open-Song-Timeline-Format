@@ -2077,5 +2077,26 @@
       "歌声编辑器内回放",
       "重读时核对了音符，未验证在目标产品中的加载和歌声合成。"
     ]
+  },
+  "network-delivery": {
+    "area": "network",
+    "level": "example",
+    "target": "network{lang}.md#network-delivery",
+    "en": [
+      "Automatic HTTPS recovery",
+      "Python, Windows loopback mTLS. A 200 ms WAV needed one range retry after delay, loss and replay. A 60 s WAV used 46 ranges sent once and one revision. No two-device packet test."
+    ],
+    "ja": [
+      "HTTPS転送の自動復旧",
+      "Windowsのループバック相互TLSでPythonを検証。遅延・欠落・古い応答がある200ミリ秒のWAVは1区間のみ再送。60秒のWAVは全46区間を各1回送信し、改訂は1回。端末間は未検証。"
+    ],
+    "es": [
+      "Recuperación automática por HTTPS",
+      "Python y mTLS local en Windows. Con retrasos, pérdidas y respuestas antiguas se reenvió un rango del WAV de 200 ms. El WAV de 60 s usó 46 rangos y una revisión. Sin prueba entre equipos."
+    ],
+    "zh": [
+      "HTTPS 传输自动恢复",
+      "Windows 本机双向 TLS，Python 在延迟、消息丢失及旧响应下仅重发 200 毫秒 WAV 的一个分段。60 秒 WAV 的 46 段各发送一次，修订一次。未测跨设备丢包。"
+    ]
   }
 }
