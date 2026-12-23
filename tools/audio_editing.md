@@ -450,3 +450,52 @@ Windows x64 · Python 3.12.14 + Node 24.22.3 · 4 VocalSet sustains × ±200 cen
 - EN　One central 2208-frame window per flat plateau gave mean/max absolute shift errors of 0.186/0.308 cents versus the previous render. Slopes were checked by control points. Controlled audio preserved unvoiced, undetected and neighboring voiced samples. No DAW or listening test.
 - ES　Una ventana central de 2208 fotogramas por tramo plano dio errores absolutos medio y máximo de 0,186 y 0,308 cents respecto al renderizado anterior. Se verificaron los puntos de las pendientes. La prueba sintética conservó los tramos sordos, no detectados y sonoros vecinos. Sin DAW ni escucha.
 - ZH　每段平坦部分中央测量一个 2208 帧窗口，相对前次渲染的移调绝对误差平均 0.186 音分，最大 0.308 音分。斜坡核对控制点。合成音测试保留了清音、未检出段及相邻有声段。未验证实际 DAW 或听感。
+
+<a id="batch-span"></a>
+## Edit multiple spans · 複数区間の一括移調 · Edición por lotes · 多区间批量移调
+
+[Python CLI](pitch_revise_batch.py) · [Engine](pitch_revise_span.py) · [Tests](test_pitch_revise_span.py) · [Prepare f2](#revise-span) · [Apply](#handoff)
+
+```text
+python -B tools/pitch_revise_batch.py SOURCE.wav EDIT.json TRUSTED_SHA256 PLAN.json NEW_FOLDER [--node NODE]
+python -B tools/test_pitch_revise_span.py takes --node node
+```
+
+```python
+# Continue the single-span example from the original "before" preview.
+plan = [[264600, 268244, -200, "replace"], [268684, 272328, 100, "relative"]]
+with Path("edits.json").open("x", encoding="utf8") as f:
+    json.dump(plan, f)
+batch = run("tools/pitch_revise_batch.py", source, "before/edit.json",
+            old["handoffSha256"], "edits.json", "both")
+assert batch["edits"] == plan and batch["changed"]
+# After auditioning both/preview.wav:
+applied = run(handoff, "apply", source, "both/edit.json", batch["handoffSha256"], "both.wav")
+assert applied == batch["receipt"]
+assert Path("both.wav").read_bytes() == Path("both/preview.wav").read_bytes()
+```
+
+| f2 · 44100 Hz · [start, end) | Before | Operation | After |
+|---|---:|---|---:|
+| 264600–268244 | +100 | replace −200 | −200 |
+| 268244–268684 | dry | undetected | dry |
+| 268684–272328 | +100 | relative +100 | +200 |
+
+- JA　前のプレビューの照合値と、元フレーム指定の [開始, 終了, セント, 操作] を使います。replace は原音に対する移調量を置き換え、relative は既存カーブに加算します。完全な有声区間を1～40件指定し、元フレーム順に処理します。区間の重複、部分指定、保護区間の指定、上限超過が1件でもあれば全体を拒否します。選択外を前のレンダーと照合し、新規フォルダに試聴用WAVと再開用JSONをまとめて保存します。戻すときは前の記録と照合値を使います。
+- EN　Supply the trusted previous digest and 1–40 complete voiced spans as [start, end, cents, mode] in original frames. replace sets a shift from the original. relative adds to the curve. Process in source order. Reject the whole request on overlap, partial spans, protected material or limit violations. Compare all exterior bytes with the previous render before publishing the preview WAV and handoff together in a new folder. Retain the old packet and digest for undo.
+- ES　Use el resumen previo de confianza y de 1 a 40 tramos sonoros completos en fotogramas originales [inicio, fin, cents, modo]. replace fija el desplazamiento respecto al original y relative suma a la curva. Se procesan en orden temporal. Solapamientos, tramos parciales, zonas protegidas o límites excedidos cancelan el lote. Tras comprobar el exterior se guardan juntos el WAV y el JSON en una carpeta nueva. Conserve el registro anterior y su resumen para deshacer.
+- ZH　使用上次可信摘要，按原始帧指定 1 至 40 个完整有声区间 [起点, 终点, 音分, 模式]。replace 设置相对原音的移调量，relative 在现有曲线上累加。按源帧排序。重叠、局部区间、受保护区间或超限会拒绝整批。核对选区外与上次渲染一致后，一起保存试听 WAV 和 JSON 到新目录。保留旧记录和摘要以便撤销。
+
+| Result | Meaning |
+|---|---|
+| edits, changed | Source-ordered plan and whole-WAV change flag. The returned handoff stores the resulting curve. |
+| invalid-edit-count, invalid-edit, overlapping-edits | Reject empty or oversized lists, malformed rows, duplicate or intersecting ranges |
+| invalid-cents, shift-out-of-range, fractional-guard, too-many-points | ±600 integer cents, exact boundary values and maximum 256 points at every step |
+| outside-span-changed | Bytes outside the union must match the previous render, including intervening gaps |
+
+Windows x64 · Python 3.12.14 + Node 24.22.3 · VocalSet mono PCM16 44100 Hz · 4/4 WAVs and receipts identical · 8/8 spans identical to separate edits · zero latency and tail.
+
+- JA　各区間中央の2208フレームで原音と比較した絶対誤差は平均0.484、最大0.961セント。中央440フレームは意図的に短い未検出区間です。合成音で無声音と無音の保持、指定順の独立性を確認しました。レンダー処理は従来と同じです。実DAWと聴感は未検証です。
+- EN　One central 2208-frame window per span gave mean/max absolute errors of 0.484/0.961 cents against the original. The 440-frame middle region was deliberately too short for detection. Synthetic audio verified noise and silence preservation and order independence. Boundary diagrams still apply to the unchanged renderer. No DAW or listening test.
+- ES　Una ventana central de 2208 fotogramas por tramo dio errores absolutos medio y máximo de 0,484 y 0,961 cents. Los 440 fotogramas intermedios eran demasiado breves por diseño. Con audio sintético se comprobaron la conservación del ruido y silencio y la independencia del orden. Sin DAW ni escucha.
+- ZH　各段中央 2208 帧测量的绝对误差平均为 0.484 音分，最大 0.961 音分。中间 440 帧故意短于检测窗。合成音验证了噪声与静音保留及顺序无关性。未验证实际 DAW 或听感。

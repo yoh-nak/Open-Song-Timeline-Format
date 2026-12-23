@@ -16,6 +16,7 @@ READERS = Path("docs/read")
 SIBLING_EDITIONS = {
     Path("docs/STUDIO_INTEGRATION.md"),
     Path("sdk/features/README.md"),
+    Path("sdk/features/conversion.md"),
     Path("sdk/features/score.md"),
     Path("sdk/features/notation.md"),
     Path("sdk/features/effects.md"),

@@ -120,3 +120,48 @@ assert edit_beam(after, sha256(after).hexdigest(), event, "join") == before
 Only interior boundaries in the same automatic SDK beam group are eligible. A beat boundary, rest, grace or first onset returns `NOT_BEAM_BOUNDARY`. A redundant request returns `ALREADY_SPLIT` or `ALREADY_JOINED`. Use the new candidate's hash after each edit. Refer to events by ID, since beam span IDs may be renumbered.
 
 自動連桁の同一グループ内だけが対象です。拍をまたぐ接続、休符、装飾音、グループ先頭の指定は拒否します。編集後は候補のハッシュを再計算してください。連桁の ID は振り直される場合があるため、音符のイベント ID を使用します。
+
+## Preview mixed beams · 部分連桁のプレビュー
+
+`preview_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -> dict`
+
+~~~text
+python move_staff.py split --event-id event:mix:2:0 --sha256 HEX --preview
+
+6/8 · Source Tick     0       240     360       480
+duration              1/8     1/16    1/16      1/8
+primary before        |=========|=======|=========|
+second before                   |=======|
+primary after         |=========|       |=========|
+hooks after                  <--|       |-->
+~~~
+
+Read one JSON object instead of score bytes with `--preview`. Each row of `removed` and `added` gives the beam `level`, ordered `eventIds` and `hook` (null, backward or forward). IDs of spans may change after a split, so the comparison ignores renumbering. The SDK chooses hook direction. The preview does not draw the score.
+
+`--preview` ではスコアを出力せず、変更前に消える連桁（removed）と変更後に加わる連桁（added）を JSON で返します。段数・音符の並び・部分連桁の向きを比較します。上の例では中央で分割すると、左の16分音符には手前向き、右の16分音符には先向きの部分連桁が付きます。配置の描画や向きの手動指定は含みません。
+
+Con `--preview` se recibe JSON con las barras eliminadas y añadidas. Se compara el nivel, la secuencia de eventos y la dirección de las barras parciales. El SDK decide la dirección. No se dibuja la partitura.
+
+使用 `--preview` 返回 JSON，列出删除和新增的符杠。比较层级、音符事件顺序和短符杠方向，忽略编号变化。方向由 SDK 决定，不渲染乐谱。
+
+~~~python
+from hashlib import sha256
+from ostf_sdk.core import CoreNotePlacement, stage_piano_score, stage_notation_beams
+from move_staff import preview_beam, edit_beam
+
+ticks = [0, 240, 360, 480, 720]
+notes = [CoreNotePlacement(f"mix:{i}", a, b, 60+i)
+         for i, (a, b) in enumerate(zip(ticks, ticks[1:]))]
+base = stage_piano_score(1, notes, [], ["mix:2", "mix:3"],
+                         dotted=True, meters=[(0, 6, 8)]).copy_bytes()
+source = stage_notation_beams(base).copy_bytes()
+args = (source, sha256(source).hexdigest(), "event:mix:2:0", "split")
+report = preview_beam(*args)
+assert [r["hook"] for r in report["added"] if r["level"] == 2] == ["backward", "forward"]
+candidate = edit_beam(*args)
+assert sha256(candidate).hexdigest() == report["candidateSha256"]
+~~~
+
+For adoption, compare the current score against `sourceSha256` and repeat the same edit on that revision. Verify `candidateSha256` before saving. Preview and edit share the same rejection codes.
+
+採用時は現行スコアと `sourceSha256` の一致を確認し、その版に同じ編集を適用します。保存前に結果を `candidateSha256` と照合してください。

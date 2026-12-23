@@ -5,13 +5,18 @@ import math
 import os
 from pathlib import Path
 import struct
+import sys
 import tempfile
 
 from track_set import TrackSet, check_gain, check_range, require
 
 
-def render(timeline, destination, start, frames, gains=(), *, block=4093):
-    """Apply (clip ID, role, linear gain) triples. Return the absolute output peak."""
+class RemixCancelled(InterruptedError):
+    """The host requested cancellation at a frame boundary."""
+
+
+def render(timeline, destination, start, frames, gains=(), *, block=4093, progress=None):
+    """Return the peak. A truthy progress(staged_frames, frames) cancels before publication."""
     check_range(start, frames)
     require(type(block) is int and 0 < block <= 65536, "Invalid block size")
     require(50 + frames * 8 < 2**32 and timeline.rate * 8 < 2**32, "RIFF size limit")
@@ -27,6 +32,12 @@ def render(timeline, destination, start, frames, gains=(), *, block=4093):
         levels[key] = 0.0 if saved[key].muted else float(value)
     if os.path.lexists(destination):
         raise FileExistsError(destination)
+
+    def report(done):
+        if progress is not None and progress(done, frames):
+            raise RemixCancelled("Remix cancelled")
+
+    report(0)
     peak = 0.0
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".remix-") as folder:
         stage = Path(folder) / "mix.wav"
@@ -52,6 +63,7 @@ def render(timeline, destination, start, frames, gains=(), *, block=4093):
                 data = struct.pack(f"<{len(mixed)}f", *mixed)
                 peak = max(peak, max(map(abs, struct.unpack(f"<{len(mixed)}f", data))))
                 out.write(data)
+                report(pos + count)
         # Publish only complete bytes, without replacing a concurrent writer.
         os.link(stage, destination)
     return peak
@@ -65,11 +77,24 @@ if __name__ == "__main__":
     parser.add_argument("frames", type=int)
     parser.add_argument("--gain", nargs=3, action="append", default=[], metavar=("ID", "ROLE", "LEVEL"))
     parser.add_argument("--mute", nargs=2, action="append", default=[], metavar=("ID", "ROLE"))
+    parser.add_argument("--progress", action="store_true", help="Report staged/total frames on stderr")
+    parser.add_argument("--cancel-file", type=Path, help="Stop when this path exists")
     args = parser.parse_args()
+
+    def notify(done, total):
+        if args.progress:
+            print(f"{done}/{total}", file=sys.stderr, flush=True)
+        return args.cancel_file is not None and args.cancel_file.exists()
+
     levels = [(name, role, float(value)) for name, role, value in args.gain]
     levels.extend((name, role, 0) for name, role in args.mute)
     timeline = TrackSet.open(args.folder)
     try:
-        print("peak", render(timeline, args.destination, args.start, args.frames, levels))
+        callback = notify if args.progress or args.cancel_file is not None else None
+        print("peak", render(timeline, args.destination, args.start, args.frames, levels,
+                             progress=callback))
+    except RemixCancelled as error:
+        print(error, file=sys.stderr)
+        sys.exit(130)
     finally:
         timeline.close()

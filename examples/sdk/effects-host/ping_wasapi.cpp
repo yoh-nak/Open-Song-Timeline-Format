@@ -45,6 +45,8 @@ struct Fixture {
     bool planar,packet,bypass_test;
     std::vector<float> left,right,out_l,out_r;
     std::unique_ptr<duck_insert,decltype(&duck_destroy)> duck{nullptr,duck_destroy};
+    bool snapshot=false;
+    uint8_t saved[DUCK_SETTINGS_BYTES]{};
     std::vector<float> key;
     std::vector<portable_dsp_c_compressor_curve_event> curves;
     Change changes[2];
@@ -166,6 +168,7 @@ struct Fixture {
                                  : ping_process(insert.get(),dst,n,2*n,local,count);
             if (rc) return false;
         }
+        if (snapshot && duck_save_settings(duck.get(),saved,sizeof saved)) return false;
         std::copy_n(dst,2*n,rendered.data()+2*pos);
         pos+=n;
         return true;
@@ -311,7 +314,7 @@ void short_offline(unsigned hz) {
     }
 }
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -353,6 +356,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     const unsigned limit=small ? 64 : capacity;
     Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking);
     Transport transport;
+    f.snapshot=save;
     if (restart) transport.prepare(f);
     // One frame per packet is the worst case. Never grow storage during playback.
     std::vector<Block> blocks(small ? f.length : 0);
@@ -421,6 +425,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
         }
         HR(client->Stop());
         task.finish();
+        if (save) CHECK(!duck_restore_stopped(f.duck.get(),f.saved,sizeof f.saved));
         HR(client->Reset());
         if (restart) {
             CHECK(f.pos==stop && std::equal(f.rendered.begin()+2*start,f.rendered.begin()+2*stop,
@@ -483,7 +488,8 @@ int main(int argc,char** argv) try {
     }
     const bool minimum=argc==2 && std::string_view(argv[1])=="--wasapi-64-min";
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
-    const bool duck_lr=argc==2 && std::string_view(argv[1])=="--wasapi-duck-lr";
+    const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
+    const bool duck_lr=save || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-lr");
     const bool interleaved=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense");
     const bool toggle=argc==2 && std::string_view(argv[1])=="--wasapi-bypass";
     const bool ducking=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-duck");
@@ -495,7 +501,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

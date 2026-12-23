@@ -6,27 +6,57 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[WAV / IPA](#ipa) · [singing-host/1](#singing) · [逐声部重新合成或播放已存音频](#hybrid) · [其他引擎离线试听](#audition-duet) · [MIDI · SMF 1](#midi)
+[singing-host/1](#singing) · [歌手与声库分配](#voice-binding) · [OSTFP 歌声回放与重新合成](#voice-archive) · [编辑后局部重合成](#refresh-host) · [声部分轨增量传输](#stem-session) · [逐声部重新合成或播放已存音频](#hybrid) · [其他引擎离线试听](#audition-duet) · [WAV / IPA](#ipa) · [MIDI · SMF 1](#midi)
 
 本文使用机器辅助编写。
 
-<a id="ipa"></a>
-## WAV / IPA
-
-用 WAV 试听已对齐的音节，或将各声部交给外部进程。
-
-| 当前状态 | 用法与依据 |
-|---|---|
-| Preview · 内置歌声合成限固定速度、部分音素及最长 60 秒。 离线示例 · 休止后高音 /e/ 与音高曲线，待听评 · Windows x64 CPython 3.12.14 · 双声部闪音音高 · paired-s · IPA /si/ · IPA OSTFP→C# · ja IPA /ɯ/ → /u/ | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#zh) · [调整 /s/ 后的元音强度](../../examples/sdk/offline-singing/s-vowel-crest.md#zh) · [短音与长音 /si/ 起音](../../examples/sdk/offline-singing/fast-si.md#zh) · [短闪音强度](../../examples/sdk/offline-singing/brief-tap-bridge.md#zh) · [短闪音音高过渡](../../examples/sdk/offline-singing/full-tap-slide.md#zh) · [闪音八度下行](../../examples/sdk/offline-singing/wide-tap-slide.md#zh) · [下行后的元音](../../examples/sdk/offline-singing/tap-fall.md#zh) · [元音快速衰减](../../examples/sdk/offline-singing/tap-fall-decay.md#zh) · [元音时长与颤音](../../examples/sdk/offline-singing/nucleus-vibrato.md#zh) · [连续元音颤音](../../examples/sdk/offline-singing/held-vibrato-ramp.md#zh) · [连续元音大跳](../../examples/sdk/offline-singing/wide-held-slide.md#zh) · [滑音电平](../../examples/sdk/offline-singing/held-slide-level.md#zh) · [滑音峰值](../../examples/sdk/offline-singing/held-slide-crest.md#zh) · [高音元音恢复](../../examples/sdk/offline-singing/high-mid-recovery.md#zh) · [休止前的元音](../../examples/sdk/offline-singing/vowel-rest-edge.md#zh) · [休止后的气声](../../examples/sdk/offline-singing/rest-air-span.md#zh) · [元音音量与休止后的鼻音](../../examples/sdk/offline-singing/mid-vowel-balance.md#zh) · [声部音高](../../examples/sdk/offline-singing/morning-timing.md#zh) |
+乐谱记录音符与发音，宿主按声部选择歌手、声库和引擎。以下为离线合成及已存音频回放示例。
+[SVP / VSQX / VPR / USTX](conversion.zh.md)
 
 <a id="singing"></a>
 ## singing-host/1
 
-Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解释器即可播放已确认的声部。合成另需 CPython。
+将乐谱和明确标注的发音交给宿主选择的离线引擎。宿主管理配唱、已存音频复用和播放。
 
 | 当前状态 | 用法与依据 |
 |---|---|
 | 仅提供实验源码。 接收端源码包已解压并重新构建。 Windows x64 已核对两个声部、混音和六个区块。未验证真实 DAW 或实时运行。 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) |
+
+<a id="voice-binding"></a>
+## 歌手与声库分配
+
+宿主为每个声部指定歌手与声库，在乐谱之外管理路径和引擎。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows x64 · Node 与 CPython。ipa-formants/1 验证两种合成声库及手工标注的五种语言 IPA。更换低声部仅改变该声部 PCM，按声部和事件报告不支持的音素。 | [voice-binding](../../examples/sdk/offline-singing/voice-binding.md#zh) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
+
+<a id="voice-archive"></a>
+## OSTFP 歌声回放与重新合成
+
+保存乐谱与各声部 WAV，可选择已存音频、逐声部自动回退或强制重新合成。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows x64 · 双声部 ipa-voice-transfer/1。Node 和已构建的 TypeScript SDK 可在没有 Python 或声库时回放。三条路径的 C# 样本一致。包或配唱身份不符时停止。 | [voice-archive](../../examples/sdk/offline-singing/voice-archive.md#zh) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
+
+<a id="refresh-host"></a>
+## 编辑后局部重合成
+
+修改音符、歌词或 IPA 后复用未变音频，从检查点重新合成受影响声部。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows x64 · Node、CPython 与 C# 双声部示例。未修改时调用零次，修改低声部音符一次，修改共同歌词两次。改变速度需全部重算。 | [refresh-host](../../examples/sdk/offline-singing/refresh-host.md#zh) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
+
+<a id="stem-session"></a>
+## 声部分轨增量传输
+
+向 C# 宿主发送有变化的 PCM 区间，拒绝已失效的编辑。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows x64 · singing-stem-edit/1。Node 向 C# 传输增量，两个声部均与完整合成一致。Python 到 Node 仍传输全部 PCM。仅限离线。 | [stem-session](../../examples/sdk/offline-singing/stem-session.md#zh) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
 
 <a id="hybrid"></a>
 ## 逐声部重新合成或播放已存音频
@@ -45,6 +75,15 @@ Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解�
 | 当前状态 | 用法与依据 |
 |---|---|
 | Windows x64 · Node 24.19.0 · offline · harmonic-mixed/1 | [其他引擎离线试听](../../examples/sdk/offline-singing/audition-duet.md#zh) |
+
+<a id="ipa"></a>
+## WAV / IPA
+
+用 WAV 试听已对齐的音节，或将各声部交给外部进程。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Python 预听限固定速度、部分 IPA 音素和 60 秒，用于核对音符和发音。由宿主分配歌手。尚未评估听感。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#zh) · [调整 /s/ 后的元音强度](../../examples/sdk/offline-singing/s-vowel-crest.md#zh) · [短音与长音 /si/ 起音](../../examples/sdk/offline-singing/fast-si.md#zh) · [短闪音强度](../../examples/sdk/offline-singing/brief-tap-bridge.md#zh) · [短闪音音高过渡](../../examples/sdk/offline-singing/full-tap-slide.md#zh) · [闪音八度下行](../../examples/sdk/offline-singing/wide-tap-slide.md#zh) · [下行后的元音](../../examples/sdk/offline-singing/tap-fall.md#zh) · [元音快速衰减](../../examples/sdk/offline-singing/tap-fall-decay.md#zh) · [元音时长与颤音](../../examples/sdk/offline-singing/nucleus-vibrato.md#zh) · [连续元音颤音](../../examples/sdk/offline-singing/held-vibrato-ramp.md#zh) · [连续元音大跳](../../examples/sdk/offline-singing/wide-held-slide.md#zh) · [滑音电平](../../examples/sdk/offline-singing/held-slide-level.md#zh) · [滑音峰值](../../examples/sdk/offline-singing/held-slide-crest.md#zh) · [高音元音恢复](../../examples/sdk/offline-singing/high-mid-recovery.md#zh) · [休止前的元音](../../examples/sdk/offline-singing/vowel-rest-edge.md#zh) · [休止后的气声](../../examples/sdk/offline-singing/rest-air-span.md#zh) · [元音音量与休止后的鼻音](../../examples/sdk/offline-singing/mid-vowel-balance.md#zh) · [声部音高](../../examples/sdk/offline-singing/morning-timing.md#zh) |
 
 <a id="midi"></a>
 ## MIDI · SMF 1

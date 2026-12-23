@@ -598,5 +598,53 @@
       "续传替换的 WAV 并查询保存结果。",
       "宿主负责注册、证书签发、运行时吊销和跨设备信任策略。"
     ]
+  },
+  "file-exchange": {
+    "coverage": "example",
+    "evidence": "exchange-dawproject",
+    "en": [
+      "Project note exchange",
+      "Experimental Core interchange with DAWproject and four vocal formats. Lyrics and velocity support differ.",
+      "Review losses and test in the destination editor"
+    ],
+    "ja": [
+      "プロジェクト間の音符交換",
+      "CoreとDAWproject・歌声4形式を往復する試験例。歌詞とベロシティの扱いは形式ごとに異なります。",
+      "欠落の確認、受け側製品での検証"
+    ],
+    "es": [
+      "Intercambio de notas entre proyectos",
+      "Ejemplo experimental entre Core, DAWproject y cuatro formatos vocales. Letra y velocidad dependen del formato.",
+      "Revisar pérdidas y probar el destino"
+    ],
+    "zh": [
+      "工程间音符交换",
+      "Core 与 DAWproject 及四种歌声格式的实验性往返。歌词与力度支持因格式而异。",
+      "检查损失并验证目标软件"
+    ]
+  },
+  "voice-casting": {
+    "coverage": "example",
+    "evidence": "voice-binding",
+    "en": [
+      "Vocal arrangement and recall",
+      "Two-voice IPA example with selective resynthesis and verified stored WAVs.",
+      "Manage cast, fonts and playback policy"
+    ],
+    "ja": [
+      "歌手の割当と歌声の再現",
+      "2声のIPA例で、声部別の再合成と検証済み保存WAVの再生を確認。",
+      "配役、声フォント管理、再生方法の選択"
+    ],
+    "es": [
+      "Reparto vocal y recuperación",
+      "Ejemplo AFI de dos voces con resíntesis selectiva y WAV guardados verificados.",
+      "Gestionar reparto, fuentes y modo de reproducción"
+    ],
+    "zh": [
+      "歌手分配与歌声恢复",
+      "双声部 IPA 示例支持选择性重合成和已验证 WAV 回放。",
+      "管理配唱、声库与回放策略"
+    ]
   }
 }

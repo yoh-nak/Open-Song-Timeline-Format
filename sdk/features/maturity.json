@@ -152,19 +152,19 @@
     "target": "../rust/score-c-abi/README.md",
     "en": [
       "Rust-built library · replaceable Score reader",
-      "Windows x64 consumers built with Rust 1.85.1 and 1.86.0 each loaded DLLs built with both versions through the C ABI."
+      "Rust 1.85.1 and 1.86.0 clients exchanged shared libraries through the C ABI on Windows x64 and Linux x64."
     ],
     "ja": [
       "Rust製ライブラリ・差し替え可能なスコア読込",
-      "Windows x64でRust 1.85.1と1.86.0の実行ファイルが、両バージョンのDLLをC ABI経由で読み込めます。"
+      "Windows x64とLinux x64で共有ライブラリのC ABI互換を確認しました。macOS arm64は検証待ちです。"
     ],
     "es": [
       "Biblioteca Rust · lector de partitura intercambiable",
-      "En Windows x64, los consumidores de Rust 1.85.1 y 1.86.0 cargan DLL de ambas versiones mediante la ABI de C."
+      "Rust 1.85.1 y 1.86.0 intercambian bibliotecas mediante la ABI de C en Windows x64 y Linux x64."
     ],
     "zh": [
       "Rust 库 · 可替换的乐曲读取器",
-      "在 Windows x64 上，Rust 1.85.1 与 1.86.0 构建的客户端都能通过 C ABI 加载这两个版本构建的 DLL。"
+      "Rust 1.85.1 与 1.86.0 在 Windows x64 和 Linux x64 上通过 C ABI 互换共享库。"
     ]
   },
   "lite": {
@@ -252,9 +252,9 @@
     ]
   },
   "exchange-dawproject": {
-    "area": "files",
+    "area": "conversion",
     "level": "experimental",
-    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
       "Python, constant 4/4, one beat clip per track. 24 notes and velocities reopened. Both XML files passed XSD. No audio or plug-ins."
@@ -336,30 +336,30 @@
     ]
   },
   "musicxml-roundtrip": {
-    "area": "notation",
+    "area": "conversion",
     "level": "experimental",
-    "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
+    "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Python CLI. 1–8 aligned parts, ≤2 voices each. Tested two verses, syllables, language tags, tied attacks and off-beat splits into 2–3 tied notes per bar. No lyric extensions or repeats."
+      "Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, syllables, languages and tied attacks. Dotted and double-dotted notes can split into ties. No lyric extensions or repeats."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグ、タイの先頭音への対応を確認。小節内の単音をタイで2〜3音に分ける例も検証済みです。歌詞の伸長線と反復は未対応です。"
+      "Python CLIで1〜8パート、各1〜2声を往復。日英2番の歌詞、音節区分、言語タグ、タイの先頭音への対応を確認。付点・複付点を含む単音を小節内でタイで2〜3音につなぐ例も検証済みです。歌詞の伸長線と反復は未対応です。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python. 1–8 partes, hasta 2 voces por parte. Probados dos versos, sílabas, idiomas, ataques ligados y división en 2–3 notas ligadas en un compás. Sin prolongaciones de letra ni repeticiones."
+      "CLI Python. De 1 a 8 partes alineadas con una o dos voces. Dos estrofas, sílabas e idiomas. Ligaduras con puntillo y doble puntillo. Sin prolongaciones de letra ni repeticiones."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。已验证小节内单音拆分为两个或三个以延音线相连的音符。不含歌词延长线及反复。"
+      "Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。已验证小节内单音（含附点和复附点）拆分为两个或三个以延音线相连的音符。不含歌词延长线及反复。"
     ]
   },
   "musicxml": {
-    "area": "notation",
+    "area": "conversion",
     "level": "stable",
-    "target": "notation{lang}.md#xml-status",
+    "target": "conversion{lang}.md#musicxml-import",
     "en": [
       "MusicXML 4.0 · import",
       "Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP."
@@ -378,7 +378,7 @@
     ]
   },
   "mxl": {
-    "area": "notation",
+    "area": "conversion",
     "level": "unavailable",
     "target": "../SCOPE.json",
     "en": [
@@ -399,7 +399,7 @@
     ]
   },
   "xml-export": {
-    "area": "notation",
+    "area": "conversion",
     "level": "scoped",
     "target": "../../examples/sdk/musicxml-playback/roundtrip.md#guide{lang}",
     "en": [
@@ -488,19 +488,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff and beam editing",
-      "Python example. TypeScript verified cross-staff beams, ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop"
+      "Python CLI. TypeScript verified cross-staff 6/8 hooks, ties, graces and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
       "ピアノ譜の譜表移動と連桁編集",
-      "Python参照例。TypeScriptで譜表をまたぐ連桁、タイ、装飾音の参照先とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "Python参照例。TypeScriptで6/8拍子の譜表間の部分連桁、タイ、装飾音、OSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
       "Pentagramas y barras de piano",
-      "Ejemplo Python. TypeScript verificó barras entre pentagramas, ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "CLI Python. TypeScript verificó barras parciales en 6/8, ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
       "钢琴谱跨谱表移动与符杠编辑",
-      "Python 示例。TypeScript 验证了跨谱表符杠、延音线、倚音锚点与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "Python 示例。TypeScript 验证了 6/8 拍跨谱表短符杠、延音线、倚音与 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {
@@ -1265,19 +1265,103 @@
     "target": "singing{lang}.md#singing",
     "en": [
       "External singing engines",
-      "Offline reference setup. Synthesis requires CPython."
+      "The host chooses singers and an offline engine per voice. CPython runs the example synthesis. The host can also play verified stored audio."
     ],
     "ja": [
       "外部歌声エンジン連携",
-      "オフラインの参照構成です。合成にはCPythonが必要です。"
+      "ホストが声部ごとに歌手と音源を指定します。参照例はCPythonでオフライン合成し、確認済みの保存音声も再生できます。"
     ],
     "es": [
       "Motores de canto externos",
-      "Flujo de referencia sin conexión. La síntesis requiere CPython."
+      "El anfitrión elige cantante y motor por voz. El ejemplo sintetiza con CPython sin conexión y reproduce audio guardado verificado."
     ],
     "zh": [
       "外部歌声引擎",
-      "离线参考流程，合成需要 CPython。"
+      "宿主按声部指定歌手和音源。参考示例使用 CPython 离线合成，也可回放已验证的存储音频。"
+    ]
+  },
+  "voice-binding": {
+    "area": "voice",
+    "level": "example",
+    "target": "singing{lang}.md#voice-binding",
+    "en": [
+      "Voice casting and external voice fonts",
+      "Windows x64 · Node + CPython, ipa-formants/1. Two fonts, manual IPA in five languages. Changing the lower voice affected only its PCM. Unsupported phonemes are reported."
+    ],
+    "ja": [
+      "歌手・声フォントの指定",
+      "Windows x64・Node＋CPython。ipa-formants/1の合成用フォント2種と5言語の手入力IPAを検証。下声の変更は下声のPCMだけに反映。未対応音素は声部・イベント別に報告します。"
+    ],
+    "es": [
+      "Asignación de cantantes y fuentes de voz",
+      "Windows x64 · Node y CPython, ipa-formants/1. Dos fuentes sintéticas y una partitura con AFI manual en cinco idiomas. El cambio de la voz grave solo afectó a su PCM. Se notifican fonemas no admitidos."
+    ],
+    "zh": [
+      "歌手与声库分配",
+      "Windows x64 · Node 与 CPython。ipa-formants/1 验证两种合成声库及手工标注的五种语言 IPA。更换低声部仅改变该声部 PCM，按声部和事件报告不支持的音素。"
+    ]
+  },
+  "voice-archive": {
+    "area": "voice",
+    "level": "example",
+    "target": "singing{lang}.md#voice-archive",
+    "en": [
+      "Vocal playback from OSTFP",
+      "Windows x64 · Two voices. Stored playback uses Node and the built TypeScript SDK without Python or fonts. C# samples matched across all three modes. Identity mismatches rejected."
+    ],
+    "ja": [
+      "OSTFPの保存歌声と再合成",
+      "Windows x64・2声のipa-voice-transfer/1。保存再生はNodeとビルド済みTypeScript SDKで動作し、Python・声フォントは不要。3経路のC#受信サンプルが一致。パッケージや配役の識別情報が異なる場合は停止します。"
+    ],
+    "es": [
+      "Reproducción vocal desde OSTFP",
+      "Windows x64 · Dos voces. Node y el SDK TypeScript compilado reproducen audio guardado sin Python ni fuentes. Las muestras C# coincidieron en los tres modos. Se rechazan identidades incorrectas."
+    ],
+    "zh": [
+      "OSTFP 歌声回放与重新合成",
+      "Windows x64 · 双声部 ipa-voice-transfer/1。Node 和已构建的 TypeScript SDK 可在没有 Python 或声库时回放。三条路径的 C# 样本一致。包或配唱身份不符时停止。"
+    ]
+  },
+  "refresh-host": {
+    "area": "voice",
+    "level": "example",
+    "target": "singing{lang}.md#refresh-host",
+    "en": [
+      "Selective vocal resynthesis",
+      "Windows x64 · Node, CPython and C#. Two voices. Reopening unchanged input took zero render calls, a lower note edit one, shared lyrics two. A tempo change required a full render."
+    ],
+    "ja": [
+      "編集後の部分再合成",
+      "Windows x64・Node、CPython、C#の2声例。合成呼出は変更なしで0回、下声音符の変更で1回、共通歌詞の変更で2回。テンポ変更時は全体を再合成します。"
+    ],
+    "es": [
+      "Resíntesis vocal parcial",
+      "Windows x64 · Node, CPython y C#, dos voces. Sin cambios, cero llamadas. Una al editar una nota grave y dos al cambiar texto común. El tempo obliga a regenerar todo."
+    ],
+    "zh": [
+      "编辑后局部重合成",
+      "Windows x64 · Node、CPython 与 C# 双声部示例。未修改时调用零次，修改低声部音符一次，修改共同歌词两次。改变速度需全部重算。"
+    ]
+  },
+  "stem-session": {
+    "area": "voice",
+    "level": "example",
+    "target": "singing{lang}.md#stem-session",
+    "en": [
+      "Incremental stem delivery",
+      "Windows x64 · singing-stem-edit/1. Node to C# patches reproduced both complete stems exactly. Python to Node still transfers full PCM. Offline only."
+    ],
+    "ja": [
+      "声部別PCMの差分転送",
+      "Windows x64・singing-stem-edit/1。NodeからC#に差分を送り、2声とも全体合成のPCMと一致。PythonからNodeへは全PCMを転送します。オフライン限定です。"
+    ],
+    "es": [
+      "Transferencia parcial por voz",
+      "Windows x64 · singing-stem-edit/1. Los parches de Node a C# reprodujeron ambas voces completas. Python sigue enviando el PCM íntegro a Node. Solo sin conexión."
+    ],
+    "zh": [
+      "声部分轨增量传输",
+      "Windows x64 · singing-stem-edit/1。Node 向 C# 传输增量，两个声部均与完整合成一致。Python 到 Node 仍传输全部 PCM。仅限离线。"
     ]
   },
   "singing-host-verification": {
@@ -1285,20 +1369,20 @@
     "level": "unverified",
     "target": "singing{lang}.md#singing",
     "en": [
-      "Live vocal synthesis",
-      "The offline host has no verified DAW or real-time performance result."
+      "Vocal synthesis verification limits",
+      "Two synthetic fonts and manually supplied IPA do not establish automatic pronunciation, real-time performance, DAW compatibility or listening quality."
     ],
     "ja": [
-      "歌声合成の実時間動作",
-      "オフライン参照ホストの実DAW接続と実時間動作は未検証です。"
+      "歌声合成の未検証範囲",
+      "合成用フォント2種と手入力IPAの例です。自動発音、実時間動作、実DAW連携、聴感品質は未検証です。"
     ],
     "es": [
-      "Síntesis vocal en tiempo real",
-      "Sin pruebas del anfitrión en DAW o en tiempo real."
+      "Límites de verificación vocal",
+      "Dos fuentes sintéticas y AFI manual. Sin verificación de pronunciación automática, tiempo real, DAW o calidad auditiva."
     ],
     "zh": [
-      "实时歌声合成",
-      "离线参考宿主未验证实际 DAW 接入和实时运行。"
+      "歌声合成验证范围",
+      "两种合成声库与手动 IPA 示例未验证自动发音、实时性能、实际 DAW 或听感。"
     ]
   },
   "hybrid": {
@@ -1344,9 +1428,9 @@
     ]
   },
   "exchange-svp": {
-    "area": "voice",
+    "area": "conversion",
     "level": "experimental",
-    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "target": "conversion{lang}.md#svp",
     "en": [
       "Vocal project exchange · SVP",
       "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification."
@@ -1365,9 +1449,9 @@
     ]
   },
   "exchange-vsqx": {
-    "area": "voice",
+    "area": "conversion",
     "level": "experimental",
-    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "target": "conversion{lang}.md#vsqx",
     "en": [
       "Vocal project exchange · VSQX",
       "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Specify output language to avoid lyric changes."
@@ -1386,9 +1470,9 @@
     ]
   },
   "exchange-vpr": {
-    "area": "voice",
+    "area": "conversion",
     "level": "experimental",
-    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "target": "conversion{lang}.md#vpr",
     "en": [
       "Vocal project exchange · VPR",
       "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification. Blank track names are regenerated."
@@ -1407,9 +1491,9 @@
     ]
   },
   "exchange-ustx": {
-    "area": "voice",
+    "area": "conversion",
     "level": "experimental",
-    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "target": "conversion{lang}.md#ustx",
     "en": [
       "Vocal project exchange · USTX",
       "Python via LibreSVIP. Three parts, 24 notes and lyrics round-tripped. No tuning or host verification."
@@ -1538,19 +1622,19 @@
     "target": "analysis{lang}.md#analysis",
     "en": [
       "Onset analysis",
-      "Offline mono onset analysis, harmonic diagnostics and spectral peak ranks. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "Offline mono onset analysis, spectral peak ranks and synthetic octave checks. No automatic edits. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "ja": [
       "発音時刻の解析",
-      "モノラルのオフライン発音解析、倍音診断とスペクトルピークの順位比較。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "モノラルのオフライン発音解析、ピーク順位と合成音のオクターブ誤差の検証。自動編集なし。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "es": [
       "Análisis de ataques",
-      "Análisis mono sin conexión, diagnóstico armónico y orden de picos espectrales. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "Análisis mono sin conexión, orden de picos y pruebas sintéticas de octava. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ],
     "zh": [
       "起音分析",
-      "离线单声道起音分析、谐波诊断与频谱峰排名。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
+      "离线单声道起音分析、峰值排名与合成音八度误差验证。无自动编辑。 [audio-analysis](../../examples/sdk/audio-analysis/README.md)"
     ]
   },
   "stems": {
@@ -1622,19 +1706,19 @@
     "target": "hosts{lang}.md#tools-status",
     "en": [
       "Tools discovery and execution",
-      "Windows reference hosts verified VST3/CLAP replacement, revoked grants, editing with missing effects and restoring their saved state."
+      "Windows and macOS reference hosts verified VST3/CLAP replacement and missing effect recovery. Windows also verified discovery with authorized workers."
     ],
     "ja": [
       "Toolsの発見・実行",
-      "Windows参照ホストでVST3・CLAPの差し替え、旧権限の失効、未接続時の他機器の編集と保存状態の復旧を検証。"
+      "Windows・macOS参照ホストでVST3・CLAPの差し替え、旧権限の失効と未接続機器の復旧を検証。Windowsでは許可済み候補の再検出も確認。"
     ],
     "es": [
       "Detección y ejecución de Tools",
-      "En Windows se probaron sustitución VST3/CLAP, revocación de permisos, edición sin un efecto y recuperación en hosts de referencia."
+      "Hosts de referencia de Windows y macOS verificaron sustitución y recuperación VST3/CLAP. Windows probó detección con módulos autorizados."
     ],
     "zh": [
       "Tools 发现与执行",
-      "Windows 参考宿主已验证 VST3/CLAP 替换、权限撤销、效果器缺失时编辑其他设备及恢复保存的状态。"
+      "Windows 和 macOS 参考宿主已验证 VST3/CLAP 替换、权限撤销和缺失设备恢复。Windows 还验证了重新检测已授权的模块。"
     ]
   },
   "tools-approval": {
@@ -1664,19 +1748,19 @@
     "target": "hosts{lang}.md#mac-playback",
     "en": [
       "VST3 host",
-      "Windows and macOS reference hosts tested two instances of the same product. Windows tested recovery. [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows/macOS reference hosts verified two instances and recovery. Windows also tested rediscovery. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "ja": [
       "VST3ホスト",
-      "Windows・macOSの参照ホストで同一製品の2インスタンスを確認しました。 Windowsで差し替えと未接続機器の復旧を検証。 [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows・macOS参照ホストで同一製品2台と保存状態の復旧を検証。Windowsでは再検出も確認。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "es": [
       "Anfitrión VST3",
-      "Dos instancias del mismo producto en anfitriones de referencia de Windows y macOS. Recuperación en Windows. [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows y macOS verificaron dos instancias y recuperación en hosts de referencia. Windows probó redetección. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "zh": [
       "VST3 宿主",
-      "Windows 与 macOS 参考宿主已验证同一产品的两个实例。 Windows 已验证替换和缺失设备恢复。 [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows 和 macOS 参考宿主已验证两个实例及恢复。Windows 还验证了重新检测。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ]
   },
   "clap": {
@@ -1685,19 +1769,19 @@
     "target": "compatibility{lang}.md#hosts",
     "en": [
       "CLAP host",
-      "Windows and macOS reference hosts tested stereo isolation, Undo, OSTFP recall and VST3 pairing. Windows tested recovery. [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows/macOS reference tests cover stereo isolation, Undo, OSTFP recovery and VST3 pairing. Windows tested rediscovery. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "ja": [
       "CLAPホスト",
-      "Windows・macOSの参照ホストで同一製品2台の左右PCM・状態の独立性、Undo、OSTFP再読込、VST3との併用を確認。 Windowsで差し替えと未接続機器の復旧を検証。 [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows・macOS参照ホストで2台の左右PCM・状態の独立性、Undo、OSTFP復旧、VST3との併用を検証。Windowsでは再検出も確認。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "es": [
       "Anfitrión CLAP",
-      "Windows y macOS probaron dos instancias, estéreo, deshacer, OSTFP y VST3 en hosts de referencia. Recuperación en Windows. [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows y macOS verificaron estéreo, deshacer, recuperación OSTFP y uso con VST3. Windows probó redetección. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ],
     "zh": [
       "CLAP 宿主",
-      "Windows 和 macOS 参考宿主验证同一产品两个实例的双声道和状态隔离、撤销、OSTFP 恢复及与 VST3 并用。 Windows 已验证替换和缺失设备恢复。 [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects)"
+      "Windows 和 macOS 参考宿主验证双声道隔离、撤销、OSTFP 恢复及与 VST3 并用。Windows 还验证了重新检测。 [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery)"
     ]
   },
   "au": {
@@ -1950,6 +2034,48 @@
     "zh": [
       "使用双向 TLS 恢复编辑",
       "Windows 本机 HTTPS，TLS 1.3。更换证书后由 Node.js 继续 Python 的 200 毫秒 WAV 传输并恢复回执。重启后拒绝旧证书和旧许可。"
+    ]
+  },
+  "legacy-vocal-files": {
+    "area": "conversion",
+    "level": "excluded",
+    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "en": [
+      "VSQ / UST",
+      "Legacy VSQ and UST are outside this converter. VSQX and USTX are separate formats."
+    ],
+    "ja": [
+      "VSQ / UST",
+      "旧VSQとUSTはこの変換例の対象外です。VSQX・USTXとは別の形式です。"
+    ],
+    "es": [
+      "VSQ / UST",
+      "VSQ y UST antiguos quedan fuera de este conversor. VSQX y USTX son formatos distintos."
+    ],
+    "zh": [
+      "VSQ / UST",
+      "此示例不覆盖旧版 VSQ 与 UST。它们不同于 VSQX 与 USTX。"
+    ]
+  },
+  "vocal-editor-check": {
+    "area": "conversion",
+    "level": "unverified",
+    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "en": [
+      "Playback in vocal editors",
+      "The conversion checks compare note data. Opening the files and singing in the destination products remain untested."
+    ],
+    "ja": [
+      "歌声編集ソフトでの再生",
+      "再読込で照合したのは音符データです。変換先の製品での読込と歌声合成は未検証です。"
+    ],
+    "es": [
+      "Reproducción en editores vocales",
+      "Se cotejaron las notas al reabrir. Falta verificar la carga y síntesis en los productos de destino."
+    ],
+    "zh": [
+      "歌声编辑器内回放",
+      "重读时核对了音符，未验证在目标产品中的加载和歌声合成。"
     ]
   }
 }

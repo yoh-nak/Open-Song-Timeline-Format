@@ -13,18 +13,18 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  Contrato estable **19** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **11**
+**Implementación**  Contrato estable **19** · Soporte limitado **5** · Vista previa **17** · Experimental **20** · Ejemplo de referencia **15**
 
 **Planes y carencias**  Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción sincronizada](#scope-network-playback)) · Sin soporte **2** ([Lectura de MXL comprimido](#scope-mxl) / [Separación por instrumento](#scope-stems))
 
-**Pruebas y garantías**  Sin verificar **7** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Síntesis vocal en tiempo real](#scope-singing-host-verification) / [Anfitrión AUv2](#scope-auv2)) · Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
+**Pruebas y garantías**  Sin verificar **8** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Límites de verificación vocal](#scope-singing-host-verification) / [Anfitrión AUv2](#scope-auv2) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
-**Responsabilidad y alcance**  Responsabilidad del anfitrión **4** · Fuera de alcance **2** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax))
+**Responsabilidad y alcance**  Responsabilidad del anfitrión **4** · Fuera de alcance **3** ([Auditoría PCM y calidad perceptiva](#scope-pcm-quality) / [Adaptador AAX](#scope-aax) / [VSQ / UST](#scope-legacy-vocal-files))
 
 <a id="daw"></a>
 ## Cobertura de funciones de una DAW
 
-**25 funciones** · Directo **5** · Parcial **10** · Ejemplo **6** · Anfitrión **4**
+**27 funciones** · Directo **5** · Parcial **10** · Ejemplo **8** · Anfitrión **4**
 
 Se incluyen módulos de instrumentos y DSP compilados aparte. El SDK ofrece lectura y escritura de partituras y procesamiento de audio. El anfitrión gestiona la grabación, el reloj y la mezcla multipista.
 
@@ -41,7 +41,7 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 | [Editor de piano](../reference/python/score.md#read_core_note_window) | Parcial | Lee tono e intervalos completos de las notas superpuestas. | Cuadrícula, edición con ratón y escucha |
 | [Intercambio de archivos MIDI](singing.es.md#midi) | Ejemplo | Ejemplo Python de SMF 1 para voces monofónicas. | Importación polifónica general y asignación de pistas |
 | [Cuantización y swing](notation.es.md#swing-quantize) | Ejemplo | Ejemplo de una voz con intensidad ajustable y límites de cuadrícula. | Selección multipista y preescucha |
-| [Mapas de tempo y compás](notation.es.md#xml-status) | Parcial | Importación estable del tempo inicial de MusicXML 4.0. Los cambios de tempo y compás en SMF se muestran en un ejemplo. | Curvas, sincronización y metrónomo |
+| [Mapas de tempo y compás](conversion.es.md#musicxml-import) | Parcial | Importación estable del tempo inicial de MusicXML 4.0. Los cambios de tempo y compás en SMF se muestran en un ejemplo. | Curvas, sincronización y metrónomo |
 | [Edición de clips de audio](../reference/python/archive.md#stage_ostfp_native_audio_region_crop) | Parcial | Prepara movimientos y recortes sin modificar el WAV vinculado. | Forma de onda, fundidos cruzados y confirmación |
 | [Selección de tomas](../reference/python/archive.md#stage_ostfp_audio_visit_comp_selection) | Parcial | Propone una toma o silencio para una repetición sin alterar las demás. | Carriles, escucha y empalmes |
 | [Estiramiento y ajuste temporal](pitch.es.md#audio-editing) | Anfitrión | El análisis de ventanas es experimental. El ajuste temporal está previsto. | Marcadores y motor de estiramiento |
@@ -59,17 +59,36 @@ El recuento solo incluye las funciones elegidas. No mide esfuerzo ni porcentaje 
 | [Mezcla final y exportación WAV](compatibility.es.md#formats) | Parcial | El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión. | Renderizar pistas, mezclar buses, gestionar colas y codificar |
 | [Exportación por pistas](../../examples/sdk/offline-singing/native-stems.md) | Ejemplo | Ejemplo Node y C# con dos pistas vocales sintetizadas. | Seleccionar y exportar pistas o buses por lotes |
 | [Colaboración en red](network.es.md#network-recovery) | Ejemplo | Reanuda el envío de un WAV y consulta el resultado guardado. | El anfitrión gestiona altas, emisión de certificados, revocación en vivo y confianza entre equipos. |
+| [Intercambio de notas entre proyectos](conversion.es.md#dawproject) | Ejemplo | Ejemplo experimental entre Core, DAWproject y cuatro formatos vocales. Letra y velocidad dependen del formato. | Revisar pérdidas y probar el destino |
+| [Reparto vocal y recuperación](singing.es.md#voice-binding) | Ejemplo | Ejemplo AFI de dos voces con resíntesis selectiva y WAV guardados verificados. | Gestionar reparto, fuentes y modo de reproducción |
 
 <a id="details"></a>
 ## Madurez y pruebas por función
 
 Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y el entorno indicados. Texto con asistencia automática.
 
-[Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Tools y anfitriones](#area-tools) · [Colaboración en red](#area-network)
+[Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Notación y edición](#area-notation) · [Arreglos y generación](#area-arrangement) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal](#area-voice) · [Análisis y separación](#area-analysis) · [Tools y anfitriones](#area-tools) · [Colaboración en red](#area-network)
 
 - El contrato estable solo cubre las interfaces y entradas indicadas. El soporte limitado corresponde a extensiones implementadas. La vista previa puede cambiar. Una versión candidata se prepara para evaluación.
 - Experimental indica un prototipo. El ejemplo cubre el flujo mostrado. Previsto requiere un plan explícito. Sin soporte indica que falta una implementación apta.
 - Sin verificar indica falta de pruebas. Sin garantía indica que una propiedad como el plazo no se garantiza incluso si se midió. Las tareas del anfitrión y las exclusiones no se cuentan como trabajo pendiente.
+
+<a id="area-conversion"></a>
+## Conversión de archivos
+
+| Función o alcance | Estado | Soporte actual y pruebas |
+|---|---|---|
+| [Intercambio de notas DAWproject](conversion.es.md#dawproject)<a id="scope-exchange-dawproject"></a> | **Experimental** | Python, 4/4 fijo y un clip por pista. 24 notas con velocidad y ambos XML validados con XSD. Sin audio ni complementos. |
+| [Intercambio MusicXML](conversion.es.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | CLI Python. De 1 a 8 partes alineadas con una o dos voces. Dos estrofas, sílabas e idiomas. Ligaduras con puntillo y doble puntillo. Sin prolongaciones de letra ni repeticiones. |
+| [MusicXML 4.0 · importación](conversion.es.md#musicxml-import)<a id="scope-musicxml"></a> | **Contrato estable** | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
+| [Lectura de MXL comprimido](../SCOPE.json)<a id="scope-mxl"></a> | **Sin soporte** | El importador solo acepta MusicXML sin comprimir. |
+| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **Soporte limitado** | De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas. |
+| [Intercambio vocal · SVP](conversion.es.md#svp)<a id="scope-exchange-svp"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
+| [Intercambio vocal · VSQX](conversion.es.md#vsqx)<a id="scope-exchange-vsqx"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Especifique el idioma de salida. |
+| [Intercambio vocal · VPR](conversion.es.md#vpr)<a id="scope-exchange-vpr"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Se generan nombres de pista vacíos al leer y se sustituyen. |
+| [Intercambio vocal · USTX](conversion.es.md#ustx)<a id="scope-exchange-ustx"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
+| [VSQ / UST](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-legacy-vocal-files"></a> | **Fuera de alcance** | VSQ y UST antiguos quedan fuera de este conversor. VSQX y USTX son formatos distintos. |
+| [Reproducción en editores vocales](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-vocal-editor-check"></a> | **Sin verificar** | Se cotejaron las notas al reabrir. Falta verificar la carga y síntesis en los productos de destino. |
 
 <a id="area-files"></a>
 ## Partituras y proyectos
@@ -83,12 +102,11 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Rust · lectura OSTFP](../rust/README.md)<a id="scope-rust"></a> | **Contrato estable** | Contrato de código de solo lectura para pares de versiones admitidos en ZIP32 con rutas ASCII. |
 | [Rust · compatibilidad binaria vía Package C](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **Contrato estable** | En Windows x64, el mismo ejecutable puede verificar OSTFP con distintas DLL compatibles de Package C ABI 1. |
 | [Crate de Rust · ABI del compilador](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **Sin garantía** | Rust 1.85.1 y 1.86.0 rechazan el .rlib de la otra versión. Recompila con la misma versión o usa la ABI de C de la DLL. |
-| [Biblioteca Rust · lector de partitura intercambiable](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **Ejemplo de referencia** | En Windows x64, los consumidores de Rust 1.85.1 y 1.86.0 cargan DLL de ambas versiones mediante la ABI de C. |
+| [Biblioteca Rust · lector de partitura intercambiable](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **Ejemplo de referencia** | Rust 1.85.1 y 1.86.0 intercambian bibliotecas mediante la ABI de C en Windows x64 y Linux x64. |
 | [OSTF Lite](../reference/README.es.md#lite-stable-scope)<a id="scope-lite"></a> | **Contrato estable** | Conversión de Lite 1.0 a Core y exportación acotada desde Core y OSTFP en TypeScript, JavaScript y Python. Revisa las omisiones antes de guardar. |
 | [Intervalos de notas Lite](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **Contrato estable** | TypeScript, JavaScript y Python devuelven las notas completas que se solapan con un intervalo semiabierto de ticks de Lite 1.0.0. |
 | [Estado de complementos en OSTFP](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **Contrato estable** | Sustituye y vuelve a leer un estado local VST3, CLAP o AU con vínculo exclusivo. |
 | [Comprobación previa de restauración](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **Contrato estable** | Comprueba archivo, dispositivo, motor y estado. Devuelve blocked o requires-check y los motivos. |
-| [Intercambio de notas DAWproject](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-exchange-dawproject"></a> | **Experimental** | Python, 4/4 fijo y un clip por pista. 24 notas con velocidad y ambos XML validados con XSD. Sin audio ni complementos. |
 | [Aplicación del estado del complemento](../SCOPE.json)<a id="scope-restore-host"></a> | **Responsabilidad del anfitrión** | El anfitrión carga el complemento, aplica el estado y verifica la lectura o reproducción. La comprobación previa no confirma el éxito. |
 | [Verificación de PCM](../typescript/FEATURES.tsv)<a id="scope-pcm"></a> | **Contrato estable** | TypeScript, JavaScript y Python verifican el informe guardado, la identidad íntegra de los recursos y su origen dentro o fuera del paquete. |
 | [Auditoría PCM y calidad perceptiva](../SCOPE.json)<a id="scope-pcm-quality"></a> | **Fuera de alcance** | La comprobación de pruebas guardadas no califica el sonido ni recalcula PCM. |
@@ -98,14 +116,10 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 
 | Función o alcance | Estado | Soporte actual y pruebas |
 |---|---|---|
-| [Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-musicxml-roundtrip"></a> | **Experimental** | CLI Python. 1–8 partes, hasta 2 voces por parte. Probados dos versos, sílabas, idiomas, ataques ligados y división en 2–3 notas ligadas en un compás. Sin prolongaciones de letra ni repeticiones. |
-| [MusicXML 4.0 · importación](notation.es.md#xml-status)<a id="scope-musicxml"></a> | **Contrato estable** | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. |
-| [Lectura de MXL comprimido](../SCOPE.json)<a id="scope-mxl"></a> | **Sin soporte** | El importador solo acepta MusicXML sin comprimir. |
-| [MusicXML 4.0 · Exportación CLI de Python](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es)<a id="scope-xml-export"></a> | **Soporte limitado** | De 1 a 8 partes alineadas. Letra escrita o una unidad de texto por nota. Sin fonemas. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **Vista previa** | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
 | [Notación de una voz](../../examples/sdk/notation-melody/stable.md#melody.es)<a id="scope-melody"></a> | **Contrato estable** | TypeScript y Python, 4/4, PPQ 480, corcheas, 1–64 compases. Creación, sustitución y lectura con silencios y ligaduras. 159 casos en Windows x64. |
 | [Notación ampliada](../../examples/sdk/notation-melody/voices.md#voices.es)<a id="scope-notation-options"></a> | **Contrato estable** | Un pentagrama, hasta dos voces y ocho notas por acorde. Cambios de compás, anacrusa, puntillos, tresillos y quintillos. TypeScript y Python, Windows x64, 72 casos. |
-| [Pentagramas y barras de piano](../../examples/sdk/notation-melody/staff.md#staff.es)<a id="scope-piano-staff"></a> | **Ejemplo de referencia** | Ejemplo Python. TypeScript verificó barras entre pentagramas, ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop |
+| [Pentagramas y barras de piano](../../examples/sdk/notation-melody/staff.md#staff.es)<a id="scope-piano-staff"></a> | **Ejemplo de referencia** | CLI Python. TypeScript verificó barras parciales en 6/8, ligaduras, adornos y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop |
 | [Agrupación métrica](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **Vista previa** | Python y JavaScript calculan grupos métricos. Probado en consola de Windows. |
 | [Silencios de varios compases](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **Vista previa** | Silencios agrupados. Apertura y división por tick de reproducción con visitas fijas en una parte. |
 | [Sugerencias de silencios múltiples](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **Vista previa** | Opción v1 en TypeScript y Python. Las sugerencias conservan la partitura. |
@@ -166,14 +180,14 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 |---|---|---|
 | [Preescucha IPA en WAV](singing.es.md#ipa)<a id="scope-singing"></a> | **Vista previa** | WAV de hasta 60 segundos con tempo fijo e inventario IPA limitado. |
 | [Motor interno de canto en Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **Experimental** | Implementación interna PCM sin conexión en Windows. Sin API pública de Python. |
-| [Motores de canto externos](singing.es.md#singing)<a id="scope-singing-host"></a> | **Experimental** | Flujo de referencia sin conexión. La síntesis requiere CPython. |
-| [Síntesis vocal en tiempo real](singing.es.md#singing)<a id="scope-singing-host-verification"></a> | **Sin verificar** | Sin pruebas del anfitrión en DAW o en tiempo real. |
+| [Motores de canto externos](singing.es.md#singing)<a id="scope-singing-host"></a> | **Experimental** | El anfitrión elige cantante y motor por voz. El ejemplo sintetiza con CPython sin conexión y reproduce audio guardado verificado. |
+| [Asignación de cantantes y fuentes de voz](singing.es.md#voice-binding)<a id="scope-voice-binding"></a> | **Ejemplo de referencia** | Windows x64 · Node y CPython, ipa-formants/1. Dos fuentes sintéticas y una partitura con AFI manual en cinco idiomas. El cambio de la voz grave solo afectó a su PCM. Se notifican fonemas no admitidos. |
+| [Reproducción vocal desde OSTFP](singing.es.md#voice-archive)<a id="scope-voice-archive"></a> | **Ejemplo de referencia** | Windows x64 · Dos voces. Node y el SDK TypeScript compilado reproducen audio guardado sin Python ni fuentes. Las muestras C# coincidieron en los tres modos. Se rechazan identidades incorrectas. |
+| [Resíntesis vocal parcial](singing.es.md#refresh-host)<a id="scope-refresh-host"></a> | **Ejemplo de referencia** | Windows x64 · Node, CPython y C#, dos voces. Sin cambios, cero llamadas. Una al editar una nota grave y dos al cambiar texto común. El tempo obliga a regenerar todo. |
+| [Transferencia parcial por voz](singing.es.md#stem-session)<a id="scope-stem-session"></a> | **Ejemplo de referencia** | Windows x64 · singing-stem-edit/1. Los parches de Node a C# reprodujeron ambas voces completas. Python sigue enviando el PCM íntegro a Node. Solo sin conexión. |
+| [Límites de verificación vocal](singing.es.md#singing)<a id="scope-singing-host-verification"></a> | **Sin verificar** | Dos fuentes sintéticas y AFI manual. Sin verificación de pronunciación automática, tiempo real, DAW o calidad auditiva. |
 | [Reproducción vocal híbrida](singing.es.md#hybrid)<a id="scope-hybrid"></a> | **Experimental** | C++17 y CPython en Windows alternan audio guardado y síntesis sin conexión por voz. |
 | [Intercambio de pistas vocales](../../examples/sdk/offline-singing/native-stems.md)<a id="scope-vocals"></a> | **Ejemplo de referencia** | Node y C# intercambian dos voces sintetizadas en Windows. Solo se verificaron bloques sin conexión. |
-| [Intercambio vocal · SVP](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-exchange-svp"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
-| [Intercambio vocal · VSQX](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-exchange-vsqx"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Especifique el idioma de salida. |
-| [Intercambio vocal · VPR](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-exchange-vpr"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. Se generan nombres de pista vacíos al leer y se sustituyen. |
-| [Intercambio vocal · USTX](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-exchange-ustx"></a> | **Experimental** | Python con LibreSVIP. Ida y vuelta de tres voces con 24 notas y letra. Sin validar afinación ni aplicación. |
 | [Intercambio MIDI vocal](singing.es.md#midi)<a id="scope-vocal-midi"></a> | **Ejemplo de referencia** | Ejemplo Python SMF 1 para voces monofónicas. No incluye fonética ni timbre. |
 
 <a id="area-analysis"></a>
@@ -185,7 +199,7 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 | [Extracción guiada por tono](analysis.es.md#attacks)<a id="scope-guided"></a> | **Vista previa** | pitch-comb requiere intervalos y frecuencias. Pueden pasar armónicos de otros sonidos. |
 | [Separación con canales independientes](../source-separation/FEATURES.tsv)<a id="scope-planar"></a> | **Vista previa** | El proceso nativo sin conexión usa un búfer por canal y almacena el resultado completo. |
 | [Separación por bloques y reapertura](analysis.es.md#separation-blocks)<a id="scope-separation-host"></a> | **Ejemplo de referencia** | Anfitrión Python con bloques a 8 kHz. A 48 kHz, ambos métodos conservaron el WAV al mover, reabrir y guardar en mono y estéreo. Un par por carpeta. |
-| [Análisis de ataques](analysis.es.md#analysis)<a id="scope-onsets"></a> | **Experimental** | Análisis mono sin conexión, diagnóstico armónico y orden de picos espectrales. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
+| [Análisis de ataques](analysis.es.md#analysis)<a id="scope-onsets"></a> | **Experimental** | Análisis mono sin conexión, orden de picos y pruebas sintéticas de octava. Sin edición automática. [audio-analysis](../../examples/sdk/audio-analysis/README.md) |
 | [Separación por instrumento](../source-separation/README.md)<a id="scope-stems"></a> | **Sin soporte** | No hay métodos aprobados para instrument-stems. |
 
 <a id="area-tools"></a>
@@ -195,10 +209,10 @@ Cada función enlaza a sus pruebas. La clasificación solo cubre la interfaz y e
 |---|---|---|
 | [Negociación Tools · TypeScript / JS](../typescript/FEATURES.tsv)<a id="scope-negotiation"></a> | **Contrato estable** | Mayor revisión común, operaciones compatibles en orden o null. [API](../typescript/README.md#tools-negotiation) |
 | [Negociación Tools · Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-python-tools"></a> | **Contrato estable** | Mayor revisión común, operaciones compatibles en orden o None. [API](../python/README.md#tools-negotiation) |
-| [Detección y ejecución de Tools](hosts.es.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | En Windows se probaron sustitución VST3/CLAP, revocación de permisos, edición sin un efecto y recuperación en hosts de referencia. |
+| [Detección y ejecución de Tools](hosts.es.md#tools-status)<a id="scope-tools-runtime"></a> | **Experimental** | Hosts de referencia de Windows y macOS verificaron sustitución y recuperación VST3/CLAP. Windows probó detección con módulos autorizados. |
 | [Autorización de cambios de Tools](../../examples/sdk/tools-editing/README.md)<a id="scope-tools-approval"></a> | **Responsabilidad del anfitrión** | El anfitrión revisa y autoriza los cambios tras la negociación. |
-| [Anfitrión VST3](hosts.es.md#mac-playback)<a id="scope-hosts"></a> | **Experimental** | Dos instancias del mismo producto en anfitriones de referencia de Windows y macOS. Recuperación en Windows. [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects) |
-| [Anfitrión CLAP](compatibility.es.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows y macOS probaron dos instancias, estéreo, deshacer, OSTFP y VST3 en hosts de referencia. Recuperación en Windows. [OSTFP](../../examples/sdk/tools-editing/README.md#missing-effects) |
+| [Anfitrión VST3](hosts.es.md#mac-playback)<a id="scope-hosts"></a> | **Experimental** | Windows y macOS verificaron dos instancias y recuperación en hosts de referencia. Windows probó redetección. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery) |
+| [Anfitrión CLAP](compatibility.es.md#hosts)<a id="scope-clap"></a> | **Experimental** | Windows y macOS verificaron estéreo, deshacer, recuperación OSTFP y uso con VST3. Windows probó redetección. [OSTFP](../../examples/sdk/tools-editing/README.md#effect-discovery) |
 | [Anfitrión AUv3](compatibility.es.md#hosts)<a id="scope-au"></a> | **Experimental** | El anfitrión de macOS probó AUv3 junto con CLAP. |
 | [Anfitrión AUv2](compatibility.es.md#hosts)<a id="scope-auv2"></a> | **Sin verificar** | No constan pruebas de carga o restauración de AUv2. Los resultados de AUv3 solo cubren AUv3. |
 | [Adaptador AAX](../../docs/DEVELOPMENT_PLAN.ja.md)<a id="scope-aax"></a> | **Fuera de alcance** | Fuera del alcance de Tools. Puede conservarse el identificador de formato. |

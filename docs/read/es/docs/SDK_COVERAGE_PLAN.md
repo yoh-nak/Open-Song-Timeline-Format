@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · Experimental · CLI Python. De 1 a 8 partes y hasta dos voces por parte. Dos estrofas, sílabas, idiomas y ataques ligados verificados. Se comprobó la división de una nota en dos o tres notas ligadas dentro del compás. Sin prolongaciones de letra ni repeticiones.
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · Experimental · CLI Python. De 1 a 8 partes alineadas con una o dos voces. Dos estrofas, sílabas e idiomas. Ligaduras con puntillo y doble puntillo. Sin prolongaciones de letra ni repeticiones.
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.es) · Intercambio experimental con SVP, VSQX, VPR, USTX y DAWproject. El ejemplo Python verificó 24 notas en tres pistas. Sin pruebas en editores.
 
@@ -26,6 +26,8 @@
 [separation-host/8](../../../../examples/sdk/separation-host/README.md#controls) · Windows x64 rc.4, Python 3.12.14. Nivel y silencio recuperados tras mover y reabrir. Ambos WAV con y sin silencio coincidieron en 70 120 fotogramas. Lectores antiguos sin /2.
 
 [separation-host/9](../../../../examples/sdk/separation-host/README.md#history) · Windows x64 rc.4, Python 3.12.14. Edición de tres salidas. Deshacer y rehacer coincidieron en 70 116 fotogramas cada uno. Un error conservó el historial de 128 pasos en memoria.
+
+[separation-host/10](../../../../examples/sdk/separation-host/README.md#cancel) · Windows x64 rc.4, Python 3.12.14. Mezcla de 60 s en 88 bloques. Cancelar al inicio, durante o al final no dejó WAV. Reintentos API y CLI idénticos en 70 116 fotogramas.
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
@@ -1106,6 +1108,8 @@ El ejemplo audio-analysis compara cuatro métodos de selección de picos débile
 El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres distancias mínimas de los ataques de cuerda conservados.
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
+
+En el ejemplo sin conexión onset-tone-controls/1, verificar el doble del periodo elevó de 62 a 75 los casos dentro de 25 cents entre 75 pruebas sintéticas. Otra fundamental débil produjo un error de octava.
 
 El ejemplo sin conexión onset-string-ranks/1 comparó 130 de 154 pares. Tres de siete cambios superiores a 50 cents invirtieron el orden en una toma. Cuatro quedaron en la misma celda o la contigua.
 

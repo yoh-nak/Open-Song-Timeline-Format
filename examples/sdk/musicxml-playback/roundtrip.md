@@ -2,9 +2,13 @@
 
 [English](#guide) · [日本語](#guide.ja) · [Español](#guide.es) · [简体中文](#guide.zh)
 
-[Choir · 合唱譜 · Coro · 合唱谱 .musicxml](choir-input.musicxml) · [Flute + piano .musicxml](ensemble-input.musicxml) · [Independent piano input .musicxml](piano-input.musicxml) · [Single staff .ostf](melody-export.ostf) · [CLI](../../../sdk/API_REFERENCE.md#import-musicxml) · [Tests](../../../sdk/python/tests/test_musicxml_export.py)
+[Dotted · 複付点 · Doble puntillo · 复附点 .musicxml](dotted-input.musicxml) · [Choir · 合唱譜 · Coro · 合唱谱 .musicxml](choir-input.musicxml) · [Flute + piano .musicxml](ensemble-input.musicxml) · [Independent piano input .musicxml](piano-input.musicxml) · [Single staff .ostf](melody-export.ostf) · [CLI](../../../sdk/API_REFERENCE.md#import-musicxml) · [Tests](../../../sdk/python/tests/test_musicxml_export.py)
 
 ```sh
+ostf-convert import-musicxml examples/sdk/musicxml-playback/dotted-input.musicxml dotted.ostf
+ostf-convert export-musicxml dotted.ostf dotted.musicxml
+ostf-convert import-musicxml dotted.musicxml dotted-back.ostf
+
 ostf-convert import-musicxml examples/sdk/musicxml-playback/choir-input.musicxml choir.ostf
 ostf-convert export-musicxml choir.ostf choir.musicxml
 ostf-convert import-musicxml choir.musicxml choir-back.ostf
@@ -33,7 +37,7 @@ ostf-convert import-musicxml replay.musicxml replay.ostf
 <a id="guide"></a>
 ## English
 
-The choir example keeps two verses on the same soprano notes. Each track and verse has its own vocal voice. The alto half note on beat two of 3/4 becomes two tied quarters with the lyric only on the first. The import report shows `splitNoteCount` of 1, then 0 on reimport. This normalization covers plain single notes within one measure. Preserve both written text and vocal alignments when editing. One plain text per attack and verse is supported, including syllabic values and language tags. Phonemes, elisions and extensions are refused.
+The choir example keeps two verses on the same soprano notes. Each track and verse has its own vocal voice. The alto half note on beat two of 3/4 becomes two tied quarters with the lyric only on the first. The import report shows `splitNoteCount` of 1, then 0 on reimport. In `dotted-input.musicxml`, an eighth rest precedes a double-dotted half. Export ties an eighth to a dotted half. The lyric stays on the attack, with one sounding note from tick 240 to 1920. Styled dots cannot be split. Preserve both written text and vocal alignments when editing. One plain text per attack and verse is supported, including syllabic values and language tags. Phonemes, elisions and extensions are refused.
 
 Experimental Python CLI on develop. Import creates a new standalone score without a base file. The G3 in the diagram belongs to voice 1 and appears on the lower staff. C3 sounds once for two beats. The sample converts four divisions per quarter to 480 PPQ exactly. After normalization the second import reproduces the first Core bytes.
 
@@ -41,6 +45,8 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 
 <a id="guide.ja"></a>
 ## 日本語
+
+`dotted-input.musicxml` では八分休符の後の複付点二分音符を、八分音符と付点二分音符に分けてタイでつなぎます。「空」は先頭だけに付き、240〜1920ティックの間に発音する音は1つです。表示位置や色を指定した付点の分割は対象外です。
 
 合唱例ではソプラノの同じ音符に日本語の1番と英語の2番が付き、歌唱用の声はトラックと番ごとに分かれます。アルトの3/4拍子の第2拍から始まる二分音符は、タイでつないだ四分音符2つになります。「光 & 風」は先頭にだけ付きます。小節内で分割した元の単音の数を示す `splitNoteCount` は初回が1、再取込が0です。各番は発音開始音ごとにテキスト1つで、音節区分と言語タグを保持します。楽譜の歌詞と歌唱用の歌詞を編集するときは両方の内容をそろえてください。発音指定、複数音節の連結、伸長線は変換を拒否します。
 
@@ -53,6 +59,8 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 <a id="guide.es"></a>
 ## Español
 
+En `dotted-input.musicxml`, tras un silencio de corchea, la blanca con doble puntillo se escribe como una corchea ligada a una blanca con puntillo. La letra queda en el único ataque, con sonido del tick 240 al 1920. No se dividen puntillos con atributos de estilo.
+
 El coro conserva dos estrofas en las mismas notas de soprano. Cada pista y estrofa tiene su propia voz. La blanca de contralto en el segundo pulso de 3/4 se convierte en dos negras ligadas con la letra solo en la primera. El campo `splitNoteCount` cuenta las notas individuales divididas dentro del compás. Vale 1 al importar y 0 al reimportar. Mantenga sincronizados el texto escrito y las alineaciones vocales. Se admiten sílabas e idioma, sin fonemas, elisiones ni prolongaciones.
 
 CLI experimental de Python en desarrollo. Crea una partitura independiente. Sol3 conserva la voz 1 en el pentagrama inferior. Do3 dura dos pulsos. El ejemplo convierte cuatro divisiones por negra a 480 PPQ y recupera los mismos bytes de Core en la segunda importación.
@@ -61,6 +69,8 @@ De 1 a 8 partes con una o dos voces cada una. La flauta entra en el segundo puls
 
 <a id="guide.zh"></a>
 ## 简体中文
+
+在 `dotted-input.musicxml` 中，八分休止符后的复附点二分音符拆成八分音符和附点二分音符，用延音线连接。歌词仅保留在起音处，从第 240 到第 1920 刻度只发音一次。不拆分带样式属性的附点。
 
 合唱谱在相同的女高音音符上保留两段歌词，每条轨道的每段歌词对应独立的歌唱声部。女低音在 3/4 拍第二拍开始的二分音符拆分为两个用延音线相连的四分音符，歌词只出现在首音。`splitNoteCount` 统计小节内被拆分的原始单音数，首次导入为 1，再次导入为 0。每段每个起音支持一个文本、音节类型和语言标签。编辑时请同步谱面和歌唱歌词。不支持音素、连音省略或歌词延长线。
 

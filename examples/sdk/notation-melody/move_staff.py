@@ -82,6 +82,33 @@ def edit_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -
     return stage_notation_beams(source, sorted(cuts)).copy_bytes()
 
 
+def preview_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -> dict:
+    """Report musical changes only. Span IDs can shift after an unrelated split."""
+    candidate = edit_beam(source, expected_sha256, event_id, action)
+
+    def beams(data):
+        result = {}
+        for span in json.loads(data)["notation"]["spans"]:
+            if span["kind"] != "beam":
+                continue
+            ids = span["eventIds"]
+            level = span["beamLevel"]
+            hook = span.get("beamHook")
+            result[level, tuple(ids), hook] = {
+                "level": level, "eventIds": ids, "hook": hook,
+            }
+        return result
+
+    before, after = beams(source), beams(candidate)
+    return {
+        "action": action, "eventId": event_id,
+        "sourceSha256": expected_sha256,
+        "candidateSha256": hashlib.sha256(candidate).hexdigest(),
+        "removed": [row for key, row in before.items() if key not in after],
+        "added": [row for key, row in after.items() if key not in before],
+    }
+
+
 def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target: str,
                *, event_ids: list[str] | None = None) -> bytes:
     """Move complete playback notes selected directly or through written events."""
@@ -128,14 +155,21 @@ def main():
     parser.add_argument("--event-id", action="append", default=[],
                         help="Written note or grace event ID. Repeat for a selection.")
     parser.add_argument("--sha256", required=True)
+    parser.add_argument("--preview", action="store_true",
+                        help="Report changed beams as JSON for split or join, without writing a score.")
     args = parser.parse_args()
     try:
         source = sys.stdin.buffer.read(LIMIT + 1)
         if args.target in ("split", "join"):
             if args.ids or len(args.event_id) != 1:
                 raise StaffEditError("INVALID_SELECTION")
+            if args.preview:
+                print(json.dumps(preview_beam(source, args.sha256, args.event_id[0], args.target)))
+                return 0
             candidate = edit_beam(source, args.sha256, args.event_id[0], args.target)
         else:
+            if args.preview:
+                raise StaffEditError("INVALID_SELECTION")
             candidate = move_staff(source, args.sha256, args.ids, args.target, event_ids=args.event_id)
     except (StaffEditError, SdkError) as error:
         code = error.diagnostic.code if isinstance(error, SdkError) else str(error)

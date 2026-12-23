@@ -3,50 +3,50 @@
     "en": {
       "name": "WAV / IPA",
       "purpose": "Audition aligned syllables as WAV or send individual voices to a worker.",
-      "status": "Preview · Internal singing, constant tempo, limited phonemes, up to 60 s. Offline example · high /e/ after a rest with pitch lanes, listening pending · Windows x64 CPython 3.12.14 · Two-voice tap pitch · paired-s · IPA /si/ · IPA OSTFP→C# · ja IPA /ɯ/ → /u/",
+      "status": "Python preview for aligning notes and IPA at constant tempo, up to 60 seconds with limited phonemes. Use host-selected fonts for casting. No listening evaluation.",
       "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#en) · [Vowel balance after /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#en) · [Short and sustained /si/](../../examples/sdk/offline-singing/fast-si.md#en) · [Brief voiced taps](../../examples/sdk/offline-singing/brief-tap-bridge.md#en) · [Pitch through short taps](../../examples/sdk/offline-singing/full-tap-slide.md#en) · [Octave-crossing taps](../../examples/sdk/offline-singing/wide-tap-slide.md#en) · [Vowel after a fall](../../examples/sdk/offline-singing/tap-fall.md#en) · [Rapid vowel decay](../../examples/sdk/offline-singing/tap-fall-decay.md#en) · [Nucleus vibrato](../../examples/sdk/offline-singing/nucleus-vibrato.md#en) · [Held vibrato](../../examples/sdk/offline-singing/held-vibrato-ramp.md#en) · [Wide held slide](../../examples/sdk/offline-singing/wide-held-slide.md#en) · [Held slide level](../../examples/sdk/offline-singing/held-slide-level.md#en) · [Held slide peaks](../../examples/sdk/offline-singing/held-slide-crest.md#en) · [High vowel recovery](../../examples/sdk/offline-singing/high-mid-recovery.md#en) · [Vowel before silence](../../examples/sdk/offline-singing/vowel-rest-edge.md#en) · [Vowel after a rest](../../examples/sdk/offline-singing/rest-air-span.md#en) · [Vowel level and nasal entries](../../examples/sdk/offline-singing/mid-vowel-balance.md#en) · [Stem pitch](../../examples/sdk/offline-singing/morning-timing.md#en)"
     },
     "ja": {
       "name": "WAV / IPA",
       "purpose": "歌詞とノートの対応をWAVで試聴し、声部ごとに外部処理へ渡せます。",
-      "status": "Preview · 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 オフライン例 · 休符後の高音 /e/ とピッチカーブ、聴感未評価 · Windows x64 CPython 3.12.14 · 二声の弾き音の音程 · paired-s · IPA /si/ · IPA OSTFP→C# · ja IPA /ɯ/ → /u/",
+      "status": "Pythonの簡易試聴は一定テンポ、限定したIPA音素、最長60秒。音符と発音の確認用です。歌手の指定にはホスト側の配役例を使います。聴感品質は未評価です。",
       "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#ja) · [サ行の母音の強さを調整](../../examples/sdk/offline-singing/s-vowel-crest.md#ja) · [短い /si/ と長い /si/ の発音](../../examples/sdk/offline-singing/fast-si.md#ja) · [短い弾き音の強さ](../../examples/sdk/offline-singing/brief-tap-bridge.md#ja) · [短い弾き音での音程移行](../../examples/sdk/offline-singing/full-tap-slide.md#ja) · [弾き音でのオクターブ下降](../../examples/sdk/offline-singing/wide-tap-slide.md#ja) · [下降後の母音](../../examples/sdk/offline-singing/tap-fall.md#ja) · [母音の急な減衰](../../examples/sdk/offline-singing/tap-fall-decay.md#ja) · [母音長とビブラート](../../examples/sdk/offline-singing/nucleus-vibrato.md#ja) · [連結母音のビブラート](../../examples/sdk/offline-singing/held-vibrato-ramp.md#ja) · [連結母音の広い音程移行](../../examples/sdk/offline-singing/wide-held-slide.md#ja) · [音程移行中の音量](../../examples/sdk/offline-singing/held-slide-level.md#ja) · [音程移行中の音量ピーク](../../examples/sdk/offline-singing/held-slide-crest.md#ja) · [高音の母音の立ち上がり](../../examples/sdk/offline-singing/high-mid-recovery.md#ja) · [休符前の母音](../../examples/sdk/offline-singing/vowel-rest-edge.md#ja) · [休符明けの息遣い](../../examples/sdk/offline-singing/rest-air-span.md#ja) · [母音の音量と休符明けの鼻音](../../examples/sdk/offline-singing/mid-vowel-balance.md#ja) · [声部別の音程](../../examples/sdk/offline-singing/morning-timing.md#ja)"
     },
     "es": {
       "name": "WAV / IPA",
       "purpose": "Escucha sílabas alineadas en WAV o envía cada voz a un proceso externo.",
-      "status": "Preview · Canto interno con tempo fijo, fonemas limitados y hasta 60 s. Ejemplo sin conexión · /e/ aguda tras pausa con curvas de tono, escucha pendiente · Windows x64 CPython 3.12.14 · Afinación a dos voces · paired-s · IPA /si/ · IPA OSTFP→C# · ja IPA /ɯ/ → /u/",
+      "status": "Preescucha Python a tempo constante con fonemas AFI limitados, hasta 60 s. La asignación de cantantes se hace en el anfitrión. Sin evaluación auditiva.",
       "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#es) · [Nivel de vocal tras /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#es) · [Ataque de /si/ corta y sostenida](../../examples/sdk/offline-singing/fast-si.md#es) · [Vibrantes breves](../../examples/sdk/offline-singing/brief-tap-bridge.md#es) · [Afinación de vibrantes breves](../../examples/sdk/offline-singing/full-tap-slide.md#es) · [Descenso de octava](../../examples/sdk/offline-singing/wide-tap-slide.md#es) · [Vocal tras el descenso](../../examples/sdk/offline-singing/tap-fall.md#es) · [Decaimiento rápido](../../examples/sdk/offline-singing/tap-fall-decay.md#es) · [Vibrato del núcleo](../../examples/sdk/offline-singing/nucleus-vibrato.md#es) · [Vibrato ligado](../../examples/sdk/offline-singing/held-vibrato-ramp.md#es) · [Intervalos amplios](../../examples/sdk/offline-singing/wide-held-slide.md#es) · [Nivel del deslizamiento](../../examples/sdk/offline-singing/held-slide-level.md#es) · [Picos del deslizamiento](../../examples/sdk/offline-singing/held-slide-crest.md#es) · [Recuperación de vocales agudas](../../examples/sdk/offline-singing/high-mid-recovery.md#es) · [Vocal antes del silencio](../../examples/sdk/offline-singing/vowel-rest-edge.md#es) · [Tras la pausa](../../examples/sdk/offline-singing/rest-air-span.md#es) · [Vocales](../../examples/sdk/offline-singing/mid-vowel-balance.md#es) · [Tono por voz](../../examples/sdk/offline-singing/morning-timing.md#es)"
     },
     "zh": {
       "name": "WAV / IPA",
       "purpose": "用 WAV 试听已对齐的音节，或将各声部交给外部进程。",
-      "status": "Preview · 内置歌声合成限固定速度、部分音素及最长 60 秒。 离线示例 · 休止后高音 /e/ 与音高曲线，待听评 · Windows x64 CPython 3.12.14 · 双声部闪音音高 · paired-s · IPA /si/ · IPA OSTFP→C# · ja IPA /ɯ/ → /u/",
+      "status": "Python 预听限固定速度、部分 IPA 音素和 60 秒，用于核对音符和发音。由宿主分配歌手。尚未评估听感。",
       "links": "[WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#zh) · [调整 /s/ 后的元音强度](../../examples/sdk/offline-singing/s-vowel-crest.md#zh) · [短音与长音 /si/ 起音](../../examples/sdk/offline-singing/fast-si.md#zh) · [短闪音强度](../../examples/sdk/offline-singing/brief-tap-bridge.md#zh) · [短闪音音高过渡](../../examples/sdk/offline-singing/full-tap-slide.md#zh) · [闪音八度下行](../../examples/sdk/offline-singing/wide-tap-slide.md#zh) · [下行后的元音](../../examples/sdk/offline-singing/tap-fall.md#zh) · [元音快速衰减](../../examples/sdk/offline-singing/tap-fall-decay.md#zh) · [元音时长与颤音](../../examples/sdk/offline-singing/nucleus-vibrato.md#zh) · [连续元音颤音](../../examples/sdk/offline-singing/held-vibrato-ramp.md#zh) · [连续元音大跳](../../examples/sdk/offline-singing/wide-held-slide.md#zh) · [滑音电平](../../examples/sdk/offline-singing/held-slide-level.md#zh) · [滑音峰值](../../examples/sdk/offline-singing/held-slide-crest.md#zh) · [高音元音恢复](../../examples/sdk/offline-singing/high-mid-recovery.md#zh) · [休止前的元音](../../examples/sdk/offline-singing/vowel-rest-edge.md#zh) · [休止后的气声](../../examples/sdk/offline-singing/rest-air-span.md#zh) · [元音音量与休止后的鼻音](../../examples/sdk/offline-singing/mid-vowel-balance.md#zh) · [声部音高](../../examples/sdk/offline-singing/morning-timing.md#zh)"
     }
   },
   "singing": {
     "en": {
       "name": "singing-host/1",
-      "purpose": "Node.js verifies singing-transfer/2 and can regenerate voices. C++17 plays the confirmed cast without an interpreter. Separate synthesis requires CPython.",
+      "purpose": "Pass the score and explicit pronunciations to an offline engine chosen by the host. The host manages casting, audio reuse and playback.",
       "status": "Experimental source only. Local receiver kit rebuilt after extraction. Windows x64. Two stems, mix and six block reads matched. No DAW or realtime test.",
       "links": "[singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md)"
     },
     "ja": {
       "name": "singing-host/1",
-      "purpose": "Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C++17は確認済みの配役を単独再生。合成には別途CPythonが必要。",
+      "purpose": "スコアと指定済みの発音を、ホストが選んだオフライン音源に渡します。歌手の割当、保存音声の再利用、再生はホストが管理します。",
       "status": "試験用ソースのみ。 受信用キットは展開後に再ビルド済み。 Windows x64で2声・ミックス・6区間の一致を確認。実DAWと実時間は未検証。",
       "links": "[singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md)"
     },
     "es": {
       "name": "singing-host/1",
-      "purpose": "Node.js verifica singing-transfer/2 y regenera voces. C++17 reproduce el reparto confirmado sin intérprete. La síntesis requiere CPython.",
+      "purpose": "Envía la partitura y la pronunciación explícita al motor elegido por el anfitrión. Este gestiona el reparto, la reutilización y la reproducción.",
       "status": "Solo fuentes experimentales. Kit receptor recompilado tras la extracción. Windows x64. Dos voces, mezcla y seis bloques idénticos. Sin DAW ni tiempo real.",
       "links": "[singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md)"
     },
     "zh": {
       "name": "singing-host/1",
-      "purpose": "Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解释器即可播放已确认的声部。合成另需 CPython。",
+      "purpose": "将乐谱和明确标注的发音交给宿主选择的离线引擎。宿主管理配唱、已存音频复用和播放。",
       "status": "仅提供实验源码。 接收端源码包已解压并重新构建。 Windows x64 已核对两个声部、混音和六个区块。未验证真实 DAW 或实时运行。",
       "links": "[singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md)"
     }
@@ -127,6 +127,110 @@
       "purpose": "交换带速度和拍号变化的单音声部，用匹配的导出报告恢复不重叠的片段。",
       "status": "Windows Python 3.12.14 验证省略 3 个状态字节，拒绝 7 个无效输入。离键力度 128 值和未指定、速度及拍号各 4096 项、通道 3/16、两个片段和 24/12/36 脉冲均往返。共享同音高时，后音在 240 开始，前音结束于 239 时通过，240、241 时拒绝。逆序一致。未测试 DAW。",
       "links": "[Windows Python 3.12.14 测试](../../examples/sdk/singing/check_import_smf.py) · [MIDI](../reference/python/score.md#read_core_midi_event_window) · [.mid¹](../../examples/sdk/singing/import-smf.md#zh) · [歌声工程双向转换](../../examples/sdk/note-exchange.md#guide.zh)"
+    }
+  },
+  "voice-binding": {
+    "en": {
+      "name": "Voice casting and external voice fonts",
+      "purpose": "Assign a singer and a voice font to each score voice in the host. Keep paths and engine selection outside the score.",
+      "status": "Windows x64 · Node + CPython, ipa-formants/1. Two synthetic fonts and one manually tagged IPA score in five languages. Changing the lower voice affected only its PCM. Unsupported phonemes are reported.",
+      "links": "[voice-binding](../../examples/sdk/offline-singing/voice-binding.md#en) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "ja": {
+      "name": "歌手・声フォントの指定",
+      "purpose": "スコアの声部ごとにホストで歌手と声フォントを指定します。音源の場所やエンジンの選択はホスト側で管理します。",
+      "status": "Windows x64・Node＋CPython。ipa-formants/1の合成用フォント2種と5言語の手入力IPAを検証。下声の変更は下声のPCMだけに反映。未対応音素は声部・イベント別に報告します。",
+      "links": "[voice-binding](../../examples/sdk/offline-singing/voice-binding.md#ja) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "es": {
+      "name": "Asignación de cantantes y fuentes de voz",
+      "purpose": "El anfitrión asigna cantante y fuente a cada voz. Las rutas y el motor se eligen fuera de la partitura.",
+      "status": "Windows x64 · Node y CPython, ipa-formants/1. Dos fuentes sintéticas y una partitura con AFI manual en cinco idiomas. El cambio de la voz grave solo afectó a su PCM. Se notifican fonemas no admitidos.",
+      "links": "[voice-binding](../../examples/sdk/offline-singing/voice-binding.md#es) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "zh": {
+      "name": "歌手与声库分配",
+      "purpose": "宿主为每个声部指定歌手与声库，在乐谱之外管理路径和引擎。",
+      "status": "Windows x64 · Node 与 CPython。ipa-formants/1 验证两种合成声库及手工标注的五种语言 IPA。更换低声部仅改变该声部 PCM，按声部和事件报告不支持的音素。",
+      "links": "[voice-binding](../../examples/sdk/offline-singing/voice-binding.md#zh) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    }
+  },
+  "voice-archive": {
+    "en": {
+      "name": "Vocal playback from OSTFP",
+      "purpose": "Save the score and one WAV per voice. Choose stored playback, automatic fallback or mandatory resynthesis.",
+      "status": "Windows x64 · Two voices, ipa-voice-transfer/1. Stored playback uses Node and the built TypeScript SDK without Python or fonts. C# samples matched across all three modes. Mismatched package or voice identity stops playback.",
+      "links": "[voice-archive](../../examples/sdk/offline-singing/voice-archive.md#en) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "ja": {
+      "name": "OSTFPの保存歌声と再合成",
+      "purpose": "スコアと声部別WAVを保存し、保存音声の再生、声部ごとの自動切替、再合成必須のいずれかを選びます。",
+      "status": "Windows x64・2声のipa-voice-transfer/1。保存再生はNodeとビルド済みTypeScript SDKで動作し、Python・声フォントは不要。3経路のC#受信サンプルが一致。パッケージや配役の識別情報が異なる場合は停止します。",
+      "links": "[voice-archive](../../examples/sdk/offline-singing/voice-archive.md#ja) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "es": {
+      "name": "Reproducción vocal desde OSTFP",
+      "purpose": "Guarda la partitura y un WAV por voz. Elige reproducción guardada, sustitución automática o resíntesis obligatoria.",
+      "status": "Windows x64 · Dos voces, ipa-voice-transfer/1. Node y el SDK TypeScript compilado reproducen audio guardado sin Python ni fuentes. Las muestras C# coincidieron en los tres modos. Se rechazan identidades incorrectas.",
+      "links": "[voice-archive](../../examples/sdk/offline-singing/voice-archive.md#es) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "zh": {
+      "name": "OSTFP 歌声回放与重新合成",
+      "purpose": "保存乐谱与各声部 WAV，可选择已存音频、逐声部自动回退或强制重新合成。",
+      "status": "Windows x64 · 双声部 ipa-voice-transfer/1。Node 和已构建的 TypeScript SDK 可在没有 Python 或声库时回放。三条路径的 C# 样本一致。包或配唱身份不符时停止。",
+      "links": "[voice-archive](../../examples/sdk/offline-singing/voice-archive.md#zh) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    }
+  },
+  "refresh-host": {
+    "en": {
+      "name": "Selective vocal resynthesis",
+      "purpose": "Reuse unchanged audio after a note, lyric or IPA edit and refresh affected voices from a checkpoint.",
+      "status": "Windows x64 · Node, CPython and C#. Two voices. Reopening unchanged input took zero render calls, a lower note edit one, shared lyrics two. A tempo change required a full render.",
+      "links": "[refresh-host](../../examples/sdk/offline-singing/refresh-host.md#en) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "ja": {
+      "name": "編集後の部分再合成",
+      "purpose": "音符・歌詞・IPAの編集後に、変更のない音声を再利用し、影響を受けた声部を途中の保存地点から再合成します。",
+      "status": "Windows x64・Node、CPython、C#の2声例。合成呼出は変更なしで0回、下声音符の変更で1回、共通歌詞の変更で2回。テンポ変更時は全体を再合成します。",
+      "links": "[refresh-host](../../examples/sdk/offline-singing/refresh-host.md#ja) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "es": {
+      "name": "Resíntesis vocal parcial",
+      "purpose": "Reutiliza el audio intacto y regenera desde un punto guardado las voces afectadas por cambios de notas, letras o AFI.",
+      "status": "Windows x64 · Node, CPython y C#, dos voces. Sin cambios, cero llamadas. Una al editar una nota grave y dos al cambiar texto común. El tempo obliga a regenerar todo.",
+      "links": "[refresh-host](../../examples/sdk/offline-singing/refresh-host.md#es) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "zh": {
+      "name": "编辑后局部重合成",
+      "purpose": "修改音符、歌词或 IPA 后复用未变音频，从检查点重新合成受影响声部。",
+      "status": "Windows x64 · Node、CPython 与 C# 双声部示例。未修改时调用零次，修改低声部音符一次，修改共同歌词两次。改变速度需全部重算。",
+      "links": "[refresh-host](../../examples/sdk/offline-singing/refresh-host.md#zh) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    }
+  },
+  "stem-session": {
+    "en": {
+      "name": "Incremental stem delivery",
+      "purpose": "Send changed PCM intervals to a C# host and reject superseded edits.",
+      "status": "Windows x64 · singing-stem-edit/1. Node to C# patches reproduced both complete stems exactly. Python to Node still transfers full PCM. Offline only.",
+      "links": "[stem-session](../../examples/sdk/offline-singing/stem-session.md#en) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "ja": {
+      "name": "声部別PCMの差分転送",
+      "purpose": "変更区間のPCMをC#ホストへ送り、後続の編集で無効になった結果の適用を防ぎます。",
+      "status": "Windows x64・singing-stem-edit/1。NodeからC#に差分を送り、2声とも全体合成のPCMと一致。PythonからNodeへは全PCMを転送します。オフライン限定です。",
+      "links": "[stem-session](../../examples/sdk/offline-singing/stem-session.md#ja) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "es": {
+      "name": "Transferencia parcial por voz",
+      "purpose": "Envía los intervalos PCM modificados a C# y rechaza ediciones obsoletas.",
+      "status": "Windows x64 · singing-stem-edit/1. Los parches de Node a C# reprodujeron ambas voces completas. Python sigue enviando el PCM íntegro a Node. Solo sin conexión.",
+      "links": "[stem-session](../../examples/sdk/offline-singing/stem-session.md#es) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
+    },
+    "zh": {
+      "name": "声部分轨增量传输",
+      "purpose": "向 C# 宿主发送有变化的 PCM 区间，拒绝已失效的编辑。",
+      "status": "Windows x64 · singing-stem-edit/1。Node 向 C# 传输增量，两个声部均与完整合成一致。Python 到 Node 仍传输全部 PCM。仅限离线。",
+      "links": "[stem-session](../../examples/sdk/offline-singing/stem-session.md#zh) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv)"
     }
   }
 }

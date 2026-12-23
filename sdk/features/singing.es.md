@@ -6,27 +6,57 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[WAV / IPA](#ipa) · [singing-host/1](#singing) · [Síntesis o audio guardado por voz](#hybrid) · [Prueba sin conexión con otro motor](#audition-duet) · [MIDI · SMF 1](#midi)
+[singing-host/1](#singing) · [Asignación de cantantes y fuentes de voz](#voice-binding) · [Reproducción vocal desde OSTFP](#voice-archive) · [Resíntesis vocal parcial](#refresh-host) · [Transferencia parcial por voz](#stem-session) · [Síntesis o audio guardado por voz](#hybrid) · [Prueba sin conexión con otro motor](#audition-duet) · [WAV / IPA](#ipa) · [MIDI · SMF 1](#midi)
 
 Texto con asistencia automática.
 
-<a id="ipa"></a>
-## WAV / IPA
-
-Escucha sílabas alineadas en WAV o envía cada voz a un proceso externo.
-
-| Estado actual | Uso y pruebas |
-|---|---|
-| Preview · Canto interno con tempo fijo, fonemas limitados y hasta 60 s. Ejemplo sin conexión · /e/ aguda tras pausa con curvas de tono, escucha pendiente · Windows x64 CPython 3.12.14 · Afinación a dos voces · paired-s · IPA /si/ · IPA OSTFP→C# · ja IPA /ɯ/ → /u/ | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#es) · [Nivel de vocal tras /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#es) · [Ataque de /si/ corta y sostenida](../../examples/sdk/offline-singing/fast-si.md#es) · [Vibrantes breves](../../examples/sdk/offline-singing/brief-tap-bridge.md#es) · [Afinación de vibrantes breves](../../examples/sdk/offline-singing/full-tap-slide.md#es) · [Descenso de octava](../../examples/sdk/offline-singing/wide-tap-slide.md#es) · [Vocal tras el descenso](../../examples/sdk/offline-singing/tap-fall.md#es) · [Decaimiento rápido](../../examples/sdk/offline-singing/tap-fall-decay.md#es) · [Vibrato del núcleo](../../examples/sdk/offline-singing/nucleus-vibrato.md#es) · [Vibrato ligado](../../examples/sdk/offline-singing/held-vibrato-ramp.md#es) · [Intervalos amplios](../../examples/sdk/offline-singing/wide-held-slide.md#es) · [Nivel del deslizamiento](../../examples/sdk/offline-singing/held-slide-level.md#es) · [Picos del deslizamiento](../../examples/sdk/offline-singing/held-slide-crest.md#es) · [Recuperación de vocales agudas](../../examples/sdk/offline-singing/high-mid-recovery.md#es) · [Vocal antes del silencio](../../examples/sdk/offline-singing/vowel-rest-edge.md#es) · [Tras la pausa](../../examples/sdk/offline-singing/rest-air-span.md#es) · [Vocales](../../examples/sdk/offline-singing/mid-vowel-balance.md#es) · [Tono por voz](../../examples/sdk/offline-singing/morning-timing.md#es) |
+La partitura aporta notas y pronunciación. El anfitrión elige cantante, fuente y motor por voz. Los ejemplos cubren síntesis sin conexión y audio guardado.
+[SVP / VSQX / VPR / USTX](conversion.es.md)
 
 <a id="singing"></a>
 ## singing-host/1
 
-Node.js verifica singing-transfer/2 y regenera voces. C++17 reproduce el reparto confirmado sin intérprete. La síntesis requiere CPython.
+Envía la partitura y la pronunciación explícita al motor elegido por el anfitrión. Este gestiona el reparto, la reutilización y la reproducción.
 
 | Estado actual | Uso y pruebas |
 |---|---|
 | Solo fuentes experimentales. Kit receptor recompilado tras la extracción. Windows x64. Dos voces, mezcla y seis bloques idénticos. Sin DAW ni tiempo real. | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) |
+
+<a id="voice-binding"></a>
+## Asignación de cantantes y fuentes de voz
+
+El anfitrión asigna cantante y fuente a cada voz. Las rutas y el motor se eligen fuera de la partitura.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Windows x64 · Node y CPython, ipa-formants/1. Dos fuentes sintéticas y una partitura con AFI manual en cinco idiomas. El cambio de la voz grave solo afectó a su PCM. Se notifican fonemas no admitidos. | [voice-binding](../../examples/sdk/offline-singing/voice-binding.md#es) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
+
+<a id="voice-archive"></a>
+## Reproducción vocal desde OSTFP
+
+Guarda la partitura y un WAV por voz. Elige reproducción guardada, sustitución automática o resíntesis obligatoria.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Windows x64 · Dos voces, ipa-voice-transfer/1. Node y el SDK TypeScript compilado reproducen audio guardado sin Python ni fuentes. Las muestras C# coincidieron en los tres modos. Se rechazan identidades incorrectas. | [voice-archive](../../examples/sdk/offline-singing/voice-archive.md#es) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
+
+<a id="refresh-host"></a>
+## Resíntesis vocal parcial
+
+Reutiliza el audio intacto y regenera desde un punto guardado las voces afectadas por cambios de notas, letras o AFI.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Windows x64 · Node, CPython y C#, dos voces. Sin cambios, cero llamadas. Una al editar una nota grave y dos al cambiar texto común. El tempo obliga a regenerar todo. | [refresh-host](../../examples/sdk/offline-singing/refresh-host.md#es) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
+
+<a id="stem-session"></a>
+## Transferencia parcial por voz
+
+Envía los intervalos PCM modificados a C# y rechaza ediciones obsoletas.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Windows x64 · singing-stem-edit/1. Los parches de Node a C# reprodujeron ambas voces completas. Python sigue enviando el PCM íntegro a Node. Solo sin conexión. | [stem-session](../../examples/sdk/offline-singing/stem-session.md#es) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
 
 <a id="hybrid"></a>
 ## Síntesis o audio guardado por voz
@@ -45,6 +75,15 @@ Compara sin conexión voces de distintos motores.
 | Estado actual | Uso y pruebas |
 |---|---|
 | Windows x64 · Node 24.19.0 · offline · harmonic-mixed/1 | [Prueba sin conexión con otro motor](../../examples/sdk/offline-singing/audition-duet.md#es) |
+
+<a id="ipa"></a>
+## WAV / IPA
+
+Escucha sílabas alineadas en WAV o envía cada voz a un proceso externo.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Preescucha Python a tempo constante con fonemas AFI limitados, hasta 60 s. La asignación de cantantes se hace en el anfitrión. Sin evaluación auditiva. | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#es) · [Nivel de vocal tras /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#es) · [Ataque de /si/ corta y sostenida](../../examples/sdk/offline-singing/fast-si.md#es) · [Vibrantes breves](../../examples/sdk/offline-singing/brief-tap-bridge.md#es) · [Afinación de vibrantes breves](../../examples/sdk/offline-singing/full-tap-slide.md#es) · [Descenso de octava](../../examples/sdk/offline-singing/wide-tap-slide.md#es) · [Vocal tras el descenso](../../examples/sdk/offline-singing/tap-fall.md#es) · [Decaimiento rápido](../../examples/sdk/offline-singing/tap-fall-decay.md#es) · [Vibrato del núcleo](../../examples/sdk/offline-singing/nucleus-vibrato.md#es) · [Vibrato ligado](../../examples/sdk/offline-singing/held-vibrato-ramp.md#es) · [Intervalos amplios](../../examples/sdk/offline-singing/wide-held-slide.md#es) · [Nivel del deslizamiento](../../examples/sdk/offline-singing/held-slide-level.md#es) · [Picos del deslizamiento](../../examples/sdk/offline-singing/held-slide-crest.md#es) · [Recuperación de vocales agudas](../../examples/sdk/offline-singing/high-mid-recovery.md#es) · [Vocal antes del silencio](../../examples/sdk/offline-singing/vowel-rest-edge.md#es) · [Tras la pausa](../../examples/sdk/offline-singing/rest-air-span.md#es) · [Vocales](../../examples/sdk/offline-singing/mid-vowel-balance.md#es) · [Tono por voz](../../examples/sdk/offline-singing/morning-timing.md#es) |
 
 <a id="midi"></a>
 ## MIDI · SMF 1

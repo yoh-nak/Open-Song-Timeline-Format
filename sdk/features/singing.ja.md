@@ -6,27 +6,57 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[WAV / IPA](#ipa) · [singing-host/1](#singing) · [声部別の再合成と保存音声の切替](#hybrid) · [別エンジンのオフライン試聴](#audition-duet) · [MIDI · SMF 1](#midi)
+[singing-host/1](#singing) · [歌手・声フォントの指定](#voice-binding) · [OSTFPの保存歌声と再合成](#voice-archive) · [編集後の部分再合成](#refresh-host) · [声部別PCMの差分転送](#stem-session) · [声部別の再合成と保存音声の切替](#hybrid) · [別エンジンのオフライン試聴](#audition-duet) · [WAV / IPA](#ipa) · [MIDI · SMF 1](#midi)
 
 機械支援で作成した資料です。
 
-<a id="ipa"></a>
-## WAV / IPA
-
-歌詞とノートの対応をWAVで試聴し、声部ごとに外部処理へ渡せます。
-
-| 現在の対応状況 | 使い方・根拠 |
-|---|---|
-| Preview · 内蔵歌声合成は一定テンポ、限定した発音記号、最長60秒。 オフライン例 · 休符後の高音 /e/ とピッチカーブ、聴感未評価 · Windows x64 CPython 3.12.14 · 二声の弾き音の音程 · paired-s · IPA /si/ · IPA OSTFP→C# · ja IPA /ɯ/ → /u/ | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#ja) · [サ行の母音の強さを調整](../../examples/sdk/offline-singing/s-vowel-crest.md#ja) · [短い /si/ と長い /si/ の発音](../../examples/sdk/offline-singing/fast-si.md#ja) · [短い弾き音の強さ](../../examples/sdk/offline-singing/brief-tap-bridge.md#ja) · [短い弾き音での音程移行](../../examples/sdk/offline-singing/full-tap-slide.md#ja) · [弾き音でのオクターブ下降](../../examples/sdk/offline-singing/wide-tap-slide.md#ja) · [下降後の母音](../../examples/sdk/offline-singing/tap-fall.md#ja) · [母音の急な減衰](../../examples/sdk/offline-singing/tap-fall-decay.md#ja) · [母音長とビブラート](../../examples/sdk/offline-singing/nucleus-vibrato.md#ja) · [連結母音のビブラート](../../examples/sdk/offline-singing/held-vibrato-ramp.md#ja) · [連結母音の広い音程移行](../../examples/sdk/offline-singing/wide-held-slide.md#ja) · [音程移行中の音量](../../examples/sdk/offline-singing/held-slide-level.md#ja) · [音程移行中の音量ピーク](../../examples/sdk/offline-singing/held-slide-crest.md#ja) · [高音の母音の立ち上がり](../../examples/sdk/offline-singing/high-mid-recovery.md#ja) · [休符前の母音](../../examples/sdk/offline-singing/vowel-rest-edge.md#ja) · [休符明けの息遣い](../../examples/sdk/offline-singing/rest-air-span.md#ja) · [母音の音量と休符明けの鼻音](../../examples/sdk/offline-singing/mid-vowel-balance.md#ja) · [声部別の音程](../../examples/sdk/offline-singing/morning-timing.md#ja) |
+スコアに音符と発音を記録し、ホスト側で声部ごとに歌手・声フォント・音源を選びます。以下はオフライン合成と保存音声再生の参照例です。
+[SVP / VSQX / VPR / USTX](conversion.ja.md)
 
 <a id="singing"></a>
 ## singing-host/1
 
-Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C++17は確認済みの配役を単独再生。合成には別途CPythonが必要。
+スコアと指定済みの発音を、ホストが選んだオフライン音源に渡します。歌手の割当、保存音声の再利用、再生はホストが管理します。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | 試験用ソースのみ。 受信用キットは展開後に再ビルド済み。 Windows x64で2声・ミックス・6区間の一致を確認。実DAWと実時間は未検証。 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) |
+
+<a id="voice-binding"></a>
+## 歌手・声フォントの指定
+
+スコアの声部ごとにホストで歌手と声フォントを指定します。音源の場所やエンジンの選択はホスト側で管理します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Windows x64・Node＋CPython。ipa-formants/1の合成用フォント2種と5言語の手入力IPAを検証。下声の変更は下声のPCMだけに反映。未対応音素は声部・イベント別に報告します。 | [voice-binding](../../examples/sdk/offline-singing/voice-binding.md#ja) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
+
+<a id="voice-archive"></a>
+## OSTFPの保存歌声と再合成
+
+スコアと声部別WAVを保存し、保存音声の再生、声部ごとの自動切替、再合成必須のいずれかを選びます。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Windows x64・2声のipa-voice-transfer/1。保存再生はNodeとビルド済みTypeScript SDKで動作し、Python・声フォントは不要。3経路のC#受信サンプルが一致。パッケージや配役の識別情報が異なる場合は停止します。 | [voice-archive](../../examples/sdk/offline-singing/voice-archive.md#ja) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
+
+<a id="refresh-host"></a>
+## 編集後の部分再合成
+
+音符・歌詞・IPAの編集後に、変更のない音声を再利用し、影響を受けた声部を途中の保存地点から再合成します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Windows x64・Node、CPython、C#の2声例。合成呼出は変更なしで0回、下声音符の変更で1回、共通歌詞の変更で2回。テンポ変更時は全体を再合成します。 | [refresh-host](../../examples/sdk/offline-singing/refresh-host.md#ja) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
+
+<a id="stem-session"></a>
+## 声部別PCMの差分転送
+
+変更区間のPCMをC#ホストへ送り、後続の編集で無効になった結果の適用を防ぎます。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Windows x64・singing-stem-edit/1。NodeからC#に差分を送り、2声とも全体合成のPCMと一致。PythonからNodeへは全PCMを転送します。オフライン限定です。 | [stem-session](../../examples/sdk/offline-singing/stem-session.md#ja) · [FEATURES.tsv](../../examples/sdk/offline-singing/FEATURES.tsv) |
 
 <a id="hybrid"></a>
 ## 声部別の再合成と保存音声の切替
@@ -45,6 +75,15 @@ Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | Windows x64 · Node 24.19.0 · offline · harmonic-mixed/1 | [別エンジンのオフライン試聴](../../examples/sdk/offline-singing/audition-duet.md#ja) |
+
+<a id="ipa"></a>
+## WAV / IPA
+
+歌詞とノートの対応をWAVで試聴し、声部ごとに外部処理へ渡せます。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Pythonの簡易試聴は一定テンポ、限定したIPA音素、最長60秒。音符と発音の確認用です。歌手の指定にはホスト側の配役例を使います。聴感品質は未評価です。 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#ja) · [サ行の母音の強さを調整](../../examples/sdk/offline-singing/s-vowel-crest.md#ja) · [短い /si/ と長い /si/ の発音](../../examples/sdk/offline-singing/fast-si.md#ja) · [短い弾き音の強さ](../../examples/sdk/offline-singing/brief-tap-bridge.md#ja) · [短い弾き音での音程移行](../../examples/sdk/offline-singing/full-tap-slide.md#ja) · [弾き音でのオクターブ下降](../../examples/sdk/offline-singing/wide-tap-slide.md#ja) · [下降後の母音](../../examples/sdk/offline-singing/tap-fall.md#ja) · [母音の急な減衰](../../examples/sdk/offline-singing/tap-fall-decay.md#ja) · [母音長とビブラート](../../examples/sdk/offline-singing/nucleus-vibrato.md#ja) · [連結母音のビブラート](../../examples/sdk/offline-singing/held-vibrato-ramp.md#ja) · [連結母音の広い音程移行](../../examples/sdk/offline-singing/wide-held-slide.md#ja) · [音程移行中の音量](../../examples/sdk/offline-singing/held-slide-level.md#ja) · [音程移行中の音量ピーク](../../examples/sdk/offline-singing/held-slide-crest.md#ja) · [高音の母音の立ち上がり](../../examples/sdk/offline-singing/high-mid-recovery.md#ja) · [休符前の母音](../../examples/sdk/offline-singing/vowel-rest-edge.md#ja) · [休符明けの息遣い](../../examples/sdk/offline-singing/rest-air-span.md#ja) · [母音の音量と休符明けの鼻音](../../examples/sdk/offline-singing/mid-vowel-balance.md#ja) · [声部別の音程](../../examples/sdk/offline-singing/morning-timing.md#ja) |
 
 <a id="midi"></a>
 ## MIDI · SMF 1

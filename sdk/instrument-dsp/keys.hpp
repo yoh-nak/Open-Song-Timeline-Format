@@ -30,7 +30,13 @@ class Keys {
     static double bandGain(double increment) noexcept {
         if (increment <= tau*.46) return 1;
         const double x = (tau*.48-increment)/(tau*.02);
-        return x*x*(3-2*x);
+        // Integrate a smoothstep over each outer fifth. A constant slope
+        // in the middle limits gain jumps for sparse wheel messages.
+        const double edge = x < .5 ? x : 1-x;
+        if (edge >= .2) return (x-.1)*1.25;
+        const double u = edge*5;
+        const double gain = .25*u*u*u*(1-.5*u);
+        return x < .5 ? gain : 1-gain;
     }
     struct Partial {
         double phase{}, step{}, gain{}, decay{};
