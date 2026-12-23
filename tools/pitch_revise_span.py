@@ -51,6 +51,29 @@ def replace_span(points, start, end, cents, *, relative=False):
 
 
 def revise(source, handoff, trusted, start, end, cents, folder, node="node", *, relative=False):
+    mode = "relative" if relative else "replace"
+    result = revise_many(source, handoff, trusted, [[start, end, cents, mode]], folder, node)
+    result.pop("edits")
+    result.update(revisedFrames=[start, end], cents=cents)
+    if relative:
+        result["relative"] = True
+    return result
+
+
+def ordered_edits(edits):
+    _require(isinstance(edits, list) and 1 <= len(edits) <= 40, "invalid-edit-count")
+    for row in edits:
+        _require(isinstance(row, list) and len(row) == 4 and _frames(row[:2])
+                 and 0 <= row[0] < row[1] and row[3] in ("relative", "replace"), "invalid-edit")
+        _require(type(row[2]) is int and -600 <= row[2] <= 600, "invalid-cents")
+    ordered = sorted(edits, key=lambda row: row[0])
+    _require(all(x[1] <= y[0] for x, y in zip(ordered, ordered[1:])), "overlapping-edits")
+    return ordered
+
+
+def revise_many(source, handoff, trusted, edits, folder, node="node"):
+    """Verify once, then render a single proposal from the immutable source."""
+    edits = ordered_edits(edits)
     raw = _document(handoff)
     _require(_sha(raw) == trusted, "untrusted-handoff")
     with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
@@ -58,10 +81,12 @@ def revise(source, handoff, trusted, start, end, cents, folder, node="node", *, 
         saved, before = stage/"old.json", stage/"before.wav"
         saved.write_bytes(raw)
         prior = reopen(source, saved, trusted, node, target=before)
-        _require([start, end, "voiced"] in prior["spans"], "expected-one-voiced-span")
+        for start, end, _, _ in edits:
+            _require([start, end, "voiced"] in prior["spans"], "expected-one-voiced-span")
         doc = _json(raw)
         edit = _json(doc["curve"])
-        edit["points"] = replace_span(edit["points"], start, end, cents, relative=relative)
+        for start, end, cents, mode in edits:
+            edit["points"] = replace_span(edit["points"], start, end, cents, relative=mode == "relative")
         analysis, curve = stage/"analysis.json", stage/"curve.json"
         analysis.write_bytes(doc["analysis"].encode())
         curve.write_bytes(encode(edit))
@@ -74,16 +99,18 @@ def revise(source, handoff, trusted, start, end, cents, folder, node="node", *, 
         # Both renderers require a canonical 44-byte mono PCM16 header.
         old = before.read_bytes()
         new = (draft/"preview.wav").read_bytes()
-        a, b = 44+2*start, 44+2*end
-        _require(len(old) == len(new) and old[:a] == new[:a] and old[b:] == new[b:],
-                 "outside-span-changed")
-        folder.mkdir()
-        for name in ("preview.wav", "edit.json"):
-            os.link(draft/name, folder/name)
-        result.update(previousHandoffSha256=trusted, revisedFrames=[start, end],
-                      cents=cents, changed=old != new)
-        if relative:
-            result["relative"] = True
+        _require(len(old) == len(new), "outside-span-changed")
+        cursor = 0
+        for start, end, _, _ in edits:
+            a, b = 44+2*start, 44+2*end
+            _require(old[cursor:a] == new[cursor:a], "outside-span-changed")
+            cursor = b
+        _require(old[cursor:] == new[cursor:], "outside-span-changed")
+        # Publish both files together, on the same volume as the destination.
+        if os.path.lexists(folder):
+            raise FileExistsError(folder)
+        draft.rename(folder)
+        result.update(previousHandoffSha256=trusted, edits=edits, changed=old != new)
         return result
 
 

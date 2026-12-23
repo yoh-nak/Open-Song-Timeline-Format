@@ -8,13 +8,79 @@ import sys
 import tempfile
 import unittest
 
-from pitch_revise_span import replace_span, revise
+from pitch_revise_span import ordered_edits, replace_span, revise, revise_many
 from pitch_handoff import EXAMPLES, encode, preview, reopen
 from pitch_session import _session, _sha
 from pitch_session_demo import _fixture, _metrics, _pitch, _read, _verify
 
 
 class Revision(unittest.TestCase):
+    def test_batch_guards(self):
+        first = [1600, 17600, -200, "replace"]
+        last = [24000, 30400, 100, "relative"]
+        for edits in ([], [first]*41, [first, first], [first, [17000, 18000, 0, "replace"]],
+                      [[False, 17600, 0, "relative"]], [[1, 2, 0, "unknown"]], [[1, 2, True, "replace"]]):
+            with self.assertRaises(ValueError):
+                ordered_edits(edits)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root/"source.wav"
+            packet, digest = self.prepare(source, root, _fixture(source))
+            for bad, reason in (([17600, 20800, 10, "replace"], "expected-one-voiced-span"),
+                                ([20800, 24000, 10, "relative"], "expected-one-voiced-span"),
+                                ([24000, 30400, 600, "relative"], "shift-out-of-range")):
+                with self.assertRaisesRegex(ValueError, reason):
+                    revise_many(source, packet, digest, [first, bad], root/"bad", args.node)
+                self.assertFalse((root/"bad").exists())
+            for label, edits in (("ab", [first, last]), ("ba", [last, first])):
+                result = revise_many(source, packet, digest, edits, root/label, args.node)
+                self.assertEqual(result["edits"], [first, last])
+                _verify(source, root/label/"preview.wav", result["receipt"], True)
+            for name in ("edit.json", "preview.wav"):
+                self.assertTrue((root/"ab"/name).read_bytes() == (root/"ba"/name).read_bytes())
+            with self.assertRaises(FileExistsError):
+                revise_many(source, packet, digest, [first, last], root/"prior", args.node)
+            self.assertEqual(_sha(packet.read_bytes()), digest)
+
+    def test_batch_vocals(self):
+        refs = json.loads((EXAMPLES/"pitch_listen.json").read_bytes())
+        errors = []
+        for ref in refs["results"]:
+            if ref["cents"] != 200:
+                continue
+            source = args.takes/ref["file"]
+            self.assertEqual(_sha(source.read_bytes()), ref["sourceSha256"])
+            a, b = ref["startFrame"], ref["startFrame"]+ref["frameCount"]
+            mid = (a+b)//2
+            regions = [[a, mid-220, "mono"], [mid-220, mid+220, "mono"], [mid+220, b, "mono"]]
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                packet, digest = self.prepare(source, root, regions)
+                edits = [[a, mid-220, -200, "replace"], [mid+220, b, 100, "relative"]]
+                batch = revise_many(source, packet, digest, edits, root/"batch", args.node)
+                target = root/"applied.wav"
+                result = reopen(source, root/"batch/edit.json", batch["handoffSha256"], args.node,
+                                target=target)
+                self.assertEqual(result, batch["receipt"])
+                self.assertEqual((result["latencyFrames"], result["tailFrames"]), (0, 0))
+                self.assertTrue(target.read_bytes() == (root/"batch/preview.wav").read_bytes())
+                _verify(source, target, result, False)
+                rate, dry = _read(source)
+                _, after = _read(target)
+                for start, end, cents, mode in edits:
+                    single = root/str(start)
+                    revise(source, packet, digest, start, end, cents, single, args.node,
+                           relative=mode == "relative")
+                    _, isolated = _read(single/"preview.wav")
+                    self.assertTrue(after[start:end] == isolated[start:end])
+                    i = (start+end-2208)//2
+                    ratio = _pitch(after, i, 2208, rate)/_pitch(dry, i, 2208, rate)
+                    expected = -200 if start == a else 200
+                    errors.append(abs(1200*math.log2(ratio)-expected))
+            print("batch", ref["file"], errors[-2:], flush=True)
+        self.assertEqual(len(errors), 8)
+        print("batch mean/max absolute cents", sum(errors)/len(errors), max(errors), flush=True)
+
     def test_guards(self):
         points = [[0, 0], [100, 50]]
         self.assertEqual(replace_span(points, 21, 80, -300),
