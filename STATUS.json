@@ -1685,6 +1685,19 @@
     "limits": "Fixed register and triad tones, no listening assessment, live AI, DAW, full SDK suite or new distribution. Local WAV illustrations are separate from the SDK.",
     "next": "Run python examples/sdk/scoped-generation/test_patterns.py with PYTHONPATH=sdk/python/src and test variable gates and rests across motif returns."
   },
+  "savedEffectDiscovery": {
+    "branch": "develop",
+    "verifiedCommit": "05752287c6a4bd65a4dd5badd6c1c3bb1df53d38",
+    "scope": "Tools revision 1 reference host. examples/sdk/tools-editing/discovered_effects.py and check_discovered_effects.py. No SDK ABI or package change.",
+    "verified": "Windows x64 native VST3 and CLAP mixed project, both missing directions. Probe failure, ambiguity, load failure, identity change, stale revision, sibling Undo, reauthorization, restart and stereo PCM. 74 regression and 6 catalog tests passed. Four-language generation check passed. Earlier explicit worker replacement and missing-effect checks passed on macOS 15 and Windows on f430c0d2ea7d6d1bbdc9f3168e5c50af57863399.",
+    "limits": "Authorized worker factories only, no system scan, arbitrary plug-in or external DAW evidence. macOS rediscovery pending.",
+    "checks": [
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51041607490/job/157590904846",
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51228991942",
+      "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51228991750"
+    ],
+    "next": "Verify mixed discovery on macOS and test interrupted worker startup. Reproduce via examples/sdk/tools-editing/README.md#effect-discovery."
+  },
   "unavailableEffectRecovery": {
     "branch": "develop",
     "verifiedCommit": "f430c0d2ea7d6d1bbdc9f3168e5c50af57863399",
