@@ -9,7 +9,8 @@ from ostf_sdk.core import read_core_note_window
 
 
 def page(rest_first=False, damage=None, shift=0, scale=1, *, down=False, dy=0,
-         gap=10, repeat=False, boundary=False, overlay_only=False, spacing=22):
+         gap=10, repeat=False, boundary=False, overlay_only=False, spacing=22,
+         first_dx=0, head_steps=1):
     buf = BytesIO()
     c = Canvas(buf,pagesize=(640,160),invariant=1)
     c.setFillGray(1)
@@ -19,16 +20,18 @@ def page(rest_first=False, damage=None, shift=0, scale=1, *, down=False, dy=0,
     for y in range(60,101,10):
         c.line(172,y,242,y)
     second = 192+spacing if boundary else 224
-    x,r = (second,192) if rest_first else (192,second)
+    first = 192+first_dx
+    x,r = (second,first) if rest_first else (first,second)
     c.saveState()
     if down:
         c.translate(0,160)
         c.scale(1,-1)
-    c.ellipse(x-6,61,x+6,69,fill=1,stroke=0)
+    y = 60+5*head_steps
+    c.ellipse(x-6,y-4,x+6,y+4,fill=1,stroke=0)
     c.setLineWidth(1.5)
     stem = x-5.5 if down else x+5.5
     if damage != "stem":
-        c.line(stem,65,stem,94)
+        c.line(stem,y,stem,94)
     if damage!="flag":
         c.setLineWidth(2.6)
         c.bezier(stem,94,stem+2.5*scale,92,stem+10.5*scale,89,stem+6.5*scale,81)

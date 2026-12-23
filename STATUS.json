@@ -158,6 +158,40 @@
     "limits": "Four recordings from the previous audit. No automatic veto, F0 claim, DAW test or release.",
     "next": "Test synthetic amplitude and frequency changes independently. Reproduce with python onset_string_ranks.py MUSICNET_DIR audit.json ranks.json"
   },
+  "scoreFinalPitch": {
+    "branch": "develop",
+    "base": "c97e47834",
+    "engine": "staff-grid 0.18",
+    "profile": "ostf.score-recognition/0.5",
+    "source": [
+      "examples/sdk/score-recognition/mixed.py",
+      "sdk/score-recognition/review.py",
+      "sdk/score-recognition/bridge.py",
+      "examples/sdk/score-recognition/check_mixed.py",
+      "examples/sdk/score-recognition/check_conflicts.py",
+      "examples/sdk/score-recognition/check_adjacent.py",
+      "examples/sdk/score-recognition/check_barline.py",
+      "examples/sdk/score-recognition/staff.py",
+      "examples/sdk/score-recognition/check_final_pitch.py"
+    ],
+    "checks": [
+      "python -B examples/sdk/score-recognition/check_final_pitch.py",
+      "python -B examples/sdk/score-recognition/check_barline.py",
+      "python -B examples/sdk/score-recognition/check_adjacent.py",
+      "python -B examples/sdk/score-recognition/check_conflicts.py",
+      "python -B examples/sdk/score-recognition/check_mixed.py",
+      "python -B examples/sdk/score-recognition/check_long_rests.py",
+      "python -B examples/sdk/score-recognition/check_rest.py",
+      "python -B examples/sdk/score-recognition/check_review.py",
+      "python -B examples/sdk/score-recognition/check_onset.py",
+      "python -B examples/sdk/score-recognition/check_rhythm.py",
+      "python -B examples/sdk/score-recognition/check_downward.py",
+      "python -B examples/sdk/score-recognition/check_spacing.py"
+    ],
+    "result": "Windows CLI, 24 clean and 72 corrected inputs matched at G4, A4, C5 and D5 with the first symbol displaced by \u00b10.4 staff spaces. Recognition 0.5 unchanged.",
+    "limits": "CC0 two-bar study and simulated scans. No physical scanner, voice separation, DAW or release.",
+    "next": "Check accidental signs on displaced final beats."
+  },
   "scoreFinalBeatSpacing": {
     "branch": "develop",
     "base": "8f8a2c94c",

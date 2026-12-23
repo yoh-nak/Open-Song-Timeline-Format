@@ -254,6 +254,23 @@ Run [the test](check_barline.py) with `python -B check_barline.py` and regenerat
 
 Arbitrary spacing, polyphonic separation, physical scanners and DAWs remain unverified.
 
+##### Final beat pitch and position
+
+Run [the CC0 pitch test](check_final_pitch.py) with `python -B check_final_pitch.py` on Windows. Staff-grid 0.18 uses the same barline and review boxes illustrated above. The first symbol moves left or right by 0.4 staff spaces while the second stays fixed. The test compares Core bytes within each pitch across electronic PDF, simulated scan PDF and PNG.
+
+| Final beat | Attack at PPQ 480 | Next beat | Clean | Blocked then corrected |
+| --- | ---: | --- | ---: | ---: |
+| G4 or A4, rest | 1440 | F4 at 1920 | 12 | 36 |
+| Rest, C5 or D5 | 1680 | E5 at 2160 | 12 | 36 |
+
+**日本語**　拍の先頭が左右にずれても、小節線を基準に後半の記号を探します。符頭や符尾を休符の点と取り違えないよう、点の上下の余白も調べます。符幹・符尾の欠損と休符の重なりは保留し、訂正後に音高と240 tickの長さを確認しました。
+
+**English** · The reader checks for space above and below a rest dot to separate it from a flag or notehead. Missing stems, missing flags and stacked rests blocked output until correction. All notes lasted 240 ticks. These results cover only the stated two-bar study and simulated scans.
+
+**Español** · La barra de compás sirve de referencia aunque se desplace el primer símbolo. Se comprueba el espacio alrededor del punto del silencio. Las plicas o corchetes ausentes y los silencios superpuestos requieren revisión.
+
+**简体中文** · 首个符号左右偏移时，仍以小节线定位后一个符号。检查休止符圆点上下的留白，避免将符头或符尾误判为圆点。缺少符干、符尾或休止符重叠时须复核。
+
 #### Mixed eighth conflicts
 
 [Adjacent-beat test](check_adjacent.py) · Run `python -B check_adjacent.py` with staff-grid 0.15 on the same CC0 study. The figure below illustrates one conflict. With two adjacent conflicts the voice box spans both beats.
