@@ -17,16 +17,16 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 
 | Current support | Usage and evidence |
 |---|---|
-| Experimental · Python CLI. 1–8 aligned parts, up to two voices each. Verified two verses, syllabic text, language tags and tied attacks. An off-beat note can become two or three tied notes within one measure. No lyric extensions or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) |
+| Experimental · Python CLI. 1–8 aligned parts, 1–2 voices each. Two verses, syllables, languages and tied attacks. Dotted and double-dotted notes can split into ties. No lyric extensions or repeats. Windows x64 · Python 3.12.14 · MusicXML 4.0 XSD | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) |
 
 <a id="piano-staff"></a>
 ## Piano staff and beam editing
 
-Move notes and graces or split and rejoin a beam before one chord. Preserve other cuts and playback.
+Move notes and graces, split or rejoin beams and preview changes to beam groups and hooks.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python example. TypeScript verified cross-staff beams, ties, grace anchors and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) |
+| Python CLI. TypeScript verified cross-staff 6/8 hooks, ties, graces and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) |
 
 <a id="recognition"></a>
 ## Score recognition

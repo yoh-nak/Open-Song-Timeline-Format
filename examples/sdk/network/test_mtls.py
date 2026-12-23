@@ -35,7 +35,8 @@ class MutualTLS(unittest.TestCase):
         with running(self.path, self.base, self.edits, tls=self.server) as (_, port, grants):
             def handshake(context, hostname="127.0.0.1"):
                 with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
-                    with context.wrap_socket(sock, server_hostname=hostname) as tls:
+                    # Expose an abrupt TLS EOF as SSLEOFError instead of silently returning b"".
+                    with context.wrap_socket(sock, server_hostname=hostname, suppress_ragged_eofs=False) as tls:
                         self.assertEqual(tls.version(), "TLSv1.3")
                         # TLS 1.3 may deliver the client-certificate alert on first read.
                         tls.sendall(b"GET / HTTP/1.0\r\n\r\n")
@@ -49,8 +50,9 @@ class MutualTLS(unittest.TestCase):
                 handshake(client_context(dict(self.files["alice"], ca=other["alice"]["ca"])))
             no_cert = ssl.create_default_context(cafile=self.server["ca"])
             foreign = client_context(dict(other["alice"], ca=self.server["ca"]))
-            for ctx in (no_cert, foreign, client_context(self.files["server"])):
-                with self.assertRaises((ssl.SSLError, ConnectionResetError)):
+            for name, ctx in (("missing", no_cert), ("foreign", foreign),
+                              ("wrong role", client_context(self.files["server"]))):
+                with self.subTest(client=name), self.assertRaises((ssl.SSLError, ConnectionResetError)):
                     handshake(ctx)
             self.assertEqual(request(port, self.route, grants["alice"], tls=self.files["alice"])[1]["outcome"],
                              "unknown")

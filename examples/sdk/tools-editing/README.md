@@ -180,6 +180,51 @@ The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OST
 
 The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.
 
+<a id="effect-discovery"></a>
+### Find saved effects in the host inventory
+
+A host can open a mixed VST3/CLAP project while an effect is missing and
+retry after installation. Pass only trusted, host-authorized factories. Each
+factory takes no arguments and returns a context manager for a fresh worker.
+The host probes each candidate once and checks format and product ID again
+when loading each slot. No path from the project is executed.
+
+```python
+inventory = EffectInventory(authorized_factories)
+with open_discovered_session(store, bindings, inventory, views, allow_instance, allow_parameter) as host:
+    print(inventory.failures, host.unresolved)
+    if "lead" in host.unresolved:
+        revision = host.sync.project_revision
+        updated = EffectInventory(rescan_authorized_factories())
+        result = host.recover("lead", updated, expected_revision=revision)
+        if result == "recovered":
+            print(host.session.list_instances())
+```
+
+| Observation | Result |
+| --- | --- |
+| Probe failed | Factory label and exception type in `inventory.failures` |
+| Zero or multiple exact matches | `not-found` or `ambiguous` |
+| Worker cannot start or reports a different identity | `load-failed` or `identity-changed` |
+| One verified match, current revision | `recovered` with a new session and Project Sync |
+
+Unresolved slots follow [missing effect handling](#missing-effects). A stale
+revision raises RuntimeError. Saved state errors propagate. On success renew
+all access grants. On context exit all owned workers and subscriptions close.
+The host supplies discovery candidates and decides which code is trusted.
+This example does not enumerate system directories or certify third-party DAWs.
+
+- 日本語　許可済みの候補を調べ、形式と製品IDが一意に一致する機器だけを復旧します。重複や読み込み時の製品変更は報告し、未接続のまま保持します。復旧後は接続を再許可します。
+- Español　Solo se recupera una coincidencia única de formato e identificador entre los candidatos autorizados. Los duplicados o cambios de identidad quedan sin conectar. Renueve los permisos tras recuperar el efecto.
+- 简体中文　仅在已授权候选中格式和产品标识唯一匹配时恢复。遇到重复项或加载时标识变化则保持离线。恢复后须重新授权。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_discovered_effects.py "$VST3_PROBE" "$VST3_MODULE" "$CLAP_PROBE" "$CLAP_MODULE"
+```
+
+[macOS 15 verification of explicit replacement and missing effects](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51041607490/job/157590904846)
+
 <a id="missing-effects"></a>
 ### Open OSTFP with unavailable effects
 
@@ -202,7 +247,7 @@ session, sync = session.replace_saved_instance(
     "lead", None, loaded_worker, expected_revision=sync.project_revision)
 ```
 
-| Windows reference run | Available controls | Saved revision |
+| Windows and macOS reference run | Available controls | Saved revision |
 | --- | --- | --- |
 | Lead missing, edit backing, undo and edit again | Backing | 1 → 4 |
 | Reopen without either worker | None | 4 |

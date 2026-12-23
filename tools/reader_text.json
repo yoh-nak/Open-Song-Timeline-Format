@@ -1,4 +1,16 @@
 {
+  "基音の強さと雑音レベルを独立に変え、オクターブ誤推定が起きる範囲を測定する。": {
+    "en": "Measure octave errors as fundamental strength and noise level vary independently.",
+    "ja": "基音の強さと雑音レベルを独立に変え、オクターブ誤推定が起きる範囲を測定する。",
+    "es": "Medir errores de octava variando de forma independiente la intensidad de la fundamental y el ruido.",
+    "zh": "独立改变基音强度和噪声电平，测量八度误差。"
+  },
+  "In the offline onset-tone-controls/1 example, checking twice the period raised synthetic pitch shifts within 25 cents from 62 to 75 of 75. A separate weak fundamental still produced an octave error.": {
+    "en": "In the offline onset-tone-controls/1 example, checking twice the period raised synthetic pitch shifts within 25 cents from 62 to 75 of 75. A separate weak fundamental still produced an octave error.",
+    "ja": "オフライン例 onset-tone-controls/1 の合成音75件で倍の周期を照合すると、音高変化の誤差が25セント以内の例は62件から75件に増えた。別の微弱な基音ではオクターブ誤推定が残った。",
+    "es": "En el ejemplo sin conexión onset-tone-controls/1, verificar el doble del periodo elevó de 62 a 75 los casos dentro de 25 cents entre 75 pruebas sintéticas. Otra fundamental débil produjo un error de octava.",
+    "zh": "离线示例 onset-tone-controls/1 在75个合成音中复核两倍周期后，音高变化误差在25音分以内的从62个增至75个。另测极弱基音时仍有八度误差。"
+  },
   "音高と音量を独立に変えた合成音で、ピークの順位逆転と音高変化を区別できる範囲を検証する。": {
     "en": "Test peak rank reversals with synthetic tones that vary level independently of pitch.",
     "ja": "音高と音量を独立に変えた合成音で、ピークの順位逆転と音高変化を区別できる範囲を検証する。",

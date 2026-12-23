@@ -65,6 +65,30 @@ void ostf_synth_reset(ostf_synth *s) {
 }
 
 #ifdef OSTF_SYNTH_CLAP
+/* Private CLAP setup, with slots 0..3 installed in program order. */
+void ostf_synth_clap_setup(ostf_synth *s, const uint8_t *data) {
+    ostf_synth_reset(s);
+    for (unsigned c=0;c<16;c++,data+=6) {
+        part *p=&s->parts[c];
+        p->slot=data[0];
+        p->volume=data[1];
+        p->pan=data[2];
+        p->expression=data[3];
+        p->brightness.value=p->brightness.target=data[4]-64.f;
+        p->release.value=p->release.target=data[5]-64.f;
+    }
+}
+void ostf_synth_clap_read(const ostf_synth *s, uint8_t *data) {
+    for (unsigned c=0;c<16;c++,data+=6) {
+        const part *p=&s->parts[c];
+        data[0]=(uint8_t)p->slot;
+        data[1]=(uint8_t)p->volume;
+        data[2]=(uint8_t)p->pan;
+        data[3]=(uint8_t)p->expression;
+        data[4]=(uint8_t)(64.f+p->brightness.target);
+        data[5]=(uint8_t)(64.f+p->release.target);
+    }
+}
 ostf_synth *ostf_synth_create_clap(double rate, uint32_t voices) {
 #else
 ostf_synth *ostf_synth_create(uint32_t rate, uint32_t voices) {

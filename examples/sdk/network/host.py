@@ -5,6 +5,7 @@ from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler
 import json
 import os
+import re
 import secrets
 import sqlite3
 import sys
@@ -60,7 +61,7 @@ def open_review(db, base, approvals):
     return staging, process
 
 
-def serve(path, interrupt):
+def serve(path, interrupt, *, delivery_hook=None):
     # Trusted launch channel supplies only S0 and approved identities, never S1.
     config = json.loads(sys.stdin.readline())
     base = b64decode(config["base"], validate=True)
@@ -89,6 +90,10 @@ def serve(path, interrupt):
                           if headers == ["Bearer " + token]), None)
             if not actor or not self.server.allows(self.connection, actor):
                 return self.send_error(403)
+            tags = self.headers.get_all("X-Review-Request", [])
+            if tags and (len(tags) != 1 or not re.fullmatch("[a-f0-9]{32}", tags[0])):
+                return self.send_error(400)
+            tag = tags[0] if tags else None
             grant = approvals[actor]
             route = f"/review/project-efficient/{actor}/{grant['tx']}/{grant['digest']}"
             if self.path != route and not self.path.startswith(route + "/"):
@@ -106,6 +111,8 @@ def serve(path, interrupt):
             data = self.rfile.read(int(lengths[0]))
             if len(data) != int(lengths[0]):
                 return self.send_error(400)
+            if delivery_hook and not delivery_hook("receive", self.command, action, tag):
+                return
             try:
                 if action == "/offer" and apply:
                     stage = staging.offer(actor, data)
@@ -126,10 +133,17 @@ def serve(path, interrupt):
                 return self.send_error(507 if getattr(exc, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL else 503)
             except (SdkError, ValueError, RecursionError):
                 return self.send_error(409)
+            if delivery_hook:
+                reply = delivery_hook("reply", self.command, action, (tag, response))
+                if reply is None:
+                    return
+                tag, response = reply
             body = json.dumps(response).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")
+            if tag:
+                self.send_header("X-Review-Request", tag)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)

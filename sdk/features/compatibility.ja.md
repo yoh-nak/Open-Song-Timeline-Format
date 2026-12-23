@@ -39,9 +39,14 @@
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | スコア・素材 | OSTFP | 保存にはSDKを使用。Cの事前確認は可否を報告します。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | コード進行、メロディー、セクション。Coreから縮小するときは省略を確認。 |
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core内のイベント / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | ¹ 歌声のPython実行例。各声部は単音。発音・離鍵ベロシティを個別に保持。テンポ・拍子変更とランニングステータスを双方向に変換。 チャンネル共有は明示指定が必要です。別声部で同じ音高が重なる場合や終了と開始が同じTickの場合は共有書出を拒否します。 発音・声質は対象外。 MIDI単体では各声部1クリップです。対応する書き出しレポートがあれば、重ならないクリップを復元できます。 [状況](singing.ja.md#midi) |
-| [SVP / VSQX / VPR / USTX](../../examples/sdk/note-exchange.md#guide.ja) | 音符・歌詞 | 音符・歌詞 | Core | Core | 実験段階 · PythonとLibreSVIPで3声24音の音高・発音区間・歌詞を往復。調声・実機動作は未検証です。 |
-| [DAWproject](../../examples/sdk/note-exchange.md#guide.ja) | 音符・ベロシティ | 音符・ベロシティ | Core | Core | 実験段階 · Pythonで固定4/4・各トラック1クリップの24音とベロシティを往復。両XMLのXSD適合を確認。音声・プラグインは対象外です。 |
-| [MusicXML 4.0](notation.ja.md#xml-status) | .musicxml | .musicxml | Core / OSTFP※ | Core → MusicXML | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · 実験段階 · 小節がそろった1〜8パート。楽譜の歌詞、または1音1単位の歌唱用テキストに対応。発音記号は対象外です。 ※ OSTFPは反復の取込のみ。 |
+| [SVP · Synthesizer V](conversion.ja.md#svp) | 音符・歌詞 | 音符・歌詞 | → Core | Core → SVP | 実験段階・LibreSVIP経由。各トラック単音、1音に歌詞1単位。調声・歌手は保証外。 |
+| [VSQ / UST · 旧形式](../../examples/sdk/note-exchange.md#guide.ja) | × | × | × | × | 旧VSQとUSTはこの変換例の対象外です。VSQX・USTXとは別の形式です。 |
+| [VSQX · VOCALOID](conversion.ja.md#vsqx) | 音符・歌詞 | 音符・歌詞 | → Core | Core → VSQX | 実験段階・LibreSVIP経由。各トラック単音、1音に歌詞1単位。調声・歌手は保証外。 出力言語を指定。 |
+| [VPR · VOCALOID](conversion.ja.md#vpr) | 音符・歌詞 | 音符・歌詞 | → Core | Core → VPR | 実験段階・LibreSVIP経由。各トラック単音、1音に歌詞1単位。調声・歌手は保証外。 空のトラック名は再生成。 |
+| [USTX · OpenUtau](conversion.ja.md#ustx) | 音符・歌詞 | 音符・歌詞 | → Core | Core → USTX | 実験段階・LibreSVIP経由。各トラック単音、1音に歌詞1単位。調声・歌手は保証外。 |
+| [DAWproject 1.0](conversion.ja.md#dawproject) | 音符・ベロシティ | 音符・ベロシティ | → Core | Core → DAWproject | 実験段階のPython CLI。固定4/4・一定テンポ・トラックごとに全長1クリップ、チャンネル0。24音の往復と両XMLのXSD適合を確認。歌詞、音声、経路、機器、自動制御は移しません。 |
+| [MusicXML 4.0 · 部分取込](conversion.ja.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | 安定保証・非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
+| [MusicXML 4.0 · Python CLI](conversion.ja.md#musicxml-io) | .musicxml | .musicxml | → Core | Core → MusicXML | 書出は限定対応。相互変換は実験段階で、小節のそろった1～8パートと複数番の歌詞に対応。反復、発音指定、圧縮MXLは扱いません。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | オフライン処理例。レートとチャンネル数は処理ごとに確認。 |
 
 <a id="hosts"></a>
@@ -68,6 +73,8 @@
 
 | 経路 | 実行主体 | 外部の必要条件 | モデル |
 |---|---|---|---|
+| [ipa-formants/1](singing.ja.md#voice-binding) | Node.js + CPython | ホストで歌手と声フォントのID・版、フォントのハッシュを指定。合成にはCPythonが必要です。 | 合成用フォルマントデータ |
+| [ipa-voice-transfer/1](singing.ja.md#voice-archive) | Node.js + TypeScript SDK | パッケージと配役を照合。storedはPythonなしで保存WAVを再生。autoは声部ごとに切替、freshは再合成必須。 | 再合成時のみ声フォントが必要 |
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | 内蔵合成の実行例 | 不要 |
 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) | Node.js / C++17 / CPython 3.12 | 合成にはCPythonが必要です。確認済みの配役はC++17だけで再生できます。 | エンジン次第 |
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立したCPUライブラリ。音高指定時は区間と周波数が必要です。 [状況](analysis.ja.md#attacks) | 不要 |
@@ -82,10 +89,10 @@
 | 対象 | 単体 | C ABI | 外部アプリ・参照ホスト | Studio |
 |---|---|---|---|---|
 | [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [SDK接続](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) |
-| MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 外部楽譜ソフトの書出結果とMIDI再生順を照合 | [独自・開発版でSDK接続](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) |
+| [MusicXML](conversion.ja.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 外部楽譜ソフトの書出結果とMIDI再生順を照合 | [独自・開発版でSDK接続](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) |
 | Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | — |
 | Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [開発版でオフライン接続](../../docs/STUDIO_INTEGRATION.ja.md#dsp) |
 | Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [状況](pitch.ja.md#pitch) | [Studio独自](../../docs/STUDIO_INTEGRATION.ja.md#pitch) |
 | HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[状況](analysis.ja.md#separation) | [未確認](../../docs/STUDIO_INTEGRATION.ja.md#separation) |
-| 歌声 | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [Studio独自](../../docs/STUDIO_INTEGRATION.ja.md#singing) |
+| 歌声 | [Python](../../examples/sdk/singing/README.md) | — | [Node → C#](singing.ja.md#stem-session) · [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [Studio独自](../../docs/STUDIO_INTEGRATION.ja.md#singing) |
 | OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [VST3接続](../../docs/STUDIO_INTEGRATION.ja.md#tools) |

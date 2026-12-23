@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[プロジェクトの分割転送](#exchange-ranges) · [編集案の作成と競合判定](#exchange-review) · [切断後の編集結果の照会](#network-recovery) · [相互TLSによる編集再開](#network-mtls) · [Distributed Session 0.7の履歴復旧](#session-history) · [Distributed Session 0.8の読込](#session-read)
+[プロジェクトの分割転送](#exchange-ranges) · [編集案の作成と競合判定](#exchange-review) · [切断後の編集結果の照会](#network-recovery) · [相互TLSによる編集再開](#network-mtls) · [HTTPS転送の自動復旧](#network-delivery) · [Distributed Session 0.7の履歴復旧](#session-history) · [Distributed Session 0.8の読込](#session-read)
 
 機械支援で作成した資料です。
 
@@ -45,6 +45,15 @@
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | WindowsのループバックHTTPSでTLS 1.3を使用。証明書を更新し、PythonからNode.jsへ200ミリ秒のWAV転送を引き継ぎ、確定結果を復旧。再起動後は旧証明書と旧許可を拒否。 | [HTTPS](../../examples/sdk/network/README.md#mtls) · [TLS 1.3](../../examples/sdk/network/test_mtls.py) |
+
+<a id="network-delivery"></a>
+## HTTPS転送の自動復旧
+
+応答が途切れたときに、保存済みの区間と編集結果を確認してから再送します。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Windowsのループバック相互TLSでPythonを検証。遅延・欠落・古い応答がある200ミリ秒のWAVは1区間のみ再送。60秒のWAVは全46区間を各1回送信し、改訂は1回。端末間は未検証。 | [HTTPS](../../examples/sdk/network/README.md#delivery) · [Python](../../examples/sdk/network/delivery.py) · [Test](../../examples/sdk/network/test_delivery.py) |
 
 <a id="session-history"></a>
 ## Distributed Session 0.7の履歴復旧

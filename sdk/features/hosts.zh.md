@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 和 TypeScript/JS 的能力协商属于稳定范围。已在 Windows 和 Ubuntu 验证 Python wheel。发现、传输、执行及撤销仍为实验功能。 Windows 参考宿主已验证 VST3/CLAP 替换、权限撤销、效果器缺失时编辑其他设备及恢复保存的状态。 | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) · [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) · [恢复](../../examples/sdk/tools-editing/README.md#missing-effects) |
+| Python 和 TypeScript/JS 的能力协商属于稳定范围。已在 Windows 和 Ubuntu 验证 Python wheel。发现、传输、执行及撤销仍为实验功能。 Windows 和 macOS 参考宿主已验证 VST3/CLAP 替换、权限撤销和缺失设备恢复。Windows 还验证了重新检测已授权的模块。 | [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) · [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) · [恢复](../../examples/sdk/tools-editing/README.md#missing-effects) · [重新检测](../../examples/sdk/tools-editing/README.md#effect-discovery) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

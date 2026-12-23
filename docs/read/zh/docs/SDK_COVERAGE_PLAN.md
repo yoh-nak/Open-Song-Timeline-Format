@@ -3,7 +3,7 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/SDK_COVERAGE_PLAN.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/SDK_COVERAGE_PLAN.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/SDK_COVERAGE_PLAN.md) [![简体中文](../../../images/nav/lang-zh.svg)](SDK_COVERAGE_PLAN.md)
 
-[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · 实验阶段 · Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。已验证小节内单音拆分为两个或三个以延音线相连的音符。不含歌词延长线及反复。
+[MusicXML ↔ OSTF](../../../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · 实验阶段 · Python CLI 支持 1 至 8 个乐部，每个最多两个声部。已验证两段歌词、音节、语言标签及延音线首音。已验证小节内单音（含附点和复附点）拆分为两个或三个以延音线相连的音符。不含歌词延长线及反复。
 
 [OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.zh) · 与 SVP、VSQX、VPR、USTX 和 DAWproject 的实验性双向转换。Python 示例已往返验证 3 轨 24 个音符，未在实际编辑器中验证。
 
@@ -26,6 +26,8 @@
 [separation-host/8](../../../../examples/sdk/separation-host/README.md#controls) · Windows x64 rc.4, Python 3.12.14. 移动和重新打开后恢复增益与静音。静音和解除静音的 WAV 均匹配 70,120 帧。旧版不支持 /2。
 
 [separation-host/9](../../../../examples/sdk/separation-host/README.md#history) · Windows x64 rc.4, Python 3.12.14. 一次编辑三路输出。撤销和重做各匹配70,116帧。无效编辑保留重做记录。内存保存128步。
+
+[separation-host/10](../../../../examples/sdk/separation-host/README.md#cancel) · Windows x64 rc.4, Python 3.12.14. 60秒分88块导出。开始、中途或最后通知时取消均无残留 WAV。API 和 CLI 重试的70,116帧一致。
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
@@ -1106,6 +1108,8 @@ audio-analysis 示例以相同的每段新增数量比较四种弦乐弱峰筛�
 audio-analysis 示例以三种与已有弦乐起音的最小间隔比较相同数量的弱峰。
 
 audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和固定添加五个候选。
+
+离线示例 onset-tone-controls/1 在75个合成音中复核两倍周期后，音高变化误差在25音分以内的从62个增至75个。另测极弱基音时仍有八度误差。
 
 离线示例 onset-string-ranks/1 比较了154对窗口中的130对。变化超过50音分的7对中，3对在同一录音中排名反转，4对位于相同或相邻频格。
 

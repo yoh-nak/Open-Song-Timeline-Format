@@ -12,6 +12,7 @@ LANGS = ("en", "ja", "es", "zh")
 INDEX = BASE / "README.md"
 REFERENCE = BASE / "compatibility.md"
 TOPICS = {
+    "conversion": ("File conversion", "ファイル変換", "Conversión de archivos", "文件转换"),
     "score": ("Scores and arrangements", "スコア・編曲", "Partituras y arreglos", "乐曲与编曲"),
     "notation": ("Notation and repeats", "楽譜・反復", "Notación y repeticiones", "乐谱与反复"),
     "effects": ("Instruments and effects", "音源・エフェクト", "Instrumentos y efectos", "音源与效果"),
@@ -23,14 +24,15 @@ TOPICS = {
 }
 # The register makes new operations explicit. A new test or release keeps the same ID.
 REGISTER = {
+    "conversion": "svp vsqx vpr ustx dawproject musicxml-import musicxml-io",
     "score": "core-status arrangement",
     "notation": "xml-status piano-staff recognition delete stretch transpose quantize strength swing-quantize visits playhead rest-playhead reveal-playhead split-playhead",
     "effects": "dsp-status keys delay feedback both seek duck",
-    "singing": "ipa singing hybrid audition-duet midi",
+    "singing": "singing voice-binding voice-archive refresh-host stem-session hybrid audition-duet ipa midi",
     "pitch": "pitch audition offsets smoothing audio-editing",
     "analysis": "analysis attacks separation separation-host separation-blocks",
     "hosts": "tools-status mac-playback",
-    "network": "exchange-ranges exchange-review network-recovery network-mtls session-history session-read",
+    "network": "exchange-ranges exchange-review network-recovery network-mtls network-delivery session-history session-read",
 }
 FIELDS = ("name", "purpose", "status", "links")
 LINK = re.compile(r"\[([^\[\]\n]+)\]\(([^()\s]+)\)")
@@ -127,6 +129,20 @@ def render(records, lang):
         index.append(f'| [{names[i]}]({filename(source)}) | {" · ".join(links)} |')
         page += [f"[← {home}]({filename(INDEX)}) · {maturity} · [{ref}]({filename(REFERENCE)})", "",
                  " · ".join(local), "", note, ""]
+        if topic == "conversion":
+            page += [label(
+                "Keep the original. The Python examples report known losses on reopen. Install LibreSVIP for the four vocal formats. A successful conversion does not verify playback in the destination editor.",
+                "原本を残し、再読込の結果と既知の欠落を確認してください。歌声4形式の変換には別途LibreSVIPが必要です。変換先の製品での再生は未検証です。",
+                "Conserva el original y revisa las pérdidas al volver a abrirlo. Los cuatro formatos vocales requieren LibreSVIP. No se verificó la reproducción en el editor de destino.",
+                "请保留原件，重读后检查已知损失。四种歌声格式需另装 LibreSVIP。目标软件的播放尚未验证。"),
+                f"[MIDI]({filename(BASE / 'singing.md')}#midi) · [OSTF Lite / WAV]({filename(REFERENCE)}#formats)", ""]
+        elif topic == "singing":
+            page += [label(
+                "The score supplies notes and pronunciation. The host chooses the singer, voice font and engine per voice. The examples below cover offline rendering and stored playback.",
+                "スコアに音符と発音を記録し、ホスト側で声部ごとに歌手・声フォント・音源を選びます。以下はオフライン合成と保存音声再生の参照例です。",
+                "La partitura aporta notas y pronunciación. El anfitrión elige cantante, fuente y motor por voz. Los ejemplos cubren síntesis sin conexión y audio guardado.",
+                "乐谱记录音符与发音，宿主按声部选择歌手、声库和引擎。以下为离线合成及已存音频回放示例。"),
+                f"[SVP / VSQX / VPR / USTX]({filename(BASE / 'conversion.md')})", ""]
         for key in keys:
             row = records[key][lang]
             page += [anchor(key), '## ' + row["name"], "", row["purpose"], "",
@@ -148,6 +164,7 @@ def render(records, lang):
 
 MATURITY_PAGE = BASE / "maturity.md"
 AREAS = {
+    "conversion": ("File conversion", "ファイル変換", "Conversión de archivos", "文件转换"),
     "files": ("Scores and projects", "スコア・プロジェクト", "Partituras y proyectos", "乐谱与工程"),
     "notation": ("Notation and editing", "記譜・楽譜編集", "Notación y edición", "记谱与编辑"),
     "arrangement": ("Arrangement", "編曲・生成", "Arreglos y generación", "编曲与生成"),

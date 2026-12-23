@@ -39,9 +39,14 @@
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | 乐曲与素材 | OSTFP | 使用 SDK 保存。C 预检仅报告可用性。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | 和弦、旋律与段落。从 Core 缩减时核对省略项。 |
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core 事件 / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | ¹ Python 歌声示例。每声部单音，分别保留起音和离键力度，双向支持速度、拍号变化及运行状态（running status）。 共享通道需显式启用。不同声部的同音高音符若重叠或首尾处于同一 Tick，则拒绝共享导出。 不含发音及音色。 单独使用 MIDI 时每声部一个片段。配合导出报告可恢复互不重叠的片段。 [状态](singing.zh.md#midi) |
-| [SVP / VSQX / VPR / USTX](../../examples/sdk/note-exchange.md#guide.zh) | 音符与歌词 | 音符与歌词 | Core | Core | 实验阶段 · Python 经 LibreSVIP 往返验证 3 声部、24 个音符及歌词。未验证调声或宿主。 |
-| [DAWproject](../../examples/sdk/note-exchange.md#guide.zh) | 音符与力度 | 音符与力度 | Core | Core | 实验阶段 · Python，固定 4/4，每轨一个片段，往返核对 24 个音符和力度。两份 XML 通过 XSD。不含音频和插件。 |
-| [MusicXML 4.0](notation.zh.md#xml-status) | .musicxml | .musicxml | Core / OSTFP※ | Core → MusicXML | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · 实验阶段 · 1 至 8 个对齐的乐部。支持谱面歌词或每音一个文本单元。不含音素。 ※ OSTFP 仅导入反复。 |
+| [SVP · Synthesizer V](conversion.zh.md#svp) | 音符与歌词 | 音符与歌词 | → Core | Core → SVP | 实验阶段，经 LibreSVIP 转换。每轨单音，每音符一个歌词单位。不保证调声与歌手。 |
+| [VSQ / UST · 旧格式](../../examples/sdk/note-exchange.md#guide.zh) | × | × | × | × | 此示例不覆盖旧版 VSQ 与 UST。它们不同于 VSQX 与 USTX。 |
+| [VSQX · VOCALOID](conversion.zh.md#vsqx) | 音符与歌词 | 音符与歌词 | → Core | Core → VSQX | 实验阶段，经 LibreSVIP 转换。每轨单音，每音符一个歌词单位。不保证调声与歌手。 需指定输出语言。 |
+| [VPR · VOCALOID](conversion.zh.md#vpr) | 音符与歌词 | 音符与歌词 | → Core | Core → VPR | 实验阶段，经 LibreSVIP 转换。每轨单音，每音符一个歌词单位。不保证调声与歌手。 空轨道名会重新生成。 |
+| [USTX · OpenUtau](conversion.zh.md#ustx) | 音符与歌词 | 音符与歌词 | → Core | Core → USTX | 实验阶段，经 LibreSVIP 转换。每轨单音，每音符一个歌词单位。不保证调声与歌手。 |
+| [DAWproject 1.0](conversion.zh.md#dawproject) | 音符与力度 | 音符与力度 | → Core | Core → DAWproject | 实验性 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。 |
+| [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | 稳定保证 · 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
+| [MusicXML 4.0 · Python CLI](conversion.zh.md#musicxml-io) | .musicxml | .musicxml | → Core | Core → MusicXML | 导出为有限支持。实验性往返支持小节对齐的 1–8 个声部和多段歌词。不含反复、音标或压缩 MXL。 |
 | [WAV](../portable-dsp/README.md#overdrive-distortion-and-fuzz) | PCM16/24 | WAV | PCM | WAV | 离线效果示例。按效果检查采样率和声道限制。 |
 
 <a id="hosts"></a>
@@ -68,6 +73,8 @@
 
 | 路径 | 运行位置 | 外部要求 | 模型 |
 |---|---|---|---|
+| [ipa-formants/1](singing.zh.md#voice-binding) | Node.js + CPython | 宿主提供歌手与声库 ID、版本和声库哈希，使用 CPython 合成。 | 合成共振峰数据 |
+| [ipa-voice-transfer/1](singing.zh.md#voice-archive) | Node.js + TypeScript SDK | 验证包与配唱。stored 无需 Python 即可回放 WAV，auto 逐声部切换，fresh 必须重合成。 | 仅重新合成需要声库 |
 | [IPA → WAV](../../examples/sdk/singing/README.md) | Python | 内置合成示例 | 无需 |
 | [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [C++17](../../examples/sdk/offline-singing/native-singing.md) · [OSTFP](../../examples/sdk/offline-singing/singing-project.md) · [C++17 PCM](../../examples/sdk/offline-singing/stored-duet.md) | Node.js / C++17 / CPython 3.12 | 合成需要 CPython。已确认的声部可用 C++17 独立播放。 | 取决于引擎 |
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立 CPU 库。引导模式需要音符区间及频率。 [状态](analysis.zh.md#attacks) | 无需 |
@@ -82,10 +89,10 @@
 | 任务 | 单独测试 | C ABI | 外部应用或参考宿主 | Studio |
 |---|---|---|---|---|
 | [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [已接入](../../docs/STUDIO_INTEGRATION.zh.md#ostfp) |
-| MusicXML | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 对照外部制谱软件导出的 MIDI 播放顺序 | [自有及开发版 SDK](../../docs/STUDIO_INTEGRATION.zh.md#musicxml) |
+| [MusicXML](conversion.zh.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 对照外部制谱软件导出的 MIDI 播放顺序 | [自有及开发版 SDK](../../docs/STUDIO_INTEGRATION.zh.md#musicxml) |
 | Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | — |
 | Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [开发版离线接入](../../docs/STUDIO_INTEGRATION.zh.md#dsp) |
 | Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [状态](pitch.zh.md#pitch) | [自有](../../docs/STUDIO_INTEGRATION.zh.md#pitch) |
 | HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[状态](analysis.zh.md#separation) | [未确认](../../docs/STUDIO_INTEGRATION.zh.md#separation) |
-| 歌声 | [Python](../../examples/sdk/singing/README.md) | — | [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [自有](../../docs/STUDIO_INTEGRATION.zh.md#singing) |
+| 歌声 | [Python](../../examples/sdk/singing/README.md) | — | [Node → C#](singing.zh.md#stem-session) · [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [自有](../../docs/STUDIO_INTEGRATION.zh.md#singing) |
 | OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [VST3 接入](../../docs/STUDIO_INTEGRATION.zh.md#tools) |
