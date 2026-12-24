@@ -28872,5 +28872,15 @@
     "verification": "Windows x64: installed development wheel. Separate CLI host and non-SDK Tool processes verified read, note entry, move/resize/delete, CC, PC, bend and both pressure types, persistence, reopen, exact Undo, stale and out-of-selection refusals. Existing velocity, split and scale workspace tests plus 12 feature catalog tests.",
     "limits": "Standalone Core 6.0.0, one Clip and at most 64 selected or reserved IDs. Native adapters, independent production DAWs, OSTFP and dependency-aware Note editing require separate verification.",
     "next": "Replay the documented Tools requests and proposals through an independent host implementation and a native transport without claiming broader dependency support."
+  },
+  "managedProjectSync": {
+    "branch": "develop",
+    "maturity": "preview-python",
+    "source": "sdk/python/src/ostf_sdk/project_sync.py",
+    "scope": "Python development wheel (metadata 1.1.27), serialized in-memory host. Excludes published packages, disk recovery and independent DAWs.",
+    "verification": "Windows x64 installed wheel and npm. Scoped refresh, selection filtering, revocation, stale proposals, failed projection, one Undo/Redo level and delayed JS replay.",
+    "reference": "examples/sdk/tools-editing/managed_sync.py",
+    "check": "python tools/check_selected_velocity.py --operation sync --no-build-isolation",
+    "next": "Test persistence conflicts and recovery in a separate host."
   }
 }

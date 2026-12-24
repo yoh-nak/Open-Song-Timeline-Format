@@ -4696,3 +4696,7 @@ Windows x64 C ABI 1 preserves the six calls, block and MIDI semantics, error val
 [Extended notation](../examples/sdk/notation-melody/voices.md#voices) · One staff, up to two voices and eight notes per chord. Meter changes, pickups, dotted rhythm, triplets and quintuplets. TypeScript and Python, Windows x64, 72 cases.
 
 [Stable offline serial DSP](../examples/sdk/serial-dsp/stable.md#serial) · TypeScript and Python · Portable DSP 1.0.0 from reset, mono/stereo offline. Windows x64, SDK 1.1.27 and development builds, 50 cases each. Native ABI and real-time hosts excluded.
+
+### Managed Project Sync
+
+Python development preview [ostf_sdk.project_sync](../sdk/python/README.md#managed-project-sync-preview) exposes ProjectSession, ProjectView and Subscription for scoped background refresh and one in-memory Undo/Redo level. [Installed host and JS replay](../examples/sdk/tools-editing/README.md#managed-project-sync). Persistence and independent DAWs remain separate.

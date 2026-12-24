@@ -308,3 +308,7 @@ JSONの `verified` 配列に、元と変換後のRender ID、両ZIPの識別子�
 準備済みセッションを固定0.7へ投影する場合は `project-candidate` に `--prepared-session FILE.json` を指定する。JSONには `participants` と正の整数 `maxDocumentBytes` を指定する。成功報告の `preparedSession` には、0.7スナップショットの識別子と、元のVisitと座標を示す `anchor` が含まれる。
 
 `ostf-validate --audio-take-groups --auto FILE.ostfp` は固定OSTFP 1.4.0と候補OSTFP 2.0.0を判別し、保存時のComp選択とVisit指定を検査する。診断にはProductionのメンバーパス、JSON Pointer、対象IDが含まれる。終了コードは診断なしで0、診断または読取・形式エラーで1、引数またはファイル入力エラーで2となる。
+
+### Managed Project Sync
+
+Python development preview [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) exposes ProjectSession, ProjectView and Subscription for scoped background refresh and one in-memory Undo/Redo level. [Installed host and JS replay](../examples/sdk/tools-editing/README.md#managed-project-sync). Persistence and independent DAWs remain separate.

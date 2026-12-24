@@ -2931,3 +2931,7 @@ New gates must fit the original Clip and any saved Timeline duration. The edit p
 ## Piano-roll Tools · Python CLI preview
 
 The score workspace exposes `tool-describe` and `tool-request` for negotiated reads and immutable request snapshots. Its `preview` and `apply` accept revision-bound proposals for `place-notes`, `edit-note-gates` and `edit-midi-event-values`. [Operation contracts and reference Tool](../examples/sdk/tools-editing/README.md#piano-roll-tools)
+
+### Managed Project Sync
+
+Python development preview [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) exposes ProjectSession, ProjectView and Subscription for scoped background refresh and one in-memory Undo/Redo level. [Installed host and JS replay](../examples/sdk/tools-editing/README.md#managed-project-sync). Persistence and independent DAWs remain separate.

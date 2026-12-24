@@ -1288,5 +1288,15 @@
     "verification": "Windows x64, Node 24.19.0 and CPython 3.12.14. SDK 1.1.27 npm and wheel and development source passed 72 cases. No DAW or renderer.",
     "contract": "examples/sdk/notation-melody/voices.md",
     "check": "tools/check_notation_voices.mjs"
+  },
+  "managedProjectSync": {
+    "branch": "develop",
+    "maturity": "preview-python",
+    "source": "sdk/python/src/ostf_sdk/project_sync.py",
+    "scope": "Python development wheel (metadata 1.1.27), serialized in-memory host. Excludes published packages, disk recovery and independent DAWs.",
+    "verification": "Windows x64 installed wheel and npm. Scoped refresh, selection filtering, revocation, stale proposals, failed projection, one Undo/Redo level and delayed JS replay.",
+    "reference": "examples/sdk/tools-editing/managed_sync.py",
+    "check": "python tools/check_selected_velocity.py --operation sync --no-build-isolation",
+    "next": "Test persistence conflicts and recovery in a separate host."
   }
 }

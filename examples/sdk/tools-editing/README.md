@@ -2192,3 +2192,27 @@ python -B examples/sdk/tools-editing/check_piano_roll_tools.py sdk/python/src
 ```
 
 The script tests separate host and Tool processes, selection and revision checks, all five editable MIDI event types, persisted output after reopening and exact Undo. The Python CLI preview covers standalone Core. Dependency-aware Note edits, OSTFP edits, native plug-in transports and external DAW verification have separate acceptance requirements.
+
+## Managed Project Sync
+
+Run from the repository root after building the TypeScript SDK.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation sync --no-build-isolation
+```
+
+[Python host](managed_sync.py) · [JavaScript client](managed-sync-client.mjs) · [API](../../../sdk/python/README.md#managed-project-sync-preview) · [Separate native reference](#verify-the-native-project-sync-binding)
+
+| Revision | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Host | Open | Add scale | Undo | Redo | Undo | New edit |
+| Score | A | B | A | B | A | B |
+
+**EN** The development wheel keeps the selected note during a harmony edit. Narrowing to notes drops the scale selection. A separate JS client skips to revision 3 and refuses the delayed revision 2. The host rejects revision 1 even when the score bytes match again. One in-memory Undo level. No external DAW or disk recovery tested.
+
+**日本語** 開発版wheelでは和声の変更後も選択中の音符を維持し、音符だけに権限を絞るとスケールの選択が外れます。別プロセスのJSクライアントは改訂3を受け取ると遅れて届いた改訂2を拒否します。スコアが元に戻っても改訂1の提案は失効します。Undoはメモリ上の1段階です。外部DAWや保存障害の復旧は対象外です。
+
+**ES** La selección de notas se conserva al editar la armonía. Al limitar la vista a notas se pierde la selección de escala. El cliente JS rechaza la revisión 2 tardía tras la 3. La revisión 1 caduca aunque coincidan los bytes. Una operación de deshacer en memoria, sin DAW externo ni recuperación en disco.
+
+**中文** 编辑和声后保留所选音符。权限缩小到音符时取消音阶选择。独立 JS 客户端收到修订 3 后拒绝迟到的修订 2。即使内容恢复原样，修订 1 的提案也已过期。仅支持内存中的单步撤销，未验证外部 DAW 或磁盘恢复。
