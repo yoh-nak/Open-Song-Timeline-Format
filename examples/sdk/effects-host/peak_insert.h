@@ -7,6 +7,18 @@ extern "C" {
 #endif
 
 typedef struct peak_insert peak_insert;
+/* Optional statistics for the final cap, after the bypass blend.
+   Processing owner only. Read after each nonempty process/drain before
+   the next one. Linear absolute stereo maxima, minimum shared gain.
+   Initial enable, disable and reset clear the snapshot (gain 1).
+   Failed/empty calls preserve it. Tail padding is excluded. */
+typedef struct peak_output_meter {
+    size_t frames, limited_frames;
+    float before_peak, after_peak;
+    double min_gain;
+} peak_output_meter;
+int32_t peak_enable_output_meter(peak_insert *s, int enabled);
+int32_t peak_read_output_meter(const peak_insert *s, peak_output_meter *out);
 /* One owner. Prepare, reset and destroy off audio. Maximum 1..65536.
    Trim is linear 0..4. The history budget applies only to lookahead. */
 int32_t peak_create(unsigned hz, size_t maximum, double ceiling_db,

@@ -219,7 +219,48 @@ static int tail_events_test(unsigned hz) {
     return 0;
 }
 
+static int meter_test(unsigned hz) {
+    peak_insert *a=NULL,*b=NULL;
+    CHECK(!peak_create_bypassable(hz,8,0,0,3,4096,1,&a));
+    CHECK(!peak_create_bypassable(hz,8,0,0,3,4096,1,&b));
+    peak_output_meter m={99,0,0,0,0};
+    CHECK(peak_read_output_meter(a,&m)==PORTABLE_DSP_C_INVALID_ARGUMENT && m.frames==99);
+    CHECK(!peak_enable_output_meter(a,1));
+    CHECK(!peak_set_bypass(a,1) && !peak_set_bypass(b,1));
+    CHECK(!peak_reset(a,1) && !peak_reset(b,1));
+    CHECK(!peak_read_output_meter(a,&m) && !m.frames && m.min_gain==1);
+    float x[]={2,-1,1,-4,.25f,0,1,-.5f,2,-1,0,0}, y[12];
+    memcpy(y,x,sizeof x);
+    const peak_limit_event events[]={{4,.5f,0},{5,.25f,1}};
+    CHECK(!peak_process_events_lr(a,x,6,12,events,2));
+    CHECK(!peak_process_events_lr(b,y,6,12,events,2) && !memcmp(x,y,sizeof x));
+    CHECK(!peak_read_output_meter(a,&m) && m.frames==6 && m.limited_frames==1);
+    CHECK(m.before_peak==4 && m.after_peak==2 && m.min_gain==.125);
+    CHECK(!peak_enable_output_meter(a,1) && !peak_process(a,NULL,NULL,0));
+    CHECK(peak_enable_output_meter(a,2)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_process(a,x,x,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_read_output_meter(a,&m) && m.frames==6 && m.min_gain==.125);
+    size_t na=0,nb=0;
+    CHECK(!peak_fill_tail(a,x,x+6,6,&na) && !peak_fill_tail(b,y,y+6,6,&nb));
+    CHECK(na==3 && nb==3 && !memcmp(x,y,sizeof x));
+    CHECK(!peak_read_output_meter(a,&m) && m.frames==3 && m.limited_frames==2);
+    CHECK(m.before_peak==2 && m.after_peak==.25f && m.min_gain==.125);
+    CHECK(!peak_fill_tail(a,x,x+6,6,&na) && !na);
+    CHECK(!peak_read_output_meter(a,&m) && m.frames==3);
+    CHECK(!peak_reset(a,1) && !peak_read_output_meter(a,&m) && !m.frames);
+    CHECK(!peak_set_output_limit(a,0));
+    float data[]={1,0,0,0,0,0,0,0};
+    CHECK(!peak_process_lr(a,data,4,8) && !peak_read_output_meter(a,&m));
+    CHECK(m.min_gain==0 && m.limited_frames==1 && m.before_peak==1 && !m.after_peak);
+    CHECK(!peak_enable_output_meter(a,0) && !peak_enable_output_meter(a,1));
+    CHECK(!peak_read_output_meter(a,&m) && !m.frames && m.min_gain==1);
+    peak_destroy(a);
+    peak_destroy(b);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!meter_test(hz));
     CHECK(!tail_events_test(hz));
     CHECK(!events_test(hz));
     CHECK(!ramp_test(hz));

@@ -185,26 +185,26 @@
     "en": {
       "name": "Stereo sample-peak limiter",
       "purpose": "Limit stereo output after compression with linked gain.",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 0/48 frames ahead. At 48, 11250 block and 3 tail events applied, 1 padding event ignored. No overruns in 30 s. Dry or descending peaks may exceed target. No true peak or DAW test.",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#en) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv) · [Events CSV](../../examples/sdk/effects-host/peak-events.csv) · [Tail events](../../examples/sdk/effects-host/peak-tail-events.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 0/48 frames ahead. At 48, final cap peaks, minimum gain and limited frames matched through drain. No overruns in 30 s. Dry or descending peaks may exceed target. No true peak or DAW test.",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#en) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv) · [Events CSV](../../examples/sdk/effects-host/peak-events.csv) · [Tail events](../../examples/sdk/effects-host/peak-tail-events.csv) · [Meter](../../examples/sdk/effects-host/peak-meter.csv)"
     },
     "ja": {
       "name": "ステレオピークリミッター",
       "purpose": "コンプレッサーの後段で左右のバランスを保ちながらサンプルピークを制限します。",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、先読み0/48。48で上限変更11250件と末尾3件を適用、無音埋め1件を除外。30秒超過なし。原音・下降中は目標超過の可能性あり。真ピーク対象外、DAW未検証。",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv) · [Events CSV](../../examples/sdk/effects-host/peak-events.csv) · [Tail events](../../examples/sdk/effects-host/peak-tail-events.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、先読み0/48。48で末尾を含む最終制限前後のピーク・最小ゲイン・制限数が一致。30秒超過なし。原音・下降中は目標超過の可能性あり。真ピーク対象外、DAW未検証。",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv) · [Events CSV](../../examples/sdk/effects-host/peak-events.csv) · [Tail events](../../examples/sdk/effects-host/peak-tail-events.csv) · [Meter](../../examples/sdk/effects-host/peak-meter.csv)"
     },
     "es": {
       "name": "Limitador de picos estéreo",
       "purpose": "Limitar los picos de muestra con ganancia común después del compresor.",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44,1/48 kHz. WASAPI silenciado 48 kHz, anticipo 0/48 cuadros. Con 48, 11250 eventos de bloque y 3 de cola aplicados, 1 de relleno omitido. Sin retrasos en 30 s. La señal seca o en descenso puede superar el objetivo. Sin pico real ni prueba DAW.",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#es) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv) · [Events CSV](../../examples/sdk/effects-host/peak-events.csv) · [Tail events](../../examples/sdk/effects-host/peak-tail-events.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44,1/48 kHz. WASAPI silenciado 48 kHz, anticipo 0/48 cuadros. Con 48 coincidieron picos, ganancia mínima y cuadros atenuados del límite final hasta la cola. Sin retrasos en 30 s. La señal seca o en descenso puede superar el objetivo. Sin pico real ni prueba DAW.",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#es) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv) · [Events CSV](../../examples/sdk/effects-host/peak-events.csv) · [Tail events](../../examples/sdk/effects-host/peak-tail-events.csv) · [Meter](../../examples/sdk/effects-host/peak-meter.csv)"
     },
     "zh": {
       "name": "立体声采样峰值限制器",
       "purpose": "压缩后用联动增益限制左右声道的采样峰值。",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz。静音 WASAPI 48 kHz，前瞻 0/48 帧。48 帧时应用 11250 个块内事件及 3 个尾音事件，忽略 1 个补零事件。30 秒无超时。原声或下降期间可能超过目标。不含真峰值，未验证 DAW。",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#zh) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv) · [Events CSV](../../examples/sdk/effects-host/peak-events.csv) · [Tail events](../../examples/sdk/effects-host/peak-tail-events.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz。静音 WASAPI 48 kHz，前瞻 0/48 帧。48 帧时最终限制前后峰值、最小增益及衰减帧数与参考值一致，含尾音。30 秒无超时。原声或下降期间可能超过目标。不含真峰值，未验证 DAW。",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#zh) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv) · [Events CSV](../../examples/sdk/effects-host/peak-events.csv) · [Tail events](../../examples/sdk/effects-host/peak-tail-events.csv) · [Meter](../../examples/sdk/effects-host/peak-meter.csv)"
     }
   }
 }

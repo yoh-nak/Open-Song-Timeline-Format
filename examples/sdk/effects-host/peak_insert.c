@@ -14,6 +14,8 @@ struct peak_insert {
     int bypassable, bypass, guarded;
     float limit, limit_start, limit_target;
     uint32_t limit_step, limit_frames;
+    int metering;
+    peak_output_meter meter;
     unsigned dry_steps;
     size_t delay, cursor;
     float *dry;
@@ -83,10 +85,28 @@ int32_t peak_latency(const peak_insert *s, size_t *frames) {
     return portable_dsp_c_sample_peak_limiter_latency_frames(s->limiter,frames);
 }
 
+static void clear_meter(peak_insert *s) {
+    s->meter=(peak_output_meter){0,0,0,0,1};
+}
+
+int32_t peak_enable_output_meter(peak_insert *s, int enabled) {
+    if (!s || (enabled!=0 && enabled!=1)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    if (enabled!=s->metering) clear_meter(s);
+    s->metering=enabled;
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t peak_read_output_meter(const peak_insert *s, peak_output_meter *out) {
+    if (!s || !out || !s->metering) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    *out=s->meter;
+    return PORTABLE_DSP_C_OK;
+}
+
 int32_t peak_reset(peak_insert *s, float trim) {
     if (!s || !(trim>=0 && trim<=4)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     int32_t rc=portable_dsp_c_sample_peak_limiter_reset(s->limiter);
     if (!rc) {
+        clear_meter(s);
         s->start=s->target=trim;
         s->step=64;
         s->cursor=0;
@@ -165,7 +185,7 @@ int32_t peak_clear_output_limit(peak_insert *s) {
 }
 
 static void guard(peak_insert *s, float *left, float *right, size_t n, size_t stride) {
-    if (!s->guarded) return;
+    if (!s->guarded && !s->metering) return;
     for (size_t i=0;i<n;++i) {
         // Compute from endpoints so rounding never accumulates across blocks.
         if (s->limit_frames) {
@@ -181,10 +201,20 @@ static void guard(peak_insert *s, float *left, float *right, size_t n, size_t st
         const size_t j=i*stride;
         const float l=fabsf(left[j]), r=fabsf(right[j]);
         const float peak=l>r ? l : r;
-        if (peak>s->limit) {
+        if (s->metering && peak>s->meter.before_peak) s->meter.before_peak=peak;
+        if (s->guarded && peak>s->limit) {
             const double ratio=(double)s->limit/peak;
             left[j]=(float)(left[j]*ratio);
             right[j]=(float)(right[j]*ratio);
+            if (s->metering) {
+                ++s->meter.limited_frames;
+                if (ratio<s->meter.min_gain) s->meter.min_gain=ratio;
+            }
+        }
+        if (s->metering) {
+            const float a=fabsf(left[j]), b=fabsf(right[j]);
+            const float after=a>b ? a : b;
+            if (after>s->meter.after_peak) s->meter.after_peak=after;
         }
     }
 }
@@ -219,6 +249,10 @@ static int32_t validate_block(peak_insert *s, float *left, float *right, size_t 
 static void apply_limits(peak_insert *s, float *left, float *right, size_t n, size_t stride,
                          const peak_limit_event *events, size_t count) {
     if (!n) return;
+    if (s->metering) {
+        clear_meter(s);
+        s->meter.frames=n;
+    }
     // The SDK sees one intact block. Only the final output cap needs slices.
     size_t at=0;
     for (size_t i=0;i<count && events[i].offset<n;++i) {

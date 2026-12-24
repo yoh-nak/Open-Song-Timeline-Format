@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+最終出力制限の[メーター](#output-meter)は既定で無効です。処理スレッドで有効にし、音声を返すたびに制限前後のピーク、最小ゲイン、制限フレーム数を取得します。バイパス混合後の値で、リミッター本体の減衰は含みません。表示側にはコピーを渡し、最小ゲインが0なら消音として扱います。
+
 先読みの[末尾処理](#tail-events)でも上限を変更できます。位置は今回の出力バッファの先頭から数えます。全件を検査し、実際に返したフレームにだけ適用します。余った領域は drain で保持し、fill_tail で無音にします。無音埋めで補間は進みません。
 
 ブロック内で上限を複数回変更するには、[イベント配列](#events)に出力位置を昇順で指定します。位置は先頭を0とし、同じ位置の重複は不可です。期間0なら即時設定、正なら有効な上限から補間します。配列に誤りがあれば音声と状態を保ったままブロック全体を拒否します。
@@ -23,6 +25,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+The [output meter](#output-meter) defaults off. Enable and read it on the processing thread after each nonempty call. It measures peaks, minimum gain and limited frames at the final cap after bypass mixing. It excludes upstream limiter reduction. Hand a copy to the display and treat zero gain as mute.
 
 Use [tail events](#tail-events) for delayed output. Offsets start at this buffer. All entries are validated and only returned frames receive changes. Drain preserves the suffix and fill_tail silences it. Padding never advances a ramp.
 
@@ -43,6 +47,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+El [medidor de salida](#output-meter) está desactivado inicialmente. Actívelo y léalo en el hilo de audio tras cada llamada con salida. Mide picos, ganancia mínima y cuadros atenuados en el límite final tras la mezcla de bypass. Excluye la reducción previa. Envíe una copia a la pantalla y trate la ganancia cero como silencio.
+
 Use [eventos de cola](#tail-events) en la salida retardada. Las posiciones se cuentan desde el inicio del búfer actual. Se valida toda la lista y solo se aplican cambios a los cuadros devueltos. Drain conserva el resto y fill_tail lo silencia sin avanzar la rampa.
 
 Para varios cambios por bloque, pase una [lista de eventos](#events) con posiciones de salida desde cero en orden estrictamente creciente. La duración cero fija el límite de inmediato. Una rampa requiere un límite activo. Una lista inválida conserva el audio y el estado.
@@ -61,6 +67,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+[输出表](#output-meter)默认关闭。在处理线程上启用，每次有输出后读取。它测量旁通混合后最终限制前后的峰值、最小增益及衰减帧数，不计上游限制器的衰减。将副本交给显示线程，零增益按静音处理。
 
 可在[尾音处理](#tail-events)中更改上限。偏移从当前输出缓冲区起点计算。先验证整个列表，仅对实际返回的帧应用事件。drain 保留剩余部分，fill_tail 将其填零，补零不推进插值。
 
@@ -357,4 +365,55 @@ queues or late releases observed in this run. DAW behavior remains unverified.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-tail-events > tail-events.csv
 python check_dense.py --peak-tail tail-events.csv
+```
+
+<a id="output-meter"></a>
+### Final cap meter · [Header](peak_insert.h) · [C99 test](embed/peak.c)
+
+```c
+int32_t peak_enable_output_meter(peak_insert *s, int enabled);
+int32_t peak_read_output_meter(const peak_insert *s, peak_output_meter *out);
+
+/* Enable once with peak_enable_output_meter(s, 1) before the first block. */
+int32_t render_metered(peak_insert *s, float *lr, size_t n, peak_output_meter *out) {
+    if (!n || !out) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    int32_t rc=peak_process_lr(s,lr,n,2*n);
+    return rc ? rc : peak_read_output_meter(s,out);
+}
+```
+
+Use one processing owner. Do not read this instance concurrently from a UI.
+Transfer copies through the host's thread-safe channel. Enable accepts 0 or 1.
+Both functions return PORTABLE_DSP_C_OK on success. Invalid pointers, other
+enable values and reading while disabled return PORTABLE_DSP_C_INVALID_ARGUMENT
+without modifying the snapshot or destination.
+
+One snapshot spans all event slices of the last successful nonempty call.
+It includes lookahead silence and excludes padding. After drain, read only
+when written is positive. Failed and empty calls preserve the previous result.
+Reads are repeatable. Reset or changing the enable flag clears all fields
+and restores min_gain to 1. With the cap off, both peaks match and gain is 1.
+
+| [Measured C99 case](embed/peak.c) | frames | limited_frames | before_peak | after_peak | min_gain |
+|---|---:|---:|---:|---:|---:|
+| Interleaved block with two events | 6 | 1 | 4 | 2 | 0.125 |
+| Planar drain into six slots | 3 | 2 | 2 | 0.25 | 0.125 |
+
+Peaks are the maximum absolute sample over both channels, in linear units.
+Each attenuated stereo frame counts once. The maxima can occur at different
+times. For the largest gain reduction in dB use `-20 * log10(min_gain)`
+on the display side, about 18.06 dB for both rows. Handle zero separately
+as mute. This measures only the final cap after the bypass blend.
+
+Offline 44.1/48 kHz tests compare audio byte for byte with metering off.
+[Muted WASAPI timing](peak-meter.csv) on Windows x64 at 48 kHz, 30 s,
+3000 packets, 48-frame lookahead. The host checked the aggregate peaks,
+minimum gain and limited frame count against a separate forward scan.
+All 1440000 stereo frames matched, including 17 padding frames excluded
+from the meter. Maximum DSP time 742.8 µs, minimum queue margin 19251.4 µs.
+No overruns, empty queues or late releases observed. No DAW or UI thread test.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-meter > meter.csv
+python check_dense.py --peak-tail meter.csv
 ```
