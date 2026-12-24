@@ -55,6 +55,8 @@
 
 [separation-host/25](../../../../examples/sdk/separation-host/README.md#quality) · Windows x64 rc.4, Python 3.12.14. 保存后合成单声道 HPSS 调波→打击−21.03 dB，反向−10.94 dB。8次峰值对齐，前10 ms降低1.47–1.98 dB。
 
+[separation-host/26](../../../../examples/sdk/separation-host/README.md#stereo-quality) · Windows x64 rc.4, Python 3.12.14. 合成立体声 HPSS 16次峰值对齐，声道精确互换，静音侧为零。前10 ms降低1.83–4.55 dB。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。

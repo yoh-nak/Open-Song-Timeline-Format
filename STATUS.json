@@ -1529,7 +1529,8 @@
     "sourceComparison": "separation-host/23, examples/sdk/separation-host/remix.py, mix_queue.py, track_set.py and check_compare.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz mono HPSS and stereo pitch-comb. Original and solo matched independent references for 70140 frames per role after move and reopen. Verified mute isolation, retry after source failure and stale job rejection.",
     "channelReconstruction": "separation-host/24, examples/sdk/separation-host/track_set.py, track_import.py and check_reconstruction.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz PCM16, 70037 frames. HPSS mono peak 3.11414e-5, pitch-comb stereo peaks 3.14047e-5 and 1.95291e-5. No over-limit frames. Verified cancellation and one injected right-channel error.",
     "savedHpssQuality": "separation-host/25, examples/sdk/separation-host/hpss_quality.py, check_hpss_quality.py, hpss-quality.json. Windows x64 Python 3.12.14 installed rc.4, sdk/source-separation/examples/measure_hpss.py MIT synthetic fixture, 48000 Hz mono PCM16 192017 frames. H to P -21.03 dB, P to H -10.94 dB. Eight aligned peaks, first 10 ms energy down 1.47 to 1.98 dB. Maximum metric delta vs float 0.000347 dB rounded up.",
-    "next": "Evaluate saved HPSS on stereo isolated references and compare channel leakage. No real-time, external control or DAW integration verified."
+    "stereoHpssQuality": "separation-host/26, examples/sdk/separation-host/hpss_quality.py, check_hpss_stereo.py, hpss-stereo.json. Windows x64 Python 3.12.14 installed rc.4, MIT synthetic stereo PCM16 48 kHz 192017 frames. Exact swaps, silent side zero, 16 peaks aligned, first 10 ms lost 1.83 to 4.55 dB. Mono results reproduced.",
+    "next": "Hold one channel constant and vary opposite-side attacks to measure stereo interaction. No real-time, external control or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",
