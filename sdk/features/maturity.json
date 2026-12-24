@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Develop TS/Python, Windows x64. 16 cross-staff grace and courtesy cases, 32 partial chord beam edits. Tuplets 118 round trips, 76 rejections. No DAW/render."
+      "Develop TS/Python, Windows x64. Tied signs on meter edits, 36 reversals, 12 missing targets and 4 truncations rejected. 16 anchor and 32 beam cases. No DAW/render."
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "開発版TS・Python、Windows x64。譜表移動と装飾音・注意喚起の臨時記号16例、部分タイの連桁32例。連符は往復118例、拒否76例。DAW・描画未検証。"
+      "開発版TS・Python、Windows x64。拍子・弱起変更時の臨時記号は36例で復元、継続音消失12例と範囲外4例を拒否。装飾音と譜表移動16例、連桁32例。DAW・描画未検証。"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "TS/Python develop, Windows x64. 16 cambios de pentagrama con adornos y accidentales, 32 ediciones de barras. Grupos 118 idas y vueltas, 76 rechazos. Sin DAW ni dibujo."
+      "TS/Python develop, Windows x64. Accidentales al cambiar compás, 36 reversiones, 12 destinos ausentes y 4 recortes rechazados. 16 anclajes y 32 barras. Sin DAW ni dibujo."
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "开发版 TS/Python，Windows x64。跨谱表装饰音与提示性变音记号16例，部分延音线符杠32例。分组连音往返118例，拒绝76例。未测试 DAW 或渲染。"
+      "开发版 TS/Python，Windows x64。拍号与弱起编辑后36例还原变音记号，拒绝12例延音目标消失和4例越界。另测16例装饰音与跨谱表、32例符杠。未测试 DAW 或渲染。"
     ]
   },
   "meter": {

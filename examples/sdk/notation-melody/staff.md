@@ -861,3 +861,30 @@ node tools/check_partial_chord_anchors.mjs sdk/typescript python sdk/python/src
 ~~~
 
 Windows x64 · Node 24.19.0 · CPython 3.12.14 · 2 voices × 2 openings × 2 pitch orders × 2 selection targets
+
+<a id="courtesy-rebar"></a>
+
+## Meter edits and courtesy signs / 拍子変更と注意喚起の臨時記号 / Compás y accidentales de cortesía / 拍号与提示性变音记号
+
+[TypeScript + Python · 48 cases](../../../tools/check_courtesy_rebar.mjs) · develop · OSTF Core 6.0.0 · 480 PPQ
+
+| Pickup (ticks) | Source Tick | Measure (0-based) | Offset (ticks) | Result |
+|---|---:|---:|---:|---|
+| 480 | 480 | 1 | 0 | original |
+| 960 | 480 | 0 | 480 | retained |
+| 720 | 480 | 0 | 480 | rejected without a continuation |
+| 720 | 480 | 0 | 480 | retained with a prior manual split at tick 480 |
+
+JA · 音符の開始と終了を固定して弱起を延ばすと、480 Tick の記号は新しい小節頭に移らず、同じ音符IDの同じ演奏位置に残ります。タイの継続音が消える場合は保存前に停止します。記号が必要な場合は拍子変更の前に元の位置で手動分割を指定してください。720 Tick の例では分割と拍子変更の順序で自動連桁が変わるため、連桁も確認してください。
+
+EN · With playback gates fixed, the sign stays on the same note ID at tick 480. If that continuation disappears, the edit fails. To keep the sign, explicitly split at its original position before changing meter. Review automatic beams, which can differ with edit order in the 720-tick case.
+
+ES · Si se mantienen los tiempos de la nota, el signo permanece en el mismo ID y tick 480. Si desaparece la continuación, se rechaza la edición. Para conservar el signo, divida la nota en esa posición antes de cambiar el compás. En el ejemplo de 720 ticks, revise las barras automáticas porque dependen del orden de edición.
+
+ZH · 保持音符起止位置时，记号仍附在同一音符 ID 的第 480 Tick。若延音线的后续音消失，编辑会被拒绝。要保留记号，请先在原位置手动拆分，再改拍号。720 Tick 示例中的自动符杠可能随编辑顺序改变，请检查分组。
+
+~~~sh
+node tools/check_courtesy_rebar.mjs sdk/typescript python sdk/python/src
+~~~
+
+Windows x64 · Node 24.19.0 · CPython 3.12.14 · 36 exact round trips / 12 missing continuations / 4 additional truncation checks · `SDK.INVALID_ARGUMENT` · `/notation/events`

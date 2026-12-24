@@ -205,7 +205,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [乐谱布局](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [单声部记谱](../../examples/sdk/notation-melody/stable.md#melody.zh)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript 和 Python，4/4 拍、PPQ 480、八分音符网格、1–64 小节。含休止与延音线的创建、替换和重读已在 Windows x64 验证 159 例。 |
 | [扩展记谱](../../examples/sdk/notation-melody/voices.md#voices.zh)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | Windows x64 TS/Python，两个声部，每和弦最多8音。1.1.27要求同时结束（72例）。开发版支持部分音在小节线处结束（117例）。分组连音往返118例，拒绝76例。未测试DAW。 |
-| [钢琴谱跨谱表移动、符杠和休止符编辑](../../examples/sdk/notation-melody/staff.md#staff.zh)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | 开发版 TS/Python，Windows x64。跨谱表装饰音与提示性变音记号16例，部分延音线符杠32例。分组连音往返118例，拒绝76例。未测试 DAW 或渲染。 |
+| [钢琴谱跨谱表移动、符杠和休止符编辑](../../examples/sdk/notation-melody/staff.md#staff.zh)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | 开发版 TS/Python，Windows x64。拍号与弱起编辑后36例还原变音记号，拒绝12例延音目标消失和4例越界。另测16例装饰音与跨谱表、32例符杠。未测试 DAW 或渲染。 |
 | [节拍分组](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **P** | A | ? | — | ? | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |
 | [多小节休止符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **P** | A | ? | — | ? | 显示和编辑多小节休止符。在单个分谱的固定演奏顺序中，可按播放位置展开或拆分。 |
 | [多小节休止建议](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **P** | A | ? | — | ? | TypeScript 和 Python 通过可选参数读取建议，不修改乐谱。 |
