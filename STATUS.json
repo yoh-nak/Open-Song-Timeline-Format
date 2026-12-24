@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterSchedule": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "6c4546fe15b7a26ba1becf4ee2be59beea3a2de8",
+    "source": "examples/sdk/effects-host/peak_queue.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#schedule",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed including offline 44.1/48 kHz, packet lengths 1/5/7/16, 64 expired requests and UINT64_MAX. Direct-call audit 69 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 5625 scheduled recalls, 1440000 exact frames, max 496.3 us, no overruns. Catalog 12 passed.",
+    "limits": "Optional C11 example. Strictly increasing absolute processing frames. One controller and one audio owner, 64 shared slots. Reset stopped on seek. No DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-schedule.csv"
+  },
   "onsetHalfPeriod": {
     "branch": "develop",
     "verifiedSource": "8ccf13735044a6a08929283a114549782aba0625",
@@ -791,7 +800,8 @@
     "clapControlsReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.6.json",
     "sostenutoPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.7",
     "sostenutoReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.7.json",
-    "restartTiming": "sdk/instrument-dsp/plugin/CLAP.md#restart-timing develop host rc.7 Windows 11 x64 silent WASAPI 48 kHz 480 frames up to 32 voices. Stop through Start 2217.8 us rotation and 1926.4 us recovery, each 0/1024 over span. Thread CPU per pass and device wait per packet. No DSP preemption attribution or DAW. Next repeat transitions to measure variability.",
+    "restartLoop": "sdk/instrument-dsp/plugin/CLAP.md#restart-loop develop rc.7 Windows 11 x64 silent WASAPI 48 kHz 480 frames up to 32 voices. 100 rotations and 100 recoveries, 3087360 exact frames, 0/6432 late. 19/200 stopped intervals over 10 ms, max 136.7785 ms. No DAW. Next split MMCSS revert and CLAP stop_processing timing.",
+    "restartTiming": "sdk/instrument-dsp/plugin/CLAP.md#restart-timing develop host rc.7 Windows 11 x64 silent WASAPI 48 kHz 480 frames up to 32 voices. Stop through Start 2217.8 us rotation and 1926.4 us recovery, each 0/1024 over span. Thread CPU per pass and device wait per packet. No DSP preemption attribution or DAW.",
     "routeRecovery": "sdk/instrument-dsp/plugin/CLAP.md#route-recovery develop host rc.7 Windows 11 x64 silent WASAPI 48 kHz 480 frames up to 32 voices. Partial transfer restored 96 values on 16 original channels, 491520 exact frames vs MIDI, 0/1024 over span. Partial rollback prevented endpoint restart. No DAW.",
     "automatedRestart": "sdk/instrument-dsp/plugin/CLAP.md#automation-restart develop host rc.7 Windows 11 x64 silent WASAPI MMCSS Audio 48 kHz 480 frames. Two 96-parameter updates including final sample, 16 tracks rotated at stop, 491520 exact frames vs MIDI and 0/1024 over span. No DAW.",
     "sharedTrackRestart": "sdk/instrument-dsp/plugin/CLAP.md#route-restart develop host public rc.7 Windows 11 x64 48 kHz 480 frames MMCSS Audio silent WASAPI. 16 tracks, 96 values, 491520 exact stereo frames, 0/1024 over span. Stale setup rejected. Fixed snapshots only. See automatedRestart for live parameter capture.",

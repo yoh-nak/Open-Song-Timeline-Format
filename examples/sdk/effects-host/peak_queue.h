@@ -21,6 +21,23 @@ typedef struct peak_queue_result {
    apply status, even on rejection. Invalid arguments or an untracked
    queue return INVALID_ARGUMENT without consuming or writing a result. */
 int32_t peak_queue_poll(peak_queue *q, peak_queue_result *out);
+/* Scheduled queues always track results. Absolute processing frames must
+   increase strictly until stopped reset. Submit before the audio owner
+   plans the containing span. Never mix scheduled and immediate APIs. */
+#define PEAK_QUEUE_LATE (-INT32_C(1))
+typedef struct peak_queue_span {
+    size_t frames, expired;
+    uint64_t id;
+    int32_t status;
+} peak_queue_span;
+int32_t peak_queue_create_scheduled(peak_queue **out);
+int32_t peak_queue_submit_at(peak_queue *q, const uint8_t *data, size_t bytes,
+                             uint32_t cap_frames, uint64_t id, uint64_t frame);
+/* Processing owner, immediately before rendering a nonempty span.
+   Expire past requests, apply at most one due now, then render out->frames
+   before calling again. Poll returns PEAK_QUEUE_LATE for expired IDs. */
+int32_t peak_queue_plan_span(peak_queue *q, peak_insert *s, uint64_t frame,
+                             size_t available, peak_queue_span *out);
 void peak_queue_reset(peak_queue *q);
 void peak_queue_destroy(peak_queue *q);
 /* One producer. Copy one PKL1 record and a nonzero caller ID. Full returns

@@ -8,11 +8,11 @@ import reroute
 import wasapi
 
 
-def verify(captured, moved, recovered=False):
+def verify(captured, moved, recovered=False, shift=0):
     if recall.inspect_record(captured) != "ok" or recall.inspect_record(moved) != "ok":
         raise ValueError("invalid setup record")
     for channel in range(16):
-        start = 32 + 6 * channel
+        start = 32 + 6 * ((channel + shift) % 16)
         final = bytes(((channel+2) % 4, 62+channel, 125-8*channel,
                        72+channel, 92-channel, 42+channel))
         if captured[start:start+6] != final:
@@ -30,17 +30,26 @@ def verify(captured, moved, recovered=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--recovered", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--recovered", action="store_true")
+    mode.add_argument("--loop", action="store_true")
     parser.add_argument("--timed", action="store_true", help="require restart and thread timing data")
     args = parser.parse_args()
-    recovered = args.recovered
+    recovered = args.recovered or args.loop
     result = "recovered.bin" if recovered else "moved.bin"
     trace = "wasapi-recovered.csv" if recovered else "wasapi-automation-restart.csv"
-    verify(Path("captured.bin").read_bytes(), Path(result).read_bytes(), recovered)
+    if args.loop:
+        trace = "wasapi-restart-loop.csv"
+        if Path("moved.bin").read_bytes() != Path("captured.bin").read_bytes():
+            raise ValueError("last rotation did not persist")
+    verify(Path("captured.bin").read_bytes(), Path(result).read_bytes(), recovered,
+           (100 * 5) % 16 if args.loop else 0)
     with open(trace, newline="", encoding="ascii") as stream:
         rows = list(csv.DictReader(stream))
     if not rows or "param_events" not in rows[0] or ("recovered" in rows[0]) != recovered:
         raise ValueError("missing automation trace")
+    if ("restart_loop" in rows[0]) != args.loop:
+        raise ValueError("wrong restart mode")
     if args.timed and "restart_us" not in rows[0]:
         raise ValueError("missing restart timings")
     wasapi.analyze(rows)

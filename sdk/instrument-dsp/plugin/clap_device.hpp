@@ -78,15 +78,16 @@ static void pedal_events(Queue &q,unsigned n,unsigned packet,bool reference) {
 }
 
 #include "clap_tracks.hpp"
-enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail };
+enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail, restartLoop };
 
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
                       bool periodic,bool sliced,Workload workload,unsigned requested,
                       const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id) {
     const bool pedals=workload==Workload::pedals;
-    const auto fault=workload==Workload::recover ? RouteFault::partial :
+    const bool loop=workload==Workload::restartLoop;
+    const auto requestedFault=workload==Workload::recover ? RouteFault::partial :
         workload==Workload::recoveryFail ? RouteFault::rollback : RouteFault::none;
-    const bool automated=fault!=RouteFault::none || workload==Workload::automated;
+    const bool automated=loop || requestedFault!=RouteFault::none || workload==Workload::automated;
     const bool reroute=automated || workload==Workload::reroute;
     const bool tracks=workload==Workload::tracks;
     using Microsoft::WRL::ComPtr;
@@ -153,8 +154,17 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     };
     struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; size_t events; double wait_us,pass_cpu_us,restart_us,transfer_us; };
     const bool compare=sustained || sliced;
-    const unsigned count=sustained ? 12000 : (sliced && !reroute ? 1024 : 512);
-    const unsigned passes=compare && !reroute ? 1 : 2;
+    const unsigned count=loop ? 32 : sustained ? 12000 : (sliced && !reroute ? 1024 : 512);
+    const unsigned passes=loop ? 201 : compare && !reroute ? 1 : 2;
+    const unsigned firstChange=loop ? 7 : 255;
+    const unsigned lastChange=count-1;
+    const unsigned eventOffset=loop ? 480 : 0;
+    struct Route {
+        unsigned shift=0;
+        bool recovered=false;
+        double stopReset=0,detach=0,prepare=0,start=0;
+    };
+    std::vector<Route> routes(passes);
     std::vector<Row> rows(passes*count);
     // Pre-touch the stereo capture before Start. Limit storage to 128 MiB.
     const size_t samples=compare ? rows.size()*capacity*2 : 0;
@@ -168,7 +178,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     CHECK(QueryPerformanceFrequency(&hz));
     unsigned full=0;
     LARGE_INTEGER stopped{},transfer_begin{},transfer_end{},restarted{};
-    bool recovered=false;
+    LARGE_INTEGER resetDone{},starting{};
+    unsigned shift=0;
     RouteValues original{};
     Automation changes[2];
     if (automated) {
@@ -181,10 +192,13 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             bool loaded;
             if (automated && pass) {
                 CHECK(QueryPerformanceCounter(&transfer_begin));
-                const auto result=move_route(p,original,fault);
+                const auto fault=loop && pass%2==0 ? RouteFault::partial : requestedFault;
+                const auto result=move_route(p,original,fault,shift);
                 CHECK(QueryPerformanceCounter(&transfer_end));
-                recovered=result==RouteResult::recovered;
-                loaded=result!=RouteResult::failed && (fault==RouteFault::none ||
+                const bool recovered=result==RouteResult::recovered;
+                if (!recovered) shift=(shift+5)%16;
+                routes[pass]={shift,recovered};
+                loaded=result!=RouteResult::failed && ((fault==RouteFault::none && (!loop || !recovered)) ||
                     (fault==RouteFault::partial && recovered));
             } else loaded=!reroute || load_route(p,pass ? "rotated.bin" : "setup.bin");
             // Return to the caller's active processing state even on load failure.
@@ -192,7 +206,10 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             CHECK(loaded);
         }
         p->reset(p);
-        const unsigned shift=recovered ? 0 : pass*5;
+        if (reroute && !automated) {
+            shift=pass*5;
+            routes[pass].shift=shift;
+        }
         if (reroute) {
             RouteValues actual{};
             CHECK(read_route(p,shift,actual));
@@ -213,6 +230,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             registration.task=AvSetMmThreadCharacteristicsW(L"Audio",&index);
             CHECK(registration.task);
         }
+        if (loop && pass) CHECK(QueryPerformanceCounter(&starting));
         DEVICE_OK(stream->Start());
         if (automated && pass) CHECK(QueryPerformanceCounter(&restarted));
         ULONG64 cpu_begin=0,cpu_end=0;
@@ -232,7 +250,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             LARGE_INTEGER sampled;
             CHECK(QueryPerformanceCounter(&sampled));
             const UINT32 n=capacity-pad;
-            if (reroute) route_events(q,n,i,shift);
+            if (reroute) route_events(q,n,eventOffset+i,shift);
             else if (tracks) { CHECK(track_events(q,n,i)); }
             else if (pedals) pedal_events(q,n,i,false);
             else block_events(q,n,i+64);
@@ -240,7 +258,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             ULONG64 before,after;
             CHECK(QueryThreadCycleTime(GetCurrentThread(),&before));
             CHECK(QueryPerformanceCounter(&start));
-            Automation *batch=automated && !pass && (i==255 || i==511) ? &changes[i/256] : nullptr;
+            Automation *batch=automated && !pass && (i==firstChange || i==lastChange) ? &changes[i==lastChange] : nullptr;
             auto result=sliced ? process_slices(p,b,q,part,requested,batch) : p->process(p,&b);
             CHECK(QueryPerformanceCounter(&end));
             CHECK(QueryThreadCycleTime(GetCurrentThread(),&after) && after>=before);
@@ -272,12 +290,21 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             CHECK(cpu_time(cpu_end) && cpu_end>=cpu_begin);
             rows[(pass+1)*count-1].pass_cpu_us=(cpu_end-cpu_begin)/10.;
             if (pass) {
-                rows[count].restart_us=(restarted.QuadPart-stopped.QuadPart)*1e6/hz.QuadPart;
-                rows[count].transfer_us=(transfer_end.QuadPart-transfer_begin.QuadPart)*1e6/hz.QuadPart;
-            } else CHECK(QueryPerformanceCounter(&stopped));
+                rows[pass*count].restart_us=(restarted.QuadPart-stopped.QuadPart)*1e6/hz.QuadPart;
+                rows[pass*count].transfer_us=(transfer_end.QuadPart-transfer_begin.QuadPart)*1e6/hz.QuadPart;
+            }
+            if (loop && pass) {
+                auto &route=routes[pass];
+                route.stopReset=(resetDone.QuadPart-stopped.QuadPart)*1e6/hz.QuadPart;
+                route.detach=(transfer_begin.QuadPart-resetDone.QuadPart)*1e6/hz.QuadPart;
+                route.prepare=(starting.QuadPart-transfer_end.QuadPart)*1e6/hz.QuadPart;
+                route.start=(restarted.QuadPart-starting.QuadPart)*1e6/hz.QuadPart;
+            }
+            if (pass+1<passes) CHECK(QueryPerformanceCounter(&stopped));
         }
         DEVICE_OK(stream->Stop());
         DEVICE_OK(stream->Reset());
+        if (loop) CHECK(QueryPerformanceCounter(&resetDone));
         if (registration.task) {
             CHECK(AvRevertMmThreadCharacteristics(registration.task));
             registration.task=nullptr;
@@ -307,9 +334,9 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         for (unsigned i=0;i<rows.size();++i) {
             const auto n=rows[i].frames;
             if (reroute) {
-                if (i==count) ref->reset(ref);
-                route_events(q,n,i%count,0);
-                if (automated && (i==255 || i==511)) reference_changes(q,n-1,1+i/256);
+                if (i && i%count==0) ref->reset(ref);
+                route_events(q,n,eventOffset+i%count,0);
+                if (automated && (i==firstChange || i==lastChange)) reference_changes(q,n-1,i==lastChange ? 2 : 1);
             }
             else if (tracks) track_reference(q,n,i);
             else if (pedals) pedal_events(q,n,i,true);
@@ -326,7 +353,9 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         CHECK(read==written);
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
-    const std::string path=recovered ? "wasapi-recovered.csv"
+    const bool recoveryTrace=loop || routes.back().recovered;
+    const std::string path=loop ? "wasapi-restart-loop.csv"
+                                    : recoveryTrace ? "wasapi-recovered.csv"
                                     : automated ? "wasapi-automation-restart.csv"
                                     : reroute ? "wasapi-reroute.csv"
                                     : tracks ? "wasapi-tracks.csv"
@@ -342,7 +371,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (tracks) out<<",track_events";
     if (reroute) out<<",route_shift";
     if (automated) out<<",param_events,wait_us,pass_cpu_us,restart_us,transfer_us";
-    if (recovered) out<<",recovered";
+    if (recoveryTrace) out<<",recovered";
+    if (loop) out<<",restart_loop,stop_reset_us,detach_us,prepare_us,start_us";
     out<<"\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {
@@ -352,10 +382,15 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         if (periodic || sliced) out<<','<<requested;
         if (pedals) out<<','<<i%32;
         if (tracks) out<<','<<x.events;
-        if (reroute) out<<','<<(recovered ? 0 : 5*(i/count));
-        if (automated) out<<','<<((i==255 || i==511) ? x.events : 0)
+        if (reroute) out<<','<<routes[i/count].shift;
+        if (automated) out<<','<<((i==firstChange || i==lastChange) ? x.events : 0)
             <<','<<x.wait_us<<','<<x.pass_cpu_us<<','<<x.restart_us<<','<<x.transfer_us;
-        if (recovered) out<<','<<(i/count);
+        if (recoveryTrace) out<<','<<routes[i/count].recovered;
+        if (loop) {
+            const Route emptyRoute{};
+            const auto &route=i%count ? emptyRoute : routes[i/count];
+            out<<",1,"<<route.stopReset<<','<<route.detach<<','<<route.prepare<<','<<route.start;
+        }
         out<<'\n';
         empty+=x.padding==0;
         late+=x.process>x.frames*1e6/48000.;
