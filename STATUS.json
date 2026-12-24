@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterReplay": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "6df72a07336b82fbffe5faa1aeac13435789e3f0",
+    "source": "examples/sdk/effects-host/peak_insert.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#replay",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed. Offline 44.1/48 kHz, 19-frame replay, release 128, delay 0/5, drain matched. Direct-call audit 81 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 175 replays of 96 frames with release zero, 1440000 exact frames, max 429.3 us, no overruns. Catalog 12 passed.",
+    "limits": "C99 example requires input and gains from reset. No DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-replay.csv"
+  },
   "onsetDoublePeriod": {
     "branch": "develop",
     "verifiedSource": "ea35e701352186964df02ff155aae8f5d2daf556",
