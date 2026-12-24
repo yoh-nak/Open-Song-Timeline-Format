@@ -121,7 +121,7 @@ Run the commands above in order with Python 3.10+ without optimization. The C++ 
 <a id="timing"></a>
 ## CLAP timing · Instrument probe 1 · 2026-12-23
 
-[MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
+[120 s](#sustained) · [MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
 
 Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-rc.6
 SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
@@ -237,3 +237,32 @@ Windows 11 x64 · 48 kHz stereo · 32 voices · 1056-frame buffer · 10 ms defau
 All four slowest calls had 480 frames. Process and margin counts may overlap. In plain2 a 960-frame block took 7.6704 ms from padding read to release while only 96 frames (2 ms) remained. A 20 ms block-span test alone misses this risk. Sampling and driver buffering limit the estimate. Workload and scheduling varied between runs.
 
 CSV adds `pad_to_release_us`, `thread_cycles` (QueryThreadCycleTime around the QPC pair) and `mmcss` (0 or 1). The analyzer still reads earlier CSVs without these columns and omits unavailable metrics. No arguments reads wasapi.csv.
+
+<a id="sustained"></a>
+### Sustained WASAPI replay · 2026-12-24
+
+`clap_host.exe --wasapi-mmcss-long` → `python PATH_TO_PLUGIN/wasapi.py wasapi-long.csv`
+
+**日本語**　上の develop 用ビルドで、停止を挟まず12,000ブロックを処理します。48 kHz、16チャンネル、32音、4音色で、64ブロックごとに再打鍵します。各ブロック48イベントです。無音送出前の左右の値をメモリに保存し、WASAPI停止・MMCSS解除後に新しいCLAPインスタンスで実測のブロック長と同じイベント列を再現します。全サンプルを許容差ゼロで比較します。空の作業フォルダーで実行し、終了コードと一致フレーム数を確認してください。実際の音切れやDAWでの動作は未検証です。
+
+**English** Use the develop build above in a fresh directory. One uninterrupted pass processes 12,000 blocks at 48 kHz, 16 channels, 32 voices and four programs, with retriggers every 64 blocks and 48 events per block. The host stores stereo floats before silent submission. After WASAPI stops and MMCSS registration ends, a new instance replays the observed packet sizes and identical events offline. Every finite sample must match numerically with zero tolerance. Check the exit status and matched frame count. The same binary and event generator are used for both passes. This checks repeatability, not independent DSP correctness or audible device playback.
+
+**Español** Use la compilación de develop en una carpeta vacía. Se procesan 12 000 bloques sin pausa a 48 kHz, 16 canales, 32 voces y cuatro programas. Se reactivan las voces cada 64 bloques con 48 eventos por bloque. Se guardan en memoria las muestras estéreo antes de la entrega en silencio. Tras detener WASAPI y salir de MMCSS, otra instancia reproduce los mismos eventos y tamaños de bloque sin conexión. Se exige igualdad numérica exacta. Compruebe el código de salida y el total de cuadros. No se verificaron cortes audibles ni DAW.
+
+**简体中文**　在空目录中使用上述 develop 构建。连续处理 12,000 块，48 kHz、16 通道、32 声部、4 种音色，每 64 块重新触发，每块 48 个事件。静音提交前将立体声样本保存在内存中。停止 WASAPI 并退出 MMCSS 后，使用新实例按实测块长和相同事件离线重放，所有样本须以零容差逐一匹配。检查退出码及匹配帧数。未验证可听断音或 DAW。
+
+The host reserves 12,000 × endpoint capacity × 8 bytes for the stereo copy before starting. It rejects captures above 128 MiB. The copy is included in submission time and excluded from process time. No PCM file is written by this mode. A mismatch reports zero-based block, frame and channel, then returns failure. The CSV is written only after successful comparison. The analyzer also reports 1,000-block windows. Existing short modes and the rc.6 release candidate are unchanged.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · Instrument probe 1 · rc.6 · WASAPI shared stereo · MMCSS Audio · 48 kHz · 480 frames · 32 voices · 1056-frame buffer
+
+| Measurement | Median | p99 | Maximum | Over 10 ms |
+|---|---:|---:|---:|---:|
+| Process µs | 390.7 | 542.5 | 1181.9 | 0 / 12000 |
+| Wake to release µs | 404.8 | 559.6 | 1214.8 | 0 / 12000 |
+| Wake interval µs | 10000.2 | 10102.3 | 11004.1 | n/a |
+| Thread cycles | 1295924 | 1406706 | 3470026 | n/a |
+
+- 120 s · 576,000 MIDI events · 5,760,000 stereo frames matched · 0 silent blocks before submission
+- 0 full wakes · 0 empty queues · 0 estimated nonpositive margins · minimum estimated margin 10788.9 µs
+- Slowest process at block 9459. The 12 windows of 1000 blocks had process medians of 389.9–391.5 µs.
+- One run on one endpoint. Wake intervals measure cadence. Process and submission are compared with the rendered block span. No per-block CPU time or OS wait attribution.
