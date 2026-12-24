@@ -65,8 +65,28 @@ def verify(folder, takes, node):
     return key, report
 
 
+def verify_repeats(key, report):
+    # Rows are the answer for baseline/trial, columns for trial/baseline.
+    options = ("A", "B", "same", "unsure")
+    expected = (("oppositeVersions", "baseline", "oneSame", "unsure"),
+                ("trial", "oppositeVersions", "oneSame", "unsure"),
+                ("oneSame", "oneSame", "same", "unsure"),
+                ("unsure",)*4)
+    for control in options:
+        for i, first in enumerate(options):
+            for j, second in enumerate(options):
+                answers = [control if a == b else first if a == "baseline" else second
+                           for _, a, b in key["order"]]
+                result = summarize([(key, dict(report, answers=answers))])
+                for row in result["edges"].values():
+                    table = row["repeatsByControl"]
+                    _require(sum(sum(v.values()) for v in table.values()) == 1 and
+                             table[control][expected[i][j]] == 1, "wrong-repeat")
+
+
 def verify_summary(folder, takes, node, other_study=None):
     key, report = verify(folder, takes, node)
+    verify_repeats(key, report)
     if other_study:
         different = verify(other_study, takes, node)
         try:
@@ -88,6 +108,8 @@ def verify_summary(folder, takes, node, other_study=None):
         result = summarize([first, last])
         _require(result == summarize([last, first]) and result["sessions"] == 2, "order-dependent")
         for row in result["edges"].values():
+            _require(row["repeatsByControl"]["same"]["trial"] == 1 and
+                     row["repeatsByControl"]["unsure"]["unsure"] == 1, "pooled-repeats")
             _require(row["comparisons"] == dict(baseline=0, trial=2, same=0, unsure=2)
                      and row["controls"] == dict(A=0, B=0, same=1, unsure=1), "wrong-totals")
         for records, reason in [([], "missing-session"), ([first, first], "duplicate-session"),

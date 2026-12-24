@@ -127,6 +127,15 @@ def reissue(review, folder):
     return publish(folder, clips, key["format"])
 
 
+def _repeat(choices):
+    """Classify a session after mapping A/B back to the two audio versions."""
+    if choices.get("unsure"):
+        return "unsure"
+    if len(choices) == 1:
+        return next(iter(choices))
+    return "oneSame" if choices.get("same") else "oppositeVersions"
+
+
 def summarize(records):
     """Each session contributes two ordered comparisons and one control per boundary."""
     seen = set()
@@ -136,15 +145,22 @@ def summarize(records):
         if not seen:
             kind = key["format"]
             edges, manifest, output = study(kind)
-            totals = {edge: dict(comparisons=dict.fromkeys(("baseline", "trial", "same", "unsure"), 0),
-                                 controls=dict.fromkeys(("A", "B", "same", "unsure"), 0)) for edge in edges}
+            for edge in edges:
+                controls = dict.fromkeys(("A", "B", "same", "unsure"), 0)
+                patterns = ("baseline", "trial", "same", "oppositeVersions", "oneSame", "unsure")
+                totals[edge] = dict(comparisons=dict.fromkeys(("baseline", "trial", "same", "unsure"), 0),
+                                    controls=controls, repeatsByControl={
+                                        c: dict.fromkeys(patterns, 0) for c in controls})
         _require(key["format"] == kind, "mixed-studies")
         _require(result["session"] not in seen, "duplicate-session")
         seen.add(result["session"])
         for edge, row in totals.items():
-            for choice, count in result["preferences"][edge].items():
+            choices = result["preferences"][edge]
+            for choice, count in choices.items():
                 row["comparisons"][choice] += count
-            row["controls"][result["identicalPairs"][edge]] += 1
+            control = result["identicalPairs"][edge]
+            row["controls"][control] += 1
+            row["repeatsByControl"][control][_repeat(choices)] += 1
     _require(seen, "missing-session")
     return dict(format=output, manifest=manifest, sessions=len(seen), edges=totals)
 

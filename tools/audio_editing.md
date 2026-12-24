@@ -1041,3 +1041,40 @@ Use a new folder for each session. Keep key.json private. The four source-frame 
 `pitch-transition-key/1` pins eight labeled excerpts. The existing `pitch-edge-answers/1` session binding applies. Repeat --pair to pool distinct sessions of the same study into `pitch-transition-summary/1`. Mixed studies, changed excerpts and duplicate sessions are rejected. Omitting --transitions retains the original 24-trial phrase study.
 
 Windows x64, Python 3.12.14, Node 24.19.0. Two simulated sessions per study. Transition centers, original continuation, reissue and scoring checked with simulated playback events. Edge 159.0.4402.78 completed 24 muted plays on one transition page. All 12 simulated answers and the session digest matched the download. No listener evidence.
+
+#### Repeat choices and transition experiment · Experimental
+
+- JA　同じ場所を左右逆にしても同じ音を選んだかを、原音同士の確認問題の回答別に集計します。別の実験では、原音との差を44フレームかけて徐々に反映しました。16か所のうち7か所で切替時の差が縮まりました。周辺の最大増加量は変わらず、聴感の改善は未確認です。
+- EN　Group repeated choices after swapping A/B by the original/original response. A separate 44-frame fade reduced join differences at seven of 16 locations. The largest surrounding increase stayed unchanged. Audibility remains untested.
+- ES　Las elecciones al invertir A/B se agrupan según la respuesta al control con dos originales. En otro ensayo, un fundido de 44 tramas redujo la diferencia en 7 de 16 uniones. El mayor aumento cercano se mantuvo. Falta comprobar el efecto audible.
+- ZH　按两段原音对照题的回答，统计互换 A/B 后的选择。另一次实验用 44 帧渐变，在 16 处衔接中有 7 处差值减小。周边最大增幅未变，听感尚未验证。
+
+[Summary CLI](pitch_phrase_listen.py) · [Response tests](test_pitch_phrase_listen.py) · [Transition study](pitch_transition_study.py)
+
+```sh
+python -B tools/pitch_phrase_listen.py summarize --pair review/key.json pitch-edge-answers.json
+python -B tools/pitch_transition_study.py artifacts/pitch-listen-v1
+```
+
+Both summary formats add `edges[location].repeatsByControl`. Rows A, B, same and unsure describe the identical pair. Each session increments one cell per location. Existing votes remain intact. No session is weighted or excluded by its choices.
+
+| Column | Reversed pair results |
+|---|---|
+| baseline / trial | Chose the same version twice, changing buttons |
+| same | Reported no difference twice |
+| oppositeVersions | Chose different versions by pressing the same button twice |
+| oneSame | One version choice and one no-difference response |
+| unsure | At least one undecided response |
+
+Windows x64, Python 3.12.14, Node 24.19.0. Both studies passed all 4 × 4 × 4 simulated answer combinations. Sessions do not establish independent listener counts.
+
+The separate study runs the two edge fixtures above. Starting at the first changed sample inward from each end, it multiplies the edited-minus-source signal by (1 − cos(πi/45))/2 for i = 1…44, then rounds the resulting PCM16 sample. It locates the new first difference after rounding. A candidate must strictly reduce the absolute join delta, preserve or reduce both peak step and peak step increase in the original 1103-step window, and change 441-frame energy by at most 0.25 dB. Undefined energy ratios and missing joins retain the current render.
+
+| Recording | Shift (cent) | Selected / tested | Maximum absolute join delta before → after (PCM16) |
+|---|---:|---:|---:|
+| m2 | +200 | 2 / 4 | 4 → 1 |
+| m2 | −200 | 2 / 4 | 4 → 1 |
+| f1 | +200 | 2 / 4 | 50 → 1 |
+| f1 | −200 | 1 / 4 | 36 → 1 |
+
+Maximum absolute energy change among selected fades was 0.05524 dB. The largest same-frame increase stayed at 1956 PCM16 counts. All 35 paired pitch windows, protected breaks and span endpoints were sample-identical to the existing renders. JSON reports both alternatives and the selection flag. Candidates remain in memory. No SDK renderer, saved edit or listening stimulus changed.
