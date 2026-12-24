@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 
 from ostf_sdk.core import (CoreNotePlacement, stage_notation_beams, stage_notation_ending,
-                           stage_notation_rests, stage_piano_score)
+                           stage_notation_rests, stage_notation_spelling, stage_piano_score)
 from move_staff import (StaffEditError, inspect_beams, inspect_rest_joins, inspect_rest_splits,
                         join_rests, preview_rest_join, preview_rest_split, split_rest)
 
@@ -220,6 +220,52 @@ def check_meter_changes():
     print("PASS meter changes and exact restoration in both voices")
 
 
+def check_key_changes():
+    piano = stage_piano_score(4, [CoreNotePlacement("n", 480, 960, 60)], [], [],
+                              meters=[(0, 4, 4), (1, 5, 8, [3, 2])], pickup_ticks=480).copy_bytes()
+    source = stage_notation_spelling(piano, [(0, 0), (1, 2), (2, -1)], []).copy_bytes()
+    view = inspect_beams(source)
+    assert all(m["keySignature"] is None for m in inspect_beams(piano)["measures"])
+    assert [m["keySignature"] for m in view["measures"]] == [
+        {"fifths": f, "at": at} for f, at in [(0, 0), (2, 480), (-1, 1680), (-1, 1680)]]
+    for voice in ("voice", "lower-voice"):
+        key = next(e["eventId"] for e in view["events"]
+                   if e["voiceId"] == voice and e["measureId"] == "bar:2")
+        scan = inspect_rest_splits(source, key)
+        assert scan["measure"]["meter"]["at"] == 480
+        assert scan["measure"]["keySignature"]["at"] == 1680
+        assert scan["measure"]["clefsByStaff"] == {
+            "staff": {"sign": "G", "line": 2}, "bass": {"sign": "F", "line": 4}}
+        choice, = scan["candidates"]
+        assert choice["splitTick"] == 2400
+        reject("STALE_SOURCE", piano, key, 2400, digest(source))
+        changed = split_rest(source, digest(source), key, 2400)
+        before, after = json.loads(source), json.loads(changed)
+        assert before["tracks"] == after["tracks"] and before["timeline"] == after["timeline"]
+        for field in ("staves", "attributeChanges", "measures"):
+            assert before["notation"][field] == after["notation"][field]
+        ids = [e["id"] for e in choice["added"]]
+        assert inspect_rest_joins(changed, ids[0])["measure"] == scan["measure"]
+        assert join_rests(changed, digest(changed), ids) == source
+
+    # A changing clef cannot be reconstructed by this piano writer.
+    doc = json.loads(source)
+    doc["notation"]["attributeChanges"].append({
+        "id": "clef:2", "partId": "part", "staffId": "bass", "measureId": "bar:2",
+        "offsetQuarter": {"numerator": 0, "denominator": 1},
+        "attributes": {"clef": {"sign": "G", "line": 2}}})
+    unsupported = json.dumps(doc, separators=(",", ":")).encode()
+    reject("UNSUPPORTED_SOURCE", unsupported, key, 2400)
+    for inspect in (inspect_rest_splits, inspect_rest_joins):
+        try:
+            inspect(unsupported, key)
+        except StaffEditError as exc:
+            assert str(exc) == "UNSUPPORTED_SOURCE"
+        else:
+            raise AssertionError("Unexpected acceptance of a clef change")
+    print("PASS keys, fixed clefs, unchanged tracks and rejection of a clef change")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
@@ -227,3 +273,4 @@ if __name__ == "__main__":
     check_join()
     check_split_positions()
     check_meter_changes()
+    check_key_changes()

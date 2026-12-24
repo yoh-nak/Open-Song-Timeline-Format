@@ -493,3 +493,38 @@ report = inspect_rest_splits(source, key)
 assert report["measure"]["meter"] == dict(numerator=5, denominator=8, printedBeats=[3, 2], at=480)
 assert [c["splitTick"] for c in report["candidates"]] == [2400]
 ~~~
+
+<a id="rest-key"></a>
+
+### Written key and clefs / 調号と音部記号 / Armadura y claves / 调号与谱号
+
+EN · In the bar list and both rest queries, `keySignature` is null when absent. Explicit zero fifths means no sharps or flats. Positive values count sharps and negative values count flats. The written key and meter each have their own Source Tick. `clefsByStaff` maps staff IDs to fixed clefs. Mid-score clef changes fail with `UNSUPPORTED_SOURCE`.
+
+JA · 小節一覧と休符の分割・結合候補で、調号の指定がなければ `keySignature` は null です。`fifths` の正はシャープ、負はフラットの数、0 はどちらもない明示指定です。調号と拍子の指定位置は独立しています。`clefsByStaff` は譜表 ID ごとの固定の音部記号です。曲中の音部記号変更は `UNSUPPORTED_SOURCE` で拒否します。
+
+ES · En la lista de compases y ambas consultas, una armadura ausente da null. El signo de `fifths` indica sostenidos (+) o bemoles (−) y cero es explícito. Armadura y compás tienen posiciones independientes. Las claves son fijas por pentagrama. Cambiarlas durante la obra produce `UNSUPPORTED_SOURCE`.
+
+ZH · 小节列表和两种休止符查询中，未指定调号时返回 null。`fifths` 的正负分别表示升号和降号的数量，0 表示明确指定无升降号。调号和拍号各有独立的起始位置。每个谱表的谱号固定，曲中变更谱号会返回 `UNSUPPORTED_SOURCE`。
+
+| Source Tick | meter / 拍子 | keySignature.fifths / 調号 | keySignature.at |
+|---:|---|---:|---:|
+| 0 | 4/4 | 0 | 0 |
+| 480 | (3+2)/8 | +2 | 480 |
+| 1680 | (3+2)/8 | −1 | 1680 |
+| 2880 | (3+2)/8 | −1 | 1680 |
+
+~~~python
+from ostf_sdk.core import stage_piano_score, stage_notation_spelling
+from move_staff import inspect_beams, inspect_rest_splits
+
+piano = stage_piano_score(4, [], [], [], meters=[(0, 4, 4), (1, 5, 8, [3, 2])],
+                          pickup_ticks=480).copy_bytes()
+score = stage_notation_spelling(piano, [(0, 0), (1, 2), (2, -1)], []).copy_bytes()
+rest = next(e for e in inspect_beams(score)["events"]
+            if e["measureId"] == "bar:2" and e["voiceId"] == "lower-voice")
+scan = inspect_rest_splits(score, rest["eventId"])
+assert scan["measure"]["keySignature"] == {"fifths": -1, "at": 1680}
+assert scan["measure"]["meter"]["at"] == 480
+assert scan["measure"]["clefsByStaff"]["bass"] == {"sign": "F", "line": 4}
+assert [c["splitTick"] for c in scan["candidates"]] == [2400]
+~~~

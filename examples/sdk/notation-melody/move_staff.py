@@ -166,7 +166,14 @@ def _stage_rests(doc, source, expected_sha256, event_ids, *, split=False, source
 
 def _measure_rows(doc):
     notation = doc["notation"]
-    printed = notation["staves"][0]["initialAttributes"]["meter"]
+    initial = notation["staves"][0]["initialAttributes"]
+    printed = initial["meter"]
+    # Exact SDK piano scores have fixed staff clefs and part-wide written keys.
+    clefs = {s["id"]: s["initialAttributes"]["clef"] for s in notation["staves"]}
+    key = initial.get("key")
+    key_at = 0
+    keys = {c["measureId"]: c["attributes"]["key"]
+            for c in notation.get("attributeChanges", []) if "key" in c["attributes"]}
     # The numerator alone cannot distinguish 3+2 from 2+3.
     changes = {c["measureId"]: c["attributes"]["meter"]
                for c in notation.get("attributeChanges", []) if "meter" in c["attributes"]}
@@ -176,6 +183,8 @@ def _measure_rows(doc):
     meter = meters[0]
     for measure in notation["measures"]:
         start = cursor
+        if measure["id"] in keys:
+            key, key_at = keys[measure["id"]], start
         printed = changes.get(measure["id"], printed)
         meter = meters.get(start, meter)
         nominal = 4 * doc["ppq"] * meter["numerator"] // meter["denominator"]
@@ -186,6 +195,8 @@ def _measure_rows(doc):
         closing = measure is notation["measures"][-1] and not pickup and duration < nominal
         measures.append({"measureId": measure["id"], "label": measure["label"],
                          "startTick": start, "endTickExclusive": cursor,
+                         "keySignature": {"fifths": key["fifths"], "at": key_at} if key else None,
+                         "clefsByStaff": {staff: dict(clef) for staff, clef in clefs.items()},
                          "meter": {"numerator": meter["numerator"], "denominator": meter["denominator"],
                                    "printedBeats": list(printed["groups"][0]["beats"]),
                                    "at": meter["at"]},
