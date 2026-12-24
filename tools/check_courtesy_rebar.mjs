@@ -49,12 +49,7 @@ for (const [before, after, tick, from, to, manual, reject] of [
     results.push(null);
   } else {
     const changed = stage(after,source);
-    // Splitting after the meter edit can auto-beam newly created eighths.
-    // Compare written events and tie ownership independently of that choice.
-    const expected = JSON.parse(Buffer.from(marked(after,to))).notation;
-    const actual = JSON.parse(Buffer.from(changed)).notation;
-    assert.deepEqual(actual.events,expected.events);
-    assert.deepEqual(actual.spans.filter(s=>s.kind==="tie"),expected.spans.filter(s=>s.kind==="tie"));
+    assert.deepEqual(changed,marked(after,to));
     assert.equal(hash(stage(before,changed)),original,JSON.stringify(cases.at(-1)));
     const doc = JSON.parse(Buffer.from(changed));
     const signs = doc.notation.events.filter(e=>e.accidental?.cautionary);

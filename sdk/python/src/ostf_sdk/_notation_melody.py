@@ -320,7 +320,7 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits
 
 
 class _BeamPositions(set):
-    """Primary breaks keyed by voice, measure and local tick, independent of segment IDs."""
+    """Primary breaks keyed by voice and absolute Source Tick, independent of bar and segment IDs."""
 
 
 def _add_beams(events, spans, beams, bars, capture_breaks=None):
@@ -374,8 +374,9 @@ def _add_beams(events, spans, beams, bars, capture_breaks=None):
             flush()
             continue
         q = e["offsetQuarter"]
-        ends = bars[int(e["measureId"][4:])].ends
-        beat = e["voiceId"], e["measureId"], next(stop for stop in ends if q["numerator"] * 480 < stop * q["denominator"])
+        bar = bars[int(e["measureId"][4:])]
+        tick = q["numerator"] * 480 // q["denominator"]
+        beat = e["voiceId"], e["measureId"], next(stop for stop in bar.ends if tick < stop)
         if beat != last_beat:
             flush()
         last_beat = beat
@@ -384,10 +385,10 @@ def _add_beams(events, spans, beams, bars, capture_breaks=None):
                 group = saved_group(chord)
                 if not group or group != saved_group(run[-1]):
                     if capture_breaks is not None:
-                        capture_breaks.add((e["voiceId"], e["measureId"], q["numerator"] * 480 // q["denominator"]))
+                        capture_breaks.add((e["voiceId"], bar.start + tick))
                     flush()
             elif remaining is not None:
-                position = e["voiceId"], e["measureId"], q["numerator"] * 480 // q["denominator"]
+                position = e["voiceId"], bar.start + tick
                 if position in remaining:
                     remaining.remove(position)
                     flush()
@@ -399,7 +400,10 @@ def _add_beams(events, spans, beams, bars, capture_breaks=None):
         run.append(chord)
     flush()
     if remaining:
-        raise SdkError("SDK.INVALID_ARGUMENT", "Tie edit would remove a primary beam break.", pointer="/notation/spans")
+        voice, tick = min(remaining, key=lambda pos: (pos[1], pos[0]))
+        raise SdkError("SDK.INVALID_ARGUMENT",
+                       f"Cannot retain primary beam break in {voice} at Source Tick {tick}.",
+                       pointer="/notation/spans")
     if cuts:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a break inside a beam group.")
 
@@ -1193,14 +1197,19 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
     jump = None
     directions = None
     if source is not None:
-        old_count, prior, _, prior_dots, previous, saved, beams, saved_meters, old_pickup, ending, repeats, jump, directions = _review(source, lower_voice is not None, cross is not None, allow_chords)
+        positions = _BeamPositions()
+        old_count, prior, _, prior_dots, previous, saved, beams, saved_meters, old_pickup, ending, repeats, jump, directions = _review(
+            source, lower_voice is not None, cross is not None, allow_chords, capture_breaks=positions)
         if pickup_ticks is None:
             pickup_ticks = old_pickup
         if meters is None and type(measure_count) is int:
             meters = [row for row in saved_meters if row[0] < measure_count]
-        if any(row[0] == "tie" for row in directions[5]):
+        if directions[6] or any(row[0] == "tie" for row in directions[5]):
             before, _ = _meter_map(old_count, saved_meters, old_pickup, ending)
             after, _ = _meter_map(measure_count, meters, pickup_ticks, ending)
+            # Reuse the split editor's automatic grouping when the beat grid moves.
+            if directions[6] and any(a.ends != b.ends or a.simple != b.simple for a, b in zip(before, after)):
+                beams = positions
             signs = _rebar_courtesy(directions[5], before, after)
             directions = (*directions[:5], signs, *directions[6:])
         if dotted is None:
