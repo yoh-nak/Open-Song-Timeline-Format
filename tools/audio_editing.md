@@ -1018,3 +1018,26 @@ Repeat `--native` on the edge regression command with absolute paths to trusted 
 |---|---|
 | Clang | `53f405c857e1de00f47f5a1ac4df398ae6c9ab1e3cccae09c373fd10caa00182` |
 | MSVC | `be8177244228fb1678fc92386574afa34c5cbb977e62e8d5f556fe988a019aa4` |
+
+#### Blind comparisons at measured peaks · Experimental
+
+[Local A/B tool](pitch_phrase_listen.py) · [Verification](test_pitch_phrase_listen.py)
+
+- JA　上下2半音の移調で、隣接サンプル差の絶対値が最も増えた位置を中央にします。原音と編集後に同じ録音の続きをつなぎます。試聴者には listen.html だけを渡し、中央付近のクリックや音量低下に注目してもらいます。音程差は聞き分けられる可能性があります。回答は継ぎ目の自然さに関する好みです。
+- EN　Center on the largest measured step increase per recording and direction. Both versions retain the same original continuation. Give listeners only listen.html and ask about clicks or level drops near the center. Pitch may reveal the edit. Responses describe perceived naturalness.
+- ES　Cada fragmento se centra en el mayor aumento del salto por toma y dirección. Ambas versiones conservan la misma continuación original. Comparta solo listen.html y pida atención a clics o bajadas de volumen en el centro. El tono puede revelar la edición. Se valora la naturalidad.
+- ZH　每段录音按升降方向分别以采样差增幅最大处为中心。两版均保留原录音后续内容。仅向听者提供 listen.html，留意中央附近的爆音或音量下降。音高可能暴露编辑，回答表示对衔接自然度的偏好。
+
+```sh
+python -B tools/pitch_phrase_listen.py prepare artifacts/pitch-listen-v1 review --transitions
+python -B tools/test_pitch_phrase_listen.py review artifacts/pitch-listen-v1
+python -B tools/pitch_phrase_listen.py reissue review another
+python -B tools/pitch_phrase_listen.py decode review/key.json pitch-edge-answers.json
+python -B tools/pitch_phrase_listen.py summarize --pair review/key.json pitch-edge-answers.json
+```
+
+Use a new folder for each session. Keep key.json private. The four source-frame centers at 44100 Hz are m2 166504 (+200), 166575 (−200), f1 361039 (+200), 361035 (−200). The existing player repeats each 300 ms excerpt after 200 ms of silence. Only the excerpt ends have the added 5 ms fades. The 12 shuffled trials include both A/B orders and an original/original control per location.
+
+`pitch-transition-key/1` pins eight labeled excerpts. The existing `pitch-edge-answers/1` session binding applies. Repeat --pair to pool distinct sessions of the same study into `pitch-transition-summary/1`. Mixed studies, changed excerpts and duplicate sessions are rejected. Omitting --transitions retains the original 24-trial phrase study.
+
+Windows x64, Python 3.12.14, Node 24.19.0. Two simulated sessions per study. Transition centers, original continuation, reissue and scoring checked with simulated playback events. Edge 159.0.4402.78 completed 24 muted plays on one transition page. All 12 simulated answers and the session digest matched the download. No listener evidence.

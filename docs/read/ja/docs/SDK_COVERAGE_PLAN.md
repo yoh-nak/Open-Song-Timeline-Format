@@ -71,6 +71,8 @@
 
 [separation-host/28](../../../../examples/sdk/separation-host/README.md#modes) · Windows x64 rc.4, Python 3.12.14. 合成HPSSの共通・独立処理を比較。左右で打音をずらした場合の音量差の誤差は+1.83、+0.42 dB。聴感未評価。
 
+[separation-host/29](../../../../examples/sdk/separation-host/README.md#prepare-modes) · Windows x64 rc.4, Python 3.12.14. ステレオWAV1本から共通・独立HPSSを準備。各70,037フレーム。中断・再試行・移動後の再読込を確認。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
@@ -1154,6 +1156,8 @@ audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追
 オフライン例 onset-pitch-ceiling/1 はフルートとチェロ519区間で上限4種を比較。1400 Hzでは700 Hzに対し一致66件を得て1件を失った。倍音照合で高域の一致をさらに1件失った。既定値は維持。
 
 オフライン例 onset-ceiling-context/1 は643区間中104件でオクターブ違いを確認。前後の窓で決められない場合に低い候補を残すと一致2件を回復したが、高音の一致29件を失った。自動適用なし。
+
+オフライン例 onset-octave-bands/1 は104件でスペクトル2184列を測定。21窓の多数決で高音の一致を5件失った。事後に試した前後の窓の照合では同じ区間で一致1件を回復し、失った一致はなかった。
 
 オフライン例 onset-half-period/1 はフルート2件で700 Hzをわずかに超える極小点を確認。残差と倍音で2群の低いオクターブ5件が一致し、判定対象の一致135件は維持。印を付けたほか3件は範囲外。既定値は維持。
 

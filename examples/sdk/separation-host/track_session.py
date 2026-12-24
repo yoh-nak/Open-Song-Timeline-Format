@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import tempfile
 
 from track_import import Timeline, prepare, require, unique
@@ -18,14 +17,20 @@ def checksum(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def copy_verified(stream, path, expected):
+def copy_verified(stream, path, expected, checkpoint=uninterrupted):
     stream.seek(0)
     with path.open("xb") as dst:
-        shutil.copyfileobj(stream, dst, length=65536)
-    require(digest(path) == expected, "Saved audio digest mismatch")
+        while True:
+            checkpoint()
+            data = stream.read(65536)
+            if not data:
+                break
+            if dst.write(data) != len(data):
+                raise OSError("Short session write")
+    require(digest(path, checkpoint=checkpoint) == expected, "Saved audio digest mismatch")
 
 
-def save_session(timeline, destination):
+def save_session(timeline, destination, *, checkpoint=uninterrupted):
     """Save the last applied pair into a new sibling-staged directory."""
     snap = timeline.snapshot
     tracks = timeline.tracks
@@ -38,14 +43,15 @@ def save_session(timeline, destination):
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".session-") as temp:
         staged = Path(temp) / "session"
         staged.mkdir()
-        copy_verified(snap.source, staged / "source.wav", snap.source_hash)
+        copy_verified(snap.source, staged / "source.wav", snap.source_hash, checkpoint)
         for track, output in zip(tracks, meta["outputs"]):
             require(track.role == output["role"], "Mismatched track pair")
-            copy_verified(track._file, staged / (track.role + ".wav"), output["sha256"])
+            copy_verified(track._file, staged / (track.role + ".wav"), output["sha256"], checkpoint)
         (staged / "result.json").write_bytes(snap.manifest)
         if snap.guide is not None:
             (staged / "guide.json").write_bytes(snap.guide)
         (staged / "session.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf8")
+        checkpoint()
         if os.path.lexists(destination):
             raise FileExistsError(destination)
         staged.rename(destination)

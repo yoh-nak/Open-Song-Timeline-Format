@@ -56,6 +56,10 @@ def verify_steps(dry, wet, changed, result):
                  "preview-transition")
 
 
+CASES = (("m2", 79380, 11592, 63480, "unvoiced"),
+         ("f1", 273420, 29256, 65136, "undetected"))
+
+
 def check(source, digest, start, left, right, kind, root, node, workers=()):
     _require(_sha(source.read_bytes()) == digest, "wrong-recording")
     frames = 88200
@@ -118,6 +122,7 @@ def check(source, digest, start, left, right, kind, root, node, workers=()):
             # One dry period including distance zero at 44100 Hz, pitch <= 1000 Hz.
             _require(min(edge.values()) >= 45 and sum(edge.values()) <
                      row["endFrameExclusive"]-row["startFrame"], "unexpected-edge")
+    return pair
 
 
 if __name__ == "__main__":
@@ -130,8 +135,7 @@ if __name__ == "__main__":
     guards()
     refs = json.loads((EXAMPLES/"pitch_listen.json").read_bytes())["results"]
     hashes = {r["file"]: r["sourceSha256"] for r in refs}
-    for singer, start, left, right, kind in (("m2", 79380, 11592, 63480, "unvoiced"),
-                                             ("f1", 273420, 29256, 65136, "undetected")):
+    for singer, start, left, right, kind in CASES:
         name = singer+"_long_straight_a.wav"
         with tempfile.TemporaryDirectory() as tmp:
             check(args.takes/name, hashes[name], start, left, right, kind, Path(tmp), args.node,

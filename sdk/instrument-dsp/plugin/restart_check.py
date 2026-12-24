@@ -51,14 +51,18 @@ if __name__ == "__main__":
     mode.add_argument("--recovered", action="store_true")
     mode.add_argument("--loop", action="store_true")
     mode.add_argument("--retained", action="store_true")
+    mode.add_argument("--parallel", action="store_true")
     parser.add_argument("--timed", action="store_true", help="require restart and thread timing data")
     args = parser.parse_args()
-    loop = args.loop or args.retained
+    retained = args.retained or args.parallel
+    loop = args.loop or retained
     recovered = args.recovered or loop
     result = "recovered.bin" if recovered else "moved.bin"
     trace = "wasapi-recovered.csv" if recovered else "wasapi-automation-restart.csv"
     if loop:
         trace = "wasapi-restart-retained.csv" if args.retained else "wasapi-restart-loop.csv"
+        if args.parallel:
+            trace = "wasapi-parallel.csv"
         if Path("moved.bin").read_bytes() != Path("captured.bin").read_bytes():
             raise ValueError("last rotation did not persist")
     verify(Path("captured.bin").read_bytes(), Path(result).read_bytes(), recovered,
@@ -69,8 +73,10 @@ if __name__ == "__main__":
         raise ValueError("missing automation trace")
     if ("restart_loop" in rows[0]) != loop:
         raise ValueError("wrong restart mode")
-    if args.retained or "retained" in rows[0]:
-        if rows[0].get("retained") != str(int(args.retained)):
+    if ("peer_a_cycles" in rows[0]) != args.parallel:
+        raise ValueError("wrong parallel mode")
+    if retained or "retained" in rows[0]:
+        if rows[0].get("retained") != str(int(retained)):
             raise ValueError("wrong MMCSS mode")
         verify_transitions(Path("transitions.bin").read_bytes(), Path(result).read_bytes())
         print("200 state transitions verified")

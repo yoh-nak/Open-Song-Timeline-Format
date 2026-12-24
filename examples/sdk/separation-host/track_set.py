@@ -172,8 +172,13 @@ class TrackSet:
                 "Empty or duplicate clip ID")
         require(folder.is_dir() and not folder.is_symlink(), "Invalid session directory")
         checkpoint()
-        pair = open_session(folder, checkpoint=checkpoint)
+        return self._adopt(clip_id, open_session(folder, checkpoint=checkpoint), start)
+
+    def _adopt(self, clip_id, pair, start):
+        """Take ownership of a verified timeline, closing it on failure."""
         try:
+            require(isinstance(clip_id, str) and clip_id.strip() and clip_id not in self._pairs,
+                    "Empty or duplicate clip ID")
             first, second = pair.tracks
             require(first.rate == self.rate, "Sample rate mismatch")
             check_range(start, first.frames)
@@ -280,8 +285,9 @@ class TrackSet:
                 result.append(Block(item.clip_id, track.role, lo - start, item.channels, pcm))
         return tuple(result)
 
-    def save(self, destination):
+    def save(self, destination, *, checkpoint=uninterrupted):
         require(self._pairs, "No pairs")
+        revision = self.revision
         if os.path.lexists(destination):
             raise FileExistsError(destination)
         custom = any(c != Control() for c in self._controls.values())
@@ -291,13 +297,15 @@ class TrackSet:
             stage.mkdir()
             for i, (item, pair) in enumerate(self._pairs.values()):
                 # Neither host IDs nor manifest fields are interpreted as paths.
-                save_session(pair, stage / f"pair-{i}")
+                save_session(pair, stage / f"pair-{i}", checkpoint=checkpoint)
                 row = item.record()
                 if custom:
                     row["controls"] = {role: vars(self.control(item.clip_id, role))
                                        for role in item.roles}
                 index["clips"].append(row)
             (stage / "set.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf8")
+            checkpoint()
+            require(self.revision == revision, "Timeline changed during save")
             if os.path.lexists(destination):
                 raise FileExistsError(destination)
             stage.rename(destination)

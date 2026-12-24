@@ -16,6 +16,7 @@
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
 | Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) · [27 L/R](#interaction) · [28 A/B](#modes) |
+| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) |
 
 <a id="en"></a>
 ## English
@@ -1699,6 +1700,80 @@ percibida. El método predeterminado se mantiene.
 | role | harmonic / percussive |
 | offset, frames | 0 ≤ offset, 1 ≤ frames ≤ 65536, offset + frames ≤ source frames |
 | ValueError | Invalid range, role, clip IDs, shape or source mismatch / 範囲・成分・ID・構成・原音の不一致 / Intervalo, pista, ID, formato u origen incorrectos / 范围、分量、标识、格式或原音不符 |
+
+<a id="prepare-modes"></a>
+## separation-host/29 · One stereo WAV / ステレオ1本から比較 / Un WAV estéreo / 单个立体声 WAV
+
+[hpss_modes.py](hpss_modes.py) · [check_prepare_modes.py](check_prepare_modes.py) ·
+[A/B](#modes) · [wav_host.py](wav_host.py) · [track_session.py](track_session.py) · [track_set.py](track_set.py)
+
+`prepare_hpss_modes(lib, source, destination, *, origin=0, block=65521, progress=None, checkpoint=uninterrupted) -> Path`
+
+```sh
+python hpss_modes.py LIBRARY input.wav new-set --origin 0 --block 4093
+python check_prepare_modes.py LIBRARY
+```
+
+```python
+from pathlib import Path
+from hpss_modes import preview_hpss_modes
+from track_set import TrackSet
+
+song = TrackSet.open(Path("new-set"))
+try:
+    n = min(song.placements[0].frames, 4096)
+    ab = preview_hpss_modes(song, "S", "L", "R", "percussive", 0, n)
+    print(ab.linked.peak, ab.independent.peak)
+finally:
+    song.close()
+```
+
+```text
+PCM16 WAV → snapshot → S stereo → L mono → R mono → verify → new-set/
+                       audible    muted    muted              set.json
+                                                              pair-0/  pair-1/  pair-2/
+progress(key, done, total)    key ∈ {S,L,R}    done, total = frames per pass
+origin ≥ 0    origin + frames ≤ 2⁶⁴ − 1    1 ≤ block ≤ 65536
+```
+
+**日本語**　オフラインでステレオPCM16 WAVから比較用の3組を作ります。origin は原音と
+配置の開始フレームです。Sだけを通常のミックスに使い、独立処理は ab.independent.pcm
+から取得します。左右のモノラルをそのままミックスに足すと音が重なります。
+progress が真を返すと InterruptedError、checkpoint() の例外でも中止します。
+進捗は各処理で数え直します。保存が確定するのは関数が正常に戻った時点です。
+親フォルダは事前に用意し、保存先には新しい名前を指定してください。原音と結果の一時コピー用に
+空き容量が必要です。WindowsでDLLの依存先を指定する場合は --dll-dir DIR を追加します。
+
+**English**　Prepare three offline pairs from one stereo PCM16 WAV. Origin sets
+both source and placement start. Only S contributes to the default mix. Select
+ab.independent.pcm for independent stereo instead of summing mono clips.
+Return true from progress for InterruptedError or raise from checkpoint() to cancel.
+Progress restarts each pass. Only a successful return confirms publication.
+Use a new name under an existing parent with space for temporary audio copies.
+On Windows append --dll-dir DIR if required.
+
+**Español**　Prepare tres pares sin conexión desde un WAV PCM16 estéreo. Origin
+fija el inicio del original y de los clips. Solo S entra en la mezcla inicial.
+Use ab.independent.pcm para el estéreo independiente. Para cancelar, devuelva
+verdadero desde progress (InterruptedError) o lance una excepción en checkpoint().
+El progreso se reinicia en cada pasada. Espere el retorno correcto antes de usar
+el conjunto. Elija un nombre nuevo en una carpeta existente con espacio para
+copias temporales. En Windows añada --dll-dir DIR si hace falta.
+
+**简体中文**　从单个立体声 PCM16 WAV 离线生成三组结果。origin 指定原音和片段起始帧。
+默认混音只使用 S，独立处理请读取 ab.independent.pcm。progress 返回真会触发
+InterruptedError，也可在 checkpoint() 中抛出异常取消。每轮重新计算进度，函数成功返回
+后方可使用结果。请选择已有目录下的新名称，并为临时副本预留空间。Windows 如有需要可加
+--dll-dir DIR。
+
+| Errors · エラー · Errores · 错误 | Condition · 条件 · Condición · 条件 |
+|---|---|
+| FileExistsError | Destination exists / 保存先が既存 / Destino existente / 目标已存在 |
+| ValueError | Wrong PCM shape, range or changed source / 形式・範囲不正、原音変更 / Formato, rango u origen modificado / 格式、范围错误或原音变更 |
+| OSError | File failure / 入出力失敗 / Fallo de archivo / 文件读写失败 |
+
+`wav_host.export`, `track_session.save_session`, `TrackSet.save` — optional keyword
+`checkpoint=uninterrupted` · 任意の中止確認 · control opcional de cancelación · 可选取消检查。
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求

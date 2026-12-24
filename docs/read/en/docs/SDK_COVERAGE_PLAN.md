@@ -71,6 +71,8 @@
 
 [separation-host/28](../../../../examples/sdk/separation-host/README.md#modes) · Windows x64 rc.4, Python 3.12.14. Synthetic HPSS A/B, linked vs two mono. Offset hit L/R error +1.83 vs +0.42 dB. No listening test.
 
+[separation-host/29](../../../../examples/sdk/separation-host/README.md#prepare-modes) · Windows x64 rc.4, Python 3.12.14. One stereo WAV to linked and independent HPSS. 70,037 frames per pass. Cancellation, retry and relocation verified.
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · In the Python --refine-harmonics example, false changes fell from 16 to zero across 64 synthetic mixtures lasting 80–200 ms. All 16 solo decay controls corrected ±25 cent offsets.
@@ -1154,6 +1156,8 @@ The audio-analysis example compares optional weak peak filtering with no additio
 The offline onset-pitch-ceiling/1 example compared four ceilings on 519 flute and cello centers. At 1400 Hz, 66 labels gained matches and one lost its match versus 700 Hz. The harmonic guard lost another high match. Defaults unchanged.
 
 The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643 centers. Choosing the lower pitch when neighbors were inconclusive recovered two label matches but lost 29 high matches. No automatic change.
+
+The offline onset-octave-bands/1 example measured 2184 spectral columns on 104 conflicts. Voting across 21 windows lost five high matches. A post hoc outer-window check recovered one match without losses on these same passages.
 
 The offline onset-half-period/1 diagnostic found two flute minima just over 700 Hz. Combined residual and harmonic checks recovered five low octaves across two groups without losing any of 135 eligible matches. Three flagged estimates still missed. Defaults unchanged.
 

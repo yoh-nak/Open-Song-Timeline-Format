@@ -8,19 +8,26 @@ import subprocess
 import tempfile
 
 from pitch_edge_listen import FADE, HALF, RATE, identity
-from pitch_phrase_listen import EDGES, decode, reissue, summarize
+from pitch_phrase_listen import CASES, EDGES, PEAKS, TRANSITION, decode, reissue, summarize
 from pitch_session import _require, _sha
 
 
 def verify(folder, takes, node):
     page = folder/"listen.html"
     key = json.loads((folder/"key.json").read_bytes())
-    data = json.loads(page.read_text("utf8").split("const data = ")[1].split(";")[0])
-    _require(data["session"] == identity(key) and len(data["trials"]) == 24, "wrong-session")
+    text = page.read_text("utf8")
+    data = json.loads(text.split("const data = ")[1].split(";")[0])
+    transitions = key["format"] == TRANSITION
+    edges = PEAKS if transitions else EDGES
+    _require(data["session"] == identity(key) and len(data["trials"]) == 3*len(edges), "wrong-session")
+    _require(set(data) == {"audio", "trials", "session"} and all(e not in text for e in edges),
+             "visible-label")
+    if transitions:
+        _require("中央付近のクリック" in text, "missing-cue")
     wavs = [base64.b64decode(s, validate=True) for s in data["audio"]]
-    _require(len(wavs) == len(set(wavs)) == 16, "missing-audio")
+    _require(len(wavs) == len(set(wavs)) == 2*len(edges), "missing-audio")
     for (edge, a, b), indices in zip(key["order"], data["trials"]):
-        singer, frame = edge.split("@")
+        singer, frame = edge.split(":")[0].split("@")
         source = (takes/(singer+"_long_straight_a.wav")).read_bytes()
         _require(len(indices) == 2, "missing-side")
         for label, i in zip((a, b), indices):
@@ -28,19 +35,28 @@ def verify(folder, takes, node):
             _require(_sha(wav) == key["clips"][edge+"/"+label], "wrong-side")
             pcm = wav[44:44+4*HALF]
             _require(wav[44:] == pcm + bytes(2*(RATE//5)) + pcm, "wrong-repeat")
+            center = 44 + 2*int(frame)
+            radius = 2*(HALF-FADE)
             if label == "baseline":
-                center = 44 + 2*int(frame)
-                radius = 2*(HALF-FADE)
                 _require(pcm[2*FADE:-2*FADE] == source[center-radius:center+radius], "wrong-center")
+            elif transitions:
+                end = 44+2*(next(c[1] for c in CASES if c[0] == singer)+88200)
+                _require(center < end < center+radius and
+                         pcm[2*HALF+end-center:-2*FADE] == source[end:center+radius], "wrong-context")
+                def step(data, pos):
+                    return (int.from_bytes(data[pos:pos+2], "little", signed=True) -
+                            int.from_bytes(data[pos-2:pos], "little", signed=True))
+                increase = abs(step(pcm, 2*HALF))-abs(step(source, center))
+                _require(increase == dict(zip(PEAKS, (1113, 892, 1956, 1433)))[edge], "wrong-peak")
     script = Path(__file__).with_name("test_pitch_edge_listen.cjs")
     report = json.loads(subprocess.check_output([node, script, page], timeout=30))
     result = decode(key, report)
-    _require(result["identicalPairs"] == dict.fromkeys(EDGES, "unsure"), "wrong-controls")
+    _require(result["identicalPairs"] == dict.fromkeys(edges, "unsure"), "wrong-controls")
     answers = ["same" if a == b else "A" if a == "trial" else "B" for _, a, b in key["order"]]
     votes = decode(key, dict(report, answers=answers))
-    _require(all(votes["preferences"][e] == {"trial": 2} for e in EDGES), "wrong-votes")
+    _require(all(votes["preferences"][e] == {"trial": 2} for e in edges), "wrong-votes")
     for k, r in [(key, dict(report, session="other")), (key, dict(report, answers=answers[:-1])),
-                 (dict(key, clips={}), report), (dict(key, order=key["order"][:1]*24), report)]:
+                 (dict(key, clips={}), report), (dict(key, order=key["order"][:1]*len(answers)), report)]:
         try:
             decode(k, r)
         except ValueError:
@@ -49,8 +65,16 @@ def verify(folder, takes, node):
     return key, report
 
 
-def verify_summary(folder, takes, node):
+def verify_summary(folder, takes, node, other_study=None):
     key, report = verify(folder, takes, node)
+    if other_study:
+        different = verify(other_study, takes, node)
+        try:
+            summarize([(key, report), different])
+        except ValueError as exc:
+            _require(str(exc) == "mixed-studies", "wrong-study-refusal")
+        else:
+            raise AssertionError("merged different studies")
     with tempfile.TemporaryDirectory() as tmp:
         other = Path(tmp)/"other"
         session = reissue(folder, other)
@@ -83,7 +107,8 @@ def verify_summary(folder, takes, node):
             _require(str(exc) == "page-key-mismatch" and not rejected.exists(), "unsafe-reissue")
         else:
             raise AssertionError("accepted modified page")
-    print("2 sessions, 8 boundaries, 32 simulated comparisons, 16 controls, 4 summary/reissue refusals")
+    n = len(result["edges"])
+    print(f"2 sessions, {n} locations, {4*n} simulated comparisons, {2*n} controls, 4 summary/reissue refusals")
 
 
 if __name__ == "__main__":
@@ -91,4 +116,5 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("takes", type=Path)
     parser.add_argument("--node", default="node")
+    parser.add_argument("--other-study", type=Path, help="check refusal to pool with another study")
     verify_summary(**vars(parser.parse_args()))

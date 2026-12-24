@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "643 centers, 104 octave conflicts. Two-sided checks lost high matches. Review only. [Octave checks](../../examples/sdk/audio-analysis/ceiling-context.md)"
+      "104 octave conflicts. A 21-window vote lost five high matches. Exploratory comparison only. [Harmonic bands](../../examples/sdk/audio-analysis/octave-bands.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "643区間中104件でオクターブ違い。前後の窓で選ぶと高音の一致を失う例あり。自動編集なし。 [高音域の照合](../../examples/sdk/audio-analysis/ceiling-context.md)"
+      "104件のオクターブ違いで倍音帯域を追跡。21窓の多数決で高音の一致5件を失った。自動編集なし。 [倍音帯域](../../examples/sdk/audio-analysis/octave-bands.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "643 ventanas y 104 conflictos de octava. Se perdieron aciertos agudos al cotejar vecinos. Sin edición. [Revisión de octavas](../../examples/sdk/audio-analysis/ceiling-context.md)"
+      "104 conflictos de octava. La votación de 21 ventanas perdió cinco aciertos agudos. Sin edición. [Bandas armónicas](../../examples/sdk/audio-analysis/octave-bands.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "643个窗口有104例八度冲突。核对相邻窗口后丢失部分高音命中。无编辑。 [高音核对](../../examples/sdk/audio-analysis/ceiling-context.md)"
+      "跟踪104例八度冲突的谐波频带。21窗多数表决丢失5个高音命中。无自动编辑。 [谐波频带](../../examples/sdk/audio-analysis/octave-bands.md)"
     ]
   },
   "noise-reduction": {

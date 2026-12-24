@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -670,3 +670,41 @@ Windows 11 x64 · 4 logical processors · MSVC 2022 17.14.45 /O2 · Python 3.12 
 | Background process CPU seconds | 40.48 / 40.73 | 32.50 / 33.00 |
 
 Each trial matched 3087360 stereo frames against unsplit MIDI. Both transition histories matched byte for byte. All 12 long restarts included a revert call exceeding 10 ms. No empty queues. Worker CPU time includes the Python host and PCM checks. Worker counts were fixed but CPU usage varied. One sequential pair on a single machine cannot establish a latency bound. No same-process contention, audible gap or DAW test.
+
+<a id="parallel-instances"></a>
+## Three CLAP instances in one process
+
+EN · A single loaded module runs a WASAPI instance and two independent offline workers. Each worker matched its own serial reference throughout 201 playback passes and preserved its setup. Only the WASAPI instance has a device deadline.
+
+JA · 1つのCLAPモジュールから3インスタンスを作成しました。主音源はWASAPIで再生し、残る2音源は別々のスレッドでオフライン処理します。全201区間で両音源の出音がそれぞれの単独処理と一致し、終了時の設定も開始時と一致しました。デバイスの処理期限は主音源だけに適用されます。
+
+ES · Un módulo CLAP ejecuta una instancia WASAPI y dos instancias sin conexión en hilos separados. Ambas coincidieron con sus respectivas referencias individuales durante las 201 pasadas y conservaron su configuración. Solo la instancia WASAPI tiene plazo de entrega al dispositivo.
+
+中文 · 同一个 CLAP 模块创建三个实例。主实例使用 WASAPI，另两个实例在独立线程上离线处理。全部201段播放期间，两者的输出分别与单独运行时一致，结束时的设置也与初始设置一致。仅主实例受设备处理期限约束。
+
+Build the [host](clap_host.cpp) and prepare setup.bin and rotated.bin using the [routing example](#route-restart). Use a fresh build directory with OSTFSynth.clap. The dedicated device thread retains its [MMCSS registration](#restart-mmcss).
+
+```powershell
+python "$env:SRC/reroute.py"
+./clap_host.exe --wasapi-parallel
+python "$env:SRC/restart_check.py" --parallel
+```
+
+The [two workers](clap_parallel.hpp) receive identical MIDI on 16 channels with different setups. Before launching threads, the host requires distinct setup records and distinct non-silent reference outputs. Each worker repeatedly resets its own instance and checks 32 blocks of 128 stereo frames sample by sample. Threads stop and join before final state capture and before the separate offline replay of the primary stream. Only the primary instance receives the 200 routing changes.
+
+The [device probe](clap_device.hpp) records peer_a_cycles and peer_b_cycles on the final packet of each pass in wasapi-parallel.csv. These count completions between the pre-Start sample and end of the packet loop. Whole-run counts include work outside these windows. The [checker](restart_check.py) verifies all 200 setup transitions and the [analyzer](wasapi.py) requires both workers to progress in every pass. An identical pair of setups and six malformed traces were rejected. The earlier retained-mode trace still passed.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · 48 kHz · 480 frames · up to 32 voices per instance · 128-frame CLAP limit · one run
+
+| Primary instance | Median µs | p99 µs | Maximum µs | Over 10 ms |
+|---|---:|---:|---:|---:|
+| Stop through Start | 762.9 | 1160.1 | 4600.0 | 0/200 |
+| Packet processing | 346.1 | 434.6 | 839.6 | 0/6432 |
+| Wake to release | 357.8 | 448.1 | 857.2 | 0/6432 |
+
+| Worker | Whole-run cycles | In playback windows | Minimum per pass |
+|---|---:|---:|---:|
+| Original setup | 20075 | 20049 | 27 |
+| Rotated setup | 20127 | 20102 | 28 |
+
+All 3087360 primary stereo frames matched unsplit MIDI replay. Zero empty queues. The transition history matched the [separate-process trial](#restart-load) byte for byte. Stopped intervals are reported separately from packet deadlines. This test does not cover a shared output mix, three synchronized real-time streams or a DAW.

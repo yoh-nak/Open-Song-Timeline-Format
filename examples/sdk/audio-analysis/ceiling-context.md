@@ -1,6 +1,6 @@
 # High pitch context / 高音域の前後照合 / Contexto de notas agudas / 高音相邻窗口核对
 
-[Audio analysis](README.md) · [Ceilings](pitch-ceiling.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Harmonic bands / 倍音帯域 / Bandas armónicas / 谐波频带](octave-bands.md) · [Ceilings](pitch-ceiling.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 Matches within 25 cents        prior                 extra
