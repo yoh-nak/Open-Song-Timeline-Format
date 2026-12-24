@@ -25,11 +25,11 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 <a id="piano-staff"></a>
 ## Piano staff, beam and rest editing
 
-Inspect and edit beams and staff placement. Select one rest to find verified joins and exclusions or preview a split.
+Inspect staff and beam edits. Select a rest to find split positions, written values, join ranges and exclusions.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python example. 16 rest selections, pickups, short endings, cross-staff beams and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Split rest](../../examples/sdk/notation-melody/staff.md#split-rest) · [Join rests](../../examples/sdk/notation-melody/staff.md#join-rests) · [Rest choices](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) |
+| Python example. 216 split positions, 16 join selections, pickups and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Split rest](../../examples/sdk/notation-melody/staff.md#split-rest) · [Join rests](../../examples/sdk/notation-melody/staff.md#join-rests) · [Rest choices](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) · [Split positions](../../examples/sdk/notation-melody/staff.md#inspect-rest-splits) |
 
 <a id="delete"></a>
 ## Delete a phrase

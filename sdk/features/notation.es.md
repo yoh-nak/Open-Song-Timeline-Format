@@ -25,11 +25,11 @@ Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la
 <a id="piano-staff"></a>
 ## Pentagramas, barras y silencios de piano
 
-Edite pentagramas y barras. Seleccione un silencio para consultar uniones válidas y exclusiones o revisar una división.
+Edite pentagramas y barras. Consulte posiciones de división, figuras, puntillos, uniones y exclusiones de un silencio.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Python. 16 selecciones de silencios, anacrusa, cierre corto, barras y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Dividir un silencio](../../examples/sdk/notation-melody/staff.md#split-rest) · [Unir silencios](../../examples/sdk/notation-melody/staff.md#join-rests) · [Opciones de unión](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) |
+| Python. 216 posiciones de división, 16 selecciones de unión, anacrusa y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Dividir un silencio](../../examples/sdk/notation-melody/staff.md#split-rest) · [Unir silencios](../../examples/sdk/notation-melody/staff.md#join-rests) · [Opciones de unión](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) · [Posiciones de división](../../examples/sdk/notation-melody/staff.md#inspect-rest-splits) |
 
 <a id="delete"></a>
 ## Borrar una frase
