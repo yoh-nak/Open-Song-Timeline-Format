@@ -321,6 +321,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 [separation-host/30](../examples/sdk/separation-host/README.md#export-modes) · Windows x64 rc.4, Python 3.12.14. Linked or independent HPSS to two stereo float WAVs. All 70,037 frames matched previews. Starts in JSON. Rollback verified.
 
+[separation-host/31](../examples/sdk/separation-host/README.md#import-modes) · Windows x64 rc.4, Python 3.12.14. Standalone Python import of linked and independent HPSS pairs. 70,140 frames each with padding. Corruption and cancellation tested.
+
 
 2026-12-21 · 01c0194f6 · [Pitch edge A/B](../tools/pitch_edge_study.md#edge-listen) · Internal f2/up comparison on Windows x64. Balanced start and end pairs with separate identical controls. Muted Edge 159 playback and synthetic answer round trip only. 現行版と試作版の比較用。人の聴感と実DAWは未確認。既存の境界処理とSDKは変更なし。
 2026-12-21 · d6df50e74 · [Native singing host](../examples/sdk/offline-singing/native-singing.md#en) singing-host/1 reference example. Windows x64 C++17 embedding CPython 3.12, Node.js parity for two stems, mix and six block reads. Extracted source kit rebuilt locally. Shared projection, no public ABI or real DAW verification.
