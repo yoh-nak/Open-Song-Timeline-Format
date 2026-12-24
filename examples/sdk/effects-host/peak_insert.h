@@ -71,6 +71,13 @@ int32_t peak_discard_history(peak_insert *s, size_t max_lookahead_frames);
    Zero delay with zero frames discards history. */
 int32_t peak_prime_history(peak_insert *s, const float *left, const float *right, size_t frames);
 int32_t peak_prime_history_lr(peak_insert *s, const float *lr, size_t frames, size_t samples);
+/* Supply the actual linear input trim (0..4) for each history frame.
+   One shared stereo gain per frame, count==frames. The dry delay holds
+   untrimmed input. Live controls and ramp cursors remain unchanged. */
+int32_t peak_prime_trim(peak_insert *s, const float *left, const float *right,
+                        size_t frames, const float *trims, size_t count);
+int32_t peak_prime_trim_lr(peak_insert *s, const float *lr, size_t frames, size_t samples,
+                           const float *trims, size_t count);
 /* Between blocks. Reach the new trim in 64 frames, including the next one. */
 int32_t peak_set_trim(peak_insert *s, float trim);
 /* Stereo Float32 in place. Disjoint planes or LRLR with exactly 2*n samples.

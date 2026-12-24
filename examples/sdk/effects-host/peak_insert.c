@@ -137,12 +137,14 @@ static float gain(const peak_insert *s, unsigned step) {
 }
 
 static int32_t prime_history(peak_insert *s, const float *left, const float *right,
-                             size_t frames, size_t stride) {
+                             size_t frames, size_t stride, const float *trims) {
     if (!s || frames!=s->delay || (frames && (!left || !right)))
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    const double g=gain(s,s->step);
+    const double fixed=gain(s,s->step);
     // Check the entire read-only interval before discarding pending audio.
     for (size_t i=0;i<frames;++i) {
+        const double g=trims ? trims[i] : fixed;
+        if (!(g>=0 && g<=4)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
         const double l=left[i*stride]*g, r=right[i*stride]*g;
         if (!(l>=-FLT_MAX && l<=FLT_MAX && r>=-FLT_MAX && r<=FLT_MAX))
             return PORTABLE_DSP_C_NUMERIC_ERROR;
@@ -152,6 +154,7 @@ static int32_t prime_history(peak_insert *s, const float *left, const float *rig
     for (size_t at=0;at<frames;) {
         const size_t n=frames-at<s->maximum ? frames-at : s->maximum;
         for (size_t i=0;i<n;++i) {
+            const double g=trims ? trims[at+i] : fixed;
             const float l=left[(at+i)*stride], r=right[(at+i)*stride];
             s->scratch[2*i]=(float)(l*g);
             s->scratch[2*i+1]=(float)(r*g);
@@ -168,12 +171,25 @@ static int32_t prime_history(peak_insert *s, const float *left, const float *rig
 }
 
 int32_t peak_prime_history(peak_insert *s, const float *left, const float *right, size_t frames) {
-    return prime_history(s,left,right,frames,1);
+    return prime_history(s,left,right,frames,1,NULL);
 }
 
 int32_t peak_prime_history_lr(peak_insert *s, const float *lr, size_t frames, size_t samples) {
     if (!s || frames!=s->delay || samples!=2*frames) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    return prime_history(s,lr,frames && lr ? lr+1 : NULL,frames,2);
+    return prime_history(s,lr,frames && lr ? lr+1 : NULL,frames,2,NULL);
+}
+
+int32_t peak_prime_trim(peak_insert *s, const float *left, const float *right,
+                        size_t frames, const float *trims, size_t count) {
+    if (count!=frames || (frames && !trims)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return prime_history(s,left,right,frames,1,trims);
+}
+
+int32_t peak_prime_trim_lr(peak_insert *s, const float *lr, size_t frames, size_t samples,
+                           const float *trims, size_t count) {
+    if (!s || frames!=s->delay || samples!=2*frames || count!=frames || (frames && !trims))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return prime_history(s,lr,frames && lr ? lr+1 : NULL,frames,2,trims);
 }
 
 int32_t peak_set_trim(peak_insert *s, float trim) {
