@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+再開時の無音を避けるには、[先読みの事前入力](#prime)で次の入力位置の直前から先読み分を古い順に渡します。最初に出るのは渡した区間の先頭です。現在のトリムを固定し、補間を進めずに履歴を作ります。区間より前のリリースや過去の操作は再現できません。
+
 前の区間の音を切るには、境界で [peak_discard_history](#cut) を呼びます。トリム・バイパス・最終上限の補間を保ち、処理音と原音の遅延履歴を破棄します。先読み分は無音になり、急な切断でクリックが出ることがあります。先読みが指定したフレーム数を超えると変更せずに拒否します。
 
 切り替え位置を指定するには[予約キュー](#schedule)に処理フレームの絶対位置を昇順で送ります。音声側は次の予約までの長さだけ処理します。過去の予約は適用せず PEAK_QUEUE_LATE を返します。[区間番号](#segments)を進めると、送受信を止めずに古い予約を取り消し、フレーム位置を戻せます。予約の切替だけでは先読み音声が残ります。
@@ -39,6 +41,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+To avoid startup silence, [prime the delay](#prime) with one lookahead of input immediately before the next input position, oldest first. Output starts with the oldest supplied pair. Trim stays fixed and ramps do not advance. Earlier release and control history are excluded.
 
 For a hard cut call [peak_discard_history](#cut) at the boundary. It discards delayed wet and dry audio while preserving trim, bypass and cap transitions. Expect silence for the lookahead duration and a possible click. A delay over budget leaves state unchanged.
 
@@ -75,6 +79,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Para evitar el silencio inicial, [prepare el retardo](#prime) con las muestras previas a la próxima entrada, en orden cronológico y por la duración de la anticipación. Sale primero el par más antiguo. La ganancia de entrada se mantiene y las rampas no avanzan. Se excluyen la relajación y los controles anteriores.
+
 Para un corte llame a [peak_discard_history](#cut) en el límite. Descarta el audio procesado y directo pendiente conservando las transiciones de ganancia, bypass y límite. Habrá silencio durante la anticipación y puede oírse un clic. Si se supera el presupuesto no cambia el estado.
 
 Use la [cola programada](#schedule) con posiciones absolutas de procesamiento en orden estrictamente creciente. Procese solo el tramo devuelto. Las solicitudes vencidas devuelven PEAK_QUEUE_LATE sin cambiar ajustes. Avance el [segmento](#segments) para cancelar solicitudes antiguas y volver atrás sin detener la cola. Cambiar solo la programación conserva el audio pendiente.
@@ -109,6 +115,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+要避免恢复时的静音，可[预填延迟](#prime)，按时间顺序传入下一输入位置之前一个前瞻长度的音频。首先输出最早的样本对。保持当前输入增益，不推进插值。无法恢复更早的释放和控制历史。
 
 在区段边界调用 [peak_discard_history](#cut) 可丢弃原声及处理后的延迟音频，保留增益、旁通和最终上限的过渡。前瞻时长内输出静音，突然切断可能产生咔嗒声。若前瞻超过指定帧数则保持原状态。
 
@@ -925,4 +933,58 @@ longer callback clears remain unverified.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-cut > cut.csv
 python check_dense.py --peak-tail cut.csv
+```
+
+<a id="prime"></a>
+### Prime the lookahead after a jump · [Header](peak_insert.h) · [C99 test](embed/peak.c)
+
+```c
+int32_t peak_prime_history(peak_insert *s, const float *left, const float *right, size_t frames);
+int32_t peak_prime_history_lr(peak_insert *s, const float *lr, size_t frames, size_t samples);
+```
+
+To hear source frame T first with delay D, supply the read-only stereo
+interval [T, T+D) to the primer. Then process from T+D. For example with
+48 frames ahead, pass frames 1000–1047 to
+`peak_prime_history_lr(s, history, 48, 96)` and resume input at 1048.
+Do not feed those 48 frames twice. The host must have the interval ready
+at the limiter input, including upstream effects. Report the original latency.
+
+Call between blocks on the processing owner. Validate the lookahead against
+the host work budget before calling. The function scans the full interval,
+clears the old history and processes it in prepared scratch blocks. Work
+scales with delay even when the prepared maximum block is smaller. No file
+access or allocation is required. Use [discard](#cut) if history is unavailable
+and silence is acceptable. A hard change of source can still click.
+
+Frames must equal the prepared delay. LR requires exactly 2 × frames samples.
+Zero delay accepts null audio with zero length and clears history. Invalid
+lengths or pointers return PORTABLE_DSP_C_INVALID_ARGUMENT. Nonfinite or
+overflowing trimmed input returns PORTABLE_DSP_C_NUMERIC_ERROR. Both checks
+precede reset. On PORTABLE_DSP_C_OK the old tail and meter reading are cleared.
+Delayed dry audio is untrimmed. The wet path uses the current trim throughout.
+Only subsequent processing or drain advances the controls and emits audio.
+
+| [First L sample](embed/peak.c), delay 5, block maximum 2 | Limited | Fully bypassed |
+|---|---:|---:|
+| First history input 0.25, later peak 2, trim 2 | 0.125 | 0.25 |
+
+Offline 44.1/48 kHz tests compared output and drain with a fresh instance
+fed the same history. They also demonstrated a difference from continuous
+playback when a loud peak before the supplied interval still affected
+release. Replay from a known reset for faithful reconstruction of earlier
+gain and automation.
+
+The [Windows x64 host](ping_wasapi.cpp) used polarity-inverted history to
+distinguish each replacement from stale samples. In [muted WASAPI](peak-prime.csv)
+at 48 kHz, 175 replacements of 48 frames each matched the reference across
+all 1440000 stereo frames. Release was zero and trim constant over each
+supplied interval. Across 3000 packets in 30 s, maximum DSP time was
+281.2 µs and minimum queue margin was 19714.4 µs. No observed overruns,
+empty queues or late releases. Longer callback priming and DAW seeks remain
+unverified.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-prime > prime.csv
+python check_dense.py --peak-tail prime.csv
 ```

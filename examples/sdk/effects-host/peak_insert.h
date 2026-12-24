@@ -65,6 +65,12 @@ int32_t peak_reset(peak_insert *s, float trim);
    cap ramps. Work scales with lookahead. Reject without changes when the
    prepared lookahead exceeds the caller's frame budget. */
 int32_t peak_discard_history(peak_insert *s, size_t max_lookahead_frames);
+/* Replace history with exactly one lookahead of read-only input, oldest
+   first. The supplied length is the work bound. Hold the current trim and
+   freeze automation during priming. No meter reading or output is emitted.
+   Zero delay with zero frames discards history. */
+int32_t peak_prime_history(peak_insert *s, const float *left, const float *right, size_t frames);
+int32_t peak_prime_history_lr(peak_insert *s, const float *lr, size_t frames, size_t samples);
 /* Between blocks. Reach the new trim in 64 frames, including the next one. */
 int32_t peak_set_trim(peak_insert *s, float trim);
 /* Stereo Float32 in place. Disjoint planes or LRLR with exactly 2*n samples.
