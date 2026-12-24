@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Wider peak search tested on 458 single-note labels from flute, violin and cello. No eligible piano notes. [Takes](../../examples/sdk/audio-analysis/search-transfer.md)"
+      "786 violin and cello centers. Compared period thresholds and a peak check. Defaults unchanged. [Periods](../../examples/sdk/audio-analysis/period-limits.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "フルート、バイオリン、チェロの単音注釈458件でピーク探索の拡張を比較。ピアノは対象なし。 [実録音](../../examples/sdk/audio-analysis/search-transfer.md)"
+      "バイオリン・チェロの786区間で周期検出のしきい値とピーク照合を比較。既定値は維持。 [周期検出](../../examples/sdk/audio-analysis/period-limits.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Búsqueda ampliada en 458 notas de flauta, violín y violonchelo. Sin notas de piano aptas. [Grabaciones](../../examples/sdk/audio-analysis/search-transfer.md)"
+      "786 ventanas de violín y violonchelo. Se compararon umbrales de período y picos. Sin cambio predeterminado. [Períodos](../../examples/sdk/audio-analysis/period-limits.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "在长笛、小提琴及大提琴458个单音标注上比较峰值搜索。钢琴无合格片段。 [录音](../../examples/sdk/audio-analysis/search-transfer.md)"
+      "在小提琴及大提琴786个窗口上比较周期检测阈值与峰值校验。默认值不变。 [周期检测](../../examples/sdk/audio-analysis/period-limits.md)"
     ]
   },
   "noise-reduction": {
