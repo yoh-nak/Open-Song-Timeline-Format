@@ -15,7 +15,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **39** · △ 实验阶段 **35** · E 参考示例 **47**
+**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **41** · △ 实验阶段 **33** · E 参考示例 **47**
 
 **规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [外部分析请求](#scope-analysis-external) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
@@ -31,7 +31,7 @@
 - **DAW · ● 已接入 (6)**　[乐曲与工程读写](#scope-score-io) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [VST3 宿主](#scope-hosts)
 - **DAW · D 开发版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [离线串联 DSP](#scope-serial)
 - **DAW · ✓ 实测 (4)**　[正弦波音源](#scope-sine) · [Portable DSP 分块处理](#scope-dsp) · [滤波与均衡](#scope-filters) · [动态处理](#scope-dynamics)
-- **插件 · T 测试宿主 (23)**　[OSTF Synth · CLAP 乐器](#scope-instrument-clap) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [Project Sync · 变更通知](#scope-sync-view) · [读取授权与后台刷新](#scope-sync-grants) · [撤销与延迟通知](#scope-sync-undo) · [读取插件参数](#scope-param-list) · [实时修改参数](#scope-param-write) · [参数值与名称变更通知](#scope-param-notify) · [音频块内自动化](#scope-param-block) · [增改和删除自动化点](#scope-param-points) · [独立控制多个实例](#scope-param-pair) · [插件状态保存与恢复](#scope-param-state) · [查看与重排效果链](#scope-chain-order) · [插入效果](#scope-chain-add) · [删除效果](#scope-chain-remove) · [替换与缺失恢复](#scope-chain-replace) · [外部应用控制](#scope-tools-client) · [VST3 宿主](#scope-hosts) · [CLAP 宿主](#scope-clap) · [AUv3 宿主](#scope-au)
+- **插件 · T 测试宿主 (21)**　[OSTF Synth · CLAP 乐器](#scope-instrument-clap) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [Project Sync · 变更通知](#scope-sync-view) · [读取插件参数](#scope-param-list) · [实时修改参数](#scope-param-write) · [参数值与名称变更通知](#scope-param-notify) · [音频块内自动化](#scope-param-block) · [增改和删除自动化点](#scope-param-points) · [独立控制多个实例](#scope-param-pair) · [插件状态保存与恢复](#scope-param-state) · [查看与重排效果链](#scope-chain-order) · [插入效果](#scope-chain-add) · [删除效果](#scope-chain-remove) · [替换与缺失恢复](#scope-chain-replace) · [外部应用控制](#scope-tools-client) · [VST3 宿主](#scope-hosts) · [CLAP 宿主](#scope-clap) · [AUv3 宿主](#scope-au)
 - **插件 · ✓ 实测 (4)**　[正弦波音源](#scope-sine) · [Portable DSP 分块处理](#scope-dsp) · [滤波与均衡](#scope-filters) · [动态处理](#scope-dynamics)
 - **外部设备 · ◇ 规划中 (12)**　[DAWproject 音符双向转换](#scope-exchange-dawproject) · [MusicXML 双向转换](#scope-musicxml-roundtrip) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [压缩 MXL 互转](#scope-mxl) · [MusicXML 4.0 · Python CLI 导出](#scope-xml-export) · [乐谱识别 · PDF / PNG → OSTF](#scope-recognition) · [乐谱 PDF 导出 · OSTF → PDF](#scope-pdf-export) · [歌声工程双向转换 · SVP](#scope-exchange-svp) · [歌声工程双向转换 · VSQX](#scope-exchange-vsqx) · [歌声工程双向转换 · VPR](#scope-exchange-vpr) · [歌声工程双向转换 · USTX](#scope-exchange-ustx) · [VSQ / UST](#scope-legacy-vocal-files)
 - **外部设备 · O 系统输出 (8)**　[Keys · 分块合成](#scope-keys) · [Keys · 实时处理时限](#scope-keys-deadline) · [Portable DSP · 原生 C ABI](#scope-native-dsp) · [DSP · 实时播放时限](#scope-dsp-realtime) · [Portable DSP 分块处理](#scope-dsp) · [动态处理](#scope-dynamics) · [立体声延迟](#scope-delay) · [响度与频谱](#scope-meters)
@@ -205,7 +205,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [乐谱布局](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [单声部记谱](../../examples/sdk/notation-melody/stable.md#melody.zh)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript 和 Python，4/4 拍、PPQ 480、八分音符网格、1–64 小节。含休止与延音线的创建、替换和重读已在 Windows x64 验证 159 例。 |
 | [扩展记谱](../../examples/sdk/notation-melody/voices.md#voices.zh)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | 单谱表最多两个声部，每个声部的和弦最多八音。包括变拍、弱起、附点、三连音和五连音。Windows x64 上的 TypeScript 和 Python 已验证 72 例。 |
-| [钢琴谱跨谱表移动、符杠和休止符编辑](../../examples/sdk/notation-melody/staff.md#staff.zh)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | Python 示例。已验证 216 个拆分位置、16 个合并范围、弱起、5/8 从 3+2 改为 2+3、6/8 和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop |
+| [钢琴谱跨谱表移动、符杠和休止符编辑](../../examples/sdk/notation-melody/staff.md#staff.zh)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | Python 示例。已验证 216 个拆分位置、16 个合并范围、弱起、拍号和调号变化及 OSTFP 往返。仅限固定谱号。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop |
 | [节拍分组](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **P** | A | ? | — | ? | Python 和 JavaScript 计算节拍分组，已在 Windows 命令行验证。 |
 | [多小节休止符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **P** | A | ? | — | ? | 显示和编辑多小节休止符。在单个分谱的固定演奏顺序中，可按播放位置展开或拆分。 |
 | [多小节休止建议](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **P** | A | ? | — | ? | TypeScript 和 Python 通过可选参数读取建议，不修改乐谱。 |
@@ -467,7 +467,7 @@ Windows 参考示例按指定音符和音素离线合成，宿主为各声部选
 | [降噪前后响度比较](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | 外部处理前后测量同一区段的 LUFS，匹配响度后试听。仅凭 LUFS 无法量化降噪量。 |
 | [立体声相关性与单声道兼容性](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | 比较中侧电平和左右相关性，检查单声道合并时的抵消风险。中央声部也可能包含多种乐器。 |
 | [白噪声下的音高误差](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 用 44.1 kHz 合成单声道的 285 个窗口检查何时需复核音高引导，不输出降噪音频。 |
-| [相关噪声下的音高估计修正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 振幅比和相位差测试1152窗中833窗在25音分以内。复核标记同时包含改善和退步。未编辑原音。 [振幅比与相位差](../../examples/sdk/audio-analysis/noise-phase.md) |
+| [相关噪声下的音高估计修正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 复用19个合成中心窗口，恒定音高38例中27例在25音分以内。114个变化条件均暂缓判断。未编辑原音。 [八度判断与相邻窗口](../../examples/sdk/audio-analysis/octave-context.md) |
 | [自动降噪与音频输出](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | 尚未验证估计噪声特征并导出降噪音频的路径。滤波会同时削弱该频段的乐音。 |
 
 <a id="area-separation"></a>
@@ -534,7 +534,7 @@ Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core
 
 Project Sync r1 将已提交的修改通知打开同一工程的各个 Tool。跨设备同步见[网络协作](#area-network)。 [草案](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **P** 预览版 · **E** 参考示例 · **?** 未验证
 
 **DAW / PLG / EXT**　**T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
@@ -543,8 +543,8 @@ Project Sync r1 将已提交的修改通知打开同一工程的各个 Tool。�
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Project Sync · 变更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.x 的 TypeScript 和 Python 进程内宿主支持包括发起方在内的所有订阅者在保存前查询最新提交。Windows x64 安装包已验证 24 种通知顺序及发布冲突。 |
-| [读取授权与后台刷新](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | 保留当前音符选择并刷新获准读取的和声。缩小订阅范围后按新权限重新获取。 |
-| [撤销与延迟通知](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | Windows 上两个 VST3 测试实例读取编辑和撤销后的状态。修订检查防止沿用过期提案。 |
+| [读取授权与后台刷新](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-grants"></a> | **P** | A | ? | — | — | Windows Python 开发版 wheel 在提交后刷新授权视图，保留可见的已选 ID，权限变更时停用旧订阅。仅内存验证，未测试外部 DAW。 |
+| [撤销与延迟通知](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-undo"></a> | **P** | A | ? | — | — | Windows Python 开发版 wheel 支持内存中单步撤销和重做，每次生成新修订。独立 JS 客户端拒绝迟到的响应。未验证外部 DAW 或磁盘恢复。 |
 | [重开与保存冲突处理](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | — | SQLite 示例在重开后核对存储修订号及操作 ID。丢失响应时先确认结果再重试。 |
 | [独立 DAW 同步验证](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | — | 参考宿主和测试 VST3 已验证通知路径。独立 DAW 的保存、重开与撤销同步仍需单独验证。 |
 

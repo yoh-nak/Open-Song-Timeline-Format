@@ -47,6 +47,8 @@
 
 [separation-host/16](../../../../examples/sdk/separation-host/README.md#finish-result) · Windows x64 rc.4, Python 3.12.14. Resultados sin rutas. Conflicto real y fallos simulados de enlace y limpieza. Se conservó el WAV publicado.
 
+[separation-host/17](../../../../examples/sdk/separation-host/README.md#submit-result) · Windows x64 rc.4, Python 3.12.14. Diez códigos de rechazo, ocho plazas y reintento. WAV idéntico a submit en 70 037 fotogramas. Fallos de E/S simulados.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
@@ -1126,6 +1128,8 @@ El ejemplo audio-analysis compara cuatro métodos de selección de picos débile
 El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres distancias mínimas de los ataques de cuerda conservados.
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
+
+El ejemplo sin conexión onset-octave-context/1 reutilizó 19 centros sintéticos. Tras comprobar el espectro central, 27 de 38 tonos estables quedaron dentro de 25 cents y las 114 transiciones quedaron sin decidir.
 
 En el ejemplo sin conexión onset-noise-phase/1 con amplitud y fase variables, 833 de 1152 ventanas sintéticas quedaron dentro de 25 cents frente a 599 con el método secuencial. Las alertas incluyeron 17 mejoras y dos pérdidas.
 

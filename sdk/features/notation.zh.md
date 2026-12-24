@@ -29,7 +29,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 示例。已验证 216 个拆分位置、16 个合并范围、弱起、5/8 从 3+2 改为 2+3、6/8 和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [拆分休止符](../../examples/sdk/notation-melody/staff.md#split-rest) · [合并休止符](../../examples/sdk/notation-melody/staff.md#join-rests) · [合并候选](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) · [拆分候选](../../examples/sdk/notation-melody/staff.md#inspect-rest-splits) · [拍号变化](../../examples/sdk/notation-melody/staff.md#rest-meter) |
+| Python 示例。已验证 216 个拆分位置、16 个合并范围、弱起、拍号和调号变化及 OSTFP 往返。仅限固定谱号。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [拆分休止符](../../examples/sdk/notation-melody/staff.md#split-rest) · [合并休止符](../../examples/sdk/notation-melody/staff.md#join-rests) · [合并候选](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) · [拆分候选](../../examples/sdk/notation-melody/staff.md#inspect-rest-splits) · [拍号变化](../../examples/sdk/notation-melody/staff.md#rest-meter) · [调号与谱号](../../examples/sdk/notation-melody/staff.md#rest-key) |
 
 <a id="delete"></a>
 ## 删除乐句

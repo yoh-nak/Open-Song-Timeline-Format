@@ -317,3 +317,7 @@ MusicXMLの書出しもStudioの保存処理にある。SDKへの移行を検討
 最初の工程は資料とリンクの更新で完了できる。共通結果の導入は型と両言語の試験が必要。汎用の外部形式変換、レンダー、プラグイン接続は形式ごとの独立検証を必要とするため、1.0の必須作業と個別に扱う。
 
 MusicXMLの冒頭テンポと単体Coreへの反復取り込みはTypeScriptとPythonで扱えます。OSTFPへの反復取り込みでは、両言語で静的ルーティングと明示的な録音区間レビューに対応します。配布試験はSCOPE.jsonを使い、公開ルートとConversionの両方から同じ関数を取得できるか確認します。 [SDKの対応範囲](SCOPE.json)
+
+### Project Sync の購読管理
+
+Python開発版の [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) は、ホストが許可した範囲を ProjectView で受け取り、ProjectSession が変更時に各 Subscription を更新します。Undo・Redo でも現在の権限を使います。[検証例](../examples/sdk/tools-editing/README.md#managed-project-sync) はメモリ上の1段階の履歴を扱います。

@@ -257,3 +257,36 @@ With the [optional locked environment](https://github.com/yoh-nak/Open-Song-Time
 ### Piano-roll Tools preview
 
 Use `ostf-score-edit tool-describe` to discover four optional operations and `tool-request` to send a selected score view to a Tool. With the same descriptor and selection, use `preview` and `apply` to check and save Note placement, Note gate changes or saved MIDI values. Tools operations in this preview accept standalone Core 6.0.0. See the [wire shapes, command arguments and replay](../../examples/sdk/tools-editing/README.md#piano-roll-tools).
+
+## Managed Project Sync preview
+
+Development wheel only. Import from `ostf_sdk.project_sync`. Existing
+`ostf_sdk.tools.ProjectSyncHost` and `ProjectSyncClient` callers need no migration.
+
+```python
+from ostf_sdk.project_sync import ProjectSession, ProjectView
+
+def update(original, edited, note_id):
+    def views(data):
+        # This harmony-only edit retains the same note.
+        return {"score": ProjectView(data, frozenset({note_id}))}
+
+    host = ProjectSession("open-42", original, views)
+    try:
+        editor = host.subscribe("score")
+        watcher = host.subscribe("score", (note_id,))
+        reviewed = editor.snapshot
+        host.commit(editor, reviewed, edited)
+        assert watcher.selection == (note_id,)
+        host.undo(editor, editor.snapshot)
+        assert watcher.snapshot.view == original
+    finally:
+        host.close()
+```
+
+- `ProjectSession(instance_id: str, project: ByteSequence, project_views: Callable[[ByteSequence], Mapping[str, ProjectView]])` owns one open project on a serialized control thread. Use a unique ID per opening. The pure callback returns every authorized scope as `ProjectView(data: ByteSequence, visible_ids: frozenset[str] = frozenset())` on each change. The scope names are fixed. Its exceptions propagate before publication.
+- `subscribe(scope: str, selection: tuple[str, ...] = ()) -> Subscription` retains distinct visible IDs in order. Read `Subscription.snapshot: ProjectSyncSnapshot | None` and `selection: tuple[str, ...]` again after changes. Dropped IDs stay unselected. `replace_grant(sub, scope) -> Subscription` retires the original on success. If the replacement is invalid the original stays active. Use `revoke(sub) -> None` to withdraw access immediately. `close() -> None` retires all readers. Discard any previously copied data on retirement.
+- `commit(sub, base, project: ByteSequence) -> int`, `undo(sub, base) -> int` and `redo(sub, base) -> int` require the exact snapshot reviewed by the caller for this subscription. A change increments the revision, starting at 1. Equal bytes keep history and revision. One Undo and Redo are available. A new edit replaces the redo branch. `notice(sub, after_revision: int) -> dict[str, str | int] | None` coalesces updates without acknowledging delivery.
+- `SDK.STALE_ARTIFACT` requires a fresh review or subscription. `SDK.INVALID_ARGUMENT` covers malformed views, unknown scopes, invalid selections and unavailable history. Keep `host.project: ByteSequence`, write authorization, validation and confirmation on the trusted host. Only send authorized views to Tools. This in-memory helper does not save, implement a transport or enforce process isolation.
+
+[Installed consumer](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/tools-editing/README.md#managed-project-sync)

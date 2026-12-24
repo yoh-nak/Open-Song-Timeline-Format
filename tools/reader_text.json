@@ -1,4 +1,16 @@
 {
+  "高い側の候補が正解になる別の合成音で、オクターブ判定の誤選択と過剰な保留を検証する。": {
+    "en": "Test the octave guard with independent centers where the upper candidate is correct.",
+    "ja": "高い側の候補が正解になる別の合成音で、オクターブ判定の誤選択と過剰な保留を検証する。",
+    "es": "Probar la selección y la abstención con otros centros cuya opción correcta sea la superior.",
+    "zh": "用较高候选为正确答案的独立合成音检查八度误选和过度暂缓。"
+  },
+  "The offline onset-octave-context/1 example reused 19 flagged synthetic centers. With a central spectral check, 27 of 38 steady trials fell within 25 cents and all 114 transitions were deferred.": {
+    "en": "The offline onset-octave-context/1 example reused 19 flagged synthetic centers. With a central spectral check, 27 of 38 steady trials fell within 25 cents and all 114 transitions were deferred.",
+    "ja": "オフライン例 onset-octave-context/1 で確認対象の合成音19窓を再利用した。中央のスペクトルも照合すると、音高一定で38件中27件が25セント以内、音高変化時の114件は全件保留となった。",
+    "es": "El ejemplo sin conexión onset-octave-context/1 reutilizó 19 centros sintéticos. Tras comprobar el espectro central, 27 de 38 tonos estables quedaron dentro de 25 cents y las 114 transiciones quedaron sin decidir.",
+    "zh": "离线示例 onset-octave-context/1 复用19个合成中心窗口。核对中央频谱后，恒定音高38例中27例在25音分以内，114个音高变化条件均暂缓判断。"
+  },
   "振幅差のある近接ピークで音高推定が1オクターブ食い違うとき、前後の窓で判別できるか検証する。": {
     "en": "Check whether neighboring windows help resolve octave disagreements for unequal peak amplitudes.",
     "ja": "振幅差のある近接ピークで音高推定が1オクターブ食い違うとき、前後の窓で判別できるか検証する。",

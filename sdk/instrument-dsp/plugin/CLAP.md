@@ -1,6 +1,6 @@
-# OSTF Synth 0.28.0-rc.6 · Windows x64 CLAP preview
+# OSTF Synth 0.28.0-rc.7 · Windows x64 CLAP preview
 
-[日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted
+[CC66 · Sostenuto · 0.28.0-rc.7](README.md#cc66) · [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted
 
 <a id="ja"></a>
 ## 日本語
@@ -76,7 +76,7 @@ The Windows x64 probe enumerated all 96 controls, round-tripped every legal disp
 ## Contract
 
 - ID `org.ostf.instrument.synth`. One MIDI 1.0 input, one main stereo float32 output, no audio input. No separate synth DLL. Host owns device and scheduling. No CLAP native note dialect, MIDI 2, MPE, GUI or GM/GM2 bank.
-- Port 0 takes Note On/Off, CC7/10/11/64/72/74/120/123, Pitch Bend ±2 semitones and local Program Change 0–3. Ignore other controls, bank selects, unrelated messages, ports and programs. Some hosts display programs as 1–4. At offset 0 send C0 01 then 90 45 64 to play FM A4 on channel 1. Send 80 45 00 to release.
+- Port 0 takes Note On/Off, CC7/10/11/64/66/72/74/120/123, Pitch Bend ±2 semitones and local Program Change 0–3. Ignore other controls, bank selects, unrelated messages, ports and programs. Some hosts display programs as 1–4. At offset 0 send C0 01 then 90 45 64 to play FM A4 on channel 1. Send 80 45 00 to release.
 - Process in sorted frame order. Keep simultaneous events in input order. Split requests over 4096 frames internally. Up to 65536 input headers and 256 accepted MIDI messages per process callback. Invalid timing, malformed MIDI payloads and overload return CLAP_PROCESS_ERROR, silence valid stereo output and reset voices and transient controls. Stop/start retains voices. Reset and deactivation clear voices but retain the channel setup.
 - CLAP activation accepts finite 1000–1000000 Hz including fractional rates. This is an input bound, not a quality guarantee. Delay storage scales with rate at activation. Notes whose fundamental could reach Nyquist at maximum bend are ignored. The separate C11 DLL retains integer 32000–96000 Hz. No allocation or device calls in the audio callback.
 

@@ -47,6 +47,8 @@
 
 [separation-host/16](../../../../examples/sdk/separation-host/README.md#finish-result) · Windows x64 rc.4, Python 3.12.14. 実際の保存先競合と模擬したリンク・後片付けの失敗でパスなしの結果を確認。保存済みWAVを保持。
 
+[separation-host/17](../../../../examples/sdk/separation-host/README.md#submit-result) · Windows x64 rc.4, Python 3.12.14. 受付拒否10種、上限8件と再受付を確認。従来と70,037フレームのWAV一致。入出力障害は模擬。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
@@ -1126,6 +1128,8 @@ audio-analysisの参照例で弦楽器の弱いピークを選ぶ4方式を、�
 audio-analysisの参照例で弦楽器の既存の発音候補からの最小間隔を3通りに変え、同数の弱いピークを追加して比較する。
 
 audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追加を見送る条件を追加なし・固定5件と比較する。
+
+オフライン例 onset-octave-context/1 で確認対象の合成音19窓を再利用した。中央のスペクトルも照合すると、音高一定で38件中27件が25セント以内、音高変化時の114件は全件保留となった。
 
 オフライン例 onset-noise-phase/1 で振幅比と位相差を変えた合成音1152窓を測定した。音高誤差が25セント以内の窓は逐次推定の599窓から833窓に増えた。確認フラグには改善17窓と悪化2窓が含まれる。
 

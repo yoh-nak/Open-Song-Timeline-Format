@@ -1,0 +1,116 @@
+{
+  "unit": "instrument-dsp",
+  "version": "0.28.0-rc.7",
+  "sourceCommit": "bae0e49097aca9b592c31a9c0b4e06fa41b5b331",
+  "file": "instrument-dsp-0.28.0-rc.7-bae0e49097ac.zip",
+  "sha256": "b68905b3bbb72fdbda6b4fcca2e7b55bd509a7a34eb57f89ddb096243406e291",
+  "byteLength": 197595,
+  "status": "published-verified",
+  "channel": "preview",
+  "freeBytesBeforeStage": 5015740416,
+  "estimatedStagingBytes": 558651,
+  "platform": "Windows 11 x64 MSVC 2022 17.14.45 /O2 Python 3.12.14",
+  "scope": "Standalone source preview. No binary, third-party SDK or TypeScript/Python SDK dependency.",
+  "reproduce": "python tools/release_units.py instrument-dsp 0.28.0-rc.7 --commit bae0e49097aca9b592c31a9c0b4e06fa41b5b331",
+  "headers": "free-audio/clap 1.2.7 MIT",
+  "checks": [
+    "Two byte-identical ZIPs, 77 members, SHA256SUMS and SOURCE verified. Fresh extraction. plugin/build.cmd, clap-build.cmd and clap-test.cmd. Windows SDK winbase.h C5105 warning.",
+    "pedals.py Python 3.12 ctypes C11 32/44.1/48/96 kHz and CLAP 48 kHz. Four engines, CC66 threshold and repeated high, re-key, same-frame order, channel isolation, CC64/120/123, transient state.",
+    "Instrument probe 1 and Recall reader 1, recall.py, 96 controls, 8192 stereo frames exact, 9 invalid states, 2 stream failures, 256 overlapping saves. Four fixture hashes match instrument-dsp-0.28.0-rc.6.json.",
+    "clap-validator 0.4.1: 33 passed, 0 failed, 0 warnings, 11 skipped.",
+    "clap_host.exe --wasapi-mmcss and wasapi.py, silent 48 kHz 480 frames 32 voices, 1024 packets. Process median/p99/max us 402.55/1314.7/1451.6. No empty queue, process or submission over span. Standard workload without CC66."
+  ],
+  "limits": "CC66 offline checks only. No DAW, GM/GM2, per-block CPU attribution or latency guarantee.",
+  "c11Timing": {
+    "condition": "host.c 48 kHz 32 voices 4096 calls each unpaced wall time",
+    "columns": [
+      "frames",
+      "medianUs",
+      "p99Us",
+      "maxUs",
+      "late"
+    ],
+    "rows": [
+      [
+        64,
+        50.6,
+        450.3,
+        10533.4,
+        28
+      ],
+      [
+        128,
+        103.2,
+        1484.8,
+        20299.3,
+        28
+      ],
+      [
+        480,
+        376.9,
+        4488.4,
+        23204.7,
+        6
+      ]
+    ]
+  },
+  "fixtureHashes": {
+    "setup.bin": "49cccbfcef1926c0555a7a55e060fa3cd7afcd09313fd5559db70be94c9acba6",
+    "recall.events": "f23d69cf8765320dfea6f68cc8180d466b8ca9519621deb04f845763aa80e4a5",
+    "recall.f32": "9a8ba2d477b0ae91a4206feab45aac8273bb4e15921b13773d5bdc0c3b7559be",
+    "clap-demo.wav": "a9e34e72e45e2166f04d3b636f154554fbc5fa23dfbb8377d6f24892f179f5e3"
+  },
+  "tag": "instrument-dsp-v0.28.0-rc.7",
+  "publishedAt": "2026-12-24T03:43:52Z",
+  "releaseUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.7",
+  "downloadUrl": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/download/instrument-dsp-v0.28.0-rc.7/instrument-dsp-0.28.0-rc.7-bae0e49097ac.zip",
+  "publicVerification": {
+    "identity": "Unauthenticated public download, approved size and SHA-256, tag commit and SOURCE.json matched. 77 ZIP members verified. Fresh extraction and empty build directory.",
+    "commands": [
+      "build.cmd",
+      "clap-build.cmd",
+      "clap-test.cmd",
+      "python recall.py",
+      "python pedals.py",
+      "clap-validator validate OSTFSynth.clap",
+      "clap_host.exe --wasapi-mmcss",
+      "python wasapi.py"
+    ],
+    "results": "Same Windows x64 toolchain and hosts. All four fixture hashes matched. C11 four rates and CLAP 48 kHz CC66 passed. Validator 33 passed, 11 skipped, 0 failures or warnings. Windows SDK C5105 warning building C11 host.",
+    "wasapi": "Standard workload without CC66, shared silent 48 kHz 480 frames 32 voices, 1024 packets. Process median/p99/max 391.7/565.8/1181.3 us. No empty queue or span overruns.",
+    "c11Timing": {
+      "columns": [
+        "frames",
+        "medianUs",
+        "p99Us",
+        "maxUs",
+        "late"
+      ],
+      "condition": "host.c 48 kHz 32 voices 4096 calls each unpaced wall time",
+      "rows": [
+        [
+          64,
+          48.7,
+          243,
+          5502.6,
+          17
+        ],
+        [
+          128,
+          99.3,
+          736.3,
+          5598.1,
+          12
+        ],
+        [
+          480,
+          376.6,
+          9739,
+          134917.3,
+          39
+        ]
+      ]
+    },
+    "followUp": "C11 48 kHz 1 and 32 voices. Fill with keys from 40, CC66 down frame 32, CC123 frame 64, key 80 on/off at 127/160. Lift CC66 at 4096 for 32 voices only. Exact 8192 stereo frames across widths 64/127. Silent from frame 2400 for 1 voice, remaining held voices audible in samples before pedal lift and silent from 6200 for 32."
+  }
+}

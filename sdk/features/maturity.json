@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Python example. Checked 216 split positions, 16 join ranges, pickup, 3+2 to 2+3 in 5/8, 6/8 and OSTFP round-trip. No DAW or rendering tests. Windows x64 · SDK 1.1.27 + develop"
+      "Python example. 216 split positions, 16 join ranges, pickup, meter and key changes, OSTFP verified. Fixed clefs only. DAW and rendering untested. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "Python参照例。分割位置216件、結合範囲16件、弱起、5/8の3＋2から2＋3への変更、6/8、OSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "Python参照例。分割位置216件、結合範囲16件、弱起、拍子・調号変更、OSTFP往復を確認。音部記号は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "Ejemplo Python. 216 cortes, 16 uniones, anacrusa, cambio de 3+2 a 2+3 en 5/8, 6/8 e ida y vuelta OSTFP. Sin pruebas de DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "Ejemplo Python. 216 posiciones, 16 uniones, anacrusa, cambios de compás y armadura, OSTFP. Claves fijas. Sin pruebas de DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "Python 示例。已验证 216 个拆分位置、16 个合并范围、弱起、5/8 从 3+2 改为 2+3、6/8 和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "Python 示例。已验证 216 个拆分位置、16 个合并范围、弱起、拍号和调号变化及 OSTFP 往返。仅限固定谱号。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {
@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Level and phase study, 833/1152 within 25 cents. Review flags include both gains and losses. No edits. [Level and phase](../../examples/sdk/audio-analysis/noise-phase.md)"
+      "19 selected synthetic centers. Within 25 cents in 27/38 steady trials. All 114 transitions deferred. No edits. [Octave context](../../examples/sdk/audio-analysis/octave-context.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成音の振幅比と位相差を変えた1152窓中833窓が25セント以内。確認フラグには改善と悪化の両方が含まれます。原音は編集しません。 [振幅比と位相差](../../examples/sdk/audio-analysis/noise-phase.md)"
+      "合成音19窓の前後を比較。音高一定では38件中27件が25セント以内。音高変化時の114件は全件保留し、原音を編集しません。 [前後の窓とオクターブ判定](../../examples/sdk/audio-analysis/octave-context.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Amplitud y fase, 833/1152 dentro de 25 cents. Las alertas incluyen mejoras y pérdidas. Sin edición. [Amplitud y fase](../../examples/sdk/audio-analysis/noise-phase.md)"
+      "19 centros sintéticos. 27/38 aciertos dentro de 25 cents con tono estable. 114 transiciones sin decidir. Sin edición. [Contexto de octava](../../examples/sdk/audio-analysis/octave-context.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "振幅比和相位差测试1152窗中833窗在25音分以内。复核标记同时包含改善和退步。未编辑原音。 [振幅比与相位差](../../examples/sdk/audio-analysis/noise-phase.md)"
+      "复用19个合成中心窗口，恒定音高38例中27例在25音分以内。114个变化条件均暂缓判断。未编辑原音。 [八度判断与相邻窗口](../../examples/sdk/audio-analysis/octave-context.md)"
     ]
   },
   "noise-reduction": {
@@ -3109,44 +3109,44 @@
   },
   "sync-grants": {
     "area": "project-sync",
-    "level": "experimental",
-    "target": "../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants",
+    "level": "preview",
+    "target": "../../examples/sdk/tools-editing/README.md#managed-project-sync",
     "en": [
       "Read permissions and background refresh",
-      "Refresh the authorized project view while preserving the current selection. A note editor can receive updated harmony without gaining broader access."
+      "Windows Python development wheel. Refresh all authorized views on commit, retain visible selected IDs and retire replaced grants. In memory, no independent DAW."
     ],
     "ja": [
       "参照権限とバックグラウンド更新",
-      "選択中の音符を保ったまま、参照を許可された和声情報も更新します。購読範囲を狭めた後は新しい権限で再取得します。"
+      "WindowsのPython開発版wheelで、変更時に各購読を更新。見える範囲の選択IDを保ち、権限変更時に旧購読を無効化します。メモリ上で検証。外部DAWは未検証です。"
     ],
     "es": [
       "Permisos y actualización en segundo plano",
-      "Actualiza la armonía autorizada sin perder la selección de notas. Tras reducir permisos se vuelve a leer con el nuevo alcance."
+      "Wheel Python de desarrollo en Windows. Actualiza las vistas autorizadas, conserva los ID seleccionados visibles e invalida permisos sustituidos. En memoria, sin DAW externo."
     ],
     "zh": [
       "读取授权与后台刷新",
-      "保留当前音符选择并刷新获准读取的和声。缩小订阅范围后按新权限重新获取。"
+      "Windows Python 开发版 wheel 在提交后刷新授权视图，保留可见的已选 ID，权限变更时停用旧订阅。仅内存验证，未测试外部 DAW。"
     ]
   },
   "sync-undo": {
     "area": "project-sync",
-    "level": "experimental",
-    "target": "../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding",
+    "level": "preview",
+    "target": "../../examples/sdk/tools-editing/README.md#managed-project-sync",
     "en": [
       "Undo and delayed notifications",
-      "Two test VST3 instances on Windows read the changed and undone views. Revision checks prevent applying an obsolete proposal."
+      "Windows Python development wheel. One in-memory Undo/Redo level with new revisions. Separate JS client rejects late replies. No external DAW or disk recovery."
     ],
     "ja": [
       "Undoと遅延通知の反映",
-      "Windowsの試験用VST3を2台開き、編集後とUndo後の状態を両方で確認。古い改訂に対する提案はそのまま適用しません。"
+      "WindowsのPython開発版wheelでメモリ上のUndo・Redoを1段階検証。復元時も改訂を進め、別プロセスのJSが遅延応答を拒否します。外部DAWとディスク復旧は未検証です。"
     ],
     "es": [
       "Deshacer y avisos tardíos",
-      "Dos instancias VST3 en Windows leen el estado editado y el restaurado. Se comprueba la revisión para evitar propuestas obsoletas."
+      "Wheel Python de desarrollo en Windows. Un nivel de deshacer y rehacer en memoria con nueva revisión. Cliente JS separado rechaza respuestas tardías. Sin DAW externo ni recuperación en disco."
     ],
     "zh": [
       "撤销与延迟通知",
-      "Windows 上两个 VST3 测试实例读取编辑和撤销后的状态。修订检查防止沿用过期提案。"
+      "Windows Python 开发版 wheel 支持内存中单步撤销和重做，每次生成新修订。独立 JS 客户端拒绝迟到的响应。未验证外部 DAW 或磁盘恢复。"
     ]
   },
   "sync-save": {

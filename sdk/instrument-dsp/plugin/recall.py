@@ -217,7 +217,7 @@ def verify(api, plugin):
     print('16 channels, 8192 exact stereo frames, inactive/active load, 9 bad states, 2 I/O failures and 256 overlapping saves OK')
 
 
-def main():
+def main(check=verify):
     if not __debug__:
         raise RuntimeError('run without -O')
     path = Path('OSTFSynth.clap').resolve()
@@ -235,7 +235,7 @@ def main():
         api = at(plugin, Plugin)
         try:
             assert api.init(plugin)
-            verify(api, plugin)
+            check(api, plugin)
         finally:
             api.destroy(plugin)
     finally:

@@ -29,7 +29,8 @@ SYN_API int ostf_synth_patch(ostf_synth *s, uint32_t bank, uint32_t program,
    channel, default 64. Ramps start on the event frame and last ceil(rate/200)
    frames. Reset restores both defaults. Since rc.3, status 0xEn
    uses a=LSB and b=MSB for pitch bend (0..16383, center 8192, +/-2 semitones).
-   Same ramp length. Reset centers all channels. Event layout unchanged. */
+   Same ramp length. Reset centers all channels. Since rc.7, CC66 rising to >=64 latches down
+   voices per channel until <64. Reset clears both pedals. Event layout unchanged. */
 SYN_API void ostf_synth_reset(ostf_synth *s);
 SYN_API int ostf_synth_process(ostf_synth *s, float *left, float *right,
     uint32_t frames, const synth_event *events, uint32_t count);

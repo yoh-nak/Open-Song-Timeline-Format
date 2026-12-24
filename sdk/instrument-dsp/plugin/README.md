@@ -1,6 +1,6 @@
-# Instrument DSP 0.28.0-rc.6 · C11 synth preview
+# Instrument DSP 0.28.0-rc.7 · C11 synth preview
 
-[Windows x64 CLAP](CLAP.md) · [Module](instrument.cpp) · [Saving host](clap_host.cpp) · [Recall reader](recall.py) · [State format](CLAP.md#state)
+[CC66](#cc66) · [Windows x64 CLAP](CLAP.md) · [Module](instrument.cpp) · [Saving host](clap_host.cpp) · [Recall reader](recall.py) · [State format](CLAP.md#state)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted
 
@@ -122,7 +122,7 @@ int first_block(ostf_synth *s, float *left, float *right) {
 - ostf_synth_create(rate, voices) returns an owned handle or NULL. Integer 32000–96000 Hz, 1–32 voices. Release via ostf_synth_destroy(s) off the audio thread. One caller at a time. No KeysState import or change to Keys ABI 1.
 - ostf_synth_patch(s, bank, program, engine, table) installs or replaces one of 128 slots when no voices are active. Bank = 128 × MSB + LSB, program 0–127. Slot zero initially maps 0/0 to saw. SYN_TABLE copies 1024 normalized samples, other engines require NULL. Reset before editing. SYN_FULL means no free slot.
 - ostf_synth_process(s, left, right, frames, events, count) overwrites 1–4096 nonoverlapping aligned float frames per channel. Leave mix headroom. No limiter. Separate readable event storage, 0–256 events sorted by zero-based frame within the block. Equal offsets retain order. Set reserved and the unused Program Change byte to zero. NULL events only at zero count. No allocation, file I/O or locking in processing.
-- MIDI 1.0 channels 1–16. Note On/Off, velocity zero, CC0/32 latched until Program Change, CC7/10/11, CC64, CC72/74, CC120/123. Existing notes keep their patch. Repeated notes release oldest held first. Steal oldest releasing voice then oldest active. Stolen notes have no persistent ID. Instant gain/pan changes and stealing can click. Pitch bend is fixed at ±2 semitones. No SysEx, drum mapping or GM reset. Filter unsupported messages in the wrapper.
+- MIDI 1.0 channels 1–16. Note On/Off, velocity zero, CC0/32 latched until Program Change, CC7/10/11, CC64/66, CC72/74, CC120/123. Existing notes keep their patch. Repeated notes release oldest held first. Steal oldest releasing voice then oldest active. Stolen notes have no persistent ID. Instant gain/pan changes and stealing can click. Pitch bend is fixed at ±2 semitones. No SysEx, drum mapping or GM reset. Filter unsupported messages in the wrapper.
 - SYN_OK is zero. SYN_ARGUMENT covers invalid setup or buffers. Invalid output geometry is untouched. Valid outputs with invalid event storage, SYN_MIDI (unsupported or malformed message) or SYN_UNMAPPED (unknown program) are silenced without advancing state. Call ostf_synth_reset(s) at transport discontinuities to clear voices, pedals and channel state while retaining patches.
 - [Development saw measurements](../../../tools/audio_quality/SAW.md) · PolyBLEP saw with a variable low-pass and a transition to band-limited harmonics from 12.5% to 16% of sample rate, sine phase modulation at 2:1, linear cyclic interpolation and Karplus–Strong with fractional delay during bends. High notes may alias and string tuning is approximate. Preview symbols and sound may change.
 
@@ -140,3 +140,25 @@ Independent C11 DLL consumer. QPC elapsed microseconds for 4096 back-to-back cal
 |MMCSS Audio|480|347.4|2365.2|2468.0|0|
 
 One run per row. Background load varied. Ten power-of-two block sizes 1–512 matched the 4096-frame control exactly. Tests cover pedal, release, panic, invalid blocks, program rejection and nonzero engine output. Python ctypes rendered 576000 stereo frames in 128-frame blocks. The earlier Keys timing evidence applies only to Keys.
+
+<a id="cc66"></a>
+## Sostenuto · CC66 · 0.28.0-rc.7
+
+**日本語**　低音を押したままCC66を64以上にすると、その瞬間に押していた音だけを離鍵後も保持します。後から弾いた音や同じ鍵の再打鍵は通常どおり離せます。63以下で解除します。CC64も踏んでいる場合は両方を離すまで保持します。チャンネルごとに独立し、リセットと状態復元で解除されます。旧版のC11はCC66を拒否し、CLAPは無視します。
+
+**English** Hold a bass note, raise CC66 to 64–127 and release the key. Only voices with keys down at that transition remain latched. Later notes and retriggers release normally. Values 0–63 lift the pedal. A released voice held by both CC64 and CC66 waits for both pedals to lift. Each channel is independent. Reset and setup restore clear both pedals. Earlier C11 rejects CC66 and earlier CLAP ignores it.
+
+**Español** Mantenga una nota grave, suba CC66 a 64–127 y suelte la tecla. Solo se retienen las voces pulsadas en esa transición. Las notas posteriores y las repeticiones se sueltan normalmente. Valores de 0 a 63 levantan el pedal. Si también actúa CC64, suelte ambos. Cada canal es independiente. Reiniciar o restaurar borra ambos pedales. Antes C11 rechazaba CC66 y CLAP lo ignoraba.
+
+**简体中文**　按住低音，将 CC66 提升至 64–127 后松键。仅在切换时按住的声部被保持。之后弹奏或重复触键的音正常释放。0–63 抬起踏板。若 CC64 也在保持该音，需松开两个踏板。各通道独立，重置或恢复设置会清除踏板状态。旧版 C11 拒绝 CC66，CLAP 忽略它。
+
+```c
+/* Channel 1, one 128-frame call. Release begins at frame 127. */
+synth_event pedal[] = {{0,0x90,48,96,0}, {32,0xb0,66,127,0},
+                       {64,0x80,48,0,0}, {127,0xb0,66,0,0}};
+int result = ostf_synth_process(s,left,right,128,pedal,4);
+```
+
+Equal offsets follow input order. Repeated high CC66 values do not capture new voices. CC123 releases keys subject to both pedals. CC120 silences voices immediately. A stolen voice loses its latch. The 8-byte event and the 132-byte CLAP setup revision 1 are unchanged. CC66 is transient MIDI and adds no automation parameter. Existing release curves and latency diagrams still apply.
+
+Build both modules in one empty directory with build.cmd and clap-build.cmd as above, then run `python PATH_TO_PLUGIN/pedals.py` without -O. [Test cases](pedals.py) compare the output against explicit key releases at the same frame with zero tolerance. Windows 11 x64, MSVC 2022 /O2, Python 3.12. Four engines, C11 at 32/44.1/48/96 kHz with 128-frame partitions and CLAP at 48 kHz with 127-frame partitions. The separate 1024-packet MMCSS Audio smoke test uses the standard workload without CC66. No DAW or GM/GM2 claim.

@@ -15,7 +15,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **39** · △ 実験段階 **35** · E 参照例 **47**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **41** · △ 実験段階 **33** · E 参照例 **47**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [機器・LLMからの解析依頼](#scope-analysis-external) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -31,7 +31,7 @@
 - **DAW · ● 接続 (6)**　[スコア・プロジェクト入出力](#scope-score-io) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [VST3ホスト](#scope-hosts)
 - **DAW · D 開発版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0・部分取込](#scope-musicxml) · [オフライン直列DSP](#scope-serial)
 - **DAW · ✓ 実測 (4)**　[正弦波音源](#scope-sine) · [Portable DSPブロック処理](#scope-dsp) · [フィルター・EQ](#scope-filters) · [コンプレッサー・リミッター](#scope-dynamics)
-- **プラグイン · T 試験ホスト (23)**　[OSTF Synth・CLAP音源](#scope-instrument-clap) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [Project Sync・変更通知](#scope-sync-view) · [参照権限とバックグラウンド更新](#scope-sync-grants) · [Undoと遅延通知の反映](#scope-sync-undo) · [プラグインのパラメーター取得](#scope-param-list) · [パラメーターの即時変更](#scope-param-write) · [値・項目名の変更通知](#scope-param-notify) · [ブロック内の自動制御](#scope-param-block) · [自動制御点の追加・変更・削除](#scope-param-points) · [複数インスタンスの個別操作](#scope-param-pair) · [プラグイン状態の保存・復元](#scope-param-state) · [エフェクト順の確認・並べ替え](#scope-chain-order) · [エフェクトの挿入](#scope-chain-add) · [エフェクトの削除](#scope-chain-remove) · [機器の差し替え・欠落時の復旧](#scope-chain-replace) · [外部アプリからの操作](#scope-tools-client) · [VST3ホスト](#scope-hosts) · [CLAPホスト](#scope-clap) · [AUv3ホスト](#scope-au)
+- **プラグイン · T 試験ホスト (21)**　[OSTF Synth・CLAP音源](#scope-instrument-clap) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [Project Sync・変更通知](#scope-sync-view) · [プラグインのパラメーター取得](#scope-param-list) · [パラメーターの即時変更](#scope-param-write) · [値・項目名の変更通知](#scope-param-notify) · [ブロック内の自動制御](#scope-param-block) · [自動制御点の追加・変更・削除](#scope-param-points) · [複数インスタンスの個別操作](#scope-param-pair) · [プラグイン状態の保存・復元](#scope-param-state) · [エフェクト順の確認・並べ替え](#scope-chain-order) · [エフェクトの挿入](#scope-chain-add) · [エフェクトの削除](#scope-chain-remove) · [機器の差し替え・欠落時の復旧](#scope-chain-replace) · [外部アプリからの操作](#scope-tools-client) · [VST3ホスト](#scope-hosts) · [CLAPホスト](#scope-clap) · [AUv3ホスト](#scope-au)
 - **プラグイン · ✓ 実測 (4)**　[正弦波音源](#scope-sine) · [Portable DSPブロック処理](#scope-dsp) · [フィルター・EQ](#scope-filters) · [コンプレッサー・リミッター](#scope-dynamics)
 - **外部デバイス · ◇ 計画中 (12)**　[DAWproject相互変換](#scope-exchange-dawproject) · [MusicXML相互変換](#scope-musicxml-roundtrip) · [MusicXML 4.0・部分取込](#scope-musicxml) · [圧縮MXL相互変換](#scope-mxl) · [MusicXML 4.0 · Python CLI書出](#scope-xml-export) · [楽譜認識 · PDF / PNG → OSTF](#scope-recognition) · [楽譜PDF書出 · OSTF → PDF](#scope-pdf-export) · [歌声プロジェクト相互変換 · SVP](#scope-exchange-svp) · [歌声プロジェクト相互変換 · VSQX](#scope-exchange-vsqx) · [歌声プロジェクト相互変換 · VPR](#scope-exchange-vpr) · [歌声プロジェクト相互変換 · USTX](#scope-exchange-ustx) · [VSQ / UST](#scope-legacy-vocal-files)
 - **外部デバイス · O OS出力 (8)**　[Keys・ブロック音声合成](#scope-keys) · [Keys・実時間の処理期限](#scope-keys-deadline) · [Portable DSP・ネイティブC ABI](#scope-native-dsp) · [DSP・実時間再生の処理期限](#scope-dsp-realtime) · [Portable DSPブロック処理](#scope-dsp) · [コンプレッサー・リミッター](#scope-dynamics) · [ステレオディレイ](#scope-delay) · [ラウドネス・スペクトル計測](#scope-meters)
@@ -205,7 +205,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [楽譜レイアウト](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
 | [単旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。 |
 | [和音・複声部などの記譜](../../examples/sdk/notation-melody/voices.md#voices.ja)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | 1譜表に最大2声部、和音は各声部8音まで。拍子変更、弱起、付点、3連符・5連符を含む72例をWindows x64のTypeScriptとPythonで確認。 |
-| [ピアノ譜の譜表移動・連桁・休符編集](../../examples/sdk/notation-melody/staff.md#staff.ja)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | Python参照例。分割位置216件、結合範囲16件、弱起、5/8の3＋2から2＋3への変更、6/8、OSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop |
+| [ピアノ譜の譜表移動・連桁・休符編集](../../examples/sdk/notation-melody/staff.md#staff.ja)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | Python参照例。分割位置216件、結合範囲16件、弱起、拍子・調号変更、OSTFP往復を確認。音部記号は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop |
 | [拍のグループ化](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **P** | A | ? | — | ? | Python・JavaScriptで拍のまとまりを計算します。Windowsのコマンドラインで検証しました。 |
 | [複小節休符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **P** | A | ? | — | ? | 複小節休符の表示・編集。1パートの固定演奏順で再生位置から部分解除・分割が可能。 |
 | [複小節休符の候補表示](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **P** | A | ? | — | ? | TypeScript・Pythonの任意指定で候補を読み取ります。スコアは変更しません。 |
@@ -467,7 +467,7 @@ Windowsの参照例では、音符と発音を指定し、ホストが声部ご�
 | [ノイズ処理前後の音量比較](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | 外部処理の前後で同一区間のLUFSを測り、音量をそろえて聴き比べます。LUFSだけでは雑音が何dB減ったかは分かりません。 |
 | [左右の相関とモノ互換性](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | 処理後の中央成分と左右の差のレベル、左右相関からモノ化で音が弱まるおそれを点検します。中央成分には歌声以外の音も含まれます。 |
 | [白色雑音による音高の誤検出](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 44.1 kHzの合成モノ音285窓で、白色雑音により音高推定が崩れる条件を調査。抽出ガイドの見直しに使える試験で、除去後の音声は出力しません。 |
-| [相関雑音下の推定音高の補正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 合成音の振幅比と位相差を変えた1152窓中833窓が25セント以内。確認フラグには改善と悪化の両方が含まれます。原音は編集しません。 [振幅比と位相差](../../examples/sdk/audio-analysis/noise-phase.md) |
+| [相関雑音下の推定音高の補正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 合成音19窓の前後を比較。音高一定では38件中27件が25セント以内。音高変化時の114件は全件保留し、原音を編集しません。 [前後の窓とオクターブ判定](../../examples/sdk/audio-analysis/octave-context.md) |
 | [自動ノイズ低減と音声出力](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | 雑音の特徴を学習し、除去後の音声を書き出す経路は未確認です。指定帯域をフィルターで弱めると、その帯域の楽音も弱まります。 |
 
 <a id="area-separation"></a>
@@ -534,7 +534,7 @@ Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対�
 
 Project Sync r1 は同じプロジェクトを開いている各 Tool に確定した変更を通知します。別端末との同期は[ネットワークと共同制作](#area-network)を参照してください。 [仕様草案](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **△** 実験段階 · **E** 参照例 · **?** 未検証
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー · **E** 参照例 · **?** 未検証
 
 **DAW / PLG / EXT**　**T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
 
@@ -543,8 +543,8 @@ Project Sync r1 は同じプロジェクトを開いている各 Tool に確定�
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Project Sync・変更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.xのPython・TypeScriptで依頼元を含む全購読者が保存前に最新の確定内容を取得できます。Windows x64の同一プロセス内で通知順24通りと公開競合を検証。 |
-| [参照権限とバックグラウンド更新](../../examples/sdk/tools-editing/README.md#apply-an-edit-after-changing-project-sync-grants)<a id="scope-sync-grants"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | 選択中の音符を保ったまま、参照を許可された和声情報も更新します。購読範囲を狭めた後は新しい権限で再取得します。 |
-| [Undoと遅延通知の反映](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding)<a id="scope-sync-undo"></a> | **△** | E | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | Windowsの試験用VST3を2台開き、編集後とUndo後の状態を両方で確認。古い改訂に対する提案はそのまま適用しません。 |
+| [参照権限とバックグラウンド更新](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-grants"></a> | **P** | A | ? | — | — | WindowsのPython開発版wheelで、変更時に各購読を更新。見える範囲の選択IDを保ち、権限変更時に旧購読を無効化します。メモリ上で検証。外部DAWは未検証です。 |
+| [Undoと遅延通知の反映](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-undo"></a> | **P** | A | ? | — | — | WindowsのPython開発版wheelでメモリ上のUndo・Redoを1段階検証。復元時も改訂を進め、別プロセスのJSが遅延応答を拒否します。外部DAWとディスク復旧は未検証です。 |
 | [再読込・保存競合の解決](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | — | SQLite参照例で保存改訂と操作IDを照合します。保存応答が失われても、再読込後に確定の有無を調べてから再試行できます。 |
 | [独立DAWでの同期検証](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | — | 参照ホストと試験用VST3で通知経路を確認。独立したDAW固有の保存・再読込・Undoを含む同期は別途検証が必要です。 |
 

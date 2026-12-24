@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 import json
+import sys
 from pathlib import Path
 
 from preflight_editing_profile import SdkError, sdk
@@ -80,6 +81,9 @@ def main():
                         "tonic": {"step": "A", "alter": 0}, "intervals": [0, 2, 3, 5, 7, 8, 10]}])
     output = sdk.write_draft_core_scale_additions(original.copy_bytes(), original.identify(),
                                                  1_000_000, 480, 960, proposal.copy_bytes()).output
+    if "--managed" in sys.argv:
+        from managed_sync import check_session
+        check_session(original, output, selected_note, encode, expect_error)
     session = sdk.ExternalOstfSession("open-external", original, views)
     grant = session.join("score", {"edit-scale": lambda _current, _payload: output})
     for invalid_scope in ("unknown-scope", {}, []):

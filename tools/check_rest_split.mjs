@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const [npm, python, site] = process.argv.slice(2);
-const {stagePianoScore, stageNotationBeams, stageNotationRests, packageScore, openProject} =
+const {stagePianoScore, stageNotationSpelling, stageNotationBeams, stageNotationRests, packageScore, openProject} =
   await import(pathToFileURL(resolve(npm,"dist/core-entry.js")).href);
 const script = fileURLToPath(new URL("../examples/sdk/notation-melody/move_staff.py",import.meta.url));
 const hash = data => createHash("sha256").update(data).digest("hex");
@@ -143,3 +143,22 @@ for (const [order,tick,left,right] of [[1,1200,720,480],[2,2400,720,480],[3,3360
   assert.equal(joins.candidates[0].candidateSha256,hash(evolving));
 }
 console.log("PASS meter changes: 4/4 pickup, inherited and changed 5/8 grouping, 6/8, exact join hashes");
+
+// A simultaneous key and meter change, then only the key changes.
+const keyed = Buffer.from(stageNotationSpelling(evolving,[[0,0],[1,2],[2,-1]],[]).copyBytes());
+const keyedView = inspect(keyed);
+assert.deepEqual(keyedView.measures.map(m=>m.keySignature),[
+  {fifths:0,at:0},{fifths:2,at:480},{fifths:-1,at:1680},{fifths:-1,at:1680},{fifths:-1,at:1680}
+]);
+assert.ok(overview.measures.every(m=>m.keySignature===null));
+const keyRest = keyedView.events.find(e=>e.measureId==="bar:2" && e.voiceId==="lower-voice").eventId;
+const keyScan = JSON.parse(run(keyed,splitScan(keyRest)));
+assert.deepEqual(keyScan.measure.meter,overview.measures[2].meter);
+assert.deepEqual(keyScan.measure.clefsByStaff,{staff:{sign:"G",line:2},bass:{sign:"F",line:4}});
+assert.deepEqual(keyScan.candidates.map(c=>c.splitTick),[2400]);
+const keyedCut = Buffer.from(stageNotationRests(keyed,[["lower",2,0,720],["lower",2,720,480]]).copyBytes());
+assert.equal(keyScan.candidates[0].candidateSha256,hash(keyedCut));
+const keyJoin = JSON.parse(run(keyedCut,scan(keyScan.candidates[0].added[0].id)));
+assert.deepEqual(keyJoin.measure,keyScan.measure);
+assert.equal(keyJoin.candidates[0].candidateSha256,hash(keyed));
+console.log("PASS key change, inherited meter, clefs, split and exact rejoin");
