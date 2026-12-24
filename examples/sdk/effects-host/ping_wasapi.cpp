@@ -51,7 +51,7 @@ struct Fixture {
     std::unique_ptr<duck_insert,decltype(&duck_destroy)> duck{nullptr,duck_destroy};
     std::unique_ptr<peak_insert,decltype(&peak_destroy)> limiter{nullptr,peak_destroy};
     unsigned ahead=0, drained=0;
-    bool switch_peak=false, guard=false;
+    bool switch_peak=false, guard=false, ramp=false;
     bool snapshot=false;
     uint8_t saved[DUCK_SETTINGS_BYTES]{};
     std::vector<float> key;
@@ -61,7 +61,7 @@ struct Fixture {
     unsigned last_count=0;
     std::unique_ptr<ping_insert,decltype(&ping_destroy)> insert{nullptr,ping_destroy};
 
-    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false,bool limit_output=false,unsigned lookahead=0,bool alternate=false,bool protect=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
+    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false,bool limit_output=false,unsigned lookahead=0,bool alternate=false,bool protect=false,bool smooth=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
         source(2*length),expected(2*length),rendered(2*length),
         planar(split),packet(slice),bypass_test(toggle),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
@@ -74,6 +74,7 @@ struct Fixture {
             peak_insert* stage=nullptr;
             switch_peak=alternate;
             guard=protect;
+            ramp=smooth;
             CHECK(!(alternate ? peak_create_bypassable : peak_create)(hz,capacity,0,0,lookahead,65536,2,&stage));
             limiter.reset(stage);
             size_t latency=0;
@@ -158,6 +159,12 @@ struct Fixture {
         if (ahead) {
             // Independent forward scan, outside the callback. Include the
             // current sample and the next 'ahead' samples on both channels.
+            auto cap_at=[smooth](unsigned frame) {
+                const double target=frame/128%2 ? .5 : .25;
+                if (!smooth || frame<128) return target;
+                const double previous=.75-target;
+                return previous+(target-previous)*((frame%128+1)/128.);
+            };
             const unsigned end=length-ahead-17;
             auto input=expected;
             std::fill(expected.begin(),expected.end(),0.f);
@@ -174,13 +181,13 @@ struct Fixture {
                 }
                 if (protect) {
                     float *pair=&expected[2*frame];
-                    const double cap=frame/128%2 ? .5 : .25;
+                    const double cap=cap_at(frame);
                     const double level=std::max(std::abs(pair[0]),std::abs(pair[1]));
                     if (level>cap) for (unsigned c=0;c<2;++c)
                         pair[c]=float(pair[c]*cap/level);
                 }
             }
-            if (protect) CHECK(expected[2*(length-18)]==((length-18)/128%2 ? .5f : .25f));
+            if (protect) CHECK(expected[2*(length-18)]==cap_at(length-18));
             else if (alternate) CHECK(expected[2*(length-18)]==dry[2*(end-1)] && dry[2*(end-1)]>0);
             else CHECK(expected[2*(length-18)]==1.f && expected[2*(length-18)+1]==-.25f);
         }
@@ -263,8 +270,11 @@ struct Fixture {
                     return false;
                 if (switch_peak && frame%256==0 && peak_set_bypass(limiter.get(),(frame/256)%2==0))
                     return false;
-                if (guard && frame%128==0 && peak_set_output_limit(limiter.get(),frame/128%2 ? .5f : .25f))
-                    return false;
+                if (guard && frame%128==0) {
+                    const float target=frame/128%2 ? .5f : .25f;
+                    if (ramp && frame ? peak_ramp_output_limit(limiter.get(),target,128)
+                                      : peak_set_output_limit(limiter.get(),target)) return false;
+                }
                 const unsigned quantum=guard ? 128 : 256;
                 const unsigned width=std::min(n-at,quantum-frame%quantum);
                 if (peak_process_lr(limiter.get(),dst+2*at,width,2*width)) return false;
@@ -486,7 +496,7 @@ struct DisplayTest {
     }
 };
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -526,7 +536,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
     const unsigned limit=small ? 64 : capacity;
-    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output,ahead,alternate,protect);
+    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output,ahead,alternate,protect,smooth);
     Transport transport;
     f.snapshot=save;
     DisplayTest ui;
@@ -674,8 +684,8 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
 }
 int main(int argc,char** argv) try {
     if (argc==1) {
-        for (unsigned mode:{0u,1u,2u}) for (unsigned hz:{44100u,48000u}) {
-            Fixture f(hz,509,false,true,2,false,true,false,true,48,mode!=0,mode==2);
+        for (unsigned mode:{0u,1u,2u,3u}) for (unsigned hz:{44100u,48000u}) {
+            Fixture f(hz,509,false,true,2,false,true,false,true,48,mode!=0,mode>=2,mode==3);
             float block[1018];
             for (unsigned start:{0u,271u,hz+13,f.length-32}) {
                 f.seek(start,509);
@@ -710,7 +720,8 @@ int main(int argc,char** argv) try {
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
     const bool display=argc==2 && std::string_view(argv[1])=="--wasapi-duck-display";
     const bool meter=display || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter");
-    const bool protect=argc==2 && std::string_view(argv[1])=="--wasapi-peak-guard";
+    const bool smooth=argc==2 && std::string_view(argv[1])=="--wasapi-peak-ramp";
+    const bool protect=smooth || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-guard");
     const bool alternate=protect || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-bypass");
     const bool tail=alternate || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-tail");
     const bool limit_output=tail || (argc==2 && std::string_view(argv[1])=="--wasapi-peak");
@@ -726,7 +737,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

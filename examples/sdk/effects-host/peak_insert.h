@@ -25,6 +25,11 @@ int32_t peak_set_bypass(peak_insert *s, int bypass);
    0..1, zero mutes. Off by default. Update between calls on the processing
    owner. Effective next output frame, retained across reset, no smoothing. */
 int32_t peak_set_output_limit(peak_insert *s, float limit);
+/* Requires an active cap. Interpolate from the last cap over frames>0
+   output frames including drain. A downward ramp permits peaks above the
+   target until completion. Set immediately for hard limits. Reset snaps
+   to the target. Retargeting restarts from the last applied value. */
+int32_t peak_ramp_output_limit(peak_insert *s, float target, uint32_t frames);
 int32_t peak_clear_output_limit(peak_insert *s);
 void peak_destroy(peak_insert *s);
 int32_t peak_latency(const peak_insert *s, size_t *frames);

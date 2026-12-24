@@ -102,7 +102,43 @@ static int guard_test(unsigned hz) {
     return 0;
 }
 
+static int ramp_test(unsigned hz) {
+    peak_insert *s=NULL;
+    CHECK(!peak_create(hz,8,0,0,3,4096,1,&s));
+    CHECK(peak_ramp_output_limit(s,0,8)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_set_output_limit(s,1));
+    float l[]={1,1,1,1,1,1,1,1}, r[]={-.5f,-.5f,-.5f,-.5f,-.5f,-.5f,-.5f,-.5f};
+    CHECK(!peak_process(s,l,r,3));
+    CHECK(!peak_ramp_output_limit(s,0,8));
+    CHECK(!peak_process(s,l+3,r+3,2));
+    CHECK(l[3]==.875f && l[4]==.75f && r[4]==-.375f);
+    CHECK(peak_ramp_output_limit(s,NAN,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_ramp_output_limit(s,1,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_process(s,NULL,NULL,0));
+    CHECK(peak_process(s,l,l,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_process(s,l+5,r+5,1) && l[5]==.625f);
+    CHECK(!peak_ramp_output_limit(s,1,3));
+    CHECK(!peak_process(s,l+6,r+6,2) && l[6]==.75f && l[7]==.875f);
+    size_t written=0;
+    float lr[6];
+    CHECK(!peak_drain_lr(s,lr,1,2,&written) && written==1 && lr[0]==1 && lr[1]==-.5f);
+    CHECK(!peak_ramp_output_limit(s,0,2));
+    CHECK(!peak_fill_tail(s,l,r,4,&written) && written==2);
+    CHECK(l[0]==.5f && r[0]==-.25f && !l[1] && !r[1] && !l[2] && !l[3]);
+    CHECK(!peak_ramp_output_limit(s,.25f,UINT32_MAX));
+    CHECK(!peak_reset(s,1));
+    float data[]={1,-.5f,1,-.5f,1,-.5f,1,-.5f};
+    CHECK(!peak_process_lr(s,data,4,8) && data[6]==.25f);
+    CHECK(!peak_ramp_output_limit(s,0,4) && !peak_set_output_limit(s,.75f));
+    CHECK(!peak_process_lr(s,data,1,2) && data[0]==.75f);
+    CHECK(!peak_ramp_output_limit(s,0,1) && !peak_clear_output_limit(s));
+    CHECK(!peak_process_lr(s,data,1,2) && data[0]==1);
+    peak_destroy(s);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!ramp_test(hz));
     CHECK(!guard_test(hz));
     CHECK(!bypass_test(hz));
     peak_insert *s=NULL;

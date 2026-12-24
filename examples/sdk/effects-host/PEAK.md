@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+上限を滑らかに変えるには、最初に上限を有効にし、[peak_ramp_output_limit](#ramp)で目標値と出力フレーム数を指定します。先読みの末尾でも補間は続き、途中の再指定は直前の値から始まります。リセット時は目標に移ります。下げる途中は目標を超え得るため、即時制限には peak_set_output_limit を使います。
+
 バイパス中の原音も制限するには[最終出力制限](#guard)を有効にします。既定は無効です。処理スレッドで呼び出しの合間に線形振幅を0〜1で指定すると、次の出力から末尾まで左右同率で制限します。0は消音。リセット後も保持し、解除で元の動作に戻ります。急な変更で歪みやクリックが生じ得ます。
 
 オン・オフで音の位置を変えたくないときは [peak_create_bypassable](#bypass) で作成します。ブロック間に peak_set_bypass で1を指定すると入力ゲイン適用前の原音へ、0で処理音へ移ります。原音も先読み分だけ遅らせ、出力側の64フレームで切り替えます。途中で反転できます。原音が混ざる間は設定上限を超えることがあります。バイパス中もリミッターは動作し、復帰時にリリースの履歴が続きます。
@@ -17,6 +19,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+For a gradual change, enable the cap first and pass the target and output frame count to [peak_ramp_output_limit](#ramp). Drain continues the ramp. Retarget from the last value. Reset jumps to the target. During a downward ramp peaks can exceed the target. Use peak_set_output_limit for an immediate bound.
 
 Enable the [output guard](#guard) to include dry bypass. It defaults off. Set a linear amplitude from 0 to 1 between calls on the processing thread. Both channels share attenuation from the next output frame through drain. Zero mutes. Reset retains it and clear restores normal operation. Abrupt changes can click or distort.
 
@@ -31,6 +35,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Active el límite y pase el objetivo y la duración en cuadros de salida a [peak_ramp_output_limit](#ramp). La transición continúa en la cola. Un nuevo cambio parte del último valor y el reinicio aplica el objetivo. Al bajar, los picos pueden superar el objetivo. Para limitar de inmediato use peak_set_output_limit.
+
 Active el [límite de salida](#guard) para incluir la señal directa. Está desactivado inicialmente. Entre llamadas del hilo de audio, indique una amplitud lineal de 0 a 1. Ambos canales se atenúan por igual desde la siguiente muestra hasta la cola. Cero silencia. El reinicio conserva el límite y puede desactivarlo con clear. Los cambios bruscos pueden causar clics o distorsión.
 
 Use [peak_create_bypassable](#bypass) para mantener la latencia. Entre bloques llame a peak_set_bypass con 1 para la entrada sin ganancia o 0 para la señal limitada. La entrada conserva el mismo retardo. La transición de 64 tramas de salida puede invertirse. La señal directa puede superar el techo incluso durante la transición. El limitador mantiene el historial de recuperación.
@@ -43,6 +49,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+先启用上限，再用 [peak_ramp_output_limit](#ramp) 指定目标和输出帧数。尾音继续插值，中途修改从上一帧的值开始。重置直接采用目标值。降低期间峰值可能高于目标，需要立即限制时请用 peak_set_output_limit。
 
 启用[最终输出限制](#guard)也可限制旁通原声。默认关闭。在处理线程的两次调用之间设置 0 到 1 的线性振幅，从下一输出帧到尾音，左右声道按相同比例衰减。0 表示静音。重置保留限制，清除后恢复原有行为。突变可能产生咔嗒声或失真。
 
@@ -199,4 +207,43 @@ Windows x64, offline 44.1/48 kHz including seek replay. Muted WASAPI 48 kHz, 30 
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-guard > guard.csv
 python check_dense.py --peak-tail guard.csv
+```
+
+<a id="ramp"></a>
+### Output cap automation · [C99 test](embed/peak.c) · [WASAPI trace](peak-ramp.csv)
+
+```c
+int32_t peak_ramp_output_limit(peak_insert *s, float target, uint32_t frames);
+```
+
+For a host fader, call `peak_set_output_limit(s, 1.f)` once, then
+`peak_ramp_output_limit(s, .5f, 128)` at the start of the change.
+Check both results for PORTABLE_DSP_C_OK. Only issue a ramp on an event.
+Each call starts a new linear interpolation from the current cap, including
+when repeating the same target. Use the processing owner between calls.
+Null handle, disabled cap, target outside finite [0,1] or zero duration
+returns PORTABLE_DSP_C_INVALID_ARGUMENT without affecting a pending ramp.
+
+The first output advances by one step. Only successful output frames count,
+including lookahead silence and actual drain frames. Empty calls and tail
+padding do not count. Immediate set and clear cancel interpolation.
+This changes the sample ceiling, with no extra delay. It does not smooth
+the signal itself or guarantee distortion-free audio.
+
+| [Measured L output](embed/peak.c) with L input 1 | First | Second | Third |
+|---|---:|---:|---:|
+| 1 → 0 over 8 frames, interrupted after 3 | 0.875 | 0.75 | 0.625 |
+| 0.625 → 1 over 3 frames | 0.75 | 0.875 | 1 (drain) |
+
+Offline 44.1/48 kHz including split blocks and seek replay. Windows x64,
+muted WASAPI 48 kHz, 48-frame lookahead, 30 s. One initial cap followed by
+11249 ramps of 128 frames between 0.25 and 0.5, concurrent with 5625 bypass
+switches. All 1440000 stereo frames matched the independent reference.
+3000 packets of 480 frames, maximum DSP time 363.1 µs, minimum queue
+margin 19633.0 µs. No overruns, empty queues or late releases observed
+in this run. No DAW guarantee.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-ramp > ramp.csv
+python check_dense.py --peak-tail ramp.csv
 ```

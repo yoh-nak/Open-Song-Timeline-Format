@@ -12,7 +12,8 @@ struct peak_insert {
     float start, target;
     unsigned step;
     int bypassable, bypass, guarded;
-    float limit;
+    float limit, limit_start, limit_target;
+    uint32_t limit_step, limit_frames;
     unsigned dry_steps;
     size_t delay, cursor;
     float *dry;
@@ -89,6 +90,8 @@ int32_t peak_reset(peak_insert *s, float trim) {
         s->start=s->target=trim;
         s->step=64;
         s->cursor=0;
+        s->limit=s->limit_target;
+        s->limit_frames=0;
         s->dry_steps=s->bypass ? 64 : 0;
         if (s->dry) memset(s->dry,0,2*s->delay*sizeof(float));
     }
@@ -138,20 +141,43 @@ static void blend(peak_insert *s, float *left, float *right, size_t n, size_t st
 
 int32_t peak_set_output_limit(peak_insert *s, float limit) {
     if (!s || !(limit>=0 && limit<=1)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    s->limit=limit;
+    s->limit=s->limit_target=limit;
+    s->limit_frames=0;
     s->guarded=1;
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t peak_ramp_output_limit(peak_insert *s, float target, uint32_t frames) {
+    if (!s || !s->guarded || !frames || !(target>=0 && target<=1))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    s->limit_start=s->limit;
+    s->limit_target=target;
+    s->limit_step=0;
+    s->limit_frames=frames;
     return PORTABLE_DSP_C_OK;
 }
 
 int32_t peak_clear_output_limit(peak_insert *s) {
     if (!s) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     s->guarded=0;
+    s->limit_frames=0;
     return PORTABLE_DSP_C_OK;
 }
 
-static void guard(const peak_insert *s, float *left, float *right, size_t n, size_t stride) {
+static void guard(peak_insert *s, float *left, float *right, size_t n, size_t stride) {
     if (!s->guarded) return;
     for (size_t i=0;i<n;++i) {
+        // Compute from endpoints so rounding never accumulates across blocks.
+        if (s->limit_frames) {
+            const uint32_t k=++s->limit_step, total=s->limit_frames;
+            if (k==total) {
+                s->limit=s->limit_target;
+                s->limit_frames=0;
+            } else {
+                s->limit=(float)(((total-k)*(double)s->limit_start+
+                                  k*(double)s->limit_target)/total);
+            }
+        }
         const size_t j=i*stride;
         const float l=fabsf(left[j]), r=fabsf(right[j]);
         const float peak=l>r ? l : r;

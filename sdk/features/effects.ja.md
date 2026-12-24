@@ -80,4 +80,4 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、先読み0・48フレーム。48でバイパス5625回、任意の出力上限11250回設定、30秒間超過なし。無効時は原音が上限を超え得ます。トゥルーピーク対象外、実DAW未検証。 | [C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、先読み0/48。48でバイパス5625回、上限設定11250回または128フレーム補間11249回。各30秒超過なし。原音・下降中は目標超過の可能性あり。真ピーク対象外、DAW未検証。 | [C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv) |

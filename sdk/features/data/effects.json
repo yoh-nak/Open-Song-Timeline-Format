@@ -185,26 +185,26 @@
     "en": {
       "name": "Stereo sample-peak limiter",
       "purpose": "Limit stereo output after compression with linked gain.",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 0/48 frames ahead. At 48 frames, 5625 bypass switches and 11250 optional cap writes, no overruns in 30 s. Dry peaks can exceed the ceiling without the cap. No true peak or DAW verification.",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#en) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 0/48 frames ahead. At 48, 5625 bypass changes, 11250 cap writes or 11249 ramps over 128 frames. No overruns in 30 s runs. Dry or descending peaks may exceed target. No true peak or DAW test.",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#en) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv)"
     },
     "ja": {
       "name": "ステレオピークリミッター",
       "purpose": "コンプレッサーの後段で左右のバランスを保ちながらサンプルピークを制限します。",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、先読み0・48フレーム。48でバイパス5625回、任意の出力上限11250回設定、30秒間超過なし。無効時は原音が上限を超え得ます。トゥルーピーク対象外、実DAW未検証。",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、先読み0/48。48でバイパス5625回、上限設定11250回または128フレーム補間11249回。各30秒超過なし。原音・下降中は目標超過の可能性あり。真ピーク対象外、DAW未検証。",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv)"
     },
     "es": {
       "name": "Limitador de picos estéreo",
       "purpose": "Limitar los picos de muestra con ganancia común después del compresor.",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44,1/48 kHz. WASAPI silenciado a 48 kHz, anticipación de 0/48 cuadros. Con 48, 5625 cambios de bypass y 11250 ajustes del límite opcional sin exceder plazos en 30 s. Sin límite, la señal directa puede superar el umbral. Sin pico real ni prueba en DAW.",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#es) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44,1/48 kHz. WASAPI silenciado 48 kHz, anticipo 0/48 cuadros. Con 48, 5625 cambios de bypass, 11250 ajustes o 11249 rampas de 128 cuadros. Sin retrasos en pruebas de 30 s. En directo o al bajar se puede superar el objetivo. Sin pico real ni prueba DAW.",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#es) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv)"
     },
     "zh": {
       "name": "立体声采样峰值限制器",
       "purpose": "压缩后用联动增益限制左右声道的采样峰值。",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz。静音 WASAPI 48 kHz，前瞻 0/48 帧。48 帧时旁通切换 5625 次，可选上限设置 11250 次，30 秒内无超时。未启用时原声可能超过阈值。不含真峰值，未验证实际 DAW。",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#zh) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz。静音 WASAPI 48 kHz，前瞻 0/48 帧。48 帧时旁通切换 5625 次，设置上限 11250 次或插值 11249 次（128 帧）。每次 30 秒无超时。原声或下降期间可能超过目标。不含真峰值，未验证 DAW。",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#zh) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) · [Guard CSV](../../examples/sdk/effects-host/peak-guard.csv) · [Ramp CSV](../../examples/sdk/effects-host/peak-ramp.csv)"
     }
   }
 }
