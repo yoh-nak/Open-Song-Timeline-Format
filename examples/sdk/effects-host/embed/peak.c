@@ -484,7 +484,78 @@ static int queue_test(unsigned hz) {
     return 0;
 }
 
+static int schedule_test(unsigned hz) {
+    peak_queue *q=NULL;
+    peak_insert *s=NULL;
+    CHECK(!peak_queue_create_scheduled(&q) && !peak_create(hz,16,0,0,0,0,1,&s));
+    uint8_t data[PEAK_SETTINGS_BYTES];
+    peak_queue_result result;
+    peak_queue_span span;
+    const uint64_t base=UINT64_C(1)<<34;
+    const unsigned offsets[]={0,3,4,11,15};
+    const float caps[]={1,.25f,.5f,0,.75f};
+    const unsigned sizes[]={16,1,5,7};
+    for (unsigned run=0;run<4;++run) {
+        peak_queue_reset(q);
+        for (size_t i=0;i<5;++i) {
+            CHECK(!peak_set_output_limit(s,caps[i]) && !peak_save_settings(s,data,sizeof data));
+            CHECK(!peak_queue_submit_at(q,data,sizeof data,0,i+1,base+offsets[i]));
+        }
+        CHECK(peak_queue_submit_at(q,data,sizeof data,0,6,base+15)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(peak_queue_submit_at(q,data,sizeof data,0,6,base+12)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(!peak_clear_output_limit(s) && !peak_reset(s,1));
+        float l[16],r[16];
+        for (unsigned i=0;i<16;++i) { l[i]=1; r[i]=-.5f; }
+        for (unsigned at=0;at<16;) {
+            unsigned end=at+sizes[run];
+            if (end>16) end=16;
+            while (at<end) {
+                CHECK(!peak_queue_plan_span(q,s,base+at,end-at,&span));
+                CHECK(span.frames && span.frames<=end-at && !span.expired && !span.status);
+                CHECK(!peak_process(s,l+at,r+at,span.frames));
+                at+=(unsigned)span.frames;
+            }
+        }
+        for (unsigned i=0,k=0;i<16;++i) {
+            if (k<4 && i==offsets[k+1]) ++k;
+            CHECK(l[i]==caps[k] && r[i]==-.5f*caps[k]);
+        }
+        for (unsigned i=1;i<=5;++i)
+            CHECK(!peak_queue_poll(q,&result) && result.id==i && !result.status);
+    }
+    peak_queue_reset(q);
+    CHECK(peak_queue_submit(q,data,sizeof data,0,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_queue_submit_at(q,data,sizeof data,0,1,0));
+    data[0]^=1;
+    CHECK(!peak_queue_submit_at(q,data,sizeof data,0,2,1));
+    data[0]^=1;
+    CHECK(!peak_queue_submit_at(q,data,sizeof data,0,3,UINT64_MAX));
+    uint64_t id=99;
+    CHECK(peak_queue_apply_next(q,s,&id)==PORTABLE_DSP_C_INVALID_ARGUMENT && id==99);
+    CHECK(peak_queue_plan_span(q,s,0,0,&span)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_clear_output_limit(s));
+    CHECK(!peak_queue_plan_span(q,s,1,8,&span) && span.frames==8 && span.expired==1);
+    CHECK(span.id==2 && span.status==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_queue_poll(q,&result) && result.id==1 && result.status==PEAK_QUEUE_LATE);
+    CHECK(!peak_queue_poll(q,&result) && result.id==2 && result.status==span.status);
+    float pair[]={1,-1};
+    CHECK(!peak_process_lr(s,pair,1,2) && pair[0]==1);
+    CHECK(peak_queue_plan_span(q,s,UINT64_MAX,2,&span)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_queue_plan_span(q,s,UINT64_MAX,1,&span) && span.id==3 && span.frames==1);
+    CHECK(!peak_queue_poll(q,&result) && result.id==3 && !result.status);
+    peak_queue_reset(q);
+    for (unsigned i=0;i<64;++i) CHECK(!peak_queue_submit_at(q,data,sizeof data,0,i+1,i));
+    CHECK(peak_queue_submit_at(q,data,sizeof data,0,65,64)==PORTABLE_DSP_C_RESOURCE_LIMIT);
+    CHECK(!peak_queue_plan_span(q,s,64,1,&span) && span.expired==64 && !span.id);
+    CHECK(!peak_queue_poll(q,&result) && result.status==PEAK_QUEUE_LATE);
+    CHECK(!peak_queue_submit_at(q,data,sizeof data,0,65,64));
+    peak_queue_destroy(q);
+    peak_destroy(s);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!schedule_test(hz));
     CHECK(!queue_test(hz));
     CHECK(!live_test(hz));
     CHECK(!settings_test(hz));

@@ -5,7 +5,7 @@
 #include <string.h>
 
 typedef struct request {
-    uint64_t id;
+    uint64_t id, frame;
     uint32_t cap_frames;
     int32_t status;
     uint8_t data[PEAK_SETTINGS_BYTES];
@@ -13,7 +13,9 @@ typedef struct request {
 
 struct peak_queue {
     atomic_uint head, tail;
-    int tracked;
+    int tracked, scheduled;
+    int has_frame; // submission owner only
+    uint64_t last_frame;
     unsigned next_result; // only the submitting thread accesses this cursor
     request slots[PEAK_QUEUE_CAPACITY+1]; // one empty slot distinguishes full
 };
@@ -43,6 +45,12 @@ int32_t peak_queue_create_tracked(peak_queue **out) {
     return rc;
 }
 
+int32_t peak_queue_create_scheduled(peak_queue **out) {
+    int32_t rc=peak_queue_create_tracked(out);
+    if (!rc) (*out)->scheduled=1;
+    return rc;
+}
+
 int32_t peak_queue_poll(peak_queue *q, peak_queue_result *out) {
     if (!q || !q->tracked || !out) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     const unsigned index=q->next_result;
@@ -59,14 +67,15 @@ int32_t peak_queue_poll(peak_queue *q, peak_queue_result *out) {
 void peak_queue_reset(peak_queue *q) {
     if (!q) return;
     q->next_result=0;
+    q->has_frame=0;
     atomic_store_explicit(&q->head,0,memory_order_relaxed);
     atomic_store_explicit(&q->tail,0,memory_order_relaxed);
 }
 
 void peak_queue_destroy(peak_queue *q) { free(q); }
 
-int32_t peak_queue_submit(peak_queue *q, const uint8_t *data, size_t bytes,
-                          uint32_t cap_frames, uint64_t id) {
+static int32_t submit(peak_queue *q, const uint8_t *data, size_t bytes,
+                      uint32_t cap_frames, uint64_t id, uint64_t frame) {
     if (!q || !data || bytes!=PEAK_SETTINGS_BYTES || !id)
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     const unsigned head=atomic_load_explicit(&q->head,memory_order_relaxed);
@@ -78,14 +87,32 @@ int32_t peak_queue_submit(peak_queue *q, const uint8_t *data, size_t bytes,
         return PORTABLE_DSP_C_RESOURCE_LIMIT;
     request *r=&q->slots[head];
     r->id=id;
+    r->frame=frame;
+    if (q->scheduled) {
+        q->last_frame=frame;
+        q->has_frame=1;
+    }
     r->cap_frames=cap_frames;
     memcpy(r->data,data,bytes);
     atomic_store_explicit(&q->head,next,memory_order_release);
     return PORTABLE_DSP_C_OK;
 }
 
+int32_t peak_queue_submit(peak_queue *q, const uint8_t *data, size_t bytes,
+                          uint32_t cap_frames, uint64_t id) {
+    if (!q || q->scheduled) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return submit(q,data,bytes,cap_frames,id,0);
+}
+
+int32_t peak_queue_submit_at(peak_queue *q, const uint8_t *data, size_t bytes,
+                             uint32_t cap_frames, uint64_t id, uint64_t frame) {
+    if (!q || !q->scheduled || (q->has_frame && frame<=q->last_frame))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return submit(q,data,bytes,cap_frames,id,frame);
+}
+
 int32_t peak_queue_apply_next(peak_queue *q, peak_insert *s, uint64_t *id) {
-    if (!q || !s || !id) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    if (!q || q->scheduled || !s || !id) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     const unsigned tail=atomic_load_explicit(&q->tail,memory_order_relaxed);
     if (tail==atomic_load_explicit(&q->head,memory_order_acquire)) {
         *id=0;
@@ -98,4 +125,35 @@ int32_t peak_queue_apply_next(peak_queue *q, peak_insert *s, uint64_t *id) {
     if (q->tracked) r->status=rc;
     atomic_store_explicit(&q->tail,next_slot(tail),memory_order_release);
     return rc;
+}
+
+int32_t peak_queue_plan_span(peak_queue *q, peak_insert *s, uint64_t frame,
+                             size_t available, peak_queue_span *out) {
+    if (!q || !q->scheduled || !s || !out || !available || available-1>UINT64_MAX-frame)
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    peak_queue_span span={available,0,0,PORTABLE_DSP_C_OK};
+    unsigned tail=atomic_load_explicit(&q->tail,memory_order_relaxed);
+    // Snapshot once. Even with concurrent submissions, visit at most 64
+    // slots and publish all completed results in one release operation.
+    const unsigned head=atomic_load_explicit(&q->head,memory_order_acquire);
+    while (tail!=head) {
+        request *r=&q->slots[tail];
+        if (r->frame>frame) {
+            const uint64_t distance=r->frame-frame;
+            if (distance<span.frames) span.frames=(size_t)distance;
+            break;
+        }
+        if (r->frame<frame) {
+            r->status=PEAK_QUEUE_LATE;
+            ++span.expired;
+        } else {
+            span.id=r->id;
+            span.status=peak_apply_settings(s,r->data,sizeof r->data,r->cap_frames);
+            r->status=span.status;
+        }
+        tail=next_slot(tail);
+    }
+    if (span.id || span.expired) atomic_store_explicit(&q->tail,tail,memory_order_release);
+    *out=span;
+    return PORTABLE_DSP_C_OK;
 }

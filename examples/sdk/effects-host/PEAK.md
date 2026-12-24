@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+切り替え位置を指定するには[予約キュー](#schedule)に処理フレームの絶対位置を昇順で送ります。音声側は次の予約までの長さだけ処理します。過去の予約は適用せず PEAK_QUEUE_LATE を返します。シーク時は送受信を止めてキューをリセットし、予約を入れ直します。
+
 操作側で適用結果を取得するには [peak_queue_create_tracked](#results) で作成し、送信と同じスレッドで peak_queue_poll を呼びます。未処理の要求と未読の結果で64枠を共有します。IDが0なら結果待ち、0以外なら status で適用の成否を確認します。リセットで両方を破棄します。
 
 別スレッドから設定を送るには [OSTF::peak_queue](#queue) をリンクします。送信側1つ、音声側1つで最大64件を送信順に保持します。満杯なら送信側が後で再試行します。受付と適用は別で、音声側が1回に1件、IDと適用結果を取得します。
@@ -35,6 +37,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+Use the [scheduled queue](#schedule) for strictly increasing absolute processing frames. Render only the returned span. Past requests report PEAK_QUEUE_LATE without changing settings. Stop both owners, reset and resubmit on seek.
 
 For controller feedback use [peak_queue_create_tracked](#results) and call peak_queue_poll on the submitting thread. Pending requests and unread results share 64 slots. ID zero means no result yet. Otherwise check status. Reset discards both.
 
@@ -67,6 +71,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Use la [cola programada](#schedule) con posiciones absolutas de procesamiento en orden estrictamente creciente. Procese solo el tramo devuelto. Las solicitudes vencidas devuelven PEAK_QUEUE_LATE sin cambiar ajustes. Al saltar, detenga ambos hilos, reinicie la cola y vuelva a programar.
+
 Para confirmar la aplicación use [peak_queue_create_tracked](#results) y llame a peak_queue_poll desde el hilo emisor. Las peticiones pendientes y los resultados sin leer comparten 64 entradas. Si el identificador es cero aún no hay resultado. En otro caso consulte status. El reinicio descarta ambos.
 
 Enlace [OSTF::peak_queue](#queue) para enviar ajustes desde otro hilo. Un productor y un consumidor de audio comparten una cola de 64 entradas en orden de llegada. Si está llena, el productor puede reintentar después. El hilo de audio obtiene el identificador y el resultado de una aplicación por llamada.
@@ -97,6 +103,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+通过[定时队列](#schedule)按严格递增的绝对处理帧提交。仅处理返回的帧数。过期请求返回 PEAK_QUEUE_LATE，不更改设置。跳转时停止收发双方，重置队列后重新提交。
 
 使用 [peak_queue_create_tracked](#results) 后，在提交线程调用 peak_queue_poll 获取应用结果。待处理请求和未读结果共享 64 个位置。编号为零表示暂无结果，否则查看 status。重置会清除两者。
 
@@ -665,7 +673,7 @@ Wrong size, null arguments and ID zero return PORTABLE_DSP_C_INVALID_ARGUMENT.
 A full queue returns PORTABLE_DSP_C_RESOURCE_LIMIT without overwriting or
 accepting the request. Retry later on the controller. Never spin on audio.
 
-Call apply_next once at the chosen block boundary. No timestamps are stored.
+Call apply_next once at the chosen block boundary. This immediate mode stores no timestamps. For absolute frames use the [scheduled queue](#schedule).
 A successful submission only confirms the copy. The processing owner checks
 the record and its compatibility at consumption time. For confirmation on the controller use the [tracked queue](#results).
 
@@ -747,4 +755,69 @@ No overruns, empty audio queues or late releases observed. No GUI or DAW test.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-results > results.csv
 python check_dense.py --peak-tail results.csv
+```
+
+<a id="schedule"></a>
+### Frame-scheduled PKL1 recall · [Header](peak_queue.h) · [C99 consumer](embed/peak.c)
+
+```c
+int32_t peak_queue_create_scheduled(peak_queue **out);
+int32_t peak_queue_submit_at(peak_queue *q, const uint8_t *data, size_t bytes,
+                             uint32_t cap_frames, uint64_t id, uint64_t frame);
+int32_t peak_queue_plan_span(peak_queue *q, peak_insert *s, uint64_t frame,
+                             size_t available, peak_queue_span *out);
+
+/* Processing owner. Prevalidate the packet and keep n within the prepared maximum.
+   The controller polls results. Rejected presets leave prior settings in effect. */
+int32_t render_scheduled(peak_queue *q, peak_insert *s, uint64_t first, float *lr, size_t n) {
+    for (size_t at=0;at<n;) {
+        peak_queue_span span;
+        int32_t rc=peak_queue_plan_span(q,s,first+at,n-at,&span);
+        if (rc) return rc;
+        rc=peak_process_lr(s,lr+2*at,span.frames,2*span.frames);
+        if (rc) return rc;
+        at+=span.frames;
+    }
+    return PORTABLE_DSP_C_OK;
+}
+```
+
+Create off audio. Use the same capacity, error codes and single controller
+as the [tracked queue](#results). Use submit_at and plan_span exclusively.
+Each accepted frame must exceed the previous accepted frame until stopped
+reset, even after polling. Combine simultaneous edits into one record.
+A full queue does not advance the submission clock.
+
+Frame is the absolute 64-bit processing position. At that boundary the
+trim starts on input and bypass and cap transitions start on output.
+Lookahead remains in the audio path. Submit before planning the containing
+span. A plan snapshots the queue once, expires past requests and applies
+at most one due record. Each expired ID reports PEAK_QUEUE_LATE via poll.
+Submissions arriving after the snapshot are considered at the next call.
+
+On OK, frames is positive and bounded by available and the next change.
+Expired counts skipped requests. ID zero means no due request. Otherwise
+status is the live recall result. Planning commits those changes even if
+the subsequent render fails. Null arguments, wrong queue mode, duplicate
+or decreasing submissions, zero available frames or a last frame beyond
+UINT64_MAX return INVALID_ARGUMENT without consuming requests. Stop both
+owners on seek, reset the queue and rebuild the schedule and DSP history
+for the new position. Reset discards unread results.
+
+| [Measured L output](embed/peak.c) with input 1, relative to frame 2³⁴ | 0–2 | 3 | 4–10 | 11–14 | 15 |
+|---|---:|---:|---:|---:|---:|
+| Packet sizes 1, 5, 7 and 16 | 1 | 0.25 | 0.5 | 0 | 0.75 |
+
+Offline 44.1/48 kHz tests include 64 expired requests and the last 64-bit
+frame. The [Windows x64 host](ping_wasapi.cpp) scheduled 5625 recalls at
+256-frame intervals within 480-frame packets. In [muted WASAPI](peak-schedule.csv)
+at 48 kHz with 48 frames of lookahead, all IDs and boundaries matched and
+all 1440000 stereo frames agreed with the reference. Across 3000 packets
+in 30 s, maximum DSP time was 496.3 µs and minimum queue margin was 19498.5 µs.
+No observed overruns, expired requests, empty audio queues or late releases.
+No DAW timing guarantee.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-schedule > schedule.csv
+python check_dense.py --peak-tail schedule.csv
 ```

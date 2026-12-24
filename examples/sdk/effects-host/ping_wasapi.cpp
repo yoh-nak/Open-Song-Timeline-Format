@@ -83,6 +83,7 @@ struct Fixture {
     }
     peak_queue *requests=nullptr;
     unsigned applied=0;
+    bool scheduled=false;
     bool live_recall=false;
     uint8_t presets[2][PEAK_SETTINGS_BYTES]{};
     void prepare_recall() {
@@ -341,7 +342,15 @@ struct Fixture {
         if (limiter) {
             for (unsigned at=0;at<n;) {
                 const unsigned frame=pos+at;
-                if (frame%256==0) {
+                unsigned width=std::min(n-at,256-frame%256);
+                if (scheduled) {
+                    peak_queue_span span{};
+                    if (peak_queue_plan_span(requests,limiter.get(),frame,n-at,&span) ||
+                        span.expired || span.status || span.frames!=width ||
+                        span.id!=(frame%256==0 ? frame/256+1 : 0)) return false;
+                    if (span.id) ++applied;
+                    width=unsigned(span.frames);
+                } else if (frame%256==0) {
                     const unsigned i=(frame/256)%2;
                     if (requests) {
                         uint64_t id=0;
@@ -357,7 +366,6 @@ struct Fixture {
                     }
                 }
                 if (batch) {
-                    const unsigned width=std::min(n-at,256-frame%256);
                     peak_limit_event changes[2];
                     size_t count=0;
                     for (unsigned i=(128-frame%128)%128;i<width;i+=128) {
@@ -377,7 +385,7 @@ struct Fixture {
                                       : peak_set_output_limit(limiter.get(),target)) return false;
                 }
                 const unsigned quantum=guard ? 128 : 256;
-                const unsigned width=std::min(n-at,quantum-frame%quantum);
+                width=std::min(n-at,quantum-frame%quantum);
                 if (peak_process_lr(limiter.get(),dst+2*at,width,2*width)) return false;
                 at+=width;
             }
@@ -647,19 +655,25 @@ struct PresetSender {
             ++received;
         }
     }
+    static int32_t send(Fixture& f, unsigned i) {
+        const auto* data=f.presets[i%2];
+        if (f.scheduled)
+            return peak_queue_submit_at(f.requests,data,PEAK_SETTINGS_BYTES,i ? 128 : 0,i+1,uint64_t(i)*256);
+        return peak_queue_submit(f.requests,data,PEAK_SETTINGS_BYTES,i ? 128 : 0,i+1);
+    }
     void start(Fixture& f,bool tracked) {
         peak_queue *q=nullptr;
-        CHECK(!(tracked ? peak_queue_create_tracked : peak_queue_create)(&q));
+        CHECK(!(f.scheduled ? peak_queue_create_scheduled : tracked ? peak_queue_create_tracked : peak_queue_create)(&q));
         queue.reset(q);
         f.requests=q;
         total=(f.length-f.ahead-17+255)/256;
         CHECK(total>PEAK_QUEUE_CAPACITY);
         for (unsigned i=0;i<PEAK_QUEUE_CAPACITY;++i)
-            CHECK(!peak_queue_submit(q,f.presets[i%2],PEAK_SETTINGS_BYTES,i ? 128 : 0,i+1));
-        worker=std::thread([this,&f,q,tracked] {
+            CHECK(!send(f,i));
+        worker=std::thread([this,&f,tracked] {
             for (unsigned i=PEAK_QUEUE_CAPACITY;i<total && !stop.load();) {
                 if (tracked && !collect()) return;
-                const auto rc=peak_queue_submit(q,f.presets[i%2],PEAK_SETTINGS_BYTES,128,i+1);
+                const auto rc=send(f,i);
                 if (!rc) ++i;
                 else if (rc==PORTABLE_DSP_C_RESOURCE_LIMIT)
                     std::this_thread::sleep_for(std::chrono::milliseconds(2));
@@ -680,7 +694,7 @@ struct PresetSender {
     }
 };
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps,bool save_caps,bool recall,bool queued,bool tracked) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps,bool save_caps,bool recall,bool queued,bool tracked,bool scheduled) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -724,6 +738,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     f.batch=batch;
     if (recall) f.prepare_recall();
     PresetSender sender;
+    f.scheduled=scheduled;
     if (queued) sender.start(f,tracked);
     Transport transport;
     f.snapshot=save;
@@ -938,7 +953,8 @@ int main(int argc,char** argv) try {
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
     const bool display=argc==2 && std::string_view(argv[1])=="--wasapi-duck-display";
     const bool meter=display || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter");
-    const bool tracked=argc==2 && std::string_view(argv[1])=="--wasapi-peak-results";
+    const bool scheduled=argc==2 && std::string_view(argv[1])=="--wasapi-peak-schedule";
+    const bool tracked=scheduled || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-results");
     const bool queued=tracked || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-queue");
     const bool recall=queued || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-recall");
     const bool save_caps=argc==2 && std::string_view(argv[1])=="--wasapi-peak-save";
@@ -963,7 +979,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps,save_caps,recall,queued,tracked);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps,save_caps,recall,queued,tracked,scheduled);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());
