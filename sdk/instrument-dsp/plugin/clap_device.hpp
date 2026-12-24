@@ -1,5 +1,5 @@
 // Instrument probe only. Shared render events, never capture or change endpoint settings.
-#include "clap_mix_blocks.hpp"
+#include "clap_mix_timeline.hpp"
 #include <avrt.h>
 #pragma comment(lib,"avrt.lib")
 #include <mmdeviceapi.h>
@@ -84,7 +84,7 @@ static void pedal_events(Queue &q,unsigned n,unsigned packet,bool reference) {
 #include "clap_tracks.hpp"
 #include "clap_parallel.hpp"
 #include "clap_mix.hpp"
-enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail, restartLoop, retained, parallel, mix, mixControls, mixFades, mixPan, mixBlocks };
+enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail, restartLoop, retained, parallel, mix, mixControls, mixFades, mixPan, mixBlocks, mixSeek };
 
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
                       bool periodic,bool sliced,Workload workload,unsigned requested,
@@ -97,7 +97,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         workload==Workload::recoveryFail ? RouteFault::rollback : RouteFault::none;
     const bool automated=loop || requestedFault!=RouteFault::none || workload==Workload::automated;
     const bool reroute=automated || workload==Workload::reroute;
-    const bool variable=workload==Workload::mixBlocks;
+    const bool seek=workload==Workload::mixSeek;
+    const bool variable=seek || workload==Workload::mixBlocks;
     const bool panning=variable || workload==Workload::mixPan;
     const unsigned fade=panning || workload==Workload::mixFades ? 128u : 0u;
     const bool controlled=fade || workload==Workload::mixControls;
@@ -166,7 +167,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         ticks=value(kernel)+value(user);
         return true;
     };
-    struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; size_t events; double wait_us,pass_cpu_us,restart_us,transfer_us; int64_t sampleTime; unsigned controls,muted,panChanges; float leftPeak,rightPeak; unsigned blocks; };
+    struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; size_t events; double wait_us,pass_cpu_us,restart_us,transfer_us; int64_t sampleTime; unsigned controls,muted,panChanges; float leftPeak,rightPeak; unsigned blocks,automationFrame; };
     const bool compare=sustained || sliced;
     const unsigned count=loop ? 32 : sustained ? 12000 : (sliced && !reroute ? 1024 : 512);
     const unsigned passes=loop ? 201 : compare && !reroute ? 1 : 2;
@@ -203,6 +204,9 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         route_params(changes[1],automation_targets(2),0);
     }
     HostMix hostMix;
+    MixTimeline timeline;
+    if (seek) CHECK(timeline.prepare(15360,mixControls,unsigned(std::size(mixControls)),
+                                     panEvents,unsigned(std::size(panEvents))));
     unsigned blocks=0;
     StereoPan pan;
     if (panning && !variable) CHECK(pan.prepare(panEvents,unsigned(std::size(panEvents)),15360));
@@ -301,10 +305,15 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             CHECK(QueryThreadCycleTime(GetCurrentThread(),&before));
             CHECK(QueryPerformanceCounter(&start));
             Automation *batch=automated && !pass && (i==firstChange || i==lastChange) ? &changes[i==lastChange] : nullptr;
+            const unsigned automationFrame=seek ? automation_frame(i) : unsigned(written/2);
+            if (seek) {
+                CHECK(n==480);
+                if (i%4==0) CHECK(timeline.restore(automationFrame,hostMix));
+            }
             auto result=sliced ? process_slices(p,b,q,part,requested,batch,variable) : p->process(p,&b);
             if (mixing && result==CLAP_PROCESS_CONTINUE)
                 CHECK(mix_packet(buses,b,part,requested,controlled ? &mixer : nullptr,panning ? &pan : nullptr,
-                                 variable ? &hostMix : nullptr,blocks));
+                                 variable ? &hostMix : nullptr,blocks,automationFrame));
             CHECK(QueryPerformanceCounter(&end));
             CHECK(QueryThreadCycleTime(GetCurrentThread(),&after) && after>=before);
             CHECK(result==CLAP_PROCESS_CONTINUE);
@@ -328,7 +337,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
                 (sent.QuadPart-wake.QuadPart)*1e6/hz.QuadPart,peak,
                 (sent.QuadPart-sampled.QuadPart)*1e6/hz.QuadPart,after-before,batch ? batch->values.size() : q.items.size(),
                 wait_ticks*1e6/hz.QuadPart,0,0,0,b.steady_time,mixer.changes,mixer.mutedFrames,
-                pan.changes,channelPeak[0],channelPeak[1],blocks};
+                pan.changes,channelPeak[0],channelPeak[1],blocks,automationFrame};
             wait_ticks=0;
             prev=wake;
             ++i;
@@ -425,7 +434,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
     const bool recoveryTrace=loop || routes.back().recovered;
-    const std::string path=variable ? "wasapi-mix-blocks-"+std::to_string(requested)+".csv"
+    const std::string path=seek ? "wasapi-mix-seek-"+std::to_string(requested)+".csv"
+                                    : variable ? "wasapi-mix-blocks-"+std::to_string(requested)+".csv"
                                     : panning ? "wasapi-mix-pan-"+std::to_string(requested)+".csv"
                                     : fade ? "wasapi-mix-fades-"+std::to_string(requested)+".csv"
                                     : controlled ? "wasapi-mix-controls-"+std::to_string(requested)+".csv"
@@ -449,6 +459,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (fade) out<<",mute_fade_frames";
     if (panning) out<<",pan_events,left_peak,right_peak";
     if (variable) out<<",mix_blocks";
+    if (seek) out<<",automation_frame";
     if (reroute) out<<",route_shift";
     if (automated) out<<",param_events,wait_us,pass_cpu_us,restart_us,transfer_us";
     if (recoveryTrace) out<<",recovered";
@@ -468,6 +479,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         if (fade) out<<','<<fade;
         if (panning) out<<','<<x.panChanges<<','<<x.leftPeak<<','<<x.rightPeak;
         if (variable) out<<','<<x.blocks;
+        if (seek) out<<','<<x.automationFrame;
         if (reroute) out<<','<<routes[i/count].shift;
         if (automated) out<<','<<((i==firstChange || i==lastChange) ? x.events : 0)
             <<','<<x.wait_us<<','<<x.pass_cpu_us<<','<<x.restart_us<<','<<x.transfer_us;

@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix) · [Gain and mute](#mix-controls) · [Mute fades](#mute-fades) · [Stereo pan](#stereo-pan) · [Host blocks](#host-blocks)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix) · [Gain and mute](#mix-controls) · [Mute fades](#mute-fades) · [Stereo pan](#stereo-pan) · [Host blocks](#host-blocks) · [Automation seek](#automation-seek)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -935,3 +935,53 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 ·
 | 1–256 | 4352 | 13056 | 747.15 / 2692.8 / 3304.6 | 767.60 / 2730.2 / 3349.8 | 0 / 0 |
 
 Each run matched 491520 stereo frames exactly against separate unsliced renders. All 1024 packets had positive padding. The three runs had identical per-packet left and right peaks. No variable device period, external DAW or listening test.
+
+<a id="automation-seek"></a>
+## Restoring mixer automation on seeks and loop returns
+
+EN · Seek the [three-source mixer](#host-blocks) to any prepared frame, including the middle of a fade. The audio clock keeps advancing. The host restores gain, mute and pan only. Voices, pedals and effect tails continue.
+
+JA · [3音源ミキサー](#host-blocks)で、フェード途中を含む指定位置の音量・ミュート・パンを復元します。音声処理の時計は進み続け、発音・ペダル・残響は巻き戻しません。曲全体のシークは未検証です。
+
+ES · El [mezclador](#host-blocks) recupera ganancia, silencio y paneo incluso en mitad de una transición. El reloj de audio sigue avanzando. Las voces, los pedales y las colas de efectos continúan.
+
+中文 · [三音源混音器](#host-blocks)可恢复指定位置的音量、静音和声像，包括渐变中途。音频时钟持续前进，发声、踏板和效果尾音不会回退。
+
+[Timeline example](clap_mix_timeline.hpp) · [Device-free consumer](clap_mix_timeline_test.cpp) · [Device integration](clap_device.hpp) · [Trace checker](wasapi.py)
+
+```cpp
+bool MixTimeline::prepare(unsigned frames, const MixControl *events, unsigned count,
+                          const PanEvent *positions, unsigned panCount);
+bool MixTimeline::restore(unsigned frame, HostMix &mix) const;
+```
+
+Build the timeline off the audio thread. Prepare copies both sorted lists with absolute frame offsets, up to 256 events per list and 1–1048576 frames. Invalid input returns false and preserves the previous timeline. Rebuild after edits and keep it immutable during playback. Each checkpoint holds the state immediately before its frame. Restore copies one checkpoint and advances at most 127 frames without allocating. An unprepared timeline or a frame outside [0,frames) returns false without modifying the mixer.
+
+Split a block at any jump. Restore before processing the destination and supply events starting at that frame exactly once, rebased to block offsets. Restore frame zero for a reset. The [consumer](clap_mix_timeline_test.cpp) compares all 15360 target positions and up to 37 following frames including the target against a continuous render. It also checks invalid requests, copied inputs and event ownership at frame 128.
+
+Use an x64 MSVC developer shell and the [host block setup](#host-blocks). The first test needs no device.
+
+```powershell
+cl /nologo /O2 /MT /W4 /WX /std:c++17 /EHsc "$env:SRC/clap_mix_timeline_test.cpp"
+if ($LASTEXITCODE) { throw "build failed" }
+./clap_mix_timeline_test.exe
+if ($LASTEXITCODE) { throw "seek test failed" }
+foreach ($limit in 64,128,256) {
+    ./clap_host.exe --wasapi-mix-seek $limit
+    if ($LASTEXITCODE) { throw "device test failed" }
+    python "$env:SRC/wasapi.py" "wasapi-mix-seek-$limit.csv"
+    if ($LASTEXITCODE) { throw "trace failed" }
+}
+```
+
+The probe restores every four packets. The automation_frame targets 0, 530, 530, 3444, 8250, 6976, 2690 and 3841 repeat 32 times. The repeated 530 region exercises a 1920-frame loop. The mix_frame clock and CLAP steady_time remain monotonic. This fixed fixture requires 480-frame device packets. The [offline replay](clap_mix.hpp) uses absolute-time gain and pan formulas with separate unsliced source renders.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 3 instances up to 32 voices each · one run per limit
+
+| Inner block min–max | Processing including restore µs median / p99 / max | Wake to release µs median / p99 / max | Processing / submission over 10 ms |
+|---|---:|---:|---:|
+| 1–64 | 722.95 / 2758.4 / 3298.8 | 741.65 / 2801.2 / 3346.6 | 0 / 0 |
+| 1–128 | 746.45 / 1957.2 / 3806.1 | 765.20 / 1985.0 / 3852.8 | 0 / 0 |
+| 1–256 | 840.00 / 3414.8 / 4095.9 | 869.05 / 3463.7 / 4151.2 | 0 / 0 |
+
+Each run included 256 restores, 512 gain or mute events and 320 pan events. All 491520 stereo frames matched exactly, with zero empty queues over 1024 packets. The checker rejected 25 altered traces. The prior variable-block mode passed at limit 128. No DAW, audible continuity test or plug-in ABI change.

@@ -31,6 +31,9 @@ def analyze(rows):
     panning = any(key in rows[0] for key in pan_fields)
     variable = "mix_blocks" in rows[0]
     widths = []
+    seeking = "automation_frame" in rows[0]
+    if seeking and not variable:
+        raise ValueError("seek trace requires variable blocks")
     if variable and not panning:
         raise ValueError("variable blocks require the stereo mix trace")
     if panning and not faded:
@@ -157,7 +160,14 @@ def analyze(rows):
                 silent_start = 2655 + (127 if faded else 0)
                 # Count event timestamps and the intersection of the three mute intervals.
                 offsets = (128, 479, 512, 1920, 2655, 3424, 3841, 3841, 6976, 8192, 8192, 8192)
-                end = mix_frame + frames
+                control_frame = mix_frame
+                if seeking:
+                    targets = (0, 530, 530, 3444, 8250, 6976, 2690, 3841)
+                    region, offset = divmod(i % 32, 4)
+                    control_frame = targets[region] + offset * 480
+                    if frames != 480 or row.get("automation_frame") != str(control_frame):
+                        raise ValueError(f"wrong automation frame in packet {i}")
+                end = control_frame + frames
                 if not 0 < frames <= 8192:
                     raise ValueError("invalid mix length")
                 if variable:
@@ -173,13 +183,13 @@ def analyze(rows):
                     if row.get("mix_blocks") != str(len(widths)-before):
                         raise ValueError(f"invalid variable block count in packet {i}")
                 pan_count = changes = muted = 0
-                for cycle in range(mix_frame // 15360, (end - 1) // 15360 + 1):
+                for cycle in range(control_frame // 15360, (end - 1) // 15360 + 1):
                     base = cycle * 15360
                     if panning:
-                        pan_count += sum(mix_frame <= base + t < end for t in
+                        pan_count += sum(control_frame <= base + t < end for t in
                                          (127, 479, 512, 3841, 6976, 8192, 8192, 8192))
-                    changes += sum(mix_frame <= base + t < end for t in offsets)
-                    muted += max(0, min(end, base + 3424) - max(mix_frame, base + silent_start))
+                    changes += sum(control_frame <= base + t < end for t in offsets)
+                    muted += max(0, min(end, base + 3424) - max(control_frame, base + silent_start))
                 if (row.get("mix_controls") != str(changes)
                         or row.get("all_muted_frames") != str(muted)
                         or (muted == frames and float(row["peak"]) != 0)):
@@ -189,7 +199,7 @@ def analyze(rows):
                             or any(row.get(k) in (None, "") for k in pan_fields)):
                         raise ValueError(f"invalid pan trace in block {i}")
                     left, right = float(row["left_peak"]), float(row["right_peak"])
-                    phase = mix_frame % 15360
+                    phase = control_frame % 15360
                     if (not all(math.isfinite(v) and v >= 0 for v in (left, right))
                             or max(left, right) != float(row["peak"])
                             or (606 <= phase and phase + frames <= 3424 and right != 0)
