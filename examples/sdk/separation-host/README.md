@@ -16,7 +16,7 @@
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
 | Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) · [27 L/R](#interaction) · [28 A/B](#modes) |
-| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) · [30 WAV × 2](#export-modes) |
+| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) · [30 WAV × 2](#export-modes) · [31 Import](#import-modes) |
 
 <a id="en"></a>
 ## English
@@ -1840,6 +1840,76 @@ de los WAV. Conviértalas a enteros y coloque ambos archivos en timeline_start d
 | checkpoint() | Raise to cancel / 例外で中止 / Excepción para cancelar / 抛出异常取消 |
 | ValueError | Mode, input, edit during export or RIFF limit / 方式・入力・処理中の編集・RIFF上限 / Modo, entrada, edición o límite RIFF / 模式、输入、导出时编辑或 RIFF 限制 |
 | FileExistsError / OSError | New folder only, staged pair / 新規フォルダに2本一括保存 / Solo carpeta nueva, publicación conjunta / 仅新目录，两路一起保存 |
+
+<a id="import-modes"></a>
+## separation-host/31 · Standalone import / 別ホストへの読み込み / Importación independiente / 独立导入
+
+[import_modes.py](import_modes.py) · [check_import_modes.py](check_import_modes.py) ·
+[separation-host-stereo/1](#export-modes)
+
+`StereoPair.open(folder, *, expected_sha256=None, checkpoint=...) -> StereoPair`
+
+`StereoPair.read(start, frames) -> PairWindow` · `StereoPair.close() -> None`
+
+```sh
+python -I -S import_modes.py new-pair
+python check_import_modes.py LIBRARY
+```
+
+```python
+from import_modes import StereoPair
+
+with StereoPair.open("new-pair") as pair:
+    print(pair.mode, pair.rate, pair.frames, pair.input_start, pair.timeline_start)
+    print(pair.manifest_sha256)
+    window = pair.read(pair.timeline_start, 4096)
+    print(window.start, window.frames, window.harmonic[:2], window.percussive[:2])
+```
+
+```text
+48 kHz           0   13                        70050  70140
+harmonic L/R     | 0 |     70,037 frames         | 0 |
+percussive L/R   | 0 |     70,037 frames         | 0 |
+                     ↑ timeline_start
+input frame = input_start + (timeline frame − timeline_start)
+```
+
+**日本語**　読み込みには Python 標準ライブラリと import_modes.py だけを使います。
+検証用の出力を作るテストには分離ライブラリが必要です。2本のWAVの長さ・形式・有限値・
+ピーク・SHA-256を確認し、一時ファイルに保持します。絶対位置から1～65,536フレームを
+指定すると、両成分を左右交互の順に返し、配置外は無音にします。原音やS/L/R一式は不要です。
+配置位置などの変更を検出するには、別途保存した pair.json のSHA-256を expected_sha256
+に渡します。これを省くとJSON自体の差し替えは検出できません。オフライン専用です。
+
+**English**　The reader needs only import_modes.py and the Python standard library.
+The test uses the separation library to generate its inputs. Both WAVs are checked
+for length, format, finite samples, peak and SHA-256 before use. Allow temporary
+disk space for both tracks. Read 1–65,536 frames at an absolute timeline position.
+Both outputs are interleaved L/R with silence outside the placement. No original
+or S/L/R set is needed. Supply a separately retained pair.json SHA-256 as
+expected_sha256 to detect manifest changes including edits to placement. Otherwise
+the manifest itself is trusted. Offline only.
+
+**Español**　El lector solo necesita import_modes.py y la biblioteca estándar de
+Python. La prueba genera entradas con la biblioteca de separación. Se verifican
+longitud, formato, muestras finitas, pico y SHA-256 de ambos WAV. Reserve espacio
+temporal para las dos pistas. Lea de 1 a 65 536 fotogramas desde una posición
+absoluta, con canales L/R intercalados y silencio fuera del clip. No se requiere
+el original ni el conjunto S/L/R. Para detectar cambios de posición u otros cambios
+en pair.json, pase su SHA-256 guardado por separado como expected_sha256. Si se
+omite, se confía en el manifiesto. Solo para uso sin conexión.
+
+**简体中文**　读取只需 import_modes.py 和 Python 标准库。测试生成输入时需要分离库。
+两份 WAV 均校验长度、格式、有限采样值、峰值及 SHA-256，需为两轨预留临时磁盘空间。
+从时间线绝对帧读取 1 至 65,536 帧，左右交错排列，片段外补零。无需原音或 S/L/R 集合。
+将单独保存的 pair.json 的 SHA-256 传给 expected_sha256 可检测位置等元数据变更，
+省略时信任清单内容。仅限离线使用。
+
+| Contract · 条件 · Condiciones · 条件 | Behavior · 動作 · Comportamiento · 行为 |
+|---|---|
+| ValueError | Invalid pair, clock, window or closed reader / 不整合・時刻・区間・終了後の読取 / Par, posición o intervalo inválidos o lector cerrado / 数据、时钟、区间无效或已关闭 |
+| OSError | I/O failure / 入出力失敗 / Fallo de archivo / 文件读写失败 |
+| checkpoint() | Raise to cancel before returning either track / 例外で両方中止 / Excepción para cancelar ambas pistas / 抛出异常取消两轨 |
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
