@@ -2490,7 +2490,8 @@
     "prepareCancel": "separation-host/13, examples/sdk/separation-host/mix_queue.py and check_prepare_cancel.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz HPSS mono and guided stereo. Cancelled during source copy, residual copy, reconstruction and source recheck in pair two. Worker snapshots closed, exact retry over 70116 frames. No fixed deadline.",
     "verifiedClips": "separation-host/14, examples/sdk/separation-host/mix_queue.py and track_set.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz HPSS mono and guided stereo. check_prepare_cancel.py verified four cancellations and two failed bindings at 1/2 clips, 0 frames. Retry verified 2/2 and matched 70116 frames. Counts include every placement.",
     "mixFailure": "separation-host/15, examples/sdk/separation-host/mix_queue.py and track_set.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz HPSS mono and guided stereo. check_mix_failure.py verified nine worker failures, path-free status, original exceptions and retry. Indices use submission order. Publication errors remain separate.",
-    "next": "Evaluate path-free results for publication errors while preserving finish behavior. No real-time or DAW integration verified."
+    "mixResult": "separation-host/16, examples/sdk/separation-host/mix_queue.py, check_mix_failure.py and check_mix_queue.py. Windows x64 Python 3.12.14 installed rc.4. Path-free finish_result for worker and publication failures. Real destination collision, simulated link and cleanup errors, retained published WAV, exact retry. Original finish still raises.",
+    "next": "Evaluate structured rejection before a job is accepted. No real-time, external control or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",

@@ -50,6 +50,7 @@ def check(lib, root):
             first = submit()
             require(started.wait(30), "Worker failed to start")
             require(queue.finish(first) == "pending" and not output.exists(), "Early publish")
+            require(queue.finish_result(first) == mix_queue.JobResult("pending"), "Consumed pending job")
             reject(submit)
             second = submit(root/"queued.wav")
             queue.cancel(second)

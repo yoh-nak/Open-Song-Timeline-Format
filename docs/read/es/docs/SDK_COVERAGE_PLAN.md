@@ -45,6 +45,8 @@
 
 [separation-host/15](../../../../examples/sdk/separation-host/README.md#failure) · Windows x64 rc.4, Python 3.12.14. Nueve fallos. Estado con fase, código e índice si se conoce, sin rutas. finish conserva la excepción original.
 
+[separation-host/16](../../../../examples/sdk/separation-host/README.md#finish-result) · Windows x64 rc.4, Python 3.12.14. Resultados sin rutas. Conflicto real y fallos simulados de enlace y limpieza. Se conservó el WAV publicado.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
