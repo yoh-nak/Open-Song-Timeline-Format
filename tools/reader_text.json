@@ -1,4 +1,16 @@
 {
+  "前後窓で各候補の近くの極小点を再探索し、固定周期との違い、音高の揺れと誤った引き下げを測る。": {
+    "en": "Compare fixed periods with local minima near each candidate in adjacent windows to measure pitch drift and false drops.",
+    "ja": "前後窓で各候補の近くの極小点を再探索し、固定周期との違い、音高の揺れと誤った引き下げを測る。",
+    "es": "Comparar los periodos fijos con mínimos locales cercanos a cada candidato en ventanas vecinas y medir variación de altura y descensos erróneos.",
+    "zh": "在相邻窗口重新搜索各候选附近的极小点，与固定周期比较，测量音高波动和误降。"
+  },
+  "The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.": {
+    "en": "The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.",
+    "ja": "オフライン例 onset-adjacent-period/1 は6件の前後両窓で低い候補の差が小さいことを求めると修正1件を維持し、誤った引き下げを4件から2件に減らした。元の一致428件に対して427件。",
+    "es": "El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.",
+    "zh": "离线示例 onset-adjacent-period/1 检查6例，要求前后两窗差值均较小后保留1个修正，误降从4例减少到2例。命中427例，原为428例。"
+  },
   "候補が切り替わった6件で前後の窓でも両周期を比較し、誤って1オクターブ下げる例を区別できるか調べる。": {
     "en": "Compare both periods in adjacent windows on the six selected centers and check for false octave drops.",
     "ja": "候補が切り替わった6件で前後の窓でも両周期を比較し、誤って1オクターブ下げる例を区別できるか調べる。",

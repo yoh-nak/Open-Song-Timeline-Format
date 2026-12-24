@@ -1161,6 +1161,8 @@ El ejemplo sin conexión onset-pitch-ceiling/1 comparó cuatro límites en 519 v
 
 El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de octava en 643 ventanas. Conservar la opción baja en caso de duda recuperó dos aciertos y perdió 29 agudos. Sin cambios automáticos.
 
+El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
+
 El ejemplo sin conexión onset-double-period/1 encontró 545 mínimos cercanos entre 596 estimaciones iguales. Con apoyo armónico corrigió un error de octava y perdió cuatro aciertos en los mismos pasajes. Sin corrección automática.
 
 El ejemplo sin conexión onset-band-validation/1 conservó 96 aciertos agudos en 1087 centros de otros pasajes. Ninguno de los 135 conflictos permitía recuperar un acierto. Ambas búsquedas erraron una octava en el violín 2659.

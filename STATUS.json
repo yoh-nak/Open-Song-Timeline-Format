@@ -1,4 +1,13 @@
 {
+  "onsetAdjacentPeriod": {
+    "branch": "develop",
+    "verifiedSource": "be5baddedc421cc56b7968b96c47a7895d85d450",
+    "scope": "examples/sdk/audio-analysis/onset_adjacent_period.py, test_onset_adjacent_period.py, adjacent-period.md. Offline onset-adjacent-period/1.",
+    "verified": "Windows x64 Python 3.12.14 mono 44100 Hz. 110 analysis tests and 12 catalog tests. 24 residuals checked on 12 adjacent windows from 6 of 1087 centers. Both-better gained one and lost two. Both-strong gained none and lost one.",
+    "limits": "Same passages, fixed center periods. No DAW, SDK export or automatic correction.",
+    "next": "Compare fixed periods with local minima near each candidate in adjacent windows to measure pitch drift and false drops.",
+    "command": "cd examples/sdk/audio-analysis && python onset_adjacent_period.py MUSICNET_DIR fresh-adjacent.json"
+  },
   "embeddedLimiterReplay": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "6df72a07336b82fbffe5faa1aeac13435789e3f0",
