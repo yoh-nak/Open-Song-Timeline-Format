@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Within 25 cents in 585/648 synthetic windows. A separate upper-partial study reached 288/324. No audio edits. [Upper-band peaks](../../examples/sdk/audio-analysis/noise-peaks.md)"
+      "Synthetic F0 within 25 cents for 285/324 added harmonic cases but only 16/216 close pairs. No audio edits. [Multiple upper peaks](../../examples/sdk/audio-analysis/noise-multi.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成音648窓中585窓が25セント以内。別の高域ピーク試験では解析用コピーで周期を再推定し324窓中288窓が許容内。原音は編集しません。 [高域ピーク](../../examples/sdk/audio-analysis/noise-peaks.md)"
+      "合成音で高域の倍音を2～3個加えた324窓中285窓が25セント以内。近接する2成分では216窓中16窓。原音は編集しません。 [複数の高域ピーク](../../examples/sdk/audio-analysis/noise-multi.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Dentro de 25 cents en 585/648 ventanas sintéticas. Otra prueba con parciales altos dio 288/324. Sin edición. [Picos de alta frecuencia](../../examples/sdk/audio-analysis/noise-peaks.md)"
+      "Tono dentro de 25 cents en 285/324 casos con armónicos y 16/216 pares cercanos. Sin edición. [Varios picos altos](../../examples/sdk/audio-analysis/noise-multi.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "合成音648窗中585窗在25音分以内。另测高频峰值，在分析副本中重新估计周期后324窗中288窗达标。未编辑原音。 [高频峰值](../../examples/sdk/audio-analysis/noise-peaks.md)"
+      "加入多个谐波的324窗中285窗在25音分以内，近邻双峰216窗中仅16窗。未编辑原音。 [多个高频峰值](../../examples/sdk/audio-analysis/noise-multi.md)"
     ]
   },
   "noise-reduction": {
