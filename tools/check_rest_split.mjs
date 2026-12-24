@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const [npm, python, site] = process.argv.slice(2);
-const {stagePianoScore, stageNotationSpelling, stageNotationBeams, stageNotationRests, packageScore, openProject} =
+const {stagePianoScore, stageNotationTransposition, stageNotationSpelling, stageNotationBeams, stageNotationRests, packageScore, openProject} =
   await import(pathToFileURL(resolve(npm,"dist/core-entry.js")).href);
 const script = fileURLToPath(new URL("../examples/sdk/notation-melody/move_staff.py",import.meta.url));
 const hash = data => createHash("sha256").update(data).digest("hex");
@@ -162,3 +162,17 @@ const keyJoin = JSON.parse(run(keyedCut,scan(keyScan.candidates[0].added[0].id))
 assert.deepEqual(keyJoin.measure,keyScan.measure);
 assert.equal(keyJoin.candidates[0].candidateSha256,hash(keyed));
 console.log("PASS key change, inherited meter, clefs, split and exact rejoin");
+
+// The same absolute split after a written-to-sounding major second down.
+const transposed = Buffer.from(stageNotationTransposition(keyed,-1,-2,0).copyBytes());
+const transScan = JSON.parse(run(transposed,splitScan(keyRest)));
+assert.deepEqual(transScan.measure.keySignature,{fifths:1,at:1680});
+assert.deepEqual(transScan.measure.soundingKeySignature,keyScan.measure.keySignature);
+assert.deepEqual(transScan.measure.writtenToSounding,{diatonic:-1,chromaticSemitones:-2,octaveChange:0});
+assert.deepEqual(transScan.candidates.map(c=>c.splitTick),[2400]);
+const transCut = Buffer.from(stageNotationTransposition(keyedCut,-1,-2,0).copyBytes());
+assert.equal(transScan.candidates[0].candidateSha256,hash(transCut));
+const transJoin = JSON.parse(run(transCut,scan(transScan.candidates[0].added[0].id)));
+assert.deepEqual(transJoin.measure,transScan.measure);
+assert.equal(transJoin.candidates[0].candidateSha256,hash(transposed));
+console.log("PASS transposition before or after rest split and exact rejoin");

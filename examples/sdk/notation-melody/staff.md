@@ -528,3 +528,40 @@ assert scan["measure"]["meter"]["at"] == 480
 assert scan["measure"]["clefsByStaff"]["bass"] == {"sign": "F", "line": 4}
 assert [c["splitTick"] for c in scan["candidates"]] == [2400]
 ~~~
+
+<a id="rest-transposition"></a>
+
+### Written and sounding keys / 記譜と実音の調号 / Armaduras escrita y real / 记谱与实音调号
+
+EN · Use `keySignature` on the staff and `soundingKeySignature` in a concert-pitch view. Both are null without an explicit key. `writtenToSounding` is null without transposition. The two staves share one fixed interval. Octaves affect register only.
+
+JA · 譜表には `keySignature`、実音表示には `soundingKeySignature` を使います。調号の指定がなければ両方とも null です。`writtenToSounding` は記譜から実音への移調量で、移調指定がなければ null です。上下の譜表に共通の固定移調を扱います。オクターブ移動だけでは調号は変わりません。
+
+ES · Use `keySignature` en el pentagrama y `soundingKeySignature` para la vista en tono de concierto. Sin armadura explícita ambas son null. Sin transposición, `writtenToSounding` es null. Los dos pentagramas comparten un intervalo fijo. Las octavas solo afectan al registro.
+
+ZH · 谱表显示使用 `keySignature`，实音显示使用 `soundingKeySignature`。未指定调号时两者均为 null。未指定移调时 `writtenToSounding` 为 null。两个谱表共用固定移调音程。八度变化只影响音区。
+
+| Written → sounding / 記譜 → 実音 | Written fifths / 記譜の調号 | Sounding fifths / 実音の調号 | splitTick |
+|---|---:|---:|---:|
+| −2 semitones | +1 | −1 | 2400 |
+| −9 semitones | +2 | −1 | 2400 |
+| +1 octave | −1 | −1 | 2400 |
+| +2 semitones − 1 octave | −3 | −1 | 2400 |
+
+~~~python
+from ostf_sdk.core import stage_piano_score, stage_notation_spelling, stage_notation_transposition
+from move_staff import inspect_beams, inspect_rest_splits
+
+piano = stage_piano_score(4, [], [], [], meters=[(0, 4, 4), (1, 5, 8, [3, 2])],
+                          pickup_ticks=480).copy_bytes()
+concert = stage_notation_spelling(piano, [(0, 0), (2, -1)], []).copy_bytes()
+score = stage_notation_transposition(concert, -1, -2).copy_bytes()
+rest = next(e for e in inspect_beams(score)["events"]
+            if e["measureId"] == "bar:2" and e["voiceId"] == "lower-voice")
+scan = inspect_rest_splits(score, rest["eventId"])
+bar = scan["measure"]
+assert bar["keySignature"] == {"fifths": 1, "at": 1680}
+assert bar["soundingKeySignature"] == {"fifths": -1, "at": 1680}
+assert bar["writtenToSounding"] == {"diatonic": -1, "chromaticSemitones": -2, "octaveChange": 0}
+assert [c["splitTick"] for c in scan["candidates"]] == [2400]
+~~~

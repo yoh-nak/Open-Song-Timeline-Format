@@ -28783,7 +28783,8 @@
     "restSplitInspection": "inspect_rest_splits and inspect-rest-splits in examples/sdk/notation-melody/move_staff.py. SDK 1.1.27 and develop passed check_rest_split.py (216 positions per version, 22 exact round trips, 194 rejected) and tools/check_rest_split.mjs (6/8 preview, adoption, stale input, OSTFP regression). Windows x64, reference example only, no DAW or rendering.",
     "restMeter": "examples/sdk/notation-melody/move_staff.py reports active meter, printed grouping and change Tick for bars and rest candidates. Windows x64, SDK 1.1.27 and develop, tools/check_rest_split.mjs matched four split and rejoin hashes after a pickup through 3+2, inherited 3+2, 2+3 and 6/8. Reference example only. No DAW or rendering test.",
     "restKey": "examples/sdk/notation-melody/move_staff.py reports written key changes independently from meter and fixed clefs by staff. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified both voices, unchanged tracks and timeline, exact rejoin and rejection of changing clefs. Reference example only, no DAW or rendering.",
-    "next": "Check written key and rest context for transposing instruments in the supported notation subset."
+    "restTransposition": "examples/sdk/notation-melody/move_staff.py returns written and sounding keys plus one fixed interval shared by both staves. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified four intervals in both voices, split before or after transposition, unchanged tracks and timeline, exact restoration and absent keys. Reference example only. DAW and rendering untested.",
+    "next": "Check rest edits alongside ties and cross-staff notes under fixed transposition."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",

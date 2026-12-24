@@ -170,6 +170,16 @@ def _measure_rows(doc):
     printed = initial["meter"]
     # Exact SDK piano scores have fixed staff clefs and part-wide written keys.
     clefs = {s["id"]: s["initialAttributes"]["clef"] for s in notation["staves"]}
+    # The exact piano writer applies one integral interval to both staves.
+    transpose = initial.get("transpose")
+    interval = None
+    fifth_shift = 0
+    if transpose:
+        chromatic = transpose["chromatic"]["numerator"]
+        interval = {"diatonic": transpose["diatonic"], "chromaticSemitones": chromatic,
+                    "octaveChange": transpose["octaveChange"]}
+        # Octave displacement changes register only. Preserve enharmonic spelling.
+        fifth_shift = 7 * chromatic - 12 * transpose["diatonic"]
     key = initial.get("key")
     key_at = 0
     keys = {c["measureId"]: c["attributes"]["key"]
@@ -196,6 +206,9 @@ def _measure_rows(doc):
         measures.append({"measureId": measure["id"], "label": measure["label"],
                          "startTick": start, "endTickExclusive": cursor,
                          "keySignature": {"fifths": key["fifths"], "at": key_at} if key else None,
+                         "writtenToSounding": dict(interval) if interval else None,
+                         "soundingKeySignature": ({"fifths": key["fifths"] + fifth_shift, "at": key_at}
+                                                  if key else None),
                          "clefsByStaff": {staff: dict(clef) for staff, clef in clefs.items()},
                          "meter": {"numerator": meter["numerator"], "denominator": meter["denominator"],
                                    "printedBeats": list(printed["groups"][0]["beats"]),
