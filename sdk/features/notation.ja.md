@@ -20,7 +20,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) |
+| 開発版Python CLI · Windows x64。変拍子の連符・連桁118通り、片側の連桁、MXL往復を確認。手動タイ指定は書出不可。新素材は外部エディター・XSD未検証。 | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) · [変拍子の連桁](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) |
 
 <a id="piano-staff"></a>
 ## ピアノ譜の譜表移動・連桁・休符編集

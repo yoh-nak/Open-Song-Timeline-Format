@@ -362,19 +362,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses."
+      "Develop Python CLI, Windows x64. 118 XML round-trips with grouped tuplets and beams, hooks and MXL replay. Rejects manual tie requests. New cases untested in editors or against XSD."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。"
+      "開発版Python CLI · Windows x64。変拍子の連符・連桁118通り、片側の連桁、MXL往復を確認。手動タイ指定は書出不可。新素材は外部エディター・XSD未検証。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas."
+      "CLI Python en desarrollo, Windows x64. 118 casos XML con grupos y barras, ganchos y MXL. Rechaza divisiones manuales. Casos nuevos sin prueba en editores ni XSD."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。"
+      "开发版 Python CLI，Windows x64。验证 118 种分组连音和符杠 XML 往返、单侧符杠及 MXL 往返。拒绝手动延音线拆分。新用例未验证外部编辑器或 XSD。"
     ]
   },
   "musicxml": {
@@ -404,19 +404,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "Compressed MXL interchange",
-      "Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks."
+      "Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks. Beam replay checked."
     ],
     "ja": [
       "圧縮MXL相互変換",
-      "Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。"
+      "Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 連桁の再照合を確認。"
     ],
     "es": [
       "Intercambio MXL comprimido",
-      "CLI Python, una partitura de hasta 1 MiB. Cinco casos de ida y vuelta con control del índice, CRC y XML."
+      "CLI Python, una partitura de hasta 1 MiB. Cinco casos de ida y vuelta con control del índice, CRC y XML. Barras verificadas."
     ],
     "zh": [
       "压缩 MXL 互转",
-      "Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。"
+      "Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。 已核对符杠。"
     ]
   },
   "xml-export": {
@@ -425,19 +425,19 @@
     "target": "../../examples/sdk/musicxml-playback/export.md#export{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
-      "Develop CLI. 1–8 aligned parts, 1–2 voices each. Reopens and compares tempo, meters, notes, ties, rests and lyrics before creating a new file. Version 1 report."
+      "Develop CLI. 1–8 aligned parts, 1–2 voices each. Reopens and compares tempo, meters, notes, ties, rests and lyrics before creating a new file. Version 1 report. Beam replay checked."
     ],
     "ja": [
       "MusicXML 4.0 · Python CLI書出",
-      "開発版CLI。小節がそろった1〜8パート、各1〜2声。保存前に再読込してテンポ・拍子・音符・タイ・休符・歌詞を照合。新規ファイルとバージョン1のレポートを出力します。"
+      "開発版CLI。小節がそろった1〜8パート、各1〜2声。保存前に再読込してテンポ・拍子・音符・タイ・休符・歌詞を照合。新規ファイルとバージョン1のレポートを出力します。 連桁の再照合を確認。"
     ],
     "es": [
       "MusicXML 4.0 · Exportación CLI de Python",
-      "CLI de desarrollo. 1–8 partes alineadas, 1–2 voces por parte. Relee y compara tempo, compases, notas, ligaduras, silencios y letra antes de crear un archivo. Informe de versión 1."
+      "CLI de desarrollo. 1–8 partes alineadas, 1–2 voces por parte. Relee y compara tempo, compases, notas, ligaduras, silencios y letra antes de crear un archivo. Informe de versión 1. Barras verificadas."
     ],
     "zh": [
       "MusicXML 4.0 · Python CLI 导出",
-      "开发版 CLI。1 至 8 个对齐的乐部，每个 1 至 2 个声部。新建文件前重新读取并核对速度、拍号、音符、延音线、休止符和歌词。报告版本为 1。"
+      "开发版 CLI。1 至 8 个对齐的乐部，每个 1 至 2 个声部。新建文件前重新读取并核对速度、拍号、音符、延音线、休止符和歌词。报告版本为 1。 已核对符杠。"
     ]
   },
   "layout": {

@@ -528,6 +528,73 @@ class MusicXmlExport(unittest.TestCase):
         self.assertIn(b"<chord", xml)
         self.assertIn(b"<backup>", xml)
 
+    def test_grouped_beam_projection_matrix(self):
+        from ostf_sdk import stage_notation_beams
+        from ostf_sdk._musicxml_export import _export_musicxml
+        from ostf_sdk._musicxml_import import _import_musicxml
+
+        def groupings(total):
+            if total == 0:
+                yield []
+            for width in (2, 3):
+                if total >= width:
+                    for tail in groupings(total - width):
+                        yield [width, *tail]
+
+        checked = 0
+        for numerator in (5, 6, 7, 9, 12):
+            for groups in groupings(numerator):
+                start = 0
+                for width in groups:
+                    if width == 2:
+                        for count in (3, 5):
+                            raw = melody(1, [Note("held", start, start + 480, 60)],
+                                         meters=[(0, numerator, 8, groups)], tuplets=[("melody", start, count)])
+                            data = stage_notation_beams(raw, ["event:held:1"]).copy_bytes()
+                            xml, _ = _export_musicxml(data)
+                            root = ET.fromstring(xml)
+                            self.assertEqual(root.findtext(".//beats"), "+".join(map(str, groups)))
+                            self.assertEqual(gates(root), ([(1, 60, start, start + 480)], numerator * 240))
+                            self.assertEqual(len(root.findall(".//beam[@number='1']")), count - 1)
+                            reopened, _ = _import_musicxml(xml)
+                            self.assertEqual(_export_musicxml(reopened)[0], xml)
+                            checked += 1
+                    start += width * 240
+        self.assertEqual(checked, 118)
+
+    def test_grouped_tuplet_beams(self):
+        from ostf_sdk import stage_notation_beams, stage_notation_splits
+        meters = [(0, 4, 4), (1, 5, 8, [3, 2]), (2, 7, 8, [2, 3, 2])]
+        for count in (3, 5):
+            piano = stage_piano_score(3, [Note("a", 480, 1680, 60)], [Note("b", 1680, 3360, 48)],
+                                      ["a"], dotted=True, meters=meters, pickup_ticks=480,
+                                      tuplets=[("melody", 1200, count), ("lower", 2880, count)]).copy_bytes()
+            source = stage_notation_beams(piano, ["event:a:2", "event:b:3"]).copy_bytes()
+            xml = self.run_cli(source)
+            root = ET.fromstring(xml)
+            self.assertEqual([m.findtext("attributes/time/beats") for m in root.findall("part/measure")],
+                             ["4", "3+2", "2+3+2"])
+            self.assertEqual(len(root.findall(".//time-modification")), 2 * count)
+            self.assertEqual(len(root.findall(".//beam[@number='1']")), 2 * (count - 1))
+            self.assertEqual(len(root.findall(".//beam[@number='2']")), 8 if count == 5 else 0)
+            self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
+            self.import_cli(xml.replace(b">begin</beam>", b">continue</beam>", 1), "beam positions")
+            split = stage_notation_splits(source, [("a", 720 + 480 // count)]).copy_bytes()
+            self.run_cli(split, "manual tie split ownership")
+            self.assertFalse(self.target.exists())
+
+    def test_chord_beam_hooks(self):
+        from ostf_sdk import stage_notation_beams
+        for start, first, last, hook in [(120, 240, 480, "forward hook"), (0, 240, 360, "backward hook")]:
+            data = melody(1, [Note("a", start, first, 60), Note("b", start, first, 64), Note("next", first, last, 62)],
+                          dotted=True, allow_chords=True)
+            xml = self.run_cli(stage_notation_beams(data).copy_bytes())
+            root = ET.fromstring(xml)
+            self.assertEqual(root.findtext(".//beam[@number='2']"), hook)
+            self.assertEqual(len(root.findall(".//beam[@number='1']")), 2)
+            self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
+            self.import_cli(xml.replace(b'number="2"', b'number="3"', 1), "beam positions")
+
     def test_meters_pickup_and_tuplets(self):
         data = melody(3, [], meters=[(0, 3, 4), (1, 5, 8, (3, 2)), (2, 6, 8)], pickup_ticks=480)
         measures = ET.fromstring(self.run_cli(data)).findall("part/measure")

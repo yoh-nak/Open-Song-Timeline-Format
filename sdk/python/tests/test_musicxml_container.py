@@ -46,6 +46,16 @@ class Container(unittest.TestCase):
             self.assertEqual(report["outputSha256"], sha256(result).hexdigest())
             return result
 
+    def test_grouped_beam_archive(self):
+        from ostf_sdk import CoreNotePlacement, stage_notation_beams, stage_piano_score
+        score = stage_piano_score(1, [CoreNotePlacement("entry", 720, 1200, 60)], [], [],
+                                  meters=[(0, 5, 8, [3, 2])], tuplets=[("melody", 720, 5)]).copy_bytes()
+        source = stage_notation_beams(score, ["event:entry:2"]).copy_bytes()
+        packed = self.run_cli("export-mxl", source)
+        reopened = self.run_cli("import-musicxml", packed)
+        self.assertEqual(self.run_cli("export-musicxml", reopened), self.run_cli("export-musicxml", source))
+        self.assertEqual(self.run_cli("export-mxl", reopened), packed)
+
     def test_archive_identity(self):
         for name in ("choir-input", "ensemble-input", "piano-input", "rests-input", "chord-input"):
             with self.subTest(name=name):

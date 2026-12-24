@@ -123,3 +123,36 @@ ostf-convert import-musicxml score.mxl restored.ostf
 - 日本語 · 楽譜は1点。ZIPとXMLはそれぞれ1 MiB以内、UTF-8の格納先一覧は16 KiB以内です。無圧縮またはDeflateに対応し、追加素材やCRC不一致があれば保存を止めます。ZIPと内部XMLのハッシュを分けて報告します。
 - ES · Una partitura. ZIP y XML de hasta 1 MiB cada uno, índice UTF-8 de hasta 16 KiB. Solo almacenamiento directo o Deflate. Se rechazan recursos adicionales y errores CRC. El informe distingue los hashes del ZIP y del XML.
 - 中文 · 单份乐谱。ZIP 和 XML 各限 1 MiB，UTF-8 清单限 16 KiB。仅接受存储或 Deflate。额外资源或 CRC 错误会中止保存。分别报告 ZIP 和内部 XML 的哈希值。
+
+<a id="grouped-beams"></a>
+
+## Beams in grouped meters / 変拍子の連桁 / Barras en compases agrupados / 分组拍号中的符杠
+
+[5/8 · Quintuplet / 5連符 / Quintillo / 五连音 · .musicxml](grouped-beams.musicxml) · [XML tests](../../../sdk/python/tests/test_musicxml_export.py) · [MXL tests](../../../sdk/python/tests/test_musicxml_container.py)
+
+~~~sh
+ostf-convert import-musicxml examples/sdk/musicxml-playback/grouped-beams.musicxml entry.ostf
+ostf-convert export-mxl entry.ostf entry.mxl
+ostf-convert import-musicxml entry.mxl back.ostf
+ostf-convert export-musicxml back.ostf back.musicxml
+~~~
+
+| Source Tick · 480 PPQ | 720 | 816 | 912 | 1008 | 1104 |
+|---|---|---|---|---|---|
+| Beam 1 / 主連桁 | begin | end | begin | continue | end |
+| Beam 2 / 第2連桁 | begin | end | begin | continue | end |
+
+EN · The development Python CLI reproduces the 3+2 grouping, five equal subdivisions and a primary break at tick 912. The held note sounds once from 720 to 1200. The SDK regenerates local IDs. It checks numbered primary and secondary beams and hooks against a fresh export, with one mark per level on the first member of each chord. A manual tie request belongs to a specific note in OSTF. The CLI refuses export if that information would be lost.
+
+JA · 開発版の Python CLI は、3＋2 の拍のまとまり、5連符、912 Tick の連桁の切れ目を保持します。演奏音は 720〜1200 Tick の1音です。読込時にローカル ID は再生成されます。和音の先頭音に段ごとの連桁を記録し、番号付きの主連桁・第2連桁・片側の連桁を再書き出しで照合します。タイの分割を手動で指定した構成音を保持できない場合は書き出しを止めます。
+
+ES · La CLI de Python en desarrollo conserva la agrupación 3+2, el quintillo y la separación en el tick 912. Una sola nota suena de 720 a 1200. Se regeneran los ID locales y se verifican las barras numeradas de ambos niveles y sus ganchos. Se rechaza la exportación si se pierde la identidad de la nota que solicitó una división manual.
+
+ZH · 开发版 Python CLI 保留 3+2 拍组、五连音和第 912 Tick 的符杠断点。演奏音从 720 持续到 1200，只起音一次。导入时重新生成本地 ID，并通过重新导出核对带编号的一、二级符杠和单侧符杠。无法保留手动拆分所对应的和弦成员时拒绝导出。
+
+| SDK.UNSUPPORTED_FORMAT | Reason / 理由 |
+|---|---|
+| beam positions, levels or hooks | Cannot reproduce the written beams / 連桁の位置・段数・向きが再現できない |
+| manual tie split ownership | Cannot retain the requesting note ID / 分割を指定した音の情報が失われる |
+
+Windows x64 · CPython 3.12.14 · 118 XML cases across 5/8, 6/8, 7/8, 9/8 and 12/8. The supplied XML → OSTF → MXL → OSTF → XML example matched byte for byte. External editors and XSD validation were not tested for these cases. / 118通りの XML 往復と、添付例の MXL 経由での XML バイト一致を確認。今回の素材は外部エディターと XSD で未検証です。
