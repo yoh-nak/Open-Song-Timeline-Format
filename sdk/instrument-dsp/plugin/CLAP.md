@@ -121,7 +121,7 @@ Run the commands above in order with Python 3.10+ without optimization. The C++ 
 <a id="timing"></a>
 ## CLAP timing · Instrument probe 1 · 2026-12-23
 
-[CC66 WASAPI](#pedal-replay) · [CLAP blocks](#slices) · [120 s](#sustained) · [MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
+[16 tracks](#track-replay) · [CC66 WASAPI](#pedal-replay) · [CLAP blocks](#slices) · [120 s](#sustained) · [MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
 
 Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-rc.6
 SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
@@ -340,3 +340,35 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · Instrument probe 1 · 
 | Wake to release | 191.3 | 604.4 | 786.5 | 0 / 1024 |
 
 32 cycles, 4096 CLAP calls, 491520 stereo frames matched numerically at zero tolerance. No empty queue or estimated nonpositive margin. Minimum estimated margin 11218.3 µs. The same probe with the earlier rc.6 module failed at packet 2, frame 479, channel 0, the first key release. This is a single 10.24 s run. The 128-frame limit does not establish a 128-frame device period.
+
+<a id="track-replay"></a>
+### Shared tracks · WASAPI · Instrument probe 1
+
+**日本語**　公開版rc.7からビルドしたCLAPモジュールを、developのホストに読み込みます。16トラックの入力をそれぞれ別のチャンネルに割り当て、同じ鍵番号を使いながら各トラックを順に停止します。CC66で最初の音を、CC64で次の音を保持します。比較側では統合処理とペダルを使わず、別インスタンスに送信先を直接指定して停止位置で離鍵します。左右の全サンプルを許容差ゼロで照合します。実DAW、物理MIDI入力、可聴出力は未検証です。
+
+**English** Load the CLAP module built from public rc.7 into the develop host. Assign the 16 input tracks to distinct channels. All tracks use the same two keys. Hold the first with CC66 and the second with CC64, then stop each track in turn. A fresh offline instance receives direct channel messages with delayed note-offs, bypassing the merge, pedals and slicing. Compare every stereo sample with zero tolerance. No DAW, physical MIDI input or audible output was tested.
+
+**Español** Cargue el módulo CLAP compilado desde rc.7 en el anfitrión de develop. Asigne las 16 pistas a canales distintos. Todas usan las mismas dos teclas. CC66 sostiene la primera y CC64 la segunda. Detenga las pistas una a una. Otra instancia recibe mensajes directos por canal con liberaciones diferidas, sin mezcla de eventos, pedales ni división. Se exige igualdad exacta de todas las muestras estéreo. Sin prueba de DAW, entrada MIDI física ni salida audible.
+
+**简体中文**　用 develop 测试宿主加载从公开版 rc.7 构建的 CLAP 模块。16 轨分配到不同通道，各轨使用相同的两个键。CC66 保持第一个音，CC64 保持第二个音，然后逐轨停止。独立实例直接接收指定通道的事件并延后松键，不合并事件、不使用踏板或分段。逐样本零容差比较立体声输出。未验证 DAW、实体 MIDI 输入或可听输出。
+
+Use a fresh MSVC x64 build directory with OSTFSynth.clap. Set SRC to the develop plugin directory and CLAP_SDK as above. The published host predates this option.
+
+```powershell
+& "$env:SRC/clap-test.cmd"
+if ($LASTEXITCODE) { throw "host" }
+./clap_host.exe --wasapi-tracks
+if ($LASTEXITCODE) { throw "track replay" }
+python "$env:SRC/wasapi.py" wasapi-tracks.csv
+```
+
+The [host example](clap_tracks.hpp) uses [merge_tracks](track_merge.h) with input channel 0, destinations 15 down to 0 and at most 48 events per packet. A packet above 4096 frames fails the merge. Each 32-packet cycle rotates four programs. Stop messages CC64, CC66 and CC123 have the same offset and preserve input order. The CSV records the merged event count per packet. A mismatch returns failure before writing a new CSV.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · rc.7 · silent WASAPI shared stereo · MMCSS Audio · 48 kHz · 480 frames per packet · up to 32 voices · 128-frame CLAP limit
+
+| Measurement | Median µs | p99 µs | Maximum µs | Over 10 ms |
+|---|---:|---:|---:|---:|
+| Process including splits, after merge | 204.55 | 888.1 | 1164.9 | 0 / 1024 |
+| Wake to release including merge | 225.4 | 923.2 | 1203.4 | 0 / 1024 |
+
+One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zero empty queues. Minimum estimated queue margin 10801.5 µs. The rc.6 control failed at packet 2, frame 479, channel 0 (zero-based), the first release under CC66. Timing covers whole packets. The 128-frame limit applies to individual CLAP calls. The stereo mix and voice pool remain shared. No GM/GM2 bank or same-channel track isolation.

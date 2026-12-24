@@ -71,9 +71,14 @@ static void pedal_events(Queue &q,unsigned n,unsigned packet,bool reference) {
     }
 }
 
+#include "clap_tracks.hpp"
+enum class Workload { standard, pedals, tracks };
+
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
-                      bool periodic,bool sliced,bool pedals,unsigned requested,
+                      bool periodic,bool sliced,Workload workload,unsigned requested,
                       const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id) {
+    const bool pedals=workload==Workload::pedals;
+    const bool tracks=workload==Workload::tracks;
     using Microsoft::WRL::ComPtr;
     DEVICE_OK(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Apartment { ~Apartment(){CoUninitialize();} } apartment;
@@ -127,7 +132,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     REFERENCE_TIME period=0;
     DEVICE_OK(stream->GetDevicePeriod(&period,nullptr));
     std::cout<<"capacity "<<capacity<<" default period us "<<period/10.<<"\n";
-    struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; };
+    struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; size_t events; };
     const bool compare=sustained || sliced;
     const unsigned count=sustained ? 12000 : (sliced ? 1024 : 512);
     const unsigned passes=compare ? 1 : 2;
@@ -176,7 +181,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             LARGE_INTEGER sampled;
             CHECK(QueryPerformanceCounter(&sampled));
             const UINT32 n=capacity-pad;
-            if (pedals) pedal_events(q,n,i,false);
+            if (tracks) { CHECK(track_events(q,n,i)); }
+            else if (pedals) pedal_events(q,n,i,false);
             else block_events(q,n,i+64);
             b.frames_count=n;
             ULONG64 before,after;
@@ -203,7 +209,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             rows[pass*count+i]={n,pad,i ? (wake.QuadPart-prev.QuadPart)*1e6/hz.QuadPart : 0.,
                 (end.QuadPart-start.QuadPart)*1e6/hz.QuadPart,
                 (sent.QuadPart-wake.QuadPart)*1e6/hz.QuadPart,peak,
-                (sent.QuadPart-sampled.QuadPart)*1e6/hz.QuadPart,after-before};
+                (sent.QuadPart-sampled.QuadPart)*1e6/hz.QuadPart,after-before,q.items.size()};
             prev=wake;
             ++i;
         }
@@ -236,7 +242,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         size_t read=0;
         for (unsigned i=0;i<count;++i) {
             const auto n=rows[i].frames;
-            if (pedals) pedal_events(q,n,i,true);
+            if (tracks) track_reference(q,n,i);
+            else if (pedals) pedal_events(q,n,i,true);
             else block_events(q,n,i+64);
             b.frames_count=n;
             CHECK(ref->process(ref,&b)==CLAP_PROCESS_CONTINUE);
@@ -250,7 +257,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         CHECK(read==written);
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
-    const std::string path=pedals ? "wasapi-pedals.csv"
+    const std::string path=tracks ? "wasapi-tracks.csv"
+                                    : pedals ? "wasapi-pedals.csv"
                                     : sliced ? "wasapi-slice-"+std::to_string(requested)+".csv"
                                     : periodic ? "wasapi-period-"+std::to_string(requested)+".csv"
                                     : (sustained ? "wasapi-long.csv" : "wasapi.csv");
@@ -259,6 +267,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (periodic) out<<",engine_frames";
     if (sliced) out<<",slice_limit";
     if (pedals) out<<",pedal_phase";
+    if (tracks) out<<",track_events";
     out<<"\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {
@@ -267,6 +276,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
            <<x.process<<','<<x.submit<<','<<x.peak<<','<<x.after_pad<<','<<x.cycles<<','<<mmcss;
         if (periodic || sliced) out<<','<<requested;
         if (pedals) out<<','<<i%32;
+        if (tracks) out<<','<<x.events;
         out<<'\n';
         empty+=x.padding==0;
         late+=x.process>x.frames*1e6/48000.;

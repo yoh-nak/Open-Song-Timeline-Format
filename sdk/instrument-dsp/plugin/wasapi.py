@@ -19,6 +19,9 @@ def analyze(rows):
     sliced = "slice_limit" in rows[0]
     periodic = "engine_frames" in rows[0]
     pedals = "pedal_phase" in rows[0]
+    tracks = "track_events" in rows[0]
+    if tracks and (pedals or not sliced or rows[0]["slice_limit"] != "128"):
+        raise ValueError("invalid shared track configuration")
     if pedals and (not sliced or rows[0]["slice_limit"] != "128"):
         raise ValueError("pedal replay requires 128-frame slices")
     if sliced or periodic:
@@ -38,6 +41,11 @@ def analyze(rows):
     cycles = []
     capacity = int(rows[0]["frames"]) + int(rows[0]["padding"])
     for i, row in enumerate(rows):
+        if tracks:
+            phase = i % 32
+            expected = (48, 16, 16, 32, 16)[phase] if phase < 5 else (3 if 6 <= phase <= 21 else 0)
+            if row.get("track_events") != str(expected):
+                raise ValueError(f"invalid merged event count in block {i}")
         if pedals and row.get("pedal_phase") != str(i % 32):
             raise ValueError(f"invalid pedal phase in block {i}")
         if (sliced or periodic) and row.get(field) != rows[0][field]:
@@ -65,6 +73,11 @@ def analyze(rows):
         elif extra.intersection(row):
             raise ValueError("mixed CSV versions")
         groups[frames].append(row)
+    if tracks:
+        if any(float(rows[i]["peak"]) == 0 for i in range(0, count, 32)):
+            raise ValueError("silent track cycle")
+        print("shared tracks 16, merged events", sum(int(x["track_events"]) for x in rows),
+              "stereo frames", sum(int(x["frames"]) for x in rows))
     if pedals:
         if any(float(rows[i]["peak"]) == 0 for i in range(0, count, 32)):
             raise ValueError("silent pedal cycle")

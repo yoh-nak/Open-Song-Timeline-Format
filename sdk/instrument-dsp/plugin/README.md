@@ -168,7 +168,7 @@ Build both modules in one empty directory with build.cmd and clap-build.cmd as a
 <a id="tracks"></a>
 ## Shared tracks · develop · rc.7
 
-[Host merge](track_merge.h) · [C11 example](tracks.c) · [CLAP comparison](tracks.py)
+[16 tracks · WASAPI](CLAP.md#track-replay) · [Host merge](track_merge.h) · [C11 example](tracks.c) · [CLAP comparison](tracks.py)
 
 **日本語**　1つの音源を複数トラックで共有します。各トラックに0〜15の異なる送信先を割り当て、ブロックごとに時刻順で統合して1回処理します。元のMIDIチャンネルは送信先に置き換えます。演奏中は割り当てを固定してください。同じ鍵を弾く2トラックのうち片方だけを停止するには、そのトラックにCC64、CC66、CC123を順に値0で送ります。余韻は残ります。即時消音にはCC120を使います。32音の発音枠は全トラックで共有します。
 
