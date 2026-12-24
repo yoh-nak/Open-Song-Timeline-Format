@@ -10,6 +10,8 @@
 
 Machine-assisted text.
 
+[Singing, pronunciation and casting](maturity.md#area-voice) · [Vocal expression and listening tests](maturity.md#area-voice-expression) · [Singing hosts, playback and resynthesis](maturity.md#area-voice-host)
+
 The score supplies notes and pronunciation. The host chooses the singer, voice font and engine per voice. The examples below cover offline rendering and stored playback.
 [SVP / VSQX / VPR / USTX](conversion.md)
 

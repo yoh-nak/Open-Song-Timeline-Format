@@ -10,6 +10,8 @@
 
 機械支援で作成した資料です。
 
+[歌声合成・発音と配役](maturity.ja.md#area-voice) · [歌い方の調整と聴感評価](maturity.ja.md#area-voice-expression) · [歌声のホスト連携・再生・再合成](maturity.ja.md#area-voice-host)
+
 スコアに音符と発音を記録し、ホスト側で声部ごとに歌手・声フォント・音源を選びます。以下はオフライン合成と保存音声再生の参照例です。
 [SVP / VSQX / VPR / USTX](conversion.ja.md)
 

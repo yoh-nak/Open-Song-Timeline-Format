@@ -15,18 +15,18 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **30** · △ 実験段階 **31** · E 参照例 **52**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **29** · △ 実験段階 **35** · E 参照例 **56**
 
 **計画・未対応**  ◇ 計画段階 **4** · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
-**検証・保証の制限**  ? 未検証 **15** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [文章から1曲分の完成音源を生成](#scope-gen-full-song) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌声合成の未検証範囲](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [歌声から歌詞を自動抽出](#scope-singing-transcription) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
+**検証・保証の制限**  ? 未検証 **17** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [文章から1曲分の完成音源を生成](#scope-gen-full-song) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌詞から読みと発音を自動生成](#scope-singing-auto-pronunciation) / [歌詞の聞き取りやすさ・自然さ](#scope-singing-quality) / [実DAW・プラグイン・実時間再生](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [歌声から歌詞を自動抽出](#scope-singing-transcription) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
 **役割・仕様の境界**  H ホスト担当 **5** · — 対象外 **2** ([PCM照合と聴感品質](#scope-pcm-quality) / [AAXアダプター](#scope-aax))
 
 <a id="integration"></a>
 ## 接続先別の結合状況
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ・文字起こし](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成・発音と配役](#area-voice) · [歌い方の調整と聴感評価](#area-voice-expression) · [歌声のホスト連携・再生・再合成](#area-voice-host) · [音声解析・発音位置・音高・テンポ・文字起こし](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 - **DAW · ● 接続 (6)**　[スコア・プロジェクト入出力](#scope-score-io) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [VST3ホスト](#scope-hosts)
 - **DAW · D 開発版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0・部分取込](#scope-musicxml) · [オフライン直列DSP](#scope-serial)
@@ -88,7 +88,7 @@
 
 機能名から根拠や詳細を確認できます。判定は記載したインターフェースと環境に限ります。 機械支援で作成した資料です。
 
-[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成](#area-voice) · [音声解析・発音位置・音高・テンポ・文字起こし](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
+[ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成・発音と配役](#area-voice) · [歌い方の調整と聴感評価](#area-voice-expression) · [歌声のホスト連携・再生・再合成](#area-voice-host) · [音声解析・発音位置・音高・テンポ・文字起こし](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 <a id="legend"></a>
 ### 記号の凡例
@@ -357,9 +357,13 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [反復ごとのオーディオComp選択](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | A | ? | — | ? | Python・TypeScript・JavaScriptで、有限Visitの1回に既存Compまたは無音を指定・解除。選択先で使う素材の結合を確認します。 |
 
 <a id="area-voice"></a>
-## 歌声合成
+## 歌声合成・発音と配役
 
-[記号の凡例](#legend) · **判&#8288;定**　**P** プレビュー · **△** 実験段階 · **E** 参照例 · **?** 未検証
+Windowsの参照例では、音符と発音を指定し、ホストが声部ごとに歌手と音源を選んでオフライン合成します。2声の短いフレーズで音声の再現性を確認しました。歌声の自然さや歌詞の明瞭さは未評価です。
+
+[歌い方の調整と聴感評価](#area-voice-expression) · [歌声のホスト連携・再生・再合成](#area-voice-host)
+
+[記号の凡例](#legend) · **判&#8288;定**　**E** 参照例 · **?** 未検証
 
 **DAW / PLG / EXT**　**E** 例のみ · **F** ファイル · **?** 未確認 · **—** 非該当
 
@@ -367,17 +371,50 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [IPA歌声のWAV試聴](singing.ja.md#ipa)<a id="scope-singing"></a> | **P** | E | ? | — | ? | 限定したIPA音素と一定テンポで、最長60秒のWAVを生成します。 |
+| [IPAから歌声をWAVで試聴](singing.ja.md#ipa)<a id="scope-singing"></a> | **E** | E | ? | — | ? | 音符と発音の位置を確認するPython例です。一定テンポ、限定したIPA音素で最長60秒。時間制限はこの試聴例の条件です。 |
+| [日本語の2声フレーズ](../../examples/sdk/offline-singing/blue-morning.md)<a id="scope-singing-phrase"></a> | **E** | E | ? | — | ? | 手入力の発音で各声部15音、休符2か所を含む短い歌を合成。上下の配役を入れ替えた場合も、途中から再開した音声が全体合成のPCMと一致しました。 |
+| [5言語の手入力IPA](../../examples/sdk/offline-singing/voice-binding.md)<a id="scope-singing-ipa-languages"></a> | **E** | E | ? | — | ? | 日本語・英語・スペイン語・中国語・フランス語の短い発音例をIPAで指定。未対応の記号は声部・イベント別に報告します。 |
+| [歌詞から読みと発音を自動生成](../../examples/sdk/offline-singing/README.md)<a id="scope-singing-auto-pronunciation"></a> | **?** | ? | ? | — | ? | 参照ホストは歌詞の表記と発音を別々に保持します。歌詞だけから読みや歌唱用の音素列を自動で決める経路は未確認です。 |
+| [声部ごとの歌手・声フォント指定](singing.ja.md#voice-binding)<a id="scope-voice-binding"></a> | **E** | E | ? | — | ? | NodeとCPythonでipa-formants/1の試験用フォント2種を使用。下声の配役を変えると下声のPCMだけが変化しました。市販の歌声ライブラリの読込は未確認です。 |
+| [歌声MIDI連携](singing.ja.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | SMF 1で単音の歌声パートとテンポ・拍子の変化を交換します。対応する書出レポートで2クリップを復元。発音記号や声質は引き継ぎません。 |
+
+<a id="area-voice-expression"></a>
+## 歌い方の調整と聴感評価
+
+[記号の凡例](#legend) · **判&#8288;定**　**△** 実験段階 · **?** 未検証
+
+**DAW / PLG / EXT**　**E** 例のみ · **?** 未確認 · **—** 非該当
+
+**Tools**　**?** 経路未確認
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [音符の境界で音程を滑らかにつなぐ](../../examples/sdk/offline-singing/morning-pitch.md)<a id="scope-singing-pitch"></a> | **△** | E | ? | — | ? | 2声の試験で音符境界の前後15 msを比較し、34か所すべてで音程の変化幅が縮小しました。聴いたときの自然さは別途評価が必要です。 |
+| [母音の長さに合わせたビブラート](../../examples/sdk/offline-singing/nucleus-vibrato.md)<a id="scope-singing-vibrato"></a> | **△** | E | ? | — | ? | 母音の持続時間に応じて揺れを深くするCLIの試作です。2声の12区間を検査。このモードはピッチカーブを指定した音符には適用しません。 |
+| [休符前の母音の減衰](../../examples/sdk/offline-singing/blue-morning.md)<a id="scope-singing-release"></a> | **△** | E | ? | — | ? | 300 ms以上の母音の後に120 ms以上の間がある場合、末尾の4分の1を最長120 msかけて減衰。休符と次の歌い出しが保たれることを確認しました。 |
+| [2声で重なる歯擦音の抑制](../../examples/sdk/offline-singing/local-deess.md)<a id="scope-singing-deess"></a> | **△** | E | ? | — | ? | 合成した2声の「サ行」などが重なる区間だけを調整。4組の配役と48個の解析窓で帯域を調べ、重なりの外ではPCMが変わらないことを確認しました。 |
+| [歌詞の聞き取りやすさ・自然さ](../../examples/sdk/offline-singing/blind-phrase.md)<a id="scope-singing-quality"></a> | **?** | ? | ? | — | ? | 歌詞の聞き取りと自然さの5段階評価を行う比較用資料があります。聴取者による採点結果は未確認です。PCMの一致は歌唱品質の評価には使えません。 |
+
+<a id="area-voice-host"></a>
+## 歌声のホスト連携・再生・再合成
+
+[記号の凡例](#legend) · **判&#8288;定**　**△** 実験段階 · **E** 参照例 · **?** 未検証
+
+**DAW / PLG / EXT**　**E** 例のみ · **?** 未確認 · **—** 非該当
+
+**Tools**　**?** 経路未確認
+
+| 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
 | [Python内部の歌声合成エンジン](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | WindowsのオフラインPCM合成用です。内部実装のため公開Python APIはありません。 |
-| [外部歌声エンジン連携](singing.ja.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | ホストが声部ごとに歌手と音源を指定します。参照例はCPythonでオフライン合成し、確認済みの保存音声も再生できます。 |
-| [歌手・声フォントの指定](singing.ja.md#voice-binding)<a id="scope-voice-binding"></a> | **E** | E | ? | — | ? | Windows x64・Node＋CPython。ipa-formants/1の合成用フォント2種と5言語の手入力IPAを検証。下声の変更は下声のPCMだけに反映。未対応音素は声部・イベント別に報告します。 |
+| [歌声エンジンのオフライン接続](singing.ja.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | ホストが声部ごとに実行する音源を選び、JSONで合成を依頼します。参照例の出力は各声部48 kHz・モノPCM16。プラグイン用のネイティブABIはありません。 |
 | [OSTFPの保存歌声と再合成](singing.ja.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64・2声のipa-voice-transfer/1。保存再生はNodeとビルド済みTypeScript SDKで動作し、Python・声フォントは不要。3経路のC#受信サンプルが一致。パッケージや配役の識別情報が異なる場合は停止します。 |
+| [保存した歌声の区間再生](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | 歌声を再合成せず、2声のOSTFPから指定範囲だけを読み出します。Nodeの例で16区間と拒否条件8件を確認しました。 |
+| [声部別の再合成・保存音声再生](singing.ja.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | WindowsのC++17とCPythonで声部ごとに保存音声とオフライン合成を切り替えます。 |
 | [編集後の部分再合成](singing.ja.md#refresh-host)<a id="scope-refresh-host"></a> | **E** | E | ? | — | ? | Windows x64・Node、CPython、C#の2声例。合成呼出は変更なしで0回、下声音符の変更で1回、共通歌詞の変更で2回。テンポ変更時は全体を再合成します。 |
 | [声部別PCMの差分転送](singing.ja.md#stem-session)<a id="scope-stem-session"></a> | **E** | E | ? | — | ? | Windows x64・singing-stem-edit/1。NodeからC#に差分を送り、2声とも全体合成のPCMと一致。PythonからNodeへは全PCMを転送します。オフライン限定です。 |
-| [歌声合成の未検証範囲](singing.ja.md#singing)<a id="scope-singing-host-verification"></a> | **?** | ? | ? | ? | ? | 合成用フォント2種と手入力IPAの例です。自動発音、実時間動作、実DAW連携、聴感品質は未検証です。 |
-| [声部別の再合成・保存音声再生](singing.ja.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | WindowsのC++17とCPythonで声部ごとに保存音声とオフライン合成を切り替えます。 |
 | [歌声の声部別音声受け渡し](../../examples/sdk/offline-singing/native-stems.md)<a id="scope-vocals"></a> | **E** | E | ? | — | ? | WindowsのNodeとC#で合成した2声部を受け渡し、オフラインでブロック一致を確認しました。 |
-| [歌声MIDI連携](singing.ja.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | 単音声部を扱うPythonのSMF 1例です。発音記号と声質は対象外です。 |
+| [実DAW・プラグイン・実時間再生](singing.ja.md#singing)<a id="scope-singing-host-verification"></a> | **?** | ? | ? | ? | ? | 参照ホストではオフラインの音声ブロックを照合しました。実DAWやプラグインへの組み込み、再生中の処理期限を守れるかは未検証です。 |
 
 <a id="area-analysis"></a>
 ## 音声解析・発音位置・音高・テンポ・文字起こし

@@ -1765,27 +1765,237 @@
   },
   "singing": {
     "area": "voice",
-    "level": "preview",
+    "level": "example",
     "target": "singing{lang}.md#ipa",
     "en": [
       "IPA to WAV preview",
-      "WAV preview using a limited IPA inventory, constant tempo and up to 60 seconds."
+      "The Python example checks note timing and pronunciation with a limited IPA set at constant tempo. Its 60-second limit applies to this example."
     ],
     "ja": [
-      "IPA歌声のWAV試聴",
-      "限定したIPA音素と一定テンポで、最長60秒のWAVを生成します。"
+      "IPAから歌声をWAVで試聴",
+      "音符と発音の位置を確認するPython例です。一定テンポ、限定したIPA音素で最長60秒。時間制限はこの試聴例の条件です。"
     ],
     "es": [
-      "Preescucha IPA en WAV",
-      "WAV de hasta 60 segundos con tempo fijo e inventario IPA limitado."
+      "Escucha de IPA en WAV",
+      "El ejemplo Python comprueba notas y pronunciación con IPA limitado y tempo fijo. El límite de 60 segundos se aplica a este ejemplo."
     ],
     "zh": [
-      "IPA 歌声 WAV 试听",
-      "使用部分 IPA 音素及固定速度生成最长 60 秒的 WAV。"
+      "IPA 转 WAV 试听",
+      "Python 示例用于检查音符与发音位置。限定 IPA 音素、固定速度，最长 60 秒。时长限制仅适用于该示例。"
+    ]
+  },
+  "singing-phrase": {
+    "area": "voice",
+    "level": "example",
+    "target": "../../examples/sdk/offline-singing/blue-morning.md",
+    "en": [
+      "Two-part Japanese phrase",
+      "A hand-annotated example uses 15 notes per voice and two rests. With the singers swapped, resumed synthesis still matched the full PCM output."
+    ],
+    "ja": [
+      "日本語の2声フレーズ",
+      "手入力の発音で各声部15音、休符2か所を含む短い歌を合成。上下の配役を入れ替えた場合も、途中から再開した音声が全体合成のPCMと一致しました。"
+    ],
+    "es": [
+      "Frase japonesa a dos voces",
+      "El ejemplo usa fonemas manuales, 15 notas por voz y dos silencios. Incluso tras intercambiar cantantes, el PCM reanudado coincidió con la síntesis completa."
+    ],
+    "zh": [
+      "日语二声部短句",
+      "手工标注发音，每声部 15 个音，包含两处休止。互换歌手后，续合成的 PCM 仍与完整合成一致。"
+    ]
+  },
+  "singing-ipa-languages": {
+    "area": "voice",
+    "level": "example",
+    "target": "../../examples/sdk/offline-singing/voice-binding.md",
+    "en": [
+      "Manual IPA in five languages",
+      "Short Japanese, English, Spanish, Chinese and French examples use explicit IPA. Unsupported symbols are reported by voice and event."
+    ],
+    "ja": [
+      "5言語の手入力IPA",
+      "日本語・英語・スペイン語・中国語・フランス語の短い発音例をIPAで指定。未対応の記号は声部・イベント別に報告します。"
+    ],
+    "es": [
+      "IPA manual en cinco idiomas",
+      "Se especifica el IPA de ejemplos breves en japonés, inglés, español, chino y francés. Se indican los símbolos no admitidos por voz y evento."
+    ],
+    "zh": [
+      "五种语言的手工 IPA",
+      "日语、英语、西班牙语、汉语和法语短例均手工指定 IPA。按声部和事件报告不支持的符号。"
+    ]
+  },
+  "singing-auto-pronunciation": {
+    "area": "voice",
+    "level": "unverified",
+    "target": "../../examples/sdk/offline-singing/README.md",
+    "en": [
+      "Automatic pronunciation from lyrics",
+      "The reference host keeps spelling and pronunciation separate. No verified path infers the required phonemes from lyrics alone."
+    ],
+    "ja": [
+      "歌詞から読みと発音を自動生成",
+      "参照ホストは歌詞の表記と発音を別々に保持します。歌詞だけから読みや歌唱用の音素列を自動で決める経路は未確認です。"
+    ],
+    "es": [
+      "Pronunciación automática de la letra",
+      "El anfitrión conserva por separado texto y pronunciación. No se ha verificado la obtención automática de fonemas a partir de la letra."
+    ],
+    "zh": [
+      "歌词自动注音",
+      "参考宿主分别保留歌词文本与发音。尚未验证仅凭歌词自动生成演唱音素的路径。"
+    ]
+  },
+  "voice-binding": {
+    "area": "voice",
+    "level": "example",
+    "target": "singing{lang}.md#voice-binding",
+    "en": [
+      "Singer and voice font per part",
+      "Node and CPython tested two ipa-formants/1 fonts. Changing the lower singer altered only that voice. General voice bank loading is unverified."
+    ],
+    "ja": [
+      "声部ごとの歌手・声フォント指定",
+      "NodeとCPythonでipa-formants/1の試験用フォント2種を使用。下声の配役を変えると下声のPCMだけが変化しました。市販の歌声ライブラリの読込は未確認です。"
+    ],
+    "es": [
+      "Cantante y fuente de voz por parte",
+      "Node y CPython probaron dos fuentes ipa-formants/1. Al cambiar la voz grave solo cambió su PCM. No se validaron bancos comerciales."
+    ],
+    "zh": [
+      "各声部歌手与声源指定",
+      "Node 和 CPython 测试了两种 ipa-formants/1 声源。更换低声部歌手只改变该声部 PCM。未验证商用音源库。"
+    ]
+  },
+  "vocal-midi": {
+    "area": "voice",
+    "level": "example",
+    "target": "singing{lang}.md#midi",
+    "en": [
+      "Vocal MIDI exchange",
+      "Exchange monophonic vocal parts with tempo and meter changes via SMF 1. Restore two clips with a matching export report. Pronunciation and timbre stay outside MIDI."
+    ],
+    "ja": [
+      "歌声MIDI連携",
+      "SMF 1で単音の歌声パートとテンポ・拍子の変化を交換します。対応する書出レポートで2クリップを復元。発音記号や声質は引き継ぎません。"
+    ],
+    "es": [
+      "Intercambio MIDI vocal",
+      "Intercambia partes vocales monofónicas con cambios de tempo y compás por SMF 1. El informe permite recuperar dos clips. Se excluyen fonemas y timbre."
+    ],
+    "zh": [
+      "歌声 MIDI 交换",
+      "通过 SMF 1 交换单音歌声声部和速度、拍号变化。匹配导出报告可恢复两个片段，不保留音标和音色。"
+    ]
+  },
+  "singing-pitch": {
+    "area": "voice-expression",
+    "level": "experimental",
+    "target": "../../examples/sdk/offline-singing/morning-pitch.md",
+    "en": [
+      "Pitch transitions between notes",
+      "In the two-voice example, pitch changes across 15 ms on either side decreased at all 34 boundaries. This is an acoustic measurement."
+    ],
+    "ja": [
+      "音符の境界で音程を滑らかにつなぐ",
+      "2声の試験で音符境界の前後15 msを比較し、34か所すべてで音程の変化幅が縮小しました。聴いたときの自然さは別途評価が必要です。"
+    ],
+    "es": [
+      "Transiciones de tono entre notas",
+      "Se redujo el cambio de tono en los 15 ms a cada lado de los 34 límites del ejemplo a dos voces. Es una medición acústica."
+    ],
+    "zh": [
+      "音符间的音高过渡",
+      "在二声部测试中，34 处音符边界前后 15 毫秒内的音高变化幅度均减小。这是声学测量结果。"
+    ]
+  },
+  "singing-vibrato": {
+    "area": "voice-expression",
+    "level": "experimental",
+    "target": "../../examples/sdk/offline-singing/nucleus-vibrato.md",
+    "en": [
+      "Vibrato over a sustained vowel",
+      "The CLI increases vibrato depth over the vowel. Tested on 12 excerpts. Notes with an explicit pitch curve are excluded from this mode."
+    ],
+    "ja": [
+      "母音の長さに合わせたビブラート",
+      "母音の持続時間に応じて揺れを深くするCLIの試作です。2声の12区間を検査。このモードはピッチカーブを指定した音符には適用しません。"
+    ],
+    "es": [
+      "Vibrato según la duración vocálica",
+      "El ejemplo CLI aumenta la profundidad del vibrato durante la vocal. Se probaron 12 fragmentos. Se excluyen las notas con curva de tono explícita."
+    ],
+    "zh": [
+      "按元音时长控制颤音",
+      "命令行原型根据元音时长逐渐增加颤音深度。已检查 12 个片段。此模式不处理已指定音高曲线的音符。"
+    ]
+  },
+  "singing-release": {
+    "area": "voice-expression",
+    "level": "experimental",
+    "target": "../../examples/sdk/offline-singing/blue-morning.md",
+    "en": [
+      "Endings before a rest",
+      "For a vowel of at least 300 ms followed by a gap of at least 120 ms, fade the final quarter for up to 120 ms. The test checks the rest and next entrance."
+    ],
+    "ja": [
+      "休符前の母音の減衰",
+      "300 ms以上の母音の後に120 ms以上の間がある場合、末尾の4分の1を最長120 msかけて減衰。休符と次の歌い出しが保たれることを確認しました。"
+    ],
+    "es": [
+      "Final de vocal antes de un silencio",
+      "Para vocales de al menos 300 ms con pausa de 120 ms o más, atenúa el último cuarto hasta 120 ms. Se comprobó la pausa y la entrada siguiente."
+    ],
+    "zh": [
+      "休止前的元音衰减",
+      "当元音至少持续 300 毫秒且后续间隔至少 120 毫秒时，末尾四分之一渐弱，最长 120 毫秒。已检查休止与下一次起音。"
+    ]
+  },
+  "singing-deess": {
+    "area": "voice-expression",
+    "level": "experimental",
+    "target": "../../examples/sdk/offline-singing/local-deess.md",
+    "en": [
+      "Overlapping sibilants in a duet",
+      "Measure overlapping s sounds in the synthetic mix. Four casts and 48 spectral windows were checked. This example addresses the duet only."
+    ],
+    "ja": [
+      "2声で重なる歯擦音の抑制",
+      "合成した2声の「サ行」などが重なる区間だけを調整。4組の配役と48個の解析窓で帯域を調べ、重なりの外ではPCMが変わらないことを確認しました。"
+    ],
+    "es": [
+      "Sibilantes simultáneas en un dúo",
+      "Ajusta las sibilantes simultáneas de dos voces sintéticas. Se comprobaron cuatro repartos y 48 ventanas espectrales. Solo cubre el dúo."
+    ],
+    "zh": [
+      "二声部重叠齿音抑制",
+      "只调节合成二声部中重叠的齿音。已检查四组配唱和 48 个频谱窗口，重叠区间外的 PCM 不变。"
+    ]
+  },
+  "singing-quality": {
+    "area": "voice-expression",
+    "level": "unverified",
+    "target": "../../examples/sdk/offline-singing/blind-phrase.md",
+    "en": [
+      "Lyric clarity and naturalness",
+      "A blind comparison kit asks listeners to transcribe lyrics and rate naturalness. No completed listening scores were confirmed."
+    ],
+    "ja": [
+      "歌詞の聞き取りやすさ・自然さ",
+      "歌詞の聞き取りと自然さの5段階評価を行う比較用資料があります。聴取者による採点結果は未確認です。PCMの一致は歌唱品質の評価には使えません。"
+    ],
+    "es": [
+      "Inteligibilidad y naturalidad",
+      "Hay material para transcribir la letra a ciegas y puntuar la naturalidad. No se han confirmado resultados de oyentes."
+    ],
+    "zh": [
+      "歌词清晰度与自然度",
+      "已有盲听转写歌词及自然度五级评分材料。尚未确认听众评分。PCM 一致性不能说明歌声自然。"
     ]
   },
   "singing-internal": {
-    "area": "voice",
+    "area": "voice-host",
     "level": "experimental",
     "target": "../python/src/ostf_sdk/FEATURES.tsv",
     "en": [
@@ -1806,49 +2016,28 @@
     ]
   },
   "singing-host": {
-    "area": "voice",
+    "area": "voice-host",
     "level": "experimental",
     "target": "singing{lang}.md#singing",
     "en": [
-      "External singing engines",
-      "The host chooses singers and an offline engine per voice. CPython runs the example synthesis. The host can also play verified stored audio."
+      "Offline engine connection",
+      "The host selects a process for each voice and exchanges JSON. The reference path returns mono 48 kHz PCM16 per voice. It has no native plug-in ABI."
     ],
     "ja": [
-      "外部歌声エンジン連携",
-      "ホストが声部ごとに歌手と音源を指定します。参照例はCPythonでオフライン合成し、確認済みの保存音声も再生できます。"
+      "歌声エンジンのオフライン接続",
+      "ホストが声部ごとに実行する音源を選び、JSONで合成を依頼します。参照例の出力は各声部48 kHz・モノPCM16。プラグイン用のネイティブABIはありません。"
     ],
     "es": [
-      "Motores de canto externos",
-      "El anfitrión elige cantante y motor por voz. El ejemplo sintetiza con CPython sin conexión y reproduce audio guardado verificado."
+      "Conexión de motor sin conexión",
+      "El anfitrión elige un proceso por voz e intercambia JSON. El ejemplo recibe PCM16 mono a 48 kHz por voz. No ofrece ABI nativa de complemento."
     ],
     "zh": [
-      "外部歌声引擎",
-      "宿主按声部指定歌手和音源。参考示例使用 CPython 离线合成，也可回放已验证的存储音频。"
-    ]
-  },
-  "voice-binding": {
-    "area": "voice",
-    "level": "example",
-    "target": "singing{lang}.md#voice-binding",
-    "en": [
-      "Voice casting and external voice fonts",
-      "Windows x64 · Node + CPython, ipa-formants/1. Two fonts, manual IPA in five languages. Changing the lower voice affected only its PCM. Unsupported phonemes are reported."
-    ],
-    "ja": [
-      "歌手・声フォントの指定",
-      "Windows x64・Node＋CPython。ipa-formants/1の合成用フォント2種と5言語の手入力IPAを検証。下声の変更は下声のPCMだけに反映。未対応音素は声部・イベント別に報告します。"
-    ],
-    "es": [
-      "Asignación de cantantes y fuentes de voz",
-      "Windows x64 · Node y CPython, ipa-formants/1. Dos fuentes sintéticas y una partitura con AFI manual en cinco idiomas. El cambio de la voz grave solo afectó a su PCM. Se notifican fonemas no admitidos."
-    ],
-    "zh": [
-      "歌手与声库分配",
-      "Windows x64 · Node 与 CPython。ipa-formants/1 验证两种合成声库及手工标注的五种语言 IPA。更换低声部仅改变该声部 PCM，按声部和事件报告不支持的音素。"
+      "离线歌声引擎连接",
+      "宿主按声部选择引擎进程并通过 JSON 请求合成。示例每声部返回 48 kHz 单声道 PCM16，未提供原生插件 ABI。"
     ]
   },
   "voice-archive": {
-    "area": "voice",
+    "area": "voice-host",
     "level": "example",
     "target": "singing{lang}.md#voice-archive",
     "en": [
@@ -1868,8 +2057,50 @@
       "Windows x64 · 双声部 ipa-voice-transfer/1。Node 和已构建的 TypeScript SDK 可在没有 Python 或声库时回放。三条路径的 C# 样本一致。包或配唱身份不符时停止。"
     ]
   },
+  "singing-stored-range": {
+    "area": "voice-host",
+    "level": "example",
+    "target": "../../examples/sdk/offline-singing/stored-ranges.md",
+    "en": [
+      "Play a range of saved vocals",
+      "Read a selected range from a two-voice OSTFP without resynthesis. The Node example checked 16 selections and eight refusals."
+    ],
+    "ja": [
+      "保存した歌声の区間再生",
+      "歌声を再合成せず、2声のOSTFPから指定範囲だけを読み出します。Nodeの例で16区間と拒否条件8件を確認しました。"
+    ],
+    "es": [
+      "Reproducir un tramo guardado",
+      "Lee un tramo de un OSTFP de dos voces sin volver a sintetizar. El ejemplo Node probó 16 selecciones y ocho rechazos."
+    ],
+    "zh": [
+      "回放已保存歌声的片段",
+      "从二声部 OSTFP 中读取指定范围，无需重新合成。Node 示例检查了 16 个区段和 8 种拒绝情况。"
+    ]
+  },
+  "hybrid": {
+    "area": "voice-host",
+    "level": "experimental",
+    "target": "singing{lang}.md#hybrid",
+    "en": [
+      "Hybrid vocal playback",
+      "Windows C++17 and CPython switch each voice between saved audio and offline synthesis."
+    ],
+    "ja": [
+      "声部別の再合成・保存音声再生",
+      "WindowsのC++17とCPythonで声部ごとに保存音声とオフライン合成を切り替えます。"
+    ],
+    "es": [
+      "Reproducción vocal híbrida",
+      "C++17 y CPython en Windows alternan audio guardado y síntesis sin conexión por voz."
+    ],
+    "zh": [
+      "混合歌声回放",
+      "Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。"
+    ]
+  },
   "refresh-host": {
-    "area": "voice",
+    "area": "voice-host",
     "level": "example",
     "target": "singing{lang}.md#refresh-host",
     "en": [
@@ -1890,7 +2121,7 @@
     ]
   },
   "stem-session": {
-    "area": "voice",
+    "area": "voice-host",
     "level": "example",
     "target": "singing{lang}.md#stem-session",
     "en": [
@@ -1910,50 +2141,8 @@
       "Windows x64 · singing-stem-edit/1。Node 向 C# 传输增量，两个声部均与完整合成一致。Python 到 Node 仍传输全部 PCM。仅限离线。"
     ]
   },
-  "singing-host-verification": {
-    "area": "voice",
-    "level": "unverified",
-    "target": "singing{lang}.md#singing",
-    "en": [
-      "Vocal synthesis verification limits",
-      "Two synthetic fonts and manually supplied IPA do not establish automatic pronunciation, real-time performance, DAW compatibility or listening quality."
-    ],
-    "ja": [
-      "歌声合成の未検証範囲",
-      "合成用フォント2種と手入力IPAの例です。自動発音、実時間動作、実DAW連携、聴感品質は未検証です。"
-    ],
-    "es": [
-      "Límites de verificación vocal",
-      "Dos fuentes sintéticas y AFI manual. Sin verificación de pronunciación automática, tiempo real, DAW o calidad auditiva."
-    ],
-    "zh": [
-      "歌声合成验证范围",
-      "两种合成声库与手动 IPA 示例未验证自动发音、实时性能、实际 DAW 或听感。"
-    ]
-  },
-  "hybrid": {
-    "area": "voice",
-    "level": "experimental",
-    "target": "singing{lang}.md#hybrid",
-    "en": [
-      "Hybrid vocal playback",
-      "Windows C++17 and CPython switch each voice between saved audio and offline synthesis."
-    ],
-    "ja": [
-      "声部別の再合成・保存音声再生",
-      "WindowsのC++17とCPythonで声部ごとに保存音声とオフライン合成を切り替えます。"
-    ],
-    "es": [
-      "Reproducción vocal híbrida",
-      "C++17 y CPython en Windows alternan audio guardado y síntesis sin conexión por voz."
-    ],
-    "zh": [
-      "混合歌声回放",
-      "Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。"
-    ]
-  },
   "vocals": {
-    "area": "voice",
+    "area": "voice-host",
     "level": "example",
     "target": "../../examples/sdk/offline-singing/native-stems.md",
     "en": [
@@ -1971,6 +2160,27 @@
     "zh": [
       "歌声分轨交换",
       "Windows 上 Node 与 C# 交换两个合成声部，仅验证离线音频块。"
+    ]
+  },
+  "singing-host-verification": {
+    "area": "voice-host",
+    "level": "unverified",
+    "target": "singing{lang}.md#singing",
+    "en": [
+      "DAW, plug-in and real-time playback",
+      "The reference hosts checked offline audio blocks. Playback deadlines and integration in a production DAW or plug-in remain unverified."
+    ],
+    "ja": [
+      "実DAW・プラグイン・実時間再生",
+      "参照ホストではオフラインの音声ブロックを照合しました。実DAWやプラグインへの組み込み、再生中の処理期限を守れるかは未検証です。"
+    ],
+    "es": [
+      "DAW, complementos y tiempo real",
+      "Los anfitriones de referencia compararon bloques sin conexión. Faltan pruebas en DAW y complementos reales y de plazos de reproducción."
+    ],
+    "zh": [
+      "实际 DAW、插件和实时播放",
+      "参考宿主已核对离线音频块。尚未验证实际 DAW 和插件集成以及实时播放时限。"
     ]
   },
   "exchange-svp": {
@@ -2055,27 +2265,6 @@
     "zh": [
       "歌声工程双向转换 · USTX",
       "LibreSVIP 2.9.3。保存前核对三轨 24 音的音高、起止时间及歌词。"
-    ]
-  },
-  "vocal-midi": {
-    "area": "voice",
-    "level": "example",
-    "target": "singing{lang}.md#midi",
-    "en": [
-      "Vocal MIDI exchange",
-      "Python SMF 1 example for monophonic parts. Phonetics and timbre are excluded."
-    ],
-    "ja": [
-      "歌声MIDI連携",
-      "単音声部を扱うPythonのSMF 1例です。発音記号と声質は対象外です。"
-    ],
-    "es": [
-      "Intercambio MIDI vocal",
-      "Ejemplo Python SMF 1 para voces monofónicas. No incluye fonética ni timbre."
-    ],
-    "zh": [
-      "歌声 MIDI 交换",
-      "单音声部的 Python SMF 1 示例，不含音标及音色。"
     ]
   },
   "midi-device": {

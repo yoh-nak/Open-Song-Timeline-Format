@@ -15,18 +15,18 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **30** · △ Experimental **31** · E Reference example **52**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **29** · △ Experimental **35** · E Reference example **56**
 
 **Plans and gaps**  ◇ Planned **4** · × Unsupported **1** ([Instrument stems](#scope-stems))
 
-**Evidence and guarantees**  ? Unverified **15** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Complete song from a text prompt](#scope-gen-full-song) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Vocal synthesis verification limits](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Extract lyrics from singing](#scope-singing-transcription) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
+**Evidence and guarantees**  ? Unverified **17** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Complete song from a text prompt](#scope-gen-full-song) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Automatic pronunciation from lyrics](#scope-singing-auto-pronunciation) / [Lyric clarity and naturalness](#scope-singing-quality) / [DAW, plug-in and real-time playback](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Extract lyrics from singing](#scope-singing-transcription) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
 **Responsibility and scope**  H Host responsibility **5** · — Out of scope **2** ([PCM audit · perceived quality](#scope-pcm-quality) / [AAX adapter](#scope-aax))
 
 <a id="integration"></a>
 ## Integration readiness
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio analysis, speech and lyrics](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing, pronunciation and casting](#area-voice) · [Vocal expression and listening tests](#area-voice-expression) · [Singing hosts, playback and resynthesis](#area-voice-host) · [Audio analysis, speech and lyrics](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 - **DAW · ● Wired (6)**　[Score and project I/O](#scope-score-io) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [VST3 host](#scope-hosts)
 - **DAW · D Dev build (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · import](#scope-musicxml) · [Offline serial DSP](#scope-serial)
@@ -88,7 +88,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 
 Follow each feature link for evidence. The rating covers only the stated interface and environment. Machine-assisted text.
 
-[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing](#area-voice) · [Audio analysis, speech and lyrics](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
+[File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing, pronunciation and casting](#area-voice) · [Vocal expression and listening tests](#area-voice-expression) · [Singing hosts, playback and resynthesis](#area-voice-host) · [Audio analysis, speech and lyrics](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 <a id="legend"></a>
 ### Symbol key
@@ -357,9 +357,13 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 | [Audio Comp selection for one Visit](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | A | ? | — | ? | Python, TypeScript and JavaScript choose an existing Comp, silence or the saved default for one finite Visit. Check bindings for the chosen output. |
 
 <a id="area-voice"></a>
-## Singing
+## Singing, pronunciation and casting
 
-[Symbol key](#legend) · **Status**　**P** Preview · **△** Experimental · **E** Reference example · **?** Unverified
+The Windows examples synthesize offline from notes and explicit phonemes. The host chooses a singer and engine per voice. The two-voice tests cover short passages. Matching samples establish repeatability, not vocal quality.
+
+[Vocal expression and listening tests](#area-voice-expression) · [Singing hosts, playback and resynthesis](#area-voice-host)
+
+[Symbol key](#legend) · **Status**　**E** Reference example · **?** Unverified
 
 **DAW / PLG / EXT**　**E** Example only · **F** File only · **?** Unknown · **—** Not applicable
 
@@ -367,17 +371,50 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [IPA to WAV preview](singing.md#ipa)<a id="scope-singing"></a> | **P** | E | ? | — | ? | WAV preview using a limited IPA inventory, constant tempo and up to 60 seconds. |
+| [IPA to WAV preview](singing.md#ipa)<a id="scope-singing"></a> | **E** | E | ? | — | ? | The Python example checks note timing and pronunciation with a limited IPA set at constant tempo. Its 60-second limit applies to this example. |
+| [Two-part Japanese phrase](../../examples/sdk/offline-singing/blue-morning.md)<a id="scope-singing-phrase"></a> | **E** | E | ? | — | ? | A hand-annotated example uses 15 notes per voice and two rests. With the singers swapped, resumed synthesis still matched the full PCM output. |
+| [Manual IPA in five languages](../../examples/sdk/offline-singing/voice-binding.md)<a id="scope-singing-ipa-languages"></a> | **E** | E | ? | — | ? | Short Japanese, English, Spanish, Chinese and French examples use explicit IPA. Unsupported symbols are reported by voice and event. |
+| [Automatic pronunciation from lyrics](../../examples/sdk/offline-singing/README.md)<a id="scope-singing-auto-pronunciation"></a> | **?** | ? | ? | — | ? | The reference host keeps spelling and pronunciation separate. No verified path infers the required phonemes from lyrics alone. |
+| [Singer and voice font per part](singing.md#voice-binding)<a id="scope-voice-binding"></a> | **E** | E | ? | — | ? | Node and CPython tested two ipa-formants/1 fonts. Changing the lower singer altered only that voice. General voice bank loading is unverified. |
+| [Vocal MIDI exchange](singing.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | Exchange monophonic vocal parts with tempo and meter changes via SMF 1. Restore two clips with a matching export report. Pronunciation and timbre stay outside MIDI. |
+
+<a id="area-voice-expression"></a>
+## Vocal expression and listening tests
+
+[Symbol key](#legend) · **Status**　**△** Experimental · **?** Unverified
+
+**DAW / PLG / EXT**　**E** Example only · **?** Unknown · **—** Not applicable
+
+**Tools**　**?** No confirmed route
+
+| Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [Pitch transitions between notes](../../examples/sdk/offline-singing/morning-pitch.md)<a id="scope-singing-pitch"></a> | **△** | E | ? | — | ? | In the two-voice example, pitch changes across 15 ms on either side decreased at all 34 boundaries. This is an acoustic measurement. |
+| [Vibrato over a sustained vowel](../../examples/sdk/offline-singing/nucleus-vibrato.md)<a id="scope-singing-vibrato"></a> | **△** | E | ? | — | ? | The CLI increases vibrato depth over the vowel. Tested on 12 excerpts. Notes with an explicit pitch curve are excluded from this mode. |
+| [Endings before a rest](../../examples/sdk/offline-singing/blue-morning.md)<a id="scope-singing-release"></a> | **△** | E | ? | — | ? | For a vowel of at least 300 ms followed by a gap of at least 120 ms, fade the final quarter for up to 120 ms. The test checks the rest and next entrance. |
+| [Overlapping sibilants in a duet](../../examples/sdk/offline-singing/local-deess.md)<a id="scope-singing-deess"></a> | **△** | E | ? | — | ? | Measure overlapping s sounds in the synthetic mix. Four casts and 48 spectral windows were checked. This example addresses the duet only. |
+| [Lyric clarity and naturalness](../../examples/sdk/offline-singing/blind-phrase.md)<a id="scope-singing-quality"></a> | **?** | ? | ? | — | ? | A blind comparison kit asks listeners to transcribe lyrics and rate naturalness. No completed listening scores were confirmed. |
+
+<a id="area-voice-host"></a>
+## Singing hosts, playback and resynthesis
+
+[Symbol key](#legend) · **Status**　**△** Experimental · **E** Reference example · **?** Unverified
+
+**DAW / PLG / EXT**　**E** Example only · **?** Unknown · **—** Not applicable
+
+**Tools**　**?** No confirmed route
+
+| Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
+|---|:---:|:---:|:---:|:---:|:---:|---|
 | [Internal Python singing engine](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Internal offline PCM implementation on Windows. No public Python API. |
-| [External singing engines](singing.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | The host chooses singers and an offline engine per voice. CPython runs the example synthesis. The host can also play verified stored audio. |
-| [Voice casting and external voice fonts](singing.md#voice-binding)<a id="scope-voice-binding"></a> | **E** | E | ? | — | ? | Windows x64 · Node + CPython, ipa-formants/1. Two fonts, manual IPA in five languages. Changing the lower voice affected only its PCM. Unsupported phonemes are reported. |
+| [Offline engine connection](singing.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | The host selects a process for each voice and exchanges JSON. The reference path returns mono 48 kHz PCM16 per voice. It has no native plug-in ABI. |
 | [Vocal playback from OSTFP](singing.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · Two voices. Stored playback uses Node and the built TypeScript SDK without Python or fonts. C# samples matched across all three modes. Identity mismatches rejected. |
+| [Play a range of saved vocals](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | Read a selected range from a two-voice OSTFP without resynthesis. The Node example checked 16 selections and eight refusals. |
+| [Hybrid vocal playback](singing.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | Windows C++17 and CPython switch each voice between saved audio and offline synthesis. |
 | [Selective vocal resynthesis](singing.md#refresh-host)<a id="scope-refresh-host"></a> | **E** | E | ? | — | ? | Windows x64 · Node, CPython and C#. Two voices. Reopening unchanged input took zero render calls, a lower note edit one, shared lyrics two. A tempo change required a full render. |
 | [Incremental stem delivery](singing.md#stem-session)<a id="scope-stem-session"></a> | **E** | E | ? | — | ? | Windows x64 · singing-stem-edit/1. Node to C# patches reproduced both complete stems exactly. Python to Node still transfers full PCM. Offline only. |
-| [Vocal synthesis verification limits](singing.md#singing)<a id="scope-singing-host-verification"></a> | **?** | ? | ? | ? | ? | Two synthetic fonts and manually supplied IPA do not establish automatic pronunciation, real-time performance, DAW compatibility or listening quality. |
-| [Hybrid vocal playback](singing.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | Windows C++17 and CPython switch each voice between saved audio and offline synthesis. |
 | [Vocal stem exchange](../../examples/sdk/offline-singing/native-stems.md)<a id="scope-vocals"></a> | **E** | E | ? | — | ? | Node and C# exchange two synthesized voices on Windows. Offline block checks only. |
-| [Vocal MIDI exchange](singing.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | Python SMF 1 example for monophonic parts. Phonetics and timbre are excluded. |
+| [DAW, plug-in and real-time playback](singing.md#singing)<a id="scope-singing-host-verification"></a> | **?** | ? | ? | ? | ? | The reference hosts checked offline audio blocks. Playback deadlines and integration in a production DAW or plug-in remain unverified. |
 
 <a id="area-analysis"></a>
 ## Audio analysis, speech and lyrics

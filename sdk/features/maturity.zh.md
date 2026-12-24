@@ -15,18 +15,18 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **30** · △ 实验阶段 **31** · E 参考示例 **52**
+**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **29** · △ 实验阶段 **35** · E 参考示例 **56**
 
 **规划与缺口**  ◇ 规划中 **4** · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
-**验证与保证限制**  ? 未验证 **15** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [按文字生成整首成品音频](#scope-gen-full-song) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌声合成验证范围](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [自动降噪与音频输出](#scope-noise-reduction) / [从歌声自动提取歌词](#scope-singing-transcription) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
+**验证与保证限制**  ? 未验证 **17** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [按文字生成整首成品音频](#scope-gen-full-song) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌词自动注音](#scope-singing-auto-pronunciation) / [歌词清晰度与自然度](#scope-singing-quality) / [实际 DAW、插件和实时播放](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [自动降噪与音频输出](#scope-noise-reduction) / [从歌声自动提取歌词](#scope-singing-transcription) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
 **职责与范围**  H 宿主负责 **5** · — 范围之外 **2** ([PCM 审核与听感](#scope-pcm-quality) / [AAX 适配器](#scope-aax))
 
 <a id="integration"></a>
 ## 各目标集成情况
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、语音与歌词](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成、发音与配唱](#area-voice) · [演唱表现与听感评估](#area-voice-expression) · [歌声宿主集成、回放与重新合成](#area-voice-host) · [音频分析、语音与歌词](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 - **DAW · ● 已接入 (6)**　[乐曲与工程读写](#scope-score-io) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [VST3 宿主](#scope-hosts)
 - **DAW · D 开发版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [离线串联 DSP](#scope-serial)
@@ -88,7 +88,7 @@
 
 点击功能名称查看依据。评级仅适用于所列接口和环境。 本文使用机器辅助编写。
 
-[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成](#area-voice) · [音频分析、语音与歌词](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+[文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成、发音与配唱](#area-voice) · [演唱表现与听感评估](#area-voice-expression) · [歌声宿主集成、回放与重新合成](#area-voice-host) · [音频分析、语音与歌词](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 <a id="legend"></a>
 ### 符号说明
@@ -357,9 +357,13 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [单个演奏段的音频 Comp 选择](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | A | ? | — | ? | Python、TypeScript 和 JavaScript 可为单个有限演奏段选择现有 Comp、静音或保存的默认选择，并核对素材绑定。 |
 
 <a id="area-voice"></a>
-## 歌声合成
+## 歌声合成、发音与配唱
 
-[符号说明](#legend) · **状&#8288;态**　**P** 预览版 · **△** 实验阶段 · **E** 参考示例 · **?** 未验证
+Windows 参考示例按指定音符和音素离线合成，宿主为各声部选择歌手与引擎。已用二声部短句验证音频可复现，尚未评价歌声自然度与歌词清晰度。
+
+[演唱表现与听感评估](#area-voice-expression) · [歌声宿主集成、回放与重新合成](#area-voice-host)
+
+[符号说明](#legend) · **状&#8288;态**　**E** 参考示例 · **?** 未验证
 
 **DAW / PLG / EXT**　**E** 仅示例 · **F** 文件交换 · **?** 未确认 · **—** 不适用
 
@@ -367,17 +371,50 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [IPA 歌声 WAV 试听](singing.zh.md#ipa)<a id="scope-singing"></a> | **P** | E | ? | — | ? | 使用部分 IPA 音素及固定速度生成最长 60 秒的 WAV。 |
+| [IPA 转 WAV 试听](singing.zh.md#ipa)<a id="scope-singing"></a> | **E** | E | ? | — | ? | Python 示例用于检查音符与发音位置。限定 IPA 音素、固定速度，最长 60 秒。时长限制仅适用于该示例。 |
+| [日语二声部短句](../../examples/sdk/offline-singing/blue-morning.md)<a id="scope-singing-phrase"></a> | **E** | E | ? | — | ? | 手工标注发音，每声部 15 个音，包含两处休止。互换歌手后，续合成的 PCM 仍与完整合成一致。 |
+| [五种语言的手工 IPA](../../examples/sdk/offline-singing/voice-binding.md)<a id="scope-singing-ipa-languages"></a> | **E** | E | ? | — | ? | 日语、英语、西班牙语、汉语和法语短例均手工指定 IPA。按声部和事件报告不支持的符号。 |
+| [歌词自动注音](../../examples/sdk/offline-singing/README.md)<a id="scope-singing-auto-pronunciation"></a> | **?** | ? | ? | — | ? | 参考宿主分别保留歌词文本与发音。尚未验证仅凭歌词自动生成演唱音素的路径。 |
+| [各声部歌手与声源指定](singing.zh.md#voice-binding)<a id="scope-voice-binding"></a> | **E** | E | ? | — | ? | Node 和 CPython 测试了两种 ipa-formants/1 声源。更换低声部歌手只改变该声部 PCM。未验证商用音源库。 |
+| [歌声 MIDI 交换](singing.zh.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | 通过 SMF 1 交换单音歌声声部和速度、拍号变化。匹配导出报告可恢复两个片段，不保留音标和音色。 |
+
+<a id="area-voice-expression"></a>
+## 演唱表现与听感评估
+
+[符号说明](#legend) · **状&#8288;态**　**△** 实验阶段 · **?** 未验证
+
+**DAW / PLG / EXT**　**E** 仅示例 · **?** 未确认 · **—** 不适用
+
+**Tools**　**?** 路径未确认
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
+| [音符间的音高过渡](../../examples/sdk/offline-singing/morning-pitch.md)<a id="scope-singing-pitch"></a> | **△** | E | ? | — | ? | 在二声部测试中，34 处音符边界前后 15 毫秒内的音高变化幅度均减小。这是声学测量结果。 |
+| [按元音时长控制颤音](../../examples/sdk/offline-singing/nucleus-vibrato.md)<a id="scope-singing-vibrato"></a> | **△** | E | ? | — | ? | 命令行原型根据元音时长逐渐增加颤音深度。已检查 12 个片段。此模式不处理已指定音高曲线的音符。 |
+| [休止前的元音衰减](../../examples/sdk/offline-singing/blue-morning.md)<a id="scope-singing-release"></a> | **△** | E | ? | — | ? | 当元音至少持续 300 毫秒且后续间隔至少 120 毫秒时，末尾四分之一渐弱，最长 120 毫秒。已检查休止与下一次起音。 |
+| [二声部重叠齿音抑制](../../examples/sdk/offline-singing/local-deess.md)<a id="scope-singing-deess"></a> | **△** | E | ? | — | ? | 只调节合成二声部中重叠的齿音。已检查四组配唱和 48 个频谱窗口，重叠区间外的 PCM 不变。 |
+| [歌词清晰度与自然度](../../examples/sdk/offline-singing/blind-phrase.md)<a id="scope-singing-quality"></a> | **?** | ? | ? | — | ? | 已有盲听转写歌词及自然度五级评分材料。尚未确认听众评分。PCM 一致性不能说明歌声自然。 |
+
+<a id="area-voice-host"></a>
+## 歌声宿主集成、回放与重新合成
+
+[符号说明](#legend) · **状&#8288;态**　**△** 实验阶段 · **E** 参考示例 · **?** 未验证
+
+**DAW / PLG / EXT**　**E** 仅示例 · **?** 未确认 · **—** 不适用
+
+**Tools**　**?** 路径未确认
+
+| 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
+|---|:---:|:---:|:---:|:---:|:---:|---|
 | [Python 内部歌声引擎](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Windows 离线 PCM 内部实现，无公开 Python 接口。 |
-| [外部歌声引擎](singing.zh.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | 宿主按声部指定歌手和音源。参考示例使用 CPython 离线合成，也可回放已验证的存储音频。 |
-| [歌手与声库分配](singing.zh.md#voice-binding)<a id="scope-voice-binding"></a> | **E** | E | ? | — | ? | Windows x64 · Node 与 CPython。ipa-formants/1 验证两种合成声库及手工标注的五种语言 IPA。更换低声部仅改变该声部 PCM，按声部和事件报告不支持的音素。 |
+| [离线歌声引擎连接](singing.zh.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | 宿主按声部选择引擎进程并通过 JSON 请求合成。示例每声部返回 48 kHz 单声道 PCM16，未提供原生插件 ABI。 |
 | [OSTFP 歌声回放与重新合成](singing.zh.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · 双声部 ipa-voice-transfer/1。Node 和已构建的 TypeScript SDK 可在没有 Python 或声库时回放。三条路径的 C# 样本一致。包或配唱身份不符时停止。 |
+| [回放已保存歌声的片段](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | 从二声部 OSTFP 中读取指定范围，无需重新合成。Node 示例检查了 16 个区段和 8 种拒绝情况。 |
+| [混合歌声回放](singing.zh.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。 |
 | [编辑后局部重合成](singing.zh.md#refresh-host)<a id="scope-refresh-host"></a> | **E** | E | ? | — | ? | Windows x64 · Node、CPython 与 C# 双声部示例。未修改时调用零次，修改低声部音符一次，修改共同歌词两次。改变速度需全部重算。 |
 | [声部分轨增量传输](singing.zh.md#stem-session)<a id="scope-stem-session"></a> | **E** | E | ? | — | ? | Windows x64 · singing-stem-edit/1。Node 向 C# 传输增量，两个声部均与完整合成一致。Python 到 Node 仍传输全部 PCM。仅限离线。 |
-| [歌声合成验证范围](singing.zh.md#singing)<a id="scope-singing-host-verification"></a> | **?** | ? | ? | ? | ? | 两种合成声库与手动 IPA 示例未验证自动发音、实时性能、实际 DAW 或听感。 |
-| [混合歌声回放](singing.zh.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。 |
 | [歌声分轨交换](../../examples/sdk/offline-singing/native-stems.md)<a id="scope-vocals"></a> | **E** | E | ? | — | ? | Windows 上 Node 与 C# 交换两个合成声部，仅验证离线音频块。 |
-| [歌声 MIDI 交换](singing.zh.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | 单音声部的 Python SMF 1 示例，不含音标及音色。 |
+| [实际 DAW、插件和实时播放](singing.zh.md#singing)<a id="scope-singing-host-verification"></a> | **?** | ? | ? | ? | ? | 参考宿主已核对离线音频块。尚未验证实际 DAW 和插件集成以及实时播放时限。 |
 
 <a id="area-analysis"></a>
 ## 音频分析、语音与歌词

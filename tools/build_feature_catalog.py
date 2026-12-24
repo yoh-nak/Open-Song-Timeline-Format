@@ -150,6 +150,8 @@ def render(records, lang):
         elif topic == "hosts":
             page += [TOOLS_GUIDE["tools"][1][i], "", tools_links(i, filename(MATURITY_PAGE)), ""]
         elif topic == "singing":
+            page += [" · ".join(f"[{AREAS[k][i]}]({filename(MATURITY_PAGE)}#area-{k})"
+                                 for k in ("voice", "voice-expression", "voice-host")), ""]
             page += [label(
                 "The score supplies notes and pronunciation. The host chooses the singer, voice font and engine per voice. The examples below cover offline rendering and stored playback.",
                 "スコアに音符と発音を記録し、ホスト側で声部ごとに歌手・声フォント・音源を選びます。以下はオフライン合成と保存音声再生の参照例です。",
@@ -188,7 +190,9 @@ AREAS = {
     "transport": ("Playback, tempo and meter", "再生制御・テンポ・拍子", "Transporte, tempo y compás", "播放控制、速度与拍号"),
     "sound": ("Instruments and DSP", "音源・DSP", "Instrumentos y DSP", "音源与 DSP"),
     "pitch": ("Pitch and audio editing", "音程・音声編集", "Tono y edición de audio", "音高与音频编辑"),
-    "voice": ("Singing", "歌声合成", "Síntesis vocal", "歌声合成"),
+    "voice": ("Singing, pronunciation and casting", "歌声合成・発音と配役", "Síntesis vocal, pronunciación y reparto", "歌声合成、发音与配唱"),
+    "voice-expression": ("Vocal expression and listening tests", "歌い方の調整と聴感評価", "Expresión vocal y pruebas de escucha", "演唱表现与听感评估"),
+    "voice-host": ("Singing hosts, playback and resynthesis", "歌声のホスト連携・再生・再合成", "Integración vocal, reproducción y resíntesis", "歌声宿主集成、回放与重新合成"),
     "analysis": ("Audio analysis, speech and lyrics", "音声解析・発音位置・音高・テンポ・文字起こし", "Análisis de audio, voz y letras", "音频分析、语音与歌词"),
     "noise": ("Noise checks and reduction", "ノイズの点検と低減", "Detección y reducción de ruido", "噪声排查与降噪"),
     "separation": ("Source separation and WAV export", "音源分離とWAV書き出し", "Separación de fuentes y exportación WAV", "音源分离与 WAV 导出"),
@@ -679,6 +683,12 @@ def maturity_section(lang, home, ref, note):
                        "[SDKの試験条件](../python/tests/test_music_generation.py) · [4小節の編曲例](#scope-gen-four) · [文章からの楽曲生成](#scope-gen-full-song)",
                        "[Pruebas del SDK](../python/tests/test_music_generation.py) · [Cuatro compases](#scope-gen-four) · [Canción a partir de texto](#scope-gen-full-song)",
                        "[SDK 测试](../python/tests/test_music_generation.py) · [四小节编曲](#scope-gen-four) · [文字生成整曲](#scope-gen-full-song)")[i], ""]
+        if key == "voice":
+            lines += [("The Windows examples synthesize offline from notes and explicit phonemes. The host chooses a singer and engine per voice. The two-voice tests cover short passages. Matching samples establish repeatability, not vocal quality.",
+                       "Windowsの参照例では、音符と発音を指定し、ホストが声部ごとに歌手と音源を選んでオフライン合成します。2声の短いフレーズで音声の再現性を確認しました。歌声の自然さや歌詞の明瞭さは未評価です。",
+                       "Los ejemplos de Windows sintetizan sin conexión a partir de notas y fonemas explícitos. El anfitrión elige cantante y motor por voz. Se comprobó la reproducción exacta de fragmentos a dos voces. Falta evaluar la naturalidad.",
+                       "Windows 参考示例按指定音符和音素离线合成，宿主为各声部选择歌手与引擎。已用二声部短句验证音频可复现，尚未评价歌声自然度与歌词清晰度。")[i], "",
+                      " · ".join(f"[{AREAS[k][i]}](#area-{k})" for k in ("voice-expression", "voice-host")), ""]
         if key == "analysis":
             lines += [("For cut markers, tuning and grid suggestions, start with the offline measurements below. For processed audio, see the next two tables.",
                        "録音を切る位置や音程、グリッドの目安を得るには下のオフライン解析を使います。音声を加工したい場合は次の2表を参照してください。",

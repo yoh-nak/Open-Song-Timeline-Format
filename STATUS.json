@@ -1870,6 +1870,13 @@
     "checks": "Four localized catalog editions, generator tests, link and table checks. No new DAW, plug-in or hardware execution.",
     "next": "Update the matching destination with a linked trace when a host or physical device is tested."
   },
+  "sdkSingingMaturityReview": {
+    "branch": "develop",
+    "verifiedSource": "c4fecc615d8aacf7018224d43089e9c9288970d5",
+    "scope": "sdk/features/maturity.json separates pronunciation and casting, expression and listening, offline hosts and resynthesis. Reviewed examples/sdk/offline-singing/FEATURES.tsv, offline-singing/0.2, singing-host/1, ipa-formants/1, ipa-voice-transfer/1 and singing-smf/0.11. Reference examples are not public SDK exports.",
+    "checks": "12 catalog tests, 48 pages in four languages and local links passed. Syntax checked five Python and four Node checks. Existing audio evidence only. No new synthesis, listening or DAW tests.",
+    "next": "Record listener scores for intelligibility and naturalness separately from PCM identity and test real host playback before changing those ratings."
+  },
   "sdkMaturityReview": {
     "branch": "develop",
     "verifiedSource": "6ab0671138fc2498f72d15e1bbb7387d31c24478",

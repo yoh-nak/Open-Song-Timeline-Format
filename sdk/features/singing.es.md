@@ -10,6 +10,8 @@
 
 Texto con asistencia automática.
 
+[Síntesis vocal, pronunciación y reparto](maturity.es.md#area-voice) · [Expresión vocal y pruebas de escucha](maturity.es.md#area-voice-expression) · [Integración vocal, reproducción y resíntesis](maturity.es.md#area-voice-host)
+
 La partitura aporta notas y pronunciación. El anfitrión elige cantante, fuente y motor por voz. Los ejemplos cubren síntesis sin conexión y audio guardado.
 [SVP / VSQX / VPR / USTX](conversion.es.md)
 

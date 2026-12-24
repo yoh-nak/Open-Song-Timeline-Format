@@ -10,6 +10,8 @@
 
 本文使用机器辅助编写。
 
+[歌声合成、发音与配唱](maturity.zh.md#area-voice) · [演唱表现与听感评估](maturity.zh.md#area-voice-expression) · [歌声宿主集成、回放与重新合成](maturity.zh.md#area-voice-host)
+
 乐谱记录音符与发音，宿主按声部选择歌手、声库和引擎。以下为离线合成及已存音频回放示例。
 [SVP / VSQX / VPR / USTX](conversion.zh.md)
 
