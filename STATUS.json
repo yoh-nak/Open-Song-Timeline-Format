@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterOutputGuard": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "8d0821e022854cc20d2e7c22cf093153bfa80750",
+    "source": "examples/sdk/effects-host/peak_insert.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#guard",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed including offline 44.1/48 kHz. Direct-call audit 47 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 11250 output cap writes, 5625 bypass changes, 1440000 exact frames, max 256.3 us, no overruns. Catalog 12 passed.",
+    "limits": "Optional C99 example, instantaneous sample peaks only. No DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-guard.csv"
+  },
   "onsetNoisePhase": {
     "branch": "develop",
     "verifiedSource": "2ce35df6c58ccba82d38b2a2882ded7823567601",
