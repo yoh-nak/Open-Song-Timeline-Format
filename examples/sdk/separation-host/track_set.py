@@ -4,12 +4,13 @@ import argparse
 from collections import deque
 from dataclasses import dataclass, replace
 import json
+import math
 import os
 from pathlib import Path
 import tempfile
 import wave
 
-from track_import import require, samples, unique
+from track_import import reconstruction_limit, require, samples, unique
 from track_session import checksum, open_session, save_session
 from wav_host import uninterrupted
 
@@ -65,6 +66,25 @@ class Block:
     offset: int  # frames relative to the requested window
     channels: int
     pcm: list  # interleaved, shared gain undone
+
+
+@dataclass(frozen=True)
+class ChannelError:
+    peak: float
+    peak_frame: int
+    rms: float
+    over_limit: int
+
+
+@dataclass(frozen=True)
+class Reconstruction:
+    clip_id: str
+    start: int
+    source_start: int
+    frames: int
+    rate: int
+    limit: float
+    channels: tuple[ChannelError, ...]
 
 
 class TrackSet:
@@ -190,6 +210,49 @@ class TrackSet:
             reader.setpos(lo - item.start)
             pcm = [x / 32768 for x in samples(reader, hi - lo)]
         return Block(clip_id, "source", lo - start, item.channels, pcm)
+
+    def measure_reconstruction(self, clip_id, start, frames, *, block=65536,
+                               checkpoint=uninterrupted):
+        """Measure the unedited pair over the intersection with one placed clip."""
+        check_range(start, frames)
+        require(type(block) is int and 1 <= block <= 65536, "Invalid measurement block")
+        require(isinstance(clip_id, str) and clip_id in self._pairs, "Unknown clip")
+        item, pair = self._pairs[clip_id]
+        lo = max(start, item.start)
+        hi = min(start + frames, item.start + item.frames)
+        require(lo < hi, "No source frames in window")
+        first, second = pair.tracks
+        scale = first.scale
+        limit = reconstruction_limit(scale)
+        revision = self.revision
+        channels = item.channels
+        peaks = [0.0] * channels
+        positions = [lo] * channels
+        excess = [0] * channels
+        norms = [0.0] * channels
+        for pos in range(lo, hi, block):
+            checkpoint()
+            require(self.revision == revision, "Timeline changed during measurement")
+            count = min(block, hi - pos)
+            dry = self._source_block(clip_id, pos, count).pcm
+            origin = item.source_origin + (pos - item.start)
+            a = first._read_pcm16(origin, count)
+            b = second._read_pcm16(origin, count)
+            for ch in range(channels):
+                errors = [abs(dry[i] - (a[i] + b[i]) / scale)
+                          for i in range(ch, len(dry), channels)]
+                peak = max(errors)
+                if peak > peaks[ch]:
+                    peaks[ch] = peak
+                    positions[ch] = pos + errors.index(peak)
+                excess[ch] += sum(e > limit for e in errors)
+                norms[ch] = math.hypot(norms[ch], *errors)
+        checkpoint()
+        require(self.revision == revision, "Timeline changed during measurement")
+        stats = tuple(ChannelError(peaks[i], positions[i], norms[i] / math.sqrt(hi-lo),
+                                   excess[i]) for i in range(channels))
+        return Reconstruction(clip_id, lo, item.source_origin + (lo-item.start),
+                              hi-lo, self.rate, limit, stats)
 
     def read(self, start, frames, *, only=None):
         """Read all intersections, or just one (clip ID, role), without padding."""

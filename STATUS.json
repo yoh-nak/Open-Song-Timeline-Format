@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterQueue": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "5cec00be7d277eeb26f16e921ba41363915a7079",
+    "source": "examples/sdk/effects-host/peak_queue.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#queue",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed including offline 44.1/48 kHz and one million ordered transfers. Direct-call audit 66 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 5625 queued recalls, 1440000 exact frames, max 461.3 us, no overruns. Catalog 12 passed.",
+    "limits": "Optional C11 example. One producer, one consumer, 64 pending records. Scheduled test only, no interactive UI latency, DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-queue.csv"
+  },
   "onsetBoundaryValidation": {
     "branch": "develop",
     "verifiedSource": "2807b5ce2b9628338e9d80a57be33be6cc201d0f",
@@ -2658,7 +2667,8 @@
     "mixPreview": "separation-host/21, examples/sdk/separation-host/mix_queue.py, remix.py and check_preview.py. Windows x64 Python 3.12.14 installed rc.4, synthetic mono HPSS and guided stereo at 48 kHz. Two bounded stereo float32 preview windows matched 70140 saved frames. Verified absolute positions, peak above unity, rejection of stale and resized files, and discard. No device playback.",
     "soloPreview": "separation-host/22, examples/sdk/separation-host/remix.py, mix_queue.py, track_set.py and check_solo.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz mono HPSS and guided stereo. Four isolated roles matched 70140 frames each. Post-gain residual matched a single-role WAV. Mute bypass, alignment and undo verified. Offline PCM only.",
     "sourceComparison": "separation-host/23, examples/sdk/separation-host/remix.py, mix_queue.py, track_set.py and check_compare.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz mono HPSS and stereo pitch-comb. Original and solo matched independent references for 70140 frames per role after move and reopen. Verified mute isolation, retry after source failure and stale job rejection.",
-    "next": "Evaluate reconstruction error per channel in aligned source and unedited separation windows. No real-time, external control or DAW integration verified."
+    "channelReconstruction": "separation-host/24, examples/sdk/separation-host/track_set.py, track_import.py and check_reconstruction.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz PCM16, 70037 frames. HPSS mono peak 3.11414e-5, pitch-comb stereo peaks 3.14047e-5 and 1.95291e-5. No over-limit frames. Verified cancellation and one injected right-channel error.",
+    "next": "Measure per-role leakage and transient changes through the saved-pair host with known isolated references. No real-time, external control or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",

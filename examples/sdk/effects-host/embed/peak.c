@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <peak_insert.h>
 #include <peak_display.h>
+#include <peak_queue.h>
 #include <float.h>
 #include <math.h>
 #include <stdio.h>
@@ -416,7 +417,43 @@ static int live_test(unsigned hz) {
     return 0;
 }
 
+static int queue_test(unsigned hz) {
+    peak_queue *q=NULL;
+    peak_insert *s=NULL;
+    uint8_t data[PEAK_SETTINGS_BYTES],check[PEAK_SETTINGS_BYTES];
+    uint64_t id=99;
+    CHECK(!peak_queue_create(&q) && !peak_create(hz,8,0,0,0,0,1,&s));
+    CHECK(!peak_queue_apply_next(q,s,&id) && !id);
+    CHECK(!peak_set_output_limit(s,.25f) && !peak_save_settings(s,data,sizeof data));
+    CHECK(peak_queue_submit(q,data,sizeof data,0,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_queue_submit(q,data,sizeof data-1,0,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    for (unsigned i=1;i<=PEAK_QUEUE_CAPACITY;++i)
+        CHECK(!peak_queue_submit(q,data,sizeof data,0,i));
+    CHECK(peak_queue_submit(q,data,sizeof data,0,65)==PORTABLE_DSP_C_RESOURCE_LIMIT);
+    data[0]^=1;
+    CHECK(peak_queue_apply_next(q,NULL,&id)==PORTABLE_DSP_C_INVALID_ARGUMENT && !id);
+    for (unsigned i=1;i<=PEAK_QUEUE_CAPACITY;++i)
+        CHECK(!peak_queue_apply_next(q,s,&id) && id==i);
+    CHECK(!peak_queue_submit(q,data,sizeof data,0,65));
+    data[0]^=1;
+    CHECK(!peak_queue_submit(q,data,sizeof data,0,UINT64_MAX));
+    CHECK(!peak_clear_output_limit(s));
+    CHECK(peak_queue_apply_next(q,s,&id)==PORTABLE_DSP_C_INVALID_ARGUMENT && id==65);
+    float lr[]={1,-.5f};
+    CHECK(!peak_process_lr(s,lr,1,2) && lr[0]==1);
+    CHECK(!peak_queue_apply_next(q,s,&id) && id==UINT64_MAX);
+    CHECK(!peak_save_settings(s,check,sizeof check) && !memcmp(check,data,sizeof data));
+    CHECK(!peak_process_lr(s,lr,1,2) && lr[0]==.25f && lr[1]==-.125f);
+    CHECK(!peak_queue_submit(q,data,sizeof data,0,67));
+    peak_queue_reset(q);
+    CHECK(!peak_queue_apply_next(q,s,&id) && !id);
+    peak_queue_destroy(q);
+    peak_destroy(s);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!queue_test(hz));
     CHECK(!live_test(hz));
     CHECK(!settings_test(hz));
     CHECK(!display_test(hz));

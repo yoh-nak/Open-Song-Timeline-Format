@@ -107,26 +107,26 @@
     "en": {
       "name": "separation-host/2",
       "purpose": "Separate in blocks and place, save and reopen multiple track pairs.",
-      "status": "Windows x64 rc.4 Python 3.12.14. 8 kHz WAV tests. At 48 kHz both methods reopened 70,037 frames. Async mix matched 70,116 frames, cancellation verified. Offline, one rate, no DAW or OSTFP. Original and solo windows matched 70,140 frames per role across four roles. Read retry verified. No playback.",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare)"
+      "status": "Windows x64 rc.4 Python 3.12.14. 8 kHz WAV tests. At 48 kHz both methods reopened 70,037 frames. Async mix matched 70,116 frames, cancellation verified. Offline, one rate, no DAW or OSTFP. A/B aligned. Synthetic PCM16 HPSS mono and pitch-comb stereo, 70,037 frames/channel within reconstruction tolerance. No leakage test.",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction)"
     },
     "ja": {
       "name": "separation-host/2",
       "purpose": "長尺音源を分割処理し、複数の分離ペアを配置・保存・復元します。",
-      "status": "Windows x64 rc.4 Python 3.12.14。8 kHz WAV、48 kHz両方式の復元・非同期ミックス70,116フレーム一致・中断を検証。単一レート、オフライン、DAW・OSTFP対象外。原音とソロの比較で4成分それぞれ70,140フレームが期待値と一致。読取失敗後の再試行を確認。実再生は未検証。",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare)"
+      "status": "Windows x64 rc.4 Python 3.12.14。8 kHz WAV、48 kHz両方式の復元・非同期ミックス70,116フレーム一致・中断を検証。単一レート、オフライン、DAW・OSTFP対象外。A/B位置一致。合成PCM16のモノHPSS・ステレオpitch-comb各70,037フレームの再合成誤差は許容内。漏れは別評価。",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction)"
     },
     "es": {
       "name": "separation-host/2",
       "purpose": "Separa por bloques y coloca, guarda y recupera varios pares de pistas.",
-      "status": "Windows x64 rc.4 Python 3.12.14. WAV a 8 kHz. A 48 kHz ambos métodos recuperaron 70 037 fotogramas. Mezcla asíncrona exacta de 70 116 y cancelación. Una frecuencia, sin DAW ni OSTFP. Original y pista coincidieron con sus referencias en 70 140 fotogramas para cada una de cuatro pistas. Reintento verificado. Sin reproducción.",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare)"
+      "status": "Windows x64 rc.4 Python 3.12.14. WAV a 8 kHz. A 48 kHz ambos métodos recuperaron 70 037 fotogramas. Mezcla asíncrona exacta de 70 116 y cancelación. Una frecuencia, sin DAW ni OSTFP. A/B alineado. PCM16 sintético HPSS mono y pitch-comb estéreo, 70 037 cuadros/canal dentro de tolerancia. Sin medir filtraciones.",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction)"
     },
     "zh": {
       "name": "separation-host/2",
       "purpose": "分块处理长录音，放置、保存和恢复多组分离音轨。",
-      "status": "Windows x64 rc.4 Python 3.12.14。8 kHz WAV 验证。48 kHz 两种方法恢复70,037帧，异步混音70,116帧一致，已验证取消。离线单采样率，不含 DAW 或 OSTFP。四个分量的原音与单轨对比各70,140帧均与各自参考值一致。已验证读取重试。未测试播放。",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare)"
+      "status": "Windows x64 rc.4 Python 3.12.14。8 kHz WAV 验证。48 kHz 两种方法恢复70,037帧，异步混音70,116帧一致，已验证取消。离线单采样率，不含 DAW 或 OSTFP。原音与单轨对齐。合成 PCM16 单声道 HPSS 和立体声 pitch-comb 每通道重建70,037帧，无超限。本测试未评估串音。",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction)"
     }
   }
 }

@@ -15,6 +15,7 @@
 | Jobs · ジョブ · Tareas · 任务 | [11 Queue](#queue) · [12 Status](#status) · [13 Cancel preparation](#prepare-cancel) · [14 Clips](#clip-counts) |
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
+| Error · 再合成誤差 · Error · 重建误差 | [24 PCM16](#reconstruction) |
 
 <a id="en"></a>
 ## English
@@ -1391,6 +1392,70 @@ fallo de lectura generan una excepción sin resultados parciales. Solo sin conex
 `pre_fader=True` 可略过两项设置。指定绝对位置或当前 ready 任务的相对位置，
 每次读取 1 至 65,536 个立体声帧。片段外补零。范围或分量无效、任务过期或读取失败时
 抛出异常，不返回单侧结果。仅限离线处理。
+
+<a id="reconstruction"></a>
+## separation-host/24 · Reconstruction / 再合成誤差 / Reconstrucción / 重建误差
+
+[track_set.py](track_set.py) · [track_import.py](track_import.py) · [check_reconstruction.py](check_reconstruction.py)
+
+`TrackSet.measure_reconstruction(clip_id, start, frames, *, block=65536, checkpoint=uninterrupted) -> Reconstruction`
+
+```python
+from pathlib import Path
+from track_set import TrackSet
+
+song = TrackSet.open(Path("song-set"))
+try:
+    clip = song.placements[0]
+    report = song.measure_reconstruction(clip.clip_id, clip.start, clip.frames)
+    print(report.clip_id, report.start, report.source_start, report.frames, report.rate, report.limit)
+    for ch, error in enumerate(report.channels):
+        print(ch, error.peak, error.peak_frame, error.rms, error.over_limit)
+finally:
+    song.close()
+```
+
+`python check_reconstruction.py LIBRARY` · Windows x64 · rc.4 · 48 kHz · 70,037 frames
+
+| PCM16 | peak | RMS | limit | over_limit |
+|---|---:|---:|---:|---:|
+| HPSS mono | 3.11414e-5 | 1.28275e-5 | 3.12764e-5 | 0 |
+| pitch-comb L | 3.14047e-5 | 1.12886e-5 | 3.15509e-5 | 0 |
+| pitch-comb R | 1.95291e-5 | 1.99860e-7 | 3.15509e-5 | 0 |
+
+```text
+e = abs(input_pcm16 / 32768 - (a_pcm16 + b_pcm16) / pcm16_scale)
+limit = 1 / pcm16_scale + 1e-7
+peak = max(e)    rms = sqrt(mean(e²))    over_limit = count(e > limit)
+```
+
+**日本語**　保存した2成分の合計を原音と照合します。音量・ミュートと配置外の無音を除き、
+実測区間のタイムライン開始位置、原音開始位置、長さをフレーム単位で返します。
+各チャンネルの最大絶対誤差、最初の最大位置（タイムライン絶対位置）、実効値、許容値超過数を
+確認できます。合成信号での保存精度の測定で、成分間の漏れは評価しません。
+ブロックは1～65,536フレームです。範囲外のみの指定、無効な引数、処理中の編集は
+ValueError になります。各ブロック前と完了前の checkpoint() で例外を送出すると中止し、途中結果は返しません。
+
+**English**　Check the saved pair against its input before gain and mute. Only the
+overlap counts. Start, source origin of the overlap and length are in frames.
+Each ChannelError gives the absolute peak, its first absolute timeline frame, RMS
+and count above tolerance in source channel order. Synthetic PCM16 results measure
+reconstruction only, not leakage. Use blocks of 1–65,536 frames. Empty overlap,
+invalid ranges or edits during measurement raise ValueError. Raise from checkpoint()
+before any block or at completion to cancel without a partial report.
+
+**Español**　Compare ambas pistas guardadas con el original antes de aplicar ganancia
+y silencio. Se mide solo la intersección, con inicio en la línea de tiempo, inicio
+en el original y duración en fotogramas. Cada canal indica pico absoluto, primera
+posición absoluta del pico, RMS y recuento sobre el límite. La prueba sintética
+no mide filtraciones. Use bloques de 1 a 65 536 fotogramas. Sin intersección, con
+rangos inválidos o cambios durante la medición se lanza ValueError. Una excepción
+en checkpoint() antes de cada bloque o al final cancela sin informe parcial.
+
+**简体中文**　将保存的两路分量相加并与原音比较，忽略增益和静音。仅统计重叠区间，
+以帧返回时间线起点、原音起点和长度。每个通道返回最大绝对误差、首次峰值的时间线绝对帧、
+均方根误差和超限帧数。合成信号测试不衡量串音。每块 1 至 65,536 帧。无重叠、范围无效或
+测量中发生编辑时抛出 ValueError。在每块之前或结束前由 checkpoint() 抛出异常可取消，不返回部分结果。
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求

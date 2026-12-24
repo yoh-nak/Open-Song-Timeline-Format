@@ -9,6 +9,7 @@
 #include "duck_display.h"
 #include "peak_display.h"
 #include "peak_insert.h"
+#include "peak_queue.h"
 #include <atomic>
 #include <thread>
 #include <algorithm>
@@ -80,6 +81,8 @@ struct Fixture {
         CHECK(observed.before_peak==reference.before_peak && observed.after_peak==reference.after_peak);
         CHECK(observed.min_gain==reference.min_gain);
     }
+    peak_queue *requests=nullptr;
+    unsigned applied=0;
     bool live_recall=false;
     uint8_t presets[2][PEAK_SETTINGS_BYTES]{};
     void prepare_recall() {
@@ -340,7 +343,12 @@ struct Fixture {
                 const unsigned frame=pos+at;
                 if (frame%256==0) {
                     const unsigned i=(frame/256)%2;
-                    if (live_recall) {
+                    if (requests) {
+                        uint64_t id=0;
+                        if (peak_queue_apply_next(requests,limiter.get(),&id) || id!=frame/256+1)
+                            return false;
+                        ++applied;
+                    } else if (live_recall) {
                         if (peak_apply_settings(limiter.get(),presets[i],sizeof presets[i],frame ? 128 : 0))
                             return false;
                     } else {
@@ -624,7 +632,38 @@ struct PeakReader : DisplayReader<peak_display,peak_window,peak_display_create,
     }
 };
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps,bool save_caps,bool recall) {
+// Simulated control thread. Only the producer retries on a full queue.
+struct PresetSender {
+    std::unique_ptr<peak_queue,decltype(&peak_queue_destroy)> queue{nullptr,peak_queue_destroy};
+    std::atomic<bool> stop{false};
+    std::thread worker;
+    unsigned total=0;
+    void start(Fixture& f) {
+        peak_queue *q=nullptr;
+        CHECK(!peak_queue_create(&q));
+        queue.reset(q);
+        f.requests=q;
+        total=(f.length-f.ahead-17+255)/256;
+        CHECK(total>PEAK_QUEUE_CAPACITY);
+        for (unsigned i=0;i<PEAK_QUEUE_CAPACITY;++i)
+            CHECK(!peak_queue_submit(q,f.presets[i%2],PEAK_SETTINGS_BYTES,i ? 128 : 0,i+1));
+        worker=std::thread([this,&f,q] {
+            for (unsigned i=PEAK_QUEUE_CAPACITY;i<total && !stop.load();) {
+                const auto rc=peak_queue_submit(q,f.presets[i%2],PEAK_SETTINGS_BYTES,128,i+1);
+                if (!rc) ++i;
+                else if (rc==PORTABLE_DSP_C_RESOURCE_LIMIT)
+                    std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                else return;
+            }
+        });
+    }
+    ~PresetSender() {
+        stop.store(true);
+        if (worker.joinable()) worker.join();
+    }
+};
+
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps,bool save_caps,bool recall,bool queued) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -667,6 +706,8 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output,ahead,alternate,protect,smooth,automate_tail,measure);
     f.batch=batch;
     if (recall) f.prepare_recall();
+    PresetSender sender;
+    if (queued) sender.start(f);
     Transport transport;
     f.snapshot=save;
     DisplayTest ui;
@@ -767,6 +808,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
         }
         HR(client->Stop());
         task.finish();
+        if (queued) CHECK(f.applied==sender.total);
         if (save_caps) {
             peak_insert *restored=nullptr;
             CHECK(!peak_create_from_settings(hz,64,65536,cap_settings,sizeof cap_settings,&restored));
@@ -878,7 +920,8 @@ int main(int argc,char** argv) try {
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
     const bool display=argc==2 && std::string_view(argv[1])=="--wasapi-duck-display";
     const bool meter=display || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter");
-    const bool recall=argc==2 && std::string_view(argv[1])=="--wasapi-peak-recall";
+    const bool queued=argc==2 && std::string_view(argv[1])=="--wasapi-peak-queue";
+    const bool recall=queued || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-recall");
     const bool save_caps=argc==2 && std::string_view(argv[1])=="--wasapi-peak-save";
     const bool show_caps=argc==2 && std::string_view(argv[1])=="--wasapi-peak-display";
     const bool measure=recall || save_caps || show_caps || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-meter");
@@ -901,7 +944,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps,save_caps,recall);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps,save_caps,recall,queued);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());
