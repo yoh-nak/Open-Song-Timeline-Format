@@ -1129,6 +1129,8 @@ El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres di
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
 
+El ejemplo sin conexión onset-octave-probe/1 comparó el pico y su suboctava aparte del estimador habitual. Quedaron sin decidir todas las transiciones, incluidos 176 errores en notas altas breves.
+
 El ejemplo sin conexión onset-octave-context/1 reutilizó 19 centros sintéticos. Tras comprobar el espectro central, 27 de 38 tonos estables quedaron dentro de 25 cents y las 114 transiciones quedaron sin decidir.
 
 En el ejemplo sin conexión onset-noise-phase/1 con amplitud y fase variables, 833 de 1152 ventanas sintéticas quedaron dentro de 25 cents frente a 599 con el método secuencial. Las alertas incluyeron 17 mejoras y dos pérdidas.

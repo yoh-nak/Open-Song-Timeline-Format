@@ -1,4 +1,12 @@
 {
+  "onsetOctaveProbe": {
+    "branch": "develop",
+    "verifiedSource": "bb87d19d6d9d488aa8f21d2b797ed4cd0853caf2",
+    "scope": "examples/sdk/audio-analysis/onset_octave_probe.py, octave-probe.md, test_onset_octave_probe.py. Offline onset-octave-probe/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 36 analysis tests, 12 catalog tests, Previous 152 trials byte identical. Explicit probe 320 of 432 steady within 25 cents. All 1296 transitions deferred, including 176 wrong lower choices.",
+    "limits": "No native upper review flags. All 72 steady 294 Hz probes deferred. No real recording accuracy claim, audio output, external connection, DAW test or release.",
+    "next": "Isolate 5 kHz boundary effects at 294 Hz. Reproduce with python onset_octave_probe.py probe.json"
+  },
   "embeddedLimiterOutputRamp": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "edf0a1c17ea9beeea71e2aaa6ffda1f4a80d79ff",
