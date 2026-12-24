@@ -906,6 +906,61 @@ de la cola. El recuento no predice el tiempo ni confirma la publicación.
 直到调用 finish。使用原有四个参数构造时新增字段默认为零。请使用队列返回的状态。
 片段数不能用于估算剩余时间或确认文件已发布。
 
+<a id="failure"></a>
+## separation-host/15 · Failure details / 失敗の詳細 / Detalles del fallo / 失败详情
+
+[mix_queue.py](mix_queue.py) · [check_mix_failure.py](check_mix_failure.py) · [JobStatus](#status)
+
+`JobStatus.failure: JobFailure | None` · `JobFailure(stage: str, code: str, clip_index: int | None, role: str | None)`
+
+```python
+def failure_label(queue, job):
+    error = queue.status(job).failure
+    if error is None:
+        return ""
+    where = "" if error.clip_index is None else f"clip {error.clip_index + 1}"
+    return " ".join(filter(None, (where, error.role, error.stage, error.code)))
+```
+
+```text
+clip 2 residual read io
+clip 2 binding invalid
+render permission
+```
+
+`python check_mix_failure.py LIBRARY`
+
+**English** — Read failure before finish consumes a failed job. clip_index is zero-based
+in the submitted placements, including clips outside the window. Keep that order when
+edits make a result stale. Stages are set, clip, controls, binding, setup, read and render.
+Only read identifies a role. Unknown locations use None. Codes classify exceptions as
+missing, permission, io, invalid, overflow or unexpected. Validation errors use invalid
+even when a required file is absent. Other phases return None. The snapshot omits paths,
+IDs and exception text. finish still raises the original exception, which can include
+private data. Handle publication errors separately. No change to saved files or C ABI.
+
+**日本語** — 失敗したジョブを finish で回収する前に failure を確認します。clip_index は
+依頼時の全配置を0から数えた番号です。編集後も依頼時の並びで参照してください。処理段階は
+セット全体（set）、クリップ（clip）、設定（controls）、照合（binding）、準備（setup）、
+読み出し（read）、書き出し（render）です。read の場合は出力名も返します。特定できない項目は
+None です。原因はファイル不在（missing）、権限（permission）、入出力（io）、検証エラー（invalid）、
+数値超過（overflow）、その他（unexpected）に分類します。必須ファイルの欠落を検証で検出した
+場合も invalid です。失敗以外では failure は None です。状態にはパス・ID・例外文を含めません。
+finish が再送出する元の例外には個人情報が含まれ得ます。出力確定時の失敗は別途処理してください。
+保存形式とC ABIは従来どおりです。
+
+**Español** — Consulte failure antes de finish. El índice parte de cero en el orden de envío
+de todos los clips. Solo read indica la salida. Los campos desconocidos y failure fuera
+del estado failed valen None. Los códigos clasifican excepciones. La validación puede
+devolver invalid si falta un archivo. El estado omite rutas, identificadores y mensajes.
+finish relanza la excepción original, que puede incluir datos privados. Gestione aparte
+los errores al publicar. El formato y la ABI no cambian.
+
+**简体中文** — 在 finish 回收失败任务前查询 failure。索引从零开始，按提交时全部片段的顺序计算。
+只有 read 阶段会标明输出角色。未知字段及非失败状态下的 failure 为 None。代码按异常类型分类，
+验证时发现缺少文件也可能返回 invalid。状态不含路径、ID 或异常原文。finish 仍会抛出可能包含
+个人信息的原始异常。发布文件时的错误需另行处理。保存格式和 C ABI 不变。
+
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
 
