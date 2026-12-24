@@ -240,6 +240,8 @@ Ejemplo en desarrollo para Node 24. Abra pitch-history/1 con el WAV original y e
 node pitch_render.cjs history source.wav history.json HISTORY_SHA256 preview.wav 0
 ```
 
+Para renderizar con C++, coloque --native y la ruta absoluta de un pitch_pcm de confianza antes de history. El anfitrión elige el ejecutable. Si falla, se detiene la operación.
+
 <a id="pitch-cpp"></a>
 
 **2026.12.20-rc.7 · Edición de tono sin conexión en C++17**

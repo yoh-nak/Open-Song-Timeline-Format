@@ -53,6 +53,8 @@
 
 [separation-host/19](../../../../examples/sdk/separation-host/README.md#cancel-queued) · Windows x64 rc.4, Python 3.12.14. Four waiting exports cancelled. Ready, running and newly started jobs matched 70,116 frames each. Collect to free slots.
 
+[separation-host/20](../../../../examples/sdk/separation-host/README.md#collect) · Windows x64 rc.4, Python 3.12.14. Listed terminal jobs without publishing. Discard preserved an external file. Selected WAV matched all 70,037 frames.
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · In the Python --refine-harmonics example, false changes fell from 16 to zero across 64 synthetic mixtures lasting 80–200 ms. All 16 solo decay controls corrected ±25 cent offsets.
@@ -1132,6 +1134,8 @@ The audio-analysis example compares four weak peak rankings on string passages w
 The audio-analysis example compares equal counts of weak peaks at three minimum distances from retained string onsets.
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
+
+The offline onset-search-transfer/1 example compares peak search limits against 458 isolated annotations from six flute, violin and cello takes. Neither piano take qualified. Labels are nominal pitches.
 
 The offline onset-octave-boundary/1 comparison kept the noise regression above 5 kHz. With synthetic 294 Hz and interference starting at 4704 Hz, extending peak search to 4.5 kHz recovered all 72 deferred decisions within 25 cents. Defaults unchanged.
 

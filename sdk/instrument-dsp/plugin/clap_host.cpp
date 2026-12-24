@@ -1,4 +1,4 @@
-// Standalone Windows host. No synth headers, import library or DSP source.
+// Standalone Windows host. The track example uses the C event type. No DSP linkage.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -30,10 +30,12 @@ struct Queue {
 
 int main(int argc,char **argv) {
     const bool periodic=argc==3 && !std::strcmp(argv[1],"--wasapi-period");
+    const bool tracks=argc==2 && !std::strcmp(argv[1],"--wasapi-tracks");
     const bool pedals=argc==2 && !std::strcmp(argv[1],"--wasapi-pedals");
-    const bool sliced=pedals || (argc==3 && !std::strcmp(argv[1],"--wasapi-slice"));
-    unsigned requested=pedals ? 128u : 0u;
-    if (!pedals && (periodic || sliced)) {
+    const auto workload=tracks ? Workload::tracks : pedals ? Workload::pedals : Workload::standard;
+    const bool sliced=tracks || pedals || (argc==3 && !std::strcmp(argv[1],"--wasapi-slice"));
+    unsigned requested=(tracks || pedals) ? 128u : 0u;
+    if (argc==3 && (periodic || sliced)) {
         for (unsigned n:{64u,128u,256u}) if (std::to_string(n)==argv[2]) requested=n;
         CHECK(requested || (periodic && !std::strcmp(argv[2],"min")));
     }
@@ -73,7 +75,7 @@ int main(int argc,char **argv) {
     b.in_events=&q.api;
     if (argc>1) {
         int status=0;
-        if (device) status=device_run(p,b,q,mmcss,sustained,periodic,sliced,pedals,requested,f,&host,desc->id);
+        if (device) status=device_run(p,b,q,mmcss,sustained,periodic,sliced,workload,requested,f,&host,desc->id);
         else for (unsigned width:{64u,128u,256u,480u})
             CHECK(!measure_blocks(p,b,q,width,paced));
         p->stop_processing(p);

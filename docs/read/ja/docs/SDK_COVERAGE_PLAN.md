@@ -53,6 +53,8 @@
 
 [separation-host/19](../../../../examples/sdk/separation-host/README.md#cancel-queued) · Windows x64 rc.4, Python 3.12.14. 待機4件を取消。確定待ち・実行中・開始直後の各70,116フレーム一致。回収後に枠を解放。
 
+[separation-host/20](../../../../examples/sdk/separation-host/README.md#collect) · Windows x64 rc.4, Python 3.12.14. 終了一覧の取得では保存せず、破棄時に別のファイルを保持。選択したWAVは全70,037フレーム一致。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
@@ -1132,6 +1134,8 @@ audio-analysisの参照例で弦楽器の弱いピークを選ぶ4方式を、�
 audio-analysisの参照例で弦楽器の既存の発音候補からの最小間隔を3通りに変え、同数の弱いピークを追加して比較する。
 
 audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追加を見送る条件を追加なし・固定5件と比較する。
+
+オフライン例 onset-search-transfer/1 はフルート、バイオリン、チェロの6録音で単音注釈458件に対するピーク探索範囲の影響を比較した。ピアノ2録音は該当なし。注釈は音符の基準音高を示す。
 
 オフライン例 onset-octave-boundary/1 は雑音推定を5 kHz以上に固定。合成音294 Hzに4704 Hzからの干渉を加え、ピーク探索を4.5 kHzまで広げると保留72件すべてが±25セント以内になった。既定値は変更なし。
 

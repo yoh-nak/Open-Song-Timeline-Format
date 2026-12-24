@@ -194,3 +194,29 @@ const tieJoin = JSON.parse(run(tieCut,scan(tieChoice.added[0].id)));
 assert.deepEqual(tieJoin.measure,tieScan.measure);
 assert.equal(tieJoin.candidates[0].candidateSha256,hash(crossedTie));
 console.log("PASS transposed cross-staff tie, middle segment, split and exact rejoin");
+
+// Selecting one middle segment moves that member's entire tie chain only.
+const chordNotes = ["a","b","c"].map((suffix,i)=>({
+  id:"held:"+suffix,startTick:1440,endTickExclusive:4320,pitch:60+4*i
+}));
+const chordScore = crossed => Buffer.from(stageNotationTransposition(
+  stagePianoScore(3,chordNotes,[],crossed).copyBytes(),-1,-2).copyBytes());
+const spread = chordScore(["held:a","held:b"]);
+const spreadScan = JSON.parse(run(spread,splitScan(tieRest.eventId)));
+const [group] = spreadScan.measure.chordGroups;
+assert.equal(group.sourceTick,1920);
+assert.equal(group.mixedStaves,true);
+assert.deepEqual(group.members.map(m=>[m.noteId,m.staffId]),[
+  ["held:a","bass"],["held:b","bass"],["held:c","staff"]
+]);
+const homeArgs = ["home","--event-id",group.members[1].eventId,"--sha256",hash(spread)];
+const moved = run(spread,homeArgs);
+assert.deepEqual(moved,chordScore(["held:a"]));
+run(moved,homeArgs,"STALE_SOURCE");
+const spreadCut = Buffer.from(stageNotationRests(spread,[["lower",1,0,960],["lower",1,960,960]]).copyBytes());
+const spreadChoice = spreadScan.candidates.find(c=>c.splitTick===2880);
+assert.equal(spreadChoice.candidateSha256,hash(spreadCut));
+const spreadJoin = JSON.parse(run(spreadCut,scan(spreadChoice.added[0].id)));
+assert.deepEqual(spreadJoin.measure.chordGroups,[group]);
+assert.equal(spreadJoin.candidates[0].candidateSha256,hash(spread));
+console.log("PASS mixed-staff chord, single tied member selection, stale edit and rest round-trip");
