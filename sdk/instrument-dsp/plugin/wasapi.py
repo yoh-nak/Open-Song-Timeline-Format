@@ -27,6 +27,10 @@ def analyze(rows):
     automated = "param_events" in rows[0]
     timing = ("wait_us", "pass_cpu_us", "restart_us", "transfer_us")
     phases = ("stop_reset_us", "detach_us", "transfer_us", "prepare_us", "start_us")
+    details = ("retained", "revert_us", "plugin_stop_us")
+    split = any(k in rows[0] for k in details)
+    if split and (not loop or rows[0].get("retained") not in ("0", "1")):
+        raise ValueError("invalid MMCSS timing mode")
     timed = any(k in rows[0] for k in timing)
     if timed and not automated:
         raise ValueError("restart timings require automation")
@@ -80,6 +84,16 @@ def analyze(rows):
                 if (not all(math.isfinite(x) and x >= 0 for x in parts)
                         or not math.isclose(sum(parts), restart, rel_tol=1e-12)):
                     raise ValueError(f"inconsistent restart phases in block {i}")
+                if split:
+                    if (row.get("retained") != rows[0]["retained"] or
+                            any(row.get(k) in (None, "") for k in details)):
+                        raise ValueError(f"incomplete MMCSS timings in block {i}")
+                    revert, stop = float(row["revert_us"]), float(row["plugin_stop_us"])
+                    if (not all(math.isfinite(x) and x >= 0 for x in (revert, stop))
+                            or (row["retained"] == "1" and revert)
+                            or revert + stop > float(row["detach_us"]) + 1e-8
+                            or (not boundary and (revert or stop))):
+                        raise ValueError(f"invalid detach counters in block {i}")
         if automated and row.get("param_events") != ("96" if i in ((7, 31) if loop else (255, 511)) else "0"):
             raise ValueError(f"invalid automation count in block {i}")
         rollback = stage > 0 and recovered and (not loop or stage % 2 == 0)
@@ -122,6 +136,12 @@ def analyze(rows):
             raise ValueError("mixed CSV versions")
         groups[frames].append(row)
     if loop:
+        if split:
+            transitions = rows[count::count]
+            print("retained", rows[0]["retained"])
+            for key in ("restart_us", "revert_us", "plugin_stop_us", "transfer_us"):
+                print(key, summarize(transitions, key), "over 10 ms",
+                      sum(float(x[key]) > 10000 for x in transitions))
         for offset, label in ((1, "rotation"), (2, "rollback")):
             starts = rows[offset*count::2*count]
             print(label, len(starts), "restart_us median/p99/max", summarize(starts, "restart_us"),

@@ -3,26 +3,26 @@
     "en": {
       "name": "Notation / MusicXML",
       "purpose": "Inspect score layout and preview an initial tempo or repeats before staging an edit.",
-      "status": "Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses.",
-      "links": "[MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en)"
+      "status": "Develop Python CLI, Windows x64. MusicXML 4.0 XSD and Verovio 5.6.0, 118 grouped tuplets and 46 silent pickups. MXL replay. No DAW or audio test.",
+      "links": "[MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) · [Grouped beams](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) · [Silent pickups](../../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader)"
     },
     "ja": {
       "name": "楽譜編集・MusicXML",
       "purpose": "楽譜の配置を調べ、冒頭テンポや反復の取り込み結果を確認してから編集候補を作ります。",
-      "status": "プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。",
-      "links": "[MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja)"
+      "status": "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通りを確認。MXL往復済み。DAW・音声未検証。",
+      "links": "[MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) · [変拍子の連桁](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) · [休符だけの弱起](../../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader)"
     },
     "es": {
       "name": "Notación y MusicXML",
       "purpose": "Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la vista previa.",
-      "status": "Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas.",
-      "links": "[Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es)"
+      "status": "CLI Python en desarrollo, Windows x64. XSD MusicXML 4.0 y Verovio 5.6.0, 118 grupos y 46 anacrusas en silencio. MXL verificado. Sin DAW ni audio.",
+      "links": "[Intercambio MusicXML](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Contrato de importación](../../examples/sdk/musicxml-playback/stable-import.md#es) · [Guía de exportación](../../examples/sdk/musicxml-playback/export.md#es) · [Barras y grupos](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) · [Anacrusas en silencio](../../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader)"
     },
     "zh": {
       "name": "乐谱编辑与 MusicXML",
       "purpose": "检查乐谱布局，预览起始速度或反复记号后生成候选修改。",
-      "status": "预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。",
-      "links": "[MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh)"
+      "status": "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起。已验证 MXL 往返。未测试 DAW 或音频。",
+      "links": "[MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh) · [分组符杠](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) · [休止弱起](../../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader)"
     }
   },
   "delete": {

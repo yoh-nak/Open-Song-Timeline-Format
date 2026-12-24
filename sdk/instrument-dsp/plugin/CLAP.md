@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -572,7 +572,7 @@ ES · Se alternaron 100 rotaciones con 100 restauraciones de la última asignaci
 
 中文 · 同一实例交替执行100次通道轮换和100次部分写入后的原路由恢复。所有播放包均按时完成。200次停止至重启中有19次超过10毫秒。未验证无缝切换。
 
-The [host](clap_device.hpp) runs 201 passes of 32 packets using the final pedal and pitch bend cycle of the [routing fixture](clap_tracks.hpp). Only the first pass changes 96 controls at the last sample of packets 7 and 31. Each odd pass advances five channels modulo 16. Each subsequent even pass drops half of the writes and restores the preceding map. Every reset checks all 96 targets. A fresh instance using unsplit MIDI on the original channels matched all 3087360 stereo frames before silencing. The [verifier](restart_check.py) checks the last moved, captured and recovered records at shift four. Earlier records are overwritten. The [analyzer](wasapi.py) checks every shift, recovery flag and timing boundary in wasapi-restart-loop.csv. Eight altered traces were rejected.
+The [host](clap_device.hpp) runs 201 passes of 32 packets using the final pedal and pitch bend cycle of the [routing fixture](clap_tracks.hpp). Only the first pass changes 96 controls at the last sample of packets 7 and 31. Each odd pass advances five channels modulo 16. Each subsequent even pass drops half of the writes and restores the preceding map. Every reset checks all 96 targets. A fresh instance using unsplit MIDI on the original channels matched all 3087360 stereo frames before silencing. The [verifier](restart_check.py) checks the last moved, captured and recovered records at shift four. Earlier records were overwritten in this initial measurement. Current builds retain [all transitions](#restart-mmcss). The [analyzer](wasapi.py) checks every shift, recovery flag and timing boundary in wasapi-restart-loop.csv. Eight altered traces were rejected.
 
 Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames · up to 32 voices · 128-frame CLAP limit · 16 tracks
 
@@ -583,7 +583,7 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 ·
 | Packet processing | 351.60 | 495.6 | 1287.7 | 0/6432 |
 | Wake to release | 366.30 | 515.9 | 1328.0 | 0/6432 |
 
-One instrumented run, 25728 CLAP calls, zero empty queues. The 10 ms comparison for stopped intervals is descriptive. Playback deadlines apply only during playback. [Timing conventions](#restart-timing) apply with CPU totals recorded every 32 packets and phase durations on the first packet after each restart.
+Initial run with file I/O during transfers, 25728 CLAP calls, zero empty queues. The 10 ms comparison for stopped intervals is descriptive. Playback deadlines apply only during playback. [Timing conventions](#restart-timing) apply with CPU totals recorded every 32 packets and phase durations on the first packet after each restart.
 
 | QPC interval | CSV field | Slowest rotation, pass 29 (µs) | Slowest recovery, pass 78 (µs) |
 |---|---|---:|---:|
@@ -594,3 +594,46 @@ One instrumented run, 25728 CLAP calls, zero empty queues. The 10 ms comparison 
 | WASAPI Start | start_us | 574.3 | 404.6 |
 
 The detach interval includes any scheduling delays. Individual causes remain unresolved. An earlier run without phase counters reached 73761.2 µs for rotation and 59814.2 µs for recovery. No audible gap measurement or DAW test.
+
+<a id="restart-mmcss"></a>
+## Keeping MMCSS registration across short restarts
+
+EN · A dedicated host thread can retain its Audio registration through the [restart loop](#restart-loop). Both modes now defer file writes until after final deregistration. One silent trial per mode. The retained run had zero restarts above 10 ms. No DAW or audible gap test.
+
+JA · 専用ホストスレッドで短い停止中もMMCSSのAudio登録を維持する選択肢を追加しました。両方式とも最後に登録を解除してから保存履歴を書き出します。各方式1回の無音試験で、登録維持時に再開が10 msを超えた回数は0回でした。実DAWと実際の音切れは未検証です。
+
+ES · El hilo dedicado del host puede mantener su registro Audio en MMCSS durante las paradas breves. Ambos modos escriben los archivos al finalizar el registro. En una prueba silenciosa por modo, ningún reinicio con registro mantenido superó 10 ms. Sin pruebas en DAW ni de cortes audibles.
+
+中文 · 宿主专用线程可在短暂停止时保留 MMCSS Audio 注册。两种模式均在最终注销后写入文件。每种模式各做一次静音测试，保持注册时重启超过10毫秒的次数为零。未测试实际 DAW 或可听中断。
+
+Build the [probe](clap_host.cpp) using the [automation setup](#automation-restart). Run each pair in its own fresh directory containing clap_host.exe, OSTFSynth.clap and setup.bin.
+
+```powershell
+./clap_host.exe --wasapi-restart-loop
+python "$env:SRC/restart_check.py" --loop
+```
+
+```powershell
+./clap_host.exe --wasapi-restart-retained
+python "$env:SRC/restart_check.py" --retained
+```
+
+The [host](clap_device.hpp) registers its own thread once in retained mode and reverts after the last Stop and Reset. The final revert falls outside restart measurements. A scope guard also attempts cleanup on early exit. Registration spans stopped control work including parameter batch allocations. Use this probe only on its dedicated thread. No scheduling change is made by the plug-in.
+
+Both modes capture [fixed records](clap_tracks.hpp) in memory during stopped transfers. transitions.bin contains 200 consecutive before/after pairs of 132 bytes per record. The [checker](restart_check.py) validates each mapping, rollback, continuity and final snapshot. Histories matched byte for byte across modes. Three malformed histories and six malformed timing traces were rejected. Single rotation, recovery and rejected rollback also passed. Earlier CSV layouts remain readable.
+
+[Analyzer](wasapi.py) · wasapi-restart-loop.csv or wasapi-restart-retained.csv · retained is 0 or 1. QPC spans revert_us and plugin_stop_us are contained in detach_us. A skipped revert is recorded as zero. These elapsed times include possible scheduling delays.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames · up to 32 voices · 128-frame CLAP limit · 16 tracks
+
+| Median / p99 / maximum in µs | Revert each pass | Retain until end |
+|---|---:|---:|
+| Stop through Start | 970.05 / 31719.5 / 79876.4 | 824.8 / 2461.8 / 3169.4 |
+| MMCSS revert during restart | 14 / 30804.2 / 78968.6 | skipped |
+| CLAP stop_processing | 0.3 / 1.0 / 11.6 | 0.2 / 0.6 / 0.7 |
+| Setup transfer | 63.1 / 1627.6 / 6034.4 | 61.2 / 146.0 / 204.4 |
+| Packet processing | 355.5 / 1217.5 / 2178.2 | 350.7 / 1060 / 1783.1 |
+| Restarts above 10 ms | 17/200 | 0/200 |
+| Late packets | 0/6432 | 0/6432 |
+
+Of the 17 long restarts, 15 exceeded 10 ms inside the revert call and two inside WASAPI Stop plus Reset. Final deregistration took 24.7 and 13.0 µs respectively. Each run matched 3087360 stereo frames against unsplit MIDI, with zero empty queues. Stopped intervals are separate from packet deadlines. These sequential runs do not establish a latency bound.

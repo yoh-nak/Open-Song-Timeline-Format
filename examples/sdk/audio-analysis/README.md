@@ -22,6 +22,8 @@
 
 [Half period / 半周期 / Medio período / 半周期](half-period.md)
 
+[Pitch ceiling / 音高探索の上限 / Límite de frecuencia / 音高上限](pitch-ceiling.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

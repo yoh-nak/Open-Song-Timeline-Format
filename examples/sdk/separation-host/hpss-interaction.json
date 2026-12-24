@@ -1,0 +1,356 @@
+{
+  "left_tone": {
+    "rate_hz": 48000,
+    "frames": 192017,
+    "fixed_side": "left",
+    "delta_db": {
+      "harmonic": -34.094244409497655,
+      "percussive": -34.094241393206715
+    },
+    "attacks": [
+      {
+        "frame": 12000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.11512444356910542,
+        "first_10ms_energy_change_db": -0.3586909692868524
+      },
+      {
+        "frame": 36000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.0830378174079042,
+        "first_10ms_energy_change_db": -0.4137122363079953
+      },
+      {
+        "frame": 60000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.03566268571806564,
+        "first_10ms_energy_change_db": -0.6016358673547044
+      },
+      {
+        "frame": 84000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.2589468024800403,
+        "first_10ms_energy_change_db": -0.43731770449819596
+      },
+      {
+        "frame": 108000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.12359269463924438,
+        "first_10ms_energy_change_db": -0.35694766271272965
+      },
+      {
+        "frame": 132000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.06759094534464306,
+        "first_10ms_energy_change_db": -0.41315573649730664
+      },
+      {
+        "frame": 156000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.04146505948602762,
+        "first_10ms_energy_change_db": -0.6093829321930007
+      },
+      {
+        "frame": 180000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.25336989298321116,
+        "first_10ms_energy_change_db": -0.44002949215657833
+      }
+    ]
+  },
+  "left_aligned": {
+    "rate_hz": 48000,
+    "frames": 192017,
+    "fixed_side": "left",
+    "delta_db": {
+      "harmonic": -30.175869549553656,
+      "percussive": -30.175870428957545
+    },
+    "attacks": [
+      {
+        "frame": 12000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.21215980170920934,
+        "first_10ms_energy_change_db": -0.265560642507664
+      },
+      {
+        "frame": 36000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.09399530131169863,
+        "first_10ms_energy_change_db": -0.3496791663146277
+      },
+      {
+        "frame": 60000,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.007654340275686194,
+        "first_10ms_energy_change_db": -0.08933524492795329
+      },
+      {
+        "frame": 84000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.24117761895546347,
+        "first_10ms_energy_change_db": -0.7897363431016758
+      },
+      {
+        "frame": 108000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.15176779039140884,
+        "first_10ms_energy_change_db": -0.26364182876765085
+      },
+      {
+        "frame": 132000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.09027508566727836,
+        "first_10ms_energy_change_db": -0.3515543284661216
+      },
+      {
+        "frame": 156000,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0015392780803019253,
+        "first_10ms_energy_change_db": -0.09004244955695963
+      },
+      {
+        "frame": 180000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.3236712839930744,
+        "first_10ms_energy_change_db": -0.7949399619879522
+      }
+    ]
+  },
+  "left_offset": {
+    "rate_hz": 48000,
+    "frames": 192017,
+    "fixed_side": "left",
+    "delta_db": {
+      "harmonic": -38.39349127259449,
+      "percussive": -38.39348981961052
+    },
+    "attacks": [
+      {
+        "frame": 12000,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 36000,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 60000,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 84000,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 108000,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 132000,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 156000,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 180000,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      }
+    ]
+  },
+  "right_tone": {
+    "rate_hz": 48000,
+    "frames": 192017,
+    "fixed_side": "right",
+    "delta_db": {
+      "harmonic": -20.202374248178483,
+      "percussive": -20.20236792970635
+    },
+    "attacks": [
+      {
+        "frame": 17536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.4381083463082794,
+        "first_10ms_energy_change_db": -1.9832695692747002
+      },
+      {
+        "frame": 41536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.5937267627785238,
+        "first_10ms_energy_change_db": -2.5134858830247664
+      },
+      {
+        "frame": 65536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.20728962212219298,
+        "first_10ms_energy_change_db": -1.7289133341612697
+      },
+      {
+        "frame": 89536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.47611708100067995,
+        "first_10ms_energy_change_db": -2.025385785768049
+      },
+      {
+        "frame": 113536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.4604280662902463,
+        "first_10ms_energy_change_db": -2.002109057785582
+      },
+      {
+        "frame": 137536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.6179945598502262,
+        "first_10ms_energy_change_db": -2.5161909454844285
+      },
+      {
+        "frame": 161536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.2830974224493144,
+        "first_10ms_energy_change_db": -1.7252430683540183
+      },
+      {
+        "frame": 185536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.479017523772983,
+        "first_10ms_energy_change_db": -2.01204021504436
+      }
+    ]
+  },
+  "right_aligned": {
+    "rate_hz": 48000,
+    "frames": 192017,
+    "fixed_side": "right",
+    "delta_db": {
+      "harmonic": -28.028521535524543,
+      "percussive": -28.028512512401733
+    },
+    "attacks": [
+      {
+        "frame": 17536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.20154463051315963,
+        "first_10ms_energy_change_db": -0.8940416765725641
+      },
+      {
+        "frame": 41536,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.36006927982478254,
+        "first_10ms_energy_change_db": 1.0726023077004947
+      },
+      {
+        "frame": 65536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.14297476981276214,
+        "first_10ms_energy_change_db": -0.15843510382985884
+      },
+      {
+        "frame": 89536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.20221402673107336,
+        "first_10ms_energy_change_db": -0.6455558635065834
+      },
+      {
+        "frame": 113536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.18676889638203134,
+        "first_10ms_energy_change_db": -0.8798670534760746
+      },
+      {
+        "frame": 137536,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.37073056597988274,
+        "first_10ms_energy_change_db": 1.0768474462186648
+      },
+      {
+        "frame": 161536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.09792373710785193,
+        "first_10ms_energy_change_db": -0.16109367529000104
+      },
+      {
+        "frame": 185536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.21205203625268063,
+        "first_10ms_energy_change_db": -0.670541778027905
+      }
+    ]
+  },
+  "right_offset": {
+    "rate_hz": 48000,
+    "frames": 192017,
+    "fixed_side": "right",
+    "delta_db": {
+      "harmonic": -33.37296204453706,
+      "percussive": -33.372952597234466
+    },
+    "attacks": [
+      {
+        "frame": 17536,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 41536,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 65536,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 89536,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 113536,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 137536,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 161536,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      },
+      {
+        "frame": 185536,
+        "peak_shift_frames": 0,
+        "peak_change_db": 0.0,
+        "first_10ms_energy_change_db": 0.0
+      }
+    ]
+  }
+}

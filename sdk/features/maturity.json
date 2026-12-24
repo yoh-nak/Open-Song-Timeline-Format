@@ -362,19 +362,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses."
+      "Develop Python CLI, Windows x64. MusicXML 4.0 XSD and Verovio 5.6.0, 118 grouped tuplets and 46 silent pickups. MXL replay. No DAW or audio test."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。"
+      "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通りを確認。MXL往復済み。DAW・音声未検証。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas."
+      "CLI Python en desarrollo, Windows x64. XSD MusicXML 4.0 y Verovio 5.6.0, 118 grupos y 46 anacrusas en silencio. MXL verificado. Sin DAW ni audio."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。"
+      "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起。已验证 MXL 往返。未测试 DAW 或音频。"
     ]
   },
   "musicxml": {
@@ -404,19 +404,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "Compressed MXL interchange",
-      "Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks."
+      "Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks. Beam replay checked."
     ],
     "ja": [
       "圧縮MXL相互変換",
-      "Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。"
+      "Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 連桁の再照合を確認。"
     ],
     "es": [
       "Intercambio MXL comprimido",
-      "CLI Python, una partitura de hasta 1 MiB. Cinco casos de ida y vuelta con control del índice, CRC y XML."
+      "CLI Python, una partitura de hasta 1 MiB. Cinco casos de ida y vuelta con control del índice, CRC y XML. Barras verificadas."
     ],
     "zh": [
       "压缩 MXL 互转",
-      "Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。"
+      "Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。 已核对符杠。"
     ]
   },
   "xml-export": {
@@ -425,19 +425,19 @@
     "target": "../../examples/sdk/musicxml-playback/export.md#export{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
-      "Develop CLI. 1–8 aligned parts, 1–2 voices each. Reopens and compares tempo, meters, notes, ties, rests and lyrics before creating a new file. Version 1 report."
+      "Develop Python CLI, Windows x64. MusicXML 4.0 XSD and Verovio 5.6.0, 118 grouped tuplets and 46 silent pickups. MXL replay. No DAW or audio test."
     ],
     "ja": [
       "MusicXML 4.0 · Python CLI書出",
-      "開発版CLI。小節がそろった1〜8パート、各1〜2声。保存前に再読込してテンポ・拍子・音符・タイ・休符・歌詞を照合。新規ファイルとバージョン1のレポートを出力します。"
+      "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通りを確認。MXL往復済み。DAW・音声未検証。"
     ],
     "es": [
       "MusicXML 4.0 · Exportación CLI de Python",
-      "CLI de desarrollo. 1–8 partes alineadas, 1–2 voces por parte. Relee y compara tempo, compases, notas, ligaduras, silencios y letra antes de crear un archivo. Informe de versión 1."
+      "CLI Python en desarrollo, Windows x64. XSD MusicXML 4.0 y Verovio 5.6.0, 118 grupos y 46 anacrusas en silencio. MXL verificado. Sin DAW ni audio."
     ],
     "zh": [
       "MusicXML 4.0 · Python CLI 导出",
-      "开发版 CLI。1 至 8 个对齐的乐部，每个 1 至 2 个声部。新建文件前重新读取并核对速度、拍号、音符、延音线、休止符和歌词。报告版本为 1。"
+      "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起。已验证 MXL 往返。未测试 DAW 或音频。"
     ]
   },
   "layout": {
@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Two flute candidates just exceeded 700 Hz. Combined checks flagged 5 low octaves and 3 other cases. Offline. [Half period](../../examples/sdk/audio-analysis/half-period.md)"
+      "519 centers. At 1400 Hz, 66 gained and 1 lost versus 700 Hz. Default unchanged. [Pitch ceiling](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "フルート2件は700 Hz上限を超過。半周期と倍音で低いオクターブ5件とその他3件を抽出。自動編集なし。 [半周期](../../examples/sdk/audio-analysis/half-period.md)"
+      "519区間。上限700 Hzから1400 Hzへの試験で一致が66件増え、1件を失った。既定値は維持。 [音高探索の上限](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Dos casos de flauta superaron 700 Hz. La prueba señaló cinco octavas bajas y otros tres casos. Sin edición. [Medio período](../../examples/sdk/audio-analysis/half-period.md)"
+      "519 ventanas. A 1400 Hz se ganaron 66 aciertos y se perdió uno frente a 700 Hz. Sin cambio inicial. [Límite de frecuencia](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "长笛2例超过700 Hz上限。半周期及谐波检查标记5个低八度及其他3例。无自动编辑。 [半周期](../../examples/sdk/audio-analysis/half-period.md)"
+      "519个窗口。上限从700升至1400 Hz时新增66个命中，丢失1个。默认值不变。 [音高上限](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
     ]
   },
   "noise-reduction": {

@@ -954,3 +954,31 @@ Same fixtures and regression limits as above. From the same zero curve, the seco
 | f2 | 2.373 / 3.223 | 1.420 / 2.085 | 1.459 |
 | m1 | 0.351 / 0.573 | 1.234 / 1.363 | 0.900 |
 | m2 | 1.241 / 1.515 | 1.052 / 1.319 | 0.688 |
+
+#### Clip edges and protected breaks · Experimental
+
+[Edge regression](test_pitch_edges.py) · Windows x64 · Python 3.12.14 · Node 24.19.0
+
+```sh
+python -B tools/test_pitch_edges.py artifacts/pitch-listen-v1
+```
+
+- JA　実歌唱を2秒ずつ切り出し、各WAVの先頭から末尾まで上下2半音のカーブを別々に適用しました。m2は短い有声判定も含めて休止全体をホストが保護し、f1は解析で未検出となった区間を保持しました。表の両端は各有声区間で元音声と連続して一致したフレーム数です。クリックの有無は聴感未検証です。
+- EN　Two-second excerpts received separate full-clip ±200 cent curves. The host protected the entire m2 break including a short voiced detection. Analysis left the f1 gap undetected. Edge counts are consecutive identical frames inside each voiced span. Audible clicks remain untested.
+- ES　En cada recorte de dos segundos se aplicaron por separado curvas de ±200 cents. El anfitrión protegió toda la pausa de m2, incluida una detección breve de voz. En f1 el análisis dejó un tramo sin detectar. Los bordes cuentan tramas consecutivas idénticas dentro de cada tramo sonoro. Falta evaluar los clics de oído.
+- ZH　两段实唱各截取两秒，分别对整段升降 200 音分。宿主保护了 m2 的整段停顿，包括短暂判为有声的部分。f1 的间隔由分析判为未检测到音高。表中首尾数值为各有声区间内连续相同的帧数。尚未试听有无爆音。
+
+The clip starts at original frame 79380 (m2) or 273420 (f1). Each new WAV has its own identity and local frame zero. Both renders per clip retained 88200 frames with zero latency and tail. The entire gap matched in Python previews and Node replays. No pitch step spans a gap.
+
+| Clip | Local frames [start,end) | Up leading / trailing | Down leading / trailing | Paired windows |
+|---|---|---:|---:|---:|
+| m2 | 0–11592 | 344 / 357 | 344 / 357 | 4 |
+| m2 | 11592–63480 (unvoiced) | 51888 dry | 51888 dry | — |
+| m2 | 63480–88200 | 178 / 175 | 178 / 174 | 10 |
+| f1 | 0–29256 | 85 / 83 | 85 / 83 | 12 |
+| f1 | 29256–65136 (undetected) | 35880 dry | 35880 dry | — |
+| f1 | 65136–88200 | 60 / 62 | 60 / 62 | 9 |
+
+All 35 interior windows measured in both directions. Maximum shift and step errors were 2.732 and 3.635 cents. The existing 5-cent regression limits apply to these measurements. No native worker or DAW was used here.
+
+Additive diagnostics in `pitch-motion/1` include `unchangedEdges.leadingFrames` and `trailingFrames` for voiced spans. Both equal the full span length when unchanged. They count exact PCM16 matches including incidental matches. They do not specify fade length. In `pitch-motion-pair/1` the counts are grouped under `unchangedEdges.up` and `unchangedEdges.down` for comparable spans. Both reports include `dryFrames` for verified unvoiced or undetected spans. Existing measurement windows and DSP are unchanged.

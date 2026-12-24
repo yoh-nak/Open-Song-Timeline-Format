@@ -54,13 +54,15 @@ def transitions():
                                    expectedHz=hz, scenes=scenes)
 
 
-def isolated(notes, start):
+def isolated(notes, start, *, upper_hz=MAX_HZ):
     """Require a single annotation throughout all three half-open windows."""
+    if not MIN_HZ <= upper_hz <= 1400:
+        raise ValueError("Expected a selection ceiling from 80 to 1400 Hz")
     for i, (a, b, midi) in enumerate(notes):
         hz = 440*2**((midi-69)/12)
         first = (a+b-3*LONG)//2
         end = first+3*LONG
-        if not (MIN_HZ <= hz <= MAX_HZ and start <= first and end <= start+END
+        if not (MIN_HZ <= hz <= upper_hz and start <= first and end <= start+END
                 and a <= first and end <= b):
             continue
         if any(j != i and u < end and v > first for j, (u, v, _) in enumerate(notes)):

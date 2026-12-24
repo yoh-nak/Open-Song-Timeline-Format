@@ -125,10 +125,10 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [DAWproject 音符双向转换](conversion.zh.md#dawproject)<a id="scope-exchange-dawproject"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 开发版 Python CLI，1–8 轨。保存前核对音高、起止时间及力度。已验证 24 音往返、两个 XML 的 XSD 及拒绝过期确认。 |
-| [MusicXML 双向转换](conversion.zh.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 |
+| [MusicXML 双向转换](conversion.zh.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起。已验证 MXL 往返。未测试 DAW 或音频。 |
 | [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.zh.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 [SDK 1.0 · musicxml-opening-tempo / musicxml-repeat](../../docs/releases/SDK-1.1.27.md) · [验证](../python/tests/test_bytes.py) |
-| [压缩 MXL 互转](conversion.zh.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。 |
-| [MusicXML 4.0 · Python CLI 导出](../../examples/sdk/musicxml-playback/export.md#export.zh)<a id="scope-xml-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 开发版 CLI。1 至 8 个对齐的乐部，每个 1 至 2 个声部。新建文件前重新读取并核对速度、拍号、音符、延音线、休止符和歌词。报告版本为 1。 |
+| [压缩 MXL 互转](conversion.zh.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。 已核对符杠。 |
+| [MusicXML 4.0 · Python CLI 导出](../../examples/sdk/musicxml-playback/export.md#export.zh)<a id="scope-xml-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起。已验证 MXL 往返。未测试 DAW 或音频。 |
 | [乐谱识别 · PDF / PNG → OSTF](conversion.zh.md#recognition)<a id="scope-recognition"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 仅限经复核的 PDF/PNG 样例。重新读取 Core 候选，核对音符标识、音高、起止时间及批准内容。 |
 | [乐谱 PDF 导出 · OSTF → PDF](conversion.zh.md#pdf-export)<a id="scope-pdf-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python CLI、ReportLab 4.4.9。A4 高音谱号单声部，3/4 或 4/4，1–64 小节。保存前检查页数、交叉引用表位置及文件末尾。 |
 | [扫描仪与 DAW 接入](conversion.zh.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | 使用随附文件和模拟扫描测试，尚未验证实际扫描仪及 DAW 接入。 |
@@ -467,7 +467,7 @@ Windows 参考示例按指定音符和音素离线合成，宿主为各声部选
 | [降噪前后响度比较](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | 外部处理前后测量同一区段的 LUFS，匹配响度后试听。仅凭 LUFS 无法量化降噪量。 |
 | [立体声相关性与单声道兼容性](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | 比较中侧电平和左右相关性，检查单声道合并时的抵消风险。中央声部也可能包含多种乐器。 |
 | [白噪声下的音高误差](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 用 44.1 kHz 合成单声道的 285 个窗口检查何时需复核音高引导，不输出降噪音频。 |
-| [相关噪声下的音高估计修正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 长笛2例超过700 Hz上限。半周期及谐波检查标记5个低八度及其他3例。无自动编辑。 [半周期](../../examples/sdk/audio-analysis/half-period.md) |
+| [相关噪声下的音高估计修正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 519个窗口。上限从700升至1400 Hz时新增66个命中，丢失1个。默认值不变。 [音高上限](../../examples/sdk/audio-analysis/pitch-ceiling.md) |
 | [自动降噪与音频输出](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | 尚未验证估计噪声特征并导出降噪音频的路径。滤波会同时削弱该频段的乐音。 |
 
 <a id="area-separation"></a>

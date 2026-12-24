@@ -57,6 +57,10 @@ def gates(root):
 class MusicXmlExport(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.reader = None
+        if os.getenv("OSTF_MUSICXML_VEROVIO") == "1":
+            import verovio
+            cls.reader = verovio.toolkit()
         cls.schema = None
         if path := os.getenv("OSTF_MUSICXML_XSD"):
             from lxml import etree
@@ -527,6 +531,168 @@ class MusicXmlExport(unittest.TestCase):
         self.assertIn(b"<dot", xml)
         self.assertIn(b"<chord", xml)
         self.assertIn(b"<backup>", xml)
+
+    def check_grouped_reader(self, xml, groups, start, count, beam_sizes):
+        if self.schema is not None:
+            from lxml import etree
+            self.schema.assertValid(etree.fromstring(xml))
+        if self.reader is None:
+            return
+        from fractions import Fraction
+        reader = self.reader
+        self.assertTrue(reader.loadData(xml.decode("utf-8")))
+        self.assertEqual(reader.getPageCount(), 1)
+        svg = ET.fromstring(reader.renderToSVG(1))
+        self.assertEqual(len(svg.findall(".//*[@class='tuplet']")), 1)
+        self.assertEqual(len(svg.findall(".//*[@class='beam']")), len(beam_sizes))
+        mei = ET.fromstring(reader.getMEI())
+        meters = mei.findall(".//{*}meterSig")
+        self.assertTrue(meters)
+        for meter in meters:
+            self.assertEqual((meter.get("count"), meter.get("unit")), ("+".join(map(str, groups)), "8"))
+        tuplet, = mei.findall(".//{*}tuplet")
+        self.assertEqual((tuplet.get("num"), tuplet.get("numbase")), (str(count), str(count - 1)))
+        notes = tuplet.findall(".//{*}note")
+        self.assertEqual(len(notes), count)
+        self.assertEqual([len(b.findall("{*}note")) for b in tuplet.findall("{*}beam")], beam_sizes)
+        ids = [n.attrib["{http://www.w3.org/XML/1998/namespace}id"] for n in notes]
+        self.assertEqual([(tie.get("startid"), tie.get("endid")) for tie in mei.findall(".//{*}tie")],
+                         [("#" + left, "#" + right) for left, right in zip(ids, ids[1:])])
+        # Compare exact score time. Milliseconds are rounded for triplets.
+        for i, key in enumerate(ids):
+            times = reader.getTimesForElement(key)
+            self.assertEqual(Fraction(*times["qfracOn"][0]) * 480, start + i * (480 // count))
+            self.assertEqual(Fraction(*times["qfracDuration"][0]), Fraction(1, count))
+            tied = Fraction(*times["qfracTiedDuration"][0])
+            self.assertEqual(tied, Fraction(count - 1, count) if i == 0 else -1)
+
+    def test_grouped_beam_fixture(self):
+        fixture = Path(__file__).resolve().parents[3] / "examples/sdk/musicxml-playback/grouped-beams.musicxml"
+        xml = fixture.read_bytes()
+        self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
+        self.check_grouped_reader(xml, [3, 2], 720, 5, [2, 3])
+
+    def test_grouped_beam_projection_matrix(self):
+        from ostf_sdk import stage_notation_beams
+        from ostf_sdk._musicxml_export import _export_musicxml
+        from ostf_sdk._musicxml_import import _import_musicxml
+
+        def groupings(total):
+            if total == 0:
+                yield []
+            for width in (2, 3):
+                if total >= width:
+                    for tail in groupings(total - width):
+                        yield [width, *tail]
+
+        checked = 0
+        for numerator in (5, 6, 7, 9, 12):
+            for groups in groupings(numerator):
+                start = 0
+                for width in groups:
+                    if width == 2:
+                        for count in (3, 5):
+                            raw = melody(1, [Note("held", start, start + 480, 60)],
+                                         meters=[(0, numerator, 8, groups)], tuplets=[("melody", start, count)])
+                            data = stage_notation_beams(raw, ["event:held:1"]).copy_bytes()
+                            xml, _ = _export_musicxml(data)
+                            root = ET.fromstring(xml)
+                            self.assertEqual(root.findtext(".//beats"), "+".join(map(str, groups)))
+                            self.assertEqual(gates(root), ([(1, 60, start, start + 480)], numerator * 240))
+                            self.assertEqual(len(root.findall(".//beam[@number='1']")), count - 1)
+                            self.check_grouped_reader(xml, groups, start, count, [count - 1])
+                            reopened, _ = _import_musicxml(xml)
+                            self.assertEqual(_export_musicxml(reopened)[0], xml)
+                            checked += 1
+                    start += width * 240
+        self.assertEqual(checked, 118)
+
+    def test_pickup_rest_does_not_change_note_grouping(self):
+        for dotted in (False, True):
+            data = melody(2, [Note("e", 720, 1440, 60)], meters=[(0, 6, 8)], pickup_ticks=720, dotted=dotted)
+            xml = self.run_cli(data)
+            pickup, bar = ET.fromstring(xml).findall("part/measure")
+            self.assertIsNotNone(pickup.find("note/dot"))
+            self.assertEqual(len(bar.findall("note/pitch")), 1 if dotted else 2)
+            self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
+
+    def test_silent_pickup_positions(self):
+        from fractions import Fraction
+        for n, d in [(3, 4), (4, 4), (5, 8), (6, 8), (7, 8), (9, 8), (12, 8)]:
+            for ticks in range(240, n * 1920 // d, 240):
+                with self.subTest(meter=(n, d), pickup=ticks):
+                    data = melody(2, [Note("entry", ticks, ticks + 240, 60)],
+                                  meters=[(0, n, d)], pickup_ticks=ticks)
+                    xml = self.run_cli(data)
+                    root = ET.fromstring(xml)
+                    opening = root.find("part/measure")
+                    rests = opening.findall("note")
+                    self.assertEqual(sum(int(e.findtext("duration")) for e in rests), ticks)
+                    self.assertTrue(all(e.find("rest").get("measure") == "no" and e.find("type") is not None
+                                        for e in rests))
+                    self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
+                    if self.reader is not None:
+                        self.assertTrue(self.reader.loadData(xml.decode()))
+                        mei = ET.fromstring(self.reader.getMEI())
+                        key = mei.find(".//{*}note").attrib["{http://www.w3.org/XML/1998/namespace}id"]
+                        self.assertEqual(Fraction(*self.reader.getTimesForElement(key)["qfracOn"][0]) * 480, ticks)
+                    # Earlier SDK files used one measure rest for the same silent pickup.
+                    for item in rests:
+                        opening.remove(item)
+                    opening.append(ET.fromstring(f'<note><rest measure="yes"/><duration>{ticks}</duration>'
+                                                 '<voice>1</voice></note>'))
+                    self.assertEqual(self.run_cli(self.import_cli(ET.tostring(root))), xml)
+                    if ticks == 240:
+                        opening.find("note/rest").set("default-y", "7")
+                        self.import_cli(ET.tostring(root), "SDK.UNSUPPORTED_FORMAT")
+
+    def test_grouped_tuplet_beams(self):
+        from ostf_sdk import stage_notation_beams, stage_notation_splits
+        meters = [(0, 4, 4), (1, 5, 8, [3, 2]), (2, 7, 8, [2, 3, 2])]
+        for count in (3, 5):
+            piano = stage_piano_score(3, [Note("a", 480, 1680, 60)], [Note("b", 1680, 3360, 48)],
+                                      ["a"], dotted=True, meters=meters, pickup_ticks=480,
+                                      tuplets=[("melody", 1200, count), ("lower", 2880, count)]).copy_bytes()
+            source = stage_notation_beams(piano, ["event:a:2", "event:b:3"]).copy_bytes()
+            xml = self.run_cli(source)
+            root = ET.fromstring(xml)
+            self.assertEqual([m.findtext("attributes/time/beats") for m in root.findall("part/measure")],
+                             ["4", "3+2", "2+3+2"])
+            self.assertEqual(len(root.findall(".//time-modification")), 2 * count)
+            self.assertEqual(len(root.findall(".//beam[@number='1']")), 2 * (count - 1))
+            self.assertEqual(len(root.findall(".//beam[@number='2']")), 8 if count == 5 else 0)
+            self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
+            if self.reader is not None:
+                from fractions import Fraction
+                self.assertTrue(self.reader.loadData(xml.decode()))
+                mei = ET.fromstring(self.reader.getMEI())
+                self.assertEqual([e.get("count") for e in mei.findall(".//{*}meterSig")][-2:], ["3+2", "2+3+2"])
+                step = 480 // count
+                expected = [480, *range(1200, 1680, step), 1680, 2160, *range(2880, 3360, step)]
+                notes = mei.findall(".//{*}note")
+                self.assertEqual(len(notes), len(expected))
+                for index, (note, tick) in enumerate(zip(notes, expected)):
+                    times = self.reader.getTimesForElement(note.attrib["{http://www.w3.org/XML/1998/namespace}id"])
+                    self.assertEqual(Fraction(*times["qfracOn"][0]) * 480, tick)
+                    if index <= count:
+                        self.assertEqual(note.get("staff"), "2")
+                self.assertEqual(len(ET.fromstring(self.reader.renderToSVG(1)).findall(".//*[@class='beam']")), 2)
+            self.import_cli(xml.replace(b">begin</beam>", b">continue</beam>", 1), "beam positions")
+            split = stage_notation_splits(source, [("a", 720 + 480 // count)]).copy_bytes()
+            self.run_cli(split, "manual tie split ownership")
+            self.assertFalse(self.target.exists())
+
+    def test_chord_beam_hooks(self):
+        from ostf_sdk import stage_notation_beams
+        for start, first, last, hook in [(120, 240, 480, "forward hook"), (0, 240, 360, "backward hook")]:
+            data = melody(1, [Note("a", start, first, 60), Note("b", start, first, 64), Note("next", first, last, 62)],
+                          dotted=True, allow_chords=True)
+            xml = self.run_cli(stage_notation_beams(data).copy_bytes())
+            root = ET.fromstring(xml)
+            self.assertEqual(root.findtext(".//beam[@number='2']"), hook)
+            self.assertEqual(len(root.findall(".//beam[@number='1']")), 2)
+            self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
+            self.import_cli(xml.replace(b'number="2"', b'number="3"', 1), "beam positions")
 
     def test_meters_pickup_and_tuplets(self):
         data = melody(3, [], meters=[(0, 3, 4), (1, 5, 8, (3, 2)), (2, 6, 8)], pickup_ticks=480)

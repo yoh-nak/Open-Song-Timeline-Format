@@ -78,13 +78,14 @@ static void pedal_events(Queue &q,unsigned n,unsigned packet,bool reference) {
 }
 
 #include "clap_tracks.hpp"
-enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail, restartLoop };
+enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail, restartLoop, retained };
 
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
                       bool periodic,bool sliced,Workload workload,unsigned requested,
                       const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id) {
     const bool pedals=workload==Workload::pedals;
-    const bool loop=workload==Workload::restartLoop;
+    const bool retained=workload==Workload::retained;
+    const bool loop=retained || workload==Workload::restartLoop;
     const auto requestedFault=workload==Workload::recover ? RouteFault::partial :
         workload==Workload::recoveryFail ? RouteFault::rollback : RouteFault::none;
     const bool automated=loop || requestedFault!=RouteFault::none || workload==Workload::automated;
@@ -162,9 +163,10 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     struct Route {
         unsigned shift=0;
         bool recovered=false;
-        double stopReset=0,detach=0,prepare=0,start=0;
+        double stopReset=0,detach=0,prepare=0,start=0,revert=0,pluginStop=0;
     };
     std::vector<Route> routes(passes);
+    std::vector<RoutePair> records(loop ? passes : 0);
     std::vector<Row> rows(passes*count);
     // Pre-touch the stereo capture before Start. Limit storage to 128 MiB.
     const size_t samples=compare ? rows.size()*capacity*2 : 0;
@@ -178,7 +180,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     CHECK(QueryPerformanceFrequency(&hz));
     unsigned full=0;
     LARGE_INTEGER stopped{},transfer_begin{},transfer_end{},restarted{};
-    LARGE_INTEGER resetDone{},starting{};
+    LARGE_INTEGER resetDone{},starting{},revertBegin{},revertEnd{},pluginBegin{};
     unsigned shift=0;
     RouteValues original{};
     Automation changes[2];
@@ -186,14 +188,20 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         route_params(changes[0],automation_targets(1),0);
         route_params(changes[1],automation_targets(2),0);
     }
+    // Registration belongs to this host thread only. Undo it even on probe errors.
+    struct Registration {
+        HANDLE task=nullptr;
+        ~Registration(){ if (task) AvRevertMmThreadCharacteristics(task); }
+    } registration;
     for (unsigned pass=0;pass<passes;++pass) {
         if (pass || reroute) {
+            if (loop && pass) CHECK(QueryPerformanceCounter(&pluginBegin));
             p->stop_processing(p);
             bool loaded;
             if (automated && pass) {
                 CHECK(QueryPerformanceCounter(&transfer_begin));
                 const auto fault=loop && pass%2==0 ? RouteFault::partial : requestedFault;
-                const auto result=move_route(p,original,fault,shift);
+                const auto result=move_route(p,original,fault,shift,loop ? &records[pass] : nullptr);
                 CHECK(QueryPerformanceCounter(&transfer_end));
                 const bool recovered=result==RouteResult::recovered;
                 if (!recovered) shift=(shift+5)%16;
@@ -220,12 +228,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         DEVICE_OK(render->GetBuffer(capacity,&data));
         DEVICE_OK(render->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT));
         CHECK(ResetEvent(signal.value));
-        // Registration belongs to this host thread only. Undo it even on probe errors.
-        struct Registration {
-            HANDLE task=nullptr;
-            ~Registration(){ if (task) AvRevertMmThreadCharacteristics(task); }
-        } registration;
-        if (mmcss) {
+        if (mmcss && !registration.task) {
             DWORD index=0;
             registration.task=AvSetMmThreadCharacteristicsW(L"Audio",&index);
             CHECK(registration.task);
@@ -296,6 +299,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             if (loop && pass) {
                 auto &route=routes[pass];
                 route.stopReset=(resetDone.QuadPart-stopped.QuadPart)*1e6/hz.QuadPart;
+                route.revert=retained ? 0. : (revertEnd.QuadPart-revertBegin.QuadPart)*1e6/hz.QuadPart;
+                route.pluginStop=(transfer_begin.QuadPart-pluginBegin.QuadPart)*1e6/hz.QuadPart;
                 route.detach=(transfer_begin.QuadPart-resetDone.QuadPart)*1e6/hz.QuadPart;
                 route.prepare=(starting.QuadPart-transfer_end.QuadPart)*1e6/hz.QuadPart;
                 route.start=(restarted.QuadPart-starting.QuadPart)*1e6/hz.QuadPart;
@@ -305,10 +310,21 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         DEVICE_OK(stream->Stop());
         DEVICE_OK(stream->Reset());
         if (loop) CHECK(QueryPerformanceCounter(&resetDone));
-        if (registration.task) {
+        if (registration.task && (!retained || pass+1==passes)) {
+            if (loop) CHECK(QueryPerformanceCounter(&revertBegin));
             CHECK(AvRevertMmThreadCharacteristics(registration.task));
             registration.task=nullptr;
+            if (loop) CHECK(QueryPerformanceCounter(&revertEnd));
         }
+    }
+    if (loop) {
+        std::ofstream out("transitions.bin",std::ios::binary);
+        for (unsigned i=1;i<passes;++i)
+            CHECK(records[i].before.write(out) && records[i].after.write(out));
+        out.close();
+        CHECK(out && records.back().before.file("captured.bin") &&
+              records.back().after.file("recovered.bin") && records[passes-2].after.file("moved.bin"));
+        std::cout<<"final MMCSS revert us "<<(revertEnd.QuadPart-revertBegin.QuadPart)*1e6/hz.QuadPart<<"\n";
     }
     if (compare) {
         // Replay after stopping WASAPI and reverting MMCSS. Use a new instance
@@ -354,7 +370,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
     const bool recoveryTrace=loop || routes.back().recovered;
-    const std::string path=loop ? "wasapi-restart-loop.csv"
+    const std::string path=retained ? "wasapi-restart-retained.csv" : loop ? "wasapi-restart-loop.csv"
                                     : recoveryTrace ? "wasapi-recovered.csv"
                                     : automated ? "wasapi-automation-restart.csv"
                                     : reroute ? "wasapi-reroute.csv"
@@ -372,7 +388,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (reroute) out<<",route_shift";
     if (automated) out<<",param_events,wait_us,pass_cpu_us,restart_us,transfer_us";
     if (recoveryTrace) out<<",recovered";
-    if (loop) out<<",restart_loop,stop_reset_us,detach_us,prepare_us,start_us";
+    if (loop) out<<",restart_loop,stop_reset_us,detach_us,prepare_us,start_us,retained,revert_us,plugin_stop_us";
     out<<"\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {
@@ -389,7 +405,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         if (loop) {
             const Route emptyRoute{};
             const auto &route=i%count ? emptyRoute : routes[i/count];
-            out<<",1,"<<route.stopReset<<','<<route.detach<<','<<route.prepare<<','<<route.start;
+            out<<",1,"<<route.stopReset<<','<<route.detach<<','<<route.prepare<<','<<route.start
+               <<','<<retained<<','<<route.revert<<','<<route.pluginStop;
         }
         out<<'\n';
         empty+=x.padding==0;

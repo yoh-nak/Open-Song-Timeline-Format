@@ -1,4 +1,16 @@
 {
+  "700 Hzを超える候補と従来の推定がオクターブ違いの場合に前後の窓を照合し、高音で失う一致も測る。": {
+    "en": "Compare neighboring windows for octave conflicts above 700 Hz and count lost high-note matches.",
+    "ja": "700 Hzを超える候補と従来の推定がオクターブ違いの場合に前後の窓を照合し、高音で失う一致も測る。",
+    "es": "Comparar ventanas vecinas ante conflictos de octava por encima de 700 Hz y medir aciertos agudos perdidos.",
+    "zh": "对700 Hz以上候选与原估计的八度冲突核对相邻窗口，并统计损失的高音命中。"
+  },
+  "The offline onset-pitch-ceiling/1 example compared four ceilings on 519 flute and cello centers. At 1400 Hz, 66 labels gained matches and one lost its match versus 700 Hz. The harmonic guard lost another high match. Defaults unchanged.": {
+    "en": "The offline onset-pitch-ceiling/1 example compared four ceilings on 519 flute and cello centers. At 1400 Hz, 66 labels gained matches and one lost its match versus 700 Hz. The harmonic guard lost another high match. Defaults unchanged.",
+    "ja": "オフライン例 onset-pitch-ceiling/1 はフルートとチェロ519区間で上限4種を比較。1400 Hzでは700 Hzに対し一致66件を得て1件を失った。倍音照合で高域の一致をさらに1件失った。既定値は維持。",
+    "es": "El ejemplo sin conexión onset-pitch-ceiling/1 comparó cuatro límites en 519 ventanas de flauta y violonchelo. Con 1400 Hz se ganaron 66 aciertos y se perdió uno frente a 700 Hz. El control armónico perdió otro acierto agudo. Sin cambiar el límite inicial.",
+    "zh": "离线示例 onset-pitch-ceiling/1 对长笛及大提琴519个窗口比较4种上限。1400 Hz相比700 Hz新增66个命中，丢失1个；谐波校验又丢失1个高音命中。默认值不变。"
+  },
   "別区間で700 Hz上限付近の推定とオクターブ誤りを測り、探索範囲の変更可否を検討する。": {
     "en": "Test pitch estimates near the 700 Hz ceiling on separate passages and measure false octave changes before considering a range adjustment.",
     "ja": "別区間で700 Hz上限付近の推定とオクターブ誤りを測り、探索範囲の変更可否を検討する。",

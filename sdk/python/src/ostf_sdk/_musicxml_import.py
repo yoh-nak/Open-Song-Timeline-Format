@@ -9,10 +9,11 @@ from xml.etree import ElementTree as ET
 
 from . import SdkError
 from ._musicxml import MusicXmlTempoError, read_xml
-from ._musicxml_export import _export_musicxml, _export_part
+from ._musicxml_export import _export_musicxml, _export_part, _spell_pickup
 from ._musicxml_lyrics import read_lines, vocal_data
 from ._musicxml_parts import _MAX_PARTS, _check, _join_scores
-from ._notation_melody import _DOTTED, _LIMIT, _VALUES, stage_notation_melody, stage_notation_rests, stage_piano_score
+from ._notation_melody import (_DOTTED, _LIMIT, _VALUES, stage_notation_beams,
+                               stage_notation_melody, stage_notation_rests, stage_piano_score)
 from ._note_staging import CoreNotePlacement
 
 
@@ -137,7 +138,10 @@ def _read_notes(part, piano, lines, rests):
             modification = item.find("time-modification")
             if modification is not None and item.find("notations/tuplet[@type='start']") is not None:
                 groups.append(("lower" if hand else "melody", onset, _number(modification.findtext("actual-notes"))))
-            if item.find("dot") is not None or item.findtext("type") == "16th" and modification is None:
+            # A dotted pickup rest spells elapsed time and says nothing about
+            # whether the writer used dotted rhythm for the following pitches.
+            pickup_rest = not index and bar.get("implicit") == "yes" and item.find("rest[@measure='no']") is not None
+            if not pickup_rest and (item.find("dot") is not None or item.findtext("type") == "16th" and modification is None):
                 dotted = True
             if previous is None:
                 rest = item.find("rest")
@@ -171,8 +175,12 @@ def _read_notes(part, piano, lines, rests):
     upper, lower = [[CoreNotePlacement(*row) for row in voice] for voice in voices]
     options = dict(dotted=dotted, tuplets=groups, meters=meters, pickup_ticks=pickup)
     if piano:
-        return stage_piano_score(len(part), upper, lower, cross, **options)
-    return stage_notation_melody(len(part), upper, lower_voice=lower if dual else None, allow_chords=True, **options)
+        result = stage_piano_score(len(part), upper, lower, cross, **options)
+    else:
+        result = stage_notation_melody(len(part), upper, lower_voice=lower if dual else None, allow_chords=True, **options)
+    if pickup:
+        _spell_pickup(part[0], pickup, meters[0][1:])
+    return result
 
 
 def _split_member(note, lengths, types):
@@ -259,6 +267,41 @@ def _rest_ticks(quarter):
     return ticks
 
 
+def _restore_beams(part, score):
+    """Infer primary breaks from MusicXML, then require exact beam replay at both levels."""
+    if part.find(".//beam") is None:
+        return score
+    source = json.dumps(score, separators=(",", ":")).encode()
+    automatic = json.loads(stage_notation_beams(source).copy_bytes())["notation"]
+    # Position by measure and voice, not XML IDs. Ignore following chord members.
+    incoming = set()
+    for bar, measure in zip(part, automatic["measures"], strict=True):
+        tick = 0
+        for item in bar:
+            if item.tag == "backup":
+                tick = 0
+            elif item.tag == "note" and item.find("chord") is None:
+                if item.findtext("beam[@number='1']") in ("continue", "end"):
+                    incoming.add((measure["id"], item.findtext("voice"), tick))
+                tick += int(item.findtext("duration"))
+    events = {e["id"]: e for e in automatic["events"]}
+    cuts = []
+    for span in automatic["spans"]:
+        if span["kind"] != "beam" or span["beamLevel"] != 1:
+            continue
+        previous = None
+        for index, key in enumerate(span["eventIds"]):
+            event = events[key]
+            chord = event.get("chordGroup")
+            if index and (chord is None or chord != previous):
+                position = (event["measureId"], "1" if event["voiceId"] == "voice" else "2",
+                            _rest_ticks(event["offsetQuarter"]))
+                if position not in incoming:
+                    cuts.append(key)
+            previous = chord
+    return json.loads(stage_notation_beams(source, cuts).copy_bytes())
+
+
 def _import_part(root, data, normalized=False):
     if normalized:
         part, name = root.find("part"), root.findtext("part-list/score-part/part-name")
@@ -286,6 +329,7 @@ def _import_part(root, data, normalized=False):
                   not in automatic]
         if custom:
             score = json.loads(stage_notation_rests(staged, custom).copy_bytes())
+    score = _restore_beams(part, score)
     if lines:
         score["notation"]["lyrics"] = lines
         score["lyrics"] = vocal_data(score, lines)
@@ -297,6 +341,11 @@ def _import_part(root, data, normalized=False):
     reopened, _ = _export_part(result)
     replay = ET.fromstring(reopened)
     splits = _expand_ties(part, replay.find("part"))
+    if part.find(".//beam") is not None:
+        def beam_rows(tree):
+            return [[_signature(beam) for beam in note.findall("beam")] for note in tree.findall(".//note")]
+        _require(beam_rows(root) == beam_rows(replay),
+                 "MusicXML beam positions, levels or hooks cannot be reproduced. No output written.")
     _require(_signature(root) == _signature(replay),
              "MusicXML contains notation or structure the SDK cannot reproduce. No output written.")
     return result, {"reportVersion": 1, "operation": "import-musicxml", "musicXmlVersion": "4.0",

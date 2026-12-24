@@ -166,15 +166,43 @@ static bool save_route(const clap_plugin_t *p,const char *file) {
     return saved && output.good();
 }
 
+// Probe 1 records have a fixed size. Defer all loop file writes until
+// after the final MMCSS revert, retaining both sides of every transition.
+struct RouteRecord {
+    std::array<char,132> bytes{};
+    size_t used=0;
+    bool capture(const clap_plugin_t *p) {
+        auto state=static_cast<const clap_plugin_state_t*>(p->get_extension(p,CLAP_EXT_STATE));
+        clap_ostream_t out{this,[](const clap_ostream_t *s,const void *src,uint64_t n)->int64_t {
+            auto &record=*static_cast<RouteRecord*>(s->ctx);
+            if (n>record.bytes.size()-record.used) return -1;
+            std::memcpy(record.bytes.data()+record.used,src,size_t(n));
+            record.used+=size_t(n);
+            return int64_t(n);
+        }};
+        return state && state->save(p,&out) && used==bytes.size();
+    }
+    bool write(std::ostream &out) const {
+        return used==bytes.size() && bool(out.write(bytes.data(),std::streamsize(used)));
+    }
+    bool file(const char *name) const {
+        std::ofstream out(name,std::ios::binary);
+        if (!write(out)) return false;
+        out.close();
+        return out.good();
+    }
+};
+struct RoutePair { RouteRecord before,after; };
+
 // Audio processing is stopped. Read every source before writing any destination.
 enum class RouteFault { none, partial, rollback };
 enum class RouteResult { moved, recovered, failed };
 
-static RouteResult move_route(const clap_plugin_t *p,RouteValues &captured,RouteFault fault,unsigned source) {
+static RouteResult move_route(const clap_plugin_t *p,RouteValues &captured,RouteFault fault,unsigned source,RoutePair *records) {
     const unsigned destination=(source+5)%16;
     auto params=static_cast<const clap_plugin_params_t*>(p->get_extension(p,CLAP_EXT_PARAMS));
     if (!params || !read_route(p,source,captured) || captured!=automation_targets(2) ||
-        !save_route(p,"captured.bin")) return RouteResult::failed;
+        !(records ? records->before.capture(p) : save_route(p,"captured.bin"))) return RouteResult::failed;
     Automation batch,restore;
     route_params(batch,captured,destination);
     route_params(restore,captured,source);
@@ -182,7 +210,7 @@ static RouteResult move_route(const clap_plugin_t *p,RouteValues &captured,Route
     params->flush(p,&batch.in,&batch.out);
     RouteValues checked{};
     const bool matched=read_route(p,destination,checked) && checked==captured;
-    if (matched && save_route(p,"moved.bin")) return RouteResult::moved;
+    if (matched && (records ? records->after.capture(p) : save_route(p,"moved.bin"))) return RouteResult::moved;
 
     // Verify that the fault actually changed the source before testing rollback.
     const bool partial=!matched && read_route(p,source,checked) && checked!=captured;
@@ -192,7 +220,7 @@ static RouteResult move_route(const clap_plugin_t *p,RouteValues &captured,Route
         std::cerr<<"rollback mismatch before WASAPI restart\n";
         return RouteResult::failed;
     }
-    if ((fault!=RouteFault::none && !partial) || !save_route(p,"recovered.bin"))
+    if ((fault!=RouteFault::none && !partial) || !(records ? records->after.capture(p) : save_route(p,"recovered.bin")))
         return RouteResult::failed;
     return RouteResult::recovered;
 }

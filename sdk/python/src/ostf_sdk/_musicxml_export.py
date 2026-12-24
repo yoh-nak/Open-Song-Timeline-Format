@@ -11,7 +11,7 @@ from . import ByteSequence, SdkError
 from ._json import parse_json
 from ._musicxml_lyrics import detach_lines, write_lines
 from ._musicxml_parts import _check, _split_scores
-from ._notation_melody import _LIMIT, _review
+from ._notation_melody import _LIMIT, _meter_map, _review
 
 
 def _unsupported():
@@ -43,13 +43,15 @@ def _score(data):
         notation["parts"][0]["name"] = "Piano" if piano else "Melody"
         lyrics = detach_lines(score)
         canonical = json.dumps(score, separators=(",", ":")).encode()
-        _, _, _, _, _, plan, beams, meters, _, ending, repeats, jump, directions = _review(
+        _, _, _, _, _, plan, _, meters, _, ending, repeats, jump, directions = _review(
             canonical, True, True, True)
         notation["parts"][0]["name"] = name
     except (KeyError, IndexError, TypeError, ValueError, InvalidOperation, SdkError, RecursionError):
         raise _unsupported() from None
     # Reviewed written rest groups (slot 7) are fully encoded by the rest events.
-    if plan or beams or repeats or jump or any(directions[:7] + directions[8:]) or ending != (0, "regular"):
+    if directions[6]:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", "MusicXML cannot retain manual tie split ownership. No output written.")
+    if plan or repeats or jump or any(directions[:6] + directions[8:]) or ending != (0, "regular"):
         raise _unsupported()
     return score["notation"], lyrics, title, format(Decimal(bpm), "f"), {row[0]: row[1:] for row in meters}
 
@@ -65,7 +67,30 @@ def _text(parent, name, value):
     ET.SubElement(parent, name).text = str(value)
 
 
-def _note(bar, event, voice, chord, ties, tuplets, piano):
+def _beam_marks(notation):
+    # A chord shares one stem. Emit beam marks on its first written member.
+    events = {e["id"]: e for e in notation["events"]}
+    marks = defaultdict(list)
+    for span in notation["spans"]:
+        if span["kind"] != "beam":
+            continue
+        heads = []
+        previous = None
+        for key in span["eventIds"]:
+            chord = events[key].get("chordGroup")
+            if chord is None or chord != previous:
+                heads.append(key)
+            previous = chord
+        for index, key in enumerate(heads):
+            if "beamHook" in span:
+                value = span["beamHook"] + " hook"
+            else:
+                value = "begin" if index == 0 else "end" if index == len(heads) - 1 else "continue"
+            marks[key].append((span["beamLevel"], value))
+    return marks
+
+
+def _note(bar, event, voice, chord, ties, tuplets, piano, beams):
     note = ET.SubElement(bar, "note")
     if chord:
         ET.SubElement(note, "chord")
@@ -97,6 +122,8 @@ def _note(bar, event, voice, chord, ties, tuplets, piano):
         _text(note, "stem", event["stem"])
     if piano:
         _text(note, "staff", 2 if event["staffId"] == "bass" else 1)
+    for level, value in beams:
+        ET.SubElement(note, "beam", number=str(level)).text = value
     if ties or tuplets:
         notation = ET.SubElement(note, "notations")
         for kind in ties:
@@ -106,6 +133,37 @@ def _note(bar, event, voice, chord, ties, tuplets, piano):
             if kind == "start":
                 element.set("bracket", "yes")
                 element.set("show-number", "actual")
+
+
+def _spell_pickup(bar, ticks, meter):
+    """Give a silent pickup explicit beat lengths instead of a nominal full-bar rest."""
+    bars, _ = _meter_map(1, [(0, *meter)], ticks, (0, "regular"))
+    values = {240: "eighth", 480: "quarter", 720: "quarter"}
+    items = []
+    for item in bar:
+        rest = item.find("rest")
+        # Only normalize the exact earlier SDK spelling. Never remove unknown XML.
+        if (item.tag != "note" or rest is None or rest.attrib != {"measure": "yes"}
+                or len(rest) or (rest.text or "").strip() or item.findtext("duration") != str(ticks)
+                or [e.tag for e in item] not in (["rest", "duration", "voice"], ["rest", "duration", "voice", "staff"])
+                or item.attrib or any(e.attrib or len(e) for e in item[1:])):
+            items.append(item)
+            continue
+        start = 0
+        for stop in bars[0].ends:
+            length = stop - start
+            note = ET.Element("note")
+            ET.SubElement(note, "rest", measure="no")
+            _text(note, "duration", length)
+            _text(note, "voice", item.findtext("voice"))
+            _text(note, "type", values[length])
+            if length == 720:
+                ET.SubElement(note, "dot")
+            if item.find("staff") is not None:
+                _text(note, "staff", item.findtext("staff"))
+            items.append(note)
+            start = stop
+    bar[:] = items
 
 
 def _export_part(data):
@@ -120,11 +178,14 @@ def _export_part(data):
     for event in notation["events"]:
         events[event["measureId"], event["voiceId"]].append(event)
     starts, stops = set(), set()
+    beams = _beam_marks(notation)
     tuplets = defaultdict(list)
     for span in notation["spans"]:
         if span["kind"] == "tuplet":
             for kind in ("start", "end"):
                 tuplets[span[kind]["eventId"]].append("start" if kind == "start" else "stop")
+            continue
+        if span["kind"] == "beam":
             continue
         if span["kind"] != "tie":
             raise _unsupported()
@@ -164,9 +225,11 @@ def _export_part(data):
             for event in events[measure["id"], voice["id"]]:
                 group = event.get("chordGroup")
                 ties = [kind for kind, ids in (("stop", stops), ("start", starts)) if event["id"] in ids]
-                _note(bar, event, number, group is not None and group == previous, ties, tuplets[event["id"]], piano)
+                _note(bar, event, number, group is not None and group == previous, ties, tuplets[event["id"]], piano, beams[event["id"]])
                 previous = group
                 write_lines(bar[-1], lyrics.get(event["id"], ()))
+        if measure.get("implicit"):
+            _spell_pickup(bar, _ticks(measure["durationQuarter"]), meters[0])
     output = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     if len(output) > _LIMIT:
         raise SdkError("SDK.RESOURCE_LIMIT", "MusicXML exceeds 1 MiB.")

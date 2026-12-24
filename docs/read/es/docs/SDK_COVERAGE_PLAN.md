@@ -67,6 +67,8 @@
 
 [separation-host/26](../../../../examples/sdk/separation-host/README.md#stereo-quality) · Windows x64 rc.4, Python 3.12.14. HPSS estéreo sintético. 16 picos alineados, canales intercambiables, lado mudo a cero. Pérdida de 1,83–4,55 dB en 10 ms.
 
+[separation-host/27](../../../../examples/sdk/separation-host/README.md#interaction) · Windows x64 rc.4, Python 3.12.14. HPSS estéreo sintético, seis casos. Tono opuesto redujo energía de los primeros 10 ms en 0,36–2,52 dB. Picos alineados.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
@@ -1146,6 +1148,8 @@ El ejemplo audio-analysis compara cuatro métodos de selección de picos débile
 El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres distancias mínimas de los ataques de cuerda conservados.
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
+
+El ejemplo sin conexión onset-pitch-ceiling/1 comparó cuatro límites en 519 ventanas de flauta y violonchelo. Con 1400 Hz se ganaron 66 aciertos y se perdió uno frente a 700 Hz. El control armónico perdió otro acierto agudo. Sin cambiar el límite inicial.
 
 El diagnóstico sin conexión onset-half-period/1 encontró dos mínimos de flauta apenas por encima de 700 Hz. Residuo y armónicos recuperaron cinco octavas bajas sin perder los 135 aciertos aptos. Otros tres casos marcados siguieron fuera de margen. Sin cambios predeterminados.
 
