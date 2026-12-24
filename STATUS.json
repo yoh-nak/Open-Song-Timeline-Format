@@ -1,4 +1,13 @@
 {
+  "onsetSignedOffsets": {
+    "branch": "develop",
+    "verifiedSource": "4f9f1dfa135a1bb822c40650fd936c36ad597f79",
+    "scope": "examples/sdk/audio-analysis/onset_signed_offsets.py, test_onset_signed_offsets.py, signed-offsets.md. Offline onset-signed-offsets/1.",
+    "verified": "Windows x64 Python 3.12.14, mono 44100 Hz. 79 analysis tests and 12 catalog tests. 345 centers, 153 estimated, 111 within 25 cents. 151 comparable boundaries. Two false flags removed. One of 42 deviations flagged.",
+    "limits": "Nominal annotations, two flutes and later passages of two cellos. No vibrato inference, automatic correction, DAW, SDK export or default change.",
+    "next": "Check the eight low-octave estimates against half-period residuals and harmonic evidence, retaining matched controls.",
+    "command": "cd examples/sdk/audio-analysis && python onset_signed_offsets.py MUSICNET_DIR fresh-offsets.json"
+  },
   "embeddedLimiterQueue": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "5cec00be7d277eeb26f16e921ba41363915a7079",

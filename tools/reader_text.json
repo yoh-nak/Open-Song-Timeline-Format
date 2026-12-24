@@ -1,4 +1,16 @@
 {
+  "1オクターブ低い推定8件で半周期の残差と倍音を調べ、注釈と一致した対照例でも誤判定を測る。": {
+    "en": "Check the eight low-octave estimates against half-period residuals and harmonic evidence, retaining matched controls.",
+    "ja": "1オクターブ低い推定8件で半周期の残差と倍音を調べ、注釈と一致した対照例でも誤判定を測る。",
+    "es": "Comparar los ocho casos una octava baja con residuos de medio período y armónicos, incluyendo controles acertados.",
+    "zh": "检查低八度的8例估计的半周期残差和谐波，同时在命中标注的对照组中测量误判。"
+  },
+  "The offline onset-signed-offsets/1 study estimated 153 of 345 flute and cello centers. Among 151 with outer context the change-only check removed two false flags and missed 41 of 42 deviations. No automatic use.": {
+    "en": "The offline onset-signed-offsets/1 study estimated 153 of 345 flute and cello centers. Among 151 with outer context the change-only check removed two false flags and missed 41 of 42 deviations. No automatic use.",
+    "ja": "オフライン例 onset-signed-offsets/1 はフルートとチェロ345区間中153件で音高を推定。外側の窓が揃う151件では音高変化時に絞ると誤検出2件が消え、範囲外42件中41件を見逃した。自動適用なし。",
+    "es": "El estudio sin conexión onset-signed-offsets/1 estimó 153 de 345 ventanas de flauta y violonchelo. En 151 con contexto, limitar la revisión a cambios evitó dos falsas alarmas y omitió 41 de 42 desviaciones. Sin aplicación automática.",
+    "zh": "离线示例 onset-signed-offsets/1 在长笛及大提琴345个窗口中估计153个音高。151例有外侧窗口，仅检查音高变化消除2例误报，42个偏差中漏报41个。无自动应用。"
+  },
   "別録音で音高差の方向と大きさを測り、同音の反復と音高変化を区別してから確認条件を再検討する。": {
     "en": "Measure signed pitch offsets on separate recordings and distinguish repeated notes from changes before considering new flags.",
     "ja": "別録音で音高差の方向と大きさを測り、同音の反復と音高変化を区別してから確認条件を再検討する。",

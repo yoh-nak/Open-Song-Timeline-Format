@@ -1143,6 +1143,8 @@ El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres di
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
 
+El estudio sin conexión onset-signed-offsets/1 estimó 153 de 345 ventanas de flauta y violonchelo. En 151 con contexto, limitar la revisión a cambios evitó dos falsas alarmas y omitió 41 de 42 desviaciones. Sin aplicación automática.
+
 El ejemplo sin conexión onset-boundary-validation/1 evaluó 571 ventanas en otros pasajes de las mismas cuatro grabaciones. La regla omitió ambas desviaciones y marcó un acierto. Sin aplicación automática.
 
 El ejemplo sin conexión onset-period-harmonics/1 repitió 12 casos de violonchelo. La revisión exploratoria de notas y picos vecinos marcó dos de tres errores y ninguno de nueve aciertos. Sin edición automática.

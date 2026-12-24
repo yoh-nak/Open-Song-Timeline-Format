@@ -1730,6 +1730,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+The offline onset-signed-offsets/1 study estimated 153 of 345 flute and cello centers. Among 151 with outer context the change-only check removed two false flags and missed 41 of 42 deviations. No automatic use.
+
 The offline onset-boundary-validation/1 example checked 571 centers in disjoint passages of the same four recordings. The frozen adjacent-note rule missed both label deviations and flagged one match. No automatic use.
 
 The offline onset-period-harmonics/1 example replayed 12 cello retries. A post hoc check using adjacent labels and peaks flagged two of three misses and none of nine matches. No automatic edits.
