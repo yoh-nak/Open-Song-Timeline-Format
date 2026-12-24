@@ -15,7 +15,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **32** · △ 実験段階 **35** · E 参照例 **54**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **37** · △ 実験段階 **35** · E 参照例 **49**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [機器・LLMからの解析依頼](#scope-analysis-external) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -80,7 +80,7 @@
 | [ミックスダウン・WAV書出](compatibility.ja.md#formats) | **E** | E | ? | — | ? | **SDK**　直列DSPでPCMを生成。WAV保存はオフライン例で確認。<br>**ホスト**　全トラックの描画、バス合成、残響末尾処理、符号化 |
 | [ステム書き出し](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　NodeとC#の例で合成歌声2パートを個別に受け渡し。<br>**ホスト**　任意のトラック・バス選択と一括書出 |
 | [ネットワークと共同制作](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　WAVの差し替え案を承認し、相互TLSで送信して確定済みのプロジェクトを書き出します。<br>**ホスト**　利用者登録、証明書の発行・失効、別端末間の信頼設定はホストが担当します。 |
-| [プロジェクト間の音符交換](#scope-exchange-dawproject) | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | **SDK**　開発版Python CLIでDAWprojectと音符・ベロシティを相互変換。歌声形式の変換は別の参照例です。<br>**ホスト**　欠落の確認、受け側製品での検証 |
+| [プロジェクト間の音符交換](#scope-exchange-dawproject) | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | **SDK**　開発版Python CLIでDAWprojectの音符・ベロシティと、別途導入するLibreSVIPによる歌声6形式の音符・歌詞を相互変換。<br>**ホスト**　欠落の確認、受け側製品での検証 |
 | [歌手の割当と歌声の再現](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　2声のIPA例で、声部別の再合成と検証済み保存WAVの再生を確認。<br>**ホスト**　配役、声フォント管理、再生方法の選択 |
 
 <a id="details"></a>
@@ -116,7 +116,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 [◇ 外部機器・LLMからホスト経由で変換を依頼する設計案（未実装）](../../examples/sdk/external-conversion.md#plan.ja)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **P** プレビュー · **△** 実験段階 · **E** 参照例 · **?** 未検証
+[記号の凡例](#legend) · **判&#8288;定**　**◎** 安定保証 · **P** プレビュー · **△** 実験段階 · **?** 未検証
 
 **DAW / PLG / EXT**　**D** 開発版 · **F** ファイル · **?** 未確認 · **◇** 計画中 · **—** 非該当
 
@@ -132,11 +132,11 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [楽譜認識 · PDF / PNG → OSTF](conversion.ja.md#recognition)<a id="scope-recognition"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 指定のPDF・PNGの確認済み認識結果からスコア候補を生成。音符ID・音高・発音区間を再読込で照合し、承認内容の一致を確認。 |
 | [楽譜PDF書出 · OSTF → PDF](conversion.ja.md#pdf-export)<a id="scope-pdf-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。 |
 | [実機スキャン・DAW連携](conversion.ja.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | 付属ファイルと模擬スキャンで確認。実機スキャナーとDAWの接続は未検証です。 |
-| [歌声プロジェクト相互変換 · SVP](conversion.ja.md#svp)<a id="scope-exchange-svp"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。 |
-| [歌声プロジェクト相互変換 · VSQX](conversion.ja.md#vsqx)<a id="scope-exchange-vsqx"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。出力言語を指定。 |
-| [歌声プロジェクト相互変換 · VPR](conversion.ja.md#vpr)<a id="scope-exchange-vpr"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。空のトラック名は再生成。 |
-| [歌声プロジェクト相互変換 · USTX](conversion.ja.md#ustx)<a id="scope-exchange-ustx"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。 |
-| [VSQ / UST](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-legacy-vocal-files"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | LibreSVIP 2.9.3、Shift_JISのかな歌詞。VSQは3声24音、USTは単声8音で音高・発音区間・歌詞を往復照合。 |
+| [歌声プロジェクト相互変換 · SVP](conversion.ja.md#svp)<a id="scope-exchange-svp"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 |
+| [歌声プロジェクト相互変換 · VSQX](conversion.ja.md#vsqx)<a id="scope-exchange-vsqx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。 |
+| [歌声プロジェクト相互変換 · VPR](conversion.ja.md#vpr)<a id="scope-exchange-vpr"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。空の名前は再生成。 |
+| [歌声プロジェクト相互変換 · USTX](conversion.ja.md#ustx)<a id="scope-exchange-ustx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 |
+| [VSQ / UST](../../examples/sdk/vocal-cli.md#guide.ja)<a id="scope-legacy-vocal-files"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI。Shift_JISのかな歌詞でVSQは3声24音、USTは単声8音。6形式間の直接変換は単声で全30方向を確認。 |
 | [歌声編集ソフトでの再生](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-vocal-editor-check"></a> | **?** | ? | ? | — | ? | 再読込で照合したのは音符データです。変換先の製品での読込と歌声合成は未検証です。 |
 
 <a id="area-files"></a>

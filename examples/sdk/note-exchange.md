@@ -1,5 +1,7 @@
 # OSTF ↔ SVP / VSQX / VPR / USTX / VSQ / UST / DAWproject
 
+[SDK CLI preview](vocal-cli.md#guide) · [SDK CLIプレビュー](vocal-cli.md#guide.ja) · [Vista previa CLI](vocal-cli.md#guide.es) · [SDK CLI 预览](vocal-cli.md#guide.zh)
+
 [English](#guide) · [日本語](#guide.ja) · [Español](#guide.es) · [简体中文](#guide.zh)
 
 [Core 6.0.0 input](singing/voices.ostf) · [Python CLI](note_exchange.py) · [Replay](check_note_exchange.py) · [Optional Windows x64 lock](singing/requirements-exchange-win312.txt)

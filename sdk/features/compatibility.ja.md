@@ -39,11 +39,11 @@
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | スコア・素材 | OSTFP | 保存にはSDKを使用。Cの事前確認は可否を報告します。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | コード進行、メロディー、セクション。Coreから縮小するときは省略を確認。 |
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core内のイベント / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | [.mid¹](../../examples/sdk/singing/import-smf.md#ja) | ¹ 歌声のPython実行例。各声部は単音。発音・離鍵ベロシティを個別に保持。テンポ・拍子変更とランニングステータスを双方向に変換。 チャンネル共有は明示指定が必要です。別声部で同じ音高が重なる場合や終了と開始が同じTickの場合は共有書出を拒否します。 発音・声質は対象外。 MIDI単体では各声部1クリップです。対応する書き出しレポートがあれば、重ならないクリップを復元できます。 [状況](singing.ja.md#midi) |
-| [SVP · Synthesizer V](conversion.ja.md#svp) | 音符・歌詞 | 音符・歌詞 | → Core | Core → SVP | 参照例・WindowsのPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 |
-| [VSQ / UST · 旧形式](../../examples/sdk/note-exchange.md#guide.ja) | VSQ / UST | VSQ / UST | → Core | Core → VSQ / UST | LibreSVIP 2.9.3、Shift_JISのかな歌詞。VSQは3声24音、USTは単声8音で音高・発音区間・歌詞を往復照合。 |
-| [VSQX · VOCALOID](conversion.ja.md#vsqx) | 音符・歌詞 | 音符・歌詞 | → Core | Core → VSQX | 参照例・WindowsのPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 歌詞の変化を防ぐため出力言語の指定が必要です。 |
-| [VPR · VOCALOID](conversion.ja.md#vpr) | 音符・歌詞 | 音符・歌詞 | → Core | Core → VPR | 参照例・WindowsのPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 空のトラック名は再生成します。 |
-| [USTX · OpenUtau](conversion.ja.md#ustx) | 音符・歌詞 | 音符・歌詞 | → Core | Core → USTX | 参照例・WindowsのPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 |
+| [SVP · Synthesizer V](conversion.ja.md#svp) | 音符・歌詞 | 音符・歌詞 | → Core | Core → SVP | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 |
+| [VSQ / UST · 旧形式](../../examples/sdk/vocal-cli.md#guide.ja) | VSQ / UST | VSQ / UST | → Core | Core → VSQ / UST | 開発版Python CLI。Shift_JISのかな歌詞でVSQは3声24音、USTは単声8音。6形式間の直接変換は単声で全30方向を確認。 |
+| [VSQX · VOCALOID](conversion.ja.md#vsqx) | 音符・歌詞 | 音符・歌詞 | → Core | Core → VSQX | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。 |
+| [VPR · VOCALOID](conversion.ja.md#vpr) | 音符・歌詞 | 音符・歌詞 | → Core | Core → VPR | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。空の名前は再生成。 |
+| [USTX · OpenUtau](conversion.ja.md#ustx) | 音符・歌詞 | 音符・歌詞 | → Core | Core → USTX | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 |
 | [DAWproject 1.0](conversion.ja.md#dawproject) | 音符・ベロシティ | 音符・ベロシティ | → Core | Core → DAWproject | Python CLIプレビュー。一定テンポ、4/4、各トラックに全長1クリップ、チャンネル0。音声・機器・自動制御は移しません。 |
 | [MusicXML 4.0 · 部分取込](conversion.ja.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | 安定保証・非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
 | [MusicXML 4.0 · Python CLI](conversion.ja.md#musicxml-io) | .musicxml / .mxl | .musicxml / .mxl | → Core | Core → MusicXML | プレビュー · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 |

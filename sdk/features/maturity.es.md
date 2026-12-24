@@ -15,7 +15,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **32** · △ Experimental **35** · E Ejemplo de referencia **54**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **37** · △ Experimental **35** · E Ejemplo de referencia **49**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Solicitudes externas de análisis](#scope-analysis-external) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
@@ -80,7 +80,7 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 | [Mezcla final y exportación WAV](compatibility.es.md#formats) | **E** | E | ? | — | ? | **SDK**　El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión.<br>**Anfitrión**　Renderizar pistas, mezclar buses, gestionar colas y codificar |
 | [Exportación por pistas](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　Ejemplo Node y C# con dos pistas vocales sintetizadas.<br>**Anfitrión**　Seleccionar y exportar pistas o buses por lotes |
 | [Colaboración en red](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado.<br>**Anfitrión**　El anfitrión gestiona altas, emisión y revocación de certificados y confianza entre equipos. |
-| [Intercambio de notas entre proyectos](#scope-exchange-dawproject) | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | **SDK**　Vista previa de notas y velocidad DAWproject en CLI Python. Los formatos vocales siguen como ejemplo aparte.<br>**Anfitrión**　Revisar pérdidas y probar el destino |
+| [Intercambio de notas entre proyectos](#scope-exchange-dawproject) | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | **SDK**　Vista previa de CLI Python para notas y velocidad DAWproject y seis formatos vocales con letra mediante LibreSVIP opcional.<br>**Anfitrión**　Revisar pérdidas y probar el destino |
 | [Reparto vocal y recuperación](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　Ejemplo AFI de dos voces con resíntesis selectiva y WAV guardados verificados.<br>**Anfitrión**　Gestionar reparto, fuentes y modo de reproducción |
 
 <a id="details"></a>
@@ -116,7 +116,7 @@ Los símbolos enlazados llevan a las pruebas.
 
 [◇ Solicitudes de conversión desde dispositivos y LLM mediante un anfitrión · solo diseño](../../examples/sdk/external-conversion.md#plan.es)
 
-[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **P** Vista previa · **△** Experimental · **E** Ejemplo de referencia · **?** Sin verificar
+[Leyenda](#legend) · **Estado**　**◎** Contrato estable · **P** Vista previa · **△** Experimental · **?** Sin verificar
 
 **DAW / PLG / EXT**　**D** En desarrollo · **F** Archivo · **?** Sin verificar · **◇** Previsto · **—** No aplica
 
@@ -132,11 +132,11 @@ Los símbolos enlazados llevan a las pruebas.
 | [Reconocimiento · PDF / PNG → OSTF](conversion.es.md#recognition)<a id="scope-recognition"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Solo casos PDF/PNG revisados. Se cotejan identificadores, alturas y tiempos al releer el candidato Core antes de aceptar la aprobación. |
 | [Exportar partitura · OSTF → PDF](conversion.es.md#pdf-export)<a id="scope-pdf-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | CLI Python, ReportLab 4.4.9. A4, melodía en clave de sol, 3/4 o 4/4, 1–64 compases. Verifica páginas, posición de referencias y fin de archivo. |
 | [Escáner y conexión a DAW](conversion.es.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | Se usaron archivos y escaneos simulados. Faltan pruebas con escáner real y DAW. |
-| [Intercambio vocal · SVP](conversion.es.md#svp)<a id="scope-exchange-svp"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas. |
-| [Intercambio vocal · VSQX](conversion.es.md#vsqx)<a id="scope-exchange-vsqx"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas. Especifique el idioma de salida. |
-| [Intercambio vocal · VPR](conversion.es.md#vpr)<a id="scope-exchange-vpr"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas. Se regeneran nombres vacíos. |
-| [Intercambio vocal · USTX](conversion.es.md#ustx)<a id="scope-exchange-ustx"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas. |
-| [VSQ / UST](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-legacy-vocal-files"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | LibreSVIP 2.9.3, kana en Shift_JIS. VSQ 3 pistas y 24 notas, UST 1 pista y 8 notas. Comprueba altura, tiempos y letra. |
+| [Intercambio vocal · SVP](conversion.es.md#svp)<a id="scope-exchange-svp"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. |
+| [Intercambio vocal · VSQX](conversion.es.md#vsqx)<a id="scope-exchange-vsqx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Idioma 0. |
+| [Intercambio vocal · VPR](conversion.es.md#vpr)<a id="scope-exchange-vpr"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Se regeneran nombres vacíos. |
+| [Intercambio vocal · USTX](conversion.es.md#ustx)<a id="scope-exchange-ustx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. |
+| [VSQ / UST](../../examples/sdk/vocal-cli.md#guide.es)<a id="scope-legacy-vocal-files"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Vista previa CLI Python, kana Shift_JIS. VSQ 3 pistas/24 notas, UST 1 pista/8 notas. Se probaron las 30 direcciones entre seis formatos con una voz. |
 | [Reproducción en editores vocales](../../examples/sdk/note-exchange.md#guide.es)<a id="scope-vocal-editor-check"></a> | **?** | ? | ? | — | ? | Se cotejaron las notas al reabrir. Falta verificar la carga y síntesis en los productos de destino. |
 
 <a id="area-files"></a>

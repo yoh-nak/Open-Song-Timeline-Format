@@ -28654,6 +28654,13 @@
     "limits": "Fixed 4/4 and tempo, channel zero, one full beat clip per DAWproject track. No audio, devices, automation or DAW host verification.",
     "next": "Test independently saved DAW files and expand clip positioning with explicit loss checks."
   },
+  "vocalNotesPreview": {
+    "branch": "develop",
+    "scope": "Python CLI convert-vocal, sdk/python/src/ostf_sdk/_vocal_exchange.py and convert_cli.py. Optional LibreSVIP 2.9.3, not bundled. No published SDK change.",
+    "verification": "Windows x64 CPython 3.12.14, local development wheel (1.1.27 metadata), examples/sdk/check_vocal_cli.py. All six Core round trips, 30 direct solo kana pairs and 12 mixed-lyric three-track pairs. Five test_vocal_cli.py and five test_dawproject_cli.py checks passed. Existing check_note_exchange.py replay passed for all seven examples.",
+    "limitations": "Trusted projects only. Timing, pitch, lyrics, constant tempo and 4/4 checked after codec decoding. No editor playback, phoneme or tuning evidence. UST single-track, legacy Shift_JIS.",
+    "next": "Compare independently authored vocal projects in receiving editors, recording codec omissions separately from export losses."
+  },
   "experimentalNoteExchange": {
     "branch": "develop",
     "developEvidence": "Additional checked profile in examples/sdk/check_note_exchange.py, VSQ 3 tracks/24 notes and UST 1 track/8 notes, kana in Shift_JIS. All seven formats passed on Windows x64 CPython 3.12.14.",

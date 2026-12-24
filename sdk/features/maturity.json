@@ -2185,86 +2185,86 @@
   },
   "exchange-svp": {
     "area": "conversion",
-    "level": "example",
+    "level": "preview",
     "target": "conversion{lang}.md#svp",
     "en": [
       "Vocal project exchange · SVP",
-      "LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics."
+      "Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · SVP",
-      "LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。"
+      "開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。"
     ],
     "es": [
       "Intercambio vocal · SVP",
-      "LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas."
+      "Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos."
     ],
     "zh": [
       "歌声工程双向转换 · SVP",
-      "LibreSVIP 2.9.3。保存前核对三轨 24 音的音高、起止时间及歌词。"
+      "开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。"
     ]
   },
   "exchange-vsqx": {
     "area": "conversion",
-    "level": "example",
+    "level": "preview",
     "target": "conversion{lang}.md#vsqx",
     "en": [
       "Vocal project exchange · VSQX",
-      "LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. Set the output language."
+      "Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Language ID 0."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · VSQX",
-      "LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。出力言語を指定。"
+      "開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。"
     ],
     "es": [
       "Intercambio vocal · VSQX",
-      "LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas. Especifique el idioma de salida."
+      "Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Idioma 0."
     ],
     "zh": [
       "歌声工程双向转换 · VSQX",
-      "LibreSVIP 2.9.3。保存前核对三轨 24 音的音高、起止时间及歌词。需指定输出语言。"
+      "开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。输出语言编号 0。"
     ]
   },
   "exchange-vpr": {
     "area": "conversion",
-    "level": "example",
+    "level": "preview",
     "target": "conversion{lang}.md#vpr",
     "en": [
       "Vocal project exchange · VPR",
-      "LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. Empty names regenerated."
+      "Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Empty names regenerated."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · VPR",
-      "LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。空のトラック名は再生成。"
+      "開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。空の名前は再生成。"
     ],
     "es": [
       "Intercambio vocal · VPR",
-      "LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas. Se regeneran nombres vacíos."
+      "Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Se regeneran nombres vacíos."
     ],
     "zh": [
       "歌声工程双向转换 · VPR",
-      "LibreSVIP 2.9.3。保存前核对三轨 24 音的音高、起止时间及歌词。重新生成空轨名。"
+      "开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。补全空轨名。"
     ]
   },
   "exchange-ustx": {
     "area": "conversion",
-    "level": "example",
+    "level": "preview",
     "target": "conversion{lang}.md#ustx",
     "en": [
       "Vocal project exchange · USTX",
-      "LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics."
+      "Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · USTX",
-      "LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を保存前に再照合。"
+      "開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。"
     ],
     "es": [
       "Intercambio vocal · USTX",
-      "LibreSVIP 2.9.3. Se cotejan altura, tiempos y letra en 3 pistas y 24 notas."
+      "Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos."
     ],
     "zh": [
       "歌声工程双向转换 · USTX",
-      "LibreSVIP 2.9.3。保存前核对三轨 24 音的音高、起止时间及歌词。"
+      "开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。"
     ]
   },
   "midi-device": {
@@ -3760,23 +3760,23 @@
   },
   "legacy-vocal-files": {
     "area": "conversion",
-    "level": "example",
-    "target": "../../examples/sdk/note-exchange.md#guide{lang}",
+    "level": "preview",
+    "target": "../../examples/sdk/vocal-cli.md#guide{lang}",
     "en": [
       "VSQ / UST",
-      "LibreSVIP 2.9.3, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Rechecks pitch, timing and lyrics."
+      "Python CLI preview, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Checked all 30 directions between six formats on a solo voice."
     ],
     "ja": [
       "VSQ / UST",
-      "LibreSVIP 2.9.3、Shift_JISのかな歌詞。VSQは3声24音、USTは単声8音で音高・発音区間・歌詞を往復照合。"
+      "開発版Python CLI。Shift_JISのかな歌詞でVSQは3声24音、USTは単声8音。6形式間の直接変換は単声で全30方向を確認。"
     ],
     "es": [
       "VSQ / UST",
-      "LibreSVIP 2.9.3, kana en Shift_JIS. VSQ 3 pistas y 24 notas, UST 1 pista y 8 notas. Comprueba altura, tiempos y letra."
+      "Vista previa CLI Python, kana Shift_JIS. VSQ 3 pistas/24 notas, UST 1 pista/8 notas. Se probaron las 30 direcciones entre seis formatos con una voz."
     ],
     "zh": [
       "VSQ / UST",
-      "LibreSVIP 2.9.3，Shift_JIS 假名歌词。VSQ 三轨 24 音、UST 单轨 8 音，往返核对音高、起止时间及歌词。"
+      "开发版 Python CLI，Shift_JIS 假名。VSQ 三轨 24 音，UST 单轨 8 音。单声部验证六种格式间全部 30 个方向。"
     ]
   },
   "vocal-editor-check": {

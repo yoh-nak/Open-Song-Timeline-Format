@@ -39,11 +39,11 @@
 | [OSTFP](../cpp/include/ostf/package_c.h) | ZIP | SDK | 乐曲与素材 | OSTFP | 使用 SDK 保存。C 预检仅报告可用性。 |
 | [OSTF Lite](../reference/python/migrate.md#expand_lite) | .ostfl | .ostfl | Core | Core | 和弦、旋律与段落。从 Core 缩减时核对省略项。 |
 | [MIDI](../reference/python/score.md#read_core_midi_event_window) | Core 事件 / SMF 1¹ | SMF 1¹ | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | [.mid¹](../../examples/sdk/singing/import-smf.md#zh) | ¹ Python 歌声示例。每声部单音，分别保留起音和离键力度，双向支持速度、拍号变化及运行状态（running status）。 共享通道需显式启用。不同声部的同音高音符若重叠或首尾处于同一 Tick，则拒绝共享导出。 不含发音及音色。 单独使用 MIDI 时每声部一个片段。配合导出报告可恢复互不重叠的片段。 [状态](singing.zh.md#midi) |
-| [SVP · Synthesizer V](conversion.zh.md#svp) | 音符与歌词 | 音符与歌词 | → Core | Core → SVP | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 |
-| [VSQ / UST · 旧格式](../../examples/sdk/note-exchange.md#guide.zh) | VSQ / UST | VSQ / UST | → Core | Core → VSQ / UST | LibreSVIP 2.9.3，Shift_JIS 假名歌词。VSQ 三轨 24 音、UST 单轨 8 音，往返核对音高、起止时间及歌词。 |
-| [VSQX · VOCALOID](conversion.zh.md#vsqx) | 音符与歌词 | 音符与歌词 | → Core | Core → VSQX | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 需指定输出语言以避免歌词变化。 |
-| [VPR · VOCALOID](conversion.zh.md#vpr) | 音符与歌词 | 音符与歌词 | → Core | Core → VPR | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 空轨道名将重新生成。 |
-| [USTX · OpenUtau](conversion.zh.md#ustx) | 音符与歌词 | 音符与歌词 | → Core | Core → USTX | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 |
+| [SVP · Synthesizer V](conversion.zh.md#svp) | 音符与歌词 | 音符与歌词 | → Core | Core → SVP | 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 |
+| [VSQ / UST · 旧格式](../../examples/sdk/vocal-cli.md#guide.zh) | VSQ / UST | VSQ / UST | → Core | Core → VSQ / UST | 开发版 Python CLI，Shift_JIS 假名。VSQ 三轨 24 音，UST 单轨 8 音。单声部验证六种格式间全部 30 个方向。 |
+| [VSQX · VOCALOID](conversion.zh.md#vsqx) | 音符与歌词 | 音符与歌词 | → Core | Core → VSQX | 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。输出语言编号 0。 |
+| [VPR · VOCALOID](conversion.zh.md#vpr) | 音符与歌词 | 音符与歌词 | → Core | Core → VPR | 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。补全空轨名。 |
+| [USTX · OpenUtau](conversion.zh.md#ustx) | 音符与歌词 | 音符与歌词 | → Core | Core → USTX | 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 |
 | [DAWproject 1.0](conversion.zh.md#dawproject) | 音符与力度 | 音符与力度 | → Core | Core → DAWproject | Python CLI 预览。固定速度、4/4 拍、每轨一个全长片段、通道 0。不转移音频、设备和自动化。 |
 | [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | 稳定保证 · 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
 | [MusicXML 4.0 · Python CLI](conversion.zh.md#musicxml-io) | .musicxml / .mxl | .musicxml / .mxl | → Core | Core → MusicXML | 预览版 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 |
