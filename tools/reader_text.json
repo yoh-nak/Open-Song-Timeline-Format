@@ -1,4 +1,16 @@
 {
+  "近接する高域ピークを同時に推定する方式と順番に引く方式で音高推定の安定性を比較する。": {
+    "en": "Compare joint fitting of close upper peaks against sequential subtraction and measure pitch stability.",
+    "ja": "近接する高域ピークを同時に推定する方式と順番に引く方式で音高推定の安定性を比較する。",
+    "es": "Comparar la estabilidad del tono al ajustar picos cercanos conjuntamente o restarlos en serie.",
+    "zh": "比较联合拟合与逐次减去近邻高频峰值时的音高估计稳定性。"
+  },
+  "The offline onset-noise-multi/1 study reached 25-cent accuracy in 285 of 324 synthetic windows with two or three added harmonics and 16 of 216 close pairs. The 216 controls reproduced the single-peak results.": {
+    "en": "The offline onset-noise-multi/1 study reached 25-cent accuracy in 285 of 324 synthetic windows with two or three added harmonics and 16 of 216 close pairs. The 216 controls reproduced the single-peak results.",
+    "ja": "オフライン例 onset-noise-multi/1 で高域の倍音を2～3個加えた合成音324窓中285窓が25セント以内だった。近接する2成分では216窓中16窓。対照216窓は前回の単一ピーク解析と一致した。",
+    "es": "El ejemplo sin conexión onset-noise-multi/1 alcanzó un error de hasta 25 cents en 285 de 324 ventanas con dos o tres armónicos añadidos y 16 de 216 pares cercanos. Los 216 controles reprodujeron el análisis anterior.",
+    "zh": "离线示例 onset-noise-multi/1 在加入两个或三个谐波的324个合成音窗口中有285个误差在25音分以内，近邻双峰216个窗口中仅16个。216个对照窗口复现此前单峰结果。"
+  },
   "高域に複数の倍音が重なる条件で、単一ピークと複数ピークを解析用コピーから引いた場合の音高推定を比較する。": {
     "en": "Compare single and multiple peak projection for simultaneous upper partials.",
     "ja": "高域に複数の倍音が重なる条件で、単一ピークと複数ピークを解析用コピーから引いた場合の音高推定を比較する。",

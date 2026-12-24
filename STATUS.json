@@ -1,4 +1,12 @@
 {
+  "onsetNoiseMulti": {
+    "branch": "develop",
+    "verifiedSource": "271fdec0f97571afe5b89fa16cf7a75f33f4d27f",
+    "scope": "examples/sdk/audio-analysis/onset_noise_multi.py, noise-multi.md, test_onset_noise_multi.py. Offline onset-noise-multi/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 21 analysis tests, 12 catalog tests, 216 shared controls reproduced. 192 to 493 of 756 within 25 cents, 227 octave high, 36 other errors.",
+    "limits": "Only 16 of 216 close pairs passed. No real recording accuracy claim, audio output, external connection, DAW test or release.",
+    "next": "Compare joint estimation of close pairs. Reproduce with python onset_noise_multi.py multi.json"
+  },
   "stagedMixedHistory": {
     "branch": "codex/scoped-generation",
     "verifiedCommit": "a163566b87c9baf61c56aec1b6354f0febea8b8f",
