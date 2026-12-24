@@ -436,6 +436,10 @@ def _tie_boundaries(doc):
 
 def _edit_tie(source, expected_sha256, note_id, source_tick, action):
     doc, _, _, _ = _review_piano(source, expected_sha256)
+    return _stage_tie(doc, source, expected_sha256, note_id, source_tick, action)
+
+
+def _stage_tie(doc, source, expected_sha256, note_id, source_tick, action):
     if action not in ("split-note", "join-note") or type(source_tick) is not int or not isinstance(note_id, str):
         raise StaffEditError("INVALID_SELECTION")
     notes = {n["id"]: n for track in doc["tracks"] for n in track["clips"][0]["notes"]}
@@ -470,6 +474,66 @@ def _edit_tie(source, expected_sha256, note_id, source_tick, action):
     return candidate, {"action": action, "noteId": note_id, "sourceTick": source_tick,
                        "tieBefore": key in boundaries, "tieAfter": key in result,
                        "sourceSha256": expected_sha256, "candidateSha256": hashlib.sha256(candidate).hexdigest()}
+
+
+def inspect_ties(source: bytes, event_id: str) -> dict:
+    """Inspect one playback note within the selected written segment's measure."""
+    if not isinstance(source, bytes) or len(source) > LIMIT:
+        raise StaffEditError("INVALID_SOURCE")
+    revision = hashlib.sha256(source).hexdigest()
+    doc, _, _, _ = _review_piano(source, revision)
+    events = doc["notation"]["events"]
+    anchor = next((e for e in events if e["id"] == event_id), None)
+    if anchor is None:
+        raise StaffEditError("UNKNOWN_EVENT")
+    if anchor["kind"] != "note" or "grace" in anchor:
+        raise StaffEditError("NOT_PRINCIPAL_NOTE")
+    identity = event_id.removeprefix("event:").rsplit(":", 1)[0]
+    note = next(n for t in doc["tracks"] for n in t["clips"][0]["notes"] if n["id"] == identity)
+    bar = next(m for m in _measure_rows(doc) if m["measureId"] == anchor["measureId"])
+    start, end = note["start"], note["start"] + note["duration"]
+    origin, stop = bar["startTick"], bar["endTickExclusive"]
+    grid = doc["ppq"] // 4
+    boundaries = _tie_boundaries(doc)
+    # Tuplet segments can have boundaries between ordinary sixteenth positions.
+    positions = set(range(origin, stop, grid))
+    positions.update(t for n, t in boundaries if n == identity and origin <= t < stop)
+    # The SDK writes a segment for every occupied tuplet subdivision.
+    # Only flag interior points of this voice's tuplet segments.
+    tuplet_interiors = set()
+    for event in events:
+        if (event["measureId"] == anchor["measureId"] and event["voiceId"] == anchor["voiceId"]
+                and "grace" not in event and "timeModification" in event["value"]):
+            left = origin + _ticks(event["offsetQuarter"])
+            right = left + _ticks(event["durationQuarter"])
+            tuplet_interiors.update(t for t in positions if left < t < right)
+    members = {identity}
+    for group in bar["chordGroups"]:
+        if any(m["eventId"] == event_id for m in group["members"]):
+            members = {m["noteId"] for m in group["members"]}
+            break
+    report = {"sourceSha256": revision, "eventId": event_id, "noteId": identity,
+              "measureId": bar["measureId"], "measureStartTick": origin, "measureEndTickExclusive": stop,
+              "startTick": start, "endTickExclusive": end, "ppq": doc["ppq"], "gridTicks": grid,
+              "candidates": [], "excluded": [], "reason": None}
+    for tick in sorted(positions):
+        if not start < tick < end:
+            continue
+        owners = sorted(n for n in members if boundaries.get((n, tick)))
+        action = "join-note" if identity in owners else "split-note"
+        context = {"manualNoteIds": owners, "tieBefore": (identity, tick) in boundaries}
+        try:
+            _, preview = _stage_tie(doc, source, revision, identity, tick, action)
+        except StaffEditError as exc:
+            if str(exc) not in ("BARLINE", "UNSUPPORTED_TIE_EDIT"):
+                raise
+            reason = "OFF_TUPLET_GRID" if tick in tuplet_interiors else str(exc)
+            report["excluded"].append(dict(context, sourceTick=tick, action=action, reason=reason))
+        else:
+            report["candidates"].append(dict(preview, **context))
+    if not report["candidates"]:
+        report["reason"] = "NO_SUPPORTED_EDIT" if report["excluded"] else "NO_INTERIOR_GRID_POINT"
+    return report
 
 
 def edit_tie(source: bytes, expected_sha256: str, note_id: str, source_tick: int, action: str) -> bytes:
@@ -575,7 +639,7 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=["split-note", "join-note", "upper", "lower", "home", "split", "join", "inspect", "split-rest", "join-rests", "inspect-rest-joins", "inspect-rest-splits"])
+    parser.add_argument("target", choices=["inspect-ties", "split-note", "join-note", "upper", "lower", "home", "split", "join", "inspect", "split-rest", "join-rests", "inspect-rest-joins", "inspect-rest-splits"])
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--event-id", action="append", default=[],
                         help="Written note, grace or rest event ID. Repeat for a selection.")
@@ -584,7 +648,7 @@ def main():
                         help="Report beam, tie or rest changes as JSON without writing a score.")
     parser.add_argument("--at-tick", type=int, help="Absolute Source Tick for split-rest, split-note or join-note.")
     args = parser.parse_args()
-    if args.target not in ("inspect", "inspect-rest-joins", "inspect-rest-splits") and not args.sha256:
+    if args.target not in ("inspect", "inspect-ties", "inspect-rest-joins", "inspect-rest-splits") and not args.sha256:
         parser.error("--sha256 is required for edits and previews")
     try:
         source = sys.stdin.buffer.read(LIMIT + 1)
@@ -615,10 +679,11 @@ def main():
             return 0
         if args.at_tick is not None:
             raise StaffEditError("INVALID_SELECTION")
-        if args.target in ("inspect-rest-joins", "inspect-rest-splits"):
+        if args.target in ("inspect-ties", "inspect-rest-joins", "inspect-rest-splits"):
             if args.ids or len(args.event_id) != 1 or args.preview or args.sha256 is not None:
                 raise StaffEditError("INVALID_SELECTION")
-            inspect = inspect_rest_splits if args.target == "inspect-rest-splits" else inspect_rest_joins
+            inspect = {"inspect-ties": inspect_ties, "inspect-rest-splits": inspect_rest_splits,
+                       "inspect-rest-joins": inspect_rest_joins}[args.target]
             print(json.dumps(inspect(source, args.event_id[0])))
             return 0
         if args.target == "inspect":

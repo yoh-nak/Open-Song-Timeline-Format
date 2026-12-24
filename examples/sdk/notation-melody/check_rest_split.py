@@ -5,7 +5,7 @@ import json
 from ostf_sdk.core import (CoreNotePlacement, stage_notation_beams, stage_notation_ending,
                            stage_notation_rests, stage_notation_spelling,
                            stage_notation_transposition, stage_piano_score)
-from move_staff import (StaffEditError, edit_tie, preview_tie, inspect_beams, inspect_rest_joins, inspect_rest_splits,
+from move_staff import (StaffEditError, edit_tie, preview_tie, inspect_ties, inspect_beams, inspect_rest_joins, inspect_rest_splits,
                         join_rests, move_staff, preview_rest_join, preview_rest_split, split_rest)
 
 
@@ -450,6 +450,53 @@ def check_manual_ties():
     print("PASS manual tie ownership, other voice, staff selection, exact restoration and 8 rejection cases")
 
 
+def check_tie_inspection():
+    for count, ticks in [(None, [120, 240, 360]), (3, [160, 320]), (5, [96, 192, 288, 384])]:
+        source = stage_piano_score(1, [], [CoreNotePlacement("low:x", 0, 480, 48)], ["low:x"],
+                                   tuplets=[("lower", 0, count)] if count else []).copy_bytes()
+        event = "event:low:x:0"
+        scan = inspect_ties(source, event)
+        assert scan["noteId"] == "low:x" and scan["sourceSha256"] == digest(source)
+        assert [c["sourceTick"] for c in scan["candidates"]] == ticks
+        assert [c["sourceTick"] for c in scan["excluded"]] == ([120, 240, 360] if count else [])
+        for blocked in scan["excluded"]:
+            assert blocked["reason"] == "OFF_TUPLET_GRID"
+        for candidate in scan["candidates"]:
+            tick = candidate["sourceTick"]
+            assert candidate["tieBefore"] == bool(count) and candidate["manualNoteIds"] == []
+            args = source, digest(source), "low:x", tick, "split-note"
+            assert candidate == dict(preview_tie(*args), manualNoteIds=[])
+            changed = edit_tie(*args)
+            assert digest(changed) == candidate["candidateSha256"]
+            updated = inspect_ties(changed, event)
+            join = next(c for c in updated["candidates"] if c["sourceTick"] == tick)
+            assert join["action"] == "join-note" and join["manualNoteIds"] == ["low:x"]
+            assert join["tieAfter"] == bool(count) and join["candidateSha256"] == digest(source)
+            assert edit_tie(changed, digest(changed), "low:x", tick, "join-note") == source
+
+    short = stage_piano_score(1, [CoreNotePlacement("brief", 0, 120, 60)], [], [], dotted=True).copy_bytes()
+    assert inspect_ties(short, "event:brief:0")["reason"] == "NO_INTERIOR_GRID_POINT"
+    rest = next(e for e in inspect_beams(short)["events"] if e["reason"] == "REST")
+    for event, code in [(rest["eventId"], "NOT_PRINCIPAL_NOTE"), ("missing", "UNKNOWN_EVENT")]:
+        try:
+            inspect_ties(short, event)
+        except StaffEditError as error:
+            assert str(error) == code
+        else:
+            raise AssertionError(code)
+
+    # A pickup shifts the barline. The same playback note has two separate scan windows.
+    piano = stage_piano_score(2, [CoreNotePlacement("held", 240, 960, 60)], [], [],
+                              pickup_ticks=480).copy_bytes()
+    first = inspect_ties(piano, "event:held:0")
+    second = inspect_ties(piano, "event:held:1")
+    assert [c["sourceTick"] for c in first["candidates"]] == [360]
+    assert [c["sourceTick"] for c in second["candidates"]] == [600, 720, 840]
+    assert [(e["sourceTick"], e["reason"]) for e in second["excluded"]] == [(480, "BARLINE")]
+    assert second["measureStartTick"] == 480 and second["startTick"] == 240
+    print("PASS tie scans across pickup, ordinary notes, triplets and quintuplets with exact rejoin")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
@@ -462,3 +509,4 @@ if __name__ == "__main__":
     check_linked_notes()
     check_chord_selection()
     check_manual_ties()
+    check_tie_inspection()
