@@ -15,6 +15,12 @@ typedef struct peak_insert peak_insert;
 int32_t peak_save_settings(const peak_insert *s, uint8_t *data, size_t bytes);
 int32_t peak_create_from_settings(unsigned hz, size_t maximum, size_t history_bytes,
                                   const uint8_t *data, size_t bytes, peak_insert **out);
+/* Processing owner between calls. Require identical prepared settings
+   and bypass capability. Keep histories. Trim and bypass use their normal
+   fades. cap_frames=0 switches the final cap immediately. A positive
+   duration requires active caps on both sides. Failure changes nothing. */
+int32_t peak_apply_settings(peak_insert *s, const uint8_t *data, size_t bytes,
+                            uint32_t cap_frames);
 /* Optional statistics for the final cap, after the bypass blend.
    Processing owner only. Read after each nonempty process/drain before
    the next one. Linear absolute stereo maxima, minimum shared gain.

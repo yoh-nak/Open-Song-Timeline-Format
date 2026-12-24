@@ -420,11 +420,15 @@ int32_t peak_save_settings(const peak_insert *s, uint8_t *data, size_t bytes) {
     return PORTABLE_DSP_C_OK;
 }
 
-int32_t peak_create_from_settings(unsigned hz, size_t maximum, size_t history_bytes,
-                                  const uint8_t *data, size_t bytes, peak_insert **out) {
-    if (!out) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    *out=NULL;
-    if (!data || bytes!=PEAK_SETTINGS_BYTES || memcmp(data,"PKL1",4) ||
+typedef struct peak_settings {
+    double db;
+    size_t release, delay;
+    uint32_t flags;
+    float trim, cap;
+} peak_settings;
+
+static int32_t decode_settings(unsigned hz, const uint8_t *data, size_t bytes, peak_settings *cfg) {
+    if (!data || bytes!=PEAK_SETTINGS_BYTES || load_le(data,4)!=UINT32_C(0x314c4b50) ||
         load_le(data+4,4)!=hz || load_le(data+44,4)!=settings_crc(data))
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     const uint64_t ceiling=load_le(data+8,8), release=load_le(data+16,8), delay=load_le(data+24,8);
@@ -436,15 +440,43 @@ int32_t peak_create_from_settings(unsigned hz, size_t maximum, size_t history_by
     memcpy(&trim,&t,4);
     memcpy(&cap,&c,4);
     if (release>SIZE_MAX || delay>SIZE_MAX || flags>7 || (flags&3)==2 ||
-        (!(flags&4) && c) || !(cap>=0 && cap<=1) || !isfinite(db))
+        (!(flags&4) && c) || !(cap>=0 && cap<=1) || !(trim>=0 && trim<=4) || !isfinite(db))
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    peak_insert *s=NULL;
-    int32_t rc=(flags&1 ? peak_create_bypassable : peak_create)(
-        hz,maximum,db,(size_t)release,(size_t)delay,history_bytes,trim,&s);
+    *cfg=(peak_settings){db,(size_t)release,(size_t)delay,flags,trim,cap};
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t peak_apply_settings(peak_insert *s, const uint8_t *data, size_t bytes,
+                            uint32_t cap_frames) {
+    peak_settings cfg;
+    if (!s || decode_settings(s->hz,data,bytes,&cfg) ||
+        cfg.db!=s->ceiling_db || cfg.release!=s->release_frames || cfg.delay!=s->delay ||
+        (cfg.flags&1)!=(unsigned)s->bypassable ||
+        (cap_frames && (!s->guarded || !(cfg.flags&4))))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+
+    // Every setter precondition has been checked before the first change.
+    peak_set_trim(s,cfg.trim);
+    if (s->bypassable) peak_set_bypass(s,(cfg.flags>>1)&1);
+    if (!(cfg.flags&4)) return peak_clear_output_limit(s);
+    if (cap_frames) return peak_ramp_output_limit(s,cfg.cap,cap_frames);
+    return peak_set_output_limit(s,cfg.cap);
+}
+
+int32_t peak_create_from_settings(unsigned hz, size_t maximum, size_t history_bytes,
+                                  const uint8_t *data, size_t bytes, peak_insert **out) {
+    if (!out) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    *out=NULL;
+    peak_settings cfg;
+    int32_t rc=decode_settings(hz,data,bytes,&cfg);
     if (rc) return rc;
-    s->bypass=(flags>>1)&1;
+    peak_insert *s=NULL;
+    rc=(cfg.flags&1 ? peak_create_bypassable : peak_create)(
+        hz,maximum,cfg.db,cfg.release,cfg.delay,history_bytes,cfg.trim,&s);
+    if (rc) return rc;
+    s->bypass=(cfg.flags>>1)&1;
     s->dry_steps=s->bypass ? 64 : 0;
-    if (flags&4) peak_set_output_limit(s,cap);
+    if (cfg.flags&4) peak_set_output_limit(s,cfg.cap);
     *out=s;
     return PORTABLE_DSP_C_OK;
 }

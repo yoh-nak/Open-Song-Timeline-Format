@@ -328,6 +328,8 @@ static int settings_test(unsigned hz) {
         CHECK(sizeof expected==sizeof data && !memcmp(data,expected,sizeof data));
         for (size_t i=0;i<3;++i)
             CHECK(peak_create_from_settings(hz,8,4096,invalid[i],48,&copy)==PORTABLE_DSP_C_INVALID_ARGUMENT && !copy);
+        for (size_t i=0;i<3;++i)
+            CHECK(peak_apply_settings(s,invalid[i],48,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
     }
     for (size_t i=0;i<sizeof data;++i) {
         data[i]^=1;
@@ -362,7 +364,60 @@ static int settings_test(unsigned hz) {
     return 0;
 }
 
+static int live_test(unsigned hz) {
+    peak_insert *a=NULL,*b=NULL,*preset=NULL;
+    uint8_t data[PEAK_SETTINGS_BYTES],saved[PEAK_SETTINGS_BYTES];
+    CHECK(!peak_create_bypassable(hz,16,-3,17,3,4096,1,&a));
+    CHECK(!peak_create_bypassable(hz,16,-3,17,3,4096,1,&b));
+    CHECK(!peak_create_bypassable(hz,8,-3,17,3,4096,2,&preset));
+    CHECK(!peak_set_bypass(preset,1) && !peak_set_output_limit(preset,.25f));
+    CHECK(!peak_save_settings(preset,data,sizeof data));
+    CHECK(peak_apply_settings(a,data,sizeof data,7)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_enable_output_meter(a,1));
+    CHECK(!peak_set_output_limit(a,1) && !peak_set_output_limit(b,1));
+    float x[32]={2,-1,.75f,-.5f,1,-1,4,-2},y[32];
+    memcpy(y,x,sizeof x);
+    CHECK(!peak_process_lr(a,x,4,8) && !peak_process_lr(b,y,4,8));
+    CHECK(!peak_apply_settings(a,data,sizeof data,7));
+    CHECK(!peak_set_trim(b,2) && !peak_set_bypass(b,1) && !peak_ramp_output_limit(b,.25f,7));
+    peak_output_meter meter;
+    CHECK(!peak_read_output_meter(a,&meter) && meter.frames==4);
+    CHECK(!peak_save_settings(a,saved,sizeof saved) && !memcmp(saved,data,sizeof saved));
+    // Reject mismatches while ramps, lookahead and release are active.
+    for (int i=0;i<5;++i) {
+        peak_insert *other=NULL;
+        CHECK(!(i==0 ? peak_create : peak_create_bypassable)(
+            i==1 ? (hz==48000 ? 44100 : 48000) : hz,8,i==2 ? -6 : -3,
+            i==3 ? 18 : 17,i==4 ? 4 : 3,4096,0,&other));
+        CHECK(!peak_save_settings(other,saved,sizeof saved));
+        CHECK(peak_apply_settings(a,saved,sizeof saved,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        peak_destroy(other);
+    }
+    data[36]^=1;
+    CHECK(peak_apply_settings(a,data,sizeof data,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    data[36]^=1;
+    CHECK(peak_apply_settings(a,data,sizeof data-1,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    for (size_t i=0;i<32;++i) x[i]=y[i]=i%2 ? -.125f : .25f;
+    CHECK(!peak_process_lr(a,x,5,10) && !peak_process_lr(b,y,5,10));
+    CHECK(!peak_clear_output_limit(preset) && !peak_set_bypass(preset,0));
+    CHECK(!peak_save_settings(preset,data,sizeof data));
+    CHECK(peak_apply_settings(a,data,sizeof data,3)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_process_lr(a,x+10,3,6) && !peak_process_lr(b,y+10,3,6));
+    CHECK(!peak_apply_settings(a,data,sizeof data,0));
+    CHECK(!peak_clear_output_limit(b) && !peak_set_bypass(b,0));
+    CHECK(!peak_process_lr(a,x+16,8,16) && !peak_process_lr(b,y+16,8,16));
+    CHECK(!memcmp(x,y,sizeof x));
+    size_t na,nb;
+    CHECK(!peak_drain_lr(a,x,16,32,&na) && !peak_drain_lr(b,y,16,32,&nb));
+    CHECK(na==3 && nb==3 && !memcmp(x,y,sizeof x));
+    peak_destroy(a);
+    peak_destroy(b);
+    peak_destroy(preset);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!live_test(hz));
     CHECK(!settings_test(hz));
     CHECK(!display_test(hz));
     CHECK(!meter_test(hz));
