@@ -1,6 +1,6 @@
 # Pitch search ceiling / 音高探索の上限 / Límite de frecuencia / 音高搜索上限
 
-[Audio analysis](README.md) · [Half period](half-period.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Octave checks / 高音域の照合 / Revisión de octavas / 高音核对](ceiling-context.md) · [Half period](half-period.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
                      matches within 25 cents          versus 700 Hz

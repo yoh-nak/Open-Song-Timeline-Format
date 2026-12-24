@@ -24,6 +24,8 @@
 
 [Pitch ceiling / 音高探索の上限 / Límite de frecuencia / 音高上限](pitch-ceiling.md)
 
+[Octave checks / 高音域の照合 / Revisión de octavas / 高音核对](ceiling-context.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
