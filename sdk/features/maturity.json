@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Python example. Chord tie edits, 8 rejections, 12 selections, 216 rest positions, OSTFP. Fixed clefs and interval. No DAW or rendering test. Windows x64 · SDK 1.1.27 + develop"
+      "Python example. Tie scans, pickup, triplets, quintuplets, shared chords, 216 rest positions, OSTFP. Fixed clefs and interval. No DAW or rendering test. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "Python参照例。和音のタイ分割・個別解除、拒否8種、部分選択12件、休符の分割位置216件、OSTFP往復を確認。音部記号と移調量は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "Python参照例。タイ候補、弱起、3・5連符、和音の分割指定と個別解除、休符位置216件、OSTFP往復を確認。音部記号と移調量は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "Ejemplo Python. Ligaduras por nota, 8 rechazos, 12 selecciones, 216 posiciones de silencio, OSTFP. Claves e intervalo fijos. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "Ejemplo Python. Ligaduras, anacrusa, tresillos, quintillos, acordes, 216 posiciones de silencio y OSTFP. Claves e intervalo fijos. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "Python 示例。已验证和弦延音线拆分和逐音撤销、8 种拒绝情况、12 例单音选择、216 个休止符拆分位置及 OSTFP 往返。谱号和移调量固定。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "Python 示例。已验证延音线候选位置、弱起、三连音和五连音、和弦逐音撤销、216 个休止符位置及 OSTFP 往返。谱号和移调量固定。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {
@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "786 violin and cello centers. Compared period thresholds and a peak check. Defaults unchanged. [Periods](../../examples/sdk/audio-analysis/period-limits.md)"
+      "786 string centers. Peak and neighbor checks added 12 estimates, 9 within 25 cents. No edits. [Continuity](../../examples/sdk/audio-analysis/period-context.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "バイオリン・チェロの786区間で周期検出のしきい値とピーク照合を比較。既定値は維持。 [周期検出](../../examples/sdk/audio-analysis/period-limits.md)"
+      "弦楽器4録音786区間。前後とピークを照合し追加推定12件中9件が注釈の±25セント以内。編集なし。 [前後の音高](../../examples/sdk/audio-analysis/period-context.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "786 ventanas de violín y violonchelo. Se compararon umbrales de período y picos. Sin cambio predeterminado. [Períodos](../../examples/sdk/audio-analysis/period-limits.md)"
+      "786 ventanas de cuerdas. Picos y vecinos, 9 de 12 nuevas estimaciones a ±25 cents. Sin edición. [Continuidad](../../examples/sdk/audio-analysis/period-context.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "在小提琴及大提琴786个窗口上比较周期检测阈值与峰值校验。默认值不变。 [周期检测](../../examples/sdk/audio-analysis/period-limits.md)"
+      "弦乐4段录音786个窗口。核对相邻音高及峰值，新增12例中9例在标注±25音分以内。无编辑。 [音高连续性](../../examples/sdk/audio-analysis/period-context.md)"
     ]
   },
   "noise-reduction": {

@@ -1,4 +1,22 @@
 {
+  "将来のプラグイン表示には既存のDSP解析を活用する。`examples/sdk/audio-analysis/display-data.md` で取得可能な値と不足する情報を分類し、ホストへの安全な受け渡しを検討する。GUIと新規APIは実装せず、進行中の解析開発を継続する。": {
+    "en": "Future plugin displays can reuse existing DSP analysis. The proposal in `examples/sdk/audio-analysis/display-data.md` separates available readings from missing data and considers safe handoff to a host. It adds no GUI or API and leaves the current analysis work in place.",
+    "ja": "将来のプラグイン表示には既存のDSP解析を活用する。`examples/sdk/audio-analysis/display-data.md` で取得可能な値と不足する情報を分類し、ホストへの安全な受け渡しを検討する。GUIと新規APIは実装せず、進行中の解析開発を継続する。",
+    "es": "Para futuras vistas de complementos se reutilizará el análisis DSP. La propuesta en `examples/sdk/audio-analysis/display-data.md` distingue datos disponibles y pendientes y estudia la entrega segura al anfitrión. No añade interfaz gráfica ni API y continúa el trabajo de análisis.",
+    "zh": "未来插件显示可复用现有DSP分析。`examples/sdk/audio-analysis/display-data.md` 区分可读取的数据与缺口，讨论如何安全交给宿主。本次不实现GUI或新API，继续当前分析开发。"
+  },
+  "両条件を通過しても音高差が100セントを超えた3件を、隣接する音符の注釈と倍音の実測から調べる。": {
+    "en": "Inspect the three large residuals after both checks against adjacent annotations and measured harmonics.",
+    "ja": "両条件を通過しても音高差が100セントを超えた3件を、隣接する音符の注釈と倍音の実測から調べる。",
+    "es": "Examinar los tres errores superiores a 100 cents tras ambos controles con anotaciones vecinas y armónicos medidos.",
+    "zh": "对通过两项校验仍偏差超过100音分的3例，检查相邻音符标注和实测谐波。"
+  },
+  "The offline onset-period-context/1 example tests two-sided agreement on 476 missing estimates among 786 string centers. Adding a peak check retained 12 retries. Nine matched nominal labels within 25 cents and three missed by over 100 cents.": {
+    "en": "The offline onset-period-context/1 example tests two-sided agreement on 476 missing estimates among 786 string centers. Adding a peak check retained 12 retries. Nine matched nominal labels within 25 cents and three missed by over 100 cents.",
+    "ja": "オフライン例 onset-period-context/1 は弦楽器786区間中の推定なし476件で前後の音高を照合した。ピーク照合も通過した12件中9件は注釈の±25セント以内、3件は差が100セントを超えた。",
+    "es": "El ejemplo sin conexión onset-period-context/1 cotejó ambos lados en 476 ausencias de 786 ventanas de cuerdas. Al comprobar también el pico quedaron 12 casos, nueve a ±25 cents y tres con diferencias superiores a 100 cents.",
+    "zh": "离线示例 onset-period-context/1 在弦乐786个窗口中对476个无估计窗口核对相邻音高。加入峰值校验后保留12例，9例在标注±25音分以内，3例偏差超过100音分。"
+  },
   "弦楽器の周期を再推定する際に前後の窓との一致を調べ、オクターブ以外の誤判定も集計する。": {
     "en": "Test temporal agreement on string period retries and count false estimates as well as octave errors.",
     "ja": "弦楽器の周期を再推定する際に前後の窓との一致を調べ、オクターブ以外の誤判定も集計する。",

@@ -237,3 +237,17 @@ assert.equal(hash(remainingCut),releasePreview.candidateSha256);
 assert.deepEqual(remainingCut,Buffer.from(stageNotationSplits(spread,[["held:b",960]]).copyBytes()));
 assert.deepEqual(run(remainingCut,tieEditArgs(remainingCut,"join-note","held:b")),spread);
 console.log("PASS shared manual chord split, individual release, preview and exact restoration");
+
+const inspectTieArgs = ["inspect-ties","--event-id","event:held:a:1"];
+const beforeTie = JSON.parse(run(spread,inspectTieArgs));
+assert.equal(beforeTie.noteId,"held:a");
+assert.equal(beforeTie.excluded.find(c=>c.sourceTick===1920).reason,"BARLINE");
+assert.equal(beforeTie.candidates.find(c=>c.sourceTick===2400).candidateSha256,hash(firstCut));
+const sharedView = JSON.parse(run(sharedCut,inspectTieArgs));
+const sharedAction = sharedView.candidates.find(c=>c.sourceTick===2400);
+assert.deepEqual(sharedAction.manualNoteIds,["held:a","held:b"]);
+assert.equal(sharedAction.action,"join-note");
+assert.equal(sharedAction.tieAfter,true);
+assert.equal(sharedAction.candidateSha256,hash(remainingCut));
+run(spread,["inspect-ties","--event-id",tieRest.eventId],"NOT_PRINCIPAL_NOTE");
+console.log("PASS tie inspection, barline exclusion, shared ownership and candidate hashes");

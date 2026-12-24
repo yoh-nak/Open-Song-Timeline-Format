@@ -1,6 +1,7 @@
 """Render a TrackSet window to a new stereo IEEE float WAV, offline."""
 # SPDX-License-Identifier: MIT
 import argparse
+from dataclasses import dataclass, field
 import math
 import os
 from pathlib import Path
@@ -13,6 +14,42 @@ from track_set import TrackSet, check_gain, check_range, require
 
 class RemixCancelled(InterruptedError):
     """The host requested cancellation at a frame boundary."""
+
+
+@dataclass(frozen=True)
+class MixPreview:
+    start: int
+    frames: int
+    rate: int
+    pcm: tuple[float, ...] = field(repr=False)
+    peak: float
+
+
+def _add_stereo(mixed, part, gain):
+    if gain == 0:
+        return
+    step = part.channels
+    dst = part.offset*2
+    for i in range(0, len(part.pcm), step):
+        mixed[dst] += gain * part.pcm[i]
+        mixed[dst+1] += gain * part.pcm[i+step-1]
+        dst += 2
+
+
+def preview_solo(timeline, clip_id, role, start, frames, *, pre_fader=False):
+    """Read one role on the absolute timeline, with silence outside the placement."""
+    check_range(start, frames)
+    require(frames <= 65536 and type(pre_fader) is bool, "Invalid solo preview")
+    control = timeline.control(clip_id, role)
+    gain = 1.0 if pre_fader else control.level
+    mixed = [0.0] * (2*frames)
+    if gain:
+        for part in timeline.read(start, frames, only=(clip_id, role)):
+            _add_stereo(mixed, part, gain)
+    fmt = f"<{len(mixed)}f"
+    pcm = struct.unpack(fmt, struct.pack(fmt, *mixed))
+    require(all(map(math.isfinite, pcm)), "Nonfinite solo mix")
+    return MixPreview(start, frames, timeline.rate, pcm, max(map(abs, pcm)))
 
 
 def fits_riff(rate, frames):
@@ -73,14 +110,7 @@ def render(timeline, destination, start, frames, gains=(), *, block=4093, progre
                 for part in timeline.read(start+pos, count):
                     key = part.clip_id, part.role
                     gain = levels.get(key, saved[key].level)
-                    if gain == 0:
-                        continue
-                    step = part.channels
-                    dst = part.offset*2
-                    for i in range(0, len(part.pcm), step):
-                        mixed[dst] += gain * part.pcm[i]
-                        mixed[dst+1] += gain * part.pcm[i+step-1]
-                        dst += 2
+                    _add_stereo(mixed, part, gain)
                 require(all(map(math.isfinite, mixed)), "Nonfinite mix")
                 data = struct.pack(f"<{len(mixed)}f", *mixed)
                 peak = max(peak, max(map(abs, struct.unpack(f"<{len(mixed)}f", data))))

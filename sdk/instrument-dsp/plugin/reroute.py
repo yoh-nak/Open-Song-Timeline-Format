@@ -43,3 +43,15 @@ def reroute(state, plugin, current, proposed):
     if recall.restore(state, plugin, original) != "ok":
         return "rollback", None
     return result, current
+
+
+if __name__ == "__main__":
+    from pathlib import Path
+
+    original = Path("setup.bin").read_bytes()
+    current = {f"track-{i:02}": i for i in range(16)}
+    proposed = {key: (channel + 5) % 16 for key, channel in current.items()}
+    result, candidate = prepare(original, current, proposed)
+    if result != "ok":
+        raise SystemExit(result)
+    Path("rotated.bin").write_bytes(candidate)

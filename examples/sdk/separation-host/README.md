@@ -4,6 +4,18 @@
 
 [Source Separation 2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · [C ABI](../../../sdk/source-separation/include/ostf_separation.h) · [clip_job.hpp](clip_job.hpp) · [main.cpp](main.cpp) · [FEATURES.tsv](FEATURES.tsv)
 
+<a id="examples"></a>
+## Examples / 実装例 / Ejemplos / 示例
+
+| English · 日本語 · Español · 简体中文 | separation-host |
+|---|---|
+| Separation · 分離 · Separación · 分离 | [1 C++](#en) · [2 Blocks](#blocks) · [3 WAV](#wav) |
+| Sessions · セッション · Sesiones · 会话 | [4 Import](#import) · [5 Session](#session) · [6 TrackSet](#set) |
+| Mix · ミックス · Mezcla · 混音 | [7 Render](#remix) · [8 Controls](#controls) · [9 Undo](#history) · [10 Cancel](#cancel) |
+| Jobs · ジョブ · Tareas · 任务 | [11 Queue](#queue) · [12 Status](#status) · [13 Cancel preparation](#prepare-cancel) · [14 Clips](#clip-counts) |
+| Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
+| Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) |
+
 <a id="en"></a>
 ## English
 
@@ -1263,6 +1275,66 @@ La verificación de metadatos antes de publicar no autentica el contenido.
 pcm 是左右交错的 float32 值。区间绝对峰值可能超过 1，请在宿主中调整播放增益。不要在音频回调中读文件。
 预览后可保存或丢弃。范围、状态或数据无效时抛出 ValueError，读取失败可能抛出 OSError，已回收任务
 抛出 KeyError。发布前检查文件标识、大小和时间戳，不能保证内容真实性。
+
+<a id="solo"></a>
+## separation-host/22 · Solo preview / 個別試聴 / Escucha individual / 单轨预览
+
+[remix.py](remix.py) · [mix_queue.py](mix_queue.py) · [check_solo.py](check_solo.py) · [MixPreview](#preview)
+
+`remix.preview_solo(timeline, clip_id, role, start, frames, *, pre_fader=False) -> MixPreview`
+
+`MixQueue.preview_solo(job, clip_id, role, offset, frames, *, pre_fader=False) -> MixPreview`
+
+`TrackSet.read(start, frames, *, only=None) -> tuple[Block, ...]`
+
+```python
+from pathlib import Path
+from remix import preview_solo
+from track_set import TrackSet
+
+song = TrackSet.open(Path("song-set"))
+try:
+    solo = preview_solo(song, "A", "percussive", 0, 4096, pre_fader=True)
+    print(solo.start, solo.rate, solo.frames, solo.peak)
+finally:
+    song.close()
+```
+
+```text
+48 kHz      0     13            92                  70050  70129 70140
+A mono            [ harmonic / percussive             )
+B stereo                        [ pitched-target / residual )
+B residual  [ silence           | B residual L/R            | silence )
+```
+
+`python check_solo.py LIBRARY`
+
+**English** — Use absolute timeline frames for direct access. For a fresh ready job,
+use the same export-relative offset as preview. Both read the selected separated track,
+pad gaps with silence and duplicate mono to stereo. The default applies gain and mute.
+pre_fader=True bypasses both for this read. Settings and history stay unchanged.
+Use 1–65,536 frames on a non-audio thread. Unknown tracks, invalid ranges and unavailable
+jobs raise ValueError. Consumed jobs raise KeyError. For unpadded raw blocks pass
+only=(clip_id, role) to read. The host handles playback and level protection.
+
+**日本語** — 直接取得する場合はタイムラインの絶対フレームを指定します。失効していない
+確定待ちジョブでは preview と同じ出力先頭からの相対位置を使います。選んだ分離音だけを読み、
+配置の前後は無音、モノは左右同じ値で返します。通常は音量とミュートを反映し、
+pre_fader=True では今回だけ両方を無視します。設定と履歴は変わりません。
+オーディオ処理以外のスレッドで1～65,536フレームずつ取得します。未知の出力や範囲外、
+試聴できない状態は ValueError、回収済みは KeyError です。無音を補わずに元の分離音を
+読む場合は read に only=(clip_id, role) を渡します。実際の再生と音量保護はホスト側で行います。
+
+**Español** — Use inicio absoluto o, para una tarea lista y vigente, el desplazamiento
+relativo de preview. Se rellena con silencio y se duplica el mono. pre_fader=True omite
+nivel y silencio sin editar el historial. Lea entre 1 y 65 536 fotogramas fuera del hilo
+de audio. Pista, rango o estado incorrectos producen ValueError y tareas recogidas KeyError.
+Use only=(clip_id, role) con read para bloques sin relleno. El anfitrión controla la reproducción.
+
+**简体中文** — 直接读取时使用时间线绝对帧。有效且已就绪的任务使用与 preview 相同的导出相对偏移。
+片段前后补零，单声道复制到左右两路。默认应用增益和静音，pre_fader=True 仅本次忽略两者，不改变历史。
+在非音频线程每次读取 1 至 65,536 帧。未知音轨、无效范围或状态触发 ValueError，已回收任务触发 KeyError。
+如需未补零的原始片段，向 read 传入 only=(clip_id, role)。播放和音量保护由宿主负责。
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求

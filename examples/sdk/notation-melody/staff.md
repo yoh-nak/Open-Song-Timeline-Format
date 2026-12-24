@@ -690,3 +690,46 @@ CLI · `move_staff.py split-note held:a --at-tick 2400 --sha256 HASH --preview` 
 | ALREADY_SPLIT, NO_MANUAL_SPLIT | Duplicate request or no request by that member / 指定済み、または選択音の指定なし |
 | UNSUPPORTED_TIE_EDIT | Unsupported grid or reconstruction / 対応外の位置または再構築不可 |
 | STALE_SOURCE | Review the latest score / 最新スコアを再確認 |
+
+<a id="inspect-ties"></a>
+
+### Inspect tie positions / タイの編集候補 / Consultar ligaduras / 查询延音线编辑位置
+
+EN · Select a written note to inspect its playback note within that bar. The scan tests sixteenth positions from the bar start and existing tie boundaries. Check `tieAfter` before offering to remove a visible tie. `manualNoteIds` lists the chord members requesting that position.
+
+JA · 記譜音符を選ぶと、対応する演奏音のうち選択小節に入る範囲を調べます。対象は小節頭から16分音符ごとの位置と既存のタイの境界です。`manualNoteIds` はその位置を指定した構成音です。解除後にタイが残るかは `tieAfter` で確認できます。
+
+ES · Seleccione una nota escrita para consultar su sonido en ese compás. Se prueban las posiciones de semicorchea y las ligaduras existentes. `manualNoteIds` identifica las notas que solicitaron el corte. `tieAfter` indica si se conservará la ligadura.
+
+ZH · 选择记谱音符后，仅检查对应演奏音在本小节的部分。检查位置包括从小节起点计算的十六分音符网格和现有延音线边界。`manualNoteIds` 列出指定此位置的和弦成员，`tieAfter` 表示编辑后是否仍有延音线。
+
+| 480 PPQ · [0, 480) | Candidate Source Ticks / 候補 | OFF_TUPLET_GRID / 連符の区切り以外 |
+|---|---|---|
+| Ordinary / 通常 | 120, 240, 360 | — |
+| Triplet / 3連符 | 160, 320 | 120, 240, 360 |
+| Quintuplet / 5連符 | 96, 192, 288, 384 | 120, 240, 360 |
+
+~~~python
+from ostf_sdk.core import CoreNotePlacement, stage_piano_score
+from move_staff import inspect_ties, edit_tie
+
+score = stage_piano_score(1, [CoreNotePlacement("held", 0, 480, 60)], [], [],
+                          tuplets=[("melody", 0, 3)]).copy_bytes()
+scan = inspect_ties(score, "event:held:0")
+assert [c["sourceTick"] for c in scan["candidates"]] == [160, 320]
+assert all(e["reason"] == "OFF_TUPLET_GRID" for e in scan["excluded"])
+choice = scan["candidates"][0]
+cut = edit_tie(score, choice["sourceSha256"], choice["noteId"], choice["sourceTick"], choice["action"])
+review = inspect_ties(cut, "event:held:0")
+release = next(c for c in review["candidates"] if c["sourceTick"] == 160)
+assert release["action"] == "join-note" and release["tieAfter"]
+assert release["candidateSha256"] == scan["sourceSha256"]
+~~~
+
+CLI · `move_staff.py inspect-ties --event-id event:held:0` reads score bytes on stdin and returns JSON. / 標準入力からスコアを読み、JSON を返します。
+
+| Diagnostic / 診断 | Meaning / 意味 |
+|---|---|
+| UNKNOWN_EVENT, NOT_PRINCIPAL_NOTE | Unknown ID, rest or grace / ID 不明、休符または装飾音 |
+| BARLINE, OFF_TUPLET_GRID, UNSUPPORTED_TIE_EDIT | Barline, between tuplet divisions, or rejected by writer / 小節線、連符の区切り以外、または書き出し不可 |
+| NO_INTERIOR_GRID_POINT, NO_SUPPORTED_EDIT | No position to test, or every position rejected / 内部位置なし、または全位置が対象外 |

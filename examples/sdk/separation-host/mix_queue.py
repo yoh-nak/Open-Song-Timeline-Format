@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 from threading import Event, Lock, current_thread
 
-from remix import fits_riff, read_mix_window, render, RemixCancelled
+from remix import fits_riff, MixPreview, preview_solo, read_mix_window, render, RemixCancelled
 from track_set import TrackSet, check_range, require
 from wav_host import revision as file_revision
 
@@ -66,15 +66,6 @@ class JobStatus:
     verified_clips: int = 0
     total_clips: int = 0
     failure: JobFailure | None = None
-
-
-@dataclass(frozen=True)
-class MixPreview:
-    start: int
-    frames: int
-    rate: int
-    pcm: tuple[float, ...] = field(repr=False)
-    peak: float
 
 
 class _Progress:
@@ -267,12 +258,22 @@ class MixQueue:
         return tuple(job for job, state in zip(self._jobs, states)
                      if state in ("ready", "stale", "failed", "cancelled"))
 
-    def preview(self, job, offset, frames):
-        """Copy an export-relative window without consuming the ready ticket."""
+    def _preview_window(self, job, offset, frames):
         view = self.status(job)
         require(view.phase == "ready" and not view.stale, "Preview unavailable")
         check_range(offset, frames)
         require(frames <= 65536 and offset + frames <= view.total_frames, "Invalid preview window")
+        return view
+
+    def preview_solo(self, job, clip_id, role, offset, frames, *, pre_fader=False):
+        """Use the ready mix clock and the matching editor's isolated track."""
+        self._preview_window(job, offset, frames)
+        start = self._jobs[job][2].start + offset
+        return preview_solo(self._timeline, clip_id, role, start, frames, pre_fader=pre_fader)
+
+    def preview(self, job, offset, frames):
+        """Copy an export-relative window without consuming the ready ticket."""
+        view = self._preview_window(job, offset, frames)
         _, temp, progress, future = self._jobs[job]
         stage = Path(temp.name)/"pending.wav"
         expected = future.result()

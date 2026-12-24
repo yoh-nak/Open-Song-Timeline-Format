@@ -176,17 +176,23 @@ class TrackSet:
         self._pairs[clip_id] = replace(item, start=start), pair
         self._revision += 1
 
-    def read(self, start, frames):
-        """Return both roles of every intersecting clip, without summing or padding."""
+    def read(self, start, frames, *, only=None):
+        """Read all intersections, or just one (clip ID, role), without padding."""
         check_range(start, frames)
+        if only is not None:
+            require(isinstance(only, tuple) and only in self._controls, "Unknown track")
         result = []
         for index, (item, pair) in enumerate(self._pairs.values()):
+            if only is not None and item.clip_id != only[0]:
+                continue
             lo = max(start, item.start)
             hi = min(start + frames, item.start + item.frames)
             if lo >= hi:
                 continue
             source_frame = item.source_origin + (lo - item.start)
             for track in pair.tracks:
+                if only is not None and track.role != only[1]:
+                    continue
                 try:
                     pcm = track.read(source_frame, hi - lo)
                 except Exception:

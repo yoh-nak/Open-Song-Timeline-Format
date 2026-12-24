@@ -30,11 +30,12 @@ struct Queue {
 
 int main(int argc,char **argv) {
     const bool periodic=argc==3 && !std::strcmp(argv[1],"--wasapi-period");
+    const bool reroute=argc==2 && !std::strcmp(argv[1],"--wasapi-reroute");
     const bool tracks=argc==2 && !std::strcmp(argv[1],"--wasapi-tracks");
     const bool pedals=argc==2 && !std::strcmp(argv[1],"--wasapi-pedals");
-    const auto workload=tracks ? Workload::tracks : pedals ? Workload::pedals : Workload::standard;
-    const bool sliced=tracks || pedals || (argc==3 && !std::strcmp(argv[1],"--wasapi-slice"));
-    unsigned requested=(tracks || pedals) ? 128u : 0u;
+    const auto workload=reroute ? Workload::reroute : tracks ? Workload::tracks : pedals ? Workload::pedals : Workload::standard;
+    const bool sliced=reroute || tracks || pedals || (argc==3 && !std::strcmp(argv[1],"--wasapi-slice"));
+    unsigned requested=(reroute || tracks || pedals) ? 128u : 0u;
     if (argc==3 && (periodic || sliced)) {
         for (unsigned n:{64u,128u,256u}) if (std::to_string(n)==argv[2]) requested=n;
         CHECK(requested || (periodic && !std::strcmp(argv[2],"min")));

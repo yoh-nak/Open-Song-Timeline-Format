@@ -62,3 +62,65 @@ static void track_reference(Queue &q,unsigned n,unsigned packet) {
         q.add(std::min(128u,n-1),128+channel,72);
     }
 }
+
+// Main-thread state I/O with processing stopped. Fail closed on stale fixtures.
+static bool load_route(const clap_plugin_t *p,const char *file) {
+    auto state=static_cast<const clap_plugin_state_t*>(p->get_extension(p,CLAP_EXT_STATE));
+    std::ifstream input(file,std::ios::binary);
+    if (!state || !input) return false;
+    clap_istream_t in{&input,[](const clap_istream_t *s,void *dst,uint64_t n)->int64_t {
+        auto &stream=*static_cast<std::ifstream*>(s->ctx);
+        stream.read(static_cast<char*>(dst),std::streamsize(n));
+        return stream.bad() ? -1 : stream.gcount();
+    }};
+    if (!state->load(p,&in)) return false;
+    input.clear();
+    input.seekg(0);
+    clap_ostream_t out{&input,[](const clap_ostream_t *s,const void *src,uint64_t n)->int64_t {
+        auto &stream=*static_cast<std::ifstream*>(s->ctx);
+        for (uint64_t i=0;i<n;++i)
+            if (stream.get()!=static_cast<const unsigned char*>(src)[i]) return -1;
+        return int64_t(n);
+    }};
+    return state->save(p,&out) && input.peek()==EOF && !input.bad();
+}
+
+// Check effective parameter values after reset accepts the pending setup.
+// The old map is indexed by track, independent of destination channel order.
+using RouteValues=std::array<double,96>;
+static bool read_route(const clap_plugin_t *p,unsigned shift,RouteValues &values) {
+    auto params=static_cast<const clap_plugin_params_t*>(p->get_extension(p,CLAP_EXT_PARAMS));
+    if (!params || params->count(p)!=96) return false;
+    for (unsigned t=0;t<16;++t) for (unsigned field=0;field<6;++field) {
+        const unsigned key=0x1000+8*((t+shift)%16)+field;
+        if (!params->get_value(p,key,&values[t*6+field])) return false;
+    }
+    return true;
+}
+
+// Same track order on both passes. The first packet of each pass is silent.
+// Hold the last retrigger across the stop, including both pedals and pitch bend.
+static void route_events(Queue &q,unsigned n,unsigned i,unsigned shift) {
+    q.items.clear();
+    for (unsigned t=0;t<16;++t) {
+        const unsigned c=(t+shift)%16;
+        switch (i%32) {
+        case 1: q.add(0,144+c,48+t,90+t); break;
+        case 3: q.add(n/2,128+c,48+t); break;
+        case 10: q.add(0,144+c,60,96); break;
+        case 11: q.add(n-1,176+c,66,127); break;
+        case 12: q.add(0,128+c,60); break;
+        case 13: q.add(n/2,176+c,64,127); break;
+        case 14: q.add(0,144+c,72,88); break;
+        case 15: q.add(n-1,128+c,72); break;
+        case 16: q.add(0,224+c,0,80); break;
+        case 18:
+            if (i<480) {
+                q.add(0,176+c,66,0);
+                q.add(0,176+c,64,0);
+                q.add(0,224+c,0,64);
+            }
+            break;
+        }
+    }
+}
