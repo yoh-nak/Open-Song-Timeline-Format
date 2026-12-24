@@ -1,4 +1,13 @@
 {
+  "onsetOctaveBands": {
+    "branch": "develop",
+    "verifiedSource": "485bdffd7bcf379e975d4b75759bc7df158cc257",
+    "scope": "examples/sdk/audio-analysis/onset_octave_bands.py, test_onset_octave_bands.py, octave-bands.md. Offline onset-octave-bands/1.",
+    "verified": "Windows x64 Python 3.12.14 mono 44100 Hz. 100 analysis tests, then 5 focused tests with final cross-check and 12 catalog tests. 2184 columns, 104 conflicts among 643 centers. Outer 0 dB recovered 434 Hz and retained 86 high matches. Full 0 dB changed none. Both -20 dB votes lost five high matches.",
+    "limits": "Exploratory on same passages. 498 Hz unresolved. No independent validation, DAW, SDK export or default change.",
+    "next": "Freeze the outer-window harmonic rule and test it on separate passages including the unresolved upper register.",
+    "command": "cd examples/sdk/audio-analysis && python onset_octave_bands.py MUSICNET_DIR fresh-bands.json"
+  },
   "embeddedLimiterCut": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "f8ba1fb35770ff9c3e4e9d2b77b560999fcac9e2",

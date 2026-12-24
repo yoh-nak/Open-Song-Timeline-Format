@@ -1155,6 +1155,8 @@ El ejemplo sin conexión onset-pitch-ceiling/1 comparó cuatro límites en 519 v
 
 El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de octava en 643 ventanas. Conservar la opción baja en caso de duda recuperó dos aciertos y perdió 29 agudos. Sin cambios automáticos.
 
+El ejemplo sin conexión onset-octave-bands/1 midió 2184 columnas en 104 conflictos. La votación de 21 ventanas perdió cinco aciertos agudos. En los mismos pasajes la prueba posterior de extremos recuperó uno sin pérdidas.
+
 El diagnóstico sin conexión onset-half-period/1 encontró dos mínimos de flauta apenas por encima de 700 Hz. Residuo y armónicos recuperaron cinco octavas bajas sin perder los 135 aciertos aptos. Otros tres casos marcados siguieron fuera de margen. Sin cambios predeterminados.
 
 El estudio sin conexión onset-signed-offsets/1 estimó 153 de 345 ventanas de flauta y violonchelo. En 151 con contexto, limitar la revisión a cambios evitó dos falsas alarmas y omitió 41 de 42 desviaciones. Sin aplicación automática.

@@ -1,4 +1,16 @@
 {
+  "前後7窓ずつの倍音判定を固定し、別区間で高音の一致とオクターブ誤りを検証する。": {
+    "en": "Freeze the outer-window harmonic rule and test it on separate passages including the unresolved upper register.",
+    "ja": "前後7窓ずつの倍音判定を固定し、別区間で高音の一致とオクターブ誤りを検証する。",
+    "es": "Fijar la regla de siete ventanas en cada extremo y comprobar aciertos agudos y errores de octava en otros pasajes.",
+    "zh": "固定首尾各7窗的谐波规则，在其他片段验证高音命中和八度错误。"
+  },
+  "The offline onset-octave-bands/1 example measured 2184 spectral columns on 104 conflicts. Voting across 21 windows lost five high matches. A post hoc outer-window check recovered one match without losses on these same passages.": {
+    "en": "The offline onset-octave-bands/1 example measured 2184 spectral columns on 104 conflicts. Voting across 21 windows lost five high matches. A post hoc outer-window check recovered one match without losses on these same passages.",
+    "ja": "オフライン例 onset-octave-bands/1 は104件でスペクトル2184列を測定。21窓の多数決で高音の一致を5件失った。事後に試した前後の窓の照合では同じ区間で一致1件を回復し、失った一致はなかった。",
+    "es": "El ejemplo sin conexión onset-octave-bands/1 midió 2184 columnas en 104 conflictos. La votación de 21 ventanas perdió cinco aciertos agudos. En los mismos pasajes la prueba posterior de extremos recuperó uno sin pérdidas.",
+    "zh": "离线示例 onset-octave-bands/1 在104例冲突上测量2184列频谱。21窗表决丢失5个高音命中，事后尝试首尾窗口在相同片段恢复1个命中且未丢失命中。"
+  },
   "434、498、875 Hzのオクターブ判定で短い間隔のスペクトルを比較し、高音の対照例でも一致の喪失を測る。": {
     "en": "Compare local spectral evidence over shorter hops for the 434, 498 and 875 Hz octave conflicts and retain all high controls.",
     "ja": "434、498、875 Hzのオクターブ判定で短い間隔のスペクトルを比較し、高音の対照例でも一致の喪失を測る。",

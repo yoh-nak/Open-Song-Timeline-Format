@@ -1742,6 +1742,8 @@ The offline onset-pitch-ceiling/1 example compared four ceilings on 519 flute an
 
 The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643 centers. Choosing the lower pitch when neighbors were inconclusive recovered two label matches but lost 29 high matches. No automatic change.
 
+The offline onset-octave-bands/1 example measured 2184 spectral columns on 104 conflicts. Voting across 21 windows lost five high matches. A post hoc outer-window check recovered one match without losses on these same passages.
+
 The offline onset-half-period/1 diagnostic found two flute minima just over 700 Hz. Combined residual and harmonic checks recovered five low octaves across two groups without losing any of 135 eligible matches. Three flagged estimates still missed. Defaults unchanged.
 
 The offline onset-signed-offsets/1 study estimated 153 of 345 flute and cello centers. Among 151 with outer context the change-only check removed two false flags and missed 41 of 42 deviations. No automatic use.
