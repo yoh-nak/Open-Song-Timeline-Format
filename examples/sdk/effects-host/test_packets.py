@@ -25,6 +25,28 @@ class Restart(unittest.TestCase):
 
 
 class Dense(unittest.TestCase):
+    def test_short_release(self):
+        path = Path(__file__).with_name("peak-release-64-min.csv")
+        rows = check_dense.read(path, short=True)
+        result = check_dense.check_short(rows)
+        self.assertEqual((result["blocks"], result["replay_blocks"]), (24000, 175))
+        for bad in (rows[1:], rows[:-1], rows[:1]+rows):
+            with self.assertRaises(ValueError):
+                check_dense.check_short(bad)
+        for col in (4, 9, 10, 11, 12):
+            changed = list(rows[1])
+            changed[col] = -1
+            with self.subTest(col=col), self.assertRaises(ValueError):
+                check_dense.check_short([rows[0], tuple(changed)]+rows[2:])
+        # Delay one 32-frame call past its own budget but within 480 frames.
+        delayed = [list(row) for row in rows[:8]]
+        for row in delayed:
+            row[7:9] = [2_000_000, 2_100_000]
+        delayed[-1][-1] = 1_000_000
+        measured = check_dense.check_short(delayed+rows[8:])
+        self.assertEqual(measured["over"], result["over"])
+        self.assertEqual(measured["block_over"], result["block_over"]+1)
+
     def test_event_offsets(self):
         for end in range(128):
             self.assertEqual(check_dense.changes(end),

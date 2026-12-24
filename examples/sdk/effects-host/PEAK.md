@@ -1119,3 +1119,42 @@ Maximum DSP time was 309.2 µs across 3000 packets, minimum queue margin
 ./build/ping_wasapi.exe --wasapi-peak-release > release.csv
 python check_dense.py --peak-tail release.csv
 ```
+
+<a id="short-release"></a>
+### Short DSP blocks · 短い処理ブロック
+
+Windows x64 で消音した WASAPI の最小周期は480フレームでした。ホストはコンプレッサーとリミッターを最大64フレームで準備し、各転送を64フレーム7回と32フレーム1回に分けます。96フレームの履歴再処理は内部で64＋32に分かれます。64フレーム周期のデバイスや実DAWは未検証です。
+
+The muted Windows x64 endpoint reported a minimum period of 480 frames.
+Prepare the compressor and limiter for 64 frames. The [host](ping_wasapi.cpp)
+splits each transfer into seven calls of 64 and one of 32. The 96-frame replay
+also runs internally as 64 + 32. No 64-frame device period or DAW was tested.
+
+El periodo mínimo del dispositivo WASAPI silenciado fue de 480 cuadros.
+El anfitrión prepara el compresor y el limitador para 64 cuadros y divide
+cada paquete en siete llamadas de 64 y una de 32. El historial de 96 se
+procesa en 64 + 32. No se probó un dispositivo con periodo de 64 ni un DAW.
+
+静音 WASAPI 设备最小周期为 480 帧。宿主按最多 64 帧准备压缩器和限制器，将每个包拆成七次 64 帧和一次 32 帧。96 帧历史也在内部拆成 64 + 32。未测试 64 帧设备周期或实际 DAW。
+
+[Measured trace](peak-release-64-min.csv) · 48 kHz · 30 s · lookahead 48 · release 128
+
+| Scope / 計測範囲 | Calls / 回数 | Maximum / 最大 | Over budget / 超過 |
+|---|---:|---:|---:|
+| WASAPI packet DSP / 転送単位の処理 | 3000 | 667.5 µs | 0 |
+| DSP blocks / 分割後の処理 | 24000 | 472.9 µs | 0 |
+| Blocks including replay / 履歴再処理を含む分 | 175 | 70.7 µs | 0 |
+
+All 1440000 stereo frames matched the [release reference](#release-replay).
+The host counted 809963 compressor events across the slices. Each CSV row
+reports one block. Packet fields repeat, including the total event count.
+The [checker](check_dense.py) counts each packet once and compares each
+block time against its own frame duration. Only the endpoint imposes a
+hardware delivery deadline. Minimum queue margin was 11326.6 µs, with no
+empty queue or late release. Measurements include the full processing chain.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-release-64-min > short.csv
+python check_dense.py --peak-release-64-min short.csv
+python -m unittest test_packets
+```

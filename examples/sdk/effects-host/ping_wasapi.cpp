@@ -538,14 +538,17 @@ long long ns(Clock::duration d) {
 
 // Always rebase automation on the DSP cursor, including the final short slice.
 bool render_packet(Fixture& f,float* dst,unsigned n,Block* trace,unsigned& used) noexcept {
+    unsigned events=0;
     while (n) {
         const unsigned size=std::min(n,64u), pos=f.pos;
         const auto before=Clock::now();
         if (!f.process(dst,size)) return false;
         trace[used++]={pos,size,ns(Clock::now()-before)};
+        events+=f.last_count;
         dst+=2*size;
         n-=size;
     }
+    f.last_count=events;
     return true;
 }
 
@@ -843,6 +846,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     struct Timing { unsigned pos,n,events,padding; long long gap,dsp,service; };
     std::vector<Timing> timings(dense ? f.length : 0);
     if (restart) std::puts("hz,from,target,rejected,start,frames,calls,events,seek_ns,peak_dsp_ns,peak_service_ns,over,empty,late,left,right");
+    else if (small && dense) std::puts("hz,capacity,pos,frames,events,padding,gap_ns,dsp_ns,service_ns,requested,block_pos,block_n,block_ns");
     else if (dense) std::puts("hz,capacity,pos,frames,events,padding,gap_ns,dsp_ns,service_ns");
     else if (small) std::puts("hz,requested,capacity,start,packet,frames,padding,gap_ns,service_ns,pos,n,dsp_ns");
     else std::puts("hz,capacity,start,frames,calls,min_n,max_n,peak_dsp_us,peak_service_us,block_overruns,empty_queue,padding_overruns");
@@ -975,6 +979,16 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
                     for (unsigned c=0;c<2;++c)
                         CHECK(m.input_peak[c]==input[c] && m.output_peak[c]==output[c]);
                 }
+                if (small) {
+                    const unsigned end=k+1<calls ? packets[k+1].first : used;
+                    for (unsigned j=packets[k].first;j<end;++j) {
+                        const auto& b=blocks[j];
+                        std::printf("%u,%u,%u,%u,%u,%u,%lld,%lld,%lld,%u,%u,%u,%lld\n",
+                                    hz,capacity,t.pos,t.n,t.events,t.padding,t.gap,t.dsp,t.service,
+                                    requested,b.pos,b.n,b.elapsed);
+                    }
+                    continue;
+                }
                 std::printf("%u,%u,%u,%u,%u,%u,%lld,%lld,%lld\n",hz,capacity,t.pos,t.n,t.events,
                             t.padding,t.gap,t.dsp,t.service);
             }
@@ -1042,12 +1056,13 @@ int main(int argc,char** argv) try {
         for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) offline(hz,planar);
         return 0;
     }
-    const bool minimum=argc==2 && std::string_view(argv[1])=="--wasapi-64-min";
+    const bool short_release=argc==2 && std::string_view(argv[1])=="--wasapi-peak-release-64-min";
+    const bool minimum=short_release || (argc==2 && std::string_view(argv[1])=="--wasapi-64-min");
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
     const bool display=argc==2 && std::string_view(argv[1])=="--wasapi-duck-display";
     const bool meter=display || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter");
-    const unsigned release=argc==2 && std::string_view(argv[1])=="--wasapi-peak-release" ? 128u : 0u;
+    const unsigned release=short_release || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-release") ? 128u : 0u;
     const bool replay=release || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-replay");
     const bool historical=replay || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-trim-history");
     const bool prime=historical || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-prime");

@@ -10,10 +10,13 @@ def changes(end):
     return 18*cycles + (rest > 0) + (rest > 8) + max(0, rest-16)
 
 
-def read(path):
+def read(path, *, short=False):
     with Path(path).open(encoding="utf-8-sig", newline="") as file:
         reader = csv.reader(file)
-        if next(reader, []) != "hz capacity pos frames events padding gap_ns dsp_ns service_ns".split():
+        header = "hz capacity pos frames events padding gap_ns dsp_ns service_ns".split()
+        if short:
+            header.extend("requested block_pos block_n block_ns".split())
+        if next(reader, []) != header:
             raise ValueError("unexpected dense trace header")
         return [tuple(map(int, row)) for row in reader]
 
@@ -53,7 +56,46 @@ def check(rows, *, peak_tail=False):
                 over=over, empty=empty, late=late)
 
 
+def check_short(rows):
+    """Validate packet and DSP budgets separately for the limiter release run."""
+    if not rows:
+        raise ValueError("empty trace")
+    packets = []
+    if len(rows[0]) != 13:
+        raise ValueError("invalid block header width")
+    requested = rows[0][9]
+    at = elapsed = over = 0
+    sizes, costs, replay = [], [], []
+    for row in rows:
+        hz, cap, pos, frames, _, _, _, dsp, _, period, start, n, cost = row
+        if not packets or pos != packets[-1][2]:
+            packets.append(row[:9])
+            elapsed = 0
+        elapsed += cost
+        if (row[:9] != packets[-1] or not 0 < requested == period <= cap or
+                not pos <= start == at < pos+frames or n != min(64, pos+frames-start)
+                or cost < 0 or elapsed > dsp):
+            raise ValueError(f"invalid block at {at}")
+        boundary = max(1, (start+8191)//8192)*8192
+        if boundary < min(start+n, 30*hz-65):
+            replay.append(cost)
+        sizes.append(n)
+        costs.append(cost)
+        over += cost*hz > n*10**9
+        at += n
+    result = check(packets, peak_tail=True)
+    if at != result["frames"] or len(replay) != (at-66)//8192:
+        raise ValueError("incomplete blocks or replay coverage")
+    return dict(result, requested=requested, blocks=len(rows), min_block=min(sizes),
+                max_block=max(sizes), block_peak_us=max(costs)/1000, block_over=over,
+                replay_blocks=len(replay), replay_block_peak_us=max(replay)/1000)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--peak-release-64-min"]:
+        for path in sys.argv[2:] or [Path(__file__).with_name("peak-release-64-min.csv")]:
+            print(check_short(read(path, short=True)))
+        sys.exit(0)
     tail=sys.argv[1:2]==["--peak-tail"]
     for path in sys.argv[2 if tail else 1:] or [Path(__file__).with_name("peak-tail.csv" if tail else "ping-dense.csv")]:
         print(check(read(path),peak_tail=tail))
