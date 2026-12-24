@@ -65,7 +65,7 @@ after = stage_notation_melody(2, notes([72,73,74], "u", 1440, 2400), before.copy
 [Compatibility test](../../../tools/check_notation_voices.mjs) · [Single voice and ID rules](stable.md) · [Published 1.1.27 hashes](../../../docs/releases/receipts/SDK-1.1.27.json)
 
 Run `node tools/check_notation_voices.mjs sdk/typescript python sdk/python/src` after compiling TypeScript.
-Windows x64, Node 24.19.0 and CPython 3.12.14. Both published 1.1.27 packages and development sources passed 72 cases. The test compares score hashes and diagnostic codes, checks note gates, written pitches, stems, rest coverage, ties and meter positions, and reverses four edits. No signature or file migration is required.
+Windows x64, Node 24.19.0 and CPython 3.12.14. Use the installed package paths and append `--sdk-1.1.27` for the 72 published cases. Develop runs 117 cases, including one intentional change to the old rejection set (see below). The test compares score hashes and diagnostic codes, checks note gates, written pitches, stems, rest coverage, ties and meter positions, and reverses four edits. No signature or file migration is required.
 
 <a id="grouped-tuplets"></a>
 
@@ -93,3 +93,38 @@ ZH · 开发版支持在完整的 5/8、6/8、7/8、9/8、12/8 小节中，把�
 | → 7/8 (2+3+2) | 2880 | 3040 | 2976 |
 
 Run `node tools/check_grouped_tuplets.mjs sdk/typescript PYTHON sdk/python/src` after building TypeScript. Replace PYTHON with the interpreter path. Windows x64, Node 24.19.0 and CPython 3.12.14. The two SDKs matched on 118 written and split scores and rejected 76 placements in groups of three. / TypeScript のビルド後に PYTHON を実行ファイルのパスに置き換えて実行します。両 SDK で118通りの分割前後のバイト一致と完全復元、76通りの対象外指定の拒否を確認しました。
+
+<a id="partial-chord"></a>
+
+## Partial chord ties / 和音の一部をタイでつなぐ / Ligaduras parciales / 和弦中部分音的延音线
+
+[MusicXML 4.0 · partial-chord.musicxml](../musicxml-playback/partial-chord.musicxml) · OSTF Core 6.0.0 · TypeScript / Python (develop)
+
+| Source Tick | 480–720 | 720–960 | 960–1200 |
+|---|---|---|---|
+| 1 · C4 | C4 | — | — |
+| 1 · E4 | E4 → | E4 | E4 |
+| 2 · E4 | E4 → | E4 | — |
+
+**JA** 弱起の終わりで上声のC4だけを離します。上下のE4はそれぞれ1200、960 Tickまで続きます。和音は同じ位置から始め、早く離す音の終了位置を小節線に合わせます。最後の音が終わるまで同じ声部に別の音を入れると `SDK.INVALID_ARGUMENT` になります。公開版1.1.27で編集する場合は和音の終了位置をそろえる必要があります。開発版では音ごとの長さをOSTFに保存します。
+
+**EN** Release only C4 at the pickup boundary. The two E4s sustain independently until ticks 1200 and 960. Chord members start together. Early releases must land on barlines. A new attack in the same voice before the final release returns `SDK.INVALID_ARGUMENT`. Published SDK 1.1.27 requires equal releases. Develop keeps each original gate in OSTF.
+
+**ES** Al terminar la anacrusa se suelta solo el do4. Los dos mi4 se prolongan hasta los ticks 1200 y 960. Las notas del acorde empiezan juntas y las salidas anticipadas coinciden con barras de compás. Un nuevo ataque en la misma voz antes del último final devuelve `SDK.INVALID_ARGUMENT`. El SDK 1.1.27 exige finales iguales. Develop conserva cada duración en OSTF.
+
+**ZH** 弱起结束时只释放 C4。两个 E4 分别持续到第 1200 和 960 Tick。和弦各音须同时起音，提前结束的音须在小节线上结束。同声部在最后一个音结束前再次起音会返回 `SDK.INVALID_ARGUMENT`。已发布的 SDK 1.1.27 要求同时结束，开发版将每个音的时长保存在 OSTF 中。
+
+~~~javascript
+import { stageNotationMelody } from "ostf-sdk-development/core";
+const n = (id, endTickExclusive, pitch) => ({ id, startTick: 480, endTickExclusive, pitch });
+const score = stageNotationMelody(2, [n("a",720,60), n("b",1200,64)], undefined, true,
+  [n("c",960,64)], undefined, undefined, undefined, 720).copyBytes();
+~~~
+
+~~~python
+from ostf_sdk import CoreNotePlacement as N, stage_notation_melody
+score = stage_notation_melody(2, [N("a",480,720,60), N("b",480,1200,64)],
+    lower_voice=[N("c",480,960,64)], allow_chords=True, pickup_ticks=720).copy_bytes()
+~~~
+
+Windows x64 · Node 24.19.0 / CPython 3.12.14 · [117 cases](../../../tools/check_notation_voices.mjs) · [28 MusicXML cases](../../../sdk/python/tests/test_musicxml_export.py) · [XSD 4.0 + Verovio 5.6.0](../musicxml-playback/roundtrip.md#pickup-reader)

@@ -41,7 +41,7 @@ def probe(source, edited):
     return (candidate if use else edited), dict(before=before, candidate=after, use=use, deltaDb=db)
 
 
-def compare(root, pair, direction, cents):
+def render_candidate(root, pair, direction, cents):
     def read(path):
         return struct.unpack("<88200h", path.read_bytes()[44:])
 
@@ -73,7 +73,11 @@ def compare(root, pair, direction, cents):
             i = window["startFrame"]
             _require(tuple(output[i:i+2208]) == edited[i:i+2208], "changed-pitch-window")
         _require(output[a] == source[a] and output[b-1] == source[b-1], "changed-seam")
-    return rows
+    return rows, struct.pack(f"<{len(output)}h", *output)
+
+
+def compare(root, pair, direction, cents):
+    return render_candidate(root, pair, direction, cents)[0]
 
 
 if __name__ == "__main__":

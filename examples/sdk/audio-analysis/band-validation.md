@@ -1,6 +1,6 @@
 # Fixed octave vote / 倍音判定の別区間検証 / Voto fijo de octava / 固定八度判定
 
-[Audio analysis](README.md) · [Harmonic bands](octave-bands.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Double period / 2倍周期 / Periodo doble / 双倍周期](double-period.md) · [Harmonic bands](octave-bands.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono       centers  conflicts  recoverable  atRisk  matches  high matches

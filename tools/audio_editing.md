@@ -1078,3 +1078,35 @@ The separate study runs the two edge fixtures above. Starting at the first chang
 | f1 | −200 | 1 / 4 | 36 → 1 |
 
 Maximum absolute energy change among selected fades was 0.05524 dB. The largest same-frame increase stayed at 1956 PCM16 counts. All 35 paired pitch windows, protected breaks and span endpoints were sample-identical to the existing renders. JSON reports both alternatives and the selection flag. Candidates remain in memory. No SDK renderer, saved edit or listening stimulus changed.
+
+#### Same-shift fade comparisons · Experimental
+
+[Prepare and score](pitch_phrase_listen.py) · [Fade calculation](pitch_transition_study.py) · [PCM and scoring checks](test_pitch_phrase_listen.py)
+
+- JA　従来処理とフェード候補を同じ移調量で聴き比べます。中央付近のクリックや音量低下に注目してください。7か所それぞれでA・Bを入れ替えた2問と従来処理同士の確認問題が1問あります。試聴者には listen.html だけを渡します。聴感上の優劣は未確認です。
+- EN　Compare the current render with the fade at the same shift. Listen for clicks or level dips near the center. Each of seven locations has both A/B orders and one current/current control. Share only listen.html. Audible preference remains unknown.
+- ES　Compare el render actual y el fundido con la misma transposición. Escuche si hay clics o bajadas de volumen cerca del centro. Cada uno de los siete puntos incluye ambos órdenes A/B y un control con dos copias del render actual. Comparta solo listen.html. Falta evaluar la preferencia auditiva.
+- ZH　以相同移调量比较现有处理与渐变候选。留意中央附近的爆音或音量下降。每处交换 A/B 顺序比较两次，再用两份现有处理对照一次，共七处。仅分享 listen.html。听感偏好尚未验证。
+
+```sh
+python -B tools/pitch_phrase_listen.py prepare artifacts/pitch-listen-v1 fade-review --fades
+python -B tools/test_pitch_phrase_listen.py fade-review artifacts/pitch-listen-v1
+python -B tools/pitch_phrase_listen.py reissue fade-review fade-review-2
+python -B tools/pitch_phrase_listen.py summarize --pair fade-review/key.json pitch-edge-answers.json
+```
+
+Use a fresh session per listener. Keep key.json with the evaluator. The existing answer and decode commands apply. In `pitch-fade-key/1` and `pitch-fade-summary/1`, baseline means the current shifted render and trial means its candidate with the short fade. The summary retains repeatsByControl. The --fades and --transitions modes are mutually exclusive and their results cannot be pooled.
+
+Both sides use the same original context beyond the clip. The table counts differing PCM16 frames in one 300 ms presentation, before the repeat. Positions use the original 44100 Hz recording clock.
+
+| Take | Shift (cent) | Join frame | Changed frames |
+|---|---:|---:|---:|
+| m2 | +200 | 90615 | 40 |
+| m2 | +200 | 143038 | 41 |
+| m2 | −200 | 143038 | 44 |
+| m2 | −200 | 167406 | 42 |
+| f1 | +200 | 338616 | 44 |
+| f1 | +200 | 361558 | 44 |
+| f1 | −200 | 361558 | 44 |
+
+Windows x64, Python 3.12.14, Node 24.19.0. An independent sine-squared calculation reproduced all seven candidate excerpts from the seven baseline excerpts including unchanged context outside each 44-frame region. Two simulated sessions yielded 28 comparisons and 14 controls. Edge 159.0.4402.78 completed 42 muted plays and downloaded 21 simulated answers bound to the page. The existing 12- and 24-trial checks also passed. No SDK renderer change or human listening results.

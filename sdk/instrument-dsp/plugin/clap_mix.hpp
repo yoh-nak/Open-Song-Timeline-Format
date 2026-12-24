@@ -1,6 +1,7 @@
 // Synchronous host mix. Each bus owns its buffers and input queue.
 // Allocate before WASAPI starts. The three sources share one sample clock.
 #pragma once
+#include "clap_mix_controls.hpp"
 struct MixBus {
     const clap_plugin_t *api=nullptr;
     bool active=false,running=false;
@@ -45,11 +46,24 @@ struct MixBus {
     }
 };
 
-static bool mix_packet(MixBus (&buses)[2],const clap_process_t &main,Queue &part,unsigned limit) {
+static bool mix_packet(MixBus (&buses)[2],const clap_process_t &main,Queue &part,unsigned limit,
+                       MixAutomation *controls) {
     for (auto &bus:buses) {
         auto call=bus.packet(main.frames_count,main.steady_time);
         if (process_slices(bus.api,call,bus.events,part,limit,nullptr)!=CLAP_PROCESS_CONTINUE)
             return false;
+    }
+    if (controls) {
+        controls->changes=controls->mutedFrames=0;
+        for (unsigned j=0;j<main.frames_count;++j) {
+            float gains[3];
+            controls->tick(gains);
+            for (unsigned c=0;c<2;++c) {
+                float &out=main.audio_outputs[0].data32[c][j];
+                out=out*gains[0]+buses[0].planes[c][j]*gains[1]+buses[1].planes[c][j]*gains[2];
+            }
+        }
+        return true;
     }
     for (unsigned c=0;c<2;++c) {
         float *dst=main.audio_outputs[0].data32[c];
@@ -63,7 +77,7 @@ static bool mix_packet(MixBus (&buses)[2],const clap_process_t &main,Queue &part
 // track merging and pedal holds. Preserve summation order for exact comparison.
 template<class Rows>
 static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id,
-                       const Rows &rows,const std::vector<float> &captured,size_t written) {
+                       const Rows &rows,const std::vector<float> &captured,size_t written,bool controlled) {
     std::vector<float> expected(written);
     for (unsigned source=0;source<3;++source) {
         MixBus bus;
@@ -81,7 +95,8 @@ static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *h
             for (unsigned j=0;j<n;++j) for (unsigned c=0;c<2;++c) {
                 const float sample=bus.planes[c][j];
                 signal=signal || sample!=0;
-                expected[pos++]+=sample/float(4u<<source);
+                const float gain=controlled ? reference_gain(source,pos/2) : 1.f/float(4u<<source);
+                expected[pos++]+=sample*gain;
             }
         }
         if (!signal || pos!=written) return false;

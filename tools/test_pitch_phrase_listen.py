@@ -3,13 +3,30 @@
 import argparse
 import base64
 import json
+import math
 from pathlib import Path
+import struct
 import subprocess
 import tempfile
 
 from pitch_edge_listen import FADE, HALF, RATE, identity
-from pitch_phrase_listen import CASES, EDGES, PEAKS, TRANSITION, decode, reissue, summarize
+from pitch_phrase_listen import CASES, FADES, PEAKS, TRANSITION, decode, reissue, study, summarize
 from pitch_session import _require, _sha
+
+
+def verify_fade(edge, original, center, baseline, trial):
+    # Reconstruct the 44-sample mix from the two independent inputs in excerpt coordinates.
+    leading = edge.split(":")[0] in ("m2@143038", "f1@338616")
+    dry = struct.unpack_from("<88h", original, center-88)
+    expected = bytearray(baseline)
+    for i in range(1, 45):
+        offset = i-1 if leading else -i
+        index = 2*(HALF+offset)
+        sample = struct.unpack_from("<h", baseline, index)[0]
+        mix = math.sin(math.pi*i/90)**2
+        value = round(dry[44+offset]*(1-mix)+sample*mix)
+        struct.pack_into("<h", expected, index, value)
+    _require(expected == trial and trial != baseline, "wrong-fade-or-context")
 
 
 def verify(folder, takes, node):
@@ -18,18 +35,22 @@ def verify(folder, takes, node):
     text = page.read_text("utf8")
     data = json.loads(text.split("const data = ")[1].split(";")[0])
     transitions = key["format"] == TRANSITION
-    edges = PEAKS if transitions else EDGES
+    fades = key["format"] == FADES
+    edges, _, _ = study(key["format"])
     _require(data["session"] == identity(key) and len(data["trials"]) == 3*len(edges), "wrong-session")
     _require(set(data) == {"audio", "trials", "session"} and all(e not in text for e in edges),
              "visible-label")
     if transitions:
         _require("中央付近のクリック" in text, "missing-cue")
+    if fades:
+        _require("移調量は同じ" in text, "missing-pitch-cue")
     wavs = [base64.b64decode(s, validate=True) for s in data["audio"]]
     _require(len(wavs) == len(set(wavs)) == 2*len(edges), "missing-audio")
     for (edge, a, b), indices in zip(key["order"], data["trials"]):
         singer, frame = edge.split(":")[0].split("@")
         source = (takes/(singer+"_long_straight_a.wav")).read_bytes()
         _require(len(indices) == 2, "missing-side")
+        sides = {}
         for label, i in zip((a, b), indices):
             wav = wavs[i]
             _require(_sha(wav) == key["clips"][edge+"/"+label], "wrong-side")
@@ -37,7 +58,9 @@ def verify(folder, takes, node):
             _require(wav[44:] == pcm + bytes(2*(RATE//5)) + pcm, "wrong-repeat")
             center = 44 + 2*int(frame)
             radius = 2*(HALF-FADE)
-            if label == "baseline":
+            if fades:
+                sides[label] = pcm
+            elif label == "baseline":
                 _require(pcm[2*FADE:-2*FADE] == source[center-radius:center+radius], "wrong-center")
             elif transitions:
                 end = 44+2*(next(c[1] for c in CASES if c[0] == singer)+88200)
@@ -48,6 +71,8 @@ def verify(folder, takes, node):
                             int.from_bytes(data[pos-2:pos], "little", signed=True))
                 increase = abs(step(pcm, 2*HALF))-abs(step(source, center))
                 _require(increase == dict(zip(PEAKS, (1113, 892, 1956, 1433)))[edge], "wrong-peak")
+        if fades and a != b:
+            verify_fade(edge, source, center, sides["baseline"], sides["trial"])
     script = Path(__file__).with_name("test_pitch_edge_listen.cjs")
     report = json.loads(subprocess.check_output([node, script, page], timeout=30))
     result = decode(key, report)

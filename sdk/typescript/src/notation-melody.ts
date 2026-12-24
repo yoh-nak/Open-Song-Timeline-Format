@@ -188,7 +188,7 @@ function writeVoice(bars: Measure[], notes: readonly CoreNotePlacement[], allowC
     for (const note of group) {
       for (const offset of splits.get(note.id) ?? []) {
         const tick = note.start + offset;
-        if (tick >= end || !aligned(tick, 120)) invalidSplit();
+        if (tick >= note.start + note.duration || !aligned(tick, 120)) invalidSplit();
         const owners = cuts.get(tick) ?? new Set<string>();
         owners.add(note.id);
         cuts.set(tick, owners);
@@ -200,6 +200,9 @@ function writeVoice(bars: Measure[], notes: readonly CoreNotePlacement[], allowC
     while (cursor < end) {
       if (pending.at(-1) === cursor) pending.pop();
       const measure = bars.find(b => cursor < b.end)!;
+      // Keep the original segment numbers only for pitches that continue.
+      if (segment && group.length && cursor === measure.start)
+        group = group.filter(n => n.start + n.duration > cursor);
       const offset = cursor - measure.start;
       const indexInBar = measure.ends.findIndex(end => offset < end);
       const beat = measure.start + (measure.ends[indexInBar - 1] ?? 0);
@@ -250,17 +253,20 @@ function writeVoice(bars: Measure[], notes: readonly CoreNotePlacement[], allowC
       }
     }
   }
+  const barEnds = new Set(bars.map(bar => bar.end));
   for (let i = 0; i < playback.length;) {
     const first = playback[i]!;
     let next = i + 1;
     while (next < playback.length && playback[next]!.start === first.start) next++;
     const group = playback.slice(i, next);
+    const duration = Math.max(...group.map(n => n.duration));
     if (first.start < cursor || group.length > (allowChords ? 8 : 1) ||
-        group.some((n, j) => n.duration !== first.duration || n.pitch === group[j - 1]?.pitch)) {
-      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonoverlapping groups of distinct pitches with equal releases.");
+        group.some((n, j) => n.pitch === group[j - 1]?.pitch ||
+          (n.duration !== duration && !barEnds.has(n.start + n.duration)))) {
+      throw new SdkError("SDK.INVALID_ARGUMENT", "Expected nonoverlapping groups of distinct pitches. Early chord releases must fall on barlines.");
     }
     fill(first.start);
-    fill(first.start + first.duration, group);
+    fill(first.start + duration, group);
     i = next;
   }
   fill(duration);

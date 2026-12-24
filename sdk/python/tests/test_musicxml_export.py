@@ -634,6 +634,52 @@ class MusicXmlExport(unittest.TestCase):
                 opening.remove(item)
         return full, ET.tostring(root)
 
+    def test_partial_chord_unison_pickup(self):
+        from fractions import Fraction
+        from ostf_sdk._musicxml_checked import checked_export
+        from ostf_sdk._musicxml_import import _import_musicxml
+        for ticks in range(240, 1920, 240):
+            for short in (60, 64):
+                for swap in (False, True):
+                    with self.subTest(ticks=ticks, short=short, swap=swap):
+                        held = 124 - short
+                        chord = [Note("c", ticks - 240, ticks, short),
+                                 Note("h", ticks - 240, ticks + 480, held)]
+                        other = [Note("b", ticks - 240, ticks + 240, held)]
+                        upper, lower = (other, chord) if swap else (chord, other)
+                        source = melody(2, upper, lower_voice=lower, allow_chords=True, pickup_ticks=ticks)
+                        xml = checked_export(source)[0]
+                        if self.schema is not None:
+                            from lxml import etree
+                            self.schema.assertValid(etree.fromstring(xml))
+                        reopened, _ = _import_musicxml(xml)
+                        self.assertEqual(checked_export(reopened)[0], xml)
+                        for track, expected in zip(json.loads(reopened)["tracks"], (upper, lower), strict=True):
+                            self.assertCountEqual([(n["pitch"], n["start"], n["duration"])
+                                                   for n in track["clips"][0]["notes"]],
+                                                  [(n.pitch, n.start_tick, n.end_tick_exclusive - n.start_tick)
+                                                   for n in expected])
+                        if self.reader is None:
+                            continue
+                        self.assertTrue(self.reader.loadData(xml.decode()))
+                        mei = ET.fromstring(self.reader.getMEI())
+                        rows = []
+                        for layer in mei.findall(".//{*}layer"):
+                            for note in layer.findall(".//{*}note"):
+                                key = note.attrib["{http://www.w3.org/XML/1998/namespace}id"]
+                                times = self.reader.getTimesForElement(key)
+                                rows.append((int(layer.get("n")), note.get("pname"),
+                                             Fraction(*times["qfracOn"][0]) * 480,
+                                             Fraction(*times["qfracDuration"][0]) * 480,
+                                             Fraction(*times["qfracTiedDuration"][0])))
+                        voice = 2 if swap else 1
+                        pitch = "e" if held == 64 else "c"
+                        self.assertCountEqual(rows, [
+                            (voice, "c" if short == 60 else "e", ticks - 240, 240, 0),
+                            (voice, pitch, ticks - 240, 240, 1), (voice, pitch, ticks, 480, -1),
+                            (3 - voice, pitch, ticks - 240, 240, Fraction(1, 2)),
+                            (3 - voice, pitch, ticks, 240, -1)])
+
     def test_tied_pickup_without_stems(self):
         from fractions import Fraction
         from ostf_sdk._musicxml_checked import checked_export

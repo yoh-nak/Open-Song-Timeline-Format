@@ -362,19 +362,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Develop Python CLI, Windows x64. XSD 4.0 + Verovio 5.6.0, 118 tuplet cases, 46 silent pickups, 92 omitted voices, 92 tied pickups without stems on one staff. MXL replay. No DAW/audio."
+      "Develop Python CLI · Windows x64 · 118 tuplets, 46 silent pickups, 92 omitted voices, 92 tied pickups, 28 partial chord ties. XSD 4.0 + Verovio 5.6.0, MXL. No DAW/audio."
     ],
     "ja": [
       "MusicXML相互変換",
-      "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通り・片声部が省略された2パートの弱起92通り・符尾を省略した同一五線のタイ付き弱起92通りを確認。MXL往復済み。DAW・音声未検証。"
+      "開発版Python CLI · Windows x64。連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、同音を含む2声部の和音のタイ28例。XSD 4.0とVerovio 5.6.0で確認。MXL往復済み。DAW・音声未検証。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python en desarrollo, Windows x64. XSD 4.0 y Verovio 5.6.0, 118 grupos, anacrusas (46 en silencio, 92 sin una voz, 92 con ligadura sin plicas en un pentagrama). MXL. Sin DAW ni audio."
+      "CLI Python develop · Windows x64. 118 grupos, 46 anacrusas en silencio, 92 voces omitidas, 92 anacrusas ligadas, 28 ligaduras parciales. XSD 4.0 y Verovio 5.6.0, MXL. Sin DAW/audio."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起和 92 种省略声部的双分谱弱起、92 种省略符干的同谱表延音线弱起。已验证 MXL 往返。未测试 DAW 或音频。"
+      "开发版 Python CLI · Windows x64。118例连音、46例休止弱起、省略声部和弱起延音线各92例、28例同音双声部和弦延音线。XSD 4.0 和 Verovio 5.6.0，MXL 往返。未测试 DAW 或音频。"
     ]
   },
   "musicxml": {
@@ -488,19 +488,19 @@
     "target": "../../examples/sdk/notation-melody/voices.md#voices{lang}",
     "en": [
       "Extended notation",
-      "One staff, two voices, up to eight notes per chord. Windows x64 TS/Python, 72 cases. Develop adds tuplets in full two-eighth groups, 118 round-trips and 76 rejections."
+      "Windows x64 TS/Python, two voices, up to 8 notes per chord. 1.1.27 requires equal releases (72 cases). Develop allows early releases at barlines (117 cases). Grouped tuplets 118/76. No DAW."
     ],
     "ja": [
       "和音・複声部などの記譜",
-      "1譜表に最大2声部、和音は各声部8音まで。Windows x64のTypeScript・Pythonで72例。開発版は通常小節の八分音符2個分の拍に連符を追加し、118通りの往復と76通りの拒否を確認。"
+      "Windows x64のTS・Pythonで2声部、各和音8音まで。1.1.27は同時終了のみ（72例）。開発版は小節線で一部の音だけ終了可能（117例）。変拍子の連符は往復118例、拒否76例。DAW未検証。"
     ],
     "es": [
       "Notación ampliada",
-      "Un pentagrama, dos voces, hasta ocho notas por acorde. Windows x64 TS/Python, 72 casos. En develop, grupos de dos corcheas con 118 pruebas de ida y vuelta y 76 rechazos."
+      "Windows x64 TS/Python, dos voces, 8 notas por acorde. 1.1.27 exige finales iguales (72 casos). Develop permite soltar notas en barras de compás (117 casos). Grupos 118/76. Sin DAW."
     ],
     "zh": [
       "扩展记谱",
-      "单谱表最多两个声部，每个和弦最多八音。Windows x64 上 TypeScript 和 Python 验证 72 例。开发版增加完整小节内两个八分音符拍组的连音，118 种往返和 76 种拒绝。"
+      "Windows x64 TS/Python，两个声部，每和弦最多8音。1.1.27要求同时结束（72例）。开发版支持部分音在小节线处结束（117例）。分组连音往返118例，拒绝76例。未测试DAW。"
     ]
   },
   "piano-staff": {
@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "135 octave conflicts on separate passages. No switches or recoverable matches. Offline only. [Fixed vote](../../examples/sdk/audio-analysis/band-validation.md)"
+      "596 matching estimates across ceilings. Doubling the period with harmonic support gained one match and lost four. Offline. [Double period](../../examples/sdk/audio-analysis/double-period.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "別区間のオクターブ違い135件。切り替え0件、回復可能な一致0件。オフラインのみ。 [固定判定](../../examples/sdk/audio-analysis/band-validation.md)"
+      "探索上限を変えても同じ推定596件。倍音条件付きの2倍周期で一致1件を回復、4件を失った。オフラインのみ。 [2倍周期](../../examples/sdk/audio-analysis/double-period.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "135 conflictos en otros pasajes. Sin cambios ni aciertos recuperables. Solo sin conexión. [Voto fijo](../../examples/sdk/audio-analysis/band-validation.md)"
+      "596 estimaciones iguales. El periodo doble con apoyo armónico recuperó un acierto y perdió cuatro. Sin conexión. [Periodo doble](../../examples/sdk/audio-analysis/double-period.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "其他片段135例八度冲突。未切换，无可恢复命中。仅离线。 [固定判定](../../examples/sdk/audio-analysis/band-validation.md)"
+      "两个上限下596例估计一致。带谐波条件的双倍周期恢复1个命中，丢失4个。仅离线。 [双倍周期](../../examples/sdk/audio-analysis/double-period.md)"
     ]
   },
   "noise-reduction": {

@@ -1,4 +1,16 @@
 {
+  "候補が切り替わった6件で前後の窓でも両周期を比較し、誤って1オクターブ下げる例を区別できるか調べる。": {
+    "en": "Compare both periods in adjacent windows on the six selected centers and check for false octave drops.",
+    "ja": "候補が切り替わった6件で前後の窓でも両周期を比較し、誤って1オクターブ下げる例を区別できるか調べる。",
+    "es": "Comparar ambos periodos en ventanas vecinas de los seis centros seleccionados y comprobar descensos de octava erróneos.",
+    "zh": "在切换候选的6例中比较相邻窗口的两个周期，检查能否识别误降八度。"
+  },
+  "The offline onset-double-period/1 example found 545 nearby minima among 596 matching estimates across ceilings. With harmonic support, one octave error was corrected and four matches lost on the same passages. No automatic correction.": {
+    "en": "The offline onset-double-period/1 example found 545 nearby minima among 596 matching estimates across ceilings. With harmonic support, one octave error was corrected and four matches lost on the same passages. No automatic correction.",
+    "ja": "オフライン例 onset-double-period/1 は両上限で一致した推定596件中545件に2倍周期付近の極小点を検出。倍音条件を加えて同じ区間で1件を修正し4件の一致を失った。自動補正なし。",
+    "es": "El ejemplo sin conexión onset-double-period/1 encontró 545 mínimos cercanos entre 596 estimaciones iguales. Con apoyo armónico corrigió un error de octava y perdió cuatro aciertos en los mismos pasajes. Sin corrección automática.",
+    "zh": "离线示例 onset-double-period/1 在两个上限结果一致的596例中找到545个双倍周期附近的极小点。增加谐波条件后在相同片段纠正1例八度错误，丢失4个命中。无自动校正。"
+  },
   "両方の探索上限で同じオクターブ誤りになる例の別周期候補を調べ、正しい推定を失う件数も測る。": {
     "en": "Check alternative periods when both search ceilings agree on the wrong octave, measuring losses on correct estimates.",
     "ja": "両方の探索上限で同じオクターブ誤りになる例の別周期候補を調べ、正しい推定を失う件数も測る。",

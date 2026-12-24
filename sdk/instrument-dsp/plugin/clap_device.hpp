@@ -80,7 +80,7 @@ static void pedal_events(Queue &q,unsigned n,unsigned packet,bool reference) {
 #include "clap_tracks.hpp"
 #include "clap_parallel.hpp"
 #include "clap_mix.hpp"
-enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail, restartLoop, retained, parallel, mix };
+enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail, restartLoop, retained, parallel, mix, mixControls };
 
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
                       bool periodic,bool sliced,Workload workload,unsigned requested,
@@ -93,7 +93,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         workload==Workload::recoveryFail ? RouteFault::rollback : RouteFault::none;
     const bool automated=loop || requestedFault!=RouteFault::none || workload==Workload::automated;
     const bool reroute=automated || workload==Workload::reroute;
-    const bool mixing=workload==Workload::mix;
+    const bool controlled=workload==Workload::mixControls;
+    const bool mixing=controlled || workload==Workload::mix;
     const bool measureThread=automated || mixing;
     const bool tracks=mixing || workload==Workload::tracks;
     using Microsoft::WRL::ComPtr;
@@ -158,7 +159,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         ticks=value(kernel)+value(user);
         return true;
     };
-    struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; size_t events; double wait_us,pass_cpu_us,restart_us,transfer_us; int64_t sampleTime; };
+    struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; size_t events; double wait_us,pass_cpu_us,restart_us,transfer_us; int64_t sampleTime; unsigned controls,muted; };
     const bool compare=sustained || sliced;
     const unsigned count=loop ? 32 : sustained ? 12000 : (sliced && !reroute ? 1024 : 512);
     const unsigned passes=loop ? 201 : compare && !reroute ? 1 : 2;
@@ -194,6 +195,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         route_params(changes[0],automation_targets(1),0);
         route_params(changes[1],automation_targets(2),0);
     }
+    MixAutomation mixer;
+    if (controlled) CHECK(mixer.prepare(mixControls,unsigned(std::size(mixControls)),15360));
     MixBus buses[2];
     if (mixing) {
         CHECK(buses[0].prepare(factory,host,id,capacity,requested,false));
@@ -289,7 +292,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             Automation *batch=automated && !pass && (i==firstChange || i==lastChange) ? &changes[i==lastChange] : nullptr;
             auto result=sliced ? process_slices(p,b,q,part,requested,batch) : p->process(p,&b);
             if (mixing && result==CLAP_PROCESS_CONTINUE)
-                CHECK(mix_packet(buses,b,part,requested));
+                CHECK(mix_packet(buses,b,part,requested,controlled ? &mixer : nullptr));
             CHECK(QueryPerformanceCounter(&end));
             CHECK(QueryThreadCycleTime(GetCurrentThread(),&after) && after>=before);
             CHECK(result==CLAP_PROCESS_CONTINUE);
@@ -311,7 +314,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
                 (end.QuadPart-start.QuadPart)*1e6/hz.QuadPart,
                 (sent.QuadPart-wake.QuadPart)*1e6/hz.QuadPart,peak,
                 (sent.QuadPart-sampled.QuadPart)*1e6/hz.QuadPart,after-before,batch ? batch->values.size() : q.items.size(),
-                wait_ticks*1e6/hz.QuadPart,0,0,0,b.steady_time};
+                wait_ticks*1e6/hz.QuadPart,0,0,0,b.steady_time,mixer.changes,mixer.mutedFrames};
             wait_ticks=0;
             prev=wake;
             ++i;
@@ -363,7 +366,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         std::cout<<"final MMCSS revert us "<<(revertEnd.QuadPart-revertBegin.QuadPart)*1e6/hz.QuadPart<<"\n";
     }
     if (mixing) {
-        CHECK(verify_mix(factory,host,id,rows,captured,written));
+        CHECK(verify_mix(factory,host,id,rows,captured,written,controlled));
     } else if (compare) {
         // Replay after stopping WASAPI and reverting MMCSS. Use a new instance
         // because channel controls survive reset and reactivation.
@@ -408,7 +411,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
     const bool recoveryTrace=loop || routes.back().recovered;
-    const std::string path=mixing ? "wasapi-mix-"+std::to_string(requested)+".csv" : parallel ? "wasapi-parallel.csv" : retained ? "wasapi-restart-retained.csv" : loop ? "wasapi-restart-loop.csv"
+    const std::string path=controlled ? "wasapi-mix-controls-"+std::to_string(requested)+".csv"
+                                    : mixing ? "wasapi-mix-"+std::to_string(requested)+".csv" : parallel ? "wasapi-parallel.csv" : retained ? "wasapi-restart-retained.csv" : loop ? "wasapi-restart-loop.csv"
                                     : recoveryTrace ? "wasapi-recovered.csv"
                                     : automated ? "wasapi-automation-restart.csv"
                                     : reroute ? "wasapi-reroute.csv"
@@ -424,6 +428,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (pedals) out<<",pedal_phase";
     if (tracks) out<<",track_events";
     if (mixing) out<<",mix_sources,mix_frame,mix_wait_us,mix_cpu_us";
+    if (controlled) out<<",mix_controls,all_muted_frames";
     if (reroute) out<<",route_shift";
     if (automated) out<<",param_events,wait_us,pass_cpu_us,restart_us,transfer_us";
     if (recoveryTrace) out<<",recovered";
@@ -439,6 +444,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         if (pedals) out<<','<<i%32;
         if (tracks) out<<','<<x.events;
         if (mixing) out<<",3,"<<x.sampleTime<<','<<x.wait_us<<','<<x.pass_cpu_us;
+        if (controlled) out<<','<<x.controls<<','<<x.muted;
         if (reroute) out<<','<<routes[i/count].shift;
         if (automated) out<<','<<((i==firstChange || i==lastChange) ? x.events : 0)
             <<','<<x.wait_us<<','<<x.pass_cpu_us<<','<<x.restart_us<<','<<x.transfer_us;

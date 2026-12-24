@@ -11,6 +11,7 @@ from pathlib import Path
 
 from pitch_edge_listen import EXAMPLES, HALF, clip, identity, page, pairs, score
 from pitch_session import _document, _json, _require, _sha
+from pitch_transition_study import render_candidate
 from test_pitch_phrases import check
 from test_pitch_edges import CASES, check as check_edges
 
@@ -32,6 +33,10 @@ def excerpts(singer, raw, edited):
 
 
 PHRASE = "pitch-phrase-key/1"
+FADES = "pitch-fade-key/1"
+FADE_EDGES = ("m2@90615:up", "m2@143038:up", "m2@143038:down", "m2@167406:down",
+              "f1@338616:up", "f1@361558:up", "f1@361558:down")
+FADE_MANIFEST = "1fbd71f45c0045399eb1831073f2a1e32ca83ac8592249bacdfdabd821b7a220"
 TRANSITION = "pitch-transition-key/1"
 PEAKS = ("m2@166504:up", "m2@166575:down", "f1@361039:up", "f1@361035:down")
 PEAK_MANIFEST = "ad3bd7b1ce0b5712279c5720d76918dd9cff909606fcf963ce94579d9a0e6c01"
@@ -39,6 +44,9 @@ PEAK_MANIFEST = "ad3bd7b1ce0b5712279c5720d76918dd9cff909606fcf963ce94579d9a0e6c0
 
 def review_page(key, clips):
     content = page(key, clips)
+    if key["format"] == FADES:
+        content = content.replace("中央の継ぎ目でクリックや音量の落ち込みが気になるか聴いてください。",
+                                  "AとBの移調量は同じです。中央付近のクリックや音量の落ち込みに注目してください。")
     if key["format"] == TRANSITION:
         content = content.replace("中央の継ぎ目でクリックや音量の落ち込みが気になるか聴いてください。",
                                   "音程の好みは脇に置き、中央付近のクリックや音量の落ち込みに注目してください。")
@@ -46,18 +54,36 @@ def review_page(key, clips):
 
 
 def study(kind):
-    _require(kind in (PHRASE, TRANSITION), "unknown-study")
+    _require(kind in (PHRASE, TRANSITION, FADES), "unknown-study")
+    if kind == FADES:
+        return FADE_EDGES, FADE_MANIFEST, "pitch-fade-summary/1"
     if kind == TRANSITION:
         return PEAKS, PEAK_MANIFEST, "pitch-transition-summary/1"
     return EDGES, MANIFEST, "pitch-phrase-summary/1"
 
 
-def transition_clips(singer, start, raw, root, pair):
+def transition_clips(singer, start, raw, root, pair, *, fades=False):
     # Restore real context on both sides of the two-second edit, with no padding.
     lo, hi = 44+2*start, 44+2*(start+pair["checks"]["frames"])
     _require(raw[lo:hi] == (root/"clip.wav").read_bytes()[44:], "wrong-context")
     clips = {}
     for direction, cents in (("up", 200), ("down", -200)):
+        pcm = (root/str(cents)/"preview.wav").read_bytes()[44:]
+        _require(len(pcm) == hi-lo, "changed-length")
+        if fades:
+            rows, candidate = render_candidate(root, pair, direction, cents)
+            baseline = raw[:lo]+pcm+raw[hi:]
+            trial = raw[:lo]+candidate+raw[hi:]
+            for row in rows:
+                if not row["use"]:
+                    continue
+                center = start+row["joinFrame"]
+                edge = f"{singer}@{center}:{direction}"
+                _require(edge in FADE_EDGES and center >= HALF and 44+2*(center+HALF) <= len(raw),
+                         "unexpected-fade")
+                clips[edge+"/baseline"] = clip(baseline, center)
+                clips[edge+"/trial"] = clip(trial, center)
+            continue
         peaks = [side for span in pair["spans"] if "transitionSteps" in span
                  for side in span["transitionSteps"][direction].values()]
         best = max(peaks, key=lambda side: side["maxIncrease"])
@@ -66,8 +92,6 @@ def transition_clips(singer, start, raw, root, pair):
         edge = f"{singer}@{center}:{direction}"
         _require(edge in PEAKS and center >= HALF and 44+2*(center+HALF) <= len(raw),
                  "unexpected-transition")
-        pcm = (root/str(cents)/"preview.wav").read_bytes()[44:]
-        _require(len(pcm) == hi-lo, "changed-length")
         clips[edge+"/baseline"] = clip(raw, center)
         clips[edge+"/trial"] = clip(raw[:lo]+pcm+raw[hi:], center)
     return clips
@@ -165,19 +189,20 @@ def summarize(records):
     return dict(format=output, manifest=manifest, sessions=len(seen), edges=totals)
 
 
-def prepare(takes, folder, node, transitions=False):
+def prepare(takes, folder, node, transitions=False, *, fades=False):
+    _require(not (transitions and fades), "mixed-studies")
     _require(not folder.exists(), "output-exists")
     refs = _json(_document(EXAMPLES/"pitch_listen.json"))["results"]
     hashes = {row["file"]: row["sourceSha256"] for row in refs}
     clips = {}
-    if transitions:
+    if transitions or fades:
         for singer, start, left, right, kind in CASES:
             source = takes/(singer+"_long_straight_a.wav")
             with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(sys.stderr):
                 root = Path(tmp)
                 pair = check_edges(source, hashes[source.name], start, left, right, kind, root, node)
-                clips.update(transition_clips(singer, start, source.read_bytes(), root, pair))
-        return publish(folder, clips, TRANSITION)
+                clips.update(transition_clips(singer, start, source.read_bytes(), root, pair, fades=fades))
+        return publish(folder, clips, FADES if fades else TRANSITION)
     for singer, frames in CENTERS.items():
         source = takes/(singer+"_long_straight_a.wav")
         with tempfile.TemporaryDirectory() as tmp:
@@ -195,7 +220,9 @@ if __name__ == "__main__":
     create.add_argument("takes", type=Path)
     create.add_argument("folder", type=Path)
     create.add_argument("--node", default="node")
-    create.add_argument("--transitions", action="store_true", help="center on measured step increases")
+    modes = create.add_mutually_exclusive_group()
+    modes.add_argument("--transitions", action="store_true", help="center on measured step increases")
+    modes.add_argument("--fades", action="store_true", help="compare fades at the same pitch shift")
     read = commands.add_parser("decode")
     read.add_argument("key", type=Path)
     read.add_argument("answers", type=Path)
@@ -207,7 +234,7 @@ if __name__ == "__main__":
                          metavar=("KEY", "ANSWERS"))
     args = parser.parse_args()
     if args.action == "prepare":
-        print(prepare(args.takes, args.folder, args.node, args.transitions))
+        print(prepare(args.takes, args.folder, args.node, args.transitions, fades=args.fades))
     elif args.action == "reissue":
         print(reissue(args.review, args.folder))
     elif args.action == "summarize":

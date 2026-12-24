@@ -75,6 +75,8 @@
 
 [separation-host/30](../../../../examples/sdk/separation-host/README.md#export-modes) · Windows x64 rc.4, Python 3.12.14. HPSS vinculado o independiente a dos WAV estéreo float. 70 037 cuadros idénticos a la vista previa. Inicios en JSON.
 
+[separation-host/31](../../../../examples/sdk/separation-host/README.md#import-modes) · Windows x64 rc.4, Python 3.12.14. Python estándar lee pares HPSS vinculados e independientes. 70 140 cuadros con silencio. Daños y cancelación probados.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
@@ -1158,6 +1160,8 @@ El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco
 El ejemplo sin conexión onset-pitch-ceiling/1 comparó cuatro límites en 519 ventanas de flauta y violonchelo. Con 1400 Hz se ganaron 66 aciertos y se perdió uno frente a 700 Hz. El control armónico perdió otro acierto agudo. Sin cambiar el límite inicial.
 
 El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de octava en 643 ventanas. Conservar la opción baja en caso de duda recuperó dos aciertos y perdió 29 agudos. Sin cambios automáticos.
+
+El ejemplo sin conexión onset-double-period/1 encontró 545 mínimos cercanos entre 596 estimaciones iguales. Con apoyo armónico corrigió un error de octava y perdió cuatro aciertos en los mismos pasajes. Sin corrección automática.
 
 El ejemplo sin conexión onset-band-validation/1 conservó 96 aciertos agudos en 1087 centros de otros pasajes. Ninguno de los 135 conflictos permitía recuperar un acierto. Ambas búsquedas erraron una octava en el violín 2659.
 
