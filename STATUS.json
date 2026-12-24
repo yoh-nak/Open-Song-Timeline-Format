@@ -612,6 +612,7 @@
     "clapRecallPublishedPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.5",
     "clapRecallPublicCheck": "70 entries and 4 fixture hashes verified. 8192 exact stereo frames, 2560 overlapping load/save pairs. No DAW test.",
     "clapControlsReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.6.json",
+    "sostenutoReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.7.json",
     "sostenuto": "sdk/instrument-dsp/plugin/README.md#cc66 0.28.0-rc.7 Windows 11 x64, C11 32/44.1/48/96 kHz and CLAP 48 kHz, four engines. Transient CC66, setup 1 unchanged. No DAW. Next test live pedal input.",
     "clapSlices": "sdk/instrument-dsp/plugin/CLAP.md#slices develop Instrument probe 1 rc.6 Windows 11 x64 48 kHz 32 voices. Shared endpoint supports 480 only. CLAP limits 64/128/256, each 491520 stereo frames exact vs unsplit, 0/1024 packet overruns each. Unpaced calls had overruns. Next verify on an endpoint with a shorter native period.",
     "clapSustained": "sdk/instrument-dsp/plugin/CLAP.md#sustained develop Instrument probe 1 rc.6, Windows 11 x64 WASAPI silent MMCSS Audio 48 kHz 480 frames 32 voices 120 s, 0/12000 over span, 5760000 stereo frames matched fresh offline instance. No DAW. See clapSlices for engine negotiation.",
