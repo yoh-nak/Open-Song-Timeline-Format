@@ -720,3 +720,29 @@ Windows x64 · Python 3.12.14 · Node 24.19.0 · saved VocalSet histories, versi
 |---|---:|---:|---:|---|
 | m2 | 10883 | 0 | 24363 | exact |
 | f1 | 29059 | 0 | 22935 | exact |
+
+<a id="restore-diff"></a>
+
+### Preview selected differences · Experimental
+
+[CLI](pitch_restore_diff.py) · [Comparison](#history-diff) · [Regression](test_pitch_history_diff.py) · [Apply separately](#handoff)
+
+```sh
+python -B tools/pitch_history_diff.py m2_long_straight_a.wav 2/history.json HISTORY_SHA256 --index 0 > comparison.json
+python -B tools/pitch_restore_diff.py m2_long_straight_a.wav 2/history.json HISTORY_SHA256 comparison.json selected --index 0 --span 79380 90972
+```
+
+- JA　履歴作成時に別途保存した照合値を HISTORY_SHA256 に指定します。比較結果を確認してから、戻したい有声区間の開始・終了フレーム（終了を含まず）を指定します。後半も戻す場合は同じコマンドに `--span 142860 167580` を追加します。現在版と指定版を元音声から再レンダーして比較結果を照合し、選択した区間を1版にまとめます。新規フォルダーに履歴・編集記録・試聴用WAVを保存します。適用は別操作です。
+- EN　Use the history digest retained independently when creating the history. Review the comparison, then select exact half-open voiced spans. Append `--span 142860 167580` to include the second phrase. Both versions render again from source to verify the comparison. One revision in a fresh folder contains history, edit and preview WAV. Apply separately.
+- ES　Use el resumen guardado por separado al crear el historial. Revise la comparación y seleccione tramos sonoros completos con fin exclusivo. Añada `--span 142860 167580` para incluir la segunda frase. Se vuelven a renderizar ambas versiones desde el original para verificar el informe. Se guarda una revisión en otra carpeta con historial, edición y WAV de escucha. Aplique por separado.
+- ZH　用创建历史时单独保存的摘要替换 HISTORY_SHA256。检查比较结果后指定完整有声区间，结束帧不含在内。追加 `--span 142860 167580` 可同时恢复后一句。从原音重渲染两版并核验报告。新目录中保存一个新版本的历史、编辑记录及试听 WAV。另行应用。
+
+| Contract | Behavior |
+|---|---|
+| pitch-history-diff/1 | UTF-8 JSON. Object order and whitespace may vary. Values, types and array order must match a fresh comparison. |
+| --index, --span | Expected donor version and 1–40 distinct candidate ranges. Existing restore limits apply. |
+| comparisonSha256, previousHistorySha256, restored | CLI result binds the input report bytes, prior history digest and sorted [start, end, version] rows. |
+| stale-comparison, untrusted-record, stale-analysis | Reject a different history, donor or source. |
+| comparison-mismatch, invalid-selection, duplicate-selection, not-a-candidate | Reject the entire selection without publishing partial output. |
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · saved m2/f1 histories · 2 isolated previews with unchanged exteriors · 2 reversed-order batches identical to restore-many (WAV, edit, history) · 18 refusals · no DAW or listening test.
