@@ -1,4 +1,13 @@
 {
+  "onsetPeriodDrift": {
+    "branch": "develop",
+    "verifiedSource": "693b6c42d028d506284208d9374171e3c51d565c",
+    "scope": "examples/sdk/audio-analysis/onset_period_drift.py, test_onset_period_drift.py, period-drift.md. Offline onset-period-drift/1.",
+    "verified": "Windows x64 Python 3.12.14 mono 44100 Hz. 114 analysis tests and 12 catalog tests. 24 local minima checked on 12 windows from 6 of 1087 centers. Both-better gained one and lost three versus two lost with fixed periods. Additional false drop on flute 2203 frame 3585245.",
+    "limits": "Same passages. No vibrato classification, DAW, SDK export or automatic correction.",
+    "next": "Compare shared pitch shifts for both octave candidates with independent shifts and fixed periods on the same windows.",
+    "command": "cd examples/sdk/audio-analysis && python onset_period_drift.py MUSICNET_DIR fresh-drift.json"
+  },
   "embeddedLimiterReleaseHost": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "55972b83c1246a20ed4cf25f3c43dcbb376a9cbb",
