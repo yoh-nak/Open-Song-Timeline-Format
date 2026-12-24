@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "19 selected synthetic centers. Within 25 cents in 27/38 steady trials. All 114 transitions deferred. No edits. [Octave context](../../examples/sdk/audio-analysis/octave-context.md)"
+      "Synthetic candidate probe. All 176 wrong octave choices on brief high notes became deferrals. No edits. [Octave probe](../../examples/sdk/audio-analysis/octave-probe.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成音19窓の前後を比較。音高一定では38件中27件が25セント以内。音高変化時の114件は全件保留し、原音を編集しません。 [前後の窓とオクターブ判定](../../examples/sdk/audio-analysis/octave-context.md)"
+      "合成音で候補を比較。短い高音を1オクターブ低く選んだ176件を保留に変更。音高変化時は全件保留。自動編集なし。 [オクターブ候補の検証](../../examples/sdk/audio-analysis/octave-probe.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "19 centros sintéticos. 27/38 aciertos dentro de 25 cents con tono estable. 114 transiciones sin decidir. Sin edición. [Contexto de octava](../../examples/sdk/audio-analysis/octave-context.md)"
+      "En la prueba sintética se aplazaron 176 errores de octava en notas altas breves. Sin edición. [Prueba de octavas](../../examples/sdk/audio-analysis/octave-probe.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "复用19个合成中心窗口，恒定音高38例中27例在25音分以内。114个变化条件均暂缓判断。未编辑原音。 [八度判断与相邻窗口](../../examples/sdk/audio-analysis/octave-context.md)"
+      "合成音候选测试中，短高音被误选为低八度的176例均改为暂缓判断。无编辑。 [八度候选验证](../../examples/sdk/audio-analysis/octave-probe.md)"
     ]
   },
   "noise-reduction": {

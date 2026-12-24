@@ -39,6 +39,13 @@ def vote(center,left,right):
     """Return a diagnostic candidate only on unambiguous two-sided support."""
     if not review(center) or not left or not right:
         return None
+    return support(center,left,right)
+
+
+def support(center,left,right):
+    """Compare a supplied two-frequency probe with both neighbors."""
+    if not left or not right:
+        return None
     def near(a,b):
         return abs(1200*math.log2(a["hz"]/b["hz"]))<=50
     if not near(left,right):
@@ -53,6 +60,13 @@ def evidence(samples,center):
         raise ValueError("Expected a finite center window")
     if not review(center):
         return None
+    return contrast(samples,center)
+
+
+def contrast(samples,center):
+    """Hann magnitude ratio for two candidates, independent of the review trigger."""
+    if len(samples)!=LONG or not all(map(math.isfinite,samples)):
+        raise ValueError("Expected a finite center window")
     low,high = sorted(("previous","estimate"),key=lambda k:center[k]["hz"])
     def magnitude(key):
         omega = math.tau*center[key]["hz"]/RATE
