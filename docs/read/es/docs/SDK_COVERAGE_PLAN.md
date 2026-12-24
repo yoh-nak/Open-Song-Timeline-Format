@@ -1147,6 +1147,8 @@ El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres di
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
 
+El ejemplo sin conexión onset-pitch-ceiling/1 comparó cuatro límites en 519 ventanas de flauta y violonchelo. Con 1400 Hz se ganaron 66 aciertos y se perdió uno frente a 700 Hz. El control armónico perdió otro acierto agudo. Sin cambiar el límite inicial.
+
 El diagnóstico sin conexión onset-half-period/1 encontró dos mínimos de flauta apenas por encima de 700 Hz. Residuo y armónicos recuperaron cinco octavas bajas sin perder los 135 aciertos aptos. Otros tres casos marcados siguieron fuera de margen. Sin cambios predeterminados.
 
 El estudio sin conexión onset-signed-offsets/1 estimó 153 de 345 ventanas de flauta y violonchelo. En 151 con contexto, limitar la revisión a cambios evitó dos falsas alarmas y omitió 41 de 42 desviaciones. Sin aplicación automática.

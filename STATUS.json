@@ -1,4 +1,13 @@
 {
+  "onsetPitchCeiling": {
+    "branch": "develop",
+    "verifiedSource": "0805c0f66b33515da280dde5811502672a8fe841",
+    "scope": "examples/sdk/audio-analysis/onset_pitch_ceiling.py, onset_tone_controls.py, onset_search_transfer.py, test_onset_pitch_ceiling.py, pitch-ceiling.md. Offline onset-pitch-ceiling/1.",
+    "verified": "Windows x64 Python 3.12.14, mono 44100 Hz. 90 analysis tests and 12 catalog tests. 519 centers. 710 Hz gained 4, lost 0. 1400 Hz gained 66, lost 1. Harmonic guard gained 65, lost 1. Independent scans agreed on changed centers.",
+    "limits": "Nominal labels. No singing tests, automatic editing, DAW, SDK export or default change.",
+    "next": "Compare neighboring windows for octave conflicts above 700 Hz and count lost high-note matches.",
+    "command": "cd examples/sdk/audio-analysis && python onset_pitch_ceiling.py MUSICNET_DIR fresh-ceiling.json"
+  },
   "embeddedLimiterSchedule": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "6c4546fe15b7a26ba1becf4ee2be59beea3a2de8",
