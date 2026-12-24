@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Joint estimation brought 183 of 216 synthetic close pairs within 25 cents, up from 16. No audio edits. [Joint peak estimation](../../examples/sdk/audio-analysis/noise-joint.md)"
+      "Level and phase study, 833/1152 within 25 cents. Review flags include both gains and losses. No edits. [Level and phase](../../examples/sdk/audio-analysis/noise-phase.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成音の近接ピークを同時推定すると、音高誤差が25セント以内の窓は216窓中16窓から183窓に増えました。原音は編集しません。 [近接ピークの同時推定](../../examples/sdk/audio-analysis/noise-joint.md)"
+      "合成音の振幅比と位相差を変えた1152窓中833窓が25セント以内。確認フラグには改善と悪化の両方が含まれます。原音は編集しません。 [振幅比と位相差](../../examples/sdk/audio-analysis/noise-phase.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "La estimación conjunta elevó de 16 a 183 los aciertos dentro de 25 cents en 216 pares sintéticos. Sin edición. [Estimación conjunta de picos](../../examples/sdk/audio-analysis/noise-joint.md)"
+      "Amplitud y fase, 833/1152 dentro de 25 cents. Las alertas incluyen mejoras y pérdidas. Sin edición. [Amplitud y fase](../../examples/sdk/audio-analysis/noise-phase.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "联合估计后，216个合成近邻双峰窗口中音高误差在25音分以内的从16增至183。未编辑原音。 [相邻峰值联合估计](../../examples/sdk/audio-analysis/noise-joint.md)"
+      "振幅比和相位差测试1152窗中833窗在25音分以内。复核标记同时包含改善和退步。未编辑原音。 [振幅比与相位差](../../examples/sdk/audio-analysis/noise-phase.md)"
     ]
   },
   "noise-reduction": {

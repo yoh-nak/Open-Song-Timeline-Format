@@ -4,6 +4,8 @@
 
 [External analysis plan / 外部解析の設計案 / Plan de análisis externo / 外部分析计划](external-analysis.md)
 
+[Level and phase / 振幅比と位相差 / Amplitud y fase / 振幅比与相位差](noise-phase.md)
+
 [Joint peak estimation / 近接ピークの同時推定 / Estimación conjunta de picos / 相邻峰值联合估计](noise-joint.md)
 
 [Multiple upper peaks / 複数の高域ピーク / Varios picos altos / 多个高频峰值](noise-multi.md)
