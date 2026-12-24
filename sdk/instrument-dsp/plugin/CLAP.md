@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -462,7 +462,7 @@ if ($LASTEXITCODE) { throw "automation restart" }
 python "$env:SRC/restart_check.py"
 ```
 
-The [probe](clap_device.hpp) prepares two CLAP parameter batches before playback. In pass one, packets 255 and 511 (zero-based) reserve their final slice for parameters only. The [host](clap_tracks.hpp) stops WASAPI and CLAP processing, reads the public parameter values and saves captured.bin. It applies the rotated values via CLAP_EXT_PARAMS flush and saves moved.bin. State I/O occurs outside the measured callbacks. A mismatch aborts the disposable probe before endpoint restart. The [independent check](restart_check.py) verifies final values, compares the complete rotated record with [Python setup migration](reroute.py), and checks param_events in wasapi-automation-restart.csv. Use only files from the same successful run.
+The [probe](clap_device.hpp) prepares two CLAP parameter batches before playback. In pass one, packets 255 and 511 (zero-based) reserve their final slice for parameters only. The [host](clap_tracks.hpp) stops WASAPI and CLAP processing, reads the public parameter values and saves captured.bin. It applies the rotated values via CLAP_EXT_PARAMS flush and saves moved.bin. State I/O occurs outside the measured callbacks. A failed transfer now triggers [recovery](#route-recovery) before endpoint restart. The [independent check](restart_check.py) verifies final values, compares the complete rotated record with [Python setup migration](reroute.py), and checks param_events in wasapi-automation-restart.csv. Use only files from the same successful run.
 
 Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · Instrument probe 1 · rc.7 · silent WASAPI shared stereo · MMCSS Audio · 48 kHz · 480 frames per packet · up to 32 voices · 128-frame CLAP limit
 
@@ -474,3 +474,37 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · Instrum
 | Wake to release combined | 213.90 | 1124.6 | 1766.1 | 0 / 1024 |
 
 One run, 4096 CLAP calls. Both passes matched the unsplit MIDI reference exactly across 491520 stereo frames total. Zero empty queues. Minimum estimated margin 10240.3 µs. Negative checks rejected stale or truncated setup and missing or misplaced parameter counts. Timings exclude the stopped interval. No uninterrupted route change, audible output or DAW test.
+
+<a id="route-recovery"></a>
+## Recovering the original routing after a partial transfer
+
+[Automation setup](#automation-restart) · [Host](clap_tracks.hpp) · [Device](clap_device.hpp) · [Verifier](restart_check.py)
+
+Use the same build and setup.bin as above in a fresh working directory. Run the verifier immediately after the first command. The last command intentionally exits with a nonzero code and must report `rollback mismatch before WASAPI restart`.
+
+```powershell
+./clap_host.exe --wasapi-recover
+python "$env:SRC/restart_check.py" --recovered
+./clap_host.exe --wasapi-recovery-fail
+```
+
+EN · The host sends only 48 of 96 writes to the new channels while stopped. On failed verification it restores all 16 tracks from memory on their original channels and checks again after reset. If only one restore write arrives, WASAPI stays stopped. Active notes are cleared. Silent Windows test only.
+
+JA · 停止中に移行先へ96項目中48項目だけを書き込みます。不一致を検出するとメモリ上の値で16トラックを元のチャンネルに戻し、リセット後に再確認します。復旧時も1項目しか届かない場合はWASAPIを再開しません。発音中の音はリセットされます。Windowsの無音試験です。
+
+ES · Con la reproducción detenida se envían solo 48 de 96 cambios. Ante la discrepancia, el host restaura las 16 pistas en sus canales originales desde la memoria y comprueba los valores tras el reinicio. Si solo llega un valor durante la recuperación, WASAPI sigue detenido. Se borran las notas activas. Prueba silenciosa en Windows.
+
+中文 · 停止时只向目标通道写入96项中的48项。发现不一致后，宿主从内存恢复16轨的原通道设置，并在重置后复核。如果恢复时只写入一项，WASAPI 保持停止。重置会清除正在发声的音符。仅在 Windows 静音测试。
+
+The Python check requires byte identity between captured.bin and recovered.bin, all 96 final targets and zero route shift throughout wasapi-recovered.csv. The recovered flag changes at packet 512. Wrong shift, wrong boundary and a rotated record supplied as recovery were rejected. The normal five-channel rotation also passed.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames · up to 32 voices · 128-frame CLAP limit
+
+| Recovery run, per packet | Median µs | p99 µs | Maximum µs | Over 10 ms |
+|---|---:|---:|---:|---:|
+| Process before stop | 254.90 | 1087.7 | 1434.8 | 0 / 512 |
+| Process after recovery | 183.45 | 1124.8 | 1568.3 | 0 / 512 |
+| Process combined | 210.10 | 1102.0 | 1568.3 | 0 / 1024 |
+| Wake to release combined | 225.55 | 1138.5 | 1722.4 | 0 / 1024 |
+
+One run, 4096 calls, zero empty queues. All 491520 stereo frames before silencing matched unsplit MIDI replay exactly. Packet times measure elapsed time and exclude the stopped interval. CPU cycles median/p99/max were 687089/3573456/4443934. OS wait time was not isolated. No DAW, audible output or uninterrupted switch tested.

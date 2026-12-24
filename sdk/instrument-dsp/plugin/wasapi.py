@@ -22,6 +22,9 @@ def analyze(rows):
     tracks = "track_events" in rows[0]
     reroute = "route_shift" in rows[0]
     automated = "param_events" in rows[0]
+    recovered = "recovered" in rows[0]
+    if recovered and not automated:
+        raise ValueError("rollback requires automation")
     if automated and not reroute:
         raise ValueError("automation restart requires route shifts")
     if reroute and (tracks or pedals or not sliced or rows[0]["slice_limit"] != "128"):
@@ -49,7 +52,9 @@ def analyze(rows):
     for i, row in enumerate(rows):
         if automated and row.get("param_events") != ("96" if i in (255, 511) else "0"):
             raise ValueError(f"invalid automation count in block {i}")
-        if reroute and row.get("route_shift") != str(5 * (i // count)):
+        if recovered and row.get("recovered") != str(i // count):
+            raise ValueError("incorrect recovery boundary")
+        if reroute and row.get("route_shift") != str(0 if recovered else 5 * (i // count)):
             raise ValueError(f"invalid route shift in block {i}")
         if tracks:
             phase = i % 32

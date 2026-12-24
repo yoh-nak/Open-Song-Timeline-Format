@@ -1,4 +1,16 @@
 {
+  "別録音で音高差の方向と大きさを測り、同音の反復と音高変化を区別してから確認条件を再検討する。": {
+    "en": "Measure signed pitch offsets on separate recordings and distinguish repeated notes from changes before considering new flags.",
+    "ja": "別録音で音高差の方向と大きさを測り、同音の反復と音高変化を区別してから確認条件を再検討する。",
+    "es": "Medir desviaciones con signo en otras grabaciones y distinguir las repeticiones de los cambios antes de reconsiderar las alertas.",
+    "zh": "在其他录音上测量音高偏差的方向与大小，区分同音反复和音高变化后再评估复核条件。"
+  },
+  "The offline onset-boundary-validation/1 example checked 571 centers in disjoint passages of the same four recordings. The frozen adjacent-note rule missed both label deviations and flagged one match. No automatic use.": {
+    "en": "The offline onset-boundary-validation/1 example checked 571 centers in disjoint passages of the same four recordings. The frozen adjacent-note rule missed both label deviations and flagged one match. No automatic use.",
+    "ja": "オフライン例 onset-boundary-validation/1 は同じ4録音の別区間571件を検証した。隣接音の確認条件は注釈から外れた2件をともに見逃し、一致1件を誤検出した。自動適用なし。",
+    "es": "El ejemplo sin conexión onset-boundary-validation/1 evaluó 571 ventanas en otros pasajes de las mismas cuatro grabaciones. La regla omitió ambas desviaciones y marcó un acierto. Sin aplicación automática.",
+    "zh": "离线示例 onset-boundary-validation/1 在同一组4段录音的不同区间验证571个窗口。固定条件漏报两例偏差并误标一例命中。无自动应用。"
+  },
   "隣接音の確認条件を固定し、別の弦楽器区間で見逃しと誤検出を測る。": {
     "en": "Freeze the adjacent-note review rule and measure misses and false flags on separate string passages.",
     "ja": "隣接音の確認条件を固定し、別の弦楽器区間で見逃しと誤検出を測る。",

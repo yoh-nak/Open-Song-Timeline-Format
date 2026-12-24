@@ -61,6 +61,8 @@
 
 [separation-host/23](../../../../examples/sdk/separation-host/README.md#compare) · Windows x64 rc.4, Python 3.12.14. Original y pista coincidieron con sus referencias en 70 140 fotogramas para cada una de cuatro pistas. Reintento verificado. Sin reproducción.
 
+[separation-host/24](../../../../examples/sdk/separation-host/README.md#reconstruction) · Windows x64 rc.4, Python 3.12.14. Original y pista alineados. Reconstrucción PCM16 sintética de 70 037 fotogramas por canal con HPSS mono y pitch-comb estéreo sin superar la tolerancia. No mide filtraciones.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
@@ -1140,6 +1142,8 @@ El ejemplo audio-analysis compara cuatro métodos de selección de picos débile
 El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres distancias mínimas de los ataques de cuerda conservados.
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
+
+El ejemplo sin conexión onset-boundary-validation/1 evaluó 571 ventanas en otros pasajes de las mismas cuatro grabaciones. La regla omitió ambas desviaciones y marcó un acierto. Sin aplicación automática.
 
 El ejemplo sin conexión onset-period-harmonics/1 repitió 12 casos de violonchelo. La revisión exploratoria de notas y picos vecinos marcó dos de tres errores y ninguno de nueve aciertos. Sin edición automática.
 

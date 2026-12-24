@@ -1,6 +1,6 @@
 # Pitch at note boundaries / 音符境界の音高 / Altura en los límites / 音符边界音高
 
-[Audio analysis](README.md) · [Continuity](period-context.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Validation / 別区間での検証 / Validación / 分段验证](boundary-validation.md) · [Continuity](period-context.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 Cello   center      error     retry     dominant peaks (Hz)                    common  review

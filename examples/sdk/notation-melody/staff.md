@@ -733,3 +733,45 @@ CLI · `move_staff.py inspect-ties --event-id event:held:0` reads score bytes on
 | UNKNOWN_EVENT, NOT_PRINCIPAL_NOTE | Unknown ID, rest or grace / ID 不明、休符または装飾音 |
 | BARLINE, OFF_TUPLET_GRID, UNSUPPORTED_TIE_EDIT | Barline, between tuplet divisions, or rejected by writer / 小節線、連符の区切り以外、または書き出し不可 |
 | NO_INTERIOR_GRID_POINT, NO_SUPPORTED_EDIT | No position to test, or every position rejected / 内部位置なし、または全位置が対象外 |
+
+<a id="tie-attachments"></a>
+
+### Keep beam breaks and grace notes / 連桁と装飾音の保持 / Conservar barras y adornos / 保留断梁和装饰音
+
+EN · The Python example reapplies primary beam breaks by voice and position when a tie changes segment IDs. Before-graces follow the attack and after-graces follow the release. If a join removes a required break, review the beam first. The example leaves the original score intact.
+
+JA · Python 参照例では、タイ編集で音符の ID が変わっても、声部と位置を基に連桁の切れ目を保ちます。前打音は主音の開始、後打音は終了に追従します。結合で切れ目が失われる場合は、先に連桁を確認してください。元のスコアは変更されません。
+
+ES · El ejemplo de Python conserva las separaciones de barra por voz y posición. Las notas de adorno siguen el inicio o el final de la nota principal. Si la unión elimina una separación, revise primero las barras. Se conserva el original.
+
+ZH · Python 示例按声部和位置保留主符杠的断点。前倚音跟随主音起点，后倚音跟随主音终点。如合并会移除断点，请先检查符杠。原始乐谱保持不变。
+
+| Source Tick | Before / 分割前 | After / 分割後 |
+|---|---|---|
+| 0 | event:held:a:0 | event:held:a:0 |
+| 120 | — | event:held:a:1 |
+| 240 | event:held:a:1 | event:held:a:2 |
+| 360 | event:tail:0 | event:tail:0 |
+
+~~~python
+from ostf_sdk.core import (CoreNotePlacement, stage_piano_score, stage_notation_splits,
+                           stage_notation_grace_notes, stage_notation_beams)
+from move_staff import inspect_beams, inspect_ties, edit_tie
+
+notes = [CoreNotePlacement("held:a", 0, 360, 60), CoreNotePlacement("tail", 360, 480, 62)]
+piano = stage_piano_score(1, notes, [], ["held:a"], dotted=True).copy_bytes()
+ornate = stage_notation_grace_notes(piano, [("post", "held:a", "after", 61, "eighth", False)])
+split = stage_notation_splits(ornate.copy_bytes(), [("held:a", 240)])
+score = stage_notation_beams(split.copy_bytes(), ["event:held:a:1", "event:tail:0"]).copy_bytes()
+scan = inspect_ties(score, "event:held:a:0")
+assert [(e["sourceTick"], e["reason"]) for e in scan["excluded"]] == [(240, "BEAM_BREAK_CONFLICT")]
+cut = edit_tie(score, scan["sourceSha256"], "held:a", 120, "split-note")
+view = inspect_beams(cut)
+assert [e["sourceTick"] for e in view["events"] if e["action"] == "join"] == [240, 360]
+assert edit_tie(cut, view["sourceSha256"], "held:a", 120, "join-note") == score
+~~~
+
+| Diagnostic / 診断 | Meaning / 意味 |
+|---|---|
+| BEAM_BREAK_CONFLICT | A manual primary break cannot be reapplied / 手動の連桁の切れ目を保持できない |
+| GRACE_ANCHOR_CONFLICT | A grace attachment or its notation would change / 装飾音の取り付け先または表記が変わる |

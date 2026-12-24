@@ -62,26 +62,25 @@ def replace_span(points, start, end, cents, *, relative=False, donor=None):
 
     if donor is not None:
         return _restore_points(points, [(start, end, donor)])
-    if relative and cents == 0:
-        return [list(point) for point in points]
+    mode = "relative" if relative else "replace"
+    return _edit_points(points, [[start, end, cents, mode]])
 
-    kept = {i: v for i, v in points if i < start or i >= end}
-    if start > first:
-        kept[start-1] = _integer_at(points, start-1)
-    if end < last:
-        kept[end] = _integer_at(points, end)
-    final = end if end == last else end-1
-    if relative:
-        # At an internal cut, end belongs to the next span. The last
-        # editable sample must be anchored at end-1, not at end.
-        kept.update((i, v+cents) for i, v in points if start < i < final)
-        kept[start] = _integer_at(points, start) + cents
-        kept[final] = _integer_at(points, final) + cents
-        _require(all(-600 <= value <= 600 for value in kept.values()), "shift-out-of-range")
-    else:
-        kept[start] = kept[final] = cents
-    _require(len(kept) <= 256, "too-many-points")
-    return [[i, kept[i]] for i in sorted(kept)]
+
+def _edit_points(points, edits):
+    """Build each sorted edit from the original curve, never a partial batch."""
+    spans = []
+    for start, end, cents, mode in edits:
+        if mode == "relative":
+            if cents == 0:
+                continue
+            curve = [[i, v+cents] for i, v in points]
+        else:
+            curve = [[points[0][0], cents], [points[-1][0], cents]]
+        spans.append((start, end, curve))
+    # Only retained values count. An offset outside its selected span is unused.
+    result = _restore_points(points, spans)
+    _require(all(-600 <= value <= 600 for _, value in result), "shift-out-of-range")
+    return result
 
 
 def revise(source, handoff, trusted, start, end, cents, folder, node="node", *, relative=False):
@@ -162,8 +161,7 @@ def _revise(source, handoff, trusted, edits, folder, node, donors=None, *, nativ
             edit["points"] = _restore_points(edit["points"],
                                              [(a, b, curves[i]) for a, b, i, _ in edits])
         else:
-            for start, end, value, mode in edits:
-                edit["points"] = replace_span(edit["points"], start, end, value, relative=mode == "relative")
+            edit["points"] = _edit_points(edit["points"], edits)
         analysis, curve = stage/"analysis.json", stage/"curve.json"
         analysis.write_bytes(doc["analysis"].encode())
         curve.write_bytes(encode(edit))

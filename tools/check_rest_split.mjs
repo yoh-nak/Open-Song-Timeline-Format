@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const [npm, python, site] = process.argv.slice(2);
-const {stagePianoScore, stageNotationSplits, stageNotationTransposition, stageNotationSpelling, stageNotationBeams, stageNotationRests, packageScore, openProject} =
+const {stagePianoScore, stageNotationGraceNotes, stageNotationSplits, stageNotationTransposition, stageNotationSpelling, stageNotationBeams, stageNotationRests, packageScore, openProject} =
   await import(pathToFileURL(resolve(npm,"dist/core-entry.js")).href);
 const script = fileURLToPath(new URL("../examples/sdk/notation-melody/move_staff.py",import.meta.url));
 const hash = data => createHash("sha256").update(data).digest("hex");
@@ -251,3 +251,23 @@ assert.equal(sharedAction.tieAfter,true);
 assert.equal(sharedAction.candidateSha256,hash(remainingCut));
 run(spread,["inspect-ties","--event-id",tieRest.eventId],"NOT_PRINCIPAL_NOTE");
 console.log("PASS tie inspection, barline exclusion, shared ownership and candidate hashes");
+
+const gracePiano = stagePianoScore(1,[
+  {id:"held:a",startTick:0,endTickExclusive:360,pitch:60},note("tail",360,62)
+],[],["held:a"],undefined,true).copyBytes();
+const ornate = stageNotationGraceNotes(gracePiano,[
+  ["pre","held:a","before",59,"16th",true],["post","held:a","after",61,"eighth",false]
+]).copyBytes();
+const breakAtEnd = ["event:tail:0"];
+const decorated = Buffer.from(stageNotationBeams(ornate,breakAtEnd).copyBytes());
+const ornateArgs = ["split-note","held:a","--at-tick","120","--sha256",hash(decorated)];
+const ornateCut = run(decorated,ornateArgs);
+const expectedOrnate = stageNotationBeams(stageNotationSplits(decorated,[["held:a",120]]).copyBytes(),breakAtEnd);
+assert.deepEqual(ornateCut,Buffer.from(expectedOrnate.copyBytes()));
+const graceAnchors = JSON.parse(ornateCut).notation.events.filter(e=>e.grace).map(e=>e.grace.anchorEventId);
+assert.deepEqual(graceAnchors,["event:held:a:0","event:held:a:2"]);
+const undoOrnate = data => ["join-note","held:a","--at-tick","120","--sha256",hash(data)];
+assert.deepEqual(run(ornateCut,undoOrnate(ornateCut)),decorated);
+const protectedCut = Buffer.from(stageNotationBeams(ornateCut,["event:held:a:1",...breakAtEnd]).copyBytes());
+run(protectedCut,undoOrnate(protectedCut),"BEAM_BREAK_CONFLICT");
+console.log("PASS manual beam position, before/after grace anchors, exact rejoin and conflict");

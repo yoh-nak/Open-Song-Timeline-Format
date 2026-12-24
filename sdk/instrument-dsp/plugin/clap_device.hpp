@@ -78,13 +78,15 @@ static void pedal_events(Queue &q,unsigned n,unsigned packet,bool reference) {
 }
 
 #include "clap_tracks.hpp"
-enum class Workload { standard, pedals, tracks, reroute, automated };
+enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail };
 
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
                       bool periodic,bool sliced,Workload workload,unsigned requested,
                       const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id) {
     const bool pedals=workload==Workload::pedals;
-    const bool automated=workload==Workload::automated;
+    const auto fault=workload==Workload::recover ? RouteFault::partial :
+        workload==Workload::recoveryFail ? RouteFault::rollback : RouteFault::none;
+    const bool automated=fault!=RouteFault::none || workload==Workload::automated;
     const bool reroute=automated || workload==Workload::reroute;
     const bool tracks=workload==Workload::tracks;
     using Microsoft::WRL::ComPtr;
@@ -156,6 +158,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     LARGE_INTEGER hz;
     CHECK(QueryPerformanceFrequency(&hz));
     unsigned full=0;
+    bool recovered=false;
     RouteValues original{};
     Automation changes[2];
     if (automated) {
@@ -165,16 +168,22 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     for (unsigned pass=0;pass<passes;++pass) {
         if (pass || reroute) {
             p->stop_processing(p);
-            const bool loaded=automated && pass ? move_route(p,original)
-                : !reroute || load_route(p,pass ? "rotated.bin" : "setup.bin");
+            bool loaded;
+            if (automated && pass) {
+                const auto result=move_route(p,original,fault);
+                recovered=result==RouteResult::recovered;
+                loaded=result!=RouteResult::failed && (fault==RouteFault::none ||
+                    (fault==RouteFault::partial && recovered));
+            } else loaded=!reroute || load_route(p,pass ? "rotated.bin" : "setup.bin");
             // Return to the caller's active processing state even on load failure.
             CHECK(p->start_processing(p));
             CHECK(loaded);
         }
         p->reset(p);
+        const unsigned shift=recovered ? 0 : pass*5;
         if (reroute) {
             RouteValues actual{};
-            CHECK(read_route(p,pass*5,actual));
+            CHECK(read_route(p,shift,actual));
             if (!pass) original=actual;
             else CHECK(actual==original);
         }
@@ -205,7 +214,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             LARGE_INTEGER sampled;
             CHECK(QueryPerformanceCounter(&sampled));
             const UINT32 n=capacity-pad;
-            if (reroute) route_events(q,n,i,pass*5);
+            if (reroute) route_events(q,n,i,shift);
             else if (tracks) { CHECK(track_events(q,n,i)); }
             else if (pedals) pedal_events(q,n,i,false);
             else block_events(q,n,i+64);
@@ -289,7 +298,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         CHECK(read==written);
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
-    const std::string path=automated ? "wasapi-automation-restart.csv"
+    const std::string path=recovered ? "wasapi-recovered.csv"
+                                    : automated ? "wasapi-automation-restart.csv"
                                     : reroute ? "wasapi-reroute.csv"
                                     : tracks ? "wasapi-tracks.csv"
                                     : pedals ? "wasapi-pedals.csv"
@@ -304,6 +314,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (tracks) out<<",track_events";
     if (reroute) out<<",route_shift";
     if (automated) out<<",param_events";
+    if (recovered) out<<",recovered";
     out<<"\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {
@@ -313,8 +324,9 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         if (periodic || sliced) out<<','<<requested;
         if (pedals) out<<','<<i%32;
         if (tracks) out<<','<<x.events;
-        if (reroute) out<<','<<5*(i/count);
+        if (reroute) out<<','<<(recovered ? 0 : 5*(i/count));
         if (automated) out<<','<<((i==255 || i==511) ? x.events : 0);
+        if (recovered) out<<','<<(i/count);
         out<<'\n';
         empty+=x.padding==0;
         late+=x.process>x.frames*1e6/48000.;

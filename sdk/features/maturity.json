@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Python example. Tie scans, pickup, triplets, quintuplets, shared chords, 216 rest positions, OSTFP. Fixed clefs and interval. No DAW or rendering test. Windows x64 · SDK 1.1.27 + develop"
+      "Python example. Tie edits retain primary beam breaks and grace anchors in both voices. 216 rest positions, OSTFP. Fixed clefs and interval. No DAW or rendering test. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "Python参照例。タイ候補、弱起、3・5連符、和音の分割指定と個別解除、休符位置216件、OSTFP往復を確認。音部記号と移調量は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "Python参照例。両声部でタイ編集時の連桁の切れ目と前打音・後打音の保持、結合の競合、休符位置216件、OSTFP往復を確認。音部記号と移調量は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "Ejemplo Python. Ligaduras, anacrusa, tresillos, quintillos, acordes, 216 posiciones de silencio y OSTFP. Claves e intervalo fijos. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "Ejemplo Python. Ligaduras con barras y adornos en ambas voces, 216 posiciones de silencio y OSTFP. Claves e intervalo fijos. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "Python 示例。已验证延音线候选位置、弱起、三连音和五连音、和弦逐音撤销、216 个休止符位置及 OSTFP 往返。谱号和移调量固定。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "Python 示例。已验证双声部延音线编辑保留主符杠断点和前后倚音、合并冲突、216 个休止符位置及 OSTFP 往返。谱号和移调量固定。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {
@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "12 cello retries. Adjacent labels and peaks flagged 2 of 3 misses and 0 of 9 matches. Exploratory. [Note boundaries](../../examples/sdk/audio-analysis/period-harmonics.md)"
+      "571 string centers. Frozen rule missed both outliers and flagged one matching cello retry. No edits. [Validation](../../examples/sdk/audio-analysis/boundary-validation.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "チェロの再推定12件。隣接音の注釈とピークで範囲外3件中2件を抽出。一致9件は対象外。探索的検証。 [音符境界](../../examples/sdk/audio-analysis/period-harmonics.md)"
+      "弦楽器571区間。固定した条件はチェロの範囲外2件を見逃し、一致1件を誤検出。自動編集なし。 [別区間での検証](../../examples/sdk/audio-analysis/boundary-validation.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "12 casos de violonchelo. Notas y picos vecinos marcaron 2 de 3 errores y ningún acierto. Exploratorio. [Límites de nota](../../examples/sdk/audio-analysis/period-harmonics.md)"
+      "571 ventanas. La regla omitió ambos errores y marcó un acierto de violonchelo. Sin edición. [Validación](../../examples/sdk/audio-analysis/boundary-validation.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "大提琴重试12例。相邻标注及峰值标记3个偏差中的2个，9个命中均未标记。探索性验证。 [音符边界](../../examples/sdk/audio-analysis/period-harmonics.md)"
+      "弦乐571例。固定条件漏报两例偏差并误标一例大提琴命中。无编辑。 [分段验证](../../examples/sdk/audio-analysis/boundary-validation.md)"
     ]
   },
   "noise-reduction": {

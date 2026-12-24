@@ -61,6 +61,8 @@
 
 [separation-host/23](../../../../examples/sdk/separation-host/README.md#compare) · Windows x64 rc.4, Python 3.12.14. 原音とソロの比較で4成分それぞれ70,140フレームが期待値と一致。読取失敗後の再試行を確認。実再生は未検証。
 
+[separation-host/24](../../../../examples/sdk/separation-host/README.md#reconstruction) · Windows x64 rc.4, Python 3.12.14. 原音とソロの位置一致。合成PCM16でモノHPSSとステレオpitch-combの各70,037フレームを再合成し全チャンネルで許容値超過なし。この試験では漏れ未評価。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
@@ -1140,6 +1142,8 @@ audio-analysisの参照例で弦楽器の弱いピークを選ぶ4方式を、�
 audio-analysisの参照例で弦楽器の既存の発音候補からの最小間隔を3通りに変え、同数の弱いピークを追加して比較する。
 
 audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追加を見送る条件を追加なし・固定5件と比較する。
+
+オフライン例 onset-boundary-validation/1 は同じ4録音の別区間571件を検証した。隣接音の確認条件は注釈から外れた2件をともに見逃し、一致1件を誤検出した。自動適用なし。
 
 オフライン例 onset-period-harmonics/1 はチェロの再推定12件を再測定した。隣接音の注釈とピークで事後的に照合し、範囲外3件中2件に印が付き、一致9件には付かなかった。自動編集なし。
 
