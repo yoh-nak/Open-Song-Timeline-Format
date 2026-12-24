@@ -20,6 +20,9 @@ def analyze(rows):
     periodic = "engine_frames" in rows[0]
     pedals = "pedal_phase" in rows[0]
     tracks = "track_events" in rows[0]
+    reroute = "route_shift" in rows[0]
+    if reroute and (tracks or pedals or not sliced or rows[0]["slice_limit"] != "128"):
+        raise ValueError("invalid stopped routing configuration")
     if tracks and (pedals or not sliced or rows[0]["slice_limit"] != "128"):
         raise ValueError("invalid shared track configuration")
     if pedals and (not sliced or rows[0]["slice_limit"] != "128"):
@@ -31,7 +34,7 @@ def analyze(rows):
         limit = int(rows[0][field])
         if limit <= 0 or (sliced and limit not in (64, 128, 256)):
             raise ValueError("invalid frame limit")
-    count = 12000 if sustained else (1024 if sliced else 512)
+    count = 12000 if sustained else (1024 if sliced and not reroute else 512)
     if sustained and rows[0].get("mmcss") != "1":
         raise ValueError("long run requires MMCSS Audio")
     groups = defaultdict(list)
@@ -41,6 +44,8 @@ def analyze(rows):
     cycles = []
     capacity = int(rows[0]["frames"]) + int(rows[0]["padding"])
     for i, row in enumerate(rows):
+        if reroute and row.get("route_shift") != str(5 * (i // count)):
+            raise ValueError(f"invalid route shift in block {i}")
         if tracks:
             phase = i % 32
             expected = (48, 16, 16, 32, 16)[phase] if phase < 5 else (3 if 6 <= phase <= 21 else 0)
@@ -56,7 +61,8 @@ def analyze(rows):
         if (divmod(i, count) != (int(row["pass"]), int(row["block"]))
                 or not 0 < frames <= capacity <= 8192 or frames + pad != capacity
                 or not all(math.isfinite(x) and x >= 0 for x in (interval, process, submit, peak))
-                or process > submit or (i % count == 0 and (interval != 0 or peak == 0))):
+                or process > submit or (i % count == 0 and (interval != 0 or (peak == 0) != reroute))
+                or (reroute and i % count == count - 1 and peak == 0)):
             raise ValueError(f"invalid block {i}")
         if extended:
             if not extra.issubset(row) or any(row[k] is None for k in extra):
@@ -73,6 +79,11 @@ def analyze(rows):
         elif extra.intersection(row):
             raise ValueError("mixed CSV versions")
         groups[frames].append(row)
+    if reroute:
+        for start in (0, count):
+            section = rows[start:start+count]
+            print("route shift", section[0]["route_shift"], "frames",
+                  sum(int(x["frames"]) for x in section), "process_us", summarize(section, "process_us"))
     if tracks:
         if any(float(rows[i]["peak"]) == 0 for i in range(0, count, 32)):
             raise ValueError("silent track cycle")

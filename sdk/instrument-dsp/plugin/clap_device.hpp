@@ -72,12 +72,13 @@ static void pedal_events(Queue &q,unsigned n,unsigned packet,bool reference) {
 }
 
 #include "clap_tracks.hpp"
-enum class Workload { standard, pedals, tracks };
+enum class Workload { standard, pedals, tracks, reroute };
 
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
                       bool periodic,bool sliced,Workload workload,unsigned requested,
                       const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id) {
     const bool pedals=workload==Workload::pedals;
+    const bool reroute=workload==Workload::reroute;
     const bool tracks=workload==Workload::tracks;
     using Microsoft::WRL::ComPtr;
     DEVICE_OK(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
@@ -134,11 +135,11 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     std::cout<<"capacity "<<capacity<<" default period us "<<period/10.<<"\n";
     struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; size_t events; };
     const bool compare=sustained || sliced;
-    const unsigned count=sustained ? 12000 : (sliced ? 1024 : 512);
-    const unsigned passes=compare ? 1 : 2;
+    const unsigned count=sustained ? 12000 : (sliced && !reroute ? 1024 : 512);
+    const unsigned passes=compare && !reroute ? 1 : 2;
     std::vector<Row> rows(passes*count);
     // Pre-touch the stereo capture before Start. Limit storage to 128 MiB.
-    const size_t samples=compare ? size_t(count)*capacity*2 : 0;
+    const size_t samples=compare ? rows.size()*capacity*2 : 0;
     CHECK(samples<=128u*1024*1024/sizeof(float));
     std::vector<float> captured(samples);
     size_t written=0;
@@ -148,12 +149,22 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     LARGE_INTEGER hz;
     CHECK(QueryPerformanceFrequency(&hz));
     unsigned full=0;
+    RouteValues original{};
     for (unsigned pass=0;pass<passes;++pass) {
-        if (pass) {
+        if (pass || reroute) {
             p->stop_processing(p);
+            const bool loaded=!reroute || load_route(p,pass ? "rotated.bin" : "setup.bin");
+            // Return to the caller's active processing state even on load failure.
             CHECK(p->start_processing(p));
+            CHECK(loaded);
         }
         p->reset(p);
+        if (reroute) {
+            RouteValues actual{};
+            CHECK(read_route(p,pass*5,actual));
+            if (!pass) original=actual;
+            else CHECK(actual==original);
+        }
         BYTE *data=nullptr;
         DEVICE_OK(render->GetBuffer(capacity,&data));
         DEVICE_OK(render->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT));
@@ -181,7 +192,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             LARGE_INTEGER sampled;
             CHECK(QueryPerformanceCounter(&sampled));
             const UINT32 n=capacity-pad;
-            if (tracks) { CHECK(track_events(q,n,i)); }
+            if (reroute) route_events(q,n,i,pass*5);
+            else if (tracks) { CHECK(track_events(q,n,i)); }
             else if (pedals) pedal_events(q,n,i,false);
             else block_events(q,n,i+64);
             b.frames_count=n;
@@ -234,15 +246,20 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         } replay{factory->create_plugin(factory,host,id)};
         auto *ref=replay.api;
         CHECK(ref && ref->init(ref));
+        if (reroute) CHECK(load_route(ref,"setup.bin"));
         replay.active=ref->activate(ref,48000,1,8192);
         CHECK(replay.active);
         replay.running=ref->start_processing(ref);
         CHECK(replay.running);
         ref->reset(ref);
         size_t read=0;
-        for (unsigned i=0;i<count;++i) {
+        for (unsigned i=0;i<rows.size();++i) {
             const auto n=rows[i].frames;
-            if (tracks) track_reference(q,n,i);
+            if (reroute) {
+                if (i==count) ref->reset(ref);
+                route_events(q,n,i%count,0);
+            }
+            else if (tracks) track_reference(q,n,i);
             else if (pedals) pedal_events(q,n,i,true);
             else block_events(q,n,i+64);
             b.frames_count=n;
@@ -257,7 +274,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         CHECK(read==written);
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
-    const std::string path=tracks ? "wasapi-tracks.csv"
+    const std::string path=reroute ? "wasapi-reroute.csv"
+                                    : tracks ? "wasapi-tracks.csv"
                                     : pedals ? "wasapi-pedals.csv"
                                     : sliced ? "wasapi-slice-"+std::to_string(requested)+".csv"
                                     : periodic ? "wasapi-period-"+std::to_string(requested)+".csv"
@@ -268,6 +286,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (sliced) out<<",slice_limit";
     if (pedals) out<<",pedal_phase";
     if (tracks) out<<",track_events";
+    if (reroute) out<<",route_shift";
     out<<"\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {
@@ -277,11 +296,13 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         if (periodic || sliced) out<<','<<requested;
         if (pedals) out<<','<<i%32;
         if (tracks) out<<','<<x.events;
+        if (reroute) out<<','<<5*(i/count);
         out<<'\n';
         empty+=x.padding==0;
         late+=x.process>x.frames*1e6/48000.;
         slow+=x.submit>x.frames*1e6/48000.;
-        if (i%count==0) CHECK(x.peak>0);
+        if (i%count==0) CHECK(reroute ? x.peak==0 : x.peak>0);
+        if (reroute && i%count==count-1) CHECK(x.peak>0);
     }
     out.close();
     CHECK(out);

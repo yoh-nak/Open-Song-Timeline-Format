@@ -376,6 +376,8 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
+[WASAPI restart](#route-restart)
+
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
 **日本語**　停止中にトラックの送信先を入れ替える例です。処理を停止して音源を非アクティブにし、ホスト側のトラックIDごとに音色、音量、パン、エクスプレッション、明るさ、余韻を移します。再開時には発音、ペダル、ベンドを引き継ぎません。変更前後のID集合と送信先の集合は同一にし、各送信先を1回だけ割り当てます。復元後に保存し直して一致を確認し、成功時だけ経路を切り替えます。元の設定に戻せない場合は停止を維持してください。
@@ -402,3 +404,39 @@ Use only with org.ostf.instrument.synth and its documented 132-byte setup revisi
 `reroute(state, plugin, current, proposed)` returns a reason and a map. Missing module, missing extension and save failure report `missing`, `unsupported` or `save`. Record checks use `format`, `id`, `revision` or `corrupt`. Invalid assignments return `routes`. A failed load or mismatched readback returns `apply` or `verify` after verified recovery. All these failures retain the old map. A failed recovery returns `rollback` and None. Discard the instance and recover a trusted snapshot before resuming. No audio-thread use.
 
 Run `python PATH_TO_PLUGIN/reroute_test.py` without -O beside OSTFSynth.clap. The develop example uses the public rc.7 module and [Recall reader 1](recall.py). Windows 11 x64, Python 3.12, 48 kHz, 127-frame calls, offline. A five-channel rotation across 16 tracks moved 96 settings. The rotation and inverse each matched the original 8192 stereo frames byte for byte. Changing routes alone produced different samples. The two-channel swap preserved 14 untouched channel records. Tests injected failed loads, wrong setups and failed recovery. No live switching, DAW or device timing test.
+
+<a id="route-restart"></a>
+### WASAPI restart · 16 tracks · CLAP setup 1
+
+**日本語**　公開版rc.7からビルドした音源を develop のホストで試験します。発音、ペダル、ベンドが残る状態でWASAPIを停止してリセットし、CLAPの処理を止めます。同じインスタンスに移行済みの設定を読み込み、保存し直したバイト列と、リセット後の全96項目を照合します。各トラックの送信先を5チャンネルずつ循環移動し、再開直後の無音と、その後の出力を元の経路の参照演奏で確認します。設定が一致しない場合はデバイスを再開せず、試験を終了します。
+
+**English** Use the develop probe with the module built from public rc.7. Stop and reset WASAPI while notes, pedals and bend are active. Stop CLAP processing, load the prepared setup on the same activated instance and verify the saved bytes. After CLAP start and reset, check all 96 parameter values by track before starting WASAPI. Destinations rotate by five modulo 16. Check silence on restart and compare both passes against a separate instance on the original routes. On mismatch the probe exits without restarting the device.
+
+**Español** Use el anfitrión de develop con el módulo público rc.7. Detenga y reinicie WASAPI con notas, pedales e inflexión activos. Detenga el procesamiento CLAP, cargue el estado en la misma instancia y compruebe los bytes guardados. Tras iniciar y reiniciar CLAP, compruebe los 96 valores por pista antes de reanudar WASAPI. Los destinos avanzan cinco canales módulo 16. Verifique el silencio inicial y compare ambas pasadas con otra instancia que use las rutas originales. Una discrepancia impide reanudar el dispositivo.
+
+**简体中文**　使用 develop 测试宿主和公开版 rc.7 编译的模块。在发声、踏板和弯音仍有效时停止并重置 WASAPI。停止 CLAP 处理，在同一实例加载迁移后的状态并核对重新保存的字节。启动并重置 CLAP 后，按轨核对全部 96 个参数，再启动 WASAPI。目标通道循环平移 5 位。检查重启时的静音，并用原路由的另一实例逐样本核对两段输出。设置不匹配时不重启设备。
+
+In a fresh MSVC x64 build directory with OSTFSynth.clap, set SRC to the develop plugin directory and CLAP_SDK as above. The published ZIP predates this host option.
+
+```powershell
+& "$env:SRC/clap-test.cmd"
+if ($LASTEXITCODE) { throw "setup.bin" }
+python "$env:SRC/reroute.py"
+if ($LASTEXITCODE) { throw "rotated.bin" }
+./clap_host.exe --wasapi-reroute
+if ($LASTEXITCODE) { throw "restart" }
+python "$env:SRC/wasapi.py" wasapi-reroute.csv
+```
+
+[Fixture preparation](reroute.py) uses setup.bin from the host test and writes rotated.bin. The [probe](clap_device.hpp) uses these fixed snapshots. No setup controls change during the two passes. A production host must save the latest setup and serialize changes. The [channel comparison](clap_tracks.hpp) reads each track at its expected destination. Substituting setup.bin for rotated.bin in a separate run rejected the stale map before the second WASAPI start. The test exits on failure and does not roll back. See the [deactivated host example](#reroute) for recovery.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · Instrument probe 1 · rc.7 · silent WASAPI shared stereo · MMCSS Audio · 48 kHz · 480 frames per packet · up to 32 voices · 128-frame CLAP limit
+
+| Packet measurement | Median µs | p99 µs | Maximum µs | Over 10 ms |
+|---|---:|---:|---:|---:|
+| Process before stop | 281.45 | 1120.6 | 1356.4 | 0 / 512 |
+| Process after restart | 254.15 | 844.8 | 1378.5 | 0 / 512 |
+| Process combined | 272.75 | 1053.0 | 1378.5 | 0 / 1024 |
+| Wake to release combined | 286.0 | 1088.1 | 1416.7 | 0 / 1024 |
+
+Two passes of 245760 stereo frames each matched at zero tolerance, with 4096 CLAP calls in total. Each first packet was silent and each last packet had signal. Zero empty queues. Minimum estimated margin 10588.4 µs. CSV route_shift is 0 then 5. Timings exclude the stopped interval, state I/O and device startup. No uninterrupted switching, physical MIDI, audible dropout or DAW test.
