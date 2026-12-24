@@ -37,11 +37,12 @@ int main(int argc,char **argv) {
     const bool loop=retained || (argc==2 && !std::strcmp(argv[1],"--wasapi-restart-loop"));
     const bool automated=loop || recover || fail || (argc==2 && !std::strcmp(argv[1],"--wasapi-automation-restart"));
     const bool reroute=automated || (argc==2 && !std::strcmp(argv[1],"--wasapi-reroute"));
-    const bool tracks=argc==2 && !std::strcmp(argv[1],"--wasapi-tracks");
+    const bool mix=argc==3 && !std::strcmp(argv[1],"--wasapi-mix");
+    const bool tracks=mix || (argc==2 && !std::strcmp(argv[1],"--wasapi-tracks"));
     const bool pedals=argc==2 && !std::strcmp(argv[1],"--wasapi-pedals");
-    const auto workload=parallel ? Workload::parallel : retained ? Workload::retained : loop ? Workload::restartLoop : fail ? Workload::recoveryFail : recover ? Workload::recover : automated ? Workload::automated : reroute ? Workload::reroute : tracks ? Workload::tracks : pedals ? Workload::pedals : Workload::standard;
+    const auto workload=mix ? Workload::mix : parallel ? Workload::parallel : retained ? Workload::retained : loop ? Workload::restartLoop : fail ? Workload::recoveryFail : recover ? Workload::recover : automated ? Workload::automated : reroute ? Workload::reroute : tracks ? Workload::tracks : pedals ? Workload::pedals : Workload::standard;
     const bool sliced=reroute || tracks || pedals || (argc==3 && !std::strcmp(argv[1],"--wasapi-slice"));
-    unsigned requested=(reroute || tracks || pedals) ? 128u : 0u;
+    unsigned requested=(reroute || (tracks && !mix) || pedals) ? 128u : 0u;
     if (argc==3 && (periodic || sliced)) {
         for (unsigned n:{64u,128u,256u}) if (std::to_string(n)==argv[2]) requested=n;
         CHECK(requested || (periodic && !std::strcmp(argv[2],"min")));

@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -708,3 +708,45 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 ·
 | Rotated setup | 20127 | 20102 | 28 |
 
 All 3087360 primary stereo frames matched unsplit MIDI replay. Zero empty queues. The transition history matched the [separate-process trial](#restart-load) byte for byte. Stopped intervals are reported separately from packet deadlines. This test does not cover a shared output mix, three synchronized real-time streams or a DAW.
+
+<a id="synchronous-mix"></a>
+## Three synchronized instruments on one stereo bus
+
+EN · All three instances and the stereo sum share one audio thread and one 480-frame deadline. The host sets the maximum CLAP call length to 64, 128 or 256 frames. Each mix matched three separately rendered sources sample for sample before silencing.
+
+JA · 1本の音声スレッドで3音源を同じサンプル時刻から順に処理し、ステレオに合成します。出力期限は480フレーム分で、ホストからCLAPの処理上限を64・128・256フレームに設定できます。各条件で無音化前の全サンプルが個別処理した3音源の合成結果と一致しました。
+
+ES · Un hilo procesa las tres instancias y la suma estéreo con un plazo común de 480 cuadros. El host limita cada llamada CLAP a 64, 128 o 256 cuadros. Antes de silenciar la salida, cada mezcla coincidió muestra por muestra con la suma de los tres renderizados individuales.
+
+中文 · 同一音频线程按相同的采样时刻依次处理三个实例并混合成立体声，共用480帧的处理期限。宿主可将每次 CLAP 调用限制为64、128或256帧。各组静音前的混音结果均与单独渲染后相加的结果逐样本一致。
+
+Use the [host build and setup.bin](#route-restart) in a fresh directory. The [host](clap_host.cpp) rejects unsupported limits. Check exit status before reading the trace.
+
+```powershell
+foreach ($limit in 64,128,256) {
+    ./clap_host.exe --wasapi-mix $limit
+    if ($LASTEXITCODE) { throw "mix failed" }
+    python "$env:SRC/wasapi.py" "wasapi-mix-$limit.csv"
+    if ($LASTEXITCODE) { throw "trace failed" }
+}
+```
+
+The [device loop](clap_device.hpp) prepares three input queues and output buffers before playback. The [mixer](clap_mix.hpp) uses the same steady_time for all sources and advances it by the slice offset. Each instance has a separate 16-channel state. Inputs and linear gains are fixed for this test.
+
+| Source | Input | Gain | Unsplit offline check |
+|---|---|---:|---|
+| A | 16 merged tracks | 1/4 | Direct channel events |
+| B | Retriggers, CC64 and CC66 | 1/8 | Explicit key releases |
+| C | Restored setup, pedals and pitch bend | 1/16 | Same MIDI without slicing |
+
+Fresh instances render one complete source at a time. The reference adds them in A, B, C order. Acceptance requires non-silent sources and exact float equality in both channels. The [analyzer](wasapi.py) checks mix_sources and cumulative mix_frame. It reports mix_wait_us for device event waits and the coarse GetThreadTimes total mix_cpu_us on the final row. Packet processing includes all three renders and summation. Wake to release also includes event preparation and output copy. Device wait includes normal pacing and does not isolate preemption.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames per packet · up to 32 voices per instance · one run per limit
+
+| CLAP limit | Total calls | Processing µs median / p99 / max | Wake to release µs median / p99 / max | Processing / submission over 10 ms |
+|---:|---:|---:|---:|---:|
+| 64 | 24576 | 723.50 / 1523.3 / 2319.6 | 746.85 / 1556.9 / 2352.7 | 0 / 0 |
+| 128 | 12288 | 740.05 / 2869.8 / 3515.2 | 759.25 / 2909.3 / 3560.6 | 0 / 0 |
+| 256 | 6144 | 670.40 / 1010.3 / 1148.8 | 687.10 / 1031.9 / 1178.8 | 0 / 0 |
+
+Each run included 1024 packets, 491520 exact stereo frames and zero empty queues. Packet peaks matched across limits, with maximum 0.188996. The host rejected limit 129. Six malformed traces were rejected and the existing single-instance track test passed. No DAW, audible output, or device periods shorter than 480 frames were tested here.
