@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+表示スレッドに値を渡す場合は、任意のC11ライブラリ [OSTF::peak_display](#display) をリンクします。音声側は出力のある処理ごとに1回送信し、表示側は更新時に1回だけ読み取ります。未読のピークと最小ゲインは次の読み取りまで保持します。シーク後は新しい区間を開始します。
+
 最終出力制限の[メーター](#output-meter)は既定で無効です。処理スレッドで有効にし、音声を返すたびに制限前後のピーク、最小ゲイン、制限フレーム数を取得します。バイパス混合後の値で、リミッター本体の減衰は含みません。表示側にはコピーを渡し、最小ゲインが0なら消音として扱います。
 
 先読みの[末尾処理](#tail-events)でも上限を変更できます。位置は今回の出力バッファの先頭から数えます。全件を検査し、実際に返したフレームにだけ適用します。余った領域は drain で保持し、fill_tail で無音にします。無音埋めで補間は進みません。
@@ -25,6 +27,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+Link the optional C11 [OSTF::peak_display](#display) for a separate display thread. Publish once per nonempty output and poll once per display tick. Unread peaks and minimum gain accumulate until taken. Start a new segment after a seek.
 
 The [output meter](#output-meter) defaults off. Enable and read it on the processing thread after each nonempty call. It measures peaks, minimum gain and limited frames at the final cap after bypass mixing. It excludes upstream limiter reduction. Hand a copy to the display and treat zero gain as mute.
 
@@ -47,6 +51,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Enlace [OSTF::peak_display](#display), opcional en C11, para un hilo de visualización separado. Publique una vez por salida no vacía y lea una vez por actualización. Los picos y la ganancia mínima se conservan hasta la lectura. Inicie otro segmento tras cambiar la posición.
+
 El [medidor de salida](#output-meter) está desactivado inicialmente. Actívelo y léalo en el hilo de audio tras cada llamada con salida. Mide picos, ganancia mínima y cuadros atenuados en el límite final tras la mezcla de bypass. Excluye la reducción previa. Envíe una copia a la pantalla y trate la ganancia cero como silencio.
 
 Use [eventos de cola](#tail-events) en la salida retardada. Las posiciones se cuentan desde el inicio del búfer actual. Se valida toda la lista y solo se aplican cambios a los cuadros devueltos. Drain conserva el resto y fill_tail lo silencia sin avanzar la rampa.
@@ -67,6 +73,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+可选 C11 库 [OSTF::peak_display](#display) 用于独立显示线程。每次有输出时发布一次，每次刷新时读取一次。读取前保留峰值和最小增益。跳转后开始新区段。
 
 [输出表](#output-meter)默认关闭。在处理线程上启用，每次有输出后读取。它测量旁通混合后最终限制前后的峰值、最小增益及衰减帧数，不计上游限制器的衰减。将副本交给显示线程，零增益按静音处理。
 
@@ -416,4 +424,73 @@ No overruns, empty queues or late releases observed. No DAW or UI thread test.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-meter > meter.csv
 python check_dense.py --peak-tail meter.csv
+```
+
+<a id="display"></a>
+### Final cap display · [C header](peak_display.h) · [C consumer](embed/peak.c)
+
+Link `OSTF::peak_display` for the optional C11 implementation. It links
+`OSTF::peak_insert` transitively. The existing C99 insert can still run alone.
+The display thread never reads the DSP instance. Use one producer and one
+consumer per bridge.
+
+```c
+#include <peak_display.h>
+int32_t peak_display_create(peak_display **out);
+void peak_display_reset(peak_display *d);
+void peak_display_destroy(peak_display *d);
+void peak_display_begin_segment(peak_display *d);
+int32_t peak_display_publish(peak_display *d, const peak_output_meter *reading);
+int peak_display_take(peak_display *d, peak_window *out);
+
+/* Processing thread after a successful call returning actual frames. */
+int32_t publish_cap(peak_insert *s, peak_display *d) {
+    peak_output_meter m;
+    int32_t rc=peak_read_output_meter(s,&m);
+    return rc ? rc : peak_display_publish(d,&m);
+}
+```
+
+Create off audio and enable the [meter](#output-meter). Creation returns
+PORTABLE_DSP_C_OK, INVALID_ARGUMENT for a null destination, OUT_OF_MEMORY
+on allocation failure or INTERNAL_ERROR if the atomic state is not lock-free.
+Publish only fresh readings, including drain when written is positive.
+Publication returns PORTABLE_DSP_C_OK or PORTABLE_DSP_C_INVALID_ARGUMENT for
+null pointers, invalid counts, gain or peaks. Invalid readings leave the
+pending window intact. The producer exchanges ownership of one of two
+preallocated slots and never retries or waits for the consumer.
+
+Call take once per refresh. A zero result leaves the destination untouched
+when empty, busy or invalid. A result of 1 transfers a copy. Between reads,
+blocks, frames and limited_frames sum, both peaks take their maxima and
+min_gain takes its minimum. These are interval summaries, with no waveform
+history. The display cannot reconstruct individual blocks.
+
+| [C test](embed/peak.c) | Frames | Limited | Before | After | Minimum gain |
+|---|---:|---:|---:|---:|---:|
+| First block | 2 | 1 | 1 | 0.25 | 0.25 |
+| Second block | 1 | 0 | 0.5 | 0.5 | 1 |
+| Single display read | 3 | 1 | 1 | 0.5 | 0.25 |
+
+After a successful seek, call begin_segment on the producer before new audio.
+It discards unread data and increments segment. Clear old indicators on a
+segment change even if new data arrived before the next tick. A zero-block
+marker clears the display. A copy already taken belongs to the old segment.
+Reset the bridge or destroy it only after both owners stop.
+
+Windows x64, LLVM-MinGW Clang 23.1.6. The [two-thread stress test](display_stress.cpp)
+checked one million publications with segment changes. In the [muted WASAPI
+run](peak-display.csv) at 48 kHz with 48 frames of lookahead, the [reader](ping_wasapi.cpp)
+requested 33 ms sleeps with one 250 ms pause. All 619 windows matched
+8251 source readings over 1439983 frames, excluding 17 padding frames.
+The longest window held 69 readings. All 1440000 stereo frames matched the
+reference. Across 3000 packets in 30 s, maximum DSP time including publication
+was 286.9 µs and minimum queue margin was 19708.7 µs. No observed overruns,
+empty queues or late releases. The CSV stores packet timings. The executable
+checks windows after stopping and prints counts to stderr. Counts depend on
+scheduling. No graphical UI or DAW was tested.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-display > display.csv
+python check_dense.py --peak-tail display.csv
 ```

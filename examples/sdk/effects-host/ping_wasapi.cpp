@@ -7,6 +7,7 @@
 #include "ping_insert.h"
 #include "duck_insert.h"
 #include "duck_display.h"
+#include "peak_display.h"
 #include "peak_insert.h"
 #include <atomic>
 #include <thread>
@@ -52,12 +53,19 @@ struct Fixture {
     std::unique_ptr<peak_insert,decltype(&peak_destroy)> limiter{nullptr,peak_destroy};
     unsigned ahead=0, drained=0;
     bool switch_peak=false, guard=false, ramp=false, batch=false, tail_events=false;
+    peak_display *cap_bridge=nullptr;
+    std::vector<peak_output_meter> cap_log;
+    size_t cap_count=0;
     bool measure_caps=false;
     peak_output_meter observed{0,0,0,0,1}, reference{0,0,0,0,1};
     bool collect_caps(size_t frames) noexcept {
         if (!measure_caps || !frames) return true;
         peak_output_meter m;
         if (peak_read_output_meter(limiter.get(),&m) || m.frames!=frames) return false;
+        if (cap_bridge) {
+            if (cap_count>=cap_log.size() || peak_display_publish(cap_bridge,&m)) return false;
+            cap_log[cap_count++]=m;
+        }
         observed.frames+=m.frames;
         observed.limited_frames+=m.limited_frames;
         observed.before_peak=std::max(observed.before_peak,m.before_peak);
@@ -500,15 +508,16 @@ void short_offline(unsigned hz) {
 
 // The simulated display owns all window storage. Neither sleeping nor
 // recording windows happens in the audio callback.
-struct DisplayTest {
-    std::unique_ptr<duck_display,decltype(&duck_display_destroy)> bridge{nullptr,duck_display_destroy};
-    std::vector<duck_window> windows;
+template<class Bridge,class Window,auto Create,auto Destroy,auto Take>
+struct DisplayReader {
+    std::unique_ptr<Bridge,decltype(Destroy)> bridge{nullptr,Destroy};
+    std::vector<Window> windows;
     std::atomic<bool> done{false};
     std::thread reader;
 
     void start() {
-        duck_display* handle=nullptr;
-        CHECK(!duck_display_create(&handle));
+        Bridge* handle=nullptr;
+        CHECK(!Create(&handle));
         bridge.reset(handle);
         windows.reserve(2048);
         reader=std::thread([this] {
@@ -517,18 +526,22 @@ struct DisplayTest {
                 const bool stall=!stalled && windows.size()>=10;
                 if (stall) stalled=true;
                 std::this_thread::sleep_for(std::chrono::milliseconds(stall ? 250 : 33));
-                duck_window w{};
-                if (duck_display_take(bridge.get(),&w)) windows.push_back(w);
+                Window w{};
+                if (Take(bridge.get(),&w)) windows.push_back(w);
             } while (!done.load());
-            duck_window tail{};
-            if (duck_display_take(bridge.get(),&tail)) windows.push_back(tail);
+            Window tail{};
+            if (Take(bridge.get(),&tail)) windows.push_back(tail);
         });
     }
     void stop() {
         done.store(true);
         if (reader.joinable()) reader.join();
     }
-    ~DisplayTest() { stop(); }
+    ~DisplayReader() { stop(); }
+};
+
+struct DisplayTest : DisplayReader<duck_display,duck_window,duck_display_create,
+                                   duck_display_destroy,duck_display_take> {
     void verify(const std::vector<duck_meter>& readings,unsigned calls) {
         stop();
         size_t offset=0;
@@ -563,7 +576,36 @@ struct DisplayTest {
     }
 };
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure) {
+struct PeakReader : DisplayReader<peak_display,peak_window,peak_display_create,
+                                  peak_display_destroy,peak_display_take> {
+    void verify(const Fixture& f) {
+        stop();
+        size_t offset=0;
+        uint64_t longest=0, frames=0;
+        for (const auto& w:windows) {
+            CHECK(w.segment==1 && w.blocks<=f.cap_count-offset);
+            peak_output_meter sum{0,0,0,0,1};
+            for (uint64_t i=0;i<w.blocks;++i) {
+                const auto& m=f.cap_log[offset++];
+                sum.frames+=m.frames;
+                sum.limited_frames+=m.limited_frames;
+                sum.before_peak=std::max(sum.before_peak,m.before_peak);
+                sum.after_peak=std::max(sum.after_peak,m.after_peak);
+                sum.min_gain=std::min(sum.min_gain,m.min_gain);
+            }
+            CHECK(w.frames==sum.frames && w.limited_frames==sum.limited_frames);
+            CHECK(w.before_peak==sum.before_peak && w.after_peak==sum.after_peak);
+            CHECK(w.min_gain==sum.min_gain);
+            longest=std::max(longest,w.blocks);
+            frames+=w.frames;
+        }
+        CHECK(offset==f.cap_count && frames==f.length-17 && windows.size()>10 && longest>=10);
+        std::fprintf(stderr,"cap windows=%zu blocks=%zu frames=%llu longest=%llu\n",
+                     windows.size(),offset,(unsigned long long)frames,(unsigned long long)longest);
+    }
+};
+
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -608,6 +650,13 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     Transport transport;
     f.snapshot=save;
     DisplayTest ui;
+    PeakReader cap_ui;
+    if (show_caps) {
+        f.cap_log.resize(f.length);
+        cap_ui.start();
+        f.cap_bridge=cap_ui.bridge.get();
+        peak_display_begin_segment(f.cap_bridge);
+    }
     std::vector<duck_meter> readings(meter ? f.length : 0);
     if (restart) transport.prepare(f);
     // One frame per packet is the worst case. Never grow storage during playback.
@@ -695,6 +744,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
         }
         HR(client->Stop());
         task.finish();
+        if (show_caps) cap_ui.verify(f);
         if (display) ui.verify(readings,calls);
         if (save) CHECK(!duck_restore_stopped(f.duck.get(),f.saved,sizeof f.saved));
         HR(client->Reset());
@@ -791,7 +841,8 @@ int main(int argc,char** argv) try {
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
     const bool display=argc==2 && std::string_view(argv[1])=="--wasapi-duck-display";
     const bool meter=display || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter");
-    const bool measure=argc==2 && std::string_view(argv[1])=="--wasapi-peak-meter";
+    const bool show_caps=argc==2 && std::string_view(argv[1])=="--wasapi-peak-display";
+    const bool measure=show_caps || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-meter");
     const bool automate_tail=measure || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-tail-events");
     const bool batch=automate_tail || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-events");
     const bool smooth=batch || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-ramp");
@@ -811,7 +862,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

@@ -29,7 +29,7 @@ if(WIN32)
 endif()
 add_test(NAME display_check COMMAND display_check)
 add_executable(peak_check peak.c)
-target_link_libraries(peak_check PRIVATE OSTF::peak_insert)
+target_link_libraries(peak_check PRIVATE OSTF::peak_display)
 target_compile_features(peak_check PRIVATE c_std_99)
 if(WIN32)
     add_custom_command(TARGET peak_check POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different

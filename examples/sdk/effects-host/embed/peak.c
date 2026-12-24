@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include <peak_insert.h>
+#include <peak_display.h>
 #include <float.h>
 #include <math.h>
 #include <stdio.h>
@@ -259,7 +260,40 @@ static int meter_test(unsigned hz) {
     return 0;
 }
 
+static int display_test(unsigned hz) {
+    peak_display *d=NULL;
+    peak_insert *s=NULL;
+    CHECK(!peak_display_create(&d));
+    CHECK(!peak_create(hz,8,0,0,0,4096,1,&s));
+    CHECK(!peak_enable_output_meter(s,1));
+    peak_window w={0};
+    peak_output_meter m;
+    CHECK(!peak_display_take(d,&w));
+    float first[]={1,-.5f,0,0}, second[]={.5f,-.25f};
+    CHECK(!peak_set_output_limit(s,.25f) && !peak_process_lr(s,first,2,4));
+    CHECK(!peak_read_output_meter(s,&m) && !peak_display_publish(d,&m));
+    m.min_gain=NAN;
+    CHECK(peak_display_publish(d,&m)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_clear_output_limit(s) && !peak_process_lr(s,second,1,2));
+    CHECK(!peak_read_output_meter(s,&m) && !peak_display_publish(d,&m));
+    CHECK(peak_display_take(d,&w) && w.frames==3 && w.blocks==2 && w.limited_frames==1);
+    CHECK(w.before_peak==1 && w.after_peak==.5f && w.min_gain==.25 && !w.segment);
+    CHECK(!peak_display_take(d,&w) && w.frames==3);
+    CHECK(!peak_display_publish(d,&m));
+    peak_display_begin_segment(d);
+    CHECK(peak_display_take(d,&w) && w.segment==1 && !w.blocks && w.min_gain==1);
+    peak_display_begin_segment(d);
+    CHECK(!peak_display_publish(d,&m));
+    CHECK(peak_display_take(d,&w) && w.segment==2 && w.blocks==1 && w.frames==1);
+    peak_display_reset(d);
+    CHECK(!peak_display_take(d,&w));
+    peak_display_destroy(d);
+    peak_destroy(s);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!display_test(hz));
     CHECK(!meter_test(hz));
     CHECK(!tail_events_test(hz));
     CHECK(!events_test(hz));
