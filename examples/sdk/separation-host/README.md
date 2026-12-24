@@ -14,7 +14,7 @@
 | Mix · ミックス · Mezcla · 混音 | [7 Render](#remix) · [8 Controls](#controls) · [9 Undo](#history) · [10 Cancel](#cancel) |
 | Jobs · ジョブ · Tareas · 任务 | [11 Queue](#queue) · [12 Status](#status) · [13 Cancel preparation](#prepare-cancel) · [14 Clips](#clip-counts) |
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
-| Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) |
+| Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
 
 <a id="en"></a>
 ## English
@@ -1335,6 +1335,62 @@ Use only=(clip_id, role) con read para bloques sin relleno. El anfitrión contro
 片段前后补零，单声道复制到左右两路。默认应用增益和静音，pre_fader=True 仅本次忽略两者，不改变历史。
 在非音频线程每次读取 1 至 65,536 帧。未知音轨、无效范围或状态触发 ValueError，已回收任务触发 KeyError。
 如需未补零的原始片段，向 read 传入 only=(clip_id, role)。播放和音量保护由宿主负责。
+
+<a id="compare"></a>
+## separation-host/23 · Original vs solo / 原音との比較 / Original y pista / 原音对比
+
+[remix.py](remix.py) · [track_set.py](track_set.py) · [mix_queue.py](mix_queue.py) · [check_compare.py](check_compare.py)
+
+`remix.compare_solo(timeline, clip_id, role, start, frames, *, pre_fader=False) -> Comparison`
+
+`MixQueue.compare_solo(job, clip_id, role, offset, frames, *, pre_fader=False) -> Comparison`
+
+`Comparison.source` and `Comparison.solo` each hold a [MixPreview](#preview).
+
+```python
+from pathlib import Path
+from remix import compare_solo
+from track_set import TrackSet
+
+song = TrackSet.open(Path("song-set"))
+try:
+    clip = song.placements[0]
+    ab = compare_solo(song, clip.clip_id, clip.roles[0], clip.start, 4096, pre_fader=True)
+    print(ab.source.start, ab.solo.start, ab.source.peak, ab.solo.peak)
+finally:
+    song.close()
+```
+
+```text
+python check_compare.py LIBRARY
+48 kHz · B · 70,140 frames
+                 0       92                   70129    70140
+source           |   0   | PCM16 / 32768      |   0    |
+solo             |   0   | residual           |   0    |
+```
+
+**日本語**　同じクリップの原音と選択成分を切り替えて確認するためのステレオPCMです。
+原音には検証済みの保存コピーを使い、音量とミュートはソロ側だけに適用します。
+`pre_fader=True` で両設定を無視します。絶対位置か、最新の ready ジョブの先頭からの
+相対位置で1～65,536フレームを指定します。配置範囲外は無音です。範囲や成分が無効な場合、
+編集後の古いジョブ、読み取り失敗時は例外となり、片側だけの結果は返しません。オフライン専用です。
+
+**English**　Switch between a verified original clip and its selected role. Only the solo
+uses gain and mute. Set `pre_fader=True` to bypass both. Request 1–65,536 stereo
+frames at an absolute position or relative to a current ready job. Both sides use
+silence outside the placement. Invalid ranges or roles, stale jobs and read errors
+raise exceptions without a partial pair. Offline only.
+
+**Español**　Compare la copia verificada del original con una pista. Solo la pista
+usa ganancia y silencio. Use `pre_fader=True` para omitir ambos. Pida de 1 a 65 536
+fotogramas estéreo en posición absoluta o relativa a un trabajo ready vigente.
+Fuera del clip hay silencio. Un rango o pista inválidos, un trabajo obsoleto o un
+fallo de lectura generan una excepción sin resultados parciales. Solo sin conexión.
+
+**简体中文**　对比已验证的原音副本和所选分量。增益和静音只影响分量，
+`pre_fader=True` 可略过两项设置。指定绝对位置或当前 ready 任务的相对位置，
+每次读取 1 至 65,536 个立体声帧。片段外补零。范围或分量无效、任务过期或读取失败时
+抛出异常，不返回单侧结果。仅限离线处理。
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求

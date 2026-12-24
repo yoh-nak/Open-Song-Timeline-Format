@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "786 string centers. Peak and neighbor checks added 12 estimates, 9 within 25 cents. No edits. [Continuity](../../examples/sdk/audio-analysis/period-context.md)"
+      "12 cello retries. Adjacent labels and peaks flagged 2 of 3 misses and 0 of 9 matches. Exploratory. [Note boundaries](../../examples/sdk/audio-analysis/period-harmonics.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "弦楽器4録音786区間。前後とピークを照合し追加推定12件中9件が注釈の±25セント以内。編集なし。 [前後の音高](../../examples/sdk/audio-analysis/period-context.md)"
+      "チェロの再推定12件。隣接音の注釈とピークで範囲外3件中2件を抽出。一致9件は対象外。探索的検証。 [音符境界](../../examples/sdk/audio-analysis/period-harmonics.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "786 ventanas de cuerdas. Picos y vecinos, 9 de 12 nuevas estimaciones a ±25 cents. Sin edición. [Continuidad](../../examples/sdk/audio-analysis/period-context.md)"
+      "12 casos de violonchelo. Notas y picos vecinos marcaron 2 de 3 errores y ningún acierto. Exploratorio. [Límites de nota](../../examples/sdk/audio-analysis/period-harmonics.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "弦乐4段录音786个窗口。核对相邻音高及峰值，新增12例中9例在标注±25音分以内。无编辑。 [音高连续性](../../examples/sdk/audio-analysis/period-context.md)"
+      "大提琴重试12例。相邻标注及峰值标记3个偏差中的2个，9个命中均未标记。探索性验证。 [音符边界](../../examples/sdk/audio-analysis/period-harmonics.md)"
     ]
   },
   "noise-reduction": {
