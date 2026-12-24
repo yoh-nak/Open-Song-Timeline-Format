@@ -51,6 +51,8 @@
 
 [separation-host/23](../../../../examples/sdk/separation-host/README.md#compare) · Windows x64 rc.4, Python 3.12.14. Original and solo windows matched 70,140 frames per role across four roles. Read retry verified. No playback.
 
+[separation-host/24](../../../../examples/sdk/separation-host/README.md#reconstruction) · Windows x64 rc.4, Python 3.12.14. Original/solo aligned. PCM16 reconstruction on 70,037 synthetic frames per channel, mono HPSS and stereo pitch-comb, no samples above tolerance. No leakage assessment in this test.
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · In the Python --refine-harmonics example, false changes fell from 16 to zero across 64 synthetic mixtures lasting 80–200 ms. All 16 solo decay controls corrected ±25 cent offsets.
