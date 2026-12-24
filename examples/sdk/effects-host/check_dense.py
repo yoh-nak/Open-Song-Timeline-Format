@@ -18,18 +18,19 @@ def read(path):
         return [tuple(map(int, row)) for row in reader]
 
 
-def check(rows):
+def check(rows, *, peak_tail=False):
     if not rows:
         raise ValueError("empty trace")
     hz, capacity = rows[0][:2]
     if hz not in (44100, 48000) or capacity <= 0:
         raise ValueError("invalid stream")
+    end=30*hz-(65 if peak_tail else 0)
     at = total = over = empty = late = 0
     margins, costs, gaps, sizes = [], [], [], []
     for rate, cap, pos, n, count, pad, gap, dsp, service in rows:
         if (rate != hz or cap != capacity or pos != at or n <= 0 or
                 not 0 <= pad < cap or n != min(cap-pad, 30*hz-pos) or
-                count != changes(pos+n)-changes(pos) or gap < 0 or not 0 <= dsp <= service):
+                count != changes(min(end,pos+n))-changes(min(end,pos)) or gap < 0 or not 0 <= dsp <= service):
             raise ValueError(f"invalid packet at {at}")
         if at:
             gaps.append(gap)
@@ -53,5 +54,6 @@ def check(rows):
 
 
 if __name__ == "__main__":
-    for path in sys.argv[1:] or [Path(__file__).with_name("ping-dense.csv")]:
-        print(check(read(path)))
+    tail=sys.argv[1:2]==["--peak-tail"]
+    for path in sys.argv[2 if tail else 1:] or [Path(__file__).with_name("peak-tail.csv" if tail else "ping-dense.csv")]:
+        print(check(read(path),peak_tail=tail))

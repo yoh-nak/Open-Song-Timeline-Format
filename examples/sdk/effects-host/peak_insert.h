@@ -25,6 +25,12 @@ int32_t peak_process_lr(peak_insert *s, float *lr, size_t n, size_t samples);
    positive capacity. Reset before resuming after a nonempty drain. */
 int32_t peak_drain(peak_insert *s, float *left, float *right, size_t capacity, size_t *written);
 int32_t peak_drain_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written);
+/* Fill the unused suffix of a host packet after the last input.
+   On success write delayed audio first, then silence to capacity.
+   written counts delayed frames only. Keep it separate from audio.
+   On failure leave the entire destination and written unchanged. */
+int32_t peak_fill_tail(peak_insert *s, float *left, float *right, size_t capacity, size_t *written);
+int32_t peak_fill_tail_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written);
 #ifdef __cplusplus
 }
 #endif

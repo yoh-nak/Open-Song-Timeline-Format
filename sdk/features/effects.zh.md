@@ -80,4 +80,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz 验证前瞻和排空。静音 WASAPI 48 kHz，零前瞻 3000 包未超时。不含真峰值，未验证 DAW。 | [C99](../../examples/sdk/effects-host/PEAK.md#zh) · [CSV](../../examples/sdk/effects-host/peak.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz。静音 WASAPI 48 kHz，前瞻 0 和 48 帧，各 3000 包，尾部一致，无超时。不含真峰值，未验证 DAW。 | [C99](../../examples/sdk/effects-host/PEAK.md#zh) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) |
