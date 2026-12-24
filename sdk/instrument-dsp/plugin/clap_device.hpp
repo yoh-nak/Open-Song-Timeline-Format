@@ -9,7 +9,34 @@
 #define DEVICE_OK(call) do { const HRESULT hr_=(call); if (FAILED(hr_)) { \
     std::cerr<<#call<<" failed 0x"<<std::hex<<hr_<<std::dec<<"\n"; return 1; } } while(0)
 
+// Split one WASAPI packet without changing event order or the host buffer.
+static clap_process_status process_slices(const clap_plugin_t *p,const clap_process_t &packet,
+                                          const Queue &input,Queue &part,unsigned limit) {
+    size_t next=0;
+    for (unsigned at=0;at<packet.frames_count;at+=limit) {
+        auto call=packet;
+        call.frames_count=std::min(limit,packet.frames_count-at);
+        if (call.steady_time>=0) call.steady_time+=at;
+        auto bus=packet.audio_outputs[0];
+        float *planes[]={bus.data32[0]+at,bus.data32[1]+at};
+        bus.data32=planes;
+        bus.constant_mask=0;
+        call.audio_outputs=&bus;
+        part.items.clear();
+        while (next<input.items.size() && input.items[next].header.time<at+call.frames_count) {
+            auto event=input.items[next++];
+            event.header.time-=at;
+            part.items.push_back(event);
+        }
+        call.in_events=&part.api;
+        const auto result=p->process(p,&call);
+        if (result!=CLAP_PROCESS_CONTINUE) return result;
+    }
+    return next==input.items.size() ? CLAP_PROCESS_CONTINUE : CLAP_PROCESS_ERROR;
+}
+
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
+                      bool periodic,bool sliced,unsigned requested,
                       const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id) {
     using Microsoft::WRL::ComPtr;
     DEVICE_OK(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
@@ -32,7 +59,28 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     std::cout<<"mix "<<mix->nSamplesPerSec<<" Hz "<<mix->nChannels<<" channels\n";
     CoTaskMemFree(mix);
     WAVEFORMATEX format{WAVE_FORMAT_IEEE_FLOAT,2,48000,48000*8,8,32,0};
-    DEVICE_OK(stream->Initialize(AUDCLNT_SHAREMODE_SHARED,
+    if (periodic) {
+        ComPtr<IAudioClient3> client;
+        DEVICE_OK(stream.As(&client));
+        UINT32 normal=0,step=0,minimum=0,maximum=0;
+        DEVICE_OK(client->GetSharedModeEnginePeriod(&format,&normal,&step,&minimum,&maximum));
+        std::cout<<"48 kHz engine frames default/step/min/max "<<normal<<"/"<<step
+                 <<"/"<<minimum<<"/"<<maximum<<"\n";
+        CHECK(step && minimum && minimum<=maximum);
+        if (!requested) requested=minimum;
+        if (requested<minimum || requested>maximum || requested%step) {
+            std::cerr<<"unsupported shared period "<<requested<<" frames\n";
+            return 2;
+        }
+        DEVICE_OK(client->InitializeSharedAudioStream(AUDCLNT_STREAMFLAGS_EVENTCALLBACK,requested,&format,nullptr));
+        UINT32 current=0;
+        WAVEFORMATEX *actual=nullptr;
+        DEVICE_OK(client->GetCurrentSharedModeEnginePeriod(&actual,&current));
+        const auto rate=actual->nSamplesPerSec;
+        CoTaskMemFree(actual);
+        std::cout<<"active engine "<<rate<<" Hz "<<current<<" frames\n";
+        CHECK(rate==48000 && current==requested);
+    } else DEVICE_OK(stream->Initialize(AUDCLNT_SHAREMODE_SHARED,
         AUDCLNT_STREAMFLAGS_EVENTCALLBACK|AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM|
         AUDCLNT_STREAMFLAGS_NOPERSIST,0,0,&format,nullptr));
     DEVICE_OK(stream->SetEventHandle(signal.value));
@@ -44,14 +92,17 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     DEVICE_OK(stream->GetDevicePeriod(&period,nullptr));
     std::cout<<"capacity "<<capacity<<" default period us "<<period/10.<<"\n";
     struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; };
-    const unsigned count=sustained ? 12000 : 512;
-    const unsigned passes=sustained ? 1 : 2;
+    const bool compare=sustained || sliced;
+    const unsigned count=sustained ? 12000 : (sliced ? 1024 : 512);
+    const unsigned passes=compare ? 1 : 2;
     std::vector<Row> rows(passes*count);
     // Pre-touch the stereo capture before Start. Limit storage to 128 MiB.
-    const size_t samples=sustained ? size_t(count)*capacity*2 : 0;
+    const size_t samples=compare ? size_t(count)*capacity*2 : 0;
     CHECK(samples<=128u*1024*1024/sizeof(float));
     std::vector<float> captured(samples);
     size_t written=0;
+    Queue part;
+    part.items.reserve(48);
     q.items.reserve(48);
     LARGE_INTEGER hz;
     CHECK(QueryPerformanceFrequency(&hz));
@@ -94,7 +145,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             ULONG64 before,after;
             CHECK(QueryThreadCycleTime(GetCurrentThread(),&before));
             CHECK(QueryPerformanceCounter(&start));
-            auto result=p->process(p,&b);
+            auto result=sliced ? process_slices(p,b,q,part,requested) : p->process(p,&b);
             CHECK(QueryPerformanceCounter(&end));
             CHECK(QueryThreadCycleTime(GetCurrentThread(),&after) && after>=before);
             CHECK(result==CLAP_PROCESS_CONTINUE);
@@ -106,7 +157,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
                 float x=b.audio_outputs[0].data32[c][j];
                 valid=valid && std::isfinite(x);
                 dst[2*j+c]=x;
-                if (sustained) captured[written++]=x;
+                if (compare) captured[written++]=x;
                 peak=std::max(peak,std::abs(x));
             }
             // Exercise the interleaving path without playing the stress chord.
@@ -126,7 +177,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             registration.task=nullptr;
         }
     }
-    if (sustained) {
+    if (compare) {
         // Replay after stopping WASAPI and reverting MMCSS. Use a new instance
         // because channel controls survive reset and reactivation.
         struct Replay {
@@ -161,13 +212,21 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         CHECK(read==written);
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
-    std::ofstream out(sustained ? "wasapi-long.csv" : "wasapi.csv");
-    out<<"pass,block,frames,padding,interval_us,process_us,submit_us,peak,pad_to_release_us,thread_cycles,mmcss\n"<<std::setprecision(17);
+    const std::string path=sliced ? "wasapi-slice-"+std::to_string(requested)+".csv"
+                                    : periodic ? "wasapi-period-"+std::to_string(requested)+".csv"
+                                    : (sustained ? "wasapi-long.csv" : "wasapi.csv");
+    std::ofstream out(path);
+    out<<"pass,block,frames,padding,interval_us,process_us,submit_us,peak,pad_to_release_us,thread_cycles,mmcss";
+    if (periodic) out<<",engine_frames";
+    if (sliced) out<<",slice_limit";
+    out<<"\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {
         const auto &x=rows[i];
         out<<i/count<<','<<i%count<<','<<x.frames<<','<<x.padding<<','<<x.interval<<','
-           <<x.process<<','<<x.submit<<','<<x.peak<<','<<x.after_pad<<','<<x.cycles<<','<<mmcss<<'\n';
+           <<x.process<<','<<x.submit<<','<<x.peak<<','<<x.after_pad<<','<<x.cycles<<','<<mmcss;
+        if (periodic || sliced) out<<','<<requested;
+        out<<'\n';
         empty+=x.padding==0;
         late+=x.process>x.frames*1e6/48000.;
         slow+=x.submit>x.frames*1e6/48000.;

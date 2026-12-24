@@ -15,8 +15,17 @@ def summarize(rows, key):
 def analyze(rows):
     sustained = len(rows) == 12000
     if not sustained and len(rows) != 1024:
-        raise ValueError("expected two 512-block passes or one 12000-block pass")
-    count = 12000 if sustained else 512
+        raise ValueError("expected 1024 or 12000 blocks")
+    sliced = "slice_limit" in rows[0]
+    periodic = "engine_frames" in rows[0]
+    if sliced or periodic:
+        if sustained or (sliced and periodic) or rows[0].get("mmcss") != "1":
+            raise ValueError("invalid WASAPI mode")
+        field = "slice_limit" if sliced else "engine_frames"
+        limit = int(rows[0][field])
+        if limit <= 0 or (sliced and limit not in (64, 128, 256)):
+            raise ValueError("invalid frame limit")
+    count = 12000 if sustained else (1024 if sliced else 512)
     if sustained and rows[0].get("mmcss") != "1":
         raise ValueError("long run requires MMCSS Audio")
     groups = defaultdict(list)
@@ -26,6 +35,8 @@ def analyze(rows):
     cycles = []
     capacity = int(rows[0]["frames"]) + int(rows[0]["padding"])
     for i, row in enumerate(rows):
+        if (sliced or periodic) and row.get(field) != rows[0][field]:
+            raise ValueError(f"changed frame setting in block {i}")
         frames, pad = int(row["frames"]), int(row["padding"])
         interval, process, submit, peak = (float(row[k]) for k in
                                          ("interval_us", "process_us", "submit_us", "peak"))
@@ -49,6 +60,11 @@ def analyze(rows):
         elif extra.intersection(row):
             raise ValueError("mixed CSV versions")
         groups[frames].append(row)
+    if sliced:
+        calls = sum((int(x["frames"]) + limit - 1) // limit for x in rows)
+        print("CLAP slice limit", limit, "calls", calls, "timings per WASAPI packet")
+    if periodic:
+        print("shared engine frames", limit)
     if sustained:
         frames_total = sum(int(row["frames"]) for row in rows)
         print("frames", frames_total, "rendered seconds", round(frames_total / 48000, 6),

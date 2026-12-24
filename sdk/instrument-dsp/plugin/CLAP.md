@@ -121,7 +121,7 @@ Run the commands above in order with Python 3.10+ without optimization. The C++ 
 <a id="timing"></a>
 ## CLAP timing · Instrument probe 1 · 2026-12-23
 
-[120 s](#sustained) · [MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
+[CLAP blocks](#slices) · [120 s](#sustained) · [MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
 
 Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-rc.6
 SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
@@ -266,3 +266,45 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · Instrument probe 1 · 
 - 0 full wakes · 0 empty queues · 0 estimated nonpositive margins · minimum estimated margin 10788.9 µs
 - Slowest process at block 9459. The 12 windows of 1000 blocks had process medians of 389.9–391.5 µs.
 - One run on one endpoint. Wake intervals measure cadence. Process and submission are compared with the rendered block span. No per-block CPU time or OS wait attribution.
+
+<a id="slices"></a>
+### WASAPI engine period and CLAP blocks · 2026-12-24
+
+**日本語**　上記の develop 用ホストで共有モードの周期を指定できます。指定値がデバイスの範囲や刻みに合わない場合は終了コード2を返し、別の周期に切り替えません。今回の既定出力は48 kHzで480フレームのみ対応しました。分割モードでは480フレームの音声をさらに小さく区切り、各イベントの時刻を区間の先頭から数え直します。指定値はCLAP呼び出しの上限で、デバイスの周期は変わりません。全条件で未分割の別インスタンスと各491,520ステレオフレームが完全一致しました。表の時間は分割処理を合計した通知1回分です。短周期の実機再生と実DAWは未検証です。
+
+**English** Use the develop host above. The period option checks the 48 kHz shared engine range and step, returns 2 for an unsupported request and verifies the active period after initialization. Other failures return 1. The tested endpoint offered only 480 frames. Slice mode caps each CLAP call within a packet, preserves event order, rebases timestamps and allows a shorter final call. Each limit matched 491,520 stereo frames exactly against a fresh unsplit offline instance. Times cover the entire packet including splitting. No short device period or DAW playback was verified.
+
+**Español** El anfitrión de develop devuelve 2 si el período solicitado está fuera del rango o del paso admitido. La salida compartida solo admitió 480 cuadros a 48 kHz. El modo de división limita cada llamada CLAP, conserva el orden y ajusta los tiempos al inicio de cada tramo. No cambia el período del dispositivo. Con cada límite coincidieron exactamente 491 520 cuadros estéreo con otra instancia sin división. Los tiempos corresponden al paquete completo. Sin verificar períodos cortos del dispositivo ni DAW.
+
+**简体中文**　使用上述 develop 测试宿主。指定周期不符合共享模式范围或步长时返回 2，不自动改用其他周期。此设备在 48 kHz 下只支持 480 帧。分段模式限制单次 CLAP 调用的帧数，保留事件顺序并将时间换算为段内偏移，不改变设备周期。每种上限均与新实例未分段离线输出的 491,520 个立体声帧精确一致。表中时间为整包耗时。未验证设备短周期或实际 DAW。
+
+```powershell
+./clap_host.exe --wasapi-period min
+foreach ($n in 64,128,256) {
+    ./clap_host.exe --wasapi-period $n
+    if ($LASTEXITCODE -notin 0,2) { throw "period $n" }
+    ./clap_host.exe --wasapi-slice $n
+    if ($LASTEXITCODE) { throw "slice $n" }
+    python PATH_TO_PLUGIN/wasapi.py "wasapi-slice-$n.csv"
+}
+```
+
+Use a fresh directory. Period mode writes wasapi-period-N.csv with engine_frames for the selected N and uses two 512-packet passes. Slice mode writes wasapi-slice-N.csv with slice_limit after a single 1024-packet pass and exact replay. Both use MMCSS Audio and silent submission. The previous rc.6 source ZIP predates these probe options.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · rc.6 · 48 kHz stereo · 32 voices · 1056-frame buffer. IAudioClient3 default, fundamental, minimum and maximum were all 480 frames. Requests for 64, 128 and 256 returned 2. The minimum was confirmed active at 480.
+
+| Mode | CLAP frames per 480-frame packet | Calls | Process µs median / p99 / max | Wake to release µs median / p99 / max | Over 10 ms process / release |
+|---|---|---:|---:|---:|---:|
+| Minimum period | 480 | 1024 | 388.10 / 1184.8 / 1444.4 | 404.6 / 1218.9 / 1477.7 | 0 / 0 |
+| Slice 64 | 7 × 64 + 32 | 8192 | 399.35 / 1470.0 / 1591.5 | 415.7 / 1526.0 / 1639.6 | 0 / 0 |
+| Slice 128 | 3 × 128 + 96 | 4096 | 381.45 / 786.5 / 1271.2 | 397.4 / 812.6 / 1303.2 | 0 / 0 |
+| Slice 256 | 256 + 224 | 2048 | 373.30 / 479.4 / 711.6 | 388.7 / 493.4 / 728.9 | 0 / 0 |
+
+No empty queues or estimated nonpositive margins in these runs. The separate unpaced `--timing` probe (no MMCSS) measured individual calls. Both `--timing` and `--paced` now include 256 frames. Only the unpaced series was rerun here.
+
+| Frames | Process µs median / p99 / max | Over block span / 4096 |
+|---:|---:|---:|
+| 64 | 47.5 / 200.3 / 5490.5 | 16 |
+| 128 | 93.4 / 2297.3 / 12342.9 | 38 |
+| 256 | 187.4 / 3352.1 / 14959.5 | 10 |
+| 480 | 354.5 / 4622.6 / 17159.6 | 2 |
