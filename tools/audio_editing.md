@@ -689,3 +689,34 @@ python -B tools/test_pitch_restore_many.py artifacts/pitch-listen-v1
 | m2, f1 · two spans each | 2/2 exact | 2/2 exact | 2/2 exact | 2/2 each | 14/14 |
 
 The same 256-point, integer-cent, 16-version and 1 MiB limits apply. No DAW or human listening evidence.
+
+<a id="history-diff"></a>
+
+### Compare two versions · Experimental
+
+[Read-only CLI](pitch_history_diff.py) · [Regression](test_pitch_history_diff.py) · [Restore](#restore-span)
+
+```sh
+python -B tools/pitch_history_diff.py m2_long_straight_a.wav 2/history.json HISTORY_SHA256 --index 0
+python -B tools/test_pitch_history_diff.py artifacts/pitch-listen-v1
+```
+
+- JA　別に保存した履歴の照合値を HISTORY_SHA256 に指定します。現在版と指定版を元音声から再レンダーし、各区間のカーブの違いとPCMが異なるフレーム数を別々に返します。未検出区間でカーブだけを変えても復元候補にはなりません。履歴は変更しません。候補を確認し、必要な行だけを配列として保存して同じ履歴と照合値で restore-many に渡します。復元時の上限や境界の制約は引き続き適用されます。
+- EN　Use the independently saved history digest. Re-render the current and indexed versions from source. Each span reports curve differences and a separate count of unequal PCM frames. A curve-only change in an undetected span is excluded. History stays intact. Save selected candidate rows as an array for restore-many with the same history and digest. Normal restore limits and guards still apply.
+- ES　Use el resumen guardado aparte. Renderice desde el original la versión actual y la indicada. Se informan por separado cambios de curva y cuadros PCM distintos por tramo. Los cambios de curva sin efecto audible en el PCM de tramos no detectados quedan fuera. El historial no cambia. Guarde las filas elegidas como matriz para restore-many con el mismo historial y resumen. Rigen los límites habituales.
+- ZH　使用单独保存的历史摘要，从原音重渲染当前版和指定版。逐区间分别报告曲线变化和 PCM 不同的帧数。未检出区间仅改变曲线时不列为候选。历史保持不变。选定候选行后保存为数组，使用相同历史和摘要交给 restore-many，仍受恢复限制。
+
+| pitch-history-diff/1 | Meaning |
+|---|---|
+| cursor, comparedIndex | Current and requested zero-based versions in the same history |
+| curveChanged | Exact linear offsets differ at one or more integer frames in [startFrame, endFrameExclusive). Redundant knots do not count. |
+| changedPcmFrames | Unequal mono PCM16 samples, independent of perceived loudness or pitch |
+| restoreCandidates | [start, end, comparedIndex] for complete voiced spans with PCM changes. Empty is valid. No automatic apply. |
+| untrusted-record / invalid-index / stale-analysis | History digest mismatch, invalid version or changed source. No comparison returned. |
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · saved VocalSet histories, version 2 versus 0 · 8 rejected inputs · no listening or DAW test.
+
+| Take | First span changed frames | Between targets | Last span changed frames | Restored WAV |
+|---|---:|---:|---:|---|
+| m2 | 10883 | 0 | 24363 | exact |
+| f1 | 29059 | 0 | 22935 | exact |
