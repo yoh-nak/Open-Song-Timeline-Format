@@ -1754,6 +1754,8 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
+The offline onset-shared-drift/1 example preserved the center frequency ratio under three shared shifts in 12 windows. All matched independent decisions, recovering one match and losing three with the bilateral residual check.
+
 The offline onset-period-drift/1 example found both local candidates in all 12 adjacent windows. Requiring smaller residuals on both sides retained one correction but lost three matches versus two with fixed periods.
 
 The offline onset-double-period/1 example found 545 nearby minima among 596 matching estimates across ceilings. With harmonic support, one octave error was corrected and four matches lost on the same passages. No automatic correction.

@@ -1,4 +1,13 @@
 {
+  "onsetSharedDrift": {
+    "branch": "develop",
+    "verifiedSource": "42407d4fb3a44e5913d6d323c800f758760aa62d",
+    "scope": "examples/sdk/audio-analysis/onset_shared_drift.py, test_onset_shared_drift.py, shared-drift.md. Offline onset-shared-drift/1.",
+    "verified": "Windows x64 Python 3.12.14 mono 44100 Hz. 117 analysis tests and 12 catalog tests. 72 residuals checked on 12 adjacent windows from 6 of 1087 centers. Three shared shifts reproduced independent choices. Both-better gained one and lost three versus two lost with fixed periods.",
+    "limits": "Same passages. No DAW, SDK export or automatic correction.",
+    "next": "Apply the same fixed, independent and shared period checks to the earlier 643 centers and count opportunities, gains and losses by instrument.",
+    "command": "cd examples/sdk/audio-analysis && python onset_shared_drift.py MUSICNET_DIR fresh-shared.json"
+  },
   "embeddedLimiterShortRelease": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "336dab2505b476cc0aab6984dfc86424350f8934",
