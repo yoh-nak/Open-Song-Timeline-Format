@@ -17,19 +17,25 @@ class JobStatus:
     staged_frames: int
     total_frames: int
     stale: bool
+    verified_clips: int = 0
+    total_clips: int = 0
 
 
 class _Progress:
     """Keep only the latest count, never call editor code from the worker."""
 
-    def __init__(self, frames):
+    def __init__(self, frames, clips):
         self.stop = Event()
         self.lock = Lock()
-        self.snapshot = JobStatus("queued", 0, frames, False)
+        self.snapshot = JobStatus("queued", 0, frames, False, 0, clips)
+
+    def verified(self, count):
+        with self.lock:
+            self.snapshot = replace(self.snapshot, verified_clips=count)
 
     def report(self, done, total):
         with self.lock:
-            self.snapshot = JobStatus("rendering", done, total, False)
+            self.snapshot = replace(self.snapshot, phase="rendering", staged_frames=done)
         return self.stop.is_set()
 
 
@@ -42,13 +48,12 @@ def _run(folder, clips, controls, rate, stage, start, frames, progress):
         if progress.stop.is_set():
             raise RemixCancelled("Cancelled during input verification")
 
-    source = TrackSet.open(folder, checkpoint=checkpoint)
+    source = TrackSet.open(folder, checkpoint=checkpoint, expected=(rate, clips),
+                           on_verified=progress.verified)
     try:
         # Open independent file handles. Only positions and controls may differ.
-        require(source.rate == rate and len(source.placements) == len(clips), "Changed set")
-        for saved, live in zip(source.placements, clips):
+        for live in clips:
             checkpoint()
-            require(replace(saved, start=live.start) == live, "Changed clip binding")
             source.move(live.clip_id, live.start)
         source.edit_controls(controls)
         checkpoint()
@@ -91,7 +96,7 @@ class MixQueue:
         controls = {(c.clip_id, role): vars(host.control(c.clip_id, role)).copy()
                     for c in clips for role in c.roles}
         temp = tempfile.TemporaryDirectory(dir=path.parent, prefix=".mix-job-")
-        progress = _Progress(frames)
+        progress = _Progress(frames, len(clips))
         try:
             future = self._pool.submit(_run, self._folder, clips, controls, host.rate,
                                        Path(temp.name)/"pending.wav", start, frames, progress)

@@ -213,7 +213,8 @@ class TrackSet:
             stage.rename(destination)
 
     @classmethod
-    def open(cls, folder, *, checkpoint=uninterrupted):
+    def open(cls, folder, *, checkpoint=uninterrupted, expected=None, on_verified=None):
+        """Optionally check (rate, placements) from the editor before reporting each clip."""
         checkpoint()
         path = folder / "set.json"
         require(path.is_file() and not path.is_symlink(), "Missing or linked index")
@@ -222,6 +223,9 @@ class TrackSet:
                 and doc["format"] in (FORMAT, MIX_FORMAT) and isinstance(doc["clips"], list)
                 and doc["clips"], "Invalid set index")
         candidate = cls(doc["rate"])
+        if expected is not None:
+            rate, clips = expected
+            require(candidate.rate == rate and len(doc["clips"]) == len(clips), "Changed set")
         custom = doc["format"] == MIX_FORMAT
         fields = {"id", "start", "result_sha256", "guide_sha256"}
         if custom:
@@ -240,6 +244,12 @@ class TrackSet:
                                 "Invalid saved control")
                         candidate._controls[item.clip_id, role] = Control(**values)
                 require(item.record() == row, "Session binding mismatch")
+                if expected is not None:
+                    live = clips[i]
+                    require(replace(item, start=live.start) == live, "Changed clip binding")
+                checkpoint()
+                if on_verified is not None:
+                    on_verified(i+1)
             checkpoint()
             return candidate
         except BaseException:
