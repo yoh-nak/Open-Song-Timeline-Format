@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix) · [Gain and mute](#mix-controls) · [Mute fades](#mute-fades)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix) · [Gain and mute](#mix-controls) · [Mute fades](#mute-fades) · [Stereo pan](#stereo-pan)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -841,3 +841,47 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 ·
 | 256 | 844.25 / 3181.8 / 3718.4 | 863.55 / 3261.8 / 3770.8 | 0 / 0 |
 
 Each run matched 491520 stereo frames exactly, with 20544 fully muted frames and no empty queues in 1024 packets. The unit test checked both modes frame by frame, reversed a fade during a gain ramp and exercised duplicate targets and cycle boundaries. Thirteen altered traces and slice limit 129 were rejected. Immediate mode passed at limit 128. No DAW test.
+
+<a id="stereo-pan"></a>
+## Sample-timed stereo pan
+
+EN · Each of the three sources moves independently while [gain and mute fades](#mute-fades) continue. Center preserves the original stereo image. At either extreme both inputs sum to the selected side. Reserve headroom for correlated signals.
+
+JA · [音量とミュートのフェード](#mute-fades)中も3音源の定位を個別に動かせます。中央では元のステレオ信号を保ち、左右端では両チャンネルを片側に足します。左右に似た信号が入るとピークが上がるため、音量に余裕を持たせてください。
+
+ES · Las tres fuentes se desplazan de forma independiente durante los [fundidos](#mute-fades). En el centro se conserva la imagen estéreo. En los extremos se suman ambos canales en un lado. Deje margen para señales correlacionadas.
+
+中文 · [音量和静音渐变](#mute-fades)期间仍可单独控制三个音源的声像。居中时保持原来的立体声，移到两端时将左右信号相加送至一侧。左右信号相似时需留出峰值余量。
+
+Use the [three-source setup](#synchronous-mix) and run the [device-free test](clap_mix_controls_test.cpp) as in the [gain example](#mix-controls). This is a fixed development-host sequence. The published plug-in ABI and parameters are unchanged.
+
+```powershell
+foreach ($limit in 64,128,256) {
+    ./clap_host.exe --wasapi-mix-pan $limit
+    if ($LASTEXITCODE) { throw "pan test failed" }
+    python "$env:SRC/wasapi.py" "wasapi-mix-pan-$limit.csv"
+    if ($LASTEXITCODE) { throw "trace failed" }
+}
+```
+
+The [pan control](clap_pan.hpp) validates a sorted list before playback. Position p ranges from −1 to +1. For p ≥ 0 the [mixer](clap_mix.hpp) uses ((1−p)L, R+pL). For p < 0 it uses (L−pR, (1+p)R). This linear mapping preserves L+R before gain. Power can vary and opposing signals can cancel. There is no limiter.
+
+Each event starts a linear ramp on its zero-based frame and reaches the target on the last frame of its duration. Duration zero switches immediately. Equal timestamps follow list order. Retargeting uses the current position. Muted sources continue moving. Each 15360-frame period starts centered.
+
+| Source | First move | Next move | Return to center |
+|---|---|---|---|
+| A | Frame 127, left over 128 frames | 3841, right over 256 | 8192 over 256 |
+| B | Frame 512, right over 256 frames | Hold | 8192 over 256 |
+| C | Frame 479, left over 128 frames | 6976, right over 128 | 8192 over 256 |
+
+The offline comparison uses an absolute-time formula and separate unsliced renders. The [analyzer](wasapi.py) checks pan_events, left_peak and right_peak. It checks zero right output on packets wholly within frames 606–3423 and zero left within 7103–8191. Unit checks cover center, extremes, channel sum, reversal, ordering and invalid events. Eighteen altered traces and slice limit 129 were rejected. The earlier mute fade mode passed at 128.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames per packet · 3 sources up to 32 voices each · one run per limit
+
+| CLAP limit | Processing µs median / p99 / max | Wake to release µs median / p99 / max | Processing / submission over 10 ms |
+|---:|---:|---:|---:|
+| 64 | 769.95 / 2902.2 / 3633.5 | 793.00 / 2941.5 / 3674.0 | 0 / 0 |
+| 128 | 769.30 / 1813.8 / 1987.2 | 789.45 / 1839.5 / 2018.8 | 0 / 0 |
+| 256 | 707.30 / 1978.9 / 2862.2 | 728.15 / 2005.2 / 2904.8 | 0 / 0 |
+
+Each run had 256 pan events and 384 gain or mute events. All 491520 stereo frames matched exactly. Each run had 1024 packets and zero empty queues. Linear peaks were 0.194078 left and 0.271754 right. No listening or DAW test.

@@ -2,6 +2,7 @@
 // Allocate before WASAPI starts. The three sources share one sample clock.
 #pragma once
 #include "clap_mix_controls.hpp"
+#include "clap_pan.hpp"
 struct MixBus {
     const clap_plugin_t *api=nullptr;
     bool active=false,running=false;
@@ -47,17 +48,29 @@ struct MixBus {
 };
 
 static bool mix_packet(MixBus (&buses)[2],const clap_process_t &main,Queue &part,unsigned limit,
-                       MixAutomation *controls) {
+                       MixAutomation *controls,StereoPan *pan) {
     for (auto &bus:buses) {
         auto call=bus.packet(main.frames_count,main.steady_time);
         if (process_slices(bus.api,call,bus.events,part,limit,nullptr)!=CLAP_PROCESS_CONTINUE)
             return false;
     }
     if (controls) {
+        if (pan) pan->changes=0;
         controls->changes=controls->mutedFrames=0;
         for (unsigned j=0;j<main.frames_count;++j) {
             float gains[3];
             controls->tick(gains);
+            if (pan) {
+                pan->tick();
+                auto **dst=main.audio_outputs[0].data32;
+                float l=0,r=0;
+                pan->lanes[0].add(dst[0][j],dst[1][j],gains[0],l,r);
+                for (unsigned k=0;k<2;++k)
+                    pan->lanes[k+1].add(buses[k].planes[0][j],buses[k].planes[1][j],gains[k+1],l,r);
+                dst[0][j]=l;
+                dst[1][j]=r;
+                continue;
+            }
             for (unsigned c=0;c<2;++c) {
                 float &out=main.audio_outputs[0].data32[c][j];
                 out=out*gains[0]+buses[0].planes[c][j]*gains[1]+buses[1].planes[c][j]*gains[2];
@@ -77,8 +90,9 @@ static bool mix_packet(MixBus (&buses)[2],const clap_process_t &main,Queue &part
 // track merging and pedal holds. Preserve summation order for exact comparison.
 template<class Rows>
 static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id,
-                       const Rows &rows,const std::vector<float> &captured,size_t written,bool controlled,unsigned fade) {
-    std::vector<float> expected(written),immediate(fade ? written : 0);
+                       const Rows &rows,const std::vector<float> &captured,size_t written,bool controlled,unsigned fade,bool panning) {
+    const bool measureMute=fade && !panning;
+    std::vector<float> expected(written),immediate(measureMute ? written : 0);
     float hardControlMax=0,fadeControlMax=0;
     for (unsigned source=0;source<3;++source) {
         MixBus bus;
@@ -97,7 +111,7 @@ static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *h
                 const float sample=bus.planes[c][j];
                 signal=signal || sample!=0;
                 const float gain=controlled ? reference_gain(source,pos/2,fade) : 1.f/float(4u<<source);
-                if (fade) {
+                if (measureMute) {
                     const size_t frame=pos/2;
                     const float hard=reference_gain(source,frame);
                     immediate[pos]+=sample*hard;
@@ -113,7 +127,13 @@ static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *h
                         }
                     }
                 }
-                expected[pos++]+=sample*gain;
+                float routed=sample;
+                if (panning) {
+                    const float p=reference_pan(source,pos/2);
+                    const float toward=c ? p : -p;
+                    routed=sample*(1+std::min(toward,0.f))+bus.planes[1-c][j]*std::max(toward,0.f);
+                }
+                expected[pos++]+=routed*gain;
             }
         }
         if (!signal || pos!=written) return false;
@@ -122,7 +142,7 @@ static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *h
         std::cerr<<"mix mismatch frame "<<i/2<<" channel "<<i%2<<"\n";
         return false;
     }
-    if (fade) {
+    if (measureMute) {
         // Compare both channels of the same source renders over each transition.
         float hardMax=0,fadeMax=0;
         unsigned windows=0;

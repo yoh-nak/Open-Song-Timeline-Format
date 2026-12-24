@@ -27,6 +27,10 @@ def analyze(rows):
     mixing = any(key in rows[0] for key in mix_fields)
     controlled = "mix_controls" in rows[0] or "all_muted_frames" in rows[0]
     faded = "mute_fade_frames" in rows[0]
+    pan_fields = ("pan_events", "left_peak", "right_peak")
+    panning = any(key in rows[0] for key in pan_fields)
+    if panning and not faded:
+        raise ValueError("pan trace requires the mute envelope")
     if faded and not controlled:
         raise ValueError("mute fades require mix controls")
     if controlled and not mixing:
@@ -152,15 +156,29 @@ def analyze(rows):
                 end = mix_frame + frames
                 if not 0 < frames <= 8192:
                     raise ValueError("invalid mix length")
-                changes = muted = 0
+                pan_count = changes = muted = 0
                 for cycle in range(mix_frame // 15360, (end - 1) // 15360 + 1):
                     base = cycle * 15360
+                    if panning:
+                        pan_count += sum(mix_frame <= base + t < end for t in
+                                         (127, 479, 512, 3841, 6976, 8192, 8192, 8192))
                     changes += sum(mix_frame <= base + t < end for t in offsets)
                     muted += max(0, min(end, base + 3424) - max(mix_frame, base + silent_start))
                 if (row.get("mix_controls") != str(changes)
                         or row.get("all_muted_frames") != str(muted)
                         or (muted == frames and float(row["peak"]) != 0)):
                     raise ValueError(f"invalid mix automation in block {i}")
+                if panning:
+                    if (row.get("pan_events") != str(pan_count)
+                            or any(row.get(k) in (None, "") for k in pan_fields)):
+                        raise ValueError(f"invalid pan trace in block {i}")
+                    left, right = float(row["left_peak"]), float(row["right_peak"])
+                    phase = mix_frame % 15360
+                    if (not all(math.isfinite(v) and v >= 0 for v in (left, right))
+                            or max(left, right) != float(row["peak"])
+                            or (606 <= phase and phase + frames <= 3424 and right != 0)
+                            or (7103 <= phase and phase + frames <= 8192 and left != 0)):
+                        raise ValueError(f"invalid stereo peaks in block {i}")
             mix_frame += frames
         interval, process, submit, peak = (float(row[k]) for k in
                                          ("interval_us", "process_us", "submit_us", "peak"))
@@ -233,6 +251,9 @@ def analyze(rows):
             if controlled:
                 print("mix controls", sum(int(x["mix_controls"]) for x in rows),
                       "all muted frames", sum(int(x["all_muted_frames"]) for x in rows))
+            if panning:
+                print("pan events", sum(int(x["pan_events"]) for x in rows),
+                      "left/right peaks", *(max(float(x[k]) for x in rows) for k in pan_fields[1:]))
             print("3 synchronized sources, peak", max(float(row["peak"]) for row in rows))
             print("thread_cpu_us", rows[-1]["mix_cpu_us"], "wait_us median/p99/max",
                   summarize(rows, "mix_wait_us"))

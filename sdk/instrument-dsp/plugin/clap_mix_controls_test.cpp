@@ -4,10 +4,46 @@
 #include <iostream>
 #include <limits>
 #include "clap_mix_controls.hpp"
+#include "clap_pan.hpp"
 
 #define REQUIRE(expr) do { if (!(expr)) { std::cerr<<"failed at "<<__LINE__<<"\n"; return 1; } } while (0)
 
 int main() {
+    StereoPan pan;
+    REQUIRE(pan.prepare(panEvents,8,15360));
+    for (unsigned i=0;i<491520;++i) {
+        pan.tick();
+        for (unsigned k=0;k<3;++k) {
+            const auto &lane=pan.lanes[k];
+            const float position=reference_pan(k,i);
+            REQUIRE(lane.position==position);
+            float l=0,r=0;
+            lane.add(.75f,.25f,1,l,r);
+            REQUIRE(l+r==1);
+            if (position==0) REQUIRE(l==.75f && r==.25f);
+            if (position==-1) REQUIRE(l==1 && r==0);
+            if (position==1) REQUIRE(l==0 && r==1);
+        }
+    }
+    REQUIRE(pan.changes==256);
+    const PanEvent reversePan[]={{0,1,-1,4},{2,1,1,2},{4,1,-1,0},{4,1,0,0}};
+    REQUIRE(pan.prepare(reversePan,4,5));
+    for (float expected:{-.25f,-.5f,.25f,1.f,0.f}) {
+        pan.tick();
+        REQUIRE(pan.lanes[1].position==expected);
+    }
+    const PanEvent badPan[]={{0,3,0,0},{5,0,0,0},{0,0,-1.1f,0},{0,0,1.1f,0},
+                             {0,0,std::numeric_limits<float>::quiet_NaN(),0}};
+    for (const auto &e:badPan) REQUIRE(!pan.prepare(&e,1,5));
+    const PanEvent unordered[]={{1,0,0,0},{0,0,1,0}};
+    REQUIRE(!pan.prepare(unordered,2,5));
+    REQUIRE(!pan.prepare(nullptr,1,5));
+    REQUIRE(!pan.prepare(reversePan,0,5));
+    REQUIRE(!pan.prepare(reversePan,4,0));
+    pan.tick();
+    REQUIRE(pan.lanes[1].position==-.25f);
+    std::cout<<"491520 pan frames, stereo sum, edges, reversal and invalid events OK\n";
+
     MixAutomation mixer;
     float gain[3]{};
     REQUIRE(mixer.prepare(mixControls,12,15360));
