@@ -36,6 +36,24 @@ def _add_stereo(mixed, part, gain):
         dst += 2
 
 
+@dataclass(frozen=True)
+class Comparison:
+    source: MixPreview
+    solo: MixPreview
+
+
+def compare_solo(timeline, clip_id, role, start, frames, *, pre_fader=False):
+    """Pair the original clip with its solo window on the same stereo clock."""
+    solo = preview_solo(timeline, clip_id, role, start, frames, pre_fader=pre_fader)
+    part = timeline._source_block(clip_id, start, frames)
+    mixed = [0.0] * (2*frames)
+    if part is not None:
+        _add_stereo(mixed, part, 1.0)
+    # PCM16 divided by 32768 is exactly representable in float32.
+    source = MixPreview(start, frames, timeline.rate, tuple(mixed), max(map(abs, mixed)))
+    return Comparison(source, solo)
+
+
 def preview_solo(timeline, clip_id, role, start, frames, *, pre_fader=False):
     """Read one role on the absolute timeline, with silence outside the placement."""
     check_range(start, frames)

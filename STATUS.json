@@ -2638,7 +2638,8 @@
     "mixCollection": "separation-host/20, examples/sdk/separation-host/mix_queue.py and check_queue_status.py. Windows x64 Python 3.12.14 installed rc.4, synthetic mono HPSS 48 kHz. Listed terminal jobs in submission order without publishing, preserved pending work and a concurrent file on discard. Selected WAV matched 70037 frames. Decisions are per ticket.",
     "mixPreview": "separation-host/21, examples/sdk/separation-host/mix_queue.py, remix.py and check_preview.py. Windows x64 Python 3.12.14 installed rc.4, synthetic mono HPSS and guided stereo at 48 kHz. Two bounded stereo float32 preview windows matched 70140 saved frames. Verified absolute positions, peak above unity, rejection of stale and resized files, and discard. No device playback.",
     "soloPreview": "separation-host/22, examples/sdk/separation-host/remix.py, mix_queue.py, track_set.py and check_solo.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz mono HPSS and guided stereo. Four isolated roles matched 70140 frames each. Post-gain residual matched a single-role WAV. Mute bypass, alignment and undo verified. Offline PCM only.",
-    "next": "Evaluate comparison between individual roles and original input at the same timeline position. No real-time, external control or DAW integration verified."
+    "sourceComparison": "separation-host/23, examples/sdk/separation-host/remix.py, mix_queue.py, track_set.py and check_compare.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz mono HPSS and stereo pitch-comb. Original and solo matched independent references for 70140 frames per role after move and reopen. Verified mute isolation, retry after source failure and stale job rejection.",
+    "next": "Evaluate reconstruction error per channel in aligned source and unedited separation windows. No real-time, external control or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",

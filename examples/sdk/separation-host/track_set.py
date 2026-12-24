@@ -7,8 +7,9 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import wave
 
-from track_import import require, unique
+from track_import import require, samples, unique
 from track_session import checksum, open_session, save_session
 from wav_host import uninterrupted
 
@@ -175,6 +176,20 @@ class TrackSet:
             return
         self._pairs[clip_id] = replace(item, start=start), pair
         self._revision += 1
+
+    def _source_block(self, clip_id, start, frames):
+        """Read the verified PCM16 snapshot, indexed relative to the current placement."""
+        item, pair = self._pairs[clip_id]
+        lo = max(start, item.start)
+        hi = min(start + frames, item.start + item.frames)
+        if lo >= hi:
+            return None
+        source = pair.snapshot.source
+        source.seek(0)
+        with wave.open(source, "rb") as reader:
+            reader.setpos(lo - item.start)
+            pcm = [x / 32768 for x in samples(reader, hi - lo)]
+        return Block(clip_id, "source", lo - start, item.channels, pcm)
 
     def read(self, start, frames, *, only=None):
         """Read all intersections, or just one (clip ID, role), without padding."""
