@@ -885,7 +885,63 @@ static int pairs_test(unsigned hz) {
     return 0;
 }
 
+static int trim_events_test(unsigned hz) {
+    peak_insert *s=NULL,*ref=NULL;
+    CHECK(!peak_create(hz,8,0,0,0,4096,1,&s));
+    CHECK(!peak_create(hz,8,0,0,0,4096,1,&ref));
+    const peak_trim_event ev[]={{1,{3,0},4},{3,{0,2.5f},4},{7,{4,0},0}};
+    const peak_trim_pair expected[]={{1,1},{1.5f,.75f},{2,.5f},{1.5f,1},
+                                     {1,1.5f},{.5f,2},{0,2.5f},{4,0}};
+    const peak_limit_event cap={5,.25f,0};
+    float x[16],y[16],l[8],r[8];
+    for (unsigned i=0;i<8;++i) {
+        x[2*i]=y[2*i]=l[i]=.25f;
+        x[2*i+1]=y[2*i+1]=r[i]=-.25f;
+    }
+    CHECK(!peak_process_pairs_lr(ref,y,8,16,expected,8,&cap,1));
+    CHECK(!peak_process_trim_events_lr(s,x,8,16,ev,3,&cap,1));
+    CHECK(!memcmp(x,y,sizeof x));
+    CHECK(!peak_reset(s,1) && !peak_clear_output_limit(s));
+    CHECK(!peak_process_trim_events(s,l,r,3,ev,1,NULL,0));
+    CHECK(!peak_process_trim_events(s,NULL,NULL,0,NULL,0,NULL,0));
+    CHECK(peak_process_trim_events(s,l+3,r+3,2,NULL,1,NULL,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    peak_trim_event bad[]={{0,{2,1},1},{0,{1,1},0}};
+    CHECK(peak_process_trim_events(s,l+3,r+3,2,bad,2,NULL,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    bad[1].offset=2;
+    CHECK(peak_process_trim_events(s,l+3,r+3,2,bad,2,NULL,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    bad[1].offset=1;
+    bad[1].target.right=NAN;
+    CHECK(peak_process_trim_events(s,l+3,r+3,2,bad,2,NULL,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    r[4]=INFINITY;
+    CHECK(peak_process_trim_events(s,l+3,r+3,2,bad,1,NULL,0)==PORTABLE_DSP_C_NUMERIC_ERROR);
+    CHECK(l[3]==.25f && r[3]==-.25f);
+    r[4]=-.25f;
+    peak_trim_event change=ev[1];
+    change.offset=0;
+    CHECK(!peak_process_trim_events(s,l+3,r+3,1,&change,1,NULL,0));
+    CHECK(!peak_discard_history(s,0));
+    change=ev[2];
+    change.offset=3;
+    const peak_limit_event local={1,.25f,0};
+    CHECK(!peak_process_trim_events(s,l+4,r+4,4,&change,1,&local,1));
+    for (unsigned i=0;i<8;++i) CHECK(l[i]==y[2*i] && r[i]==y[2*i+1]);
+    CHECK(!peak_reset(s,2) && !peak_clear_output_limit(s));
+    float next[]={.125f,-.125f};
+    CHECK(!peak_process_trim_events_lr(s,next,1,2,NULL,0,NULL,0));
+    CHECK(next[0]==.25f && next[1]==-.25f);
+    const peak_trim_pair seed={0,4};
+    CHECK(!peak_process_pairs_lr(s,next,1,2,&seed,1,NULL,0));
+    const peak_trim_event mid={0,{2,2},2};
+    next[0]=next[1]=.125f;
+    CHECK(!peak_process_trim_events_lr(s,next,1,2,&mid,1,NULL,0));
+    CHECK(next[0]==.125f && next[1]==.375f);
+    peak_destroy(s);
+    peak_destroy(ref);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!trim_events_test(hz));
     CHECK(!pairs_test(hz));
     CHECK(!replay_test(hz));
     CHECK(!trim_history_test(hz));

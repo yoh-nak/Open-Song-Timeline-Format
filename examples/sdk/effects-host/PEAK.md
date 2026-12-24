@@ -5,7 +5,7 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
-[左右独立の入力ゲイン](#pairs)
+[左右独立の入力ゲイン](#pairs) · [左右ゲインの変化点](#trim-events)
 
 先読み区間で入力音量が変化した場合は[トリム履歴](#trim-history)を渡せます。ホストが補間後の線形ゲインを1フレームにつき1個、古い順に用意します。処理音だけに適用し、原音と再開後の操作は維持します。区間より前のリリース状態は復元しません。 [リリースの再現](#replay)
 
@@ -46,7 +46,7 @@
 <a id="en"></a>
 ## Stereo output protection
 
-[Independent input gains](#pairs)
+[Independent input gains](#pairs) · [Stereo gain events](#trim-events)
 
 If input gain varied during the lookahead interval, supply [trim history](#trim-history). Provide one effective linear gain per stereo frame after interpolation, oldest first. Only the wet path uses it. Dry audio and live controls are preserved. Earlier release state is excluded. [Release replay](#replay)
 
@@ -87,7 +87,7 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
-[Ganancias de entrada independientes](#pairs)
+[Ganancias de entrada independientes](#pairs) · [Eventos de ganancia estéreo](#trim-events)
 
 Si cambió la ganancia de entrada, proporcione el [historial de ganancia](#trim-history) en orden cronológico, un valor lineal interpolado por cuadro estéreo. Solo afecta a la señal procesada. Se conservan la señal directa y los controles actuales. Se excluye la relajación anterior al intervalo. [Reconstruir la relajación](#replay)
 
@@ -128,7 +128,7 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 <a id="zh"></a>
 ## 立体声输出峰值限制
 
-[左右独立输入增益](#pairs)
+[左右独立输入增益](#pairs) · [立体声增益事件](#trim-events)
 
 前瞻区间内的输入增益发生变化时，可传入[增益历史](#trim-history)。按时间顺序为每个立体声帧提供一个插值后的线性增益。仅作用于处理声，保留原声和当前控制状态。不恢复该区间之前的释放状态。 [重建释放状态](#replay)
 
@@ -1232,4 +1232,81 @@ of 480 frames. No measured overruns. No DAW or native 64-frame device test.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-pairs > pairs.csv
 python check_dense.py --peak-release-64-min pairs.csv
+```
+
+<a id="trim-events"></a>
+### Stereo gain events · 左右ゲインの変化点
+
+左右の録音レベルを滑らかに補正するときは、入力ブロック内の開始位置、左右の目標値、変化にかけるフレーム数を渡します。次のブロックに変化点がなくても同じ関数を呼び、補間を続けます。途中で目標が変わると直前の値から再開します。シーク用の履歴と変化点はホストが保持します。
+
+To correct a stereo imbalance gradually, supply the input offset, target pair
+and duration in frames. Continue calling the same function with an empty list
+between events. Retargeting starts from the last applied pair. The host keeps
+events and seek history.
+
+Para corregir el equilibrio estéreo, indique la posición de entrada, las dos
+ganancias de destino y la duración en cuadros. Entre eventos llame a la misma
+función con la lista vacía. Cada cambio parte del último par aplicado.
+El anfitrión conserva los eventos y el historial para los saltos.
+
+要平滑校正左右声道，请提供输入帧偏移、左右目标增益和持续帧数。没有新事件时仍调用同一函数并传入空列表。更改目标时从上一帧的实际增益开始。事件与跳转历史由宿主保存。
+
+[C99 header](peak_insert.h) · [Runnable C test](embed/peak.c) · [Windows host](ping_wasapi.cpp)
+
+```c
+typedef struct peak_trim_event {
+    size_t offset;
+    peak_trim_pair target;
+    uint32_t frames;
+} peak_trim_event;
+int32_t peak_process_trim_events(peak_insert *s, float *left, float *right, size_t n,
+                                 const peak_trim_event *changes, size_t length,
+                                 const peak_limit_event *events, size_t count);
+int32_t peak_process_trim_events_lr(peak_insert *s, float *lr, size_t n, size_t samples,
+                                    const peak_trim_event *changes, size_t length,
+                                    const peak_limit_event *events, size_t count);
+```
+
+On the processing owner, pass length changes with strictly increasing input
+offsets below n. Gains are absolute linear values in [0,4]. Zero frames sets
+the pair immediately. Positive durations include the event frame and reach
+the target on the last frame. The separate count cap events use output
+offsets. Both arrays are borrowed, read-only and separate from writable audio.
+Pass NULL and zero for either empty list. Use disjoint Float32 planes or
+LRLR with samples == 2*n. The prepared block maximum still applies.
+
+Creation and reset seed both channels with the shared trim. A successful
+nonempty shared or [per-frame](#pairs) process replaces the stereo ramp with
+its last effective input pair. The shared ramp advances independently.
+Replay, discard, drain and empty blocks leave stereo automation in place.
+PKL1 does not store it. For a discontinuity, supply the intended control
+state separately from [audio history](#replay). Existing SDK ABI unchanged.
+
+Success returns PORTABLE_DSP_C_OK. Invalid shapes, targets or offsets return
+PORTABLE_DSP_C_INVALID_ARGUMENT. Nonfinite or overflowing audio returns
+PORTABLE_DSP_C_NUMERIC_ERROR. Validation failure preserves audio and cursors.
+
+| [Test](embed/peak.c) · 44.1/48 kHz | Frame / フレーム | L | R |
+|---|---:|---:|---:|
+| Initial / 初期 | 0 | 1 | 1 |
+| Toward (3,0) in 4 / 4フレームで変更 | 1 | 1.5 | 0.75 |
+| Last before retarget / 再指定直前 | 2 | 2 | 0.5 |
+| Toward (0,2.5) in 4 / 目標変更 | 3 | 1.5 | 1 |
+| Target / 到達 | 6 | 0 | 2.5 |
+
+Eight frames in one call and in 3 + 1 + 4 calls matched explicit per-frame
+gains including a simultaneous output cap schedule and an immediate change
+on frame 7.
+
+[Muted WASAPI trace](peak-trim-events.csv) · Windows x64, 48 kHz, 30 s.
+The host sent a 64-frame ramp every 256 input frames (5625 events) without
+a full-length input gain array. Replay still uses 96 historical pairs.
+All 1440000 stereo frames matched. Maximum time was 267.4 µs across 24000
+calls of 32/64 frames, 81.7 µs for the 175 calls containing replay, and
+324.4 µs across 3000 packets of 480 frames. No overruns. The CSV events
+column counts compressor changes. No DAW or native 64-frame device test.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-trim-events > trim-events.csv
+python check_dense.py --peak-release-64-min trim-events.csv
 ```
