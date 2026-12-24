@@ -1,6 +1,6 @@
 # Pitch continuity / 音高の連続性 / Continuidad de la altura / 音高连续性
 
-[Audio analysis](README.md) · [Period thresholds](period-limits.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Note boundaries / 音符境界 / Límites de nota / 音符边界](period-harmonics.md) · [Period thresholds](period-limits.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 New decisions only        prior (229)               separate (247)
