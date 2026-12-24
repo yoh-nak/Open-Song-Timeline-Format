@@ -80,6 +80,41 @@ def audit(source, handoff, trusted, node="node", native=None):
                     checks=checks, spans=spans)
 
 
+def _pair(left, right):
+    # Only consume freshly audited reports. A curve and its WAV are expected to differ.
+    a, b = left["receipt"], right["receipt"]
+    _require(all(a[k] == b[k] for k in ("source", "analysisSha256", "spans", "startFrame",
+             "endFrameExclusive", "sampleRateHz", "outputFrames", "latencyFrames", "tailFrames"))
+             and left["checks"] == right["checks"], "different-analysis-or-timing")
+    rows = []
+    for x, y in zip(left["spans"], right["spans"], strict=True):
+        row = dict(startFrame=x["startFrame"], endFrameExclusive=x["endFrameExclusive"])
+        if not x["windows"] or not y["windows"]:
+            rows.append(dict(row, status="excluded", reasons=[x["status"], y["status"]]))
+            continue
+        _require(x["offsetCents"] == -y["offsetCents"] != 0, "expected-opposite-shifts")
+        up, down = (x, y) if x["offsetCents"] > 0 else (y, x)
+        windows = []
+        for u, d in zip(up["windows"], down["windows"], strict=True):
+            _require(u["original"] == d["original"], "different-source-window")
+            windows.append(dict(startFrame=u["original"]["startFrame"],
+                                upErrorCents=u["errorCents"], downErrorCents=d["errorCents"]))
+        valid = sum(w["upErrorCents"] is not None and w["downErrorCents"] is not None
+                    for w in windows)
+        row.update(windows=windows, pairedWindows=valid, magnitudeCents=up["offsetCents"])
+        if valid != len(windows):
+            rows.append(dict(row, status="unreliable"))
+            continue
+        for key, span in (("up", up), ("down", down)):
+            row[key] = {k: span[k] for k in ("maxAbsErrorCents", "maxStepErrorCents")}
+        gap = max(abs(abs(w["upErrorCents"])-abs(w["downErrorCents"])) for w in windows)
+        rows.append(dict(row, status="measured", maxMagnitudeGapCents=gap))
+    return dict(format="pitch-motion-pair/1", handoffSha256=[left["handoffSha256"],
+                right["handoffSha256"]], source=a["source"], analysisSha256=a["analysisSha256"],
+                checks=left["checks"], latencyFrames=a["latencyFrames"], tailFrames=a["tailFrames"],
+                spans=rows)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -87,7 +122,14 @@ if __name__ == "__main__":
     parser.add_argument("trusted", help="handoffSha256 retained at preview")
     parser.add_argument("--node", default="node")
     parser.add_argument("--native", type=Path)
+    parser.add_argument("--opposite", nargs=2, metavar=("HANDOFF", "SHA256"),
+                        help="compare opposite shifts on the same source windows")
     try:
-        print(json.dumps(audit(**vars(parser.parse_args())), allow_nan=False, indent=2))
+        args = parser.parse_args()
+        report = audit(args.source, args.handoff, args.trusted, args.node, args.native)
+        if args.opposite:
+            other, digest = args.opposite
+            report = _pair(report, audit(args.source, Path(other), digest, args.node, args.native))
+        print(json.dumps(report, allow_nan=False, indent=2))
     except (ValueError, TypeError, KeyError, OSError, RecursionError, subprocess.TimeoutExpired) as exc:
         parser.exit(2, f"pitch motion: {exc}\n")
