@@ -1,6 +1,6 @@
 # Instrument DSP 0.28.0-rc.7 · C11 synth preview
 
-[CC66](#cc66) · [Windows x64 CLAP](CLAP.md) · [Module](instrument.cpp) · [Saving host](clap_host.cpp) · [Recall reader](recall.py) · [State format](CLAP.md#state)
+[Shared tracks](#tracks) · [CC66](#cc66) · [Windows x64 CLAP](CLAP.md) · [Module](instrument.cpp) · [Saving host](clap_host.cpp) · [Recall reader](recall.py) · [State format](CLAP.md#state)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted
 
@@ -164,3 +164,36 @@ int result = ostf_synth_process(s,left,right,128,pedal,4);
 Equal offsets follow input order. Repeated high CC66 values do not capture new voices. CC123 releases keys subject to both pedals. CC120 silences voices immediately. A stolen voice loses its latch. The 8-byte event and the 132-byte CLAP setup revision 1 are unchanged. CC66 is transient MIDI and adds no automation parameter. Existing release curves and latency diagrams still apply.
 
 Build both modules in one empty directory with build.cmd and clap-build.cmd as above, then run `python PATH_TO_PLUGIN/pedals.py` without -O. [Test cases](pedals.py) compare the output against explicit key releases at the same frame with zero tolerance. Windows 11 x64, MSVC 2022 /O2, Python 3.12. Four engines, C11 at 32/44.1/48/96 kHz with 128-frame partitions and CLAP at 48 kHz with 127-frame partitions. The separate 1024-packet MMCSS Audio smoke test uses the standard workload without CC66. No DAW or GM/GM2 claim.
+
+<a id="tracks"></a>
+## Shared tracks · develop · rc.7
+
+[Host merge](track_merge.h) · [C11 example](tracks.c) · [CLAP comparison](tracks.py)
+
+**日本語**　1つの音源を複数トラックで共有します。各トラックに0〜15の異なる送信先を割り当て、ブロックごとに時刻順で統合して1回処理します。元のMIDIチャンネルは送信先に置き換えます。演奏中は割り当てを固定してください。同じ鍵を弾く2トラックのうち片方だけを停止するには、そのトラックにCC64、CC66、CC123を順に値0で送ります。余韻は残ります。即時消音にはCC120を使います。32音の発音枠は全トラックで共有します。
+
+**English** Assign each track a unique destination from 0 to 15 on one synth. The example replaces the source channel, merges by frame and renders once per block. Keep routes stable throughout playback. To stop one track while another holds the same key, send CC64, CC66 and CC123 with value zero to the first track in that order. Release tails continue. CC120 silences immediately. All tracks share the 32-voice pool.
+
+**Español** Asigne a cada pista un destino distinto de 0 a 15 en un sintetizador. El ejemplo sustituye el canal original, ordena los eventos por fotograma y procesa una vez por bloque. Mantenga las rutas durante la reproducción. Para detener una pista sin afectar la misma tecla en otra, envíe CC64, CC66 y CC123 con valor cero en ese orden. La cola continúa. CC120 silencia de inmediato. Las pistas comparten 32 voces.
+
+**简体中文**　多条轨道共享一个音源。为各轨指定不同的目标通道 0–15，替换源通道，按帧合并，每块处理一次。播放时保持路由不变。两轨按下相同琴键时，可向其中一轨依次发送值为零的 CC64、CC66 和 CC123，使该轨进入释音。CC120 立即静音。全部轨道共享 32 个声部。
+
+```c
+track_input routes[] = {{15, a, a_count}, {2, b, b_count}};
+track_block block;
+int status = merge_tracks(&block, frames, routes, 2);
+if (status == SYN_OK)
+    status = ostf_synth_process(s, left, right, frames, block.events, block.count);
+```
+
+The static host helper uses caller storage and no heap allocation. Each input is a sorted single-part stream. Equal frame offsets follow array order, then original order. No event is deduplicated. Empty blocks advance the synth. The merge accepts 1–4096 frames and up to 256 events in total. A duplicate or invalid destination returns SYN_ARGUMENT, excess events SYN_FULL, invalid ordering, offsets or message structure SYN_MIDI. On failure discard the block, silence the outputs and reset or resynchronize before resuming so a lost note-off cannot leave a voice active. The DSP still validates controller support and patch selection. Gain, pedals and program are channel state. Voice stealing and the stereo mix are shared. No same-channel track isolation, GM/GM2 bank or separate audio buses.
+
+In an empty MSVC x64 build directory with the public rc.7 DLL, import library and CLAP module, set SRC to the develop plugin source directory. The example writes tracks.events and tracks.f32. Run Python without -O.
+
+```cmd
+cl /nologo /O2 /W4 /WX /std:c11 "%SRC%\tracks.c" ostf_synth.lib /Fe:tracks.exe
+tracks.exe
+python "%SRC%\tracks.py"
+```
+
+Windows 11 x64, MSVC 2022 17.14.45, Python 3.12, 48 kHz offline. Two hard-panned tracks, saw and FM, 16 events, 8192 stereo frames matched byte for byte across C11 (4096) and CLAP (127). The right track matched its solo render. C11 also matched a manually ordered 512-frame block with 16 tracks, 32 voices and 256 events. No DAW or timing test. The develop example adds no exported symbol and is absent from the published rc.7 ZIP.
