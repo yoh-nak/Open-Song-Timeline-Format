@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+別スレッドから設定を送るには [OSTF::peak_queue](#queue) をリンクします。送信側1つ、音声側1つで最大64件を送信順に保持します。満杯なら送信側が後で再試行します。受付と適用は別で、音声側が1回に1件、IDと適用結果を取得します。
+
 再生中は [peak_apply_settings](#live-recall) で互換性のあるPKL1を適用できます。レート、本体の上限、リリース、先読み、バイパス機能の有無が一致する場合に限り、履歴を保ってトリム、バイパス、最終出力上限を変更します。最終上限の補間には変更前後とも上限が有効である必要があります。
 
 リミッター設定を[PKL1形式](#settings)で保存できます。補間中は目標値を記録します。停止中に同じサンプルレートで別のインスタンスを作り、成功後に切り替えてください。先読み音声・補間位置・メーター履歴は復元しません。
@@ -31,6 +33,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+Link [OSTF::peak_queue](#queue) to submit settings from another thread. One producer and one audio consumer share a 64-entry FIFO. Retry a full queue later on the producer. Acceptance and application are separate. The audio owner receives one ID and result per call.
 
 Use [peak_apply_settings](#live-recall) between blocks to recall trim, bypass and final cap with history intact. Rate, prepared ceiling, release, lookahead and bypass capability must match. Cap ramps require the cap to be enabled before and after recall.
 
@@ -59,6 +63,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Enlace [OSTF::peak_queue](#queue) para enviar ajustes desde otro hilo. Un productor y un consumidor de audio comparten una cola de 64 entradas en orden de llegada. Si está llena, el productor puede reintentar después. El hilo de audio obtiene el identificador y el resultado de una aplicación por llamada.
+
 Use [peak_apply_settings](#live-recall) entre bloques para recuperar ganancia de entrada, bypass y límite final sin perder el historial. Deben coincidir frecuencia, umbral inicial, relajación, anticipación y capacidad de bypass. Para interpolar el límite debe estar activo antes y después.
 
 Guarde los ajustes en [PKL1](#settings). Las rampas guardan sus objetivos. Con el audio detenido, cree otra instancia a la misma frecuencia y cambie solo si tiene éxito. Se excluyen el audio pendiente, la posición de las rampas y el historial del medidor.
@@ -85,6 +91,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+链接 [OSTF::peak_queue](#queue) 可从另一线程发送设置。单个发送线程和单个音频线程共享容量为 64 的先进先出队列。队满时由发送端稍后重试。入队与应用分开，音频端每次处理一条并获取编号和结果。
 
 播放时可在块间使用 [peak_apply_settings](#live-recall) 恢复输入增益、旁通和最终上限，保留处理历史。采样率、初始上限、释放时间、前瞻和旁通能力必须一致。上限插值要求切换前后均已启用上限。
 
@@ -619,4 +627,62 @@ observed. No DAW test or deadline guarantee.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-recall > recall.csv
 python check_dense.py --peak-tail recall.csv
+```
+
+<a id="queue"></a>
+### Cross-thread PKL1 recall · [Header](peak_queue.h) · [C consumer](embed/peak.c)
+
+Link the optional C11 target `OSTF::peak_queue` to send preset changes from
+one controller to one audio owner. It brings in the C99 insert. Direct
+[recall](#live-recall) remains available without this target.
+
+```c
+#include <peak_queue.h>
+int32_t peak_queue_create(peak_queue **out);
+void peak_queue_reset(peak_queue *q);
+void peak_queue_destroy(peak_queue *q);
+int32_t peak_queue_submit(peak_queue *q, const uint8_t *data, size_t bytes,
+                          uint32_t cap_frames, uint64_t id);
+int32_t peak_queue_apply_next(peak_queue *q, peak_insert *s, uint64_t *id);
+```
+
+Create off audio. Creation returns PORTABLE_DSP_C_OK or an argument,
+allocation or internal error if the atomic indices cannot operate lock-free.
+Reset discards all pending requests. Reset and destroy only after both
+owners stop. The host decides whether to discard pending changes on seek.
+
+Submit a 48-byte PKL1 copy with a nonzero caller ID and the desired cap
+duration. The producer can reuse its buffer immediately after return.
+Wrong size, null arguments and ID zero return PORTABLE_DSP_C_INVALID_ARGUMENT.
+A full queue returns PORTABLE_DSP_C_RESOURCE_LIMIT without overwriting or
+accepting the request. Retry later on the controller. Never spin on audio.
+
+Call apply_next once at the chosen block boundary. No timestamps are stored.
+A successful submission only confirms the copy. The processing owner checks
+the record and its compatibility at consumption time. Forward the ID and
+result separately if the controller needs confirmation.
+
+| [C test](embed/peak.c) | Returned ID | Result |
+|---|---|---|
+| Empty | 0 | OK, state unchanged |
+| Corrupt record | 65 | INVALID_ARGUMENT, consumed, audio state unchanged |
+| Next valid record | UINT64_MAX | OK, new cap 0.25 |
+
+Invalid apply pointers leave the queue and destination untouched. Each call
+consumes at most one entry and performs no allocation or producer wait.
+The [stress test](display_stress.cpp) compared IDs and reserialized bytes
+across one million transfers using 127 records. Offline C tests at 44.1/48 kHz
+also cover full, empty, reset, source reuse and rejection.
+
+[Windows x64 muted WASAPI](peak-queue.csv), 48 kHz with 48 frames of lookahead.
+The [host](ping_wasapi.cpp) prefilled 64 entries and a separate producer sent
+5561 more. The audio owner applied 5625 IDs in order every 256 frames.
+All 1440000 stereo frames matched the independent reference. Across 3000
+packets in 30 s, maximum DSP time was 461.3 µs and minimum queue margin
+was 19534.6 µs. No overruns, empty audio queues or late releases observed.
+This scheduled test does not measure interactive UI latency or DAW timing.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-queue > queue.csv
+python check_dense.py --peak-tail queue.csv
 ```
