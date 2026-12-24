@@ -1212,6 +1212,58 @@ Reutilizar una tarea recogida produce KeyError. Cada decisión se aplica por sep
 释放一个名额且不触碰目标文件。保留其他结束状态及清理警告。尚未完成的任务返回 pending 并继续。
 重复回收会触发 KeyError。保存时重新检查是否失效，逐项执行决定。
 
+<a id="preview"></a>
+## separation-host/21 · Preview a mix / 保存前の試聴用データ / Vista previa / 混音预览
+
+[mix_queue.py](mix_queue.py) · [check_preview.py](check_preview.py) · [Review exports](#collect)
+
+`MixQueue.preview(job, offset, frames) -> MixPreview` · `start: int` · `frames: int` ·
+`rate: int` · `pcm: tuple[float, ...]` · `peak: float`
+
+```python
+def preview_head(queue, job):
+    view = queue.status(job)
+    if view.phase == "ready" and not view.stale:
+        return queue.preview(job, 0, min(65536, view.total_frames))
+```
+
+```text
+48 kHz    [0, 65536) + [65536, 70140) → 70140 stereo frames
+ready → preview → preview → finish_result  → published
+                          → discard_result → discarded
+```
+
+`python check_preview.py LIBRARY`
+
+**English** — On the editor thread, copy 1–65,536 frames within the export window.
+offset is relative to that window. start is the absolute timeline frame. pcm holds
+interleaved left and right float32 values. peak is the absolute maximum for this block.
+Values can exceed ±1. Adjust playback gain in the host. Never perform this file read in
+an audio callback. Preview leaves the ticket intact. Invalid ranges, non-ready or stale
+jobs and invalid staged data raise ValueError. File access can raise OSError. Consumed
+tickets raise KeyError. Staged file identity, size and timestamps are checked before
+publication. These checks do not authenticate content.
+
+**日本語** — 編集スレッドから出力区間内の1～65,536フレームを取得します。offset は出力先頭からの
+相対位置、start はタイムライン上の絶対フレーム、rate はHzです。pcm は左右交互のfloat32値、
+peak は取得区間の絶対最大値です。±1を超える場合があるので、ホストで再生音量を調整してください。
+ファイルを読み込むため、オーディオコールバックからは呼びません。試聴用データを取得しても
+保存・破棄の選択は残ります。範囲外、確定待ち以外、失効、データ異常は ValueError、読み取り失敗は
+OSError、回収済みは KeyError です。保存直前にも一時ファイルの識別情報・サイズ・時刻を照合します。
+内容の真正性を保証する仕組みはありません。
+
+**Español** — Copie de 1 a 65 536 fotogramas en el hilo del editor. offset es relativo
+a la exportación y start es absoluto. pcm alterna izquierda y derecha en float32.
+El pico absoluto puede superar 1. Ajuste el volumen en el anfitrión. Evite leer en el
+callback de audio. Puede guardar o descartar después. Un rango, estado o dato inválido
+produce ValueError, la lectura puede dar OSError y una tarea recogida da KeyError.
+La verificación de metadatos antes de publicar no autentica el contenido.
+
+**简体中文** — 在编辑线程读取导出区间内的 1 至 65,536 帧。offset 相对导出起点，start 为时间线绝对帧。
+pcm 是左右交错的 float32 值。区间绝对峰值可能超过 1，请在宿主中调整播放增益。不要在音频回调中读文件。
+预览后可保存或丢弃。范围、状态或数据无效时抛出 ValueError，读取失败可能抛出 OSError，已回收任务
+抛出 KeyError。发布前检查文件标识、大小和时间戳，不能保证内容真实性。
+
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
 

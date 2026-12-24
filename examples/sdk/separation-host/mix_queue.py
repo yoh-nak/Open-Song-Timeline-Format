@@ -7,8 +7,9 @@ from pathlib import Path
 import tempfile
 from threading import Event, Lock, current_thread
 
-from remix import fits_riff, render, RemixCancelled
+from remix import fits_riff, read_mix_window, render, RemixCancelled
 from track_set import TrackSet, check_range, require
+from wav_host import revision as file_revision
 
 QUEUE_CAPACITY = 8
 
@@ -67,10 +68,20 @@ class JobStatus:
     failure: JobFailure | None = None
 
 
+@dataclass(frozen=True)
+class MixPreview:
+    start: int
+    frames: int
+    rate: int
+    pcm: tuple[float, ...] = field(repr=False)
+    peak: float
+
+
 class _Progress:
     """Keep only the latest count, never call editor code from the worker."""
 
-    def __init__(self, frames, clips):
+    def __init__(self, start, frames, clips):
+        self.start = start
         self.stop = Event()
         self.lock = Lock()
         self.snapshot = JobStatus("queued", 0, frames, False, 0, clips)
@@ -114,7 +125,8 @@ def _run(folder, clips, controls, rate, stage, start, frames, progress):
         source.edit_controls(controls)
         checkpoint()
         progress.locate("render")
-        return render(source, stage, start, frames, progress=progress.report)
+        render(source, stage, start, frames, progress=progress.report)
+        return file_revision(stage)
     finally:
         source.close()
 
@@ -195,7 +207,7 @@ class MixQueue:
         controls = {(c.clip_id, role): vars(host.control(c.clip_id, role)).copy()
                     for c in clips for role in c.roles}
         temp = tempfile.TemporaryDirectory(dir=path.parent, prefix=".mix-job-")
-        progress = _Progress(frames, len(clips))
+        progress = _Progress(start, frames, len(clips))
         try:
             future = self._pool.submit(_run, self._folder, clips, controls, host.rate,
                                        Path(temp.name)/"pending.wav", start, frames, progress)
@@ -255,6 +267,23 @@ class MixQueue:
         return tuple(job for job, state in zip(self._jobs, states)
                      if state in ("ready", "stale", "failed", "cancelled"))
 
+    def preview(self, job, offset, frames):
+        """Copy an export-relative window without consuming the ready ticket."""
+        view = self.status(job)
+        require(view.phase == "ready" and not view.stale, "Preview unavailable")
+        check_range(offset, frames)
+        require(frames <= 65536 and offset + frames <= view.total_frames, "Invalid preview window")
+        _, temp, progress, future = self._jobs[job]
+        stage = Path(temp.name)/"pending.wav"
+        expected = future.result()
+        try:
+            require(file_revision(stage) == expected, "Staged mix changed")
+            pcm = read_mix_window(stage, self._timeline.rate, view.total_frames, offset, frames)
+            require(file_revision(stage) == expected, "Staged mix changed")
+        except OSError:
+            raise OSError("Cannot read staged mix") from None
+        return MixPreview(progress.start + offset, frames, self._timeline.rate, pcm, max(map(abs, pcm)))
+
     def cancel(self, job):
         self._check()
         _, _, progress, future = self._jobs[job]
@@ -307,7 +336,9 @@ class MixQueue:
                     result = JobResult("discarded")
                 else:
                     publishing = True
-                    os.link(Path(temp.name)/"pending.wav", job.destination)
+                    stage = Path(temp.name)/"pending.wav"
+                    require(file_revision(stage) == future.result(), "Staged mix changed")
+                    os.link(stage, job.destination)
                     result = JobResult("published")
         except Exception as error:
             if not structured:
