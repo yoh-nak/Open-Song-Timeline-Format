@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 import argparse
 import array
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -118,8 +118,8 @@ class _Error:
         if limit is not None:
             self.excess += sum(x > limit for x in errors)
 
-    def report(self, pair, limit):
-        return dict(peak=self.peak, rms=self.norm/math.sqrt(pair.frames),
+    def report(self, pair, limit, count):
+        return dict(peak=self.peak, rms=self.norm/math.sqrt(count),
                     peak_input_frame=str(pair.input_start+self.offset),
                     peak_timeline_frame=str(pair.timeline_start+self.offset),
                     over_limit=None if limit is None else self.excess)
@@ -181,13 +181,31 @@ class StereoPair:
 
         return PairWindow(start, frames, *(read_track(stream) for stream in self._files))
 
-    def measure_reconstruction(self, source, *, block=65536, limit=None, checkpoint=lambda: None):
-        """Compare the two float WAVs with their exact original stereo PCM16 WAV."""
-        _require(not self._files[0].closed, "Closed stereo pair")
+    def _selection(self, start, frames, block, limit):
         _require(type(block) is int and 1 <= block <= 65536, "Invalid measurement block")
         _require(limit is None or (type(limit) in (int, float) and 0 <= limit < math.inf),
                  "Expected nonnegative finite absolute error limit")
-        channels = {"left": _Error(), "right": _Error()}
+        selected = start is not None or frames is not None
+        if not selected:
+            start, frames = self.timeline_start, self.frames
+        _require(type(start) is int and type(frames) is int and frames > 0
+                 and 0 <= start <= 2**64-1-frames, "Invalid timeline selection")
+        lo = max(0, start-self.timeline_start)
+        hi = min(self.frames, start+frames-self.timeline_start)
+        _require(lo < hi, "No original frames in selection")
+        return lo, hi, selected
+
+    def measure_reconstruction(self, source, *, start=None, frames=None, block=65536,
+                               limit=None, checkpoint=lambda: None):
+        """Compare the whole clip or the overlap with an absolute timeline selection."""
+        bounds = self._selection(start, frames, block, limit)
+        with self.open_reference(source, checkpoint=checkpoint) as reference:
+            return reference._measure(bounds, block, limit, checkpoint)
+
+    @contextmanager
+    def open_reference(self, source, *, checkpoint=lambda: None):
+        """Verify one original WAV once and reuse its private copy for serial measurements."""
+        _require(not self._files[0].closed, "Closed stereo pair")
         # Decode only the bytes that were hashed, even if the path is later replaced.
         checkpoint()
         with tempfile.TemporaryFile() as snapshot:
@@ -203,20 +221,7 @@ class StereoPair:
             with wave.open(snapshot, "rb") as wav:
                 _require(wav.getparams()[:4] == (2, 2, self.rate, self.frames),
                          "Original WAV format or length mismatch")
-                for pos in range(0, self.frames, block):
-                    checkpoint()
-                    n = min(block, self.frames-pos)
-                    # wave.readframes returns native-endian samples.
-                    dry = array.array("h", wav.readframes(n))
-                    _require(len(dry) == 2*n, "Truncated original WAV")
-                    pair = self.read(self.timeline_start+pos, n)
-                    for ch, stats in enumerate(channels.values()):
-                        errors = [abs(dry[i]/32768 - (pair.harmonic[i] + pair.percussive[i]))
-                                  for i in range(ch, 2*n, 2)]
-                        stats.update(errors, pos, limit)
-        checkpoint()
-        return dict(input_sha256=self.input_sha256, frames=self.frames, limit=limit,
-                    **{side: stats.report(self, limit) for side, stats in channels.items()})
+                yield Reference(self, wav, snapshot)
 
     def close(self):
         self._stack.close()
@@ -228,13 +233,57 @@ class StereoPair:
         self.close()
 
 
+@dataclass(frozen=True)
+class Reference:
+    """Valid only inside StereoPair.open_reference on the same host thread."""
+    pair: StereoPair
+    _wav: wave.Wave_read = field(repr=False)
+    _snapshot: object = field(repr=False)
+
+    def measure(self, start=None, frames=None, *, block=65536, limit=None, checkpoint=lambda: None):
+        pair = self.pair
+        _require(not self._snapshot.closed and not pair._files[0].closed, "Closed reference")
+        bounds = pair._selection(start, frames, block, limit)
+        return self._measure(bounds, block, limit, checkpoint)
+
+    def _measure(self, bounds, block, limit, checkpoint):
+        pair = self.pair
+        lo, hi, selected = bounds
+        channels = {"left": _Error(offset=lo), "right": _Error(offset=lo)}
+        self._wav.setpos(lo)
+        for pos in range(lo, hi, block):
+            checkpoint()
+            n = min(block, hi-pos)
+            # wave.readframes returns native-endian samples.
+            dry = array.array("h", self._wav.readframes(n))
+            _require(len(dry) == 2*n, "Truncated original WAV")
+            window = pair.read(pair.timeline_start+pos, n)
+            for ch, stats in enumerate(channels.values()):
+                errors = [abs(dry[i]/32768 - (window.harmonic[i] + window.percussive[i]))
+                          for i in range(ch, 2*n, 2)]
+                stats.update(errors, pos, limit)
+        checkpoint()
+        result = dict(input_sha256=pair.input_sha256, frames=hi-lo, limit=limit,
+                      **{side: stats.report(pair, limit, hi-lo) for side, stats in channels.items()})
+        if selected:
+            result.update(input_start=str(pair.input_start+lo),
+                          timeline_start=str(pair.timeline_start+lo))
+        return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--expected-sha256")
     parser.add_argument("--source", type=Path, help="Measure against the original stereo PCM16 WAV")
     parser.add_argument("--limit", type=float, help="Absolute sample error limit for --source")
+    parser.add_argument("--start", type=int, help="Absolute timeline frame of the selection")
+    parser.add_argument("--frames", type=int, help="Selection length in frames")
     args = parser.parse_args()
+    if (args.start is None) != (args.frames is None):
+        parser.error("Supply --start and --frames together")
+    if args.start is not None and args.source is None:
+        parser.error("Selection requires --source")
     if args.limit is not None and args.source is None:
         parser.error("--limit requires --source")
     with StereoPair.open(args.folder, expected_sha256=args.expected_sha256) as pair:
@@ -242,7 +291,8 @@ if __name__ == "__main__":
                        input_start=str(pair.input_start), timeline_start=str(pair.timeline_start),
                        manifest_sha256=pair.manifest_sha256)
         if args.source is not None:
-            summary["reconstruction"] = pair.measure_reconstruction(args.source, limit=args.limit)
+            summary["reconstruction"] = pair.measure_reconstruction(
+                args.source, start=args.start, frames=args.frames, limit=args.limit)
         print(json.dumps(summary, allow_nan=False))
         if args.limit is not None and any(summary["reconstruction"][side]["over_limit"]
                                           for side in ("left", "right")):
