@@ -17,6 +17,7 @@
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
 | Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) · [27 L/R](#interaction) · [28 A/B](#modes) |
 | One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) · [30 WAV × 2](#export-modes) · [31 Import](#import-modes) · [32 Check](#verify-modes) · [33 Range](#verify-range) · [34 Spans](#error-spans) |
+| Navigation · 位置移動 · Navegación · 导航 | [35 L/R](#error-regions) |
 
 <a id="en"></a>
 ## English
@@ -1916,7 +1917,7 @@ omite, se confía en el manifiesto. Solo para uso sin conexión.
 
 [import_modes.py](import_modes.py) · [check_import_modes.py](check_import_modes.py) · [StereoPair](#import-modes)
 
-`StereoPair.measure_reconstruction(source, *, start=None, frames=None, block=65536, limit=None, max_spans=0, checkpoint=...) -> dict`
+`StereoPair.measure_reconstruction(source, *, start=None, frames=None, block=65536, limit=None, max_spans=0, max_regions=0, checkpoint=...) -> dict`
 
 ```sh
 python -I -S import_modes.py new-pair --source input.wav --limit 0.00004
@@ -1988,7 +1989,7 @@ detectar cambios en la posición guardada.
 
 `StereoPair.open_reference(source, *, checkpoint=...) -> ContextManager[Reference]`
 
-`Reference.measure(start=None, frames=None, *, block=65536, limit=None, max_spans=0, checkpoint=...) -> dict`
+`Reference.measure(start=None, frames=None, *, block=65536, limit=None, max_spans=0, max_regions=0, checkpoint=...) -> dict`
 
 ```sh
 python -I -S import_modes.py new-pair --source input.wav --start 0 --frames 4096 --limit 0.00004
@@ -2104,6 +2105,70 @@ span_count 为区间总数，over_limit 为超限帧总数。每侧从 next_time
 |---|---|
 | input_start, timeline_start, frames | Start on each clock and length / 両時刻と長さ / Inicios y longitud / 两个起点及长度 |
 | peak, peak_input_frame, peak_timeline_frame | First maximum / 最初の最大値と位置 / Primer máximo / 首次最大值及位置 |
+
+<a id="error-regions"></a>
+## separation-host/35 · Stereo navigation / 左右の誤差区間をまとめる / Navegación estéreo / 双声道区间导航
+
+[import_modes.py](import_modes.py) · [check_import_modes.py](check_import_modes.py) ·
+[StereoPair.measure_reconstruction](#verify-modes) · [Reference.measure](#verify-range) · [max_spans](#error-spans)
+
+```sh
+python -I -S import_modes.py new-pair --source input.wav --limit 0.00004 --max-regions 16
+```
+
+```python
+from import_modes import StereoPair
+
+with StereoPair.open("new-pair") as pair, pair.open_reference("input.wav") as ref:
+    start = pair.timeline_start
+    end = start + pair.frames
+    page = ref.measure(start, end-start, limit=0.00004, max_regions=16)["timeline"]
+    for span in page["spans"]:
+        peak = int(span["peak_timeline_frame"])
+        window = pair.read(peak, 1)
+        print(window.start, span["peak_side"], span["peak"])
+    if page["next_timeline_start"] is not None:
+        start = int(page["next_timeline_start"])
+        page = ref.measure(start, end-start, limit=0.00004, max_regions=16)["timeline"]
+```
+
+Windows x64 · Python 3.12.14 · rc.4 · 48 kHz · 70,037 frames · injected errors · limit = 0.125
+
+```text
+offset        4091 4092 | 4093 4094 4095 4096 4097    65535 65536    70036
+L > limit       x    x  |    .    .    .    .    x        x     x        x
+R > limit       .    x  |    x    x    .    x    .        x     x        .
+region          1    1  |    1    1    .    2    2        3     3        4
+                        ↑ block
+peak_side         right                     right           both       left
+```
+
+**日本語**　limit と max_regions（1～4,096）を指定すると、左右どちらかが超過した
+連続フレームを timeline.spans に時系列順で返します。左右が同時に超過しても
+over_limit には1回だけ数えます。各区間には left_frames、right_frames と、最初の
+最大誤差の側 peak_side（left / right / both）が付きます。span_count は選択範囲内の
+総区間数です。続きは next_timeline_start から同じ終端まで再測定します。左右別の
+max_spans とは独立して指定でき、既定の0では timeline を追加しません。
+
+**English**　With limit and max_regions (1–4096), timeline.spans lists consecutive
+frames where either side exceeds the limit. over_limit counts each frame once.
+Each span adds left_frames, right_frames and peak_side at the first maximum
+(left, right or both). span_count includes omitted runs. Resume by measuring
+from next_timeline_start to the original end unless null. The default zero omits
+timeline. The per-side max_spans cap is independent.
+
+**Español**　Con limit y max_regions (1–4096), timeline.spans agrupa fotogramas
+consecutivos donde al menos un canal supera el límite. over_limit cuenta cada
+fotograma una vez. Cada intervalo incluye left_frames, right_frames y peak_side
+en el primer máximo (left, right o both). span_count incluye los omitidos.
+Si next_timeline_start no es null, mida desde allí hasta el final original.
+El valor cero omite timeline y no afecta a max_spans por canal.
+
+**简体中文**　指定 limit 和 max_regions（1–4096）后，timeline.spans 按时间顺序合并任一侧
+超限的连续帧。over_limit 不重复计数。每个区间包含 left_frames、right_frames 和首次最大
+误差所在侧 peak_side（left、right 或 both）。span_count 包括未列出的区间。
+next_timeline_start 非 null 时从该帧重新测量到原终点。默认 0 不输出 timeline，
+与各侧的 max_spans 上限互不影响。
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求

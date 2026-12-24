@@ -225,6 +225,74 @@ def reconstruction(folder, source):
         manifest.write_bytes(saved)
 
 
+def timeline_regions(folder, source):
+    # Replace a few samples in a private test copy with exact binary residuals.
+    edited = folder.with_name(folder.name+"-regions")
+    shutil.copytree(folder, edited)
+    path = edited/"pair.json"
+    doc = json.loads(path.read_bytes())
+    with wave.open(str(source), "rb") as wav:
+        dry = struct.unpack(f"<{2*FRAMES}h", wav.readframes(FRAMES))
+    changes = {4091: (.25, 0), 4092: (.5, .25), 4093: (0, .75), 4094: (0, .75),
+               4095: (.125, .125), 4096: (0, .25), 4097: (.25, 0),
+               65535: (.5, .5), 65536: (.25, .5), FRAMES-1: (.25, 0)}
+    for item in doc["outputs"]:
+        track = edited/item["file"]
+        data = bytearray(track.read_bytes())
+        for frame, delta in changes.items():
+            samples = (dry[2*frame]/32768, dry[2*frame+1]/32768)
+            if item["role"] == "percussive":
+                samples = delta
+            struct.pack_into("<ff", data, 58+frame*8, *samples)
+        item["peak"] = max(map(abs, struct.unpack_from(f"<{2*FRAMES}f", data, 58)))
+        item["sha256"] = hashlib.sha256(data).hexdigest()
+        track.write_bytes(data)
+    path.write_text(json.dumps(doc))
+
+    def span(pos, n, left, right, peak, at, side):
+        return dict(input_start=str(ORIGIN+pos), timeline_start=str(START+pos), frames=n,
+                    left_frames=left, right_frames=right, peak=peak, peak_side=side,
+                    peak_input_frame=str(ORIGIN+at), peak_timeline_frame=str(START+at))
+
+    expected = [span(4091, 4, 2, 3, .75, 4093, "right"),
+                span(4096, 2, 1, 1, .25, 4096, "right"),
+                span(65535, 2, 2, 2, .5, 65535, "both"),
+                span(FRAMES-1, 1, 1, 0, .25, FRAMES-1, "left")]
+    cmd = [sys.executable, "-I", "-S", "import_modes.py", edited.name,
+           "--source", str(source.resolve()), "--limit", "0.125", "--max-regions", "2"]
+    cli = subprocess.run(cmd, cwd=edited.parent, capture_output=True)
+    result = json.loads(cli.stdout)["reconstruction"]
+    page = result["timeline"]
+    require(cli.returncode == 1 and page["spans"] == expected[:2] and page["span_count"] == 4
+            and page["over_limit"] == 9 and page["next_timeline_start"] == str(START+65535)
+            and "spans" not in result["left"], "Combined CLI truncation")
+    with StereoPair.open(edited) as pair, pair.open_reference(source) as ref:
+        reject(lambda: ref.measure(max_regions=1))
+        for bad in (-1, 4097, True, 1.5):
+            reject(lambda: ref.measure(limit=.125, max_regions=bad))
+        cancel = Mock(side_effect=[None, InterruptedError])
+        reject(lambda: ref.measure(block=4093, limit=.125, max_regions=4, checkpoint=cancel),
+               InterruptedError)
+        for block in (4093, 65536):
+            both = ref.measure(block=block, limit=.125, max_spans=1, max_regions=4)
+            require(both["timeline"] == dict(span_count=4, spans=expected, over_limit=9,
+                                              next_timeline_start=None)
+                    and len(both["left"]["spans"]) == len(both["right"]["spans"]) == 1,
+                    "Timeline lost a run at a block or per-side limit")
+        resume = int(page["next_timeline_start"])
+        tail = ref.measure(resume, START+FRAMES-resume, limit=.125, max_regions=2)
+        require(page["spans"]+tail["timeline"]["spans"] == expected, "Resume drift")
+        clipped = ref.measure(START+4092, 2, block=1, limit=.125, max_regions=1)
+        require(clipped["timeline"]["spans"] == [span(4092, 2, 1, 2, .75, 4093, "right")],
+                "Selection edge drift")
+        quiet = ref.measure(START+4095, 1, limit=.125, max_regions=1)
+        require(quiet["timeline"]["span_count"] == 0, "Included equal limit")
+        for item in expected:
+            peak = int(item["peak_timeline_frame"])
+            require(max(pair.read(peak, 1).percussive) == item["peak"], "Wrong peak navigation")
+    print(folder.name, "4 combined spans, 9 distinct frames, navigation and resume OK")
+
+
 def failures(folder):
     path = folder/"pair.json"
     raw = path.read_bytes()
@@ -283,6 +351,7 @@ def check(lib, root):
     for mode in ("linked", "independent"):
         verify((root/mode).rename(standalone/mode), mode)
         reconstruction(standalone/mode, src)
+        timeline_regions(standalone/mode, src)
     failures(standalone/"independent")
     print("Isolated CLI, both pairs x 70140 aligned frames, rejection, cancellation and retry OK")
 
