@@ -5,7 +5,7 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
-切り替え位置を指定するには[予約キュー](#schedule)に処理フレームの絶対位置を昇順で送ります。音声側は次の予約までの長さだけ処理します。過去の予約は適用せず PEAK_QUEUE_LATE を返します。シーク時は送受信を止めてキューをリセットし、予約を入れ直します。
+切り替え位置を指定するには[予約キュー](#schedule)に処理フレームの絶対位置を昇順で送ります。音声側は次の予約までの長さだけ処理します。過去の予約は適用せず PEAK_QUEUE_LATE を返します。[区間番号](#segments)を進めると、送受信を止めずに古い予約を取り消し、フレーム位置を戻せます。先読み音声は残るため、履歴を消す場合は別途停止してDSPをリセットします。
 
 操作側で適用結果を取得するには [peak_queue_create_tracked](#results) で作成し、送信と同じスレッドで peak_queue_poll を呼びます。未処理の要求と未読の結果で64枠を共有します。IDが0なら結果待ち、0以外なら status で適用の成否を確認します。リセットで両方を破棄します。
 
@@ -38,7 +38,7 @@
 <a id="en"></a>
 ## Stereo output protection
 
-Use the [scheduled queue](#schedule) for strictly increasing absolute processing frames. Render only the returned span. Past requests report PEAK_QUEUE_LATE without changing settings. Stop both owners, reset and resubmit on seek.
+Use the [scheduled queue](#schedule) for strictly increasing absolute processing frames. Render only the returned span. Past requests report PEAK_QUEUE_LATE without changing settings. Advance the [segment](#segments) to cancel old requests and rewind the schedule while running. Delayed audio remains. Stop and reset the DSP separately to clear history.
 
 For controller feedback use [peak_queue_create_tracked](#results) and call peak_queue_poll on the submitting thread. Pending requests and unread results share 64 slots. ID zero means no result yet. Otherwise check status. Reset discards both.
 
@@ -71,7 +71,7 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
-Use la [cola programada](#schedule) con posiciones absolutas de procesamiento en orden estrictamente creciente. Procese solo el tramo devuelto. Las solicitudes vencidas devuelven PEAK_QUEUE_LATE sin cambiar ajustes. Al saltar, detenga ambos hilos, reinicie la cola y vuelva a programar.
+Use la [cola programada](#schedule) con posiciones absolutas de procesamiento en orden estrictamente creciente. Procese solo el tramo devuelto. Las solicitudes vencidas devuelven PEAK_QUEUE_LATE sin cambiar ajustes. Avance el [segmento](#segments) para cancelar solicitudes antiguas y volver atrás sin detener la cola. El audio pendiente se conserva. Para borrar el historial detenga y reinicie el DSP.
 
 Para confirmar la aplicación use [peak_queue_create_tracked](#results) y llame a peak_queue_poll desde el hilo emisor. Las peticiones pendientes y los resultados sin leer comparten 64 entradas. Si el identificador es cero aún no hay resultado. En otro caso consulte status. El reinicio descarta ambos.
 
@@ -104,7 +104,7 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 <a id="zh"></a>
 ## 立体声输出峰值限制
 
-通过[定时队列](#schedule)按严格递增的绝对处理帧提交。仅处理返回的帧数。过期请求返回 PEAK_QUEUE_LATE，不更改设置。跳转时停止收发双方，重置队列后重新提交。
+通过[定时队列](#schedule)按严格递增的绝对处理帧提交。仅处理返回的帧数。过期请求返回 PEAK_QUEUE_LATE，不更改设置。递增[区段编号](#segments)可在运行中取消旧预约并回退帧位置。延迟音频仍保留，清除历史需另行停止并重置 DSP。
 
 使用 [peak_queue_create_tracked](#results) 后，在提交线程调用 peak_queue_poll 获取应用结果。待处理请求和未读结果共享 64 个位置。编号为零表示暂无结果，否则查看 status。重置会清除两者。
 
@@ -784,8 +784,8 @@ int32_t render_scheduled(peak_queue *q, peak_insert *s, uint64_t first, float *l
 
 Create off audio. Use the same capacity, error codes and single controller
 as the [tracked queue](#results). Use submit_at and plan_span exclusively.
-Each accepted frame must exceed the previous accepted frame until stopped
-reset, even after polling. Combine simultaneous edits into one record.
+Each accepted frame must exceed the previous accepted frame within the same
+segment, even after polling. Combine simultaneous edits into one record.
 A full queue does not advance the submission clock.
 
 Frame is the absolute 64-bit processing position. At that boundary the
@@ -800,9 +800,8 @@ Expired counts skipped requests. ID zero means no due request. Otherwise
 status is the live recall result. Planning commits those changes even if
 the subsequent render fails. Null arguments, wrong queue mode, duplicate
 or decreasing submissions, zero available frames or a last frame beyond
-UINT64_MAX return INVALID_ARGUMENT without consuming requests. Stop both
-owners on seek, reset the queue and rebuild the schedule and DSP history
-for the new position. Reset discards unread results.
+UINT64_MAX return INVALID_ARGUMENT without consuming requests. For a live change of schedule use [segments](#segments). A full queue reset
+requires both owners stopped and discards unread results.
 
 | [Measured L output](embed/peak.c) with input 1, relative to frame 2³⁴ | 0–2 | 3 | 4–10 | 11–14 | 15 |
 |---|---:|---:|---:|---:|---:|
@@ -820,4 +819,59 @@ No DAW timing guarantee.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-schedule > schedule.csv
 python check_dense.py --peak-tail schedule.csv
+```
+
+<a id="segments"></a>
+### Loop and seek scheduling · [C header](peak_queue.h) · [C99 test](embed/peak.c)
+
+```c
+int32_t peak_queue_submit_segment(peak_queue *q, const uint8_t *data, size_t bytes,
+                                  uint32_t cap_frames, uint64_t id,
+                                  uint64_t segment, uint64_t frame);
+int32_t peak_queue_plan_segment(peak_queue *q, peak_insert *s, uint64_t segment,
+                                uint64_t frame, size_t available, peak_queue_span *out);
+```
+
+Use the [scheduled queue](#schedule). The original functions use segment 0.
+For each loop or jump the host assigns a higher 64-bit segment number.
+The controller may submit the next segment in advance. Each owner advances
+independently. Within a segment submission frames must strictly increase.
+A higher segment can start at any frame. Decreasing segment numbers on
+either owner return PORTABLE_DSP_C_INVALID_ARGUMENT without changing state.
+A full queue returns PORTABLE_DSP_C_RESOURCE_LIMIT and leaves the submission
+position unchanged. Poll regularly to free slots.
+
+On the processing thread limit available to the frames remaining before
+the next jump. At the boundary, call plan_segment with the new segment and
+position. Each call considers up to 64 queued requests. Pending older
+segments report PEAK_QUEUE_CANCELED through poll, even when submitted after
+the audio clock advanced. Future segments wait. Only late requests in the
+current segment count toward span.expired. Existing unread results survive.
+The controller must still supply the desired preset at the new position.
+
+| [C test](embed/peak.c) after jumping from segment 0 to 2 | Segment | Frame | Result |
+|---|---:|---:|---|
+| ID 1 | 0 | 100 | Earlier success preserved |
+| ID 2 | 0 | 103 | Canceled |
+| ID 3 | 1 | 0 | Canceled |
+| ID 4 | 2 | 0 | Applied |
+| ID 5 | 2 | 1 | Late when planned at frame 2 |
+
+The queue does not undo previously applied settings or reset delay, release
+or meter history. For discontinuous audio requiring fresh history, perform
+the separate stopped DSP reset and replay. To reuse lower segment numbers,
+stop both owners and reset the queue.
+
+Offline 44.1/48 kHz tests also cover 64 cancellations and producer lag.
+[Muted WASAPI](peak-segments.csv) on Windows x64 at 48 kHz with 48 frames
+of lookahead. The [host](ping_wasapi.cpp) kept audio continuous while
+rewinding the scheduling clock every 8192 frames. It checked 5625 successful
+recalls and 175 cancellations in order, plus all 1440000 stereo frames
+against the reference. Over 3000 packets in 30 s, maximum DSP time was
+210.9 µs and minimum queue margin was 19781.7 µs. No overruns, empty audio
+queues or late releases observed. Actual DAW seeks remain unverified.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-segments > segments.csv
+python check_dense.py --peak-tail segments.csv
 ```

@@ -554,7 +554,57 @@ static int schedule_test(unsigned hz) {
     return 0;
 }
 
+static int segment_test(unsigned hz) {
+    peak_queue *q=NULL;
+    peak_insert *s=NULL;
+    peak_queue_span span;
+    peak_queue_result r;
+    uint8_t data[PEAK_SETTINGS_BYTES];
+    CHECK(!peak_queue_create_scheduled(&q) && !peak_create(hz,8,0,0,3,4096,1,&s));
+    CHECK(!peak_set_output_limit(s,.5f) && !peak_save_settings(s,data,sizeof data));
+    CHECK(!peak_queue_submit_at(q,data,sizeof data,0,1,100));
+    CHECK(!peak_queue_submit_at(q,data,sizeof data,0,2,103));
+    CHECK(!peak_queue_submit_segment(q,data,sizeof data,0,3,1,0));
+    CHECK(!peak_set_output_limit(s,.25f) && !peak_save_settings(s,data,sizeof data));
+    CHECK(!peak_queue_submit_segment(q,data,sizeof data,0,4,2,0));
+    CHECK(!peak_queue_submit_segment(q,data,sizeof data,0,5,2,1));
+    CHECK(peak_queue_submit_segment(q,data,sizeof data,0,6,1,50)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_queue_submit_segment(q,data,sizeof data,0,6,2,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_queue_plan_span(q,s,100,3,&span) && span.id==1 && span.frames==3);
+    float lr[]={1,-1,1,-1,1,-1};
+    CHECK(!peak_process_lr(s,lr,3,6));
+    // Skip segment 1 entirely. Preserve the unread success and delayed audio.
+    CHECK(!peak_queue_plan_segment(q,s,2,0,3,&span) && span.id==4 && span.frames==1 && !span.expired);
+    CHECK(!peak_process_lr(s,lr,1,2) && lr[0]==.25f && lr[1]==-.25f);
+    CHECK(peak_queue_plan_segment(q,s,1,0,1,&span)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_queue_plan_span(q,s,1,1,&span)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_queue_plan_segment(q,s,2,2,2,&span) && span.expired==1 && !span.id);
+    const int32_t expected[]={0,PEAK_QUEUE_CANCELED,PEAK_QUEUE_CANCELED,0,PEAK_QUEUE_LATE};
+    for (size_t i=0;i<5;++i)
+        CHECK(!peak_queue_poll(q,&r) && r.id==i+1 && r.status==expected[i]);
+    // Audio can advance before the producer. A stale submission must never play.
+    CHECK(!peak_queue_plan_segment(q,s,4,0,8,&span));
+    CHECK(!peak_queue_submit_segment(q,data,sizeof data,0,6,3,UINT64_MAX));
+    CHECK(!peak_queue_submit_segment(q,data,sizeof data,0,7,5,0));
+    CHECK(!peak_queue_plan_segment(q,s,4,8,8,&span) && !span.id && span.frames==8);
+    CHECK(!peak_queue_poll(q,&r) && r.id==6 && r.status==PEAK_QUEUE_CANCELED);
+    CHECK(!peak_queue_poll(q,&r) && !r.id);
+    CHECK(!peak_queue_plan_segment(q,s,5,0,1,&span) && span.id==7);
+    peak_queue_reset(q);
+    for (unsigned i=0;i<64;++i) CHECK(!peak_queue_submit_at(q,data,sizeof data,0,i+1,i));
+    CHECK(peak_queue_submit_segment(q,data,sizeof data,0,65,1,0)==PORTABLE_DSP_C_RESOURCE_LIMIT);
+    CHECK(!peak_queue_plan_segment(q,s,1,0,1,&span) && !span.id && !span.expired);
+    for (unsigned i=0;i<64;++i)
+        CHECK(!peak_queue_poll(q,&r) && r.id==i+1 && r.status==PEAK_QUEUE_CANCELED);
+    CHECK(!peak_queue_submit_segment(q,data,sizeof data,0,65,1,1));
+    CHECK(!peak_queue_plan_segment(q,s,1,1,1,&span) && span.id==65);
+    peak_queue_destroy(q);
+    peak_destroy(s);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!segment_test(hz));
     CHECK(!schedule_test(hz));
     CHECK(!queue_test(hz));
     CHECK(!live_test(hz));
