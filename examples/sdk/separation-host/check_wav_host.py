@@ -122,10 +122,10 @@ def failures(lib, root):
 
         encode = host.encode
 
-        def save_track(track, path, meta):
+        def save_track(track, path, meta, **kwargs):
             if case == "second" and meta["outputs"]:
                 raise OSError("second track")
-            encode(track, path, meta)
+            encode(track, path, meta, **kwargs)
 
         expected = {"cancel": InterruptedError, "last": InterruptedError,
                     "changed": RuntimeError, "guide": RuntimeError, "truncated": ValueError,
