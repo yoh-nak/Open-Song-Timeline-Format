@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterShortRelease": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "336dab2505b476cc0aab6984dfc86424350f8934",
+    "source": "examples/sdk/effects-host/ping_wasapi.cpp",
+    "contract": "examples/sdk/effects-host/PEAK.md#short-release",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. CTest 4+4, trace tests 6 and catalog 12 passed. Muted WASAPI 48 kHz 30 s, 175 replays of 96 frames with release 128 and lookahead 48, 1440000 exact frames. 24000 DSP calls of 32/64 frames, max 472.9 us. 3000 packets, max DSP 667.5 us. No overruns.",
+    "limits": "Minimum endpoint period 480 frames. No native 64-frame device test, DAW test or publication.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-release-64-min"
+  },
   "onsetPeriodDrift": {
     "branch": "develop",
     "verifiedSource": "693b6c42d028d506284208d9374171e3c51d565c",
