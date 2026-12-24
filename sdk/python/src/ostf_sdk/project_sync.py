@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT
-"""Preview in-memory Project Sync transactions on a serialized host control thread."""
+"""Preview Project Sync transactions on a serialized host control thread."""
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
-from . import ByteSequence, SdkError
+from . import ByteSequence, EfficientCheckpointRecord, SdkError, SqliteEfficientCheckpointStorage
 from ._tool_project_sync import ProjectSyncHost, ProjectSyncSnapshot
 
-__all__ = ("ProjectSession", "ProjectView", "Subscription")
+__all__ = ("ProjectSession", "ProjectView", "Subscription", "StoredProjectSession")
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,9 +143,16 @@ class ProjectSession:
         views = self._capture(candidate)
         if self._current(sub) is not base:
             raise SdkError("SDK.STALE_ARTIFACT", "Project or grant changed during projection.")
+        return self._publish(base, candidate, views, action)
+
+    def _publish(self, base, candidate, views, action):
+        previous = self._project
         revision = self._host.publish_committed(base.project_revision, {k: v.data for k, v in views.items()})
         self._project, self._views = candidate, views
-        self._undo, self._redo = (None, previous) if action == "undo" else (previous, None)
+        if action == "reload":
+            self._undo = self._redo = None
+        else:
+            self._undo, self._redo = (None, previous) if action == "undo" else (previous, None)
         for reader, scope in self._subscriptions.items():
             reader._snapshot = self._host.read(self._current(reader).subscription_id, revision)
             reader._selection = _retained(views[scope], reader.selection)
@@ -159,3 +166,69 @@ class ProjectSession:
         self._subscriptions.clear()
         self._views.clear()
         self._undo = self._redo = None
+
+
+class StoredProjectSession(ProjectSession):
+    """Host session over an existing, caller-owned SQLite checkpoint namespace."""
+
+    def __init__(self, instance_id: str, storage: SqliteEfficientCheckpointStorage, namespace: str,
+                 project_views: Callable[[ByteSequence], Mapping[str, ProjectView]]):
+        if not isinstance(namespace, str) or not namespace:
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected a project namespace.")
+        self._storage = storage
+        self._namespace = namespace
+        self._checkpoint = self._read()
+        super().__init__(instance_id, self._checkpoint.bytes, project_views)
+        self._saved_revision = self._host.project_revision
+
+    def _read(self) -> EfficientCheckpointRecord:
+        record = self._storage.read(self._namespace)
+        if record is None:
+            raise SdkError("SDK.STALE_ARTIFACT", "Project checkpoint is missing.")
+        return record
+
+    @property
+    def storage_revision(self) -> str:
+        """Conditional write base. This is distinct from the session revision."""
+        return self._checkpoint.revision
+
+    @property
+    def saved_revision(self) -> int:
+        """Last project revision adopted from or saved to storage."""
+        return self._saved_revision
+
+    def save(self, sub: Subscription, base: ProjectSyncSnapshot, operation_id: str) -> str:
+        """Conditionally persist the reviewed project without a new Tool notice."""
+        if not isinstance(operation_id, str) or not operation_id:
+            raise SdkError("SDK.INVALID_ARGUMENT", "A save requires an operation ID.")
+        if self._current(sub) is not base:
+            raise SdkError("SDK.STALE_ARTIFACT", "Review the current project before saving.")
+        data = self.project
+        result = self._storage.replace(self._namespace, self.storage_revision, data, operation_id)
+        if result.state != "saved" or result.revision is None:
+            raise SdkError("SDK.STALE_ARTIFACT", "Another writer changed the checkpoint.")
+        # A replay may return a genuine historical receipt after a later write.
+        record = EfficientCheckpointRecord(result.revision, data)
+        if self._read() != record or self._current(sub) is not base:
+            raise SdkError("SDK.STALE_ARTIFACT", "Check the save receipt and review the current checkpoint.")
+        self._checkpoint = record
+        self._saved_revision = base.project_revision
+        return result.revision
+
+    def reload(self, sub: Subscription, base: ProjectSyncSnapshot, reviewed: EfficientCheckpointRecord,
+               *, discard_unsaved: bool = False) -> int:
+        """Adopt a reviewed checkpoint only while both the local and stored bases still match."""
+        if self._current(sub) is not base or (base.project_revision != self.saved_revision
+                                              and discard_unsaved is not True):
+            raise SdkError("SDK.STALE_ARTIFACT", "Review the local revision and confirm discard of unsaved changes.")
+        if not isinstance(reviewed, EfficientCheckpointRecord) or self._read() != reviewed:
+            raise SdkError("SDK.STALE_ARTIFACT", "Review the latest stored project.")
+        if reviewed == self._checkpoint and base.project_revision == self.saved_revision:
+            return self.saved_revision
+        views = self._capture(reviewed.bytes)
+        if self._current(sub) is not base or self._read() != reviewed:
+            raise SdkError("SDK.STALE_ARTIFACT", "Project changed during reload.")
+        revision = self._publish(base, reviewed.bytes, views, "reload")
+        self._checkpoint = reviewed
+        self._saved_revision = revision
+        return revision

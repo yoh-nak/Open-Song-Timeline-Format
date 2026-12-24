@@ -18,6 +18,9 @@ def analyze(rows):
         raise ValueError("expected 1024 or 12000 blocks")
     sliced = "slice_limit" in rows[0]
     periodic = "engine_frames" in rows[0]
+    pedals = "pedal_phase" in rows[0]
+    if pedals and (not sliced or rows[0]["slice_limit"] != "128"):
+        raise ValueError("pedal replay requires 128-frame slices")
     if sliced or periodic:
         if sustained or (sliced and periodic) or rows[0].get("mmcss") != "1":
             raise ValueError("invalid WASAPI mode")
@@ -35,6 +38,8 @@ def analyze(rows):
     cycles = []
     capacity = int(rows[0]["frames"]) + int(rows[0]["padding"])
     for i, row in enumerate(rows):
+        if pedals and row.get("pedal_phase") != str(i % 32):
+            raise ValueError(f"invalid pedal phase in block {i}")
         if (sliced or periodic) and row.get(field) != rows[0][field]:
             raise ValueError(f"changed frame setting in block {i}")
         frames, pad = int(row["frames"]), int(row["padding"])
@@ -60,6 +65,10 @@ def analyze(rows):
         elif extra.intersection(row):
             raise ValueError("mixed CSV versions")
         groups[frames].append(row)
+    if pedals:
+        if any(float(rows[i]["peak"]) == 0 for i in range(0, count, 32)):
+            raise ValueError("silent pedal cycle")
+        print("CC66 cycles", count // 32, "stereo frames", sum(int(x["frames"]) for x in rows))
     if sliced:
         calls = sum((int(x["frames"]) + limit - 1) // limit for x in rows)
         print("CLAP slice limit", limit, "calls", calls, "timings per WASAPI packet")

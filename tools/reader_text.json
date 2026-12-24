@@ -1,4 +1,16 @@
 {
+  "音高を294 Hzに固定し、干渉成分を5 kHzの解析境界の前後で変えて保留の原因を切り分ける。": {
+    "en": "Hold pitch at 294 Hz and vary interference around the 5 kHz analysis boundary to isolate the cause of deferrals.",
+    "ja": "音高を294 Hzに固定し、干渉成分を5 kHzの解析境界の前後で変えて保留の原因を切り分ける。",
+    "es": "Mantener 294 Hz y variar la interferencia alrededor del límite de 5 kHz para investigar las abstenciones.",
+    "zh": "固定音高为294 Hz，改变5 kHz分析边界附近的干扰分量，排查暂缓判断的原因。"
+  },
+  "The offline onset-octave-probe/1 diagnostic tested explicit peak and suboctave candidates. It deferred 176 incorrect lower choices on brief high notes and all transitions. This is separate from native pitch estimation.": {
+    "en": "The offline onset-octave-probe/1 diagnostic tested explicit peak and suboctave candidates. It deferred 176 incorrect lower choices on brief high notes and all transitions. This is separate from native pitch estimation.",
+    "ja": "オフライン例 onset-octave-probe/1 は通常の音高推定と別に主ピークと半分の周波数を候補として比較した。短い高音を低く選んだ176件を含め、音高変化時はすべて保留した。",
+    "es": "El ejemplo sin conexión onset-octave-probe/1 comparó el pico y su suboctava aparte del estimador habitual. Quedaron sin decidir todas las transiciones, incluidos 176 errores en notas altas breves.",
+    "zh": "离线示例 onset-octave-probe/1 独立于常规音高估计，比较主峰和一半频率。所有音高变化条件均暂缓判断，包括176个短高音误选案例。"
+  },
   "高い側の候補が正解になる別の合成音で、オクターブ判定の誤選択と過剰な保留を検証する。": {
     "en": "Test the octave guard with independent centers where the upper candidate is correct.",
     "ja": "高い側の候補が正解になる別の合成音で、オクターブ判定の誤選択と過剰な保留を検証する。",

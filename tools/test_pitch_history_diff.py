@@ -7,6 +7,7 @@ import struct
 import tempfile
 
 from pitch_history_diff import compare, curve_changed
+from pitch_restore_diff import restore
 from pitch_history import step
 from pitch_handoff import encode, preview
 from pitch_session import _require, _sha
@@ -55,6 +56,40 @@ def verify(source, fixture, out, node):
              and result["currentWavSha256"] == result["comparedWavSha256"], "dry-candidate")
     bad = out/"bad.wav"
     bad.write_bytes(original[:-1]+bytes([original[-1] ^ 1]))
+    report = out/"comparison.json"
+    report.write_text(json.dumps(diff, sort_keys=True, indent=2), "utf8")
+    spans = [row[:2] for row in plan]
+    selected = restore(source, record, trusted, report, out/"one", index=0, spans=spans[:1], node=node)
+    a, b = [44+2*f for f in spans[0]]
+    _require((out/"one/preview.wav").read_bytes() == current[:a]+original[a:b]+current[b:]
+             and selected["restored"] == plan[:1] and selected["comparisonSha256"] == _sha(report.read_bytes())
+             and selected["previousHistorySha256"] == trusted, "wrong-preview")
+    both = restore(source, record, trusted, report, out/"both", index=0, spans=spans[::-1], node=node)
+    _require(both["restored"] == plan and both["cursor"] == 3, "wrong-batch")
+    for name in ("edit.json", "history.json", "preview.wav"):
+        _require((out/"both"/name).read_bytes() == (out/"restored"/name).read_bytes(), "batch-mismatch")
+    altered = out/"changed.json"
+    altered.write_bytes(encode(dict(diff, restoreCandidates=plan[::-1])))
+    forged = out/"forged.json"
+    forged.write_bytes(encode(dict(diff, comparedIndex=False)))
+    newer = out/"one/history.json"
+    for src, history_path, digest, path, index, rows, reason in (
+            (source, newer, selected["historySha256"], report, 0, spans, "stale-comparison"),
+            (source, newer, trusted, report, 0, spans, "untrusted-record"),
+            (source, record, trusted, report, 1, spans, "stale-comparison"),
+            (source, record, trusted, report, 0, [], "invalid-selection"),
+            (source, record, trusted, report, 0, spans*2, "duplicate-selection"),
+            (source, record, trusted, report, 0, [spans[0], [spans[1][0]+1, spans[1][1]]], "not-a-candidate"),
+            (source, record, trusted, altered, 0, spans, "comparison-mismatch"),
+            (source, record, trusted, forged, 0, spans, "comparison-mismatch"),
+            (bad, record, trusted, report, 0, spans, "stale-analysis")):
+        try:
+            restore(src, history_path, digest, path, out/"rejected", index=index, spans=rows, node=node)
+        except ValueError as exc:
+            _require(reason in str(exc) and not (out/"rejected").exists(), "unsafe-refusal")
+        else:
+            raise AssertionError("accepted invalid diff restore")
+    print(source.name, "verified single and batch previews, 9 refusals", flush=True)
     for src, digest, index, reason in ((source, "0"*64, 0, "untrusted-record"),
                                        (source, trusted, True, "invalid-index"),
                                        (source, trusted, 3, "invalid-index"),

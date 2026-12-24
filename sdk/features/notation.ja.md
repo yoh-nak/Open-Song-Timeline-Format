@@ -29,7 +29,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Python参照例。分割位置216件、結合範囲16件、弱起、拍子・調号変更、OSTFP往復を確認。音部記号は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [休符の分割](../../examples/sdk/notation-melody/staff.md#split-rest) · [休符の結合](../../examples/sdk/notation-melody/staff.md#join-rests) · [結合候補](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) · [分割候補](../../examples/sdk/notation-melody/staff.md#inspect-rest-splits) · [拍子変更](../../examples/sdk/notation-melody/staff.md#rest-meter) · [調号と音部記号](../../examples/sdk/notation-melody/staff.md#rest-key) |
+| Python参照例。分割位置216件、結合範囲16件、固定移調4種、弱起、拍子・調号変更、OSTFP往復を確認。音部記号は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.ja) · [TypeScript](../../tools/check_piano_staff.mjs) · [338例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [休符の分割](../../examples/sdk/notation-melody/staff.md#split-rest) · [休符の結合](../../examples/sdk/notation-melody/staff.md#join-rests) · [結合候補](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) · [分割候補](../../examples/sdk/notation-melody/staff.md#inspect-rest-splits) · [拍子変更](../../examples/sdk/notation-melody/staff.md#rest-meter) · [調号と音部記号](../../examples/sdk/notation-melody/staff.md#rest-key) · [記譜と実音](../../examples/sdk/notation-melody/staff.md#rest-transposition) |
 
 <a id="delete"></a>
 ## フレーズ削除

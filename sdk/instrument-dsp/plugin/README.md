@@ -144,6 +144,8 @@ One run per row. Background load varied. Ten power-of-two block sizes 1–512 ma
 <a id="cc66"></a>
 ## Sostenuto · CC66 · 0.28.0-rc.7
 
+[WASAPI · CC66 · develop](CLAP.md#pedal-replay)
+
 **日本語**　低音を押したままCC66を64以上にすると、その瞬間に押していた音だけを離鍵後も保持します。後から弾いた音や同じ鍵の再打鍵は通常どおり離せます。63以下で解除します。CC64も踏んでいる場合は両方を離すまで保持します。チャンネルごとに独立し、リセットと状態復元で解除されます。旧版のC11はCC66を拒否し、CLAPは無視します。
 
 **English** Hold a bass note, raise CC66 to 64–127 and release the key. Only voices with keys down at that transition remain latched. Later notes and retriggers release normally. Values 0–63 lift the pedal. A released voice held by both CC64 and CC66 waits for both pedals to lift. Each channel is independent. Reset and setup restore clear both pedals. Earlier C11 rejects CC66 and earlier CLAP ignores it.

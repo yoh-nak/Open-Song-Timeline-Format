@@ -321,3 +321,7 @@ MusicXMLの冒頭テンポと単体Coreへの反復取り込みはTypeScriptとP
 ### Project Sync の購読管理
 
 Python開発版の [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) は、ホストが許可した範囲を ProjectView で受け取り、ProjectSession が変更時に各 Subscription を更新します。Undo・Redo でも現在の権限を使います。[検証例](../examples/sdk/tools-editing/README.md#managed-project-sync) はメモリ上の1段階の履歴を扱います。
+
+### Project Sync の条件付き保存
+
+Python開発版の [StoredProjectSession](python/README.md#stored-project-sync-preview) は、購読の改訂とSQLiteの保存改訂を別に管理します。[復旧例](../examples/sdk/tools-editing/README.md#stored-project-sync) では応答を失った操作の保存記録と現在の保存内容を個別に照合します。

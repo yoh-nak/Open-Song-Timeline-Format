@@ -1,4 +1,12 @@
 {
+  "onsetOctaveProbe": {
+    "branch": "develop",
+    "verifiedSource": "bb87d19d6d9d488aa8f21d2b797ed4cd0853caf2",
+    "scope": "examples/sdk/audio-analysis/onset_octave_probe.py, octave-probe.md, test_onset_octave_probe.py. Offline onset-octave-probe/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 36 analysis tests, 12 catalog tests, Previous 152 trials byte identical. Explicit probe 320 of 432 steady within 25 cents. All 1296 transitions deferred, including 176 wrong lower choices.",
+    "limits": "No native upper review flags. All 72 steady 294 Hz probes deferred. No real recording accuracy claim, audio output, external connection, DAW test or release.",
+    "next": "Isolate 5 kHz boundary effects at 294 Hz. Reproduce with python onset_octave_probe.py probe.json"
+  },
   "embeddedLimiterOutputRamp": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "edf0a1c17ea9beeea71e2aaa6ffda1f4a80d79ff",
@@ -158,7 +166,7 @@
     "branch": "develop",
     "verifiedSource": "9ad56aae4ebf3f73f45e57a16fb752e6bbb7a3e7",
     "scope": "tools/pitch_history.py and tools/test_pitch_history.py. Internal pitch-history/1 preview. No SDK or ABI change.",
-    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3, 4 VocalSet takes. Exact WAV and edit bytes on 4 undos and 4 redos after relocation. Synthetic branch and stale-input checks. Direct select on Python 3.12.14 and Node 24.19.0 matched undo for 4 relocated takes, including history bytes. Two natural gaps, four independent shifts and two exact restores on Node 24.19.0. tools/pitch_phrase_listen.py and tools/test_pitch_phrase_listen.py, 16 clips, 8 boundaries and 24 trials per session. Reissue and pitch-phrase-summary/1 on Windows x64 Python 3.12.14 and Node 24.19.0, 2 simulated sessions, 32 comparisons and 16 controls. Empty, duplicate, mismatched and modified inputs rejected. tools/pitch_history.py restore, tools/pitch_revise_span.py and tools/test_pitch_restore.py on Windows x64 Python 3.12.14 and Node 24.19.0. Four exact span restores, unchanged exteriors, undo/redo and eight refused requests. One additional shaped m2 curve matched. restore-many via tools/test_pitch_restore_many.py verify on saved m2/f1 histories, two exact mixed-version batches, shared donor, reverse order, undo/redo and 14 rejections. tools/pitch_history_diff.py pitch-history-diff/1 and tools/test_pitch_history_diff.py curves/verify on saved m2 and f1 histories, Windows x64 Python 3.12.14 Node 24.19.0. Four candidate spans restored two exact WAVs. Two dry curve changes excluded, eight refusals. Device and LLM control planned only. No DAW or listening evidence.",
+    "verified": "Windows x64 Python 3.12.14 and Node 24.22.3, 4 VocalSet takes. Exact WAV and edit bytes on 4 undos and 4 redos after relocation. Synthetic branch and stale-input checks. Direct select on Python 3.12.14 and Node 24.19.0 matched undo for 4 relocated takes, including history bytes. Two natural gaps, four independent shifts and two exact restores on Node 24.19.0. tools/pitch_phrase_listen.py and tools/test_pitch_phrase_listen.py, 16 clips, 8 boundaries and 24 trials per session. Reissue and pitch-phrase-summary/1 on Windows x64 Python 3.12.14 and Node 24.19.0, 2 simulated sessions, 32 comparisons and 16 controls. Empty, duplicate, mismatched and modified inputs rejected. tools/pitch_history.py restore, tools/pitch_revise_span.py and tools/test_pitch_restore.py on Windows x64 Python 3.12.14 and Node 24.19.0. Four exact span restores, unchanged exteriors, undo/redo and eight refused requests. One additional shaped m2 curve matched. restore-many via tools/test_pitch_restore_many.py verify on saved m2/f1 histories, two exact mixed-version batches, shared donor, reverse order, undo/redo and 14 rejections. tools/pitch_history_diff.py pitch-history-diff/1 and tools/test_pitch_history_diff.py curves/verify on saved m2 and f1 histories, Windows x64 Python 3.12.14 Node 24.19.0. Four candidate spans restored two exact WAVs. Two dry curve changes excluded, eight refusals. tools/pitch_restore_diff.py on the same two saved histories, two single previews with exact exteriors, two batch previews byte-identical to restore-many, 18 refusals. Device and LLM control planned only. No DAW or listening evidence.",
     "next": "python -B tools/test_pitch_history_diff.py artifacts/pitch-listen-v1 then compare nonconstant donor curves across hosts. Collect listener responses separately."
   },
   "onsetNoiseGrid": {
@@ -631,7 +639,8 @@
     "clapControlsReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.6.json",
     "sostenutoPreview": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/instrument-dsp-v0.28.0-rc.7",
     "sostenutoReceipt": "docs/releases/receipts/instrument-dsp-0.28.0-rc.7.json",
-    "sostenuto": "sdk/instrument-dsp/plugin/README.md#cc66 0.28.0-rc.7 Windows 11 x64, C11 32/44.1/48/96 kHz and CLAP 48 kHz, four engines. Published preview verified from public ZIP. Transient CC66, setup 1 unchanged. Voice stealing checked at 1 and 32 voices. No DAW. Next test live pedal input.",
+    "clapPedalReplay": "sdk/instrument-dsp/plugin/CLAP.md#pedal-replay develop host with public rc.7 Windows 11 x64 48 kHz 480 frames, CLAP limit 128, up to 32 voices. 491520 frames matched delayed note-offs, 0/1024 over span. rc.6 mismatch at first key release. Next test physical MIDI input.",
+    "sostenuto": "sdk/instrument-dsp/plugin/README.md#cc66 0.28.0-rc.7 Windows 11 x64, C11 32/44.1/48/96 kHz and CLAP 48 kHz, four engines. Published preview verified from public ZIP. Transient CC66, setup 1 unchanged. Voice stealing checked at 1 and 32 voices. No DAW. See clapPedalReplay for host-injected MIDI. Physical input untested.",
     "clapSlices": "sdk/instrument-dsp/plugin/CLAP.md#slices develop Instrument probe 1 rc.6 Windows 11 x64 48 kHz 32 voices. Shared endpoint supports 480 only. CLAP limits 64/128/256, each 491520 stereo frames exact vs unsplit, 0/1024 packet overruns each. Unpaced calls had overruns. Next verify on an endpoint with a shorter native period.",
     "clapSustained": "sdk/instrument-dsp/plugin/CLAP.md#sustained develop Instrument probe 1 rc.6, Windows 11 x64 WASAPI silent MMCSS Audio 48 kHz 480 frames 32 voices 120 s, 0/12000 over span, 5760000 stereo frames matched fresh offline instance. No DAW. See clapSlices for engine negotiation.",
     "clapMmcss": "sdk/instrument-dsp/plugin/CLAP.md#mmcss develop probe on rc.6 Windows 11 x64 silent WASAPI 48 kHz 32 voices. MMCSS Audio 480 frames 0/2048 over span. Normal 96/480/960/1056 frames 1/2048 over span, 4 empty and 4 estimated nonpositive margins with positive initial padding. No DAW. See clapSustained for 120 s replay.",
@@ -2521,7 +2530,8 @@
     "mixFailure": "separation-host/15, examples/sdk/separation-host/mix_queue.py and track_set.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz HPSS mono and guided stereo. check_mix_failure.py verified nine worker failures, path-free status, original exceptions and retry. Indices use submission order. Publication errors remain separate.",
     "mixResult": "separation-host/16, examples/sdk/separation-host/mix_queue.py, check_mix_failure.py and check_mix_queue.py. Windows x64 Python 3.12.14 installed rc.4. Path-free finish_result for worker and publication failures. Real destination collision, simulated link and cleanup errors, retained published WAV, exact retry. Original finish still raises.",
     "mixSubmission": "separation-host/17, examples/sdk/separation-host/mix_queue.py, remix.py and check_submit_result.py. Windows x64 Python 3.12.14 installed rc.4. Synthetic mono HPSS at 48 kHz. Ten path-free refusal codes, simulated I/O failures, eight occupied slots, cancellation and retry. Legacy and structured submission produced identical 70037-frame WAVs. Admission does not reserve the destination.",
-    "next": "Evaluate host-side capacity reporting for pending, running and uncollected export jobs. No real-time, external control or DAW integration verified."
+    "mixCapacity": "separation-host/18, examples/sdk/separation-host/mix_queue.py, check_queue_status.py and check_submit_result.py. Windows x64 Python 3.12.14 installed rc.4. Synthetic mono HPSS at 48 kHz. Six simultaneous job categories, eight occupied slots, cancellation, handoff and out-of-order collection verified. Finished jobs hold slots until collected.",
+    "next": "Evaluate selective cancellation of queued jobs without cancelling the active export. No real-time, external control or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",
@@ -28773,7 +28783,8 @@
     "restSplitInspection": "inspect_rest_splits and inspect-rest-splits in examples/sdk/notation-melody/move_staff.py. SDK 1.1.27 and develop passed check_rest_split.py (216 positions per version, 22 exact round trips, 194 rejected) and tools/check_rest_split.mjs (6/8 preview, adoption, stale input, OSTFP regression). Windows x64, reference example only, no DAW or rendering.",
     "restMeter": "examples/sdk/notation-melody/move_staff.py reports active meter, printed grouping and change Tick for bars and rest candidates. Windows x64, SDK 1.1.27 and develop, tools/check_rest_split.mjs matched four split and rejoin hashes after a pickup through 3+2, inherited 3+2, 2+3 and 6/8. Reference example only. No DAW or rendering test.",
     "restKey": "examples/sdk/notation-melody/move_staff.py reports written key changes independently from meter and fixed clefs by staff. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified both voices, unchanged tracks and timeline, exact rejoin and rejection of changing clefs. Reference example only, no DAW or rendering.",
-    "next": "Check written key and rest context for transposing instruments in the supported notation subset."
+    "restTransposition": "examples/sdk/notation-melody/move_staff.py returns written and sounding keys plus one fixed interval shared by both staves. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified four intervals in both voices, split before or after transposition, unchanged tracks and timeline, exact restoration and absent keys. Reference example only. DAW and rendering untested.",
+    "next": "Check rest edits alongside ties and cross-staff notes under fixed transposition."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",
@@ -28903,6 +28914,16 @@
     "verification": "Windows x64 installed wheel and npm. Scoped refresh, selection filtering, revocation, stale proposals, failed projection, one Undo/Redo level and delayed JS replay.",
     "reference": "examples/sdk/tools-editing/managed_sync.py",
     "check": "python tools/check_selected_velocity.py --operation sync --no-build-isolation",
-    "next": "Test persistence conflicts and recovery in a separate host."
+    "next": "See storedProjectSync for SQLite save and reload evidence."
+  },
+  "storedProjectSync": {
+    "branch": "develop",
+    "maturity": "preview-python",
+    "source": "sdk/python/src/ostf_sdk/project_sync.py",
+    "scope": "Python development wheel (metadata 1.1.27), serialized host, existing SQLite project namespace. No automatic merge, recovery of unsaved work after close or independent DAW.",
+    "verification": "Windows x64 installed wheel, two connections, stale saves and repeated external changes, explicit discard, exact receipt replay, historical receipt after later write, reopen and save.",
+    "reference": "examples/sdk/tools-editing/stored_sync.py",
+    "check": "python tools/check_selected_velocity.py --operation sync --no-build-isolation",
+    "next": "Run the independent DAW save, reload and Undo trace against an authorized external host."
   }
 }

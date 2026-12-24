@@ -3,7 +3,8 @@ from hashlib import sha256
 import json
 
 from ostf_sdk.core import (CoreNotePlacement, stage_notation_beams, stage_notation_ending,
-                           stage_notation_rests, stage_notation_spelling, stage_piano_score)
+                           stage_notation_rests, stage_notation_spelling,
+                           stage_notation_transposition, stage_piano_score)
 from move_staff import (StaffEditError, inspect_beams, inspect_rest_joins, inspect_rest_splits,
                         join_rests, preview_rest_join, preview_rest_split, split_rest)
 
@@ -266,6 +267,49 @@ def check_key_changes():
     print("PASS keys, fixed clefs, unchanged tracks and rejection of a clef change")
 
 
+def check_transposed_rests():
+    piano = stage_piano_score(4, [CoreNotePlacement("n", 480, 960, 60)], [], [],
+                              meters=[(0, 4, 4), (1, 5, 8, [3, 2])], pickup_ticks=480).copy_bytes()
+    original = stage_notation_spelling(piano, [(0, 0), (2, -1)], []).copy_bytes()
+    concert = inspect_beams(original)["measures"]
+    assert all(m["writtenToSounding"] is None and m["soundingKeySignature"] == m["keySignature"]
+               for m in concert)
+    unkeyed = stage_notation_transposition(piano, -1, -2).copy_bytes()
+    assert all(m["keySignature"] is None and m["soundingKeySignature"] is None
+               for m in inspect_beams(unkeyed)["measures"])
+    for interval, shift, step, octave in [((-1, -2, 0), 2, "D", 4), ((-5, -9, 0), 3, "A", 4),
+                                          ((0, 0, 1), 0, "C", 3), ((1, 2, -1), -2, "B", 4)]:
+        source = stage_notation_transposition(original, *interval).copy_bytes()
+        view = inspect_beams(source)
+        for bar, base in zip(view["measures"], concert, strict=True):
+            assert bar["soundingKeySignature"] == base["keySignature"]
+            assert bar["keySignature"]["fifths"] == base["keySignature"]["fifths"] + shift
+            assert bar["writtenToSounding"] == dict(zip(("diatonic", "chromaticSemitones", "octaveChange"),
+                                                        interval))
+        doc = json.loads(source)
+        note = next(e for e in doc["notation"]["events"] if e["kind"] == "note")
+        assert (note["writtenPitch"]["step"], note["writtenPitch"]["octave"]) == (step, octave)
+        assert note["soundingPitch"]["step"] == "C" and note["soundingPitch"]["octave"] == 4
+        for voice in ("voice", "lower-voice"):
+            key = next(e["eventId"] for e in view["events"]
+                       if e["voiceId"] == voice and e["measureId"] == "bar:2")
+            scan = inspect_rest_splits(source, key)
+            assert scan["measure"] == view["measures"][2]
+            choice, = scan["candidates"]
+            assert choice["splitTick"] == 2400
+            reject("STALE_SOURCE", original, key, 2400, digest(source))
+            changed = split_rest(source, digest(source), key, 2400)
+            cut = split_rest(original, digest(original), key, 2400)
+            assert changed == stage_notation_transposition(cut, *interval).copy_bytes()
+            after = json.loads(changed)
+            assert note in after["notation"]["events"]
+            assert after["tracks"] == doc["tracks"] and after["timeline"] == doc["timeline"]
+            ids = [e["id"] for e in choice["added"]]
+            assert inspect_rest_joins(changed, ids[0])["measure"] == scan["measure"]
+            assert join_rests(changed, digest(changed), ids) == source
+    print("PASS four written-to-sounding intervals, both voices, absent key and exact rejoin")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
@@ -274,3 +318,4 @@ if __name__ == "__main__":
     check_split_positions()
     check_meter_changes()
     check_key_changes()
+    check_transposed_rests()

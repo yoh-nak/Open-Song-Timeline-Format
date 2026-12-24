@@ -15,7 +15,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **41** · △ Experimental **33** · E Reference example **47**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **42** · △ Experimental **33** · E Reference example **46**
 
 **Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [External analysis requests](#scope-analysis-external) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **1** ([Instrument stems](#scope-stems))
 
@@ -205,7 +205,7 @@ Linked symbols open the supporting evidence.
 | [Score layout](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | Coordinates for one staff and measure. No full engraving guarantee. |
 | [Single-voice notation](../../examples/sdk/notation-melody/stable.md#melody)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript and Python, 4/4, PPQ 480, eighth grid, 1–64 bars. Create, replace and reopen including rests and ties. 159 Windows x64 cases. |
 | [Extended notation](../../examples/sdk/notation-melody/voices.md#voices)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | One staff, up to two voices and eight notes per chord. Meter changes, pickups, dotted rhythm, triplets and quintuplets. TypeScript and Python, Windows x64, 72 cases. |
-| [Piano staff, beam and rest editing](../../examples/sdk/notation-melody/staff.md#staff)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | Python example. 216 split positions, 16 join ranges, pickup, meter and key changes, OSTFP verified. Fixed clefs only. DAW and rendering untested. Windows x64 · SDK 1.1.27 + develop |
+| [Piano staff, beam and rest editing](../../examples/sdk/notation-melody/staff.md#staff)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | Python example. 216 split positions, 16 join ranges, 4 fixed intervals, meter and key changes, OSTFP. Fixed clefs. DAW and rendering untested. Windows x64 · SDK 1.1.27 + develop |
 | [Grouped meter](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **P** | A | ? | — | ? | Python and JavaScript calculate group spans. Tested in Windows command-line clients. |
 | [Multi-measure rests](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **P** | A | ? | — | ? | Grouped display and editing. Reveal or split by Performance Tick with fixed visits in one part. |
 | [Rest grouping suggestions](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **P** | A | ? | — | ? | Optional v1 flag in TypeScript and Python. Suggestions leave the score unchanged. |
@@ -467,7 +467,7 @@ To attenuate a band manually, see [filters and EQ](#scope-filters). Automatic cl
 | [Loudness before and after cleanup](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | Measure the same selection in LUFS before and after external processing to level-match an audition. LUFS alone cannot quantify noise removal. |
 | [Stereo balance and mono compatibility](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | Compare mid and side levels and L/R correlation after processing. Check for cancellation in mono. Centered sound can include several instruments. |
 | [Pitch errors in white noise](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 285 synthetic mono windows at 44.1 kHz test when a pitch guide becomes unreliable. No cleaned waveform is produced. |
-| [Pitch correction for correlated noise](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 19 selected synthetic centers. Within 25 cents in 27/38 steady trials. All 114 transitions deferred. No edits. [Octave context](../../examples/sdk/audio-analysis/octave-context.md) |
+| [Pitch correction for correlated noise](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | Synthetic candidate probe. All 176 wrong octave choices on brief high notes became deferrals. No edits. [Octave probe](../../examples/sdk/audio-analysis/octave-probe.md) |
 | [Automatic noise reduction to audio](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | No verified path estimates a noise profile and exports cleaned audio. A filter can attenuate a chosen band, including music in that band. |
 
 <a id="area-separation"></a>
@@ -534,9 +534,9 @@ Editing Profile r1 lets a Tool propose changes to selected project data. The Cor
 
 Project Sync r1 tells Tools sharing an open project about committed changes. See [network collaboration](#area-network) for separate machines. [Draft](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **E** Reference example · **?** Unverified
+[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **?** Unverified
 
-**DAW / PLG / EXT**　**T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
+**DAW / PLG / EXT**　**T** Test host · **A** Component · **?** Unknown · **—** Not applicable
 
 **Tools**　**—** Not applicable
 
@@ -545,7 +545,7 @@ Project Sync r1 tells Tools sharing an open project about committed changes. See
 | [Project Sync · change notifications](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.x Python and TypeScript in-process hosts let all subscribers poll the latest commit before saving. Windows x64 tests cover 24 delivery orders and competing writes. |
 | [Read permissions and background refresh](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-grants"></a> | **P** | A | ? | — | — | Windows Python development wheel. Refresh all authorized views on commit, retain visible selected IDs and retire replaced grants. In memory, no independent DAW. |
 | [Undo and delayed notifications](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-undo"></a> | **P** | A | ? | — | — | Windows Python development wheel. One in-memory Undo/Redo level with new revisions. Separate JS client rejects late replies. No external DAW or disk recovery. |
-| [Reopen and resolve conflicting saves](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | — | The SQLite example checks the stored revision and operation ID after reopening. A lost reply can be checked before retrying a save. |
+| [Reopen and resolve conflicting saves](../../examples/sdk/tools-editing/README.md#stored-project-sync)<a id="scope-sync-save"></a> | **P** | A | ? | — | — | Windows Python development wheel, two SQLite connections. Conflicts retain local edits in memory. Confirm reload and check lost replies by operation ID. No automatic merge or external DAW. |
 | [Independent DAW integration](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | — | A reference host and the VST3 fixture cover the notification path. Independent DAW save, reopen and undo need separate traces. |
 
 <a id="area-plugin-control"></a>

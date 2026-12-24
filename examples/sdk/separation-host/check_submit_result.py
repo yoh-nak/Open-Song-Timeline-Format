@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from check_prepare_cancel import terminal
 from check_track_set import make_pair, reject, ORIGIN, FRAMES
-from mix_queue import JobFailure, JobResult, MixQueue
+from mix_queue import JobFailure, JobResult, MixQueue, QueueStatus
 from remix import render
 from track_set import TrackSet, require
 
@@ -38,6 +38,8 @@ def check(lib, root):
         return render(*args, **kwargs)
 
     try:
+        empty = QueueStatus(8, 0, 0, 0, 0, 0, 0)
+        require(queue.queue_status() == empty and empty.available == 8, "Initial capacity")
         denied("empty")
         host.add("A", root/"input/session", ORIGIN)
         host.save(folder)
@@ -67,10 +69,18 @@ def check(lib, root):
             denied("duplicate")
             waiting = [queue.submit_result(root/f"queued-{i}.wav", ORIGIN, 1).job for i in range(7)]
             require(all(waiting), "Lost capacity after rejection")
+            full = queue.queue_status()
+            require(full == QueueStatus(8, 7, 1, 0, 0, 0, 0) and full.available == 0, "Not full")
             denied("queue_full", path=root/"next.wav")
             for job in waiting:
                 queue.cancel(job)
+            stopped = queue.queue_status()
+            require(stopped == QueueStatus(8, 0, 1, 0, 0, 0, 7) and stopped.completed == 7
+                    and stopped.available == 0 and full.queued == 7, "Released before collection")
+            denied("queue_full", path=root/"next.wav")
+            for index, job in enumerate(waiting, 1):
                 require(queue.finish_result(job) == JobResult("cancelled"), "Failed to free slot")
+                require(queue.queue_status().available == index, "Wrong free slot count")
             next_job = queue.submit_result(root/"next.wav", ORIGIN, FRAMES).job
             require(next_job is not None, "Capacity not recovered")
             release.set()
@@ -83,11 +93,13 @@ def check(lib, root):
                 legacy.destination.read_bytes() == dest.read_bytes() == next_job.destination.read_bytes(),
                 "Legacy output differs")
         require(not list(root.glob(".mix-job-*")), "Temporary directory leaked")
+        require(queue.queue_status() == empty, "Legacy job retained")
     finally:
         release.set()
         queue.close()
         host.close()
     reject(lambda: queue.submit_result(dest, ORIGIN, FRAMES))
+    reject(queue.queue_status)
     require(len(codes) == 10, "Missing rejection coverage")
     print(len(codes), "rejection codes, eight slots, retry and legacy WAV match", FRAMES, "frames")
 

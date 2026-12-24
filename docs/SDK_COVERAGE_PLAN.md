@@ -1,5 +1,5 @@
 # SDK coverage plan / SDK対応範囲計画
-2026-12-23 - 9ad56aae4 - [Pitch batch history](../tools/audio_editing.md#pitch-history) - Windows x64 Python and Node preview, 4 exact undo and redo pairs after relocation. Direct version selection matched undo on all four. [Natural breaks](../tools/audio_editing.md#natural-breaks) preserved across four voiced edits in two recordings. [Selective restore](../tools/audio_editing.md#restore-span) matched four donor spans and current exteriors, with undo and redo. A separate nonconstant curve matched on m2. [History comparison](../tools/audio_editing.md#history-diff) identified four changed spans on two takes, excluding curve-only differences in undetected regions. Two multi-version restore batches matched in both orders with one undo/redo per batch. [Local A/B](../tools/audio_editing.md#phrase-listen) checked 16 clips and 24 trials per session. Two simulated sessions yielded 32 comparisons and 16 controls. Duplicate sessions rejected. Device and LLM requests through host DSP are planned only. No DAW or listening evidence.
+2026-12-23 - 9ad56aae4 - [Pitch batch history](../tools/audio_editing.md#pitch-history) - Windows x64 Python and Node preview, 4 exact undo and redo pairs after relocation. Direct version selection matched undo on all four. [Natural breaks](../tools/audio_editing.md#natural-breaks) preserved across four voiced edits in two recordings. [Selective restore](../tools/audio_editing.md#restore-span) matched four donor spans and current exteriors, with undo and redo. A separate nonconstant curve matched on m2. [History comparison](../tools/audio_editing.md#history-diff) identified four changed spans on two takes, excluding curve-only differences in undetected regions. [Verified selection](../tools/audio_editing.md#restore-diff) reproduced two individual and two batch previews and rejected 18 invalid requests. Two multi-version restore batches matched in both orders with one undo/redo per batch. [Local A/B](../tools/audio_editing.md#phrase-listen) checked 16 clips and 24 trials per session. Two simulated sessions yielded 32 comparisons and 16 controls. Duplicate sessions rejected. Device and LLM requests through host DSP are planned only. No DAW or listening evidence.
 2026-12-23 - bb0e21a01 - [Batch pitch revision](../tools/audio_editing.md#batch-span) - Windows x64 Python and Node preview, four two-span vocal edits, eight matches to independent spans. No DAW or listening evidence.
 2026-12-22 · 978ca487e · [OSTFP for host-selected IPA voices](../examples/sdk/offline-singing/voice-archive.md#en) Windows x64, two voices, verified stored and resynthesized C# PCM. No DAW or real-time test.
 
@@ -311,6 +311,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 [separation-host/16](../examples/sdk/separation-host/README.md#finish-result) · Windows x64 rc.4, Python 3.12.14. Path-free results tested with a real destination conflict and simulated link and cleanup errors. Published WAVs retained.
 
 [separation-host/17](../examples/sdk/separation-host/README.md#submit-result) · Windows x64 rc.4, Python 3.12.14. Ten submission rejection codes, eight slots, recovery and 70,037-frame WAV match with legacy submit. Simulated I/O errors.
+
+[separation-host/18](../examples/sdk/separation-host/README.md#queue-status) · Windows x64 rc.4, Python 3.12.14. Eight slots, six simultaneous job categories and out-of-order collection verified. Completed jobs retain slots until collected.
 
 
 2026-12-21 · 01c0194f6 · [Pitch edge A/B](../tools/pitch_edge_study.md#edge-listen) · Internal f2/up comparison on Windows x64. Balanced start and end pairs with separate identical controls. Muted Edge 159 playback and synthetic answer round trip only. 現行版と試作版の比較用。人の聴感と実DAWは未確認。既存の境界処理とSDKは変更なし。
@@ -1715,6 +1717,8 @@ The audio-analysis example compares four weak peak rankings on string passages w
 The audio-analysis example compares equal counts of weak peaks at three minimum distances from retained string onsets.
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
+
+The offline onset-octave-probe/1 diagnostic tested explicit peak and suboctave candidates. It deferred 176 incorrect lower choices on brief high notes and all transitions. This is separate from native pitch estimation.
 
 The offline onset-octave-context/1 example reused 19 flagged synthetic centers. With a central spectral check, 27 of 38 steady trials fell within 25 cents and all 114 transitions were deferred.
 
@@ -4704,3 +4708,7 @@ Windows x64 C ABI 1 preserves the six calls, block and MIDI semantics, error val
 ### Managed Project Sync
 
 Python development preview [ostf_sdk.project_sync](../sdk/python/README.md#managed-project-sync-preview) exposes ProjectSession, ProjectView and Subscription for scoped background refresh and one in-memory Undo/Redo level. [Installed host and JS replay](../examples/sdk/tools-editing/README.md#managed-project-sync). Persistence and independent DAWs remain separate.
+
+### Stored Project Sync
+
+Python development preview [StoredProjectSession](../sdk/python/README.md#stored-project-sync-preview) adds conditional SQLite saves and confirmed reload to ProjectSession. [Two connections and lost responses](../examples/sdk/tools-editing/README.md#stored-project-sync). No automatic merge, process crash recovery of unsaved edits or independent DAW verification.

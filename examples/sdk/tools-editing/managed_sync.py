@@ -89,3 +89,6 @@ def check_session(original, edited, note, encode, expect_error):
     assert racing.project == original and racing.notice(observer, 1) is None
     expect_error(lambda: racing.undo(observer, observer.snapshot), invalid)
     racing.close()
+
+    from stored_sync import check_storage
+    check_storage(original, edited, views, note, expect_error)

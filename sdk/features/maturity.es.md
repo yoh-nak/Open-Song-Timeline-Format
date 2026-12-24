@@ -15,7 +15,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **41** · △ Experimental **33** · E Ejemplo de referencia **47**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **42** · △ Experimental **33** · E Ejemplo de referencia **46**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Solicitudes externas de análisis](#scope-analysis-external) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
@@ -205,7 +205,7 @@ Los símbolos enlazados llevan a las pruebas.
 | [Diseño de partituras](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
 | [Notación de una voz](../../examples/sdk/notation-melody/stable.md#melody.es)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript y Python, 4/4, PPQ 480, corcheas, 1–64 compases. Creación, sustitución y lectura con silencios y ligaduras. 159 casos en Windows x64. |
 | [Notación ampliada](../../examples/sdk/notation-melody/voices.md#voices.es)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | Un pentagrama, hasta dos voces y ocho notas por acorde. Cambios de compás, anacrusa, puntillos, tresillos y quintillos. TypeScript y Python, Windows x64, 72 casos. |
-| [Pentagramas, barras y silencios de piano](../../examples/sdk/notation-melody/staff.md#staff.es)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | Ejemplo Python. 216 posiciones, 16 uniones, anacrusa, cambios de compás y armadura, OSTFP. Claves fijas. Sin pruebas de DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop |
+| [Pentagramas, barras y silencios de piano](../../examples/sdk/notation-melody/staff.md#staff.es)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | Ejemplo Python. 216 posiciones, 16 uniones, 4 intervalos fijos, cambios de compás y armadura, OSTFP. Claves fijas. Sin pruebas de DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop |
 | [Agrupación métrica](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **P** | A | ? | — | ? | Python y JavaScript calculan grupos métricos. Probado en consola de Windows. |
 | [Silencios de varios compases](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **P** | A | ? | — | ? | Silencios agrupados. Apertura y división por tick de reproducción con visitas fijas en una parte. |
 | [Sugerencias de silencios múltiples](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **P** | A | ? | — | ? | Opción v1 en TypeScript y Python. Las sugerencias conservan la partitura. |
@@ -467,7 +467,7 @@ Para atenuar una banda manualmente, consulta [filtros y EQ](#scope-filters). La 
 | [Sonoridad antes y después de la limpieza](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | Mide los LUFS del mismo tramo antes y después del proceso externo para igualar niveles al escuchar. Los LUFS no miden por sí solos el ruido eliminado. |
 | [Correlación estéreo y compatibilidad mono](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | Compara niveles central y lateral y la correlación estéreo para detectar cancelaciones en mono. El centro puede contener varios instrumentos. |
 | [Errores de tono con ruido blanco](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 285 ventanas mono sintéticas a 44,1 kHz muestran cuándo conviene revisar la guía de tono. No se genera audio limpio. |
-| [Corrección de tono estimado con ruido correlacionado](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 19 centros sintéticos. 27/38 aciertos dentro de 25 cents con tono estable. 114 transiciones sin decidir. Sin edición. [Contexto de octava](../../examples/sdk/audio-analysis/octave-context.md) |
+| [Corrección de tono estimado con ruido correlacionado](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | En la prueba sintética se aplazaron 176 errores de octava en notas altas breves. Sin edición. [Prueba de octavas](../../examples/sdk/audio-analysis/octave-probe.md) |
 | [Reducción automática de ruido con salida de audio](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | No se ha verificado una vía que estime el perfil de ruido y exporte audio limpio. Un filtro atenúa también la música de la banda elegida. |
 
 <a id="area-separation"></a>
@@ -534,9 +534,9 @@ Editing Profile r1 permite proponer cambios en datos seleccionados del proyecto.
 
 Project Sync r1 avisa de cambios confirmados a las Tools del mismo proyecto abierto. Para otros equipos, consulta [colaboración en red](#area-network). [Borrador](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa · **E** Ejemplo de referencia · **?** Sin verificar
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa · **?** Sin verificar
 
-**DAW / PLG / EXT**　**T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
+**DAW / PLG / EXT**　**T** Host de prueba · **A** Componente · **?** Sin verificar · **—** No aplica
 
 **Tools**　**—** No aplica
 
@@ -545,7 +545,7 @@ Project Sync r1 avisa de cambios confirmados a las Tools del mismo proyecto abie
 | [Project Sync · avisos de cambios](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.x en Python y TypeScript dentro del proceso. Todo suscriptor consulta la revisión antes de guardar. Windows x64 cubre 24 órdenes de entrega y publicaciones en conflicto. |
 | [Permisos y actualización en segundo plano](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-grants"></a> | **P** | A | ? | — | — | Wheel Python de desarrollo en Windows. Actualiza las vistas autorizadas, conserva los ID seleccionados visibles e invalida permisos sustituidos. En memoria, sin DAW externo. |
 | [Deshacer y avisos tardíos](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-undo"></a> | **P** | A | ? | — | — | Wheel Python de desarrollo en Windows. Un nivel de deshacer y rehacer en memoria con nueva revisión. Cliente JS separado rechaza respuestas tardías. Sin DAW externo ni recuperación en disco. |
-| [Reapertura y conflictos al guardar](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | — | El ejemplo SQLite comprueba revisión e ID tras reabrir. Si se pierde la respuesta se consulta el resultado antes de reintentar. |
+| [Reapertura y conflictos al guardar](../../examples/sdk/tools-editing/README.md#stored-project-sync)<a id="scope-sync-save"></a> | **P** | A | ? | — | — | Wheel Python de desarrollo en Windows, dos conexiones SQLite. Conserva cambios en memoria ante conflictos. Recarga confirmada y consulta por ID de operación. Sin fusión automática ni DAW externo. |
 | [Pruebas en DAW independientes](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | — | Se probó la notificación en el anfitrión de referencia y VST3. Faltan trazas propias de guardado, reapertura y deshacer en DAW independientes. |
 
 <a id="area-plugin-control"></a>

@@ -290,3 +290,34 @@ def update(original, edited, note_id):
 - `SDK.STALE_ARTIFACT` requires a fresh review or subscription. `SDK.INVALID_ARGUMENT` covers malformed views, unknown scopes, invalid selections and unavailable history. Keep `host.project: ByteSequence`, write authorization, validation and confirmation on the trusted host. Only send authorized views to Tools. This in-memory helper does not save, implement a transport or enforce process isolation.
 
 [Installed consumer](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/tools-editing/README.md#managed-project-sync)
+
+## Stored Project Sync preview
+
+Use `ostf_sdk.project_sync.StoredProjectSession` when two host windows can edit
+the same saved project. Existing in-memory `ProjectSession` users need no migration.
+On a serialized host thread, open a caller-owned `SqliteEfficientCheckpointStorage`
+and reserve one namespace per project. Initialize a new namespace once with
+`storage.replace(namespace, None, original, "create-id")` and check for state
+`saved`. Never reuse the namespace for another project.
+
+```python
+from ostf_sdk.project_sync import StoredProjectSession
+
+def prepare_edit(storage, views, edited):
+    session = StoredProjectSession("window-42", storage, "song", views)
+    editor = session.subscribe("score")
+    session.commit(editor, editor.snapshot, edited)
+    # Keep the session open in the host until the conflict is resolved.
+    return session, editor
+
+# session, editor = prepare_edit(storage, views, edited)
+# revision = session.save(editor, editor.snapshot, "save-42")
+```
+
+- `StoredProjectSession(instance_id, storage, namespace: str, project_views)` reads existing bytes. Use the same projection contract as [ProjectSession](#managed-project-sync-preview). Validate artifacts and authorize writes in the host. A subscription is a freshness check, not write permission.
+- `save(sub, base: ProjectSyncSnapshot, operation_id: str) -> str` returns the new `storage_revision`. The reviewed snapshot must be current. Save leaves Tool notifications and project history unchanged. `saved_revision: int` tracks the adopted **session** revision. Retain the namespace, pre-save storage revision, exact byte identity and unique operation ID before writing.
+- On a lost response, retry the unchanged pending save with the same ID or call `storage.read_save_receipt(namespace, prior_revision, identity, operation_id)` after reopening. A receipt proves that write committed. Check the head separately. A missing receipt does not authorize an unconditional overwrite. Use a new operation ID for a new save. SQLite exceptions propagate.
+- `reload(sub, base, reviewed: EfficientCheckpointRecord, *, discard_unsaved=False) -> int` takes the record from `storage.read(namespace)`. Preserve/export local bytes first if needed. Set the flag to True only after explicit confirmation for both reviewed versions. Adoption refreshes current views and clears Undo/Redo. A clean reload of the same checkpoint is a no-op. Other writers may advance after the final read. The next save checks the adopted revision.
+- `SDK.STALE_ARTIFACT` requires fresh review for a missing checkpoint, stale handle, conflict or unconfirmed discard. `SDK.IDEMPOTENCY_CONFLICT` indicates a reused ID with a different base or content. Empty IDs yield `SDK.INVALID_ARGUMENT`. Storage byte limits yield `SDK.RESOURCE_LIMIT`. Close the session and storage separately.
+
+[Runnable conflict and recovery test](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/tools-editing/README.md#stored-project-sync)

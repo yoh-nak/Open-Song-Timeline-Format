@@ -30,9 +30,10 @@ struct Queue {
 
 int main(int argc,char **argv) {
     const bool periodic=argc==3 && !std::strcmp(argv[1],"--wasapi-period");
-    const bool sliced=argc==3 && !std::strcmp(argv[1],"--wasapi-slice");
-    unsigned requested=0;
-    if (periodic || sliced) {
+    const bool pedals=argc==2 && !std::strcmp(argv[1],"--wasapi-pedals");
+    const bool sliced=pedals || (argc==3 && !std::strcmp(argv[1],"--wasapi-slice"));
+    unsigned requested=pedals ? 128u : 0u;
+    if (!pedals && (periodic || sliced)) {
         for (unsigned n:{64u,128u,256u}) if (std::to_string(n)==argv[2]) requested=n;
         CHECK(requested || (periodic && !std::strcmp(argv[2],"min")));
     }
@@ -72,7 +73,7 @@ int main(int argc,char **argv) {
     b.in_events=&q.api;
     if (argc>1) {
         int status=0;
-        if (device) status=device_run(p,b,q,mmcss,sustained,periodic,sliced,requested,f,&host,desc->id);
+        if (device) status=device_run(p,b,q,mmcss,sustained,periodic,sliced,pedals,requested,f,&host,desc->id);
         else for (unsigned width:{64u,128u,256u,480u})
             CHECK(!measure_blocks(p,b,q,width,paced));
         p->stop_processing(p);

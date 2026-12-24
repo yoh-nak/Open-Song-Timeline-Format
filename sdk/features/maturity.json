@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Python example. 216 split positions, 16 join ranges, pickup, meter and key changes, OSTFP verified. Fixed clefs only. DAW and rendering untested. Windows x64 · SDK 1.1.27 + develop"
+      "Python example. 216 split positions, 16 join ranges, 4 fixed intervals, meter and key changes, OSTFP. Fixed clefs. DAW and rendering untested. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "Python参照例。分割位置216件、結合範囲16件、弱起、拍子・調号変更、OSTFP往復を確認。音部記号は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "Python参照例。分割位置216件、結合範囲16件、固定移調4種、弱起、拍子・調号変更、OSTFP往復を確認。音部記号は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "Ejemplo Python. 216 posiciones, 16 uniones, anacrusa, cambios de compás y armadura, OSTFP. Claves fijas. Sin pruebas de DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "Ejemplo Python. 216 posiciones, 16 uniones, 4 intervalos fijos, cambios de compás y armadura, OSTFP. Claves fijas. Sin pruebas de DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "Python 示例。已验证 216 个拆分位置、16 个合并范围、弱起、拍号和调号变化及 OSTFP 往返。仅限固定谱号。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "Python 示例。已验证 216 个拆分位置、16 个合并范围、4 种固定移调、弱起、拍号和调号变化及 OSTFP 往返。仅限固定谱号。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {
@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "19 selected synthetic centers. Within 25 cents in 27/38 steady trials. All 114 transitions deferred. No edits. [Octave context](../../examples/sdk/audio-analysis/octave-context.md)"
+      "Synthetic candidate probe. All 176 wrong octave choices on brief high notes became deferrals. No edits. [Octave probe](../../examples/sdk/audio-analysis/octave-probe.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成音19窓の前後を比較。音高一定では38件中27件が25セント以内。音高変化時の114件は全件保留し、原音を編集しません。 [前後の窓とオクターブ判定](../../examples/sdk/audio-analysis/octave-context.md)"
+      "合成音で候補を比較。短い高音を1オクターブ低く選んだ176件を保留に変更。音高変化時は全件保留。自動編集なし。 [オクターブ候補の検証](../../examples/sdk/audio-analysis/octave-probe.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "19 centros sintéticos. 27/38 aciertos dentro de 25 cents con tono estable. 114 transiciones sin decidir. Sin edición. [Contexto de octava](../../examples/sdk/audio-analysis/octave-context.md)"
+      "En la prueba sintética se aplazaron 176 errores de octava en notas altas breves. Sin edición. [Prueba de octavas](../../examples/sdk/audio-analysis/octave-probe.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "复用19个合成中心窗口，恒定音高38例中27例在25音分以内。114个变化条件均暂缓判断。未编辑原音。 [八度判断与相邻窗口](../../examples/sdk/audio-analysis/octave-context.md)"
+      "合成音候选测试中，短高音被误选为低八度的176例均改为暂缓判断。无编辑。 [八度候选验证](../../examples/sdk/audio-analysis/octave-probe.md)"
     ]
   },
   "noise-reduction": {
@@ -3151,23 +3151,23 @@
   },
   "sync-save": {
     "area": "project-sync",
-    "level": "example",
-    "target": "../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id",
+    "level": "preview",
+    "target": "../../examples/sdk/tools-editing/README.md#stored-project-sync",
     "en": [
       "Reopen and resolve conflicting saves",
-      "The SQLite example checks the stored revision and operation ID after reopening. A lost reply can be checked before retrying a save."
+      "Windows Python development wheel, two SQLite connections. Conflicts retain local edits in memory. Confirm reload and check lost replies by operation ID. No automatic merge or external DAW."
     ],
     "ja": [
       "再読込・保存競合の解決",
-      "SQLite参照例で保存改訂と操作IDを照合します。保存応答が失われても、再読込後に確定の有無を調べてから再試行できます。"
+      "WindowsのPython開発版wheelとSQLiteの2接続で検証。競合時は未保存の編集をメモリに保持。確認後の再読込と、応答消失時の操作ID照合に対応。自動統合と外部DAWは対象外です。"
     ],
     "es": [
       "Reapertura y conflictos al guardar",
-      "El ejemplo SQLite comprueba revisión e ID tras reabrir. Si se pierde la respuesta se consulta el resultado antes de reintentar."
+      "Wheel Python de desarrollo en Windows, dos conexiones SQLite. Conserva cambios en memoria ante conflictos. Recarga confirmada y consulta por ID de operación. Sin fusión automática ni DAW externo."
     ],
     "zh": [
       "重开与保存冲突处理",
-      "SQLite 示例在重开后核对存储修订号及操作 ID。丢失响应时先确认结果再重试。"
+      "Windows Python 开发版 wheel 通过两个 SQLite 连接验证。冲突时保留内存中的本地编辑，确认后重新加载，可按操作 ID 核对丢失的保存响应。不含自动合并或外部 DAW。"
     ]
   },
   "sync-daw": {

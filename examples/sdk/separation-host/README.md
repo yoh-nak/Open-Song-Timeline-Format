@@ -1064,6 +1064,53 @@ generan excepciones. Se conserva submit.
 受理后才验证音频，受理时不预留文件。任务包含目标路径，仅在宿主内使用。队列关闭或线程错误仍会
 抛出异常。保留原有 submit 接口。
 
+<a id="queue-status"></a>
+## separation-host/18 · Queue capacity / キューの空き状況 / Capacidad de la cola / 队列容量
+
+[mix_queue.py](mix_queue.py) · [check_queue_status.py](check_queue_status.py) · [check_submit_result.py](check_submit_result.py) · [Submission](#submit-result)
+
+`MixQueue.queue_status() -> QueueStatus` · `capacity`, `available`, `queued`, `running`,
+`completed`, `ready`, `stale`, `failed`, `cancelled` (int)
+
+```python
+def show_capacity(queue):
+    view = queue.queue_status()
+    print(view.available, view.queued, view.running, view.completed)
+    return view.available > 0
+```
+
+```text
+                     available   queued   running   completed   capacity
+8 jobs submitted         0         7         1          0           8
+7 queued jobs cancelled  0         0         1          7           8
+7 results collected      7         0         1          0           8
+```
+
+`python check_queue_status.py LIBRARY` · `python check_submit_result.py LIBRARY`
+
+**English** — Poll on the editor thread to display remaining slots. Each immutable snapshot
+counts every outstanding ticket once. Running includes preparation, rendering and cancellation
+in progress. Completed counts uncollected results only (ready + stale + failed + cancelled).
+Only successful worker results split into ready and stale. Recheck when finishing. Polling
+does not reserve a slot or publish a WAV. Collect each ticket with finish or finish_result.
+
+**日本語** — 編集スレッドから照会し、追加で依頼できる件数を表示します。各ジョブを1回だけ数え、
+取得した値は後から変わりません。running は準備中・書き出し中・中断処理中です。
+completed は未回収の終了件数で、確定待ち（ready）、失効（stale）、失敗（failed）、
+中断済み（cancelled）の合計です。正常に処理を終えた結果だけを確定待ちと失効に分けます。
+照会では枠の予約やWAVの確定は行いません。finish または finish_result で結果を回収すると枠が空きます。
+
+**Español** — Consulte desde el hilo del editor. Cada captura inmutable cuenta cada tarea
+una vez. running incluye preparación, mezcla y cancelación en curso. completed suma solo
+los resultados pendientes de recoger (ready, stale, failed y cancelled). Solo los éxitos
+se dividen entre ready y stale. Consultar no reserva plazas ni publica audio. Recoja cada
+resultado con finish o finish_result para liberar su plaza.
+
+**简体中文** — 在编辑线程查询可用名额。每份不可变快照只统计每个任务一次。running 包括准备、
+渲染和正在取消的任务。completed 仅统计尚未回收的结束任务，等于 ready、stale、failed 和
+cancelled 之和。只有处理成功的任务才区分 ready 和 stale。查询不会预留名额或发布 WAV。
+使用 finish 或 finish_result 回收结果后才释放名额。
+
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
 

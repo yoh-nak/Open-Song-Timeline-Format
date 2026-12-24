@@ -49,6 +49,8 @@
 
 [separation-host/17](../../../../examples/sdk/separation-host/README.md#submit-result) · Windows x64 rc.4, Python 3.12.14. 验证十种拒绝原因、八个任务名额及重试。70,037帧 WAV 与原接口一致。模拟读写错误。
 
+[separation-host/18](../../../../examples/sdk/separation-host/README.md#queue-status) · Windows x64 rc.4, Python 3.12.14. 验证八个名额、六种状态同时统计及乱序回收。结束任务在回收前仍占用名额。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。
@@ -1128,6 +1130,8 @@ audio-analysis 示例以相同的每段新增数量比较四种弦乐弱峰筛�
 audio-analysis 示例以三种与已有弦乐起音的最小间隔比较相同数量的弱峰。
 
 audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和固定添加五个候选。
+
+离线示例 onset-octave-probe/1 独立于常规音高估计，比较主峰和一半频率。所有音高变化条件均暂缓判断，包括176个短高音误选案例。
 
 离线示例 onset-octave-context/1 复用19个合成中心窗口。核对中央频谱后，恒定音高38例中27例在25音分以内，114个音高变化条件均暂缓判断。
 
