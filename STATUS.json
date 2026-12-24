@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterSchedule": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "6c4546fe15b7a26ba1becf4ee2be59beea3a2de8",
+    "source": "examples/sdk/effects-host/peak_queue.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#schedule",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed including offline 44.1/48 kHz, packet lengths 1/5/7/16, 64 expired requests and UINT64_MAX. Direct-call audit 69 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 5625 scheduled recalls, 1440000 exact frames, max 496.3 us, no overruns. Catalog 12 passed.",
+    "limits": "Optional C11 example. Strictly increasing absolute processing frames. One controller and one audio owner, 64 shared slots. Reset stopped on seek. No DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-schedule.csv"
+  },
   "onsetHalfPeriod": {
     "branch": "develop",
     "verifiedSource": "8ccf13735044a6a08929283a114549782aba0625",
