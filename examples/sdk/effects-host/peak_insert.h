@@ -21,6 +21,11 @@ int32_t peak_create_bypassable(unsigned hz, size_t maximum, double ceiling_db,
    Reversible 64-output-frame fade. Dry content can exceed the ceiling.
    Reset clears both histories and snaps to the selected endpoint. */
 int32_t peak_set_bypass(peak_insert *s, int bypass);
+/* Optional stereo-linked sample cap after bypass, including drain. Linear
+   0..1, zero mutes. Off by default. Update between calls on the processing
+   owner. Effective next output frame, retained across reset, no smoothing. */
+int32_t peak_set_output_limit(peak_insert *s, float limit);
+int32_t peak_clear_output_limit(peak_insert *s);
 void peak_destroy(peak_insert *s);
 int32_t peak_latency(const peak_insert *s, size_t *frames);
 int32_t peak_reset(peak_insert *s, float trim);

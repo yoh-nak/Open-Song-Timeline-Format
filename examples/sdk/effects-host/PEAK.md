@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+バイパス中の原音も制限するには[最終出力制限](#guard)を有効にします。既定は無効です。処理スレッドで呼び出しの合間に線形振幅を0〜1で指定すると、次の出力から末尾まで左右同率で制限します。0は消音。リセット後も保持し、解除で元の動作に戻ります。急な変更で歪みやクリックが生じ得ます。
+
 オン・オフで音の位置を変えたくないときは [peak_create_bypassable](#bypass) で作成します。ブロック間に peak_set_bypass で1を指定すると入力ゲイン適用前の原音へ、0で処理音へ移ります。原音も先読み分だけ遅らせ、出力側の64フレームで切り替えます。途中で反転できます。原音が混ざる間は設定上限を超えることがあります。バイパス中もリミッターは動作し、復帰時にリリースの履歴が続きます。
 
 固定長の出力では、最後の入力を処理してから未使用部分だけを peak_fill_tail_lr（左右交互）または peak_fill_tail（左右別）に渡します。遅れた音を先に書き、余りを無音で埋めます。written は無音埋めを除いた回収数です。容量いっぱいなら次の出力でも回収を続けます。先読み48フレームは48 kHzで1 msです。最後の出力を返却した後、デバイスの再生待ちがなくなるまで待ってから停止します。
@@ -15,6 +17,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+Enable the [output guard](#guard) to include dry bypass. It defaults off. Set a linear amplitude from 0 to 1 between calls on the processing thread. Both channels share attenuation from the next output frame through drain. Zero mutes. Reset retains it and clear restores normal operation. Abrupt changes can click or distort.
 
 Use [peak_create_bypassable](#bypass) to keep timing fixed. Between blocks call peak_set_bypass with 1 for untrimmed input or 0 for limited audio. Dry samples follow the same delay. The fade spans 64 output frames and can reverse mid-fade. Dry content can exceed the ceiling, including during fades. The limiter keeps processing so the release history continues on return.
 
@@ -27,6 +31,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Active el [límite de salida](#guard) para incluir la señal directa. Está desactivado inicialmente. Entre llamadas del hilo de audio, indique una amplitud lineal de 0 a 1. Ambos canales se atenúan por igual desde la siguiente muestra hasta la cola. Cero silencia. El reinicio conserva el límite y puede desactivarlo con clear. Los cambios bruscos pueden causar clics o distorsión.
+
 Use [peak_create_bypassable](#bypass) para mantener la latencia. Entre bloques llame a peak_set_bypass con 1 para la entrada sin ganancia o 0 para la señal limitada. La entrada conserva el mismo retardo. La transición de 64 tramas de salida puede invertirse. La señal directa puede superar el techo incluso durante la transición. El limitador mantiene el historial de recuperación.
 
 Para paquetes de tamaño fijo, procese la última entrada y pase solo el espacio restante a peak_fill_tail_lr (intercalado) o peak_fill_tail (planar). Escriben el audio pendiente y rellenan el resto con silencio. written excluye el relleno. Si se llena toda la capacidad, continúe en el paquete siguiente. A 48 kHz, 48 tramas añaden 1 ms. Antes de detener el dispositivo, deje que consuma el último paquete.
@@ -37,6 +43,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+启用[最终输出限制](#guard)也可限制旁通原声。默认关闭。在处理线程的两次调用之间设置 0 到 1 的线性振幅，从下一输出帧到尾音，左右声道按相同比例衰减。0 表示静音。重置保留限制，清除后恢复原有行为。突变可能产生咔嗒声或失真。
 
 使用 [peak_create_bypassable](#bypass) 保持延迟不变。块间调用 peak_set_bypass，1 切换至输入增益前的原声，0 返回限幅输出。原声同样延迟，切换持续 64 个输出帧，可中途反向。混入原声时可能超过设定上限，包括过渡期间。旁通时限幅器持续工作，恢复时保留释放历史。
 
@@ -168,4 +176,27 @@ The remaining three delayed pairs emerged in order through planar drain and inte
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-bypass > bypass.csv
 python check_dense.py --peak-tail bypass.csv
+```
+
+<a id="guard"></a>
+### Final sample cap · [C99 example](embed/peak.c) · [Measured packets](peak-guard.csv)
+
+```c
+int32_t peak_set_output_limit(peak_insert *s, float limit);
+int32_t peak_clear_output_limit(peak_insert *s);
+```
+
+These optional example functions leave the rc.5 ABI and the prepared limiter ceiling in dBFS unchanged. Split a block at the desired **output** frame. Set the cap before processing that frame, even during drain. A null instance or a nonfinite or out-of-range cap returns PORTABLE_DSP_C_INVALID_ARGUMENT without changing state. Success returns PORTABLE_DSP_C_OK. Clear disables only this stage. No extra delay, lookahead, smoothing or true-peak detection.
+
+| Delayed dry L/R | Linear cap | Output L/R |
+|---|---|---|
+| 2 / −1 | 0.5 | 0.5 / −0.25 |
+| 1 / −4 | 0.25 | 0.0625 / −0.25 |
+| 2 / −1 | 0 | 0 / 0 |
+
+Windows x64, offline 44.1/48 kHz including seek replay. Muted WASAPI 48 kHz, 30 s, 48 frames of lookahead. The host set 0.25 and 0.5 alternately every 128 frames (11250 writes), switched bypass every 256 frames and applied 809963 compressor events. All 1440000 stereo frames matched the independent reference including drain and padding. 3000 packets of 480 frames, maximum DSP time 256.3 µs, minimum queue margin 19740.2 µs. No observed overruns, empty queues or late releases. One run, no DAW guarantee.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-guard > guard.csv
+python check_dense.py --peak-tail guard.csv
 ```

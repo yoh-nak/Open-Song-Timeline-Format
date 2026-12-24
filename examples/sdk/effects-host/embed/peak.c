@@ -67,7 +67,43 @@ static int bypass_test(unsigned hz) {
     return 0;
 }
 
+static int guard_test(unsigned hz) {
+    peak_insert *s=NULL;
+    CHECK(!peak_create(hz,8,0,0,0,4096,1,&s));
+    CHECK(!peak_set_output_limit(s,.5f));
+    float lr[]={1,-.25f,.125f,-.25f};
+    CHECK(!peak_process_lr(s,lr,2,4));
+    CHECK(lr[0]==.5f && lr[1]==-.125f && lr[2]==.125f && lr[3]==-.25f);
+    peak_destroy(s);
+    CHECK(!peak_create_bypassable(hz,8,0,0,3,4096,1,&s));
+    CHECK(!peak_set_bypass(s,1) && !peak_reset(s,1));
+    float l[]={2,1,2}, r[]={-1,-4,-1};
+    CHECK(!peak_process(s,l,r,3));
+    CHECK(!peak_set_output_limit(s,.5f));
+    CHECK(peak_set_output_limit(s,NAN)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_set_output_limit(s,-.1f)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_set_output_limit(s,1.1f)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    size_t written=0;
+    CHECK(!peak_drain(s,l,r,1,&written) && written==1 && l[0]==.5f && r[0]==-.25f);
+    CHECK(!peak_set_output_limit(s,.25f));
+    CHECK(!peak_drain_lr(s,lr,1,2,&written) && written==1 && lr[0]==.0625f && lr[1]==-.25f);
+    CHECK(!peak_set_output_limit(s,0));
+    lr[2]=lr[3]=9;
+    CHECK(!peak_drain_lr(s,lr,2,4,&written) && written==1);
+    CHECK(!lr[0] && !lr[1] && lr[2]==9 && lr[3]==9);
+    CHECK(!peak_reset(s,1));
+    float data[]={2,-1,2,-1,2,-1,2,-1};
+    CHECK(!peak_process_lr(s,data,4,8) && !data[6] && !data[7]);
+    CHECK(!peak_clear_output_limit(s));
+    CHECK(!peak_process_lr(s,data,1,2) && data[0]==2 && data[1]==-1);
+    CHECK(!peak_set_bypass(s,0) && !peak_set_output_limit(s,1));
+    CHECK(!peak_process_lr(s,data,1,2) && data[0]==1 && data[1]==-.5f);
+    peak_destroy(s);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!guard_test(hz));
     CHECK(!bypass_test(hz));
     peak_insert *s=NULL;
     size_t latency=99,written=99;

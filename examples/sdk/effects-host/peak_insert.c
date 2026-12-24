@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "peak_insert.h"
 #include <float.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -10,7 +11,8 @@ struct peak_insert {
     float *scratch;
     float start, target;
     unsigned step;
-    int bypassable, bypass;
+    int bypassable, bypass, guarded;
+    float limit;
     unsigned dry_steps;
     size_t delay, cursor;
     float *dry;
@@ -134,6 +136,33 @@ static void blend(peak_insert *s, float *left, float *right, size_t n, size_t st
     }
 }
 
+int32_t peak_set_output_limit(peak_insert *s, float limit) {
+    if (!s || !(limit>=0 && limit<=1)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    s->limit=limit;
+    s->guarded=1;
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t peak_clear_output_limit(peak_insert *s) {
+    if (!s) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    s->guarded=0;
+    return PORTABLE_DSP_C_OK;
+}
+
+static void guard(const peak_insert *s, float *left, float *right, size_t n, size_t stride) {
+    if (!s->guarded) return;
+    for (size_t i=0;i<n;++i) {
+        const size_t j=i*stride;
+        const float l=fabsf(left[j]), r=fabsf(right[j]);
+        const float peak=l>r ? l : r;
+        if (peak>s->limit) {
+            const double ratio=(double)s->limit/peak;
+            left[j]=(float)(left[j]*ratio);
+            right[j]=(float)(right[j]*ratio);
+        }
+    }
+}
+
 static int32_t process(peak_insert *s, float *left, float *right, size_t n, size_t stride) {
     if (!s || n>s->maximum || (n && (!left || !right)))
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
@@ -158,12 +187,11 @@ static int32_t process(peak_insert *s, float *left, float *right, size_t n, size
     s->step=step;
     if (s->bypassable) {
         blend(s,left,right,n,stride,0);
-        return PORTABLE_DSP_C_OK;
-    }
-    for (size_t i=0;i<n;++i) {
+    } else for (size_t i=0;i<n;++i) {
         left[i*stride]=s->scratch[2*i];
         right[i*stride]=s->scratch[2*i+1];
     }
+    guard(s,left,right,n,stride);
     return PORTABLE_DSP_C_OK;
 }
 
@@ -181,6 +209,7 @@ int32_t peak_drain(peak_insert *s, float *left, float *right, size_t capacity, s
     float *planes[]={left,right};
     int32_t rc=portable_dsp_c_sample_peak_limiter_drain_planar(s->limiter,planes,capacity,2,written);
     if (!rc && s->bypassable) blend(s,left,right,*written,1,1);
+    if (!rc && *written) guard(s,left,right,*written,1);
     return rc;
 }
 
@@ -188,6 +217,7 @@ int32_t peak_drain_lr(peak_insert *s, float *lr, size_t capacity, size_t samples
     if (!s || capacity>s->maximum) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     int32_t rc=portable_dsp_c_sample_peak_limiter_drain(s->limiter,lr,capacity,samples,written);
     if (!rc && s->bypassable && *written) blend(s,lr,lr+1,*written,2,1);
+    if (!rc && *written) guard(s,lr,lr+1,*written,2);
     return rc;
 }
 
