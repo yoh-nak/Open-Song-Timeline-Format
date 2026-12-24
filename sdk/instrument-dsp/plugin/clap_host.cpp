@@ -29,9 +29,16 @@ struct Queue {
 #include "clap_device.hpp"
 
 int main(int argc,char **argv) {
+    const bool periodic=argc==3 && !std::strcmp(argv[1],"--wasapi-period");
+    const bool sliced=argc==3 && !std::strcmp(argv[1],"--wasapi-slice");
+    unsigned requested=0;
+    if (periodic || sliced) {
+        for (unsigned n:{64u,128u,256u}) if (std::to_string(n)==argv[2]) requested=n;
+        CHECK(requested || (periodic && !std::strcmp(argv[2],"min")));
+    }
     const bool paced=argc==2 && !std::strcmp(argv[1],"--paced");
     const bool sustained=argc==2 && !std::strcmp(argv[1],"--wasapi-mmcss-long");
-    const bool mmcss=sustained || (argc==2 && !std::strcmp(argv[1],"--wasapi-mmcss"));
+    const bool mmcss=sliced || periodic || sustained || (argc==2 && !std::strcmp(argv[1],"--wasapi-mmcss"));
     const bool device=mmcss || (argc==2 && !std::strcmp(argv[1],"--wasapi"));
     CHECK(argc==1 || device || paced || (argc==2 && !std::strcmp(argv[1],"--timing")));
     auto lib=LoadLibraryW(L".\\OSTFSynth.clap");
@@ -53,7 +60,7 @@ int main(int argc,char **argv) {
     clap_audio_port_info_t bus{};
     CHECK(notes && notes->get(p,0,true,&note) && note.preferred_dialect==CLAP_NOTE_DIALECT_MIDI);
     CHECK(audio && audio->get(p,0,false,&bus) && bus.channel_count==2);
-    CHECK(p->activate(p,48000,1,8192) && p->start_processing(p));
+    CHECK(p->activate(p,48000,1,sliced ? requested : 8192) && p->start_processing(p));
     float left[8192]{},right[8192]{};
     float *channels[]={left,right};
     clap_audio_buffer_t output{channels,nullptr,2,0,0};
@@ -63,10 +70,10 @@ int main(int argc,char **argv) {
     b.audio_outputs=&output;
     b.audio_outputs_count=1;
     b.in_events=&q.api;
-    if (argc==2) {
+    if (argc>1) {
         int status=0;
-        if (device) status=device_run(p,b,q,mmcss,sustained,f,&host,desc->id);
-        else for (unsigned width:{64u,128u,480u})
+        if (device) status=device_run(p,b,q,mmcss,sustained,periodic,sliced,requested,f,&host,desc->id);
+        else for (unsigned width:{64u,128u,256u,480u})
             CHECK(!measure_blocks(p,b,q,width,paced));
         p->stop_processing(p);
         p->deactivate(p);
