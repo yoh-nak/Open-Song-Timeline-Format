@@ -20,7 +20,7 @@ constexpr const char *features[]={CLAP_PLUGIN_FEATURE_INSTRUMENT,CLAP_PLUGIN_FEA
                                   CLAP_PLUGIN_FEATURE_STEREO,nullptr};
 const clap_plugin_descriptor_t desc={CLAP_VERSION,"org.ostf.instrument.synth","OSTF Synth",
     "Open Song Timeline Format","https://github.com/yoh-nak/Open-Song-Timeline-Format",
-    "","","0.28.0-rc.6","Four synthesis engines with MIDI 1.0 control",features};
+    "","","0.28.0-rc.7","Four synthesis engines with MIDI 1.0 control",features};
 
 struct Instance {
     clap_plugin_t api{};
@@ -148,7 +148,7 @@ Kind decode(const clap_event_header_t *h,synth_event &e) {
     if (op!=8 && op!=9 && op!=11 && op!=12 && op!=14) return Kind::ignore;
     if (a>127 || v>127) return Kind::invalid;
     if (op==12 && a>3) return Kind::ignore;
-    if (op==11 && a!=7 && a!=10 && a!=11 && a!=64 && a!=72 &&
+    if (op==11 && a!=7 && a!=10 && a!=11 && a!=64 && a!=66 && a!=72 &&
         a!=74 && a!=120 && a!=123) return Kind::ignore;
     e={h->time,status,a,v,0};
     return Kind::midi;

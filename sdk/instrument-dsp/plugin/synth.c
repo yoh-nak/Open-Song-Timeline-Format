@@ -38,9 +38,10 @@ static void advance(ramp *r) {
 typedef struct {
     unsigned bank, slot, pedal, volume, pan, expression;
     ramp brightness, release, bend;
+    unsigned sostenuto;
 } part;
 typedef struct {
-    unsigned active, channel, key, slot, down, releasing;
+    unsigned active, channel, key, slot, down, releasing, captured;
     unsigned pos, length, seed, fill;
     uint64_t age;
     float phase, step, level, velocity, filter, last;
@@ -63,7 +64,7 @@ void ostf_synth_reset(ostf_synth *s) {
     if (!s) return;
     memset(s->v,0,sizeof s->v);
     s->clock=0;
-    for (unsigned c=0;c<16;c++) s->parts[c]=(part){0,0,0,100,64,127,{0},{0},{0}};
+    for (unsigned c=0;c<16;c++) s->parts[c]=(part){0,0,0,100,64,127,{0},{0},{0},0};
 }
 
 #ifdef OSTF_SYNTH_CLAP
@@ -197,6 +198,11 @@ static void dispatch(ostf_synth *s, synth_event e) {
         if (e.a==10) { p->pan=e.b; return; }
         if (e.a==11) { p->expression=e.b; return; }
         if (e.a==64) p->pedal=e.b>=64;
+        if (e.a==66) {
+            unsigned on=e.b>=64;
+            if (on==p->sostenuto) return; /* Do not catch later notes on repeated CC. */
+            p->sostenuto=on;
+        }
     }
     voice *oldest=NULL;
     for (unsigned i=0;i<s->limit;i++) {
@@ -205,12 +211,13 @@ static void dispatch(ostf_synth *s, synth_event e) {
         if (op!=11) {
             if (v->down && v->key==e.a && (!oldest || v->age<oldest->age)) oldest=v;
         } else {
+            if (e.a==66) v->captured=p->sostenuto && v->down;
             if (e.a==120) v->active=0;
             if (e.a==123) v->down=0;
-            if (!p->pedal && !v->down) v->releasing=1;
+            if (!p->pedal && !v->captured && !v->down) v->releasing=1;
         }
     }
-    if (oldest) { oldest->down=0; oldest->releasing=!p->pedal; }
+    if (oldest) { oldest->down=0; oldest->releasing=!p->pedal && !oldest->captured; }
 }
 
 #ifdef OSTF_SYNTH_CLAP
@@ -348,7 +355,7 @@ int ostf_synth_process(ostf_synth *s,float *l,float *r,uint32_t n,
             e.a>127 || e.b>127 || (op!=8 && op!=9 && op!=11 && op!=12 && op!=14) ||
             (op==12 && e.b)) return SYN_MIDI;
         if (op==11 && e.a!=0 && e.a!=32 && e.a!=7 && e.a!=10 && e.a!=11 &&
-            e.a!=64 && e.a!=72 && e.a!=74 && e.a!=120 && e.a!=123) return SYN_MIDI;
+            e.a!=64 && e.a!=66 && e.a!=72 && e.a!=74 && e.a!=120 && e.a!=123) return SYN_MIDI;
         if (op==12 || (op==11 && (e.a==0 || e.a==32)))
             if (select_patch(s,&preview[e.status&15],e)) return SYN_UNMAPPED;
     }
