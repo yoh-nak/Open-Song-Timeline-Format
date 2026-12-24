@@ -1168,3 +1168,34 @@ Each cell lists left / right absolute deltas before → after. The shifts are in
 | f2 | 163944 | 1 / 2 → 1 / 1 | 1 / 1 → 1 / 1 |
 | m1 | 202584 | 1 / 2 → 1 / 1 | 1 / 1 → 1 / 1 |
 | m2 | 63480 | 2 / 1 → 1 / 1 | 2 / 2 → 1 / 1 |
+
+#### Blind comparison across adjacent spans · Experimental
+
+[Prepare and score](pitch_phrase_listen.py) · [Native replay](test_pitch_native_adjacent.py) · [Verify the page](test_pitch_phrase_listen.py)
+
+- JA　中央で移調方向が切り替わる歌声を比較します。AとBで前半と後半の移調量はそれぞれ同じです。中央付近のクリックや音量の落ち込みを聴き比べてください。試聴者には listen.html だけを渡します。両側にフェードを適用した組では、左右をまとめて評価します。
+- EN　The shift reverses at the center. Both versions use the same shift on each span. Compare clicks or level dips around the cut. Share only listen.html. A pair with two fades evaluates both sides together.
+- ES　La transposición cambia de sentido en el centro. A y B usan la misma transposición en cada tramo. Compare los clics o bajadas de volumen cerca del corte. Comparta solo listen.html. Si hay dos fundidos, se valoran juntos.
+- ZH　中央位置的移调方向反转。A 和 B 在各段采用相同的移调量。请比较交界处附近的爆音或音量下降。仅分享 listen.html。若两侧均采用渐变，则合并评价。
+
+```sh
+python -B tools/pitch_phrase_listen.py prepare artifacts/pitch-listen-v1 review-adjacent --adjacent PITCH EDGE
+python -B tools/test_pitch_phrase_listen.py review-adjacent artifacts/pitch-listen-v1
+python -B tools/pitch_phrase_listen.py reissue review-adjacent another-review
+python -B tools/pitch_phrase_listen.py summarize --pair review-adjacent/key.json pitch-edge-answers.json
+```
+
+Supply absolute paths to trusted pitch_pcm and pitch_edge_worker executables as above. Use a new folder per session. Keep key.json private. Only preparation needs the native workers. The existing answer format and decode command apply. The `pitch-adjacent-key/1` manifest binds 12 labeled excerpts. The separate `pitch-adjacent-summary/1` retains repeatsByControl. Mixing studies is rejected.
+
+Baseline is the current shifted render. Trial applies the accepted fades around the shared cut. An unchanged pair is excluded before randomization. Each retained pair appears in both orders plus one baseline/baseline control. The two unchanged up-down cases (f2, m1) are excluded. The player presents each excerpt twice, centered at the source cut. Counts below refer to one 300 ms presentation.
+
+| Take | Cut frame | Shift order (cent) | Faded side | Differing frames |
+|---|---:|---|---|---:|
+| f1 | 448776 | −200 → +200 | both | 88 |
+| f1 | 448776 | +200 → −200 | left | 44 |
+| f2 | 163944 | −200 → +200 | right | 42 |
+| m1 | 202584 | −200 → +200 | right | 41 |
+| m2 | 63480 | −200 → +200 | left | 42 |
+| m2 | 63480 | +200 → −200 | both | 82 |
+
+Windows x64, Python 3.12.14 and Node 24.19.0. The MSVC 19.44.35230 preparation matched the LLVM-MinGW Clang 23.1.6 manifest. Reconstructing each selected fade from baseline and original samples matched the full candidate excerpts. Two simulated sessions yielded 24 comparisons and 12 controls. Edge 159.0.4402.78 completed 36 muted plays and downloaded 18 simulated answers bound to the page. No listener judgments or default renderer changes.
