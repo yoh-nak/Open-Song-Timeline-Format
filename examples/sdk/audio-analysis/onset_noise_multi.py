@@ -63,8 +63,7 @@ def summarize(rows):
                 stops=dict(Counter(r["stop"] for r in rows)))
 
 
-def study():
-    rows = []
+def cases():
     for shape in SHAPES:
         for db in (-30,-20):
             for seed in SEEDS:
@@ -77,14 +76,19 @@ def study():
                             for tone in tones:
                                 samples = [x+0.5*LEVEL*math.sin(math.tau*tone*i/RATE)
                                            for i,x in enumerate(samples)]
-                            obs = project(samples)
-                            found = sorted(obs["removedHz"])
-                            resolved = len(found)==len(tones) and all(
-                                abs(x-y)<=0.5*BIN for x,y in zip(found,tones))
-                            rows.append(dict(shape=shape,noiseDb=db,seed=seed,fundamental=amp,
-                                             expectedHz=hz,case=name,tonesHz=tones,resolved=resolved,
-                                             peak=max(map(abs,samples)),**obs,
-                                             baseline=score(hz,obs["single"]),trial=score(hz,obs["multi"])))
+                            yield dict(shape=shape,noiseDb=db,seed=seed,fundamental=amp,
+                                       expectedHz=hz,case=name,tonesHz=tones),samples
+
+
+def study():
+    rows = []
+    for meta,samples in cases():
+        hz,tones = meta["expectedHz"],meta["tonesHz"]
+        obs = project(samples)
+        found = sorted(obs["removedHz"])
+        resolved = len(found)==len(tones) and all(abs(x-y)<=0.5*BIN for x,y in zip(found,tones))
+        rows.append(dict(**meta,resolved=resolved,peak=max(map(abs,samples)),**obs,
+                         baseline=score(hz,obs["single"]),trial=score(hz,obs["multi"])))
     return dict(contract="onset-noise-multi/1",sampleRateHz=RATE,channels=1,processed=[0,LONG],
                 binHz=BIN,maxPeaks=LIMIT,upperAmplitude=LEVEL,gain=0.5,rows=rows,
                 overall=summarize(rows),cases={k:summarize([r for r in rows if r["case"]==k])

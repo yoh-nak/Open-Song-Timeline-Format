@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Synthetic F0 within 25 cents for 285/324 added harmonic cases but only 16/216 close pairs. No audio edits. [Multiple upper peaks](../../examples/sdk/audio-analysis/noise-multi.md)"
+      "Joint estimation brought 183 of 216 synthetic close pairs within 25 cents, up from 16. No audio edits. [Joint peak estimation](../../examples/sdk/audio-analysis/noise-joint.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成音で高域の倍音を2～3個加えた324窓中285窓が25セント以内。近接する2成分では216窓中16窓。原音は編集しません。 [複数の高域ピーク](../../examples/sdk/audio-analysis/noise-multi.md)"
+      "合成音の近接ピークを同時推定すると、音高誤差が25セント以内の窓は216窓中16窓から183窓に増えました。原音は編集しません。 [近接ピークの同時推定](../../examples/sdk/audio-analysis/noise-joint.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Tono dentro de 25 cents en 285/324 casos con armónicos y 16/216 pares cercanos. Sin edición. [Varios picos altos](../../examples/sdk/audio-analysis/noise-multi.md)"
+      "La estimación conjunta elevó de 16 a 183 los aciertos dentro de 25 cents en 216 pares sintéticos. Sin edición. [Estimación conjunta de picos](../../examples/sdk/audio-analysis/noise-joint.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "加入多个谐波的324窗中285窗在25音分以内，近邻双峰216窗中仅16窗。未编辑原音。 [多个高频峰值](../../examples/sdk/audio-analysis/noise-multi.md)"
+      "联合估计后，216个合成近邻双峰窗口中音高误差在25音分以内的从16增至183。未编辑原音。 [相邻峰值联合估计](../../examples/sdk/audio-analysis/noise-joint.md)"
     ]
   },
   "noise-reduction": {
