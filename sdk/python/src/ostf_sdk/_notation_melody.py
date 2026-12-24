@@ -639,8 +639,12 @@ def _apply_courtesy(events, rows):
             key = (f"bar:{row[3]}", tick, identity)
         else:
             key = f"event:{identity}:0" if kind == "note" else f"grace:{identity}"
-        event = targets.pop(key, None)
-        if event is None:
+        event = targets.get(key)
+        if event is None and kind == "tie" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,95}", identity):
+            raise SdkError("SDK.INVALID_ARGUMENT",
+                           f"Missing courtesy accidental target for {identity} at bar:{row[3]}, offset {tick} ticks.",
+                           pointer="/notation/events")
+        if event is None or event.get("accidental", {}).get("cautionary"):
             invalid()
         code = _ACCIDENTAL_CODES[event["writtenPitch"]["alter"]["numerator"] + 2]
         event["accidental"] = {"code": code, "cautionary": True}

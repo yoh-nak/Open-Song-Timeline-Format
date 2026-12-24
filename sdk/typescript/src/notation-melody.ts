@@ -543,8 +543,11 @@ function applyCourtesy(events: WrittenEvent[], rows: CourtesyRows) {
     const key = kind === "tie" ? "bar:" + measure + "/" + (offset ?? 0) + "/" + id :
       kind === "note" ? "event:" + id + ":0" : "grace:" + id;
     const event = targets.get(key);
-    if (!event) invalid();
-    targets.delete(key);
+    if (!event && kind === "tie" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(id)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT",
+        `Missing courtesy accidental target for ${id} at bar:${measure}, offset ${offset ?? 0} ticks.`, "/notation/events");
+    }
+    if (!event || event.accidental?.cautionary) invalid();
     const code = accidentalCodes[event.writtenPitch!.alter.numerator + 2]!;
     event.accidental = { code, cautionary: true, ...(enclosure === "plain" ? {} : { [enclosure]: true }) };
   }

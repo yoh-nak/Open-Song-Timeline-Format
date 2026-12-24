@@ -689,6 +689,7 @@ CLI · `move_staff.py split-note held:a --at-tick 2400 --sha256 HASH --preview` 
 | OUTSIDE_NOTE, BARLINE | Outside the open note interval or new split on a barline / 音の両端・範囲外、または小節線上の新規指定 |
 | ALREADY_SPLIT, NO_MANUAL_SPLIT | Duplicate request or no request by that member / 指定済み、または選択音の指定なし |
 | UNSUPPORTED_TIE_EDIT | Unsupported grid or reconstruction / 対応外の位置または再構築不可 |
+| COURTESY_ANCHOR_CONFLICT | [A marked tie segment would disappear / 注意喚起の臨時記号の付いた音符が消える](#partial-chord-anchors) |
 | STALE_SOURCE | Review the latest score / 最新スコアを再確認 |
 
 <a id="inspect-ties"></a>
@@ -832,3 +833,31 @@ Windows x64 · Node 24.19.0 · CPython 3.12.14 · 2 × 2 × 2 × 2 × 2 = 32
 | Beam / 連桁 | joined | broken |
 
 SDK 1.1.27 requires equal chord releases. / SDK 1.1.27 では和音の各音を同時に終了させる必要があります。 / El SDK 1.1.27 exige finales iguales. / SDK 1.1.27 要求和弦各音同时结束。
+
+<a id="partial-chord-anchors"></a>
+
+## Courtesy signs on tied chords / タイと注意喚起の臨時記号 / Accidentales de cortesía / 延音线与提示性变音记号
+
+[TypeScript + Python · 16 cases](../../../tools/check_partial_chord_anchors.mjs) · develop · 480 PPQ
+
+| Source Tick | 0 | 240 | 480 | 960 |
+|---|---|---|---|---|
+| early | attack | manual split | end | |
+| held | attack | (♯) | [♯] | end + grace |
+
+JA · 弱起で `early` に指定した分割は、同じ和音の `held` にも効きます。再結合で240 Tickの括弧付き臨時記号の対象が消えるため、`inspect-ties` は候補から外し、`join-note` は保存前に止まります。再結合したい場合は残す記号の一覧を指定して、240 Tickの記号だけを解除し、新しいスコアのハッシュで再確認します。480 Tickの角括弧付き記号と後打ちの装飾音は譜表移動後も `held` に残ります。
+
+EN · Splitting early also divides held. Joining would remove the parenthesized accidental's target at tick 240. Inspection excludes the join and applying it fails before saving. To proceed, replace the courtesy list with just the marks to retain and review the new hash. The bracket at 480 and the after-grace follow held across staves.
+
+ES · Al dividir early se divide también held. Unir eliminaría el destino de la accidental entre paréntesis en el tick 240. Se excluye la unión y se bloquea el guardado. Conserve las demás indicaciones al reemplazar la lista y revise el hash nuevo. Los corchetes en 480 y la nota de adorno posterior siguen a held al cambiar de pentagrama.
+
+ZH · 拆分 early 也会拆分同一和弦的 held。合并将移除第 240 Tick 圆括号变音记号的目标，因此检查时排除此操作，执行时拒绝保存。如需合并，请用要保留的记号替换列表并重新检查哈希。第 480 Tick 的方括号记号和后倚音随 held 移至另一谱表。
+
+- SDK · `SDK.INVALID_ARGUMENT` · `/notation/events` · `Missing courtesy accidental target for held at bar:0, offset 240 ticks.`
+- Python example · `inspect-ties` → `excluded[].reason` · `join-note` → `error` · `COURTESY_ANCHOR_CONFLICT`
+
+~~~sh
+node tools/check_partial_chord_anchors.mjs sdk/typescript python sdk/python/src
+~~~
+
+Windows x64 · Node 24.19.0 · CPython 3.12.14 · 2 voices × 2 openings × 2 pitch orders × 2 selection targets

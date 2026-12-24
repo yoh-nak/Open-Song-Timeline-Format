@@ -2565,7 +2565,7 @@ For a tie crossing a barline, specify the Core note ID and the zero-based index 
 
 To mark a tied continuation inside a measure, add its offset in ticks from the measure start. A quarter note is 480 ticks. Omitting the offset selects the barline. The position must already be a tied continuation of that note. If regrouping removes the position, clear its sign first.
 
-Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. Existing scores need no conversion.
+Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. On develop, a missing tied continuation for a valid note ID returns SDK.INVALID_ARGUMENT at /notation/events with the playback ID, zero-based measure and offset in 480 PPQ ticks within that measure. The [piano example](../examples/sdk/notation-melody/staff.md#partial-chord-anchors) reports COURTESY_ANCHOR_CONFLICT during tie inspection or application. Duplicate requests remain invalid. Existing scores need no conversion.
 
 [`stageNotationCourtesyAccidentals`](../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../examples/sdk/notation-melody/courtesy.py)
 
