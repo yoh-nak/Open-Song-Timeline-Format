@@ -18,11 +18,13 @@ ORDERS = (0,32,48)
 LEVEL = 0.12
 
 
-def masked_fit(samples):
+def masked_fit(samples, *, search_bin=FIRST):
+    if type(search_bin) is not int or not 1 <= search_bin <= FIRST:
+        raise ValueError("Invalid peak search bin")
     if len(samples)!=LONG or not all(map(math.isfinite,samples)):
         raise ValueError("Expected one finite 2048-frame window")
     bins = windowed_fft(samples,0,WINDOW,REVERSE,ROOTS)
-    powers = [abs(z)**2/NORM for z in bins[FIRST-1:]]
+    powers = [abs(z)**2/NORM for z in bins[search_bin-1:]]
     excluded = set()
     for i,y in enumerate(powers):
         if y <= 1e-14 or (i and y <= powers[i-1]) or (i+1<len(powers) and y <= powers[i+1]):
@@ -30,23 +32,25 @@ def masked_fit(samples):
         local = powers[max(0,i-16):i+17]
         if y > 40*median(local):
             excluded.update(range(max(0,i-4),min(len(powers),i+5)))
-    kept = [(x,y) for i,(x,y) in enumerate(zip(COS,powers,strict=True)) if i not in excluded]
+    # Keep the covariance regression above 5 kHz in both searches.
+    offset = FIRST-search_bin
+    kept = [(x,y) for i,(x,y) in enumerate(zip(COS,powers[offset:],strict=True)) if i+offset not in excluded]
     if len(kept) < len(COS)//2:
         return fit(samples),[]
     mean = sum(x for x,y in kept)/len(kept)
     slope = sum((x-mean)*y for x,y in kept)/sum((x-mean)**2 for x,y in kept)
     variance = max(0.0,sum(y for x,y in kept)/len(kept)-slope*mean)
     model = dict(variance=variance,covariance=max(-variance,min(variance,slope))/2)
-    return model,[i+FIRST for i in sorted(excluded)]
+    return model,[i+search_bin for i in sorted(excluded)]
 
 
-def suppress(samples,excluded):
+def suppress(samples,excluded, *, search_bin=FIRST):
     """Project one isolated, stationary high-band sinusoid out of a private copy."""
     if not excluded:
         return samples,None
     bins = windowed_fft(samples,0,WINDOW,REVERSE,ROOTS)
     k = max(excluded,key=lambda i:abs(bins[i-1]))
-    if k <= FIRST or k >= LONG//2-1:
+    if k <= search_bin or k >= LONG//2-1:
         return samples,None
     # Three-bin Hann interpolation, then a weighted complex projection.
     a,b,c = [abs(z) for z in bins[k-2:k+1]]
