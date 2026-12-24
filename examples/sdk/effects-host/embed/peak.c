@@ -444,8 +444,40 @@ static int queue_test(unsigned hz) {
     CHECK(!peak_queue_apply_next(q,s,&id) && id==UINT64_MAX);
     CHECK(!peak_save_settings(s,check,sizeof check) && !memcmp(check,data,sizeof data));
     CHECK(!peak_process_lr(s,lr,1,2) && lr[0]==.25f && lr[1]==-.125f);
+    peak_queue_result result={9,123};
+    CHECK(peak_queue_poll(q,&result)==PORTABLE_DSP_C_INVALID_ARGUMENT && result.id==9 && result.status==123);
     CHECK(!peak_queue_submit(q,data,sizeof data,0,67));
     peak_queue_reset(q);
+    CHECK(!peak_queue_apply_next(q,s,&id) && !id);
+    peak_queue_destroy(q);
+    CHECK(!peak_queue_create_tracked(&q));
+    CHECK(!peak_queue_poll(q,&result) && !result.id && !result.status);
+    for (unsigned i=1;i<=PEAK_QUEUE_CAPACITY;++i) {
+        if (i==2) data[0]^=1;
+        CHECK(!peak_queue_submit(q,data,sizeof data,0,i));
+        if (i==2) data[0]^=1;
+    }
+    CHECK(!peak_queue_poll(q,&result) && !result.id);
+    for (unsigned i=1;i<=PEAK_QUEUE_CAPACITY;++i) {
+        int32_t rc=peak_queue_apply_next(q,s,&id);
+        CHECK(id==i && rc==(i==2 ? PORTABLE_DSP_C_INVALID_ARGUMENT : PORTABLE_DSP_C_OK));
+    }
+    CHECK(!peak_queue_apply_next(q,s,&id) && !id);
+    CHECK(peak_queue_submit(q,data,sizeof data,0,65)==PORTABLE_DSP_C_RESOURCE_LIMIT);
+    CHECK(peak_queue_poll(q,NULL)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_queue_poll(q,&result) && result.id==1 && !result.status);
+    CHECK(!peak_queue_submit(q,data,sizeof data,0,65));
+    CHECK(!peak_queue_apply_next(q,s,&id) && id==65);
+    for (unsigned i=2;i<=65;++i) {
+        CHECK(!peak_queue_poll(q,&result) && result.id==i);
+        CHECK(result.status==(i==2 ? PORTABLE_DSP_C_INVALID_ARGUMENT : PORTABLE_DSP_C_OK));
+    }
+    CHECK(!peak_queue_poll(q,&result) && !result.id);
+    CHECK(!peak_queue_submit(q,data,sizeof data,0,66));
+    CHECK(!peak_queue_submit(q,data,sizeof data,0,67));
+    CHECK(!peak_queue_apply_next(q,s,&id) && id==66);
+    peak_queue_reset(q);
+    CHECK(!peak_queue_poll(q,&result) && !result.id);
     CHECK(!peak_queue_apply_next(q,s,&id) && !id);
     peak_queue_destroy(q);
     peak_destroy(s);

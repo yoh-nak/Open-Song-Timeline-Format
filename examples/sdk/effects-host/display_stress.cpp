@@ -117,10 +117,10 @@ static int peak_test() {
     return valid && windows>=62 && seen==total ? 0 : 1;
 }
 
-static int queue_test() {
+static int queue_test(bool tracked) {
     peak_queue *q=nullptr;
     peak_insert *s=nullptr;
-    if (peak_queue_create(&q) || peak_create(48000,64,0,0,0,0,1,&s)) return 1;
+    if ((tracked ? peak_queue_create_tracked : peak_queue_create)(&q) || peak_create(48000,64,0,0,0,0,1,&s)) return 1;
     uint8_t presets[127][PEAK_SETTINGS_BYTES];
     for (unsigned i=0;i<127;++i) {
         if (peak_set_trim(s,i/64.f) || peak_set_output_limit(s,(127-i)/128.f) ||
@@ -128,31 +128,52 @@ static int queue_test() {
     }
     constexpr unsigned total=1000000;
     std::atomic<bool> stop{false};
+    unsigned received=0;
+    uint8_t bad[PEAK_SETTINGS_BYTES]={};
+    auto expected=[tracked](uint64_t id) {
+        return tracked && id%10==0 ? PORTABLE_DSP_C_INVALID_ARGUMENT : PORTABLE_DSP_C_OK;
+    };
+    const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(30);
     std::thread sender([&] {
-        for (unsigned i=1;i<=total && !stop.load();) {
-            const auto rc=peak_queue_submit(q,presets[i%127],PEAK_SETTINGS_BYTES,i%128,i);
+        unsigned i=1;
+        while (!stop.load() && std::chrono::steady_clock::now()<deadline) {
+            if (tracked) {
+                peak_queue_result result{};
+                if (peak_queue_poll(q,&result)) return;
+                if (result.id) {
+                    if (result.id!=received+1 || result.status!=expected(result.id)) return;
+                    ++received;
+                }
+            }
+            if (i>total) {
+                if (!tracked || received==total) return;
+                std::this_thread::yield();
+                continue;
+            }
+            const auto rc=peak_queue_submit(q,expected(i) ? bad : presets[i%127],
+                                            PEAK_SETTINGS_BYTES,i%128,i);
             if (!rc) ++i;
             else if (rc==PORTABLE_DSP_C_RESOURCE_LIMIT) std::this_thread::yield();
-            else break;
+            else return;
         }
     });
-    const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(30);
     unsigned seen=0;
     while (seen<total && std::chrono::steady_clock::now()<deadline) {
         uint64_t id=0;
-        if (peak_queue_apply_next(q,s,&id)) break;
+        const auto rc=peak_queue_apply_next(q,s,&id);
+        if (id && rc!=expected(id)) break;
         if (!id) { std::this_thread::yield(); continue; }
         uint8_t actual[PEAK_SETTINGS_BYTES];
         if (id!=seen+1 || peak_save_settings(s,actual,sizeof actual) ||
-            std::memcmp(actual,presets[id%127],sizeof actual)) break;
+            std::memcmp(actual,presets[(rc ? id-1 : id)%127],sizeof actual)) break;
         ++seen;
     }
-    stop.store(true);
+    if (seen!=total) stop.store(true);
     sender.join();
     peak_destroy(s);
     peak_queue_destroy(q);
     std::printf("%u ordered preset transfers\n",seen);
-    return seen!=total;
+    return seen!=total || (tracked && received!=total);
 }
 
-int main() { return duck_test() || peak_test() || queue_test(); }
+int main() { return duck_test() || peak_test() || queue_test(false) || queue_test(true); }
