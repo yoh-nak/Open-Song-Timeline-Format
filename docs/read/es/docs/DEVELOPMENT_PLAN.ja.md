@@ -39,6 +39,8 @@ Desarrollar Audio Analysis como componente común del SDK. Definir primero venta
 
 Examinar los tres errores superiores a 100 cents tras ambos controles con anotaciones vecinas y armónicos medidos.
 
+Para futuras vistas de complementos se reutilizará el análisis DSP. La propuesta en `examples/sdk/audio-analysis/display-data.md` distingue datos disponibles y pendientes y estudia la entrega segura al anfitrión. No añade interfaz gráfica ni API y continúa el trabajo de análisis.
+
 Prever solicitudes de solo lectura desde dispositivos y herramientas de LLM mediante un anfitrión que comprueba permisos. Ejecutar DSP local y devolver resultados limitados. Separar propuestas y aplicación aprobada. Conexión sin implementar.
 
 <a id="オーディオ解析の分類と開発順の根拠"></a>

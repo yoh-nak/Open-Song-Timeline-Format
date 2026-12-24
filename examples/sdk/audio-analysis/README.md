@@ -2,6 +2,8 @@
 
 [日本語](#ja) · [English](#en) · [Timing / 時刻補正 / Ajuste temporal / 时间校正](timing.md) · [Español](#es) · [简体中文](#zh)
 
+[Plugin display data proposal / プラグイン表示データの設計案 / Propuesta de visualización / 插件显示数据提案](display-data.md)
+
 [External analysis plan / 外部解析の設計案 / Plan de análisis externo / 外部分析计划](external-analysis.md)
 
 [Peak search / ピーク探索 / Picos / 峰值搜索](octave-boundary.md)

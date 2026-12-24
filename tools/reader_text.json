@@ -1,4 +1,10 @@
 {
+  "将来のプラグイン表示には既存のDSP解析を活用する。`examples/sdk/audio-analysis/display-data.md` で取得可能な値と不足する情報を分類し、ホストへの安全な受け渡しを検討する。GUIと新規APIは実装せず、進行中の解析開発を継続する。": {
+    "en": "Future plugin displays can reuse existing DSP analysis. The proposal in `examples/sdk/audio-analysis/display-data.md` separates available readings from missing data and considers safe handoff to a host. It adds no GUI or API and leaves the current analysis work in place.",
+    "ja": "将来のプラグイン表示には既存のDSP解析を活用する。`examples/sdk/audio-analysis/display-data.md` で取得可能な値と不足する情報を分類し、ホストへの安全な受け渡しを検討する。GUIと新規APIは実装せず、進行中の解析開発を継続する。",
+    "es": "Para futuras vistas de complementos se reutilizará el análisis DSP. La propuesta en `examples/sdk/audio-analysis/display-data.md` distingue datos disponibles y pendientes y estudia la entrega segura al anfitrión. No añade interfaz gráfica ni API y continúa el trabajo de análisis.",
+    "zh": "未来插件显示可复用现有DSP分析。`examples/sdk/audio-analysis/display-data.md` 区分可读取的数据与缺口，讨论如何安全交给宿主。本次不实现GUI或新API，继续当前分析开发。"
+  },
   "両条件を通過しても音高差が100セントを超えた3件を、隣接する音符の注釈と倍音の実測から調べる。": {
     "en": "Inspect the three large residuals after both checks against adjacent annotations and measured harmonics.",
     "ja": "両条件を通過しても音高差が100セントを超えた3件を、隣接する音符の注釈と倍音の実測から調べる。",

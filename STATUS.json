@@ -1,4 +1,12 @@
 {
+  "pluginAnalysisDisplayProposal": {
+    "branch": "develop",
+    "reviewedSource": "39a8ca78ef0f101b06d1b061801678357d91de28",
+    "scope": "examples/sdk/audio-analysis/display-data.md. Planning only. Portable DSP preview C ABI 1, analysis C++ headers, effects-host C examples, audio-analysis/2 and language entry points.",
+    "verified": "Static review and cross-check of 43 identifiers across 16 source files, 28 document links and anchors, four language sections.",
+    "limits": "No implementation, ABI or maturity change. No audio processing, GUI, device, host or timing tests.",
+    "next": "Continue the three large pitch residual checks. Revisit display access if independent consumers demonstrate a shared gap."
+  },
   "onsetPeriodContext": {
     "branch": "develop",
     "verifiedSource": "8ec8e8cfbe4e802de5ef39f3a6c085e3538edecf",

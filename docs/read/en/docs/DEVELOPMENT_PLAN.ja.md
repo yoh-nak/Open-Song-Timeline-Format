@@ -38,6 +38,8 @@ Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and
 
 Inspect the three large residuals after both checks against adjacent annotations and measured harmonics.
 
+Future plugin displays can reuse existing DSP analysis. The proposal in `examples/sdk/audio-analysis/display-data.md` separates available readings from missing data and considers safe handoff to a host. It adds no GUI or API and leaves the current analysis work in place.
+
 Plan read-only requests from devices and LLM tools through a permission-checking host. Run local analysis DSP and return bounded results. Keep proposals and approved edits separate. No connection is implemented.
 
 <a id="オーディオ解析の分類と開発順の根拠"></a>
