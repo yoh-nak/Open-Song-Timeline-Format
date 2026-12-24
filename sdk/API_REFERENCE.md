@@ -866,6 +866,22 @@ The two SDKs produce equivalent Lite data and may serialize numbers differently.
 
 `convertOstfpToLiteResult` and `convert_ostfp_to_lite_result` apply the same outcome contract to a project archive. Pass the archive bytes, archive limits, the dispensable wrapper project ID, output byte and event limits and artifact locations. Without a wrapper ID the strict operation checks that the project identity can be retained. Authorizing Song omissions requires the wrapper ID. Refusal entries carry a member path and JSON pointer. The source identity refers to the entire original archive. [JavaScript example](../examples/sdk/lite-projection/result.mjs) · [Python example](../examples/sdk/lite-projection/result.py)
 
+<a id="dawproject"></a>
+## DAWproject 1.0 notes · Python CLI preview
+
+Use the development SDK to move a Core 6.0.0 arrangement to a new DAWproject file or create a new Core score from its note clips. [Run both directions](../examples/sdk/dawproject-cli.md#en). The previous example remains available with its own arguments. No released wheel or host integration is implied.
+
+- `ostf-convert export-dawproject FILE.ostf --preview`
+- `ostf-convert export-dawproject FILE.ostf OUTPUT.dawproject --approve TOKEN`
+- `ostf-convert import-dawproject FILE.dawproject --preview`
+- `ostf-convert import-dawproject FILE.dawproject OUTPUT.ostf --approve TOKEN`
+
+Review the JSON report before passing its `approval` field as TOKEN. It binds the source, candidate and report, not a user identity. Both steps reopen the candidate and compare title, track order and names, tempo, meter, duration, pitch, note boundaries and velocity. Report v1 includes `profile` (`dawproject-notes/1`), `sourceSha256`, `outputSha256`, `projectionChecked`, `written`, track and note counts, `durationTicks`, `ppq`, `tempo`, `meter`, `notPreserved` and, on export, `defaultedVelocityCount` (default 100). Clip layout, original IDs, lyrics, tuning, release velocity, audio and automation do not round-trip.
+
+Each file and each uncompressed XML member is limited to 4 MiB. Only project.xml and metadata.xml in a stored or deflated ZIP are accepted. Use channel 0, one full beat clip per track, 1–8 melodic tracks of 1–2048 notes, 4/4, a constant tempo up to 1000 BPM, and up to 10 million ticks at 480 PPQ. Beat decimals may differ from the tick grid by at most half a unit in the 18th decimal place. Missing titles on import default to Imported notes.
+
+Exit 0 returns JSON. Exit 2 indicates bad arguments. Exit 1 reports a diagnostic on stderr, including `SDK.INVALID_ARGUMENT` for changed approval, `SDK.UNSUPPORTED_FORMAT` for unsupported projections, `SDK.RESOURCE_LIMIT` for oversized input, `CLI.OUTPUT_EXISTS` or `CLI.IO`. Only the approved command creates a new file.
+
 <a id="import-musicxml"></a>
 ## MusicXML interchange (documented develop profile)
 

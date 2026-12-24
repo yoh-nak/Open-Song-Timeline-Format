@@ -335,15 +335,24 @@
     "scope": "Raw bounded offline graph and resource checks before supplying PCM, using the same planner as serial rendering. Input layout and resource limits are reported separately from per-sample and real-time observations.",
     "evidence": "examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight"
   },
+  "dawProjectNotes": {
+    "status": "preview",
+    "profile": "dawproject-notes/1",
+    "distribution": "develop Python CLI only",
+    "commands": ["ostf-convert import-dawproject", "ostf-convert export-dawproject"],
+    "limits": "4 MiB, 1-8 melodic tracks, 1-2048 notes each, constant tempo and 4/4. One full beat clip per DAWproject track, channel 0. No DAW verification.",
+    "guide": "examples/sdk/dawproject-cli.md",
+    "verification": ["sdk/python/tests/test_dawproject_cli.py", "examples/sdk/check_dawproject_cli.py"]
+  },
   "experimentalNoteExchange": {
-    "status": "stable",
+    "status": "example",
     "distribution": "Python reference example only, no SDK API or bundled plugins",
     "entry": "examples/sdk/note_exchange.py",
     "verification": "examples/sdk/check_note_exchange.py",
     "guide": "examples/sdk/note-exchange.md",
     "directions": "Standalone Core 6.0.0 to and from each format, explicit projection consent",
     "singing": "SVP, VSQX, VPR, USTX, VSQ and single-track UST (legacy kana, Shift_JIS) via optional LibreSVIP 2.9.3, one lyric per monophonic note",
-    "dawproject": "1.0 note-only beat clips, one per track, MIDI velocity",
+    "dawproject": "Legacy example only. See dawProjectNotes for the SDK CLI preview",
     "limits": "Trusted input, 480 PPQ exact grid, fixed 4/4 and tempo, no audio, tuning, plugins or host guarantees"
   },
   "externalConversionRequests": {

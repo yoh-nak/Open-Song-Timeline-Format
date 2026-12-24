@@ -44,7 +44,7 @@
 | [VSQX · VOCALOID](conversion.ja.md#vsqx) | 音符・歌詞 | 音符・歌詞 | → Core | Core → VSQX | 参照例・WindowsのPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 歌詞の変化を防ぐため出力言語の指定が必要です。 |
 | [VPR · VOCALOID](conversion.ja.md#vpr) | 音符・歌詞 | 音符・歌詞 | → Core | Core → VPR | 参照例・WindowsのPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 空のトラック名は再生成します。 |
 | [USTX · OpenUtau](conversion.ja.md#ustx) | 音符・歌詞 | 音符・歌詞 | → Core | Core → USTX | 参照例・WindowsのPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 |
-| [DAWproject 1.0](conversion.ja.md#dawproject) | 音符・ベロシティ | 音符・ベロシティ | → Core | Core → DAWproject | 参照例・Python CLI。固定4/4・一定テンポ・トラックごとに全長1クリップ、チャンネル0。24音の往復と両XMLのXSD適合を確認。歌詞、音声、経路、機器、自動制御は移しません。 |
+| [DAWproject 1.0](conversion.ja.md#dawproject) | 音符・ベロシティ | 音符・ベロシティ | → Core | Core → DAWproject | Python CLIプレビュー。一定テンポ、4/4、各トラックに全長1クリップ、チャンネル0。音声・機器・自動制御は移しません。 |
 | [MusicXML 4.0 · 部分取込](conversion.ja.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | 安定保証・非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 |
 | [MusicXML 4.0 · Python CLI](conversion.ja.md#musicxml-io) | .musicxml / .mxl | .musicxml / .mxl | → Core | Core → MusicXML | プレビュー · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 |
 | [楽譜認識 · PDF / PNG → OSTF](conversion.ja.md#recognition) | PDF / PNG | — | → Core | — | 実験段階 · 指定のPDF・PNGの確認済み認識結果からスコア候補を生成。音符ID・音高・発音区間を再読込で照合し、承認内容の一致を確認。 |

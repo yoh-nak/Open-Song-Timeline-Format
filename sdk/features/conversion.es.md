@@ -58,7 +58,7 @@ Intercambia notas y velocidad entre Core y un proyecto de DAW.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Ejemplo de CLI Python. 4/4 y tempo fijos, un clip completo por pista, canal 0. Se verificaron 24 notas y ambos esquemas XML. Sin letras, audio, rutas, dispositivos ni automatización. | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Vista previa CLI Python. Tempo fijo, 4/4, un clip completo por pista, canal 0. Sin audio, dispositivos ni automatización. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) |
 
 <a id="recognition"></a>
 ## Reconocimiento · PDF / PNG → OSTF

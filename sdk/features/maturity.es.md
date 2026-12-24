@@ -15,7 +15,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **29** · △ Experimental **35** · E Ejemplo de referencia **56**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **30** · △ Experimental **35** · E Ejemplo de referencia **55**
 
 **Planes y carencias**  ◇ Previsto **4** · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
@@ -80,7 +80,7 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 | [Mezcla final y exportación WAV](compatibility.es.md#formats) | **E** | E | ? | — | ? | **SDK**　El DSP en serie genera PCM. Hay ejemplos de escritura WAV sin conexión.<br>**Anfitrión**　Renderizar pistas, mezclar buses, gestionar colas y codificar |
 | [Exportación por pistas](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　Ejemplo Node y C# con dos pistas vocales sintetizadas.<br>**Anfitrión**　Seleccionar y exportar pistas o buses por lotes |
 | [Colaboración en red](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　Aprueba un cambio de WAV, envíalo con TLS mutuo y exporta el proyecto guardado.<br>**Anfitrión**　El anfitrión gestiona altas, emisión y revocación de certificados y confianza entre equipos. |
-| [Intercambio de notas entre proyectos](#scope-exchange-dawproject) | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | **SDK**　Ejemplo experimental entre Core, DAWproject y cuatro formatos vocales. Letra y velocidad dependen del formato.<br>**Anfitrión**　Revisar pérdidas y probar el destino |
+| [Intercambio de notas entre proyectos](#scope-exchange-dawproject) | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | **SDK**　Vista previa de notas y velocidad DAWproject en CLI Python. Los formatos vocales siguen como ejemplo aparte.<br>**Anfitrión**　Revisar pérdidas y probar el destino |
 | [Reparto vocal y recuperación](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　Ejemplo AFI de dos voces con resíntesis selectiva y WAV guardados verificados.<br>**Anfitrión**　Gestionar reparto, fuentes y modo de reproducción |
 
 <a id="details"></a>
@@ -124,7 +124,7 @@ Los símbolos enlazados llevan a las pruebas.
 
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Intercambio de notas DAWproject](conversion.es.md#dawproject)<a id="scope-exchange-dawproject"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Python, tempo fijo y 4/4, un clip completo por pista. Se verificaron 24 notas con velocidad y ambos XML con XSD. |
+| [Intercambio de notas DAWproject](conversion.es.md#dawproject)<a id="scope-exchange-dawproject"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | CLI Python de desarrollo, 1–8 pistas. Se verificaron 24 notas con velocidad, ambos XSD y el rechazo de aprobaciones obsoletas. |
 | [Intercambio MusicXML](conversion.es.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas. |
 | [MusicXML 4.0 · importación](conversion.es.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.es.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | Entrada sin comprimir. Tempo inicial a Core o una repetición finita con mapa de compases a Core u OSTFP. [SDK 1.0 · musicxml-opening-tempo / musicxml-repeat](../../docs/releases/SDK-1.1.27.md) · [Prueba](../python/tests/test_bytes.py) |
 | [Intercambio MXL comprimido](conversion.es.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.es) | ? | CLI Python, una partitura de hasta 1 MiB. Cinco casos de ida y vuelta con control del índice, CRC y XML. |

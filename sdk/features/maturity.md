@@ -15,7 +15,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **29** · △ Experimental **35** · E Reference example **56**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **30** · △ Experimental **35** · E Reference example **55**
 
 **Plans and gaps**  ◇ Planned **4** · × Unsupported **1** ([Instrument stems](#scope-stems))
 
@@ -80,7 +80,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 | [Mixdown and WAV export](compatibility.md#formats) | **E** | E | ? | — | ? | **SDK**　Serial DSP produces PCM. WAV writing is shown in offline examples.<br>**Host**　Render all tracks, mix buses, handle tails and encode |
 | [Stem export](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　Node and C# example exchanges two synthesized vocal stems.<br>**Host**　Select and batch-render arbitrary tracks or buses |
 | [Network collaboration](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　Approve a WAV edit, send it over mutual TLS and export the saved project.<br>**Host**　Enrollment, certificate issuance and revocation, and cross-device trust policy belong to the host. |
-| [Project note exchange](#scope-exchange-dawproject) | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | **SDK**　Experimental Core interchange with DAWproject and four vocal formats. Lyrics and velocity support differ.<br>**Host**　Review losses and test in the destination editor |
+| [Project note exchange](#scope-exchange-dawproject) | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | **SDK**　DAWproject note and velocity preview in the develop Python CLI. Vocal exchange remains a separate example.<br>**Host**　Review losses and test in the destination editor |
 | [Vocal arrangement and recall](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　Two-voice IPA example with selective resynthesis and verified stored WAVs.<br>**Host**　Manage cast, fonts and playback policy |
 
 <a id="details"></a>
@@ -124,7 +124,7 @@ Linked symbols open the supporting evidence.
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [DAWproject note exchange](conversion.md#dawproject)<a id="scope-exchange-dawproject"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python, constant tempo and 4/4, one full clip per track. Rechecked 24 notes and velocities. Both XML files passed XSD checks. |
+| [DAWproject note exchange](conversion.md#dawproject)<a id="scope-exchange-dawproject"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Develop Python CLI, 1–8 tracks. Reopens 24 notes and velocities, checks both XML schemas and refuses stale approvals. |
 | [MusicXML interchange](conversion.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. |
 | [MusicXML 4.0 · import](conversion.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Uncompressed input. Import initial tempo into Core or one mapped finite repeat into Core or OSTFP. [SDK 1.0 · musicxml-opening-tempo / musicxml-repeat](../../docs/releases/SDK-1.1.27.md) · [Check](../python/tests/test_bytes.py) |
 | [Compressed MXL interchange](conversion.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks. |

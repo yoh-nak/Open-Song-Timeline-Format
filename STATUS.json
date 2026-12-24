@@ -28622,6 +28622,13 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "dawProjectNotesPreview": {
+    "branch": "develop",
+    "scope": "Python CLI dawproject-notes/1 in sdk/python/src/ostf_sdk/_dawproject.py, _note_exchange.py and convert_cli.py. Development checkout only, not the published SDK.",
+    "verification": "Windows x64 CPython 3.12.14, five test_dawproject_cli.py tests. Installed local wheel (1.1.27 metadata) in an isolated environment, examples/sdk/check_dawproject_cli.py verified 3 tracks and 24 notes, 960 to 480 PPQ and both XSDs via lxml 6.1.1. examples/sdk/check_note_exchange.py passed DAWproject and all six vocal formats.",
+    "limits": "Fixed 4/4 and tempo, channel zero, one full beat clip per DAWproject track. No audio, devices, automation or DAW host verification.",
+    "next": "Test independently saved DAW files and expand clip positioning with explicit loss checks."
+  },
   "experimentalNoteExchange": {
     "branch": "develop",
     "developEvidence": "Additional checked profile in examples/sdk/check_note_exchange.py, VSQ 3 tracks/24 notes and UST 1 track/8 notes, kana in Shift_JIS. All seven formats passed on Windows x64 CPython 3.12.14.",

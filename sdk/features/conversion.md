@@ -58,7 +58,7 @@ Exchange notes and velocity between Core and a DAW project.
 
 | Current support | Usage and evidence |
 |---|---|
-| Reference example Python CLI. Fixed 4/4 and tempo, one full-length clip per track, channel 0. Verified 24 notes and both XML schemas. No lyrics, audio, routing, devices or automation. | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Python CLI preview · Fixed tempo, 4/4, one full clip per track, channel 0. No audio, devices or automation. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) |
 
 <a id="recognition"></a>
 ## Score recognition · PDF / PNG → OSTF

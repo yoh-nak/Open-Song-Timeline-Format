@@ -9,7 +9,9 @@
 
 [Exportar partitura · OSTF → PDF](../../../../examples/sdk/score-pdf/README.md#es) · Contrato estable · CLI Python, ReportLab 4.4.9. A4, melodía en clave de sol, 3/4 o 4/4, 1–64 compases. Verifica páginas, posición de referencias y fin de archivo.
 
-[OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.es) · Contrato estable · SVP / VSQX / VPR / USTX / DAWproject · LibreSVIP 2.9.3, kana en Shift_JIS. VSQ 3 pistas y 24 notas, UST 1 pista y 8 notas. Comprueba altura, tiempos y letra.
+[DAWproject](../../../../examples/sdk/dawproject-cli.md#es) · Vista previa CLI Python. Tempo fijo, 4/4, un clip completo por pista, canal 0. Sin audio, dispositivos ni automatización.
+
+[OSTF ↔ SVP / VSQX / VPR / USTX](../../../../examples/sdk/note-exchange.md#guide.es) · Ejemplo de referencia · SVP / VSQX / VPR / USTX · LibreSVIP 2.9.3, kana en Shift_JIS. VSQ 3 pistas y 24 notas, UST 1 pista y 8 notas. Comprueba altura, tiempos y letra.
 
 [ostf_separation_planar_v1](../sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64, anfitrión C independiente y módulo dinámico con biblioteca compartida o estática. HPSS y pitch-comb en mono y estéreo, progreso y cancelación sin conexión. Sin pruebas en DAW ni VST3.
 

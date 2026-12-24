@@ -15,6 +15,7 @@ from . import (BaselinePreparedSessionProjection, ByteSequence, replace_candidat
                validate_draft_audio_render_migrations, DraftAudioRenderProvenanceLimits,
                inspect_draft_audio_render_provenance, inspect_native_ostfp_candidate, inspect_native_ostfp_draft, replace_candidate_score_title, replace_candidate_package_title_and_reissue_evidence, set_candidate_score_subtitle,
                validate_baseline_audio_render_projections, verify_candidate_audio_render_migration)
+from . import _dawproject
 from ._musicxml_checked import checked_export
 from ._score_pdf import export_pdf
 from ._musicxml_container import import_score, export_mxl
@@ -24,6 +25,8 @@ from ._json import parse_json
 
 
 _USAGE = ("Usage: ostf-convert extract-original FILE.ostfp SOURCE_ID OUTPUT\n"
+          "       ostf-convert import-dawproject|export-dawproject FILE --preview\n"
+          "       ostf-convert import-dawproject|export-dawproject FILE OUTPUT --approve TOKEN\n"
           "       ostf-convert import-musicxml FILE.musicxml|FILE.mxl OUTPUT.ostf\n"
           "       ostf-convert export-mxl FILE.ostf OUTPUT.mxl\n"
           "       ostf-convert export-pdf FILE.ostf OUTPUT.pdf\n"
@@ -223,7 +226,10 @@ def main(argv: list[str] | None = None) -> int:
     score_converters = {"import-musicxml": import_score, "export-mxl": export_mxl, "export-musicxml": checked_export,
                         "export-pdf": export_pdf}
     score_file = operation in score_converters and len(args) == 3
-    if (not score_file and not collapse_package and not extract_review and not restore and not restore_candidate and not restore_snapshot and not verify_renders and not verify_candidate
+    daw_preview = len(args) == 3 and args[2] == "--preview"
+    daw_file = operation in ("import-dawproject", "export-dawproject") and (
+        daw_preview or (len(args) == 5 and args[3] == "--approve"))
+    if (not daw_file and not score_file and not collapse_package and not extract_review and not restore and not restore_candidate and not restore_snapshot and not verify_renders and not verify_candidate
             and hop_count is None and not migration_command and not candidate and not append_snapshot and not reissue_snapshot and not reissue_title and not edit_candidate and not edit_candidate_core and not candidate_core
             and not project_candidate and replay_options is None and not extract_candidate_evidence
             and (len(args) != 4 or args[0] != "extract-original")):
@@ -231,6 +237,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     operation, source = args[:2]
     try:
+        if daw_file:
+            data = bytes(_read_bounded(Path(source), _dawproject.LIMIT))
+            payload, report = _dawproject.prepare(operation, data)
+            if not daw_preview:
+                if args[4] != report["approval"]:
+                    raise SdkError("SDK.INVALID_ARGUMENT", "Preview changed. Review the current conversion first.")
+                _write_new(Path(args[2]), payload)
+            print(json.dumps(dict(report, written=not daw_preview)))
+            return 0
         if score_file:
             payload, report = score_converters[operation](_read_bounded(Path(source), 1024 * 1024))
             _write_new(Path(args[2]), payload)

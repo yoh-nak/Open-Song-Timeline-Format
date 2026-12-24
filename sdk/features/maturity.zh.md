@@ -15,7 +15,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **29** · △ 实验阶段 **35** · E 参考示例 **56**
+**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **30** · △ 实验阶段 **35** · E 参考示例 **55**
 
 **规划与缺口**  ◇ 规划中 **4** · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
@@ -80,7 +80,7 @@
 | [混缩与 WAV 导出](compatibility.zh.md#formats) | **E** | E | ? | — | ? | **SDK**　串联 DSP 生成 PCM，离线示例展示 WAV 写入。<br>**宿主**　渲染全部音轨、混合总线、处理尾音并编码 |
 | [分轨导出](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　Node 和 C# 示例可交换两个合成歌声分轨。<br>**宿主**　选择任意轨道或总线并批量导出 |
 | [网络协作](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　批准 WAV 替换提案，通过双向 TLS 发送并导出已保存的工程。<br>**宿主**　宿主负责用户注册、证书签发与吊销及跨设备信任策略。 |
-| [工程间音符交换](#scope-exchange-dawproject) | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | **SDK**　Core 与 DAWproject 及四种歌声格式的实验性往返。歌词与力度支持因格式而异。<br>**宿主**　检查损失并验证目标软件 |
+| [工程间音符交换](#scope-exchange-dawproject) | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | **SDK**　开发版 Python CLI 预览 DAWproject 音符和力度互转。歌声格式转换仍为独立示例。<br>**宿主**　检查损失并验证目标软件 |
 | [歌手分配与歌声恢复](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　双声部 IPA 示例支持选择性重合成和已验证 WAV 回放。<br>**宿主**　管理配唱、声库与回放策略 |
 
 <a id="details"></a>
@@ -124,7 +124,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [DAWproject 音符双向转换](conversion.zh.md#dawproject)<a id="scope-exchange-dawproject"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python，固定速度和 4/4 拍，每轨一个全长片段。往返核对 24 个音符和力度，两个 XML 均通过 XSD 检查。 |
+| [DAWproject 音符双向转换](conversion.zh.md#dawproject)<a id="scope-exchange-dawproject"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 开发版 Python CLI，1–8 轨。保存前核对音高、起止时间及力度。已验证 24 音往返、两个 XML 的 XSD 及拒绝过期确认。 |
 | [MusicXML 双向转换](conversion.zh.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 |
 | [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.zh.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 [SDK 1.0 · musicxml-opening-tempo / musicxml-repeat](../../docs/releases/SDK-1.1.27.md) · [验证](../python/tests/test_bytes.py) |
 | [压缩 MXL 互转](conversion.zh.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.zh) | ? | Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。 |

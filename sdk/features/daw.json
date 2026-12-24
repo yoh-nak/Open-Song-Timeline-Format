@@ -568,22 +568,22 @@
     "evidence": "exchange-dawproject",
     "en": [
       "Project note exchange",
-      "Experimental Core interchange with DAWproject and four vocal formats. Lyrics and velocity support differ.",
+      "DAWproject note and velocity preview in the develop Python CLI. Vocal exchange remains a separate example.",
       "Review losses and test in the destination editor"
     ],
     "ja": [
       "プロジェクト間の音符交換",
-      "CoreとDAWproject・歌声4形式を往復する試験例。歌詞とベロシティの扱いは形式ごとに異なります。",
+      "開発版Python CLIでDAWprojectと音符・ベロシティを相互変換。歌声形式の変換は別の参照例です。",
       "欠落の確認、受け側製品での検証"
     ],
     "es": [
       "Intercambio de notas entre proyectos",
-      "Ejemplo experimental entre Core, DAWproject y cuatro formatos vocales. Letra y velocidad dependen del formato.",
+      "Vista previa de notas y velocidad DAWproject en CLI Python. Los formatos vocales siguen como ejemplo aparte.",
       "Revisar pérdidas y probar el destino"
     ],
     "zh": [
       "工程间音符交换",
-      "Core 与 DAWproject 及四种歌声格式的实验性往返。歌词与力度支持因格式而异。",
+      "开发版 Python CLI 预览 DAWproject 音符和力度互转。歌声格式转换仍为独立示例。",
       "检查损失并验证目标软件"
     ]
   },

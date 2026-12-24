@@ -15,7 +15,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **29** · △ 実験段階 **35** · E 参照例 **56**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **30** · △ 実験段階 **35** · E 参照例 **55**
 
 **計画・未対応**  ◇ 計画段階 **4** · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -80,7 +80,7 @@
 | [ミックスダウン・WAV書出](compatibility.ja.md#formats) | **E** | E | ? | — | ? | **SDK**　直列DSPでPCMを生成。WAV保存はオフライン例で確認。<br>**ホスト**　全トラックの描画、バス合成、残響末尾処理、符号化 |
 | [ステム書き出し](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　NodeとC#の例で合成歌声2パートを個別に受け渡し。<br>**ホスト**　任意のトラック・バス選択と一括書出 |
 | [ネットワークと共同制作](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　WAVの差し替え案を承認し、相互TLSで送信して確定済みのプロジェクトを書き出します。<br>**ホスト**　利用者登録、証明書の発行・失効、別端末間の信頼設定はホストが担当します。 |
-| [プロジェクト間の音符交換](#scope-exchange-dawproject) | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | **SDK**　CoreとDAWproject・歌声4形式を往復する試験例。歌詞とベロシティの扱いは形式ごとに異なります。<br>**ホスト**　欠落の確認、受け側製品での検証 |
+| [プロジェクト間の音符交換](#scope-exchange-dawproject) | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | **SDK**　開発版Python CLIでDAWprojectと音符・ベロシティを相互変換。歌声形式の変換は別の参照例です。<br>**ホスト**　欠落の確認、受け側製品での検証 |
 | [歌手の割当と歌声の再現](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　2声のIPA例で、声部別の再合成と検証済み保存WAVの再生を確認。<br>**ホスト**　配役、声フォント管理、再生方法の選択 |
 
 <a id="details"></a>
@@ -124,7 +124,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [DAWproject相互変換](conversion.ja.md#dawproject)<a id="scope-exchange-dawproject"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python。固定4/4・一定テンポ、各トラックに全長1クリップ。24音の音高・発音区間・ベロシティを往復。両XMLのXSD適合を確認。 |
+| [DAWproject相互変換](conversion.ja.md#dawproject)<a id="scope-exchange-dawproject"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI。1〜8トラック。保存前に音高・発音区間・ベロシティを再照合。24音の往復、両XMLのXSD適合、確認後の入力変更の拒否を検証。 |
 | [MusicXML相互変換](conversion.ja.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 |
 | [MusicXML 4.0・部分取込](conversion.ja.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 [SDK 1.0 · musicxml-opening-tempo / musicxml-repeat](../../docs/releases/SDK-1.1.27.md) · [検証](../python/tests/test_bytes.py) |
 | [圧縮MXL相互変換](conversion.ja.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 |

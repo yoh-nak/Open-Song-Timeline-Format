@@ -9,7 +9,9 @@
 
 [乐谱 PDF 导出 · OSTF → PDF](../../../../examples/sdk/score-pdf/README.md#zh) · 稳定保证 · Python CLI、ReportLab 4.4.9。A4 高音谱号单声部，3/4 或 4/4，1–64 小节。保存前检查页数、交叉引用表位置及文件末尾。
 
-[OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.zh) · 稳定保证 · SVP / VSQX / VPR / USTX / DAWproject · LibreSVIP 2.9.3，Shift_JIS 假名歌词。VSQ 三轨 24 音、UST 单轨 8 音，往返核对音高、起止时间及歌词。
+[DAWproject](../../../../examples/sdk/dawproject-cli.md#zh) · Python CLI 预览。固定速度、4/4 拍、每轨一个全长片段、通道 0。不转移音频、设备和自动化。
+
+[OSTF ↔ SVP / VSQX / VPR / USTX](../../../../examples/sdk/note-exchange.md#guide.zh) · 参考示例 · SVP / VSQX / VPR / USTX · LibreSVIP 2.9.3，Shift_JIS 假名歌词。VSQ 三轨 24 音、UST 单轨 8 音，往返核对音高、起止时间及歌词。
 
 [ostf_separation_planar_v1](../sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64 独立 C 宿主加载动态模块，验证共享库和静态库的单声道及立体声 HPSS、pitch-comb、进度与取消。仅限离线处理，未测试实际 DAW 或 VST3。
 

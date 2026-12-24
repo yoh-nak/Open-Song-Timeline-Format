@@ -186,3 +186,7 @@ SDK 1.x guarantees serialized in-process polling. Give each open project a uniqu
 Publish complete authorized views after commit. A competing commit or closure during capture raises `SDK.STALE_ARTIFACT`. A changed set of scopes raises `SDK.INVALID_ARGUMENT`. Neither failure publishes the rejected views. No signature migration is needed. Persistence and external DAWs are outside this guarantee.
 
 [Run the paired example](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)
+
+## DAWproject note exchange · develop preview
+
+Run `ostf-convert export-dawproject score.ostf --preview` or `ostf-convert import-dawproject notes.dawproject --preview`. Review losses and use the returned approval for a new file. [Both directions and limits](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/dawproject-cli.md#en).

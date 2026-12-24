@@ -11,7 +11,7 @@ Checked Python example on develop. Use only trusted local projects and plug-ins 
 
 Use SVP for Synthesizer V, VSQX or VPR for VOCALOID, and USTX for OpenUtau. Conversion goes through optional LibreSVIP format plug-ins. One lyric per nonoverlapping note. The VSQX default changed 啦 to la in this sample, so the command refuses to save it. Use the tested language setting below. Blank VPR track names become Voice 1–3. Phonemes, tuning, singer, velocity, track names and trailing silence are not guaranteed. See the VSQ and UST limits below.
 
-DAWproject 1.0 uses the existing beat-clip writer and a new reader for its note-only subset. Use one full-length clip per track, channel zero and MIDI velocity (default 100). Lyrics, audio, routing, devices and automation do not transfer.
+For the installed [DAWproject CLI preview](dawproject-cli.md#en), use develop. This script is a reference example. Use one full-length clip per track, channel zero and MIDI velocity (default 100). Lyrics, audio, routing, devices and automation do not transfer.
 
 <a id="guide.ja"></a>
 ## 日本語
@@ -20,7 +20,7 @@ DAWproject 1.0 uses the existing beat-clip writer and a new reader for its note-
 
 Synthesizer VのSVP、VOCALOIDのVSQX・VPR、OpenUtauのUSTXは任意導入のLibreSVIPを経由します。各声部は単音で1音につき歌詞1単位です。VSQXは既定設定で「啦」が「la」に変わるため、このサンプルでは保存を拒否します。下記の言語設定を指定してください。VPRで空になったトラック名はVoice 1〜3として補います。発音記号、調声、歌手、ベロシティ、トラック名、末尾の無音は保証しません。旧VSQ・USTの制約は下記を参照してください。
 
-DAWproject 1.0は既存の書出例と新規の読込処理を使用し、各トラックの全長を覆う1クリップ、チャンネル0、音高、発音区間、ベロシティを扱います。ベロシティ省略時は100です。歌詞、音声、経路、機器、オートメーションは移しません。
+SDK単体で使う場合は[開発版CLIプレビュー](dawproject-cli.md#ja)を参照してください。この参照例では、各トラックの全長を覆う1クリップ、チャンネル0、音高、発音区間、ベロシティを扱います。ベロシティ省略時は100です。歌詞、音声、経路、機器、オートメーションは移しません。
 
 <a id="guide.es"></a>
 ## Español
@@ -61,7 +61,7 @@ python examples/sdk/check_note_exchange.py svp vsqx vpr ustx vsq ust --options '
 | 1–8 tracks × 1–2048 notes · 4 MiB | 3 × 8 = 24 |
 | Exact 480 PPQ · constant 4/4 and tempo | 960 → 480 PPQ · 96 BPM |
 | First gate / 最初の音 / Primera nota / 首音 | [0, 960) → [0, 480) · MIDI 62 |
-| DAWproject · exactly representable beat fractions | [Project.xsd](https://github.com/bitwig/dawproject/blob/main/Project.xsd) + [MetaData.xsd](https://github.com/bitwig/dawproject/blob/main/MetaData.xsd) · PASS |
+| DAWproject · 480 PPQ beat grid | [Project.xsd](https://github.com/bitwig/dawproject/blob/main/Project.xsd) + [MetaData.xsd](https://github.com/bitwig/dawproject/blob/main/MetaData.xsd) · PASS |
 
 Machine-assisted translations · 機械翻訳併用 · Traducciones asistidas · 机器辅助翻译
 

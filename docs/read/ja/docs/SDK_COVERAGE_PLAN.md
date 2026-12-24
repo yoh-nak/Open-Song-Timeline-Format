@@ -9,7 +9,9 @@
 
 [楽譜PDF書出 · OSTF → PDF](../../../../examples/sdk/score-pdf/README.md#ja) · 安定保証 · Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。
 
-[OSTF ↔ SVP / VSQX / VPR / USTX / DAWproject](../../../../examples/sdk/note-exchange.md#guide.ja) · 安定保証 · SVP / VSQX / VPR / USTX / DAWproject · LibreSVIP 2.9.3、Shift_JISのかな歌詞。VSQは3声24音、USTは単声8音で音高・発音区間・歌詞を往復照合。
+[DAWproject](../../../../examples/sdk/dawproject-cli.md#ja) · Python CLIプレビュー。一定テンポ、4/4、各トラックに全長1クリップ、チャンネル0。音声・機器・自動制御は移しません。
+
+[OSTF ↔ SVP / VSQX / VPR / USTX](../../../../examples/sdk/note-exchange.md#guide.ja) · 参照例 · SVP / VSQX / VPR / USTX · LibreSVIP 2.9.3、Shift_JISのかな歌詞。VSQは3声24音、USTは単声8音で音高・発音区間・歌詞を往復照合。
 
 [ostf_separation_planar_v1](../sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64の独立Cホストから動的モジュールを読み込み、共有版・静的版でHPSSとpitch-combのモノラル・ステレオ処理、進捗、キャンセルを確認。オフライン専用。実DAW・VST3は未検証。
 

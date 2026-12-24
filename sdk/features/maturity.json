@@ -274,23 +274,23 @@
   },
   "exchange-dawproject": {
     "area": "conversion",
-    "level": "example",
+    "level": "preview",
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Python, constant tempo and 4/4, one full clip per track. Rechecked 24 notes and velocities. Both XML files passed XSD checks."
+      "Develop Python CLI, 1–8 tracks. Reopens 24 notes and velocities, checks both XML schemas and refuses stale approvals."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Python。固定4/4・一定テンポ、各トラックに全長1クリップ。24音の音高・発音区間・ベロシティを往復。両XMLのXSD適合を確認。"
+      "開発版Python CLI。1〜8トラック。保存前に音高・発音区間・ベロシティを再照合。24音の往復、両XMLのXSD適合、確認後の入力変更の拒否を検証。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "Python, tempo fijo y 4/4, un clip completo por pista. Se verificaron 24 notas con velocidad y ambos XML con XSD."
+      "CLI Python de desarrollo, 1–8 pistas. Se verificaron 24 notas con velocidad, ambos XSD y el rechazo de aprobaciones obsoletas."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Python，固定速度和 4/4 拍，每轨一个全长片段。往返核对 24 个音符和力度，两个 XML 均通过 XSD 检查。"
+      "开发版 Python CLI，1–8 轨。保存前核对音高、起止时间及力度。已验证 24 音往返、两个 XML 的 XSD 及拒绝过期确认。"
     ]
   },
   "restore-host": {

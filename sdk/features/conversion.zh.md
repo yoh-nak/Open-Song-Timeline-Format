@@ -58,7 +58,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 参考示例 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。 | [Core ↔ DAWproject](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Python CLI 预览。固定速度、4/4 拍、每轨一个全长片段、通道 0。不转移音频、设备和自动化。 Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) |
 
 <a id="recognition"></a>
 ## 乐谱识别 · PDF / PNG → OSTF

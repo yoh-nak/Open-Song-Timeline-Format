@@ -44,7 +44,7 @@
 | [VSQX · VOCALOID](conversion.zh.md#vsqx) | 音符与歌词 | 音符与歌词 | → Core | Core → VSQX | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 需指定输出语言以避免歌词变化。 |
 | [VPR · VOCALOID](conversion.zh.md#vpr) | 音符与歌词 | 音符与歌词 | → Core | Core → VPR | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 空轨道名将重新生成。 |
 | [USTX · OpenUtau](conversion.zh.md#ustx) | 音符与歌词 | 音符与歌词 | → Core | Core → USTX | 参考示例，Windows 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 |
-| [DAWproject 1.0](conversion.zh.md#dawproject) | 音符与力度 | 音符与力度 | → Core | Core → DAWproject | 参考示例 Python CLI。固定 4/4 和速度，每轨一个全长片段，通道 0。已验证 24 音往返及两份 XML 的 XSD。不传输歌词、音频、路由、设备或自动化。 |
+| [DAWproject 1.0](conversion.zh.md#dawproject) | 音符与力度 | 音符与力度 | → Core | Core → DAWproject | Python CLI 预览。固定速度、4/4 拍、每轨一个全长片段、通道 0。不转移音频、设备和自动化。 |
 | [MusicXML 4.0 · 部分导入](conversion.zh.md#musicxml-import) | .musicxml | — | Core / OSTFP | — | 稳定保证 · 从未压缩文件将初始速度导入 Core，或按小节映射将一组有限反复导入 Core 或 OSTFP。 |
 | [MusicXML 4.0 · Python CLI](conversion.zh.md#musicxml-io) | .musicxml / .mxl | .musicxml / .mxl | → Core | Core → MusicXML | 预览版 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 |
 | [乐谱识别 · PDF / PNG → OSTF](conversion.zh.md#recognition) | PDF / PNG | — | → Core | — | 实验阶段 · 仅限经复核的 PDF/PNG 样例。重新读取 Core 候选，核对音符标识、音高、起止时间及批准内容。 |
