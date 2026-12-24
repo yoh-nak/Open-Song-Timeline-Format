@@ -6,7 +6,7 @@ import json
 import math
 from pathlib import Path
 
-from onset_noise_covariance import correct_model, select
+from onset_noise_covariance import FIRST, correct_model, select
 from onset_noise_grid import compensated, score, signal
 from onset_noise_peaks import LEVEL, masked_fit, suppress
 from onset_noise_shapes import FREQUENCIES, SEEDS, SHAPES, background
@@ -16,17 +16,17 @@ BIN = RATE/LONG
 LIMIT = 3
 
 
-def project(samples):
+def project(samples, *, search_bin=FIRST):
     """Re-detect the strongest remaining peak. Keep the initial noise fit fixed."""
-    model,excluded = masked_fit(samples)
+    model,excluded = masked_fit(samples, search_bin=search_bin)
     work = samples
     tones = []
     first = None
     stop = "limit"
     for i in range(LIMIT):
         if i:
-            _,excluded = masked_fit(work)
-        candidate,hz = suppress(work,excluded)
+            _,excluded = masked_fit(work, search_bin=search_bin)
+        candidate,hz = suppress(work,excluded, search_bin=search_bin)
         if hz is None:
             stop = "no-peak" if not excluded else "edge"
             break

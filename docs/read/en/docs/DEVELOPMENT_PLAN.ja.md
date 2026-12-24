@@ -36,7 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
-Hold pitch at 294 Hz and vary interference around the 5 kHz analysis boundary to isolate the cause of deferrals.
+Check the 4.5 kHz peak search on pitch transitions and recorded instruments before changing defaults.
 
 Plan read-only requests from devices and LLM tools through a permission-checking host. Run local analysis DSP and return bounded results. Keep proposals and approved edits separate. No connection is implemented.
 

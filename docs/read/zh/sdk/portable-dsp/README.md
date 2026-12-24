@@ -234,6 +234,12 @@ node pitch_render.cjs render controlled/source.wav controlled/analysis.json cont
 python verify_pitch_node.py controlled vocal
 ```
 
+Node 24 开发示例。提供原 WAV、pitch-history/1 历史及单独保存的历史摘要。版本从 0 开始，省略时使用当前版本。仅重新渲染所选版本并核对记录，不修改历史。
+
+```sh
+node pitch_render.cjs history source.wav history.json HISTORY_SHA256 preview.wav 0
+```
+
 <a id="pitch-cpp"></a>
 
 **2026.12.20-rc.7 · C++17 离线音高编辑**

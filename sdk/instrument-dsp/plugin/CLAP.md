@@ -1,6 +1,6 @@
 # OSTF Synth 0.28.0-rc.7 · Windows x64 CLAP preview
 
-[CC66 · Sostenuto · 0.28.0-rc.7](README.md#cc66) · [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted
+[Shared tracks](README.md#tracks) · [CC66 · Sostenuto · 0.28.0-rc.7](README.md#cc66) · [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · Machine-assisted
 
 <a id="ja"></a>
 ## 日本語

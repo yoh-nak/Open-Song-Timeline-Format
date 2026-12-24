@@ -206,6 +206,38 @@ function render(wav, analysisBytes, curveBytes, executable) {
   return { output, receipt };
 }
 
+function historyVersion(bytes, trusted, index) {
+  check(hash(bytes) === trusted, "untrusted-record");
+  const history = document(bytes, true);
+  const shape = (value, fields) => value && typeof value === "object" &&
+    !Array.isArray(value) && equal(Object.keys(value).sort(), fields);
+  check(shape(history, ["cursor", "format", "versions"]) && history.format === "pitch-history/1" &&
+    Array.isArray(history.versions) && history.versions.length >= 1 && history.versions.length <= 16,
+    "invalid-history");
+  const valid = i => Number.isInteger(i) && i >= 0 && i < history.versions.length;
+  check(valid(history.cursor), "invalid-cursor");
+  check(index === undefined || /^(0|[1-9]\d*)$/.test(index), "invalid-index");
+  const selected = index === undefined ? history.cursor : Number(index);
+  check(valid(selected), "invalid-index");
+  let analysis, chosen;
+  for (const [i, raw] of history.versions.entries()) {
+    check(typeof raw === "string" && raw.isWellFormed(), "invalid-version");
+    const packet = document(Buffer.from(raw));
+    check(shape(packet, ["analysis", "curve", "format", "receipt"]) &&
+      packet.format === "pitch-handoff/1" && typeof packet.analysis === "string" &&
+      typeof packet.curve === "string" && packet.analysis.isWellFormed() && packet.curve.isWellFormed(),
+      "invalid-version");
+    if (i === 0) analysis = packet.analysis;
+    check(packet.analysis === analysis, "different-analysis");
+    const digest = hash(Buffer.from(analysis));
+    const curve = Buffer.from(packet.curve);
+    check(packet.receipt?.analysisSha256 === digest && packet.receipt.curveSha256 === hash(curve) &&
+      document(curve, true)?.analysisSha256 === digest, "stale-version");
+    if (i === selected) chosen = { analysis: Buffer.from(analysis), curve, expected: packet.receipt };
+  }
+  return chosen;
+}
+
 function main(argv) {
   let executable;
   if (argv[0] === "--native") {
@@ -214,13 +246,14 @@ function main(argv) {
     argv = argv.slice(2);
   }
   const [action, source, analysis, curve, target, prior, ...extra] = argv;
-  check(target && !extra.length && (action === "render" && !prior || action === "reopen" && prior),
-    "render source analysis curve new.wav | reopen source analysis curve new.wav receipt");
+  check(target && !extra.length && (action === "render" && !prior || action === "reopen" && prior ||
+    action === "history"), "render source analysis curve new.wav | reopen source analysis curve new.wav receipt" +
+    " | history source history.json historySha256 new.wav [index]");
   const json = p => snapshot(p, 1048576);
-  const expected = prior && document(json(prior));
-  const args = [snapshot(source, 64 * 1024 * 1024), json(analysis), json(curve)];
-  const { output, receipt } = render(...args, executable);
-  if (prior) check(equal(receipt, expected), "receipt-mismatch");
+  const input = action === "history" ? historyVersion(json(analysis), curve, prior) :
+    { analysis: json(analysis), curve: json(curve), expected: prior && document(json(prior)) };
+  const { output, receipt } = render(snapshot(source, 64 * 1024 * 1024), input.analysis, input.curve, executable);
+  if (action !== "render") check(equal(receipt, input.expected), "receipt-mismatch");
   const stage = fs.mkdtempSync(path.join(path.dirname(target), ".pitch-"));
   const file = path.join(stage, "checked.wav");
   try {

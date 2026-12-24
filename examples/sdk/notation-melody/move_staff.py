@@ -164,8 +164,32 @@ def _stage_rests(doc, source, expected_sha256, event_ids, *, split=False, source
     raise StaffEditError("UNSUPPORTED_REST_SPLIT" if split else "UNSUPPORTED_REST_JOIN")
 
 
+def _linked_notes(notation):
+    """Index tied or cross-staff principal segments by written measure."""
+    home = {v["id"]: v["defaultStaffId"] for v in notation["voices"]}
+    incoming, outgoing = {}, {}
+    for span in notation["spans"]:
+        if span["kind"] == "tie":
+            left, right = span["start"]["eventId"], span["end"]["eventId"]
+            incoming[right], outgoing[left] = left, right
+    linked = {}
+    for event in notation["events"]:
+        if event["kind"] != "note" or "grace" in event:
+            continue
+        key, voice = event["id"], event["voiceId"]
+        if key not in incoming and key not in outgoing and event["staffId"] == home[voice]:
+            continue
+        # Only called after exact SDK reconstruction. Note IDs may contain colons.
+        linked.setdefault(event["measureId"], []).append({
+            "eventId": key, "noteId": key.removeprefix("event:").rsplit(":", 1)[0],
+            "voiceId": voice, "homeStaffId": home[voice], "staffId": event["staffId"],
+            "tieFromEventId": incoming.get(key), "tieToEventId": outgoing.get(key)})
+    return linked
+
+
 def _measure_rows(doc):
     notation = doc["notation"]
+    linked = _linked_notes(notation)
     initial = notation["staves"][0]["initialAttributes"]
     printed = initial["meter"]
     # Exact SDK piano scores have fixed staff clefs and part-wide written keys.
@@ -206,6 +230,7 @@ def _measure_rows(doc):
         measures.append({"measureId": measure["id"], "label": measure["label"],
                          "startTick": start, "endTickExclusive": cursor,
                          "keySignature": {"fifths": key["fifths"], "at": key_at} if key else None,
+                         "linkedNotes": linked.get(measure["id"], []),
                          "writtenToSounding": dict(interval) if interval else None,
                          "soundingKeySignature": ({"fifths": key["fifths"] + fifth_shift, "at": key_at}
                                                   if key else None),

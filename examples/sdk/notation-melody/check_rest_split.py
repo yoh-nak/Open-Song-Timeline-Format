@@ -6,7 +6,7 @@ from ostf_sdk.core import (CoreNotePlacement, stage_notation_beams, stage_notati
                            stage_notation_rests, stage_notation_spelling,
                            stage_notation_transposition, stage_piano_score)
 from move_staff import (StaffEditError, inspect_beams, inspect_rest_joins, inspect_rest_splits,
-                        join_rests, preview_rest_join, preview_rest_split, split_rest)
+                        join_rests, move_staff, preview_rest_join, preview_rest_split, split_rest)
 
 
 def digest(data):
@@ -310,6 +310,52 @@ def check_transposed_rests():
     print("PASS four written-to-sounding intervals, both voices, absent key and exact rejoin")
 
 
+def check_linked_notes():
+    for upper in (True, False):
+        held = [CoreNotePlacement("held:a", 1440, 4320, 60)]
+        hands = (held, []) if upper else ([], held)
+        home, display = ("staff", "bass") if upper else ("bass", "staff")
+        voice, other = ("voice", "lower-voice") if upper else ("lower-voice", "voice")
+        piano = stage_piano_score(3, *hands, ["held:a"]).copy_bytes()
+        source = stage_notation_transposition(piano, -1, -2).copy_bytes()
+        view = inspect_beams(source)
+        ids = [f"event:held:a:{i}" for i in range(3)]
+        for i, bar in enumerate(view["measures"]):
+            assert bar["linkedNotes"] == [{
+                "eventId": ids[i], "noteId": "held:a", "voiceId": voice,
+                "homeStaffId": home, "staffId": display,
+                "tieFromEventId": ids[i - 1] if i else None,
+                "tieToEventId": ids[i + 1] if i < 2 else None}]
+        key = next(e["eventId"] for e in view["events"]
+                   if e["measureId"] == "bar:1" and e["voiceId"] == other)
+        scan = inspect_rest_splits(source, key)
+        assert scan["measure"] == view["measures"][1]
+        cut = next(c for c in scan["candidates"] if c["splitTick"] == 2880)
+        changed = split_rest(source, digest(source), key, 2880)
+        before, after = json.loads(source), json.loads(changed)
+        assert before["tracks"] == after["tracks"] and before["timeline"] == after["timeline"]
+        assert before["notation"]["spans"] == after["notation"]["spans"]
+        assert [e for e in before["notation"]["events"] if e["kind"] == "note"] == [
+            e for e in after["notation"]["events"] if e["kind"] == "note"]
+        pair = [e["id"] for e in cut["added"]]
+        assert inspect_rest_joins(changed, pair[1])["measure"] == scan["measure"]
+        assert join_rests(changed, digest(changed), pair) == source
+        restored = move_staff(changed, digest(changed), [], "home", event_ids=[ids[1]])
+        for bar in inspect_beams(restored)["measures"]:
+            segment, = bar["linkedNotes"]
+            assert segment["staffId"] == segment["homeStaffId"] == home
+        reject_join("STALE_SOURCE", restored, pair, digest(changed))
+        assert join_rests(restored, digest(restored), pair) == move_staff(
+            source, digest(source), [], "home", event_ids=[ids[0]])
+
+    single = stage_piano_score(1, [CoreNotePlacement("solo", 0, 480, 60)], [], ["solo"]).copy_bytes()
+    segment, = inspect_beams(single)["measures"][0]["linkedNotes"]
+    assert segment["tieFromEventId"] is None and segment["tieToEventId"] is None
+    plain = move_staff(single, digest(single), ["solo"], "home")
+    assert inspect_beams(plain)["measures"][0]["linkedNotes"] == []
+    print("PASS transposed ties in both staff directions, rest edits and return to home staff")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
@@ -319,3 +365,4 @@ if __name__ == "__main__":
     check_meter_changes()
     check_key_changes()
     check_transposed_rests()
+    check_linked_notes()

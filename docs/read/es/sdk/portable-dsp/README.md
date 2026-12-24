@@ -234,6 +234,12 @@ node pitch_render.cjs render controlled/source.wav controlled/analysis.json cont
 python verify_pitch_node.py controlled vocal
 ```
 
+Ejemplo en desarrollo para Node 24. Abra pitch-history/1 con el WAV original y el resumen del historial guardado aparte. El índice empieza en cero. Si se omite, se usa la versión actual. Solo se renderiza y verifica la elegida. El historial queda intacto.
+
+```sh
+node pitch_render.cjs history source.wav history.json HISTORY_SHA256 preview.wav 0
+```
+
 <a id="pitch-cpp"></a>
 
 **2026.12.20-rc.7 · Edición de tono sin conexión en C++17**

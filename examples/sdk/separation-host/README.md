@@ -1111,6 +1111,53 @@ resultado con finish o finish_result para liberar su plaza.
 cancelled 之和。只有处理成功的任务才区分 ready 和 stale。查询不会预留名额或发布 WAV。
 使用 finish 或 finish_result 回收结果后才释放名额。
 
+<a id="cancel-queued"></a>
+## separation-host/19 · Cancel waiting exports / 待機中の依頼の取り消し / Cancelar en cola / 取消等待任务
+
+[mix_queue.py](mix_queue.py) · [check_cancel_queued.py](check_cancel_queued.py) · [QueueStatus](#queue-status)
+
+`MixQueue.cancel_queued(jobs=None) -> tuple[Job, ...]`
+
+```python
+def discard_waiting(queue, selected):
+    stopped = queue.cancel_queued(selected)
+    return [queue.finish_result(job) for job in stopped]
+```
+
+```text
+                     running   queued   ready   failed   cancelled   available
+before                  1        5        1       1          0           0
+select two waiting      1        3        1       1          2           0
+handoff, cancel one     1        1        2       1          3           0
+cancel all waiting      1        0        2       1          4           0
+```
+
+`python check_cancel_queued.py LIBRARY`
+
+**English** — On the editor thread, pass selected tickets, an empty list for none,
+or omit the argument for all waiting exports. Each ticket is checked at cancellation
+time. If work has started, it continues. Ready and failed results remain available.
+The returned tuple contains newly cancelled tickets once in selection order.
+Unknown or consumed tickets raise KeyError before any cancellation. Collect results
+to free slots. Use cancel(job) to request a stop during processing.
+
+**日本語** — 編集スレッドから取り消したい依頼を指定します。空のリストなら対象は0件、
+引数を省略すると待機中の全件が対象です。各依頼の取り消し時点で処理が始まっていれば
+続行します。確定待ちや失敗の結果も保持します。戻り値は今回取り消した依頼だけで、
+指定順に重複を除いて返します。不明・回収済みの依頼が含まれると、取り消し前に
+KeyError になります。枠を空けるには結果を回収します。実行中も止める場合は cancel(job)
+を使います。
+
+**Español** — Desde el editor, pase los trabajos seleccionados, una lista vacía para
+ninguno u omita el argumento para todos los pendientes. Si un trabajo ya empezó,
+continúa. Se conservan los resultados listos y fallidos. Se devuelven solo las nuevas
+cancelaciones en orden, sin duplicados. Un identificador desconocido o ya recogido
+produce KeyError antes de cancelar. Recoja los resultados para liberar plazas.
+
+**简体中文** — 在编辑线程传入所选任务。空列表表示不取消，省略参数表示取消所有等待任务。
+逐个取消时若任务已开始则继续执行，保留已就绪或失败的结果。按选择顺序返回本次新取消的任务，
+只返回一次。未知或已回收的任务会在取消前触发 KeyError。回收结果后才释放名额。
+
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
 

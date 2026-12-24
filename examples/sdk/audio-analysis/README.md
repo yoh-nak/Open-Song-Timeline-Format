@@ -4,6 +4,8 @@
 
 [External analysis plan / 外部解析の設計案 / Plan de análisis externo / 外部分析计划](external-analysis.md)
 
+[Peak search / ピーク探索 / Picos / 峰值搜索](octave-boundary.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

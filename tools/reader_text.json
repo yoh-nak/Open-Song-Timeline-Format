@@ -1,4 +1,16 @@
 {
+  "ピーク探索の下限を4.5 kHzに広げた場合の誤判定を、音高変化と楽器の実録音で検証する。": {
+    "en": "Check the 4.5 kHz peak search on pitch transitions and recorded instruments before changing defaults.",
+    "ja": "ピーク探索の下限を4.5 kHzに広げた場合の誤判定を、音高変化と楽器の実録音で検証する。",
+    "es": "Verificar la búsqueda desde 4,5 kHz en cambios de tono y grabaciones instrumentales antes de modificar los valores iniciales.",
+    "zh": "在改变默认设置之前，用音高变化和乐器录音验证4.5 kHz起的峰值搜索。"
+  },
+  "The offline onset-octave-boundary/1 comparison kept the noise regression above 5 kHz. With synthetic 294 Hz and interference starting at 4704 Hz, extending peak search to 4.5 kHz recovered all 72 deferred decisions within 25 cents. Defaults unchanged.": {
+    "en": "The offline onset-octave-boundary/1 comparison kept the noise regression above 5 kHz. With synthetic 294 Hz and interference starting at 4704 Hz, extending peak search to 4.5 kHz recovered all 72 deferred decisions within 25 cents. Defaults unchanged.",
+    "ja": "オフライン例 onset-octave-boundary/1 は雑音推定を5 kHz以上に固定。合成音294 Hzに4704 Hzからの干渉を加え、ピーク探索を4.5 kHzまで広げると保留72件すべてが±25セント以内になった。既定値は変更なし。",
+    "es": "La comparación sin conexión onset-octave-boundary/1 mantuvo la regresión desde 5 kHz. Con 294 Hz sintéticos e interferencia desde 4704 Hz, buscar desde 4,5 kHz recuperó los 72 casos aplazados dentro de 25 cents. Sin cambios predeterminados.",
+    "zh": "离线示例 onset-octave-boundary/1 固定从5 kHz起估计噪声。对294 Hz合成音叠加4704 Hz起的干扰，将搜索下限降至4.5 kHz后，原先暂缓的72例均在25音分以内。默认设置不变。"
+  },
   "音高を294 Hzに固定し、干渉成分を5 kHzの解析境界の前後で変えて保留の原因を切り分ける。": {
     "en": "Hold pitch at 294 Hz and vary interference around the 5 kHz analysis boundary to isolate the cause of deferrals.",
     "ja": "音高を294 Hzに固定し、干渉成分を5 kHzの解析境界の前後で変えて保留の原因を切り分ける。",

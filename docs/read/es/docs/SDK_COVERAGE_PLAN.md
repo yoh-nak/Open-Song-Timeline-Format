@@ -51,6 +51,8 @@
 
 [separation-host/18](../../../../examples/sdk/separation-host/README.md#queue-status) · Windows x64 rc.4, Python 3.12.14. Ocho plazas, seis categorías simultáneas y recogida fuera de orden. Las tareas acabadas ocupan plaza hasta su recogida.
 
+[separation-host/19](../../../../examples/sdk/separation-host/README.md#cancel-queued) · Windows x64 rc.4, Python 3.12.14. Cuatro trabajos en cola cancelados. Tres WAV idénticos de 70 116 fotogramas, incluso al cambiar de tarea. Recoger libera plazas.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
@@ -1130,6 +1132,8 @@ El ejemplo audio-analysis compara cuatro métodos de selección de picos débile
 El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres distancias mínimas de los ataques de cuerda conservados.
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
+
+La comparación sin conexión onset-octave-boundary/1 mantuvo la regresión desde 5 kHz. Con 294 Hz sintéticos e interferencia desde 4704 Hz, buscar desde 4,5 kHz recuperó los 72 casos aplazados dentro de 25 cents. Sin cambios predeterminados.
 
 El ejemplo sin conexión onset-octave-probe/1 comparó el pico y su suboctava aparte del estimador habitual. Quedaron sin decidir todas las transiciones, incluidos 176 errores en notas altas breves.
 

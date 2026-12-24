@@ -746,3 +746,32 @@ python -B tools/pitch_restore_diff.py m2_long_straight_a.wav 2/history.json HIST
 | comparison-mismatch, invalid-selection, duplicate-selection, not-a-candidate | Reject the entire selection without publishing partial output. |
 
 Windows x64 · Python 3.12.14 · Node 24.19.0 · saved m2/f1 histories · 2 isolated previews with unchanged exteriors · 2 reversed-order batches identical to restore-many (WAV, edit, history) · 18 refusals · no DAW or listening test.
+
+<a id="node-history"></a>
+
+### Direct Node history replay · Experimental
+
+[Node 24](../sdk/portable-dsp/examples/c-api/pitch_render.cjs) · [Test](test_pitch_history_node.py) · [History](#pitch-history)
+
+Development example · Node 24. Open a pitch-history/1 version from the source WAV and history. Supply the independently retained history digest. Omit the zero-based index for the current version. Only the chosen version is rendered and checked against its receipt. The history stays unchanged.
+
+開発中のNode 24用サンプルです。元WAVと pitch-history/1 の履歴、別途保存した履歴の照合値を渡します。版番号は0始まりで、省略すると現在版です。選んだ版だけを再レンダーして記録と照合します。履歴は変更しません。
+
+Ejemplo en desarrollo para Node 24. Abra pitch-history/1 con el WAV original y el resumen del historial guardado aparte. El índice empieza en cero. Si se omite, se usa la versión actual. Solo se renderiza y verifica la elegida. El historial queda intacto.
+
+Node 24 开发示例。提供原 WAV、pitch-history/1 历史及单独保存的历史摘要。版本从 0 开始，省略时使用当前版本。仅重新渲染所选版本并核对记录，不修改历史。
+
+```sh
+node sdk/portable-dsp/examples/c-api/pitch_render.cjs history renamed.wav moved.json HISTORY_SHA256 current.wav
+node sdk/portable-dsp/examples/c-api/pitch_render.cjs history renamed.wav moved.json HISTORY_SHA256 initial.wav 0
+python -B tools/test_pitch_history_node.py artifacts/pitch-listen-v1
+```
+
+| Input or check | Contract |
+|---|---|
+| history.json | Up to 16 handoffs and 1 MiB. Supply the SHA-256 of the exact file separately. All versions share one analysis and must match their analysis and curve digests. |
+| source.wav | Canonical mono PCM16. The selected receipt must match the full re-render including source identity, source frames, dry spans, frame count and WAV hash. |
+| Output | New WAV and JSON receipt on stdout. Existing paths are never replaced. A failed check returns exit 2. The cursor is unchanged. |
+| Errors | untrusted-record, invalid-index, invalid-cursor, stale-version, different-analysis, duplicate-key, receipt-mismatch, stale-analysis |
+
+Windows x64 · Python 3.12.14 → Node 24.19.0 · f1 and m2, 44100 Hz · first phrase −100 → +150 → +100 cent, later phrase 0 or +200 cent. Four exact WAVs and receipts after relocation, 18 refusals. Four legacy render/reopen checks matched. No native history, DAW or listening test. Boundary processing is unchanged.

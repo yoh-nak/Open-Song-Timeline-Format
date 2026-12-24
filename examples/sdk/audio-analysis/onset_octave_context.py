@@ -19,19 +19,21 @@ from onset_string_windows import WINDOW
 SCENES = {"steady":(1,1),"down":(2,1),"up":(1,2),"briefLow":(2,2)}
 
 
-def neighbor(row,seed,side,multiple,amp):
+def neighbor(row,seed,side,multiple,amp, *, carrier="harmonic"):
     """Keep upper interference fixed. Align phase at the nearest center boundary."""
     hz = row["expectedHz"]
+    if carrier == "harmonic":
+        carrier = 32*hz
     bg = background(seed+side,-20,row["shape"])
     values = []
     for i,n in enumerate(bg):
         t = i+side*LONG
         position = t*multiple if side<0 else LONG+i*multiple
         phase = math.tau*hz*position/RATE
-        upper = math.tau*32*hz*t/RATE
-        other = math.tau*(32*hz+row["gapBins"]*BIN)*t/RATE+math.radians(row["phaseDeg"])
+        upper = math.tau*(carrier or 0)*t/RATE
+        other = math.tau*((carrier or 0)+row["gapBins"]*BIN)*t/RATE+math.radians(row["phaseDeg"])
         values.append(0.5*(amp*math.sin(phase)+SECOND*math.sin(2*phase)+n+
-                           LEVEL*(math.sin(upper)+row["ratio"]*math.sin(other))))
+                           (0 if carrier is None else LEVEL)*(math.sin(upper)+row["ratio"]*math.sin(other))))
     return values
 
 

@@ -176,3 +176,21 @@ const transJoin = JSON.parse(run(transCut,scan(transScan.candidates[0].added[0].
 assert.deepEqual(transJoin.measure,transScan.measure);
 assert.equal(transJoin.candidates[0].candidateSha256,hash(transposed));
 console.log("PASS transposition before or after rest split and exact rejoin");
+
+// One transposed note spans three bars on the other staff.
+const sustained = stagePianoScore(3,[{id:"held:a",startTick:1440,endTickExclusive:4320,pitch:60}],[],["held:a"]);
+const crossedTie = Buffer.from(stageNotationTransposition(sustained.copyBytes(),-1,-2).copyBytes());
+const tieView = inspect(crossedTie);
+const tieRest = tieView.events.find(e=>e.measureId==="bar:1" && e.voiceId==="lower-voice");
+const tieScan = JSON.parse(run(crossedTie,splitScan(tieRest.eventId)));
+assert.deepEqual(tieScan.measure.linkedNotes,[{
+  eventId:"event:held:a:1",noteId:"held:a",voiceId:"voice",homeStaffId:"staff",staffId:"bass",
+  tieFromEventId:"event:held:a:0",tieToEventId:"event:held:a:2"
+}]);
+const tieChoice = tieScan.candidates.find(c=>c.splitTick===2880);
+const tieCut = Buffer.from(stageNotationRests(crossedTie,[["lower",1,0,960],["lower",1,960,960]]).copyBytes());
+assert.equal(tieChoice.candidateSha256,hash(tieCut));
+const tieJoin = JSON.parse(run(tieCut,scan(tieChoice.added[0].id)));
+assert.deepEqual(tieJoin.measure,tieScan.measure);
+assert.equal(tieJoin.candidates[0].candidateSha256,hash(crossedTie));
+console.log("PASS transposed cross-staff tie, middle segment, split and exact rejoin");

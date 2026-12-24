@@ -11,6 +11,7 @@ from onset_noise_covariance import correct_model, select
 from onset_noise_grid import compensated, score
 from onset_noise_multi import BIN, cases, project, summarize
 from onset_noise_peaks import masked_fit
+from onset_noise_covariance import FIRST
 from onset_string_windows import REVERSE, ROOTS, WINDOW
 from onset_tone_controls import LONG, RATE, period
 
@@ -65,8 +66,8 @@ def fit_pair(samples,anchor):
                 residualFraction=error)
 
 
-def analyze(samples):
-    old = project(samples)
+def analyze(samples, *, search_bin=FIRST):
+    old = project(samples, search_bin=search_bin)
     result = dict(previous=old["multi"],estimate=old["multi"],stop=old["stop"],
                   removedHz=old["removedHz"],pair=None,confidence=None)
     if old["stop"]!="too-close" or len(old["removedHz"])>2:
@@ -81,7 +82,7 @@ def analyze(samples):
         c = complex(*parts)
         omega = math.tau*hz/RATE
         work = [v-(c*cmath.exp(1j*omega*(i-LONG//2))).real for i,v in enumerate(work)]
-    model,_ = masked_fit(samples)
+    model,_ = masked_fit(samples, search_bin=search_bin)
     lag = period(work)
     estimate = select(compensated(work,lag),correct_model(work,lag,model))
     if estimate is not None:
