@@ -6,6 +6,8 @@
 
 [Peak search / ピーク探索 / Picos / 峰值搜索](octave-boundary.md)
 
+[Takes / 実録音 / Grabaciones / 录音](search-transfer.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

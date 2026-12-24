@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Steady synthetic 294 Hz with 4704 Hz interference. Starting at 4.5 kHz recovered 72/72 within 25 cents. Experimental only. [Peak search](../../examples/sdk/audio-analysis/octave-boundary.md)"
+      "Wider peak search tested on 458 single-note labels from flute, violin and cello. No eligible piano notes. [Takes](../../examples/sdk/audio-analysis/search-transfer.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成音294 Hzに4704 Hzからの干渉を加えた試験。探索下限を4.5 kHzに広げると72件すべてが±25セント以内。既定値は維持。 [ピーク探索](../../examples/sdk/audio-analysis/octave-boundary.md)"
+      "フルート、バイオリン、チェロの単音注釈458件でピーク探索の拡張を比較。ピアノは対象なし。 [実録音](../../examples/sdk/audio-analysis/search-transfer.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "294 Hz sintéticos e interferencia a 4704 Hz. Al buscar desde 4,5 kHz, 72/72 dentro de 25 cents. Solo experimental. [Picos](../../examples/sdk/audio-analysis/octave-boundary.md)"
+      "Búsqueda ampliada en 458 notas de flauta, violín y violonchelo. Sin notas de piano aptas. [Grabaciones](../../examples/sdk/audio-analysis/search-transfer.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "合成音294 Hz叠加4704 Hz起的干扰。搜索下限降至4.5 kHz，72例均在25音分以内。默认值不变。 [峰值搜索](../../examples/sdk/audio-analysis/octave-boundary.md)"
+      "在长笛、小提琴及大提琴458个单音标注上比较峰值搜索。钢琴无合格片段。 [录音](../../examples/sdk/audio-analysis/search-transfer.md)"
     ]
   },
   "noise-reduction": {
