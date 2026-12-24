@@ -1720,6 +1720,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+The offline onset-search-transfer/1 example compares peak search limits against 458 isolated annotations from six flute, violin and cello takes. Neither piano take qualified. Labels are nominal pitches.
+
 The offline onset-octave-boundary/1 comparison kept the noise regression above 5 kHz. With synthetic 294 Hz and interference starting at 4704 Hz, extending peak search to 4.5 kHz recovered all 72 deferred decisions within 25 cents. Defaults unchanged.
 
 The offline onset-octave-probe/1 diagnostic tested explicit peak and suboctave candidates. It deferred 176 incorrect lower choices on brief high notes and all transitions. This is separate from native pitch estimation.

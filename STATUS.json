@@ -1,4 +1,13 @@
 {
+  "onsetSearchTransfer": {
+    "branch": "develop",
+    "verifiedSource": "3814d99d60ba61e7540e997dccdcf375ef10039f",
+    "scope": "examples/sdk/audio-analysis/onset_search_transfer.py, test_onset_search_transfer.py, search-transfer.md. Offline onset-search-transfer/1.",
+    "verified": "Windows x64 Python 3.12.14, mono 44100 Hz. 48 tests and 12 catalog tests. 458 recorded centers, 144 within 25 cents, 84 outside, 230 missing with no raw period either. No category changes, 7 possible harmonic overlaps. Extended synthetic candidates 144/144 steady and 432/432 transitions deferred. 20 octave-high native errors at 147 Hz. Audit added to measured JSON separately, first qualifying excerpt replayed.",
+    "limits": "Nominal labels, no eligible piano notes, no DAW, external access, SDK export or default change.",
+    "next": "Compare period detection thresholds on string recordings and measure new octave errors.",
+    "command": "cd examples/sdk/audio-analysis && python onset_search_transfer.py MUSICNET_DIR fresh-transfer.json"
+  },
   "embeddedLimiterTailEvents": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "81b56f5a115c80e1f5f0fa5a53a6df9dd87762a4",
