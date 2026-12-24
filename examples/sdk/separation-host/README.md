@@ -15,7 +15,7 @@
 | Jobs · ジョブ · Tareas · 任务 | [11 Queue](#queue) · [12 Status](#status) · [13 Cancel preparation](#prepare-cancel) · [14 Clips](#clip-counts) |
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
-| Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) |
+| Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) · [27 L/R](#interaction) |
 
 <a id="en"></a>
 ## English
@@ -1576,6 +1576,62 @@ atribuir la diferencia de atenuación al orden de los canales.
 **简体中文**　使用三个立体声片段，分别指定左右声道相对于原音起点的打击帧。
 每侧沿用单声道的校验规则和结果格式。16 个峰值均未偏移。另行交换声道后两个分量
 均精确互换，静音侧的两个输出均为零。左右信号不同，不能把衰减差异归因于声道顺序。
+
+<a id="interaction"></a>
+## separation-host/27 · Stereo interaction / 左右の影響 / Interacción estéreo / 声道相互影响
+
+[hpss_quality.py](hpss_quality.py) · [check_hpss_interaction.py](check_hpss_interaction.py) ·
+[JSON](hpss-interaction.json) · [Fixture / 素材 / Señales / 素材](#stereo-quality)
+
+`measure_hpss_interaction(song, baseline_id, variant_id, fixed_side, hit_frames, *, block=65536, checkpoint=uninterrupted) -> dict`
+
+```sh
+python check_hpss_interaction.py LIBRARY
+```
+
+Windows x64 · Python 3.12.14 · installed rc.4 · MIT synthetic · 48 kHz · PCM16 · 192,017 frames
+
+```text
+fixed_side     H + P ─────────────────────────────────────────
+opposite       silence → H        tone
+                       H → H + P  aligned (Δt = 0)
+                       H → H + P  offset  (|Δt| = 5536 frames)
+delta_db[role] = 10 log10(Σ(variant − baseline)² / Σfixed_input²)
+```
+
+| Opposite · 反対側 · Opuesto · 对侧 | Fixed L · P Δ dB | Fixed R · P Δ dB | L 0–10 ms dB | R 0–10 ms dB |
+|---|---:|---:|---:|---:|
+| tone | −34.09 | −20.20 | −0.61 … −0.36 | −2.52 … −1.73 |
+| aligned | −30.18 | −28.03 | −0.79 … −0.09 | −0.89 … +1.08 |
+| offset | −38.39 | −33.37 | 0 | 0 |
+
+**日本語**　同じ長さのステレオHPSS結果2組を指定します。固定側（left / right）の
+原音が1サンプルでも異なると ValueError になります。打音位置は原音先頭から指定し、
+[共通条件](#quality)を使います。delta_db は固定側の各成分の出力差を原音に対して
+測った値で、差がゼロなら null です。attacks は固定側の打楽器出力を変更前と比較します。
+各条件8打でピーク移動はゼロ。打音をずらすと冒頭10 msは変わらず、全区間では差が出ました。
+左右共通の分離比率による影響を含むため、この数値だけで反対側の音の混入量は判断できません。
+
+**English**　Select two equal-length stereo HPSS pairs. Any mismatch in the fixed
+input (left or right) raises ValueError. Use source-relative hit frames and the
+[common limits](#quality). Each delta_db compares output differences to fixed
+input energy, with null for zero difference. Attacks compare fixed percussion to
+its baseline output. All 8 peaks per case stayed aligned. Offset hits changed the
+full output but left the first 10 ms energy unchanged. The shared mask affects
+these differences, so they do not quantify audio bleed across channels.
+
+**Español**　Use dos pares HPSS estéreo de igual duración. Un cambio en la entrada
+fija (left o right) genera ValueError. Indique golpes desde el inicio según las
+[condiciones comunes](#quality). delta_db compara la energía de la diferencia con
+la entrada fija y devuelve null si no hay diferencia. Los ataques se comparan con
+la percusión inicial. Los ocho picos por caso mantuvieron su posición. Los golpes
+desplazados cambiaron la salida total sin alterar la energía de los primeros 10 ms.
+La máscara compartida influye en la diferencia, que no mide la diafonía.
+
+**简体中文**　选择两组等长立体声 HPSS 结果。固定侧（left 或 right）原音不一致时抛出
+ValueError。按[共通条件](#quality)从原音起点指定打击帧。delta_db 比较输出差值能量与
+固定侧原音能量，差值为零时返回 null。瞬态以固定侧原打击输出为基准。每组八次峰值均无偏移。
+错开的打击改变了整体输出，但前 10 ms 能量不变。共用掩码也会影响差值，不能据此量化声道串音。
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求

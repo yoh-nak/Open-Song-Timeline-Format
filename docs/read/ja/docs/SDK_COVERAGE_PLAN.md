@@ -57,6 +57,8 @@
 
 [separation-host/26](../../../../examples/sdk/separation-host/README.md#stereo-quality) · Windows x64 rc.4, Python 3.12.14. 合成ステレオHPSSで16打のピーク位置一致。左右交換一致、無音側ゼロ。冒頭10 msは1.83～4.55 dB低下。
 
+[separation-host/27](../../../../examples/sdk/separation-host/README.md#interaction) · Windows x64 rc.4, Python 3.12.14. 合成ステレオHPSSで片側固定6条件。反対側に持続音を加えると冒頭10 msで0.36～2.52 dB低下。ピーク位置一致。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。

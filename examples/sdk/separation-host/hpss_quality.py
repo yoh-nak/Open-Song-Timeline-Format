@@ -61,17 +61,16 @@ class _Energy:
     error_p: float = 0.0
 
 
-def _measure(song, ids, annotations, block, checkpoint):
+def _inputs(song, ids, annotations, channels, block, checkpoint):
     require(song.rate == 48000 and type(block) is int and 1 <= block <= 65536,
             "Expected 48 kHz and block size 1..65536")
     revision = song.revision
     clips = {p.clip_id: p for p in song.placements}
-    require(len(set(ids)) == 3 and all(k in clips for k in ids), "Expected three clips")
-    h, p, mix = (clips[k] for k in ids)
-    n = mix.frames
-    channels = len(annotations)
+    require(len(set(ids)) == len(ids) and all(k in clips for k in ids), "Expected distinct clips")
+    selected = tuple(clips[k] for k in ids)
+    n = selected[0].frames
     require(all(c.roles == ("harmonic", "percussive") and c.channels == channels and c.frames == n
-                for c in (h, p, mix)), "Expected equal-length HPSS pairs with matching channels")
+                for c in selected), "Expected equal-length HPSS pairs with matching channels")
     windows = [tuple(seq) for seq in annotations]
     for hits in windows:
         require(hits and all(type(t) is int and 240 <= t <= n-960 for t in hits)
@@ -81,6 +80,44 @@ def _measure(song, ids, annotations, block, checkpoint):
         checkpoint()
         require(song.revision == revision, "Edited during HPSS measurement")
 
+    return selected, windows, check
+
+
+def measure_hpss_interaction(song, baseline_id, variant_id, fixed_side, hit_frames, *,
+                             block=65536, checkpoint=uninterrupted):
+    """Compare a fixed input channel across two stereo HPSS runs, before mixer controls."""
+    require(fixed_side in ("left", "right"), "Expected left or right")
+    ch = 0 if fixed_side == "left" else 1
+    clips, (hits,), check = _inputs(song, (baseline_id, variant_id), (hit_frames,),
+                                   2, block, checkpoint)
+    base = clips[0]
+    n = base.frames
+    energy = 0.0
+    delta = {role: 0.0 for role in base.roles}
+    for pos in range(0, n, block):
+        check()
+        size = min(block, n-pos)
+        a, b = (_dry(song, c, pos, size)[ch::2] for c in clips)
+        require(a == b, "Fixed channel differs between inputs")
+        energy += _energy(a)
+        for role in base.roles:
+            x, y = (_role(song, c, role, pos, size)[ch::2] for c in clips)
+            delta[role] += _energy((v-u) for u, v in zip(x, y))
+    attacks = []
+    for t in hits:
+        check()
+        ref, actual = (_role(song, c, "percussive", t-240, 1200)[ch::2] for c in clips)
+        attacks.append(_attack(ref, actual, t))
+    check()
+    return dict(rate_hz=song.rate, frames=n, fixed_side=fixed_side,
+                delta_db={role: _db(value, energy) for role, value in delta.items()},
+                attacks=attacks)
+
+
+def _measure(song, ids, annotations, block, checkpoint):
+    channels = len(annotations)
+    (h, p, mix), windows, check = _inputs(song, ids, annotations, channels, block, checkpoint)
+    n = mix.frames
     totals = [_Energy() for _ in windows]
     for pos in range(0, n, block):
         check()
