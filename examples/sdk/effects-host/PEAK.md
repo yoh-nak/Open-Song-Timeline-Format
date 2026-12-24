@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+操作側で適用結果を取得するには [peak_queue_create_tracked](#results) で作成し、送信と同じスレッドで peak_queue_poll を呼びます。未処理の要求と未読の結果で64枠を共有します。IDが0なら結果待ち、0以外なら status で適用の成否を確認します。リセットで両方を破棄します。
+
 別スレッドから設定を送るには [OSTF::peak_queue](#queue) をリンクします。送信側1つ、音声側1つで最大64件を送信順に保持します。満杯なら送信側が後で再試行します。受付と適用は別で、音声側が1回に1件、IDと適用結果を取得します。
 
 再生中は [peak_apply_settings](#live-recall) で互換性のあるPKL1を適用できます。レート、本体の上限、リリース、先読み、バイパス機能の有無が一致する場合に限り、履歴を保ってトリム、バイパス、最終出力上限を変更します。最終上限の補間には変更前後とも上限が有効である必要があります。
@@ -33,6 +35,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+For controller feedback use [peak_queue_create_tracked](#results) and call peak_queue_poll on the submitting thread. Pending requests and unread results share 64 slots. ID zero means no result yet. Otherwise check status. Reset discards both.
 
 Link [OSTF::peak_queue](#queue) to submit settings from another thread. One producer and one audio consumer share a 64-entry FIFO. Retry a full queue later on the producer. Acceptance and application are separate. The audio owner receives one ID and result per call.
 
@@ -63,6 +67,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Para confirmar la aplicación use [peak_queue_create_tracked](#results) y llame a peak_queue_poll desde el hilo emisor. Las peticiones pendientes y los resultados sin leer comparten 64 entradas. Si el identificador es cero aún no hay resultado. En otro caso consulte status. El reinicio descarta ambos.
+
 Enlace [OSTF::peak_queue](#queue) para enviar ajustes desde otro hilo. Un productor y un consumidor de audio comparten una cola de 64 entradas en orden de llegada. Si está llena, el productor puede reintentar después. El hilo de audio obtiene el identificador y el resultado de una aplicación por llamada.
 
 Use [peak_apply_settings](#live-recall) entre bloques para recuperar ganancia de entrada, bypass y límite final sin perder el historial. Deben coincidir frecuencia, umbral inicial, relajación, anticipación y capacidad de bypass. Para interpolar el límite debe estar activo antes y después.
@@ -91,6 +97,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+使用 [peak_queue_create_tracked](#results) 后，在提交线程调用 peak_queue_poll 获取应用结果。待处理请求和未读结果共享 64 个位置。编号为零表示暂无结果，否则查看 status。重置会清除两者。
 
 链接 [OSTF::peak_queue](#queue) 可从另一线程发送设置。单个发送线程和单个音频线程共享容量为 64 的先进先出队列。队满时由发送端稍后重试。入队与应用分开，音频端每次处理一条并获取编号和结果。
 
@@ -659,8 +667,7 @@ accepting the request. Retry later on the controller. Never spin on audio.
 
 Call apply_next once at the chosen block boundary. No timestamps are stored.
 A successful submission only confirms the copy. The processing owner checks
-the record and its compatibility at consumption time. Forward the ID and
-result separately if the controller needs confirmation.
+the record and its compatibility at consumption time. For confirmation on the controller use the [tracked queue](#results).
 
 | [C test](embed/peak.c) | Returned ID | Result |
 |---|---|---|
@@ -685,4 +692,59 @@ This scheduled test does not measure interactive UI latency or DAW timing.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-queue > queue.csv
 python check_dense.py --peak-tail queue.csv
+```
+
+<a id="results"></a>
+### Preset confirmation · [Header](peak_queue.h) · [C99 consumer](embed/peak.c)
+
+Use this optional mode to show the applied preset only after the audio owner
+accepts it. Create off audio with the same error contract as peak_queue_create.
+Use the existing submit and apply_next functions unchanged.
+
+```c
+int32_t peak_queue_create_tracked(peak_queue **out);
+int32_t peak_queue_poll(peak_queue *q, peak_queue_result *out);
+
+/* On the submitting thread. Use unique nonzero IDs for outstanding requests. */
+int32_t confirm(peak_queue *q, uint64_t *applied, uint64_t *rejected) {
+    peak_queue_result r;
+    int32_t rc=peak_queue_poll(q,&r);
+    if (rc==PORTABLE_DSP_C_OK && r.id) {
+        if (r.status==PORTABLE_DSP_C_OK) *applied=r.id;
+        else *rejected=r.id;
+    }
+    return rc;
+}
+```
+
+Poll returns PORTABLE_DSP_C_OK with ID zero when empty. Otherwise it consumes
+one result in submission order. The nonzero ID and status report the outcome
+of peak_apply_settings, including rejected records. Success means targets
+were accepted. Fades may still be running. Polling a legacy queue or passing
+a null pointer returns PORTABLE_DSP_C_INVALID_ARGUMENT without side effects.
+
+Only the submitter polls. Each successful submission reserves one slot until
+its result is read. The audio owner always has space for the reply and never
+waits for the controller. Poll regularly even when submission returns
+PORTABLE_DSP_C_RESOURCE_LIMIT. Stop both owners before reset or destruction.
+
+| [Full queue test](embed/peak.c) | Pending | Unread | Free |
+|---|---:|---:|---:|
+| Submit 64 | 64 | 0 | 0 |
+| Process all, including rejected ID 2 | 0 | 64 | 0 |
+| Read ID 1 | 0 | 63 | 1 |
+| Submit ID 65 | 1 | 63 | 0 |
+
+Windows x64, offline 44.1/48 kHz. The [two-thread test](display_stress.cpp)
+verified one million ordered results including 100000 deliberate rejections
+and checked the active settings after every attempt. The [host](ping_wasapi.cpp)
+collected 5625 successful results during playback and final collection after
+stop. In [muted WASAPI](peak-results.csv) at 48 kHz, 48 frames ahead, all
+1440000 stereo frames matched the reference. Over 3000 packets in 30 s,
+maximum DSP time was 359.3 µs and minimum queue margin was 19637.3 µs.
+No overruns, empty audio queues or late releases observed. No GUI or DAW test.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-results > results.csv
+python check_dense.py --peak-tail results.csv
 ```
