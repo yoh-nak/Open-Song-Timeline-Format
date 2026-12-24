@@ -78,12 +78,12 @@ def step(action, source, record, trusted, folder, *, plan=None, node="node", ind
             _require(cursor+1 < LIMIT, "history-full")
             draft = stage/"revision"
             if action == "restore-many":
-                result = restore_many(source, current, _sha(packet), plan, versions, draft, node)
+                result = restore_many(source, current, _sha(packet), plan, versions, draft, node, native=native)
             elif action == "restore":
                 result = restore_span(source, current, _sha(packet), span,
-                                      versions[index].encode(), draft, node)
+                                      versions[index].encode(), draft, node, native=native)
             else:
-                result = revise_many(source, current, _sha(packet), plan, draft, node)
+                result = revise_many(source, current, _sha(packet), plan, draft, node, native=native)
             packet = (draft/"edit.json").read_bytes()
             _require(_sha(packet) == result["handoffSha256"], "changed-preview")
             _require(_json(_json(packet)["curve"]) != _json(_json(versions[cursor])["curve"]),
@@ -118,7 +118,7 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path, help="new output folder")
     parser.add_argument("--plan", type=Path, help="edit batch or restore-many [[start, end, version], ...]")
     parser.add_argument("--node", default="node")
-    parser.add_argument("--native", type=Path, help="absolute trusted pitch_pcm path for final preview replay")
+    parser.add_argument("--native", type=Path, help="absolute trusted pitch_pcm path for current, donor and final replay")
     args = vars(parser.parse_args())
     try:
         if args["plan"] is not None:

@@ -825,3 +825,28 @@ cl /std:c++17 /O2 /fp:strict /EHsc /MT /Iinclude examples/pitch_pcm.cpp /Fe:msvc
 | MSVC 19.44.35230 | 4/4 | 2/2 each | 2/2 |
 
 Saved m2 and f1 analyses at 44100 Hz, freshly generated curves and moved histories. Native start and edit, direct history replay and handoff apply matched the reference. The default Node path also passed. No new boundary algorithm, DAW, listening or cross-OS test.
+
+<a id="native-donors"></a>
+
+### Native replay during comparison and restore · Experimental
+
+[History](pitch_history.py) · [Comparison](pitch_history_diff.py) · [Selection](pitch_restore_diff.py) · [Batch test](test_pitch_restore_many.py) · [Diff test](test_pitch_history_diff.py)
+
+```sh
+python -B tools/pitch_history_diff.py source.wav history.json HISTORY_SHA256 --index 0 --native ABSOLUTE_PITCH_PCM > comparison.json
+python -B tools/pitch_restore_diff.py source.wav history.json HISTORY_SHA256 comparison.json selected --index 0 --span 79380 90972 --native ABSOLUTE_PITCH_PCM
+python -B tools/pitch_history.py restore-many source.wav history.json HISTORY_SHA256 restored --plan restore.json --native ABSOLUTE_PITCH_PCM
+```
+
+- JA　ホストが指定した同じC++実行ファイルで、比較対象、現在版、復元元、最終プレビューを再レンダーします。一括復元では同じ復元元を1回だけ照合します。比較レポートの再照合は別に実施します。いずれかの照合に失敗すると新しい版は保存されません。解析と編集案作成はPython、適用は別操作です。
+- EN　The same host-selected C++ worker replays both comparison versions, the current edit, each distinct donor once per restore batch and the final preview. Report verification is separate. Any mismatch stops publication. Python handles analysis and drafts. Apply separately.
+- ES　El mismo ejecutable C++ elegido por el anfitrión reproduce las versiones comparadas, la actual, cada versión de origen una vez por lote y la vista previa final. El informe se verifica aparte. Una discrepancia cancela el lote. Python mantiene el análisis y el borrador. Aplique por separado.
+- ZH　由宿主指定同一个 C++ 程序重渲染比较双方、当前版、各来源版本和最终预览。每批恢复中每个来源版本仅核验一次，比较报告单独核验。任一不匹配均不保存新版。Python 仍负责分析和草稿，另行应用。
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · saved VocalSet m2/f1 histories at 44100 Hz · reused [Clang and MSVC workers](#native-history-preview). No DSP boundary changes, DAW or listening test.
+
+| Route | Mixed donors | Shared donor | Invalid second donor, no output | Single / batch diff previews |
+|---|---|---|---|---|
+| Node + Clang 23.1.6 | 2/2 | 2/2 | 2/2 | 2/2 each |
+| Node + MSVC 19.44.35230 | 2/2 | 2/2 | 2/2 | 2/2 each |
+| Node default | 2/2 | 2/2 | 2/2 | 2/2 each |

@@ -74,18 +74,18 @@ def ordered_edits(edits):
     return ordered
 
 
-def revise_many(source, handoff, trusted, edits, folder, node="node"):
+def revise_many(source, handoff, trusted, edits, folder, node="node", *, native=None):
     """Verify once, then render a single proposal from the immutable source."""
     edits = ordered_edits(edits)
-    return _revise(source, handoff, trusted, edits, folder, node)
+    return _revise(source, handoff, trusted, edits, folder, node, native=native)
 
 
-def restore_span(source, handoff, trusted, span, donor, folder, node):
+def restore_span(source, handoff, trusted, span, donor, folder, node, *, native=None):
     _require(isinstance(span, list) and len(span) == 2 and _frames(span), "invalid-span")
-    return _revise(source, handoff, trusted, [[*span, 0, "restore"]], folder, node, {0: donor})
+    return _revise(source, handoff, trusted, [[*span, 0, "restore"]], folder, node, {0: donor}, native=native)
 
 
-def restore_many(source, handoff, trusted, plan, versions, folder, node):
+def restore_many(source, handoff, trusted, plan, versions, folder, node, *, native=None):
     _require(isinstance(plan, list) and 1 <= len(plan) <= 40, "invalid-edit-count")
     edits, donors = [], {}
     for row in plan:
@@ -97,17 +97,17 @@ def restore_many(source, handoff, trusted, plan, versions, folder, node):
         edits.append([*row, "restore"])
     edits.sort(key=lambda row: row[0])
     _require(all(x[1] <= y[0] for x, y in zip(edits, edits[1:])), "overlapping-edits")
-    return _revise(source, handoff, trusted, edits, folder, node, donors)
+    return _revise(source, handoff, trusted, edits, folder, node, donors, native=native)
 
 
-def _revise(source, handoff, trusted, edits, folder, node, donors=None):
+def _revise(source, handoff, trusted, edits, folder, node, donors=None, *, native=None):
     raw = _document(handoff)
     _require(_sha(raw) == trusted, "untrusted-handoff")
     with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
         stage = Path(tmp)
         saved, before = stage/"old.json", stage/"before.wav"
         saved.write_bytes(raw)
-        prior = reopen(source, saved, trusted, node, target=before)
+        prior = reopen(source, saved, trusted, node, target=before, native=native)
         for start, end, _, _ in edits:
             _require([start, end, "voiced"] in prior["spans"], "expected-one-voiced-span")
         doc = _json(raw)
@@ -119,7 +119,7 @@ def _revise(source, handoff, trusted, edits, folder, node, donors=None):
             packet.write_bytes(donor)
             with tempfile.TemporaryDirectory(dir=stage) as tmp:
                 wav = Path(tmp)/"donor.wav"
-                previous = reopen(source, packet, _sha(donor), node, target=wav)
+                previous = reopen(source, packet, _sha(donor), node, target=wav, native=native)
                 _require(previous["analysisSha256"] == prior["analysisSha256"], "different-analysis")
                 curves[index] = _json(_json(donor)["curve"])["points"]
                 with wav.open("rb") as stream:

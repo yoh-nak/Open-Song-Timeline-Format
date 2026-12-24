@@ -31,7 +31,7 @@ def curve_changed(left, right, start, end):
     return any(_value(left, f) != _value(right, f) for f in frames)
 
 
-def compare(source, record, trusted, index, node="node"):
+def compare(source, record, trusted, index, node="node", *, native=None):
     raw = _document(record)
     _require(_sha(raw) == trusted, "untrusted-record")
     versions, cursor = validate(_json(raw))
@@ -42,7 +42,7 @@ def compare(source, record, trusted, index, node="node"):
             packet = versions[i].encode()
             handoff, wav = root/f"{i}.json", root/f"{i}.wav"
             handoff.write_bytes(packet)
-            receipt = reopen(source, handoff, _sha(packet), node, target=wav)
+            receipt = reopen(source, handoff, _sha(packet), node, target=wav, native=native)
             points = _json(_json(packet)["curve"])["points"]
             return receipt, points, wav.read_bytes()
 
@@ -83,6 +83,7 @@ if __name__ == "__main__":
     parser.add_argument("trusted", help="independently retained historySha256")
     parser.add_argument("--index", type=int, required=True)
     parser.add_argument("--node", default="node")
+    parser.add_argument("--native", type=Path, help="absolute trusted pitch_pcm path for all replays")
     try:
         print(json.dumps(compare(**vars(parser.parse_args())), indent=2))
     except (ValueError, KeyError, TypeError, OSError, RecursionError, subprocess.TimeoutExpired) as exc:
