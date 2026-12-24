@@ -9,7 +9,8 @@
 #define DEVICE_OK(call) do { const HRESULT hr_=(call); if (FAILED(hr_)) { \
     std::cerr<<#call<<" failed 0x"<<std::hex<<hr_<<std::dec<<"\n"; return 1; } } while(0)
 
-static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss) {
+static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
+                      const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id) {
     using Microsoft::WRL::ComPtr;
     DEVICE_OK(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Apartment { ~Apartment(){CoUninitialize();} } apartment;
@@ -43,13 +44,19 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     DEVICE_OK(stream->GetDevicePeriod(&period,nullptr));
     std::cout<<"capacity "<<capacity<<" default period us "<<period/10.<<"\n";
     struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; };
-    constexpr unsigned count=512;
-    std::vector<Row> rows(2*count);
+    const unsigned count=sustained ? 12000 : 512;
+    const unsigned passes=sustained ? 1 : 2;
+    std::vector<Row> rows(passes*count);
+    // Pre-touch the stereo capture before Start. Limit storage to 128 MiB.
+    const size_t samples=sustained ? size_t(count)*capacity*2 : 0;
+    CHECK(samples<=128u*1024*1024/sizeof(float));
+    std::vector<float> captured(samples);
+    size_t written=0;
     q.items.reserve(48);
     LARGE_INTEGER hz;
     CHECK(QueryPerformanceFrequency(&hz));
     unsigned full=0;
-    for (unsigned pass=0;pass<2;++pass) {
+    for (unsigned pass=0;pass<passes;++pass) {
         if (pass) {
             p->stop_processing(p);
             CHECK(p->start_processing(p));
@@ -99,6 +106,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
                 float x=b.audio_outputs[0].data32[c][j];
                 valid=valid && std::isfinite(x);
                 dst[2*j+c]=x;
+                if (sustained) captured[written++]=x;
                 peak=std::max(peak,std::abs(x));
             }
             // Exercise the interleaving path without playing the stress chord.
@@ -118,7 +126,42 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             registration.task=nullptr;
         }
     }
-    std::ofstream out("wasapi.csv");
+    if (sustained) {
+        // Replay after stopping WASAPI and reverting MMCSS. Use a new instance
+        // because channel controls survive reset and reactivation.
+        struct Replay {
+            const clap_plugin_t *api;
+            bool active=false,running=false;
+            ~Replay() {
+                if (running) api->stop_processing(api);
+                if (active) api->deactivate(api);
+                if (api) api->destroy(api);
+            }
+        } replay{factory->create_plugin(factory,host,id)};
+        auto *ref=replay.api;
+        CHECK(ref && ref->init(ref));
+        replay.active=ref->activate(ref,48000,1,8192);
+        CHECK(replay.active);
+        replay.running=ref->start_processing(ref);
+        CHECK(replay.running);
+        ref->reset(ref);
+        size_t read=0;
+        for (unsigned i=0;i<count;++i) {
+            const auto n=rows[i].frames;
+            block_events(q,n,i+64);
+            b.frames_count=n;
+            CHECK(ref->process(ref,&b)==CLAP_PROCESS_CONTINUE);
+            for (UINT32 j=0;j<n;++j) for (unsigned c=0;c<2;++c) {
+                if (b.audio_outputs[0].data32[c][j]!=captured[read++]) {
+                    std::cerr<<"replay mismatch at block "<<i<<" frame "<<j<<" channel "<<c<<"\n";
+                    return 1;
+                }
+            }
+        }
+        CHECK(read==written);
+        std::cout<<read/2<<" stereo frames matched offline replay\n";
+    }
+    std::ofstream out(sustained ? "wasapi-long.csv" : "wasapi.csv");
     out<<"pass,block,frames,padding,interval_us,process_us,submit_us,peak,pad_to_release_us,thread_cycles,mmcss\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {

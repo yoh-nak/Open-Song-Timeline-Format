@@ -30,7 +30,8 @@ struct Queue {
 
 int main(int argc,char **argv) {
     const bool paced=argc==2 && !std::strcmp(argv[1],"--paced");
-    const bool mmcss=argc==2 && !std::strcmp(argv[1],"--wasapi-mmcss");
+    const bool sustained=argc==2 && !std::strcmp(argv[1],"--wasapi-mmcss-long");
+    const bool mmcss=sustained || (argc==2 && !std::strcmp(argv[1],"--wasapi-mmcss"));
     const bool device=mmcss || (argc==2 && !std::strcmp(argv[1],"--wasapi"));
     CHECK(argc==1 || device || paced || (argc==2 && !std::strcmp(argv[1],"--timing")));
     auto lib=LoadLibraryW(L".\\OSTFSynth.clap");
@@ -64,7 +65,7 @@ int main(int argc,char **argv) {
     b.in_events=&q.api;
     if (argc==2) {
         int status=0;
-        if (device) status=device_run(p,b,q,mmcss);
+        if (device) status=device_run(p,b,q,mmcss,sustained,f,&host,desc->id);
         else for (unsigned width:{64u,128u,480u})
             CHECK(!measure_blocks(p,b,q,width,paced));
         p->stop_processing(p);

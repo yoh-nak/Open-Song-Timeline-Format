@@ -13,8 +13,12 @@ def summarize(rows, key):
 
 
 def analyze(rows):
-    if len(rows) != 1024:
-        raise ValueError("expected two 512-block passes")
+    sustained = len(rows) == 12000
+    if not sustained and len(rows) != 1024:
+        raise ValueError("expected two 512-block passes or one 12000-block pass")
+    count = 12000 if sustained else 512
+    if sustained and rows[0].get("mmcss") != "1":
+        raise ValueError("long run requires MMCSS Audio")
     groups = defaultdict(list)
     extra = {"mmcss", "thread_cycles", "pad_to_release_us"}
     extended = bool(extra.intersection(rows[0]))
@@ -25,10 +29,10 @@ def analyze(rows):
         frames, pad = int(row["frames"]), int(row["padding"])
         interval, process, submit, peak = (float(row[k]) for k in
                                          ("interval_us", "process_us", "submit_us", "peak"))
-        if (divmod(i, 512) != (int(row["pass"]), int(row["block"]))
+        if (divmod(i, count) != (int(row["pass"]), int(row["block"]))
                 or not 0 < frames <= capacity <= 8192 or frames + pad != capacity
                 or not all(math.isfinite(x) and x >= 0 for x in (interval, process, submit, peak))
-                or process > submit or (i % 512 == 0 and (interval != 0 or peak == 0))):
+                or process > submit or (i % count == 0 and (interval != 0 or peak == 0))):
             raise ValueError(f"invalid block {i}")
         if extended:
             if not extra.issubset(row) or any(row[k] is None for k in extra):
@@ -45,6 +49,16 @@ def analyze(rows):
         elif extra.intersection(row):
             raise ValueError("mixed CSV versions")
         groups[frames].append(row)
+    if sustained:
+        frames_total = sum(int(row["frames"]) for row in rows)
+        print("frames", frames_total, "rendered seconds", round(frames_total / 48000, 6),
+              "silent blocks", sum(float(row["peak"]) == 0 for row in rows))
+        print("first_block process_us over_span zero_padding")
+        for start in range(0, count, 1000):
+            chunk = rows[start:start + 1000]
+            print(start, summarize(chunk, "process_us"),
+                  sum(float(x["process_us"]) > int(x["frames"]) * 1e6 / 48000 for x in chunk),
+                  sum(int(x["padding"]) == 0 for x in chunk))
     if extended:
         worst = max(rows, key=lambda x: float(x["process_us"]))
         peers = groups[int(worst["frames"])]
