@@ -22,6 +22,10 @@ def analyze(rows):
     tracks = "track_events" in rows[0]
     reroute = "route_shift" in rows[0]
     automated = "param_events" in rows[0]
+    timing = ("wait_us", "pass_cpu_us", "restart_us", "transfer_us")
+    timed = any(k in rows[0] for k in timing)
+    if timed and not automated:
+        raise ValueError("restart timings require automation")
     recovered = "recovered" in rows[0]
     if recovered and not automated:
         raise ValueError("rollback requires automation")
@@ -50,6 +54,15 @@ def analyze(rows):
     cycles = []
     capacity = int(rows[0]["frames"]) + int(rows[0]["padding"])
     for i, row in enumerate(rows):
+        if timed:
+            if any(row.get(k) in (None, "") for k in timing):
+                raise ValueError(f"incomplete timings in block {i}")
+            wait, cpu, restart, transfer = (float(row[k]) for k in timing)
+            if (not all(math.isfinite(x) and x >= 0 for x in (wait, cpu, restart, transfer))
+                    or (cpu and (i + 1) % count)
+                    or (i == count and not 0 < transfer <= restart)
+                    or (i != count and (restart or transfer))):
+                raise ValueError(f"invalid timings in block {i}")
         if automated and row.get("param_events") != ("96" if i in (255, 511) else "0"):
             raise ValueError(f"invalid automation count in block {i}")
         if recovered and row.get("recovered") != str(i // count):
@@ -89,6 +102,13 @@ def analyze(rows):
         elif extra.intersection(row):
             raise ValueError("mixed CSV versions")
         groups[frames].append(row)
+    if timed:
+        print("restart_us", rows[count]["restart_us"], "transfer_us", rows[count]["transfer_us"])
+        print("wait_us median/p99/max", summarize(rows, "wait_us"))
+        for start in (0, count):
+            section = rows[start:start+count]
+            print("pass", start // count, "thread_cpu_us", section[-1]["pass_cpu_us"],
+                  "total_wait_us", round(math.fsum(float(x["wait_us"]) for x in section), 3))
     if reroute:
         for start in (0, count):
             section = rows[start:start+count]

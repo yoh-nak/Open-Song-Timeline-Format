@@ -508,7 +508,9 @@ def _stage_tie(doc, source, expected_sha256, note_id, source_tick, action, break
     rows = [(identity, tick - notes[identity]["start"]) for identity, tick in sorted(manual)]
     try:
         candidate = stage_notation_splits(source, rows).copy_bytes()
-    except SdkError:
+    except SdkError as error:
+        if getattr(error, "pointer", None) == "/notation/spans":
+            raise StaffEditError("BEAM_BREAK_CONFLICT") from None
         raise StaffEditError("UNSUPPORTED_TIE_EDIT") from None
     if breaks is None:
         breaks = _beam_breaks(source, doc)

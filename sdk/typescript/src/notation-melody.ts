@@ -261,11 +261,14 @@ function writeVoice(bars: Measure[], notes: readonly CoreNotePlacement[], allowC
 
 
 type BeamEvent = WrittenEvent & { offsetQuarter: ReturnType<typeof rational>; chordGroup?: string };
-type BeamPlan = { breaks: readonly string[] } | { groups: Map<string, string> };
+type BeamPlan = { breaks: readonly string[] } | { groups: Map<string, string>; capture: Set<string> | undefined }
+  | { positions: ReadonlySet<string> };
 
 // Rebuild from primary membership on review. Exact byte comparison also checks hooks and ordering.
 function addBeams(events: BeamEvent[], spans: object[], plan: BeamPlan, bars: Measure[]) {
   const cuts = new Set("breaks" in plan ? plan.breaks : []);
+  // Segment IDs can be reassigned when a manual tie is inserted or removed.
+  const remaining = "positions" in plan ? new Set(plan.positions) : undefined;
   let run: BeamEvent[][] = [];
   function emit(group: BeamEvent[][], level: number, hook?: string) {
     const eventIds = group.flat().map(e => e.id);
@@ -299,12 +302,18 @@ function addBeams(events: BeamEvent[], spans: object[], plan: BeamPlan, bars: Me
     if (run.length) {
       if ("groups" in plan) {
         const id = plan.groups.get(e.id);
-        if (!id || id !== plan.groups.get(run.at(-1)![0]!.id)) flush();
+        if (!id || id !== plan.groups.get(run.at(-1)![0]!.id)) {
+          plan.capture?.add(e.voiceId + "/" + e.measureId + "/" + q.numerator * 480 / q.denominator);
+          flush();
+        }
+      } else if (remaining) {
+        if (remaining.delete(e.voiceId + "/" + e.measureId + "/" + q.numerator * 480 / q.denominator)) flush();
       } else if (chord.some(n => cuts.delete(n.id))) flush();
     }
     run.push(chord);
   }
   flush();
+  if (remaining?.size) throw new SdkError("SDK.INVALID_ARGUMENT", "Tie edit would remove a primary beam break.", "/notation/spans");
   if (cuts.size) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a break inside a beam group.");
 }
 
@@ -924,7 +933,7 @@ function applyAccidentals(events: WrittenEvent[], notes: readonly CoreNotePlacem
   }
 }
 
-function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: boolean) {
+function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: boolean, capture?: Set<string>) {
   const bytes = ByteSequence.capture(source, limit).copyBytes();
   const score = parseJson(bytes) as { timeline: { barOrigin: number; meterChanges: { numerator: number; denominator: number }[] }; tracks: { clips: { notes: { id: string; start: number; duration: number; pitch: number }[] }[] }[]; notation: WrittenScore & { navigation?: NavigationMark[]; measures: { durationQuarter: ReturnType<typeof rational>; rightBarline?: string }[]; staves: unknown[]; spans: { id: string; kind: string; beamLevel?: number; eventIds: string[]; tuplet: { actual: 3 | 5 } }[] } };
   try {
@@ -964,7 +973,7 @@ function review(source: Uint8Array, dual: boolean, piano: boolean, allowChords: 
     for (const s of score.notation.spans) if (s.kind === "beam" && s.beamLevel === 1) {
       for (const id of s.eventIds) groups.set(id, s.id);
     }
-    const beams = { groups };
+    const beams = { groups, capture };
     const changes = (score.notation.attributeChanges ?? []).filter(c => c.attributes.meter);
     const pickupTicks = score.timeline.barOrigin;
     const meters: Meters = score.timeline.meterChanges.map((c, i) => {
@@ -1155,9 +1164,10 @@ export function stageNotationCourtesyAccidentals(source: Uint8Array, courtesy: r
 
 /** Replace manual notation splits while keeping each playback note intact. */
 export function stageNotationSplits(source: Uint8Array, splits: readonly (readonly [noteId: string, offsetTicks: number])[]): ByteSequence {
-  const old = review(source, true, true, true);
+  const positions = new Set<string>();
+  const old = review(source, true, true, true, positions);
   return ByteSequence.capture(build(old.count, old.prior[0]!, true, old.prior[1], old.previousCross,
-    old.priorDots, old.previous, old.plan, old.beams, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
+    old.priorDots, old.previous, old.plan, { positions }, old.meters, old.pickupTicks, old.ending, old.repeats, old.jump,
     { ...old.directions, splits }), limit);
 }
 

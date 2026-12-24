@@ -307,10 +307,15 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits
 
 
 
-def _add_beams(events, spans, beams, bars):
+class _BeamPositions(set):
+    """Primary breaks keyed by voice, measure and local tick, independent of segment IDs."""
+
+
+def _add_beams(events, spans, beams, bars, capture_breaks=None):
     # A dict replays saved primary membership. A set requests automatic grouping with cuts.
     groups = beams if isinstance(beams, dict) else None
-    cuts = set() if groups is not None else set(beams)
+    remaining = set(beams) if isinstance(beams, _BeamPositions) else None
+    cuts = set(beams) if groups is None and remaining is None else set()
     run = []
 
     def emit(group, level, hook=None):
@@ -359,6 +364,13 @@ def _add_beams(events, spans, beams, bars):
             if groups is not None:
                 group = groups.get(e["id"])
                 if not group or group != groups.get(run[-1][0]["id"]):
+                    if capture_breaks is not None:
+                        capture_breaks.add((e["voiceId"], e["measureId"], q["numerator"] * 480 // q["denominator"]))
+                    flush()
+            elif remaining is not None:
+                position = e["voiceId"], e["measureId"], q["numerator"] * 480 // q["denominator"]
+                if position in remaining:
+                    remaining.remove(position)
                     flush()
             else:
                 cut = next((n["id"] for n in chord if n["id"] in cuts), None)
@@ -367,6 +379,8 @@ def _add_beams(events, spans, beams, bars):
                     flush()
         run.append(chord)
     flush()
+    if remaining:
+        raise SdkError("SDK.INVALID_ARGUMENT", "Tie edit would remove a primary beam break.", pointer="/notation/spans")
     if cuts:
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a break inside a beam group.")
 
@@ -786,7 +800,7 @@ def _apply_directions(notation, notes, directions, plan):
                                   "end": {"eventId": b["id"], "edge": "end"}, "placement": placement})
 
 
-def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None, directions=None, legacy=False):
+def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None, directions=None, legacy=False, capture_breaks=None):
     piano = cross is not None
     dual = lower_voice is not None
     if meters is None:
@@ -847,7 +861,7 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
             "id": f"meter:{m}", "partId": "part", "measureId": f"bar:{m}",
             "offsetQuarter": _rational(0), "attributes": {"meter": _printed_meter(*signature)}})
     if beams is not None:
-        _add_beams(events, spans, beams, bars)
+        _add_beams(events, spans, beams, bars, capture_breaks)
     _apply_repeats(score, bars, repeats, jump)
     if directions is not None:
         _apply_directions(notation, all_notes, directions, plan)
@@ -1023,7 +1037,7 @@ def _apply_accidentals(events, notes, fifths, legacy):
             active = next(iter(alterations)) if len(alterations) == 1 else None
 
 
-def _review(source, dual, piano, allow_chords, *, include_suggestions=False):
+def _review(source, dual, piano, allow_chords, *, include_suggestions=False, capture_breaks=None):
     data = ByteSequence.capture(source, _LIMIT).copy_bytes()
     score = parse_json(data)
     try:
@@ -1104,7 +1118,7 @@ def _review(source, dual, piano, allow_chords, *, include_suggestions=False):
         args = (len(score["notation"]["measures"]), prior[0], allow_chords,
                   prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions)
         # Only accept earlier grace scores if their original encoding matches exactly.
-        if _build(*args) != data and not (
+        if _build(*args, capture_breaks=capture_breaks) != data and not (
                 graces and not courtesy and _build(*args, legacy=True) == data):
             raise ValueError
         if include_suggestions:
@@ -1288,9 +1302,10 @@ def stage_notation_courtesy_accidentals(source: bytes | bytearray,
 
 def stage_notation_splits(source: bytes | bytearray, splits: Sequence[tuple[str, int]]) -> ByteSequence:
     """Replace manual notation splits while keeping each playback note intact."""
-    count, prior, cross, dotted, groups, plan, beams, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True)
+    positions = _BeamPositions()
+    count, prior, cross, dotted, groups, plan, _, meters, pickup, ending, repeats, jump, directions = _review(source, True, True, True, capture_breaks=positions)
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, beams,
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, plan, positions,
                                        meters, pickup, ending, repeats, jump, (*directions[:6], splits, *directions[7:])), _LIMIT)
 
 

@@ -775,3 +775,24 @@ assert edit_tie(cut, view["sourceSha256"], "held:a", 120, "join-note") == score
 |---|---|
 | BEAM_BREAK_CONFLICT | A manual primary break cannot be reapplied / 手動の連桁の切れ目を保持できない |
 | GRACE_ANCHOR_CONFLICT | A grace attachment or its notation would change / 装飾音の取り付け先または表記が変わる |
+
+<a id="direct-tie-beams"></a>
+
+### Direct SDK calls / SDK からの直接編集 / Edición directa con el SDK / 直接调用 SDK
+
+[TypeScript · splits.mjs](splits.mjs) · [Python · splits.py](splits.py) · [Comparison / 比較試験](../../../tools/check_rest_split.mjs)
+
+EN · On develop, `stageNotationSplits` and `stage_notation_splits` retain primary beam breaks by voice, measure and local tick. If a break would disappear, the call fails with `SDK.INVALID_ARGUMENT` at `/notation/spans`. Review the break before retrying. Published 1.1.27 callers can use the reference example above. No score migration is required.
+
+JA · 開発版の両 SDK では、声部・小節・小節内の位置で連桁の切れ目を保持します。切れ目を維持できない場合は `SDK.INVALID_ARGUMENT` と `/notation/spans` を返します。連桁の指定を確認してから再実行してください。公開版 1.1.27 では上の Python 参照例を利用できます。既存スコアの移行は不要です。
+
+ES · En develop, ambos SDK conservan las separaciones de barra principal por voz, compás y posición. Si se pierde una separación, devuelven `SDK.INVALID_ARGUMENT` en `/notation/spans`. Revise las barras antes de reintentar. Para 1.1.27 use el ejemplo anterior. No se requiere migración.
+
+ZH · 开发版的两个 SDK 均按声部、小节和小节内位置保留主符杠断点。无法保留时返回 `SDK.INVALID_ARGUMENT`，并指向 `/notation/spans`。请先检查断点。公开版 1.1.27 可使用上方的 Python 示例，无需迁移已有文件。
+
+| Direct call / 直接呼び出し | Split / 分割 (Tick) | Primary breaks / 連桁の切れ目 (Tick) |
+|---|---:|---|
+| 1.1.27 | 120 | 120, 240, 360 |
+| develop | 120 | 360 |
+
+Run `node tools/check_rest_split.mjs NPM_ROOT PYTHON PYTHON_SITE` from the repository root. Append `--expect-legacy-beams` only when comparing the published 1.1.27 pair. / 公開版 1.1.27 同士を比較する場合だけ末尾に `--expect-legacy-beams` を付けます。

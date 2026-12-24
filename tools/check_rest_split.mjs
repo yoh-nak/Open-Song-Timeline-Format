@@ -271,3 +271,21 @@ assert.deepEqual(run(ornateCut,undoOrnate(ornateCut)),decorated);
 const protectedCut = Buffer.from(stageNotationBeams(ornateCut,["event:held:a:1",...breakAtEnd]).copyBytes());
 run(protectedCut,undoOrnate(protectedCut),"BEAM_BREAK_CONFLICT");
 console.log("PASS manual beam position, before/after grace anchors, exact rejoin and conflict");
+
+// Compare the direct SDK result with the reference repair on the same input.
+// Published 1.1.27 needs the repair. Development builds must preserve the breaks directly.
+const directCut = Buffer.from(stageNotationSplits(decorated,[["held:a",120]]).copyBytes());
+const directPython = spawnSync(python,["-ISB","-c",
+  "import sys;sys.path.insert(0,sys.argv[1]);from ostf_sdk.core import stage_notation_splits as split;"+
+  "sys.stdout.buffer.write(split(sys.stdin.buffer.read(),[('held:a',120)]).copy_bytes())",resolve(site)],
+  {input:decorated});
+assert.equal(directPython.status,0,directPython.stderr.toString());
+assert.deepEqual(directCut,directPython.stdout);
+const directBreaks = inspect(directCut).events.filter(e=>e.action==="join").map(e=>e.sourceTick);
+if (process.argv.includes("--expect-legacy-beams")) {
+  assert.deepEqual(directBreaks,[120,240,360]);
+} else {
+  assert.deepEqual(directBreaks,[360]);
+  assert.deepEqual(directCut,ornateCut);
+}
+console.log("PASS direct SDK split, identical bytes, primary break ticks",directBreaks);

@@ -15,7 +15,7 @@
 | Jobs · ジョブ · Tareas · 任务 | [11 Queue](#queue) · [12 Status](#status) · [13 Cancel preparation](#prepare-cancel) · [14 Clips](#clip-counts) |
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
-| Error · 再合成誤差 · Error · 重建误差 | [24 PCM16](#reconstruction) |
+| Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) |
 
 <a id="en"></a>
 ## English
@@ -1456,6 +1456,74 @@ en checkpoint() antes de cada bloque o al final cancela sin informe parcial.
 以帧返回时间线起点、原音起点和长度。每个通道返回最大绝对误差、首次峰值的时间线绝对帧、
 均方根误差和超限帧数。合成信号测试不衡量串音。每块 1 至 65,536 帧。无重叠、范围无效或
 测量中发生编辑时抛出 ValueError。在每块之前或结束前由 checkpoint() 抛出异常可取消，不返回部分结果。
+
+<a id="quality"></a>
+## separation-host/25 · HPSS leakage and attacks / 漏れと打音 / Filtración y ataques / 串音与瞬态
+
+[hpss_quality.py](hpss_quality.py) · [check_hpss_quality.py](check_hpss_quality.py) ·
+[JSON](hpss-quality.json) · [MIT fixture and float probe](../../../sdk/source-separation/examples/measure_hpss.py)
+
+`hpss_quality.measure_hpss(song, harmonic_id, percussive_id, mix_id, hit_frames, *, block=65536, checkpoint=uninterrupted) -> dict`
+
+```sh
+python check_hpss_quality.py LIBRARY
+```
+
+Windows x64 · Python 3.12.14 · installed rc.4 · mono PCM16 · 48 kHz · 192,017 frames · 8 hits
+
+| Energy ratio · エネルギー比 · Relación de energía · 能量比 | dB |
+|---|---:|
+| H alone → P / 調波のみ → 打楽器 | −21.03 |
+| P alone → H / 打楽器のみ → 調波 | −10.94 |
+| Mix → H error / 混合時の調波誤差 | −16.97 |
+| Mix → P error / 混合時の打楽器誤差 | −6.28 |
+
+```text
+                 −5 ms       0        10 ms     20 ms
+peak search        [──────────────────────────────)
+attack energy                [──────────)
+peak shift         0 frames × 8
+peak change        −0.96 … −0.48 dB
+attack energy      −1.98 … −1.47 dB
+max_delta_vs_float_db = 0.00034642 dB
+```
+
+**日本語**　保存・再読込した調波のみ、打音のみ、両者の和の3クリップを指定します。
+各原音の先頭を揃え、配置・音量・ミュートを無視します。単独入力では反対側の出力、
+混合入力では各出力と正解との差のエネルギーを元成分に対する比で示します。
+合成信号8打のピーク位置は一致し、最初の10 msのエネルギーは低下しました。
+保存後と直接浮動小数点処理の各dB値の差は最大0.00035 dBでした。
+比較試験の0.001 dBは両経路の一致を確認する目安です。実演や楽器別分離の評価には使えません。
+
+**English**　Select three reopened clips containing harmonic alone, percussion alone
+and their sum. Align source starts and ignore placement, gain and mute. Solo leakage
+uses the opposite output energy. Mixed error uses the energy of each estimate minus
+its reference. Both are relative to the corresponding isolated input. All eight
+synthetic peaks stayed aligned while the first 10 ms lost energy. The 0.001 dB
+check compares saved and direct float metrics only. This test covers
+neither performances nor instrument isolation.
+
+**Español**　Seleccione tres clips reabiertos con sonido armónico, percusión y su suma.
+Se alinean los inicios originales sin aplicar posición, ganancia ni silencio.
+La filtración mide la energía en la salida contraria y el error en mezcla mide la
+energía de la diferencia con la referencia, ambas relativas al componente aislado.
+Los ocho picos sintéticos conservaron su posición y perdieron energía en los primeros
+10 ms. El límite de 0,001 dB compara solo la ruta guardada con la de coma flotante.
+No se evaluaron interpretaciones ni separación por instrumento.
+
+**简体中文**　选取重新打开的三个片段，分别为单独的调波音、打击音和两者之和。
+对齐原音起点，忽略摆放位置、增益和静音。单独输入测另一输出的能量，混合输入测
+各输出与参考之差的能量，均相对于对应的独立输入。八个合成峰值位置一致，前 10 ms
+能量下降。0.001 dB 仅用于比较保存后和直接浮点处理的指标。未评估真实演奏或乐器分离。
+
+| Contract · 共通条件 · Condiciones · 条件 | Value · 値 · Valor · 值 |
+|---|---|
+| Inputs / 入力 / Entradas / 输入 | 3 × mono HPSS, 48 kHz, equal frames, PCM16 H + P = mix |
+| hit_frames | 0-based source frames, 240 ≤ t ≤ frames − 960, Δt ≥ 1200, ≥ 1 hit |
+| block | 1…65536 frames, peak window fixed at 1200 |
+| ValueError | Invalid inputs, silent reference, edits / 入力不整合・無音の参照・編集中 / Datos inválidos, referencia muda o edición / 输入无效、参考静音或编辑 |
+| checkpoint() | Raise to cancel before blocks, hits or return / 例外で中止 / Excepción para cancelar / 抛出异常取消 |
+| JSON null | Zero output energy or missing peak shift / 出力エネルギーゼロ・ピーク位置不明 / Energía nula o pico ausente / 零输出能量或无峰值位移数据 |
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求

@@ -31,7 +31,9 @@ def verify(captured, moved, recovered=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--recovered", action="store_true")
-    recovered = parser.parse_args().recovered
+    parser.add_argument("--timed", action="store_true", help="require restart and thread timing data")
+    args = parser.parse_args()
+    recovered = args.recovered
     result = "recovered.bin" if recovered else "moved.bin"
     trace = "wasapi-recovered.csv" if recovered else "wasapi-automation-restart.csv"
     verify(Path("captured.bin").read_bytes(), Path(result).read_bytes(), recovered)
@@ -39,5 +41,7 @@ if __name__ == "__main__":
         rows = list(csv.DictReader(stream))
     if not rows or "param_events" not in rows[0] or ("recovered" in rows[0]) != recovered:
         raise ValueError("missing automation trace")
+    if args.timed and "restart_us" not in rows[0]:
+        raise ValueError("missing restart timings")
     wasapi.analyze(rows)
     print("96 final targets verified", result)

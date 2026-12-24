@@ -63,6 +63,8 @@
 
 [separation-host/24](../../../../examples/sdk/separation-host/README.md#reconstruction) · Windows x64 rc.4, Python 3.12.14. 原音与单轨对齐。合成 PCM16 单声道 HPSS 和立体声 pitch-comb 每通道重建70,037帧，无超限。本测试未评估串音。
 
+[separation-host/25](../../../../examples/sdk/separation-host/README.md#quality) · Windows x64 rc.4, Python 3.12.14. 保存后合成单声道 HPSS 调波→打击−21.03 dB，反向−10.94 dB。8次峰值对齐，前10 ms降低1.47–1.98 dB。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。
@@ -1142,6 +1144,8 @@ audio-analysis 示例以相同的每段新增数量比较四种弦乐弱峰筛�
 audio-analysis 示例以三种与已有弦乐起音的最小间隔比较相同数量的弱峰。
 
 audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和固定添加五个候选。
+
+离线示例 onset-signed-offsets/1 在长笛及大提琴345个窗口中估计153个音高。151例有外侧窗口，仅检查音高变化消除2例误报，42个偏差中漏报41个。无自动应用。
 
 离线示例 onset-boundary-validation/1 在同一组4段录音的不同区间验证571个窗口。固定条件漏报两例偏差并误标一例命中。无自动应用。
 

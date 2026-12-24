@@ -5265,6 +5265,36 @@ class NotationMelodyTests(unittest.TestCase):
             rests(part.replace(b"rest-group:120", b"rest-group:121"), [])
         self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_notation_melody_split_beam_positions(self):
+        sdk = ostf_sdk
+        for upper in (True, False):
+            chord = [sdk.CoreNotePlacement("held:a", 0, 360, 60), sdk.CoreNotePlacement("held:b", 0, 360, 64),
+                     sdk.CoreNotePlacement("tail", 360, 480, 62)]
+            other = [sdk.CoreNotePlacement("one", 0, 240, 48), sdk.CoreNotePlacement("two", 240, 480, 50)]
+            hands = (chord, other) if upper else (other, chord)
+            raw = sdk.stage_piano_score(1, *hands, ["held:a"], dotted=True).copy_bytes()
+            graces = [("pre", "held:a", "before", 59, "16th", True),
+                      ("post", "held:a", "after", 61, "eighth", False)]
+            ornate = sdk.stage_notation_grace_notes(raw, graces).copy_bytes()
+            split = lambda data, offsets: sdk.stage_notation_splits(data, [("held:a", t) for t in offsets]).copy_bytes()
+            beam = lambda data, cuts: sdk.stage_notation_beams(data, cuts).copy_bytes()
+            cuts = ["event:tail:0", "event:two:0"]
+            source = beam(ornate, cuts)
+            first = split(source, [120])
+            self.assertEqual(first, beam(first, cuts))
+            self.assertEqual(split(first, []), source)
+            protected = beam(split(source, [240]), cuts + ["event:held:b:1"])
+            changed = split(protected, [120, 240])
+            self.assertEqual(changed, beam(changed, cuts + ["event:held:b:2"]))
+            self.assertEqual(json.loads(changed)["tracks"], json.loads(source)["tracks"])
+            self.assertEqual([e["grace"]["anchorEventId"] for e in json.loads(changed)["notation"]["events"]
+                              if "grace" in e], ["event:held:a:0", "event:held:a:2"])
+            self.assertEqual(split(changed, [240]), protected)
+            with self.assertRaises(sdk.SdkError) as error:
+                split(protected, [])
+            self.assertEqual(error.exception.diagnostic.code, "SDK.INVALID_ARGUMENT")
+            self.assertEqual(error.exception.pointer, "/notation/spans")
+
     def test_notation_melody_splits(self):
         def chord(start, source=None):
             notes = [ostf_sdk.CoreNotePlacement(f"n:{pitch}", start, start + 960, pitch) for pitch in (60, 64)]
