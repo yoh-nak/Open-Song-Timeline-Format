@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterReleaseHost": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "55972b83c1246a20ed4cf25f3c43dcbb376a9cbb",
+    "source": "examples/sdk/effects-host/ping_wasapi.cpp",
+    "contract": "examples/sdk/effects-host/PEAK.md#release-replay",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. CTest 4+4 passed, offline 44.1/48 kHz with missing-peak negative control. Muted WASAPI 48 kHz 30 s, 175 replays of 96 frames with release 128 and lookahead 48, 1440000 exact frames, max 309.2 us, no overruns. Catalog 12 passed.",
+    "limits": "Known peak at T-49, fixed 480-frame WASAPI packets. No DAW test or publication.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-release.csv"
+  },
   "onsetAdjacentPeriod": {
     "branch": "develop",
     "verifiedSource": "be5baddedc421cc56b7968b96c47a7895d85d450",
