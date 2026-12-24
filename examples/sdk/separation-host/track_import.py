@@ -44,6 +44,11 @@ def samples(reader, count):
     return pcm
 
 
+def reconstruction_limit(scale):
+    # Two rounded PCM16 values allow one quantization step plus float error.
+    return 1 / scale + 1e-7
+
+
 @dataclass(frozen=True)
 class Track:
     role: str
@@ -56,13 +61,16 @@ class Track:
 
     def read(self, position, count):
         """Read interleaved floats at an absolute frame position, offline only."""
+        return [x / self.scale for x in self._read_pcm16(position, count)]
+
+    def _read_pcm16(self, position, count):
         offset = position - self.start
         require(type(position) is int and type(count) is int and 0 <= offset <= self.frames
                 and 0 < count <= self.frames - offset, "Outside track")
         self._file.seek(0)
         with wave.open(self._file, "rb") as reader:
             reader.setpos(offset)
-            return [x / self.scale for x in samples(reader, count)]
+            return samples(reader, count)
 
 
 class Timeline:
@@ -237,14 +245,14 @@ def verify(request, folder, files, *, checkpoint=uninterrupted):
             require(reader.getparams()[:4] == (channels, 2, rate, frames), "Track clock mismatch")
             audio.append(reader)
             tracks.append(Track(role, request.origin, frames, channels, rate, scale, copy))
-        # A shared gain and two rounded PCM16 values allow one quantization step.
+        limit = reconstruction_limit(scale)
         peak = 0
         for start in range(0, frames, 8192):
             checkpoint()
             n = min(8192, frames-start)
             dry, a, b = (samples(r, n) for r in (original, *audio))
             peak = max(peak, max(map(abs, a)), max(map(abs, b)))
-            require(all(abs(x / 32768 - (y + z) / scale) <= 1 / scale + 1e-7
+            require(all(abs(x / 32768 - (y + z) / scale) <= limit
                         for x, y, z in zip(dry, a, b)), "Pair does not reconstruct input")
         require(scale == 32768 or peak == 32767, "Unexpected normalization")
     return tuple(tracks), Snapshot(snapshot, meta["input_sha256"], manifest_bytes, raw, guide_hash)
