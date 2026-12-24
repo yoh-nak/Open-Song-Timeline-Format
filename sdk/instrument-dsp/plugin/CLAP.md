@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -637,3 +637,36 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 ·
 | Late packets | 0/6432 | 0/6432 |
 
 Of the 17 long restarts, 15 exceeded 10 ms inside the revert call and two inside WASAPI Stop plus Reset. Final deregistration took 24.7 and 13.0 µs respectively. Each run matched 3087360 stereo frames against unsplit MIDI, with zero empty queues. Stopped intervals are separate from packet deadlines. These sequential runs do not establish a latency bound.
+
+<a id="restart-load"></a>
+## Restarting while two other CLAP instances render
+
+EN · With two offline consumers running, retaining MMCSS registration first gave 0/200 restarts above 10 ms. Reverting each pass gave 12/200. Both runs met all playback deadlines. Each consumer runs in a separate process.
+
+JA · 別プロセスのCLAP音源2つが並行してオフライン処理する中で、先にMMCSS登録維持、次に毎回解除の順で測定しました。再開に10 msを超えたのはそれぞれ0/200回、12/200回です。両方式とも再生中の処理は全パケットが期限内でした。
+
+ES · Con dos instancias CLAP en procesos separados renderizando sin conexión, se midió primero el registro MMCSS mantenido. Superaron los 10 ms 0/200 reinicios al mantenerlo y 12/200 al retirarlo en cada pasada. Todos los paquetes cumplieron el plazo.
+
+中文 · 两个独立进程同时运行 CLAP 离线渲染。先保持 MMCSS 注册，再逐轮注销，重启超过10毫秒的次数分别为0/200和12/200。两组播放包均按时完成。
+
+Follow the [MMCSS build and setup](#restart-mmcss). Run the [load comparison](restart_load.py) from the build directory containing clap_host.exe, OSTFSynth.clap, setup.bin, recall.events and recall.f32. Choose a new output directory. The command uses the default shared render endpoint silently and runs two CPU workers for about two minutes.
+
+```powershell
+python "$env:SRC/restart_load.py" reverse
+```
+
+The optional --loop-first flag reverses the order again. This measurement used the default order. Each trial starts two [offline consumers](recall.py) before the host. Each resets its own 16-channel instance and checks every 8192-frame render against recall.f32 using 127-frame blocks and a short tail. The host has a 120 s timeout per trial. A worker failure, a different packet size or mismatched transition histories prevents comparison.json from being written. The mode directories keep the CSV, snapshots and transitions.bin for [independent verification](restart_check.py). A corrupted PCM reference was rejected before readiness. An existing output directory was refused.
+
+Windows 11 x64 · 4 logical processors · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames · up to 32 voices · 128-frame CLAP limit · 16 tracks
+
+| Measurement | Retained first | Reverted each pass second |
+|---|---:|---:|
+| Restart median / p99 / max (ms) | 0.750 / 1.375 / 2.020 | 0.819 / 38.925 / 83.679 |
+| Restarts above 10 ms | 0/200 | 12/200 |
+| Processing median / p99 / max (µs) | 346.15 / 428.2 / 585.8 | 345.6 / 468.0 / 592.8 |
+| Wake to release median / p99 / max (µs) | 359.4 / 444.9 / 600.8 | 358.9 / 481.6 / 610.8 |
+| Late packets | 0/6432 | 0/6432 |
+| Background renders per worker | 18002 / 18022 | 17852 / 17661 |
+| Background process CPU seconds | 40.48 / 40.73 | 32.50 / 33.00 |
+
+Each trial matched 3087360 stereo frames against unsplit MIDI. Both transition histories matched byte for byte. All 12 long restarts included a revert call exceeding 10 ms. No empty queues. Worker CPU time includes the Python host and PCM checks. Worker counts were fixed but CPU usage varied. One sequential pair on a single machine cannot establish a latency bound. No same-process contention, audible gap or DAW test.
