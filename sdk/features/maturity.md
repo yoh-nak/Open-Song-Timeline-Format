@@ -15,7 +15,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **41** · △ Experimental **33** · E Reference example **47**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **42** · △ Experimental **33** · E Reference example **46**
 
 **Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [External analysis requests](#scope-analysis-external) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **1** ([Instrument stems](#scope-stems))
 
@@ -534,9 +534,9 @@ Editing Profile r1 lets a Tool propose changes to selected project data. The Cor
 
 Project Sync r1 tells Tools sharing an open project about committed changes. See [network collaboration](#area-network) for separate machines. [Draft](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **E** Reference example · **?** Unverified
+[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **?** Unverified
 
-**DAW / PLG / EXT**　**T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
+**DAW / PLG / EXT**　**T** Test host · **A** Component · **?** Unknown · **—** Not applicable
 
 **Tools**　**—** Not applicable
 
@@ -545,7 +545,7 @@ Project Sync r1 tells Tools sharing an open project about committed changes. See
 | [Project Sync · change notifications](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.x Python and TypeScript in-process hosts let all subscribers poll the latest commit before saving. Windows x64 tests cover 24 delivery orders and competing writes. |
 | [Read permissions and background refresh](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-grants"></a> | **P** | A | ? | — | — | Windows Python development wheel. Refresh all authorized views on commit, retain visible selected IDs and retire replaced grants. In memory, no independent DAW. |
 | [Undo and delayed notifications](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-undo"></a> | **P** | A | ? | — | — | Windows Python development wheel. One in-memory Undo/Redo level with new revisions. Separate JS client rejects late replies. No external DAW or disk recovery. |
-| [Reopen and resolve conflicting saves](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | — | The SQLite example checks the stored revision and operation ID after reopening. A lost reply can be checked before retrying a save. |
+| [Reopen and resolve conflicting saves](../../examples/sdk/tools-editing/README.md#stored-project-sync)<a id="scope-sync-save"></a> | **P** | A | ? | — | — | Windows Python development wheel, two SQLite connections. Conflicts retain local edits in memory. Confirm reload and check lost replies by operation ID. No automatic merge or external DAW. |
 | [Independent DAW integration](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | — | A reference host and the VST3 fixture cover the notification path. Independent DAW save, reopen and undo need separate traces. |
 
 <a id="area-plugin-control"></a>

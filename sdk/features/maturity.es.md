@@ -15,7 +15,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **41** · △ Experimental **33** · E Ejemplo de referencia **47**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **42** · △ Experimental **33** · E Ejemplo de referencia **46**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Solicitudes externas de análisis](#scope-analysis-external) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
@@ -534,9 +534,9 @@ Editing Profile r1 permite proponer cambios en datos seleccionados del proyecto.
 
 Project Sync r1 avisa de cambios confirmados a las Tools del mismo proyecto abierto. Para otros equipos, consulta [colaboración en red](#area-network). [Borrador](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa · **E** Ejemplo de referencia · **?** Sin verificar
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa · **?** Sin verificar
 
-**DAW / PLG / EXT**　**T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
+**DAW / PLG / EXT**　**T** Host de prueba · **A** Componente · **?** Sin verificar · **—** No aplica
 
 **Tools**　**—** No aplica
 
@@ -545,7 +545,7 @@ Project Sync r1 avisa de cambios confirmados a las Tools del mismo proyecto abie
 | [Project Sync · avisos de cambios](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.x en Python y TypeScript dentro del proceso. Todo suscriptor consulta la revisión antes de guardar. Windows x64 cubre 24 órdenes de entrega y publicaciones en conflicto. |
 | [Permisos y actualización en segundo plano](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-grants"></a> | **P** | A | ? | — | — | Wheel Python de desarrollo en Windows. Actualiza las vistas autorizadas, conserva los ID seleccionados visibles e invalida permisos sustituidos. En memoria, sin DAW externo. |
 | [Deshacer y avisos tardíos](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-undo"></a> | **P** | A | ? | — | — | Wheel Python de desarrollo en Windows. Un nivel de deshacer y rehacer en memoria con nueva revisión. Cliente JS separado rechaza respuestas tardías. Sin DAW externo ni recuperación en disco. |
-| [Reapertura y conflictos al guardar](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | — | El ejemplo SQLite comprueba revisión e ID tras reabrir. Si se pierde la respuesta se consulta el resultado antes de reintentar. |
+| [Reapertura y conflictos al guardar](../../examples/sdk/tools-editing/README.md#stored-project-sync)<a id="scope-sync-save"></a> | **P** | A | ? | — | — | Wheel Python de desarrollo en Windows, dos conexiones SQLite. Conserva cambios en memoria ante conflictos. Recarga confirmada y consulta por ID de operación. Sin fusión automática ni DAW externo. |
 | [Pruebas en DAW independientes](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | — | Se probó la notificación en el anfitrión de referencia y VST3. Faltan trazas propias de guardado, reapertura y deshacer en DAW independientes. |
 
 <a id="area-plugin-control"></a>

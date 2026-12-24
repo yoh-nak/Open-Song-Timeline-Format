@@ -3151,23 +3151,23 @@
   },
   "sync-save": {
     "area": "project-sync",
-    "level": "example",
-    "target": "../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id",
+    "level": "preview",
+    "target": "../../examples/sdk/tools-editing/README.md#stored-project-sync",
     "en": [
       "Reopen and resolve conflicting saves",
-      "The SQLite example checks the stored revision and operation ID after reopening. A lost reply can be checked before retrying a save."
+      "Windows Python development wheel, two SQLite connections. Conflicts retain local edits in memory. Confirm reload and check lost replies by operation ID. No automatic merge or external DAW."
     ],
     "ja": [
       "再読込・保存競合の解決",
-      "SQLite参照例で保存改訂と操作IDを照合します。保存応答が失われても、再読込後に確定の有無を調べてから再試行できます。"
+      "WindowsのPython開発版wheelとSQLiteの2接続で検証。競合時は未保存の編集をメモリに保持。確認後の再読込と、応答消失時の操作ID照合に対応。自動統合と外部DAWは対象外です。"
     ],
     "es": [
       "Reapertura y conflictos al guardar",
-      "El ejemplo SQLite comprueba revisión e ID tras reabrir. Si se pierde la respuesta se consulta el resultado antes de reintentar."
+      "Wheel Python de desarrollo en Windows, dos conexiones SQLite. Conserva cambios en memoria ante conflictos. Recarga confirmada y consulta por ID de operación. Sin fusión automática ni DAW externo."
     ],
     "zh": [
       "重开与保存冲突处理",
-      "SQLite 示例在重开后核对存储修订号及操作 ID。丢失响应时先确认结果再重试。"
+      "Windows Python 开发版 wheel 通过两个 SQLite 连接验证。冲突时保留内存中的本地编辑，确认后重新加载，可按操作 ID 核对丢失的保存响应。不含自动合并或外部 DAW。"
     ]
   },
   "sync-daw": {

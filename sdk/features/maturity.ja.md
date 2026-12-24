@@ -15,7 +15,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **41** · △ 実験段階 **33** · E 参照例 **47**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **42** · △ 実験段階 **33** · E 参照例 **46**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [機器・LLMからの解析依頼](#scope-analysis-external) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -534,9 +534,9 @@ Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対�
 
 Project Sync r1 は同じプロジェクトを開いている各 Tool に確定した変更を通知します。別端末との同期は[ネットワークと共同制作](#area-network)を参照してください。 [仕様草案](../../spec/6.0/OSTF_TOOLS_PROJECT_SYNC.md)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー · **E** 参照例 · **?** 未検証
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー · **?** 未検証
 
-**DAW / PLG / EXT**　**T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
+**DAW / PLG / EXT**　**T** 試験ホスト · **A** 部品あり · **?** 未確認 · **—** 非該当
 
 **Tools**　**—** 対象外
 
@@ -545,7 +545,7 @@ Project Sync r1 は同じプロジェクトを開いている各 Tool に確定�
 | [Project Sync・変更通知](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)<a id="scope-sync-view"></a> | **◐** | A | [T](../../examples/sdk/tools-editing/README.md#verify-the-native-project-sync-binding) | — | — | SDK 1.xのPython・TypeScriptで依頼元を含む全購読者が保存前に最新の確定内容を取得できます。Windows x64の同一プロセス内で通知順24通りと公開競合を検証。 |
 | [参照権限とバックグラウンド更新](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-grants"></a> | **P** | A | ? | — | — | WindowsのPython開発版wheelで、変更時に各購読を更新。見える範囲の選択IDを保ち、権限変更時に旧購読を無効化します。メモリ上で検証。外部DAWは未検証です。 |
 | [Undoと遅延通知の反映](../../examples/sdk/tools-editing/README.md#managed-project-sync)<a id="scope-sync-undo"></a> | **P** | A | ? | — | — | WindowsのPython開発版wheelでメモリ上のUndo・Redoを1段階検証。復元時も改訂を進め、別プロセスのJSが遅延応答を拒否します。外部DAWとディスク復旧は未検証です。 |
-| [再読込・保存競合の解決](../../examples/sdk/tools-editing/README.md#recover-a-lost-save-response-by-operation-id)<a id="scope-sync-save"></a> | **E** | E | ? | — | — | SQLite参照例で保存改訂と操作IDを照合します。保存応答が失われても、再読込後に確定の有無を調べてから再試行できます。 |
+| [再読込・保存競合の解決](../../examples/sdk/tools-editing/README.md#stored-project-sync)<a id="scope-sync-save"></a> | **P** | A | ? | — | — | WindowsのPython開発版wheelとSQLiteの2接続で検証。競合時は未保存の編集をメモリに保持。確認後の再読込と、応答消失時の操作ID照合に対応。自動統合と外部DAWは対象外です。 |
 | [独立DAWでの同期検証](../../examples/sdk/tools-editing/README.md#verify-project-sync-in-the-same-daw)<a id="scope-sync-daw"></a> | **?** | ? | ? | — | — | 参照ホストと試験用VST3で通知経路を確認。独立したDAW固有の保存・再読込・Undoを含む同期は別途検証が必要です。 |
 
 <a id="area-plugin-control"></a>

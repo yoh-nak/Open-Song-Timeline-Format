@@ -28903,6 +28903,16 @@
     "verification": "Windows x64 installed wheel and npm. Scoped refresh, selection filtering, revocation, stale proposals, failed projection, one Undo/Redo level and delayed JS replay.",
     "reference": "examples/sdk/tools-editing/managed_sync.py",
     "check": "python tools/check_selected_velocity.py --operation sync --no-build-isolation",
-    "next": "Test persistence conflicts and recovery in a separate host."
+    "next": "See storedProjectSync for SQLite save and reload evidence."
+  },
+  "storedProjectSync": {
+    "branch": "develop",
+    "maturity": "preview-python",
+    "source": "sdk/python/src/ostf_sdk/project_sync.py",
+    "scope": "Python development wheel (metadata 1.1.27), serialized host, existing SQLite project namespace. No automatic merge, recovery of unsaved work after close or independent DAW.",
+    "verification": "Windows x64 installed wheel, two connections, stale saves and repeated external changes, explicit discard, exact receipt replay, historical receipt after later write, reopen and save.",
+    "reference": "examples/sdk/tools-editing/stored_sync.py",
+    "check": "python tools/check_selected_velocity.py --operation sync --no-build-isolation",
+    "next": "Run the independent DAW save, reload and Undo trace against an authorized external host."
   }
 }

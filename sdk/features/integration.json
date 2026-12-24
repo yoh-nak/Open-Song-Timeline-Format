@@ -149,7 +149,7 @@
   "sync-view": ["api", "tool-sync", "na"],
   "sync-grants": ["api", "unknown", "na"],
   "sync-undo": ["api", "unknown", "na"],
-  "sync-save": ["sample", "unknown", "na"],
+  "sync-save": ["api", "unknown", "na"],
   "sync-daw": ["unknown", "unknown", "na"],
   "param-list": ["api", "tool-params", "na"],
   "param-write": ["sample", "tool-params", "na"],

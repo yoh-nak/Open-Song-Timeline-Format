@@ -2216,3 +2216,22 @@ python tools/check_selected_velocity.py --operation sync --no-build-isolation
 **ES** La selección de notas se conserva al editar la armonía. Al limitar la vista a notas se pierde la selección de escala. El cliente JS rechaza la revisión 2 tardía tras la 3. La revisión 1 caduca aunque coincidan los bytes. Una operación de deshacer en memoria, sin DAW externo ni recuperación en disco.
 
 **中文** 编辑和声后保留所选音符。权限缩小到音符时取消音阶选择。独立 JS 客户端收到修订 3 后拒绝迟到的修订 2。即使内容恢复原样，修订 1 的提案也已过期。仅支持内存中的单步撤销，未验证外部 DAW 或磁盘恢复。
+
+## Stored Project Sync
+
+Run the [managed Project Sync commands](#managed-project-sync) to execute
+[the SQLite consumer](stored_sync.py) against the installed Python development wheel.
+[API and recovery rules](../../../sdk/python/README.md#stored-project-sync-preview) · [Receipt reference example](#recover-a-lost-save-response-by-operation-id)
+
+| Storage revision | 1 | 2–3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Writer | Create | Other window | Retry after lost reply | Undo, reply lost | Other window | Reopened host |
+| Stored score | Original | Original | Edited | Original | Edited | Original |
+
+**EN** A conflicting save leaves the local edit in memory. Review both versions before discarding it. Replaying the receipt for revision 5 cannot overwrite revision 6. Unsaved edits do not survive closing the session.
+
+**日本語** 保存が競合しても編集中のスコアはメモリに残ります。破棄する前に両方の内容を確認してください。改訂5の保存結果を再照会しても改訂6は上書きされません。未保存の編集はセッションを閉じると失われます。
+
+**ES** Un conflicto conserva la edición local en memoria. Revise ambas versiones antes de descartarla. Consultar el recibo de la revisión 5 no sobrescribe la 6. Los cambios sin guardar se pierden al cerrar la sesión.
+
+**中文** 保存冲突时，本地编辑保留在内存中。放弃前请核对双方版本。重查修订 5 的保存回执不会覆盖修订 6。关闭会话后未保存的编辑将丢失。
