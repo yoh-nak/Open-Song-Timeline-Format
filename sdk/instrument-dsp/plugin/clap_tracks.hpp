@@ -167,14 +167,31 @@ static bool save_route(const clap_plugin_t *p,const char *file) {
 }
 
 // Audio processing is stopped. Read every source before writing any destination.
-// This disposable probe aborts before restarting the endpoint on any mismatch.
-static bool move_route(const clap_plugin_t *p,RouteValues &captured) {
+enum class RouteFault { none, partial, rollback };
+enum class RouteResult { moved, recovered, failed };
+
+static RouteResult move_route(const clap_plugin_t *p,RouteValues &captured,RouteFault fault) {
     auto params=static_cast<const clap_plugin_params_t*>(p->get_extension(p,CLAP_EXT_PARAMS));
     if (!params || !read_route(p,0,captured) || captured!=automation_targets(2) ||
-        !save_route(p,"captured.bin")) return false;
-    Automation batch;
+        !save_route(p,"captured.bin")) return RouteResult::failed;
+    Automation batch,restore;
     route_params(batch,captured,5);
+    route_params(restore,captured,0);
+    if (fault!=RouteFault::none) batch.ordered.resize(48);
     params->flush(p,&batch.in,&batch.out);
     RouteValues checked{};
-    return read_route(p,5,checked) && checked==captured && save_route(p,"moved.bin");
+    const bool matched=read_route(p,5,checked) && checked==captured;
+    if (matched && save_route(p,"moved.bin")) return RouteResult::moved;
+
+    // Verify that the fault actually changed the source before testing rollback.
+    const bool partial=!matched && read_route(p,0,checked) && checked!=captured;
+    if (fault==RouteFault::rollback) restore.ordered.resize(1);
+    params->flush(p,&restore.in,&restore.out);
+    if (!read_route(p,0,checked) || checked!=captured) {
+        std::cerr<<"rollback mismatch before WASAPI restart\n";
+        return RouteResult::failed;
+    }
+    if ((fault!=RouteFault::none && !partial) || !save_route(p,"recovered.bin"))
+        return RouteResult::failed;
+    return RouteResult::recovered;
 }

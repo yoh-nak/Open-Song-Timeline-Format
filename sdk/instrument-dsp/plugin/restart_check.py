@@ -1,4 +1,5 @@
 """Verify the final automated CLAP setup and its stopped routing change."""
+import argparse
 import csv
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import reroute
 import wasapi
 
 
-def verify(captured, moved):
+def verify(captured, moved, recovered=False):
     if recall.inspect_record(captured) != "ok" or recall.inspect_record(moved) != "ok":
         raise ValueError("invalid setup record")
     for channel in range(16):
@@ -16,6 +17,10 @@ def verify(captured, moved):
                        72+channel, 92-channel, 42+channel))
         if captured[start:start+6] != final:
             raise ValueError(f"stale automation on source channel {channel}")
+    if recovered:
+        if moved != captured:
+            raise ValueError("rollback changed the setup")
+        return
     before = {str(i): i for i in range(16)}
     after = {key: (i+5) % 16 for key, i in before.items()}
     reason, expected = reroute.prepare(captured, before, after)
@@ -24,10 +29,15 @@ def verify(captured, moved):
 
 
 if __name__ == "__main__":
-    verify(Path("captured.bin").read_bytes(), Path("moved.bin").read_bytes())
-    with open("wasapi-automation-restart.csv", newline="", encoding="ascii") as stream:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--recovered", action="store_true")
+    recovered = parser.parse_args().recovered
+    result = "recovered.bin" if recovered else "moved.bin"
+    trace = "wasapi-recovered.csv" if recovered else "wasapi-automation-restart.csv"
+    verify(Path("captured.bin").read_bytes(), Path(result).read_bytes(), recovered)
+    with open(trace, newline="", encoding="ascii") as stream:
         rows = list(csv.DictReader(stream))
-    if not rows or "param_events" not in rows[0]:
+    if not rows or "param_events" not in rows[0] or ("recovered" in rows[0]) != recovered:
         raise ValueError("missing automation trace")
     wasapi.analyze(rows)
-    print("96 final targets and rotated setup verified")
+    print("96 final targets verified", result)
