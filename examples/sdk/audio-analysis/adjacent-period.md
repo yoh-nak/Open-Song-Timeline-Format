@@ -1,6 +1,6 @@
 # Adjacent periods / 前後の周期比較 / Periodos vecinos / 相邻周期比较
 
-[Audio analysis](README.md) · [Double period](double-period.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Local periods / 周期の再探索 / Periodos locales / 周期重搜](period-drift.md) · [Double period](double-period.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono       [before 2048][center 2048][after 2048]

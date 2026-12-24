@@ -467,7 +467,7 @@ Windowsの参照例では、音符と発音を指定し、ホストが声部ご�
 | [ノイズ処理前後の音量比較](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | 外部処理の前後で同一区間のLUFSを測り、音量をそろえて聴き比べます。LUFSだけでは雑音が何dB減ったかは分かりません。 |
 | [左右の相関とモノ互換性](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | 処理後の中央成分と左右の差のレベル、左右相関からモノ化で音が弱まるおそれを点検します。中央成分には歌声以外の音も含まれます。 |
 | [白色雑音による音高の誤検出](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 44.1 kHzの合成モノ音285窓で、白色雑音により音高推定が崩れる条件を調査。抽出ガイドの見直しに使える試験で、除去後の音声は出力しません。 |
-| [相関雑音下の推定音高の補正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 6件で前後両窓の周期を照合。修正1件を維持し、一致2件を失った。オフラインのみ。 [前後の周期](../../examples/sdk/audio-analysis/adjacent-period.md) |
+| [相関雑音下の推定音高の補正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 前後12窓の周期再探索で1件回復、3件を失った。固定周期での損失は2件。オフラインのみ。 [周期の再探索](../../examples/sdk/audio-analysis/period-drift.md) |
 | [自動ノイズ低減と音声出力](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | 雑音の特徴を学習し、除去後の音声を書き出す経路は未確認です。指定帯域をフィルターで弱めると、その帯域の楽音も弱まります。 |
 
 <a id="area-separation"></a>

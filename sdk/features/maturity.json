@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "On six candidates, checking both neighbors retained one recovery but lost two matches. Offline only. [Adjacent periods](../../examples/sdk/audio-analysis/adjacent-period.md)"
+      "Rechecking both periods in 12 windows gained one match but lost three versus two at fixed periods. Offline. [Local periods](../../examples/sdk/audio-analysis/period-drift.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "6件で前後両窓の周期を照合。修正1件を維持し、一致2件を失った。オフラインのみ。 [前後の周期](../../examples/sdk/audio-analysis/adjacent-period.md)"
+      "前後12窓の周期再探索で1件回復、3件を失った。固定周期での損失は2件。オフラインのみ。 [周期の再探索](../../examples/sdk/audio-analysis/period-drift.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "En seis casos, comprobar ambos vecinos conservó una recuperación y perdió dos aciertos. Sin conexión. [Periodos vecinos](../../examples/sdk/audio-analysis/adjacent-period.md)"
+      "Reestimar ambos periodos en 12 ventanas recuperó un acierto y perdió tres frente a dos con periodos fijos. Sin conexión. [Periodos locales](../../examples/sdk/audio-analysis/period-drift.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "6例中检查前后两窗，保留1个修正，丢失2个命中。仅离线。 [相邻周期](../../examples/sdk/audio-analysis/adjacent-period.md)"
+      "12窗重新搜索两个周期后恢复1例，丢失3例，固定周期丢失2例。仅离线。 [周期重搜](../../examples/sdk/audio-analysis/period-drift.md)"
     ]
   },
   "noise-reduction": {
