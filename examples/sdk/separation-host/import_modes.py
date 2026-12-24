@@ -103,11 +103,31 @@ class PairWindow:
 
 
 @dataclass
+class _Span:
+    start: int
+    frames: int
+    peak: float
+    peak_offset: int
+
+    def report(self, pair):
+        return dict(input_start=str(pair.input_start+self.start),
+                    timeline_start=str(pair.timeline_start+self.start),
+                    frames=self.frames, peak=self.peak,
+                    peak_input_frame=str(pair.input_start+self.peak_offset),
+                    peak_timeline_frame=str(pair.timeline_start+self.peak_offset))
+
+
+@dataclass
 class _Error:
     peak: float = 0.0
     offset: int = 0
     norm: float = 0.0
     excess: int = 0
+    max_spans: int = 0
+    spans: list = field(default_factory=list)
+    span_count: int = 0
+    next_offset: int | None = None
+    in_span: bool = False
 
     def update(self, errors, pos, limit):
         peak = max(errors)
@@ -115,14 +135,42 @@ class _Error:
             self.peak = peak
             self.offset = pos + errors.index(peak)
         self.norm = math.hypot(self.norm, *errors)
-        if limit is not None:
+        if limit is None:
+            return
+        if not self.max_spans:
             self.excess += sum(x > limit for x in errors)
+            return
+        # Keep the current run open across read boundaries. Count even the
+        # omitted runs so the summary still describes the full selection.
+        for i, value in enumerate(errors, pos):
+            if value <= limit:
+                self.in_span = False
+                continue
+            self.excess += 1
+            if not self.in_span:
+                self.in_span = True
+                self.span_count += 1
+                if self.span_count <= self.max_spans:
+                    self.spans.append(_Span(i, 1, value, i))
+                elif self.next_offset is None:
+                    self.next_offset = i
+            elif self.span_count <= self.max_spans:
+                current = self.spans[-1]
+                current.frames += 1
+                if value > current.peak:
+                    current.peak = value
+                    current.peak_offset = i
 
     def report(self, pair, limit, count):
-        return dict(peak=self.peak, rms=self.norm/math.sqrt(count),
-                    peak_input_frame=str(pair.input_start+self.offset),
-                    peak_timeline_frame=str(pair.timeline_start+self.offset),
-                    over_limit=None if limit is None else self.excess)
+        row = dict(peak=self.peak, rms=self.norm/math.sqrt(count),
+                   peak_input_frame=str(pair.input_start+self.offset),
+                   peak_timeline_frame=str(pair.timeline_start+self.offset),
+                   over_limit=None if limit is None else self.excess)
+        if self.max_spans:
+            row.update(span_count=self.span_count, spans=[s.report(pair) for s in self.spans],
+                       next_timeline_start=None if self.next_offset is None else
+                       str(pair.timeline_start+self.next_offset))
+        return row
 
 
 @dataclass(frozen=True)
@@ -181,10 +229,12 @@ class StereoPair:
 
         return PairWindow(start, frames, *(read_track(stream) for stream in self._files))
 
-    def _selection(self, start, frames, block, limit):
+    def _selection(self, start, frames, block, limit, max_spans):
         _require(type(block) is int and 1 <= block <= 65536, "Invalid measurement block")
         _require(limit is None or (type(limit) in (int, float) and 0 <= limit < math.inf),
                  "Expected nonnegative finite absolute error limit")
+        _require(type(max_spans) is int and 0 <= max_spans <= 4096
+                 and (not max_spans or limit is not None), "Expected 0..4096 spans and a limit")
         selected = start is not None or frames is not None
         if not selected:
             start, frames = self.timeline_start, self.frames
@@ -196,11 +246,11 @@ class StereoPair:
         return lo, hi, selected
 
     def measure_reconstruction(self, source, *, start=None, frames=None, block=65536,
-                               limit=None, checkpoint=lambda: None):
+                               limit=None, max_spans=0, checkpoint=lambda: None):
         """Compare the whole clip or the overlap with an absolute timeline selection."""
-        bounds = self._selection(start, frames, block, limit)
+        bounds = self._selection(start, frames, block, limit, max_spans)
         with self.open_reference(source, checkpoint=checkpoint) as reference:
-            return reference._measure(bounds, block, limit, checkpoint)
+            return reference._measure(bounds, block, limit, max_spans, checkpoint)
 
     @contextmanager
     def open_reference(self, source, *, checkpoint=lambda: None):
@@ -240,16 +290,17 @@ class Reference:
     _wav: wave.Wave_read = field(repr=False)
     _snapshot: object = field(repr=False)
 
-    def measure(self, start=None, frames=None, *, block=65536, limit=None, checkpoint=lambda: None):
+    def measure(self, start=None, frames=None, *, block=65536, limit=None, max_spans=0,
+                checkpoint=lambda: None):
         pair = self.pair
         _require(not self._snapshot.closed and not pair._files[0].closed, "Closed reference")
-        bounds = pair._selection(start, frames, block, limit)
-        return self._measure(bounds, block, limit, checkpoint)
+        bounds = pair._selection(start, frames, block, limit, max_spans)
+        return self._measure(bounds, block, limit, max_spans, checkpoint)
 
-    def _measure(self, bounds, block, limit, checkpoint):
+    def _measure(self, bounds, block, limit, max_spans, checkpoint):
         pair = self.pair
         lo, hi, selected = bounds
-        channels = {"left": _Error(offset=lo), "right": _Error(offset=lo)}
+        channels = {side: _Error(offset=lo, max_spans=max_spans) for side in ("left", "right")}
         self._wav.setpos(lo)
         for pos in range(lo, hi, block):
             checkpoint()
@@ -277,6 +328,7 @@ if __name__ == "__main__":
     parser.add_argument("--expected-sha256")
     parser.add_argument("--source", type=Path, help="Measure against the original stereo PCM16 WAV")
     parser.add_argument("--limit", type=float, help="Absolute sample error limit for --source")
+    parser.add_argument("--max-spans", type=int, default=0, help="First N over-limit runs per side")
     parser.add_argument("--start", type=int, help="Absolute timeline frame of the selection")
     parser.add_argument("--frames", type=int, help="Selection length in frames")
     args = parser.parse_args()
@@ -286,13 +338,16 @@ if __name__ == "__main__":
         parser.error("Selection requires --source")
     if args.limit is not None and args.source is None:
         parser.error("--limit requires --source")
+    if not 0 <= args.max_spans <= 4096 or (args.max_spans and args.limit is None):
+        parser.error("--max-spans requires --limit and a count from 1 to 4096 (0 disables)")
     with StereoPair.open(args.folder, expected_sha256=args.expected_sha256) as pair:
         summary = dict(mode=pair.mode, rate=pair.rate, frames=pair.frames,
                        input_start=str(pair.input_start), timeline_start=str(pair.timeline_start),
                        manifest_sha256=pair.manifest_sha256)
         if args.source is not None:
             summary["reconstruction"] = pair.measure_reconstruction(
-                args.source, start=args.start, frames=args.frames, limit=args.limit)
+                args.source, start=args.start, frames=args.frames, limit=args.limit,
+                max_spans=args.max_spans)
         print(json.dumps(summary, allow_nan=False))
         if args.limit is not None and any(summary["reconstruction"][side]["over_limit"]
                                           for side in ("left", "right")):
