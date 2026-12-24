@@ -46,6 +46,17 @@ def inspect_span(x, y, rate, start, end, points):
                 maxStepErrorCents=max(abs(b-a) for a, b in zip(errors, errors[1:])))
 
 
+def _unchanged_edges(x, y, a, b):
+    """Count consecutive identical PCM16 frames inside each end of [a,b)."""
+    first = a
+    while first < b and x[2*first:2*first+2] == y[2*first:2*first+2]:
+        first += 1
+    last = b
+    while last > first and x[2*last-2:2*last] == y[2*last-2:2*last]:
+        last -= 1
+    return dict(leadingFrames=first-a, trailingFrames=b-last if first < b else b-a)
+
+
 def audit(source, handoff, trusted, node="node", native=None):
     packet = _document(handoff)
     _require(_sha(packet) == trusted, "untrusted-handoff")
@@ -73,9 +84,15 @@ def audit(source, handoff, trusted, node="node", native=None):
             _require(x[max(0, i-2):i+2] == y[max(0, i-2):i+2], "seam-mismatch")
         checks = dict(frames=len(y)//2, exteriorEqual=True, seamFrames=sorted(edges))
         points = _json(_json(packet)["curve"])["points"]
-        spans = [inspect_span(x, y, rate, a, b, points) if kind == "voiced" else
-                 dict(startFrame=a, endFrameExclusive=b, status=kind, windows=[])
-                 for a, b, kind in receipt["spans"]]
+        spans = []
+        for a, b, kind in receipt["spans"]:
+            if kind == "voiced":
+                span = inspect_span(x, y, rate, a, b, points)
+                span["unchangedEdges"] = _unchanged_edges(x, y, a, b)
+            else:
+                span = dict(startFrame=a, endFrameExclusive=b, status=kind, windows=[],
+                            dryFrames=b-a)
+            spans.append(span)
         return dict(format="pitch-motion/1", handoffSha256=trusted, receipt=receipt,
                     checks=checks, spans=spans)
 
@@ -90,10 +107,13 @@ def _pair(left, right):
     for x, y in zip(left["spans"], right["spans"], strict=True):
         row = dict(startFrame=x["startFrame"], endFrameExclusive=x["endFrameExclusive"])
         if not x["windows"] or not y["windows"]:
+            if "dryFrames" in x:
+                row["dryFrames"] = x["dryFrames"]
             rows.append(dict(row, status="excluded", reasons=[x["status"], y["status"]]))
             continue
         _require(x["offsetCents"] == -y["offsetCents"] != 0, "expected-opposite-shifts")
         up, down = (x, y) if x["offsetCents"] > 0 else (y, x)
+        row["unchangedEdges"] = dict(up=up["unchangedEdges"], down=down["unchangedEdges"])
         windows = []
         for u, d in zip(up["windows"], down["windows"], strict=True):
             _require(u["original"] == d["original"], "different-source-window")
