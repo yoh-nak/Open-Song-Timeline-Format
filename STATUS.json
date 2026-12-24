@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterLiveRecall": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "10bff268688575a21a81c25360fdcbec221e87c2",
+    "source": "examples/sdk/effects-host/peak_insert.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#live-recall",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed including offline 44.1/48 kHz rejection, history and seek replay comparisons. Direct-call audit 64 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 5625 live recalls, 1440000 exact frames, max 222.0 us, no overruns. Catalog 12 passed.",
+    "limits": "C99 example. Matching prepared rate, ceiling, release, delay and bypass capability required. No DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-recall.csv"
+  },
   "onsetPeriodHarmonics": {
     "branch": "develop",
     "verifiedSource": "6c0a06730551e696f1fa98ed282f0e4308a1402c",
