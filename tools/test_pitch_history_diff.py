@@ -14,11 +14,11 @@ from pitch_session import _require, _sha
 from test_pitch_phrases import EXAMPLES, check
 
 
-def verify(source, fixture, out, node):
+def verify(source, fixture, out, node, native=None):
     record = fixture/"2/history.json"
     raw = record.read_bytes()
     trusted = _sha(raw)
-    diff = compare(source, record, trusted, 0, node)
+    diff = compare(source, record, trusted, 0, node, native=native)
     current = (fixture/"2/preview.wav").read_bytes()
     original = source.read_bytes()
     plan = diff["restoreCandidates"]
@@ -31,9 +31,9 @@ def verify(source, fixture, out, node):
         count = sum(a != b for a, b in zip(samples(original), samples(current)))
         _require(count == span["changedPcmFrames"] and bool(count) == ([start, end, 0] in plan),
                  "wrong-count")
-    step("restore-many", source, record, trusted, out/"restored", plan=plan, node=node)
+    step("restore-many", source, record, trusted, out/"restored", plan=plan, node=node, native=native)
     _require((out/"restored/preview.wav").read_bytes() == original, "wrong-restoration")
-    same = compare(source, record, trusted, 2, node)
+    same = compare(source, record, trusted, 2, node, native=native)
     _require(not same["restoreCandidates"] and not any(s["curveChanged"] for s in same["spans"]),
              "self-difference")
     # A triangle strictly inside an undetected region must not become a restore request.
@@ -50,7 +50,7 @@ def verify(source, fixture, out, node):
     history["cursor"] = 3
     dry = out/"dry.json"
     dry.write_bytes(encode(history))
-    result = compare(source, dry, _sha(dry.read_bytes()), 0, node)
+    result = compare(source, dry, _sha(dry.read_bytes()), 0, node, native=native)
     changed = [s for s in result["spans"] if s["curveChanged"]]
     _require(len(changed) == 1 and changed[0]["startFrame"] == a and not result["restoreCandidates"]
              and result["currentWavSha256"] == result["comparedWavSha256"], "dry-candidate")
@@ -59,12 +59,12 @@ def verify(source, fixture, out, node):
     report = out/"comparison.json"
     report.write_text(json.dumps(diff, sort_keys=True, indent=2), "utf8")
     spans = [row[:2] for row in plan]
-    selected = restore(source, record, trusted, report, out/"one", index=0, spans=spans[:1], node=node)
+    selected = restore(source, record, trusted, report, out/"one", index=0, spans=spans[:1], node=node, native=native)
     a, b = [44+2*f for f in spans[0]]
     _require((out/"one/preview.wav").read_bytes() == current[:a]+original[a:b]+current[b:]
              and selected["restored"] == plan[:1] and selected["comparisonSha256"] == _sha(report.read_bytes())
              and selected["previousHistorySha256"] == trusted, "wrong-preview")
-    both = restore(source, record, trusted, report, out/"both", index=0, spans=spans[::-1], node=node)
+    both = restore(source, record, trusted, report, out/"both", index=0, spans=spans[::-1], node=node, native=native)
     _require(both["restored"] == plan and both["cursor"] == 3, "wrong-batch")
     for name in ("edit.json", "history.json", "preview.wav"):
         _require((out/"both"/name).read_bytes() == (out/"restored"/name).read_bytes(), "batch-mismatch")
@@ -84,7 +84,7 @@ def verify(source, fixture, out, node):
             (source, record, trusted, forged, 0, spans, "comparison-mismatch"),
             (bad, record, trusted, report, 0, spans, "stale-analysis")):
         try:
-            restore(src, history_path, digest, path, out/"rejected", index=index, spans=rows, node=node)
+            restore(src, history_path, digest, path, out/"rejected", index=index, spans=rows, node=node, native=native)
         except ValueError as exc:
             _require(reason in str(exc) and not (out/"rejected").exists(), "unsafe-refusal")
         else:
@@ -95,7 +95,7 @@ def verify(source, fixture, out, node):
                                        (source, trusted, 3, "invalid-index"),
                                        (bad, trusted, 0, "stale-analysis")):
         try:
-            compare(src, record, digest, index, node)
+            compare(src, record, digest, index, node, native=native)
         except ValueError as exc:
             _require(reason in str(exc), "unexpected-refusal")
         else:
@@ -117,6 +117,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("takes", type=Path)
     parser.add_argument("--node", default="node")
+    parser.add_argument("--native", type=Path, help="trusted pitch_pcm executable")
     args = parser.parse_args()
     curves()
     refs = json.loads((EXAMPLES/"pitch_listen.json").read_bytes())["results"]
@@ -125,4 +126,4 @@ if __name__ == "__main__":
         source = args.takes/(singer+"_long_straight_a.wav")
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
             check(source, hashes[source.name], start, Path(tmp), args.node)
-            verify(source, Path(tmp), Path(out), args.node)
+            verify(source, Path(tmp), Path(out), args.node, args.native.resolve() if args.native else None)
