@@ -2530,7 +2530,8 @@
     "mixFailure": "separation-host/15, examples/sdk/separation-host/mix_queue.py and track_set.py. Windows x64 Python 3.12.14 installed rc.4, synthetic 48 kHz HPSS mono and guided stereo. check_mix_failure.py verified nine worker failures, path-free status, original exceptions and retry. Indices use submission order. Publication errors remain separate.",
     "mixResult": "separation-host/16, examples/sdk/separation-host/mix_queue.py, check_mix_failure.py and check_mix_queue.py. Windows x64 Python 3.12.14 installed rc.4. Path-free finish_result for worker and publication failures. Real destination collision, simulated link and cleanup errors, retained published WAV, exact retry. Original finish still raises.",
     "mixSubmission": "separation-host/17, examples/sdk/separation-host/mix_queue.py, remix.py and check_submit_result.py. Windows x64 Python 3.12.14 installed rc.4. Synthetic mono HPSS at 48 kHz. Ten path-free refusal codes, simulated I/O failures, eight occupied slots, cancellation and retry. Legacy and structured submission produced identical 70037-frame WAVs. Admission does not reserve the destination.",
-    "next": "Evaluate host-side capacity reporting for pending, running and uncollected export jobs. No real-time, external control or DAW integration verified."
+    "mixCapacity": "separation-host/18, examples/sdk/separation-host/mix_queue.py, check_queue_status.py and check_submit_result.py. Windows x64 Python 3.12.14 installed rc.4. Synthetic mono HPSS at 48 kHz. Six simultaneous job categories, eight occupied slots, cancellation, handoff and out-of-order collection verified. Finished jobs hold slots until collected.",
+    "next": "Evaluate selective cancellation of queued jobs without cancelling the active export. No real-time, external control or DAW integration verified."
   },
   "singingStoredHost": {
     "branch": "develop",

@@ -49,6 +49,8 @@
 
 [separation-host/17](../../../../examples/sdk/separation-host/README.md#submit-result) · Windows x64 rc.4, Python 3.12.14. 验证十种拒绝原因、八个任务名额及重试。70,037帧 WAV 与原接口一致。模拟读写错误。
 
+[separation-host/18](../../../../examples/sdk/separation-host/README.md#queue-status) · Windows x64 rc.4, Python 3.12.14. 验证八个名额、六种状态同时统计及乱序回收。结束任务在回收前仍占用名额。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。

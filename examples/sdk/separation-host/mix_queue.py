@@ -10,6 +10,27 @@ from threading import Event, Lock, current_thread
 from remix import fits_riff, render, RemixCancelled
 from track_set import TrackSet, check_range, require
 
+QUEUE_CAPACITY = 8
+
+
+@dataclass(frozen=True)
+class QueueStatus:
+    capacity: int
+    queued: int
+    running: int
+    ready: int
+    stale: int
+    failed: int
+    cancelled: int
+
+    @property
+    def completed(self):
+        return self.ready + self.stale + self.failed + self.cancelled
+
+    @property
+    def available(self):
+        return self.capacity - self.queued - self.running - self.completed
+
 
 @dataclass(frozen=True)
 class JobFailure:
@@ -159,7 +180,7 @@ class MixQueue:
         return Submission(None, JobFailure("submit", code, None, None))
 
     def _enqueue(self, destination, start, frames):
-        if len(self._jobs) >= 8:
+        if len(self._jobs) >= QUEUE_CAPACITY:
             raise _Rejected("queue_full", "Finish pending jobs first")
         path = Path(destination)
         path = path.parent.resolve() / path.name
@@ -200,6 +221,29 @@ class MixQueue:
                 if error is not None:
                     snapshot = replace(snapshot, failure=progress.describe(error))
         return replace(snapshot, phase=phase, stale=self._timeline.revision != revision)
+
+    def queue_status(self):
+        """Count outstanding jobs without consuming tickets or publishing WAVs."""
+        self._check()
+
+        def category(job):
+            view = self.status(job)
+            if view.phase == "ready" and view.stale:
+                return "stale"
+            if view.phase in ("preparing", "rendering", "cancelling"):
+                return "running"
+            return view.phase
+
+        # Jobs cannot be added or removed during an editor poll. Worker transitions
+        # are one-way, so two matching scans exclude a mid-scan worker handoff.
+        previous = None
+        while True:
+            states = tuple(category(job) for job in self._jobs)
+            if states == previous:
+                return QueueStatus(QUEUE_CAPACITY, states.count("queued"), states.count("running"),
+                                   states.count("ready"), states.count("stale"),
+                                   states.count("failed"), states.count("cancelled"))
+            previous = states
 
     def cancel(self, job):
         self._check()
