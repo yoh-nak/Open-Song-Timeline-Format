@@ -1,4 +1,12 @@
 {
+  "onsetNoisePhase": {
+    "branch": "develop",
+    "verifiedSource": "2ce35df6c58ccba82d38b2a2882ded7823567601",
+    "scope": "examples/sdk/audio-analysis/onset_noise_phase.py, noise-phase.md, test_onset_noise_phase.py. Offline onset-noise-phase/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 30 analysis tests, 12 catalog tests, 36 shared controls matched. 599 to 833 of 1152 within 25 cents, 236 gains and two losses.",
+    "limits": "Two synthetic seeds at -20 dB. Review flags include 17 gains and both losses. No real recording accuracy claim, audio output, external connection, DAW test or release.",
+    "next": "Check neighboring windows for octave disagreements. Reproduce with python onset_noise_phase.py phase.json"
+  },
   "embeddedLimiterBypass": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "53e602b48d3bfd41edad3dfc963685e2b65b9936",

@@ -1125,6 +1125,8 @@ El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres di
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
 
+En el ejemplo sin conexión onset-noise-phase/1 con amplitud y fase variables, 833 de 1152 ventanas sintéticas quedaron dentro de 25 cents frente a 599 con el método secuencial. Las alertas incluyeron 17 mejoras y dos pérdidas.
+
 En el ejemplo sin conexión onset-noise-joint/1, el ajuste conjunto elevó de 16 a 183 los aciertos dentro de 25 cents en 216 pares sintéticos de igual amplitud y fase inicial.
 
 El ejemplo sin conexión onset-noise-multi/1 alcanzó un error de hasta 25 cents en 285 de 324 ventanas con dos o tres armónicos añadidos y 16 de 216 pares cercanos. Los 216 controles reprodujeron el análisis anterior.

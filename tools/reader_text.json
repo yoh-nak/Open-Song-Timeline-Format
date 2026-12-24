@@ -1,4 +1,16 @@
 {
+  "振幅差のある近接ピークで音高推定が1オクターブ食い違うとき、前後の窓で判別できるか検証する。": {
+    "en": "Check whether neighboring windows help resolve octave disagreements for unequal peak amplitudes.",
+    "ja": "振幅差のある近接ピークで音高推定が1オクターブ食い違うとき、前後の窓で判別できるか検証する。",
+    "es": "Comprobar si las ventanas vecinas ayudan a resolver discrepancias de octava entre picos de distinta amplitud.",
+    "zh": "检查相邻窗口能否帮助判断不同振幅近邻峰值的八度分歧。"
+  },
+  "In the offline onset-noise-phase/1 study, varying amplitude and phase yielded 833 of 1152 synthetic windows within 25 cents versus 599 sequentially. Review flags covered 17 gains and two losses.": {
+    "en": "In the offline onset-noise-phase/1 study, varying amplitude and phase yielded 833 of 1152 synthetic windows within 25 cents versus 599 sequentially. Review flags covered 17 gains and two losses.",
+    "ja": "オフライン例 onset-noise-phase/1 で振幅比と位相差を変えた合成音1152窓を測定した。音高誤差が25セント以内の窓は逐次推定の599窓から833窓に増えた。確認フラグには改善17窓と悪化2窓が含まれる。",
+    "es": "En el ejemplo sin conexión onset-noise-phase/1 con amplitud y fase variables, 833 de 1152 ventanas sintéticas quedaron dentro de 25 cents frente a 599 con el método secuencial. Las alertas incluyeron 17 mejoras y dos pérdidas.",
+    "zh": "离线示例 onset-noise-phase/1 对1152个合成窗口改变振幅比与相位差，音高误差在25音分以内的从逐次估计的599窗增至833窗。复核标记包含17个改善和2个退步案例。"
+  },
   "近接する2成分の振幅比と初期位相を変え、同時推定による音高誤差を検証する。": {
     "en": "Vary level ratios and initial phases of close peak pairs to check joint pitch estimation.",
     "ja": "近接する2成分の振幅比と初期位相を変え、同時推定による音高誤差を検証する。",
