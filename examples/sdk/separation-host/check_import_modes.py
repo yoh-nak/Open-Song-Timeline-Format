@@ -4,6 +4,7 @@ import argparse
 import ctypes
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -12,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 from unittest.mock import Mock
+import wave
 
 from check_track_session import reject
 from check_wav_host import fixture, FRAMES, ORIGIN
@@ -54,6 +56,66 @@ def verify(folder, mode):
         finally:
             moved.rename(folder)
     reject(lambda: pair.read(0, 1))
+
+
+def reconstruction(folder, source):
+    cmd = [sys.executable, "-I", "-S", "import_modes.py", folder.name,
+           "--source", str(source.resolve()), "--limit", "0.00004"]
+    report = json.loads(subprocess.check_output(cmd, cwd=folder.parent))["reconstruction"]
+    raw = source.read_bytes()
+    require(report["input_sha256"] == hashlib.sha256(raw).hexdigest()
+            and report["frames"] == FRAMES, "Wrong reconstruction source")
+    with wave.open(str(source), "rb") as wav:
+        dry = struct.unpack(f"<{2*FRAMES}h", wav.readframes(FRAMES))
+    a, b = [struct.unpack_from(f"<{2*FRAMES}f", (folder/(role+".wav")).read_bytes(), 58)
+            for role in ("harmonic", "percussive")]
+    with StereoPair.open(folder) as pair:
+        for value in (-1, True, math.inf, math.nan):
+            reject(lambda: pair.measure_reconstruction(source, limit=value))
+        for block in (0, 65537):
+            reject(lambda: pair.measure_reconstruction(source, block=block))
+        # Same rate and frame count, different last byte.
+        other = folder.parent/"other.wav"
+        other.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+        reject(lambda: pair.measure_reconstruction(other))
+        # Cancel after the first PCM comparison block, then retry the same pair.
+        cancel = Mock(side_effect=[None]*(2+math.ceil(len(raw)/65536)) + [InterruptedError])
+        reject(lambda: pair.measure_reconstruction(source, block=4093, checkpoint=cancel),
+               InterruptedError)
+        retry = pair.measure_reconstruction(source, block=4093)
+        for ch, side in enumerate(("left", "right")):
+            errors = [abs(dry[i]/32768-(a[i]+b[i])) for i in range(ch, len(dry), 2)]
+            peak = max(errors)
+            offset = errors.index(peak)
+            rms = math.sqrt(math.fsum(x*x for x in errors)/FRAMES)
+            for row in (report[side], retry[side]):
+                require(row["peak"] == peak and math.isclose(row["rms"], rms, rel_tol=1e-13)
+                        and row["peak_input_frame"] == str(ORIGIN+offset)
+                        and row["peak_timeline_frame"] == str(START+offset), "Clock or error drift")
+            require(report[side]["over_limit"] == 0 and retry[side]["over_limit"] is None,
+                    "Unexpected threshold result")
+            print(pair.mode, side, "peak", peak, "RMS", rms)
+
+    # Simulate a delayed right stem with matching file metadata to isolate signal checks.
+    path, manifest = folder/"percussive.wav", folder/"pair.json"
+    original, saved = path.read_bytes(), manifest.read_bytes()
+    shifted = list(b)
+    shifted[1::2] = [b[-1], *b[1:-1:2]]
+    data = original[:58] + struct.pack(f"<{2*FRAMES}f", *shifted)
+    doc = json.loads(saved)
+    doc["outputs"][1]["sha256"] = hashlib.sha256(data).hexdigest()
+    try:
+        path.write_bytes(data)
+        manifest.write_text(json.dumps(doc))
+        result = subprocess.run(cmd, cwd=folder.parent, capture_output=True)
+        changed = json.loads(result.stdout)["reconstruction"]
+        count = sum(abs(dry[i]/32768-(a[i]+shifted[i])) > 0.00004 for i in range(1, len(dry), 2))
+        require(result.returncode == 1 and changed["left"] == report["left"]
+                and changed["right"]["over_limit"] == count > 0, "Missed one-frame shift")
+        print(folder.name, "shifted right frames over limit", count)
+    finally:
+        path.write_bytes(original)
+        manifest.write_bytes(saved)
 
 
 def failures(folder):
@@ -113,6 +175,7 @@ def check(lib, root):
     shutil.copyfile(import_modes.__file__, standalone/"import_modes.py")
     for mode in ("linked", "independent"):
         verify((root/mode).rename(standalone/mode), mode)
+        reconstruction(standalone/mode, src)
     failures(standalone/"independent")
     print("Isolated CLI, both pairs x 70140 aligned frames, rejection, cancellation and retry OK")
 

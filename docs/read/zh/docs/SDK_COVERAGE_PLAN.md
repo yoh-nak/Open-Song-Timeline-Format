@@ -77,6 +77,8 @@
 
 [separation-host/31](../../../../examples/sdk/separation-host/README.md#import-modes) · Windows x64 rc.4, Python 3.12.14. Python 标准库导入联动与独立 HPSS 两轨。含补零各70,140帧一致，已验证损坏与取消。
 
+[separation-host/32](../../../../examples/sdk/separation-host/README.md#verify-modes) · Windows x64 rc.4, Python 3.12.14. 独立主机核对原音。两种 HPSS 方式各70,037帧合成信号误差不超过0.00004。检测到仅右侧移动一帧。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。

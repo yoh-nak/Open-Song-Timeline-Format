@@ -16,7 +16,7 @@
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
 | Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) · [27 L/R](#interaction) · [28 A/B](#modes) |
-| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) · [30 WAV × 2](#export-modes) · [31 Import](#import-modes) |
+| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) · [30 WAV × 2](#export-modes) · [31 Import](#import-modes) · [32 Check](#verify-modes) |
 
 <a id="en"></a>
 ## English
@@ -1910,6 +1910,76 @@ omite, se confía en el manifiesto. Solo para uso sin conexión.
 | ValueError | Invalid pair, clock, window or closed reader / 不整合・時刻・区間・終了後の読取 / Par, posición o intervalo inválidos o lector cerrado / 数据、时钟、区间无效或已关闭 |
 | OSError | I/O failure / 入出力失敗 / Fallo de archivo / 文件读写失败 |
 | checkpoint() | Raise to cancel before returning either track / 例外で両方中止 / Excepción para cancelar ambas pistas / 抛出异常取消两轨 |
+
+<a id="verify-modes"></a>
+## separation-host/32 · Original WAV check / 原音との照合 / Verificación del original / 原音核对
+
+[import_modes.py](import_modes.py) · [check_import_modes.py](check_import_modes.py) · [StereoPair](#import-modes)
+
+`StereoPair.measure_reconstruction(source, *, block=65536, limit=None, checkpoint=...) -> dict`
+
+```sh
+python -I -S import_modes.py new-pair --source input.wav --limit 0.00004
+python check_import_modes.py LIBRARY
+```
+
+```python
+from import_modes import StereoPair
+
+with StereoPair.open("new-pair") as pair:
+    result = pair.measure_reconstruction("input.wav", block=4093)
+    for side in ("left", "right"):
+        ch = result[side]
+        print(side, ch["peak"], ch["rms"], ch["peak_input_frame"], ch["peak_timeline_frame"])
+```
+
+```text
+error[i] = abs(PCM16[i] / 32768 − (harmonic[i] + percussive[i]))
+peak_input_frame    = input_start    + first argmax(error)
+peak_timeline_frame = timeline_start + first argmax(error)
+over_limit = count(error > limit)
+```
+
+Windows x64 · Python 3.12.14 · rc.4 exports · synthetic stereo PCM16 · 48 kHz · 70,037 frames
+
+| Mode | Channel | Peak | RMS | > 0.00004 | > 0.00004 after P right +1 frame |
+|---|---|---:|---:|---:|---:|
+| linked | L | 3.08658e−5 | 1.26121e−5 | 0 | 0 |
+| linked | R | 1.77529e−5 | 2.52282e−7 | 0 | 3,560 |
+| independent | L | 3.11279e−5 | 1.28277e−5 | 0 | 0 |
+| independent | R | 0 | 0 | 0 | 36 |
+
+**日本語**　元のステレオPCM16 WAVを一時コピーし、ファイル全体のSHA-256を照合します。
+一致した原音と2成分の合計を左右別に比較し、最大絶対誤差の最初の位置を原音と配置先の
+両方で返します。最終列は右の打楽器成分だけを1フレーム循環移動した試験です。
+0.00004 はこの素材の試験値です。成分間の漏れや配置先の正しさは判定できません。
+配置情報の変更検出には [expected_sha256](#import-modes) を使います。
+
+**English**　The reader snapshots the original stereo PCM16 WAV and checks its
+whole-file SHA-256 before comparing the sum of both roles per channel. The first
+peak is reported on both clocks. The last column rotates only the right percussion
+by one frame. The limit is specific to this fixture. Reconstruction cannot establish
+isolation or validate placement. Pin [expected_sha256](#import-modes) to detect
+changes to the placement metadata.
+
+**Español**　Se copia el WAV PCM16 estéreo original a un archivo temporal y se verifica
+su SHA-256 completo antes de comparar la suma de las pistas por canal. Se indica
+el primer máximo en ambos relojes. La última columna desplaza circularmente un
+fotograma solo la percusión derecha. El límite es propio de la prueba. La medición
+no acredita aislamiento ni posición. Use [expected_sha256](#import-modes) para
+detectar cambios en la posición guardada.
+
+**简体中文**　将原始立体声 PCM16 WAV 复制到临时文件并核对整个文件的 SHA-256，再逐声道比较
+两个分量之和与原音。首次最大误差同时标注原音和时间线帧。末列只将右侧打击分量循环移动一帧。
+阈值仅适用于本测试。重建误差不能证明分离度或放置位置正确。使用 [expected_sha256](#import-modes)
+检测位置元数据的变化。
+
+| Contract · 条件 · Condiciones · 条件 | Behavior · 動作 · Comportamiento · 行为 |
+|---|---|
+| block, limit | 1…65536 frames, finite limit ≥ 0. None → over_limit = null |
+| CLI --limit | Requires --source. JSON + exit 1 if exceeded / 超過時は終了値1 / código 1 al superar el límite / 超限时退出码为 1 |
+| ValueError | Source mismatch, range or closed pair / 原音不一致・範囲・終了後の測定 / Original distinto, rango o par cerrado / 原音不匹配、范围错误或已关闭 |
+| checkpoint() | Raise to cancel without a partial report / 例外で中止・途中結果なし / Excepción para cancelar sin informe parcial / 抛出异常取消，不返回部分结果 |
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
