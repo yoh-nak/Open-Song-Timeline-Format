@@ -234,6 +234,12 @@ node pitch_render.cjs render controlled/source.wav controlled/analysis.json cont
 python verify_pitch_node.py controlled vocal
 ```
 
+開発中のNode 24用サンプルです。元WAVと pitch-history/1 の履歴、別途保存した履歴の照合値を渡します。版番号は0始まりで、省略すると現在版です。選んだ版だけを再レンダーして記録と照合します。履歴は変更しません。
+
+```sh
+node pitch_render.cjs history source.wav history.json HISTORY_SHA256 preview.wav 0
+```
+
 <a id="pitch-cpp"></a>
 
 **2026.12.20-rc.7 · C++17によるオフラインのピッチ編集**
