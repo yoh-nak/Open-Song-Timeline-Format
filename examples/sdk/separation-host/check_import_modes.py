@@ -58,6 +58,44 @@ def verify(folder, mode):
     reject(lambda: pair.read(0, 1))
 
 
+def selections(pair, source, dry, a, b):
+    # Absolute positions above 2**54 must not be rounded via floating-point seconds.
+    ranges = ((-13, 14), (FRAMES-1, 91), (65530, 17), (4091, 9), (0, FRAMES),
+              (231, 1), (-13, FRAMES+103))
+    with pair.open_reference(source) as ref:
+        moved = source.rename(source.with_suffix(".away"))
+        try:
+            for offset, length in ranges:
+                lo, hi = max(0, offset), min(FRAMES, offset+length)
+                r = ref.measure(START+offset, length, block=4093, limit=0.00001)
+                require((r["timeline_start"], r["input_start"], r["frames"]) ==
+                        (str(START+lo), str(ORIGIN+lo), hi-lo), "Selection clock")
+                for ch, side in enumerate(("left", "right")):
+                    errors = [abs(dry[i]/32768-(a[i]+b[i])) for i in range(2*lo+ch, 2*hi, 2)]
+                    peak = max(errors)
+                    first = lo+errors.index(peak)
+                    rms = math.sqrt(math.fsum(x*x for x in errors)/(hi-lo))
+                    row = r[side]
+                    require(row["peak"] == peak and math.isclose(row["rms"], rms, rel_tol=1e-13)
+                            and row["peak_input_frame"] == str(ORIGIN+first)
+                            and row["peak_timeline_frame"] == str(START+first)
+                            and row["over_limit"] == sum(x > 0.00001 for x in errors),
+                            "Selection error or peak drift")
+            for args in ((START, None), (None, 4), (START-8, 8), (START+FRAMES, 1),
+                         (START, 0), (START, True), (-1, 1), (2**64-1, 1)):
+                reject(lambda: ref.measure(*args))
+            cancel = Mock(side_effect=[None, InterruptedError])
+            reject(lambda: ref.measure(START+4091, 9, block=3, checkpoint=cancel), InterruptedError)
+            require(ref.measure(START-13, FRAMES+103, block=4093, limit=0.00001) == r,
+                    "Retry did not reset source position")
+        finally:
+            moved.rename(source)
+    reject(lambda: ref.measure(START, 1))
+    require(pair.measure_reconstruction(source, start=START-13, frames=FRAMES+103,
+                                        block=4093, limit=0.00001) == r, "One-shot drift")
+    print(pair.mode, len(ranges), "selections, snapshot reuse and retry OK")
+
+
 def reconstruction(folder, source):
     cmd = [sys.executable, "-I", "-S", "import_modes.py", folder.name,
            "--source", str(source.resolve()), "--limit", "0.00004"]
@@ -83,6 +121,7 @@ def reconstruction(folder, source):
         reject(lambda: pair.measure_reconstruction(source, block=4093, checkpoint=cancel),
                InterruptedError)
         retry = pair.measure_reconstruction(source, block=4093)
+        selections(pair, source, dry, a, b)
         for ch, side in enumerate(("left", "right")):
             errors = [abs(dry[i]/32768-(a[i]+b[i])) for i in range(ch, len(dry), 2)]
             peak = max(errors)
@@ -112,6 +151,15 @@ def reconstruction(folder, source):
         count = sum(abs(dry[i]/32768-(a[i]+shifted[i])) > 0.00004 for i in range(1, len(dry), 2))
         require(result.returncode == 1 and changed["left"] == report["left"]
                 and changed["right"]["over_limit"] == count > 0, "Missed one-frame shift")
+        for fail in (False, True):
+            offset = next(i for i in range(FRAMES) if
+                          (abs(dry[2*i+1]/32768-(a[2*i+1]+shifted[2*i+1])) > 0.00004) == fail)
+            single = subprocess.run(cmd+["--start", str(START+offset), "--frames", "1"],
+                                    cwd=folder.parent, capture_output=True)
+            measured = json.loads(single.stdout)["reconstruction"]
+            require(single.returncode == int(fail) and measured["right"]["over_limit"] == int(fail)
+                    and measured["frames"] == 1 and measured["input_start"] == str(ORIGIN+offset),
+                    "CLI counted frames outside the selection")
         print(folder.name, "shifted right frames over limit", count)
     finally:
         path.write_bytes(original)
