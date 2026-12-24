@@ -1140,3 +1140,31 @@ Windows x64 · Python 3.12.14 · Node 24.19.0 · LLVM-MinGW Clang 23.1.6 · MSVC
 | m2 | −200 | 0011 | `9d1b6aabe07eca680ae305a51106dc38ce8d42f43717171cfe9cc5ffebc5fbef` |
 | f1 | +200 | 0011 | `894421e5f4383cb6faa48ae948971e2a3e026f79186aa46762d892a663b01429` |
 | f1 | −200 | 0001 | `2dece18a5a720c379e0df2b7396813f5d26509fca89c8b368474149054960288` |
+
+#### Adjacent voiced spans · Experimental
+
+[Native adjacent regression](test_pitch_native_adjacent.py) · [Source windows and edits](test_pitch_motion.py)
+
+- JA　休止を挟まない有声区間の前半と後半を逆方向に2半音ずつ移調します。共有境界の左側は末尾から、右側は先頭から、それぞれ区間の内側に向かってフェードを判定します。外側の端は処理しません。数値の比較だけで聴感の改善は判断できません。
+- EN　Shift two touching voiced spans by two semitones in opposite directions. Evaluate inward from the left span’s end and the right span’s start. Keep the outer edges intact. These measurements do not establish audible improvement.
+- ES　Transponga dos tramos sonoros contiguos dos semitonos en sentidos opuestos. Evalúe hacia dentro desde el final del primero y el inicio del segundo. Los extremos exteriores se conservan. Las medidas no demuestran una mejora audible.
+- ZH　两个相邻有声区间分别向相反方向移调两个半音。从左段末尾和右段开头向各自区间内部判断是否采用渐变。外端保持不变。测量结果无法证明听感改善。
+
+```sh
+python -B tools/test_pitch_native_adjacent.py artifacts/pitch-listen-v1 --workers PITCH_CLANG EDGE_CLANG --workers PITCH_MSVC EDGE_MSVC
+```
+
+Use the trusted absolute paths described above. The same four sustained vowels and frame positions as the motion regression are used. Each span is 11040 frames. The test reopens the original handoff through Node and each native pitch worker before passing two 1104-sample windows to the C edge worker. The windows must stay inside their own spans. Reversing the input order and duplicating either window check whether the other side affects the result.
+
+The test compares the C decisions and returned PCM with the Python calculation. It checks every frame outside the two possible 44-frame fades, including the original samples between the transitions. The first differing sample is located again on each side after quantization. The reported absolute delta is measured there in PCM16 counts. It does not measure the jump directly across the shared cut.
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · LLVM-MinGW Clang 23.1.6 · MSVC 19.44.35230 · 44100 Hz mono PCM16. Both native builds agreed on all eight candidate WAVs. Eight of 16 sides passed the existing fade criteria. All 32 paired pitch windows were untouched. The guard tests rejected a gap, an unreliable span, 48 kHz, a changed cut and insufficient context.
+
+Each cell lists left / right absolute deltas before → after. The shifts are in cents. A side with equal values retained the original shifted PCM. These in-memory candidates leave saved previews and the SDK renderer unchanged.
+
+| Take | Cut frame | −200 then +200 | +200 then −200 |
+|---|---:|---|---|
+| f1 | 448776 | 39 / 3 → 2 / 1 | 86 / 3 → 1 / 3 |
+| f2 | 163944 | 1 / 2 → 1 / 1 | 1 / 1 → 1 / 1 |
+| m1 | 202584 | 1 / 2 → 1 / 1 | 1 / 1 → 1 / 1 |
+| m2 | 63480 | 2 / 1 → 1 / 1 | 2 / 2 → 1 / 1 |
