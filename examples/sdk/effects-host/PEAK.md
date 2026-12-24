@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+再生中は [peak_apply_settings](#live-recall) で互換性のあるPKL1を適用できます。レート、本体の上限、リリース、先読み、バイパス機能の有無が一致する場合に限り、履歴を保ってトリム、バイパス、最終出力上限を変更します。最終上限の補間には変更前後とも上限が有効である必要があります。
+
 リミッター設定を[PKL1形式](#settings)で保存できます。補間中は目標値を記録します。停止中に同じサンプルレートで別のインスタンスを作り、成功後に切り替えてください。先読み音声・補間位置・メーター履歴は復元しません。
 
 表示スレッドに値を渡す場合は、任意のC11ライブラリ [OSTF::peak_display](#display) をリンクします。音声側は出力のある処理ごとに1回送信し、表示側は更新時に1回だけ読み取ります。未読のピークと最小ゲインは次の読み取りまで保持します。シーク後は新しい区間を開始します。
@@ -29,6 +31,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+Use [peak_apply_settings](#live-recall) between blocks to recall trim, bypass and final cap with history intact. Rate, prepared ceiling, release, lookahead and bypass capability must match. Cap ramps require the cap to be enabled before and after recall.
 
 Save limiter settings as [PKL1](#settings). Ramps store their targets. While stopped, create a separate instance at the saved sample rate and switch only on success. Delayed audio, ramp position and meter history are excluded.
 
@@ -55,6 +59,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Use [peak_apply_settings](#live-recall) entre bloques para recuperar ganancia de entrada, bypass y límite final sin perder el historial. Deben coincidir frecuencia, umbral inicial, relajación, anticipación y capacidad de bypass. Para interpolar el límite debe estar activo antes y después.
+
 Guarde los ajustes en [PKL1](#settings). Las rampas guardan sus objetivos. Con el audio detenido, cree otra instancia a la misma frecuencia y cambie solo si tiene éxito. Se excluyen el audio pendiente, la posición de las rampas y el historial del medidor.
 
 Enlace [OSTF::peak_display](#display), opcional en C11, para un hilo de visualización separado. Publique una vez por salida no vacía y lea una vez por actualización. Los picos y la ganancia mínima se conservan hasta la lectura. Inicie otro segmento tras cambiar la posición.
@@ -79,6 +85,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+播放时可在块间使用 [peak_apply_settings](#live-recall) 恢复输入增益、旁通和最终上限，保留处理历史。采样率、初始上限、释放时间、前瞻和旁通能力必须一致。上限插值要求切换前后均已启用上限。
 
 用 [PKL1](#settings) 保存限制器设置。插值期间保存目标值。停止处理后，以相同采样率创建新实例，成功后再切换。不恢复延迟音频、插值位置或仪表历史。
 
@@ -563,4 +571,52 @@ checked byte identity and verified the first delayed output. No DAW test.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-save > save.csv
 python check_dense.py --peak-tail save.csv
+```
+
+<a id="live-recall"></a>
+### Live PKL1 recall · [Header](peak_insert.h) · [C99 consumer](embed/peak.c)
+
+```c
+int32_t peak_apply_settings(peak_insert *s, const uint8_t *data, size_t bytes,
+                            uint32_t cap_frames);
+```
+
+For A/B comparison prepare two [PKL1 records](#settings) off audio. On the
+processing owner, call `peak_apply_settings(s, preset, PEAK_SETTINGS_BYTES, 128)`
+once at the switch boundary before the next block. Keep the bytes immutable
+during the call. Check the return value before updating the displayed selection.
+No allocation, reset, device operation or change to latency is required.
+
+| Control | Transition after successful recall |
+|---|---|
+| Input trim | Changed target reached in 64 input frames |
+| Bypass | Continue or reverse the 64-output-frame fade from its current mix |
+| Final cap, zero duration | Set or disable before the next output frame |
+| Final cap, positive duration | Restart interpolation from the current cap over cap_frames output frames |
+
+A downward ramp can exceed the target during transition. Use zero duration
+for an immediate bound. Enabling or disabling the cap requires zero duration.
+Repeated positive-duration recalls restart interpolation. Submit once per change.
+
+PORTABLE_DSP_C_OK preserves the dry delay, release history, last meter reading
+and transport position. PORTABLE_DSP_C_INVALID_ARGUMENT leaves all settings
+and history intact. It covers null arguments, malformed records, invalid
+ramp requests and mismatches in sample rate, prepared ceiling, release frames,
+lookahead or bypass capability. Host block capacities may differ. For a change
+of preparation, use stopped creation at the recorded rate.
+
+At 44.1 and 48 kHz the C test compared output and drain byte for byte against
+individual setters, including rejected changes during ramps and release.
+The [host](ping_wasapi.cpp) also checked seek replay and varying block sizes.
+In a [muted WASAPI run](peak-recall.csv) on Windows x64 at 48 kHz, two
+records alternated every 256 frames, starting at zero. All 5625 recalls and
+the intervening cap events ran with 48 frames of lookahead. All 1440000
+stereo frames matched the independent reference through drain and padding.
+Across 3000 packets in 30 s, maximum DSP time was 222.0 µs and minimum
+queue margin was 19737.7 µs. No overruns, empty queues or late releases
+observed. No DAW test or deadline guarantee.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-recall > recall.csv
+python check_dense.py --peak-tail recall.csv
 ```
