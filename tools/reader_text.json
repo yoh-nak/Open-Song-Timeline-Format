@@ -1,4 +1,16 @@
 {
+  "両方の探索上限で同じオクターブ誤りになる例の別周期候補を調べ、正しい推定を失う件数も測る。": {
+    "en": "Check alternative periods when both search ceilings agree on the wrong octave, measuring losses on correct estimates.",
+    "ja": "両方の探索上限で同じオクターブ誤りになる例の別周期候補を調べ、正しい推定を失う件数も測る。",
+    "es": "Examinar periodos alternativos cuando ambos límites coinciden en la octava errónea y medir los aciertos perdidos.",
+    "zh": "检查两个搜索上限均得到相同错误八度时的备选周期，并统计损失的正确估计。"
+  },
+  "The offline onset-band-validation/1 example tested 1087 centers in separate passages. The fixed vote preserved 96 high matches. None of 135 conflicts had a correct replacement. Both searches missed the same octave on violin 2659.": {
+    "en": "The offline onset-band-validation/1 example tested 1087 centers in separate passages. The fixed vote preserved 96 high matches. None of 135 conflicts had a correct replacement. Both searches missed the same octave on violin 2659.",
+    "ja": "オフライン例 onset-band-validation/1 は別区間1087件で高音の一致96件を維持。オクターブ違い135件に切り替えで回復できる例はなく、バイオリン2659では両探索が同じ1オクターブ上の値を返した。",
+    "es": "El ejemplo sin conexión onset-band-validation/1 conservó 96 aciertos agudos en 1087 centros de otros pasajes. Ninguno de los 135 conflictos permitía recuperar un acierto. Ambas búsquedas erraron una octava en el violín 2659.",
+    "zh": "离线示例 onset-band-validation/1 在其他片段的1087个中心保留96个高音命中。135例冲突均无法通过切换恢复命中。小提琴2659中两个搜索结果均高了一个八度。"
+  },
   "前後7窓ずつの倍音判定を固定し、別区間で高音の一致とオクターブ誤りを検証する。": {
     "en": "Freeze the outer-window harmonic rule and test it on separate passages including the unresolved upper register.",
     "ja": "前後7窓ずつの倍音判定を固定し、別区間で高音の一致とオクターブ誤りを検証する。",

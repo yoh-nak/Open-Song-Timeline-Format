@@ -1,6 +1,6 @@
 # Harmonic bands / 倍音帯域の推移 / Bandas armónicas / 谐波频带
 
-[Audio analysis](README.md) · [Octave conflicts](ceiling-context.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Fixed vote / 固定判定 / Voto fijo / 固定判定](band-validation.md) · [Octave conflicts](ceiling-context.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 Flute 2203 · source frame   lower / upper Hz   odd/even > −20 dB (+)

@@ -338,6 +338,19 @@ def _restore_beams(part, score):
     return json.loads(stage_notation_beams(source, cuts).copy_bytes())
 
 
+def _complete_stems(part, replay):
+    """Use the replay's default only where the source leaves direction open."""
+    count = 0
+    for note, expected in zip(part.findall("measure/note"), replay.findall("measure/note")):
+        stem = expected.find("stem")
+        if stem is None or note.find("pitch") is None or note.find("stem") is not None:
+            continue
+        # The final tree comparison still checks every supplied element and attribute.
+        note.insert(list(expected).index(stem), deepcopy(stem))
+        count += 1
+    return count
+
+
 def _import_part(root, data, normalized=False, added=None):
     if normalized:
         part, name = root.find("part"), root.findtext("part-list/score-part/part-name")
@@ -377,6 +390,9 @@ def _import_part(root, data, normalized=False, added=None):
     reopened, _ = _export_part(result)
     replay = ET.fromstring(reopened)
     splits = _expand_ties(part, replay.find("part"))
+    stems = 0
+    if not piano and len(score["tracks"]) == 2:
+        stems = _complete_stems(part, replay.find("part"))
     if part.find(".//beam") is not None:
         def beam_rows(tree):
             return [[_signature(beam) for beam in note.findall("beam")] for note in tree.findall(".//note")]
@@ -388,6 +404,7 @@ def _import_part(root, data, normalized=False, added=None):
                     "measures": len(part), "voices": len(score["tracks"]), "staves": 2 if piano else 1,
                     "sourceSha256": sha256(data).hexdigest(), "outputSha256": sha256(result).hexdigest(),
                     "regenerated": ["IDs", "480 PPQ", "SDK clip layout"], "projectionChecked": True,
+                    **({"addedStemCount": stems} if stems else {}),
                     "splitNoteCount": splits}
 
 
@@ -445,6 +462,9 @@ def _import_musicxml(data):
     _require([_signature(doc) for doc in documents] == [_signature(doc) for doc in reopened],
              "The combined score cannot reproduce all normalized MusicXML parts.")
     report = results[0][1].copy()
+    stems = sum(info.get("addedStemCount", 0) for _, info in results)
+    if stems:
+        report["addedStemCount"] = stems
     if added:
         report["addedPickupRests"] = added
     report.update(parts=len(results), outputSha256=sha256(output).hexdigest(),

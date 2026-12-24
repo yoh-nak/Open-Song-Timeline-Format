@@ -73,6 +73,8 @@
 
 [separation-host/29](../../../../examples/sdk/separation-host/README.md#prepare-modes) · Windows x64 rc.4, Python 3.12.14. 单个立体声 WAV 生成联动和独立 HPSS 结果。每轮70,037帧，已验证取消、重试和移动后重新打开。
 
+[separation-host/30](../../../../examples/sdk/separation-host/README.md#export-modes) · Windows x64 rc.4, Python 3.12.14. 联动或独立 HPSS 导出两个立体声浮点 WAV。各70,037帧与预览一致。起点在 JSON 中。已验证失败回滚。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。
@@ -1156,6 +1158,8 @@ audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和�
 离线示例 onset-pitch-ceiling/1 对长笛及大提琴519个窗口比较4种上限。1400 Hz相比700 Hz新增66个命中，丢失1个；谐波校验又丢失1个高音命中。默认值不变。
 
 离线示例 onset-ceiling-context/1 在643个窗口中发现104例八度冲突。前后窗口无法决定时保留低音可恢复2个命中，但丢失29个高音命中。无自动应用。
+
+离线示例 onset-band-validation/1 在其他片段的1087个中心保留96个高音命中。135例冲突均无法通过切换恢复命中。小提琴2659中两个搜索结果均高了一个八度。
 
 离线示例 onset-octave-bands/1 在104例冲突上测量2184列频谱。21窗表决丢失5个高音命中，事后尝试首尾窗口在相同片段恢复1个命中且未丢失命中。
 

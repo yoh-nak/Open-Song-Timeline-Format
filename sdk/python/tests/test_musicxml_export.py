@@ -634,6 +634,72 @@ class MusicXmlExport(unittest.TestCase):
                 opening.remove(item)
         return full, ET.tostring(root)
 
+    def test_tied_pickup_without_stems(self):
+        from fractions import Fraction
+        from ostf_sdk._musicxml_checked import checked_export
+        from ostf_sdk._musicxml_import import _import_musicxml
+        for n, d in [(3, 4), (4, 4), (5, 8), (6, 8), (7, 8), (9, 8), (12, 8)]:
+            for ticks in range(240, n * 1920 // d, 240):
+                for missing in (1, 2):
+                    with self.subTest(meter=(n, d), ticks=ticks, missing=missing):
+                        voices = [[Note("a", ticks - 240, ticks + 480, 60)],
+                                  [Note("b", ticks, ticks + 240, 48)]]
+                        if missing == 1:
+                            voices.reverse()
+                        source = melody(2, voices[0], lower_voice=voices[1],
+                                        meters=[(0, n, d)], pickup_ticks=ticks)
+                        full = checked_export(source)[0]
+                        root = ET.fromstring(full)
+                        opening = root.find("part")[0]
+                        for item in list(opening):
+                            if item.tag == "backup" or item.findtext("voice") == str(missing):
+                                opening.remove(item)
+                        for note in root.findall(".//note[stem]"):
+                            note.remove(note.find("stem"))
+                        compact = ET.tostring(root)
+                        score, report = _import_musicxml(compact)
+                        self.assertEqual(report["addedStemCount"], 3)
+                        self.assertEqual(report["addedPickupRests"], [
+                            {"partNumber": 1, "voice": missing, "durationTicks": ticks}])
+                        xml = checked_export(score)[0]
+                        self.assertEqual(xml, full)
+                        if self.schema is not None:
+                            from lxml import etree
+                            for data in (compact, xml):
+                                self.schema.assertValid(etree.fromstring(data))
+                        if self.reader is not None:
+                            self.assertTrue(self.reader.loadData(xml.decode()))
+                            mei = ET.fromstring(self.reader.getMEI())
+                            rows = []
+                            for note in mei.findall(".//{*}note"):
+                                key = note.attrib["{http://www.w3.org/XML/1998/namespace}id"]
+                                times = self.reader.getTimesForElement(key)
+                                rows.append((note.get("oct"), Fraction(*times["qfracOn"][0]) * 480,
+                                             Fraction(*times["qfracDuration"][0]) * 480,
+                                             Fraction(*times["qfracTiedDuration"][0])))
+                            self.assertCountEqual(rows, [("4", ticks - 240, 240, 1),
+                                                         ("4", ticks, 480, -1), ("3", ticks, 240, 0)])
+
+    def test_explicit_stems_and_tie_endpoints(self):
+        from ostf_sdk._musicxml_parts import _join_scores
+        from ostf_sdk._musicxml_import import _import_musicxml
+        source = melody(2, [Note("a", 480, 1200, 60)], lower_voice=[Note("b", 720, 960, 48)],
+                        pickup_ticks=720)
+        root = ET.fromstring(self.export_ensemble(_join_scores([source, source])))
+        for part in root.findall("part"):
+            note = part.find(".//note[stem]")
+            note.remove(note.find("stem"))
+        score, report = _import_musicxml(ET.tostring(root))
+        self.assertEqual(report["addedStemCount"], 2)
+        self.assertEqual(self.export_ensemble(score), self.export_ensemble(_join_scores([source, source])))
+        stem = root.find(".//stem")
+        old = stem.text
+        stem.text = "down" if old == "up" else "up"
+        self.import_cli(ET.tostring(root), "SDK.UNSUPPORTED_FORMAT")
+        stem.text = old
+        root.find(".//tied").set("type", "stop")
+        self.import_cli(ET.tostring(root), "SDK.UNSUPPORTED_FORMAT")
+
     def test_mixed_pickup_positions(self):
         from fractions import Fraction
         from ostf_sdk._musicxml_checked import checked_export

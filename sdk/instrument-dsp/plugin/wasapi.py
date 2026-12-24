@@ -23,6 +23,10 @@ def analyze(rows):
     periodic = "engine_frames" in rows[0]
     pedals = "pedal_phase" in rows[0]
     tracks = "track_events" in rows[0]
+    mix_fields = ("mix_sources", "mix_frame", "mix_wait_us", "mix_cpu_us")
+    mixing = any(key in rows[0] for key in mix_fields)
+    if mixing and not tracks:
+        raise ValueError("mix requires shared track input")
     reroute = "route_shift" in rows[0]
     automated = "param_events" in rows[0]
     timing = ("wait_us", "pass_cpu_us", "restart_us", "transfer_us")
@@ -47,7 +51,7 @@ def analyze(rows):
         raise ValueError("automation restart requires route shifts")
     if reroute and (tracks or pedals or not sliced or rows[0]["slice_limit"] != "128"):
         raise ValueError("invalid stopped routing configuration")
-    if tracks and (pedals or not sliced or rows[0]["slice_limit"] != "128"):
+    if tracks and (pedals or not sliced or (not mixing and rows[0]["slice_limit"] != "128")):
         raise ValueError("invalid shared track configuration")
     if pedals and (not sliced or rows[0]["slice_limit"] != "128"):
         raise ValueError("pedal replay requires 128-frame slices")
@@ -66,6 +70,7 @@ def analyze(rows):
     extended = bool(extra.intersection(rows[0]))
     margins = []
     cycles = []
+    mix_frame = 0
     capacity = int(rows[0]["frames"]) + int(rows[0]["padding"])
     for i, row in enumerate(rows):
         stage, block = divmod(i, count)
@@ -123,6 +128,15 @@ def analyze(rows):
         if (sliced or periodic) and row.get(field) != rows[0][field]:
             raise ValueError(f"changed frame setting in block {i}")
         frames, pad = int(row["frames"]), int(row["padding"])
+        if mixing:
+            if (row.get("mix_sources") != "3" or row.get("mix_frame") != str(mix_frame)
+                    or any(row.get(key) in (None, "") for key in mix_fields)):
+                raise ValueError(f"invalid mix clock or inputs in block {i}")
+            wait, cpu = float(row["mix_wait_us"]), float(row["mix_cpu_us"])
+            if (not all(math.isfinite(x) and x >= 0 for x in (wait, cpu))
+                    or (cpu and i != count-1)):
+                raise ValueError(f"invalid mix timing in block {i}")
+            mix_frame += frames
         interval, process, submit, peak = (float(row[k]) for k in
                                          ("interval_us", "process_us", "submit_us", "peak"))
         if (divmod(i, count) != (int(row["pass"]), int(row["block"]))
@@ -189,6 +203,11 @@ def analyze(rows):
         print("CC66 cycles", count // 32, "stereo frames", sum(int(x["frames"]) for x in rows))
     if sliced:
         calls = sum((int(x["frames"]) + limit - 1) // limit for x in rows)
+        if mixing:
+            calls *= 3
+            print("3 synchronized sources, peak", max(float(row["peak"]) for row in rows))
+            print("thread_cpu_us", rows[-1]["mix_cpu_us"], "wait_us median/p99/max",
+                  summarize(rows, "mix_wait_us"))
         print("CLAP slice limit", limit, "calls", calls, "timings per WASAPI packet")
     if periodic:
         print("shared engine frames", limit)

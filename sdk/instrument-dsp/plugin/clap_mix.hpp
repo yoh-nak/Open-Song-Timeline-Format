@@ -1,0 +1,95 @@
+// Synchronous host mix. Each bus owns its buffers and input queue.
+// Allocate before WASAPI starts. The three sources share one sample clock.
+#pragma once
+struct MixBus {
+    const clap_plugin_t *api=nullptr;
+    bool active=false,running=false;
+    Queue events;
+    std::vector<float> samples;
+    float *planes[2]{};
+    clap_audio_buffer_t output{planes,nullptr,2,0,0};
+
+    MixBus()=default;
+    MixBus(const MixBus &)=delete;
+    MixBus &operator=(const MixBus &)=delete;
+    ~MixBus() {
+        if (running) api->stop_processing(api);
+        if (active) api->deactivate(api);
+        if (api) api->destroy(api);
+    }
+
+    bool prepare(const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id,
+                 unsigned capacity,unsigned limit,bool setup) {
+        events.items.reserve(48);
+        samples.resize(2*capacity);
+        planes[0]=samples.data();
+        planes[1]=samples.data()+capacity;
+        api=factory->create_plugin(factory,host,id);
+        if (!api || !api->init(api) || (setup && !load_route(api,"setup.bin"))) return false;
+        active=api->activate(api,48000,1,limit);
+        if (!active) return false;
+        running=api->start_processing(api);
+        if (running) api->reset(api);
+        return running;
+    }
+
+    clap_process_t packet(unsigned n,int64_t time) {
+        clap_process_t block{};
+        block.frames_count=n;
+        block.steady_time=time;
+        block.in_events=&events.api;
+        output.constant_mask=0;
+        block.audio_outputs=&output;
+        block.audio_outputs_count=1;
+        return block;
+    }
+};
+
+static bool mix_packet(MixBus (&buses)[2],const clap_process_t &main,Queue &part,unsigned limit) {
+    for (auto &bus:buses) {
+        auto call=bus.packet(main.frames_count,main.steady_time);
+        if (process_slices(bus.api,call,bus.events,part,limit,nullptr)!=CLAP_PROCESS_CONTINUE)
+            return false;
+    }
+    for (unsigned c=0;c<2;++c) {
+        float *dst=main.audio_outputs[0].data32[c];
+        for (unsigned j=0;j<main.frames_count;++j)
+            dst[j]=dst[j]*0.25f+buses[0].planes[c][j]*0.125f+buses[1].planes[c][j]*0.0625f;
+    }
+    return true;
+}
+
+// Separate, unsliced source passes with independent MIDI references for
+// track merging and pedal holds. Preserve summation order for exact comparison.
+template<class Rows>
+static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id,
+                       const Rows &rows,const std::vector<float> &captured,size_t written) {
+    std::vector<float> expected(written);
+    for (unsigned source=0;source<3;++source) {
+        MixBus bus;
+        if (!bus.prepare(factory,host,id,8192,8192,source==2)) return false;
+        size_t pos=0;
+        bool signal=false;
+        for (unsigned i=0;i<rows.size();++i) {
+            const unsigned n=rows[i].frames;
+            if (source==0) track_reference(bus.events,n,i);
+            else if (source==1) pedal_events(bus.events,n,i,true);
+            else route_events(bus.events,n,i%32,0);
+            auto call=bus.packet(n,int64_t(pos/2));
+            if (bus.api->process(bus.api,&call)!=CLAP_PROCESS_CONTINUE) return false;
+            if (pos+2*n>written) return false;
+            for (unsigned j=0;j<n;++j) for (unsigned c=0;c<2;++c) {
+                const float sample=bus.planes[c][j];
+                signal=signal || sample!=0;
+                expected[pos++]+=sample/float(4u<<source);
+            }
+        }
+        if (!signal || pos!=written) return false;
+    }
+    for (size_t i=0;i<written;++i) if (captured[i]!=expected[i]) {
+        std::cerr<<"mix mismatch frame "<<i/2<<" channel "<<i%2<<"\n";
+        return false;
+    }
+    std::cout<<written/2<<" mixed stereo frames matched three separate renders\n";
+    return true;
+}

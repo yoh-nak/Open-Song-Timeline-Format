@@ -362,19 +362,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Develop Python CLI, Windows x64. MusicXML 4.0 XSD and Verovio 5.6.0, 118 grouped tuplets and 46 silent pickups, 92 two-part pickups with an omitted voice. MXL replay. No DAW or audio test."
+      "Develop Python CLI, Windows x64. XSD 4.0 + Verovio 5.6.0, 118 tuplet cases, 46 silent pickups, 92 omitted voices, 92 tied pickups without stems on one staff. MXL replay. No DAW/audio."
     ],
     "ja": [
       "MusicXML相互変換",
-      "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通り・片声部が省略された2パートの弱起92通りを確認。MXL往復済み。DAW・音声未検証。"
+      "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通り・片声部が省略された2パートの弱起92通り・符尾を省略した同一五線のタイ付き弱起92通りを確認。MXL往復済み。DAW・音声未検証。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python en desarrollo, Windows x64. XSD MusicXML 4.0 y Verovio 5.6.0, 118 grupos y 46 anacrusas en silencio y 92 de dos partes con una voz omitida. MXL verificado. Sin DAW ni audio."
+      "CLI Python en desarrollo, Windows x64. XSD 4.0 y Verovio 5.6.0, 118 grupos, anacrusas (46 en silencio, 92 sin una voz, 92 con ligadura sin plicas en un pentagrama). MXL. Sin DAW ni audio."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起和 92 种省略声部的双分谱弱起。已验证 MXL 往返。未测试 DAW 或音频。"
+      "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起和 92 种省略声部的双分谱弱起、92 种省略符干的同谱表延音线弱起。已验证 MXL 往返。未测试 DAW 或音频。"
     ]
   },
   "musicxml": {
@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "104 octave conflicts. A 21-window vote lost five high matches. Exploratory comparison only. [Harmonic bands](../../examples/sdk/audio-analysis/octave-bands.md)"
+      "135 octave conflicts on separate passages. No switches or recoverable matches. Offline only. [Fixed vote](../../examples/sdk/audio-analysis/band-validation.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "104件のオクターブ違いで倍音帯域を追跡。21窓の多数決で高音の一致5件を失った。自動編集なし。 [倍音帯域](../../examples/sdk/audio-analysis/octave-bands.md)"
+      "別区間のオクターブ違い135件。切り替え0件、回復可能な一致0件。オフラインのみ。 [固定判定](../../examples/sdk/audio-analysis/band-validation.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "104 conflictos de octava. La votación de 21 ventanas perdió cinco aciertos agudos. Sin edición. [Bandas armónicas](../../examples/sdk/audio-analysis/octave-bands.md)"
+      "135 conflictos en otros pasajes. Sin cambios ni aciertos recuperables. Solo sin conexión. [Voto fijo](../../examples/sdk/audio-analysis/band-validation.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "跟踪104例八度冲突的谐波频带。21窗多数表决丢失5个高音命中。无自动编辑。 [谐波频带](../../examples/sdk/audio-analysis/octave-bands.md)"
+      "其他片段135例八度冲突。未切换，无可恢复命中。仅离线。 [固定判定](../../examples/sdk/audio-analysis/band-validation.md)"
     ]
   },
   "noise-reduction": {
