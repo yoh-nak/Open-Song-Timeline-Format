@@ -83,10 +83,10 @@ def check(lib, root):
     sources.rename(root / "away")
     folder = root / "set"
 
-    def fail(pair, dest):
+    def fail(pair, dest, **kwargs):
         if dest.name == "pair-1":
             raise OSError("Second pair failed")
-        save_session(pair, dest)
+        save_session(pair, dest, **kwargs)
 
     with patch.object(host, "save_session", fail):
         reject(lambda: timeline.save(folder), OSError)

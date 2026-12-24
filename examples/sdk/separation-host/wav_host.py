@@ -127,7 +127,7 @@ def render(lib, src, raw, origin, guide, block, progress):
     return meta, roles
 
 
-def encode(track, path, meta):
+def encode(track, path, meta, *, checkpoint=uninterrupted):
     channels = meta["channels"]
     remaining = meta["input_frames"] * channels
     if track.tell() != remaining * 4:
@@ -136,6 +136,7 @@ def encode(track, path, meta):
     with wave.open(str(path), "wb") as out:
         out.setparams((channels, 2, meta["sample_rate_hz"], meta["input_frames"], "NONE", ""))
         while remaining:
+            checkpoint()
             samples = array.array("f")
             samples.fromfile(track, min(remaining, CHUNK))
             pcm = array.array("h", (round(x * meta["pcm16_scale"]) for x in samples))
@@ -145,7 +146,8 @@ def encode(track, path, meta):
             remaining -= len(samples)
 
 
-def export(lib, source, output, *, origin=0, guide_path=None, block=65521, progress=None):
+def export(lib, source, output, *, origin=0, guide_path=None, block=65521, progress=None,
+           checkpoint=uninterrupted):
     if os.path.lexists(output):
         raise FileExistsError(output)
     inputs = [source] if guide_path is None else [source, guide_path]
@@ -164,19 +166,19 @@ def export(lib, source, output, *, origin=0, guide_path=None, block=65521, progr
         stage.mkdir()
         with (temp / "snapshot").open("w+b") as snapshot, (temp / "a").open("w+b") as a, \
                 (temp / "b").open("w+b") as b:
-            sha = digest(source, snapshot)
+            sha = digest(source, snapshot, checkpoint=checkpoint)
             snapshot.seek(0)
             with wave.open(snapshot, "rb") as src:
                 meta, roles = render(lib, src, (a, b), origin, guide, block, progress)
             for role, track in zip(roles, (a, b)):
                 path = stage / (role + ".wav")
-                encode(track, path, meta)
-                meta["outputs"].append(dict(role=role, file=path.name, sha256=digest(path),
+                encode(track, path, meta, checkpoint=checkpoint)
+                meta["outputs"].append(dict(role=role, file=path.name, sha256=digest(path, checkpoint=checkpoint),
                                             frames=meta["input_frames"], input_start=origin))
         meta["input_sha256"] = sha
         (stage / "result.json").write_text(json.dumps(meta, indent=2, allow_nan=False) + "\n",
                                             encoding="utf8")
-        if (digest(source) != sha or (guide_path is not None and guide_path.read_bytes() != guide_bytes)
+        if (digest(source, checkpoint=checkpoint) != sha or (guide_path is not None and guide_path.read_bytes() != guide_bytes)
                 or revisions != [revision(p) for p in inputs]):
             raise RuntimeError("Source or guide changed during separation")
         if os.path.lexists(output):

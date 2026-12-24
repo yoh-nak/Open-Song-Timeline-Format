@@ -52,10 +52,10 @@ def check(lib, root, channels, guided):
     external.rename(root / "away")
     copy = session.copy_verified
 
-    def fail(stream, path, expected_hash):
+    def fail(stream, path, expected_hash, checkpoint):
         if path.name == meta["outputs"][1]["file"]:
             raise OSError("Simulated second track failure")
-        copy(stream, path, expected_hash)
+        copy(stream, path, expected_hash, checkpoint)
 
     with patch.object(session, "copy_verified", fail):
         reject(lambda: session.save_session(host, saved), OSError)
