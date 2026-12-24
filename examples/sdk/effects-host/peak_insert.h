@@ -120,6 +120,23 @@ int32_t peak_process_pairs_lr(peak_insert *s, float *lr, size_t n, size_t sample
                            const peak_limit_event *events, size_t count);
 int32_t peak_replay_pairs_lr(peak_insert *s, const float *lr, size_t n, size_t samples,
                           const peak_trim_pair *pairs, size_t length, size_t budget);
+/* Absolute stereo input gains in [0,4]. Borrow disjoint read-only changes
+   with strictly increasing input offsets < n. Zero duration sets immediately.
+   A ramp starts on the event frame from the last applied pair. Continue with
+   these calls even without changes. Other nonempty process calls replace
+   the ramp with their last input gains. Reset starts both at shared trim.
+   Replay and drain freeze it. PKL1 does not include this automation. */
+typedef struct peak_trim_event {
+    size_t offset;
+    peak_trim_pair target;
+    uint32_t frames;
+} peak_trim_event;
+int32_t peak_process_trim_events(peak_insert *s, float *left, float *right, size_t n,
+                                 const peak_trim_event *changes, size_t length,
+                                 const peak_limit_event *events, size_t count);
+int32_t peak_process_trim_events_lr(peak_insert *s, float *lr, size_t n, size_t samples,
+                                    const peak_trim_event *changes, size_t length,
+                                    const peak_limit_event *events, size_t count);
 /* Drain the delayed output in either layout. Stop on zero written with
    positive capacity. Reset before resuming after a nonempty drain. */
 int32_t peak_drain(peak_insert *s, float *left, float *right, size_t capacity, size_t *written);

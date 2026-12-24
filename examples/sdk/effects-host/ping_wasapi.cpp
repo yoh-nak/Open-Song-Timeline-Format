@@ -87,6 +87,7 @@ struct Fixture {
     unsigned cuts=0;
     std::vector<float> preroll, history_trim;
     std::vector<peak_trim_pair> pairs, replay_pairs;
+    bool sparse_trim=false;
     unsigned release_frames=0;
     bool live_recall=false;
     uint8_t presets[2][PEAK_SETTINGS_BYTES]{};
@@ -109,7 +110,7 @@ struct Fixture {
     unsigned last_count=0;
     std::unique_ptr<ping_insert,decltype(&ping_destroy)> insert{nullptr,ping_destroy};
 
-    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false,bool limit_output=false,unsigned lookahead=0,bool alternate=false,bool protect=false,bool smooth=false,bool automate_tail=false,bool measure=false,bool discard=false,bool prime=false,bool historical=false,bool replay=false,unsigned release=0,bool independent=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
+    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false,bool limit_output=false,unsigned lookahead=0,bool alternate=false,bool protect=false,bool smooth=false,bool automate_tail=false,bool measure=false,bool discard=false,bool prime=false,bool historical=false,bool replay=false,unsigned release=0,bool independent=false,bool sparse=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
         source(2*length),expected(2*length),rendered(2*length),
         planar(split),packet(slice),bypass_test(toggle),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
@@ -117,7 +118,8 @@ struct Fixture {
             CHECK(packet);
             automation.resize(capacity);
         }
-        if (independent) pairs.resize(length);
+        sparse_trim=sparse;
+        if (independent && !sparse) pairs.resize(length);
         if (limit_output) {
             CHECK(ducking);
             peak_insert* stage=nullptr;
@@ -193,7 +195,7 @@ struct Fixture {
                         expected[2*i+1]=-.25f;
                     } else {
                         expected[2*i]*=trim;
-                        if (independent) pairs[i]={trim,4.f-trim};
+                        if (!pairs.empty()) pairs[i]={trim,4.f-trim};
                         expected[2*i+1]*=independent ? 4.f-trim : trim;
                     }
                 }
@@ -459,9 +461,16 @@ struct Fixture {
                         if (live_recall && t%256==0) continue;
                         changes[count++]={i,t/128%2 ? .5f : .25f,t ? 128u : 0u};
                     }
-                    if (pairs.empty()
-                        ? peak_process_events_lr(limiter.get(),dst+2*at,width,2*width,changes,count)
-                        : peak_process_pairs_lr(limiter.get(),dst+2*at,width,2*width,pairs.data()+frame,width,changes,count))
+                    if (sparse_trim) {
+                        // Width already ends no later than the next preset boundary.
+                        const peak_trim_pair target=frame/256%2 ? peak_trim_pair{2,2} : peak_trim_pair{4,0};
+                        const peak_trim_event trim{0,target,64};
+                        if (peak_process_trim_events_lr(limiter.get(),dst+2*at,width,2*width,
+                                                        &trim,frame%256==0 ? 1 : 0,changes,count))
+                            return false;
+                    } else if (pairs.empty()
+                               ? peak_process_events_lr(limiter.get(),dst+2*at,width,2*width,changes,count)
+                               : peak_process_pairs_lr(limiter.get(),dst+2*at,width,2*width,pairs.data()+frame,width,changes,count))
                         return false;
                     if (!collect_caps(width)) return false;
                     at+=width;
@@ -794,7 +803,7 @@ struct PresetSender {
     }
 };
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps,bool save_caps,bool recall,bool queued,bool tracked,bool scheduled,bool segments,bool discard,bool prime,bool historical,bool replay,unsigned release,bool independent) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps,bool save_caps,bool recall,bool queued,bool tracked,bool scheduled,bool segments,bool discard,bool prime,bool historical,bool replay,unsigned release,bool independent,bool sparse) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -834,7 +843,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
     const unsigned limit=small ? 64 : capacity;
-    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output,ahead,alternate,protect,smooth,automate_tail,measure,discard,prime,historical,replay,release,independent);
+    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output,ahead,alternate,protect,smooth,automate_tail,measure,discard,prime,historical,replay,release,independent,sparse);
     f.batch=batch;
     if (recall) f.prepare_recall();
     PresetSender sender;
@@ -1027,8 +1036,8 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
 }
 int main(int argc,char** argv) try {
     if (argc==1) {
-        for (unsigned mode:{0u,1u,2u,3u,4u,5u,6u,7u,8u,9u,10u,11u,12u,13u}) for (unsigned hz:{44100u,48000u}) {
-            Fixture f(hz,509,false,true,2,false,true,false,true,48,mode!=0,mode>=2,mode>=3,mode>=5,mode>=6,mode>=8,mode>=9,mode>=10,mode>=11,mode>=12 ? 128u : 0u,mode==13);
+        for (unsigned mode:{0u,1u,2u,3u,4u,5u,6u,7u,8u,9u,10u,11u,12u,13u,14u}) for (unsigned hz:{44100u,48000u}) {
+            Fixture f(hz,509,false,true,2,false,true,false,true,48,mode!=0,mode>=2,mode>=3,mode>=5,mode>=6,mode>=8,mode>=9,mode>=10,mode>=11,mode>=12 ? 128u : 0u,mode>=13,mode==14);
             if (mode>=7) f.prepare_recall();
             f.batch=mode>=4;
             float block[1018];
@@ -1070,7 +1079,8 @@ int main(int argc,char** argv) try {
         for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) offline(hz,planar);
         return 0;
     }
-    const bool independent=argc==2 && std::string_view(argv[1])=="--wasapi-peak-pairs";
+    const bool sparse=argc==2 && std::string_view(argv[1])=="--wasapi-peak-trim-events";
+    const bool independent=sparse || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-pairs");
     const bool short_release=independent || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-release-64-min");
     const bool minimum=short_release || (argc==2 && std::string_view(argv[1])=="--wasapi-64-min");
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
@@ -1109,7 +1119,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps,save_caps,recall,queued,tracked,scheduled,segments,discard,prime,historical,replay,release,independent);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps,save_caps,recall,queued,tracked,scheduled,segments,discard,prime,historical,replay,release,independent,sparse);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());
