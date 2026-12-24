@@ -121,7 +121,7 @@ Run the commands above in order with Python 3.10+ without optimization. The C++ 
 <a id="timing"></a>
 ## CLAP timing · Instrument probe 1 · 2026-12-23
 
-[16 tracks](#track-replay) · [CC66 WASAPI](#pedal-replay) · [CLAP blocks](#slices) · [120 s](#sustained) · [MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
+[Reroute](#reroute) · [16 tracks](#track-replay) · [CC66 WASAPI](#pedal-replay) · [CLAP blocks](#slices) · [120 s](#sustained) · [MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
 
 Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-rc.6
 SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
@@ -372,3 +372,33 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · rc.7 · silent WASAPI 
 | Wake to release including merge | 225.4 | 923.2 | 1203.4 | 0 / 1024 |
 
 One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zero empty queues. Minimum estimated queue margin 10801.5 µs. The rc.6 control failed at packet 2, frame 479, channel 0 (zero-based), the first release under CC66. Timing covers whole packets. The 128-frame limit applies to individual CLAP calls. The stereo mix and voice pool remain shared. No GM/GM2 bank or same-channel track isolation.
+
+<a id="reroute"></a>
+### Stopped track routing · CLAP setup 1 · develop
+
+[Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
+
+**日本語**　停止中にトラックの送信先を入れ替える例です。処理を停止して音源を非アクティブにし、ホスト側のトラックIDごとに音色、音量、パン、エクスプレッション、明るさ、余韻を移します。再開時には発音、ペダル、ベンドを引き継ぎません。変更前後のID集合と送信先の集合は同一にし、各送信先を1回だけ割り当てます。復元後に保存し直して一致を確認し、成功時だけ経路を切り替えます。元の設定に戻せない場合は停止を維持してください。
+
+**English** Stop processing and deactivate before exchanging track destinations. Program, volume, pan, expression, brightness and release follow stable host track IDs. Voices, pedals and bend clear on reactivation. Keep the same track IDs and destination set, each destination assigned once. Commit routes only after saving the restored setup and checking its bytes. Keep playback stopped if recovery fails.
+
+**Español** Detenga el procesamiento y desactive el instrumento antes de intercambiar destinos. Programa, volumen, panorama, expresión, brillo y liberación siguen los identificadores de pista. Al reactivar se borran las voces, los pedales y la inflexión. Mantenga los mismos identificadores y destinos, sin duplicar canales. Confirme las rutas solo tras guardar y comprobar los bytes restaurados. Si falla la recuperación, mantenga la reproducción detenida.
+
+**简体中文**　停止处理并停用音源后再交换轨道目标通道。音色、音量、声像、表情、亮度和释音随宿主的稳定轨道 ID 迁移。重新激活时清除发声、踏板与弯音。保持轨道 ID 集合和目标通道集合不变，每个通道只分配一次。重新保存并核对恢复后的字节，成功后再切换路由。如果无法恢复原设置，请保持停止状态。
+
+```python
+# Control thread after stop_processing and deactivate, with event delivery paused.
+from reroute import reroute
+current = {"lead": 0, "bass": 15}
+proposed = {"lead": 15, "bass": 0}
+reason, checked = reroute(state, plugin, current, proposed)
+if reason != "ok":
+    raise RuntimeError(reason)
+current = checked
+```
+
+Use only with org.ostf.instrument.synth and its documented 132-byte setup revision 1. The host supplies a current, authoritative map of 1–16 nonempty string IDs to distinct integer channels 0–15. Snapshot reads and writes must be serialized with all other control changes. Unlisted channel setup bytes are preserved. Deactivation ends **all** voices, including unlisted channels. Clear queued old-route events and route subsequent MIDI and channel automation through the new map before activation. Track IDs stay outside the record. Do not edit opaque state from other plug-ins.
+
+`reroute(state, plugin, current, proposed)` returns a reason and a map. Missing module, missing extension and save failure report `missing`, `unsupported` or `save`. Record checks use `format`, `id`, `revision` or `corrupt`. Invalid assignments return `routes`. A failed load or mismatched readback returns `apply` or `verify` after verified recovery. All these failures retain the old map. A failed recovery returns `rollback` and None. Discard the instance and recover a trusted snapshot before resuming. No audio-thread use.
+
+Run `python PATH_TO_PLUGIN/reroute_test.py` without -O beside OSTFSynth.clap. The develop example uses the public rc.7 module and [Recall reader 1](recall.py). Windows 11 x64, Python 3.12, 48 kHz, 127-frame calls, offline. A five-channel rotation across 16 tracks moved 96 settings. The rotation and inverse each matched the original 8192 stereo frames byte for byte. Changing routes alone produced different samples. The two-channel swap preserved 14 untouched channel records. Tests injected failed loads, wrong setups and failed recovery. No live switching, DAW or device timing test.
