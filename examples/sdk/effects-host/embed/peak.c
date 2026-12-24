@@ -658,7 +658,82 @@ static int cut_test(unsigned hz) {
     return 0;
 }
 
+static int prime_test(unsigned hz) {
+    const float lr[]={.25f,-.125f,.5f,-.25f,2,-1,.5f,-.25f,.25f,-.125f};
+    const float l[]={.25f,.5f,2,.5f,.25f}, r[]={-.125f,-.25f,-1,-.25f,-.125f};
+    for (int mode=0;mode<3;++mode) {
+        peak_insert *s=NULL,*ref=NULL;
+        CHECK(!(mode ? peak_create_bypassable : peak_create)(hz,2,0,17,5,4096,2,&s));
+        CHECK(!(mode ? peak_create_bypassable : peak_create)(hz,8,0,17,5,4096,2,&ref));
+        if (mode==2) {
+            CHECK(!peak_set_bypass(s,1) && !peak_reset(s,2));
+            CHECK(!peak_set_bypass(ref,1) && !peak_reset(ref,2));
+        }
+        CHECK(!peak_enable_output_meter(s,1));
+        float stale[]={-8,4,-8,4},warm[10];
+        CHECK(!peak_process_lr(s,stale,2,4));
+        memcpy(warm,lr,sizeof lr);
+        CHECK(!peak_process_lr(ref,warm,5,10));
+        if (mode==1) CHECK(!peak_prime_history(s,l,r,5));
+        else CHECK(!peak_prime_history_lr(s,lr,5,10));
+        peak_output_meter m;
+        CHECK(!peak_read_output_meter(s,&m) && !m.frames);
+        memcpy(warm,lr,sizeof lr);
+        warm[9]=NAN;
+        CHECK(peak_prime_history_lr(s,warm,5,10)==PORTABLE_DSP_C_NUMERIC_ERROR);
+        warm[9]=FLT_MAX;
+        CHECK(peak_prime_history_lr(s,warm,5,10)==PORTABLE_DSP_C_NUMERIC_ERROR);
+        CHECK(peak_prime_history_lr(s,lr,5,9)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(peak_prime_history(s,l,r,4)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        for (unsigned i=0;i<3;++i) {
+            float x[]={.125f,.125f,.25f,-.25f},y[4];
+            memcpy(y,x,sizeof x);
+            CHECK(!peak_process_lr(s,x,2,4) && !peak_process_lr(ref,y,2,4));
+            CHECK(!memcmp(x,y,sizeof x));
+            if (!i) CHECK(x[0]==(mode==2 ? .25f : .125f));
+        }
+        size_t a,b;
+        do {
+            float x[4],y[4];
+            CHECK(!peak_drain_lr(s,x,2,4,&a) && !peak_drain_lr(ref,y,2,4,&b));
+            CHECK(a==b && !memcmp(x,y,2*a*sizeof(float)));
+        } while (a);
+        CHECK(!peak_prime_history(s,l,r,5));
+        CHECK(!peak_drain_lr(s,warm,2,4,&a) && a==2 && warm[0]!=0);
+        peak_destroy(s);
+        peak_destroy(ref);
+    }
+    peak_insert *s=NULL;
+    CHECK(!peak_create(hz,8,0,0,0,0,1,&s));
+    CHECK(!peak_prime_history_lr(s,NULL,0,0));
+    peak_destroy(s);
+    // Pre-roll is not output time. The first live frame advances both fades once.
+    CHECK(!peak_create_bypassable(hz,8,0,0,1,4096,2,&s));
+    CHECK(!peak_set_trim(s,1) && !peak_set_bypass(s,1));
+    CHECK(!peak_set_output_limit(s,1) && !peak_ramp_output_limit(s,0,4));
+    CHECK(!peak_prime_history(s,l,r,1));
+    float x[]={1,-.5f,0,0};
+    CHECK(!peak_process_lr(s,x,2,4));
+    // The next input is inside the one-frame lookahead. Its trim has
+    // advanced one step, so it sets the linked peak for the delayed pair.
+    const float wet=(float)(.5/(2.-1./64));
+    CHECK(x[0]==(float)((63.*wet+.25)/64) && x[2]==.5f);
+    peak_destroy(s);
+    // A loud peak older than the supplied interval can still affect release.
+    CHECK(!peak_create(hz,8,0,128,1,4096,1,&s));
+    float old[]={8,-4,.25f,-.125f};
+    CHECK(!peak_process_lr(s,old,2,4));
+    float continuous[]={0,0},primed[]={0,0};
+    CHECK(!peak_process_lr(s,continuous,1,2));
+    CHECK(!peak_prime_history_lr(s,lr,1,2));
+    CHECK(!peak_process_lr(s,primed,1,2));
+    CHECK(continuous[0]>0 && continuous[0]<primed[0] && primed[0]==.25f);
+    peak_destroy(s);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!prime_test(hz));
     CHECK(!cut_test(hz));
     CHECK(!segment_test(hz));
     CHECK(!schedule_test(hz));

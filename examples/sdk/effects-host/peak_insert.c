@@ -136,6 +136,46 @@ static float gain(const peak_insert *s, unsigned step) {
     return ((64-step)*s->start+step*s->target)/64.f;
 }
 
+static int32_t prime_history(peak_insert *s, const float *left, const float *right,
+                             size_t frames, size_t stride) {
+    if (!s || frames!=s->delay || (frames && (!left || !right)))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    const double g=gain(s,s->step);
+    // Check the entire read-only interval before discarding pending audio.
+    for (size_t i=0;i<frames;++i) {
+        const double l=left[i*stride]*g, r=right[i*stride]*g;
+        if (!(l>=-FLT_MAX && l<=FLT_MAX && r>=-FLT_MAX && r<=FLT_MAX))
+            return PORTABLE_DSP_C_NUMERIC_ERROR;
+    }
+    int32_t rc=peak_discard_history(s,frames);
+    if (rc) return rc;
+    for (size_t at=0;at<frames;) {
+        const size_t n=frames-at<s->maximum ? frames-at : s->maximum;
+        for (size_t i=0;i<n;++i) {
+            const float l=left[(at+i)*stride], r=right[(at+i)*stride];
+            s->scratch[2*i]=(float)(l*g);
+            s->scratch[2*i+1]=(float)(r*g);
+            if (s->dry) {
+                s->dry[2*(at+i)]=l;
+                s->dry[2*(at+i)+1]=r;
+            }
+        }
+        rc=portable_dsp_c_sample_peak_limiter_process(s->limiter,s->scratch,n,2*n);
+        if (rc) return rc;
+        at+=n;
+    }
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t peak_prime_history(peak_insert *s, const float *left, const float *right, size_t frames) {
+    return prime_history(s,left,right,frames,1);
+}
+
+int32_t peak_prime_history_lr(peak_insert *s, const float *lr, size_t frames, size_t samples) {
+    if (!s || frames!=s->delay || samples!=2*frames) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return prime_history(s,lr,frames && lr ? lr+1 : NULL,frames,2);
+}
+
 int32_t peak_set_trim(peak_insert *s, float trim) {
     if (!s || !(trim>=0 && trim<=4)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     if (trim!=s->target) {
