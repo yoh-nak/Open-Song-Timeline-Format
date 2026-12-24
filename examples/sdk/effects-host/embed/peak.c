@@ -732,7 +732,65 @@ static int prime_test(unsigned hz) {
     return 0;
 }
 
+static int trim_history_test(unsigned hz) {
+    for (int mode=0;mode<3;++mode) {
+        peak_insert *s=NULL,*ref=NULL;
+        CHECK(!peak_create_bypassable(hz,7,0,17,64,65536,4,&s));
+        CHECK(!peak_create_bypassable(hz,64,0,17,64,65536,0,&ref));
+        if (mode==2) {
+            CHECK(!peak_set_bypass(s,1) && !peak_reset(s,4));
+            CHECK(!peak_set_bypass(ref,1) && !peak_reset(ref,0));
+        }
+        CHECK(!peak_set_trim(ref,4));
+        float l[64],r[64],lr[128],warm[128],trim[64];
+        for (unsigned i=0;i<64;++i) {
+            trim[i]=(i+1)/16.f;
+            l[i]=lr[2*i]=i==31 ? 1.f : .125f;
+            r[i]=lr[2*i+1]=-.0625f;
+        }
+        memcpy(warm,lr,sizeof lr);
+        CHECK(!peak_process_lr(ref,warm,64,128));
+        if (mode) CHECK(!peak_prime_trim_lr(s,lr,64,128,trim,64));
+        else CHECK(!peak_prime_trim(s,l,r,64,trim,64));
+        CHECK(peak_prime_trim(s,l,r,64,NULL,64)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(peak_prime_trim_lr(s,lr,64,128,trim,63)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(peak_prime_trim_lr(s,lr,64,127,trim,64)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        trim[63]=NAN;
+        CHECK(peak_prime_trim(s,l,r,64,trim,64)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        trim[63]=4.01f;
+        CHECK(peak_prime_trim_lr(s,lr,64,128,trim,64)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        trim[63]=4;
+        l[63]=FLT_MAX;
+        CHECK(peak_prime_trim(s,l,r,64,trim,64)==PORTABLE_DSP_C_NUMERIC_ERROR);
+        for (unsigned i=0;i<10;++i) {
+            float x[14]={.0625f,-.125f},y[14];
+            memcpy(y,x,sizeof x);
+            CHECK(!peak_process_lr(s,x,7,14) && !peak_process_lr(ref,y,7,14));
+            CHECK(!memcmp(x,y,sizeof x));
+            if (!i) CHECK(x[0]==(mode==2 ? .125f : .00390625f));
+        }
+        size_t a,b;
+        do {
+            float x[14],y[14];
+            CHECK(!peak_drain_lr(s,x,7,14,&a) && !peak_drain_lr(ref,y,7,14,&b));
+            CHECK(a==b && !memcmp(x,y,2*a*sizeof(float)));
+        } while (a);
+        peak_destroy(s);
+        peak_destroy(ref);
+    }
+    peak_insert *s=NULL;
+    CHECK(!peak_create(hz,8,0,0,1,4096,1,&s));
+    CHECK(!peak_set_trim(s,2));
+    float pair[]={.25f,-.125f},mute=0;
+    CHECK(!peak_prime_trim_lr(s,pair,1,2,&mute,1));
+    float x[]={.25f,-.125f,0,0};
+    CHECK(!peak_process_lr(s,x,2,4) && !x[0] && x[2]==.25f*65/64);
+    peak_destroy(s);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!trim_history_test(hz));
     CHECK(!prime_test(hz));
     CHECK(!cut_test(hz));
     CHECK(!segment_test(hz));

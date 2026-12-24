@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+先読み区間で入力音量が変化した場合は[トリム履歴](#trim-history)を渡せます。ホストが補間後の線形ゲインを1フレームにつき1個、古い順に用意します。処理音だけに適用し、原音と再開後の操作は維持します。区間より前のリリース状態は復元しません。
+
 再開時の無音を避けるには、[先読みの事前入力](#prime)で次の入力位置の直前から先読み分を古い順に渡します。最初に出るのは渡した区間の先頭です。現在のトリムを固定し、補間を進めずに履歴を作ります。区間より前のリリースや過去の操作は再現できません。
 
 前の区間の音を切るには、境界で [peak_discard_history](#cut) を呼びます。トリム・バイパス・最終上限の補間を保ち、処理音と原音の遅延履歴を破棄します。先読み分は無音になり、急な切断でクリックが出ることがあります。先読みが指定したフレーム数を超えると変更せずに拒否します。
@@ -41,6 +43,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+If input gain varied during the lookahead interval, supply [trim history](#trim-history). Provide one effective linear gain per stereo frame after interpolation, oldest first. Only the wet path uses it. Dry audio and live controls are preserved. Earlier release state is excluded.
 
 To avoid startup silence, [prime the delay](#prime) with one lookahead of input immediately before the next input position, oldest first. Output starts with the oldest supplied pair. Trim stays fixed and ramps do not advance. Earlier release and control history are excluded.
 
@@ -79,6 +83,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Si cambió la ganancia de entrada, proporcione el [historial de ganancia](#trim-history) en orden cronológico, un valor lineal interpolado por cuadro estéreo. Solo afecta a la señal procesada. Se conservan la señal directa y los controles actuales. Se excluye la relajación anterior al intervalo.
+
 Para evitar el silencio inicial, [prepare el retardo](#prime) con las muestras previas a la próxima entrada, en orden cronológico y por la duración de la anticipación. Sale primero el par más antiguo. La ganancia de entrada se mantiene y las rampas no avanzan. Se excluyen la relajación y los controles anteriores.
 
 Para un corte llame a [peak_discard_history](#cut) en el límite. Descarta el audio procesado y directo pendiente conservando las transiciones de ganancia, bypass y límite. Habrá silencio durante la anticipación y puede oírse un clic. Si se supera el presupuesto no cambia el estado.
@@ -115,6 +121,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+前瞻区间内的输入增益发生变化时，可传入[增益历史](#trim-history)。按时间顺序为每个立体声帧提供一个插值后的线性增益。仅作用于处理声，保留原声和当前控制状态。不恢复该区间之前的释放状态。
 
 要避免恢复时的静音，可[预填延迟](#prime)，按时间顺序传入下一输入位置之前一个前瞻长度的音频。首先输出最早的样本对。保持当前输入增益，不推进插值。无法恢复更早的释放和控制历史。
 
@@ -987,4 +995,52 @@ unverified.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-prime > prime.csv
 python check_dense.py --peak-tail prime.csv
+```
+
+<a id="trim-history"></a>
+### Prime with historical input gain · [Header](peak_insert.h) · [C99 test](embed/peak.c)
+
+```c
+int32_t peak_prime_trim(peak_insert *s, const float *left, const float *right,
+                        size_t frames, const float *trims, size_t count);
+int32_t peak_prime_trim_lr(peak_insert *s, const float *lr, size_t frames, size_t samples,
+                           const float *trims, size_t count);
+```
+
+Use the [same source interval](#prime) as fixed-trim priming. To start
+at frame 1000 with 48 frames ahead, pass untrimmed limiter input 1000–1047
+and its effective gains to `peak_prime_trim_lr(s, lr, 48, 96, trims, 48)`.
+Check for PORTABLE_DSP_C_OK before resuming input at 1048. Keep all arrays
+read-only during the call. The host supplies the interpolated gains.
+Each value replaces the current trim for one historical stereo pair.
+The dry path stores the original pair. Live trim, bypass and cap ramps
+resume from their existing positions. The final historical gain does not
+set the current trim.
+
+Count must equal the prepared delay and frame count. Missing nonempty
+arrays, mismatched lengths and gains outside finite [0,4] return
+PORTABLE_DSP_C_INVALID_ARGUMENT. Nonfinite or overflowing trimmed samples
+return PORTABLE_DSP_C_NUMERIC_ERROR. Validation covers the entire interval
+before reset. Zero delay accepts empty arrays. Cost scales with lookahead.
+
+| [Measured first left output](embed/peak.c) | Limited | Fully bypassed |
+|---|---:|---:|
+| Input 0.125, first gain 1/16, linked peak 2 | 0.00390625 | 0.125 |
+
+At 44.1 and 48 kHz, a 64-frame gain ramp from 0 to 4 was reconstructed in
+chunks of up to seven frames. Both layouts matched the continuously processed
+reference through drain, starting with fresh release history. Older release
+state or missing upstream audio still requires replay from a known point.
+
+[Muted WASAPI](peak-trim-history.csv) on Windows x64 at 48 kHz. The
+[host](ping_wasapi.cpp) replaced 48 frames of history 175 times with
+inverted polarity and gains from 0 to 47/16 in steps of 1/16. Release was
+zero. All 1440000 stereo frames matched the independent scan. Across 3000
+packets in 30 s, maximum DSP time was 460.1 µs and minimum queue margin
+was 19534.3 µs. No overruns, empty queues or late releases observed.
+Longer callback priming and actual DAW seeks remain unverified.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-trim-history > trim-history.csv
+python check_dense.py --peak-tail trim-history.csv
 ```
