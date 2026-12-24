@@ -142,7 +142,16 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     REFERENCE_TIME period=0;
     DEVICE_OK(stream->GetDevicePeriod(&period,nullptr));
     std::cout<<"capacity "<<capacity<<" default period us "<<period/10.<<"\n";
-    struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; size_t events; };
+    // GetThreadTimes is sampled across a complete pass. Its accounting
+    // granularity is unsuitable for individual sub-millisecond callbacks.
+    auto cpu_time=[](ULONG64 &ticks) {
+        FILETIME created,exited,kernel,user;
+        if (!GetThreadTimes(GetCurrentThread(),&created,&exited,&kernel,&user)) return false;
+        auto value=[](FILETIME t){return (ULONG64(t.dwHighDateTime)<<32) | t.dwLowDateTime;};
+        ticks=value(kernel)+value(user);
+        return true;
+    };
+    struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; size_t events; double wait_us,pass_cpu_us,restart_us,transfer_us; };
     const bool compare=sustained || sliced;
     const unsigned count=sustained ? 12000 : (sliced && !reroute ? 1024 : 512);
     const unsigned passes=compare && !reroute ? 1 : 2;
@@ -158,6 +167,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     LARGE_INTEGER hz;
     CHECK(QueryPerformanceFrequency(&hz));
     unsigned full=0;
+    LARGE_INTEGER stopped{},transfer_begin{},transfer_end{},restarted{};
     bool recovered=false;
     RouteValues original{};
     Automation changes[2];
@@ -170,7 +180,9 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             p->stop_processing(p);
             bool loaded;
             if (automated && pass) {
+                CHECK(QueryPerformanceCounter(&transfer_begin));
                 const auto result=move_route(p,original,fault);
+                CHECK(QueryPerformanceCounter(&transfer_end));
                 recovered=result==RouteResult::recovered;
                 loaded=result!=RouteResult::failed && (fault==RouteFault::none ||
                     (fault==RouteFault::partial && recovered));
@@ -202,11 +214,17 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             CHECK(registration.task);
         }
         DEVICE_OK(stream->Start());
-        LARGE_INTEGER prev{};
+        if (automated && pass) CHECK(QueryPerformanceCounter(&restarted));
+        ULONG64 cpu_begin=0,cpu_end=0;
+        if (automated) CHECK(cpu_time(cpu_begin));
+        LARGE_INTEGER prev{},waiting{};
+        LONGLONG wait_ticks=0;
         for (unsigned i=0;i<count;) {
+            if (automated) CHECK(QueryPerformanceCounter(&waiting));
             CHECK(WaitForSingleObject(signal.value,2000)==WAIT_OBJECT_0);
             LARGE_INTEGER wake,start,end,sent;
             CHECK(QueryPerformanceCounter(&wake));
+            if (automated) wait_ticks+=wake.QuadPart-waiting.QuadPart;
             UINT32 pad=0;
             DEVICE_OK(stream->GetCurrentPadding(&pad));
             CHECK(pad<=capacity);
@@ -244,9 +262,19 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             rows[pass*count+i]={n,pad,i ? (wake.QuadPart-prev.QuadPart)*1e6/hz.QuadPart : 0.,
                 (end.QuadPart-start.QuadPart)*1e6/hz.QuadPart,
                 (sent.QuadPart-wake.QuadPart)*1e6/hz.QuadPart,peak,
-                (sent.QuadPart-sampled.QuadPart)*1e6/hz.QuadPart,after-before,batch ? batch->values.size() : q.items.size()};
+                (sent.QuadPart-sampled.QuadPart)*1e6/hz.QuadPart,after-before,batch ? batch->values.size() : q.items.size(),
+                wait_ticks*1e6/hz.QuadPart,0,0,0};
+            wait_ticks=0;
             prev=wake;
             ++i;
+        }
+        if (automated) {
+            CHECK(cpu_time(cpu_end) && cpu_end>=cpu_begin);
+            rows[(pass+1)*count-1].pass_cpu_us=(cpu_end-cpu_begin)/10.;
+            if (pass) {
+                rows[count].restart_us=(restarted.QuadPart-stopped.QuadPart)*1e6/hz.QuadPart;
+                rows[count].transfer_us=(transfer_end.QuadPart-transfer_begin.QuadPart)*1e6/hz.QuadPart;
+            } else CHECK(QueryPerformanceCounter(&stopped));
         }
         DEVICE_OK(stream->Stop());
         DEVICE_OK(stream->Reset());
@@ -313,7 +341,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (pedals) out<<",pedal_phase";
     if (tracks) out<<",track_events";
     if (reroute) out<<",route_shift";
-    if (automated) out<<",param_events";
+    if (automated) out<<",param_events,wait_us,pass_cpu_us,restart_us,transfer_us";
     if (recovered) out<<",recovered";
     out<<"\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
@@ -325,7 +353,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         if (pedals) out<<','<<i%32;
         if (tracks) out<<','<<x.events;
         if (reroute) out<<','<<(recovered ? 0 : 5*(i/count));
-        if (automated) out<<','<<((i==255 || i==511) ? x.events : 0);
+        if (automated) out<<','<<((i==255 || i==511) ? x.events : 0)
+            <<','<<x.wait_us<<','<<x.pass_cpu_us<<','<<x.restart_us<<','<<x.transfer_us;
         if (recovered) out<<','<<(i/count);
         out<<'\n';
         empty+=x.padding==0;

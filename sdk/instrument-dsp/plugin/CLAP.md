@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -508,3 +508,48 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 ·
 | Wake to release combined | 225.55 | 1138.5 | 1722.4 | 0 / 1024 |
 
 One run, 4096 calls, zero empty queues. All 491520 stereo frames before silencing matched unsplit MIDI replay exactly. Packet times measure elapsed time and exclude the stopped interval. CPU cycles median/p99/max were 687089/3573456/4443934. OS wait time was not isolated. No DAW, audible output or uninterrupted switch tested.
+
+<a id="restart-timing"></a>
+## Timing the stopped interval and the audio thread
+
+Use the [automation setup](#automation-restart) in a fresh directory. Check each run before starting the next one because captured.bin is reused.
+
+```powershell
+./clap_host.exe --wasapi-automation-restart
+python "$env:SRC/restart_check.py" --timed
+./clap_host.exe --wasapi-recover
+python "$env:SRC/restart_check.py" --timed --recovered
+```
+
+EN · Read CPU per 512 packets, event wait per packet and one stop-to-start interval per run. Wait includes normal device pacing. It cannot identify preemption within DSP. No audible gap measurement.
+
+JA · CPU時間は512パケット単位、音声イベント待ちはパケット単位、停止から再開までは試験ごとに1回測定します。待ち時間にはデバイスの通常の通知待ちを含みます。DSP処理中の割り込み時間や実際に音が途切れる長さは特定できません。
+
+ES · Se mide la CPU por cada 512 paquetes, la espera del evento por paquete y el intervalo de parada a arranque una vez por prueba. La espera incluye el ritmo normal del dispositivo. No se mide la interrupción del DSP por el sistema ni el corte audible.
+
+中文 · 每512个数据包统计一次线程 CPU 时间，每包统计音频事件等待时间，每次测试记录一次停止至重启的间隔。等待包含设备正常的通知间隔，无法确定 DSP 处理中的抢占时间或可听中断时长。
+
+[Probe](clap_device.hpp) · [Analyzer](wasapi.py) · [Setup verifier](restart_check.py) · [Rollback procedure](#route-recovery)
+
+| CSV field (µs) | Scope |
+|---|---|
+| wait_us | QPC around WaitForSingleObject until wake, accumulating any full-buffer wakes before a packet |
+| pass_cpu_us | GetThreadTimes kernel plus user delta across the packet loop on its calling thread, stored only on blocks 511 and 1023 (global index) |
+| restart_us | QPC just before WASAPI Stop through return from the next Start, stored only on global block 512 |
+| transfer_us | Nested move_route call including setup I/O, validation and any rollback, also on block 512 |
+
+Other positions for pass and restart totals contain zero. CPU accounting is coarse and includes host work. Do not subtract these totals from individual process times. The existing thread_cycles field covers processing per packet. No cycle-to-time conversion. The --timed option requires the new columns. Without it older traces still work. Seven malformed variants were rejected, covering missing, negative, nonfinite, misplaced and inconsistent timings.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames · up to 32 voices · 128-frame CLAP limit · 16 tracks
+
+| One run each (µs) | Rotation | Recovery |
+|---|---:|---:|
+| Stop through restart | 2217.8 | 1926.4 |
+| Of which transfer | 862.5 | 889.3 |
+| Thread CPU before / after | 62500 / 46875 | 62500 / 46875 |
+| Event wait median / p99 / max | 9795.75 / 10029.5 / 10859.9 | 9794.75 / 10026.7 / 10824.5 |
+| Process elapsed median / p99 / max | 188.9 / 449.6 / 612.8 | 191.2 / 534.9 / 1146.4 |
+| Wake to release median / p99 / max | 202.35 / 462.9 / 627.2 | 205.0 / 550.5 / 1179.4 |
+| Process / submission over 10 ms | 0 / 0 | 0 / 0 |
+
+Each run had 1024 packets, 4096 CLAP calls, no empty queues and 491520 exact stereo frames against MIDI replay. The denied rollback case stopped before endpoint restart. No DAW coverage or general latency guarantee.
