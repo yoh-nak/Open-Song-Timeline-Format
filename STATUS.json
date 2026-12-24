@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterSettings": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "b059501ad71bb9b13ddf7bed782a4c5ef6fbfac9",
+    "source": "examples/sdk/effects-host/peak_insert.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#settings",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed including offline 44.1/48 kHz, PKL1 corruption and fresh output comparisons. Direct-call audit 62 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 3000 saves, 1440000 exact frames, max 293.4 us, no overruns. Final stopped recall reproduced bytes and probe. Catalog 12 passed.",
+    "limits": "C99 reference example. Same-rate stopped recall of parameter targets only, no history or DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-save.csv"
+  },
   "pluginAnalysisDisplayProposal": {
     "branch": "develop",
     "reviewedSource": "39a8ca78ef0f101b06d1b061801678357d91de28",
