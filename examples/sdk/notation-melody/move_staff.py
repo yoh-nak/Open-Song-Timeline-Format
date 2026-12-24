@@ -164,6 +164,36 @@ def _stage_rests(doc, source, expected_sha256, event_ids, *, split=False, source
     raise StaffEditError("UNSUPPORTED_REST_SPLIT" if split else "UNSUPPORTED_REST_JOIN")
 
 
+def _measure_rows(doc):
+    notation = doc["notation"]
+    printed = notation["staves"][0]["initialAttributes"]["meter"]
+    # The numerator alone cannot distinguish 3+2 from 2+3.
+    changes = {c["measureId"]: c["attributes"]["meter"]
+               for c in notation.get("attributeChanges", []) if "meter" in c["attributes"]}
+    measures = []
+    meters = {m["at"]: m for m in doc["timeline"]["meterChanges"]}
+    cursor = 0
+    meter = meters[0]
+    for measure in notation["measures"]:
+        start = cursor
+        printed = changes.get(measure["id"], printed)
+        meter = meters.get(start, meter)
+        nominal = 4 * doc["ppq"] * meter["numerator"] // meter["denominator"]
+        duration = _ticks(measure["durationQuarter"])
+        cursor += duration
+        pickup = measure.get("implicit", False)
+        # Pickup length and the final barline do not determine closing length.
+        closing = measure is notation["measures"][-1] and not pickup and duration < nominal
+        measures.append({"measureId": measure["id"], "label": measure["label"],
+                         "startTick": start, "endTickExclusive": cursor,
+                         "meter": {"numerator": meter["numerator"], "denominator": meter["denominator"],
+                                   "printedBeats": list(printed["groups"][0]["beats"]),
+                                   "at": meter["at"]},
+                         "nominalTicks": nominal, "pickup": pickup, "shortFinal": closing,
+                         "rightBarline": measure.get("rightBarline", "regular")})
+    return measures
+
+
 def _rest_anchor(source, event_id):
     if not isinstance(source, bytes) or len(source) > LIMIT:
         raise StaffEditError("INVALID_SOURCE")
@@ -177,7 +207,9 @@ def _rest_anchor(source, event_id):
     anchor = events[index]
     if anchor["kind"] != "rest":
         raise StaffEditError("NOT_REST")
+    measure = next(m for m in _measure_rows(doc) if m["measureId"] == anchor["measureId"])
     report = {"sourceSha256": revision, "eventId": event_id, "ppq": doc["ppq"],
+              "measure": measure,
               "measureId": anchor["measureId"], "voiceId": anchor["voiceId"],
               "candidates": [], "excluded": [], "reason": None}
     if "timeModification" in anchor["value"]:
@@ -190,8 +222,7 @@ def inspect_rest_splits(source: bytes, event_id: str) -> dict:
     doc, index, report = _rest_anchor(source, event_id)
     notation = doc["notation"]
     anchor = notation["events"][index]
-    bar = next(i for i, m in enumerate(notation["measures"]) if m["id"] == anchor["measureId"])
-    origin = sum(_ticks(m["durationQuarter"]) for m in notation["measures"][:bar])
+    origin = report["measure"]["startTick"]
     offset = _ticks(anchor["offsetQuarter"])
     start = origin + offset
     end = start + _ticks(anchor["durationQuarter"])
@@ -291,25 +322,8 @@ def inspect_beams(source: bytes) -> dict:
     notation = doc["notation"]
     boundaries, cuts, heads = _beam_map(source, notation)
 
-    starts = {}
-    measures = []
-    meters = {m["at"]: m for m in doc["timeline"]["meterChanges"]}
-    cursor = 0
-    meter = meters[0]
-    for measure in notation["measures"]:
-        start = cursor
-        starts[measure["id"]] = start
-        meter = meters.get(start, meter)
-        nominal = 4 * doc["ppq"] * meter["numerator"] // meter["denominator"]
-        duration = _ticks(measure["durationQuarter"])
-        cursor += duration
-        pickup = measure.get("implicit", False)
-        # Pickup length and the final barline do not determine closing length.
-        closing = measure is notation["measures"][-1] and not pickup and duration < nominal
-        measures.append({"measureId": measure["id"], "label": measure["label"],
-                         "startTick": start, "endTickExclusive": cursor,
-                         "nominalTicks": nominal, "pickup": pickup, "shortFinal": closing,
-                         "rightBarline": measure.get("rightBarline", "regular")})
+    measures = _measure_rows(doc)
+    starts = {m["measureId"]: m["startTick"] for m in measures}
     rows = []
     for event in notation["events"]:
         key = event["id"]

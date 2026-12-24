@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Python example. 216 split positions, 16 join selections, pickups and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop"
+      "Python example. Checked 216 split positions, 16 join ranges, pickup, 3+2 to 2+3 in 5/8, 6/8 and OSTFP round-trip. No DAW or rendering tests. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "Python参照例。分割位置216件、結合範囲16件、弱起とOSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "Python参照例。分割位置216件、結合範囲16件、弱起、5/8の3＋2から2＋3への変更、6/8、OSTFP往復を確認。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "Python. 216 posiciones de división, 16 selecciones de unión, anacrusa y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "Ejemplo Python. 216 cortes, 16 uniones, anacrusa, cambio de 3+2 a 2+3 en 5/8, 6/8 e ida y vuelta OSTFP. Sin pruebas de DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "Python 示例。已验证216个拆分位置、16种合并选择、弱起和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "Python 示例。已验证 216 个拆分位置、16 个合并范围、弱起、5/8 从 3+2 改为 2+3、6/8 和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {

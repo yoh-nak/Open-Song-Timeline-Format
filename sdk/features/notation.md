@@ -29,7 +29,7 @@ Inspect staff and beam edits. Select a rest to find split positions, written val
 
 | Current support | Usage and evidence |
 |---|---|
-| Python example. 216 split positions, 16 join selections, pickups and OSTFP. No DAW or renderer. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Split rest](../../examples/sdk/notation-melody/staff.md#split-rest) · [Join rests](../../examples/sdk/notation-melody/staff.md#join-rests) · [Rest choices](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) · [Split positions](../../examples/sdk/notation-melody/staff.md#inspect-rest-splits) |
+| Python example. Checked 216 split positions, 16 join ranges, pickup, 3+2 to 2+3 in 5/8, 6/8 and OSTFP round-trip. No DAW or rendering tests. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 cases](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Split rest](../../examples/sdk/notation-melody/staff.md#split-rest) · [Join rests](../../examples/sdk/notation-melody/staff.md#join-rests) · [Rest choices](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) · [Split positions](../../examples/sdk/notation-melody/staff.md#inspect-rest-splits) · [Meter changes](../../examples/sdk/notation-melody/staff.md#rest-meter) |
 
 <a id="delete"></a>
 ## Delete a phrase
