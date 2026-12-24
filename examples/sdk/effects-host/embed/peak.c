@@ -789,7 +789,57 @@ static int trim_history_test(unsigned hz) {
     return 0;
 }
 
+static int replay_test(unsigned hz) {
+    for (int mode=0;mode<4;++mode) {
+        const size_t delay=mode==0 ? 0 : 5;
+        peak_insert *s=NULL,*ref=NULL;
+        CHECK(!peak_create_bypassable(hz,3,0,128,delay,4096,1,&s));
+        CHECK(!peak_create_bypassable(hz,32,0,128,delay,4096,1,&ref));
+        if (mode==3) {
+            CHECK(!peak_set_bypass(s,1) && !peak_reset(s,1));
+            CHECK(!peak_set_bypass(ref,1) && !peak_reset(ref,1));
+        }
+        float l[19],r[19],lr[38],warm[38],trim[19];
+        for (unsigned i=0;i<19;++i) {
+            trim[i]=i==2 ? 4.f : 1.f;
+            l[i]=lr[2*i]=i==2 ? 2.f : (i+1)/128.f;
+            r[i]=lr[2*i+1]=-.0625f;
+            warm[2*i]=l[i]*trim[i];
+            warm[2*i+1]=r[i]*trim[i];
+        }
+        CHECK(!peak_process_lr(ref,warm,19,38));
+        CHECK(peak_prime_history(s,l,r,19)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(peak_prime_trim(s,l,r,19,trim,19)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        if (mode%2) CHECK(!peak_replay_lr(s,lr,19,38,trim,19,19));
+        else CHECK(!peak_replay(s,l,r,19,trim,19,19));
+        CHECK(peak_replay(s,l,r,19,trim,19,18)==PORTABLE_DSP_C_RESOURCE_LIMIT);
+        CHECK(peak_replay_lr(s,lr,19,37,trim,19,19)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        if (delay) CHECK(peak_replay(s,l,r,4,trim,4,19)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        trim[18]=NAN;
+        CHECK(peak_replay(s,l,r,19,trim,19,19)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        trim[18]=1;
+        lr[37]=INFINITY;
+        CHECK(peak_replay_lr(s,lr,19,38,trim,19,19)==PORTABLE_DSP_C_NUMERIC_ERROR);
+        float x[]={.25f,-.125f,.125f,-.25f},y[4];
+        memcpy(y,x,sizeof x);
+        CHECK(!peak_process_lr(s,x,2,4) && !peak_process_lr(ref,y,2,4));
+        CHECK(!memcmp(x,y,sizeof x));
+        const float raw=delay ? l[14] : .25f;
+        CHECK(mode==3 ? x[0]==raw : (x[0]>0 && x[0]<raw));
+        size_t a,b;
+        do {
+            float u[6],v[6];
+            CHECK(!peak_drain_lr(s,u,3,6,&a) && !peak_drain_lr(ref,v,3,6,&b));
+            CHECK(a==b && !memcmp(u,v,2*a*sizeof(float)));
+        } while (a);
+        peak_destroy(s);
+        peak_destroy(ref);
+    }
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!replay_test(hz));
     CHECK(!trim_history_test(hz));
     CHECK(!prime_test(hz));
     CHECK(!cut_test(hz));

@@ -5,7 +5,7 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
-先読み区間で入力音量が変化した場合は[トリム履歴](#trim-history)を渡せます。ホストが補間後の線形ゲインを1フレームにつき1個、古い順に用意します。処理音だけに適用し、原音と再開後の操作は維持します。区間より前のリリース状態は復元しません。
+先読み区間で入力音量が変化した場合は[トリム履歴](#trim-history)を渡せます。ホストが補間後の線形ゲインを1フレームにつき1個、古い順に用意します。処理音だけに適用し、原音と再開後の操作は維持します。区間より前のリリース状態は復元しません。 [リリースの再現](#replay)
 
 再開時の無音を避けるには、[先読みの事前入力](#prime)で次の入力位置の直前から先読み分を古い順に渡します。最初に出るのは渡した区間の先頭です。現在のトリムを固定し、補間を進めずに履歴を作ります。区間より前のリリースや過去の操作は再現できません。
 
@@ -44,7 +44,7 @@
 <a id="en"></a>
 ## Stereo output protection
 
-If input gain varied during the lookahead interval, supply [trim history](#trim-history). Provide one effective linear gain per stereo frame after interpolation, oldest first. Only the wet path uses it. Dry audio and live controls are preserved. Earlier release state is excluded.
+If input gain varied during the lookahead interval, supply [trim history](#trim-history). Provide one effective linear gain per stereo frame after interpolation, oldest first. Only the wet path uses it. Dry audio and live controls are preserved. Earlier release state is excluded. [Release replay](#replay)
 
 To avoid startup silence, [prime the delay](#prime) with one lookahead of input immediately before the next input position, oldest first. Output starts with the oldest supplied pair. Trim stays fixed and ramps do not advance. Earlier release and control history are excluded.
 
@@ -83,7 +83,7 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
-Si cambió la ganancia de entrada, proporcione el [historial de ganancia](#trim-history) en orden cronológico, un valor lineal interpolado por cuadro estéreo. Solo afecta a la señal procesada. Se conservan la señal directa y los controles actuales. Se excluye la relajación anterior al intervalo.
+Si cambió la ganancia de entrada, proporcione el [historial de ganancia](#trim-history) en orden cronológico, un valor lineal interpolado por cuadro estéreo. Solo afecta a la señal procesada. Se conservan la señal directa y los controles actuales. Se excluye la relajación anterior al intervalo. [Reconstruir la relajación](#replay)
 
 Para evitar el silencio inicial, [prepare el retardo](#prime) con las muestras previas a la próxima entrada, en orden cronológico y por la duración de la anticipación. Sale primero el par más antiguo. La ganancia de entrada se mantiene y las rampas no avanzan. Se excluyen la relajación y los controles anteriores.
 
@@ -122,7 +122,7 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 <a id="zh"></a>
 ## 立体声输出峰值限制
 
-前瞻区间内的输入增益发生变化时，可传入[增益历史](#trim-history)。按时间顺序为每个立体声帧提供一个插值后的线性增益。仅作用于处理声，保留原声和当前控制状态。不恢复该区间之前的释放状态。
+前瞻区间内的输入增益发生变化时，可传入[增益历史](#trim-history)。按时间顺序为每个立体声帧提供一个插值后的线性增益。仅作用于处理声，保留原声和当前控制状态。不恢复该区间之前的释放状态。 [重建释放状态](#replay)
 
 要避免恢复时的静音，可[预填延迟](#prime)，按时间顺序传入下一输入位置之前一个前瞻长度的音频。首先输出最早的样本对。保持当前输入增益，不推进插值。无法恢复更早的释放和控制历史。
 
@@ -1038,9 +1038,50 @@ inverted polarity and gains from 0 to 47/16 in steps of 1/16. Release was
 zero. All 1440000 stereo frames matched the independent scan. Across 3000
 packets in 30 s, maximum DSP time was 460.1 µs and minimum queue margin
 was 19534.3 µs. No overruns, empty queues or late releases observed.
-Longer callback priming and actual DAW seeks remain unverified.
+For a longer interval see [release replay](#replay). Actual DAW seeks remain unverified.
 
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-trim-history > trim-history.csv
 python check_dense.py --peak-tail trim-history.csv
+```
+
+<a id="replay"></a>
+## Release replay · リリースの再現 · Reconstruir la relajación · 重建释放状态
+
+シーク先の直前まで、リミッターを初期化した位置から入力と補間済みゲインを渡します。先読みより古いピークの減衰も再現します。未入力の履歴は復元できません。長い区間は音声スレッド外で別インスタンスに準備してください。
+
+For a seek, replay from a known reset up to but excluding the next input frame. This includes older peaks in the release envelope. Missing history cannot be inferred. Prepare long spans on a separate instance off audio.
+
+Para saltar, envíe el audio y las ganancias desde un reinicio conocido hasta el cuadro anterior al destino. Se recupera la relajación de los picos incluidos. No se deduce el historial ausente. Prepare intervalos largos en otra instancia fuera del hilo de audio.
+
+跳转时，从已知复位点传入音频和插值后的增益，直到目标输入帧之前。可重建区间内峰值产生的释放过程，无法推断缺失的历史。长区间请在音频线程外用独立实例准备。
+
+```c
+int32_t peak_replay(peak_insert *s, const float *left, const float *right, size_t frames,
+                    const float *trims, size_t count, size_t budget);
+int32_t peak_replay_lr(peak_insert *s, const float *lr, size_t frames, size_t samples,
+                       const float *trims, size_t count, size_t budget);
+```
+
+[C99 example](peak_insert.h), unchanged SDK ABI. Existing prime calls still require exactly one lookahead.
+Between calls on the processing owner, supply oldest first, one finite linear gain in [0,4] per stereo frame.
+For example, with 48 frames of latency, call
+`peak_replay_lr(s, lr, 96, 192, trims, 96, 96)` before processing frame T.
+
+| Input / 入力 | Wet release / 減衰 | Dry delay / 原音 |
+|---|---|---|
+| T−96 … T−49 | Included / 反映 | Discarded / 破棄 |
+| T−48 … T−1 | Included / 反映 | Retained / 保持 |
+
+Success returns PORTABLE_DSP_C_OK, clears the meter, replaces history without emitting audio and leaves live ramps frozen. Set live controls separately.
+Work scales with frames. Above budget returns PORTABLE_DSP_C_RESOURCE_LIMIT.
+Shorter than latency, missing nonempty buffers, invalid gains or wrong lengths return PORTABLE_DSP_C_INVALID_ARGUMENT.
+Nonfinite or overflowing audio returns PORTABLE_DSP_C_NUMERIC_ERROR. Validation precedes reset.
+
+[Independent C test](embed/peak.c) at 44.1/48 kHz replayed 19 frames in chunks up to three with release 128 and latency 0 or 5. Resumed output and drain matched continuous processing byte for byte.
+[Muted WASAPI](peak-replay.csv) on Windows x64 at 48 kHz used **zero release** for timing. All 1440000 stereo frames matched, with 175 replays of 96 frames in 30 s. Maximum DSP time across 3000 packets was 429.3 µs, minimum margin 19567.8 µs, no overruns. No DAW test.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-replay > replay.csv
+python check_dense.py --peak-tail replay.csv
 ```
