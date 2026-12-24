@@ -434,12 +434,56 @@ def _tie_boundaries(doc):
     return boundaries
 
 
+def _beam_position(event):
+    return event["voiceId"], event["measureId"], _ticks(event["offsetQuarter"])
+
+
+def _beam_breaks(source, doc):
+    notation = doc["notation"]
+    _, cuts, _ = _beam_map(source, notation)
+    return {_beam_position(e) for e in notation["events"] if e["id"] in cuts}
+
+
+def _restore_beams(candidate, after, breaks):
+    # New segments can inherit old IDs. Reapply only the original breaks,
+    # choosing one principal head per chord, regardless of its display staff.
+    heads = {}
+    for event in after["notation"]["events"]:
+        if event["kind"] == "note" and "grace" not in event:
+            heads.setdefault(_beam_position(event), event["id"])
+    if not breaks <= heads.keys():
+        raise StaffEditError("BEAM_BREAK_CONFLICT")
+    try:
+        return stage_notation_beams(candidate, [heads[k] for k in sorted(breaks)]).copy_bytes()
+    except SdkError:
+        raise StaffEditError("BEAM_BREAK_CONFLICT") from None
+
+
+def _grace_targets(doc):
+    # Compare the musical attachment, not the segment number or its new offset.
+    events = doc["notation"]["events"]
+    principals = {e["id"]: e for e in events if e["kind"] == "note" and "grace" not in e}
+    result = {}
+    for event in events:
+        if "grace" not in event:
+            continue
+        grace = dict(event["grace"])
+        anchor = principals[grace.pop("anchorEventId")]
+        tick = _ticks(anchor["offsetQuarter"])
+        if grace["placement"] == "after":
+            tick += _ticks(anchor["durationQuarter"])
+        owner = anchor["id"].removeprefix("event:").rsplit(":", 1)[0]
+        result[event["id"]] = (owner, anchor["measureId"], tick, grace, event["voiceId"],
+                               event["staffId"], event["value"], event["writtenPitch"], event.get("soundingPitch"))
+    return result
+
+
 def _edit_tie(source, expected_sha256, note_id, source_tick, action):
     doc, _, _, _ = _review_piano(source, expected_sha256)
     return _stage_tie(doc, source, expected_sha256, note_id, source_tick, action)
 
 
-def _stage_tie(doc, source, expected_sha256, note_id, source_tick, action):
+def _stage_tie(doc, source, expected_sha256, note_id, source_tick, action, breaks=None):
     if action not in ("split-note", "join-note") or type(source_tick) is not int or not isinstance(note_id, str):
         raise StaffEditError("INVALID_SELECTION")
     notes = {n["id"]: n for track in doc["tracks"] for n in track["clips"][0]["notes"]}
@@ -466,7 +510,12 @@ def _stage_tie(doc, source, expected_sha256, note_id, source_tick, action):
         candidate = stage_notation_splits(source, rows).copy_bytes()
     except SdkError:
         raise StaffEditError("UNSUPPORTED_TIE_EDIT") from None
+    if breaks is None:
+        breaks = _beam_breaks(source, doc)
+    candidate = _restore_beams(candidate, json.loads(candidate), breaks)
     after = json.loads(candidate)
+    if _grace_targets(after) != _grace_targets(doc):
+        raise StaffEditError("GRACE_ANCHOR_CONFLICT")
     result = _tie_boundaries(after)
     if ({k for k, owned in result.items() if owned} != manual or
             after["tracks"] != doc["tracks"] or after["timeline"] != doc["timeline"]):
@@ -516,6 +565,7 @@ def inspect_ties(source: bytes, event_id: str) -> dict:
               "measureId": bar["measureId"], "measureStartTick": origin, "measureEndTickExclusive": stop,
               "startTick": start, "endTickExclusive": end, "ppq": doc["ppq"], "gridTicks": grid,
               "candidates": [], "excluded": [], "reason": None}
+    breaks = _beam_breaks(source, doc)
     for tick in sorted(positions):
         if not start < tick < end:
             continue
@@ -523,9 +573,9 @@ def inspect_ties(source: bytes, event_id: str) -> dict:
         action = "join-note" if identity in owners else "split-note"
         context = {"manualNoteIds": owners, "tieBefore": (identity, tick) in boundaries}
         try:
-            _, preview = _stage_tie(doc, source, revision, identity, tick, action)
+            _, preview = _stage_tie(doc, source, revision, identity, tick, action, breaks)
         except StaffEditError as exc:
-            if str(exc) not in ("BARLINE", "UNSUPPORTED_TIE_EDIT"):
+            if str(exc) not in ("BARLINE", "UNSUPPORTED_TIE_EDIT", "BEAM_BREAK_CONFLICT", "GRACE_ANCHOR_CONFLICT"):
                 raise
             reason = "OFF_TUPLET_GRID" if tick in tuplet_interiors else str(exc)
             report["excluded"].append(dict(context, sourceTick=tick, action=action, reason=reason))

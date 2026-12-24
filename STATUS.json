@@ -28896,7 +28896,8 @@
     "chordSelection": "examples/sdk/notation-melody/move_staff.py reports chord members by voice and segment, including display staff and playback IDs. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified 12 individual selections across three tied bars, both staff directions, simultaneous voices and rest round-trip. Python reference example only, no DAW or rendering.",
     "manualTieEdits": "examples/sdk/notation-melody/move_staff.py split-note and join-note preserve other manual requests and preview tie visibility. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified shared requests, staff selection, other voice, dotted and plain modes, exact restoration and 8 rejections. Reference example only, no DAW or rendering.",
     "tieInspection": "examples/sdk/notation-melody/move_staff.py inspect-ties reports per-bar candidates, manual chord requests and exclusions. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified 9 ordinary and tuplet positions with exact restoration, pickup and off-grid exclusions. tools/check_rest_split.mjs compares shared chord candidate hashes. Reference example only, no DAW or rendering.",
-    "next": "Check tie inspection and edits around manual beam breaks and notated grace anchors."
+    "tieAttachments": "examples/sdk/notation-melody/move_staff.py rebinds primary breaks by voice and position and checks grace ownership and timing. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified both voices, renumbering, before and after graces, exact restoration and beam conflict rejection. Python reference only. Direct SDK split calls and DAW rendering are outside this protection.",
+    "next": "Check primary beam preservation in direct TypeScript and Python notation split writers."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",

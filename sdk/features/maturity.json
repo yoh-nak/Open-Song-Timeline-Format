@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Python example. Tie scans, pickup, triplets, quintuplets, shared chords, 216 rest positions, OSTFP. Fixed clefs and interval. No DAW or rendering test. Windows x64 · SDK 1.1.27 + develop"
+      "Python example. Tie edits retain primary beam breaks and grace anchors in both voices. 216 rest positions, OSTFP. Fixed clefs and interval. No DAW or rendering test. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "Python参照例。タイ候補、弱起、3・5連符、和音の分割指定と個別解除、休符位置216件、OSTFP往復を確認。音部記号と移調量は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "Python参照例。両声部でタイ編集時の連桁の切れ目と前打音・後打音の保持、結合の競合、休符位置216件、OSTFP往復を確認。音部記号と移調量は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "Ejemplo Python. Ligaduras, anacrusa, tresillos, quintillos, acordes, 216 posiciones de silencio y OSTFP. Claves e intervalo fijos. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "Ejemplo Python. Ligaduras con barras y adornos en ambas voces, 216 posiciones de silencio y OSTFP. Claves e intervalo fijos. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "Python 示例。已验证延音线候选位置、弱起、三连音和五连音、和弦逐音撤销、216 个休止符位置及 OSTFP 往返。谱号和移调量固定。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "Python 示例。已验证双声部延音线编辑保留主符杠断点和前后倚音、合并冲突、216 个休止符位置及 OSTFP 往返。谱号和移调量固定。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {

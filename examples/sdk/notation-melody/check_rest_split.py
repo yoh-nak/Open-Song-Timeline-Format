@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 
 from ostf_sdk.core import (CoreNotePlacement, stage_notation_beams, stage_notation_ending,
+                           stage_notation_grace_notes,
                            stage_notation_rests, stage_notation_spelling,
                            stage_notation_transposition, stage_piano_score)
 from move_staff import (StaffEditError, edit_tie, preview_tie, inspect_ties, inspect_beams, inspect_rest_joins, inspect_rest_splits,
@@ -497,6 +498,49 @@ def check_tie_inspection():
     print("PASS tie scans across pickup, ordinary notes, triplets and quintuplets with exact rejoin")
 
 
+def check_tie_attachments():
+    def breaks(score):
+        return [(e["voiceId"], e["sourceTick"]) for e in inspect_beams(score)["events"]
+                if e["action"] == "join"]
+
+    for upper in (True, False):
+        hand = [CoreNotePlacement("held:a", 0, 360, 60), CoreNotePlacement("tail", 360, 480, 62)]
+        other = [CoreNotePlacement("one", 0, 240, 48), CoreNotePlacement("two", 240, 480, 50)]
+        hands = (hand, other) if upper else (other, hand)
+        piano = stage_piano_score(1, *hands, ["held:a"], dotted=True).copy_bytes()
+        graces = [("pre", "held:a", "before", 59, "16th", True),
+                  ("post", "held:a", "after", 61, "eighth", False)]
+        ornate = stage_notation_grace_notes(piano, graces).copy_bytes()
+        cuts = ["event:tail:0", "event:two:0"]
+        source = stage_notation_beams(ornate, cuts).copy_bytes()
+        voice = "voice" if upper else "lower-voice"
+        first = edit_tie(source, digest(source), "held:a", 120, "split-note")
+        assert breaks(first) == breaks(source)
+        assert edit_tie(first, digest(first), "held:a", 120, "join-note") == source
+
+        # The break at 240 must move from segment 1 to 2 when a new cut is inserted at 120.
+        base = edit_tie(source, digest(source), "held:a", 240, "split-note")
+        protected = stage_notation_beams(base, cuts + ["event:held:a:1"]).copy_bytes()
+        report = inspect_ties(protected, "event:held:a:0")
+        assert [(e["sourceTick"], e["reason"]) for e in report["excluded"]] == [(240, "BEAM_BREAK_CONFLICT")]
+        for operation in (preview_tie, edit_tie):
+            try:
+                operation(protected, digest(protected), "held:a", 240, "join-note")
+            except StaffEditError as error:
+                assert str(error) == "BEAM_BREAK_CONFLICT"
+            else:
+                raise AssertionError("Lost manual beam break")
+        changed = edit_tie(protected, digest(protected), "held:a", 120, "split-note")
+        assert digest(changed) == report["candidates"][0]["candidateSha256"]
+        assert breaks(changed) == breaks(protected)
+        assert [tick for v, tick in breaks(changed) if v == voice] == [240, 360]
+        events = json.loads(changed)["notation"]["events"]
+        assert [e["grace"]["anchorEventId"] for e in events if "grace" in e] == [
+            "event:held:a:0", "event:held:a:2"]
+        assert edit_tie(changed, digest(changed), "held:a", 120, "join-note") == protected
+    print("PASS manual beam breaks in both voices, renumbered segments, grace anchors and conflicts")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
@@ -510,3 +554,4 @@ if __name__ == "__main__":
     check_chord_selection()
     check_manual_ties()
     check_tie_inspection()
+    check_tie_attachments()
