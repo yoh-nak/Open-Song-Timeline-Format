@@ -121,7 +121,7 @@ Run the commands above in order with Python 3.10+ without optimization. The C++ 
 <a id="timing"></a>
 ## CLAP timing · Instrument probe 1 · 2026-12-23
 
-[CLAP blocks](#slices) · [120 s](#sustained) · [MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
+[CC66 WASAPI](#pedal-replay) · [CLAP blocks](#slices) · [120 s](#sustained) · [MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
 
 Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-rc.6
 SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
@@ -308,3 +308,35 @@ No empty queues or estimated nonpositive margins in these runs. The separate unp
 | 128 | 93.4 / 2297.3 / 12342.9 | 38 |
 | 256 | 187.4 / 3352.1 / 14959.5 | 10 |
 | 480 | 354.5 / 4622.6 / 17159.6 | 2 |
+
+<a id="pedal-replay"></a>
+### CC66 · WASAPI · 2026-12-24
+
+**日本語**　公開版rc.7のCLAPモジュールを、developの試験ホストで検証します。ホストが16チャンネルでソステヌート、再打鍵、サステインの併用を繰り返します。別のインスタンスにはペダルを送らず、保持が終わる位置まで離鍵を遅らせます。分割処理した出力と未分割の比較演奏が全サンプルで一致することを確認します。実ペダル入力、実DAW、可聴出力は未検証です。
+
+**English** Build the module from the public rc.7 ZIP and the probe from develop. The host injects MIDI on 16 channels, repeating sostenuto, retriggers and overlapping sustain. A fresh offline instance receives no pedals and delays note-offs until the expected releases. Every stereo sample from the sliced stream must equal the unsplit reference. No physical pedal, DAW or audible output was tested.
+
+**Español** Compile el módulo del ZIP público rc.7 y el anfitrión de develop. Este envía eventos MIDI en 16 canales con sostenuto, repeticiones y pedal de resonancia. Otra instancia sin pedales retrasa las liberaciones hasta el momento previsto. Se exige coincidencia exacta entre las muestras procesadas por tramos y la referencia sin división. Sin prueba de pedal físico, DAW ni salida audible.
+
+**简体中文**　从公开的 rc.7 ZIP 构建模块，从 develop 构建测试宿主。宿主在 16 个通道发送 MIDI 事件，重复测试选择性延音、重复触键与延音踏板叠加。另一个实例不接收踏板事件，而是将松键推迟到预期释放时刻。分段处理与未分段离线参考的每个立体声样本必须完全一致。未测试实体踏板、DAW 或可听输出。
+
+Use a fresh directory with OSTFSynth.clap and the MSVC x64 environment described above. The released host predates this option.
+
+```powershell
+& "$env:SRC/clap-test.cmd"
+if ($LASTEXITCODE) { throw "host" }
+./clap_host.exe --wasapi-pedals
+if ($LASTEXITCODE) { throw "pedal replay" }
+python "$env:SRC/wasapi.py" wasapi-pedals.csv
+```
+
+SRC points to the develop plugin directory. The [event generator](clap_device.hpp) rotates all four programs every 32 packets. Each channel holds one voice with CC66 at offset 128 and releases its key at the last frame of packet 2 (zero-based). A second voice uses either the same or a different key. Repeated CC66 high must not latch the later voice. Half the channels add CC64 before CC66 lifts. The pedal-free reference uses delayed key releases in packets 10 and 14. The CSV adds pedal_phase (0–31) and records timings per packet. A mismatch returns failure before writing the CSV.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · Instrument probe 1 · public rc.7 · silent WASAPI shared stereo · MMCSS Audio · 48 kHz · 480 frames per packet · 32 voices maximum · 128-frame CLAP limit
+
+| Measurement | Median µs | p99 µs | Maximum µs | Over 10 ms |
+|---|---:|---:|---:|---:|
+| Process including splits | 177.0 | 577.7 | 760.0 | 0 / 1024 |
+| Wake to release | 191.3 | 604.4 | 786.5 | 0 / 1024 |
+
+32 cycles, 4096 CLAP calls, 491520 stereo frames matched numerically at zero tolerance. No empty queue or estimated nonpositive margin. Minimum estimated margin 11218.3 µs. The same probe with the earlier rc.6 module failed at packet 2, frame 479, channel 0, the first key release. This is a single 10.24 s run. The 128-frame limit does not establish a 128-frame device period.

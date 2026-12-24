@@ -35,8 +35,44 @@ static clap_process_status process_slices(const clap_plugin_t *p,const clap_proc
     return next==input.items.size() ? CLAP_PROCESS_CONTINUE : CLAP_PROCESS_ERROR;
 }
 
+// Each 32-packet cycle uses two voices per channel. The offline reference
+// emits only program and key events, delaying key-up until the last pedal lifts.
+static void pedal_events(Queue &q,unsigned n,unsigned packet,bool reference) {
+    q.items.clear();
+    const unsigned phase=packet%32;
+    const auto boundary=std::min(128u,n-1);
+    for (int c=0;c<16;++c) {
+        const int key=48+c;
+        const int later=(c&1) ? key : key+12;
+        const bool sustain=(c&2)!=0;
+        switch (phase) {
+        case 0:
+            q.add(0,192+c,(c+packet/32)%4);
+            q.add(0,144+c,key,100);
+            break;
+        case 1: if (!reference) q.add(boundary,176+c,66,64); break;
+        case 2: if (!reference) q.add(n-1,128+c,key); break;
+        case 3: q.add(0,144+c,later,85); break;
+        case 4: if (!reference) q.add(n/2,176+c,66,127); break;
+        case 5: if (!(c&1)) q.add(n-1,128+c,later); break;
+        case 8: if (!reference && sustain) q.add(0,176+c,64,127); break;
+        case 10:
+            if (!reference) q.add(boundary,176+c,66,63);
+            else if (!sustain) q.add(boundary,128+c,key);
+            break;
+        case 14:
+            if (sustain) {
+                if (reference) q.add(n-1,128+c,key);
+                else q.add(n-1,176+c,64,0);
+            }
+            break;
+        case 16: if (c&1) q.add(n/2,128+c,later); break;
+        }
+    }
+}
+
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
-                      bool periodic,bool sliced,unsigned requested,
+                      bool periodic,bool sliced,bool pedals,unsigned requested,
                       const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id) {
     using Microsoft::WRL::ComPtr;
     DEVICE_OK(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
@@ -140,7 +176,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             LARGE_INTEGER sampled;
             CHECK(QueryPerformanceCounter(&sampled));
             const UINT32 n=capacity-pad;
-            block_events(q,n,i+64);
+            if (pedals) pedal_events(q,n,i,false);
+            else block_events(q,n,i+64);
             b.frames_count=n;
             ULONG64 before,after;
             CHECK(QueryThreadCycleTime(GetCurrentThread(),&before));
@@ -199,7 +236,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         size_t read=0;
         for (unsigned i=0;i<count;++i) {
             const auto n=rows[i].frames;
-            block_events(q,n,i+64);
+            if (pedals) pedal_events(q,n,i,true);
+            else block_events(q,n,i+64);
             b.frames_count=n;
             CHECK(ref->process(ref,&b)==CLAP_PROCESS_CONTINUE);
             for (UINT32 j=0;j<n;++j) for (unsigned c=0;c<2;++c) {
@@ -212,13 +250,15 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         CHECK(read==written);
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
-    const std::string path=sliced ? "wasapi-slice-"+std::to_string(requested)+".csv"
+    const std::string path=pedals ? "wasapi-pedals.csv"
+                                    : sliced ? "wasapi-slice-"+std::to_string(requested)+".csv"
                                     : periodic ? "wasapi-period-"+std::to_string(requested)+".csv"
                                     : (sustained ? "wasapi-long.csv" : "wasapi.csv");
     std::ofstream out(path);
     out<<"pass,block,frames,padding,interval_us,process_us,submit_us,peak,pad_to_release_us,thread_cycles,mmcss";
     if (periodic) out<<",engine_frames";
     if (sliced) out<<",slice_limit";
+    if (pedals) out<<",pedal_phase";
     out<<"\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {
@@ -226,6 +266,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         out<<i/count<<','<<i%count<<','<<x.frames<<','<<x.padding<<','<<x.interval<<','
            <<x.process<<','<<x.submit<<','<<x.peak<<','<<x.after_pad<<','<<x.cycles<<','<<mmcss;
         if (periodic || sliced) out<<','<<requested;
+        if (pedals) out<<','<<i%32;
         out<<'\n';
         empty+=x.padding==0;
         late+=x.process>x.frames*1e6/48000.;
