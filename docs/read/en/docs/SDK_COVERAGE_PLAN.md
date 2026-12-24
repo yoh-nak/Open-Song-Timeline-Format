@@ -81,6 +81,8 @@
 
 [separation-host/33](../../../../examples/sdk/separation-host/README.md#verify-range) · Windows x64 rc.4, Python 3.12.14. Standalone HPSS reconstruction, seven selections per mode. Verified snapshot reuse, cancellation, retry and one-frame checks.
 
+[separation-host/34](../../../../examples/sdk/separation-host/README.md#error-spans) · Windows x64 rc.4, Python 3.12.14. Synthetic HPSS, right percussion shifted one frame. At 0.00004 the right had 236 linked and 18 independent spans, the left zero. Resume exact.
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · In the Python --refine-harmonics example, false changes fell from 16 to zero across 64 synthetic mixtures lasting 80–200 ms. All 16 solo decay controls corrected ±25 cent offsets.
@@ -1166,6 +1168,8 @@ The offline onset-pitch-ceiling/1 example compared four ceilings on 519 flute an
 The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643 centers. Choosing the lower pitch when neighbors were inconclusive recovered two label matches but lost 29 high matches. No automatic change.
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
+
+The offline onset-shared-drift/1 example preserved the center frequency ratio under three shared shifts in 12 windows. All matched independent decisions, recovering one match and losing three with the bilateral residual check.
 
 The offline onset-period-drift/1 example found both local candidates in all 12 adjacent windows. Requiring smaller residuals on both sides retained one correction but lost three matches versus two with fixed periods.
 

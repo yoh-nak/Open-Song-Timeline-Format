@@ -1,4 +1,16 @@
 {
+  "以前の643件に固定周期、個別探索、共通変位の同じ判定を適用し、楽器別に修正可能な件数と一致の増減を測る。": {
+    "en": "Apply the same fixed, independent and shared period checks to the earlier 643 centers and count opportunities, gains and losses by instrument.",
+    "ja": "以前の643件に固定周期、個別探索、共通変位の同じ判定を適用し、楽器別に修正可能な件数と一致の増減を測る。",
+    "es": "Aplicar las mismas pruebas de periodos fijos, independientes y compartidos a los 643 centros anteriores y contar oportunidades, aciertos ganados y perdidos por instrumento.",
+    "zh": "对先前643例应用相同的固定周期、独立搜索和共同偏移判定，按乐器统计可修正例数和命中增减。"
+  },
+  "The offline onset-shared-drift/1 example preserved the center frequency ratio under three shared shifts in 12 windows. All matched independent decisions, recovering one match and losing three with the bilateral residual check.": {
+    "en": "The offline onset-shared-drift/1 example preserved the center frequency ratio under three shared shifts in 12 windows. All matched independent decisions, recovering one match and losing three with the bilateral residual check.",
+    "ja": "オフライン例 onset-shared-drift/1 は前後12窓で中央の周波数比を保つ共通変位3方式を比較。どれも個別探索と同じ判定で、前後両窓の誤差比較で一致1件を回復し3件を失った。",
+    "es": "El ejemplo sin conexión onset-shared-drift/1 conservó la razón de frecuencias con tres desplazamientos comunes en 12 ventanas. Todos coincidieron con las decisiones independientes, recuperando un acierto y perdiendo tres al comparar ambos lados.",
+    "zh": "离线示例 onset-shared-drift/1 在12窗中用3种共同偏移保持中央频率比。判定均与独立搜索相同，前后两窗比较恢复1个命中，丢失3个。"
+  },
   "前後窓で両候補に同じ音高変位を適用し、個別に再探索した場合と周期を固定した場合の誤判定を比較する。": {
     "en": "Compare shared pitch shifts for both octave candidates with independent shifts and fixed periods on the same windows.",
     "ja": "前後窓で両候補に同じ音高変位を適用し、個別に再探索した場合と周期を固定した場合の誤判定を比較する。",

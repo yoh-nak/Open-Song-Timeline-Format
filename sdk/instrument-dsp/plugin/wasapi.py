@@ -29,6 +29,10 @@ def analyze(rows):
     faded = "mute_fade_frames" in rows[0]
     pan_fields = ("pan_events", "left_peak", "right_peak")
     panning = any(key in rows[0] for key in pan_fields)
+    variable = "mix_blocks" in rows[0]
+    widths = []
+    if variable and not panning:
+        raise ValueError("variable blocks require the stereo mix trace")
     if panning and not faded:
         raise ValueError("pan trace requires the mute envelope")
     if faded and not controlled:
@@ -156,6 +160,18 @@ def analyze(rows):
                 end = mix_frame + frames
                 if not 0 < frames <= 8192:
                     raise ValueError("invalid mix length")
+                if variable:
+                    pattern = (1, 63, 64, 127, 128, 97, 255, 256)
+                    remaining = frames
+                    index = (mix_frame // 480) % len(pattern)
+                    before = len(widths)
+                    while remaining:
+                        width = min(pattern[index % len(pattern)], remaining, limit)
+                        widths.append(width)
+                        remaining -= width
+                        index += 1
+                    if row.get("mix_blocks") != str(len(widths)-before):
+                        raise ValueError(f"invalid variable block count in packet {i}")
                 pan_count = changes = muted = 0
                 for cycle in range(mix_frame // 15360, (end - 1) // 15360 + 1):
                     base = cycle * 15360
@@ -246,6 +262,9 @@ def analyze(rows):
         print("CC66 cycles", count // 32, "stereo frames", sum(int(x["frames"]) for x in rows))
     if sliced:
         calls = sum((int(x["frames"]) + limit - 1) // limit for x in rows)
+        if variable:
+            calls = len(widths)
+            print("variable mix blocks", calls, "frames", min(widths), "to", max(widths))
         if mixing:
             calls *= 3
             if controlled:

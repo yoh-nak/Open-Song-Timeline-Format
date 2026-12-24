@@ -875,16 +875,43 @@ Windows x64 · Node 24.19.0 · CPython 3.12.14 · 2 voices × 2 openings × 2 pi
 | 720 | 480 | 0 | 480 | rejected without a continuation |
 | 720 | 480 | 0 | 480 | retained with a prior manual split at tick 480 |
 
-JA · 音符の開始と終了を固定して弱起を延ばすと、480 Tick の記号は新しい小節頭に移らず、同じ音符IDの同じ演奏位置に残ります。タイの継続音が消える場合は保存前に停止します。記号が必要な場合は拍子変更の前に元の位置で手動分割を指定してください。720 Tick の例では分割と拍子変更の順序で自動連桁が変わるため、連桁も確認してください。
+JA · 音符の開始と終了を固定して弱起を延ばすと、480 Tick の記号は新しい小節頭に移らず、同じ音符IDの同じ演奏位置に残ります。タイの継続音が消える場合は保存前に停止します。記号が必要な場合は拍子変更の前に元の位置で手動分割を指定してください。720 Tick の例では[操作順と連桁](#beam-rebar)も確認できます。
 
-EN · With playback gates fixed, the sign stays on the same note ID at tick 480. If that continuation disappears, the edit fails. To keep the sign, explicitly split at its original position before changing meter. Review automatic beams, which can differ with edit order in the 720-tick case.
+EN · With playback gates fixed, the sign stays on the same note ID at tick 480. If that continuation disappears, the edit fails. To keep the sign, explicitly split at its original position before changing meter. See [beam grouping after a pickup edit](#beam-rebar).
 
-ES · Si se mantienen los tiempos de la nota, el signo permanece en el mismo ID y tick 480. Si desaparece la continuación, se rechaza la edición. Para conservar el signo, divida la nota en esa posición antes de cambiar el compás. En el ejemplo de 720 ticks, revise las barras automáticas porque dependen del orden de edición.
+ES · Si se mantienen los tiempos de la nota, el signo permanece en el mismo ID y tick 480. Si desaparece la continuación, se rechaza la edición. Para conservar el signo, divida la nota en esa posición antes de cambiar el compás. Consulte [las barras al editar la anacrusa](#beam-rebar).
 
-ZH · 保持音符起止位置时，记号仍附在同一音符 ID 的第 480 Tick。若延音线的后续音消失，编辑会被拒绝。要保留记号，请先在原位置手动拆分，再改拍号。720 Tick 示例中的自动符杠可能随编辑顺序改变，请检查分组。
+ZH · 保持音符起止位置时，记号仍附在同一音符 ID 的第 480 Tick。若延音线的后续音消失，编辑会被拒绝。要保留记号，请先在原位置手动拆分，再改拍号。参见[弱起编辑与符杠](#beam-rebar)。
 
 ~~~sh
 node tools/check_courtesy_rebar.mjs sdk/typescript python sdk/python/src
 ~~~
 
 Windows x64 · Node 24.19.0 · CPython 3.12.14 · 36 exact round trips / 12 missing continuations / 4 additional truncation checks · `SDK.INVALID_ARGUMENT` · `/notation/events`
+
+<a id="beam-rebar"></a>
+
+## Pickup edits and beams / 弱起の長さと連桁 / Anacrusa y barras / 弱起与符杠
+
+[TypeScript + Python · check_beam_rebar.mjs](../../../tools/check_beam_rebar.mjs) · develop · 480 PPQ
+
+| Source Tick | 0–240 | 240–480 | 480–720 | 720 |
+|---|---|---|---|---|
+| Split → resize | eighth | beam start | beam end | barline |
+| Resize → split | eighth | beam start | beam end | barline |
+
+JA · 4/4拍子で弱起を480から720 Tickに延ばし、両声部の持続音を480 Tickで手動分割します。どちらを先に行っても、240 Tickと480 Tickから始まる八分音符は同じ連桁に入ります。分割を含むスコアで拍の区切りを変えると、元の拍内の主連桁の切れ目を声部とSource Tickで引き継ぎます。切れ目を新しい小節線と区別して保持できない場合は変更を止めます。
+
+EN · In 4/4, extend a pickup from 480 to 720 ticks and split both held notes at tick 480. Either order beams the eighths starting at 240 and 480 together. When the beat grid changes with manual splits present, existing within-beat primary breaks follow voice and Source Tick. A break that would be indistinguishable from the new barline blocks the edit.
+
+ES · En 4/4, alargue la anacrusa de 480 a 720 ticks y divida las notas sostenidas de ambas voces en el tick 480. En ambos órdenes se unen las corcheas que empiezan en 240 y 480. Con divisiones manuales, las separaciones de barra primaria dentro del pulso siguen la voz y el Source Tick. Si una separación coincide con la nueva línea de compás y no se puede conservar, se rechaza el cambio.
+
+ZH · 在 4/4 拍中将弱起从 480 延长至 720 Tick，并在 480 Tick 拆分两个声部的长音。两种顺序都会把始于 240 和 480 Tick 的八分音符连在一起。有手动拆分时，改变拍组会按声部和 Source Tick 保留拍内主符杠断点。如果断点与新小节线重合而无法单独保留，则拒绝编辑。
+
+~~~sh
+node tools/check_beam_rebar.mjs sdk/typescript python sdk/python/src
+~~~
+
+Windows x64 · Node 24.19.0 · CPython 3.12.14 · 16 exact reversals · 4 conflicts
+
+`SDK.INVALID_ARGUMENT` · `/notation/spans` · `Cannot retain primary beam break in lower-voice at Source Tick 720.`

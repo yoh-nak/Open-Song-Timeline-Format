@@ -36,7 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
-Compare shared pitch shifts for both octave candidates with independent shifts and fixed periods on the same windows.
+Apply the same fixed, independent and shared period checks to the earlier 643 centers and count opportunities, gains and losses by instrument.
 
 Future plugin displays can reuse existing DSP analysis. The proposal in `examples/sdk/audio-analysis/display-data.md` separates available readings from missing data and considers safe handoff to a host. It adds no GUI or API and leaves the current analysis work in place.
 

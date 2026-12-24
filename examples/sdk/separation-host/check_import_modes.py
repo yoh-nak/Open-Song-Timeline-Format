@@ -3,6 +3,7 @@
 import argparse
 import ctypes
 import hashlib
+from itertools import groupby
 import json
 import math
 import os
@@ -96,6 +97,50 @@ def selections(pair, source, dry, a, b):
     print(pair.mode, len(ranges), "selections, snapshot reuse and retry OK")
 
 
+def verify_spans(folder, source, cmd, errors):
+    expected = []
+    for above, group in groupby(enumerate(errors), key=lambda row: row[1] > 0.00004):
+        if above:
+            run = list(group)
+            start = run[0][0]
+            offset, peak = max(run, key=lambda row: row[1])
+            expected.append(dict(input_start=str(ORIGIN+start), timeline_start=str(START+start),
+                                 frames=len(run), peak=peak, peak_input_frame=str(ORIGIN+offset),
+                                 peak_timeline_frame=str(START+offset)))
+    require(len(expected) > 2, "Expected multiple separated runs")
+    result = subprocess.run(cmd+["--max-spans", "2"], cwd=folder.parent, capture_output=True)
+    cli = json.loads(result.stdout)["reconstruction"]
+    require(result.returncode == 1 and cli["left"]["span_count"] == 0 and
+            cli["left"]["spans"] == [] and cli["right"]["spans"] == expected[:2]
+            and cli["right"]["span_count"] == len(expected)
+            and cli["right"]["next_timeline_start"] == expected[2]["timeline_start"]
+            and cli["right"]["over_limit"] == sum(r["frames"] for r in expected),
+            "Bounded CLI span report")
+    with StereoPair.open(folder) as pair, pair.open_reference(source) as ref:
+        for cap in (-1, True, 4097, 1.5):
+            reject(lambda: ref.measure(limit=0, max_spans=cap))
+        reject(lambda: ref.measure(max_spans=2))
+        cancel = Mock(side_effect=[None, InterruptedError])
+        reject(lambda: ref.measure(limit=0.00004, max_spans=2, checkpoint=cancel), InterruptedError)
+        for block in (4093, 65536):
+            side = ref.measure(limit=0.00004, block=block, max_spans=4096)["right"]
+            require(side["spans"] == expected and side["next_timeline_start"] is None,
+                    "Span drift at block boundary")
+        resume = int(cli["right"]["next_timeline_start"])
+        tail = ref.measure(resume, START+FRAMES-resume, limit=0.00004, max_spans=4096)
+        require(tail["right"]["spans"] == expected[2:], "Skipped or repeated run")
+        hit = next(r for r in expected if r["frames"] >= 2)
+        pos = int(hit["timeline_start"])
+        clipped = ref.measure(pos, 2, limit=0.00004, block=1, max_spans=1)["right"]
+        require(clipped["span_count"] == 1 and clipped["spans"][0]["frames"] == 2,
+                "Split adjacent frames")
+        peak = int(hit["peak_timeline_frame"])
+        equal = ref.measure(peak, 1, limit=hit["peak"], max_spans=1)["right"]
+        require(equal["spans"] == [] and equal["over_limit"] == 0, "Included equal threshold")
+        require(pair.read(peak, 1).start == peak, "Cannot navigate to peak")
+    print(folder.name, len(expected), "right spans, first two and resume exact")
+
+
 def reconstruction(folder, source):
     cmd = [sys.executable, "-I", "-S", "import_modes.py", folder.name,
            "--source", str(source.resolve()), "--limit", "0.00004"]
@@ -134,6 +179,18 @@ def reconstruction(folder, source):
             require(report[side]["over_limit"] == 0 and retry[side]["over_limit"] is None,
                     "Unexpected threshold result")
             print(pair.mode, side, "peak", peak, "RMS", rms)
+        # A nonzero limit selects many left-side quantization residuals.
+        limited = pair.measure_reconstruction(source, start=START+4091, frames=4097,
+                                              limit=0.00001, max_spans=3)
+        for ch, side in enumerate(("left", "right")):
+            flags = [abs(dry[i]/32768-(a[i]+b[i])) > 0.00001
+                     for i in range(2*4091+ch, 2*8188, 2)]
+            runs = [len(list(g)) for above, g in groupby(flags) if above]
+            row = limited[side]
+            require(row["span_count"] == len(runs) and row["over_limit"] == sum(flags)
+                    and [span["frames"] for span in row["spans"]] == runs[:3],
+                    "Per-channel selection mismatch")
+        require(limited["left"]["span_count"] > 3, "Missing left-side runs")
 
     # Simulate a delayed right stem with matching file metadata to isolate signal checks.
     path, manifest = folder/"percussive.wav", folder/"pair.json"
@@ -148,7 +205,8 @@ def reconstruction(folder, source):
         manifest.write_text(json.dumps(doc))
         result = subprocess.run(cmd, cwd=folder.parent, capture_output=True)
         changed = json.loads(result.stdout)["reconstruction"]
-        count = sum(abs(dry[i]/32768-(a[i]+shifted[i])) > 0.00004 for i in range(1, len(dry), 2))
+        errors = [abs(dry[i]/32768-(a[i]+shifted[i])) for i in range(1, len(dry), 2)]
+        count = sum(x > 0.00004 for x in errors)
         require(result.returncode == 1 and changed["left"] == report["left"]
                 and changed["right"]["over_limit"] == count > 0, "Missed one-frame shift")
         for fail in (False, True):
@@ -161,6 +219,7 @@ def reconstruction(folder, source):
                     and measured["frames"] == 1 and measured["input_start"] == str(ORIGIN+offset),
                     "CLI counted frames outside the selection")
         print(folder.name, "shifted right frames over limit", count)
+        verify_spans(folder, source, cmd, errors)
     finally:
         path.write_bytes(original)
         manifest.write_bytes(saved)

@@ -14,6 +14,8 @@ from pitch_session import _document, _json, _require, _sha
 from pitch_transition_study import render_candidate
 from test_pitch_phrases import check
 from test_pitch_edges import CASES, check as check_edges
+from test_pitch_motion import STARTS, verify as verify_motion
+from test_pitch_native_adjacent import check as check_adjacent
 
 # Absolute source frame positions from the two verified two-second analyses.
 CENTERS = {"m2": (79380, 90972, 142860, 167580), "f1": (273420, 302676, 338556, 361620)}
@@ -33,6 +35,10 @@ def excerpts(singer, raw, edited):
 
 
 PHRASE = "pitch-phrase-key/1"
+ADJACENT = "pitch-adjacent-key/1"
+ADJACENT_EDGES = ("f1@448776:down-up", "f1@448776:up-down", "f2@163944:down-up",
+                  "m1@202584:down-up", "m2@63480:down-up", "m2@63480:up-down")
+ADJACENT_MANIFEST = "ca7434eee44936a9a771f16e485144479adc7aff3b5d86e6dbe6e74c67d09a58"
 FADES = "pitch-fade-key/1"
 FADE_EDGES = ("m2@90615:up", "m2@143038:up", "m2@143038:down", "m2@167406:down",
               "f1@338616:up", "f1@361558:up", "f1@361558:down")
@@ -44,6 +50,10 @@ PEAK_MANIFEST = "ad3bd7b1ce0b5712279c5720d76918dd9cff909606fcf963ce94579d9a0e6c0
 
 def review_page(key, clips):
     content = page(key, clips)
+    if key["format"] == ADJACENT:
+        content = content.replace("中央の継ぎ目でクリックや音量の落ち込みが気になるか聴いてください。",
+                                  "中央で移調の向きが切り替わります。AとBは同じ移調設定です。"
+                                  "切り替わる前後のクリックや音量の落ち込みに注目してください。")
     if key["format"] == FADES:
         content = content.replace("中央の継ぎ目でクリックや音量の落ち込みが気になるか聴いてください。",
                                   "AとBの移調量は同じです。中央付近のクリックや音量の落ち込みに注目してください。")
@@ -54,7 +64,9 @@ def review_page(key, clips):
 
 
 def study(kind):
-    _require(kind in (PHRASE, TRANSITION, FADES), "unknown-study")
+    _require(kind in (PHRASE, TRANSITION, FADES, ADJACENT), "unknown-study")
+    if kind == ADJACENT:
+        return ADJACENT_EDGES, ADJACENT_MANIFEST, "pitch-adjacent-summary/1"
     if kind == FADES:
         return FADE_EDGES, FADE_MANIFEST, "pitch-fade-summary/1"
     if kind == TRANSITION:
@@ -189,11 +201,37 @@ def summarize(records):
     return dict(format=output, manifest=manifest, sessions=len(seen), edges=totals)
 
 
-def prepare(takes, folder, node, transitions=False, *, fades=False):
-    _require(not (transitions and fades), "mixed-studies")
+def adjacent_clips(takes, hashes, node, workers):
+    _require(len(workers) == 2 and all(p.is_absolute() for p in workers),
+             "absolute-worker-path-required")
+    clips = {}
+    for singer, start in STARTS.items():
+        source = takes/(singer+"_long_straight_a.wav")
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(sys.stderr):
+            root = Path(tmp)
+            reports = verify_motion(source, hashes[source.name], start, root, node)
+            for (name, order), report in zip((("wet", "down-up"), ("reverse", "up-down")),
+                                             reports, strict=True):
+                folder = root/name
+                pcm = check_adjacent(source, folder, report, node, *workers)
+                baseline = (folder/"preview.wav").read_bytes()
+                if pcm == baseline[44:]:
+                    continue
+                cut = report["spans"][1]["startFrame"]
+                edge = f"{singer}@{cut}:{order}"
+                _require(edge in ADJACENT_EDGES, "unexpected-adjacent-edit")
+                clips[edge+"/baseline"] = clip(baseline, cut)
+                clips[edge+"/trial"] = clip(baseline[:44]+pcm, cut)
+    return clips
+
+
+def prepare(takes, folder, node, transitions=False, *, fades=False, adjacent=None):
+    _require(sum((transitions, fades, adjacent is not None)) <= 1, "mixed-studies")
     _require(not folder.exists(), "output-exists")
     refs = _json(_document(EXAMPLES/"pitch_listen.json"))["results"]
     hashes = {row["file"]: row["sourceSha256"] for row in refs}
+    if adjacent is not None:
+        return publish(folder, adjacent_clips(takes, hashes, node, adjacent), ADJACENT)
     clips = {}
     if transitions or fades:
         for singer, start, left, right, kind in CASES:
@@ -223,6 +261,8 @@ if __name__ == "__main__":
     modes = create.add_mutually_exclusive_group()
     modes.add_argument("--transitions", action="store_true", help="center on measured step increases")
     modes.add_argument("--fades", action="store_true", help="compare fades at the same pitch shift")
+    modes.add_argument("--adjacent", type=Path, nargs=2, metavar=("PITCH", "EDGE"),
+                       help="compare opposite adjacent shifts using two trusted absolute worker paths")
     read = commands.add_parser("decode")
     read.add_argument("key", type=Path)
     read.add_argument("answers", type=Path)
@@ -234,7 +274,8 @@ if __name__ == "__main__":
                          metavar=("KEY", "ANSWERS"))
     args = parser.parse_args()
     if args.action == "prepare":
-        print(prepare(args.takes, args.folder, args.node, args.transitions, fades=args.fades))
+        print(prepare(args.takes, args.folder, args.node, args.transitions, fades=args.fades,
+                      adjacent=args.adjacent))
     elif args.action == "reissue":
         print(reissue(args.review, args.folder))
     elif args.action == "summarize":

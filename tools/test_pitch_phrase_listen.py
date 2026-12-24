@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 
 from pitch_edge_listen import FADE, HALF, RATE, identity
-from pitch_phrase_listen import CASES, FADES, PEAKS, TRANSITION, decode, reissue, study, summarize
+from pitch_phrase_listen import ADJACENT, CASES, FADES, PEAKS, TRANSITION, decode, reissue, study, summarize
 from pitch_session import _require, _sha
 
 
@@ -29,6 +29,26 @@ def verify_fade(edge, original, center, baseline, trial):
     _require(expected == trial and trial != baseline, "wrong-fade-or-context")
 
 
+def verify_adjacent(edge, original, center, baseline, trial):
+    # Find the first shifted sample from the cut independently on each side.
+    selected = {"f1@448776:down-up": "LR", "f1@448776:up-down": "L",
+                "f2@163944:down-up": "R", "m1@202584:down-up": "R",
+                "m2@63480:down-up": "L", "m2@63480:up-down": "LR"}
+    dry = struct.unpack_from(f"<{2*HALF}h", original, center-2*HALF)
+    before = struct.unpack(f"<{2*HALF}h", baseline)
+    expected = list(before)
+    for side, first, sign in (("L", HALF-1, -1), ("R", HALF, 1)):
+        _require(before[first] == dry[first], "changed-cut")
+        if side not in selected[edge]:
+            continue
+        start = next(i for i in range(first, first+sign*1103, sign) if before[i] != dry[i])
+        for j in range(44):
+            i = start+sign*j
+            mix = math.sin(math.pi*(j+1)/90)**2
+            expected[i] = round(dry[i]+mix*(before[i]-dry[i]))
+    _require(struct.pack(f"<{2*HALF}h", *expected) == trial != baseline, "wrong-adjacent-fade")
+
+
 def verify(folder, takes, node):
     page = folder/"listen.html"
     key = json.loads((folder/"key.json").read_bytes())
@@ -36,6 +56,7 @@ def verify(folder, takes, node):
     data = json.loads(text.split("const data = ")[1].split(";")[0])
     transitions = key["format"] == TRANSITION
     fades = key["format"] == FADES
+    adjacent = key["format"] == ADJACENT
     edges, _, _ = study(key["format"])
     _require(data["session"] == identity(key) and len(data["trials"]) == 3*len(edges), "wrong-session")
     _require(set(data) == {"audio", "trials", "session"} and all(e not in text for e in edges),
@@ -44,6 +65,8 @@ def verify(folder, takes, node):
         _require("中央付近のクリック" in text, "missing-cue")
     if fades:
         _require("移調量は同じ" in text, "missing-pitch-cue")
+    if adjacent:
+        _require("中央で移調の向きが切り替わります" in text, "missing-cut-cue")
     wavs = [base64.b64decode(s, validate=True) for s in data["audio"]]
     _require(len(wavs) == len(set(wavs)) == 2*len(edges), "missing-audio")
     for (edge, a, b), indices in zip(key["order"], data["trials"]):
@@ -58,7 +81,7 @@ def verify(folder, takes, node):
             _require(wav[44:] == pcm + bytes(2*(RATE//5)) + pcm, "wrong-repeat")
             center = 44 + 2*int(frame)
             radius = 2*(HALF-FADE)
-            if fades:
+            if fades or adjacent:
                 sides[label] = pcm
             elif label == "baseline":
                 _require(pcm[2*FADE:-2*FADE] == source[center-radius:center+radius], "wrong-center")
@@ -73,6 +96,8 @@ def verify(folder, takes, node):
                 _require(increase == dict(zip(PEAKS, (1113, 892, 1956, 1433)))[edge], "wrong-peak")
         if fades and a != b:
             verify_fade(edge, source, center, sides["baseline"], sides["trial"])
+        if adjacent and a != b:
+            verify_adjacent(edge, source, center, sides["baseline"], sides["trial"])
     script = Path(__file__).with_name("test_pitch_edge_listen.cjs")
     report = json.loads(subprocess.check_output([node, script, page], timeout=30))
     result = decode(key, report)

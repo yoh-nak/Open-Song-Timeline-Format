@@ -36,6 +36,8 @@
 
 [Local periods / 周期の再探索 / Periodos locales / 周期重搜](period-drift.md)
 
+[Shared shifts / 共通の音高変位 / Desplazamiento común / 共同音高偏移](shared-drift.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

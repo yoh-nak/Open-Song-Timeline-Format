@@ -81,6 +81,8 @@
 
 [separation-host/33](../../../../examples/sdk/separation-host/README.md#verify-range) · Windows x64 rc.4, Python 3.12.14. 独立主机核对两种 HPSS 方式各7个区间，已验证原音副本复用、取消重试与单帧判定。
 
+[separation-host/34](../../../../examples/sdk/separation-host/README.md#error-spans) · Windows x64 rc.4, Python 3.12.14. 合成 HPSS 右打击声移一帧，超过0.00004的右侧区间联动236个、独立18个，左侧0个。续读一致。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。
@@ -1166,6 +1168,8 @@ audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和�
 离线示例 onset-ceiling-context/1 在643个窗口中发现104例八度冲突。前后窗口无法决定时保留低音可恢复2个命中，但丢失29个高音命中。无自动应用。
 
 离线示例 onset-adjacent-period/1 检查6例，要求前后两窗差值均较小后保留1个修正，误降从4例减少到2例。命中427例，原为428例。
+
+离线示例 onset-shared-drift/1 在12窗中用3种共同偏移保持中央频率比。判定均与独立搜索相同，前后两窗比较恢复1个命中，丢失3个。
 
 离线示例 onset-period-drift/1 在全部12个相邻窗口找到两个候选。要求前后差值均较小时保留1个修正，丢失3个命中，固定周期丢失2个。
 

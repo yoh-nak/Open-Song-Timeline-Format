@@ -1,6 +1,6 @@
 # Local periods / 周期の再探索 / Periodos locales / 周期重搜
 
-[Audio analysis](README.md) · [Adjacent periods](adjacent-period.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Shared shifts / 共通の音高変位 / Desplazamiento común / 共同音高偏移](shared-drift.md) · [Adjacent periods](adjacent-period.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · drift from center in cents · original / lower

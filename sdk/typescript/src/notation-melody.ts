@@ -318,24 +318,32 @@ function addBeams(events: BeamEvent[], spans: object[], plan: BeamPlan, bars: Me
     while (e.chordGroup && events[i]?.chordGroup === e.chordGroup) chord.push(events[i++]!);
     if (e.kind !== "note" || !["eighth", "16th"].includes(e.value.type)) { flush(); continue; }
     const q = e.offsetQuarter;
-    const beat = e.voiceId + "/" + e.measureId + "/" + bars[Number(e.measureId.slice(4))]!.ends.findIndex(end => q.numerator * 480 < end * q.denominator);
+    const bar = bars[Number(e.measureId.slice(4))]!;
+    const tick = q.numerator * 480 / q.denominator;
+    const beat = e.voiceId + "/" + e.measureId + "/" + bar.ends.findIndex(end => tick < end);
     if (beat !== lastBeat) flush();
     lastBeat = beat;
     if (run.length) {
+      const position = e.voiceId + "/" + (bar.start + tick);
       if ("groups" in plan) {
         const id = savedGroup(chord, plan.groups);
         if (!id || id !== savedGroup(run.at(-1)!, plan.groups)) {
-          plan.capture?.add(e.voiceId + "/" + e.measureId + "/" + q.numerator * 480 / q.denominator);
+          plan.capture?.add(position);
           flush();
         }
       } else if (remaining) {
-        if (remaining.delete(e.voiceId + "/" + e.measureId + "/" + q.numerator * 480 / q.denominator)) flush();
+        if (remaining.delete(position)) flush();
       } else if (chord.some(n => cuts.delete(n.id))) flush();
     }
     run.push(chord);
   }
   flush();
-  if (remaining?.size) throw new SdkError("SDK.INVALID_ARGUMENT", "Tie edit would remove a primary beam break.", "/notation/spans");
+  if (remaining?.size) {
+    const [voice, tick] = [...remaining].map(key => key.split("/")).sort((a, b) =>
+      Number(a[1]) - Number(b[1]) || (a[0]! < b[0]! ? -1 : 1))[0]!;
+    throw new SdkError("SDK.INVALID_ARGUMENT",
+      `Cannot retain primary beam break in ${voice} at Source Tick ${tick}.`, "/notation/spans");
+  }
   if (cuts.size) throw new SdkError("SDK.INVALID_ARGUMENT", "Expected a break inside a beam group.");
 }
 
@@ -1056,7 +1064,8 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
   let jump: Jump | undefined;
   let directions: Directions | undefined;
   if (source !== undefined) {
-    const old = review(source, lowerVoice !== undefined, cross !== undefined, allowChords);
+    const positions = new Set<string>();
+    const old = review(source, lowerVoice !== undefined, cross !== undefined, allowChords, positions);
     beams = old.beams;
     ending = old.ending;
     repeats = old.repeats;
@@ -1065,9 +1074,15 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
     tuplets ??= old.previous;
     if (pickupTicks === undefined) pickupTicks = old.pickupTicks;
     if (meters === undefined) meters = old.meters.filter(([m]) => m < measureCount);
-    if (directions.courtesy.some(row => row[0] === "tie")) {
+    if (directions.splits.length || directions.courtesy.some(row => row[0] === "tie")) {
       const before = meterMap(old.count, old.meters, old.pickupTicks, old.ending).bars;
       const after = meterMap(measureCount, meters, pickupTicks, ending).bars;
+      // Use the split editor's grouping on a changed beat grid. Breaks follow Source Tick.
+      if (directions.splits.length && before.some((bar, i) => {
+        const next = after[i];
+        return next && (bar.simple !== next.simple || bar.ends.length !== next.ends.length ||
+          bar.ends.some((end, j) => end !== next.ends[j]));
+      })) beams = { positions };
       directions = { ...directions, courtesy: rebarCourtesy(directions.courtesy, before, after) };
     }
     dotted ??= old.priorDots;

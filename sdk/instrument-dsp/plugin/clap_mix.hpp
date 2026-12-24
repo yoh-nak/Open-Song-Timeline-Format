@@ -48,11 +48,34 @@ struct MixBus {
 };
 
 static bool mix_packet(MixBus (&buses)[2],const clap_process_t &main,Queue &part,unsigned limit,
-                       MixAutomation *controls,StereoPan *pan) {
+                       MixAutomation *controls,StereoPan *pan,HostMix *hostMix,unsigned &blocks) {
     for (auto &bus:buses) {
         auto call=bus.packet(main.frames_count,main.steady_time);
-        if (process_slices(bus.api,call,bus.events,part,limit,nullptr)!=CLAP_PROCESS_CONTINUE)
+        if (process_slices(bus.api,call,bus.events,part,limit,nullptr,hostMix!=nullptr)!=CLAP_PROCESS_CONTINUE)
             return false;
+    }
+    if (hostMix) {
+        unsigned index=unsigned(main.steady_time/480%8);
+        controls->changes=controls->mutedFrames=pan->changes=blocks=0;
+        for (unsigned at=0;at<main.frames_count;) {
+            const unsigned n=mix_width(index++,main.frames_count-at,limit);
+            const size_t start=size_t(main.steady_time)+at;
+            MixControl moves[std::size(mixControls)];
+            PanEvent pans[std::size(panEvents)];
+            const auto count=block_events_at(mixControls,start,n,moves);
+            const auto pcount=block_events_at(panEvents,start,n,pans);
+            auto **dst=main.audio_outputs[0].data32;
+            const HostMix::Input in[]={{dst[0]+at,dst[1]+at},
+                {buses[0].planes[0]+at,buses[0].planes[1]+at},
+                {buses[1].planes[0]+at,buses[1].planes[1]+at}};
+            if (!hostMix->process(n,in,dst[0]+at,dst[1]+at,moves,count,pans,pcount)) return false;
+            controls->changes+=count;
+            controls->mutedFrames+=hostMix->muted;
+            pan->changes+=pcount;
+            ++blocks;
+            at+=n;
+        }
+        return true;
     }
     if (controls) {
         if (pan) pan->changes=0;
