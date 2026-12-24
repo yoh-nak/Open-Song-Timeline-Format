@@ -14,14 +14,14 @@ from pitch_handoff import encode, preview, reopen
 from pitch_session import _document, _frames, _json, _require, _sha
 
 
-def replace_span(points, start, end, cents, *, relative=False):
+def replace_span(points, start, end, cents, *, relative=False, donor=None):
     """Preserve the old linear function at every integer frame outside [start, end)."""
     _require(type(cents) is int and -600 <= cents <= 600, "invalid-cents")
     first, last = points[0][0], points[-1][0]
     _require(_frames([start, end]) and first <= start < end <= last, "invalid-span")
 
-    def original(frame):
-        for (a, x), (b, y) in zip(points, points[1:]):
+    def original(frame, curve=points):
+        for (a, x), (b, y) in zip(curve, curve[1:]):
             if a <= frame <= b:
                 value = x + Fraction((frame-a)*(y-x), b-a)
                 _require(value.denominator == 1, "fractional-guard")
@@ -37,7 +37,10 @@ def replace_span(points, start, end, cents, *, relative=False):
     if end < last:
         kept[end] = original(end)
     final = end if end == last else end-1
-    if relative:
+    if donor is not None:
+        kept.update((i, v) for i, v in donor if start < i < final)
+        kept[start], kept[final] = original(start, donor), original(final, donor)
+    elif relative:
         # At an internal cut, end belongs to the next span. The last
         # editable sample must be anchored at end-1, not at end.
         kept.update((i, v+cents) for i, v in points if start < i < final)
@@ -74,6 +77,15 @@ def ordered_edits(edits):
 def revise_many(source, handoff, trusted, edits, folder, node="node"):
     """Verify once, then render a single proposal from the immutable source."""
     edits = ordered_edits(edits)
+    return _revise(source, handoff, trusted, edits, folder, node)
+
+
+def restore_span(source, handoff, trusted, span, donor, folder, node):
+    _require(isinstance(span, list) and len(span) == 2 and _frames(span), "invalid-span")
+    return _revise(source, handoff, trusted, [[*span, 0, "restore"]], folder, node, donor)
+
+
+def _revise(source, handoff, trusted, edits, folder, node, donor=None):
     raw = _document(handoff)
     _require(_sha(raw) == trusted, "untrusted-handoff")
     with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
@@ -85,8 +97,16 @@ def revise_many(source, handoff, trusted, edits, folder, node="node"):
             _require([start, end, "voiced"] in prior["spans"], "expected-one-voiced-span")
         doc = _json(raw)
         edit = _json(doc["curve"])
+        points = None
+        if donor is not None:
+            packet = stage/"donor.json"
+            packet.write_bytes(donor)
+            previous = reopen(source, packet, _sha(donor), node, target=stage/"donor.wav")
+            _require(previous["analysisSha256"] == prior["analysisSha256"], "different-analysis")
+            points = _json(_json(donor)["curve"])["points"]
         for start, end, cents, mode in edits:
-            edit["points"] = replace_span(edit["points"], start, end, cents, relative=mode == "relative")
+            edit["points"] = replace_span(edit["points"], start, end, cents,
+                                          relative=mode == "relative", donor=points)
         analysis, curve = stage/"analysis.json", stage/"curve.json"
         analysis.write_bytes(doc["analysis"].encode())
         curve.write_bytes(encode(edit))
@@ -104,6 +124,9 @@ def revise_many(source, handoff, trusted, edits, folder, node="node"):
         for start, end, _, _ in edits:
             a, b = 44+2*start, 44+2*end
             _require(old[cursor:a] == new[cursor:a], "outside-span-changed")
+            if donor is not None:
+                _require(new[a:b] == (stage/"donor.wav").read_bytes()[a:b], "restore-mismatch")
+                _require(old[a:b] != new[a:b], "unchanged-span")
             cursor = b
         _require(old[cursor:] == new[cursor:], "outside-span-changed")
         # Publish both files together, on the same volume as the destination.

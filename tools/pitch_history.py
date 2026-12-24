@@ -10,7 +10,7 @@ import tempfile
 import wave
 
 from pitch_handoff import FORMAT, encode, reopen
-from pitch_revise_span import revise_many
+from pitch_revise_span import restore_span, revise_many
 from pitch_session import _document, _json, _require, _sha
 
 HISTORY = "pitch-history/1"
@@ -41,17 +41,20 @@ def validate(history):
     return versions, cursor
 
 
-def step(action, source, record, trusted, folder, *, plan=None, node="node", index=None):
-    _require(action in ("start", "edit", "reopen", "undo", "redo", "select"), "invalid-action")
-    _require((action == "select") == (index is not None), "expected-index-only-for-select")
+def step(action, source, record, trusted, folder, *, plan=None, node="node", index=None, span=None):
+    _require(action in ("start", "edit", "reopen", "undo", "redo", "select", "restore"), "invalid-action")
+    _require((action == "restore") == (span is not None), "expected-span-only-for-restore")
+    if action != "restore":
+        _require((action == "select") == (index is not None), "expected-index-only-for-select")
     _require((action == "edit") == (plan is not None), "expected-plan-only-for-edit")
     raw = _document(record)
     _require(_sha(raw) == trusted, "untrusted-record")
     history = (dict(format=HISTORY, cursor=0, versions=[raw.decode()])
                if action == "start" else _json(raw))
     versions, cursor = validate(history)
-    if action == "select":
+    if action in ("select", "restore"):
         _require(type(index) is int and 0 <= index < len(versions), "invalid-index")
+    if action == "select":
         cursor = index
     if action == "undo":
         _require(cursor > 0, "nothing-to-undo")
@@ -66,10 +69,14 @@ def step(action, source, record, trusted, folder, *, plan=None, node="node", ind
         current = stage/"current.json"
         packet = versions[cursor].encode()
         current.write_bytes(packet)
-        if action == "edit":
+        if action in ("edit", "restore"):
             _require(cursor+1 < LIMIT, "history-full")
             draft = stage/"revision"
-            result = revise_many(source, current, _sha(packet), plan, draft, node)
+            if action == "restore":
+                result = restore_span(source, current, _sha(packet), span,
+                                      versions[index].encode(), draft, node)
+            else:
+                result = revise_many(source, current, _sha(packet), plan, draft, node)
             packet = (draft/"edit.json").read_bytes()
             _require(_sha(packet) == result["handoffSha256"], "changed-preview")
             _require(_json(_json(packet)["curve"]) != _json(_json(versions[cursor])["curve"]),
@@ -94,8 +101,10 @@ def step(action, source, record, trusted, folder, *, plan=None, node="node", ind
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("start", "edit", "reopen", "undo", "redo", "select"))
-    parser.add_argument("--index", type=int, help="zero-based version in this history, select only")
+    parser.add_argument("action", choices=("start", "edit", "reopen", "undo", "redo", "select", "restore"))
+    parser.add_argument("--index", type=int, help="zero-based version for select or restore")
+    parser.add_argument("--span", nargs=2, type=int, metavar=("START", "END"),
+                        help="one complete voiced span [START, END), restore only")
     parser.add_argument("source", type=Path)
     parser.add_argument("record", type=Path, help="edit.json for start, history.json otherwise")
     parser.add_argument("trusted", help="handoffSha256 for start, historySha256 otherwise")

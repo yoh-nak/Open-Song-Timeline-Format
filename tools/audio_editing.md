@@ -547,7 +547,7 @@ assert run(handoff, "apply", source, "again/edit.json", again["handoffSha256"],
 |---|---|
 | versions, cursor | Exact handoff strings for one analysis, zero-based cursor. No WAVs or host paths in the history. |
 | history-full, history-too-large | 16 versions including the starting edit, 1 MiB total JSON. No silent eviction. |
-| expected-index-only-for-select, invalid-index | Supply an integer from 0 through len(versions) − 1 for select only. No output on error. |
+| expected-index-only-for-select, invalid-index | Supply an integer from 0 through len(versions) − 1 for select or restore. No output on error. |
 | nothing-to-undo, nothing-to-redo | Stop at either end. No new folder. |
 | untrusted-record, stale-analysis, stale-version | Reject digest or source mismatches. Node verifies the selected render from the original. |
 | unchanged-curve | Identical curve data does not consume a version. |
@@ -640,3 +640,28 @@ Windows x64 · Python 3.12.14 · Node 24.19.0 · pitch-phrase-summary/1 · 2 sim
 - EN　Reissue verifies the same-version page and key, then reshuffles the existing clips under a fresh key. Assign one page per listener. Sessions do not identify people. Each boundary separates comparisons (baseline, trial, same, unsure) from original-only controls (A, B, same, unsure). Controls never exclude votes. Duplicate or mismatched sessions reject the entire batch. Keep simulations separate from human responses.
 - ES　Se verifican la página y la clave de la misma versión y se barajan los mismos clips con otra clave. Asigne una página por oyente. Se cuentan sesiones, sin identificar personas. Cada límite separa comparaciones y controles de dos originales, sin excluir votos. Una sesión duplicada o incompatible invalida el lote. Separe simulaciones y respuestas humanas.
 - ZH　核验同版本页面与密钥后，复用原片段，重新随机排序并生成新密钥。每人分配一页。按会话计数，不识别个人。每处边界分别统计比较与原音对照，不按对照结果剔除回答。重复或不匹配的会话会导致整批拒绝。请分开管理模拟回答和真人回答。
+
+<a id="restore-span"></a>
+
+### Restore one voiced span · Experimental
+
+[CLI](pitch_history.py) · [Curve and PCM checks](pitch_revise_span.py) · [Regression](test_pitch_restore.py) · [Source frames](#natural-breaks)
+
+```sh
+python -B tools/pitch_history.py restore m2_long_straight_a.wav 2/history.json HISTORY_SHA256 restored --index 0 --span 79380 90972
+python -B tools/test_pitch_restore.py artifacts/pitch-listen-v1
+```
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · pitch-history/1 · 2 VocalSet takes × 2 spans · 4 exact restores, 4 undo, 4 redo · 8 refusals. m2 version 2 → 3, [79380, 90972) from version 0, 380115 frames, zero latency and tail. Additional m2 restoration, −100 → +150 → +100 cent in the first span, +200 cent retained in the second.
+
+- JA　前半だけを初版に戻し、後半の移調を残す例です。HISTORY_SHA256 は別に保管した履歴の照合値です。同じ解析の有声区間を開始フレーム以上・終了フレーム未満で1つ指定します。元音声から再レンダーし、内側は指定版、外側は現在版のPCMと一致した場合に新しい版を作ります。適用は別操作です。通常の編集と同じ履歴上限・分岐・境界処理です。
+- EN　Restore the first phrase from version zero while keeping the later shift. Replace HISTORY_SHA256 with the independently retained history digest. Select one exact voiced span [start, end) in the same analysis. Re-render from source. PCM must match the donor inside and current version outside. This adds one preview under normal history limits, branching and boundary processing. Apply separately.
+- ES　Restaure la primera frase desde la versión cero y conserve la segunda transposición. Sustituya HISTORY_SHA256 por el resumen guardado aparte. Elija un tramo sonoro completo [inicio, fin) del mismo análisis. Al renderizar desde el original, el PCM debe coincidir con la versión elegida dentro y la actual fuera. Se añade una vista previa con los mismos límites, ramas y bordes. Aplique por separado.
+- ZH　从第零版恢复前一句，保留后一句的移调。用单独保存的历史摘要替换 HISTORY_SHA256。指定同一分析中的一个完整有声区间 [起点, 终点)。从原音重渲染，区间内 PCM 须与指定版一致，区间外须与当前版一致。新增一个预览版本，沿用历史上限、分支和边界处理，另行应用。
+
+| Refusal | Condition |
+|---|---|
+| invalid-index / expected-span-only-for-restore | Missing or invalid donor index, missing span or span on another command |
+| expected-one-voiced-span | Partial, unvoiced, undetected or combined range |
+| fractional-guard / too-many-points | A required endpoint is not an integer cent or the curve exceeds 256 points |
+| unchanged-span / restore-mismatch / outside-span-changed | No PCM change, donor mismatch or changed exterior |
