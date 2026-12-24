@@ -1085,3 +1085,37 @@ Nonfinite or overflowing audio returns PORTABLE_DSP_C_NUMERIC_ERROR. Validation 
 ./build/ping_wasapi.exe --wasapi-peak-replay > replay.csv
 python check_dense.py --peak-tail replay.csv
 ```
+
+<a id="release-replay"></a>
+### Replay with release · リリース有効時の履歴再処理
+
+先読み48フレーム、リリース128フレームで、再開位置 T の直前96フレームを再処理します。T−49 のピークを除くと、最後の48フレームが同じでも再開直後の出力が変わります。試験用のピークは消音経路だけで使用します。
+
+Replay 96 frames before T with lookahead 48 and release 128. Removing the peak at T−49 changes the resumed output even with identical final 48 frames. Keep this high-amplitude test input muted.
+
+Con anticipación de 48 cuadros y relajación de 128, se reprocesan 96 cuadros antes de T. Al quitar el pico de T−49 cambia la salida aunque los últimos 48 cuadros sean idénticos. Mantenga silenciada esta señal de prueba.
+
+前瞻 48 帧，释放 128 帧，重放 T 前的 96 帧。移除 T−49 的峰值后，即使最后 48 帧相同，恢复时的输出也会改变。此高幅度测试信号须保持静音。
+
+| Input / 入力 | T−96 … T−50 | T−49 | T−48 … T−1 | T |
+|---|---|---|---|---|
+| Detector / 検出 | Replay / 再処理 | L = 64 | Gain reaches 1/64 / ゲインが 1/64 に到達 | Release / 減衰から回復 |
+
+The [host test](ping_wasapi.cpp) scans each stereo window independently.
+The peak remains in the detector through T−1. At T the reference starts
+recovering from 1/64 with coefficient exp(−1/128). This constructed peak
+sets a known state. Arbitrary 96-frame excerpts cannot guarantee exact recovery.
+The offline negative control at 44.1 and 48 kHz removes only that left sample
+and requires a difference within 48 output frames. The positive case checks
+37-frame calls, four starting positions, preset changes, bypass, meter and drain.
+
+[Windows x64 muted WASAPI measurements](peak-release.csv), 48 kHz, 480 frames
+per packet, 175 replays in 30 seconds. All 1440000 stereo frames matched.
+Maximum DSP time was 309.2 µs across 3000 packets, minimum queue margin
+19682.7 µs. No overruns, empty queues or late releases observed. No DAW test.
+
+```sh
+./build/ping_wasapi.exe
+./build/ping_wasapi.exe --wasapi-peak-release > release.csv
+python check_dense.py --peak-tail release.csv
+```
