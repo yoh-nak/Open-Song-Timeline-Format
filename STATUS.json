@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterBypass": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "53e602b48d3bfd41edad3dfc963685e2b65b9936",
+    "source": "examples/sdk/effects-host/peak_insert.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#bypass",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. C99 consumer 4/4, host 4/4, static audit 44 definitions and 3 negatives. Offline 44.1/48 kHz reversal, release continuity, reset and tail. Muted WASAPI MMCSS Audio 48 kHz compressor and 48-frame lookahead limiter, 30 s, 5625 bypass changes, 3000 packets, exact PCM, peak 194.6 us, no observed misses. Catalog 4 languages, 12 tests passed.",
+    "limits": "Dry and transition samples may exceed the ceiling. Sample peaks only, 0 dBFS ceiling and zero release in device test. No DAW deadline guarantee.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-bypass.csv"
+  },
   "onsetNoiseJoint": {
     "branch": "develop",
     "verifiedSource": "1bb762b0e814aeae96ef837b7d29a8a90a5610c0",
