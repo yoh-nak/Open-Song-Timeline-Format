@@ -1,4 +1,16 @@
 {
+  "別区間で700 Hz上限付近の推定とオクターブ誤りを測り、探索範囲の変更可否を検討する。": {
+    "en": "Test pitch estimates near the 700 Hz ceiling on separate passages and measure false octave changes before considering a range adjustment.",
+    "ja": "別区間で700 Hz上限付近の推定とオクターブ誤りを測り、探索範囲の変更可否を検討する。",
+    "es": "Probar otros pasajes cerca de 700 Hz y medir errores de octava antes de reconsiderar el límite.",
+    "zh": "在其他片段测试700 Hz上限附近的估计及八度错误，再评估是否调整范围。"
+  },
+  "The offline onset-half-period/1 diagnostic found two flute minima just over 700 Hz. Combined residual and harmonic checks recovered five low octaves across two groups without losing any of 135 eligible matches. Three flagged estimates still missed. Defaults unchanged.": {
+    "en": "The offline onset-half-period/1 diagnostic found two flute minima just over 700 Hz. Combined residual and harmonic checks recovered five low octaves across two groups without losing any of 135 eligible matches. Three flagged estimates still missed. Defaults unchanged.",
+    "ja": "オフライン例 onset-half-period/1 はフルート2件で700 Hzをわずかに超える極小点を確認。残差と倍音で2群の低いオクターブ5件が一致し、判定対象の一致135件は維持。印を付けたほか3件は範囲外。既定値は維持。",
+    "es": "El diagnóstico sin conexión onset-half-period/1 encontró dos mínimos de flauta apenas por encima de 700 Hz. Residuo y armónicos recuperaron cinco octavas bajas sin perder los 135 aciertos aptos. Otros tres casos marcados siguieron fuera de margen. Sin cambios predeterminados.",
+    "zh": "离线示例 onset-half-period/1 发现长笛两例极小值略高于700 Hz。残差与谐波检查使两组5例低八度转为命中，保留135个可判定的命中，另3例被标记但仍超差。默认值不变。"
+  },
   "1オクターブ低い推定8件で半周期の残差と倍音を調べ、注釈と一致した対照例でも誤判定を測る。": {
     "en": "Check the eight low-octave estimates against half-period residuals and harmonic evidence, retaining matched controls.",
     "ja": "1オクターブ低い推定8件で半周期の残差と倍音を調べ、注釈と一致した対照例でも誤判定を測る。",

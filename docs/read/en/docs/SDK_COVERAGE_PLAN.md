@@ -65,6 +65,8 @@
 
 [separation-host/25](../../../../examples/sdk/separation-host/README.md#quality) · Windows x64 rc.4, Python 3.12.14. Saved mono HPSS, MIT synthetic. H→P −21.03 dB, P→H −10.94 dB. Eight peaks aligned. First 10 ms lost 1.47–1.98 dB.
 
+[separation-host/26](../../../../examples/sdk/separation-host/README.md#stereo-quality) · Windows x64 rc.4, Python 3.12.14. Synthetic stereo HPSS. 16 peaks aligned, exact channel swap, silent side zero. First 10 ms lost 1.83–4.55 dB.
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · In the Python --refine-harmonics example, false changes fell from 16 to zero across 64 synthetic mixtures lasting 80–200 ms. All 16 solo decay controls corrected ±25 cent offsets.
@@ -1144,6 +1146,8 @@ The audio-analysis example compares four weak peak rankings on string passages w
 The audio-analysis example compares equal counts of weak peaks at three minimum distances from retained string onsets.
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
+
+The offline onset-half-period/1 diagnostic found two flute minima just over 700 Hz. Combined residual and harmonic checks recovered five low octaves across two groups without losing any of 135 eligible matches. Three flagged estimates still missed. Defaults unchanged.
 
 The offline onset-signed-offsets/1 study estimated 153 of 345 flute and cello centers. Among 151 with outer context the change-only check removed two false flags and missed 41 of 42 deviations. No automatic use.
 

@@ -328,6 +328,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 [separation-host/25](../examples/sdk/separation-host/README.md#quality) · Windows x64 rc.4, Python 3.12.14. Saved mono HPSS, MIT synthetic. H→P −21.03 dB, P→H −10.94 dB. Eight peaks aligned. First 10 ms lost 1.47–1.98 dB.
 
+[separation-host/26](../examples/sdk/separation-host/README.md#stereo-quality) · Windows x64 rc.4, Python 3.12.14. Synthetic stereo HPSS. 16 peaks aligned, exact channel swap, silent side zero. First 10 ms lost 1.83–4.55 dB.
+
 
 2026-12-21 · 01c0194f6 · [Pitch edge A/B](../tools/pitch_edge_study.md#edge-listen) · Internal f2/up comparison on Windows x64. Balanced start and end pairs with separate identical controls. Muted Edge 159 playback and synthetic answer round trip only. 現行版と試作版の比較用。人の聴感と実DAWは未確認。既存の境界処理とSDKは変更なし。
 2026-12-21 · d6df50e74 · [Native singing host](../examples/sdk/offline-singing/native-singing.md#en) singing-host/1 reference example. Windows x64 C++17 embedding CPython 3.12, Node.js parity for two stems, mix and six block reads. Extracted source kit rebuilt locally. Shared projection, no public ABI or real DAW verification.
@@ -1731,6 +1733,8 @@ The audio-analysis example compares four weak peak rankings on string passages w
 The audio-analysis example compares equal counts of weak peaks at three minimum distances from retained string onsets.
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
+
+The offline onset-half-period/1 diagnostic found two flute minima just over 700 Hz. Combined residual and harmonic checks recovered five low octaves across two groups without losing any of 135 eligible matches. Three flagged estimates still missed. Defaults unchanged.
 
 The offline onset-signed-offsets/1 study estimated 153 of 345 flute and cello centers. Among 151 with outer context the change-only check removed two false flags and missed 41 of 42 deviations. No automatic use.
 

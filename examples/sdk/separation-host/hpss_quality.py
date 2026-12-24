@@ -1,6 +1,7 @@
-"""Offline HPSS measurements from three verified, saved mono pairs."""
+"""Offline HPSS measurements from three verified, saved mono or stereo pairs."""
 # SPDX-License-Identifier: MIT
 import math
+from dataclasses import dataclass
 
 from track_set import require
 from wav_host import uninterrupted
@@ -39,44 +40,79 @@ def _attack(reference, actual, frame):
 def measure_hpss(song, harmonic_id, percussive_id, mix_id, hit_frames, *,
                  block=65536, checkpoint=uninterrupted):
     """Compare source-relative frames, ignoring placement offsets and mixer controls."""
+    return _measure(song, (harmonic_id, percussive_id, mix_id), (hit_frames,), block, checkpoint)[0]
+
+
+def measure_hpss_stereo(song, harmonic_id, percussive_id, mix_id, left_hits, right_hits, *,
+                        block=65536, checkpoint=uninterrupted):
+    """Return independent left/right metrics from the same stereo separation."""
+    left, right = _measure(song, (harmonic_id, percussive_id, mix_id),
+                           (left_hits, right_hits), block, checkpoint)
+    return dict(left=left, right=right)
+
+
+@dataclass
+class _Energy:
+    harmonic: float = 0.0
+    percussive: float = 0.0
+    into_p: float = 0.0
+    into_h: float = 0.0
+    error_h: float = 0.0
+    error_p: float = 0.0
+
+
+def _measure(song, ids, annotations, block, checkpoint):
     require(song.rate == 48000 and type(block) is int and 1 <= block <= 65536,
             "Expected 48 kHz and block size 1..65536")
     revision = song.revision
-    ids = harmonic_id, percussive_id, mix_id
     clips = {p.clip_id: p for p in song.placements}
     require(len(set(ids)) == 3 and all(k in clips for k in ids), "Expected three clips")
     h, p, mix = (clips[k] for k in ids)
     n = mix.frames
-    require(all(c.roles == ("harmonic", "percussive") and c.channels == 1 and c.frames == n
-                for c in (h, p, mix)), "Expected equal-length mono HPSS pairs")
-    hits = tuple(hit_frames)
-    require(hits and all(type(t) is int and 240 <= t <= n-960 for t in hits)
-            and all(b-a >= 1200 for a, b in zip(hits, hits[1:])), "Invalid attack windows")
+    channels = len(annotations)
+    require(all(c.roles == ("harmonic", "percussive") and c.channels == channels and c.frames == n
+                for c in (h, p, mix)), "Expected equal-length HPSS pairs with matching channels")
+    windows = [tuple(seq) for seq in annotations]
+    for hits in windows:
+        require(hits and all(type(t) is int and 240 <= t <= n-960 for t in hits)
+                and all(b-a >= 1200 for a, b in zip(hits, hits[1:])), "Invalid attack windows")
 
     def check():
         checkpoint()
         require(song.revision == revision, "Edited during HPSS measurement")
 
-    eh = ep = leak_h = leak_p = err_h = err_p = 0.0
+    totals = [_Energy() for _ in windows]
     for pos in range(0, n, block):
         check()
         size = min(block, n-pos)
         a, b, x = (_dry(song, c, pos, size) for c in (h, p, mix))
         require(all(u+v == w for u, v, w in zip(a, b, x)), "PCM16 mix differs from references")
-        eh += _energy(a)
-        ep += _energy(b)
-        leak_p += _energy(_role(song, h, "percussive", pos, size))
-        leak_h += _energy(_role(song, p, "harmonic", pos, size))
-        err_h += _energy(y-u for y, u in zip(_role(song, mix, "harmonic", pos, size), a))
-        err_p += _energy(y-v for y, v in zip(_role(song, mix, "percussive", pos, size), b))
-    attacks = []
-    for t in hits:
-        check()
-        attacks.append(_attack(_dry(song, p, t-240, 1200),
-                               _role(song, mix, "percussive", t-240, 1200), t))
+        hp = _role(song, h, "percussive", pos, size)
+        ph = _role(song, p, "harmonic", pos, size)
+        mh = _role(song, mix, "harmonic", pos, size)
+        mp = _role(song, mix, "percussive", pos, size)
+        for ch, sums in enumerate(totals):
+            indices = range(ch, len(x), channels)
+            sums.harmonic += _energy(a[ch::channels])
+            sums.percussive += _energy(b[ch::channels])
+            sums.into_p += _energy(hp[ch::channels])
+            sums.into_h += _energy(ph[ch::channels])
+            sums.error_h += _energy(mh[i]-a[i] for i in indices)
+            sums.error_p += _energy(mp[i]-b[i] for i in indices)
+    reports = []
+    for ch, hits in enumerate(windows):
+        sums = totals[ch]
+        attacks = []
+        for t in hits:
+            check()
+            ref = _dry(song, p, t-240, 1200)[ch::channels]
+            actual = _role(song, mix, "percussive", t-240, 1200)[ch::channels]
+            attacks.append(_attack(ref, actual, t))
+        reports.append(dict(rate_hz=song.rate, frames=n,
+                            solo_harmonic_into_percussive_db=_db(sums.into_p, sums.harmonic),
+                            solo_percussive_into_harmonic_db=_db(sums.into_h, sums.percussive),
+                            mix_harmonic_error_db=_db(sums.error_h, sums.harmonic),
+                            mix_percussive_error_db=_db(sums.error_p, sums.percussive),
+                            attacks=attacks))
     check()
-    return dict(rate_hz=song.rate, frames=n,
-                solo_harmonic_into_percussive_db=_db(leak_p, eh),
-                solo_percussive_into_harmonic_db=_db(leak_h, ep),
-                mix_harmonic_error_db=_db(err_h, eh),
-                mix_percussive_error_db=_db(err_p, ep), attacks=attacks)
+    return reports

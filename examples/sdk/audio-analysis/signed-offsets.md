@@ -1,6 +1,6 @@
 # Signed pitch offsets / 音高差の方向と大きさ / Desviación de altura / 音高偏差
 
-[Audio analysis](README.md) · [Earlier validation](boundary-validation.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Half period / 半周期 / Medio período / 半周期](half-period.md) · [Earlier validation](boundary-validation.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
                                    median cents             three windows
