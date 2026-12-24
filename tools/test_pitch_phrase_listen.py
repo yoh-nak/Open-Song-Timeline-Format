@@ -10,7 +10,8 @@ import subprocess
 import tempfile
 
 from pitch_edge_listen import FADE, HALF, RATE, identity
-from pitch_phrase_listen import ADJACENT, CASES, FADES, PEAKS, TRANSITION, decode, reissue, study, summarize
+from pitch_phrase_listen import (ADJACENT, CASES, DOUBLE, FADES, PEAKS, SIDES, TRANSITION,
+                                 decode, reissue, side_clips, study, summarize)
 from pitch_session import _require, _sha
 
 
@@ -49,6 +50,25 @@ def verify_adjacent(edge, original, center, baseline, trial):
     _require(struct.pack(f"<{2*HALF}h", *expected) == trial != baseline, "wrong-adjacent-fade")
 
 
+def verify_sides(excerpts, takes):
+    # The same four versions recur under different labels in the four comparisons.
+    for join in DOUBLE:
+        singer, frame = join.split(":")[0].split("@")
+        original = (takes/(singer+"_long_straight_a.wav")).read_bytes()
+        base = excerpts[join+":before:off/baseline"]
+        both = excerpts[join+":after:on/trial"]
+        verify_adjacent(join, original, 44+2*int(frame), base, both)
+        split = 2*HALF
+        before = both[:split]+base[split:]
+        after = base[:split]+both[split:]
+        _require(len({base, before, after, both}) == 4, "missing-side-variant")
+        for condition, x, y in (("before:off", base, before), ("before:on", after, both),
+                                ("after:off", base, after), ("after:on", before, both)):
+            name = join+":"+condition
+            _require(excerpts[name+"/baseline"] == x and excerpts[name+"/trial"] == y,
+                     "wrong-fixed-side")
+
+
 def verify(folder, takes, node):
     page = folder/"listen.html"
     key = json.loads((folder/"key.json").read_bytes())
@@ -57,6 +77,7 @@ def verify(folder, takes, node):
     transitions = key["format"] == TRANSITION
     fades = key["format"] == FADES
     adjacent = key["format"] == ADJACENT
+    isolated = key["format"] == SIDES
     edges, _, _ = study(key["format"])
     _require(data["session"] == identity(key) and len(data["trials"]) == 3*len(edges), "wrong-session")
     _require(set(data) == {"audio", "trials", "session"} and all(e not in text for e in edges),
@@ -67,8 +88,12 @@ def verify(folder, takes, node):
         _require("移調量は同じ" in text, "missing-pitch-cue")
     if adjacent:
         _require("中央で移調の向きが切り替わります" in text, "missing-cut-cue")
+    if isolated:
+        _require("直前と直後の両方" in text, "missing-side-cue")
     wavs = [base64.b64decode(s, validate=True) for s in data["audio"]]
-    _require(len(wavs) == len(set(wavs)) == 2*len(edges), "missing-audio")
+    distinct = 4*len(DOUBLE) if isolated else 2*len(edges)
+    _require(len(wavs) == 2*len(edges) and len(set(wavs)) == distinct, "missing-audio")
+    excerpts = {}
     for (edge, a, b), indices in zip(key["order"], data["trials"]):
         singer, frame = edge.split(":")[0].split("@")
         source = (takes/(singer+"_long_straight_a.wav")).read_bytes()
@@ -81,7 +106,9 @@ def verify(folder, takes, node):
             _require(wav[44:] == pcm + bytes(2*(RATE//5)) + pcm, "wrong-repeat")
             center = 44 + 2*int(frame)
             radius = 2*(HALF-FADE)
-            if fades or adjacent:
+            if isolated:
+                excerpts[edge+"/"+label] = pcm
+            elif fades or adjacent:
                 sides[label] = pcm
             elif label == "baseline":
                 _require(pcm[2*FADE:-2*FADE] == source[center-radius:center+radius], "wrong-center")
@@ -98,6 +125,14 @@ def verify(folder, takes, node):
             verify_fade(edge, source, center, sides["baseline"], sides["trial"])
         if adjacent and a != b:
             verify_adjacent(edge, source, center, sides["baseline"], sides["trial"])
+    if isolated:
+        verify_sides(excerpts, takes)
+        try:
+            side_clips(folder)
+        except ValueError as exc:
+            _require(str(exc) == "expected-adjacent-review", "wrong-input-refusal")
+        else:
+            raise AssertionError("accepted derived study as its own source")
     script = Path(__file__).with_name("test_pitch_edge_listen.cjs")
     report = json.loads(subprocess.check_output([node, script, page], timeout=30))
     result = decode(key, report)
@@ -171,8 +206,17 @@ def verify_summary(folder, takes, node, other_study=None):
             else:
                 raise AssertionError("accepted invalid summary")
         page = other/"listen.html"
-        page.write_bytes(page.read_bytes()+b"changed")
+        saved = page.read_bytes()
+        audio = json.loads(saved.split(b"const data = ")[1].split(b";")[0])["audio"]
+        page.write_bytes(saved.replace(audio[0].encode(), audio[-1].encode(), 1))
         rejected = Path(tmp)/"rejected"
+        try:
+            reissue(other, rejected)
+        except ValueError as exc:
+            _require(str(exc) == "wrong-clip" and not rejected.exists(), "unsafe-audio")
+        else:
+            raise AssertionError("accepted substituted clip")
+        page.write_bytes(saved+b"changed")
         try:
             reissue(other, rejected)
         except ValueError as exc:
@@ -180,7 +224,7 @@ def verify_summary(folder, takes, node, other_study=None):
         else:
             raise AssertionError("accepted modified page")
     n = len(result["edges"])
-    print(f"2 sessions, {n} locations, {4*n} simulated comparisons, {2*n} controls, 4 summary/reissue refusals")
+    print(f"2 sessions, {n} conditions, {4*n} simulated comparisons, {2*n} controls, 5 summary/reissue refusals")
 
 
 if __name__ == "__main__":

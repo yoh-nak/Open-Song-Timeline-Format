@@ -36,6 +36,11 @@ def excerpts(singer, raw, edited):
 
 PHRASE = "pitch-phrase-key/1"
 ADJACENT = "pitch-adjacent-key/1"
+SIDES = "pitch-sides-key/1"
+DOUBLE = ("f1@448776:down-up", "m2@63480:up-down")
+SIDE_EDGES = tuple(f"{join}:{side}:{other}" for join in DOUBLE
+                   for side in ("before", "after") for other in ("off", "on"))
+SIDE_MANIFEST = "9ba006014e62c8886b51aba1b761a768c8b3b23bd60c3016af3d229f00ef76c0"
 ADJACENT_EDGES = ("f1@448776:down-up", "f1@448776:up-down", "f2@163944:down-up",
                   "m1@202584:down-up", "m2@63480:down-up", "m2@63480:up-down")
 ADJACENT_MANIFEST = "ca7434eee44936a9a771f16e485144479adc7aff3b5d86e6dbe6e74c67d09a58"
@@ -50,6 +55,10 @@ PEAK_MANIFEST = "ad3bd7b1ce0b5712279c5720d76918dd9cff909606fcf963ce94579d9a0e6c0
 
 def review_page(key, clips):
     content = page(key, clips)
+    if key["format"] == SIDES:
+        content = content.replace("中央の継ぎ目でクリックや音量の落ち込みが気になるか聴いてください。",
+                                  "中央で移調の向きが切り替わります。直前と直後の両方に耳を傾け、"
+                                  "クリックや音量の落ち込みを比べてください。")
     if key["format"] == ADJACENT:
         content = content.replace("中央の継ぎ目でクリックや音量の落ち込みが気になるか聴いてください。",
                                   "中央で移調の向きが切り替わります。AとBは同じ移調設定です。"
@@ -64,7 +73,9 @@ def review_page(key, clips):
 
 
 def study(kind):
-    _require(kind in (PHRASE, TRANSITION, FADES, ADJACENT), "unknown-study")
+    _require(kind in (PHRASE, TRANSITION, FADES, ADJACENT, SIDES), "unknown-study")
+    if kind == SIDES:
+        return SIDE_EDGES, SIDE_MANIFEST, "pitch-sides-summary/1"
     if kind == ADJACENT:
         return ADJACENT_EDGES, ADJACENT_MANIFEST, "pitch-adjacent-summary/1"
     if kind == FADES:
@@ -143,7 +154,7 @@ def decode(key, report):
     return score(key, report, validate_key(key))
 
 
-def reissue(review, folder):
+def read_review(review):
     """Reuse verified excerpts without copying or executing the supplied HTML."""
     key = _json(_document(review/"key.json"))
     validate_key(key)
@@ -159,8 +170,35 @@ def reissue(review, folder):
              and len(state["audio"]) == len(names), "invalid-audio")
     clips = {name: base64.b64decode(audio, validate=True)
              for name, audio in zip(names, state["audio"])}
+    _require(all(_sha(v) == key["clips"][k] for k, v in clips.items()), "wrong-clip")
     _require(text == review_page(key, clips), "page-key-mismatch")
-    return publish(folder, clips, key["format"])
+    return key["format"], clips
+
+
+def reissue(review, folder):
+    kind, clips = read_review(review)
+    return publish(folder, clips, kind)
+
+
+def side_clips(review):
+    kind, clips = read_review(review)
+    _require(kind == ADJACENT, "expected-adjacent-review")
+    result = {}
+    for join in DOUBLE:
+        base, both = (clips[join+"/"+label] for label in ("baseline", "trial"))
+        # Preserve the WAV header, outer fades and silence. Split both repetitions
+        # at the verified cut where the two renders share the original samples.
+        middle = 44+2*HALF
+        for side in ("before", "after"):
+            for other in ("off", "on"):
+                context = both if other == "on" else base
+                for label, version in (("baseline", base), ("trial", both)):
+                    wav = bytearray(context)
+                    for cut in (middle, len(base)-2*HALF):
+                        start = cut-2*HALF if side == "before" else cut
+                        wav[start:start+2*HALF] = version[start:start+2*HALF]
+                    result[f"{join}:{side}:{other}/{label}"] = bytes(wav)
+    return result
 
 
 def _repeat(choices):
@@ -269,6 +307,9 @@ if __name__ == "__main__":
     repeat = commands.add_parser("reissue")
     repeat.add_argument("review", type=Path)
     repeat.add_argument("folder", type=Path)
+    sides = commands.add_parser("sides", help="isolate each fade in an adjacent review")
+    sides.add_argument("review", type=Path)
+    sides.add_argument("folder", type=Path)
     summary = commands.add_parser("summarize")
     summary.add_argument("--pair", nargs=2, type=Path, action="append", required=True,
                          metavar=("KEY", "ANSWERS"))
@@ -278,6 +319,8 @@ if __name__ == "__main__":
                       adjacent=args.adjacent))
     elif args.action == "reissue":
         print(reissue(args.review, args.folder))
+    elif args.action == "sides":
+        print(publish(args.folder, side_clips(args.review), SIDES))
     elif args.action == "summarize":
         print(json.dumps(summarize((_json(_document(k)), _json(_document(r)))
                                    for k, r in args.pair), indent=2))
