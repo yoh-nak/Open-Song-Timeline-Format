@@ -915,3 +915,29 @@ node tools/check_beam_rebar.mjs sdk/typescript python sdk/python/src
 Windows x64 · Node 24.19.0 · CPython 3.12.14 · 16 exact reversals · 4 conflicts
 
 `SDK.INVALID_ARGUMENT` · `/notation/spans` · `Cannot retain primary beam break in lower-voice at Source Tick 720.`
+
+<a id="beam-regroup"></a>
+
+## Regrouping 5/8 and 7/8 / 変拍子の連桁 / Reagrupar 5/8 y 7/8 / 变拍号符杠重组
+
+[TypeScript + Python · check_beam_regroup.mjs](../../../tools/check_beam_regroup.mjs) · [MusicXML · test_regroup_existing_eighth_beams](../../../sdk/python/tests/test_musicxml_export.py) · develop · 480 PPQ
+
+| 5/8 | Source Tick · beam groups |
+|---|---|
+| 3+2 | [0, 240, 480] [720, 960] |
+| 2+3 | [0, 240] [480, 720, 960] |
+| 2+3 · break at 240 | 0 · 240 · [480, 720, 960] |
+
+JA · 5/8の3+2を2+3に変えると、後半の3音がつながります。7/8では2+2+3、2+3+2、3+2+2の間で変更できます。小節線を動かさず、元のスコアに主連桁がある場合は、手動分割がなくても新しい拍に合わせて組み直します。元の拍内の切れ目は声部とSource Tickで保持します。切れ目が新しい拍の境界と重なる場合は変更前に手動の指定を見直してください。連桁も手動分割もない場合は連桁を追加しません。
+
+EN · Switch 5/8 between 3+2 and 2+3 or 7/8 between 2+2+3, 2+3+2 and 3+2+2. With unchanged barlines and existing primary beams, the new beats guide grouping even without manual splits. Within-beat breaks follow voice and Source Tick. Review any break that coincides with a new beat boundary before retrying. A score without beams or manual splits stays unbeamed.
+
+ES · Cambie entre 3+2 y 2+3 en 5/8 o entre 2+2+3, 2+3+2 y 3+2+2 en 7/8. Con compases de igual duración y barras primarias existentes, las barras siguen los pulsos nuevos incluso sin divisiones manuales. Las separaciones internas conservan voz y Source Tick. Revise las que coincidan con el inicio de un nuevo pulso. Si no hay barras ni divisiones manuales no se añaden barras.
+
+ZH · 5/8 可在 3+2 与 2+3 间切换，7/8 可在 2+2+3、2+3+2 和 3+2+2 间切换。小节线不变且已有主符杠时，即使没有手动拆分，也按新拍组重排。拍内断点按声部和 Source Tick 保留。若断点与新拍组边界重合，请先检查断点。没有符杠和手动拆分的谱面不会自动添加符杠。
+
+~~~sh
+node tools/check_beam_regroup.mjs sdk/typescript python sdk/python/src
+~~~
+
+Windows x64 · Node 24.19.0 · CPython 3.12.14 · 64 exact reversals · 40 conflicts (`SDK.INVALID_ARGUMENT`, `/notation/spans`) · [MusicXML 4.0 XSD + Verovio 5.6.0](../musicxml-playback/roundtrip.md#pickup-reader) · 16 eighth-note cases

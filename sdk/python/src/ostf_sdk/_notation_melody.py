@@ -1204,11 +1204,14 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
             pickup_ticks = old_pickup
         if meters is None and type(measure_count) is int:
             meters = [row for row in saved_meters if row[0] < measure_count]
-        if directions[6] or any(row[0] == "tie" for row in directions[5]):
+        if directions[6] or beams or any(row[0] == "tie" for row in directions[5]):
             before, _ = _meter_map(old_count, saved_meters, old_pickup, ending)
             after, _ = _meter_map(measure_count, meters, pickup_ticks, ending)
-            # Reuse the split editor's automatic grouping when the beat grid moves.
-            if directions[6] and any(a.ends != b.ends or a.simple != b.simple for a, b in zip(before, after)):
+            # Regroup an already beamed score when beats move within fixed bars.
+            # A former beat boundary is not a manual break.
+            fixed_bars = len(before) == len(after) and all(a.end == b.end for a, b in zip(before, after))
+            if (directions[6] or (beams and fixed_bars)) and any(
+                    a.ends != b.ends or a.simple != b.simple for a, b in zip(before, after)):
                 beams = positions
             signs = _rebar_courtesy(directions[5], before, after)
             directions = (*directions[:5], signs, *directions[6:])

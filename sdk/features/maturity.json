@@ -362,19 +362,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Develop Python CLI · Windows x64 · 118 tuplets, 46 silent pickups, 92 omitted voices, 92 tied pickups, 28 partial chord ties. XSD 4.0 + Verovio 5.6.0, MXL. No DAW/audio."
+      "Develop Python, Windows x64. XSD 4.0 + Verovio 5.6.0, 16 regroupings, 118 tuplets, 46 silent pickups, 92 omitted voices, 92 tied pickups, 28 partial ties. MXL. No DAW/audio."
     ],
     "ja": [
       "MusicXML相互変換",
-      "開発版Python CLI · Windows x64。連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、同音を含む2声部の和音のタイ28例。XSD 4.0とVerovio 5.6.0で確認。MXL往復済み。DAW・音声未検証。"
+      "開発版Python、Windows x64。XSD 4.0とVerovio 5.6.0で5/8・7/8の連桁変更16例、連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、部分タイ28例。MXL往復済み。DAW・音声未検証。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python develop · Windows x64. 118 grupos, 46 anacrusas en silencio, 92 voces omitidas, 92 anacrusas ligadas, 28 ligaduras parciales. XSD 4.0 y Verovio 5.6.0, MXL. Sin DAW/audio."
+      "Python develop, Windows x64. XSD 4.0 y Verovio 5.6.0, 16 reagrupaciones, 118 grupos, 46 anacrusas mudas, 92 voces omitidas, 92 anacrusas ligadas, 28 ligaduras parciales. Sin DAW."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "开发版 Python CLI · Windows x64。118例连音、46例休止弱起、省略声部和弱起延音线各92例、28例同音双声部和弦延音线。XSD 4.0 和 Verovio 5.6.0，MXL 往返。未测试 DAW 或音频。"
+      "开发版 Python，Windows x64。XSD 4.0 和 Verovio 5.6.0 验证16例符杠重组、118例连音、46例休止弱起、省略声部和弱起延音线各92例、28例部分延音线。MXL 往返。未测试 DAW 或音频。"
     ]
   },
   "musicxml": {
@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Develop TS/Python, Windows x64. Pickup beams with manual splits 16 reversals, 4 conflicts. Courtesy signs 36 reversals, 16 rejections. 16 anchor and 32 beam cases. No DAW/render."
+      "Develop TS/Python, Windows x64. Fixed bars 5/8, 7/8 beams 64 reversals, 40 conflicts. Pickups 16/4. Courtesy signs 36/16. No DAW."
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "開発版TS・Python、Windows x64。弱起変更と手動分割の連桁は復元16例・競合4例。臨時記号は復元36例・拒否16例。装飾音と譜表移動16例、部分タイの連桁32例。DAW・描画未検証。"
+      "開発版TS・Python、Windows x64。小節線固定の5/8・7/8の連桁は復元64例・競合40例。弱起の連桁は復元16例・競合4例。臨時記号は復元36例・拒否16例。DAW未検証。"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "TS/Python develop, Windows x64. Barras y anacrusa con divisiones, 16 reversiones y 4 conflictos. Accidentales 36 reversiones, 16 rechazos. Sin DAW ni dibujo."
+      "TS/Python develop, Windows x64. Barras en 5/8 y 7/8 sin mover compases, 64 reversiones y 40 conflictos. Anacrusa 16/4. Accidentales 36/16. Sin DAW."
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "开发版 TS/Python，Windows x64。手动拆分与弱起编辑后符杠还原16例、冲突4例。提示性变音记号还原36例、拒绝16例。装饰音与跨谱表16例，部分延音线符杠32例。未测试 DAW 或渲染。"
+      "开发版 TS/Python，Windows x64。固定小节线的5/8、7/8符杠重组还原64例、冲突40例。弱起还原16例、冲突4例。提示性变音记号还原36例、拒绝16例。未测试 DAW。"
     ]
   },
   "meter": {

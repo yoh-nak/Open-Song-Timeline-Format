@@ -572,6 +572,51 @@ class MusicXmlExport(unittest.TestCase):
         self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
         self.check_grouped_reader(xml, [3, 2], 720, 5, [2, 3])
 
+    def test_regroup_existing_eighth_beams(self):
+        from fractions import Fraction
+        from itertools import permutations
+        from ostf_sdk import stage_notation_beams
+        from ostf_sdk._musicxml_checked import checked_export
+        from ostf_sdk._musicxml_import import _import_musicxml
+
+        for options in ([(3, 2), (2, 3)], [(3, 2, 2), (2, 3, 2), (2, 2, 3)]):
+            for before, after in permutations(options, 2):
+                n = sum(before)
+                notes = [Note(f"n{i}", i * 240, (i + 1) * 240, 60) for i in range(n)]
+                original = melody(1, notes, meters=[(0, n, 8, list(before))])
+                for cut in (False, True):
+                    with self.subTest(before=before, after=after, cut=cut):
+                        breaks = ["event:n1:0"] if cut else []
+                        source = stage_notation_beams(original, breaks).copy_bytes()
+                        changed = stage_notation_melody(1, notes, source, meters=[(0, n, 8, list(after))])
+                        xml = checked_export(changed.copy_bytes())[0]
+                        reopened, _ = _import_musicxml(xml)
+                        self.assertEqual(checked_export(reopened)[0], xml)
+                        if self.schema is not None:
+                            from lxml import etree
+                            self.schema.assertValid(etree.fromstring(xml))
+                        if self.reader is None:
+                            continue
+                        self.assertTrue(self.reader.loadData(xml.decode()))
+                        mei = ET.fromstring(self.reader.getMEI())
+                        groups = []
+                        for beam in mei.findall(".//{*}beam"):
+                            ticks = []
+                            for note in beam.findall(".//{*}note"):
+                                key = note.attrib["{http://www.w3.org/XML/1998/namespace}id"]
+                                times = self.reader.getTimesForElement(key)
+                                ticks.append(Fraction(*times["qfracOn"][0]) * 480)
+                            groups.append(ticks)
+                        expected, start = [], 0
+                        for width in after:
+                            group = list(range(start * 240, (start + width) * 240, 240))
+                            if cut and not start:
+                                group = group[1:]
+                            if len(group) > 1:
+                                expected.append(group)
+                            start += width
+                        self.assertEqual(groups, expected)
+
     def test_grouped_beam_projection_matrix(self):
         from ostf_sdk import stage_notation_beams
         from ostf_sdk._musicxml_export import _export_musicxml

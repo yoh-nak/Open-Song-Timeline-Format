@@ -1074,11 +1074,12 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
     tuplets ??= old.previous;
     if (pickupTicks === undefined) pickupTicks = old.pickupTicks;
     if (meters === undefined) meters = old.meters.filter(([m]) => m < measureCount);
-    if (directions.splits.length || directions.courtesy.some(row => row[0] === "tie")) {
+    if (directions.splits.length || old.beams.groups.size || directions.courtesy.some(row => row[0] === "tie")) {
       const before = meterMap(old.count, old.meters, old.pickupTicks, old.ending).bars;
       const after = meterMap(measureCount, meters, pickupTicks, ending).bars;
-      // Use the split editor's grouping on a changed beat grid. Breaks follow Source Tick.
-      if (directions.splits.length && before.some((bar, i) => {
+      // Regroup existing beams within fixed bars. Old beat boundaries are not manual breaks.
+      const fixedBars = before.length === after.length && before.every((bar, i) => bar.end === after[i]!.end);
+      if ((directions.splits.length || (old.beams.groups.size && fixedBars)) && before.some((bar, i) => {
         const next = after[i];
         return next && (bar.simple !== next.simple || bar.ends.length !== next.ends.length ||
           bar.ends.some((end, j) => end !== next.ends[j]));
