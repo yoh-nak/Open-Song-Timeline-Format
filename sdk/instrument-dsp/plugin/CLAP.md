@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix) · [Gain and mute](#mix-controls)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -750,3 +750,51 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 ·
 | 256 | 6144 | 670.40 / 1010.3 / 1148.8 | 687.10 / 1031.9 / 1178.8 | 0 / 0 |
 
 Each run included 1024 packets, 491520 exact stereo frames and zero empty queues. Packet peaks matched across limits, with maximum 0.188996. The host rejected limit 129. Six malformed traces were rejected and the existing single-instance track test passed. No DAW, audible output, or device periods shorter than 480 frames were tested here.
+
+<a id="mix-controls"></a>
+## Sample-timed gain and mute on the stereo bus
+
+EN · The [three-source mix](#synchronous-mix) can change each source level at a specified sample. A mute silences that contribution while voices, pedals and gain ramps continue. This development host uses a fixed test sequence. The published plug-in parameter list is unchanged.
+
+JA · [3音源ミックス](#synchronous-mix)で音源ごとに指定サンプルから音量を変更できます。ミュート中も発音、ペダル、フェードは進み、解除時点の音量で合成に戻ります。開発用ホストの試験列は固定です。公開プラグインのパラメーターは変更していません。
+
+ES · Cada fuente de la [mezcla](#synchronous-mix) cambia de nivel en la muestra indicada. Durante el silencio siguen avanzando las voces, los pedales y las rampas. El host de prueba usa una secuencia fija. Los parámetros publicados del complemento se mantienen.
+
+中文 · [三音源混音](#synchronous-mix)可从指定采样点调整各音源音量。静音时发声、踏板和音量渐变继续推进，解除静音后按当前音量混合。测试宿主使用固定序列，已发布的插件参数保持不变。
+
+Use the same build directory and setup.bin as the fixed mix. Run the [device-free test](clap_mix_controls_test.cpp) from an x64 MSVC developer shell. The [host](clap_host.cpp) and [CSV analyzer](wasapi.py) use separate files for each slice limit.
+
+```powershell
+cl /nologo /O2 /MT /W4 /std:c++17 /EHsc "$env:SRC/clap_mix_controls_test.cpp"
+if ($LASTEXITCODE) { throw "build failed" }
+./clap_mix_controls_test.exe
+if ($LASTEXITCODE) { throw "gain test failed" }
+foreach ($limit in 64,128,256) {
+    ./clap_host.exe --wasapi-mix-controls $limit
+    if ($LASTEXITCODE) { throw "mix failed" }
+    python "$env:SRC/wasapi.py" "wasapi-mix-controls-$limit.csv"
+    if ($LASTEXITCODE) { throw "trace failed" }
+}
+```
+
+[Host control code](clap_mix_controls.hpp) · [Mixer](clap_mix.hpp) · [Device loop](clap_device.hpp)
+
+The host validates the ordered list before starting WASAPI. Offsets are zero-based within a repeating 15360-frame period. Source indices 0–2 select A–C. Gain is linear in [0,1]. Duration zero sets the level immediately. A ramp of N frames applies its first increment at the event and reaches its target on the Nth frame. A new ramp starts from the current level. Events at the same offset use list order. Mute accepts only 0 or 1 and zero duration. Immediate switches can click. No live edits or click suppression were tested.
+
+| Source | Gain changes by frame | Muted frames, inclusive |
+|---|---|---|
+| A | 479 to 1/8 over 256 frames, 8192 to 1/4 over 128 | 1920–3840 |
+| B | 512 to 1/4 immediately, 8192 to 1/8 over 128 | 128–3423 |
+| C | 3841 to 1/8 immediately, 8192 to 1/16 over 128 | 2655–6975 |
+
+The offline reference derives gains directly from absolute sample position. The device-free test checks all three gains across 491520 frames, interrupted ramps, equal-time ordering and invalid controls. The analyzer checks mix_controls and all_muted_frames per packet and zero peak for fully muted packets. Ten altered traces were rejected. The fixed 128-frame mix still passed.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames per packet · up to 32 voices per instance · one run per limit
+
+| CLAP limit | Processing µs median / p99 / max | Wake to release µs median / p99 / max | Processing / submission over 10 ms |
+|---:|---:|---:|---:|
+| 64 | 754.25 / 2947.0 / 3602.0 | 773.65 / 2987.7 / 3642.1 | 0 / 0 |
+| 128 | 772.60 / 2413.2 / 3165.4 | 792.30 / 2443.8 / 3208.3 | 0 / 0 |
+| 256 | 761.50 / 2472.9 / 2896.4 | 779.95 / 2505.1 / 2936.4 | 0 / 0 |
+
+Each run had 384 events, 24608 fully muted frames, 1024 packets and zero empty queues. All 491520 stereo frames matched the separately rendered sum exactly before endpoint silencing. Peak 0.140081. No DAW or audible test.

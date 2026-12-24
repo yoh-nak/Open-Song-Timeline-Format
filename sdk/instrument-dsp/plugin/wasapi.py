@@ -25,6 +25,9 @@ def analyze(rows):
     tracks = "track_events" in rows[0]
     mix_fields = ("mix_sources", "mix_frame", "mix_wait_us", "mix_cpu_us")
     mixing = any(key in rows[0] for key in mix_fields)
+    controlled = "mix_controls" in rows[0] or "all_muted_frames" in rows[0]
+    if controlled and not mixing:
+        raise ValueError("automation requires the three-source mix")
     if mixing and not tracks:
         raise ValueError("mix requires shared track input")
     reroute = "route_shift" in rows[0]
@@ -136,6 +139,21 @@ def analyze(rows):
             if (not all(math.isfinite(x) and x >= 0 for x in (wait, cpu))
                     or (cpu and i != count-1)):
                 raise ValueError(f"invalid mix timing in block {i}")
+            if controlled:
+                # Count event timestamps and the intersection of the three mute intervals.
+                offsets = (128, 479, 512, 1920, 2655, 3424, 3841, 3841, 6976, 8192, 8192, 8192)
+                end = mix_frame + frames
+                if not 0 < frames <= 8192:
+                    raise ValueError("invalid mix length")
+                changes = muted = 0
+                for cycle in range(mix_frame // 15360, (end - 1) // 15360 + 1):
+                    base = cycle * 15360
+                    changes += sum(mix_frame <= base + t < end for t in offsets)
+                    muted += max(0, min(end, base + 3424) - max(mix_frame, base + 2655))
+                if (row.get("mix_controls") != str(changes)
+                        or row.get("all_muted_frames") != str(muted)
+                        or (muted == frames and float(row["peak"]) != 0)):
+                    raise ValueError(f"invalid mix automation in block {i}")
             mix_frame += frames
         interval, process, submit, peak = (float(row[k]) for k in
                                          ("interval_us", "process_us", "submit_us", "peak"))
@@ -205,6 +223,9 @@ def analyze(rows):
         calls = sum((int(x["frames"]) + limit - 1) // limit for x in rows)
         if mixing:
             calls *= 3
+            if controlled:
+                print("mix controls", sum(int(x["mix_controls"]) for x in rows),
+                      "all muted frames", sum(int(x["all_muted_frames"]) for x in rows))
             print("3 synchronized sources, peak", max(float(row["peak"]) for row in rows))
             print("thread_cpu_us", rows[-1]["mix_cpu_us"], "wait_us median/p99/max",
                   summarize(rows, "mix_wait_us"))
