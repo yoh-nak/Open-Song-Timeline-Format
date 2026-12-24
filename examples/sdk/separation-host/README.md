@@ -961,6 +961,57 @@ los errores al publicar. El formato y la ABI no cambian.
 验证时发现缺少文件也可能返回 invalid。状态不含路径、ID 或异常原文。finish 仍会抛出可能包含
 个人信息的原始异常。发布文件时的错误需另行处理。保存格式和 C ABI 不变。
 
+<a id="finish-result"></a>
+## separation-host/16 · Export result / 出力確定結果 / Resultado de exportación / 导出结果
+
+[mix_queue.py](mix_queue.py) · [check_mix_failure.py](check_mix_failure.py) · [JobFailure](#failure)
+
+`MixQueue.finish_result(job) -> JobResult` · `JobResult(state: str, failure: JobFailure | None, cleanup_failure: JobFailure | None)`
+
+```python
+def poll_result(queue, job):
+    result = queue.finish_result(job)
+    print(result.state)
+    for issue in (result.failure, result.cleanup_failure):
+        if issue is not None:
+            print(issue.stage, issue.code, issue.clip_index, issue.role)
+    return result.state
+```
+
+```text
+ready → link → conflict  → failed     + publish/conflict
+             → success   → published  + cleanup/permission (if cleanup failed)
+```
+
+`python check_mix_failure.py LIBRARY`
+
+**English** — Call from the editor thread. Poll again only for pending. Each job can
+be consumed once by finish_result or the original finish. Terminal states are
+published, failed, cancelled and stale. The new result contains no paths or exception
+messages. A worker failure keeps its stage. A destination already created by another
+writer yields publish/conflict. Inspect cleanup_failure separately in every state.
+If published, keep the WAV even when temporary files may remain. Invalid tickets,
+thread misuse and submission errors still raise. Saved files and C ABI are unchanged.
+
+**日本語** — 編集スレッドから呼び、pending の間だけ再照会します。finish_result と従来の
+finish のどちらかで1回だけ回収できます。終了状態は published（確定）、failed（失敗）、
+cancelled（中断）、stale（失効）です。結果にパスや例外文は含みません。ワーカーの失敗では
+元の処理段階を保持し、確定時に保存先が既にあれば publish/conflict を返します。
+cleanup_failure は状態とは別に確認します。published なら一時ファイルが残ってもWAVは
+保存済みです。無効なジョブ、スレッドの誤用、依頼時のエラーは引き続き例外になります。
+保存形式とC ABIは変わりません。
+
+**Español** — Consulte desde el hilo del editor solo mientras devuelva pending. Consuma
+una vez con finish_result o finish. Estados finales: published, failed, cancelled y stale.
+El resultado omite rutas y mensajes. Un archivo creado por otro proceso produce
+publish/conflict. Revise cleanup_failure aparte. Si aparece published, conserve el WAV
+aunque queden temporales. Los errores de envío, hilo o identificador aún lanzan excepciones.
+
+**简体中文** — 在编辑线程调用，仅在 pending 时继续轮询。使用 finish_result 或 finish 回收一次。
+结束状态为 published、failed、cancelled 和 stale。结果不含路径或异常原文。保存时目标已存在则
+返回 publish/conflict。另行检查 cleanup_failure。published 表示 WAV 已保存，即便临时文件
+可能残留。提交失败、线程错误或无效任务仍会抛出异常。
+
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
 

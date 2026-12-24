@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from check_prepare_cancel import terminal
 from check_track_set import make_pair, reject, ORIGIN, FRAMES
-from mix_queue import JobFailure, MixQueue
+from mix_queue import JobFailure, JobResult, MixQueue
 from track_import import Track
 from track_set import TrackSet, require
 
@@ -32,6 +32,11 @@ def check(lib, root):
                 and queue.status(job) == view, "Unsafe or unstable status")
         reject(lambda: queue.finish(job), error)
         reject(lambda: queue.status(job), KeyError)
+        repeat = queue.submit(dest, ORIGIN, FRAMES+79)
+        terminal(queue, repeat)
+        require(queue.finish_result(repeat) == JobResult("failed", view.failure),
+                "Structured worker error changed")
+        reject(lambda: queue.finish_result(repeat), KeyError)
         require(not dest.exists() and not list(root.glob(".mix-job-*")), "Leaked output")
 
     try:
@@ -63,10 +68,54 @@ def check(lib, root):
                            (OverflowError, "overflow"), (RuntimeError, "unexpected")):
             with patch("mix_queue.render", side_effect=kind(private)):
                 failed("render", code, error=kind)
-        job = queue.submit(dest, ORIGIN, FRAMES+79)
+        def ready(path):
+            job = queue.submit(path, ORIGIN, FRAMES+79)
+            require(terminal(queue, job).phase == "ready", "Expected ready")
+            return job
+
+        conflict = root/"private-conflict.wav"
+        job = ready(conflict)
+        conflict.write_bytes(b"keep")
+        collision = JobFailure("publish", "conflict", None, None)
+        require(queue.finish_result(job) == JobResult("failed", collision)
+                and conflict.read_bytes() == b"keep", "Clobbered existing file")
+        for kind, code in ((PermissionError, "permission"), (FileNotFoundError, "missing"),
+                           (OSError, "io")):
+            job = ready(dest)
+            with patch("mix_queue.os.link", side_effect=kind(private)):
+                result = queue.finish_result(job)
+            require(result == JobResult("failed", JobFailure("publish", code, None, None))
+                    and not dest.exists(), "Publication failure")
+
+        cleanup = tempfile.TemporaryDirectory.cleanup
+
+        def cleanup_error(temp):
+            cleanup(temp)
+            raise PermissionError(private)
+
+        warning = JobFailure("cleanup", "permission", None, None)
+        job = ready(dest)
+        with patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup_error), patch(
+                "mix_queue.os.link", side_effect=FileExistsError(private)):
+            require(queue.finish_result(job) == JobResult("failed", collision, warning),
+                    "Lost original failure")
+        job = ready(dest)
+        with patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup_error):
+            require(queue.finish_result(job) == JobResult("published", None, warning)
+                    and dest.is_file(), "Published file misreported")
+        job = ready(root/"cancel.wav")
+        queue.cancel(job)
+        require(queue.finish_result(job) == JobResult("cancelled"), "Late cancellation")
+        job = ready(root/"stale.wav")
+        host.move("A", ORIGIN+1)
+        require(queue.finish_result(job) == JobResult("stale"), "Stale publication")
+        host.move("A", ORIGIN)
+        job = queue.submit(root/"retry.wav", ORIGIN, FRAMES+79)
         view = terminal(queue, job)
         require(view.phase == "ready" and view.failure is None, "Retry retained failure")
-        require(queue.finish(job) == "published", "Retry failed")
+        require(queue.finish_result(job) == JobResult("published")
+                and (root/"retry.wav").read_bytes() == dest.read_bytes(), "Retry failed")
+        require(not list(root.glob(".mix-job-*")), "Staging leaked")
     finally:
         queue.close()
         host.close()

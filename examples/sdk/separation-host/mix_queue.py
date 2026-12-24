@@ -19,6 +19,13 @@ class JobFailure:
     role: str | None
 
 
+@dataclass(frozen=True)
+class JobResult:
+    state: str
+    failure: JobFailure | None = None
+    cleanup_failure: JobFailure | None = None
+
+
 def _failure_code(error):
     # Never copy exception text, paths or values supplied by a saved set.
     for kind, code in ((FileNotFoundError, "missing"), (PermissionError, "permission"),
@@ -51,6 +58,10 @@ class _Progress:
     def locate(self, stage, index=None, role=None):
         # Only the worker writes this tuple. The editor reads it after completion.
         self.location = (stage, index, role)
+
+    def describe(self, error):
+        stage, index, role = self.location
+        return JobFailure(stage, _failure_code(error), index, role)
 
     def verified(self, count):
         with self.lock:
@@ -145,9 +156,7 @@ class MixQueue:
                 error = future.exception()
                 phase = "failed" if error is not None else "ready"
                 if error is not None:
-                    stage, index, role = progress.location
-                    failure = JobFailure(stage, _failure_code(error), index, role)
-                    snapshot = replace(snapshot, failure=failure)
+                    snapshot = replace(snapshot, failure=progress.describe(error))
         return replace(snapshot, phase=phase, stale=self._timeline.revision != revision)
 
     def cancel(self, job):
@@ -158,21 +167,49 @@ class MixQueue:
 
     def finish(self, job):
         """Poll on the editor thread. Consume a completed job exactly once."""
+        return self._finish(job, structured=False).state
+
+    def finish_result(self, job):
+        """Consume like finish, returning path-free worker, publication and cleanup errors."""
+        return self._finish(job, structured=True)
+
+    def _finish(self, job, *, structured):
         self._check()
         revision, temp, progress, future = self._jobs[job]
         if not future.done():
-            return "pending"
+            return JobResult("pending")
         del self._jobs[job]
+        publishing = False
+        cleanup_failure = None
         try:
             if progress.stop.is_set():
-                return "cancelled"
-            future.result()
-            if self._timeline.revision != revision:
-                return "stale"
-            os.link(Path(temp.name)/"pending.wav", job.destination)
-            return "published"
+                result = JobResult("cancelled")
+            else:
+                future.result()
+                if self._timeline.revision != revision:
+                    result = JobResult("stale")
+                else:
+                    publishing = True
+                    os.link(Path(temp.name)/"pending.wav", job.destination)
+                    result = JobResult("published")
+        except Exception as error:
+            if not structured:
+                raise
+            if publishing:
+                code = "conflict" if isinstance(error, FileExistsError) else _failure_code(error)
+                failure = JobFailure("publish", code, None, None)
+            else:
+                failure = progress.describe(error)
+            result = JobResult("failed", failure)
         finally:
-            temp.cleanup()
+            try:
+                temp.cleanup()
+            except Exception as error:
+                if not structured:
+                    raise
+                # A successfully linked WAV remains published even if cleanup fails.
+                cleanup_failure = JobFailure("cleanup", _failure_code(error), None, None)
+        return replace(result, cleanup_failure=cleanup_failure)
 
     def close(self):
         if self._pool is None:
