@@ -1158,6 +1158,60 @@ produce KeyError antes de cancelar. Recoja los resultados para liberar plazas.
 逐个取消时若任务已开始则继续执行，保留已就绪或失败的结果。按选择顺序返回本次新取消的任务，
 只返回一次。未知或已回收的任务会在取消前触发 KeyError。回收结果后才释放名额。
 
+<a id="collect"></a>
+## separation-host/20 · Review exports / 出力の選択 / Revisar resultados / 选择导出结果
+
+[mix_queue.py](mix_queue.py) · [check_queue_status.py](check_queue_status.py) · [JobResult](#finish-result)
+
+`MixQueue.completed_jobs() -> tuple[Job, ...]` · `MixQueue.discard_result(job) -> JobResult`
+
+```python
+def collect_selected(queue, save, discard):
+    if save & discard:
+        raise ValueError("Choose one action per job")
+    results = {}
+    for job in queue.completed_jobs():
+        if job in save:
+            results[job] = queue.finish_result(job)
+        elif job in discard:
+            results[job] = queue.discard_result(job)
+    return results
+```
+
+```text
+completed_jobs() → (A, B)   → no WAV
+discard_result(A)           → discarded
+completed_jobs() → (B,)     → no WAV
+finish_result(B)            → published
+```
+
+`python check_queue_status.py LIBRARY`
+
+**English** — Pass two sets of local tickets. On the editor thread, list ready, stale,
+failed and cancelled jobs in submission order. Listing keeps all slots occupied.
+Leave undecided tickets untouched. Discard releases one slot without writing to the
+destination. A fresh success becomes discarded. Other terminal outcomes and cleanup
+warnings remain visible. Pending work continues. A consumed ticket raises KeyError.
+Publishing still rechecks freshness. Decisions take effect individually.
+
+**日本語** — 保存するジョブと破棄するジョブを別々の集合で渡します。編集スレッドで
+確定待ち・失効・失敗・中断済みのジョブを依頼順に取得できます。一覧の取得だけでは枠は
+空きません。未選択のジョブは保留します。破棄すると保存先には触れずに1枠を解放し、
+有効な成功結果は discarded になります。失効・失敗・中断の区別と後片付けの警告は残ります。
+処理中は pending を返して続行し、回収済みのジョブは KeyError になります。
+保存時に失効を再確認します。各ジョブの決定は個別に反映されます。
+
+**Español** — Pase dos conjuntos de tareas locales. Desde el editor, consulte resultados
+listos, caducados, fallidos y cancelados en orden de envío. Consultar no libera plazas.
+Descartar un éxito vigente devuelve discarded y libera una plaza sin tocar el destino.
+Se conservan los demás estados y avisos de limpieza. Las tareas pendientes continúan.
+Reutilizar una tarea recogida produce KeyError. Cada decisión se aplica por separado.
+
+**简体中文** — 分别传入要保存和丢弃的本地任务集合。在编辑线程按提交顺序列出已就绪、失效、
+失败和已取消的任务。查询不释放名额，未选择的结果继续保留。丢弃有效成功结果返回 discarded，
+释放一个名额且不触碰目标文件。保留其他结束状态及清理警告。尚未完成的任务返回 pending 并继续。
+重复回收会触发 KeyError。保存时重新检查是否失效，逐项执行决定。
+
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
 
