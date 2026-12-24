@@ -16,6 +16,8 @@
 
 [Note boundaries / 音符境界 / Límites de nota / 音符边界](period-harmonics.md)
 
+[Validation / 別区間での検証 / Validación / 分段验证](boundary-validation.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "12 cello retries. Adjacent labels and peaks flagged 2 of 3 misses and 0 of 9 matches. Exploratory. [Note boundaries](../../examples/sdk/audio-analysis/period-harmonics.md)"
+      "571 string centers. Frozen rule missed both outliers and flagged one matching cello retry. No edits. [Validation](../../examples/sdk/audio-analysis/boundary-validation.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "チェロの再推定12件。隣接音の注釈とピークで範囲外3件中2件を抽出。一致9件は対象外。探索的検証。 [音符境界](../../examples/sdk/audio-analysis/period-harmonics.md)"
+      "弦楽器571区間。固定した条件はチェロの範囲外2件を見逃し、一致1件を誤検出。自動編集なし。 [別区間での検証](../../examples/sdk/audio-analysis/boundary-validation.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "12 casos de violonchelo. Notas y picos vecinos marcaron 2 de 3 errores y ningún acierto. Exploratorio. [Límites de nota](../../examples/sdk/audio-analysis/period-harmonics.md)"
+      "571 ventanas. La regla omitió ambos errores y marcó un acierto de violonchelo. Sin edición. [Validación](../../examples/sdk/audio-analysis/boundary-validation.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "大提琴重试12例。相邻标注及峰值标记3个偏差中的2个，9个命中均未标记。探索性验证。 [音符边界](../../examples/sdk/audio-analysis/period-harmonics.md)"
+      "弦乐571例。固定条件漏报两例偏差并误标一例大提琴命中。无编辑。 [分段验证](../../examples/sdk/audio-analysis/boundary-validation.md)"
     ]
   },
   "noise-reduction": {
