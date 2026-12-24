@@ -356,6 +356,52 @@ def check_linked_notes():
     print("PASS transposed ties in both staff directions, rest edits and return to home staff")
 
 
+def check_chord_selection():
+    notes = [CoreNotePlacement("held:" + letter, 1440, 4320, pitch)
+             for letter, pitch in zip("abc", (60, 64, 67))]
+    for upper in (True, False):
+        hands = (notes, []) if upper else ([], notes)
+        home, other = ("staff", "bass") if upper else ("bass", "staff")
+
+        def score(crossed):
+            raw = stage_piano_score(3, *hands, crossed).copy_bytes()
+            return stage_notation_transposition(raw, -1, -2).copy_bytes()
+
+        source = score(["held:a", "held:b"])
+        view = inspect_beams(source)
+        for i, bar in enumerate(view["measures"]):
+            group, = bar["chordGroups"]
+            assert group["sourceTick"] == (1440, 1920, 3840)[i]
+            assert group["homeStaffId"] == home and group["mixedStaves"]
+            assert [m["staffId"] for m in group["members"]] == [other, other, home]
+            assert [m["noteId"] for m in group["members"]] == ["held:a", "held:b", "held:c"]
+            assert [m["eventId"] for m in group["members"]] == [
+                link["eventId"] for link in bar["linkedNotes"]]
+            for j, member in enumerate(group["members"][:2]):
+                moved = move_staff(source, digest(source), [], "home", event_ids=[member["eventId"]])
+                assert moved == score([group["members"][1 - j]["noteId"]])
+        rest = next(e for e in view["events"] if e["measureId"] == "bar:1" and e["reason"] == "REST")
+        scan = inspect_rest_splits(source, rest["eventId"])
+        assert scan["measure"] == view["measures"][1]
+        choice = next(c for c in scan["candidates"] if c["splitTick"] == 2880)
+        changed = split_rest(source, digest(source), rest["eventId"], 2880)
+        pair = [e["id"] for e in choice["added"]]
+        assert inspect_rest_joins(changed, pair[0])["measure"] == scan["measure"]
+        assert join_rests(changed, digest(changed), pair) == source
+
+    # Two simultaneous untied chords remain distinct, including members on their home staff.
+    lower = [CoreNotePlacement("low:" + str(i), 0, 480, pitch) for i, pitch in enumerate((48, 52))]
+    right = [CoreNotePlacement("high:" + str(i), 0, 480, pitch) for i, pitch in enumerate((60, 64))]
+    same = stage_piano_score(1, right, lower, ["high:0", "high:1", "low:0"]).copy_bytes()
+    bar, = inspect_beams(same)["measures"]
+    groups = {g["voiceId"]: g for g in bar["chordGroups"]}
+    assert len(bar["chordGroups"]) == 2
+    assert not groups["voice"]["mixedStaves"] and groups["lower-voice"]["mixedStaves"]
+    assert [m["noteId"] for m in groups["lower-voice"]["members"]] == ["low:0", "low:1"]
+    assert len(bar["linkedNotes"]) == 3
+    print("PASS 12 single-member tie selections, both staff directions and simultaneous chords")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
@@ -366,3 +412,4 @@ if __name__ == "__main__":
     check_key_changes()
     check_transposed_rests()
     check_linked_notes()
+    check_chord_selection()

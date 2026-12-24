@@ -604,3 +604,40 @@ review = inspect_rest_joins(cut, pair[0])
 assert review["measure"]["linkedNotes"] == [segment]
 assert join_rests(cut, review["sourceSha256"], pair) == score
 ~~~
+
+<a id="chord-selection"></a>
+
+### Select a chord member / 和音の一音を選ぶ / Seleccionar una nota del acorde / 选择和弦中的单音
+
+EN · Each written segment has its own `chordGroup`. Select a member by `eventId` to move its entire tie chain. Use `noteId` to follow it across bars. `mixedStaves` is true only when members appear on different staves.
+
+JA · 和音の `chordGroup` はタイで区切られた各位置で変わります。構成音の `eventId` を選ぶと、その音だけがタイの全区間で移動します。小節をまたいで追うには `noteId` を使います。`mixedStaves` は構成音が複数の譜表に分かれているときだけ true です。
+
+ES · Cada segmento escrito tiene su propio `chordGroup`. Seleccione el `eventId` de una nota para mover toda su cadena de ligaduras. Use `noteId` para seguirla entre compases. `mixedStaves` indica si el acorde se reparte entre pentagramas.
+
+ZH · 延音线连接的每段和弦各有独立的 `chordGroup`。选择某音的 `eventId` 可移动该音的整条延音链。跨小节追踪使用 `noteId`。仅当同一和弦分布在不同谱表时，`mixedStaves` 才为 true。
+
+| noteId | Before / 移動前 | After / 移動後 | Source Tick |
+|---|---|---|---|
+| held:a | bass | bass | 1440, 1920, 3840 |
+| held:b | bass | staff | 1440, 1920, 3840 |
+| held:c | staff | staff | 1440, 1920, 3840 |
+
+~~~python
+from ostf_sdk.core import CoreNotePlacement, stage_piano_score, stage_notation_transposition
+from move_staff import inspect_beams, move_staff
+
+notes = [CoreNotePlacement("held:" + letter, 1440, 4320, pitch)
+         for letter, pitch in zip("abc", (60, 64, 67))]
+piano = stage_piano_score(3, notes, [], ["held:a", "held:b"]).copy_bytes()
+score = stage_notation_transposition(piano, -1, -2).copy_bytes()
+view = inspect_beams(score)
+group, = view["measures"][1]["chordGroups"]
+assert group["mixedStaves"] and group["sourceTick"] == 1920
+member = next(m for m in group["members"] if m["noteId"] == "held:b")
+result = move_staff(score, view["sourceSha256"], [], "home", event_ids=[member["eventId"]])
+for bar in inspect_beams(result)["measures"]:
+    chord, = bar["chordGroups"]
+    assert {m["noteId"]: m["staffId"] for m in chord["members"]} == {
+        "held:a": "bass", "held:b": "staff", "held:c": "staff"}
+~~~
