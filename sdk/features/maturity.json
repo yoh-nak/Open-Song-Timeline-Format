@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "596 matching estimates across ceilings. Doubling the period with harmonic support gained one match and lost four. Offline. [Double period](../../examples/sdk/audio-analysis/double-period.md)"
+      "On six candidates, checking both neighbors retained one recovery but lost two matches. Offline only. [Adjacent periods](../../examples/sdk/audio-analysis/adjacent-period.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "探索上限を変えても同じ推定596件。倍音条件付きの2倍周期で一致1件を回復、4件を失った。オフラインのみ。 [2倍周期](../../examples/sdk/audio-analysis/double-period.md)"
+      "6件で前後両窓の周期を照合。修正1件を維持し、一致2件を失った。オフラインのみ。 [前後の周期](../../examples/sdk/audio-analysis/adjacent-period.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "596 estimaciones iguales. El periodo doble con apoyo armónico recuperó un acierto y perdió cuatro. Sin conexión. [Periodo doble](../../examples/sdk/audio-analysis/double-period.md)"
+      "En seis casos, comprobar ambos vecinos conservó una recuperación y perdió dos aciertos. Sin conexión. [Periodos vecinos](../../examples/sdk/audio-analysis/adjacent-period.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "两个上限下596例估计一致。带谐波条件的双倍周期恢复1个命中，丢失4个。仅离线。 [双倍周期](../../examples/sdk/audio-analysis/double-period.md)"
+      "6例中检查前后两窗，保留1个修正，丢失2个命中。仅离线。 [相邻周期](../../examples/sdk/audio-analysis/adjacent-period.md)"
     ]
   },
   "noise-reduction": {

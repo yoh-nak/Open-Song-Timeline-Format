@@ -1110,3 +1110,33 @@ Both sides use the same original context beyond the clip. The table counts diffe
 | f1 | −200 | 361558 | 44 |
 
 Windows x64, Python 3.12.14, Node 24.19.0. An independent sine-squared calculation reproduced all seven candidate excerpts from the seven baseline excerpts including unchanged context outside each 44-frame region. Two simulated sessions yielded 28 comparisons and 14 controls. Edge 159.0.4402.78 completed 42 muted plays and downloaded 21 simulated answers bound to the page. The existing 12- and 24-trial checks also passed. No SDK renderer change or human listening results.
+
+#### Native transition comparison · Experimental
+
+[Private C worker](pitch_edge_worker.c) · [Cross-compiler test](test_pitch_native_transition.py) · [Python reference](pitch_transition_study.py)
+
+- JA　既存の移調結果を再生成し、各有声区間の両端でフェードを使うかをCで判定します。Clang版とMSVC版のどちらも、16か所の採否と4件の候補波形がPython版に一致しました。対象は44.1 kHzのモノラルPCM16です。標準レンダーと公開ABIは変更していません。
+- EN　Replay the shifted audio and choose fades in C at both ends of each voiced span. Clang and MSVC matched Python on all 16 decisions and four candidates. This private 44.1 kHz mono PCM16 check leaves default rendering and the public ABI unchanged.
+- ES　Se vuelve a procesar la transposición y se decide en C si aplicar un fundido en cada extremo sonoro. Clang y MSVC coincidieron con Python en las 16 decisiones y las cuatro ondas candidatas. Prueba interna en PCM16 mono a 44,1 kHz sin cambios del render habitual ni de la ABI pública.
+- ZH　重新渲染移调音频，在 C 中判断各有声区间两端是否采用渐变。Clang 和 MSVC 的 16 项判断及 4 个候选波形均与 Python 一致。仅内部测试 44.1 kHz 单声道 PCM16，默认渲染和公开 ABI 不变。
+
+Run from the repository root with trusted absolute paths to matching pitch_pcm and edge executables. Build the edge worker in a compiler shell. Repeat --workers to check both builds against the same previews.
+
+```sh
+clang -std=c99 -O2 -Wall -Wextra -Werror -fno-fast-math -ffp-contract=off tools/pitch_edge_worker.c -o edge-clang.exe
+cl /std:c11 /O2 /W4 /WX /fp:strict /Feedge-msvc.exe tools/pitch_edge_worker.c
+python -B tools/test_pitch_native_transition.py artifacts/pitch-listen-v1 --workers PITCH_CLANG EDGE_CLANG --workers PITCH_MSVC EDGE_MSVC
+```
+
+Node reopens each verified handoff with the selected native pitch worker. Python checks the entire WAV, extracts windows and reconstructs each candidate from C output. C performs the fade and selection independently. The existing pitch worker hashes are listed above. Neither a DAW nor a listener was involved.
+
+The private --transition mode takes two ends, leading then trailing, both ordered inward. Each end contains original then edited blocks of 1104 PCM16LE samples each. Sample 0 must match and sample 1 must differ. A malformed pair, trailing bytes or truncation returns 2 without output. Each successful end returns one byte (1 selects the 44-frame fade, 0 keeps current PCM) followed by samples 1 through 441 in PCM16LE. The two older modes keep their own step codes.
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · LLVM-MinGW Clang 23.1.6 · MSVC 19.44.35230. Both builds passed 32 rounding cases, the energy fallback, four malformed packets and legacy checks including smooth steps 0–16. Flags below follow the leading and trailing ends of the first and second voiced spans.
+
+| Take | Shift (cent) | Flags | Reconstructed candidate WAV SHA-256 |
+|---|---:|---|---|
+| m2 | +200 | 0110 | `5a0316bae0151421dd6ad367bd1041f1831c71485139cc9658794fbb90a84b4e` |
+| m2 | −200 | 0011 | `9d1b6aabe07eca680ae305a51106dc38ce8d42f43717171cfe9cc5ffebc5fbef` |
+| f1 | +200 | 0011 | `894421e5f4383cb6faa48ae948971e2a3e026f79186aa46762d892a663b01429` |
+| f1 | −200 | 0001 | `2dece18a5a720c379e0df2b7396813f5d26509fca89c8b368474149054960288` |
