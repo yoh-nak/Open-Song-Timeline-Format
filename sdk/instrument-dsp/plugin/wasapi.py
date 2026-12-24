@@ -2,6 +2,7 @@
 import csv
 import math
 import statistics
+import sys
 from collections import defaultdict
 
 
@@ -15,6 +16,10 @@ def analyze(rows):
     if len(rows) != 1024:
         raise ValueError("expected two 512-block passes")
     groups = defaultdict(list)
+    extra = {"mmcss", "thread_cycles", "pad_to_release_us"}
+    extended = bool(extra.intersection(rows[0]))
+    margins = []
+    cycles = []
     capacity = int(rows[0]["frames"]) + int(rows[0]["padding"])
     for i, row in enumerate(rows):
         frames, pad = int(row["frames"]), int(row["padding"])
@@ -25,7 +30,32 @@ def analyze(rows):
                 or not all(math.isfinite(x) and x >= 0 for x in (interval, process, submit, peak))
                 or process > submit or (i % 512 == 0 and (interval != 0 or peak == 0))):
             raise ValueError(f"invalid block {i}")
+        if extended:
+            if not extra.issubset(row) or any(row[k] is None for k in extra):
+                raise ValueError(f"incomplete counters in block {i}")
+            elapsed = float(row["pad_to_release_us"])
+            ticks = int(row["thread_cycles"])
+            if (row["mmcss"] not in ("0", "1") or row["mmcss"] != rows[0]["mmcss"]
+                    or not process <= elapsed <= submit or not 0 <= ticks < 2**64):
+                raise ValueError(f"invalid counters in block {i}")
+            # Positive padding can run out before submission. Empty at entry is separate.
+            if pad:
+                margins.append(pad * 1e6 / 48000 - elapsed)
+            cycles.append(ticks)
+        elif extra.intersection(row):
+            raise ValueError("mixed CSV versions")
         groups[frames].append(row)
+    if extended:
+        worst = max(rows, key=lambda x: float(x["process_us"]))
+        peers = groups[int(worst["frames"])]
+        print("mmcss", rows[0]["mmcss"], "positive padding exhausted (estimate)",
+              sum(x <= 0 for x in margins), "minimum margin us",
+              round(min(margins), 3) if margins else "n/a")
+        print("cycles median/p99/max", statistics.median(cycles),
+              sorted(cycles)[(99 * len(cycles) - 1) // 100], max(cycles))
+        print("slowest pass/block/frames/cycles", worst["pass"], worst["block"],
+              worst["frames"], worst["thread_cycles"], "same-width median cycles",
+              statistics.median(int(x["thread_cycles"]) for x in peers))
     print("frames count zero_padding process_us submit_us process_over submit_over")
     for width, group in [*sorted(groups.items()), ("all", rows)]:
         print(width, len(group), sum(int(x["padding"]) == 0 for x in group),
@@ -36,5 +66,7 @@ def analyze(rows):
 
 
 if __name__ == "__main__":
-    with open("wasapi.csv", newline="", encoding="ascii") as source:
-        analyze(list(csv.DictReader(source)))
+    for path in sys.argv[1:] or ["wasapi.csv"]:
+        print(path)
+        with open(path, newline="", encoding="ascii") as source:
+            analyze(list(csv.DictReader(source)))
