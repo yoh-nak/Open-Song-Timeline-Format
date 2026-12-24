@@ -565,3 +565,42 @@ assert bar["soundingKeySignature"] == {"fifths": -1, "at": 1680}
 assert bar["writtenToSounding"] == {"diatonic": -1, "chromaticSemitones": -2, "octaveChange": 0}
 assert [c["splitTick"] for c in scan["candidates"]] == [2400]
 ~~~
+
+<a id="rest-linked-notes"></a>
+
+### Ties and staff moves / タイと譜表移動 / Ligaduras de prolongación y cambios de pentagrama / 延音线与跨谱表
+
+EN · Use `measure.linkedNotes` to highlight tied or cross-staff notes while editing a rest. It covers both voices throughout the bar, excluding grace notes. A note on the same staff can belong to another voice. Select the rest by event ID.
+
+JA · 休符の編集中に、同じ小節でタイが付いた音符や別の譜表に移した音符を強調表示できます。`measure.linkedNotes` は小節全体の両声部を対象とし、装飾音を除きます。同じ譜表に別の声部の音符も表示されるため、休符はイベント ID で選びます。
+
+ES · Use `measure.linkedNotes` para resaltar notas ligadas o desplazadas de pentagrama en ambas voces de todo el compás. Se excluyen las notas de adorno. Seleccione el silencio por su ID de evento, pues el pentagrama puede mostrar otra voz.
+
+ZH · 编辑休止符时，可用 `measure.linkedNotes` 高亮本小节两个声部中带延音线或跨谱表的音符，不含装饰音。同一谱表可能显示其他声部的音符，请按事件 ID 选择休止符。
+
+| Source Tick | eventId | tieFromEventId | tieToEventId | homeStaffId → staffId |
+|---:|---|---|---|---|
+| 1440 | event:held:a:0 | null | event:held:a:1 | staff → bass |
+| 1920 | event:held:a:1 | event:held:a:0 | event:held:a:2 | staff → bass |
+| 3840 | event:held:a:2 | event:held:a:1 | null | staff → bass |
+
+~~~python
+from ostf_sdk.core import CoreNotePlacement, stage_piano_score, stage_notation_transposition
+from move_staff import inspect_beams, inspect_rest_splits, split_rest, join_rests, inspect_rest_joins
+
+held = CoreNotePlacement("held:a", 1440, 4320, 60)
+piano = stage_piano_score(3, [held], [], ["held:a"]).copy_bytes()
+score = stage_notation_transposition(piano, -1, -2).copy_bytes()
+rest = next(e for e in inspect_beams(score)["events"]
+            if e["measureId"] == "bar:1" and e["voiceId"] == "lower-voice")
+scan = inspect_rest_splits(score, rest["eventId"])
+segment, = scan["measure"]["linkedNotes"]
+assert segment["noteId"] == "held:a" and segment["voiceId"] == "voice"
+assert segment["staffId"] == rest["staffId"] == "bass"
+choice = next(c for c in scan["candidates"] if c["splitTick"] == 2880)
+cut = split_rest(score, scan["sourceSha256"], rest["eventId"], choice["splitTick"])
+pair = [e["id"] for e in choice["added"]]
+review = inspect_rest_joins(cut, pair[0])
+assert review["measure"]["linkedNotes"] == [segment]
+assert join_rests(cut, review["sourceSha256"], pair) == score
+~~~
