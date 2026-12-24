@@ -665,3 +665,27 @@ Windows x64 · Python 3.12.14 · Node 24.19.0 · pitch-history/1 · 2 VocalSet t
 | expected-one-voiced-span | Partial, unvoiced, undetected or combined range |
 | fractional-guard / too-many-points | A required endpoint is not an integer cent or the curve exceeds 256 points |
 | unchanged-span / restore-mismatch / outside-span-changed | No PCM change, donor mismatch or changed exterior |
+
+#### Restore multiple spans · Experimental
+
+[Regression](test_pitch_restore_many.py) · pitch-history/1 · Windows x64 · Python 3.12.14 · Node 24.19.0
+
+```json
+[[79380,90972,0],[142860,167580,2]]
+```
+
+```sh
+python -B tools/pitch_history.py restore-many m2_long_straight_a.wav current/history.json HISTORY_SHA256 restored --plan restore.json
+python -B tools/test_pitch_restore_many.py artifacts/pitch-listen-v1
+```
+
+- JA　上の配列を restore.json に保存し、HISTORY_SHA256 を現在の履歴の照合値に置き換えます。例では前半を版0、後半を版2から復元します。各行は開始フレーム、終了フレーム（含まず）、同じ履歴の版番号です。重複しない有声区間を1〜40件指定します。変更のない区間や不正な指定が1件でもあれば全体を拒否します。成功時はプレビュー1版を追加し、1回のUndoで全区間が戻ります。適用は別操作です。
+- EN　Save the array as restore.json and substitute the trusted current history digest. Each row gives start frame, exclusive end and version in the input history. The example takes the first phrase from version 0 and the second from version 2. Supply 1–40 disjoint complete voiced spans. Invalid or unchanged spans reject the entire request. One new preview, one undo. Apply separately.
+- ES　Guarde la matriz en restore.json y use el resumen verificado del historial actual. Cada fila indica inicio, fin exclusivo y versión del mismo historial. Se recuperan las frases de las versiones 0 y 2. Indique de 1 a 40 tramos sonoros completos sin solapamiento. Un tramo inválido o sin cambio cancela todo. Una vista previa y un solo deshacer. Aplique por separado.
+- ZH　将数组保存为 restore.json，替换当前历史的可信摘要。每行依次为起始帧、结束帧（不含）及同一历史的版本号。示例分别从第 0 和第 2 版恢复两句。指定 1 至 40 个不重叠的完整有声区间。任一区间无变化或无效则整批拒绝。新增一个预览版本，可一次撤销，另行应用。
+
+| Saved VocalSet histories | Mixed donors | Reversed plan | Shared donor | Undo / redo | Rejected plans |
+|---|---|---|---|---|---|
+| m2, f1 · two spans each | 2/2 exact | 2/2 exact | 2/2 exact | 2/2 each | 14/14 |
+
+The same 256-point, integer-cent, 16-version and 1 MiB limits apply. No DAW or human listening evidence.

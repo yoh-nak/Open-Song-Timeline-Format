@@ -82,10 +82,25 @@ def revise_many(source, handoff, trusted, edits, folder, node="node"):
 
 def restore_span(source, handoff, trusted, span, donor, folder, node):
     _require(isinstance(span, list) and len(span) == 2 and _frames(span), "invalid-span")
-    return _revise(source, handoff, trusted, [[*span, 0, "restore"]], folder, node, donor)
+    return _revise(source, handoff, trusted, [[*span, 0, "restore"]], folder, node, {0: donor})
 
 
-def _revise(source, handoff, trusted, edits, folder, node, donor=None):
+def restore_many(source, handoff, trusted, plan, versions, folder, node):
+    _require(isinstance(plan, list) and 1 <= len(plan) <= 40, "invalid-edit-count")
+    edits, donors = [], {}
+    for row in plan:
+        _require(isinstance(row, list) and len(row) == 3 and _frames(row[:2])
+                 and 0 <= row[0] < row[1], "invalid-span")
+        index = row[2]
+        _require(type(index) is int and 0 <= index < len(versions), "invalid-index")
+        donors[index] = versions[index].encode()
+        edits.append([*row, "restore"])
+    edits.sort(key=lambda row: row[0])
+    _require(all(x[1] <= y[0] for x, y in zip(edits, edits[1:])), "overlapping-edits")
+    return _revise(source, handoff, trusted, edits, folder, node, donors)
+
+
+def _revise(source, handoff, trusted, edits, folder, node, donors=None):
     raw = _document(handoff)
     _require(_sha(raw) == trusted, "untrusted-handoff")
     with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
@@ -97,16 +112,26 @@ def _revise(source, handoff, trusted, edits, folder, node, donor=None):
             _require([start, end, "voiced"] in prior["spans"], "expected-one-voiced-span")
         doc = _json(raw)
         edit = _json(doc["curve"])
-        points = None
-        if donor is not None:
+        curves, expected = {}, {}
+        # Verify each version once. Retain only the selected PCM, not a full WAV per donor.
+        for index, donor in (donors or {}).items():
             packet = stage/"donor.json"
             packet.write_bytes(donor)
-            previous = reopen(source, packet, _sha(donor), node, target=stage/"donor.wav")
-            _require(previous["analysisSha256"] == prior["analysisSha256"], "different-analysis")
-            points = _json(_json(donor)["curve"])["points"]
-        for start, end, cents, mode in edits:
-            edit["points"] = replace_span(edit["points"], start, end, cents,
-                                          relative=mode == "relative", donor=points)
+            with tempfile.TemporaryDirectory(dir=stage) as tmp:
+                wav = Path(tmp)/"donor.wav"
+                previous = reopen(source, packet, _sha(donor), node, target=wav)
+                _require(previous["analysisSha256"] == prior["analysisSha256"], "different-analysis")
+                curves[index] = _json(_json(donor)["curve"])["points"]
+                with wav.open("rb") as stream:
+                    for start, end, version, _ in edits:
+                        if version == index:
+                            stream.seek(44+2*start)
+                            expected[start] = stream.read(2*(end-start))
+        for start, end, value, mode in edits:
+            if mode == "restore":
+                edit["points"] = replace_span(edit["points"], start, end, 0, donor=curves[value])
+            else:
+                edit["points"] = replace_span(edit["points"], start, end, value, relative=mode == "relative")
         analysis, curve = stage/"analysis.json", stage/"curve.json"
         analysis.write_bytes(doc["analysis"].encode())
         curve.write_bytes(encode(edit))
@@ -124,8 +149,8 @@ def _revise(source, handoff, trusted, edits, folder, node, donor=None):
         for start, end, _, _ in edits:
             a, b = 44+2*start, 44+2*end
             _require(old[cursor:a] == new[cursor:a], "outside-span-changed")
-            if donor is not None:
-                _require(new[a:b] == (stage/"donor.wav").read_bytes()[a:b], "restore-mismatch")
+            if donors is not None:
+                _require(new[a:b] == expected[start], "restore-mismatch")
                 _require(old[a:b] != new[a:b], "unchanged-span")
             cursor = b
         _require(old[cursor:] == new[cursor:], "outside-span-changed")
