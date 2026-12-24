@@ -14,38 +14,69 @@ from pitch_handoff import encode, preview, reopen
 from pitch_session import _document, _frames, _json, _require, _sha
 
 
+def _integer_at(curve, frame):
+    for (a, x), (b, y) in zip(curve, curve[1:]):
+        if a <= frame <= b:
+            value = x + Fraction((frame-a)*(y-x), b-a)
+            _require(value.denominator == 1, "fractional-guard")
+            return int(value)
+    raise ValueError("missing-guard")
+
+
+def _restore_points(points, spans):
+    """Compose sorted, verified replacements before testing guards and the point budget."""
+    last = points[-1][0]
+    result = []
+
+    def append(curve, a, b):
+        # Both ends here are included. Keep the terminal curve knot at last.
+        if a > b:
+            return
+        result.append([a, _integer_at(curve, a)])
+        result.extend([i, v] for i, v in curve if a < i < b)
+        if b > a:
+            result.append([b, _integer_at(curve, b)])
+
+    cursor = points[0][0]
+    groups = []
+    for start, end, donor in spans:
+        if groups and groups[-1][1] == start and groups[-1][2] == donor:
+            groups[-1][1] = end
+        else:
+            groups.append([start, end, donor])
+    for start, end, donor in groups:
+        append(points, cursor, start-1)
+        append(donor, start, end if end == last else end-1)
+        cursor = end
+    if cursor < last:
+        append(points, cursor, last)
+    _require(len(result) <= 256, "too-many-points")
+    return result
+
+
 def replace_span(points, start, end, cents, *, relative=False, donor=None):
     """Preserve the old linear function at every integer frame outside [start, end)."""
     _require(type(cents) is int and -600 <= cents <= 600, "invalid-cents")
     first, last = points[0][0], points[-1][0]
     _require(_frames([start, end]) and first <= start < end <= last, "invalid-span")
 
-    def original(frame, curve=points):
-        for (a, x), (b, y) in zip(curve, curve[1:]):
-            if a <= frame <= b:
-                value = x + Fraction((frame-a)*(y-x), b-a)
-                _require(value.denominator == 1, "fractional-guard")
-                return int(value)
-        raise ValueError("missing-guard")
-
+    if donor is not None:
+        return _restore_points(points, [(start, end, donor)])
     if relative and cents == 0:
         return [list(point) for point in points]
 
     kept = {i: v for i, v in points if i < start or i >= end}
     if start > first:
-        kept[start-1] = original(start-1)
+        kept[start-1] = _integer_at(points, start-1)
     if end < last:
-        kept[end] = original(end)
+        kept[end] = _integer_at(points, end)
     final = end if end == last else end-1
-    if donor is not None:
-        kept.update((i, v) for i, v in donor if start < i < final)
-        kept[start], kept[final] = original(start, donor), original(final, donor)
-    elif relative:
+    if relative:
         # At an internal cut, end belongs to the next span. The last
         # editable sample must be anchored at end-1, not at end.
         kept.update((i, v+cents) for i, v in points if start < i < final)
-        kept[start] = original(start) + cents
-        kept[final] = original(final) + cents
+        kept[start] = _integer_at(points, start) + cents
+        kept[final] = _integer_at(points, final) + cents
         _require(all(-600 <= value <= 600 for value in kept.values()), "shift-out-of-range")
     else:
         kept[start] = kept[final] = cents
@@ -127,10 +158,11 @@ def _revise(source, handoff, trusted, edits, folder, node, donors=None, *, nativ
                         if version == index:
                             stream.seek(44+2*start)
                             expected[start] = stream.read(2*(end-start))
-        for start, end, value, mode in edits:
-            if mode == "restore":
-                edit["points"] = replace_span(edit["points"], start, end, 0, donor=curves[value])
-            else:
+        if donors is not None:
+            edit["points"] = _restore_points(edit["points"],
+                                             [(a, b, curves[i]) for a, b, i, _ in edits])
+        else:
+            for start, end, value, mode in edits:
                 edit["points"] = replace_span(edit["points"], start, end, value, relative=mode == "relative")
         analysis, curve = stage/"analysis.json", stage/"curve.json"
         analysis.write_bytes(doc["analysis"].encode())

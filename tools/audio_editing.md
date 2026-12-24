@@ -850,3 +850,27 @@ Windows x64 · Python 3.12.14 · Node 24.19.0 · saved VocalSet m2/f1 histories 
 | Node + Clang 23.1.6 | 2/2 | 2/2 | 2/2 | 2/2 each |
 | Node + MSVC 19.44.35230 | 2/2 | 2/2 | 2/2 | 2/2 each |
 | Node default | 2/2 | 2/2 | 2/2 | 2/2 each |
+
+<a id="adjacent-restore"></a>
+
+### Adjacent voiced spans · Experimental
+
+[Implementation](pitch_revise_span.py) · [Test](test_pitch_adjacent.py) · [VocalSet credits](../sdk/portable-dsp/examples/c-api/pitch_listen.json)
+
+```sh
+python -B tools/test_pitch_adjacent.py artifacts/pitch-listen-v1 --native LLVM_PITCH_PCM --native MSVC_PITCH_PCM
+```
+
+- JA　連続する有声区間を一括復元するときは、最終カーブに残る点だけで整数セント条件と256点の上限を判定します。切れ目の直前は左の版、切れ目からは右の版です。同じカーブが連続するときは内部の分割点を追加しません。残す側に必要な値が整数でなければ丸めずに拒否します。
+- EN　Batch restore checks integer guards and the 256-point limit on the final curve. The frame before the cut belongs to the left version and the cut itself to the right. Adjacent identical curves need no extra knot. A required fractional guard still rejects the batch.
+- ES　Se comprueban los límites enteros y los 256 puntos en la curva final. El cuadro anterior al corte pertenece a la izquierda y el del corte a la derecha. Curvas idénticas contiguas no requieren otro punto. Un límite fraccionario necesario invalida el lote.
+- ZH　批量恢复按最终曲线检查整数音分边界和 256 点上限。切点前一帧取左侧版本，切点本身取右侧版本。相邻相同曲线无需新增内部点。必须保留的边界若为非整数音分则拒绝整批。
+
+| VocalSet | Left [start, cut) | Right [cut, end) |
+|---|---|---|
+| f1 | 66150–70014 | 70014–73878 |
+| f2 | 264600–268464 | 268464–272328 |
+| m1 | 88200–92064 | 92064–95928 |
+| m2 | 44100–47964 | 47964–51828 |
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 alone and with existing Clang 23.1.6 / MSVC 19.44.35230 workers. Four sustained vowels split at their midpoints, 44100 Hz. Left −150 → +100 → −50 cent, right +120 → −100 → +150 cent. The displaced ramp from 0 to 1 cent has a half-cent value at the cut. Mixed and shared donor WAVs matched 12/12 each, including the original samples on either side of the cut. Left-only restoration rejected 12/12. Curve-only checks accepted 256 final points and rejected 257. Same DSP fades. No listening or DAW test.
