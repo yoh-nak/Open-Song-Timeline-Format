@@ -63,6 +63,18 @@ int32_t peak_drain_lr(peak_insert *s, float *lr, size_t capacity, size_t samples
    On failure leave the entire destination and written unchanged. */
 int32_t peak_fill_tail(peak_insert *s, float *left, float *right, size_t capacity, size_t *written);
 int32_t peak_fill_tail_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written);
+/* Same event rules as process, relative to this call's capacity.
+   Validate the entire list before draining. Only offsets below *written
+   take effect. Padding never advances ramps. Keep written disjoint from
+   the list and audio. The drain variants leave the unused suffix intact. */
+int32_t peak_drain_events(peak_insert *s, float *left, float *right, size_t capacity, size_t *written,
+                          const peak_limit_event *events, size_t count);
+int32_t peak_drain_events_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written,
+                             const peak_limit_event *events, size_t count);
+int32_t peak_fill_tail_events(peak_insert *s, float *left, float *right, size_t capacity, size_t *written,
+                              const peak_limit_event *events, size_t count);
+int32_t peak_fill_tail_events_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written,
+                                 const peak_limit_event *events, size_t count);
 #ifdef __cplusplus
 }
 #endif

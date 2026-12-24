@@ -194,7 +194,7 @@ static int overlaps(const void *a, size_t na, const void *b, size_t nb) {
     return x<y ? y-x<na : x-y<nb;
 }
 
-static int32_t process(peak_insert *s, float *left, float *right, size_t n, size_t stride,
+static int32_t validate_block(peak_insert *s, float *left, float *right, size_t n, size_t stride,
                        const peak_limit_event *events, size_t count) {
     if (!s || n>s->maximum || (n && (!left || !right)) || count>n || (count && !events))
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
@@ -213,6 +213,28 @@ static int32_t process(peak_insert *s, float *left, float *right, size_t n, size
                 return PORTABLE_DSP_C_INVALID_ARGUMENT;
         }
     }
+    return PORTABLE_DSP_C_OK;
+}
+
+static void apply_limits(peak_insert *s, float *left, float *right, size_t n, size_t stride,
+                         const peak_limit_event *events, size_t count) {
+    if (!n) return;
+    // The SDK sees one intact block. Only the final output cap needs slices.
+    size_t at=0;
+    for (size_t i=0;i<count && events[i].offset<n;++i) {
+        const peak_limit_event e=events[i];
+        guard(s,left+at*stride,right+at*stride,e.offset-at,stride);
+        if (e.frames) peak_ramp_output_limit(s,e.target,e.frames);
+        else peak_set_output_limit(s,e.target);
+        at=e.offset;
+    }
+    guard(s,left+at*stride,right+at*stride,n-at,stride);
+}
+
+static int32_t process(peak_insert *s, float *left, float *right, size_t n, size_t stride,
+                       const peak_limit_event *events, size_t count) {
+    int32_t valid=validate_block(s,left,right,n,stride,events,count);
+    if (valid || !n) return valid;
     // Advance a private cursor and stage both channels before touching the stream.
     unsigned step=s->step;
     for (size_t i=0;i<n;++i) {
@@ -233,16 +255,7 @@ static int32_t process(peak_insert *s, float *left, float *right, size_t n, size
         left[i*stride]=s->scratch[2*i];
         right[i*stride]=s->scratch[2*i+1];
     }
-    // The SDK sees one intact block. Only the final output cap needs slices.
-    size_t at=0;
-    for (size_t i=0;i<count;++i) {
-        const peak_limit_event e=events[i];
-        guard(s,left+at*stride,right+at*stride,e.offset-at,stride);
-        if (e.frames) peak_ramp_output_limit(s,e.target,e.frames);
-        else peak_set_output_limit(s,e.target);
-        at=e.offset;
-    }
-    guard(s,left+at*stride,right+at*stride,n-at,stride);
+    apply_limits(s,left,right,n,stride,events,count);
     return PORTABLE_DSP_C_OK;
 }
 
@@ -265,32 +278,61 @@ int32_t peak_process_events_lr(peak_insert *s, float *lr, size_t n, size_t sampl
     return process(s,lr,n && lr ? lr+1 : NULL,n,2,events,count);
 }
 
-int32_t peak_drain(peak_insert *s, float *left, float *right, size_t capacity, size_t *written) {
-    if (!s || capacity>s->maximum) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+static int32_t drain(peak_insert *s, float *left, float *right, size_t capacity,
+                     size_t stride, size_t *written, const peak_limit_event *events, size_t count) {
+    int32_t rc=validate_block(s,left,right,capacity,stride,events,count);
+    if (rc) return rc;
+    if (!written || (count && overlaps(events,count*sizeof *events,written,sizeof *written)))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
     float *planes[]={left,right};
-    int32_t rc=portable_dsp_c_sample_peak_limiter_drain_planar(s->limiter,planes,capacity,2,written);
-    if (!rc && s->bypassable) blend(s,left,right,*written,1,1);
-    if (!rc && *written) guard(s,left,right,*written,1);
-    return rc;
+    if (stride==1)
+        rc=portable_dsp_c_sample_peak_limiter_drain_planar(s->limiter,planes,capacity,2,written);
+    else
+        rc=portable_dsp_c_sample_peak_limiter_drain(s->limiter,left,capacity,2*capacity,written);
+    if (rc || !*written) return rc;
+    if (s->bypassable) blend(s,left,right,*written,stride,1);
+    apply_limits(s,left,right,*written,stride,events,count);
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t peak_drain(peak_insert *s, float *left, float *right, size_t capacity, size_t *written) {
+    return peak_drain_events(s,left,right,capacity,written,NULL,0);
+}
+
+int32_t peak_drain_events(peak_insert *s, float *left, float *right, size_t capacity, size_t *written,
+                          const peak_limit_event *events, size_t count) {
+    return drain(s,left,right,capacity,1,written,events,count);
 }
 
 int32_t peak_drain_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written) {
-    if (!s || capacity>s->maximum) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    int32_t rc=portable_dsp_c_sample_peak_limiter_drain(s->limiter,lr,capacity,samples,written);
-    if (!rc && s->bypassable && *written) blend(s,lr,lr+1,*written,2,1);
-    if (!rc && *written) guard(s,lr,lr+1,*written,2);
-    return rc;
+    return peak_drain_events_lr(s,lr,capacity,samples,written,NULL,0);
+}
+
+int32_t peak_drain_events_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written,
+                             const peak_limit_event *events, size_t count) {
+    if (!s || capacity>s->maximum || samples!=2*capacity) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return drain(s,lr,capacity && lr ? lr+1 : NULL,capacity,2,written,events,count);
 }
 
 int32_t peak_fill_tail(peak_insert *s, float *left, float *right, size_t capacity, size_t *written) {
-    int32_t rc=peak_drain(s,left,right,capacity,written);
+    return peak_fill_tail_events(s,left,right,capacity,written,NULL,0);
+}
+
+int32_t peak_fill_tail_events(peak_insert *s, float *left, float *right, size_t capacity, size_t *written,
+                              const peak_limit_event *events, size_t count) {
+    int32_t rc=peak_drain_events(s,left,right,capacity,written,events,count);
     if (rc) return rc;
     for (size_t i=*written;i<capacity;++i) left[i]=right[i]=0.f;
     return PORTABLE_DSP_C_OK;
 }
 
 int32_t peak_fill_tail_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written) {
-    int32_t rc=peak_drain_lr(s,lr,capacity,samples,written);
+    return peak_fill_tail_events_lr(s,lr,capacity,samples,written,NULL,0);
+}
+
+int32_t peak_fill_tail_events_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written,
+                                 const peak_limit_event *events, size_t count) {
+    int32_t rc=peak_drain_events_lr(s,lr,capacity,samples,written,events,count);
     if (rc) return rc;
     for (size_t i=2*(*written);i<samples;++i) lr[i]=0.f;
     return PORTABLE_DSP_C_OK;

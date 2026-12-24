@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+先読みの[末尾処理](#tail-events)でも上限を変更できます。位置は今回の出力バッファの先頭から数えます。全件を検査し、実際に返したフレームにだけ適用します。余った領域は drain で保持し、fill_tail で無音にします。無音埋めで補間は進みません。
+
 ブロック内で上限を複数回変更するには、[イベント配列](#events)に出力位置を昇順で指定します。位置は先頭を0とし、同じ位置の重複は不可です。期間0なら即時設定、正なら有効な上限から補間します。配列に誤りがあれば音声と状態を保ったままブロック全体を拒否します。
 
 上限を滑らかに変えるには、最初に上限を有効にし、[peak_ramp_output_limit](#ramp)で目標値と出力フレーム数を指定します。先読みの末尾でも補間は続き、途中の再指定は直前の値から始まります。リセット時は目標に移ります。下げる途中は目標を超え得るため、即時制限には peak_set_output_limit を使います。
@@ -21,6 +23,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+Use [tail events](#tail-events) for delayed output. Offsets start at this buffer. All entries are validated and only returned frames receive changes. Drain preserves the suffix and fill_tail silences it. Padding never advances a ramp.
 
 For multiple cap changes in one block, pass an [event array](#events) with strictly increasing zero-based output offsets. Zero duration sets the cap immediately. A ramp requires an active cap. Invalid lists leave audio and state intact.
 
@@ -39,6 +43,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Use [eventos de cola](#tail-events) en la salida retardada. Las posiciones se cuentan desde el inicio del búfer actual. Se valida toda la lista y solo se aplican cambios a los cuadros devueltos. Drain conserva el resto y fill_tail lo silencia sin avanzar la rampa.
+
 Para varios cambios por bloque, pase una [lista de eventos](#events) con posiciones de salida desde cero en orden estrictamente creciente. La duración cero fija el límite de inmediato. Una rampa requiere un límite activo. Una lista inválida conserva el audio y el estado.
 
 Active el límite y pase el objetivo y la duración en cuadros de salida a [peak_ramp_output_limit](#ramp). La transición continúa en la cola. Un nuevo cambio parte del último valor y el reinicio aplica el objetivo. Al bajar, los picos pueden superar el objetivo. Para limitar de inmediato use peak_set_output_limit.
@@ -55,6 +61,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+可在[尾音处理](#tail-events)中更改上限。偏移从当前输出缓冲区起点计算。先验证整个列表，仅对实际返回的帧应用事件。drain 保留剩余部分，fill_tail 将其填零，补零不推进插值。
 
 在一个块内多次更改上限时，传入[事件数组](#events)。输出偏移从零开始，严格递增。时长为零表示立即设置，插值需要已有上限。列表无效时，音频与状态均保持不变。
 
@@ -279,7 +287,7 @@ The first ramp step applies at its offset. A later event can interrupt it.
 A zero-duration event can enable the cap before a ramp in the same block.
 Coalesce duplicate offsets before submission. Use NULL and count 0 for
 the original behavior. To disable the cap, call peak_clear_output_limit
-between blocks. Drain continues pending ramps without accepting new lists.
+between blocks. For new events during drain, use the [tail functions](#tail-events).
 
 Success returns PORTABLE_DSP_C_OK. Invalid lists return
 PORTABLE_DSP_C_INVALID_ARGUMENT before any audio processing. The original
@@ -302,4 +310,51 @@ observed in this run. DAW use remains unverified.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-events > events.csv
 python check_dense.py --peak-tail events.csv
+```
+
+<a id="tail-events"></a>
+### Delayed output events · [C99 tests](embed/peak.c) · [Host](ping_wasapi.cpp)
+
+```c
+int32_t peak_drain_events(peak_insert *s, float *left, float *right, size_t capacity, size_t *written,
+                          const peak_limit_event *events, size_t count);
+int32_t peak_drain_events_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written,
+                             const peak_limit_event *events, size_t count);
+int32_t peak_fill_tail_events(peak_insert *s, float *left, float *right, size_t capacity, size_t *written,
+                              const peak_limit_event *events, size_t count);
+int32_t peak_fill_tail_events_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written,
+                                 const peak_limit_event *events, size_t count);
+
+/* End of stream, five available stereo frames, three pending. */
+int32_t finish5(peak_insert *s, float *lr, size_t *written) {
+    const peak_limit_event caps[]={{0,.75f,0},{1,.25f,2},{3,1.f,0}};
+    return peak_fill_tail_events_lr(s,lr,5,10,written,caps,3);
+}
+```
+
+Call on the processing owner after the last input. Use [block event rules](#events)
+with capacity as the offset bound. Rebase each list to its own output buffer.
+Keep written separate from both audio and events. Interleaved samples must equal
+twice the capacity. Invalid lists, including errors in padding, return
+PORTABLE_DSP_C_INVALID_ARGUMENT before consuming history or changing output
+or written. Success returns PORTABLE_DSP_C_OK. Only offsets below the returned
+frame count apply. Later events are discarded. Use NULL and count 0 to match
+the original calls. Reset before processing new input after a nonempty drain.
+
+| [Measured stereo output](embed/peak.c) with delayed dry input (2, −1) | 0 | 1 | 2 | 3–4 |
+|---|---|---|---|---|
+| Drain | .75 / −.375 | .5 / −.25 | .25 / −.125 | unchanged |
+| Fill | .75 / −.375 | .5 / −.25 | .25 / −.125 | 0 / 0 |
+
+Both layouts passed at 44.1 and 48 kHz offline. The event at offset 3 did
+not change the retained cap after reset. The [muted WASAPI run](peak-tail-events.csv)
+on Windows x64 at 48 kHz used 48 delayed frames with events at 0, 16 and 47,
+then 17 padding frames with an ignored event at 48. All 1440000 stereo frames
+matched the independent reference. Over 30 s and 3000 packets the maximum DSP
+time was 376.1 µs and minimum queue margin was 19620.3 µs. No overruns, empty
+queues or late releases observed in this run. DAW behavior remains unverified.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-tail-events > tail-events.csv
+python check_dense.py --peak-tail tail-events.csv
 ```

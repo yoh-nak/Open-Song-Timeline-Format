@@ -180,7 +180,47 @@ static int events_test(unsigned hz) {
     return 0;
 }
 
+static int tail_events_test(unsigned hz) {
+    for (int mode=0;mode<4;++mode) {
+        peak_insert *s=NULL;
+        CHECK(!peak_create_bypassable(hz,8,0,0,3,4096,1,&s));
+        CHECK(!peak_set_bypass(s,1) && !peak_reset(s,1));
+        float input[]={2,-1,2,-1,2,-1};
+        CHECK(!peak_process_lr(s,input,3,6));
+        float out[10];
+        for (size_t i=0;i<10;++i) out[i]=9;
+        size_t written=99;
+        peak_limit_event events[]={{0,.75f,0},{1,.25f,2},{3,1,0},{4,NAN,0}};
+        CHECK(peak_fill_tail_events_lr(s,out,5,10,&written,events,4)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(peak_drain_events(s,out,out+5,5,&written,events+1,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(peak_drain_events_lr(s,out,5,9,&written,events,3)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(peak_fill_tail_events(s,out,out+5,5,&events[0].offset,events,3)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(written==99 && events[0].offset==0);
+        for (size_t i=0;i<10;++i) CHECK(out[i]==9);
+        if (mode==0) CHECK(!peak_drain_events(s,out,out+5,5,&written,events,3));
+        if (mode==1) CHECK(!peak_drain_events_lr(s,out,5,10,&written,events,3));
+        if (mode==2) CHECK(!peak_fill_tail_events(s,out,out+5,5,&written,events,3));
+        if (mode==3) CHECK(!peak_fill_tail_events_lr(s,out,5,10,&written,events,3));
+        CHECK(written==3);
+        for (size_t i=0;i<5;++i) {
+            const float suffix=mode<2 ? 9.f : 0.f;
+            const float cap=.75f-.25f*i;
+            CHECK(out[mode%2 ? 2*i : i]==(i<3 ? cap : suffix));
+            CHECK(out[mode%2 ? 2*i+1 : i+5]==(i<3 ? -.5f*cap : suffix));
+        }
+        CHECK(!peak_fill_tail_events_lr(s,out,5,10,&written,events,3) && !written);
+        for (size_t i=0;i<10;++i) CHECK(!out[i]);
+        // Neither the event at offset 3 nor the empty drain changes the target.
+        CHECK(!peak_reset(s,1));
+        float next[]={2,-1,2,-1,2,-1,2,-1};
+        CHECK(!peak_process_lr(s,next,4,8) && next[6]==.25f && next[7]==-.125f);
+        peak_destroy(s);
+    }
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!tail_events_test(hz));
     CHECK(!events_test(hz));
     CHECK(!ramp_test(hz));
     CHECK(!guard_test(hz));
