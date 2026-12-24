@@ -32,6 +32,8 @@
 
 [Double period / 2倍周期 / Periodo doble / 双倍周期](double-period.md)
 
+[Adjacent periods / 前後の周期 / Periodos vecinos / 相邻周期](adjacent-period.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

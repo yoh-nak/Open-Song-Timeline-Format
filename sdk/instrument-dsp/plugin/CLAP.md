@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix) · [Gain and mute](#mix-controls)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix) · [Gain and mute](#mix-controls) · [Mute fades](#mute-fades)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -798,3 +798,46 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 ·
 | 256 | 761.50 / 2472.9 / 2896.4 | 779.95 / 2505.1 / 2936.4 | 0 / 0 |
 
 Each run had 384 events, 24608 fully muted frames, 1024 packets and zero empty queues. All 491520 stereo frames matched the separately rendered sum exactly before endpoint silencing. Peak 0.140081. No DAW or audible test.
+
+<a id="mute-fades"></a>
+## Reversible mute fades
+
+EN · The development host can fade each mute over 128 frames (2.67 ms at 48 kHz). A reversal starts from the current level. The [immediate mode](#mix-controls) remains available. The measurements below are numerical, with no listening test.
+
+JA · 開発用ホストに、音源ごとに128フレーム（48 kHzで約2.67 ms）かけてミュートと解除を行う設定を追加しました。途中で反転するとその時点の係数から戻ります。[即時切り替え](#mix-controls)も選べます。以下は波形の測定値で、聴感は未検証です。
+
+ES · El host de desarrollo permite silenciar y reactivar cada fuente en 128 cuadros (2,67 ms a 48 kHz). Al invertir el cambio se parte del nivel actual. Se conserva el [modo inmediato](#mix-controls). Solo se midió la señal, sin prueba de escucha.
+
+中文 · 开发宿主支持用128帧（48 kHz 时约2.67毫秒）淡出静音或淡入恢复。中途反向从当前系数开始。仍可使用[即时切换](#mix-controls)。以下仅为波形测量结果，未做听感测试。
+
+Use the same build, setup.bin and [device-free test](clap_mix_controls_test.cpp) as the gain example. The new mode uses the same 384 events. The plug-in ABI and parameters are unchanged.
+
+```powershell
+foreach ($limit in 64,128,256) {
+    ./clap_host.exe --wasapi-mix-fades $limit
+    if ($LASTEXITCODE) { throw "fade test failed" }
+    python "$env:SRC/wasapi.py" "wasapi-mix-fades-$limit.csv"
+    if ($LASTEXITCODE) { throw "trace failed" }
+}
+```
+
+The [host control](clap_mix_controls.hpp) multiplies ongoing gain automation by a separate linear mute envelope. The first step occurs at the event sample and the last reaches the target exactly. A repeated target does not prolong a fade. Mute event duration stays zero. The host selects the fade length at preparation. Each 15360-frame cycle is fully muted from frame 2782 through 3423 inclusive. The [trace checker](wasapi.py) validates mute_fade_frames and counts only frames where all three envelopes are zero.
+
+[Offline comparison](clap_mix.hpp) uses the same separately rendered source samples for both mixes. For each of 192 mute or unmute events, compare the 128 output frames starting at the event with their immediately preceding samples. Absolute maxima over both channels use linear sample units.
+
+| Maximum absolute change | Immediate | 128-frame fade |
+|---|---:|---:|
+| Adjacent samples in full mix | 0.0828337 | 0.0782519 |
+| Gain-change term per source | 0.0600813 | 0.000809105 |
+
+For source sample x and effective gain g, the second row measures |x[n] × (g[n] − g[n−1])| where the two gain increments differ. The approximately 98.7% reduction applies only to this term. The mixed signal also contains source waveform changes. No perceptual reduction or click-free output is inferred.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames per packet · 3 sources up to 32 voices each · one run per limit
+
+| CLAP limit | Processing µs median / p99 / max | Wake to release µs median / p99 / max | Processing / submission over 10 ms |
+|---:|---:|---:|---:|
+| 64 | 724.45 / 1846.9 / 2511.5 | 742.00 / 1878.5 / 2570.1 | 0 / 0 |
+| 128 | 812.80 / 2738.1 / 3940.8 | 829.85 / 2775.4 / 3983.2 | 0 / 0 |
+| 256 | 844.25 / 3181.8 / 3718.4 | 863.55 / 3261.8 / 3770.8 | 0 / 0 |
+
+Each run matched 491520 stereo frames exactly, with 20544 fully muted frames and no empty queues in 1024 packets. The unit test checked both modes frame by frame, reversed a fade during a gain ramp and exercised duplicate targets and cycle boundaries. Thirteen altered traces and slice limit 129 were rejected. Immediate mode passed at limit 128. No DAW test.

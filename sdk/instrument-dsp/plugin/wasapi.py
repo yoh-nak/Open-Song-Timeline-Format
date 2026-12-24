@@ -26,6 +26,9 @@ def analyze(rows):
     mix_fields = ("mix_sources", "mix_frame", "mix_wait_us", "mix_cpu_us")
     mixing = any(key in rows[0] for key in mix_fields)
     controlled = "mix_controls" in rows[0] or "all_muted_frames" in rows[0]
+    faded = "mute_fade_frames" in rows[0]
+    if faded and not controlled:
+        raise ValueError("mute fades require mix controls")
     if controlled and not mixing:
         raise ValueError("automation requires the three-source mix")
     if mixing and not tracks:
@@ -140,6 +143,10 @@ def analyze(rows):
                     or (cpu and i != count-1)):
                 raise ValueError(f"invalid mix timing in block {i}")
             if controlled:
+                if faded and row.get("mute_fade_frames") != "128":
+                    raise ValueError(f"invalid mute fade length in block {i}")
+                # The last mute starts at 2655 and reaches zero on its final frame.
+                silent_start = 2655 + (127 if faded else 0)
                 # Count event timestamps and the intersection of the three mute intervals.
                 offsets = (128, 479, 512, 1920, 2655, 3424, 3841, 3841, 6976, 8192, 8192, 8192)
                 end = mix_frame + frames
@@ -149,7 +156,7 @@ def analyze(rows):
                 for cycle in range(mix_frame // 15360, (end - 1) // 15360 + 1):
                     base = cycle * 15360
                     changes += sum(mix_frame <= base + t < end for t in offsets)
-                    muted += max(0, min(end, base + 3424) - max(mix_frame, base + 2655))
+                    muted += max(0, min(end, base + 3424) - max(mix_frame, base + silent_start))
                 if (row.get("mix_controls") != str(changes)
                         or row.get("all_muted_frames") != str(muted)
                         or (muted == frames and float(row["peak"]) != 0)):

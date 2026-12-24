@@ -77,6 +77,8 @@
 
 [separation-host/31](../../../../examples/sdk/separation-host/README.md#import-modes) · Windows x64 rc.4, Python 3.12.14. Standalone Python import of linked and independent HPSS pairs. 70,140 frames each with padding. Corruption and cancellation tested.
 
+[separation-host/32](../../../../examples/sdk/separation-host/README.md#verify-modes) · Windows x64 rc.4, Python 3.12.14. Standalone HPSS import. Both modes matched original within 0.00004 over 70,037 synthetic frames. Right-only shift detected.
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · In the Python --refine-harmonics example, false changes fell from 16 to zero across 64 synthetic mixtures lasting 80–200 ms. All 16 solo decay controls corrected ±25 cent offsets.
@@ -1160,6 +1162,8 @@ The audio-analysis example compares optional weak peak filtering with no additio
 The offline onset-pitch-ceiling/1 example compared four ceilings on 519 flute and cello centers. At 1400 Hz, 66 labels gained matches and one lost its match versus 700 Hz. The harmonic guard lost another high match. Defaults unchanged.
 
 The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643 centers. Choosing the lower pitch when neighbors were inconclusive recovered two label matches but lost 29 high matches. No automatic change.
+
+The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
 The offline onset-double-period/1 example found 545 nearby minima among 596 matching estimates across ceilings. With harmonic support, one octave error was corrected and four matches lost on the same passages. No automatic correction.
 

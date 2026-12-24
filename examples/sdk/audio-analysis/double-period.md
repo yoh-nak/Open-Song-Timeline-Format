@@ -1,6 +1,6 @@
 # Double period / 2倍周期の候補 / Periodo doble / 双倍周期
 
-[Audio analysis](README.md) · [Fixed vote](band-validation.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Adjacent periods / 前後の周期 / Periodos vecinos / 相邻周期](adjacent-period.md) · [Fixed vote](band-validation.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 Violin 2659 [760798,762846) · 44100 Hz mono · MIDI 62 ≈ 293.66 Hz

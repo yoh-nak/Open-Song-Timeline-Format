@@ -1,6 +1,7 @@
 """Standalone offline reader for separation-host-stereo/1. Python standard library only."""
 # SPDX-License-Identifier: MIT
 import argparse
+import array
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 import hashlib
@@ -10,6 +11,7 @@ from pathlib import Path
 import re
 import struct
 import tempfile
+import wave
 
 
 _ROLES = ("harmonic", "percussive")
@@ -100,6 +102,29 @@ class PairWindow:
     percussive: tuple[float, ...] = field(repr=False)
 
 
+@dataclass
+class _Error:
+    peak: float = 0.0
+    offset: int = 0
+    norm: float = 0.0
+    excess: int = 0
+
+    def update(self, errors, pos, limit):
+        peak = max(errors)
+        if peak > self.peak:
+            self.peak = peak
+            self.offset = pos + errors.index(peak)
+        self.norm = math.hypot(self.norm, *errors)
+        if limit is not None:
+            self.excess += sum(x > limit for x in errors)
+
+    def report(self, pair, limit):
+        return dict(peak=self.peak, rms=self.norm/math.sqrt(pair.frames),
+                    peak_input_frame=str(pair.input_start+self.offset),
+                    peak_timeline_frame=str(pair.timeline_start+self.offset),
+                    over_limit=None if limit is None else self.excess)
+
+
 @dataclass(frozen=True)
 class StereoPair:
     mode: str
@@ -110,6 +135,7 @@ class StereoPair:
     manifest_sha256: str
     _files: tuple = field(repr=False)
     _stack: ExitStack = field(repr=False)
+    input_sha256: str = ""
 
     @classmethod
     def open(cls, folder, *, expected_sha256=None, checkpoint=lambda: None):
@@ -132,7 +158,8 @@ class StereoPair:
                 _snapshot(_member(folder, row["file"]), row, rate, frames, target, checkpoint)
                 files.append(target)
             checkpoint()
-            return cls(doc["mode"], rate, frames, origin, placement, sha, tuple(files), stack.pop_all())
+            return cls(doc["mode"], rate, frames, origin, placement, sha, tuple(files),
+                       stack.pop_all(), doc["input_sha256"])
 
     def read(self, start, frames):
         """Return both interleaved stereo tracks on the absolute timeline, padded with silence."""
@@ -154,6 +181,43 @@ class StereoPair:
 
         return PairWindow(start, frames, *(read_track(stream) for stream in self._files))
 
+    def measure_reconstruction(self, source, *, block=65536, limit=None, checkpoint=lambda: None):
+        """Compare the two float WAVs with their exact original stereo PCM16 WAV."""
+        _require(not self._files[0].closed, "Closed stereo pair")
+        _require(type(block) is int and 1 <= block <= 65536, "Invalid measurement block")
+        _require(limit is None or (type(limit) in (int, float) and 0 <= limit < math.inf),
+                 "Expected nonnegative finite absolute error limit")
+        channels = {"left": _Error(), "right": _Error()}
+        # Decode only the bytes that were hashed, even if the path is later replaced.
+        checkpoint()
+        with tempfile.TemporaryFile() as snapshot:
+            sha = hashlib.sha256()
+            with Path(source).open("rb") as original:
+                while data := original.read(65536):
+                    checkpoint()
+                    sha.update(data)
+                    if snapshot.write(data) != len(data):
+                        raise OSError("Incomplete source snapshot")
+            _require(sha.hexdigest() == self.input_sha256, "Original WAV digest mismatch")
+            snapshot.seek(0)
+            with wave.open(snapshot, "rb") as wav:
+                _require(wav.getparams()[:4] == (2, 2, self.rate, self.frames),
+                         "Original WAV format or length mismatch")
+                for pos in range(0, self.frames, block):
+                    checkpoint()
+                    n = min(block, self.frames-pos)
+                    # wave.readframes returns native-endian samples.
+                    dry = array.array("h", wav.readframes(n))
+                    _require(len(dry) == 2*n, "Truncated original WAV")
+                    pair = self.read(self.timeline_start+pos, n)
+                    for ch, stats in enumerate(channels.values()):
+                        errors = [abs(dry[i]/32768 - (pair.harmonic[i] + pair.percussive[i]))
+                                  for i in range(ch, 2*n, 2)]
+                        stats.update(errors, pos, limit)
+        checkpoint()
+        return dict(input_sha256=self.input_sha256, frames=self.frames, limit=limit,
+                    **{side: stats.report(self, limit) for side, stats in channels.items()})
+
     def close(self):
         self._stack.close()
 
@@ -168,8 +232,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--expected-sha256")
+    parser.add_argument("--source", type=Path, help="Measure against the original stereo PCM16 WAV")
+    parser.add_argument("--limit", type=float, help="Absolute sample error limit for --source")
     args = parser.parse_args()
+    if args.limit is not None and args.source is None:
+        parser.error("--limit requires --source")
     with StereoPair.open(args.folder, expected_sha256=args.expected_sha256) as pair:
-        print(json.dumps(dict(mode=pair.mode, rate=pair.rate, frames=pair.frames,
-                              input_start=str(pair.input_start), timeline_start=str(pair.timeline_start),
-                              manifest_sha256=pair.manifest_sha256)))
+        summary = dict(mode=pair.mode, rate=pair.rate, frames=pair.frames,
+                       input_start=str(pair.input_start), timeline_start=str(pair.timeline_start),
+                       manifest_sha256=pair.manifest_sha256)
+        if args.source is not None:
+            summary["reconstruction"] = pair.measure_reconstruction(args.source, limit=args.limit)
+        print(json.dumps(summary, allow_nan=False))
+        if args.limit is not None and any(summary["reconstruction"][side]["over_limit"]
+                                          for side in ("left", "right")):
+            raise SystemExit(1)

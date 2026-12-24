@@ -326,6 +326,13 @@ class _BeamPositions(set):
 def _add_beams(events, spans, beams, bars, capture_breaks=None):
     # A dict replays saved primary membership. A set requests automatic grouping with cuts.
     groups = beams if isinstance(beams, dict) else None
+
+    def saved_group(chord):
+        # A newly sustained pitch can become the first head after a barline.
+        # Inherit only a single unambiguous group from the surviving members.
+        found = {groups[e["id"]] for e in chord if e["id"] in groups}
+        return next(iter(found)) if len(found) == 1 else None
+
     remaining = set(beams) if isinstance(beams, _BeamPositions) else None
     cuts = set(beams) if groups is None and remaining is None else set()
     run = []
@@ -374,8 +381,8 @@ def _add_beams(events, spans, beams, bars, capture_breaks=None):
         last_beat = beat
         if run:
             if groups is not None:
-                group = groups.get(e["id"])
-                if not group or group != groups.get(run[-1][0]["id"]):
+                group = saved_group(chord)
+                if not group or group != saved_group(run[-1]):
                     if capture_breaks is not None:
                         capture_breaks.add((e["voiceId"], e["measureId"], q["numerator"] * 480 // q["denominator"]))
                     flush()

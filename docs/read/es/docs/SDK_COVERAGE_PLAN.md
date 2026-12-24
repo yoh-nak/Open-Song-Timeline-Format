@@ -77,6 +77,8 @@
 
 [separation-host/31](../../../../examples/sdk/separation-host/README.md#import-modes) · Windows x64 rc.4, Python 3.12.14. Python estándar lee pares HPSS vinculados e independientes. 70 140 cuadros con silencio. Daños y cancelación probados.
 
+[separation-host/32](../../../../examples/sdk/separation-host/README.md#verify-modes) · Windows x64 rc.4, Python 3.12.14. HPSS independiente del SDK. Ambos modos dentro de 0,00004 en 70 037 cuadros sintéticos. Desfase derecho detectado.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
@@ -1160,6 +1162,8 @@ El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco
 El ejemplo sin conexión onset-pitch-ceiling/1 comparó cuatro límites en 519 ventanas de flauta y violonchelo. Con 1400 Hz se ganaron 66 aciertos y se perdió uno frente a 700 Hz. El control armónico perdió otro acierto agudo. Sin cambiar el límite inicial.
 
 El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de octava en 643 ventanas. Conservar la opción baja en caso de duda recuperó dos aciertos y perdió 29 agudos. Sin cambios automáticos.
+
+El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
 El ejemplo sin conexión onset-double-period/1 encontró 545 mínimos cercanos entre 596 estimaciones iguales. Con apoyo armónico corrigió un error de octava y perdió cuatro aciertos en los mismos pasajes. Sin corrección automática.
 
