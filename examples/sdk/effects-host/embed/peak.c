@@ -292,7 +292,78 @@ static int display_test(unsigned hz) {
     return 0;
 }
 
+static int settings_test(unsigned hz) {
+    peak_insert *s=NULL,*copy=NULL;
+    uint8_t data[PEAK_SETTINGS_BYTES],again[PEAK_SETTINGS_BYTES];
+    CHECK(!peak_create_bypassable(hz,16,-3,7,3,4096,1,&s));
+    CHECK(!peak_set_bypass(s,1) && !peak_set_trim(s,2));
+    CHECK(!peak_set_output_limit(s,1) && !peak_ramp_output_limit(s,.25f,64));
+    float start[]={2,-1,1,-1};
+    CHECK(!peak_process_lr(s,start,2,4));
+    CHECK(!peak_save_settings(s,data,sizeof data));
+    if (hz==48000) {
+        // Independent Python struct.pack("<4sIdQQIff", ...) and zlib.crc32.
+        const uint8_t expected[]={
+            0x50,0x4b,0x4c,0x31,0x80,0xbb,0x00,0x00,0x00,0x00,0x00,0x00,
+            0x00,0x00,0x08,0xc0,0x07,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+            0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x07,0x00,0x00,0x00,
+            0x00,0x00,0x00,0x40,0x00,0x00,0x80,0x3e,0x89,0xd4,0x46,0xf8
+        };
+        const uint8_t invalid[][48]={{
+            0x50,0x4b,0x4c,0x31,0x80,0xbb,0x00,0x00,0x00,0x00,0x00,0x00,
+            0x00,0x00,0x08,0xc0,0x07,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+            0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x06,0x00,0x00,0x00,
+            0x00,0x00,0x00,0x40,0x00,0x00,0x80,0x3e,0xe6,0x98,0xe3,0x63
+        },{
+            0x50,0x4b,0x4c,0x31,0x80,0xbb,0x00,0x00,0x00,0x00,0x00,0x00,
+            0x00,0x00,0x08,0xc0,0x07,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+            0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x07,0x00,0x00,0x00,
+            0x00,0x00,0x00,0x40,0x00,0x00,0x00,0x40,0xf9,0x10,0x78,0x74
+        },{
+            0x50,0x4b,0x4c,0x31,0x80,0xbb,0x00,0x00,0x00,0x00,0x00,0x00,
+            0x00,0x00,0x08,0xc0,0x07,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+            0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x07,0x00,0x00,0x00,
+            0x00,0x00,0xc0,0x7f,0x00,0x00,0x80,0x3e,0x6a,0xe5,0xdf,0xca
+        }};
+        CHECK(sizeof expected==sizeof data && !memcmp(data,expected,sizeof data));
+        for (size_t i=0;i<3;++i)
+            CHECK(peak_create_from_settings(hz,8,4096,invalid[i],48,&copy)==PORTABLE_DSP_C_INVALID_ARGUMENT && !copy);
+    }
+    for (size_t i=0;i<sizeof data;++i) {
+        data[i]^=1;
+        CHECK(peak_create_from_settings(hz,8,4096,data,sizeof data,&copy)==PORTABLE_DSP_C_INVALID_ARGUMENT && !copy);
+        data[i]^=1;
+    }
+    CHECK(peak_create_from_settings(hz,8,4096,data,sizeof data-1,&copy)==PORTABLE_DSP_C_INVALID_ARGUMENT && !copy);
+    CHECK(peak_create_from_settings(hz+1,8,4096,data,sizeof data,&copy)==PORTABLE_DSP_C_INVALID_ARGUMENT && !copy);
+    CHECK(peak_create_from_settings(hz,8,0,data,sizeof data,&copy)==PORTABLE_DSP_C_RESOURCE_LIMIT && !copy);
+    CHECK(!peak_save_settings(s,again,sizeof again) && !memcmp(data,again,sizeof data));
+    CHECK(!peak_create_from_settings(hz,8,4096,data,sizeof data,&copy));
+    CHECK(!peak_save_settings(copy,again,sizeof again) && !memcmp(data,again,sizeof data));
+    float probe[]={1,-.5f,.0625f,-.03125f,0,0,0,0,0,0};
+    CHECK(!peak_process_lr(copy,probe,5,10));
+    for (size_t i=0;i<6;++i) CHECK(!probe[i]);
+    CHECK(probe[6]==.25f && probe[7]==-.125f && probe[8]==.0625f && probe[9]==-.03125f);
+    peak_destroy(copy);
+    peak_destroy(s);
+    // Wet path: compare with a fresh reset including release and drain.
+    CHECK(!peak_create(hz,16,-3,7,3,4096,2,&s));
+    CHECK(!peak_set_output_limit(s,0) && !peak_clear_output_limit(s));
+    CHECK(!peak_save_settings(s,data,sizeof data));
+    CHECK(!peak_create_from_settings(hz,8,4096,data,sizeof data,&copy));
+    float x[]={.0625f,-.125f,1,-1,0,0,0,0,2,1,.25f,.5f,.25f,0,0,1}, y[16];
+    memcpy(y,x,sizeof x);
+    CHECK(!peak_process_lr(s,x,8,16) && !peak_process_lr(copy,y,8,16) && !memcmp(x,y,sizeof x));
+    size_t a,b;
+    CHECK(!peak_drain_lr(s,x,8,16,&a) && !peak_drain_lr(copy,y,8,16,&b));
+    CHECK(a==3 && b==3 && !memcmp(x,y,sizeof x));
+    peak_destroy(copy);
+    peak_destroy(s);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!settings_test(hz));
     CHECK(!display_test(hz));
     CHECK(!meter_test(hz));
     CHECK(!tail_events_test(hz));

@@ -7,7 +7,9 @@
 
 struct peak_insert {
     portable_dsp_c_sample_peak_limiter *limiter;
-    size_t maximum;
+    size_t maximum, release_frames;
+    unsigned hz;
+    double ceiling_db;
     float *scratch;
     float start, target;
     unsigned step;
@@ -46,6 +48,10 @@ int32_t peak_create(unsigned hz, size_t maximum, double ceiling_db,
     s->scratch=calloc(2*maximum,sizeof(float));
     if (!s->scratch) { peak_destroy(s); return PORTABLE_DSP_C_OUT_OF_MEMORY; }
     s->maximum=maximum;
+    s->hz=hz;
+    s->ceiling_db=ceiling_db;
+    s->release_frames=release_frames;
+    s->delay=lookahead;
     s->start=s->target=trim;
     s->step=64;
     *out=s;
@@ -67,7 +73,6 @@ int32_t peak_create_bypassable(unsigned hz, size_t maximum, double ceiling_db,
         s->dry=calloc(1,bytes);
         if (!s->dry) { peak_destroy(s); return PORTABLE_DSP_C_OUT_OF_MEMORY; }
     }
-    s->delay=lookahead;
     s->bypassable=1;
     *out=s;
     return PORTABLE_DSP_C_OK;
@@ -369,5 +374,77 @@ int32_t peak_fill_tail_events_lr(peak_insert *s, float *lr, size_t capacity, siz
     int32_t rc=peak_drain_events_lr(s,lr,capacity,samples,written,events,count);
     if (rc) return rc;
     for (size_t i=2*(*written);i<samples;++i) lr[i]=0.f;
+    return PORTABLE_DSP_C_OK;
+}
+
+// PKL1 writes fixed-width fields, independent of native struct padding.
+typedef char peak_ieee_sizes[(sizeof(float)==4 && sizeof(double)==8 &&
+    FLT_RADIX==2 && FLT_MANT_DIG==24 && DBL_MANT_DIG==53 && sizeof(size_t)<=8) ? 1 : -1];
+
+static void store_le(uint8_t *p, uint64_t v, unsigned n) {
+    for (unsigned i=0;i<n;++i) p[i]=(uint8_t)(v>>(8*i));
+}
+
+static uint64_t load_le(const uint8_t *p, unsigned n) {
+    uint64_t v=0;
+    for (unsigned i=0;i<n;++i) v|=(uint64_t)p[i]<<(8*i);
+    return v;
+}
+
+static uint32_t settings_crc(const uint8_t *p) {
+    uint32_t crc=UINT32_MAX;
+    for (size_t i=0;i<PEAK_SETTINGS_BYTES-4;++i) {
+        crc^=p[i];
+        for (unsigned bit=0;bit<8;++bit)
+            crc=(crc>>1)^((crc&1) ? UINT32_C(0xedb88320) : 0);
+    }
+    return ~crc;
+}
+
+int32_t peak_save_settings(const peak_insert *s, uint8_t *data, size_t bytes) {
+    if (!s || !data || bytes!=PEAK_SETTINGS_BYTES) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    uint64_t ceiling;
+    uint32_t trim, cap=0;
+    memcpy(&ceiling,&s->ceiling_db,8);
+    memcpy(&trim,&s->target,4);
+    if (s->guarded) memcpy(&cap,&s->limit_target,4);
+    memcpy(data,"PKL1",4);
+    store_le(data+4,s->hz,4);
+    store_le(data+8,ceiling,8);
+    store_le(data+16,s->release_frames,8);
+    store_le(data+24,s->delay,8);
+    store_le(data+32,s->bypassable | (s->bypass<<1) | (s->guarded<<2),4);
+    store_le(data+36,trim,4);
+    store_le(data+40,cap,4);
+    store_le(data+44,settings_crc(data),4);
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t peak_create_from_settings(unsigned hz, size_t maximum, size_t history_bytes,
+                                  const uint8_t *data, size_t bytes, peak_insert **out) {
+    if (!out) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    *out=NULL;
+    if (!data || bytes!=PEAK_SETTINGS_BYTES || memcmp(data,"PKL1",4) ||
+        load_le(data+4,4)!=hz || load_le(data+44,4)!=settings_crc(data))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    const uint64_t ceiling=load_le(data+8,8), release=load_le(data+16,8), delay=load_le(data+24,8);
+    const uint32_t flags=(uint32_t)load_le(data+32,4);
+    const uint32_t t=(uint32_t)load_le(data+36,4), c=(uint32_t)load_le(data+40,4);
+    double db;
+    float trim,cap;
+    memcpy(&db,&ceiling,8);
+    memcpy(&trim,&t,4);
+    memcpy(&cap,&c,4);
+    if (release>SIZE_MAX || delay>SIZE_MAX || flags>7 || (flags&3)==2 ||
+        (!(flags&4) && c) || !(cap>=0 && cap<=1) || !isfinite(db))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    peak_insert *s=NULL;
+    int32_t rc=(flags&1 ? peak_create_bypassable : peak_create)(
+        hz,maximum,db,(size_t)release,(size_t)delay,history_bytes,trim,&s);
+    if (rc) return rc;
+    s->bypass=(flags>>1)&1;
+    s->dry_steps=s->bypass ? 64 : 0;
+    if (flags&4) peak_set_output_limit(s,cap);
+    *out=s;
     return PORTABLE_DSP_C_OK;
 }

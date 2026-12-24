@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+リミッター設定を[PKL1形式](#settings)で保存できます。補間中は目標値を記録します。停止中に同じサンプルレートで別のインスタンスを作り、成功後に切り替えてください。先読み音声・補間位置・メーター履歴は復元しません。
+
 表示スレッドに値を渡す場合は、任意のC11ライブラリ [OSTF::peak_display](#display) をリンクします。音声側は出力のある処理ごとに1回送信し、表示側は更新時に1回だけ読み取ります。未読のピークと最小ゲインは次の読み取りまで保持します。シーク後は新しい区間を開始します。
 
 最終出力制限の[メーター](#output-meter)は既定で無効です。処理スレッドで有効にし、音声を返すたびに制限前後のピーク、最小ゲイン、制限フレーム数を取得します。バイパス混合後の値で、リミッター本体の減衰は含みません。表示側にはコピーを渡し、最小ゲインが0なら消音として扱います。
@@ -27,6 +29,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+Save limiter settings as [PKL1](#settings). Ramps store their targets. While stopped, create a separate instance at the saved sample rate and switch only on success. Delayed audio, ramp position and meter history are excluded.
 
 Link the optional C11 [OSTF::peak_display](#display) for a separate display thread. Publish once per nonempty output and poll once per display tick. Unread peaks and minimum gain accumulate until taken. Start a new segment after a seek.
 
@@ -51,6 +55,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Guarde los ajustes en [PKL1](#settings). Las rampas guardan sus objetivos. Con el audio detenido, cree otra instancia a la misma frecuencia y cambie solo si tiene éxito. Se excluyen el audio pendiente, la posición de las rampas y el historial del medidor.
+
 Enlace [OSTF::peak_display](#display), opcional en C11, para un hilo de visualización separado. Publique una vez por salida no vacía y lea una vez por actualización. Los picos y la ganancia mínima se conservan hasta la lectura. Inicie otro segmento tras cambiar la posición.
 
 El [medidor de salida](#output-meter) está desactivado inicialmente. Actívelo y léalo en el hilo de audio tras cada llamada con salida. Mide picos, ganancia mínima y cuadros atenuados en el límite final tras la mezcla de bypass. Excluye la reducción previa. Envíe una copia a la pantalla y trate la ganancia cero como silencio.
@@ -73,6 +79,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+用 [PKL1](#settings) 保存限制器设置。插值期间保存目标值。停止处理后，以相同采样率创建新实例，成功后再切换。不恢复延迟音频、插值位置或仪表历史。
 
 可选 C11 库 [OSTF::peak_display](#display) 用于独立显示线程。每次有输出时发布一次，每次刷新时读取一次。读取前保留峰值和最小增益。跳转后开始新区段。
 
@@ -493,4 +501,66 @@ scheduling. No graphical UI or DAW was tested.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-display > display.csv
 python check_dense.py --peak-tail display.csv
+```
+
+<a id="settings"></a>
+### PKL1 parameter recall · [Header](peak_insert.h) · [C99 consumer](embed/peak.c)
+
+```c
+int32_t peak_save_settings(const peak_insert *s, uint8_t *data, size_t bytes);
+int32_t peak_create_from_settings(unsigned hz, size_t maximum, size_t history_bytes,
+                                  const uint8_t *data, size_t bytes, peak_insert **out);
+
+/* Stopped owner. Keep the old instance on any failure. */
+int32_t recall(peak_insert **active, unsigned hz, const uint8_t *data, size_t bytes) {
+    if (!active) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    peak_insert *next=NULL;
+    int32_t rc=peak_create_from_settings(hz,512,65536,data,bytes,&next);
+    if (rc) return rc;
+    peak_destroy(*active);
+    *active=next;
+    return PORTABLE_DSP_C_OK;
+}
+```
+
+Between calls on the processing owner, pass a caller-owned
+`uint8_t data[PEAK_SETTINGS_BYTES]` and `sizeof data` to peak_save_settings.
+Copy to storage off audio after success. Recall creates a new stereo insert
+using the host's maximum block size and history budget. Use a separate out
+slot, which is set to NULL on failure. Both calls return PORTABLE_DSP_C_OK
+on success. Null arguments, wrong size, invalid fields, rate mismatch or
+checksum failure return PORTABLE_DSP_C_INVALID_ARGUMENT. Creation also
+propagates the original prepare errors including PORTABLE_DSP_C_RESOURCE_LIMIT.
+Re-enable metering if needed and start a new display segment after switching.
+
+| Little-endian byte offset | Field |
+|---|---|
+| 0, 4 | ASCII PKL1, sample rate in Hz (u32) |
+| 8 | Prepared ceiling in dBFS (binary64) |
+| 16, 24 | Release and lookahead in frames (u64 each) |
+| 32 | u32 flags, bit 0 bypass capable, bit 1 bypass selected (requires bit 0), bit 2 cap enabled, remaining bits zero |
+| 36, 40 | Linear trim target [0,4] and cap target [0,1] (binary32 each), zero bits for disabled cap |
+| 44 | CRC-32/ISO-HDLC of bytes 0–43 for accidental corruption |
+
+PKL1 is local to this example. It preserves parameter targets and starts with
+empty histories. Replay from a known reset point to reproduce ongoing audio.
+Existing rc.5 C ABI 1 callers need no migration.
+
+| [Restored bypass test](embed/peak.c) | Frames 0–2 | Frame 3 | Frame 4 |
+|---|---|---|---|
+| L/R output, 3 frames ahead, cap 0.25 | 0 / 0 | 0.25 / −0.125 | 0.0625 / −0.03125 |
+
+At 44.1/48 kHz offline, wet output and drain matched a fresh insert byte
+for byte. Tests flip one bit in each of the 48 bytes separately. A 48 kHz
+fixture from Python struct and zlib also checks invalid flags, cap and trim
+with valid checksums. The [muted WASAPI run](peak-save.csv) on Windows x64
+at 48 kHz saved once per packet, 3000 times in 30 s. All 1440000 stereo
+frames matched. Maximum DSP time including save was 293.4 µs and minimum
+queue margin was 19698.7 µs. No overruns, empty queues or late releases
+observed. After stop the [host](ping_wasapi.cpp) recreated the final settings,
+checked byte identity and verified the first delayed output. No DAW test.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-save > save.csv
+python check_dense.py --peak-tail save.csv
 ```

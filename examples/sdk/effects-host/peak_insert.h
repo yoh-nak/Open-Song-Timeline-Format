@@ -7,6 +7,14 @@ extern "C" {
 #endif
 
 typedef struct peak_insert peak_insert;
+/* PKL1 parameter snapshot, little endian. Save between calls on the
+   processing owner. Create a fresh instance off audio in a separate output
+   slot at the saved sample rate. Host chooses block and memory budgets.
+   Ramps recall their targets. No audio, meter or transport history. */
+#define PEAK_SETTINGS_BYTES 48
+int32_t peak_save_settings(const peak_insert *s, uint8_t *data, size_t bytes);
+int32_t peak_create_from_settings(unsigned hz, size_t maximum, size_t history_bytes,
+                                  const uint8_t *data, size_t bytes, peak_insert **out);
 /* Optional statistics for the final cap, after the bypass blend.
    Processing owner only. Read after each nonempty process/drain before
    the next one. Linear absolute stereo maxima, minimum shared gain.

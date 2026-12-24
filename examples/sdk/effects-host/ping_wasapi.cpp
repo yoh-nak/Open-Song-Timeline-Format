@@ -605,7 +605,7 @@ struct PeakReader : DisplayReader<peak_display,peak_window,peak_display_create,
     }
 };
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps,bool save_caps) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -650,6 +650,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     Transport transport;
     f.snapshot=save;
     DisplayTest ui;
+    uint8_t cap_settings[PEAK_SETTINGS_BYTES]{};
     PeakReader cap_ui;
     if (show_caps) {
         f.cap_log.resize(f.length);
@@ -708,6 +709,8 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
             const auto first=used;
             auto* dst=reinterpret_cast<float*>(data);
             bool ok=small ? render_packet(f,dst,n,blocks.data(),used) : f.process(dst,n);
+            if (ok && save_caps)
+                ok=!peak_save_settings(f.limiter.get(),cap_settings,sizeof cap_settings);
             if (ok && meter) ok=!duck_read_meter(f.duck.get(),&readings[calls]);
             if (ok && display) ok=!duck_display_publish(ui.bridge.get(),&readings[calls]);
             const auto after=Clock::now();
@@ -744,6 +747,19 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
         }
         HR(client->Stop());
         task.finish();
+        if (save_caps) {
+            peak_insert *restored=nullptr;
+            CHECK(!peak_create_from_settings(hz,64,65536,cap_settings,sizeof cap_settings,&restored));
+            std::unique_ptr<peak_insert,decltype(&peak_destroy)> owner(restored,peak_destroy);
+            uint8_t again[PEAK_SETTINGS_BYTES];
+            CHECK(!peak_save_settings(restored,again,sizeof again));
+            CHECK(std::equal(again,again+sizeof again,cap_settings));
+            float probe[100]={.25f,-.125f,.015625f,-.03125f};
+            CHECK(!peak_process_lr(restored,probe,50,100));
+            for (unsigned i=0;i<96;++i) CHECK(probe[i]==0);
+            CHECK(probe[96]==.125f && probe[97]==-.0625f);
+            CHECK(probe[98]==.015625f && probe[99]==-.03125f);
+        }
         if (show_caps) cap_ui.verify(f);
         if (display) ui.verify(readings,calls);
         if (save) CHECK(!duck_restore_stopped(f.duck.get(),f.saved,sizeof f.saved));
@@ -841,8 +857,9 @@ int main(int argc,char** argv) try {
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
     const bool display=argc==2 && std::string_view(argv[1])=="--wasapi-duck-display";
     const bool meter=display || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter");
+    const bool save_caps=argc==2 && std::string_view(argv[1])=="--wasapi-peak-save";
     const bool show_caps=argc==2 && std::string_view(argv[1])=="--wasapi-peak-display";
-    const bool measure=show_caps || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-meter");
+    const bool measure=save_caps || show_caps || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-meter");
     const bool automate_tail=measure || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-tail-events");
     const bool batch=automate_tail || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-events");
     const bool smooth=batch || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-ramp");
@@ -862,7 +879,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps,save_caps);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());
