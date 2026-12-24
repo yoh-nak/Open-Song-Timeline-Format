@@ -20,7 +20,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通り・片声部が省略された2パートの弱起92通り・符尾を省略した同一五線のタイ付き弱起92通りを確認。MXL往復済み。DAW・音声未検証。 | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) · [変拍子の連桁](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) · [休符だけの弱起](../../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader) · [弱起で省略された声部](../../examples/sdk/musicxml-playback/roundtrip.md#mixed-pickup) · [弱起のタイと符尾](../../examples/sdk/musicxml-playback/roundtrip.md#tied-pickup) |
+| 開発版Python CLI · Windows x64。連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、同音を含む2声部の和音のタイ28例。XSD 4.0とVerovio 5.6.0で確認。MXL往復済み。DAW・音声未検証。 | [MusicXML相互変換](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [取込の互換性](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [書出ガイド](../../examples/sdk/musicxml-playback/export.md#ja) · [変拍子の連桁](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) · [休符だけの弱起](../../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader) · [弱起で省略された声部](../../examples/sdk/musicxml-playback/roundtrip.md#mixed-pickup) · [弱起のタイと符尾](../../examples/sdk/musicxml-playback/roundtrip.md#tied-pickup) · [和音の一部のタイ](../../examples/sdk/notation-melody/voices.md#partial-chord) |
 
 <a id="piano-staff"></a>
 ## ピアノ譜の譜表移動・連桁・休符編集

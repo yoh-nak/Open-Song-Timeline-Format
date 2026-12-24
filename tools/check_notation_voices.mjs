@@ -52,7 +52,8 @@ add([],chord("l",9),bad);
 add(triad,bass,{...bad,allow:false});
 add(triad,triad,bad);
 add(triad,[...bass,["dup",1200,2640,48]],bad);
-add([...triad,["short",1440,1920,80]],bass,bad);
+const legacy = process.argv.includes("--sdk-1.1.27");
+add([...triad,["short",1440,1920,80]],bass,legacy ? bad : {});
 add(triad,[...bass,["overlap",1440,2400,60]],bad);
 add(triad,bass,{...bad,meters:[[0,5,8,[2,2]]]});
 add(triad,bass,{...bad,pickup:1920});
@@ -60,6 +61,19 @@ add(triad,bass,{...bad,tuplets:[["lower",240,3]]});
 add(triad,bass,{...bad,tuplets:[["melody",0,3],["melody",0,5]]});
 add(chord("u",2,0,120),bass,bad);
 
+if (!legacy) {
+  for (const ticks of [240, 480, 720, 960, 1200, 1440, 1680]) {
+    for (const pitch of [60, 64, 67]) {
+      const partial = [60, 64, 67].map(p => ["u"+p, ticks-240, p===pitch ? ticks : ticks+480, p]);
+      const unison = [["l", ticks-240, ticks+240, 64]];
+      const opts = {pickup:ticks, lengths:[ticks,1920]};
+      add(partial, unison, opts);
+      add(unison, partial, opts);
+    }
+  }
+  add([["a",1440,1920,60],["b",1440,3840,64],["c",1440,4080,67]], [], {lengths:[1920,1920,1920]});
+  add([...triad,["short",1440,1680,80]],bass,bad);
+}
 const notes = rows => rows?.map(([id,startTick,endTickExclusive,pitch]) =>
   ({id,startTick,endTickExclusive,pitch}));
 function render(c, source) {
@@ -148,6 +162,7 @@ const changes = [
   {...base,upper:chord("u",3,1440,2400,72)}, {...base,upper:[]},
   {...base,lower:chord("l",2,480,960,43)}, {...base,lower:[]}
 ];
+if (!legacy) changes.push({...base, upper:triad.map((r,i)=>i===1 ? [r[0],1440,1920,r[3]] : r)});
 function voiceData(bytes,v) {
   const {tracks,notation} = JSON.parse(Buffer.from(bytes));
   const events = notation.events.filter(e=>e.voiceId===(v ? "lower-voice" : "voice"));
@@ -198,5 +213,6 @@ const other = JSON.parse(execFileSync(python,["-ISB","-c",replay,resolve(site)],
   {input:JSON.stringify([cases,base,changes]),encoding:"utf8"}));
 assert.deepEqual(other,results);
 // SHA-256 of ordered score digests and diagnostic codes from both SDK 1.1.27 packages.
-assert.equal(digest(JSON.stringify(results)), "22c7100149d05dfa7377f9f40a61a8a5aed3bf9bd8f0bbec5d5e4ba48beeb966");
+if (!legacy) assert.equal(digest(JSON.stringify(results)), "52114bf370094643131eb2ad4fc1d5c4039b798e9cec833ac029aa8c53809b05");
+if (legacy) assert.equal(digest(JSON.stringify(results)), "22c7100149d05dfa7377f9f40a61a8a5aed3bf9bd8f0bbec5d5e4ba48beeb966");
 console.log("PASS chords, voices and rhythm: " + results.length + " cases in TypeScript and Python");

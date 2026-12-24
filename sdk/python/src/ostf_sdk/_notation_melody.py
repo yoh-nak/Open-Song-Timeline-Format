@@ -210,7 +210,7 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits
         for note in group:
             for offset in splits.pop(note["id"], ()):
                 tick = note["start"] + offset
-                if tick >= end or not aligned(tick, 120):
+                if tick >= note["start"] + note["duration"] or not aligned(tick, 120):
                     _invalid_split()
                 cuts.setdefault(tick, set()).add(note["id"])
         pending = sorted(cuts, reverse=True)
@@ -219,6 +219,10 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits
             if pending and pending[-1] == cursor:
                 pending.pop()
             measure = next(b for b in bars if cursor < b.end)
+            # At a barline only sustained pitches participate in the next
+            # written chord. Their segment numbers and source IDs continue.
+            if segment and group and cursor == measure.start:
+                group = [n for n in group if n["start"] + n["duration"] > cursor]
             offset = cursor - measure.start
             pos = next(i for i, stop in enumerate(measure.ends) if offset < stop)
             beat = measure.start + (measure.ends[pos - 1] if pos else 0)
@@ -298,13 +302,14 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits
                 member_ids = []
                 index += 1
 
+    bar_ends = {bar.end for bar in bars}
     for start, members in groupby(playback, key=lambda n: n["start"]):
         group = list(members)
-        length = group[0]["duration"]
+        length = max(n["duration"] for n in group)
         if (start < cursor or len(group) > (8 if allow_chords else 1)
-                or any(n["duration"] != length for n in group)
+                or any(n["duration"] != length and start + n["duration"] not in bar_ends for n in group)
                 or len({n["pitch"] for n in group}) != len(group)):
-            raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonoverlapping groups of distinct pitches with equal releases.")
+            raise SdkError("SDK.INVALID_ARGUMENT", "Expected nonoverlapping groups of distinct pitches. Early chord releases must fall on barlines.")
         fill(start)
         fill(start + length, group)
     fill(duration)
