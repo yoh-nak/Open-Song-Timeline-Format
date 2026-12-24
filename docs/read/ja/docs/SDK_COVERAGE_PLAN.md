@@ -59,6 +59,8 @@
 
 [separation-host/27](../../../../examples/sdk/separation-host/README.md#interaction) · Windows x64 rc.4, Python 3.12.14. 合成ステレオHPSSで片側固定6条件。反対側に持続音を加えると冒頭10 msで0.36～2.52 dB低下。ピーク位置一致。
 
+[separation-host/28](../../../../examples/sdk/separation-host/README.md#modes) · Windows x64 rc.4, Python 3.12.14. 合成HPSSの共通・独立処理を比較。左右で打音をずらした場合の音量差の誤差は+1.83、+0.42 dB。聴感未評価。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
