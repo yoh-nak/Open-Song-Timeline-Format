@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Separate process. No project write access or host implementation imports.
 import {readFileSync} from "node:fs";
-import {parseDraftToolProposalRequest} from "../../../sdk/typescript/dist/tools-entry.js";
+const {parseDraftToolProposalRequest} = process.env.OSTF_MIDI_INSTALLED === "1"
+  ? await import("ostf-sdk-development/tools")
+  : await import("../../../sdk/typescript/dist/tools-entry.js");
 
 const target = "track-tick-range";
 const operations = [

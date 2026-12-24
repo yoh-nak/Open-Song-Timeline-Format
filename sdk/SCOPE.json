@@ -146,6 +146,27 @@
     "verification": "../examples/sdk/tools-editing/check_direct_note_edits.py",
     "hostResponsibilities": "Own revision-checked commit and Undo. OSTFP and negotiated Tools transport have separate requirements."
   },
+  "midiSession": {
+    "status": "preview",
+    "revision": 1,
+    "python": "ostf_sdk.midi_session",
+    "exports": [
+      "Session",
+      "Selection",
+      "Snapshot",
+      "LISTEN",
+      "EDIT"
+    ],
+    "operations": [
+      "example.org/audition-midi-v1",
+      "example.org/add-adopt-midi-take-v1"
+    ],
+    "target": "track-tick-range",
+    "inputs": "Core 6.0.0 up to 262144 bytes. Enabled melodic track, whole static Take Group for edits. Up to 128 notes and 65536 bytes per reply.",
+    "host": "Serialized callbacks for audition start, stop and track instrument output. Host owns atomic compare-and-commit, durable history and conditional Undo.",
+    "exclusions": "OSTFP, dynamic selection, external DAWs, audio devices and released compatibility.",
+    "evidence": "python tools/check_selected_velocity.py --operation midi"
+  },
   "scoreEditWorkspace": {
     "status": "preview",
     "python": "ostf-score-edit",

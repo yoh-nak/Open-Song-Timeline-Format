@@ -3,6 +3,23 @@
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh)
 機械支援による解説 · Machine-assisted guide · Traducción asistida · 机器辅助
 
+<a id="installed-midi-session"></a>
+## Python SDK preview · MIDI session
+
+[Python API](../../../sdk/python/README.md#midi-session-preview) · [Installed consumer](installed_session.py) · [Core fixture](../core-note-window/selection.ostf)
+
+- 日本語 — 開発版wheelの `ostf_sdk.midi_session` を使うと、サンプルのアダプターをコピーせずに試聴と採用を分けられます。試聴開始後の出力権限と、停止後の選択範囲を再確認します。採用は既存の2テイクを保ち、3番目を追加してCompを切り替えます。音源と保存はホストが担当します。
+- English — The development wheel ships the session independently of the sample adapter. Audition rechecks routing after start. Adoption rechecks selection after stopping, retains two takes and selects a new third take through its Comp. The host owns audio and storage.
+- Español — La versión preliminar de Python comprueba la salida tras iniciar la escucha y la selección al detenerla. Conserva las dos tomas anteriores y activa la tercera mediante su Comp. El anfitrión gestiona audio y almacenamiento.
+- 简体中文 — 开发版 Python wheel 在试听启动后复查输出权限，停止后复查选择范围。保留原有两条录音，添加第三条并通过 Comp 采用。音源和保存由宿主管理。
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation midi
+```
+
+The Windows x64 replay installs the development wheel and npm package, then runs a separate JavaScript Tool with Python memory and SQLite consumers. The isolated folder omits `session.py`. It checks callbacks and score bytes. Speaker output, independent DAWs and native plug-in execution are separate tests. The diagram below still describes the observed selection and take switch. The development module edits only the affected JSON tokens. The original example and released-package replay below retain their previous behavior.
+
 <a id="ja"></a>
 ## 日本語
 
@@ -151,4 +168,4 @@ python examples/sdk/tool-session/consumer.py
 python examples/sdk/tool-session/replay.py DIRECTORY_WITH_WHEEL_AND_TGZ
 ```
 
-[Isolated replay](replay.py) checks the [SDK 1.1.27 receipt](../../../docs/releases/receipts/SDK-1.1.27.json) and copies the two installed runtime dependencies at lockfile versions. The isolated package replay uses the JS transport. The [Mac VST3 run](../../../docs/MAC_PLUGINS.md) uses the same acceptance cases through the existing proposal IID and adds a malformed-request check. Memory records instrument callbacks. SQLite exercises edit-only persistence, a competing writer, rollback and reopening. The [Mac instrument host](instrument.py) uses the [tempo map and exact selection origin](../../../docs/MAC_PLUGINS.md#tempo-audition) to convert selection-relative ticks to frames and sends note events to a second VST3 process. The [native acceptance](vst3_consumer.py) measures stereo PCM. No DAW, hardware output or complete profile certification is claimed. Core 6.0.0 input is bounded to 262,144 bytes. Editing reserializes the JSON and excludes Clip Choices, dynamic selection, generation and extensions. Keep the original for Undo. These are optional example IDs with no SDK export, ABI or schema change.
+[Isolated replay](replay.py) checks the [SDK 1.1.27 receipt](../../../docs/releases/receipts/SDK-1.1.27.json) and copies the two installed runtime dependencies at lockfile versions. The isolated package replay uses the JS transport. The [Mac VST3 run](../../../docs/MAC_PLUGINS.md) uses the same acceptance cases through the existing proposal IID and adds a malformed-request check. Memory records instrument callbacks. SQLite exercises edit-only persistence, a competing writer, rollback and reopening. The [Mac instrument host](instrument.py) uses the [tempo map and exact selection origin](../../../docs/MAC_PLUGINS.md#tempo-audition) to convert selection-relative ticks to frames and sends note events to a second VST3 process. The [native acceptance](vst3_consumer.py) measures stereo PCM. No DAW, hardware output or complete profile certification is claimed. Core 6.0.0 input is bounded to 262,144 bytes. Editing reserializes the JSON and excludes Clip Choices, dynamic selection, generation and extensions. Keep the original for Undo. The example IDs remain optional. The development Python module above uses the same wire contract without changing the native ABI or Core schema.

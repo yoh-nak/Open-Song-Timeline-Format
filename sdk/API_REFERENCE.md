@@ -1091,6 +1091,10 @@ Call `readSaveReceipt` / `read_save_receipt` with those four values if the reply
 
 On the Node.js 22.x line, the default invocation of this optional adapter requires 22.13.0 or later with `node:sqlite` enabled. The Python adapter requires a Python build with `sqlite3`. The documented package runtime targets and the exact runtimes exercised by distribution checks are recorded in [SDK scope](SCOPE.json). [Node.js SQLite module history](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html)
 
+### Python MIDI session preview
+
+`ostf_sdk.midi_session` exports `Session`, `Snapshot`, `Selection`, `LISTEN` and `EDIT`. Use `Session.prepare` and `Session.validate` to inspect a Tool reply. After user confirmation, `Session.apply` either routes audition events or returns the host's committed snapshot for `Session.undo`. [Signatures, callbacks and limits](python/README.md#midi-session-preview) · [Independent consumers](../examples/sdk/tool-session/README.md#installed-midi-session)
+
 ### Optional OSTF Tools discovery draft
 
 The [Python negotiation contract](python/README.md#tools-negotiation) guarantees a fresh dictionary and list or `None` through both `ostf_sdk` and `ostf_sdk.tools`.

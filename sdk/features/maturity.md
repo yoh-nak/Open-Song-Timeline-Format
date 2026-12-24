@@ -15,7 +15,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **37** · △ Experimental **35** · E Reference example **49**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **38** · △ Experimental **35** · E Reference example **48**
 
 **Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [External analysis requests](#scope-analysis-external) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **1** ([Instrument stems](#scope-stems))
 
@@ -517,9 +517,9 @@ Negotiation selects a shared version and available operations. The host grants a
 
 Editing Profile r1 lets a Tool propose changes to selected project data. The Core and OSTFP schemas stay unchanged. [Draft](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **E** Reference example
+[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview
 
-**DAW / PLG / EXT**　**●** Wired · **T** Test host · **E** Example only · **F** File only · **?** Unknown · **—** Not applicable
+**DAW / PLG / EXT**　**●** Wired · **T** Test host · **A** Component · **F** File only · **?** Unknown · **—** Not applicable
 
 **Tools**　**—** Not applicable
 
@@ -527,7 +527,7 @@ Editing Profile r1 lets a Tool propose changes to selected project data. The Cor
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Scale additions](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.x Python and TypeScript, revision 1. Read intersecting chords and scales in saved order. Add non-overlapping scales with fresh IDs inside one range. Studio receives additions only. |
 | [Apply, save and undo score changes](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **P** | F | ? | — | — | Develop Python CLI on Windows x64. Preview velocity, split or scale edits to Core 6.0 or score-only OSTFP, save to SQLite and undo one edit after reopening. No DAW writeback. |
-| [MIDI audition and take adoption](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | — | The optional revision 1 example separates a MIDI audition request from adding and adopting a Core take. |
+| [MIDI audition and take adoption](../../examples/sdk/tool-session/README.md#installed-midi-session)<a id="scope-tool-take"></a> | **P** | A | ? | — | — | Develop Python SDK on Windows x64. Audition routes to host callbacks without editing. Adopt a new take in a static Core 6.0 group and undo through the host. Speaker output was not tested. |
 
 <a id="area-project-sync"></a>
 ## Tools project sync

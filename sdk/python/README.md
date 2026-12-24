@@ -187,6 +187,44 @@ Publish complete authorized views after commit. A competing commit or closure du
 
 [Run the paired example](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)
 
+## MIDI session preview
+
+Use the development Python wheel to audition a proposal on a selected melodic track and review a new take before adoption. Import the optional module directly. The published 1.1.27 wheel predates it. The existing revision 1 Tool IDs and transport are unchanged.
+
+```python
+from ostf_sdk.midi_session import EDIT, LISTEN, Selection, Session, Snapshot
+
+def audition(host, tool):
+    session = Session(host, tool)
+    scope = host.selection()  # Selection("melody", 0, 960)
+    if LISTEN in session.available(scope):
+        session.apply(session.prepare(LISTEN, scope))
+    return session  # Call session.stop() when the listener finishes.
+
+def adopt(host, tool, approve):
+    session = Session(host, tool)
+    group = host.selection()  # Selection("melody", 0, 960, "melody-takes")
+    plan = session.prepare(EDIT, group)
+    if approve(session.validate(plan)):
+        return session.apply(plan)  # Retain this Snapshot for session.undo(receipt).
+```
+
+| Python call | Result and responsibility |
+|---|---|
+| `Snapshot(project, revision, score)` | Immutable project ID, nonnegative safe integer revision and original Core 6.0.0 bytes, at most 262,144 bytes. |
+| `Selection(track, start, end, group=None)` | Half-open Source Tick range. Omit the group for audition. An edit must span one entire owned Take Group. |
+| `Session(host, tool).discover()` | Descriptor from `tool.describe() -> bytes`. Discovery alone cannot authorize execution. |
+| `available(scope)` | Tuple of operations. Requires `tool.propose(wire) -> bytes`, `host.snapshot()`, `host.selection()`, explicit `host.supports(feature, scope) is True` and callable routing methods. |
+| `prepare(op, scope)` | Immutable plan bound to the project, revision, score digest, selection and Tool reply. Keep this opaque and local. |
+| `validate(plan)` | Selection-relative note dictionaries for LISTEN or candidate Core bytes for EDIT. No commit. |
+| `apply(plan)` | Revalidate after confirmation. LISTEN calls `host.start(base, scope) -> token`, then `host.output(token, track, notes)` and returns None. EDIT calls `host.commit(base, scope, score) -> Snapshot`. |
+| `stop()`, `disconnect()` | Call `host.stop(token)` once per active audition. Disconnect retires the Tool. A failed stop leaves the handle available for retry. |
+| `undo(receipt)` | Require current receipt and Undo grant, then call `host.undo(receipt) -> Snapshot`. |
+
+Run on the serialized host control thread. The host must atomically compare the selection and exact base, save the new score and record the original bytes for Undo. It must reject stale Undo inside its own transaction. The SDK does not own persistence, the audio device or transport. A Tool reply is limited to 65,536 bytes and 1–128 integer-gated notes. No dynamic selections, Clip Choices, extensions or generation data for editing. Handle `ValueError` for stale or invalid plans and `SdkError` for SDK diagnostics. Host and Tool errors propagate.
+
+[Run the isolated consumer](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/tool-session/README.md#installed-midi-session)
+
 ## Score workspace · Python CLI preview
 
 The develop wheel installs `ostf-score-edit`. The published 1.1.27 wheel predates this command. Keep the development build in a separate environment. This CLI may change.

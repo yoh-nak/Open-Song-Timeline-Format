@@ -145,7 +145,7 @@
   "tool-split": ["studio-tools", "tool-edit", "na"],
   "tool-scale": ["studio-tools", "tool-edit", "na"],
   "tool-save": ["file", "unknown", "na"],
-  "tool-take": ["sample", "unknown", "na"],
+  "tool-take": ["api", "unknown", "na"],
   "sync-view": ["api", "tool-sync", "na"],
   "sync-grants": ["sample", "tool-sync", "na"],
   "sync-undo": ["sample", "tool-sync", "na"],

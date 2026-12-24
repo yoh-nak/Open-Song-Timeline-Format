@@ -2161,6 +2161,12 @@
     "limits": "Reference modules only. No third-party DAW or arbitrary plug-in coverage. Unrelated pitch pages differ from the catalog generator.",
     "next": "Exercise dynamic removal and rebinding while the other instance remains active. Reproduce with examples/sdk/tools-editing/README.md#clap-pair."
   },
+  "midiSession": {
+    "branch": "develop",
+    "scope": "Python development wheel preview in sdk/python/src/ostf_sdk/midi_session.py. Package metadata 1.1.27. The previously published wheel does not include this module.",
+    "verified": "Windows x64, installed wheel and npm Tool. examples/sdk/tool-session/installed_session.py ran 16 cases without the sample session.py. Memory and SQLite, output and selection revocation, original take preservation, stale refusal, rollback and exact Undo.",
+    "next": "Run installed MIDI consumer on macOS and Linux. No independent DAW or physical audio test. No release."
+  },
   "scoreEditWorkspace": {
     "branch": "develop",
     "scope": "New Python develop wheel CLI ostf-score-edit in sdk/python/src/ostf_sdk/_score_edit_cli.py. Package metadata 1.1.27, not present in the published wheel. Existing JS and Python reference hosts unchanged.",

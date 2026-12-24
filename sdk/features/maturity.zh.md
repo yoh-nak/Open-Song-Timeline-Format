@@ -15,7 +15,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **37** · △ 实验阶段 **35** · E 参考示例 **49**
+**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **38** · △ 实验阶段 **35** · E 参考示例 **48**
 
 **规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [外部分析请求](#scope-analysis-external) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
@@ -517,9 +517,9 @@ HPSS 和 pitch-comb 可输出估算的音频。尚不支持按人声、贝斯和
 
 Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core 与 OSTFP 的模式保持不变。 [草案](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **P** 预览版 · **E** 参考示例
+[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **P** 预览版
 
-**DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **E** 仅示例 · **F** 文件交换 · **?** 未确认 · **—** 不适用
+**DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **A** 已有组件 · **F** 文件交换 · **?** 未确认 · **—** 不适用
 
 **Tools**　**—** 不适用
 
@@ -527,7 +527,7 @@ Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [添加音阶](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.x Python 和 TypeScript 验证修订版 1。按保存顺序读取与选区相交的和弦和音阶，在选区内批量添加标识全新且不重叠的音阶。Studio 仅验证添加提案。 |
 | [乐谱修改的应用、保存与撤销](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **P** | F | ? | — | — | 开发版 Python CLI 支持预览 Core 6.0 或仅含乐谱的 OSTFP 的力度修改、音符拆分和音阶添加，确认后保存到 SQLite。Windows x64 已验证重开后单步撤销。不写回 DAW。 |
-| [MIDI 试听与录音片段采纳](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | — | 可选修订版 1 示例将 MIDI 试听请求与向 Core 添加及采纳片段分开处理。 |
+| [MIDI 试听与录音片段采纳](../../examples/sdk/tool-session/README.md#installed-midi-session)<a id="scope-tool-take"></a> | **P** | A | ? | — | — | 开发版 Python SDK 通过宿主回调试听所选音轨，不修改乐谱。在 Core 6.0 静态录音组中添加并采用新录音。Windows x64 已验证回调和撤销，未验证扬声器输出。 |
 
 <a id="area-project-sync"></a>
 ## Tools 工程同步

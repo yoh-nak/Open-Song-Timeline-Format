@@ -21,7 +21,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 和 TS/JS 协商已对照 SDK 1.1.27。Windows 和 Ubuntu 验证了 wheel。Windows x64 开发版 Python CLI 支持保存乐谱和单步撤销。宿主执行仍属实验功能。Windows 和 macOS 验证了 VST3/CLAP 替换及恢复。Windows 还验证了重扫和拒绝已更改的模块。 | [ostf-score-edit](../../examples/sdk/tools-editing/README.md#compare-score-edits) · [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) · [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) · [恢复](../../examples/sdk/tools-editing/README.md#missing-effects) · [重新检测](../../examples/sdk/tools-editing/README.md#effect-discovery) · [目录](../../examples/sdk/tools-editing/README.md#effect-roots) |
+| Python 和 TS/JS 协商已对照 SDK 1.1.27。Windows 和 Ubuntu 验证了 wheel。Windows x64 开发版 Python 验证了保存、MIDI 试听回调、采用录音和撤销。Windows 和 macOS 验证了 VST3/CLAP 替换及恢复。Windows 还验证了重扫和拒绝已更改的模块。 | [ostf-score-edit](../../examples/sdk/tools-editing/README.md#compare-score-edits) · [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [MIDI](../../examples/sdk/tool-session/README.md#installed-midi-session) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) · [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) · [恢复](../../examples/sdk/tools-editing/README.md#missing-effects) · [重新检测](../../examples/sdk/tools-editing/README.md#effect-discovery) · [目录](../../examples/sdk/tools-editing/README.md#effect-roots) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

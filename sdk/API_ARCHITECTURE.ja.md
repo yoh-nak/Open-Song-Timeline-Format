@@ -273,6 +273,10 @@ Rustでは `ostf_sdk_development::core` から原本バイトの保持、Coreと
 
 <a id="rendering-entry-points"></a>
 
+### MIDI試聴とテイク採用のプレビュー
+
+開発版Pythonの独立した入口 [ostf_sdk.midi_session](python/README.md#midi-session-preview) は、Core 6.0.0 の選択範囲とTools revision 1 の提案を結びます。試聴は開始、停止、選択トラックの音源出力を個別に照会します。採用時は既存テイクを保ち、新しいテイクとCompの出力をまとめて用意します。ホストが保存直前に原本と選択範囲を照合し、保存とUndo履歴を同じトランザクションで確定します。[利用例と検証範囲](../examples/sdk/tool-session/README.md#installed-midi-session)
+
 ## Renderingの機能別入口
 
 TypeScript／JavaScriptは `ostf-sdk-development/rendering` 、Pythonは `ostf_sdk.rendering` から、既存の直列グラフレンダーを呼べる。入力PCMとグラフIDを指定すると出力PCMと処理済みフレーム数が返る。FIRの例では1フレームの入力から3フレームの応答を出力する。 [引数・対応グラフ・実行例](API_REFERENCE.md#render-a-serial-portable-dsp-graph)

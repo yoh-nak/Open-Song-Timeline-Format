@@ -2,6 +2,7 @@
 """Independent control-thread consumers of the optional Tools session adapter."""
 from dataclasses import replace
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -9,7 +10,11 @@ import tempfile
 import unittest
 
 from ostf_sdk import read_core_note_window
-from session import EDIT, LISTEN, Selection, Session, Snapshot
+
+if os.environ.get("OSTF_MIDI_INSTALLED") == "1":
+    from ostf_sdk.midi_session import EDIT, LISTEN, Selection, Session, Snapshot
+else:
+    from session import EDIT, LISTEN, Selection, Session, Snapshot
 
 HERE = Path(__file__).resolve().parent
 ORIGINAL = (HERE.parent / "core-note-window/selection.ostf").read_bytes()

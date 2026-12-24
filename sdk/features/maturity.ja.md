@@ -15,7 +15,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **37** · △ 実験段階 **35** · E 参照例 **49**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **38** · △ 実験段階 **35** · E 参照例 **48**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [機器・LLMからの解析依頼](#scope-analysis-external) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -517,9 +517,9 @@ HPSSとpitch-combは分離した音を出力します。歌声・ベース・ド
 
 Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対する変更を提案します。Core と OSTFP のファイル仕様は変わりません。 [仕様草案](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー · **E** 参照例
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー
 
-**DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **E** 例のみ · **F** ファイル · **?** 未確認 · **—** 非該当
+**DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **A** 部品あり · **F** ファイル · **?** 未確認 · **—** 非該当
 
 **Tools**　**—** 対象外
 
@@ -527,7 +527,7 @@ Editing Profile r1 では、Tool がプロジェクト内の指定範囲に対�
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [スケールの追加](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.xのPython・TypeScriptで改訂1を検証。指定範囲にかかるコードとスケールを保存順で読み、新しいIDのスケールを範囲内に重なりなく一括追加します。Studioの接続確認は追加提案までです。 |
 | [スコア変更の適用・保存・Undo](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **P** | F | ? | — | — | 開発版Python CLIでCore 6.0・スコアのみのOSTFPのベロシティ変更、音符分割、スケール追加を確認後にSQLiteへ保存。Windows x64で再起動後の1段階Undoを検証。DAWへの書き戻しは含みません。 |
-| [MIDI試聴とテイク採用](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | — | 任意のrevision 1の例で、MIDIの試聴依頼とCoreへのテイク追加・採用を分けて扱います。 |
+| [MIDI試聴とテイク採用](../../examples/sdk/tool-session/README.md#installed-midi-session)<a id="scope-tool-take"></a> | **P** | A | ? | — | — | 開発版Python SDKでスコアを変えずに選択トラックへ試聴を依頼し、Core 6.0の固定テイクグループに新規テイクを追加・採用。Windows x64でホスト呼出しとUndoを確認。実機出音は未検証。 |
 
 <a id="area-project-sync"></a>
 ## Tools・プロジェクト同期

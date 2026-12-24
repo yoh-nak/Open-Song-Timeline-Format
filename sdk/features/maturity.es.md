@@ -15,7 +15,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **37** · △ Experimental **35** · E Ejemplo de referencia **49**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **38** · △ Experimental **35** · E Ejemplo de referencia **48**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Solicitudes externas de análisis](#scope-analysis-external) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
@@ -517,9 +517,9 @@ La negociación elige una versión común y las operaciones disponibles. El anfi
 
 Editing Profile r1 permite proponer cambios en datos seleccionados del proyecto. Los esquemas de Core y OSTFP se mantienen. [Borrador](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa · **E** Ejemplo de referencia
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa
 
-**DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **E** Solo ejemplo · **F** Archivo · **?** Sin verificar · **—** No aplica
+**DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **A** Componente · **F** Archivo · **?** Sin verificar · **—** No aplica
 
 **Tools**　**—** No aplica
 
@@ -527,7 +527,7 @@ Editing Profile r1 permite proponer cambios en datos seleccionados del proyecto.
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Adición de escalas](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.x, Python y TypeScript, revisión 1. Lee acordes y escalas en orden guardado y añade escalas con ID nuevos sin solapamientos dentro del rango. Studio recibe propuestas de adición. |
 | [Aplicación, guardado y deshacer](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **P** | F | ? | — | — | CLI Python de desarrollo en Windows x64. Vista previa de velocidad, división o escala en Core 6.0 u OSTFP de solo partitura. Guardado en SQLite y un deshacer al reabrir. Sin escritura en DAW. |
-| [Escucha MIDI y selección de toma](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | — | El ejemplo opcional de revisión 1 separa la escucha MIDI de la adición y selección de una toma en Core. |
+| [Escucha MIDI y selección de toma](../../examples/sdk/tool-session/README.md#installed-midi-session)<a id="scope-tool-take"></a> | **P** | A | ? | — | — | SDK Python de desarrollo en Windows x64. La escucha usa la pista seleccionada sin editar. Añada y active una toma en un grupo fijo de Core 6.0 y deshaga con el anfitrión. Sin prueba de altavoces. |
 
 <a id="area-project-sync"></a>
 ## Sincronización del proyecto con Tools

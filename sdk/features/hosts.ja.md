@@ -21,7 +21,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Python・TS・JSの機能交渉をSDK 1.1.27と照合。Windows・Ubuntuでwheelを検証。Windows x64の開発版Python CLIでスコア保存と1段階Undoを試せます。ホスト実行は実験段階。Windows・macOSでVST3・CLAPの差し替えと復旧、Windowsで再探索と変更済み機器の拒否を確認。 | [ostf-score-edit](../../examples/sdk/tools-editing/README.md#compare-score-edits) · [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [Tools](../../examples/sdk/tool-session/README.md) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) · [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) · [復旧](../../examples/sdk/tools-editing/README.md#missing-effects) · [再検出](../../examples/sdk/tools-editing/README.md#effect-discovery) · [探索先](../../examples/sdk/tools-editing/README.md#effect-roots) |
+| Python・TS・JSの機能交渉をSDK 1.1.27と照合。Windows・Ubuntuでwheelを検証。Windows x64の開発版Pythonでスコア保存、MIDI試聴のホスト呼出し、テイク採用とUndoを確認。Windows・macOSでVST3・CLAPの差し替えと復旧、Windowsで再探索と変更済み機器の拒否を確認。 | [ostf-score-edit](../../examples/sdk/tools-editing/README.md#compare-score-edits) · [Python](../python/README.md#tools-negotiation) · [TypeScript](../typescript/README.md#tools-negotiation) · [MIDI](../../examples/sdk/tool-session/README.md#installed-midi-session) · [Undo](../../examples/sdk/tools-editing/README.md) · [VST3 / CLAP](../../examples/sdk/tools-editing/README.md#live-replacement) · [OSTFP](../../examples/sdk/tools-editing/README.md#saved-replacement) · [復旧](../../examples/sdk/tools-editing/README.md#missing-effects) · [再検出](../../examples/sdk/tools-editing/README.md#effect-discovery) · [探索先](../../examples/sdk/tools-editing/README.md#effect-roots) |
 
 <a id="mac-playback"></a>
 ## macOS · VST3

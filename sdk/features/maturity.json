@@ -3067,23 +3067,23 @@
   },
   "tool-take": {
     "area": "score-tools",
-    "level": "example",
-    "target": "../../examples/sdk/tool-session/README.md",
+    "level": "preview",
+    "target": "../../examples/sdk/tool-session/README.md#installed-midi-session",
     "en": [
       "MIDI audition and take adoption",
-      "The optional revision 1 example separates a MIDI audition request from adding and adopting a Core take."
+      "Develop Python SDK on Windows x64. Audition routes to host callbacks without editing. Adopt a new take in a static Core 6.0 group and undo through the host. Speaker output was not tested."
     ],
     "ja": [
       "MIDI試聴とテイク採用",
-      "任意のrevision 1の例で、MIDIの試聴依頼とCoreへのテイク追加・採用を分けて扱います。"
+      "開発版Python SDKでスコアを変えずに選択トラックへ試聴を依頼し、Core 6.0の固定テイクグループに新規テイクを追加・採用。Windows x64でホスト呼出しとUndoを確認。実機出音は未検証。"
     ],
     "es": [
       "Escucha MIDI y selección de toma",
-      "El ejemplo opcional de revisión 1 separa la escucha MIDI de la adición y selección de una toma en Core."
+      "SDK Python de desarrollo en Windows x64. La escucha usa la pista seleccionada sin editar. Añada y active una toma en un grupo fijo de Core 6.0 y deshaga con el anfitrión. Sin prueba de altavoces."
     ],
     "zh": [
       "MIDI 试听与录音片段采纳",
-      "可选修订版 1 示例将 MIDI 试听请求与向 Core 添加及采纳片段分开处理。"
+      "开发版 Python SDK 通过宿主回调试听所选音轨，不修改乐谱。在 Core 6.0 静态录音组中添加并采用新录音。Windows x64 已验证回调和撤销，未验证扬声器输出。"
     ]
   },
   "sync-view": {
