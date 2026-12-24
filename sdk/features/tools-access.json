@@ -16,23 +16,23 @@
     "../../examples/sdk/scoped-generation/README.md#groove"
   ],
   "midi-edit-cc": [
-    "example",
+    "proposal",
     "#scope-midi-tool-value-transport"
   ],
   "midi-edit-pc": [
-    "example",
+    "proposal",
     "#scope-midi-tool-value-transport"
   ],
   "midi-edit-bend": [
-    "example",
+    "proposal",
     "#scope-midi-tool-value-transport"
   ],
   "midi-edit-channel-pressure": [
-    "example",
+    "proposal",
     "#scope-midi-tool-value-transport"
   ],
   "midi-edit-poly-pressure": [
-    "example",
+    "proposal",
     "#scope-midi-tool-value-transport"
   ],
   "daw:automation": [
@@ -78,5 +78,17 @@
   "gen-retry": [
     "example",
     "../../examples/sdk/scoped-generation/README.md#retry-part"
+  ],
+  "piano-roll-note-read": [
+    "limited",
+    "#scope-midi-tool-value-transport"
+  ],
+  "piano-roll-note-place": [
+    "proposal",
+    "#scope-midi-tool-value-transport"
+  ],
+  "piano-roll-general-edit": [
+    "proposal",
+    "#scope-midi-tool-value-transport"
   ]
 }

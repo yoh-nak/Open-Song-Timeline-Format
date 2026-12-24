@@ -253,3 +253,7 @@ Run `ostf-convert export-dawproject score.ostf --preview` or `ostf-convert impor
 ## Vocal files · develop preview
 
 With the [optional locked environment](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/vocal-cli.md#guide), run `ostf-convert convert-vocal source.svp target.ustx --preview` on trusted files. Review the report before saving. Core, SVP, VSQX, VPR, USTX, VSQ and UST use the same command.
+
+### Piano-roll Tools preview
+
+Use `ostf-score-edit tool-describe` to discover four optional operations and `tool-request` to send a selected score view to a Tool. With the same descriptor and selection, use `preview` and `apply` to check and save Note placement, Note gate changes or saved MIDI values. Tools operations in this preview accept standalone Core 6.0.0. See the [wire shapes, command arguments and replay](../../examples/sdk/tools-editing/README.md#piano-roll-tools).

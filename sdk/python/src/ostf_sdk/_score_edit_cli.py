@@ -14,6 +14,7 @@ from . import (
     write_ostfp_scale_additions,
 )
 from ._json import parse_json
+from . import _piano_roll_tool
 
 _LIMIT = 4 * 1024 * 1024
 _LIMITS = OstfpLimits(_LIMIT, 3, _LIMIT)
@@ -106,6 +107,15 @@ def _run(args):
             return dict(status="current", **state)
         if args.base != state["base"]:
             raise SdkError("SDK.STALE_ARTIFACT", "Score changed. Read the current selection again.")
+        if args.action == "tool-request" or (args.action in ("preview", "apply")
+                                              and args.operation in _piano_roll_tool.EDITS):
+            if not args.tool_description:
+                raise SdkError("SDK.INVALID_ARGUMENT", "Provide a Tools descriptor with --tool-description.")
+            wire, tool_selection = _piano_roll_tool.request(
+                args, source, kind, state, _read(args.tool_description, 65536), _LIMIT)
+            if args.action == "tool-request":
+                return dict(status="tool-request", **state, request=wire.decode(),
+                            requestSha256=sha256(wire).hexdigest())
         if args.action == "export":
             with args.output.open("xb") as stream:
                 stream.write(source)
@@ -117,12 +127,18 @@ def _run(args):
             _inspect(output, kind)
         else:
             proposal = _read(args.proposal, 65536)
-            output = _stage(args, source, kind, proposal)
+            if args.operation in _piano_roll_tool.EDITS:
+                selection = tool_selection
+                output = _piano_roll_tool.stage(args.operation, source, state, wire, selection, proposal, _LIMIT)
+            else:
+                if args.tool_description or args.event:
+                    raise SdkError("SDK.INVALID_ARGUMENT", "Unexpected Tools descriptor or MIDI event selection.")
+                output = _stage(args, source, kind, proposal)
+                selection = (dict(startTick=args.ticks[0], endTick=args.ticks[1]) if args.ticks else
+                             dict(trackId=args.track, clipId=args.clip, noteIds=args.note, newNoteIds=args.new_id))
             _inspect(output, kind)
             if output == source:
                 return dict(status="unchanged", **state)
-            selection = (dict(startTick=args.ticks[0], endTick=args.ticks[1]) if args.ticks else
-                         dict(trackId=args.track, clipId=args.clip, noteIds=args.note, newNoteIds=args.new_id))
             digest = sha256(output).hexdigest()
             binding = [state["base"], args.operation, selection, sha256(proposal).hexdigest(), digest]
             token = sha256(json.dumps(binding, separators=(",", ":")).encode()).hexdigest()
@@ -140,7 +156,8 @@ def _run(args):
 def main():
     parser = argparse.ArgumentParser(prog="ostf-score-edit", description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("init", "status", "preview", "apply", "undo", "export"):
+    commands.add_parser("tool-describe", help="Describe the piano-roll Tools operations supported by this host")
+    for action in ("init", "status", "tool-request", "preview", "apply", "undo", "export"):
         command = commands.add_parser(action)
         command.add_argument("database", type=Path)
         if action == "init":
@@ -149,9 +166,13 @@ def main():
             command.add_argument("--base", required=True)
         if action == "export":
             command.add_argument("output", type=Path)
-        if action in ("preview", "apply"):
-            command.add_argument("operation", choices=_OPERATIONS)
-            command.add_argument("proposal", type=Path)
+        if action in ("tool-request", "preview", "apply"):
+            operations = tuple(_piano_roll_tool.TARGETS) if action == "tool-request" else _OPERATIONS + _piano_roll_tool.EDITS
+            command.add_argument("operation", choices=operations)
+            if action != "tool-request":
+                command.add_argument("proposal", type=Path)
+            command.add_argument("--tool-description", type=Path)
+            command.add_argument("--event", action="append", default=[])
             command.add_argument("--track")
             command.add_argument("--clip")
             command.add_argument("--note", action="append", default=[])
@@ -160,13 +181,14 @@ def main():
         if action == "apply":
             command.add_argument("--approve", required=True)
     try:
-        result = _run(parser.parse_args())
+        args = parser.parse_args()
+        result = _piano_roll_tool.HOST if args.action == "tool-describe" else _run(args)
     except SdkError as error:
         result = dict(status="rejected", diagnostic=error.diagnostic.code, message=str(error))
     except (OSError, sqlite3.Error, ValueError) as error:
         result = dict(status="rejected", diagnostic="workspace-error", message=str(error))
     print(json.dumps(result, ensure_ascii=True))
-    return int(result["status"] == "rejected")
+    return int(result.get("status") == "rejected")
 
 
 if __name__ == "__main__":

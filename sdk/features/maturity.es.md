@@ -15,7 +15,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **38** · △ Experimental **35** · E Ejemplo de referencia **48**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **39** · △ Experimental **35** · E Ejemplo de referencia **47**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Solicitudes externas de análisis](#scope-analysis-external) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
@@ -171,25 +171,25 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-midi-editing"></a>
 ## Piano roll y edición MIDI
 
-[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa · **E** Ejemplo de referencia
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa
 
 **DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
 
-**Tools**　**✓** Propuesta de edición · **E** Solo ejemplo · **?** Vía sin verificar · **—** No aplica
+**Tools**　**✓** Propuesta de edición · **◐** Operaciones concretas · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Edición de velocidad de notas](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#compare-score-edits) | SDK 1.x, Python y TypeScript, revisión 1. Para notas directas de un clip, valida selección y valores previos, aplica velocidades de ataque de 1 a 127 en bloque y conserva los demás bytes del score. |
 | [División de notas](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | SDK 1.x, Python y TypeScript, revisión 1. Divide notas directas de un clip dentro de su intervalo. Conserva altura, activación e ID inicial. El anfitrión asigna los demás ID. |
-| [Intervalos de notas en piano roll](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | ? | Python lee alturas y duraciones originales de las notas Core 6 que se solapan. |
-| [Inserción de notas en un clip vacío](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | ? | Python prepara notas sin solapamiento en un clip melódico vacío y activo. |
-| [Cambio de control (CC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. |
-| [Cambio de programa (PC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de program 0–127. Prueba sin interfaz en Windows. |
-| [Inflexión de tono](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value14 0–16383. Prueba sin interfaz en Windows. |
-| [Presión de canal](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. |
-| [Presión polifónica](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. |
-| [Mover, redimensionar y eliminar notas](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | ? | Python prepara el movimiento, ajuste de duración y borrado en un clip de Core independiente. Las referencias requieren revisión. |
-| [Propuestas MIDI desde Tools y complementos](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | — | El anfitrión y una Tool de prueba negocian la operación con el sobre común. Faltan pruebas con anfitriones independientes y adaptadores nativos. |
+| [Intervalos de notas en piano roll](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | [◐](#scope-midi-tool-value-transport) | Python lee alturas y duraciones originales de las notas Core 6 que se solapan. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso. |
+| [Inserción de notas en un clip vacío](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python prepara notas sin solapamiento en un clip melódico vacío y activo. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso. |
+| [Cambio de control (CC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso. |
+| [Cambio de programa (PC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de program 0–127. Prueba sin interfaz en Windows. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso. |
+| [Inflexión de tono](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value14 0–16383. Prueba sin interfaz en Windows. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso. |
+| [Presión de canal](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso. |
+| [Presión polifónica](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso. |
+| [Mover, redimensionar y eliminar notas](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python y Tools permiten mover, redimensionar y borrar en un clip Core independiente. Prueba en Windows x64 con una Tool en otro proceso. Las referencias requieren revisión. |
+| [Propuestas Tools de piano roll y MIDI](../../examples/sdk/tools-editing/README.md#piano-roll-tools)<a id="scope-midi-tool-value-transport"></a> | **P** | E | ? | — | — | Anfitrión Python en Windows x64 con una Tool en otro proceso. Negociación, vista previa, guardado, reapertura y deshacer en Core independiente. |
 
 <a id="area-notation"></a>
 ## Notación y edición

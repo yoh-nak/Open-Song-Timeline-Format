@@ -28844,5 +28844,13 @@
     "verification": "Windows x64: headless move, resize, mixed batch, delete all, exact unchanged scalar bytes, save/reopen and Undo, 13 refusals; existing MIDI lane replay, two Note split regressions, 12 catalog tests and generated public API index.",
     "scope": "Standalone Core 6.0.0 direct pitched Notes in one Clip. Reject unsupported Score/Clip dependencies. No Tools transport, TypeScript, OSTFP or realtime claims.",
     "next": "Replay the same changes and refusal codes in TypeScript and extend dependency-aware editing with separate evidence."
+  },
+  "pianoRollTools": {
+    "branch": "develop",
+    "maturity": "preview-python",
+    "reference": "examples/sdk/tools-editing/check_piano_roll_tools.py",
+    "verification": "Windows x64: installed development wheel. Separate CLI host and non-SDK Tool processes verified read, note entry, move/resize/delete, CC, PC, bend and both pressure types, persistence, reopen, exact Undo, stale and out-of-selection refusals. Existing velocity, split and scale workspace tests plus 12 feature catalog tests.",
+    "limits": "Standalone Core 6.0.0, one Clip and at most 64 selected or reserved IDs. Native adapters, independent production DAWs, OSTFP and dependency-aware Note editing require separate verification.",
+    "next": "Replay the documented Tools requests and proposals through an independent host implementation and a native transport without claiming broader dependency support."
   }
 }

@@ -75,3 +75,13 @@ python -B examples/sdk/tools-editing/check_direct_note_edits.py sdk/python/src
 3. OSTFPの確定では付属文書と素材への影響を再検査し、変更した参照とダイジェストを整合させる。再生やレンダーは保存結果とは別に検証する。
 
 操作ごとに参照、候補作成、保存・Undo、ホスト接続、実時間動作の証拠を機能カタログに記録します。画面がなくても同じ条件で繰り返し試験できるため、DAWやToolで見つかった不一致をSDKの回帰試験に戻せます。
+
+<a id="piano-roll-tools"></a>
+
+## OSTF Toolsからピアノロールを操作する
+
+Python SDKの `ostf-score-edit` は、Toolsの記述子から操作を合意し、指定した単体Coreの1クリップの範囲を渡します。ノートと保存済みMIDIの参照、空クリップへのノート入力、選択ノートの移動・長さ変更・削除、既存のCC・PC・ピッチベンド・チャンネル／ポリフォニックアフタータッチの値変更を利用できます。
+
+Toolから返るのは編集提案です。ホストは選択ID、ソースTick、スコアの版を照合し、確認された提案を保存します。保存済みの原本へ戻すUndoもホストが管理します。利用できる範囲はPythonのプレビューです。
+
+[操作ID・JSON形式・動作確認手順](../examples/sdk/tools-editing/README.md#piano-roll-tools)

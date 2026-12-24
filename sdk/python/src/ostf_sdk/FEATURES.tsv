@@ -33,3 +33,4 @@ Score edit workspace	SDK Python CLI	ostf-score-edit init / status / preview / ap
 DAWproject note exchange	SDK Python CLI	ostf-convert import-dawproject / export-dawproject	Windows x64	Installed develop wheel, 24 notes, both XSDs, no host	Preview	_dawproject.py
 Direct Core Note edits	Python public API	stage_core_note_edits	Windows x64	Standalone Core 6.0.0; scoped move, resize, delete, save/reopen and Undo in a headless reference	Preview	../../../HEADLESS_DAW.ja.md
 Vocal file exchange	SDK Python CLI	ostf-convert convert-vocal	Windows x64	LibreSVIP 2.9.3, SVP VSQX VPR USTX VSQ 24 notes, UST 8 notes, 30 directed solo pairs, no editor	Preview	_vocal_exchange.py
+Piano-roll and MIDI Tools	SDK Python CLI	ostf-score-edit tool-describe / tool-request / preview / apply	Windows x64	Independent Tool process with standalone Core, Note range, placement and gates, five MIDI value types, save/reopen and exact Undo	Preview	../../../HEADLESS_DAW.ja.md#piano-roll-tools

@@ -3848,19 +3848,19 @@
     "target": "../reference/python/score.md#read_core_note_window",
     "en": [
       "Piano roll note ranges",
-      "Python reads pitches and original gates for overlapping Core 6 notes."
+      "Python reads pitches and original gates for overlapping Core 6 notes. Windows x64: tested the Python Tools protocol with a separate Tool process."
     ],
     "ja": [
       "ピアノロール・ノート範囲参照",
-      "Pythonで範囲に重なるCore 6ノートの音高と元の発音区間を参照します。"
+      "Pythonで範囲に重なるCore 6ノートの音高と元の発音区間を参照します。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。"
     ],
     "es": [
       "Intervalos de notas en piano roll",
-      "Python lee alturas y duraciones originales de las notas Core 6 que se solapan."
+      "Python lee alturas y duraciones originales de las notas Core 6 que se solapan. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso."
     ],
     "zh": [
       "钢琴卷帘音符区间",
-      "Python 读取区间内重叠 Core 6 音符的音高与原始起止位置。"
+      "Python 读取区间内重叠 Core 6 音符的音高与原始起止位置。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。"
     ]
   },
   "piano-roll-note-place": {
@@ -3869,19 +3869,19 @@
     "target": "../reference/python/score.md#stage_core_note_placements",
     "en": [
       "Note placement in an empty clip",
-      "Python stages nonoverlapping notes in one empty enabled melodic clip."
+      "Python stages nonoverlapping notes in one empty enabled melodic clip. Windows x64: tested the Python Tools protocol with a separate Tool process."
     ],
     "ja": [
       "空のクリップへのノート入力",
-      "Pythonで空の有効なメロディークリップ1つに重ならないノートを入力できます。"
+      "Pythonで空の有効なメロディークリップ1つに重ならないノートを入力できます。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。"
     ],
     "es": [
       "Inserción de notas en un clip vacío",
-      "Python prepara notas sin solapamiento en un clip melódico vacío y activo."
+      "Python prepara notas sin solapamiento en un clip melódico vacío y activo. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso."
     ],
     "zh": [
       "在空片段中输入音符",
-      "Python 可在单个启用的空旋律片段中预备互不重叠的音符。"
+      "Python 可在单个启用的空旋律片段中预备互不重叠的音符。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。"
     ]
   },
   "midi-edit-cc": {
@@ -3890,19 +3890,19 @@
     "target": "../HEADLESS_DAW.ja.md",
     "en": [
       "Control Change (CC)",
-      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay."
+      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process."
     ],
     "ja": [
       "コントロールチェンジ（CC）",
-      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。"
     ],
     "es": [
       "Cambio de control (CC)",
-      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows."
+      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso."
     ],
     "zh": [
       "控制变更（CC）",
-      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。"
     ]
   },
   "midi-edit-pc": {
@@ -3911,19 +3911,19 @@
     "target": "../HEADLESS_DAW.ja.md",
     "en": [
       "Program Change (PC)",
-      "Python reads saved Core events and stages program 0–127 changes. Windows headless save, reopen and Undo replay."
+      "Python reads saved Core events and stages program 0–127 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process."
     ],
     "ja": [
       "プログラムチェンジ（PC）",
-      "PythonでCoreの保存済みイベントを参照し、program 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+      "PythonでCoreの保存済みイベントを参照し、program 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。"
     ],
     "es": [
       "Cambio de programa (PC)",
-      "Python lee eventos Core guardados y prepara cambios de program 0–127. Prueba sin interfaz en Windows."
+      "Python lee eventos Core guardados y prepara cambios de program 0–127. Prueba sin interfaz en Windows. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso."
     ],
     "zh": [
       "音色变更（PC）",
-      "Python 读取已存 Core 事件并预备 program 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+      "Python 读取已存 Core 事件并预备 program 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。"
     ]
   },
   "midi-edit-bend": {
@@ -3932,19 +3932,19 @@
     "target": "../HEADLESS_DAW.ja.md",
     "en": [
       "Pitch bend",
-      "Python reads saved Core events and stages value14 0–16383 changes. Windows headless save, reopen and Undo replay."
+      "Python reads saved Core events and stages value14 0–16383 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process."
     ],
     "ja": [
       "ピッチベンド",
-      "PythonでCoreの保存済みイベントを参照し、value14 0–16383 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+      "PythonでCoreの保存済みイベントを参照し、value14 0–16383 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。"
     ],
     "es": [
       "Inflexión de tono",
-      "Python lee eventos Core guardados y prepara cambios de value14 0–16383. Prueba sin interfaz en Windows."
+      "Python lee eventos Core guardados y prepara cambios de value14 0–16383. Prueba sin interfaz en Windows. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso."
     ],
     "zh": [
       "弯音",
-      "Python 读取已存 Core 事件并预备 value14 0–16383 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+      "Python 读取已存 Core 事件并预备 value14 0–16383 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。"
     ]
   },
   "midi-edit-channel-pressure": {
@@ -3953,19 +3953,19 @@
     "target": "../HEADLESS_DAW.ja.md",
     "en": [
       "Channel aftertouch",
-      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay."
+      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process."
     ],
     "ja": [
       "チャンネルアフタータッチ",
-      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。"
     ],
     "es": [
       "Presión de canal",
-      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows."
+      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso."
     ],
     "zh": [
       "通道触后",
-      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。"
     ]
   },
   "midi-edit-poly-pressure": {
@@ -3974,19 +3974,19 @@
     "target": "../HEADLESS_DAW.ja.md",
     "en": [
       "Polyphonic aftertouch",
-      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay."
+      "Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process."
     ],
     "ja": [
       "ポリフォニックアフタータッチ",
-      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。"
+      "PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。"
     ],
     "es": [
       "Presión polifónica",
-      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows."
+      "Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. Windows x64: protocolo Tools probado con un anfitrión Python y una Tool en otro proceso."
     ],
     "zh": [
       "复音触后",
-      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。"
+      "Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。"
     ]
   },
   "piano-roll-general-edit": {
@@ -3995,40 +3995,40 @@
     "target": "../HEADLESS_DAW.ja.md",
     "en": [
       "Move, resize and delete notes",
-      "Python stages move, resize and delete in one standalone Core clip. Dependent score features require separate review."
+      "Python stages move, resize and delete in one standalone Core clip. Dependent score features require separate review. Windows x64: tested the Python Tools protocol with a separate Tool process."
     ],
     "ja": [
       "ノートの移動・長さ変更・削除",
-      "Pythonで単体Coreの1クリップ内を編集。歌詞、MIDIイベント、Takeなどを含むスコアは別途確認が必要です。"
+      "Pythonで単体Coreの1クリップ内を編集。歌詞、MIDIイベント、Takeなどを含むスコアは別途確認が必要です。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。"
     ],
     "es": [
       "Mover, redimensionar y eliminar notas",
-      "Python prepara el movimiento, ajuste de duración y borrado en un clip de Core independiente. Las referencias requieren revisión."
+      "Python y Tools permiten mover, redimensionar y borrar en un clip Core independiente. Prueba en Windows x64 con una Tool en otro proceso. Las referencias requieren revisión."
     ],
     "zh": [
       "移动、调整长度和删除音符",
-      "Python 可在独立 Core 的单个片段中移动音符、调整长度和删除。含依赖的乐谱需另行审核。"
+      "Python 可在独立 Core 的单个片段中移动音符、调整长度和删除。含依赖的乐谱需另行审核。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。"
     ]
   },
   "midi-tool-value-transport": {
     "area": "midi-editing",
-    "level": "example",
-    "target": "../HEADLESS_DAW.ja.md",
+    "level": "preview",
+    "target": "../../examples/sdk/tools-editing/README.md#piano-roll-tools",
     "en": [
-      "MIDI value proposals from Tools and plug-ins",
-      "In-process host and fixture Tool negotiate a draft operation over the shared proposal envelope. Independent hosts and native adapters require verification."
+      "Piano-roll and MIDI Tools proposals",
+      "Windows x64 Python host with a separate Tool process. Negotiation, preview, save, reopen and exact Undo in standalone Core."
     ],
     "ja": [
-      "Tools・プラグインからのMIDI値編集提案",
-      "同一プロセス内のホストと試験用Toolが、共通エンベロープで草案の操作を交渉。独立ホストとネイティブ接続の試験が残ります。"
+      "Toolsからのピアノロール・MIDI編集提案",
+      "Windows x64でPythonホストと別プロセスのToolを検証。単体Coreで能力交渉・プレビュー・保存・再読込・Undoに対応。"
     ],
     "es": [
-      "Propuestas MIDI desde Tools y complementos",
-      "El anfitrión y una Tool de prueba negocian la operación con el sobre común. Faltan pruebas con anfitriones independientes y adaptadores nativos."
+      "Propuestas Tools de piano roll y MIDI",
+      "Anfitrión Python en Windows x64 con una Tool en otro proceso. Negociación, vista previa, guardado, reapertura y deshacer en Core independiente."
     ],
     "zh": [
-      "Tools 与插件提出 MIDI 值编辑",
-      "同一进程内的宿主和测试 Tool 通过通用提案信封协商草案操作。独立宿主及原生适配器仍需验证。"
+      "钢琴卷帘与 MIDI Tools 提案",
+      "Windows x64 上的 Python 宿主与独立 Tool 进程已验证单独 Core 的协商、预览、保存、重新打开与撤销。"
     ]
   },
   "native-audio-region-edit": {

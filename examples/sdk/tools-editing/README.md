@@ -2154,3 +2154,41 @@ When the host also enables removal writes, use apply-effect-remove, undo-effect-
 The cancellation fixture uses check_saved_effect_mcp_cancellation.py --remove with the same four native fixture paths. It cancels removal and Undo on either side of the SQLite commit in DELETE and WAL modes.
 
 The saved native insertion replay also removes the CLAP over MCP and reopens that checkpoint in a separate process with only the VST3 factory. It checks that the retained CLAP state asset stays exact while the remaining VST3 restores its saved gain and mono PCM.
+
+<a id="piano-roll-tools"></a>
+
+## Piano-roll Tools
+
+The Python score workspace and a separate reference Tool exchange revision 1 JSON for one standalone Core 6.0.0 Clip.
+
+```mermaid
+sequenceDiagram
+  participant H as Workspace host
+  participant T as OSTF Tool
+  participant S as SQLite score
+  T->>H: Operation descriptor
+  H->>T: Request with revision and selected data
+  T->>H: Proposal with request SHA-256
+  H->>H: Validate and show preview for approval
+  H->>S: Apply approved change and record Undo atomically
+  S-->>H: Saved revision for reopen or Undo
+```
+
+| Operation | Target | Host selection | Tool proposal |
+|---|---|---|---|
+| `read-piano-roll` | `piano-roll-range` | Track, Clip and source-tick window | Read-only. Receives intersecting Notes and saved MIDI events in the window. |
+| `place-notes` | `empty-note-clip` | Window and host-reserved Note IDs | `{noteId,startTick,endTick,pitch}` for each new Note. One empty, enabled melodic Clip with nonoverlapping gates. |
+| `edit-note-gates` | `note-selection` | Window and selected pitched Note IDs | `{noteId,startTick,endTick}` or `{noteId,delete:true}` for each changed Note. Note identity distinguishes overlapping pitches. |
+| `edit-midi-event-values` | `midi-event-selection` | Window and selected saved event IDs | `{eventId,before,after}` for CC, PC, pitch bend, channel pressure or polyphonic pressure. Position, type and addressing are retained. |
+
+Use `ostf-score-edit tool-describe` for the host descriptor. For a Tool descriptor saved in `TOOL.json`, call `ostf-score-edit tool-request DB OP --base BASE --track TRACK --clip CLIP --ticks START END --tool-description TOOL.json`. Add repeated `--new-id`, `--note` or `--event` for the corresponding edit. The edits require `edit-transaction`. The read operation has its own capability and never enters the write transaction.
+
+The returned `request` string encodes the exact UTF-8 JSON envelope. Send its bytes without reserializing. Its `input` carries the workspace `base`, `selection: {trackId,clipId,startTick,endTick,ids}` and the relevant `notes` or `midiEvents` arrays with IDs and saved values. The window is half-open. A Note's `startTick` and `endTick` retain its original gate. New and modified gates must fit inside the window as well as the supported Clip. A Note may be deleted if its original gate intersects the window and its ID is explicitly selected.
+
+The reply file contains `{requestSha256,changes}`, where the digest covers the original request bytes and `changes` contains 1–64 distinct rows from the table. The host supplies all reserved Note IDs. The request and reply each have a 65,536-byte limit. For edits, call `preview DB OP REPLY.json` and `apply DB OP REPLY.json` with the same selection, descriptor and base. Apply additionally requires the preview's `--approve TOKEN`. The host recomputes and validates the request and candidate within the transaction. A mismatched request, stale base or stale MIDI value yields `SDK.STALE_ARTIFACT`. Ineligible operations, excess selection, and invalid payload fields are rejected before save. An unchanged candidate creates no Undo step. The Tool has no path or workspace access through this protocol.
+
+```sh
+python -B examples/sdk/tools-editing/check_piano_roll_tools.py sdk/python/src
+```
+
+The script tests separate host and Tool processes, selection and revision checks, all five editable MIDI event types, persisted output after reopening and exact Undo. The Python CLI preview covers standalone Core. Dependency-aware Note edits, OSTFP edits, native plug-in transports and external DAW verification have separate acceptance requirements.

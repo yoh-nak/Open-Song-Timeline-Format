@@ -30,6 +30,10 @@ def main():
         site = work / "site"
         subprocess.run([*pip, "install", "--no-index", "--no-deps", "--target", str(site), str(wheel)],
                        cwd=work, check=True)
+        if args.operation in ("save", "all"):
+            replay = ROOT / "examples/sdk/tools-editing/check_piano_roll_tools.py"
+            subprocess.run([sys.executable, "-B", replay, site], cwd=work, check=True,
+                           env=dict(os.environ, PYTHONPATH="", PYTHONNOUSERSITE="1"))
         if args.operation == "save":
             consumer = ROOT / "examples/sdk/tools-editing/check_save_contract.py"
             subprocess.run([sys.executable, "-B", consumer], cwd=work, check=True,

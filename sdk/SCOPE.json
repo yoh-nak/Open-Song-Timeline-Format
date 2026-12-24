@@ -167,6 +167,14 @@
     "exclusions": "OSTFP, dynamic selection, external DAWs, audio devices and released compatibility.",
     "evidence": "python tools/check_selected_velocity.py --operation midi"
   },
+  "pianoRollTools": {
+    "status": "preview",
+    "source": "sdk/python/src/ostf_sdk/_piano_roll_tool.py",
+    "operations": ["read-piano-roll", "place-notes", "edit-note-gates", "edit-midi-event-values"],
+    "inputs": "Standalone Core 6.0.0, one Clip, host-granted Source Tick range and up to 64 selected or reserved IDs per edit.",
+    "transport": "Revision 1 JSON and revision-bound SQLite host via ostf-score-edit. Native plug-in and external DAW routes require independent evidence.",
+    "evidence": "python tools/check_selected_velocity.py --operation save"
+  },
   "scoreEditWorkspace": {
     "status": "preview",
     "python": "ostf-score-edit",

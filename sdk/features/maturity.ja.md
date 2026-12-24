@@ -15,7 +15,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **38** · △ 実験段階 **35** · E 参照例 **48**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **39** · △ 実験段階 **35** · E 参照例 **47**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [機器・LLMからの解析依頼](#scope-analysis-external) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -171,25 +171,25 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 <a id="area-midi-editing"></a>
 ## ピアノロール・MIDI編集
 
-[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー · **E** 参照例
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー
 
 **DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
 
-**Tools**　**✓** 変更提案可 · **E** 参照例のみ · **?** 経路未確認 · **—** 対象外
+**Tools**　**✓** 変更提案可 · **◐** 一部操作可 · **—** 対象外
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [選択音符のベロシティ編集](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#compare-score-edits) | SDK 1.xのPython・TypeScriptで改訂1を検証。1クリップの直下にある音符の選択IDと元値を照合し、発音ベロシティ1～127を一括反映。変更しないスコア部分はバイト単位で保持します。 |
 | [音符の分割](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.ja.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | SDK 1.xのPython・TypeScriptで改訂1を検証。1クリップ直下の選択音符を元の発音区間内で分割します。音高・有効状態・先頭のIDを保ち、後続のIDはホストが割り当てます。 |
-| [ピアノロール・ノート範囲参照](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | ? | Pythonで範囲に重なるCore 6ノートの音高と元の発音区間を参照します。 |
-| [空のクリップへのノート入力](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | ? | Pythonで空の有効なメロディークリップ1つに重ならないノートを入力できます。 |
-| [コントロールチェンジ（CC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
-| [プログラムチェンジ（PC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、program 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
-| [ピッチベンド](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value14 0–16383 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
-| [チャンネルアフタータッチ](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
-| [ポリフォニックアフタータッチ](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
-| [ノートの移動・長さ変更・削除](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | ? | Pythonで単体Coreの1クリップ内を編集。歌詞、MIDIイベント、Takeなどを含むスコアは別途確認が必要です。 |
-| [Tools・プラグインからのMIDI値編集提案](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | — | 同一プロセス内のホストと試験用Toolが、共通エンベロープで草案の操作を交渉。独立ホストとネイティブ接続の試験が残ります。 |
+| [ピアノロール・ノート範囲参照](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | [◐](#scope-midi-tool-value-transport) | Pythonで範囲に重なるCore 6ノートの音高と元の発音区間を参照します。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
+| [空のクリップへのノート入力](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Pythonで空の有効なメロディークリップ1つに重ならないノートを入力できます。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
+| [コントロールチェンジ（CC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
+| [プログラムチェンジ（PC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、program 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
+| [ピッチベンド](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value14 0–16383 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
+| [チャンネルアフタータッチ](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
+| [ポリフォニックアフタータッチ](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
+| [ノートの移動・長さ変更・削除](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Pythonで単体Coreの1クリップ内を編集。歌詞、MIDIイベント、Takeなどを含むスコアは別途確認が必要です。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
+| [Toolsからのピアノロール・MIDI編集提案](../../examples/sdk/tools-editing/README.md#piano-roll-tools)<a id="scope-midi-tool-value-transport"></a> | **P** | E | ? | — | — | Windows x64でPythonホストと別プロセスのToolを検証。単体Coreで能力交渉・プレビュー・保存・再読込・Undoに対応。 |
 
 <a id="area-notation"></a>
 ## 記譜・楽譜編集

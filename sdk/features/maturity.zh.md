@@ -15,7 +15,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **38** · △ 实验阶段 **35** · E 参考示例 **48**
+**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **39** · △ 实验阶段 **35** · E 参考示例 **47**
 
 **规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [外部分析请求](#scope-analysis-external) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
@@ -171,25 +171,25 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 <a id="area-midi-editing"></a>
 ## 钢琴卷帘与 MIDI 编辑
 
-[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **P** 预览版 · **E** 参考示例
+[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **P** 预览版
 
 **DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
-**Tools**　**✓** 可提议修改 · **E** 仅参考示例 · **?** 路径未确认 · **—** 不适用
+**Tools**　**✓** 可提议修改 · **◐** 部分操作可用 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [音符力度编辑](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#compare-score-edits) | SDK 1.x Python 和 TypeScript 验证修订版 1。对单个片段直接包含的音符核对选中标识和原值，一次应用 1–127 的起音力度，保留未修改的乐谱字节。 |
 | [音符拆分](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | SDK 1.x Python 和 TypeScript 验证修订版 1。在单个片段内按原音符的时间范围分割所选音符。保留音高、启用状态和首个标识，其余标识由宿主分配。 |
-| [钢琴卷帘音符区间](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | ? | Python 读取区间内重叠 Core 6 音符的音高与原始起止位置。 |
-| [在空片段中输入音符](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | ? | Python 可在单个启用的空旋律片段中预备互不重叠的音符。 |
-| [控制变更（CC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
-| [音色变更（PC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 program 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
-| [弯音](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value14 0–16383 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
-| [通道触后](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
-| [复音触后](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
-| [移动、调整长度和删除音符](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | ? | Python 可在独立 Core 的单个片段中移动音符、调整长度和删除。含依赖的乐谱需另行审核。 |
-| [Tools 与插件提出 MIDI 值编辑](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | — | 同一进程内的宿主和测试 Tool 通过通用提案信封协商草案操作。独立宿主及原生适配器仍需验证。 |
+| [钢琴卷帘音符区间](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | [◐](#scope-midi-tool-value-transport) | Python 读取区间内重叠 Core 6 音符的音高与原始起止位置。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
+| [在空片段中输入音符](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python 可在单个启用的空旋律片段中预备互不重叠的音符。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
+| [控制变更（CC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
+| [音色变更（PC）](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 program 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
+| [弯音](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value14 0–16383 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
+| [通道触后](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
+| [复音触后](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
+| [移动、调整长度和删除音符](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python 可在独立 Core 的单个片段中移动音符、调整长度和删除。含依赖的乐谱需另行审核。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
+| [钢琴卷帘与 MIDI Tools 提案](../../examples/sdk/tools-editing/README.md#piano-roll-tools)<a id="scope-midi-tool-value-transport"></a> | **P** | E | ? | — | — | Windows x64 上的 Python 宿主与独立 Tool 进程已验证单独 Core 的协商、预览、保存、重新打开与撤销。 |
 
 <a id="area-notation"></a>
 ## 记谱与编辑

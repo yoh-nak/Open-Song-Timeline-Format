@@ -15,7 +15,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **38** · △ Experimental **35** · E Reference example **48**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **39** · △ Experimental **35** · E Reference example **47**
 
 **Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [External analysis requests](#scope-analysis-external) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **1** ([Instrument stems](#scope-stems))
 
@@ -171,25 +171,25 @@ Linked symbols open the supporting evidence.
 <a id="area-midi-editing"></a>
 ## Piano roll and MIDI editing
 
-[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **E** Reference example
+[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview
 
 **DAW / PLG / EXT**　**●** Wired · **T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
 
-**Tools**　**✓** Edit proposal · **E** Reference example · **?** No confirmed route · **—** Not applicable
+**Tools**　**✓** Edit proposal · **◐** Selected operations · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Note velocity editing](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-velocity"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#compare-score-edits) | SDK 1.x Python and TypeScript, revision 1. For direct notes in one clip, check selection and prior values, then apply attack velocities 1–127 together. Preserve unchanged score bytes. |
 | [Note splitting](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison)<a id="scope-tool-split"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | [✓](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | SDK 1.x Python and TypeScript, revision 1. Split direct notes in one clip within their original intervals. Keep pitch, enabled state and the first ID. The host assigns later IDs. |
-| [Piano roll note ranges](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | ? | Python reads pitches and original gates for overlapping Core 6 notes. |
-| [Note placement in an empty clip](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | ? | Python stages nonoverlapping notes in one empty enabled melodic clip. |
-| [Control Change (CC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. |
-| [Program Change (PC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python reads saved Core events and stages program 0–127 changes. Windows headless save, reopen and Undo replay. |
-| [Pitch bend](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value14 0–16383 changes. Windows headless save, reopen and Undo replay. |
-| [Channel aftertouch](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. |
-| [Polyphonic aftertouch](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. |
-| [Move, resize and delete notes](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | ? | Python stages move, resize and delete in one standalone Core clip. Dependent score features require separate review. |
-| [MIDI value proposals from Tools and plug-ins](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | — | In-process host and fixture Tool negotiate a draft operation over the shared proposal envelope. Independent hosts and native adapters require verification. |
+| [Piano roll note ranges](../reference/python/score.md#read_core_note_window)<a id="scope-piano-roll-note-read"></a> | **◐** | A | ? | — | [◐](#scope-midi-tool-value-transport) | Python reads pitches and original gates for overlapping Core 6 notes. Windows x64: tested the Python Tools protocol with a separate Tool process. |
+| [Note placement in an empty clip](../reference/python/score.md#stage_core_note_placements)<a id="scope-piano-roll-note-place"></a> | **◐** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python stages nonoverlapping notes in one empty enabled melodic clip. Windows x64: tested the Python Tools protocol with a separate Tool process. |
+| [Control Change (CC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-cc"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process. |
+| [Program Change (PC)](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-pc"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python reads saved Core events and stages program 0–127 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process. |
+| [Pitch bend](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value14 0–16383 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process. |
+| [Channel aftertouch](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process. |
+| [Polyphonic aftertouch](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process. |
+| [Move, resize and delete notes](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python stages move, resize and delete in one standalone Core clip. Dependent score features require separate review. Windows x64: tested the Python Tools protocol with a separate Tool process. |
+| [Piano-roll and MIDI Tools proposals](../../examples/sdk/tools-editing/README.md#piano-roll-tools)<a id="scope-midi-tool-value-transport"></a> | **P** | E | ? | — | — | Windows x64 Python host with a separate Tool process. Negotiation, preview, save, reopen and exact Undo in standalone Core. |
 
 <a id="area-notation"></a>
 ## Notation and editing

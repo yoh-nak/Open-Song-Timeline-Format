@@ -2925,3 +2925,9 @@ Python `ostf_sdk.core.stage_core_note_edits` takes a mapping of selected Note ID
 New gates must fit the original Clip and any saved Timeline duration. The edit preserves other Note data and its authored order. A no-op returns the original bytes. The host owns commit and Undo. A changed digest raises `SDK.STALE_ARTIFACT`, an absent selected Note raises `SDK.UNRESOLVED_RESOURCE`, and unsupported score dependencies raise `SDK.UNSUPPORTED_FORMAT`. Lyrics, MIDI event lanes, scales, Take Groups, notation and performance plans require their own dependency checks before editing.
 
 [Headless workflow](HEADLESS_DAW.ja.md#direct-note-edits) · [Runnable test](../examples/sdk/tools-editing/check_direct_note_edits.py)
+
+<a id="piano-roll-tools"></a>
+
+## Piano-roll Tools · Python CLI preview
+
+The score workspace exposes `tool-describe` and `tool-request` for negotiated reads and immutable request snapshots. Its `preview` and `apply` accept revision-bound proposals for `place-notes`, `edit-note-gates` and `edit-midi-event-values`. [Operation contracts and reference Tool](../examples/sdk/tools-editing/README.md#piano-roll-tools)

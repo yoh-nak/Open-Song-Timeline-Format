@@ -129,7 +129,10 @@ class CatalogTests(unittest.TestCase):
             if feature["area"] in catalog.TOOLS_AREAS or key == "midi-tool-value-transport":
                 self.assertEqual(cells[key], ("na", "—"))
         self.assertEqual(cells["tool-velocity"][0], "proposal")
-        self.assertEqual(cells["midi-edit-cc"][0], "example")
+        for key in ("midi-edit-cc", "midi-edit-pc", "midi-edit-bend", "midi-edit-channel-pressure",
+                    "midi-edit-poly-pressure", "piano-roll-note-place", "piano-roll-general-edit"):
+            self.assertEqual(cells[key], ("proposal", "[✓](#scope-midi-tool-value-transport)"))
+        self.assertEqual(cells["piano-roll-note-read"][0], "limited")
         self.assertEqual(cells["daw:automation"][0], "proposal")
         self.assertEqual(cells["daw:plugins"][0], "limited")
         self.assertEqual(cells["daw:project"], cells["score-io"])
