@@ -124,3 +124,57 @@ static void route_events(Queue &q,unsigned n,unsigned i,unsigned shift) {
         }
     }
 }
+
+// Host-side CLAP parameters only. Keep all allocation and state I/O outside playback.
+static void route_params(Automation &batch,const RouteValues &values,unsigned shift) {
+    for (unsigned t=0;t<16;++t) for (unsigned field=0;field<6;++field)
+        batch.param(0,0x1000+8*((t+shift)%16)+field,values[6*t+field]);
+    batch.prepare();
+}
+
+static RouteValues automation_targets(unsigned generation) {
+    RouteValues values{};
+    for (unsigned t=0;t<16;++t) {
+        const unsigned row[]={(t+generation)%4,60+t+generation,127-8*t-generation,
+                              70+t+generation,90-t+generation,40+t+generation};
+        for (unsigned field=0;field<6;++field) values[6*t+field]=row[field];
+    }
+    return values;
+}
+
+static void reference_changes(Queue &q,unsigned frame,unsigned generation) {
+    const auto values=automation_targets(generation);
+    constexpr int controllers[]={7,10,11,74,72};
+    for (unsigned c=0;c<16;++c) {
+        q.add(frame,192+c,int(values[6*c]));
+        for (unsigned j=0;j<5;++j)
+            q.add(frame,176+c,controllers[j],int(values[6*c+j+1]));
+    }
+}
+
+static bool save_route(const clap_plugin_t *p,const char *file) {
+    auto state=static_cast<const clap_plugin_state_t*>(p->get_extension(p,CLAP_EXT_STATE));
+    std::ofstream output(file,std::ios::binary);
+    if (!state || !output) return false;
+    clap_ostream_t out{&output,[](const clap_ostream_t *s,const void *src,uint64_t n)->int64_t {
+        auto &stream=*static_cast<std::ofstream*>(s->ctx);
+        stream.write(static_cast<const char*>(src),std::streamsize(n));
+        return stream ? int64_t(n) : -1;
+    }};
+    const bool saved=state->save(p,&out);
+    output.close();
+    return saved && output.good();
+}
+
+// Audio processing is stopped. Read every source before writing any destination.
+// This disposable probe aborts before restarting the endpoint on any mismatch.
+static bool move_route(const clap_plugin_t *p,RouteValues &captured) {
+    auto params=static_cast<const clap_plugin_params_t*>(p->get_extension(p,CLAP_EXT_PARAMS));
+    if (!params || !read_route(p,0,captured) || captured!=automation_targets(2) ||
+        !save_route(p,"captured.bin")) return false;
+    Automation batch;
+    route_params(batch,captured,5);
+    params->flush(p,&batch.in,&batch.out);
+    RouteValues checked{};
+    return read_route(p,5,checked) && checked==captured && save_route(p,"moved.bin");
+}

@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -440,3 +440,37 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · Instrument probe 1 · 
 | Wake to release combined | 286.0 | 1088.1 | 1416.7 | 0 / 1024 |
 
 Two passes of 245760 stereo frames each matched at zero tolerance, with 4096 CLAP calls in total. Each first packet was silent and each last packet had signal. Zero empty queues. Minimum estimated margin 10588.4 µs. CSV route_shift is 0 then 5. Timings exclude the stopped interval, state I/O and device startup. No uninterrupted switching, physical MIDI, audible dropout or DAW test.
+
+<a id="automation-restart"></a>
+### Automation at stop · 16 tracks · CLAP setup 1
+
+**日本語**　停止直前の変更を再開後も維持する試験です。各トラックの音色、音量、パン、エクスプレッション、明るさ、余韻を演奏中に2回変更します。2回目は停止直前の最終サンプルです。停止後に全96項目の目標値を読み取り、送信先を5チャンネルずつ循環移動します。再開前に設定を照合し、元の経路にMIDIで同じ変更を送った別インスタンスと出力を比較します。発音、ペダル、ベンド、変化途中の補間位置は引き継ぎません。
+
+**English** Change program, volume, pan, expression, brightness and release on each track twice during playback. The second update lands on the last sample before stop. Read all 96 targets before moving any channel, rotate destinations by five modulo 16 and verify before restarting the endpoint. Compare against a fresh instance on the original routes receiving equivalent MIDI. Voices, pedals, pitch bend and intermediate ramp positions clear on reset.
+
+**Español** Cambie dos veces el programa, volumen, panorama, expresión, brillo y liberación por pista. La segunda actualización llega a la última muestra antes de parar. Lea los 96 valores objetivo, desplace los destinos cinco canales módulo 16 y verifique antes de reanudar. Compare con otra instancia que recibe MIDI equivalente en las rutas originales. El reinicio borra voces, pedales, inflexión y posiciones intermedias de las rampas.
+
+**简体中文**　播放期间两次修改每轨的音色、音量、声像、表情、亮度和释音。第二次修改落在停止前的最后一个样本。停止后先读取全部 96 个目标值，再将通道循环平移 5 位，核对后重启设备。使用另一实例在原通道接收等效 MIDI，逐样本比较输出。重置会清除发声、踏板、弯音和渐变的中间位置。
+
+Use a fresh MSVC x64 directory containing the public rc.7 module. Set SRC to the develop plugin directory and CLAP_SDK as above. The published ZIP predates this host option.
+
+```powershell
+& "$env:SRC/clap-test.cmd"
+if ($LASTEXITCODE) { throw "setup.bin" }
+./clap_host.exe --wasapi-automation-restart
+if ($LASTEXITCODE) { throw "automation restart" }
+python "$env:SRC/restart_check.py"
+```
+
+The [probe](clap_device.hpp) prepares two CLAP parameter batches before playback. In pass one, packets 255 and 511 (zero-based) reserve their final slice for parameters only. The [host](clap_tracks.hpp) stops WASAPI and CLAP processing, reads the public parameter values and saves captured.bin. It applies the rotated values via CLAP_EXT_PARAMS flush and saves moved.bin. State I/O occurs outside the measured callbacks. A mismatch aborts the disposable probe before endpoint restart. The [independent check](restart_check.py) verifies final values, compares the complete rotated record with [Python setup migration](reroute.py), and checks param_events in wasapi-automation-restart.csv. Use only files from the same successful run.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · Instrument probe 1 · rc.7 · silent WASAPI shared stereo · MMCSS Audio · 48 kHz · 480 frames per packet · up to 32 voices · 128-frame CLAP limit
+
+| Packet measurement | Median µs | p99 µs | Maximum µs | Over 10 ms |
+|---|---:|---:|---:|---:|
+| Process before stop | 231.75 | 1428.6 | 1718.5 | 0 / 512 |
+| Process after restart | 188.30 | 518.2 | 666.8 | 0 / 512 |
+| Process combined | 200.45 | 1087.0 | 1718.5 | 0 / 1024 |
+| Wake to release combined | 213.90 | 1124.6 | 1766.1 | 0 / 1024 |
+
+One run, 4096 CLAP calls. Both passes matched the unsplit MIDI reference exactly across 491520 stereo frames total. Zero empty queues. Minimum estimated margin 10240.3 µs. Negative checks rejected stale or truncated setup and missing or misplaced parameter counts. Timings exclude the stopped interval. No uninterrupted route change, audible output or DAW test.

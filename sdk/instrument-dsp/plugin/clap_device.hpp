@@ -11,7 +11,7 @@
 
 // Split one WASAPI packet without changing event order or the host buffer.
 static clap_process_status process_slices(const clap_plugin_t *p,const clap_process_t &packet,
-                                          const Queue &input,Queue &part,unsigned limit) {
+                                          const Queue &input,Queue &part,unsigned limit,Automation *batch) {
     size_t next=0;
     for (unsigned at=0;at<packet.frames_count;at+=limit) {
         auto call=packet;
@@ -29,6 +29,12 @@ static clap_process_status process_slices(const clap_plugin_t *p,const clap_proc
             part.items.push_back(event);
         }
         call.in_events=&part.api;
+        if (batch && at+call.frames_count==packet.frames_count) {
+            // This fixture reserves the final slice exclusively for automation.
+            if (!part.items.empty()) return CLAP_PROCESS_ERROR;
+            for (auto &v:batch->values) v.header.time=call.frames_count-1;
+            call.in_events=&batch->in;
+        }
         const auto result=p->process(p,&call);
         if (result!=CLAP_PROCESS_CONTINUE) return result;
     }
@@ -72,13 +78,14 @@ static void pedal_events(Queue &q,unsigned n,unsigned packet,bool reference) {
 }
 
 #include "clap_tracks.hpp"
-enum class Workload { standard, pedals, tracks, reroute };
+enum class Workload { standard, pedals, tracks, reroute, automated };
 
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
                       bool periodic,bool sliced,Workload workload,unsigned requested,
                       const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id) {
     const bool pedals=workload==Workload::pedals;
-    const bool reroute=workload==Workload::reroute;
+    const bool automated=workload==Workload::automated;
+    const bool reroute=automated || workload==Workload::reroute;
     const bool tracks=workload==Workload::tracks;
     using Microsoft::WRL::ComPtr;
     DEVICE_OK(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
@@ -150,10 +157,16 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     CHECK(QueryPerformanceFrequency(&hz));
     unsigned full=0;
     RouteValues original{};
+    Automation changes[2];
+    if (automated) {
+        route_params(changes[0],automation_targets(1),0);
+        route_params(changes[1],automation_targets(2),0);
+    }
     for (unsigned pass=0;pass<passes;++pass) {
         if (pass || reroute) {
             p->stop_processing(p);
-            const bool loaded=!reroute || load_route(p,pass ? "rotated.bin" : "setup.bin");
+            const bool loaded=automated && pass ? move_route(p,original)
+                : !reroute || load_route(p,pass ? "rotated.bin" : "setup.bin");
             // Return to the caller's active processing state even on load failure.
             CHECK(p->start_processing(p));
             CHECK(loaded);
@@ -200,7 +213,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             ULONG64 before,after;
             CHECK(QueryThreadCycleTime(GetCurrentThread(),&before));
             CHECK(QueryPerformanceCounter(&start));
-            auto result=sliced ? process_slices(p,b,q,part,requested) : p->process(p,&b);
+            Automation *batch=automated && !pass && (i==255 || i==511) ? &changes[i/256] : nullptr;
+            auto result=sliced ? process_slices(p,b,q,part,requested,batch) : p->process(p,&b);
             CHECK(QueryPerformanceCounter(&end));
             CHECK(QueryThreadCycleTime(GetCurrentThread(),&after) && after>=before);
             CHECK(result==CLAP_PROCESS_CONTINUE);
@@ -221,7 +235,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             rows[pass*count+i]={n,pad,i ? (wake.QuadPart-prev.QuadPart)*1e6/hz.QuadPart : 0.,
                 (end.QuadPart-start.QuadPart)*1e6/hz.QuadPart,
                 (sent.QuadPart-wake.QuadPart)*1e6/hz.QuadPart,peak,
-                (sent.QuadPart-sampled.QuadPart)*1e6/hz.QuadPart,after-before,q.items.size()};
+                (sent.QuadPart-sampled.QuadPart)*1e6/hz.QuadPart,after-before,batch ? batch->values.size() : q.items.size()};
             prev=wake;
             ++i;
         }
@@ -258,6 +272,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             if (reroute) {
                 if (i==count) ref->reset(ref);
                 route_events(q,n,i%count,0);
+                if (automated && (i==255 || i==511)) reference_changes(q,n-1,1+i/256);
             }
             else if (tracks) track_reference(q,n,i);
             else if (pedals) pedal_events(q,n,i,true);
@@ -274,7 +289,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         CHECK(read==written);
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
-    const std::string path=reroute ? "wasapi-reroute.csv"
+    const std::string path=automated ? "wasapi-automation-restart.csv"
+                                    : reroute ? "wasapi-reroute.csv"
                                     : tracks ? "wasapi-tracks.csv"
                                     : pedals ? "wasapi-pedals.csv"
                                     : sliced ? "wasapi-slice-"+std::to_string(requested)+".csv"
@@ -287,6 +303,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (pedals) out<<",pedal_phase";
     if (tracks) out<<",track_events";
     if (reroute) out<<",route_shift";
+    if (automated) out<<",param_events";
     out<<"\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {
@@ -297,6 +314,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         if (pedals) out<<','<<i%32;
         if (tracks) out<<','<<x.events;
         if (reroute) out<<','<<5*(i/count);
+        if (automated) out<<','<<((i==255 || i==511) ? x.events : 0);
         out<<'\n';
         empty+=x.padding==0;
         late+=x.process>x.frames*1e6/48000.;
