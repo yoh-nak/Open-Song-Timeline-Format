@@ -2,6 +2,7 @@
 #include "peak_insert.h"
 #include <float.h>
 #include <stdlib.h>
+#include <string.h>
 
 struct peak_insert {
     portable_dsp_c_sample_peak_limiter *limiter;
@@ -9,11 +10,16 @@ struct peak_insert {
     float *scratch;
     float start, target;
     unsigned step;
+    int bypassable, bypass;
+    unsigned dry_steps;
+    size_t delay, cursor;
+    float *dry;
 };
 
 void peak_destroy(peak_insert *s) {
     if (!s) return;
     portable_dsp_c_sample_peak_limiter_destroy(s->limiter);
+    free(s->dry);
     free(s->scratch);
     free(s);
 }
@@ -41,6 +47,34 @@ int32_t peak_create(unsigned hz, size_t maximum, double ceiling_db,
     return PORTABLE_DSP_C_OK;
 }
 
+int32_t peak_create_bypassable(unsigned hz, size_t maximum, double ceiling_db,
+                               size_t release_frames, size_t lookahead, size_t history_bytes,
+                               float trim, peak_insert **out) {
+    if (!out) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    *out=NULL;
+    if (lookahead>history_bytes/(2*sizeof(float))) return PORTABLE_DSP_C_RESOURCE_LIMIT;
+    const size_t bytes=lookahead*2*sizeof(float);
+    peak_insert *s=NULL;
+    int32_t rc=peak_create(hz,maximum,ceiling_db,release_frames,lookahead,
+                           history_bytes-bytes,trim,&s);
+    if (rc) return rc;
+    if (bytes) {
+        s->dry=calloc(1,bytes);
+        if (!s->dry) { peak_destroy(s); return PORTABLE_DSP_C_OUT_OF_MEMORY; }
+    }
+    s->delay=lookahead;
+    s->bypassable=1;
+    *out=s;
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t peak_set_bypass(peak_insert *s, int bypass) {
+    if (!s || !s->bypassable || (bypass!=0 && bypass!=1))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    s->bypass=bypass;
+    return PORTABLE_DSP_C_OK;
+}
+
 int32_t peak_latency(const peak_insert *s, size_t *frames) {
     if (!s || !frames) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     return portable_dsp_c_sample_peak_limiter_latency_frames(s->limiter,frames);
@@ -52,6 +86,9 @@ int32_t peak_reset(peak_insert *s, float trim) {
     if (!rc) {
         s->start=s->target=trim;
         s->step=64;
+        s->cursor=0;
+        s->dry_steps=s->bypass ? 64 : 0;
+        if (s->dry) memset(s->dry,0,2*s->delay*sizeof(float));
     }
     return rc;
 }
@@ -68,6 +105,33 @@ int32_t peak_set_trim(peak_insert *s, float trim) {
         s->step=0;
     }
     return PORTABLE_DSP_C_OK;
+}
+
+
+// Keep the untrimmed stereo input aligned to the limiter's output clock.
+// Called only after an accepted block. Tail calls clock zeros into the ring.
+static void blend(peak_insert *s, float *left, float *right, size_t n, size_t stride, int drain) {
+    for (size_t i=0;i<n;++i) {
+        float dry_l=drain ? 0.f : left[i*stride];
+        float dry_r=drain ? 0.f : right[i*stride];
+        if (s->delay) {
+            float *slot=s->dry+2*s->cursor;
+            float l=slot[0], r=slot[1];
+            slot[0]=dry_l;
+            slot[1]=dry_r;
+            dry_l=l;
+            dry_r=r;
+            if (++s->cursor==s->delay) s->cursor=0;
+        }
+        if (s->bypass) {
+            if (s->dry_steps<64) ++s->dry_steps;
+        } else if (s->dry_steps) --s->dry_steps;
+        const float wet_l=drain ? left[i*stride] : s->scratch[2*i];
+        const float wet_r=drain ? right[i*stride] : s->scratch[2*i+1];
+        const double d=s->dry_steps/64.;
+        left[i*stride]=d==1 ? dry_l : (float)((1-d)*wet_l+d*dry_l);
+        right[i*stride]=d==1 ? dry_r : (float)((1-d)*wet_r+d*dry_r);
+    }
 }
 
 static int32_t process(peak_insert *s, float *left, float *right, size_t n, size_t stride) {
@@ -92,6 +156,10 @@ static int32_t process(peak_insert *s, float *left, float *right, size_t n, size
     int32_t rc=portable_dsp_c_sample_peak_limiter_process(s->limiter,s->scratch,n,2*n);
     if (rc) return rc;
     s->step=step;
+    if (s->bypassable) {
+        blend(s,left,right,n,stride,0);
+        return PORTABLE_DSP_C_OK;
+    }
     for (size_t i=0;i<n;++i) {
         left[i*stride]=s->scratch[2*i];
         right[i*stride]=s->scratch[2*i+1];
@@ -111,12 +179,16 @@ int32_t peak_process_lr(peak_insert *s, float *lr, size_t n, size_t samples) {
 int32_t peak_drain(peak_insert *s, float *left, float *right, size_t capacity, size_t *written) {
     if (!s || capacity>s->maximum) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     float *planes[]={left,right};
-    return portable_dsp_c_sample_peak_limiter_drain_planar(s->limiter,planes,capacity,2,written);
+    int32_t rc=portable_dsp_c_sample_peak_limiter_drain_planar(s->limiter,planes,capacity,2,written);
+    if (!rc && s->bypassable) blend(s,left,right,*written,1,1);
+    return rc;
 }
 
 int32_t peak_drain_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written) {
     if (!s || capacity>s->maximum) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    return portable_dsp_c_sample_peak_limiter_drain(s->limiter,lr,capacity,samples,written);
+    int32_t rc=portable_dsp_c_sample_peak_limiter_drain(s->limiter,lr,capacity,samples,written);
+    if (!rc && s->bypassable && *written) blend(s,lr,lr+1,*written,2,1);
+    return rc;
 }
 
 int32_t peak_fill_tail(peak_insert *s, float *left, float *right, size_t capacity, size_t *written) {

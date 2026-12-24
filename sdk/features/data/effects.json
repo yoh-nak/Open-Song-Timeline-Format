@@ -185,26 +185,26 @@
     "en": {
       "name": "Stereo sample-peak limiter",
       "purpose": "Limit stereo output after compression with linked gain.",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 0 and 48 frames lookahead, 3000 packets each, exact tail, no overruns. No true-peak or DAW guarantee.",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#en) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 0/48 frames lookahead, 5625 bypass changes at 48 frames, no misses. Dry may exceed ceiling. No true-peak or DAW guarantee.",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#en) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv)"
     },
     "ja": {
       "name": "ステレオピークリミッター",
       "purpose": "コンプレッサーの後段で左右のバランスを保ちながらサンプルピークを制限します。",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、先読み0・48フレームで各3000パケット、末尾まで一致、超過なし。トゥルーピーク対象外、実DAW未検証。",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、先読み0・48フレームを確認。48フレームでバイパス切替5625回、超過なし。原音は上限を超え得ます。トゥルーピーク対象外、実DAW未検証。",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv)"
     },
     "es": {
       "name": "Limitador de picos estéreo",
       "purpose": "Limitar los picos de muestra con ganancia común después del compresor.",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, anticipación de 0 y 48 tramas, 3000 paquetes por prueba, cola exacta sin excesos. Sin garantía de pico real ni de DAW.",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#es) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, anticipación 0/48 tramas, 5625 cambios de bypass con 48 tramas sin retrasos. La señal directa puede superar el techo. Sin garantía de pico real ni de DAW.",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#es) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv)"
     },
     "zh": {
       "name": "立体声采样峰值限制器",
       "purpose": "压缩后用联动增益限制左右声道的采样峰值。",
-      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz。静音 WASAPI 48 kHz，前瞻 0 和 48 帧，各 3000 包，尾部一致，无超时。不含真峰值，未验证 DAW。",
-      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#zh) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv)"
+      "status": "C99 · rc.5 C ABI 1 · Windows x64 · 离线 44.1/48 kHz。静音 WASAPI 48 kHz，前瞻 0 或 48 帧，48 帧时旁通切换 5625 次，无超时。原声可能超过上限。不含真峰值，未验证 DAW。",
+      "links": "[C99](../../examples/sdk/effects-host/PEAK.md#zh) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv)"
     }
   }
 }

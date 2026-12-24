@@ -12,6 +12,15 @@ typedef struct peak_insert peak_insert;
 int32_t peak_create(unsigned hz, size_t maximum, double ceiling_db,
                     size_t release_frames, size_t lookahead, size_t history_bytes,
                     float trim, peak_insert **out);
+/* Optional latency-matched bypass. History budget includes 2 floats per
+   lookahead frame for the untrimmed path. Starts fully limited. */
+int32_t peak_create_bypassable(unsigned hz, size_t maximum, double ceiling_db,
+                               size_t release_frames, size_t lookahead, size_t history_bytes,
+                               float trim, peak_insert **out);
+/* Between blocks on the processing owner. 1 = untrimmed dry, 0 = limited.
+   Reversible 64-output-frame fade. Dry content can exceed the ceiling.
+   Reset clears both histories and snaps to the selected endpoint. */
+int32_t peak_set_bypass(peak_insert *s, int bypass);
 void peak_destroy(peak_insert *s);
 int32_t peak_latency(const peak_insert *s, size_t *frames);
 int32_t peak_reset(peak_insert *s, float trim);

@@ -6,7 +6,69 @@
 #include <string.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"peak test line %d: %s\n",__LINE__,#x); return 1; } } while (0)
 
+static int bypass_test(unsigned hz) {
+    peak_insert *s=NULL;
+    CHECK(peak_create_bypassable(hz,128,0,0,3,23,1,&s)==PORTABLE_DSP_C_RESOURCE_LIMIT && !s);
+    CHECK(!peak_create_bypassable(hz,128,0,0,3,4096,2,&s));
+    CHECK(peak_set_bypass(s,2)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_set_bypass(s,1));
+    float left[128],right[128],lr[256];
+    for (size_t i=0;i<128;++i) {
+        left[i]=lr[2*i]=.25f;
+        right[i]=lr[2*i+1]=-.125f;
+    }
+    CHECK(!peak_process(s,left,right,17));
+    CHECK(!left[0] && !left[1] && !left[2]);
+    CHECK(left[3]==.5f-.25f*4/64 && left[16]==.5f-.25f*17/64);
+    CHECK(!peak_set_bypass(s,0));
+    lr[33]=NAN;
+    CHECK(peak_process_lr(s,lr,17,34)==PORTABLE_DSP_C_NUMERIC_ERROR);
+    CHECK(lr[0]==.25f && isnan(lr[33]));
+    lr[33]=-.125f;
+    CHECK(!peak_process_lr(s,lr,17,34));
+    CHECK(lr[0]==.5f-.25f*16/64 && lr[32]==.5f && lr[33]==-.25f);
+
+    // Keep raw peaks, not the trimmed or capped signal, on the delayed path.
+    CHECK(!peak_set_bypass(s,1) && !peak_reset(s,0));
+    float input[]={2,-1,3,-2,4,-3,5,-4};
+    CHECK(!peak_process_lr(s,input,4,8));
+    for (size_t i=0;i<6;++i) CHECK(input[i]==0);
+    CHECK(input[6]==2 && input[7]==-1);
+    size_t n=99,latency=0;
+    CHECK(!peak_latency(s,&latency) && latency==3);
+    CHECK(peak_drain(s,left,left,1,&n)==PORTABLE_DSP_C_INVALID_ARGUMENT && n==99);
+    CHECK(!peak_drain(s,left,right,1,&n) && n==1 && left[0]==3 && right[0]==-2);
+    CHECK(!peak_fill_tail_lr(s,lr,4,8,&n) && n==2);
+    CHECK(lr[0]==4 && lr[1]==-3 && lr[2]==5 && lr[3]==-4);
+    for (size_t i=4;i<8;++i) CHECK(!lr[i]);
+    CHECK(!peak_reset(s,2) && !peak_set_bypass(s,0));
+    float impulse[]={.25f,-.125f};
+    CHECK(!peak_process_lr(s,impulse,1,2) && impulse[0]==0);
+    CHECK(!peak_fill_tail(s,left,right,4,&n) && n==3);
+    CHECK(left[2]==.25f+.25f*4/64 && right[2]==-.5f*left[2] && !left[3]);
+    peak_destroy(s);
+
+    // Compare with a continuously active reference after the return ramp.
+    peak_insert *ref=NULL;
+    CHECK(!peak_create_bypassable(hz,128,0,128,0,0,1,&s));
+    CHECK(!peak_create(hz,128,0,128,0,0,1,&ref));
+    CHECK(peak_set_bypass(ref,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_set_bypass(s,1) && !peak_reset(s,1));
+    float a[2]={4,-2}, b[2]={4,-2};
+    CHECK(!peak_process_lr(s,a,1,2) && !peak_process_lr(ref,b,1,2));
+    CHECK(a[0]==4 && b[0]==1);
+    CHECK(!peak_set_bypass(s,0));
+    for (size_t i=0;i<128;++i) left[i]=right[i]=lr[2*i]=lr[2*i+1]=.5f;
+    CHECK(!peak_process(s,left,right,128) && !peak_process_lr(ref,lr,128,256));
+    CHECK(left[0]>lr[0] && left[63]<.5f);
+    for (size_t i=63;i<128;++i) CHECK(left[i]==lr[2*i] && right[i]==lr[2*i+1]);
+    peak_destroy(s);
+    peak_destroy(ref);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!bypass_test(hz));
     peak_insert *s=NULL;
     size_t latency=99,written=99;
     CHECK(peak_create(hz,128,0,0,3,0,1,&s)!=0 && !s);

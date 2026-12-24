@@ -80,4 +80,4 @@ Limitar los picos de muestra con ganancia común después del compresor.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, anticipación de 0 y 48 tramas, 3000 paquetes por prueba, cola exacta sin excesos. Sin garantía de pico real ni de DAW. | [C99](../../examples/sdk/effects-host/PEAK.md#es) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · Sin conexión 44.1/48 kHz. WASAPI silenciado a 48 kHz, anticipación 0/48 tramas, 5625 cambios de bypass con 48 tramas sin retrasos. La señal directa puede superar el techo. Sin garantía de pico real ni de DAW. | [C99](../../examples/sdk/effects-host/PEAK.md#es) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) |

@@ -80,4 +80,4 @@ Limit stereo output after compression with linked gain.
 
 | Current support | Usage and evidence |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 0 and 48 frames lookahead, 3000 packets each, exact tail, no overruns. No true-peak or DAW guarantee. | [C99](../../examples/sdk/effects-host/PEAK.md#en) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · Offline 44.1/48 kHz. Muted WASAPI 48 kHz, 0/48 frames lookahead, 5625 bypass changes at 48 frames, no misses. Dry may exceed ceiling. No true-peak or DAW guarantee. | [C99](../../examples/sdk/effects-host/PEAK.md#en) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) · [Bypass CSV](../../examples/sdk/effects-host/peak-bypass.csv) |

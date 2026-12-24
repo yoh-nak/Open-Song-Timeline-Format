@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+オン・オフで音の位置を変えたくないときは [peak_create_bypassable](#bypass) で作成します。ブロック間に peak_set_bypass で1を指定すると入力ゲイン適用前の原音へ、0で処理音へ移ります。原音も先読み分だけ遅らせ、出力側の64フレームで切り替えます。途中で反転できます。原音が混ざる間は設定上限を超えることがあります。バイパス中もリミッターは動作し、復帰時にリリースの履歴が続きます。
+
 固定長の出力では、最後の入力を処理してから未使用部分だけを peak_fill_tail_lr（左右交互）または peak_fill_tail（左右別）に渡します。遅れた音を先に書き、余りを無音で埋めます。written は無音埋めを除いた回収数です。容量いっぱいなら次の出力でも回収を続けます。先読み48フレームは48 kHzで1 msです。最後の出力を返却した後、デバイスの再生待ちがなくなるまで待ってから停止します。
 
 コンプレッサーなどの後段で、左右に同じゲインを掛けて各サンプルを上限以内に収めます。サンプル間のピークや後段の音量変更は対象外です。入力ゲインは0〜4倍で、変更時は次のフレームから64フレームかけて移行します。ブロックの途中で変更するにはその位置で分割します。
@@ -13,6 +15,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+Use [peak_create_bypassable](#bypass) to keep timing fixed. Between blocks call peak_set_bypass with 1 for untrimmed input or 0 for limited audio. Dry samples follow the same delay. The fade spans 64 output frames and can reverse mid-fade. Dry content can exceed the ceiling, including during fades. The limiter keeps processing so the release history continues on return.
 
 For a fixed-size packet, process the last input first. Pass only the unused suffix to peak_fill_tail_lr (interleaved) or peak_fill_tail (planar). Both write pending audio then silence. written excludes padding. Continue on the next packet if the suffix filled completely. At 48 kHz, 48 frames add 1 ms. Let the endpoint consume the final packet before stopping.
 
@@ -23,6 +27,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Use [peak_create_bypassable](#bypass) para mantener la latencia. Entre bloques llame a peak_set_bypass con 1 para la entrada sin ganancia o 0 para la señal limitada. La entrada conserva el mismo retardo. La transición de 64 tramas de salida puede invertirse. La señal directa puede superar el techo incluso durante la transición. El limitador mantiene el historial de recuperación.
+
 Para paquetes de tamaño fijo, procese la última entrada y pase solo el espacio restante a peak_fill_tail_lr (intercalado) o peak_fill_tail (planar). Escriben el audio pendiente y rellenan el resto con silencio. written excluye el relleno. Si se llena toda la capacidad, continúe en el paquete siguiente. A 48 kHz, 48 tramas añaden 1 ms. Antes de detener el dispositivo, deje que consuma el último paquete.
 
 Después del compresor, aplique una ganancia común a ambos canales para limitar los picos de muestra. El límite no cubre picos entre muestras ni cambios posteriores. La ganancia de entrada de 0 a 4 cambia durante 64 tramas desde la siguiente. Divida el bloque en el punto de automatización.
@@ -31,6 +37,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+使用 [peak_create_bypassable](#bypass) 保持延迟不变。块间调用 peak_set_bypass，1 切换至输入增益前的原声，0 返回限幅输出。原声同样延迟，切换持续 64 个输出帧，可中途反向。混入原声时可能超过设定上限，包括过渡期间。旁通时限幅器持续工作，恢复时保留释放历史。
 
 固定长度输出时，先处理最后一段输入，再将剩余区域交给 peak_fill_tail_lr（交错）或 peak_fill_tail（分平面）。先写入延迟的音频，再用静音补齐。written 不含补零帧。如果写满，请在下一包继续取出。48 kHz 下前瞻 48 帧增加 1 ms 延迟。停止设备前等最后一包播放完毕。
 
@@ -128,4 +136,36 @@ Final 480-frame packet = 415 input frames processed + 48 delayed frames recovere
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-tail > tail.csv
 python check_dense.py --peak-tail tail.csv
+```
+
+<a id="bypass"></a>
+### [Latency-matched bypass](peak_insert.h) · [C99 tests](embed/peak.c)
+
+```c
+int32_t peak_create_bypassable(unsigned hz, size_t maximum, double ceiling_db,
+                               size_t release_frames, size_t lookahead, size_t history_bytes,
+                               float trim, peak_insert **out);
+int32_t peak_set_bypass(peak_insert *s, int bypass);
+
+// Off audio, initially limited. 48 frames = 1 ms at 48 kHz.
+peak_insert *stage = NULL;
+int32_t rc = peak_create_bypassable(48000, 512, -1, 2400, 48, 65536, 1.f, &stage);
+// Processing owner, split at the desired output frame.
+if (!rc) rc = peak_set_bypass(stage, 1);
+```
+
+Reserve 8 additional history bytes per lookahead frame for the dry stereo ring (384 bytes for 48 frames). The history budget includes both paths. The original peak_create allocates no dry ring and rejects peak_set_bypass. Invalid targets outside {0,1} return INVALID_ARGUMENT. Repeating a target keeps the current transition. Both paths run during bypass. Return to fully limited output before relying on the sample ceiling. peak_reset clears both histories and snaps to the selected endpoint. For replay from the default state select 0 before reset. Both drain layouts advance the fade only for actual delayed frames, excluding zero padding.
+
+| [Measured final impulse](embed/peak.c) · lookahead 3, trim 0, fully dry | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Input L/R | 2 / −1 | 3 / −2 | 4 / −3 | 5 / −4 |
+| Output L/R | 0 / 0 | 0 / 0 | 0 / 0 | 2 / −1 |
+
+The remaining three delayed pairs emerged in order through planar drain and interleaved tail fill. Offline 44.1/48 kHz tests also cover a reversal after 17 frames, rejected input, release continuity and reset.
+
+[Muted WASAPI trace](peak-bypass.csv) · Windows x64, 48 kHz MMCSS Audio, 30 s, 48-frame lookahead, 0 dBFS ceiling, release 0. The host toggled bypass at frame 0 and every 256 input frames thereafter (5625 changes). It also applied trim automation and 809963 compressor events. Exact stereo PCM against a forward-window reference with delay-aligned dry input. 3000 packets, peak processing 194.6 µs, minimum queue margin 19802.8 µs. No observed overruns, empty queues or late releases. Single run, no DAW guarantee.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-bypass > bypass.csv
+python check_dense.py --peak-tail bypass.csv
 ```
