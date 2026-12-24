@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterQueueResults": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "93ddd282209fc6404c3f926238b694b44592ae8a",
+    "source": "examples/sdk/effects-host/peak_queue.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#results",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed including offline 44.1/48 kHz and one million replies with 100000 intentional rejections. Direct-call audit 67 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 5625 confirmed recalls, 1440000 exact frames, max 359.3 us, no overruns. Catalog 12 passed.",
+    "limits": "Optional C11 example. One controller and one processing owner, 64 slots shared by requests and unread results. No GUI, DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-results.csv"
+  },
   "onsetSignedOffsets": {
     "branch": "develop",
     "verifiedSource": "4f9f1dfa135a1bb822c40650fd936c36ad597f79",
