@@ -1,4 +1,13 @@
 {
+  "onsetPeriodHarmonics": {
+    "branch": "develop",
+    "verifiedSource": "6c0a06730551e696f1fa98ed282f0e4308a1402c",
+    "scope": "examples/sdk/audio-analysis/onset_period_harmonics.py, test_onset_period_harmonics.py, period-harmonics.md. Offline onset-period-harmonics/1.",
+    "verified": "Windows x64 Python 3.12.14, mono 44100 Hz. 68 analysis tests and 12 catalog tests. Replayed 12 of 12 cello additions. Two common orders kept 3 matches and 1 miss. Boundary flags marked 2 misses and no matches.",
+    "limits": "Post hoc label-assisted review on two recordings. No causal attribution, independent validation, DAW, SDK export or default change.",
+    "next": "Freeze the adjacent-note review rule and measure misses and false flags on separate string passages.",
+    "command": "cd examples/sdk/audio-analysis && python onset_period_harmonics.py MUSICNET_DIR fresh-harmonics.json"
+  },
   "embeddedLimiterSettings": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "b059501ad71bb9b13ddf7bed782a4c5ef6fbfac9",

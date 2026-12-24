@@ -1,4 +1,16 @@
 {
+  "隣接音の確認条件を固定し、別の弦楽器区間で見逃しと誤検出を測る。": {
+    "en": "Freeze the adjacent-note review rule and measure misses and false flags on separate string passages.",
+    "ja": "隣接音の確認条件を固定し、別の弦楽器区間で見逃しと誤検出を測る。",
+    "es": "Fijar la regla de notas vecinas y medir omisiones y falsas alarmas en otros fragmentos de cuerda.",
+    "zh": "固定相邻音符复核条件，在其他弦乐片段上测量漏报和误报。"
+  },
+  "The offline onset-period-harmonics/1 example replayed 12 cello retries. A post hoc check using adjacent labels and peaks flagged two of three misses and none of nine matches. No automatic edits.": {
+    "en": "The offline onset-period-harmonics/1 example replayed 12 cello retries. A post hoc check using adjacent labels and peaks flagged two of three misses and none of nine matches. No automatic edits.",
+    "ja": "オフライン例 onset-period-harmonics/1 はチェロの再推定12件を再測定した。隣接音の注釈とピークで事後的に照合し、範囲外3件中2件に印が付き、一致9件には付かなかった。自動編集なし。",
+    "es": "El ejemplo sin conexión onset-period-harmonics/1 repitió 12 casos de violonchelo. La revisión exploratoria de notas y picos vecinos marcó dos de tres errores y ninguno de nueve aciertos. Sin edición automática.",
+    "zh": "离线示例 onset-period-harmonics/1 复测12例大提琴重试。事后核对相邻标注及峰值，标记3个偏差中的2个，9个命中均未标记。无自动编辑。"
+  },
   "将来のプラグイン表示には既存のDSP解析を活用する。`examples/sdk/audio-analysis/display-data.md` で取得可能な値と不足する情報を分類し、ホストへの安全な受け渡しを検討する。GUIと新規APIは実装せず、進行中の解析開発を継続する。": {
     "en": "Future plugin displays can reuse existing DSP analysis. The proposal in `examples/sdk/audio-analysis/display-data.md` separates available readings from missing data and considers safe handoff to a host. It adds no GUI or API and leaves the current analysis work in place.",
     "ja": "将来のプラグイン表示には既存のDSP解析を活用する。`examples/sdk/audio-analysis/display-data.md` で取得可能な値と不足する情報を分類し、ホストへの安全な受け渡しを検討する。GUIと新規APIは実装せず、進行中の解析開発を継続する。",
