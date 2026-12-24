@@ -57,6 +57,32 @@ def _unchanged_edges(x, y, a, b):
     return dict(leadingFrames=first-a, trailingFrames=b-last if first < b else b-a)
 
 
+def _transition_steps(x, y, a, b, rate, edges):
+    """Compare PCM16 first differences at each join and up to 25 ms inward."""
+    first = a + edges["leadingFrames"]
+    stop = b - edges["trailingFrames"]
+    if first >= stop:
+        return None
+    _require(a < first and stop < b, "seam-mismatch")
+    width = min(math.ceil(rate / 40), stop-first)
+
+    def inspect(start, join):
+        # The right-hand frame identifies each step, including the return to dry.
+        def steps(pcm):
+            values = struct.unpack_from(f"<{width+1}h", pcm, 2*(start-1))
+            return [v-u for u, v in zip(values, values[1:])]
+
+        dry, wet = steps(x), steps(y)
+        gains = [abs(v)-abs(u) for u, v in zip(dry, wet)]
+        peak = max(0, max(gains))
+        return dict(joinFrame=join, stepStartFrame=start, stepCount=width,
+                    joinDelta=wet[join-start]-dry[join-start],
+                    sourcePeak=max(map(abs, dry)), renderedPeak=max(map(abs, wet)),
+                    maxIncrease=peak, maxIncreaseFrame=start+gains.index(peak) if peak else None)
+
+    return dict(leading=inspect(first, first), trailing=inspect(stop-width+1, stop))
+
+
 def audit(source, handoff, trusted, node="node", native=None):
     packet = _document(handoff)
     _require(_sha(packet) == trusted, "untrusted-handoff")
@@ -89,6 +115,7 @@ def audit(source, handoff, trusted, node="node", native=None):
             if kind == "voiced":
                 span = inspect_span(x, y, rate, a, b, points)
                 span["unchangedEdges"] = _unchanged_edges(x, y, a, b)
+                span["transitionSteps"] = _transition_steps(x, y, a, b, rate, span["unchangedEdges"])
             else:
                 span = dict(startFrame=a, endFrameExclusive=b, status=kind, windows=[],
                             dryFrames=b-a)
@@ -114,6 +141,7 @@ def _pair(left, right):
         _require(x["offsetCents"] == -y["offsetCents"] != 0, "expected-opposite-shifts")
         up, down = (x, y) if x["offsetCents"] > 0 else (y, x)
         row["unchangedEdges"] = dict(up=up["unchangedEdges"], down=down["unchangedEdges"])
+        row["transitionSteps"] = dict(up=up["transitionSteps"], down=down["transitionSteps"])
         windows = []
         for u, d in zip(up["windows"], down["windows"], strict=True):
             _require(u["original"] == d["original"], "different-source-window")

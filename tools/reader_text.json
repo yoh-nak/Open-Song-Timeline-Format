@@ -1,4 +1,16 @@
 {
+  "434、498、875 Hzのオクターブ判定で短い間隔のスペクトルを比較し、高音の対照例でも一致の喪失を測る。": {
+    "en": "Compare local spectral evidence over shorter hops for the 434, 498 and 875 Hz octave conflicts and retain all high controls.",
+    "ja": "434、498、875 Hzのオクターブ判定で短い間隔のスペクトルを比較し、高音の対照例でも一致の喪失を測る。",
+    "es": "Comparar espectros con pasos más cortos en los conflictos de 434, 498 y 875 Hz y medir pérdidas en controles agudos.",
+    "zh": "对434、498和875 Hz的八度冲突以更短步长比较频谱，同时统计高音对照中的命中损失。"
+  },
+  "The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643 centers. Choosing the lower pitch when neighbors were inconclusive recovered two label matches but lost 29 high matches. No automatic change.": {
+    "en": "The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643 centers. Choosing the lower pitch when neighbors were inconclusive recovered two label matches but lost 29 high matches. No automatic change.",
+    "ja": "オフライン例 onset-ceiling-context/1 は643区間中104件でオクターブ違いを確認。前後の窓で決められない場合に低い候補を残すと一致2件を回復したが、高音の一致29件を失った。自動適用なし。",
+    "es": "El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de octava en 643 ventanas. Conservar la opción baja en caso de duda recuperó dos aciertos y perdió 29 agudos. Sin cambios automáticos.",
+    "zh": "离线示例 onset-ceiling-context/1 在643个窗口中发现104例八度冲突。前后窗口无法决定时保留低音可恢复2个命中，但丢失29个高音命中。无自动应用。"
+  },
   "700 Hzを超える候補と従来の推定がオクターブ違いの場合に前後の窓を照合し、高音で失う一致も測る。": {
     "en": "Compare neighboring windows for octave conflicts above 700 Hz and count lost high-note matches.",
     "ja": "700 Hzを超える候補と従来の推定がオクターブ違いの場合に前後の窓を照合し、高音で失う一致も測る。",
