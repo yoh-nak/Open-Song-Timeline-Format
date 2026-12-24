@@ -25,11 +25,11 @@
 <a id="piano-staff"></a>
 ## 钢琴谱跨谱表移动、符杠和休止符编辑
 
-查看小节范围，跨谱表移动音符、编辑符杠并预览休止符拆分或合并。保留其他声部和手动分组。
+移动音符和编辑符杠。选中一个休止符即可查询可合并的范围与排除原因，并预览拆分或合并。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python 示例。已验证相邻休止符、弱起、缩短的末小节、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [拆分休止符](../../examples/sdk/notation-melody/staff.md#split-rest) · [合并休止符](../../examples/sdk/notation-melody/staff.md#join-rests) |
+| Python 示例。已验证16种休止符选择、弱起、缩短的末小节、跨谱表符杠和 OSTFP 往返。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.zh) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 例](../../examples/sdk/notation-melody/check_beam_pickups.py) · [拆分休止符](../../examples/sdk/notation-melody/staff.md#split-rest) · [合并休止符](../../examples/sdk/notation-melody/staff.md#join-rests) · [合并候选](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) |
 
 <a id="delete"></a>
 ## 删除乐句

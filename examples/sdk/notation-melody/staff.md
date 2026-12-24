@@ -364,3 +364,51 @@ The preview returns ordered `eventIds`, one event in `added`, `startTick`, `endT
 | UNSUPPORTED_REST_JOIN | Cannot represent the interval as a single supported rest / 1つの休符で表記できない区間 |
 
 The split diagnostics for stale input, missing events, notes, tuplets and unexpected collateral changes also apply.
+
+<a id="inspect-rest-joins"></a>
+## Find rest joins · 休符の結合候補
+
+`inspect_rest_joins(source: bytes, event_id: str) -> dict`
+
+`python move_staff.py inspect-rest-joins --event-id ID` reads an exact SDK piano score from stdin and returns JSON. Choose one written rest. The report lists all consecutive selections containing it within the same voice and measure, shortest first and then in score order. Each candidate is checked with the actual join operation. No score is written. Use this on selection changes outside the audio callback. The number of ranges can grow quadratically with the number of rests.
+
+休符を1つ選ぶと、同じ声部・小節でその休符を含む連続範囲を、個数の少ない順、同数なら譜面順に調べます。候補ごとに結合結果を検証し、元のスコアは変更しません。音声処理スレッドを避け、選択が変わった時に呼び出してください。スコアが変わったら一覧を取得し直します。
+
+Seleccione un silencio. Se comprueban todos los grupos contiguos que lo incluyen en la misma voz y compás. Los grupos más cortos aparecen primero. Se devuelven las opciones y los motivos de exclusión sin guardar cambios. Repita la consulta al cambiar la partitura.
+
+选择一个休止符，按从短到长的顺序检查同一声部、同一小节内包含它的所有连续组合。返回可合并的范围和排除原因，不修改原谱。乐谱变化后请重新查询。
+
+~~~text
+6/8 · Source Tick   480    720    960    1200          1920
+                     |  A   |  B   |  C   | D (selected) |
+                                 C + D    excluded
+                             B + C + D    excluded
+                         A + B + C + D    full-measure rest
+~~~
+
+~~~python
+from hashlib import sha256
+from ostf_sdk.core import stage_piano_score, stage_notation_rests
+from move_staff import inspect_beams, inspect_rest_joins, join_rests
+
+base = stage_piano_score(2, [], [], [], meters=[(0, 6, 8)], pickup_ticks=480).copy_bytes()
+groups = [("lower", 1, t, 240) for t in (0, 240, 480)] + [("lower", 1, 720, 720)]
+source = stage_notation_rests(base, groups).copy_bytes()
+key = next(e["eventId"] for e in inspect_beams(source)["events"]
+           if e["sourceTick"] == 1200 and e["voiceId"] == "lower-voice")
+report = inspect_rest_joins(source, key)
+assert len(report["excluded"]) == 2
+choice, = report["candidates"]
+assert choice["added"][0]["fullMeasureRest"]
+candidate = join_rests(source, report["sourceSha256"], choice["eventIds"])
+assert sha256(candidate).hexdigest() == choice["candidateSha256"]
+~~~
+
+| Field | Meaning / 意味 |
+|---|---|
+| candidates | Join previews with ordered event IDs, Source Tick range, resulting rest and hashes / 結合可能な範囲、結合後の休符とハッシュ |
+| excluded | Attempted selections and their join diagnostics / 結合できない範囲と理由 |
+| before, after | What stops the rest run on each side, NOTE, VOICE_EDGE, MEASURE_EDGE or TUPLET_REST / 連続する休符の前後の境界 |
+| reason | null when any join is possible. NO_ADJACENT_REST means isolated. NO_SUPPORTED_JOIN means all ranges failed. A TUPLET_REST anchor has no boundary fields. / 候補ありなら null。孤立・全候補が対象外・連符内を区別 |
+
+An unknown ID or a sounding note produces UNKNOWN_EVENT or NOT_REST. To adopt a choice, pass the current bytes, the original report hash and the selected event IDs to `join_rests`. A stale revision fails with STALE_SOURCE.

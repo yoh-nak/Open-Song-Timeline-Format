@@ -70,3 +70,35 @@ run(candidate,[...join,"--event-id",lowerId],"DIFFERENT_VOICE");
 const restored = await openProject(archive,limits);
 assert.deepEqual(run(restored.score.original.copyBytes(),join),source);
 console.log("PASS rest join: reversed selection, exact restoration after OSTFP, stale and cross-voice rejection");
+// The second beat cannot join with a partial first beat, but all four
+// rests together can be written as one full-measure rest.
+const compound = stagePianoScore(2,[],[],[],undefined,false,[],[[0,6,8]],480).copyBytes();
+const kept = [["melody",0,0,240],["melody",0,240,240]];
+const pieces = [...kept, ...[0,240,480].map(offset=>["lower",1,offset,240]),["lower",1,720,720]];
+const divided = Buffer.from(stageNotationRests(compound,pieces).copyBytes());
+const whole = Buffer.from(stageNotationRests(compound,kept).copyBytes());
+const restIds = JSON.parse(divided).notation.events
+  .filter(e=>e.measureId==="bar:1" && e.voiceId==="lower-voice").map(e=>e.id);
+const scan = id => ["inspect-rest-joins","--event-id",id];
+const choices = JSON.parse(run(divided,scan(restIds.at(-1))));
+assert.equal(choices.sourceSha256,hash(divided));
+assert.equal(choices.before,"MEASURE_EDGE");
+assert.deepEqual(choices.excluded, [restIds.slice(2),restIds.slice(1)].map(eventIds=>
+  ({eventIds, reason:"UNSUPPORTED_REST_JOIN"})));
+assert.equal(choices.candidates.length,1);
+const [choice] = choices.candidates;
+assert.deepEqual(choice.eventIds,restIds);
+assert.equal(choice.startTick,480);
+assert.equal(choice.endTickExclusive,1920);
+assert.equal(choice.candidateSha256,hash(whole));
+assert.equal(choice.added[0].fullMeasureRest,true);
+const accept = ["join-rests",...choice.eventIds.flatMap(id=>["--event-id",id]),"--sha256",choices.sourceSha256];
+assert.deepEqual(run(divided,accept),whole);
+run(whole,accept,"STALE_SOURCE");
+const isolated = JSON.parse(run(source,scan(rest.eventId)));
+assert.equal(isolated.reason,"NO_ADJACENT_REST");
+assert.equal(isolated.before,"NOTE");
+assert.equal(isolated.after,"NOTE");
+run(source,scan("event:p0:0"),"NOT_REST");
+run(divided,scan("missing"),"UNKNOWN_EVENT");
+console.log("PASS rest join inspection: isolated gap, skipped pairs, full-measure candidate and stale rejection");

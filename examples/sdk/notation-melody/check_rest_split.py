@@ -4,7 +4,7 @@ import json
 
 from ostf_sdk.core import (CoreNotePlacement, stage_notation_beams, stage_notation_ending,
                            stage_notation_rests, stage_piano_score)
-from move_staff import (StaffEditError, inspect_beams, join_rests, preview_rest_join,
+from move_staff import (StaffEditError, inspect_beams, inspect_rest_joins, join_rests, preview_rest_join,
                         preview_rest_split, split_rest)
 
 
@@ -115,6 +115,40 @@ def check_join():
     tuplet_ids = [e["id"] for e in json.loads(triplet)["notation"]["events"]
                   if "timeModification" in e["value"]]
     reject_join("TUPLET_REST", triplet, tuplet_ids[:2])
+    assert inspect_rest_joins(triplet, tuplet_ids[0])["reason"] == "TUPLET_REST"
+    assert inspect_rest_joins(cut, short_ids[0])["candidates"][0]["candidateSha256"] == digest(short)
+
+    # Independently enumerate all contiguous selections for each possible anchor.
+    checked = 0
+    for anchor in ids:
+        scan = inspect_rest_joins(three, anchor)
+        assert scan["reason"] is None and scan["sourceSha256"] == digest(three)
+        assert scan["before"] == "MEASURE_EDGE" and scan["after"] == "VOICE_EDGE"
+        got = scan["candidates"] + scan["excluded"]
+        windows = [ids[i:j] for i in range(len(ids)) for j in range(i+2, len(ids)+1)
+                   if anchor in ids[i:j]]
+        assert sorted(row["eventIds"] for row in got) == sorted(windows)
+        for choice in scan["candidates"]:
+            selection = choice["eventIds"]
+            assert choice == preview_rest_join(three, digest(three), selection)
+            assert choice["candidateSha256"] == digest(join_rests(three, digest(three), selection))
+        for excluded in scan["excluded"]:
+            reject_join(excluded["reason"], three, excluded["eventIds"])
+        checked += len(got)
+    assert checked == 16
+    assert [r["eventIds"] for r in scan["candidates"]] == [ids]
+    assert scan["candidates"][0]["candidateSha256"] == digest(original)
+
+    # Two adjacent rests across the internal 6/8 beat cannot replace the
+    # entire bar because a note precedes them.
+    partial = stage_piano_score(1, [CoreNotePlacement("lead", 0, 480, 60)], [], [],
+                                meters=[(0, 6, 8)]).copy_bytes()
+    partial = stage_notation_rests(partial, [("melody", 0, 480, 240), ("melody", 0, 720, 720)]).copy_bytes()
+    anchor = next(row["eventId"] for row in inspect_beams(partial)["events"] if row["sourceTick"] == 480)
+    blocked = inspect_rest_joins(partial, anchor)
+    assert not blocked["candidates"] and blocked["reason"] == "NO_SUPPORTED_JOIN"
+    assert blocked["excluded"][0]["reason"] == "UNSUPPORTED_REST_JOIN"
+    print("PASS 16 selection windows, short ending, tuplet and no supported join")
     print("PASS full-bar, short ending and three-rest joins, 11 rejection cases")
 
 

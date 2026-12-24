@@ -28674,7 +28674,8 @@
     "pickupCheck": "examples/sdk/notation-melody/check_beam_pickups.py passed 338 cases each on 1.1.27 and development (112 pickup, 224 short final, 2 controls).",
     "restSplit": "examples/sdk/notation-melody/check_rest_split.py and tools/check_rest_split.mjs passed on SDK 1.1.27 and development. Source Tick rest preview and split, preserved other groups and beam breaks, gap rejection, short ending, 10 negative cases and exact OSTFP reopen.",
     "restJoin": "examples/sdk/notation-melody/check_rest_split.py and tools/check_rest_split.mjs passed with 1.1.27 and develop. Reversed selection, full and short bars, three eighths, 11 Python refusal cases and exact restoration after OSTFP. Reference example only.",
-    "next": "Expose eligible rest joins and exclusions in the read-only selection report."
+    "restJoinInspection": "inspect_rest_joins and inspect-rest-joins in examples/sdk/notation-melody/move_staff.py. SDK 1.1.27 and develop verified 16 anchored ranges against previews and edits, excluded pairs, isolated rests, full-bar candidate and stale rejection via check_rest_split.py and tools/check_rest_split.mjs. Selection-time Python example only, no rendering or DAW.",
+    "next": "Enumerate supported split positions for one reviewed written rest."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",

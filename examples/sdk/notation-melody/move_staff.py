@@ -79,6 +79,10 @@ def _ticks(q):
 
 def _rest_edit(source, expected_sha256, event_ids, *, split=False, source_tick=None):
     doc, _, _, _ = _review_piano(source, expected_sha256)
+    return _stage_rests(doc, source, expected_sha256, event_ids, split=split, source_tick=source_tick)
+
+
+def _stage_rests(doc, source, expected_sha256, event_ids, *, split=False, source_tick=None):
     notation = doc["notation"]
     events = notation["events"]
     if (not isinstance(event_ids, list) or not (1 if split else 2) <= len(event_ids) <= len(events)
@@ -158,6 +162,63 @@ def _rest_edit(source, expected_sha256, event_ids, *, split=False, source_tick=N
                                candidateSha256=hashlib.sha256(candidate).hexdigest(),
                                startTick=start, endTickExclusive=end, added=added)
     raise StaffEditError("UNSUPPORTED_REST_SPLIT" if split else "UNSUPPORTED_REST_JOIN")
+
+
+def inspect_rest_joins(source: bytes, event_id: str) -> dict:
+    """List every contiguous join containing this written rest, without adopting one."""
+    if not isinstance(source, bytes) or len(source) > LIMIT:
+        raise StaffEditError("INVALID_SOURCE")
+    revision = hashlib.sha256(source).hexdigest()
+    doc, _, _, _ = _review_piano(source, revision)
+    notation = doc["notation"]
+    events = notation["events"]
+    index = next((i for i, e in enumerate(events) if e["id"] == event_id), None)
+    if index is None:
+        raise StaffEditError("UNKNOWN_EVENT")
+    anchor = events[index]
+    if anchor["kind"] != "rest":
+        raise StaffEditError("NOT_REST")
+    report = {"sourceSha256": revision, "eventId": event_id, "ppq": doc["ppq"],
+              "measureId": anchor["measureId"], "voiceId": anchor["voiceId"],
+              "candidates": [], "excluded": [], "reason": None}
+    if "timeModification" in anchor["value"]:
+        report["reason"] = "TUPLET_REST"
+        return report
+
+    def limit(step):
+        i = index
+        while 0 <= i + step < len(events):
+            neighbor = events[i + step]
+            if neighbor["voiceId"] != anchor["voiceId"]:
+                return i, "VOICE_EDGE"
+            if neighbor["measureId"] != anchor["measureId"]:
+                return i, "MEASURE_EDGE"
+            if neighbor["kind"] != "rest":
+                return i, "NOTE"
+            if "timeModification" in neighbor["value"]:
+                return i, "TUPLET_REST"
+            i += step
+        return i, "VOICE_EDGE"
+
+    first, report["before"] = limit(-1)
+    last, report["after"] = limit(1)
+    if first == last:
+        report["reason"] = "NO_ADJACENT_REST"
+        return report
+
+    # Keep looking past invalid pairs: a longer selection may form a full bar.
+    for size in range(2, last - first + 2):
+        for start in range(max(first, index - size + 1), min(index, last - size + 1) + 1):
+            ids = [e["id"] for e in events[start:start + size]]
+            try:
+                _, preview = _stage_rests(doc, source, revision, ids)
+            except StaffEditError as exc:
+                report["excluded"].append({"eventIds": ids, "reason": str(exc)})
+            else:
+                report["candidates"].append(preview)
+    if not report["candidates"]:
+        report["reason"] = "NO_SUPPORTED_JOIN"
+    return report
 
 
 def _split_rest(source, expected_sha256, event_id, source_tick):
@@ -327,16 +388,16 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join", "inspect", "split-rest", "join-rests"])
+    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join", "inspect", "split-rest", "join-rests", "inspect-rest-joins"])
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--event-id", action="append", default=[],
                         help="Written note, grace or rest event ID. Repeat for a selection.")
-    parser.add_argument("--sha256", help="Reviewed revision, required except for inspect.")
+    parser.add_argument("--sha256", help="Reviewed revision, required for edits and previews.")
     parser.add_argument("--preview", action="store_true",
                         help="Report beam or rest changes as JSON without writing a score.")
     parser.add_argument("--at-tick", type=int, help="Absolute Source Tick for split-rest.")
     args = parser.parse_args()
-    if args.target != "inspect" and not args.sha256:
+    if args.target not in ("inspect", "inspect-rest-joins") and not args.sha256:
         parser.error("--sha256 is required for edits and previews")
     try:
         source = sys.stdin.buffer.read(LIMIT + 1)
@@ -358,6 +419,11 @@ def main():
             return 0
         if args.at_tick is not None:
             raise StaffEditError("INVALID_SELECTION")
+        if args.target == "inspect-rest-joins":
+            if args.ids or len(args.event_id) != 1 or args.preview or args.sha256 is not None:
+                raise StaffEditError("INVALID_SELECTION")
+            print(json.dumps(inspect_rest_joins(source, args.event_id[0])))
+            return 0
         if args.target == "inspect":
             if args.ids or args.event_id or args.preview or args.sha256 is not None:
                 raise StaffEditError("INVALID_SELECTION")

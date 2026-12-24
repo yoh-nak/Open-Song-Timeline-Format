@@ -25,11 +25,11 @@ Revisa la disposición y prepara cambios de tempo inicial o repeticiones tras la
 <a id="piano-staff"></a>
 ## Pentagramas, barras y silencios de piano
 
-Mueva notas, consulte compases, edite barras y revise la división o unión de silencios sin modificar otras voces.
+Edite pentagramas y barras. Seleccione un silencio para consultar uniones válidas y exclusiones o revisar una división.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Python. Silencios contiguos, anacrusa, cierre corto, barras y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Dividir un silencio](../../examples/sdk/notation-melody/staff.md#split-rest) · [Unir silencios](../../examples/sdk/notation-melody/staff.md#join-rests) |
+| Python. 16 selecciones de silencios, anacrusa, cierre corto, barras y OSTFP. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop | [Python](../../examples/sdk/notation-melody/staff.md#staff.es) · [TypeScript](../../tools/check_piano_staff.mjs) · [338 casos](../../examples/sdk/notation-melody/check_beam_pickups.py) · [Dividir un silencio](../../examples/sdk/notation-melody/staff.md#split-rest) · [Unir silencios](../../examples/sdk/notation-melody/staff.md#join-rests) · [Opciones de unión](../../examples/sdk/notation-melody/staff.md#inspect-rest-joins) |
 
 <a id="delete"></a>
 ## Borrar una frase
