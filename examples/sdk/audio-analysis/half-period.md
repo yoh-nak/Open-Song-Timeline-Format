@@ -1,6 +1,6 @@
 # Half-period evidence / 半周期の検証 / Medio período / 半周期验证
 
-[Audio analysis](README.md) · [Focus](signed-offsets.md) · [Comparison](period-context.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Pitch ceiling / 音高探索の上限 / Límite de frecuencia / 音高上限](pitch-ceiling.md) · [Focus](signed-offsets.md) · [Comparison](period-context.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 Octave-low centers · focus

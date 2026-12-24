@@ -35,8 +35,12 @@ def period(samples):
     return next((p for p in period_minima(samples) if p["difference"] < 0.1), None)
 
 
-def period_minima(samples):
+def period_minima(samples, *, upper_hz=None):
     """Yield interpolated local minima in increasing lag order."""
+    if upper_hz is None:
+        upper_hz = MAX_HZ
+    if not MIN_HZ <= upper_hz <= 1400:
+        raise ValueError("Expected a search ceiling from 80 to 1400 Hz")
     if len(samples) != LONG or not all(map(math.isfinite,samples)):
         raise ValueError("Expected one finite 2048-frame window")
     if max(samples)-min(samples) < 1e-8:
@@ -46,7 +50,7 @@ def period_minima(samples):
     a = samples[:n]
     energy = sum(x*x for x in a)
     values = []
-    for lag in range(math.floor(RATE/MAX_HZ)-1,LONG-n+1):
+    for lag in range(math.floor(RATE/upper_hz)-1,LONG-n+1):
         b = samples[lag:lag+n]
         total = energy+sum(x*x for x in b)
         d = sum((x-y)*(x-y) for x,y in zip(a,b))/total if total else 1.0
@@ -57,7 +61,7 @@ def period_minima(samples):
         if left > mid <= right:
             delay = lag-1+0.5*(left-right)/(left+right-2*mid)
             hz = RATE/delay
-            if MIN_HZ <= hz <= MAX_HZ:
+            if MIN_HZ <= hz <= upper_hz:
                 yield dict(hz=hz,lagFrames=delay,difference=mid)
     return None
 

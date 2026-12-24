@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Two flute candidates just exceeded 700 Hz. Combined checks flagged 5 low octaves and 3 other cases. Offline. [Half period](../../examples/sdk/audio-analysis/half-period.md)"
+      "519 centers. At 1400 Hz, 66 gained and 1 lost versus 700 Hz. Default unchanged. [Pitch ceiling](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "フルート2件は700 Hz上限を超過。半周期と倍音で低いオクターブ5件とその他3件を抽出。自動編集なし。 [半周期](../../examples/sdk/audio-analysis/half-period.md)"
+      "519区間。上限700 Hzから1400 Hzへの試験で一致が66件増え、1件を失った。既定値は維持。 [音高探索の上限](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Dos casos de flauta superaron 700 Hz. La prueba señaló cinco octavas bajas y otros tres casos. Sin edición. [Medio período](../../examples/sdk/audio-analysis/half-period.md)"
+      "519 ventanas. A 1400 Hz se ganaron 66 aciertos y se perdió uno frente a 700 Hz. Sin cambio inicial. [Límite de frecuencia](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "长笛2例超过700 Hz上限。半周期及谐波检查标记5个低八度及其他3例。无自动编辑。 [半周期](../../examples/sdk/audio-analysis/half-period.md)"
+      "519个窗口。上限从700升至1400 Hz时新增66个命中，丢失1个。默认值不变。 [音高上限](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
     ]
   },
   "noise-reduction": {
