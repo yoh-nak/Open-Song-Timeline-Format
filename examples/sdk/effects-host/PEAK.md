@@ -5,6 +5,8 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
+ブロック内で上限を複数回変更するには、[イベント配列](#events)に出力位置を昇順で指定します。位置は先頭を0とし、同じ位置の重複は不可です。期間0なら即時設定、正なら有効な上限から補間します。配列に誤りがあれば音声と状態を保ったままブロック全体を拒否します。
+
 上限を滑らかに変えるには、最初に上限を有効にし、[peak_ramp_output_limit](#ramp)で目標値と出力フレーム数を指定します。先読みの末尾でも補間は続き、途中の再指定は直前の値から始まります。リセット時は目標に移ります。下げる途中は目標を超え得るため、即時制限には peak_set_output_limit を使います。
 
 バイパス中の原音も制限するには[最終出力制限](#guard)を有効にします。既定は無効です。処理スレッドで呼び出しの合間に線形振幅を0〜1で指定すると、次の出力から末尾まで左右同率で制限します。0は消音。リセット後も保持し、解除で元の動作に戻ります。急な変更で歪みやクリックが生じ得ます。
@@ -19,6 +21,8 @@
 
 <a id="en"></a>
 ## Stereo output protection
+
+For multiple cap changes in one block, pass an [event array](#events) with strictly increasing zero-based output offsets. Zero duration sets the cap immediately. A ramp requires an active cap. Invalid lists leave audio and state intact.
 
 For a gradual change, enable the cap first and pass the target and output frame count to [peak_ramp_output_limit](#ramp). Drain continues the ramp. Retarget from the last value. Reset jumps to the target. During a downward ramp peaks can exceed the target. Use peak_set_output_limit for an immediate bound.
 
@@ -35,6 +39,8 @@ Prepare one instance per stream before playback and serialize calls. Zero lookah
 <a id="es"></a>
 ## Control de picos estéreo
 
+Para varios cambios por bloque, pase una [lista de eventos](#events) con posiciones de salida desde cero en orden estrictamente creciente. La duración cero fija el límite de inmediato. Una rampa requiere un límite activo. Una lista inválida conserva el audio y el estado.
+
 Active el límite y pase el objetivo y la duración en cuadros de salida a [peak_ramp_output_limit](#ramp). La transición continúa en la cola. Un nuevo cambio parte del último valor y el reinicio aplica el objetivo. Al bajar, los picos pueden superar el objetivo. Para limitar de inmediato use peak_set_output_limit.
 
 Active el [límite de salida](#guard) para incluir la señal directa. Está desactivado inicialmente. Entre llamadas del hilo de audio, indique una amplitud lineal de 0 a 1. Ambos canales se atenúan por igual desde la siguiente muestra hasta la cola. Cero silencia. El reinicio conserva el límite y puede desactivarlo con clear. Los cambios bruscos pueden causar clics o distorsión.
@@ -49,6 +55,8 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
+
+在一个块内多次更改上限时，传入[事件数组](#events)。输出偏移从零开始，严格递增。时长为零表示立即设置，插值需要已有上限。列表无效时，音频与状态均保持不变。
 
 先启用上限，再用 [peak_ramp_output_limit](#ramp) 指定目标和输出帧数。尾音继续插值，中途修改从上一帧的值开始。重置直接采用目标值。降低期间峰值可能高于目标，需要立即限制时请用 peak_set_output_limit。
 
@@ -246,4 +254,52 @@ in this run. No DAW guarantee.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-ramp > ramp.csv
 python check_dense.py --peak-tail ramp.csv
+```
+
+<a id="events"></a>
+### Block automation · [Header](peak_insert.h) · [Independent C99 test](embed/peak.c)
+
+```c
+int32_t peak_process_events(peak_insert *s, float *left, float *right, size_t n,
+                            const peak_limit_event *events, size_t count);
+int32_t peak_process_events_lr(peak_insert *s, float *lr, size_t n, size_t samples,
+                               const peak_limit_event *events, size_t count);
+
+/* 16 stereo frames. The last ramp continues through three delayed frames. */
+int32_t render16(peak_insert *s, float *lr) {
+    const peak_limit_event caps[]={{0,.75f,0},{3,.125f,7},{5,.5f,4},{15,0,4}};
+    return peak_process_events_lr(s,lr,16,32,caps,4);
+}
+```
+
+Pass an immutable array separate from audio on the processing thread.
+The array is borrowed only for this call. Each entry holds an output frame
+offset in [0,n), a finite linear target in [0,1] and a duration in frames.
+The first ramp step applies at its offset. A later event can interrupt it.
+A zero-duration event can enable the cap before a ramp in the same block.
+Coalesce duplicate offsets before submission. Use NULL and count 0 for
+the original behavior. To disable the cap, call peak_clear_output_limit
+between blocks. Drain continues pending ramps without accepting new lists.
+
+Success returns PORTABLE_DSP_C_OK. Invalid lists return
+PORTABLE_DSP_C_INVALID_ARGUMENT before any audio processing. The original
+layout, size and numeric checks still apply. One limiter call processes
+the block. Only the final cap is split, without sorting or allocation.
+
+| Output offset | 0 | 3 | 5 | 15 | 16–18 |
+|---|---|---|---|---|---|
+| Action | Set 0.75 | Ramp toward 0.125 | Retarget 0.5 | Fade to 0 | Drain |
+
+At 44.1/48 kHz the planar test matched manual interleaved splits through
+drain. The host also checks variable blocks and seek replay.
+[Muted WASAPI](peak-events.csv) on Windows x64 at 48 kHz with 48 frames
+of lookahead and 11250 cap events including 11249 ramps. All 1440000
+stereo frames matched the independent reference through drain and padding.
+In 30 s across 3000 packets, maximum DSP time was 207.4 µs and minimum
+queue margin was 19788.6 µs. No overruns, empty queues or late releases
+observed in this run. DAW use remains unverified.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-events > events.csv
+python check_dense.py --peak-tail events.csv
 ```

@@ -189,13 +189,29 @@ static void guard(peak_insert *s, float *left, float *right, size_t n, size_t st
     }
 }
 
-static int32_t process(peak_insert *s, float *left, float *right, size_t n, size_t stride) {
-    if (!s || n>s->maximum || (n && (!left || !right)))
+static int overlaps(const void *a, size_t na, const void *b, size_t nb) {
+    const uintptr_t x=(uintptr_t)a, y=(uintptr_t)b;
+    return x<y ? y-x<na : x-y<nb;
+}
+
+static int32_t process(peak_insert *s, float *left, float *right, size_t n, size_t stride,
+                       const peak_limit_event *events, size_t count) {
+    if (!s || n>s->maximum || (n && (!left || !right)) || count>n || (count && !events))
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     if (!n) return PORTABLE_DSP_C_OK;
-    if (stride==1) {
-        uintptr_t a=(uintptr_t)left, b=(uintptr_t)right;
-        if ((a<b ? b-a : a-b)<n*sizeof(float)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    const size_t bytes=n*sizeof(float);
+    if (stride==1 && overlaps(left,bytes,right,bytes)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    if (count) {
+        const size_t list_bytes=count*sizeof *events;
+        if (overlaps(events,list_bytes,left,stride*bytes) ||
+            (stride==1 && overlaps(events,list_bytes,right,bytes)))
+            return PORTABLE_DSP_C_INVALID_ARGUMENT;
+        for (size_t i=0;i<count;++i) {
+            const peak_limit_event e=events[i];
+            if (e.offset>=n || (i && e.offset<=events[i-1].offset) ||
+                !(e.target>=0 && e.target<=1) || (!i && e.frames && !s->guarded))
+                return PORTABLE_DSP_C_INVALID_ARGUMENT;
+        }
     }
     // Advance a private cursor and stage both channels before touching the stream.
     unsigned step=s->step;
@@ -217,17 +233,36 @@ static int32_t process(peak_insert *s, float *left, float *right, size_t n, size
         left[i*stride]=s->scratch[2*i];
         right[i*stride]=s->scratch[2*i+1];
     }
-    guard(s,left,right,n,stride);
+    // The SDK sees one intact block. Only the final output cap needs slices.
+    size_t at=0;
+    for (size_t i=0;i<count;++i) {
+        const peak_limit_event e=events[i];
+        guard(s,left+at*stride,right+at*stride,e.offset-at,stride);
+        if (e.frames) peak_ramp_output_limit(s,e.target,e.frames);
+        else peak_set_output_limit(s,e.target);
+        at=e.offset;
+    }
+    guard(s,left+at*stride,right+at*stride,n-at,stride);
     return PORTABLE_DSP_C_OK;
 }
 
 int32_t peak_process(peak_insert *s, float *left, float *right, size_t n) {
-    return process(s,left,right,n,1);
+    return peak_process_events(s,left,right,n,NULL,0);
+}
+
+int32_t peak_process_events(peak_insert *s, float *left, float *right, size_t n,
+                            const peak_limit_event *events, size_t count) {
+    return process(s,left,right,n,1,events,count);
 }
 
 int32_t peak_process_lr(peak_insert *s, float *lr, size_t n, size_t samples) {
+    return peak_process_events_lr(s,lr,n,samples,NULL,0);
+}
+
+int32_t peak_process_events_lr(peak_insert *s, float *lr, size_t n, size_t samples,
+                               const peak_limit_event *events, size_t count) {
     if (!s || n>s->maximum || samples!=2*n) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    return process(s,lr,n && lr ? lr+1 : NULL,n,2);
+    return process(s,lr,n && lr ? lr+1 : NULL,n,2,events,count);
 }
 
 int32_t peak_drain(peak_insert *s, float *left, float *right, size_t capacity, size_t *written) {

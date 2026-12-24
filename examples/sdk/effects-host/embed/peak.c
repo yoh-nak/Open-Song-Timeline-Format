@@ -137,7 +137,51 @@ static int ramp_test(unsigned hz) {
     return 0;
 }
 
+static int events_test(unsigned hz) {
+    peak_insert *a=NULL,*b=NULL;
+    CHECK(!peak_create_bypassable(hz,16,0,7,3,4096,1,&a));
+    CHECK(!peak_create_bypassable(hz,16,0,7,3,4096,1,&b));
+    CHECK(!peak_set_bypass(a,1) && !peak_set_bypass(b,1));
+    CHECK(!peak_set_trim(a,2) && !peak_set_trim(b,2));
+    peak_limit_event list[]={{0,.75f,0},{3,.125f,7},{5,.5f,4},{15,0,4}};
+    float l[16],r[16],lr[32],ref[32];
+    for (size_t i=0;i<16;++i) {
+        l[i]=ref[2*i]=1+i/16.f;
+        r[i]=ref[2*i+1]=-.25f;
+    }
+    memcpy(lr,ref,sizeof lr);
+    const peak_limit_event bad[]={{0,0,0},{16,0,0},{5,NAN,0},{5,2,0},{5,-1,1},{2,0,0}};
+    CHECK(peak_process_events_lr(a,lr,16,32,list+1,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_process_events_lr(a,lr,16,32,NULL,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_process_events_lr(a,lr,16,32,list,17)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_process_events(a,l,r,0,list,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(!peak_process_events(a,NULL,NULL,0,NULL,0));
+    for (size_t i=0;i<sizeof bad/sizeof *bad;++i) {
+        peak_limit_event invalid[]={list[0],list[1],bad[i]};
+        CHECK(peak_process_events_lr(a,lr,16,32,invalid,3)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(!memcmp(lr,ref,sizeof lr));
+        CHECK(peak_ramp_output_limit(a,0,2)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    }
+    CHECK(!peak_process_events(a,l,r,16,list,4));
+    CHECK(!peak_set_output_limit(b,.75f));
+    CHECK(!peak_process_lr(b,ref,3,6));
+    CHECK(!peak_ramp_output_limit(b,.125f,7));
+    CHECK(!peak_process_lr(b,ref+6,2,4));
+    CHECK(!peak_ramp_output_limit(b,.5f,4));
+    CHECK(!peak_process_lr(b,ref+10,10,20));
+    CHECK(!peak_ramp_output_limit(b,0,4));
+    CHECK(!peak_process_lr(b,ref+30,1,2));
+    for (size_t i=0;i<16;++i) CHECK(l[i]==ref[2*i] && r[i]==ref[2*i+1]);
+    size_t na=0,nb=0;
+    CHECK(!peak_drain_lr(a,lr,16,32,&na) && !peak_drain_lr(b,ref,16,32,&nb));
+    CHECK(na==3 && nb==3 && !memcmp(lr,ref,6*sizeof(float)) && lr[4]==0);
+    peak_destroy(a);
+    peak_destroy(b);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!events_test(hz));
     CHECK(!ramp_test(hz));
     CHECK(!guard_test(hz));
     CHECK(!bypass_test(hz));

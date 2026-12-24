@@ -51,7 +51,7 @@ struct Fixture {
     std::unique_ptr<duck_insert,decltype(&duck_destroy)> duck{nullptr,duck_destroy};
     std::unique_ptr<peak_insert,decltype(&peak_destroy)> limiter{nullptr,peak_destroy};
     unsigned ahead=0, drained=0;
-    bool switch_peak=false, guard=false, ramp=false;
+    bool switch_peak=false, guard=false, ramp=false, batch=false;
     bool snapshot=false;
     uint8_t saved[DUCK_SETTINGS_BYTES]{};
     std::vector<float> key;
@@ -270,6 +270,19 @@ struct Fixture {
                     return false;
                 if (switch_peak && frame%256==0 && peak_set_bypass(limiter.get(),(frame/256)%2==0))
                     return false;
+                if (batch) {
+                    const unsigned width=std::min(n-at,256-frame%256);
+                    peak_limit_event changes[2];
+                    size_t count=0;
+                    for (unsigned i=(128-frame%128)%128;i<width;i+=128) {
+                        const unsigned t=frame+i;
+                        changes[count++]={i,t/128%2 ? .5f : .25f,t ? 128u : 0u};
+                    }
+                    if (peak_process_events_lr(limiter.get(),dst+2*at,width,2*width,changes,count))
+                        return false;
+                    at+=width;
+                    continue;
+                }
                 if (guard && frame%128==0) {
                     const float target=frame/128%2 ? .5f : .25f;
                     if (ramp && frame ? peak_ramp_output_limit(limiter.get(),target,128)
@@ -496,7 +509,7 @@ struct DisplayTest {
     }
 };
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -537,6 +550,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     HR(volume->SetAllVolumes(2,mute));
     const unsigned limit=small ? 64 : capacity;
     Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output,ahead,alternate,protect,smooth);
+    f.batch=batch;
     Transport transport;
     f.snapshot=save;
     DisplayTest ui;
@@ -684,8 +698,9 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
 }
 int main(int argc,char** argv) try {
     if (argc==1) {
-        for (unsigned mode:{0u,1u,2u,3u}) for (unsigned hz:{44100u,48000u}) {
-            Fixture f(hz,509,false,true,2,false,true,false,true,48,mode!=0,mode>=2,mode==3);
+        for (unsigned mode:{0u,1u,2u,3u,4u}) for (unsigned hz:{44100u,48000u}) {
+            Fixture f(hz,509,false,true,2,false,true,false,true,48,mode!=0,mode>=2,mode>=3);
+            f.batch=mode==4;
             float block[1018];
             for (unsigned start:{0u,271u,hz+13,f.length-32}) {
                 f.seek(start,509);
@@ -720,7 +735,8 @@ int main(int argc,char** argv) try {
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
     const bool display=argc==2 && std::string_view(argv[1])=="--wasapi-duck-display";
     const bool meter=display || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter");
-    const bool smooth=argc==2 && std::string_view(argv[1])=="--wasapi-peak-ramp";
+    const bool batch=argc==2 && std::string_view(argv[1])=="--wasapi-peak-events";
+    const bool smooth=batch || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-ramp");
     const bool protect=smooth || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-guard");
     const bool alternate=protect || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-bypass");
     const bool tail=alternate || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-tail");
@@ -737,7 +753,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());

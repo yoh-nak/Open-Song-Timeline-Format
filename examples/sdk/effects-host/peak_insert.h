@@ -40,6 +40,19 @@ int32_t peak_set_trim(peak_insert *s, float trim);
    Invalid input preserves audio, trim ramp and limiter history. */
 int32_t peak_process(peak_insert *s, float *left, float *right, size_t n);
 int32_t peak_process_lr(peak_insert *s, float *lr, size_t n, size_t samples);
+/* Borrow an immutable array disjoint from audio for this call only.
+   Strictly increasing output offsets < n. Zero duration sets a cap,
+   positive duration ramps from an already active cap. Invalid lists
+   leave audio and state untouched. NULL is allowed for zero count. */
+typedef struct peak_limit_event {
+    size_t offset;
+    float target;
+    uint32_t frames;
+} peak_limit_event;
+int32_t peak_process_events(peak_insert *s, float *left, float *right, size_t n,
+                            const peak_limit_event *events, size_t count);
+int32_t peak_process_events_lr(peak_insert *s, float *lr, size_t n, size_t samples,
+                               const peak_limit_event *events, size_t count);
 /* Drain the delayed output in either layout. Stop on zero written with
    positive capacity. Reset before resuming after a nonempty drain. */
 int32_t peak_drain(peak_insert *s, float *left, float *right, size_t capacity, size_t *written);
