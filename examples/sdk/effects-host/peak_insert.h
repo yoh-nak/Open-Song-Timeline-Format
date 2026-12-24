@@ -60,6 +60,11 @@ int32_t peak_clear_output_limit(peak_insert *s);
 void peak_destroy(peak_insert *s);
 int32_t peak_latency(const peak_insert *s, size_t *frames);
 int32_t peak_reset(peak_insert *s, float trim);
+/* Processing owner at a discontinuity before new input. Discard wet and
+   dry delay, release, drain and meter history. Preserve trim, bypass and
+   cap ramps. Work scales with lookahead. Reject without changes when the
+   prepared lookahead exceeds the caller's frame budget. */
+int32_t peak_discard_history(peak_insert *s, size_t max_lookahead_frames);
 /* Between blocks. Reach the new trim in 64 frames, including the next one. */
 int32_t peak_set_trim(peak_insert *s, float trim);
 /* Stereo Float32 in place. Disjoint planes or LRLR with exactly 2*n samples.

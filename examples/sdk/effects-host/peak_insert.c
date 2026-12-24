@@ -107,18 +107,27 @@ int32_t peak_read_output_meter(const peak_insert *s, peak_output_meter *out) {
     return PORTABLE_DSP_C_OK;
 }
 
-int32_t peak_reset(peak_insert *s, float trim) {
-    if (!s || !(trim>=0 && trim<=4)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+int32_t peak_discard_history(peak_insert *s, size_t max_lookahead_frames) {
+    if (!s) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    if (s->delay>max_lookahead_frames) return PORTABLE_DSP_C_RESOURCE_LIMIT;
     int32_t rc=portable_dsp_c_sample_peak_limiter_reset(s->limiter);
     if (!rc) {
         clear_meter(s);
+        s->cursor=0;
+        if (s->dry) memset(s->dry,0,2*s->delay*sizeof(float));
+    }
+    return rc;
+}
+
+int32_t peak_reset(peak_insert *s, float trim) {
+    if (!s || !(trim>=0 && trim<=4)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    int32_t rc=peak_discard_history(s,s->delay);
+    if (!rc) {
         s->start=s->target=trim;
         s->step=64;
-        s->cursor=0;
         s->limit=s->limit_target;
         s->limit_frames=0;
         s->dry_steps=s->bypass ? 64 : 0;
-        if (s->dry) memset(s->dry,0,2*s->delay*sizeof(float));
     }
     return rc;
 }

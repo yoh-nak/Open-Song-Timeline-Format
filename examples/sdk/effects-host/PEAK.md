@@ -5,7 +5,9 @@
 <a id="ja"></a>
 ## ステレオ出力のピーク制限
 
-切り替え位置を指定するには[予約キュー](#schedule)に処理フレームの絶対位置を昇順で送ります。音声側は次の予約までの長さだけ処理します。過去の予約は適用せず PEAK_QUEUE_LATE を返します。[区間番号](#segments)を進めると、送受信を止めずに古い予約を取り消し、フレーム位置を戻せます。先読み音声は残るため、履歴を消す場合は別途停止してDSPをリセットします。
+前の区間の音を切るには、境界で [peak_discard_history](#cut) を呼びます。トリム・バイパス・最終上限の補間を保ち、処理音と原音の遅延履歴を破棄します。先読み分は無音になり、急な切断でクリックが出ることがあります。先読みが指定したフレーム数を超えると変更せずに拒否します。
+
+切り替え位置を指定するには[予約キュー](#schedule)に処理フレームの絶対位置を昇順で送ります。音声側は次の予約までの長さだけ処理します。過去の予約は適用せず PEAK_QUEUE_LATE を返します。[区間番号](#segments)を進めると、送受信を止めずに古い予約を取り消し、フレーム位置を戻せます。予約の切替だけでは先読み音声が残ります。
 
 操作側で適用結果を取得するには [peak_queue_create_tracked](#results) で作成し、送信と同じスレッドで peak_queue_poll を呼びます。未処理の要求と未読の結果で64枠を共有します。IDが0なら結果待ち、0以外なら status で適用の成否を確認します。リセットで両方を破棄します。
 
@@ -33,12 +35,14 @@
 
 コンプレッサーなどの後段で、左右に同じゲインを掛けて各サンプルを上限以内に収めます。サンプル間のピークや後段の音量変更は対象外です。入力ゲインは0〜4倍で、変更時は次のフレームから64フレームかけて移行します。ブロックの途中で変更するにはその位置で分割します。
 
-再生前に1ストリームにつき1個作り、同時に呼ばないでください。先読み0なら遅延はありません。先読みありでは peak_latency の値をホストに伝え、最終入力後も正の容量で取り出し、written が0になるまで出力に加えます。回収後の再開やシーク時は停止中にリセットし、履歴を再現する場合は先頭から入力とゲイン変更を再処理します。停止中に破棄します。
+再生前に1ストリームにつき1個作り、同時に呼ばないでください。先読み0なら遅延はありません。先読みありでは peak_latency の値をホストに伝え、最終入力後も正の容量で取り出し、written が0になるまで出力に加えます。通常の peak_reset は停止中に行い、履歴を再現する場合は先頭から入力とゲイン変更を再処理します。停止中に破棄します。
 
 <a id="en"></a>
 ## Stereo output protection
 
-Use the [scheduled queue](#schedule) for strictly increasing absolute processing frames. Render only the returned span. Past requests report PEAK_QUEUE_LATE without changing settings. Advance the [segment](#segments) to cancel old requests and rewind the schedule while running. Delayed audio remains. Stop and reset the DSP separately to clear history.
+For a hard cut call [peak_discard_history](#cut) at the boundary. It discards delayed wet and dry audio while preserving trim, bypass and cap transitions. Expect silence for the lookahead duration and a possible click. A delay over budget leaves state unchanged.
+
+Use the [scheduled queue](#schedule) for strictly increasing absolute processing frames. Render only the returned span. Past requests report PEAK_QUEUE_LATE without changing settings. Advance the [segment](#segments) to cancel old requests and rewind the schedule while running. Changing the schedule alone retains delayed audio.
 
 For controller feedback use [peak_queue_create_tracked](#results) and call peak_queue_poll on the submitting thread. Pending requests and unread results share 64 slots. ID zero means no result yet. Otherwise check status. Reset discards both.
 
@@ -66,12 +70,14 @@ For a fixed-size packet, process the last input first. Pass only the unused suff
 
 Place after compression to limit sample peaks with a common gain across both channels. Inter-sample peaks and downstream changes are outside the ceiling. Set linear input trim from 0 to 4. Changes ramp over 64 frames starting on the next frame. Split the block at an automation boundary.
 
-Prepare one instance per stream before playback and serialize calls. Zero lookahead adds no latency. Otherwise report peak_latency to the host. After the last input, append written frames from each positive-capacity drain until written is zero. Reset while stopped before resuming after drain or seeking. Replay input and trim events from the beginning if history matters. Destroy while stopped.
+Prepare one instance per stream before playback and serialize calls. Zero lookahead adds no latency. Otherwise report peak_latency to the host. After the last input, append written frames from each positive-capacity drain until written is zero. Use peak_reset while stopped for a complete reset. Replay input and trim events from the beginning if history matters. Destroy while stopped.
 
 <a id="es"></a>
 ## Control de picos estéreo
 
-Use la [cola programada](#schedule) con posiciones absolutas de procesamiento en orden estrictamente creciente. Procese solo el tramo devuelto. Las solicitudes vencidas devuelven PEAK_QUEUE_LATE sin cambiar ajustes. Avance el [segmento](#segments) para cancelar solicitudes antiguas y volver atrás sin detener la cola. El audio pendiente se conserva. Para borrar el historial detenga y reinicie el DSP.
+Para un corte llame a [peak_discard_history](#cut) en el límite. Descarta el audio procesado y directo pendiente conservando las transiciones de ganancia, bypass y límite. Habrá silencio durante la anticipación y puede oírse un clic. Si se supera el presupuesto no cambia el estado.
+
+Use la [cola programada](#schedule) con posiciones absolutas de procesamiento en orden estrictamente creciente. Procese solo el tramo devuelto. Las solicitudes vencidas devuelven PEAK_QUEUE_LATE sin cambiar ajustes. Avance el [segmento](#segments) para cancelar solicitudes antiguas y volver atrás sin detener la cola. Cambiar solo la programación conserva el audio pendiente.
 
 Para confirmar la aplicación use [peak_queue_create_tracked](#results) y llame a peak_queue_poll desde el hilo emisor. Las peticiones pendientes y los resultados sin leer comparten 64 entradas. Si el identificador es cero aún no hay resultado. En otro caso consulte status. El reinicio descarta ambos.
 
@@ -99,12 +105,14 @@ Para paquetes de tamaño fijo, procese la última entrada y pase solo el espacio
 
 Después del compresor, aplique una ganancia común a ambos canales para limitar los picos de muestra. El límite no cubre picos entre muestras ni cambios posteriores. La ganancia de entrada de 0 a 4 cambia durante 64 tramas desde la siguiente. Divida el bloque en el punto de automatización.
 
-Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Sin anticipación no hay latencia. Si la usa, comunique peak_latency al anfitrión. Tras la última entrada, extraiga con capacidad positiva y añada las tramas indicadas hasta que written sea cero. Reinicie en reposo antes de reanudar o saltar. Para reproducir el historial procese desde el inicio con los cambios de ganancia. Destruya en reposo.
+Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Sin anticipación no hay latencia. Si la usa, comunique peak_latency al anfitrión. Tras la última entrada, extraiga con capacidad positiva y añada las tramas indicadas hasta que written sea cero. Para un reinicio completo use peak_reset en reposo. Para reproducir el historial procese desde el inicio con los cambios de ganancia. Destruya en reposo.
 
 <a id="zh"></a>
 ## 立体声输出峰值限制
 
-通过[定时队列](#schedule)按严格递增的绝对处理帧提交。仅处理返回的帧数。过期请求返回 PEAK_QUEUE_LATE，不更改设置。递增[区段编号](#segments)可在运行中取消旧预约并回退帧位置。延迟音频仍保留，清除历史需另行停止并重置 DSP。
+在区段边界调用 [peak_discard_history](#cut) 可丢弃原声及处理后的延迟音频，保留增益、旁通和最终上限的过渡。前瞻时长内输出静音，突然切断可能产生咔嗒声。若前瞻超过指定帧数则保持原状态。
+
+通过[定时队列](#schedule)按严格递增的绝对处理帧提交。仅处理返回的帧数。过期请求返回 PEAK_QUEUE_LATE，不更改设置。递增[区段编号](#segments)可在运行中取消旧预约并回退帧位置。仅切换预约时会保留延迟音频。
 
 使用 [peak_queue_create_tracked](#results) 后，在提交线程调用 peak_queue_poll 获取应用结果。待处理请求和未读结果共享 64 个位置。编号为零表示暂无结果，否则查看 status。重置会清除两者。
 
@@ -132,7 +140,7 @@ Prepare una instancia por flujo antes de reproducir y serialice las llamadas. Si
 
 在压缩器后对左右声道施加相同增益，限制采样峰值。限制范围不包括采样间峰值或后续增益变化。输入增益为 0 至 4 倍，调整后从下一帧起用 64 帧过渡。在自动化事件处拆分音频块。
 
-播放前为每条流创建一个实例，按顺序调用。零前瞻不增加延迟。启用前瞻时向宿主报告 peak_latency。输入结束后用正容量反复取出并追加 written 帧，直到 written 为零。排空后恢复播放或跳转时，在停止状态重置。需要恢复历史时，从头重放输入和增益事件。停止后销毁实例。
+播放前为每条流创建一个实例，按顺序调用。零前瞻不增加延迟。启用前瞻时向宿主报告 peak_latency。输入结束后用正容量反复取出并追加 written 帧，直到 written 为零。完整重置时请在停止状态调用 peak_reset。需要恢复历史时，从头重放输入和增益事件。停止后销毁实例。
 
 ## [C99 header](peak_insert.h) · [Source](peak_insert.c) · [Consumer](embed/peak.c)
 
@@ -858,8 +866,8 @@ The controller must still supply the desired preset at the new position.
 | ID 5 | 2 | 1 | Late when planned at frame 2 |
 
 The queue does not undo previously applied settings or reset delay, release
-or meter history. For discontinuous audio requiring fresh history, perform
-the separate stopped DSP reset and replay. To reuse lower segment numbers,
+or meter history. For a hard cut use [history discard](#cut). For exact reconstruction use
+a stopped reset and replay. To reuse lower segment numbers,
 stop both owners and reset the queue.
 
 Offline 44.1/48 kHz tests also cover 64 cancellations and producer lag.
@@ -874,4 +882,47 @@ queues or late releases observed. Actual DAW seeks remain unverified.
 ```sh
 ./build/ping_wasapi.exe --wasapi-peak-segments > segments.csv
 python check_dense.py --peak-tail segments.csv
+```
+
+<a id="cut"></a>
+### Hard cut with a lookahead budget · [Header](peak_insert.h) · [C99 test](embed/peak.c)
+
+```c
+int32_t peak_discard_history(peak_insert *s, size_t max_lookahead_frames);
+```
+
+Split at the discontinuity. On the processing owner call
+`peak_discard_history(s, 48)` once before planning or processing the first
+new span. The example budget admits up to 48 prepared lookahead frames.
+This is a work bound in frames, not a deadline. The pinned rc.5 reset clears
+the stereo delay, and bypassable inserts also clear the dry ring. Cost grows
+linearly with delay. Measure the chosen maximum on the target host.
+
+PORTABLE_DSP_C_RESOURCE_LIMIT leaves the old audio pending when the budget
+is too small. Do not render it into the new section. Stop and reset off
+audio if needed. A null instance returns PORTABLE_DSP_C_INVALID_ARGUMENT.
+On PORTABLE_DSP_C_OK the release gain returns to unity, drain ends, queued
+audio is lost and the meter snapshot clears. Control ramps retain their
+current positions and latency stays fixed. Update the queue and display
+segments separately. For seamless loops keep history. For a seek matching
+continuous playback, reconstruct history by replaying from a known reset.
+
+| [Measured C output](embed/peak.c) after a loud section | Frame 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| Three frames ahead, new L/R input 0.5 / −0.25 | 0 / 0 | 0 / 0 | 0 / 0 | 0.5 / −0.25 |
+
+Offline 44.1/48 kHz tests cover zero and three frames ahead, budget rejection,
+partial drain, bypass and simultaneous ramps. The [host](ping_wasapi.cpp)
+discarded history every 8192 frames at 175 scheduling boundaries in a
+[muted WASAPI run](peak-cut.csv) on Windows x64, 48 kHz. The independent
+reference omitted delayed samples crossing each boundary. All 1440000
+stereo frames matched, including 48 silent frames after each cut. Across
+3000 packets in 30 s, maximum DSP time was 267.7 µs and minimum queue
+margin was 19730.5 µs. No overruns, empty audio queues or late releases
+observed. This run covered 48 frames of lookahead. Actual DAW seeks and
+longer callback clears remain unverified.
+
+```sh
+./build/ping_wasapi.exe --wasapi-peak-cut > cut.csv
+python check_dense.py --peak-tail cut.csv
 ```

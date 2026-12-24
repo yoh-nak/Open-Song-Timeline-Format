@@ -603,7 +603,63 @@ static int segment_test(unsigned hz) {
     return 0;
 }
 
+static int cut_test(unsigned hz) {
+    CHECK(peak_discard_history(NULL,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    for (unsigned mode=0;mode<3;++mode) {
+        peak_insert *s=NULL;
+        const size_t delay=mode ? 3 : 0;
+        CHECK(!(mode==2 ? peak_create_bypassable : peak_create)(hz,16,0,128,delay,4096,1,&s));
+        CHECK(!peak_enable_output_meter(s,1));
+        if (mode==2) CHECK(!peak_set_bypass(s,1) && !peak_reset(s,1));
+        float old[]={8,-4,8,-4,8,-4,8,-4};
+        CHECK(!peak_process_lr(s,old,4,8));
+        peak_output_meter meter;
+        if (delay) {
+            CHECK(peak_discard_history(s,2)==PORTABLE_DSP_C_RESOURCE_LIMIT);
+            CHECK(!peak_read_output_meter(s,&meter) && meter.frames==4);
+            float l=0,r=0;
+            CHECK(!peak_process(s,&l,&r,1));
+            CHECK(l==(mode==2 ? 8.f : 1.f) && r==-.5f*l);
+        }
+        CHECK(!peak_discard_history(s,delay));
+        CHECK(!peak_read_output_meter(s,&meter) && !meter.frames && meter.min_gain==1);
+        size_t latency=99,written=99;
+        CHECK(!peak_latency(s,&latency) && latency==delay);
+        float l[]={.5f,.5f,.5f,.5f},r[]={-.25f,-.25f,-.25f,-.25f};
+        CHECK(!peak_process(s,l,r,4));
+        for (size_t i=0;i<delay;++i) CHECK(!l[i] && !r[i]);
+        CHECK(l[delay]==.5f && r[delay]==-.25f);
+        CHECK(!peak_drain(s,l,r,1,&written) && written==(delay ? 1u : 0u));
+        CHECK(!peak_discard_history(s,delay));
+        float next[]={.25f,-.125f};
+        CHECK(!peak_process_lr(s,next,1,2));
+        CHECK(next[0]==(delay ? 0.f : .25f));
+        peak_destroy(s);
+    }
+    // Same automation clock as a stream primed with silence, even mid-fade.
+    peak_insert *a=NULL,*b=NULL;
+    CHECK(!peak_create_bypassable(hz,16,0,128,3,4096,1,&a));
+    CHECK(!peak_create_bypassable(hz,16,0,128,3,4096,1,&b));
+    for (int i=0;i<2;++i) {
+        peak_insert *s=i ? b : a;
+        CHECK(!peak_set_trim(s,2) && !peak_set_bypass(s,1));
+        CHECK(!peak_set_output_limit(s,1) && !peak_ramp_output_limit(s,0,24));
+        float warm[14]={0};
+        if (!i) warm[12]=8;
+        CHECK(!peak_process_lr(s,warm,7,14));
+    }
+    CHECK(!peak_discard_history(a,3));
+    float x[32],y[32];
+    for (int i=0;i<32;++i) x[i]=y[i]=i<12 ? .125f : .5f;
+    CHECK(!peak_process_lr(a,x,16,32) && !peak_process_lr(b,y,16,32));
+    CHECK(!memcmp(x,y,sizeof x) && x[6]>.125f && x[30]==1.f/24);
+    peak_destroy(a);
+    peak_destroy(b);
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!cut_test(hz));
     CHECK(!segment_test(hz));
     CHECK(!schedule_test(hz));
     CHECK(!queue_test(hz));
