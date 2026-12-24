@@ -1,4 +1,13 @@
 {
+  "onsetPeriodLimits": {
+    "branch": "develop",
+    "verifiedSource": "d43cdce57562e16dd91865e734645ba11c4e5702",
+    "scope": "examples/sdk/audio-analysis/onset_period_limits.py, onset_tone_controls.py, test_onset_period_limits.py, period-limits.md. Offline onset-period-limits/1.",
+    "verified": "Windows x64 Python 3.12.14, mono 44100 Hz. 59 analysis tests, 12 catalog tests, 75 tone controls byte-identical to pre-change. 786 centers, guard at 0.3 recovered 52 matches with 50 other misses and zero new octave errors, vs fallback 133 matches with 15 new octave errors.",
+    "limits": "Nominal labels, four takes shared across two disjoint ranges, no DAW, SDK export or default change.",
+    "next": "Test temporal agreement on string period retries and count false estimates as well as octave errors.",
+    "command": "cd examples/sdk/audio-analysis && python onset_period_limits.py MUSICNET_DIR fresh-limits.json"
+  },
   "embeddedLimiterOutputMeter": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "5de2a8d8450d3dfa561f3d2b6f6c95305f81e3bf",
