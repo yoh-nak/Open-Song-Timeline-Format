@@ -1,4 +1,6 @@
 // Instrument probe only. Shared render events, never capture or change endpoint settings.
+#include <avrt.h>
+#pragma comment(lib,"avrt.lib")
 #include <mmdeviceapi.h>
 #include <audioclient.h>
 #include <wrl/client.h>
@@ -7,7 +9,7 @@
 #define DEVICE_OK(call) do { const HRESULT hr_=(call); if (FAILED(hr_)) { \
     std::cerr<<#call<<" failed 0x"<<std::hex<<hr_<<std::dec<<"\n"; return 1; } } while(0)
 
-static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q) {
+static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss) {
     using Microsoft::WRL::ComPtr;
     DEVICE_OK(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Apartment { ~Apartment(){CoUninitialize();} } apartment;
@@ -40,7 +42,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q) {
     REFERENCE_TIME period=0;
     DEVICE_OK(stream->GetDevicePeriod(&period,nullptr));
     std::cout<<"capacity "<<capacity<<" default period us "<<period/10.<<"\n";
-    struct Row { UINT32 frames,padding; double interval,process,submit,peak; };
+    struct Row { UINT32 frames,padding; double interval,process,submit,peak,after_pad; ULONG64 cycles; };
     constexpr unsigned count=512;
     std::vector<Row> rows(2*count);
     q.items.reserve(48);
@@ -57,6 +59,16 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q) {
         DEVICE_OK(render->GetBuffer(capacity,&data));
         DEVICE_OK(render->ReleaseBuffer(capacity,AUDCLNT_BUFFERFLAGS_SILENT));
         CHECK(ResetEvent(signal.value));
+        // Registration belongs to this host thread only. Undo it even on probe errors.
+        struct Registration {
+            HANDLE task=nullptr;
+            ~Registration(){ if (task) AvRevertMmThreadCharacteristics(task); }
+        } registration;
+        if (mmcss) {
+            DWORD index=0;
+            registration.task=AvSetMmThreadCharacteristicsW(L"Audio",&index);
+            CHECK(registration.task);
+        }
         DEVICE_OK(stream->Start());
         LARGE_INTEGER prev{};
         for (unsigned i=0;i<count;) {
@@ -67,12 +79,17 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q) {
             DEVICE_OK(stream->GetCurrentPadding(&pad));
             CHECK(pad<=capacity);
             if (pad==capacity) { CHECK(++full<=2*count); continue; }
+            LARGE_INTEGER sampled;
+            CHECK(QueryPerformanceCounter(&sampled));
             const UINT32 n=capacity-pad;
             block_events(q,n,i+64);
             b.frames_count=n;
+            ULONG64 before,after;
+            CHECK(QueryThreadCycleTime(GetCurrentThread(),&before));
             CHECK(QueryPerformanceCounter(&start));
             auto result=p->process(p,&b);
             CHECK(QueryPerformanceCounter(&end));
+            CHECK(QueryThreadCycleTime(GetCurrentThread(),&after) && after>=before);
             CHECK(result==CLAP_PROCESS_CONTINUE);
             DEVICE_OK(render->GetBuffer(n,&data));
             auto dst=reinterpret_cast<float*>(data);
@@ -89,20 +106,25 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q) {
             CHECK(QueryPerformanceCounter(&sent) && valid);
             rows[pass*count+i]={n,pad,i ? (wake.QuadPart-prev.QuadPart)*1e6/hz.QuadPart : 0.,
                 (end.QuadPart-start.QuadPart)*1e6/hz.QuadPart,
-                (sent.QuadPart-wake.QuadPart)*1e6/hz.QuadPart,peak};
+                (sent.QuadPart-wake.QuadPart)*1e6/hz.QuadPart,peak,
+                (sent.QuadPart-sampled.QuadPart)*1e6/hz.QuadPart,after-before};
             prev=wake;
             ++i;
         }
         DEVICE_OK(stream->Stop());
         DEVICE_OK(stream->Reset());
+        if (registration.task) {
+            CHECK(AvRevertMmThreadCharacteristics(registration.task));
+            registration.task=nullptr;
+        }
     }
     std::ofstream out("wasapi.csv");
-    out<<"pass,block,frames,padding,interval_us,process_us,submit_us,peak\n"<<std::setprecision(17);
+    out<<"pass,block,frames,padding,interval_us,process_us,submit_us,peak,pad_to_release_us,thread_cycles,mmcss\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {
         const auto &x=rows[i];
         out<<i/count<<','<<i%count<<','<<x.frames<<','<<x.padding<<','<<x.interval<<','
-           <<x.process<<','<<x.submit<<','<<x.peak<<'\n';
+           <<x.process<<','<<x.submit<<','<<x.peak<<','<<x.after_pad<<','<<x.cycles<<','<<mmcss<<'\n';
         empty+=x.padding==0;
         late+=x.process>x.frames*1e6/48000.;
         slow+=x.submit>x.frames*1e6/48000.;

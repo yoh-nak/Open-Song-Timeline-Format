@@ -121,7 +121,7 @@ Run the commands above in order with Python 3.10+ without optimization. The C++ 
 <a id="timing"></a>
 ## CLAP timing · Instrument probe 1 · 2026-12-23
 
-[WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
+[MMCSS](#mmcss) · [WASAPI](#wasapi) · [Periodic playback / 周期再生 / Reproducción periódica / 周期播放](#paced)
 
 Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-rc.6
 SHA-256 `2d02ffdd36f1f4710eb429510c7da9c224b6c55543cb0b4a3c306beb1c47c4f8`
@@ -203,3 +203,37 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · CLAP 1.2.7 · OSTFSynth.clap 0.28.0-
 The shared mix was stereo 48 kHz, capacity 1056 frames, default period 10 ms. Five full-buffer wakes were skipped. Intervals between serviced wakes within each pass were 10002.1 / 16989.0 / 70365.9 µs (median / nearest-rank p99 / max). QPC measures elapsed time including preemption. The two over-span columns overlap. Each compares against frames / 48000 seconds, independent of remaining queue time. No CPU or scheduler attribution. Small groups describe individual observations only.
 
 Each successful run replaces `wasapi.csv` after stopping. Use a fresh directory. No endpoint, unsupported format, capacity above 8192 frames or a two-second event timeout fails the probe. There is no timer fallback. The rc.6 ZIP predates the host option.
+
+<a id="mmcss"></a>
+### WASAPI · MMCSS Audio · 2026-12-24
+
+**日本語**　上記の develop 用ビルドを使います。通常の `--wasapi` に加え、`--wasapi-mmcss` ではホストの処理スレッドを各再生区間だけ MMCSS の Audio に登録し、停止後に解除します。登録失敗時は試験を中止します。プラグインは優先度を変更しません。各回の CSV を別名で保存します。残量が正の場合、残りの音声時間から残量取得直後〜送出完了の経過時間を引き、余裕がゼロ以下になった回を推定しました。最初から空の回は別集計です。CPUサイクル数は時間に換算していません。短時間の無音試験で、実際の音切れやOSの待ち時間、DAWでの効果は未確認です。
+
+**English** Use the develop build above. The optional mode registers only the host thread with MMCSS Audio for each pass, reverts on stop and fails if registration fails. The plug-in sets no scheduling policy. Keep each CSV separately. For positive padding, estimate margin as queued duration minus time from just after the padding read to release completion. Count nonpositive margins separately from initially empty queues. Thread cycles are raw counts. These short silent trials cannot establish audible dropouts, OS wait time or DAW performance.
+
+**Español** Use la compilación de develop indicada arriba. El modo opcional registra el hilo del anfitrión en MMCSS Audio durante cada tanda y revierte el registro al parar. Si falla el registro, se cancela la prueba. El complemento no cambia la prioridad. Guarde cada CSV por separado. Al tiempo de audio en cola se le resta el tiempo desde la lectura hasta la entrega. Los márgenes estimados no positivos se cuentan aparte de las colas vacías al inicio. Los ciclos no se convierten a tiempo. Sin medir cortes audibles, espera del sistema ni rendimiento en DAW.
+
+**简体中文**　使用上述 develop 构建。可选模式只在每轮播放时将宿主线程注册到 MMCSS Audio，停止后撤销，注册失败则终止测试。插件不改变优先级。分别保存各次 CSV。队列非空时，用剩余音频时长减去读取后到提交完成的时间，估计余量。余量非正与起始队列为空分开统计。线程周期不换算成时间。短时静音测试无法确认可听断音、系统等待时间或实际 DAW 性能。
+
+```powershell
+foreach ($name in 'plain1','audio1','audio2','plain2') {
+    $mode = if ($name.StartsWith('audio')) { '--wasapi-mmcss' } else { '--wasapi' }
+    ./clap_host.exe $mode
+    if ($LASTEXITCODE) { throw $name }
+    Copy-Item wasapi.csv "$name.csv"
+}
+python PATH_TO_PLUGIN/wasapi.py plain1.csv audio1.csv audio2.csv plain2.csv
+```
+
+Windows 11 x64 · 48 kHz stereo · 32 voices · 1056-frame buffer · 10 ms default period · 1024 blocks/run · same rc.6 binary and restart as above.
+
+| Run | Frames observed | Process µs median / p99 / max | Process over span | Initially empty | Positive queue, estimated margin ≤ 0 | Minimum margin µs excluding empty | Cycles at max / same-width median |
+|---|---|---:|---:|---:|---:|---:|---:|
+| plain1 | 96, 480, 960, 1056 | 431.25 / 3430.2 / 12020.9 | 1 | 4 | 3 | −5108.0 | 1310182 / 1346624 |
+| audio1 | 480 | 491.15 / 1636.1 / 1985.9 | 0 | 0 | 0 | 9977.7 | 4646326 / 1542580 |
+| audio2 | 480 | 464.80 / 1565.4 / 2179.2 | 0 | 0 | 0 | 9778.8 | 5471734 / 1514376 |
+| plain2 | 96, 480, 960 | 638.55 / 3851.0 / 8930.2 | 0 | 0 | 1 | −5670.4 | 5406698 / 1821786 |
+
+All four slowest calls had 480 frames. Process and margin counts may overlap. In plain2 a 960-frame block took 7.6704 ms from padding read to release while only 96 frames (2 ms) remained. A 20 ms block-span test alone misses this risk. Sampling and driver buffering limit the estimate. Workload and scheduling varied between runs.
+
+CSV adds `pad_to_release_us`, `thread_cycles` (QueryThreadCycleTime around the QPC pair) and `mmcss` (0 or 1). The analyzer still reads earlier CSVs without these columns and omits unavailable metrics. No arguments reads wasapi.csv.
