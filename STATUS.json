@@ -1,4 +1,13 @@
 {
+  "onsetPeriodTransfer": {
+    "branch": "develop",
+    "verifiedSource": "da30d0293e59692cd7f7f910dfd8108225074ae1",
+    "scope": "examples/sdk/audio-analysis/onset_period_transfer.py, test_onset_period_transfer.py, period-transfer.md. Offline onset-period-transfer/1.",
+    "verified": "Windows x64 Python 3.12.14 mono 44100 Hz. 119 analysis tests, then 3 focused tests with final scope checks, 12 catalog tests. 544 flute and 99 cello centers. 348 lower minima, no recoverable misses in scope. Five both-better variants lost the same flute match at frame 4438494. Two correct lower estimates excluded by disagreement.",
+    "limits": "Earlier octave-band passages. No selected cello cases. No DAW, SDK export or automatic correction.",
+    "next": "Trace octave-high errors with disagreeing or missing lower-ceiling estimates across both passage sets. Compare lower minima and false drops before changing selection.",
+    "command": "cd examples/sdk/audio-analysis && python onset_period_transfer.py MUSICNET_DIR fresh-transfer.json"
+  },
   "embeddedLimiterPairs": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "9ad910ca7b29b6c11d53cc477ed7ba553b1eaa23",
