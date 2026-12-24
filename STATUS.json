@@ -1,4 +1,12 @@
 {
+  "onsetNoiseJoint": {
+    "branch": "develop",
+    "verifiedSource": "1bb762b0e814aeae96ef837b7d29a8a90a5610c0",
+    "scope": "examples/sdk/audio-analysis/onset_noise_joint.py, noise-joint.md, test_onset_noise_joint.py. Offline onset-noise-joint/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 25 analysis tests, 12 catalog tests, 756 baseline estimates reproduced. 493 to 660 of 756 within 25 cents, 96 octave high, zero prior passes lost.",
+    "limits": "Equal amplitudes and initial phases in the close-pair grid. No real recording accuracy claim, audio output, external connection, DAW test or release.",
+    "next": "Vary relative amplitude and phase. Reproduce with python onset_noise_joint.py joint.json"
+  },
   "embeddedLimiterTail": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "ee75bf10fe237fe18416b88a96d3a3bc6307c6b6",

@@ -1708,6 +1708,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+In the offline onset-noise-joint/1 study, joint fitting increased synthetic close pairs within 25 cents from 16 to 183 of 216. Both components had equal amplitude and initial phase.
+
 The offline onset-noise-multi/1 study reached 25-cent accuracy in 285 of 324 synthetic windows with two or three added harmonics and 16 of 216 close pairs. The 216 controls reproduced the single-peak results.
 
 The offline onset-noise-peaks/1 study reduced median absolute noise power error from 9.37 to 0.16 dB. Repeating pitch analysis on a private copy raised synthetic windows within 25 cents from 96 to 288 of 324.

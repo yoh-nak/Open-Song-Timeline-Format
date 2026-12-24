@@ -1,4 +1,16 @@
 {
+  "近接する2成分の振幅比と初期位相を変え、同時推定による音高誤差を検証する。": {
+    "en": "Vary level ratios and initial phases of close peak pairs to check joint pitch estimation.",
+    "ja": "近接する2成分の振幅比と初期位相を変え、同時推定による音高誤差を検証する。",
+    "es": "Variar amplitudes relativas y fases iniciales de picos cercanos para comprobar el tono estimado.",
+    "zh": "改变近邻双峰的振幅比和初相位，检查联合估计的音高误差。"
+  },
+  "In the offline onset-noise-joint/1 study, joint fitting increased synthetic close pairs within 25 cents from 16 to 183 of 216. Both components had equal amplitude and initial phase.": {
+    "en": "In the offline onset-noise-joint/1 study, joint fitting increased synthetic close pairs within 25 cents from 16 to 183 of 216. Both components had equal amplitude and initial phase.",
+    "ja": "オフライン例 onset-noise-joint/1 で近接ピークを同時推定すると、音高誤差が25セント以内の合成音は216窓中16窓から183窓に増えた。2成分の振幅と初期位相は同じ。",
+    "es": "En el ejemplo sin conexión onset-noise-joint/1, el ajuste conjunto elevó de 16 a 183 los aciertos dentro de 25 cents en 216 pares sintéticos de igual amplitud y fase inicial.",
+    "zh": "离线示例 onset-noise-joint/1 中，联合拟合使216个等振幅、同初相位的近邻双峰窗口中音高误差在25音分以内的从16增至183。"
+  },
   "近接する高域ピークを同時に推定する方式と順番に引く方式で音高推定の安定性を比較する。": {
     "en": "Compare joint fitting of close upper peaks against sequential subtraction and measure pitch stability.",
     "ja": "近接する高域ピークを同時に推定する方式と順番に引く方式で音高推定の安定性を比較する。",
