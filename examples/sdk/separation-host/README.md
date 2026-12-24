@@ -16,7 +16,7 @@
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
 | Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) · [27 L/R](#interaction) · [28 A/B](#modes) |
-| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) |
+| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) · [30 WAV × 2](#export-modes) |
 
 <a id="en"></a>
 ## English
@@ -1774,6 +1774,72 @@ InterruptedError，也可在 checkpoint() 中抛出异常取消。每轮重新�
 
 `wav_host.export`, `track_session.save_session`, `TrackSet.save` — optional keyword
 `checkpoint=uninterrupted` · 任意の中止確認 · control opcional de cancelación · 可选取消检查。
+
+<a id="export-modes"></a>
+## separation-host/30 · Export a pair / 2成分の書き出し / Exportar el par / 导出两个分量
+
+[export_modes.py](export_modes.py) · [check_export_modes.py](check_export_modes.py) ·
+[S/L/R](#prepare-modes) · [A/B](#modes)
+
+`export_hpss_mode(song, destination, mode, *, block=65536, progress=None, checkpoint=uninterrupted) -> Path`
+
+```sh
+python export_modes.py new-set drums-and-tone independent --block 4093
+python export_modes.py new-set linked-pair linked
+python check_export_modes.py LIBRARY
+```
+
+```python
+from pathlib import Path
+from export_modes import export_hpss_mode
+from track_set import TrackSet
+
+song = TrackSet.open(Path("new-set"))
+try:
+    folder = export_hpss_mode(song, "new-pair", "independent")
+    print(folder / "pair.json")
+finally:
+    song.close()
+```
+
+```text
+linked         S(L,R) ─┐                 ┌ harmonic.wav    L,R float32
+                       ├ choose one mode ┼ percussive.wav  L,R float32
+independent    (L,R) ──┘                 └ pair.json       separation-host-stereo/1
+
+WAV frame i → input_start + i → timeline_start + i
+0 ≤ i < frames     1 ≤ block ≤ 65536
+```
+
+**日本語**　保存済みの3組から1方式を選び、調波・打楽器成分をそれぞれステレオで書き出します。
+追加の分離処理は不要です。独立方式は左右を別チャンネルに戻します。全区間で原音を照合し、
+音量・ミュート適用前の試聴値をそのまま保存します。ピークが1を超える場合も正規化しません。
+開始位置はWAVに埋め込まず、付属JSONの10進文字列で保持します。DAWに配置するときは
+両方とも S の timeline_start を整数フレームとして使います。これは参照例専用の形式です。
+
+**English**　Choose one mode from a saved S/L/R set without rerunning separation.
+Independent mode routes L and R to separate channels. The entire input is checked.
+Both files match pre-fader previews, including peaks above unity. The example-only
+sidecar stores starts as decimal strings outside the WAVs. Parse them as integers
+and place both files at S's timeline_start.
+
+**Español**　Elija un modo del conjunto S/L/R sin repetir la separación. El modo
+independiente mantiene L y R en canales distintos. Se verifica toda la entrada.
+Se conservan las muestras previas al volumen y silencio, incluso los picos superiores
+a uno. El JSON de este ejemplo guarda los inicios como cadenas decimales fuera
+de los WAV. Conviértalas a enteros y coloque ambos archivos en timeline_start de S.
+
+**简体中文**　从已保存的 S/L/R 中选择一种方式，无需再次分离。独立方式将左右音频分别写入
+对应声道。全程核对原音，保留音量和静音处理前的预览值，包括超过 1 的峰值。起点以十进制
+字符串保存在示例专用 JSON 中，未嵌入 WAV。解析为整数并将两个文件放在 S 的 timeline_start。
+
+| Contract · 条件 · Condiciones · 条件 | Behavior · 動作 · Comportamiento · 行为 |
+|---|---|
+| pair.json | mode, capability, method/version, model/license, runtime, source and result hashes, rate, frames, input_start, timeline_start, outputs with role, file, peak and SHA-256 |
+| InterruptedError | progress(done, total) → true / --cancel-file PATH exists / 中止ファイルあり / existe el archivo de cancelación / 取消文件存在 |
+| checkpoint() | Raise to cancel / 例外で中止 / Excepción para cancelar / 抛出异常取消 |
+| ValueError | Mode, input, edit during export or RIFF limit / 方式・入力・処理中の編集・RIFF上限 / Modo, entrada, edición o límite RIFF / 模式、输入、导出时编辑或 RIFF 限制 |
+| FileExistsError / OSError | New folder only, staged pair / 新規フォルダに2本一括保存 / Solo carpeta nueva, publicación conjunta / 仅新目录，两路一起保存 |
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
