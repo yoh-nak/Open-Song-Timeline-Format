@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterOutputRamp": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "edf0a1c17ea9beeea71e2aaa6ffda1f4a80d79ff",
+    "source": "examples/sdk/effects-host/peak_insert.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#ramp",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed including offline 44.1/48 kHz. Direct-call audit 48 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 11249 ramps, 5625 bypass changes, 1440000 exact frames, max 363.1 us, no overruns. Catalog 12 passed.",
+    "limits": "C99 reference example only. Descending caps can exceed target until ramp ends. No true peak, DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-ramp.csv"
+  },
   "onsetOctaveContext": {
     "branch": "develop",
     "verifiedSource": "78028c681870afe8ff9c4f84a4135cb694e0f983",
