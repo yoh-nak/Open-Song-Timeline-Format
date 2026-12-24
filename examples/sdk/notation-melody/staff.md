@@ -412,3 +412,50 @@ assert sha256(candidate).hexdigest() == choice["candidateSha256"]
 | reason | null when any join is possible. NO_ADJACENT_REST means isolated. NO_SUPPORTED_JOIN means all ranges failed. A TUPLET_REST anchor has no boundary fields. / 候補ありなら null。孤立・全候補が対象外・連符内を区別 |
 
 An unknown ID or a sounding note produces UNKNOWN_EVENT or NOT_REST. To adopt a choice, pass the current bytes, the original report hash and the selected event IDs to `join_rests`. A stale revision fails with STALE_SOURCE.
+
+<a id="inspect-rest-splits"></a>
+## Find rest split positions · 休符の分割候補
+
+`inspect_rest_splits(source: bytes, event_id: str) -> dict`
+
+`python move_staff.py inspect-rest-splits --event-id ID` reads an SDK piano score from stdin and returns JSON. Pass one written rest ID. For each internal sixteenth-grid position, the same writer used by the edit checks whether two rests can represent the interval without changing the surrounding notation. Run on selection changes outside the audio callback.
+
+記譜イベント ID で休符を1つ選ぶと、その内部の16分音符単位の位置を調べます。編集と同じ処理で、周囲を変えずに2つの休符で表記できる位置を確認します。各候補の `added` には左・右の順で休符が入り、`value.type` と `value.dots` で音価と付点数を確認できます。選択時に音声処理スレッドの外で呼び出し、編集後は再取得してください。
+
+Seleccione un silencio por su ID escrito. La consulta comprueba cada posición interior de semicorchea y devuelve las dos figuras y sus puntillos en orden. Se conserva la notación circundante. Repita la consulta tras editar.
+
+用记谱事件 ID 选择一个休止符。按十六分音符网格检查内部位置，依次返回两侧休止符的时值和附点数。保留周围记谱。编辑后请重新查询。
+
+~~~text
+480 PPQ · 480-tick pickup · 5/8
+Source Tick      480         960    1200         1680
+3 + 2             | dotted quarter    | quarter    |
+2 + 3             | quarter    | dotted quarter    |
+~~~
+
+~~~python
+from hashlib import sha256
+from ostf_sdk.core import stage_piano_score
+from move_staff import inspect_beams, inspect_rest_splits, split_rest
+
+for groups, tick, dots in [([3, 2], 1200, [1, 0]), ([2, 3], 960, [0, 1])]:
+    score = stage_piano_score(2, [], [], [], pickup_ticks=480,
+                              meters=[(0, 5, 8, groups)]).copy_bytes()
+    rest = next(e for e in inspect_beams(score)["events"]
+                if e["measureId"] == "bar:1" and e["voiceId"] == "voice")
+    report = inspect_rest_splits(score, rest["eventId"])
+    choice, = report["candidates"]
+    assert choice["splitTick"] == tick
+    assert [e["value"]["dots"] for e in choice["added"]] == dots
+    candidate = split_rest(score, report["sourceSha256"], choice["eventId"], tick)
+    assert sha256(candidate).hexdigest() == choice["candidateSha256"]
+~~~
+
+| Field | Meaning / 意味 |
+|---|---|
+| startTick, endTickExclusive, gridTicks | Absolute Source Tick range and 120-tick grid step / スコア先頭からの休符の範囲と刻み幅 |
+| candidates | Complete split previews in increasing splitTick order, including both written values and candidateSha256 / 位置順の分割結果とハッシュ |
+| excluded | Rejected internal grid positions with the same diagnostic as the edit / 対象外の位置と診断 |
+| reason | null when any cut is possible. NO_INTERIOR_GRID_POINT for no interior position, NO_SUPPORTED_SPLIT when every tested position failed, TUPLET_REST for a tuplet / 候補あり・内部位置なし・全位置が対象外・連符内を区別 |
+
+Endpoints are never offered. UNKNOWN_EVENT and NOT_REST indicate invalid selections. A changed input fails adoption with STALE_SOURCE. The [Python checks](check_rest_split.py) cover 216 positions per SDK across seven meters, two voices and two 5/8 groupings. All 22 accepted positions round-trip exactly on this fixture set. [TypeScript replay](../../../tools/check_rest_split.mjs) checks a 6/8 pickup, the candidate hash and rejection of stale input.

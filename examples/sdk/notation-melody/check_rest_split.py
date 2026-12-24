@@ -4,8 +4,8 @@ import json
 
 from ostf_sdk.core import (CoreNotePlacement, stage_notation_beams, stage_notation_ending,
                            stage_notation_rests, stage_piano_score)
-from move_staff import (StaffEditError, inspect_beams, inspect_rest_joins, join_rests, preview_rest_join,
-                        preview_rest_split, split_rest)
+from move_staff import (StaffEditError, inspect_beams, inspect_rest_joins, inspect_rest_splits,
+                        join_rests, preview_rest_join, preview_rest_split, split_rest)
 
 
 def digest(data):
@@ -45,6 +45,7 @@ def check():
     reject("STALE_SOURCE", result, key, 1200, digest(source))
 
     short = stage_notation_ending(source, 720).copy_bytes()
+    assert 960 in [c["splitTick"] for c in inspect_rest_splits(short, key)["candidates"]]
     divided = split_rest(short, digest(short), key, 960)
     assert inspect_beams(divided)["measures"] == inspect_beams(short)["measures"]
     assert stage_notation_rests(divided, kept).copy_bytes() == short
@@ -55,6 +56,7 @@ def check():
     triplet = stage_notation_beams(triplet).copy_bytes()
     rest = next(e for e in json.loads(triplet)["notation"]["events"]
                 if e["kind"] == "rest" and "timeModification" in e["value"])
+    assert inspect_rest_splits(triplet, rest["id"])["reason"] == "TUPLET_REST"
     reject("TUPLET_REST", triplet, rest["id"], 240)
     reject("NOT_REST", triplet, "event:lead:0", 120)
     print("PASS pickup, compound full rest, short final bar, exact reversal and 10 rejection cases")
@@ -152,8 +154,46 @@ def check_join():
     print("PASS full-bar, short ending and three-rest joins, 11 rejection cases")
 
 
+def check_split_positions():
+    # Expected measure-relative ticks, independent of SDK enumeration.
+    profiles = [
+        ((0, 3, 4), [480, 720, 960]),
+        ((0, 4, 4), [240, 480, 960, 1440, 1680]),
+        ((0, 5, 8), [720]), ((0, 5, 8, [2, 3]), [480]),
+        ((0, 6, 8), [720]), ((0, 7, 8), []),
+        ((0, 9, 8), []), ((0, 12, 8), []),
+    ]
+    checked = accepted = 0
+    for meter, offsets in profiles:
+        source = stage_piano_score(2, [], [], [], meters=[meter], pickup_ticks=480).copy_bytes()
+        rows = inspect_beams(source)["events"]
+        for voice in ("voice", "lower-voice"):
+            key = next(r["eventId"] for r in rows if r["voiceId"] == voice and r["measureId"] == "bar:1")
+            scan = inspect_rest_splits(source, key)
+            assert scan["sourceSha256"] == digest(source)
+            assert scan["startTick"] == 480 and scan["endTickExclusive"] == 480 + meter[1]*1920//meter[2]
+            assert scan["reason"] == (None if offsets else "NO_SUPPORTED_SPLIT")
+            assert [c["splitTick"]-480 for c in scan["candidates"]] == offsets, (meter, scan)
+            positions = [c["splitTick"] for c in scan["candidates"] + scan["excluded"]]
+            assert sorted(positions) == list(range(600, scan["endTickExclusive"], 120))
+            for choice in scan["candidates"]:
+                args = source, digest(source), key, choice["splitTick"]
+                assert preview_rest_split(*args) == choice
+                changed = split_rest(*args)
+                assert digest(changed) == choice["candidateSha256"]
+                assert all(e["voiceId"] == voice for e in choice["added"])
+                assert join_rests(changed, digest(changed), [e["id"] for e in choice["added"]]) == source
+                accepted += 1
+            for blocked in scan["excluded"]:
+                assert blocked["reason"] == "UNSUPPORTED_REST_SPLIT"
+                reject(blocked["reason"], source, key, blocked["splitTick"])
+            checked += len(positions)
+    print(f"PASS {checked} split positions, {accepted} accepted, both voices and seven meters")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
     check()
     check_join()
+    check_split_positions()

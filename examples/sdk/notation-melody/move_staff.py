@@ -164,8 +164,7 @@ def _stage_rests(doc, source, expected_sha256, event_ids, *, split=False, source
     raise StaffEditError("UNSUPPORTED_REST_SPLIT" if split else "UNSUPPORTED_REST_JOIN")
 
 
-def inspect_rest_joins(source: bytes, event_id: str) -> dict:
-    """List every contiguous join containing this written rest, without adopting one."""
+def _rest_anchor(source, event_id):
     if not isinstance(source, bytes) or len(source) > LIMIT:
         raise StaffEditError("INVALID_SOURCE")
     revision = hashlib.sha256(source).hexdigest()
@@ -183,7 +182,45 @@ def inspect_rest_joins(source: bytes, event_id: str) -> dict:
               "candidates": [], "excluded": [], "reason": None}
     if "timeModification" in anchor["value"]:
         report["reason"] = "TUPLET_REST"
+    return doc, index, report
+
+
+def inspect_rest_splits(source: bytes, event_id: str) -> dict:
+    """Check every internal sixteenth-grid cut using the actual rest writer."""
+    doc, index, report = _rest_anchor(source, event_id)
+    notation = doc["notation"]
+    anchor = notation["events"][index]
+    bar = next(i for i, m in enumerate(notation["measures"]) if m["id"] == anchor["measureId"])
+    origin = sum(_ticks(m["durationQuarter"]) for m in notation["measures"][:bar])
+    offset = _ticks(anchor["offsetQuarter"])
+    start = origin + offset
+    end = start + _ticks(anchor["durationQuarter"])
+    step = doc["ppq"] // 4
+    report.update(startTick=start, endTickExclusive=end, gridTicks=step, staffId=anchor["staffId"])
+    if report["reason"]:
         return report
+    # Explicit rest offsets use the measure grid, including in a pickup.
+    for tick in range(start + step - offset % step, end, step):
+        try:
+            _, preview = _stage_rests(doc, source, report["sourceSha256"], [event_id],
+                                      split=True, source_tick=tick)
+        except StaffEditError as exc:
+            report["excluded"].append({"splitTick": tick, "reason": str(exc)})
+        else:
+            report["candidates"].append(preview)
+    if not report["candidates"]:
+        report["reason"] = "NO_SUPPORTED_SPLIT" if report["excluded"] else "NO_INTERIOR_GRID_POINT"
+    return report
+
+
+def inspect_rest_joins(source: bytes, event_id: str) -> dict:
+    """List every contiguous join containing this written rest, without adopting one."""
+    doc, index, report = _rest_anchor(source, event_id)
+    if report["reason"]:
+        return report
+    revision = report["sourceSha256"]
+    events = doc["notation"]["events"]
+    anchor = events[index]
 
     def limit(step):
         i = index
@@ -388,7 +425,7 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join", "inspect", "split-rest", "join-rests", "inspect-rest-joins"])
+    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join", "inspect", "split-rest", "join-rests", "inspect-rest-joins", "inspect-rest-splits"])
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--event-id", action="append", default=[],
                         help="Written note, grace or rest event ID. Repeat for a selection.")
@@ -397,7 +434,7 @@ def main():
                         help="Report beam or rest changes as JSON without writing a score.")
     parser.add_argument("--at-tick", type=int, help="Absolute Source Tick for split-rest.")
     args = parser.parse_args()
-    if args.target not in ("inspect", "inspect-rest-joins") and not args.sha256:
+    if args.target not in ("inspect", "inspect-rest-joins", "inspect-rest-splits") and not args.sha256:
         parser.error("--sha256 is required for edits and previews")
     try:
         source = sys.stdin.buffer.read(LIMIT + 1)
@@ -419,10 +456,11 @@ def main():
             return 0
         if args.at_tick is not None:
             raise StaffEditError("INVALID_SELECTION")
-        if args.target == "inspect-rest-joins":
+        if args.target in ("inspect-rest-joins", "inspect-rest-splits"):
             if args.ids or len(args.event_id) != 1 or args.preview or args.sha256 is not None:
                 raise StaffEditError("INVALID_SELECTION")
-            print(json.dumps(inspect_rest_joins(source, args.event_id[0])))
+            inspect = inspect_rest_splits if args.target == "inspect-rest-splits" else inspect_rest_joins
+            print(json.dumps(inspect(source, args.event_id[0])))
             return 0
         if args.target == "inspect":
             if args.ids or args.event_id or args.preview or args.sha256 is not None:
