@@ -155,4 +155,45 @@ ZH · 开发版 Python CLI 保留 3+2 拍组、五连音和第 912 Tick 的符�
 | beam positions, levels or hooks | Cannot reproduce the written beams / 連桁の位置・段数・向きが再現できない |
 | manual tie split ownership | Cannot retain the requesting note ID / 分割を指定した音の情報が失われる |
 
-Windows x64 · CPython 3.12.14 · 118 XML cases across 5/8, 6/8, 7/8, 9/8 and 12/8. The supplied XML → OSTF → MXL → OSTF → XML example matched byte for byte. External editors and XSD validation were not tested for these cases. / 118通りの XML 往復と、添付例の MXL 経由での XML バイト一致を確認。今回の素材は外部エディターと XSD で未検証です。
+Windows x64 · CPython 3.12.14 · 118 XML cases across 5/8, 6/8, 7/8, 9/8 and 12/8. The supplied XML → OSTF → MXL → OSTF → XML example matched byte for byte. [Independent checks](#pickup-reader) / 118通りの XML 往復と、添付例の MXL 経由での XML バイト一致を確認。[独立検証](#pickup-reader)
+
+<a id="pickup-reader"></a>
+
+## Silent pickups / 休符だけの弱起 / Anacrusas en silencio / 仅含休止符的弱起
+
+EN · The development Python CLI writes rests with explicit values in a silent pickup. It still accepts the earlier SDK measure-rest spelling and converts it on export. A dotted pickup rest does not select dotted notation for later pitches. Ordinary full bars keep their measure rests.
+
+JA · 開発版の Python CLI では、弱起の声部全体が休符なら、拍のまとまりに合わせて休符の音価を明記します。旧 SDK の小節休符も読み込め、再出力時に新しい表記になります。弱起の付点休符は後続音の付点・タイの選択に影響しません。通常小節の小節休符はそのままです。
+
+ES · La CLI de Python en desarrollo escribe valores explícitos para los silencios que cubren la anacrusa. Acepta la grafía anterior y la convierte al exportar. El puntillo del silencio no cambia la escritura de las notas posteriores. Se conservan los silencios de compás completo.
+
+ZH · 开发版 Python CLI 为占满弱起小节的休止符明确标注时值。旧版写法仍可读取，再导出时转换。弱起的附点休止符不会影响后续音符的附点或延音线。普通完整小节保留整小节休止符。
+
+| Source Tick · 480 PPQ | OSTF | Earlier XML / 旧表記 · Verovio | Develop XML / 新表記 · Verovio |
+|---|---:|---:|---:|
+| First attack / 最初の発音 | 480 | 0 | 480 |
+| 5/8 (3+2) · tuplet / 連符 | 1200 | 720 | 1200 |
+| 7/8 (2+3+2) · tuplet / 連符 | 2880 | 2400 | 2880 |
+
+[Tests / 試験](../../../sdk/python/tests/test_musicxml_export.py) · [W3C MusicXML 4.0 schema](https://github.com/w3c/musicxml/tree/v4.0/schema) · [Verovio 5.6.0](https://pypi.org/project/verovio/5.6.0/) (LGPL-3.0-only, optional test tool)
+
+Windows x64 · CPython 3.12.14 · lxml 6.1.1 · Verovio 5.6.0. With both checks enabled, 32 MusicXML tests passed. For 118 placements plus the supplied 5/8 fixture the tests validate XML, render SVG and compare MEI meter, beam groups, tie endpoints and rational note times. The pickup tests cover 46 lengths across seven meters and two mixed-meter piano cases. No DAW, audio playback or visual layout review.
+
+両検証を有効にして32件合格。118通りと添付の5/8作例では、XSD適合、SVG生成、MEIの拍子・連桁・タイ接続・分数による音符位置を照合しました。弱起は7種類の拍子で46通りと変拍子のピアノ譜2例を確認。DAW、音声再生、目視によるレイアウト評価は未検証です。
+
+Use the three unmodified schema files from tag v4.0 in one directory. Set the XSD path below for your copy. The tests resolve the two schema imports locally. Without these options the normal SDK suite skips the external checks. / 公式 v4.0 の3ファイルを同じフォルダーに置き、パスを指定します。外部検証は任意です。
+
+~~~powershell
+python -m pip install lxml==6.1.1 verovio==5.6.0
+$env:PYTHONPATH = (Resolve-Path sdk/python/src).Path
+$env:OSTF_MUSICXML_XSD = (Resolve-Path schema/musicxml.xsd).Path
+$env:OSTF_MUSICXML_VEROVIO = '1'
+python -B -m unittest discover -s sdk/python/tests -p 'test_musicxml*.py'
+~~~
+
+| Input | SHA-256 |
+|---|---|
+| musicxml.xsd | `bfe37ed25a9ec00e6f2591d53df260b84efe12aed209ba3ac0a76f9287665a99` |
+| xml.xsd | `616a3077df5cfc954ac74a75abe9697b95eef7a85dbe09367d995a483e840eb5` |
+| xlink.xsd | `6e601f8eeb41618b50e4c7f944dff754e57ea43b602755470dda24c9c2f6df92` |
+| verovio-5.6.0-cp312-cp312-win_amd64.whl | `a65fd42a139868cfa04601d37b54a56ea296ffd2736b0e12294fb6a51ccbbe65` |

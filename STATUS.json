@@ -28980,7 +28980,8 @@
     "directTieBeams": "Development stageNotationSplits and stage_notation_splits retain primary breaks by voice, measure and tick and reject lost breaks at /notation/spans. Windows x64, 40 notation melody tests per SDK, splits.mjs and splits.py, both voices, grace anchors, exact rejoin. Published 1.1.27 adds two unintended breaks in tools/check_rest_split.mjs --expect-legacy-beams. No release or DAW test.",
     "groupedTuplets": "Development stageNotationMelody / stagePianoScore and Python equivalents support triplets and quintuplets in complete two-eighth groups of full eighth-meter bars. Windows x64 tools/check_grouped_tuplets.mjs matched 118 source and split hashes with exact rejoin, plus 76 rejections. 41 notation tests per SDK, 72 existing voice cases. SDK 1.1.27 rejects the new 5/8 placement. No DAW or release.",
     "groupedBeamXml": "Development Python CLI, sdk/python/src/ostf_sdk/_musicxml_export.py and _musicxml_import.py preserve numbered beams and hooks, reject manual split ownership loss. Windows x64 CPython 3.12.14, 29 MusicXML tests including 118 XML projections, examples/sdk/musicxml-playback/grouped-beams.musicxml replayed through MXL. No external editor or XSD on new cases. No release.",
-    "next": "Validate the grouped beam fixtures against MusicXML 4.0 XSD and an independent notation reader."
+    "silentPickupXml": "Develop Python CLI sdk/python/src/ostf_sdk/_musicxml_export.py and _musicxml_import.py spell silent pickups by beat and normalize previous SDK input. Windows x64 CPython 3.12.14 lxml 6.1.1 Verovio 5.6.0 with W3C 4.0 XSD, 32 tests including 118 grouped tuplet cases, 46 pickups and two mixed-meter piano scores. No DAW or audio test. See examples/sdk/musicxml-playback/roundtrip.md#pickup-reader.",
+    "next": "Check silent pickup timing with multiple MusicXML parts and mixed sounding and silent voices."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",

@@ -11,7 +11,7 @@ from . import ByteSequence, SdkError
 from ._json import parse_json
 from ._musicxml_lyrics import detach_lines, write_lines
 from ._musicxml_parts import _check, _split_scores
-from ._notation_melody import _LIMIT, _review
+from ._notation_melody import _LIMIT, _meter_map, _review
 
 
 def _unsupported():
@@ -135,6 +135,37 @@ def _note(bar, event, voice, chord, ties, tuplets, piano, beams):
                 element.set("show-number", "actual")
 
 
+def _spell_pickup(bar, ticks, meter):
+    """Give a silent pickup explicit beat lengths instead of a nominal full-bar rest."""
+    bars, _ = _meter_map(1, [(0, *meter)], ticks, (0, "regular"))
+    values = {240: "eighth", 480: "quarter", 720: "quarter"}
+    items = []
+    for item in bar:
+        rest = item.find("rest")
+        # Only normalize the exact earlier SDK spelling. Never remove unknown XML.
+        if (item.tag != "note" or rest is None or rest.attrib != {"measure": "yes"}
+                or len(rest) or (rest.text or "").strip() or item.findtext("duration") != str(ticks)
+                or [e.tag for e in item] not in (["rest", "duration", "voice"], ["rest", "duration", "voice", "staff"])
+                or item.attrib or any(e.attrib or len(e) for e in item[1:])):
+            items.append(item)
+            continue
+        start = 0
+        for stop in bars[0].ends:
+            length = stop - start
+            note = ET.Element("note")
+            ET.SubElement(note, "rest", measure="no")
+            _text(note, "duration", length)
+            _text(note, "voice", item.findtext("voice"))
+            _text(note, "type", values[length])
+            if length == 720:
+                ET.SubElement(note, "dot")
+            if item.find("staff") is not None:
+                _text(note, "staff", item.findtext("staff"))
+            items.append(note)
+            start = stop
+    bar[:] = items
+
+
 def _export_part(data):
     notation, lyrics, title, bpm, meters = _score(data)
     piano = len(notation["staves"]) == 2
@@ -197,6 +228,8 @@ def _export_part(data):
                 _note(bar, event, number, group is not None and group == previous, ties, tuplets[event["id"]], piano, beams[event["id"]])
                 previous = group
                 write_lines(bar[-1], lyrics.get(event["id"], ()))
+        if measure.get("implicit"):
+            _spell_pickup(bar, _ticks(measure["durationQuarter"]), meters[0])
     output = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     if len(output) > _LIMIT:
         raise SdkError("SDK.RESOURCE_LIMIT", "MusicXML exceeds 1 MiB.")

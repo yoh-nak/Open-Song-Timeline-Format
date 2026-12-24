@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 
 from . import SdkError
 from ._musicxml import MusicXmlTempoError, read_xml
-from ._musicxml_export import _export_musicxml, _export_part
+from ._musicxml_export import _export_musicxml, _export_part, _spell_pickup
 from ._musicxml_lyrics import read_lines, vocal_data
 from ._musicxml_parts import _MAX_PARTS, _check, _join_scores
 from ._notation_melody import (_DOTTED, _LIMIT, _VALUES, stage_notation_beams,
@@ -138,7 +138,10 @@ def _read_notes(part, piano, lines, rests):
             modification = item.find("time-modification")
             if modification is not None and item.find("notations/tuplet[@type='start']") is not None:
                 groups.append(("lower" if hand else "melody", onset, _number(modification.findtext("actual-notes"))))
-            if item.find("dot") is not None or item.findtext("type") == "16th" and modification is None:
+            # A dotted pickup rest spells elapsed time and says nothing about
+            # whether the writer used dotted rhythm for the following pitches.
+            pickup_rest = not index and bar.get("implicit") == "yes" and item.find("rest[@measure='no']") is not None
+            if not pickup_rest and (item.find("dot") is not None or item.findtext("type") == "16th" and modification is None):
                 dotted = True
             if previous is None:
                 rest = item.find("rest")
@@ -172,8 +175,12 @@ def _read_notes(part, piano, lines, rests):
     upper, lower = [[CoreNotePlacement(*row) for row in voice] for voice in voices]
     options = dict(dotted=dotted, tuplets=groups, meters=meters, pickup_ticks=pickup)
     if piano:
-        return stage_piano_score(len(part), upper, lower, cross, **options)
-    return stage_notation_melody(len(part), upper, lower_voice=lower if dual else None, allow_chords=True, **options)
+        result = stage_piano_score(len(part), upper, lower, cross, **options)
+    else:
+        result = stage_notation_melody(len(part), upper, lower_voice=lower if dual else None, allow_chords=True, **options)
+    if pickup:
+        _spell_pickup(part[0], pickup, meters[0][1:])
+    return result
 
 
 def _split_member(note, lengths, types):

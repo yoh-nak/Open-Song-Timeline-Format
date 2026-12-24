@@ -20,7 +20,7 @@ Inspect score layout and preview an initial tempo or repeats before staging an e
 
 | Current support | Usage and evidence |
 |---|---|
-| Develop Python CLI, Windows x64. 118 XML round-trips with grouped tuplets and beams, hooks and MXL replay. Rejects manual tie requests. New cases untested in editors or against XSD. | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) · [Grouped beams](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) |
+| Develop Python CLI, Windows x64. MusicXML 4.0 XSD and Verovio 5.6.0, 118 grouped tuplets and 46 silent pickups. MXL replay. No DAW or audio test. | [MusicXML interchange](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [Import contract](../../examples/sdk/musicxml-playback/stable-import.md#en) · [Export guide](../../examples/sdk/musicxml-playback/export.md#en) · [Grouped beams](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) · [Silent pickups](../../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader) |
 
 <a id="piano-staff"></a>
 ## Piano staff, beam and rest editing
