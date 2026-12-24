@@ -137,15 +137,18 @@ static float gain(const peak_insert *s, unsigned step) {
 }
 
 static int32_t prime_history(peak_insert *s, const float *left, const float *right,
-                             size_t frames, size_t stride, const float *trims) {
-    if (!s || frames<s->delay || frames>SIZE_MAX/(stride*sizeof(float)) || (frames && (!left || !right)))
+                             size_t frames, size_t stride, const float *trims,
+                             const peak_trim_pair *pairs) {
+    if (!s || frames<s->delay || (pairs && frames>SIZE_MAX/sizeof *pairs) ||
+        frames>SIZE_MAX/(stride*sizeof(float)) || (frames && (!left || !right)))
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     const double fixed=gain(s,s->step);
     // Check the entire read-only interval before discarding pending audio.
     for (size_t i=0;i<frames;++i) {
         const double g=trims ? trims[i] : fixed;
-        if (!(g>=0 && g<=4)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-        const double l=left[i*stride]*g, r=right[i*stride]*g;
+        const double gl=pairs ? pairs[i].left : g, gr=pairs ? pairs[i].right : g;
+        if (!(gl>=0 && gl<=4 && gr>=0 && gr<=4)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+        const double l=left[i*stride]*gl, r=right[i*stride]*gr;
         if (!(l>=-FLT_MAX && l<=FLT_MAX && r>=-FLT_MAX && r<=FLT_MAX))
             return PORTABLE_DSP_C_NUMERIC_ERROR;
     }
@@ -156,8 +159,8 @@ static int32_t prime_history(peak_insert *s, const float *left, const float *rig
         for (size_t i=0;i<n;++i) {
             const double g=trims ? trims[at+i] : fixed;
             const float l=left[(at+i)*stride], r=right[(at+i)*stride];
-            s->scratch[2*i]=(float)(l*g);
-            s->scratch[2*i+1]=(float)(r*g);
+            s->scratch[2*i]=(float)(l*(pairs ? pairs[at+i].left : g));
+            s->scratch[2*i+1]=(float)(r*(pairs ? pairs[at+i].right : g));
             // Only the last lookahead survives replay. Cursor stays at zero.
             if (s->dry && at+i>=frames-s->delay) {
                 const size_t j=at+i-(frames-s->delay);
@@ -174,32 +177,32 @@ static int32_t prime_history(peak_insert *s, const float *left, const float *rig
 
 int32_t peak_prime_history(peak_insert *s, const float *left, const float *right, size_t frames) {
     if (!s || frames!=s->delay) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    return prime_history(s,left,right,frames,1,NULL);
+    return prime_history(s,left,right,frames,1,NULL,NULL);
 }
 
 int32_t peak_prime_history_lr(peak_insert *s, const float *lr, size_t frames, size_t samples) {
     if (!s || frames!=s->delay || samples!=2*frames) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    return prime_history(s,lr,frames && lr ? lr+1 : NULL,frames,2,NULL);
+    return prime_history(s,lr,frames && lr ? lr+1 : NULL,frames,2,NULL,NULL);
 }
 
 int32_t peak_prime_trim(peak_insert *s, const float *left, const float *right,
                         size_t frames, const float *trims, size_t count) {
     if (!s || frames!=s->delay || count!=frames || (frames && !trims)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    return prime_history(s,left,right,frames,1,trims);
+    return prime_history(s,left,right,frames,1,trims,NULL);
 }
 
 int32_t peak_prime_trim_lr(peak_insert *s, const float *lr, size_t frames, size_t samples,
                            const float *trims, size_t count) {
     if (!s || frames!=s->delay || samples!=2*frames || count!=frames || (frames && !trims))
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    return prime_history(s,lr,frames && lr ? lr+1 : NULL,frames,2,trims);
+    return prime_history(s,lr,frames && lr ? lr+1 : NULL,frames,2,trims,NULL);
 }
 
 int32_t peak_replay(peak_insert *s, const float *left, const float *right, size_t frames,
                     const float *trims, size_t count, size_t budget) {
     if (!s || count!=frames || (frames && !trims)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     if (frames>budget) return PORTABLE_DSP_C_RESOURCE_LIMIT;
-    return prime_history(s,left,right,frames,1,trims);
+    return prime_history(s,left,right,frames,1,trims,NULL);
 }
 
 int32_t peak_replay_lr(peak_insert *s, const float *lr, size_t frames, size_t samples,
@@ -207,7 +210,7 @@ int32_t peak_replay_lr(peak_insert *s, const float *lr, size_t frames, size_t sa
     if (!s || frames>SIZE_MAX/2 || samples!=2*frames || count!=frames || (frames && !trims))
         return PORTABLE_DSP_C_INVALID_ARGUMENT;
     if (frames>budget) return PORTABLE_DSP_C_RESOURCE_LIMIT;
-    return prime_history(s,lr,frames && lr ? lr+1 : NULL,frames,2,trims);
+    return prime_history(s,lr,frames && lr ? lr+1 : NULL,frames,2,trims,NULL);
 }
 
 int32_t peak_set_trim(peak_insert *s, float trim) {
@@ -354,15 +357,20 @@ static void apply_limits(peak_insert *s, float *left, float *right, size_t n, si
 }
 
 static int32_t process(peak_insert *s, float *left, float *right, size_t n, size_t stride,
-                       const peak_limit_event *events, size_t count) {
+                       const peak_limit_event *events, size_t count, const peak_trim_pair *pairs) {
     int32_t valid=validate_block(s,left,right,n,stride,events,count);
     if (valid || !n) return valid;
+    if (pairs && (overlaps(pairs,n*sizeof *pairs,left,n*stride*sizeof(float)) ||
+                  (stride==1 && overlaps(pairs,n*sizeof *pairs,right,n*sizeof(float)))))
+        return PORTABLE_DSP_C_INVALID_ARGUMENT;
     // Advance a private cursor and stage both channels before touching the stream.
     unsigned step=s->step;
     for (size_t i=0;i<n;++i) {
         if (step<64) ++step;
         const double g=gain(s,step);
-        const double l=left[i*stride]*g, r=right[i*stride]*g;
+        const double gl=pairs ? pairs[i].left : g, gr=pairs ? pairs[i].right : g;
+        if (pairs && !(gl>=0 && gl<=4 && gr>=0 && gr<=4)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+        const double l=left[i*stride]*gl, r=right[i*stride]*gr;
         if (!(l>=-FLT_MAX && l<=FLT_MAX && r>=-FLT_MAX && r<=FLT_MAX))
             return PORTABLE_DSP_C_NUMERIC_ERROR;
         s->scratch[2*i]=(float)l;
@@ -387,7 +395,7 @@ int32_t peak_process(peak_insert *s, float *left, float *right, size_t n) {
 
 int32_t peak_process_events(peak_insert *s, float *left, float *right, size_t n,
                             const peak_limit_event *events, size_t count) {
-    return process(s,left,right,n,1,events,count);
+    return process(s,left,right,n,1,events,count,NULL);
 }
 
 int32_t peak_process_lr(peak_insert *s, float *lr, size_t n, size_t samples) {
@@ -397,7 +405,35 @@ int32_t peak_process_lr(peak_insert *s, float *lr, size_t n, size_t samples) {
 int32_t peak_process_events_lr(peak_insert *s, float *lr, size_t n, size_t samples,
                                const peak_limit_event *events, size_t count) {
     if (!s || n>s->maximum || samples!=2*n) return PORTABLE_DSP_C_INVALID_ARGUMENT;
-    return process(s,lr,n && lr ? lr+1 : NULL,n,2,events,count);
+    return process(s,lr,n && lr ? lr+1 : NULL,n,2,events,count,NULL);
+}
+
+int32_t peak_process_pairs(peak_insert *s, float *left, float *right, size_t n,
+                           const peak_trim_pair *pairs, size_t length,
+                           const peak_limit_event *events, size_t count) {
+    if (!s || n>s->maximum || length!=n || (n && !pairs)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return process(s,left,right,n,1,events,count,pairs);
+}
+
+int32_t peak_replay_pairs(peak_insert *s, const float *left, const float *right, size_t n,
+                          const peak_trim_pair *pairs, size_t length, size_t budget) {
+    if (!s || length!=n || (n && !pairs)) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    if (n>budget) return PORTABLE_DSP_C_RESOURCE_LIMIT;
+    return prime_history(s,left,right,n,1,NULL,pairs);
+}
+
+int32_t peak_process_pairs_lr(peak_insert *s, float *lr, size_t n, size_t samples,
+                           const peak_trim_pair *pairs, size_t length,
+                           const peak_limit_event *events, size_t count) {
+    if (!s || n>s->maximum || length!=n || (n && !pairs) || n>SIZE_MAX/2 || samples!=2*n) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    return process(s,lr,n && lr ? lr+1 : NULL,n,2,events,count,pairs);
+}
+
+int32_t peak_replay_pairs_lr(peak_insert *s, const float *lr, size_t n, size_t samples,
+                          const peak_trim_pair *pairs, size_t length, size_t budget) {
+    if (!s || length!=n || (n && !pairs) || n>SIZE_MAX/2 || samples!=2*n) return PORTABLE_DSP_C_INVALID_ARGUMENT;
+    if (n>budget) return PORTABLE_DSP_C_RESOURCE_LIMIT;
+    return prime_history(s,lr,n && lr ? lr+1 : NULL,n,2,NULL,pairs);
 }
 
 static int32_t drain(peak_insert *s, float *left, float *right, size_t capacity,

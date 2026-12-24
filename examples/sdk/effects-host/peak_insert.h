@@ -105,6 +105,21 @@ int32_t peak_process_events(peak_insert *s, float *left, float *right, size_t n,
                             const peak_limit_event *events, size_t count);
 int32_t peak_process_events_lr(peak_insert *s, float *lr, size_t n, size_t samples,
                                const peak_limit_event *events, size_t count);
+/* Absolute input gains, one pair per frame, finite linear 0..4.
+   Replaces shared trim for this call. Its ramp still advances in process.
+   Borrow immutable pairs disjoint from audio. Same cap events as above.
+   Replay freezes controls and uses the same frame budget as peak_replay. */
+typedef struct peak_trim_pair { float left, right; } peak_trim_pair;
+int32_t peak_process_pairs(peak_insert *s, float *left, float *right, size_t n,
+                           const peak_trim_pair *pairs, size_t length,
+                           const peak_limit_event *events, size_t count);
+int32_t peak_replay_pairs(peak_insert *s, const float *left, const float *right, size_t n,
+                          const peak_trim_pair *pairs, size_t length, size_t budget);
+int32_t peak_process_pairs_lr(peak_insert *s, float *lr, size_t n, size_t samples,
+                           const peak_trim_pair *pairs, size_t length,
+                           const peak_limit_event *events, size_t count);
+int32_t peak_replay_pairs_lr(peak_insert *s, const float *lr, size_t n, size_t samples,
+                          const peak_trim_pair *pairs, size_t length, size_t budget);
 /* Drain the delayed output in either layout. Stop on zero written with
    positive capacity. Reset before resuming after a nonempty drain. */
 int32_t peak_drain(peak_insert *s, float *left, float *right, size_t capacity, size_t *written);

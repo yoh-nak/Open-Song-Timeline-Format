@@ -12,7 +12,7 @@ def inspect(units):
     for ir in units:
         for name, body in re.findall(r"^define [^@\n]*@([^(]+)\([^\n]*\{(.*?)^\}", ir, re.M | re.S):
             bodies.setdefault(name, set()).add(body)
-    pending = ["peak_replay", "peak_replay_lr", "peak_prime_trim", "peak_prime_trim_lr", "peak_prime_history", "peak_prime_history_lr", "peak_discard_history", "peak_queue_submit_segment", "peak_queue_plan_segment", "peak_queue_submit_at", "peak_queue_plan_span", "peak_queue_poll", "peak_queue_apply_next", "peak_queue_submit", "peak_apply_settings", "peak_save_settings", "peak_display_begin_segment", "peak_display_publish", "peak_display_take", "peak_enable_output_meter", "peak_read_output_meter", "peak_drain_events", "peak_drain_events_lr", "peak_fill_tail_events", "peak_fill_tail_events_lr", "peak_process_events", "peak_process_events_lr", "peak_ramp_output_limit", "peak_set_output_limit", "peak_clear_output_limit", "peak_set_bypass", "peak_fill_tail", "peak_fill_tail_lr", "peak_process", "peak_process_lr", "peak_set_trim", "peak_drain", "peak_drain_lr", "duck_display_begin_segment", "duck_display_publish", "duck_display_take", "duck_read_meter", "duck_save_settings", "duck_process_interleaved", "duck_process", "duck_set_mix", "ping_set_bypass", "ping_get_settings", "ping_process", "ping_process_planar", "ping_process_planar_packet", "ping_process_packet"]
+    pending = ["peak_process_pairs", "peak_process_pairs_lr", "peak_replay_pairs", "peak_replay_pairs_lr", "peak_replay", "peak_replay_lr", "peak_prime_trim", "peak_prime_trim_lr", "peak_prime_history", "peak_prime_history_lr", "peak_discard_history", "peak_queue_submit_segment", "peak_queue_plan_segment", "peak_queue_submit_at", "peak_queue_plan_span", "peak_queue_poll", "peak_queue_apply_next", "peak_queue_submit", "peak_apply_settings", "peak_save_settings", "peak_display_begin_segment", "peak_display_publish", "peak_display_take", "peak_enable_output_meter", "peak_read_output_meter", "peak_drain_events", "peak_drain_events_lr", "peak_fill_tail_events", "peak_fill_tail_events_lr", "peak_process_events", "peak_process_events_lr", "peak_ramp_output_limit", "peak_set_output_limit", "peak_clear_output_limit", "peak_set_bypass", "peak_fill_tail", "peak_fill_tail_lr", "peak_process", "peak_process_lr", "peak_set_trim", "peak_drain", "peak_drain_lr", "duck_display_begin_segment", "duck_display_publish", "duck_display_take", "duck_read_meter", "duck_save_settings", "duck_process_interleaved", "duck_process", "duck_set_mix", "ping_set_bypass", "ping_get_settings", "ping_process", "ping_process_planar", "ping_process_planar_packet", "ping_process_packet"]
     visited = set()
     while pending:
         name = pending.pop()
@@ -65,7 +65,7 @@ def main(sdk):
         except ValueError:
             continue
         raise ValueError(f"Missed injected call {call}")
-    print("Eighteen processing/drain paths and thirty-four controls direct-call audit passed", len(visited), "definitions, 3 negative controls")
+    print("Twenty processing/drain paths and thirty-six controls direct-call audit passed", len(visited), "definitions, 3 negative controls")
 
 
 if __name__ == "__main__":

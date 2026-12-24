@@ -838,7 +838,55 @@ static int replay_test(unsigned hz) {
     return 0;
 }
 
+static int pairs_test(unsigned hz) {
+    peak_insert *s=NULL;
+    CHECK(!peak_create(hz,4,0,0,0,4096,0,&s));
+    CHECK(!peak_set_trim(s,1));
+    peak_trim_pair pairs[]={{4,.5f},{0,2},{1,4}};
+    float l[]={.5f,.125f,.5f},r[]={-.5f,.25f,-.5f};
+    const peak_limit_event cap={2,.5f,0};
+    CHECK(!peak_process_pairs(s,NULL,NULL,0,NULL,0,NULL,0));
+    CHECK(peak_process_pairs(s,l,r,3,pairs,2,NULL,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    CHECK(peak_process_pairs(s,l,r,3,(const peak_trim_pair*)r,3,NULL,0)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    pairs[2].right=NAN;
+    CHECK(peak_process_pairs(s,l,r,3,pairs,3,&cap,1)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+    pairs[2].right=4;
+    r[2]=FLT_MAX;
+    CHECK(peak_process_pairs(s,l,r,3,pairs,3,&cap,1)==PORTABLE_DSP_C_NUMERIC_ERROR);
+    CHECK(l[0]==.5f && r[0]==-.5f && r[2]==FLT_MAX);
+    r[2]=-.5f;
+    CHECK(!peak_process_pairs(s,l,r,3,pairs,3,&cap,1));
+    CHECK(l[0]==1 && r[0]==-.125f && !l[1] && r[1]==.5f && l[2]==.125f && r[2]==-.5f);
+    float next[]={1,-1};
+    CHECK(!peak_process_lr(s,next,1,2) && next[0]==4.f/64 && next[1]==-4.f/64);
+    peak_destroy(s);
+    for (unsigned dry=0;dry<2;++dry) {
+        CHECK(!peak_create_bypassable(hz,2,0,128,2,4096,1,&s));
+        CHECK(!peak_set_bypass(s,dry) && !peak_reset(s,1));
+        peak_insert *ref=NULL;
+        CHECK(!peak_create_bypassable(hz,3,0,128,2,4096,1,&ref));
+        CHECK(!peak_set_bypass(ref,dry) && !peak_reset(ref,1));
+        const float a[]={2,.125f,.25f},b[]={-.5f,.25f,-.125f};
+        float lr[]={2,-.5f,.125f,.25f,.25f,-.125f};
+        CHECK(!peak_process_pairs_lr(ref,lr,3,6,pairs,3,NULL,0));
+        CHECK(!peak_replay_pairs(s,a,b,3,pairs,3,3));
+        CHECK(peak_replay_pairs_lr(s,lr,3,6,pairs,3,2)==PORTABLE_DSP_C_RESOURCE_LIMIT);
+        pairs[2].left=-1;
+        CHECK(peak_replay_pairs_lr(s,lr,3,6,pairs,3,3)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        pairs[2].left=1;
+        float x[4],y[4];
+        size_t u,v;
+        CHECK(!peak_drain_lr(s,x,2,4,&u) && !peak_drain_lr(ref,y,2,4,&v));
+        CHECK(u==2 && v==2 && !memcmp(x,y,sizeof x));
+        CHECK(dry ? (x[0]==a[1] && x[3]==b[2]) : (!x[0] && x[1]>0 && x[1]<.5f));
+        peak_destroy(ref);
+        peak_destroy(s);
+    }
+    return 0;
+}
+
 static int test(unsigned hz) {
+    CHECK(!pairs_test(hz));
     CHECK(!replay_test(hz));
     CHECK(!trim_history_test(hz));
     CHECK(!prime_test(hz));

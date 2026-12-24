@@ -86,6 +86,7 @@ struct Fixture {
     bool scheduled=false, segments=false, cut=false;
     unsigned cuts=0;
     std::vector<float> preroll, history_trim;
+    std::vector<peak_trim_pair> pairs, replay_pairs;
     unsigned release_frames=0;
     bool live_recall=false;
     uint8_t presets[2][PEAK_SETTINGS_BYTES]{};
@@ -108,7 +109,7 @@ struct Fixture {
     unsigned last_count=0;
     std::unique_ptr<ping_insert,decltype(&ping_destroy)> insert{nullptr,ping_destroy};
 
-    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false,bool limit_output=false,unsigned lookahead=0,bool alternate=false,bool protect=false,bool smooth=false,bool automate_tail=false,bool measure=false,bool discard=false,bool prime=false,bool historical=false,bool replay=false,unsigned release=0) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
+    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false,bool limit_output=false,unsigned lookahead=0,bool alternate=false,bool protect=false,bool smooth=false,bool automate_tail=false,bool measure=false,bool discard=false,bool prime=false,bool historical=false,bool replay=false,unsigned release=0,bool independent=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
         source(2*length),expected(2*length),rendered(2*length),
         planar(split),packet(slice),bypass_test(toggle),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
@@ -116,6 +117,7 @@ struct Fixture {
             CHECK(packet);
             automation.resize(capacity);
         }
+        if (independent) pairs.resize(length);
         if (limit_output) {
             CHECK(ducking);
             peak_insert* stage=nullptr;
@@ -191,7 +193,8 @@ struct Fixture {
                         expected[2*i+1]=-.25f;
                     } else {
                         expected[2*i]*=trim;
-                        expected[2*i+1]*=trim;
+                        if (independent) pairs[i]={trim,4.f-trim};
+                        expected[2*i+1]*=independent ? 4.f-trim : trim;
                     }
                 }
                 continue;
@@ -229,6 +232,11 @@ struct Fixture {
             if (historical) {
                 history_trim.resize(span,1.f);
                 for (unsigned k=0;k<ahead;++k) history_trim[span-ahead+k]=float(k)/16;
+            }
+            if (independent) {
+                replay_pairs.resize(span);
+                for (unsigned k=0;k<span;++k)
+                    replay_pairs[k]={history_trim[k],k<ahead ? 1.f : 4.f-history_trim[k]};
             }
             if (prime) {
                 preroll.resize(2*span*(end/8192));
@@ -271,7 +279,8 @@ struct Fixture {
                 const unsigned boundary=(i+ahead)/8192*8192;
                 auto sample=[&](unsigned j) {
                     if (historical && crossing && j/2<boundary)
-                        return dry[j]*float(j/2+ahead-boundary)/16.f;
+                        return dry[j]*(independent && j%2 ? float(boundary-j/2+16)/16.f
+                                                          : float(j/2+ahead-boundary)/16.f);
                     return input[j];
                 };
                 double peak=1.;
@@ -404,8 +413,11 @@ struct Fixture {
                         if (peak_discard_history(limiter.get(),48)) return false;
                     } else if (history_trim.size()>ahead) {
                         const size_t span=history_trim.size();
-                        if (peak_replay_lr(limiter.get(),preroll.data()+2*span*(frame/8192-1),
-                                           span,2*span,history_trim.data(),span,96)) return false;
+                        const float* history=preroll.data()+2*span*(frame/8192-1);
+                        if (replay_pairs.empty()
+                            ? peak_replay_lr(limiter.get(),history,span,2*span,history_trim.data(),span,96)
+                            : peak_replay_pairs_lr(limiter.get(),history,span,2*span,replay_pairs.data(),span,96))
+                            return false;
                     } else if (!history_trim.empty()) {
                         if (peak_prime_trim_lr(limiter.get(),preroll.data()+2*ahead*(frame/8192-1),
                                                ahead,2*ahead,history_trim.data(),ahead)) return false;
@@ -447,7 +459,9 @@ struct Fixture {
                         if (live_recall && t%256==0) continue;
                         changes[count++]={i,t/128%2 ? .5f : .25f,t ? 128u : 0u};
                     }
-                    if (peak_process_events_lr(limiter.get(),dst+2*at,width,2*width,changes,count))
+                    if (pairs.empty()
+                        ? peak_process_events_lr(limiter.get(),dst+2*at,width,2*width,changes,count)
+                        : peak_process_pairs_lr(limiter.get(),dst+2*at,width,2*width,pairs.data()+frame,width,changes,count))
                         return false;
                     if (!collect_caps(width)) return false;
                     at+=width;
@@ -780,7 +794,7 @@ struct PresetSender {
     }
 };
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps,bool save_caps,bool recall,bool queued,bool tracked,bool scheduled,bool segments,bool discard,bool prime,bool historical,bool replay,unsigned release) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead,bool alternate,bool protect,bool smooth,bool batch,bool automate_tail,bool measure,bool show_caps,bool save_caps,bool recall,bool queued,bool tracked,bool scheduled,bool segments,bool discard,bool prime,bool historical,bool replay,unsigned release,bool independent) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -820,7 +834,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
     const unsigned limit=small ? 64 : capacity;
-    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output,ahead,alternate,protect,smooth,automate_tail,measure,discard,prime,historical,replay,release);
+    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output,ahead,alternate,protect,smooth,automate_tail,measure,discard,prime,historical,replay,release,independent);
     f.batch=batch;
     if (recall) f.prepare_recall();
     PresetSender sender;
@@ -1013,8 +1027,8 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
 }
 int main(int argc,char** argv) try {
     if (argc==1) {
-        for (unsigned mode:{0u,1u,2u,3u,4u,5u,6u,7u,8u,9u,10u,11u,12u}) for (unsigned hz:{44100u,48000u}) {
-            Fixture f(hz,509,false,true,2,false,true,false,true,48,mode!=0,mode>=2,mode>=3,mode>=5,mode>=6,mode>=8,mode>=9,mode>=10,mode>=11,mode==12 ? 128u : 0u);
+        for (unsigned mode:{0u,1u,2u,3u,4u,5u,6u,7u,8u,9u,10u,11u,12u,13u}) for (unsigned hz:{44100u,48000u}) {
+            Fixture f(hz,509,false,true,2,false,true,false,true,48,mode!=0,mode>=2,mode>=3,mode>=5,mode>=6,mode>=8,mode>=9,mode>=10,mode>=11,mode>=12 ? 128u : 0u,mode==13);
             if (mode>=7) f.prepare_recall();
             f.batch=mode>=4;
             float block[1018];
@@ -1056,7 +1070,8 @@ int main(int argc,char** argv) try {
         for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) offline(hz,planar);
         return 0;
     }
-    const bool short_release=argc==2 && std::string_view(argv[1])=="--wasapi-peak-release-64-min";
+    const bool independent=argc==2 && std::string_view(argv[1])=="--wasapi-peak-pairs";
+    const bool short_release=independent || (argc==2 && std::string_view(argv[1])=="--wasapi-peak-release-64-min");
     const bool minimum=short_release || (argc==2 && std::string_view(argv[1])=="--wasapi-64-min");
     const bool small=minimum || (argc==2 && std::string_view(argv[1])=="--wasapi-64");
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
@@ -1094,7 +1109,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps,save_caps,recall,queued,tracked,scheduled,segments,discard,prime,historical,replay,release);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u,alternate,protect,smooth,batch,automate_tail,measure,show_caps,save_caps,recall,queued,tracked,scheduled,segments,discard,prime,historical,replay,release,independent);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());
