@@ -867,6 +867,10 @@ The two SDKs produce equivalent Lite data and may serialize numbers differently.
 `convertOstfpToLiteResult` and `convert_ostfp_to_lite_result` apply the same outcome contract to a project archive. Pass the archive bytes, archive limits, the dispensable wrapper project ID, output byte and event limits and artifact locations. Without a wrapper ID the strict operation checks that the project identity can be retained. Authorizing Song omissions requires the wrapper ID. Refusal entries carry a member path and JSON pointer. The source identity refers to the entire original archive. [JavaScript example](../examples/sdk/lite-projection/result.mjs) · [Python example](../examples/sdk/lite-projection/result.py)
 
 <a id="dawproject"></a>
+## Score workspace · Python CLI preview
+
+`ostf-score-edit init|status|preview|apply|undo|export` works on a private SQLite copy of one Core 6.0.0 or score-only OSTFP project. The development wheel checks the selection, revision, proposal and approved output before committing. The previous bytes remain available for one Undo after restart. [Arguments and diagnostics](python/README.md#score-workspace--python-cli-preview) · [Example](../examples/sdk/tools-editing/README.md#compare-score-edits)
+
 ## DAWproject 1.0 notes · Python CLI preview
 
 Use the development SDK to move a Core 6.0.0 arrangement to a new DAWproject file or create a new Core score from its note clips. [Run both directions](../examples/sdk/dawproject-cli.md#en). The previous example remains available with its own arguments. No released wheel or host integration is implied.

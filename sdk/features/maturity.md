@@ -15,7 +15,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **30** · △ Experimental **35** · E Reference example **55**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **31** · △ Experimental **35** · E Reference example **54**
 
 **Plans and gaps**  ◇ Planned **4** · × Unsupported **1** ([Instrument stems](#scope-stems))
 
@@ -31,7 +31,7 @@ Each row rates one scope. A stable feature can have an experimental extension. C
 - **DAW · ● Wired (6)**　[Score and project I/O](#scope-score-io) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [VST3 host](#scope-hosts)
 - **DAW · D Dev build (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · import](#scope-musicxml) · [Offline serial DSP](#scope-serial)
 - **DAW · ✓ Tested (4)**　[Sine synthesizer](#scope-sine) · [Portable DSP block processing](#scope-dsp) · [Filters and EQ](#scope-filters) · [Dynamics](#scope-dynamics)
-- **Plug-in · T Test host (24)**　[OSTF Synth · CLAP instrument](#scope-instrument-clap) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [Apply, save and undo score changes](#scope-tool-save) · [Project Sync · change notifications](#scope-sync-view) · [Read permissions and background refresh](#scope-sync-grants) · [Undo and delayed notifications](#scope-sync-undo) · [Read plug-in parameters](#scope-param-list) · [Live parameter changes](#scope-param-write) · [Parameter change notifications](#scope-param-notify) · [Block automation](#scope-param-block) · [Saved automation points](#scope-param-points) · [Independent plug-in instances](#scope-param-pair) · [Save and restore plug-in state](#scope-param-state) · [Inspect and reorder effects](#scope-chain-order) · [Insert an effect](#scope-chain-add) · [Remove an effect](#scope-chain-remove) · [Replace and recover effects](#scope-chain-replace) · [External app control](#scope-tools-client) · [VST3 host](#scope-hosts) · [CLAP host](#scope-clap) · [AUv3 host](#scope-au)
+- **Plug-in · T Test host (23)**　[OSTF Synth · CLAP instrument](#scope-instrument-clap) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [Project Sync · change notifications](#scope-sync-view) · [Read permissions and background refresh](#scope-sync-grants) · [Undo and delayed notifications](#scope-sync-undo) · [Read plug-in parameters](#scope-param-list) · [Live parameter changes](#scope-param-write) · [Parameter change notifications](#scope-param-notify) · [Block automation](#scope-param-block) · [Saved automation points](#scope-param-points) · [Independent plug-in instances](#scope-param-pair) · [Save and restore plug-in state](#scope-param-state) · [Inspect and reorder effects](#scope-chain-order) · [Insert an effect](#scope-chain-add) · [Remove an effect](#scope-chain-remove) · [Replace and recover effects](#scope-chain-replace) · [External app control](#scope-tools-client) · [VST3 host](#scope-hosts) · [CLAP host](#scope-clap) · [AUv3 host](#scope-au)
 - **Plug-in · ✓ Tested (4)**　[Sine synthesizer](#scope-sine) · [Portable DSP block processing](#scope-dsp) · [Filters and EQ](#scope-filters) · [Dynamics](#scope-dynamics)
 - **External device · ◇ Planned (12)**　[DAWproject note exchange](#scope-exchange-dawproject) · [MusicXML interchange](#scope-musicxml-roundtrip) · [MusicXML 4.0 · import](#scope-musicxml) · [Compressed MXL interchange](#scope-mxl) · [MusicXML 4.0 · Python CLI export](#scope-xml-export) · [Score recognition · PDF / PNG → OSTF](#scope-recognition) · [Score PDF export · OSTF → PDF](#scope-pdf-export) · [Vocal project exchange · SVP](#scope-exchange-svp) · [Vocal project exchange · VSQX](#scope-exchange-vsqx) · [Vocal project exchange · VPR](#scope-exchange-vpr) · [Vocal project exchange · USTX](#scope-exchange-ustx) · [VSQ / UST](#scope-legacy-vocal-files)
 - **External device · O OS output (8)**　[Keys · block synthesis](#scope-keys) · [Keys · real-time deadlines](#scope-keys-deadline) · [Portable DSP · C ABI](#scope-native-dsp) · [DSP · real-time playback](#scope-dsp-realtime) · [Portable DSP block processing](#scope-dsp) · [Dynamics](#scope-dynamics) · [Stereo delay](#scope-delay) · [Loudness and spectrum](#scope-meters)
@@ -517,16 +517,16 @@ Negotiation selects a shared version and available operations. The host grants a
 
 Editing Profile r1 lets a Tool propose changes to selected project data. The Core and OSTFP schemas stay unchanged. [Draft](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[Symbol key](#legend) · **Status**　**◐** Limited support · **E** Reference example
+[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **E** Reference example
 
-**DAW / PLG / EXT**　**●** Wired · **T** Test host · **E** Example only · **?** Unknown · **—** Not applicable
+**DAW / PLG / EXT**　**●** Wired · **T** Test host · **E** Example only · **F** File only · **?** Unknown · **—** Not applicable
 
 **Tools**　**—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Scale additions](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.x Python and TypeScript, revision 1. Read intersecting chords and scales in saved order. Add non-overlapping scales with fresh IDs inside one range. Studio receives additions only. |
-| [Apply, save and undo score changes](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | JavaScript and Python hosts validate proposals, save and reopen Core or a score-only OSTFP, then restore the original bytes on undo. |
+| [Apply, save and undo score changes](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **P** | F | ? | — | — | Develop Python CLI on Windows x64. Preview velocity, split or scale edits to Core 6.0 or score-only OSTFP, save to SQLite and undo one edit after reopening. No DAW writeback. |
 | [MIDI audition and take adoption](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | — | The optional revision 1 example separates a MIDI audition request from adding and adopting a Core take. |
 
 <a id="area-project-sync"></a>

@@ -15,7 +15,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **30** · △ 实验阶段 **35** · E 参考示例 **55**
+**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **31** · △ 实验阶段 **35** · E 参考示例 **54**
 
 **规划与缺口**  ◇ 规划中 **4** · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
@@ -31,7 +31,7 @@
 - **DAW · ● 已接入 (6)**　[乐曲与工程读写](#scope-score-io) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [VST3 宿主](#scope-hosts)
 - **DAW · D 开发版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [离线串联 DSP](#scope-serial)
 - **DAW · ✓ 实测 (4)**　[正弦波音源](#scope-sine) · [Portable DSP 分块处理](#scope-dsp) · [滤波与均衡](#scope-filters) · [动态处理](#scope-dynamics)
-- **插件 · T 测试宿主 (24)**　[OSTF Synth · CLAP 乐器](#scope-instrument-clap) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [乐谱修改的应用、保存与撤销](#scope-tool-save) · [Project Sync · 变更通知](#scope-sync-view) · [读取授权与后台刷新](#scope-sync-grants) · [撤销与延迟通知](#scope-sync-undo) · [读取插件参数](#scope-param-list) · [实时修改参数](#scope-param-write) · [参数值与名称变更通知](#scope-param-notify) · [音频块内自动化](#scope-param-block) · [增改和删除自动化点](#scope-param-points) · [独立控制多个实例](#scope-param-pair) · [插件状态保存与恢复](#scope-param-state) · [查看与重排效果链](#scope-chain-order) · [插入效果](#scope-chain-add) · [删除效果](#scope-chain-remove) · [替换与缺失恢复](#scope-chain-replace) · [外部应用控制](#scope-tools-client) · [VST3 宿主](#scope-hosts) · [CLAP 宿主](#scope-clap) · [AUv3 宿主](#scope-au)
+- **插件 · T 测试宿主 (23)**　[OSTF Synth · CLAP 乐器](#scope-instrument-clap) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [Project Sync · 变更通知](#scope-sync-view) · [读取授权与后台刷新](#scope-sync-grants) · [撤销与延迟通知](#scope-sync-undo) · [读取插件参数](#scope-param-list) · [实时修改参数](#scope-param-write) · [参数值与名称变更通知](#scope-param-notify) · [音频块内自动化](#scope-param-block) · [增改和删除自动化点](#scope-param-points) · [独立控制多个实例](#scope-param-pair) · [插件状态保存与恢复](#scope-param-state) · [查看与重排效果链](#scope-chain-order) · [插入效果](#scope-chain-add) · [删除效果](#scope-chain-remove) · [替换与缺失恢复](#scope-chain-replace) · [外部应用控制](#scope-tools-client) · [VST3 宿主](#scope-hosts) · [CLAP 宿主](#scope-clap) · [AUv3 宿主](#scope-au)
 - **插件 · ✓ 实测 (4)**　[正弦波音源](#scope-sine) · [Portable DSP 分块处理](#scope-dsp) · [滤波与均衡](#scope-filters) · [动态处理](#scope-dynamics)
 - **外部设备 · ◇ 规划中 (12)**　[DAWproject 音符双向转换](#scope-exchange-dawproject) · [MusicXML 双向转换](#scope-musicxml-roundtrip) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [压缩 MXL 互转](#scope-mxl) · [MusicXML 4.0 · Python CLI 导出](#scope-xml-export) · [乐谱识别 · PDF / PNG → OSTF](#scope-recognition) · [乐谱 PDF 导出 · OSTF → PDF](#scope-pdf-export) · [歌声工程双向转换 · SVP](#scope-exchange-svp) · [歌声工程双向转换 · VSQX](#scope-exchange-vsqx) · [歌声工程双向转换 · VPR](#scope-exchange-vpr) · [歌声工程双向转换 · USTX](#scope-exchange-ustx) · [VSQ / UST](#scope-legacy-vocal-files)
 - **外部设备 · O 系统输出 (8)**　[Keys · 分块合成](#scope-keys) · [Keys · 实时处理时限](#scope-keys-deadline) · [Portable DSP · 原生 C ABI](#scope-native-dsp) · [DSP · 实时播放时限](#scope-dsp-realtime) · [Portable DSP 分块处理](#scope-dsp) · [动态处理](#scope-dynamics) · [立体声延迟](#scope-delay) · [响度与频谱](#scope-meters)
@@ -517,16 +517,16 @@ HPSS 和 pitch-comb 可输出估算的音频。尚不支持按人声、贝斯和
 
 Editing Profile r1 允许 Tool 提议修改工程中指定范围的数据。Core 与 OSTFP 的模式保持不变。 [草案](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **E** 参考示例
+[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **P** 预览版 · **E** 参考示例
 
-**DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **E** 仅示例 · **?** 未确认 · **—** 不适用
+**DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **E** 仅示例 · **F** 文件交换 · **?** 未确认 · **—** 不适用
 
 **Tools**　**—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [添加音阶](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.zh.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.x Python 和 TypeScript 验证修订版 1。按保存顺序读取与选区相交的和弦和音阶，在选区内批量添加标识全新且不重叠的音阶。Studio 仅验证添加提案。 |
-| [乐谱修改的应用、保存与撤销](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | JavaScript 和 Python 参考宿主校验提案，保存并重开 Core 或仅含乐谱的 OSTFP。撤销恢复原始字节。 |
+| [乐谱修改的应用、保存与撤销](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **P** | F | ? | — | — | 开发版 Python CLI 支持预览 Core 6.0 或仅含乐谱的 OSTFP 的力度修改、音符拆分和音阶添加，确认后保存到 SQLite。Windows x64 已验证重开后单步撤销。不写回 DAW。 |
 | [MIDI 试听与录音片段采纳](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | — | 可选修订版 1 示例将 MIDI 试听请求与向 Core 添加及采纳片段分开处理。 |
 
 <a id="area-project-sync"></a>

@@ -3046,23 +3046,23 @@
   },
   "tool-save": {
     "area": "score-tools",
-    "level": "example",
+    "level": "preview",
     "target": "../../examples/sdk/tools-editing/README.md#compare-score-edits",
     "en": [
       "Apply, save and undo score changes",
-      "JavaScript and Python hosts validate proposals, save and reopen Core or a score-only OSTFP, then restore the original bytes on undo."
+      "Develop Python CLI on Windows x64. Preview velocity, split or scale edits to Core 6.0 or score-only OSTFP, save to SQLite and undo one edit after reopening. No DAW writeback."
     ],
     "ja": [
       "スコア変更の適用・保存・Undo",
-      "JavaScriptとPythonの参照ホストで提案を検査し、CoreまたはスコアのみのOSTFPを保存・再読込。Undoで原本のバイト列に戻します。"
+      "開発版Python CLIでCore 6.0・スコアのみのOSTFPのベロシティ変更、音符分割、スケール追加を確認後にSQLiteへ保存。Windows x64で再起動後の1段階Undoを検証。DAWへの書き戻しは含みません。"
     ],
     "es": [
       "Aplicación, guardado y deshacer",
-      "Los anfitriones JavaScript y Python validan, guardan y reabren Core u OSTFP con solo la partitura. Deshacer restaura los bytes originales."
+      "CLI Python de desarrollo en Windows x64. Vista previa de velocidad, división o escala en Core 6.0 u OSTFP de solo partitura. Guardado en SQLite y un deshacer al reabrir. Sin escritura en DAW."
     ],
     "zh": [
       "乐谱修改的应用、保存与撤销",
-      "JavaScript 和 Python 参考宿主校验提案，保存并重开 Core 或仅含乐谱的 OSTFP。撤销恢复原始字节。"
+      "开发版 Python CLI 支持预览 Core 6.0 或仅含乐谱的 OSTFP 的力度修改、音符拆分和音阶添加，确认后保存到 SQLite。Windows x64 已验证重开后单步撤销。不写回 DAW。"
     ]
   },
   "tool-take": {

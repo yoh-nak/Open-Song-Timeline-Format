@@ -144,7 +144,7 @@
   "tool-velocity": ["studio-tools", "tool-edit", "na"],
   "tool-split": ["studio-tools", "tool-edit", "na"],
   "tool-scale": ["studio-tools", "tool-edit", "na"],
-  "tool-save": ["sample", "tool-edit", "na"],
+  "tool-save": ["file", "unknown", "na"],
   "tool-take": ["sample", "unknown", "na"],
   "sync-view": ["api", "tool-sync", "na"],
   "sync-grants": ["sample", "tool-sync", "na"],

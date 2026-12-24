@@ -20,6 +20,7 @@ classifiers = [
 pdf = ["reportlab==4.4.9"]
 
 [project.scripts]
+ostf-score-edit = "ostf_sdk._score_edit_cli:main"
 ostf-lite = "ostf_sdk.lite_cli:main"
 ostf-validate = "ostf_sdk.validate_cli:main"
 ostf-convert = "ostf_sdk.convert_cli:main"

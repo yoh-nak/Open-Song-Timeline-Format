@@ -15,7 +15,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **30** · △ Experimental **35** · E Ejemplo de referencia **55**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **31** · △ Experimental **35** · E Ejemplo de referencia **54**
 
 **Planes y carencias**  ◇ Previsto **4** · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
@@ -31,7 +31,7 @@ Cada fila evalúa un alcance. Una función estable puede tener extensiones exper
 - **DAW · ● Conectado (6)**　[Entrada y salida de partituras y proyectos](#scope-score-io) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Anfitrión VST3](#scope-hosts)
 - **DAW · D En desarrollo (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · importación](#scope-musicxml) · [DSP en serie sin conexión](#scope-serial)
 - **DAW · ✓ Probado (4)**　[Sintetizador sinusoidal](#scope-sine) · [Procesamiento DSP por bloques](#scope-dsp) · [Filtros y ecualización](#scope-filters) · [Dinámica](#scope-dynamics)
-- **Complemento · T Host de prueba (24)**　[OSTF Synth · instrumento CLAP](#scope-instrument-clap) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Aplicación, guardado y deshacer](#scope-tool-save) · [Project Sync · avisos de cambios](#scope-sync-view) · [Permisos y actualización en segundo plano](#scope-sync-grants) · [Deshacer y avisos tardíos](#scope-sync-undo) · [Lectura de parámetros](#scope-param-list) · [Cambios de parámetros en vivo](#scope-param-write) · [Avisos de cambios de parámetros](#scope-param-notify) · [Automatización por bloque](#scope-param-block) · [Edición de puntos guardados](#scope-param-points) · [Control de varias instancias](#scope-param-pair) · [Guardado y restauración del estado](#scope-param-state) · [Consulta y orden de efectos](#scope-chain-order) · [Inserción de efectos](#scope-chain-add) · [Eliminación de efectos](#scope-chain-remove) · [Sustitución y recuperación](#scope-chain-replace) · [Control desde aplicaciones externas](#scope-tools-client) · [Anfitrión VST3](#scope-hosts) · [Anfitrión CLAP](#scope-clap) · [Anfitrión AUv3](#scope-au)
+- **Complemento · T Host de prueba (23)**　[OSTF Synth · instrumento CLAP](#scope-instrument-clap) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Project Sync · avisos de cambios](#scope-sync-view) · [Permisos y actualización en segundo plano](#scope-sync-grants) · [Deshacer y avisos tardíos](#scope-sync-undo) · [Lectura de parámetros](#scope-param-list) · [Cambios de parámetros en vivo](#scope-param-write) · [Avisos de cambios de parámetros](#scope-param-notify) · [Automatización por bloque](#scope-param-block) · [Edición de puntos guardados](#scope-param-points) · [Control de varias instancias](#scope-param-pair) · [Guardado y restauración del estado](#scope-param-state) · [Consulta y orden de efectos](#scope-chain-order) · [Inserción de efectos](#scope-chain-add) · [Eliminación de efectos](#scope-chain-remove) · [Sustitución y recuperación](#scope-chain-replace) · [Control desde aplicaciones externas](#scope-tools-client) · [Anfitrión VST3](#scope-hosts) · [Anfitrión CLAP](#scope-clap) · [Anfitrión AUv3](#scope-au)
 - **Complemento · ✓ Probado (4)**　[Sintetizador sinusoidal](#scope-sine) · [Procesamiento DSP por bloques](#scope-dsp) · [Filtros y ecualización](#scope-filters) · [Dinámica](#scope-dynamics)
 - **Dispositivo externo · ◇ Previsto (12)**　[Intercambio de notas DAWproject](#scope-exchange-dawproject) · [Intercambio MusicXML](#scope-musicxml-roundtrip) · [MusicXML 4.0 · importación](#scope-musicxml) · [Intercambio MXL comprimido](#scope-mxl) · [MusicXML 4.0 · Exportación CLI de Python](#scope-xml-export) · [Reconocimiento · PDF / PNG → OSTF](#scope-recognition) · [Exportar partitura · OSTF → PDF](#scope-pdf-export) · [Intercambio vocal · SVP](#scope-exchange-svp) · [Intercambio vocal · VSQX](#scope-exchange-vsqx) · [Intercambio vocal · VPR](#scope-exchange-vpr) · [Intercambio vocal · USTX](#scope-exchange-ustx) · [VSQ / UST](#scope-legacy-vocal-files)
 - **Dispositivo externo · O Salida SO (8)**　[Keys · síntesis por bloques](#scope-keys) · [Keys · plazos en tiempo real](#scope-keys-deadline) · [Portable DSP · ABI de C](#scope-native-dsp) · [DSP · reproducción en tiempo real](#scope-dsp-realtime) · [Procesamiento DSP por bloques](#scope-dsp) · [Dinámica](#scope-dynamics) · [Retardo estéreo](#scope-delay) · [Sonoridad y espectro](#scope-meters)
@@ -517,16 +517,16 @@ La negociación elige una versión común y las operaciones disponibles. El anfi
 
 Editing Profile r1 permite proponer cambios en datos seleccionados del proyecto. Los esquemas de Core y OSTFP se mantienen. [Borrador](../../spec/6.0/OSTF_TOOLS_EDITING_PROFILE.md)
 
-[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **E** Ejemplo de referencia
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa · **E** Ejemplo de referencia
 
-**DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
+**DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **E** Solo ejemplo · **F** Archivo · **?** Sin verificar · **—** No aplica
 
 **Tools**　**—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Adición de escalas](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-scale"></a> | **◐** | [●](../../docs/STUDIO_INTEGRATION.es.md#tools) | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | SDK 1.x, Python y TypeScript, revisión 1. Lee acordes y escalas en orden guardado y añade escalas con ID nuevos sin solapamientos dentro del rango. Studio recibe propuestas de adición. |
-| [Aplicación, guardado y deshacer](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **E** | E | [T](../../examples/sdk/tools-editing/README.md#run-the-windows-vst3-comparison) | — | — | Los anfitriones JavaScript y Python validan, guardan y reabren Core u OSTFP con solo la partitura. Deshacer restaura los bytes originales. |
+| [Aplicación, guardado y deshacer](../../examples/sdk/tools-editing/README.md#compare-score-edits)<a id="scope-tool-save"></a> | **P** | F | ? | — | — | CLI Python de desarrollo en Windows x64. Vista previa de velocidad, división o escala en Core 6.0 u OSTFP de solo partitura. Guardado en SQLite y un deshacer al reabrir. Sin escritura en DAW. |
 | [Escucha MIDI y selección de toma](../../examples/sdk/tool-session/README.md)<a id="scope-tool-take"></a> | **E** | E | ? | — | — | El ejemplo opcional de revisión 1 separa la escucha MIDI de la adición y selección de una toma en Core. |
 
 <a id="area-project-sync"></a>

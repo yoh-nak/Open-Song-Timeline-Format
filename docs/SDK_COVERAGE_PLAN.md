@@ -628,6 +628,8 @@ still applies because inspection adds no checkpoint event.
 
 [Stable scale additions](../examples/sdk/tools-editing/README.md#compare-score-edits) · SDK 1.x revision 1. Windows x64, Windows Server 2022 and Ubuntu 24.04 packaged consumers verified 286 Core cases per SDK and 20 paired host scenarios. The Windows VST3 fixture separately verified 10 scale pairs. The writer preserves existing Scale and Chord bytes and rejects conflicting IDs. See scaleAdditions in sdk/SCOPE.json.
 
+[Score workspace preview](../examples/sdk/tools-editing/README.md#compare-score-edits) · The development Python wheel installs `ostf-score-edit`. Windows x64 tested the generated launcher with three operations on Core 6.0.0 and score-only OSTFP, competing saves, rollback, reopen and byte-exact single Undo. No released package, TypeScript CLI or independent DAW integration is implied.
+
 [Immediate parameter changes](../examples/sdk/tools-editing/README.md#compare-the-live-vst3-and-clap-gain-controls) · Revision 1 proposal checks in both installed SDKs cover 240 cases. Windows x64 VST3 and CLAP reference gain modules passed synchronous Apply, audio checks and Undo. Separate VST3 switch and choice tests passed saved round trips. Uncertain readback requires reopening. Independent DAW behavior remains unverified.
 
 [Stable block automation validation](../examples/sdk/tools-editing/README.md#check-a-block-automation-proposal) · SDK 1.x revision 1 step and linear ramp proposal decisions. Windows x64 installed Python and TypeScript consumers checked 900 boundary cases. VST3 and CLAP gain fixtures verified offline steps at frames 1 and 3. Scheduling across requests, real-time deadlines and native ramp playback remain separate.

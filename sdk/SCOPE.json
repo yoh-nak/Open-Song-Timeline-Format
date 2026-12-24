@@ -139,6 +139,20 @@
       "toolsAndPlugins": "Except for scaleAdditions, selectedNoteSplit, selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
   },
+  "scoreEditWorkspace": {
+    "status": "preview",
+    "python": "ostf-score-edit",
+    "source": "sdk/python/src/ostf_sdk/_score_edit_cli.py",
+    "operations": [
+      "edit-note-velocity",
+      "split-notes",
+      "edit-scale"
+    ],
+    "inputs": "Core 6.0.0 and score-only OSTFP with Core 6.0.0. 4 MiB source and expanded archive, 65536 bytes per revision 1 proposal.",
+    "persistence": "One local SQLite workspace per score. Explicit approval binds selection, proposal, base and output. Single-level Undo. Export to new files only.",
+    "exclusions": "External DAW writeback, original path monitoring, production companions, multi-level history and released CLI compatibility.",
+    "evidence": "python tools/check_selected_velocity.py --operation save"
+  },
   "immediateParameterChanges": {
     "status": "scoped",
     "revision": 1,

@@ -1098,6 +1098,46 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
 
 ## Compare score edits
 
+### Score workspace · Python CLI preview
+
+Install the development wheel in a clean Python 3.11+ environment. The following PowerShell example uses a fresh directory containing a supported Core 6.0.0 file named `song.ostf`. Prepare `velocity.json` with the proposed changes. The example assumes the named note currently has velocity 100. Use the actual IDs and value from your score.
+
+```json
+[{"noteId":"lite.note.2.1","before":100,"after":90}]
+```
+
+```powershell
+$opened = ostf-score-edit init edits.sqlite song.ostf | ConvertFrom-Json
+$editArgs = @('edits.sqlite', 'edit-note-velocity', 'velocity.json',
+              '--track', 'lite.melody', '--clip', 'lite.clip.2', '--note', 'lite.note.2.1',
+              '--base', $opened.base)
+$review = ostf-score-edit preview @editArgs | ConvertFrom-Json
+$review | ConvertTo-Json -Depth 8
+```
+
+After checking the IDs, before and after values and candidate digest, run the next commands to save, export and restore the original.
+
+```powershell
+$saved = ostf-score-edit apply @editArgs --approve $review.approval | ConvertFrom-Json
+ostf-score-edit export edits.sqlite changed.ostf --base $saved.base
+$restored = ostf-score-edit undo edits.sqlite --base $saved.base | ConvertFrom-Json
+ostf-score-edit export edits.sqlite restored.ostf --base $restored.base
+```
+
+| Observed stage | Revision | Velocity | Undo available |
+|---|---:|---:|---|
+| Open and preview | 1 | 100 | No |
+| Apply and reopen | 2 | 90 | Yes |
+| Undo and reopen | 3 | 100 | No |
+
+- 日本語 — 開発版Python CLIで、原本を変更せずに作業用のSQLiteへ保存します。確認した提案だけを適用し、再起動後も直前の1回を元のバイト列に戻せます。取り込み後に原本を別途変更しても作業版には反映されません。
+- Español — La CLI preliminar de Python guarda una copia en SQLite. Revise la propuesta antes de aplicarla. Al volver a abrir puede deshacer el último cambio y recuperar los bytes originales. La copia es independiente del archivo importado.
+- 简体中文 — 开发版 Python CLI 将工作副本保存在 SQLite 中。确认提案后再应用。重新打开后仍可撤销最近一次修改并恢复原始字节。副本与导入的原文件相互独立。
+
+[Command reference and limits](../../../sdk/python/README.md#score-workspace--python-cli-preview) · [Independent consumer](check_save_contract.py)
+
+Run `python tools/check_selected_velocity.py --operation save` from the repository root to build and install the wheel and run the actual command. The six Windows x64 cases cover velocity, splits and scales in Core and score-only OSTFP. Each races two writers and verifies stale refusal, reopened content and byte-exact Undo. The velocity cases also simulate a failed SQLite write. The published 1.1.27 wheel and the JavaScript reference host do not provide this CLI.
+
 ### Adding scales · stable SDK 1.x contract
 
 Use revision 1 `edit-scale` with `harmony-range` to add a timed scale over an

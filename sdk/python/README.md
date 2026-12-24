@@ -187,6 +187,27 @@ Publish complete authorized views after commit. A competing commit or closure du
 
 [Run the paired example](../../examples/sdk/tools-editing/README.md#refresh-background-harmony-after-a-commit)
 
+## Score workspace · Python CLI preview
+
+The develop wheel installs `ostf-score-edit`. The published 1.1.27 wheel predates this command. Keep the development build in a separate environment. This CLI may change.
+
+| Command | Effect |
+|---|---|
+| `ostf-score-edit init DB INPUT` | Copy a Core 6.0.0 score or score-only OSTFP into a new local SQLite workspace. Return the first `base`. |
+| `ostf-score-edit status DB` | Read the current base, revision, SHA-256 and Undo availability. |
+| `ostf-score-edit preview DB OP PROPOSAL --base BASE SELECTION` | Check the selected scope and show the proposed values, candidate digest and approval token without committing. |
+| `ostf-score-edit apply DB OP PROPOSAL --base BASE SELECTION --approve TOKEN` | Recompute the preview inside a write transaction. Commit the new bytes and one Undo snapshot together. |
+| `ostf-score-edit undo DB --base BASE` | Restore the previous bytes, consume the Undo snapshot and advance the revision. |
+| `ostf-score-edit export DB OUTPUT --base BASE` | Write a new file. Existing paths are refused. |
+
+`OP` is `edit-note-velocity` or `split-notes` with `--track ID --clip ID --note ID` (repeat `--note` for multiple notes). For splits, supply one `--new-id ID` per extra note in proposal order. For `edit-scale`, use `--ticks START END` with an exclusive end. Pass the corresponding revision 1 UTF-8 JSON proposal array as a file, up to 65,536 bytes. The input and expanded package limit is 4 MiB. Only direct supported notes and score-only projects are in scope.
+
+Review the preview before supplying its token. The token binds the workspace, revision, input, selection, proposal bytes and output. It does not authenticate a user. A no-op returns `unchanged` without replacing Undo. A stale base or different approved edit returns `SDK.STALE_ARTIFACT`. On rejection read `status` and review a fresh proposal. Commands emit JSON and exit 0 on success or 1 on rejection. Argument errors exit 2.
+
+The database is the working copy. Later edits to the imported file are independent. The CLI never writes back to that file or controls a DAW. Each successful edit replaces the single Undo snapshot. Keep the existing reference hosts for external Tool discovery and transport.
+
+[Example and verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/tools-editing/README.md#compare-score-edits)
+
 ## DAWproject note exchange · develop preview
 
 Run `ostf-convert export-dawproject score.ostf --preview` or `ostf-convert import-dawproject notes.dawproject --preview`. Review losses and use the returned approval for a new file. [Both directions and limits](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/dawproject-cli.md#en).

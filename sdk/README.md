@@ -140,6 +140,10 @@ Nodeの型変換でSDKソースを読み、両テストファイルを実行す�
 
 アプリケーション側で、検査した要求と応答の元バイトをペアで保存する。再開時には元のペアを復元APIに渡し、新たに検査した不足範囲のチャンクと組み立てる。完成した blob は全体のダイジェストと長さの照合後に利用する。保存先と保持期間はアプリケーションが管理する。共通サンプルは fixtures/efficient-blob-cases.json の resume-with-retained-pieces を参照。
 
+### Score edit CLI preview
+
+Use the [development Python CLI](python/README.md#score-workspace--python-cli-preview) to review, save and undo velocity edits, note splits or scale additions in a local SQLite working copy. [Run the six installed-wheel cases](../examples/sdk/tools-editing/README.md#compare-score-edits).
+
 ### OSTFP Validator CLI
 
 両SDKの ostf-validate FILE.ostfp は固定5.4.0 OSTFPを検査する。インストール済みPython SDKでは python -m ostf_sdk.validate_cli FILE.ostfp でも実行できる。リポジトリのTypeScriptソースでは Node 24 で node --experimental-transform-types tools/check_typescript_sdk_source.mjs --validator FILE.ostfp を使う。上限は入力16 MiB、展開64 MiB、1000メンバー。
