@@ -774,4 +774,24 @@ python -B tools/test_pitch_history_node.py artifacts/pitch-listen-v1
 | Output | New WAV and JSON receipt on stdout. Existing paths are never replaced. A failed check returns exit 2. The cursor is unchanged. |
 | Errors | untrusted-record, invalid-index, invalid-cursor, stale-version, different-analysis, duplicate-key, receipt-mismatch, stale-analysis |
 
-Windows x64 · Python 3.12.14 → Node 24.19.0 · f1 and m2, 44100 Hz · first phrase −100 → +150 → +100 cent, later phrase 0 or +200 cent. Four exact WAVs and receipts after relocation, 18 refusals. Four legacy render/reopen checks matched. No native history, DAW or listening test. Boundary processing is unchanged.
+Windows x64 · Python 3.12.14 → Node 24.19.0 · f1 and m2, 44100 Hz · first phrase −100 → +150 → +100 cent, later phrase 0 or +200 cent. Four exact WAVs and receipts after relocation, 18 refusals. Four legacy render/reopen checks matched. No DAW or listening test. Boundary processing is unchanged.
+
+<a id="native-handoff"></a>
+
+### Native handoff replay · Experimental
+
+[Python CLI](pitch_handoff.py) · [C++ worker](../sdk/portable-dsp/examples/pitch_pcm.cpp) · [Regression](test_pitch_history_node.py)
+
+```sh
+node sdk/portable-dsp/examples/c-api/pitch_render.cjs --native ABSOLUTE_PITCH_PCM history source.wav history.json HISTORY_SHA256 recalled.wav 0
+python -B tools/pitch_handoff.py reopen source.wav edit.json HANDOFF_SHA256 --native ABSOLUTE_PITCH_PCM
+python -B tools/pitch_handoff.py apply source.wav edit.json HANDOFF_SHA256 applied.wav --native ABSOLUTE_PITCH_PCM
+python -B tools/test_pitch_history_node.py artifacts/pitch-listen-v1 --native ABSOLUTE_PITCH_PCM
+```
+
+- JA　信頼する pitch_pcm の絶対パスをホストから渡します。履歴には履歴の照合値、選択版の edit.json にはその版の照合値を使います。reopen は記録を照合し、apply は別の新規WAVを作ります。省略時はNode単独です。指定時に失敗しても自動で切り替えません。
+- EN　Supply a trusted absolute worker path. Use the history digest for history and the selected handoff digest for edit.json. Reopen checks the receipt. Apply creates a separate new WAV. Node alone remains the default. No fallback on native failure.
+- ES　Indique una ruta absoluta de confianza. Use el resumen del historial para history y el de la versión elegida para edit.json. Reopen verifica el registro. Apply crea otro WAV. Node es la opción predeterminada. Un error nativo detiene la operación.
+- ZH　由宿主传入可信程序的绝对路径。历史和所选版本的 edit.json 分别使用各自的摘要。reopen 核验记录，apply 新建 WAV。默认仅使用 Node。指定原生程序后若失败则停止。
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · existing pitch_pcm.exe SHA-256 `aaa4d3978cb8efcdf25f4a6cb2f3843ca274246cf54fe54305dc5ecad0790084`. Saved f1/m2 analyses, newly generated shaped edits at 44100 Hz. Current and initial versions matched the full WAV and receipt in all four cases. Both history routes rejected 18 invalid inputs each. Native handoff rejected 8 relative or missing paths. Same renderer boundaries. No fresh build, DAW or human listening check.

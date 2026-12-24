@@ -7,12 +7,12 @@ import subprocess
 import tempfile
 
 from pitch_history import step
-from pitch_handoff import EXAMPLES, encode, preview
+from pitch_handoff import EXAMPLES, encode, preview, reopen
 from pitch_session import _require, _sha
 from test_pitch_phrases import check
 
 
-def verify(source, fixture, out, node):
+def verify(source, fixture, out, node, native=None):
     data = json.loads((fixture/"0/edit.json").read_bytes())
     spans = [(a, b) for a, b, state in data["receipt"]["spans"] if state == "voiced" and b-a >= 8832]
     (a, b), (c, d) = spans
@@ -33,7 +33,10 @@ def verify(source, fixture, out, node):
 
     def run(name, index=None, error=None, digest=latest["historySha256"]):
         target = moved/name
-        cmd = [node, EXAMPLES/"pitch_render.cjs", "history", wav, record, digest, target]
+        cmd = [node, EXAMPLES/"pitch_render.cjs"]
+        if native is not None:
+            cmd.extend(["--native", native])
+        cmd.extend(["history", wav, record, digest, target])
         if index is not None:
             cmd.append(str(index))
         result = subprocess.run(cmd, cwd=moved, capture_output=True, timeout=90)
@@ -49,6 +52,22 @@ def verify(source, fixture, out, node):
         receipt, output = run(name, index)
         _require(receipt == expected["receipt"] and output == (out/folder/"preview.wav").read_bytes(),
                  "replay-mismatch")
+        if native is not None:
+            handoff = moved/(folder+".json")
+            handoff.write_bytes((out/folder/"edit.json").read_bytes())
+            applied = moved/("applied-"+name)
+            inputs = wav, handoff, expected["handoffSha256"], node
+            _require(reopen(*inputs, native=native) == receipt and not applied.exists(), "reopen-mismatch")
+            _require(reopen(*inputs, native=native, target=applied) == receipt
+                     and applied.read_bytes() == output, "apply-mismatch")
+            for path, reason in ((Path("relative.exe"), "absolute-native-path-required"),
+                                 (moved/"missing.exe", "native-render-failed")):
+                try:
+                    reopen(*inputs, native=path, target=moved/"bad.wav")
+                except ValueError as exc:
+                    _require(reason in str(exc) and not (moved/"bad.wav").exists(), "unsafe-fallback")
+                else:
+                    raise AssertionError("native failure silently accepted")
     run("bad.wav", error="untrusted-record", digest="0"*64)
     run("bad.wav", 2, "invalid-index")
     run("bad.wav", "0.0", "invalid-index")
@@ -82,6 +101,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("takes", type=Path)
     parser.add_argument("--node", default="node")
+    parser.add_argument("--native", type=Path, help="trusted pitch_pcm executable")
     args = parser.parse_args()
     refs = json.loads((EXAMPLES/"pitch_listen.json").read_bytes())["results"]
     hashes = {row["file"]: row["sourceSha256"] for row in refs}
@@ -89,4 +109,4 @@ if __name__ == "__main__":
         source = args.takes/(singer+"_long_straight_a.wav")
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
             check(source, hashes[source.name], start, Path(tmp), args.node)
-            verify(source, Path(tmp), Path(out), args.node)
+            verify(source, Path(tmp), Path(out), args.node, args.native.resolve() if args.native else None)
