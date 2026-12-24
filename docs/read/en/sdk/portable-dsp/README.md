@@ -231,6 +231,8 @@ Development example · Node 24. Open a pitch-history/1 version from the source W
 node pitch_render.cjs history source.wav history.json HISTORY_SHA256 preview.wav 0
 ```
 
+For C++ replay, add --native followed by the absolute path of a trusted pitch_pcm executable before history. The host selects the worker. A failed native render stops without fallback.
+
 <a id="pitch-cpp"></a>
 
 **2026.12.20-rc.7 · Offline C++17 pitch editing**

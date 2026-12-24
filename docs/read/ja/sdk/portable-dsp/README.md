@@ -240,6 +240,8 @@ python verify_pitch_node.py controlled vocal
 node pitch_render.cjs history source.wav history.json HISTORY_SHA256 preview.wav 0
 ```
 
+C++で再レンダーするには history の前に --native と信頼する pitch_pcm の絶対パスを指定します。実行ファイルはホストが選び、失敗時は処理を中止します。
+
 <a id="pitch-cpp"></a>
 
 **2026.12.20-rc.7 · C++17によるオフラインのピッチ編集**

@@ -49,7 +49,7 @@ def preview(source, analysis, curve, folder):
     return dict(handoffSha256=_sha(data), receipt=receipt)
 
 
-def reopen(source, handoff, trusted, node, *, target=None, export=None):
+def reopen(source, handoff, trusted, node, *, target=None, export=None, native=None):
     _require(target is None or export is None, "ambiguous-destination")
     raw = _document(handoff)
     _require(_sha(raw) == trusted, "untrusted-handoff")
@@ -67,7 +67,11 @@ def reopen(source, handoff, trusted, node, *, target=None, export=None):
         output = stage/"checked.wav"
         # Node rechecks the original bytes, curve binding, spans and complete receipt
         # before exposing its result. Never read the audition WAV as render input.
-        run = subprocess.run([node, EXAMPLES/"pitch_render.cjs", "reopen", source, a, c, output, r],
+        command = [node, EXAMPLES/"pitch_render.cjs"]
+        if native is not None:
+            _require(Path(native).is_absolute(), "absolute-native-path-required")
+            command.extend(["--native", native])
+        run = subprocess.run([*command, "reopen", source, a, c, output, r],
                              capture_output=True, timeout=90)
         if run.returncode:
             raise ValueError(run.stderr.decode(errors="replace").strip() or "renderer-failed")
@@ -97,6 +101,7 @@ if __name__ == "__main__":
             cmd.add_argument("handoff", type=Path)
             cmd.add_argument("trusted", help="handoffSha256 retained separately at preview")
             cmd.add_argument("--node", default="node")
+            cmd.add_argument("--native", type=Path, help="absolute path to a trusted pitch_pcm executable")
             if action == "apply":
                 cmd.add_argument("target", type=Path)
             else:

@@ -240,6 +240,8 @@ Node 24 开发示例。提供原 WAV、pitch-history/1 历史及单独保存的�
 node pitch_render.cjs history source.wav history.json HISTORY_SHA256 preview.wav 0
 ```
 
+用 C++ 重渲染时，在 history 前添加 --native 和受信任的 pitch_pcm 绝对路径。由宿主选择可执行文件，失败时停止处理。
+
 <a id="pitch-cpp"></a>
 
 **2026.12.20-rc.7 · C++17 离线音高编辑**
