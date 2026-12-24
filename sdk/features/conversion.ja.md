@@ -22,7 +22,7 @@ Synthesizer VとCoreの間で音高、発音区間、歌詞を受け渡します
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 参照例・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 参照例・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 歌詞の変化を防ぐため出力言語の指定が必要です。 | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -40,7 +40,7 @@ VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 参照例・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 空のトラック名は再生成します。 | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。空の名前は再生成。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 | [Core ↔ VPR](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="ustx"></a>
 ## USTX · OpenUtau
@@ -49,7 +49,7 @@ OpenUtauとCoreの間で音高、発音区間、歌詞を受け渡します。�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 参照例・Windows x64のPython＋LibreSVIPで3声24音を往復。調声、発音記号、歌手は保証せず、製品での再生は未検証です。 | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.ja) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

@@ -15,7 +15,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **32** · △ Experimental **35** · E Reference example **54**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **37** · △ Experimental **35** · E Reference example **49**
 
 **Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [External analysis requests](#scope-analysis-external) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **1** ([Instrument stems](#scope-stems))
 
@@ -80,7 +80,7 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 | [Mixdown and WAV export](compatibility.md#formats) | **E** | E | ? | — | ? | **SDK**　Serial DSP produces PCM. WAV writing is shown in offline examples.<br>**Host**　Render all tracks, mix buses, handle tails and encode |
 | [Stem export](#scope-vocals) | **E** | E | ? | — | ? | **SDK**　Node and C# example exchanges two synthesized vocal stems.<br>**Host**　Select and batch-render arbitrary tracks or buses |
 | [Network collaboration](#scope-network-standalone) | **E** | E | ? | ? | ? | **SDK**　Approve a WAV edit, send it over mutual TLS and export the saved project.<br>**Host**　Enrollment, certificate issuance and revocation, and cross-device trust policy belong to the host. |
-| [Project note exchange](#scope-exchange-dawproject) | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | **SDK**　DAWproject note and velocity preview in the develop Python CLI. Vocal exchange remains a separate example.<br>**Host**　Review losses and test in the destination editor |
+| [Project note exchange](#scope-exchange-dawproject) | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | **SDK**　Develop Python CLI preview for DAWproject notes and velocity, plus six vocal formats with lyrics via optional LibreSVIP.<br>**Host**　Review losses and test in the destination editor |
 | [Vocal arrangement and recall](#scope-voice-binding) | **E** | E | ? | — | ? | **SDK**　Two-voice IPA example with selective resynthesis and verified stored WAVs.<br>**Host**　Manage cast, fonts and playback policy |
 
 <a id="details"></a>
@@ -116,7 +116,7 @@ Linked symbols open the supporting evidence.
 
 [◇ Device and LLM conversion requests via a host · planned only](../../examples/sdk/external-conversion.md#plan)
 
-[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **△** Experimental · **E** Reference example · **?** Unverified
+[Symbol key](#legend) · **Status**　**◎** Stable contract · **P** Preview · **△** Experimental · **?** Unverified
 
 **DAW / PLG / EXT**　**D** Dev build · **F** File only · **?** Unknown · **◇** Planned · **—** Not applicable
 
@@ -132,11 +132,11 @@ Linked symbols open the supporting evidence.
 | [Score recognition · PDF / PNG → OSTF](conversion.md#recognition)<a id="scope-recognition"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Reviewed PDF/PNG fixtures only. Reopens the Core candidate to check note IDs, pitches and timing before accepting approval. |
 | [Score PDF export · OSTF → PDF](conversion.md#pdf-export)<a id="scope-pdf-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI, ReportLab 4.4.9. A4 treble melody, 3/4 or 4/4, 1–64 bars. Checks page count, cross-reference offset and file ending. |
 | [Scanner and DAW integration](conversion.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | Tests used supplied files and simulated scans. Physical scanners and DAW integration remain unverified. |
-| [Vocal project exchange · SVP](conversion.md#svp)<a id="scope-exchange-svp"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. |
-| [Vocal project exchange · VSQX](conversion.md#vsqx)<a id="scope-exchange-vsqx"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. Set the output language. |
-| [Vocal project exchange · VPR](conversion.md#vpr)<a id="scope-exchange-vpr"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. Empty names regenerated. |
-| [Vocal project exchange · USTX](conversion.md#ustx)<a id="scope-exchange-ustx"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3. Rechecked 3 tracks, 24 notes, pitch, timing and lyrics. |
-| [VSQ / UST](../../examples/sdk/note-exchange.md#guide)<a id="scope-legacy-vocal-files"></a> | **E** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | LibreSVIP 2.9.3, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Rechecks pitch, timing and lyrics. |
+| [Vocal project exchange · SVP](conversion.md#svp)<a id="scope-exchange-svp"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. |
+| [Vocal project exchange · VSQX](conversion.md#vsqx)<a id="scope-exchange-vsqx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Language ID 0. |
+| [Vocal project exchange · VPR](conversion.md#vpr)<a id="scope-exchange-vpr"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Empty names regenerated. |
+| [Vocal project exchange · USTX](conversion.md#ustx)<a id="scope-exchange-ustx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. |
+| [VSQ / UST](../../examples/sdk/vocal-cli.md#guide)<a id="scope-legacy-vocal-files"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan) | ? | Python CLI preview, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Checked all 30 directions between six formats on a solo voice. |
 | [Playback in vocal editors](../../examples/sdk/note-exchange.md#guide)<a id="scope-vocal-editor-check"></a> | **?** | ? | ? | — | ? | The conversion checks compare note data. Opening the files and singing in the destination products remain untested. |
 
 <a id="area-files"></a>

@@ -6,50 +6,11 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile, is_zipfile
 
-from ostf_sdk._note_exchange import LIMIT, PPQ, check, from_core, to_core
+from ostf_sdk._note_exchange import LIMIT, PPQ, from_core, to_core
+from ostf_sdk._vocal_exchange import vocal_file, check_target
 from ostf_sdk._dawproject import read_daw, write_bundle
 from ostfp_handoff_preview import write_new_handoff_file
-
-
-def vocal_file(path, song=None, options=None):
-    from libresvip.extension.manager import get_svs_plugin_by_value
-    from libresvip.model.base import Note, Project, SingingTrack, SongTempo, TimeSignature
-
-    plugin = get_svs_plugin_by_value(path.suffix[1:].lower())
-    if plugin is None:
-        raise ValueError("no installed singing converter for this suffix")
-    if song is not None:
-        tracks = [SingingTrack(title=t["name"], note_list=[
-            Note(start_pos=n["start"], length=n["end"]-n["start"], key_number=n["pitch"], lyric=n["lyric"])
-            for n in t["notes"]]) for t in song["tracks"]]
-        project = Project(song_tempo_list=[SongTempo(position=0, bpm=song["tempo"])],
-                          time_signature_list=[TimeSignature(bar_index=0, numerator=4, denominator=4)],
-                          track_list=tracks)
-        plugin.dump(path, project, options or {})
-    if path.stat().st_size > LIMIT:
-        raise ValueError("singing file exceeds 4 MiB")
-    if is_zipfile(path):
-        with ZipFile(path) as archive:
-            if len(set(archive.namelist())) != len(archive.namelist()) or any(e.flag_bits & 1 for e in archive.infolist()):
-                raise ValueError("duplicate or encrypted singing archive member")
-            if len(archive.infolist()) > 128 or sum(e.file_size for e in archive.infolist()) > 4 * LIMIT:
-                raise ValueError("archive exceeds singing projection limits")
-            if archive.testzip() is not None:
-                raise ValueError("singing archive checksum mismatch")
-    project = plugin.load(path, {})
-    if (len(project.song_tempo_list) != 1 or project.song_tempo_list[0].position != 0
-            or len(project.time_signature_list) != 1 or project.time_signature_list[0].bar_index != 0
-            or any(not isinstance(t, SingingTrack) for t in project.track_list)):
-        raise ValueError("expected constant tempo, meter and singing tracks only")
-    meter = project.time_signature_list[0]
-    generated = [i+1 for i, t in enumerate(project.track_list) if not t.title.strip()]
-    tracks = [dict(name=t.title if t.title.strip() else f"Voice {i+1}", notes=[dict(start=n.start_pos, end=n.start_pos+n.length,
-                   pitch=n.key_number, velocity=100, lyric=n.lyric) for n in t.note_list]) for i, t in enumerate(project.track_list)]
-    duration = max((n["end"] for t in tracks for n in t["notes"]), default=0)
-    return check(dict(title="Imported vocals", generated=generated, tempo=project.song_tempo_list[0].bpm,
-                      durationTicks=duration, meter=[meter.numerator, meter.denominator], tracks=tracks), True)
 
 
 def identity(song, singing):
@@ -84,13 +45,8 @@ def convert(source, target, options=None):
         path = Path(folder) / ("notes" + suffix)
         if exporting:
             song = from_core(data, singing)
-            if suffix == ".ust" and len(song["tracks"]) != 1:
-                raise ValueError("UST requires one voice")
-            if suffix in (".ust", ".vsq"):
-                for track in song["tracks"]:
-                    for note in track["notes"]:
-                        note["lyric"].encode("shift_jis")
             if singing:
+                check_target(suffix, song)
                 reopened = vocal_file(path, song, options)
                 output = bounded(path)
             else:

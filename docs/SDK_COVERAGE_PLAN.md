@@ -4026,7 +4026,7 @@ The following is a development priority map, not a supported-capability report. 
 
 [DAWproject Python CLI preview](../examples/sdk/dawproject-cli.md#en) · Develop Python CLI, 1–8 tracks. Reopens 24 notes and velocities, checks both XML schemas and refuses stale approvals. Windows x64, local wheel only. No DAW verification.
 
-[Checked note exchange](../examples/sdk/note-exchange.md) · Reference example · SVP / VSQX / VPR / USTX · LibreSVIP 2.9.3, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Rechecks pitch, timing and lyrics.
+[Vocal exchange preview](../examples/sdk/vocal-cli.md#guide) · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Python CLI preview, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Checked all 30 directions between six formats on a solo voice. Trusted inputs only. No tuning or editor playback verification.
 
 [Stable MusicXML import](../examples/sdk/musicxml-playback/stable-import.md) covers opening tempo into Core and one mapped finite repeat into Core or supported OSTFP. Windows x64 replay matched 13 SDK 1.1.27 outcomes. Development adds 10 playback tempo boundary and malformed-input cases. MXL and full notation round trips remain outside the contract.
 

@@ -22,7 +22,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 参考示例，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 限可信输入。不转移调声，未验证编辑器播放。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 参考示例，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 需指定输出语言以避免歌词变化。 | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。输出语言编号 0。 限可信输入。不转移调声，未验证编辑器播放。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -40,7 +40,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 参考示例，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 空轨道名将重新生成。 | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。补全空轨名。 限可信输入。不转移调声，未验证编辑器播放。 | [Core ↔ VPR](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="ustx"></a>
 ## USTX · OpenUtau
@@ -49,7 +49,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 参考示例，Windows x64 上 Python 与 LibreSVIP 往返验证三声部共 24 音。不保证调声、音标及歌手信息，未验证原软件回放。 | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.zh) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 限可信输入。不转移调声，未验证编辑器播放。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

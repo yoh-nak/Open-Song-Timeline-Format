@@ -22,7 +22,7 @@ Intercambia tono, tiempos y letra entre Synthesizer V y Core. Una sílaba por no
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Ejemplo · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Ejemplo · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. Indica el idioma de salida para conservar la letra. | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Idioma 0. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -40,7 +40,7 @@ Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Ejemplo · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. Se regeneran nombres vacíos. | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Se regeneran nombres vacíos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. | [Core ↔ VPR](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="ustx"></a>
 ## USTX · OpenUtau
@@ -49,7 +49,7 @@ Intercambia tono, tiempos y letra entre OpenUtau y Core. Una sílaba por nota y 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Ejemplo · Python y LibreSVIP en Windows x64. Tres voces y 24 notas de ida y vuelta. Sin garantía de afinación, fonemas o cantante. Sin prueba en el editor. | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide.es) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

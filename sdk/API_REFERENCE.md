@@ -866,6 +866,17 @@ The two SDKs produce equivalent Lite data and may serialize numbers differently.
 
 `convertOstfpToLiteResult` and `convert_ostfp_to_lite_result` apply the same outcome contract to a project archive. Pass the archive bytes, archive limits, the dispensable wrapper project ID, output byte and event limits and artifact locations. Without a wrapper ID the strict operation checks that the project identity can be retained. Authorizing Song omissions requires the wrapper ID. Refusal entries carry a member path and JSON pointer. The source identity refers to the entire original archive. [JavaScript example](../examples/sdk/lite-projection/result.mjs) · [Python example](../examples/sdk/lite-projection/result.py)
 
+<a id="convert-vocal"></a>
+## Vocal project exchange · Python CLI preview
+
+Use `ostf-convert convert-vocal SOURCE TARGET --preview`, review the JSON, then run `ostf-convert convert-vocal SOURCE TARGET --approve TOKEN` using its `approval` value. For example, transfer a melody with lyrics from SVP to USTX without an intermediate Core file. [Install and replay](../examples/sdk/vocal-cli.md#guide). The existing `note_exchange.py` example retains its arguments. Its output options do not apply to the new command.
+
+Use two distinct extensions from `.ostf` (Core 6.0.0), `.svp`, `.vsqx`, `.vpr`, `.ustx`, `.vsq` and `.ust`. Install LibreSVIP 2.9.3 separately and use trusted inputs and plug-ins only. Each file is at most 4 MiB. ZIP inputs allow at most 128 members and 16 MiB expanded. Use 1–8 monophonic tracks with 1–2048 notes each, one lyric per note, constant tempo up to 1000 BPM, 4/4, at most 10 million ticks at 480 PPQ. UST is single-track. VSQ and UST exports require Shift_JIS lyrics. VSQX output uses default_lang_id 0.
+
+Report v1 (`vocal-notes/1`) identifies formats, codec version, tracks, notes, tempo, meter, `ppq`, `generatedSourceNames` and `generatedTargetNames` (one-based track numbers), `notPreserved`, `projectionChecked` and `written`. Approval binds `sourceSha256`, the two formats, report scope, losses and `projectionSha256` over tempo, meter and ordered per-track note starts, ends, pitches and lyrics. Timing and lyric equality are checked after decoding. Original codec omissions cannot be detected. Random IDs and ZIP timestamps may change across calls. Use the save report's `outputSha256` for the actual file. Preview uses temporary files and leaves the destination untouched.
+
+Exit 0 returns JSON, 2 indicates incorrect syntax, 1 reports a diagnostic. `SDK.INVALID_ARGUMENT` covers format pairs or stale approval. `SDK.UNSUPPORTED_FORMAT` covers unavailable codecs, unsupported input and failed replay. `SDK.RESOURCE_LIMIT` covers oversized input. `CLI.OUTPUT_EXISTS` and `CLI.IO` signal save conflicts or I/O errors. Never replace an existing destination.
+
 <a id="dawproject"></a>
 ## Score workspace · Python CLI preview
 

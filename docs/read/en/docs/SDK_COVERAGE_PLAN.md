@@ -11,7 +11,7 @@
 
 [DAWproject](../../../../examples/sdk/dawproject-cli.md#en) · Python CLI preview · Fixed tempo, 4/4, one full clip per track, channel 0. No audio, devices or automation.
 
-[OSTF ↔ SVP / VSQX / VPR / USTX](../../../../examples/sdk/note-exchange.md#guide) · Reference example · SVP / VSQX / VPR / USTX · LibreSVIP 2.9.3, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Rechecks pitch, timing and lyrics.
+[OSTF ↔ SVP / VSQX / VPR / USTX / VSQ / UST](../../../../examples/sdk/vocal-cli.md#guide) · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Python CLI preview, Shift_JIS kana. VSQ 3 tracks/24 notes, UST 1 track/8 notes. Checked all 30 directions between six formats on a solo voice. Trusted inputs only. No tuning or editor playback verification.
 
 [ostf_separation_planar_v1](../sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64, offline C host and dynamically loaded module with shared and static libraries. Mono/stereo HPSS and pitch-comb, progress and cancellation. No DAW or VST3 test.
 

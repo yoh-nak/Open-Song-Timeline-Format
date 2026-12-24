@@ -22,7 +22,7 @@ Exchange pitch, timing and lyrics between Core and Synthesizer V. Use one syllab
 
 | Current support | Usage and evidence |
 |---|---|
-| Reference example · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. | [Core ↔ SVP](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable pe
 
 | Current support | Usage and evidence |
 |---|---|
-| Reference example · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. Specify the output language to prevent lyric changes. | [Core ↔ VSQX](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Language ID 0. Trusted inputs only. No tuning or editor playback verification. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -40,7 +40,7 @@ Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable pe
 
 | Current support | Usage and evidence |
 |---|---|
-| Reference example · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. Blank track names are regenerated. | [Core ↔ VPR](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Empty names regenerated. Trusted inputs only. No tuning or editor playback verification. | [Core ↔ VPR](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="ustx"></a>
 ## USTX · OpenUtau
@@ -49,7 +49,7 @@ Exchange pitch, timing and lyrics between Core and OpenUtau. Use one syllable pe
 
 | Current support | Usage and evidence |
 |---|---|
-| Reference example · Windows x64 Python + LibreSVIP. Three voices and 24 notes round-tripped. No guarantee for tuning, phonemes or singer identity. Editor playback untested. | [Core ↔ USTX](../../examples/sdk/note-exchange.md#guide) · [Python](../../examples/sdk/note_exchange.py) · [Test](../../examples/sdk/check_note_exchange.py) |
+| Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

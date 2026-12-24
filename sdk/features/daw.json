@@ -568,22 +568,22 @@
     "evidence": "exchange-dawproject",
     "en": [
       "Project note exchange",
-      "DAWproject note and velocity preview in the develop Python CLI. Vocal exchange remains a separate example.",
+      "Develop Python CLI preview for DAWproject notes and velocity, plus six vocal formats with lyrics via optional LibreSVIP.",
       "Review losses and test in the destination editor"
     ],
     "ja": [
       "プロジェクト間の音符交換",
-      "開発版Python CLIでDAWprojectと音符・ベロシティを相互変換。歌声形式の変換は別の参照例です。",
+      "開発版Python CLIでDAWprojectの音符・ベロシティと、別途導入するLibreSVIPによる歌声6形式の音符・歌詞を相互変換。",
       "欠落の確認、受け側製品での検証"
     ],
     "es": [
       "Intercambio de notas entre proyectos",
-      "Vista previa de notas y velocidad DAWproject en CLI Python. Los formatos vocales siguen como ejemplo aparte.",
+      "Vista previa de CLI Python para notas y velocidad DAWproject y seis formatos vocales con letra mediante LibreSVIP opcional.",
       "Revisar pérdidas y probar el destino"
     ],
     "zh": [
       "工程间音符交换",
-      "开发版 Python CLI 预览 DAWproject 音符和力度互转。歌声格式转换仍为独立示例。",
+      "开发版 Python CLI 支持 DAWproject 音符和力度互转，并通过可选 LibreSVIP 在六种歌声格式之间转换音符和歌词。",
       "检查损失并验证目标软件"
     ]
   },

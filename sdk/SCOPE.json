@@ -365,6 +365,16 @@
     "guide": "examples/sdk/dawproject-cli.md",
     "verification": ["sdk/python/tests/test_dawproject_cli.py", "examples/sdk/check_dawproject_cli.py"]
   },
+  "vocalNotesPreview": {
+    "status": "preview",
+    "profile": "vocal-notes/1",
+    "distribution": "develop Python CLI with separately installed LibreSVIP 2.9.3",
+    "command": "ostf-convert convert-vocal SOURCE TARGET --preview | --approve TOKEN",
+    "formats": ["ostf", "svp", "vsqx", "vpr", "ustx", "vsq", "ust"],
+    "limits": "Trusted inputs, 4 MiB, 1-8 monophonic tracks, one lyric per note, exact 480 PPQ, fixed tempo and 4/4. Legacy Shift_JIS, UST solo. No tuning, synthesis or editor guarantee.",
+    "guide": "examples/sdk/vocal-cli.md",
+    "verification": ["sdk/python/tests/test_vocal_cli.py", "examples/sdk/check_vocal_cli.py"]
+  },
   "experimentalNoteExchange": {
     "status": "example",
     "distribution": "Python reference example only, no SDK API or bundled plugins",

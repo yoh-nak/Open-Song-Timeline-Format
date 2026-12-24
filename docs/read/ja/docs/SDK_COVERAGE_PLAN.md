@@ -11,7 +11,7 @@
 
 [DAWproject](../../../../examples/sdk/dawproject-cli.md#ja) · Python CLIプレビュー。一定テンポ、4/4、各トラックに全長1クリップ、チャンネル0。音声・機器・自動制御は移しません。
 
-[OSTF ↔ SVP / VSQX / VPR / USTX](../../../../examples/sdk/note-exchange.md#guide.ja) · 参照例 · SVP / VSQX / VPR / USTX · LibreSVIP 2.9.3、Shift_JISのかな歌詞。VSQは3声24音、USTは単声8音で音高・発音区間・歌詞を往復照合。
+[OSTF ↔ SVP / VSQX / VPR / USTX / VSQ / UST](../../../../examples/sdk/vocal-cli.md#guide.ja) · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 開発版Python CLI。Shift_JISのかな歌詞でVSQは3声24音、USTは単声8音。6形式間の直接変換は単声で全30方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。
 
 [ostf_separation_planar_v1](../sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64の独立Cホストから動的モジュールを読み込み、共有版・静的版でHPSSとpitch-combのモノラル・ステレオ処理、進捗、キャンセルを確認。オフライン専用。実DAW・VST3は未検証。
 

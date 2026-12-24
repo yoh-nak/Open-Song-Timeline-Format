@@ -211,3 +211,7 @@ The database is the working copy. Later edits to the imported file are independe
 ## DAWproject note exchange · develop preview
 
 Run `ostf-convert export-dawproject score.ostf --preview` or `ostf-convert import-dawproject notes.dawproject --preview`. Review losses and use the returned approval for a new file. [Both directions and limits](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/dawproject-cli.md#en).
+
+## Vocal files · develop preview
+
+With the [optional locked environment](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/vocal-cli.md#guide), run `ostf-convert convert-vocal source.svp target.ustx --preview` on trusted files. Review the report before saving. Core, SVP, VSQX, VPR, USTX, VSQ and UST use the same command.
