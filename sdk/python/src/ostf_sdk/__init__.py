@@ -512,6 +512,9 @@ __all__ += ["CoreNotePlacement", "stage_core_note_placements"]
 from ._core_midi_edit import stage_core_midi_event_values
 __all__ += ["stage_core_midi_event_values"]
 
+from ._core_note_edit import stage_core_note_edits
+__all__ += ["stage_core_note_edits"]
+
 from ._core_transport import TransportBlock, plan_transport_block
 __all__ += ["TransportBlock", "plan_transport_block"]
 

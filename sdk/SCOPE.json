@@ -139,6 +139,13 @@
       "toolsAndPlugins": "Except for scaleAdditions, selectedNoteSplit, selectedNoteVelocity, pythonToolNegotiation and typescriptToolNegotiation, OSTF Tools and the VST3, CLAP and AUv3 reference-host adapters remain previews pending independent DAW evidence. Keep existing imports and their compatibility checks."
     }
   },
+  "directCoreNoteEditing": {
+    "status": "preview",
+    "pythonApi": "ostf_sdk.core.stage_core_note_edits",
+    "scope": "Stage movement, resize or deletion of selected direct pitched Notes in one standalone Core 6.0.0 Clip. Check reviewed bytes and reject unsupported dependencies.",
+    "verification": "../examples/sdk/tools-editing/check_direct_note_edits.py",
+    "hostResponsibilities": "Own revision-checked commit and Undo. OSTFP and negotiated Tools transport have separate requirements."
+  },
   "scoreEditWorkspace": {
     "status": "preview",
     "python": "ostf-score-edit",

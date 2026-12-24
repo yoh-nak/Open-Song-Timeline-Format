@@ -15,9 +15,9 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **31** · △ 実験段階 **35** · E 参照例 **54**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **32** · △ 実験段階 **35** · E 参照例 **54**
 
-**計画・未対応**  ◇ 計画段階 **4** · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
+**計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [機器・LLMからの解析依頼](#scope-analysis-external) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
 **検証・保証の制限**  ? 未検証 **17** ([DAWでの音符追跡表示](#scope-playback-verification) / [実機スキャン・DAW連携](#scope-recognition-verification) / [文章から1曲分の完成音源を生成](#scope-gen-full-song) / [外部AI・実DAWへの編曲接続](#scope-arrangement-verification) / [伴奏のDAW再生・聴感評価](#scope-groove-verification) / [音程編集の聴感評価](#scope-audition-verification) / [歌詞から読みと発音を自動生成](#scope-singing-auto-pronunciation) / [歌詞の聞き取りやすさ・自然さ](#scope-singing-quality) / [実DAW・プラグイン・実時間再生](#scope-singing-host-verification) / [外部MIDI機器からの入力](#scope-midi-device) / [外部オーディオ機器からの多チャンネル録音](#scope-audio-device) / [自動ノイズ低減と音声出力](#scope-noise-reduction) / [歌声から歌詞を自動抽出](#scope-singing-transcription) / [独立DAWでの同期検証](#scope-sync-daw) / [AUv2ホスト](#scope-auv2) / [別端末間の共同編集](#scope-network-devices) / [歌声編集ソフトでの再生](#scope-vocal-editor-check)) · ! 保証なし **3** ([Rustクレート・コンパイラーABI](#scope-rust-abi) / [Keys・実時間の処理期限](#scope-keys-deadline) / [DSP・実時間再生の処理期限](#scope-dsp-realtime))
 
@@ -171,11 +171,11 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 <a id="area-midi-editing"></a>
 ## ピアノロール・MIDI編集
 
-[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー · **E** 参照例 · **◇** 計画段階
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー · **E** 参照例
 
-**DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **◇** 計画中 · **—** 非該当
+**DAW / PLG / EXT**　**●** 接続 · **T** 試験ホスト · **A** 部品あり · **E** 例のみ · **?** 未確認 · **—** 非該当
 
-**Tools**　**✓** 変更提案可 · **E** 参照例のみ · **?** 経路未確認 · **×** 利用不可 · **—** 対象外
+**Tools**　**✓** 変更提案可 · **E** 参照例のみ · **?** 経路未確認 · **—** 対象外
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
@@ -188,7 +188,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [ピッチベンド](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value14 0–16383 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
 | [チャンネルアフタータッチ](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
 | [ポリフォニックアフタータッチ](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 |
-| [ノートの移動・長さ変更・削除](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **◇** | ◇ | ◇ | — | × | 歌詞・ノート単位の表現・Takeの参照を検査できる汎用編集を計画します。 |
+| [ノートの移動・長さ変更・削除](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | ? | Pythonで単体Coreの1クリップ内を編集。歌詞、MIDIイベント、Takeなどを含むスコアは別途確認が必要です。 |
 | [Tools・プラグインからのMIDI値編集提案](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | — | 同一プロセス内のホストと試験用Toolが、共通エンベロープで草案の操作を交渉。独立ホストとネイティブ接続の試験が残ります。 |
 
 <a id="area-notation"></a>

@@ -15,9 +15,9 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **31** · △ 实验阶段 **35** · E 参考示例 **54**
+**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **32** · △ 实验阶段 **35** · E 参考示例 **54**
 
-**规划与缺口**  ◇ 规划中 **4** · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
+**规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [外部分析请求](#scope-analysis-external) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
 **验证与保证限制**  ? 未验证 **17** ([DAW 播放定位显示](#scope-playback-verification) / [扫描仪与 DAW 接入](#scope-recognition-verification) / [按文字生成整首成品音频](#scope-gen-full-song) / [外部 AI 与 DAW 编曲接入](#scope-arrangement-verification) / [伴奏的 DAW 回放与听感](#scope-groove-verification) / [音高编辑听感评估](#scope-audition-verification) / [歌词自动注音](#scope-singing-auto-pronunciation) / [歌词清晰度与自然度](#scope-singing-quality) / [实际 DAW、插件和实时播放](#scope-singing-host-verification) / [外部 MIDI 输入](#scope-midi-device) / [外部设备多通道录音](#scope-audio-device) / [自动降噪与音频输出](#scope-noise-reduction) / [从歌声自动提取歌词](#scope-singing-transcription) / [独立 DAW 同步验证](#scope-sync-daw) / [AUv2 宿主](#scope-auv2) / [跨设备协作](#scope-network-devices) / [歌声编辑器内回放](#scope-vocal-editor-check)) · ! 无保证 **3** ([Rust crate · 编译器 ABI](#scope-rust-abi) / [Keys · 实时处理时限](#scope-keys-deadline) / [DSP · 实时播放时限](#scope-dsp-realtime))
 
@@ -171,11 +171,11 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 <a id="area-midi-editing"></a>
 ## 钢琴卷帘与 MIDI 编辑
 
-[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **P** 预览版 · **E** 参考示例 · **◇** 规划中
+[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **P** 预览版 · **E** 参考示例
 
-**DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **◇** 规划中 · **—** 不适用
+**DAW / PLG / EXT**　**●** 已接入 · **T** 测试宿主 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **—** 不适用
 
-**Tools**　**✓** 可提议修改 · **E** 仅参考示例 · **?** 路径未确认 · **×** 不可用 · **—** 不适用
+**Tools**　**✓** 可提议修改 · **E** 仅参考示例 · **?** 路径未确认 · **—** 不适用
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
@@ -188,7 +188,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [弯音](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value14 0–16383 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
 | [通道触后](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
 | [复音触后](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 |
-| [移动、调整长度和删除音符](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **◇** | ◇ | ◇ | — | × | 规划可核对歌词、逐音符表情和录音版本引用的编辑。 |
+| [移动、调整长度和删除音符](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | ? | Python 可在独立 Core 的单个片段中移动音符、调整长度和删除。含依赖的乐谱需另行审核。 |
 | [Tools 与插件提出 MIDI 值编辑](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | — | 同一进程内的宿主和测试 Tool 通过通用提案信封协商草案操作。独立宿主及原生适配器仍需验证。 |
 
 <a id="area-notation"></a>

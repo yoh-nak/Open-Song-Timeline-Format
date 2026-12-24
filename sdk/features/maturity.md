@@ -15,9 +15,9 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **31** · △ Experimental **35** · E Reference example **54**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **32** · △ Experimental **35** · E Reference example **54**
 
-**Plans and gaps**  ◇ Planned **4** · × Unsupported **1** ([Instrument stems](#scope-stems))
+**Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [External analysis requests](#scope-analysis-external) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **1** ([Instrument stems](#scope-stems))
 
 **Evidence and guarantees**  ? Unverified **17** ([DAW playhead display](#scope-playback-verification) / [Scanner and DAW integration](#scope-recognition-verification) / [Complete song from a text prompt](#scope-gen-full-song) / [Live AI and DAW connection](#scope-arrangement-verification) / [Accompaniment in a DAW](#scope-groove-verification) / [Pitch listening assessment](#scope-audition-verification) / [Automatic pronunciation from lyrics](#scope-singing-auto-pronunciation) / [Lyric clarity and naturalness](#scope-singing-quality) / [DAW, plug-in and real-time playback](#scope-singing-host-verification) / [External MIDI input](#scope-midi-device) / [Multichannel audio input](#scope-audio-device) / [Automatic noise reduction to audio](#scope-noise-reduction) / [Extract lyrics from singing](#scope-singing-transcription) / [Independent DAW integration](#scope-sync-daw) / [AUv2 host](#scope-auv2) / [Two-device collaboration](#scope-network-devices) / [Playback in vocal editors](#scope-vocal-editor-check)) · ! No guarantee **3** ([Rust crate · compiler ABI](#scope-rust-abi) / [Keys · real-time deadlines](#scope-keys-deadline) / [DSP · real-time playback](#scope-dsp-realtime))
 
@@ -171,11 +171,11 @@ Linked symbols open the supporting evidence.
 <a id="area-midi-editing"></a>
 ## Piano roll and MIDI editing
 
-[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **E** Reference example · **◇** Planned
+[Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **E** Reference example
 
-**DAW / PLG / EXT**　**●** Wired · **T** Test host · **A** Component · **E** Example only · **?** Unknown · **◇** Planned · **—** Not applicable
+**DAW / PLG / EXT**　**●** Wired · **T** Test host · **A** Component · **E** Example only · **?** Unknown · **—** Not applicable
 
-**Tools**　**✓** Edit proposal · **E** Reference example · **?** No confirmed route · **×** Unavailable · **—** Not applicable
+**Tools**　**✓** Edit proposal · **E** Reference example · **?** No confirmed route · **—** Not applicable
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
@@ -188,7 +188,7 @@ Linked symbols open the supporting evidence.
 | [Pitch bend](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value14 0–16383 changes. Windows headless save, reopen and Undo replay. |
 | [Channel aftertouch](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. |
 | [Polyphonic aftertouch](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. |
-| [Move, resize and delete notes](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **◇** | ◇ | ◇ | — | × | Plan scoped changes that account for lyrics, per-note expression and Take references. |
+| [Move, resize and delete notes](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | ? | Python stages move, resize and delete in one standalone Core clip. Dependent score features require separate review. |
 | [MIDI value proposals from Tools and plug-ins](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | — | In-process host and fixture Tool negotiate a draft operation over the shared proposal envelope. Independent hosts and native adapters require verification. |
 
 <a id="area-notation"></a>

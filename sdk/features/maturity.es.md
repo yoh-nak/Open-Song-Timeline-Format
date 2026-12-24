@@ -15,9 +15,9 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **31** · △ Experimental **35** · E Ejemplo de referencia **54**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **32** · △ Experimental **35** · E Ejemplo de referencia **54**
 
-**Planes y carencias**  ◇ Previsto **4** · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
+**Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Solicitudes externas de análisis](#scope-analysis-external) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
 **Pruebas y garantías**  ? Sin verificar **17** ([Seguimiento visual en DAW](#scope-playback-verification) / [Escáner y conexión a DAW](#scope-recognition-verification) / [Canción completa a partir de texto](#scope-gen-full-song) / [Conexión a IA externa y DAW](#scope-arrangement-verification) / [Escucha del acompañamiento en DAW](#scope-groove-verification) / [Evaluación auditiva de tono](#scope-audition-verification) / [Pronunciación automática de la letra](#scope-singing-auto-pronunciation) / [Inteligibilidad y naturalidad](#scope-singing-quality) / [DAW, complementos y tiempo real](#scope-singing-host-verification) / [Entrada MIDI externa](#scope-midi-device) / [Grabación multicanal externa](#scope-audio-device) / [Reducción automática de ruido con salida de audio](#scope-noise-reduction) / [Extraer la letra del canto](#scope-singing-transcription) / [Pruebas en DAW independientes](#scope-sync-daw) / [Anfitrión AUv2](#scope-auv2) / [Colaboración entre dos equipos](#scope-network-devices) / [Reproducción en editores vocales](#scope-vocal-editor-check)) · ! Sin garantía **3** ([Crate de Rust · ABI del compilador](#scope-rust-abi) / [Keys · plazos en tiempo real](#scope-keys-deadline) / [DSP · reproducción en tiempo real](#scope-dsp-realtime))
 
@@ -171,11 +171,11 @@ Los símbolos enlazados llevan a las pruebas.
 <a id="area-midi-editing"></a>
 ## Piano roll y edición MIDI
 
-[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa · **E** Ejemplo de referencia · **◇** Previsto
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa · **E** Ejemplo de referencia
 
-**DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **◇** Previsto · **—** No aplica
+**DAW / PLG / EXT**　**●** Conectado · **T** Host de prueba · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **—** No aplica
 
-**Tools**　**✓** Propuesta de edición · **E** Solo ejemplo · **?** Vía sin verificar · **×** No disponible · **—** No aplica
+**Tools**　**✓** Propuesta de edición · **E** Solo ejemplo · **?** Vía sin verificar · **—** No aplica
 
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
@@ -188,7 +188,7 @@ Los símbolos enlazados llevan a las pruebas.
 | [Inflexión de tono](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-bend"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value14 0–16383. Prueba sin interfaz en Windows. |
 | [Presión de canal](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. |
 | [Presión polifónica](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [E](#scope-midi-tool-value-transport) | Python lee eventos Core guardados y prepara cambios de value 0–127. Prueba sin interfaz en Windows. |
-| [Mover, redimensionar y eliminar notas](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **◇** | ◇ | ◇ | — | × | Plan para editar respetando letra, expresión por nota y referencias a tomas. |
+| [Mover, redimensionar y eliminar notas](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | ? | Python prepara el movimiento, ajuste de duración y borrado en un clip de Core independiente. Las referencias requieren revisión. |
 | [Propuestas MIDI desde Tools y complementos](../HEADLESS_DAW.ja.md)<a id="scope-midi-tool-value-transport"></a> | **E** | E | ? | — | — | El anfitrión y una Tool de prueba negocian la operación con el sobre común. Faltan pruebas con anfitriones independientes y adaptadores nativos. |
 
 <a id="area-notation"></a>

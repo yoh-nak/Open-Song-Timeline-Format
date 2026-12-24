@@ -28803,5 +28803,13 @@
     "verification": "Windows x64: 208 Python tests, 230 JavaScript tests, 12 feature catalog tests and public API index. Released wheel/npm hashes verified and independent legacy/edition duplicate diagnostics compared. Verified immutable input, blocked reading and preserved original.",
     "limits": "Bounded scripting SDK diagnostic contract. Native Package C, C++ and Rust maturity remains unchanged. Native rebuild and external DAW tests were not part of this milestone.",
     "next": "Rebuild and replay the current Package C reviewed-opening and C++/Rust reader fixtures on their declared OS matrix before revisiting the limited ratings."
+  },
+  "directCoreNoteEditing": {
+    "branch": "develop",
+    "maturity": "preview-python",
+    "reference": "examples/sdk/tools-editing/check_direct_note_edits.py",
+    "verification": "Windows x64: headless move, resize, mixed batch, delete all, exact unchanged scalar bytes, save/reopen and Undo, 13 refusals; existing MIDI lane replay, two Note split regressions, 12 catalog tests and generated public API index.",
+    "scope": "Standalone Core 6.0.0 direct pitched Notes in one Clip. Reject unsupported Score/Clip dependencies. No Tools transport, TypeScript, OSTFP or realtime claims.",
+    "next": "Replay the same changes and refusal codes in TypeScript and extend dependency-aware editing with separate evidence."
   }
 }

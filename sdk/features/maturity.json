@@ -3991,23 +3991,23 @@
   },
   "piano-roll-general-edit": {
     "area": "midi-editing",
-    "level": "planned",
+    "level": "preview",
     "target": "../HEADLESS_DAW.ja.md",
     "en": [
       "Move, resize and delete notes",
-      "Plan scoped changes that account for lyrics, per-note expression and Take references."
+      "Python stages move, resize and delete in one standalone Core clip. Dependent score features require separate review."
     ],
     "ja": [
       "ノートの移動・長さ変更・削除",
-      "歌詞・ノート単位の表現・Takeの参照を検査できる汎用編集を計画します。"
+      "Pythonで単体Coreの1クリップ内を編集。歌詞、MIDIイベント、Takeなどを含むスコアは別途確認が必要です。"
     ],
     "es": [
       "Mover, redimensionar y eliminar notas",
-      "Plan para editar respetando letra, expresión por nota y referencias a tomas."
+      "Python prepara el movimiento, ajuste de duración y borrado en un clip de Core independiente. Las referencias requieren revisión."
     ],
     "zh": [
       "移动、调整长度和删除音符",
-      "规划可核对歌词、逐音符表情和录音版本引用的编辑。"
+      "Python 可在独立 Core 的单个片段中移动音符、调整长度和删除。含依赖的乐谱需另行审核。"
     ]
   },
   "midi-tool-value-transport": {

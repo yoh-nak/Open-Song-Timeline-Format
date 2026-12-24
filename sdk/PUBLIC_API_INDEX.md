@@ -1121,6 +1121,7 @@
 | `set_candidate_score_subtitle` | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 | [_package.py](python/src/ostf_sdk/_package.py#L3987) |
 | `set_draft_score_subtitle_and_reissue_evidence` | 草案プロジェクトで譜面の題名や副題を変更し、依存文書も整合させたい | 対応するメタデータ編集と証拠の再発行を行える。付随するレンダーの扱いは編集オプションで指定する。 | [_package.py](python/src/ostf_sdk/_package.py#L3929) |
 | `stage_core_midi_event_values` | 選んだMIDIイベントの値を画面なしで編集したい | Coreの元データと選択を照合し、変更候補を作成する。 / Stage selected MIDI values in a reviewed Core score. | [_core_midi_edit.py](python/src/ostf_sdk/_core_midi_edit.py#L20) |
+| `stage_core_note_edits` | 選択ノートを同じクリップ内で移動・伸縮・削除したい | 原本の識別子と選択を確認し、保存候補を取得できる。 | [_core_note_edit.py](python/src/ostf_sdk/_core_note_edit.py#L41) |
 | `stage_core_note_placements` | 確認した音高と時刻を空のメロディークリップに保存したい | 対象と原本を照合して重複を拒否しノート配列だけを変更した候補を返す。 | [_note_staging.py](python/src/ostf_sdk/_note_staging.py#L22) |
 | `stage_draft_note_splits` | ノートの分割案にIDを割り当て、確定前に競合を確認したい | 元のIDを最初の音に残し、追加の音に新しいIDを持たせた編集計画を得られる。 | [_tool_note_split.py](python/src/ostf_sdk/_tool_note_split.py#L443) |
 | `stage_draft_scale_additions` | 既存スケールや別の編集と衝突しないことを確認してから追加したい | 改訂、ID、区間の重なりを確認した追加案をホストの確定処理に渡せる。 | [_tool_scale.py](python/src/ostf_sdk/_tool_scale.py#L116) |

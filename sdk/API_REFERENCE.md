@@ -2902,3 +2902,11 @@ Python `ostf_sdk.core.read_core_tempo_meter_map(source, max_input_bytes, max_poi
 - The map includes PPQ and the authored optional duration and bar-number origin. Use `read_core_source_frame_positions` and `read_core_source_tick_positions` for exact conversion on the same written tempo clock.
 
 The point limit covers both maps together. The API returns a diagnostic before returning a result for malformed or over-limit inputs. For a packaged score, inspect the OSTFP and pass its original score bytes. See the [tempo and meter map guide](TEMPO_METER_MAP.ja.md) and the [runnable fixture](../examples/sdk/check_core_tempo_meter_map.py).
+
+## Stage direct Core Note edits
+
+Python `ostf_sdk.core.stage_core_note_edits` takes a mapping of selected Note IDs to either a replacement half-open Source Tick gate `(start, end)` or `None` for deletion. The caller passes the reviewed Core SHA-256, the Track and Clip IDs, the authorized Note selection, a byte limit and a check budget. At most 64 Notes can be selected. The result is an unapplied `ByteSequence` candidate for standalone Core 6.0.0.
+
+New gates must fit the original Clip and any saved Timeline duration. The edit preserves other Note data and its authored order. A no-op returns the original bytes. The host owns commit and Undo. A changed digest raises `SDK.STALE_ARTIFACT`, an absent selected Note raises `SDK.UNRESOLVED_RESOURCE`, and unsupported score dependencies raise `SDK.UNSUPPORTED_FORMAT`. Lyrics, MIDI event lanes, scales, Take Groups, notation and performance plans require their own dependency checks before editing.
+
+[Headless workflow](HEADLESS_DAW.ja.md#direct-note-edits) · [Runnable test](../examples/sdk/tools-editing/check_direct_note_edits.py)

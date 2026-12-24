@@ -7,7 +7,8 @@ DAWのピアノロール、OSTF Tool、編集画面を持つインストラメ�
 | DAWの操作 | Coreの保存先 | SDKで使える範囲 |
 |---|---|---|
 | ピアノロールの範囲表示 | `tracks[].clips[].notes[]` | Pythonの `read_core_note_window` で音高と元の発音区間を参照 |
-| ノートの入力 | `notes[].start`、`duration`、`pitch` | Pythonの `stage_core_note_placements` で空のメロディークリップに入力をプレビュー。移動・長さ・削除などの汎用編集は別契約 |
+| ノートの入力 | `notes[].start`、`duration`、`pitch` | Pythonの `stage_core_note_placements` で空のメロディークリップへの入力をプレビュー |
+| ノートの移動・長さ変更・削除 | `notes[].start`、`duration`、ノートID | Pythonの `stage_core_note_edits` で、単体Core 6.0.0の直接ノートを編集するプレビュー |
 | 発音ベロシティ編集・ノート分割 | `notes[].velocity`、`notes[]` | Python・TypeScriptの Editing Profile r1。選択ノートを照合して候補を作成 |
 | CC | `midiEvents[]` の `controlChange` | コントローラー番号を維持し、値 0～127 を編集 |
 | PC | `programChange.program` | プログラム番号 0～127。Bank SelectのCC 0とCC 32との組合せはホストがプレビューで確認 |
@@ -53,10 +54,24 @@ python -B examples/sdk/tools-editing/check_headless_midi_edit.py sdk/python/src
 
 [実行できる参照例](../examples/sdk/tools-editing/check_headless_midi_edit.py) · [APIリファレンス](API_REFERENCE.md#stage-existing-core-midi-event-values) · [機能別の成熟度](features/maturity.ja.md#area-midi-editing) · [Editing Profileの参照実装](../examples/sdk/tools-editing/README.md)
 
+<a id="direct-note-edits"></a>
+
+### ノートの移動・長さ変更・削除
+
+`stage_core_note_edits` にはレビュー済みのSHA-256、Track・Clip ID、ホストの選択ノートID、変更内容を渡します。変更はノートIDをキーにし、移動と長さ変更は `(開始, 終了)` のSource Tick、削除は `None` で指定します。終了Tickは発音区間に含みません。新しい区間は同じクリップと曲の範囲に収めます。
+
+SDKは1クリップの最大64ノートを検査し、変更候補を返します。残すノートのID、音高、ベロシティ、順序を保持します。たとえば同じ音高が重なるノートも、IDで別々に編集できます。歌詞、MIDIイベント、スケール、Take・Comp、演奏計画やその他の未対応な参照を含むスコアは拒否します。ホストが候補を確認し、保存とUndoを管理します。
+
+```sh
+python -B examples/sdk/tools-editing/check_direct_note_edits.py sdk/python/src
+```
+
+[ノート編集API](API_REFERENCE.md#stage-direct-core-note-edits) · [再現試験](../examples/sdk/tools-editing/check_direct_note_edits.py)
+
 ### 次の実装と受入条件
 
 1. 同じ入力と拒否条件をTypeScriptでも再現し、草案を実際のTools接続で検証する。独立した2つのホストで確定・再読込・Undoの結果を比較する。
-2. ノートの移動・長さ・削除、MIDIイベントの追加・移動・削除を、既存の歌詞、ノート単位の表現、TakeやCompの参照を検査できる操作にする。参照を保持できない場合は診断を返す。
+2. ノート編集をTypeScriptで再現し、歌詞やノート単位の表現、TakeやCompを保持できる範囲を検証する。MIDIイベントの追加・移動・削除も個別に検証する。
 3. OSTFPの確定では付属文書と素材への影響を再検査し、変更した参照とダイジェストを整合させる。再生やレンダーは保存結果とは別に検証する。
 
 操作ごとに参照、候補作成、保存・Undo、ホスト接続、実時間動作の証拠を機能カタログに記録します。画面がなくても同じ条件で繰り返し試験できるため、DAWやToolで見つかった不一致をSDKの回帰試験に戻せます。

@@ -103,3 +103,4 @@ CoreTempoPoint | core | 保存したテンポ点のBPMを誤差なく取得し�
 CoreMeterPoint | core | 拍子と拍のグループを表示したい | 元のTick、拍子、保存された拍グループを得られる。
 CoreTempoMeterMap | core | テンポ点と拍子点を同じ時間軸で一覧したい | PPQと独立した2つのマップ、小節起点と長さを得られる。
 read_core_tempo_meter_map | core | DAWのテンポレーンと拍子マーカーを曲の途中まで表示したい | Coreの全テンポ点と拍子点を元のSource Tickで取得できる。
+stage_core_note_edits | core | 選択ノートを同じクリップ内で移動・伸縮・削除したい | 原本の識別子と選択を確認し、保存候補を取得できる。
