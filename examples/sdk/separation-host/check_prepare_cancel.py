@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 import argparse
 import ctypes
+import json
 from pathlib import Path
 import os
 import tempfile
@@ -9,19 +10,19 @@ from threading import Event
 import time
 from unittest.mock import patch
 
-from check_track_set import make_pair, ORIGIN, FRAMES
+from check_track_set import make_pair, reject, ORIGIN, FRAMES
 from mix_queue import MixQueue
 from remix import render
 import track_import
 from track_set import TrackSet, require
 
 
-def finish(queue, job):
+def terminal(queue, job):
     deadline = time.monotonic()+60
-    while (state := queue.finish(job)) == "pending":
+    while (view := queue.status(job)).phase not in ("ready", "cancelled", "failed"):
         require(time.monotonic() < deadline, "Worker timeout")
         time.sleep(0.005)
-    return state
+    return view
 
 
 def interrupt(queue, dest, stage):
@@ -73,11 +74,14 @@ def interrupt(queue, dest, stage):
             require(reached.wait(60), "Checkpoint missing: " + stage)
             status = queue.status(job)
             require(status.phase == "preparing" and status.staged_frames == 0, "Wrong phase")
+            require((status.verified_clips, status.total_clips) == (1, 2), "Partial clip counted")
             queue.cancel(job)
             require(queue.status(job).phase == "cancelling", "Missing stop request")
         finally:
             resume.set()
-        require(finish(queue, job) == "cancelled" and not renderer.called, "Rendered after cancel")
+        result = terminal(queue, job)
+        require(result.verified_clips == 1 and result.staged_frames == 0, "Lost cancel count")
+        require(queue.finish(job) == "cancelled" and not renderer.called, "Rendered after cancel")
     require((stereo_reads == 3 if stage == "reconstruction" else checkpoints == 2),
             "Read beyond cancellation boundary")
     require(len(opened) >= 4 and all(stream.closed for stream in opened), "Snapshot leak")
@@ -98,13 +102,29 @@ def check(lib, root):
         render(host, root/"reference.wav", ORIGIN, FRAMES+79)
         for stage in ("source", "output", "reconstruction", "recheck"):
             interrupt(queue, dest, stage)
+        index = folder/"set.json"
+        original = index.read_bytes()
+        for field, value in (("id", "unrelated"), ("result_sha256", "0"*64)):
+            doc = json.loads(original)
+            doc["clips"][1][field] = value
+            index.write_text(json.dumps(doc), encoding="utf8")
+            failed = queue.submit(dest, ORIGIN, FRAMES+79)
+            view = terminal(queue, failed)
+            require(view.phase == "failed" and view.verified_clips == 1
+                    and view.total_clips == 2 and view.staged_frames == 0, "Bad binding counted")
+            reject(lambda: queue.finish(failed))
+            require(not dest.exists(), "Published invalid pair")
+        index.write_bytes(original)
         job = queue.submit(dest, ORIGIN, FRAMES+79)
-        require(finish(queue, job) == "published" and
+        view = terminal(queue, job)
+        require(view.verified_clips == view.total_clips == 2 and view.staged_frames == FRAMES+79,
+                "Incomplete retry")
+        require(queue.finish(job) == "published" and
                 dest.read_bytes() == (root/"reference.wav").read_bytes(), "Retry mismatch")
     finally:
         queue.close()
         host.close()
-    print("Four preparation cancellations, closed snapshots, exact retry", FRAMES+79, "frames")
+    print("Four cancellations and two invalid bindings at 1/2, exact retry 2/2", FRAMES+79, "frames")
 
 
 if __name__ == "__main__":

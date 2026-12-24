@@ -772,7 +772,7 @@ finish 传递错误，重复使用已消费的任务会触发 KeyError。close �
 [mix_queue.py](mix_queue.py) · [check_mix_status.py](check_mix_status.py) · [MixQueue](#queue)
 
 `MixQueue.status(job) -> JobStatus` · `phase: str` · `staged_frames: int` ·
-`total_frames: int` · `stale: bool`
+`total_frames: int` · `stale: bool` · [Clip counts / 検証件数](#clip-counts)
 
 ```python
 def poll(queue, job):
@@ -856,6 +856,55 @@ cancelación sin plazo garantizado. No cambia el formato ni la ABI.
 文件复制和哈希校验每 64 KiB 检查一次，重建验证每 8192 帧检查一次。取消时释放工作线程
 创建的临时文件，包括已验证的音轨组。正在执行的读取或 JSON 解析可能延迟取消，
 不保证响应时间上限。保存格式和 ABI 不变。
+
+<a id="clip-counts"></a>
+## separation-host/14 · Verified clips / 検証済みクリップ / Clips verificados / 已验证片段
+
+[mix_queue.py](mix_queue.py) · [check_prepare_cancel.py](check_prepare_cancel.py) · [check_mix_status.py](check_mix_status.py)
+
+`JobStatus.verified_clips: int` · `JobStatus.total_clips: int`
+
+```python
+def progress_label(queue, job):
+    view = queue.status(job)
+    return (f"{view.phase}  {view.verified_clips}/{view.total_clips} clips  "
+            f"{view.staged_frames}/{view.total_frames} frames")
+```
+
+```text
+preparing    1/2 clips      0/70116 frames
+cancelled    1/2 clips      0/70116 frames
+retry → ready 2/2 clips  70116/70116 frames
+```
+
+```sh
+python check_prepare_cancel.py LIBRARY
+python check_mix_status.py LIBRARY
+```
+
+**English** — Poll from the editor as in the [status example](#status). Count all placements
+captured at submission, including repeated audio and clips outside the export window.
+Both outputs count together after verification against the saved index and the editor
+snapshot. A cancelled or failed job retains the last completed count until finish.
+These appended fields default to zero for older four-argument constructors. Use actual
+queue snapshots for progress. Clip counts do not estimate time or confirm publication.
+
+**日本語** — [状態照会の例](#status)と同様に編集スレッドから取得します。母数は依頼時の
+全配置数で、同じ録音の再配置や書き出し区間外のクリップも含みます。両出力を検証し、
+保存した索引と依頼時の情報に一致した組を1件と数えます。中断・失敗時も finish まで
+検証済み件数を参照できます。従来の4引数で JobStatus を作ると追加項目は0になります。
+表示にはキューが返す値を使います。件数から残り時間や出力の確定は判断できません。
+
+**Español** — Consulte el estado desde el editor. Se cuentan todas las posiciones al enviar
+el trabajo, incluso repeticiones y clips fuera del intervalo. Cada par cuenta una vez tras
+verificar ambas salidas, el índice y los datos del editor. Si se cancela o falla, el recuento
+se conserva hasta finish. Con cuatro argumentos los campos nuevos valen cero. Use el estado
+de la cola. El recuento no predice el tiempo ni confirma la publicación.
+
+**简体中文** — 在编辑线程查询状态。总数包括提交时的所有片段位置，包括重复放置和导出范围外的片段。
+两路输出均通过验证且与保存的索引和提交时的编辑信息一致后计为一组。取消或失败时保留已验证数，
+直到调用 finish。使用原有四个参数构造时新增字段默认为零。请使用队列返回的状态。
+片段数不能用于估算剩余时间或确认文件已发布。
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
