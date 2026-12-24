@@ -78,6 +78,14 @@ int32_t peak_prime_trim(peak_insert *s, const float *left, const float *right,
                         size_t frames, const float *trims, size_t count);
 int32_t peak_prime_trim_lr(peak_insert *s, const float *lr, size_t frames, size_t samples,
                            const float *trims, size_t count);
+/* Replay from a fresh release state through the frame before resuming.
+   Same gain and ownership rules as peak_prime_trim, but lookahead <= frames
+   <= budget. Earlier peaks contribute to release. O(frames), no output.
+   Prefer a prepared spare instance off audio for long intervals. */
+int32_t peak_replay(peak_insert *s, const float *left, const float *right, size_t frames,
+                    const float *trims, size_t count, size_t budget);
+int32_t peak_replay_lr(peak_insert *s, const float *lr, size_t frames, size_t samples,
+                       const float *trims, size_t count, size_t budget);
 /* Between blocks. Reach the new trim in 64 frames, including the next one. */
 int32_t peak_set_trim(peak_insert *s, float trim);
 /* Stereo Float32 in place. Disjoint planes or LRLR with exactly 2*n samples.
