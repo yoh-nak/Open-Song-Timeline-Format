@@ -222,6 +222,12 @@ node pitch_render.cjs render controlled/source.wav controlled/analysis.json cont
 python verify_pitch_node.py controlled vocal
 ```
 
+Development example · Node 24. Open a pitch-history/1 version from the source WAV and history. Supply the independently retained history digest. Omit the zero-based index for the current version. Only the chosen version is rendered and checked against its receipt. The history stays unchanged.
+
+```sh
+node pitch_render.cjs history source.wav history.json HISTORY_SHA256 preview.wav 0
+```
+
 <a id="pitch-cpp"></a>
 
 **2026.12.20-rc.7 · Offline C++17 pitch editing**
