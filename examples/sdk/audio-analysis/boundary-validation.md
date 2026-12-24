@@ -1,6 +1,6 @@
 # Adjacent-note validation / 隣接音の検証 / Validación de notas contiguas / 相邻音符验证
 
-[Audio analysis](README.md) · [Original cases](period-harmonics.md) · [Period comparison](period-context.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Pitch offsets / 音高差 / Desviaciones / 音高偏差](signed-offsets.md) · [Original cases](period-harmonics.md) · [Period comparison](period-context.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 Take     centers missing added detected missed false clear unavailable
