@@ -1,4 +1,13 @@
 {
+  "onsetBoundaryValidation": {
+    "branch": "develop",
+    "verifiedSource": "2807b5ce2b9628338e9d80a57be33be6cc201d0f",
+    "scope": "examples/sdk/audio-analysis/onset_boundary_validation.py, test_onset_boundary_validation.py, boundary-validation.md. Offline onset-boundary-validation/1.",
+    "verified": "Windows x64 Python 3.12.14, mono 44100 Hz. 74 analysis tests and 12 catalog tests. 571 centers, 343 missing defaults, 8 retries. Continuous context recovered one unavailable case without changing the 12 s results. Both deviations missed, one false flag among six matches.",
+    "limits": "Same four recordings, disjoint excerpts. Labels only, no DAW, automatic edits, SDK export or default change.",
+    "next": "Measure signed pitch offsets on separate recordings and distinguish repeated notes from changes before considering new flags.",
+    "command": "cd examples/sdk/audio-analysis && python onset_boundary_validation.py MUSICNET_DIR fresh-validation.json"
+  },
   "embeddedLimiterLiveRecall": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "10bff268688575a21a81c25360fdcbec221e87c2",
