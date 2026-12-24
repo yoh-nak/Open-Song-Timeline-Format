@@ -15,11 +15,15 @@ class RemixCancelled(InterruptedError):
     """The host requested cancellation at a frame boundary."""
 
 
+def fits_riff(rate, frames):
+    return 50 + frames * 8 < 2**32 and rate * 8 < 2**32
+
+
 def render(timeline, destination, start, frames, gains=(), *, block=4093, progress=None):
     """Return the peak. A truthy progress(staged_frames, frames) cancels before publication."""
     check_range(start, frames)
     require(type(block) is int and 0 < block <= 65536, "Invalid block size")
-    require(50 + frames * 8 < 2**32 and timeline.rate * 8 < 2**32, "RIFF size limit")
+    require(fits_riff(timeline.rate, frames), "RIFF size limit")
     clips = timeline.placements
     require(clips and all(item.channels in (1, 2) for item in clips), "Need mono/stereo clips")
     saved = {(item.clip_id, role): timeline.control(item.clip_id, role)

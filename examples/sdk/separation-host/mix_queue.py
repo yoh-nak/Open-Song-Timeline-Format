@@ -1,13 +1,13 @@
 """One offline export worker. Only the owning editor thread may publish a result."""
 # SPDX-License-Identifier: MIT
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 import os
 from pathlib import Path
 import tempfile
 from threading import Event, Lock, current_thread
 
-from remix import render, RemixCancelled
+from remix import fits_riff, render, RemixCancelled
 from track_set import TrackSet, check_range, require
 
 
@@ -103,6 +103,18 @@ class Job:
     destination: Path
 
 
+@dataclass(frozen=True)
+class Submission:
+    job: Job | None = field(repr=False)
+    failure: JobFailure | None = None
+
+
+class _Rejected(ValueError):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
 class MixQueue:
     """Serialize submit/status/cancel/finish/close on the creating thread."""
 
@@ -120,15 +132,45 @@ class MixQueue:
     def submit(self, destination, start, frames):
         self._check()
         check_range(start, frames)
-        require(len(self._jobs) < 8, "Finish pending jobs first")
+        return self._enqueue(destination, start, frames)
+
+    def submit_result(self, destination, start, frames):
+        """Reject invalid requests before scheduling. Queue lifecycle errors still raise."""
+        self._check()
+        try:
+            check_range(start, frames)
+        except ValueError:
+            return Submission(None, JobFailure("submit", "range", None, None))
+        if not fits_riff(self._timeline.rate, frames):
+            return Submission(None, JobFailure("submit", "riff_limit", None, None))
+        try:
+            path = Path(destination)
+            if not path.name or path.name == ".." or "\0" in str(path):
+                raise _Rejected("destination", "Invalid destination")
+            return Submission(self._enqueue(path, start, frames))
+        except _Rejected as error:
+            code = error.code
+        except FileExistsError:
+            code = "conflict"
+        except (TypeError, ValueError, NotADirectoryError):
+            code = "destination"
+        except OSError as error:
+            code = _failure_code(error)
+        return Submission(None, JobFailure("submit", code, None, None))
+
+    def _enqueue(self, destination, start, frames):
+        if len(self._jobs) >= 8:
+            raise _Rejected("queue_full", "Finish pending jobs first")
         path = Path(destination)
         path = path.parent.resolve() / path.name
         if os.path.lexists(path):
             raise FileExistsError(path)
-        require(all(j.destination != path for j in self._jobs), "Destination already pending")
+        if any(j.destination == path for j in self._jobs):
+            raise _Rejected("duplicate", "Destination already pending")
         host = self._timeline
         clips = host.placements
-        require(clips, "Empty set")
+        if not clips:
+            raise _Rejected("empty", "Empty set")
         controls = {(c.clip_id, role): vars(host.control(c.clip_id, role)).copy()
                     for c in clips for role in c.roles}
         temp = tempfile.TemporaryDirectory(dir=path.parent, prefix=".mix-job-")
