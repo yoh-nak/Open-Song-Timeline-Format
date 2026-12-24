@@ -53,6 +53,8 @@
 
 [separation-host/19](../../../../examples/sdk/separation-host/README.md#cancel-queued) · Windows x64 rc.4, Python 3.12.14. Four waiting exports cancelled. Ready, running and newly started jobs matched 70,116 frames each. Collect to free slots.
 
+[separation-host/20](../../../../examples/sdk/separation-host/README.md#collect) · Windows x64 rc.4, Python 3.12.14. Listed terminal jobs without publishing. Discard preserved an external file. Selected WAV matched all 70,037 frames.
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · In the Python --refine-harmonics example, false changes fell from 16 to zero across 64 synthetic mixtures lasting 80–200 ms. All 16 solo decay controls corrected ±25 cent offsets.

@@ -222,8 +222,7 @@ class MixQueue:
                     snapshot = replace(snapshot, failure=progress.describe(error))
         return replace(snapshot, phase=phase, stale=self._timeline.revision != revision)
 
-    def queue_status(self):
-        """Count outstanding jobs without consuming tickets or publishing WAVs."""
+    def _categories(self):
         self._check()
 
         def category(job):
@@ -240,10 +239,21 @@ class MixQueue:
         while True:
             states = tuple(category(job) for job in self._jobs)
             if states == previous:
-                return QueueStatus(QUEUE_CAPACITY, states.count("queued"), states.count("running"),
-                                   states.count("ready"), states.count("stale"),
-                                   states.count("failed"), states.count("cancelled"))
+                return states
             previous = states
+
+    def queue_status(self):
+        """Count outstanding jobs without consuming tickets or publishing WAVs."""
+        states = self._categories()
+        return QueueStatus(QUEUE_CAPACITY, states.count("queued"), states.count("running"),
+                           states.count("ready"), states.count("stale"),
+                           states.count("failed"), states.count("cancelled"))
+
+    def completed_jobs(self):
+        """Return uncollected terminal tickets in submission order, without publishing."""
+        states = self._categories()
+        return tuple(job for job, state in zip(self._jobs, states)
+                     if state in ("ready", "stale", "failed", "cancelled"))
 
     def cancel(self, job):
         self._check()
@@ -274,7 +284,11 @@ class MixQueue:
         """Consume like finish, returning path-free worker, publication and cleanup errors."""
         return self._finish(job, structured=True)
 
-    def _finish(self, job, *, structured):
+    def discard_result(self, job):
+        """Collect without publishing. Pending jobs continue and retain their tickets."""
+        return self._finish(job, structured=True, publish=False)
+
+    def _finish(self, job, *, structured, publish=True):
         self._check()
         revision, temp, progress, future = self._jobs[job]
         if not future.done():
@@ -289,6 +303,8 @@ class MixQueue:
                 future.result()
                 if self._timeline.revision != revision:
                     result = JobResult("stale")
+                elif not publish:
+                    result = JobResult("discarded")
                 else:
                     publishing = True
                     os.link(Path(temp.name)/"pending.wav", job.destination)
