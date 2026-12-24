@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -553,3 +553,44 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 ·
 | Process / submission over 10 ms | 0 / 0 | 0 / 0 |
 
 Each run had 1024 packets, 4096 CLAP calls, no empty queues and 491520 exact stereo frames against MIDI replay. The denied rollback case stopped before endpoint restart. No DAW coverage or general latency guarantee.
+
+<a id="restart-loop"></a>
+## Repeated rotation and recovery on one instance
+
+Use the [automation setup](#automation-restart) and a fresh directory. Check the files before another run overwrites the snapshots.
+
+```powershell
+./clap_host.exe --wasapi-restart-loop
+python "$env:SRC/restart_check.py" --loop
+```
+
+EN · 100 rotations alternate with 100 partial transfers restored to the most recent routing. All packets met their deadlines. In 19 of 200 transitions the stopped interval exceeded 10 ms. No seamless switching claim.
+
+JA · 同じインスタンスで通常移行100回と、部分的な書き込みから直前の経路に戻す復旧100回を交互に実行しました。再生中は全パケットが期限内でした。停止から再開までに10 msを超えたのは200回中19回です。無停止切り替えは未検証です。
+
+ES · Se alternaron 100 rotaciones con 100 restauraciones de la última asignación tras una escritura parcial. Todos los paquetes cumplieron el plazo. En 19 de 200 transiciones la parada superó los 10 ms. No se probó la conmutación continua.
+
+中文 · 同一实例交替执行100次通道轮换和100次部分写入后的原路由恢复。所有播放包均按时完成。200次停止至重启中有19次超过10毫秒。未验证无缝切换。
+
+The [host](clap_device.hpp) runs 201 passes of 32 packets using the final pedal and pitch bend cycle of the [routing fixture](clap_tracks.hpp). Only the first pass changes 96 controls at the last sample of packets 7 and 31. Each odd pass advances five channels modulo 16. Each subsequent even pass drops half of the writes and restores the preceding map. Every reset checks all 96 targets. A fresh instance using unsplit MIDI on the original channels matched all 3087360 stereo frames before silencing. The [verifier](restart_check.py) checks the last moved, captured and recovered records at shift four. Earlier records are overwritten. The [analyzer](wasapi.py) checks every shift, recovery flag and timing boundary in wasapi-restart-loop.csv. Eight altered traces were rejected.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames · up to 32 voices · 128-frame CLAP limit · 16 tracks
+
+| Elapsed time in µs | Median | p99 | Max | Over 10 ms |
+|---|---:|---:|---:|---:|
+| Stop to Start, rotation | 1587.85 | 38357.5 | 136778.5 | 10/100 |
+| Stop to Start, recovery | 1592.75 | 37282.9 | 37686.0 | 9/100 |
+| Packet processing | 351.60 | 495.6 | 1287.7 | 0/6432 |
+| Wake to release | 366.30 | 515.9 | 1328.0 | 0/6432 |
+
+One instrumented run, 25728 CLAP calls, zero empty queues. The 10 ms comparison for stopped intervals is descriptive. Playback deadlines apply only during playback. [Timing conventions](#restart-timing) apply with CPU totals recorded every 32 packets and phase durations on the first packet after each restart.
+
+| QPC interval | CSV field | Slowest rotation, pass 29 (µs) | Slowest recovery, pass 78 (µs) |
+|---|---|---:|---:|
+| WASAPI Stop and Reset | stop_reset_us | 357.1 | 551.6 |
+| Through MMCSS revert and CLAP stop_processing | detach_us | 134617.2 | 36086.9 |
+| Parameter transfer including state I/O | transfer_us | 1200.3 | 614.9 |
+| CLAP restart, checks, priming and MMCSS registration | prepare_us | 29.6 | 28.0 |
+| WASAPI Start | start_us | 574.3 | 404.6 |
+
+The detach interval includes any scheduling delays. Individual causes remain unresolved. An earlier run without phase counters reached 73761.2 µs for rotation and 59814.2 µs for recovery. No audible gap measurement or DAW test.
