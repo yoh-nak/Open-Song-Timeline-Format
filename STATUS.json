@@ -1,4 +1,12 @@
 {
+  "onsetOctaveContext": {
+    "branch": "develop",
+    "verifiedSource": "78028c681870afe8ff9c4f84a4135cb694e0f983",
+    "scope": "examples/sdk/audio-analysis/onset_octave_context.py, octave-context.md, test_onset_octave_context.py. Offline onset-octave-context/1.",
+    "verified": "Windows x64 Python 3.12.14, 44100 Hz mono. 33 analysis tests, 12 catalog tests, 19 flagged centers replayed. 27 of 38 steady trials within 25 cents. All 114 transitions deferred, including 45 wrong neighbor votes.",
+    "limits": "All centers have lower truth. Exploratory threshold and future context required. No real recording accuracy claim, audio output, external connection, DAW test or release.",
+    "next": "Test centers with upper truth. Reproduce with python onset_octave_context.py phase.json context.json"
+  },
   "embeddedLimiterOutputGuard": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "8d0821e022854cc20d2e7c22cf093153bfa80750",
