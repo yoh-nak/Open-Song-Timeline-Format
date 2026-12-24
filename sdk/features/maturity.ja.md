@@ -125,7 +125,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [DAWproject相互変換](conversion.ja.md#dawproject)<a id="scope-exchange-dawproject"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI。1〜8トラック。保存前に音高・発音区間・ベロシティを再照合。24音の往復、両XMLのXSD適合、確認後の入力変更の拒否を検証。 |
-| [MusicXML相互変換](conversion.ja.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通りを確認。MXL往復済み。DAW・音声未検証。 |
+| [MusicXML相互変換](conversion.ja.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通り・片声部が省略された2パートの弱起92通りを確認。MXL往復済み。DAW・音声未検証。 |
 | [MusicXML 4.0・部分取込](conversion.ja.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 [SDK 1.0 · musicxml-opening-tempo / musicxml-repeat](../../docs/releases/SDK-1.1.27.md) · [検証](../python/tests/test_bytes.py) |
 | [圧縮MXL相互変換](conversion.ja.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 連桁の再照合を確認。 |
 | [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/export.md#export.ja)<a id="scope-xml-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通りを確認。MXL往復済み。DAW・音声未検証。 |
@@ -467,7 +467,7 @@ Windowsの参照例では、音符と発音を指定し、ホストが声部ご�
 | [ノイズ処理前後の音量比較](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | 外部処理の前後で同一区間のLUFSを測り、音量をそろえて聴き比べます。LUFSだけでは雑音が何dB減ったかは分かりません。 |
 | [左右の相関とモノ互換性](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | 処理後の中央成分と左右の差のレベル、左右相関からモノ化で音が弱まるおそれを点検します。中央成分には歌声以外の音も含まれます。 |
 | [白色雑音による音高の誤検出](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 44.1 kHzの合成モノ音285窓で、白色雑音により音高推定が崩れる条件を調査。抽出ガイドの見直しに使える試験で、除去後の音声は出力しません。 |
-| [相関雑音下の推定音高の補正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 519区間。上限700 Hzから1400 Hzへの試験で一致が66件増え、1件を失った。既定値は維持。 [音高探索の上限](../../examples/sdk/audio-analysis/pitch-ceiling.md) |
+| [相関雑音下の推定音高の補正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 643区間中104件でオクターブ違い。前後の窓で選ぶと高音の一致を失う例あり。自動編集なし。 [高音域の照合](../../examples/sdk/audio-analysis/ceiling-context.md) |
 | [自動ノイズ低減と音声出力](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | 雑音の特徴を学習し、除去後の音声を書き出す経路は未確認です。指定帯域をフィルターで弱めると、その帯域の楽音も弱まります。 |
 
 <a id="area-separation"></a>

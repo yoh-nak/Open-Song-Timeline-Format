@@ -362,19 +362,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Develop Python CLI, Windows x64. MusicXML 4.0 XSD and Verovio 5.6.0, 118 grouped tuplets and 46 silent pickups. MXL replay. No DAW or audio test."
+      "Develop Python CLI, Windows x64. MusicXML 4.0 XSD and Verovio 5.6.0, 118 grouped tuplets and 46 silent pickups, 92 two-part pickups with an omitted voice. MXL replay. No DAW or audio test."
     ],
     "ja": [
       "MusicXML相互変換",
-      "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通りを確認。MXL往復済み。DAW・音声未検証。"
+      "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通り・片声部が省略された2パートの弱起92通りを確認。MXL往復済み。DAW・音声未検証。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python en desarrollo, Windows x64. XSD MusicXML 4.0 y Verovio 5.6.0, 118 grupos y 46 anacrusas en silencio. MXL verificado. Sin DAW ni audio."
+      "CLI Python en desarrollo, Windows x64. XSD MusicXML 4.0 y Verovio 5.6.0, 118 grupos y 46 anacrusas en silencio y 92 de dos partes con una voz omitida. MXL verificado. Sin DAW ni audio."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起。已验证 MXL 往返。未测试 DAW 或音频。"
+      "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起和 92 种省略声部的双分谱弱起。已验证 MXL 往返。未测试 DAW 或音频。"
     ]
   },
   "musicxml": {
@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "519 centers. At 1400 Hz, 66 gained and 1 lost versus 700 Hz. Default unchanged. [Pitch ceiling](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
+      "643 centers, 104 octave conflicts. Two-sided checks lost high matches. Review only. [Octave checks](../../examples/sdk/audio-analysis/ceiling-context.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "519区間。上限700 Hzから1400 Hzへの試験で一致が66件増え、1件を失った。既定値は維持。 [音高探索の上限](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
+      "643区間中104件でオクターブ違い。前後の窓で選ぶと高音の一致を失う例あり。自動編集なし。 [高音域の照合](../../examples/sdk/audio-analysis/ceiling-context.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "519 ventanas. A 1400 Hz se ganaron 66 aciertos y se perdió uno frente a 700 Hz. Sin cambio inicial. [Límite de frecuencia](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
+      "643 ventanas y 104 conflictos de octava. Se perdieron aciertos agudos al cotejar vecinos. Sin edición. [Revisión de octavas](../../examples/sdk/audio-analysis/ceiling-context.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "519个窗口。上限从700升至1400 Hz时新增66个命中，丢失1个。默认值不变。 [音高上限](../../examples/sdk/audio-analysis/pitch-ceiling.md)"
+      "643个窗口有104例八度冲突。核对相邻窗口后丢失部分高音命中。无编辑。 [高音核对](../../examples/sdk/audio-analysis/ceiling-context.md)"
     ]
   },
   "noise-reduction": {

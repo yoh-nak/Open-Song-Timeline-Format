@@ -20,7 +20,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起。已验证 MXL 往返。未测试 DAW 或音频。 | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh) · [分组符杠](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) · [休止弱起](../../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader) |
+| 开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起和 92 种省略声部的双分谱弱起。已验证 MXL 往返。未测试 DAW 或音频。 | [MusicXML 双向转换](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Layout](../score-layout/README.md) · [MusicXML](../../examples/sdk/musicxml-playback/README.md) · [导入兼容性](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [导出指南](../../examples/sdk/musicxml-playback/export.md#zh) · [分组符杠](../../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) · [休止弱起](../../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader) · [省略的声部](../../examples/sdk/musicxml-playback/roundtrip.md#mixed-pickup) |
 
 <a id="piano-staff"></a>
 ## 钢琴谱跨谱表移动、符杠和休止符编辑

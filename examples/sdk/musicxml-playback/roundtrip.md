@@ -197,3 +197,37 @@ python -B -m unittest discover -s sdk/python/tests -p 'test_musicxml*.py'
 | xml.xsd | `616a3077df5cfc954ac74a75abe9697b95eef7a85dbe09367d995a483e840eb5` |
 | xlink.xsd | `6e601f8eeb41618b50e4c7f944dff754e57ea43b602755470dda24c9c2f6df92` |
 | verovio-5.6.0-cp312-cp312-win_amd64.whl | `a65fd42a139868cfa04601d37b54a56ea296ffd2736b0e12294fb6a51ccbbe65` |
+
+<a id="mixed-pickup"></a>
+
+## Omitted pickup voice / 弱起で省略された声部 / Voz omitida en la anacrusa / 弱起中省略的声部
+
+[MusicXML 4.0 · mixed-pickup.musicxml](mixed-pickup.musicxml) · Python CLI (develop) · OSTF Core 6.0.0
+
+~~~sh
+ostf-convert import-musicxml examples/sdk/musicxml-playback/mixed-pickup.musicxml mixed.ostf
+ostf-convert export-musicxml mixed.ostf mixed.musicxml
+~~~
+
+| 480 PPQ | 0–480 | 480–720 | 720 |
+|---|---|---|---|
+| P1 | rest | rest | C5 |
+| P2 · 1 | added rest | added rest | C3 |
+| P2 · 2 | rest | C4 + E4 | D4 |
+
+**JA** 第2パートの弱起には第2声部だけが書かれています。入力の四分音符あたり2単位を480 Tickに換算し、同時に鳴る和音は1回だけ数えます。第1声部の休符を補い、最初の完全小節は720 Tickから始まります。再出力では補った休符も明記します。
+
+**EN** Only voice 2 appears in the pickup of part 2. The importer converts two divisions per quarter to 480 PPQ and counts the chord once. It adds rests for voice 1 through tick 720, the first downbeat. Re-export writes these rests explicitly.
+
+**ES** La anacrusa de la segunda parte solo indica la voz 2. Se convierten dos divisiones por negra a 480 PPQ y se cuenta el acorde una vez. Los silencios añadidos a la voz 1 hasta el primer compás completo (tick 720) quedan escritos al exportar.
+
+**ZH** 第二声部单独出现在第二分谱的弱起中。导入时将每四分音符两个单位转换为 480 PPQ，和弦时值只计一次。第一声部补休止符到首个完整小节的第 720 Tick，导出时明确写出这些休止符。
+
+`addedPickupRests` → `[{"partNumber":2,"voice":1,"durationTicks":720}]`
+
+- JA · 先頭の `implicit="yes"` に声部番号が明記され、後続の全小節が2声部の場合に限定します。声部間やパート間で弱起の長さが違う場合は保存しません。
+- EN · Requires one explicitly numbered voice in the initial implicit measure and two voices in every later measure. Unequal pickup lengths between voices or parts block import.
+- ES · Se exige una voz numerada en el primer compás implícito y dos voces en todos los siguientes. Las duraciones distintas entre voces o partes impiden importar.
+- ZH · 首个隐式小节须明确标出唯一声部的编号，后续各小节须有两个声部。声部或分谱之间弱起长度不一致时拒绝导入。
+
+Windows x64 · CPython 3.12.14 · `test_mixed_pickup_positions` · 46 × 2 = 92 · 3/4, 4/4, 5/8, 6/8, 7/8, 9/8, 12/8 · MusicXML 4.0 XSD · Verovio 5.6.0 · [Setup](#pickup-reader)

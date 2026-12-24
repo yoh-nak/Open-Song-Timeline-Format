@@ -21,11 +21,16 @@ def stereo(left, right):
     return [x for pair in zip(left, right, strict=True) for x in pair]
 
 
-def prepare(lib, root):
+def references():
     tone, hits = sources()
     h = stereo([round(x*32768) for x in tone], [round(-x*16384) for x in reversed(tone)])
     p = stereo([round(x*32768) for x in hits],
                [0]*DELAY + [round(-x*24576) for x in hits[:-DELAY]])
+    return h, p
+
+
+def prepare(lib, root):
+    h, p = references()
     mix = [a+b for a, b in zip(h, p)]
     left, right = mix[::2], mix[1::2]
     silence = [0]*SIZE
