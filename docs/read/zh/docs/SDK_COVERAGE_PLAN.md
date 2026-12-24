@@ -33,6 +33,8 @@
 
 [separation-host/14](../../../../examples/sdk/separation-host/README.md#clip-counts) · Windows x64 rc.4, Python 3.12.14. 四次取消和两种绑定错误均保留已验证1/2组，输出0帧。重试验证2/2组。
 
+[separation-host/15](../../../../examples/sdk/separation-host/README.md#failure) · Windows x64 rc.4, Python 3.12.14. 验证九种失败。状态返回阶段、原因及可定位的片段索引，不含路径。finish 保留原始异常。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。

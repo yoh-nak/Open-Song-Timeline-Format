@@ -11,7 +11,7 @@ import time
 from unittest.mock import patch
 
 from check_track_set import make_pair, reject, ORIGIN, FRAMES
-from mix_queue import MixQueue
+from mix_queue import JobFailure, MixQueue
 from remix import render
 import track_import
 from track_set import TrackSet, require
@@ -80,6 +80,7 @@ def interrupt(queue, dest, stage):
         finally:
             resume.set()
         result = terminal(queue, job)
+        require(result.failure is None, "Cancellation reported as failure")
         require(result.verified_clips == 1 and result.staged_frames == 0, "Lost cancel count")
         require(queue.finish(job) == "cancelled" and not renderer.called, "Rendered after cancel")
     require((stereo_reads == 3 if stage == "reconstruction" else checkpoints == 2),
@@ -112,11 +113,13 @@ def check(lib, root):
             view = terminal(queue, failed)
             require(view.phase == "failed" and view.verified_clips == 1
                     and view.total_clips == 2 and view.staged_frames == 0, "Bad binding counted")
+            require(view.failure == JobFailure("binding", "invalid", 1, None), "Bad binding location")
             reject(lambda: queue.finish(failed))
             require(not dest.exists(), "Published invalid pair")
         index.write_bytes(original)
         job = queue.submit(dest, ORIGIN, FRAMES+79)
         view = terminal(queue, job)
+        require(view.failure is None, "Failure carried into retry")
         require(view.verified_clips == view.total_clips == 2 and view.staged_frames == FRAMES+79,
                 "Incomplete retry")
         require(queue.finish(job) == "published" and

@@ -73,6 +73,7 @@ class TrackSet:
         require(type(rate) is int and 0 < rate < 2**32, "Invalid clock")
         self._rate = rate
         self._revision = 0
+        self._on_clip_error = None
         self._pairs = {}
         self._controls = {}
         self._undo = deque(maxlen=HISTORY_LIMIT)
@@ -179,14 +180,19 @@ class TrackSet:
         """Return both roles of every intersecting clip, without summing or padding."""
         check_range(start, frames)
         result = []
-        for item, pair in self._pairs.values():
+        for index, (item, pair) in enumerate(self._pairs.values()):
             lo = max(start, item.start)
             hi = min(start + frames, item.start + item.frames)
             if lo >= hi:
                 continue
             source_frame = item.source_origin + (lo - item.start)
             for track in pair.tracks:
-                pcm = track.read(source_frame, hi - lo)
+                try:
+                    pcm = track.read(source_frame, hi - lo)
+                except Exception:
+                    if self._on_clip_error is not None:
+                        self._on_clip_error("read", index, track.role)
+                    raise
                 result.append(Block(item.clip_id, track.role, lo - start, item.channels, pcm))
         return tuple(result)
 
@@ -213,7 +219,8 @@ class TrackSet:
             stage.rename(destination)
 
     @classmethod
-    def open(cls, folder, *, checkpoint=uninterrupted, expected=None, on_verified=None):
+    def open(cls, folder, *, checkpoint=uninterrupted, expected=None, on_verified=None,
+             on_clip_error=None):
         """Optionally check (rate, placements) from the editor before reporting each clip."""
         checkpoint()
         path = folder / "set.json"
@@ -230,12 +237,15 @@ class TrackSet:
         fields = {"id", "start", "result_sha256", "guide_sha256"}
         if custom:
             fields.add("controls")
+        location = None
         try:
             for i, row in enumerate(doc["clips"]):
+                location = "clip"
                 require(isinstance(row, dict) and set(row) == fields, "Invalid clip")
                 item = candidate.add(row["id"], folder / f"pair-{i}", row["start"],
                                      checkpoint=checkpoint)
                 if custom:
+                    location = "controls"
                     controls = row.pop("controls")
                     require(isinstance(controls, dict) and set(controls) == set(item.roles),
                             "Missing or unknown output")
@@ -243,17 +253,22 @@ class TrackSet:
                         require(isinstance(values, dict) and set(values) == {"gain", "muted"},
                                 "Invalid saved control")
                         candidate._controls[item.clip_id, role] = Control(**values)
+                location = "binding"
                 require(item.record() == row, "Session binding mismatch")
                 if expected is not None:
                     live = clips[i]
                     require(replace(item, start=live.start) == live, "Changed clip binding")
+                location = None
                 checkpoint()
                 if on_verified is not None:
                     on_verified(i+1)
             checkpoint()
+            candidate._on_clip_error = on_clip_error
             return candidate
         except BaseException:
             candidate.close()
+            if on_clip_error is not None and location is not None:
+                on_clip_error(location, i, None)
             raise
 
 

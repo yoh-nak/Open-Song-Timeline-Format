@@ -12,6 +12,23 @@ from track_set import TrackSet, check_range, require
 
 
 @dataclass(frozen=True)
+class JobFailure:
+    stage: str
+    code: str
+    clip_index: int | None
+    role: str | None
+
+
+def _failure_code(error):
+    # Never copy exception text, paths or values supplied by a saved set.
+    for kind, code in ((FileNotFoundError, "missing"), (PermissionError, "permission"),
+                       (OSError, "io"), (ValueError, "invalid"), (OverflowError, "overflow")):
+        if isinstance(error, kind):
+            return code
+    return "unexpected"
+
+
+@dataclass(frozen=True)
 class JobStatus:
     phase: str
     staged_frames: int
@@ -19,6 +36,7 @@ class JobStatus:
     stale: bool
     verified_clips: int = 0
     total_clips: int = 0
+    failure: JobFailure | None = None
 
 
 class _Progress:
@@ -28,6 +46,11 @@ class _Progress:
         self.stop = Event()
         self.lock = Lock()
         self.snapshot = JobStatus("queued", 0, frames, False, 0, clips)
+        self.location = ("set", None, None)
+
+    def locate(self, stage, index=None, role=None):
+        # Only the worker writes this tuple. The editor reads it after completion.
+        self.location = (stage, index, role)
 
     def verified(self, count):
         with self.lock:
@@ -49,14 +72,16 @@ def _run(folder, clips, controls, rate, stage, start, frames, progress):
             raise RemixCancelled("Cancelled during input verification")
 
     source = TrackSet.open(folder, checkpoint=checkpoint, expected=(rate, clips),
-                           on_verified=progress.verified)
+                           on_verified=progress.verified, on_clip_error=progress.locate)
     try:
         # Open independent file handles. Only positions and controls may differ.
+        progress.locate("setup")
         for live in clips:
             checkpoint()
             source.move(live.clip_id, live.start)
         source.edit_controls(controls)
         checkpoint()
+        progress.locate("render")
         return render(source, stage, start, frames, progress=progress.report)
     finally:
         source.close()
@@ -117,7 +142,12 @@ class MixQueue:
             if progress.stop.is_set():
                 phase = "cancelled" if future.done() else "cancelling"
             elif future.done():
-                phase = "failed" if future.exception() is not None else "ready"
+                error = future.exception()
+                phase = "failed" if error is not None else "ready"
+                if error is not None:
+                    stage, index, role = progress.location
+                    failure = JobFailure(stage, _failure_code(error), index, role)
+                    snapshot = replace(snapshot, failure=failure)
         return replace(snapshot, phase=phase, stale=self._timeline.revision != revision)
 
     def cancel(self, job):
