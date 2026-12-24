@@ -625,3 +625,18 @@ Windows x64 · Python 3.12.14 · Node 24.19.0 · 16 WAV clips · 8 boundaries ×
 - EN　Use a new folder. Share only listen.html. Start quietly and compare clicks or dips at the center. Each ±150 ms excerpt fades only the outer 5 ms and repeats after 200 ms. Each boundary has both orders of original (baseline) and transposed (trial), plus an identical original pair. Order is randomized. Only labels are hidden, pitch can reveal the edit. Decode with the matching key.json. Simulated answers only, no listening judgment.
 - ES　Use una carpeta nueva y comparta solo listen.html. Empiece a volumen bajo y compare clics o caídas en el centro. Cada fragmento de ±150 ms tiene fundidos exteriores de 5 ms y se repite tras 200 ms. Se mezclan ambos órdenes del original (baseline) y la transposición (trial) y un par idéntico del original. Solo se ocultan las etiquetas. Use el key.json correspondiente. Solo respuestas simuladas, sin valoración humana.
 - ZH　使用新目录，只分享 listen.html。从低音量开始，比较中央的咔哒声或音量下降。边界前后各 150 ms，仅外端淡化 5 ms，间隔 200 ms 后重复。随机排列原音（baseline）与移调音（trial）的两种顺序及一组相同原音。只隐藏标签，音高可能暴露编辑。用同次 key.json 解读。仅验证模拟回答，未做人工听评。
+
+#### Multiple sessions · Experimental
+
+```sh
+python -B tools/pitch_phrase_listen.py reissue review review2
+# Give each listener only their own listen.html. Save the two responses separately.
+python -B tools/pitch_phrase_listen.py summarize --pair review/key.json first.json --pair review2/key.json second.json
+```
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · pitch-phrase-summary/1 · 2 simulated sessions × 8 boundaries × (2 comparisons + 1 control) · 32 comparisons, 16 controls · no human data.
+
+- JA　同じ版の試聴ページとキーを照合し、音声を変えずに新しい試聴順とキーを発行します。1人に1ページを割り当てます。集計単位はセッションで、個人の識別はしません。各境界の comparisons は原音・編集音・差なし・判断保留、controls は原音同士の回答です。対照による除外はしません。重複や照合失敗があれば全体を拒否します。模擬回答と実際の回答は別に管理してください。
+- EN　Reissue verifies the same-version page and key, then reshuffles the existing clips under a fresh key. Assign one page per listener. Sessions do not identify people. Each boundary separates comparisons (baseline, trial, same, unsure) from original-only controls (A, B, same, unsure). Controls never exclude votes. Duplicate or mismatched sessions reject the entire batch. Keep simulations separate from human responses.
+- ES　Se verifican la página y la clave de la misma versión y se barajan los mismos clips con otra clave. Asigne una página por oyente. Se cuentan sesiones, sin identificar personas. Cada límite separa comparaciones y controles de dos originales, sin excluir votos. Una sesión duplicada o incompatible invalida el lote. Separe simulaciones y respuestas humanas.
+- ZH　核验同版本页面与密钥后，复用原片段，重新随机排序并生成新密钥。每人分配一页。按会话计数，不识别个人。每处边界分别统计比较与原音对照，不按对照结果剔除回答。重复或不匹配的会话会导致整批拒绝。请分开管理模拟回答和真人回答。

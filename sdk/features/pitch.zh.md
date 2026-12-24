@@ -26,7 +26,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| f2 升 200 音分，Edge 159 静音播放，仅 6 项模拟回答。 Windows x64 Python/Node，f1/m2 ±200 音分，8 处边界和 24 份模拟回答。无人工评价。 | [试听对比](../../tools/pitch_edge_study.md#edge-listen) · [乐句边界](../../tools/audio_editing.md#phrase-listen) |
+| f2 升 200 音分，Edge 159 静音播放，仅 6 项模拟回答。 Windows x64 Python/Node，f1/m2 ±200 音分，8 处边界和 24 份模拟回答。无人工评价。 两次模拟会话分别统计 32 项比较和 16 项对照，拒绝重复会话。 | [试听对比](../../tools/pitch_edge_study.md#edge-listen) · [乐句边界](../../tools/audio_editing.md#phrase-listen) |
 
 <a id="offsets"></a>
 ## 编辑位置对比

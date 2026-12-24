@@ -26,7 +26,7 @@ Compare the original phrase with the pitch edit.
 
 | Current support | Usage and evidence |
 |---|---|
-| f2 +200 cents, Edge 159 muted, 6 synthetic ratings only. Windows x64 Python/Node, f1/m2 ±200 cents, 8 boundaries, 24 simulated responses. No human ratings. | [A/B](../../tools/pitch_edge_study.md#edge-listen) · [Phrases](../../tools/audio_editing.md#phrase-listen) |
+| f2 +200 cents, Edge 159 muted, 6 synthetic ratings only. Windows x64 Python/Node, f1/m2 ±200 cents, 8 boundaries, 24 simulated responses. No human ratings. Two simulated sessions pooled, 32 comparisons and 16 controls. Duplicate sessions rejected. | [A/B](../../tools/pitch_edge_study.md#edge-listen) · [Phrases](../../tools/audio_editing.md#phrase-listen) |
 
 <a id="offsets"></a>
 ## Offset study
