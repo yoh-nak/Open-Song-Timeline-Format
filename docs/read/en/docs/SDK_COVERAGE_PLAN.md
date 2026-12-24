@@ -1151,6 +1151,8 @@ The audio-analysis example compares optional weak peak filtering with no additio
 
 The offline onset-pitch-ceiling/1 example compared four ceilings on 519 flute and cello centers. At 1400 Hz, 66 labels gained matches and one lost its match versus 700 Hz. The harmonic guard lost another high match. Defaults unchanged.
 
+The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643 centers. Choosing the lower pitch when neighbors were inconclusive recovered two label matches but lost 29 high matches. No automatic change.
+
 The offline onset-half-period/1 diagnostic found two flute minima just over 700 Hz. Combined residual and harmonic checks recovered five low octaves across two groups without losing any of 135 eligible matches. Three flagged estimates still missed. Defaults unchanged.
 
 The offline onset-signed-offsets/1 study estimated 153 of 345 flute and cello centers. Among 151 with outer context the change-only check removed two false flags and missed 41 of 42 deviations. No automatic use.
