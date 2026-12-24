@@ -57,6 +57,8 @@
 
 [separation-host/21](../../../../examples/sdk/separation-host/README.md#preview) · Windows x64 rc.4, Python 3.12.14. Two stereo preview reads matched 70,140 saved frames. Discard and changed-size rejection tested. No device playback.
 
+[separation-host/22](../../../../examples/sdk/separation-host/README.md#solo) · Windows x64 rc.4, Python 3.12.14. Stereo mix preview and four solo roles matched 70,140 frames each. Post-gain solo matched the isolated WAV. No hardware playback.
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · In the Python --refine-harmonics example, false changes fell from 16 to zero across 64 synthetic mixtures lasting 80–200 ms. All 16 solo decay controls corrected ±25 cent offsets.
