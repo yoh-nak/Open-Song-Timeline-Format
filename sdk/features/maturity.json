@@ -362,19 +362,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Develop Python CLI, Windows x64. MusicXML 4.0 XSD and Verovio 5.6.0, 118 grouped tuplets and 46 silent pickups. MXL replay. No DAW or audio test."
+      "Develop Python CLI, Windows x64. MusicXML 4.0 XSD and Verovio 5.6.0, 118 grouped tuplets and 46 silent pickups, 92 two-part pickups with an omitted voice. MXL replay. No DAW or audio test."
     ],
     "ja": [
       "MusicXML相互変換",
-      "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通りを確認。MXL往復済み。DAW・音声未検証。"
+      "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通り・片声部が省略された2パートの弱起92通りを確認。MXL往復済み。DAW・音声未検証。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "CLI Python en desarrollo, Windows x64. XSD MusicXML 4.0 y Verovio 5.6.0, 118 grupos y 46 anacrusas en silencio. MXL verificado. Sin DAW ni audio."
+      "CLI Python en desarrollo, Windows x64. XSD MusicXML 4.0 y Verovio 5.6.0, 118 grupos y 46 anacrusas en silencio y 92 de dos partes con una voz omitida. MXL verificado. Sin DAW ni audio."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起。已验证 MXL 往返。未测试 DAW 或音频。"
+      "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起和 92 种省略声部的双分谱弱起。已验证 MXL 往返。未测试 DAW 或音频。"
     ]
   },
   "musicxml": {

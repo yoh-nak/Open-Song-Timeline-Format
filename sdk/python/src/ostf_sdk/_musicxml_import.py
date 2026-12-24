@@ -35,7 +35,37 @@ def _signature(element, depth=0):
     return (element.tag, element.attrib, text, [_signature(child, depth + 1) for child in element])
 
 
-def _normalize(root):
+def _complete_pickup(part, added, part_number):
+    """Complete only an explicitly numbered, single-voice implicit opening."""
+    bar = part[0]
+    if (bar.get("implicit") != "yes" or bar.find("backup") is not None or len(part) < 2
+            or not all(m.find("backup") is not None for m in part[1:])):
+        return
+    notes = bar.findall("note")
+    voices = {note.findtext("voice") for note in notes}
+    _require(voices in ({"1"}, {"2"}) and bar.find("forward") is None,
+             "Expected a single numbered pickup voice without forward jumps.")
+    missing = "2" if voices == {"1"} else "1"
+    ticks = sum(int(note.findtext("duration")) for note in notes if note.find("chord") is None)
+    _require(0 < ticks <= 2880, "Invalid pickup duration.")
+    silent = ET.Element("note")
+    ET.SubElement(silent, "rest", measure="yes")
+    ET.SubElement(silent, "duration").text = str(ticks)
+    ET.SubElement(silent, "voice").text = missing
+    if bar.findtext("attributes/staves") == "2":
+        ET.SubElement(silent, "staff").text = missing
+    backup = ET.Element("backup")
+    ET.SubElement(backup, "duration").text = str(ticks)
+    if missing == "2":
+        bar.extend([backup, silent])
+    else:
+        pos = list(bar).index(notes[0])
+        bar[pos:pos] = [silent, backup]
+    if added is not None:
+        added.append({"partNumber": part_number, "voice": int(missing), "durationTicks": ticks})
+
+
+def _normalize(root, added=None, part_number=1):
     # Convert divisions exactly. Compare the rest of the XML tree after re-export,
     # including rests, stems, tie endpoints, staff assignments and tuplet markings.
     part = root.find("part")
@@ -50,6 +80,7 @@ def _normalize(root):
         ET.SubElement(work, "work-title").text = definition.findtext("part-name")
         root.insert(0, work)
     opening = part[0]
+    explicit_voices = all(note.find("voice") is not None for note in opening.findall("note"))
     attributes = opening.find("attributes")
     _require(attributes is not None, "Expected opening attributes.")
     if attributes.find("clef") is None and attributes.find("staves") is None:
@@ -95,6 +126,8 @@ def _normalize(root):
                 voice = ET.Element("voice")
                 voice.text = "1"
                 item.insert(index, voice)
+    if explicit_voices:
+        _complete_pickup(part, added, part_number)
     return part, definition.findtext("part-name")
 
 
@@ -119,10 +152,12 @@ def _read_notes(part, piano, lines, rests):
         cursor = start
         previous = None
         hand = 0
+        first_end = None
         for item in bar:
             if item.tag == "backup":
                 _require(hand == 0 and int(item.findtext("duration")) == cursor - start,
                          "Only a full-measure backup between two voices is supported.")
+                first_end = cursor
                 dual = True
                 cursor, previous, hand = start, None, 1
             if item.tag != "note":
@@ -169,6 +204,7 @@ def _read_notes(part, piano, lines, rests):
             if item.find("tie[@type='start']") is not None:
                 pending[key] = row
         if not index and bar.get("implicit") == "yes":
+            _require(first_end is None or cursor == first_end, "Pickup voices have different durations.")
             pickup = cursor - start
         start = cursor
     _require(not pending, "Unclosed tie.")
@@ -302,11 +338,11 @@ def _restore_beams(part, score):
     return json.loads(stage_notation_beams(source, cuts).copy_bytes())
 
 
-def _import_part(root, data, normalized=False):
+def _import_part(root, data, normalized=False, added=None):
     if normalized:
         part, name = root.find("part"), root.findtext("part-list/score-part/part-name")
     else:
-        part, name = _normalize(root)
+        part, name = _normalize(root, added)
     _signature(root)  # Reject mixed content before any spelling changes.
     piano = part.findtext("measure/attributes/staves") == "2"
     sound = part.find("measure/direction/sound")
@@ -355,7 +391,7 @@ def _import_part(root, data, normalized=False):
                     "splitNoteCount": splits}
 
 
-def _documents(root):
+def _documents(root, added=None):
     """Isolate parts without dropping unrecognized project-level XML."""
     _signature(root)
     parts = root.findall("part")
@@ -380,7 +416,7 @@ def _documents(root):
             _check(opening is not None)
             if opening.find("direction") is None and opening.find("sound") is None:
                 opening.insert(1, deepcopy(tempo))
-        _normalize(single)
+        _normalize(single, added, index + 1)
         if not index:
             work = single.find("work")
             tempo = single.find("part/measure/direction")
@@ -393,16 +429,24 @@ def _import_musicxml(data):
         root = read_xml(bytes(data))
     except MusicXmlTempoError as error:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", str(error)) from None
+    added = []
     if len(root.findall("part")) <= 1:
-        return _import_part(root, data)
-    documents = list(_documents(root))
+        output, report = _import_part(root, data, added=added)
+        if added:
+            report["addedPickupRests"] = added
+        return output, report
+    documents = list(_documents(root, added))
     results = [_import_part(doc, data, normalized=True) for doc in documents]
+    origins = {json.loads(raw)["timeline"]["barOrigin"] for raw, _ in results}
+    _require(len(origins) == 1, "MusicXML parts have different pickup durations.")
     output = _join_scores([raw for raw, _ in results])
     xml, _ = _export_musicxml(output)
     reopened = list(_documents(ET.fromstring(xml)))
     _require([_signature(doc) for doc in documents] == [_signature(doc) for doc in reopened],
              "The combined score cannot reproduce all normalized MusicXML parts.")
     report = results[0][1].copy()
+    if added:
+        report["addedPickupRests"] = added
     report.update(parts=len(results), outputSha256=sha256(output).hexdigest(),
                   voices=sum(info["voices"] for _, info in results),
                   splitNoteCount=sum(info["splitNoteCount"] for _, info in results),

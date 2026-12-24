@@ -25,7 +25,7 @@ def bundle(xml, path="music/part.xml", extra=False):
 
 
 class Container(unittest.TestCase):
-    def run_cli(self, action, source, reject=False):
+    def run_cli(self, action, source, reject=False, added=None):
         with TemporaryDirectory() as folder:
             src, dst = Path(folder) / "入力", Path(folder) / "output"
             src.write_bytes(source)
@@ -44,7 +44,16 @@ class Container(unittest.TestCase):
             self.assertTrue(report["projectionChecked"])
             self.assertEqual(report["sourceSha256"], sha256(source).hexdigest())
             self.assertEqual(report["outputSha256"], sha256(result).hexdigest())
+            self.assertEqual(report.get("addedPickupRests"), added)
             return result
+
+    def test_omitted_pickup_voice(self):
+        xml = (FIXTURES / "mixed-pickup.musicxml").read_bytes()
+        added = [{"partNumber": 2, "voice": 1, "durationTicks": 720}]
+        score = self.run_cli("import-musicxml", xml, added=added)
+        self.assertEqual(self.run_cli("import-musicxml", bundle(xml), added=added), score)
+        packed = self.run_cli("export-mxl", score)
+        self.assertEqual(self.run_cli("import-musicxml", packed), score)
 
     def test_grouped_beam_archive(self):
         from ostf_sdk import CoreNotePlacement, stage_notation_beams, stage_piano_score

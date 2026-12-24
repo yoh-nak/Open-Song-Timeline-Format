@@ -616,6 +616,70 @@ class MusicXmlExport(unittest.TestCase):
             self.assertEqual(len(bar.findall("note/pitch")), 1 if dotted else 2)
             self.assertEqual(self.run_cli(self.import_cli(xml)), xml)
 
+    def mixed_pickup(self, ticks, meter, missing):
+        from ostf_sdk._musicxml_parts import _join_scores
+        from ostf_sdk._musicxml_checked import checked_export
+        opts = dict(meters=[(0, *meter)], pickup_ticks=ticks)
+        melody = stage_notation_melody(2, [Note("a", ticks, ticks+240, 72)], **opts)
+        hands = [[Note("x", ticks-240, ticks, 60), Note("y", ticks, ticks+240, 62)],
+                 [Note("b", ticks, ticks+240, 48)]]
+        if missing == 1:
+            hands.reverse()
+        piano = stage_piano_score(2, *hands, [], **opts)
+        full = checked_export(_join_scores([melody.copy_bytes(), piano.copy_bytes()]))[0]
+        root = ET.fromstring(full)
+        opening = root.findall("part")[1][0]
+        for item in list(opening):
+            if item.tag == "backup" or item.findtext("voice") == str(missing):
+                opening.remove(item)
+        return full, ET.tostring(root)
+
+    def test_mixed_pickup_positions(self):
+        from fractions import Fraction
+        from ostf_sdk._musicxml_checked import checked_export
+        from ostf_sdk._musicxml_import import _import_musicxml
+        for n, d in [(3, 4), (4, 4), (5, 8), (6, 8), (7, 8), (9, 8), (12, 8)]:
+            for ticks in range(240, n * 1920 // d, 240):
+                for missing in (1, 2):
+                    with self.subTest(meter=(n, d), ticks=ticks, missing=missing):
+                        full, compact = self.mixed_pickup(ticks, (n, d), missing)
+                        score, report = _import_musicxml(compact)
+                        self.assertEqual(report["addedPickupRests"], [
+                            {"partNumber": 2, "voice": missing, "durationTicks": ticks}])
+                        self.assertEqual(json.loads(score)["timeline"]["barOrigin"], ticks)
+                        xml = checked_export(score)[0]
+                        self.assertEqual(xml, full)
+                        if self.schema is not None:
+                            from lxml import etree
+                            for data in (compact, xml):
+                                self.schema.assertValid(etree.fromstring(data))
+                        if self.reader is None:
+                            continue
+                        self.assertTrue(self.reader.loadData(xml.decode()))
+                        mei = ET.fromstring(self.reader.getMEI())
+                        positions = []
+                        for note in mei.findall(".//{*}note"):
+                            key = note.attrib["{http://www.w3.org/XML/1998/namespace}id"]
+                            times = self.reader.getTimesForElement(key)
+                            self.assertEqual(Fraction(*times["qfracDuration"][0]) * 480, 240)
+                            positions.append((note.get("pname"), note.get("oct"),
+                                              Fraction(*times["qfracOn"][0]) * 480))
+                        self.assertCountEqual(positions, [("c", "4", ticks-240), ("c", "5", ticks),
+                                                          ("d", "4", ticks), ("c", "3", ticks)])
+
+    def test_mixed_pickup_rejections(self):
+        full, compact = self.mixed_pickup(480, (4, 4), 2)
+        root = ET.fromstring(compact)
+        for note in root.findall("part")[1][0].findall("note"):
+            note.remove(note.find("voice"))
+        self.import_cli(ET.tostring(root), "SDK.UNSUPPORTED_FORMAT")
+        for index, error in enumerate(["different pickup durations", "different durations"]):
+            root = ET.fromstring(full)
+            rest = root.findall("part")[index][0].findall("note")[-1]
+            rest.find("duration").text = "240"
+            rest.find("type").text = "eighth"
+            self.import_cli(ET.tostring(root), error)
+
     def test_silent_pickup_positions(self):
         from fractions import Fraction
         for n, d in [(3, 4), (4, 4), (5, 8), (6, 8), (7, 8), (9, 8), (12, 8)]:
