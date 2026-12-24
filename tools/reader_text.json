@@ -1,4 +1,16 @@
 {
+  "両区間群で上限によって推定が異なる例と低い上限で推定できない例を分け、1オクターブ高い誤りの修正候補と誤った引き下げを測る。": {
+    "en": "Trace octave-high errors with disagreeing or missing lower-ceiling estimates across both passage sets. Compare lower minima and false drops before changing selection.",
+    "ja": "両区間群で上限によって推定が異なる例と低い上限で推定できない例を分け、1オクターブ高い誤りの修正候補と誤った引き下げを測る。",
+    "es": "Separar estimaciones distintas y ausentes con el límite bajo en ambos grupos y medir posibles correcciones de octava y descensos erróneos.",
+    "zh": "在两组片段中区分上限结果不同和低上限缺失的情况，测量高八度错误的修正候选和误降。"
+  },
+  "The offline onset-period-transfer/1 example replayed 544 flute and 99 cello centers. No eligible miss had a matching lower minimum. Five bilateral residual comparisons lost the same flute match. Two correct lower estimates were outside the agreement gate.": {
+    "en": "The offline onset-period-transfer/1 example replayed 544 flute and 99 cello centers. No eligible miss had a matching lower minimum. Five bilateral residual comparisons lost the same flute match. Two correct lower estimates were outside the agreement gate.",
+    "ja": "オフライン例 onset-period-transfer/1 はフルート544件とチェロ99件で比較。対象内で回復可能な例はなく、前後の誤差を比べた5方式ともフルートの同じ一致1件を失った。上限で推定が異なる対象外の2件は低い候補が一致。",
+    "es": "El ejemplo sin conexión onset-period-transfer/1 comparó 544 centros de flauta y 99 de violonchelo. Ningún fallo elegible era recuperable. Las cinco comparaciones bilaterales perdieron el mismo acierto de flauta. Dos aciertos del límite bajo quedaron fuera.",
+    "zh": "离线示例 onset-period-transfer/1 比较544个长笛和99个大提琴中心。范围内无可恢复例，5种双侧残差比较均丢失同一个长笛命中。另有2例低上限命中因上限结果不同被排除。"
+  },
   "以前の643件に固定周期、個別探索、共通変位の同じ判定を適用し、楽器別に修正可能な件数と一致の増減を測る。": {
     "en": "Apply the same fixed, independent and shared period checks to the earlier 643 centers and count opportunities, gains and losses by instrument.",
     "ja": "以前の643件に固定周期、個別探索、共通変位の同じ判定を適用し、楽器別に修正可能な件数と一致の増減を測る。",

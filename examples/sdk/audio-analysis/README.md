@@ -38,6 +38,8 @@
 
 [Shared shifts / 共通の音高変位 / Desplazamiento común / 共同音高偏移](shared-drift.md)
 
+[Instrument comparison / 楽器別の周期比較 / Por instrumento / 分乐器比较](period-transfer.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
