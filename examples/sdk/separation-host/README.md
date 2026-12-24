@@ -15,7 +15,7 @@
 | Jobs · ジョブ · Tareas · 任务 | [11 Queue](#queue) · [12 Status](#status) · [13 Cancel preparation](#prepare-cancel) · [14 Clips](#clip-counts) |
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
-| Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) · [27 L/R](#interaction) |
+| Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) · [27 L/R](#interaction) · [28 A/B](#modes) |
 
 <a id="en"></a>
 ## English
@@ -1632,6 +1632,73 @@ La máscara compartida influye en la diferencia, que no mide la diafonía.
 ValueError。按[共通条件](#quality)从原音起点指定打击帧。delta_db 比较输出差值能量与
 固定侧原音能量，差值为零时返回 null。瞬态以固定侧原打击输出为基准。每组八次峰值均无偏移。
 错开的打击改变了整体输出，但前 10 ms 能量不变。共用掩码也会影响差值，不能据此量化声道串音。
+
+<a id="modes"></a>
+## separation-host/28 · Linked vs independent / 左右共通・独立 / Canales vinculados o independientes / 联动与独立处理
+
+[hpss_modes.py](hpss_modes.py) · [check_hpss_modes.py](check_hpss_modes.py) ·
+[JSON](hpss-modes.json) · [MIT fixture / 試験素材 / Señales / 素材](#stereo-quality)
+
+`preview_hpss_modes(song, stereo_id, left_id, right_id, role, offset, frames) -> ModePreview`
+
+```python
+from hpss_modes import preview_hpss_modes
+
+def compare_drums(song):
+    ab = preview_hpss_modes(song, "S", "L", "R", "percussive", 65530, 17)
+    return ab.linked.pcm, ab.independent.pcm
+```
+
+```text
+python check_hpss_modes.py LIBRARY
+
+S (L,R) → HPSS         → linked       (L,R)
+L       → HPSS mono ┐
+R       → HPSS mono ┘  → independent  (L,R)
+
+balance_error_db = 10 log10(E_L / E_R) output − 10 log10(E_L / E_R) reference
+correlation = Σ(L × R) / √(E_L × E_R)
+```
+
+Windows x64 · Python 3.12.14 · installed rc.4 · synthetic PCM16 · 48 kHz · 192,017 frames
+
+| Percussive · 打楽器 · Percusión · 打击 | L/R error (dB) | correlation | L 0–10 ms (dB) | R 0–10 ms (dB) |
+|---|---:|---:|---:|---:|
+| Offset · linked | +1.83 | 0.151 | −2.59 … −1.83 | −4.55 … −3.49 |
+| Offset · independent | +0.42 | 0.090 | −1.98 … −1.47 | −2.04 … −1.69 |
+| Centered · linked | +0.95 | 0.966 | −1.29 … −1.01 | −1.87 … −1.60 |
+| Centered · independent | −0.04 | 0.956 | −1.98 … −1.47 | −1.32 … −0.86 |
+
+**日本語**　保存済みのステレオ1組と、同じ原音の左右を別々に分離したモノラル2組を使います。
+原音先頭からの指定区間だけを照合し、ステレオの配置位置に揃えた音量・ミュート適用前の
+[MixPreview](#preview)を2つ返します。打音を左右でずらした条件と、打音を左右同一にした
+条件で各側8打を測定しました。後者では独立処理の音量差が小さく、共通処理の相関が1に近くなりました。
+聴感上の定位は未評価です。既定の分離処理は変わりません。
+
+**English**　Use one saved stereo pair plus two mono pairs separated from its left
+and right inputs. Only the requested source-relative window is checked. Both
+pre-fader previews use the stereo placement clock. Each side had eight hits,
+either offset or identical across channels. With identical hits the independent
+pass had less level imbalance and the linked pass had correlation closer to one.
+Perceived location was not tested. The default separation is unchanged.
+
+**Español**　Use un par estéreo guardado y dos pares mono de sus canales. Se verifica
+solo el intervalo solicitado desde el inicio del audio. Ambas vistas usan la posición
+estéreo antes de aplicar volumen y silencio. Se midieron ocho golpes por lado,
+desplazados o idénticos. Con golpes idénticos, el proceso independiente redujo el
+desequilibrio y el vinculado conservó mejor la correlación. No se evaluó la posición
+percibida. El método predeterminado se mantiene.
+
+**简体中文**　使用已保存的一组立体声结果及左右输入分别得到的两组单声道结果。
+只核对从原音起点算起的指定区间。两份预览按立体声片段对齐，忽略音量和静音。
+每侧八次打击，分别测试错开和相同的打击信号。打击相同时，独立处理的电平差较小，
+联动处理的相关性更接近 1。未评估听感定位，默认处理保持不变。
+
+| Contract · 条件 · Condiciones · 条件 | Value · 値 · Valor · 值 |
+|---|---|
+| role | harmonic / percussive |
+| offset, frames | 0 ≤ offset, 1 ≤ frames ≤ 65536, offset + frames ≤ source frames |
+| ValueError | Invalid range, role, clip IDs, shape or source mismatch / 範囲・成分・ID・構成・原音の不一致 / Intervalo, pista, ID, formato u origen incorrectos / 范围、分量、标识、格式或原音不符 |
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
