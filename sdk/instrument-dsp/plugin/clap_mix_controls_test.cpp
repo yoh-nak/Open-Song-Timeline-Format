@@ -18,6 +18,38 @@ int main() {
     }
     REQUIRE(mixer.changes==384 && mixer.mutedFrames==24608);
 
+    REQUIRE(mixer.prepare(mixControls,12,15360,128));
+    for (unsigned i=0;i<491520;++i) {
+        mixer.tick(gain);
+        for (unsigned source=0;source<3;++source)
+            REQUIRE(gain[source]==reference_gain(source,i,128));
+    }
+    REQUIRE(mixer.changes==384 && mixer.mutedFrames==20544);
+
+    // Reverse a half-complete fade while a gain ramp is in flight.
+    // Duplicate mute targets must not prolong an existing transition.
+    const MixControl reverseFade[]={
+        {0,0,MixControl::gain,1,4},
+        {0,0,MixControl::mute,1},
+        {1,0,MixControl::mute,1},
+        {2,0,MixControl::mute,0}
+    };
+    REQUIRE(mixer.prepare(reverseFade,4,8,4));
+    for (float expected:{.4375f*.75f,.625f*.5f,.8125f*.625f,.75f,.875f,1.f,1.f,1.f}) {
+        mixer.tick(gain);
+        REQUIRE(gain[0]==expected);
+    }
+    // A fade can straddle a sequence boundary without a reset.
+    const MixControl wrap[]={{3,1,MixControl::mute,1}};
+    REQUIRE(mixer.prepare(wrap,1,4,3));
+    for (unsigned i=0;i<6;++i) {
+        mixer.tick(gain);
+        REQUIRE(i<5 ? gain[1]>0 : gain[1]==0);
+    }
+    REQUIRE(mixer.prepare(wrap,1,4,1));
+    for (unsigned i=0;i<4;++i) mixer.tick(gain);
+    REQUIRE(gain[1]==0);
+
     // Identical timestamps retain input order. Mute doesn't freeze the ramp.
     const MixControl controls[]={
         {0,0,MixControl::gain,0},
@@ -45,5 +77,5 @@ int main() {
     REQUIRE(!mixer.prepare(controls,5,0));
     mixer.tick(gain);
     REQUIRE(gain[0]==.25f && mixer.changes==7);
-    std::cout<<"491520 gain frames, mute, ramp retarget, ordering and invalid controls OK\n";
+    std::cout<<"491520 frames each immediate and faded, mute reversal, ramp retarget, ordering and invalid controls OK\n";
 }

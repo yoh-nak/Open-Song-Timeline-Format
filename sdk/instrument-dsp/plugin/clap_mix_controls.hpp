@@ -13,9 +13,19 @@ struct MixAutomation {
     struct Lane {
         float level,target,step=0;
         unsigned remaining=0;
-        bool muted=false;
-        void apply(const MixControl &e) {
-            if (e.kind==MixControl::mute) { muted=e.value!=0; return; }
+        float gate=1,gateStart=1,gateTarget=1;
+        unsigned fadeLength=0,elapsed=0;
+        void apply(const MixControl &e,unsigned fade) {
+            if (e.kind==MixControl::mute) {
+                const float goal=1-e.value;
+                if (goal==gateTarget) return;
+                gateStart=gate;
+                gateTarget=goal;
+                elapsed=0;
+                fadeLength=fade;
+                if (!fade) gate=goal;
+                return;
+            }
             target=e.value;
             remaining=e.duration;
             if (remaining) step=(target-level)/remaining;
@@ -23,15 +33,20 @@ struct MixAutomation {
         }
         float tick() {
             if (remaining) level=--remaining ? level+step : target;
-            return muted ? 0.f : level;
+            if (elapsed<fadeLength) {
+                ++elapsed;
+                gate=elapsed==fadeLength ? gateTarget :
+                    gateStart+(gateTarget-gateStart)*(float(elapsed)/fadeLength);
+            }
+            return level*gate;
         }
     };
     Lane lanes[3]={{.25f,.25f},{.125f,.125f},{.0625f,.0625f}};
     const MixControl *events=nullptr;
-    unsigned count=0,period=0,next=0,frame=0;
+    unsigned count=0,period=0,next=0,frame=0,muteFade=0;
     unsigned changes=0,mutedFrames=0;
 
-    bool prepare(const MixControl *list,unsigned size,unsigned length) {
+    bool prepare(const MixControl *list,unsigned size,unsigned length,unsigned fade=0) {
         if (!list || !size || !length) return false;
         for (unsigned i=0;i<size;++i) {
             const auto &e=list[i];
@@ -42,18 +57,18 @@ struct MixAutomation {
                 return false;
         }
         *this=MixAutomation{};
-        events=list; count=size; period=length;
+        events=list; count=size; period=length; muteFade=fade;
         return true;
     }
 
     void tick(float (&gain)[3]) {
         while (next<count && events[next].frame==frame) {
             const auto &e=events[next++];
-            lanes[e.source].apply(e);
+            lanes[e.source].apply(e,muteFade);
             ++changes;
         }
         for (unsigned k=0;k<3;++k) gain[k]=lanes[k].tick();
-        if (lanes[0].muted && lanes[1].muted && lanes[2].muted) ++mutedFrames;
+        if (lanes[0].gate==0 && lanes[1].gate==0 && lanes[2].gate==0) ++mutedFrames;
         if (++frame==period) { frame=0; next=0; }
     }
 };
@@ -74,18 +89,20 @@ constexpr MixControl mixControls[]={
 };
 
 // Independent absolute-time oracle, without a cursor or accumulated ramp.
-static float reference_gain(unsigned source,size_t time) {
+static float reference_gain(unsigned source,size_t time,unsigned fade=0) {
     const unsigned t=unsigned(time%15360);
+    constexpr unsigned off[]={1920,128,2655},on[]={3841,3424,6976};
+    float gate=1;
+    if (t>=on[source]) {
+        if (fade) gate=float(std::min(fade,t-on[source]+1))/fade;
+    } else if (t>=off[source]) {
+        gate=fade ? 1-float(std::min(fade,t-off[source]+1))/fade : 0;
+    }
     const float back=float(std::clamp(int(t)-8191,0,128))/128;
     if (source==0) {
-        if (t>=1920 && t<3841) return 0;
         const float down=float(std::clamp(int(t)-478,0,256))/256;
-        return .25f-.125f*down+.125f*back;
+        return gate*(.25f-.125f*down+.125f*back);
     }
-    if (source==1) {
-        if (t>=128 && t<3424) return 0;
-        return t<128 ? .125f : .25f-.125f*back;
-    }
-    if (t>=2655 && t<6976) return 0;
-    return t<2655 ? .0625f : .125f-.0625f*back;
+    if (source==1) return gate*(t<512 ? .125f : .25f-.125f*back);
+    return gate*(t<3841 ? .0625f : .125f-.0625f*back);
 }

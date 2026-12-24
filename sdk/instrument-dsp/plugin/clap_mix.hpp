@@ -77,8 +77,9 @@ static bool mix_packet(MixBus (&buses)[2],const clap_process_t &main,Queue &part
 // track merging and pedal holds. Preserve summation order for exact comparison.
 template<class Rows>
 static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id,
-                       const Rows &rows,const std::vector<float> &captured,size_t written,bool controlled) {
-    std::vector<float> expected(written);
+                       const Rows &rows,const std::vector<float> &captured,size_t written,bool controlled,unsigned fade) {
+    std::vector<float> expected(written),immediate(fade ? written : 0);
+    float hardControlMax=0,fadeControlMax=0;
     for (unsigned source=0;source<3;++source) {
         MixBus bus;
         if (!bus.prepare(factory,host,id,8192,8192,source==2)) return false;
@@ -95,7 +96,23 @@ static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *h
             for (unsigned j=0;j<n;++j) for (unsigned c=0;c<2;++c) {
                 const float sample=bus.planes[c][j];
                 signal=signal || sample!=0;
-                const float gain=controlled ? reference_gain(source,pos/2) : 1.f/float(4u<<source);
+                const float gain=controlled ? reference_gain(source,pos/2,fade) : 1.f/float(4u<<source);
+                if (fade) {
+                    const size_t frame=pos/2;
+                    const float hard=reference_gain(source,frame);
+                    immediate[pos]+=sample*hard;
+                    // x[n] * (g[n] - g[n-1]) isolates the gain-change term
+                    // in the first difference of the weighted source.
+                    if (frame) {
+                        const float hardDelta=hard-reference_gain(source,frame-1);
+                        const float fadeDelta=gain-reference_gain(source,frame-1,fade);
+                        // Only the mute gate differs between the two envelopes.
+                        if (hardDelta!=fadeDelta) {
+                            hardControlMax=std::max(hardControlMax,std::abs(sample*hardDelta));
+                            fadeControlMax=std::max(fadeControlMax,std::abs(sample*fadeDelta));
+                        }
+                    }
+                }
                 expected[pos++]+=sample*gain;
             }
         }
@@ -104,6 +121,24 @@ static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *h
     for (size_t i=0;i<written;++i) if (captured[i]!=expected[i]) {
         std::cerr<<"mix mismatch frame "<<i/2<<" channel "<<i%2<<"\n";
         return false;
+    }
+    if (fade) {
+        // Compare both channels of the same source renders over each transition.
+        float hardMax=0,fadeMax=0;
+        unsigned windows=0;
+        for (size_t base=0;base<written/2;base+=15360) for (const auto &e:mixControls) {
+            if (e.kind!=MixControl::mute || base+e.frame==0 || base+e.frame+fade>written/2) continue;
+            ++windows;
+            const size_t begin=2*(base+e.frame);
+            for (size_t j=begin;j<begin+2*fade;++j) {
+                hardMax=std::max(hardMax,std::abs(immediate[j]-immediate[j-2]));
+                fadeMax=std::max(fadeMax,std::abs(captured[j]-captured[j-2]));
+            }
+        }
+        std::cout<<"maximum mute gain-change term hard "<<hardControlMax
+                 <<" faded "<<fadeControlMax<<"\n";
+        std::cout<<windows<<" mute windows, maximum adjacent sample delta hard "<<hardMax
+                 <<" faded "<<fadeMax<<"\n";
     }
     std::cout<<written/2<<" mixed stereo frames matched three separate renders\n";
     return true;
