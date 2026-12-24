@@ -10,6 +10,8 @@
 
 [Periods / 周期検出 / Períodos / 周期检测](period-limits.md)
 
+[Continuity / 前後の音高 / Continuidad / 音高连续性](period-context.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

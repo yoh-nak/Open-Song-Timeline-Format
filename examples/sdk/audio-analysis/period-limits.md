@@ -1,6 +1,6 @@
 # Period thresholds / 周期検出のしきい値 / Umbrales de período / 周期检测阈值
 
-[Audio analysis](README.md) · [Recording selection](search-transfer.md) · [Tone controls](tone-controls.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Continuity / 前後の音高 / Continuidad / 音高连续性](period-context.md) · [Recording selection](search-transfer.md) · [Tone controls](tone-controls.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
                          prior (370)                separate (416)
