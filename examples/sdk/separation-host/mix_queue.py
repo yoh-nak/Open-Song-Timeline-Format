@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 from threading import Event, Lock, current_thread
 
-from remix import fits_riff, MixPreview, preview_solo, read_mix_window, render, RemixCancelled
+from remix import compare_solo, fits_riff, MixPreview, preview_solo, read_mix_window, render, RemixCancelled
 from track_set import TrackSet, check_range, require
 from wav_host import revision as file_revision
 
@@ -264,6 +264,12 @@ class MixQueue:
         check_range(offset, frames)
         require(frames <= 65536 and offset + frames <= view.total_frames, "Invalid preview window")
         return view
+
+    def compare_solo(self, job, clip_id, role, offset, frames, *, pre_fader=False):
+        """Compare the selected role with its original on the ready export clock."""
+        self._preview_window(job, offset, frames)
+        start = self._jobs[job][2].start + offset
+        return compare_solo(self._timeline, clip_id, role, start, frames, pre_fader=pre_fader)
 
     def preview_solo(self, job, clip_id, role, offset, frames, *, pre_fader=False):
         """Use the ready mix clock and the matching editor's isolated track."""

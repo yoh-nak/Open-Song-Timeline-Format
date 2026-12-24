@@ -53,4 +53,4 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 rc.4 Python 3.12.14。8 kHz WAV、48 kHz両方式の復元・非同期ミックス70,116フレーム一致・中断を検証。単一レート、オフライン、DAW・OSTFP対象外。ミックスと4出力の個別試聴で各70,140フレーム一致。音量適用後も単独出力WAVと一致。実再生は未検証。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) |
+| Windows x64 rc.4 Python 3.12.14。8 kHz WAV、48 kHz両方式の復元・非同期ミックス70,116フレーム一致・中断を検証。単一レート、オフライン、DAW・OSTFP対象外。原音とソロの比較で4成分それぞれ70,140フレームが期待値と一致。読取失敗後の再試行を確認。実再生は未検証。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) |

@@ -49,6 +49,8 @@
 
 [separation-host/22](../../../../examples/sdk/separation-host/README.md#solo) · Windows x64 rc.4, Python 3.12.14. ミックスと4出力の個別試聴で各70,140フレーム一致。音量適用後も単独出力WAVと一致。実再生は未検証。
 
+[separation-host/23](../../../../examples/sdk/separation-host/README.md#compare) · Windows x64 rc.4, Python 3.12.14. 原音とソロの比較で4成分それぞれ70,140フレームが期待値と一致。読取失敗後の再試行を確認。実再生は未検証。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。

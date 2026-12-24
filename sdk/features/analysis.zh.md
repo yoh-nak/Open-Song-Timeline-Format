@@ -53,4 +53,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 rc.4 Python 3.12.14。8 kHz WAV 验证。48 kHz 两种方法恢复70,037帧，异步混音70,116帧一致，已验证取消。离线单采样率，不含 DAW 或 OSTFP。混音及四路单轨预览各70,140帧一致。应用增益后与单轨 WAV 匹配。未测试设备播放。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) |
+| Windows x64 rc.4 Python 3.12.14。8 kHz WAV 验证。48 kHz 两种方法恢复70,037帧，异步混音70,116帧一致，已验证取消。离线单采样率，不含 DAW 或 OSTFP。四个分量的原音与单轨对比各70,140帧均与各自参考值一致。已验证读取重试。未测试播放。 | [separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) |
