@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Three shared shifts in 12 windows matched independent searches. One gain, three losses. Offline. [Shared shifts](../../examples/sdk/audio-analysis/shared-drift.md)"
+      "643 centers. All five variants lost one flute match. No recoverable lower candidate in scope. Offline. [Instrument comparison](../../examples/sdk/audio-analysis/period-transfer.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "前後12窓で共通変位3方式を比較。個別探索と同じく1件回復、3件を失った。オフラインのみ。 [共通の音高変位](../../examples/sdk/audio-analysis/shared-drift.md)"
+      "643件で5方式ともフルートの一致1件を失った。対象内で回復可能な例なし。オフラインのみ。 [楽器別の周期比較](../../examples/sdk/audio-analysis/period-transfer.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Tres variantes en 12 ventanas igualaron la búsqueda independiente. Un acierto ganado y tres perdidos. Sin conexión. [Desplazamiento común](../../examples/sdk/audio-analysis/shared-drift.md)"
+      "643 centros. Las cinco variantes perdieron un acierto de flauta. Sin casos recuperables en el grupo. Sin conexión. [Por instrumento](../../examples/sdk/audio-analysis/period-transfer.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "12窗比较3种共同偏移，均与独立搜索相同，恢复1例，丢失3例。仅离线。 [共同音高偏移](../../examples/sdk/audio-analysis/shared-drift.md)"
+      "643例中5种方式均丢失1个长笛命中。范围内无可恢复例。仅离线。 [分乐器比较](../../examples/sdk/audio-analysis/period-transfer.md)"
     ]
   },
   "noise-reduction": {
