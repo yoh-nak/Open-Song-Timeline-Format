@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Develop TS/Python, Windows x64. Beam and grace anchors, 32 partial chord edits. Grouped tuplets 118 round trips, 76 rejections. SDK 1.1.27 lacks partial ties. No DAW/render."
+      "Develop TS/Python, Windows x64. Tied signs on meter edits, 36 reversals, 12 missing targets and 4 truncations rejected. 16 anchor and 32 beam cases. No DAW/render."
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "開発版TS・Python、Windows x64。連桁・装飾音の保持、部分タイの編集32例。変拍子の連符は往復118例、拒否76例。1.1.27は部分タイ非対応。DAW・描画未検証。"
+      "開発版TS・Python、Windows x64。拍子・弱起変更時の臨時記号は36例で復元、継続音消失12例と範囲外4例を拒否。装飾音と譜表移動16例、連桁32例。DAW・描画未検証。"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "TS/Python develop, Windows x64. Barras y adornos, 32 ediciones con ligaduras parciales. Grupos 118 idas y vueltas, 76 rechazos. 1.1.27 sin ligaduras parciales. Sin DAW ni dibujo."
+      "TS/Python develop, Windows x64. Accidentales al cambiar compás, 36 reversiones, 12 destinos ausentes y 4 recortes rechazados. 16 anclajes y 32 barras. Sin DAW ni dibujo."
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "开发版 TS/Python，Windows x64。保留符杠与装饰音锚点，32例部分延音线编辑。分组连音往返118例，拒绝76例。1.1.27 不支持部分延音线。未测试 DAW 或渲染。"
+      "开发版 TS/Python，Windows x64。拍号与弱起编辑后36例还原变音记号，拒绝12例延音目标消失和4例越界。另测16例装饰音与跨谱表、32例符杠。未测试 DAW 或渲染。"
     ]
   },
   "meter": {
@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "On six candidates, checking both neighbors retained one recovery but lost two matches. Offline only. [Adjacent periods](../../examples/sdk/audio-analysis/adjacent-period.md)"
+      "Rechecking both periods in 12 windows gained one match but lost three versus two at fixed periods. Offline. [Local periods](../../examples/sdk/audio-analysis/period-drift.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "6件で前後両窓の周期を照合。修正1件を維持し、一致2件を失った。オフラインのみ。 [前後の周期](../../examples/sdk/audio-analysis/adjacent-period.md)"
+      "前後12窓の周期再探索で1件回復、3件を失った。固定周期での損失は2件。オフラインのみ。 [周期の再探索](../../examples/sdk/audio-analysis/period-drift.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "En seis casos, comprobar ambos vecinos conservó una recuperación y perdió dos aciertos. Sin conexión. [Periodos vecinos](../../examples/sdk/audio-analysis/adjacent-period.md)"
+      "Reestimar ambos periodos en 12 ventanas recuperó un acierto y perdió tres frente a dos con periodos fijos. Sin conexión. [Periodos locales](../../examples/sdk/audio-analysis/period-drift.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "6例中检查前后两窗，保留1个修正，丢失2个命中。仅离线。 [相邻周期](../../examples/sdk/audio-analysis/adjacent-period.md)"
+      "12窗重新搜索两个周期后恢复1例，丢失3例，固定周期丢失2例。仅离线。 [周期重搜](../../examples/sdk/audio-analysis/period-drift.md)"
     ]
   },
   "noise-reduction": {

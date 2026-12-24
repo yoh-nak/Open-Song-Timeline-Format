@@ -79,6 +79,8 @@
 
 [separation-host/32](../../../../examples/sdk/separation-host/README.md#verify-modes) · Windows x64 rc.4, Python 3.12.14. HPSS independiente del SDK. Ambos modos dentro de 0,00004 en 70 037 cuadros sintéticos. Desfase derecho detectado.
 
+[separation-host/33](../../../../examples/sdk/separation-host/README.md#verify-range) · Windows x64 rc.4, Python 3.12.14. HPSS en Python, siete selecciones por modo. Copia reutilizada, cancelación, reintento y pruebas de un fotograma.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
@@ -1164,6 +1166,8 @@ El ejemplo sin conexión onset-pitch-ceiling/1 comparó cuatro límites en 519 v
 El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de octava en 643 ventanas. Conservar la opción baja en caso de duda recuperó dos aciertos y perdió 29 agudos. Sin cambios automáticos.
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
+
+El ejemplo sin conexión onset-period-drift/1 encontró ambos candidatos en las 12 ventanas vecinas. Exigir menor diferencia en ambos lados mantuvo una corrección y perdió tres aciertos frente a dos con periodos fijos.
 
 El ejemplo sin conexión onset-double-period/1 encontró 545 mínimos cercanos entre 596 estimaciones iguales. Con apoyo armónico corrigió un error de octava y perdió cuatro aciertos en los mismos pasajes. Sin corrección automática.
 

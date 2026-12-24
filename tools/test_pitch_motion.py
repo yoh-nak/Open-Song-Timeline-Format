@@ -58,6 +58,7 @@ def verify(source, digest, a, root, node):
         _require(str(exc) == "untrusted-handoff", "wrong-refusal")
     else:
         raise AssertionError("accepted stale handoff")
+    return report, other
 
 
 def pair_guards(report, other):

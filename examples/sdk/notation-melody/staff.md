@@ -689,6 +689,7 @@ CLI · `move_staff.py split-note held:a --at-tick 2400 --sha256 HASH --preview` 
 | OUTSIDE_NOTE, BARLINE | Outside the open note interval or new split on a barline / 音の両端・範囲外、または小節線上の新規指定 |
 | ALREADY_SPLIT, NO_MANUAL_SPLIT | Duplicate request or no request by that member / 指定済み、または選択音の指定なし |
 | UNSUPPORTED_TIE_EDIT | Unsupported grid or reconstruction / 対応外の位置または再構築不可 |
+| COURTESY_ANCHOR_CONFLICT | [A marked tie segment would disappear / 注意喚起の臨時記号の付いた音符が消える](#partial-chord-anchors) |
 | STALE_SOURCE | Review the latest score / 最新スコアを再確認 |
 
 <a id="inspect-ties"></a>
@@ -832,3 +833,58 @@ Windows x64 · Node 24.19.0 · CPython 3.12.14 · 2 × 2 × 2 × 2 × 2 = 32
 | Beam / 連桁 | joined | broken |
 
 SDK 1.1.27 requires equal chord releases. / SDK 1.1.27 では和音の各音を同時に終了させる必要があります。 / El SDK 1.1.27 exige finales iguales. / SDK 1.1.27 要求和弦各音同时结束。
+
+<a id="partial-chord-anchors"></a>
+
+## Courtesy signs on tied chords / タイと注意喚起の臨時記号 / Accidentales de cortesía / 延音线与提示性变音记号
+
+[TypeScript + Python · 16 cases](../../../tools/check_partial_chord_anchors.mjs) · develop · 480 PPQ
+
+| Source Tick | 0 | 240 | 480 | 960 |
+|---|---|---|---|---|
+| early | attack | manual split | end | |
+| held | attack | (♯) | [♯] | end + grace |
+
+JA · 弱起で `early` に指定した分割は、同じ和音の `held` にも効きます。再結合で240 Tickの括弧付き臨時記号の対象が消えるため、`inspect-ties` は候補から外し、`join-note` は保存前に止まります。再結合したい場合は残す記号の一覧を指定して、240 Tickの記号だけを解除し、新しいスコアのハッシュで再確認します。480 Tickの角括弧付き記号と後打ちの装飾音は譜表移動後も `held` に残ります。
+
+EN · Splitting early also divides held. Joining would remove the parenthesized accidental's target at tick 240. Inspection excludes the join and applying it fails before saving. To proceed, replace the courtesy list with just the marks to retain and review the new hash. The bracket at 480 and the after-grace follow held across staves.
+
+ES · Al dividir early se divide también held. Unir eliminaría el destino de la accidental entre paréntesis en el tick 240. Se excluye la unión y se bloquea el guardado. Conserve las demás indicaciones al reemplazar la lista y revise el hash nuevo. Los corchetes en 480 y la nota de adorno posterior siguen a held al cambiar de pentagrama.
+
+ZH · 拆分 early 也会拆分同一和弦的 held。合并将移除第 240 Tick 圆括号变音记号的目标，因此检查时排除此操作，执行时拒绝保存。如需合并，请用要保留的记号替换列表并重新检查哈希。第 480 Tick 的方括号记号和后倚音随 held 移至另一谱表。
+
+- SDK · `SDK.INVALID_ARGUMENT` · `/notation/events` · `Missing courtesy accidental target for held at bar:0, offset 240 ticks.`
+- Python example · `inspect-ties` → `excluded[].reason` · `join-note` → `error` · `COURTESY_ANCHOR_CONFLICT`
+
+~~~sh
+node tools/check_partial_chord_anchors.mjs sdk/typescript python sdk/python/src
+~~~
+
+Windows x64 · Node 24.19.0 · CPython 3.12.14 · 2 voices × 2 openings × 2 pitch orders × 2 selection targets
+
+<a id="courtesy-rebar"></a>
+
+## Meter edits and courtesy signs / 拍子変更と注意喚起の臨時記号 / Compás y accidentales de cortesía / 拍号与提示性变音记号
+
+[TypeScript + Python · 48 cases](../../../tools/check_courtesy_rebar.mjs) · develop · OSTF Core 6.0.0 · 480 PPQ
+
+| Pickup (ticks) | Source Tick | Measure (0-based) | Offset (ticks) | Result |
+|---|---:|---:|---:|---|
+| 480 | 480 | 1 | 0 | original |
+| 960 | 480 | 0 | 480 | retained |
+| 720 | 480 | 0 | 480 | rejected without a continuation |
+| 720 | 480 | 0 | 480 | retained with a prior manual split at tick 480 |
+
+JA · 音符の開始と終了を固定して弱起を延ばすと、480 Tick の記号は新しい小節頭に移らず、同じ音符IDの同じ演奏位置に残ります。タイの継続音が消える場合は保存前に停止します。記号が必要な場合は拍子変更の前に元の位置で手動分割を指定してください。720 Tick の例では分割と拍子変更の順序で自動連桁が変わるため、連桁も確認してください。
+
+EN · With playback gates fixed, the sign stays on the same note ID at tick 480. If that continuation disappears, the edit fails. To keep the sign, explicitly split at its original position before changing meter. Review automatic beams, which can differ with edit order in the 720-tick case.
+
+ES · Si se mantienen los tiempos de la nota, el signo permanece en el mismo ID y tick 480. Si desaparece la continuación, se rechaza la edición. Para conservar el signo, divida la nota en esa posición antes de cambiar el compás. En el ejemplo de 720 ticks, revise las barras automáticas porque dependen del orden de edición.
+
+ZH · 保持音符起止位置时，记号仍附在同一音符 ID 的第 480 Tick。若延音线的后续音消失，编辑会被拒绝。要保留记号，请先在原位置手动拆分，再改拍号。720 Tick 示例中的自动符杠可能随编辑顺序改变，请检查分组。
+
+~~~sh
+node tools/check_courtesy_rebar.mjs sdk/typescript python sdk/python/src
+~~~
+
+Windows x64 · Node 24.19.0 · CPython 3.12.14 · 36 exact round trips / 12 missing continuations / 4 additional truncation checks · `SDK.INVALID_ARGUMENT` · `/notation/events`

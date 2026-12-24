@@ -1,4 +1,16 @@
 {
+  "前後窓で両候補に同じ音高変位を適用し、個別に再探索した場合と周期を固定した場合の誤判定を比較する。": {
+    "en": "Compare shared pitch shifts for both octave candidates with independent shifts and fixed periods on the same windows.",
+    "ja": "前後窓で両候補に同じ音高変位を適用し、個別に再探索した場合と周期を固定した場合の誤判定を比較する。",
+    "es": "Comparar un desplazamiento común para ambos candidatos con desplazamientos independientes y periodos fijos en las mismas ventanas.",
+    "zh": "在相同前后窗对两个候选应用共同音高偏移，与独立重搜和固定周期的误判进行比较。"
+  },
+  "The offline onset-period-drift/1 example found both local candidates in all 12 adjacent windows. Requiring smaller residuals on both sides retained one correction but lost three matches versus two with fixed periods.": {
+    "en": "The offline onset-period-drift/1 example found both local candidates in all 12 adjacent windows. Requiring smaller residuals on both sides retained one correction but lost three matches versus two with fixed periods.",
+    "ja": "オフライン例 onset-period-drift/1 は前後12窓すべてで両候補を検出。前後とも低い候補の差が小さい場合に修正1件を維持したが、失った一致は固定周期の2件から3件に増えた。",
+    "es": "El ejemplo sin conexión onset-period-drift/1 encontró ambos candidatos en las 12 ventanas vecinas. Exigir menor diferencia en ambos lados mantuvo una corrección y perdió tres aciertos frente a dos con periodos fijos.",
+    "zh": "离线示例 onset-period-drift/1 在全部12个相邻窗口找到两个候选。要求前后差值均较小时保留1个修正，丢失3个命中，固定周期丢失2个。"
+  },
   "前後窓で各候補の近くの極小点を再探索し、固定周期との違い、音高の揺れと誤った引き下げを測る。": {
     "en": "Compare fixed periods with local minima near each candidate in adjacent windows to measure pitch drift and false drops.",
     "ja": "前後窓で各候補の近くの極小点を再探索し、固定周期との違い、音高の揺れと誤った引き下げを測る。",

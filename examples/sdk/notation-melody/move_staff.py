@@ -511,6 +511,8 @@ def _stage_tie(doc, source, expected_sha256, note_id, source_tick, action, break
     except SdkError as error:
         if getattr(error, "pointer", None) == "/notation/spans":
             raise StaffEditError("BEAM_BREAK_CONFLICT") from None
+        if error.pointer == "/notation/events":
+            raise StaffEditError("COURTESY_ANCHOR_CONFLICT") from None
         raise StaffEditError("UNSUPPORTED_TIE_EDIT") from None
     if breaks is None:
         breaks = _beam_breaks(source, doc)
@@ -577,7 +579,8 @@ def inspect_ties(source: bytes, event_id: str) -> dict:
         try:
             _, preview = _stage_tie(doc, source, revision, identity, tick, action, breaks)
         except StaffEditError as exc:
-            if str(exc) not in ("BARLINE", "UNSUPPORTED_TIE_EDIT", "BEAM_BREAK_CONFLICT", "GRACE_ANCHOR_CONFLICT"):
+            if str(exc) not in ("BARLINE", "UNSUPPORTED_TIE_EDIT", "BEAM_BREAK_CONFLICT",
+                                 "GRACE_ANCHOR_CONFLICT", "COURTESY_ANCHOR_CONFLICT"):
                 raise
             reason = "OFF_TUPLET_GRID" if tick in tuplet_interiors else str(exc)
             report["excluded"].append(dict(context, sourceTick=tick, action=action, reason=reason))

@@ -514,6 +514,19 @@ function readCourtesy(events: WrittenEvent[]): CourtesyRows {
   });
 }
 
+function rebarCourtesy(rows: CourtesyRows, before: Measure[], after: Measure[]): CourtesyRows {
+  // Reusing the old bar index could attach a sign to a different continuation.
+  return rows.map((row): CourtesyRows[number] => {
+    if (row[0] !== "tie") return row;
+    const [, id, enclosure, measure, offset = 0] = row;
+    const tick = before[measure]!.start + offset;
+    const bar = after.find(b => tick < b.end);
+    if (!bar) throw new SdkError("SDK.INVALID_ARGUMENT",
+      `Courtesy accidental for ${id} at Source Tick ${tick} falls outside the score.`, "/notation/events");
+    return ["tie", id, enclosure, bar.order, tick - bar.start];
+  });
+}
+
 function applyCourtesy(events: WrittenEvent[], rows: CourtesyRows) {
   function invalid(): never {
     throw new SdkError("SDK.INVALID_ARGUMENT", "Expected distinct existing notes, grace notes or tied continuations and valid courtesy enclosures.");
@@ -543,8 +556,11 @@ function applyCourtesy(events: WrittenEvent[], rows: CourtesyRows) {
     const key = kind === "tie" ? "bar:" + measure + "/" + (offset ?? 0) + "/" + id :
       kind === "note" ? "event:" + id + ":0" : "grace:" + id;
     const event = targets.get(key);
-    if (!event) invalid();
-    targets.delete(key);
+    if (!event && kind === "tie" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(id)) {
+      throw new SdkError("SDK.INVALID_ARGUMENT",
+        `Missing courtesy accidental target for ${id} at bar:${measure}, offset ${offset ?? 0} ticks.`, "/notation/events");
+    }
+    if (!event || event.accidental?.cautionary) invalid();
     const code = accidentalCodes[event.writtenPitch!.alter.numerator + 2]!;
     event.accidental = { code, cautionary: true, ...(enclosure === "plain" ? {} : { [enclosure]: true }) };
   }
@@ -1049,6 +1065,11 @@ function stage(measureCount: number, notes: readonly CoreNotePlacement[], source
     tuplets ??= old.previous;
     if (pickupTicks === undefined) pickupTicks = old.pickupTicks;
     if (meters === undefined) meters = old.meters.filter(([m]) => m < measureCount);
+    if (directions.courtesy.some(row => row[0] === "tie")) {
+      const before = meterMap(old.count, old.meters, old.pickupTicks, old.ending).bars;
+      const after = meterMap(measureCount, meters, pickupTicks, ending).bars;
+      directions = { ...directions, courtesy: rebarCourtesy(directions.courtesy, before, after) };
+    }
     dotted ??= old.priorDots;
     if (old.plan && Number.isInteger(measureCount) && Array.isArray(notes) && notes.length <= 512 &&
         (lowerVoice === undefined || (Array.isArray(lowerVoice) && lowerVoice.length <= 512))) {

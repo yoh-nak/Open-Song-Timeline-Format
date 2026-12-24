@@ -606,6 +606,24 @@ def _read_courtesy(events):
     return rows
 
 
+def _rebar_courtesy(rows, before, after):
+    # A bar number can still exist after a meter edit but point at another tick.
+    result = []
+    for row in rows:
+        if row[0] != "tie":
+            result.append(row)
+            continue
+        _, identity, enclosure, measure, offset = row
+        tick = before[measure].start + offset
+        bar = next((b for b in after if tick < b.end), None)
+        if bar is None:
+            raise SdkError("SDK.INVALID_ARGUMENT",
+                           f"Courtesy accidental for {identity} at Source Tick {tick} falls outside the score.",
+                           pointer="/notation/events")
+        result.append(("tie", identity, enclosure, bar.order, tick - bar.start))
+    return result
+
+
 def _apply_courtesy(events, rows):
     def invalid():
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected distinct existing notes, grace notes or tied continuations and valid courtesy enclosures.")
@@ -639,8 +657,12 @@ def _apply_courtesy(events, rows):
             key = (f"bar:{row[3]}", tick, identity)
         else:
             key = f"event:{identity}:0" if kind == "note" else f"grace:{identity}"
-        event = targets.pop(key, None)
-        if event is None:
+        event = targets.get(key)
+        if event is None and kind == "tie" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,95}", identity):
+            raise SdkError("SDK.INVALID_ARGUMENT",
+                           f"Missing courtesy accidental target for {identity} at bar:{row[3]}, offset {tick} ticks.",
+                           pointer="/notation/events")
+        if event is None or event.get("accidental", {}).get("cautionary"):
             invalid()
         code = _ACCIDENTAL_CODES[event["writtenPitch"]["alter"]["numerator"] + 2]
         event["accidental"] = {"code": code, "cautionary": True}
@@ -1171,11 +1193,16 @@ def _stage(measure_count, notes, source, allow_chords, lower_voice, cross=None, 
     jump = None
     directions = None
     if source is not None:
-        _, prior, _, prior_dots, previous, saved, beams, saved_meters, old_pickup, ending, repeats, jump, directions = _review(source, lower_voice is not None, cross is not None, allow_chords)
+        old_count, prior, _, prior_dots, previous, saved, beams, saved_meters, old_pickup, ending, repeats, jump, directions = _review(source, lower_voice is not None, cross is not None, allow_chords)
         if pickup_ticks is None:
             pickup_ticks = old_pickup
         if meters is None and type(measure_count) is int:
             meters = [row for row in saved_meters if row[0] < measure_count]
+        if any(row[0] == "tie" for row in directions[5]):
+            before, _ = _meter_map(old_count, saved_meters, old_pickup, ending)
+            after, _ = _meter_map(measure_count, meters, pickup_ticks, ending)
+            signs = _rebar_courtesy(directions[5], before, after)
+            directions = (*directions[:5], signs, *directions[6:])
         if dotted is None:
             dotted = prior_dots
         if tuplets is None:
