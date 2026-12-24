@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterTailEvents": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "81b56f5a115c80e1f5f0fa5a53a6df9dd87762a4",
+    "source": "examples/sdk/effects-host/peak_insert.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#tail-events",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed including offline 44.1/48 kHz. Direct-call audit 55 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 3 tail events plus 1 ignored padding event, 1440000 exact frames, max 376.1 us, no overruns. Catalog 12 passed.",
+    "limits": "C99 reference example. Tail event offsets relative to capacity. Only delayed frames advance ramps. No true peak, DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-tail-events.csv"
+  },
   "onsetOctaveBoundary": {
     "branch": "develop",
     "verifiedSource": "7616d26b10a8743a4a80ebfce5156033211fc896",
