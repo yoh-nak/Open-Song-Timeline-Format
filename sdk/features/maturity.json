@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "151 flute and cello estimates. Skipping repeats removed two false flags but missed 41 of 42 deviations. [Pitch offsets](../../examples/sdk/audio-analysis/signed-offsets.md)"
+      "Two flute candidates just exceeded 700 Hz. Combined checks flagged 5 low octaves and 3 other cases. Offline. [Half period](../../examples/sdk/audio-analysis/half-period.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "フルートとチェロ151件。反復を除くと誤検出2件が消えたが、範囲外42件中41件を見逃した。 [音高差](../../examples/sdk/audio-analysis/signed-offsets.md)"
+      "フルート2件は700 Hz上限を超過。半周期と倍音で低いオクターブ5件とその他3件を抽出。自動編集なし。 [半周期](../../examples/sdk/audio-analysis/half-period.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "151 casos de flauta y violonchelo. Sin repeticiones se evitaron dos falsas alarmas, pero se omitieron 41 de 42 errores. [Desviaciones](../../examples/sdk/audio-analysis/signed-offsets.md)"
+      "Dos casos de flauta superaron 700 Hz. La prueba señaló cinco octavas bajas y otros tres casos. Sin edición. [Medio período](../../examples/sdk/audio-analysis/half-period.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "长笛及大提琴151例。排除反复消除2例误报，42个偏差中漏报41个。 [音高偏差](../../examples/sdk/audio-analysis/signed-offsets.md)"
+      "长笛2例超过700 Hz上限。半周期及谐波检查标记5个低八度及其他3例。无自动编辑。 [半周期](../../examples/sdk/audio-analysis/half-period.md)"
     ]
   },
   "noise-reduction": {
