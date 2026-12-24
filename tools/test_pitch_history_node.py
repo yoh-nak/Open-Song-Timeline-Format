@@ -20,9 +20,10 @@ def verify(source, fixture, out, node, native=None):
     curve["points"] = [[a, -100], [(a+b)//2, 150], [b-1, 100], [b, 0], [d, 0]]
     (out/"curve.json").write_bytes(encode(curve))
     initial = preview(source, fixture/"analysis.json", out/"curve.json", out/"shape")
-    start = step("start", source, out/"shape/edit.json", initial["handoffSha256"], out/"start", node=node)
+    start = step("start", source, out/"shape/edit.json", initial["handoffSha256"], out/"start",
+                 node=node, native=native)
     latest = step("edit", source, out/"start/history.json", start["historySha256"], out/"latest",
-                  plan=[[c, d, 200, "replace"]], node=node)
+                   plan=[[c, d, 200, "replace"]], node=node, native=native)
     moved = out/"moved"
     moved.mkdir()
     wav = moved/"renamed.wav"
@@ -30,6 +31,27 @@ def verify(source, fixture, out, node, native=None):
     record = moved/"renamed.json"
     raw = (out/"latest/history.json").read_bytes()
     record.write_bytes(raw)
+
+    if native is not None:
+        back = step("undo", wav, record, latest["historySha256"], moved/"back", node=node, native=native)
+        selected = step("select", wav, record, latest["historySha256"], moved/"selected",
+                        node=node, native=native, index=0)
+        _require(back == selected and back["receipt"] == initial["receipt"], "native-selection")
+        again = step("redo", wav, moved/"back/history.json", back["historySha256"], moved/"again",
+                     node=node, native=native)
+        _require(again == latest, "native-redo")
+        for expected, actual in (("shape", "back"), ("shape", "selected"), ("latest", "again")):
+            for file in ("preview.wav", "edit.json"):
+                _require((out/expected/file).read_bytes() == (moved/actual/file).read_bytes(),
+                         "native-history-mismatch")
+        try:
+            step("undo", wav, record, latest["historySha256"], moved/"failed",
+                 node=node, native=moved/"missing.exe")
+        except ValueError as exc:
+            _require("native-render-failed" in str(exc) and not (moved/"failed").exists()
+                     and record.read_bytes() == raw, "native-failure-published")
+        else:
+            raise AssertionError("missing native renderer accepted")
 
     def run(name, index=None, error=None, digest=latest["historySha256"]):
         target = moved/name
