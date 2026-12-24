@@ -16,7 +16,7 @@
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
 | Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) · [27 L/R](#interaction) · [28 A/B](#modes) |
-| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) · [30 WAV × 2](#export-modes) · [31 Import](#import-modes) · [32 Check](#verify-modes) · [33 Range](#verify-range) |
+| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) · [30 WAV × 2](#export-modes) · [31 Import](#import-modes) · [32 Check](#verify-modes) · [33 Range](#verify-range) · [34 Spans](#error-spans) |
 
 <a id="en"></a>
 ## English
@@ -1916,7 +1916,7 @@ omite, se confía en el manifiesto. Solo para uso sin conexión.
 
 [import_modes.py](import_modes.py) · [check_import_modes.py](check_import_modes.py) · [StereoPair](#import-modes)
 
-`StereoPair.measure_reconstruction(source, *, start=None, frames=None, block=65536, limit=None, checkpoint=...) -> dict`
+`StereoPair.measure_reconstruction(source, *, start=None, frames=None, block=65536, limit=None, max_spans=0, checkpoint=...) -> dict`
 
 ```sh
 python -I -S import_modes.py new-pair --source input.wav --limit 0.00004
@@ -1988,7 +1988,7 @@ detectar cambios en la posición guardada.
 
 `StereoPair.open_reference(source, *, checkpoint=...) -> ContextManager[Reference]`
 
-`Reference.measure(start=None, frames=None, *, block=65536, limit=None, checkpoint=...) -> dict`
+`Reference.measure(start=None, frames=None, *, block=65536, limit=None, max_spans=0, checkpoint=...) -> dict`
 
 ```sh
 python -I -S import_modes.py new-pair --source input.wav --start 0 --frames 4096 --limit 0.00004
@@ -2036,6 +2036,74 @@ vacía, incompleta o inválida y una referencia cerrada generan ValueError.
 的部分。命令行的 reconstruction 中，实际起点 input_start 和 timeline_start 为十进制字符串，
 frames 为整数。open_reference 一次校验并暂存整份原音，在同一线程依次测量，修改原音后需重新打开。
 无重叠、参数缺失或无效、引用关闭后使用均抛出 ValueError。
+
+<a id="error-spans"></a>
+## separation-host/34 · Find errors / 誤差区間の抽出 / Localizar errores / 定位误差区间
+
+[import_modes.py](import_modes.py) · [check_import_modes.py](check_import_modes.py) ·
+[StereoPair.measure_reconstruction](#verify-modes) · [Reference.measure](#verify-range)
+
+```sh
+python -I -S import_modes.py new-pair --source input.wav --limit 0.00004 --max-spans 16
+```
+
+```python
+from import_modes import StereoPair
+
+with StereoPair.open("new-pair") as pair, pair.open_reference("input.wav") as ref:
+    report = ref.measure(limit=0.00004, max_spans=16)
+    for side in ("left", "right"):
+        row = report[side]
+        print(side, row["span_count"], row["next_timeline_start"])
+        for span in row["spans"]:
+            peak = int(span["peak_timeline_frame"])
+            window = pair.read(peak, 1)
+            print(span["timeline_start"], span["frames"], window.start, span["peak"])
+```
+
+Windows x64 · Python 3.12.14 · rc.4 · [70,037 frames, P right +1 frame](#verify-modes) · limit = 0.00004
+
+| Mode | L spans | R spans | R frames > limit |
+|---|---:|---:|---:|
+| linked | 0 | 236 | 3,560 |
+| independent | 0 | 18 | 36 |
+
+```text
+frame          0 1 2 3 | 4 5 6 7
+error > limit  . x x x | x . x .
+spans          [1, 5)        [6, 7)
+                       ↑ block boundary
+```
+
+**日本語**　左右別に許容値を超えた連続フレームをまとめます。選択範囲の端で区切り、
+処理ブロックをまたぐ区間はつなぎます。max_spans は各側の先頭1～4,096件を指定し、
+limit が必要です。既定の0は従来の集計のみです。span_count は総区間数、over_limit は
+総フレーム数です。続きは各側の next_timeline_start から元の選択終端まで再測定します。
+null なら残りはありません。上表は人工的にずらした試験で、方式の優劣を示しません。
+
+**English**　Group consecutive frames strictly above limit per side. Runs stop at
+selection edges and continue across blocks. With limit set, max_spans returns
+the first 1–4096 runs per side. Zero preserves the old summary. span_count counts
+all runs and over_limit counts all affected frames. Remeasure each side from its
+next_timeline_start to the original selection end unless null. The table shows
+an injected shift, not a ranking of methods.
+
+**Español**　Se agrupan por canal los fotogramas consecutivos por encima de limit,
+sin dividirlos entre bloques y respetando la selección. Con limit, max_spans devuelve
+los primeros 1–4096 intervalos por lado. Cero conserva el resumen anterior.
+span_count cuenta todos los intervalos y over_limit los fotogramas afectados.
+Para continuar mida desde next_timeline_start de cada lado hasta el final original,
+salvo si es null. El desfase de prueba no clasifica los métodos.
+
+**简体中文**　每侧分别合并严格超过 limit 的连续帧，跨块保持连续，在选区边界截断。
+指定 limit 后，max_spans 可返回每侧最早的 1 至 4096 个区间，默认 0 保留原摘要。
+span_count 为区间总数，over_limit 为超限帧总数。每侧从 next_timeline_start
+重新测量到原选区末尾，值为 null 表示没有剩余区间。表中为人为错位测试，不代表方式优劣。
+
+| spans[] | Frames · フレーム · Fotogramas · 帧 |
+|---|---|
+| input_start, timeline_start, frames | Start on each clock and length / 両時刻と長さ / Inicios y longitud / 两个起点及长度 |
+| peak, peak_input_frame, peak_timeline_frame | First maximum / 最初の最大値と位置 / Primer máximo / 首次最大值及位置 |
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求

@@ -71,6 +71,8 @@
 
 [separation-host/33](../../../../examples/sdk/separation-host/README.md#verify-range) · Windows x64 rc.4, Python 3.12.14. Standalone HPSS reconstruction, seven selections per mode. Verified snapshot reuse, cancellation, retry and one-frame checks.
 
+[separation-host/34](../../../../examples/sdk/separation-host/README.md#error-spans) · Windows x64 rc.4, Python 3.12.14. Synthetic HPSS, right percussion shifted one frame. At 0.00004 the right had 236 linked and 18 independent spans, the left zero. Resume exact.
+
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../SDK_COVERAGE_PLAN.md)
 
 [Pitch-guided extraction](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 pre-release](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · In the Python --refine-harmonics example, false changes fell from 16 to zero across 64 synthetic mixtures lasting 80–200 ms. All 16 solo decay controls corrected ±25 cent offsets.
