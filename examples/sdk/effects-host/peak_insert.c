@@ -118,3 +118,17 @@ int32_t peak_drain_lr(peak_insert *s, float *lr, size_t capacity, size_t samples
     if (!s || capacity>s->maximum) return PORTABLE_DSP_C_INVALID_ARGUMENT;
     return portable_dsp_c_sample_peak_limiter_drain(s->limiter,lr,capacity,samples,written);
 }
+
+int32_t peak_fill_tail(peak_insert *s, float *left, float *right, size_t capacity, size_t *written) {
+    int32_t rc=peak_drain(s,left,right,capacity,written);
+    if (rc) return rc;
+    for (size_t i=*written;i<capacity;++i) left[i]=right[i]=0.f;
+    return PORTABLE_DSP_C_OK;
+}
+
+int32_t peak_fill_tail_lr(peak_insert *s, float *lr, size_t capacity, size_t samples, size_t *written) {
+    int32_t rc=peak_drain_lr(s,lr,capacity,samples,written);
+    if (rc) return rc;
+    for (size_t i=2*(*written);i<samples;++i) lr[i]=0.f;
+    return PORTABLE_DSP_C_OK;
+}

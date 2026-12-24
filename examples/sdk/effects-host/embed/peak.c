@@ -29,6 +29,28 @@ static int test(unsigned hz) {
     CHECK(!peak_process_lr(s,short_clip,1,2) && !short_clip[0] && !short_clip[1]);
     CHECK(!peak_drain_lr(s,tail,3,6,&written) && written==3);
     CHECK(!tail[0] && !tail[1] && !tail[2] && !tail[3] && tail[4]==-.5f && tail[5]==1);
+    // Fill a fixed host packet. A rejected write must not consume the tail.
+    for (int planar=0;planar<2;++planar) {
+        CHECK(!peak_reset(s,1));
+        float packet[14], final[]={-1,2};
+        for (size_t i=0;i<14;++i) packet[i]=9;
+        CHECK(!peak_process_lr(s,final,1,2));
+        written=99;
+        CHECK(peak_fill_tail_lr(s,packet+1,6,11,&written)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(peak_fill_tail(s,packet+1,packet+6,6,&written)==PORTABLE_DSP_C_INVALID_ARGUMENT);
+        CHECK(written==99);
+        for (size_t i=0;i<14;++i) CHECK(packet[i]==9);
+        CHECK(!peak_fill_tail_lr(s,NULL,0,0,&written) && !written);
+        if (planar) CHECK(!peak_fill_tail(s,packet+1,packet+7,6,&written));
+        else CHECK(!peak_fill_tail_lr(s,packet+1,6,12,&written));
+        CHECK(written==3 && packet[0]==9 && packet[13]==9);
+        for (size_t i=0;i<6;++i) {
+            CHECK(packet[1+(planar ? i : 2*i)]==(i==2 ? -.5f : 0.f));
+            CHECK(packet[1+(planar ? 6+i : 2*i+1)]==(i==2 ? 1.f : 0.f));
+        }
+        CHECK(!peak_fill_tail_lr(s,packet+1,6,12,&written) && !written);
+        for (size_t i=1;i<=12;++i) CHECK(!packet[i]);
+    }
     peak_destroy(s);
 
     peak_insert *ref=NULL;

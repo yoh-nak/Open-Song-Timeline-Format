@@ -80,4 +80,4 @@ Cホストから保存状態とブロック内MIDIを渡し、2パートの鍵�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| C99 · rc.5 C ABI 1 · Windows x64 · 44.1/48 kHzで先読みと末尾の回収を確認。消音WASAPI 48 kHzでは先読みなしで3000パケット、超過なし。トゥルーピーク対象外、実DAW未検証。 | [C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) |
+| C99 · rc.5 C ABI 1 · Windows x64 · オフライン44.1/48 kHz。消音WASAPI 48 kHz、先読み0・48フレームで各3000パケット、末尾まで一致、超過なし。トゥルーピーク対象外、実DAW未検証。 | [C99](../../examples/sdk/effects-host/PEAK.md#ja) · [CSV](../../examples/sdk/effects-host/peak.csv) · [48 frames](../../examples/sdk/effects-host/peak-tail.csv) |

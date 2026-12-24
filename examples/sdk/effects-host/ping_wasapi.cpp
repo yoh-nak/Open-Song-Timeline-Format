@@ -50,6 +50,7 @@ struct Fixture {
     std::vector<float> left,right,out_l,out_r;
     std::unique_ptr<duck_insert,decltype(&duck_destroy)> duck{nullptr,duck_destroy};
     std::unique_ptr<peak_insert,decltype(&peak_destroy)> limiter{nullptr,peak_destroy};
+    unsigned ahead=0, drained=0;
     bool snapshot=false;
     uint8_t saved[DUCK_SETTINGS_BYTES]{};
     std::vector<float> key;
@@ -59,7 +60,7 @@ struct Fixture {
     unsigned last_count=0;
     std::unique_ptr<ping_insert,decltype(&ping_destroy)> insert{nullptr,ping_destroy};
 
-    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false,bool limit_output=false) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
+    Fixture(unsigned rate,unsigned capacity,bool split,bool slice=false,unsigned dense_seconds=0,bool toggle=false,bool ducking=false,bool meter=false,bool limit_output=false,unsigned lookahead=0) : hz(rate),lag((hz+4)/8),length((dense_seconds ? dense_seconds : 2)*hz),
         source(2*length),expected(2*length),rendered(2*length),
         planar(split),packet(slice),bypass_test(toggle),left(length),right(length),out_l(capacity),out_r(capacity),
         changes{{lag-32,1.f,64},{hz-16,.25f,64}} {
@@ -70,8 +71,11 @@ struct Fixture {
         if (limit_output) {
             CHECK(ducking);
             peak_insert* stage=nullptr;
-            CHECK(!peak_create(hz,capacity,0,0,0,0,2,&stage));
+            CHECK(!peak_create(hz,capacity,0,0,lookahead,65536,2,&stage));
             limiter.reset(stage);
+            size_t latency=0;
+            CHECK(!peak_latency(stage,&latency) && latency==lookahead);
+            ahead=unsigned(latency);
         }
         if (ducking) {
             CHECK(dense_seconds && !toggle);
@@ -92,6 +96,10 @@ struct Fixture {
                 source[2*i+1]=(int(i%17)-8)/128.f;
             }
             if (limit_output && i<length-lag && i%97==0) {
+                source[2*i]=1.f;
+                source[2*i+1]=-.25f;
+            }
+            if (ahead && i==length-ahead-18) {
                 source[2*i]=1.f;
                 source[2*i+1]=-.25f;
             }
@@ -118,7 +126,7 @@ struct Fixture {
                     // All non-impulse inputs stay below the ceiling even at 4x.
                     const float delta=std::min(64u,i%256+1)/32.f;
                     const float trim=(i/256)%2 ? 4-delta : 2+delta;
-                    if (left[i]>=.5f) {
+                    if (!ahead && left[i]>=.5f) {
                         expected[2*i]=1.f;
                         expected[2*i+1]=-.25f;
                     } else {
@@ -139,9 +147,40 @@ struct Fixture {
                 expected[j]=(1-wet)*source[j]+wet*echo;
             }
         }
+        if (ahead) {
+            // Independent forward scan, outside the callback. Include the
+            // current sample and the next 'ahead' samples on both channels.
+            const unsigned end=length-ahead-17;
+            auto input=expected;
+            std::fill(expected.begin(),expected.end(),0.f);
+            for (unsigned i=0;i<end;++i) {
+                double peak=1.;
+                for (unsigned j=2*i;j<2*std::min(end,i+ahead+1);++j)
+                    peak=std::max(peak,std::abs(double(input[j])));
+                for (unsigned c=0;c<2;++c)
+                    expected[2*(i+ahead)+c]=float(input[2*i+c]*(1./peak));
+            }
+            CHECK(expected[2*(length-18)]==1.f && expected[2*(length-18)+1]==-.25f);
+        }
     }
     // No I/O, locks, dynamic storage, timers or device calls inside this path.
     bool process(float* dst,unsigned n) noexcept {
+        if (ahead) {
+            if (!n || n>length-pos) return false;
+            const unsigned end=length-ahead-17;
+            const unsigned take=pos<end ? std::min(n,end-pos) : 0;
+            last_count=0;
+            if (take && !slice(dst,take)) return false;
+            if (take==n) return true;
+            size_t written=0;
+            const unsigned room=n-take;
+            if (peak_fill_tail_lr(limiter.get(),dst+2*take,room,2*room,&written)) return false;
+            if (written!=std::min(room,ahead-drained)) return false;
+            drained+=unsigned(written);
+            std::copy_n(dst+2*take,2*room,rendered.data()+2*pos);
+            pos+=room;
+            return true;
+        }
         if (!bypass_test) return slice(dst,n);
         unsigned total=0;
         while (n) {
@@ -214,6 +253,7 @@ struct Fixture {
         CHECK(target<length && !ping_reset(insert.get()));
         if (duck) CHECK(!duck_reset(duck.get()));
         if (limiter) CHECK(!peak_reset(limiter.get(),2));
+        drained=0;
         pos=0;
         std::vector<float> scratch(2*capacity);
         while (pos<target) CHECK(process(scratch.data(),std::min(capacity,target-pos)));
@@ -417,7 +457,7 @@ struct DisplayTest {
     }
 };
 
-void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output) {
+void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dense,bool restart,bool toggle,bool ducking,bool save,bool meter,bool display,bool limit_output,unsigned ahead) {
     Event ready;
     CHECK(ready.h);
     Com<IMMDeviceEnumerator> devices;
@@ -457,7 +497,7 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
     const float mute[2]={0,0};
     HR(volume->SetAllVolumes(2,mute));
     const unsigned limit=small ? 64 : capacity;
-    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output);
+    Fixture f(hz,limit,planar,packet,restart ? 2 : dense ? 30 : 0,toggle,ducking,meter,limit_output,ahead);
     Transport transport;
     f.snapshot=save;
     DisplayTest ui;
@@ -534,6 +574,17 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
             events+=f.last_count;
             ++calls;
         }
+        if (ahead) {
+            CHECK(f.drained==ahead);
+            // Let the endpoint consume the last submitted packet before Stop.
+            const auto deadline=Clock::now()+std::chrono::seconds(2);
+            for (;;) {
+                UINT32 pending=0;
+                HR(client->GetCurrentPadding(&pending));
+                if (!pending) break;
+                CHECK(Clock::now()<deadline && WaitForSingleObject(ready.h,200)==WAIT_OBJECT_0);
+            }
+        }
         HR(client->Stop());
         task.finish();
         if (display) ui.verify(readings,calls);
@@ -594,6 +645,15 @@ void device(bool planar,bool mmcss,bool small,bool minimum,bool packet,bool dens
 }
 int main(int argc,char** argv) try {
     if (argc==1) {
+        for (unsigned hz:{44100u,48000u}) {
+            Fixture f(hz,509,false,true,2,false,true,false,true,48);
+            float block[1018];
+            for (unsigned start:{0u,271u,hz+13,f.length-32}) {
+                f.seek(start,509);
+                while (f.pos<f.length) CHECK(f.process(block,std::min(37u,f.length-f.pos)));
+                CHECK(f.drained==48 && f.rendered==f.expected);
+            }
+        }
         for (bool limit_output:{false,true}) for (bool planar:{false,true}) for (unsigned hz:{44100u,48000u}) {
             Fixture f(hz,1025,planar,true,2,false,true,false,limit_output);
             float block[2050];
@@ -621,7 +681,8 @@ int main(int argc,char** argv) try {
     const bool save=argc==2 && std::string_view(argv[1])=="--wasapi-duck-save";
     const bool display=argc==2 && std::string_view(argv[1])=="--wasapi-duck-display";
     const bool meter=display || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-meter");
-    const bool limit_output=argc==2 && std::string_view(argv[1])=="--wasapi-peak";
+    const bool tail=argc==2 && std::string_view(argv[1])=="--wasapi-peak-tail";
+    const bool limit_output=tail || (argc==2 && std::string_view(argv[1])=="--wasapi-peak");
     const bool duck_lr=limit_output || meter || save || (argc==2 && std::string_view(argv[1])=="--wasapi-duck-lr");
     const bool interleaved=duck_lr || (argc==2 && std::string_view(argv[1])=="--wasapi-interleaved-dense");
     const bool toggle=argc==2 && std::string_view(argv[1])=="--wasapi-bypass";
@@ -634,7 +695,7 @@ int main(int argc,char** argv) try {
     CHECK(argc==2 && (planar || interleaved || std::string_view(argv[1])=="--wasapi"));
     HR(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
     struct Cleanup { ~Cleanup(){ CoUninitialize(); } } cleanup;
-    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output);
+    device(planar,mmcss,small,minimum,packet,dense,restart,toggle,ducking,save,meter,display,limit_output,tail ? 48u : 0u);
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr,"%s\n",e.what());
