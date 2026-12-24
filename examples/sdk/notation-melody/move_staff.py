@@ -4,7 +4,7 @@ import hashlib
 import json
 import sys
 
-from ostf_sdk.core import CoreNotePlacement, SdkError, stage_notation_beams, stage_notation_rests, stage_piano_score
+from ostf_sdk.core import CoreNotePlacement, SdkError, stage_notation_beams, stage_notation_rests, stage_notation_splits, stage_piano_score
 
 LIMIT = 1024 * 1024
 
@@ -408,7 +408,78 @@ def inspect_beams(source: bytes) -> dict:
                      "voiceId": event["voiceId"], "staffId": event["staffId"],
                      "sourceTick": starts[event["measureId"]] + _ticks(event["offsetQuarter"]),
                      "boundaryEventId": boundary, "action": action, "reason": reason})
-    return {"sourceSha256": revision, "ppq": doc["ppq"], "measures": measures, "events": rows}
+    manual = [{"noteId": note_id, "sourceTick": tick}
+              for (note_id, tick), owned in _tie_boundaries(doc).items() if owned]
+    return {"sourceSha256": revision, "ppq": doc["ppq"], "measures": measures, "events": rows,
+            "manualSplits": manual}
+
+
+def _tie_boundaries(doc):
+    """Map (playback ID, absolute tick) to manual ownership in an exact SDK score."""
+    notation = doc["notation"]
+    starts = {}
+    tick = 0
+    for bar in notation["measures"]:
+        starts[bar["id"]] = tick
+        tick += _ticks(bar["durationQuarter"])
+    events = {e["id"]: e for e in notation["events"]}
+    boundaries = {}
+    for span in notation["spans"]:
+        if span["kind"] != "tie":
+            continue
+        event = events[span["end"]["eventId"]]
+        note_id = event["id"].removeprefix("event:").rsplit(":", 1)[0]
+        tick = starts[event["measureId"]] + _ticks(event["offsetQuarter"])
+        boundaries[note_id, tick] = span["id"].startswith(("split:", "splitd:"))
+    return boundaries
+
+
+def _edit_tie(source, expected_sha256, note_id, source_tick, action):
+    doc, _, _, _ = _review_piano(source, expected_sha256)
+    if action not in ("split-note", "join-note") or type(source_tick) is not int or not isinstance(note_id, str):
+        raise StaffEditError("INVALID_SELECTION")
+    notes = {n["id"]: n for track in doc["tracks"] for n in track["clips"][0]["notes"]}
+    if note_id not in notes:
+        raise StaffEditError("UNKNOWN_NOTE")
+    note = notes[note_id]
+    if not note["start"] < source_tick < note["start"] + note["duration"]:
+        raise StaffEditError("OUTSIDE_NOTE")
+    boundaries = _tie_boundaries(doc)
+    manual = {key for key, owned in boundaries.items() if owned}
+    key = note_id, source_tick
+    if action == "split-note":
+        if key in manual:
+            raise StaffEditError("ALREADY_SPLIT")
+        if any(m["startTick"] == source_tick for m in _measure_rows(doc)):
+            raise StaffEditError("BARLINE")
+        manual.add(key)
+    else:
+        if key not in manual:
+            raise StaffEditError("NO_MANUAL_SPLIT")
+        manual.remove(key)
+    rows = [(identity, tick - notes[identity]["start"]) for identity, tick in sorted(manual)]
+    try:
+        candidate = stage_notation_splits(source, rows).copy_bytes()
+    except SdkError:
+        raise StaffEditError("UNSUPPORTED_TIE_EDIT") from None
+    after = json.loads(candidate)
+    result = _tie_boundaries(after)
+    if ({k for k, owned in result.items() if owned} != manual or
+            after["tracks"] != doc["tracks"] or after["timeline"] != doc["timeline"]):
+        raise StaffEditError("UNSUPPORTED_TIE_EDIT")
+    return candidate, {"action": action, "noteId": note_id, "sourceTick": source_tick,
+                       "tieBefore": key in boundaries, "tieAfter": key in result,
+                       "sourceSha256": expected_sha256, "candidateSha256": hashlib.sha256(candidate).hexdigest()}
+
+
+def edit_tie(source: bytes, expected_sha256: str, note_id: str, source_tick: int, action: str) -> bytes:
+    """Add or remove one manual split request without replacing other requests."""
+    return _edit_tie(source, expected_sha256, note_id, source_tick, action)[0]
+
+
+def preview_tie(source: bytes, expected_sha256: str, note_id: str, source_tick: int, action: str) -> dict:
+    """Report whether a tie will remain after changing one member's request."""
+    return _edit_tie(source, expected_sha256, note_id, source_tick, action)[1]
 
 
 def edit_beam(source: bytes, expected_sha256: str, event_id: str, action: str) -> bytes:
@@ -504,19 +575,28 @@ def move_staff(source: bytes, expected_sha256: str, note_ids: list[str], target:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=["upper", "lower", "home", "split", "join", "inspect", "split-rest", "join-rests", "inspect-rest-joins", "inspect-rest-splits"])
+    parser.add_argument("target", choices=["split-note", "join-note", "upper", "lower", "home", "split", "join", "inspect", "split-rest", "join-rests", "inspect-rest-joins", "inspect-rest-splits"])
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--event-id", action="append", default=[],
                         help="Written note, grace or rest event ID. Repeat for a selection.")
     parser.add_argument("--sha256", help="Reviewed revision, required for edits and previews.")
     parser.add_argument("--preview", action="store_true",
-                        help="Report beam or rest changes as JSON without writing a score.")
-    parser.add_argument("--at-tick", type=int, help="Absolute Source Tick for split-rest.")
+                        help="Report beam, tie or rest changes as JSON without writing a score.")
+    parser.add_argument("--at-tick", type=int, help="Absolute Source Tick for split-rest, split-note or join-note.")
     args = parser.parse_args()
     if args.target not in ("inspect", "inspect-rest-joins", "inspect-rest-splits") and not args.sha256:
         parser.error("--sha256 is required for edits and previews")
     try:
         source = sys.stdin.buffer.read(LIMIT + 1)
+        if args.target in ("split-note", "join-note"):
+            if len(args.ids) != 1 or args.event_id or args.at_tick is None:
+                raise StaffEditError("INVALID_SELECTION")
+            candidate, report = _edit_tie(source, args.sha256, args.ids[0], args.at_tick, args.target)
+            if args.preview:
+                print(json.dumps(report))
+            else:
+                sys.stdout.buffer.write(candidate)
+            return 0
         if args.target in ("split-rest", "join-rests"):
             if args.ids:
                 raise StaffEditError("INVALID_SELECTION")

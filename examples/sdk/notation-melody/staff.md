@@ -641,3 +641,52 @@ for bar in inspect_beams(result)["measures"]:
     assert {m["noteId"]: m["staffId"] for m in chord["members"]} == {
         "held:a": "bass", "held:b": "staff", "held:c": "staff"}
 ~~~
+
+<a id="manual-ties"></a>
+
+### Split a chord with ties / 和音のタイ分割と解除 / Dividir un acorde con ligaduras / 用延音线拆分和弦
+
+EN · Select the playback `noteId` from a chord member. Add or remove its request at an absolute Source Tick. The chord shares a rhythm. Other requests and automatic notation can keep the tie visible. Reinspect after each edit because written event IDs can change.
+
+JA · 和音の構成音の演奏 ID（`noteId`）と絶対 Source Tick を指定します。分割位置は和音全体に反映されます。指定を解除しても、ほかの音の指定や自動記譜によってタイが残ることがあります。編集で記譜イベント ID が変わる場合があるため、毎回スコアを読み直します。
+
+ES · Elija el `noteId` de reproducción y un Source Tick absoluto. El acorde comparte el ritmo. Otras solicitudes o la notación automática pueden mantener la ligadura. Vuelva a consultar los ID de eventos tras cada edición.
+
+ZH · 选择和弦成员的演奏 `noteId` 和绝对 Source Tick。和弦共享节奏。撤销指定后，其他音的指定或自动记谱仍可能保留延音线。编辑后请重新读取记谱事件 ID。
+
+| Action / 操作 | noteId | Source Tick | manualSplits at 2400 / 指定した音 | tieAfter / タイ |
+|---|---|---:|---|---|
+| split-note | held:a | 2400 | held:a | true |
+| split-note | held:b | 2400 | held:a, held:b | true |
+| join-note | held:a | 2400 | held:b | true |
+| join-note | held:b | 2400 | — | false |
+
+~~~python
+from ostf_sdk.core import CoreNotePlacement, stage_piano_score
+from move_staff import inspect_beams, edit_tie, preview_tie
+
+notes = [CoreNotePlacement("held:a", 1440, 4320, 60), CoreNotePlacement("held:b", 1440, 4320, 64)]
+original = stage_piano_score(3, notes, [], ["held:a"]).copy_bytes()
+score = original
+for action, member, remains in [("split-note", "held:a", True), ("split-note", "held:b", True),
+                                ("join-note", "held:a", True), ("join-note", "held:b", False)]:
+    view = inspect_beams(score)
+    args = score, view["sourceSha256"], member, 2400, action
+    report = preview_tie(*args)
+    assert report["tieAfter"] == remains
+    score = edit_tie(*args)
+    assert inspect_beams(score)["sourceSha256"] == report["candidateSha256"]
+assert score == original
+~~~
+
+CLI · `move_staff.py split-note held:a --at-tick 2400 --sha256 HASH --preview` or `join-note`. Read score bytes from stdin. Omit `--preview` to receive candidate bytes on stdout. / 標準入力からスコアを読み、プレビューを外すと編集候補のバイト列を標準出力へ返します。
+
+`inspect` lists all manual requests as `manualSplits` (noteId, sourceTick). The SDK offset in this example is 2400 − 1440 = 960 ticks. / SDK 内部では音の開始位置からの差分 960 Tick に変換します。
+
+| Error / 診断 | Meaning / 意味 |
+|---|---|
+| INVALID_SELECTION, UNKNOWN_NOTE | Invalid arguments or unknown playback ID / 引数不正または演奏 ID 不明 |
+| OUTSIDE_NOTE, BARLINE | Outside the open note interval or new split on a barline / 音の両端・範囲外、または小節線上の新規指定 |
+| ALREADY_SPLIT, NO_MANUAL_SPLIT | Duplicate request or no request by that member / 指定済み、または選択音の指定なし |
+| UNSUPPORTED_TIE_EDIT | Unsupported grid or reconstruction / 対応外の位置または再構築不可 |
+| STALE_SOURCE | Review the latest score / 最新スコアを再確認 |

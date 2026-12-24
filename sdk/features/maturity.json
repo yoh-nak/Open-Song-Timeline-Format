@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Python example. 12 tied chord selections, simultaneous voices, 216 split positions, 16 joins, OSTFP. Fixed clefs and interval. DAW and rendering untested. Windows x64 · SDK 1.1.27 + develop"
+      "Python example. Chord tie edits, 8 rejections, 12 selections, 216 rest positions, OSTFP. Fixed clefs and interval. No DAW or rendering test. Windows x64 · SDK 1.1.27 + develop"
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "Python参照例。タイ付き和音の一音選択12件、同時に鳴る2声部の和音、休符の分割位置216件、結合範囲16件、OSTFP往復を確認。音部記号と移調量は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
+      "Python参照例。和音のタイ分割・個別解除、拒否8種、部分選択12件、休符の分割位置216件、OSTFP往復を確認。音部記号と移調量は固定。DAW・描画は未検証。 Windows x64 · SDK 1.1.27 + develop"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "Ejemplo Python. 12 selecciones en acordes ligados, dos voces, 216 cortes, 16 uniones, OSTFP. Claves e intervalo fijos. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
+      "Ejemplo Python. Ligaduras por nota, 8 rechazos, 12 selecciones, 216 posiciones de silencio, OSTFP. Claves e intervalo fijos. Sin DAW ni renderizado. Windows x64 · SDK 1.1.27 + develop"
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "Python 示例。已验证 12 例带延音线的和弦单音选择、双声部同时和弦、216 个休止符拆分位置、16 个合并范围及 OSTFP 往返。谱号和移调量固定。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
+      "Python 示例。已验证和弦延音线拆分和逐音撤销、8 种拒绝情况、12 例单音选择、216 个休止符拆分位置及 OSTFP 往返。谱号和移调量固定。未测试 DAW 或渲染。 Windows x64 · SDK 1.1.27 + develop"
     ]
   },
   "meter": {

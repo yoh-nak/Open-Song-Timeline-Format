@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const [npm, python, site] = process.argv.slice(2);
-const {stagePianoScore, stageNotationTransposition, stageNotationSpelling, stageNotationBeams, stageNotationRests, packageScore, openProject} =
+const {stagePianoScore, stageNotationSplits, stageNotationTransposition, stageNotationSpelling, stageNotationBeams, stageNotationRests, packageScore, openProject} =
   await import(pathToFileURL(resolve(npm,"dist/core-entry.js")).href);
 const script = fileURLToPath(new URL("../examples/sdk/notation-melody/move_staff.py",import.meta.url));
 const hash = data => createHash("sha256").update(data).digest("hex");
@@ -220,3 +220,20 @@ const spreadJoin = JSON.parse(run(spreadCut,scan(spreadChoice.added[0].id)));
 assert.deepEqual(spreadJoin.measure.chordGroups,[group]);
 assert.equal(spreadJoin.candidates[0].candidateSha256,hash(spread));
 console.log("PASS mixed-staff chord, single tied member selection, stale edit and rest round-trip");
+
+const tieEditArgs = (score,action,id) => [action,id,"--at-tick","2400","--sha256",hash(score)];
+const firstArgs = tieEditArgs(spread,"split-note","held:a");
+const firstCut = run(spread,firstArgs);
+assert.deepEqual(firstCut,Buffer.from(stageNotationSplits(spread,[["held:a",960]]).copyBytes()));
+run(firstCut,firstArgs,"STALE_SOURCE");
+run(firstCut,tieEditArgs(firstCut,"join-note","held:b"),"NO_MANUAL_SPLIT");
+const sharedCut = run(firstCut,tieEditArgs(firstCut,"split-note","held:b"));
+assert.deepEqual(inspect(sharedCut).manualSplits,["held:a","held:b"].map(noteId=>({noteId,sourceTick:2400})));
+const releaseArgs = tieEditArgs(sharedCut,"join-note","held:a");
+const releasePreview = JSON.parse(run(sharedCut,[...releaseArgs,"--preview"]));
+assert.equal(releasePreview.tieAfter,true);
+const remainingCut = run(sharedCut,releaseArgs);
+assert.equal(hash(remainingCut),releasePreview.candidateSha256);
+assert.deepEqual(remainingCut,Buffer.from(stageNotationSplits(spread,[["held:b",960]]).copyBytes()));
+assert.deepEqual(run(remainingCut,tieEditArgs(remainingCut,"join-note","held:b")),spread);
+console.log("PASS shared manual chord split, individual release, preview and exact restoration");

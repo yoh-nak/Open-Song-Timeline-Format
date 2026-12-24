@@ -28846,7 +28846,8 @@
     "restTransposition": "examples/sdk/notation-melody/move_staff.py returns written and sounding keys plus one fixed interval shared by both staves. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified four intervals in both voices, split before or after transposition, unchanged tracks and timeline, exact restoration and absent keys. Reference example only. DAW and rendering untested.",
     "restLinkedNotes": "examples/sdk/notation-melody/move_staff.py reports tied and cross-staff principal notes by measure. Windows x64 SDK 1.1.27 and develop, check_rest_split.py checked both directions under fixed transposition, ties across three bars, unchanged tracks and timeline, return to home staff and exact rejoin. tools/check_rest_split.mjs matched TypeScript cuts and rejoin hashes. Reference example only, no DAW or rendering.",
     "chordSelection": "examples/sdk/notation-melody/move_staff.py reports chord members by voice and segment, including display staff and playback IDs. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified 12 individual selections across three tied bars, both staff directions, simultaneous voices and rest round-trip. Python reference example only, no DAW or rendering.",
-    "next": "Check chord selection at manual tie splits within a bar and after regrouping."
+    "manualTieEdits": "examples/sdk/notation-melody/move_staff.py split-note and join-note preserve other manual requests and preview tie visibility. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified shared requests, staff selection, other voice, dotted and plain modes, exact restoration and 8 rejections. Reference example only, no DAW or rendering.",
+    "next": "Inspect available manual tie positions and automatic boundaries before editing a selected note."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",
