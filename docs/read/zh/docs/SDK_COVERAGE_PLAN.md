@@ -71,6 +71,8 @@
 
 [separation-host/28](../../../../examples/sdk/separation-host/README.md#modes) · Windows x64 rc.4, Python 3.12.14. 合成 HPSS 联动与独立处理对比。错开打击时左右电平差误差为+1.83和+0.42 dB。未试听。
 
+[separation-host/29](../../../../examples/sdk/separation-host/README.md#prepare-modes) · Windows x64 rc.4, Python 3.12.14. 单个立体声 WAV 生成联动和独立 HPSS 结果。每轮70,037帧，已验证取消、重试和移动后重新打开。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。
