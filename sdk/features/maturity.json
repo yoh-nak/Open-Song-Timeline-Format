@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "104 octave conflicts. A 21-window vote lost five high matches. Exploratory comparison only. [Harmonic bands](../../examples/sdk/audio-analysis/octave-bands.md)"
+      "135 octave conflicts on separate passages. No switches or recoverable matches. Offline only. [Fixed vote](../../examples/sdk/audio-analysis/band-validation.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "104件のオクターブ違いで倍音帯域を追跡。21窓の多数決で高音の一致5件を失った。自動編集なし。 [倍音帯域](../../examples/sdk/audio-analysis/octave-bands.md)"
+      "別区間のオクターブ違い135件。切り替え0件、回復可能な一致0件。オフラインのみ。 [固定判定](../../examples/sdk/audio-analysis/band-validation.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "104 conflictos de octava. La votación de 21 ventanas perdió cinco aciertos agudos. Sin edición. [Bandas armónicas](../../examples/sdk/audio-analysis/octave-bands.md)"
+      "135 conflictos en otros pasajes. Sin cambios ni aciertos recuperables. Solo sin conexión. [Voto fijo](../../examples/sdk/audio-analysis/band-validation.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "跟踪104例八度冲突的谐波频带。21窗多数表决丢失5个高音命中。无自动编辑。 [谐波频带](../../examples/sdk/audio-analysis/octave-bands.md)"
+      "其他片段135例八度冲突。未切换，无可恢复命中。仅离线。 [固定判定](../../examples/sdk/audio-analysis/band-validation.md)"
     ]
   },
   "noise-reduction": {
