@@ -26,6 +26,8 @@
 
 [Octave checks / 高音域の照合 / Revisión de octavas / 高音核对](ceiling-context.md)
 
+[Harmonic bands / 倍音帯域 / Bandas armónicas / 谐波频带](octave-bands.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
