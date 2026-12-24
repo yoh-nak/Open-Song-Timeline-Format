@@ -796,3 +796,39 @@ ZH · 开发版的两个 SDK 均按声部、小节和小节内位置保留主符
 | develop | 120 | 360 |
 
 Run `node tools/check_rest_split.mjs NPM_ROOT PYTHON PYTHON_SITE` from the repository root. Append `--expect-legacy-beams` only when comparing the published 1.1.27 pair. / 公開版 1.1.27 同士を比較する場合だけ末尾に `--expect-legacy-beams` を付けます。
+
+<a id="partial-chord-beams"></a>
+
+## Beams after a partial tie / 部分タイと連桁 / Barras tras una ligadura parcial / 部分延音线与符杠
+
+[32 cases · TypeScript + Python](../../../tools/check_partial_chord_beams.mjs) · [Partial chord example](voices.md#partial-chord)
+
+| Source Tick · 480 PPQ | 1440–1920 | 1920–2160 | 2160–2400 |
+|---|---|---|---|
+| Before / 編集前 | early + held | held | tail |
+| After / 編集後 | early + held | early + held | tail |
+| Primary beam / 主連桁 | — | start | end |
+
+JA · 低い音 `early` を小節線の先まで伸ばすと、次の小節の和音の先頭が変わります。開発版は残った音 `held` から連桁を引き継ぎます。2160 Tickで手動で切ってあれば、そのまま切れた状態を保ちます。音符IDを変えずに編集してください。元の連桁を一つに特定できない場合は接続しません。
+
+EN · Extend the lower pitch `early` across the barline. The first head changes, but `held` retains the beam to `tail` unless a break was set at tick 2160. Keep note IDs stable. Develop inherits only a single unambiguous primary group.
+
+ES · Al prolongar la nota grave `early` cambia la primera cabeza. La nota `held` conserva la barra hasta `tail`, salvo si se separó en el tick 2160. Mantenga los identificadores. Develop solo hereda un grupo primario inequívoco.
+
+ZH · 将低音 `early` 延长到下一小节后，和弦的首个符头改变。`held` 保留与 `tail` 的符杠连接。若在第 2160 Tick 手动断开，则保持断开。请保留音符 ID。开发版仅继承能唯一确定的主符杠组。
+
+~~~sh
+node tools/check_partial_chord_beams.mjs sdk/typescript python sdk/python/src
+~~~
+
+Windows x64 · Node 24.19.0 · CPython 3.12.14 · 2 × 2 × 2 × 2 × 2 = 32
+
+| Axis / 条件 | A | B |
+|---|---|---|
+| Staff / 五線 | single | piano |
+| Voice / 声部 | 1 | 2 |
+| First bar / 先頭小節 | 1920 | 480 (pickup) |
+| Early release / 先に終了する音 | lower | higher |
+| Beam / 連桁 | joined | broken |
+
+SDK 1.1.27 requires equal chord releases. / SDK 1.1.27 では和音の各音を同時に終了させる必要があります。 / El SDK 1.1.27 exige finales iguales. / SDK 1.1.27 要求和弦各音同时结束。

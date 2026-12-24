@@ -284,6 +284,13 @@ function addBeams(events: BeamEvent[], spans: object[], plan: BeamPlan, bars: Me
   const cuts = new Set("breaks" in plan ? plan.breaks : []);
   // Segment IDs can be reassigned when a manual tie is inserted or removed.
   const remaining = "positions" in plan ? new Set(plan.positions) : undefined;
+  // A newly sustained pitch may replace the first head after a barline.
+  // Inherit only an unambiguous group from the surviving members.
+  function savedGroup(chord: BeamEvent[], groups: Map<string, string>) {
+    const found = new Set(chord.map(e => groups.get(e.id)));
+    found.delete(undefined);
+    return found.size === 1 ? found.values().next().value : undefined;
+  }
   let run: BeamEvent[][] = [];
   function emit(group: BeamEvent[][], level: number, hook?: string) {
     const eventIds = group.flat().map(e => e.id);
@@ -316,8 +323,8 @@ function addBeams(events: BeamEvent[], spans: object[], plan: BeamPlan, bars: Me
     lastBeat = beat;
     if (run.length) {
       if ("groups" in plan) {
-        const id = plan.groups.get(e.id);
-        if (!id || id !== plan.groups.get(run.at(-1)![0]!.id)) {
+        const id = savedGroup(chord, plan.groups);
+        if (!id || id !== savedGroup(run.at(-1)!, plan.groups)) {
           plan.capture?.add(e.voiceId + "/" + e.measureId + "/" + q.numerator * 480 / q.denominator);
           flush();
         }

@@ -205,7 +205,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [楽譜レイアウト](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
 | [単旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。 |
 | [和音・複声部などの記譜](../../examples/sdk/notation-melody/voices.md#voices.ja)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | Windows x64のTS・Pythonで2声部、各和音8音まで。1.1.27は同時終了のみ（72例）。開発版は小節線で一部の音だけ終了可能（117例）。変拍子の連符は往復118例、拒否76例。DAW未検証。 |
-| [ピアノ譜の譜表移動・連桁・休符編集](../../examples/sdk/notation-melody/staff.md#staff.ja)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | 開発版で連桁・装飾音の保持、通常小節の八分音符2個分の連符118通りの往復と76通りの拒否を確認。1.1.27は新配置非対応。Windows x64、TypeScript・Python。DAW・描画未検証。 |
+| [ピアノ譜の譜表移動・連桁・休符編集](../../examples/sdk/notation-melody/staff.md#staff.ja)<a id="scope-piano-staff"></a> | **E** | E | ? | — | ? | 開発版TS・Python、Windows x64。連桁・装飾音の保持、部分タイの編集32例。変拍子の連符は往復118例、拒否76例。1.1.27は部分タイ非対応。DAW・描画未検証。 |
 | [拍のグループ化](../grouped-meter/FEATURES.tsv)<a id="scope-meter"></a> | **P** | A | ? | — | ? | Python・JavaScriptで拍のまとまりを計算します。Windowsのコマンドラインで検証しました。 |
 | [複小節休符](../multi-rests/FEATURES.tsv)<a id="scope-notation"></a> | **P** | A | ? | — | ? | 複小節休符の表示・編集。1パートの固定演奏順で再生位置から部分解除・分割が可能。 |
 | [複小節休符の候補表示](../typescript/FEATURES.tsv)<a id="scope-rest-hints"></a> | **P** | A | ? | — | ? | TypeScript・Pythonの任意指定で候補を読み取ります。スコアは変更しません。 |

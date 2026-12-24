@@ -29064,7 +29064,8 @@
     "mixedPickupXml": "Develop Python CLI sdk/python/src/ostf_sdk/_musicxml_import.py reports addedPickupRests. Windows x64 CPython 3.12.14, 35 MusicXML tests, 92 two-part pickups with XSD 4.0 and Verovio 5.6.0, XML/MXL chord replay. No DAW or audio. examples/sdk/musicxml-playback/roundtrip.md#mixed-pickup",
     "tiedPickupXml": "Develop Python CLI sdk/python/src/ostf_sdk/_musicxml_import.py reports addedStemCount for two voices on one staff. Windows x64 CPython 3.12.14, 38 MusicXML tests, 92 tied pickups with XSD 4.0 and Verovio 5.6.0, XML/MXL replay. No DAW or audio. examples/sdk/musicxml-playback/roundtrip.md#tied-pickup",
     "partialChordTies": "Develop sdk/typescript/src/notation-melody.ts and sdk/python/src/ostf_sdk/_notation_melody.py allow early chord releases at barlines only. Windows x64 Node 24.19.0 CPython 3.12.14 tools/check_notation_voices.mjs 117 develop and 72 SDK 1.1.27 cases. 118 grouped tuplet round trips and 76 rejections. 39 Python MusicXML tests including 28 partial unison cases with XSD 4.0 and Verovio 5.6.0. No DAW or audio. examples/sdk/notation-melody/voices.md#partial-chord",
-    "next": "Check editing, splitting and rejoining partial chords with manual tie and beam boundaries."
+    "partialChordBeams": "Develop sdk/typescript/src/notation-melody.ts and sdk/python/src/ostf_sdk/_notation_melody.py retain unambiguous beam membership when the first head changes. Windows x64 Node 24.19.0 CPython 3.12.14 tools/check_partial_chord_beams.mjs 32 cases, exact reversal, 117 notation cases. No DAW or audio. examples/sdk/notation-melody/staff.md#partial-chord-beams",
+    "next": "Check partial chord edits with cross-staff placement, courtesy accidentals and grace anchors."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",

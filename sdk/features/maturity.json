@@ -509,19 +509,19 @@
     "target": "../../examples/sdk/notation-melody/staff.md#staff{lang}",
     "en": [
       "Piano staff, beam and rest editing",
-      "Develop SDKs retain beam breaks and grace anchors. Grouped tuplets in full bars, 118 round-trips, 76 rejections. 1.1.27 lacks these placements. Windows x64, TS and Python. No DAW or rendering."
+      "Develop TS/Python, Windows x64. Beam and grace anchors, 32 partial chord edits. Grouped tuplets 118 round trips, 76 rejections. SDK 1.1.27 lacks partial ties. No DAW/render."
     ],
     "ja": [
       "ピアノ譜の譜表移動・連桁・休符編集",
-      "開発版で連桁・装飾音の保持、通常小節の八分音符2個分の連符118通りの往復と76通りの拒否を確認。1.1.27は新配置非対応。Windows x64、TypeScript・Python。DAW・描画未検証。"
+      "開発版TS・Python、Windows x64。連桁・装飾音の保持、部分タイの編集32例。変拍子の連符は往復118例、拒否76例。1.1.27は部分タイ非対応。DAW・描画未検証。"
     ],
     "es": [
       "Pentagramas, barras y silencios de piano",
-      "En develop se conservan barras y adornos. Grupos de dos corcheas, 118 pruebas de ida y vuelta y 76 rechazos. Fuera de 1.1.27. Windows x64, TS y Python. Sin DAW ni renderizado."
+      "TS/Python develop, Windows x64. Barras y adornos, 32 ediciones con ligaduras parciales. Grupos 118 idas y vueltas, 76 rechazos. 1.1.27 sin ligaduras parciales. Sin DAW ni dibujo."
     ],
     "zh": [
       "钢琴谱跨谱表移动、符杠和休止符编辑",
-      "开发版保留主符杠断点和装饰音。完整小节内两个八分音符拍组的连音，118 种往返和 76 种拒绝。1.1.27 不支持新位置。Windows x64，TypeScript 和 Python。未测试 DAW 或渲染。"
+      "开发版 TS/Python，Windows x64。保留符杠与装饰音锚点，32例部分延音线编辑。分组连音往返118例，拒绝76例。1.1.27 不支持部分延音线。未测试 DAW 或渲染。"
     ]
   },
   "meter": {
