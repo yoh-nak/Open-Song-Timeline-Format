@@ -78,13 +78,15 @@ static void pedal_events(Queue &q,unsigned n,unsigned packet,bool reference) {
 }
 
 #include "clap_tracks.hpp"
-enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail, restartLoop, retained };
+#include "clap_parallel.hpp"
+enum class Workload { standard, pedals, tracks, reroute, automated, recover, recoveryFail, restartLoop, retained, parallel };
 
 static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmcss,bool sustained,
                       bool periodic,bool sliced,Workload workload,unsigned requested,
                       const clap_plugin_factory_t *factory,const clap_host_t *host,const char *id) {
     const bool pedals=workload==Workload::pedals;
-    const bool retained=workload==Workload::retained;
+    const bool parallel=workload==Workload::parallel;
+    const bool retained=parallel || workload==Workload::retained;
     const bool loop=retained || workload==Workload::restartLoop;
     const auto requestedFault=workload==Workload::recover ? RouteFault::partial :
         workload==Workload::recoveryFail ? RouteFault::rollback : RouteFault::none;
@@ -163,6 +165,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     struct Route {
         unsigned shift=0;
         bool recovered=false;
+        unsigned peerCycles[2]{};
         double stopReset=0,detach=0,prepare=0,start=0,revert=0,pluginStop=0;
     };
     std::vector<Route> routes(passes);
@@ -187,6 +190,13 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (automated) {
         route_params(changes[0],automation_targets(1),0);
         route_params(changes[1],automation_targets(2),0);
+    }
+    std::vector<ParallelPeer> peers(parallel ? 2 : 0);
+    if (parallel) {
+        CHECK(peers[0].prepare(factory,host,id,"setup.bin"));
+        CHECK(peers[1].prepare(factory,host,id,"rotated.bin"));
+        CHECK(peers[0].initial.bytes!=peers[1].initial.bytes && peers[0].reference!=peers[1].reference);
+        for (auto &peer:peers) peer.start();
     }
     // Registration belongs to this host thread only. Undo it even on probe errors.
     struct Registration {
@@ -234,6 +244,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             CHECK(registration.task);
         }
         if (loop && pass) CHECK(QueryPerformanceCounter(&starting));
+        unsigned beforeCycles[2]{};
+        if (parallel) for (unsigned k=0;k<2;++k) beforeCycles[k]=peers[k].cycles.load();
         DEVICE_OK(stream->Start());
         if (automated && pass) CHECK(QueryPerformanceCounter(&restarted));
         ULONG64 cpu_begin=0,cpu_end=0;
@@ -305,6 +317,10 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
                 route.prepare=(starting.QuadPart-transfer_end.QuadPart)*1e6/hz.QuadPart;
                 route.start=(restarted.QuadPart-starting.QuadPart)*1e6/hz.QuadPart;
             }
+            if (parallel) for (unsigned k=0;k<2;++k) {
+                routes[pass].peerCycles[k]=peers[k].cycles.load()-beforeCycles[k];
+                CHECK(routes[pass].peerCycles[k]>0);
+            }
             if (pass+1<passes) CHECK(QueryPerformanceCounter(&stopped));
         }
         DEVICE_OK(stream->Stop());
@@ -316,6 +332,11 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             registration.task=nullptr;
             if (loop) CHECK(QueryPerformanceCounter(&revertEnd));
         }
+    }
+    for (auto &peer:peers) peer.stop();
+    for (auto &peer:peers) {
+        CHECK(peer.verify());
+        std::cout<<peer.cycles.load()<<" parallel cycles matched serial PCM, state unchanged\n";
     }
     if (loop) {
         std::ofstream out("transitions.bin",std::ios::binary);
@@ -370,7 +391,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
         std::cout<<read/2<<" stereo frames matched offline replay\n";
     }
     const bool recoveryTrace=loop || routes.back().recovered;
-    const std::string path=retained ? "wasapi-restart-retained.csv" : loop ? "wasapi-restart-loop.csv"
+    const std::string path=parallel ? "wasapi-parallel.csv" : retained ? "wasapi-restart-retained.csv" : loop ? "wasapi-restart-loop.csv"
                                     : recoveryTrace ? "wasapi-recovered.csv"
                                     : automated ? "wasapi-automation-restart.csv"
                                     : reroute ? "wasapi-reroute.csv"
@@ -389,6 +410,7 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
     if (automated) out<<",param_events,wait_us,pass_cpu_us,restart_us,transfer_us";
     if (recoveryTrace) out<<",recovered";
     if (loop) out<<",restart_loop,stop_reset_us,detach_us,prepare_us,start_us,retained,revert_us,plugin_stop_us";
+    if (parallel) out<<",peer_a_cycles,peer_b_cycles";
     out<<"\n"<<std::setprecision(17);
     unsigned empty=0,late=0,slow=0;
     for (unsigned i=0;i<rows.size();++i) {
@@ -408,6 +430,8 @@ static int device_run(const clap_plugin_t *p,clap_process_t &b,Queue &q,bool mmc
             out<<",1,"<<route.stopReset<<','<<route.detach<<','<<route.prepare<<','<<route.start
                <<','<<retained<<','<<route.revert<<','<<route.pluginStop;
         }
+        if (parallel) for (auto cycles:routes[i/count].peerCycles)
+            out<<','<<(i%count==count-1 ? cycles : 0);
         out<<'\n';
         empty+=x.padding==0;
         late+=x.process>x.frames*1e6/48000.;

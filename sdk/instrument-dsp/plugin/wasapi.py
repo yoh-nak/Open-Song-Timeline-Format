@@ -28,6 +28,10 @@ def analyze(rows):
     timing = ("wait_us", "pass_cpu_us", "restart_us", "transfer_us")
     phases = ("stop_reset_us", "detach_us", "transfer_us", "prepare_us", "start_us")
     details = ("retained", "revert_us", "plugin_stop_us")
+    peers = ("peer_a_cycles", "peer_b_cycles")
+    parallel = any(k in rows[0] for k in peers)
+    if parallel and (not loop or rows[0].get("retained") != "1"):
+        raise ValueError("parallel probe requires retained MMCSS")
     split = any(k in rows[0] for k in details)
     if split and (not loop or rows[0].get("retained") not in ("0", "1")):
         raise ValueError("invalid MMCSS timing mode")
@@ -66,6 +70,13 @@ def analyze(rows):
     for i, row in enumerate(rows):
         stage, block = divmod(i, count)
         boundary = stage > 0 and block == 0
+        if parallel:
+            for peer in peers:
+                cycles_text = row.get(peer) or ""
+                if (not cycles_text.isascii() or not cycles_text.isdecimal()
+                        or int(cycles_text) >= 2**32
+                        or (int(cycles_text) > 0) != (block == count-1)):
+                    raise ValueError(f"invalid {peer} in block {i}")
         if loop and row.get("restart_loop") != "1":
             raise ValueError("missing loop marker")
         if timed:
@@ -135,6 +146,10 @@ def analyze(rows):
         elif extra.intersection(row):
             raise ValueError("mixed CSV versions")
         groups[frames].append(row)
+    if parallel:
+        for peer in peers:
+            completed = [int(row[peer]) for row in rows[count-1::count]]
+            print(peer, "passes", len(completed), "min", min(completed), "total", sum(completed))
     if loop:
         if split:
             transitions = rows[count::count]
