@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "135 octave conflicts on separate passages. No switches or recoverable matches. Offline only. [Fixed vote](../../examples/sdk/audio-analysis/band-validation.md)"
+      "596 matching estimates across ceilings. Doubling the period with harmonic support gained one match and lost four. Offline. [Double period](../../examples/sdk/audio-analysis/double-period.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "別区間のオクターブ違い135件。切り替え0件、回復可能な一致0件。オフラインのみ。 [固定判定](../../examples/sdk/audio-analysis/band-validation.md)"
+      "探索上限を変えても同じ推定596件。倍音条件付きの2倍周期で一致1件を回復、4件を失った。オフラインのみ。 [2倍周期](../../examples/sdk/audio-analysis/double-period.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "135 conflictos en otros pasajes. Sin cambios ni aciertos recuperables. Solo sin conexión. [Voto fijo](../../examples/sdk/audio-analysis/band-validation.md)"
+      "596 estimaciones iguales. El periodo doble con apoyo armónico recuperó un acierto y perdió cuatro. Sin conexión. [Periodo doble](../../examples/sdk/audio-analysis/double-period.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "其他片段135例八度冲突。未切换，无可恢复命中。仅离线。 [固定判定](../../examples/sdk/audio-analysis/band-validation.md)"
+      "两个上限下596例估计一致。带谐波条件的双倍周期恢复1个命中，丢失4个。仅离线。 [双倍周期](../../examples/sdk/audio-analysis/double-period.md)"
     ]
   },
   "noise-reduction": {
