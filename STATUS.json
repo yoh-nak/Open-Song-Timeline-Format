@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterPairs": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "9ad910ca7b29b6c11d53cc477ed7ba553b1eaa23",
+    "source": "examples/sdk/effects-host/peak_insert.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#pairs",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. CTest 4+4 including independent gains at 44.1/48 kHz, direct-call audit 85 definitions and 3 negative controls, catalog 12 passed. Muted WASAPI 48 kHz 30 s, 175 replays, 1440000 exact frames. 24000 calls of 32/64 frames, max 221.8 us. 3000 packets, max DSP 265.7 us. No overruns.",
+    "limits": "Host supplies absolute per-frame gains and history outside PKL1. Minimum endpoint period 480 frames. No native 64-frame device test, DAW test or publication.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-release-64-min examples/sdk/effects-host/peak-pairs.csv"
+  },
   "onsetSharedDrift": {
     "branch": "develop",
     "verifiedSource": "42407d4fb3a44e5913d6d323c800f758760aa62d",
