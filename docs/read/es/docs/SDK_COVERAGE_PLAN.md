@@ -1137,6 +1137,8 @@ El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres di
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
 
+El ejemplo sin conexión onset-period-context/1 cotejó ambos lados en 476 ausencias de 786 ventanas de cuerdas. Al comprobar también el pico quedaron 12 casos, nueve a ±25 cents y tres con diferencias superiores a 100 cents.
+
 El ejemplo sin conexión onset-period-limits/1 compara umbrales en 786 ventanas originales de violín y violonchelo. Reintentar con 0,3 recuperó 133 aciertos y añadió 15 errores de octava. Se mantiene el valor inicial.
 
 El ejemplo sin conexión onset-search-transfer/1 compara límites de búsqueda en 458 notas aisladas de seis grabaciones de flauta, violín y violonchelo. Ninguna toma de piano cumplió el criterio. Las alturas son nominales.

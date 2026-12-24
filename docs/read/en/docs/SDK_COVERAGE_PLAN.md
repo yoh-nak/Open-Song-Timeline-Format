@@ -1137,6 +1137,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+The offline onset-period-context/1 example tests two-sided agreement on 476 missing estimates among 786 string centers. Adding a peak check retained 12 retries. Nine matched nominal labels within 25 cents and three missed by over 100 cents.
+
 The offline onset-period-limits/1 example compares period thresholds on 786 raw violin and cello centers. A 0.3 retry recovered 133 label matches but added 15 octave errors. Defaults unchanged.
 
 The offline onset-search-transfer/1 example compares peak search limits against 458 isolated annotations from six flute, violin and cello takes. Neither piano take qualified. Labels are nominal pitches.

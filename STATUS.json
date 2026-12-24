@@ -1,4 +1,13 @@
 {
+  "onsetPeriodContext": {
+    "branch": "develop",
+    "verifiedSource": "8ec8e8cfbe4e802de5ef39f3a6c085e3538edecf",
+    "scope": "examples/sdk/audio-analysis/onset_period_context.py, test_onset_period_context.py, period-context.md. Offline onset-period-context/1.",
+    "verified": "Windows x64 Python 3.12.14, mono 44100 Hz. 64 analysis tests and 12 catalog tests. All 786 default, retry and peak decisions matched prior observations. Temporal 12 of 32 within 25 cents, combined 9 of 12. Three combined misses exceeded 100 cents.",
+    "limits": "Nominal labels, four takes shared across two disjoint ranges, no DAW, SDK export or default change.",
+    "next": "Inspect the three large residuals after both checks against adjacent annotations and measured harmonics.",
+    "command": "cd examples/sdk/audio-analysis && python onset_period_context.py MUSICNET_DIR fresh-context.json"
+  },
   "embeddedLimiterDisplay": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "240a190b209488c841b115bb1e5933f64c84001c",
