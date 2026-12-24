@@ -32,6 +32,11 @@ def synthesize(hz, cents, levels):
 
 def period(samples):
     """First well-supported local minimum of normalized lag difference."""
+    return next((p for p in period_minima(samples) if p["difference"] < 0.1), None)
+
+
+def period_minima(samples):
+    """Yield interpolated local minima in increasing lag order."""
     if len(samples) != LONG or not all(map(math.isfinite,samples)):
         raise ValueError("Expected one finite 2048-frame window")
     if max(samples)-min(samples) < 1e-8:
@@ -49,11 +54,11 @@ def period(samples):
         if len(values) < 3:
             continue
         left,mid,right = values[-3:]
-        if mid < 0.1 and left > mid <= right:
+        if left > mid <= right:
             delay = lag-1+0.5*(left-right)/(left+right-2*mid)
             hz = RATE/delay
             if MIN_HZ <= hz <= MAX_HZ:
-                return dict(hz=hz,lagFrames=delay,difference=mid)
+                yield dict(hz=hz,lagFrames=delay,difference=mid)
     return None
 
 

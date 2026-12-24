@@ -55,6 +55,8 @@
 
 [separation-host/20](../../../../examples/sdk/separation-host/README.md#collect) · Windows x64 rc.4, Python 3.12.14. Consulta sin publicar. Descartar conservó el archivo externo. El WAV elegido coincidió en los 70 037 fotogramas.
 
+[separation-host/21](../../../../examples/sdk/separation-host/README.md#preview) · Windows x64 rc.4, Python 3.12.14. Dos lecturas estéreo coincidieron con 70 140 fotogramas. Descarte y rechazo por cambio de tamaño. Sin reproducción física.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
@@ -1134,6 +1136,8 @@ El ejemplo audio-analysis compara cuatro métodos de selección de picos débile
 El ejemplo audio-analysis compara cantidades iguales de picos débiles a tres distancias mínimas de los ataques de cuerda conservados.
 
 El ejemplo audio-analysis compara el filtrado de picos débiles con cero o cinco adiciones fijas en otros fragmentos de cuerda.
+
+El ejemplo sin conexión onset-period-limits/1 compara umbrales en 786 ventanas originales de violín y violonchelo. Reintentar con 0,3 recuperó 133 aciertos y añadió 15 errores de octava. Se mantiene el valor inicial.
 
 El ejemplo sin conexión onset-search-transfer/1 compara límites de búsqueda en 458 notas aisladas de seis grabaciones de flauta, violín y violonchelo. Ninguna toma de piano cumplió el criterio. Las alturas son nominales.
 

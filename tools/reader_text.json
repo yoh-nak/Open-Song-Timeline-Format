@@ -1,4 +1,16 @@
 {
+  "弦楽器の周期を再推定する際に前後の窓との一致を調べ、オクターブ以外の誤判定も集計する。": {
+    "en": "Test temporal agreement on string period retries and count false estimates as well as octave errors.",
+    "ja": "弦楽器の周期を再推定する際に前後の窓との一致を調べ、オクターブ以外の誤判定も集計する。",
+    "es": "Comprobar la concordancia temporal al reintentar el período en cuerdas y contar también errores distintos de la octava.",
+    "zh": "弦乐周期重试时检查相邻窗口是否一致，并统计八度以外的误判。"
+  },
+  "The offline onset-period-limits/1 example compares period thresholds on 786 raw violin and cello centers. A 0.3 retry recovered 133 label matches but added 15 octave errors. Defaults unchanged.": {
+    "en": "The offline onset-period-limits/1 example compares period thresholds on 786 raw violin and cello centers. A 0.3 retry recovered 133 label matches but added 15 octave errors. Defaults unchanged.",
+    "ja": "オフライン例 onset-period-limits/1 はバイオリンとチェロの原音786区間で周期検出条件を比較した。推定なしの場合に0.3で再試行すると注釈との一致が133件増え、オクターブ誤りが15件増えた。既定値は維持。",
+    "es": "El ejemplo sin conexión onset-period-limits/1 compara umbrales en 786 ventanas originales de violín y violonchelo. Reintentar con 0,3 recuperó 133 aciertos y añadió 15 errores de octava. Se mantiene el valor inicial.",
+    "zh": "离线示例 onset-period-limits/1 在小提琴及大提琴原音786个窗口上比较周期阈值。以0.3重试后新增133个命中和15个八度错误。默认值不变。"
+  },
   "弦楽器の実録音で周期検出のしきい値を比較し、新たなオクターブ誤判定も測定する。": {
     "en": "Compare period detection thresholds on string recordings and measure new octave errors.",
     "ja": "弦楽器の実録音で周期検出のしきい値を比較し、新たなオクターブ誤判定も測定する。",

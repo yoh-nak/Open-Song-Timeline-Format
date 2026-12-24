@@ -55,6 +55,8 @@
 
 [separation-host/20](../../../../examples/sdk/separation-host/README.md#collect) · Windows x64 rc.4, Python 3.12.14. 查询结束任务不发布文件，丢弃时保留其他程序写入的文件。选定的 WAV 全部70,037帧一致。
 
+[separation-host/21](../../../../examples/sdk/separation-host/README.md#preview) · Windows x64 rc.4, Python 3.12.14. 两次立体声预览读取与保存的70,140帧一致。验证丢弃和文件大小变化时拒绝发布。未测试设备播放。
+
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [按音高引导提取](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。
@@ -1134,6 +1136,8 @@ audio-analysis 示例以相同的每段新增数量比较四种弦乐弱峰筛�
 audio-analysis 示例以三种与已有弦乐起音的最小间隔比较相同数量的弱峰。
 
 audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和固定添加五个候选。
+
+离线示例 onset-period-limits/1 在小提琴及大提琴原音786个窗口上比较周期阈值。以0.3重试后新增133个命中和15个八度错误。默认值不变。
 
 离线示例 onset-search-transfer/1 在长笛、小提琴和大提琴6段录音的458个单音标注上对比峰值搜索范围。两段钢琴录音均无合格样本。标注为名义音高。
 

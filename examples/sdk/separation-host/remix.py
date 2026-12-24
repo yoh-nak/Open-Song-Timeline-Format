@@ -19,6 +19,26 @@ def fits_riff(rate, frames):
     return 50 + frames * 8 < 2**32 and rate * 8 < 2**32
 
 
+def mix_header(rate, frames):
+    return struct.pack("<4sI4s4sIHHIIHHH4sII4sI", b"RIFF", 50 + frames*8,
+                       b"WAVE", b"fmt ", 18, 3, 2, rate, rate*8,
+                       8, 32, 0, b"fact", 4, frames, b"data", frames*8)
+
+
+def read_mix_window(path, rate, total, offset, frames):
+    """Read only our own staged stereo float32 format, on a non-audio thread."""
+    header = mix_header(rate, total)
+    with path.open("rb") as source:
+        require(os.fstat(source.fileno()).st_size == len(header) + total*8
+                and source.read(len(header)) == header, "Invalid staged mix")
+        source.seek(len(header) + offset*8)
+        data = source.read(frames*8)
+    require(len(data) == frames*8, "Incomplete staged mix")
+    pcm = struct.unpack(f"<{frames*2}f", data)
+    require(all(map(math.isfinite, pcm)), "Nonfinite staged mix")
+    return pcm
+
+
 def render(timeline, destination, start, frames, gains=(), *, block=4093, progress=None):
     """Return the peak. A truthy progress(staged_frames, frames) cancels before publication."""
     check_range(start, frames)
@@ -46,9 +66,7 @@ def render(timeline, destination, start, frames, gains=(), *, block=4093, progre
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".remix-") as folder:
         stage = Path(folder) / "mix.wav"
         with stage.open("xb") as out:
-            out.write(struct.pack("<4sI4s4sIHHIIHHH4sII4sI", b"RIFF", 50 + frames*8,
-                                  b"WAVE", b"fmt ", 18, 3, 2, timeline.rate, timeline.rate*8,
-                                  8, 32, 0, b"fact", 4, frames, b"data", frames*8))
+            out.write(mix_header(timeline.rate, frames))
             for pos in range(0, frames, block):
                 count = min(block, frames-pos)
                 mixed = [0.0] * (2*count)

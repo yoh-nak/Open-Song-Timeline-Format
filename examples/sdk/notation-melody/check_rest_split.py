@@ -5,7 +5,7 @@ import json
 from ostf_sdk.core import (CoreNotePlacement, stage_notation_beams, stage_notation_ending,
                            stage_notation_rests, stage_notation_spelling,
                            stage_notation_transposition, stage_piano_score)
-from move_staff import (StaffEditError, inspect_beams, inspect_rest_joins, inspect_rest_splits,
+from move_staff import (StaffEditError, edit_tie, preview_tie, inspect_beams, inspect_rest_joins, inspect_rest_splits,
                         join_rests, move_staff, preview_rest_join, preview_rest_split, split_rest)
 
 
@@ -402,6 +402,54 @@ def check_chord_selection():
     print("PASS 12 single-member tie selections, both staff directions and simultaneous chords")
 
 
+def check_manual_ties():
+    def apply(source, action, note, tick, before, after):
+        args = source, digest(source), note, tick, action
+        preview = preview_tie(*args)
+        assert (preview["tieBefore"], preview["tieAfter"]) == (before, after)
+        candidate = edit_tie(*args)
+        assert digest(candidate) == preview["candidateSha256"]
+        return candidate
+
+    def blocked(code, source, note, tick, action, revision=None):
+        for operation in (edit_tie, preview_tie):
+            try:
+                operation(source, revision or digest(source), note, tick, action)
+            except StaffEditError as error:
+                assert str(error) == code, (code, error)
+            else:
+                raise AssertionError(code)
+
+    for dotted in (True, False):
+        chord = [CoreNotePlacement("held:a", 1440, 4320, 60), CoreNotePlacement("held:b", 1440, 4320, 64)]
+        lower = [CoreNotePlacement("low", 1920, 3840, 48)]
+        raw = stage_piano_score(3, chord, lower, ["held:a"], dotted=dotted).copy_bytes()
+        source = stage_notation_transposition(raw, -1, -2).copy_bytes()
+        kept = apply(source, "split-note", "low", 2880, False, True)
+        first = apply(kept, "split-note", "held:a", 2400, False, True)
+        shared = apply(first, "split-note", "held:b", 2400, True, True)
+        remaining = apply(shared, "join-note", "held:a", 2400, True, True)
+        view = inspect_beams(remaining)
+        assert view["manualSplits"] == [{"noteId": "held:b", "sourceTick": 2400},
+                                        {"noteId": "low", "sourceTick": 2880}]
+        group = next(g for g in view["measures"][1]["chordGroups"] if g["sourceTick"] == 2400)
+        assert group["mixedStaves"]
+        member = next(m for m in group["members"] if m["noteId"] == "held:a")
+        moved = move_staff(remaining, digest(remaining), [], "home", event_ids=[member["eventId"]])
+        assert inspect_beams(moved)["manualSplits"] == view["manualSplits"]
+        assert apply(remaining, "join-note", "held:b", 2400, True, False) == kept
+        assert apply(kept, "join-note", "low", 2880, True, False) == source
+        blocked("NO_MANUAL_SPLIT", first, "held:b", 2400, "join-note")
+        blocked("ALREADY_SPLIT", first, "held:a", 2400, "split-note")
+        blocked("BARLINE", source, "held:a", 1920, "split-note")
+        blocked("OUTSIDE_NOTE", source, "held:a", 1440, "split-note")
+        blocked("UNSUPPORTED_TIE_EDIT", source, "held:a", 2401, "split-note")
+        blocked("STALE_SOURCE", first, "held:a", 2400, "join-note", digest(source))
+        blocked("UNKNOWN_NOTE", source, "missing", 2400, "split-note")
+        blocked("INVALID_SELECTION", source, "held:a", True, "split-note")
+    print("PASS manual tie ownership, other voice, staff selection, exact restoration and 8 rejection cases")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
@@ -413,3 +461,4 @@ if __name__ == "__main__":
     check_transposed_rests()
     check_linked_notes()
     check_chord_selection()
+    check_manual_ties()

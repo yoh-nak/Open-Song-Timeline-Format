@@ -794,4 +794,34 @@ python -B tools/test_pitch_history_node.py artifacts/pitch-listen-v1 --native AB
 - ES　Indique una ruta absoluta de confianza. Use el resumen del historial para history y el de la versión elegida para edit.json. Reopen verifica el registro. Apply crea otro WAV. Node es la opción predeterminada. Un error nativo detiene la operación.
 - ZH　由宿主传入可信程序的绝对路径。历史和所选版本的 edit.json 分别使用各自的摘要。reopen 核验记录，apply 新建 WAV。默认仅使用 Node。指定原生程序后若失败则停止。
 
-Windows x64 · Python 3.12.14 · Node 24.19.0 · existing pitch_pcm.exe SHA-256 `aaa4d3978cb8efcdf25f4a6cb2f3843ca274246cf54fe54305dc5ecad0790084`. Saved f1/m2 analyses, newly generated shaped edits at 44100 Hz. Current and initial versions matched the full WAV and receipt in all four cases. Both history routes rejected 18 invalid inputs each. Native handoff rejected 8 relative or missing paths. Same renderer boundaries. No fresh build, DAW or human listening check.
+Windows x64 · Python 3.12.14 · Node 24.19.0 · existing pitch_pcm.exe SHA-256 `aaa4d3978cb8efcdf25f4a6cb2f3843ca274246cf54fe54305dc5ecad0790084`. Saved f1/m2 analyses, newly generated shaped edits at 44100 Hz. Current and initial versions matched the full WAV and receipt in all four cases. Both history routes rejected 18 invalid inputs each. Native handoff rejected 8 relative or missing paths. Same renderer boundaries. Fresh builds tested below. No DAW or human listening check.
+
+<a id="native-history-preview"></a>
+
+### Native history preview · Experimental
+
+[CLI](pitch_history.py) · [Verification](test_pitch_history_node.py) · [Worker](../sdk/portable-dsp/examples/pitch_pcm.cpp)
+
+```sh
+python -B tools/pitch_history.py undo source.wav history.json HISTORY_SHA256 previous --native ABSOLUTE_PITCH_PCM
+python -B tools/test_pitch_history_node.py artifacts/pitch-listen-v1 --native ABSOLUTE_PITCH_PCM
+```
+
+- JA　履歴の照合値と信頼する pitch_pcm の絶対パスを指定します。履歴操作の最終プレビューをNode経由でC++処理し、WAVと記録を照合して新しいフォルダーに保存します。解析と編集案の作成は従来どおりです。省略時はNode単独、指定時の失敗は出力なしです。適用は別操作です。
+- EN　Supply the retained history digest and absolute path of a trusted pitch_pcm. Node uses C++ for final preview replay and checks the WAV and receipt before publishing the new folder. Analysis and draft generation are unchanged. Omit --native for Node alone. Failure publishes nothing. Apply separately.
+- ES　Indique el resumen del historial y la ruta absoluta de un pitch_pcm de confianza. Node usa C++ para la vista previa final y verifica el WAV y el registro antes de crear la carpeta. El análisis y el borrador no cambian. Sin --native se usa Node solo. Si falla no hay salida. Aplique aparte.
+- ZH　提供历史摘要和可信 pitch_pcm 的绝对路径。Node 通过 C++ 重渲染最终预览，核验 WAV 和记录后再发布新目录。分析与草稿生成不变。省略 --native 时仅用 Node，失败时不输出，另行应用。
+
+Windows x64 · source `ca0ade151f48b69ab4f0657ae8f6dce43e22b354` · Python 3.12.14 · Node 24.19.0 · fresh worker builds from exported sources. Build from sdk/portable-dsp with the matching compiler in PATH.
+
+```sh
+clang++ -std=c++17 -O2 -ffp-contract=off -fno-fast-math -static -Iinclude examples/pitch_pcm.cpp -o llvm.exe
+cl /std:c++17 /O2 /fp:strict /EHsc /MT /Iinclude examples/pitch_pcm.cpp /Fe:msvc.exe
+```
+
+| Worker | Shaped current and initial WAVs and receipts | Undo / redo / select | Missing worker, no output |
+|---|---|---|---|
+| LLVM-MinGW Clang 23.1.6 | 4/4 | 2/2 each | 2/2 |
+| MSVC 19.44.35230 | 4/4 | 2/2 each | 2/2 |
+
+Saved m2 and f1 analyses at 44100 Hz, freshly generated curves and moved histories. Native start and edit, direct history replay and handoff apply matched the reference. The default Node path also passed. No new boundary algorithm, DAW, listening or cross-OS test.

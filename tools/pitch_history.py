@@ -42,7 +42,8 @@ def validate(history):
     return versions, cursor
 
 
-def step(action, source, record, trusted, folder, *, plan=None, node="node", index=None, span=None):
+def step(action, source, record, trusted, folder, *, plan=None, node="node", index=None, span=None,
+         native=None):
     _require(action in ACTIONS, "invalid-action")
     _require((action == "restore") == (span is not None), "expected-span-only-for-restore")
     if action != "restore":
@@ -98,7 +99,7 @@ def step(action, source, record, trusted, folder, *, plan=None, node="node", ind
         edit = dest/"edit.json"
         edit.write_bytes(packet)
         # Re-render even when moving through history. Never copy cached preview audio.
-        receipt = reopen(source, edit, _sha(packet), node, target=dest/"preview.wav")
+        receipt = reopen(source, edit, _sha(packet), node, target=dest/"preview.wav", native=native)
         (dest/"history.json").write_bytes(data)
         dest.rename(folder)
     return dict(historySha256=_sha(data), handoffSha256=_sha(packet), cursor=cursor,
@@ -117,6 +118,7 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path, help="new output folder")
     parser.add_argument("--plan", type=Path, help="edit batch or restore-many [[start, end, version], ...]")
     parser.add_argument("--node", default="node")
+    parser.add_argument("--native", type=Path, help="absolute trusted pitch_pcm path for final preview replay")
     args = vars(parser.parse_args())
     try:
         if args["plan"] is not None:
