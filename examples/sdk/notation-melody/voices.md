@@ -38,7 +38,7 @@ Lower           [48 49            ~ 48 49           )
 | Voices / 声部 / Voces / 声部 | 1 staff, 1–2 voices, 0–512 notes per voice, MIDI 0–127, 1–64 measures, PPQ 480 |
 | Chord / 和音 / Acorde / 和弦 | 2–8 simultaneous notes per voice with chord mode enabled. No overlap within a voice outside a chord. |
 | Meter / 拍子 / Compás / 拍号 | 3/4, 4/4, 5/8, 6/8, 7/8, 9/8, 12/8. Ordered changes from measure index 0. Eighth-note groups of 2 or 3 must sum to the numerator. |
-| Rhythm / 音価 / Ritmo / 节奏 | 240 ticks, 120 with dotted mode. Triplets and quintuplets divide one complete 480-tick beat in 3/4 or 4/4 on melody or lower. Pickup in multiples of 240 shorter than bar 1. |
+| Rhythm / 音価 / Ritmo / 节奏 | 240 ticks, 120 with dotted mode. Triplets and quintuplets divide one complete 480-tick beat in 3/4 or 4/4 on melody or lower. [Additional develop placements](#grouped-tuplets). Pickup in multiples of 240 shorter than bar 1. |
 | `SDK.INVALID_ARGUMENT` | Duplicate ID, bad placement, incompatible chord, invalid meter, pickup or tuplet |
 | `SDK.UNSUPPORTED_FORMAT` | Missing lower list for a two-voice source, disabled chord mode on a chord source, or unsupported score structure |
 | Outside / 対象外 / Fuera / 不包含 | Arbitrary OSTF, piano cross-staff writing, OSTFP, nested tuplets, layout, rendering, DAW integration |
@@ -66,3 +66,30 @@ after = stage_notation_melody(2, notes([72,73,74], "u", 1440, 2400), before.copy
 
 Run `node tools/check_notation_voices.mjs sdk/typescript python sdk/python/src` after compiling TypeScript.
 Windows x64, Node 24.19.0 and CPython 3.12.14. Both published 1.1.27 packages and development sources passed 72 cases. The test compares score hashes and diagnostic codes, checks note gates, written pitches, stems, rest coverage, ties and meter positions, and reverses four edits. No signature or file migration is required.
+
+<a id="grouped-tuplets"></a>
+
+## Tuplets in grouped meters / 変拍子の連符 / Grupos irregulares / 分组拍号中的连音
+
+[TypeScript · tuplets.mjs](tuplets.mjs) · [Python · tuplets.py](tuplets.py) · [Comparison · 比較試験](../../../tools/check_grouped_tuplets.mjs)
+
+EN · Development SDKs accept triplets and quintuplets in complete two-eighth groups of full 5/8, 6/8, 7/8, 9/8 and 12/8 bars. Pass the absolute group start in Source Ticks. Three-eighth groups, pickups and shortened eighth-meter bars are excluded. In default 6/8 both groups have three eighths. Specify [2, 2, 2] only if that grouping is intended. Published 1.1.27 rejects the new placement.
+
+JA · 開発版では、5/8・6/8・7/8・9/8・12/8 の通常の長さの小節で、八分音符2個分のまとまりに3連符・5連符を置けます。まとまりの先頭を絶対 Source Tick で指定します。八分音符3個分のまとまり、弱起、分母が8の短縮小節は対象外です。通常の6/8は3＋3なので、2＋2＋2と記譜する場合に限り [2, 2, 2] を指定します。公開版1.1.27では新しい配置は使えません。
+
+ES · En develop se admiten tresillos y quintillos en grupos de dos corcheas de compases completos de 5/8, 6/8, 7/8, 9/8 y 12/8. Indique el inicio absoluto en Source Ticks. Se excluyen grupos de tres, anacrusas y compases abreviados de denominador 8. El 6/8 habitual agrupa 3+3. La versión 1.1.27 rechaza estas posiciones.
+
+ZH · 开发版支持在完整的 5/8、6/8、7/8、9/8、12/8 小节中，把三连音或五连音放在两个八分音符组成的拍组内。用绝对 Source Tick 指定拍组起点。三个八分音符组成的拍组、弱起和分母为 8 的缩短小节不适用。默认 6/8 按 3+3 分组。公开版 1.1.27 不支持这些新位置。
+
+~~~text
+5/8 (3+2)   0 ─────────────── 720 ─────────────── 1200
+3           ·                 720   880   1040   │
+5           ·                 720 816 912 1008 1104 │
+~~~
+
+| Score / スコア | Group start / 拍の先頭 | Triplet break / 3連符の切れ目 | Quintuplet break / 5連符の切れ目 |
+|---|---:|---:|---:|
+| 480-tick pickup → 5/8 (3+2) | 1200 | 1360 | 1296 |
+| → 7/8 (2+3+2) | 2880 | 3040 | 2976 |
+
+Run `node tools/check_grouped_tuplets.mjs sdk/typescript PYTHON sdk/python/src` after building TypeScript. Replace PYTHON with the interpreter path. Windows x64, Node 24.19.0 and CPython 3.12.14. The two SDKs matched on 118 written and split scores and rejected 76 placements in groups of three. / TypeScript のビルド後に PYTHON を実行ファイルのパスに置き換えて実行します。両 SDK で118通りの分割前後のバイト一致と完全復元、76通りの対象外指定の拒否を確認しました。

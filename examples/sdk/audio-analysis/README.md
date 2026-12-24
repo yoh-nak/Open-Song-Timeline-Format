@@ -20,6 +20,8 @@
 
 [Pitch offsets / 音高差 / Desviaciones / 音高偏差](signed-offsets.md)
 
+[Half period / 半周期 / Medio período / 半周期](half-period.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

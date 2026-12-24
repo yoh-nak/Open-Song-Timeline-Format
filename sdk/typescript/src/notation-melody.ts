@@ -6,7 +6,7 @@ import type { CoreNotePlacement } from "./note-staging.js";
 
 const limit = 1024 * 1024;
 type Meters = readonly (readonly [measure: number, numerator: number, denominator: number, groups?: readonly number[]])[];
-type Measure = { start: number; end: number; order: number; ends: number[]; simple: boolean };
+type Measure = { start: number; end: number; order: number; ends: number[]; simple: boolean; tupletStarts: number[] };
 
 type Ending = { ticks: number; barline: string };
 
@@ -48,9 +48,16 @@ function meterMap(count: number, meters: Meters, pickup: number, ending: Ending)
       const length = !j && pickup ? pickup : closing || full;
       // Align the short first measure with the final beats of a full bar.
       let offset = closing ? 0 : length - full;
-      const ends = widths.map(w => offset += w * 240).filter(x => x > 0 && x < length);
+      const tupletStarts: number[] = [];
+      const ends = widths.map(w => {
+        // Only a complete two-eighth group can host a 480-tick tuplet.
+        if (w === 2 && (length === full || (denominator === 4 && closing && offset + 480 <= length))) {
+          tupletStarts.push(start + offset);
+        }
+        return offset += w * 240;
+      }).filter(x => x > 0 && x < length);
       ends.push(length);
-      bars.push({ start, end: start + length, order: j, ends, simple: denominator === 4 && (length === full || closing > 0) });
+      bars.push({ start, end: start + length, order: j, ends, tupletStarts, simple: denominator === 4 && (length === full || closing > 0) });
       start += length;
     }
   }
@@ -82,7 +89,7 @@ function tupletGrid(bars: Measure[], dual: boolean, tuplets: Tuplets) {
     const track: unknown = row[0];
     const [, tick, actual] = row;
     if ((track !== "melody" && !(dual && track === "lower")) || !Number.isSafeInteger(tick) ||
-        !bars.some(b => b.simple && tick >= b.start && tick + 480 <= b.end && (tick - b.start) % 480 === 0) || (actual !== 3 && actual !== 5) || grids[track].has(tick)) {
+        !bars.some(b => b.tupletStarts.includes(tick)) || (actual !== 3 && actual !== 5) || grids[track].has(tick)) {
       throw new SdkError("SDK.INVALID_ARGUMENT", "Expected one triplet or quintuplet per selected track beat.");
     }
     grids[track].set(tick, actual);
@@ -149,9 +156,11 @@ function writeVoice(bars: Measure[], notes: readonly CoreNotePlacement[], allowC
   const grid = dotted ? 120 : 240;
   const aligned = (tick: number, step = grid) => {
     if (tick === duration) return true;
-    const offset = tick - bars.find(b => tick < b.end)!.start;
-    const actual = beats.get(tick - offset % 480);
-    return offset % (actual ? 480 / actual : step) === 0;
+    const bar = bars.find(b => tick < b.end)!;
+    const offset = tick - bar.start;
+    const beat = bar.start + (bar.ends[bar.ends.findIndex(end => offset < end) - 1] ?? 0);
+    const actual = beats.get(beat);
+    return actual ? (tick - beat) % (480 / actual) === 0 : offset % step === 0;
   };
   const starts = [...beats.keys()].sort((a, b) => a - b);
   let index = 0;
@@ -192,7 +201,8 @@ function writeVoice(bars: Measure[], notes: readonly CoreNotePlacement[], allowC
       if (pending.at(-1) === cursor) pending.pop();
       const measure = bars.find(b => cursor < b.end)!;
       const offset = cursor - measure.start;
-      const beat = cursor - offset % 480;
+      const indexInBar = measure.ends.findIndex(end => offset < end);
+      const beat = measure.start + (measure.ends[indexInBar - 1] ?? 0);
       const actual = beats.get(beat);
       // A requested rest must fit completely in a silent gap outside tuplet beats.
       if (rests.length && rests.at(-1)!.start < cursor) invalidRest();
@@ -200,8 +210,7 @@ function writeVoice(bars: Measure[], notes: readonly CoreNotePlacement[], allowC
       if (rest && (group.length || actual)) invalidRest();
       const nextRest = group.length ? end : rests.at(-1)?.start ?? end;
       const remaining = Math.min(nextRest - cursor, (pending.at(-1) ?? end) - cursor, measure.end - cursor, (starts[index] ?? duration) - cursor);
-      const indexInBar = measure.ends.findIndex(end => offset < end);
-      const local = measure.simple ? offset : offset - (measure.ends[indexInBar - 1] ?? 0);
+      const local = measure.simple ? offset : cursor - beat;
       const available = measure.simple ? remaining : Math.min(remaining, measure.ends[indexInBar]! - offset);
       const match = dotted && group.length ? dottedValues.find(([size, , , alignment]) =>
         size === available && local % alignment === 0) : undefined;

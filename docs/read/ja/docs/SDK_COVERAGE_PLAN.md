@@ -65,6 +65,8 @@
 
 [separation-host/25](../../../../examples/sdk/separation-host/README.md#quality) · Windows x64 rc.4, Python 3.12.14. 保存後の合成モノHPSSで調波→打音−21.03 dB、逆−10.94 dB。8打のピーク位置一致、冒頭10 msで1.47～1.98 dB低下。
 
+[separation-host/26](../../../../examples/sdk/separation-host/README.md#stereo-quality) · Windows x64 rc.4, Python 3.12.14. 合成ステレオHPSSで16打のピーク位置一致。左右交換一致、無音側ゼロ。冒頭10 msは1.83～4.55 dB低下。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
@@ -1144,6 +1146,8 @@ audio-analysisの参照例で弦楽器の弱いピークを選ぶ4方式を、�
 audio-analysisの参照例で弦楽器の既存の発音候補からの最小間隔を3通りに変え、同数の弱いピークを追加して比較する。
 
 audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追加を見送る条件を追加なし・固定5件と比較する。
+
+オフライン例 onset-half-period/1 はフルート2件で700 Hzをわずかに超える極小点を確認。残差と倍音で2群の低いオクターブ5件が一致し、判定対象の一致135件は維持。印を付けたほか3件は範囲外。既定値は維持。
 
 オフライン例 onset-signed-offsets/1 はフルートとチェロ345区間中153件で音高を推定。外側の窓が揃う151件では音高変化時に絞ると誤検出2件が消え、範囲外42件中41件を見逃した。自動適用なし。
 

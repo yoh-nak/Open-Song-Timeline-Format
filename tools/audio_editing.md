@@ -932,3 +932,25 @@ Windows x64 · Python 3.12.14 · Node 24.19.0 · 44100 Hz mono PCM16 · four sel
 | m2 | 52440 | 25.491 / 59.958 | 1.241 | 1.515 |
 
 Existing Clang and MSVC worker reports matched on f1. Same estimator on both sides, no independent pitch labels, lyrical phrases, vibrato qualification, DAW or listening test. DSP boundaries unchanged.
+
+#### Opposite shifts on the same frames · Experimental
+
+```sh
+python -B tools/pitch_motion.py source.wav first/edit.json FIRST_SHA256 --opposite second/edit.json SECOND_SHA256
+```
+
+- JA　元音声と解析を共有する二つのプレビューを、それぞれ保存済みの照合値で開き直します。区間ごとに同じ幅で上下に移調し、同じ窓で移調誤差の絶対値を比較します。片方でも測定不能の窓があれば、その区間の最大値は示しません。
+- EN　Reopen two previews of the same source and analysis with their retained digests. Compare absolute pitch errors for equal opposite shifts at identical frames. One missing measurement suppresses maxima for that span.
+- ES　Abra dos previsualizaciones de la misma fuente y análisis con sus resúmenes guardados. Compare errores absolutos al subir y bajar por igual en las mismas ventanas. Si falta una medición, se omiten los máximos del tramo.
+- ZH　用各自保存的摘要重新打开同一原音和分析的两次预览。在相同窗口比较等幅升降调的绝对误差。任一窗口缺少测量值时，不报告该区间的最大值。
+
+`pitch-motion-pair/1` records both handoff digests in argument order. Window errors are signed and grouped by direction regardless of argument order. Reject different analysis, timing, window alignment or non-opposite offsets (including zero) for comparable spans. Dry, short or variable spans are excluded with reasons. Check each span status before using results. No step crosses a span boundary. The gap is the largest difference between error magnitudes at the **same** window.
+
+Same fixtures and regression limits as above. From the same zero curve, the second preview uses +200 then −200 cents. All 32 windows measured in both directions. Length, exterior and seam checks passed with zero latency and tail. Clang and MSVC comparison reports matched for f1, the only take checked with native workers.
+
+| Take | Up max shift / step error (cent) | Down max shift / step error (cent) | Max gap (cent) |
+|---|---:|---:|---:|
+| f1 | 2.268 / 2.958 | 1.904 / 3.096 | 0.502 |
+| f2 | 2.373 / 3.223 | 1.420 / 2.085 | 1.459 |
+| m1 | 0.351 / 0.573 | 1.234 / 1.363 | 0.900 |
+| m2 | 1.241 / 1.515 | 1.052 / 1.319 | 0.688 |

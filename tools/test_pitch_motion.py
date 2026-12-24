@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MIT
 """Adjacent ±200-cent edits on moving portions of four pinned VocalSet vowels."""
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
 import tempfile
 
-from pitch_motion import audit, inspect_span
+from pitch_motion import _pair, audit, inspect_span
 from pitch_handoff import EXAMPLES, encode, preview
 from pitch_revise_span import revise_many
 from pitch_session import _require, _session, _sha
@@ -36,12 +37,51 @@ def verify(source, digest, a, root, node):
         _require(span["maxAbsErrorCents"] < 5 and span["maxStepErrorCents"] < 5, "motion-error")
         print(source.name, offset, *(round(span[k], 3) for k in
               ("sourceRangeCents", "maxAbsErrorCents", "maxStepErrorCents")), flush=True)
+    reverse = revise_many(source, root/"dry/edit.json", dry["handoffSha256"],
+                          [[a, cut, 200, "relative"], [cut, end, -200, "replace"]], root/"reverse", node)
+    other = audit(source, root/"reverse/edit.json", reverse["handoffSha256"], node)
+    _require(other["receipt"] == reverse["receipt"], "reverse-replay")
+    rows = _pair(report, other)["spans"]
+    _require(rows == _pair(other, report)["spans"], "order-dependent")
+    for row in rows:
+        _require(row["status"] == "measured" and row["pairedWindows"] == 4
+                 and row["magnitudeCents"] == 200, "incomplete-pair")
+        for direction in ("up", "down"):
+            metrics = row[direction]
+            _require(max(metrics.values()) < 5, "reverse-motion-error")
+            print(source.name, row["startFrame"], direction, *metrics.values(),
+                  row["maxMagnitudeGapCents"], flush=True)
+    pair_guards(report, other)
     try:
         audit(source, packet, dry["handoffSha256"], node)
     except ValueError as exc:
         _require(str(exc) == "untrusted-handoff", "wrong-refusal")
     else:
         raise AssertionError("accepted stale handoff")
+
+
+def pair_guards(report, other):
+    for key, reason in (("analysisSha256", "different-analysis-or-timing"),
+                        ("latencyFrames", "different-analysis-or-timing"),
+                        ("offsetCents", "expected-opposite-shifts"),
+                        ("startFrame", "different-source-window")):
+        bad = deepcopy(other)
+        span = bad["spans"][0]
+        target = (span["windows"][0]["original"] if key == "startFrame" else
+                  span if key == "offsetCents" else bad["receipt"])
+        target[key] = "different" if key == "analysisSha256" else target[key]+1
+        try:
+            _pair(report, bad)
+        except ValueError as exc:
+            _require(str(exc) == reason, "wrong-pair-refusal")
+        else:
+            raise AssertionError(key)
+    weak = deepcopy(other)
+    weak["spans"][0]["windows"][1]["errorCents"] = None
+    first, second = _pair(report, weak)["spans"]
+    _require(first["status"] == "unreliable" and first["pairedWindows"] == 3
+             and "up" not in first and "maxMagnitudeGapCents" not in first
+             and second["status"] == "measured", "bridged-missing-window")
 
 
 def guards():

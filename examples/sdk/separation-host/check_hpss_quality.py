@@ -20,12 +20,12 @@ from wav_host import export
 from measure_hpss import HITS, RATE, SIZE, measure as measure_float, sources
 
 
-def save_pair(lib, folder, words, origin):
+def save_pair(lib, folder, words, origin, channels=1):
     folder.mkdir()
     src, output = folder/"input.wav", folder/"output"
     with wave.open(str(src), "wb") as wav:
-        wav.setparams((1, 2, RATE, SIZE, "NONE", ""))
-        wav.writeframes(struct.pack(f"<{SIZE}h", *words))
+        wav.setparams((channels, 2, RATE, SIZE, "NONE", ""))
+        wav.writeframes(struct.pack(f"<{SIZE*channels}h", *words))
     export(lib, src, output, origin=origin, block=4093)
     timeline = Timeline(src, origin, None)
     try:

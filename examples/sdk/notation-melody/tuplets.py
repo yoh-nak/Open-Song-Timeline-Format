@@ -27,3 +27,10 @@ filled = stage_piano_score(1, right + [CoreNotePlacement("middle", 160, 320, 74)
 assert json.loads(filled)["tracks"][1] == json.loads(data)["tracks"][1]
 assert stage_piano_score(1, right, left, [], filled).copy_bytes() == data
 print("Both hands reach tick 480. Filling and clearing the rest restored identical bytes.")
+
+# Development SDK. In (3+2)/8 the last two eighths start at tick 720.
+entry = [CoreNotePlacement("entry", 880, 1200, 60)]
+grouped = stage_piano_score(1, entry, [], [], meters=[(0, 5, 8, [3, 2])],
+                            tuplets=[("melody", 720, 3)]).copy_bytes()
+assert stage_piano_score(1, entry, [], [], grouped).copy_bytes() == grouped
+print("5/8 triplet reopened at ticks 720, 880 and 1040.")

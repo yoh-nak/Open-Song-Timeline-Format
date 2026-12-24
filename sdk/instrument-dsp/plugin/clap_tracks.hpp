@@ -170,24 +170,25 @@ static bool save_route(const clap_plugin_t *p,const char *file) {
 enum class RouteFault { none, partial, rollback };
 enum class RouteResult { moved, recovered, failed };
 
-static RouteResult move_route(const clap_plugin_t *p,RouteValues &captured,RouteFault fault) {
+static RouteResult move_route(const clap_plugin_t *p,RouteValues &captured,RouteFault fault,unsigned source) {
+    const unsigned destination=(source+5)%16;
     auto params=static_cast<const clap_plugin_params_t*>(p->get_extension(p,CLAP_EXT_PARAMS));
-    if (!params || !read_route(p,0,captured) || captured!=automation_targets(2) ||
+    if (!params || !read_route(p,source,captured) || captured!=automation_targets(2) ||
         !save_route(p,"captured.bin")) return RouteResult::failed;
     Automation batch,restore;
-    route_params(batch,captured,5);
-    route_params(restore,captured,0);
+    route_params(batch,captured,destination);
+    route_params(restore,captured,source);
     if (fault!=RouteFault::none) batch.ordered.resize(48);
     params->flush(p,&batch.in,&batch.out);
     RouteValues checked{};
-    const bool matched=read_route(p,5,checked) && checked==captured;
+    const bool matched=read_route(p,destination,checked) && checked==captured;
     if (matched && save_route(p,"moved.bin")) return RouteResult::moved;
 
     // Verify that the fault actually changed the source before testing rollback.
-    const bool partial=!matched && read_route(p,0,checked) && checked!=captured;
+    const bool partial=!matched && read_route(p,source,checked) && checked!=captured;
     if (fault==RouteFault::rollback) restore.ordered.resize(1);
     params->flush(p,&restore.in,&restore.out);
-    if (!read_route(p,0,checked) || checked!=captured) {
+    if (!read_route(p,source,checked) || checked!=captured) {
         std::cerr<<"rollback mismatch before WASAPI restart\n";
         return RouteResult::failed;
     }

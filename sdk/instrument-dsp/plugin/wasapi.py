@@ -14,7 +14,10 @@ def summarize(rows, key):
 
 def analyze(rows):
     sustained = len(rows) == 12000
-    if not sustained and len(rows) != 1024:
+    loop = bool(rows and "restart_loop" in rows[0])
+    if loop and len(rows) != 201 * 32:
+        raise ValueError("expected 201 restart loop passes")
+    if not loop and not sustained and len(rows) != 1024:
         raise ValueError("expected 1024 or 12000 blocks")
     sliced = "slice_limit" in rows[0]
     periodic = "engine_frames" in rows[0]
@@ -23,10 +26,13 @@ def analyze(rows):
     reroute = "route_shift" in rows[0]
     automated = "param_events" in rows[0]
     timing = ("wait_us", "pass_cpu_us", "restart_us", "transfer_us")
+    phases = ("stop_reset_us", "detach_us", "transfer_us", "prepare_us", "start_us")
     timed = any(k in rows[0] for k in timing)
     if timed and not automated:
         raise ValueError("restart timings require automation")
     recovered = "recovered" in rows[0]
+    if loop and not (recovered and timed):
+        raise ValueError("restart loop requires recovery and timing fields")
     if recovered and not automated:
         raise ValueError("rollback requires automation")
     if automated and not reroute:
@@ -44,7 +50,7 @@ def analyze(rows):
         limit = int(rows[0][field])
         if limit <= 0 or (sliced and limit not in (64, 128, 256)):
             raise ValueError("invalid frame limit")
-    count = 12000 if sustained else (1024 if sliced and not reroute else 512)
+    count = 32 if loop else 12000 if sustained else (1024 if sliced and not reroute else 512)
     if sustained and rows[0].get("mmcss") != "1":
         raise ValueError("long run requires MMCSS Audio")
     groups = defaultdict(list)
@@ -54,20 +60,33 @@ def analyze(rows):
     cycles = []
     capacity = int(rows[0]["frames"]) + int(rows[0]["padding"])
     for i, row in enumerate(rows):
+        stage, block = divmod(i, count)
+        boundary = stage > 0 and block == 0
+        if loop and row.get("restart_loop") != "1":
+            raise ValueError("missing loop marker")
         if timed:
             if any(row.get(k) in (None, "") for k in timing):
                 raise ValueError(f"incomplete timings in block {i}")
             wait, cpu, restart, transfer = (float(row[k]) for k in timing)
             if (not all(math.isfinite(x) and x >= 0 for x in (wait, cpu, restart, transfer))
                     or (cpu and (i + 1) % count)
-                    or (i == count and not 0 < transfer <= restart)
-                    or (i != count and (restart or transfer))):
+                    or (boundary and not 0 < transfer <= restart)
+                    or (not boundary and (restart or transfer))):
                 raise ValueError(f"invalid timings in block {i}")
-        if automated and row.get("param_events") != ("96" if i in (255, 511) else "0"):
+            if loop:
+                if any(row.get(k) in (None, "") for k in phases):
+                    raise ValueError(f"missing restart phase in block {i}")
+                parts = [float(row[k]) for k in phases]
+                if (not all(math.isfinite(x) and x >= 0 for x in parts)
+                        or not math.isclose(sum(parts), restart, rel_tol=1e-12)):
+                    raise ValueError(f"inconsistent restart phases in block {i}")
+        if automated and row.get("param_events") != ("96" if i in ((7, 31) if loop else (255, 511)) else "0"):
             raise ValueError(f"invalid automation count in block {i}")
-        if recovered and row.get("recovered") != str(i // count):
+        rollback = stage > 0 and recovered and (not loop or stage % 2 == 0)
+        shift = 5 * ((stage + 1) // 2) % 16 if loop else (0 if recovered else 5 * stage)
+        if recovered and row.get("recovered") != str(int(rollback)):
             raise ValueError("incorrect recovery boundary")
-        if reroute and row.get("route_shift") != str(0 if recovered else 5 * (i // count)):
+        if reroute and row.get("route_shift") != str(shift):
             raise ValueError(f"invalid route shift in block {i}")
         if tracks:
             phase = i % 32
@@ -102,14 +121,24 @@ def analyze(rows):
         elif extra.intersection(row):
             raise ValueError("mixed CSV versions")
         groups[frames].append(row)
-    if timed:
+    if loop:
+        for offset, label in ((1, "rotation"), (2, "rollback")):
+            starts = rows[offset*count::2*count]
+            print(label, len(starts), "restart_us median/p99/max", summarize(starts, "restart_us"),
+                  "transfer_us", summarize(starts, "transfer_us"))
+            worst = max(starts, key=lambda row: float(row["restart_us"]))
+            print("restarts over 10 ms", sum(float(x["restart_us"]) > 10000 for x in starts),
+                  "slowest pass", worst["pass"], *(f"{k}={float(worst[k]):.3f}" for k in phases))
+        print("wait_us median/p99/max", summarize(rows, "wait_us"),
+              "total thread_cpu_us", math.fsum(float(x["pass_cpu_us"]) for x in rows))
+    elif timed:
         print("restart_us", rows[count]["restart_us"], "transfer_us", rows[count]["transfer_us"])
         print("wait_us median/p99/max", summarize(rows, "wait_us"))
         for start in (0, count):
             section = rows[start:start+count]
             print("pass", start // count, "thread_cpu_us", section[-1]["pass_cpu_us"],
                   "total_wait_us", round(math.fsum(float(x["wait_us"]) for x in section), 3))
-    if reroute:
+    if reroute and not loop:
         for start in (0, count):
             section = rows[start:start+count]
             print("route shift", section[0]["route_shift"], "frames",

@@ -1,0 +1,123 @@
+{
+  "left": {
+    "rate_hz": 48000,
+    "frames": 192017,
+    "solo_harmonic_into_percussive_db": -21.02923758979502,
+    "solo_percussive_into_harmonic_db": -10.943562912485199,
+    "mix_harmonic_error_db": -16.487850140193686,
+    "mix_percussive_error_db": -5.800266837915138,
+    "attacks": [
+      {
+        "frame": 12000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.6606907768359307,
+        "first_10ms_energy_change_db": -1.8268163860231665
+      },
+      {
+        "frame": 36000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.8259800748184845,
+        "first_10ms_energy_change_db": -1.9441379480616914
+      },
+      {
+        "frame": 60000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.9612289094047886,
+        "first_10ms_energy_change_db": -2.579871462040032
+      },
+      {
+        "frame": 84000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.7753625670343427,
+        "first_10ms_energy_change_db": -2.070781965957601
+      },
+      {
+        "frame": 108000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.6061226515909652,
+        "first_10ms_energy_change_db": -1.8264664796464785
+      },
+      {
+        "frame": 132000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.7618809730985949,
+        "first_10ms_energy_change_db": -1.9476025401498889
+      },
+      {
+        "frame": 156000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -1.0057575946840485,
+        "first_10ms_energy_change_db": -2.593917574215256
+      },
+      {
+        "frame": 180000,
+        "peak_shift_frames": 0,
+        "peak_change_db": -0.8688087498830657,
+        "first_10ms_energy_change_db": -2.073623814500855
+      }
+    ]
+  },
+  "right": {
+    "rate_hz": 48000,
+    "frames": 192017,
+    "solo_harmonic_into_percussive_db": -21.011167598745306,
+    "solo_percussive_into_harmonic_db": -10.740161000054758,
+    "mix_harmonic_error_db": -12.05030187328622,
+    "mix_percussive_error_db": -4.884615271627651,
+    "attacks": [
+      {
+        "frame": 17536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -1.534284880997634,
+        "first_10ms_energy_change_db": -3.7104358588304462
+      },
+      {
+        "frame": 41536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -1.8602476954290879,
+        "first_10ms_energy_change_db": -4.549653411484763
+      },
+      {
+        "frame": 65536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -1.5802131467395906,
+        "first_10ms_energy_change_db": -3.493380541326258
+      },
+      {
+        "frame": 89536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -1.6263855583139661,
+        "first_10ms_energy_change_db": -3.7119222430264136
+      },
+      {
+        "frame": 113536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -1.5386485533516918,
+        "first_10ms_energy_change_db": -3.7038453226208503
+      },
+      {
+        "frame": 137536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -1.8038138569498279,
+        "first_10ms_energy_change_db": -4.546639068216585
+      },
+      {
+        "frame": 161536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -1.5291966991318515,
+        "first_10ms_energy_change_db": -3.4942085586526135
+      },
+      {
+        "frame": 185536,
+        "peak_shift_frames": 0,
+        "peak_change_db": -1.6285903786426132,
+        "first_10ms_energy_change_db": -3.7179976352655046
+      }
+    ]
+  },
+  "silent_side_peak": {
+    "harmonic": 0.0,
+    "percussive": 0.0
+  },
+  "swap_exact": true
+}
