@@ -1,4 +1,13 @@
 {
+  "onsetBandValidation": {
+    "branch": "develop",
+    "verifiedSource": "d9744b53ace73cccb4a2b1020618cbfaffd4c2a2",
+    "scope": "examples/sdk/audio-analysis/onset_band_validation.py, test_onset_band_validation.py, band-validation.md. Offline onset-band-validation/1.",
+    "verified": "Windows x64 Python 3.12.14 mono 44100 Hz. 103 analysis tests, then 3 focused tests with final octave cross-check and 12 catalog tests. 1087 centers, 135 conflicts, no switches. 88 at risk, 96 high matches retained. 30 octave-low errors and one octave-high error.",
+    "limits": "Known recordings, separate blocks. No recoverable conflicts so correction efficacy unknown. No DAW, SDK export or default change.",
+    "next": "Check alternative periods when both search ceilings agree on the wrong octave, measuring losses on correct estimates.",
+    "command": "cd examples/sdk/audio-analysis && python onset_band_validation.py MUSICNET_DIR fresh-validation.json"
+  },
   "embeddedLimiterPrime": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "3cda9390a3c8fb4394cd8b36667d7a2f03776188",
