@@ -107,26 +107,26 @@
     "en": {
       "name": "separation-host/2",
       "purpose": "Separate in blocks and place, save and reopen multiple track pairs.",
-      "status": "Windows x64 rc.4 Python 3.12.14. 8 kHz WAV tests. At 48 kHz both methods reopened 70,037 frames. Async mix matched 70,116 frames, cancellation verified. Offline, one rate, no DAW or OSTFP. A/B aligned. Synthetic PCM16 HPSS mono and pitch-comb stereo, 70,037 frames/channel within reconstruction tolerance. No leakage test.",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction)"
+      "status": "Windows x64 rc.4 Python 3.12.14. 8 kHz WAV tests. At 48 kHz both methods reopened 70,037 frames. Async mix matched 70,116 frames, cancellation verified. Offline, one rate, no DAW or OSTFP. Saved mono HPSS, MIT synthetic. H→P −21.03 dB, P→H −10.94 dB. Eight peaks aligned. First 10 ms lost 1.47–1.98 dB.",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction) · [separation-host/25](../../examples/sdk/separation-host/README.md#quality)"
     },
     "ja": {
       "name": "separation-host/2",
       "purpose": "長尺音源を分割処理し、複数の分離ペアを配置・保存・復元します。",
-      "status": "Windows x64 rc.4 Python 3.12.14。8 kHz WAV、48 kHz両方式の復元・非同期ミックス70,116フレーム一致・中断を検証。単一レート、オフライン、DAW・OSTFP対象外。A/B位置一致。合成PCM16のモノHPSS・ステレオpitch-comb各70,037フレームの再合成誤差は許容内。漏れは別評価。",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction)"
+      "status": "Windows x64 rc.4 Python 3.12.14。8/48 kHz、非同期ミックス70,116フレーム一致・中断確認。単一レート、オフライン、DAW・OSTFP対象外。保存後の合成モノHPSSで調波→打音−21.03 dB、逆−10.94 dB。8打のピーク位置一致、冒頭10 msで1.47～1.98 dB低下。",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction) · [separation-host/25](../../examples/sdk/separation-host/README.md#quality)"
     },
     "es": {
       "name": "separation-host/2",
       "purpose": "Separa por bloques y coloca, guarda y recupera varios pares de pistas.",
-      "status": "Windows x64 rc.4 Python 3.12.14. WAV a 8 kHz. A 48 kHz ambos métodos recuperaron 70 037 fotogramas. Mezcla asíncrona exacta de 70 116 y cancelación. Una frecuencia, sin DAW ni OSTFP. A/B alineado. PCM16 sintético HPSS mono y pitch-comb estéreo, 70 037 cuadros/canal dentro de tolerancia. Sin medir filtraciones.",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction)"
+      "status": "Windows x64 rc.4 Python 3.12.14. WAV a 8 kHz. A 48 kHz ambos métodos recuperaron 70 037 fotogramas. Mezcla asíncrona exacta de 70 116 y cancelación. Una frecuencia, sin DAW ni OSTFP. HPSS mono sintético MIT guardado. H→P −21,03 dB, P→H −10,94 dB. Ocho picos alineados. Pérdida de 1,47–1,98 dB en 10 ms.",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction) · [separation-host/25](../../examples/sdk/separation-host/README.md#quality)"
     },
     "zh": {
       "name": "separation-host/2",
       "purpose": "分块处理长录音，放置、保存和恢复多组分离音轨。",
-      "status": "Windows x64 rc.4 Python 3.12.14。8 kHz WAV 验证。48 kHz 两种方法恢复70,037帧，异步混音70,116帧一致，已验证取消。离线单采样率，不含 DAW 或 OSTFP。原音与单轨对齐。合成 PCM16 单声道 HPSS 和立体声 pitch-comb 每通道重建70,037帧，无超限。本测试未评估串音。",
-      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction)"
+      "status": "Windows x64 rc.4 Python 3.12.14。8 kHz WAV 验证。48 kHz 两种方法恢复70,037帧，异步混音70,116帧一致，已验证取消。离线单采样率，不含 DAW 或 OSTFP。保存后合成单声道 HPSS 调波→打击−21.03 dB，反向−10.94 dB。8次峰值对齐，前10 ms降低1.47–1.98 dB。",
+      "links": "[separation-host/2](../../examples/sdk/separation-host/README.md#blocks) · [separation-host/3–20](../../examples/sdk/separation-host/README.md#examples) · [separation-host/21](../../examples/sdk/separation-host/README.md#preview) · [separation-host/22](../../examples/sdk/separation-host/README.md#solo) · [separation-host/23](../../examples/sdk/separation-host/README.md#compare) · [separation-host/24](../../examples/sdk/separation-host/README.md#reconstruction) · [separation-host/25](../../examples/sdk/separation-host/README.md#quality)"
     }
   }
 }
