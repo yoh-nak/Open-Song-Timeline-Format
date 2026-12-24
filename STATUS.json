@@ -1,4 +1,13 @@
 {
+  "embeddedLimiterCut": {
+    "branch": "codex/portable-dsp-effects",
+    "verifiedCommit": "f8ba1fb35770ff9c3e4e9d2b77b560999fcac9e2",
+    "source": "examples/sdk/effects-host/peak_insert.c",
+    "contract": "examples/sdk/effects-host/PEAK.md#cut",
+    "verified": "Windows x64 LLVM-MinGW Clang 23.1.6, Portable DSP 2026.12.20-rc.5 C ABI 1. Embedded and host CTest 4+4 passed including offline 44.1/48 kHz, budget rejection, partial drain and simultaneous ramps. Direct-call audit 74 definitions, three negative controls. Muted WASAPI 48 kHz 30 s, 175 cuts with 48 silent frames each, 1440000 exact frames, max 267.7 us, no overruns. Catalog 12 passed.",
+    "limits": "C99 reference example. Work scales with delay. Callback measured at 48 frames ahead only. Hard cuts may click. No DAW verification or release.",
+    "next": "python examples/sdk/effects-host/check_dense.py --peak-tail examples/sdk/effects-host/peak-cut.csv"
+  },
   "onsetCeilingContext": {
     "branch": "develop",
     "verifiedSource": "f5a50cbacc7be3c92a16b6cc4a55101ffa3c35c7",
