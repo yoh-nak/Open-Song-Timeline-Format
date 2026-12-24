@@ -122,3 +122,24 @@ assert.equal(JSON.parse(run(candidate,splitScan(preview.added[0].id))).reason,"N
 run(source,splitScan("event:p0:0"),"NOT_REST");
 run(source,splitScan("missing"),"UNKNOWN_EVENT");
 console.log("PASS rest split inspection: 6/8 pickup, exact preview and application, short rest and stale rejection");
+// Same time signature, different written grouping, then a change to 6/8.
+// The pickup shifts all absolute cuts. Bar 2 inherits bar 1's grouping.
+const signatures = [[0,4,4],[1,5,8,[3,2]],[3,5,8,[2,3]],[4,6,8]];
+const evolving = Buffer.from(stagePianoScore(5,[],[],[],undefined,false,[],signatures,480).copyBytes());
+const overview = inspect(evolving);
+assert.deepEqual(overview.measures.map(m=>[m.startTick,m.meter.at,m.meter.printedBeats]),[
+  [0,0,[4]],[480,480,[3,2]],[1680,480,[3,2]],[2880,2880,[2,3]],[4080,4080,[6]]
+]);
+for (const [order,tick,left,right] of [[1,1200,720,480],[2,2400,720,480],[3,3360,480,720],[4,4800,720,720]]) {
+  const bar = overview.measures[order];
+  const key = overview.events.find(e=>e.measureId===bar.measureId && e.voiceId==="lower-voice").eventId;
+  const options = JSON.parse(run(evolving,splitScan(key)));
+  assert.deepEqual(options.measure,bar);
+  assert.deepEqual(options.candidates.map(c=>c.splitTick),[tick]);
+  const written = Buffer.from(stageNotationRests(evolving,[["lower",order,0,left],["lower",order,left,right]]).copyBytes());
+  assert.equal(hash(written),options.candidates[0].candidateSha256);
+  const joins = JSON.parse(run(written,scan(options.candidates[0].added[0].id)));
+  assert.deepEqual(joins.measure,bar);
+  assert.equal(joins.candidates[0].candidateSha256,hash(evolving));
+}
+console.log("PASS meter changes: 4/4 pickup, inherited and changed 5/8 grouping, 6/8, exact join hashes");

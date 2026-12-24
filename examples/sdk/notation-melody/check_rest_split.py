@@ -191,9 +191,39 @@ def check_split_positions():
     print(f"PASS {checked} split positions, {accepted} accepted, both voices and seven meters")
 
 
+def check_meter_changes():
+    def score(regroup):
+        meters = [(0, 4, 4), (1, 5, 8, [3, 2])]
+        if regroup:
+            meters.append((3, 5, 8, [2, 3]))
+        meters.append((4, 6, 8))
+        return stage_piano_score(5, [], [], [], meters=meters, pickup_ticks=480).copy_bytes()
+
+    source = score(True)
+    overview = inspect_beams(source)
+    for order, tick in enumerate((1200, 2400, 3360, 4800), 1):
+        bar = overview["measures"][order]
+        for voice in ("voice", "lower-voice"):
+            key = next(e["eventId"] for e in overview["events"]
+                       if e["measureId"] == bar["measureId"] and e["voiceId"] == voice)
+            scan = inspect_rest_splits(source, key)
+            assert scan["measure"] == bar
+            assert [c["splitTick"] for c in scan["candidates"]] == [tick]
+            choice, = scan["candidates"]
+            changed = split_rest(source, digest(source), key, tick)
+            assert digest(changed) == choice["candidateSha256"]
+            ids = [e["id"] for e in choice["added"]]
+            assert inspect_rest_joins(changed, ids[1])["measure"] == bar
+            assert join_rests(changed, digest(changed), ids) == source
+            if order == 3:
+                reject("STALE_SOURCE", score(False), key, tick, digest(source))
+    print("PASS meter changes and exact restoration in both voices")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
     check()
     check_join()
     check_split_positions()
+    check_meter_changes()

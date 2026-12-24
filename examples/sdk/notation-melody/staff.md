@@ -459,3 +459,37 @@ for groups, tick, dots in [([3, 2], 1200, [1, 0]), ([2, 3], 960, [0, 1])]:
 | reason | null when any cut is possible. NO_INTERIOR_GRID_POINT for no interior position, NO_SUPPORTED_SPLIT when every tested position failed, TUPLET_REST for a tuplet / 候補あり・内部位置なし・全位置が対象外・連符内を区別 |
 
 Endpoints are never offered. UNKNOWN_EVENT and NOT_REST indicate invalid selections. A changed input fails adoption with STALE_SOURCE. The [Python checks](check_rest_split.py) cover 216 positions per SDK across seven meters, two voices and two 5/8 groupings. All 22 accepted positions round-trip exactly on this fixture set. [TypeScript replay](../../../tools/check_rest_split.mjs) checks a 6/8 pickup, the candidate hash and rejection of stale input.
+
+<a id="rest-meter"></a>
+
+### Meter at a rest / 休符の位置で有効な拍子 / Compás del silencio / 休止符所在小节的拍号
+
+EN · Both rest inspections return the same `measure` as the corresponding row of `inspect_beams(source)["measures"]`. Use `startTick` for the bar and `meter.at` for the last meter change. `printedBeats` preserves the written numerator. Plain 6/8 gives `[6]`. Read valid cuts from `candidates`.
+
+JA · 分割・結合候補の `measure` は小節一覧の該当行と同じです。`startTick` は小節の先頭、`meter.at` は直前の拍子指定の位置です。`printedBeats` は分子の表記を保つので、通常の6/8は `[6]` になります。実際に分割できる位置は `candidates` で確認します。
+
+ES · En ambas consultas, `measure` coincide con la fila del compás. `startTick` indica su inicio y `meter.at` el último cambio. `printedBeats` conserva el numerador escrito, por ejemplo `[6]` en 6/8. Consulte `candidates` para los cortes válidos.
+
+ZH · 拆分和合并查询中的 `measure` 与小节列表对应行一致。`startTick` 是小节起点，`meter.at` 是最近一次拍号指定的位置。`printedBeats` 保留原分子写法，普通 6/8 返回 `[6]`。可拆分位置见 `candidates`。
+
+| Source Tick · startTick | meter.at | meter.printedBeats / 分子 | splitTick / 分割位置 |
+|---:|---:|:---:|---:|
+| 480 | 480 | [3, 2] | 1200 |
+| 1680 | 480 | [3, 2] | 2400 |
+| 2880 | 2880 | [2, 3] | 3360 |
+| 4080 | 4080 | [6] | 4800 |
+
+~~~python
+from ostf_sdk.core import stage_piano_score
+from move_staff import inspect_beams, inspect_rest_splits
+
+meters = [(0, 4, 4), (1, 5, 8, [3, 2]), (3, 5, 8, [2, 3]), (4, 6, 8)]
+source = stage_piano_score(5, [], [], [], meters=meters, pickup_ticks=480).copy_bytes()
+view = inspect_beams(source)
+bar = view["measures"][2]
+key = next(e["eventId"] for e in view["events"]
+           if e["measureId"] == bar["measureId"] and e["voiceId"] == "lower-voice")
+report = inspect_rest_splits(source, key)
+assert report["measure"]["meter"] == dict(numerator=5, denominator=8, printedBeats=[3, 2], at=480)
+assert [c["splitTick"] for c in report["candidates"]] == [2400]
+~~~
