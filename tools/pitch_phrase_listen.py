@@ -2,14 +2,17 @@
 """Prepare or decode local A/B trials around natural breaks in VocalSet."""
 import argparse
 import base64
+import contextlib
 import json
 import secrets
+import sys
 import tempfile
 from pathlib import Path
 
 from pitch_edge_listen import EXAMPLES, HALF, clip, identity, page, pairs, score
 from pitch_session import _document, _json, _require, _sha
 from test_pitch_phrases import check
+from test_pitch_edges import CASES, check as check_edges
 
 # Absolute source frame positions from the two verified two-second analyses.
 CENTERS = {"m2": (79380, 90972, 142860, 167580), "f1": (273420, 302676, 338556, 361620)}
@@ -28,13 +31,56 @@ def excerpts(singer, raw, edited):
     return clips
 
 
-def publish(folder, clips):
-    hashes = {name: _sha(audio) for name, audio in clips.items()}
-    _require(identity(hashes) == MANIFEST, "unexpected-clips")
-    order = pairs(EDGES)
-    secrets.SystemRandom().shuffle(order)
-    key = dict(format="pitch-phrase-key/1", clips=hashes, order=order, nonce=secrets.token_hex(16))
+PHRASE = "pitch-phrase-key/1"
+TRANSITION = "pitch-transition-key/1"
+PEAKS = ("m2@166504:up", "m2@166575:down", "f1@361039:up", "f1@361035:down")
+PEAK_MANIFEST = "ad3bd7b1ce0b5712279c5720d76918dd9cff909606fcf963ce94579d9a0e6c01"
+
+
+def review_page(key, clips):
     content = page(key, clips)
+    if key["format"] == TRANSITION:
+        content = content.replace("中央の継ぎ目でクリックや音量の落ち込みが気になるか聴いてください。",
+                                  "音程の好みは脇に置き、中央付近のクリックや音量の落ち込みに注目してください。")
+    return content
+
+
+def study(kind):
+    _require(kind in (PHRASE, TRANSITION), "unknown-study")
+    if kind == TRANSITION:
+        return PEAKS, PEAK_MANIFEST, "pitch-transition-summary/1"
+    return EDGES, MANIFEST, "pitch-phrase-summary/1"
+
+
+def transition_clips(singer, start, raw, root, pair):
+    # Restore real context on both sides of the two-second edit, with no padding.
+    lo, hi = 44+2*start, 44+2*(start+pair["checks"]["frames"])
+    _require(raw[lo:hi] == (root/"clip.wav").read_bytes()[44:], "wrong-context")
+    clips = {}
+    for direction, cents in (("up", 200), ("down", -200)):
+        peaks = [side for span in pair["spans"] if "transitionSteps" in span
+                 for side in span["transitionSteps"][direction].values()]
+        best = max(peaks, key=lambda side: side["maxIncrease"])
+        _require(best["maxIncrease"] > 0, "no-increase")
+        center = start+best["maxIncreaseFrame"]
+        edge = f"{singer}@{center}:{direction}"
+        _require(edge in PEAKS and center >= HALF and 44+2*(center+HALF) <= len(raw),
+                 "unexpected-transition")
+        pcm = (root/str(cents)/"preview.wav").read_bytes()[44:]
+        _require(len(pcm) == hi-lo, "changed-length")
+        clips[edge+"/baseline"] = clip(raw, center)
+        clips[edge+"/trial"] = clip(raw[:lo]+pcm+raw[hi:], center)
+    return clips
+
+
+def publish(folder, clips, kind=PHRASE):
+    edges, manifest, _ = study(kind)
+    hashes = {name: _sha(audio) for name, audio in clips.items()}
+    _require(identity(hashes) == manifest, "unexpected-clips")
+    order = pairs(edges)
+    secrets.SystemRandom().shuffle(order)
+    key = dict(format=kind, clips=hashes, order=order, nonce=secrets.token_hex(16))
+    content = review_page(key, clips)
     if folder.exists():
         raise FileExistsError(folder)
     with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
@@ -47,16 +93,18 @@ def publish(folder, clips):
 
 
 def validate_key(key):
-    _require(isinstance(key, dict) and set(key) == {"format", "clips", "order", "nonce"}
-             and key["format"] == "pitch-phrase-key/1" and identity(key["clips"]) == MANIFEST
+    _require(isinstance(key, dict) and set(key) == {"format", "clips", "order", "nonce"},
+             "invalid-phrase-key")
+    edges, manifest, _ = study(key["format"])
+    _require(identity(key["clips"]) == manifest
              and isinstance(key["nonce"], str) and len(key["nonce"]) == 32
-             and isinstance(key["order"], list) and len(key["order"]) == 3*len(EDGES)
-             and all(pair in key["order"] for pair in pairs(EDGES)), "invalid-phrase-key")
+             and isinstance(key["order"], list) and len(key["order"]) == 3*len(edges)
+             and all(pair in key["order"] for pair in pairs(edges)), "invalid-phrase-key")
+    return edges
 
 
 def decode(key, report):
-    validate_key(key)
-    return score(key, report, EDGES)
+    return score(key, report, validate_key(key))
 
 
 def reissue(review, folder):
@@ -75,17 +123,22 @@ def reissue(review, folder):
              and len(state["audio"]) == len(names), "invalid-audio")
     clips = {name: base64.b64decode(audio, validate=True)
              for name, audio in zip(names, state["audio"])}
-    _require(text == page(key, clips), "page-key-mismatch")
-    return publish(folder, clips)
+    _require(text == review_page(key, clips), "page-key-mismatch")
+    return publish(folder, clips, key["format"])
 
 
 def summarize(records):
     """Each session contributes two ordered comparisons and one control per boundary."""
     seen = set()
-    totals = {edge: dict(comparisons=dict.fromkeys(("baseline", "trial", "same", "unsure"), 0),
-                         controls=dict.fromkeys(("A", "B", "same", "unsure"), 0)) for edge in EDGES}
+    totals = {}
     for key, report in records:
         result = decode(key, report)
+        if not seen:
+            kind = key["format"]
+            edges, manifest, output = study(kind)
+            totals = {edge: dict(comparisons=dict.fromkeys(("baseline", "trial", "same", "unsure"), 0),
+                                 controls=dict.fromkeys(("A", "B", "same", "unsure"), 0)) for edge in edges}
+        _require(key["format"] == kind, "mixed-studies")
         _require(result["session"] not in seen, "duplicate-session")
         seen.add(result["session"])
         for edge, row in totals.items():
@@ -93,14 +146,22 @@ def summarize(records):
                 row["comparisons"][choice] += count
             row["controls"][result["identicalPairs"][edge]] += 1
     _require(seen, "missing-session")
-    return dict(format="pitch-phrase-summary/1", manifest=MANIFEST, sessions=len(seen), edges=totals)
+    return dict(format=output, manifest=manifest, sessions=len(seen), edges=totals)
 
 
-def prepare(takes, folder, node):
+def prepare(takes, folder, node, transitions=False):
     _require(not folder.exists(), "output-exists")
     refs = _json(_document(EXAMPLES/"pitch_listen.json"))["results"]
     hashes = {row["file"]: row["sourceSha256"] for row in refs}
     clips = {}
+    if transitions:
+        for singer, start, left, right, kind in CASES:
+            source = takes/(singer+"_long_straight_a.wav")
+            with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(sys.stderr):
+                root = Path(tmp)
+                pair = check_edges(source, hashes[source.name], start, left, right, kind, root, node)
+                clips.update(transition_clips(singer, start, source.read_bytes(), root, pair))
+        return publish(folder, clips, TRANSITION)
     for singer, frames in CENTERS.items():
         source = takes/(singer+"_long_straight_a.wav")
         with tempfile.TemporaryDirectory() as tmp:
@@ -118,6 +179,7 @@ if __name__ == "__main__":
     create.add_argument("takes", type=Path)
     create.add_argument("folder", type=Path)
     create.add_argument("--node", default="node")
+    create.add_argument("--transitions", action="store_true", help="center on measured step increases")
     read = commands.add_parser("decode")
     read.add_argument("key", type=Path)
     read.add_argument("answers", type=Path)
@@ -129,7 +191,7 @@ if __name__ == "__main__":
                          metavar=("KEY", "ANSWERS"))
     args = parser.parse_args()
     if args.action == "prepare":
-        print(prepare(args.takes, args.folder, args.node))
+        print(prepare(args.takes, args.folder, args.node, args.transitions))
     elif args.action == "reissue":
         print(reissue(args.review, args.folder))
     elif args.action == "summarize":
