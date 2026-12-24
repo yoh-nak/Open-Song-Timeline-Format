@@ -37,7 +37,7 @@ Comparar cancelación mono y niveles suavizados por banda. Medir por separado la
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
-Verificar la búsqueda desde 4,5 kHz en cambios de tono y grabaciones instrumentales antes de modificar los valores iniciales.
+Comparar umbrales de detección del período en grabaciones de cuerdas y medir nuevos errores de octava.
 
 Prever solicitudes de solo lectura desde dispositivos y herramientas de LLM mediante un anfitrión que comprueba permisos. Ejecutar DSP local y devolver resultados limitados. Separar propuestas y aplicación aprobada. Conexión sin implementar.
 

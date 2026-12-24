@@ -1,4 +1,16 @@
 {
+  "弦楽器の実録音で周期検出のしきい値を比較し、新たなオクターブ誤判定も測定する。": {
+    "en": "Compare period detection thresholds on string recordings and measure new octave errors.",
+    "ja": "弦楽器の実録音で周期検出のしきい値を比較し、新たなオクターブ誤判定も測定する。",
+    "es": "Comparar umbrales de detección del período en grabaciones de cuerdas y medir nuevos errores de octava.",
+    "zh": "在弦乐录音上比较周期检测阈值，并测量新增的八度误判。"
+  },
+  "The offline onset-search-transfer/1 example compares peak search limits against 458 isolated annotations from six flute, violin and cello takes. Neither piano take qualified. Labels are nominal pitches.": {
+    "en": "The offline onset-search-transfer/1 example compares peak search limits against 458 isolated annotations from six flute, violin and cello takes. Neither piano take qualified. Labels are nominal pitches.",
+    "ja": "オフライン例 onset-search-transfer/1 はフルート、バイオリン、チェロの6録音で単音注釈458件に対するピーク探索範囲の影響を比較した。ピアノ2録音は該当なし。注釈は音符の基準音高を示す。",
+    "es": "El ejemplo sin conexión onset-search-transfer/1 compara límites de búsqueda en 458 notas aisladas de seis grabaciones de flauta, violín y violonchelo. Ninguna toma de piano cumplió el criterio. Las alturas son nominales.",
+    "zh": "离线示例 onset-search-transfer/1 在长笛、小提琴和大提琴6段录音的458个单音标注上对比峰值搜索范围。两段钢琴录音均无合格样本。标注为名义音高。"
+  },
   "ピーク探索の下限を4.5 kHzに広げた場合の誤判定を、音高変化と楽器の実録音で検証する。": {
     "en": "Check the 4.5 kHz peak search on pitch transitions and recorded instruments before changing defaults.",
     "ja": "ピーク探索の下限を4.5 kHzに広げた場合の誤判定を、音高変化と楽器の実録音で検証する。",
