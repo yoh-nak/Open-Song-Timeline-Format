@@ -15,7 +15,7 @@
 | Jobs · ジョブ · Tareas · 任务 | [11 Queue](#queue) · [12 Status](#status) · [13 Cancel preparation](#prepare-cancel) · [14 Clips](#clip-counts) |
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
-| Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) |
+| Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) |
 
 <a id="en"></a>
 ## English
@@ -1524,6 +1524,58 @@ No se evaluaron interpretaciones ni separación por instrumento.
 | ValueError | Invalid inputs, silent reference, edits / 入力不整合・無音の参照・編集中 / Datos inválidos, referencia muda o edición / 输入无效、参考静音或编辑 |
 | checkpoint() | Raise to cancel before blocks, hits or return / 例外で中止 / Excepción para cancelar / 抛出异常取消 |
 | JSON null | Zero output energy or missing peak shift / 出力エネルギーゼロ・ピーク位置不明 / Energía nula o pico ausente / 零输出能量或无峰值位移数据 |
+
+<a id="stereo-quality"></a>
+## separation-host/26 · Stereo HPSS / ステレオ評価 / HPSS estéreo / 立体声评估
+
+[hpss_quality.py](hpss_quality.py) · [check_hpss_stereo.py](check_hpss_stereo.py) ·
+[JSON](hpss-stereo.json) · [Mono / 共通条件 / Condiciones / 共通条件](#quality)
+
+`measure_hpss_stereo(song, harmonic_id, percussive_id, mix_id, left_hits, right_hits, *, block=65536, checkpoint=uninterrupted) -> dict`
+
+```sh
+python check_hpss_stereo.py LIBRARY
+```
+
+Windows x64 · Python 3.12.14 · installed rc.4 · MIT synthetic · 48 kHz · PCM16 · 192,017 frames
+
+| dB | left | right |
+|---|---:|---:|
+| H alone → P | −21.03 | −21.01 |
+| P alone → H | −10.94 | −10.74 |
+| Mix → H error | −16.49 | −12.05 |
+| Mix → P error | −5.80 | −4.88 |
+| Peak change | −1.01 … −0.61 | −1.86 … −1.53 |
+| First 10 ms energy change | −2.59 … −1.83 | −4.55 … −3.49 |
+
+```text
+L   12000      36000      60000     …   180000
+R      17536      41536      65536  …      185536
+                             ↑  block 2
+R(H) = −0.5 × reverse(L harmonic reference)
+R(P) = −0.75 × delay(L percussive reference, 5536 frames)
+```
+
+**日本語**　3つのステレオ素材を使い、原音先頭からの打音位置を左右別に指定します。
+各側に上記モノラルと同じ条件・戻り値が適用されます。モノラル用関数は従来どおりです。
+左右各8打のピーク移動は0フレーム。別試験で左右交換後の両出力は完全に入れ替わり、片側を
+無音にするとその側の両出力はゼロでした。左右で素材が異なるため、減衰量の差は左右の処理差を示しません。
+
+**English**　Use three stereo clips and source-relative hit frames per side. Each
+side follows the mono validation and result format. The mono call is unchanged.
+All 16 peak shifts were zero. Separate tests gave exact channel swaps and zero
+output on the silent side for both roles. Different inputs prevent attributing
+the attenuation difference to channel order.
+
+**Español**　Use tres clips estéreo y posiciones de golpes relativas al origen
+por canal. Cada lado conserva las condiciones y el formato mono. Los 16 picos
+mantuvieron su posición. Al invertir los canales se invirtieron ambas salidas
+exactamente. El lado silencioso permaneció en cero. Las señales distintas impiden
+atribuir la diferencia de atenuación al orden de los canales.
+
+**简体中文**　使用三个立体声片段，分别指定左右声道相对于原音起点的打击帧。
+每侧沿用单声道的校验规则和结果格式。16 个峰值均未偏移。另行交换声道后两个分量
+均精确互换，静音侧的两个输出均为零。左右信号不同，不能把衰减差异归因于声道顺序。
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
