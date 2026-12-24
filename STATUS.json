@@ -1,4 +1,13 @@
 {
+  "onsetDoublePeriod": {
+    "branch": "develop",
+    "verifiedSource": "ea35e701352186964df02ff155aae8f5d2daf556",
+    "scope": "examples/sdk/audio-analysis/onset_double_period.py, test_onset_double_period.py, double-period.md. Offline onset-double-period/1.",
+    "verified": "Windows x64 Python 3.12.14 mono 44100 Hz. 106 analysis tests and 12 catalog tests. 1087 centers, 596 agreed, 545 nearby minima. Supported rule changed six estimates. Violin 2659 frame 760798 recovered at 294.86 Hz. Four matches lost.",
+    "limits": "Exploratory on same recordings. No DAW, SDK export or automatic correction.",
+    "next": "Compare both periods in adjacent windows on the six selected centers and check for false octave drops.",
+    "command": "cd examples/sdk/audio-analysis && python onset_double_period.py MUSICNET_DIR fresh-double.json"
+  },
   "embeddedLimiterTrimHistory": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "e88b14fbcecc4ace17f182f7a844c3e84e69e40e",
