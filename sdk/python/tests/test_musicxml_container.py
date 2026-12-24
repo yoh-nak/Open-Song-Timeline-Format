@@ -25,7 +25,7 @@ def bundle(xml, path="music/part.xml", extra=False):
 
 
 class Container(unittest.TestCase):
-    def run_cli(self, action, source, reject=False, added=None):
+    def run_cli(self, action, source, reject=False, added=None, stems=None):
         with TemporaryDirectory() as folder:
             src, dst = Path(folder) / "入力", Path(folder) / "output"
             src.write_bytes(source)
@@ -45,7 +45,16 @@ class Container(unittest.TestCase):
             self.assertEqual(report["sourceSha256"], sha256(source).hexdigest())
             self.assertEqual(report["outputSha256"], sha256(result).hexdigest())
             self.assertEqual(report.get("addedPickupRests"), added)
+            self.assertEqual(report.get("addedStemCount"), stems)
             return result
+
+    def test_tied_pickup_archive(self):
+        xml = (FIXTURES / "tied-pickup.musicxml").read_bytes()
+        added = [{"partNumber": 1, "voice": 2, "durationTicks": 720}]
+        score = self.run_cli("import-musicxml", xml, added=added, stems=3)
+        self.assertEqual(self.run_cli("import-musicxml", bundle(xml), added=added, stems=3), score)
+        packed = self.run_cli("export-mxl", score)
+        self.assertEqual(self.run_cli("import-musicxml", packed), score)
 
     def test_omitted_pickup_voice(self):
         xml = (FIXTURES / "mixed-pickup.musicxml").read_bytes()

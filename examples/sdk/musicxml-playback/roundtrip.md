@@ -231,3 +231,31 @@ ostf-convert export-musicxml mixed.ostf mixed.musicxml
 - ZH · 首个隐式小节须明确标出唯一声部的编号，后续各小节须有两个声部。声部或分谱之间弱起长度不一致时拒绝导入。
 
 Windows x64 · CPython 3.12.14 · `test_mixed_pickup_positions` · 46 × 2 = 92 · 3/4, 4/4, 5/8, 6/8, 7/8, 9/8, 12/8 · MusicXML 4.0 XSD · Verovio 5.6.0 · [Setup](#pickup-reader)
+
+<a id="tied-pickup"></a>
+
+## Tied pickup / 弱起のタイと符尾 / Anacrusa con ligadura / 弱起延音线
+
+[MusicXML 4.0 · tied-pickup.musicxml](tied-pickup.musicxml) · Python CLI (develop) · OSTF Core 6.0.0
+
+~~~sh
+ostf-convert import-musicxml examples/sdk/musicxml-playback/tied-pickup.musicxml tied.ostf
+ostf-convert export-musicxml tied.ostf tied.musicxml
+~~~
+
+| Source Tick | 480–720 | 720–960 | 960–1200 |
+|---|---|---|---|
+| 1 ↑ | C4 (start) | C4 (stop) | ← C4 |
+| 2 ↓ | rest | C3 | rest |
+
+**JA** 第1声部のC4は480 Tickで始まり、720 Tickの小節線で弾き直さず1200 Tickまで続きます。第2声部は720 Tickで入ります。同じ五線の2声部で符尾の向きが省略されている場合、再出力時の向きを補います。この例では3か所です。明記された向きやタイを再現できない場合は保存しません。
+
+**EN** C4 lasts from tick 480 to 1200 without a new attack at the barline (720), where voice 2 enters. On one staff with two voices the importer fills absent stem directions from the SDK projection, three here. Explicit directions or ties that cannot be reproduced block import.
+
+**ES** El do4 suena del tick 480 al 1200 sin nuevo ataque en el 720, donde entra la segunda voz. Con dos voces en un pentagrama se completan las direcciones de plica omitidas según la salida del SDK, tres aquí. Si no se pueden reproducir las direcciones o ligaduras indicadas, se rechaza la importación.
+
+**ZH** C4 从第 480 Tick 延续到第 1200 Tick，在第 720 Tick 的小节线处不重新起音，此时第二声部进入。同一谱表有两个声部时，按 SDK 导出结果补全省略的符干方向，本例共三处。无法还原明确指定的符干方向或延音线时拒绝导入。
+
+`addedStemCount` → `3` · `addedPickupRests` → `[{"partNumber":1,"voice":2,"durationTicks":720}]`
+
+Windows x64 · CPython 3.12.14 · `test_tied_pickup_without_stems` · 46 × 2 = 92 · 3/4, 4/4, 5/8, 6/8, 7/8, 9/8, 12/8 · MusicXML 4.0 XSD · Verovio 5.6.0 · [Setup](#pickup-reader)

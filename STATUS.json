@@ -29021,7 +29021,8 @@
     "groupedBeamXml": "Development Python CLI, sdk/python/src/ostf_sdk/_musicxml_export.py and _musicxml_import.py preserve numbered beams and hooks, reject manual split ownership loss. Windows x64 CPython 3.12.14, 29 MusicXML tests including 118 XML projections, examples/sdk/musicxml-playback/grouped-beams.musicxml replayed through MXL. No external editor or XSD on new cases. No release.",
     "silentPickupXml": "Develop Python CLI sdk/python/src/ostf_sdk/_musicxml_export.py and _musicxml_import.py spell silent pickups by beat and normalize previous SDK input. Windows x64 CPython 3.12.14 lxml 6.1.1 Verovio 5.6.0 with W3C 4.0 XSD, 32 tests including 118 grouped tuplet cases, 46 pickups and two mixed-meter piano scores. No DAW or audio test. See examples/sdk/musicxml-playback/roundtrip.md#pickup-reader.",
     "mixedPickupXml": "Develop Python CLI sdk/python/src/ostf_sdk/_musicxml_import.py reports addedPickupRests. Windows x64 CPython 3.12.14, 35 MusicXML tests, 92 two-part pickups with XSD 4.0 and Verovio 5.6.0, XML/MXL chord replay. No DAW or audio. examples/sdk/musicxml-playback/roundtrip.md#mixed-pickup",
-    "next": "Check single-staff two-voice pickup completion and ties crossing the first downbeat."
+    "tiedPickupXml": "Develop Python CLI sdk/python/src/ostf_sdk/_musicxml_import.py reports addedStemCount for two voices on one staff. Windows x64 CPython 3.12.14, 38 MusicXML tests, 92 tied pickups with XSD 4.0 and Verovio 5.6.0, XML/MXL replay. No DAW or audio. examples/sdk/musicxml-playback/roundtrip.md#tied-pickup",
+    "next": "Check same-pitch ties in simultaneous voices and partial chord ties across the pickup boundary."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",
