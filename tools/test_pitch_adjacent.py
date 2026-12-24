@@ -7,11 +7,25 @@ import tempfile
 
 from pitch_handoff import EXAMPLES, encode, preview
 from pitch_history import HISTORY, step
-from pitch_revise_span import _restore_points
+from pitch_revise_span import _edit_points, _restore_points
 from pitch_session import _require, _session, _sha
 
 
 def limits():
+    ramp = [[0, 0], [100, 1]]
+    _require(_edit_points(ramp, [[0, 50, 100, "relative"], [50, 100, 100, "relative"]])
+             == [[0, 100], [100, 101]], "unnecessary-cut")
+    _require(_edit_points([[0, 500], [49, 500], [50, 600], [100, 600]],
+                          [[0, 50, 100, "relative"], [50, 100, -100, "replace"]])
+             == [[0, 600], [49, 600], [50, -100], [100, -100]], "discarded-overflow")
+    for rows, reason in (([[0, 50, 100, "relative"], [50, 100, 200, "relative"]], "fractional-guard"),
+                         ([[0, 50, 600, "relative"], [50, 100, 600, "relative"]], "shift-out-of-range")):
+        try:
+            _edit_points(ramp, rows)
+        except ValueError as exc:
+            _require(str(exc) == reason, "wrong-edit-refusal")
+        else:
+            raise AssertionError("invalid adjacent edit accepted")
     left = [[i, i % 2] for i in range(128)] + [[300, 0]]
     right = [[0, 0]] + [[i, i % 2] for i in range(128, 255)] + [[300, 1]]
     current = [[0, 0]] + [[i, 1] for i in range(128, 301)]
@@ -78,6 +92,36 @@ def verify(source, ref, root, node, workers):
         else:
             raise AssertionError("rounded retained guard")
     _require(record.read_bytes() == raw, "changed-history")
+    # Independently authored curves for both mixed orders and a continuous shift.
+    cases = [
+        (0, [100, "relative"], [-200, "replace"],
+         [[a, -50], [(a+cut)//2, 200], [cut-1, 50], [cut, -200], [b, -200]]),
+        (1, [200, "replace"], [-100, "relative"],
+         [[a, 200], [cut-1, 200], [cut, 20], [(cut+b)//2, -200], [b, 50]]),
+        (2, [100, "relative"], [100, "relative"], [[a, 100], [b, 101]])]
+    for index, left, right, points in cases:
+        baseline = root/f"expected{index}"
+        curve.write_bytes(encode(dict(format="pitch-curve-v1", analysisSha256=data["analysisSha256"],
+                                      points=points)))
+        preview(source, info, curve, baseline)
+        raw = encode(dict(format=HISTORY, cursor=index, versions=versions))
+        path = root/f"input{index}.json"
+        path.write_bytes(raw)
+        rows = [[a, cut, *left], [cut, b, *right]]
+        reference = None
+        for k, worker in enumerate(workers):
+            folder = root/f"edit{index}-{k}"
+            result = step("edit", source, path, _sha(raw), folder, node=node, native=worker,
+                          plan=rows[::-1] if k % 2 else rows)
+            for file in ("edit.json", "preview.wav"):
+                _require((folder/file).read_bytes() == (baseline/file).read_bytes(), "wrong-adjacent-edit")
+            wav = (folder/"preview.wav").read_bytes()
+            _require(wav[:lo] == audio[index][:lo] and wav[hi:] == audio[index][hi:]
+                     and wav[split-2:split+2] == audio[index][split-2:split+2], "changed-boundary")
+            if reference is None:
+                reference = result
+            _require(result == reference and result["cursor"] == index+1, "edit-drift")
+        _require(path.read_bytes() == raw, "input-history-changed")
     print(source.name, a, cut, b, len(workers), "routes exact", flush=True)
 
 

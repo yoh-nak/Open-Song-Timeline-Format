@@ -874,3 +874,26 @@ python -B tools/test_pitch_adjacent.py artifacts/pitch-listen-v1 --native LLVM_P
 | m2 | 44100–47964 | 47964–51828 |
 
 Windows x64 · Python 3.12.14 · Node 24.19.0 alone and with existing Clang 23.1.6 / MSVC 19.44.35230 workers. Four sustained vowels split at their midpoints, 44100 Hz. Left −150 → +100 → −50 cent, right +120 → −100 → +150 cent. The displaced ramp from 0 to 1 cent has a half-cent value at the cut. Mixed and shared donor WAVs matched 12/12 each, including the original samples on either side of the cut. Left-only restoration rejected 12/12. Curve-only checks accepted 256 final points and rejected 257. Same DSP fades. No listening or DAW test.
+
+<a id="adjacent-edit"></a>
+
+### Adjacent pitch edits · Experimental
+
+[Batch syntax](#batch-span) · [Fixtures and command](#adjacent-restore) · [Curve implementation](pitch_revise_span.py)
+
+```json
+[[66150,70014,100,"relative"],[70014,73878,-200,"replace"]]
+```
+
+- JA　f1 の例では70013フレームまで既存カーブに100 cent加算し、70014からは原音に対する差を−200 centに固定します。各区間を編集前のカーブから計算します。同じ加算量が連続するときは内部に不要な点を作りません。残す境界値が整数でない場合、±600 centを超える場合、完成後に256点を超える場合は一括で拒否します。
+- EN　For f1, add 100 cents through frame 70013, then set the offset from the source to −200 cents from 70014. All spans use the pre-edit curve. Equal adjacent shifts need no new interior point. Reject fractional required guards, offsets outside ±600 cents or more than 256 final points.
+- ES　En f1 se suman 100 cents hasta el cuadro 70013 y se fija el desplazamiento en −200 desde 70014. Cada tramo usa la curva inicial. Desplazamientos iguales contiguos no necesitan otro punto. Se rechazan límites necesarios fraccionarios, valores fuera de ±600 cents o más de 256 puntos finales.
+- ZH　f1 示例中直到第 70013 帧都在原曲线上加 100 音分，从第 70014 帧起固定为相对原音 −200 音分。各区间均以编辑前曲线计算。连续相同偏移无需新增内部点。必需边界为非整数、超出 ±600 音分或最终超过 256 点时拒绝整批。
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 alone and with existing Clang 23.1.6 and MSVC 19.44.35230 workers. Four sustained VocalSet vowels split at the midpoint. Each case matched an independently specified reference curve render, including WAV, edit record, exterior and both seam samples. DSP fades unchanged. No DAW or listening test.
+
+| Left | Right | Exact across 4 takes × 3 routes |
+|---|---|---|
+| relative +100 | replace −200 | 12/12 |
+| replace +200 | relative −100 | 12/12 |
+| relative +100 | relative +100 | 12/12 |
