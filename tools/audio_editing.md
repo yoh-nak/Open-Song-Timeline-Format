@@ -897,3 +897,38 @@ Windows x64 · Python 3.12.14 · Node 24.19.0 alone and with existing Clang 23.1
 | relative +100 | replace −200 | 12/12 |
 | replace +200 | relative −100 | 12/12 |
 | relative +100 | relative +100 | 12/12 |
+
+<a id="pitch-motion"></a>
+
+### Pitch motion after adjacent edits · Experimental
+
+[Measurement CLI](pitch_motion.py) · [Regression](test_pitch_motion.py) · [VocalSet credits](../sdk/portable-dsp/examples/c-api/pitch_listen.json)
+
+```sh
+python -B tools/pitch_motion.py source.wav edit.json HANDOFF_SHA256
+python -B tools/test_pitch_motion.py artifacts/pitch-listen-v1
+```
+
+- JA　試聴時に保存した照合値で元音声と編集記録を確認し、再レンダー後に同じ位置で音程を測ります。各有声区間の移調量は一定でも、元の歌声の音程は動きます。移調誤差は実測した音程差から指定値を引いた値です。変化量の誤差は同じ区間内の隣接窓でこの誤差がどれだけ変わったかを表します。
+- EN　Reopen with the retained handoff digest and measure source and render at matching positions. The requested offset stays constant within each voiced span while the singer’s pitch moves. Shift error is the measured shift minus the request. Step error is the difference between successive shift errors within that span.
+- ES　Use el resumen de la vista previa para verificar y renderizar. Compare original y resultado en las mismas posiciones. El desplazamiento solicitado es constante por tramo aunque varíe la voz. El error de desplazamiento es el medido menos el solicitado. El error de cambio es la diferencia de errores consecutivos en el tramo.
+- ZH　用预览时保存的摘要核验后重新渲染，在相同位置测量原音和输出。各有声区间的偏移量固定，歌声音高可变化。移调误差为实测偏移减去请求值，变化误差为同一区间相邻窗口移调误差之差。
+
+| pitch-motion/1 | Contract |
+|---|---|
+| receipt, checks | Recheck original and render identity, length, exterior, dry PCM and samples touching each seam. Optional --native takes an absolute trusted worker path. |
+| spans, windows | Centered non-overlapping windows of 4 × ceil(rate / 80) frames. Each side has at least half a window of clearance. Both measurements use yin-cmnd-v1. |
+| measured | At least two windows, pitch detected and periodicity ≥ 0.95 on both sides throughout. Errors in cents. |
+| unreliable | Keep individual windows, null error for unreliable pairs and no span maxima. |
+| too-short, variable-offset, unvoiced, undetected | No estimate. A measurement report does not certify audio quality. |
+
+Windows x64 · Python 3.12.14 · Node 24.19.0 · 44100 Hz mono PCM16 · four selected moving passages in sustained vowels. Each start covers two contiguous 11040-frame spans with four 2208-frame windows each. First −200 cent relative to zero, second +200 cent fixed. All 32 pairs measured. No added frames or delay. Boundary and exterior samples matched. Regression limits of 5 cents per metric were set after observing these fixtures.
+
+| Take | Start frame | Source range per span (cent) | Max absolute shift error | Max absolute step error |
+|---|---:|---:|---:|---:|
+| f1 | 437736 | 130.419 / 118.558 | 2.268 | 2.958 |
+| f2 | 152904 | 113.320 / 102.781 | 2.373 | 3.223 |
+| m1 | 191544 | 46.164 / 73.468 | 0.351 | 0.447 |
+| m2 | 52440 | 25.491 / 59.958 | 1.241 | 1.515 |
+
+Existing Clang and MSVC worker reports matched on f1. Same estimator on both sides, no independent pitch labels, lyrical phrases, vibrato qualification, DAW or listening test. DSP boundaries unchanged.
