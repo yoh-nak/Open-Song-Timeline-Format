@@ -1131,6 +1131,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+The offline onset-octave-boundary/1 comparison kept the noise regression above 5 kHz. With synthetic 294 Hz and interference starting at 4704 Hz, extending peak search to 4.5 kHz recovered all 72 deferred decisions within 25 cents. Defaults unchanged.
+
 The offline onset-octave-probe/1 diagnostic tested explicit peak and suboctave candidates. It deferred 176 incorrect lower choices on brief high notes and all transitions. This is separate from native pitch estimation.
 
 The offline onset-octave-context/1 example reused 19 flagged synthetic centers. With a central spectral check, 27 of 38 steady trials fell within 25 cents and all 114 transitions were deferred.

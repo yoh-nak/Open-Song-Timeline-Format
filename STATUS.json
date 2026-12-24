@@ -1,4 +1,13 @@
 {
+  "onsetOctaveBoundary": {
+    "branch": "develop",
+    "verifiedSource": "7616d26b10a8743a4a80ebfce5156033211fc896",
+    "scope": "examples/sdk/audio-analysis/onset_octave_boundary.py, test_onset_octave_boundary.py, octave-boundary.md. Offline onset-octave-boundary/1.",
+    "verified": "Windows x64 Python 3.12.14, mono 44100 Hz. 40 analysis tests, 12 catalog tests. Prior 432 centers byte-identical. Default 153/441, extended 441/441 within 25 cents for both center and steady trials. At 5020 Hz default removed no peaks in 72 centers, at 5050 Hz it removed peaks in all 72.",
+    "limits": "Synthetic steady 294 Hz only. No DAW, external access, SDK export or default change.",
+    "next": "Check the 4.5 kHz peak search on pitch transitions and recorded instruments before changing defaults.",
+    "command": "cd examples/sdk/audio-analysis && python onset_octave_boundary.py fresh-boundary.json"
+  },
   "embeddedLimiterOutputEvents": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "c39e7579e9f68da812eac631805df5decb78c628",
