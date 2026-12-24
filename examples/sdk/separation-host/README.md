@@ -16,7 +16,7 @@
 | Results · 結果 · Resultados · 结果 | [15 Failure](#failure) · [16 Finish](#finish-result) · [17 Submit](#submit-result) · [18 Capacity](#queue-status) · [19 Cancel waiting](#cancel-queued) · [20 Collect](#collect) |
 | Preview · 試聴 · Vista previa · 预览 | [21 Mix](#preview) · [22 Solo](#solo) · [23 A/B](#compare) |
 | Quality · 品質 · Calidad · 质量 | [24 PCM16](#reconstruction) · [25 HPSS](#quality) · [26 Stereo](#stereo-quality) · [27 L/R](#interaction) · [28 A/B](#modes) |
-| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) · [30 WAV × 2](#export-modes) · [31 Import](#import-modes) · [32 Check](#verify-modes) |
+| One WAV · 1本から比較 · Un WAV · 单个 WAV | [29 S/L/R](#prepare-modes) · [30 WAV × 2](#export-modes) · [31 Import](#import-modes) · [32 Check](#verify-modes) · [33 Range](#verify-range) |
 
 <a id="en"></a>
 ## English
@@ -1916,7 +1916,7 @@ omite, se confía en el manifiesto. Solo para uso sin conexión.
 
 [import_modes.py](import_modes.py) · [check_import_modes.py](check_import_modes.py) · [StereoPair](#import-modes)
 
-`StereoPair.measure_reconstruction(source, *, block=65536, limit=None, checkpoint=...) -> dict`
+`StereoPair.measure_reconstruction(source, *, start=None, frames=None, block=65536, limit=None, checkpoint=...) -> dict`
 
 ```sh
 python -I -S import_modes.py new-pair --source input.wav --limit 0.00004
@@ -1980,6 +1980,62 @@ detectar cambios en la posición guardada.
 | CLI --limit | Requires --source. JSON + exit 1 if exceeded / 超過時は終了値1 / código 1 al superar el límite / 超限时退出码为 1 |
 | ValueError | Source mismatch, range or closed pair / 原音不一致・範囲・終了後の測定 / Original distinto, rango o par cerrado / 原音不匹配、范围错误或已关闭 |
 | checkpoint() | Raise to cancel without a partial report / 例外で中止・途中結果なし / Excepción para cancelar sin informe parcial / 抛出异常取消，不返回部分结果 |
+
+<a id="verify-range"></a>
+## separation-host/33 · Timeline selection / 選択区間の照合 / Selección temporal / 时间线选区
+
+[import_modes.py](import_modes.py) · [check_import_modes.py](check_import_modes.py) · [StereoPair.measure_reconstruction](#verify-modes)
+
+`StereoPair.open_reference(source, *, checkpoint=...) -> ContextManager[Reference]`
+
+`Reference.measure(start=None, frames=None, *, block=65536, limit=None, checkpoint=...) -> dict`
+
+```sh
+python -I -S import_modes.py new-pair --source input.wav --start 0 --frames 4096 --limit 0.00004
+```
+
+```python
+from import_modes import StereoPair
+
+with StereoPair.open("new-pair") as pair, pair.open_reference("input.wav") as ref:
+    for start in (pair.timeline_start, pair.timeline_start + pair.frames - 1):
+        report = ref.measure(start, 4096)
+        print(report["timeline_start"], report["frames"], report["left"]["rms"])
+```
+
+```text
+T = timeline_start, N = 70,037
+request    [T − 13 ─────────────── T + N + 90)
+measured          [T ────── T + N)              70,037 frames
+request                  [T + N − 1 ────────→
+measured                 [T + N − 1, T + N)          1 frame
+```
+
+**日本語**　開始位置はタイムラインの絶対フレーム、長さは正のフレーム数です。両方を省くと
+従来の全区間レポートを返します。指定時は原音と重なる部分だけを集計し、実測範囲の
+input_start と timeline_start を10進文字列、frames を整数で返します。CLIでは
+reconstruction 内の値です。open_reference は原音全体を一度照合して一時コピーを保持します。
+同じスレッドで順番に測定し、原音を更新したら開き直します。重なりなし、片方だけの指定、
+範囲外の値、終了後の使用は ValueError です。
+
+**English**　Supply an absolute timeline start and a positive frame count together.
+Omit both for the existing whole-clip report. Only overlapping frames contribute.
+Selected reports give actual input_start and timeline_start as decimal strings
+and frames as an integer under reconstruction in the CLI. open_reference verifies
+and snapshots the entire original once. Measure serially on one thread and reopen
+after edits. No overlap, partial or invalid arguments and closed references raise ValueError.
+
+**Español**　Indique juntos el inicio absoluto y la cantidad positiva de fotogramas.
+Omita ambos para medir el clip completo. Solo cuenta la intersección. La sección
+reconstruction de la CLI devuelve los inicios efectivos input_start y timeline_start
+como cadenas decimales y frames como entero. open_reference verifica y copia el original
+completo una vez. Mida en serie en un hilo y vuelva a abrir tras cambios. Una selección
+vacía, incompleta o inválida y una referencia cerrada generan ValueError.
+
+**简体中文**　同时指定时间线绝对起始帧和正帧数，省略两者则沿用整段报告。只统计与原音重叠
+的部分。命令行的 reconstruction 中，实际起点 input_start 和 timeline_start 为十进制字符串，
+frames 为整数。open_reference 一次校验并暂存整份原音，在同一线程依次测量，修改原音后需重新打开。
+无重叠、参数缺失或无效、引用关闭后使用均抛出 ValueError。
 
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
