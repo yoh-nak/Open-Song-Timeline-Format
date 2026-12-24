@@ -251,6 +251,21 @@ class MixQueue:
         progress.stop.set()
         future.cancel()
 
+    def cancel_queued(self, jobs=None):
+        """Cancel only tickets still waiting for the worker. Return newly cancelled tickets."""
+        self._check()
+        selected = tuple(self._jobs) if jobs is None else tuple(dict.fromkeys(jobs))
+        # Validate the whole selection before changing any ticket.
+        targets = [(job, self._jobs[job]) for job in selected]
+        cancelled = []
+        for job, (_, _, progress, future) in targets:
+            # Future.cancel arbitrates the race with worker startup. Setting the
+            # stop event before winning that race would interrupt a running export.
+            if not progress.stop.is_set() and future.cancel():
+                progress.stop.set()
+                cancelled.append(job)
+        return tuple(cancelled)
+
     def finish(self, job):
         """Poll on the editor thread. Consume a completed job exactly once."""
         return self._finish(job, structured=False).state
