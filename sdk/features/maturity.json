@@ -2567,19 +2567,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Level and phase study, 833/1152 within 25 cents. Review flags include both gains and losses. No edits. [Level and phase](../../examples/sdk/audio-analysis/noise-phase.md)"
+      "19 selected synthetic centers. Within 25 cents in 27/38 steady trials. All 114 transitions deferred. No edits. [Octave context](../../examples/sdk/audio-analysis/octave-context.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成音の振幅比と位相差を変えた1152窓中833窓が25セント以内。確認フラグには改善と悪化の両方が含まれます。原音は編集しません。 [振幅比と位相差](../../examples/sdk/audio-analysis/noise-phase.md)"
+      "合成音19窓の前後を比較。音高一定では38件中27件が25セント以内。音高変化時の114件は全件保留し、原音を編集しません。 [前後の窓とオクターブ判定](../../examples/sdk/audio-analysis/octave-context.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Amplitud y fase, 833/1152 dentro de 25 cents. Las alertas incluyen mejoras y pérdidas. Sin edición. [Amplitud y fase](../../examples/sdk/audio-analysis/noise-phase.md)"
+      "19 centros sintéticos. 27/38 aciertos dentro de 25 cents con tono estable. 114 transiciones sin decidir. Sin edición. [Contexto de octava](../../examples/sdk/audio-analysis/octave-context.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "振幅比和相位差测试1152窗中833窗在25音分以内。复核标记同时包含改善和退步。未编辑原音。 [振幅比与相位差](../../examples/sdk/audio-analysis/noise-phase.md)"
+      "复用19个合成中心窗口，恒定音高38例中27例在25音分以内。114个变化条件均暂缓判断。未编辑原音。 [八度判断与相邻窗口](../../examples/sdk/audio-analysis/octave-context.md)"
     ]
   },
   "noise-reduction": {

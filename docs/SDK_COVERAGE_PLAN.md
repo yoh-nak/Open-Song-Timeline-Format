@@ -1714,6 +1714,8 @@ The audio-analysis example compares equal counts of weak peaks at three minimum 
 
 The audio-analysis example compares optional weak peak filtering with no additions and five fixed additions on separate string excerpts.
 
+The offline onset-octave-context/1 example reused 19 flagged synthetic centers. With a central spectral check, 27 of 38 steady trials fell within 25 cents and all 114 transitions were deferred.
+
 In the offline onset-noise-phase/1 study, varying amplitude and phase yielded 833 of 1152 synthetic windows within 25 cents versus 599 sequentially. Review flags covered 17 gains and two losses.
 
 In the offline onset-noise-joint/1 study, joint fitting increased synthetic close pairs within 25 cents from 16 to 183 of 216. Both components had equal amplitude and initial phase.
