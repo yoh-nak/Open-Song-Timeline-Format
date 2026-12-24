@@ -982,3 +982,39 @@ The clip starts at original frame 79380 (m2) or 273420 (f1). Each new WAV has it
 All 35 interior windows measured in both directions. Maximum shift and step errors were 2.732 and 3.635 cents. The existing 5-cent regression limits apply to these measurements. No native worker or DAW was used here.
 
 Additive diagnostics in `pitch-motion/1` include `unchangedEdges.leadingFrames` and `trailingFrames` for voiced spans. Both equal the full span length when unchanged. They count exact PCM16 matches including incidental matches. They do not specify fade length. In `pitch-motion-pair/1` the counts are grouped under `unchangedEdges.up` and `unchangedEdges.down` for comparable spans. Both reports include `dryFrames` for verified unvoiced or undetected spans. Existing measurement windows and DSP are unchanged.
+
+#### Waveform steps at edit transitions · Experimental
+
+Run the edge regression above. The same `pitch_motion.py` commands now include `transitionSteps` on voiced spans and `transitionSteps.up` / `.down` on comparable pairs. No change to DSP or saved edits.
+
+- JA　波形が初めて原音と異なる位置と、最後に原音へ戻る位置で、隣接サンプルの差が編集でどう変わったかを測ります。各位置から編集側へ約25ミリ秒の範囲でも、同じフレームで振幅差の絶対値が最も増えた位置を記録します。試聴箇所の選定に使えます。数値だけではクリックの有無を判定できません。
+- EN　Measure the change in the sample step where PCM first differs and where it returns to the source. Search about 25 ms inward for the largest same-frame increase in step magnitude. These locations guide listening. They do not establish audible clicks.
+- ES　Se mide el cambio del salto entre muestras al salir del original y al volver a él. En unos 25 ms hacia el interior se localiza el mayor aumento de magnitud en la misma trama. Sirve para orientar la escucha. No determina si hay clics audibles.
+- ZH　在波形首次偏离原音和最终回到原音的位置测量相邻采样差的变化。向编辑区内搜索约 25 毫秒，定位同一帧上采样差绝对值增幅最大的位置。这些位置供试听参考，无法单凭数值判断是否有可闻爆音。
+
+For each side (`leading`, `trailing`), step i = PCM[i] − PCM[i−1] in signed PCM16 counts, with wide integer arithmetic. Frame indices use the original WAV clock. An unchanged voiced span has null diagnostics. Dry spans omit them.
+
+| Field | Meaning |
+|---|---|
+| joinFrame, joinDelta | First differing frame or first matching frame after the last difference. Rendered step minus source step there. |
+| stepStartFrame, stepCount | Half-open range of step indices, including the join. Count = min(ceil(rate / 40), length from first through last differing frame). The windows can overlap. |
+| sourcePeak, renderedPeak | Independent maxima of absolute step size within that same range. |
+| maxIncrease, maxIncreaseFrame | Largest positive value of abs(rendered step) − abs(source step) at the same frame, with earliest tie. Zero and null if none. |
+
+Measured on the two clips above. Each row covers four joins, each with 1103 steps. The two maxima can occur at different positions. The final column locates the largest increase in the edited window.
+
+| Clip | Shift (cent) | Max absolute join delta | Max increase | Local frame |
+|---|---:|---:|---:|---:|
+| m2 | +200 | 4 | 1113 | 87124 |
+| m2 | −200 | 4 | 892 | 87195 |
+| f1 | +200 | 50 | 1956 | 87619 |
+| f1 | −200 | 36 | 1433 | 87615 |
+
+For f1 +200 the trailing join is at clip frame 88138 (recording frame 361558). The largest increase occurs 519 frames earlier at 87619 (recording frame 361039). Independent source and output peaks in that window were 1933 and 2075. Phase changes alone can move peaks. No perceptual threshold was applied.
+
+Repeat `--native` on the edge regression command with absolute paths to trusted pitch_pcm workers. Both existing Windows x64 workers reproduced all four Node reports including WAV digests and transition diagnostics.
+
+| Worker | SHA-256 |
+|---|---|
+| Clang | `53f405c857e1de00f47f5a1ac4df398ae6c9ab1e3cccae09c373fd10caa00182` |
+| MSVC | `be8177244228fb1678fc92386574afa34c5cbb977e62e8d5f556fe988a019aa4` |
