@@ -1199,3 +1199,32 @@ Baseline is the current shifted render. Trial applies the accepted fades around 
 | m2 | 63480 | +200 → −200 | both | 82 |
 
 Windows x64, Python 3.12.14 and Node 24.19.0. The MSVC 19.44.35230 preparation matched the LLVM-MinGW Clang 23.1.6 manifest. Reconstructing each selected fade from baseline and original samples matched the full candidate excerpts. Two simulated sessions yielded 24 comparisons and 12 controls. Edge 159.0.4402.78 completed 36 muted plays and downloaded 18 simulated answers bound to the page. No listener judgments or default renderer changes.
+
+#### Isolating each side of a cut · Experimental
+
+[Prepare and score](pitch_phrase_listen.py) · [PCM and session checks](test_pitch_phrase_listen.py)
+
+- JA　前後ともフェード候補を採用した2か所を使い、境界の前か後の片方だけを切り替えます。もう片方はフェードなしとありの両条件で固定します。AとBの移調設定は同じです。試聴者には listen.html だけを渡し、中央の直前と直後に注目してもらいます。音質の優劣は未評価です。
+- EN　At each of two cuts, switch one fade while holding the opposite side fixed, first without and then with its fade. Playback order is randomized. Both versions use the same shifts. Share only listen.html. Listen just before and after the center. Audible preference is unknown.
+- ES　En cada uno de los dos cortes se cambia un solo fundido. El lado opuesto se mantiene fijo con o sin fundido. A y B usan la misma transposición. Comparta solo listen.html y escuche justo antes y después del centro. Aún no se ha evaluado la preferencia auditiva.
+- ZH　在两处交界分别切换前段或后段的渐变，另一段固定为开启或关闭渐变。A 和 B 的移调设置相同。仅分享 listen.html，留意中央位置前后的声音。听感偏好尚未评估。
+
+```sh
+python -B tools/pitch_phrase_listen.py sides review-adjacent review-sides
+python -B tools/test_pitch_phrase_listen.py review-sides artifacts/pitch-listen-v1 --other-study review-adjacent
+python -B tools/pitch_phrase_listen.py reissue review-sides another-session
+python -B tools/pitch_phrase_listen.py summarize --pair review-sides/key.json pitch-edge-answers.json
+```
+
+Use the verified adjacent review above as input. The tool checks its key, embedded WAV hashes and complete page without executing the page. It reuses the matched PCM halves at the original cut in both repetitions. No new render is needed. Keep each key private. Use a fresh session per listener. A different study, replaced clip or edited page is rejected.
+
+In `pitch-sides-key/1` and `pitch-sides-summary/1` each location ends with the side being assessed and the state of the opposite fade. Baseline disables the assessed fade. Trial enables it. Counts and repeatsByControl stay separate for all eight conditions.
+
+| Suffix | Baseline | Trial |
+|---|---|---|
+| before:off | neither | before only |
+| before:on | after only | both |
+| after:off | neither | after only |
+| after:on | before only | both |
+
+Windows x64, Python 3.12.14, Node 24.19.0. For f1 frame 448776 (−200 → +200 cents), 44 frames differed per comparison. For m2 frame 63480 (+200 → −200 cents), 41 differed. In all eight comparisons the opposite half was byte-identical. Each comparison appears in both orders with a baseline/baseline control. Two simulated sessions gave 32 comparisons and 16 controls. Edge 159.0.4402.78 completed 48 muted plays and downloaded 24 simulated answers for one session. All five review modes passed regression checks. No human responses or change to SDK rendering.

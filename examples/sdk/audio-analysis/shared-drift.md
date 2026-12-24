@@ -1,6 +1,6 @@
 # Shared pitch shifts / 共通の音高変位 / Desplazamiento común / 共同音高偏移
 
-[Audio analysis](README.md) · [Local periods](period-drift.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Instrument comparison / 楽器別の周期比較 / Por instrumento / 分乐器比较](period-transfer.md) · [Local periods](period-drift.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · 2048 frames/window · six selected centers

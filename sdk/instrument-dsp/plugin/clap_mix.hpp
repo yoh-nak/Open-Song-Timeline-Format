@@ -48,7 +48,7 @@ struct MixBus {
 };
 
 static bool mix_packet(MixBus (&buses)[2],const clap_process_t &main,Queue &part,unsigned limit,
-                       MixAutomation *controls,StereoPan *pan,HostMix *hostMix,unsigned &blocks) {
+                       MixAutomation *controls,StereoPan *pan,HostMix *hostMix,unsigned &blocks,unsigned automationFrame) {
     for (auto &bus:buses) {
         auto call=bus.packet(main.frames_count,main.steady_time);
         if (process_slices(bus.api,call,bus.events,part,limit,nullptr,hostMix!=nullptr)!=CLAP_PROCESS_CONTINUE)
@@ -59,7 +59,7 @@ static bool mix_packet(MixBus (&buses)[2],const clap_process_t &main,Queue &part
         controls->changes=controls->mutedFrames=pan->changes=blocks=0;
         for (unsigned at=0;at<main.frames_count;) {
             const unsigned n=mix_width(index++,main.frames_count-at,limit);
-            const size_t start=size_t(main.steady_time)+at;
+            const size_t start=size_t(automationFrame)+at;
             MixControl moves[std::size(mixControls)];
             PanEvent pans[std::size(panEvents)];
             const auto count=block_events_at(mixControls,start,n,moves);
@@ -133,7 +133,8 @@ static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *h
             for (unsigned j=0;j<n;++j) for (unsigned c=0;c<2;++c) {
                 const float sample=bus.planes[c][j];
                 signal=signal || sample!=0;
-                const float gain=controlled ? reference_gain(source,pos/2,fade) : 1.f/float(4u<<source);
+                const size_t controlTime=rows[i].automationFrame+j;
+                const float gain=controlled ? reference_gain(source,controlTime,fade) : 1.f/float(4u<<source);
                 if (measureMute) {
                     const size_t frame=pos/2;
                     const float hard=reference_gain(source,frame);
@@ -152,7 +153,7 @@ static bool verify_mix(const clap_plugin_factory_t *factory,const clap_host_t *h
                 }
                 float routed=sample;
                 if (panning) {
-                    const float p=reference_pan(source,pos/2);
+                    const float p=reference_pan(source,controlTime);
                     const float toward=c ? p : -p;
                     routed=sample*(1+std::min(toward,0.f))+bus.planes[1-c][j]*std::max(toward,0.f);
                 }

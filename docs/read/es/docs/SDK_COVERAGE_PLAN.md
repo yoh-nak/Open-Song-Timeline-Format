@@ -83,6 +83,8 @@
 
 [separation-host/34](../../../../examples/sdk/separation-host/README.md#error-spans) · Windows x64 rc.4, Python 3.12.14. HPSS sintético, percusión derecha desplazada un cuadro. Con 0,00004, 236 y 18 intervalos derechos, cero izquierdos. Reanudación exacta.
 
+[separation-host/35](../../../../examples/sdk/separation-host/README.md#error-regions) · Windows x64 rc.4, Python 3.12.14. Navegación HPSS estéreo. Nueve cuadros alterados en cuatro regiones por modo. Picos y reanudación verificados.
+
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../SDK_COVERAGE_PLAN.md)
 
 [Extracción guiada por tono](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 versión preliminar](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
@@ -1168,6 +1170,8 @@ El ejemplo sin conexión onset-pitch-ceiling/1 comparó cuatro límites en 519 v
 El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de octava en 643 ventanas. Conservar la opción baja en caso de duda recuperó dos aciertos y perdió 29 agudos. Sin cambios automáticos.
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
+
+El ejemplo sin conexión onset-period-transfer/1 comparó 544 centros de flauta y 99 de violonchelo. Ningún fallo elegible era recuperable. Las cinco comparaciones bilaterales perdieron el mismo acierto de flauta. Dos aciertos del límite bajo quedaron fuera.
 
 El ejemplo sin conexión onset-shared-drift/1 conservó la razón de frecuencias con tres desplazamientos comunes en 12 ventanas. Todos coincidieron con las decisiones independientes, recuperando un acierto y perdiendo tres al comparar ambos lados.
 

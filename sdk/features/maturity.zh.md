@@ -467,7 +467,7 @@ Windows 参考示例按指定音符和音素离线合成，宿主为各声部选
 | [降噪前后响度比较](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | 外部处理前后测量同一区段的 LUFS，匹配响度后试听。仅凭 LUFS 无法量化降噪量。 |
 | [立体声相关性与单声道兼容性](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | 比较中侧电平和左右相关性，检查单声道合并时的抵消风险。中央声部也可能包含多种乐器。 |
 | [白噪声下的音高误差](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 用 44.1 kHz 合成单声道的 285 个窗口检查何时需复核音高引导，不输出降噪音频。 |
-| [相关噪声下的音高估计修正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 12窗比较3种共同偏移，均与独立搜索相同，恢复1例，丢失3例。仅离线。 [共同音高偏移](../../examples/sdk/audio-analysis/shared-drift.md) |
+| [相关噪声下的音高估计修正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 643例中5种方式均丢失1个长笛命中。范围内无可恢复例。仅离线。 [分乐器比较](../../examples/sdk/audio-analysis/period-transfer.md) |
 | [自动降噪与音频输出](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | 尚未验证估计噪声特征并导出降噪音频的路径。滤波会同时削弱该频段的乐音。 |
 
 <a id="area-separation"></a>

@@ -83,6 +83,8 @@
 
 [separation-host/34](../../../../examples/sdk/separation-host/README.md#error-spans) · Windows x64 rc.4, Python 3.12.14. 合成HPSSの右打音を1フレームずらし、0.00004超は右で共通236区間・独立18区間、左0。続きの取得も一致。
 
+[separation-host/35](../../../../examples/sdk/separation-host/README.md#error-regions) · Windows x64 rc.4, Python 3.12.14. HPSS両方式で人工誤差9フレームを左右統合して4区間に集約。ピーク位置の読取と再開を確認。DAW画面は未検証。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
@@ -1168,6 +1170,8 @@ audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追
 オフライン例 onset-ceiling-context/1 は643区間中104件でオクターブ違いを確認。前後の窓で決められない場合に低い候補を残すと一致2件を回復したが、高音の一致29件を失った。自動適用なし。
 
 オフライン例 onset-adjacent-period/1 は6件の前後両窓で低い候補の差が小さいことを求めると修正1件を維持し、誤った引き下げを4件から2件に減らした。元の一致428件に対して427件。
+
+オフライン例 onset-period-transfer/1 はフルート544件とチェロ99件で比較。対象内で回復可能な例はなく、前後の誤差を比べた5方式ともフルートの同じ一致1件を失った。上限で推定が異なる対象外の2件は低い候補が一致。
 
 オフライン例 onset-shared-drift/1 は前後12窓で中央の周波数比を保つ共通変位3方式を比較。どれも個別探索と同じ判定で、前後両窓の誤差比較で一致1件を回復し3件を失った。
 
