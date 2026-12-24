@@ -1,4 +1,13 @@
 {
+  "onsetHalfPeriod": {
+    "branch": "develop",
+    "verifiedSource": "8ccf13735044a6a08929283a114549782aba0625",
+    "scope": "examples/sdk/audio-analysis/onset_half_period.py, test_onset_half_period.py, half-period.md. Offline onset-half-period/1.",
+    "verified": "Windows x64 Python 3.12.14, mono 44100 Hz. 85 analysis tests and 12 catalog tests. 475 estimated centers. Both gates retained 135 eligible matches, recovered 2 of 8 and 3 of 16 low octaves in hypothetical doubling. Three other flags still missed. Two flute candidates selected at 710 Hz in isolated test.",
+    "limits": "Saved estimates and nominal labels. No automatic edit, DAW, SDK export or default change.",
+    "next": "Test pitch estimates near the 700 Hz ceiling on separate passages and measure false octave changes before considering a range adjustment.",
+    "command": "cd examples/sdk/audio-analysis && python onset_half_period.py MUSICNET_DIR signed.json context.json fresh-half.json"
+  },
   "embeddedLimiterQueueResults": {
     "branch": "codex/portable-dsp-effects",
     "verifiedCommit": "93ddd282209fc6404c3f926238b694b44592ae8a",
