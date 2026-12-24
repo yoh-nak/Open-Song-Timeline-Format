@@ -326,6 +326,8 @@ The optional Package C ABI 1 contract covers reading within caller limits: exact
 
 [separation-host/24](../examples/sdk/separation-host/README.md#reconstruction) · Windows x64 rc.4, Python 3.12.14. Original/solo aligned. PCM16 reconstruction on 70,037 synthetic frames per channel, mono HPSS and stereo pitch-comb, no samples above tolerance. No leakage assessment in this test.
 
+[separation-host/25](../examples/sdk/separation-host/README.md#quality) · Windows x64 rc.4, Python 3.12.14. Saved mono HPSS, MIT synthetic. H→P −21.03 dB, P→H −10.94 dB. Eight peaks aligned. First 10 ms lost 1.47–1.98 dB.
+
 
 2026-12-21 · 01c0194f6 · [Pitch edge A/B](../tools/pitch_edge_study.md#edge-listen) · Internal f2/up comparison on Windows x64. Balanced start and end pairs with separate identical controls. Muted Edge 159 playback and synthetic answer round trip only. 現行版と試作版の比較用。人の聴感と実DAWは未確認。既存の境界処理とSDKは変更なし。
 2026-12-21 · d6df50e74 · [Native singing host](../examples/sdk/offline-singing/native-singing.md#en) singing-host/1 reference example. Windows x64 C++17 embedding CPython 3.12, Node.js parity for two stems, mix and six block reads. Extracted source kit rebuilt locally. Shared projection, no public ABI or real DAW verification.

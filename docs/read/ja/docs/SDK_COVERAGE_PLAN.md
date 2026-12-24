@@ -63,6 +63,8 @@
 
 [separation-host/24](../../../../examples/sdk/separation-host/README.md#reconstruction) · Windows x64 rc.4, Python 3.12.14. 原音とソロの位置一致。合成PCM16でモノHPSSとステレオpitch-combの各70,037フレームを再合成し全チャンネルで許容値超過なし。この試験では漏れ未評価。
 
+[separation-host/25](../../../../examples/sdk/separation-host/README.md#quality) · Windows x64 rc.4, Python 3.12.14. 保存後の合成モノHPSSで調波→打音−21.03 dB、逆−10.94 dB。8打のピーク位置一致、冒頭10 msで1.47～1.98 dB低下。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。

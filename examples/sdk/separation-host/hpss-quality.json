@@ -1,0 +1,59 @@
+{
+  "rate_hz": 48000,
+  "frames": 192017,
+  "solo_harmonic_into_percussive_db": -21.027702420506564,
+  "solo_percussive_into_harmonic_db": -10.943562912485199,
+  "mix_harmonic_error_db": -16.96728419886096,
+  "mix_percussive_error_db": -6.279701066538267,
+  "attacks": [
+    {
+      "frame": 12000,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.5455663332668254,
+      "first_10ms_energy_change_db": -1.468125416736314
+    },
+    {
+      "frame": 36000,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.7429422574105802,
+      "first_10ms_energy_change_db": -1.5304257117536955
+    },
+    {
+      "frame": 60000,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.9255662236867224,
+      "first_10ms_energy_change_db": -1.978235594685327
+    },
+    {
+      "frame": 84000,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.5164157645543023,
+      "first_10ms_energy_change_db": -1.6334642614594044
+    },
+    {
+      "frame": 108000,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.4825299569517206,
+      "first_10ms_energy_change_db": -1.469518816933748
+    },
+    {
+      "frame": 132000,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.6942900277539521,
+      "first_10ms_energy_change_db": -1.5344468036525825
+    },
+    {
+      "frame": 156000,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.9642925351980212,
+      "first_10ms_energy_change_db": -1.9845346420222552
+    },
+    {
+      "frame": 180000,
+      "peak_shift_frames": 0,
+      "peak_change_db": -0.6154388568998543,
+      "first_10ms_energy_change_db": -1.6335943223442775
+    }
+  ],
+  "max_delta_vs_float_db": 0.0003464182841883545
+}
