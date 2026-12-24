@@ -37,6 +37,8 @@
 
 [separation-host/16](../../../../examples/sdk/separation-host/README.md#finish-result) · Windows x64 rc.4, Python 3.12.14. 実際の保存先競合と模擬したリンク・後片付けの失敗でパスなしの結果を確認。保存済みWAVを保持。
 
+[separation-host/17](../../../../examples/sdk/separation-host/README.md#submit-result) · Windows x64 rc.4, Python 3.12.14. 受付拒否10種、上限8件と再受付を確認。従来と70,037フレームのWAV一致。入出力障害は模擬。
+
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../SDK_COVERAGE_PLAN.md)
 
 [音高ガイドで抽出](../sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。

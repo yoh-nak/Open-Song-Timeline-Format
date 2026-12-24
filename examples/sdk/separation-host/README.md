@@ -1012,6 +1012,58 @@ aunque queden temporales. Los errores de envío, hilo o identificador aún lanza
 返回 publish/conflict。另行检查 cleanup_failure。published 表示 WAV 已保存，即便临时文件
 可能残留。提交失败、线程错误或无效任务仍会抛出异常。
 
+<a id="submit-result"></a>
+## separation-host/17 · Submission / 受付結果 / Admisión / 提交结果
+
+[mix_queue.py](mix_queue.py) · [check_submit_result.py](check_submit_result.py) · [JobResult](#finish-result)
+
+`MixQueue.submit_result(destination, start, frames) -> Submission` ·
+`Submission.job: Job | None` · `Submission.failure: JobFailure | None`
+
+```python
+def request_export(queue, destination, start, frames):
+    result = queue.submit_result(destination, start, frames)
+    if result.failure is not None:
+        print(result.failure.stage, result.failure.code)
+    return result.job
+```
+
+```text
+submit_result → rejected → failure.stage = submit
+              → accepted → job → status → finish_result
+```
+
+`python check_submit_result.py LIBRARY`
+
+**English** — Use on the queue owner thread. Rejections have no ticket and expose no
+paths. Check the range (range), WAV size (riff_limit), input set (empty), destination
+(destination, missing, conflict, permission, io), pending path (duplicate) or capacity
+(queue_full). Collect finished jobs before retrying. Admission does not verify saved
+audio or reserve the output file. The accepted job contains the destination and stays
+local. Closed queues and wrong threads still raise. Legacy submit keeps its exception
+interface and checks the RIFF limit during rendering.
+
+**日本語** — キューを作成したスレッドから呼びます。拒否時はジョブを発行せず、
+パスを含まない理由を返します。区間（range）、WAV上限（riff_limit）、空のセット（empty）、
+保存先（destination、missing、conflict、permission、io）、同じ保存先への依頼（duplicate）、
+上限8件（queue_full）を区別できます。満杯なら完了したジョブを回収して再依頼します。
+受付後に音源を検証し、出力先は確定時に再確認します。受付済みの job は保存先を含むため
+ホスト内で扱います。閉じたキューや別スレッドからの呼び出しは例外になります。
+従来の submit は例外方式を維持し、RIFF上限をレンダリング時に確認します。
+
+**Español** — Use el hilo creador. El rechazo no entrega tarea ni revela rutas. Revise
+intervalo (range), tamaño (riff_limit), conjunto (empty), destino (destination, missing,
+conflict, permission, io), duplicación (duplicate) o cupo (queue_full). Recoja las tareas
+terminadas antes de reintentar. La admisión no valida aún el audio ni reserva el archivo.
+Mantenga el ticket con su ruta en el anfitrión. Una cola cerrada o un hilo incorrecto
+generan excepciones. Se conserva submit.
+
+**简体中文** — 在创建队列的线程上调用。拒绝时不分配任务，原因不含路径。检查范围（range）、
+大小（riff_limit）、空集合（empty）、目标（destination、missing、conflict、permission、io）、
+重复路径（duplicate）或容量（queue_full）。队列已满时先回收已完成的任务再重试。
+受理后才验证音频，受理时不预留文件。任务包含目标路径，仅在宿主内使用。队列关闭或线程错误仍会
+抛出异常。保留原有 submit 接口。
+
 <a id="external"></a>
 ## External separation requests / 外部からの分離依頼 / Solicitudes externas / 外部分离请求
 
