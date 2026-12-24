@@ -7752,6 +7752,35 @@ test("notation melody within-bar courtesy uses exact local ticks across regroupi
   }
 });
 
+test("notation melody splits preserve primary beam positions and grace attachments", () => {
+  const note = (id,startTick,endTickExclusive,pitch) => ({id,startTick,endTickExclusive,pitch});
+  const chord = [note("held:a",0,360,60),note("held:b",0,360,64),note("tail",360,480,62)];
+  const other = [note("one",0,240,48),note("two",240,480,50)];
+  const split = (data,ticks) => sdk.stageNotationSplits(data,ticks.map(t=>["held:a",t])).copyBytes();
+  const beam = (data,cuts) => sdk.stageNotationBeams(data,cuts).copyBytes();
+  const parse = data => JSON.parse(Buffer.from(data));
+  for (const hands of [[chord,other],[other,chord]]) {
+    const raw = sdk.stagePianoScore(1,...hands,["held:a"],undefined,true).copyBytes();
+    const ornate = sdk.stageNotationGraceNotes(raw,[
+      ["pre","held:a","before",59,"16th",true],["post","held:a","after",61,"eighth",false]
+    ]).copyBytes();
+    const cuts = ["event:tail:0","event:two:0"];
+    const source = beam(ornate,cuts);
+    const first = split(source,[120]);
+    assert.deepEqual(first,beam(first,cuts));
+    assert.deepEqual(split(first,[]),source);
+    const protectedScore = beam(split(source,[240]),[...cuts,"event:held:b:1"]);
+    const changed = split(protectedScore,[120,240]);
+    assert.deepEqual(changed,beam(changed,[...cuts,"event:held:b:2"]));
+    assert.deepEqual(parse(changed).tracks,parse(source).tracks);
+    assert.deepEqual(parse(changed).notation.events.filter(e=>e.grace).map(e=>e.grace.anchorEventId),
+      ["event:held:a:0","event:held:a:2"]);
+    assert.deepEqual(split(changed,[240]),protectedScore);
+    assert.throws(()=>split(protectedScore,[]),
+      e=>e.diagnostic.code==="SDK.INVALID_ARGUMENT" && e.pointer==="/notation/spans");
+  }
+});
+
 test("notation melody splits preserve playback, chord rhythm and relative offsets", () => {
   const chord = (start,source) => sdk.stageNotationMelody(2, [60,64].map(pitch =>
     ({id:"n:"+pitch,startTick:start,endTickExclusive:start+960,pitch})),source,true).copyBytes();
