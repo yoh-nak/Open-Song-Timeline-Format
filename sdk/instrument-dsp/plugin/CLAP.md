@@ -376,7 +376,7 @@ One 10.24 s run, 5632 events, 4096 CLAP calls, 491520 stereo frames matched. Zer
 <a id="reroute"></a>
 ### Stopped track routing · CLAP setup 1 · develop
 
-[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix) · [Gain and mute](#mix-controls) · [Mute fades](#mute-fades) · [Stereo pan](#stereo-pan)
+[WASAPI restart](#route-restart) · [Automation at stop](#automation-restart) · [Recovery](#route-recovery) · [Timing](#restart-timing) · [Repeated restart](#restart-loop) · [MMCSS comparison](#restart-mmcss) · [Concurrent load](#restart-load) · [Same process](#parallel-instances) · [Stereo mix](#synchronous-mix) · [Gain and mute](#mix-controls) · [Mute fades](#mute-fades) · [Stereo pan](#stereo-pan) · [Host blocks](#host-blocks)
 
 [Host example](reroute.py) · [Offline consumer test](reroute_test.py) · [State layout](#state)
 
@@ -885,3 +885,53 @@ Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 ·
 | 256 | 707.30 / 1978.9 / 2862.2 | 728.15 / 2005.2 / 2904.8 | 0 / 0 |
 
 Each run had 256 pan events and 384 gain or mute events. All 491520 stereo frames matched exactly. Each run had 1024 packets and zero empty queues. Linear peaks were 0.194078 left and 0.271754 right. No listening or DAW test.
+
+<a id="host-blocks"></a>
+## Host-supplied automation in variable blocks
+
+EN · A C++17 host can supply gain, mute and pan lists for each block. Keep one mixer across calls. Empty lists continue active ramps. Invalid input leaves the mixer and output unchanged. Only the inner CLAP and mix blocks varied in this trial.
+
+JA · C++17のホストからブロックごとに音量・ミュート・パンのイベント列を渡せます。同じミキサーを使い続けると、イベントがない区間でもフェードが進みます。不正な入力は出力と制御状態を変更せずに拒否します。可変長にしたのはCLAPとミキサーの処理単位です。
+
+ES · El host C++17 entrega listas de ganancia, silencio y paneo por bloque. Conserve el mezclador entre llamadas. Las rampas continúan sin eventos. Una entrada inválida deja intactos la salida y el estado. Solo varió la longitud de los bloques internos de CLAP y mezcla.
+
+中文 · C++17 宿主按块传入音量、静音和声像事件。复用同一混音器时，无事件的块仍会继续渐变。无效输入不会改变输出或控制状态。本次仅改变 CLAP 和混音器的内部块长。
+
+[Host example](clap_mix_blocks.hpp) · [Independent consumer](clap_mix_blocks_test.cpp) · [Device integration](clap_mix.hpp) · [Analyzer](wasapi.py)
+
+The example mixes three planar stereo inputs. For example, a host can change source B on the last frame of a block and continue the fade through a shorter block. The compiled [consumer](clap_mix_blocks_test.cpp) compares a non-repeating 1024-frame sequence against 12 calls with different lengths. No CLAP library or device is needed for this test.
+
+```cpp
+bool HostMix::process(unsigned n, const Input (&in)[3], float *left, float *right,
+                      const MixControl *controls, unsigned count,
+                      const PanEvent *pan, unsigned pans);
+```
+
+Use 1–8192 frames and at most 256 events per list. Offsets are relative to this call, sorted in [0,n). Events at n belong to the next block at zero. Equal timestamps preserve order within a list. Null event pointers require zero count. Buffers must span n floats per plane. Use separate left and right outputs, either disjoint from inputs or exactly replacing the corresponding first input planes. The caller owns all buffers and lists for the call. Keep one HostMix per stream on the audio thread. No allocation or file I/O occurs in process. It returns false before rendering on validation failure. See [gain](#mix-controls), [128-frame mute fades](#mute-fades) and [pan](#stereo-pan) for value ranges and timing. This reference example adds no plug-in ABI or public SDK export.
+
+Run in an x64 MSVC developer shell with SRC pointing to this directory. For the device test, use the [stereo setup](#synchronous-mix) and the rebuilt host.
+
+```powershell
+cl /nologo /O2 /MT /W4 /WX /std:c++17 /EHsc "$env:SRC/clap_mix_blocks_test.cpp"
+if ($LASTEXITCODE) { throw "build failed" }
+./clap_mix_blocks_test.exe
+if ($LASTEXITCODE) { throw "block test failed" }
+foreach ($limit in 64,128,256) {
+    ./clap_host.exe --wasapi-mix-blocks $limit
+    if ($LASTEXITCODE) { throw "device test failed" }
+    python "$env:SRC/wasapi.py" "wasapi-mix-blocks-$limit.csv"
+    if ($LASTEXITCODE) { throw "trace failed" }
+}
+```
+
+The host rotates through 1, 63, 64, 127, 128, 97, 255 and 256 frames, clipping each request to the selected limit and remaining packet. Each 480-frame packet advances the starting index by one. The analyzer reconstructs the schedule and checks mix_blocks. The device test uses the existing repeating pan and gain fixture. Validation covers rejected blocks, continuation after failure, in-place output and 20 altered traces. The fixed 128-frame pan regression passed.
+
+Windows 11 x64 · MSVC 2022 17.14.45 /O2 · Python 3.12 · CLAP 1.2.7 · rc.7 · silent shared WASAPI · MMCSS Audio · 48 kHz · 480 frames per packet · 3 sources up to 32 voices each · one run per limit
+
+| Block min–max | Mix blocks | CLAP calls | Processing µs median / p99 / max | Wake to release µs median / p99 / max | Processing / submission over 10 ms |
+|---|---:|---:|---:|---:|---:|
+| 1–64 | 9344 | 28032 | 680.20 / 1038.1 / 1775.1 | 699.40 / 1057.2 / 1806.3 | 0 / 0 |
+| 1–128 | 5504 | 16512 | 748.80 / 3230.3 / 3748.7 | 768.65 / 3283.4 / 3801.2 | 0 / 0 |
+| 1–256 | 4352 | 13056 | 747.15 / 2692.8 / 3304.6 | 767.60 / 2730.2 / 3349.8 | 0 / 0 |
+
+Each run matched 491520 stereo frames exactly against separate unsliced renders. All 1024 packets had positive padding. The three runs had identical per-packet left and right peaks. No variable device period, external DAW or listening test.

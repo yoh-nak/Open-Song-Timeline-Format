@@ -65,7 +65,7 @@ constexpr PanEvent panEvents[]={
 };
 
 // Closed form for this fixture. No use of the real-time event cursor.
-static float reference_pan(unsigned source,size_t time) {
+static inline float reference_pan(unsigned source,size_t time) {
     const int t=int(time%15360);
     auto ramp=[t](int at,int duration) {
         return float(std::clamp(t-at+1,0,duration))/duration;

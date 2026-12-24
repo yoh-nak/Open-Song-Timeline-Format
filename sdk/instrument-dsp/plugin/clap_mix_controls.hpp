@@ -89,7 +89,7 @@ constexpr MixControl mixControls[]={
 };
 
 // Independent absolute-time oracle, without a cursor or accumulated ramp.
-static float reference_gain(unsigned source,size_t time,unsigned fade=0) {
+static inline float reference_gain(unsigned source,size_t time,unsigned fade=0) {
     const unsigned t=unsigned(time%15360);
     constexpr unsigned off[]={1920,128,2655},on[]={3841,3424,6976};
     float gate=1;
