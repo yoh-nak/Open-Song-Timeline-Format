@@ -17,3 +17,9 @@ assert.deepEqual(stagePianoScore(1, right, left, [], saved).copyBytes(), score);
 if (process.argv[2]) writeFileSync(process.argv[2], score, { flag: "wx" });
 if (process.argv[3]) writeFileSync(process.argv[3], archive, { flag: "wx" });
 console.log("Piano study reopened with the triplet and quintuplet preserved.");
+
+// Development SDK. In (3+2)/8 the last two eighths start at tick 720.
+const grouped = stagePianoScore(1, [note("entry",880,1200,60)], [], [], undefined, false,
+  [["melody",720,3]], [[0,5,8,[3,2]]]).copyBytes();
+assert.deepEqual(stagePianoScore(1,[note("entry",880,1200,60)],[],[],grouped).copyBytes(),grouped);
+console.log("5/8 triplet reopened at ticks 720, 880 and 1040.");

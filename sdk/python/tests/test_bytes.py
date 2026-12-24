@@ -5265,6 +5265,32 @@ class NotationMelodyTests(unittest.TestCase):
             rests(part.replace(b"rest-group:120", b"rest-group:121"), [])
         self.assertEqual(caught.exception.diagnostic.code, "SDK.UNSUPPORTED_FORMAT")
 
+    def test_notation_melody_grouped_tuplets(self):
+        sdk = ostf_sdk
+        meters = [(0, 4, 4), (1, 5, 8, [3, 2]), (2, 7, 8, [2, 3, 2])]
+        for n in (3, 5):
+            step = 480 // n
+            beats = [("melody", 1200, n), ("lower", 2880, n)]
+            raw = sdk.stage_piano_score(3, [sdk.CoreNotePlacement("a", 480, 1680, 60)],
+                                        [sdk.CoreNotePlacement("b", 1680, 3360, 48)], ["a"],
+                                        dotted=True, tuplets=beats, meters=meters, pickup_ticks=480).copy_bytes()
+            source = sdk.stage_notation_beams(raw, ["event:a:2", "event:b:3"]).copy_bytes()
+            cuts = [("a", 240), ("b", 240), ("a", 720 + step), ("b", 1200 + step)]
+            changed = sdk.stage_notation_splits(source, cuts).copy_bytes()
+            self.assertEqual(changed, sdk.stage_notation_beams(changed, ["event:a:4", "event:b:4"]).copy_bytes())
+            self.assertEqual(json.loads(changed)["tracks"], json.loads(source)["tracks"])
+            self.assertEqual(sdk.stage_notation_splits(changed, []).copy_bytes(), source)
+            # An onset is measured from the group start, not a multiple of 480 from the barline.
+            sdk.stage_piano_score(1, [sdk.CoreNotePlacement("n", 720 + step, 1200, 60)], [], [],
+                                  meters=[(0, 5, 8)], tuplets=[("melody", 720, n)])
+            with self.assertRaises(sdk.SdkError):
+                sdk.stage_notation_splits(source, [("a", 840)])
+        for tick in (0, 480, 960):
+            with self.assertRaises(sdk.SdkError):
+                sdk.stage_piano_score(1, [], [], [], meters=[(0, 5, 8)], tuplets=[("melody", tick, 3)])
+        with self.assertRaises(sdk.SdkError):
+            sdk.stage_piano_score(2, [], [], [], meters=[(0, 5, 8)], pickup_ticks=480, tuplets=[("lower", 0, 5)])
+
     def test_notation_melody_split_beam_positions(self):
         sdk = ostf_sdk
         for upper in (True, False):

@@ -34,6 +34,7 @@ class _Measure(NamedTuple):
     order: int
     ends: list[int]
     simple: bool
+    tuplet_starts: list[int]
 
 
 def _meter_map(count, meters, pickup, ending):
@@ -81,12 +82,16 @@ def _meter_map(count, meters, pickup, ending):
             length = pickup if not j and pickup else closing or full
             offset = 0 if closing else length - full
             ends = []
+            tuplet_starts = []
             for width in widths[i]:
+                # Only a complete two-eighth group can host a 480-tick tuplet.
+                if width == 2 and (length == full or (d == 4 and closing and offset + 480 <= length)):
+                    tuplet_starts.append(start + offset)
                 offset += width * 240
                 if 0 < offset < length:
                     ends.append(offset)
             ends.append(length)
-            bars.append(_Measure(start, start + length, j, ends, d == 4 and (length == full or closing > 0)))
+            bars.append(_Measure(start, start + length, j, ends, d == 4 and (length == full or closing > 0), tuplet_starts))
             start += length
     return bars, timeline
 
@@ -106,7 +111,7 @@ def _tuplet_grid(bars, dual, tuplets):
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected track, tick and division.")
         track, tick, actual = row
         if ((track != "melody" and not (dual and track == "lower")) or type(tick) is not int
-                or not any(b.simple and b.start <= tick and tick + 480 <= b.end and (tick - b.start) % 480 == 0 for b in bars) or type(actual) is not int
+                or not any(tick in b.tuplet_starts for b in bars) or type(actual) is not int
                 or actual not in (3, 5) or tick in grids[track]):
             raise SdkError("SDK.INVALID_ARGUMENT", "Expected one triplet or quintuplet per selected track beat.")
         grids[track][tick] = actual
@@ -175,9 +180,11 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits
     def aligned(tick, step=grid):
         if tick == duration:
             return True
-        offset = tick - next(b.start for b in bars if tick < b.end)
-        actual = beats.get(tick - offset % 480)
-        return offset % (480 // actual if actual else step) == 0
+        bar = next(b for b in bars if tick < b.end)
+        offset = tick - bar.start
+        beat = bar.start + max((end for end in bar.ends if end <= offset), default=0)
+        actual = beats.get(beat)
+        return (tick - beat) % (480 // actual) == 0 if actual else offset % step == 0
 
     bass = cross is not None and voice_id == "lower-voice"
     prefix = "" if voice_id == "voice" else voice_id + ":"
@@ -213,7 +220,8 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits
                 pending.pop()
             measure = next(b for b in bars if cursor < b.end)
             offset = cursor - measure.start
-            beat = cursor - offset % 480
+            pos = next(i for i, stop in enumerate(measure.ends) if offset < stop)
+            beat = measure.start + (measure.ends[pos - 1] if pos else 0)
             actual = beats.get(beat)
             boundary = starts[index] if index < len(starts) else duration
             # A requested rest must fit in a silent gap outside tuplet beats.
@@ -225,8 +233,7 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits
             next_rest = rests[-1][0] if rests and not group else end
             remaining = min(next_rest - cursor, (pending[-1] if pending else end) - cursor,
                             measure.end - cursor, boundary - cursor)
-            pos = next(i for i, stop in enumerate(measure.ends) if offset < stop)
-            local = offset if measure.simple or pos == 0 else offset - measure.ends[pos - 1]
+            local = offset if measure.simple else cursor - beat
             available = remaining if measure.simple else min(remaining, measure.ends[pos] - offset)
             full_rest = not rest and not group and not offset and remaining == measure.end - measure.start and not actual
             match = _DOTTED.get(available) if dotted and group else None

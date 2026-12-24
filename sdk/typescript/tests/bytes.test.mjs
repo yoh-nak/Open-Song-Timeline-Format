@@ -7752,6 +7752,31 @@ test("notation melody within-bar courtesy uses exact local ticks across regroupi
   }
 });
 
+test("notation melody grouped tuplets keep local subdivisions and manual breaks", () => {
+  const meters = [[0,4,4],[1,5,8,[3,2]],[2,7,8,[2,3,2]]];
+  const note = (id,startTick,endTickExclusive,pitch) => ({id,startTick,endTickExclusive,pitch});
+  for (const n of [3,5]) {
+    const step = 480/n;
+    const beats = [["melody",1200,n],["lower",2880,n]];
+    const raw = sdk.stagePianoScore(3,[note("a",480,1680,60)],[note("b",1680,3360,48)],["a"],
+      undefined,true,beats,meters,480).copyBytes();
+    const source = sdk.stageNotationBeams(raw,["event:a:2","event:b:3"]).copyBytes();
+    const cuts = [["a",240],["b",240],["a",720+step],["b",1200+step]];
+    const changed = sdk.stageNotationSplits(source,cuts).copyBytes();
+    assert.deepEqual(changed,sdk.stageNotationBeams(changed,["event:a:4","event:b:4"]).copyBytes());
+    assert.deepEqual(JSON.parse(Buffer.from(changed)).tracks,JSON.parse(Buffer.from(source)).tracks);
+    assert.deepEqual(sdk.stageNotationSplits(changed,[]).copyBytes(),source);
+    sdk.stagePianoScore(1,[note("n",720+step,1200,60)],[],[],undefined,false,[["melody",720,n]],[[0,5,8]]);
+    assert.throws(()=>sdk.stageNotationSplits(source,[["a",840]]),errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  for (const tick of [0,480,960]) {
+    assert.throws(()=>sdk.stagePianoScore(1,[],[],[],undefined,false,[["melody",tick,3]],[[0,5,8]]),
+      errorCode("SDK.INVALID_ARGUMENT"));
+  }
+  assert.throws(()=>sdk.stagePianoScore(2,[],[],[],undefined,false,[["lower",0,5]],[[0,5,8]],480),
+    errorCode("SDK.INVALID_ARGUMENT"));
+});
+
 test("notation melody splits preserve primary beam positions and grace attachments", () => {
   const note = (id,startTick,endTickExclusive,pitch) => ({id,startTick,endTickExclusive,pitch});
   const chord = [note("held:a",0,360,60),note("held:b",0,360,64),note("tail",360,480,62)];

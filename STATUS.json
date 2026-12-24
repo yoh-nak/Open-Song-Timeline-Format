@@ -28938,7 +28938,8 @@
     "tieInspection": "examples/sdk/notation-melody/move_staff.py inspect-ties reports per-bar candidates, manual chord requests and exclusions. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified 9 ordinary and tuplet positions with exact restoration, pickup and off-grid exclusions. tools/check_rest_split.mjs compares shared chord candidate hashes. Reference example only, no DAW or rendering.",
     "tieAttachments": "examples/sdk/notation-melody/move_staff.py rebinds primary breaks by voice and position and checks grace ownership and timing. Windows x64 SDK 1.1.27 and develop, check_rest_split.py verified both voices, renumbering, before and after graces, exact restoration and beam conflict rejection. Python reference only. Direct SDK split calls and DAW rendering are outside this protection.",
     "directTieBeams": "Development stageNotationSplits and stage_notation_splits retain primary breaks by voice, measure and tick and reject lost breaks at /notation/spans. Windows x64, 40 notation melody tests per SDK, splits.mjs and splits.py, both voices, grace anchors, exact rejoin. Published 1.1.27 adds two unintended breaks in tools/check_rest_split.mjs --expect-legacy-beams. No release or DAW test.",
-    "next": "Check direct split writers with mixed meters and manual breaks at tuplet subdivisions."
+    "groupedTuplets": "Development stageNotationMelody / stagePianoScore and Python equivalents support triplets and quintuplets in complete two-eighth groups of full eighth-meter bars. Windows x64 tools/check_grouped_tuplets.mjs matched 118 source and split hashes with exact rejoin, plus 76 rejections. 41 notation tests per SDK, 72 existing voice cases. SDK 1.1.27 rejects the new 5/8 placement. No DAW or release.",
+    "next": "Check grouped tuplet placement and diagnostics in MusicXML exchange."
   },
   "rustProducedScoreAbiReference": {
     "branch": "develop",
