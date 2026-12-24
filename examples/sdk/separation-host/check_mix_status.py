@@ -54,24 +54,26 @@ def check(lib, root):
         for i in range(0, length, FRAMES):
             host.add(str(i), root/"a/session", ORIGIN+i)
         host.save(folder)
+        clips = len(host.placements)
         with patch("mix_queue.render", controlled):
             job = queue.submit(root/"minute.wav", ORIGIN, length)
             require(checkpoints.get(timeout=120) == -1, "Missing preparation")
-            require(queue.status(job) == JobStatus("preparing", 0, length, False), "Preparation")
+            require(queue.status(job) == JobStatus("preparing", 0, length, False, clips, clips),
+                    "Preparation")
             other = queue.submit(root/"other.wav", ORIGIN, 17)
-            require(queue.status(other) == JobStatus("queued", 0, 17, False), "Queued")
+            require(queue.status(other) == JobStatus("queued", 0, 17, False, 0, clips), "Queued")
             queue.cancel(other)
             require(queue.status(other).phase == "cancelled" and queue.finish(other) == "cancelled",
                     "Queued cancellation")
             resume.put(True)
             for n in (0, 4093, length):
                 require(checkpoints.get(timeout=120) == n, "Missing progress")
-                expected = JobStatus("rendering", n, length, False)
+                expected = JobStatus("rendering", n, length, False, clips, clips)
                 require(queue.status(job) == expected and queue.status(job) == expected,
                         "Wrong or consuming poll")
                 require(queue.finish(job) == "pending" and not job.destination.exists(), "Early output")
                 resume.put(True)
-            require(wait(job) == JobStatus("ready", length, length, False), "Ready")
+            require(wait(job) == JobStatus("ready", length, length, False, clips, clips), "Ready")
             require(not job.destination.exists() and queue.finish(job) == "published", "Publication")
             require(job.destination.stat().st_size == 58+length*8, "Wrong length")
             reject(lambda: queue.status(job), KeyError)
@@ -88,7 +90,7 @@ def check(lib, root):
         stale = queue.submit(root/"stale.wav", ORIGIN, 17)
         ready = wait(stale)
         host.move("0", ORIGIN+1)
-        require(not ready.stale and queue.status(stale) == JobStatus("ready", 17, 17, True),
+        require(not ready.stale and queue.status(stale) == JobStatus("ready", 17, 17, True, clips, clips),
                 "Snapshot or stale flag")
         require(queue.finish(stale) == "stale" and not stale.destination.exists(), "Stale output")
         with patch("mix_queue.render", side_effect=OSError("disk")):
