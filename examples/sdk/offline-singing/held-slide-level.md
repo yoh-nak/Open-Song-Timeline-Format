@@ -2,7 +2,7 @@
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Engine](continuous.py) · [Test](check_held_slide_level.py) · [Pitch](wide-held-slide.md)
+[Engine](continuous.py) · [Test](check_held_slide_level.py) · [Pitch](wide-held-slide.md) · [32–48 ms](../phoneme-window/short-offset.md)
 
 ~~~powershell
 $env:PYTHONPATH="sdk/python/src"

@@ -15,7 +15,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **42** · △ 实验阶段 **33** · E 参考示例 **46**
+**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **42** · △ 实验阶段 **34** · E 参考示例 **46**
 
 **规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [外部分析请求](#scope-analysis-external) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
@@ -298,9 +298,9 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 <a id="area-transport"></a>
 ## 播放控制、速度与拍号
 
-[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **H** 宿主负责
+[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **△** 实验阶段 · **H** 宿主负责
 
-**DAW / PLG / EXT**　**A** 已有组件 · **H** 需实现 · **?** 未确认 · **—** 不适用
+**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
 **Tools**　**H** 宿主负责 · **?** 路径未确认
 
@@ -309,6 +309,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [播放、停止、定位与循环（帧控制）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◐** | A | ? | — | ? | Python 计算读取区间、末尾静音和下一位置。不同的块划分得到相同的循环帧顺序。 |
 | [音频设备播放与定位后的状态恢复](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | 宿主驱动音频设备，并在定位后恢复发声、MIDI 与 DSP 状态。 |
 | [Core 速度与拍号图](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | A | ? | — | ? | Python 读取 Core 5.4.0 和 6.0.0 中保存的全部变速与拍号点，保留精确 BPM 与拍组。 |
+| [本地能力查询](hosts.zh.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | 查询宿主能力，生成候选工程、衰减音量或模拟演奏。 |
 
 <a id="area-sound"></a>
 ## 音源与 DSP
@@ -407,7 +408,7 @@ Windows 参考示例按指定音符和音素离线合成，宿主为各声部选
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Python 内部歌声引擎](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Windows 离线 PCM 内部实现，无公开 Python 接口。 |
-| [离线歌声引擎连接](singing.zh.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | 宿主按声部选择引擎进程并通过 JSON 请求合成。示例每声部返回 48 kHz 单声道 PCM16，未提供原生插件 ABI。 |
+| [外部歌声引擎](singing.zh.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | 宿主与离线进程交换 JSON 和 PCM。可选 CLAP 示例播放预备音频。未提供通用插件 ABI。 |
 | [OSTFP 歌声回放与重新合成](singing.zh.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · 双声部 ipa-voice-transfer/1。Node 和已构建的 TypeScript SDK 可在没有 Python 或声库时回放。三条路径的 C# 样本一致。包或配唱身份不符时停止。 |
 | [回放已保存歌声的片段](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | 从二声部 OSTFP 中读取指定范围，无需重新合成。Node 示例检查了 16 个区段和 8 种拒绝情况。 |
 | [混合歌声回放](singing.zh.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。 |

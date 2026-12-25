@@ -807,7 +807,7 @@ export_notation_multi_measure_rests(source: bytes | bytearray, target: str, allo
 
 **戻り値 / Returns** `tuple[ByteSequence | None, tuple[str, ...]]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1320) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/multi-rests.py#L25)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1393) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/multi-rests.py#L25)
 
 ## inspect_core
 
@@ -1155,7 +1155,7 @@ read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str,
 
 **戻り値 / Returns** `list[CoreWindowPhoneme]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し / Example](../../../examples/sdk/phoneme-window/read.py#L5)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し / Example](../../../examples/sdk/phoneme-window/check_candidates.py#L54)
 
 ## read_core_tempo_meter_map
 
@@ -1219,7 +1219,7 @@ read_notation_multi_measure_rests(source: bytes | bytearray, include_suggestions
 
 **戻り値 / Returns** `tuple[tuple[int, int], ...]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1313) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/compatibility.py#L83)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1386) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/compatibility.py#L83)
 
 ## remove_core_subtitle
 
@@ -1399,7 +1399,7 @@ stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str]=()) 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1211) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#beams-by-beat) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.py#L14)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1283) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#beams-by-beat) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/beams.py#L14)
 
 ## stage_notation_courtesy_accidentals
 
@@ -1419,7 +1419,7 @@ stage_notation_courtesy_accidentals(source: bytes | bytearray, courtesy: Sequenc
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1279) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#courtesy-accidentals) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/courtesy.py#L16)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1351) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#courtesy-accidentals) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/courtesy.py#L16)
 
 ## stage_notation_ending
 
@@ -1439,7 +1439,7 @@ stage_notation_ending(source: bytes | bytearray, final_bar_ticks: int, right_bar
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1222) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_beam_pickups.py#L50)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1294) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_beam_pickups.py#L50)
 
 ## stage_notation_grace_notes
 
@@ -1459,7 +1459,7 @@ stage_notation_grace_notes(source: bytes | bytearray, graces: Sequence[tuple[str
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1270) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#grace-notes-before-and-after-a-note) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/grace.py#L18)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1342) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#grace-notes-before-and-after-a-note) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_rest_split.py#L513)
 
 ## stage_notation_jump
 
@@ -1479,7 +1479,7 @@ stage_notation_jump(source: bytes | bytearray, jump_after: int, return_stop: int
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1240) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#dc-ds-fine-and-coda) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/jump.py#L17)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1312) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#dc-ds-fine-and-coda) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/jump.py#L17)
 
 ## stage_notation_marks
 
@@ -1499,7 +1499,7 @@ stage_notation_marks(source: bytes | bytearray, marks: Sequence[tuple[str, str]]
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1252) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#dynamics-articulations-and-hairpins) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/compatibility.py#L86)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1324) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#dynamics-articulations-and-hairpins) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/compatibility.py#L86)
 
 ## stage_notation_melody
 
@@ -1519,7 +1519,7 @@ stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], so
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1162) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/edit.py#L16)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1234) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#native-melody-editing) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/edit.py#L16)
 
 ## stage_notation_multi_measure_rests
 
@@ -1539,7 +1539,7 @@ stage_notation_multi_measure_rests(source: bytes | bytearray, ranges: Sequence[t
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1305) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/compatibility.py#L85)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1378) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/compatibility.py#L85)
 
 ## stage_notation_phrasing
 
@@ -1559,7 +1559,7 @@ stage_notation_phrasing(source: bytes | bytearray, symbols: Sequence[tuple[str, 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1261) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#slurs-ornaments-and-pauses) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/phrasing.py#L17)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1333) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#slurs-ornaments-and-pauses) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/phrasing.py#L17)
 
 ## stage_notation_repeats
 
@@ -1579,7 +1579,7 @@ stage_notation_repeats(source: bytes | bytearray, repeats: Sequence[tuple[int, i
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1231) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#repeats-and-alternate-endings) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/repeats.py#L17)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1303) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#repeats-and-alternate-endings) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/repeats.py#L17)
 
 ## stage_notation_rests
 
@@ -1599,7 +1599,7 @@ stage_notation_rests(source: bytes | bytearray, rests: Sequence[tuple[str, int, 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1297) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#musicxml-interchange-documented-develop-profile) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_rest_split.py#L29)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1370) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#musicxml-interchange-documented-develop-profile) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_rest_split.py#L31)
 
 ## stage_notation_spelling
 
@@ -1619,7 +1619,7 @@ stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1187) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/spelling.py#L15)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1259) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_rest_split.py#L228)
 
 ## stage_notation_splits
 
@@ -1639,7 +1639,7 @@ stage_notation_splits(source: bytes | bytearray, splits: Sequence[tuple[str, int
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1289) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#split-a-written-note-without-another-attack) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/splits.py#L16)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1361) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#split-a-written-note-without-another-attack) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/move_staff.py#L510)
 
 ## stage_notation_transposition
 
@@ -1659,7 +1659,7 @@ stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1195) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#transposing-instruments) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/transpose.py#L14)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1267) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#transposing-instruments) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_rest_split.py#L278)
 
 ## stage_piano_score
 
@@ -1679,7 +1679,7 @@ stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: 
 
 **戻り値 / Returns** `ByteSequence`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1172) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_beam_pickups.py#L22)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1244) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し / Example](../../../examples/sdk/notation-melody/check_beam_pickups.py#L22)
 
 ## TransportBlock
 

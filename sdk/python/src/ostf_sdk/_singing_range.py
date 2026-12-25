@@ -8,7 +8,35 @@ def _digest(job):
     return hashlib.sha256(_wire({k: v for k, v in job.items() if k != "requestId"})).hexdigest()
 
 
-def _affected(old, job):
+def _shared_edges(old, job, *, rest_edges=False):
+    """Preserve outside edges. A moved rest must stay open on both clocks."""
+    before, after = old["phonemes"], job["phonemes"]
+    def span(event):
+        return ((event["startFrame"], event.get("start_tick")),
+                (event["endFrame"], event.get("end_tick")))
+    old_end = new_end = None
+    for prior, event in zip(before, after, strict=True):
+        old_start, a = span(prior)
+        new_start, b = span(event)
+        if prior.get("note_id") != event.get("note_id"):
+            return False
+        if old_start != new_start or old_end != new_end:
+            if old_end is None or old_start[1] is None or new_start[1] is None:
+                return False
+            if old_end != old_start or new_end != new_start:
+                if not rest_edges or not all(
+                    type(end[1]) is int and type(start[1]) is int
+                    and end[0] < start[0] and end[1] < start[1]
+                    for end, start in ((old_end, old_start), (new_end, new_start))
+                ):
+                    return False
+        if old_start[0] >= a[0] or new_start[0] >= b[0]:
+            return False
+        old_end, new_end = a, b
+    return old_end == new_end
+
+
+def _affected(old, job, *, shared_edges=False, rest_edges=False):
     # All metadata except explicitly scoped controls must match. In particular a
     # tempo, alignment, capability, placement or engine change invalidates reuse.
     scoped = {"sourceSha256", "requestId", "unsupported", "units", "notes", "pitchCurves", "phonemes"}
@@ -18,6 +46,8 @@ def _affected(old, job):
     if fixed(old) != fixed(job):
         return None
     if len(old["phonemes"]) != len(job["phonemes"]):
+        return None
+    if shared_edges and not _shared_edges(old, job, rest_edges=rest_edges):
         return None
 
     def changed(key, field):
@@ -29,9 +59,18 @@ def _affected(old, job):
     units = changed("units", "id")
     notes = changed("notes", "id") | changed("pitchCurves", "targetNoteId")
     affected = []
-    for prior, event in zip(old["phonemes"], job["phonemes"]):
-        if any(prior[k] != event[k] for k in ("id", "startFrame", "endFrame", "resolvedNoteId", "unit_id")):
+    for index, (prior, event) in enumerate(zip(old["phonemes"], job["phonemes"])):
+        if any(prior[k] != event[k] for k in ("id", "resolvedNoteId", "unit_id")):
             return None
+        if not shared_edges and any(prior[k] != event[k] for k in ("startFrame","endFrame")):
+            return None
+        if shared_edges and rest_edges and index and (
+                prior["startFrame"] != event["startFrame"] or prior.get("start_tick") != event.get("start_tick")):
+            # The previous phone can shape its release from the length of the
+            # silence. Never resume from the shifted onset's old checkpoint.
+            left = job["phonemes"][index-1]
+            if left["endFrame"] < event["startFrame"] and (not affected or affected[-1] is not left):
+                affected.append(left)
         if prior != event or event["unit_id"] in units or event["resolvedNoteId"] in notes:
             affected.append(event)
     return affected

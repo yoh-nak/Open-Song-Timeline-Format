@@ -78,10 +78,15 @@ def verify(root):
         assert a[204000-origin:] == b[204000-origin:]
         for guard in ("gap", "left", "right"):
             assert probe(control, profile, 69, 5760, guard) == probe(job, profile, 69, 5760, guard)
+        # The CLI combination enables shortVowelSlide as well as vowelLevel.
+        # Isolate only the gain stage for the sub-60 ms probe. Keep the
+        # independent CLI control for the long probe and full duet above.
+        level_control = dict(job, capabilities=dict(job["capabilities"], vowelLevel=False))
         for width in (2400, 5760):
+            reference = level_control if width == 2400 else control
             rows = []
             for midi in (57, 62, 65, 69, 72):
-                x, y = (probe(j, profile, midi, width) for j in (control, job))
+                x, y = (probe(j, profile, midi, width) for j in (reference, job))
                 assert x[:width-1440] == y[:width-1440] and x[width-1:] == y[width-1:]
                 assert all(abs(v) <= abs(u) for u, v in zip(x, y))
                 before, after = (levels(z, width)["excessDb"] for z in (x, y))

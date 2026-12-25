@@ -32,7 +32,7 @@ REGISTER = {
     "singing": "singing voice-binding voice-archive refresh-host stem-session hybrid audition-duet ipa midi",
     "pitch": "pitch audition offsets smoothing audio-editing",
     "analysis": "analysis attacks separation separation-host separation-blocks",
-    "hosts": "tools-status mac-playback",
+    "hosts": "tools-status mac-playback external-session",
     "network": "exchange-ranges exchange-review network-recovery network-mtls network-delivery network-standalone network-status network-suspend session-history session-read",
 }
 FIELDS = ("name", "purpose", "status", "links")

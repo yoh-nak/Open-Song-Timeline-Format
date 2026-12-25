@@ -1,0 +1,14 @@
+{
+  "format": "OSTF-Lite", "version": "1.0.0", "title": "After three", "meter": "3/8",
+  "sections": [
+    {"name": "Wait", "bars": 3},
+    {"name": "Answer", "bars": 1, "notes": [
+      {"at": [7,12], "duration": 0.5, "pitch": 74, "velocity": 88},
+      {"at": 0, "duration": [7,12], "pitch": 69},
+      {"at": [7,12], "duration": [11,12], "pitch": 62, "velocity": 51}
+    ]},
+    {"name": "Close", "bars": 1, "notes": [
+      {"at": 0.25, "duration": 1.25, "pitch": 67, "velocity": 96}
+    ]}
+  ]
+}

@@ -28,6 +28,16 @@ def refuse(fn, *args):
 
 
 def verify(root):
+    # Both the isolated and mixed paths must enforce the complete plan.
+    layout = dict(stems=[dict(requestId="lead", frameCount=2)], pcm=dict(frameCount=2), divisor=1)
+    item = (dict(requestId="lead"), None, bytes(4))
+    for check in (negotiate._validated_stems, negotiate._mix_pcm):
+        refuse(check, layout, [])
+        refuse(check, layout, [item, item])
+        refuse(check, layout, [(dict(requestId="other"), None, bytes(4))])
+        refuse(check, layout, [(item[0], None, bytes(2))])
+        refuse(check, dict(layout, pcm=dict(frameCount=1)), [item])
+
     dest = root / "mixed"
     with patch.object(negotiate, "exchange", wraps=exchange) as calls:
         plan = run(source, dest, node, inspect_only=True)

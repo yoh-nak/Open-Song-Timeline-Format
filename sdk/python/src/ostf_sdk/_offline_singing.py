@@ -18,18 +18,22 @@ def _require(ok, message):
         raise ValueError(message)
 
 
-def _clock(score):
+def _clock(score, *, rate=_RATE):
+    """Accumulate rational segment lengths, rounding once on the output clock."""
     ppq = score["ppq"]
     tempos = score["timeline"]["tempoChanges"]
-    _require(type(ppq) is int and ppq > 0 and 0 < len(tempos) <= 256, "clock")
+    _require(type(rate) is int and rate > 0 and type(ppq) is int and ppq > 0
+             and isinstance(tempos, list) and 0 < len(tempos) <= 256, "clock")
     ticks, elapsed, speeds = [], [], []
     for item in tempos:
+        _require(isinstance(item, dict) and set(item) == {"at", "bpm"},
+                 "ordered constant tempo segments required")
         t, bpm = item["at"], item["bpm"]
-        _require(set(item) == {"at", "bpm"} and type(t) is int and
+        _require(type(t) is int and
                  (t > ticks[-1] if ticks else t == 0) and type(bpm) in (int, float)
                  and 1 <= bpm <= 1000, "ordered constant tempo segments required")
         elapsed.append(elapsed[-1] + (t - ticks[-1]) * speeds[-1] if ticks else Fraction(0))
-        speeds.append(Fraction(60 * _RATE, ppq) / Fraction(str(bpm)))
+        speeds.append(Fraction(60 * rate, ppq) / Fraction(str(bpm)))
         ticks.append(t)
 
     def frame(t):

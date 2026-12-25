@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[OSTF Tools](#tools-status) · [macOS · VST3](#mac-playback)
+[OSTF Tools](#tools-status) · [macOS · VST3](#mac-playback) · [本地能力查询](#external-session)
 
 本文使用机器辅助编写。
 
@@ -31,3 +31,12 @@
 | 当前状态 | 用法与依据 |
 |---|---|
 | Core Audio 参考宿主（Apple Silicon 和 Rosetta）。保持输出开启，连续试听三个区间，双声道 PCM 与新实例一致。手动拉取为 44.1/48/96 kHz，静音默认输出为 48 kHz。已验证变速、停止、尾音和断开。预设最多 8 个区间，共 10 秒。未测试外部 DAW 或扬声器。 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh) |
+
+<a id="external-session"></a>
+## 本地能力查询
+
+查询宿主能力，生成候选工程、衰减音量或模拟演奏。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| 实验阶段 · Windows x64、Python SDK 1.1.27、Node 调用 CLI。可选 Portable DSP C ABI 1。已验证虚拟 MIDI 和 OSC 停止、重新授权及模拟记录的离线时钟校正。支持 2 至 8 个虚拟接收端独立控制和统一停止。本机双路 OSC UDP 测试 30 次。未测试真机、DAW 或实时性能。 | [ostf-local/1](../../docs/EXTERNAL_SESSION.md#zh) |

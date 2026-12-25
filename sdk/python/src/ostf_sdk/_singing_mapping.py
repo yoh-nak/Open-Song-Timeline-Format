@@ -265,7 +265,7 @@ def _selected_events(request, choices):
             yield event, selection
 
 
-def _map_phones(request, caps, rules, choices=None, candidate_audit=None):
+def _map_phones(request, caps, rules, choices=None, candidate_audit=None, *, language_inventory=None):
     """Project explicit timed events without editing units or inferring a language."""
     engine = caps["engineId"]
     inventory = set(caps["supportedIPA"])
@@ -277,12 +277,17 @@ def _map_phones(request, caps, rules, choices=None, candidate_audit=None):
         if voice != request["voice"]["id"] or not choice.candidates:
             continue
         options = []
+        allowed = language_inventory.get(choice.language, ()) if language_inventory is not None else None
         for rank, seq in enumerate(choice.candidates, 1):
             missing = list(dict.fromkeys(s for s in seq if s not in inventory))
-            if not missing:
+            restricted = [] if allowed is None else list(dict.fromkeys(s for s in seq if s not in allowed))
+            if not missing and not restricted:
                 ranks.setdefault(unit, rank)
             if candidate_audit is not None:
-                options.append(dict(rank=rank, symbols=list(seq), missingIPA=missing))
+                option = dict(rank=rank, symbols=list(seq), missingIPA=missing)
+                if allowed is not None:
+                    option["missingLanguageIPA"] = restricted
+                options.append(option)
         ranks.setdefault(unit, None)
         if candidate_audit is not None:
             candidate_audit.append(dict(unitId=unit, language=choice.language,

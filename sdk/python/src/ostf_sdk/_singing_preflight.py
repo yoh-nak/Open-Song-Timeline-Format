@@ -31,12 +31,13 @@ def _alternatives(variants, language, source, inventory, choice):
     return result
 
 
-def _phoneme_issues(request, job, choices, holds):
-    if not job["unsupported"]:
+def _phoneme_issues(request, job, choices, holds, *, language_inventory=None, language_issues=()):
+    if not job["unsupported"] and not language_issues:
         return []
     voice = job["voice"]["id"]
     units = {u["id"]: u for u in request["units"]}
     missing = {item["eventId"] for item in job["unsupported"]}
+    missing.update(item["eventId"] for item in language_issues)
     inventory = set(job["capabilities"]["supportedIPA"])
     origins = {part: hold["sourceEventId"] for hold in holds for part in hold["eventIds"]}
     sources = {}
@@ -62,6 +63,13 @@ def _phoneme_issues(request, job, choices, holds):
                                language=language, sourceEventIds=list(sources[key]),
                                sourceSymbols=[e["symbol"] for e in source],
                                events=[], **_alternatives(variants, language, source, inventory, choice))
+            if language_inventory is not None:
+                group = groups[key]
+                allowed = language_inventory.get(language, ())
+                offered = group["alternatives"]
+                group["alternatives"] = [seq for seq in offered if all(s in allowed for s in seq)]
+                if offered and not group["alternatives"]:
+                    group["noAlternativeReason"] = "language-inventory"
             if retimed and "symbolIndices" in choice.audit:
                 owners = set(choice.audit["noteIds"])
                 groups[key]["notes"] = [n for n in job["notes"] if n["id"] in owners]

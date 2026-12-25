@@ -2016,25 +2016,25 @@
     ]
   },
   "singing-host": {
-    "area": "voice-host",
     "level": "experimental",
     "target": "singing{lang}.md#singing",
     "en": [
-      "Offline engine connection",
-      "The host selects a process for each voice and exchanges JSON. The reference path returns mono 48 kHz PCM16 per voice. It has no native plug-in ABI."
+      "External singing engines",
+      "Host-selected offline workers exchange JSON and PCM. Optional CLAP example plays prepared audio. No general native SDK plug-in ABI."
     ],
     "ja": [
-      "歌声エンジンのオフライン接続",
-      "ホストが声部ごとに実行する音源を選び、JSONで合成を依頼します。参照例の出力は各声部48 kHz・モノPCM16。プラグイン用のネイティブABIはありません。"
+      "外部歌声エンジン連携",
+      "ホストが選んだオフライン処理と JSON・PCM を交換。CLAP 参考例で準備済み音声を再生。汎用プラグイン ABI は未提供。"
     ],
     "es": [
-      "Conexión de motor sin conexión",
-      "El anfitrión elige un proceso por voz e intercambia JSON. El ejemplo recibe PCM16 mono a 48 kHz por voz. No ofrece ABI nativa de complemento."
+      "Motores de canto externos",
+      "El anfitrión intercambia JSON y PCM con procesos sin conexión. El ejemplo CLAP reproduce audio preparado. Sin ABI general de complementos."
     ],
     "zh": [
-      "离线歌声引擎连接",
-      "宿主按声部选择引擎进程并通过 JSON 请求合成。示例每声部返回 48 kHz 单声道 PCM16，未提供原生插件 ABI。"
-    ]
+      "外部歌声引擎",
+      "宿主与离线进程交换 JSON 和 PCM。可选 CLAP 示例播放预备音频。未提供通用插件 ABI。"
+    ],
+    "area": "voice-host"
   },
   "voice-archive": {
     "area": "voice-host",
@@ -4114,5 +4114,26 @@
       "单个演奏段的音频 Comp 选择",
       "Python、TypeScript 和 JavaScript 可为单个有限演奏段选择现有 Comp、静音或保存的默认选择，并核对素材绑定。"
     ]
+  },
+  "external-session": {
+    "level": "experimental",
+    "target": "hosts{lang}.md#external-session",
+    "en": [
+      "Local capability discovery",
+      "Query the host before creating a project candidate, attenuating audio or simulating notes."
+    ],
+    "ja": [
+      "ローカル機能照会",
+      "ホストの機能を調べ、プロジェクト候補の生成、音量の減衰、演奏の模擬実行を行います。"
+    ],
+    "es": [
+      "Consulta de capacidades locales",
+      "Consulta el host para crear un proyecto candidato, atenuar audio o simular notas."
+    ],
+    "zh": [
+      "本地能力查询",
+      "查询宿主能力，生成候选工程、衰减音量或模拟演奏。"
+    ],
+    "area": "transport"
   }
 }

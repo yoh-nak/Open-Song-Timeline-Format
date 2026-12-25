@@ -96,7 +96,7 @@ python trio_attacks.py trio audition
 
 [連続母音のレガート / Connected vowels / Vocales ligadas / 连续元音的连唱](phrase-v3.md)
 
-[三行の混在歌唱 / Three bilingual lines / Tres frases bilingües / 三句双语演唱](phrase-v2.md) · [母音の強弱 / Vowel levels / Nivel de las vocales / 元音强弱](phrase-level.md) · [歌唱アクセント / Sung accents / Acentos cantados / 歌唱重音](accent-host.md) · [休符前の息遣い / Breath before rests / Aire antes de pausas / 休止前的气声](breath-tail.md) · [曲末のビブラート / Final vibrato / Vibrato final / 末音颤音](smooth-cadence.md) · [高音の語尾 / High vowel endings / Finales agudos / 高音收尾](close-tail.md) · [「む」の立ち上がり / Vowels after m / Vocales tras m / m 后的元音](nasal-core.md)
+[--delayed-nasal-release · 4/36](delayed-nasal.md) · [MIDI 60–74 · 66/96](../phoneme-window/nasal-range.md) · [100 → 150 BPM · 40/60](../phoneme-window/nasal-tempo.md) · [150 → 100 BPM · 24/48](../phoneme-window/nasal-legato.md) · [--cross-note-nasal · 44](../phoneme-window/cross-note-nasal.md) · [--cross-note-bend · 44](../phoneme-window/cross-note-bend.md) · [pitch_edit](../phoneme-window/pitch-edit.md) · [shared-edge/1](../phoneme-window/joint-edit.md) · [offline-singer/1](../phoneme-window/bound-singer.md) · [formant-bank/1](../phoneme-window/formant-bank.md) · [--delayed-vowel-balance · 36](cv-opening.md) · [--gap-tail-shape · 96](gap-tail.md) · [+100 → 0 cents · 25 ms](gap-bends.md) · [/ma na a/ · 6.25–50 ms](gap-contexts.md) · [6母音 / Six vowels / Seis vocales / 六个元音](gap-vowels.md) · [語尾 / Early release / Fin anticipado / 提前收音](../phoneme-window/releases.md) · [三行の混在歌唱 / Three bilingual lines / Tres frases bilingües / 三句双语演唱](phrase-v2.md) · [母音の強弱 / Vowel levels / Nivel de las vocales / 元音强弱](phrase-level.md) · [歌唱アクセント / Sung accents / Acentos cantados / 歌唱重音](accent-host.md) · [休符前の息遣い / Breath before rests / Aire antes de pausas / 休止前的气声](breath-tail.md) · [曲末のビブラート / Final vibrato / Vibrato final / 末音颤音](smooth-cadence.md) · [高音の語尾 / High vowel endings / Finales agudos / 高音收尾](close-tail.md) · [「む」の立ち上がり / Vowels after m / Vocales tras m / m 后的元音](nasal-core.md)
 
 [瑠璃いろの mar · 歌声切替 / Voice switch / Cambio de voz / 切换歌声](ruri.md)
 
@@ -194,13 +194,15 @@ python trio_attacks.py trio audition
 
 [二声の揺れと音量 / Duet vibrato / Vibrato a dúo / 二声部颤音](vibrato-duet.md)
 
+[--phrase-vibrato-depth · 0 / 60 / 100 %](phrase-depth.md)
+
 [長母音の揺れ / Evolving vibrato / Vibrato variable / 长元音颤音](evolving-vibrato.md)
 
 [低音の発声 / Low notes / Notas graves / 低音起声](low-air-flow.md)
 
 [母音編集と子音の再合成 / Vowel edits / Edición de vocales / 元音编辑](vowel-context.md)
 
-[息から声への移行 / Air to voice / Del aire a la voz / 气声到发声](air-handoff.md)
+[息から声への移行 / Air to voice / Del aire a la voz / 气声到发声](air-handoff.md) · [母音の立ち上がり / Vowel onset / Inicio vocal / 元音起始](../phoneme-window/air-valley.md) · [短い摩擦音 / Short /ɸ/ / Fricativa breve / 短擦音](../phoneme-window/brief-lip.md) · [母音からの接続 / Vowel join / Unión vocal / 元音衔接](../phoneme-window/lip-join.md) · [区間再合成 / PCM regions / Regiones PCM / 区间重合成](../phoneme-window/render-region.md)
 
 [/k/ の破裂と息 / Velar release / Explosión velar / 软腭塞音释放](k-burst.md)
 
@@ -450,7 +452,7 @@ python trio_attacks.py trio audition
 
 [ラ行の直前の母音 / Vowel before ɾ / Vocal antes de ɾ / ɾ 前的元音](tap-carry.md)
 
-[ラ行のはじき音 / Voiced tap / Vibrante simple / 浊闪音](tap-r.md)
+[ラ行のはじき音 / Voiced tap / Vibrante simple / 浊闪音](tap-r.md) · [巻き舌 / Trill / Vibrante múltiple / 颤音](../phoneme-window/trill.md)
 
 [休符とフレーズの強弱 / Dynamics across rests / Dinámica entre pausas / 停顿与乐句力度](rest-dynamics.md)
 

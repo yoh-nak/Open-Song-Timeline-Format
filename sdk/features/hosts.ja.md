@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[OSTF Tools](#tools-status) · [macOS · VST3](#mac-playback)
+[OSTF Tools](#tools-status) · [macOS · VST3](#mac-playback) · [ローカル機能照会](#external-session)
 
 機械支援で作成した資料です。
 
@@ -31,3 +31,12 @@
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | Core Audio参照ホスト（Apple Silicon・Rosetta）。出力を開いたまま3区間を試聴し、新規音源と左右PCMが一致。手動取得は44.1・48・96 kHz、消音した既定出力は48 kHz。変速・停止・余韻・切断も確認。事前指定の最大8区間、計10秒。実DAW・スピーカー未検証。 | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Macの参照ホストでゲイン変更・逆操作・状態復元を検証。Apple SiliconとRosettaでの結果](../../docs/MAC_PLUGINS.md#ja) |
+
+<a id="external-session"></a>
+## ローカル機能照会
+
+ホストの機能を調べ、プロジェクト候補の生成、音量の減衰、演奏の模擬実行を行います。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| 実験段階 · Windows x64、Python SDK 1.1.27、NodeからCLIを確認。Portable DSP C ABI 1は任意。仮想MIDI・OSCの停止・再許可と模擬記録の時計補正を確認。仮想受信機2〜8台の個別制御と一斉停止。同一PC内のOSC UDP 2系統で30回測定。実機・DAW・リアルタイム未検証。 | [ostf-local/1](../../docs/EXTERNAL_SESSION.md#ja) |

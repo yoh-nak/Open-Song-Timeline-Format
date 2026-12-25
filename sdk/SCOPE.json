@@ -2,8 +2,8 @@
   "format": "ostf-sdk-development-scope",
   "formatVersion": "1",
   "isNativeImplementationProfile": false,
-  "sdkVersion": "1.1.27",
-  "pythonPackageVersion": "1.1.27",
+  "sdkVersion": "1.1.28",
+  "pythonPackageVersion": "1.1.28",
   "audioVisitCompSelection": {
     "status": "stable",
     "apis": ["stageOstfpAudioVisitCompSelection", "clearOstfpAudioVisitCompSelection", "stage_ostfp_audio_visit_comp_selection", "clear_ostfp_audio_visit_comp_selection"],
@@ -42,11 +42,11 @@
     "hostResponsibilities": "Own revision, commit and Undo. Tool transport and OSTFP edit adoption require separate contracts."
   },
   "sdkInterimRelease": {
-    "notes": "docs/releases/SDK-1.1.27.md",
+    "notes": "docs/releases/SDK-1.1.28.md",
     "publishedCompatibilityBaseline": "docs/releases/receipts/SDK-1.0.0.json",
     "specificationEdition": "6.0.0",
     "stableScope": "existing nine SDK 1.0 operations",
-    "previewScope": "Reviewed native state restoration and optional multi-measure rest suggestions. Independent source modules and example transports retain their own maturity."
+    "previewScope": "Timeline edits, notation, tool negotiation, offline singing, analysis and device examples. Independent source modules and example transports retain their own maturity."
   },
   "sdkOneStabilityProposal": {
     "status": "stable-scope",

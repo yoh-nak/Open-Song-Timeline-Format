@@ -68,7 +68,7 @@ def project(source, exchange, expected, *, inspect_only, previous=None):
             raise ValueError("duplicate voice ID")
         seen.add(key)
         caps = exchange(key,dict(protocol=_VERSION,operation="capabilities"))
-        job, details = _plan_voice(voice,caps,{}, {},expansions,False,False)
+        job, details = _plan_voice(voice, caps, {}, {}, expansions, False, False, limits=None)
         jobs.append((key,job))
         plans.append(dict(job=job, **details))
     if not jobs:

@@ -15,7 +15,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **42** · △ Experimental **33** · E Ejemplo de referencia **46**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **42** · △ Experimental **34** · E Ejemplo de referencia **46**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Solicitudes externas de análisis](#scope-analysis-external) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
@@ -298,9 +298,9 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 <a id="area-transport"></a>
 ## Transporte, tempo y compás
 
-[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **H** Responsabilidad del anfitrión
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **△** Experimental · **H** Responsabilidad del anfitrión
 
-**DAW / PLG / EXT**　**A** Componente · **H** Por integrar · **?** Sin verificar · **—** No aplica
+**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **H** Por integrar · **?** Sin verificar · **—** No aplica
 
 **Tools**　**H** A cargo del anfitrión · **?** Vía sin verificar
 
@@ -309,6 +309,7 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 | [Reproducción, parada, búsqueda y bucle (control por fotogramas)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◐** | A | ? | — | ? | Python calcula tramos, silencio final y siguiente posición. La secuencia del bucle coincide con distintas divisiones de bloque. |
 | [Salida de audio y restauración tras búsqueda](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | El anfitrión controla el dispositivo y restaura voces, MIDI y DSP tras un salto. |
 | [Mapas Core de tempo y compás](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | A | ? | — | ? | Python lee los mapas completos de Core 5.4.0 y 6.0.0 con BPM exactos, cambios de compás y agrupaciones de pulsos. |
+| [Consulta de capacidades locales](hosts.es.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | Consulta el host para crear un proyecto candidato, atenuar audio o simular notas. |
 
 <a id="area-sound"></a>
 ## Instrumentos y DSP
@@ -407,7 +408,7 @@ Los ejemplos de Windows sintetizan sin conexión a partir de notas y fonemas exp
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Motor interno de canto en Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Implementación interna PCM sin conexión en Windows. Sin API pública de Python. |
-| [Conexión de motor sin conexión](singing.es.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | El anfitrión elige un proceso por voz e intercambia JSON. El ejemplo recibe PCM16 mono a 48 kHz por voz. No ofrece ABI nativa de complemento. |
+| [Motores de canto externos](singing.es.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | El anfitrión intercambia JSON y PCM con procesos sin conexión. El ejemplo CLAP reproduce audio preparado. Sin ABI general de complementos. |
 | [Reproducción vocal desde OSTFP](singing.es.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · Dos voces. Node y el SDK TypeScript compilado reproducen audio guardado sin Python ni fuentes. Las muestras C# coincidieron en los tres modos. Se rechazan identidades incorrectas. |
 | [Reproducir un tramo guardado](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | Lee un tramo de un OSTFP de dos voces sin volver a sintetizar. El ejemplo Node probó 16 selecciones y ocho rechazos. |
 | [Reproducción vocal híbrida](singing.es.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | C++17 y CPython en Windows alternan audio guardado y síntesis sin conexión por voz. |

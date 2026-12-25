@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[OSTF Tools](#tools-status) · [macOS · VST3](#mac-playback)
+[OSTF Tools](#tools-status) · [macOS · VST3](#mac-playback) · [Consulta de capacidades locales](#external-session)
 
 Texto con asistencia automática.
 
@@ -31,3 +31,12 @@ Escucha un fragmento y reproduce otro con el mismo instrumento tras detenerlo.
 | Estado actual | Uso y pruebas |
 |---|---|
 | Core Audio en Apple Silicon y Rosetta. Tres intervalos en una sola salida coincidieron con instancias nuevas a 44,1/48/96 kHz (lectura manual) y 48 kHz (dispositivo silenciado). Tempo, parada, cola y desconexión verificados. Hasta 8 intervalos previstos en 10 s. Sin DAW externo ni altavoces. | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Pruebas de ganancia, cambio inverso y restauración en hosts de referencia con Apple Silicon y Rosetta](../../docs/MAC_PLUGINS.md#es) |
+
+<a id="external-session"></a>
+## Consulta de capacidades locales
+
+Consulta el host para crear un proyecto candidato, atenuar audio o simular notas.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Experimental · Windows x64, SDK Python 1.1.27 y cliente Node por CLI. Portable DSP C ABI 1 opcional. MIDI/OSC virtuales, parada y ajuste de relojes simulados sin conexión. 2–8 receptores virtuales, parada conjunta y fallos aislados. 30 pruebas con dos receptores OSC UDP locales. Sin pruebas de dispositivos, DAW ni tiempo real. | [ostf-local/1](../../docs/EXTERNAL_SESSION.md#es) |

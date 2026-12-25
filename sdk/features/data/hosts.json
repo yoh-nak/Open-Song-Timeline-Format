@@ -50,5 +50,31 @@
       "status": "Core Audio 参考宿主（Apple Silicon 和 Rosetta）。保持输出开启，连续试听三个区间，双声道 PCM 与新实例一致。手动拉取为 44.1/48/96 kHz，静音默认输出为 48 kHz。已验证变速、停止、尾音和断开。预设最多 8 个区间，共 10 秒。未测试外部 DAW 或扬声器。",
       "links": "[Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac 参考宿主在 Apple Silicon 和 Rosetta 下验证了增益修改、逆向操作及状态恢复](../../docs/MAC_PLUGINS.md#zh)"
     }
+  },
+  "external-session": {
+    "en": {
+      "name": "Local capability discovery",
+      "purpose": "Query the host before creating a project candidate, attenuating audio or simulating notes.",
+      "status": "Experimental · Windows x64, Python SDK 1.1.27 and Node CLI client. Optional Portable DSP C ABI 1. Virtual MIDI/OSC stops and rearm. Offline clock alignment on synthetic traces. 2–8 virtual receivers, group stop and fault isolation. Two OSC UDP peers in 30 localhost trials. No device, DAW or realtime test.",
+      "links": "[ostf-local/1](../../docs/EXTERNAL_SESSION.md#en)"
+    },
+    "ja": {
+      "name": "ローカル機能照会",
+      "purpose": "ホストの機能を調べ、プロジェクト候補の生成、音量の減衰、演奏の模擬実行を行います。",
+      "status": "実験段階 · Windows x64、Python SDK 1.1.27、NodeからCLIを確認。Portable DSP C ABI 1は任意。仮想MIDI・OSCの停止・再許可と模擬記録の時計補正を確認。仮想受信機2〜8台の個別制御と一斉停止。同一PC内のOSC UDP 2系統で30回測定。実機・DAW・リアルタイム未検証。",
+      "links": "[ostf-local/1](../../docs/EXTERNAL_SESSION.md#ja)"
+    },
+    "es": {
+      "name": "Consulta de capacidades locales",
+      "purpose": "Consulta el host para crear un proyecto candidato, atenuar audio o simular notas.",
+      "status": "Experimental · Windows x64, SDK Python 1.1.27 y cliente Node por CLI. Portable DSP C ABI 1 opcional. MIDI/OSC virtuales, parada y ajuste de relojes simulados sin conexión. 2–8 receptores virtuales, parada conjunta y fallos aislados. 30 pruebas con dos receptores OSC UDP locales. Sin pruebas de dispositivos, DAW ni tiempo real.",
+      "links": "[ostf-local/1](../../docs/EXTERNAL_SESSION.md#es)"
+    },
+    "zh": {
+      "name": "本地能力查询",
+      "purpose": "查询宿主能力，生成候选工程、衰减音量或模拟演奏。",
+      "status": "实验阶段 · Windows x64、Python SDK 1.1.27、Node 调用 CLI。可选 Portable DSP C ABI 1。已验证虚拟 MIDI 和 OSC 停止、重新授权及模拟记录的离线时钟校正。支持 2 至 8 个虚拟接收端独立控制和统一停止。本机双路 OSC UDP 测试 30 次。未测试真机、DAW 或实时性能。",
+      "links": "[ostf-local/1](../../docs/EXTERNAL_SESSION.md#zh)"
+    }
   }
 }

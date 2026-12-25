@@ -39388,5 +39388,17 @@
     "ja": "五線・小節位置検出 0.1.0-rc.1 プレビュー",
     "es": "Vista previa de detección de pentagramas 0.1.0-rc.1",
     "zh": "五线谱与小节位置检测 0.1.0-rc.1 预览版"
+  },
+  "SDK 1.1.28 integrates notation and timeline editing, tool negotiation, network sessions and offline audio examples for OSTF 6.0.0.": {
+    "en": "SDK 1.1.28 integrates notation and timeline editing, tool negotiation, network sessions and offline audio examples for OSTF 6.0.0.",
+    "ja": "SDK 1.1.28 は OSTF 6.0.0 に対応し、楽譜・タイムライン編集、ツールの機能交渉、ネットワークセッション、オフライン音声処理の例を統合します。",
+    "es": "SDK 1.1.28 integra edición de partituras y línea de tiempo, negociación de herramientas, sesiones en red y ejemplos de audio sin conexión para OSTF 6.0.0.",
+    "zh": "SDK 1.1.28 面向 OSTF 6.0.0，整合了乐谱与时间线编辑、工具能力协商、网络会话和离线音频示例。"
+  },
+  "The nine stable SDK 1.0 operations retain their scope. Independent previews and reference examples keep their own maturity. The integration does not certify third-party DAWs, physical devices, listening quality or real-time deadlines.": {
+    "en": "The nine stable SDK 1.0 operations retain their scope. Independent previews and reference examples keep their own maturity. The integration does not certify third-party DAWs, physical devices, listening quality or real-time deadlines.",
+    "ja": "SDK 1.0 の安定した9操作の範囲は従来どおりです。独立プレビューと参考実装の成熟度は個別に示します。今回の統合では第三者 DAW、実機、聴感品質、リアルタイム処理の期限を保証しません。",
+    "es": "Las nueve operaciones estables del SDK 1.0 conservan su alcance. Las versiones preliminares independientes y los ejemplos mantienen su propia madurez. La integración no certifica estaciones de audio de terceros, dispositivos físicos, calidad percibida ni plazos de tiempo real.",
+    "zh": "SDK 1.0 的九项稳定操作范围不变。独立预览版与参考示例分别标注成熟度。本次整合不保证第三方 DAW、实体设备、听感质量或实时处理时限。"
   }
 }

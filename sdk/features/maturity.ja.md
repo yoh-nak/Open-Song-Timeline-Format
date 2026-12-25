@@ -15,7 +15,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **42** · △ 実験段階 **33** · E 参照例 **46**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **42** · △ 実験段階 **34** · E 参照例 **46**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [機器・LLMからの解析依頼](#scope-analysis-external) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -298,9 +298,9 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 <a id="area-transport"></a>
 ## 再生制御・テンポ・拍子
 
-[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **H** ホスト担当
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **△** 実験段階 · **H** ホスト担当
 
-**DAW / PLG / EXT**　**A** 部品あり · **H** 要実装 · **?** 未確認 · **—** 非該当
+**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **H** 要実装 · **?** 未確認 · **—** 非該当
 
 **Tools**　**H** ホスト担当 · **?** 経路未確認
 
@@ -309,6 +309,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [再生・停止・シーク・ループ（フレーム制御）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◐** | A | ? | — | ? | Pythonで読み出し区間、末尾の無音、次の位置を計算。ブロックの分け方を変えても同じフレーム順でループします。 |
 | [音声デバイスの再生とシーク時の状態復元](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | ホストが音声デバイスを駆動し、シーク時の発音、MIDI、DSPの状態を復元します。 |
 | [Coreのテンポ・拍子マップ](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | A | ? | — | ? | PythonでCore 5.4.0・6.0.0の保存済み全テンポ点と全拍子点を参照。BPMの十進値と拍のグループを保持します。 |
+| [ローカル機能照会](hosts.ja.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | ホストの機能を調べ、プロジェクト候補の生成、音量の減衰、演奏の模擬実行を行います。 |
 
 <a id="area-sound"></a>
 ## 音源・DSP
@@ -407,7 +408,7 @@ Windowsの参照例では、音符と発音を指定し、ホストが声部ご�
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Python内部の歌声合成エンジン](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | WindowsのオフラインPCM合成用です。内部実装のため公開Python APIはありません。 |
-| [歌声エンジンのオフライン接続](singing.ja.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | ホストが声部ごとに実行する音源を選び、JSONで合成を依頼します。参照例の出力は各声部48 kHz・モノPCM16。プラグイン用のネイティブABIはありません。 |
+| [外部歌声エンジン連携](singing.ja.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | ホストが選んだオフライン処理と JSON・PCM を交換。CLAP 参考例で準備済み音声を再生。汎用プラグイン ABI は未提供。 |
 | [OSTFPの保存歌声と再合成](singing.ja.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64・2声のipa-voice-transfer/1。保存再生はNodeとビルド済みTypeScript SDKで動作し、Python・声フォントは不要。3経路のC#受信サンプルが一致。パッケージや配役の識別情報が異なる場合は停止します。 |
 | [保存した歌声の区間再生](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | 歌声を再合成せず、2声のOSTFPから指定範囲だけを読み出します。Nodeの例で16区間と拒否条件8件を確認しました。 |
 | [声部別の再合成・保存音声再生](singing.ja.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | WindowsのC++17とCPythonで声部ごとに保存音声とオフライン合成を切り替えます。 |

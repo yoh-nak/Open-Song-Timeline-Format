@@ -26,7 +26,7 @@ python examples/sdk/singing/export_smf.py import-out/candidate.ostf shared-out -
 
 クリック間隔は四分音符を24とするMIDIクロック数です。取込時に `report.json` の `clickMap` に記録し、スコア単体には保存しません。書出時に `--clicks-from` で元の歌声MIDIを指定すると、歌詞や音高を編集した後も間隔を復元できます。PPQと全拍子の位置・分子・分母が一致しない場合は拒否します。全区間を同じ間隔にするには `--clocks-per-click` で1～255を指定します。省略時は24です。
 
-取込・書出ともに、冒頭を含めテンポと拍子をそれぞれ最大4096件扱います。拍子変更の試験例ではTick 480で1/4から1/8へ、Tick 720で6/8へ変わります。Tick 720でテンポが120から80 BPMに変わり、次の「a」は750 msで始まります。音声試聴は一定テンポ限定です。
+取込・書出ともに、冒頭を含めテンポと拍子をそれぞれ最大4096件扱います。拍子変更の試験例ではTick 480で1/4から1/8へ、Tick 720で6/8へ変わります。Tick 720でテンポが120から80 BPMに変わり、次の「a」は750 msで始まります。[歌声プレビュー](tempo.md#ja)の上限はテンポ指定256件で、MIDI同時出力は単一拍子です。
 
 書出では原本 `source.ostf`、`voices.mid`、`report.json` を保存します。各声部に、重ならない複数のクリップを置けます。各クリップに音符が必要です。末尾の休符と指定済みベロシティを保持し、発音時の値が未指定の場合だけ88を使います。`extendMissingLyrics` が真なら再取込に `--extend-missing-lyrics` を付けます。既定ではトラック順にチャンネルを割り当てます。
 
@@ -49,7 +49,7 @@ Pass the export `report.json` to `--clip-report` to restore clip positions and l
 
 There are 24 MIDI clocks per quarter note. Import records the interval in `report.json` under `clickMap`, outside standalone Core. Use `--clicks-from` with the original vocal MIDI after lyric or pitch edits. PPQ and every meter tick, numerator and denominator must match. Alternatively set `--clocks-per-click` to 1–255 for all meters. The default is 24.
 
-Both directions accept up to 4096 events per map including tick zero. The meter test moves from 1/4 to 1/8 at tick 480 and to 6/8 at tick 720. At tick 720 the tempo drops from 120 to 80 BPM and the next lyric a starts at 750 ms. Audio preview requires constant tempo.
+Both directions accept up to 4096 events per map including tick zero. The meter test moves from 1/4 to 1/8 at tick 480 and to 6/8 at tick 720. At tick 720 the tempo drops from 120 to 80 BPM and the next lyric a starts at 750 ms. [Audio preview](tempo.md#en) supports 256 tempo entries. Its MIDI copy requires one meter.
 
 Export saves the original `source.ostf`, `voices.mid` and `report.json`. Each part accepts multiple nonoverlapping clips containing notes. Trailing rests and authored velocities survive. Missing attack velocities use 88. When `extendMissingLyrics` is true, reimport with `--extend-missing-lyrics`. Channels default to track order.
 
@@ -72,7 +72,7 @@ Indique el `report.json` de exportación con `--clip-report` para recuperar posi
 
 Una negra equivale a 24 pulsos de reloj MIDI. La importación guarda el intervalo en `clickMap` de `report.json`, fuera de Core. Tras editar la letra o la altura, use `--clicks-from` con el MIDI vocal original. Deben coincidir los PPQ, la posición y la fracción de cada compás indicado. Para un intervalo fijo use `--clocks-per-click` de 1 a 255. El valor predeterminado es 24.
 
-Ambas direcciones admiten hasta 4096 eventos por mapa, incluido el inicial. En la prueba el compás pasa de 1/4 a 1/8 en el tick 480 y a 6/8 en el tick 720. En el tick 720 el tempo baja de 120 a 80 BPM y la sílaba a comienza a los 750 ms. La escucha requiere tempo fijo.
+Ambas direcciones admiten hasta 4096 eventos por mapa, incluido el inicial. En la prueba el compás pasa de 1/4 a 1/8 en el tick 480 y a 6/8 en el tick 720. En el tick 720 el tempo baja de 120 a 80 BPM y la sílaba a comienza a los 750 ms. La [vista previa](tempo.md#es) admite 256 tempos y su copia MIDI requiere un solo compás.
 
 La exportación guarda el original `source.ostf`, `voices.mid` y `report.json`. Cada voz admite varios clips con notas sin solapamiento entre clips. Se mantienen los silencios finales y las velocidades de ataque indicadas. Si faltan se usa 88. Si `extendMissingLyrics` es verdadero, reimporte con `--extend-missing-lyrics`. Por defecto, los canales siguen el orden de las pistas.
 
@@ -95,7 +95,7 @@ Use `--extend-missing-lyrics` solo si las notas sin letra prolongan la sílaba a
 
 每个四分音符有 24 个 MIDI 时钟脉冲。导入时将节拍器间隔记录在 `report.json` 的 `clickMap` 中，单独的 Core 文件不保存该间隔。编辑歌词或音高后，使用 `--clicks-from` 指定原始歌声 MIDI。PPQ 以及每个拍号的位置、分子和分母必须一致。也可用 `--clocks-per-click` 为全曲指定 1 至 255 的固定间隔，默认值为 24。
 
-导入和导出均支持速度和拍号事件各 4096 条（含起点）。测试中拍号在 Tick 480 从 1/4 变为 1/8，在 Tick 720 变为 6/8。此时速度从 120 降至 80 BPM，音节「a」从 750 毫秒开始。试听仍要求固定速度。
+导入和导出均支持速度和拍号事件各 4096 条（含起点）。测试中拍号在 Tick 480 从 1/4 变为 1/8，在 Tick 720 变为 6/8。此时速度从 120 降至 80 BPM，音节「a」从 750 毫秒开始。[试听](tempo.md#zh)最多支持 256 个速度事件，其 MIDI 副本要求单一拍号。
 
 导出保存原件 `source.ostf`、`voices.mid` 和 `report.json`。每声部支持多个互不重叠且含音符的片段。保留末尾休止和指定力度，未指定起音力度时使用 88。若 `extendMissingLyrics` 为真，重新导入时请加上 `--extend-missing-lyrics`。默认按轨道顺序分配通道。
 

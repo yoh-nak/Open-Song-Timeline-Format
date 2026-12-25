@@ -2,6 +2,8 @@
 
 [二声の揺れと音量 / Duet vibrato / Vibrato a dúo / 二声部颤音](vibrato-duet.md)
 
+[--phrase-vibrato-depth · 0 / 60 / 100 %](phrase-depth.md)
+
 [長母音の揺れ / Evolving vibrato / Vibrato variable / 长元音颤音](evolving-vibrato.md)
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译

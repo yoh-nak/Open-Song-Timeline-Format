@@ -40,16 +40,27 @@ def _resume(old, job, points):
             or not isinstance(policy.get("stateFormat"), str)
             or not policy["stateFormat"] or not points):
         return None
-    affected = _affected(old, job)
+    # The left phone changes duration too. Its unchanged onset, not the new
+    # boundary or note gate, is the earliest possible influence before lookahead.
+    shared = (policy["mode"] == "bounded-lookahead/1" and ahead > 0
+              and policy.get("boundaryReuse") in ("shared-edge/1", "rest-edge/1"))
+    affected = _affected(old, job, shared_edges=shared,
+                         rest_edges=shared and policy["boundaryReuse"] == "rest-edge/1")
     if affected is None:
         return None
     if not affected:
         return ()
+    return _resume_from(job, points, affected[0]["startFrame"])
+
+
+def _resume_from(job, points, onset):
+    timing = job["capabilities"]["timing"]
+    ahead = timing["lookaheadFrames"]
     shape = job["pcm"]
     end = shape["startFrame"] + shape["frameCount"]
     # Output at t can depend on input through t + ahead. A snapshot taken
     # before sample t may therefore depend on input through t - 1 + ahead.
-    left = affected[0]["startFrame"] - ahead
+    left = onset - ahead
     events = job["phonemes"]
     index = next((i for i in range(len(events)-1, -1, -1)
                   if events[i]["startFrame"] <= left), None)

@@ -2,6 +2,7 @@
 import argparse
 from itertools import zip_longest
 import json
+import re
 import struct
 from pathlib import Path
 import subprocess
@@ -13,6 +14,66 @@ from ostf_sdk._singing_mapping import _choices, _map_phones, _read_map, _voice_c
 from ostf_sdk._singing_preflight import _SelectionError, _phoneme_issues, _resolve_selections
 from ostf_sdk._singing_transport import _VERSION, _end_pitch_request, _prepare, _wire
 from reuse import previous_by_voice, render, validate_bodies
+
+
+class SingerBindingError(ValueError):
+    """A routing error that a host can display before rendering any voice."""
+
+    def __init__(self, code, voice=None, component="singer"):
+        self.report = dict(code=code, voiceId=voice, component=component)
+        super().__init__(f"{voice or 'cast'}: {code} ({component})")
+
+    def __reduce__(self):
+        return type(self), (self.report["code"], self.report["voiceId"], self.report["component"])
+
+
+class SingerLanguageError(ValueError):
+    """A host-declared language inventory rejected one or more final IPA events."""
+
+    def __init__(self, issues, voices=None):
+        self.issues = issues
+        self.voices = voices or []
+        super().__init__(f"{len(issues)} events outside the singer language inventory")
+
+    def __reduce__(self):
+        return type(self), (self.issues, self.voices)
+
+
+def _language_limits(policies, bindings, voices):
+    if bindings is None or not isinstance(policies, dict) or set(policies) != voices:
+        raise SingerBindingError("language-policy-voice-set-mismatch")
+    limits = {}
+    for voice, policy in policies.items():
+        if (not isinstance(policy, dict) or set(policy) != {"singerBinding", "ipaByLanguage"}
+                or policy["singerBinding"] != bindings[voice]):
+            raise SingerBindingError("language-policy-binding-mismatch", voice)
+        rows = policy["ipaByLanguage"]
+        if (not isinstance(rows, dict) or not rows
+                or any(not isinstance(tag, str) or not tag.strip()
+                       or not isinstance(tokens, list) or not tokens
+                       or not all(isinstance(t, str) and t.strip() for t in tokens)
+                       or len(set(tokens)) != len(tokens) for tag, tokens in rows.items())):
+            raise SingerBindingError("invalid-language-inventory", voice)
+        limits[voice] = {tag: set(tokens) for tag, tokens in rows.items()}
+    return limits
+
+
+def _language_issues(events, inventory, voice, binding):
+    issues = []
+    for event in events:
+        language = event["language"]
+        if event["alphabet"] != "ipa":
+            code = "unsupported-notation"
+        elif not language:
+            code = "unresolved-language"
+        elif language not in inventory:
+            code = "unsupported-language"
+        elif event["requested"] not in inventory[language]:
+            code = "unsupported-language-phoneme"
+        else:
+            continue
+        issues.append(dict(event, voiceId=voice, code=code, singerBinding=binding))
+    return issues
 
 
 class UnsupportedPhonemes(ValueError):
@@ -62,27 +123,36 @@ def _mix_plan(jobs, voice_ends=False):
                 sourceSha256=jobs[0][1]["sourceSha256"], divisor=len(stems), stems=stems)
 
 
+def _validated_stems(plan, results):
+    audio = []
+    for stem, (job, _, pcm) in zip(plan["stems"], results, strict=True):
+        if (job["requestId"] != stem["requestId"] or len(pcm) != 2 * stem["frameCount"]
+                or stem["frameCount"] > plan["pcm"]["frameCount"]):
+            raise ValueError("mix stem does not match planned request or length")
+        audio.append(pcm)
+    return audio
+
+
 def _mix_pcm(plan, results):
     # _place has already removed latency. Keep constant gain after a shorter tail ends.
-    streams = []
-    for stem, (job, _, pcm) in zip(plan["stems"], results, strict=True):
-        if job["requestId"] != stem["requestId"] or len(pcm) != 2 * stem["frameCount"]:
-            raise ValueError("mix stem does not match planned request or length")
-        streams.append(struct.iter_unpack("<h", pcm))
+    streams = [struct.iter_unpack("<h", pcm) for pcm in _validated_stems(plan, results)]
     data = bytearray(plan["pcm"]["frameCount"] * 2)
     for i, samples in enumerate(zip_longest(*streams, fillvalue=(0,))):
         struct.pack_into("<h", data, i * 2, sum(s[0] for s in samples) // plan["divisor"])
     return data
 
 
-def _plan_voice(request, caps, choices, rules, expansions, project, hold_end_pitch):
+def _plan_voice(request, caps, choices, rules, expansions, project, hold_end_pitch, limits):
     # Validate the advertised format and inventory before consulting any rule.
     projected = request
     details = {}
+    inventory = None
     if project:
         _prepare(request, caps)
         candidates = []
-        projected, audit = _map_phones(request, caps, rules, choices, candidates)
+        inventory = limits[request["voice"]["id"]] if limits is not None else None
+        projected, audit = _map_phones(request, caps, rules, choices, candidates,
+                                       language_inventory=inventory)
         details = {"ipaDecisions": audit}
         if candidates:
             details["ipaCandidates"] = candidates
@@ -93,9 +163,15 @@ def _plan_voice(request, caps, choices, rules, expansions, project, hold_end_pit
     if hold_end_pitch:
         projected = _end_pitch_request(projected)
     job = _prepare(projected, caps)
-    if job["unsupported"]:
+    voice = job["voice"]["id"]
+    if inventory is not None:
+        issues = _language_issues(details["ipaDecisions"], inventory, voice, caps["singerBinding"])
+        if issues:
+            details["languageIssues"] = issues
+    if job["unsupported"] or "languageIssues" in details:
         details["phonemeIssues"] = _phoneme_issues(
-            request, job, choices, expansions.get(job["voice"]["id"], []))
+            request, job, choices, expansions.get(voice, []), language_inventory=inventory,
+            language_issues=details.get("languageIssues", ()))
     return job, details
 
 
@@ -150,9 +226,32 @@ def _pcm_difference(before, after, origin):
     return dict(startFrame=first,endFrame=last+1,changedFrameCount=count)
 
 
+def _check_singer(voice, expected, caps):
+    """Compare host-pinned identities before any synthesis or receipt reuse."""
+    fields = ("singer", "model", "voicebank")
+    if (not isinstance(expected, dict) or set(expected) != {"format", *fields}
+            or expected["format"] != "offline-singer/1"):
+        raise SingerBindingError("invalid-singer-binding", voice)
+    for key in fields:
+        item = expected[key]
+        if item is None and key != "singer":
+            continue
+        if (not isinstance(item, dict) or set(item) != {"id", "version", "sha256"}
+                or any(not isinstance(item[k], str) or not item[k].strip() for k in item)
+                or not re.fullmatch("[0-9a-f]{64}", item["sha256"])):
+            raise SingerBindingError("invalid-singer-identity", voice, key)
+    actual = caps.get("singerBinding")
+    if not isinstance(actual, dict) or actual.keys() != expected.keys() or actual["format"] != expected["format"]:
+        raise SingerBindingError("incompatible-singer-binding", voice)
+    for key in fields:
+        if actual[key] != expected[key]:
+            raise SingerBindingError("singer-identity-mismatch", voice, key)
+
+
 def run(source, dest, default, routes=None, strict=False, inspect_only=False, reuse=None, ipa_map=None,
         ipa_choices=None, holds=(), mix=False, start_frame=None, voice_ends=False, hold_end_pitch=False,
-        voice_choices=None, apply_ipa=None, pitch_plan=False):
+        voice_choices=None, apply_ipa=None, pitch_plan=False, singer_bindings=None,
+        language_policies=None, _selection_source_sha256=None, _before_render=None, _choice_alias=None, _stored_caps=None):
     requests, expansions = _project_score(source, holds, start_frame, voice_ends)
     routes = routes or {}
     voice_ids = {r["voice"]["id"] for r in requests}
@@ -160,27 +259,66 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         raise ValueError("duplicate current voice ID")
     if set(routes) - voice_ids:
         raise ValueError("unknown voice route")
+    if singer_bindings is not None and (not isinstance(singer_bindings, dict)
+                                        or set(singer_bindings) != voice_ids):
+        raise SingerBindingError("singer-voice-set-mismatch")
     rules = _read_map(ipa_map) if ipa_map is not None else {}
     if voice_choices is not None and ipa_choices is not None:
         raise ValueError("choose either a shared IPA policy or per-voice policies")
     if voice_choices is not None:
-        choices = _voice_choices(requests, voice_choices, expansions)
+        candidates = requests
+        if _choice_alias is not None:
+            # A recalled X-SAMPA variant has a one-to-one IPA spelling for
+            # choice validation only. Do not add it to a shared lyric unit.
+            candidates = []
+            for request in requests:
+                voice = request["voice"]["id"]
+                units = []
+                for unit in request["units"]:
+                    variant = _choice_alias.get((voice, unit["id"]))
+                    if variant is not None:
+                        unit = dict(unit, phonetics=[*unit["phonetics"], variant])
+                    units.append(unit)
+                candidates.append(dict(request, units=units))
+        choices = _voice_choices(candidates, voice_choices, expansions)
     else:
         choices = _choices(requests, ipa_choices, expansions) if ipa_choices is not None else {}
-    project = ipa_map is not None or ipa_choices is not None or bool(voice_choices)
+    limits = (_language_limits(language_policies, singer_bindings, voice_ids)
+              if language_policies is not None else None)
+    project = limits is not None or ipa_map is not None or ipa_choices is not None or bool(voice_choices)
     decisions = []
     engines = {}
     jobs = []
+    if _stored_caps is not None and (not inspect_only or not singer_bindings
+                                     or set(_stored_caps) - voice_ids or set(_stored_caps) & set(routes)):
+        raise ValueError("stored capabilities require disjoint inspection routes")
     for request in requests:
-        command = tuple(routes.get(request["voice"]["id"], default))
-        if not command or not all(isinstance(s, str) and s for s in command):
-            raise ValueError("expected executable and arguments")
-        if command not in engines:
-            engines[command] = exchange(command, dict(protocol=_VERSION, operation="capabilities"))
-        caps = engines[command]
-        job, details = _plan_voice(request, caps, choices, rules, expansions, project, hold_end_pitch)
+        voice = request["voice"]["id"]
+        if _stored_caps is not None and voice in _stored_caps:
+            # Rebuild the archived request without launching a substitute engine.
+            command, caps = (), _stored_caps[voice]
+        else:
+            command = tuple(routes.get(voice, default))
+            if not command or not all(isinstance(s, str) and s for s in command):
+                raise ValueError("expected executable and arguments")
+            if command not in engines:
+                engines[command] = exchange(command, dict(protocol=_VERSION, operation="capabilities"))
+            caps = engines[command]
+        if singer_bindings is not None:
+            voice = request["voice"]["id"]
+            _check_singer(voice, singer_bindings[voice], caps)
+        job, details = _plan_voice(request, caps, choices, rules, expansions, project, hold_end_pitch, limits)
         decisions.append(details)
         jobs.append((command, job))
+    # A notation host can project distinct authored files to the same IPA job.
+    # Bind confirmations to its original bytes without invalidating equivalent PCM.
+    if _selection_source_sha256 is not None:
+        import hashlib
+        for details in decisions:
+            for issue in details.get("phonemeIssues", []):
+                if "selectionId" in issue:
+                    identity = _wire([_selection_source_sha256, issue["selectionId"]])
+                    issue["selectionId"] = hashlib.sha256(identity).hexdigest()
     if apply_ipa is not None:
         overrides, accepted = _resolve_selections(apply_ipa, requests, expansions, decisions, jobs)
         choices.update(overrides)
@@ -191,7 +329,7 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
                 continue
             command, original = jobs[i]
             job, details = _plan_voice(request, original["capabilities"], choices, rules,
-                                       expansions, True, hold_end_pitch)
+                                       expansions, True, hold_end_pitch, limits)
             # Remaining IDs must still refer to the unmodified preflight on the next call.
             remaining = [issue for issue in decisions[i]["phonemeIssues"]
                          if (voice, issue["unitId"]) not in accepted]
@@ -200,12 +338,31 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
             details["appliedAlternatives"] = applied
             jobs[i] = command, job
             decisions[i] = details
+    if singer_bindings is not None:
+        for (_, job), details in zip(jobs, decisions, strict=True):
+            details["singerBinding"] = job["capabilities"]["singerBinding"]
     if pitch_plan:
         for (_, job), details in zip(jobs, decisions, strict=True):
             details["pitchPlan"] = _pitch_plan(job)
     mix_plan = _mix_plan(jobs, voice_ends) if mix else None
     blocked = strict and any(job["unsupported"] for _, job in jobs)
-    if inspect_only or blocked:
+    rejected = [issue for details in decisions for issue in details.get("languageIssues", ())]
+    if not (blocked or rejected):
+        for _, job in jobs:
+            caps = job["capabilities"]
+            if "trillMinimumFrames" not in caps:
+                continue
+            minimum = caps["trillMinimumFrames"]
+            if type(minimum) is not int or minimum <= 0:
+                raise ValueError("invalid trillMinimumFrames")
+            for phone in job["phonemes"]:
+                if (phone["alphabet"] == "ipa" and phone["symbol"] == "r"
+                        and phone["endFrame"]-phone["startFrame"] < minimum):
+                    raise ValueError(f'{job["voice"]["id"]}/{phone["id"]}: trill needs {minimum} frames')
+    if _before_render is not None and not (blocked or rejected):
+        # Inspect the actual negotiated requests before cache access or synthesis.
+        _before_render([job for _, job in jobs], decisions, mix_plan)
+    if inspect_only or blocked or rejected:
         plans = [dict(voiceId=j["voice"]["id"], trackId=j["voice"]["trackId"], clipId=j["clipId"],
                       ppq=j["ppq"], capabilities=j["capabilities"], pcm=j["pcm"],
                       outputPcm=_output_pcm(j), unsupported=j["unsupported"]) for _, j in jobs]
@@ -218,6 +375,8 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
                 plan["mixPcm"] = mix_plan["pcm"]
             if plan["voiceId"] in expansions:
                 plan["holdExpansions"] = expansions[plan["voiceId"]]
+        if rejected:
+            raise SingerLanguageError(rejected, plans)
         if blocked:
             raise UnsupportedPhonemes(plans, jobs[0][1]["sourceSha256"])
         return plans
@@ -232,7 +391,10 @@ def run(source, dest, default, routes=None, strict=False, inspect_only=False, re
         report.pop("pcmDifference",None)
         if report["mode"] in ("partial","reused"):
             previous=prior[job["voice"]["id"]]
-            report["pcmDifference"]=_pcm_difference(previous[1],placed,job["pcm"]["startFrame"])
+            if len(previous[1]) == len(placed):
+                report["pcmDifference"]=_pcm_difference(previous[1],placed,job["pcm"]["startFrame"])
+            else:
+                report["previousFrameCount"] = len(previous[1])//2
         if report["voiceId"] in expansions:
             report["holdExpansions"] = expansions[report["voiceId"]]
         for name, data in (("request", job), ("report", report)):

@@ -15,7 +15,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **42** · △ Experimental **33** · E Reference example **46**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **42** · △ Experimental **34** · E Reference example **46**
 
 **Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [External analysis requests](#scope-analysis-external) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **1** ([Instrument stems](#scope-stems))
 
@@ -298,9 +298,9 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 <a id="area-transport"></a>
 ## Playback, tempo and meter
 
-[Symbol key](#legend) · **Status**　**◐** Limited support · **H** Host responsibility
+[Symbol key](#legend) · **Status**　**◐** Limited support · **△** Experimental · **H** Host responsibility
 
-**DAW / PLG / EXT**　**A** Component · **H** Host work · **?** Unknown · **—** Not applicable
+**DAW / PLG / EXT**　**A** Component · **E** Example only · **H** Host work · **?** Unknown · **—** Not applicable
 
 **Tools**　**H** Host action · **?** No confirmed route
 
@@ -309,6 +309,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 | [Play, stop, seek and loop (frame control)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◐** | A | ? | — | ? | Python plans the playback frame spans, trailing silence and next position. Exact loop wraps give the same frame sequence across block partitions. |
 | [Device playback and seek restoration](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | The host drives the audio device and restores voices, MIDI state and DSP state after a seek. |
 | [Core tempo and meter maps](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | A | ? | — | ? | Python reads the complete authored Core 5.4.0 and 6.0.0 maps with exact step BPM, meter changes and optional beat groups. |
+| [Local capability discovery](hosts.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | Query the host before creating a project candidate, attenuating audio or simulating notes. |
 
 <a id="area-sound"></a>
 ## Instruments and DSP
@@ -407,7 +408,7 @@ The Windows examples synthesize offline from notes and explicit phonemes. The ho
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Internal Python singing engine](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Internal offline PCM implementation on Windows. No public Python API. |
-| [Offline engine connection](singing.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | The host selects a process for each voice and exchanges JSON. The reference path returns mono 48 kHz PCM16 per voice. It has no native plug-in ABI. |
+| [External singing engines](singing.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | Host-selected offline workers exchange JSON and PCM. Optional CLAP example plays prepared audio. No general native SDK plug-in ABI. |
 | [Vocal playback from OSTFP](singing.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · Two voices. Stored playback uses Node and the built TypeScript SDK without Python or fonts. C# samples matched across all three modes. Identity mismatches rejected. |
 | [Play a range of saved vocals](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | Read a selected range from a two-voice OSTFP without resynthesis. The Node example checked 16 selections and eight refusals. |
 | [Hybrid vocal playback](singing.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | Windows C++17 and CPython switch each voice between saved audio and offline synthesis. |

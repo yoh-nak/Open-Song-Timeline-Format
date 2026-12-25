@@ -1,0 +1,13 @@
+{
+  "format": "OSTF-Lite", "version": "1.0.0", "title": "Five pulses", "meter": "5/16",
+  "sections": [
+    {"name": "Call", "bars": 2, "chords": ["Dm"], "notes": [
+      {"at": 1, "duration": 1.5, "pitch": 65},
+      {"at": 0.25, "duration": 1.25, "pitch": 60, "velocity": 86}
+    ]},
+    {"name": "Response", "bars": 1, "notes": [
+      {"at": 0, "duration": [1,5], "pitch": 67},
+      {"at": [1,5], "duration": [21,20], "pitch": 69}
+    ]}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "format": "OSTF-Lite", "version": "1.0.0", "title": "Seven steps", "meter": "7/8",
+  "sections": [
+    {"name": "Rest", "bars": 2},
+    {"name": "Entry", "bars": 1, "notes": [
+      {"at": [3359,960], "duration": [1,960], "pitch": 84, "velocity": 1},
+      {"at": 0, "duration": [2,6], "pitch": 57},
+      {"at": 0, "duration": [2,6], "pitch": 57},
+      {"at": [1,3], "duration": 0.75, "pitch": 62, "velocity": 127}
+    ]}
+  ]
+}

@@ -6,7 +6,7 @@ import re
 import wave
 
 from ostf_sdk._offline_singing import _accept, _voice_frame_count
-from ostf_sdk._singing_checkpoints import _checkpoints, _resume, _stateful, _verify_overlap
+from ostf_sdk._singing_checkpoints import _checkpoints, _resume, _resume_from, _stateful, _verify_overlap
 from ostf_sdk._singing_range import _digest, _splice, _window
 from ostf_sdk._singing_transport import _place, _wire
 
@@ -75,11 +75,72 @@ def previous_by_voice(folder):
     return voices
 
 
+def _final_rest_plan(old, job, points):
+    """A single detached last vowel can change pitch and end, never its onset."""
+    caps = job["capabilities"]
+    policy = caps["range"]
+    ahead = caps["timing"]["lookaheadFrames"]
+    if (caps.get("finalRestResize") != "isolated-vowel/1" or not points
+            or policy.get("boundaryReuse") != "rest-edge/1"
+            or policy["mode"] != "bounded-lookahead/1" or not policy.get("stateFormat")
+            or ahead <= 0 or old["pcm"]["frameCount"] == job["pcm"]["frameCount"]):
+        return None
+
+    def fixed(request):
+        if len(request["phonemes"]) < 2 or len(request["notes"]) < 2:
+            return None
+        prev, last = request["phonemes"][-2:]
+        note = request["notes"][-1]
+        pcm = request["pcm"]
+        if (last["alphabet"] != "ipa" or last.get("namespace") is not None
+                or last["symbol"] not in ("a","i","u","e","o","ɛ")
+                or last["resolvedNoteId"] != note["id"]
+                or any(e["resolvedNoteId"] == note["id"] for e in request["phonemes"][:-1])
+                or prev["endFrame"] + ahead >= last["startFrame"]
+                or prev["end_tick"] >= last["start_tick"]
+                or request["notes"][-2]["endFrame"] >= note["startFrame"]
+                or (last["startFrame"],last["endFrame"],last["start_tick"],last["end_tick"])
+                    != (note["startFrame"],note["endFrame"],note["startTick"],note["endTick"])
+                or last["endFrame"] != pcm["startFrame"] + pcm["frameCount"]):
+            return None
+        local = [curve for curve in request["pitchCurves"] if curve["targetNoteId"] == note["id"]]
+        if local:
+            curve = local[0]
+            if (caps.get("finalRestPitch") != "note-cents/1" or len(local) != 1
+                    or set(curve) != {"id","targetNoteId","unit","interpolation","points"}
+                    or curve["unit"] != "cents" or curve["interpolation"] not in ("linear","step")
+                    or not curve["points"]):
+                return None
+            tick = note["startTick"] - request["clipStartTick"] - 1
+            frame = note["startFrame"] - 1
+            for pt in curve["points"]:
+                if set(pt) != {"at","frame","value"} or not (tick < pt["at"] <= note["endTick"] - request["clipStartTick"]
+                        and frame < pt["frame"] <= note["endFrame"] and -100 <= pt["value"] <= 100):
+                    return None
+                tick, frame = pt["at"], pt["frame"]
+        def omit(obj, *keys):
+            return {k:v for k,v in obj.items() if k not in keys}
+        return _wire(dict(omit(request,"sourceSha256","requestId"),
+                          pitchCurves=[c for c in request["pitchCurves"] if c["targetNoteId"] != note["id"]],
+                          pcm=omit(pcm,"frameCount"),
+                          notes=request["notes"][:-1]+[omit(note,"midi","endTick","endFrame")],
+                          phonemes=request["phonemes"][:-1]+[omit(last,"end_tick","endFrame")]))
+
+    original = fixed(old)
+    if original is None or original != fixed(job):
+        return None
+    return _resume_from(job, points, job["phonemes"][-1]["startFrame"])
+
+
 def render(command, job, prior, exchange):
+    resizing = False
     stateful = _stateful(job)
     points = prior[2] if prior and stateful else None
     if stateful:
         plan = _resume(prior[0], job, points) if prior else None
+        if plan is None and prior:
+            plan = _final_rest_plan(prior[0], job, points)
+            resizing = plan is not None
     else:
         plan = _window(prior[0], job) if prior else None
     if plan is None:
@@ -109,7 +170,15 @@ def render(command, job, prior, exchange):
                 _verify_overlap(job, plan, placed, rendered)
                 reply["resumedAt"] = context["pcm"]["startFrame"]
                 reply["verifiedOverlapFrames"] = start - reply["resumedAt"]
-            placed = _splice(job, placed, plan, rendered)
+            if resizing:
+                # Replace through the new release, dropping any obsolete old tail.
+                prefix = 2*(start-job["pcm"]["startFrame"])
+                offset = 2*(start-context["pcm"]["startFrame"])
+                if not 0 <= prefix <= len(placed) or len(rendered)-offset != 2*(end-start):
+                    raise ValueError("invalid resized suffix")
+                placed = placed[:prefix] + rendered[offset:]
+            else:
+                placed = _splice(job, placed, plan, rendered)
             reply.update(mode="partial", contextPcm=context["pcm"], contextRequestId=context["requestId"],
                          replacedFrames=[start, end])
         body = placed[:job["pcm"]["frameCount"] * 2]

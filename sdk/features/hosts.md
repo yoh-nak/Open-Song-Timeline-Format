@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[OSTF Tools](#tools-status) · [macOS · VST3](#mac-playback)
+[OSTF Tools](#tools-status) · [macOS · VST3](#mac-playback) · [Local capability discovery](#external-session)
 
 Machine-assisted text.
 
@@ -31,3 +31,12 @@ Audition a selection, stop and replay another range with the same instrument.
 | Current support | Usage and evidence |
 |---|---|
 | Core Audio · Apple Silicon / Rosetta. Three ranges on one output matched fresh VST3 instances at 44.1/48/96 kHz (pulls) and 48 kHz (muted device). Tempo changes, stop, release and disconnect verified. Up to 8 preplanned ranges in 10 s. No external DAW or speaker test. | [Core Audio](../../docs/MAC_PLUGINS.md#core-audio) · [Mac reference hosts tested gain edits, inverse edits and state recall on Apple Silicon and Rosetta](../../docs/MAC_PLUGINS.md#en) |
+
+<a id="external-session"></a>
+## Local capability discovery
+
+Query the host before creating a project candidate, attenuating audio or simulating notes.
+
+| Current support | Usage and evidence |
+|---|---|
+| Experimental · Windows x64, Python SDK 1.1.27 and Node CLI client. Optional Portable DSP C ABI 1. Virtual MIDI/OSC stops and rearm. Offline clock alignment on synthetic traces. 2–8 virtual receivers, group stop and fault isolation. Two OSC UDP peers in 30 localhost trials. No device, DAW or realtime test. | [ostf-local/1](../../docs/EXTERNAL_SESSION.md#en) |
