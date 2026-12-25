@@ -199,7 +199,7 @@ add_candidate_production_host_extension(source: bytes | bytearray, expected: Art
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7147) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1704)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7147) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1720)
 
 ## add_ostfp_score_subtitle
 
@@ -263,7 +263,7 @@ assess_ostfp_native_restore(project: OstfpInspection, request: Mapping[str, obje
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_ostfp_native_restore.py#L10) · [调用示例](../../../../../../examples/sdk/check-native-restore-preflight.py#L77)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_ostfp_native_restore.py#L10) · [操作约定](../../API_REFERENCE.md#assess-native-restoration-before-applying-state) · [调用示例](../../../../../../examples/sdk/check-native-restore-preflight.py#L79)
 
 ## attach_draft_package_evidence
 
@@ -744,6 +744,7 @@ EditionOstfpValidationReport
 | `error: Diagnostic \| None` | — |
 | `error_member_path: str \| None` | — |
 | `error_pointer: str \| None` | — |
+| `error_target_id: str \| None` | — |
 
 **使用的** [validate_edition_ostfp](archive.md#validate_edition_ostfp)
 
@@ -791,7 +792,7 @@ insert_ostfp_device_automation_point(source: bytes | bytearray, expected: Artifa
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7441) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L207)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7441) · [操作约定](../../API_REFERENCE.md#insert-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_points_contract.py#L64)
 
 ## inspect_candidate_audio_comp_selection
 
@@ -813,7 +814,7 @@ inspect_candidate_audio_comp_selection(source: bytes | bytearray, limits: OstfpL
 
 **返回值** `CandidateAudioCompSelectionInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7063) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1174)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7063) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1190)
 
 ## inspect_draft_ostfp_track_freezes
 
@@ -923,7 +924,7 @@ inspect_native_ostfp_draft(source: bytes | bytearray, limits: OstfpLimits) -> Os
 
 **返回值** `OstfpInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3788) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1672)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3788) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L1709)
 
 ## inspect_ostfp
 
@@ -967,7 +968,7 @@ inspect_ostfp_audio_comp_selection(source: bytes | bytearray, limits: OstfpLimit
 
 **返回值** `CandidateAudioCompSelectionInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7072) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L996)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7072) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1012)
 
 ## inspect_ostfp_host_inventory
 
@@ -1055,7 +1056,7 @@ inspect_ostfp_production_host_extension(source: bytes | bytearray, limits: Ostfp
 
 **返回值** `OstfpProductionHostExtension | None`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6885) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1642)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6885) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1658)
 
 ## inspect_ostfp_tools_edit_scope
 
@@ -3077,7 +3078,7 @@ preflight_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, exter
 
 **返回值** `dict[str, object]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L108) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/assess-ostfp-clap-chain.py#L36)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L111) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/assess-ostfp-clap-chain.py#L36)
 
 ## preview_ostfp_score_subtitle_addition
 
@@ -3236,7 +3237,7 @@ read_core_source_tick_positions(source: bytes | bytearray, audio_frames: Sequenc
 
 **返回值** `tuple[CoreSourceTickPosition, ...]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L1880) · [调用示例](../../../../../../examples/sdk/preview-audio-note-alignment.py#L64)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L1880) · [操作约定](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map) · [调用示例](../../../../../../examples/sdk/audio-analysis/analysis.py#L83)
 
 ## read_ostfp_document_bytes
 
@@ -3280,7 +3281,7 @@ remove_candidate_production_host_extension(source: bytes | bytearray, expected: 
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7173) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1713)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7173) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1729)
 
 ## remove_ostfp_device_automation_point
 
@@ -3302,7 +3303,7 @@ remove_ostfp_device_automation_point(source: bytes | bytearray, expected: Artifa
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7449) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_saved_automation_edit.py#L381)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7449) · [操作约定](../../API_REFERENCE.md#remove-a-saved-device-automation-point) · [调用示例](../../../../../../examples/sdk/tools-editing/check_points_contract.py#L65)
 
 ## remove_ostfp_score_subtitle
 
@@ -3366,7 +3367,7 @@ replace_candidate_production_host_extension(source: bytes | bytearray, expected:
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7139) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1718)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7139) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1734)
 
 ## replace_candidate_score_title
 
@@ -3780,7 +3781,7 @@ transfer_reviewed_production_host_extension(source: bytes | bytearray, expected_
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7155) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1692)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L7155) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1708)
 
 ## UnboundOstfpResource
 
@@ -3848,7 +3849,7 @@ validate_candidate_audio_take_groups(source: bytes | bytearray, limits: OstfpLim
 
 **返回值** `OstfpAudioTakeGroupValidation`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5383) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1047)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5383) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1063)
 
 ## validate_draft_audio_model
 
@@ -3892,7 +3893,7 @@ validate_edition_ostfp(source: bytes | bytearray, limits: OstfpLimits, *, extern
 
 **返回值** `EditionOstfpValidationReport`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L32) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.py#L385)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_edition_ostfp_validation.py#L33) · [操作约定](../../API_REFERENCE.md#ostfp-host-inventory) · [调用示例](../../../../../../examples/sdk/check-ostfp-handoff.py#L385)
 
 ## validate_ostfp
 
@@ -3936,7 +3937,7 @@ validate_ostfp_audio_model(source: bytes | bytearray, limits: OstfpLimits) -> Dr
 
 **返回值** `DraftAudioModelValidation`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3839) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L995)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L3839) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1011)
 
 ## validate_ostfp_audio_take_groups
 
@@ -3958,7 +3959,7 @@ validate_ostfp_audio_take_groups(source: bytes | bytearray, limits: OstfpLimits,
 
 **返回值** `OstfpAudioTakeGroupValidation`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5376) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L936)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L5376) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L952)
 
 ## validate_ostfp_core_resource_structure
 
@@ -4068,7 +4069,7 @@ write_candidate_audio_comp_selection(source: bytes | bytearray, expected: Artifa
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6931) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1087)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6931) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1103)
 
 ## write_ostfp_audio_comp_selection
 
@@ -4090,7 +4091,7 @@ write_ostfp_audio_comp_selection(source: bytes | bytearray, expected: ArtifactId
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6940) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L944)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6940) · [操作约定](../../API_REFERENCE.md#保存済みaudio-compの選択) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L960)
 
 ## write_ostfp_comp_output_velocities
 
@@ -4138,7 +4139,7 @@ write_ostfp_note_splits(source: bytes | bytearray, expected: ArtifactIdentity, l
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6713) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L144)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6713) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L151)
 
 ## write_ostfp_note_velocities
 
@@ -4164,7 +4165,7 @@ write_ostfp_note_velocities(source: bytes | bytearray, expected: ArtifactIdentit
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6636) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L131)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6636) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L138)
 
 ## write_ostfp_scale_additions
 
@@ -4186,7 +4187,7 @@ write_ostfp_scale_additions(source: bytes | bytearray, expected: ArtifactIdentit
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6698) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L119)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6698) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/tools-editing/host.py#L126)
 
 ## write_ostfp_velocity_batch
 

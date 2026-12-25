@@ -232,7 +232,7 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L319)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L251)
 
 ## readScaleProposal
 
@@ -250,7 +250,7 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L313)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L245)
 
 ## readToolDescription
 
@@ -270,7 +270,7 @@ inline Steinberg::tresult readToolDescription(Steinberg::FUnknown& component, st
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L135) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_discovery.cpp#L86)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L135) · [操作约定](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [调用示例](../../../../../../sdk/cpp/tests/macos/host.cpp#L90)
 
 ## readToolProposal
 
@@ -288,7 +288,7 @@ inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L200)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [操作约定](../../API_REFERENCE.md#共通のツール提案要求) · [调用示例](../../../../../../sdk/cpp/tests/macos/host.cpp#L66)
 
 ## readVelocityProposal
 
@@ -306,7 +306,7 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 **返回值** `Steinberg::tresult`
 
-[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L334)
+[声明](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L266)
 
 ## scale_proposal_iid
 

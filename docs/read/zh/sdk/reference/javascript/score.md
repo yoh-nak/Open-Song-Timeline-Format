@@ -100,7 +100,7 @@ evaluateDraftCoreTimeMap(source, maxByteLength, mapId, input)
 
 **返回值** `Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>`
 
-[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4368)
+[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L52) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4410)
 
 ## evaluateDraftOstfpTimeMap
 
@@ -120,7 +120,7 @@ await evaluateDraftOstfpTimeMap(source, limits, mapId, input)
 
 **返回值** `Promise<Readonly<{ mapId: string; fromClockId: string; toClockId: string; coordinate: Readonly<{ numerator: bigint; denominator: bigint; }>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4408)
+[声明](../../../../../../sdk/typescript/src/native-time-map.ts#L57) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4450)
 
 ## exportNotationMultiMeasureRests
 
@@ -140,7 +140,7 @@ exportNotationMultiMeasureRests(source, target, allowDisplayLoss)
 
 **返回值** `readonly [ByteSequence | null, readonly string[]]`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1202) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L18)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1271) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/multi-rests.mjs#L18)
 
 ## inspectCore
 
@@ -220,7 +220,7 @@ inspectNativeCoreDraft(source, maxByteLength)
 
 **返回值** `CoreInspection<"6.0.0-draft.1">`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4325)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L159) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4367)
 
 ## inspectSuppliedCoreResource
 
@@ -464,7 +464,7 @@ readNotationMultiMeasureRests(source, includeSuggestions)
 
 **返回值** `readonly (readonly [startMeasure: number, endMeasureExclusive: number])[]`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1181) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L21)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1250) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L21)
 
 ## removeCoreSubtitle
 
@@ -604,7 +604,7 @@ stageNotationBeams(source, breakBefore)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1080) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1148) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L11)
 
 ## stageNotationCourtesyAccidentals
 
@@ -624,7 +624,7 @@ stageNotationCourtesyAccidentals(source, courtesy)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1146) · [操作约定](../../API_REFERENCE.md#courtesy-accidentals) · [调用示例](../../../../../../examples/sdk/notation-melody/courtesy.mjs#L9)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1214) · [操作约定](../../API_REFERENCE.md#courtesy-accidentals) · [调用示例](../../../../../../examples/sdk/notation-melody/courtesy.mjs#L9)
 
 ## stageNotationEnding
 
@@ -644,7 +644,7 @@ stageNotationEnding(source, finalBarTicks, rightBarline)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1090) · [操作约定](../../API_REFERENCE.md#closing-measures-and-barlines) · [调用示例](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1158) · [操作约定](../../API_REFERENCE.md#closing-measures-and-barlines) · [调用示例](../../../../../../examples/sdk/notation-melody/ending.mjs#L13)
 
 ## stageNotationGraceNotes
 
@@ -664,7 +664,7 @@ stageNotationGraceNotes(source, graces)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1137) · [操作约定](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [调用示例](../../../../../../examples/sdk/notation-melody/grace.mjs#L10)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1205) · [操作约定](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [调用示例](../../../../../../examples/sdk/notation-melody/grace.mjs#L10)
 
 ## stageNotationJump
 
@@ -684,7 +684,7 @@ stageNotationJump(source, jumpAfter, returnStop, segno, coda)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1109) · [操作约定](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [调用示例](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1177) · [操作约定](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [调用示例](../../../../../../examples/sdk/notation-melody/jump.mjs#L12)
 
 ## stageNotationMarks
 
@@ -704,7 +704,7 @@ stageNotationMarks(source, marks, hairpins)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1119) · [操作约定](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L22)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1187) · [操作约定](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L22)
 
 ## stageNotationMelody
 
@@ -724,7 +724,7 @@ stageNotationMelody(measureCount, notes, source, allowChords, lowerVoice, dotted
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1033) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1101) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.mjs#L10)
 
 ## stageNotationMultiMeasureRests
 
@@ -744,7 +744,7 @@ stageNotationMultiMeasureRests(source, ranges)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1173) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L12)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1242) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L12)
 
 ## stageNotationPhrasing
 
@@ -764,7 +764,7 @@ stageNotationPhrasing(source, symbols, slurs)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1128) · [操作约定](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [调用示例](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1196) · [操作约定](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [调用示例](../../../../../../examples/sdk/notation-melody/phrasing.mjs#L10)
 
 ## stageNotationRepeats
 
@@ -784,7 +784,7 @@ stageNotationRepeats(source, repeats)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1099) · [操作约定](../../API_REFERENCE.md#repeats-and-alternate-endings) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L11)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1167) · [操作约定](../../API_REFERENCE.md#repeats-and-alternate-endings) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.mjs#L11)
 
 ## stageNotationRests
 
@@ -804,7 +804,7 @@ stageNotationRests(source, rests)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1165) · [操作约定](../../API_REFERENCE.md#split-and-combine-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/rests.mjs#L10)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1234) · [操作约定](../../API_REFERENCE.md#split-and-combine-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/rests.mjs#L10)
 
 ## stageNotationSpelling
 
@@ -824,7 +824,7 @@ stageNotationSpelling(source, keys, names)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1055) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1123) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.mjs#L13)
 
 ## stageNotationSplits
 
@@ -844,7 +844,7 @@ stageNotationSplits(source, splits)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1157) · [操作约定](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [调用示例](../../../../../../examples/sdk/notation-melody/splits.mjs#L9)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1225) · [操作约定](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [调用示例](../../../../../../examples/sdk/notation-melody/splits.mjs#L9)
 
 ## stageNotationTransposition
 
@@ -864,7 +864,7 @@ stageNotationTransposition(source, diatonic, chromatic, octaveChange)
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1064) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1132) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.mjs#L13)
 
 ## stagePianoScore
 
@@ -884,7 +884,7 @@ stagePianoScore(measureCount, right, left, crossStaffNoteIds, source, dotted, tu
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1042) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
+[声明](../../../../../../sdk/typescript/src/notation-melody.ts#L1110) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.mjs#L18)
 
 ## validateCandidateCoreTakeGroups
 
@@ -984,7 +984,7 @@ validateCoreSpecialTrackReferences(source, maxByteLength)
 
 **返回值** `Readonly<{ scope: "core-special-track-references"; core: CoreInspection<"5.4.0">; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2551)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L69) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2557)
 
 ## validateCoreTakeGroups
 
@@ -1024,7 +1024,7 @@ validateCoreVocalReferences(source, maxByteLength)
 
 **返回值** `Readonly<{ scope: "core-vocal-references"; core: CoreInspection<"6.0.0" | "5.4.0" | "6.0.0-draft.1">; documentIds: readonly string[]; voiceIds: readonly string[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2529)
+[声明](../../../../../../sdk/typescript/src/validation.ts#L55) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2535)
 
 ## validateNativeOstfpHistory
 
@@ -1044,4 +1044,4 @@ await validateNativeOstfpHistory(manifest, members, activePaths)
 
 **返回值** `Promise<Readonly<{ entries: readonly Readonly<{ id: string; path: string; kind: string; formatVersion: string; sha256: string; byteLength: number; }>[]; sourceHistoryId: string | null; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4459)
+[声明](../../../../../../sdk/typescript/src/native-history.ts#L20) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4501)

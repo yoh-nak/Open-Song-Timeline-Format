@@ -392,8 +392,16 @@ class Reader:
             page = edition(source, language)
         if data is None:
             data = read(ROOT / source)
+        # In-page language links or four authored sections share examples and anchors.
+        # Cross-page navigation badges alone are not evidence of translated prose.
+        authored_sections = all(
+            f"[{label}](#" in data or re.search(
+                rf"^#{{2,6}} +{re.escape(label)} *$", data, re.MULTILINE
+            ) for label in LANGUAGES.values()
+        )
         multilingual = (
-            source.is_relative_to("examples/sdk/offline-singing")
+            authored_sections
+            or source.is_relative_to("examples/sdk/offline-singing")
             or source in {Path("examples/sdk/scoped-generation/README.md"),
                           Path("examples/sdk/score-recognition/README.md"),
                           Path("sdk/score-layout/README.md"), Path("sdk/grouped-meter/README.md")}

@@ -8,7 +8,7 @@
 
 [Illustrated language reference](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/sdk/reference/typescript/README.md)
 
-The Node.js SDK **1.1.27** is packaged as an npm tarball for GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [SDK releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
+The Node.js SDK **1.1.28** is packaged as an npm tarball for GitHub Releases. It reads Core Scores and OSTFP packages, retains original bytes, and provides scoped editing, validation and conversion. A host can query the running SDK for its supported Lite, Expression, Portable DSP and Reproducibility operations. [SDK releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [Specification and SDK scope](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
 <a id="scale-additions"></a>
 ## Adding scales · SDK 1.x
@@ -102,7 +102,7 @@ To display repeated bars in performance order, call `readCoreVisitNoteWindow`. E
 From your application directory, install the downloaded archive. npm fetches the MusicXML parser dependencies if they are absent from the local cache.
 
 ```sh
-npm install ./ostf-sdk-development-1.1.27.tgz
+npm install ./ostf-sdk-development-1.1.28.tgz
 ```
 
 To test a package built from develop, use its actual filename in the installation command. Read the installed SDK version and offers with the example below. The download link above opens the published release.

@@ -232,7 +232,7 @@ inline Steinberg::tresult readNoteSplitProposal(Steinberg::FUnknown& component, 
 
 **Devuelve** `Steinberg::tresult`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L319)
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L113) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L251)
 
 ## readScaleProposal
 
@@ -250,7 +250,7 @@ inline Steinberg::tresult readScaleProposal(Steinberg::FUnknown& component, std:
 
 **Devuelve** `Steinberg::tresult`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L313)
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L107) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L245)
 
 ## readToolDescription
 
@@ -270,7 +270,7 @@ inline Steinberg::tresult readToolDescription(Steinberg::FUnknown& component, st
 
 **Devuelve** `Steinberg::tresult`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L135) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_discovery.cpp#L86)
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L135) · [Contrato de la operación](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/macos/host.cpp#L90)
 
 ## readToolProposal
 
@@ -288,7 +288,7 @@ inline Steinberg::tresult readToolProposal(Steinberg::FUnknown& component, std::
 
 **Devuelve** `Steinberg::tresult`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_project_sync_vst3.cpp#L200)
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L95) · [Contrato de la operación](../../API_REFERENCE.md#共通のツール提案要求) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/macos/host.cpp#L66)
 
 ## readVelocityProposal
 
@@ -306,7 +306,7 @@ inline Steinberg::tresult readVelocityProposal(Steinberg::FUnknown& component, s
 
 **Devuelve** `Steinberg::tresult`
 
-[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L334)
+[Declaración](../../../../../../sdk/cpp/include/ostf/tools_vst3_draft.hpp#L101) · [Contrato de la operación](../../API_REFERENCE.md#note-split-editing) · [Ejemplo de uso](../../../../../../sdk/cpp/tests/tools_vst3_loader_win.cpp#L266)
 
 ## scale_proposal_iid
 

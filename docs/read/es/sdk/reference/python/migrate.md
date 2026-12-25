@@ -184,7 +184,7 @@ author_migrated_generation_context(source: bytes | bytearray, limits: OstfpLimit
 
 **Devuelve** `MigratedGenerationContext`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1601)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L263) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1638)
 
 ## author_migrated_generation_request
 
@@ -206,7 +206,7 @@ author_migrated_generation_request(source: bytes | bytearray, limits: OstfpLimit
 
 **Devuelve** `MigratedGenerationRequest`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1635)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L352) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1672)
 
 ## author_migrated_reproducibility_subject
 
@@ -228,7 +228,7 @@ author_migrated_reproducibility_subject(source: bytes | bytearray, limits: Ostfp
 
 **Devuelve** `MigratedReproducibilitySubject`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1487)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1327) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1524)
 
 ## BaselineAudioRenderProjectionValidation
 
@@ -490,7 +490,7 @@ convert_core_to_lite(source: bytes | bytearray, max_input_bytes: int, max_output
 
 **Devuelve** `LiteCoreConversion`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4256)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L53) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4300)
 
 ## convert_core_to_lite_result
 
@@ -556,7 +556,7 @@ convert_ostfp_to_lite(source: bytes | bytearray, limits: OstfpLimits, wrapper_pr
 
 **Devuelve** `LiteCoreConversion`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4411)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_lite.py#L123) · [Contrato de la operación](../../API_REFERENCE.md#lite-expansion) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L4455)
 
 ## convert_ostfp_to_lite_result
 
@@ -1069,7 +1069,7 @@ extract_ostfp_migration_evidence(source: bytes | bytearray, limits: OstfpLimits)
 
 **Devuelve** `OstfpMigrationEvidenceExtraction`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1465)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L107) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1502)
 
 ## extract_ostfp_migration_review_companions
 
@@ -1091,7 +1091,7 @@ extract_ostfp_migration_review_companions(source: bytes | bytearray, limits: Ost
 
 **Devuelve** `DraftOstfpBlockedCompanionExtraction[MigrationBlocker]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3496)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1457) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3540)
 
 ## HistoricalGenerationCandidate
 
@@ -1280,7 +1280,7 @@ inspect_migrated_generation_lineage(source: bytes | bytearray, limits: OstfpLimi
 
 **Devuelve** `dict[str, object]`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L289) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1613)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L289) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1650)
 
 ## LiteCollapseError
 
@@ -2057,7 +2057,7 @@ plan_ostfp_generation_reissue(source: bytes | bytearray, limits: OstfpLimits, sn
 
 **Devuelve** `OstfpGenerationReissuePlan`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1485)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L191) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1522)
 
 ## preview_musicxml_initial_tempo
 
@@ -2167,7 +2167,7 @@ project_candidate_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimi
 
 **Devuelve** `DraftOstfpBaselineProjection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1504) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1684)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1504) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1700)
 
 ## project_core_to_lite
 
@@ -2211,7 +2211,7 @@ project_draft_core_to_baseline(source: bytes | bytearray, max_byte_length: int) 
 
 **Devuelve** `DraftCoreBaselineProjection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) · [Contrato de la operación](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1460)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1014) · [Contrato de la operación](../../API_REFERENCE.md#standalone-draft-core-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1497)
 
 ## project_draft_ostfp_to_baseline
 
@@ -2233,7 +2233,7 @@ project_draft_ostfp_to_baseline(source: bytes | bytearray, limits: OstfpLimits, 
 
 **Devuelve** `DraftOstfpBaselineProjection`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1759)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1497) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1796)
 
 ## project_ostfp_to_lite
 
@@ -2347,7 +2347,7 @@ restore_candidate_migration_source(source: bytes | bytearray, limits: OstfpLimit
 
 **Devuelve** `RestoredDraftMigrationSource`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3525)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L443) · [Contrato de la operación](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L3569)
 
 ## restore_draft_history_snapshot
 
@@ -2391,7 +2391,7 @@ restore_draft_migration_source(source: bytes | bytearray, limits: OstfpLimits, h
 
 **Devuelve** `RestoredDraftMigrationSource`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L436) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1500)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L436) · [Contrato de la operación](../../API_REFERENCE.md#ostfp-interchange原本の抽出) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1537)
 
 ## RestoredDraftMigrationSource
 
@@ -2468,7 +2468,7 @@ stage_musicxml_initial_tempo(xml: bytes | bytearray, score: bytes | bytearray, *
 
 **Devuelve** `ConversionResult`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L249) · [Contrato de la operación](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/emit_tempo_conversion_cases.py#L40)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_musicxml_tempo.py#L250) · [Contrato de la operación](../../API_REFERENCE.md#import-an-opening-tempo-from-musicxml) · [Ejemplo de uso](../../../../../../examples/sdk/musicxml-playback/emit_tempo_conversion_cases.py#L40)
 
 ## stage_musicxml_ostfp_repeat
 
@@ -2600,7 +2600,7 @@ verify_baseline_audio_render_projection(baseline_source: bytes | bytearray, base
 
 **Devuelve** `BaselineAudioRenderProjectionVerification`
 
-[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1776)
+[Declaración](../../../../../../sdk/python/src/ostf_sdk/_conversion.py#L1648) · [Contrato de la operación](../../API_REFERENCE.md#draft-ostfp-to-54) · [Ejemplo de uso](../../../../../../sdk/python/tests/test_bytes.py#L1813)
 
 ## verify_baseline_prepared_session_projection
 

@@ -219,7 +219,7 @@ attachBaselineGenerationContext(parentSource: Uint8Array, parentLimits: OstfpLim
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshotIdentity: Readonly<ArtifactIdentity>; inspection: OpenedOstfp<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L287) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3662)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L287) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3704)
 
 ## authorBaselineGenerationContext
 
@@ -241,7 +241,7 @@ authorBaselineGenerationContext(source: Uint8Array, limits: OstfpLimits, input: 
 
 **Returns** `Promise<Readonly<{ output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshot: ByteSequence; snapshotIdentity: Readonly<ArtifactIdentity>; scoreIdentity: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L259) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3642)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L259) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3684)
 
 ## authorDraftGenerationCandidate
 
@@ -465,7 +465,7 @@ commitGenerationProviderCandidate(storage: EfficientCheckpointStorage, storageKe
 
 **Returns** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "replayed"; revision: string; publication: ByteSequence; jobState: ByteSequence; }> | Readonly<...> | Readonly<...>>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2249) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L240)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2249) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L241)
 
 ## commitGenerationProviderJobState
 
@@ -597,7 +597,7 @@ correlateGenerationCandidate(candidate: Awaited<ReturnType<typeof inspectGenerat
 
 **Returns** `Readonly<{ status: "awaiting-job-state"; candidate: Readonly<{ outputSelections: readonly Readonly<{ coverageStatus: "corroborated" | "unverified"; audioDependencies: readonly (Readonly<{ sourceType: string; sourceId: string; ... 7 more ...; status: string; }> | Readonly<...>)[]; ... 8 more ...; completeRequired: bo...`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1952) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L42)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1952) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L43)
 
 ## correlateGenerationOffer
 
@@ -619,7 +619,7 @@ correlateGenerationOffer(discovery: ReturnType<typeof inspectGenerationCapabilit
 
 **Returns** `Readonly<{ status: string; findings: readonly Readonly<{ pointer: string; required: boolean; status: "incompatible" | "unconfirmed"; }>[]; resourceIds: readonly string[]; capabilityId: unknown; offerId: unknown; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1333) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L33)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1333) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L34)
 
 ## createGenerationExchangeAiAdapter
 
@@ -1164,7 +1164,7 @@ inspectDraftCandidateRenderDependencies(source: Uint8Array, limits: OstfpLimits,
 
 **Returns** `Promise<Readonly<{ scope: "draft-candidate-render-dependencies"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; originalScoreIdentity: Readonly<...>; candidateScoreIdentity: Readonly<...>; dependencies: readonly CandidateRenderDependency[]; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L358) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3314)
+[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L358) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3356)
 
 ## inspectEditionGenerationContext
 
@@ -1208,7 +1208,7 @@ inspectGenerationCancellationReply(cancelRequest: Uint8Array, reply: Uint8Array,
 
 **Returns** `Readonly<{ status: "stale"; current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; received: Readonly<...>; originalRequest: ByteSequence...`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1800) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L106)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1800) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L107)
 
 ## inspectGenerationCandidateBinding
 
@@ -1230,7 +1230,7 @@ inspectGenerationCandidateBinding(message: Uint8Array, maxMessageBytes: number, 
 
 **Returns** `Promise<Readonly<{ outputSelections: readonly Readonly<{ coverageStatus: "corroborated" | "unverified"; audioDependencies: readonly (Readonly<{ sourceType: string; sourceId: string; sourceOwnerId: string | undefined; field: string; ... 5 more ...; status: string; }> | Readonly<...>)[]; ... 8 more ...; completeRequir...`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1899) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L37)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1899) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/generation-validation/check.mjs#L22)
 
 ## inspectGenerationCapabilities
 
@@ -1252,7 +1252,7 @@ inspectGenerationCapabilities(request: Uint8Array, reply: Uint8Array, maxMessage
 
 **Returns** `Readonly<{ originalRequest: ByteSequence; originalReply: ByteSequence; coverage: "complete" | "filtered"; capabilityIds: readonly string[]; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1302) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L32)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1302) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L33)
 
 ## inspectGenerationClientJob
 
@@ -1274,7 +1274,7 @@ inspectGenerationClientJob(submit: InspectedSubmit, snapshots: readonly ReturnTy
 
 **Returns** `Readonly<{ history: Readonly<{ current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; snapshots: readonly Readonly<...>[]; candidates: re...`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2070) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L45)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L2070) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L46)
 
 ## inspectGenerationDiagnostic
 
@@ -1318,7 +1318,7 @@ inspectGenerationJobHistory(submit: InspectedSubmit, snapshots: readonly ReturnT
 
 **Returns** `Readonly<{ current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; snapshots: readonly Readonly<...>[]; candidates: readonly (Readonly<......`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1983) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L117)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1983) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L118)
 
 ## inspectGenerationJobState
 
@@ -1340,7 +1340,7 @@ inspectGenerationJobState(message: Uint8Array, maxMessageBytes: number, submit: 
 
 **Returns** `Readonly<{ status: "stale"; current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; received: Readonly<...>; }> | Readonly<...> | Readonly...`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1752) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L43)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1752) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L44)
 
 ## inspectGenerationProjectArtifact
 
@@ -1384,7 +1384,7 @@ inspectGenerationStatusReply(statusRequest: Uint8Array, reply: Uint8Array, maxMe
 
 **Returns** `Readonly<{ status: "stale"; current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; received: Readonly<...>; originalRequest: ByteSequence...`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1832) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L97)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1832) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L98)
 
 ## inspectGenerationSubmission
 
@@ -1406,7 +1406,7 @@ inspectGenerationSubmission(message: Uint8Array, maxMessageBytes: number, submit
 
 **Returns** `Readonly<{ original: ByteSequence; disposition: "rejected"; job: null; }> | Readonly<{ original: ByteSequence; disposition: "replayed" | "accepted"; job: Readonly<...>; }>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1718) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L23)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1718) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/generation-validation/check.mjs#L20)
 
 ## inspectGenerationSubmitBinding
 
@@ -2105,7 +2105,7 @@ validateBaselineActiveGenerationContext(source: Uint8Array, limits: OstfpLimits,
 
 **Returns** `Promise<Readonly<{ scope: "baseline-active-generation-context"; status: "absent"; diagnostics: readonly never[]; }> | Readonly<{ scope: "baseline-active-generation-context"; status: "match"; documentPath: string; contextId: string; snapshotIdentity: Readonly<...>; diagnostics: readonly never[]; }> | Readonly<...>>`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L335) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2819)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L335) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2825)
 
 ## validateGenerationCandidate
 
@@ -2127,7 +2127,7 @@ validateGenerationCandidate(binding: Awaited<ReturnType<typeof inspectGeneration
 
 **Returns** `readonly GenerationCandidateDiagnostic[]`
 
-[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1859) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L41)
+[Declaration](../../../../../../sdk/typescript/src/generation_exchange.ts#L1859) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../examples/sdk/generation-validation/check.mjs#L26)
 
 ## verifyDraftCandidateRenderReplacement
 
@@ -2149,7 +2149,7 @@ verifyDraftCandidateRenderReplacement(source: Uint8Array, sourceLimits: OstfpLim
 
 **Returns** `Promise<Readonly<{ scope: "draft-replacement-render-binding"; previousRenderId: string; replacementRenderId: string; documentPath: string; scoreIdentity: Readonly<ArtifactIdentity>; ... 5 more ...; candidateIdentity: Readonly<...>; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L386) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3339)
+[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L386) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3381)
 
 ## verifyDraftGenerationNoteScope
 
@@ -2171,7 +2171,7 @@ verifyDraftGenerationNoteScope(base: DraftGenerationArtifacts, output: DraftGene
 
 **Returns** `Promise<Readonly<{ scope: "score-note-difference"; changes: readonly Readonly<{ clipId: string; noteId: string; action: "add" | "remove" | "update"; }>[]; outcome: ByteSequence; }>>`
 
-[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L188) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4963)
+[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L188) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5005)
 
 ## verifyDraftGenerationOutcome
 
@@ -2193,7 +2193,7 @@ verifyDraftGenerationOutcome(base: DraftGenerationArtifacts, output: DraftGenera
 
 **Returns** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ profile: "OSTF-Draft-Generation-Outcome"; profileVersion: "0.1.0-draft.1"; id: string; request: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; baseContext: Readonly<...>; outputContext: Readonly<...>; }>; verifiedRequest: Readonly<...>;...`
 
-[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L148) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4948)
+[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L148) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4990)
 
 ## verifyDraftGenerationPackageScope
 
@@ -2215,7 +2215,7 @@ verifyDraftGenerationPackageScope(base: DraftGenerationArtifacts, output: DraftG
 
 **Returns** `Promise<Readonly<{ scope: "draft-package-difference"; changes: readonly Readonly<{ clipId: string; noteId: string; action: "add" | "remove" | "update"; }>[]; rebound: readonly string[]; archivedExpressionReportPaths: readonly string[]; outcome: ByteSequence; baseIdentity: Readonly<...>; candidateIdentity: Readonly<....`
 
-[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L236) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4549)
+[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L236) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4591)
 
 ## verifyDraftGenerationRequest
 
@@ -2259,7 +2259,7 @@ verifyDraftRenderReplacementPackageScope(base: DraftGenerationArtifacts, output:
 
 **Returns** `Promise<Readonly<{ binding: Readonly<{ scope: "draft-replacement-render-binding"; previousRenderId: string; replacementRenderId: string; documentPath: string; scoreIdentity: Readonly<ArtifactIdentity>; ... 5 more ...; candidateIdentity: Readonly<...>; }>; scope: "draft-render-replacement-package-difference"; changes...`
 
-[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L424) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3364)
+[Declaration](../../../../../../sdk/typescript/src/native-generation.ts#L424) · [Operation contract](../../API_REFERENCE.md#draft-ostfp-to-54) · [Usage example](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3406)
 
 ## verifyGenerationRequestMember
 

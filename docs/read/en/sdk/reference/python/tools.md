@@ -559,7 +559,7 @@ encode_draft_scale_context(context: DraftScaleContext) -> bytes
 
 **Returns** `bytes`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L38)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L76) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L38)
 
 ## encode_draft_tool_proposal_request
 
@@ -625,7 +625,7 @@ negotiate_draft_tool(host: ToolCapabilities, tool: ToolCapabilities, target: str
 
 **Returns** `ToolAgreement | None`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/check_parameter_pipe.py#L72)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L87) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tool-session/negotiation.py#L40)
 
 ## parse_draft_global_mix_inventory
 
@@ -669,7 +669,7 @@ parse_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 **Returns** `tuple[dict, ...]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L455) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L138)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L480) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L145)
 
 ## parse_draft_scale_additions
 
@@ -691,7 +691,7 @@ parse_draft_scale_additions(source: bytes, start_tick: int, end_tick: int) -> tu
 
 **Returns** `tuple[dict, ...]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L138) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L47)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L157) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L47)
 
 ## parse_draft_tool_description
 
@@ -713,7 +713,7 @@ parse_draft_tool_description(source: bytes) -> ToolCapabilities
 
 **Returns** `ToolCapabilities`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tools-editing/check_native_velocity_edit.py#L44)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_negotiation.py#L65) · [Operation contract](../../API_REFERENCE.md#vst3-ostf-tools-descriptor-decoding) · [Usage example](../../../../../../examples/sdk/tool-session/session.py#L137)
 
 ## parse_draft_tool_parameter_catalog
 
@@ -735,7 +735,7 @@ parse_draft_tool_parameter_catalog(source: bytes) -> DraftToolParameterCatalog
 
 **Returns** `DraftToolParameterCatalog`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L172) · [Operation contract](../../API_REFERENCE.md#inspect-tool-operations-and-plug-in-parameters) · [Usage example](../../../../../../examples/sdk/tools-editing/check_au_mixer.py#L171)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_parameter_catalog.py#L172) · [Operation contract](../../API_REFERENCE.md#inspect-tool-operations-and-plug-in-parameters) · [Usage example](../../../../../../examples/sdk/tools-editing/catalog_reply.py#L6)
 
 ## parse_draft_tool_proposal_request
 
@@ -823,7 +823,7 @@ preview_draft_global_mix_batch(inventory: DraftGlobalMixInventory, request: Tool
 
 **Returns** `DraftGlobalMixBatchPreview`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [Operation contract](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [Usage example](../../../../../../examples/sdk/tools-editing/plugin_parameter_host.py#L1305)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_global_batch.py#L51) · [Operation contract](../../API_REFERENCE.md#preview-global-mix-batch-changes) · [Usage example](../../../../../../examples/sdk/tools-editing/plugin_parameter_host.py#L1378)
 
 ## ProjectSyncClient
 
@@ -852,7 +852,7 @@ ProjectSyncClient
 | `accept(self, snapshot: ProjectSyncSnapshot) -> bool` | The host accepts the proposals confirmed by authorization and editing scope. Accept only a complete reply satisfying the latest outstanding refresh. |
 | `disconnect(self) -> None` | Hide the view and ignore all late replies; reconnect with a new client. |
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L114) · [Operation contract](../../API_REFERENCE.md#read-after-a-project-sync-notice)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_project_sync.py#L120) · [Operation contract](../../API_REFERENCE.md#read-after-a-project-sync-notice)
 
 ## ProjectSyncHost
 
@@ -930,7 +930,7 @@ read_draft_scale_context(source: bytes, max_byte_length: int, start_tick: int, e
 
 **Returns** `DraftScaleContext`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L29) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L36)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L59) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L36)
 
 ## resolve_draft_core_comp_output_notes
 
@@ -1128,7 +1128,7 @@ stage_draft_note_splits(source: bytes, selected_notes: Sequence[Mapping[str, obj
 
 **Returns** `tuple[dict, ...]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L426) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L125)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L443) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L125)
 
 ## stage_draft_scale_additions
 
@@ -1150,7 +1150,7 @@ stage_draft_scale_additions(source: bytes, start_tick: int, end_tick: int, expec
 
 **Returns** `tuple[dict, ...]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L97) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../sdk/python/tests/test_tool_negotiation.py#L447)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L116) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/check_scale_contract.py#L94)
 
 ## ToolAgreement
 
@@ -1299,7 +1299,7 @@ write_draft_core_note_splits(source: bytes, expected: ArtifactIdentity, max_byte
 
 **Returns** `DraftCoreNoteSplitOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L83)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_note_split.py#L20) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/check_split_contract.py#L77)
 
 ## write_draft_core_note_velocities
 
@@ -1325,7 +1325,7 @@ write_draft_core_note_velocities(source: bytes | bytearray, max_byte_length: int
 
 **Returns** `DraftCoreVelocityOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/host.py#L133)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_velocity.py#L336) · [Operation contract](../../API_REFERENCE.md#optional-ostf-tools-discovery-draft) · [Usage example](../../../../../../examples/sdk/tools-editing/check_velocity_contract.py#L49)
 
 ## write_draft_core_scale_additions
 
@@ -1347,7 +1347,7 @@ write_draft_core_scale_additions(source: bytes, expected_identity: ArtifactIdent
 
 **Returns** `DraftCoreScaleOutput`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L70) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L61)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_tool_scale.py#L87) · [Operation contract](../../API_REFERENCE.md#note-split-editing) · [Usage example](../../../../../../examples/sdk/tools-editing/check_bounded_key_projection.py#L61)
 
 ## write_draft_core_velocity_batch
 

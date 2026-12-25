@@ -366,9 +366,15 @@ Use an empty directory for straight.ostf and offbeat.ostf. Both scores start the
 
 <a id="groove"></a>
 
-## 拍子に応じた演奏候補
+## Automatic groove
 
-構成とコード進行を選び、メロディ、ベース、ドラムの候補をパートごとに作ります。480 PPQでは拍の裏が240から288ティックに移ります。ドラムのフィルは選んだセクションの最終拍だけに入ります。 4小節のドラムは32音から36音に変化。受信側で発音位置を照合し、選択案の一括適用とUndoを確認。
+Choose structure and harmony first. Offer one melody, bass or rhythm candidate at a time. At 480 PPQ the second eighth moves from tick 240 to 288. Only the final pulse of each selected section gets a drum fill.
+
+構成とコード進行を選び、メロディ、ベース、ドラムの候補をパートごとに作ります。480 PPQでは拍の裏が240から288ティックに移ります。ドラムのフィルは選んだセクションの最終拍だけに入ります。
+
+Elige la estructura y la armonía. Genera una propuesta por parte para melodía, bajo o batería. A 480 PPQ la segunda corchea pasa del tick 240 al 288. Solo el último pulso de cada sección seleccionada lleva un redoble.
+
+先选定曲式和和弦进行，再分别为旋律、贝斯和鼓生成候选。以480 PPQ为例，后半拍从240移到288 tick。只在所选段落的最后一拍加入鼓花。 The four-bar drum part goes from 32 to 36 attacks. The receiver checks the grid before applying the selection and can undo it.
 
 ```text
 480 PPQ       1       &       2       &       3       &       4
@@ -391,9 +397,13 @@ For SDK 1.1.27 checkout examples, pitched parts retain v2 gates. Subdivided drum
 
 <a id="inset"></a>
 
-## セクション途中の再生成
+## Inside a verse
 
-構成には既存セクション全体を渡します。start と end はその中の小節境界に合わせ、harmony=reuse を指定します。対象クリップだけを割り当て、置換を許可する音符IDをすべて replace に列挙します。2案は2音目の位置が240ティック異なり、どちらも前後の音と半音でつながります。Fコードは伸ばしたまま、選択範囲の終端にフィルは入りません。 既存セクション内の6/8の1小節を両ホストで照合し、Undoで原本に復元。
+Keep the full existing section in the layout. Set start and end to whole-bar boundaries inside that section and use harmony=reuse. Bind only selected clips and list every replaceable note ID in replace. The two seeds move the second attack by 240 ticks. The melody meets both neighbors by a semitone. The held F chord continues, with no drum fill at the edit boundary.
+
+構成には既存セクション全体を渡します。start と end はその中の小節境界に合わせ、harmony=reuse を指定します。対象クリップだけを割り当て、置換を許可する音符IDをすべて replace に列挙します。2案は2音目の位置が240ティック異なり、どちらも前後の音と半音でつながります。Fコードは伸ばしたまま、選択範囲の終端にフィルは入りません。
+
+ Both hosts replayed one 6/8 bar within a verse and restored the original with Undo.
 
 ```text
 Verse / F    1920       3360             4800         6720
@@ -415,7 +425,9 @@ SDK 1.1.27 checkout example. The selected clips must be empty or fully replaceab
 
 <a id="held-edges"></a>
 
-## 持続音の保持
+## Held notes
+
+The 6/8 edit preserves notes from other clips crossing either edge. Only the available interval [3600,4560) is used. Touching a held note is allowed. Overlapping it by one tick fails preflight.
 
 6/8の小節の両端をまたぐ別クリップの音符を残し、空いている区間 [3600,4560) だけを使います。前の音が終わる位置で次の音を鳴らせます。1ティックでも重なる案は適用前に拒否します。
 
@@ -438,9 +450,9 @@ For one selected bar, `Arrangement.offer_groove` intersects melody and bass gate
 
 <a id="infill"></a>
 
-## 同一クリップの音符を残して生成
+## Fill around retained notes
 
-対象クリップの既存音符をすべて残します。6/8の例では3840～4200ティックのラを保持し、どちらの案も3600から始まります。最後の音は4320または4200から始まり、4560で終わります。
+Keep every note in the target clip. In this 6/8 bar, the original A at ticks 3840–4200 stays in place. Both phrases start at 3600. The last note starts at 4320 or 4200 and stops at 4560.
 
 ```text
 Tick     3600    3840        4200    4320    4560
@@ -461,13 +473,15 @@ Set `template.layouts[0].roles.melody.keepNoteIds = ["anchor"]` in the selected 
 
 Tools revision 1 requires `example.org/staged-arrangement-v4` for this option. A missing capability raises SdkError. Omit the field for v1–v3. SDK 1.1.27 reference hosts only. Machine-assisted text.
 
-もう一つの例では、4200ティックでFからGに変わる小節の2音を保持します。新しい音は [3600,3840) と [4200,4380) に入ります。
+The second fixture keeps two notes across the F to G change at tick 4200. New notes use [3600,3840) and [4200,4380).
 
 `python examples/sdk/scoped-generation/test_groove.py GrooveTests.test_two_retained_notes_and_chord_change`
 
 <a id="multi-infill"></a>
 
-## 小節線をまたぐ音符
+## Across bars
+
+Keep one D across the change from 5/4 to 7/8. Both bars point to one clip. The D minor chord lasts from 3360 to 5280. Only bars receiving new notes appear in the change list.
 
 5/4から7/8に変わる小節線をまたぐレを1音のまま残します。両小節は同じクリップを指定します。Dmは3360から5280まで持続し、新しい音が入る小節だけが変更一覧に載ります。
 
@@ -491,7 +505,9 @@ Map all selected bar starts to one clip spanning the selection. Supply its origi
 
 <a id="ensemble-infill"></a>
 
-## メロディとベースの組み合わせ
+## Melody and bass
+
+Compare melody A with bass B against melody B with bass A. Both preserve the original D notes. A rejected bass must leave the entire score unchanged.
 
 メロディAとベースB、メロディBとベースAを比較します。両パートのレは元の長さで残ります。ベースが検査に通らない場合、メロディも含めスコア全体を変更しません。
 
@@ -520,7 +536,9 @@ The method validates one complete combination after structure and harmony select
 
 <a id="retry-part"></a>
 
-## ベースだけを再生成
+## Retry one part
+
+Reopen the saved duet, retain the melody and generate only a bass alternative. Each step starts a new Node process. Compare the two pending choices before applying one. Undo restores the source. Redo restores the applied score.
 
 保存した2パートの案を開き、メロディの候補IDを保ってベースだけを作り直します。操作ごとにNode.jsを起動し直して元案と比較し、選んだ案を適用します。Undoで元のスコア、Redoで適用後のスコアに戻ります。
 
@@ -549,7 +567,9 @@ Wrong use, stale version, changed parents or context, invalid ID, wrong role and
 
 <a id="recall"></a>
 
-## 途中の案を呼び戻す
+## Recall an earlier take
+
+Regenerate bass, then melody. Compare the latest combination with the earlier bass-only change. Recalling a take preserves both rounds and leaves the score untouched until apply.
 
 ベース、メロディの順に再生成し、最新案とベースだけを変えた途中の案を比較します。呼び戻しても過去の候補は残り、適用までスコアは変わりません。
 
@@ -583,11 +603,11 @@ Each entry lists its revision, source digest, selection IDs and whether its cont
 `SavedArrangement.recall(use, expectedVersion, currentName, priorRound, priorName)` returns a Promise of the updated summary. Use an earlier zero-based round number and the current checkpoint version. A stale version, closed selection, different context, unknown selection, identical pair or damaged record rejects the request. Apply rechecks the result digest. Existing staged-session/2 readers can replay the new comparison as a normal round. The existing 128-event and 4 MiB checkpoint limits apply. SDK 1.1.27 checkout example only. Machine-assisted text.
 
 <a id="mixed-history"></a>
-## 候補の生成元
+## Candidate origins
 
 `SavedArrangement.origins(use, name, round?) → Promise<{version, round, name, revision, sha256, use, stages}>`
 
-比較する前に保存案の生成元を確認します。履歴番号は0から始まり、省略時は最新です。段階ごとに候補ID、操作、生成元と版、シード、用途を返します。生成元が用途を指定しない場合はプロジェクトの用途を表示します。未知の番号や案名、IDの破損、親候補や前提の不一致、用途違反は拒否します。プロンプトと演奏内容は元の記録にだけ残ります。申告情報から権利や実際のモデルは確認できません。適用時には選んだ結果を再検証します。機械支援による説明です。
+Inspect a saved arrangement before comparing takes. The optional round starts at 0 and defaults to the latest. Each stage shows its ID, operation, provider version, seed and permitted uses. A missing provider list falls back to the project use. Unknown rounds or names, damaged IDs, mismatched parents or context and denied uses reject the query. Prompts and notes stay in the full record. These declarations prove neither rights nor model identity. Apply still checks the selected result. Machine-assisted text.
 
 [Python + Node.js · SDK 1.1.27](../../../../../../examples/sdk/scoped-generation/mixed_history.py) · SQLite · offline
 

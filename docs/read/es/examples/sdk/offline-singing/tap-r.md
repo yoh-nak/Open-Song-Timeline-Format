@@ -9,7 +9,7 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [日本語](#ja) · [English](#en) · [Español](#es) · [简体中文](#zh) · 機械翻訳支援 / Machine-assisted / Traducción asistida / 机器辅助翻译
 
-[Engine](../../../../../../examples/sdk/offline-singing/continuous.py) · [Test](../../../../../../examples/sdk/offline-singing/check_tap_r.py) · [Index](README.md)
+[Engine](../../../../../../examples/sdk/offline-singing/continuous.py) · [Test](../../../../../../examples/sdk/offline-singing/check_tap_r.py) · [r](../phoneme-window/trill.md) · [Index](README.md)
 
 <a id="ja"></a>
 ## 日本語

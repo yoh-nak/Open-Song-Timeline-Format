@@ -366,9 +366,15 @@ Use an empty directory for straight.ostf and offbeat.ostf. Both scores start the
 
 <a id="groove"></a>
 
-## Ritmo automático
+## Automatic groove
 
-Elige la estructura y la armonía. Genera una propuesta por parte para melodía, bajo o batería. A 480 PPQ la segunda corchea pasa del tick 240 al 288. Solo el último pulso de cada sección seleccionada lleva un redoble. La batería pasa de 32 a 36 ataques en cuatro compases. El receptor comprueba la subdivisión, aplica la selección y permite deshacerla.
+Choose structure and harmony first. Offer one melody, bass or rhythm candidate at a time. At 480 PPQ the second eighth moves from tick 240 to 288. Only the final pulse of each selected section gets a drum fill.
+
+構成とコード進行を選び、メロディ、ベース、ドラムの候補をパートごとに作ります。480 PPQでは拍の裏が240から288ティックに移ります。ドラムのフィルは選んだセクションの最終拍だけに入ります。
+
+Elige la estructura y la armonía. Genera una propuesta por parte para melodía, bajo o batería. A 480 PPQ la segunda corchea pasa del tick 240 al 288. Solo el último pulso de cada sección seleccionada lleva un redoble.
+
+先选定曲式和和弦进行，再分别为旋律、贝斯和鼓生成候选。以480 PPQ为例，后半拍从240移到288 tick。只在所选段落的最后一拍加入鼓花。 The four-bar drum part goes from 32 to 36 attacks. The receiver checks the grid before applying the selection and can undo it.
 
 ```text
 480 PPQ       1       &       2       &       3       &       4
@@ -391,9 +397,13 @@ For SDK 1.1.27 checkout examples, pitched parts retain v2 gates. Subdivided drum
 
 <a id="inset"></a>
 
-## Dentro de una estrofa
+## Inside a verse
 
-Conserva la sección completa. Ajusta start y end a los límites de compás dentro de esa sección y usa harmony=reuse. Vincula solo los clips seleccionados y enumera en replace los identificadores de todas las notas que se pueden sustituir. El segundo ataque varía 240 ticks. La melodía enlaza con cada extremo por semitono. Se mantiene el acorde de fa sin redoble al final de la selección. Ambos hosts reprodujeron un compás de 6/8 dentro de la estrofa y recuperaron el original con Undo.
+Keep the full existing section in the layout. Set start and end to whole-bar boundaries inside that section and use harmony=reuse. Bind only selected clips and list every replaceable note ID in replace. The two seeds move the second attack by 240 ticks. The melody meets both neighbors by a semitone. The held F chord continues, with no drum fill at the edit boundary.
+
+構成には既存セクション全体を渡します。start と end はその中の小節境界に合わせ、harmony=reuse を指定します。対象クリップだけを割り当て、置換を許可する音符IDをすべて replace に列挙します。2案は2音目の位置が240ティック異なり、どちらも前後の音と半音でつながります。Fコードは伸ばしたまま、選択範囲の終端にフィルは入りません。
+
+ Both hosts replayed one 6/8 bar within a verse and restored the original with Undo.
 
 ```text
 Verse / F    1920       3360             4800         6720
@@ -415,9 +425,11 @@ SDK 1.1.27 checkout example. The selected clips must be empty or fully replaceab
 
 <a id="held-edges"></a>
 
-## Notas sostenidas
+## Held notes
 
-La edición en 6/8 conserva las notas de otros clips que cruzan los límites. Solo usa el intervalo libre [3600,4560). Se admite el contacto exacto. Un solapamiento de un tick se rechaza antes de aplicar.
+The 6/8 edit preserves notes from other clips crossing either edge. Only the available interval [3600,4560) is used. Touching a held note is allowed. Overlapping it by one tick fails preflight.
+
+6/8の小節の両端をまたぐ別クリップの音符を残し、空いている区間 [3600,4560) だけを使います。前の音が終わる位置で次の音を鳴らせます。1ティックでも重なる案は適用前に拒否します。
 
 ```text
 6/8        3360   3600        3990    4080     4320   4560    4800
@@ -438,9 +450,9 @@ For one selected bar, `Arrangement.offer_groove` intersects melody and bass gate
 
 <a id="infill"></a>
 
-## Rellenar los silencios
+## Fill around retained notes
 
-Se conservan todas las notas del clip. En 6/8 se mantiene el la entre 3840 y 4200. Ambas frases empiezan en 3600. La última nota empieza en 4320 o 4200 y termina en 4560.
+Keep every note in the target clip. In this 6/8 bar, the original A at ticks 3840–4200 stays in place. Both phrases start at 3600. The last note starts at 4320 or 4200 and stops at 4560.
 
 ```text
 Tick     3600    3840        4200    4320    4560
@@ -455,19 +467,23 @@ $env:PYTHONPATH = "sdk/python/src"
 python examples/sdk/scoped-generation/inset_demo.py --infill
 ```
 
+保持する全音符のIDをクリップ内の順に指定します。置換との併用はできません。各発音予定の中で最も長い空き区間を使い、同じ長さなら早い方を選びます。音符の配列には末尾に追記し、演奏順は開始位置で決まります。
+
 Set `template.layouts[0].roles.melody.keepNoteIds = ["anchor"]` in the selected layout. Supply all 1–64 existing note IDs in clip order, omit that clip from `replace`, and use `harmony="reuse"`. Call `offer_groove` for one melody or bass bar. Each planned gate keeps its longest free interval, earliest on ties. An occupied gate becomes a rest. No available attack, stale IDs, conflicting permissions or overlap fail with ValueError. The receiver checks the retained notes independently. New notes append in storage order. Use start ticks for playback.
 
 Tools revision 1 requires `example.org/staged-arrangement-v4` for this option. A missing capability raises SdkError. Omit the field for v1–v3. SDK 1.1.27 reference hosts only. Machine-assisted text.
 
-El segundo caso conserva dos notas al pasar de fa a sol en el tick 4200. Las nuevas notas ocupan [3600,3840) y [4200,4380).
+The second fixture keeps two notes across the F to G change at tick 4200. New notes use [3600,3840) and [4200,4380).
 
 `python examples/sdk/scoped-generation/test_groove.py GrooveTests.test_two_retained_notes_and_chord_change`
 
 <a id="multi-infill"></a>
 
-## Entre compases
+## Across bars
 
-Se conserva un re al pasar de 5/4 a 7/8. Ambos compases usan el mismo clip. Re menor dura de 3360 a 5280. Solo se enumeran los compases que reciben notas.
+Keep one D across the change from 5/4 to 7/8. Both bars point to one clip. The D minor chord lasts from 3360 to 5280. Only bars receiving new notes appear in the change list.
+
+5/4から7/8に変わる小節線をまたぐレを1音のまま残します。両小節は同じクリップを指定します。Dmは3360から5280まで持続し、新しい音が入る小節だけが変更一覧に載ります。
 
 ```text
 Meter     5/4 (3+2)             | 7/8 (2+2+3)
@@ -489,9 +505,11 @@ Map all selected bar starts to one clip spanning the selection. Supply its origi
 
 <a id="ensemble-infill"></a>
 
-## Melodía y bajo
+## Melody and bass
 
-Compare la melodía A y el bajo B con la melodía B y el bajo A. Se conservan ambas notas re. Si falla el bajo, toda la partitura queda intacta.
+Compare melody A with bass B against melody B with bass A. Both preserve the original D notes. A rejected bass must leave the entire score unchanged.
+
+メロディAとベースB、メロディBとベースAを比較します。両パートのレは元の長さで残ります。ベースが検査に通らない場合、メロディも含めスコア全体を変更しません。
 
 ```text
 Source ticks    retained D     AB attack     BA attack
@@ -512,13 +530,17 @@ ids = {"melody": melody_a["id"], "bass": bass_b["id"]}
 review = session.preflight_parts(source, revision, use, ids)
 ```
 
-`Arrangement.preflight_parts(source, revision, use, selections) -> dict` validates one complete combination after structure and harmony selection. Supply the original Core bytes, revision, usage condition and one retained candidate ID per requested role. The detached result has the same score, selection IDs, changes and digests as `preflight`. The active choices are unchanged on success and failure. Missing, extra, unknown, mismatched or stale choices raise ValueError. Existing callers can keep using `choose` and `preflight`. This SDK 1.1.27 checkout example reuses staged-arrangement-v5 for both parts. Machine-assisted text.
+`Arrangement.preflight_parts(source, revision, use, selections) -> dict` は構成と和声を選択後、指定した全パートの候補IDを一括検証します。成功時も失敗時も選択中の案は変わりません。戻り値は preflight と同じ形式です。
+
+The method validates one complete combination after structure and harmony selection. Supply the original Core bytes, revision, usage condition and one retained candidate ID per requested role. The detached result has the same score, selection IDs, changes and digests as `preflight`. The active choices are unchanged on success and failure. Missing, extra, unknown, mismatched or stale choices raise ValueError. Existing callers can keep using `choose` and `preflight`. This SDK 1.1.27 checkout example reuses staged-arrangement-v5 for both parts. Machine-assisted text.
 
 <a id="retry-part"></a>
 
-## Regenerar una parte
+## Retry one part
 
-Vuelva a abrir el dúo y conserve la melodía mientras genera otra línea de bajo. Cada paso inicia otro proceso de Node. Compare antes de aplicar. Deshacer recupera el original y rehacer recupera la versión elegida.
+Reopen the saved duet, retain the melody and generate only a bass alternative. Each step starts a new Node process. Compare the two pending choices before applying one. Undo restores the source. Redo restores the applied score.
+
+保存した2パートの案を開き、メロディの候補IDを保ってベースだけを作り直します。操作ごとにNode.jsを起動し直して元案と比較し、選んだ案を適用します。Undoで元のスコア、Redoで適用後のスコアに戻ります。
 
 ```text
 SQLite 1   ab          structure 1   harmony 1   melody A   bass B
@@ -537,15 +559,19 @@ npm --prefix sdk/typescript run build
 python examples/sdk/scoped-generation/retry_part.py
 ```
 
-`SavedArrangement.stagePart(use, expectedVersion, name, role, id, raw)` returns a Promise of the updated session summary. For a pending selection, pass the checkpoint version string, saved name, requested role, SHA-256 ID and exact UTF-8 candidate record string. The receiver builds a new staged-session/2 round with original and variation. The previous round remains accessible by number. The score revision stays fixed until apply.
+`SavedArrangement.stagePart(use, expectedVersion, name, role, id, raw)` returns a Promise of the updated session summary. 保存版の番号とスコアのリビジョンは別に管理します。未適用の案に限り、差し替えるパートの候補1件を渡せます。登録時は候補IDと生成元、比較・適用時は音符の内容も検査します。
+
+For a pending selection, pass the checkpoint version string, saved name, requested role, SHA-256 ID and exact UTF-8 candidate record string. The receiver builds a new staged-session/2 round with original and variation. The previous round remains accessible by number. The score revision stays fixed until apply.
 
 Wrong use, stale version, changed parents or context, invalid ID, wrong role and closed selections reject the Promise. Registration checks identity and lineage. Compare and apply still validate musical content. Existing stage and v1/v2 readers remain available. SDK 1.1.27 checkout example only. Machine-assisted text.
 
 <a id="recall"></a>
 
-## Recuperar una toma
+## Recall an earlier take
 
-Regenere el bajo y luego la melodía. Compare la última combinación con la que solo cambió el bajo. Recuperar una toma conserva las rondas y deja intacta la partitura hasta aplicar.
+Regenerate bass, then melody. Compare the latest combination with the earlier bass-only change. Recalling a take preserves both rounds and leaves the score untouched until apply.
+
+ベース、メロディの順に再生成し、最新案とベースだけを変えた途中の案を比較します。呼び戻しても過去の候補は残り、適用までスコアは変わりません。
 
 ```text
 Round 0    ab          melody A    bass B
@@ -570,16 +596,18 @@ const diff = await session.compare(use, "current", "recalled");
 await session.apply(use, pair.version, "recalled", diff.right);
 ```
 
-`SavedArrangement.choices(use)` returns a Promise with version, pending and rounds. Round 0 is the initial selection. Each entry lists its revision, source digest, selection IDs and whether its context matches the pending round. Compatibility alone gives no approval to apply.
+`SavedArrangement.choices(use)` returns a Promise with version, pending and rounds. Round 0 is the initial selection. 履歴番号は0から始まります。保存版の番号が古い場合や、スコアのリビジョン、変更範囲、使用条件が異なる場合は再比較できません。
+
+Each entry lists its revision, source digest, selection IDs and whether its context matches the pending round. Compatibility alone gives no approval to apply.
 
 `SavedArrangement.recall(use, expectedVersion, currentName, priorRound, priorName)` returns a Promise of the updated summary. Use an earlier zero-based round number and the current checkpoint version. A stale version, closed selection, different context, unknown selection, identical pair or damaged record rejects the request. Apply rechecks the result digest. Existing staged-session/2 readers can replay the new comparison as a normal round. The existing 128-event and 4 MiB checkpoint limits apply. SDK 1.1.27 checkout example only. Machine-assisted text.
 
 <a id="mixed-history"></a>
-## Origen de las propuestas
+## Candidate origins
 
 `SavedArrangement.origins(use, name, round?) → Promise<{version, round, name, revision, sha256, use, stages}>`
 
-Consulta el origen antes de comparar tomas. La ronda empieza en 0 y se omite para ver la última. Cada etapa muestra ID, operación, proveedor, versión, semilla y usos. Si falta la lista, se muestra el uso del proyecto. Se rechazan rondas o nombres desconocidos, ID dañados, dependencias o contextos distintos y usos denegados. Las instrucciones y notas quedan en el registro completo. Los datos declarados no acreditan derechos ni identidad del modelo. Al aplicar se verifica el resultado elegido. Texto asistido por máquina.
+Inspect a saved arrangement before comparing takes. The optional round starts at 0 and defaults to the latest. Each stage shows its ID, operation, provider version, seed and permitted uses. A missing provider list falls back to the project use. Unknown rounds or names, damaged IDs, mismatched parents or context and denied uses reject the query. Prompts and notes stay in the full record. These declarations prove neither rights nor model identity. Apply still checks the selected result. Machine-assisted text.
 
 [Python + Node.js · SDK 1.1.27](../../../../../../examples/sdk/scoped-generation/mixed_history.py) · SQLite · offline
 

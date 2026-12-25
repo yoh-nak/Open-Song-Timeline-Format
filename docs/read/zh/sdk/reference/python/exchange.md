@@ -110,7 +110,7 @@ assemble_efficient_blob(blob: ArtifactIdentity, chunks: list[EfficientBlobChunk]
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/workshop/exchange-pair.py#L25)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L511) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/network/transfer.py#L131)
 
 ## BoundInventoryInspection
 
@@ -165,7 +165,7 @@ check_efficient_proposal_resources(source: bytes | bytearray, max_message_bytes:
 
 **返回值** `EfficientProposalResources`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L465)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1406) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/network/fixtures.py#L55)
 
 ## EfficientBlobChunk
 
@@ -777,7 +777,7 @@ inspect_bound_inventory(source: bytes | bytearray, max_record_bytes: int, max_in
 
 **返回值** `BoundInventoryInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4701)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L245) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/network/review.py#L39)
 
 ## inspect_efficient_blob_chunk
 
@@ -799,7 +799,7 @@ inspect_efficient_blob_chunk(source: bytes | bytearray, max_message_bytes: int, 
 
 **返回值** `EfficientBlobChunk`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4849)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L481) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4893)
 
 ## inspect_efficient_blob_request
 
@@ -821,7 +821,7 @@ inspect_efficient_blob_request(source: bytes | bytearray, max_message_bytes: int
 
 **返回值** `EfficientBlobRequest`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4845)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L468) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4889)
 
 ## inspect_efficient_commit_request
 
@@ -887,7 +887,7 @@ inspect_efficient_fragment_request(source: bytes | bytearray, max_message_bytes:
 
 **返回值** `EfficientFragmentRequest`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L643) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4589)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L643) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4633)
 
 ## inspect_efficient_fragment_response
 
@@ -909,7 +909,7 @@ inspect_efficient_fragment_response(source: bytes | bytearray, max_message_bytes
 
 **返回值** `EfficientFragmentResponse`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L813) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4607)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L813) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4651)
 
 ## inspect_efficient_inventory_request
 
@@ -953,7 +953,7 @@ inspect_efficient_inventory_response(source: bytes | bytearray, max_message_byte
 
 **返回值** `BoundInventoryInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L255) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4582)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L255) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4626)
 
 ## inspect_efficient_proposal
 
@@ -975,7 +975,7 @@ inspect_efficient_proposal(source: bytes | bytearray, max_message_bytes: int, ma
 
 **返回值** `EfficientProposalInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1115) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L460)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1115) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/network/review.py#L40)
 
 ## inspect_efficient_proposal_status
 
@@ -1161,7 +1161,7 @@ make_efficient_proposal(base_source: bytes | bytearray, result_source: bytes | b
 
 **返回值** `EfficientProposalInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1058) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L452)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L1058) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/network/fixtures.py#L52)
 
 ## make_efficient_proposal_status
 
@@ -1205,7 +1205,7 @@ make_full_project_inventory(source: bytes | bytearray, limits: OstfpLimits, max_
 
 **返回值** `FullProjectInventory`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4688)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L172) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4732)
 
 ## make_musical_snapshot_inventory
 
@@ -1227,7 +1227,7 @@ make_musical_snapshot_inventory(source: bytes | bytearray, limits: OstfpLimits, 
 
 **返回值** `ProjectTransferInventory`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4639)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L181) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/network/transfer.py#L24)
 
 ## ProjectTransferInventory
 
@@ -1274,7 +1274,7 @@ read_blob_range(source: bytes | bytearray, message_id: str, resolve: Callable[[E
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/workshop/exchange-pair.py#L49)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L575) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/network/delivery.py#L157)
 
 ## reconstruct_efficient_blob_recipe
 
@@ -1296,7 +1296,7 @@ reconstruct_efficient_blob_recipe(source: bytes | bytearray, max_recipe_bytes: i
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4892)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L962) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4936)
 
 ## resolve_efficient_fragment
 
@@ -1318,7 +1318,7 @@ resolve_efficient_fragment(request: EfficientFragmentRequest, inventory: BoundIn
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L701) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4598)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L701) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L4642)
 
 ## restore_efficient_blob_chunk
 
@@ -1340,7 +1340,7 @@ restore_efficient_blob_chunk(request_bytes: bytes | bytearray, reply_bytes: byte
 
 **返回值** `EfficientBlobChunk`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L502) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/workshop/exchange-pair.py#L24)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_efficient_exchange.py#L502) · [操作约定](../../API_REFERENCE.md#efficient-exchange-request-inspection) · [调用示例](../../../../../../examples/sdk/network/transfer.py#L101)
 
 ## save_efficient_checkpoint
 

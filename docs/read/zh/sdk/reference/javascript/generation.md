@@ -179,7 +179,7 @@ await attachBaselineGenerationContext(parentSource, parentLimits, snapshotSource
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshotIdentity: Readonly<ArtifactIdentity>; inspection: OpenedOstfp<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L287) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3662)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L287) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3704)
 
 ## authorBaselineGenerationContext
 
@@ -199,7 +199,7 @@ await authorBaselineGenerationContext(source, limits, input)
 
 **返回值** `Promise<Readonly<{ output: ByteSequence; outputIdentity: Readonly<ArtifactIdentity>; snapshot: ByteSequence; snapshotIdentity: Readonly<ArtifactIdentity>; scoreIdentity: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L259) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3642)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L259) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3684)
 
 ## authorDraftGenerationCandidate
 
@@ -279,7 +279,7 @@ await commitGenerationProviderCandidate(storage, storageKey, expectedRevision, s
 
 **返回值** `Promise<Readonly<{ state: "conflict"; }> | Readonly<{ state: "replayed"; revision: string; publication: ByteSequence; jobState: ByteSequence; }> | Readonly<...> | Readonly<...>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2249) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L240)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2249) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L241)
 
 ## commitGenerationProviderJobState
 
@@ -399,7 +399,7 @@ correlateGenerationCandidate(candidate, job, prior)
 
 **返回值** `Readonly<{ status: "awaiting-job-state"; candidate: Readonly<{ outputSelections: readonly Readonly<{ coverageStatus: "corroborated" | "unverified"; audioDependencies: readonly (Readonly<{ sourceType: string; sourceId: string; ... 7 more ...; status: string; }> | Readonly<...>)[]; ... 8 more ...; completeRequired: bo...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1952) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L42)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1952) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L43)
 
 ## correlateGenerationOffer
 
@@ -419,7 +419,7 @@ correlateGenerationOffer(discovery, submit)
 
 **返回值** `Readonly<{ status: string; findings: readonly Readonly<{ pointer: string; required: boolean; status: "incompatible" | "unconfirmed"; }>[]; resourceIds: readonly string[]; capabilityId: unknown; offerId: unknown; }>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1333) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L33)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1333) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L34)
 
 ## createGenerationExchangeAiAdapter
 
@@ -655,7 +655,7 @@ await inspectDraftCandidateRenderDependencies(source, limits, proposedScore)
 
 **返回值** `Promise<Readonly<{ scope: "draft-candidate-render-dependencies"; original: ByteSequence; originalIdentity: Readonly<ArtifactIdentity>; originalScoreIdentity: Readonly<...>; candidateScoreIdentity: Readonly<...>; dependencies: readonly CandidateRenderDependency[]; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-generation.ts#L358) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3314)
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L358) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3356)
 
 ## inspectEditionGenerationContext
 
@@ -695,7 +695,7 @@ inspectGenerationCancellationReply(cancelRequest, reply, maxMessageBytes, submit
 
 **返回值** `Readonly<{ status: "stale"; current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; received: Readonly<...>; originalRequest: ByteSequence...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1800) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L106)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1800) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L107)
 
 ## inspectGenerationCandidateBinding
 
@@ -715,7 +715,7 @@ await inspectGenerationCandidateBinding(message, maxMessageBytes, submit, expect
 
 **返回值** `Promise<Readonly<{ outputSelections: readonly Readonly<{ coverageStatus: "corroborated" | "unverified"; audioDependencies: readonly (Readonly<{ sourceType: string; sourceId: string; sourceOwnerId: string | undefined; field: string; ... 5 more ...; status: string; }> | Readonly<...>)[]; ... 8 more ...; completeRequir...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1899) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L37)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1899) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/generation-validation/check.mjs#L22)
 
 ## inspectGenerationCapabilities
 
@@ -735,7 +735,7 @@ inspectGenerationCapabilities(request, reply, maxMessageBytes)
 
 **返回值** `Readonly<{ originalRequest: ByteSequence; originalReply: ByteSequence; coverage: "complete" | "filtered"; capabilityIds: readonly string[]; }>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1302) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L32)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1302) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L33)
 
 ## inspectGenerationClientJob
 
@@ -755,7 +755,7 @@ inspectGenerationClientJob(submit, snapshots, publications, diagnosticMessages, 
 
 **返回值** `Readonly<{ history: Readonly<{ current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; snapshots: readonly Readonly<...>[]; candidates: re...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2070) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L45)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L2070) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L46)
 
 ## inspectGenerationDiagnostic
 
@@ -795,7 +795,7 @@ inspectGenerationJobHistory(submit, snapshots, publications)
 
 **返回值** `Readonly<{ current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; snapshots: readonly Readonly<...>[]; candidates: readonly (Readonly<......`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1983) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L117)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1983) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L118)
 
 ## inspectGenerationJobState
 
@@ -815,7 +815,7 @@ inspectGenerationJobState(message, maxMessageBytes, submit, previous)
 
 **返回值** `Readonly<{ status: "stale"; current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; received: Readonly<...>; }> | Readonly<...> | Readonly...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1752) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L43)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1752) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L44)
 
 ## inspectGenerationProjectArtifact
 
@@ -855,7 +855,7 @@ inspectGenerationStatusReply(statusRequest, reply, maxMessageBytes, submit, prev
 
 **返回值** `Readonly<{ status: "stale"; current: Readonly<{ original: ByteSequence; jobId: string; requestId: string; requestSha256: string; sequence: number; state: string; cancellationRequested: boolean; candidateIds: readonly string[]; progress: Readonly<...> | null; }>; received: Readonly<...>; originalRequest: ByteSequence...`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1832) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L97)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1832) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L98)
 
 ## inspectGenerationSubmission
 
@@ -875,7 +875,7 @@ inspectGenerationSubmission(message, maxMessageBytes, submit)
 
 **返回值** `Readonly<{ original: ByteSequence; disposition: "rejected"; job: null; }> | Readonly<{ original: ByteSequence; disposition: "replayed" | "accepted"; job: Readonly<...>; }>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1718) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L23)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1718) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/generation-validation/check.mjs#L20)
 
 ## inspectGenerationSubmitBinding
 
@@ -1133,7 +1133,7 @@ await validateBaselineActiveGenerationContext(source, limits, snapshotLimits)
 
 **返回值** `Promise<Readonly<{ scope: "baseline-active-generation-context"; status: "absent"; diagnostics: readonly never[]; }> | Readonly<{ scope: "baseline-active-generation-context"; status: "match"; documentPath: string; contextId: string; snapshotIdentity: Readonly<...>; diagnostics: readonly never[]; }> | Readonly<...>>`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L335) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2819)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L335) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L2825)
 
 ## validateGenerationCandidate
 
@@ -1153,7 +1153,7 @@ validateGenerationCandidate(binding)
 
 **返回值** `readonly GenerationCandidateDiagnostic[]`
 
-[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1859) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/generation-exchange.test.mjs#L41)
+[声明](../../../../../../sdk/typescript/src/generation_exchange.ts#L1859) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../examples/sdk/generation-validation/check.mjs#L26)
 
 ## verifyDraftCandidateRenderReplacement
 
@@ -1173,7 +1173,7 @@ await verifyDraftCandidateRenderReplacement(source, sourceLimits, candidate, can
 
 **返回值** `Promise<Readonly<{ scope: "draft-replacement-render-binding"; previousRenderId: string; replacementRenderId: string; documentPath: string; scoreIdentity: Readonly<ArtifactIdentity>; ... 5 more ...; candidateIdentity: Readonly<...>; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-generation.ts#L386) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3339)
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L386) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3381)
 
 ## verifyDraftGenerationNoteScope
 
@@ -1193,7 +1193,7 @@ await verifyDraftGenerationNoteScope(base, output, limits, request, outcome, max
 
 **返回值** `Promise<Readonly<{ scope: "score-note-difference"; changes: readonly Readonly<{ clipId: string; noteId: string; action: "add" | "remove" | "update"; }>[]; outcome: ByteSequence; }>>`
 
-[声明](../../../../../../sdk/typescript/src/native-generation.ts#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4963)
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L5005)
 
 ## verifyDraftGenerationOutcome
 
@@ -1213,7 +1213,7 @@ await verifyDraftGenerationOutcome(base, output, limits, request, outcome, maxDo
 
 **返回值** `Promise<Readonly<{ original: ByteSequence; binding: Readonly<{ profile: "OSTF-Draft-Generation-Outcome"; profileVersion: "0.1.0-draft.1"; id: string; request: Readonly<{ id: string; artifact: Readonly<ArtifactIdentity>; }>; baseContext: Readonly<...>; outputContext: Readonly<...>; }>; verifiedRequest: Readonly<...>;...`
 
-[声明](../../../../../../sdk/typescript/src/native-generation.ts#L148) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4948)
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L148) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4990)
 
 ## verifyDraftGenerationPackageScope
 
@@ -1233,7 +1233,7 @@ await verifyDraftGenerationPackageScope(base, output, limits, request, outcome, 
 
 **返回值** `Promise<Readonly<{ scope: "draft-package-difference"; changes: readonly Readonly<{ clipId: string; noteId: string; action: "add" | "remove" | "update"; }>[]; rebound: readonly string[]; archivedExpressionReportPaths: readonly string[]; outcome: ByteSequence; baseIdentity: Readonly<...>; candidateIdentity: Readonly<....`
 
-[声明](../../../../../../sdk/typescript/src/native-generation.ts#L236) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4549)
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L236) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L4591)
 
 ## verifyDraftGenerationRequest
 
@@ -1273,7 +1273,7 @@ await verifyDraftRenderReplacementPackageScope(base, output, limits, request, ou
 
 **返回值** `Promise<Readonly<{ binding: Readonly<{ scope: "draft-replacement-render-binding"; previousRenderId: string; replacementRenderId: string; documentPath: string; scoreIdentity: Readonly<ArtifactIdentity>; ... 5 more ...; candidateIdentity: Readonly<...>; }>; scope: "draft-render-replacement-package-difference"; changes...`
 
-[声明](../../../../../../sdk/typescript/src/native-generation.ts#L424) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3364)
+[声明](../../../../../../sdk/typescript/src/native-generation.ts#L424) · [操作约定](../../API_REFERENCE.md#draft-ostfp-to-54) · [调用示例](../../../../../../sdk/typescript/tests/bytes.test.mjs#L3406)
 
 ## verifyGenerationRequestMember
 

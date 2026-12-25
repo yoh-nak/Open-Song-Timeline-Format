@@ -130,7 +130,7 @@ py -3 examples/sdk/offline-singing/check_no_arrival.py no-lines
 - Español　Para /n/ y /o/ contiguas en una misma nota y unidad de letra, se atenúa el ataque fuerte hasta 1,25 dB entre −24 y +30 ms sin distinguir el idioma. Se excluyen notas con curvas de afinación. Audición pendiente.
 - 简体中文　同一音符和歌词单元中 /n/ 与 /o/ 相连且元音起音偏强时，从起音前 24 ms 至起音后 30 ms 最多衰减 1.25 dB。处理不区分歌词语言，跳过带音高曲线的音符。尚未听评。
 
-`--phrase-v5` required · stateFormat suffix `+no-arrival/1` · lookahead +88 ms (shared with `--mi-arrival` and `--ma-arrival`)
+`--phrase-v5` or [`--long-falling-no`](short-lyrics.md) required · stateFormat suffix `+no-arrival/1` · lookahead +88 ms (shared with `--mi-arrival` and `--ma-arrival`)
 
 ## mano · --nasal-slope
 
