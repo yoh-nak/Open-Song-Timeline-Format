@@ -26,7 +26,7 @@ def limits(src, dst):
 def describe(routes, audio_codec):
     for src, dst in BUNDLE_PAIRS:
         routes.append(dict(source=src, target=dst, profile="arrangement-zip-v1",
-                           options=["normalizeAudio", "resolveNotes"] if src == DAW else [],
+                           options=["normalizeAudio", "resolveNotes", "resolveAudioLoops"] if src == DAW else [],
                            audioCodecInstalled=audio_codec, maxAssets=64, maxAssetBytes=ASSET_BYTES,
                            maxMediaBytes=MEDIA_BYTES, maxXmlBytes=LIMIT, maxModelBytes=2*LIMIT))
     for route in routes:

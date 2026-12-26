@@ -402,9 +402,9 @@
     "distribution": "Branch wheel with C++20 client source, separate from released SDK 1.1.28",
     "directions": ["ostf@6.0.0 <-> dawproject@1.0", "ostf@6.0.0 -> svp@100, vsqx@4, ustx@0.6", "voices-v1 OSTF 5.1.0/5.2.0/5.4.0/6.0.0 -> svp@113, vsqx@4, ustx@0.6", "voices-import-v1 svp@113, vsqx@4, ustx@0.6 -> ostf@6.0.0", "arrangement@1 <-> dawproject@1.0", "ostf@6.0.0 <-> musicxml@4.0, mxl@4.0", "ostf@6.0.0 -> score-pdf@1", "midi-events@1 <-> smf@0, smf@1", "ostf@6.0.0 <-> smf@0, smf@1", "OSTF 5.1.0/5.2.0/5.4.0 -> smf@0, smf@1", "OSTF 5.1.0/5.2.0/5.4.0/6.0.0 -> chordpro@1", "wav@1 <-> aiff@1 <-> flac@1 <-> wav@1", "OSTFP 1.1/1.2 score extraction, 1.4/2.0 score-only package round trip and directed exports"],
     "resourceProfile": "Optional --large-media. Probe route-specific limits. arrangement-zip@1 with 16 MiB per WAV and 64 MiB combined. See examples/sdk/conversion-host/check_large.py.",
-    "scope": "Default 4 MiB frames. Original note routes at 480 PPQ, fixed tempo and 4/4. Built-in voices-v1 permits step tempo and bar-aligned changes. arrangement@1 carries clips, mixer and embedded PCM WAV. Optional audio extra for PCM16/24 and normalization of embedded FLAC/AIFF. Optional LibreSVIP 2.9.3 for trusted vocal outputs. One pending candidate per worker.",
+    "scope": "Default 4 MiB frames. Original note routes at 480 PPQ, fixed tempo and 4/4. Built-in voices-v1 permits step tempo and bar-aligned changes. arrangement@1 and arrangement-zip@1 carry clips, linear/decibel volume, linear/held pan and embedded PCM WAV. resolveAudioLoops with normalizeAudio plans up to 256 sample-aligned windows. Optional audio extra for PCM16/24 and normalization of embedded FLAC/AIFF. Optional LibreSVIP 2.9.3 for trusted vocal outputs. One pending candidate per worker.",
     "guide": "examples/sdk/conversion-host/README.md",
-    "verification": ["sdk/python/tests/test_conversion_worker.py", "examples/sdk/conversion-host/check_installed.py", "examples/sdk/conversion-host/check_external.py", "examples/sdk/conversion-host/compare_daw.py"]
+    "verification": ["sdk/python/tests/test_conversion_worker.py", "examples/sdk/conversion-host/check_installed.py", "examples/sdk/conversion-host/check_external.py", "examples/sdk/conversion-host/compare_daw.py", "examples/sdk/conversion-host/check_mixer.py"]
   },
   "dawProjectNotes": {
     "status": "preview",

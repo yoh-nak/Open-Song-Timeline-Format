@@ -60,13 +60,16 @@ def capabilities(large=False):
                         dict(source=DAW, target=CORE, options=[])] +
                        [dict(source=CORE, target=t, options=["trackIds"], codecInstalled=available(VOCALS[t]))
                         for t in VOCALS] + arrangement.routes() +
-                       [dict(source=s, target=t, options=["resolveNotes", "normalizeAudio"] if s == DAW else [],
+                       [dict(source=s, target=t, options=["resolveNotes", "normalizeAudio", "resolveAudioLoops"] if s == DAW else [],
                              audioCodecInstalled=pcm.codec() is not None, profile="arrangement-v1",
                              constantTempo=False, timeUnit="beats", maxAssets=64)
                         for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes() + score_midi.routes() + pcm.routes() + chordpro.routes() + voice_input.routes())
     result["routes"].extend(package.routes(result["routes"]))
     if large:
         media.describe(result["routes"], pcm.codec() is not None)
+    for route in result["routes"]:
+        if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):
+            route.update(panInterpolation=["hold", "linear"], volumeUnits=["linear", "decibel"])
         result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)
     return result
 

@@ -58,7 +58,7 @@ CoreとDAWプロジェクトの間で音符とベロシティを交換します�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · CLIは1〜8トラック、24音と両XSD。ワーカーv1出力の外部再保存で2音と2049音、WAV 1件を照合。WAV 4×16 MiBも単体確認。本体未結合。 CLIは固定テンポ・4/4。プラグイン非対応。48 kHzのFLAC・AIFF取込。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [ZIP](../../examples/sdk/conversion-host/README.md#large.ja) |
+| Windows x64 · CLIは1〜8トラック、24音、両XSD。ワーカーv1で2音・2049音、WAV、音量、直線パン、ループ3区間を再保存して照合。WAV 4×16 MiBも確認。本体未検証。 CLIは固定テンポ・4/4。プラグイン非対応。48 kHzのFLAC・AIFF取込。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [ZIP](../../examples/sdk/conversion-host/README.md#large.ja) |
 
 <a id="recognition"></a>
 ## 楽譜認識 · PDF / PNG → OSTF

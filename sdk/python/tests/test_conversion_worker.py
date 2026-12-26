@@ -120,6 +120,35 @@ class Worker(unittest.TestCase):
         self.failure(route, json.dumps(score).encode(), "unsupported", "MID_BAR")
         self.failure(dict(route, options=dict(profile="voices-v1", voiceIds=["missing"])), SOURCE, "invalid", "VALUE")
 
+    def test_mixer_levels_and_pan(self):
+        model = (ROOT / "mixer.json").read_bytes()
+        route = dict(source="arrangement@1", target=worker.DAW)
+        back = dict(source=worker.DAW, target="arrangement@1")
+        meta, payload = convert(route, model)
+        expected = dict(channels=2, masters=1, decibelVolumes=2, linearPanPoints=2,
+                        heldPanPoints=0, mixedPanCurves=0)
+        self.assertEqual(meta["report"]["mixer"], expected)
+        meta, restored = convert(back, payload)
+        self.assertEqual(meta["report"]["mixer"], expected)
+        self.assertEqual(json.loads(restored), json.loads(model))
+        mixed = model.replace(b'"interpolation":"linear"', b'"interpolation":"hold"', 1)
+        meta, payload = convert(route, mixed)
+        self.assertIn("MIXED_PAN_INTERPOLATION", [w["code"] for w in meta["warnings"]])
+        self.assertEqual(meta["report"]["mixer"]["mixedPanCurves"], 1)
+        self.assertEqual(json.loads(convert(back, payload)[1]), json.loads(mixed))
+
+    def test_mixer_rejections(self):
+        model = (ROOT / "mixer.json").read_bytes()
+        route = dict(source="arrangement@1", target=worker.DAW)
+        for change in (model.replace(b'"decibel"', b'"linear"', 1),
+                       model.replace(b'"-6"', b'"--6"'), model.replace(b'"0.25"', b'"-0.25"'),
+                       model.replace(b'"0.8"', b'"1.2"')):
+            self.failure(route, change, "invalid", "VALUE")
+        self.failure(route, model.replace(b'"interpolation":"linear"', b'"interpolation":"cubic"'),
+                     "unsupported", "INTERPOLATION")
+        volume = model.replace(b'"id":"pan",', b'').replace(b'"unit":"decibel"', b'"id":"pan","unit":"decibel"', 1)
+        self.failure(route, volume, "unsupported", "INTERPOLATION")
+
     def test_editable_archive(self):
         route = dict(source="arrangement@1", target=worker.DAW)
         back = dict(source=worker.DAW, target="arrangement@1")
@@ -137,7 +166,7 @@ class Worker(unittest.TestCase):
         self.failure(route, changed.replace(b'"hold"', b'"linear"'), "unsupported", "INTERPOLATION")
         self.failure(route, changed.replace(b'"track":"a"', b'"track":"b"'), "invalid", "VALUE")
 
-    def test_embedded_wave(self):
+    def wave_model(self):
         import base64
         import wave
         buf = BytesIO()
@@ -152,6 +181,34 @@ class Worker(unittest.TestCase):
                     [["File", dict(path="audio/test.wav"), []]]]]
         model["project"][2][2][2][0][1]["contentType"] = "audio"
         route = dict(source="arrangement@1", target=worker.DAW)
+        return model, clip, route, buf
+
+    def test_audio_loop_windows(self):
+        model, clip, route, _ = self.wave_model()
+        clip[1].update(time="3.99", duration="0.0235", playStart=".002", loopStart=".001", loopEnd=".006")
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(normalizeAudio=True))
+        _, archive = convert(route, json.dumps(model).encode())
+        self.failure(back, archive, "unsupported", "AUDIO_LOOP")
+        self.failure(dict(back, options=dict(resolveAudioLoops=True)), archive, "unsupported", "OPTION")
+        back["options"]["resolveAudioLoops"] = True
+        meta, restored = convert(back, archive)
+        windows = meta["report"]["audioWindows"]
+        self.assertEqual([(w["startBeat"], w["startFrame"], w["frameCount"]) for w in windows],
+                         [(3.99, 48, 96), (3.998, 24, 120), (4.006, 24, 120)])
+        self.assertEqual(json.loads(restored), model)
+        clip[1].update(time="0", duration=".01", playStart=".012")
+        _, archive = convert(route, json.dumps(model).encode())
+        self.assertEqual([w["frameCount"] for w in convert(back, archive)[0]["report"]["audioWindows"]], [96, 24])
+        for kwargs, status, code in [
+                (dict(loopEnd=".02"), "invalid", "AUDIO_RANGE"),
+                (dict(loopEnd=".00601"), "unsupported", "LOOP_GRID"),
+                (dict(loopEnd=".006", duration="3"), "limit", "AUDIO_WINDOWS")]:
+            clip[1].update(kwargs)
+            _, archive = convert(route, json.dumps(model).encode())
+            self.failure(back, archive, status, code)
+
+    def test_embedded_wave(self):
+        model, clip, route, buf = self.wave_model()
         _, archive = convert(route, json.dumps(model).encode())
         with ZipFile(BytesIO(archive)) as z:
             self.assertEqual(z.read("audio/test.wav"), buf.getvalue())

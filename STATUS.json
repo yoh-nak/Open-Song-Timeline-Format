@@ -30356,6 +30356,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawMixerV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "10f10735c1f678506f3fa25a98eab32d178e6848",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "ffd488063ff5005a02c3be2ffaec028c44a07bc05449eab3663c636dc9ddc079",
+    "scope": "Branch preview, DAWproject 1.0 arrangement-v1 and arrangement-zip-v1. No release change.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20 installed wheel. 33 worker, 10 CLI and 5 render tests passed. 40 installed client matches, large-media tests and separate C++ loop acceptance. Without extras 31 worker passes, 2 skips.",
+      "Project.xsd and MetaData.xsd checked on mixer and loop exports. Independent native resave preserved track and master gain within 1e-6, mute, solo, routing and linear pan. 24 kHz audio loop at tempo change matched three intervals at 960 PPQ and source offsets 48,24,24 frames."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md#mix-loop",
+    "remaining": "Live application, macOS arm64, edited audio renders, device graphs and undo unverified. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_mixer.py with the installed branch wheel on macOS arm64"
+  },
   "conversionVocalImportV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "e27ef511e9eac8257e4c9fec7848a521919ed128",

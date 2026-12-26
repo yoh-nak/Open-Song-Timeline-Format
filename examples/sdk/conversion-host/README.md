@@ -120,12 +120,48 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 ```
 
 - Reverse source and target and omit options to export. This UTF-8 JSON structure is a worker payload, outside OSTF Core. `version` is integer 1, `title` a string or null, `project` an ordered tree of `[element, stringAttributes, children]`, `assets` a map of safe audio/*.wav member names to base64 PCM WAV bytes. All four keys are required. See the [field whitelist](../../../sdk/python/src/ostf_sdk/_arrangement_archive.py). Max 64 assets, 4 MiB aggregate expanded members, 4 MiB per frame including JSON/base64 expansion, depth below 12. No filesystem extraction. Re-encoding changes ZIP layout and XML formatting.
-- Preserve channel, velocity and release, clip offsets, loops, referenced Notes, markers, mixer and held pan and tempo points. Optional `resolveNotes` materializes note loops and shared references, clips gates to the window and converts seconds on Clips through the tempo map. Limit 32768 source visits plus expanded events. The [example](arrangement.json) repeats its one stored note at beats 2 and 4. Unit changes, reference removal and excluded notes are losses. The default profile excludes FLAC/AIFF. See normalizeAudio below. No general plug-in graph or complete XSD validation at runtime. The host still needs to bind the tree to live state.
+- Preserve channel, velocity and release, clip offsets, loops, referenced Notes, markers, mixer and linear or held pan and held tempo points. Optional `resolveNotes` materializes note loops and shared references, clips gates to the window and converts seconds on Clips through the tempo map. Limit 32768 source visits plus expanded events. The [example](arrangement.json) repeats its one stored note at beats 2 and 4. Unit changes, reference removal and excluded notes are losses. The default profile excludes FLAC/AIFF. See normalizeAudio below. No general plug-in graph or complete XSD validation at runtime. The host still needs to bind the tree to live state.
 - ホストは `project` の各要素を「要素名・文字列属性・子要素の配列」として読みます。`assets` のWAVとトラックの関連付け、保存承認、編集中データへの反映はホスト側です。`resolveNotes` を省くとループ・参照を保持し、指定すると音符を展開します。元のループ構造は失われます。
 
 ### Windows x64 evidence
 
-CPython 3.12.14, MSVC C++20, [30 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 38 installed-client transactions with optional codecs and 5 render tests. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+CPython 3.12.14, MSVC C++20, [33 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 40 installed-client transactions with optional codecs and 5 render tests. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+
+<a id="mix-loop"></a>
+### DAWproject 1.0 · mixer and audio loops
+
+[Fixture](mixer.json) · [Comparison](check_mixer.py) · [Worker tests](../../../sdk/python/tests/test_conversion_worker.py)
+
+- 日本語　トラックとマスターの音量、ミュート、ソロ、パンの直線・段階補間を保持します。音声ループの再生位置が必要な場合は下の2項目を指定してください。元のクリップを残したまま最大256区間を返します。区間を個別に鳴らす場合は、元のループを重ねて再生しないでください。
+- English · Preserve track and master levels, mute, solo and linear or held pan. Request both options below to plan up to 256 audio intervals without changing the clip. Play either the source loop or the intervals once.
+- Español · Se conservan volumen de pistas y salida, silencio, solo y panorama lineal o escalonado. Las dos opciones devuelven hasta 256 intervalos sin modificar el clip. Reproduzca el bucle original o los intervalos una sola vez.
+- 简体中文 · 保留轨道与主输出音量、静音、独奏、线性或阶梯声像。使用下方两个选项可得到最多 256 个播放区间，原片段保持不变。请避免同时播放原循环和展开后的区间。
+
+```json
+{"op":"preview","v":1,"source":"dawproject@1.0","target":"arrangement@1","options":{"normalizeAudio":true,"resolveAudioLoops":true}}
+```
+
+```sh
+python check_mixer.py --write cases
+python -m ostf_sdk.conversion_demo ./client.exe cases/loop.dawproject dawproject@1.0 arrangement@1 --resolve-audio-loops --accept-loss
+python check_mixer.py --saved saved-mixer.dawproject saved-loop.dawproject
+```
+
+Use a new directory for the first command. The last command takes trusted copies saved independently with the loop materialized. The demo flag sets both options. Probe `panInterpolation`, `volumeUnits` and the input route options for `arrangement@1` or `arrangement-zip@1`. Existing clients can omit the loop option. A normalized import then still rejects loops with `AUDIO_LOOP`. The unmodified tree remains available through ordinary import for supported WAVs.
+
+`report.mixer` counts channels including masters, master strips, dB levels, linear and held pan points and mixed pan curves. Follow each Target parameter ID to the channel Pan. Preserve per-point modes or keep the existing route on `MIXED_PAN_INTERPOLATION`. Tempo points require hold. Negative gain values are accepted only in decibels. No effects or graph rendering.
+
+Loop offsets and bounds are seconds on the sample grid. An offset at or after loop end wraps into the loop. An earlier intro plays once. The final interval stops at the transport-derived duration rounded to the nearest sample. `LOOP_GRID` rejects fractional source frames, `AUDIO_RANGE` rejects an out-of-bounds region, `AUDIO_WINDOWS` limits all clips together. Apply clip fades once at the outer boundaries. The reported windows do not bake in fades, gain, mute or pan.
+
+Windows x64, installed wheel, independent native read and resave, both XML schemas checked on SDK output. Track −6 dB and master −3 dB matched after conversion to linear gain within 0.000001. Routing to master, mute, solo, normalized pan 0.25 → 0.8 at beats 0 and 3 matched. The 24 kHz loop crosses 120 → 90 BPM at beat 4.
+
+| Start beat · 開始拍 · Pulso · 起拍 | Source frame · 素材位置 · Origen · 源帧 | Frames · 長さ · Duración · 帧数 | Resaved ticks · 再保存 · Guardado · 重存 (960 PPQ) |
+|---:|---:|---:|---:|
+| 3.990 | 48 | 96 | 3830–3838 |
+| 3.998 | 24 | 120 | 3838–3846 |
+| 4.006 | 24 | 120 | 3846–3853 |
+
+Source offsets matched and both endpoints of each interval matched after rounding to ticks. This comparison does not verify rendered sound or live host state.
 
 Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Keep existing handling where limits apply and until live integration is verified.
 
@@ -222,7 +258,7 @@ python -m ostf_sdk.conversion_demo ./client.exe input.dawproject dawproject@1.0 
 
 - Install the optional `audio` extra. [SoundFile 0.13.1](https://pypi.org/project/soundfile/0.13.1/) is BSD-3-Clause and uses LGPL libsndfile. Neither library is bundled in the SDK wheel. Windows x64 verification used CPython 3.12.14, libsndfile 1.2.2, NumPy 2.3.5, cffi 2.1.1 and pycparser 3.12. A missing codec returns `CODEC_REQUIRED`. Verify `codecInstalled` or `audioCodecInstalled` before use.
 - Six directed pairs between `wav@1`, `flac@1` and `aiff@1`. No options. Mono or stereo integer PCM16/24 at the original rate up to 384 kHz. Both frame bytes and the int32 working projection must fit 4 MiB. Decoded integer samples, rate, subtype and channel count are compared on reopen. Container metadata, cue points and loop metadata are excluded.
-- DAWproject import with `normalizeAudio` accepts simple audio or media member names and converts FLAC/AIFF to WAV. Missing transport defaults to 120 BPM and 4/4. Missing track channels default to regular. Metadata XML can be absent. Audio-only lanes in seconds require constant tempo. Beat positions use the step tempo map. Source offsets use seconds. See `report.audioWindows` for zero-based clip index, startBeat, startFrame, frameCount and sampleRate. Maximum 256 windows. No audio loops, external paths or resampling. JSON with base64 assets must fit one frame. Without the option the original archive constraints apply.
+- DAWproject import with `normalizeAudio` accepts simple audio or media member names and converts FLAC/AIFF to WAV. Missing transport defaults to 120 BPM and 4/4. Missing track channels default to regular. Metadata XML can be absent. Audio-only lanes in seconds require constant tempo. Beat positions use the step tempo map. Source offsets use seconds. See `report.audioWindows` for zero-based clip index, startBeat, startFrame, frameCount and sampleRate. Maximum 256 windows. Loop expansion requires the explicit option below. No external paths or resampling. JSON with base64 assets must fit one frame. Without the option the original archive constraints apply.
 - Both widths passed all six conversions. A 48000 Hz fixture with 2400 frames produced startBeat 2, startFrame 480 and frameCount 1920 after FLAC and AIFF import. Original samples were compared exactly. No application integration, macOS arm64 or playback claim.
 
 <a id="packaged"></a><a id="packaged.ja"></a><a id="packaged.es"></a><a id="packaged.zh"></a>

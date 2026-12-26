@@ -58,7 +58,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · CLI 核对 1–8 轨、24 音及两个 XSD。外部重新保存 v1 输出，核对 2 音、2049 音和一个 WAV。另测 WAV 4×16 MiB。宿主未验证。 CLI 固定速度和 4/4。不支持插件。导入 48 kHz FLAC 和 AIFF。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) |
+| Windows x64 · CLI 核对 1–8 轨、24 音和两个 XSD。工作进程 v1 外部重存核对 2 音、2049 音、WAV、音量、线性声像和三个循环区间。另测 WAV 4×16 MiB。应用未验证。 CLI 固定速度和 4/4。不支持插件。导入 48 kHz FLAC 和 AIFF。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) |
 
 <a id="recognition"></a>
 ## 乐谱识别 · PDF / PNG → OSTF

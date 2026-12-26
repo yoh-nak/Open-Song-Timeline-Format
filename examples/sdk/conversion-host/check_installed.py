@@ -43,6 +43,11 @@ def check(client):
         incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), model.read_bytes())[1])
         run([incoming, worker.DAW, "arrangement@1", "--accept-loss"])
         print("PASS arrangement-v1 both ways", flush=True)
+        mixer = root / "mixer.json"
+        run([mixer, "arrangement@1", worker.DAW, "--accept-loss"])
+        incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), mixer.read_bytes())[1])
+        run([incoming, worker.DAW, "arrangement@1", "--accept-loss"])
+        print("PASS mixer both ways", flush=True)
         xml = root.parent / "musicxml-playback/choir-input.musicxml"
         score = Path(tmp) / "notation.ostf"
         score.write_bytes(worker.prepare(dict(source="musicxml@4.0", target=worker.CORE), xml.read_bytes())[1])

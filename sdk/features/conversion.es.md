@@ -58,7 +58,7 @@ Intercambia notas y velocidad entre Core y un proyecto de DAW.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · CLI 1–8 pistas, 24 notas y ambos XSD. Guardado externo de v1 conservó 2 y 2049 notas y un WAV. Prueba aparte con 4×16 MiB WAV. Sin integración verificada. CLI a tempo fijo y 4/4. Sin plugins. Importa FLAC y AIFF a 48 kHz. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [ZIP](../../examples/sdk/conversion-host/README.md#large.es) |
+| Windows x64 · CLI 1–8 pistas, 24 notas y dos XSD. Al guardar v1 coinciden 2 y 2049 notas, WAV, volumen, panorama lineal y 3 tramos del bucle. WAV 4×16 MiB. App sin probar. CLI a tempo fijo y 4/4. Sin plugins. Importa FLAC y AIFF a 48 kHz. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [ZIP](../../examples/sdk/conversion-host/README.md#large.es) |
 
 <a id="recognition"></a>
 ## Reconocimiento · PDF / PNG → OSTF

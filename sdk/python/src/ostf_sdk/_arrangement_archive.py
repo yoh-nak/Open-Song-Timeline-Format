@@ -221,6 +221,7 @@ def pack(model, require, large=False):
         except (Error, wave.Error, EOFError, ValueError):
             valid(False, "/assets")
     ids, refs, used = {}, [], set()
+    linear_targets = []
 
     def build(item, allowed, path, depth=0):
         require(depth < 12, "limit", "DEPTH", path)
@@ -245,12 +246,14 @@ def pack(model, require, large=False):
             require(fields.get(k, "beats") in (("beats", "seconds") if tag == "Clips" else ("beats",)), "unsupported", "TIME_UNIT", path)
         for key in ("time", "duration", "vel", "rel", "playStart", "loopStart", "loopEnd", "fadeInTime", "fadeOutTime", "value"):
             if key in fields and not (tag == "Mute" and key == "value"):
-                valid(re.fullmatch(r"(?:[0-9]{1,12}(?:\.[0-9]{0,24})?|\.[0-9]{1,24})(?:[Ee][+-]?[0-9]{1,2})?", fields[key]), path)
+                db = tag == "Volume" and fields.get("unit") == "decibel" and key == "value"
+                magnitude = fields[key].removeprefix("-") if db else fields[key]
+                valid(re.fullmatch(r"(?:[0-9]{1,12}(?:\.[0-9]{0,24})?|\.[0-9]{1,24})(?:[Ee][+-]?[0-9]{1,2})?", magnitude), path)
                 try:
                     n = float(fields[key])
                 except ValueError:
                     valid(False, path)
-                valid(math.isfinite(n) and 0 <= n <= 2**31 and (key != "duration" or n > 0), path)
+                valid(math.isfinite(n) and (-2**31 if db else 0) <= n <= 2**31 and (key != "duration" or n > 0), path)
                 if key in ("vel", "rel") or tag == "Pan":
                     valid(n <= 1, path)
         for key, lo, hi in (("key", 0, 127), ("channel", 0, 15), ("numerator", 1, 128), ("denominator", 1, 128),
@@ -286,7 +289,7 @@ def pack(model, require, large=False):
         if tag in ("Marker", "RealPoint", "TimeSignaturePoint"):
             valid("time" in fields, path)
         if tag == "RealPoint":
-            require(fields.get("interpolation") == "hold", "unsupported", "INTERPOLATION", path)
+            require(fields.get("interpolation") in ("hold", "linear"), "unsupported", "INTERPOLATION", path)
             valid("value" in fields, path)
         if tag == "Target":
             valid("parameter" in fields, path)
@@ -296,6 +299,11 @@ def pack(model, require, large=False):
             refs.append((el.find("Target").attrib["parameter"], kinds, path))
             expected = {"TempoAutomation": "bpm", "Points": "normalized"}.get(tag)
             require(fields.get("unit") == expected, "unsupported", "UNIT", path)
+            for j, point in enumerate(el):
+                if point.get("interpolation") == "linear":
+                    location = f"{path}/2/{j}"
+                    require(tag == "Points", "unsupported", "INTERPOLATION", location)
+                    linear_targets.append((el.find("Target").attrib["parameter"], location))
             previous = -1
             for point in list(el)[1:]:
                 pos = float(point.attrib["time"])
@@ -316,6 +324,8 @@ def pack(model, require, large=False):
     root = build(model["project"], ["Project"], "/project")
     for key, kinds, path in refs:
         valid(ids.get(key) in kinds, path)
+    for parameter, path in linear_targets:
+        require(ids[parameter] == "Pan", "unsupported", "INTERPOLATION", path)
     valid(used == set(assets), "/assets")
     meta = ET.Element("MetaData")
     if model["title"] is not None:
@@ -330,8 +340,8 @@ def pack(model, require, large=False):
     return buf.getvalue(), root
 
 
-def resolve_notes(model, root, require):
-    """Materialize beat notes only. Non-note clips retain their original units."""
+def step_clock(root):
+    """Return inverse beat/second maps for the same held tempo points."""
     from bisect import bisect_right
     from fractions import Fraction
 
@@ -350,6 +360,18 @@ def resolve_notes(model, root, require):
     def beat(pos):
         i = bisect_right(seconds, pos) - 1
         return beats[i] + (pos - seconds[i]) * rates[i]
+
+    def time(pos):
+        i = bisect_right(beats, pos) - 1
+        return seconds[i] + (pos - beats[i]) / rates[i]
+
+    return beat, time
+
+
+def resolve_notes(model, root, require):
+    """Materialize beat notes only. Non-note clips retain their original units."""
+    from fractions import Fraction
+    beat, _ = step_clock(root)
 
     def decimal(value):
         return format(float(value), ".15f").rstrip("0").rstrip(".")
@@ -412,45 +434,77 @@ def resolve_notes(model, root, require):
     return count
 
 
-def audio_windows(root, require):
-    """Map source seconds to frame ranges using the transport's step tempo map."""
-    from bisect import bisect_right
-    beats, secs, rates = [0.0], [0.0], [float(root.find("Transport/Tempo").attrib["value"]) / 60]
-    for point in root.findall("Arrangement/TempoAutomation/RealPoint"):
-        tick = float(point.attrib["time"])
-        rate = float(point.attrib["value"]) / 60
-        if tick == 0:
-            rates[0] = rate
-        else:
-            secs.append(secs[-1] + (tick-beats[-1]) / rates[-1])
-            rates.append(rate)
-            beats.append(tick)
-
-    def time(t):
-        i = bisect_right(beats, t) - 1
-        return secs[i] + (t - beats[i]) / rates[i]
-
+def audio_windows(root, require, loops=False):
+    """Describe loop playback without copying PCM or changing clip boundaries."""
+    from fractions import Fraction
+    beat, time = step_clock(root)
     windows = []
     for i, clip in enumerate(root.iter("Clip")):
         audio = clip.find("Audio")
         if audio is None:
             continue
         path = f"project.xml//Clip[{i+1}]"
-        require("loopStart" not in clip.attrib, "unsupported", "AUDIO_LOOP", path)
+        loop = "loopStart" in clip.attrib
+        require(not loop or loops, "unsupported", "AUDIO_LOOP", path)
         rate = int(audio.attrib["sampleRate"])
-        at, length = float(clip.attrib["time"]), float(clip.attrib["duration"])
-        offset = int(float(clip.get("playStart", "0")) * rate + 0.5)
-        count = int((time(at + length) - time(at)) * rate + 0.5)
-        frames = int(float(audio.attrib["duration"]) * rate + 0.5)
-        require(count > 0 and offset + count <= frames, "invalid", "AUDIO_RANGE", path)
-        windows.append(dict(clip=i, startBeat=at, startFrame=offset, frameCount=count, sampleRate=rate))
-        require(len(windows) <= 256, "limit", "AUDIO_WINDOWS", path)
+        at, length = Fraction(clip.attrib["time"]), Fraction(clip.attrib["duration"])
+        origin = time(at)
+
+        def frames(seconds):
+            return int(seconds * rate + Fraction(1, 2))
+
+        remaining = frames(time(at + length) - origin)
+        size = frames(Fraction(audio.attrib["duration"]))
+        require(remaining > 0, "invalid", "AUDIO_RANGE", path)
+        offset = frames(Fraction(clip.get("playStart", "0")))
+        left, right = 0, size
+        if loop:
+            positions = [Fraction(clip.get(k, "0")) * rate for k in ("playStart", "loopStart", "loopEnd")]
+            require(all(x.denominator == 1 for x in positions), "unsupported", "LOOP_GRID", path)
+            offset, left, right = map(int, positions)
+            require(left < right <= size, "invalid", "AUDIO_RANGE", path)
+            if offset >= right:
+                offset = left + (offset - left) % (right - left)
+        else:
+            require(offset + remaining <= size, "invalid", "AUDIO_RANGE", path)
+        elapsed = 0
+        while remaining:
+            require(len(windows) < 256, "limit", "AUDIO_WINDOWS", path)
+            count = min(right - offset, remaining)
+            start = beat(origin + Fraction(elapsed, rate))
+            windows.append(dict(clip=i, startBeat=float(start), startFrame=offset,
+                                frameCount=count, sampleRate=rate))
+            elapsed += count
+            remaining -= count
+            offset = left
     return windows
 
 
+def mixer_summary(root, warnings):
+    """Report stored mixer data without implying the host can render it."""
+    channels = root.findall("Structure/Track/Channel")
+    pans = {p.get("id") for c in channels for p in c.findall("Pan") if "id" in p.attrib}
+    counts = dict(channels=len(channels), masters=sum(c.get("role") == "master" for c in channels),
+                  decibelVolumes=len(root.findall(".//Channel/Volume[@unit='decibel']")),
+                  linearPanPoints=0, heldPanPoints=0, mixedPanCurves=0)
+    for curve in root.iter("Points"):
+        if curve.find("Target").get("parameter") not in pans:
+            continue
+        points = curve.findall("RealPoint")
+        linear = sum(p.get("interpolation") == "linear" for p in points)
+        counts["linearPanPoints"] += linear
+        counts["heldPanPoints"] += len(points) - linear
+        counts["mixedPanCurves"] += int(0 < linear < len(points))
+    if counts["mixedPanCurves"]:
+        warnings.append(dict(code="MIXED_PAN_INTERPOLATION", path="/project/Arrangement/Lanes"))
+    return counts
+
+
 def convert(src, dst, data, require, options):
-    require(not options or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio"}
+    require(not options or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio", "resolveAudioLoops"}
                             and all(v is True for v in options.values())), "unsupported", "OPTION", "/options")
+    require(not options.get("resolveAudioLoops") or options.get("normalizeAudio"),
+            "unsupported", "OPTION", "/options/resolveAudioLoops")
     warnings = [dict(code="RESERIALIZED", path="/")]
     large = BUNDLE in (src, dst)
     if src == DAW:
@@ -482,7 +536,7 @@ def convert(src, dst, data, require, options):
     report = dict(profile="arrangement-zip-v1" if large else "arrangement-v1", sourceSha256=sha256(data).hexdigest(),
                   outputSha256=sha256(output).hexdigest(), projectionChecked=True,
                   tracks=len(root.findall("Structure/Track")), notes=len(root.findall(".//Note")),
-                  assets=len(model["assets"]), notPreserved=losses)
+                  assets=len(model["assets"]), notPreserved=losses, mixer=mixer_summary(root, warnings))
     if options.get("normalizeAudio"):
-        report["audioWindows"] = audio_windows(root, require)
+        report["audioWindows"] = audio_windows(root, require, options.get("resolveAudioLoops"))
     return dict(source=src, target=dst, trackIds=None, options=options, report=report, warnings=warnings), output

@@ -16,6 +16,7 @@ def main():
     parser.add_argument("--voice", action="append")
     parser.add_argument("--voices-v1", action="store_true")
     parser.add_argument("--normalize-audio", action="store_true")
+    parser.add_argument("--resolve-audio-loops", action="store_true")
     parser.add_argument("--overlap", choices=["reject", "fifo"])
     parser.add_argument("--drum-channel", type=int, action="append")
     parser.add_argument("--large-media", action="store_true")
@@ -47,7 +48,9 @@ def main():
                 fields["options"]["voiceIds"] = args.voice
         if args.project_id:
             fields.setdefault("options", {})["projectId"] = args.project_id
-        if args.normalize_audio:
+        if args.resolve_audio_loops:
+            fields.setdefault("options", {})["resolveAudioLoops"] = True
+        if args.normalize_audio or args.resolve_audio_loops:
             fields.setdefault("options", {})["normalizeAudio"] = True
         if args.overlap:
             fields.setdefault("options", {})["overlap"] = args.overlap
