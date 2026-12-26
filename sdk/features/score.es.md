@@ -17,7 +17,7 @@ Consulta notas y eventos MIDI por ticks y conserva los bytes originales del proy
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Implementado · Lectura, cambios acotados y conversiones parciales. Revisa las pérdidas. | [MIDI](../../docs/guides/es/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [Intercambio de notas DAWproject](../../examples/sdk/note-exchange.md#guide.es) |
+| Implementado · Lectura, cambios acotados y conversiones parciales. Revisa las pérdidas. SDK 1.1.28 publicado, reproducción de la prueba OSTFP en Windows x64 con Node 24.19.0 y Python 3.12.16. Solo comprobación previa de restauración nativa, sin DAW. | [MIDI](../../docs/guides/es/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [Intercambio de notas DAWproject](../../examples/sdk/note-exchange.md#guide.es) · [SDK 1.1.28](../../docs/releases/receipts/SDK-1.1.28.json) |
 
 <a id="arrangement"></a>
 ## Arreglo por etapas

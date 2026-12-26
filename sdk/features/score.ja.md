@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 実装済み · 読み込み、範囲指定の編集、対応範囲の変換。採用前に欠落項目を確認します。 | [MIDI](../../docs/guides/ja/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject相互変換](../../examples/sdk/note-exchange.md#guide.ja) |
+| 実装済み · 読み込み、範囲指定の編集、対応範囲の変換。採用前に欠落項目を確認します。 SDK 1.1.28 公開版で OSTFP の再現を確認。Windows x64、Node 24.19.0、Python 3.12.16。ネイティブ復元は事前判定まで。実 DAW は未検証。 | [MIDI](../../docs/guides/ja/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject相互変換](../../examples/sdk/note-exchange.md#guide.ja) · [SDK 1.1.28](../../docs/releases/receipts/SDK-1.1.28.json) |
 
 <a id="arrangement"></a>
 ## 段階型の編曲

@@ -1,0 +1,128 @@
+{
+  "tag": "sdk-v1.1.28",
+  "sourceCommit": "79bc4952583accfb0d1d65a9db8c9f11f8637ecc",
+  "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51874954303",
+  "assets": {
+    "Open-Song-Timeline-Format-6.0.0-source-79bc4952583a.zip": {
+      "byteLength": 68677623,
+      "sha256": "fe6b19f0a11561bf5288385d86b8da67190183fad0f9cbf2cf47882ff93e6d01",
+      "assetId": 943818717
+    },
+    "ostf-sdk-development-1.1.28.tgz": {
+      "byteLength": 740550,
+      "sha256": "6b318f9b94a4c445b712e76dc69f1605cdee00e1c9cbbe1f297d34f91ec7000b",
+      "assetId": 943819088
+    },
+    "ostf_sdk_development-1.1.28-py3-none-any.whl": {
+      "byteLength": 553968,
+      "sha256": "559af7a7b070f9225e7b984ad03a5de22c82b2ad2887c68e9cc6626b9cf8111b",
+      "assetId": 943819158
+    },
+    "SDK-1.1.28-OSTFP-acceptance.zip": {
+      "byteLength": 368103,
+      "sha256": "a34849f6923e51d659993de4553155b84178ad642249b4ea72f8754ee8f4065e",
+      "assetId": 943819254
+    },
+    "SDK-1.1.28-verification.json": {
+      "byteLength": 14283,
+      "sha256": "df7bd24cbc8f2ea4963328fa6a7d21c32f498ae0cfe7e85bb18389bf1ce233c6",
+      "assetId": 943819337
+    },
+    "SHA256SUMS.txt": {
+      "byteLength": 524,
+      "sha256": "79940210443d436c4dd197da8919894631b01c9ebc92652e2307f2f7f2fe0a6e",
+      "assetId": 943819397
+    }
+  },
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.28",
+  "publishedAt": "2026-12-26T01:39:08Z",
+  "releaseId": 497922692,
+  "status": "stable SDK, nine SDK 1.0 operations. Independent previews and reference examples retain their maturity.",
+  "ci": "28 passed. Windows Server 2022 x64, Ubuntu 24.04 x64, macOS 15 arm64. Node 22.13.1, Python 3.13.9. Installed compatibility against 1.0.0 and 1.1.27. Separate catalog workflow passed.",
+  "publicReplay": {
+    "platform": "Windows x64 10.0.22621, Node 24.19.0, Python 3.12.16",
+    "checks": "Six public downloads matched approved hashes and lengths. SHA256SUMS matched all five entries. ZIP CRC verified for 9132 source, 111 wheel and 39 acceptance members. Fresh offline installation with saxes 6.0.0 and xmlchars 2.2.0. Replay identical to pre-publication. Native restore preflight only. No third-party DAW, device, audition or real-time validation.",
+    "replaySha256": "e15dc03822b7d39b661db725ca664adf996c75618b75ea057477a26e573d5589",
+    "reproductionCommands": [
+      "python -m venv venv",
+      "venv/Scripts/python -I -m pip install --no-deps --no-index ostf_sdk_development-1.1.28-py3-none-any.whl",
+      "npm install --offline --prefix js --ignore-scripts --no-audit --no-fund --no-save ostf-sdk-development-1.1.28.tgz saxes-6.0.0.tgz xmlchars-2.2.0.tgz",
+      "Expand-Archive -LiteralPath SDK-1.1.28-OSTFP-acceptance.zip -DestinationPath examples",
+      "cd examples",
+      "../venv/Scripts/python -E -s -B replay-retained-opening-acceptance.py ../SDK-1.1.28-OSTFP-acceptance.zip --sha256 a34849f6923e51d659993de4553155b84178ad642249b4ea72f8754ee8f4065e --javascript-sdk ../js/node_modules/ostf-sdk-development/dist/index.js --check-native-restore"
+    ]
+  },
+  "cleanup": {
+    "root": "artifacts/sdk128-integration",
+    "removed": [
+      {
+        "files": 13,
+        "bytes": 447899728,
+        "name": "models"
+      },
+      {
+        "files": 3324,
+        "bytes": 144669019,
+        "name": "translate"
+      },
+      {
+        "files": 2,
+        "bytes": 60250262,
+        "name": "repo/artifacts/edition-source-80cdflmq"
+      },
+      {
+        "files": 901,
+        "bytes": 16277983,
+        "name": "repo/artifacts/sdk-distribution-K7VBKH"
+      },
+      {
+        "name": "repo/artifacts/sdk-distribution-9gErmP",
+        "bytes": 16381907,
+        "files": 922
+      },
+      {
+        "name": "repo/artifacts/sdk-distribution-gDJztU",
+        "bytes": 16278034,
+        "files": 901
+      },
+      {
+        "name": "clean-53a37d696ca7/js",
+        "bytes": 4276251,
+        "files": 328
+      },
+      {
+        "name": "clean-53a37d696ca7/venv",
+        "bytes": 17996602,
+        "files": 1186
+      },
+      {
+        "name": "clean-53a37d696ca7/examples",
+        "bytes": 2165561,
+        "files": 39
+      },
+      {
+        "name": "consumer-53a37d696ca7",
+        "bytes": 2165561,
+        "files": 39
+      },
+      {
+        "bytes": 4276361,
+        "files": 328,
+        "name": "clean-79bc4952583a/js"
+      },
+      {
+        "bytes": 17996602,
+        "files": 1186,
+        "name": "clean-79bc4952583a/venv"
+      },
+      {
+        "bytes": 2165561,
+        "files": 39,
+        "name": "clean-79bc4952583a/examples"
+      }
+    ],
+    "logicalBytesBefore": 752799432,
+    "logicalBytesAfter": 0,
+    "files": 9208
+  }
+}

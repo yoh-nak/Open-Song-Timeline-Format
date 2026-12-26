@@ -17,7 +17,7 @@ Inspect notes and controller events in a tick range. Keep the original project b
 
 | Current support | Usage and evidence |
 |---|---|
-| Implemented · Read, scoped edits and supported projections. Review losses before accepting. | [MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject note exchange](../../examples/sdk/note-exchange.md#guide) |
+| Implemented · Read, scoped edits and supported projections. Review losses before accepting. SDK 1.1.28 public OSTFP replay passed on Windows x64 with Node 24.19.0 and Python 3.12.16. Native restore preflight only, no DAW test. | [MIDI](../../docs/guides/en/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject note exchange](../../examples/sdk/note-exchange.md#guide) · [SDK 1.1.28](../../docs/releases/receipts/SDK-1.1.28.json) |
 
 <a id="arrangement"></a>
 ## Staged arrangement

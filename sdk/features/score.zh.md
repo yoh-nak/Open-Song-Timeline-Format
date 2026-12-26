@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 已实现 · 读取、限定范围编辑及受支持的转换，采用前检查损失。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject 音符双向转换](../../examples/sdk/note-exchange.md#guide.zh) |
+| 已实现 · 读取、限定范围编辑及受支持的转换，采用前检查损失。 SDK 1.1.28 发布包已在 Windows x64 上使用 Node 24.19.0 和 Python 3.12.16 验证 OSTFP 回放。原生恢复仅做预检，未测试 DAW。 | [MIDI](../../docs/guides/zh/score.md#midi-messages) · [OSTFP](../cpp/include/ostf/package_c.h) · [DAWproject 音符双向转换](../../examples/sdk/note-exchange.md#guide.zh) · [SDK 1.1.28](../../docs/releases/receipts/SDK-1.1.28.json) |
 
 <a id="arrangement"></a>
 ## 分阶段编曲
