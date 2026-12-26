@@ -20,7 +20,7 @@ Compara inversiones y escalas a partir de alturas, notas guardadas o cifrado de 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64, Python 3.12 y Node 24. Core 6.0 y OSTFP, JSON Lines. Sin pruebas con DAW ni LLM. | [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| ZIP local 0.1.0-rc.1 · Windows x64, Python 3.12 y Node 24. Core 6.0 y OSTFP, JSON Lines. Sin pruebas con DAW ni LLM. | [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## Notación y MusicXML

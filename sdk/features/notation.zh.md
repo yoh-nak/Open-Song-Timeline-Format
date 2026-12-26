@@ -20,7 +20,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64、Python 3.12 和 Node 24。Core 6.0、OSTFP、JSON Lines。未测试实际 DAW 或 LLM。 | [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| 本地 ZIP 0.1.0-rc.1 · Windows x64、Python 3.12 和 Node 24。Core 6.0、OSTFP、JSON Lines。未测试实际 DAW 或 LLM。 | [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 乐谱编辑与 MusicXML

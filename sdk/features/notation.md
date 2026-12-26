@@ -20,7 +20,7 @@ Rank chord inversions and scales from a pitch set, saved notes or a chord chart.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64, Python 3.12 and Node 24. Core 6.0 and OSTFP, JSON Lines. No live DAW or LLM test. | [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| Local ZIP 0.1.0-rc.1 · Windows x64, Python 3.12 and Node 24. Core 6.0 and OSTFP, JSON Lines. No live DAW or LLM test. | [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## Notation / MusicXML
