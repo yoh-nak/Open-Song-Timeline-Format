@@ -3,25 +3,25 @@
     "en": {
       "name": "Chord and scale analysis",
       "purpose": "Rank chord inversions and scales from a pitch set, saved notes or a chord chart.",
-      "status": "0.3.0-rc.1 · Windows x64 MSVC 19.44, JUCE 9.0.5 script engine, Node 24 and Python 3.12. Song planning, host style weights and Core additions. No live DAW swap.",
+      "status": "Local ZIP 0.3.0-rc.1 · Windows x64 MSVC 19.44, JUCE 9.0.5 script engine, Node 24 and Python 3.12. Song planning, host style weights and Core additions. No live DAW swap.",
       "links": "[Plan scales across a song](../theory/planning.md#en) · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "ja": {
       "name": "コード・スケール解析",
       "purpose": "構成音、保存したノート、コード進行から転回形とスケールの候補を調べます。",
-      "status": "0.3.0-rc.1 · Windows x64 MSVC 19.44、JUCE 9.0.5 のスクリプトエンジン、Node 24、Python 3.12。曲全体の選択、ホストの補正値、Core への追加を確認。DAW 本体での差し替えは未検証。",
+      "status": "ローカル ZIP 0.3.0-rc.1 · Windows x64 MSVC 19.44、JUCE 9.0.5 のスクリプトエンジン、Node 24、Python 3.12。曲全体の選択、ホストの補正値、Core への追加を確認。DAW 本体での差し替えは未検証。",
       "links": "[曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "es": {
       "name": "Análisis de acordes y escalas",
       "purpose": "Compara inversiones y escalas a partir de alturas, notas guardadas o cifrado de acordes.",
-      "status": "0.3.0-rc.1 · Windows x64 MSVC 19.44, motor JUCE 9.0.5, Node 24 y Python 3.12. Plan global, pesos del anfitrión y adiciones Core. Sin sustitución en DAW.",
+      "status": "ZIP local 0.3.0-rc.1 · Windows x64 MSVC 19.44, motor JUCE 9.0.5, Node 24 y Python 3.12. Plan global, pesos del anfitrión y adiciones Core. Sin sustitución en DAW.",
       "links": "[Planificar escalas para una canción](../theory/planning.md#es) · [Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "zh": {
       "name": "和弦与音阶分析",
       "purpose": "根据音级集合、已保存的音符或和弦进行比较转位与音阶候选。",
-      "status": "0.3.0-rc.1 · Windows x64 MSVC 19.44、JUCE 9.0.5 脚本引擎、Node 24 和 Python 3.12。已验证整曲选择、宿主权重和 Core 添加。未在实际 DAW 中替换。",
+      "status": "本地 ZIP 0.3.0-rc.1 · Windows x64 MSVC 19.44、JUCE 9.0.5 脚本引擎、Node 24 和 Python 3.12。已验证整曲选择、宿主权重和 Core 添加。未在实际 DAW 中替换。",
       "links": "[整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     }
   },
