@@ -90,6 +90,8 @@ Solo pruebas de referencia. Recuperar estado no demuestra navegación de preajus
 
 Studio indica **main / A** para la ruta indicada. ● SDK · ◆ código de Studio · ? sin verificar. A y B son ramas de desarrollo distintas.
 
+[Conversión de archivos · SVP / VSQX / USTX / VPR / DAWproject / PDF](../../docs/STUDIO_INTEGRATION.es.md#studio-files) · [B · Voz SDK y corrección de tono](../../docs/STUDIO_INTEGRATION.es.md#studio-voice)
+
 [B · Línea de tiempo y copias del proyecto](../../docs/STUDIO_INTEGRATION.es.md#studio-b) · Consulta de rangos y fotogramas, verificación de archivos, selección de Comp, movimiento y recorte
 
 | Tarea | Prueba aislada | ABI de C | Aplicación o anfitrión | Studio |
@@ -98,7 +100,7 @@ Studio indica **main / A** para la ruta indicada. ● SDK · ◆ código de Stud
 | [MusicXML](conversion.es.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Comparación con MIDI exportado por un editor | [? / ●](../../docs/STUDIO_INTEGRATION.es.md#musicxml) Tempo y repeticiones |
 | Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | ? / ? Keys |
 | Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [? / ●](../../docs/STUDIO_INTEGRATION.es.md#dsp) WAV sin conexión |
-| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Estado](pitch.es.md#pitch) | [◆ / ◆](../../docs/STUDIO_INTEGRATION.es.md#pitch) Cambio de tono |
+| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Estado](pitch.es.md#pitch) | [◆ / ◆](../../docs/STUDIO_INTEGRATION.es.md#pitch) Cambio de tono · [B ●](../../docs/STUDIO_INTEGRATION.es.md#studio-voice) |
 | HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[Estado](analysis.es.md#separation) | [? / ?](../../docs/STUDIO_INTEGRATION.es.md#separation) HPSS / pitch-comb |
-| Canto | [Python](../../examples/sdk/singing/README.md) | — | [Node → C#](singing.es.md#stem-session) · [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [◆ / ◆](../../docs/STUDIO_INTEGRATION.es.md#singing) Singer |
+| Canto | [Python](../../examples/sdk/singing/README.md) | — | [Node → C#](singing.es.md#stem-session) · [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [◆ / ◆](../../docs/STUDIO_INTEGRATION.es.md#singing) Singer · [B ●](../../docs/STUDIO_INTEGRATION.es.md#studio-voice) |
 | OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [● / ●](../../docs/STUDIO_INTEGRATION.es.md#tools) VST3 |

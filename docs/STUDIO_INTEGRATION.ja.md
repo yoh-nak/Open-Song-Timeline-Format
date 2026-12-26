@@ -16,9 +16,11 @@ flowchart LR
     I1["main + A · VST3編集提案"] --> S1["OSTF Tools"] --> R1["選択範囲の照合"]
     I2["A · MusicXML"] --> S2["SDK Python"] --> R2["テンポ・反復をコピーへ反映"]
     I3["B · 音声リージョン"] --> S3["SDK Python"] --> R3["コピーで移動・トリミング"]
+    I4["B · Formant Singer"] --> S4["SDK render"] --> R4["VST3 → Master"]
+    I5["B · SDK pitch"] --> S5["render_offline_pitch"] --> R5["WAV"]
 ```
 
-[↓ B · タイムラインとプロジェクトのコピー](#studio-b)
+[ファイル変換](#studio-files) · [B · SDK歌声合成とピッチ補正](#studio-voice) · [↓ B · タイムラインとプロジェクトのコピー](#studio-b)
 
 ## 公開mainと開発版A
 
@@ -44,6 +46,44 @@ AではOSTFP 2.0の事前確認にテンポ・拍子を表示します。Windows
 Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXMLのコピー作成があります。今回はアプリ・実機の再試験を行っていません。動作確認を追加する際はアプリのビルド、SDK版、OS、入力、操作、実測結果を記録します。
 
 [OSTFP](#ostfp) · [MIDI・スコア](#score) · [MusicXML](#musicxml) · [Portable DSP](#dsp) · [ピッチ編集](#pitch) · [HPSS / pitch-comb](#separation) · [歌声合成](#singing) · [OSTF Tools](#tools)
+
+<a id="studio-files"></a>
+## ファイル変換
+
+以下は34操作の集計外です。「独自」はStudio側の処理、? は経路未確認です。右欄は確認できた接続範囲と制約を示します。採用を見送った理由が記録されていない場合、技術的に結合できないとは判定しません。
+
+| 形式 | main | A | B | SDKとの接続範囲・制約と根拠 |
+|---|---|---|---|---|
+| SVP | 独自書出 | 独自書出 | 独自書出 | 主旋律・コーラス・両方を選択。読込は未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MainComponent.cpp#L1587) · [SDK](../sdk/features/conversion.ja.md#svp) |
+| VSQX | ? | 独自書出 | ? | Aの書出メニューからSynthVExport.cppを使用。読込は未確認。 A · `MainComponent.cpp:1651` · [SDK](../sdk/features/conversion.ja.md#vsqx) |
+| USTX | ? | 独自書出 | ? | Aで主旋律・コーラスを選択可能。読込は未確認。 A · `MainComponent.cpp:1652` · [SDK](../sdk/features/conversion.ja.md#ustx) |
+| VPR | ? | ? | ? | SDK側に変換例あり。Studioの読込・書出メニューは確認できず、未接続の理由も不明。 [SDK](../sdk/features/conversion.ja.md#vpr) |
+| DAWproject | 独自入出力 | 独自入出力 | 独自入出力 | Studioは埋め込みWAVも扱います。SDKのCLIで確認したのは1〜8トラックの音符・ベロシティです。音声素材まで保持できるかは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L803) · [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L813) · [SDK](../sdk/features/conversion.ja.md#dawproject) |
+| PDF → MXL | ローカル認識 | ローカル認識 | ローカル認識 | StudioはAudiverisを別途必要とし、認識結果のMXLが1件の場合に読み込みます。SDK例の入力は確認済みの認識結果です。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MediaImport.cpp#L279) · [SDK](../sdk/features/conversion.ja.md#recognition) |
+| → PDF | 独自書出 | 独自書出 | 独自書出 | Studioはリードシート・パート譜を出力。SDK例はA4・ト音記号1声・3/4か4/4・最大64小節に限定。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/ScoreView.cpp#L433) · [SDK](../sdk/features/conversion.ja.md#pdf-export) |
+
+歌声4形式のSDK変換はPythonとLibreSVIP 2.9.3で音高・発音区間・歌詞を照合します。StudioからこのCLIを呼ぶ経路は未確認です。歌声ファイルの交換と、下記の音声合成は別の処理です。
+
+<a id="studio-voice"></a>
+## B · SDK歌声合成とピッチ補正
+
+`codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28 + `codex/studio-singer-128` (`7c2a65a90`)
+
+● 開発版BでSDK接続を確認したのは次のオフライン処理です。通常のMIDI歌唱、一般の音高解析、AudioPitchWarpは引き続きStudio独自です。
+
+**Formant Singer VST3 → SDK render → OSTFPCM1 → PreviewTransport → Master**
+
+時間付き音素のあるスコアを開き、1インスタンスにつき1声部と音色（extended／compact-wide）を選択します。波形と再生区間を表示し、曲頭基準で再生します。ノートやテンポを変更したら再合成が必要です。
+
+- 再合成にはPythonとSDKソース一式が必要です。同梱ZIPだけではワーカーと素材がそろいません。 `OSTF_SINGING_PYTHON` · `OSTF_SINGING_SDK` · `src/plugins/instruments/SdkSinger.h:94`
+- Windows x64・Python 3.12.16で2声部を別々に合成し、各参照ファイルとバイト一致。VST3の状態復元とシークを含む試験で、44.1／48／96 kHzのマスター左右出力が参照PCMと誤差1e-7以内で一致。実機出力・処理期限は未確認。 `docs/SDK_SINGER.md` · `src/app/Main.cpp:276`
+
+**SDK pitch / Export source note → measure_mono_note → render_offline_pitch → WAV**
+
+持続音を1音だけ右クリックし、音高の推移を測定して指定量だけ補正した別WAVを書き出します。テイク全体の自動音程補正や元クリップへの上書きは行いません。
+
+- 連続して音高を測定できる単音に限定 · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34`
+- Windows x64の16／44.1／48 kHzで参照PCMと完全一致、音高中央値の差は1e-8 Hz以内。聴感・画面操作は未検証。 `HANDOFF.md` · `tests/sdk_pitch.py`
 
 <a id="ostfp"></a>
 ## OSTFP
@@ -94,6 +134,8 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 <a id="pitch"></a>
 ## ピッチ編集
 
+**main / A** · [→ B · オフライン歌声合成と単音書出](#studio-voice)
+
 | 操作と範囲 | main | ローカル開発版 | 根拠 |
 |---|---|---|---|
 | 音声のピッチ変更。Studio内のAudioPitchWarpを確認。SDKのoffline-pitch-v1への接続は未確認。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` |
@@ -110,6 +152,8 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 
 <a id="singing"></a>
 ## 歌声合成
+
+**main / A** · [→ B · オフライン歌声合成と単音書出](#studio-voice)
 
 | 操作と範囲 | main | ローカル開発版 | 根拠 |
 |---|---|---|---|
@@ -132,7 +176,7 @@ DEV · `third_party/ostf-sdk/README.md` · `docs/SDK_REPLACEMENT_AUDIT.md` · `H
 <a id="studio-b"></a>
 ## B · タイムラインとプロジェクトのコピー
 
-`codex/sdk-1-1-28` · `08e4e861fac542abd7e2e53a923ad72479aad7a6` · SDK 1.1.28
+`codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28
 
 各行はBで確認したSDK呼び出しです。実時間再生・録音・UndoはStudioが担当します。非対応の素材や機器への依存により、コピーの作成を拒否する場合があります。
 

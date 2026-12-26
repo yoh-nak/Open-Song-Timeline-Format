@@ -16,9 +16,11 @@ flowchart LR
     I1["main + A · Propuesta VST3"] --> S1["OSTF Tools"] --> R1["Verificar selección"]
     I2["A · MusicXML"] --> S2["SDK Python"] --> R2["Tempo y repeticiones en copia"]
     I3["B · Región de audio"] --> S3["SDK Python"] --> R3["Mover o recortar copia"]
+    I4["B · Formant Singer"] --> S4["SDK render"] --> R4["VST3 → Master"]
+    I5["B · SDK pitch"] --> S5["render_offline_pitch"] --> R5["WAV"]
 ```
 
-[↓ B · Línea de tiempo y copias del proyecto](#studio-b)
+[Conversión de archivos](#studio-files) · [B · Voz SDK y corrección de tono](#studio-voice) · [↓ B · Línea de tiempo y copias del proyecto](#studio-b)
 
 ## main público y desarrollo A
 
@@ -44,6 +46,44 @@ A también muestra tempo y compás al revisar OSTFP 2.0. El registro de Windows 
 Hay pruebas previas en Windows x64 de WAV con cadena lateral y copias MusicXML. No se repitieron pruebas de aplicación o hardware. Registra compilación, SDK, sistema, entrada, acción y resultado observado.
 
 [OSTFP](#ostfp) · [MIDI y partituras](#score) · [MusicXML](#musicxml) · [Portable DSP](#dsp) · [Edición de tono](#pitch) · [HPSS / pitch-comb](#separation) · [Canto](#singing) · [OSTF Tools](#tools)
+
+<a id="studio-files"></a>
+## Conversión de archivos
+
+Estas comprobaciones quedan fuera de las 34 operaciones. Propia indica código de Studio. ? indica una ruta sin verificar. Los límites observados no demuestran imposibilidad técnica.
+
+| Formato | main | A | B | Alcance del SDK y evidencia |
+|---|---|---|---|---|
+| SVP | Exportación propia | Exportación propia | Exportación propia | Voz principal, coro o ambos. Lectura sin verificar. [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MainComponent.cpp#L1587) · [SDK](../sdk/features/conversion.es.md#svp) |
+| VSQX | ? | Exportación propia | ? | A exporta con SynthVExport.cpp. Lectura sin verificar. A · `MainComponent.cpp:1651` · [SDK](../sdk/features/conversion.es.md#vsqx) |
+| USTX | ? | Exportación propia | ? | A ofrece la misma selección vocal. Lectura sin verificar. A · `MainComponent.cpp:1652` · [SDK](../sdk/features/conversion.es.md#ustx) |
+| VPR | ? | ? | ? | Hay conversión en el SDK. No se identificó entrada ni salida en Studio. [SDK](../sdk/features/conversion.es.md#vpr) |
+| DAWproject | Entrada y salida propias | Entrada y salida propias | Entrada y salida propias | Studio incluye WAV incrustado. La CLI del SDK comprueba notas y velocidad en 1–8 pistas. No se verificó la conservación del audio. [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L803) · [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L813) · [SDK](../sdk/features/conversion.es.md#dawproject) |
+| PDF → MXL | Reconocimiento local | Reconocimiento local | Reconocimiento local | Studio requiere Audiveris y un único MXL. El ejemplo del SDK parte de resultados revisados. [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MediaImport.cpp#L279) · [SDK](../sdk/features/conversion.es.md#recognition) |
+| → PDF | Exportación propia | Exportación propia | Exportación propia | Studio imprime guías y partes. El SDK cubre una voz en clave de sol, A4, 3/4 o 4/4 y hasta 64 compases. [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/ScoreView.cpp#L433) · [SDK](../sdk/features/conversion.es.md#pdf-export) |
+
+La CLI vocal usa Python y LibreSVIP 2.9.3 para cotejar tono, intervalos y letra en cuatro formatos. No se encontró una llamada desde Studio. El intercambio no sintetiza voz.
+
+<a id="studio-voice"></a>
+## B · Voz SDK y corrección de tono
+
+`codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28 + `codex/studio-singer-128` (`7c2a65a90`)
+
+● B conecta el SDK en estos procesos sin conexión. El canto MIDI, el análisis general y AudioPitchWarp siguen en Studio.
+
+**Formant Singer VST3 → SDK render → OSTFPCM1 → PreviewTransport → Master**
+
+Seleccione una partitura con fonemas temporizados y una voz por instancia, extended o compact-wide. La reproducción usa tiempo absoluto. Vuelva a sintetizar al editar notas o tempo.
+
+- Se requieren Python, el proceso del SDK y sus recursos. El ZIP integrado no basta. `OSTF_SINGING_PYTHON` · `OSTF_SINGING_SDK` · `src/plugins/instruments/SdkSinger.h:94`
+- Windows x64 y Python 3.12.16. Dos voces por separado coincidieron byte a byte. Tras restaurar VST3 y desplazar la reproducción, ambos canales coincidieron con error de hasta 1e-7 a 44.1/48/96 kHz. Sin prueba física ni de plazos. `docs/SDK_SINGER.md` · `src/app/Main.cpp:276`
+
+**SDK pitch / Export source note → measure_mono_note → render_offline_pitch → WAV**
+
+Pulse con el botón derecho sobre una nota sostenida. Se mide su contorno y se exporta una copia con desplazamiento fijo. No afina la toma completa.
+
+- Requiere una nota con tono continuo · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34`
+- Windows x64 a 16/44.1/48 kHz. PCM idéntico y diferencia de mediana de hasta 1e-8 Hz. Sin prueba auditiva ni de interfaz. `HANDOFF.md` · `tests/sdk_pitch.py`
 
 <a id="ostfp"></a>
 ## OSTFP
@@ -94,6 +134,8 @@ Hay pruebas previas en Windows x64 de WAV con cadena lateral y copias MusicXML. 
 <a id="pitch"></a>
 ## Edición de tono
 
+**main / A** · [→ B · Voz sin conexión y exportación de una nota](#studio-voice)
+
 | Operación | main | Desarrollo local | Evidencia |
 |---|---|---|---|
 | Cambiar tono con AudioPitchWarp. offline-pitch-v1 sin confirmar | Propio de Studio | Propio de Studio | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` |
@@ -110,6 +152,8 @@ Hay pruebas previas en Windows x64 de WAV con cadena lateral y copias MusicXML. 
 
 <a id="singing"></a>
 ## Canto
+
+**main / A** · [→ B · Voz sin conexión y exportación de una nota](#studio-voice)
 
 | Operación | main | Desarrollo local | Evidencia |
 |---|---|---|---|
@@ -132,7 +176,7 @@ DEV · `third_party/ostf-sdk/README.md` · `docs/SDK_REPLACEMENT_AUDIT.md` · `H
 <a id="studio-b"></a>
 ## B · Línea de tiempo y copias del proyecto
 
-`codex/sdk-1-1-28` · `08e4e861fac542abd7e2e53a923ad72479aad7a6` · SDK 1.1.28
+`codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28
 
 Cada fila indica una llamada en B. Studio controla reproducción en vivo, grabación y deshacer. Los medios incompatibles o las dependencias de dispositivos pueden impedir la copia.
 

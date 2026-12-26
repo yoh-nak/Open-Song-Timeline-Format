@@ -16,9 +16,11 @@ flowchart LR
     I1["main + A · VST3 proposal"] --> S1["OSTF Tools"] --> R1["Check selection"]
     I2["A · MusicXML"] --> S2["SDK Python"] --> R2["Tempo and repeats in a copy"]
     I3["B · Audio region"] --> S3["SDK Python"] --> R3["Move or trim a copy"]
+    I4["B · Formant Singer"] --> S4["SDK render"] --> R4["VST3 → Master"]
+    I5["B · SDK pitch"] --> S5["render_offline_pitch"] --> R5["WAV"]
 ```
 
-[↓ B · Timeline and project copies](#studio-b)
+[File conversion](#studio-files) · [B · SDK voice and pitch correction](#studio-voice) · [↓ B · Timeline and project copies](#studio-b)
 
 ## Public main and development A
 
@@ -44,6 +46,44 @@ A also shows tempo and meter in OSTFP 2.0 readiness. The Windows x64 record cove
 Windows x64 records cover offline sidechain WAV and MusicXML copies. No new app or hardware tests were run. For a runtime claim, record the app build, SDK revision, OS, input, action and observed output.
 
 [OSTFP](#ostfp) · [MIDI and scores](#score) · [MusicXML](#musicxml) · [Portable DSP](#dsp) · [Pitch editing](#pitch) · [HPSS / pitch-comb](#separation) · [Singing](#singing) · [OSTF Tools](#tools)
+
+<a id="studio-files"></a>
+## File conversion
+
+These checks supplement the 34 operations. Studio means a separate implementation. ? means no verified route. The last column explains the observed boundary. No technical impossibility is inferred.
+
+| Format | main | A | B | SDK boundary and evidence |
+|---|---|---|---|---|
+| SVP | Studio export | Studio export | Studio export | Lead, chorus or both. Import unverified. [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MainComponent.cpp#L1587) · [SDK](../sdk/features/conversion.md#svp) |
+| VSQX | ? | Studio export | ? | A exports via SynthVExport.cpp. Import unverified. A · `MainComponent.cpp:1651` · [SDK](../sdk/features/conversion.md#vsqx) |
+| USTX | ? | Studio export | ? | A offers the same vocal selection. Import unverified. A · `MainComponent.cpp:1652` · [SDK](../sdk/features/conversion.md#ustx) |
+| VPR | ? | ? | ? | SDK conversion exists. No Studio import or export entry identified. [SDK](../sdk/features/conversion.md#vpr) |
+| DAWproject | Studio import/export | Studio import/export | Studio import/export | Studio also handles embedded WAV. The SDK CLI checks notes and velocity across 1–8 tracks. Audio preservation through that CLI is unverified. [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L803) · [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L813) · [SDK](../sdk/features/conversion.md#dawproject) |
+| PDF → MXL | Local recognition | Local recognition | Local recognition | Studio requires Audiveris and exactly one MXL. The SDK example starts from reviewed recognition results. [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MediaImport.cpp#L279) · [SDK](../sdk/features/conversion.md#recognition) |
+| → PDF | Studio export | Studio export | Studio export | Studio prints lead sheets and parts. The SDK example covers one treble voice on A4, 3/4 or 4/4, up to 64 bars. [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/ScoreView.cpp#L433) · [SDK](../sdk/features/conversion.md#pdf-export) |
+
+The SDK vocal CLI uses Python and LibreSVIP 2.9.3 to compare pitch, timing and lyrics across four formats. No Studio call to that CLI was found. File exchange does not render a voice.
+
+<a id="studio-voice"></a>
+## B · SDK voice and pitch correction
+
+`codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28 + `codex/studio-singer-128` (`7c2a65a90`)
+
+● SDK connected in B for these offline steps only. Normal MIDI singing, general pitch analysis and AudioPitchWarp remain in Studio.
+
+**Formant Singer VST3 → SDK render → OSTFPCM1 → PreviewTransport → Master**
+
+Select a score with timed phonemes and one voice per instance. Choose extended or compact-wide. Playback follows absolute time. Render again after note or tempo changes.
+
+- Rendering requires Python and the full SDK worker with its assets. The embedded ZIP alone lacks them. `OSTF_SINGING_PYTHON` · `OSTF_SINGING_SDK` · `src/plugins/instruments/SdkSinger.h:94`
+- Windows x64, Python 3.12.16. Two voices tested separately matched both reference files byte for byte. After VST3 state restore and seeking, both master channels matched within 1e-7 at 44.1/48/96 kHz. No device or deadline test. `docs/SDK_SINGER.md` · `src/app/Main.cpp:276`
+
+**SDK pitch / Export source note → measure_mono_note → render_offline_pitch → WAV**
+
+Right-click one sustained note to export a shifted copy. The measured contour drives a fixed shift, not automatic tuning of the entire take.
+
+- Requires continuous voicing · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34`
+- Windows x64 record at 16/44.1/48 kHz. Exact PCM match and median pitch difference within 1e-8 Hz. No listening or GUI test. `HANDOFF.md` · `tests/sdk_pitch.py`
 
 <a id="ostfp"></a>
 ## OSTFP
@@ -94,6 +134,8 @@ Windows x64 records cover offline sidechain WAV and MusicXML copies. No new app 
 <a id="pitch"></a>
 ## Pitch editing
 
+**main / A** · [→ B · Offline voice and single-note export](#studio-voice)
+
 | Operation | main | Local development | Evidence |
 |---|---|---|---|
 | Change pitch with AudioPitchWarp · offline-pitch-v1 unconfirmed | Studio native | Studio native | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` |
@@ -110,6 +152,8 @@ Windows x64 records cover offline sidechain WAV and MusicXML copies. No new app 
 
 <a id="singing"></a>
 ## Singing
+
+**main / A** · [→ B · Offline voice and single-note export](#studio-voice)
 
 | Operation | main | Local development | Evidence |
 |---|---|---|---|
@@ -132,7 +176,7 @@ DEV · `third_party/ostf-sdk/README.md` · `docs/SDK_REPLACEMENT_AUDIT.md` · `H
 <a id="studio-b"></a>
 ## B · Timeline and project copies
 
-`codex/sdk-1-1-28` · `08e4e861fac542abd7e2e53a923ad72479aad7a6` · SDK 1.1.28
+`codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28
 
 Each row shows a call in B. Live playback, recording and Undo stay in Studio. Edits can be refused for unsupported media or device dependencies.
 

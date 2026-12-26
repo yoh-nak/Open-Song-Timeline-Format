@@ -16,9 +16,11 @@ flowchart LR
     I1["main + A · VST3 编辑提案"] --> S1["OSTF Tools"] --> R1["核对选择范围"]
     I2["A · MusicXML"] --> S2["SDK Python"] --> R2["将速度和反复写入副本"]
     I3["B · 音频区域"] --> S3["SDK Python"] --> R3["在副本中移动或裁剪"]
+    I4["B · Formant Singer"] --> S4["SDK render"] --> R4["VST3 → Master"]
+    I5["B · SDK pitch"] --> S5["render_offline_pitch"] --> R5["WAV"]
 ```
 
-[↓ B · 时间线与项目副本](#studio-b)
+[文件转换](#studio-files) · [B · SDK 歌声合成与音高校正](#studio-voice) · [↓ B · 时间线与项目副本](#studio-b)
 
 ## 公开 main 与开发版 A
 
@@ -44,6 +46,44 @@ A 在 OSTFP 2.0 预检中显示速度与拍号。Windows x64 记录包含 16 项
 已有 Windows x64 记录涉及侧链 WAV 渲染及 MusicXML 副本。本次未重新测试应用或硬件。验证运行时需记录应用构建、SDK 版本、系统、输入、操作和实测结果。
 
 [OSTFP](#ostfp) · [MIDI 与乐曲](#score) · [MusicXML](#musicxml) · [Portable DSP](#dsp) · [音高编辑](#pitch) · [HPSS / pitch-comb](#separation) · [歌声合成](#singing) · [OSTF Tools](#tools)
+
+<a id="studio-files"></a>
+## 文件转换
+
+以下项目不计入 34 项。自行表示 Studio 自有实现，? 表示路径未确认。列出的限制不能证明技术上无法接入。
+
+| 格式 | main | A | B | SDK 接入范围、限制与依据 |
+|---|---|---|---|---|
+| SVP | 自行导出 | 自行导出 | 自行导出 | 可选主唱、合唱或两者。导入未确认。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MainComponent.cpp#L1587) · [SDK](../sdk/features/conversion.zh.md#svp) |
+| VSQX | ? | 自行导出 | ? | A 通过 SynthVExport.cpp 导出。导入未确认。 A · `MainComponent.cpp:1651` · [SDK](../sdk/features/conversion.zh.md#vsqx) |
+| USTX | ? | 自行导出 | ? | A 可选主唱或合唱。导入未确认。 A · `MainComponent.cpp:1652` · [SDK](../sdk/features/conversion.zh.md#ustx) |
+| VPR | ? | ? | ? | SDK 有转换示例。未找到 Studio 导入导出入口。 [SDK](../sdk/features/conversion.zh.md#vpr) |
+| DAWproject | 自行导入导出 | 自行导入导出 | 自行导入导出 | Studio 也处理内嵌 WAV。SDK CLI 核对 1–8 轨音符与力度，音频保留未验证。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L803) · [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L813) · [SDK](../sdk/features/conversion.zh.md#dawproject) |
+| PDF → MXL | 本地识别 | 本地识别 | 本地识别 | Studio 需要 Audiveris 且只接受一个 MXL。SDK 示例从已审核的识别结果开始。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MediaImport.cpp#L279) · [SDK](../sdk/features/conversion.zh.md#recognition) |
+| → PDF | 自行导出 | 自行导出 | 自行导出 | Studio 导出主旋律谱和分谱。SDK 示例限 A4、高音谱号单声部、3/4 或 4/4、最多 64 小节。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/ScoreView.cpp#L433) · [SDK](../sdk/features/conversion.zh.md#pdf-export) |
+
+SDK 通过 Python 与 LibreSVIP 2.9.3 核对四种格式的音高、时段和歌词。未确认 Studio 调用该 CLI。文件交换与歌声合成是不同的处理。
+
+<a id="studio-voice"></a>
+## B · SDK 歌声合成与音高校正
+
+`codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28 + `codex/studio-singer-128` (`7c2a65a90`)
+
+● B 在以下离线步骤接入 SDK。常规 MIDI 歌唱、通用音高分析与 AudioPitchWarp 仍由 Studio 处理。
+
+**Formant Singer VST3 → SDK render → OSTFPCM1 → PreviewTransport → Master**
+
+选择带定时音素的乐谱，每个实例一个声部，音色为 extended 或 compact-wide。显示波形和播放区间，按绝对时间播放。修改音符或速度后需重新合成。
+
+- 合成需要 Python、完整 SDK 工作进程及素材，仅内置 ZIP 不足。 `OSTF_SINGING_PYTHON` · `OSTF_SINGING_SDK` · `src/plugins/instruments/SdkSinger.h:94`
+- Windows x64、Python 3.12.16 分别合成两个声部，逐字节一致。恢复 VST3 状态并跳转后，44.1/48/96 kHz 主输出左右声道误差不超过 1e-7。未验证硬件输出或实时期限。 `docs/SDK_SINGER.md` · `src/app/Main.cpp:276`
+
+**SDK pitch / Export source note → measure_mono_note → render_offline_pitch → WAV**
+
+右键选择单个持续音，测量音高曲线并按指定偏移量导出新 WAV。不会自动校正整段录音或覆盖原片段。
+
+- 限能连续测得音高的单音 · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34`
+- Windows x64 在 16/44.1/48 kHz 下 PCM 完全一致，音高中位数误差在 1e-8 Hz 以内。未验证听感与界面。 `HANDOFF.md` · `tests/sdk_pitch.py`
 
 <a id="ostfp"></a>
 ## OSTFP
@@ -94,6 +134,8 @@ A 在 OSTFP 2.0 预检中显示速度与拍号。Windows x64 记录包含 16 项
 <a id="pitch"></a>
 ## 音高编辑
 
+**main / A** · [→ B · 离线歌声与单音导出](#studio-voice)
+
 | 操作与范围 | main | 本地开发版 | 依据 |
 |---|---|---|---|
 | 用 AudioPitchWarp 改变音高，未确认 offline-pitch-v1 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` |
@@ -110,6 +152,8 @@ A 在 OSTFP 2.0 预检中显示速度与拍号。Windows x64 记录包含 16 项
 
 <a id="singing"></a>
 ## 歌声合成
+
+**main / A** · [→ B · 离线歌声与单音导出](#studio-voice)
 
 | 操作与范围 | main | 本地开发版 | 依据 |
 |---|---|---|---|
@@ -132,7 +176,7 @@ DEV · `third_party/ostf-sdk/README.md` · `docs/SDK_REPLACEMENT_AUDIT.md` · `H
 <a id="studio-b"></a>
 ## B · 时间线与项目副本
 
-`codex/sdk-1-1-28` · `08e4e861fac542abd7e2e53a923ad72479aad7a6` · SDK 1.1.28
+`codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28
 
 每行表示 B 中的 SDK 调用。实时播放、录音和撤销由 Studio 负责。不支持的素材或设备依赖可能阻止生成副本。
 
