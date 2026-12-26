@@ -18,20 +18,20 @@
 <a id="svp"></a>
 ## SVP · Synthesizer V
 
-在 Synthesizer V 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。
+在 SVP 113 和 Core 之间交换音高、时值和歌词。导出时可选择声部。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 SVP 113，核对 204 音的音高、时值与歌词。不含调声，编辑器未验证。 100 仅导出。 CLI 仅限可信输入。每轨一个声部。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 SVP 113 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 100 仅导出。 CLI 仅限可信输入。导入每轨一声部。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
 
-在 VOCALOID 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。
+在 VSQX 4 和 Core 之间交换音高、时值和歌词。导出时可选择声部。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 VSQX 4，核对 204 音的音高、时值与歌词。不含调声，编辑器未验证。 LibreSVIP 变拍时有偏移。 CLI 仅限可信输入。每轨一个声部。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 VSQX 4 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 LibreSVIP 变拍时有偏移。 CLI 仅限可信输入。导入每轨一声部。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -45,11 +45,11 @@
 <a id="ustx"></a>
 ## USTX · OpenUtau
 
-在 OpenUtau 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。
+在 USTX 0.6 和 Core 之间交换音高、时值和歌词。导出时可选择声部。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 USTX 0.6，核对 204 音的音高、时值与歌词。不含调声，编辑器未验证。 CLI 仅限可信输入。每轨一个声部。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 USTX 0.6 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 CLI 仅限可信输入。导入每轨一声部。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

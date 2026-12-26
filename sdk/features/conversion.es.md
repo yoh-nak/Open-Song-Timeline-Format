@@ -18,20 +18,20 @@ Conserva el original y revisa las pérdidas al volver a abrirlo. Los cuatro form
 <a id="svp"></a>
 ## SVP · Synthesizer V
 
-Intercambia tono, tiempos y letra entre Synthesizer V y Core. Una sílaba por nota y una melodía por pista.
+Intercambie altura, tiempos y letra entre SVP 113 y Core. Seleccione las voces al exportar.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces y 24 notas. Proceso v1 ↔ SVP 113. Altura, tiempo y letra de 204 notas. Sin ajustes. Editores sin probar. 100 solo salida. Solo entrada fiable en CLI. Una voz por pista. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ SVP 113. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. 100 solo salida. CLI solo con entradas fiables. Importa una voz por pista. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
 
-Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y una melodía por pista.
+Intercambie altura, tiempos y letra entre VSQX 4 y Core. Seleccione las voces al exportar.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces y 24 notas. Proceso v1 ↔ VSQX 4. Altura, tiempo y letra de 204 notas. Sin ajustes. Editores sin probar. Desfase de compás en LibreSVIP. Solo entrada fiable en CLI. Una voz por pista. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ VSQX 4. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. Desfase en LibreSVIP. CLI solo con entradas fiables. Importa una voz por pista. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -45,11 +45,11 @@ Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y 
 <a id="ustx"></a>
 ## USTX · OpenUtau
 
-Intercambia tono, tiempos y letra entre OpenUtau y Core. Una sílaba por nota y una melodía por pista.
+Intercambie altura, tiempos y letra entre USTX 0.6 y Core. Seleccione las voces al exportar.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces y 24 notas. Proceso v1 ↔ USTX 0.6. Altura, tiempo y letra de 204 notas. Sin ajustes. Editores sin probar. Solo entrada fiable en CLI. Una voz por pista. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ USTX 0.6. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. CLI solo con entradas fiables. Importa una voz por pista. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

@@ -14,8 +14,8 @@ NS = "http://www.yamaha.co.jp/vocaloid/schema/vsq4/"
 
 
 def routes():
-    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric"],
-                 maxTracks=64, maxLanes=16, constantTempo=False, meter="bar-boundary",
+    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId"],
+                 parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=64, maxLanes=16, constantTempo=False, meter="bar-boundary",
                  ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
             for s in SOURCES for t in TARGETS]
 
@@ -25,7 +25,7 @@ def project(data, source, target, ids, opts, require):
     score = json.loads(data)
     require(score["format"] == "OSTF" and score["version"] == source.split("@")[1],
             "invalid", "BINDING", "/version")
-    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric"} and
+    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId"} and
             opts.get("profile", "voices-v1") == "voices-v1", "unsupported", "OPTION", "/options")
     warnings = [dict(code="NOTES_ONLY", path="/tracks")]
     seen = set()
@@ -114,28 +114,73 @@ def project(data, source, target, ids, opts, require):
     lyrics = score.get("lyrics", {})
     voices = index(lyrics.get("voices", []), "/lyrics/voices")
     units = index(lyrics.get("units", []), "/lyrics/units")
+    phrases = index(lyrics.get("phrases", []), "/lyrics/phrases") if "parts" in opts else {}
     chosen = select(opts.get("voiceIds"), voices, "/options/voiceIds")
     if ids is not None:
         check(len(ids) <= 64, "/trackIds")
     if "voiceIds" in opts:
         check(opts["voiceIds"] and all(voices[v]["trackId"] in selected for v in chosen), "/options/voiceIds")
     fallback = label(opts.get("fallbackLyric", "la"), "/options/fallbackLyric")
+    part = opts.get("parts")
+    explicit = "parts" in opts
+    if explicit:
+        check(part in ("all", "lead", "chorus"), "/options/parts")
+    primary = None
+    by_track = {}
+    for key, voice in voices.items():
+        check(voice["trackId"] in tracks, "/lyrics/voices")
+        by_track.setdefault(voice["trackId"], []).append(key)
+    if explicit:
+        primary = opts.get("primaryTrackId", score.get("song", {}).get("primaryMelodyTrackId"))
+        if primary is None and "primaryTrackId" not in opts:
+            primary = next((tid for tid, t in tracks.items()
+                            if t.get("role", "").lower() in ("lead", "melody")), None)
+        else:
+            check(isinstance(primary, str) and primary in tracks, "/options/primaryTrackId")
+        require(primary is None or tracks[primary].get("trackType") != "drum", "unsupported",
+                "PRIMARY_DRUM", "/options/primaryTrackId")
+    else:
+        require("primaryTrackId" not in opts, "unsupported", "OPTION", "/options/primaryTrackId")
+    def part_for(tid, owner):
+        role = voices.get(owner, {}).get("role", "").lower()
+        candidates = by_track.get(tid, [])
+        if tid == primary:
+            if len(candidates) <= 1 or owner is None or (not role and owner == candidates[0]):
+                return "lead"
+        if (primary is None or tid == primary) and role in ("lead", "melody"):
+            return "lead"
+        return "chorus"
+
     notes, owners, words = {}, {}, {}
+    excluded = set()
 
     def bind(key, voice, path):
         check(key in notes and voice in voices and voices[voice]["trackId"] == notes[key][0], path)
-        require(owners.setdefault(key, voice) == voice, "unsupported", "MULTIPLE_VOICES", path)
+        assigned = owners.setdefault(key, set())
+        if assigned and voice not in assigned:
+            require(explicit, "unsupported", "MULTIPLE_VOICES", path)
+            warn("SHARED_NOTE", path)
+        assigned.add(voice)
+        require(len(assigned) <= 8192, "limit", "NOTES", path)
 
     for i, (tid, track) in enumerate(tracks.items()):
         path = f"/tracks/{i}"
         if tid not in selected:
             warn("EXCLUDED_TRACK", path)
+            if explicit:
+                excluded.update(n["id"] for c in track.get("clips", []) for n in c.get("notes", []))
+            continue
+        if explicit and track.get("trackType") == "drum":
+            warn("EXCLUDED_DRUM", path)
+            excluded.update(n["id"] for c in track.get("clips", []) for n in c.get("notes", []))
             continue
         for j, clip in enumerate(track["clips"]):
             cp = f"{path}/clips/{j}"
             check(type(clip.get("enabled", True)) is bool, cp)
             if not clip.get("enabled", True):
                 warn("DISABLED", cp)
+                if explicit:
+                    excluded.update(n["id"] for n in clip["notes"])
                 continue
             require(not any(clip.get(k) for k in ("loop", "loopStart", "loopEnd", "loopLength", "playStart")),
                     "unsupported", "CLIP", cp)
@@ -148,23 +193,49 @@ def project(data, source, target, ids, opts, require):
                 start = number(n["start"], np)
                 end = start + number(n["duration"], np, 1)
                 check(end <= size and offset + end <= duration, np)
+                if explicit and (n.get("enabled") is False or n.get("pitchRole") == "fixedTrigger"):
+                    excluded.add(key)
+                    warn("EXCLUDED_NOTE", np)
+                    continue
                 require(n.get("enabled", True) is True, "unsupported", "DISABLED_NOTE", np)
                 notes[key] = (tid, offset + start, offset + end, n, np, j)
             for perf in clip.get("vocalPerformances", []):
-                for key in perf["noteIds"]:
+                check(perf["voiceId"] in voices and voices[perf["voiceId"]]["trackId"] == tid, cp)
+                performed = perf.get("noteIds", []) if explicit else perf["noteIds"]
+                check(isinstance(performed, list) and len(performed) == len(set(performed)), cp)
+                for key in performed:
+                    if key in excluded:
+                        continue
                     bind(key, perf["voiceId"], cp)
                     check(notes[key][-1] == j, cp)
-
+    check(not excluded.intersection(notes), "/tracks")
+    unscoped = set()
     for i, link in enumerate(lyrics.get("alignments", [])):
         path = f"/lyrics/alignments/{i}"
-        voice = link["voiceId"]
-        if voices[voice]["trackId"] not in selected:
+        voice = link.get("voiceId")
+        if voice is None:
+            require(explicit and "voiceId" not in link, "unsupported", "UNSCOPED_LYRICS", path)
+        elif voices[voice]["trackId"] not in selected:
             continue
         keys = link["noteIds"]
         parts = [units[u] for u in link["unitIds"]]
-        check(keys and parts and isinstance(keys, list), path)
+        check(keys and parts and isinstance(keys, list) and len(set(keys)) == len(keys), path)
         for key in keys:
-            bind(key, voice, path)
+            if key in excluded:
+                continue
+            check(key in notes, path)
+            if voice is None:
+                unscoped.add(notes[key][0])
+            else:
+                bind(key, voice, path)
+        if explicit and voice is not None:
+            for unit in parts:
+                phrase = phrases.get(unit.get("phraseId"))
+                require(phrase and phrase.get("documentId") == voices[voice].get("documentId"),
+                        "invalid", "LYRIC_DOCUMENT", path)
+        if not any(key in notes for key in keys):
+            continue
+        require(not excluded.intersection(keys), "unsupported", "PARTIAL_ALIGNMENT", path)
         keys = sorted(keys, key=lambda k: notes[k][1])
         if all("start" in unit for unit in parts):
             parts.sort(key=lambda unit: unit["start"])
@@ -175,36 +246,63 @@ def project(data, source, target, ids, opts, require):
             warn("GROUPED_LYRICS", path)
             text = ["".join(text)] + ["-"] * (len(keys) - 1)
         for key, word in zip(keys, text):
-            require(key not in words, "unsupported", "MULTIPLE_LYRICS", path)
-            words[key] = word
+            pair = (voice, key)
+            if pair in words:
+                require(explicit, "unsupported", "MULTIPLE_LYRICS", path)
+                warn("JOINED_LYRICS", path)
+            words[pair] = words.get(pair, "") + word
+            check(len(words[pair]) <= 512, path)
 
-    by_track = {}
-    for key, voice in voices.items():
-        check(voice["trackId"] in tracks, "/lyrics/voices")
-        by_track.setdefault(voice["trackId"], []).append(key)
     groups = {}
+    roles = {}
+    event_count = 0
     for key, (tid, start, end, n, path, _) in notes.items():
-        owner = owners.get(key)
-        if owner is None:
-            candidates = by_track.get(tid, [])
-            require(len(candidates) <= 1, "unsupported", "VOICE_MAPPING", path)
-            owner = candidates[0] if candidates else None
-        if owner not in chosen and (owner is not None or voices or "voiceIds" in opts):
-            warn("EXCLUDED_VOICE", path)
-            continue
-        if owner is None:
-            require(ids is not None, "unsupported", "SELECT_TRACK", "/trackIds")
-        voice = voices.get(owner, {})
-        word = words.get(key)
-        if not word:
-            warn("DEFAULT_LYRIC", path)
-            word = "m" if voice.get("vocalProfile", {}).get("deliveryMode") == "hum" else fallback
-        begin, stop = tick(start, path), tick(end, path)
-        require(stop > begin, "unsupported", "COLLAPSED_NOTE", path)
-        pitch = number(n["pitch"], path, 0, 127)
-        velocity = number(n.get("velocity", 64), path, 0, 127)
-        groups.setdefault((tid, owner), []).append((begin, stop - begin, pitch, label(word, path), velocity))
+        candidates = by_track.get(tid, [])
+        assigned = owners.get(key)
+        if assigned:
+            targets = sorted(assigned)
+        elif len(candidates) == 1:
+            targets = candidates
+        elif explicit:
+            vocal = (candidates or tid == primary or tid in unscoped or ids is not None or
+                     tracks[tid].get("role", "").lower() in ("vocal", "vocals", "chorus", "backing", "backing vocal"))
+            if not vocal:
+                warn("EXCLUDED_TRACK", path)
+                continue
+            if candidates:
+                warn("UNASSIGNED_VOICE", path)
+            targets = [None]
+        else:
+            require(not candidates, "unsupported", "VOICE_MAPPING", path)
+            targets = [None]
+        for owner in targets:
+            if owner not in chosen and ("voiceIds" in opts or (voices and not explicit)):
+                warn("EXCLUDED_VOICE", path)
+                continue
+            voice = voices.get(owner, {})
+            if explicit:
+                roles[tid, owner] = part_for(tid, owner)
+                if part != "all" and part != roles[tid, owner]:
+                    warn("EXCLUDED_PART", path)
+                    continue
+            elif owner is None:
+                require(ids is not None, "unsupported", "SELECT_TRACK", "/trackIds")
+            word = words.get((owner, key), words.get((None, key)))
+            if not word:
+                warn("DEFAULT_LYRIC", path)
+                word = "m" if voice.get("vocalProfile", {}).get("deliveryMode") == "hum" else fallback
+            begin, stop = tick(start, path), tick(end, path)
+            require(stop > begin, "unsupported", "COLLAPSED_NOTE", path)
+            pitch = number(n["pitch"], path, 0, 127)
+            velocity = number(n.get("velocity", 64), path, 0, 127)
+            event_count += 1
+            require(not explicit or event_count <= 8192, "limit", "NOTES", path)
+            groups.setdefault((tid, owner), []).append((begin, stop - begin, pitch, label(word, path), velocity))
 
+    lane_map = []
+    if explicit:
+        order = [(tid, owner) for tid in tracks for owner in [*by_track.get(tid, []), None]]
+        groups = {pair: groups[pair] for pair in order if pair in groups}
     lanes = []
     for (tid, owner), events in groups.items():
         name = label(voices.get(owner, {}).get("name") or tracks[tid].get("name") or tid, "/tracks")
@@ -219,6 +317,8 @@ def project(data, source, target, ids, opts, require):
                 lines.append(line)
                 if len(lines) > 1:
                     warn("SPLIT_POLYPHONY", "/tracks")
+                if explicit:
+                    lane_map.append(dict(trackId=tid, voiceId=owner, part=roles[tid, owner], line=len(lines)))
                 lanes.append((name if len(lines) == 1 else f"{name} {len(lines)}", line))
             line.append(event)
     require(lanes, "unsupported", "NO_NOTES", "/tracks")
@@ -238,6 +338,10 @@ def project(data, source, target, ids, opts, require):
                   outputSha256=sha256(output).hexdigest(), tracks=len(lanes), notes=sum(len(x) for _, x in lanes),
                   notPreserved=["audio", "mixer", "expression", "phonemes", "takes", "voice banks",
                                 "source IDs", "clip boundaries"] + ([] if target == "vsqx@4" else ["velocity"]))
+    if explicit:
+        report.update(lanes=lane_map, primaryTrackId=primary)
+        require(len(json.dumps(report, ensure_ascii=False).encode()) <= 49152,
+                "limit", "LANE_REPORT", "/lyrics/voices")
     return dict(source=source, target=target, trackIds=ids, options=opts, warnings=warnings, report=report), output
 
 

@@ -30356,6 +30356,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalPartsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "82f633a24857d0361eba42f2502e8df1b7ef5748",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "9c0ffd41aac58374a32ba7703d6cbfb67eb4f84b3e18d57799bd9c173d4b5492",
+    "scope": "Branch preview, voices-v1 parts for SVP 113, VSQX 4 and USTX 0.6. No public release change.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20 installed wheel. 41 worker, 10 CLI, 5 render, 47 installed client matches, 13 catalog tests. Without extras 39 worker passes and two skips.",
+      "Core 5.1.0 external SVP references matched 194 lead and 10 backing notes independently. VSQX and USTX subsets matched their combined export lanes. All three 204-note projections checked both ways.",
+      "5.2.0 fixtures 03/30/31 checked active comp, harmony, shared singers, reversed lyric note order and melisma. Core 6.0.0 and OSTFP 2.0.0 selected output equality, changed parts rejected."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md#voice-parts",
+    "remaining": "Studio integration, macOS arm64 and editor playback unverified. No voice bank, tuning or phoneme conversion. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_installed.py ./client with the branch wheel on macOS arm64"
+  },
   "conversionClipRenderV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "44cad515b940c14528b7d144475f39c18de6646b",

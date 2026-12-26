@@ -114,6 +114,86 @@ class Worker(unittest.TestCase):
                                          [(0, tempos[0][1]), (3840, 93)], target)
                     self.assertEqual(len(reopened.track_list[0].note_list), 8)
 
+    def test_vocal_part_selection(self):
+        for target in worker.arrangement.TARGETS:
+            for part, count in (("all", 24), ("lead", 8), ("chorus", 16)):
+                route = dict(source=worker.CORE, target=target, options=dict(profile="voices-v1", parts=part))
+                meta, payload = convert(route, SOURCE)
+                self.assertEqual(meta["report"]["notes"], count)
+                self.assertEqual(meta["report"]["primaryTrackId"], "lead")
+                lanes = meta["report"]["lanes"]
+                self.assertEqual([x["part"] for x in lanes],
+                                 [x for x in ("lead", "chorus", "chorus") if part in (x, "all")])
+                self.assertEqual(len(worker.arrangement.decode(target, payload)[2]), len(lanes))
+        route = dict(source=worker.CORE, target="svp@113",
+                     options=dict(profile="voices-v1", parts="lead", primaryTrackId="upper"))
+        meta, _ = convert(route, SOURCE)
+        self.assertEqual(meta["report"]["lanes"][0]["voiceId"], "v.upper")
+        self.failure(dict(route, trackIds=["lower"]), SOURCE, "unsupported", "NO_NOTES")
+        route["options"]["primaryTrackId"] = "missing"
+        self.failure(route, SOURCE, "invalid", "VALUE")
+        route["options"] = dict(profile="voices-v1", parts="duet")
+        self.failure(route, SOURCE, "invalid", "VALUE")
+
+    def test_package_part_selection(self):
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="test")), SOURCE)
+        for target in worker.arrangement.TARGETS:
+            route = dict(source="ostfp@2.0.0", target=target, options=dict(profile="voices-v1", parts="chorus"))
+            meta, result = convert(route, package)
+            self.assertEqual(meta["report"]["notes"], 16)
+            self.assertEqual(result, convert(dict(route, source=worker.CORE), SOURCE)[1])
+            self.assertEqual([x["voiceId"] for x in meta["report"]["lanes"]], ["v.upper", "v.lower"])
+            _, last = replay(frame(dict(route, op="preview"), package) +
+                             frame(dict(route, op="acceptLoss", options=dict(profile="voices-v1", parts="lead")), package))
+            self.assertEqual(last[0]["status"], "stale")
+
+    def test_shared_note_voice_lyrics(self):
+        score = json.loads(SOURCE)
+        lyrics = score["lyrics"]
+        lyrics["voices"][0]["role"] = "lead"
+        lyrics["voices"].insert(0, dict(id="double", name="Double", trackId="lead",
+                                         role="backing", documentId="lite.lyrics"))
+        lyrics["alignments"].append(dict(id="double1", voiceId="double", noteIds=["lead0"], unitIds=["u1"]))
+        lyrics["alignments"].append(dict(id="double2", voiceId="double", noteIds=["lead0"], unitIds=["u2"]))
+        clip = score["tracks"][0]["clips"][0]
+        clip["vocalPerformances"] = [dict(id="doublePerf", voiceId="double", noteIds=["lead0", "lead1"])]
+        lyrics["alignments"][1].pop("voiceId")
+        data = json.dumps(score).encode()
+        route = dict(source=worker.CORE, target="svp@113", trackIds=["lead"], options=dict(profile="voices-v1"))
+        self.failure(route, data, "unsupported", "MULTIPLE_VOICES")
+        route["options"]["parts"] = "all"
+        for fmt in worker.arrangement.TARGETS:
+            route["target"] = fmt
+            meta, payload = convert(route, data)
+            double, lead = worker.arrangement.decode(fmt, payload)[2]
+            self.assertEqual([x["voiceId"] for x in meta["report"]["lanes"]], ["double", "v.lead"])
+            self.assertEqual([e[3] for e in double[1]], ["おmi", "お"])
+            self.assertEqual(lead[1][0][3], "あ")
+            self.assertEqual(len(lead[1]), 7)
+            self.assertTrue({"SHARED_NOTE", "JOINED_LYRICS"} <= {x["code"] for x in meta["warnings"]})
+            selected = dict(route, options=dict(profile="voices-v1", parts="chorus", voiceIds=["double"]))
+            self.assertEqual(worker.arrangement.decode(fmt, convert(selected, data)[1])[2], [double])
+
+    def test_part_selection_omissions(self):
+        score = json.loads(SOURCE)
+        clip = score["tracks"][0]["clips"][0]
+        clip["notes"][0]["pitchRole"] = "fixedTrigger"
+        clip["notes"][1]["enabled"] = False
+        score["lyrics"]["alignments"][2].pop("voiceId")
+        route = dict(source=worker.CORE, target="svp@113", options=dict(profile="voices-v1", parts="lead"))
+        meta, payload = convert(route, json.dumps(score).encode())
+        self.assertEqual(meta["report"]["notes"], 6)
+        self.assertEqual(worker.arrangement.decode("svp@113", payload)[2][0][1][0][3], "mi")
+        score["lyrics"]["alignments"][2]["noteIds"].append("lead1")
+        self.failure(route, json.dumps(score).encode(), "unsupported", "PARTIAL_ALIGNMENT")
+        score["lyrics"]["alignments"][2]["noteIds"].pop()
+        score["lyrics"]["voices"].append(dict(id="extra", trackId="lead", role="backing", documentId="lite.lyrics"))
+        meta, _ = convert(route, json.dumps(score).encode())
+        self.assertIn("UNASSIGNED_VOICE", [x["code"] for x in meta["warnings"]])
+        self.assertEqual([x["voiceId"] for x in meta["report"]["lanes"]], ["v.lead", None])
+        score["lyrics"]["voices"][0]["documentId"] = "other"
+        self.failure(route, json.dumps(score).encode(), "invalid", "LYRIC_DOCUMENT")
+
     def test_voice_boundary(self):
         score = json.loads(SOURCE)
         route = dict(source=worker.CORE, target="ustx@0.6", options=dict(profile="voices-v1"))

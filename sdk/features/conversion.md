@@ -18,20 +18,20 @@ Keep the original. The Python examples report known losses on reopen. Install Li
 <a id="svp"></a>
 ## SVP · Synthesizer V
 
-Exchange pitch, timing and lyrics between Core and Synthesizer V. Use one syllable per note and one melody per track.
+Exchange pitch, timing and lyrics between SVP 113 and Core. Choose vocal parts on export.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ SVP 113. Checked pitch, gates and lyrics for 204 notes. No tuning. Editors untested. 100 export only. Trusted CLI input only. One voice per track. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ SVP 113. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. 100 export only. Trusted CLI inputs only. Import one voice per track. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
 
-Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable per note and one melody per track.
+Exchange pitch, timing and lyrics between VSQX 4 and Core. Choose vocal parts on export.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ VSQX 4. Checked pitch, gates and lyrics for 204 notes. No tuning. Editors untested. Meter shift in LibreSVIP. Trusted CLI input only. One voice per track. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ VSQX 4. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. LibreSVIP meter shift. Trusted CLI inputs only. Import one voice per track. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -45,11 +45,11 @@ Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable pe
 <a id="ustx"></a>
 ## USTX · OpenUtau
 
-Exchange pitch, timing and lyrics between Core and OpenUtau. Use one syllable per note and one melody per track.
+Exchange pitch, timing and lyrics between USTX 0.6 and Core. Choose vocal parts on export.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ USTX 0.6. Checked pitch, gates and lyrics for 204 notes. No tuning. Editors untested. Trusted CLI input only. One voice per track. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ USTX 0.6. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. Trusted CLI inputs only. Import one voice per track. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

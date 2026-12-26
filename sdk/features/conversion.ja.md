@@ -18,20 +18,20 @@
 <a id="svp"></a>
 ## SVP · Synthesizer V
 
-Synthesizer VとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。
+SVP 113とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でSVP 113を双方向変換。204音の音高・区間・歌詞を照合。調声対象外。編集ソフト未検証。 100は書出のみ。 CLIは信頼済み入力のみ。各トラック1声。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でSVP 113の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 100は書出のみ。 CLIは信頼済み入力のみ。読込は各トラック1声。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
 
-VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。
+VSQX 4とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でVSQX 4を双方向変換。204音の音高・区間・歌詞を照合。調声対象外。編集ソフト未検証。 LibreSVIPで拍子変更時にずれ。 CLIは信頼済み入力のみ。各トラック1声。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でVSQX 4の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 LibreSVIPで変拍時にずれ。 CLIは信頼済み入力のみ。読込は各トラック1声。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -45,11 +45,11 @@ VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。�
 <a id="ustx"></a>
 ## USTX · OpenUtau
 
-OpenUtauとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。
+USTX 0.6とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でUSTX 0.6を双方向変換。204音の音高・区間・歌詞を照合。調声対象外。編集ソフト未検証。 CLIは信頼済み入力のみ。各トラック1声。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でUSTX 0.6の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 CLIは信頼済み入力のみ。読込は各トラック1声。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

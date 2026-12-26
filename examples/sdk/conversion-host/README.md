@@ -55,7 +55,7 @@ The input files above are independent host inputs. The demo only keeps bytes in 
 
 ## Additional profiles / 追加プロファイル / Perfiles adicionales / 新增配置
 
-**日本語**　Windows x64の作業版で試験しています。既存の単音変換はそのまま使えます。歌声は `voices-v1` を指定し、主旋律とコーラスを声部IDで選びます。DAWproject用の `arrangement@1` は編集可能な中間表現です。ホストはトラック、ミキサーと素材をプロジェクトへ対応付けてください。Studio本体・macOS・歌声編集ソフトでの再生は未確認です。既存の経路を残してください。
+**日本語**　Windows x64の作業版で試験しています。既存の単音変換はそのまま使えます。歌声は `voices-v1` を指定し、主旋律とコーラスを役割または声部IDで選びます。DAWproject用の `arrangement@1` は編集可能な中間表現です。ホストはトラック、ミキサーと素材をプロジェクトへ対応付けてください。Studio本体・macOS・歌声編集ソフトでの再生は未確認です。既存の経路を残してください。
 
 **English**　On the Windows x64 branch build select voices by ID with `voices-v1`. Use `arrangement@1` for editable DAWproject data. Hosts map tracks, mixer and assets. Keep the existing route until application, macOS and editor verification.
 
@@ -92,6 +92,42 @@ Up to 4 MiB, 16 monophonic tracks, 8192 notes. Omit `trackIds`. Re-encoding must
 
 [DAWproject comparison](compare_daw.py) uses trusted flat fixtures only. On Windows x64 an independent native test executable reopened and saved both SDK outputs from `arrangement-zip@1`. The 1-lane and 9-lane cases matched 2 and 2049 notes including duplicates, pitch, channel, attack and release velocity at 7 bits, clip enable, position and duration rounded to 960 PPQ, and the one WAV by SHA-256. XML formatting and mixer floats can differ. This does not verify live project mapping, undo, macOS or application integration.
 
+<a id="voice-parts"></a>
+### voices-v1 · all / lead / chorus
+
+[Implementation](../../../sdk/python/src/ostf_sdk/_vocal_arrangement.py) · [Fixture](../singing/voices.ostf) · [Tests](../../../sdk/python/tests/test_conversion_worker.py) · [External comparison](check_external.py)
+
+- 日本語　同じトラックで歌う主旋律とコーラスを分けて書き出します。同じ音符を複数の歌手に割り当てた場合、各声部の歌詞を優先し、指定がない場合に限り共通の歌詞を使います。歌手の指定がない音は別の声部として警告します。音源や調声は引き継ぎません。
+- English · Export lead and backing voices separately even on a shared track. Per-voice words override unscoped lyrics on shared notes. On multi-voice tracks, unassigned notes form a separate line with a warning. Voice banks and tuning are excluded.
+- Español · Exporte la voz principal y los coros por separado aunque compartan pista. La letra de cada voz tiene prioridad sobre la común. En pistas con varias voces, las notas sin asignar forman una línea aparte con aviso. Se excluyen bancos de voz y ajustes de afinación.
+- 简体中文 · 同一轨道的主唱与伴唱可分别导出。共用音符优先使用各自声部的歌词，未指定时才使用通用歌词。多声部轨道中未分配的音符单独成行并提示。不包含音源和调声。
+
+```json
+{"v":1,"op":"preview","source":"ostf@6.0.0","target":"svp@113","options":{"profile":"voices-v1","parts":"lead","primaryTrackId":"lead"}}
+```
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe ../singing/voices.ostf ostf@6.0.0 svp@113 --parts lead --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe ../singing/voices.ostf ostf@6.0.0 vsqx@4 --parts chorus --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe ../singing/voices.ostf ostf@6.0.0 ustx@0.6 --parts all --primary-track lead --accept-loss
+python check_external.py --score input.ostf --prefix combined --parts lead.svp chorus.svp
+```
+
+Probe `parts` on the voices-v1 route. Omit it to keep the existing single-owner policy. Supported source editions and target clocks are unchanged. The part selector is also available for supported score projections from OSTFP. Recheck the current score and selection on acceptance. The example client confirms equality and never saves a project.
+
+1. Set `parts` to `all`, `lead` or `chorus`. An optional `primaryTrackId` overrides the song's primary melody ID for this request. Otherwise, absent that ID, use the first lead or melody track. The only voice on a primary track is lead. With multiple voices, lead or melody roles and a first unlabelled voice on that track are lead. Without a primary track, lead or melody voice roles qualify. Other eligible voices are chorus. No pitch-based classification.
+2. Explicit `trackIds` also nominate pitched tracks for export. Without that selection use voices, lyrics, primary track or vocal/backing track roles. Omit drums, fixed triggers and inactive notes. Further restrict by `voiceIds` only when all requested voices should contribute to the selected part. No match returns `NO_NOTES` or `EMPTY_VOICE`.
+3. Use performance note IDs and scoped lyric links to assign shared notes. For a multi-voice track, an unassigned line is lead on the primary track and chorus elsewhere. Review `SHARED_NOTE`, `JOINED_LYRICS`, `UNASSIGNED_VOICE` and exclusion warnings. A scoped unit must belong to the voice document. A link spanning included and excluded notes returns `PARTIAL_ALIGNMENT` to avoid shifting syllables.
+4. Up to 8192 output notes after expansion, 16 monophonic lines. In output order, `report.lanes` gives `trackId`, nullable `voiceId`, `part` and one-based `line` within the voice. These IDs belong to the host report and cannot be inferred from imported files.
+
+| Windows x64 · source | Lead · 主旋律 | Chorus · コーラス | All · 全声部 |
+|---|---:|---:|---:|
+| Core 6.0.0 fixture, all three formats | 8 | 16 | 24 |
+| Core 5.1.0 external comparison | 194 | 10 | 204 |
+| Core 5.2.0 shared singing / humming track | 2 | 2 | 4 |
+
+The external check uses trusted local combined.svp, combined.vsqx and combined.ustx files. Separate SVP files matched directly. VSQX and USTX subsets matched the corresponding tracks of the checked combined export. Also checked active takes, reversed note IDs and melisma in the 5.2.0 examples. This measures note and lyric exchange. Playback, live selection state, voice models and macOS remain unverified.
+
 ### voices-v1
 
 ```json
@@ -125,7 +161,7 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 
 ### Windows x64 evidence
 
-CPython 3.12.14, MSVC C++20, [37 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 41 installed-client transactions with optional codecs and 5 render tests. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+CPython 3.12.14, MSVC C++20, [41 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 47 installed-client transactions with optional codecs and 5 render tests. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
 
 <a id="mix-loop"></a>
 ### DAWproject 1.0 · mixer and audio loops
@@ -429,7 +465,7 @@ Run `python -m ostf_sdk.conversion_worker` with a trusted interpreter and dedica
 
 Coreは単体スコアのみです。OSTFP全体や編集途中のテイクはホスト側で解決してください。一定テンポ（0超〜1000 BPM）、冒頭から4/4、弱起なし、480 PPQ換算で1000万tick以内、入力1〜8トラック、各選択トラック1〜2048音が対象です。Coreの時刻は480 PPQへ整数で換算できるものだけです。DAWprojectは保存またはDeflateの2メンバー、各XML最大4 MiB、全長クリップ1個、チャンネル0、MIDIベロシティ1〜127に制限します。元のクリップ配置、識別子、音声、ミキサー、デバイス、自動制御は保持しません。テンポ変化やループを含むプロジェクトは既存経路に残します。
 
-歌声は信頼できる入力から、1トラック1声・単音・1音に歌詞1単位を取り出します。主旋律・コーラスの推測はしません。共有トラックの複数歌手、合唱の声部分割、歌詞がない場合の代替音節、複数音への歌詞配分、発音・調声・歌手の保持が必要なら既存経路を使います。SVP 100の読込、VPR、VSQ、USTはワーカーv1の対象外です。MusicXML・MXL・PDFは追加経路を参照してください。
+歌声は信頼できる入力から、1トラック1声・単音・1音に歌詞1単位を取り出します。主旋律・コーラスの推測はしません。共有トラックや声部分割、代替音節、複数音への歌詞配分は[声部選択](#voice-parts)を参照してください。発音・調声・歌手の保持が必要なら既存経路を使います。SVP 100の読込、VPR、VSQ、USTはワーカーv1の対象外です。MusicXML・MXL・PDFは追加経路を参照してください。
 
 ### Earlier evidence at 7a59c221
 

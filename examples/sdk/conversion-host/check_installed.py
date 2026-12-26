@@ -33,6 +33,8 @@ def check(client):
             print("PASS", route["source"], route["target"], flush=True)
         for target in ("svp@113", "vsqx@4", "ustx@0.6"):
             run([source, worker.CORE, target, "--voice", "v.lead", "--accept-loss"])
+            for part in ("lead", "chorus"):
+                run([source, worker.CORE, target, "--parts", part, "--accept-loss"])
             path = Path(tmp) / ("voice." + target.split("@")[0])
             path.write_bytes(worker.prepare(dict(source=worker.CORE, target=target,
                                                  options=dict(profile="voices-v1")), source.read_bytes())[1])
