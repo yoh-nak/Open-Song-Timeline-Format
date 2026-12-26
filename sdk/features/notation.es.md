@@ -6,12 +6,21 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[Notación y MusicXML](#xml-status) · [Pentagramas, barras y silencios de piano](#piano-staff) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
+[Análisis de acordes y escalas](#theory) · [Notación y MusicXML](#xml-status) · [Pentagramas, barras y silencios de piano](#piano-staff) · [Borrar una frase](#delete) · [Estirar o comprimir una frase](#stretch) · [Transportar una frase](#transpose) · [Cuantizar inicios de notas](#quantize) · [Intensidad de cuantización](#strength) · [Cuantización con swing](#swing-quantize) · [Consultar notas repetidas](#visits) · [Localizar notas en reproducción](#playhead) · [Seguir un silencio de varios compases](#rest-playhead) · [Mostrar el compás en reproducción](#reveal-playhead) · [Dividir un silencio antes del compás actual](#split-playhead)
 
 Texto con asistencia automática.
 
 <a id="recognition"></a>
 [Reconocimiento · PDF / PNG → OSTF](conversion.es.md#recognition) · [Exportar partitura · OSTF → PDF](conversion.es.md#pdf-export)
+
+<a id="theory"></a>
+## Análisis de acordes y escalas
+
+Compara inversiones y escalas a partir de alturas, notas guardadas o cifrado de acordes.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Windows x64, Python 3.12 y Node 24. Core 6.0 y OSTFP, JSON Lines. Sin pruebas con DAW ni LLM. | [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## Notación y MusicXML

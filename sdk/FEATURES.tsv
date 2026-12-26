@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+Chord and scale analysis	Independent source	ostf_theory.analyze and ostf.theory/1 JSON Lines	Windows x64	Python 3.12.16 and Node 24.19.0 subprocess, no DAW or LLM	Preview	theory/README.md
 Rust-produced Score reader ABI	Native C ABI	ostf_rust_score_abi_version and ostf_rust_score_title_v1	Windows x64 / Linux x64 / macOS arm64	Independent C11 client against the frozen producer and Rust 1.85.1 and 1.86.0 builds. Native .rlib reuse refused	Stable	rust/score-c-abi/README.md
 Rust Package C binary compatibility	Reference example	Windows x64 client of stable Package C ABI 1	Windows x64	One Rust executable replayed with two independent DLLs; ABI mismatch and missing export refused	Reference example	../examples/sdk/package-c-rust/README.md
 Vocal file exchange	SDK Python CLI	ostf-convert convert-vocal	Windows x64	LibreSVIP 2.9.3, SVP VSQX VPR USTX VSQ 24 notes, UST 8 notes, 30 directed solo pairs, no editor	Preview	SCOPE.json

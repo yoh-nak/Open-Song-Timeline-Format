@@ -1,4 +1,30 @@
 {
+  "theory": {
+    "en": {
+      "name": "Chord and scale analysis",
+      "purpose": "Rank chord inversions and scales from a pitch set, saved notes or a chord chart.",
+      "status": "Windows x64, Python 3.12 and Node 24. Core 6.0 and OSTFP, JSON Lines. No live DAW or LLM test.",
+      "links": "[Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+    },
+    "ja": {
+      "name": "コード・スケール解析",
+      "purpose": "構成音、保存したノート、コード進行から転回形とスケールの候補を調べます。",
+      "status": "Windows x64、Python 3.12 と Node 24。Core 6.0、OSTFP、JSON Lines。実機 DAW と LLM は未検証。",
+      "links": "[コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+    },
+    "es": {
+      "name": "Análisis de acordes y escalas",
+      "purpose": "Compara inversiones y escalas a partir de alturas, notas guardadas o cifrado de acordes.",
+      "status": "Windows x64, Python 3.12 y Node 24. Core 6.0 y OSTFP, JSON Lines. Sin pruebas con DAW ni LLM.",
+      "links": "[Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+    },
+    "zh": {
+      "name": "和弦与音阶分析",
+      "purpose": "根据音级集合、已保存的音符或和弦进行比较转位与音阶候选。",
+      "status": "Windows x64、Python 3.12 和 Node 24。Core 6.0、OSTFP、JSON Lines。未测试实际 DAW 或 LLM。",
+      "links": "[和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+    }
+  },
   "xml-status": {
     "en": {
       "name": "Notation / MusicXML",

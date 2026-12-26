@@ -15,7 +15,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **42** · △ 実験段階 **34** · E 参照例 **46**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **43** · △ 実験段階 **34** · E 参照例 **46**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [機器・LLMからの解析依頼](#scope-analysis-external) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -202,6 +202,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
+| [コード・スケール解析](../theory/README.md)<a id="scope-theory"></a> | **P** | A | ? | E | ? | Windows x64、Python 3.12 と Node 24。Core 6.0、OSTFP、JSON Lines。実機 DAW と LLM は未検証。 |
 | [楽譜レイアウト](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | 単一の譜表と小節の座標を扱います。楽譜全体の描画は保証範囲外です。 |
 | [単旋律の記譜](../../examples/sdk/notation-melody/stable.md#melody.ja)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript・Python、4/4拍子、PPQ 480、8分音符単位、1～64小節。休符・タイを含む作成、差し替え、再読込をWindows x64で159例確認。 |
 | [和音・複声部などの記譜](../../examples/sdk/notation-melody/voices.md#voices.ja)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | Windows x64のTS・Pythonで2声部、各和音8音まで。1.1.27は同時終了のみ（72例）。開発版は小節線で一部の音だけ終了可能（117例）。変拍子の連符は往復118例、拒否76例。DAW未検証。 |

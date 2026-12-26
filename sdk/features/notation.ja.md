@@ -6,12 +6,21 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[楽譜編集・MusicXML](#xml-status) · [ピアノ譜の譜表移動・連桁・休符編集](#piano-staff) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead) · [再生中の小節の前で休みを分割](#split-playhead)
+[コード・スケール解析](#theory) · [楽譜編集・MusicXML](#xml-status) · [ピアノ譜の譜表移動・連桁・休符編集](#piano-staff) · [フレーズ削除](#delete) · [フレーズの伸縮](#stretch) · [フレーズの移調](#transpose) · [ノートの開始位置をクオンタイズ](#quantize) · [クオンタイズ強度](#strength) · [スウィング付きクオンタイズ](#swing-quantize) · [反復時の発音位置を確認](#visits) · [再生位置から音符を探す](#playhead) · [複小節休符の再生位置](#rest-playhead) · [再生中の小節を開く](#reveal-playhead) · [再生中の小節の前で休みを分割](#split-playhead)
 
 機械支援で作成した資料です。
 
 <a id="recognition"></a>
 [楽譜認識 · PDF / PNG → OSTF](conversion.ja.md#recognition) · [楽譜PDF書出 · OSTF → PDF](conversion.ja.md#pdf-export)
+
+<a id="theory"></a>
+## コード・スケール解析
+
+構成音、保存したノート、コード進行から転回形とスケールの候補を調べます。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Windows x64、Python 3.12 と Node 24。Core 6.0、OSTFP、JSON Lines。実機 DAW と LLM は未検証。 | [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 楽譜編集・MusicXML

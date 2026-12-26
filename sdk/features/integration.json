@@ -1,4 +1,5 @@
 {
+  "theory": ["api", "unknown", "sample"],
   "external-session": ["unknown", "unknown", "sample"],
   "score-io": ["studio-open", "unknown", "na"],
   "manifest-duplicate-diagnostic": ["api", "unknown", "na"],

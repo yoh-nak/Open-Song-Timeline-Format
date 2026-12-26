@@ -8,7 +8,7 @@ import tempfile
 
 from package_source import ROOT, check_space, committed_sources, sha, write_verified_source_zip
 
-UNITS = {"multi-rests", "score-layout", "grouped-meter", "instrument-dsp", "portable-dsp", "source-separation"}
+UNITS = {"theory", "multi-rests", "score-layout", "grouped-meter", "instrument-dsp", "portable-dsp", "source-separation"}
 
 
 def check_table(members):

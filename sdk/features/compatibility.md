@@ -4,6 +4,8 @@
 
 [← SDK feature reference](README.md) · Machine-assisted text.
 
+[Chord and scale analysis](../theory/README.md#en) · Core 6.0 / OSTFP / MIDI / JSON Lines
+
 <a id="capabilities"></a>
 **[Maturity by feature](maturity.md) · [Integration readiness](maturity.md#integration)**
 

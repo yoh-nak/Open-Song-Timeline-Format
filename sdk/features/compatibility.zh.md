@@ -4,6 +4,8 @@
 
 [← SDK 功能目录与支持情况](README.zh.md) · 本文使用机器辅助编写。
 
+[和弦与音阶分析](../theory/README.md#zh) · Core 6.0 / OSTFP / MIDI / JSON Lines
+
 <a id="capabilities"></a>
 **[各功能的成熟度](maturity.zh.md) · [各目标集成情况](maturity.zh.md#integration)**
 

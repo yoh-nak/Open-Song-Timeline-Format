@@ -1,4 +1,25 @@
 {
+  "theory": {
+    "area": "notation",
+    "level": "preview",
+    "target": "../theory/README.md",
+    "en": [
+      "Chord and scale analysis",
+      "Windows x64, Python 3.12 and Node 24. Core 6.0 and OSTFP, JSON Lines. No live DAW or LLM test."
+    ],
+    "ja": [
+      "コード・スケール解析",
+      "Windows x64、Python 3.12 と Node 24。Core 6.0、OSTFP、JSON Lines。実機 DAW と LLM は未検証。"
+    ],
+    "es": [
+      "Análisis de acordes y escalas",
+      "Windows x64, Python 3.12 y Node 24. Core 6.0 y OSTFP, JSON Lines. Sin pruebas con DAW ni LLM."
+    ],
+    "zh": [
+      "和弦与音阶分析",
+      "Windows x64、Python 3.12 和 Node 24。Core 6.0、OSTFP、JSON Lines。未测试实际 DAW 或 LLM。"
+    ]
+  },
   "score-io": {
     "area": "files",
     "level": "stable",

@@ -5357,3 +5357,5 @@ Python development preview [ostf_sdk.project_sync](../sdk/python/README.md#manag
 ### Stored Project Sync
 
 Python development preview [StoredProjectSession](../sdk/python/README.md#stored-project-sync-preview) adds conditional SQLite saves and confirmed reload to ProjectSession. [Two connections and lost responses](../examples/sdk/tools-editing/README.md#stored-project-sync). No automatic merge, process crash recovery of unsaved edits or independent DAW verification.
+
+[Chord and scale analysis / コード・スケール解析](../sdk/theory/README.md) · Independent 0.1.0-rc.1, ostf.theory/1. Python SDK 1.1.28 supplies Core 6.0.0 and OSTFP readers. The host can compare note overlap and authored chart labels separately. Windows x64 Python 3.12.16 and Node 24.19.0, seven Python tests and JSON Lines host. No real DAW, LLM or audio inference. Next compare another OS and an independent host.

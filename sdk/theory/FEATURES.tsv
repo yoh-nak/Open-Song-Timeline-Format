@@ -1,0 +1,2 @@
+Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (no implied DAW support)	Maturity	Evidence or entry point
+Chord and scale analysis	Independent source	ostf_theory.analyze and ostf.theory/1 JSON Lines	Windows x64	Python 3.12.16 and Node 24.19.0 subprocess, no DAW or LLM	Preview	README.md

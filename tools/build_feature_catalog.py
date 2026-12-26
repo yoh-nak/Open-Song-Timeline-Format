@@ -27,7 +27,7 @@ TOPICS = {
 REGISTER = {
     "conversion": "svp vsqx vpr ustx dawproject recognition pdf-export musicxml-import musicxml-io",
     "score": "core-status arrangement",
-    "notation": "xml-status piano-staff delete stretch transpose quantize strength swing-quantize visits playhead rest-playhead reveal-playhead split-playhead",
+    "notation": "theory xml-status piano-staff delete stretch transpose quantize strength swing-quantize visits playhead rest-playhead reveal-playhead split-playhead",
     "effects": "dsp-status keys delay feedback both seek duck peak",
     "singing": "singing voice-binding voice-archive refresh-host stem-session hybrid audition-duet ipa midi",
     "pitch": "pitch audition offsets smoothing audio-editing",

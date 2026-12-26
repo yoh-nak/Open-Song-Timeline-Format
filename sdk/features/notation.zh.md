@@ -6,12 +6,21 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[乐谱编辑与 MusicXML](#xml-status) · [钢琴谱跨谱表移动、符杠和休止符编辑](#piano-staff) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [摇摆量化](#swing-quantize) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead) · [在当前小节前拆分休止符](#split-playhead)
+[和弦与音阶分析](#theory) · [乐谱编辑与 MusicXML](#xml-status) · [钢琴谱跨谱表移动、符杠和休止符编辑](#piano-staff) · [删除乐句](#delete) · [伸缩乐句](#stretch) · [乐句移调](#transpose) · [量化音符起点](#quantize) · [量化强度](#strength) · [摇摆量化](#swing-quantize) · [检查反复演奏位置](#visits) · [定位正在演奏的音符](#playhead) · [跟踪多小节休止符](#rest-playhead) · [展开当前演奏的小节](#reveal-playhead) · [在当前小节前拆分休止符](#split-playhead)
 
 本文使用机器辅助编写。
 
 <a id="recognition"></a>
 [乐谱识别 · PDF / PNG → OSTF](conversion.zh.md#recognition) · [乐谱 PDF 导出 · OSTF → PDF](conversion.zh.md#pdf-export)
+
+<a id="theory"></a>
+## 和弦与音阶分析
+
+根据音级集合、已保存的音符或和弦进行比较转位与音阶候选。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows x64、Python 3.12 和 Node 24。Core 6.0、OSTFP、JSON Lines。未测试实际 DAW 或 LLM。 | [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 乐谱编辑与 MusicXML

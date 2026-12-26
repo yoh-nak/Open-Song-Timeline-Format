@@ -6,12 +6,21 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[Notation / MusicXML](#xml-status) · [Piano staff, beam and rest editing](#piano-staff) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead) · [Split a rest before the playing bar](#split-playhead)
+[Chord and scale analysis](#theory) · [Notation / MusicXML](#xml-status) · [Piano staff, beam and rest editing](#piano-staff) · [Delete a phrase](#delete) · [Stretch a phrase](#stretch) · [Transpose a phrase](#transpose) · [Quantize note onsets](#quantize) · [Quantize strength](#strength) · [Swing quantize](#swing-quantize) · [Inspect repeated notes](#visits) · [Locate sounding notes](#playhead) · [Follow a multi-measure rest](#rest-playhead) · [Reveal the playing measure](#reveal-playhead) · [Split a rest before the playing bar](#split-playhead)
 
 Machine-assisted text.
 
 <a id="recognition"></a>
 [Score recognition · PDF / PNG → OSTF](conversion.md#recognition) · [Score PDF export · OSTF → PDF](conversion.md#pdf-export)
+
+<a id="theory"></a>
+## Chord and scale analysis
+
+Rank chord inversions and scales from a pitch set, saved notes or a chord chart.
+
+| Current support | Usage and evidence |
+|---|---|
+| Windows x64, Python 3.12 and Node 24. Core 6.0 and OSTFP, JSON Lines. No live DAW or LLM test. | [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## Notation / MusicXML
