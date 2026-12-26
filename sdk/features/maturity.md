@@ -408,7 +408,7 @@ The Windows examples synthesize offline from notes and explicit phonemes. The ho
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Internal Python singing engine](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Internal offline PCM implementation on Windows. No public Python API. |
-| [External singing engines](singing.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | Host-selected offline workers exchange JSON and PCM. Optional CLAP example plays prepared audio. No general native SDK plug-in ABI. |
+| [External singing engines](singing.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | The host exchanges JSON and PCM with an offline worker. CLAP plays prepared audio. Studio Singer verified two voices on Windows x64. No general plug-in ABI. |
 | [Vocal playback from OSTFP](singing.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · Two voices. Stored playback uses Node and the built TypeScript SDK without Python or fonts. C# samples matched across all three modes. Identity mismatches rejected. |
 | [Play a range of saved vocals](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | Read a selected range from a two-voice OSTFP without resynthesis. The Node example checked 16 selections and eight refusals. |
 | [Hybrid vocal playback](singing.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | Windows C++17 and CPython switch each voice between saved audio and offline synthesis. |

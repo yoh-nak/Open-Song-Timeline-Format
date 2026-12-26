@@ -408,7 +408,7 @@ Los ejemplos de Windows sintetizan sin conexión a partir de notas y fonemas exp
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Motor interno de canto en Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Implementación interna PCM sin conexión en Windows. Sin API pública de Python. |
-| [Motores de canto externos](singing.es.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | El anfitrión intercambia JSON y PCM con procesos sin conexión. El ejemplo CLAP reproduce audio preparado. Sin ABI general de complementos. |
+| [Motores de canto externos](singing.es.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | El host intercambia JSON y PCM con un proceso sin conexión. CLAP reproduce audio preparado. Studio Singer verificó dos voces en Windows x64. Sin ABI general de complementos. |
 | [Reproducción vocal desde OSTFP](singing.es.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · Dos voces. Node y el SDK TypeScript compilado reproducen audio guardado sin Python ni fuentes. Las muestras C# coincidieron en los tres modos. Se rechazan identidades incorrectas. |
 | [Reproducir un tramo guardado](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | Lee un tramo de un OSTFP de dos voces sin volver a sintetizar. El ejemplo Node probó 16 selecciones y ocho rechazos. |
 | [Reproducción vocal híbrida](singing.es.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | C++17 y CPython en Windows alternan audio guardado y síntesis sin conexión por voz. |

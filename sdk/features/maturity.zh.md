@@ -408,7 +408,7 @@ Windows 参考示例按指定音符和音素离线合成，宿主为各声部选
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Python 内部歌声引擎](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Windows 离线 PCM 内部实现，无公开 Python 接口。 |
-| [外部歌声引擎](singing.zh.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | 宿主与离线进程交换 JSON 和 PCM。可选 CLAP 示例播放预备音频。未提供通用插件 ABI。 |
+| [外部歌声引擎](singing.zh.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | 宿主与离线进程交换 JSON 和 PCM。CLAP 示例播放预备音频。Windows x64 上的 Studio Singer 已验证两个声部。未提供通用插件 ABI。 |
 | [OSTFP 歌声回放与重新合成](singing.zh.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · 双声部 ipa-voice-transfer/1。Node 和已构建的 TypeScript SDK 可在没有 Python 或声库时回放。三条路径的 C# 样本一致。包或配唱身份不符时停止。 |
 | [回放已保存歌声的片段](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | 从二声部 OSTFP 中读取指定范围，无需重新合成。Node 示例检查了 16 个区段和 8 种拒绝情况。 |
 | [混合歌声回放](singing.zh.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。 |

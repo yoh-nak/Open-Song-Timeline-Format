@@ -9,7 +9,7 @@
 | Studio | SDK connected | Partial | Studio native | Unconfirmed |
 |---|---:|---:|---:|---:|
 | main | 8 | 0 | 7 | 19 |
-| Local development | 21 | 1 | 7 | 5 |
+| Local development | 22 | 1 | 7 | 4 |
 
 - [main · ae6476f](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md) · SDK [a577b5a](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/a577b5ae469e72ad587ad8d5c6058dfb273d3d08)
 - Local development · `codex/sdk-1-compatibility` · `87b637c83ce4f78d70f940496534361d1e202200` · SDK [1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/3c0c143b745afa5e3158a67bd0100c90a3409611)
@@ -96,7 +96,13 @@ Windows x64 records cover offline sidechain WAV and MusicXML copies. No new app 
 | Operation | main | Local development | Evidence |
 |---|---|---|---|
 | Synthesize vocals with Studio’s Singer | Studio native | Studio native | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · DEV `Singer.cpp:17` |
-| Call the SDK IPA example or external singing worker | Unconfirmed | Unconfirmed | Related · DEV `SDK_REPLACEMENT_AUDIT.md:25` |
+| Call the SDK offline IPA worker from Formant Singer | Unconfirmed | SDK connected | DEV `SdkSinger.h` · `singing_tests.cpp --sdk-voice` · [check_studio.py](../examples/sdk/offline-singing/clap/check_studio.py) |
+
+Local singing recheck only, 2026-12-26. Windows x64, CPython 3.12.16. Two voice/profile pairs matched the SDK reference bytes. The lead passed JUCE processor playback at 44.1/48/96 kHz. This does not verify the clipboard UI, a DAW session or live synthesis. The original MIDI instrument remains independent.
+
+- Studio `codex/sdk-1-1-28` · `c9276185357d0f3113246b96e56712c47834ab92` · SDK 1.1.28 `79bc4952583accfb0d1d65a9db8c9f11f8637ecc` + `codex/studio-singer-128`
+- `python -I -B -X utf8 examples/sdk/offline-singing/clap/check_studio.py --processor <ostf_singing_tests>`
+- `mixed.ostf` · `voice.lead / extended` + `voice.lower / compact-wide` · `OSTFPCM1` · 48 kHz · start 21000 · 231480 frames
 
 <a id="tools"></a>
 ## OSTF Tools

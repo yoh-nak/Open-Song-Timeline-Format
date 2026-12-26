@@ -9,7 +9,7 @@
 | Studio | SDK接続 | 一部接続 | Studio独自 | 未確認 |
 |---|---:|---:|---:|---:|
 | main | 8 | 0 | 7 | 19 |
-| ローカル開発版 | 21 | 1 | 7 | 5 |
+| ローカル開発版 | 22 | 1 | 7 | 4 |
 
 - [main · ae6476f](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md) · SDK [a577b5a](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/a577b5ae469e72ad587ad8d5c6058dfb273d3d08)
 - ローカル開発版 · `codex/sdk-1-compatibility` · `87b637c83ce4f78d70f940496534361d1e202200` · SDK [1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/3c0c143b745afa5e3158a67bd0100c90a3409611)
@@ -96,7 +96,13 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 | 操作と範囲 | main | ローカル開発版 | 根拠 |
 |---|---|---|---|
 | Studioの歌声音源。StudioのSingerを使用。SDK付属のIPA合成例とは別の実装。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · DEV `Singer.cpp:17` |
-| SDKのIPA合成・外部ワーカー。SDK側の合成例やNodeとPythonの連携実績だけでは、Studioでの利用は未確認。 | 未確認 | 未確認 | 関連資料 · DEV `SDK_REPLACEMENT_AUDIT.md:25` |
+| Formant Singer から SDK の IPA 外部ワーカーを呼び出してオフライン合成 | 未確認 | SDK接続 | DEV `SdkSinger.h` · `singing_tests.cpp --sdk-voice` · [check_studio.py](../examples/sdk/offline-singing/clap/check_studio.py) |
+
+2026-12-26 にローカル開発版の歌声合成のみ再確認。Windows x64、CPython 3.12.16 で2声部の出力が SDK の直接出力とバイト単位で一致。主声は JUCE プロセッサで 44.1／48／96 kHz の再生を確認。クリップボードの画面操作、DAW 実機、リアルタイム合成は未検証。従来の MIDI 歌唱は Studio 独自のままです。
+
+- Studio `codex/sdk-1-1-28` · `c9276185357d0f3113246b96e56712c47834ab92` · SDK 1.1.28 `79bc4952583accfb0d1d65a9db8c9f11f8637ecc` + `codex/studio-singer-128`
+- `python -I -B -X utf8 examples/sdk/offline-singing/clap/check_studio.py --processor <ostf_singing_tests>`
+- `mixed.ostf` · `voice.lead / extended` + `voice.lower / compact-wide` · `OSTFPCM1` · 48 kHz · start 21000 · 231480 frames
 
 <a id="tools"></a>
 ## OSTF Tools

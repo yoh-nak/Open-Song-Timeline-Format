@@ -1,5 +1,12 @@
 # 開発引き継ぎ記録
 
+### 2026-12-26 · codex/studio-singer-128 · Studio の歌声合成
+
+SDK 1.1.28（`79bc49525`）と Studio `c927618` の JUCE プロセッサを Windows x64、CPython 3.12.16 で照合。
+[実行方法と範囲](STUDIO_INTEGRATION.ja.md#singing) のとおり、外部ワーカーを呼び出す2声部と主声の再生を確認した。
+カタログ生成確認と12件のテストが成功。形式、公開 API、配布物は変更していない。
+次は Studio の VST3 ホストでファイル選択、貼り付け、再生とプロジェクト再読込を検証する。macOS と実機試聴は未確認。
+
 ### 2026-12-21 · develop · 04b2f4d37 · MacのVST3複数台とMIDI提案
 
 [実行手順](MAC_PLUGINS.md#ja) · [macOS 15の検証記録](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50719873300/job/156509382684)。同一プロセスにVST3を2台開き、値・音声・状態の分離を確認。arm64ではVST3同士とCLAP併用のOSTFP保存・再起動・競合拒否・Undoを照合。試聴とテイク採用はarm64とRosettaで各12件、WindowsのJS版は11件が通過。実DAWとMIDIの実音源出力は未検証。公開SDK 1.1.27の重複検証用ZIPは原本とのSHA-256一致を確認して53,370,341バイト削除。次は選択トラックの音源で発音・停止を測り、PYTHONPATH=sdk/python/src で python3 examples/sdk/tool-session/vst3_consumer.py BUILD を再実行する。
