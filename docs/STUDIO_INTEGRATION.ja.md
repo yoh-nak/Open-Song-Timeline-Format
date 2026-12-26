@@ -9,10 +9,11 @@
 | Studio | SDK接続 | 一部接続 | Studio独自 | 未確認 |
 |---|---:|---:|---:|---:|
 | main | 8 | 0 | 7 | 19 |
-| ローカル開発版 | 22 | 1 | 7 | 4 |
+| ローカル開発版 | 22 | 3 | 5 | 4 |
 
 - [main · ae6476f](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md) · SDK [a577b5a](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/a577b5ae469e72ad587ad8d5c6058dfb273d3d08)
 - ローカル開発版 · `codex/sdk-1-compatibility` · `87b637c83ce4f78d70f940496534361d1e202200` · SDK [1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/3c0c143b745afa5e3158a67bd0100c90a3409611)
+- 2026-12-26 · [Studio / Pitch](#pitch) · `codex/sdk-1-1-28` · SDK 1.1.28 + `codex/studio-singer-128`
 
 両列は同じ34操作を比較します。公開ソースへのリンクはmainのものです。開発版のファイル名と行番号は未公開の調査時点を示します。開発版の結果から配布版への収録は判断できません。
 
@@ -78,8 +79,12 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 
 | 操作と範囲 | main | ローカル開発版 | 根拠 |
 |---|---|---|---|
-| 音声のピッチ変更。Studio内のAudioPitchWarpを確認。SDKのoffline-pitch-v1への接続は未確認。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` |
-| 音高の解析。Studioのピッチ解析コードあり。SDKの音高測定を使っているかは未確認。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · DEV `AudioPitchAnalysis.h:10` |
+| 音声のピッチ変更。通常再生は AudioPitchWarp、選択した単音の WAV 書き出しは SDK。 | Studio独自 | 一部接続 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` · `SdkPitch.cpp` |
+| 音高の解析。通常のガイドは Studio、単音の書き出し時は SDK の C++ 測定例。 | Studio独自 | 一部接続 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · DEV `AudioPitchAnalysis.h:10` · `SdkPitch.cpp` |
+
+2026-12-26 · `codex/sdk-1-1-28` · ピッチピアノロールの単音を右クリックし、元音声の選択区間を別ファイルに保存。モノラル PCM16 WAV、16～48 kHz、約50 ms～2秒、80～1000 Hz の連続した有声音、±600 セント。Windows のアダプター試験で音高中央値を照合し、3件の PCM が完全一致。画面操作・聴感・macOS は未確認。
+
+`ostf_pitch_probe --sdk-note` · [C++](../sdk/portable-dsp/examples/mono_pitch.hpp) · [Python / PCM](../sdk/portable-dsp/examples/check_studio_pitch.py)
 
 <a id="separation"></a>
 ## HPSS / pitch-comb

@@ -1643,19 +1643,19 @@
     "target": "../portable-dsp/FEATURES.tsv",
     "en": [
       "Offline pitch processing",
-      "Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate."
+      "Mono PCM16 C ABI and C++ single-note measurement example. Studio exports a separate WAV only."
     ],
     "ja": [
       "オフライン音程処理",
-      "C ABIのモノラルPCM16レンダリングが対象です。試聴・編集の試作は別に扱います。"
+      "C ABI のモノラル PCM16 処理と C++ の単音測定例。Studio は別 WAV への書き出しのみ。"
     ],
     "es": [
       "Procesamiento de tono sin conexión",
-      "Renderizado PCM16 mono mediante ABI de C. Las pruebas de escucha y edición son independientes."
+      "ABI de C para PCM16 mono y ejemplo C++ de medición de una nota. Studio solo exporta un WAV aparte."
     ],
     "zh": [
       "离线音高处理",
-      "仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。"
+      "单声道 PCM16 C ABI 和 C++ 单音测量示例。Studio 仅导出独立 WAV。"
     ]
   },
   "audio-editing": {

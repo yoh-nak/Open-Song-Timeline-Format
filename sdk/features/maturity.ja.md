@@ -348,7 +348,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [オフライン音程処理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | C ABIのモノラルPCM16レンダリングが対象です。試聴・編集の試作は別に扱います。 |
+| [オフライン音程処理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | C ABI のモノラル PCM16 処理と C++ の単音測定例。Studio は別 WAV への書き出しのみ。 |
 | [音声区間の編集](pitch.ja.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | ◇ | ? | Python試作で解析区間と境界を確認。52区間でWAV 156件が一致しました。 外部機器・LLMからホストへの編集指示は計画中。 |
 | [音声のワープ処理](pitch.ja.md#audio-editing)<a id="scope-warp-render"></a> | **◇** | × | × | — | × | 時間伸縮を伴う音声生成は計画段階です。解析区間の選択だけでは録音の長さは変わりません。 |
 | [音程カーブの切り出し・延長](pitch.ja.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python・Nodeで端点の丸め方を指定した切り出し12件と単音の延長48件でWAVが一致。 |

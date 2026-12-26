@@ -17,7 +17,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64、Node 24 と導入済み C ABI 1 または C++17 で各12件一致。44.1 kHz モノラルの単一有声区間。SDK外の試作。実DAW・聴感未確認。 | [C99境界試験](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.ja.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) |
+| Windows x64、Node 24 と C ABI 1 または C++17 で各12件一致（44.1 kHz、単一有声区間）。Studio の単音 WAV 書き出しで Windows 3件の PCM 一致。通常再生・聴感は対象外。 | [C99境界試験](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.ja.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Studio](../portable-dsp/examples/check_studio_pitch.py) |
 
 <a id="audition"></a>
 ## 聴き比べ

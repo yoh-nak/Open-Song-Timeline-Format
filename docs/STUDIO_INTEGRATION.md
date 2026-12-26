@@ -9,10 +9,11 @@
 | Studio | SDK connected | Partial | Studio native | Unconfirmed |
 |---|---:|---:|---:|---:|
 | main | 8 | 0 | 7 | 19 |
-| Local development | 22 | 1 | 7 | 4 |
+| Local development | 22 | 3 | 5 | 4 |
 
 - [main · ae6476f](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md) · SDK [a577b5a](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/a577b5ae469e72ad587ad8d5c6058dfb273d3d08)
 - Local development · `codex/sdk-1-compatibility` · `87b637c83ce4f78d70f940496534361d1e202200` · SDK [1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/3c0c143b745afa5e3158a67bd0100c90a3409611)
+- 2026-12-26 · [Studio / Pitch](#pitch) · `codex/sdk-1-1-28` · SDK 1.1.28 + `codex/studio-singer-128`
 
 The columns cover the same 34 operations. Only main has public Studio source links. Local file and line references describe an unpublished snapshot. A difference does not imply a release.
 
@@ -78,8 +79,12 @@ Windows x64 records cover offline sidechain WAV and MusicXML copies. No new app 
 
 | Operation | main | Local development | Evidence |
 |---|---|---|---|
-| Change pitch with AudioPitchWarp · offline-pitch-v1 unconfirmed | Studio native | Studio native | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` |
-| Analyse pitch with the Studio detector | Studio native | Studio native | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · DEV `AudioPitchAnalysis.h:10` |
+| Pitch change via AudioPitchWarp for playback and SDK for single-note export | Studio native | Partial | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` · `SdkPitch.cpp` |
+| Studio guide analysis and SDK C++ measurement example on single-note export | Studio native | Partial | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · DEV `AudioPitchAnalysis.h:10` · `SdkPitch.cpp` |
+
+2026-12-26 · `codex/sdk-1-1-28` · Right-click one pitch note to export the source range separately. Mono PCM16 WAV, 16–48 kHz, about 50 ms to 2 s, continuous voicing at 80–1000 Hz, ±600 cents. Windows adapter tests matched median pitch and exact PCM in three cases. GUI, listening and macOS unverified.
+
+`ostf_pitch_probe --sdk-note` · [C++](../sdk/portable-dsp/examples/mono_pitch.hpp) · [Python / PCM](../sdk/portable-dsp/examples/check_studio_pitch.py)
 
 <a id="separation"></a>
 ## HPSS / pitch-comb

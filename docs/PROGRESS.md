@@ -1,4 +1,10 @@
 # 開発引き継ぎ記録
+### 2026-12-26 · codex/studio-singer-128 · Studio のピッチ編集
+
+1.1.28 の Python yin-cmnd-v1 を単音用 C++ 例に移植。公開 ABI 変更なし。Studio の codex/sdk-1-1-28 で
+`ostf_pitch_probe` をビルドし、SDK の `sdk/portable-dsp/examples/pitch_pcm.cpp` を C++17 で別途コンパイル。
+`python sdk/portable-dsp/examples/check_studio_pitch.py --probe <ostf_pitch_probe> --reference <pitch_pcm>`
+で Windows x64 の 16 / 44.1 / 48 kHz の音高中央値と出力 PCM を確認。[範囲](STUDIO_INTEGRATION.ja.md#pitch) は書き出しのみ。
 
 ### 2026-12-26 · codex/studio-singer-128 · Studio の歌声合成
 

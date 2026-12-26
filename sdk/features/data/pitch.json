@@ -3,26 +3,26 @@
     "en": {
       "name": "Pitch editing",
       "purpose": "Retune a measured monophonic phrase with a cents curve while preserving frame count.",
-      "status": "Windows x64, Node 24 + installed C ABI 1 or C++17, 12 exact replays each. Single voiced span, mono 44.1 kHz. External experiment, no DAW or listening checks.",
-      "links": "[C99 edge study](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py)"
+      "status": "Windows x64, Node 24 with C ABI 1 or C++17, 12 exact replays each (44.1 kHz mono, one voiced span). Studio single-note WAV export matched PCM in three Windows cases. No playback or listening check.",
+      "links": "[C99 edge study](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Studio](../portable-dsp/examples/check_studio_pitch.py)"
     },
     "ja": {
       "name": "ピッチ編集",
       "purpose": "単旋律の測定音高を基にセント単位で音程を変え、元のフレーム数を保ちます。",
-      "status": "Windows x64、Node 24 と導入済み C ABI 1 または C++17 で各12件一致。44.1 kHz モノラルの単一有声区間。SDK外の試作。実DAW・聴感未確認。",
-      "links": "[C99境界試験](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.ja.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py)"
+      "status": "Windows x64、Node 24 と C ABI 1 または C++17 で各12件一致（44.1 kHz、単一有声区間）。Studio の単音 WAV 書き出しで Windows 3件の PCM 一致。通常再生・聴感は対象外。",
+      "links": "[C99境界試験](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.ja.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Studio](../portable-dsp/examples/check_studio_pitch.py)"
     },
     "es": {
       "name": "Edición de tono",
       "purpose": "Afina una frase monofónica medida con una curva en cents y conserva su duración.",
-      "status": "Windows x64, Node 24 con C ABI 1 instalado o C++17, 12 coincidencias por ruta. Un intervalo sonoro mono de 44,1 kHz. Ensayo externo sin DAW ni escucha.",
-      "links": "[Prueba de bordes C99](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.es.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py)"
+      "status": "Windows x64, Node 24 con ABI C 1 o C++17, 12 casos idénticos por ruta (44,1 kHz mono, un tramo sonoro). Exportación de una nota WAV en Studio con PCM idéntico en tres casos de Windows. Sin prueba de reproducción ni escucha.",
+      "links": "[Prueba de bordes C99](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.es.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Studio](../portable-dsp/examples/check_studio_pitch.py)"
     },
     "zh": {
       "name": "音高编辑",
       "purpose": "根据单声部测量值用音分曲线调整音高，保持帧数。",
-      "status": "Windows x64，Node 24 配合已安装的 C ABI 1 或 C++17，每条路径 12 项一致。仅限 44.1 kHz 单声道的单个有声区间。SDK 外部实验，未验证实际 DAW 或听感。",
-      "links": "[C99 边界测试](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.zh.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py)"
+      "status": "Windows x64，Node 24 配合 C ABI 1 或 C++17 各 12 例一致（44.1 kHz 单声道，单个有声段）。Studio 单音 WAV 导出的三项 Windows 测试中 PCM 一致。未验证播放和听感。",
+      "links": "[C99 边界测试](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.zh.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Studio](../portable-dsp/examples/check_studio_pitch.py)"
     }
   },
   "audition": {

@@ -9,10 +9,11 @@
 | Studio | 已接入 SDK | 部分接入 | Studio 自有 | 未确认 |
 |---|---:|---:|---:|---:|
 | main | 8 | 0 | 7 | 19 |
-| 本地开发版 | 22 | 1 | 7 | 4 |
+| 本地开发版 | 22 | 3 | 5 | 4 |
 
 - [main · ae6476f](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md) · SDK [a577b5a](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/a577b5ae469e72ad587ad8d5c6058dfb273d3d08)
 - 本地开发版 · `codex/sdk-1-compatibility` · `87b637c83ce4f78d70f940496534361d1e202200` · SDK [1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/3c0c143b745afa5e3158a67bd0100c90a3409611)
+- 2026-12-26 · [Studio / Pitch](#pitch) · `codex/sdk-1-1-28` · SDK 1.1.28 + `codex/studio-singer-128`
 
 两列比较相同的 34 个操作。公开源码链接指向 main，本地文件名和行号对应未公开的开发快照，不能据此判断发行版是否包含这些功能。
 
@@ -78,8 +79,12 @@
 
 | 操作与范围 | main | 本地开发版 | 依据 |
 |---|---|---|---|
-| 用 AudioPitchWarp 改变音高，未确认 offline-pitch-v1 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` |
-| 使用 Studio 自有音高分析 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · DEV `AudioPitchAnalysis.h:10` |
+| 常规播放使用 AudioPitchWarp，单音导出使用 SDK | Studio 自有 | 部分接入 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` · `SdkPitch.cpp` |
+| 常规分析使用 Studio，单音导出使用 SDK 的 C++ 测量示例 | Studio 自有 | 部分接入 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · DEV `AudioPitchAnalysis.h:10` · `SdkPitch.cpp` |
+
+2026-12-26 · `codex/sdk-1-1-28` · 右键单击一个音符，将源音频选区另存。单声道 PCM16 WAV，16–48 kHz，约 50 毫秒至 2 秒，80–1000 Hz 连续有声音，±600 音分。Windows 适配器的三项测试中音高中位数吻合，PCM 完全一致。界面、听感和 macOS 尚未验证。
+
+`ostf_pitch_probe --sdk-note` · [C++](../sdk/portable-dsp/examples/mono_pitch.hpp) · [Python / PCM](../sdk/portable-dsp/examples/check_studio_pitch.py)
 
 <a id="separation"></a>
 ## HPSS / pitch-comb

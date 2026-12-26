@@ -348,7 +348,7 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Procesamiento de tono sin conexión](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | Renderizado PCM16 mono mediante ABI de C. Las pruebas de escucha y edición son independientes. |
+| [Procesamiento de tono sin conexión](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | ABI de C para PCM16 mono y ejemplo C++ de medición de una nota. Studio solo exporta un WAV aparte. |
 | [Edición de intervalos de audio](pitch.es.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | ◇ | ? | Prototipo Python para ventanas y límites. Coincidieron 156 WAV en 52 intervalos. Se prevén solicitudes de dispositivos y LLM mediante el anfitrión. |
 | [Renderizado de deformación temporal](pitch.es.md#audio-editing)<a id="scope-warp-render"></a> | **◇** | × | × | — | × | Se prevé modificar la duración del audio. Elegir la ventana de análisis conserva la duración. |
 | [Recorte y extensión de curvas de tono](pitch.es.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python y Node coincidieron en 12 recortes WAV con redondeo explícito y 48 extensiones monofónicas. |

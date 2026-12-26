@@ -17,7 +17,7 @@ Retune a measured monophonic phrase with a cents curve while preserving frame co
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64, Node 24 + installed C ABI 1 or C++17, 12 exact replays each. Single voiced span, mono 44.1 kHz. External experiment, no DAW or listening checks. | [C99 edge study](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) |
+| Windows x64, Node 24 with C ABI 1 or C++17, 12 exact replays each (44.1 kHz mono, one voiced span). Studio single-note WAV export matched PCM in three Windows cases. No playback or listening check. | [C99 edge study](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Studio](../portable-dsp/examples/check_studio_pitch.py) |
 
 <a id="audition"></a>
 ## A/B

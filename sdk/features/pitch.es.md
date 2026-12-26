@@ -17,7 +17,7 @@ Afina una frase monofónica medida con una curva en cents y conserva su duració
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64, Node 24 con C ABI 1 instalado o C++17, 12 coincidencias por ruta. Un intervalo sonoro mono de 44,1 kHz. Ensayo externo sin DAW ni escucha. | [Prueba de bordes C99](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.es.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) |
+| Windows x64, Node 24 con ABI C 1 o C++17, 12 casos idénticos por ruta (44,1 kHz mono, un tramo sonoro). Exportación de una nota WAV en Studio con PCM idéntico en tres casos de Windows. Sin prueba de reproducción ni escucha. | [Prueba de bordes C99](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.es.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Studio](../portable-dsp/examples/check_studio_pitch.py) |
 
 <a id="audition"></a>
 ## A/B
