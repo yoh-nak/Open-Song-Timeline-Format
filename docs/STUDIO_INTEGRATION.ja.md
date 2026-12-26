@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](STUDIO_INTEGRATION.md) [![日本語](images/nav/lang-ja.svg)](STUDIO_INTEGRATION.ja.md) [![Español](images/nav/lang-es.svg)](STUDIO_INTEGRATION.es.md) [![简体中文](images/nav/lang-zh.svg)](STUDIO_INTEGRATION.zh.md)
 
-[SDK対応表](../sdk/features/compatibility.ja.md#integration) · [機能別成熟度](../sdk/features/maturity.ja.md)
+[SDK対応表](../sdk/features/compatibility.ja.md) · [機能別成熟度](../sdk/features/maturity.ja.md)
 
 公開版はmain列、開発版はA列・B列を別々に見てください。AとBは異なるブランチです。機能名から成熟度表の該当箇所を開けます。↳ はその機能に含まれる個別の操作です。
 

@@ -82,21 +82,3 @@ Reference fixtures only. A saved state is evidence for recall. It does not estab
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | Separate CPU library. Guided mode needs note spans and Hz. [Status](analysis.md#attacks) | None |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | Build separately. Enable C ABI for C consumers. | None |
 | [Tools](../../examples/sdk/tool-session/README.md) | Host + adapter | Compatible module, host permission and negotiated operations. | Plug-in dependent |
-
-<a id="integration"></a>
-## Integration and verification
-
-[Studio](../../docs/STUDIO_INTEGRATION.md) · **main / A / B** · ● SDK connected · ◐ partial · × no SDK on this path · ? unverified · — outside SDK scope
-
-[File conversion](../../docs/STUDIO_INTEGRATION.md#area-conversion) · [Pitch and audio editing](../../docs/STUDIO_INTEGRATION.md#area-pitch) · [Singing, pronunciation and casting](../../docs/STUDIO_INTEGRATION.md#area-voice) · [Singing hosts, playback and resynthesis](../../docs/STUDIO_INTEGRATION.md#area-voice-host)
-
-| Task | Standalone | C ABI | External app or reference host | Studio |
-|---|---|---|---|---|
-| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [● / ● / ●](../../docs/STUDIO_INTEGRATION.md#ostfp) OSTFP |
-| [MusicXML](conversion.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Notation export compared with MIDI playback | [? / ● / ?](../../docs/STUDIO_INTEGRATION.md#musicxml) Tempo and repeats |
-| Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | [? / ? / ?](../../docs/STUDIO_INTEGRATION.md#area-sound) Keys |
-| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [? / ● / ?](../../docs/STUDIO_INTEGRATION.md#dsp) WAV |
-| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Status](pitch.md#pitch) | [? / ? / ●](../../docs/STUDIO_INTEGRATION.md#pitch) Single note |
-| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[Status](analysis.md#separation) | [? / ? / ?](../../docs/STUDIO_INTEGRATION.md#separation) HPSS |
-| Singing | [Python](../../examples/sdk/singing/README.md) | — | [Node → C#](singing.md#stem-session) · [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [? / ? / ●](../../docs/STUDIO_INTEGRATION.md#area-voice-host) SDK render |
-| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [● / ● / ●](../../docs/STUDIO_INTEGRATION.md#tools) VST3 |

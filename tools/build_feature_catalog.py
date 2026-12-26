@@ -173,7 +173,9 @@ def render(records, lang):
         ("engines", ("Engines and dependencies", "エンジン・外部依存関係", "Motores y dependencias", "引擎与外部依赖")),
         ("integration", ("Integration and Studio", "統合・Studio連携", "Integración y Studio", "集成与 Studio")),
     ):
-        index.append(f'- {anchor(key)}[{titles[i]}]({filename(REFERENCE)}#{key})')
+        target = (STUDIO.removesuffix("#").format(lang="" if lang == "en" else "." + lang)
+                  if key == "integration" else f"{filename(REFERENCE)}#{key}")
+        index.append(f'- {anchor(key)}[{titles[i]}]({target})')
     yield edition(INDEX, lang), "\n".join(index) + "\n"
 
 
@@ -746,7 +748,7 @@ def main():
         link += f" · [{CONNECTION_TITLE[LANGS.index(lang)]}]({edition(MATURITY_PAGE, lang).name}#integration)"
         body = before + start + "\n**" + link + "**\n\n" + end + after
         tables = re.findall(r"(?:^\|.*\|\n)+", body, re.M)
-        if len(tables) != 5 or any(len(set(line.count("|") for line in table.splitlines())) != 1 for table in tables):
+        if len(tables) != 4 or any(len(set(line.count("|") for line in table.splitlines())) != 1 for table in tables):
             raise SystemExit(f"Unexpected compatibility table shape in {path}")
         for line in body.splitlines():
             plain = LINK.sub(r"\1", line)

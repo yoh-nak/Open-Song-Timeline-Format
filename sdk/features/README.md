@@ -31,4 +31,4 @@ Select an operation for its purpose, current support and evidence. Some examples
 - <a id="formats"></a>[Formats](compatibility.md#formats)
 - <a id="hosts"></a>[Plug-in hosts](compatibility.md#hosts)
 - <a id="engines"></a>[Engines and dependencies](compatibility.md#engines)
-- <a id="integration"></a>[Integration and Studio](compatibility.md#integration)
+- <a id="integration"></a>[Integration and Studio](../../docs/STUDIO_INTEGRATION.md)

@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](STUDIO_INTEGRATION.md) [![日本語](images/nav/lang-ja.svg)](STUDIO_INTEGRATION.ja.md) [![Español](images/nav/lang-es.svg)](STUDIO_INTEGRATION.es.md) [![简体中文](images/nav/lang-zh.svg)](STUDIO_INTEGRATION.zh.md)
 
-[SDK compatibility](../sdk/features/compatibility.md#integration) · [Feature maturity](../sdk/features/maturity.md)
+[SDK compatibility](../sdk/features/compatibility.md) · [Feature maturity](../sdk/features/maturity.md)
 
 Read the three columns separately. main is public. A and B are independent local branches. Follow each feature name to its SDK scope. ↳ gives a narrower operation.
 

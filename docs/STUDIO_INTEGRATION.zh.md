@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](STUDIO_INTEGRATION.md) [![日本語](images/nav/lang-ja.svg)](STUDIO_INTEGRATION.ja.md) [![Español](images/nav/lang-es.svg)](STUDIO_INTEGRATION.es.md) [![简体中文](images/nav/lang-zh.svg)](STUDIO_INTEGRATION.zh.md)
 
-[SDK 兼容表](../sdk/features/compatibility.zh.md#integration) · [功能成熟度](../sdk/features/maturity.zh.md)
+[SDK 兼容表](../sdk/features/compatibility.zh.md) · [功能成熟度](../sdk/features/maturity.zh.md)
 
 main 为公开版，A 与 B 是不同的本地分支。点击功能名查看成熟度表。↳ 表示具体操作。
 

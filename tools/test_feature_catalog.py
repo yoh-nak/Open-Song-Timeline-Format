@@ -17,6 +17,12 @@ class CatalogTests(unittest.TestCase):
         for suffix in ("", ".ja", ".es", ".zh"):
             maturity = (root / f"sdk/features/maturity{suffix}.md").read_text("utf8")
             studio = (root / f"docs/STUDIO_INTEGRATION{suffix}.md").read_text("utf8")
+            index = (root / f"sdk/features/README{suffix}.md").read_text("utf8")
+            compatibility = (root / f"sdk/features/compatibility{suffix}.md").read_text("utf8")
+            self.assertIn(f"](../../docs/STUDIO_INTEGRATION{suffix}.md)", index)
+            self.assertNotIn('<a id="integration"></a>', compatibility)
+            self.assertNotIn(f"compatibility{suffix}.md#integration", index + studio)
+
             def groups(text):
                 return re.findall(r'<a id="(daw|area-[^"]+)"></a>\n## (.+)', text)
             self.assertEqual(groups(studio), groups(maturity))

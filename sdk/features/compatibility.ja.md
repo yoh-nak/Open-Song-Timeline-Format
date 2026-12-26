@@ -82,21 +82,3 @@
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立したCPUライブラリ。音高指定時は区間と周波数が必要です。 [状況](analysis.ja.md#attacks) | 不要 |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | 別途ビルド。Cから使う場合はC ABIを有効化。 | 不要 |
 | [Tools](../../examples/sdk/tool-session/README.md) | ホスト＋アダプター | 対応モジュール、ホストの許可、合意した操作が必要です。 | プラグイン次第 |
-
-<a id="integration"></a>
-## 統合・検証状況一覧
-
-[Studio](../../docs/STUDIO_INTEGRATION.ja.md) · **main / A / B** · ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
-
-[ファイル変換](../../docs/STUDIO_INTEGRATION.ja.md#area-conversion) · [音程・音声編集](../../docs/STUDIO_INTEGRATION.ja.md#area-pitch) · [歌声合成・発音と配役](../../docs/STUDIO_INTEGRATION.ja.md#area-voice) · [歌声のホスト連携・再生・再合成](../../docs/STUDIO_INTEGRATION.ja.md#area-voice-host)
-
-| 対象 | 単体 | C ABI | 外部アプリ・参照ホスト | Studio |
-|---|---|---|---|---|
-| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [● / ● / ●](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) OSTFP |
-| [MusicXML](conversion.ja.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 外部楽譜ソフトの書出結果とMIDI再生順を照合 | [? / ● / ?](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) テンポ・反復 |
-| Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | [? / ? / ?](../../docs/STUDIO_INTEGRATION.ja.md#area-sound) Keys |
-| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [? / ● / ?](../../docs/STUDIO_INTEGRATION.ja.md#dsp) WAV |
-| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [状況](pitch.ja.md#pitch) | [? / ? / ●](../../docs/STUDIO_INTEGRATION.ja.md#pitch) 単音書出 |
-| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[状況](analysis.ja.md#separation) | [? / ? / ?](../../docs/STUDIO_INTEGRATION.ja.md#separation) HPSS |
-| 歌声 | [Python](../../examples/sdk/singing/README.md) | — | [Node → C#](singing.ja.md#stem-session) · [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [? / ? / ●](../../docs/STUDIO_INTEGRATION.ja.md#area-voice-host) SDK render |
-| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [● / ● / ●](../../docs/STUDIO_INTEGRATION.ja.md#tools) VST3 |

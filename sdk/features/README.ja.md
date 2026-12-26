@@ -31,4 +31,4 @@
 - <a id="formats"></a>[フォーマット](compatibility.ja.md#formats)
 - <a id="hosts"></a>[ホスト・プラグイン](compatibility.ja.md#hosts)
 - <a id="engines"></a>[エンジン・外部依存関係](compatibility.ja.md#engines)
-- <a id="integration"></a>[統合・Studio連携](compatibility.ja.md#integration)
+- <a id="integration"></a>[統合・Studio連携](../../docs/STUDIO_INTEGRATION.ja.md)

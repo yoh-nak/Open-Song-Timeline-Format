@@ -31,4 +31,4 @@
 - <a id="formats"></a>[格式](compatibility.zh.md#formats)
 - <a id="hosts"></a>[宿主与插件](compatibility.zh.md#hosts)
 - <a id="engines"></a>[引擎与外部依赖](compatibility.zh.md#engines)
-- <a id="integration"></a>[集成与 Studio](compatibility.zh.md#integration)
+- <a id="integration"></a>[集成与 Studio](../../docs/STUDIO_INTEGRATION.zh.md)

@@ -82,21 +82,3 @@
 | [HPSS / pitch-comb](../source-separation/README.md) | C++17 / C | 独立 CPU 库。引导模式需要音符区间及频率。 [状态](analysis.zh.md#attacks) | 无需 |
 | [Portable DSP](../portable-dsp/README.md) | C++17 | 单独构建，C 调用方需启用 C ABI。 | 无需 |
 | [Tools](../../examples/sdk/tool-session/README.md) | 宿主与适配器 | 需要兼容模块、宿主授权及协商操作。 | 取决于插件 |
-
-<a id="integration"></a>
-## 集成与验证
-
-[Studio](../../docs/STUDIO_INTEGRATION.zh.md) · **main / A / B** · ● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
-
-[文件转换](../../docs/STUDIO_INTEGRATION.zh.md#area-conversion) · [音高与音频编辑](../../docs/STUDIO_INTEGRATION.zh.md#area-pitch) · [歌声合成、发音与配唱](../../docs/STUDIO_INTEGRATION.zh.md#area-voice) · [歌声宿主集成、回放与重新合成](../../docs/STUDIO_INTEGRATION.zh.md#area-voice-host)
-
-| 任务 | 单独测试 | C ABI | 外部应用或参考宿主 | Studio |
-|---|---|---|---|---|
-| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [● / ● / ●](../../docs/STUDIO_INTEGRATION.zh.md#ostfp) OSTFP |
-| [MusicXML](conversion.zh.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | 对照外部制谱软件导出的 MIDI 播放顺序 | [? / ● / ?](../../docs/STUDIO_INTEGRATION.zh.md#musicxml) 速度与反复 |
-| Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | [? / ? / ?](../../docs/STUDIO_INTEGRATION.zh.md#area-sound) Keys |
-| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [? / ● / ?](../../docs/STUDIO_INTEGRATION.zh.md#dsp) WAV |
-| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [状态](pitch.zh.md#pitch) | [? / ? / ●](../../docs/STUDIO_INTEGRATION.zh.md#pitch) 单音导出 |
-| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[状态](analysis.zh.md#separation) | [? / ? / ?](../../docs/STUDIO_INTEGRATION.zh.md#separation) HPSS |
-| 歌声 | [Python](../../examples/sdk/singing/README.md) | — | [Node → C#](singing.zh.md#stem-session) · [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [? / ? / ●](../../docs/STUDIO_INTEGRATION.zh.md#area-voice-host) SDK render |
-| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [● / ● / ●](../../docs/STUDIO_INTEGRATION.zh.md#tools) VST3 |

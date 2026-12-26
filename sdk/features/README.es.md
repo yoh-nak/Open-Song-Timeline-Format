@@ -31,4 +31,4 @@ Elige una operación para ver su uso, soporte actual y pruebas. Algunos ejemplos
 - <a id="formats"></a>[Formatos](compatibility.es.md#formats)
 - <a id="hosts"></a>[Anfitriones](compatibility.es.md#hosts)
 - <a id="engines"></a>[Motores y dependencias](compatibility.es.md#engines)
-- <a id="integration"></a>[Integración y Studio](compatibility.es.md#integration)
+- <a id="integration"></a>[Integración y Studio](../../docs/STUDIO_INTEGRATION.es.md)

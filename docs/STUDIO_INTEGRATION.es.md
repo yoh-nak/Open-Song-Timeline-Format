@@ -2,7 +2,7 @@
 
 [![English](images/nav/lang-en.svg)](STUDIO_INTEGRATION.md) [![日本語](images/nav/lang-ja.svg)](STUDIO_INTEGRATION.ja.md) [![Español](images/nav/lang-es.svg)](STUDIO_INTEGRATION.es.md) [![简体中文](images/nav/lang-zh.svg)](STUDIO_INTEGRATION.zh.md)
 
-[Compatibilidad del SDK](../sdk/features/compatibility.es.md#integration) · [Madurez por función](../sdk/features/maturity.es.md)
+[Compatibilidad del SDK](../sdk/features/compatibility.es.md) · [Madurez por función](../sdk/features/maturity.es.md)
 
 main es público. A y B son ramas locales independientes. Cada función enlaza con su alcance en el SDK. ↳ indica una operación específica.
 
