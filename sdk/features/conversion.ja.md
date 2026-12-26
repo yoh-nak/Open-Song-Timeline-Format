@@ -58,7 +58,7 @@ USTX 0.6とCoreの間で音高、発音区間、歌詞を交換します。書�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · CLIは1〜8トラック、24音、両XSD。2049音、音量、パン、ループ、PCM24、WAV 4×16 MiBを確認。変速・移調・音程維持で再保存WAV一致。本体未検証。 CLIは固定テンポ・4/4。プラグイン非対応。48 kHzのFLAC・AIFF取込。 移調・音程維持はStretch 1.3.2を別途ビルド。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [ZIP](../../examples/sdk/conversion-host/README.md#large.ja) · [編集済みWAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音程と時間](../../examples/sdk/conversion-host/README.md#clip-warp) |
+| Windows x64 · CLI 1〜8トラック・24音・両XSD、固定4/4・一定テンポ。2049音、ミックス、ループ、WAV 4×16 MiBを確認。共有Warps・playStop往復。PCM24差は最大1。48 kHz FLAC・AIFF取込。移調・音程維持はStretch 1.3.2別途ビルド。プラグイン対象外。本体未検証。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [ZIP](../../examples/sdk/conversion-host/README.md#large.ja) · [編集済みWAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音程と時間](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) |
 
 <a id="recognition"></a>
 ## 楽譜認識 · PDF / PNG → OSTF

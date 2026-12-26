@@ -19,6 +19,8 @@ def main():
     parser.add_argument("--primary-track")
     parser.add_argument("--normalize-audio", action="store_true")
     parser.add_argument("--resolve-audio-loops", action="store_true")
+    parser.add_argument("--resolve-clip-timing", action="store_true")
+    parser.add_argument("--resolve-notes", action="store_true")
     parser.add_argument("--render-clip", action="append", help="one JSON edit object per clip")
     parser.add_argument("--overlap", choices=["reject", "fifo"])
     parser.add_argument("--drum-channel", type=int, action="append")
@@ -63,6 +65,10 @@ def main():
             for item in args.render_clip:
                 parse_json(item.encode())
             fields.setdefault("options", {})["renderClips"] = [json.loads(item) for item in args.render_clip]
+        if args.resolve_notes:
+            fields.setdefault("options", {})["resolveNotes"] = True
+        if args.resolve_clip_timing:
+            fields.setdefault("options", {})["resolveClipTiming"] = True
         if args.resolve_audio_loops:
             fields.setdefault("options", {})["resolveAudioLoops"] = True
         if args.normalize_audio or args.resolve_audio_loops:

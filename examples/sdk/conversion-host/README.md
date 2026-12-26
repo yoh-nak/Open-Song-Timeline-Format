@@ -161,7 +161,7 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 
 ### Windows x64 evidence
 
-CPython 3.12.14, MSVC C++20, [44 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 47 installed-client transactions with optional codecs and 5 render tests. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+CPython 3.12.14, MSVC C++20, [49 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 51 installed-client transactions with optional codecs and 5 render tests. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
 
 <a id="mix-loop"></a>
 ### DAWproject 1.0 · mixer and audio loops
@@ -287,6 +287,43 @@ Each measurement needs a new directory. The client runs preview and acceptance. 
 
 Frequency estimates use positive zero crossings away from the edges. All three outputs passed both XML schema checks and retained identical WAV bytes after independent native resave. On the same machine, a separate reference build of the audio core used the same headers, default preset, seed 0 and 256-frame blocks. For +12 semitones the maximum absolute float difference over 48000 channel samples was 1.49 × 10⁻⁸ (0.125 PCM24 unit). Both 72000-sample warp outputs matched exactly. This comparison covers these signals and settings only. Full session playback, plug-in graphs and live host integration remain unverified.
 
+<a id="clip-timing"></a>
+### DAWproject 1.0 · Warps, references and playStop
+
+[Implementation](../../../sdk/python/src/ostf_sdk/_daw_timing.py) · [Comparison](check_daw_timing.py) · [Tests](../../../sdk/python/tests/test_conversion_worker.py)
+
+- 日本語　編集を続ける場合はオプションを省略し、ワープ点・共有参照・再生終了位置を残します。再生用の区間が必要なら `resolveClipTiming` を指定します。音声は同じ素材を参照したまま、クリップごとに使う区間を計算します。音符はループ途中から始まる音の残りも取り出せます。編集情報を音声化すると元のワープ点は復元できないため原本を残してください。
+- English · Omit options for editable timing. Request `resolveClipTiming` for playback bounds. Shared clips keep one asset and receive separate source intervals. Note expansion includes partial gates. Retain the original before printing the mapping to PCM.
+- Español · Sin opciones se conservan los puntos, las referencias y el fin de reproducción. Con `resolveClipTiming` se calculan los intervalos por clip sin duplicar el audio. La expansión incluye las notas que ya sonaban al empezar el bucle. Guarde el original antes de generar PCM.
+- 简体中文 · 不传选项可保留变速点、共享引用及播放终点。指定 `resolveClipTiming` 后，各片段单独计算播放区间，仍共用音频素材。音符循环可保留起点前已发音的剩余部分。写入 PCM 前请保留原件。
+
+```json
+{"v":1,"op":"preview","source":"dawproject@1.0","target":"arrangement@1","options":{"resolveClipTiming":true,"normalizeAudio":true,"resolveNotes":true}}
+```
+
+```sh
+python check_daw_timing.py --write timing --client ./client.exe
+python -m ostf_sdk.conversion_demo ./client.exe timing/source.dawproject dawproject@1.0 arrangement@1 --resolve-clip-timing --normalize-audio --resolve-notes --accept-loss
+python check_daw_timing.py --write stretched --native --client ./client.exe
+python check_daw_timing.py --write comparison --saved independently-printed.dawproject
+```
+
+Use new directories. Add `--native` for a stretch comparison with the [optional processor](#clip-warp). The external reader must open source.dawproject and print its two clips. The last command compares decoded stereo WAV samples, beat positions and frame counts. It fails above two PCM24 units. It takes a trusted test file only.
+
+- Probe `embeddedWarps`, `audioReferences`, `playStop` and the input route option `resolveClipTiming` on both editable profiles. With no options the round trip preserves supported XML fields and WAV bytes. ZIP layout and XML formatting can change.
+- Request timing resolution before editing shared sources. This expands references to Audio or Warps, removes copied IDs and keeps the File path shared. The source timeline stays addressable. `playStop` minus `playStart` sets the playable duration capped by the clip duration when both exist. For second-based placement specify content units. Beat/second conversion follows held tempo changes. Inspect `report.clipTiming` counts, `CLIP_TIMING_RESOLVED` and `report.notPreserved` before accepting. Repeated content with playStop is unsupported.
+- Use `normalizeAudio` with timing resolution for `report.audioWindows`. A warped window identifies the trimmed source in frames. Its `warp` describes cycle length in beats, pitch preservation and normalized interior markers. Interpolate at both trim boundaries, then round source endpoints to frames. The source frame count can differ from the rendered length.
+- A Warps timeline must contain one Audio followed by at least two strictly increasing Warp points, with beats on the timeline and seconds in source content. The map must span the visible clip. Use repitch (default) or stretch. Nested timelines, looping a Warps container, unknown algorithms and extrapolation are unsupported. At most 128 interior markers per visible range, 32768 visited warp points, 4 MiB expanded reference XML and 256 reported windows per operation. The response header ceiling also applies.
+- On export of a resolved project, select the clip index and WAV digest through [renderClips](#clip-render). The SDK derives the trim and mapping. A second warp or sourceFrames override returns `WARP_CONFLICT`. Without a native processor the stretch map can still be preserved, but printing it returns `STRETCH_REQUIRED`. Invalid order, uncovered intervals and invalid source bounds return `WARP_ORDER`, `WARP_COVERAGE` or `WARP_RANGE`.
+- For note clips, `resolveNotes` plays an intro once, wraps offsets past loop end and clips each gate at both ends of every pass. The first pass can begin partway through a note. Shared note content is materialized within the existing expansion limit.
+
+| Windows x64 · stereo 24 kHz | Source frames [start, end) | Rendered frames | Max PCM24 delta, repitch / stretch |
+|---|---:|---:|---:|
+| Beat 1 · 2 beats at 120 BPM | [2000, 18000) | 24000 | 1 / 1 |
+| Beat 4 · 3 beats at 90 BPM | [0, 24000) | 48000 | 0 / 1 |
+
+The independent native file test and the SDK each printed the source. Both source and output passed Project.xsd and MetaData.xsd in both modes. For the note fixture with loop [1,3), the stored offsets 0, 1.5 and 3.5 produced matching onsets and lengths in all three cases. These results exclude the live application and macOS.
+
 Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Keep existing handling where limits apply and until live integration is verified.
 
 <a id="midi"></a><a id="midi.ja"></a><a id="midi.es"></a><a id="midi.zh"></a>
@@ -382,7 +419,7 @@ python -m ostf_sdk.conversion_demo ./client.exe input.dawproject dawproject@1.0 
 
 - Install the optional `audio` extra. [SoundFile 0.13.1](https://pypi.org/project/soundfile/0.13.1/) is BSD-3-Clause and uses LGPL libsndfile. Neither library is bundled in the SDK wheel. Windows x64 verification used CPython 3.12.14, libsndfile 1.2.2, NumPy 2.3.5, cffi 2.1.1 and pycparser 3.12. A missing codec returns `CODEC_REQUIRED`. Verify `codecInstalled` or `audioCodecInstalled` before use.
 - Six directed pairs between `wav@1`, `flac@1` and `aiff@1`. No options. Mono or stereo integer PCM16/24 at the original rate up to 384 kHz. Both frame bytes and the int32 working projection must fit 4 MiB. Decoded integer samples, rate, subtype and channel count are compared on reopen. Container metadata, cue points and loop metadata are excluded.
-- DAWproject import with `normalizeAudio` accepts simple audio or media member names and converts FLAC/AIFF to WAV. Missing transport defaults to 120 BPM and 4/4. Missing track channels default to regular. Metadata XML can be absent. Audio-only lanes in seconds require constant tempo. Beat positions use the step tempo map. Source offsets use seconds. See `report.audioWindows` for zero-based clip index, startBeat, startFrame, frameCount and sampleRate. Maximum 256 windows. Loop expansion requires the explicit option below. No external paths or resampling. JSON with base64 assets must fit one frame. Without the option the original archive constraints apply.
+- DAWproject import with `normalizeAudio` accepts simple audio or media member names and converts FLAC/AIFF to WAV. Missing transport defaults to 120 BPM and 4/4. Missing track channels default to regular. Metadata XML can be absent. For second-based audio across a tempo change include [resolveClipTiming](#clip-timing). The older normalization path requires fixed tempo. Beat positions use the step tempo map. Source offsets use seconds. See `report.audioWindows` for zero-based clip index, startBeat, startFrame, frameCount and sampleRate. Maximum 256 windows. Loop expansion requires the explicit option below. No external paths or resampling. JSON with base64 assets must fit one frame. Without the option the original archive constraints apply.
 - Both widths passed all six conversions. A 48000 Hz fixture with 2400 frames produced startBeat 2, startFrame 480 and frameCount 1920 after FLAC and AIFF import. Original samples were compared exactly. No application integration, macOS arm64 or playback claim.
 
 <a id="packaged"></a><a id="packaged.ja"></a><a id="packaged.es"></a><a id="packaged.zh"></a>

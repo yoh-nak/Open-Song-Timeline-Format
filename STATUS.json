@@ -30356,6 +30356,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawTimingV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "108d3cfdff12ca2c4b79fba2843961980525e314",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "5f80d05067ddc00270b1a0e6be80e53dae9147769796c21d96182c39e2c2a7ce",
+    "scope": "Branch preview DAWproject 1.0 shared Warps/Audio references, playStop, clip time resolution and note loop gates. Optional Stretch 1.3.2 for pitch-preserving prints. No release change.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed wheel 46 passes, 3 skips before extras. With optional modules 49 worker tests, 10 CLI, 5 render and 51 C++ client matches including JSON and large ZIP timing resolution and prints.",
+      "Independent native test resave compared against SDK print of two stereo 24 kHz intervals of 24000 and 48000 frames. Maximum PCM24 difference in rate and stretch modes 1 LSB. Both XML schemas passed on all four files. Three note-loop offsets matched native onsets and durations.",
+      "Rechecked 2049 notes and embedded WAV, mixer and 3 loop windows, large media bounds and cancellation."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md#clip-timing",
+    "remaining": "No live integration or macOS arm64 verification. Nested timelines, looped warp containers and external assets remain unsupported. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_daw_timing.py --write timing --client ./client on macOS arm64"
+  },
   "conversionClipWarpV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "325b3181ebb7a4b0211710f2e92decd9301b14d0",

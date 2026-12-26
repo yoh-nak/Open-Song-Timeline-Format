@@ -58,7 +58,7 @@ Intercambie notas, mezcla y audio. Aplique ediciones de clips seleccionados a WA
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · CLI 1–8 pistas, 24 notas y dos XSD. 2049 notas, mezcla, bucles y WAV 4×16 MiB. PCM24 idéntico al guardar velocidad, tono y duración. Tono opcional. App sin probar. CLI a tempo fijo y 4/4. Sin plugins. Importa FLAC y AIFF a 48 kHz. Módulo opcional con Stretch 1.3.2. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [ZIP](../../examples/sdk/conversion-host/README.md#large.es) · [WAV procesado](../../examples/sdk/conversion-host/README.md#clip-render) · [Tono y tiempo](../../examples/sdk/conversion-host/README.md#clip-warp) |
+| Windows x64 · CLI 1–8 pistas, 24 notas, XSD. 2049 notas, mezcla, bucles, WAV 4×16 MiB. Warps compartidos y playStop de ida y vuelta. Diferencia PCM24 ≤1. App sin probar. CLI a tempo fijo y 4/4. Sin plugins. Importa FLAC y AIFF a 48 kHz. Tono y duración requieren Stretch 1.3.2 compilado aparte. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [ZIP](../../examples/sdk/conversion-host/README.md#large.es) · [WAV procesado](../../examples/sdk/conversion-host/README.md#clip-render) · [Tono y tiempo](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) |
 
 <a id="recognition"></a>
 ## Reconocimiento · PDF / PNG → OSTF

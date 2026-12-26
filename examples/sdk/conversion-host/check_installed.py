@@ -50,6 +50,21 @@ def check(client):
         incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), mixer.read_bytes())[1])
         run([incoming, worker.DAW, "arrangement@1", "--accept-loss"])
         print("PASS mixer both ways", flush=True)
+        from check_daw_timing import example
+        data, edits = example()
+        incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), data)[1])
+        for fmt in ("arrangement@1", "arrangement-zip@1"):
+            flags = ["--large-media"] if fmt == "arrangement-zip@1" else []
+            run([incoming, worker.DAW, fmt, "--normalize-audio", "--resolve-clip-timing",
+                 "--resolve-notes", "--accept-loss", *flags])
+            _, timed = worker.prepare(dict(source=worker.DAW, target=fmt,
+                                           options=dict(resolveClipTiming=True, normalizeAudio=True)),
+                                      incoming.read_bytes(), large=bool(flags))
+            request = Path(tmp) / "timing.input"
+            request.write_bytes(timed)
+            run([request, fmt, worker.DAW, *flags, "--render-clip", json.dumps(edits[0]),
+                 "--render-clip", json.dumps(edits[1]), "--accept-loss"])
+        print("PASS shared warp and printed clips, JSON and ZIP", flush=True)
         from check_clip_render import fixture
         source_data, edit = fixture()
         request = Path(tmp) / "render.json"

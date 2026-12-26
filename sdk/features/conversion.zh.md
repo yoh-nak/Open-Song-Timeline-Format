@@ -58,7 +58,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · CLI 核对 1–8 轨、24 音和两个 XSD。工作进程验证 2049 音、音量、声像、循环和 WAV 4×16 MiB。变速及可选移调、保调变速后重存 PCM24 一致。应用未验证。 CLI 固定速度和 4/4。不支持插件。导入 48 kHz FLAC 和 AIFF。 需另行构建 Stretch 1.3.2 模块。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) · [已处理 WAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音高与时间](../../examples/sdk/conversion-host/README.md#clip-warp) |
+| Windows x64 · CLI 1–8 轨、24 音、两个 XSD、固定速度及 4/4。验证 2049 音、混音、循环、WAV 4×16 MiB。共享 Warps 和 playStop 往返，PCM24 最大差 1。导入 48 kHz FLAC/AIFF。移调和保调需编译 Stretch 1.3.2。无插件，应用未验证。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) · [已处理 WAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音高与时间](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) |
 
 <a id="recognition"></a>
 ## 乐谱识别 · PDF / PNG → OSTF

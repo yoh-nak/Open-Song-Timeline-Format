@@ -474,6 +474,121 @@ class Worker(unittest.TestCase):
                 h, _ = convert(route, json.dumps(score).encode())
                 self.assertEqual((h["report"]["tracks"], h["report"]["notes"]), (2, 16))
 
+    def test_play_stop_and_shared_audio(self):
+        model, clip, route, buf = self.wave_model()
+        clip[2][0][1]["id"] = "shared"
+        clip[1] = dict(time="3.99", playStart=".001", playStop=".01", contentTimeUnit="seconds")
+        clips = model["project"][2][-1][2][0][2][0][2][0]
+        clips[2].append(["Clip", dict(time="5", duration=".006", reference="shared",
+                                      contentTimeUnit="seconds", playStop=".009"), []])
+        _, archive = convert(route, json.dumps(model).encode())
+        back = dict(source=worker.DAW, target="arrangement@1")
+        self.assertEqual(json.loads(convert(back, archive)[1]), model)
+        back["options"] = dict(normalizeAudio=True)
+        self.failure(back, archive, "unsupported", "RESOLVE_CLIP_TIMING")
+        back["options"]["resolveClipTiming"] = True
+        meta, candidate = convert(back, archive)
+        report = meta["report"]
+        self.assertEqual(report["clipTiming"]["audioReferences"], 1)
+        self.assertEqual(report["clipTiming"]["playStops"], 2)
+        self.assertEqual([(w["startFrame"], w["frameCount"]) for w in report["audioWindows"]],
+                         [(24, 216), (0, 96)])
+        with ZipFile(BytesIO(convert(route, candidate)[1])) as z:
+            self.assertEqual(z.read("audio/test.wav"), buf.getvalue())
+            a, b = ET.fromstring(z.read("project.xml")).findall(".//Clip")
+            self.assertEqual(float(a.get("duration")), .016)
+            self.assertIsNone(b.get("reference"))
+            self.assertIsNone(b.find("Audio").get("id"))
+        clip[1]["playStop"] = ".001"
+        self.failure(route, json.dumps(model).encode(), "invalid", "PLAY_STOP")
+
+    def test_second_based_audio_stop_at_tempo_change(self):
+        model, clip, route, _ = self.wave_model()
+        clips = model["project"][2][-1][2][0][2][0][2][0]
+        clips[1]["timeUnit"] = "seconds"
+        clip[1] = dict(time="1.995", playStop=".01", contentTimeUnit="seconds")
+        _, archive = convert(route, json.dumps(model).encode())
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(resolveClipTiming=True, normalizeAudio=True))
+        meta, resolved = convert(back, archive)
+        window, = meta["report"]["audioWindows"]
+        self.assertEqual((window["startBeat"], window["frameCount"]), (3.99, 240))
+        with ZipFile(BytesIO(convert(route, resolved)[1])) as z:
+            node = ET.fromstring(z.read("project.xml")).find(".//Clip")
+            self.assertEqual(float(node.get("duration")), .0175)
+
+    def test_warped_asset(self):
+        model, clip, route, buf = self.wave_model()
+        clip[1] = dict(time="0", playStart=".005", playStop=".025", contentTimeUnit="beats")
+        audio = clip[2][0]
+        points = [["Warp", dict(time=t, contentTime=s), []]
+                  for t, s in [("0", "0"), (".015", ".0025"), (".03", ".01")]]
+        clip[2] = [["Warps", dict(contentTimeUnit="seconds", id="map"), [audio] + points]]
+        group = model["project"][2][-1][2][0][2][0][2][0]
+        group[2].append(["Clip", dict(time="2", duration=".03", reference="map"), []])
+        _, archive = convert(route, json.dumps(model).encode())
+        back = dict(source=worker.DAW, target="arrangement@1")
+        self.assertEqual(json.loads(convert(back, archive)[1]), model)
+        back["options"] = dict(resolveClipTiming=True, normalizeAudio=True, resolveNotes=True)
+        meta, candidate = convert(back, archive)
+        self.assertEqual(meta["report"]["clipTiming"]["warpClips"], 2)
+        windows = meta["report"]["audioWindows"]
+        self.assertEqual([(w["startFrame"], w["frameCount"]) for w in windows], [(20, 160), (0, 240)])
+        self.assertEqual(windows[0]["warp"]["markers"], [[.5, .25]])
+        edit = dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest())
+        render = dict(route, options=dict(renderClips=[edit]))
+        meta, printed = convert(render, candidate)
+        self.assertEqual(meta["report"]["renderedClips"][0]["frames"], 240)
+        with ZipFile(BytesIO(printed)) as z:
+            self.assertEqual(z.read("audio/test.wav"), buf.getvalue())
+            a, b = ET.fromstring(z.read("project.xml")).findall(".//Clip")
+            self.assertIsNotNone(a.find("Audio"))
+            self.assertIsNotNone(b.find("Warps"))
+        edit["warp"] = dict(phase=.5)
+        self.failure(render, candidate, "unsupported", "WARP_CONFLICT")
+        for value, code in [("0", "WARP_ORDER"), (".02", "WARP_COVERAGE")]:
+            points[-1][1]["time"] = value
+            self.failure(route, json.dumps(model).encode(), "invalid", code)
+        points[-1][1]["time"] = ".03"
+        points[-1][1]["contentTime"] = ".011"
+        self.failure(route, json.dumps(model).encode(), "invalid", "WARP_RANGE")
+
+    def test_seconds_and_note_stop(self):
+        model = json.loads((ROOT / "arrangement.json").read_bytes())
+        clips = model["project"][2][-1][2][0][2][0][2][0]
+        clips[1]["timeUnit"] = "seconds"
+        clip = clips[2][0]
+        clip[1] = dict(time="1.5", playStart="0", playStop="2.5", contentTimeUnit="beats")
+        clip[2][0][2][0][1].update(time="2", duration="1")
+        route = dict(source="arrangement@1", target=worker.DAW)
+        _, archive = convert(route, json.dumps(model).encode())
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(resolveClipTiming=True, resolveNotes=True))
+        meta, resolved = convert(back, archive)
+        self.assertEqual(meta["report"]["clipTiming"]["secondsGroups"], 1)
+        with ZipFile(BytesIO(convert(route, resolved)[1])) as z:
+            clip = ET.fromstring(z.read("project.xml")).find(".//Clip")
+            self.assertEqual((float(clip.get("time")), float(clip.get("duration"))), (3, 2.5))
+            self.assertEqual(float(clip.find("Notes/Note").get("duration")), .5)
+
+    def test_loop_partial_gates(self):
+        model = json.loads((ROOT / "arrangement.json").read_bytes())
+        clip = model["project"][2][-1][2][0][2][0][2][0][2][0]
+        clip[1].update(time="4", duration="4", loopStart="1", loopEnd="3")
+        note = clip[2][0][2][0]
+        note[1].update(time=".5", duration="1.5")
+        out = dict(source="arrangement@1", target=worker.DAW)
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(resolveNotes=True))
+        for offset, gates in [("0", [(.5, 1.5), (3, 1)]), ("1.5", [(0,.5), (1.5,1), (3.5,.5)]),
+                              ("3.5", [(0,.5), (1.5,1), (3.5,.5)])]:
+            clip[1]["playStart"] = offset
+            _, archive = convert(out, json.dumps(model).encode())
+            _, result = convert(back, archive)
+            with ZipFile(BytesIO(convert(out, result)[1])) as z:
+                xml = ET.fromstring(z.read("project.xml"))
+                self.assertEqual([(float(n.get("time")), float(n.get("duration")))
+                                  for n in xml.iter("Note")], gates)
+        clip[1].update(duration="1000000")
+        self.failure(back, convert(out, json.dumps(model).encode())[1], "limit", "EXPANSION")
+
     def test_resolve_notes(self):
         route = dict(source="arrangement@1", target=worker.DAW)
         back = dict(source=worker.DAW, target="arrangement@1", options=dict(resolveNotes=True))

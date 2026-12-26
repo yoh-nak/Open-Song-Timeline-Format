@@ -70,6 +70,9 @@ def capabilities(large=False):
         result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)
     for route in result["routes"]:
         if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):
+            route.update(embeddedWarps=True, playStop=True, audioReferences=True)
+            if route["source"] == DAW:
+                route["options"].append("resolveClipTiming")
             if route["target"] == DAW:
                 route["options"] = ["renderClips"]
                 from ._clip_warp import backend

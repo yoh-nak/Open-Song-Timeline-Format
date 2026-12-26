@@ -10,6 +10,7 @@ import wave
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
+from . import _daw_timing as timing
 from ._pcm_exchange import transcode
 from ._media_limits import ASSET_BYTES, MEDIA_BYTES, FRAME_BYTES, BUNDLE
 from ._json import parse_json
@@ -33,10 +34,12 @@ GRAMMAR = {
     "Arrangement": ("", "Lanes Markers TempoAutomation TimeSignatureAutomation"),
     "Lanes": ("timeUnit track", "Lanes Clips Points"),
     "Clips": ("timeUnit", "Clip"),
-    "Clip": ("time duration name enable fadeTimeUnit fadeInTime fadeOutTime contentTimeUnit playStart loopStart loopEnd reference", "Notes Audio"),
+    "Clip": ("time duration name enable fadeTimeUnit fadeInTime fadeOutTime contentTimeUnit playStart playStop loopStart loopEnd reference", "Notes Audio Warps"),
     "Notes": ("id", "Note"),
     "Note": ("time duration key channel vel rel", ""),
-    "Audio": ("channels sampleRate duration", "File"),
+    "Audio": ("id channels sampleRate duration algorithm", "File"),
+    "Warps": ("id timeUnit contentTimeUnit", "Audio Warp"),
+    "Warp": ("time contentTime", ""),
     "File": ("path", ""),
     "Markers": ("timeUnit", "Marker"),
     "Marker": ("time name", ""),
@@ -50,7 +53,7 @@ GRAMMAR = {
 ASSET = re.compile(r"audio/[A-Za-z0-9_-]{1,128}\.wav")
 
 
-def normalize_audio(root, assets, require, warnings, large):
+def normalize_audio(root, assets, require, warnings, large, resolve=False):
     """Resolve seconds to beats for constant-tempo audio lanes only."""
     transport = root.find("Transport")
     if transport is None:
@@ -73,7 +76,10 @@ def normalize_audio(root, assets, require, warnings, large):
             require(all(c.tag == "Clips" for c in lanes), "unsupported", "TIME_UNIT", "/project/Lanes")
             lanes.set("timeUnit", "beats")
         for clips in lanes.findall("Clips"):
-            if clips.get("timeUnit", "seconds" if seconds else "beats") == "seconds":
+            if resolve and "timeUnit" not in clips.attrib and seconds:
+                clips.set("timeUnit", "seconds")
+            if not resolve and clips.get("timeUnit", "seconds" if seconds else "beats") == "seconds":
+                require(all("duration" in c.attrib for c in clips), "unsupported", "RESOLVE_CLIP_TIMING", "/options")
                 require(root.find(".//TempoAutomation") is None and all(c.find("Audio") is not None for c in clips),
                         "unsupported", "SECONDS_CLOCK", "/project/Clips")
                 for clip in clips:
@@ -158,7 +164,7 @@ def write_bundle(model, require):
     return output
 
 
-def unpack(data, require, warnings=None, large=False):
+def unpack(data, require, warnings=None, large=False, resolve=False):
     normalize = warnings is not None
     with ZipFile(BytesIO(data)) as z:
         names = z.namelist()
@@ -194,7 +200,7 @@ def unpack(data, require, warnings=None, large=False):
                 and not (meta.text or "").strip(), "unsupported", "METADATA", "metadata.xml")
         root = xml("project.xml")
         if normalize:
-            assets = normalize_audio(root, assets, require, warnings, large)
+            assets = normalize_audio(root, assets, require, warnings, large, resolve)
         return dict(version=1, title=meta.findtext("Title"), project=node(root),
                     assets=assets if large else {key: b64encode(raw).decode("ascii") for key, raw in assets.items()})
 
@@ -244,7 +250,7 @@ def pack(model, require, large=False):
             valid(fields.get(k, "true") in ("true", "false"), path)
         for k in ("timeUnit", "fadeTimeUnit"):
             require(fields.get(k, "beats") in (("beats", "seconds") if tag == "Clips" else ("beats",)), "unsupported", "TIME_UNIT", path)
-        for key in ("time", "duration", "vel", "rel", "playStart", "loopStart", "loopEnd", "fadeInTime", "fadeOutTime", "value"):
+        for key in ("time", "contentTime", "duration", "vel", "rel", "playStart", "playStop", "loopStart", "loopEnd", "fadeInTime", "fadeOutTime", "value"):
             if key in fields and not (tag == "Mute" and key == "value"):
                 db = tag == "Volume" and fields.get("unit") == "decibel" and key == "value"
                 magnitude = fields[key].removeprefix("-") if db else fields[key]
@@ -270,17 +276,23 @@ def pack(model, require, large=False):
                         "Arrangement": ["Lanes"], "Track": ["Channel"], "Audio": ["File"]}.get(tag, ["Target"])
             valid(all(len(el.findall(k)) == 1 for k in required), path)
         if tag in ("Clip", "Note"):
-            valid("time" in fields and "duration" in fields, path)
+            valid("time" in fields and ("duration" in fields or (tag == "Clip" and "playStop" in fields)), path)
             if tag == "Note":
                 valid("key" in fields, path)
             else:
                 if "reference" in fields:
-                    refs.append((fields["reference"], ("Notes",), path))
+                    refs.append((fields["reference"], ("Notes", "Audio", "Warps"), path))
                 valid(len(el) == int("reference" not in fields) and ("loopStart" in fields) == ("loopEnd" in fields), path)
                 if "loopStart" in fields:
                     valid(float(fields["loopEnd"]) > float(fields["loopStart"]), path)
-                unit = "seconds" if len(el) and el[0].tag == "Audio" else "beats"
-                require(fields.get("contentTimeUnit", "beats") == unit, "unsupported", "CONTENT_UNIT", path)
+        if tag == "Warp":
+            valid("time" in fields and "contentTime" in fields, path)
+        if tag == "Warps":
+            require(fields.get("contentTimeUnit") == "seconds", "unsupported", "WARP_UNIT", path)
+            valid(len(el) >= 3 and el[0].tag == "Audio" and all(c.tag == "Warp" for c in list(el)[1:]), path)
+        if tag == "Audio":
+            require(fields.get("algorithm", "repitch") in ("repitch", "stretch"),
+                    "unsupported", "AUDIO_ALGORITHM", path)
         if tag in ("TimeSignature", "TimeSignaturePoint"):
             den = int(fields["denominator"])
             valid("numerator" in fields and den & (den - 1) == 0, path)
@@ -327,6 +339,7 @@ def pack(model, require, large=False):
     for parameter, path in linear_targets:
         require(ids[parameter] == "Pan", "unsupported", "INTERPOLATION", path)
     valid(used == set(assets), "/assets")
+    timing.inspect(root, step_clock, require)
     meta = ET.Element("MetaData")
     if model["title"] is not None:
         valid(isinstance(model["title"], str), "/title")
@@ -391,12 +404,16 @@ def resolve_notes(model, root, require):
     count = 0
     for index, clips in enumerate(root.iter("Clips")):
         path = f"project.xml//Clips[{index+1}]"
-        if any(c.find("Audio") is not None for c in clips):
-            require(all(c.find("Audio") is not None for c in clips), "unsupported", "MIXED_CLIPS", path)
-            continue
         unit = clips.get("timeUnit", "beats")
+        audio = [c.find("Audio") is not None or c.find("Warps") is not None for c in clips]
+        if any(audio):
+            if all(audio):
+                continue
+            require(unit == "beats", "unsupported", "MIXED_CLIPS", path)
         clips.set("timeUnit", "beats")
         for clip in clips:
+            if clip.find("Audio") is not None or clip.find("Warps") is not None:
+                continue
             ref = clip.get("reference")
             notes = shared[ref] if ref else clip.find("Notes")
             start, size = Fraction(clip.get("time")), Fraction(clip.get("duration"))
@@ -405,31 +422,29 @@ def resolve_notes(model, root, require):
             offset = Fraction(clip.get("playStart", "0"))
             loop = "loopStart" in clip.attrib
             left, right = Fraction(clip.get("loopStart", "0")), Fraction(clip.get("loopEnd", "0"))
-            require(not loop or left <= offset < right, "unsupported", "LOOP_OFFSET", path)
+            if loop and offset >= right:
+                offset = left + (offset-left) % (right-left)
             output = ET.Element("Notes")
             for n in notes:
                 budget -= 1
                 require(budget >= 0, "limit", "EXPANSION", path)
-                pos = Fraction(n.get("time"))
-                if loop and not left <= pos < right:
-                    continue
-                length = Fraction(n.get("duration"))
-                if loop:
-                    length = min(length, right-pos)
-                pos -= offset
-                if loop and pos < 0:
-                    pos += right-left
-                while pos < size:
-                    budget -= 1
-                    require(budget >= 0, "limit", "EXPANSION", path)
-                    end = min(size, pos+length)
-                    if end > max(pos, 0):
-                        local = max(pos, 0)
+                onset = Fraction(n.get("time"))
+                release = onset + Fraction(n.get("duration"))
+                # The initial pass can include an intro or start inside a held note.
+                # Only the repeated passes start at the loop's left boundary.
+                origin, lower = -offset, offset
+                while True:
+                    local = origin + max(lower, onset)
+                    end = min(size, origin + (min(release, right) if loop else release))
+                    if end > local:
+                        budget -= 1
+                        require(budget >= 0, "limit", "EXPANSION", path)
                         ET.SubElement(output, "Note", dict(n.attrib, time=decimal(local), duration=decimal(end-local)))
                         count += 1
-                    if not loop:
+                    if not loop or release <= left or onset >= right or origin + right >= size:
                         break
-                    pos += right-left
+                    origin += right-left
+                    lower = left
             output[:] = sorted(output, key=lambda n: Fraction(n.get("time")))
             clip[:] = [output]
             for k in ("reference", "playStart", "loopStart", "loopEnd"):
@@ -452,9 +467,13 @@ def audio_windows(root, require, loops=False):
     windows = []
     for i, clip in enumerate(root.iter("Clip")):
         audio = clip.find("Audio")
+        path = f"project.xml//Clip[{i+1}]"
+        if clip.find("Warps") is not None:
+            windows.append(dict(clip=i, **timing.warp_window(clip, require, path)))
+            require(len(windows) <= 256, "limit", "AUDIO_WINDOWS", path)
+            continue
         if audio is None:
             continue
-        path = f"project.xml//Clip[{i+1}]"
         loop = "loopStart" in clip.attrib
         require(not loop or loops, "unsupported", "AUDIO_LOOP", path)
         rate = int(audio.attrib["sampleRate"])
@@ -516,14 +535,15 @@ def mixer_summary(root, warnings):
 
 
 def convert(src, dst, data, require, options):
-    require(not options or (dst == DAW and set(options) == {"renderClips"}) or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio", "resolveAudioLoops"}
+    require(not options or (dst == DAW and set(options) == {"renderClips"}) or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio", "resolveAudioLoops", "resolveClipTiming"}
                             and all(v is True for v in options.values())), "unsupported", "OPTION", "/options")
     require(not options.get("resolveAudioLoops") or options.get("normalizeAudio"),
             "unsupported", "OPTION", "/options/resolveAudioLoops")
     warnings = [dict(code="RESERIALIZED", path="/")]
     large = BUNDLE in (src, dst)
     if src == DAW:
-        model = unpack(data, require, warnings if options.get("normalizeAudio") else None, large)
+        model = unpack(data, require, warnings if options.get("normalizeAudio") else None, large,
+                       resolve=options.get("resolveClipTiming", False))
     elif src == BUNDLE:
         model = read_bundle(data, require)
     else:
@@ -532,6 +552,22 @@ def convert(src, dst, data, require, options):
     archive, root = pack(model, require, large)
     require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")
     losses = ["ZIP layout", "XML formatting"]
+    resolved = options.get("resolveClipTiming", False)
+    info = timing.inspect(root, step_clock, require, resolve=resolved)
+    if resolved and (info["audioReferences"] or info["playStops"] or info["secondsGroups"]):
+        model["project"] = tree(root)
+        archive, root = pack(model, require, large)
+        require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")
+        warnings.append(dict(code="CLIP_TIMING_RESOLVED", path="/project"))
+        if info["audioReferences"]:
+            losses.append("shared audio references")
+        if info["playStops"]:
+            losses.append("playStop and unused clip tail")
+        if info["secondsGroups"]:
+            losses.append("seconds-based clip positions")
+    if not resolved and options and (info["audioReferences"] or info["playStops"] or
+                                     (info["warpClips"] and options.get("normalizeAudio"))):
+        require(False, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     if "renderClips" in options:
         from ._clip_render import render_clips
         rendered = render_clips(root, model, options["renderClips"], step_clock(root, playback=True),
@@ -560,6 +596,8 @@ def convert(src, dst, data, require, options):
                   outputSha256=sha256(output).hexdigest(), projectionChecked=True,
                   tracks=len(root.findall("Structure/Track")), notes=len(root.findall(".//Note")),
                   assets=len(model["assets"]), notPreserved=losses, mixer=mixer_summary(root, warnings))
+    if any(info.values()):
+        report["clipTiming"] = info
     if "renderClips" in options:
         report["renderedClips"] = rendered
     if options.get("normalizeAudio"):

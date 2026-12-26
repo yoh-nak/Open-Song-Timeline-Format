@@ -123,6 +123,9 @@ def render_clips(root, model, edits, clock, large, require, warnings):
                 "invalid", "CLIP", path + "/clip")
         done.add(index)
         clip = clips[index]
+        if clip.find("Warps") is not None:
+            from ._daw_timing import for_render
+            edit = for_render(clip, edit, require, path)
         file = clip.find("Audio/File")
         require(file is not None and clip not in seconds_clips, "unsupported", "AUDIO_CLIP", path)
         source = assets[file.attrib["path"]]
