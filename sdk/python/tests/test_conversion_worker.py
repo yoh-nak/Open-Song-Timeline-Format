@@ -69,7 +69,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 28)
+            self.assertEqual(len(r["routes"]), 48)
             self.assertFalse(r["routes"][2]["codecInstalled"])
             self.failure(VOCAL[0], SOURCE, "unsupported", "CODEC_REQUIRED")
 
@@ -260,6 +260,106 @@ class Worker(unittest.TestCase):
         self.failure(route, file("00903c4000ff0100003c00"), "invalid", "RUNNING_STATUS")
         self.failure(route, file("80808080"), "invalid", "VLQ")
         self.failure(route, file("00ff2f00"), "invalid", "AFTER_END")
+
+    def test_direct_midi(self):
+        for target in ("smf@0", "smf@1"):
+            route = dict(source=worker.CORE, target=target, trackIds=["lead"],
+                         options=dict(channels={"lead": 10}, missingVelocity=91))
+            h, data = convert(route, SOURCE)
+            self.assertEqual(h["report"]["notes"], 8)
+            back = dict(source=target, target=worker.CORE, options=dict(drumChannels=[10]))
+            _, score = convert(back, data)
+            root = json.loads(score)
+            track = root["tracks"][0]
+            self.assertEqual(track["trackType"], "drum")
+            self.assertEqual(track["midi"]["channel"], 10)
+            self.assertEqual(track["clips"][0]["notes"][0]["velocity"], 91)
+            self.assertEqual(root["soundSlots"][0]["midiMapping"]["note"], 62)
+            _, again = convert(dict(source=worker.CORE, target=target), score)
+            self.assertEqual(data, again)
+        model = json.loads((ROOT / "midi.json").read_bytes())
+        _, raw = convert(dict(source="midi-events@1", target="smf@1"), json.dumps(model).encode())
+        h, data = convert(dict(source="smf@1", target=worker.CORE), raw)
+        self.assertIn("LYRIC_LOSS", {w["code"] for w in h["warnings"]})
+        track = json.loads(data)["tracks"][0]
+        notes = track["clips"][0]["notes"]
+        self.assertEqual([(n["start"], n["duration"], n["releaseVelocity"]) for n in notes], [(240, 480, 33)])
+        self.assertEqual([e["type"] for e in track["clips"][0]["midiEvents"]],
+                         ["programChange", "controlChange", "pitchBend"])
+        self.assertEqual(json.loads(data)["timeline"]["meterChanges"][1]["at"], 3840)
+
+    def test_midi_note_pairing(self):
+        def midi(body):
+            events = bytes.fromhex(body+"00ff2f00")
+            return struct.pack(">4sIHHH4sI", b"MThd", 6, 0, 1, 480, b"MTrk", len(events)) + events
+        route = dict(source="smf@0", target=worker.CORE)
+        self.failure(route, midi("00903c40"), "invalid", "MISSING_OFF")
+        self.failure(route, midi("00803c40"), "invalid", "ORPHAN_OFF")
+        self.failure(route, midi("00903c4000903c00"), "invalid", "ZERO_GATE")
+        raw = midi("00903c4001903c4101903c0001803c08")
+        self.failure(route, raw, "unsupported", "OVERLAPPING_PITCH")
+        h, data = convert(dict(route, options=dict(overlap="fifo")), raw)
+        self.assertIn("AMBIGUOUS_GATE", {w["code"] for w in h["warnings"]})
+        self.assertEqual([n["duration"] for n in json.loads(data)["tracks"][0]["clips"][0]["notes"]], [2, 2])
+
+    def test_chordpro(self):
+        route = dict(source=worker.CORE, target="chordpro@1")
+        score = json.loads(SOURCE)
+        score["song"]["title"] = "Title\n{title: injected}"
+        score["harmony"]["chords"][0]["label"] = "F#m7"
+        score["timeline"]["sections"] = [dict(name="Verse", start=0)]
+        h, text = convert(route, json.dumps(score).encode())
+        self.assertEqual(text.count(b"{title:"), 1)
+        self.assertIn(b"{comment: Verse}\n[F#m7]", text)
+        self.assertIn(score["lyrics"]["phrases"][0]["text"].encode(), text)
+        self.assertEqual(h["report"]["phrases"], 1)
+        self.failure(dict(route, options=dict(documentId="missing")), SOURCE, "unsupported", "SELECT_DOCUMENT")
+
+    def test_audio_unavailable(self):
+        with patch.object(worker.pcm, "codec", return_value=None):
+            self.failure(dict(source="wav@1", target="aiff@1"), b"bad", "unsupported", "CODEC_REQUIRED")
+
+    @unittest.skipUnless(worker.pcm.codec(), "optional SoundFile 0.13.1")
+    def test_pcm_and_archive(self):
+        import wave
+        from base64 import b64decode
+        for width in (2, 3):
+            buf = BytesIO()
+            samples = bytes(range(240)) * (10*width)
+            with wave.open(buf, "wb") as wav:
+                wav.setparams((1, width, 48000, 0, "NONE", ""))
+                wav.writeframes(samples)
+            files = {"wav@1": buf.getvalue()}
+            for fmt in ("aiff@1", "flac@1"):
+                _, files[fmt] = convert(dict(source="wav@1", target=fmt), files["wav@1"])
+                name = "media/example."+fmt.split("@")[0]
+                project = f"""<Project version="1.0"><Application name="Example" version="1"/>
+                    <Structure><Track id="t" contentType="audio"/></Structure><Arrangement>
+                    <Lanes track="t" timeUnit="seconds"><Clips>
+                    <Clip time="1" duration=".04" playStart=".01">
+                    <Audio channels="1" sampleRate="48000" duration=".05"><File path="{name}"/></Audio>
+                    </Clip></Clips></Lanes></Arrangement></Project>"""
+                archive = BytesIO()
+                with ZipFile(archive, "w") as z:
+                    z.writestr("project.xml", project)
+                    z.writestr(name, files[fmt])
+                route = dict(source=worker.DAW, target="arrangement@1", options=dict(normalizeAudio=True))
+                preview, candidate = convert(route, archive.getvalue())
+                window = preview["report"]["audioWindows"][0]
+                self.assertEqual((window["startBeat"], window["startFrame"], window["frameCount"]), (2, 480, 1920))
+                raw = b64decode(next(iter(json.loads(candidate)["assets"].values())))
+                with wave.open(BytesIO(raw)) as wav:
+                    self.assertEqual(wav.readframes(2400), samples)
+                _, output = convert(dict(source="arrangement@1", target=worker.DAW), candidate)
+                with ZipFile(BytesIO(output)) as z:
+                    clip = ET.fromstring(z.read("project.xml")).find(".//Clip")
+                    self.assertEqual((clip.get("time"), clip.get("duration"), clip.get("playStart")),
+                                     ("2", "0.08", ".01"))
+            for src, dst in worker.pcm.PAIRS:
+                h, result = convert(dict(source=src, target=dst), files[src])
+                self.assertEqual(h["report"]["frames"], 2400)
+                self.assertEqual(result, files[dst])
+        self.failure(dict(source="flac@1", target="wav@1"), files["aiff@1"], "invalid", "AUDIO_TYPE")
 
     def test_round_trip(self):
         a, project = convert(OUT, SOURCE)

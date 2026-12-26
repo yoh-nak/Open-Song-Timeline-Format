@@ -17,6 +17,9 @@ from . import _vocal_arrangement as arrangement
 from . import _arrangement_archive as archive_model
 from . import _notation_worker as notation
 from . import _midi_events as midi
+from . import _score_midi as score_midi
+from . import _pcm_exchange as pcm
+from . import _chordpro as chordpro
 from ._json import parse_json
 from ._note_exchange import LIMIT
 
@@ -54,9 +57,10 @@ def capabilities():
                         dict(source=DAW, target=CORE, options=[])] +
                        [dict(source=CORE, target=t, options=["trackIds"], codecInstalled=available(VOCALS[t]))
                         for t in VOCALS] + arrangement.routes() +
-                       [dict(source=s, target=t, options=["resolveNotes"] if s == DAW else [], profile="arrangement-v1",
+                       [dict(source=s, target=t, options=["resolveNotes", "normalizeAudio"] if s == DAW else [],
+                             audioCodecInstalled=pcm.codec() is not None, profile="arrangement-v1",
                              constantTempo=False, timeUnit="beats", maxAssets=64)
-                        for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes())
+                        for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes() + score_midi.routes() + pcm.routes() + chordpro.routes())
 
 
 def core_scope(data, ids, singing):
@@ -174,6 +178,15 @@ def prepare(req, data):
             "unsupported", "OPTION", "/")
     src, dst = req["source"], req["target"]
     opts = req.get("options", {})
+    if src in arrangement.SOURCES and dst == chordpro.TARGET:
+        require("trackIds" not in req, "unsupported", "OPTION", "/trackIds")
+        return chordpro.convert(src, data, opts, require)
+    if (src, dst) in pcm.PAIRS:
+        require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return pcm.convert(src, dst, data, require)
+    if (src, dst) in score_midi.PAIRS:
+        require("trackIds" not in req or req["trackIds"] is not None, "invalid", "TRACK_SELECTION", "/trackIds")
+        return score_midi.convert(src, dst, data, req.get("trackIds"), opts, require)
     if (src, dst) in midi.PAIRS:
         require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return midi.convert(src, dst, data, require)

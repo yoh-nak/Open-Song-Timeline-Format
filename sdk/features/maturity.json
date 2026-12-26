@@ -272,6 +272,69 @@
       "核对原件、设备、渲染器及状态，返回 blocked 或 requires-check 及原因。"
     ]
   },
+  "score-midi": {
+    "area": "conversion",
+    "level": "preview",
+    "target": "../../examples/sdk/conversion-host/README.md#score-midi{lang}",
+    "en": [
+      "Score MIDI exchange · SMF 0/1",
+      "Windows x64, C++20. SDK paired notes per channel. 1914 notes across eight tracks matched in both formats with FIFO. Ambiguous overlaps require a choice. No host test."
+    ],
+    "ja": [
+      "スコアとMIDIの相互変換 · SMF 0/1",
+      "Windows x64のC++20例。SDKがチャンネル別に音符を復元。重複音を開始順に終了する指定で両形式とも8トラック1914音が一致。ホスト未検証。"
+    ],
+    "es": [
+      "Intercambio de partitura MIDI · SMF 0/1",
+      "Windows x64, C++20. El SDK empareja por canal. Con FIFO coincidieron 1914 notas en ocho pistas en ambos formatos. Sin prueba del anfitrión."
+    ],
+    "zh": [
+      "乐谱与 MIDI 互转 · SMF 0/1",
+      "Windows x64、C++20。SDK 按通道配对，选择先进先出后两种格式均核对8轨1914音。宿主未验证。"
+    ]
+  },
+  "chordpro": {
+    "area": "conversion",
+    "level": "preview",
+    "target": "../../examples/sdk/conversion-host/README.md#chordpro{lang}",
+    "en": [
+      "ChordPro export",
+      "Windows x64, C++20. Wrote 55 chord labels and 32 primary phrases. Initial meter and tempo. No editor test."
+    ],
+    "ja": [
+      "ChordPro書き出し",
+      "Windows x64のC++20例。コード55件と主歌詞32フレーズを書き出し。拍子とテンポは冒頭のみ。編集ソフト未検証。"
+    ],
+    "es": [
+      "Exportación ChordPro",
+      "Windows x64, C++20. Se exportaron 55 acordes y 32 frases principales. Compás y tempo iniciales. Sin prueba en editor."
+    ],
+    "zh": [
+      "ChordPro 导出",
+      "Windows x64、C++20。导出55个和弦和32个主要歌词短句。仅初始拍号与速度。未验证编辑器。"
+    ]
+  },
+  "pcm-exchange": {
+    "area": "conversion",
+    "level": "preview",
+    "target": "../../examples/sdk/conversion-host/README.md#pcm{lang}",
+    "en": [
+      "Audio assets · WAV, AIFF, FLAC",
+      "Windows x64, C++20. SoundFile 0.13.1. PCM16/24 matched in six directions. 4 MiB limit. No mixing or host test."
+    ],
+    "ja": [
+      "音声素材の相互変換 · WAV、AIFF、FLAC",
+      "Windows x64のC++20例。SoundFile 0.13.1でPCM16・24の全6方向のサンプルが一致。4 MiB制限。ミックス処理は対象外。ホスト未検証。"
+    ],
+    "es": [
+      "Audio · WAV, AIFF, FLAC",
+      "Windows x64, C++20. SoundFile 0.13.1. PCM16/24 idéntico en seis direcciones. Límite 4 MiB. Sin mezcla ni prueba del anfitrión."
+    ],
+    "zh": [
+      "音频素材互转 · WAV、AIFF、FLAC",
+      "Windows x64、C++20。SoundFile 0.13.1 在六个方向核对PCM16/24采样。限4 MiB。无混音，宿主未验证。"
+    ]
+  },
   "midi-events": {
     "area": "conversion",
     "level": "preview",

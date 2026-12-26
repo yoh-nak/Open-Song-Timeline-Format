@@ -58,7 +58,7 @@ CoreとDAWプロジェクトの間で音符とベロシティを交換します�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · Python CLIは1〜8トラック、24音と両XSDを確認。ワーカーv1はDAWproject 1.0と編集用JSONで2049音・WAVを往復。ホスト未検証。 CLIは一定テンポ・4/4のみ。プラグイン非対応。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
+| Windows x64 · Python CLIは1〜8トラック、24音と両XSDを確認。ワーカーv1はDAWproject 1.0と編集用JSONで2049音・WAVを往復。ホスト未検証。 CLIは一定テンポ・4/4のみ。プラグイン非対応。 48 kHzのFLAC・AIFFを取込。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
 
 <a id="recognition"></a>
 ## 楽譜認識 · PDF / PNG → OSTF

@@ -58,7 +58,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · Python CLI 支持1至8轨，核对24音及两份XSD。工作进程 v1 在 DAWproject 1.0 与可编辑 JSON 间往返2049音和WAV。宿主未验证。 CLI 仅固定速度及4/4拍。不支持插件。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
+| Windows x64 · Python CLI 支持1至8轨，核对24音及两份XSD。工作进程 v1 在 DAWproject 1.0 与可编辑 JSON 间往返2049音和WAV。宿主未验证。 CLI 仅固定速度及4/4拍。不支持插件。 导入48 kHz FLAC、AIFF。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
 
 <a id="recognition"></a>
 ## 乐谱识别 · PDF / PNG → OSTF

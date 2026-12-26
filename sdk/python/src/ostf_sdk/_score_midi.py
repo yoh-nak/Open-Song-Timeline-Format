@@ -1,0 +1,294 @@
+"""Score-level import/export for PPQ MIDI files using the worker's event codec."""
+from collections import deque
+from . import ByteSequence
+from ._validation import _inspect_edition_core
+from hashlib import sha256
+import json
+from fractions import Fraction
+
+from . import _midi_events as smf
+from ._json import parse_json
+from ._vocal_arrangement import SOURCES
+
+CORE = "ostf@6.0.0"
+PAIRS = [(s, t) for s in SOURCES for t in smf.FILES] + [(s, CORE) for s in smf.FILES]
+
+
+def routes():
+    return [dict(source=s, target=t, options=["channels", "missingVelocity"] if t in smf.FILES else ["overlap", "drumChannels"],
+                 trackSelection=t in smf.FILES, profile="score-midi-v1", ppq=[1, 32767],
+                 maxTracks=64, maxEvents=smf.MAX_EVENTS, constantTempo=False)
+            for s, t in PAIRS]
+
+
+def control(status, data):
+    code = status >> 4
+    if code == 10:
+        return dict(type="polyPressure", pitch=data[0], value=data[1])
+    if code == 11:
+        return dict(type="controlChange" if data[0] < 120 else "channelMode",
+                    controller=data[0], value=data[1])
+    if code == 12:
+        return dict(type="programChange", program=data[0])
+    if code == 13:
+        return dict(type="channelPressure", value=data[0])
+    return dict(type="pitchBend", value14=data[0] + (data[1] << 7))
+
+
+def import_score(model, require, warn, overlap, drums):
+    slots = {}
+    tracks, tempos, meters = [], {}, {}
+    title, duration, count = "", 1, 0
+    for i, events in enumerate(model["tracks"]):
+        parts, active, name = {}, {}, ""
+        for j, event in enumerate(events):
+            path = f"/tracks/{i}/{j}"
+            status, tick = event["status"], event["tick"]
+            duration = max(duration, tick)
+            data = bytes.fromhex(event["data"])
+            if status == 255:
+                meta = event["meta"]
+                if meta == 3:
+                    require(len(data) <= 4096, "limit", "TRACK_NAME", path)
+                    name = data.decode("utf-8")
+                    if not i:
+                        title = name
+                elif meta in (81, 88):
+                    if meta == 81:
+                        value = int.from_bytes(data, "big")
+                        require(value >= 60000, "unsupported", "TEMPO", path)
+                        table = tempos
+                    else:
+                        require(data[0] <= 64 and data[1] <= 6, "unsupported", "METER", path)
+                        table, value = meters, (data[0], 1 << data[1])
+                        if data[2:] != bytes([24, 8]):
+                            warn("METRONOME_LOSS", path)
+                    require(table.setdefault(tick, value) == value, "unsupported", "CLOCK_CONFLICT", path)
+                    duration = max(duration, tick+1)
+                elif meta != 47:
+                    warn("LYRIC_LOSS" if meta == 5 else "META_LOSS", path)
+                continue
+            if status >= 240:
+                warn("SYSEX_LOSS", path)
+                continue
+            channel = (status & 15) + 1
+            notes, controls = parts.setdefault(channel, ([], []))
+            kind = status >> 4
+            key = (channel, data[0])
+            if kind == 9 and data[1]:
+                if key in active:
+                    require(overlap == "fifo", "unsupported", "OVERLAPPING_PITCH", path)
+                    warn("AMBIGUOUS_GATE", path)
+                count += 1
+                note = dict(id=f"n{count}", pitch=data[0], start=tick, velocity=data[1], channel=channel)
+                notes.append(note)
+                active.setdefault(key, deque()).append(note)
+                if channel in drums:
+                    pitch = note.pop("pitch")
+                    note["soundSlotId"] = f"drum{pitch}"
+                    slots[pitch] = dict(id=note["soundSlotId"], name=f"MIDI {pitch}",
+                                        midiMapping=dict(standard="custom", note=pitch))
+            elif kind in (8, 9):
+                require(key in active, "invalid", "ORPHAN_OFF", path)
+                note = active[key].popleft()
+                if not active[key]:
+                    del active[key]
+                require(tick > note["start"], "invalid", "ZERO_GATE", path)
+                note["duration"] = tick - note["start"]
+                if kind == 8:
+                    note["releaseVelocity"] = data[1]
+            else:
+                controls.append(dict(id=f"e{i}.{j}", start=tick, channel=channel, order=1,
+                                     **control(status, data)))
+                duration = max(duration, tick+1)
+        require(not active, "invalid", "MISSING_OFF", f"/tracks/{i}")
+        for channel, (notes, controls) in sorted(parts.items()):
+            ident = f"{i}.{channel}"
+            label = (name or f"MIDI {i+1}") + (f" / Ch {channel}" if not name or len(parts) > 1 else "")
+            tracks.append(dict(id="t"+ident, name=label, trackType="drum" if channel in drums else "melodic",
+                               midi=dict(mode="singleChannel", channel=channel),
+                               clips=[dict(id="c"+ident, start=0, notes=notes, midiEvents=controls)]))
+    require(tracks, "unsupported", "NO_PERFORMANCE", "/tracks")
+    require(len(tracks) <= 64, "limit", "TRACKS", "/tracks")
+    for track in tracks:
+        track["clips"][0]["duration"] = duration
+    if 0 not in tempos or 0 not in meters:
+        warn("DEFAULT_CLOCK", "/tracks")
+    tempos.setdefault(0, 500000)
+    meters.setdefault(0, (4, 4))
+    timeline = dict(duration=duration, sections=[],
+                    tempoChanges=[dict(at=t, bpm=60000000/us) for t, us in sorted(tempos.items())],
+                    meterChanges=[dict(at=t, numerator=n, denominator=d) for t, (n, d) in sorted(meters.items())])
+    return dict(format="OSTF", version="6.0.0", ppq=model["ppq"], tracks=tracks, timeline=timeline,
+                song=dict(title=title or "MIDI"), soundSlots=list(slots.values()), resources=[], harmony=dict(chords=[], scales=[]),
+                lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[]))
+
+
+def export_score(score, fmt, ids, opts, require, warn):
+    def integer(value, minimum, maximum, path):
+        require(type(value) is int and minimum <= value <= maximum, "invalid", "RANGE", path)
+        return value
+
+    timeline = score["timeline"]
+    ppq = integer(score["ppq"], 1, 32767, "/ppq")
+    end = integer(timeline["duration"], 1, 0xfffffff, "/timeline/duration")
+    tracks = score["tracks"]
+    require(isinstance(tracks, list) and len(tracks) <= 64, "limit", "TRACKS", "/tracks")
+    keys = {t["id"] for t in tracks}
+    require(len(keys) == len(tracks), "invalid", "DUPLICATE_ID", "/tracks")
+    if ids is not None:
+        require(isinstance(ids, list) and ids and len(set(ids)) == len(ids) and set(ids) <= keys,
+                "invalid", "TRACK_SELECTION", "/trackIds")
+    channels = opts.get("channels", {})
+    require(isinstance(channels, dict) and set(channels) <= (set(ids) if ids else keys),
+            "invalid", "CHANNEL_MAP", "/options/channels")
+    for ch in channels.values():
+        integer(ch, 1, 16, "/options/channels")
+    default = integer(opts.get("missingVelocity", 92), 1, 127, "/options/missingVelocity")
+    slots = {s["id"]: s["midiMapping"]["note"] for s in score["soundSlots"]
+             if s.get("midiMapping", {}).get("standard") in ("gm1", "custom")}
+
+    def meta(tick, kind, data):
+        return (-2**54, dict(tick=tick, status=255, meta=kind, data=data.hex()))
+
+    conductor = [meta(0, 3, score["song"]["title"].encode())]
+    for field in ("meterChanges", "tempoChanges"):
+        previous = -1
+        require(timeline[field], "invalid", "CLOCK", "/timeline/"+field)
+        for i, change in enumerate(timeline[field]):
+            path = f"/timeline/{field}/{i}"
+            tick = integer(change["at"], previous+1, end-1, path)
+            require(i or tick == 0, "unsupported", "CLOCK_ORIGIN", path)
+            previous = tick
+            if field == "meterChanges":
+                num = integer(change["numerator"], 1, 64, path)
+                den = integer(change["denominator"], 1, 64, path)
+                require(not den & (den-1), "unsupported", "METER", path)
+                conductor.append(meta(tick, 88, bytes([num, den.bit_length()-1, 24, 8])))
+            else:
+                bpm = change["bpm"]
+                require(type(bpm) in (float, int) and 0 < bpm <= 1000, "invalid", "BPM", path)
+                require(change.get("interpolation", "step") == "step", "unsupported", "RAMP", path)
+                exact = Fraction(60000000) / Fraction(str(bpm))
+                us = int(exact + Fraction(1, 2))
+                require(us <= 0xffffff, "unsupported", "TEMPO", path)
+                if us != exact:
+                    warn("ROUND_TEMPO", path)
+                conductor.append(meta(tick, 81, us.to_bytes(3, "big")))
+    streams = [conductor]
+    for i, track in enumerate(tracks):
+        tid, path = track["id"], f"/tracks/{i}"
+        if ids is not None and tid not in ids:
+            warn("EXCLUDED_TRACK", path)
+            continue
+        if track.get("enabled", True) is False:
+            warn("DISABLED", path)
+            continue
+        fallback = channels.get(tid, track.get("midi", {}).get("channel"))
+        part = []
+        for j, clip in enumerate(track["clips"]):
+            cp = f"{path}/clips/{j}"
+            if clip.get("enabled", True) is False:
+                warn("DISABLED", cp)
+                continue
+            require(not any(clip.get(k) for k in ("loop", "playStart", "loopEnd", "loopStart")),
+                    "unsupported", "CLIP", cp)
+            offset = integer(clip["start"], 0, end, cp)
+            for field in ("midiEvents", "notes"):
+                for k, event in enumerate(clip.get(field, [])):
+                    ep = f"{cp}/{field}/{k}"
+                    if event.get("enabled", True) is False:
+                        warn("DISABLED", ep)
+                        continue
+                    start = offset + integer(event["start"], -offset, end-offset, ep)
+                    ch = event.get("channel", fallback)
+                    if ch is None:
+                        warn("DEFAULT_CHANNEL", ep)
+                        ch = 10 if track.get("trackType") == "drum" else i+1
+                    channel = integer(ch, 1, 16, ep+"/channel") - 1
+
+                    def add(at, order, status, *values):
+                        data = bytes(integer(v, 0, 127, ep) for v in values)
+                        part.append((order, dict(tick=at, status=status+channel, data=data.hex())))
+
+                    if field == "notes":
+                        pitch = event.get("pitch", slots.get(event.get("soundSlotId")))
+                        require(pitch is not None, "unsupported", "PITCH_MAPPING", ep)
+                        length = integer(event["duration"], 1, end-start, ep)
+                        if "velocity" not in event:
+                            warn("DEFAULT_VELOCITY", ep)
+                        vel = integer(event.get("velocity", default), 1, 127, ep)
+                        add(start, 2, 144, pitch, vel)
+                        add(start+length, 0, 128, pitch, event.get("releaseVelocity", 0))
+                        continue
+                    code = event["type"]
+                    order = integer(event.get("order", 1), -(2**53-1), 2**53-1, ep)
+                    if code == "programChange":
+                        add(start, order, 192, event["program"])
+                    elif code == "pitchBend":
+                        value = integer(event["value14"], 0, 16383, ep)
+                        add(start, order, 224, value & 127, value >> 7)
+                    elif code in ("controlChange", "channelMode"):
+                        lo, hi = (0, 119) if code == "controlChange" else (120, 127)
+                        add(start, order, 176, integer(event["controller"], lo, hi, ep), event["value"])
+                    elif code == "polyPressure":
+                        add(start, order, 160, event["pitch"], event["value"])
+                    elif code == "channelPressure":
+                        add(start, order, 208, event["value"])
+                    else:
+                        require(False, "unsupported", "MIDI_EVENT", ep)
+        if not part:
+            warn("EMPTY_TRACK", path)
+        elif fmt:
+            streams.append([meta(0, 3, track["name"].encode()), *part])
+        else:
+            conductor.extend(part)
+    result = []
+    for stream in streams:
+        stream.sort(key=lambda pair: (pair[1]["tick"], pair[0]))
+        result.append([event for _, event in stream] + [meta(end, 47, b"")[1]])
+    return dict(version=1, format=fmt, ppq=ppq, tracks=result)
+
+
+def convert(src, dst, data, ids, opts, require):
+    importing = src in smf.FILES
+    require(isinstance(opts, dict) and set(opts) <= ({"overlap", "drumChannels"} if importing else {"channels", "missingVelocity"})
+            and (not importing or ids is None), "unsupported", "OPTION", "/options")
+    warnings = {}
+
+    def warn(code, path):
+        warnings.setdefault(code, dict(code=code, path=path))
+
+    if importing:
+        model = smf.decode(data, smf.FILES.index(src), require)
+        smf.encode(model, model["format"], require)
+        overlap = opts.get("overlap", "reject")
+        drums = opts.get("drumChannels", [])
+        require(overlap in ("fifo", "reject") and isinstance(drums, list) and len(set(drums)) == len(drums)
+                and all(type(c) is int and 1 <= c <= 16 for c in drums), "invalid", "OPTION", "/options")
+        score = import_score(model, require, warn, overlap, drums)
+        output = json.dumps(score, ensure_ascii=False, separators=(",", ":")).encode()
+        require(len(output) <= smf.LIMIT, "limit", "OUTPUT", "/")
+        _inspect_edition_core(ByteSequence.capture(output, smf.LIMIT))
+        require(json.loads(output) == score, "failed", "READBACK", "/")
+        losses = ["non-performance metadata", "SysEx", "source IDs", "event order within a tick", "track grouping"]
+    else:
+        if src in (CORE, "ostf@5.4.0"):
+            _inspect_edition_core(ByteSequence.capture(data, smf.LIMIT))
+        else:
+            parse_json(data)
+        score = json.loads(data)
+        require(score["format"] == "OSTF" and score["version"] == src.split("@")[1], "invalid", "BINDING", "/version")
+        model = export_score(score, smf.FILES.index(dst), ids, opts, require, warn)
+        output = smf.encode(model, model["format"], require)
+        reopened = smf.decode(output, model["format"], require)
+        require(reopened == model, "failed", "READBACK", "/")
+        score = import_score(reopened, require, warn, "fifo", [])
+        losses = ["lyrics", "audio", "mixer", "clip layout", "source IDs", "take history", "articulation", "routing"]
+    warn("PERFORMANCE_ONLY", "/tracks")
+    report = dict(profile="score-midi-v1", sourceSha256=sha256(data).hexdigest(),
+                  outputSha256=sha256(output).hexdigest(), ppq=model["ppq"], projectionChecked=True,
+                  tracks=len(score["tracks"]), notes=sum(len(t["clips"][0]["notes"]) for t in score["tracks"]),
+                  notPreserved=losses)
+    return dict(source=src, target=dst, trackIds=ids, options=opts, report=report,
+                warnings=list(warnings.values())), output

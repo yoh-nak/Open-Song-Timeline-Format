@@ -65,6 +65,28 @@ def check(client):
             mid.write_bytes(worker.prepare(dict(source="midi-events@1", target=target), model.read_bytes())[1])
             run([mid, target, "midi-events@1", "--accept-loss"])
             print("PASS", target, "both ways", flush=True)
+        for target in ("smf@0", "smf@1"):
+            run([source, worker.CORE, target, "--accept-loss"])
+            incoming = Path(tmp) / "direct.mid"
+            incoming.write_bytes(worker.prepare(dict(source=worker.CORE, target=target), source.read_bytes())[1])
+            run([incoming, target, worker.CORE, "--overlap", "fifo", "--accept-loss"])
+            print("PASS score-midi-v1", target, "both ways", flush=True)
+        run([source, worker.CORE, "chordpro@1", "--accept-loss"])
+        print("PASS chordpro@1", flush=True)
+        if worker.pcm.codec() is not None:
+            import wave
+            wav = Path(tmp) / "test.wav"
+            with wave.open(str(wav), "wb") as stream:
+                stream.setparams((1, 2, 48000, 0, "NONE", ""))
+                stream.writeframes(bytes(range(240)) * 20)
+            audio = {"wav@1": wav}
+            for fmt in ("aiff@1", "flac@1"):
+                file = Path(tmp) / ("test." + fmt.split("@")[0])
+                file.write_bytes(worker.prepare(dict(source="wav@1", target=fmt), wav.read_bytes())[1])
+                audio[fmt] = file
+            for src, dst in worker.pcm.PAIRS:
+                run([audio[src], src, dst, "--accept-loss"])
+                print("PASS", src, dst, flush=True)
         run([source, worker.CORE, worker.DAW])
         run([source, worker.CORE, "svp@999"], expected=2)
         print("PASS cancel and unsupported version")

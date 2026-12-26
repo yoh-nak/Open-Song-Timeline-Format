@@ -91,14 +91,14 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 ```
 
 - Reverse source and target and omit options to export. This UTF-8 JSON structure is a worker payload, outside OSTF Core. `version` is integer 1, `title` a string or null, `project` an ordered tree of `[element, stringAttributes, children]`, `assets` a map of safe audio/*.wav member names to base64 PCM WAV bytes. All four keys are required. See the [field whitelist](../../../sdk/python/src/ostf_sdk/_arrangement_archive.py). Max 64 assets, 4 MiB aggregate expanded members, 4 MiB per frame including JSON/base64 expansion, depth below 12. No filesystem extraction. Re-encoding changes ZIP layout and XML formatting.
-- Preserve channel, velocity and release, clip offsets, loops, referenced Notes, markers, mixer and held pan and tempo points. Optional `resolveNotes` materializes note loops and shared references, clips gates to the window and converts seconds on Clips through the tempo map. Limit 32768 source visits plus expanded events. The [example](arrangement.json) repeats its one stored note at beats 2 and 4. Unit changes, reference removal and excluded notes are losses. No general plug-in graph, FLAC/AIFF decode or complete XSD validation at runtime. The host still needs to bind the tree to live state.
+- Preserve channel, velocity and release, clip offsets, loops, referenced Notes, markers, mixer and held pan and tempo points. Optional `resolveNotes` materializes note loops and shared references, clips gates to the window and converts seconds on Clips through the tempo map. Limit 32768 source visits plus expanded events. The [example](arrangement.json) repeats its one stored note at beats 2 and 4. Unit changes, reference removal and excluded notes are losses. The default profile excludes FLAC/AIFF. See normalizeAudio below. No general plug-in graph or complete XSD validation at runtime. The host still needs to bind the tree to live state.
 - ホストは `project` の各要素を「要素名・文字列属性・子要素の配列」として読みます。`assets` のWAVとトラックの関連付け、保存承認、編集中データへの反映はホスト側です。`resolveNotes` を省くとループ・参照を保持し、指定すると音符を展開します。元のループ構造は失われます。
 
 ### Windows x64 evidence
 
-CPython 3.12.14, MSVC C++20, [14 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 19 installed-client transactions including notation and MIDI. Four more tests cover these profiles (18 worker tests overall). Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+CPython 3.12.14, MSVC C++20, [14 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 30 installed-client transactions with optional codecs and 23 worker tests overall. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
 
-Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Retain existing handling for larger files, other media, MIDI, MusicXML/MXL, ChordPro, PDF and project I/O.
+Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Keep existing handling where limits apply and until live integration is verified.
 
 <a id="midi"></a><a id="midi.ja"></a><a id="midi.es"></a><a id="midi.zh"></a>
 ### MIDI events / MIDIイベント / Eventos MIDI / MIDI 事件
@@ -133,6 +133,68 @@ python -m ostf_sdk.conversion_demo ./client.exe midi.json midi-events@1 smf@1 --
 [Choir](../musicxml-playback/choir-input.musicxml) · [Print input](../score-pdf/meadow.ostf) · [Bindings](../../../sdk/python/src/ostf_sdk/_notation_worker.py)
 
 No options. Use the [existing MusicXML profile](../musicxml-playback/export.md) for 1–8 aligned parts with up to two voices each, XML or single-score MXL input up to 1 MiB. Accept regenerated IDs and clip layout. Check `projectionChecked`. The [PDF profile](../score-pdf/README.md) supports 1–64 bars of 3/4 or 4/4 and reports `structureChecked`. The target suffix denotes worker profile version. SDK extra pins ReportLab 4.4.9. Local worker ran with 4.4.10. Absent or other versions give `CODEC_REQUIRED`. Tested a one-page 16-bar PDF and two-voice XML/MXL on Windows x64. No live application, editor or macOS evidence.
+
+<a id="score-midi"></a><a id="score-midi.ja"></a><a id="score-midi.es"></a><a id="score-midi.zh"></a>
+### Score MIDI / スコアとMIDI / Partitura y MIDI / 乐谱与 MIDI
+
+**日本語**　スコアから直接 SMF 0・1 を作成し、SMF から新しい Core 6.0.0 スコアを作成できます。読み込みでは元トラックとチャンネルの組ごとに分割します。同じ音高の重複は既定で拒否します。開始順に終了させる場合だけ `overlap=fifo` を指定してください。チャンネル10をドラムとして扱う場合も明示します。歌詞やメタデータはイベント経路で別途保持してください。
+
+**English**　Write SMF 0/1 directly from scores or build a new Core 6.0.0 score per file. Pair notes within each track and channel. Overlaps of the same pitch require explicit first-in-first-out pairing. Preserve raw lyrics separately through the event route.
+
+**Español**　Convierta la partitura a SMF 0/1 o cree una partitura Core 6.0.0. Se agrupa por pista y canal. Los solapamientos de la misma altura requieren selección FIFO. Conserve la letra mediante la ruta de eventos.
+
+**简体中文**　将乐谱导出为 SMF 0/1，或从 MIDI 按轨道和通道配对音符，生成 Core 6.0.0。重叠同音需明确选择 FIFO。歌词请通过事件接口另存。
+
+[Implementation](../../../sdk/python/src/ostf_sdk/_score_midi.py) · [Independent fixture](../singing/voices.ostf)
+
+```json
+{"v":1,"op":"preview","source":"ostf@6.0.0","target":"smf@1","trackIds":["lead"],"options":{"channels":{"lead":1},"missingVelocity":92}}
+```
+
+```json
+{"v":1,"op":"preview","source":"smf@0","target":"ostf@6.0.0","options":{"overlap":"fifo","drumChannels":[10]}}
+```
+
+- Match `score-midi-v1` by direction. Export reads resolved 5.1.0, 5.2.0, 5.4.0 and 6.0.0 projections. Import writes 6.0.0. No general edition conversion. Limits include PPQ 1–32767, 64 score tracks, 65536 wire events, 4 MiB per frame. Export needs an explicit duration at most 268435455 ticks. Use the event route for exact text bytes, arbitrary meta events and SysEx.
+- Channel precedence is event, explicit track map, track MIDI channel, then one-based track index or 10 for drums. Disabled material is omitted. Notes use order 0 for off and 2 for on. Controls default to 1. Supported controls include pressure, program, pitch bend, controller and mode. Step BPM rounds to integer microseconds per quarter. Absent initial import clock defaults to 120 BPM and 4/4 where needed.
+- `overlap` defaults to `reject`. Explicit `fifo` emits `AMBIGUOUS_GATE` for overlaps. FIFO cannot recover arbitrary nested same-key gates. Check the preview before accepting. A missing end, orphan end or zero length is invalid. Default `drumChannels` is empty. Drum slots use custom MIDI mappings. Imported titles, IDs, routing, same-tick control order, clip layout, audio and expression may differ. Import checks generated Core with the SDK inspector. Export reopens and compares the wire events.
+- Run `python check_external.py --performance input.ostf` to compare a resolved score with channels and drum channel 10. Windows x64, PPQ 960, eight tracks, 1914 notes each way in each format. Compared channel, key, start, duration and both velocities exactly as a multiset with FIFO selected. This checks the SDK against the original score, without launching Studio.
+
+<a id="chordpro"></a><a id="chordpro.ja"></a><a id="chordpro.es"></a><a id="chordpro.zh"></a>
+### ChordPro
+
+- 日本語　コード、セクション、主歌詞のフレーズを小節ごとに書き出します。位置のない歌詞は末尾にまとめます。最初のテンポと拍子のみをヘッダーに記録します。
+- English　Write chord labels and primary lyric phrases by bar. Untimed text follows the timed lines. Only the initial meter and tempo go in the header.
+- Español　Exporta acordes y frases principales por compás. Las frases sin posición van al final. Solo incluye el tempo y compás iniciales.
+- 简体中文　按小节导出和弦与主要歌词，未定位的歌词放在末尾。仅记录初始速度和拍号。
+
+[Writer](../../../sdk/python/src/ostf_sdk/_chordpro.py) · `ostf@6.0.0` → `chordpro@1` and the three earlier score projections above. The suffix is a worker profile version. Optional `options.documentId` overrides the primary lyric document. Warnings include removed delimiters and excluded documents. Blank chord labels are unsupported. UTF-8 output is a lead sheet, with no precise note durations or voicings. The structural check counts brackets. A 5.1.0 sample produced 55 chords, 32 primary phrases and passed the expected chord and Japanese phrase adjacency check. No editor or reverse-import verification.
+
+<a id="pcm"></a><a id="pcm.ja"></a><a id="pcm.es"></a><a id="pcm.zh"></a>
+### PCM audio / 音声素材 / Audio PCM / PCM 音频
+
+- 日本語　信頼済みの16・24ビット整数PCM素材を WAV、FLAC、AIFF の間で変換します。DAWproject内の素材は `normalizeAudio` でWAVに展開し、使用開始フレームと長さを返します。曲全体のミックス書き出しやエフェクトの描画は含みません。
+- English　Transcode trusted integer PCM assets. Optional DAWproject normalization returns clip frame windows. No mix rendering or effects.
+- Español　Convierte audio PCM entero de confianza. La normalización de DAWproject devuelve intervalos en muestras. No genera mezclas ni efectos.
+- 简体中文　转换可信的整数 PCM 素材。DAWproject 可选规范化返回片段的起始帧和长度。不渲染混音和效果。
+
+[Codec](../../../sdk/python/src/ostf_sdk/_pcm_exchange.py) · [Archive handling](../../../sdk/python/src/ostf_sdk/_arrangement_archive.py)
+
+```json
+{"v":1,"op":"preview","source":"dawproject@1.0","target":"arrangement@1","options":{"normalizeAudio":true}}
+```
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 chordpro@1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe song.mid smf@1 ostf@6.0.0 --overlap fifo --drum-channel 10 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe sound.flac flac@1 wav@1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe input.dawproject dawproject@1.0 arrangement@1 --normalize-audio --accept-loss
+```
+
+- Install the optional `audio` extra. [SoundFile 0.13.1](https://pypi.org/project/soundfile/0.13.1/) is BSD-3-Clause and uses LGPL libsndfile. Neither library is bundled in the SDK wheel. Windows x64 verification used CPython 3.12.14, libsndfile 1.2.2, NumPy 2.3.5, cffi 2.1.1 and pycparser 3.12. A missing codec returns `CODEC_REQUIRED`. Verify `codecInstalled` or `audioCodecInstalled` before use.
+- Six directed pairs between `wav@1`, `flac@1` and `aiff@1`. No options. Mono or stereo integer PCM16/24 at the original rate up to 384 kHz. Both frame bytes and the int32 working projection must fit 4 MiB. Decoded integer samples, rate, subtype and channel count are compared on reopen. Container metadata, cue points and loop metadata are excluded.
+- DAWproject import with `normalizeAudio` accepts simple audio or media member names and converts FLAC/AIFF to WAV. Missing transport defaults to 120 BPM and 4/4. Missing track channels default to regular. Metadata XML can be absent. Audio-only lanes in seconds require constant tempo. Beat positions use the step tempo map. Source offsets use seconds. See `report.audioWindows` for zero-based clip index, startBeat, startFrame, frameCount and sampleRate. Maximum 256 windows. No audio loops, external paths or resampling. JSON with base64 assets must fit one frame. Without the option the original archive constraints apply.
+- Both widths passed all six conversions. A 48000 Hz fixture with 2400 frames produced startBeat 2, startFrame 480 and frameCount 1920 after FLAC and AIFF import. Original samples were compared exactly. No application integration, macOS arm64 or playback claim.
 
 <a id="wire"></a>
 ## Protocol 1

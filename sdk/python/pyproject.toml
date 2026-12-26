@@ -17,6 +17,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+audio = ["soundfile==0.13.1"]
 pdf = ["reportlab==4.4.9"]
 
 [project.scripts]

@@ -9,6 +9,32 @@ from ostf_sdk import conversion_worker as worker
 from ostf_sdk._vocal_arrangement import decode, TARGETS
 
 
+def check_performance(score):
+    """Check notes as a multiset. Track names and clip IDs are outside this projection."""
+    from collections import Counter
+
+    def notes(doc):
+        slots = {s["id"]: s["midiMapping"]["note"] for s in doc["soundSlots"] if "midiMapping" in s}
+        return Counter((n.get("channel", t.get("midi", {}).get("channel", i + 1)),
+                        n.get("pitch", slots.get(n.get("soundSlotId"))),
+                        clip["start"] + n["start"], n["duration"], n.get("velocity", 92), n.get("releaseVelocity", 0))
+                       for i, t in enumerate(doc["tracks"]) if t.get("enabled", True)
+                       for clip in t["clips"] if clip.get("enabled", True)
+                       for n in clip["notes"] if n.get("enabled", True))
+
+    raw = score.read_bytes()
+    doc = json.loads(raw)
+    expected = notes(doc)
+    for fmt in ("smf@0", "smf@1"):
+        meta, data = worker.prepare(dict(source="ostf@" + doc["version"], target=fmt), raw)
+        _, restored = worker.prepare(dict(source=fmt, target=worker.CORE,
+                                          options=dict(overlap="fifo", drumChannels=[10])), data)
+        result = json.loads(restored)
+        if result["ppq"] != doc["ppq"] or notes(result) != expected:
+            raise ValueError(fmt + " note projection differs")
+        print(fmt, len(result["tracks"]), sum(expected.values()), [w["code"] for w in meta["warnings"]])
+
+
 def check_vocals(score, prefix):
     raw = score.read_bytes()
     source = "ostf@" + json.loads(raw)["version"]
@@ -40,14 +66,17 @@ def check_daw(file, schemas):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--performance", type=Path)
     parser.add_argument("--score", type=Path)
     parser.add_argument("--prefix", type=Path)
     parser.add_argument("--schemas", type=Path)
     parser.add_argument("projects", type=Path, nargs="*")
     args = parser.parse_args()
+    if args.performance:
+        check_performance(args.performance)
     if args.score and args.prefix:
         check_vocals(args.score, args.prefix)
-    elif args.score or args.prefix or not args.projects:
+    elif args.score or args.prefix or not (args.projects or args.performance):
         parser.error("provide --score and --prefix together or a DAWproject file")
     for project in args.projects:
         check_daw(project, args.schemas)

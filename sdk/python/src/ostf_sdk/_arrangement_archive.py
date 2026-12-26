@@ -10,6 +10,7 @@ import wave
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
+from ._pcm_exchange import transcode
 from ._json import parse_json
 from ._note_exchange import LIMIT
 
@@ -48,19 +49,77 @@ GRAMMAR = {
 ASSET = re.compile(r"audio/[A-Za-z0-9_-]{1,128}\.wav")
 
 
-def unpack(data, require):
+def normalize_audio(root, assets, require, warnings):
+    """Resolve seconds to beats for constant-tempo audio lanes only."""
+    transport = root.find("Transport")
+    if transport is None:
+        require(root.find(".//TempoAutomation") is None, "unsupported", "CLOCK", "/project")
+        transport = ET.Element("Transport")
+        ET.SubElement(transport, "Tempo", unit="bpm", value="120")
+        ET.SubElement(transport, "TimeSignature", numerator="4", denominator="4")
+        root.insert(1 if root.find("Application") is not None else 0, transport)
+        warnings.append(dict(code="DEFAULT_CLOCK", path="/project"))
+    for track in root.findall("Structure/Track"):
+        if track.find("Channel") is None:
+            ET.SubElement(track, "Channel", role="regular")
+            if not any(w["code"] == "DEFAULT_CHANNEL" for w in warnings):
+                warnings.append(dict(code="DEFAULT_CHANNEL", path="/project/Structure"))
+    bpm = float(transport.find("Tempo").attrib["value"])
+    require(math.isfinite(bpm) and 0 < bpm <= 1000, "invalid", "BPM", "/project/Transport")
+    for lanes in root.iter("Lanes"):
+        seconds = lanes.get("timeUnit") == "seconds"
+        if seconds:
+            require(all(c.tag == "Clips" for c in lanes), "unsupported", "TIME_UNIT", "/project/Lanes")
+            lanes.set("timeUnit", "beats")
+        for clips in lanes.findall("Clips"):
+            if clips.get("timeUnit", "seconds" if seconds else "beats") == "seconds":
+                require(root.find(".//TempoAutomation") is None and all(c.find("Audio") is not None for c in clips),
+                        "unsupported", "SECONDS_CLOCK", "/project/Clips")
+                for clip in clips:
+                    for k in ("time", "duration"):
+                        clip.set(k, format(float(clip.attrib[k]) * bpm / 60, ".15g"))
+                clips.set("timeUnit", "beats")
+            for clip in clips:
+                if clip.find("Audio") is not None and "contentTimeUnit" not in clip.attrib:
+                    clip.set("contentTimeUnit", "seconds")
+    aliases, normalized = {}, {}
+    budget = LIMIT
+    for key, raw in assets.items():
+        name = key
+        if not ASSET.fullmatch(key):
+            suffix = key.rsplit(".", 1)[1].lower()
+            if suffix != "wav":
+                src = "flac@1" if suffix == "flac" else "aiff@1"
+                raw, _ = transcode(src, "wav@1", raw, require, key, budget)
+            name = "audio/" + sha256(key.encode()).hexdigest() + ".wav"
+        require(name not in normalized, "invalid", "ASSET_COLLISION", key)
+        budget -= len(raw)
+        require(budget >= 0, "limit", "PCM_SIZE", key)
+        aliases[key] = name
+        normalized[name] = raw
+    for item in root.iter("File"):
+        key = item.attrib["path"]
+        require(key in aliases, "invalid", "REFERENCE", "/project/File")
+        item.set("path", aliases[key])
+    return normalized
+
+
+def unpack(data, require, warnings=None):
+    normalize = warnings is not None
     with ZipFile(BytesIO(data)) as z:
         names = z.namelist()
         require(len(names) <= 66 and sum(m.file_size for m in z.infolist()) <= LIMIT, "limit", "ARCHIVE", "/")
-        require(len(names) == len(set(names)) and {"project.xml", "metadata.xml"} <= set(names),
+        require(len(names) == len(set(names)) and "project.xml" in names and (normalize or "metadata.xml" in names),
                 "invalid", "MEMBERS", "/")
         assets = {}
         for m in z.infolist():
             require(m.filename == m.orig_filename and not m.flag_bits & 1 and m.compress_type in (0, 8),
                     "unsupported", "MEMBER", "/")
             if m.filename not in ("project.xml", "metadata.xml"):
-                require(ASSET.fullmatch(m.filename), "unsupported", "ASSET", "/")
-                assets[m.filename] = b64encode(z.read(m)).decode("ascii")
+                require(ASSET.fullmatch(m.filename) or (normalize and re.fullmatch(
+                    r"(audio|media)/[A-Za-z0-9_-]{1,128}\.(?:flac|aiff?|wav)", m.filename, re.I)),
+                    "unsupported", "ASSET", "/")
+                assets[m.filename] = z.read(m)
 
         def xml(name):
             raw = z.read(name)
@@ -72,11 +131,15 @@ def unpack(data, require):
             require(not (el.text or "").strip() and not (el.tail or "").strip(), "unsupported", "TEXT", "project.xml")
             return [el.tag, el.attrib, [node(c, depth+1) for c in el]]
 
-        meta = xml("metadata.xml")
+        meta = xml("metadata.xml") if "metadata.xml" in names else ET.Element("MetaData")
         require(meta.tag == "MetaData" and not meta.attrib and len(meta) <= 1 and
                 all(t.tag == "Title" and not t.attrib and not len(t) and not (t.tail or "").strip() for t in meta)
                 and not (meta.text or "").strip(), "unsupported", "METADATA", "metadata.xml")
-        return dict(version=1, title=meta.findtext("Title"), project=node(xml("project.xml")), assets=assets)
+        root = xml("project.xml")
+        if normalize:
+            assets = normalize_audio(root, assets, require, warnings)
+        return dict(version=1, title=meta.findtext("Title"), project=node(root),
+                    assets={key: b64encode(raw).decode("ascii") for key, raw in assets.items()})
 
 
 def pack(model, require):
@@ -290,19 +353,58 @@ def resolve_notes(model, root, require):
     return count
 
 
+def audio_windows(root, require):
+    """Map source seconds to frame ranges using the transport's step tempo map."""
+    from bisect import bisect_right
+    beats, secs, rates = [0.0], [0.0], [float(root.find("Transport/Tempo").attrib["value"]) / 60]
+    for point in root.findall("Arrangement/TempoAutomation/RealPoint"):
+        tick = float(point.attrib["time"])
+        rate = float(point.attrib["value"]) / 60
+        if tick == 0:
+            rates[0] = rate
+        else:
+            secs.append(secs[-1] + (tick-beats[-1]) / rates[-1])
+            rates.append(rate)
+            beats.append(tick)
+
+    def time(t):
+        i = bisect_right(beats, t) - 1
+        return secs[i] + (t - beats[i]) / rates[i]
+
+    windows = []
+    for i, clip in enumerate(root.iter("Clip")):
+        audio = clip.find("Audio")
+        if audio is None:
+            continue
+        path = f"project.xml//Clip[{i+1}]"
+        require("loopStart" not in clip.attrib, "unsupported", "AUDIO_LOOP", path)
+        rate = int(audio.attrib["sampleRate"])
+        at, length = float(clip.attrib["time"]), float(clip.attrib["duration"])
+        offset = int(float(clip.get("playStart", "0")) * rate + 0.5)
+        count = int((time(at + length) - time(at)) * rate + 0.5)
+        frames = int(float(audio.attrib["duration"]) * rate + 0.5)
+        require(count > 0 and offset + count <= frames, "invalid", "AUDIO_RANGE", path)
+        windows.append(dict(clip=i, startBeat=at, startFrame=offset, frameCount=count, sampleRate=rate))
+        require(len(windows) <= 256, "limit", "AUDIO_WINDOWS", path)
+    return windows
+
+
 def convert(src, dst, data, require, options):
+    require(not options or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio"}
+                            and all(v is True for v in options.values())), "unsupported", "OPTION", "/options")
+    warnings = [dict(code="RESERIALIZED", path="/")]
     if src == DAW:
-        model = unpack(data, require)
+        model = unpack(data, require, warnings if options.get("normalizeAudio") else None)
     else:
         parse_json(data)
         model = json.loads(data)
     archive, root = pack(model, require)
     require(unpack(archive, require) == model, "failed", "READBACK", "/project")
-    warnings = [dict(code="RESERIALIZED", path="/")]
     losses = ["ZIP layout", "XML formatting"]
-    if options:
-        require(src == DAW and set(options) == {"resolveNotes"} and options["resolveNotes"] is True,
-                "unsupported", "OPTION", "/options")
+    if options.get("normalizeAudio"):
+        warnings.append(dict(code="NORMALIZED_AUDIO", path="/assets"))
+        losses.extend(["media names", "compressed audio containers", "audio metadata", "seconds grid"])
+    if options.get("resolveNotes"):
         resolve_notes(model, root, require)
         warnings.append(dict(code="MATERIALIZED", path="/project"))
         losses.extend(["note loop boundaries", "shared note references", "out-of-window notes", "seconds grid"])
@@ -314,4 +416,6 @@ def convert(src, dst, data, require, options):
                   outputSha256=sha256(output).hexdigest(), projectionChecked=True,
                   tracks=len(root.findall("Structure/Track")), notes=len(root.findall(".//Note")),
                   assets=len(model["assets"]), notPreserved=losses)
+    if options.get("normalizeAudio"):
+        report["audioWindows"] = audio_windows(root, require)
     return dict(source=src, target=dst, trackIds=None, options=options, report=report, warnings=warnings), output

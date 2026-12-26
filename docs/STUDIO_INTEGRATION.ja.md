@@ -68,6 +68,9 @@
 
 | 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
 |---|:---:|:---:|:---:|---|---|
+| [スコアとMIDIの相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-score-midi) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#score-midi.ja) · ワーカー単体の確認のみ。 |
+| [ChordPro書き出し](../sdk/features/maturity.ja.md#scope-chordpro) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#chordpro.ja) · ワーカー単体の確認のみ。 |
+| [音声素材の相互変換 · WAV、AIFF、FLAC](../sdk/features/maturity.ja.md#scope-pcm-exchange) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#pcm.ja) · ワーカー単体の確認のみ。 |
 | [MIDIイベント相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-midi-events) | ? | ? | ? | MIDI | [Worker v1](../examples/sdk/conversion-host/README.md#midi.ja) · C++20単体例のみ。Studio本体での結合は未検証です。 |
 | [DAWproject相互変換](../sdk/features/maturity.ja.md#scope-exchange-dawproject) | × | × | × | Studio · readDawProject / writeDawProject | Studioは埋め込みWAVも扱います。SDKのCLIで確認したのは1〜8トラックの音符・ベロシティです。音声素材まで保持できるかは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L803) · [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L813) · [SDK](../sdk/features/conversion.ja.md#dawproject) SDK変換CLIの呼び出し未確認 [ワーカーv1](../examples/sdk/conversion-host/README.md#ja) · C++20単体例の試験です。Studioからの結合は未検証です。 作業版ワーカーではWAV 1件の保持も確認。 |
 | [MusicXML相互変換](../sdk/features/maturity.ja.md#scope-musicxml-roundtrip) | × | × | × | Studio独自処理 · MusicXmlImport.cpp / ScoreView.cpp [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MusicXmlImport.cpp#L291) · A `MusicXmlImport.cpp:291` | 楽譜入出力はStudio独自。SDKでの往復は未確認。 |

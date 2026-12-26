@@ -15,6 +15,9 @@ def main():
     parser.add_argument("--track", action="append")
     parser.add_argument("--voice", action="append")
     parser.add_argument("--voices-v1", action="store_true")
+    parser.add_argument("--normalize-audio", action="store_true")
+    parser.add_argument("--overlap", choices=["reject", "fifo"])
+    parser.add_argument("--drum-channel", type=int, action="append")
     parser.add_argument("--velocity", type=int)
     parser.add_argument("--accept-loss", action="store_true")
     args = parser.parse_args()
@@ -33,6 +36,12 @@ def main():
             fields["options"] = dict(profile="voices-v1")
             if args.voice:
                 fields["options"]["voiceIds"] = args.voice
+        if args.normalize_audio:
+            fields.setdefault("options", {})["normalizeAudio"] = True
+        if args.overlap:
+            fields.setdefault("options", {})["overlap"] = args.overlap
+        if args.drum_channel:
+            fields.setdefault("options", {})["drumChannels"] = args.drum_channel
         command.extend([args.file, json.dumps(fields)[1:]])
         if args.accept_loss:
             command.append("--accept-loss")
