@@ -151,7 +151,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [乐曲与工程读写](../SCOPE.json)<a id="scope-score-io"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.zh.md#ostfp) | ? | — | ? | TypeScript 和 Python 可打开支持的 Core 和 OSTFP，保留原始字节并打包乐谱。重复绑定的诊断单独评估。 [SDK 1.0 · project-byte-preservation](../../docs/releases/SDK-1.1.27.md) · [验证](../python/tests/test_bytes.py) |
-| [Manifest 重复绑定诊断](../PROJECT_BINDING_DIAGNOSTICS.ja.md)<a id="scope-manifest-duplicate-diagnostic"></a> | **◎** | A | ? | — | ? | Python 和 JavaScript 在 SDK 1.1.27 与 develop 上以相同错误码和位置拒绝重复绑定。OSTFP 2.0 打开前检查还会标识资源。 [OSTFP · duplicate binding diagnostic](../PROJECT_BINDING_DIAGNOSTICS.ja.md) · [验证](../python/tests/test_bytes.py) |
+| [Manifest 重复绑定诊断](../PROJECT_BINDING_DIAGNOSTICS.ja.md)<a id="scope-manifest-duplicate-diagnostic"></a> | **◎** | A | ? | — | ? | Windows 上 Python 和 JavaScript 的重复绑定错误码与位置和 SDK 1.1.27 一致。TypeScript 验证失败时还标出资源，并保留原始字节。 [OSTFP · duplicate binding diagnostic](../PROJECT_BINDING_DIAGNOSTICS.ja.md) · [验证](../python/tests/test_bytes.py) |
 | [Package C · 读取预检](../FEATURES.tsv)<a id="scope-native-package"></a> | **◐** | A | ? | — | ? | ABI 1 核验原始文件和指定素材，返回经验证的乐谱摘要。 |
 | [Package C · 扩展报告](../SCOPE.json)<a id="scope-package-report"></a> | **◐** | A | ? | — | ? | ABI 1 返回各操作的判断、已验证的外部素材与可解析的保留音频引用。播放需另行检查。 |
 | [OSTFP 读取（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **◐** | A | ? | — | ? | C++17 只读源码契约适用于支持的 ZIP32 版本组合及 ASCII 路径。 |

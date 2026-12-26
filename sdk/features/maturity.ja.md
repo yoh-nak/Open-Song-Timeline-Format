@@ -151,7 +151,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [スコア・プロジェクト入出力](../SCOPE.json)<a id="scope-score-io"></a> | **◎** | [●](../../docs/STUDIO_INTEGRATION.ja.md#ostfp) | ? | — | ? | TypeScript・Pythonで対応版のCore・OSTFPを開き、原本を保持してスコアをパッケージ化する範囲です。重複指定の診断は別行で判定します。 [SDK 1.0 · project-byte-preservation](../../docs/releases/SDK-1.1.27.md) · [検証](../python/tests/test_bytes.py) |
-| [Manifestの重複指定の診断](../PROJECT_BINDING_DIAGNOSTICS.ja.md)<a id="scope-manifest-duplicate-diagnostic"></a> | **◎** | A | ? | — | ? | SDK 1.1.27とdevelopのPython・JavaScriptで、重複した結合を同じコードと位置で拒否。OSTFP 2.0の読込前確認では対象IDも確認できます。 [OSTFP · duplicate binding diagnostic](../PROJECT_BINDING_DIAGNOSTICS.ja.md) · [検証](../python/tests/test_bytes.py) |
+| [Manifestの重複指定の診断](../PROJECT_BINDING_DIAGNOSTICS.ja.md)<a id="scope-manifest-duplicate-diagnostic"></a> | **◎** | A | ? | — | ? | Windows の Python・JavaScript で重複時のコードと位置が SDK 1.1.27 と一致。TypeScript は失敗時に対象リソースも示し、原本を保持。 [OSTFP · duplicate binding diagnostic](../PROJECT_BINDING_DIAGNOSTICS.ja.md) · [検証](../python/tests/test_bytes.py) |
 | [Package C・読込前検査](../FEATURES.tsv)<a id="scope-native-package"></a> | **◐** | A | ? | — | ? | ABI 1で原本と指定素材を照合し、検証済みのスコア概要を取得できます。 |
 | [Package C・詳細レポート](../SCOPE.json)<a id="scope-package-report"></a> | **◐** | A | ? | — | ? | ABI 1で操作ごとの可否、照合済み外部素材、確認できた代替音声の参照を返します。実際の再生は別途確認します。 |
 | [OSTFP読込（C++）](../cpp/README.md#ostfp-stable-reading)<a id="scope-native-package-languages"></a> | **◐** | A | ? | — | ? | C++17で対応する版の組合せのZIP32を検証し、スコアを読みます。ASCIIパスの読込専用ソース契約です。 |

@@ -33,6 +33,6 @@
     "contract": "OSTFP · duplicate binding diagnostic",
     "source": "../PROJECT_BINDING_DIAGNOSTICS.ja.md",
     "check": "../python/tests/test_bytes.py",
-    "scopeSha256": "d01318cbb9539817b40b02ec01d3da8a1aec964b899f12a04c6ad77f97ab75f1"
+    "scopeSha256": "29fba8f20883343a25569ea4fcb56cac6ee44e4662726593d4bdc3617bfd23bd"
   }
 }

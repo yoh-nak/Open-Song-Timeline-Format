@@ -26,19 +26,19 @@
     "target": "../PROJECT_BINDING_DIAGNOSTICS.ja.md",
     "en": [
       "Duplicate Manifest binding diagnostic",
-      "Python and JavaScript reject duplicate resource bindings with the same error code and Pointer in SDK 1.1.27 and develop. OSTFP 2.0 preflight identifies the resource."
+      "Windows, Python and JavaScript. Duplicate binding code and pointer match SDK 1.1.27. TypeScript validation also identifies the resource on failure and preserves bytes."
     ],
     "ja": [
       "Manifestの重複指定の診断",
-      "SDK 1.1.27とdevelopのPython・JavaScriptで、重複した結合を同じコードと位置で拒否。OSTFP 2.0の読込前確認では対象IDも確認できます。"
+      "Windows の Python・JavaScript で重複時のコードと位置が SDK 1.1.27 と一致。TypeScript は失敗時に対象リソースも示し、原本を保持。"
     ],
     "es": [
       "Diagnóstico de vínculo duplicado",
-      "Python y JavaScript rechazan vínculos duplicados con el mismo código y puntero en SDK 1.1.27 y develop. La prevalidación de OSTFP 2.0 identifica el recurso."
+      "Windows, Python y JavaScript. Código y ubicación del duplicado coinciden con SDK 1.1.27. TypeScript identifica el recurso al fallar y conserva los bytes."
     ],
     "zh": [
       "Manifest 重复绑定诊断",
-      "Python 和 JavaScript 在 SDK 1.1.27 与 develop 上以相同错误码和位置拒绝重复绑定。OSTFP 2.0 打开前检查还会标识资源。"
+      "Windows 上 Python 和 JavaScript 的重复绑定错误码与位置和 SDK 1.1.27 一致。TypeScript 验证失败时还标出资源，并保留原始字节。"
     ]
   },
   "native-package": {

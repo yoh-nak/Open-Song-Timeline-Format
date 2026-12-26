@@ -84,9 +84,9 @@
         "language": "typescript",
         "name": "validateEditionOstfp",
         "releasedSha256": "c240ae781112ef9d1b91b4104b77c8ebc2defd9bef8b71ae26ea4fdc842dbe0b",
-        "candidateSha256": "2b74258326f87ded3ba028cf99baad30e960859dc81ac432aec70c35b8882e4a",
-        "reason": "An optional third argument supplies external bytes for verification. The original two-argument form and validation report remain supported.",
-        "evidence": "sdk/typescript/src/edition-ostfp-validation.ts; tools/check_sdk_release_api.mjs"
+        "candidateSha256": "7aa4bb18c6a9b72548bc60fe345844c9870b47e8f61e3d1f54f4e64233a407cf",
+        "reason": "Two-argument validation and the optional external asset argument remain supported. The report adds readonly errorTargetId?: string for the affected binding. Success omits the field. Existing diagnostics and original archive bytes are preserved.",
+        "evidence": "sdk/typescript/src/edition-ostfp-validation.ts; sdk/typescript/tests/bytes.test.mjs; tools/check_sdk_release_api.mjs"
       },
       {
         "operation": "ostfp-diagnostics",
