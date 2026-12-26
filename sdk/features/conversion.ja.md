@@ -22,7 +22,7 @@ Synthesizer VとCoreの間で音高、発音区間、歌詞を受け渡します
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 ワーカーv1 · Core → SVP 100 · C++20例で照合、ホスト未検証。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
+| Windows x64 · Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → SVP 100/113。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。 CLIは信頼済み入力のみ。調声対象外、ホスト未検証。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 ワーカーv1 · Core → VSQX 4 · C++20例で照合、ホスト未検証。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
+| Windows x64 · Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → VSQX 4。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。 拍子変更時に読込ずれあり。 CLIは信頼済み入力のみ。調声対象外、ホスト未検証。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -49,7 +49,7 @@ OpenUtauとCoreの間で音高、発音区間、歌詞を受け渡します。�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 ワーカーv1 · Core → USTX 0.6 · C++20例で照合、ホスト未検証。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
+| Windows x64 · Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → USTX 0.6。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。 CLIは信頼済み入力のみ。調声対象外、ホスト未検証。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
@@ -58,7 +58,7 @@ CoreとDAWプロジェクトの間で音符とベロシティを交換します�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Python CLIプレビュー。一定テンポ、4/4、各トラックに全長1クリップ、チャンネル0。音声・機器・自動制御は移しません。 Windows x64 · CPython 3.12.14 · 24音・両XMLのXSD適合。ワーカーv1 · DAWproject 1.0 ↔ Core · C++20例で照合、ホスト未検証。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
+| Windows x64 · Python CLIは1〜8トラック、24音と両XSDを確認。ワーカーv1はDAWproject 1.0と編集用JSONで2049音・WAVを往復。ホスト未検証。 CLIは一定テンポ・4/4のみ。プラグイン非対応。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) |
 
 <a id="recognition"></a>
 ## 楽譜認識 · PDF / PNG → OSTF

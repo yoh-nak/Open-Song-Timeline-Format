@@ -124,7 +124,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [DAWproject相互変換](conversion.ja.md#dawproject)<a id="scope-exchange-dawproject"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI。1〜8トラック。保存前に音高・発音区間・ベロシティを再照合。24音の往復、両XMLのXSD適合、確認後の入力変更の拒否を検証。 ワーカーv1 · DAWproject 1.0 ↔ Core |
+| [DAWproject相互変換](conversion.ja.md#dawproject)<a id="scope-exchange-dawproject"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLIは1〜8トラック、24音と両XSDを確認。ワーカーv1はDAWproject 1.0と編集用JSONで2049音・WAVを往復。ホスト未検証。 |
 | [MusicXML相互変換](conversion.ja.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python、Windows x64。XSD 4.0とVerovio 5.6.0で5/8・7/8の連桁変更16例、連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、部分タイ28例。MXL往復済み。DAW・音声未検証。 |
 | [MusicXML 4.0・部分取込](conversion.ja.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 [SDK 1.0 · musicxml-opening-tempo / musicxml-repeat](../../docs/releases/SDK-1.1.27.md) · [検証](../python/tests/test_bytes.py) |
 | [圧縮MXL相互変換](conversion.ja.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 連桁の再照合を確認。 |
@@ -132,10 +132,10 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [楽譜認識 · PDF / PNG → OSTF](conversion.ja.md#recognition)<a id="scope-recognition"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 指定のPDF・PNGの確認済み認識結果からスコア候補を生成。音符ID・音高・発音区間を再読込で照合し、承認内容の一致を確認。 |
 | [楽譜PDF書出 · OSTF → PDF](conversion.ja.md#pdf-export)<a id="scope-pdf-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。 |
 | [実機スキャン・DAW連携](conversion.ja.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | 付属ファイルと模擬スキャンで確認。実機スキャナーとDAWの接続は未検証です。 |
-| [歌声プロジェクト相互変換 · SVP](conversion.ja.md#svp)<a id="scope-exchange-svp"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 ワーカーv1 · Core → SVP 100 |
-| [歌声プロジェクト相互変換 · VSQX](conversion.ja.md#vsqx)<a id="scope-exchange-vsqx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。 ワーカーv1 · Core → VSQX 4 |
+| [歌声プロジェクト相互変換 · SVP](conversion.ja.md#svp)<a id="scope-exchange-svp"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → SVP 100/113。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。 |
+| [歌声プロジェクト相互変換 · VSQX](conversion.ja.md#vsqx)<a id="scope-exchange-vsqx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → VSQX 4。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。 拍子変更時に読込ずれあり。 |
 | [歌声プロジェクト相互変換 · VPR](conversion.ja.md#vpr)<a id="scope-exchange-vpr"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。空の名前は再生成。 |
-| [歌声プロジェクト相互変換 · USTX](conversion.ja.md#ustx)<a id="scope-exchange-ustx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 ワーカーv1 · Core → USTX 0.6 |
+| [歌声プロジェクト相互変換 · USTX](conversion.ja.md#ustx)<a id="scope-exchange-ustx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → USTX 0.6。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。 |
 | [VSQ / UST](../../examples/sdk/vocal-cli.md#guide.ja)<a id="scope-legacy-vocal-files"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI。Shift_JISのかな歌詞でVSQは3声24音、USTは単声8音。6形式間の直接変換は単声で全30方向を確認。 |
 | [歌声編集ソフトでの再生](../../examples/sdk/note-exchange.md#guide.ja)<a id="scope-vocal-editor-check"></a> | **?** | ? | ? | — | ? | 再読込で照合したのは音符データです。変換先の製品での読込と歌声合成は未検証です。 |
 

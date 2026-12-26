@@ -30356,6 +30356,16 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionArrangementV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "7a59c221be5d78d95acd3e84862754da79242e15",
+    "wheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "63a45c076a2290f462744854821b7c70a1ed9dcae928069455207671e7d9c2e8",
+    "implementation": "Branch-only sdk/python/src/ostf_sdk/_vocal_arrangement.py and _arrangement_archive.py via conversion_worker.py. See examples/sdk/conversion-host/README.md.",
+    "verification": "Windows x64 CPython 3.12.14, MSVC C++20. 14 worker tests, 10 CLI tests, 10 installed-client acceptances. External golden comparison 204 notes in SVP 113, VSQX 4 and USTX 0.6. DAWproject 2 and 2049 notes plus one WAV, both XSDs.",
+    "limits": "No live application, macOS arm64 or editor verification. VSQX meter reader risk with LibreSVIP 2.9.3. No release or specification change.",
+    "next": "Test host mapping, fallback, cancellation and application state. Extend audio and remaining file routes before replacement."
+  },
   "conversionWorkerV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "fd2bb7129558c3afb429ea58487efdd58248b164",

@@ -53,13 +53,60 @@ python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 ustx@0.6 
 
 The input files above are independent host inputs. The demo only keeps bytes in memory and checks equality. Omit the last flag to cancel. For a POSIX build use `c++ -std=c++20 "$cpp" -o client` and pass `./client` to the same module. This build path is unverified. In a native app start the worker directly with binary pipes and call `exchange::call(std::istream&, std::ostream&, const std::string&, const Bytes&) -> Reply` with serialized JSON and bytes. Parse `Reply.json` with the host's JSON library. Use `Reply.bytes` only after reviewing the full response and status. The launcher is a test harness for a trusted executable.
 
+## Additional profiles / 追加プロファイル / Perfiles adicionales / 新增配置
+
+**日本語**　Windows x64の作業版で試験しています。既存の単音変換はそのまま使えます。歌声は `voices-v1` を指定し、主旋律とコーラスを声部IDで選びます。DAWproject用の `arrangement@1` は編集可能な中間表現です。ホストはトラック、ミキサーと素材をプロジェクトへ対応付けてください。Studio本体・macOS・歌声編集ソフトでの再生は未確認です。既存の経路を残してください。
+
+**English**　On the Windows x64 branch build select voices by ID with `voices-v1`. Use `arrangement@1` for editable DAWproject data. Hosts map tracks, mixer and assets. Keep the existing route until application, macOS and editor verification.
+
+**Español**　En la rama probada en Windows x64, elija voces por ID con `voices-v1`. El anfitrión asigna pistas, mezclador y recursos de `arrangement@1` al proyecto. Conserve la ruta anterior hasta verificar la aplicación, macOS y los editores.
+
+**简体中文**　在 Windows x64 开发分支上，用 `voices-v1` 按 ID 选择声部。宿主负责将 `arrangement@1` 的音轨、混音和素材映射到工程。应用、macOS 和编辑器尚未验证，请保留原有路径。
+
+### voices-v1
+
+```json
+{"v":1,"op":"preview","source":"ostf@6.0.0","target":"svp@113","options":{"profile":"voices-v1","voiceIds":["v.lead"],"fallbackLyric":"la"}}
+```
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 svp@113 --voice v.lead --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 vsqx@4 --voices-v1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 ustx@0.6 --voices-v1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 dawproject@1.0 --accept-loss
+```
+
+[Score](../singing/voices.ostf) · [Editable arrangement](arrangement.json) · [Encoder](../../../sdk/python/src/ostf_sdk/_vocal_arrangement.py)
+
+- Match source, target **and profile** in capabilities. Route limits supersede legacy top-level clock and track limits. The built-in encoder accepts projections of standalone OSTF 5.1.0, 5.2.0, 5.4.0 and 6.0.0. No edition upgrade, full schema validation or take resolution. Pass resolved enabled clips. With Core 6.0.0, omitting the profile for VSQX and USTX still selects LibreSVIP.
+- Up to 64 input tracks, 16 output lines, integer PPQ 1–1,000,000. Optional top-level `trackIds` narrows the selection before `voiceIds`. Use explicit tracks when there are no declared voices. Voice assignment uses performance and alignment references, then a unique voice on the track. Overlaps open additional monophonic lines. Equal groups pair in time order where timestamps exist, otherwise unit order. Unequal groups concatenate text then use hyphens. Missing words use pronunciation, then hum “m” or fallback. No singer, tuning or phoneme transfer. VSQX uses placeholder “a” and velocity default 64.
+- Step tempo, meter at bar boundaries. Start and end round independently to nearest tick, ties up. SVP 113 uses 705600000 blick per beat and trailing NUL. VSQX 4 and USTX 0.6 use 480 PPQ. VSQX adds one initial measure and centi-BPM rounding. USTX writes `time_signatures` for LibreSVIP 2.9.3. The reference file used singular `time_signature`. Collapsed notes and mid-bar changes are unsupported.
+- **注意**　VSQXで拍子が変わる場合は `METER_READER_RISK` を確認してください。4/4から3/4への変更と同時にテンポを変えた例で、先頭小節を除く変更位置は1920 tickですがLibreSVIP 2.9.3では2400 tickでした。互換性を要する場合は既存経路を維持してください。
+- Reader caveat / Precaución / 注意　VSQX 4/4 → 3/4, 1920 → 2400 ticks in LibreSVIP 2.9.3. Keep fallback / Mantenga la ruta anterior / 保留原有路径. SVP reader adds a bar to later meter and tempo events. USTX reader adds 1920 ticks to later tempos.
+
+### arrangement@1
+
+```json
+{"v":1,"op":"preview","source":"dawproject@1.0","target":"arrangement@1","options":{"resolveNotes":true}}
+```
+
+- Reverse source and target and omit options to export. This UTF-8 JSON structure is a worker payload, outside OSTF Core. `version` is integer 1, `title` a string or null, `project` an ordered tree of `[element, stringAttributes, children]`, `assets` a map of safe audio/*.wav member names to base64 PCM WAV bytes. All four keys are required. See the [field whitelist](../../../sdk/python/src/ostf_sdk/_arrangement_archive.py). Max 64 assets, 4 MiB aggregate expanded members, 4 MiB per frame including JSON/base64 expansion, depth below 12. No filesystem extraction. Re-encoding changes ZIP layout and XML formatting.
+- Preserve channel, velocity and release, clip offsets, loops, referenced Notes, markers, mixer and held pan and tempo points. Optional `resolveNotes` materializes note loops and shared references, clips gates to the window and converts seconds on Clips through the tempo map. Limit 32768 source visits plus expanded events. The [example](arrangement.json) repeats its one stored note at beats 2 and 4. Unit changes, reference removal and excluded notes are losses. No general plug-in graph, FLAC/AIFF decode or complete XSD validation at runtime. The host still needs to bind the tree to live state.
+- ホストは `project` の各要素を「要素名・文字列属性・子要素の配列」として読みます。`assets` のWAVとトラックの関連付け、保存承認、編集中データへの反映はホスト側です。`resolveNotes` を省くとループ・参照を保持し、指定すると音符を展開します。元のループ構造は失われます。
+
+### Windows x64 evidence
+
+CPython 3.12.14, MSVC C++20, [14 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 10 installed-client transactions. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+
+Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Retain existing handling for larger files, other media, MIDI, MusicXML/MXL, ChordPro, PDF and project I/O.
+
 <a id="wire"></a>
 ## Protocol 1
 
 Run `python -m ostf_sdk.conversion_worker` with a trusted interpreter and dedicated binary pipes. No paths, prompts or project writes cross this boundary. Drain stderr separately. Frame lengths are unsigned 32-bit big-endian byte counts. A request is `headerBytes | payloadBytes | UTF-8 JSON | raw bytes`. A response prefixes that layout with `statusCode` (also uint32). Read exact lengths. The JSON header is 1–65,536 bytes and the raw body is 0–4,194,304 bytes. Reject truncation, unknown protocol or status, inconsistent counts, unexpected bodies, duplicate keys and size violations. Treat lost pipes, timeouts, bad frames and abnormal process exit as failures. A host should limit concurrent jobs and terminate a blocked worker after its own deadline. The demo uses 90 seconds. Use one worker per transaction and serialize writes to its input. A host must never issue a second preview in a pending session.
 
 - Send `{"v":1,"op":"capabilities"}` with no payload. The response reuses the binding identity from `describe_capabilities()` and reports the worker's own directed routes, allowed options, limits and per-target codec availability. This process exits. Missing module, version mismatch or unavailable codec means keep the existing route.
-- Start another process. Send the Core or DAWproject bytes with a header such as `{"v":1,"op":"preview","source":"ostf@6.0.0","target":"dawproject@1.0","trackIds":["lead"],"options":{"missingVelocity":92}}`. The source and target encode direction and exact versions. Explicit track IDs must be distinct and present. Output follows source order. Import takes all lanes. Export velocity defaults to 100 unless an integer from 1 through 127 is supplied. No other options are recognized.
+- Start another process. Send the Core or DAWproject bytes with a header such as `{"v":1,"op":"preview","source":"ostf@6.0.0","target":"dawproject@1.0","trackIds":["lead"],"options":{"missingVelocity":92}}`. The source and target encode direction and exact versions. Explicit track IDs must be distinct and present. Output follows source order. Import takes all lanes. Export velocity defaults to 100 unless an integer from 1 through 127 is supplied. These defaults apply to the original note routes. See the additional profiles above.
 - Each supported route is a potentially lossy projection. Status 1 returns the complete candidate and its scope. The report includes `sourceSha256`, `outputSha256`, `profile`, `projectionChecked`, track and note counts, PPQ, meter, tempo and `notPreserved`. Warnings describe observed exclusions, defaults or the first affected pronunciation unit. Diagnostics have `code` and `path` (input JSON pointer, ZIP member with XML location, request field or `/` for a document-wide issue). These are representative locations, not a complete semantic audit.
 - After approval, send the same request with only `op` changed to `acceptLoss` and fresh source bytes. Exact input and equivalent options are required. The pending candidate belongs to this single session. The worker returns the retained bytes, never reruns export, then exits. Verify byte identity and the host's own revision again before publishing. No token is transferable across sessions. External mixer state, selected takes, assets and edits outside the bytes are the host's responsibility.
 - Send `{"v":1,"op":"cancel"}` without data or close stdin to discard the pending result. No acceptance after cancellation. Mid-codec cancellation is cooperative at the transaction boundary. For immediate stop kill the process and discard all candidate bytes. A forced exit can leave private codec temporary files. Use an isolated temporary directory and clean it on exit.
@@ -84,15 +131,17 @@ Run `python -m ostf_sdk.conversion_worker` with a trusted interpreter and dedica
 |---|---|---|---|
 | DAWproject 1.0 → Core 6.0.0 | `import-dawproject` | `readDawProject` は960 PPQ、最大15トラック、秒・拍、ループ、共有クリップ、テンポ・拍子変化、マーカー、パン、音声を扱う | `dawproject@1.0` → `ostf@6.0.0`。最大8トラックの音符のみ。受け側が480 PPQを許容する場合 |
 | Core → DAWproject 1.0 | `export-dawproject` | `writeDawProject` はSessionMix、チャンネル、リリース速度、複数クリップ、WAVなどを扱う | 逆方向の指定。欠落を承認でき、外部ミキサー等が不要な場合だけ。Studioと既定ベロシティを合わせるなら92を指定 |
-| Core → SVP | `convert-vocal`、既定100 | `writeSynthV` は113、末尾NUL、拍子・テンポ変化、重なる音の声部分割 | `svp@100` を明示的に許容する場合のみ。113要求は拒否。1拍705600000 blick |
+| Core → SVP | `convert-vocal`、既定100 | `writeSynthV` は113、末尾NUL、拍子・テンポ変化、重なる音の声部分割 | 従来は `svp@100`。追加経路は `voices-v1` で113。1拍705600000 blick |
 | Core → VSQX | `convert-vocal`、VSQ4、言語ID 0 | `writeVocalProject` はVSQ4、発音欄に固定値を置く | `vsqx@4`。480 PPQ、4/4のプリメジャー1小節、パート開始1920。歌詞を保持し、発音欄の一致は要求しない場合 |
 | Core → USTX | `convert-vocal`、0.6 | `writeVocalProject` は0.6、480 PPQ、歌唱パートとテンポ・拍子列 | `ustx@0.6`。480 PPQの音高・歌詞・発音区間だけでよい場合。キー構成や歌手・音素処理の互換性は未確認 |
+
+### 従来の5経路の制約
 
 Coreは単体スコアのみです。OSTFP全体や編集途中のテイクはホスト側で解決してください。一定テンポ（0超〜1000 BPM）、冒頭から4/4、弱起なし、480 PPQ換算で1000万tick以内、入力1〜8トラック、各選択トラック1〜2048音が対象です。Coreの時刻は480 PPQへ整数で換算できるものだけです。DAWprojectは保存またはDeflateの2メンバー、各XML最大4 MiB、全長クリップ1個、チャンネル0、MIDIベロシティ1〜127に制限します。元のクリップ配置、識別子、音声、ミキサー、デバイス、自動制御は保持しません。テンポ変化やループを含むプロジェクトは既存経路に残します。
 
 歌声は信頼できる入力から、1トラック1声・単音・1音に歌詞1単位を取り出します。主旋律・コーラスの推測はしません。共有トラックの複数歌手、合唱の声部分割、歌詞がない場合の代替音節、複数音への歌詞配分、発音・調声・歌手の保持が必要なら既存経路を使います。歌声の逆変換、VPR、VSQ、UST、MusicXML、PDFは既存のCLIのままで、ワーカーv1の対象外です。
 
-### Evidence
+### Earlier evidence at 7a59c221
 
 Studio source review at the commit above covered `src/ui/DawProject.cpp`, `src/ui/SynthVExport.cpp`, `tests/dawproject_tests.cpp` and `tests/synthv_export_tests.cpp`. Studio tests were read only. No Studio binary or source was changed.
 

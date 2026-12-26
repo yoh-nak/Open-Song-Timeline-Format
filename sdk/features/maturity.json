@@ -278,19 +278,19 @@
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Develop Python CLI, 1–8 tracks. Reopens 24 notes and velocities, checks both XML schemas and refuses stale approvals. Worker v1 · DAWproject 1.0 ↔ Core"
+      "Python CLI 1–8 tracks, 24 notes, both XSDs. Worker v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notes and PCM WAV. No host test."
     ],
     "ja": [
       "DAWproject相互変換",
-      "開発版Python CLI。1〜8トラック。保存前に音高・発音区間・ベロシティを再照合。24音の往復、両XMLのXSD適合、確認後の入力変更の拒否を検証。 ワーカーv1 · DAWproject 1.0 ↔ Core"
+      "Python CLIは1〜8トラック、24音と両XSDを確認。ワーカーv1はDAWproject 1.0と編集用JSONで2049音・WAVを往復。ホスト未検証。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "CLI Python de desarrollo, 1–8 pistas. Se verificaron 24 notas con velocidad, ambos XSD y el rechazo de aprobaciones obsoletas. Proceso v1 · DAWproject 1.0 ↔ Core"
+      "CLI Python de 1 a 8 pistas, 24 notas y ambos XSD. Proceso v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notas y WAV. Sin prueba del anfitrión."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "开发版 Python CLI，1–8 轨。保存前核对音高、起止时间及力度。已验证 24 音往返、两个 XML 的 XSD 及拒绝过期确认。 工作进程 v1 · DAWproject 1.0 ↔ Core"
+      "Python CLI 支持1至8轨，核对24音及两份XSD。工作进程 v1 在 DAWproject 1.0 与可编辑 JSON 间往返2049音和WAV。宿主未验证。"
     ]
   },
   "restore-host": {
@@ -2189,19 +2189,19 @@
     "target": "conversion{lang}.md#svp",
     "en": [
       "Vocal project exchange · SVP",
-      "Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Worker v1 · Core → SVP 100"
+      "Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → SVP 100/113. Compared 204 notes and lyrics via voices-v1. No editor test."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · SVP",
-      "開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 ワーカーv1 · Core → SVP 100"
+      "Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → SVP 100/113。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。"
     ],
     "es": [
       "Intercambio vocal · SVP",
-      "Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Proceso v1 · Core → SVP 100"
+      "CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → SVP 100/113. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor."
     ],
     "zh": [
       "歌声工程双向转换 · SVP",
-      "开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 工作进程 v1 · Core → SVP 100"
+      "Python CLI 与 LibreSVIP 2.9.3 核对3轨24音。工作进程 v1 · Core → SVP 100/113。voices-v1 核对204音的音高、时值和歌词。编辑器未验证。"
     ]
   },
   "exchange-vsqx": {
@@ -2210,19 +2210,19 @@
     "target": "conversion{lang}.md#vsqx",
     "en": [
       "Vocal project exchange · VSQX",
-      "Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Language ID 0. Worker v1 · Core → VSQX 4"
+      "Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → VSQX 4. Compared 204 notes and lyrics via voices-v1. No editor test. Meter change risk."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · VSQX",
-      "開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。 ワーカーv1 · Core → VSQX 4"
+      "Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → VSQX 4。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。 拍子変更時に読込ずれあり。"
     ],
     "es": [
       "Intercambio vocal · VSQX",
-      "Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Idioma 0. v1 · Core → VSQX 4"
+      "CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → VSQX 4. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor. Riesgo al cambiar compás."
     ],
     "zh": [
       "歌声工程双向转换 · VSQX",
-      "开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。输出语言编号 0。 工作进程 v1 · Core → VSQX 4"
+      "Python CLI 与 LibreSVIP 2.9.3 核对3轨24音。工作进程 v1 · Core → VSQX 4。voices-v1 核对204音的音高、时值和歌词。编辑器未验证。 变拍可能偏移。"
     ]
   },
   "exchange-vpr": {
@@ -2252,19 +2252,19 @@
     "target": "conversion{lang}.md#ustx",
     "en": [
       "Vocal project exchange · USTX",
-      "Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Worker v1 · Core → USTX 0.6"
+      "Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → USTX 0.6. Compared 204 notes and lyrics via voices-v1. No editor test."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · USTX",
-      "開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 ワーカーv1 · Core → USTX 0.6"
+      "Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → USTX 0.6。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。"
     ],
     "es": [
       "Intercambio vocal · USTX",
-      "Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Proceso v1 · Core → USTX 0.6"
+      "CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → USTX 0.6. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor."
     ],
     "zh": [
       "歌声工程双向转换 · USTX",
-      "开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 工作进程 v1 · Core → USTX 0.6"
+      "Python CLI 与 LibreSVIP 2.9.3 核对3轨24音。工作进程 v1 · Core → USTX 0.6。voices-v1 核对204音的音高、时值和歌词。编辑器未验证。"
     ]
   },
   "midi-device": {

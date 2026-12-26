@@ -22,7 +22,7 @@ Exchange pitch, timing and lyrics between Core and Synthesizer V. Use one syllab
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification. Worker v1 · Core → SVP 100 · C++20 sample only, no host test. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → SVP 100/113. Compared 204 notes and lyrics via voices-v1. No editor test. Trusted CLI inputs only. No tuning or host verification. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable pe
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Language ID 0. Trusted inputs only. No tuning or editor playback verification. Worker v1 · Core → VSQX 4 · C++20 sample only, no host test. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → VSQX 4. Compared 204 notes and lyrics via voices-v1. No editor test. Meter change risk. Trusted CLI inputs only. No tuning or host verification. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -49,7 +49,7 @@ Exchange pitch, timing and lyrics between Core and OpenUtau. Use one syllable pe
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification. Worker v1 · Core → USTX 0.6 · C++20 sample only, no host test. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → USTX 0.6. Compared 204 notes and lyrics via voices-v1. No editor test. Trusted CLI inputs only. No tuning or host verification. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
@@ -58,7 +58,7 @@ Exchange notes and velocity between Core and a DAW project.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python CLI preview · Fixed tempo, 4/4, one full clip per track, channel 0. No audio, devices or automation. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd Worker v1 · DAWproject 1.0 ↔ Core · C++20 sample only, no host test. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · Python CLI 1–8 tracks, 24 notes, both XSDs. Worker v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notes and PCM WAV. No host test. CLI only handles fixed tempo and 4/4. No plug-in transfer. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
 
 <a id="recognition"></a>
 ## Score recognition · PDF / PNG → OSTF

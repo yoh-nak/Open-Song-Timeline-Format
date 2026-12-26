@@ -13,6 +13,8 @@ from zlib import error as DeflateError
 
 from . import SdkError, describe_capabilities
 from . import _dawproject as daw, _vocal_exchange as vocal
+from . import _vocal_arrangement as arrangement
+from . import _arrangement_archive as archive_model
 from ._json import parse_json
 from ._note_exchange import LIMIT
 
@@ -49,7 +51,10 @@ def capabilities():
                 routes=[dict(source=CORE, target=DAW, options=["trackIds", "missingVelocity"]),
                         dict(source=DAW, target=CORE, options=[])] +
                        [dict(source=CORE, target=t, options=["trackIds"], codecInstalled=available(VOCALS[t]))
-                        for t in VOCALS])
+                        for t in VOCALS] + arrangement.routes() +
+                       [dict(source=s, target=t, options=["resolveNotes"] if s == DAW else [], profile="arrangement-v1",
+                             constantTempo=False, timeUnit="beats", maxAssets=64)
+                        for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))])
 
 
 def core_scope(data, ids, singing):
@@ -166,6 +171,15 @@ def prepare(req, data):
     require(set(req) <= {"v", "op", "source", "target", "trackIds", "options"},
             "unsupported", "OPTION", "/")
     src, dst = req["source"], req["target"]
+    opts = req.get("options", {})
+    if (src, dst) in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW)):
+        require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return archive_model.convert(src, dst, data, require, opts)
+    if src in arrangement.SOURCES and dst in arrangement.TARGETS and (
+            dst == "svp@113" or src != CORE or isinstance(opts, dict) and "profile" in opts):
+        require(isinstance(opts, dict), "invalid", "OPTION", "/options")
+        require("trackIds" not in req or req["trackIds"] is not None, "invalid", "TRACK_SELECTION", "/trackIds")
+        return arrangement.project(data, src, dst, req.get("trackIds"), opts, require)
     require((src, dst) == (DAW, CORE) or (src == CORE and dst in (DAW, *VOCALS)),
             "unsupported", "ROUTE", "/target")
     ids, opts = req.get("trackIds"), req.get("options", {})

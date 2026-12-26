@@ -22,7 +22,7 @@ Intercambia tono, tiempos y letra entre Synthesizer V y Core. Una sílaba por no
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. Proceso v1 · Core → SVP 100 · Solo cliente C++20, sin anfitrión. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → SVP 100/113. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor. CLI solo con archivos de confianza. Sin afinación ni prueba del anfitrión. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Idioma 0. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. Proceso v1 · Core → VSQX 4 · Solo cliente C++20, sin anfitrión. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → VSQX 4. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor. Riesgo al cambiar compás. CLI solo con archivos de confianza. Sin afinación ni prueba del anfitrión. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -49,7 +49,7 @@ Intercambia tono, tiempos y letra entre OpenUtau y Core. Una sílaba por nota y 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. Proceso v1 · Core → USTX 0.6 · Solo cliente C++20, sin anfitrión. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → USTX 0.6. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor. CLI solo con archivos de confianza. Sin afinación ni prueba del anfitrión. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
@@ -58,7 +58,7 @@ Intercambia notas y velocidad entre Core y un proyecto de DAW.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Vista previa CLI Python. Tempo fijo, 4/4, un clip completo por pista, canal 0. Sin audio, dispositivos ni automatización. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd Proceso v1 · DAWproject 1.0 ↔ Core · Solo cliente C++20, sin anfitrión. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI Python de 1 a 8 pistas, 24 notas y ambos XSD. Proceso v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notas y WAV. Sin prueba del anfitrión. CLI solo con tempo fijo y 4/4. Sin plugins. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
 
 <a id="recognition"></a>
 ## Reconocimiento · PDF / PNG → OSTF

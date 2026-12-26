@@ -1,0 +1,350 @@
+"""Vocal arrangement projection. No host types, plug-ins or file I/O."""
+from hashlib import sha256
+import json
+import uuid
+from xml.etree import ElementTree as ET
+
+from ._json import parse_json
+from ._note_exchange import LIMIT
+
+SOURCES = ("ostf@5.1.0", "ostf@5.2.0", "ostf@5.4.0", "ostf@6.0.0")
+TARGETS = ("svp@113", "vsqx@4", "ustx@0.6")
+BLICK = 705600000
+NS = "http://www.yamaha.co.jp/vocaloid/schema/vsq4/"
+
+
+def routes():
+    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric"],
+                 maxTracks=64, maxLanes=16, constantTempo=False, meter="bar-boundary",
+                 ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
+            for s in SOURCES for t in TARGETS]
+
+
+def project(data, source, target, ids, opts, require):
+    parse_json(data)
+    score = json.loads(data)
+    require(score["format"] == "OSTF" and score["version"] == source.split("@")[1],
+            "invalid", "BINDING", "/version")
+    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric"} and
+            opts.get("profile", "voices-v1") == "voices-v1", "unsupported", "OPTION", "/options")
+    warnings = [dict(code="NOTES_ONLY", path="/tracks")]
+    seen = set()
+
+    def warn(code, path):
+        if code not in seen:
+            warnings.append(dict(code=code, path=path))
+            seen.add(code)
+
+    def check(ok, path):
+        require(ok, "invalid", "VALUE", path)
+
+    def number(n, path, low=0, high=2**31-1):
+        check(type(n) is int and low <= n <= high, path)
+        return n
+
+    def label(value, path):
+        check(isinstance(value, str) and value.strip() and len(value) <= 512 and
+              all(ord(c) >= 32 and c not in "\ufffe\uffff" for c in value), path)
+        return value
+
+    def index(items, path):
+        check(isinstance(items, list), path)
+        result = {label(x["id"], path): x for x in items}
+        require(len(result) == len(items), "invalid", "DUPLICATE_ID", path)
+        return result
+
+    def select(values, pool, path):
+        if values is None:
+            return set(pool)
+        check(isinstance(values, list) and values and len(set(values)) == len(values)
+              and set(values) <= set(pool), path)
+        return set(values)
+
+    ppq = number(score["ppq"], "/ppq", 1, 1000000)
+    scale = BLICK if target == TARGETS[0] else 480
+    timeline = score["timeline"]
+    duration = number(timeline["duration"], "/timeline/duration", 1)
+
+    def tick(n, path):
+        if n * scale % ppq:
+            warn("ROUND_TICK", path)
+        result = (2 * n * scale + ppq) // (2 * ppq)
+        require(result <= (2**53-1 if scale == BLICK else 2**31-1-65536), "limit", "TIME", path)
+        return result
+
+    tempos, meters = [], []
+    for key in ("tempoChanges", "meterChanges"):
+        events = timeline[key]
+        check(isinstance(events, list) and events, "/timeline/" + key)
+        prev = -1
+        for i, e in enumerate(events):
+            path = f"/timeline/{key}/{i}"
+            at = number(e["at"], path, 0, duration)
+            check(at > prev and (i or at == 0), path)
+            require(e.get("interpolation", "step") == "step", "unsupported", "RAMP", path)
+            if key == "tempoChanges":
+                bpm = e["bpm"]
+                check(type(bpm) in (int, float) and 0 < bpm <= 1000, path)
+                if target == "vsqx@4":
+                    require(20 <= bpm <= 300, "unsupported", "BPM", path)
+                    if round(bpm, 2) != bpm:
+                        warn("ROUND_TEMPO", path)
+                    bpm = round(bpm, 2)
+                pos = tick(at, path)
+                require(not tempos or pos > tempos[-1][0], "unsupported", "CLOCK_COLLISION", path)
+                tempos.append((pos, bpm))
+            else:
+                bar = 0
+                if meters:
+                    bar, num, den = meters[-1]
+                    count, rem = divmod((at - prev) * den, ppq * 4 * num)
+                    require(not rem, "unsupported", "MID_BAR", path)
+                    bar += count
+                num = number(e["numerator"], path, 1, 32)
+                den = number(e["denominator"], path, 1, 32)
+                check(den & (den - 1) == 0, path)
+                meters.append((bar, num, den))
+            prev = at
+
+    if target == "vsqx@4" and len(meters) > 1:
+        warn("METER_READER_RISK", "/timeline/meterChanges/1")
+    tracks = index(score["tracks"], "/tracks")
+    require(len(tracks) <= 64, "limit", "TRACK_LIMIT", "/tracks")
+    selected = select(ids, tracks, "/trackIds")
+    lyrics = score.get("lyrics", {})
+    voices = index(lyrics.get("voices", []), "/lyrics/voices")
+    units = index(lyrics.get("units", []), "/lyrics/units")
+    chosen = select(opts.get("voiceIds"), voices, "/options/voiceIds")
+    if ids is not None:
+        check(len(ids) <= 64, "/trackIds")
+    if "voiceIds" in opts:
+        check(opts["voiceIds"] and all(voices[v]["trackId"] in selected for v in chosen), "/options/voiceIds")
+    fallback = label(opts.get("fallbackLyric", "la"), "/options/fallbackLyric")
+    notes, owners, words = {}, {}, {}
+
+    def bind(key, voice, path):
+        check(key in notes and voice in voices and voices[voice]["trackId"] == notes[key][0], path)
+        require(owners.setdefault(key, voice) == voice, "unsupported", "MULTIPLE_VOICES", path)
+
+    for i, (tid, track) in enumerate(tracks.items()):
+        path = f"/tracks/{i}"
+        if tid not in selected:
+            warn("EXCLUDED_TRACK", path)
+            continue
+        for j, clip in enumerate(track["clips"]):
+            cp = f"{path}/clips/{j}"
+            check(type(clip.get("enabled", True)) is bool, cp)
+            if not clip.get("enabled", True):
+                warn("DISABLED", cp)
+                continue
+            require(not any(clip.get(k) for k in ("loop", "loopStart", "loopEnd", "loopLength", "playStart")),
+                    "unsupported", "CLIP", cp)
+            offset = number(clip["start"], cp)
+            size = number(clip["duration"], cp, 1)
+            for k, n in enumerate(clip["notes"]):
+                np = f"{cp}/notes/{k}"
+                key = label(n["id"], np)
+                check(key not in notes, np)
+                start = number(n["start"], np)
+                end = start + number(n["duration"], np, 1)
+                check(end <= size and offset + end <= duration, np)
+                require(n.get("enabled", True) is True, "unsupported", "DISABLED_NOTE", np)
+                notes[key] = (tid, offset + start, offset + end, n, np, j)
+            for perf in clip.get("vocalPerformances", []):
+                for key in perf["noteIds"]:
+                    bind(key, perf["voiceId"], cp)
+                    check(notes[key][-1] == j, cp)
+
+    for i, link in enumerate(lyrics.get("alignments", [])):
+        path = f"/lyrics/alignments/{i}"
+        voice = link["voiceId"]
+        if voices[voice]["trackId"] not in selected:
+            continue
+        keys = link["noteIds"]
+        parts = [units[u] for u in link["unitIds"]]
+        check(keys and parts and isinstance(keys, list), path)
+        for key in keys:
+            bind(key, voice, path)
+        keys = sorted(keys, key=lambda k: notes[k][1])
+        if all("start" in unit for unit in parts):
+            parts.sort(key=lambda unit: unit["start"])
+        text = [u.get("text", "").strip() or u.get("pronunciation", "").strip() for u in parts]
+        if any(u.get("pronunciation") or u.get("phonetics") for u in parts):
+            warn("PRONUNCIATION_LOSS", path)
+        if len(keys) != len(text):
+            warn("GROUPED_LYRICS", path)
+            text = ["".join(text)] + ["-"] * (len(keys) - 1)
+        for key, word in zip(keys, text):
+            require(key not in words, "unsupported", "MULTIPLE_LYRICS", path)
+            words[key] = word
+
+    by_track = {}
+    for key, voice in voices.items():
+        check(voice["trackId"] in tracks, "/lyrics/voices")
+        by_track.setdefault(voice["trackId"], []).append(key)
+    groups = {}
+    for key, (tid, start, end, n, path, _) in notes.items():
+        owner = owners.get(key)
+        if owner is None:
+            candidates = by_track.get(tid, [])
+            require(len(candidates) <= 1, "unsupported", "VOICE_MAPPING", path)
+            owner = candidates[0] if candidates else None
+        if owner not in chosen and (owner is not None or voices or "voiceIds" in opts):
+            warn("EXCLUDED_VOICE", path)
+            continue
+        if owner is None:
+            require(ids is not None, "unsupported", "SELECT_TRACK", "/trackIds")
+        voice = voices.get(owner, {})
+        word = words.get(key)
+        if not word:
+            warn("DEFAULT_LYRIC", path)
+            word = "m" if voice.get("vocalProfile", {}).get("deliveryMode") == "hum" else fallback
+        begin, stop = tick(start, path), tick(end, path)
+        require(stop > begin, "unsupported", "COLLAPSED_NOTE", path)
+        pitch = number(n["pitch"], path, 0, 127)
+        velocity = number(n.get("velocity", 64), path, 0, 127)
+        groups.setdefault((tid, owner), []).append((begin, stop - begin, pitch, label(word, path), velocity))
+
+    lanes = []
+    for (tid, owner), events in groups.items():
+        name = label(voices.get(owner, {}).get("name") or tracks[tid].get("name") or tid, "/tracks")
+        lines = []
+        for event in sorted(events, key=lambda e: e[0]):
+            for line in lines:
+                if sum(line[-1][:2]) <= event[0]:
+                    break
+            else:
+                require(len(lanes) < 16, "limit", "LANES", "/tracks")
+                line = []
+                lines.append(line)
+                if len(lines) > 1:
+                    warn("SPLIT_POLYPHONY", "/tracks")
+                lanes.append((name if len(lines) == 1 else f"{name} {len(lines)}", line))
+            line.append(event)
+    require(lanes, "unsupported", "NO_NOTES", "/tracks")
+    if "voiceIds" in opts:
+        require(chosen == {v for _, v in groups}, "unsupported", "EMPTY_VOICE", "/options/voiceIds")
+    title = label(score.get("song", {}).get("title") or "Untitled", "/song/title")
+    require(sum(len(e[3].encode()) + 100 for _, line in lanes for e in line) <= LIMIT,
+            "limit", "OUTPUT", "/tracks")
+    output = encode(target, title, tempos, meters, lanes)
+    require(len(output) <= LIMIT, "limit", "OUTPUT", "/tracks")
+    expected = [(name, [e if target == "vsqx@4" else e[:4] for e in line]) for name, line in lanes]
+    require(decode(target, output) == (tempos, meters, expected), "failed", "READBACK", "/target")
+    for i, tid in enumerate(tracks):
+        if tid in selected and not any(k == tid for k, _ in groups):
+            warn("NO_EXPORTED_NOTES", f"/tracks/{i}")
+    report = dict(profile="voices-v1", projectionChecked=True, sourceSha256=sha256(data).hexdigest(),
+                  outputSha256=sha256(output).hexdigest(), tracks=len(lanes), notes=sum(len(x) for _, x in lanes),
+                  notPreserved=["audio", "mixer", "expression", "phonemes", "takes", "voice banks",
+                                "source IDs", "clip boundaries"] + ([] if target == "vsqx@4" else ["velocity"]))
+    return dict(source=source, target=target, trackIds=ids, options=opts, warnings=warnings, report=report), output
+
+
+def encode(target, title, tempos, meters, lanes):
+    def dump(value):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+    if target == "svp@113":
+        time = dict(tempo=[dict(position=t, bpm=b) for t, b in tempos],
+                    meter=[dict(index=i, numerator=n, denominator=d) for i, n, d in meters])
+        tracks = []
+        for i, (name, line) in enumerate(lanes):
+            uid = str(uuid.uuid5(uuid.NAMESPACE_URL, dump([title, i, name, line])))
+            notes = [dict(onset=t, duration=d, pitch=p, lyrics=y, phonemes="", attributes={})
+                     for t, d, p, y, _ in line]
+            tracks.append(dict(name=name, dispOrder=i, dispColor="ff4488ff", renderEnabled=True,
+                               mixer=dict(gainDecibel=0, pan=0, mute=False, solo=False, display=True),
+                               mainGroup=dict(uuid=uid, name=name, notes=notes), groups=[],
+                               mainRef=dict(groupID=uid, blickOffset=0, pitchOffset=0, isInstrumental=False,
+                                            database=dict(name="", language="", phoneset=""), dictionary="", voice={})))
+        return dump(dict(version=113, time=time, tracks=tracks, library=[],
+                         renderConfig=dict(destination="./", filename="export", numChannels=1, bitDepth=16,
+                                           sampleRate=44100, aspirationFormat="noAspiration",
+                                           exportMixDown=True))).encode() + b"\0"
+    if target == "ustx@0.6":
+        obj = dict(ustx_version="0.6", name=title, resolution=480,
+                   time_signatures=[dict(bar_position=i, beat_per_bar=n, beat_unit=d) for i, n, d in meters],
+                   tempos=[dict(position=t, bpm=b) for t, b in tempos],
+                   tracks=[], voice_parts=[], wave_parts=[])
+        for i, (name, line) in enumerate(lanes):
+            obj["tracks"].append(dict(track_name=name, track_color="Blue", singer="", phonemizer=""))
+            notes = [dict(position=t, duration=d, tone=p, lyric=y) for t, d, p, y, _ in line]
+            obj["voice_parts"].append(dict(name=name, track_no=i, position=0, duration=sum(line[-1][:2]),
+                                           notes=notes, curves=[]))
+        return "".join(f"{k}: {json.dumps(v)}\n" for k, v in obj.items()).encode()
+
+    def add(parent, tag, **fields):
+        child = ET.SubElement(parent, tag)
+        for key, value in fields.items():
+            ET.SubElement(child, key).text = str(value)
+        return child
+
+    def style(parent, tag):
+        node = add(parent, tag)
+        for key, value in dict(accent=50, bendDep=8, bendLen=0, decay=50, fallPort=0, opening=127, risePort=0).items():
+            ET.SubElement(node, "v", id=key).text = str(value)
+
+    root = ET.Element("vsq4", xmlns=NS)
+    add(root, "vender").text = "OSTF SDK"
+    add(root, "version").text = "4.0.0.3"
+    voice = add(add(root, "vVoiceTable"), "vVoice", bs=0, pc=0, id="0"*16, name="Select a voice")
+    add(voice, "vPrm", bre=0, bri=0, cle=0, gen=0, ope=0)
+    mixer = add(root, "mixer")
+    add(mixer, "masterUnit", oDev=0, rLvl=0, vol=0)
+    mix = dict(iGin=0, sLvl=0, sEnable=0, m=0, s=0, pan=64, vol=0)
+    for i in range(len(lanes)):
+        add(mixer, "vsUnit", tNo=i, **mix)
+    add(mixer, "monoUnit", **mix)
+    add(mixer, "stUnit", iGin=0, m=0, s=0, vol=0)
+    master = add(root, "masterTrack", seqName=title, comment="", resolution=480, preMeasure=1)
+    lead = 1920 * meters[0][1] // meters[0][2]
+    for i, n, d in meters:
+        add(master, "timeSig", m=i + int(i > 0), nu=n, de=d)
+    for t, b in tempos:
+        add(master, "tempo", t=t + (lead if t else 0), v=round(b*100))
+    for i, (name, line) in enumerate(lanes):
+        track = add(root, "vsTrack", tNo=i, name=name, comment="")
+        part = add(track, "vsPart", t=lead, playTime=sum(line[-1][:2]), name=name, comment="")
+        add(part, "sPlug", id="ACA9C502-A04B-42b5-B2EB-5CEA36D16FCE", name="VOCALOID2 Compatible Style",
+            version="3.0.0.1")
+        style(part, "pStyle")
+        add(part, "singer", t=0, bs=0, pc=0)
+        for t, d, p, y, velocity in line:
+            style(add(part, "note", t=t, dur=d, n=p, v=velocity, y=y, p="a"), "nStyle")
+    add(root, "monoTrack")
+    add(root, "stTrack")
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def decode(target, data):
+    """Read the emitted subset only. Not a general external file reader."""
+    if target == "svp@113":
+        obj = json.loads(data.rstrip(b"\0"))
+        time = obj["time"]
+        return ([(t["position"], t["bpm"]) for t in time["tempo"]],
+                [(m["index"], m["numerator"], m["denominator"]) for m in time["meter"]],
+                [(t["name"], [(n["onset"], n["duration"], n["pitch"], n["lyrics"])
+                              for n in t["mainGroup"]["notes"]]) for t in obj["tracks"]])
+    if target == "ustx@0.6":
+        obj = {k: json.loads(v) for k, v in (line.split(":", 1) for line in data.decode().split("\n") if line)}
+        return ([(t["position"], t["bpm"]) for t in obj["tempos"]],
+                [(m["bar_position"], m["beat_per_bar"], m["beat_unit"]) for m in obj.get("time_signatures", obj.get("time_signature"))],
+                [(obj["tracks"][p["track_no"]]["track_name"],
+                  [(n["position"] + p["position"], n["duration"], n["tone"], n["lyric"]) for n in p["notes"]])
+                 for p in obj["voice_parts"]])
+    root = ET.fromstring(data)
+    for node in root.iter():
+        node.tag = node.tag.removeprefix("{" + NS + "}")
+
+    def num(node, key):
+        return int(node.findtext(key))
+
+    master = root.find("masterTrack")
+    meters = [(max(0, num(m, "m") - 1), num(m, "nu"), num(m, "de")) for m in master.findall("timeSig")]
+    lead = 1920 * meters[0][1] // meters[0][2]
+    return ([(max(0, num(t, "t") - lead), num(t, "v") / 100) for t in master.findall("tempo")], meters,
+            [(t.findtext("name"), [(num(n, "t") + num(part, "t") - lead, num(n, "dur"), num(n, "n"),
+                                    n.findtext("y"), num(n, "v"))
+                                   for part in t.findall("vsPart") for n in part.findall("note")])
+             for t in root.findall("vsTrack")])
