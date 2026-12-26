@@ -98,10 +98,11 @@
 | 使用 Studio 的 Singer 合成歌声 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · DEV `Singer.cpp:17` |
 | 从 Formant Singer 调用 SDK 的离线 IPA 歌声工作进程 | 未确认 | 已接入 SDK | DEV `SdkSinger.h` · `singing_tests.cpp --sdk-voice` · [check_studio.py](../examples/sdk/offline-singing/clap/check_studio.py) |
 
-2026-12-26 仅复查本地开发版的歌声合成。在 Windows x64、CPython 3.12.16 上，两个声部的输出与 SDK 直接生成的文件逐字节一致。JUCE 处理器验证了主声部在 44.1/48/96 kHz 下的播放。未验证剪贴板界面、实际 DAW 会话或实时合成。原有 MIDI 歌声仍由 Studio 独立实现。
+2026-12-26 · DEV · Windows x64、CPython 3.12.16 上两个声部与 SDK 逐字节一致。Studio 加载 Formant Singer VST3，恢复状态、跳转并分别从头播放两个声部。44.1/48/96 kHz 下主输出左右声道误差均不超过 1e-7。未验证界面、实际设备和实时合成。原有 MIDI 歌声仍由 Studio 独立实现。
 
-- Studio `codex/sdk-1-1-28` · `c9276185357d0f3113246b96e56712c47834ab92` · SDK 1.1.28 `79bc4952583accfb0d1d65a9db8c9f11f8637ecc` + `codex/studio-singer-128`
-- `python -I -B -X utf8 examples/sdk/offline-singing/clap/check_studio.py --processor <ostf_singing_tests>`
+- Studio `codex/sdk-1-1-28` · `918f4211ac23f4d252060d13301989319d54a456` · SDK 1.1.28 `79bc4952583accfb0d1d65a9db8c9f11f8637ecc` + `codex/studio-singer-128`
+- `python -I -B -X utf8 examples/sdk/offline-singing/clap/check_studio.py --processor <ostf_singing_tests> --studio <Studio> --singer <Singer.vst3>`
+- [launch_studio.py](../examples/sdk/offline-singing/clap/launch_studio.py) · `python -I -B -X utf8 examples/sdk/offline-singing/clap/launch_studio.py --studio <Studio>` · **SDK render...** → **SDK voice ready** → **Play**
 - `mixed.ostf` · `voice.lead / extended` + `voice.lower / compact-wide` · `OSTFPCM1` · 48 kHz · start 21000 · 231480 frames
 
 <a id="tools"></a>

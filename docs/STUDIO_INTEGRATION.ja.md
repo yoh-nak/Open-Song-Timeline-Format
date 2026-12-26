@@ -98,10 +98,11 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 | Studioの歌声音源。StudioのSingerを使用。SDK付属のIPA合成例とは別の実装。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · DEV `Singer.cpp:17` |
 | Formant Singer から SDK の IPA 外部ワーカーを呼び出してオフライン合成 | 未確認 | SDK接続 | DEV `SdkSinger.h` · `singing_tests.cpp --sdk-voice` · [check_studio.py](../examples/sdk/offline-singing/clap/check_studio.py) |
 
-2026-12-26 にローカル開発版の歌声合成のみ再確認。Windows x64、CPython 3.12.16 で2声部の出力が SDK の直接出力とバイト単位で一致。主声は JUCE プロセッサで 44.1／48／96 kHz の再生を確認。クリップボードの画面操作、DAW 実機、リアルタイム合成は未検証。従来の MIDI 歌唱は Studio 独自のままです。
+2026-12-26 · DEV · Windows x64、CPython 3.12.16 で2声部の合成結果が SDK とバイト単位で一致。Studio 本体で Formant Singer VST3 を読み込み、状態復元、シーク、曲頭からの再生を各声部で確認。44.1／48／96 kHz でマスター左右の誤差は 1e-7 以内。画面操作、実機試聴、リアルタイム合成は未検証。従来の MIDI 歌唱は Studio 独自です。
 
-- Studio `codex/sdk-1-1-28` · `c9276185357d0f3113246b96e56712c47834ab92` · SDK 1.1.28 `79bc4952583accfb0d1d65a9db8c9f11f8637ecc` + `codex/studio-singer-128`
-- `python -I -B -X utf8 examples/sdk/offline-singing/clap/check_studio.py --processor <ostf_singing_tests>`
+- Studio `codex/sdk-1-1-28` · `918f4211ac23f4d252060d13301989319d54a456` · SDK 1.1.28 `79bc4952583accfb0d1d65a9db8c9f11f8637ecc` + `codex/studio-singer-128`
+- `python -I -B -X utf8 examples/sdk/offline-singing/clap/check_studio.py --processor <ostf_singing_tests> --studio <Studio> --singer <Singer.vst3>`
+- [launch_studio.py](../examples/sdk/offline-singing/clap/launch_studio.py) · `python -I -B -X utf8 examples/sdk/offline-singing/clap/launch_studio.py --studio <Studio>` · **SDK render...** → **SDK voice ready** → **Play**
 - `mixed.ostf` · `voice.lead / extended` + `voice.lower / compact-wide` · `OSTFPCM1` · 48 kHz · start 21000 · 231480 frames
 
 <a id="tools"></a>

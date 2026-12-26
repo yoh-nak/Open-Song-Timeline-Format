@@ -1,7 +1,6 @@
 """Compare the SDK worker with OSTF Studio's JUCE Singer processor, offline."""
 import argparse
 from hashlib import sha256
-import os
 from pathlib import Path
 import struct
 import subprocess
@@ -13,11 +12,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--processor", type=Path, required=True,
                         help="Trusted local Studio ostf_singing_tests executable")
-    processor = parser.parse_args().processor.resolve(strict=True)
+    parser.add_argument("--studio", type=Path, help="Trusted Studio executable for the playback test")
+    parser.add_argument("--singer", type=Path, help="Built Formant Singer VST3 bundle")
+    args = parser.parse_args()
+    if bool(args.studio) != bool(args.singer):
+        parser.error("supply --studio and --singer together")
+    processor = args.processor.resolve(strict=True)
     here = Path(__file__).resolve().parent
     score = here.parent / "mixed.ostf"
-    env = dict(os.environ, OSTF_SINGING_PYTHON=sys.executable,
-               OSTF_SINGING_SDK=str(here.parents[3]))
+    sys.path.insert(0, str(here))
+    from launch_studio import studio_environment
+    env = studio_environment()
     with TemporaryDirectory(prefix="Studio singing ") as directory:
         references = []
         for voice, profile in (("voice.lead", "extended"), ("voice.lower", "compact-wide")):
@@ -42,6 +47,11 @@ def main():
         markers.extend(f"SDK {hz} Hz stereo matched".encode() for hz in (44100, 48000, 96000))
         if not all(marker in result.stdout for marker in markers):
             raise RuntimeError("Expected Studio --sdk-voice comparison results are missing")
+        if args.studio:
+            for reference in references:
+                subprocess.run([args.studio.resolve(strict=True), "--sdk-singer-playback",
+                                args.singer.resolve(strict=True), reference], env=env, check=True, timeout=60)
+                print("Studio VST3 master playback matched", reference.name, flush=True)
 
 
 if __name__ == "__main__":

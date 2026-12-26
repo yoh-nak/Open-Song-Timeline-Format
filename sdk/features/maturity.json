@@ -2020,19 +2020,19 @@
     "target": "singing{lang}.md#singing",
     "en": [
       "External singing engines",
-      "The host exchanges JSON and PCM with an offline worker. CLAP plays prepared audio. Studio Singer verified two voices on Windows x64. No general plug-in ABI."
+      "Offline JSON and PCM worker. CLAP plays prepared audio. Studio VST3 master matched two voices separately at 44.1/48/96 kHz on Windows x64. No general plug-in ABI."
     ],
     "ja": [
       "外部歌声エンジン連携",
-      "ホスト指定の外部ワーカーと JSON・PCM を交換。CLAP 例は合成済み音声を再生。Windows x64 の Studio Singer で2声部を検証。汎用プラグイン ABI は未提供。"
+      "外部ワーカーと JSON・PCM を交換。CLAP 例は合成済み音声を再生。Windows x64 の Studio VST3 ホストで2声部を個別に再生し、44.1/48/96 kHz のマスター出力を照合。汎用プラグイン ABI は未提供。"
     ],
     "es": [
       "Motores de canto externos",
-      "El host intercambia JSON y PCM con un proceso sin conexión. CLAP reproduce audio preparado. Studio Singer verificó dos voces en Windows x64. Sin ABI general de complementos."
+      "Proceso JSON y PCM sin conexión. CLAP reproduce audio preparado. Studio VST3 verificó dos voces por separado a 44,1/48/96 kHz en Windows x64. Sin ABI general de complementos."
     ],
     "zh": [
       "外部歌声引擎",
-      "宿主与离线进程交换 JSON 和 PCM。CLAP 示例播放预备音频。Windows x64 上的 Studio Singer 已验证两个声部。未提供通用插件 ABI。"
+      "宿主与离线进程交换 JSON 和 PCM。CLAP 示例播放预备音频。Windows x64 上的 Studio VST3 在 44.1/48/96 kHz 分别验证两个声部的主输出。未提供通用插件 ABI。"
     ],
     "area": "voice-host"
   },

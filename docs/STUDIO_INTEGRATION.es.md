@@ -98,10 +98,11 @@ Hay pruebas previas en Windows x64 de WAV con cadena lateral y copias MusicXML. 
 | Sintetizar canto con Singer de Studio | Propio de Studio | Propio de Studio | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · DEV `Singer.cpp:17` |
 | Invocar el proceso IPA sin conexión del SDK desde Formant Singer | Sin confirmar | SDK conectado | DEV `SdkSinger.h` · `singing_tests.cpp --sdk-voice` · [check_studio.py](../examples/sdk/offline-singing/clap/check_studio.py) |
 
-Solo se revisó el canto local el 2026-12-26. En Windows x64 con CPython 3.12.16, dos voces coincidieron byte a byte con el SDK. El procesador JUCE reprodujo la voz principal a 44,1/48/96 kHz. Sin verificar la interfaz del portapapeles, una sesión DAW ni la síntesis en vivo. El instrumento MIDI sigue siendo propio.
+2026-12-26 · DEV · Windows x64, CPython 3.12.16. Dos voces idénticas al SDK. Studio cargó Formant Singer VST3, restauró el estado y reprodujo cada voz desde otra posición y desde el inicio. Error máximo de 1e-7 en ambos canales a 44,1/48/96 kHz. Sin prueba de interfaz, dispositivo ni síntesis en vivo. El canto MIDI sigue siendo propio.
 
-- Studio `codex/sdk-1-1-28` · `c9276185357d0f3113246b96e56712c47834ab92` · SDK 1.1.28 `79bc4952583accfb0d1d65a9db8c9f11f8637ecc` + `codex/studio-singer-128`
-- `python -I -B -X utf8 examples/sdk/offline-singing/clap/check_studio.py --processor <ostf_singing_tests>`
+- Studio `codex/sdk-1-1-28` · `918f4211ac23f4d252060d13301989319d54a456` · SDK 1.1.28 `79bc4952583accfb0d1d65a9db8c9f11f8637ecc` + `codex/studio-singer-128`
+- `python -I -B -X utf8 examples/sdk/offline-singing/clap/check_studio.py --processor <ostf_singing_tests> --studio <Studio> --singer <Singer.vst3>`
+- [launch_studio.py](../examples/sdk/offline-singing/clap/launch_studio.py) · `python -I -B -X utf8 examples/sdk/offline-singing/clap/launch_studio.py --studio <Studio>` · **SDK render...** → **SDK voice ready** → **Play**
 - `mixed.ostf` · `voice.lead / extended` + `voice.lower / compact-wide` · `OSTFPCM1` · 48 kHz · start 21000 · 231480 frames
 
 <a id="tools"></a>

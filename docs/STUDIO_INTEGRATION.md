@@ -98,10 +98,11 @@ Windows x64 records cover offline sidechain WAV and MusicXML copies. No new app 
 | Synthesize vocals with Studio’s Singer | Studio native | Studio native | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · DEV `Singer.cpp:17` |
 | Call the SDK offline IPA worker from Formant Singer | Unconfirmed | SDK connected | DEV `SdkSinger.h` · `singing_tests.cpp --sdk-voice` · [check_studio.py](../examples/sdk/offline-singing/clap/check_studio.py) |
 
-Local singing recheck only, 2026-12-26. Windows x64, CPython 3.12.16. Two voice/profile pairs matched the SDK reference bytes. The lead passed JUCE processor playback at 44.1/48/96 kHz. This does not verify the clipboard UI, a DAW session or live synthesis. The original MIDI instrument remains independent.
+2026-12-26 · DEV · Windows x64, CPython 3.12.16. Studio generated two voices identical to the SDK references. Studio loaded Formant Singer VST3, restored state, sought and played each voice separately. Both master channels matched within 1e-7 at 44.1/48/96 kHz. No UI, physical device or live synthesis check. Original MIDI singing stays independent.
 
-- Studio `codex/sdk-1-1-28` · `c9276185357d0f3113246b96e56712c47834ab92` · SDK 1.1.28 `79bc4952583accfb0d1d65a9db8c9f11f8637ecc` + `codex/studio-singer-128`
-- `python -I -B -X utf8 examples/sdk/offline-singing/clap/check_studio.py --processor <ostf_singing_tests>`
+- Studio `codex/sdk-1-1-28` · `918f4211ac23f4d252060d13301989319d54a456` · SDK 1.1.28 `79bc4952583accfb0d1d65a9db8c9f11f8637ecc` + `codex/studio-singer-128`
+- `python -I -B -X utf8 examples/sdk/offline-singing/clap/check_studio.py --processor <ostf_singing_tests> --studio <Studio> --singer <Singer.vst3>`
+- [launch_studio.py](../examples/sdk/offline-singing/clap/launch_studio.py) · `python -I -B -X utf8 examples/sdk/offline-singing/clap/launch_studio.py --studio <Studio>` · **SDK render...** → **SDK voice ready** → **Play**
 - `mixed.ostf` · `voice.lead / extended` + `voice.lower / compact-wide` · `OSTFPCM1` · 48 kHz · start 21000 · 231480 frames
 
 <a id="tools"></a>
