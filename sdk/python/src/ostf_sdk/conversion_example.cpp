@@ -34,8 +34,9 @@ std::uint32_t get32(std::istream& in) {
     return n;
 }
 
-Reply call(std::istream& in, std::ostream& out, const std::string& json, const Bytes& bytes) {
-    if (json.empty() || json.size() > 65536 || bytes.size() > 4194304)
+Reply call(std::istream& in, std::ostream& out, const std::string& json, const Bytes& bytes, bool large) {
+    const std::size_t limit = large ? 76u * 1024 * 1024 : 4194304u;
+    if (json.empty() || json.size() > 65536 || bytes.size() > limit)
         throw std::runtime_error("request size");
     send32(out, static_cast<std::uint32_t>(json.size()));
     send32(out, static_cast<std::uint32_t>(bytes.size()));
@@ -43,12 +44,16 @@ Reply call(std::istream& in, std::ostream& out, const std::string& json, const B
     if (!bytes.empty()) out.write(bytes.data(), bytes.size());
     if (!out.flush()) throw std::runtime_error("worker write");
     const auto status = get32(in), h = get32(in), b = get32(in);
-    if (status > 7 || !h || h > 65536 || b > 4194304 || (status > 1 && b))
+    if (status > 7 || !h || h > 65536 || b > limit || (status > 1 && b))
         throw std::runtime_error("invalid response");
     Reply result{status, std::string(h, '\0'), Bytes(b)};
     if (!in.read(result.json.data(), h) || (b && !in.read(result.bytes.data(), b)))
         throw std::runtime_error("short response body");
     return result;
+}
+
+Reply call(std::istream& in, std::ostream& out, const std::string& json, const Bytes& bytes) {
+    return call(in, out, json, bytes, false);
 }
 } // namespace exchange
 
@@ -58,8 +63,10 @@ int main(int argc, char** argv) try {
     _setmode(_fileno(stdin), _O_BINARY);
     _setmode(_fileno(stdout), _O_BINARY);
 #endif
+    const bool large = argc > 1 && std::string(argv[1]) == "--large-media";
+    if (large) { --argc; ++argv; }
     if (argc == 1) {
-        auto r = exchange::call(std::cin, std::cout, R"({"v":1,"op":"capabilities"})", {});
+        auto r = exchange::call(std::cin, std::cout, R"({"v":1,"op":"capabilities"})", {}, large);
         std::cerr << r.json << '\n';
         return static_cast<int>(r.status);
     }
@@ -67,7 +74,7 @@ int main(int argc, char** argv) try {
     const auto snapshot = [&]() {
         std::ifstream file(argv[1], std::ios::binary | std::ios::ate);
         auto size = file.tellg();
-        if (size <= 0 || size > 4194304) throw std::runtime_error("input size");
+        if (size <= 0 || size > (large ? 76 * 1024 * 1024 : 4194304)) throw std::runtime_error("input size");
         exchange::Bytes input(static_cast<std::size_t>(size));
         if (!file.seekg(0).read(input.data(), size) || file.peek() != std::char_traits<char>::eof())
             throw std::runtime_error("input changed during read");
@@ -75,7 +82,7 @@ int main(int argc, char** argv) try {
     };
     // argv[2] is a trusted, JSON-encoded request object suffix, including the final brace.
     const auto request = [&](const std::string& op) {
-        return exchange::call(std::cin, std::cout, R"({"v":1,"op":")" + op + "\"," + argv[2], snapshot());
+        return exchange::call(std::cin, std::cout, R"({"v":1,"op":")" + op + "\"," + argv[2], snapshot(), large);
     };
     auto preview = request("preview");
     std::cerr << preview.json << '\n';

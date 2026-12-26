@@ -58,7 +58,7 @@ Intercambia notas y velocidad entre Core y un proyecto de DAW.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · CLI Python de 1 a 8 pistas, 24 notas y ambos XSD. Proceso v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notas y WAV. Sin prueba del anfitrión. CLI solo con tempo fijo y 4/4. Sin plugins. Importa FLAC/AIFF a 48 kHz. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI Python de 1 a 8 pistas, 24 notas y ambos XSD. Proceso v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notas y WAV. Sin prueba del anfitrión. CLI solo con tempo fijo y 4/4. Sin plugins. Importa FLAC/AIFF a 48 kHz. WAV 4 × 16 MiB. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [ZIP](../../examples/sdk/conversion-host/README.md#large.es) |
 
 <a id="recognition"></a>
 ## Reconocimiento · PDF / PNG → OSTF

@@ -18,14 +18,22 @@ def main():
     parser.add_argument("--normalize-audio", action="store_true")
     parser.add_argument("--overlap", choices=["reject", "fifo"])
     parser.add_argument("--drum-channel", type=int, action="append")
+    parser.add_argument("--large-media", action="store_true")
     parser.add_argument("--project-id")
     parser.add_argument("--velocity", type=int)
     parser.add_argument("--accept-loss", action="store_true")
     args = parser.parse_args()
     command = [str(args.client.resolve(strict=True))]
+    flags = ["--large-media"] if args.large_media else []
+    command.extend(flags)
     if args.file:
         if not args.source or not args.target:
             parser.error("specify source and target")
+        if args.large_media:
+            from ._media_limits import limits
+            if Path(args.file).stat().st_size > limits(args.source, args.target)[0]:
+                print(json.dumps(dict(v=1, status="limit", error=dict(code="FRAME", path="/"))), file=sys.stderr)
+                return 7
         fields = dict(source=args.source, target=args.target)
         if args.track:
             fields["trackIds"] = args.track
@@ -48,7 +56,7 @@ def main():
         command.extend([args.file, json.dumps(fields)[1:]])
         if args.accept_loss:
             command.append("--accept-loss")
-    with subprocess.Popen([sys.executable, "-m", "ostf_sdk.conversion_worker"],
+    with subprocess.Popen([sys.executable, "-m", "ostf_sdk.conversion_worker", *flags],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
         try:
             with subprocess.Popen(command, stdin=worker.stdout, stdout=worker.stdin) as client:

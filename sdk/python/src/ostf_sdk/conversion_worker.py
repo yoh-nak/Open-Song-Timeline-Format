@@ -21,6 +21,7 @@ from . import _score_midi as score_midi
 from . import _pcm_exchange as pcm
 from . import _chordpro as chordpro
 from . import _package_conversion as package
+from . import _media_limits as media
 from ._json import parse_json
 from ._note_exchange import LIMIT
 
@@ -50,7 +51,7 @@ def available(suffix):
         return False
 
 
-def capabilities():
+def capabilities(large=False):
     binding = json.loads(describe_capabilities())["implementation"]
     result = dict(implementation=binding, maxBytes=LIMIT, maxHeader=HEADER, maxTracks=8,
                 ppq=480, meter=[4, 4], constantTempo=True, codec=vocal.CODEC,
@@ -63,6 +64,9 @@ def capabilities():
                              constantTempo=False, timeUnit="beats", maxAssets=64)
                         for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes() + score_midi.routes() + pcm.routes() + chordpro.routes())
     result["routes"].extend(package.routes(result["routes"]))
+    if large:
+        media.describe(result["routes"], pcm.codec() is not None)
+        result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)
     return result
 
 
@@ -174,27 +178,32 @@ def daw_scope(data):
     return []
 
 
-def prepare(req, data):
+def prepare(req, data, *, large=False):
     require(isinstance(req.get("source"), str) and isinstance(req.get("target"), str),
             "invalid", "FORMAT", "/source")
     require(set(req) <= {"v", "op", "source", "target", "trackIds", "options"},
             "unsupported", "OPTION", "/")
     src, dst = req["source"], req["target"]
     opts = req.get("options", {})
+    incoming, outgoing = media.limits(src, dst) if large else (LIMIT, LIMIT)
+    require(len(data) <= incoming, "limit", "FRAME", "/")
+    if large and (src, dst) in media.BUNDLE_PAIRS:
+        require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return archive_model.convert(src, dst, data, require, opts)
     if src in package.VERSIONS or (src, dst) in package.WRITERS:
-        return package.convert(req, data, require, prepare)
+        return package.convert(req, data, require, prepare, incoming)
     if src in arrangement.SOURCES and dst == chordpro.TARGET:
         require("trackIds" not in req, "unsupported", "OPTION", "/trackIds")
         return chordpro.convert(src, data, opts, require)
     if (src, dst) in pcm.PAIRS:
         require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
-        return pcm.convert(src, dst, data, require)
+        return pcm.convert(src, dst, data, require, outgoing)
     if (src, dst) in score_midi.PAIRS:
         require("trackIds" not in req or req["trackIds"] is not None, "invalid", "TRACK_SELECTION", "/trackIds")
-        return score_midi.convert(src, dst, data, req.get("trackIds"), opts, require)
+        return score_midi.convert(src, dst, data, req.get("trackIds"), opts, require, outgoing)
     if (src, dst) in midi.PAIRS:
         require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
-        return midi.convert(src, dst, data, require)
+        return midi.convert(src, dst, data, require, outgoing)
     if (src, dst) in notation.PAIRS:
         require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return notation.convert(src, dst, data, require)
@@ -247,16 +256,15 @@ def prepare(req, data):
     return dict(source=src, target=dst, trackIds=ids, options=opts, warnings=warnings, report=report), output
 
 
-def receive(stream):
+def receive(stream, large=False):
     prefix = stream.read(8)
     if not prefix:
         raise EOFError
     require(len(prefix) == 8, "invalid", "TRUNCATED", "/")
     size, length = struct.unpack(">II", prefix)
-    require(0 < size <= HEADER and length <= LIMIT, "limit", "FRAME", "/")
+    require(0 < size <= HEADER and length <= (media.FRAME_BYTES if large else LIMIT), "limit", "FRAME", "/")
     head = stream.read(size)
-    data = stream.read(length)
-    require(len(head) == size and len(data) == length, "invalid", "TRUNCATED", "/")
+    require(len(head) == size, "invalid", "TRUNCATED", "/")
     try:
         parse_json(head)
         req = json.loads(head)
@@ -264,40 +272,46 @@ def receive(stream):
         raise Problem("invalid", "HEADER", "/") from exc
     require(isinstance(req, dict) and type(req.get("v")) is int and req["v"] == 1,
             "unsupported", "PROTOCOL", "/v")
+    if large:
+        maximum = media.limits(req.get("source"), req.get("target"))[0] if req.get("op") in ("preview", "acceptLoss") else 0
+        require(length <= maximum, "limit", "FRAME", "/")
+    data = stream.read(length)
+    require(len(data) == length, "invalid", "TRUNCATED", "/")
     return req, data
 
 
-def send(stream, status, meta, data=b""):
+def send(stream, status, meta, data=b"", budget=LIMIT):
     head = json.dumps(dict(meta, v=1, status=status), separators=(",", ":"), allow_nan=False).encode()
-    require(len(head) <= HEADER and len(data) <= LIMIT, "limit", "RESPONSE", "/")
+    require(len(head) <= HEADER and len(data) <= budget, "limit", "RESPONSE", "/")
     stream.write(struct.pack(">III", STATUS.index(status), len(head), len(data)))
     stream.write(head)
     stream.write(data)
     stream.flush()
 
 
-def transaction(reader, writer):
-    req, source = receive(reader)
+def transaction(reader, writer, large=False):
+    req, source = receive(reader, large)
     if req.get("op") == "capabilities":
         require(not source and set(req) == {"op", "v"}, "invalid", "UNEXPECTED_INPUT", "/")
-        send(writer, "ok", capabilities())
+        send(writer, "ok", capabilities(large))
         return
     require(req.get("op") == "preview", "unsupported", "OPERATION", "/op")
-    meta, candidate = prepare(req, source)
-    send(writer, "lossy", meta, candidate)
-    decision, current = receive(reader)
+    meta, candidate = prepare(req, source, large=large)
+    budget = media.limits(req["source"], req["target"])[1] if large else LIMIT
+    send(writer, "lossy", meta, candidate, budget)
+    decision, current = receive(reader, large)
     if decision == {"v": 1, "op": "cancel"} and not current:
         send(writer, "cancelled", {})
         return
     require(json.dumps(decision, sort_keys=True) == json.dumps(dict(req, op="acceptLoss"), sort_keys=True)
             and current == source,
             "stale", "PREVIEW_CHANGED", "/")
-    send(writer, "ok", meta, candidate)
+    send(writer, "ok", meta, candidate, budget)
 
 
-def serve(reader, writer):
+def serve(reader, writer, *, large=False):
     try:
-        transaction(reader, writer)
+        transaction(reader, writer, large)
         return
     except EOFError:
         return
@@ -319,4 +333,6 @@ if __name__ == "__main__":
     # Never mix Python codec messages into the binary response.
     output = sys.stdout.buffer
     with redirect_stdout(sys.stderr):
-        serve(sys.stdin.buffer, output)
+        if sys.argv[1:] not in ([], ["--large-media"]):
+            raise SystemExit(64)
+        serve(sys.stdin.buffer, output, large=bool(sys.argv[1:]))

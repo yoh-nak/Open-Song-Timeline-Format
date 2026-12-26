@@ -29,11 +29,12 @@ def routes(base):
     return result
 
 
-def extract(data, source, require):
-    members = read_zip(ByteSequence.capture(data, LIMIT), LIMITS)
+def extract(data, source, require, limits):
+    members = read_zip(ByteSequence.capture(data, limits.max_archive_bytes), limits)
     require(members["mimetype"].copy_bytes() == b"application/vnd.ostf-project+zip",
             "invalid", "MIME", "mimetype")
     manifest = members["manifest.json"].copy_bytes()
+    require(len(manifest) <= LIMIT, "limit", "MANIFEST_SIZE", "manifest.json")
     parse_json(manifest)
     doc = json.loads(manifest)
     core = VERSIONS[source]
@@ -44,19 +45,20 @@ def extract(data, source, require):
     path = spec["path"]
     require(path in members and path not in ("manifest.json", "mimetype"), "invalid", "SCORE_PATH", "manifest.json#/score/path")
     score = members[path].copy_bytes()
+    require(len(score) <= LIMIT, "limit", "SCORE_SIZE", path)
     require(sha256(score).hexdigest() == spec["sha256"], "invalid", "DIGEST", "manifest.json#/score/sha256")
     parse_json(score)
     parsed = json.loads(score)
     require(parsed["version"] == spec["version"] and parsed["format"] == "OSTF",
             "invalid", "SCORE_BINDING", path)
     if source in ("ostfp@2.0.0", "ostfp@1.4.0"):
-        opened = open_project(data, LIMITS)
+        opened = open_project(data, limits)
         require(opened.score.original.copy_bytes() == score and opened.score_path == path,
                 "failed", "READBACK", path)
     return score, path
 
 
-def convert(req, data, require, prepare):
+def convert(req, data, require, prepare, budget=LIMIT):
     src, dst, opts = req["source"], req["target"], req.get("options", {})
     require(isinstance(opts, dict), "invalid", "OPTION", "/options")
     report = dict(sourceSha256=sha256(data).hexdigest(), projectionChecked=True, notPreserved=[])
@@ -75,7 +77,7 @@ def convert(req, data, require, prepare):
     else:
         core = VERSIONS[src]
         require(dst == core or dst in PROJECT_TARGETS, "unsupported", "ROUTE", "/target")
-        score, path = extract(data, src, require)
+        score, path = extract(data, src, require, OstfpLimits(budget, 256, budget))
         warnings.append(dict(code="SCORE_ONLY", path=path))
         if src in ("ostfp@1.1.0", "ostfp@1.2.0"):
             warnings.append(dict(code="LEGACY_PROJECTION", path="manifest.json"))

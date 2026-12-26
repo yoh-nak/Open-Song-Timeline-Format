@@ -30356,6 +30356,15 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLargeMediaV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "a79a652fb5f3e9a79e6e2896f033e4372dfdd3e8",
+    "localWheelSha256": "e2dd0ce50bb96e09e497bc86c38f6e420736a1adbfb2aa905c54bed2e2944939",
+    "implementation": "Optional --large-media worker and C++ client. sdk/python/src/ostf_sdk/_media_limits.py, _arrangement_archive.py and examples/sdk/conversion-host/check_large.py. No release.",
+    "verification": "Windows x64 CPython 3.12.14 MSVC C++20. 27 worker tests, 10 CLI tests, 35 default transactions plus opt-in tests. 64 MiB of PCM WAV exact on DAWproject round trip. 16 MiB WAV to FLAC, 5 MiB SMF and OSTFP. Both XSDs on two external DAWproject outputs.",
+    "limits": "Still bounded in memory. No application, macOS or live mix verification. PDF recognition out of scope.",
+    "next": "Check host mapping, snapshot adoption and audio export from rendered blocks."
+  },
   "conversionPackageV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "f0745015b78d014070862cb533e25bd3e6eda69f",

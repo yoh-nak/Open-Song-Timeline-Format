@@ -96,7 +96,7 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 
 ### Windows x64 evidence
 
-CPython 3.12.14, MSVC C++20, [14 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 35 installed-client transactions with optional codecs and 25 worker tests overall. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+CPython 3.12.14, MSVC C++20, [14 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 35 installed-client transactions with optional codecs and 27 worker tests overall. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
 
 Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Keep existing handling where limits apply and until live integration is verified.
 
@@ -223,10 +223,39 @@ python -m ostf_sdk.conversion_demo ./client.exe project.ostfp ostfp@1.1.0 svp@11
 - The SDK checks ZIP structure, CRC, MIME, declared edition pair and score digest within 4 MiB archive and aggregate expansion limits and 256 members. Versions 1.4 and 2.0 additionally use `open_project`. The older pairs only provide a bounded extraction with `LEGACY_PROJECTION`. They do not certify resource or companion validity. Missing digests or inconsistent declarations are rejected. No version rewriting.
 - Windows x64. Exact score bytes in 17 local legacy packages. One 1.1.0 file was also passed directly through the installed C++ example for score extraction, SMF 0 and 1, ChordPro, SVP 113, VSQX 4 and USTX 0.6. Independent 1.4 and 2.0 round trips, modified digest rejection and stale archive rejection are covered by [worker tests](../../../sdk/python/tests/test_conversion_worker.py). Application integration and macOS arm64 remain unverified.
 
+<a id="large"></a><a id="large.ja"></a><a id="large.es"></a><a id="large.zh"></a>
+### Large media / 大容量素材 / Archivos grandes / 大型素材
+
+- 日本語　大容量の素材を扱う場合だけホストがワーカーとクライアントを `--large-media` で起動します。既定の4 MiB制限は変わりません。DAWprojectの編集用ZIPではWAVを個別に格納します。編集後は素材のSHA-256も更新してください。プレビューと確定で元の入力全体を照合します。
+- English　Start both processes with `--large-media` for larger inputs. The default stays at 4 MiB. Store WAV files separately in the editable ZIP. Update their SHA-256 after edits. Acceptance compares the entire source.
+- Español　Inicie ambos procesos con `--large-media` para archivos grandes. El límite predeterminado sigue en 4 MiB. El ZIP editable contiene los WAV por separado. Actualice sus SHA-256 tras editar. La confirmación comprueba el original completo.
+- 简体中文　处理大文件时用 `--large-media` 启动两端。默认仍为4 MiB。可编辑 ZIP 单独保存 WAV。编辑后更新 SHA-256。确认时比对完整原始输入。
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe --large-media
+python -m ostf_sdk.conversion_demo ./client.exe project.dawproject dawproject@1.0 arrangement-zip@1 --large-media --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe edited.zip arrangement-zip@1 dawproject@1.0 --large-media --accept-loss
+python examples/sdk/conversion-host/check_large.py ./client.exe
+```
+
+For a custom host launch `python -m ostf_sdk.conversion_worker --large-media`, probe `resourceProfile=large-media-v1` and check each route's `maxInputBytes` and `maxOutputBytes` before sending data. The C++ overload `exchange::call(in, out, json, bytes, true)` accepts the larger transport frames. Requests cannot enable this profile. Use one dedicated process per preview and decision. Data is buffered in memory. Reserve space for source, snapshot, decoded data and output copies. No files are extracted to disk. Closing the pipes discards the candidate.
+
+| Direction | Maximum input → output | Additional bounds |
+|---|---|---|
+| DAWproject ↔ arrangement-zip@1 | 76 → 76 MiB | 64 WAV members, each ≤16 MiB and ≤8388608 frames, 64 MiB combined, XML ≤4 MiB each, model JSON ≤8 MiB |
+| OSTFP → score or direct export | 76 → 4 MiB | Aggregate expanded members ≤76 MiB, score and manifest ≤4 MiB each, 256 members |
+| SMF → score or ordered events | 16 → 16 MiB | 65536 events, ordinary reverse JSON input limits still apply |
+| WAV / FLAC / AIFF pairs | 16 → 16 MiB | Decoded PCM ≤16 MiB, ≤8388608 frames |
+| Other routes | 4 → 4 MiB | Existing route limits apply |
+
+`arrangement-zip@1` contains `arrangement.json` with the same model as `arrangement@1`. Each asset value is the lowercase SHA-256 of a separate WAV member at that key. The exact member set, digest, file structure and clip references are verified. Options `resolveNotes` and `normalizeAudio` remain import-only. The original and edited ZIP have distinct byte identities.
+
+[Limits](../../../sdk/python/src/ostf_sdk/_media_limits.py) · [Boundary fixture](check_large.py) · Windows x64, MSVC C++20. Four 16 MiB WAVs round-tripped byte-exactly with preview, acceptance and cancellation. Rejected a 16 MiB + 2 byte member. Checked 16 MiB WAV to FLAC and 5 MiB MIDI and OSTFP fixtures. Two existing DAWproject archives passed both XSDs after re-export. No live application or macOS test.
+
 <a id="wire"></a>
 ## Protocol 1
 
-Run `python -m ostf_sdk.conversion_worker` with a trusted interpreter and dedicated binary pipes. No paths, prompts or project writes cross this boundary. Drain stderr separately. Frame lengths are unsigned 32-bit big-endian byte counts. A request is `headerBytes | payloadBytes | UTF-8 JSON | raw bytes`. A response prefixes that layout with `statusCode` (also uint32). Read exact lengths. The JSON header is 1–65,536 bytes and the raw body is 0–4,194,304 bytes. Reject truncation, unknown protocol or status, inconsistent counts, unexpected bodies, duplicate keys and size violations. Treat lost pipes, timeouts, bad frames and abnormal process exit as failures. A host should limit concurrent jobs and terminate a blocked worker after its own deadline. The demo uses 90 seconds. Use one worker per transaction and serialize writes to its input. A host must never issue a second preview in a pending session.
+Run `python -m ostf_sdk.conversion_worker` with a trusted interpreter and dedicated binary pipes. No paths, prompts or project writes cross this boundary. Drain stderr separately. Frame lengths are unsigned 32-bit big-endian byte counts. A request is `headerBytes | payloadBytes | UTF-8 JSON | raw bytes`. A response prefixes that layout with `statusCode` (also uint32). Read exact lengths. The JSON header is 1–65,536 bytes and the default raw body is 0–4,194,304 bytes. The opt-in large media profile above sets route-specific body limits. Reject truncation, unknown protocol or status, inconsistent counts, unexpected bodies, duplicate keys and size violations. Treat lost pipes, timeouts, bad frames and abnormal process exit as failures. A host should limit concurrent jobs and terminate a blocked worker after its own deadline. The demo uses 90 seconds. Use one worker per transaction and serialize writes to its input. A host must never issue a second preview in a pending session.
 
 - Send `{"v":1,"op":"capabilities"}` with no payload. The response reuses the binding identity from `describe_capabilities()` and reports the worker's own directed routes, allowed options, limits and per-target codec availability. This process exits. Missing module, version mismatch or unavailable codec means keep the existing route.
 - Start another process. Send the Core or DAWproject bytes with a header such as `{"v":1,"op":"preview","source":"ostf@6.0.0","target":"dawproject@1.0","trackIds":["lead"],"options":{"missingVelocity":92}}`. The source and target encode direction and exact versions. Explicit track IDs must be distinct and present. Output follows source order. Import takes all lanes. Export velocity defaults to 100 unless an integer from 1 through 127 is supplied. These defaults apply to the original note routes. See the additional profiles above.

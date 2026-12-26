@@ -250,7 +250,7 @@ def export_score(score, fmt, ids, opts, require, warn):
     return dict(version=1, format=fmt, ppq=ppq, tracks=result)
 
 
-def convert(src, dst, data, ids, opts, require):
+def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
     importing = src in smf.FILES
     require(isinstance(opts, dict) and set(opts) <= ({"overlap", "drumChannels"} if importing else {"channels", "missingVelocity"})
             and (not importing or ids is None), "unsupported", "OPTION", "/options")
@@ -268,8 +268,8 @@ def convert(src, dst, data, ids, opts, require):
                 and all(type(c) is int and 1 <= c <= 16 for c in drums), "invalid", "OPTION", "/options")
         score = import_score(model, require, warn, overlap, drums)
         output = json.dumps(score, ensure_ascii=False, separators=(",", ":")).encode()
-        require(len(output) <= smf.LIMIT, "limit", "OUTPUT", "/")
-        _inspect_edition_core(ByteSequence.capture(output, smf.LIMIT))
+        require(len(output) <= budget, "limit", "OUTPUT", "/")
+        _inspect_edition_core(ByteSequence.capture(output, budget))
         require(json.loads(output) == score, "failed", "READBACK", "/")
         losses = ["non-performance metadata", "SysEx", "source IDs", "event order within a tick", "track grouping"]
     else:

@@ -58,7 +58,7 @@ Exchange notes and velocity between Core and a DAW project.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI 1–8 tracks, 24 notes, both XSDs. Worker v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notes and PCM WAV. No host test. CLI only handles fixed tempo and 4/4. No plug-in transfer. FLAC/AIFF import at 48 kHz. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · Python CLI 1–8 tracks, 24 notes, both XSDs. Worker v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notes and PCM WAV. No host test. CLI only handles fixed tempo and 4/4. No plug-in transfer. FLAC/AIFF import at 48 kHz. WAV 4 × 16 MiB. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [ZIP](../../examples/sdk/conversion-host/README.md#large) |
 
 <a id="recognition"></a>
 ## Score recognition · PDF / PNG → OSTF

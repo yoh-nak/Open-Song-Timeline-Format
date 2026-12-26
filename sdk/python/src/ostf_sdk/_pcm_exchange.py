@@ -22,7 +22,7 @@ def routes():
                  codecInstalled=available, maxChannels=2, bits=[16, 24]) for s, t in PAIRS]
 
 
-def transcode(src, dst, data, require, path="/", budget=LIMIT):
+def transcode(src, dst, data, require, path="/", budget=LIMIT, *, large=False):
     sf = codec()
     require(sf is not None, "unsupported", "CODEC_REQUIRED", path)
     try:
@@ -32,7 +32,11 @@ def transcode(src, dst, data, require, path="/", budget=LIMIT):
             require(subtype in ("PCM_16", "PCM_24") and 1 <= channels <= 2 and 1 <= rate <= 384000,
                     "unsupported", "PCM_PROFILE", path)
             require(frames > 0, "invalid", "EMPTY_AUDIO", path)
-            require(frames * channels * 4 <= budget, "limit", "PCM_SIZE", path)
+            sample_bytes = 2 if subtype == "PCM_16" else 3
+            if large:
+                require(frames <= 8388608 and frames * channels * sample_bytes <= budget, "limit", "PCM_SIZE", path)
+            else:
+                require(frames * channels * 4 <= budget, "limit", "PCM_SIZE", path)
             pcm = bytes(audio.buffer_read(frames, dtype="int32"))
             require(len(pcm) == frames * channels * 4, "invalid", "SHORT_AUDIO", path)
     except (sf.SoundFileError, ValueError):
@@ -49,8 +53,8 @@ def transcode(src, dst, data, require, path="/", budget=LIMIT):
     return output, dict(rate=rate, channels=channels, frames=frames, subtype=subtype)
 
 
-def convert(src, dst, data, require):
-    out, props = transcode(src, dst, data, require)
+def convert(src, dst, data, require, budget=LIMIT):
+    out, props = transcode(src, dst, data, require, budget=budget, large=budget > LIMIT)
     report = dict(profile="pcm-v1", sourceSha256=sha256(data).hexdigest(), outputSha256=sha256(out).hexdigest(),
                   projectionChecked=True, notPreserved=["container metadata", "cue points", "loop metadata"], **props)
     return dict(source=src, target=dst, options={}, trackIds=None, report=report,

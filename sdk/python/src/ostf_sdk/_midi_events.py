@@ -137,7 +137,7 @@ def encode(model, fmt, require):
     return bytes(raw)
 
 
-def convert(src, dst, data, require):
+def convert(src, dst, data, require, budget=LIMIT):
     fmt = FILES.index(src if src != MODEL else dst)
     if src == MODEL:
         parse_json(data)
@@ -147,7 +147,7 @@ def convert(src, dst, data, require):
     raw = encode(model, fmt, require)
     require(decode(raw, fmt, require) == model, "failed", "READBACK", "/tracks")
     output = raw if dst != MODEL else json.dumps(model, separators=(",", ":")).encode()
-    require(len(output) <= LIMIT, "limit", "OUTPUT", "/")
+    require(len(output) <= budget, "limit", "OUTPUT", "/")
     warnings = [dict(code="NORMALIZED_ENCODING", path="/tracks")]
     for i, track in enumerate(model["tracks"]):
         for j, event in enumerate(track):

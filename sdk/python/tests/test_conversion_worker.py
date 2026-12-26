@@ -24,9 +24,9 @@ def frame(req, data=b""):
     return struct.pack(">II", len(head), len(data)) + head + data
 
 
-def replay(blob):
+def replay(blob, large=False):
     output = BytesIO()
-    worker.serve(BytesIO(blob), output)
+    worker.serve(BytesIO(blob), output, large=large)
     buf = BytesIO(output.getvalue())
     results = []
     while buf.tell() < len(output.getvalue()):
@@ -391,6 +391,51 @@ class Worker(unittest.TestCase):
             first, last = replay(frame(dict(route, op="preview"), package) +
                                  frame(dict(route, op="acceptLoss"), package+b"x"))
             self.assertEqual(last[0]["status"], "stale")
+
+    def test_large_profile(self):
+        import runpy
+        fixture = runpy.run_path(str(ROOT / "check_large.py"))["fixture"]
+        data, digest = fixture()
+        route = dict(source=worker.DAW, target="arrangement-zip@1")
+        request = frame(dict(route, op="preview"), data)
+        self.assertEqual(replay(request)[0][0]["status"], "limit")
+        caps = replay(frame(dict(op="capabilities")), large=True)[0][0]
+        self.assertEqual(caps["resourceProfile"], "large-media-v1")
+        self.assertEqual(caps["maxBytes"], 76*1024**2)
+        preview, decision = replay(request+frame(dict(route, op="acceptLoss"), data), large=True)
+        self.assertEqual(decision[0]["status"], "ok")
+        self.assertEqual(preview[1], decision[1])
+        with ZipFile(BytesIO(preview[1])) as z:
+            assets = json.loads(z.read("arrangement.json"))["assets"]
+            name = "audio/silence0.wav"
+            self.assertEqual(assets[name], digest)
+            self.assertEqual(sha256(z.read(name)).hexdigest(), digest)
+            damaged = BytesIO()
+            with ZipFile(damaged, "w") as bad:
+                bad.writestr(name, b"modified")
+                bad.writestr("arrangement.json", z.read("arrangement.json"))
+        reverse = dict(source=route["target"], target=route["source"], op="preview")
+        error, = replay(frame(reverse, damaged.getvalue()), large=True)
+        self.assertEqual(error[0]["error"]["code"], "DIGEST")
+        self.assertEqual(error[1], b"")
+        for tail, expected in [(frame(dict(op="cancel")), "cancelled"),
+                               (frame(dict(route, op="acceptLoss"), data[:-1]+b"!"), "stale")]:
+            _, (info, result) = replay(request+tail, large=True)
+            self.assertEqual((info["status"], result), (expected, b""))
+
+    def test_large_policy(self):
+        for src, dst, mib in [(worker.CORE, "musicxml@4.0", 4), ("wav@1", "flac@1", 16),
+                              (worker.DAW, "arrangement-zip@1", 76), (worker.DAW, worker.CORE, 4)]:
+            header = frame(dict(source=src, target=dst, op="preview"))
+            blob = header[:4] + struct.pack(">I", mib*1024**2 + 1) + header[8:]
+            self.assertEqual(replay(blob, large=True)[0][0]["status"], "limit")
+        for size, count in [(16*1024**2+1, 1), (16*1024**2, 5)]:
+            from types import SimpleNamespace
+            items = [SimpleNamespace(filename=str(i), orig_filename=str(i), file_size=size,
+                                     flag_bits=0, compress_type=8) for i in range(count)]
+            with self.assertRaises(worker.Problem) as failure:
+                worker.archive_model.check_members(SimpleNamespace(infolist=lambda: items), {}, worker.require)
+            self.assertEqual(failure.exception.status, "limit")
 
     def test_round_trip(self):
         a, project = convert(OUT, SOURCE)

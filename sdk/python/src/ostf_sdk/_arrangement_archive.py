@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from ._pcm_exchange import transcode
+from ._media_limits import ASSET_BYTES, MEDIA_BYTES, FRAME_BYTES, BUNDLE
 from ._json import parse_json
 from ._note_exchange import LIMIT
 
@@ -49,7 +50,7 @@ GRAMMAR = {
 ASSET = re.compile(r"audio/[A-Za-z0-9_-]{1,128}\.wav")
 
 
-def normalize_audio(root, assets, require, warnings):
+def normalize_audio(root, assets, require, warnings, large):
     """Resolve seconds to beats for constant-tempo audio lanes only."""
     transport = root.find("Transport")
     if transport is None:
@@ -83,14 +84,14 @@ def normalize_audio(root, assets, require, warnings):
                 if clip.find("Audio") is not None and "contentTimeUnit" not in clip.attrib:
                     clip.set("contentTimeUnit", "seconds")
     aliases, normalized = {}, {}
-    budget = LIMIT
+    budget = MEDIA_BYTES if large else LIMIT
     for key, raw in assets.items():
         name = key
         if not ASSET.fullmatch(key):
             suffix = key.rsplit(".", 1)[1].lower()
             if suffix != "wav":
                 src = "flac@1" if suffix == "flac" else "aiff@1"
-                raw, _ = transcode(src, "wav@1", raw, require, key, budget)
+                raw, _ = transcode(src, "wav@1", raw, require, key, min(ASSET_BYTES, budget), large=large)
             name = "audio/" + sha256(key.encode()).hexdigest() + ".wav"
         require(name not in normalized, "invalid", "ASSET_COLLISION", key)
         budget -= len(raw)
@@ -104,11 +105,67 @@ def normalize_audio(root, assets, require, warnings):
     return normalized
 
 
-def unpack(data, require, warnings=None):
+def check_members(archive, documents, require):
+    """Enforce separate limits before inflating any member."""
+    infos = archive.infolist()
+    require(len(infos) <= 66, "limit", "MEMBERS", "/")
+    seen, total = set(), 0
+    for m in infos:
+        name = m.filename
+        require(name == m.orig_filename and name not in seen and not m.flag_bits & 1
+                and m.compress_type in (0, 8), "invalid", "MEMBER", "/")
+        seen.add(name)
+        if name in documents:
+            require(m.file_size <= documents[name], "limit", "DOCUMENT_SIZE", name)
+        else:
+            total += m.file_size
+            require(m.file_size <= ASSET_BYTES and total <= MEDIA_BYTES, "limit", "ASSET_SIZE", "/assets")
+
+
+def read_bundle(data, require):
+    with ZipFile(BytesIO(data)) as archive:
+        check_members(archive, {"arrangement.json": 2*LIMIT}, require)
+        names = archive.namelist()
+        require("arrangement.json" in names, "invalid", "MANIFEST", "/")
+        raw = archive.read("arrangement.json")
+        parse_json(raw)
+        model = json.loads(raw)
+        digests = model["assets"]
+        require(isinstance(digests, dict) and set(digests) == set(names)-{"arrangement.json"},
+                "invalid", "MEMBERS", "/assets")
+        assets = {}
+        for name, expected in digests.items():
+            require(ASSET.fullmatch(name), "invalid", "ASSET", "/assets")
+            payload = archive.read(name)
+            require(sha256(payload).hexdigest() == expected, "invalid", "DIGEST", name)
+            assets[name] = payload
+        model["assets"] = assets
+        return model
+
+
+def write_bundle(model, require):
+    assets = model["assets"]
+    header = dict(model, assets={k: sha256(v).hexdigest() for k, v in assets.items()})
+    raw = json.dumps(header, ensure_ascii=False, separators=(",", ":")).encode()
+    require(len(raw) <= 2*LIMIT, "limit", "DOCUMENT_SIZE", "arrangement.json")
+    buf = BytesIO()
+    with ZipFile(buf, "w") as archive:
+        archive.writestr(ZipInfo("arrangement.json"), raw)
+        for name in sorted(assets):
+            archive.writestr(ZipInfo(name), assets[name])
+    output = buf.getvalue()
+    require(read_bundle(output, require) == model, "failed", "READBACK", "arrangement.json")
+    return output
+
+
+def unpack(data, require, warnings=None, large=False):
     normalize = warnings is not None
     with ZipFile(BytesIO(data)) as z:
         names = z.namelist()
-        require(len(names) <= 66 and sum(m.file_size for m in z.infolist()) <= LIMIT, "limit", "ARCHIVE", "/")
+        if large:
+            check_members(z, {"project.xml": LIMIT, "metadata.xml": LIMIT}, require)
+        else:
+            require(len(names) <= 66 and sum(m.file_size for m in z.infolist()) <= LIMIT, "limit", "ARCHIVE", "/")
         require(len(names) == len(set(names)) and "project.xml" in names and (normalize or "metadata.xml" in names),
                 "invalid", "MEMBERS", "/")
         assets = {}
@@ -137,12 +194,12 @@ def unpack(data, require, warnings=None):
                 and not (meta.text or "").strip(), "unsupported", "METADATA", "metadata.xml")
         root = xml("project.xml")
         if normalize:
-            assets = normalize_audio(root, assets, require, warnings)
+            assets = normalize_audio(root, assets, require, warnings, large)
         return dict(version=1, title=meta.findtext("Title"), project=node(root),
-                    assets={key: b64encode(raw).decode("ascii") for key, raw in assets.items()})
+                    assets=assets if large else {key: b64encode(raw).decode("ascii") for key, raw in assets.items()})
 
 
-def pack(model, require):
+def pack(model, require, large=False):
     def valid(ok, path):
         require(ok, "invalid", "VALUE", path)
 
@@ -151,11 +208,13 @@ def pack(model, require):
     assets = {}
     require(len(model["assets"]) <= 64, "limit", "ASSETS", "/assets")
     for key, value in model["assets"].items():
-        valid(ASSET.fullmatch(key) and isinstance(value, str), "/assets")
+        valid(ASSET.fullmatch(key) and isinstance(value, bytes if large else str), "/assets")
         try:
-            raw = b64decode(value, validate=True)
+            raw = value if large else b64decode(value, validate=True)
             with wave.open(BytesIO(raw)) as wav:
                 frames = wav.getnframes()
+                if large:
+                    require(frames <= 8388608 and wav.getnchannels() <= 2, "limit", "WAV", key)
                 size = frames * wav.getnchannels() * wav.getsampwidth()
                 valid(0 < size <= len(raw) and len(wav.readframes(frames)) == size, "/assets")
                 assets[key] = (raw, wav.getnchannels(), wav.getframerate(), frames)
@@ -393,13 +452,16 @@ def convert(src, dst, data, require, options):
     require(not options or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio"}
                             and all(v is True for v in options.values())), "unsupported", "OPTION", "/options")
     warnings = [dict(code="RESERIALIZED", path="/")]
+    large = BUNDLE in (src, dst)
     if src == DAW:
-        model = unpack(data, require, warnings if options.get("normalizeAudio") else None)
+        model = unpack(data, require, warnings if options.get("normalizeAudio") else None, large)
+    elif src == BUNDLE:
+        model = read_bundle(data, require)
     else:
         parse_json(data)
         model = json.loads(data)
-    archive, root = pack(model, require)
-    require(unpack(archive, require) == model, "failed", "READBACK", "/project")
+    archive, root = pack(model, require, large)
+    require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")
     losses = ["ZIP layout", "XML formatting"]
     if options.get("normalizeAudio"):
         warnings.append(dict(code="NORMALIZED_AUDIO", path="/assets"))
@@ -408,11 +470,16 @@ def convert(src, dst, data, require, options):
         resolve_notes(model, root, require)
         warnings.append(dict(code="MATERIALIZED", path="/project"))
         losses.extend(["note loop boundaries", "shared note references", "out-of-window notes", "seconds grid"])
-        archive, root = pack(model, require)
-        require(unpack(archive, require) == model, "failed", "READBACK", "/project")
-    output = archive if dst == DAW else json.dumps(model, ensure_ascii=False, separators=(",", ":")).encode()
-    require(len(output) <= LIMIT, "limit", "OUTPUT", "/")
-    report = dict(profile="arrangement-v1", sourceSha256=sha256(data).hexdigest(),
+        archive, root = pack(model, require, large)
+        require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")
+    if dst == BUNDLE:
+        output = write_bundle(model, require)
+    elif dst == DAW:
+        output = archive
+    else:
+        output = json.dumps(model, ensure_ascii=False, separators=(",", ":")).encode()
+    require(len(output) <= (FRAME_BYTES if large else LIMIT), "limit", "OUTPUT", "/")
+    report = dict(profile="arrangement-zip-v1" if large else "arrangement-v1", sourceSha256=sha256(data).hexdigest(),
                   outputSha256=sha256(output).hexdigest(), projectionChecked=True,
                   tracks=len(root.findall("Structure/Track")), notes=len(root.findall(".//Note")),
                   assets=len(model["assets"]), notPreserved=losses)
