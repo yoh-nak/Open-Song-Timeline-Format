@@ -29,7 +29,7 @@
 [文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing) · [记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration) · [生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch) · [歌声合成、发音与配唱](#area-voice) · [演唱表现与听感评估](#area-voice-expression) · [歌声宿主集成、回放与重新合成](#area-voice-host) · [音频分析、语音与歌词](#area-analysis) · [噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools) · [Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
 
 - **DAW · ● 已接入 (6)**　[乐曲与工程读写](#scope-score-io) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [VST3 宿主](#scope-hosts)
-- **DAW · D 开发版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [离线串联 DSP](#scope-serial)
+- **DAW · D 开发版 (6)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · 部分导入](#scope-musicxml) · [Core 速度与拍号图](#scope-core-tempo-meter-map) · [离线串联 DSP](#scope-serial) · [音频片段裁剪与移动](#scope-native-audio-region-edit) · [单个演奏段的音频 Comp 选择](#scope-audio-visit-comp-selection)
 - **DAW · ✓ 实测 (4)**　[正弦波音源](#scope-sine) · [Portable DSP 分块处理](#scope-dsp) · [滤波与均衡](#scope-filters) · [动态处理](#scope-dynamics)
 - **插件 · T 测试宿主 (21)**　[OSTF Synth · CLAP 乐器](#scope-instrument-clap) · [插件发现与加载](#scope-tools-runtime) · [音符力度编辑](#scope-tool-velocity) · [音符拆分](#scope-tool-split) · [添加音阶](#scope-tool-scale) · [Project Sync · 变更通知](#scope-sync-view) · [读取插件参数](#scope-param-list) · [实时修改参数](#scope-param-write) · [参数值与名称变更通知](#scope-param-notify) · [音频块内自动化](#scope-param-block) · [增改和删除自动化点](#scope-param-points) · [独立控制多个实例](#scope-param-pair) · [插件状态保存与恢复](#scope-param-state) · [查看与重排效果链](#scope-chain-order) · [插入效果](#scope-chain-add) · [删除效果](#scope-chain-remove) · [替换与缺失恢复](#scope-chain-replace) · [外部应用控制](#scope-tools-client) · [VST3 宿主](#scope-hosts) · [CLAP 宿主](#scope-clap) · [AUv3 宿主](#scope-au)
 - **插件 · ✓ 实测 (4)**　[正弦波音源](#scope-sine) · [Portable DSP 分块处理](#scope-dsp) · [滤波与均衡](#scope-filters) · [动态处理](#scope-dynamics)
@@ -62,9 +62,9 @@
 | [多轨录音](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | H | **SDK**　WASAPI 示例验证输出，未确认多轨输入。<br>**宿主**　设备输入、录音待命、监听与写盘 |
 | [实时 MIDI 录制](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　可读取 Core 已存事件，未确认实时采集。<br>**宿主**　MIDI 端口、时间戳与延迟补偿 |
 | [MIDI 文件交换](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python 示例可读写单音歌声声部的 SMF 1。<br>**宿主**　通用复音导入与轨道映射 |
-| [速度与拍号图](#scope-core-tempo-meter-map) | **◐** | A | ? | — | ? | **SDK**　读取 Core 的完整变速和拍号，并换算源 Tick 与音频帧。<br>**宿主**　节拍器、外部时钟和设备播放 |
-| [音频片段编辑（裁剪与移动）](#scope-native-audio-region-edit) | **◐** | A | ? | — | ? | **SDK**　在无设备的 OSTFP 中生成素材裁剪和时间轴移动候选，保留原始 WAV。<br>**宿主**　波形显示、交叉淡化编辑、确认与撤销 |
-| [多遍录音选段（按演奏段选择）](#scope-audio-visit-comp-selection) | **◐** | A | ? | — | ? | **SDK**　为一次反复选择现有 Comp、静音或恢复默认值，并保留其他反复与素材。<br>**宿主**　分层录制、试听与创建新 Comp |
+| [速度与拍号图](#scope-core-tempo-meter-map) | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | **SDK**　读取 Core 的完整变速和拍号，并换算源 Tick 与音频帧。<br>**宿主**　节拍器、外部时钟和设备播放 |
+| [音频片段编辑（裁剪与移动）](#scope-native-audio-region-edit) | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | **SDK**　在无设备的 OSTFP 中生成素材裁剪和时间轴移动候选，保留原始 WAV。<br>**宿主**　波形显示、交叉淡化编辑、确认与撤销 |
+| [多遍录音选段（按演奏段选择）](#scope-audio-visit-comp-selection) | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | **SDK**　为一次反复选择现有 Comp、静音或恢复默认值，并保留其他反复与素材。<br>**宿主**　分层录制、试听与创建新 Comp |
 | [音频时间伸缩与变形](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　区间分析处于实验阶段，时间变形渲染仍在规划。<br>**宿主**　变形标记与时间伸缩引擎 |
 | [离线单声道移调](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　通过音高 ABI 渲染单声道 PCM16。<br>**宿主**　选择区间并提供音高数据 |
 | [撤销与重做](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　SQLite 示例可在重启后恢复编曲历史。<br>**宿主**　跨编辑器的统一历史管理 |
@@ -300,7 +300,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 
 [符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **△** 实验阶段 · **H** 宿主负责
 
-**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **—** 不适用
+**DAW / PLG / EXT**　**D** 开发版 · **A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
 **Tools**　**H** 宿主负责 · **?** 路径未确认
 
@@ -308,7 +308,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [播放、停止、定位与循环（帧控制）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◐** | A | ? | — | ? | Python 计算读取区间、末尾静音和下一位置。不同的块划分得到相同的循环帧顺序。 |
 | [音频设备播放与定位后的状态恢复](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | 宿主驱动音频设备，并在定位后恢复发声、MIDI 与 DSP 状态。 |
-| [Core 速度与拍号图](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | A | ? | — | ? | Python 读取 Core 5.4.0 和 6.0.0 中保存的全部变速与拍号点，保留精确 BPM 与拍组。 |
+| [Core 速度与拍号图](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | Python 读取 Core 5.4.0 和 6.0.0 中保存的全部变速与拍号点，保留精确 BPM 与拍组。 |
 | [本地能力查询](hosts.zh.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | 查询宿主能力，生成候选工程、衰减音量或模拟演奏。 |
 
 <a id="area-sound"></a>
@@ -342,7 +342,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 
 [符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **P** 预览版 · **△** 实验阶段 · **◇** 规划中 · **?** 未验证
 
-**DAW / PLG / EXT**　**A** 已有组件 · **E** 仅示例 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
+**DAW / PLG / EXT**　**D** 开发版 · **A** 已有组件 · **E** 仅示例 · **?** 未确认 · **◇** 规划中 · **×** 不支持 · **—** 不适用
 
 **Tools**　**?** 路径未确认 · **×** 不可用
 
@@ -354,8 +354,8 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [音高曲线裁剪与延长](pitch.zh.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python 与 Node 在 12 个指定端点取整的裁剪和 48 个单音延长样本中得到一致的 WAV。 |
 | [音高对比试听](pitch.zh.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | 已验证浏览器静音播放和模拟回答。 |
 | [音高编辑听感评估](pitch.zh.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | 暂无听众音质评价记录。 |
-| [音频片段裁剪与移动](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | A | ? | — | ? | Python、TypeScript 和 JavaScript 为无设备的 OSTFP 2.0.0 中已绑定 PCM WAV 的片段生成编辑候选。在 Windows 验证保存、重开、PCM 和撤销。 |
-| [单个演奏段的音频 Comp 选择](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | A | ? | — | ? | Python、TypeScript 和 JavaScript 可为单个有限演奏段选择现有 Comp、静音或保存的默认选择，并核对素材绑定。 |
+| [音频片段裁剪与移动](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | Python、TypeScript 和 JavaScript 为无设备的 OSTFP 2.0.0 中已绑定 PCM WAV 的片段生成编辑候选。在 Windows 验证保存、重开、PCM 和撤销。 |
+| [单个演奏段的音频 Comp 选择](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | Python、TypeScript 和 JavaScript 可为单个有限演奏段选择现有 Comp、静音或保存的默认选择，并核对素材绑定。 |
 
 <a id="area-voice"></a>
 ## 歌声合成、发音与配唱

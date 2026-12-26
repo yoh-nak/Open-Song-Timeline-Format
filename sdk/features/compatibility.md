@@ -88,13 +88,17 @@ Reference fixtures only. A saved state is evidence for recall. It does not estab
 
 [Studio integration by operation](../../docs/STUDIO_INTEGRATION.md) · The Studio column links to source-level findings for main and local development. Reference-host tests cover only the host tested.
 
+Studio shows **main / A** for the named path. ● SDK · ◆ Studio code · ? unverified. A and B are separate development branches.
+
+[B · Timeline and project copies](../../docs/STUDIO_INTEGRATION.md#studio-b) · Range and frame lookup, asset checks, Comp selection, move and trim
+
 | Task | Standalone | C ABI | External app or reference host | Studio |
 |---|---|---|---|---|
-| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [SDK](../../docs/STUDIO_INTEGRATION.md#ostfp) |
-| [MusicXML](conversion.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Notation export compared with MIDI playback | Preview · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. |
-| Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | — |
-| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [Offline SDK (dev)](../../docs/STUDIO_INTEGRATION.md#dsp) |
-| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Status](pitch.md#pitch) | [Studio native](../../docs/STUDIO_INTEGRATION.md#pitch) |
-| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[Status](analysis.md#separation) | [Unconfirmed](../../docs/STUDIO_INTEGRATION.md#separation) |
-| Singing | [Python](../../examples/sdk/singing/README.md) | — | [Node → C#](singing.md#stem-session) · [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [Studio native](../../docs/STUDIO_INTEGRATION.md#singing) |
-| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [VST3](../../docs/STUDIO_INTEGRATION.md#tools) |
+| [OSTFP](../reference/python/archive.md#open_project) | [SDK](../README.md) | [C](../../examples/sdk/check_ostfp_package_c.c) | [Tools](../../docs/SDK_COVERAGE_PLAN.md) | [● / ●](../../docs/STUDIO_INTEGRATION.md#ostfp) Open |
+| [MusicXML](conversion.md#musicxml-io) | [Python / TypeScript](../../examples/sdk/musicxml-playback/README.md) | — | Notation export compared with MIDI playback | [? / ●](../../docs/STUDIO_INTEGRATION.md#musicxml) Tempo and repeats |
+| Keys DSP | [C++17](../../examples/sdk/keys-recovery/clock_recovery.cpp) | — | [Windows WASAPI](../../examples/sdk/keys-recovery/README.md#scheduler) · [GetThreadTimes](../../examples/sdk/keys-recovery/README.md#cpu-batch) | ? / ? Keys |
+| Portable DSP | [C++](../portable-dsp/README.md) | [C99](../portable-dsp/examples/c-api/main.c) | [Windows WASAPI](../../examples/sdk/effects-host/README.md) · [CLAP](../../docs/SDK_ADOPTION.md) | [? / ●](../../docs/STUDIO_INTEGRATION.md#dsp) Offline WAV |
+| Pitch | [C++](../portable-dsp/README.md) | [PCM16](../portable-dsp/examples/c-api/pitch_worker.c) | [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Status](pitch.md#pitch) | [◆ / ◆](../../docs/STUDIO_INTEGRATION.md#pitch) Pitch warp |
+| HPSS / pitch-comb | [CPU](../source-separation/README.md) | [HPSS](../source-separation/examples/installed-c/main.c) · [Pitch](../source-separation/examples/installed-c/pitch.c) · [planar](../source-separation/include/ostf_separation.h) | [planar_host](../source-separation/examples/installed-c/planar.c) → [clip_worker](../source-separation/examples/installed-c/worker.c) · [ostf_separation_planar_v1](../source-separation/README.md#planar) ·[Status](analysis.md#separation) | [? / ?](../../docs/STUDIO_INTEGRATION.md#separation) HPSS / pitch-comb |
+| Singing | [Python](../../examples/sdk/singing/README.md) | — | [Node → C#](singing.md#stem-session) · [Node → Python](../../examples/sdk/offline-singing/singing-host.md) | [◆ / ◆](../../docs/STUDIO_INTEGRATION.md#singing) Singer |
+| OSTF Tools | [Apply / Undo](../../examples/sdk/tools-editing/README.md) | — | [VST3 / CLAP / AUv3](../../docs/SDK_COVERAGE_PLAN.md) | [● / ●](../../docs/STUDIO_INTEGRATION.md#tools) VST3 |

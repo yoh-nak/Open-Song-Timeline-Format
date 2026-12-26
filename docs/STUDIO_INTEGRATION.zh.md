@@ -2,19 +2,37 @@
 
 [![English](images/nav/lang-en.svg)](STUDIO_INTEGRATION.md) [![日本語](images/nav/lang-ja.svg)](STUDIO_INTEGRATION.ja.md) [![Español](images/nav/lang-es.svg)](STUDIO_INTEGRATION.es.md) [![简体中文](images/nav/lang-zh.svg)](STUDIO_INTEGRATION.zh.md)
 
-[SDK 功能目录](../sdk/features/README.zh.md#integration)
+[SDK 兼容表](../sdk/features/compatibility.zh.md#integration)
 
-2026-12-21 · 根据源码和已有测试记录整理的应用报告，不规定 OSTF 合规或发布要求。本文使用机器辅助编写。
+2026-12-26 · 根据源码和已有测试记录整理的应用报告，不规定 OSTF 合规或发布要求。本文使用机器辅助编写。
+
+## Studio 操作与 SDK 结果
+
+A 和 B 是使用 SDK 1.1.28 的两个本地分支。公开源码为 main。34 项操作只比较 main 与 A。B 与 A 有重叠，单独列出。未计入未提交的修改。
+
+```mermaid
+flowchart LR
+    I0["main + A · 打开 OSTFP"] --> S0["SDK C++"] --> R0["提取乐谱和 WAV"]
+    I1["main + A · VST3 编辑提案"] --> S1["OSTF Tools"] --> R1["核对选择范围"]
+    I2["A · MusicXML"] --> S2["SDK Python"] --> R2["将速度和反复写入副本"]
+    I3["B · 音频区域"] --> S3["SDK Python"] --> R3["在副本中移动或裁剪"]
+```
+
+[↓ B · 时间线与项目副本](#studio-b)
+
+## 公开 main 与开发版 A
 
 | Studio | 已接入 SDK | 部分接入 | Studio 自有 | 未确认 |
 |---|---:|---:|---:|---:|
 | main | 8 | 0 | 7 | 19 |
-| 本地开发版 | 21 | 1 | 7 | 5 |
+| A · 本地开发版 | 21 | 1 | 7 | 5 |
 
 - [main · ae6476f](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md) · SDK [a577b5a](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/a577b5ae469e72ad587ad8d5c6058dfb273d3d08)
-- 本地开发版 · `codex/sdk-1-compatibility` · `87b637c83ce4f78d70f940496534361d1e202200` · SDK [1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/3c0c143b745afa5e3158a67bd0100c90a3409611)
+- A · 本地开发版 · `codex/sdk-1-compatibility` · `7b678ee39ebf838b144fe695a9d52867aa2bd90a` · SDK [1.1.28](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/79bc4952583accfb0d1d65a9db8c9f11f8637ecc)
 
 两列比较相同的 34 个操作。公开源码链接指向 main，本地文件名和行号对应未公开的开发快照，不能据此判断发行版是否包含这些功能。
+
+A 在 OSTFP 2.0 预检中显示速度与拍号。Windows x64 记录包含 16 项 CTest、90.125 BPM 和分组的 5/8 拍。此项不计入 34 项。 · DEV `src/ui/sdk_writer.py:1791` · `HANDOFF.md:3`
 
 ## 判定标准
 
@@ -36,9 +54,9 @@
 | 提取乐曲原始字节 | 已接入 SDK | 已接入 SDK | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L9) · DEV `README.md:43` |
 | 按清单提取内嵌 WAV | 已接入 SDK | 已接入 SDK | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L11) · DEV `README.md:46` |
 | 核对所选本地素材，不访问 URI | 未确认 | 已接入 SDK | DEV `README.md:5` |
-| 不打开工程即可查看清单被拒原因 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:13` |
-| 保存已核验的备用 WAV | 未确认 | 已接入 SDK | DEV `HANDOFF.md:19` |
-| 评估设备与预设恢复，未确认实际应用与发声 | 未确认 | 部分接入 | DEV `SDK_REPLACEMENT_AUDIT.md:10` |
+| 不打开工程即可查看清单被拒原因 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:19` |
+| 保存已核验的备用 WAV | 未确认 | 已接入 SDK | DEV `HANDOFF.md:25` |
+| 评估设备与预设恢复，未确认实际应用与发声 | 未确认 | 部分接入 | DEV `SDK_REPLACEMENT_AUDIT.md:23` |
 | 恢复候选工程检查点 | 未确认 | 已接入 SDK | DEV `README.md:39` |
 | 通过文件交换单项资源，不含网络传输 | 未确认 | 已接入 SDK | DEV `README.md:25` |
 
@@ -51,16 +69,16 @@
 | 展开 Lite 并检查从 Core 转换的结果 | 未确认 | 已接入 SDK | DEV `README.md:29` |
 | 检查 Visit 起点的 MIDI 状态，任意跳转未确认 | 未确认 | 已接入 SDK | DEV `README.md:35` |
 | 检查已保存的录音轮次及片段选择 | 未确认 | 已接入 SDK | DEV `README.md:31` |
-| 用选定片段生成乐句副本 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:71` |
+| 用选定片段生成乐句副本 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:77` |
 
 <a id="musicxml"></a>
 ## MusicXML
 
 | 操作与范围 | main | 本地开发版 | 依据 |
 |---|---|---|---|
-| 用 Studio 的读取器导入乐谱 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MusicXmlImport.cpp#L13) · DEV `MusicXmlImport.cpp:13` |
+| 用 Studio 的读取器导入乐谱 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MusicXmlImport.cpp#L291) · DEV `MusicXmlImport.cpp:291` |
 | 将起始速度写入独立 Core 6.0 副本 | 未确认 | 已接入 SDK | DEV `sdk_writer.py:703` |
-| 按小节映射在 Core 6.0 或 OSTFP 2.0 副本中设置反复 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:83` |
+| 按小节映射在 Core 6.0 或 OSTFP 2.0 副本中设置反复 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:89` |
 
 <a id="dsp"></a>
 ## Portable DSP
@@ -68,10 +86,10 @@
 | 操作与范围 | main | 本地开发版 | 依据 |
 |---|---|---|---|
 | 用 Python 离线将已保存的串行处理图渲染为 WAV | 未确认 | 已接入 SDK | DEV `sdk_writer.py:361` |
-| 用独立检测 WAV 进行离线侧链压缩 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:53` |
+| 用独立检测 WAV 进行离线侧链压缩 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:59` |
 | Studio 实时效果与电平表 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · DEV `README.md:64` |
-| 实时混响，SDK 的 Room 和 Plate 方案使用其他路径 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/knobber/Reverb.cpp#L44) · DEV `SDK_REPLACEMENT_AUDIT.md:12` |
-| 通过 Portable DSP C ABI 处理音频块 | 未确认 | 未确认 | 相关资料 · DEV `SDK_REPLACEMENT_AUDIT.md:52` |
+| 实时混响，SDK 的 Room 和 Plate 方案使用其他路径 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/knobber/Reverb.cpp#L44) · DEV `SDK_REPLACEMENT_AUDIT.md:25` |
+| 通过 Portable DSP C ABI 处理音频块 | 未确认 | 未确认 | 相关资料 · DEV `SDK_REPLACEMENT_AUDIT.md:65` |
 
 <a id="pitch"></a>
 ## 音高编辑
@@ -87,7 +105,7 @@
 | 操作与范围 | main | 本地开发版 | 依据 |
 |---|---|---|---|
 | 使用 Studio 的 StemSeparator 分离乐器 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/StemSeparator.cpp#L6) · DEV `StemSeparator.cpp:6` |
-| 用 HPSS 分离谐波与打击成分 | 未确认 | 未确认 | 相关资料 · DEV `SDK_REPLACEMENT_AUDIT.md:15` |
+| 用 HPSS 分离谐波与打击成分 | 未确认 | 未确认 | 相关资料 · DEV `SDK_REPLACEMENT_AUDIT.md:28` |
 | 用 pitch-comb 按指定音高提取 | 未确认 | 未确认 | 相关资料 · DEV `LocalStemAnalysis.h:8` |
 
 <a id="singing"></a>
@@ -96,7 +114,7 @@
 | 操作与范围 | main | 本地开发版 | 依据 |
 |---|---|---|---|
 | 使用 Studio 的 Singer 合成歌声 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · DEV `Singer.cpp:17` |
-| 调用 SDK 的 IPA 示例或外部歌声工作进程 | 未确认 | 未确认 | 相关资料 · DEV `SDK_REPLACEMENT_AUDIT.md:25` |
+| 调用 SDK 的 IPA 示例或外部歌声工作进程 | 未确认 | 未确认 | 相关资料 · DEV `SDK_REPLACEMENT_AUDIT.md:38` |
 
 <a id="tools"></a>
 ## OSTF Tools
@@ -110,3 +128,31 @@
 | 通过 CLAP 或 AUv3 接收提案 | 未确认 | 未确认 | 相关资料 · DEV `SdkToolProposals.cpp:23` |
 
 DEV · `third_party/ostf-sdk/README.md` · `docs/SDK_REPLACEMENT_AUDIT.md` · `HANDOFF.md` · `src/ui/sdk_writer.py`
+
+<a id="studio-b"></a>
+## B · 时间线与项目副本
+
+`codex/sdk-1-1-28` · `08e4e861fac542abd7e2e53a923ad72479aad7a6` · SDK 1.1.28
+
+每行表示 B 中的 SDK 调用。实时播放、录音和撤销由 Studio 负责。不支持的素材或设备依赖可能阻止生成副本。
+
+| 操作 → 结果 | 调用位置 | SDK / Studio |
+|---|---|---|
+| 速度与拍号 → 精确 BPM 和拍组 | `sdk_writer.py:277` | `read_core_tempo_meter_map` |
+| 查询 Core 5.4／6.0 的源区间或演奏区间。音符、MIDI、歌词和音素查询限 6.0。 | `sdk_writer.py:207` | `read_core_note_window` |
+| 播放帧 → 对应反复轮次的精确源 Tick | `sdk_writer.py:123` | `inspect_plan_source_ticks` |
+| 区域 ID 与 Tick → WAV 源帧（native／fit）。位置不能证明正在发声。 | `sdk_writer.py:143` | `inspect_native_audio_region_frames` |
+| 选择本地文件 → 核对声明。无哈希时无法确认一致性。 | `SdkScoreOverview.cpp:659` | `inspectSuppliedCoreResource` |
+| 提取 OSTFP 1.4 保存并核对的 Interchange 原件，不访问 URI | `sdk_writer.py:661` | `extract_ostfp_interchange_original` |
+| OSTFP 1.4 → 显示检查结果，不自动修复 | `sdk_writer.py:231` | `validate_ostfp` |
+| OSTFP 2.0 → 分别提示六项操作的准备情况 | `sdk_writer.py:293` | `preflight_edition_ostfp` |
+| 项目交换 → 对照已检查的请求核对响应，按分段恢复文件 | `sdk_writer.py:605` | `inspect_efficient_blob_request` |
+| Core／OSTFP → 保存 Lite 副本前查看损失或拒绝原因 | `sdk_writer.py:454` | `convert_core_to_lite_result` |
+| 检查每轮反复的覆盖设置和侧链路径 | `sdk_writer.py:785` | `inspect_audio_visit_override_diagnostics` |
+| 指定一次反复 → 在副本中选择 Comp、静音或恢复默认 | `sdk_writer.py:68` | `stage_ostfp_audio_visit_comp_selection` |
+| 移动区域 → 在副本中更改起始 Tick | `sdk_writer.py:61` | `stage_ostfp_native_audio_region_move` |
+| 裁剪区域 → 在副本中指定起始帧和长度 | `sdk_writer.py:63` | `stage_ostfp_native_audio_region_crop` |
+
+依据为 B 的 src/ui。HANDOFF.md 记录了 Windows x64 上的 11 项 CTest 和单独的写入、MIDI、Lite 检查。未覆盖所有对话框和硬件播放。本次未重新构建或运行 Studio。
+
+`tests/sdk_midi_entry.py` · `tests/sdk_project_history.py` · `tests/sdk_exchange.py` · `tests/sdk_lite.py`

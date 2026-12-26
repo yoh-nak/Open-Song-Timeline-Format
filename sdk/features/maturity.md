@@ -29,7 +29,7 @@ Each row rates one scope. A stable feature can have an experimental extension. C
 [File conversion](#area-conversion) · [Scores and projects](#area-files) · [Piano roll and MIDI editing](#area-midi-editing) · [Notation and editing](#area-notation) · [Music generation by part](#area-arrangement) · [Multi-bar arrangements](#area-composition) · [Selective regeneration](#area-regeneration) · [Review, audition and adoption](#area-generation-review) · [Playback, tempo and meter](#area-transport) · [Instruments and DSP](#area-sound) · [Pitch and audio editing](#area-pitch) · [Singing, pronunciation and casting](#area-voice) · [Vocal expression and listening tests](#area-voice-expression) · [Singing hosts, playback and resynthesis](#area-voice-host) · [Audio analysis, speech and lyrics](#area-analysis) · [Noise checks and reduction](#area-noise) · [Source separation and WAV export](#area-separation) · [Tools discovery and negotiation](#area-tools) · [Tools score edits and saving](#area-score-tools) · [Tools project sync](#area-project-sync) · [Plug-in control from Tools](#area-plugin-control) · [Host support by plug-in format](#area-plugin-formats) · [Network collaboration](#area-network)
 
 - **DAW · ● Wired (6)**　[Score and project I/O](#scope-score-io) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [VST3 host](#scope-hosts)
-- **DAW · D Dev build (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · import](#scope-musicxml) · [Offline serial DSP](#scope-serial)
+- **DAW · D Dev build (6)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · import](#scope-musicxml) · [Core tempo and meter maps](#scope-core-tempo-meter-map) · [Offline serial DSP](#scope-serial) · [Audio clip crop and move](#scope-native-audio-region-edit) · [Audio Comp selection for one Visit](#scope-audio-visit-comp-selection)
 - **DAW · ✓ Tested (4)**　[Sine synthesizer](#scope-sine) · [Portable DSP block processing](#scope-dsp) · [Filters and EQ](#scope-filters) · [Dynamics](#scope-dynamics)
 - **Plug-in · T Test host (21)**　[OSTF Synth · CLAP instrument](#scope-instrument-clap) · [Plug-in discovery and loading](#scope-tools-runtime) · [Note velocity editing](#scope-tool-velocity) · [Note splitting](#scope-tool-split) · [Scale additions](#scope-tool-scale) · [Project Sync · change notifications](#scope-sync-view) · [Read plug-in parameters](#scope-param-list) · [Live parameter changes](#scope-param-write) · [Parameter change notifications](#scope-param-notify) · [Block automation](#scope-param-block) · [Saved automation points](#scope-param-points) · [Independent plug-in instances](#scope-param-pair) · [Save and restore plug-in state](#scope-param-state) · [Inspect and reorder effects](#scope-chain-order) · [Insert an effect](#scope-chain-add) · [Remove an effect](#scope-chain-remove) · [Replace and recover effects](#scope-chain-replace) · [External app control](#scope-tools-client) · [VST3 host](#scope-hosts) · [CLAP host](#scope-clap) · [AUv3 host](#scope-au)
 - **Plug-in · ✓ Tested (4)**　[Sine synthesizer](#scope-sine) · [Portable DSP block processing](#scope-dsp) · [Filters and EQ](#scope-filters) · [Dynamics](#scope-dynamics)
@@ -62,9 +62,9 @@ Ratings cover the SDK contribution in each row. The host supplies the remaining 
 | [Multitrack audio recording](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | H | **SDK**　The WASAPI example tests output. No multitrack input path verified.<br>**Host**　Device input, arming, monitoring and disk streaming |
 | [Live MIDI recording](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　Reads events already stored in Core. No live capture verified.<br>**Host**　MIDI ports, timestamps and latency compensation |
 | [MIDI file exchange](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python SMF 1 example for monophonic vocal parts.<br>**Host**　General polyphonic import and track mapping |
-| [Tempo and meter maps](#scope-core-tempo-meter-map) | **◐** | A | ? | — | ? | **SDK**　Read the full authored Core map and convert Source Tick and audio-frame positions.<br>**Host**　Metronome, external clock and device playback |
-| [Audio clip editing (crop and move)](#scope-native-audio-region-edit) | **◐** | A | ? | — | ? | **SDK**　Stage source crops and timeline moves in device-free OSTFP. Preserve the original WAV.<br>**Host**　Waveform view, crossfade editing, commit and Undo |
-| [Take comping (selection per Visit)](#scope-audio-visit-comp-selection) | **◐** | A | ? | — | ? | **SDK**　Stage an existing Comp, silence or the saved default for one repeat. Preserve other Visits and media.<br>**Host**　Recording lanes, audition and building a new Comp |
+| [Tempo and meter maps](#scope-core-tempo-meter-map) | **◐** | [D](../../docs/STUDIO_INTEGRATION.md#studio-b) | ? | — | ? | **SDK**　Read the full authored Core map and convert Source Tick and audio-frame positions.<br>**Host**　Metronome, external clock and device playback |
+| [Audio clip editing (crop and move)](#scope-native-audio-region-edit) | **◐** | [D](../../docs/STUDIO_INTEGRATION.md#studio-b) | ? | — | ? | **SDK**　Stage source crops and timeline moves in device-free OSTFP. Preserve the original WAV.<br>**Host**　Waveform view, crossfade editing, commit and Undo |
+| [Take comping (selection per Visit)](#scope-audio-visit-comp-selection) | **◐** | [D](../../docs/STUDIO_INTEGRATION.md#studio-b) | ? | — | ? | **SDK**　Stage an existing Comp, silence or the saved default for one repeat. Preserve other Visits and media.<br>**Host**　Recording lanes, audition and building a new Comp |
 | [Time stretching and warp](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　Window analysis is experimental. Warp rendering is planned.<br>**Host**　Warp markers and time-stretch engine |
 | [Offline mono pitch shift](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　Render mono PCM16 through the pitch ABI.<br>**Host**　Select intervals and supply pitch data |
 | [Undo and redo](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　SQLite example restores arrangement history across restarts.<br>**Host**　Unified history across all editors |
@@ -300,7 +300,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 
 [Symbol key](#legend) · **Status**　**◐** Limited support · **△** Experimental · **H** Host responsibility
 
-**DAW / PLG / EXT**　**A** Component · **E** Example only · **H** Host work · **?** Unknown · **—** Not applicable
+**DAW / PLG / EXT**　**D** Dev build · **A** Component · **E** Example only · **H** Host work · **?** Unknown · **—** Not applicable
 
 **Tools**　**H** Host action · **?** No confirmed route
 
@@ -308,7 +308,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Play, stop, seek and loop (frame control)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◐** | A | ? | — | ? | Python plans the playback frame spans, trailing silence and next position. Exact loop wraps give the same frame sequence across block partitions. |
 | [Device playback and seek restoration](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | The host drives the audio device and restores voices, MIDI state and DSP state after a seek. |
-| [Core tempo and meter maps](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | A | ? | — | ? | Python reads the complete authored Core 5.4.0 and 6.0.0 maps with exact step BPM, meter changes and optional beat groups. |
+| [Core tempo and meter maps](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.md#studio-b) | ? | — | ? | Python reads the complete authored Core 5.4.0 and 6.0.0 maps with exact step BPM, meter changes and optional beat groups. |
 | [Local capability discovery](hosts.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | Query the host before creating a project candidate, attenuating audio or simulating notes. |
 
 <a id="area-sound"></a>
@@ -342,7 +342,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 
 [Symbol key](#legend) · **Status**　**◐** Limited support · **P** Preview · **△** Experimental · **◇** Planned · **?** Unverified
 
-**DAW / PLG / EXT**　**A** Component · **E** Example only · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
+**DAW / PLG / EXT**　**D** Dev build · **A** Component · **E** Example only · **?** Unknown · **◇** Planned · **×** Unavailable · **—** Not applicable
 
 **Tools**　**?** No confirmed route · **×** Unavailable
 
@@ -354,8 +354,8 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 | [Pitch curve trim and extension](pitch.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python and Node matched 12 excerpt WAVs with explicit endpoint rounding and 48 mono extension WAVs. |
 | [Pitch audition](pitch.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | Muted browser playback and simulated responses tested. |
 | [Pitch listening assessment](pitch.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | No human listener ratings are recorded. |
-| [Audio clip crop and move](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | A | ? | — | ? | Python, TypeScript and JavaScript stage bound native PCM WAV clips in device-free OSTFP 2.0.0. Windows reference save, reopen, PCM and Undo checks passed. |
-| [Audio Comp selection for one Visit](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | A | ? | — | ? | Python, TypeScript and JavaScript choose an existing Comp, silence or the saved default for one finite Visit. Check bindings for the chosen output. |
+| [Audio clip crop and move](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.md#studio-b) | ? | — | ? | Python, TypeScript and JavaScript stage bound native PCM WAV clips in device-free OSTFP 2.0.0. Windows reference save, reopen, PCM and Undo checks passed. |
+| [Audio Comp selection for one Visit](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.md#studio-b) | ? | — | ? | Python, TypeScript and JavaScript choose an existing Comp, silence or the saved default for one finite Visit. Check bindings for the chosen output. |
 
 <a id="area-voice"></a>
 ## Singing, pronunciation and casting

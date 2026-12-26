@@ -29,7 +29,7 @@
 [ファイル変換](#area-conversion) · [スコア・プロジェクト](#area-files) · [ピアノロール・MIDI編集](#area-midi-editing) · [記譜・楽譜編集](#area-notation) · [音楽生成・コードと各パート](#area-arrangement) · [複数小節の編曲とリズム](#area-composition) · [既存の演奏を残した部分再生成](#area-regeneration) · [生成案の比較・試聴・採用](#area-generation-review) · [再生制御・テンポ・拍子](#area-transport) · [音源・DSP](#area-sound) · [音程・音声編集](#area-pitch) · [歌声合成・発音と配役](#area-voice) · [歌い方の調整と聴感評価](#area-voice-expression) · [歌声のホスト連携・再生・再合成](#area-voice-host) · [音声解析・発音位置・音高・テンポ・文字起こし](#area-analysis) · [ノイズの点検と低減](#area-noise) · [音源分離とWAV書き出し](#area-separation) · [Tools・探索と機能交渉](#area-tools) · [Tools・スコア編集と保存](#area-score-tools) · [Tools・プロジェクト同期](#area-project-sync) · [Tools・プラグイン操作](#area-plugin-control) · [プラグイン形式別の接続](#area-plugin-formats) · [ネットワークと共同制作](#area-network)
 
 - **DAW · ● 接続 (6)**　[スコア・プロジェクト入出力](#scope-score-io) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [VST3ホスト](#scope-hosts)
-- **DAW · D 開発版 (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0・部分取込](#scope-musicxml) · [オフライン直列DSP](#scope-serial)
+- **DAW · D 開発版 (6)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0・部分取込](#scope-musicxml) · [Coreのテンポ・拍子マップ](#scope-core-tempo-meter-map) · [オフライン直列DSP](#scope-serial) · [オーディオクリップのトリミング・移動](#scope-native-audio-region-edit) · [反復ごとのオーディオComp選択](#scope-audio-visit-comp-selection)
 - **DAW · ✓ 実測 (4)**　[正弦波音源](#scope-sine) · [Portable DSPブロック処理](#scope-dsp) · [フィルター・EQ](#scope-filters) · [コンプレッサー・リミッター](#scope-dynamics)
 - **プラグイン · T 試験ホスト (21)**　[OSTF Synth・CLAP音源](#scope-instrument-clap) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [Project Sync・変更通知](#scope-sync-view) · [プラグインのパラメーター取得](#scope-param-list) · [パラメーターの即時変更](#scope-param-write) · [値・項目名の変更通知](#scope-param-notify) · [ブロック内の自動制御](#scope-param-block) · [自動制御点の追加・変更・削除](#scope-param-points) · [複数インスタンスの個別操作](#scope-param-pair) · [プラグイン状態の保存・復元](#scope-param-state) · [エフェクト順の確認・並べ替え](#scope-chain-order) · [エフェクトの挿入](#scope-chain-add) · [エフェクトの削除](#scope-chain-remove) · [機器の差し替え・欠落時の復旧](#scope-chain-replace) · [外部アプリからの操作](#scope-tools-client) · [VST3ホスト](#scope-hosts) · [CLAPホスト](#scope-clap) · [AUv3ホスト](#scope-au)
 - **プラグイン · ✓ 実測 (4)**　[正弦波音源](#scope-sine) · [Portable DSPブロック処理](#scope-dsp) · [フィルター・EQ](#scope-filters) · [コンプレッサー・リミッター](#scope-dynamics)
@@ -62,9 +62,9 @@
 | [マルチトラック録音](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | H | **SDK**　WASAPI例の検証は出力側。多入力録音の提供は未確認。<br>**ホスト**　入力機器、録音待機、モニター、ディスク書込 |
 | [MIDIリアルタイム録音](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　Coreに保存済みのイベントを参照。実機入力の収録は未確認。<br>**ホスト**　MIDIポート、時刻記録、遅延補正 |
 | [MIDIファイル交換](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python例で単音の歌声パートをSMF 1入出力。<br>**ホスト**　汎用の多音取込、トラック割当 |
-| [テンポ・拍子マップ](#scope-core-tempo-meter-map) | **◐** | A | ? | — | ? | **SDK**　Coreに保存した全テンポ点・拍子点を参照し、Source Tickと音声フレームを換算。<br>**ホスト**　メトロノーム、外部クロック、実機再生 |
-| [オーディオクリップ編集（トリミング・移動）](#scope-native-audio-region-edit) | **◐** | A | ? | — | ? | **SDK**　デバイスのないOSTFPで、元のWAVを保って素材範囲のトリミングと曲上の移動を候補化。<br>**ホスト**　波形表示、クロスフェード編集、確定とUndo |
-| [テイク選択・コンピング（反復ごとの選択）](#scope-audio-visit-comp-selection) | **◐** | A | ? | — | ? | **SDK**　反復の1回だけ既存Compまたは無音に変更し、解除で既定の選択に戻す。他の反復と素材は保持。<br>**ホスト**　テイク収録、聴き比べ、新しいCompの作成 |
+| [テンポ・拍子マップ](#scope-core-tempo-meter-map) | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | **SDK**　Coreに保存した全テンポ点・拍子点を参照し、Source Tickと音声フレームを換算。<br>**ホスト**　メトロノーム、外部クロック、実機再生 |
+| [オーディオクリップ編集（トリミング・移動）](#scope-native-audio-region-edit) | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | **SDK**　デバイスのないOSTFPで、元のWAVを保って素材範囲のトリミングと曲上の移動を候補化。<br>**ホスト**　波形表示、クロスフェード編集、確定とUndo |
+| [テイク選択・コンピング（反復ごとの選択）](#scope-audio-visit-comp-selection) | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | **SDK**　反復の1回だけ既存Compまたは無音に変更し、解除で既定の選択に戻す。他の反復と素材は保持。<br>**ホスト**　テイク収録、聴き比べ、新しいCompの作成 |
 | [録音のタイムストレッチ・ワープ](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　解析区間の確認は試作段階。音声のワープ処理は計画段階です。<br>**ホスト**　ワープマーカー、伸縮エンジン |
 | [モノ音声のオフライン移調](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　音程処理ABIでモノPCM16をレンダリング。<br>**ホスト**　区間選択と音高データの準備 |
 | [取り消し・やり直し](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　SQLite例で再起動後も編曲案の履歴を復元。<br>**ホスト**　各エディターを横断する履歴管理 |
@@ -300,7 +300,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 [記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **△** 実験段階 · **H** ホスト担当
 
-**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **H** 要実装 · **?** 未確認 · **—** 非該当
+**DAW / PLG / EXT**　**D** 開発版 · **A** 部品あり · **E** 例のみ · **H** 要実装 · **?** 未確認 · **—** 非該当
 
 **Tools**　**H** ホスト担当 · **?** 経路未確認
 
@@ -308,7 +308,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [再生・停止・シーク・ループ（フレーム制御）](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◐** | A | ? | — | ? | Pythonで読み出し区間、末尾の無音、次の位置を計算。ブロックの分け方を変えても同じフレーム順でループします。 |
 | [音声デバイスの再生とシーク時の状態復元](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | ホストが音声デバイスを駆動し、シーク時の発音、MIDI、DSPの状態を復元します。 |
-| [Coreのテンポ・拍子マップ](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | A | ? | — | ? | PythonでCore 5.4.0・6.0.0の保存済み全テンポ点と全拍子点を参照。BPMの十進値と拍のグループを保持します。 |
+| [Coreのテンポ・拍子マップ](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | PythonでCore 5.4.0・6.0.0の保存済み全テンポ点と全拍子点を参照。BPMの十進値と拍のグループを保持します。 |
 | [ローカル機能照会](hosts.ja.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | ホストの機能を調べ、プロジェクト候補の生成、音量の減衰、演奏の模擬実行を行います。 |
 
 <a id="area-sound"></a>
@@ -342,7 +342,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 [記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **P** プレビュー · **△** 実験段階 · **◇** 計画段階 · **?** 未検証
 
-**DAW / PLG / EXT**　**A** 部品あり · **E** 例のみ · **?** 未確認 · **◇** 計画中 · **×** 非対応 · **—** 非該当
+**DAW / PLG / EXT**　**D** 開発版 · **A** 部品あり · **E** 例のみ · **?** 未確認 · **◇** 計画中 · **×** 非対応 · **—** 非該当
 
 **Tools**　**?** 経路未確認 · **×** 利用不可
 
@@ -354,8 +354,8 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [音程カーブの切り出し・延長](pitch.ja.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python・Nodeで端点の丸め方を指定した切り出し12件と単音の延長48件でWAVが一致。 |
 | [音程の聴き比べ](pitch.ja.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | ブラウザーの消音再生と模擬回答を確認しました。 |
 | [音程編集の聴感評価](pitch.ja.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | 聴取者による音質評価の記録はありません。 |
-| [オーディオクリップのトリミング・移動](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | A | ? | — | ? | Python・TypeScript・JavaScriptで、デバイスのないOSTFP 2.0.0に保存されたPCM WAVのクリップを編集。Windowsで保存・再読込・PCM照合・Undoを検証。 |
-| [反復ごとのオーディオComp選択](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | A | ? | — | ? | Python・TypeScript・JavaScriptで、有限Visitの1回に既存Compまたは無音を指定・解除。選択先で使う素材の結合を確認します。 |
+| [オーディオクリップのトリミング・移動](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | Python・TypeScript・JavaScriptで、デバイスのないOSTFP 2.0.0に保存されたPCM WAVのクリップを編集。Windowsで保存・再読込・PCM照合・Undoを検証。 |
+| [反復ごとのオーディオComp選択](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | Python・TypeScript・JavaScriptで、有限Visitの1回に既存Compまたは無音を指定・解除。選択先で使う素材の結合を確認します。 |
 
 <a id="area-voice"></a>
 ## 歌声合成・発音と配役

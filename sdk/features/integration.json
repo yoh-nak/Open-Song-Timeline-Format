@@ -64,7 +64,7 @@
   "groove-verification": ["unknown", "unknown", "na"],
   "transport-frame-control": ["api", "unknown", "na"],
   "transport-device-playback": ["host", "host", "host"],
-  "core-tempo-meter-map": ["api", "unknown", "na"],
+  "core-tempo-meter-map": ["dev-studio-b", "unknown", "na"],
   "keys": ["api", "api", "keys-output"],
   "instrument-clap": ["unknown", "synth", "unknown"],
   "keys-deadline": ["unknown", "unknown", "keys-output"],
@@ -192,8 +192,8 @@
   "midi-edit-poly-pressure": ["api", "unknown", "na"],
   "piano-roll-general-edit": ["api", "unknown", "na"],
   "midi-tool-value-transport": ["sample", "unknown", "na"],
-  "native-audio-region-edit": ["api", "unknown", "na"],
+  "native-audio-region-edit": ["dev-studio-b", "unknown", "na"],
   "network-status": ["sample", "unknown", "unknown"],
   "network-suspend": ["sample", "unknown", "unknown"],
-  "audio-visit-comp-selection": ["api", "unknown", "na"]
+  "audio-visit-comp-selection": ["dev-studio-b", "unknown", "na"]
 }

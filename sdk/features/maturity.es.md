@@ -29,7 +29,7 @@ Cada fila evalúa un alcance. Una función estable puede tener extensiones exper
 [Conversión de archivos](#area-conversion) · [Partituras y proyectos](#area-files) · [Piano roll y edición MIDI](#area-midi-editing) · [Notación y edición](#area-notation) · [Generación musical por parte](#area-arrangement) · [Arreglos de varios compases](#area-composition) · [Regeneración selectiva](#area-regeneration) · [Comparación, escucha y adopción](#area-generation-review) · [Transporte, tempo y compás](#area-transport) · [Instrumentos y DSP](#area-sound) · [Tono y edición de audio](#area-pitch) · [Síntesis vocal, pronunciación y reparto](#area-voice) · [Expresión vocal y pruebas de escucha](#area-voice-expression) · [Integración vocal, reproducción y resíntesis](#area-voice-host) · [Análisis de audio, voz y letras](#area-analysis) · [Detección y reducción de ruido](#area-noise) · [Separación de fuentes y exportación WAV](#area-separation) · [Detección y negociación de Tools](#area-tools) · [Edición y guardado con Tools](#area-score-tools) · [Sincronización del proyecto con Tools](#area-project-sync) · [Control de complementos desde Tools](#area-plugin-control) · [Compatibilidad por formato de complemento](#area-plugin-formats) · [Colaboración en red](#area-network)
 
 - **DAW · ● Conectado (6)**　[Entrada y salida de partituras y proyectos](#scope-score-io) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Anfitrión VST3](#scope-hosts)
-- **DAW · D En desarrollo (3)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · importación](#scope-musicxml) · [DSP en serie sin conexión](#scope-serial)
+- **DAW · D En desarrollo (6)**　[OSTF Lite](#scope-lite) · [MusicXML 4.0 · importación](#scope-musicxml) · [Mapas Core de tempo y compás](#scope-core-tempo-meter-map) · [DSP en serie sin conexión](#scope-serial) · [Recorte y movimiento de clips de audio](#scope-native-audio-region-edit) · [Selección de Comp de audio para una visita](#scope-audio-visit-comp-selection)
 - **DAW · ✓ Probado (4)**　[Sintetizador sinusoidal](#scope-sine) · [Procesamiento DSP por bloques](#scope-dsp) · [Filtros y ecualización](#scope-filters) · [Dinámica](#scope-dynamics)
 - **Complemento · T Host de prueba (21)**　[OSTF Synth · instrumento CLAP](#scope-instrument-clap) · [Detección y carga de complementos](#scope-tools-runtime) · [Edición de velocidad de notas](#scope-tool-velocity) · [División de notas](#scope-tool-split) · [Adición de escalas](#scope-tool-scale) · [Project Sync · avisos de cambios](#scope-sync-view) · [Lectura de parámetros](#scope-param-list) · [Cambios de parámetros en vivo](#scope-param-write) · [Avisos de cambios de parámetros](#scope-param-notify) · [Automatización por bloque](#scope-param-block) · [Edición de puntos guardados](#scope-param-points) · [Control de varias instancias](#scope-param-pair) · [Guardado y restauración del estado](#scope-param-state) · [Consulta y orden de efectos](#scope-chain-order) · [Inserción de efectos](#scope-chain-add) · [Eliminación de efectos](#scope-chain-remove) · [Sustitución y recuperación](#scope-chain-replace) · [Control desde aplicaciones externas](#scope-tools-client) · [Anfitrión VST3](#scope-hosts) · [Anfitrión CLAP](#scope-clap) · [Anfitrión AUv3](#scope-au)
 - **Complemento · ✓ Probado (4)**　[Sintetizador sinusoidal](#scope-sine) · [Procesamiento DSP por bloques](#scope-dsp) · [Filtros y ecualización](#scope-filters) · [Dinámica](#scope-dynamics)
@@ -62,9 +62,9 @@ La evaluación cubre la parte del SDK. El anfitrión aporta los demás pasos. Es
 | [Grabación multipista](../../examples/sdk/effects-host/FEATURES.tsv) | **H** | H | ? | ? | H | **SDK**　El ejemplo WASAPI prueba salida. No consta captura multipista.<br>**Anfitrión**　Entrada, armado, monitorización y escritura |
 | [Grabación MIDI en vivo](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　Lee eventos guardados en Core. Sin captura en vivo verificada.<br>**Anfitrión**　Puertos, marcas de tiempo y compensación |
 | [Intercambio de archivos MIDI](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Ejemplo Python de SMF 1 para voces monofónicas.<br>**Anfitrión**　Importación polifónica general y asignación de pistas |
-| [Mapas de tempo y compás](#scope-core-tempo-meter-map) | **◐** | A | ? | — | ? | **SDK**　Lee el mapa completo de Core y convierte pulsos de origen y fotogramas de audio.<br>**Anfitrión**　Metrónomo, reloj externo y reproducción en dispositivo |
-| [Edición de clips de audio (recorte y movimiento)](#scope-native-audio-region-edit) | **◐** | A | ? | — | ? | **SDK**　Prepara recortes de origen y movimientos en OSTFP sin dispositivos. Conserva el WAV original.<br>**Anfitrión**　Forma de onda, edición de fundidos cruzados, confirmación y deshacer |
-| [Selección de tomas (por visita)](#scope-audio-visit-comp-selection) | **◐** | A | ? | — | ? | **SDK**　Selecciona un Comp existente, silencio o el valor guardado en una repetición y conserva las demás y sus recursos.<br>**Anfitrión**　Grabación, escucha y creación de nuevos Comps |
+| [Mapas de tempo y compás](#scope-core-tempo-meter-map) | **◐** | [D](../../docs/STUDIO_INTEGRATION.es.md#studio-b) | ? | — | ? | **SDK**　Lee el mapa completo de Core y convierte pulsos de origen y fotogramas de audio.<br>**Anfitrión**　Metrónomo, reloj externo y reproducción en dispositivo |
+| [Edición de clips de audio (recorte y movimiento)](#scope-native-audio-region-edit) | **◐** | [D](../../docs/STUDIO_INTEGRATION.es.md#studio-b) | ? | — | ? | **SDK**　Prepara recortes de origen y movimientos en OSTFP sin dispositivos. Conserva el WAV original.<br>**Anfitrión**　Forma de onda, edición de fundidos cruzados, confirmación y deshacer |
+| [Selección de tomas (por visita)](#scope-audio-visit-comp-selection) | **◐** | [D](../../docs/STUDIO_INTEGRATION.es.md#studio-b) | ? | — | ? | **SDK**　Selecciona un Comp existente, silencio o el valor guardado en una repetición y conserva las demás y sus recursos.<br>**Anfitrión**　Grabación, escucha y creación de nuevos Comps |
 | [Estiramiento y ajuste temporal](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　El análisis de ventanas es experimental. El ajuste temporal está previsto.<br>**Anfitrión**　Marcadores y motor de estiramiento |
 | [Transposición mono sin conexión](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　Procesa PCM16 mono mediante la ABI de tono.<br>**Anfitrión**　Selección de intervalos y datos de tono |
 | [Deshacer y rehacer](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　El ejemplo SQLite recupera el historial de arreglos tras reiniciar.<br>**Anfitrión**　Historial común de todos los editores |
@@ -300,7 +300,7 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 
 [Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **△** Experimental · **H** Responsabilidad del anfitrión
 
-**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **H** Por integrar · **?** Sin verificar · **—** No aplica
+**DAW / PLG / EXT**　**D** En desarrollo · **A** Componente · **E** Solo ejemplo · **H** Por integrar · **?** Sin verificar · **—** No aplica
 
 **Tools**　**H** A cargo del anfitrión · **?** Vía sin verificar
 
@@ -308,7 +308,7 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Reproducción, parada, búsqueda y bucle (control por fotogramas)](../TRANSPORT.ja.md)<a id="scope-transport-frame-control"></a> | **◐** | A | ? | — | ? | Python calcula tramos, silencio final y siguiente posición. La secuencia del bucle coincide con distintas divisiones de bloque. |
 | [Salida de audio y restauración tras búsqueda](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | El anfitrión controla el dispositivo y restaura voces, MIDI y DSP tras un salto. |
-| [Mapas Core de tempo y compás](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | A | ? | — | ? | Python lee los mapas completos de Core 5.4.0 y 6.0.0 con BPM exactos, cambios de compás y agrupaciones de pulsos. |
+| [Mapas Core de tempo y compás](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.es.md#studio-b) | ? | — | ? | Python lee los mapas completos de Core 5.4.0 y 6.0.0 con BPM exactos, cambios de compás y agrupaciones de pulsos. |
 | [Consulta de capacidades locales](hosts.es.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | Consulta el host para crear un proyecto candidato, atenuar audio o simular notas. |
 
 <a id="area-sound"></a>
@@ -342,7 +342,7 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 
 [Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **P** Vista previa · **△** Experimental · **◇** Previsto · **?** Sin verificar
 
-**DAW / PLG / EXT**　**A** Componente · **E** Solo ejemplo · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
+**DAW / PLG / EXT**　**D** En desarrollo · **A** Componente · **E** Solo ejemplo · **?** Sin verificar · **◇** Previsto · **×** No disponible · **—** No aplica
 
 **Tools**　**?** Vía sin verificar · **×** No disponible
 
@@ -354,8 +354,8 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 | [Recorte y extensión de curvas de tono](pitch.es.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python y Node coincidieron en 12 recortes WAV con redondeo explícito y 48 extensiones monofónicas. |
 | [Escucha comparativa de tono](pitch.es.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | Se probaron reproducción silenciada y respuestas simuladas. |
 | [Evaluación auditiva de tono](pitch.es.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | No constan evaluaciones de oyentes. |
-| [Recorte y movimiento de clips de audio](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | A | ? | — | ? | Python, TypeScript y JavaScript preparan cambios en clips PCM WAV de OSTFP 2.0.0 sin dispositivos. Guardado, reapertura, PCM y deshacer probados en Windows. |
-| [Selección de Comp de audio para una visita](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | A | ? | — | ? | Python, TypeScript y JavaScript seleccionan un Comp existente, silencio o el ajuste guardado para una visita finita y verifican sus vínculos. |
+| [Recorte y movimiento de clips de audio](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.es.md#studio-b) | ? | — | ? | Python, TypeScript y JavaScript preparan cambios en clips PCM WAV de OSTFP 2.0.0 sin dispositivos. Guardado, reapertura, PCM y deshacer probados en Windows. |
+| [Selección de Comp de audio para una visita](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.es.md#studio-b) | ? | — | ? | Python, TypeScript y JavaScript seleccionan un Comp existente, silencio o el ajuste guardado para una visita finita y verifican sus vínculos. |
 
 <a id="area-voice"></a>
 ## Síntesis vocal, pronunciación y reparto

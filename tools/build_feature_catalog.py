@@ -478,6 +478,7 @@ ROUTES = {
     "conversion-plan": (2, "pending", CONVERSION_PLAN),
     "studio-open": (0, "connected", STUDIO + "ostfp"),
     "studio-tools": (0, "connected", STUDIO + "tools"),
+    "dev-studio-b": (0, "dev", STUDIO + "studio-b"),
     "dev-lite": (0, "dev", STUDIO + "score"),
     "dev-xml": (0, "dev", STUDIO + "musicxml"),
     "dev-serial": (0, "dev", STUDIO + "dsp"),

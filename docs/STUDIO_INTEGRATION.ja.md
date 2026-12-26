@@ -2,19 +2,37 @@
 
 [![English](images/nav/lang-en.svg)](STUDIO_INTEGRATION.md) [![日本語](images/nav/lang-ja.svg)](STUDIO_INTEGRATION.ja.md) [![Español](images/nav/lang-es.svg)](STUDIO_INTEGRATION.es.md) [![简体中文](images/nav/lang-zh.svg)](STUDIO_INTEGRATION.zh.md)
 
-[SDK機能一覧](../sdk/features/README.ja.md#integration)
+[SDK対応表](../sdk/features/compatibility.ja.md#integration)
 
-2026-12-21 時点のソースと既存の試験記録に基づくアプリ側の調査です。OSTFの適合条件やリリース要件には影響しません。本文は機械支援で作成しています。
+2026-12-26 時点のソースと既存の試験記録に基づくアプリ側の調査です。OSTFの適合条件やリリース要件には影響しません。本文は機械支援で作成しています。
+
+## Studioの操作とSDKの処理結果
+
+開発版AとBはSDK 1.1.28を使う別々のローカルブランチです。公開ソースはmainです。34操作の比較対象はmainとAです。BにはAと重複する処理があり、件数に加算しません。未コミットの変更は含みません。
+
+```mermaid
+flowchart LR
+    I0["main + A · OSTFPを開く"] --> S0["SDK C++"] --> R0["スコア・WAV抽出"]
+    I1["main + A · VST3編集提案"] --> S1["OSTF Tools"] --> R1["選択範囲の照合"]
+    I2["A · MusicXML"] --> S2["SDK Python"] --> R2["テンポ・反復をコピーへ反映"]
+    I3["B · 音声リージョン"] --> S3["SDK Python"] --> R3["コピーで移動・トリミング"]
+```
+
+[↓ B · タイムラインとプロジェクトのコピー](#studio-b)
+
+## 公開mainと開発版A
 
 | Studio | SDK接続 | 一部接続 | Studio独自 | 未確認 |
 |---|---:|---:|---:|---:|
 | main | 8 | 0 | 7 | 19 |
-| ローカル開発版 | 21 | 1 | 7 | 5 |
+| A · ローカル開発版 | 21 | 1 | 7 | 5 |
 
 - [main · ae6476f](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md) · SDK [a577b5a](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/a577b5ae469e72ad587ad8d5c6058dfb273d3d08)
-- ローカル開発版 · `codex/sdk-1-compatibility` · `87b637c83ce4f78d70f940496534361d1e202200` · SDK [1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/3c0c143b745afa5e3158a67bd0100c90a3409611)
+- A · ローカル開発版 · `codex/sdk-1-compatibility` · `7b678ee39ebf838b144fe695a9d52867aa2bd90a` · SDK [1.1.28](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/79bc4952583accfb0d1d65a9db8c9f11f8637ecc)
 
 両列は同じ34操作を比較します。公開ソースへのリンクはmainのものです。開発版のファイル名と行番号は未公開の調査時点を示します。開発版の結果から配布版への収録は判断できません。
+
+AではOSTFP 2.0の事前確認にテンポ・拍子を表示します。Windows x64の記録には16件のCTest、90.125 BPMと拍をグループ化した5/8拍子の確認があります。この追加確認は34操作の集計外です。 · DEV `src/ui/sdk_writer.py:1791` · `HANDOFF.md:3`
 
 ## 判定基準
 
@@ -36,9 +54,9 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 | スコアの原本を取り出す。アーカイブ内のスコアを元のバイト列で取り出す。 | SDK接続 | SDK接続 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L9) · DEV `README.md:43` |
 | 埋め込みWAVの取り出し。Manifestに登録された音声を選択して保存。音声の再生成は行わない。 | SDK接続 | SDK接続 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L11) · DEV `README.md:46` |
 | 外部素材の照合。利用者が指定したローカル素材を照合。参照先を自動取得しない。 | 未確認 | SDK接続 | DEV `README.md:5` |
-| 破損・不整合の診断。開けなかったManifestの問題を読み取り専用で表示。修復や保存は別。 | 未確認 | SDK接続 | DEV `HANDOFF.md:13` |
-| 保存済み代替WAVの回収。検証済みの候補を保存。Windowsでバイト一致を確認した記録あり。 | 未確認 | SDK接続 | DEV `HANDOFF.md:19` |
-| 機器とプリセットの復元判定。受信側の情報と保存状態を比較。実際の機器への適用・発音は未確認。 | 未確認 | 一部接続 | DEV `SDK_REPLACEMENT_AUDIT.md:10` |
+| 破損・不整合の診断。開けなかったManifestの問題を読み取り専用で表示。修復や保存は別。 | 未確認 | SDK接続 | DEV `HANDOFF.md:19` |
+| 保存済み代替WAVの回収。検証済みの候補を保存。Windowsでバイト一致を確認した記録あり。 | 未確認 | SDK接続 | DEV `HANDOFF.md:25` |
+| 機器とプリセットの復元判定。受信側の情報と保存状態を比較。実際の機器への適用・発音は未確認。 | 未確認 | 一部接続 | DEV `SDK_REPLACEMENT_AUDIT.md:23` |
 | プロジェクト履歴の復旧。候補プロジェクトのチェックポイントを保存し復旧。編集全般のUndoとは別。 | 未確認 | SDK接続 | DEV `README.md:39` |
 | メンバー単位のファイル交換。目録と要求ファイルから指定した素材を復元。ネットワーク送信は範囲外。 | 未確認 | SDK接続 | DEV `README.md:25` |
 
@@ -51,16 +69,16 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 | LiteとCoreの変換。Liteを展開し、Coreからの縮小時には変換結果を確認。 | 未確認 | SDK接続 | DEV `README.md:29` |
 | 再生区間のMIDI初期状態。指定したVisitの開始時に必要なイベント順や状態を確認。任意位置での自動復元は別。 | 未確認 | SDK接続 | DEV `README.md:35` |
 | テイクとクリップの選択確認。保存済みテイクの選択状態を検証。 | 未確認 | SDK接続 | DEV `README.md:31` |
-| フレーズの別コピー作成。指定したクリップを使ってOSTFPの候補を作成。元のプロジェクトを保持。 | 未確認 | SDK接続 | DEV `HANDOFF.md:71` |
+| フレーズの別コピー作成。指定したクリップを使ってOSTFPの候補を作成。元のプロジェクトを保持。 | 未確認 | SDK接続 | DEV `HANDOFF.md:77` |
 
 <a id="musicxml"></a>
 ## MusicXML
 
 | 操作と範囲 | main | ローカル開発版 | 根拠 |
 |---|---|---|---|
-| 楽譜の読み込み。Studioに独自の読込処理がある。下のSDK経由の再生情報取り込みとは別経路。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MusicXmlImport.cpp#L13) · DEV `MusicXmlImport.cpp:13` |
+| 楽譜の読み込み。Studioに独自の読込処理がある。下のSDK経由の再生情報取り込みとは別経路。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MusicXmlImport.cpp#L291) · DEV `MusicXmlImport.cpp:291` |
 | 冒頭テンポの取り込み。単体Core 6.0のコピーに適用。元ファイルの変更は行わない。 | 未確認 | SDK接続 | DEV `sdk_writer.py:703` |
-| 反復・演奏順の取り込み。小節対応表を使い、Core 6.0またはOSTFP 2.0の再生順を設定したコピーを作成。 | 未確認 | SDK接続 | DEV `HANDOFF.md:83` |
+| 反復・演奏順の取り込み。小節対応表を使い、Core 6.0またはOSTFP 2.0の再生順を設定したコピーを作成。 | 未確認 | SDK接続 | DEV `HANDOFF.md:89` |
 
 <a id="dsp"></a>
 ## Portable DSP
@@ -68,10 +86,10 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 | 操作と範囲 | main | ローカル開発版 | 根拠 |
 |---|---|---|---|
 | 保存済みグラフからWAV出力。Pythonの直列レンダラーで対応グラフを処理。全エフェクトの一括対応を意味しない。 | 未確認 | SDK接続 | DEV `sdk_writer.py:361` |
-| サイドチェイン圧縮。主音声と検出用WAVを渡すオフライン経路。Windowsで照合記録あり。 | 未確認 | SDK接続 | DEV `HANDOFF.md:53` |
+| サイドチェイン圧縮。主音声と検出用WAVを渡すオフライン経路。Windowsで照合記録あり。 | 未確認 | SDK接続 | DEV `HANDOFF.md:59` |
 | 再生中のエフェクトとメーター。再生とミキサーはStudio側。準備済みC ABIの実時間経路への置き換えは未確認。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · DEV `README.md:64` |
-| Room・Plateリバーブ。StudioのリバーブとSDKのオフライン処理では設定や実行条件が異なる。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/knobber/Reverb.cpp#L44) · DEV `SDK_REPLACEMENT_AUDIT.md:12` |
-| C ABIによるブロック処理。C ABIのサンプルや外部ホスト試験だけではStudioの呼び出しを確認できない。 | 未確認 | 未確認 | 関連資料 · DEV `SDK_REPLACEMENT_AUDIT.md:52` |
+| Room・Plateリバーブ。StudioのリバーブとSDKのオフライン処理では設定や実行条件が異なる。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/knobber/Reverb.cpp#L44) · DEV `SDK_REPLACEMENT_AUDIT.md:25` |
+| C ABIによるブロック処理。C ABIのサンプルや外部ホスト試験だけではStudioの呼び出しを確認できない。 | 未確認 | 未確認 | 関連資料 · DEV `SDK_REPLACEMENT_AUDIT.md:65` |
 
 <a id="pitch"></a>
 ## ピッチ編集
@@ -87,7 +105,7 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 | 操作と範囲 | main | ローカル開発版 | 根拠 |
 |---|---|---|---|
 | 楽器別ステム分離。StudioのStemSeparatorを確認。HPSSの調波・打撃成分とは出力の意味が異なる。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/StemSeparator.cpp#L6) · DEV `StemSeparator.cpp:6` |
-| HPSSによる調波・打撃分離。SDKの出力仕様を比較した記録あり。Studioから呼び出した記録は未確認。 | 未確認 | 未確認 | 関連資料 · DEV `SDK_REPLACEMENT_AUDIT.md:15` |
+| HPSSによる調波・打撃分離。SDKの出力仕様を比較した記録あり。Studioから呼び出した記録は未確認。 | 未確認 | 未確認 | 関連資料 · DEV `SDK_REPLACEMENT_AUDIT.md:28` |
 | pitch-combによる指定音高の抽出。音高ガイドを使う分離処理。Studioからの呼び出しと出力の照合が必要。 | 未確認 | 未確認 | 関連資料 · DEV `LocalStemAnalysis.h:8` |
 
 <a id="singing"></a>
@@ -96,7 +114,7 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 | 操作と範囲 | main | ローカル開発版 | 根拠 |
 |---|---|---|---|
 | Studioの歌声音源。StudioのSingerを使用。SDK付属のIPA合成例とは別の実装。 | Studio独自 | Studio独自 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · DEV `Singer.cpp:17` |
-| SDKのIPA合成・外部ワーカー。SDK側の合成例やNodeとPythonの連携実績だけでは、Studioでの利用は未確認。 | 未確認 | 未確認 | 関連資料 · DEV `SDK_REPLACEMENT_AUDIT.md:25` |
+| SDKのIPA合成・外部ワーカー。SDK側の合成例やNodeとPythonの連携実績だけでは、Studioでの利用は未確認。 | 未確認 | 未確認 | 関連資料 · DEV `SDK_REPLACEMENT_AUDIT.md:38` |
 
 <a id="tools"></a>
 ## OSTF Tools
@@ -110,3 +128,31 @@ Windows x64の既存記録にはサイドチェインWAV書き出しやMusicXML�
 | CLAP・AUv3の提案受信。参照ホストの試験とStudio本体の接続を区別。対象形式での提案受信を要確認。 | 未確認 | 未確認 | 関連資料 · DEV `SdkToolProposals.cpp:23` |
 
 DEV · `third_party/ostf-sdk/README.md` · `docs/SDK_REPLACEMENT_AUDIT.md` · `HANDOFF.md` · `src/ui/sdk_writer.py`
+
+<a id="studio-b"></a>
+## B · タイムラインとプロジェクトのコピー
+
+`codex/sdk-1-1-28` · `08e4e861fac542abd7e2e53a923ad72479aad7a6` · SDK 1.1.28
+
+各行はBで確認したSDK呼び出しです。実時間再生・録音・UndoはStudioが担当します。非対応の素材や機器への依存により、コピーの作成を拒否する場合があります。
+
+| 操作 → 結果 | 呼び出し元 | SDK / Studio |
+|---|---|---|
+| テンポ・拍子 → BPMの比と拍のグループ | `sdk_writer.py:277` | `read_core_tempo_meter_map` |
+| 範囲を指定 → Core 5.4／6.0のスコア上と演奏順の区間を区別。ノート・MIDI・歌詞・音素の検索は6.0限定。 | `sdk_writer.py:207` | `read_core_note_window` |
+| 再生フレーム → 反復の何回目かを考慮した元のTick | `sdk_writer.py:123` | `inspect_plan_source_ticks` |
+| リージョンIDとTick → 元WAVのフレーム位置（native／fit）。発音中かは別判定。 | `sdk_writer.py:143` | `inspect_native_audio_region_frames` |
+| ローカルファイルを選ぶ → 宣言と照合。ハッシュがなければ同一性は確定しない。 | `SdkScoreOverview.cpp:659` | `inspectSuppliedCoreResource` |
+| 原本を取り出す → OSTFP 1.4に保存したInterchange原本を照合して抽出。URIへのアクセスなし。 | `sdk_writer.py:661` | `extract_ostfp_interchange_original` |
+| OSTFP 1.4 → 検証結果を表示。自動修復なし。 | `sdk_writer.py:231` | `validate_ostfp` |
+| OSTFP 2.0 → 6操作の実行条件を個別に表示。実行可否の判断材料。 | `sdk_writer.py:293` | `preflight_edition_ostfp` |
+| プロジェクト交換 → 検査した要求と応答を照合し、分割データからファイルを復元 | `sdk_writer.py:605` | `inspect_efficient_blob_request` |
+| Core／OSTFP → Liteコピーを保存する前に省略箇所や拒否理由を確認 | `sdk_writer.py:454` | `convert_core_to_lite_result` |
+| 保存済み音声設定 → 反復ごとの上書きとサイドチェイン経路を点検 | `sdk_writer.py:785` | `inspect_audio_visit_override_diagnostics` |
+| 反復の1回を指定 → Comp選択・無音化・既定に戻す変更をコピーに反映 | `sdk_writer.py:68` | `stage_ostfp_audio_visit_comp_selection` |
+| リージョン移動 → コピー上で開始Tickを変更 | `sdk_writer.py:61` | `stage_ostfp_native_audio_region_move` |
+| トリミング → コピー上で素材の開始フレームと長さを変更 | `sdk_writer.py:63` | `stage_ostfp_native_audio_region_crop` |
+
+根拠はBの src/ui 配下です。HANDOFF.mdにはWindows x64でのCTest 11件と、別途実施した書き出し・MIDI・Liteの確認記録があります。全画面の操作や実機再生までは確認できません。今回の調査でStudioの再ビルド・再試験は行っていません。
+
+`tests/sdk_midi_entry.py` · `tests/sdk_project_history.py` · `tests/sdk_exchange.py` · `tests/sdk_lite.py`
