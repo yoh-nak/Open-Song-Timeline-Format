@@ -20,6 +20,7 @@ from . import _midi_events as midi
 from . import _score_midi as score_midi
 from . import _pcm_exchange as pcm
 from . import _chordpro as chordpro
+from . import _package_conversion as package
 from ._json import parse_json
 from ._note_exchange import LIMIT
 
@@ -51,7 +52,7 @@ def available(suffix):
 
 def capabilities():
     binding = json.loads(describe_capabilities())["implementation"]
-    return dict(implementation=binding, maxBytes=LIMIT, maxHeader=HEADER, maxTracks=8,
+    result = dict(implementation=binding, maxBytes=LIMIT, maxHeader=HEADER, maxTracks=8,
                 ppq=480, meter=[4, 4], constantTempo=True, codec=vocal.CODEC,
                 routes=[dict(source=CORE, target=DAW, options=["trackIds", "missingVelocity"]),
                         dict(source=DAW, target=CORE, options=[])] +
@@ -61,6 +62,8 @@ def capabilities():
                              audioCodecInstalled=pcm.codec() is not None, profile="arrangement-v1",
                              constantTempo=False, timeUnit="beats", maxAssets=64)
                         for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes() + score_midi.routes() + pcm.routes() + chordpro.routes())
+    result["routes"].extend(package.routes(result["routes"]))
+    return result
 
 
 def core_scope(data, ids, singing):
@@ -178,6 +181,8 @@ def prepare(req, data):
             "unsupported", "OPTION", "/")
     src, dst = req["source"], req["target"]
     opts = req.get("options", {})
+    if src in package.VERSIONS or (src, dst) in package.WRITERS:
+        return package.convert(req, data, require, prepare)
     if src in arrangement.SOURCES and dst == chordpro.TARGET:
         require("trackIds" not in req, "unsupported", "OPTION", "/trackIds")
         return chordpro.convert(src, data, opts, require)

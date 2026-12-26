@@ -96,7 +96,7 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 
 ### Windows x64 evidence
 
-CPython 3.12.14, MSVC C++20, [14 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 30 installed-client transactions with optional codecs and 23 worker tests overall. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+CPython 3.12.14, MSVC C++20, [14 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 35 installed-client transactions with optional codecs and 25 worker tests overall. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
 
 Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Keep existing handling where limits apply and until live integration is verified.
 
@@ -195,6 +195,33 @@ python -m ostf_sdk.conversion_demo ./client.exe input.dawproject dawproject@1.0 
 - Six directed pairs between `wav@1`, `flac@1` and `aiff@1`. No options. Mono or stereo integer PCM16/24 at the original rate up to 384 kHz. Both frame bytes and the int32 working projection must fit 4 MiB. Decoded integer samples, rate, subtype and channel count are compared on reopen. Container metadata, cue points and loop metadata are excluded.
 - DAWproject import with `normalizeAudio` accepts simple audio or media member names and converts FLAC/AIFF to WAV. Missing transport defaults to 120 BPM and 4/4. Missing track channels default to regular. Metadata XML can be absent. Audio-only lanes in seconds require constant tempo. Beat positions use the step tempo map. Source offsets use seconds. See `report.audioWindows` for zero-based clip index, startBeat, startFrame, frameCount and sampleRate. Maximum 256 windows. No audio loops, external paths or resampling. JSON with base64 assets must fit one frame. Without the option the original archive constraints apply.
 - Both widths passed all six conversions. A 48000 Hz fixture with 2400 frames produced startBeat 2, startFrame 480 and frameCount 1920 after FLAC and AIFF import. Original samples were compared exactly. No application integration, macOS arm64 or playback claim.
+
+<a id="packaged"></a><a id="packaged.ja"></a><a id="packaged.es"></a><a id="packaged.zh"></a>
+### OSTFP score projection / スコアの取り出し / Extracción de la partitura / 提取乐谱
+
+- 日本語　OSTFPのマニフェストで参照されたスコアを元のバイト列のまま取り出し、直接変換することもできます。素材・セッション・関連文書は変換先に移りません。新しいスコア単体のパッケージを作る場合はプロジェクトIDを渡します。編集中のプロジェクトを保存する処理には使わないでください。
+- English　Extract the unchanged declared score or pass it directly to a worker converter. Assets, live state and companions are excluded. A new package requires a project ID and contains only the score. Keep full project saves separate.
+- Español　Extrae la partitura declarada sin cambios o la convierte directamente. Excluye recursos, sesión y documentos asociados. El paquete nuevo requiere un ID y solo contiene la partitura. No sustituye el guardado del proyecto.
+- 简体中文　按清单原样提取乐谱或直接转换。素材、会话及关联文档不会转移。新建仅含乐谱的包需提供项目 ID。请单独保存完整工程。
+
+[Worker](../../../sdk/python/src/ostf_sdk/_package_conversion.py) · [Package API](../../../sdk/python/src/ostf_sdk/_package.py)
+
+| Package | Score | Operations |
+|---|---|---|
+| `ostfp@1.1.0` | `ostf@5.1.0` | Score extraction and conversion |
+| `ostfp@1.2.0` | `ostf@5.2.0` | Score extraction and conversion |
+| `ostfp@1.4.0` | `ostf@5.4.0` | Extract, convert, package score |
+| `ostfp@2.0.0` | `ostf@6.0.0` | Extract, convert, package score |
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 ostfp@2.0.0 --project-id demo --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe project.ostfp ostfp@2.0.0 ostf@6.0.0 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe project.ostfp ostfp@1.1.0 svp@113 --accept-loss
+```
+
+- Creation uses `options.projectId` and optional `options.title` with SDK `package_score`. Extraction takes no options. Probe the exact source, target and profile. Direct exports accept the corresponding score options. VSQX and USTX use the built-in voice profile. Project conversion never consults external paths. Keep the full original archive for adoption and cancellation. `report.sourceSha256` binds the whole input, `scoreSha256` identifies the extracted bytes and `scorePath` identifies the declared member.
+- The SDK checks ZIP structure, CRC, MIME, declared edition pair and score digest within 4 MiB archive and aggregate expansion limits and 256 members. Versions 1.4 and 2.0 additionally use `open_project`. The older pairs only provide a bounded extraction with `LEGACY_PROJECTION`. They do not certify resource or companion validity. Missing digests or inconsistent declarations are rejected. No version rewriting.
+- Windows x64. Exact score bytes in 17 local legacy packages. One 1.1.0 file was also passed directly through the installed C++ example for score extraction, SMF 0 and 1, ChordPro, SVP 113, VSQX 4 and USTX 0.6. Independent 1.4 and 2.0 round trips, modified digest rejection and stale archive rejection are covered by [worker tests](../../../sdk/python/tests/test_conversion_worker.py). Application integration and macOS arm64 remain unverified.
 
 <a id="wire"></a>
 ## Protocol 1

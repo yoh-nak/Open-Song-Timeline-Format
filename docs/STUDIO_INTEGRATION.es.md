@@ -68,6 +68,7 @@ main es público. A y B son ramas locales independientes. Cada función enlaza c
 
 | Función | main | A | B | Ruta y evidencia | Motivo o límite |
 |---|:---:|:---:|:---:|---|---|
+| [Extracción y empaquetado de partituras OSTFP](../sdk/features/maturity.es.md#scope-package-conversion) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#packaged.es) · Solo el proceso independiente. |
 | [Intercambio de partitura MIDI · SMF 0/1](../sdk/features/maturity.es.md#scope-score-midi) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#score-midi.es) · Solo el proceso independiente. |
 | [Exportación ChordPro](../sdk/features/maturity.es.md#scope-chordpro) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#chordpro.es) · Solo el proceso independiente. |
 | [Audio · WAV, AIFF, FLAC](../sdk/features/maturity.es.md#scope-pcm-exchange) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#pcm.es) · Solo el proceso independiente. |

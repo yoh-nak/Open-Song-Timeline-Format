@@ -87,6 +87,16 @@ def check(client):
             for src, dst in worker.pcm.PAIRS:
                 run([audio[src], src, dst, "--accept-loss"])
                 print("PASS", src, dst, flush=True)
+        for core, package, file in ((worker.CORE, "ostfp@2.0.0", source),
+                                    ("ostf@5.4.0", "ostfp@1.4.0", root.parents[1] / "5.4/02-expanded-song.ostf")):
+            run([file, core, package, "--project-id", "demo", "--accept-loss"])
+            project = Path(tmp) / "demo.ostfp"
+            project.write_bytes(worker.prepare(dict(source=core, target=package, options=dict(projectId="demo")),
+                                               file.read_bytes())[1])
+            run([project, package, core, "--accept-loss"])
+            if core == worker.CORE:
+                run([project, package, "smf@1", "--accept-loss"])
+            print("PASS", package, "both ways", flush=True)
         run([source, worker.CORE, worker.DAW])
         run([source, worker.CORE, "svp@999"], expected=2)
         print("PASS cancel and unsupported version")

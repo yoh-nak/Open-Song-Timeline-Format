@@ -69,7 +69,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 48)
+            self.assertEqual(len(r["routes"]), 82)
             self.assertFalse(r["routes"][2]["codecInstalled"])
             self.failure(VOCAL[0], SOURCE, "unsupported", "CODEC_REQUIRED")
 
@@ -360,6 +360,37 @@ class Worker(unittest.TestCase):
                 self.assertEqual(h["report"]["frames"], 2400)
                 self.assertEqual(result, files[dst])
         self.failure(dict(source="flac@1", target="wav@1"), files["aiff@1"], "invalid", "AUDIO_TYPE")
+
+    def test_score_package(self):
+        for src, target, data in ((worker.CORE, "ostfp@2.0.0", SOURCE),
+                                  ("ostf@5.4.0", "ostfp@1.4.0",
+                                   (ROOT.parents[1] / "5.4/02-expanded-song.ostf").read_bytes())):
+            out = dict(source=src, target=target, options=dict(projectId="test"))
+            back = dict(source=target, target=src)
+            _, package = convert(out, data)
+            h, score = convert(back, package)
+            self.assertEqual(score, data)
+            self.assertEqual(h["report"]["scoreSha256"], sha256(data).hexdigest())
+            self.failure(dict(back, target="ostf@5.2.0"), package, "unsupported", "ROUTE")
+            with ZipFile(BytesIO(package)) as z:
+                raw = {k: z.read(k) for k in z.namelist()}
+            buf = BytesIO()
+            with ZipFile(buf, "w") as z:
+                for name, value in raw.items():
+                    z.writestr(name, value + (b" " if name == h["report"]["scorePath"] else b""))
+            self.failure(back, buf.getvalue(), "invalid", "DIGEST")
+
+    def test_direct_package(self):
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="test")), SOURCE)
+        for target in ("smf@1", "smf@0", "chordpro@1", "svp@113", "ustx@0.6", "vsqx@4"):
+            opts = dict(profile="voices-v1") if target in worker.arrangement.TARGETS else {}
+            route = dict(source="ostfp@2.0.0", target=target, options=opts)
+            h, result = convert(route, package)
+            self.assertEqual(result, convert(dict(route, source=worker.CORE), SOURCE)[1])
+            self.assertIn("SCORE_ONLY", {w["code"] for w in h["warnings"]})
+            first, last = replay(frame(dict(route, op="preview"), package) +
+                                 frame(dict(route, op="acceptLoss"), package+b"x"))
+            self.assertEqual(last[0]["status"], "stale")
 
     def test_round_trip(self):
         a, project = convert(OUT, SOURCE)

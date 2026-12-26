@@ -68,6 +68,7 @@ Read the three columns separately. main is public. A and B are independent local
 
 | Feature | main | A | B | Studio path and evidence | Gap or constraint |
 |---|:---:|:---:|:---:|---|---|
+| [OSTFP score extraction and packaging](../sdk/features/maturity.md#scope-package-conversion) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#packaged) · Independent worker only. |
 | [Score MIDI exchange · SMF 0/1](../sdk/features/maturity.md#scope-score-midi) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#score-midi) · Independent worker only. |
 | [ChordPro export](../sdk/features/maturity.md#scope-chordpro) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#chordpro) · Independent worker only. |
 | [Audio assets · WAV, AIFF, FLAC](../sdk/features/maturity.md#scope-pcm-exchange) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#pcm) · Independent worker only. |

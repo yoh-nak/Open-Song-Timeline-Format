@@ -68,6 +68,7 @@
 
 | 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
 |---|:---:|:---:|:---:|---|---|
+| [OSTFPのスコア取出・格納](../sdk/features/maturity.ja.md#scope-package-conversion) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#packaged.ja) · ワーカー単体の確認のみ。 |
 | [スコアとMIDIの相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-score-midi) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#score-midi.ja) · ワーカー単体の確認のみ。 |
 | [ChordPro書き出し](../sdk/features/maturity.ja.md#scope-chordpro) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#chordpro.ja) · ワーカー単体の確認のみ。 |
 | [音声素材の相互変換 · WAV、AIFF、FLAC](../sdk/features/maturity.ja.md#scope-pcm-exchange) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#pcm.ja) · ワーカー単体の確認のみ。 |

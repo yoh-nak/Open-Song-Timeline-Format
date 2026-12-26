@@ -272,6 +272,27 @@
       "核对原件、设备、渲染器及状态，返回 blocked 或 requires-check 及原因。"
     ]
   },
+  "package-conversion": {
+    "area": "conversion",
+    "level": "preview",
+    "target": "../../examples/sdk/conversion-host/README.md#packaged{lang}",
+    "en": [
+      "OSTFP score extraction and packaging",
+      "Windows x64, C++20. Score-only 1.4/2.0 round trips. Extracted exact scores from 17 legacy 1.1/1.2 files. No session transfer or host test."
+    ],
+    "ja": [
+      "OSTFPのスコア取出・格納",
+      "Windows x64のC++20例。1.4・2.0はスコア単体で往復。1.1・1.2計17件からスコアをバイト単位で復元。セッションは対象外、ホスト未検証。"
+    ],
+    "es": [
+      "Extracción y empaquetado de partituras OSTFP",
+      "Windows x64, C++20. Ida y vuelta de partitura sola en 1.4/2.0. Extracción exacta en 17 archivos 1.1/1.2. Sin sesión ni prueba de anfitrión."
+    ],
+    "zh": [
+      "OSTFP 乐谱提取与打包",
+      "Windows x64、C++20。1.4/2.0 单乐谱往返，17个1.1/1.2文件中乐谱字节一致。无会话迁移，宿主未验证。"
+    ]
+  },
   "score-midi": {
     "area": "conversion",
     "level": "preview",

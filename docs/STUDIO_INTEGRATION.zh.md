@@ -68,6 +68,7 @@ main 为公开版，A 与 B 是不同的本地分支。点击功能名查看成�
 
 | 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
 |---|:---:|:---:|:---:|---|---|
+| [OSTFP 乐谱提取与打包](../sdk/features/maturity.zh.md#scope-package-conversion) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#packaged.zh) · 仅验证独立工作进程。 |
 | [乐谱与 MIDI 互转 · SMF 0/1](../sdk/features/maturity.zh.md#scope-score-midi) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#score-midi.zh) · 仅验证独立工作进程。 |
 | [ChordPro 导出](../sdk/features/maturity.zh.md#scope-chordpro) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#chordpro.zh) · 仅验证独立工作进程。 |
 | [音频素材互转 · WAV、AIFF、FLAC](../sdk/features/maturity.zh.md#scope-pcm-exchange) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#pcm.zh) · 仅验证独立工作进程。 |

@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--normalize-audio", action="store_true")
     parser.add_argument("--overlap", choices=["reject", "fifo"])
     parser.add_argument("--drum-channel", type=int, action="append")
+    parser.add_argument("--project-id")
     parser.add_argument("--velocity", type=int)
     parser.add_argument("--accept-loss", action="store_true")
     args = parser.parse_args()
@@ -36,6 +37,8 @@ def main():
             fields["options"] = dict(profile="voices-v1")
             if args.voice:
                 fields["options"]["voiceIds"] = args.voice
+        if args.project_id:
+            fields.setdefault("options", {})["projectId"] = args.project_id
         if args.normalize_audio:
             fields.setdefault("options", {})["normalizeAudio"] = True
         if args.overlap:

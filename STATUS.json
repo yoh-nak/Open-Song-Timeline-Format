@@ -30356,6 +30356,16 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionPackageV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "f0745015b78d014070862cb533e25bd3e6eda69f",
+    "wheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "f48327d51b893d05b57533d0d6849683faa51a3d7a7e0ce7c4c43d33e6152729",
+    "implementation": "sdk/python/src/ostf_sdk/_package_conversion.py via conversion_worker.py. See examples/sdk/conversion-host/README.md. Branch candidate only.",
+    "verification": "Windows x64 CPython 3.12.14 MSVC C++20. 35 installed-client acceptances plus 7 direct legacy package checks. 25 worker and 10 CLI tests. Base-only install passed 23 with two optional skips. 17 legacy scores byte-identical. Separate 1.4 and 2.0 score-only round trips.",
+    "limits": "Legacy 1.1 and 1.2 inspect the declared score only. No live Studio integration, full session migration or macOS test. PDF recognition excluded.",
+    "next": "Exercise the consumer's current revision, mixer, cancellation and full save path with its own integration tests. Keep existing routes beyond worker limits."
+  },
   "conversionScoreAudioV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "74f0322ce8717eac99119b331a7629948fcea73e",
