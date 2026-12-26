@@ -1,0 +1,210 @@
+// Semitone offsets are derived from spelled degrees, retaining enharmonic intent.
+const steps = "CDEFGAB";
+const natural = [0, 2, 4, 5, 7, 9, 11];
+const sharp = "C C# D D# E F F# G G# A A# B".split(" ");
+const flat = "C Db D Eb E F Gb G Ab A Bb B".split(" ");
+const mod = x => ((x % 12) + 12) % 12;
+const patterns = {
+  ionian: "1 2 3 4 5 6 7", dorian: "1 2 b3 4 5 6 b7", phrygian: "1 b2 b3 4 5 b6 b7",
+  lydian: "1 2 3 #4 5 6 7", mixolydian: "1 2 3 4 5 6 b7", aeolian: "1 2 b3 4 5 b6 b7",
+  locrian: "1 b2 b3 4 b5 b6 b7", melodic_minor: "1 2 b3 4 5 6 7",
+  dorian_b2: "1 b2 b3 4 5 6 b7", lydian_augmented: "1 2 3 #4 #5 6 7",
+  lydian_dominant: "1 2 3 #4 5 6 b7", mixolydian_b6: "1 2 3 4 5 b6 b7",
+  locrian_2: "1 2 b3 4 b5 b6 b7", altered: "1 b9 #9 3 #11 b13 b7",
+  harmonic_minor: "1 2 b3 4 5 b6 7", phrygian_dominant: "1 b2 3 4 5 b6 b7",
+  half_whole: "1 b9 #9 3 #11 5 13 b7", whole_half: "1 2 b3 4 b5 b6 6 7",
+  whole_tone: "1 2 3 #4 #5 b7", major_pent: "1 2 3 5 6", minor_pent: "1 b3 4 5 b7",
+  blues: "1 b3 4 b5 5 b7", bebop_dominant: "1 2 3 4 5 6 b7 7", bebop_major: "1 2 3 4 5 #5 6 7",
+};
+export const scaleIds = Object.freeze(Object.keys(patterns));
+
+function pitch({step, alter = 0}) {
+  if (typeof step !== "string" || step.length !== 1 || !steps.includes(step)
+      || !Number.isInteger(alter) || Math.abs(alter) > 2) throw RangeError("Expected spelled pitch");
+  return mod(natural[steps.indexOf(step)] + alter);
+}
+
+function degrees(id, tonic) {
+  if (!scaleIds.includes(id)) throw RangeError("Unknown scale");
+  const root = pitch(tonic);
+  return patterns[id].split(" ").map(degree => {
+    const offset = (Number(degree.replace(/[b#]/, "")) - 1) % 7;
+    const interval = natural[offset] + (degree.startsWith("b") ? -1 : Number(degree.startsWith("#")));
+    const pc = mod(root + interval);
+    const letter = (steps.indexOf(tonic.step) + offset) % 7;
+    const diff = mod(pc - natural[letter] + 6) - 6;
+    const name = Math.abs(diff) > 2 ? sharp[pc] : steps[letter] + (diff < 0 ? "b" : "#").repeat(Math.abs(diff));
+    return {degree, interval, pc, name};
+  });
+}
+
+function harmony({root, intervals, colors}) {
+  if (!Array.isArray(intervals) || !intervals.length || intervals.length > 128 ||
+      !intervals.every(Number.isSafeInteger)) throw RangeError("Expected explicit chord intervals");
+  const base = pitch(root);
+  const offsets = Array.from(new Set(intervals.map(mod))).sort((a,b) => a-b);
+  const has = x => offsets.includes(x);
+  let family = "other";
+  if (has(3) && has(6) && has(9) && !has(10)) family = "dim";
+  else if (has(3) && has(6) && has(10)) family = "halfDim";
+  else if (has(3) && has(6) && !has(4)) family = "dimTriad";
+  else if (has(4) && has(10)) family = "dominant";
+  else if (has(4) && has(11)) family = has(8) ? "majAug" : "major7";
+  else if (has(3)) family = has(11) ? "minorMajor" : "minor";
+  else if (has(4)) family = has(8) ? "aug" : "major";
+  else if (has(5)) family = "sus";
+  let essential = offsets.filter(x => [0,3,4,10,11].includes(x));
+  if (["dim","dimTriad","halfDim"].includes(family))
+    essential = offsets.filter(x => ![2,5,8,11].includes(x));
+  if (family === "aug" || family === "majAug") essential.push(8);
+  if (family === "sus") essential = has(10) ? [0,5,10] : [0,5];
+  if (colors !== undefined && (!Array.isArray(colors) || !colors.every(has)))
+    throw RangeError("Color must be a chord class relative to the root");
+  return {base, family, essential, offsets, pcs: offsets.map(x => mod(base+x)),
+          colors: colors ?? offsets.filter(x => ![0,3,4,7,10,11].includes(x))};
+}
+
+export function scaleNotes(id, tonic, chord) {
+  const c = harmony(chord);
+  return degrees(id, tonic).map(n => {
+    const passing = (id === "bebop_major" && n.interval === 8) ||
+                    (id === "bebop_dominant" && n.interval === 11);
+    const distance = mod(n.pc - c.base);
+    const caution = (distance === 5 && c.offsets.includes(4)) ||
+                    (distance === 8 && c.offsets.includes(7));
+    const member = c.pcs.includes(n.pc);
+    return {...n, role: member ? "Chord tone" : passing ? "Passing tone" : caution ? "Sustain caution" : "Color tone",
+            kind: member ? "chord" : passing || caution ? "caution" : "color"};
+  });
+}
+
+export function voiceLeading(chord, next) {
+  if (next == null) return [];
+  const c = harmony(chord), target = harmony(next);
+  const guides = c.offsets.filter(i => [3,4,9,10,11].includes(i)).slice(0,3);
+  return (guides.length ? guides : [0]).map(i => {
+    const from = mod(c.base+i);
+    const steps = target.pcs.map(p => mod(p-from+5)-5);
+    const step = steps.reduce((a,b) => Math.abs(b) < Math.abs(a) ? b : a);
+    return {from: flat[from], to: flat[mod(from+step)], step};
+  });
+}
+
+const pools = {
+  major: "ionian lydian mixolydian major_pent bebop_major",
+  major7: "ionian lydian major_pent bebop_major", majAug: "lydian_augmented lydian",
+  minor: "dorian aeolian phrygian minor_pent blues melodic_minor harmonic_minor dorian_b2",
+  minorMajor: "melodic_minor harmonic_minor",
+  dominant: "mixolydian lydian_dominant altered half_whole phrygian_dominant mixolydian_b6 whole_tone bebop_dominant blues",
+  halfDim: "locrian locrian_2", dim: "whole_half", dimTriad: "whole_half locrian locrian_2",
+  sus: "mixolydian dorian phrygian", aug: "whole_tone lydian_augmented",
+  other: "ionian aeolian dorian mixolydian phrygian major_pent minor_pent blues",
+};
+
+// Hosts supply the effective key and only an immediately adjacent following chord.
+export function recommend(chord, {next, key, melody = [], estimate, bluesTonic} = {}) {
+  if (!Array.isArray(melody) || melody.length > 128 ||
+      !melody.every(p => Number.isInteger(p) && p >= 0 && p < 12)) throw RangeError("Expected melody classes");
+  const c = harmony(chord);
+  const target = next == null ? null : harmony(next);
+  const motion = target && c.family === "dominant" ? mod(c.base-target.base) : null;
+  const minor = motion === 7 && ["minor","minorMajor","halfDim"].includes(target.family);
+  const choices = pools[c.family].split(" ").map(id => ({id, tonic:chord.root}));
+  let keyClasses = [], degree = null;
+  if (key) {
+    const id = key.mode === "major" ? "ionian" : key.mode === "minor" ? "aeolian" : key.mode?.replace(" ","_");
+    if (![...scaleIds.slice(0,8),"harmonic_minor"].includes(id)) throw RangeError("Unknown key mode");
+    keyClasses = degrees(id,key.tonic).map(n => n.pc);
+    degree = mod(c.base-pitch(key.tonic));
+    if (degree) choices.push({id:"song_mode", mode:id, tonic:key.tonic});
+  }
+  const blues = bluesTonic != null && c.family === "dominant" && [0,5,7].includes(mod(c.base-pitch(bluesTonic)));
+  if (blues && pitch(bluesTonic) !== c.base)
+    choices.push({id:"blues_tonic",mode:"blues",tonic:bluesTonic});
+  const hint = !key && estimate?.confidence === "moderate" ? estimate.pcs : null;
+  return choices.map(({id, tonic, mode = id}, index) => {
+    const root = pitch(tonic);
+    const pcs = degrees(mode,tonic).map(n => n.pc);
+    const absent = x => !pcs.includes(mod(c.base+x));
+    const missing = c.essential.filter(absent), extra = c.colors.filter(absent);
+    const keyOutside = key ? pcs.filter(x => !keyClasses.includes(x)) : [];
+    const melOutside = [...new Set(melody)].filter(x => !pcs.includes(x));
+    let score = 60 - index - 27*missing.length - 13*extra.length - 10*melOutside.length;
+    if (id.endsWith("_pent")) score -= 8;
+    if (key) score += 3*Math.max(0,7-keyOutside.length);
+    if (hint) score += (7-pcs.filter(x => !hint.includes(x)).length)*1.7;
+    if (blues && id === "mixolydian") score += 25;
+    if (motion === 7 && !minor && id === "mixolydian") score += 14;
+    if (motion === 7 && id === "altered") score += 10;
+    if (minor && id === "phrygian_dominant") score += 25;
+    if (id === "lydian_dominant" && (motion === 1 || (!key && !blues && motion !== 7))) score += 16;
+    if (chord.altered && id === "altered") score += 45;
+    if (id === "melodic_minor" && c.family === "minor" && c.offsets.includes(9) && !c.offsets.includes(10)) score += 18;
+    if (id === "dorian" && c.family === "minor" && degree === 2 && key.mode === "major") score += 15;
+    if (id === "lydian" && c.family === "major7" && degree === 5) score += 15;
+    return {id, mode, root, tonic:{...tonic}, pcs, score, missing, extra, keyOutside, melOutside};
+  }).sort((a,b) => b.score-a.score);
+}
+
+function spelled(pc) {
+  const name = sharp[pc];
+  return {step:name[0], alter:name.length-1};
+}
+
+// Compute separate hypotheses. Only a moderately separated local key affects ranking.
+export function chartContext(chords, onsets, sections = [], openingKey = null) {
+  if (chords.length !== onsets.length || chords.length > 4096 ||
+      onsets.some((t,i) => !Number.isSafeInteger(t) || t < 0 || (i && t <= onsets[i-1])))
+    throw RangeError("Expected ordered chord onsets");
+  const rows = chords.map(harmony);
+  const dom = rows.filter(c => c.family === "dominant");
+  let bluesTonic = null, best = 0;
+  if (rows.length >= 8 && dom.length >= rows.length*0.72) {
+    const authored = openingKey ? pitch(openingKey.tonic) : null;
+    for (const root of new Set([authored, rows[0].base])) {
+      if (root === null) continue;
+      const hits = dom.filter(c => [0,5,7].includes(mod(c.base-root)));
+      const count = new Set(hits.map(c => c.base)).size;
+      const score = hits.length+2*count+Number(root === authored);
+      if (count >= 2 && hits.length >= 0.85*dom.length && score > best) {
+        best = score;
+        bluesTonic = spelled(root);
+      }
+    }
+  }
+  const designs = [
+    ["major","ionian",["M","m","m","M","M","m","d"]],
+    ["minor","aeolian",["m","d","M","m","either","M","M"]],
+  ].flatMap(([mode,id,quality]) => Array.from({length:12},(_,root) =>
+    ({mode,quality,root,pcs:degrees(id,spelled(root)).map(n=>n.pc)})));
+  const estimates = rows.map((_,i) => {
+    const section = sections.filter(s => s.start <= onsets[i] && onsets[i] < s.start+s.duration)
+      .sort((a,b) => b.start-a.start || a.duration-b.duration)[0];
+    const local = [];
+    for (let j=Math.max(0,i-4); j<=Math.min(rows.length-1,i+4); ++j) {
+      if (section && (onsets[j]<section.start || onsets[j]>=section.start+section.duration)) continue;
+      const c=rows[j], minor=c.offsets.includes(3), major=c.offsets.includes(4);
+      if (minor || major) local.push({c,minor,major,here:i===j,w:Math.abs(i-j)<=2?1.3:1});
+    }
+    if (new Set(local.map(x=>x.c.base)).size < 3) return null;
+    const options=designs.map(({mode,quality,root,pcs}) => {
+      let score=0, considered=0;
+      for (const {c,minor,major,here,w} of local) {
+        const index=pcs.indexOf(c.base);
+        if (index<0) { score-=2*w; continue; }
+        ++considered;
+        const fit={M:major&&!minor,m:minor&&!major,d:minor&&c.offsets.includes(6),either:true};
+        const matches=fit[quality[index]];
+        score+=(matches?3.2:-2.3)*w;
+        if (!index && matches) { score+=1.1*w; if (here) score+=1.8; }
+        if (index===4 && c.family==="dominant") score+=1.1*w;
+      }
+      return {mode,root,pcs:[...pcs],score,considered};
+    }).sort((a,b)=>b.score-a.score);
+    const winner=options[0], margin=winner.score-options[1].score;
+    return winner.score<7 || winner.considered<3 ? null :
+      {...winner,margin,confidence:margin>=2.8?"moderate":"low",
+       alternatives:options.slice(1,3).map(({mode,root})=>({mode,root}))};
+  });
+  return {estimates,bluesTonic};
+}

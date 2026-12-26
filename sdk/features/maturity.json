@@ -5,19 +5,19 @@
     "target": "../theory/README.md",
     "en": [
       "Chord and scale analysis",
-      "Windows x64, Python 3.12 and Node 24. Core 6.0 and OSTFP, JSON Lines. No live DAW or LLM test."
+      "Windows x64 MSVC 19.44, Node 24 and Python 3.12. C++ scoped fits, JS scale ranking and Core 6.0 charts. No DAW or automatic assignment."
     ],
     "ja": [
       "コード・スケール解析",
-      "Windows x64、Python 3.12 と Node 24。Core 6.0、OSTFP、JSON Lines。実機 DAW と LLM は未検証。"
+      "Windows x64 MSVC 19.44、Node 24、Python 3.12。C++ の対象別適合率と JavaScript のスケール順位、Core 6.0 のコード進行を確認。DAW と自動割り当ては未検証。"
     ],
     "es": [
       "Análisis de acordes y escalas",
-      "Windows x64, Python 3.12 y Node 24. Core 6.0 y OSTFP, JSON Lines. Sin pruebas con DAW ni LLM."
+      "Windows x64 MSVC 19.44, Node 24 y Python 3.12. Ajuste por ámbito en C++, escalas en JS y cifrado Core 6.0. Sin DAW ni asignación automática."
     ],
     "zh": [
       "和弦与音阶分析",
-      "Windows x64、Python 3.12 和 Node 24。Core 6.0、OSTFP、JSON Lines。未测试实际 DAW 或 LLM。"
+      "Windows x64 MSVC 19.44、Node 24 和 Python 3.12。已验证 C++ 分范围符合率、JS 音阶排序与 Core 6.0 和弦进行。未验证 DAW 或自动分配。"
     ]
   },
   "score-io": {

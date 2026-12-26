@@ -3,26 +3,26 @@
     "en": {
       "name": "Chord and scale analysis",
       "purpose": "Rank chord inversions and scales from a pitch set, saved notes or a chord chart.",
-      "status": "Local ZIP 0.1.0-rc.1 · Windows x64, Python 3.12 and Node 24. Core 6.0 and OSTFP, JSON Lines. No live DAW or LLM test.",
-      "links": "[Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+      "status": "0.2.0-rc.1 · Windows x64 MSVC 19.44, Node 24 and Python 3.12. C++ scoped fits, JS scale ranking and Core 6.0 charts. No DAW or automatic assignment.",
+      "links": "[Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "ja": {
       "name": "コード・スケール解析",
       "purpose": "構成音、保存したノート、コード進行から転回形とスケールの候補を調べます。",
-      "status": "ローカル ZIP 0.1.0-rc.1 · Windows x64、Python 3.12 と Node 24。Core 6.0、OSTFP、JSON Lines。実機 DAW と LLM は未検証。",
-      "links": "[コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+      "status": "0.2.0-rc.1 · Windows x64 MSVC 19.44、Node 24、Python 3.12。C++ の対象別適合率と JavaScript のスケール順位、Core 6.0 のコード進行を確認。DAW と自動割り当ては未検証。",
+      "links": "[コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "es": {
       "name": "Análisis de acordes y escalas",
       "purpose": "Compara inversiones y escalas a partir de alturas, notas guardadas o cifrado de acordes.",
-      "status": "ZIP local 0.1.0-rc.1 · Windows x64, Python 3.12 y Node 24. Core 6.0 y OSTFP, JSON Lines. Sin pruebas con DAW ni LLM.",
-      "links": "[Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+      "status": "0.2.0-rc.1 · Windows x64 MSVC 19.44, Node 24 y Python 3.12. Ajuste por ámbito en C++, escalas en JS y cifrado Core 6.0. Sin DAW ni asignación automática.",
+      "links": "[Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "zh": {
       "name": "和弦与音阶分析",
       "purpose": "根据音级集合、已保存的音符或和弦进行比较转位与音阶候选。",
-      "status": "本地 ZIP 0.1.0-rc.1 · Windows x64、Python 3.12 和 Node 24。Core 6.0、OSTFP、JSON Lines。未测试实际 DAW 或 LLM。",
-      "links": "[和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+      "status": "0.2.0-rc.1 · Windows x64 MSVC 19.44、Node 24 和 Python 3.12。已验证 C++ 分范围符合率、JS 音阶排序与 Core 6.0 和弦进行。未验证 DAW 或自动分配。",
+      "links": "[和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     }
   },
   "xml-status": {

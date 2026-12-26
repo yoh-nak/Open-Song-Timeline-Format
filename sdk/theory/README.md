@@ -1,15 +1,19 @@
-# OSTF Theory 0.1.0-rc.1
+# OSTF Theory 0.2.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [JSON Schema](request.schema.json)
 
 Machine-assisted guide · 機械支援によるガイド · Guía con asistencia automática · 机器辅助编写
 
 <a id="en"></a>
+
+[Chord review, functions and 24 scales](analysis.md#en) · C++17 / JavaScript
 ## Chords and scales
 
 Send MIDI notes to identify an inversion. Use pitch classes for an unordered set with no known bass. For a project, compare saved notes with the written chords in separate calls. The chart below shows the first four windows of the published example. Both C major and A natural minor cover the whole chart. Coverage measures the share of input weight explained by a candidate. It cannot establish the key. Run the [example](#run) on a control thread and compare the project digest before displaying results.
 
 <a id="ja"></a>
+
+[コード候補・和声機能と24種類のスケール](analysis.md#ja) · C++17 / JavaScript
 ## コードとスケール
 
 鍵盤の最低音から転回形も調べるときは `midi`、オクターブや低音の情報がない構成音には `classes` を使います。例えばミ・ソ・ドの MIDI 入力は C/E、ド・ミ・ソ・ラの構成音集合には C6 と Am7 が候補になります。
@@ -19,11 +23,15 @@ Send MIDI notes to identify an inversion. Use pitch classes for an unordered set
 [実行例](#run)のように DAW の制御スレッドから呼び出し、結果の SHA-256 が現在の入力と一致することを確認してください。LLM にはホストが選んだファイルだけを渡し、[入力定義](request.schema.json)で要求を検査します。無音では候補が空になり、音が3種類未満の区間ではコードを返しません。対象外のラベルや不正な範囲はエラーです。解析でスコアを書き換えることはありません。
 
 <a id="es"></a>
+
+[Acordes, funciones y 24 escalas](analysis.md#es) · C++17 / JavaScript
 ## Acordes y escalas
 
 Usa MIDI para identificar inversiones o clases de altura cuando se desconoce el bajo. Compara las notas guardadas y las etiquetas de acordes en consultas separadas. La figura muestra las cuatro primeras ventanas del ejemplo. Do mayor y la menor natural cubren toda la progresión. La cobertura mide la proporción del peso explicado por cada candidato y no determina la tonalidad. Ejecuta el [ejemplo](#run) en el hilo de control y comprueba el resumen del proyecto.
 
 <a id="zh"></a>
+
+[和弦候选、和声功能与24种音阶](analysis.md#zh) · C++17 / JavaScript
 ## 和弦与音阶
 
 用 MIDI 最低音识别转位，低音未知时使用音级集合。分别查询已保存的音符和和弦标签即可比较两者。下图显示示例的前四个区间。C 大调和 A 自然小调都包含整个和弦进行中的所有音。覆盖率表示候选包含的输入权重比例，无法单独确定调性。在控制线程运行[示例](#run)，显示结果前请核对项目摘要。
