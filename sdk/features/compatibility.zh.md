@@ -4,7 +4,7 @@
 
 [← SDK 功能目录与支持情况](README.zh.md) · 本文使用机器辅助编写。
 
-[和弦与音阶分析](../theory/README.md#zh) · Core 6.0 / OSTFP / MIDI / JSON Lines · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh)
+[和弦与音阶分析](../theory/README.md#zh) · Core 6.0 / OSTFP / MIDI / JSON Lines · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh)
 
 <a id="capabilities"></a>
 **[各功能的成熟度](maturity.zh.md) · [各目标集成情况](maturity.zh.md#integration)**

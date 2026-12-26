@@ -20,7 +20,7 @@ Rank chord inversions and scales from a pitch set, saved notes or a chord chart.
 
 | Current support | Usage and evidence |
 |---|---|
-| Local ZIP 0.2.0-rc.1 · Windows x64 MSVC 19.44, Node 24 and Python 3.12. C++ scoped fits, JS scale ranking and Core 6.0 charts. No DAW or automatic assignment. | [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| 0.3.0-rc.1 · Windows x64 MSVC 19.44, JUCE 9.0.5 script engine, Node 24 and Python 3.12. Song planning, host style weights and Core additions. No live DAW swap. | [Plan scales across a song](../theory/planning.md#en) · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## Notation / MusicXML

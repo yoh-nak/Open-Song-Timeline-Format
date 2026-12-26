@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {runInNewContext} from "node:vm";
+import {planScales,proposeScales,selectAssignments,inspectSelection} from "./plan.mjs";
+import {scaleIds,scaleNotes} from "./scales.mjs";
+import {parseSymbol} from "./chart.mjs";
+
+const chords=["Dm7","G7","Cmaj7"].map((label,i)=>({id:"h"+i,label,start:i*480,duration:480}));
+const tonic={step:"C",alter:0};
+const intervals=[0,2,4,5,7,9,11];
+const key={state:"tonal",mode:"major",tonic};
+const score={format:"OSTF",version:"6.0.0",ppq:480,song:{key},timeline:{},
+  tracks:[{id:"lead",trackType:"melodic"},{id:"kit",trackType:"drum"}],harmony:{chords,scales:[]}};
+const before=JSON.stringify(score);
+const plan=planScales(score);
+assert.deepEqual(plan.map(x=>x.choice.id),["dorian","mixolydian","ionian"]);
+assert.ok(plan.every(r=>r.action==="apply" && r.proposal.duration===480));
+assert.equal(JSON.stringify(score),before);
+const detail=inspectSelection(plan,"h1","mixolydian",[0,4,7]);
+assert.deepEqual(detail.common,[7,0,4]);
+assert.equal(detail.matrix.length,3);
+assert.ok(detail.moves.some(m=>m.from===5 && m.to===4 && m.delta===-1));
+assert.throws(()=>inspectSelection(plan,"missing","ionian"));
+const catalog=scaleIds.map(id=>scaleNotes(id,tonic,parseSymbol("C")).map(n=>n.interval));
+const reverse=structuredClone(score);
+reverse.harmony.chords.reverse();
+assert.deepEqual(selectAssignments(reverse,catalog).map(x=>[x.id,x.root,x.mode]),
+  [["h2",0,0],["h1",7,4],["h0",2,1]]);
+assert.throws(()=>selectAssignments(score,[[0,1]]));
+assert.throws(()=>selectAssignments(score,[[0,0]]));
+const keys=["balanced","smooth","tension"];
+const approaches=["key","chord","performance"];
+for (const strategy of keys) for (const approach of approaches) {
+  const weights={h1:{altered:23}};
+  const table=planScales(score,{strategy,approach,styleWeights:weights});
+  const fn=planScales(score,{strategy,approach},(ctx,s)=>weights[ctx.id]?.[s.id]??0);
+  assert.deepEqual(table,fn);
+  assert.ok(table[1].ranked.find(x=>x.scale.id==="altered").style===23);
+}
+assert.throws(()=>planScales(score,{strategy:"unknown"}));
+assert.throws(()=>planScales(score,{styleWeights:{h0:{nope:2}}}));
+assert.throws(()=>planScales(score,{},()=>NaN));
+assert.throws(()=>planScales(score,{target:"kit"}));
+assert.throws(()=>planScales(score,{target:"absent"}));
+const changed=structuredClone(score);
+changed.timeline.keyChanges=[{at:480,key},{at:1100,key}];
+const split=planScales(changed);
+assert.ok(split[1].ranked.every(s=>s.left===0));
+assert.equal(split[2].action,"caution");
+assert.equal(split[2].proposal,null);
+const rest=structuredClone(score);
+rest.harmony.chords[0].duration=240;
+assert.ok(planScales(rest)[0].ranked.every(s=>s.right===0));
+const authored=structuredClone(score);
+authored.harmony.scales=[{id:"old",start:0,duration:480,tonic,intervals:[0,1,2]},
+  {id:"partial",start:510,duration:30,tonic,intervals}];
+const keep=planScales(authored);
+assert.equal(keep[0].choice.id,"fixed");
+assert.deepEqual(keep.map(r=>r.action),["preserved","overlap","apply"]);
+assert.equal(planScales(authored,{mode:"replace"})[0].proposal.existingId,"old");
+authored.tracks[0].directions=[{id:"ref",start:0,duration:480,type:"improvisation",
+  parameters:{pitchSource:{type:"harmonyScales",scaleIds:["old"]}}}];
+assert.equal(planScales(authored,{mode:"replace"})[0].action,"referenced");
+assert.equal(planScales(authored,{mode:"replace",target:"lead"})[0].action,"preserved");
+const ambiguous=structuredClone(score);
+delete ambiguous.song.key;
+ambiguous.harmony.chords[0].label="D5";
+assert.equal(planScales(ambiguous)[0].action,"caution");
+const expressive={approach:"performance",allowExpressive:true,styleWeights:{h0:{song_mode:95}}};
+assert.notEqual(planScales(score,expressive)[0].choice.id,"song_mode");
+assert.equal(planScales(score,{...expressive,target:"lead"})[0].choice.id,"song_mode");
+assert.equal(planScales(score,{...expressive,target:"lead",adherence:"strict"})[0].action,"caution");
+const context={ppq:480,startTick:60,endTick:1380,chords,scales:[
+  {id:"scale.sdk.60",start:200,duration:400},{id:"b",start:210,duration:30},{id:"c",start:580,duration:100}]};
+const changes=proposeScales(context);
+assert.deepEqual(changes.map(x=>[x.start,x.duration]),[[60,140],[680,280],[960,420]]);
+assert.equal(changes[0].id,"scale.sdk.60.1");
+assert.deepEqual(proposeScales({...context,scales:[{id:"all",start:0,duration:1440}]}),[]);
+assert.throws(()=>proposeScales({...context,endTick:60}));
+assert.throws(()=>proposeScales({...context,chords:[chords[0],chords[0]]}));
+const embedded=execFileSync(process.execPath,[fileURLToPath(new URL("./embed.mjs",import.meta.url))],{encoding:"utf8"});
+const api=runInNewContext(embedded+"\nostfTheory");
+assert.equal(JSON.stringify(api.planScales(score)),JSON.stringify(plan));
+assert.equal(JSON.stringify(api.proposeScales(context)),JSON.stringify(changes));
+const unknown=structuredClone(score);
+unknown.harmony.chords[1].label="N.C.";
+const unresolved=planScales(unknown);
+assert.equal(unresolved[1].action,"unsupported");
+assert.equal(unresolved[1].choice,null);
+assert.equal(unresolved[1].proposal,null);
+assert.deepEqual(inspectSelection(unresolved,"h0","dorian").moves,[]);
+assert.throws(()=>selectAssignments(unknown,catalog));
+assert.equal(proposeScales({...context,scales:[],chords:unknown.harmony.chords}).length,2);
+const changedIds=structuredClone(score);
+changedIds.harmony.chords[0].id="__proto__";
+assert.equal(planScales(changedIds)[0].id,"__proto__");
+const overlapping=structuredClone(score);
+overlapping.harmony.chords[0].duration=481;
+assert.throws(()=>planScales(overlapping));
+const protectedScope=structuredClone(score);
+protectedScope.harmony.scales=[{id:"multi",start:0,duration:480,tonic,intervals,
+  targets:[{type:"chord",id:"h0"},{type:"track",id:"lead"}]}];
+assert.equal(planScales(protectedScope,{mode:"replace"})[0].action,"preserved");
+console.log("Sequence, ranking, protections, catalogue, gap proposals and embedded script OK");

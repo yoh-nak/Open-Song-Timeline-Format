@@ -38,7 +38,7 @@ function degrees(id, tonic) {
   });
 }
 
-function harmony({root, intervals, colors}) {
+export function chordProfile({root, intervals, colors}) {
   if (!Array.isArray(intervals) || !intervals.length || intervals.length > 128 ||
       !intervals.every(Number.isSafeInteger)) throw RangeError("Expected explicit chord intervals");
   const base = pitch(root);
@@ -61,11 +61,11 @@ function harmony({root, intervals, colors}) {
   if (colors !== undefined && (!Array.isArray(colors) || !colors.every(has)))
     throw RangeError("Color must be a chord class relative to the root");
   return {base, family, essential, offsets, pcs: offsets.map(x => mod(base+x)),
-          colors: colors ?? offsets.filter(x => ![0,3,4,7,10,11].includes(x))};
+          colors: colors ? [...colors] : offsets.filter(x => ![0,3,4,7,10,11].includes(x))};
 }
 
 export function scaleNotes(id, tonic, chord) {
-  const c = harmony(chord);
+  const c = chordProfile(chord);
   return degrees(id, tonic).map(n => {
     const passing = (id === "bebop_major" && n.interval === 8) ||
                     (id === "bebop_dominant" && n.interval === 11);
@@ -80,7 +80,7 @@ export function scaleNotes(id, tonic, chord) {
 
 export function voiceLeading(chord, next) {
   if (next == null) return [];
-  const c = harmony(chord), target = harmony(next);
+  const c = chordProfile(chord), target = chordProfile(next);
   const guides = c.offsets.filter(i => [3,4,9,10,11].includes(i)).slice(0,3);
   return (guides.length ? guides : [0]).map(i => {
     const from = mod(c.base+i);
@@ -105,8 +105,8 @@ const pools = {
 export function recommend(chord, {next, key, melody = [], estimate, bluesTonic} = {}) {
   if (!Array.isArray(melody) || melody.length > 128 ||
       !melody.every(p => Number.isInteger(p) && p >= 0 && p < 12)) throw RangeError("Expected melody classes");
-  const c = harmony(chord);
-  const target = next == null ? null : harmony(next);
+  const c = chordProfile(chord);
+  const target = next == null ? null : chordProfile(next);
   const motion = target && c.family === "dominant" ? mod(c.base-target.base) : null;
   const minor = motion === 7 && ["minor","minorMajor","halfDim"].includes(target.family);
   const choices = pools[c.family].split(" ").map(id => ({id, tonic:chord.root}));
@@ -156,7 +156,7 @@ export function chartContext(chords, onsets, sections = [], openingKey = null) {
   if (chords.length !== onsets.length || chords.length > 4096 ||
       onsets.some((t,i) => !Number.isSafeInteger(t) || t < 0 || (i && t <= onsets[i-1])))
     throw RangeError("Expected ordered chord onsets");
-  const rows = chords.map(harmony);
+  const rows = chords.map(c=>c===null?{base:null,offsets:[]}:chordProfile(c));
   const dom = rows.filter(c => c.family === "dominant");
   let bluesTonic = null, best = 0;
   if (rows.length >= 8 && dom.length >= rows.length*0.72) {

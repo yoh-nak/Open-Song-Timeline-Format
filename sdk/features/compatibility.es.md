@@ -4,7 +4,7 @@
 
 [← Catálogo de funciones y compatibilidad del SDK](README.es.md) · Texto con asistencia automática.
 
-[Análisis de acordes y escalas](../theory/README.md#es) · Core 6.0 / OSTFP / MIDI / JSON Lines · [Acordes, funciones y 24 escalas](../theory/analysis.md#es)
+[Análisis de acordes y escalas](../theory/README.md#es) · Core 6.0 / OSTFP / MIDI / JSON Lines · [Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Planificar escalas para una canción](../theory/planning.md#es)
 
 <a id="capabilities"></a>
 **[Madurez por función](maturity.es.md) · [Estado de integración](maturity.es.md#integration)**

@@ -4,7 +4,7 @@
 
 [← SDK feature reference](README.md) · Machine-assisted text.
 
-[Chord and scale analysis](../theory/README.md#en) · Core 6.0 / OSTFP / MIDI / JSON Lines · [Chord review, functions and 24 scales](../theory/analysis.md#en)
+[Chord and scale analysis](../theory/README.md#en) · Core 6.0 / OSTFP / MIDI / JSON Lines · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Plan scales across a song](../theory/planning.md#en)
 
 <a id="capabilities"></a>
 **[Maturity by feature](maturity.md) · [Integration readiness](maturity.md#integration)**

@@ -4,7 +4,7 @@
 
 [← SDK機能カタログと対応状況](README.ja.md) · 機械支援で作成した資料です。
 
-[コード・スケール解析](../theory/README.md#ja) · Core 6.0 / OSTFP / MIDI / JSON Lines · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja)
+[コード・スケール解析](../theory/README.md#ja) · Core 6.0 / OSTFP / MIDI / JSON Lines · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja)
 
 <a id="capabilities"></a>
 **[機能別の成熟度](maturity.ja.md) · [接続先別の結合状況](maturity.ja.md#integration)**

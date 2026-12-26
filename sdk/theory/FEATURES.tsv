@@ -2,3 +2,4 @@ Feature	Distribution	Public API or ABI	OS scope (verified only)	Host evidence (n
 Chord and scale analysis	Independent source	ostf_theory.analyze and ostf.theory/1 JSON Lines	Windows x64	Python 3.12.16 and Node 24.19.0 subprocess, no DAW or LLM	Preview	README.md
 Native chord review and scoped harmony	Independent source	ostf::theory::Index, Timeline, functions	Windows x64	MSVC 19.44 C++17 standalone assertions, no DAW	Preview	analysis.md
 Contextual scale ranking	Independent source	analyzeChart, parseSymbol, chartContext, scaleNotes, recommend, voiceLeading	Windows x64	Node 24.19.0 ES modules, no DAW	Preview	analysis.md
+Whole-song scale planning	Independent source	planScales, selectAssignments, inspectSelection, chordProfile, analyzeHarmony, proposeScales	Windows x64	Node 24.19.0, JUCE 9.0.5 script engine and Python SDK 1.1.28 revision 1 draft additions. No live DAW	Preview	planning.md

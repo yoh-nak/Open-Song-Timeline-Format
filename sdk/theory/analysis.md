@@ -1,15 +1,19 @@
-# Theory 0.2.0-rc.1
+# Theory 0.3.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [C++17](#native) · [JavaScript](#js) · [Python](README.md#api)
 
 Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Plan scales across a song](planning.md#en)
 ## Review a chord and choose a scale
 
 Use the C++ index when changing one part of an arrangement. All sounding parts determine three chord suggestions, including incomplete voicings. The selected part supplies its own fit. A held note contributes only its overlap with each region. Use JavaScript to compare scales against a melody and the next chord. Results stay separate from saved events.
 
 <a id="ja"></a>
+
+[曲全体のスケール選択と空き区間への提案](planning.md#ja)
 ## 編集したパートとコード、スケールの関係を調べる
 
 C++ の Index は、全パートで鳴っている音から構成音の省略も許してコードを3つ提案します。選択パートだけの適合率も確認できます。長く伸ばした音は各区間に重なった分だけ数えます。転調やセクションの境界で表示を分けても、コード全体の適合率を保持します。
@@ -19,11 +23,15 @@ JavaScript では、次のコードへの進行と旋律を考慮して24種類�
 この版で追加した C++ と JavaScript は直接呼び出す独立モジュールです。既存の Python と JSON Lines の候補数・判定方法は変わりません。ジャンル別の順位補正、曲全体への自動割り当て、編集の確定や取り消し、実際の DAW との統合は検証範囲外です。
 
 <a id="es"></a>
+
+[Planificar escalas para una canción](planning.md#es)
 ## Revisar un acorde y elegir una escala
 
 El índice C++ propone tres acordes a partir del conjunto, incluso con voces incompletas. Mide por separado el ajuste de la pista elegida. Cada nota sostenida cuenta solo durante su solapamiento con el intervalo. JavaScript compara las escalas con la melodía y la resolución siguiente. Las sugerencias no modifican los eventos guardados.
 
 <a id="zh"></a>
+
+[整曲音阶选择与空白区间提案](planning.md#zh)
 ## 检查和弦并选择音阶
 
 C++ 索引根据所有声部给出三个候选和弦，允许缺音，另行计算所选音轨的符合率。延音只按各区间内的重叠时长计入。JavaScript 根据旋律和下一个和弦比较音阶。建议不会修改已保存的事件。

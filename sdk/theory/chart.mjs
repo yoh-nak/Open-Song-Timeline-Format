@@ -79,9 +79,19 @@ function melodyGates(score) {
   return gates.sort((a,b) => a.start-b.start);
 }
 
-export function analyzeChart(score) {
+export function analyzeChart(score, {includeContext = false, skipUnknown = false} = {}) {
   if (score.format !== "OSTF" || score.version !== "6.0.0" || "clipChoices" in score)
     throw RangeError("Expected a Core 6.0.0 Score without Clip Choices");
+  return analyzeRows(score,includeContext,skipUnknown);
+}
+
+// A negotiated harmony context contains no Score edition or melody. Do not
+// infer metadata or a master document from this bounded projection.
+export function analyzeHarmony(chords) {
+  return analyzeRows({song:{},timeline:{},tracks:[],harmony:{chords}},false,true);
+}
+
+function analyzeRows(score,includeContext,skipUnknown) {
   const changes = [...(score.timeline.keyChanges ?? [])].sort((a,b) => a.at-b.at);
   if (changes.some((k,i) => !Number.isSafeInteger(k.at) || k.at < 0 ||
       (i > 0 && changes[i-1].at === k.at))) throw RangeError("Ambiguous key changes");
@@ -92,13 +102,20 @@ export function analyzeChart(score) {
     if (typeof row.id !== "string" || !row.id || ids.has(row.id) || row.start < 0 ||
         (i && row.start < endOf(chart[i-1]))) throw RangeError("Missing ID, duplicate or overlapping chord");
     ids.add(row.id);
-    if (row.intervals === undefined && row.root === undefined) return parseSymbol(row.label);
+    if (row.intervals === undefined && row.root === undefined) {
+      try { return parseSymbol(row.label); }
+      catch (error) {
+        if (skipUnknown && error instanceof RangeError && typeof row.label==="string") return null;
+        throw error;
+      }
+    }
     if (!row.root || !row.intervals) throw RangeError("Incomplete structured chord " + row.id);
     return {root:row.root,intervals:row.intervals};
   });
   const gates = melodyGates(score);
   let key = score.song.key, change = 0, gate = 0, active = [], budget = 2000000;
-  const initial = changes.filter(k => k.at <= chart[0]?.start).at(-1)?.key ?? key;
+  let initial = key;
+  for (const k of changes) if (k.at <= chart[0]?.start) initial = k.key;
   const {estimates,bluesTonic} = chartContext(chords,chart.map(x=>x.start),score.timeline.sections,
     initial?.state==="tonal" ? initial : null);
   return chart.map(({id,start},i) => {
@@ -117,8 +134,13 @@ export function analyzeChart(score) {
     const next = chart[i+1]?.start === end ? chords[i+1] : null;
     const tonal = key?.state === "tonal" ? key : null;
     const estimate = tonal ? null : estimates[i];
-    return {id, estimate, bluesTonic, startTick:start, endTick:end, keyChanges:boundaries, melody, noteCount:active.length,
-            candidates:recommend(chords[i],{next,key:tonal,melody,estimate,bluesTonic}),
-            motion:voiceLeading(chords[i],next)};
+    const context = includeContext ? {
+      chord: chords[i] && {root:{...chords[i].root}, intervals:[...chords[i].intervals]},
+      key: tonal ? {tonic:{...tonal.tonic}, mode:tonal.mode} : null,
+      keyEvent: change,
+    } : undefined;
+    return {id, ...(context && {context}), estimate, bluesTonic, startTick:start, endTick:end, keyChanges:boundaries, melody, noteCount:active.length,
+            candidates:chords[i]?recommend(chords[i],{next,key:tonal,melody,estimate,bluesTonic}):[],
+            motion:chords[i]?voiceLeading(chords[i],next):[]};
   });
 }
