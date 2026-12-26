@@ -272,6 +272,27 @@
       "核对原件、设备、渲染器及状态，返回 blocked 或 requires-check 及原因。"
     ]
   },
+  "midi-events": {
+    "area": "conversion",
+    "level": "preview",
+    "target": "../../examples/sdk/conversion-host/README.md#midi{lang}",
+    "en": [
+      "MIDI events · SMF 0/1",
+      "Windows x64 · C++20 worker, PPQ 960. Preserves absolute ticks, tempo, meter, lyrics and controllers. Host pairs notes. No SMPTE."
+    ],
+    "ja": [
+      "MIDIイベント相互変換 · SMF 0/1",
+      "Windows x64のC++20例で960 PPQの絶対tick、テンポ、拍子、歌詞、制御情報を往復。発音開始・終了の対応付けはホスト側です。SMPTE非対応。"
+    ],
+    "es": [
+      "Eventos MIDI · SMF 0/1",
+      "Windows x64 · C++20, 960 PPQ. Conserva tiempos, tempo, compás, letras y controles. El anfitrión empareja las notas. Sin SMPTE."
+    ],
+    "zh": [
+      "MIDI 事件互转 · SMF 0/1",
+      "Windows x64 上用 C++20 核对960 PPQ绝对时刻、速度、拍号、歌词和控制信息。宿主配对音符。不支持SMPTE。"
+    ]
+  },
   "exchange-dawproject": {
     "area": "conversion",
     "level": "preview",
@@ -362,19 +383,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Develop Python, Windows x64. XSD 4.0 + Verovio 5.6.0, 16 regroupings, 118 tuplets, 46 silent pickups, 92 omitted voices, 92 tied pickups, 28 partial ties. MXL. No DAW/audio."
+      "Develop Python, Windows x64. XSD 4.0 + Verovio 5.6.0, 16 regroupings, 118 tuplets, 46 silent pickups, 92 omitted voices, 92 tied pickups, 28 partial ties. MXL. No DAW/audio. C++20 · XML/MXL"
     ],
     "ja": [
       "MusicXML相互変換",
-      "開発版Python、Windows x64。XSD 4.0とVerovio 5.6.0で5/8・7/8の連桁変更16例、連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、部分タイ28例。MXL往復済み。DAW・音声未検証。"
+      "開発版Python、Windows x64。XSD 4.0とVerovio 5.6.0で5/8・7/8の連桁変更16例、連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、部分タイ28例。MXL往復済み。DAW・音声未検証。 C++20 · XML/MXL"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Python develop, Windows x64. XSD 4.0 y Verovio 5.6.0, 16 reagrupaciones, 118 grupos, 46 anacrusas mudas, 92 voces omitidas, 92 anacrusas ligadas, 28 ligaduras parciales. Sin DAW."
+      "Python develop, Windows x64. XSD 4.0 y Verovio 5.6.0, 16 reagrupaciones, 118 grupos, 46 anacrusas mudas, 92 voces omitidas, 92 anacrusas ligadas, 28 ligaduras parciales. Sin DAW. C++20 · XML/MXL"
     ],
     "zh": [
       "MusicXML 双向转换",
-      "开发版 Python，Windows x64。XSD 4.0 和 Verovio 5.6.0 验证16例符杠重组、118例连音、46例休止弱起、省略声部和弱起延音线各92例、28例部分延音线。MXL 往返。未测试 DAW 或音频。"
+      "开发版 Python，Windows x64。XSD 4.0 和 Verovio 5.6.0 验证16例符杠重组、118例连音、46例休止弱起、省略声部和弱起延音线各92例、28例部分延音线。MXL 往返。未测试 DAW 或音频。 C++20 · XML/MXL"
     ]
   },
   "musicxml": {
@@ -404,19 +425,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "Compressed MXL interchange",
-      "Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks. Beam replay checked."
+      "Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks. Beam replay checked. C++20 · XML/MXL"
     ],
     "ja": [
       "圧縮MXL相互変換",
-      "Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 連桁の再照合を確認。"
+      "Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 連桁の再照合を確認。 C++20 · XML/MXL"
     ],
     "es": [
       "Intercambio MXL comprimido",
-      "CLI Python, una partitura de hasta 1 MiB. Cinco casos de ida y vuelta con control del índice, CRC y XML. Barras verificadas."
+      "CLI Python, una partitura de hasta 1 MiB. Cinco casos de ida y vuelta con control del índice, CRC y XML. Barras verificadas. C++20 · XML/MXL"
     ],
     "zh": [
       "压缩 MXL 互转",
-      "Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。 已核对符杠。"
+      "Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。 已核对符杠。 C++20 · XML/MXL"
     ]
   },
   "xml-export": {
@@ -719,19 +740,19 @@
     "target": "conversion{lang}.md#pdf-export",
     "en": [
       "Score PDF export · OSTF → PDF",
-      "Python CLI, ReportLab 4.4.9. A4 treble melody, 3/4 or 4/4, 1–64 bars. Checks page count, cross-reference offset and file ending."
+      "Python CLI, ReportLab 4.4.9. A4 treble melody, 3/4 or 4/4, 1–64 bars. Checks page count, cross-reference offset and file ending. C++20 · 16 bars"
     ],
     "ja": [
       "楽譜PDF書出 · OSTF → PDF",
-      "Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。"
+      "Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。 C++20 · 16 bars"
     ],
     "es": [
       "Exportar partitura · OSTF → PDF",
-      "CLI Python, ReportLab 4.4.9. A4, melodía en clave de sol, 3/4 o 4/4, 1–64 compases. Verifica páginas, posición de referencias y fin de archivo."
+      "CLI Python, ReportLab 4.4.9. A4, melodía en clave de sol, 3/4 o 4/4, 1–64 compases. Verifica páginas, posición de referencias y fin de archivo. C++20 · 16 bars"
     ],
     "zh": [
       "乐谱 PDF 导出 · OSTF → PDF",
-      "Python CLI、ReportLab 4.4.9。A4 高音谱号单声部，3/4 或 4/4，1–64 小节。保存前检查页数、交叉引用表位置及文件末尾。"
+      "Python CLI、ReportLab 4.4.9。A4 高音谱号单声部，3/4 或 4/4，1–64 小节。保存前检查页数、交叉引用表位置及文件末尾。 C++20 · 16 bars"
     ]
   },
   "recognition-verification": {

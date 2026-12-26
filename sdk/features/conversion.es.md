@@ -76,7 +76,7 @@ Crea una partitura vectorial A4 de una melodía Core o de un candidato revisado.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares. | [Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares. Proceso v1 · C++20, 16 compases con 4.4.10. Sin anfitrión. | [Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#es) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · importación
@@ -94,4 +94,4 @@ Crea una partitura Core desde MusicXML o intercambia varias partes con letra.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) |
+| Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas. Proceso v1 · C++20, dos voces en ambas direcciones. Sin anfitrión. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) · [C++20](../../examples/sdk/conversion-host/README.md#es) |

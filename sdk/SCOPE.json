@@ -390,7 +390,7 @@
     "protocol": 1,
     "command": "python -m ostf_sdk.conversion_worker",
     "distribution": "Branch wheel with C++20 client source, separate from released SDK 1.1.28",
-    "directions": ["ostf@6.0.0 <-> dawproject@1.0", "ostf@6.0.0 -> svp@100, vsqx@4, ustx@0.6", "voices-v1 OSTF 5.1.0/5.2.0/5.4.0/6.0.0 -> svp@113, vsqx@4, ustx@0.6", "arrangement@1 <-> dawproject@1.0"],
+    "directions": ["ostf@6.0.0 <-> dawproject@1.0", "ostf@6.0.0 -> svp@100, vsqx@4, ustx@0.6", "voices-v1 OSTF 5.1.0/5.2.0/5.4.0/6.0.0 -> svp@113, vsqx@4, ustx@0.6", "arrangement@1 <-> dawproject@1.0", "ostf@6.0.0 <-> musicxml@4.0, mxl@4.0", "ostf@6.0.0 -> score-pdf@1", "midi-events@1 <-> smf@0, smf@1"],
     "scope": "4 MiB frames. Original note routes at 480 PPQ, fixed tempo and 4/4. Built-in voices-v1 permits step tempo and bar-aligned changes. arrangement@1 carries clips, mixer and embedded PCM WAV. Optional LibreSVIP 2.9.3 for trusted vocal outputs. One pending candidate per worker.",
     "guide": "examples/sdk/conversion-host/README.md",
     "verification": ["sdk/python/tests/test_conversion_worker.py", "examples/sdk/conversion-host/check_installed.py", "examples/sdk/conversion-host/check_external.py"]

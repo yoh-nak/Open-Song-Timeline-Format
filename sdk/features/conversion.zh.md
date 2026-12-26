@@ -76,7 +76,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| 预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 工作进程 v1 用 C++20 和 4.4.10 核对16小节。宿主未验证。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · 部分导入
@@ -94,4 +94,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) |
+| 预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 工作进程 v1 在 C++20 中双向核对两个声部。宿主未验证。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |

@@ -15,6 +15,8 @@ from . import SdkError, describe_capabilities
 from . import _dawproject as daw, _vocal_exchange as vocal
 from . import _vocal_arrangement as arrangement
 from . import _arrangement_archive as archive_model
+from . import _notation_worker as notation
+from . import _midi_events as midi
 from ._json import parse_json
 from ._note_exchange import LIMIT
 
@@ -54,7 +56,7 @@ def capabilities():
                         for t in VOCALS] + arrangement.routes() +
                        [dict(source=s, target=t, options=["resolveNotes"] if s == DAW else [], profile="arrangement-v1",
                              constantTempo=False, timeUnit="beats", maxAssets=64)
-                        for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))])
+                        for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes())
 
 
 def core_scope(data, ids, singing):
@@ -172,6 +174,12 @@ def prepare(req, data):
             "unsupported", "OPTION", "/")
     src, dst = req["source"], req["target"]
     opts = req.get("options", {})
+    if (src, dst) in midi.PAIRS:
+        require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return midi.convert(src, dst, data, require)
+    if (src, dst) in notation.PAIRS:
+        require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return notation.convert(src, dst, data, require)
     if (src, dst) in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW)):
         require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return archive_model.convert(src, dst, data, require, opts)

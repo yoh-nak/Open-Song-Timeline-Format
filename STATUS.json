@@ -30356,6 +30356,16 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationMidiV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "282c4a7df9294a8578fa42175a267b1e8d7a3b60",
+    "wheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "3bce244998e87ea3162f91a06081a0edc64ad1e6f361219977a535d94dbd3e53",
+    "implementation": "sdk/python/src/ostf_sdk/_notation_worker.py and _midi_events.py via conversion_worker.py, branch only.",
+    "verification": "Windows x64 CPython 3.12.14. 18 worker, 10 CLI, 40 MusicXML and 6 PDF tests. Installed C++20 client accepted 19 transactions, including SMF 0 and 1, MusicXML and MXL in both directions, PDF export with local ReportLab 4.4.10. The 16-bar single page was rendered and inspected. See examples/sdk/conversion-host/README.md.",
+    "limits": "No app or macOS verification. MIDI events require host mapping. No PDF recognition. No release.",
+    "next": "Check host adoption and cancellation on live state, media, ChordPro, project I/O and remaining notation coverage."
+  },
   "conversionArrangementV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "7a59c221be5d78d95acd3e84862754da79242e15",

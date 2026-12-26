@@ -69,7 +69,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 19)
+            self.assertEqual(len(r["routes"]), 28)
             self.assertFalse(r["routes"][2]["codecInstalled"])
             self.failure(VOCAL[0], SOURCE, "unsupported", "CODEC_REQUIRED")
 
@@ -204,6 +204,62 @@ class Worker(unittest.TestCase):
         self.assertEqual(root.find(".//Clip").get("time"), "4")
         self.assertEqual(root.find(".//Clip").get("duration"), "3")
         self.assertEqual(root.find(".//Note").get("time"), "1")
+
+    def test_notation(self):
+        raw = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
+        incoming = dict(source="musicxml@4.0", target=worker.CORE)
+        meta, score = convert(incoming, raw)
+        self.assertEqual(meta["report"]["voices"], 2)
+        for target in ("mxl@4.0", "musicxml@4.0"):
+            meta, data = convert(dict(source=worker.CORE, target=target), score)
+            self.assertTrue(meta["report"]["projectionChecked"])
+            _, again = convert(dict(source=target, target=worker.CORE), data)
+            self.assertEqual(json.loads(again)["notation"], json.loads(score)["notation"])
+        self.failure(dict(incoming, source="mxl@4.0"), raw, "invalid", "CONTAINER")
+        self.failure(incoming, raw[:-20], "invalid", "CONTENT")
+        self.failure(dict(incoming, trackIds=["a"]), raw, "unsupported", "OPTION")
+        self.failure(incoming, b"x" * 1048577, "limit", "SCORE_SIZE")
+
+    def test_print(self):
+        score = (ROOT.parent / "score-pdf/meadow.ostf").read_bytes()
+        route = dict(source=worker.CORE, target="score-pdf@1")
+        with patch.object(worker.notation, "pdf_version", return_value=None):
+            self.failure(route, score, "unsupported", "CODEC_REQUIRED")
+        if worker.notation.pdf_version() in ("4.4.9", "4.4.10"):
+            h, doc = convert(route, score)
+            self.assertTrue(h["report"]["structureChecked"])
+            self.assertTrue(doc.startswith(b"%PDF-"))
+
+    def test_smf(self):
+        source = json.loads((ROOT / "midi.json").read_bytes())
+        for fmt in (1, 0):
+            if fmt == 0:
+                source["tracks"].pop(0)
+                source["format"] = 0
+            out = dict(source="midi-events@1", target=f"smf@{fmt}")
+            back = dict(source=out["target"], target=out["source"])
+            _, raw = convert(out, json.dumps(source).encode())
+            self.assertEqual(raw[:14], struct.pack(">4sIHHH", b"MThd", 6, fmt, 1+fmt, 960))
+            self.assertIn(bytes.fromhex("8170ff0503e3818200923c5f"), raw)
+            _, restored = convert(back, raw)
+            self.assertEqual(json.loads(restored), source)
+            self.failure(back, raw[:-1], "invalid", "TRUNCATED")
+            self.failure(back, raw[:12]+bytes.fromhex("e728")+raw[14:], "unsupported", "PPQ")
+            self.failure(out, restored.replace(b"3c5f", b"ff5f"), "invalid", "MIDI_VALUE")
+
+    def test_midi_status(self):
+        route = dict(source="smf@0", target="midi-events@1")
+
+        def file(hexdata):
+            raw = bytes.fromhex(hexdata + "00ff2f00")
+            return struct.pack(">4sIHHH4sI", b"MThd", 6, 0, 1, 480, b"MTrk", len(raw)) + raw
+
+        meta, data = convert(route, file("00903c4081403c0000f00201f7"))
+        self.assertEqual(json.loads(data)["tracks"][0][1], dict(tick=192, status=144, data="3c00"))
+        self.assertEqual(meta["warnings"][1]["code"], "OPAQUE_SYSEX")
+        self.failure(route, file("00903c4000ff0100003c00"), "invalid", "RUNNING_STATUS")
+        self.failure(route, file("80808080"), "invalid", "VLQ")
+        self.failure(route, file("00ff2f00"), "invalid", "AFTER_END")
 
     def test_round_trip(self):
         a, project = convert(OUT, SOURCE)

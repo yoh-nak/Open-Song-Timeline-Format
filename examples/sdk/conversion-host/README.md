@@ -96,9 +96,43 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 
 ### Windows x64 evidence
 
-CPython 3.12.14, MSVC C++20, [14 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 10 installed-client transactions. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+CPython 3.12.14, MSVC C++20, [14 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 19 installed-client transactions including notation and MIDI. Four more tests cover these profiles (18 worker tests overall). Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
 
 Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Retain existing handling for larger files, other media, MIDI, MusicXML/MXL, ChordPro, PDF and project I/O.
+
+<a id="midi"></a><a id="midi.ja"></a><a id="midi.es"></a><a id="midi.zh"></a>
+### MIDI events / MIDIイベント / Eventos MIDI / MIDI 事件
+
+- 日本語　`smf@0` または `smf@1` と `midi-events@1` を双方向に変換します。歌詞のない演奏、テンポ、拍子、チャンネルとコントローラーも扱います。時刻は絶対tickです。ホストで発音開始と終了を対応付けてください。SysExは未解釈のまま保持し、機器には送信しません。
+- English　Exchange SMF 0 or 1 with ordered absolute-tick events. Hosts pair note starts and ends. SysEx is opaque and never sent.
+- Español　Intercambia SMF 0 o 1 con eventos ordenados en pulsos absolutos. El anfitrión asocia inicios y finales. SysEx se conserva sin transmitirlo.
+- 简体中文　SMF 0 或 1 与按绝对 tick 排序的事件互转。宿主负责配对音符起止。保留 SysEx 原始内容，不发送到设备。
+
+[Example](midi.json) · [Implementation](../../../sdk/python/src/ostf_sdk/_midi_events.py)
+
+```json
+{"v":1,"op":"preview","source":"smf@1","target":"midi-events@1"}
+```
+
+Reverse the pair for writing, keeping the same format. No options. Payload fields are integer `version=1`, `format=0|1`, `ppq=1..32767` and `tracks`, an array of ordered event arrays. Each event carries integer `tick`, integer `status` and lowercase hex `data` excluding delta, status and length. Only status 255 also requires integer `meta`. Preserve equal-tick ordering, final end-of-track and raw text bytes. One track for format 0, 1–256 for format 1, 65536 events total, 4 MiB frames including JSON. Running status expands. SMPTE and format 2 are unsupported. No semantic note pairing, playback, MIDI port or direct Core conversion. The existing [vocal MIDI example](../singing/import-smf.md) handles a different subset. Its 452-byte running-status sample re-encoded as 476 bytes and reimported to identical score bytes.
+
+### notation-v1
+
+- 日本語　`ostf@6.0.0` と `musicxml@4.0` または `mxl@4.0` を往復できます。`score-pdf@1` はト音記号1声の印刷用書き出し専用です。PDF認識・編集データ保持は対象外です。
+- English　Exchange MusicXML or MXL with Core. Print a single treble voice to PDF. No PDF recognition.
+- Español　Intercambia MusicXML o MXL con Core. Exporta una voz en clave de sol a PDF. Sin reconocimiento PDF.
+- 简体中文　MusicXML 或 MXL 与 Core 互转。PDF 只导出高音谱号单声部，不识别 PDF。
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe choir-input.musicxml musicxml@4.0 ostf@6.0.0 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe score.ostf ostf@6.0.0 mxl@4.0 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe meadow.ostf ostf@6.0.0 score-pdf@1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe midi.json midi-events@1 smf@1 --accept-loss
+```
+
+[Choir](../musicxml-playback/choir-input.musicxml) · [Print input](../score-pdf/meadow.ostf) · [Bindings](../../../sdk/python/src/ostf_sdk/_notation_worker.py)
+
+No options. Use the [existing MusicXML profile](../musicxml-playback/export.md) for 1–8 aligned parts with up to two voices each, XML or single-score MXL input up to 1 MiB. Accept regenerated IDs and clip layout. Check `projectionChecked`. The [PDF profile](../score-pdf/README.md) supports 1–64 bars of 3/4 or 4/4 and reports `structureChecked`. The target suffix denotes worker profile version. SDK extra pins ReportLab 4.4.9. Local worker ran with 4.4.10. Absent or other versions give `CODEC_REQUIRED`. Tested a one-page 16-bar PDF and two-voice XML/MXL on Windows x64. No live application, editor or macOS evidence.
 
 <a id="wire"></a>
 ## Protocol 1
@@ -139,7 +173,7 @@ Run `python -m ostf_sdk.conversion_worker` with a trusted interpreter and dedica
 
 Coreは単体スコアのみです。OSTFP全体や編集途中のテイクはホスト側で解決してください。一定テンポ（0超〜1000 BPM）、冒頭から4/4、弱起なし、480 PPQ換算で1000万tick以内、入力1〜8トラック、各選択トラック1〜2048音が対象です。Coreの時刻は480 PPQへ整数で換算できるものだけです。DAWprojectは保存またはDeflateの2メンバー、各XML最大4 MiB、全長クリップ1個、チャンネル0、MIDIベロシティ1〜127に制限します。元のクリップ配置、識別子、音声、ミキサー、デバイス、自動制御は保持しません。テンポ変化やループを含むプロジェクトは既存経路に残します。
 
-歌声は信頼できる入力から、1トラック1声・単音・1音に歌詞1単位を取り出します。主旋律・コーラスの推測はしません。共有トラックの複数歌手、合唱の声部分割、歌詞がない場合の代替音節、複数音への歌詞配分、発音・調声・歌手の保持が必要なら既存経路を使います。歌声の逆変換、VPR、VSQ、UST、MusicXML、PDFは既存のCLIのままで、ワーカーv1の対象外です。
+歌声は信頼できる入力から、1トラック1声・単音・1音に歌詞1単位を取り出します。主旋律・コーラスの推測はしません。共有トラックの複数歌手、合唱の声部分割、歌詞がない場合の代替音節、複数音への歌詞配分、発音・調声・歌手の保持が必要なら既存経路を使います。歌声の逆変換、VPR、VSQ、USTはワーカーv1の対象外です。MusicXML・MXL・PDFは追加経路を参照してください。
 
 ### Earlier evidence at 7a59c221
 

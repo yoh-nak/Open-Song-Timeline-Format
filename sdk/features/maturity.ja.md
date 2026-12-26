@@ -15,7 +15,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **42** · △ 実験段階 **34** · E 参照例 **46**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **43** · △ 実験段階 **34** · E 参照例 **46**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [機器・LLMからの解析依頼](#scope-analysis-external) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -33,7 +33,7 @@
 - **DAW · ✓ 実測 (4)**　[正弦波音源](#scope-sine) · [Portable DSPブロック処理](#scope-dsp) · [フィルター・EQ](#scope-filters) · [コンプレッサー・リミッター](#scope-dynamics)
 - **プラグイン · T 試験ホスト (21)**　[OSTF Synth・CLAP音源](#scope-instrument-clap) · [プラグインの探索・ロード](#scope-tools-runtime) · [選択音符のベロシティ編集](#scope-tool-velocity) · [音符の分割](#scope-tool-split) · [スケールの追加](#scope-tool-scale) · [Project Sync・変更通知](#scope-sync-view) · [プラグインのパラメーター取得](#scope-param-list) · [パラメーターの即時変更](#scope-param-write) · [値・項目名の変更通知](#scope-param-notify) · [ブロック内の自動制御](#scope-param-block) · [自動制御点の追加・変更・削除](#scope-param-points) · [複数インスタンスの個別操作](#scope-param-pair) · [プラグイン状態の保存・復元](#scope-param-state) · [エフェクト順の確認・並べ替え](#scope-chain-order) · [エフェクトの挿入](#scope-chain-add) · [エフェクトの削除](#scope-chain-remove) · [機器の差し替え・欠落時の復旧](#scope-chain-replace) · [外部アプリからの操作](#scope-tools-client) · [VST3ホスト](#scope-hosts) · [CLAPホスト](#scope-clap) · [AUv3ホスト](#scope-au)
 - **プラグイン · ✓ 実測 (4)**　[正弦波音源](#scope-sine) · [Portable DSPブロック処理](#scope-dsp) · [フィルター・EQ](#scope-filters) · [コンプレッサー・リミッター](#scope-dynamics)
-- **外部デバイス · ◇ 計画中 (12)**　[DAWproject相互変換](#scope-exchange-dawproject) · [MusicXML相互変換](#scope-musicxml-roundtrip) · [MusicXML 4.0・部分取込](#scope-musicxml) · [圧縮MXL相互変換](#scope-mxl) · [MusicXML 4.0 · Python CLI書出](#scope-xml-export) · [楽譜認識 · PDF / PNG → OSTF](#scope-recognition) · [楽譜PDF書出 · OSTF → PDF](#scope-pdf-export) · [歌声プロジェクト相互変換 · SVP](#scope-exchange-svp) · [歌声プロジェクト相互変換 · VSQX](#scope-exchange-vsqx) · [歌声プロジェクト相互変換 · VPR](#scope-exchange-vpr) · [歌声プロジェクト相互変換 · USTX](#scope-exchange-ustx) · [VSQ / UST](#scope-legacy-vocal-files)
+- **外部デバイス · ◇ 計画中 (13)**　[MIDIイベント相互変換 · SMF 0/1](#scope-midi-events) · [DAWproject相互変換](#scope-exchange-dawproject) · [MusicXML相互変換](#scope-musicxml-roundtrip) · [MusicXML 4.0・部分取込](#scope-musicxml) · [圧縮MXL相互変換](#scope-mxl) · [MusicXML 4.0 · Python CLI書出](#scope-xml-export) · [楽譜認識 · PDF / PNG → OSTF](#scope-recognition) · [楽譜PDF書出 · OSTF → PDF](#scope-pdf-export) · [歌声プロジェクト相互変換 · SVP](#scope-exchange-svp) · [歌声プロジェクト相互変換 · VSQX](#scope-exchange-vsqx) · [歌声プロジェクト相互変換 · VPR](#scope-exchange-vpr) · [歌声プロジェクト相互変換 · USTX](#scope-exchange-ustx) · [VSQ / UST](#scope-legacy-vocal-files)
 - **外部デバイス · O OS出力 (8)**　[Keys・ブロック音声合成](#scope-keys) · [Keys・実時間の処理期限](#scope-keys-deadline) · [Portable DSP・ネイティブC ABI](#scope-native-dsp) · [DSP・実時間再生の処理期限](#scope-dsp-realtime) · [Portable DSPブロック処理](#scope-dsp) · [コンプレッサー・リミッター](#scope-dynamics) · [ステレオディレイ](#scope-delay) · [ラウドネス・スペクトル計測](#scope-meters)
 
 - 下の機能別表で接続先を横に比較できます。リンクは根拠です。判定は記録のある処理と環境に限ります。
@@ -124,13 +124,14 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
+| [MIDIイベント相互変換 · SMF 0/1](../../examples/sdk/conversion-host/README.md#midi.ja)<a id="scope-midi-events"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Windows x64のC++20例で960 PPQの絶対tick、テンポ、拍子、歌詞、制御情報を往復。発音開始・終了の対応付けはホスト側です。SMPTE非対応。 |
 | [DAWproject相互変換](conversion.ja.md#dawproject)<a id="scope-exchange-dawproject"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLIは1〜8トラック、24音と両XSDを確認。ワーカーv1はDAWproject 1.0と編集用JSONで2049音・WAVを往復。ホスト未検証。 |
-| [MusicXML相互変換](conversion.ja.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python、Windows x64。XSD 4.0とVerovio 5.6.0で5/8・7/8の連桁変更16例、連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、部分タイ28例。MXL往復済み。DAW・音声未検証。 |
+| [MusicXML相互変換](conversion.ja.md#musicxml-io)<a id="scope-musicxml-roundtrip"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python、Windows x64。XSD 4.0とVerovio 5.6.0で5/8・7/8の連桁変更16例、連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、部分タイ28例。MXL往復済み。DAW・音声未検証。 C++20 · XML/MXL |
 | [MusicXML 4.0・部分取込](conversion.ja.md#musicxml-import)<a id="scope-musicxml"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#musicxml) | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 非圧縮データから冒頭テンポをCoreへ、小節対応表を使う有限反復1組をCoreまたはOSTFPへ取り込みます。 [SDK 1.0 · musicxml-opening-tempo / musicxml-repeat](../../docs/releases/SDK-1.1.27.md) · [検証](../python/tests/test_bytes.py) |
-| [圧縮MXL相互変換](conversion.ja.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 連桁の再照合を確認。 |
+| [圧縮MXL相互変換](conversion.ja.md#musicxml-io)<a id="scope-mxl"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 連桁の再照合を確認。 C++20 · XML/MXL |
 | [MusicXML 4.0 · Python CLI書出](../../examples/sdk/musicxml-playback/export.md#export.ja)<a id="scope-xml-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通りを確認。MXL往復済み。DAW・音声未検証。 |
 | [楽譜認識 · PDF / PNG → OSTF](conversion.ja.md#recognition)<a id="scope-recognition"></a> | **△** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | 指定のPDF・PNGの確認済み認識結果からスコア候補を生成。音符ID・音高・発音区間を再読込で照合し、承認内容の一致を確認。 |
-| [楽譜PDF書出 · OSTF → PDF](conversion.ja.md#pdf-export)<a id="scope-pdf-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。 |
+| [楽譜PDF書出 · OSTF → PDF](conversion.ja.md#pdf-export)<a id="scope-pdf-export"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。 C++20 · 16 bars |
 | [実機スキャン・DAW連携](conversion.ja.md#recognition)<a id="scope-recognition-verification"></a> | **?** | ? | ? | ? | ? | 付属ファイルと模擬スキャンで確認。実機スキャナーとDAWの接続は未検証です。 |
 | [歌声プロジェクト相互変換 · SVP](conversion.ja.md#svp)<a id="scope-exchange-svp"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → SVP 100/113。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。 |
 | [歌声プロジェクト相互変換 · VSQX](conversion.ja.md#vsqx)<a id="scope-exchange-vsqx"></a> | **P** | F | ? | [◇](../../examples/sdk/external-conversion.md#plan.ja) | ? | Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → VSQX 4。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。 拍子変更時に読込ずれあり。 |

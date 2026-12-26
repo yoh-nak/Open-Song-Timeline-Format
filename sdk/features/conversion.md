@@ -76,7 +76,7 @@ Create an A4 vector score from a Core melody or reviewed recognition candidate.
 
 | Current support | Usage and evidence |
 |---|---|
-| Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. | [Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. Worker v1 · C++20, 16 bars with 4.4.10. No host test. | [Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#en) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · import
@@ -94,4 +94,4 @@ Create a new Core score from MusicXML or exchange a multipart score with lyrics.
 
 | Current support | Usage and evidence |
 |---|---|
-| Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) |
+| Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. Worker v1 · C++20, two voices both ways. No host test. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) · [C++20](../../examples/sdk/conversion-host/README.md#en) |

@@ -39,6 +39,32 @@ def check(client):
         incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), model.read_bytes())[1])
         run([incoming, worker.DAW, "arrangement@1", "--accept-loss"])
         print("PASS arrangement-v1 both ways", flush=True)
+        xml = root.parent / "musicxml-playback/choir-input.musicxml"
+        score = Path(tmp) / "notation.ostf"
+        score.write_bytes(worker.prepare(dict(source="musicxml@4.0", target=worker.CORE), xml.read_bytes())[1])
+        mxl = Path(tmp) / "score.mxl"
+        mxl.write_bytes(worker.prepare(dict(source=worker.CORE, target="mxl@4.0"), score.read_bytes())[1])
+        for file, fmt in ((xml, "musicxml@4.0"), (mxl, "mxl@4.0")):
+            run([file, fmt, worker.CORE, "--accept-loss"])
+            run([score, worker.CORE, fmt, "--accept-loss"])
+            print("PASS", fmt, "both ways", flush=True)
+        pdf = root.parent / "score-pdf/meadow.ostf"
+        installed = worker.notation.pdf_version() in ("4.4.9", "4.4.10")
+        run([pdf, worker.CORE, "score-pdf@1", "--accept-loss"], expected=0 if installed else 2)
+        print("PASS score-pdf@1", "export" if installed else "codec unavailable", flush=True)
+        events = json.loads((root / "midi.json").read_bytes())
+        for fmt in (1, 0):
+            if fmt == 0:
+                events["format"] = 0
+                events["tracks"].pop(0)
+            model = Path(tmp) / "events.json"
+            model.write_bytes(json.dumps(events).encode())
+            target = f"smf@{fmt}"
+            run([model, "midi-events@1", target, "--accept-loss"])
+            mid = Path(tmp) / "events.mid"
+            mid.write_bytes(worker.prepare(dict(source="midi-events@1", target=target), model.read_bytes())[1])
+            run([mid, target, "midi-events@1", "--accept-loss"])
+            print("PASS", target, "both ways", flush=True)
         run([source, worker.CORE, worker.DAW])
         run([source, worker.CORE, "svp@999"], expected=2)
         print("PASS cancel and unsupported version")

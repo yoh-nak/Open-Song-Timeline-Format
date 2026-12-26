@@ -159,26 +159,26 @@
     "en": {
       "name": "Score PDF export · OSTF → PDF",
       "purpose": "Create an A4 vector score from a Core melody or reviewed recognition candidate.",
-      "status": "Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets.",
-      "links": "[Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
+      "status": "Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. Worker v1 · C++20, 16 bars with 4.4.10. No host test.",
+      "links": "[Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#en)"
     },
     "ja": {
       "name": "楽譜PDF書出 · OSTF → PDF",
       "purpose": "Coreのメロディーや認識後に確認したスコア候補をA4のベクター楽譜にします。",
-      "status": "プレビュー · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。",
-      "links": "[ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
+      "status": "プレビュー · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。 ワーカーv1はC++20・4.4.10で16小節を確認。ホスト未検証。",
+      "links": "[ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#ja)"
     },
     "es": {
       "name": "Exportar partitura · OSTF → PDF",
       "purpose": "Crea una partitura vectorial A4 de una melodía Core o de un candidato revisado.",
-      "status": "Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares.",
-      "links": "[Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
+      "status": "Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares. Proceso v1 · C++20, 16 compases con 4.4.10. Sin anfitrión.",
+      "links": "[Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#es)"
     },
     "zh": {
       "name": "乐谱 PDF 导出 · OSTF → PDF",
       "purpose": "从 Core 旋律或复核后的识别候选乐曲生成 A4 矢量乐谱。",
-      "status": "预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。",
-      "links": "[指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
+      "status": "预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 工作进程 v1 用 C++20 和 4.4.10 核对16小节。宿主未验证。",
+      "links": "[指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#zh)"
     }
   },
   "musicxml-import": {
@@ -211,26 +211,26 @@
     "en": {
       "name": "MusicXML interchange",
       "purpose": "Create a new Core score from MusicXML or exchange a multipart score with lyrics.",
-      "status": "Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses.",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en)"
+      "status": "Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. Worker v1 · C++20, two voices both ways. No host test.",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) · [C++20](../../examples/sdk/conversion-host/README.md#en)"
     },
     "ja": {
       "name": "MusicXML相互変換",
       "purpose": "MusicXMLから新規Coreスコアを作成し、歌詞を含む合奏譜を往復します。",
-      "status": "プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja)"
+      "status": "プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 ワーカーv1はC++20で2声を往復。ホスト未検証。",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) · [C++20](../../examples/sdk/conversion-host/README.md#ja)"
     },
     "es": {
       "name": "Intercambio MusicXML",
       "purpose": "Crea una partitura Core desde MusicXML o intercambia varias partes con letra.",
-      "status": "Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas.",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es)"
+      "status": "Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas. Proceso v1 · C++20, dos voces en ambas direcciones. Sin anfitrión.",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) · [C++20](../../examples/sdk/conversion-host/README.md#es)"
     },
     "zh": {
       "name": "MusicXML 双向转换",
       "purpose": "从 MusicXML 创建 Core 乐谱，往返交换含歌词的多声部乐谱。",
-      "status": "预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh)"
+      "status": "预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 工作进程 v1 在 C++20 中双向核对两个声部。宿主未验证。",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) · [C++20](../../examples/sdk/conversion-host/README.md#zh)"
     }
   }
 }
