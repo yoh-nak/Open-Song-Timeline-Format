@@ -20,7 +20,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 0.2.0-rc.1 · Windows x64 MSVC 19.44、Node 24 和 Python 3.12。已验证 C++ 分范围符合率、JS 音阶排序与 Core 6.0 和弦进行。未验证 DAW 或自动分配。 | [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| 本地 ZIP 0.2.0-rc.1 · Windows x64 MSVC 19.44、Node 24 和 Python 3.12。已验证 C++ 分范围符合率、JS 音阶排序与 Core 6.0 和弦进行。未验证 DAW 或自动分配。 | [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 乐谱编辑与 MusicXML

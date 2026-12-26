@@ -20,7 +20,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 0.2.0-rc.1 · Windows x64 MSVC 19.44、Node 24、Python 3.12。C++ の対象別適合率と JavaScript のスケール順位、Core 6.0 のコード進行を確認。DAW と自動割り当ては未検証。 | [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| ローカル ZIP 0.2.0-rc.1 · Windows x64 MSVC 19.44、Node 24、Python 3.12。C++ の対象別適合率と JavaScript のスケール順位、Core 6.0 のコード進行を確認。DAW と自動割り当ては未検証。 | [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 楽譜編集・MusicXML
