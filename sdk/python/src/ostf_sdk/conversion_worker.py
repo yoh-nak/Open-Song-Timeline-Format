@@ -72,7 +72,11 @@ def capabilities(large=False):
         if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):
             if route["target"] == DAW:
                 route["options"] = ["renderClips"]
-                route.update(renderBits=24, maxRenderedClips=64)
+                from ._clip_warp import backend
+                installed = backend() is not None
+                route.update(renderBits=24, maxRenderedClips=64, rateWarp=True,
+                             pitchRanges=installed, preservePitch=installed, maxWarpMarkers=128,
+                             stretchBackend="signalsmith-stretch@1.3.2" if installed else None)
             route.update(panInterpolation=["hold", "linear"], volumeUnits=["linear", "decibel"])
     return result
 

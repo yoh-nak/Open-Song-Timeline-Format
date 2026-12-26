@@ -34,7 +34,7 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-ostf_sdk = ["py.typed", "FEATURES.tsv", "conversion_example.cpp"]
+ostf_sdk = ["py.typed", "FEATURES.tsv", "conversion_example.cpp", "clip_stretch.cpp"]
 
 [tool.ostf-development]
 sdk-semantic-version = "1.1.28"

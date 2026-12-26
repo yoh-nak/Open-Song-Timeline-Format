@@ -161,7 +161,7 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 
 ### Windows x64 evidence
 
-CPython 3.12.14, MSVC C++20, [41 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 47 installed-client transactions with optional codecs and 5 render tests. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+CPython 3.12.14, MSVC C++20, [44 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 47 installed-client transactions with optional codecs and 5 render tests. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
 
 <a id="mix-loop"></a>
 ### DAWproject 1.0 · mixer and audio loops
@@ -204,10 +204,10 @@ Source offsets matched and both endpoints of each interval matched after roundin
 
 [Renderer](../../../sdk/python/src/ostf_sdk/_clip_render.py) · [Sample comparison](check_clip_render.py) · [Worker tests](../../../sdk/python/tests/test_conversion_worker.py)
 
-- 日本語　音声クリップを選んでトリム、ゲイン、拍単位のフェード、秒単位のループを24ビットWAVに反映し、DAWprojectに埋め込みます。別のクリップが同じ素材を使うときは元のWAVも残します。設定は後から個別に編集できなくなるため原本を保管し、飽和と末尾の無音を確認してください。ピッチ変更やタイムワープは対象外です。
-- English · Select audio clips for a portable DAWproject with trims, gain, beat fades and second-based loops printed to 24-bit WAV. Keep originals for editable settings. Other references retain the source WAV. Check for clipping and padded silence. Pitch and time warps are excluded.
-- Español · Aplique recortes, ganancia, fundidos en pulsos y bucles en segundos a los clips elegidos y guárdelos en WAV de 24 bits dentro del DAWproject. Las demás referencias conservan el WAV original. Guarde los ajustes originales y revise la saturación y el silencio final. No incluye cambios de tono ni deformación temporal.
-- 简体中文 · 选择音频片段，将裁切、增益、按拍淡入淡出及按秒循环写入 24 位 WAV 并嵌入 DAWproject。其他片段引用的原始 WAV 保留。请另存原始编辑参数并检查削波和尾部补零。不支持变调或时间拉伸。
+- 日本語　音声クリップを選んでトリム、ゲイン、拍単位のフェード、秒単位のループを24ビットWAVに反映し、DAWprojectに埋め込みます。別のクリップが同じ素材を使うときは元のWAVも残します。設定は後から個別に編集できなくなるため原本を保管し、飽和と末尾の無音を確認してください。音程と時間の変更は[追加指定](#clip-warp)を参照してください。
+- English · Select audio clips for a portable DAWproject with trims, gain, beat fades and second-based loops printed to 24-bit WAV. Keep originals for editable settings. Other references retain the source WAV. Check for clipping and padded silence. See [pitch and timing](#clip-warp) for optional edits.
+- Español · Aplique recortes, ganancia, fundidos en pulsos y bucles en segundos a los clips elegidos y guárdelos en WAV de 24 bits dentro del DAWproject. Las demás referencias conservan el WAV original. Guarde los ajustes originales y revise la saturación y el silencio final. Véase [tono y tiempo](#clip-warp).
+- 简体中文 · 选择音频片段，将裁切、增益、按拍淡入淡出及按秒循环写入 24 位 WAV 并嵌入 DAWproject。其他片段引用的原始 WAV 保留。请另存原始编辑参数并检查削波和尾部补零。参见[音高与时间](#clip-warp)。
 
 ```sh
 python check_clip_render.py --write prints
@@ -230,8 +230,62 @@ request = dict(v=1, op="preview", source="arrangement@1", target="dawproject@1.0
 - Use 1–64 distinct zero-based Clip indices in XML document order including note clips. Select audio only. Bind each to the SHA-256 of its complete WAV bytes. A mismatched digest returns stale with `ASSET_CHANGED`. Recheck the entire current input and edits at acceptance. Cancel discards the staged candidate.
 - Mono or stereo PCM16/24, original sample rate. Use beat placement, seconds for content and beat fades. Optional `gainDb` defaults to 0, range −100 (silence) to +24. The optional positive integer `sourceFrames` limits the source after playStart for non-loop clips. The timeline duration sets the output length. Start and end round separately to sample frames. Unused output frames are zero. Sample-aligned loop bounds use an exclusive end. Fades multiply across the entire clip using the step tempo map. Keep clip enable and mixer state separate.
 - `report.renderedClips` identifies each clip, sample rate, frame count, WAV SHA-256, padded frames and clipped channel samples. Check `RENDERED_CLIPS` and `PCM_CLIPPED`. Rendered clips start at source frame zero without repeated loop or fade attributes. Matching output assets share a digest path. Original handles, edit controls and WAV metadata can be lost.
-- Reject fractional frame positions beyond 0.000001 frame (`SOURCE_GRID`), incompatible loop trim (`LOOP_TRIM`), unsupported edit keys (`EDIT`) and oversized output (`RENDER_BYTES`). Large mode budgets 16 MiB per WAV and 64 MiB combined. Hosts must keep their existing path for pitch, phase mapping, effects, unsupported clocks or larger assets.
+- Reject fractional frame positions beyond 0.000001 frame (`SOURCE_GRID`), incompatible loop trim (`LOOP_TRIM`), unsupported edit keys (`EDIT`) and oversized output (`RENDER_BYTES`). Large mode budgets 16 MiB per WAV and 64 MiB combined. Keep the existing path for effects, unsupported mappings, clocks or larger assets.
 - Windows x64 · 24 kHz mono test ramp, −6 dB, beats 3.75–4.375 crossing 120 → 90 BPM, 0.5-beat fade-in and 0.125-beat fade-out. All 9000 samples matched the independent calculation within one PCM24 unit. Both XML schemas passed. A standalone native reader saved the embedded WAV byte-for-byte. Live playback and macOS remain unverified.
+
+<a id="clip-warp"></a>
+### DAWproject 1.0 · clip pitch and timing
+
+[Timing](../../../sdk/python/src/ostf_sdk/_clip_warp.py) · [C++20 source](../../../sdk/python/src/ostf_sdk/clip_stretch.cpp) · [Dependency hashes and build](build_clip_stretch.py) · [Measurement](check_clip_warp.py)
+
+- 日本語　通常の速度変更では音程も変わります。指定区間の移調と音程を保った伸縮には、別途ビルドする任意モジュールを使用します。切り取り後の素材を移調し、時間位置を変更してからゲインとフェードを適用します。出力は編集を反映した24ビットWAVです。後で修正できるように素材と編集設定を残してください。
+- English · Rate changes also change pitch. Build the optional module for regional transposition or pitch-preserving stretch. Transpose trimmed samples, map time, then apply gain and fades. Keep source assets and edit settings alongside the printed PCM24 WAV.
+- Español · Al cambiar la velocidad también cambia el tono. Compile el módulo opcional para transponer regiones o estirar manteniendo el tono. Tras recortar, se transpone, se ajusta el tiempo y se aplican ganancia y fundidos. Conserve el original y los ajustes junto al WAV de 24 bits.
+- 简体中文 · 普通变速也会改变音高。分段移调及保调变速需要另行构建可选模块。先裁切并移调，再映射时间，最后应用增益和淡入淡出。请在输出 24 位 WAV 后保留原素材及编辑参数。
+
+Add fields to one `renderClips` edit. The following uses the digest of the complete original WAV. Beat units are quarter notes. The normalized coordinates are fractions, independent of PPQ.
+
+```python
+from hashlib import sha256
+
+edit = dict(clip=0, sourceSha256=sha256(wav_bytes).hexdigest(),
+            pitchRanges=[dict(start=0, end=0.5, semitones=3)],
+            warp=dict(cycleBeats=3, markers=[[0.5, 0.25]], preservePitch=True))
+```
+
+| Field | Contract |
+|---|---|
+| `pitchRanges` | Up to 4096 sorted, non-overlapping ranges on the trimmed source. Start and end in [0,1], end exclusive, integer semitones −24…24. Crossfade both edges for up to 5 ms. |
+| `warp.cycleBeats` | Positive duration of one pass, minimum 0.000001 beat. Zero or omitted plays at native rate. |
+| `warp.markers` | Up to 128 pairs of timeline and source fractions strictly increasing between implicit [0,0] and [1,1]. Requires a cycle. Linear between markers. |
+| `warp.phase`, `warp.loop` | Initial cycle fraction 0…1 and repeat flag. Defaults 0 and false. Use the trimmed source for repetitions. Remove native loopStart and loopEnd before selecting this mapping. |
+| `warp.leadingBeats`, `warp.limitBeats` | Initial silence and optional one-shot limit from source onset. Defaults zero. A positive limit cannot be combined with loop. |
+| `warp.preservePitch` | Defaults false. True requires cycleBeats and the native module. Each pass restarts processing at the loop boundary. |
+
+Query export route capabilities for `rateWarp`, `pitchRanges`, `preservePitch` and `stretchBackend`. Use the original route on `STRETCH_REQUIRED` or unsupported clocks. Reject overlapping pitch ranges, reversed markers, sub-sample ranges and duplicate loop controls. No automatic substitution of a rate change for requested pitch preservation. The native path accepts 8000–192000 Hz, up to 4096 DSP passes per request. Across selected clips the timing path permits 32 × 2²⁰ source channel samples. DSP work is capped at 128 × 2²⁰ channel samples counting the processed range or whole source per warp pass plus a quarter-second allowance per pass. Output byte ceilings still apply.
+
+Review `PRINTED_TIMING` and `report.renderedClips` fields `leadingFrames`, `paddedFrames` (tail only), `pitchRanges` (active count), `pitchPreserved` (warp mode) and `nativeStretch`. The output retains the resulting samples. The original timing controls and interval boundaries cannot be recovered from that WAV.
+
+#### Optional local build
+
+Use a fresh writable virtual environment with the branch wheel. No native library or third-party headers are included. The wheel contains the C++ source. Run from this example directory with an x64 MSVC C++20 developer prompt on Windows. Supply a trusted [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) 1.3.2 header tree with [Linear](https://github.com/Signalsmith-Audio/linear) under `signalsmith-linear`. The build script verifies exact bytes for all three headers and both MIT notices before compiling. It places the module and notices beside the SDK in that environment. Retain both notices when redistributing. The worker loads only its package-local module. Start a fresh worker after installation. Do not take library paths from project files.
+
+```sh
+python check_clip_warp.py --write rate-test --client ./client.exe
+python build_clip_stretch.py PATH_TO_PINNED_HEADERS
+python check_clip_warp.py --write native-test --client ./client.exe --native
+```
+
+Each measurement needs a new directory. The client runs preview and acceptance. The example also writes the independently generated candidate for inspection. The C++ source and compiler invocation for macOS are unverified.
+
+| Windows x64 · synthetic stereo 24 kHz | Frames | Left Hz | Right Hz |
+|---|---:|---:|---:|
+| Native-rate source | 24000 | 440 | 660 |
+| Three beats at 120 BPM, rate change | 36000 | 293.64 | 440 |
+| +12 semitones | 24000 | 880 | 1320 |
+| Three beats, marker [0.5,0.25], preserve pitch | 36000 | 440 | 660 |
+
+Frequency estimates use positive zero crossings away from the edges. All three outputs passed both XML schema checks and retained identical WAV bytes after independent native resave. On the same machine, a separate reference build of the audio core used the same headers, default preset, seed 0 and 256-frame blocks. For +12 semitones the maximum absolute float difference over 48000 channel samples was 1.49 × 10⁻⁸ (0.125 PCM24 unit). Both 72000-sample warp outputs matched exactly. This comparison covers these signals and settings only. Full session playback, plug-in graphs and live host integration remain unverified.
 
 Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Keep existing handling where limits apply and until live integration is verified.
 

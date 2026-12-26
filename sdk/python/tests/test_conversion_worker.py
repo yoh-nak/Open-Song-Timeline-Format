@@ -335,6 +335,70 @@ class Worker(unittest.TestCase):
         meta, _ = convert(back, archive)
         self.assertEqual(meta["report"]["audioWindows"][0]["frameCount"], 239)
 
+    def test_rate_warp_trim_phase_loop_and_delay(self):
+        import base64
+        import wave
+        model, clip, route, buf = self.wave_model()
+        raw = buf.getvalue()[:44] + struct.pack("<240h", *range(240))
+        model["assets"]["audio/test.wav"] = base64.b64encode(raw).decode()
+        clip[1].update(playStart=".001", duration=".03")
+        warp = dict(cycleBeats=.02, phase=.25, leadingBeats=.005, markers=[[.5, .25]], loop=True)
+        edit = dict(clip=0, sourceSha256=sha256(raw).hexdigest(), sourceFrames=120, warp=warp)
+        route["options"] = dict(renderClips=[edit])
+        meta, data = convert(route, json.dumps(model).encode())
+        report = meta["report"]["renderedClips"][0]
+        self.assertEqual((report["leadingFrames"], report["paddedFrames"]), (60, 0))
+        with ZipFile(BytesIO(data)) as z:
+            with wave.open(BytesIO(z.read("audio/"+report["sha256"]+".wav"))) as w:
+                samples = w.readframes(360)
+        def value(i):
+            return int.from_bytes(samples[3*i:3*i+3], "little", signed=True)
+        self.assertEqual([value(i) for i in (59, 60, 61, 120, 240)], [0, 39*256, 39*256+64, 54*256, 24*256])
+        warp.update(loop=False, limitBeats=.005)
+        meta, _ = convert(route, json.dumps(model).encode())
+        self.assertEqual(meta["report"]["renderedClips"][0]["paddedFrames"], 240)
+
+    def test_warp_diagnostics(self):
+        model, clip, route, buf = self.wave_model()
+        edit = dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest())
+        source = json.dumps(model).encode()
+        pitch = dict(start=0, end=.6, semitones=7)
+        checks = [
+            (dict(warp=dict(cycleBeats=1, markers=[[.3,.6],[.8,.5]])), "invalid", "MARKER_ORDER"),
+            (dict(warp=dict(phase=1.01)), "invalid", "TIMING"),
+            (dict(warp=dict(loop=True, limitBeats=1)), "unsupported", "LOOP_LIMIT"),
+            (dict(warp=dict(preservePitch=True)), "invalid", "CYCLE_REQUIRED"),
+            (dict(pitchRanges=[pitch, dict(pitch, start=.5, end=1)]), "invalid", "PITCH_RANGE"),
+            (dict(pitchRanges=[dict(pitch, semitones=25)]), "invalid", "PITCH_RANGE"),
+            (dict(pitchRanges=[dict(pitch, end=.0001)]), "unsupported", "PITCH_GRID"),
+            (dict(pitchRanges=[pitch]), "unsupported", "STRETCH_REQUIRED"),
+            (dict(warp=dict(cycleBeats=1, preservePitch=True)), "unsupported", "STRETCH_REQUIRED")]
+        with patch("ostf_sdk._clip_warp.backend", return_value=None):
+            for changes, status, code in checks:
+                route["options"] = dict(renderClips=[dict(edit, **changes)])
+                self.failure(route, source, status, code)
+            for item in worker.capabilities(True)["routes"]:
+                if item.get("rateWarp"):
+                    self.assertFalse(item["preservePitch"] or item["pitchRanges"])
+            clip[1].update(loopStart="0", loopEnd=".01")
+            self.failure(route, json.dumps(model).encode(), "unsupported", "DOUBLE_LOOP")
+
+    def test_optional_pitch_and_warp(self):
+        from ostf_sdk._clip_warp import backend
+        if backend() is None:
+            self.skipTest("optional native clip backend")
+        model, clip, route, buf = self.wave_model()
+        clip[1].update(duration=".045")
+        edit = dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest(),
+                    pitchRanges=[dict(start=.125, end=.875, semitones=-3)],
+                    warp=dict(cycleBeats=.02, loop=True, preservePitch=True, phase=.5))
+        route["options"] = dict(renderClips=[edit])
+        meta, data = convert(route, json.dumps(model).encode())
+        result = meta["report"]["renderedClips"][0]
+        self.assertEqual((result["frames"], result["pitchRanges"], result["paddedFrames"]), (540, 1, 0))
+        self.assertTrue(result["nativeStretch"] and result["pitchPreserved"])
+        self.assertEqual(convert(route, json.dumps(model).encode())[1], data)
+
     def test_render_clip_boundaries(self):
         model, clip, route, buf = self.wave_model()
         edit = dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest())

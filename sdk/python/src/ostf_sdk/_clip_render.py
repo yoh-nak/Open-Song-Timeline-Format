@@ -10,7 +10,7 @@ from ._media_limits import ASSET_BYTES, MEDIA_BYTES
 from ._note_exchange import LIMIT
 
 
-def render_one(clip, raw, edit, clock, budget, require, path):
+def render_one(clip, raw, edit, clock, budget, require, path, work):
     beat_at, seconds = clock
     audio = clip.find("Audio")
     require(clip.get("contentTimeUnit") == "seconds", "unsupported", "CONTENT_UNIT", path)
@@ -41,6 +41,13 @@ def render_one(clip, raw, edit, clock, budget, require, path):
     span = edit.get("sourceFrames", size - first)
     require(type(span) is int and 0 < span <= size - first, "invalid", "AUDIO_RANGE", path)
     loop = "loopStart" in clip.attrib
+    processed = None
+    timing = {}
+    if "warp" in edit or "pitchRanges" in edit:
+        from ._clip_warp import transform
+        require(not loop, "unsupported", "DOUBLE_LOOP", path)
+        processed, timing = transform(pcm, width, channels, rate, first, span, edit, at, start_frame, count,
+                                      clock, require, path, work)
     last = first + span
     if loop:
         require("sourceFrames" not in edit, "unsupported", "LOOP_TRIM", path)
@@ -55,7 +62,7 @@ def render_one(clip, raw, edit, clock, budget, require, path):
     frame = first
     clipped = 0
     for i in range(count):
-        if frame >= last:
+        if processed is None and frame >= last:
             if not loop:
                 break
             frame = left
@@ -67,8 +74,11 @@ def render_one(clip, raw, edit, clock, budget, require, path):
             if fade_out:
                 envelope *= min(1., max(0., (end_beat - beat) / fade_out))
         for ch in range(channels):
-            pos = (frame * channels + ch) * width
-            sample = int.from_bytes(pcm[pos:pos+width], "little", signed=True) << (24 - width * 8)
+            if processed is None:
+                pos = (frame * channels + ch) * width
+                sample = int.from_bytes(pcm[pos:pos+width], "little", signed=True) << (24 - width * 8)
+            else:
+                sample = processed[i * channels + ch] * 8388608
             value = round(sample * envelope)
             if not -8388608 <= value <= 8388607:
                 clipped += 1
@@ -88,8 +98,10 @@ def render_one(clip, raw, edit, clock, budget, require, path):
         clip.attrib.pop(key, None)
     clip.set("playStart", "0")
     audio.set("duration", format(count / rate, ".17g"))
-    return result, dict(clip=edit["clip"], frames=count, sampleRate=rate, clippedSamples=clipped,
-                        paddedFrames=0 if loop else max(0, count - span), sha256=sha256(result).hexdigest())
+    report = dict(clip=edit["clip"], frames=count, sampleRate=rate, clippedSamples=clipped,
+                  paddedFrames=0 if loop else max(0, count - span), sha256=sha256(result).hexdigest())
+    report.update(timing)
+    return result, report
 
 
 def render_clips(root, model, edits, clock, large, require, warnings):
@@ -98,11 +110,13 @@ def render_clips(root, model, edits, clock, large, require, warnings):
     seconds_clips = {c for group in root.iter("Clips") if group.get("timeUnit") == "seconds" for c in group}
     assets = model["assets"]
     budget = MEDIA_BYTES if large else LIMIT
+    work = [32 * 1024 * 1024, 4096, 128 * 1024 * 1024]  # source samples, passes, DSP work
     done = set()
     results = []
     for i, edit in enumerate(edits):
         path = f"/options/renderClips/{i}"
-        require(isinstance(edit, dict) and set(edit) <= {"clip", "sourceSha256", "gainDb", "sourceFrames"},
+        require(isinstance(edit, dict) and set(edit) <= {"clip", "sourceSha256", "gainDb", "sourceFrames",
+                                                           "warp", "pitchRanges"},
                 "unsupported", "EDIT", path)
         index = edit.get("clip")
         require(type(index) is int and 0 <= index < len(clips) and index not in done,
@@ -114,7 +128,7 @@ def render_clips(root, model, edits, clock, large, require, warnings):
         source = assets[file.attrib["path"]]
         raw = source if large else b64decode(source, validate=True)
         require(edit.get("sourceSha256") == sha256(raw).hexdigest(), "stale", "ASSET_CHANGED", path + "/sourceSha256")
-        data, report = render_one(clip, raw, edit, clock, min(budget, ASSET_BYTES), require, path)
+        data, report = render_one(clip, raw, edit, clock, min(budget, ASSET_BYTES), require, path, work)
         budget -= len(data)
         name = "audio/" + report["sha256"] + ".wav"
         encoded = data if large else b64encode(data).decode("ascii")
@@ -122,6 +136,8 @@ def render_clips(root, model, edits, clock, large, require, warnings):
         assets[name] = encoded
         file.set("path", name)
         results.append(report)
+        if "pitchPreserved" in report:
+            warnings.append(dict(code="PRINTED_TIMING", path=path))
         if report["clippedSamples"]:
             warnings.append(dict(code="PCM_CLIPPED", path=path))
     used = {file.attrib["path"] for file in root.iter("File")}

@@ -30356,6 +30356,27 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionClipWarpV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "325b3181ebb7a4b0211710f2e92decd9301b14d0",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "35b4ad49ed5421348f844d5d8d3e54e4f4814fb5c8e69ea4ca29db122de96293",
+    "scope": "DAWproject arrangement and bundle export, printed PCM24. Rate warp built in. Pitch ranges and pitch-preserving stretch require optional local build. No release change.",
+    "optionalNative": {
+      "source": "sdk/python/src/ostf_sdk/clip_stretch.cpp",
+      "build": "examples/sdk/conversion-host/build_clip_stretch.py",
+      "dependency": "Signalsmith Stretch 1.3.2 and Linear, MIT notices and header hashes pinned in build script",
+      "localTestDllSha256": "c3a8501e8ff948a6758c2d8027970f66ef34a03feb567d94f1ca175eae2a716f",
+      "includedInWheel": false
+    },
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed wheel 41 worker passes with three skips before extras, 44 with native module and extras, 10 CLI and 5 render. 47 installed-client matches plus rate-only and three native configuration cases.",
+      "Independent float reference comparison using Studio 01a66d06b764ddf8aaab3f73e0be284e6b709227 src/core/AudioPitchWarp.cpp, same compiler and pinned headers. Stereo 24 kHz test, 440/660 Hz. Max difference 0.125 PCM24 unit for 48000 channel samples at +12 semitones and zero for 72000 with a nonlinear warp. Three files passed both XSDs and WAV identity after native resave."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md#clip-warp",
+    "remaining": "macOS arm64 and live integration unverified. Standalone comparison does not cover all sessions or device graphs. Optional binary must be built and packaged by host. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_clip_warp.py --write native-test --client ./client --native on macOS arm64 after local build"
+  },
   "conversionVocalPartsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "82f633a24857d0361eba42f2502e8df1b7ef5748",

@@ -404,19 +404,19 @@
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Windows x64 · CLI 1–8 tracks, 24 notes, both XSDs. Worker v1 checked 2/2049 notes, gain, pan, 3 loop spans and 9000 PCM24 samples. Resaved WAV identical. 4×16 MiB WAV tested. App unverified."
+      "Windows x64 · CLI 1–8 tracks, 24 notes, both XSDs. 2049 notes, mix, loops, WAV 4×16 MiB. Rate, optional pitch shift and stretch retained PCM24 on resave. App untested."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Windows x64 · CLIは1〜8トラック、24音、両XSD。ワーカーv1で2音・2049音、音量、直線パン、ループ3区間を照合。編集済みPCM24の9000サンプルと再保存時のWAV一致。WAV 4×16 MiBも確認。本体未検証。"
+      "Windows x64 · CLIは1〜8トラック、24音、両XSD。ワーカーで2049音、音量、パン、ループ、編集済みPCM24、WAV 4×16 MiBを確認。速度変更と任意の移調・音程維持で再保存WAV一致。本体未検証。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "Windows x64 · CLI 1–8 pistas, 24 notas, dos XSD. V1 verificó 2/2049 notas, ganancia, panorama, 3 tramos y 9000 muestras PCM24. WAV idéntico al guardar. WAV 4×16 MiB. App sin probar."
+      "Windows x64 · CLI 1–8 pistas, 24 notas y dos XSD. 2049 notas, mezcla, bucles y WAV 4×16 MiB. PCM24 idéntico al guardar velocidad, tono y duración. Tono opcional. App sin probar."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Windows x64 · CLI 核对 1–8 轨、24 音及两个 XSD。工作进程 v1 核对 2 音、2049 音、音量、声像、三个循环区间及编辑后 PCM24 的 9000 个采样，重存 WAV 字节一致。另测 WAV 4×16 MiB。应用未验证。"
+      "Windows x64 · CLI 核对 1–8 轨、24 音和两个 XSD。工作进程验证 2049 音、音量、声像、循环和 WAV 4×16 MiB。变速及可选移调、保调变速后重存 PCM24 一致。应用未验证。"
     ]
   },
   "restore-host": {

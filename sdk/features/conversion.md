@@ -58,7 +58,7 @@ Exchange notes, mixer settings and audio. Print edits on selected clips to WAV.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · CLI 1–8 tracks, 24 notes, both XSDs. Worker v1 checked 2/2049 notes, gain, pan, 3 loop spans and 9000 PCM24 samples. Resaved WAV identical. 4×16 MiB WAV tested. App unverified. CLI fixed tempo and 4/4. No plugins. FLAC/AIFF import at 48 kHz. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [ZIP](../../examples/sdk/conversion-host/README.md#large) · [Printed WAV](../../examples/sdk/conversion-host/README.md#clip-render) |
+| Windows x64 · CLI 1–8 tracks, 24 notes, both XSDs. 2049 notes, mix, loops, WAV 4×16 MiB. Rate, optional pitch shift and stretch retained PCM24 on resave. App untested. CLI fixed tempo and 4/4. No plugins. FLAC/AIFF import at 48 kHz. Optional local build with Stretch 1.3.2. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [ZIP](../../examples/sdk/conversion-host/README.md#large) · [Printed WAV](../../examples/sdk/conversion-host/README.md#clip-render) · [Pitch and timing](../../examples/sdk/conversion-host/README.md#clip-warp) |
 
 <a id="recognition"></a>
 ## Score recognition · PDF / PNG → OSTF
