@@ -866,6 +866,11 @@ The two SDKs produce equivalent Lite data and may serialize numbers differently.
 
 `convertOstfpToLiteResult` and `convert_ostfp_to_lite_result` apply the same outcome contract to a project archive. Pass the archive bytes, archive limits, the dispensable wrapper project ID, output byte and event limits and artifact locations. Without a wrapper ID the strict operation checks that the project identity can be retained. Authorizing Song omissions requires the wrapper ID. Refusal entries carry a member path and JSON pointer. The source identity refers to the entire original archive. [JavaScript example](../examples/sdk/lite-projection/result.mjs) · [Python example](../examples/sdk/lite-projection/result.py)
 
+<a id="conversion-worker"></a>
+## Host conversion worker v1 · branch preview
+
+Run `python -m ostf_sdk.conversion_worker` over private binary pipes for one capability query or one preview and decision. Use `exchange::call(std::istream&, std::ostream&, const std::string&, const Bytes&) -> Reply` from the bundled C++20 example to exchange UTF-8 metadata and raw score bytes. The host selects tracks and approves losses before adopting an identical result. [Frames, options, error codes, limits and cancellation](../examples/sdk/conversion-host/README.md#wire) · [Installed client](../examples/sdk/conversion-host/README.md#en) · [Cases](../examples/sdk/conversion-host/cases.json). No existing CLI syntax changes. Probe protocol availability independently of the SDK version string.
+
 <a id="convert-vocal"></a>
 ## Vocal project exchange · Python CLI preview
 

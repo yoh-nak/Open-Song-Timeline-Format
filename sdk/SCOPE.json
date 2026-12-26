@@ -385,6 +385,16 @@
     "scope": "Raw bounded offline graph and resource checks before supplying PCM, using the same planner as serial rendering. Input layout and resource limits are reported separately from per-sample and real-time observations.",
     "evidence": "examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight"
   },
+  "conversionWorker": {
+    "status": "preview",
+    "protocol": 1,
+    "command": "python -m ostf_sdk.conversion_worker",
+    "distribution": "Branch wheel with C++20 client source, separate from released SDK 1.1.28",
+    "directions": ["ostf@6.0.0 <-> dawproject@1.0", "ostf@6.0.0 -> svp@100, vsqx@4, ustx@0.6"],
+    "scope": "4 MiB standalone score or note archive, 480 PPQ, fixed tempo and 4/4. Optional LibreSVIP 2.9.3 for trusted vocal outputs. One pending candidate per worker.",
+    "guide": "examples/sdk/conversion-host/README.md",
+    "verification": ["sdk/python/tests/test_conversion_worker.py", "examples/sdk/conversion-host/check_installed.py"]
+  },
   "dawProjectNotes": {
     "status": "preview",
     "profile": "dawproject-notes/1",

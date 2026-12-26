@@ -3,52 +3,52 @@
     "en": {
       "name": "SVP · Synthesizer V",
       "purpose": "Exchange pitch, timing and lyrics between Core and Synthesizer V. Use one syllable per note and one melody per track.",
-      "status": "Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification.",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification. Worker v1 · Core → SVP 100 · C++20 sample only, no host test.",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en)"
     },
     "ja": {
       "name": "SVP · Synthesizer V",
       "purpose": "Synthesizer VとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。",
-      "status": "Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 ワーカーv1 · Core → SVP 100 · C++20例で照合、ホスト未検証。",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja)"
     },
     "es": {
       "name": "SVP · Synthesizer V",
       "purpose": "Intercambia tono, tiempos y letra entre Synthesizer V y Core. Una sílaba por nota y una melodía por pista.",
-      "status": "Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores.",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. Proceso v1 · Core → SVP 100 · Solo cliente C++20, sin anfitrión.",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es)"
     },
     "zh": {
       "name": "SVP · Synthesizer V",
       "purpose": "在 Synthesizer V 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。",
-      "status": "Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 限可信输入。不转移调声，未验证编辑器播放。",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 限可信输入。不转移调声，未验证编辑器播放。 工作进程 v1 · Core → SVP 100 · 仅测试 C++20 示例，未验证宿主。",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh)"
     }
   },
   "vsqx": {
     "en": {
       "name": "VSQX · VOCALOID",
       "purpose": "Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable per note and one melody per track.",
-      "status": "Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Language ID 0. Trusted inputs only. No tuning or editor playback verification.",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Language ID 0. Trusted inputs only. No tuning or editor playback verification. Worker v1 · Core → VSQX 4 · C++20 sample only, no host test.",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en)"
     },
     "ja": {
       "name": "VSQX · VOCALOID",
       "purpose": "VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。",
-      "status": "Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 ワーカーv1 · Core → VSQX 4 · C++20例で照合、ホスト未検証。",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja)"
     },
     "es": {
       "name": "VSQX · VOCALOID",
       "purpose": "Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y una melodía por pista.",
-      "status": "Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Idioma 0. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores.",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Idioma 0. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. Proceso v1 · Core → VSQX 4 · Solo cliente C++20, sin anfitrión.",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es)"
     },
     "zh": {
       "name": "VSQX · VOCALOID",
       "purpose": "在 VOCALOID 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。",
-      "status": "Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。输出语言编号 0。 限可信输入。不转移调声，未验证编辑器播放。",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。输出语言编号 0。 限可信输入。不转移调声，未验证编辑器播放。 工作进程 v1 · Core → VSQX 4 · 仅测试 C++20 示例，未验证宿主。",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh)"
     }
   },
   "vpr": {
@@ -81,52 +81,52 @@
     "en": {
       "name": "USTX · OpenUtau",
       "purpose": "Exchange pitch, timing and lyrics between Core and OpenUtau. Use one syllable per note and one melody per track.",
-      "status": "Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification.",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification. Worker v1 · Core → USTX 0.6 · C++20 sample only, no host test.",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en)"
     },
     "ja": {
       "name": "USTX · OpenUtau",
       "purpose": "OpenUtauとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。",
-      "status": "Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 ワーカーv1 · Core → USTX 0.6 · C++20例で照合、ホスト未検証。",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja)"
     },
     "es": {
       "name": "USTX · OpenUtau",
       "purpose": "Intercambia tono, tiempos y letra entre OpenUtau y Core. Una sílaba por nota y una melodía por pista.",
-      "status": "Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores.",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. Proceso v1 · Core → USTX 0.6 · Solo cliente C++20, sin anfitrión.",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es)"
     },
     "zh": {
       "name": "USTX · OpenUtau",
       "purpose": "在 OpenUtau 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。",
-      "status": "Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 限可信输入。不转移调声，未验证编辑器播放。",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "status": "Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 限可信输入。不转移调声，未验证编辑器播放。 工作进程 v1 · Core → USTX 0.6 · 仅测试 C++20 示例，未验证宿主。",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh)"
     }
   },
   "dawproject": {
     "en": {
       "name": "DAWproject 1.0",
       "purpose": "Exchange notes and velocity between Core and a DAW project.",
-      "status": "Python CLI preview · Fixed tempo, 4/4, one full clip per track, channel 0. No audio, devices or automation. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd",
-      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py)"
+      "status": "Python CLI preview · Fixed tempo, 4/4, one full clip per track, channel 0. No audio, devices or automation. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd Worker v1 · DAWproject 1.0 ↔ Core · C++20 sample only, no host test.",
+      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en)"
     },
     "ja": {
       "name": "DAWproject 1.0",
       "purpose": "CoreとDAWプロジェクトの間で音符とベロシティを交換します。",
-      "status": "Python CLIプレビュー。一定テンポ、4/4、各トラックに全長1クリップ、チャンネル0。音声・機器・自動制御は移しません。 Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd",
-      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py)"
+      "status": "Python CLIプレビュー。一定テンポ、4/4、各トラックに全長1クリップ、チャンネル0。音声・機器・自動制御は移しません。 Windows x64 · CPython 3.12.14 · 24音・両XMLのXSD適合。ワーカーv1 · DAWproject 1.0 ↔ Core · C++20例で照合、ホスト未検証。",
+      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja)"
     },
     "es": {
       "name": "DAWproject 1.0",
       "purpose": "Intercambia notas y velocidad entre Core y un proyecto de DAW.",
-      "status": "Vista previa CLI Python. Tempo fijo, 4/4, un clip completo por pista, canal 0. Sin audio, dispositivos ni automatización. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd",
-      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py)"
+      "status": "Vista previa CLI Python. Tempo fijo, 4/4, un clip completo por pista, canal 0. Sin audio, dispositivos ni automatización. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd Proceso v1 · DAWproject 1.0 ↔ Core · Solo cliente C++20, sin anfitrión.",
+      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es)"
     },
     "zh": {
       "name": "DAWproject 1.0",
       "purpose": "在 Core 与 DAW 工程之间交换音符及力度。",
-      "status": "Python CLI 预览。固定速度、4/4 拍、每轨一个全长片段、通道 0。不转移音频、设备和自动化。 Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd",
-      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py)"
+      "status": "Python CLI 预览。固定速度、4/4 拍、每轨一个全长片段、通道 0。不转移音频、设备和自动化。 Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd 工作进程 v1 · DAWproject 1.0 ↔ Core · 仅测试 C++20 示例，未验证宿主。",
+      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh)"
     }
   },
   "recognition": {

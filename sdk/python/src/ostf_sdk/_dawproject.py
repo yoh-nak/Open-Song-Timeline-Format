@@ -175,11 +175,12 @@ def _identity(song):
                               for n in track["notes"]]) for track in song["tracks"]])
 
 
-def prepare(operation, source):
+def prepare(operation, source, *, track_ids=None, missing_velocity=100):
     """Compute the exact bytes and bind consent to the source, result and declared losses."""
     exporting = operation == "export-dawproject"
     try:
-        song = from_core(source, False) if exporting else read_daw(source)
+        song = (from_core(source, False, track_ids=track_ids, missing_velocity=missing_velocity)
+                if exporting else read_daw(source))
         payload = write_bundle(song) if exporting else to_core(song, False)
         if len(payload) > LIMIT:
             raise SdkError("SDK.RESOURCE_LIMIT", "Converted file exceeds 4 MiB.")
@@ -200,6 +201,7 @@ def prepare(operation, source):
     if exporting:
         score = json.loads(source)
         report["defaultedVelocityCount"] = sum(
-            "velocity" not in n for t in score["tracks"] for c in t["clips"] for n in c["notes"])
+            "velocity" not in n for t in score["tracks"] if track_ids is None or t["id"] in track_ids
+            for c in t["clips"] for n in c["notes"])
     report["approval"] = sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
     return payload, report

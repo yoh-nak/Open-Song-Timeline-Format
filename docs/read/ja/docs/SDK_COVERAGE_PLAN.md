@@ -4706,6 +4706,8 @@ Baseline Special Tracks 1.0 参照検査は両方の SDK で作成され、プ�
 | `midi` | M2 明確なノート/イベント/タイムの解釈およびスコットされた編集 | MIDI 輸入/輸出方向、パフォーマンス実現および音響エンジン選択。 |
 | `notation` | 変更していないデータと参照を早い段階で保持し、編集に必要な箇所を解釈する。[MusicXML参照ホスト](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)は、単体Coreと静的ルーティングのOSTFPで、保存競合、Undo・Redoでの完全な復元、SQLiteの確定結果が一致することを確認する。[複数リージョンの保存例](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save)は、Manifestだけの保存、WAVの差し替え、リージョンの移動の後に再確認できることを検証する。[オフラインDAWキャプチャー検査](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)は、12 kHzまたは48 kHzでOSTFPの5状態と10個のプリフェーダーWAVを使い、PCMサンプルとRIFF構造を確認する。[診断用試験データと4言語のガイド](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)に沿ってUbuntuのdevelop検証を12 kHzと48 kHzで実行し、それぞれのレポートを出力する。ローカルアダプターの実行には `--require-evidence` で保存トレースと2件のタイミング承認を必須にできる。 | 独立DAWでのキャプチャーと音声出力、その他の時間依存のProduction状態、自動MusicXML変換、楽譜表示とレイアウトの実装。 |
 
+[ワーカーv1](../../../../examples/sdk/conversion-host/README.md#ja) · DAWproject 1.0 ↔ Core · Core → SVP 100 / VSQX 4 / USTX 0.6 · C++20単体例の試験です。Studioからの結合は未検証です。
+
 [DAWproject Python CLI プレビュー](../examples/sdk/dawproject-cli.md#en) ・Python CLI、1～8トラックの開発 24 個のノートと場所をリオープンし、XML スキーマの両方を確認し、ステープルの承認を拒否します。 Windows x64のローカル ホイールだけ。 DAWの検証はありません。
 
 [ボーカル交換プレビュー](../examples/sdk/vocal-cli.md#guide) · Python CLI プレビュー、LibreSVIP 2.9.3。 タイミング、ピッチ、歌詞を3つのトラックと24のノートで再チェックし、4つのフォーマット間の直接交換を含みます。 Python CLI プレビュー、Shift_JIS カナ。 VSQ 3トラック/24のノート、UST 1トラック/8のノート。 ソロボイスで6つのフォーマット間の30方向すべてをチェックしました。 信頼される入力だけ。 チューニングや編集者の再生検証は行いません。

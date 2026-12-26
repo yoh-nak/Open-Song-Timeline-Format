@@ -30356,6 +30356,15 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionWorkerV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "fd2bb7129558c3afb429ea58487efdd58248b164",
+    "localWheelSha256": "1a339d997aae0bc734978beb012b6142e1be8c4edb8f3ddb3362d126d944563f",
+    "implementation": "sdk/python/src/ostf_sdk/conversion_worker.py plus conversion_demo.py and conversion_example.cpp in the branch wheel. No released SDK or specification change.",
+    "verification": "Windows x64, CPython 3.12.14, MSVC 14.44 C++20, optional LibreSVIP 2.9.3. Eight worker tests including both DAWproject XSDs, ten CLI tests, installed C++ example accepted identical candidate bytes for DAWproject in/out and SVP 100, VSQX 4, USTX 0.6 export. Cancellation and unsupported SVP 113 checked. The source tag sdk-v1.1.28 lacked the worker. Both its local build and the candidate passed the DAWproject CLI fixture with identical archive digest, all six vocal round trips, 30 solo directions and 12 multilingual directions.",
+    "limits": "No application integration, playback or macOS verification. Fixed tempo and 4/4, simple notes. See examples/sdk/conversion-host/README.md for adoption gates.",
+    "next": "Check receiving host routing and unchanged project on cancellation, then macOS arm64 and editor acceptance."
+  },
   "dawProjectNotesPreview": {
     "branch": "develop",
     "scope": "Python CLI dawproject-notes/1 in sdk/python/src/ostf_sdk/_dawproject.py, _note_exchange.py and convert_cli.py. Development checkout only, not the published SDK.",

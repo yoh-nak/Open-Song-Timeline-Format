@@ -4724,6 +4724,8 @@ Baseline Special Tracks 1.0 参考检查是由 SDK 编写的,与核心草案共�
 | `midi` | M2 明确的笔记/事件/时间解释和分散编辑。 | MIDI 进口/出口方向、性能实现和音频发动机选择。 |
 | `notation` | 尽早保留未修改的数据和引用，按编辑需要解析。[MusicXML 参考宿主](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)核对了独立 Core 和使用静态路由的 OSTFP 在保存竞争、精确撤销和重做，以及 SQLite 回执方面的一致性。[多区域保存示例](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save)验证了仅保存 Manifest、替换 WAV 或移动区域后的重新审核。[离线 DAW 捕获检查](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)在 12 kHz 或 48 kHz 下验证五个 OSTFP 状态和十个推子前 WAV，检查 PCM 样本与 RIFF 结构。[诊断用测试数据和四语指南](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)在 Ubuntu 的 develop 检查中覆盖 12 kHz 和 48 kHz，每个采样率生成一份报告。本地适配器运行时可使用 `--require-evidence` 要求保存轨迹及两项时序批准。 | 独立 DAW 捕获及音频输出、其他随时间变化的 Production 状态、MusicXML 自动转换、乐谱显示和排版实现。 |
 
+[工作进程 v1](../../../../examples/sdk/conversion-host/README.md#zh) · DAWproject 1.0 ↔ Core · Core → SVP 100 / VSQX 4 / USTX 0.6 · 仅验证独立 C++20 示例，尚未验证 Studio 集成。
+
 [DAWproject Python 键 CLI 预览](../examples/sdk/dawproject-cli.md#en) 开发Python CLI, 1–8个轨道。 重开24个音符和速度,检查两个XML计划并拒绝▁stale批准. Windows x64,仅限本地车轮. ▁没有DAW的验证。
 
 [Vocal 交换预览](../examples/sdk/vocal-cli.md#guide) Python CLI 预览, LibreSVIP 2.9.3. 重新检查了3个音轨和24个音符上的计时,发音和歌词,包括4个格式之间的直接交换. Python CLI 预览, Shift_JIS kana. VSQ 3道/24道音符,UST 1道/8道音符. ▁在独唱声中检查了6个格式之间的全部30个方向. 仅信任投入。 ▁没有调音或编辑器回放验证 。

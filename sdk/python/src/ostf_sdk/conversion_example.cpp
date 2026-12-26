@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: MIT
+// C++20 client for a dedicated ostf_sdk.conversion_worker pipe pair.
+#include <cstdint>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
+
+namespace exchange {
+using Bytes = std::vector<char>;
+struct Reply {
+    std::uint32_t status;
+    std::string json;
+    Bytes bytes;
+};
+
+void send32(std::ostream& out, std::uint32_t n) {
+    for (int i : {24, 16, 8, 0})
+        out.put(static_cast<char>((n >> i) & 255));
+}
+
+std::uint32_t get32(std::istream& in) {
+    std::uint32_t n = 0;
+    for (int i = 0; i < 4; ++i) {
+        int c = in.get();
+        if (c < 0) throw std::runtime_error("short response");
+        n = n * 256 + static_cast<unsigned>(c);
+    }
+    return n;
+}
+
+Reply call(std::istream& in, std::ostream& out, const std::string& json, const Bytes& bytes) {
+    if (json.empty() || json.size() > 65536 || bytes.size() > 4194304)
+        throw std::runtime_error("request size");
+    send32(out, static_cast<std::uint32_t>(json.size()));
+    send32(out, static_cast<std::uint32_t>(bytes.size()));
+    out.write(json.data(), json.size());
+    if (!bytes.empty()) out.write(bytes.data(), bytes.size());
+    if (!out.flush()) throw std::runtime_error("worker write");
+    const auto status = get32(in), h = get32(in), b = get32(in);
+    if (status > 7 || !h || h > 65536 || b > 4194304 || (status > 1 && b))
+        throw std::runtime_error("invalid response");
+    Reply result{status, std::string(h, '\0'), Bytes(b)};
+    if (!in.read(result.json.data(), h) || (b && !in.read(result.bytes.data(), b)))
+        throw std::runtime_error("short response body");
+    return result;
+}
+} // namespace exchange
+
+// Only the example host reads paths. The worker receives bytes and UTF-8 JSON.
+int main(int argc, char** argv) try {
+#ifdef _WIN32
+    _setmode(_fileno(stdin), _O_BINARY);
+    _setmode(_fileno(stdout), _O_BINARY);
+#endif
+    if (argc == 1) {
+        auto r = exchange::call(std::cin, std::cout, R"({"v":1,"op":"capabilities"})", {});
+        std::cerr << r.json << '\n';
+        return static_cast<int>(r.status);
+    }
+    if (argc != 3 && argc != 4) return 64;
+    const auto snapshot = [&]() {
+        std::ifstream file(argv[1], std::ios::binary | std::ios::ate);
+        auto size = file.tellg();
+        if (size <= 0 || size > 4194304) throw std::runtime_error("input size");
+        exchange::Bytes input(static_cast<std::size_t>(size));
+        if (!file.seekg(0).read(input.data(), size) || file.peek() != std::char_traits<char>::eof())
+            throw std::runtime_error("input changed during read");
+        return input;
+    };
+    // argv[2] is a trusted, JSON-encoded request object suffix, including the final brace.
+    const auto request = [&](const std::string& op) {
+        return exchange::call(std::cin, std::cout, R"({"v":1,"op":")" + op + "\"," + argv[2], snapshot());
+    };
+    auto preview = request("preview");
+    std::cerr << preview.json << '\n';
+    if (preview.status != 1) return static_cast<int>(preview.status);
+    if (argc != 4 || std::string(argv[3]) != "--accept-loss") {
+        auto r = exchange::call(std::cin, std::cout, R"({"v":1,"op":"cancel"})", {});
+        std::cerr << r.json << '\n';
+        return r.status == 6 ? 0 : 66;
+    }
+    // Re-read the file. An editor would take a fresh snapshot of its in-memory model.
+    auto result = request("acceptLoss");
+    std::cerr << result.json << '\n';
+    if (result.status || result.bytes.empty() || result.bytes != preview.bytes) return 67;
+    std::cerr << "Matched " << result.bytes.size() << " bytes\n";
+    return 0;
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 68;
+}
