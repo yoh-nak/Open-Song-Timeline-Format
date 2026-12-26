@@ -22,7 +22,7 @@ Exchange pitch, timing and lyrics between Core and Synthesizer V. Use one syllab
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → SVP 100/113. Compared 204 notes and lyrics via voices-v1. No editor test. Trusted CLI inputs only. No tuning or host verification. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ SVP 113. Checked pitch, gates and lyrics for 204 notes. No tuning. Editors untested. 100 export only. Trusted CLI input only. One voice per track. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable pe
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → VSQX 4. Compared 204 notes and lyrics via voices-v1. No editor test. Meter change risk. Trusted CLI inputs only. No tuning or host verification. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ VSQX 4. Checked pitch, gates and lyrics for 204 notes. No tuning. Editors untested. Meter shift in LibreSVIP. Trusted CLI input only. One voice per track. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -49,7 +49,7 @@ Exchange pitch, timing and lyrics between Core and OpenUtau. Use one syllable pe
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → USTX 0.6. Compared 204 notes and lyrics via voices-v1. No editor test. Trusted CLI inputs only. No tuning or host verification. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ USTX 0.6. Checked pitch, gates and lyrics for 204 notes. No tuning. Editors untested. Trusted CLI input only. One voice per track. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
@@ -58,7 +58,7 @@ Exchange notes and velocity between Core and a DAW project.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI 1–8 tracks, 24 notes, both XSDs. Worker v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notes and PCM WAV. No host test. CLI only handles fixed tempo and 4/4. No plug-in transfer. FLAC/AIFF import at 48 kHz. WAV 4 × 16 MiB. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [ZIP](../../examples/sdk/conversion-host/README.md#large) |
+| Windows x64 · CLI 1–8 tracks, 24 notes, both XSDs. External resave of worker v1 output matched 2 and 2049 notes and one WAV. Separate 4×16 MiB WAV test. Host unverified. CLI fixed tempo and 4/4. No plugins. FLAC/AIFF import at 48 kHz. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [ZIP](../../examples/sdk/conversion-host/README.md#large) |
 
 <a id="recognition"></a>
 ## Score recognition · PDF / PNG → OSTF

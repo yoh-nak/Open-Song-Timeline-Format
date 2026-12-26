@@ -43,7 +43,12 @@ def check_vocals(score, prefix):
         meta, data = worker.prepare(dict(source=source, target=target, options=dict(profile="voices-v1")), raw)
         if decode(target, data) != decode(target, ref):
             raise ValueError(target + " projection differs")
-        print(target, meta["report"]["tracks"], meta["report"]["notes"])
+        _, restored = worker.prepare(dict(source=target, target=worker.CORE), ref)
+        _, external = worker.prepare(dict(source=worker.CORE, target=target,
+                                          options=dict(profile="voices-v1")), restored)
+        if decode(target, external) != decode(target, ref):
+            raise ValueError(target + " reverse projection differs")
+        print(target, meta["report"]["tracks"], meta["report"]["notes"], "both ways")
 
 
 def check_daw(file, schemas):

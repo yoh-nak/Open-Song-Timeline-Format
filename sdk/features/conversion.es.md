@@ -22,7 +22,7 @@ Intercambia tono, tiempos y letra entre Synthesizer V y Core. Una sílaba por no
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → SVP 100/113. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor. CLI solo con archivos de confianza. Sin afinación ni prueba del anfitrión. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces y 24 notas. Proceso v1 ↔ SVP 113. Altura, tiempo y letra de 204 notas. Sin ajustes. Editores sin probar. 100 solo salida. Solo entrada fiable en CLI. Una voz por pista. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → VSQX 4. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor. Riesgo al cambiar compás. CLI solo con archivos de confianza. Sin afinación ni prueba del anfitrión. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces y 24 notas. Proceso v1 ↔ VSQX 4. Altura, tiempo y letra de 204 notas. Sin ajustes. Editores sin probar. Desfase de compás en LibreSVIP. Solo entrada fiable en CLI. Una voz por pista. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -49,7 +49,7 @@ Intercambia tono, tiempos y letra entre OpenUtau y Core. Una sílaba por nota y 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → USTX 0.6. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor. CLI solo con archivos de confianza. Sin afinación ni prueba del anfitrión. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces y 24 notas. Proceso v1 ↔ USTX 0.6. Altura, tiempo y letra de 204 notas. Sin ajustes. Editores sin probar. Solo entrada fiable en CLI. Una voz por pista. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
@@ -58,7 +58,7 @@ Intercambia notas y velocidad entre Core y un proyecto de DAW.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · CLI Python de 1 a 8 pistas, 24 notas y ambos XSD. Proceso v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notas y WAV. Sin prueba del anfitrión. CLI solo con tempo fijo y 4/4. Sin plugins. Importa FLAC/AIFF a 48 kHz. WAV 4 × 16 MiB. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [ZIP](../../examples/sdk/conversion-host/README.md#large.es) |
+| Windows x64 · CLI 1–8 pistas, 24 notas y ambos XSD. Guardado externo de v1 conservó 2 y 2049 notas y un WAV. Prueba aparte con 4×16 MiB WAV. Sin integración verificada. CLI a tempo fijo y 4/4. Sin plugins. Importa FLAC y AIFF a 48 kHz. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [ZIP](../../examples/sdk/conversion-host/README.md#large.es) |
 
 <a id="recognition"></a>
 ## Reconocimiento · PDF / PNG → OSTF

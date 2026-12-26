@@ -77,6 +77,31 @@ class Render(unittest.TestCase):
                                 self.assertEqual(meta["decodedFrames"], len(raw)//8)
 
     @unittest.skipUnless(rw.backend(), "optional av==16.0.1")
+    def test_presentation_clock(self):
+        av = rw.backend()
+        for target in ("vorbis@1", "aac-m4a@1"):
+            for rate, count in ((48000, 640), (44100, 44101), (48000, 4801), (48000, 1024), (48000, 1536)):
+                with self.subTest(target=target, rate=rate, count=count):
+                    req = request(target, frames=count, rate=rate, quality=192)
+                    pulse = struct.pack("<ff", .75, -.125)
+                    raw = bytes(8*256) + pulse + bytes(8*(count-514)) + pulse + bytes(8*256)
+                    reply = exchange(preview(req, raw))
+                    meta, blob = reply[-2][0], reply[-1][1]
+                    self.assertEqual(meta["presentationFrames"], count)
+                    self.assertEqual(meta["decodedFrames"] - meta["trailingFrames"], count)
+                    with av.open(BytesIO(blob)) as demux:
+                        audio = demux.streams.audio[0]
+                        self.assertEqual(audio.duration * audio.time_base * rate, count)
+                        convert = av.AudioResampler(format="flt", layout="stereo", rate=rate)
+                        values = [abs(x[0]) for frame in demux.decode(audio=0)
+                                  for out in convert.resample(frame)
+                                  for x in struct.iter_unpack("<ff", bytes(out.planes[0])[:out.samples*8])]
+                    if target == "vorbis@1":
+                        self.assertEqual(len(values), count)
+                    self.assertEqual(max(range(count//2), key=values.__getitem__), 256)
+                    self.assertEqual(max(range(count//2, count), key=values.__getitem__), count-257)
+
+    @unittest.skipUnless(rw.backend(), "optional av==16.0.1")
     def test_transaction(self):
         req = request()
         raw = samples(req["frames"])

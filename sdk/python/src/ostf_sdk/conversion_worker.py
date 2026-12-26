@@ -22,6 +22,7 @@ from . import _pcm_exchange as pcm
 from . import _chordpro as chordpro
 from . import _package_conversion as package
 from . import _media_limits as media
+from . import _vocal_import as voice_input
 from ._json import parse_json
 from ._note_exchange import LIMIT
 
@@ -62,7 +63,7 @@ def capabilities(large=False):
                        [dict(source=s, target=t, options=["resolveNotes", "normalizeAudio"] if s == DAW else [],
                              audioCodecInstalled=pcm.codec() is not None, profile="arrangement-v1",
                              constantTempo=False, timeUnit="beats", maxAssets=64)
-                        for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes() + score_midi.routes() + pcm.routes() + chordpro.routes())
+                        for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes() + score_midi.routes() + pcm.routes() + chordpro.routes() + voice_input.routes())
     result["routes"].extend(package.routes(result["routes"]))
     if large:
         media.describe(result["routes"], pcm.codec() is not None)
@@ -190,6 +191,9 @@ def prepare(req, data, *, large=False):
     if large and (src, dst) in media.BUNDLE_PAIRS:
         require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return archive_model.convert(src, dst, data, require, opts)
+    if src in arrangement.TARGETS and dst == CORE:
+        require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return voice_input.convert(src, data, require)
     if src in package.VERSIONS or (src, dst) in package.WRITERS:
         return package.convert(req, data, require, prepare, incoming)
     if src in arrangement.SOURCES and dst == chordpro.TARGET:

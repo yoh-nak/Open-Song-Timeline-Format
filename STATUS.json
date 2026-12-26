@@ -30356,6 +30356,22 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalImportV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "e27ef511e9eac8257e4c9fec7848a521919ed128",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "2423722227bf665b147d3f776592f013d7baa8744d3494fa7542faa021fb8f5c",
+    "scope": "Branch preview only. 85 routes including voices-import-v1, SDK 1.1.28 release unchanged.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20 installed wheel, 30 worker, 10 CLI, 5 render tests, 38 client matches. Without extras 28 worker passes and two skips. Catalog 13 tests.",
+      "SVP 113, VSQX 4 and USTX 0.6 two voices and 204 notes per format both ways. VSQX meter and tempo tick 1920 internally, LibreSVIP 2.9.3 discrepancy remains.",
+      "Independent native resave of two DAWproject outputs matched 2 and 2049 notes at 960 PPQ and one embedded WAV by SHA-256.",
+      "48 kHz 4801 frames Vorbis and AAC presentation, 319 additional AAC decoded frames."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md",
+    "remaining": "No application integration or macOS run. Host must map live project, mixer, freshness and undo. No full tuning preservation. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_installed.py ./client on macOS arm64 with the branch wheel and optional codecs"
+  },
   "conversionRenderedAudioV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "a1267afbd08d08e51c9521b9a3a3868d86b71914",

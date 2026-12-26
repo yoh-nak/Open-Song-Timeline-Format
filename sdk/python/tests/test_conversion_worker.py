@@ -69,7 +69,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 82)
+            self.assertEqual(len(r["routes"]), 85)
             self.assertFalse(r["routes"][2]["codecInstalled"])
             self.failure(VOCAL[0], SOURCE, "unsupported", "CODEC_REQUIRED")
 
@@ -436,6 +436,51 @@ class Worker(unittest.TestCase):
             with self.assertRaises(worker.Problem) as failure:
                 worker.archive_model.check_members(SimpleNamespace(infolist=lambda: items), {}, worker.require)
             self.assertEqual(failure.exception.status, "limit")
+
+    def test_voice_import_clocks(self):
+        score = json.loads(SOURCE)
+        score["timeline"]["meterChanges"].append(dict(at=3840, numerator=3, denominator=4))
+        score["timeline"]["tempoChanges"].append(dict(at=3840, bpm=93))
+        for fmt in worker.arrangement.TARGETS:
+            req = dict(source=worker.CORE, target=fmt, options=dict(profile="voices-v1"))
+            _, external = convert(req, json.dumps(score).encode())
+            meta, data = convert(dict(source=fmt, target=worker.CORE), external)
+            result = json.loads(data)
+            self.assertEqual(meta["report"]["notes"], 24)
+            self.assertEqual(result["timeline"]["tempoChanges"][1], dict(at=1920, bpm=93))
+            self.assertEqual(result["timeline"]["meterChanges"][1], dict(at=1920, numerator=3, denominator=4))
+            _, restored = convert(req, data)
+            self.assertEqual(worker.arrangement.decode(fmt, restored), worker.arrangement.decode(fmt, external))
+            if fmt == "vsqx@4":
+                self.assertIn(b"<t>3840</t><v>9300</v>", restored)
+                self.assertIn(b"<m>2</m><nu>3</nu>", restored)
+
+    def test_voice_invalid_import(self):
+        for fmt in worker.arrangement.TARGETS:
+            _, payload = convert(dict(source=worker.CORE, target=fmt, options=dict(profile="voices-v1")), SOURCE)
+            route = dict(source=fmt, target=worker.CORE)
+            if fmt == "svp@113":
+                obj = json.loads(payload[:-1])
+                obj["tracks"][0]["mainRef"]["pitchOffset"] = 12
+                self.failure(route, json.dumps(obj).encode(), "unsupported", "GROUP")
+                obj["tracks"][0]["mainRef"]["pitchOffset"] = 0
+                obj["tracks"][0]["mainGroup"]["notes"][0]["duration"] = 1
+                self.failure(route, json.dumps(obj).encode(), "unsupported", "OFF_GRID")
+            elif fmt == "vsqx@4":
+                self.failure(route, payload.replace(b"<preMeasure>1", b"<preMeasure>2"), "unsupported", "CLOCK")
+                self.failure(route, payload.replace(b"<dur>480", b"<dur>99999"), "invalid", "PART_BOUNDS")
+                self.failure(route, b"<!DOCTYPE x>"+payload, "invalid", "XML")
+            else:
+                self.failure(route, payload+b"resolution: 480\n", "invalid", "DUPLICATE_KEY")
+                self.failure(route, payload.replace(b"wave_parts: []", b"wave_parts: [{}]"), "unsupported", "AUDIO")
+
+    def test_svp_exact_clock(self):
+        score = json.loads(SOURCE)
+        score["tracks"][0]["clips"][0]["notes"][0]["duration"] -= 1
+        _, svp = convert(dict(source=worker.CORE, target="svp@113"), json.dumps(score).encode())
+        h, restored = convert(dict(source="svp@113", target=worker.CORE), svp)
+        self.assertEqual(h["report"]["ppq"], 960)
+        self.assertEqual(json.loads(restored)["tracks"][0]["clips"][0]["notes"][0]["duration"], 959)
 
     def test_round_trip(self):
         a, project = convert(OUT, SOURCE)

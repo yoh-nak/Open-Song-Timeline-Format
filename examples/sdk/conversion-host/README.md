@@ -63,6 +63,35 @@ The input files above are independent host inputs. The demo only keeps bytes in 
 
 **简体中文**　在 Windows x64 开发分支上，用 `voices-v1` 按 ID 选择声部。宿主负责将 `arrangement@1` 的音轨、混音和素材映射到工程。应用、macOS 和编辑器尚未验证，请保留原有路径。
 
+<a id="voice-input"></a>
+### voices-import-v1
+
+[Reader](../../../sdk/python/src/ostf_sdk/_vocal_import.py) · `svp@113` / `vsqx@4` / `ustx@0.6` → `ostf@6.0.0`
+
+```json
+{"v":1,"op":"preview","source":"vsqx@4","target":"ostf@6.0.0","options":{}}
+```
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe vocals.vsqx vsqx@4 ostf@6.0.0 --accept-loss
+python compare_daw.py candidate.dawproject saved.dawproject
+```
+
+- 日本語　歌唱を編集用のスコアに取り込みます。全声部を対象とし、トラック指定はできません。各形式で2声204音の歌詞・音高・開始・長さを往復し、VSQXではベロシティも照合。予備小節を除いた拍子とテンポの変更はSDKで1920 tickに戻ります。歌手、発音、調声、ミックス、ID、末尾の無音、区切りは保持しません。原本を残し、警告を確認してから採用してください。
+- English · Import all voices into an editable score. Each format matched two voices and 204 notes including lyrics, pitch, onset and length, plus velocity for VSQX. The SDK restores the VSQX meter and tempo change at tick 1920 after removing the count-in. Keep originals and review losses before acceptance.
+- Español · Importe todas las voces a una partitura editable. Cada formato conservó dos voces y 204 notas con letra, altura, inicio y duración, además de velocidad en VSQX. Tras quitar el compás previo, el SDK recuperó ambos cambios en el tick 1920. Conserve los originales y revise las pérdidas de cantante, fonemas, ajustes, mezcla, identificadores, silencio final y agrupación.
+- 简体中文 · 全部声部导入可编辑的乐谱。每种格式核对两声部 204 音的歌词、音高、起点和时长，VSQX 另核对力度。去掉预备小节后，SDK 将变拍与变速还原至 1920 tick。请保留原件，确认歌手、发音、调声、混音、标识、结尾静音及分组的损失。
+
+| Input | Accepted layout · 対応範囲 · Alcance · 范围 |
+|---|---|
+| SVP 113 | JSON + optional NUL, 1 mainGroup/track, no offsets or library, exact PPQ 480…960000, generated title |
+| VSQX 4 | UTF-8, 480 PPQ, 1 preMeasure, 1 vsPart/track, no CC or WAV |
+| USTX 0.6 | 480 PPQ, 1 ordered part/track, one JSON value per top-level key on the same line, no wave parts |
+
+Up to 4 MiB, 16 monophonic tracks, 8192 notes. Omit `trackIds`. Re-encoding must match tracks, events, tempos and bar-aligned meters. Review `VOCAL_NOTES_ONLY` and `report.notPreserved` for discarded singer, phonemes, tuning, mixer, identifiers, grouping and trailing silence. Use fallback for `PART_LAYOUT` or `OFF_GRID`. Reject invalid `PART_BOUNDS`. The VSQX third-party risk below remains.
+
+[DAWproject comparison](compare_daw.py) uses trusted flat fixtures only. On Windows x64 an independent native test executable reopened and saved both SDK outputs from `arrangement-zip@1`. The 1-lane and 9-lane cases matched 2 and 2049 notes including duplicates, pitch, channel, attack and release velocity at 7 bits, clip enable, position and duration rounded to 960 PPQ, and the one WAV by SHA-256. XML formatting and mixer floats can differ. This does not verify live project mapping, undo, macOS or application integration.
+
 ### voices-v1
 
 ```json
@@ -96,7 +125,7 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 
 ### Windows x64 evidence
 
-CPython 3.12.14, MSVC C++20, [14 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 35 installed-client transactions with optional codecs and 27 worker tests overall. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+CPython 3.12.14, MSVC C++20, [30 worker tests](../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 38 installed-client transactions with optional codecs and 5 render tests. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
 
 Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Keep existing handling where limits apply and until live integration is verified.
 
@@ -289,7 +318,7 @@ Use the [v1 frame layout](#wire) on dedicated pipes. Start a separate worker for
 3. Send `{"v":1,"op":"read","offset":0}` at consecutive byte offsets, including one final read at outputBytes that returns an empty body. Hash and hold the candidate. Check the open project revision again. Repeat the original request with `op=acceptLoss` and supply the current source blocks again. The final `ok` identifies the exact retained preview. No second encode occurs. Discard on `stale`, error, EOF, timeout or cancellation. Send `{"v":1,"op":"cancel"}` instead of a pending block, read or decision. Closing the worker also discards pending data.
 4. The host can spool a deterministic source snapshot if synthesis varies, but it must check freshness against the actual live project before publication. Never use an old snapshot after edits. Keep existing routes for missing codecs or unsupported settings.
 
-Measured on a 4801-frame stereo impulse fixture at 48 kHz. WAV, AIFF, FLAC, MP3 and Opus decoded to 4801 frames. At 192 kbps Vorbis decoded to 5824 and AAC to 5120. Inspect `decodedFrames` and `DECODED_LENGTH_DELTA`. Lossless modes require matching frame count. Compressed output with absolute length difference above 2048 frames is rejected. These checks do not establish gapless editor playback or equivalence between encoders. A separate three-minute silent 24-bit WAV test matched 8640000 frames and the staged digest at acceptance.
+Measured on a 4801-frame stereo impulse fixture at 48 kHz. WAV, AIFF, FLAC, MP3 and Opus decoded to 4801 frames. At 192 kbps Vorbis decoded to 4801 and AAC to 5120. Both containers reported 4801 presentation frames. Inspect `presentationFrames`, `decodedFrames`, `trailingFrames` and `DECODED_LENGTH_DELTA`. Reject truncation, lossless length changes and padding above 2048 frames. AAC末尾の319フレームは再生長に含めません。 Los 319 cuadros de relleno AAC quedan fuera de la presentación. AAC 末尾的 319 帧填充不计入播放长度。 These checks do not establish gapless editor playback or equivalence between encoders. A separate three-minute silent 24-bit WAV test matched 8640000 frames and the staged digest at acceptance.
 
 <a id="wire"></a>
 ## Protocol 1
@@ -330,7 +359,7 @@ Run `python -m ostf_sdk.conversion_worker` with a trusted interpreter and dedica
 
 Coreは単体スコアのみです。OSTFP全体や編集途中のテイクはホスト側で解決してください。一定テンポ（0超〜1000 BPM）、冒頭から4/4、弱起なし、480 PPQ換算で1000万tick以内、入力1〜8トラック、各選択トラック1〜2048音が対象です。Coreの時刻は480 PPQへ整数で換算できるものだけです。DAWprojectは保存またはDeflateの2メンバー、各XML最大4 MiB、全長クリップ1個、チャンネル0、MIDIベロシティ1〜127に制限します。元のクリップ配置、識別子、音声、ミキサー、デバイス、自動制御は保持しません。テンポ変化やループを含むプロジェクトは既存経路に残します。
 
-歌声は信頼できる入力から、1トラック1声・単音・1音に歌詞1単位を取り出します。主旋律・コーラスの推測はしません。共有トラックの複数歌手、合唱の声部分割、歌詞がない場合の代替音節、複数音への歌詞配分、発音・調声・歌手の保持が必要なら既存経路を使います。歌声の逆変換、VPR、VSQ、USTはワーカーv1の対象外です。MusicXML・MXL・PDFは追加経路を参照してください。
+歌声は信頼できる入力から、1トラック1声・単音・1音に歌詞1単位を取り出します。主旋律・コーラスの推測はしません。共有トラックの複数歌手、合唱の声部分割、歌詞がない場合の代替音節、複数音への歌詞配分、発音・調声・歌手の保持が必要なら既存経路を使います。SVP 100の読込、VPR、VSQ、USTはワーカーv1の対象外です。MusicXML・MXL・PDFは追加経路を参照してください。
 
 ### Earlier evidence at 7a59c221
 

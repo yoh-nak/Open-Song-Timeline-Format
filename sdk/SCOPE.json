@@ -391,7 +391,7 @@
     "command": "python -m ostf_sdk.render_worker",
     "source": "Host-rendered interleaved float32 stereo, little endian",
     "targets": ["wav@1", "aiff@1", "flac@1", "vorbis@1", "opus@1", "mp3@1", "aac-m4a@1"],
-    "limits": "Optional av==16.0.1. 120000000 stereo frames, 1 GiB private candidate, 44100/48000 Hz, Opus 48000 only. Decoded length differences reported. No synthesis, mix or host adoption.",
+    "limits": "Optional av==16.0.1. 120000000 stereo frames, 1 GiB private candidate, 44100/48000 Hz, Opus 48000 only. Verify Vorbis and AAC presentation length. Report padding and reject shortened decodes. No synthesis, mix or host adoption.",
     "guide": "examples/sdk/conversion-host/README.md#render",
     "verification": ["sdk/python/tests/test_render_worker.py", "examples/sdk/conversion-host/check_render.py"]
   },
@@ -400,11 +400,11 @@
     "protocol": 1,
     "command": "python -m ostf_sdk.conversion_worker",
     "distribution": "Branch wheel with C++20 client source, separate from released SDK 1.1.28",
-    "directions": ["ostf@6.0.0 <-> dawproject@1.0", "ostf@6.0.0 -> svp@100, vsqx@4, ustx@0.6", "voices-v1 OSTF 5.1.0/5.2.0/5.4.0/6.0.0 -> svp@113, vsqx@4, ustx@0.6", "arrangement@1 <-> dawproject@1.0", "ostf@6.0.0 <-> musicxml@4.0, mxl@4.0", "ostf@6.0.0 -> score-pdf@1", "midi-events@1 <-> smf@0, smf@1", "ostf@6.0.0 <-> smf@0, smf@1", "OSTF 5.1.0/5.2.0/5.4.0 -> smf@0, smf@1", "OSTF 5.1.0/5.2.0/5.4.0/6.0.0 -> chordpro@1", "wav@1 <-> aiff@1 <-> flac@1 <-> wav@1", "OSTFP 1.1/1.2 score extraction, 1.4/2.0 score-only package round trip and directed exports"],
+    "directions": ["ostf@6.0.0 <-> dawproject@1.0", "ostf@6.0.0 -> svp@100, vsqx@4, ustx@0.6", "voices-v1 OSTF 5.1.0/5.2.0/5.4.0/6.0.0 -> svp@113, vsqx@4, ustx@0.6", "voices-import-v1 svp@113, vsqx@4, ustx@0.6 -> ostf@6.0.0", "arrangement@1 <-> dawproject@1.0", "ostf@6.0.0 <-> musicxml@4.0, mxl@4.0", "ostf@6.0.0 -> score-pdf@1", "midi-events@1 <-> smf@0, smf@1", "ostf@6.0.0 <-> smf@0, smf@1", "OSTF 5.1.0/5.2.0/5.4.0 -> smf@0, smf@1", "OSTF 5.1.0/5.2.0/5.4.0/6.0.0 -> chordpro@1", "wav@1 <-> aiff@1 <-> flac@1 <-> wav@1", "OSTFP 1.1/1.2 score extraction, 1.4/2.0 score-only package round trip and directed exports"],
     "resourceProfile": "Optional --large-media. Probe route-specific limits. arrangement-zip@1 with 16 MiB per WAV and 64 MiB combined. See examples/sdk/conversion-host/check_large.py.",
     "scope": "Default 4 MiB frames. Original note routes at 480 PPQ, fixed tempo and 4/4. Built-in voices-v1 permits step tempo and bar-aligned changes. arrangement@1 carries clips, mixer and embedded PCM WAV. Optional audio extra for PCM16/24 and normalization of embedded FLAC/AIFF. Optional LibreSVIP 2.9.3 for trusted vocal outputs. One pending candidate per worker.",
     "guide": "examples/sdk/conversion-host/README.md",
-    "verification": ["sdk/python/tests/test_conversion_worker.py", "examples/sdk/conversion-host/check_installed.py", "examples/sdk/conversion-host/check_external.py"]
+    "verification": ["sdk/python/tests/test_conversion_worker.py", "examples/sdk/conversion-host/check_installed.py", "examples/sdk/conversion-host/check_external.py", "examples/sdk/conversion-host/compare_daw.py"]
   },
   "dawProjectNotes": {
     "status": "preview",

@@ -341,19 +341,19 @@
     "target": "../../examples/sdk/conversion-host/README.md#render{lang}",
     "en": [
       "Stereo audio export · 7 formats",
-      "Windows x64 C++20 · PyAV 16.0.1. WAV, AIFF, FLAC, Vorbis, Opus, MP3 and AAC. Length warnings for Vorbis and AAC. Host renders the mix. No application test."
+      "Windows x64 · C++20 · PyAV 16.0.1 · WAV/AIFF/FLAC/Vorbis/Opus/MP3/AAC. 4801 presentation frames. AAC reports 319 extra decoded frames. Host mixes. App untested."
     ],
     "ja": [
       "ステレオ音声書き出し · 7形式",
-      "Windows x64のC++20例とPyAV 16.0.1。WAV、AIFF、FLAC、Vorbis、Opus、MP3、AACを確認。Vorbis・AACは復号長に差あり。ミックスはホスト側。本体未検証。"
+      "Windows x64 · C++20 · PyAV 16.0.1 · WAV/AIFF/FLAC/Vorbis/Opus/MP3/AAC. 4801フレームの再生長を確認。AAC復号末尾319フレームを報告。ミックスはホスト側。本体未検証。"
     ],
     "es": [
       "Exportación estéreo · 7 formatos",
-      "Windows x64 C++20 · PyAV 16.0.1. WAV, AIFF, FLAC, Vorbis, Opus, MP3 y AAC. Diferencias de duración en Vorbis y AAC. Mezcla externa. Sin prueba de aplicación."
+      "Windows x64 · C++20 · PyAV 16.0.1 · WAV/AIFF/FLAC/Vorbis/Opus/MP3/AAC. 4801 cuadros de presentación. AAC informa de 319 adicionales al decodificar. Mezcla del anfitrión. App sin probar."
     ],
     "zh": [
       "立体声导出 · 7 种格式",
-      "Windows x64、C++20 与 PyAV 16.0.1。验证 WAV、AIFF、FLAC、Vorbis、Opus、MP3 和 AAC。Vorbis 和 AAC 解码长度有差异。宿主负责混音。应用未验证。"
+      "Windows x64 · C++20 · PyAV 16.0.1 · WAV/AIFF/FLAC/Vorbis/Opus/MP3/AAC. 播放长度 4801 帧，AAC 报告 319 帧解码填充。混音由宿主完成，应用未验证。"
     ]
   },
   "pcm-exchange": {
@@ -404,19 +404,19 @@
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Python CLI 1–8 tracks, 24 notes, both XSDs. Worker v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notes and PCM WAV. No host test. ZIP 4 × 16 MiB WAV."
+      "Windows x64 · CLI 1–8 tracks, 24 notes, both XSDs. External resave of worker v1 output matched 2 and 2049 notes and one WAV. Separate 4×16 MiB WAV test. Host unverified."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Python CLIは1〜8トラック、24音と両XSDを確認。ワーカーv1はDAWproject 1.0と編集用JSONで2049音・WAVを往復。ホスト未検証。 WAV 16 MiB×4件も確認。"
+      "Windows x64 · CLIは1〜8トラック、24音と両XSD。ワーカーv1出力の外部再保存で2音と2049音、WAV 1件を照合。WAV 4×16 MiBも単体確認。本体未結合。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "CLI Python de 1 a 8 pistas, 24 notas y ambos XSD. Proceso v1 · arrangement@1 ↔ DAWproject 1.0, 2049 notas y WAV. Sin prueba del anfitrión. ZIP 4 × 16 MiB WAV."
+      "Windows x64 · CLI 1–8 pistas, 24 notas y ambos XSD. Guardado externo de v1 conservó 2 y 2049 notas y un WAV. Prueba aparte con 4×16 MiB WAV. Sin integración verificada."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Python CLI 支持1至8轨，核对24音及两份XSD。工作进程 v1 在 DAWproject 1.0 与可编辑 JSON 间往返2049音和WAV。宿主未验证。 已核对4个16 MiB WAV。"
+      "Windows x64 · CLI 核对 1–8 轨、24 音及两个 XSD。外部重新保存 v1 输出，核对 2 音、2049 音和一个 WAV。另测 WAV 4×16 MiB。宿主未验证。"
     ]
   },
   "restore-host": {
@@ -2315,19 +2315,19 @@
     "target": "conversion{lang}.md#svp",
     "en": [
       "Vocal project exchange · SVP",
-      "Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → SVP 100/113. Compared 204 notes and lyrics via voices-v1. No editor test."
+      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ SVP 113. Checked pitch, gates and lyrics for 204 notes. No tuning. Editors untested. 100 export only."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · SVP",
-      "Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → SVP 100/113。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。"
+      "Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でSVP 113を双方向変換。204音の音高・区間・歌詞を照合。調声対象外。編集ソフト未検証。 100は書出のみ。"
     ],
     "es": [
       "Intercambio vocal · SVP",
-      "CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → SVP 100/113. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor."
+      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces y 24 notas. Proceso v1 ↔ SVP 113. Altura, tiempo y letra de 204 notas. Sin ajustes. Editores sin probar. 100 solo salida."
     ],
     "zh": [
       "歌声工程双向转换 · SVP",
-      "Python CLI 与 LibreSVIP 2.9.3 核对3轨24音。工作进程 v1 · Core → SVP 100/113。voices-v1 核对204音的音高、时值和歌词。编辑器未验证。"
+      "Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 SVP 113，核对 204 音的音高、时值与歌词。不含调声，编辑器未验证。 100 仅导出。"
     ]
   },
   "exchange-vsqx": {
@@ -2336,19 +2336,19 @@
     "target": "conversion{lang}.md#vsqx",
     "en": [
       "Vocal project exchange · VSQX",
-      "Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → VSQX 4. Compared 204 notes and lyrics via voices-v1. No editor test. Meter change risk."
+      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ VSQX 4. Checked pitch, gates and lyrics for 204 notes. No tuning. Editors untested. Meter shift in LibreSVIP."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · VSQX",
-      "Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → VSQX 4。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。 拍子変更時に読込ずれあり。"
+      "Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でVSQX 4を双方向変換。204音の音高・区間・歌詞を照合。調声対象外。編集ソフト未検証。 LibreSVIPで拍子変更時にずれ。"
     ],
     "es": [
       "Intercambio vocal · VSQX",
-      "CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → VSQX 4. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor. Riesgo al cambiar compás."
+      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces y 24 notas. Proceso v1 ↔ VSQX 4. Altura, tiempo y letra de 204 notas. Sin ajustes. Editores sin probar. Desfase de compás en LibreSVIP."
     ],
     "zh": [
       "歌声工程双向转换 · VSQX",
-      "Python CLI 与 LibreSVIP 2.9.3 核对3轨24音。工作进程 v1 · Core → VSQX 4。voices-v1 核对204音的音高、时值和歌词。编辑器未验证。 变拍可能偏移。"
+      "Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 VSQX 4，核对 204 音的音高、时值与歌词。不含调声，编辑器未验证。 LibreSVIP 变拍时有偏移。"
     ]
   },
   "exchange-vpr": {
@@ -2378,19 +2378,19 @@
     "target": "conversion{lang}.md#ustx",
     "en": [
       "Vocal project exchange · USTX",
-      "Python CLI · LibreSVIP 2.9.3, 3 tracks and 24 notes. Worker v1 · Core → USTX 0.6. Compared 204 notes and lyrics via voices-v1. No editor test."
+      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ USTX 0.6. Checked pitch, gates and lyrics for 204 notes. No tuning. Editors untested."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · USTX",
-      "Python CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1 · Core → USTX 0.6。voices-v1で204音の音高・区間・歌詞を照合。編集ソフト未検証。"
+      "Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でUSTX 0.6を双方向変換。204音の音高・区間・歌詞を照合。調声対象外。編集ソフト未検証。"
     ],
     "es": [
       "Intercambio vocal · USTX",
-      "CLI Python · LibreSVIP 2.9.3, 3 pistas y 24 notas. Proceso v1 · Core → USTX 0.6. Se cotejaron 204 notas y letras con voices-v1. Sin prueba de editor."
+      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces y 24 notas. Proceso v1 ↔ USTX 0.6. Altura, tiempo y letra de 204 notas. Sin ajustes. Editores sin probar."
     ],
     "zh": [
       "歌声工程双向转换 · USTX",
-      "Python CLI 与 LibreSVIP 2.9.3 核对3轨24音。工作进程 v1 · Core → USTX 0.6。voices-v1 核对204音的音高、时值和歌词。编辑器未验证。"
+      "Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 USTX 0.6，核对 204 音的音高、时值与歌词。不含调声，编辑器未验证。"
     ]
   },
   "midi-device": {

@@ -103,7 +103,11 @@ def encode(req, reader, writer, file, unit):
     container, codecs = TARGETS[target]
     digest = sha256()
     peak, over = 0.0, 0
-    with av.open(file, mode="w", format=container) as mux:
+    # AAC edit-list durations need a movie clock that represents individual samples.
+    # Keep the first Vorbis packet off the final page even on short clips.
+    options = {"aac-m4a@1": {"movie_timescale": str(rate)},
+               "vorbis@1": {"page_duration": "1" if req["frames"] < 4096 else "10000"}}.get(target, {})
+    with av.open(file, mode="w", format=container, options=options) as mux:
         stream = mux.add_stream(codecs[quality], rate=rate)
         stream.layout = "stereo"
         if target == "flac@1":
@@ -131,11 +135,15 @@ def encode(req, reader, writer, file, unit):
     decoded = 0
     with av.open(file, "r") as demux:
         require(len(demux.streams.audio) == 1, "failed", "STREAMS", "/")
+        stream = demux.streams.audio[0]
+        if target in ("aac-m4a@1", "vorbis@1"):
+            require(stream.duration is not None and stream.duration * stream.time_base * rate == req["frames"],
+                    "failed", "PRESENTATION_LENGTH", "/frames")
         for frame in demux.decode(audio=0):
             require(frame.sample_rate == rate and len(frame.layout.channels) == 2, "failed", "FORMAT", "/")
             decoded += frame.samples
     padding = decoded - req["frames"]
-    require(decoded > 0 and (padding == 0 if unit == "bits" else abs(padding) <= 2048),
+    require(decoded > 0 and (padding == 0 if unit == "bits" else 0 <= padding <= 2048),
             "failed", "LENGTH", "/")
     warnings = []
     if unit == "kbps":
@@ -148,7 +156,8 @@ def encode(req, reader, writer, file, unit):
         warnings.append(dict(code="DECODED_LENGTH_DELTA", path="/frames", frames=padding))
     return dict(sourceSha256=digest.hexdigest(), outputSha256=output_digest, outputBytes=length,
                 target=target, rate=rate, quality=quality, unit=unit, revision=req["revision"],
-                frames=req["frames"], peak=peak, decodedFrames=decoded, warnings=warnings)
+                frames=req["frames"], peak=peak, decodedFrames=decoded, warnings=warnings,
+                presentationFrames=req["frames"], trailingFrames=padding)
 
 
 def transaction(reader, writer, file):

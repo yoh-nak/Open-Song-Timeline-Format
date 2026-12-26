@@ -33,7 +33,11 @@ def check(client):
             print("PASS", route["source"], route["target"], flush=True)
         for target in ("svp@113", "vsqx@4", "ustx@0.6"):
             run([source, worker.CORE, target, "--voice", "v.lead", "--accept-loss"])
-            print("PASS voices-v1", target, flush=True)
+            path = Path(tmp) / ("voice." + target.split("@")[0])
+            path.write_bytes(worker.prepare(dict(source=worker.CORE, target=target,
+                                                 options=dict(profile="voices-v1")), source.read_bytes())[1])
+            run([path, target, worker.CORE, "--accept-loss"])
+            print("PASS voices-v1", target, "both ways", flush=True)
         model = root / "arrangement.json"
         run([model, "arrangement@1", worker.DAW, "--accept-loss"])
         incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), model.read_bytes())[1])

@@ -22,7 +22,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · Python CLI 与 LibreSVIP 2.9.3 核对3轨24音。工作进程 v1 · Core → SVP 100/113。voices-v1 核对204音的音高、时值和歌词。编辑器未验证。 CLI 仅限可信输入。无调声，宿主未验证。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 SVP 113，核对 204 音的音高、时值与歌词。不含调声，编辑器未验证。 100 仅导出。 CLI 仅限可信输入。每轨一个声部。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · Python CLI 与 LibreSVIP 2.9.3 核对3轨24音。工作进程 v1 · Core → VSQX 4。voices-v1 核对204音的音高、时值和歌词。编辑器未验证。 变拍可能偏移。 CLI 仅限可信输入。无调声，宿主未验证。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 VSQX 4，核对 204 音的音高、时值与歌词。不含调声，编辑器未验证。 LibreSVIP 变拍时有偏移。 CLI 仅限可信输入。每轨一个声部。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -49,7 +49,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · Python CLI 与 LibreSVIP 2.9.3 核对3轨24音。工作进程 v1 · Core → USTX 0.6。voices-v1 核对204音的音高、时值和歌词。编辑器未验证。 CLI 仅限可信输入。无调声，宿主未验证。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 USTX 0.6，核对 204 音的音高、时值与歌词。不含调声，编辑器未验证。 CLI 仅限可信输入。每轨一个声部。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
@@ -58,7 +58,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · Python CLI 支持1至8轨，核对24音及两份XSD。工作进程 v1 在 DAWproject 1.0 与可编辑 JSON 间往返2049音和WAV。宿主未验证。 CLI 仅固定速度及4/4拍。不支持插件。 导入48 kHz FLAC、AIFF。 WAV 4 × 16 MiB. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) |
+| Windows x64 · CLI 核对 1–8 轨、24 音及两个 XSD。外部重新保存 v1 输出，核对 2 音、2049 音和一个 WAV。另测 WAV 4×16 MiB。宿主未验证。 CLI 固定速度和 4/4。不支持插件。导入 48 kHz FLAC 和 AIFF。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) |
 
 <a id="recognition"></a>
 ## 乐谱识别 · PDF / PNG → OSTF
