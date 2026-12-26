@@ -54,11 +54,11 @@ Exchange pitch, timing and lyrics between Core and OpenUtau. Use one syllable pe
 <a id="dawproject"></a>
 ## DAWproject 1.0
 
-Exchange notes and velocity between Core and a DAW project.
+Exchange notes, mixer settings and audio. Print edits on selected clips to WAV.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · CLI 1–8 tracks, 24 notes, both XSDs. Worker v1 resave matched 2 and 2049 notes, WAV, gain, linear pan and 3 loop intervals. WAV 4×16 MiB tested. App unverified. CLI fixed tempo and 4/4. No plugins. FLAC/AIFF import at 48 kHz. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [ZIP](../../examples/sdk/conversion-host/README.md#large) |
+| Windows x64 · CLI 1–8 tracks, 24 notes, both XSDs. Worker v1 checked 2/2049 notes, gain, pan, 3 loop spans and 9000 PCM24 samples. Resaved WAV identical. 4×16 MiB WAV tested. App unverified. CLI fixed tempo and 4/4. No plugins. FLAC/AIFF import at 48 kHz. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [ZIP](../../examples/sdk/conversion-host/README.md#large) · [Printed WAV](../../examples/sdk/conversion-host/README.md#clip-render) |
 
 <a id="recognition"></a>
 ## Score recognition · PDF / PNG → OSTF

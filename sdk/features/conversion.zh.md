@@ -54,11 +54,11 @@
 <a id="dawproject"></a>
 ## DAWproject 1.0
 
-在 Core 与 DAW 工程之间交换音符及力度。
+交换音符、混音设置及音频素材，将选定片段的编辑写入 WAV。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · CLI 核对 1–8 轨、24 音和两个 XSD。工作进程 v1 外部重存核对 2 音、2049 音、WAV、音量、线性声像和三个循环区间。另测 WAV 4×16 MiB。应用未验证。 CLI 固定速度和 4/4。不支持插件。导入 48 kHz FLAC 和 AIFF。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) |
+| Windows x64 · CLI 核对 1–8 轨、24 音及两个 XSD。工作进程 v1 核对 2 音、2049 音、音量、声像、三个循环区间及编辑后 PCM24 的 9000 个采样，重存 WAV 字节一致。另测 WAV 4×16 MiB。应用未验证。 CLI 固定速度和 4/4。不支持插件。导入 48 kHz FLAC 和 AIFF。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) · [已处理 WAV](../../examples/sdk/conversion-host/README.md#clip-render) |
 
 <a id="recognition"></a>
 ## 乐谱识别 · PDF / PNG → OSTF

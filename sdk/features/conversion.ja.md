@@ -54,11 +54,11 @@ OpenUtauとCoreの間で音高、発音区間、歌詞を受け渡します。�
 <a id="dawproject"></a>
 ## DAWproject 1.0
 
-CoreとDAWプロジェクトの間で音符とベロシティを交換します。
+音符・ミキサー・音声素材を交換し、選択したクリップの編集をWAVに反映します。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · CLIは1〜8トラック、24音、両XSD。ワーカーv1で2音・2049音、WAV、音量、直線パン、ループ3区間を再保存して照合。WAV 4×16 MiBも確認。本体未検証。 CLIは固定テンポ・4/4。プラグイン非対応。48 kHzのFLAC・AIFF取込。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [ZIP](../../examples/sdk/conversion-host/README.md#large.ja) |
+| Windows x64 · CLIは1〜8トラック、24音、両XSD。ワーカーv1で2音・2049音、音量、直線パン、ループ3区間を照合。編集済みPCM24の9000サンプルと再保存時のWAV一致。WAV 4×16 MiBも確認。本体未検証。 CLIは固定テンポ・4/4。プラグイン非対応。48 kHzのFLAC・AIFF取込。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [ZIP](../../examples/sdk/conversion-host/README.md#large.ja) · [編集済みWAV](../../examples/sdk/conversion-host/README.md#clip-render) |
 
 <a id="recognition"></a>
 ## 楽譜認識 · PDF / PNG → OSTF

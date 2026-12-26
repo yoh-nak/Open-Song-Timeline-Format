@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--voices-v1", action="store_true")
     parser.add_argument("--normalize-audio", action="store_true")
     parser.add_argument("--resolve-audio-loops", action="store_true")
+    parser.add_argument("--render-clip", action="append", help="one JSON edit object per clip")
     parser.add_argument("--overlap", choices=["reject", "fifo"])
     parser.add_argument("--drum-channel", type=int, action="append")
     parser.add_argument("--large-media", action="store_true")
@@ -48,6 +49,12 @@ def main():
                 fields["options"]["voiceIds"] = args.voice
         if args.project_id:
             fields.setdefault("options", {})["projectId"] = args.project_id
+        if args.render_clip:
+            from ._json import parse_json
+            # Validate duplicates and limits, then keep JSON integers for index and frame fields.
+            for item in args.render_clip:
+                parse_json(item.encode())
+            fields.setdefault("options", {})["renderClips"] = [json.loads(item) for item in args.render_clip]
         if args.resolve_audio_loops:
             fields.setdefault("options", {})["resolveAudioLoops"] = True
         if args.normalize_audio or args.resolve_audio_loops:

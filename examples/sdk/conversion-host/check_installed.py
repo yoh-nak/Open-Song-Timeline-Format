@@ -48,6 +48,13 @@ def check(client):
         incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), mixer.read_bytes())[1])
         run([incoming, worker.DAW, "arrangement@1", "--accept-loss"])
         print("PASS mixer both ways", flush=True)
+        from check_clip_render import fixture
+        source_data, edit = fixture()
+        request = Path(tmp) / "render.json"
+        request.write_bytes(source_data)
+        run([request, "arrangement@1", worker.DAW, "--render-clip",
+             json.dumps(edit, separators=(",", ":")), "--accept-loss"])
+        print("PASS PCM24 clip rendering", flush=True)
         xml = root.parent / "musicxml-playback/choir-input.musicxml"
         score = Path(tmp) / "notation.ostf"
         score.write_bytes(worker.prepare(dict(source="musicxml@4.0", target=worker.CORE), xml.read_bytes())[1])

@@ -67,10 +67,13 @@ def capabilities(large=False):
     result["routes"].extend(package.routes(result["routes"]))
     if large:
         media.describe(result["routes"], pcm.codec() is not None)
+        result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)
     for route in result["routes"]:
         if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):
+            if route["target"] == DAW:
+                route["options"] = ["renderClips"]
+                route.update(renderBits=24, maxRenderedClips=64)
             route.update(panInterpolation=["hold", "linear"], volumeUnits=["linear", "decibel"])
-        result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)
     return result
 
 

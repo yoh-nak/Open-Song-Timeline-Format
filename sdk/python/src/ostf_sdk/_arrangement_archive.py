@@ -340,7 +340,7 @@ def pack(model, require, large=False):
     return buf.getvalue(), root
 
 
-def step_clock(root):
+def step_clock(root, *, playback=False):
     """Return inverse beat/second maps for the same held tempo points."""
     from bisect import bisect_right
     from fractions import Fraction
@@ -365,6 +365,16 @@ def step_clock(root):
         i = bisect_right(beats, pos) - 1
         return seconds[i] + (pos - beats[i]) / rates[i]
 
+    if playback:
+        times = [float(s) for s in seconds]
+        positions = [float(b) for b in beats]
+        speeds = [float(r) for r in rates]
+
+        def sample_beat(pos):
+            i = bisect_right(times, pos) - 1
+            return positions[i] + (pos - times[i]) * speeds[i]
+
+        return sample_beat, time
     return beat, time
 
 
@@ -427,11 +437,12 @@ def resolve_notes(model, root, require):
             clip.set("time", decimal(start))
             clip.set("duration", decimal(size))
 
-    def tree(node):
-        return [node.tag, node.attrib, [tree(c) for c in node]]
-
     model["project"] = tree(root)
     return count
+
+
+def tree(node):
+    return [node.tag, node.attrib, [tree(c) for c in node]]
 
 
 def audio_windows(root, require, loops=False):
@@ -453,8 +464,12 @@ def audio_windows(root, require, loops=False):
         def frames(seconds):
             return int(seconds * rate + Fraction(1, 2))
 
-        remaining = frames(time(at + length) - origin)
+        stop = time(at + length)
+        remaining = frames(stop - origin)
         size = frames(Fraction(audio.attrib["duration"]))
+        # A full-length print uses rounded absolute timeline boundaries.
+        if not loop and not Fraction(clip.get("playStart", "0")) and frames(stop) - frames(origin) == size:
+            remaining = size
         require(remaining > 0, "invalid", "AUDIO_RANGE", path)
         offset = frames(Fraction(clip.get("playStart", "0")))
         left, right = 0, size
@@ -501,7 +516,7 @@ def mixer_summary(root, warnings):
 
 
 def convert(src, dst, data, require, options):
-    require(not options or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio", "resolveAudioLoops"}
+    require(not options or (dst == DAW and set(options) == {"renderClips"}) or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio", "resolveAudioLoops"}
                             and all(v is True for v in options.values())), "unsupported", "OPTION", "/options")
     require(not options.get("resolveAudioLoops") or options.get("normalizeAudio"),
             "unsupported", "OPTION", "/options/resolveAudioLoops")
@@ -517,6 +532,14 @@ def convert(src, dst, data, require, options):
     archive, root = pack(model, require, large)
     require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")
     losses = ["ZIP layout", "XML formatting"]
+    if "renderClips" in options:
+        from ._clip_render import render_clips
+        rendered = render_clips(root, model, options["renderClips"], step_clock(root, playback=True),
+                                large, require, warnings)
+        model["project"] = tree(root)
+        archive, root = pack(model, require, large)
+        require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")
+        losses.extend(["rendered source handles", "editable gain, fades and loops", "rendered WAV metadata"])
     if options.get("normalizeAudio"):
         warnings.append(dict(code="NORMALIZED_AUDIO", path="/assets"))
         losses.extend(["media names", "compressed audio containers", "audio metadata", "seconds grid"])
@@ -537,6 +560,8 @@ def convert(src, dst, data, require, options):
                   outputSha256=sha256(output).hexdigest(), projectionChecked=True,
                   tracks=len(root.findall("Structure/Track")), notes=len(root.findall(".//Note")),
                   assets=len(model["assets"]), notPreserved=losses, mixer=mixer_summary(root, warnings))
+    if "renderClips" in options:
+        report["renderedClips"] = rendered
     if options.get("normalizeAudio"):
         report["audioWindows"] = audio_windows(root, require, options.get("resolveAudioLoops"))
     return dict(source=src, target=dst, trackIds=None, options=options, report=report, warnings=warnings), output

@@ -30356,6 +30356,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionClipRenderV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "44cad515b940c14528b7d144475f39c18de6646b",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "5ebc2e145ba028bf3d7a10db190af8194c773d0fd28d0681ba1d4719b8763751",
+    "scope": "DAWproject 1.0 export preview for arrangement@1 and arrangement-zip@1. Opt-in renderClips for PCM24 gain, beat fades, source trim, loops and silence. Corrected default capability limit to 4 MiB. No release change.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20 installed wheel. 37 worker, 10 CLI and 5 render tests, 41 installed client matches, large-media and render checks. Without extras 35 worker passes, two skips. Catalog 13 tests.",
+      "Synthetic mono 24 kHz ramp through tempo change, two beat fades, loop and -6 dB. 9000 frames matched within one PCM24 unit. Both XSDs passed. Standalone native resave kept WAV SHA-256 65fc8dea2e34612ef5f71d87a5c0ce6065da7f20beefb8870e6199288888c0dc. Also checked stereo clipping, stale source and options, shared source identity, cancellation and rounded endpoint reimport.",
+      "Rechecked native resave for 2 and 2049 notes, one embedded WAV, mixer and three loop windows."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md#clip-render",
+    "remaining": "No pitch/time warp or device effects. Live project integration, playback null comparison, undo and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_clip_render.py --write prints with the installed wheel on macOS arm64"
+  },
   "conversionDawMixerV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "10f10735c1f678506f3fa25a98eab32d178e6848",

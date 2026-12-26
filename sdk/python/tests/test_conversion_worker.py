@@ -70,6 +70,13 @@ class Worker(unittest.TestCase):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
             self.assertEqual(len(r["routes"]), 85)
+            self.assertEqual(r["maxBytes"], 4 * 1024**2)
+            self.assertNotIn("resourceProfile", r)
+            self.assertFalse(any(x["source"] == "arrangement-zip@1" for x in r["routes"]))
+            for route in worker.capabilities(True)["routes"]:
+                if route["source"] in ("arrangement@1", "arrangement-zip@1"):
+                    self.assertIn("renderClips", route["options"])
+                    self.assertEqual(route["renderBits"], 24)
             self.assertFalse(r["routes"][2]["codecInstalled"])
             self.failure(VOCAL[0], SOURCE, "unsupported", "CODEC_REQUIRED")
 
@@ -182,6 +189,97 @@ class Worker(unittest.TestCase):
         model["project"][2][2][2][0][1]["contentType"] = "audio"
         route = dict(source="arrangement@1", target=worker.DAW)
         return model, clip, route, buf
+
+    def test_render_clip_source_trim_and_sharing(self):
+        import base64
+        import copy
+        import wave
+        model, clip, route, buf = self.wave_model()
+        original = bytearray(buf.getvalue())
+        original[44:] = struct.pack("<240h", *range(240))
+        raw = bytes(original)
+        model["assets"]["audio/test.wav"] = base64.b64encode(raw).decode()
+        clip[1].update(playStart=".001", enable="false")
+        model["project"][2][-1][2][0][2][0][2][0][2].append(copy.deepcopy(clip))
+        edit = dict(clip=0, sourceSha256=sha256(raw).hexdigest(), sourceFrames=2)
+        route["options"] = dict(renderClips=[edit])
+        meta, out = convert(route, json.dumps(model).encode())
+        result, = meta["report"]["renderedClips"]
+        self.assertEqual(result["paddedFrames"], 238)
+        with ZipFile(BytesIO(out)) as z:
+            self.assertEqual(z.read("audio/test.wav"), raw)
+            first, second = ET.fromstring(z.read("project.xml")).findall(".//Clip")
+            self.assertEqual(first.get("enable"), "false")
+            self.assertEqual(second.get("playStart"), ".001")
+            rendered = z.read(first.find("Audio/File").get("path"))
+            self.assertEqual(sha256(rendered).hexdigest(), result["sha256"])
+            with wave.open(BytesIO(rendered)) as w:
+                self.assertEqual(w.readframes(240), bytes([0, 24, 0, 0, 25, 0]) + bytes(714))
+        model["assets"]["audio/test.wav"] = raw
+        bundle = worker.archive_model.write_bundle(model, worker.require)
+        _, big = worker.prepare(dict(route, source="arrangement-zip@1"), bundle, large=True)
+        self.assertEqual(big, out)
+
+    def test_render_stereo_clipping_and_fades(self):
+        import base64
+        import wave
+        model, clip, route, _ = self.wave_model()
+        buf = BytesIO()
+        with wave.open(buf, "wb") as wav:
+            wav.setparams((2, 3, 24000, 0, "NONE", ""))
+            wav.writeframes(bytes.fromhex("ffff7f000080") * 240)
+        model["assets"]["audio/test.wav"] = base64.b64encode(buf.getvalue()).decode()
+        clip[2][0][1]["channels"] = "2"
+        clip[1].update(loopStart="0", loopEnd=".01", duration=".04", fadeInTime=".02", fadeOutTime=".02")
+        route["options"] = dict(renderClips=[dict(clip=0, gainDb=12, sourceSha256=sha256(buf.getvalue()).hexdigest())])
+        meta, out = convert(route, json.dumps(model).encode())
+        self.assertIn("PCM_CLIPPED", [w["code"] for w in meta["warnings"]])
+        self.assertGreater(meta["report"]["renderedClips"][0]["clippedSamples"], 0)
+        with ZipFile(BytesIO(out)) as z:
+            node = ET.fromstring(z.read("project.xml")).find(".//Clip")
+            self.assertNotIn("loopStart", node.attrib)
+            self.assertNotIn("fadeInTime", node.attrib)
+            with wave.open(BytesIO(z.read(node.find("Audio/File").get("path")))) as w:
+                self.assertEqual(w.readframes(1), bytes(6))
+                w.setpos(240)
+                self.assertEqual(w.readframes(1), bytes.fromhex("ffff7f000080"))
+
+    def test_render_absolute_frame_rounding(self):
+        model, clip, route, buf = self.wave_model()
+        # 0.6 to 240.2 frames becomes [1, 240), not a 240-frame window.
+        clip[1].update(time=".00005", duration=".0199666666666667")
+        route["options"] = dict(renderClips=[dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest())])
+        meta, archive = convert(route, json.dumps(model).encode())
+        self.assertEqual(meta["report"]["renderedClips"][0]["frames"], 239)
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(normalizeAudio=True))
+        meta, _ = convert(back, archive)
+        self.assertEqual(meta["report"]["audioWindows"][0]["frameCount"], 239)
+
+    def test_render_clip_boundaries(self):
+        model, clip, route, buf = self.wave_model()
+        edit = dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest())
+        for changes, status, code in [
+                (dict(clip=True), "invalid", "CLIP"), (dict(sourceSha256="0"*64), "stale", "ASSET_CHANGED"),
+                (dict(sourceFrames=241), "invalid", "AUDIO_RANGE"), (dict(gainDb=25), "invalid", "GAIN"),
+                (dict(pitch=1), "unsupported", "EDIT")]:
+            route["options"] = dict(renderClips=[dict(edit, **changes)])
+            self.failure(route, json.dumps(model).encode(), status, code)
+        route["options"] = dict(renderClips=[edit, edit])
+        self.failure(route, json.dumps(model).encode(), "invalid", "CLIP")
+        route["options"] = dict(renderClips=[edit])
+        clip[1]["duration"] = "500"
+        self.failure(route, json.dumps(model).encode(), "limit", "RENDER_BYTES")
+        clip[1].update(duration=".02", playStart=".00001")
+        self.failure(route, json.dumps(model).encode(), "unsupported", "SOURCE_GRID")
+        clip[1].update(playStart="0")
+        data = json.dumps(model).encode()
+        preview = frame(dict(route, op="preview"), data)
+        edit["gainDb"] = -3
+        for msg, expected in [(frame(dict(route, op="acceptLoss"), data), "stale"),
+                              (frame(dict(op="cancel")), "cancelled")]:
+            (_, candidate), (response, body) = replay(preview + msg)
+            self.assertTrue(candidate)
+            self.assertEqual((response["status"], body), (expected, b""))
 
     def test_audio_loop_windows(self):
         model, clip, route, _ = self.wave_model()
