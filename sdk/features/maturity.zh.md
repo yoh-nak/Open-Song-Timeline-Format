@@ -189,7 +189,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [通道触后](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
 | [复音触后](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python 读取已存 Core 事件并预备 value 0–127 修改。在 Windows 无界面示例中验证保存、重开和撤销。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
 | [移动、调整长度和删除音符](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python 可在独立 Core 的单个片段中移动音符、调整长度和删除。含依赖的乐谱需另行审核。 Windows x64 已验证 Python 宿主与独立 Tool 进程的通用协议。 |
-| [钢琴卷帘与 MIDI Tools 提案](../../examples/sdk/tools-editing/README.md#piano-roll-tools)<a id="scope-midi-tool-value-transport"></a> | **P** | E | ? | — | — | Windows x64 上的 Python 宿主与独立 Tool 进程已验证单独 Core 的协商、预览、保存、重新打开与撤销。 |
+| [钢琴卷帘与 MIDI Tools 提案](../../examples/sdk/tools-editing/README.md#piano-roll-tools)<a id="scope-midi-tool-value-transport"></a> | **P** | E | ? | — | — | Windows x64 已安装 Python wheel 和独立 Tool 进程。验证五条 MIDI 控制通道、能力协商、保存、重新打开、逐字节撤销及 13 项拒绝。仅限独立 Core 6.0.0，未验证 DAW。 |
 
 <a id="area-notation"></a>
 ## 记谱与编辑

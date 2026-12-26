@@ -419,11 +419,13 @@ SDK 0.6.0 为两种语言新增一个读取操作和两个结果类型。现有�
 <a id="read-a-lite-note-window"></a>
 ## 阅读小笔记窗口
 
+TypeScript, JavaScrippt 和 Python 的稳定性. ▁此查询是一份单独的SDK合同,与Lite转换并列. 编辑器可以在保留原始输入的同时,读取每个完整的音符门与一个钢琴-卷轴取景口相重叠. [SDK 兼容范围](../../../../sdk/SCOPE.json)
+
 `readLiteNoteWindow(source, startTick, endTick, maxInputBytes, maxEvents)` / `read_lite_note_window(source, start_tick, end_tick, max_input_bytes, max_events)` （SDK 0.2.0）。输入为独立 Lite 1.0.0 文档的 UTF-8 字节。返回结果前，整个文档必须通过现有的有限额 Lite 展开检查。事件额度统计全曲的段落、输出的和弦事件和音符。
 
 被限制的 `lite-note-window` 报价宣言 `org.ostf.sdk.lite-note-window.v1`是的主机在使用之前检查其限制。通用报价检查员返回 `unknown` 对于这项强制性要求和 `unsupported` 以核心请求。
 
-供应订购,非负的安全集成源点在960 PPQ。一张笔记与一扇无空的窗口相匹配,当它在窗口结束前开始时,它的结局是在窗口开始后。空的窗户,沉默的窗户和歌曲之外的窗户返回一个空的列表。每个匹配行都有其完整的绝对起点和独家终点,扩展的笔记和剪辑 ID,MIDI 字段和可选速度(JavaScript 缺乏, `None` 在Python。结果保留著作笔记命令。ID 是本地的这个特定的扩展。操作在性能处理之前阅读存储的门。使用范围错误 `SDK.INVALID_ARGUMENT`错误或过度的文件保留了Lite读者的诊断。
+订购的非负数供应 safe-integer 来源勾选到 960 PPQ. ▁当一个非空窗口的起始时间在窗口结束之前,▁而它的结尾时间在窗口开始之后时, 便条匹配该窗口. 注释开头或结尾的窗口在只触摸其门时不包含该注释. 空窗口、 静声的跨度和歌曲以外的窗口, 之后返回空列表 full-input 验证. ▁每个匹配行都带有其完全绝对起始和排他性结尾,扩展音符和剪辑 IDs, MIDI 投出和可选速度( 缺席) JavaScript, `None` 在Python。结果保留著作笔记命令。ID 是本地的这个特定的扩展。操作在性能处理之前阅读存储的门。使用范围错误 `SDK.INVALID_ARGUMENT`错误或过度的文件保留了Lite读者的诊断。
 
 [JavaScript 例子](../../../../examples/sdk/note-window/read.mjs) · [Python 例子](../../../../examples/sdk/note-window/read.py) · [描述的例子](../../../guides/zh/score.md#note-window)
 
@@ -493,6 +495,8 @@ print([note.pitch for note in notes])
 ### 播放一系列可携带 DSP 图表
 
 渲染函数的导入路径为 `ostf-sdk-development/rendering` 或 `ostf_sdk.rendering`。包的根入口也提供同一个渲染函数。
+
+[稳定离线范围和软件包重放](../examples/sdk/serial-dsp/stable.md#serial) 便携式DSP 1.0.0。 1.1.0版本仍为范围。
 
 `renderPortableDspSerial(project, graphId, inputF64le, options)` (ASINC) 和 `render_portable_dsp_serial(project, graph_id, input_f64le, options)` 执行从活跃的 Portable DSP 1.0.0 或 1.1.0 伴侣中明确选择的图表。每个呼叫都以重新设置、启用和未过渡开始。供應中間浮動64小<unk>比特,正確的 `sampleRateHz`一或两 `channels`和Bolean `includeTail`。请按图的采样率为主输入提供已解码的帧。串行节点支持静态增益、整数延时、硬削波和 tanh 饱和、双二阶滤波、FIR、限制器和压缩器。
 
@@ -927,8 +931,87 @@ OSTFP拒绝问题,每一个可以携带文件路径。该报告可以列出来�
 
 `convertOstfpToLiteResult` 和 `convert_ostfp_to_lite_result` 对项目归档应用同一结果契约。传入归档字节、归档限制、可省略封装的项目 ID、输出字节和事件上限以及制品位置。未指定封装 ID 时，严格操作检查能否保留项目身份。授权省略 Song 字段时必须提供封装 ID。拒绝项包含成员路径与 JSON Pointer。源身份覆盖整个原始归档。 [JavaScript 例子](../../../../examples/sdk/lite-projection/result.mjs) · [Python 例子](../../../../examples/sdk/lite-projection/result.py)
 
+<a id="convert-vocal"></a>
+<a id="vocal-project-exchange--python-cli-preview"></a>
+## Vocal▁项目交换 ^ Python CLI 预览
+
+用途 `ostf-convert convert-vocal SOURCE TARGET --preview`检查JSON,然后运行 `ostf-convert convert-vocal SOURCE TARGET --approve TOKEN` 使用它的 `approval` 数值。 ▁例如,将带有歌词的旋律从SVP转移到USTX,而无需中间Core文件. [安装和重放](../examples/sdk/vocal-cli.md#guide). 现有 `note_exchange.py` 实例保留其论点。 其输出选项不适用于新命令 。
+
+使用两个不同的扩展名 `.ostf` (单位: 6.0.0), `.svp`, `.vsqx`, `.vpr`, `.ustx`, `.vsq` 和 `.ust`. 安装 LibreSVIP 2.9.3 单独使用信任输入和 plug-ins 仅限. ▁每个文件最多 4 MiB. ZIP 最多允许输入 128 成员名单 16 MiB 已扩大. 使用 1–8 单声道 1–2048 ▁每个音符,每个音符一个音符, 恒定节奏到 1000 BPM, 4/4,最多为 10 百万分点 480 PPQ. UST 实值 single-track. VSQ 财务报告和已审计财务报表 UST 出口要求 Shift_JIS 歌词. VSQX 产出用途 default_lang_id 0.
+
+报告v1 (`vocal-notes/1`) 识别格式,代码版本,音轨,音符,节奏,仪表, `ppq`, `generatedSourceNames` 和 `generatedTargetNames` （轨道从 1 开始编号）， `notPreserved`, `projectionChecked` 和 `written`. 批准有约束力 `sourceSha256`,两种格式,报告范围、损失和 `projectionSha256` 超节奏 计分器和命令 per-track 音符开始、结束、投出和歌词. 解码后检查时间和语言平等. 无法检测出原始代码遗漏. 随机 IDs 财务报告和已审计财务报表 ZIP 时间戳可能因呼叫而改变. 使用保存报表 `outputSha256` 用于实际文件。 预览会使用临时文件,并让目的地未受影响.
+
+0出局返回JSON,2表示语法不正确,1报告诊断. `SDK.INVALID_ARGUMENT` 覆盖格式配对或呆滞审批. `SDK.UNSUPPORTED_FORMAT` 覆盖不可用的编码器,不支持的输入和失败的重放. `SDK.RESOURCE_LIMIT` 覆盖过大输入。 `CLI.OUTPUT_EXISTS` 和 `CLI.IO` 信号保存冲突或 I/O 错误。 永远不要替换一个已有的目的地。
+
+<a id="dawproject"></a>
+<a id="score-workspace--python-cli-preview"></a>
+## 分数工作空间 ^ Python CLI 预览
+
+`ostf-score-edit init|status|preview|apply|undo|export` 工作于一个私人的 SQLite 复制一个Core 6.0.0 或只得分的 OSTFP▁项目上. 开发轮对选择、修订、提议和核准产出进行核查,然后再承诺。 重启后, 上一字节仍可用于一个 Undo 。 [论据和诊断](python/README.md#score-workspace--python-cli-preview) · [Example](../examples/sdk/tools-editing/README.md#compare-score-edits)
+
+<a id="dawproject-10-notes--python-cli-preview"></a>
+## DAWproject 1.0 ▁注- Python 键 CLI 预览
+
+使用开发 SDK 移动核心 6.0.0 A. 新的安排 DAWproject 文档,或从注释片段创建新的核心分数。 [双向运行](../examples/sdk/dawproject-cli.md#en). 先前的例子仍然有其自己的论据。 ▁不隐含放出轮子或主机集成.
+
+- `ostf-convert export-dawproject FILE.ostf --preview`
+- `ostf-convert export-dawproject FILE.ostf OUTPUT.dawproject --approve TOKEN`
+- `ostf-convert import-dawproject FILE.dawproject --preview`
+- `ostf-convert import-dawproject FILE.dawproject OUTPUT.ostf --approve TOKEN`
+
+▁审查JSON报告,然后通过 `approval` 字段为 TOKEN。 ▁它约束来源,候选人和报告,而不是用户身份. ▁这两个步骤都重新开放候选人,并比较标题、音轨顺序和名称、节奏、仪表、持续时间、投球、音符边界和速度。 报告v1包括: `profile` (`dawproject-notes/1`), `sourceSha256`, `outputSha256`, `projectionChecked`, `written`,跟踪和笔记数, `durationTicks`, `ppq`, `tempo`, `meter`, `notPreserved` ▁在出口方面, `defaultedVelocityCount` (默认) 100). 剪贴布局, 原版 IDs,歌词,调音,发布速度,音频和自动化不 round-trip.
+
+▁每个文件以及每个未压缩的XML成员限为4 MiB. 仅接受存储或被分解的ZIP中的Project.xml和元数据.xmL. 使用0频道,每道1个全拍片段,1-8个1–2048个音符的中音音轨,4/4,恒定节奏可达1000 BPM,以480 PPQ最高可达1000万分滴. ▁比特小数可能与勾克网格不同,在小数点后18位最多为半个单位. 导入默认为已导入的笔记时缺少标题 。
+
+输出 0 返回 JSON 。 退出 2 表示参数差 。 退出 1 报告关于▁stderr 的诊断,包括 `SDK.INVALID_ARGUMENT` 更改核准, `SDK.UNSUPPORTED_FORMAT` ▁对无根据的预测, `SDK.RESOURCE_LIMIT` ▁因输入量过大, `CLI.OUTPUT_EXISTS` 或 `CLI.IO`. ▁只有已核准的命令创建了新文件 。
+
+<a id="import-musicxml"></a>
+<a id="musicxml-interchange-documented-develop-profile"></a>
+## MusicXML 交换( 已记录的开发配置)
+
+`ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf` ▁从未压缩的UTF-8分数分数为4.0的文档中创建独立的Core 6.0.0,其中分数为1-8对齐而未提供现有分数. 使用该 [钢琴实例](../examples/sdk/musicxml-playback/roundtrip.md) 以双手交换一个带跨工作人员显示的短语。 编辑到已存在的分数的现有预览/阶段操作保持其单独的相容范围.
+
+使用 1–64 量度,每个部分一个固定正分值,初始度量和节奏,完整的声音,以便 full-measure 语音备份 2,双倍或 treble/bass 钢琴,和 SDK 节奏网格. 初接使用隐含的量度 0. 期限必须准确转换为 480 PPQ. 投入和产出仅限于: 1 MiB. 重生成 IDs, 剪辑布局, 部分 ID 财务报告和已审计财务报表 XML 格式可能有所不同. 检查过 re-export 必须与已规范化的匹配 XML 结构. 进口商可在某一计量范围内将一个不附带条件的单一投出点或最多由8个不同投出点组成的和弦分出一个带附带条件的数值。 SDK 网格. 第八、季度和半个笔记和 double-dotted 支持季度和半个笔记. 分司,每个 `dot` 必须是空的,▁没有属性, 紧接着 `type` 或前一点. 点数和基值必须与确切持续时间相匹配. ▁它检查了确切的总持续时间,发音,语音,工作人员,干词和攻击歌词. 进口报告补充: `splitNoteCount`,原始音符的数量在所有部分相分(现有音符为零). ▁这并不能保留原刻. 和弦成员必须处于上升的投出顺序,发音和持续时间相同. ▁每个成员分别计算在 `splitNoteCount`. 歌词在他们自己的投出点的起步段上保持. 拒绝不平等的大门或不一致的书面价值。 明确的休息时间可以为每个声音分别保留分组。 进口商使用 `stage_notation_rests` 仅用于拼写与自动分数不同的空隙. 高达1024个习惯 每一部分必须从120克的网格开始 在一个量度 拖曳节外。 ▁现在可以输出经审查的休息组的现有分数。 ▁图纸和现有关系仍然需要相匹配的标记。 前后不一致的休息类型,点和不支持的标识被拒绝. 替代的注解,活字扩展,重复,布局或相冲突的部分时钟甚至会对有效的MusicXML造成拒绝.
+
+[唱诗班交流](../../../../examples/sdk/musicxml-playback/choir-input.musicxml) 将每个笔记攻击的平面词组映射到书面事件 `notation.lyrics` 和一个匹配 `lyrics` 单位、对齐和语音。 ▁每个音轨和诗句生成一个单独的文档,语音和调音短语. 默认的分数为 1 . ▁一个非空白文本组件可能有一个音节值和一个简单的语言标记. ▁行名及上/下置为可选. 编辑时统一更新两种观点。 攻击时重复的段落数,平分线上接续的歌词,扩展行,通电话的超接和前后不一致的引用拒绝转换.
+
+▁没有书面歌词,出口商也接受 SDK 音乐简介,每张明确的声音 lyric-bearing 音轨,每个声音一个文档和一个平面短语,每个对齐音符一个平面单位. ▁按音轨顺序提供声音 units/alignments ▁按注序排列. 输出使用诗文 1. 重新导入再生成 IDs 并添加书面歌词. 单独的发音和计时字段不能在此子集中被表示.
+
+适用于 [综艺交流](../../../../examples/sdk/musicxml-playback/ensemble-input.musicxml)中,列出 score-part 顺序和顺序 IDs. 使用相同的公尺地图、取取和测量长度. 第一部分提供节奏. ▁其他部分可能重复同样的标记. ▁导出一次. 报告增加了多个部分。 `parts`,按部分计数,并汇总声音和导入的栏杆. 生成核心 IDs 使用情况 `p1:`, `p2:` 音轨、剪辑、笔记和注解参考文献等. 保留组顺序和 IDs (单位:千美元) re-export. 不一致的绑定或时钟停止了转换.
+
+▁关于成功与否,JSON报告包括下面的导出身份和计数字段, `operation` = `import-musicxml`, `staves`, `regenerated` 和 `projectionChecked`. 同样的退出代码和无覆盖行为适用. ▁不支持的标记返回 `SDK.UNSUPPORTED_FORMAT` 或撰写诊断书,例如: `SDK.INVALID_ARGUMENT`. ▁此导入命令和被绑定的写入器只进行开发 。
+
+<a id="single-score-mxl"></a>
+### 单分MXL
+
+`ostf-convert export-mxl FILE.ostf OUTPUT.mxl` 包裹已检查的 MusicXML▁导出 。 `ostf-convert import-musicxml FILE.mxl OUTPUT.ostf` 探测器 ZIP ▁按内容. 两种版本都保留 1 报告, `container` 依次设为 `mxl` 和 `musicXmlSha256` 内在的 XML. 源代码和输出摘要总是识别实际文件. 密码 ZIP 和分数各限于 1 MiB. 使用已存储或已减缩的条目, a UTF-8 `META-INF/container.xml` 最多16 KiB,▁一个本地根分和可选 `mimetype`. 追加资源、不安全路径、重复条目、糟糕的CRCs和不支持的压缩失败 `SDK.UNSUPPORTED_FORMAT`. CLI只写出新的文件. ▁见 [重放大小写](../../../../sdk/python/tests/test_musicxml_container.py).
+
+<a id="export-pdf"></a>
+<a id="export-a-treble-melody-to-pdf-documented-develop-profile"></a>
+## ▁导出一个三重旋律到 PDF(▁文件化的开发配置)
+
+`ostf-convert export-pdf FILE.ostf OUTPUT.pdf` ▁在为打印和报告撰写新的 A4 向量分数之前, 检查页面数、 交叉引用偏移和 EOF `structureChecked: true`. 使用带有可选选项的开发 Python 软件包 `pdf` 额外。 [分数、产出和限制](../examples/sdk/score-pdf/README.md#en). 原始输入未变.
+
+输入最多为 1 MiB. ▁在 SDK 场序中提供一首 SDK旋律,单调语音 A3–C6, 480 PPQ, 1–64 条, 3/4或 4/4. 匹配识别桥单道4/4剖面图的无标注候选者,只有在与原始核心数据进行比较后再重建. ▁它的拼写,休息和分页可以改变. ▁这不能证实或批准承认。 和弦,小调,重复,十六和不支持的文本或布局被拒绝. 使用本地嵌入的▁TrueType 字体通过 `OSTF_PDF_FONT` 用于非 ASCII 文本(如果存在默认 Windows Meirio)。
+
+退出 0 打印 JSON 与 `reportVersion` 1, `operation` = `export-pdf`, `pages`, `measures`, `notationRebuilt`, `sourceSha256` 和 `outputSha256`. 退出 1 报告 SDK 诊断,包括 `SDK.UNSUPPORTED_FORMAT` 用于缺失 PDF 支持,或 `CLI.IO` / `CLI.OUTPUT_EXISTS`. 退出 2 表示不正确的参数 。 不得覆写. 现有的转换命令不需要额外命令 。
+
+<a id="export-musicxml"></a>
+<a id="export-an-sdk-score-to-musicxml-stable-python-cli-contract"></a>
+## ▁导出 SDK 分数到 MusicXML (稳定 Python CLI 合同)
+
+`ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml` (开发Python CLI. 使用此来打开注音编辑器中的 SDK 旋律. [示例和移徙说明](../examples/sdk/musicxml-playback/export.md)
+
+命令接受SDK场序中Core 6.0.0 SDK旋律或钢琴剖面,可达一米B,一至64个度量衡,480个PPQ,一至八个对齐部分各有一至二个声音,MIDI投出12-127. 保持SDK的布局和标记绑定. ▁自定义非空白标题( 最多 256 个字符,▁无控件) ( 0, 1000) 和单个初始 BPM] 最多可有6个小数位被接受。 音符,和弦,领带,点,休息,被击-局部三重奏和五重奏,接车和仪表变化跟随SDK旋律网格. [组合小块和梁](../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) ▁在开发中Python CLI支持编号为一级和二级束,包括前向和后向钩. 和弦所携带的梁子上是他们的第一位成员. 进口重建初级间断,并在再出口时检查两级。 无法复制的束和清晰的OSTF手取平分符请求在保存前返回 SDK. UNSUPPORTED_FORMAT. 自动链接仍然支持 。 [静悄悄的皮卡](../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader) 写成有明确的值来保留 第一次攻击的读者 跳过隐含的度量 停留。 早期SDK皮卡在再出口时被接受并正常化。 ▁在导入-▁musicml(▁XML 或 MXL) 上, [省略了抓取声音](../examples/sdk/musicxml-playback/roundtrip.md#mixed-pickup) ▁只完成初始隐含度量中一个明确编号的声音,没有备份或转发,以及每个后期度量中两个声音。 ▁可选添加的PickupRes数组列出每完成一个条目,其中包含基于1个部分的编号,语音(1或2)和持续时间Ticks (480 PPQ). 跨声音或部分的不均匀接取时间在保存前返回 SDK.UNSUPPORTED_FORMAT 。 用于 [▁对一个工作人员发出两个声音](../examples/sdk/musicxml-playback/roundtrip.md#tied-pickup), import-musicxml 填充在布置的笔记上缺失的干线方向 SDK 预测. ▁可选 addedStemCount 在所有部分插入干分数(零时输入). 无法复制的明确根或回结 SDK.UNSUPPORTED_FORMAT ▁在保存前. 命令创建了节拍标记和音速. 内部 IDs 财务报告和已审计财务报表 JSON 格式不交换。
+
+保存前,请检查url=值 (帮助) CLI 重新打开生成的字节, 并比较歌曲, 时间轴, per-voice 投出和出入口、事件顺序、休息、工作人员任务、联系、小提琴和每起攻击的文字. 来源 IDs 属于本地到核心. 输出和重构的分数都必须符合 1 MiB. 无法验证的候选人在创建目的地前被拒绝. ▁这可能会拒绝先前没有重放检查而写入的输入. XSD 验证是一个开发测试,而不是运行时间依赖.
+
+退出( E) 0 写出新的 UTF-8 MusicXML 4.0 文档和 a JSON 报告与 `reportVersion` 1, `operation`, `musicXmlVersion`, `measures`, `voices`, `sourceSha256`, `outputSha256` 和添加剂 `projectionChecked: true`. ▁多部分报告也载有: `parts`. 消费者应忽略未知的报告栏目。 退出 1 个报告无效输入 , `SDK.RESOURCE_LIMIT`, `SDK.UNSUPPORTED_FORMAT`, `CLI.IO` 或 `CLI.OUTPUT_EXISTS` 而不替换已有文件。 退出 2 表示参数不正确 。 现有指令不变. 已公布的1.1.27包中没有这个命令.
+
 <a id="import-an-opening-tempo-from-musicxml"></a>
 ## 导入 MusicXML 起始速度
+
+[稳定的进口合同和移徙](../examples/sdk/musicxml-playback/stable-import.md). 开发检查所选的季度笔记 BPM 和每个保存的回放节奏,然后启动 。 数值必须是数字和单位 (0, 1000)]. 超过最大升起量的选定节奏 `tempo-out-of-range`. 缺失、▁非数字或远程保存的 BPM 升起 `invalid-tempo-map`.
 
 使用 TypeScript、JavaScript 或 Python 的 Conversion 组。输入为不超过 1 MiB 的未压缩 UTF-8 MusicXML 4.0 score-partwise 和不超过 8 MiB 的现有 OSTF Core 6.0.0。存在印刷节拍器标记时，请提供对应的起始 Notation 小节 ID。插入标记还需要未使用的标记 ID。
 
@@ -1085,8 +1168,17 @@ SQLite 适配器在提交前重新读取回执。如果回执缺失或其修订�
 
 在 Node.js 22.x 行中,此可选适配器的默认引用需要 22.13.0 或更晚。 `node:sqlite` 允许。Python 适配器需要一个 Python 构建 `sqlite3`是的文件包运行时间目标和分销检查所执行的准确运行时间记录在 [SDK 范围](../../../../sdk/SCOPE.json). [Node.js SQLite 模块历史](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html)
 
+<a id="python-midi-session-preview"></a>
+### Python MIDI▁会话预览
+
+`ostf_sdk.midi_session` 出口 `Session`, `Snapshot`, `Selection`, `LISTEN` 和 `EDIT`是的使用 `Session.prepare` 和 `Session.validate` 检查工具回复。 用户确认后, `Session.apply` 路径试镜事件或返回主机承诺的快照 `Session.undo`. [签署、召回和限制](python/README.md#midi-session-preview) · [独立消费者](../examples/sdk/tool-session/README.md#installed-midi-session)
+
 <a id="optional-ostf-tools-discovery-draft"></a>
 ### 可选 OSTF 工具探测草案
+
+ [Python谈判合同](python/README.md#tools-negotiation) 保证新的词典和列表,或 `None` 双向 `ostf_sdk` 和 `ostf_sdk.tools`.
+
+ [稳定类型脚本谈判合同](typescript/README.md#tools-negotiation) 覆盖两个导入路径的纯选择功能。 保留现有的拼写草稿. 发现、运输和执行都保持了自身的成熟。
 
 `draftVst3ToolDiscoveryId` / `DRAFT_VST3_TOOL_DISCOVERY_ID` 识别实验发现界面。 `negotiateDraftTool` / `negotiate_draft_tool` 接受解密能力声明,并以独特可用的操作 ID 返回最高的共享审查;或 `null` / `None` 如果两个交叉点是空的。适配器在接口发现后提供解码声明。原生VST3发现需要进一步实施。 [工具草案](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 
@@ -1176,7 +1268,7 @@ TypeScript 和 JavaScript 会在 `writeOstfpNoteVelocities` 开始时保存目�
 
 支持的分数和音频依赖的链接在两条方向上经过。参观的识别器和持有操作 ID 按输出保留在整个通道,因此跨档案周期结束,发现保持源边缘。
 
-`validateGenerationCandidate(binding)` / `validate_generation_candidate(binding)` 返回检查的候选人的本地诊断。其中包括缺乏所需的输出、背景投影问题、资源连接、输出选择和覆盖结果以及未解决的依赖。证据指数指向相应存储的发现。一个无诊断的结果被这些检查分开,并不提供任何收养。
+`validateGenerationCandidate(binding)` / `validate_generation_candidate(binding)` 返回被检查候选人的本地诊断。 其中包括缺失的必要产出、背景预测问题、资源约束、产出选择和覆盖面调查结果以及尚未解决的依赖性。 密码 [稳定的诊断合同](../examples/sdk/generation-validation/README.md#validation) 修正代码、严重程度、所有者、顺序和零证据参考。 证据指数涉及所储存的相应调查结果。 诊断性无结果的范围仅限于这些检查,不允许收养。
 
 `inspectGenerationSubmission` / `inspect_generation_submission` 将提交回复与其审查的提交相关。 `inspectGenerationJobState` / `inspect_generation_job_state` 比较一个完整的状态与保留的当前截图,返回先进,固定或重演,并保存比特。候选人对象的纠正和历史序列冲突跟踪仍在等待。
 
@@ -1558,7 +1650,11 @@ restoreDraftHistorySnapshot 和 restore_draft_history_snapshot 指定了测试OS
 
 `verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes)` / `verify_packaged_pcm_audit_origins` 检查报告身份和列出的资源声明符合包,并且记录的外部 ID 正是没有 Manifest 承诺的列出的资源。返回范围 `pcm-audit-package-origins` 每个列出的资源的强制性状态。如果审计内容 `packageIdentity`,它还检查了完整的档案的SHA-256和长度。包装的比较错误包括此 pin 默认情况下。要保存对同等重包的连接检查的审计,请忽略 `toAuditRecord({ includePackageIdentity: false })` 或 `to_audit_record(include_package_identity=False)`是的使用其他审计验证器来检查外部比特或选择范围的完整性。
 
-`verifyPackagedPcmAudit` / `verify_packaged_pcm_audit` 结合起源和选择范围检查。通过审计,个人资料比特和个人资料比特限制,个人资料索赔ID和证据指数,开放项目,报告会员路径和报告比特限制,然后为资源和集成比特限制。提供无限资源通过 `externalResources` 或 `external_resources`是的结果使用范围 `pcm-audit-package-evidence` 包括确认的身份、有效证据范围和起源细节。此操作使比较结果无计算。
+<a id="verify-packaged-pcm-audit"></a>
+
+TypeScript,JavaScribt和Python的稳定包装PCM审计合同. ▁一个工程师重新打开一个交接的OSTFP可以检查为保存的比较而提供的音频文件是原始报告所指明的同一件文物. [SDK 范围](../../../../sdk/SCOPE.json)
+
+`verifyPackagedPcmAudit` / `verify_packaged_pcm_audit` 结合起源和选择范围检查。通过审计,个人资料比特和个人资料比特限制,个人资料索赔ID和证据指数,开放项目,报告会员路径和报告比特限制,然后为资源和集成比特限制。提供无限资源通过 `externalResources` 或 `external_resources`是的结果使用范围 `pcm-audit-package-evidence` 并包括经核实的身份、有效证据范围和来源细节。 ▁这一操作使得比较结果没有被计算出来. ▁用存档针进行的审计 拒绝用字节不同的重包装 `SDK.STALE_ARTIFACT`. ▁如果报告、装订和完整的资源身份都同意,没有这种标记的审计可以核实重新包装。
 
 验证器 CLI 展示相同的检查 `--pcm-audit`是的放下 `--scope direct` 或单独选择的 `dependencies`, `process`,和 `environment` 在审计文件之前,明确指定范围。保存范围必须同意任何明确的选择。CLI 只从明确提供的本地文件论点中阅读外部比特。成功的 JSON 输出包含 SDK 结果 `auditVerification`.
 
@@ -1696,6 +1792,8 @@ verifyDraftDspFallbackReplacement/verify_draft_dsp_fallback_replacement 接收�
 
 `preflightEditionOstfp` / `preflight_edition_ostfp` 会把多个外部素材阻塞项列在 `findings`，并附上目标素材 ID 和 Manifest 中的位置。宿主可以在重试前一起显示缺失文件、哈希不匹配和未声明的 ID。素材检查失败时，读取和试听会被阻止。原始字节仍可保留。 `inspectEditionOstfp` / `inspect_edition_ostfp` 和版本验证器仍返回首个拒绝原因。 [共用交接示例](../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
 
+`validateEditionOstfp` / `validate_edition_ostfp` 显示第一个错误的已识别目标为 `errorTargetId` (可选)或 `error_target_id` (`None` (在无法提供时)。 打开飞行前使用此值与 `findings[].targetId`. 重复的具有明确约束力的报告 `SDK.INVALID_MANIFEST` ▁在后面的一行中, `/bindings/<index>` 指针,以资源ID为目标. ▁以前公布的拒绝和原始档案保存仍然适用。 [具有约束力的诊断合同](PROJECT_BINDING_DIAGNOSTICS.ja.md)
+
 若外部素材的授权标记缺失或无效，打开预检会返回 SDK.INVALID_MANIFEST，并指出素材 ID 和 /externalAssets/<index>/authorizationRequired。即使提供字节的校验值匹配，声明仍无效。宿主可读取已验证的乐谱概要并保留原始归档。
 
 外部素材 ID 重复或与内嵌素材 ID 冲突时，打开预检会在外部声明的 id 字段报告 SDK.INVALID_MANIFEST。诊断原因会区分外部 ID 重复与内嵌素材冲突，并保留已验证的乐谱概要及原始归档字节。
@@ -1717,9 +1815,11 @@ Package C ABI 1 的可选函数 `ostf_package_check_archive_sha256_v1` 在宿主
 
 [C 头文件](../../../../sdk/cpp/include/ostf/package_c.h) · [验收示例](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
-预览函数 `ostf_package_preflight_opening_v1` 沿用 Package C ABI 1 的缓冲区和错误约定。带版本的 JSON 报告新增 OSTFP 和乐谱的声明版本，以及各操作的状态和原因。 `preserve: ready` 表示调用方可以逐字节保留原始归档。 `readScore: ready` 表示可以读取限定范围内的乐谱概览。完整读取该版本、编辑、试听已保存的音频、离线渲染和实时执行分别需要单独检查。不受支持的版本组合和阻止操作的素材诊断会阻止这些操作。调用方仅提供已获授权的字节，并保留原始归档以便重试。缺少可选外部素材时，打开检查预览会报告 `unresolved-external-asset` ，并给出 Manifest 路径及 JSON Pointer。该警告仍允许读取限定范围内的乐谱概览。即使素材为可选项，提供的字节与声明的 SHA-256 不符也会阻止打开。
+<a id="package-c-detailed-report"></a>
 
-当有限范围的读取器能从已验证的 Production Session 和 Portable DSP 文档中识别全部保留渲染候选项时，Package C ABI 1 的打开报告可包含 retainedAudioCandidates。条目包含候选项、设备、处理图、已绑定音频素材和已保存片段的 ID。当选段组的成员关系与静音标志一致时，已保存片段 ID 包含已保存的活动 Comp 的实体化输出。如果成员关系无法确认或配置未知，该字段可能省略。Comp 片段时序和 Visit 覆盖需要由对应版本的读取器检查。是否可试听仍取决于操作状态。
+▁马厩 `ostf_package_preflight_opening_v1` 和 `ostf_package_preflight_reviewed_opening_v1` 报告共享软件包 C ABI 1 缓冲和出错合同。 ▁对于每项行动,请使用其 `status` 和 `reason` 以决定接下来的宿主必须核实什么。 [稳定报告字段](../../../../sdk/SCOPE.json) · [独立重播](../../../../examples/sdk/test_package_c_reviewed_opening.py) 其版本的JSON报告增加了已申报的OSTFP和分数版本,以及每次操作的状态和理由. `preserve: ready` 表示调用方可以逐字节保留原始归档。 `readScore: ready` 覆盖设定的分数概览。 完整版的读取,编辑,保留-音频预览,下线渲染和实时执行都需要自己的检查. ▁不支持的版本配对和封锁资产发现可以阻止这些操作。 来电者只提供授权字节并保存原始档案进行再试. ▁当缺少可选外部资产时,开盘报告包括: `unresolved-external-asset` ，并给出 Manifest 路径及 JSON Pointer。该警告仍允许读取限定范围内的乐谱概览。即使素材为可选项，提供的字节与声明的 SHA-256 不符也会阻止打开。
+
+软件包 C ABI 1▁可包含 `retainedAudioCandidates` 在其开幕报告中,当受限阅读器能够在经过核实的生产会话和可移植性中确定所有替代品时 DSP 文档. 条目识别替代设备、 设备、 图表、 绑定音频资产和保存区域 IDs. 已保存区域 IDs 包括当Take Group成员和哑旗同意时,保存的已激活Comp的已实现产出. ▁未解决的成员或未知的描述文件会离开这个领域. 压缩段段时间和访问覆盖要求 edition-level 检查. 一份候选人报告 `assetStatus: bound` 和 `relationship: unassessed`. ▁确认保留渲染的输入对象,并在使用之前解码音频. 遗漏的清单意味着C没有建立完整的清单。 操作状态管理下一次主机检查 。
 
 打开预检可以说明无法根据已保存选段组成员关系列出保留渲染候选项的原因。重复引用报告 conflicting-region，引用的片段缺失报告 missing-region，已保存的活动 Comp 缺失报告 missing-active-comp，通道无法承载该组选段时报告 invalid-take-group-channel。诊断包括已校验的 Production 成员、引用的 JSON Pointer，以及片段或选段组 ID。完整版本读取与渲染仍各自执行检查。
 
@@ -1729,7 +1829,7 @@ Package C ABI 1 的可选函数 `ostf_package_check_archive_sha256_v1` 在宿主
 
 宿主可以用 JavaScript 的 expectedArchiveSha256 或 Python 的 expected_archive_sha256 传入审核 OSTFP 时记录的 SHA-256。SDK 在解析 ZIP 或读取提供的素材之前对捕获的原始归档进行哈希校验。如果归档已变化，报告会保留观察到的归档标识，并在 /originalIdentity/sha256 返回 SDK.STALE_ARTIFACT。宿主重新审核新归档前，打开操作保持阻止。
 
-当 readScore 就绪时，Package C 会返回 scoreOverview。这个预览字段包含已验证乐谱成员的路径、格式版本、曲名、PPQ 和字节标识。乐谱验证失败时省略该字段。
+软件包 C 报告在读取分数准备就绪时都会得到总览。 ▁此字段包含已验证的分数成员路径,格式版本,歌曲标题,PPQ和字节身份. ▁当分数无法校验时, 字段就不存在 。
 
 缺少外部素材或其哈希不匹配时，Package C 可以在阻止完整打开 OSTFP 的同时提供范围受限的乐曲概要。乐曲概要仍要求版本组合受支持、嵌入字节通过核验，并且乐曲检查成功。如果乐曲本身也未通过检查，报告会指出两个问题并保留原始归档。
 
@@ -1863,13 +1963,28 @@ C++ 以两个 ArtifactIdentity 值返回各自的字节数及小写十六进制�
 <a id="replace-saved-plug-in-state"></a>
 ## 替换已保存的插件状态
 
+TypeScript,JavaScribt和Python的Stable OSTFP状态存储合同. ▁主机可以设置一个预设编辑的字节,重新打开候选人并保留Undo的上一个归档. 原生的状态应用和回放都有自己的检查. [SDK 范围](../../../../sdk/SCOPE.json)
+
 `replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` 返回 `Promise<ByteSequence>`；Python 的 `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` 返回 `ByteSequence`。传入基准 ZIP 的精确标识、已保存的通道和设备 ID、`vst3`、`clap` 或 `au` 格式、精确的插件 ID，以及宿主采集的非空原生状态字节。
 
 写入器暂存只有一个 Production 配套文档的 OSTFP 2.0.0。设备必须具有独占的本地 `pluginState` 绑定，并声明摘要和长度。写入器更新状态成员、两处摘要和长度声明及 Manifest 的 Production 摘要，再重新打开结果。其他成员字节和绑定描述保留。状态相同则返回原始 ZIP 字节。
 
-基准 ZIP 已变更返回 `SDK.STALE_ARTIFACT`，插件 ID 不同或状态为空返回 `SDK.INVALID_ARGUMENT`，设备或状态绑定缺失返回 `SDK.UNRESOLVED_RESOURCE`。共享状态、其他配套文档依赖、历史、外部素材或不透明的 Production 依赖需单独复核，并返回 `SDK.UNSUPPORTED_FORMAT`。宿主授权写入、采集原生状态并负责提交与撤销。[两种格式的重放](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+原始 ZIP 已更改时返回 `SDK.STALE_ARTIFACT`. 不同的插件 ID 或空状态输出 `SDK.INVALID_ARGUMENT`. 缺少设备或状态绑定值 `SDK.UNRESOLVED_RESOURCE`. 共有状态、其他附属关系、历史、外部资产或不透明的生产附属关系需要分别审查并产生收益 `SDK.UNSUPPORTED_FORMAT`. ▁主机授权写入,抓取本土状态,并拥有承诺和撤销. [存档重放和本地参考示例](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
 已有 AAX 设备仍可作为已保存的 Production 数据读取。编辑同一包中的其他受支持设备时，AAX 设备的格式声明和已绑定状态字节会得到保留。通过此 API 替换 AAX 状态会返回 SDK.INVALID_ARGUMENT。 [保留验证](../../../../examples/sdk/tools-editing/check_opaque_plugin_state.py)
+
+<a id="assess-native-restore"></a>
+
+<a id="assess-native-restoration-before-applying-state"></a>
+## ▁在应用状态前评估本地恢复
+
+稳定插件 API `assessOstfpNativeRestore(project, request)` 和 `assess_ostfp_native_restore(project, request)` ▁让 DAW 显示保存的乐器为何无法恢复或主机需要检查什么 。 ▁通过一个已检查的OSTFP和一项请求 `expectedArchiveSha256`, `channelId`, `deviceId` 和观察者 `renderer`. 完成的无匹配扫描明确使用 `null` 或 Python 键 `None`.
+
+- `blocked` 报告失败的归档、设备、渲染器或状态检查,其中理由和发现包含 `code`, `pointer`, `targetId` 和 `cause`.
+- `requires-check` ▁请主机应用和验证本地状态,或者在声明的版本不同或缺失时先审查渲染器版本. ▁结果包含存档身份和任何经过核实的渲染器并保存了状态身份.
+- 请求格式不正确 `SDK.INVALID_ARGUMENT`. ▁在返回已保存状态元数据之前拒绝保存▁stale 存档 。
+
+▁主机通过应用状态并检查回放或回放来提供渲染器观察并验证还原. [兼容范围](../../../../sdk/SCOPE.json) · [独立重播](../../../../examples/sdk/check-native-restore-preflight.py)
 
 <a id="read-saved-sidechain-controls"></a>
 ## 读取保存的侧链控制值
@@ -2003,6 +2118,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --restore-history bound
 
 源标识过期时返回 `SDK.STALE_ARTIFACT`。无法解析区段或绑定时返回 `SDK.UNRESOLVED_RESOURCE`。裁剪无效或越界时返回 `SDK.INVALID_ARGUMENT`，存在不支持的依赖时返回 `SDK.UNSUPPORTED_FORMAT`，超过限制时返回 `SDK.RESOURCE_LIMIT`。宿主可重新打开候选包预览位置，核对当前修订后保存，并将撤销关联到已确认的修改。
 
+两位编辑都将绑定的PCM WAV与被保存的制作音频布局相提并论,然后再返回一个候选,包括用于禁用. 相冲突帧计数或宣布的频道计数收益率 `SDK.INVALID_STRUCTURE` 并带有指向生产资产领域的指针。 具有不同样本率的WAV使用现有的不支持格式诊断. [编辑和重播合同](AUDIO_CLIP_EDITING.ja.md)
+
 ```sh
 node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp cropped.ostfp room-region 3 3 crop-review.json
 ```
@@ -2030,6 +2147,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 `stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks, review?)` 和 `clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks, review?)` 返回 `Promise<ByteSequence>`。在 Python 中， `stage_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, comp_id, max_checks, *, review=None)` 和 `clear_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, max_checks, *, review=None)` 返回 `ByteSequence`.
 
 传入已审阅的 OSTFP 字节及其标识、Audio Take Group ID、有限 Performance Plan ID 和 Visit ID。组的 Source Tick 范围必须与 Visit 重合。传入同组的 Comp ID 即可选择其已生成的输出。显式静音在 JavaScript 中传入 `null` ，在 Python 中传入 `None` 。清除 API 删除对应的行，Visit 播放时采用该组已保存的选择。编辑一项 Visit 会保留其他 Visit 项、组的已保存选择、Score 和 WAV。再次指定相同的显式值，或清除不存在的设置，都会返回原始归档字节。
+
+▁当被更改的覆盖选择一个可调取的相容性时,SDK确认它在所选访问中输出的切片已经解决了音频绑定. ▁这还包括清除一个显示所保存的Comp的覆盖 。 缺少绑定值 `SDK.UNRESOLVED_RESOURCE` 带有信件中的资产ID,以及Comp输出区域列表中的指针。 ▁在其他Comp媒体缺席的情况下,可以进行明确的静默选择. ▁在绑定正确的WAV后,用新的归档身份重试. [编辑和重播合同](TAKE_COMP_EDITING.ja.md)
 
 这些写入器适用于包含一份 Production Session 并可附带 Portable DSP 和 Expression 文档的 OSTFP。Expression 可包含以 Source Tick 表示、采用内联基本维度且以整首曲目或现有 Core 轨道为目标的轨道。SDK 核对轨道范围并保留已编写的数据。Portable DSP 可含增益、硬削波饱和或固定核 FIR 效果或工具，仅有一个必需的主输入且无图参数。Production 可将受支持的图作为已启用的便携效果，绑定到具有唯一映射的 Audio Track 插槽。原生插件状态不受支持。SDK 保留已保存的设备顺序和旁路状态，并在无需执行图的情况下核对路由和已绑定的核依赖。现有的 Production 引用摘要和相应的 Manifest 摘要会更新。未引用 Production 的文档和已绑定资源保留原始字节。Expression 的解释、报告或 Production 目标、不支持的 DSP 路由或图类型、不支持的附属文档、Audio Model、其他自动化和宿主扩展会导致 `SDK.UNSUPPORTED_FORMAT`。已审阅文件的标识过期时返回 `SDK.STALE_ARTIFACT`。Comp 不存在、组与 Visit 范围不重合或 DSP 核依赖无法解析时返回 `SDK.UNRESOLVED_RESOURCE`。参数或已保存结构无效时返回 `SDK.INVALID_ARGUMENT` 或 `SDK.INVALID_STRUCTURE`。ZIP 限制适用于两个归档文件， `maxChecks` 限制每次验证或 Visit 查询的工作量。超过限制时返回 `SDK.RESOURCE_LIMIT`。候选文件可用于预览。应用负责核对修订后保存及撤销。
 
@@ -2203,6 +2322,8 @@ const selection = selectDraftGlobalMixParameters(inventory, {
 
 单行高音谱表，默认为 4/4 拍，1 至 64 小节，120 BPM，480 PPQ。每个声部按 240 tick 网格最多输入 512 个 MIDI 音符（0 至 127）。创建和重新打开时启用和弦，可将同一声部中起止时间相同的 2 至 8 个不同音高组成和弦。指定下声部后，两条音轨可以使用独立的节奏。每次编辑都需提交两个声部的完整音符列表。省略已有的下声部会报错，传入空列表则将下声部改为休止符。不支持直接编辑现有 OSTFP。
 
+[稳定单笔发票合同](../examples/sdk/notation-melody/stable.md) 默认 4/4, 第八网格。 [平稳的和弦、声音、仪表和节奏](../examples/sdk/notation-melody/voices.md). 开发添加 [部分和弦连接](../examples/sdk/notation-melody/voices.md#partial-chord) 两种语言。 ▁如果启用了和弦,从一起开始的不同投出点可能会在最长的成员之前结束,但只能以出行点结束。 更早的关机释放和重叠攻击 声音返回 SDK.INVALID_ARGUMENT。 SDK 1.1.27 需要等效的端滴.
+
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
 ~~~javascript
@@ -2276,6 +2397,8 @@ python examples/sdk/notation-melody/edit.py
 在钢琴大谱表中为左右手各记录一个声部。每次都要传入双手的完整音符列表，以及需要显示在另一行谱表上的全部音符 ID。空 ID 列表可恢复默认位置。延音线连接的所有音符片段一起移动，演奏的手、音轨、音高和时间保持不变。双手均可按旋律编辑的时间网格输入和弦。仅支持重新打开与 SDK 旋律或钢琴功能输出逐字节一致的文件。返回独立文件，不渲染乐谱或直接编辑已有 OSTFP。
 
 [`stagePianoScore`](../../../../examples/sdk/notation-melody/piano.mjs) · [`stage_piano_score`](../../../../examples/sdk/notation-melody/piano.py)
+
+[移动所选的钢琴音符或拆分并重新加入一束](../examples/sdk/notation-melody/staff.md) ▁有经过审查的分数散列. 工作人员调动接受回放 IDs 或包括优待在内的书面活动. 密码 `inspect_beams(source)` 帮助者和 `inspect` 命令列出每个事件的源代码、语音、工作人员、可用的动作或拒绝理由以及经过审查的分数散列。 额外措施阵列报告半开源滴入量范围、活度名义长度、取货量、最后措施短和右条线。 [计量上下文](../examples/sdk/notation-melody/staff.md#rest-meter) 也可作为衡量标准,载于: inspect_rest_splits 财务报告和已审计财务报表 inspect_rest_joins. ▁它的测量对象报告数字,分母, printedBeats 和有效来源计数(at)。 [已写出密钥和固定的管子](../examples/sdk/notation-melody/staff.md#rest-key) 每项计量中显示为 keySignature (无或签了五分之一和)和 clefsByStaff (工作人员) ID 以签名和行为单位). 分数回报中分数的变化 UNSUPPORTED_SOURCE. [Transposition](../examples/sdk/notation-melody/staff.md#rest-transposition) 添加 writtenToSounding (无线或有线步骤, chromaticSemitones 财务报告和已审计财务报表 octaveChange和 soundingKeySignature 每项措施. 双节间距都固定. 声音五等于正写五等分 + 7 × chromaticSemitones − 12 ▁•▁二音,没有调和正常化. 两种密钥在未指定时都是无效的,▁在 Dick 时使用相同键。 [铁丝网和人员调动](../examples/sdk/notation-melody/staff.md#rest-linked-notes) 出现在链接注中,用于两个声音的整个度量,不包括优雅。 ▁每个被绑定或被丢弃的片段报告事件Id,播放回放符Id,语音Id,homeStaffId,显示staffId和相邻的从EventId起的平分带和平分带(在开端为倒数). 空列表表示没有这样的片段 。 [和弦选择](../examples/sdk/notation-melody/staff.md#chord-selection) 使用概览中的度量.和弦组和其余的询问。 ▁每个主和弦部分都报告和弦组, sourceTick, voiceId, homeStaffId, 混合Staves和所有成员(eventId, noteId,staffId). 并相相声相相相相住相相相. 空数组表示无和弦. [手动链接](../examples/sdk/notation-melody/staff.md#manual-ties) 使用情况 edit_tie(资料来源, expected_sha256, note_id, source_tick字节或 preview_tie 与同样的论点 {命令}. 递回播放 ID,绝对源选项和 split-note ▁或者说 join-note. 检查 manualSplits 所有权. 预览报告 tieBefore, tieAfter 和两道散开的车,. ▁删除一个请求可能会留下一个平局. 重新检查已写入 IDs 编辑后。 [inspect_ties(资料来源, event_id) 命令:](../examples/sdk/notation-melody/staff.md#inspect-ties) 列表已校验的分音符或相加音符预览,并排除选定栏中一个主音符的位置。startTick和endTickExclusive将重播音符绑定。StartTick和SendTickexclustive将扫描绑定。手动NoteIds列出和弦成员当前的请求。 ▁没有要求的平局是自动的。 [光和优雅的保护](../examples/sdk/notation-melody/staff.md#tie-attachments) 适用于 Python 示例的领带检查、预览和编辑。 失落的一级断梁产生 BEAM_BREAK_CONFLICT. 改变的优雅附件生成 GRACE_ANCHOR_CONFLICT 。 开发SDK现在直接保留了初级断裂. Python的例子还检查了优等所有权,并支持了SDK 1.1.27. Beam编辑使用一个书面事件并保留不相关的剪接. [拆分一个已写入的休息](../examples/sdk/notation-melody/staff.md#split-rest) 与 `split_rest` 或 `preview_rest_split` 绝对的源头滴答。 [连接相邻的暂停](../examples/sdk/notation-melody/staff.md#join-rests) 与 `join_rests` 或 `preview_rest_join` 使用两个或多个事件 IDs 在一个声音和量度。 [检查分出的职位](../examples/sdk/notation-melody/staff.md#inspect-rest-splits) 与 `inspect_rest_splits(source, event_id)` 以获取命令的源选项,既包括休息值、点数,也包括排除。 [检查可用的休息 加入](../examples/sdk/notation-melody/staff.md#inspect-rest-joins) 与 `inspect_rest_joins(source, event_id)`. ▁经核实的候选人、排除和经审查的修订,仅休一息. 其它的被停放和被割断的梁柱被保留下来. 密码 preview_beam 助手和 -- preview 选项报告更改了组、 钩键方向和 source/candidate 散开. Python 参考示例,▁无新 SDK 输出。
 
 ~~~javascript
 const score = stagePianoScore(2, right, left, ["inner:c"], source).copyBytes();
@@ -2400,7 +2523,7 @@ python examples/sdk/notation-melody/spelling.py
 <a id="meter-changes-in-notation"></a>
 ## 乐谱中的拍号变化
 
-编辑旋律和钢琴谱时，从第 0 小节开始按顺序提供小节索引、分子和分母。省略 meters 时，新建使用 4/4，再编辑保留原拍号。音符的绝对 tick 不变。缩短后若有音符超出范围，操作将被拒绝。连音仅支持 3/4 或 4/4 的四分音符拍。更改拍号后请重新自动生成符杠。
+▁对于旋律和钢琴,通过点出从"零"开始的三相计量指数,数字和分母. ▁在 4/4 中创建或保留上一张地图的 Omit meters 。 记着绝对的滴答声 将分数缩短过一个音符失败 。 Tuplets在3/4或4/4分出四分之一拍. 开发 SDKs 也接受 [完成二个第八组](../examples/sdk/notation-melody/voices.md#grouped-tuplets) 满条的八分音符 指定绝对组开始。 分区内部的偏差是相对于该组的. ▁三八组和缩短了的八米长的栏杆返回SDK.INVALID_ARGUMENT. 已公布的SDK 1.1.27不接受这些新的投放. 用于 [5/8和7/8重新组合](../examples/sdk/notation-melody/staff.md#beam-regroup) ▁有固定的铁条, stageNotationMelody / stage_notation_melody 财务报告和已审计财务报表 stagePianoScore / stage_piano_score 自动重新组合现有主梁. Within-beat 音效和源选项. 无法描述的断开返回 SDK.INVALID_ARGUMENT 时值 /notation/spans. ▁没有现有的梁或手工分取,则明确要求自动取取梁.
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/meters.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/meters.py)
 
@@ -2542,6 +2665,8 @@ python examples/sdk/notation-melody/rests.py
 
 指定 Core 音符 ID 和从起音算起的 tick 数，每四分音符 480 tick。在音符内部选择十六分音符网格点或现有连音组的分界点。同一声部的整个和弦一起拆分。SDK 可按拍号补充延音线。
 
+[发展SDK行为和1.1.27比较](../examples/sdk/notation-melody/staff.md#direct-tie-beams). ▁主梁接通声道和绝对出声道段重新编号 手动拆分, [平米和接取编辑](../examples/sdk/notation-melody/staff.md#beam-rebar) ▁通过 stageNotationMelody / stage_notation_melody 财务报告和已审计财务报表 stagePianoScore / stage_piano_score ▁在已更改的节拍上重新组合, 保存可观察到的 within-beat 间断. ▁如果有人不能出席的话, SDK.INVALID_ARGUMENT 时值 /notation/spans 识别最早相冲突的勾选和声音. 无法幸存于请求的分割列表收益的间断 SDK.INVALID_ARGUMENT 带有指针 /notation/spans. ▁在恩典之前和之后 追随主攻击和释放. 分头走 API 签名不变. ▁关于发展, [编辑部分和弦](../examples/sdk/notation-melody/staff.md#partial-chord-beams) 与 stageNotationMelody / stage_notation_melody ▁或者说 stagePianoScore / stage_piano_score ▁从幸存的书面事件保留初级梁成员 IDs ▁当他们发现一个群体时,. 新的第一头不再断开连接. 手动分拆抵消必须严格保留在选定的回放说明内,包括成员提前结束(SDK.INVALID_ARGUMENT).
+
 整体替换手动拆分位置。空列表恢复自动分组。移除延续音位置之前请先取消对应的提示性临时记号。已有乐谱无需转换。旧版 SDK 编辑器可能拒绝含手动拆分的乐谱。
 
 [`stageNotationSplits`](../../../../examples/sdk/notation-melody/splits.mjs) · [`stage_notation_splits`](../../../../examples/sdk/notation-melody/splits.py)
@@ -2577,7 +2702,7 @@ python examples/sdk/notation-melody/splits.py
 
 要标记小节内的延续音，请在末尾添加从小节起点算起的 tick 数。四分音符为 480 tick，省略时指定小节起点。该位置必须已有指定音符的延续音。若重新分组会移除该延续音，请先取消记号。
 
-整体替换提示性记号，空列表恢复自动显示。删除音符前请先取消其指定。已有乐谱无需转换。
+把所有的礼仪都换掉 空列表恢复自动显示 。 ▁在清除目标之前清除出一个标记 。 开发时,缺少一个绑定的续作,用于有效音符ID返回SDK.INVALID_ARGUMENT at/notion/events 与回放ID,零基度量并被该度量中480个PPQ勾选所抵消. 密码 [钢琴实例](../examples/sdk/notation-melody/staff.md#partial-chord-anchors) 报告 COURTESY_ANCHOR_CONFLICT ▁在领带检查或申请时. 重复请求仍然无效. 开发 [平米和接取编辑](../examples/sdk/notation-melody/staff.md#courtesy-rebar) ▁通过 stageNotationMelody / stage_notation_melody 财务报告和已审计财务报表 stagePianoScore / stage_piano_score ▁通过播放注释解析已保存的领带符号 ID 和绝对源选项. 缺少续作或超出已编辑分数返回的目标 SDK.INVALID_ARGUMENT 时值 /notation/events. 明确礼遇请求仍在使用 zero-based 度量衡和本地勾选. ▁无计划或签名更改. 现有的分数不需要转换.
 
 [`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
 
@@ -2902,3 +3027,69 @@ SDK.UNSUPPORTED_FORMAT = nonmatching score
 node examples/sdk/notation-melody/transpose.mjs
 python examples/sdk/notation-melody/transpose.py
 ~~~
+
+<a id="stage-existing-core-midi-event-values"></a>
+## 阶段现有核心 MIDI 事件值
+
+使用 Python 语句 `ostf_sdk.core.stage_core_midi_event_values` 读取已保存的控制器道后。 SDK 返回候选人 `ByteSequence` 独立核心数据 6.0.0. ▁主机提供审查分数 SHA-256音轨和剪贴板 IDs, a half-open 源勾选范围, 选定事件 IDs 价值和拟议价值. Python 能力快照将此编辑与读取操作分开列出为 `core-midi-value-staging`.
+
+`changes` 映射稳定事件 IDs 改为: `(before, after)` 整数的Tuples。 调用者限制来源和候选人大小 `max_input_bytes` 并用 `max_checks`. 行动最多可以接受 1024 选中 IDs 财务报告和已审计财务报表 1024 在一个片段中更改。
+
+| 已保存的核心事件类型 | 字段已更改 | Range |
+|---|---|---|
+| `controlChange` | `value` | 0–127 |
+| `programChange` | `program` | 0–127 |
+| `pitchBend` | `value14` | 0-16383,以8192为中心 |
+| `channelPressure`, `polyPressure` | `value` | 0–127 |
+
+▁只有数字值符被替换 。 事件的位置,频道,顺序,控制器号码,投出和音符链接保持完整. 银行选择值可以作为 CC 值来更改,▁因此在进行这样的编辑时审查相关的程序更改 。 ▁这一行动是针对现有事件进行的。 ▁对路由或注释身份的更改,事件插入和删除,Channel Mode编辑和包更新都有不同的要求.
+
+写入器拒绝编辑超出选择或范围,无效的值,▁stale 字节或旧的值,以及未审查的宣布依赖性的当前扩展. 主办方在保存候选者之前验证同一项目修改. ▁见 [▁无头工作流程和可运行实例](HEADLESS_DAW.ja.md).
+
+<a id="plan-a-playback-frame-block"></a>
+## 计划一个回放框块
+
+使用 Python 语句 `ostf_sdk.core.plan_transport_block` 以计算命令的重播跨度,以填充下一个块。 ▁每个跨度都是一对起站架和起站架计数. `TransportBlock` ▁还给出了后方的无声相框计数,下个相框和下个播放旗. 横跨和沉默一起填补了请求的块.
+
+帧使用主机的回放时钟在任何分数重复并跳出后被扩展. ▁为了寻找,提供新的位置。 ▁随着回放的停止,整个块是静默的,光标停留在所提供位置. 播放光标在项目端停止, 任何剩余输出都无动于衷 。 ▁一个半开环圈在到达其终点后会被包裹,包括当终点与块边界相接时. 循环端运行到项目端时或之后的明确起始位置。
+
+▁该方法接受安全的非负整数框架和1至4096年的所需跨度上限. 错误的间隔或输入增加 `SDK.INVALID_ARGUMENT`. 超越了跨度上限 `SDK.RESOURCE_LIMIT` ▁在返回一个部分块之前。 音频 I/O,仪器注释生命周期和DSP状态恢复属于主机.
+
+[日语设计和回放](TRANSPORT.ja.md) · [▁可运行的 Python 固定](../../../../examples/sdk/check_transport_block.py)
+
+<a id="read-the-core-tempo-and-meter-map"></a>
+## 读取 Core 节奏和测量图
+
+Python `ostf_sdk.core.read_core_tempo_meter_map(source, max_input_bytes, max_points)` 返回不可移动的 `CoreTempoMeterMap` ▁从独立的5.4.0或 6.0.0 字节。 两次订购的地图都从出自"出自零"开始. ▁每个点在记录的勾点时生效。 ▁两幅地图中的改变时间是独立的.
+
+- `CoreTempoPoint` 暴露出准确的 减少的季度笔记 BPM。 数字和分母为十进制整数字符串,因此所保存的十进制不会成为二进制浮点相近.
+- `CoreMeterPoint` 曝光数字组,分母组和可选节拍组. 组分按分母和和和数的相和单位来计量. 仪表变化和组不转换已保存的音符时间戳 。
+- ▁该地图包括PPQ和作者的可选持续时间和条码出处. 使用 `read_core_source_frame_positions` 和 `read_core_source_tick_positions` ▁在同一个写出节奏的时钟上进行精确转换。
+
+点数限制将两个地图一起覆盖. API 返回诊断结果后, 返回结果为错误或超限输入 。 ▁对于打包分数,检查OSTFP并传出其原始分数字节. ▁见 [节奏和测量地图指南](TEMPO_METER_MAP.ja.md) 和The [▁可移动固定器](../../../../examples/sdk/check_core_tempo_meter_map.py).
+
+<a id="stage-direct-core-note-edits"></a>
+## 阶段直接核心注释编辑
+
+Python `ostf_sdk.core.stage_core_note_edits` 绘制选中的注释 IDs 改为替换 half-open 源选项闸门 `(start, end)` 或 `None` 供删除. 呼叫者通过经过审查的核心 SHA-256,音轨和剪辑 IDs、 授权的注释选择、字节限制和检查预算. 最多一点 64 注释可以选择. 结果是没有应用 `ByteSequence` 6.0.0. 独立核心候选人。
+
+新的闸门必须符合原始 Clip 和任何已保存的时间线持续时间 。 编辑保存了其他Note数据及其作者顺序. ▁无操作返回原字节 。 ▁主机拥有承诺和撤销. 改变的文摘升起 `SDK.STALE_ARTIFACT`中,未选的注释会提高 `SDK.UNRESOLVED_RESOURCE`,且不支持的分数依赖性提高 `SDK.UNSUPPORTED_FORMAT`. 歌词,MIDI事件道,天平,Take Groups,注音和性能计划在编辑前需要自己进行依赖性检查.
+
+[▁无头工作流程](HEADLESS_DAW.ja.md#direct-note-edits) · [▁可运行测试](../../../../examples/sdk/tools-editing/check_direct_note_edits.py)
+
+<a id="piano-roll-tools"></a>
+
+<a id="piano-roll-tools--python-cli-preview"></a>
+## Python CLI 预览
+
+分数工作空间曝光 `tool-describe` 和 `tool-request` 用于谈判阅读和不可改变的请求快照。 其产地 `preview` 和 `apply` 接受有修订约束力的建议 `place-notes`, `edit-note-gates` 和 `edit-midi-event-values`. [业务合同和参考工具](../examples/sdk/tools-editing/README.md#piano-roll-tools)
+
+<a id="managed-project-sync"></a>
+### 管理项目同步
+
+Python 开发预览 [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) 显示项目会议、项目查看和订阅,以更新范围背景和一个模拟倒置/重置级别。 [安装了主机和 JS 重放](../examples/sdk/tools-editing/README.md#managed-project-sync). 持久性和独立性 DAWs 继续分开。
+
+<a id="stored-project-sync"></a>
+### 存储的工程同步
+
+Python 开发预览 [StoredProjectSession](python/README.md#stored-project-sync-preview) 将有条件的 SQLite 保存和确认的重新装入到项目会议 。 [两次连接和失联反应](../examples/sdk/tools-editing/README.md#stored-project-sync). ▁没有自动合并,处理未保存编辑的崩溃恢复或独立的 DAW 验证.

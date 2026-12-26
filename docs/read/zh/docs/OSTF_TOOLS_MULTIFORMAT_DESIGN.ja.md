@@ -3,11 +3,11 @@
 
 [![English](../../../images/nav/lang-en.svg)](../../en/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![简体中文](../../../images/nav/lang-zh.svg)](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 
-[macOS 上的 VST3 与 CLAP 兼容性及构建步骤](../../../MAC_PLUGINS.md#zh)
-
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 
 
+
+[▁在 macOS 上使用 VST3/ CLAP 时兼容性表和构建程序](MAC_PLUGINS.md#ja)
 
 **设计提案。** 调查基于 `develop` 的 `8506af22`。已发布的比较基线为 `ostf-v6.0.0` 与 `sdk-v0.6.0`。下列观察来自开发分支参考实现。公共宿主契约仍处于提案阶段。[GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)
 

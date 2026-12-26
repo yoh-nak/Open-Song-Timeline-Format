@@ -90,3 +90,7 @@ The Windows reference run also loads a native VST3 through the shared proposal I
 For an independent DAW claim, run the reference comparison with an adapter to the DAW's actual project model, persistent Save and reopen operations, and Undo stack. The adapter may automate those operations. It must not substitute the reference host for those steps. A reference-loopback run checks the test interface only.
 
 Retain the project and tool build identities, the request and proposal observations, the saved and reopened results, and the observed Undo stack counts. A passed smoke comparison applies to the exercised operations and project subset. Supply separate cases for malformed and out-of-selection proposals, and for any additional dependency scope claimed by the DAW. See the [external host procedure](../../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter).
+
+## Optional piano-roll and MIDI editing preview
+
+The [piano-roll wire contract](../../examples/sdk/tools-editing/README.md#piano-roll-tools) defines four optional operations over the existing revision 1 envelope. Discover support by operation and target. Existing Editing Profile requirements, Core schemas and OSTFP schemas retain their published meanings.

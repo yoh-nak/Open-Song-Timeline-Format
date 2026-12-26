@@ -3,26 +3,28 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/CHANGELOG.md) [![日本語](../../images/nav/lang-ja.svg)](../ja/CHANGELOG.md) [![Español](../../images/nav/lang-es.svg)](../es/CHANGELOG.md) [![简体中文](../../images/nav/lang-zh.svg)](CHANGELOG.md)
 
-[ostf_separation_planar_v1](sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64 独立 C 宿主加载动态模块，验证共享库和静态库的单声道及立体声 HPSS、pitch-comb、进度与取消。仅限离线处理，未测试实际 DAW 或 VST3。
-
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../CHANGELOG.md)
 
-[按音高引导提取](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。
 
-[按音高引导提取](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.2 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.2) · Python 示例 --refine-harmonics 在 32 种合成混音中将误校正从 16 次减至 0 次。另一位歌手的四次录音中，8 种偏调条件有 7 种比未校正时的目标误差更低。
+[SDK 1.1.28](docs/releases/SDK-1.1.28.md) · OSTF 6.0.0
 
-[按音高引导提取](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.1 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.1) · Python 示例新增 --refine-harmonics。四段 VocalSet 元音的 24 种偏调条件下，目标误差均降低，伴奏泄漏最多增加 2.49 dB。
+[ostf_separation_planar_v1](sdk/source-separation/README.md#planar) · [2026.12.21-rc.4 (英语).](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64,离线C主机和动态加载模块,共享和静态库。 单相/定型HPSS和投出相接相接相通,进度和取消. ▁没有DAW或VST3测试.
 
-[按音高引导提取](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.6 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.6) · Python 示例 steady-phase/3 支持音高稳定且呈指数衰减的声音。对 220 Hz 合成音的 +25 音分偏差，12 种条件中的成功校正数从 6 增至 12。96 种近邻音条件均无误校正。
+[弹壳导取出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3▁前发售](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) ▁在Python-refine-homonics的例子中,64个合成混合物的误差从16个下降到了零,持续80至200毫秒。 ▁所有16个单独衰变控制器都纠正了±25%的抵消率。
 
-[按音高引导提取](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.5 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.5) · Python 示例采用 steady-phase/2 减少误校正。将 220 Hz 与 218 或 222 Hz 混合时，48 种条件中改动正确引导值的次数从 30 降至 0。
+[弹壳导取出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.2 预放](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.2) Python-refine-homonics的例子将32个合成混合物中的假导变从16个减少到了0个。 与未修正的指南相比,在8个变形案件中,目标出错在7个。
 
-[按音高引导提取](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.4 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.4) · Python 示例新增可选音高校正。混合 220 和 277 Hz 时，±25 和 ±50 音分的目标误差均降低。残差信号的瞬态峰值仍位于第 72000 帧，保留 95.83% 的幅度。四段 VocalSet 元音在 +25 音分时无变化。不支持连续跟踪或乐器识别。
+[弹壳导取出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.1 预放](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.1) · Python 的例子加上 -- -- refine -- -- 谐调。 目标出错在四个VocalSet元音的所有24个调试病例中都下降了. 后退渗出增加至2.49分贝.
 
-[按音高引导提取](sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 预发布版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3)。Windows x64 动态及静态 C 宿主的三种分块结果一致。已测量四段 VocalSet 录音。同音及谐波会通过。未验证乐器分离、其他系统或实际 DAW。
+[弹壳导取出](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.6 预放](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.6) Python 实例 平相相/3 接受有指数衰减的稳定投出。 合成220赫兹语调后加25%的更正从12个案件中的6个增加到12个。 ▁在96个邻国的测试中,没有出现错误的更正。
 
+[弹壳导取出](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.5 预放](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.5) Python的例子使用平相/2来减少错误的校正。 ▁由于目标为220赫兹和218或222赫兹相邻,对正确向导的修改从30个下降到了48个案例的0个.
 
-[五线谱与小节位置检测 0.1.0-rc.1 预览版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1) · Windows 10.0.22621 · Python 3.12.14 · [3 + 5](../../releases/receipts/score-layout-v0.1.0-rc.1.json)
+[弹壳导取出](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.4 预放](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.4) Python例子中的可选指南改进。 ▁对于220赫兹音与277赫兹辅音,目标误差为±25分和±50分. 余下打击仍停留在72000帧,峰值振幅为95.83%. 以+25美分计的4个VocalSet元音不变. ▁没有持续跟踪或仪器识别。
+
+[弹壳导取出](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.3 释放前](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3). 共享和静态Windows x64 C主机匹配的3个分区. 计量 4 VocalSet 节选. 统一和口琴通过. ▁没有仪器隔离,其他的 OS ▁或者说 DAW 资格。
+
+[五线谱与小节位置检测 0.1.0-rc.1 预览版](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1) · Windows 10.0.22621 平顶树 3.12.14 [3 + 5](../../releases/receipts/score-layout-v0.1.0-rc.1.json)
 
 [SDK 1.1.27](docs/releases/SDK-1.1.27.md) · OSTF 6.0.0 · [sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 

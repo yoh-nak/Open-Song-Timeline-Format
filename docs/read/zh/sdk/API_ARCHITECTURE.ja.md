@@ -291,6 +291,11 @@ TypeScript、JavaScript 和 Python 开发版可将 MusicXML 起始速度导入�
 
 <a id="rendering-entry-points"></a>
 
+<a id="midi試聴とテイク採用のプレビュー"></a>
+### 预览 MIDI▁听取
+
+开发版本 Python 独立入口 [ostf_sdk.midi_session](python/README.md#midi-session-preview) 将6.0.0核心选择与《工具》修订1提案相挂钩。 查询开始、停止和选择轨道试镜。 保留已有的收录,并编写新的收录和编译输出。 ▁在保存前再次检查源和修订 。[实例和验证范围](../examples/sdk/tool-session/README.md#installed-midi-session)
+
 <a id="renderingの機能別入口"></a>
 ## Rendering 功能入口
 
@@ -335,3 +340,13 @@ Studio 的保存流程也支持导出 MusicXML。评估迁移到 SDK 时，应�
 第一步更新资料和链接。共通结果需要类型与两种语言的测试。通用转换、渲染和插件连接需按格式独立验证，可与 1.0 必须项分别推进。
 
 TypeScript 和 Python 支持独立 Core 的开头速度及反复导入。两者也可在向 OSTFP 导入反复时处理静态路由和显式录音区间审阅。分发测试依据 SCOPE.json 核对根入口与 Conversion 的导出函数。 [SDK 支持范围](../../../../sdk/SCOPE.json)
+
+<a id="project-sync-の購読管理"></a>
+### 工程同步
+
+Python 版本 [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) 接收项目编辑器在ProjectView中允许的范围,并在项目会议更改时更新每次订阅。Undo和Redo使用当前权限。[实例](../examples/sdk/tools-editing/README.md#managed-project-sync) 处理存储器上的单阶段历史 。
+
+<a id="project-sync-の条件付き保存"></a>
+### 工程同步
+
+Python 版本 [StoredProjectSession](python/README.md#stored-project-sync-preview) 管理订阅和SQLite的修订。[追回的示例](../examples/sdk/tools-editing/README.md#stored-project-sync) ▁随后,操作被保存了,并且当前丢失了响应的存储内容被紧密匹配.

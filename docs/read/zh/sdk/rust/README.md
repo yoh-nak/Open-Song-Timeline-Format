@@ -1,28 +1,40 @@
 <a id="rust-sdk-development-preview"></a>
-# Rust SDK
+
+<a id="rust-sdk"></a>
+# (原始内容存档于2017-03-21) (英语). Rust SDK
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/rust/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/rust/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/rust/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](README.md)
 
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../sdk/rust/README.md)
 
+
+
 <a id="ostfp-stable-reading"></a>
 
-## OSTFP 读取的稳定范围
+<a id="stable-ostfp-reading"></a>
+## 平稳 OSTFP 读取
 
-源码稳定契约覆盖 OSTFP 1.4.0／Core 5.4.0 和 OSTFP 2.0.0／Core 6.0.0 的有界读取，支持使用 ASCII 路径和受支持的无压缩或 Deflate 成员的 ZIP32。编辑、播放、ZIP64 和其余接口有各自的范围。
+稳定的源合同包括OSTFP 1.4.0/Core 5.4.0和OSTFFP 2.0.0/Core 6.0.0读取. ▁它覆盖了ZIP32,并配有被支持的存储或Deflate成员以及ASCII路径. ▁项目编辑,媒体回放,ZIP64和所剩接口有单独的范围.
 
-无压缩文件使用 `inspect_ostfp_stored_zip`，Deflate 文件向 `inspect_ostfp_zip32` 提供宿主解压函数。借用成员字节时应保留检查结果。用 `verify_ostfp_manifest_members`、`decode_ostfp_manifest_json` 和 `sha256` 验证乐曲，再调用 `inspect_score_overview`。
+用途 `inspect_ostfp_stored_zip` 或将主机原始充气器传递给 `inspect_ostfp_zip32`. 借到确切的字节时,保持档案检查的活性. 校验分数 `verify_ostfp_manifest_members`, `decode_ostfp_manifest_json` 和 `sha256`,然后调用 `inspect_score_overview` ▁在已校验的字节上。
 
-[兼容性契约](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
-
-
+[兼容范围](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
 为 Rust 曲库读取 OSTF 乐谱的曲名和轨道名。
+
+<a id="package-c-binary-boundary"></a>
+
+<a id="use-a-compatible-package-c-dll-from-a-rust-executable"></a>
+## 使用 Rust▁可执行文件的相容软件包 C DLL
+
+Rust源合同涵盖重编Rust应用程序。 ▁对于Windows x64应用程序,需要互换兼容的OSTFP读取器DLL同时保持Rust可执行文件的固定,使用版本包 C ABI 1. 独立的例子检查该版本,并要求在要求一份审查开放报告之前出口。 [烂摊子消费者和重放](../../examples/sdk/package-c-rust/README.md)
+
+稳定的分数 C ABI v1 覆盖标题取自独立的Core分数. ▁一个被编译的客户端可以为同一个OS和架构装入兼容的Rust所建共享库. 直接再利用所有编译器版本的本地 Rust 库仍然依赖于编译器. [分数 C ABI 兼容并重播放](score-c-abi/README.md) · [编译器诊断 E0514](https://doc.rust-lang.org/error_codes/E0514.html)
 
 <a id="use-the-crate-from-a-separate-application"></a>
 ## 从独立应用使用 crate
 
-从仓库根目录构建本地 Cargo 归档。该归档供本地使用。
+▁从寄存器根建立本地的 Cargo 归档 。 货运档案供当地使用。
 
 ```sh
 cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml

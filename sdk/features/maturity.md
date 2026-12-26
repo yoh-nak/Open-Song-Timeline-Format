@@ -189,7 +189,7 @@ Linked symbols open the supporting evidence.
 | [Channel aftertouch](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process. |
 | [Polyphonic aftertouch](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python reads saved Core events and stages value 0–127 changes. Windows headless save, reopen and Undo replay. Windows x64: tested the Python Tools protocol with a separate Tool process. |
 | [Move, resize and delete notes](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Python stages move, resize and delete in one standalone Core clip. Dependent score features require separate review. Windows x64: tested the Python Tools protocol with a separate Tool process. |
-| [Piano-roll and MIDI Tools proposals](../../examples/sdk/tools-editing/README.md#piano-roll-tools)<a id="scope-midi-tool-value-transport"></a> | **P** | E | ? | — | — | Windows x64 Python host with a separate Tool process. Negotiation, preview, save, reopen and exact Undo in standalone Core. |
+| [Piano-roll and MIDI Tools proposals](../../examples/sdk/tools-editing/README.md#piano-roll-tools)<a id="scope-midi-tool-value-transport"></a> | **P** | E | ? | — | — | Windows x64, installed Python wheel, separate Tool. Five MIDI lanes, negotiation, save, reopen, exact Undo and 13 refusals. Core 6.0.0 only. No DAW. |
 
 <a id="area-notation"></a>
 ## Notation and editing

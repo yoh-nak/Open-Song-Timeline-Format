@@ -419,11 +419,13 @@ SDK 0.6.0は両言語に読み取り操作1件と結果型2件を追加します
 <a id="read-a-lite-note-window"></a>
 ## ちょっとしたノートウィンドウを読む
 
+TypeScript、JavaScript、Pythonの安定化 このクエリは、Lite 変換と別々の SDK 契約です。 編集者は、元の入力を保持しながら、ピアノロールのビューポートを重ねるすべてのフルノートゲートを読むことができます。 [SDKの互換性範囲](../../../../sdk/SCOPE.json)
+
 `readLiteNoteWindow(source, startTick, endTick, maxInputBytes, maxEvents)` / `read_lite_note_window(source, start_tick, end_tick, max_input_bytes, max_events)` （SDK 0.2.0）。入力は単体 Lite 1.0.0 の UTF-8 バイト列です。既存の上限付き展開処理で文書全体が検査を通過してから結果を返します。イベント数の上限は曲全体のセクション、出力するコードイベント、ノートの合計に適用します。
 
 結びついた `lite-note-window` オファー宣言 `org.ostf.sdk.lite-note-window.v1`」ホストは使用前にその制限をチェックします。オファーチェッカーが戻ってくる。 `unknown` この強制的な主張と、 `unsupported` 基本的な要請
 
-960 PPQの譜面位置を、順序付けた非負の安全整数のtickで指定します。空でない区間に対し、ノートの開始が区間の終端より前で、終了が区間の始点より後なら該当します。空区間、休止区間、曲末より後の区間では空リストを返します。該当する各行は、ノートの元の絶対開始位置と終了位置（終端を含まない）、展開後のノートとクリップのID、MIDI音高、任意のベロシティを含みます（未指定ならJavaScriptではフィールドを省略し、 `None` Python で)結果は著名なノートオーダーを保持します。IDは、この特定の拡張のための地元です。操作は、パフォーマンス処理の前に保存されたドアを読み取ります。範囲のエラー使用 `SDK.INVALID_ARGUMENT`誤解または過剰な文書は、Lite Reader の診断を保持します。
+注文される供給、非負 safe-integer ソースはでチェックします 960 PPQ. ウィンドウが終わる前に起動したときに、ノートは非空のウィンドウと一致し、その端はウィンドウが起動した後です. ノートの先頭または末尾のWindowsは、彼らがその門に触れるとき、そのノートを除外します. 空のウィンドウ、サイレントスパン、そして曲を超えてウィンドウは空のリストを戻します full-input 検証. 各一致の行は完全な絶対開始および排他的な端、拡大されたノートおよびクリップを運びます IDs, MIDI ピッチおよび任意速度(で従って下さい) JavaScript, `None` Python で)結果は著名なノートオーダーを保持します。IDは、この特定の拡張のための地元です。操作は、パフォーマンス処理の前に保存されたドアを読み取ります。範囲のエラー使用 `SDK.INVALID_ARGUMENT`誤解または過剰な文書は、Lite Reader の診断を保持します。
 
 [JavaScript 例](../../../../examples/sdk/note-window/read.mjs) · [Python 例](../../../../examples/sdk/note-window/read.py) · [イラストされた例](../../../guides/ja/score.md#note-window)
 
@@ -493,6 +495,8 @@ print([note.pitch for note in notes])
 ### シリアルポータブル DSP グラフをリリース
 
 レンダー関数のインポート先は `ostf-sdk-development/rendering` あるいは `ostf_sdk.rendering`。パッケージのルートからも同じレンダー関数を呼べる。
+
+[安定したオフラインスコープとパッケージ再生](../examples/sdk/serial-dsp/stable.md#serial) · ポータブルDSP 1.0.0. バージョン 1.1.0 はスコープ付けされます。
 
 `renderPortableDspSerial(project, graphId, inputF64le, options)` (アシンク)と `render_portable_dsp_serial(project, graph_id, input_f64le, options)` アクティブなポータブル DSP 1.0.0 または 1.1.0 の同伴から明示的に選択されたグラフを実行します。すべての呼び出しは、再設定、有効、無回転で始まります。供給中間フラット64小エディアンバイト、正確な `sampleRateHz`1か2か `channels`そしてボレアン `includeTail`。グラフと同じレートでデコードしたフレームをメイン入力に渡します。静的なゲイン、整数ディレイ、ハードクリップとtanhのサチュレーション、バイクワッド、FIR、リミッター、コンプレッサーを接続できます。
 
@@ -927,8 +931,87 @@ JavaScriptのエディターで書き出し中に別の曲を開いても、レ�
 
 `convertOstfpToLiteResult` そして、 `convert_ostfp_to_lite_result` は同じ結果契約をプロジェクトアーカイブに適用します。アーカイブのバイト列と上限、省略を許可するラッパーのプロジェクトID、出力バイトとイベントの上限、成果物の位置を指定します。ラッパーIDを指定しない厳密変換では、プロジェクトの識別を保持できるかを確認します。Song項目の省略を許可する場合はラッパーIDが必要です。拒否の項目にはメンバーパスとJSON Pointerが入ります。入力の識別情報は元アーカイブ全体を対象とします。 [JavaScript 例](../../../../examples/sdk/lite-projection/result.mjs) · [Python 例](../../../../examples/sdk/lite-projection/result.py)
 
+<a id="convert-vocal"></a>
+<a id="vocal-project-exchange--python-cli-preview"></a>
+## Vocalプロジェクト交換・Python CLIプレビュー
+
+用途 `ostf-convert convert-vocal SOURCE TARGET --preview`, JSON のレビュー, 実行 `ostf-convert convert-vocal SOURCE TARGET --approve TOKEN` 利用する `approval` 値。 例えば、SVP から USTX に中間のコアファイルなしで melody を s に転送します。 [インストールと再生](../examples/sdk/vocal-cli.md#guide). 既存の `note_exchange.py` 例は引数を保持します。 出力オプションは新しいコマンドには適用されません。
+
+2つの異なる拡張機能を使用する `.ostf` (中心6.0.0.0)、 `.svp`, `.vsqx`, `.vpr`, `.ustx`, `.vsq` そして、 `.ust`. LibreSVIP 2.9.3を別々にインストールし、信頼できる入力とプラグインのみを使用します。 各ファイルは4つのMiBの4つです。 ZIP入力により、最大128名と16名が拡大しました。 1〜8個のモノフォニックトラックを1〜2048ノートごとに1〜8回、最大1000 BPM、4/4、480 PPQで最大10万のティックで一定のテンポにします。 USTはシングルトラックです。 VSQ と UST のエクスポートでは Shift_JIS の歌詞が必要です。 VSQX 出力は default_lang_id 0 を使用します。
+
+レポートv1()`vocal-notes/1`)はフォーマット、コーデック版、トラック、ノート、tempo、メートルを識別します、 `ppq`, `generatedSourceNames` そして、 `generatedTargetNames` （トラック番号は1始まり）、 `notPreserved`, `projectionChecked` そして、 `written`. 承認バインド `sourceSha256`2つのフォーマット、レポートスコープ、損失および損失 `projectionSha256` テンポ、メートルおよび発注される上 per-track メモ 開始、終了、ピッチ、歌詞. 解読後、タイミングと平等がチェックされます。. 元のコーデックのomissionsは検出できません. ランダム IDs そして、 ZIP タイムスタンプはコール間で変更する可能性があります. 保存レポートの使用 `outputSha256` 実際のファイルの場合。 プレビューは、一時的なファイルを使用して、宛先を非接触に残します。
+
+0 の出口は JSON の 2 は不正確な構文、診断を 1 報告します。 `SDK.INVALID_ARGUMENT` フォーマットの組か階段承認をカバーして下さい。 `SDK.UNSUPPORTED_FORMAT` 未利用可能なコーデック、サポートされていない入力と失敗した再生をカバーします。 `SDK.RESOURCE_LIMIT` カバー特大入力。 `CLI.OUTPUT_EXISTS` そして、 `CLI.IO` シグナルは、競合やI/Oエラーを保存します。 既存の目的地を交換しないでください。
+
+<a id="dawproject"></a>
+<a id="score-workspace--python-cli-preview"></a>
+## スコアワークスペース・Python CLIプレビュー
+
+`ostf-score-edit init|status|preview|apply|undo|export` 1つのコア6.0.0またはスコアのみのOSTFPプロジェクトのプライベートSQLiteコピーで動作します。 開発ホイールは、コミットする前に選択、リビジョン、提案、承認された出力をチェックします。 以前のバイトは、再起動後に1 Undoで使用可能です。 [引数および診断](python/README.md#score-workspace--python-cli-preview) · [Example](../examples/sdk/tools-editing/README.md#compare-score-edits)
+
+<a id="dawproject-10-notes--python-cli-preview"></a>
+## DAWproject 1.0 ノート・Python CLI プレビュー
+
+開発 SDK を使用して、Core 6.0.0 の配列を新しい DAWproject ファイルに移動したり、ノート クリップから新しいコア スコアを作成したりします。 [両方の方向を実行](../examples/sdk/dawproject-cli.md#en). 以前の例は、独自の引数で利用できます。 解放された車輪かホストの統合は含んでいます。
+
+- `ostf-convert export-dawproject FILE.ostf --preview`
+- `ostf-convert export-dawproject FILE.ostf OUTPUT.dawproject --approve TOKEN`
+- `ostf-convert import-dawproject FILE.dawproject --preview`
+- `ostf-convert import-dawproject FILE.dawproject OUTPUT.ostf --approve TOKEN`
+
+合格する前にJSONレポートを確認する `approval` TOKEN のフィールドです。 ユーザ ID ではなく、ソース、候補、レポートをバインドします。 どちらのステップも、候補を再開し、タイトル、トラックの注文と名前、テンポ、メートル、期間、ピッチ、ノート境界と速度を比較します。 レポートv1には `profile` (`dawproject-notes/1`), `sourceSha256`, `outputSha256`, `projectionChecked`, `written`、追跡し、ノートの計算、 `durationTicks`, `ppq`, `tempo`, `meter`, `notPreserved` そして、輸出で、 `defaultedVelocityCount` (デフォルト) 100). クリップレイアウト、オリジナル IDs, 歌詞, チューニング, リリース速度, オーディオと自動化はありません round-trip.
+
+各ファイルと非圧縮それぞれ XML 会員限定 4 MiB. 詳しくはこちら project.xml そして、 metadata.xml 貯えられたか、または膨脹させる ZIP 受付中. チャンネルを使用する 0、トラックごとの1つの完全なビート クリップ、 1–8 薬のトラックの 1–2048 ノート, 4/4, まで一定のテンポ 1000 BPMまで、 10 数百万のダニで 480 PPQ. ビートの小数点は、18th小数点のほとんどの半分単位でティックグリッドとは異なる可能性があります。. インポートのデフォルトでは、インポートされたメモにタイトルを欠く。
+
+終了 0 は JSON を返します。 2番出口は悪い引数を示します。 出口1はstderrの診断を、を含む報告します `SDK.INVALID_ARGUMENT` 変更された承認のため、 `SDK.UNSUPPORTED_FORMAT` サポートされていない投影のため、 `SDK.RESOURCE_LIMIT` 特大入力のため、 `CLI.OUTPUT_EXISTS` あるいは `CLI.IO`. 承認されたコマンドだけが新しいファイルを作成します。
+
+<a id="import-musicxml"></a>
+<a id="musicxml-interchange-documented-develop-profile"></a>
+## MusicXML インターチェンジ(ドキュメント開発プロファイル)
+
+`ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf` スタンドアローンコアを作成する 6.0.0 不圧縮から UTF-8 score-partwise 4.0 ドキュメントと 1–8 既存のスコアを供給しないで整列された部品. 利用する [ピアノ例](../examples/sdk/musicxml-playback/roundtrip.md) クロススタッフの表示で2手フレーズを交換します。 既存のスコアに編集するための既存のプレビュー/ステージ操作は、個別の互換性範囲を維持します。
+
+利用条件 1–64 測定、部分ごとの1つの固定正分の価値、初期のメートルおよびテンポ、完全な声をとの発注して full-measure 音声のバックアップ 2、壊れるまたは treble/bass ピアノとピアノ SDK リズムグリッド. 初期ピックアップは、暗黙測定を使用します 0. 所要時間は正確に変換する必要があります 480 PPQ. 入力および出力は限られます 1 MiB. 再生する IDs、クリップ レイアウト、部分 ID そして、 XML フォーマットは異なる場合があります. チェック済み re-export 正規化に一致しなければなりません XML 構造体. 輸入業者は、単一のピッチを分割したり、測定中の8つの異なるピッチのコードを円滑にしたりすることができます。 SDK グリッド. 8時間、四半期、半数のメモをドート double-dotted 四半期と半数のメモがサポートされています. サブディビジョンのために、それぞれ `dot` 属性なしで空にしなければなりません。 `type` または前の点。 ドット数とベース値の値は、正確な持続時間と一致しなければなりません。 正確な合計の長さ、ピッチ、音声、スタッフ、ステム、アタックの歌詞をチェックします。 インポートレポートは、 `splitNoteCount`、すべての部品(既存の関係のためのゼロ)を渡る元のノートの割れ目の数。 オリジナルの彫刻は保存されません。 選択されたメンバーは、同じオンセットと期間のピッチ順を昇順にする必要があります。 各会員は別々にカウントされます `splitNoteCount`. Lyricsは独自のピッチの初期セグメントにとどまります。 不等なゲートや不連続の書面による値が拒否されます。 それぞれの声に分けてグループ化しておくことができます。 輸入業者が使用する `stage_notation_rests` スペルが自動スコアと異なるギャップのみ。 パートあたり最大1024のカスタムレストは、タプルトビートの外側の1つの測定の範囲内で120-tickグリッドで開始する必要があります。 審査された休符グループで得点をエクスポートできるようになりました。 Tupletsと既存の関係はまだ一致する表記を必要としています。 強烈な休符タイプ、ドット、サポートされていないマーキングは拒否されます。 代替の表記, 歌詞の拡張子, 繰り返します, レイアウトや競合する部分の時計は、有効なMusicXMLのためにも拒否を引き起こすことができます.
+
+[合唱インターチェンジ](../../../../examples/sdk/musicxml-playback/choir-input.musicxml) ノートアタックで各プレーンライクをマークして書かれたイベントにマップします。 `notation.lyrics` マッチング `lyrics` ユニット、アライメント、音声。 別々のドキュメント、音声、および連結フレーズは、トラックとパスごとに生成されます。 デフォルト verse 番号は 1 です。 非空白のテキストコンポーネントは、 syllabic 値とシンプルな言語タグを持つことができます。 線名と上/下配置はオプションです。 編集時に一貫してビューを更新します。 アタックで重複番号を複製し、ネクタイ、エクステンションライン、phonemeオーバーライドと矛盾する参照の継続歌詞は変換を拒否します。
+
+書き出しの歌詞がなければ輸出者はまた受け入れます SDK 1つのexplicitボーカルボイスと音楽プロフィール lyric-bearing トラック、 1 つの文書および 1 つの連結された句ごとの声および一直線的な単位ごとの一直線に並べられたノート. トラックの順序で声を供給し、 units/alignments ノートの注文. 出力は verse を使用します 1. 再生のインポート IDs 歌詞を書いたり、歌詞を追加したり. このサブセットでは、発音とタイミングフィールドを分離できません。
+
+対象 [アンサンブル取引所](../../../../examples/sdk/musicxml-playback/ensemble-input.musicxml), リスト パーツ に score-part 異なる順序 IDs. 同じメートルの地図、積み込みおよび測定の長さを使用して下さい. 最初の部分はテンポを供給します. 他の部品は同じ印を繰り返すかもしれません. エクスポートは一度に書きます. 複数の部品のためにレポートは加えます `parts`、部分ごとの測定を数え、声および輸入された足袋を合計して下さい. 生成された中心 IDs 使用方法 `p1:`, `p2:` など、トラック、クリップ、メモ、記法の参照のために。 グループ化された注文と再エクスポート用のIDを保存します。 強烈な結合か時計は転換を停止します。
+
+成功すると、JSON レポートには、以下のエクスポート ID とカウントフィールドが含まれます。 `operation` = `import-musicxml`, `staves`, `regenerated` そして、 `projectionChecked`. 同じ終了コードとノーオーバーライト動作が適用されます。 サポートされていない表記のリターン `SDK.UNSUPPORTED_FORMAT` または Authoring の診断のような `SDK.INVALID_ARGUMENT`. このインポートコマンドとバインドされたライターが開発中です。
+
+<a id="single-score-mxl"></a>
+### シングルスコア MXL
+
+`ostf-convert export-mxl FILE.ostf OUTPUT.mxl` チェックされたMusicXMLエクスポートをラップします。 `ostf-convert import-musicxml FILE.mxl OUTPUT.ostf` コンテンツでZIPを検出します。 両方とも1つのレポートを、と保ちます `container` は順に `mxl` そして、 `musicXmlSha256` 内部のXMLのため。 ソースと出力ダイジェストは、常に実際のファイルを識別します。 ZIPとスコアは、それぞれ1つのMiBに限定されています。 保存されたか、または膨脹させた記入項目、UTF-8を使用して下さい `META-INF/container.xml` ほとんどの16 KiB、1つのローカルルートスコアとオプションで `mimetype`. 追加リソース、安全なパス、重複エントリ、悪い CRCs 未サポートの圧縮は失敗します `SDK.UNSUPPORTED_FORMAT`. CLI は新しいファイルのみを書きます。 詳しくはこちら [再生ケース](../../../../sdk/python/tests/test_musicxml_container.py).
+
+<a id="export-pdf"></a>
+<a id="export-a-treble-melody-to-pdf-documented-develop-profile"></a>
+## PDFに反発するメロディーをエクスポート(文書化開発プロファイル)
+
+`ostf-convert export-pdf FILE.ostf OUTPUT.pdf` 印刷およびレポートのための新しいA4ベクトルのスコアを書く前にページ数、相互参照のオフセットおよびEOFを点検して下さい `structureChecked: true`. 任意で開発のPythonのパッケージを使用して下さい `pdf` 追加の。 [スコア、出力および限界](../examples/sdk/score-pdf/README.md#en). 元の入力は変更されません。
+
+入力は1つのMiBのほとんどです。 SDKフィールドオーダー、シングルトレブルボイスA3〜C6、480 PPQ、1〜64バー、3/4または4/4でSDKメロディーを供給します。 認定ブリッジのシングルトラック4/4プロファイルにマッチする記法のない候補は、元のコアデータと比較してのみ再構築されます。 その綴り、休符、ページブレイクは変更できます。 これは、認識を検証したり承認したりしません。 和弦、小冊子、繰り返し、16代、未サポートのテキストまたはレイアウトは拒否されます。 ローカル埋め込み可能な TrueType フォントを経由して使用 `OSTF_PDF_FONT` 非 ASCII テキスト (デフォルトでは Windows の Meiryo ) の場合。
+
+入出力 0 プリント JSON と `reportVersion` 1, `operation` = `export-pdf`, `pages`, `measures`, `notationRebuilt`, `sourceSha256` そして、 `outputSha256`. 出口1はSDKの診断を、を含む報告します `SDK.UNSUPPORTED_FORMAT` PDF のサポートを欠落させる、または `CLI.IO` / `CLI.OUTPUT_EXISTS`. 2 を終了すると、誤った引数が示されます。 オーバーライトなし。 既存の変換コマンドは追加を必要としません。
+
+<a id="export-musicxml"></a>
+<a id="export-an-sdk-score-to-musicxml-stable-python-cli-contract"></a>
+## SDK のスコアを MusicXML にエクスポートします。(Stable Python CLI 契約)
+
+`ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml` (develop Python CLI). これにより、ノテーションエディタでSDKメロディーを開くことができます。 [事例・マイグレーションノート](../examples/sdk/musicxml-playback/export.md)
+
+コマンドは、SDKフィールドオーダーのCore 6.0.0 SDKのメロディまたはピアノプロファイルを1～64まで受け付け、480 PPQ、1〜8はそれぞれ1〜2の音声で1〜2個の部分を合わせます。 MIDIピッチ12〜127。 SDK のレイアウトと表記のバインディングをキープします。 カスタム非空白のタイトル (最大256文字、制御なし) および 1つの初期BPM (0, 1000)] 定員6名までとなります。 ノート、コード、ネクタイ、ドット、レスト、ビート・ローカル・トリップレット、クエントアップレット、ピックアップ、メーターの変更はSDKメロディー・グリッドに従います。 [グループ化されたタプレットとビーム](../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) 開発中の Python CLI は、前方および後方ホックを含む、一次および二次ビームを数えられたサポートします。 Chordsは最初のメンバーにビームを運びます。 インポートは、プライマリブレイクを再構築し、再エクスポートの両方のレベルをチェックします。 未処理のビームと明示的なOSTFマニュアルタイの分割リクエストは、保存前にSDK.UNSUPPORTED_FORMATを返します。 自動タイはサポートされます。 [サイレントピックアップ](../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader) 明示的な値で残りの値を記述して、暗黙の測定をスキップする読者の最初のアタックを保存します。 イヤーリーSDKのピックアップレストは、再エクスポート時に受け付け、正規化されます。 インポート-musicxml (XML または MXL) では、 [省略されたピックアップの声](../examples/sdk/musicxml-playback/roundtrip.md#mixed-pickup) バックアップや転送なしで初期の暗黙測定で1つの明示的に番号付けされたボイスのみ、後続の測定で2つのボイスを完了します。 オプションの addPickupRests 配列は、1 回の補完あたり 1 エントリ 1 つを 1 つずつリストします。 1 つまたは 2) と whileTicks (480 PPQ). 音声または部品間での不等なピックアップ期間は、保存前にSDK.UNSUPPORTED_FORMATを返します。 のために [一人のスタッフに2つの声をかける](../examples/sdk/musicxml-playback/roundtrip.md#tied-pickup), import-musicxml 投げられたノートの欠落した茎の指示をから満たして下さい SDK プロジェクト. オプション addedStemCount フィールドカウントは、全ての部品にステム要素を投入(ゼロ時に省略). 比類のない明示的な茎またはタイのリターン SDK.UNSUPPORTED_FORMAT 節約の前に. コマンドはメトロノームマークと音のテンポを作成します。. インテリア IDs そして、 JSON フォーマットは交換されません。
+
+保存する前に、 CLI 生成されたバイトを再オープンし、曲、タイムラインを比較します。 per-voice 各アタックのピッチやゲート、イベントの注文、休符、スタッフの割り当て、タイ、タプレット、テキスト. ソース IDs コアにローカル. 出力と再構成されたスコアの両方が適合しなければならない 1 MiB. 検証できない候補は、目的地の作成前に拒否されます. これは、再再生チェックなしで以前に書かれた入力を拒否することができます. XSD バリデーションは開発テストで、ランタイムの依存性ではありません。
+
+0番出口を出て、新しいUTF-8 MusicXML 4.0ファイルとJSONレポートを書いています。 `reportVersion` 1, `operation`, `musicXmlVersion`, `measures`, `voices`, `sourceSha256`, `outputSha256` 添加物 `projectionChecked: true`. 複数のレポートも含まれます。 `parts`. 利用側は未知のレポートフィールドを無視する必要があります。 1 出口のレポートの無効な入力、 `SDK.RESOURCE_LIMIT`, `SDK.UNSUPPORTED_FORMAT`, `CLI.IO` あるいは `CLI.OUTPUT_EXISTS` 既存のファイルを交換することなく。 2番出口は、誤った引数を意味します。 既存のコマンドは変更されません。 このコマンドは、公開された1.1.27パッケージから非公開です。
+
 <a id="import-an-opening-tempo-from-musicxml"></a>
 ## MusicXMLの冒頭テンポを取り込む
+
+[安定した輸入契約と移行](../examples/sdk/musicxml-playback/stable-import.md). 開発は、選択した四半期ノートBPMとステージング前に保存された再生テンポをチェックします。 値は数値で、(0,1000)]. 最大上昇の上の選択されたテンポ `tempo-out-of-range`. 欠落、非数値、または範囲外に保存されたBPMの上昇 `invalid-tempo-map`.
 
 TypeScript、JavaScript、PythonのConversionグループを使います。入力は非圧縮のUTF-8 MusicXML 4.0 score-partwise（1 MiB以下）と既存のOSTF Core 6.0.0（8 MiB以下）です。表示用メトロノーム記号がある場合は対応する冒頭小節のNotation IDを渡し、記号を追加する場合は未使用の記号IDも指定します。
 
@@ -1085,8 +1168,17 @@ SQLiteアダプターは確定前に保存記録を読み直します。記録�
 
 Node.js 22.x ラインでは、このオプションアダプターのデフォルトインボックスは 22.13.0 またはそれ以降で必要です。 `node:sqlite` 許可Python アダプターは、Python を構築する必要があります。 `sqlite3`」文書化されたパッケージの実行時間のターゲットと配布チェックによって実行される正確な実行時間は、 [SDK 範囲](../../../../sdk/SCOPE.json). [Node.js SQLite モジュールの歴史](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html)
 
+<a id="python-midi-session-preview"></a>
+### Python MIDIセッションプレビュー
+
+`ostf_sdk.midi_session` エクスポート `Session`, `Snapshot`, `Selection`, `LISTEN` そして、 `EDIT`」利用 `Session.prepare` そして、 `Session.validate` ツールの返信を検査します。 ユーザーの確認の後で、 `Session.apply` いずれかのルートのオーディションイベントまたはホストのコミットされたスナップショットを返します。 `Session.undo`. [署名、コールバック、制限](python/README.md#midi-session-preview) · [独立した利用側](../examples/sdk/tool-session/README.md#installed-midi-session)
+
 <a id="optional-ostf-tools-discovery-draft"></a>
 ### オプション OSTFツール発見プロジェクト
+
+対象の [Pythonの交渉契約](python/README.md#tools-negotiation) 新鮮な辞書およびリストまたはリストの保証 `None` 両方を通して `ostf_sdk` そして、 `ostf_sdk.tools`.
+
+対象の [安定したタイプスクリプト交渉契約](typescript/README.md#tools-negotiation) インポートパスで純粋な選択関数をカバーします。 既存の Draft のスペルを保持します。 ディスカバリー、トランスポート、および実行は、独自の成熟度を保持します。
 
 `draftVst3ToolDiscoveryId` / `DRAFT_VST3_TOOL_DISCOVERY_ID` 実験的発見インターフェイスを特定します。 `negotiateDraftTool` / `negotiate_draft_tool` デコードされた能力宣言を受け入れ、ユニークな使用可能な運用IDで最高の共有レビューを返します。 `null` / `None` どちらの交差点も空っぽです。アダプターは、インターフェイスの発見後、解コードされた宣言を提供します。VST3の先住民発見は、さらなる実施を必要とします。 [ツール計画](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 
@@ -1176,7 +1268,7 @@ TypeScriptとJavaScriptでは、対象・選択したノートID・ベロシテ�
 
 サポートされたスコアとオーディオ依存のリンクは両方向に横断されます。訪問された識別子と所有する操作IDは、通路を通して出力ごとに保存され、クロスプロフィールサイクルが終了し、発見がソースの端を維持します。
 
-`validateGenerationCandidate(binding)` / `validate_generation_candidate(binding)` 検査を受けた候補者から現地診断を返します。これらには、欠けている必要な出力、文脈プロジェクションの問題、リソースリンク、出力選択およびカバーの発見、および未解決の依存性が含まれています。証拠指数は、関連する保存された発見を指します。診断なしの結果がこれらのチェックに分散し、養子縁組を提供しない。
+`validateGenerationCandidate(binding)` / `validate_generation_candidate(binding)` 検査された候補からローカル診断を返します。 必要な出力、コンテキスト予測の問題、リソースバインディング、出力選択およびカバレッジの検索、および未解決の依存関係を含みます。 ザ・オブ・ザ・ザ・ [安定した診断契約](../examples/sdk/generation-validation/README.md#validation) コード、重度、所有者、注文、ゼロベースの証拠の参照を修正します。 証拠のインデックスは、関連する保存された結果に対処します。 診断なしの結果は、これらのチェックにスコープ付けされ、採用を認めません。
 
 `inspectGenerationSubmission` / `inspect_generation_submission` 検証されたサブスクリプションに提出回答を結びつける。 `inspectGenerationJobState` / `inspect_generation_job_state` 完全な状態を保存された現在のスナップショットと比較し、先進、ステールまたは再生、保存バイトを返します。候補者アーティファクトのコロボレーションと歴史的連続紛争の追跡はまだ待っている。
 
@@ -1549,7 +1641,11 @@ restoreDraftHistorySnapshot と restore_draft_history_snapshot は試作OSTFPの
 
 `verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes)` / `verify_packaged_pcm_audit_origins` レポートのアイデンティティとリストされたリソースの声明がパッケージと一致し、記録された外部IDがマニフェストの結びつきなしにリストされたリソースであることを確認する。スペースを返す `pcm-audit-package-origins` それぞれのリソースの強制的な状態。監査が含まれている場合 `packageIdentity`また、完全なアーカイブのSHA-256と長さをチェックします。パッケージされた比較の故障には、このピンがデフォルトで含まれています。同等のリパックを介して結合をチェックするための監査を保存するには、ピンを無視します。 `toAuditRecord({ includePackageIdentity: false })` あるいは `to_audit_record(include_package_identity=False)`」他の監査検証器を使用して、外部バイトまたは選択された範囲の完全性を確認します。
 
-`verifyPackagedPcmAudit` / `verify_packaged_pcm_audit` 起源と選択範囲のチェックを組み合わせる。監査、プロフィールバイトおよびプロフィールバイト制限、プロフィール請求IDおよび証拠インデックス、オープンプロジェクト、レポートメンバーパスおよびレポートバイト制限、その後リソースごとに、総合バイト制限を記入します。無制限資源の供給を通じて `externalResources` あるいは `external_resources`」結果はスケープを使用する `pcm-audit-package-evidence` 確認されたアイデンティティ、有効な証拠範囲および起源の詳細を含む。この操作は、比較結果を計算されていない。
+<a id="verify-packaged-pcm-audit"></a>
+
+TypeScript、JavaScript、およびPython用の安定したパッケージ化されたPCM監査契約。 ハンドオフOSTFPを再オープンするエンジニアは、保存された比較のために提供されたオーディオファイルが、元のレポートによって識別される同じアーティファクトであることを確認することができます。 [SDK 範囲](../../../../sdk/SCOPE.json)
+
+`verifyPackagedPcmAudit` / `verify_packaged_pcm_audit` 起源と選択範囲のチェックを組み合わせる。監査、プロフィールバイトおよびプロフィールバイト制限、プロフィール請求IDおよび証拠インデックス、オープンプロジェクト、レポートメンバーパスおよびレポートバイト制限、その後リソースごとに、総合バイト制限を記入します。無制限資源の供給を通じて `externalResources` あるいは `external_resources`」結果はスケープを使用する `pcm-audit-package-evidence` そして、検証されたアイデンティティ、有効な証拠の規模および起源の細部を含んで下さい。 この操作は、比較結果が非入力のままです。 アーカイブピンによる監査では、バイト固有の再梱包を拒否します。 `SDK.STALE_ARTIFACT`. そのピンのない監査は、レポート、バインディング、リソースのアイデンティティが同意したときに再梱包を確認することができます。
 
 認証CLIは同じチェックを通して表示します。 `--pcm-audit`」ポット `--scope direct` あるいは、コマ分離の選択 `dependencies`, `process`そして、 `environment` 監査ファイルの前に、範囲を明確に指定する。保存された範囲は、いかなる明確な選択にも同意しなければならない。CLI は、外部のバイトを、明示的に提供された地元ファイルの論点からのみ読み取ります。成功した JSON 出力には SDK の結果が含まれています。 `auditVerification`.
 
@@ -1685,6 +1781,8 @@ verifyDraftDspFallbackReplacement／verify_draft_dsp_fallback_replacement は、
 
 `preflightEditionOstfp` / `preflight_edition_ostfp` は複数の外部素材の阻害要因を `findings`で、対象素材のIDとManifest内の位置も返します。ホストは再試行の前に、欠落したファイル、ハッシュの不一致、未宣言のIDをまとめて表示できます。素材の確認に失敗すると読み込みと試聴は拒否されます。原本のバイトは保持できます。 `inspectEditionOstfp` / `inspect_edition_ostfp` と版別のバリデーターは引き続き最初の拒否を返します。 [共通の引き継ぎサンプル](../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
 
+`validateEditionOstfp` / `validate_edition_ostfp` 最初のエラーの特定されたターゲットを次のように明示します。 `errorTargetId` (任意)または `error_target_id` (`None` 未使用時)。 開始のpreflightはこの同じ価値をとして使用します `findings[].targetId`. 重複するマニフェスト結合レポート `SDK.INVALID_MANIFEST` 後列の `/bindings/<index>` ポインタ、対象のリソースIDで。 以前に公開された拒絶と元のアーカイブ保存はまだ適用されます。 [ビンディング診断契約](PROJECT_BINDING_DIAGNOSTICS.ja.md)
+
 開封時検査では、外部素材の権限宣言が欠落または不正な場合に SDK.INVALID_MANIFEST を返し、対象素材IDと /externalAssets/<index>/authorizationRequired を示します。ハッシュが一致する素材を指定しても、その宣言は無効です。ホストは検証済みスコアの概要を読み取り、元のアーカイブを保持できます。
 
 外部素材IDが重複するか、同梱素材にも割り当てられている場合、開封時検査は外部宣言のid項目にSDK.INVALID_MANIFESTを返します。診断の原因から、外部IDの重複と同梱素材との衝突を区別できます。検証済みスコアの概要と元のアーカイブは保持できます。
@@ -1706,9 +1804,11 @@ Package C ABI 1の任意関数 `ostf_package_check_archive_sha256_v1` は、ホ�
 
 [Cヘッダー](../../../../sdk/cpp/include/ostf/package_c.h) · [受入試験例](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
-プレビュー関数 `ostf_package_preflight_opening_v1` はPackage C ABI 1と同じバッファとエラーの契約を使います。版付きのJSON報告に、OSTFPとスコアの宣言版および各操作の状態と理由が加わります。 `preserve: ready` は呼び出し側が原本をバイト単位で保持できることを示します。 `readScore: ready` は検査範囲内のスコア概要を読み取れることを示します。エディション全体の読込、編集、保存済み音声の試聴、オフラインレンダー、リアルタイム実行は個別に検査します。未対応の版の組み合わせや必須素材の診断により、これらの操作は停止します。呼び出し側は許可済みのバイト列を渡し、再試行に備えて原本を保持します。任意の外部素材が欠けている場合、開封のプレビューは `unresolved-external-asset` をManifestのパスとJSON Pointer付きで返します。この警告があっても、検査範囲内のスコア概要を読めます。渡されたバイト列が宣言済みSHA-256と一致しないときは、任意素材であっても開封を停止します。
+<a id="package-c-detailed-report"></a>
 
-Package C ABI 1の開封レポートは、検証済みのProduction SessionとPortable DSPから範囲内の保持レンダー候補をすべて特定できた場合に retainedAudioCandidates を返します。候補ID、デバイスID、グラフID、紐付けた音声素材ID、保存リージョンIDを確認できます。テイクグループへの所属とミュートが整合する場合、保存時に採用されたコンプの実体化済み出力も保存リージョンIDに含みます。所属を確定できない場合や未知のプロファイルではこの項目が省略されることがあります。コンプ区間の時刻やVisitごとの上書きはエディション対応リーダーで確認します。試聴の可否は操作ステータスで判断します。
+安定した `ostf_package_preflight_opening_v1` そして、 `ostf_package_preflight_reviewed_opening_v1` パッケージC ABI 1バッファとエラー契約を共有します。 それぞれの操作のために、使用して下さい `status` そして、 `reason` ホストが次の検証をしなければならないかを決める。 [安定的なレポート分野](../../../../sdk/SCOPE.json) · [独立した再生](../../../../examples/sdk/test_package_c_reviewed_opening.py) JSON レポートは、宣言された OSTFP と スコア バージョンと、各操作のステータスと理由を追加します。 `preserve: ready` は呼び出し側が原本をバイト単位で保持できることを示します。 `readScore: ready` 境界スコアの概要を覆います。 完全な版の読書、編集、保存されたaudioのプレビュー、オフラインのレンダリングおよび実時間実行はそれぞれ自身の点検を要求します。 サポートされていないバージョンのペアとブロック資産の検索は、それらの操作を防止します。 発信者は許可されたバイトだけを供給し、元のアーカイブをリトライするために保持します。 オプションの外部資産が欠落している場合、開口部レポートには、 `unresolved-external-asset` をManifestのパスとJSON Pointer付きで返します。この警告があっても、検査範囲内のスコア概要を読めます。渡されたバイト列が宣言済みSHA-256と一致しないときは、任意素材であっても開封を停止します。
+
+パッケージ C ABI 1は含んでいます `retainedAudioCandidates` 境界リーダーが検証された制作セッションとポータブルですべての選択肢を識別することができるとき、その開口部報告 DSP ドキュメント. エントリーは、代替、デバイス、グラフ、境界オーディオアセット、保存領域を特定します。 IDs. 保存地域 IDs グループ メンバーシップとミュート フラグが同意したときに保存されたアクティブな Comp の材料化された出力を含める. 未解決の会員または未知のプロフィールは、フィールドの不在を残すことができます. Compセグメントのタイミングとオーバーライドの訪問が必要 edition-level チェック. 候補レポート `assetStatus: bound` そして、 `relationship: unassessed`. 保持されたレンダーの入力対象を確認し、使用前にオーディオをデコードします。 省略されたリストは、C が完全な在庫を確立しなかったことを意味します。 運用状況は、次のホストチェックを管理します。
 
 開封時の検査では、保存済みテイクグループの所属を確定できず、保持レンダー候補一覧を省略した理由を確認できます。重複参照は conflicting-region、参照先リージョンの欠落は missing-region、採用コンプの欠落は missing-active-comp、グループの所属先として使えないチャンネルは invalid-take-group-channel を返します。所見には照合済みProduction文書のパス、参照のJSON Pointer、リージョンまたはテイクグループのIDが入ります。エディションの読込とレンダーにはそれぞれ別の検査があります。
 
@@ -1718,7 +1818,7 @@ Package C ABI 1の開封レポートは、検証済みのProduction SessionとPo
 
 ホストはOSTFP確認時に記録したSHA-256を、JavaScriptではexpectedArchiveSha256、Pythonではexpected_archive_sha256で渡せます。SDKはZIPを解析したり提供素材を調べたりする前に、取り込んだ原本のハッシュを照合します。差し替えがあれば実際の原本識別情報を保持し、/originalIdentity/sha256にSDK.STALE_ARTIFACTを返します。ホストが新しい原本を確認するまで、開封は拒否されます。
 
-Package CではreadScoreが利用可能なときにscoreOverviewを返します。このプレビュー項目には照合済みスコアのパス、形式の版、曲名、PPQ、バイト列の識別情報が入ります。スコアの照合に失敗した場合、この項目は含まれません。
+readScore の準備ができたら、C レポートのスコアオーバービューをパッケージ化できます。 このフィールドには、検証済みのスコアメンバーパス、フォーマットバージョン、ソングタイトル、PPQ、バイトIDが含まれています。 スコアが検証に失敗したときにフィールドは不在です。
 
 Package Cの開封レポートでは、外部素材の欠落や不一致でOSTFP全体を開けない場合も、範囲を限定したスコア概要を参照できます。対応する版の組み合わせ、同梱バイトの照合、スコアの検査に通ることが必要です。スコアの検査にも失敗した場合は、両方の問題を報告し、原本を保持します。
 
@@ -1851,13 +1951,28 @@ C++はスコアと素材それぞれのバイト数と小文字の16進ハッシ
 <a id="replace-saved-plug-in-state"></a>
 ## 保存済みのプラグイン状態を差し替える
 
+TypeScript、JavaScript、Python 用の安定した OSTFP ステートストレージ契約。 ホストは、プリセットの編集のバイトをステージングし、候補を再オープンし、Undoの以前のアーカイブを保持することができます。 ネイティブな状態のアプリケーションと再生は、独自のチェックを持っています。 [SDK 範囲](../../../../sdk/SCOPE.json)
+
 `replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` は `Promise<ByteSequence>`、Pythonの `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` は `ByteSequence` を返します。元ZIPの正確な識別情報、保存済みのチャンネルとデバイスのID、`vst3`・`clap`・`au` の形式、保存されている正確なプラグインID、ホストが取得した空でないネイティブ状態を渡します。
 
 書き込み処理はProduction文書が1つあるOSTFP 2.0.0の候補を作ります。デバイスには専用のローカル `pluginState` 紐付けが必要で、ダイジェストと長さを宣言します。SDKは状態メンバー、両方のダイジェストと長さの宣言、ManifestのProductionダイジェストを更新し、結果を開き直します。他のメンバーと紐付けの記述は保持されます。状態が同一なら元のZIPを返します。
 
-元ZIPの変更は `SDK.STALE_ARTIFACT`、別のプラグインIDや空の状態は `SDK.INVALID_ARGUMENT`、デバイスや状態の紐付けがなければ `SDK.UNRESOLVED_RESOURCE` です。状態の共有、他の付随文書への依存、履歴、外部素材、不透明なProduction依存は別途確認が必要で `SDK.UNSUPPORTED_FORMAT` を返します。ホストが書き込みの許可、ネイティブ状態の取得、確定、Undoを担当します。[2形式の再現試験](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+元の ZIP が変わっている場合は `SDK.STALE_ARTIFACT`. 異なるプラグイン ID または空の状態の yields `SDK.INVALID_ARGUMENT`. 欠落した装置か州の結合の収穫 `SDK.UNRESOLVED_RESOURCE`. 共有状態、他の仲間の依存関係、歴史、外部資産、または不透明生産の依存関係は、別々のレビューと収率を必要とします `SDK.UNSUPPORTED_FORMAT`. ホストは、書き込みを承認し、ネイティブ状態をキャプチャし、コミットとUndoを所有しています。 [アーカイブ再生とネイティブリファレンス例](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
 既存のAAXデバイスは保存済みのProductionデータとして読み取れます。同じパッケージ内の対応デバイスを編集しても、AAXの形式宣言と関連付けられた状態バイト列は保持されます。このAPIでAAXの状態を直接置き換えるとSDK.INVALID_ARGUMENTを返します。 [保持の検証](../../../../examples/sdk/tools-editing/check_opaque_plugin_state.py)
+
+<a id="assess-native-restore"></a>
+
+<a id="assess-native-restoration-before-applying-state"></a>
+## 状態を適用する前に、ネイティブ復元を評価
+
+安定したプラグイン API `assessOstfpNativeRestore(project, request)` そして、 `assess_ostfp_native_restore(project, request)` 保存された機器が復元できないか、ホストが次をチェックする必要がある理由をDAWショーにします。 検査されたOSTFPおよび要求を要求に渡して下さい `expectedArchiveSha256`, `channelId`, `deviceId` そして観察される `renderer`. マッチ無しで完了したスキャンは明示的に使用します `null` または Python `None`.
+
+- `blocked` アーカイブ、デバイス、レンダラー、状態のチェックを失敗し、理由と結果を含むと報告する `code`, `pointer`, `targetId` そして、 `cause`.
+- `requires-check` ホストにネイティブな状態を適用するか、宣言されたバージョンが異なるか、欠落している場合、または最初にレンダラーバージョンを確認するように要求します。 結果は、アーカイブのアイデンティティと検証済みのレンダラーと保存された状態のアイデンティティを運ぶ。
+- 誤ったリクエストが増加する `SDK.INVALID_ARGUMENT`. 保存された状態のメタデータを返す前に、スタイルアーカイブは拒否されます。
+
+ホストは、レンダラーの観察を提供し、状態を適用して復元を検証し、読み戻りや再生をチェックします。 [互換性スコープ](../../../../sdk/SCOPE.json) · [独立した再生](../../../../examples/sdk/check-native-restore-preflight.py)
 
 <a id="read-saved-sidechain-controls"></a>
 ## 保存済みサイドチェーン設定を読む
@@ -1991,6 +2106,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --restore-history bound
 
 編集元の識別子が古い場合は `SDK.STALE_ARTIFACT`。リージョンまたは束縛を解決できない場合は `SDK.UNRESOLVED_RESOURCE`。切り出し範囲が不正または素材範囲外の場合は `SDK.INVALID_ARGUMENT`。対象外の依存関係がある場合は `SDK.UNSUPPORTED_FORMAT`。上限を超えると `SDK.RESOURCE_LIMIT`。ホストは保存候補を開き直して配置をプレビューし、現在の改訂と照合して確定した変更にUndoを結び付けられます。
 
+どちらのエディタも、保存されたプロダクションオーディオレイアウトでPCM WAVを比較し、候補を返す前に、no-opを含む。 競合するフレーム数または宣言されたチャンネル数の収量 `SDK.INVALID_STRUCTURE` 生産資産分野へのポインタを持ちます。 異なるサンプルレートでWAVは、既存のサポートされていないフォーマット診断を使用します。 [契約の編集と再再生](AUDIO_CLIP_EDITING.ja.md)
+
 ```sh
 node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp cropped.ostfp room-region 3 3 crop-review.json
 ```
@@ -2018,6 +2135,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 `stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks, review?)` そして、 `clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks, review?)` 帰還 `Promise<ByteSequence>` を返します。Python の `stage_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, comp_id, max_checks, *, review=None)` そして、 `clear_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, max_checks, *, review=None)` 帰還 `ByteSequence`.
 
 確認済みのOSTFPのバイト列と識別子、Audio Take Group ID、有限Performance Plan ID、Visit IDを渡します。グループのSource Tick範囲は指定したVisitと重なる必要があります。同じグループのComp IDを指定すると、そのCompの出力を使います。明示的に無音にする値はJavaScriptで `null` 、Pythonで `None` です。解除APIは該当する項目を削除し、そのVisitをTake Groupに保存された選択で再生するようにします。一つのVisitを編集しても、別のVisitの指定、Take Groupの保存時選択、スコア、WAVは保持します。同じ内容を再指定するか、指定のないVisitを解除すると、元のアーカイブのバイト列を返します。
+
+変更されたオーバーライドが無効な Comp を選択した場合、SDK は、選択したVisit の出力スライスがオーディオ結合を解決していることを確認します。 また、保存された Comp を明らかにするためにオーバーライドをクリアするカバーもあります。 欠けている結合の収穫 `SDK.UNRESOLVED_RESOURCE` メッセージ内のアセット ID と Comp の出力領域リストへのポインタ。 ほかの Comp 媒体が不在である間、明示的な沈黙の選択を段階的にすることができます。 正しいWAVを結合した後、新しいアーカイブのアイデンティティを再試行します。 [契約の編集と再再生](TAKE_COMP_EDITING.ja.md)
 
 対象は、一つのProduction Sessionと任意のPortable DSP・Expression付随文書を含むOSTFPです。Expressionは、組み込みの基本ディメンションを使い、曲全体または既存のCoreトラックを対象とするSource Tickレーンを含められます。SDKはレーンの対象と範囲を確認し、その記述を保持します。Portable DSPは、必須のメイン入力が一つでグラフパラメーターがないゲイン、ハードクリップのサチュレーション、固定カーネルのFIRを含められます。対応グラフはAudio Trackに一意に割り当てた有効なPortable DSPエフェクトとして使用できます。ネイティブプラグインの状態は対象外です。SDKは保存済みのデバイス順とバイパス指定を保持し、グラフを実行せずにルーティングとカーネルの束縛を検査します。既存のProduction参照と対応するManifestのダイジェストを更新します。参照を持たない文書と束縛済みの素材は元のバイト列を保持します。Expressionの解釈・レポート・Productionの対象、未対応のDSPルーティングやグラフ、未対応の付随文書、Audio Model、その他のオートメーション、ホスト拡張を含む場合は `SDK.UNSUPPORTED_FORMAT`。確認済みのOSTFPの識別子と一致しない場合は `SDK.STALE_ARTIFACT`。Compが見つからない場合、グループがVisitの範囲と重ならない場合、DSPカーネルの依存素材を解決できない場合は `SDK.UNRESOLVED_RESOURCE`。引数や保存済みの構造が不正な場合は `SDK.INVALID_ARGUMENT` あるいは `SDK.INVALID_STRUCTURE`。ZIPの上限は両方のアーカイブに適用されます。 `maxChecks` は各検証とVisit照会の作業量を制限します。上限を超えると `SDK.RESOURCE_LIMIT`。候補をプレビューに使えます。改訂を確認した保存とUndoはアプリケーションが管理します。
 
@@ -2191,6 +2310,8 @@ OSTF 6.0.0の単体スコアを作成するか、前回の出力とバイト単�
 
 ト音記号の五線1段、初期設定は4/4拍子、1〜64小節、120 BPM、480 PPQに対応します。各声部にMIDI音高0〜127の音を240 tick刻みで最大512音入力できます。作成時と再読込時に和音を有効にすると、同じ声部で開始と終了が一致する異なる高さの2〜8音をまとめます。下声を指定すると独立したリズムを2トラックで重ねられます。毎回、両声部の全音を渡してください。既存の下声を省略するとエラーになり、空の配列を渡すと下声を休符に置き換えます。既存OSTFPの直接編集は対象外です。
 
+[安定した単一声の契約](../examples/sdk/notation-melody/stable.md) · デフォルト4/4の8つの格子。 [安定的なコード、声、メートルおよびリズム](../examples/sdk/notation-melody/voices.md). 開発アドオン [部分的なコードの関係](../examples/sdk/notation-melody/voices.md#partial-chord) 両方の言語で。 chords が有効になっていると、異なるピッチは、最も長いメンバーがバリンで終わる前に終わることがあります。 以前のオフバーリリースと、そのボイスリターンSDK.INVALID_ARGUMENTでアタックをオーバーラップします。 SDK 1.1.27 は、等しいエンドティックを要求します。
+
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
 ~~~javascript
@@ -2264,6 +2385,8 @@ python examples/sdk/notation-melody/edit.py
 ピアノ大譜表に左右各1声を記録します。両手の全ノートと、反対の五線に表示する音のIDを毎回すべて指定します。空のID一覧で標準の配置に戻せます。タイで結ばれた音符はまとめて移り、担当する手、トラック、音高、演奏時刻は変わりません。各手で旋律編集と同じ時間単位の和音を扱えます。再読込できるのはSDKの旋律・大譜表編集で生成したバイト列と一致するスコアです。単体スコアを返します。描画と既存OSTFPの直接編集は対象外です。
 
 [`stagePianoScore`](../../../../examples/sdk/notation-melody/piano.mjs) · [`stage_piano_score`](../../../../examples/sdk/notation-melody/piano.py)
+
+[選択されたピアノノートを移動するか、またはビームを分割し、再度結合して下さい](../examples/sdk/notation-melody/staff.md) レビューされたスコアハッシュを使って. スタッフの移動は再生を受け入れます IDs または恵みを含むイベントを記述する. ザ・オブ・ザ・ザ・ `inspect_beams(source)` ヘルパーと `inspect` 各イベントの Source Tick、ボイス、スタッフ、利用可能なアクションまたは拒否の理由とレビューされたスコアハッシュをリストします。 追加の対策の配列は、オープンソースのTick範囲、アクティブのわずかな長さ、ピックアップ、ショートファイナル測定、および右小節線を独立して報告します。 [メートルのコンテキスト](../examples/sdk/notation-melody/staff.md#rest-meter) 測定器として利用できる inspect_rest_splits そして、 inspect_rest_joins. そのメートルの目的はnumerator、denominatorを報告します、 printedBeats そして有効な源のティック(at)。 [筆記キーと固定クローム](../examples/sdk/notation-melody/staff.md#rest-key) キーSignature(nullまたは署名された5番目とat)と、ClefsByStaff(署名と行のスタッフID)として各測定に表示します。 スコア内のクロームの変更は、UNSUPPORTED_SOURCE を返します。 [Transposition](../examples/sdk/notation-melody/staff.md#rest-transposition) writeToSounding (null または diatonic の手順、chromaticSemitones と octaveChange) を追加し、各測定に SoundingKeySignature を追加します。 どちらのスタフも1つの固定積分間隔を使用します。 音の五分の平文の五分+ 7×クロマチックセミトーン - 12×ダイアトニック、enharmonicノーマライゼーションなし。 両方とも、キーが指定されていない場合もnullで、Tickで同じことを共有します。 [ティーやスタッフの移動](../examples/sdk/notation-melody/staff.md#rest-linked-notes) linkNotes は、優しさを除いた両方の声全体の測定のために、現れます。 各tiedまたはdisplacedセグメントレポートイベントId、再生ノートId、ボイスId、homeStaffId、表示スタッフIdと隣接したtieFromEventIdとtieToEventId(オープンエンドでnull)。 空のリストは、そのようなセグメントを意味しません。 [チョルドセレクション](../examples/sdk/notation-melody/staff.md#chord-selection) check.chordGroups は、概要と両方の残りのクエリで使用します。 各主要なコードセグメントは、chordGroup、sourceTick、ボイスId、homeStaffId、mixedStaves、すべてのメンバー(eventId、NoteId、 staffId)を報告します。 同時ボイスは別々にとどまります。 空の配列は、コードは表示されません。 [マニュアルのタイ](../examples/sdk/notation-melody/staff.md#manual-ties) 使用方法 edit_tie(ソース) expected_sha256, note_id, source_tick, アクション) → バイトまたは preview_tie 同じ引数で → dict. 再生を渡す ID、絶対源のティックおよび split-note または join-note. インスペクト manualSplits 所有権について. プレビューレポート tieBefore, tieAfter と 両方 ハッシュ. 1つのリクエストを削除すると、ネクタイを残すことができます. 文章の尊重 IDs 編集後。 [inspect_ties(ソース) event_id) → 予測](../examples/sdk/notation-melody/staff.md#inspect-ties) リストは、選択したバーの 1 つのプリンシパル ノートの分岐点やjoin-note のプレビューと除外された位置を検証しました。startTick と endTickExclusive は、再生ノートをバインドします。メジャーStartTick および checkEndTickExclusiveは、スキャンをバインドしました。 ManualNoteIds は、コード メンバーによる現在のリクエストをリストします。 リクエスト無しのネクタイは自動です。 [ビームと恵みの保存](../examples/sdk/notation-melody/staff.md#tie-attachments) Python の例の tie の検査、プレビュー、編集に適用されます。 失われた第一次ビームはBEAM_BREAK_CONFLICTを収穫します。 GRACE_ANCHOR_CONFLICT が変更された猶予アタッチメントの収量。 開発SDKは、プライマリブレイクを直接保持できるようになりました。 Python の例では、猶予オーナーシップも確認し、SDK 1.1.27 をサポートします。 ビーム編集は、書かれたイベントを1つ使用し、関連のないカットを保持します。 [書かれた休符を分割する](../examples/sdk/notation-melody/staff.md#split-rest) とのこと `split_rest` あるいは `preview_rest_split` 絶対ソースティックで。 [隣接する休符を結合](../examples/sdk/notation-melody/staff.md#join-rests) とのこと `join_rests` あるいは `preview_rest_join` 2つ以上のイベントを使用する IDs 1つの声で測定して下さい。 [分裂位置を点検して下さい](../examples/sdk/notation-melody/staff.md#inspect-rest-splits) とのこと `inspect_rest_splits(source, event_id)` 注文済み Source Ticks、残り値、点数、除外値の両方を取得する。 [結合可能な休符を調べる](../examples/sdk/notation-melody/staff.md#inspect-rest-joins) とのこと `inspect_rest_joins(source, event_id)`. これにより、検証済みの候補、除外、およびレビューされたリビジョンを単一のレストに返します。. その他休符やビームカットは保存されます。. ザ・オブ・ザ・ザ・ preview_beam ヘルパーと --preview オプション レポート変更グループ、ホックの指示と source/candidate ハッシュ. Python リファレンス例、新しいものはありません。 SDK 輸出。
 
 ~~~javascript
 const score = stagePianoScore(2, right, left, ["inner:c"], source).copyBytes();
@@ -2388,7 +2511,7 @@ python examples/sdk/notation-melody/spelling.py
 <a id="meter-changes-in-notation"></a>
 ## 楽譜の拍子変更
 
-旋律とピアノの編集では、小節番号・分子・分母の組を第0小節から昇順に指定します。metersを省くと新規作成時は4/4、再編集時は元の拍子を使います。音符の位置は絶対tickで維持し、音符が収まらない短縮は拒否します。連符は3/4と4/4の四分音符の拍に指定できます。拍子変更後は連桁を自動生成し直してください。
+メロディとピアノの場合、測定値の3倍の測定値、数値、減衰器をゼロから順に通過. Omitメーターで作成する 4/4 または前のマップを保持する. ノートは絶対ティックを保持します. ノートが失敗したスコアを短くする. タプレットは四半期のビートを分割します 3/4 または 4/4. 開発実績 SDKs 受付も承っております [2番目のグループを完了](../examples/sdk/notation-melody/voices.md#grouped-tuplets) 支えられた8つのノートのメートルの完全な棒で。 絶対グループ開始を指定します。 サブディビジョン内のオフセットは、そのグループに相対的です。 3次元のグループと8次元のバーがSDK.INVALID_ARGUMENTを返します。 公開SDK 1.1.27は、これらの新しいプレースメントを受け入れません。 のために [5/8 および 7/8 再グループ化](../examples/sdk/notation-melody/staff.md#beam-regroup) 固定バラインを使って、 stageNotationMelody / stage_notation_melody そして、 stagePianoScore / stage_piano_score 既存の第一次ビームを自動的にregroupを開発して下さい. Within-beat 声とソースのティックに従うブレイク. 代表的なブレイクリターン SDK.INVALID_ARGUMENT で /notation/spans. 既存のビームか手動割れ目なしで、要求自動ビーム明示的に。
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/meters.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/meters.py)
 
@@ -2530,6 +2653,8 @@ python examples/sdk/notation-melody/rests.py
 
 Coreの音符IDと音符の開始からのティック数を指定します。四分音符を480ティックとし、音符の内側にある十六分音符の刻みか、既存の連符の区切りを選びます。同じ声部の和音は一緒に分割します。拍子に合わせて追加のタイが付くことがあります。
 
+[開発SDK動作と1.1.27比較](../examples/sdk/notation-melody/staff.md#direct-tie-beams). プライマリビームは、セグメントのリナンバーを横断して、音声と絶対的なソースのティックに従います。 手動割れ目によって現在、 [メートルおよび積み込みは編集します](../examples/sdk/notation-melody/staff.md#beam-rebar) フォローする stageNotationMelody / stage_notation_melody そして、 stagePianoScore / stage_piano_score 変更されたビートにグループ化し、保存可能 within-beat ブレーク. もしも表現できない場合は、 SDK.INVALID_ARGUMENT で /notation/spans 初期の競合ティックと音声を識別. 要求された分割されたリストの収量を存続させることができないブレイク SDK.INVALID_ARGUMENT ポインタを使って/notation/spans. 恵みの前後には、プリンシパルアタックとリリースに従う. スプリット API 署名は変更されない. 開発中、 [部分的なコードの編集](../examples/sdk/notation-melody/staff.md#partial-chord-beams) とりあえず stageNotationMelody / stage_notation_melody または stagePianoScore / stage_piano_score 筆記イベントを存続させ、第一次ビーム会員を保持する IDs グループを識別するとき. 接続を解除する新しい最初のヘッドはもはや壊れません. 手動の分割オフセットは、選択した再生ノートに厳密に残さなければなりません。SDK.INVALID_ARGUMENT).
+
 手動の分割位置は一括で置き換えます。空のリストで自動分割に戻ります。継続音の位置をなくす前に、その位置の注意喚起の臨時記号を外してください。既存スコアの変換は不要です。旧版のSDKでは手動分割を含むスコアを編集できない場合があります。
 
 [`stageNotationSplits`](../../../../examples/sdk/notation-melody/splits.mjs) · [`stage_notation_splits`](../../../../examples/sdk/notation-melody/splits.py)
@@ -2565,7 +2690,7 @@ Coreの音符IDでタイの先頭、装飾音IDで個々の装飾音を指定し
 
 小節内でタイの継続音を指定するときは、小節先頭からのティック数を末尾に加えます。四分音符は480ティックです。省略すると小節先頭を指定します。その位置に指定した音符の継続音が必要です。音符の分割を変えて継続音がなくなる場合は、先に記号の指定を外してください。
 
-注意喚起の指定は一括で置き換えます。空のリストで自動表示に戻ります。対象音を削除する前にその指定を外してください。既存のスコアは変換不要です。
+すべての礼儀の印を一緒に取り替えて下さい。 空のリストは自動表示を元通りにします。 ターゲットを外す前にサインをクリアします。 開発にあたっては、有効なノートIDがSDK.INVALID_ARGUMENTを/notation/eventsで再生ID、ゼロベース測定、480 PPQでオフセットする際の欠落したtiedの継続が、その測定値の範囲内で行われます。 ザ・オブ・ザ・ザ・ [ピアノ例](../examples/sdk/notation-melody/staff.md#partial-chord-anchors) COURTESY_ANCHOR_CONFLICTはタイの点検か適用の間に報告します。 重複したリクエストは無効です。 開発する [メートルおよび積み込みは編集します](../examples/sdk/notation-melody/staff.md#courtesy-rebar) フォローする stageNotationMelody / stage_notation_melody そして、 stagePianoScore / stage_piano_score 再生ノートで保存したタイサインを解決 ID そして絶対源のティック. 未踏の継続または編集されたスコアのリターンを超えたターゲット SDK.INVALID_ARGUMENT で /notation/events. 明示的な礼儀の要求はまだ使用していません zero-based 測定およびローカル ダニ. スキーマやシグネチャの変更はありません。. 既存のスコアは変換を必要としません。
 
 [`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
 
@@ -2890,3 +3015,69 @@ SDK.UNSUPPORTED_FORMAT = nonmatching score
 node examples/sdk/notation-melody/transpose.mjs
 python examples/sdk/notation-melody/transpose.py
 ~~~
+
+<a id="stage-existing-core-midi-event-values"></a>
+## 既存のCore MIDIイベントの値のステージ
+
+Pythonを使う `ostf_sdk.core.stage_core_midi_event_values` 保存されたコントローラーレーンを読んだ後。 SDK は候補を返す `ByteSequence` スタンドアローンコアのデータ 6.0.0. ホストはレビューされたスコアを供給します SHA-256、トラックおよびクリップ IDs, a half-open ソースティック範囲、選択したイベント IDs そして、古くから提案された価値観. Python 機能スナップショットは、読み取り操作から別々にこの編集をリストします。 `core-midi-value-staging`.
+
+`changes` 地図の安定したでき事 IDs へ へ に へ ? `(before, after)` 整数タプル。 発信者は、ソースと候補のサイズを制限します。 `max_input_bytes` イベントクエリをバインドする `max_checks`. 操作は最も多くで受け入れます 1024 選択する IDs そして、 1024 1つのクリップで変更します。
+
+| 保存コアイベントタイプ | フィールド変更 | Range |
+|---|---|---|
+| `controlChange` | `value` | 0–127 |
+| `programChange` | `program` | 0–127 |
+| `pitchBend` | `value14` | 0–16383, 中心 8192 |
+| `channelPressure`, `polyPressure` | `value` | 0–127 |
+
+数値トークンのみが置換されます。 イベントの位置、チャンネル、注文、コントローラ番号、ピッチ、ノートリンクはそのままにとどまります。 Bank Select は CC 値として変更できます。そのため、編集時に関連するプログラムの変更を見直します。 既存のイベントで動作する。 ルーティングやノートのアイデンティティの変更, イベントのインサートと削除, チャンネルモードの編集とパッケージの更新には、別の要件があります.
+
+作家は、選択または範囲、無効な値、ステープルバイトまたは古い値を超えて編集を拒否し、依存関係を宣言する未読の拡張子を除外します。 ホストは、候補を保存する前に、同じプロジェクトリビジョンを検証します。 詳細はこちら [ヘッドレスワークフローと実行可能な例](HEADLESS_DAW.ja.md).
+
+<a id="plan-a-playback-frame-block"></a>
+## 再生フレームブロックを計画する
+
+Pythonを使う `ostf_sdk.core.plan_transport_block` 注文した再生スパンを計算するには、次のブロックを埋めます。 各スパンは開始フレームおよびフレームの計算の組です。 `TransportBlock` サイレントフレームカウント、次のフレーム、次の再生フラグも付与します。 スパンとサイレンは、リクエストされたブロックを埋めます。
+
+フレームは、任意のスコアの繰り返しとジャンプが拡大した後、ホストの再生クロックを使用します。 求めるためには、新しい位置を供給して下さい。 再生停止すると、ブロック全体がサイレントであり、カーソルは供給された位置にとどまります。 再生カーソルはプロジェクト終了時に止まり、残りの出力はサイレントです。 エンドがブロック境界で一致したときに、ハーフオープンループは、その端に到達したときにラップします。 ループ終了時またはループ終了後の起動位置は、プロジェクト終了まで再生します。
+
+方法は1から4096までの安全な非負の整数フレームそして必須のスパンの帽子を受け入れます。 変形した間隔か入力は上がります `SDK.INVALID_ARGUMENT`. スパンキャップを抜く `SDK.RESOURCE_LIMIT` 部分的なブロックを返す前に。 オーディオI/O、機器ノートのライフサイクルとDSP状態の復元は、ホストに属しています。
+
+[日本語のデザインと再生](TRANSPORT.ja.md) · [実行可能な Python フィクスチャー](../../../../examples/sdk/check_transport_block.py)
+
+<a id="read-the-core-tempo-and-meter-map"></a>
+## コアテンポとメーターマップを読みます
+
+Python `ostf_sdk.core.read_core_tempo_meter_map(source, max_input_bytes, max_points)` immutable を返す `CoreTempoMeterMap` スタンドアローンコア 5.4.0 または 6.0.0 バイトから。 注文したマップは Source Tick 0 から始まります。 各ポイントは記録されたティックで有効です。 2つのマップで時間を変更することは独立しています。
+
+- `CoreTempoPoint` クォーターノートBPMを正確に削減します。 numerator と denominator は小数の整数文字列なので、保存された decimal はバイナリフローティングポイントの近似になりません。
+- `CoreMeterPoint` numerator、denominator、オプションのビートグループを公開します。 グループは、デノミネーター単位で測定され、数字に合計されます。 メーターの変更とグループが保存されたノートタイムスタンプをシフトしません。
+- 地図はPPQおよび許可された任意持続期間およびバー番号の起源を含んでいます。 利用条件 `read_core_source_frame_positions` そして、 `read_core_source_tick_positions` 同じ書かれたテンポ時計の正確な変換のために。
+
+ポイントの制限は、マップを一緒にカバーします。 API は、誤字または重複入力の結果を返す前に診断を返します。 パッケージ化されたスコアのために、OSTFPを点検し、元のスコアのバイトを渡して下さい。 詳細はこちら [テンポとメーターマップガイド](TEMPO_METER_MAP.ja.md) そして、The [実行可能な備品](../../../../examples/sdk/check_core_tempo_meter_map.py).
+
+<a id="stage-direct-core-note-edits"></a>
+## 段階の直接中心のノートの編集
+
+Python `ostf_sdk.core.stage_core_note_edits` 選択したノートのマッピングを取る IDs いずれかの交換 half-open 源のティック ゲート `(start, end)` あるいは `None` 削除のため. 呼び出し側は、レビューされたコアを渡します SHA-256、トラックおよびクリップ IDs, 認定ノート選択, バイトの制限とチェック予算. 最重要情報 64 ノートは選択できます. 結果は非適用です `ByteSequence` スタンドアローンコア6.0.0の候補。
+
+新しいゲートは元のクリップおよび保存されたタイムラインの持続期間に合う必要があります。 編集は、他のノートデータとその許可された注文を保存します。 no-op は元のバイトを返します。 ホストはコミットとUndoを所有しています。 変更された消化器は増加します `SDK.STALE_ARTIFACT`, 有能な選択ノートの上昇 `SDK.UNRESOLVED_RESOURCE`、およびサポートされていないスコアの依存関係の上昇 `SDK.UNSUPPORTED_FORMAT`. 歌詞、MIDIイベントレーン、スケール、テイクグループ、記法およびパフォーマンスプランは、編集前に独自の依存チェックが必要です。
+
+[ヘッドレスワークフロー](HEADLESS_DAW.ja.md#direct-note-edits) · [実行可能なテスト](../../../../examples/sdk/tools-editing/check_direct_note_edits.py)
+
+<a id="piano-roll-tools"></a>
+
+<a id="piano-roll-tools--python-cli-preview"></a>
+## ピアノロールツール・Python CLIプレビュー
+
+スコアワークスペースの露出 `tool-describe` そして、 `tool-request` 交渉された読み込みと不変なリクエストのスナップショット。 コンセプト `preview` そして、 `apply` リビジョン-boundの提案を受け付けます。 `place-notes`, `edit-note-gates` そして、 `edit-midi-event-values`. [運営契約と参考ツール](../examples/sdk/tools-editing/README.md#piano-roll-tools)
+
+<a id="managed-project-sync"></a>
+### マネージド・プロジェクト・シンク
+
+Python開発プレビュー [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) スコープされた背景のリフレッシュと1つのメモリ内Undo/RedoレベルのためのProjectSession、ProjectViewおよびサブスクリプションを公開します。 [インストールされたホストとJSの再生](../examples/sdk/tools-editing/README.md#managed-project-sync). 持続性および独立した DAWs 別のまま。
+
+<a id="stored-project-sync"></a>
+### ストアド・プロジェクト・シンク
+
+Python開発プレビュー [StoredProjectSession](python/README.md#stored-project-sync-preview) 条件付き SQLite は、ProjectSession にリロードを保存し、確認したリロードを追加します。 [2つの接続と失われた応答](../examples/sdk/tools-editing/README.md#stored-project-sync). 自動マージ、未保存の編集または独立したDAW検証のプロセスクラッシュの回復はありません。

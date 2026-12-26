@@ -6,15 +6,17 @@
 
 
 
-[Keys 0.25.0-rc.1 · 2パートの鍵盤演奏](../../../../sdk/instrument-dsp/START.en.md)
+[キー 0.26.0-rc.1 ・2部キーボードアレンジを再生](../../../../sdk/instrument-dsp/START.en.md)
 
 [持続音と打音をオフラインで分ける](source-separation/README.md)
 
-[オーディオ解析結果を比較して編集候補を確認する](../../../../examples/sdk/audio-analysis/README.md)
+[オーディオ解析結果を比較して編集候補を確認する](../examples/sdk/audio-analysis/README.md)
 
 正式版のSDK 1.1.27はGitHub Releasesからインストールできます。規格とSDKの版は独立しています。このブランチの対応範囲表では開発中の機能も確認できます。
 
 [D4を伸ばしている間のMIDI操作を読む](../../../guides/ja/score.md#midi-messages) · [ノートより先に始まる子音を読む](../../../guides/ja/score.md#phoneme-window) · [選んだ区間のノートと歌詞を読む](../../../guides/ja/score.md#lyric-window)
+
+[ピアノロールとMIDI編集の成熟度](../../../../sdk/features/maturity.ja.md#area-midi-editing) · [画面なしで使うDAW編集の設計と実行例](HEADLESS_DAW.ja.md)
 
 [アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../../../OVERVIEW.ja.md#choose-sdk)
 
@@ -141,6 +143,16 @@ Nodeの型変換でSDKソースを読み、両テストファイルを実行す�
 ### Efficient Exchange の受信を再開する
 
 アプリケーション側で、検査した要求と応答の元バイトをペアで保存する。再開時には元のペアを復元APIに渡し、新たに検査した不足範囲のチャンクと組み立てる。完成した blob は全体のダイジェストと長さの照合後に利用する。保存先と保持期間はアプリケーションが管理する。共通サンプルは fixtures/efficient-blob-cases.json の resume-with-retained-pieces を参照。
+
+<a id="midi-audition-and-take-adoption"></a>
+### MIDIオーディションと採用
+
+対象の [Pythonセッションプレビュー](python/README.md#midi-session-preview) 選択、オーディション、アトミック採用、Undo のコールバックをホストするリビジョン 1 ツールを接続します。 [導入先から利用するプログラム](../examples/sdk/tool-session/README.md#installed-midi-session)
+
+<a id="score-edit-cli-preview"></a>
+### スコア編集 CLI プレビュー
+
+アプリのエントリーポイントには [開発 Python CLI](python/README.md#score-workspace--python-cli-preview) 速度の編集を見直し、保存し、取消するために、ローカルSQLiteの作業コピーで速度の編集、メモの分割やスケールの追加を注意してください。 [6つのインストールホイールケースを実行します。](../examples/sdk/tools-editing/README.md#compare-score-edits).
 
 <a id="ostfp-validator-cli"></a>
 ### OSTFP バリダター CLI
@@ -303,3 +315,13 @@ JSONの `verified` 配列に、元と変換後のRender ID、両ZIPの識別子�
 準備済みセッションを固定0.7へ投影する場合は `project-candidate` に `--prepared-session FILE.json` を指定する。JSONには `participants` と正の整数 `maxDocumentBytes` を指定する。成功報告の `preparedSession` には、0.7スナップショットの識別子と、元のVisitと座標を示す `anchor` が含まれる。
 
 `ostf-validate --audio-take-groups --auto FILE.ostfp` は固定OSTFP 1.4.0と候補OSTFP 2.0.0を判別し、保存時のComp選択とVisit指定を検査する。診断にはProductionのメンバーパス、JSON Pointer、対象IDが含まれる。終了コードは診断なしで0、診断または読取・形式エラーで1、引数またはファイル入力エラーで2となる。
+
+<a id="managed-project-sync"></a>
+### マネージド・プロジェクト・シンク
+
+Python開発プレビュー [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) スコープされた背景のリフレッシュと1つのメモリ内Undo/RedoレベルのためのProjectSession、ProjectViewおよびサブスクリプションを公開します。 [インストールされたホストとJSの再生](../examples/sdk/tools-editing/README.md#managed-project-sync). 持続性および独立した DAWs 別のまま。
+
+<a id="stored-project-sync"></a>
+### ストアド・プロジェクト・シンク
+
+Python開発プレビュー [StoredProjectSession](python/README.md#stored-project-sync-preview) 条件付き SQLite は、ProjectSession にリロードを保存し、確認したリロードを追加します。 [2つの接続と失われた応答](../examples/sdk/tools-editing/README.md#stored-project-sync). 自動マージ、未保存の編集または独立したDAW検証のプロセスクラッシュの回復はありません。

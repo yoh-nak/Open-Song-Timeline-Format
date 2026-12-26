@@ -6,6 +6,12 @@
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../../examples/sdk/musicxml-playback/README.md)
 
 
+[MusicXML ↔ OSTF · Intercambio · Múltiples Conversiones](roundtrip.md)
+
+[Exportar una melodía](export.md)
+
+[Compatibilidad con la importación · Compatibilidad de importación](stable-import.md)
+
 
 [Guía de MusicXML, notación y reproducción](../../../../../guides/es/score.md#exchange-notation-control)
 
@@ -41,7 +47,7 @@ Ejecuta la comprobación tras instalar el SDK de Python del repositorio.
 python examples/sdk/musicxml-playback/check.py
 ```
 
-La comprobación lee el XML del ejemplo y lo compara con los resultados esperados. También compara las posiciones de notas representativas de un plan de Core construido a partir del orden de reproducción extraído. La importación, la exportación y la renderización generales quedan pendientes. [Referencia W3C de MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+El cheque lee el XML de este dispositivo y lo compara con las expectativas autorizadas. También compara las puertas de notas representativas de un plan Core construido a partir de la orden de reproducción derivada. El [Python export command](export.md) escribe partituras SDK de una sola planta y grandes para piano. Conversión de puntuación general y reproducción de renderización siguen siendo trabajo futuro. [Referencia W3C de MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
 
 <a id="notation-app-export"></a>
 

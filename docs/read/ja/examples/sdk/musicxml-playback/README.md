@@ -6,6 +6,12 @@
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../../examples/sdk/musicxml-playback/README.md)
 
 
+[MusicXML ↔ OSTF · 相互変換 · Intercambio · 双向转换](roundtrip.md)
+
+[Export a melody · メロディー書出 · Exportar melodía · 导出旋律](export.md)
+
+[Import compatibility · 取込の互換性 · Compatibilidad de importación · 导入兼容性](stable-import.md)
+
 
 [MusicXMLと記譜・再生のガイド](../../../../../guides/ja/score.md#exchange-notation-control)
 
@@ -41,7 +47,7 @@ flowchart LR
 python examples/sdk/musicxml-playback/check.py
 ```
 
-検証ツールは、この例のXMLを作成時の期待値と比較します。読み取った再生順からCoreの再生プランを組み、ノートの発音位置も照合します。一般的なインポート、書き出し、再生レンダリングは今後の実装対象です。 [W3C MusicXML 4.0リファレンス](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+チェックは、このフィクスチャのXMLを読み、承認された期待とそれを比較します。 また、代表的なノートゲートは、代表的なプレーバックオーダーから構築されたコアプランから比較します。 ザ・オブ・ザ・ザ・ [Pythonエクスポートコマンド](export.md) シングルスタッフのSDKスコアとピアノグランドステーブを書きます。 一般的なスコア変換と再生レンダリングは、将来の作業を維持します。 [W3C MusicXML 4.0リファレンス](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
 
 <a id="notation-app-export"></a>
 

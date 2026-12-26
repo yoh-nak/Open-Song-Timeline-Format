@@ -291,6 +291,11 @@ Ambos puntos de entrada usan las mismas funciones que la raíz pública. Un DAW 
 
 <a id="rendering-entry-points"></a>
 
+<a id="midi試聴とテイク採用のプレビュー"></a>
+### Vista previa de MIDI escucha y toma
+
+Versión de desarrollo Python Entrada independiente [ostf_sdk.midi_session](python/README.md#midi-session-preview) une la selección Core 6.0.0 a una propuesta de revisión de Herramientas 1. Comienzo de consultas, detenga y seleccione la audición de pista por separado. Mantener las tomas existentes y preparar una nueva toma y Comp salida juntos. Revise la fuente y la revisión de nuevo antes de guardar.[Ejemplos y rangos de validación](../examples/sdk/tool-session/README.md#installed-midi-session)
+
 <a id="renderingの機能別入口"></a>
 ## Puntos de entrada de Rendering
 
@@ -335,3 +340,13 @@ El flujo de guardado de Studio también exporta MusicXML. Al evaluar su migraci�
 El primer paso actualiza documentos y enlaces. El resultado común requiere tipos y pruebas en ambos lenguajes. La conversión general, el renderizado y las conexiones requieren pruebas independientes por formato y pueden avanzar fuera de los requisitos de 1.0.
 
 TypeScript y Python admiten el tempo inicial y la importación de repeticiones en Core independiente. Ambos admiten enrutamiento estático y revisión explícita de ventanas de grabación al importar repeticiones en OSTFP. Las pruebas usan SCOPE.json para cotejar las exportaciones de la raíz y Conversion. [Cobertura del SDK](../../../../sdk/SCOPE.json)
+
+<a id="project-sync-の購読管理"></a>
+### Project Sync
+
+Versión Python [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) recibe el alcance permitido por el host en ProjectView y actualiza cada suscripción cuando cambia ProjectSession.Undo y Redo utilizan los privilegios actuales.[Ejemplos](../examples/sdk/tools-editing/README.md#managed-project-sync) maneja la historia de una etapa en memoria.
+
+<a id="project-sync-の条件付き保存"></a>
+### Project Sync
+
+Versión Python [StoredProjectSession](python/README.md#stored-project-sync-preview) gestionar la revisión de la suscripción y la revisión de SQLite.[Ejemplo de recuperación](../examples/sdk/tools-editing/README.md#stored-project-sync) Luego, la operación guardada y el contenido actual de almacenamiento que han perdido la respuesta son estrechamente coincidentes.

@@ -3,26 +3,28 @@
 
 [![English](../../images/nav/lang-en.svg)](../en/CHANGELOG.md) [![日本語](../../images/nav/lang-ja.svg)](CHANGELOG.md) [![Español](../../images/nav/lang-es.svg)](../es/CHANGELOG.md) [![简体中文](../../images/nav/lang-zh.svg)](../zh/CHANGELOG.md)
 
-[ostf_separation_planar_v1](sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64の独立Cホストから動的モジュールを読み込み、共有版・静的版でHPSSとpitch-combのモノラル・ステレオ処理、進捗、キャンセルを確認。オフライン専用。実DAW・VST3は未検証。
-
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../CHANGELOG.md)
 
-[音高ガイドで抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) · Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
 
-[音高ガイドで抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.2 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.2) · Python例の --refine-harmonics で競合する倍音を確認し、合成音32条件で誤補正を16件から0件に減らしました。別の歌手の4テイクでは、音高をずらした8条件中7件で補正前より抽出誤差が減りました。
+[SDK 1.1.28](docs/releases/SDK-1.1.28.md) · OSTF 6.0.0
 
-[音高ガイドで抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.1 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.1) · Python例に倍音から音高を補正する --refine-harmonics を追加。VocalSetの母音4例で±25セントずらした24条件すべてで対象音の誤差が減り、伴奏の漏れは最大2.49 dB増えました。
+[ostf_separation_planar_v1](sdk/source-separation/README.md#planar) · [2026.12.21-rc.4(木)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) ·Windows x64のオフラインCのホストおよび共有されたおよび静的な図書館が付いている動的に荷を積まれたモジュール。 Mono/stereo HPSSとピッチコンブ、進行状況とキャンセル。 DAW や VST3 のテストはありません。
 
-[音高ガイドで抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.6 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.6) · Python例の steady-phase/3 は音高が安定したまま減衰する音も補正します。220 Hzの合成音で、+25セントのずれを補正できた条件は12件中6件から12件に増えました。近接音96条件で誤補正はありませんでした。
+[ピッチガイド抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.3) ・Python --refine-harmonics の例では、偽の変更は 16 から 64 の合成混合物の 16 から 0 まで 80–200 ms を持続させます。 全 16 個の単独の腐食制御は ±25 の cent のオフセットを訂正しました。
 
-[音高ガイドで抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.5 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.5) · Python例の steady-phase/2 は近接音による誤補正を抑えます。220 Hzに218 Hzまたは222 Hzを重ねた48条件で、正しいガイドを変更した件数が30件から0件に減りました。
+[ピッチガイド抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.2 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.2) ・Python --refine-harmonics の例では、16から0までの虚偽のガイド変更を 32 の合成混合物で削減しました。 別の歌手によって4を渡って、ターゲット誤ったガイドと比較して、8の解読されたケースの7で落ちた。
 
-[音高ガイドで抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.4 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.4) · Python例に任意の音高補正を追加。220 Hzに277 Hzを混ぜた合成音では±25、±50セントの指定ずれで抽出誤差が減少。残差の打音は72000フレーム目でピーク振幅95.83%を維持。+25セントのVocalSet母音4例は変化なし。連続追従と楽器識別は未対応。
+[ピッチガイド抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.21-rc.1 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.1) ・Pythonの例は --refine-harmonics を追加します。 ターゲットエラーは、VocalSet の 4 つに全 24 個の減衰症例で落ちました。 2.49 dB までのバックアップ漏れが増加しました。
 
-[音高ガイドで抽出](sdk/source-separation/README.md#pitch-guided) · [Source Separation 2026.12.20-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3)。Windows x64の独立Cホストで共有・静的両構成と3通りの分割が一致。VocalSetの4人で誤差を測定。同音・倍音は残る。楽器別の分離、他OS、実DAWは未検証。
+[ピッチガイド抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.6 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.6) ・ Python の例は、安定したフェーズ/3 は、指数関数の decay で安定したピッチを受け入れます。 合成 220 Hz トーンの +25 センチメートルオフセットの補正は、6 から 12 の場合の 12 まで上昇します。 隣接する96個の検査では、誤った補正が発生しません。
 
+[ピッチガイド抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.5 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.5) ・ Python の例では、偽の修正を減らすために、安定したフェーズ/2 を使用します。 220 Hz の目標と 218 または 222 Hz 隣接して、正しいガイドの変更は 30 から 0 に 48 のケースで落ちました。
 
-[五線・小節位置検出 0.1.0-rc.1 プレビュー](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1) · Windows 10.0.22621 · Python 3.12.14 · [3 + 5](../../releases/receipts/score-layout-v0.1.0-rc.1.json)
+[ピッチガイド抽出](sdk/source-separation/README.md#pitch-guided) · [2026.12.20-rc.4 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.4) · Python の例のオプションガイドの改良。 277 Hz の伴奏との 220 Hz 調子のために、目標誤差は ±25 および ±50 の cents で落ちました。 残留ストライキは、フレーム72000に95.83%のピーク振幅で滞在しました。 +25セントのVocalSetの4個のVocalsetのVowelsは変更されませんでした。 連続的な追跡か器械の同一証明無し。
+
+[ピッチガイド抽出](sdk/source-separation/README.md#pitch-guided) · [ソース分離 2026.12.20-rc.3 プレリリース](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.20-rc.3). 共有および静的なWindows x64 Cのホストで一致させる3つの仕切り。 測定された4つのVocalSetのexcerpts。 ユニソンとハーモニックスパス。 楽器の分離、他のOSまたはDAWの資格はありません。
+
+[五線・小節位置検出 0.1.0-rc.1 プレビュー](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/score-layout-v0.1.0-rc.1) ・Windows 10.0.22621・Python 3.12.14・ [3 + 5](../../releases/receipts/score-layout-v0.1.0-rc.1.json)
 
 [SDK 1.1.27](docs/releases/SDK-1.1.27.md) · OSTF 6.0.0 · [sdk-v1.1.27](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.27) · [3c0c143b745a](../../releases/receipts/SDK-1.1.27.json) · [CI 28/28](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50569596968)
 

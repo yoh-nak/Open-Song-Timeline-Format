@@ -60,7 +60,7 @@ The pitch notes. `pitch`The percussion slot. `sound_slot_id` I will read.[area s
 | [Check capabilities and reproducibility](evidence.md) | 22 |
 | [Read Lite and convert formats](migrate.md) | 106 |
 | [Open packages and resolve resources](archive.md) | 165 |
-| [Read scores, notes, timing and history](score.md) | 71 |
+| [Read scores, notes, timing and history](score.md) | 79 |
 | [Retain bytes and inspect diagnostics](bytes.md) | 6 |
 
 
@@ -119,6 +119,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [CoreInspection](score.md#coreinspection) | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. |
 | [CoreInterchangeInspection](score.md#coreinterchangeinspection) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [CoreLyricWindow](score.md#corelyricwindow) | Send a selected vocal passage to another editor with its lyrics. | Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text. |
+| [CoreMeterPoint](score.md#coremeterpoint) | I want to show a group of beats and beats | Get the original Tick, spur and saved spur group. |
 | [CoreMigrationSource](score.md#coremigrationsource) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
 | [CoreNotePlacement](score.md#corenoteplacement) | Specify a pitch and song-wide start and end positions | Pass a MIDI pitch, an integer Source Tick range and a Note ID. |
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -131,6 +132,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [CoreTakeGroupInspection](score.md#coretakegroupinspection) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
+| [CoreTempoMeterMap](score.md#coretempometermap) | I want to list the tempo and spur point in the same time axis | Read PPQ, two independent maps and the start and length of each measure. |
+| [CoreTempoPoint](score.md#coretempopoint) | I want to get the BPM of the saved tempo point without error | You can get the default number of original Tick and quarter note BPM. |
 | [CoreTitleEditPreview](score.md#coretitleeditpreview) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
 | [CoreVisitNote](score.md#corevisitnote) | Distinguish repeated appearances of one written note. | Use Visit ID and playback position for each occurrence. Trace its source clip, note ID and original interval through the note. |
 | [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) | Check lyrics, voices and notes before handing data to a singing application. | See whether the inspected vocal references match their targets in the score. |
@@ -227,6 +230,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [PhraseGenerationRequest](generation.md#phrasegenerationrequest) | Select the three generation targets within the same bar | Combine requests for Melody, Bass and Rhythm on distinct Tracks. |
 | [PhraseProviders](generation.md#phraseproviders) | Replace the generator for one part | Supply a Provider for the chosen part and use the built-in engines for the others. |
 | [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
+| [plan_transport_block](score.md#plan_transport_block) | I want to specify the reading section of the playback block, including stops, seeks and loops. | It does not depend on the audio device, you can get the playback section and the following position. |
 | [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [preview_core_subtitle_edit](score.md#preview_core_subtitle_edit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [preview_core_subtitle_removal](score.md#preview_core_subtitle_removal) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
@@ -249,6 +253,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
 | [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | Map Score events through tempo changes to audio sample positions | Integrates frames from the original BPM values and returns exact fractions and rounded positions. |
 | [read_core_source_tick_positions](archive.md#read_core_source_tick_positions) | Place WAV note candidates on the score from the WAV origin | Convert audio frame positions to reduced Source Tick fractions through tempo changes. |
+| [read_core_tempo_meter_map](score.md#read_core_tempo_meter_map) | I want to display DAW temporal and meter markers in the middle of the song | You can get all core tempo points and spur points with original Source Tick. |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [read_notation_multi_measure_rests](score.md#read_notation_multi_measure_rests) | Get multi-measure rest ranges for display | Return the start and exclusive end of each multi-measure rest in written order. |
@@ -281,6 +286,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [set_candidate_core_subtitle](score.md#set_candidate_core_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
+| [stage_core_midi_event_values](score.md#stage_core_midi_event_values) | I want to edit the selected MIDI event value without screen |Stage selected MIDI values in a reviewed Core score.|
+| [stage_core_note_edits](score.md#stage_core_note_edits) | I want to move, stretch, and delete the above notes in the same clip. | Identifiers and selections of the original can be confirmed and saved candidates can be obtained. |
 | [stage_core_note_placements](score.md#stage_core_note_placements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
@@ -302,6 +309,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [stage_notation_splits](score.md#stage_notation_splits) | Split and tie written notes while preserving playback | Return a candidate score with notes or chords split and tied at the selected positions. |
 | [stage_notation_transposition](score.md#stage_notation_transposition) | Create a part for a transposing instrument while preserving the sounding pitches in playback | Sets the written-to-sounding interval and returns a score candidate with updated notation, including key signatures and tied notes. |
 | [stage_piano_score](score.md#stage_piano_score) | Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand | Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. Each hand can use single and double dots and different tuplets. |
+| [TransportBlock](score.md#transportblock) | I want to receive the processing result of the playback block | You can check the number of reading sections and silent frames, and the following playback status. |
 | [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validate_core_interchange](score.md#validate_core_interchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [validate_core_resource_structure](score.md#validate_core_resource_structure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -940,6 +948,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [ProjectSyncSnapshot](tools.md#projectsyncsnapshot) | I would like to read the harmony outside the display range and so on with the same modification. | Get a subscription ID and modified reading-specific view. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
 | [select_draft_global_mix_parameters](tools.md#select_draft_global_mix_parameters) | Filter a mix inventory by track and parameter facts before proposing an edit | Get the matching target IDs and their project and catalog revisions. |
+| [stage_core_midi_event_values](score.md#stage_core_midi_event_values) | I want to edit the selected MIDI event value without screen |Stage selected MIDI values in a reviewed Core score.|
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
 | [ToolAgreement](tools.md#toolagreement) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
@@ -1093,6 +1102,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [CoreInspection](score.md#coreinspection) | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. |
 | [CoreInterchangeInspection](score.md#coreinterchangeinspection) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [CoreLyricWindow](score.md#corelyricwindow) | Send a selected vocal passage to another editor with its lyrics. | Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text. |
+| [CoreMeterPoint](score.md#coremeterpoint) | I want to show a group of beats and beats | Get the original Tick, spur and saved spur group. |
 | [CoreMigrationSource](score.md#coremigrationsource) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
 | [CoreNotePlacement](score.md#corenoteplacement) | Specify a pitch and song-wide start and end positions | Pass a MIDI pitch, an integer Source Tick range and a Note ID. |
 | [CoreResourceStructureDiagnostic](score.md#coreresourcestructurediagnostic) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -1105,6 +1115,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [CoreSubtitlePresenceEditPreview](score.md#coresubtitlepresenceeditpreview) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [CoreTakeGroupDiagnostic](score.md#coretakegroupdiagnostic) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [CoreTakeGroupInspection](score.md#coretakegroupinspection) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
+| [CoreTempoMeterMap](score.md#coretempometermap) | I want to list the tempo and spur point in the same time axis | Read PPQ, two independent maps and the start and length of each measure. |
+| [CoreTempoPoint](score.md#coretempopoint) | I want to get the BPM of the saved tempo point without error | You can get the default number of original Tick and quarter note BPM. |
 | [CoreTitleEditPreview](score.md#coretitleeditpreview) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
 | [CoreVisitNote](score.md#corevisitnote) | Distinguish repeated appearances of one written note. | Use Visit ID and playback position for each occurrence. Trace its source clip, note ID and original interval through the note. |
 | [CoreVocalReferenceInspection](score.md#corevocalreferenceinspection) | Check lyrics, voices and notes before handing data to a singing application. | See whether the inspected vocal references match their targets in the score. |
@@ -1449,6 +1461,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [plan_draft_velocity_clip_edits](tools.md#plan_draft_velocity_clip_edits) | Apply note velocity edits across several clips together. | Match clips and notes to their owners, then use per-clip changes in a batch write. |
 | [plan_native_ostfp_migration](migrate.md#plan_native_ostfp_migration) | Check whether a 5.4 project meets migration requirements. | Assess eligibility and coverage while preserving the original ZIP. |
 | [plan_ostfp_generation_reissue](migrate.md#plan_ostfp_generation_reissue) | Prepare to rebind old generation requests or Context documents after migration. | Review request history and its associated materials to select items for reissue. |
+| [plan_transport_block](score.md#plan_transport_block) | I want to specify the reading section of the playback block, including stops, seeks and loops. | It does not depend on the audio device, you can get the playback section and the following position. |
 | [preflight_edition_ostfp](archive.md#preflight_edition_ostfp) | Check available operations and required checks before opening an OSTFP | Assess exact retention, reading, preview, editing, rendering and real-time execution individually. |
 | [preflight_portable_dsp_serial](audio.md#preflight_portable_dsp_serial) | Check a saved DSP graph before loading audio | Check the main and detector inputs, frame count and resource limits, and identify the original archive and DSP document for the offline render. |
 | [preview_core_subtitle_addition](score.md#preview_core_subtitle_addition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
@@ -1485,6 +1498,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [read_core_phoneme_window](score.md#read_core_phoneme_window) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
 | [read_core_source_frame_positions](archive.md#read_core_source_frame_positions) | Map Score events through tempo changes to audio sample positions | Integrates frames from the original BPM values and returns exact fractions and rounded positions. |
 | [read_core_source_tick_positions](archive.md#read_core_source_tick_positions) | Place WAV note candidates on the score from the WAV origin | Convert audio frame positions to reduced Source Tick fractions through tempo changes. |
+| [read_core_tempo_meter_map](score.md#read_core_tempo_meter_map) | I want to display DAW temporal and meter markers in the middle of the song | You can get all core tempo points and spur points with original Source Tick. |
 | [read_core_visit_note_window](score.md#read_core_visit_note_window) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
 | [read_draft_adoption](generation.md#read_draft_adoption) | Track adoption of a generated candidate from its starting state. | Create an adoption checkpoint and read the saved adoption state later. |
 | [read_draft_scale_context](tools.md#read_draft_scale_context) | Send the chords and scales of selected bars to a tool. | Read overlapping harmony events in their original ranges and order, then encode that context for a proposal request. |
@@ -1552,6 +1566,8 @@ You can find in the documents and interoperability contracts that the API deals 
 | [set_candidate_score_subtitle](archive.md#set_candidate_score_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
 | [set_draft_score_subtitle_and_reissue_evidence](archive.md#set_draft_score_subtitle_and_reissue_evidence) | Change a draft score title or subtitle and keep dependent documents consistent. | Apply supported metadata edits and reissue evidence. Edit options govern associated renders. |
 | [SqliteEfficientCheckpointStorage](exchange.md#sqliteefficientcheckpointstorage) | Resume an interrupted edit transaction. | Read, write or store a checkpoint. Choose a compatible storage adapter when using SQLite. |
+| [stage_core_midi_event_values](score.md#stage_core_midi_event_values) | I want to edit the selected MIDI event value without screen |Stage selected MIDI values in a reviewed Core score.|
+| [stage_core_note_edits](score.md#stage_core_note_edits) | I want to move, stretch, and delete the above notes in the same clip. | Identifiers and selections of the original can be confirmed and saved candidates can be obtained. |
 | [stage_core_note_placements](score.md#stage_core_note_placements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
 | [stage_draft_note_splits](tools.md#stage_draft_note_splits) | Assign IDs to a note split and check conflicts before committing. | Get a plan that preserves the original ID on the first note and assigns fresh IDs to subsequent notes. |
 | [stage_draft_scale_additions](tools.md#stage_draft_scale_additions) | Check for clashes with existing scales or edits before inserting a scale. | Pass the host a proposal checked for revision, IDs and overlapping intervals. |
@@ -1585,6 +1601,7 @@ You can find in the documents and interoperability contracts that the API deals 
 | [ToolOperation](tools.md#tooloperation) | Show only the tools that can edit the current selection. | Match the versions, operations and targets supported by both host and tool. |
 | [ToolProposalRequest](tools.md#toolproposalrequest) | Request an edit proposal from different tools through the same contract. | Send the agreed operation and target to a compatible tool. The host commits the proposal it accepts. |
 | [transfer_reviewed_production_host_extension](archive.md#transfer_reviewed_production_host_extension) | Apply reviewed host-extension settings to a project. | Get a package with the extension payload updated. The host interprets it and decides compatibility. |
+| [TransportBlock](score.md#transportblock) | I want to receive the processing result of the playback block | You can check the number of reading sections and silent frames, and the following playback status. |
 | [UnboundOstfpResource](archive.md#unboundostfpresource) | Locate the package asset referenced by a document resource ID. | Follow bindings by document, resource type and ID to find unresolved resources. |
 | [validate_baseline_active_generation_context](generation.md#validate_baseline_active_generation_context) | Check that a saved generation Context still matches the song. | Read the active Context check and the locations of any problems. |
 | [validate_baseline_audio_render_projections](migrate.md#validate_baseline_audio_render_projections) | Reproduce and verify a render projection to 5.4. | Rerun the projection and compare documents and references for a selected render or the whole inspection. |

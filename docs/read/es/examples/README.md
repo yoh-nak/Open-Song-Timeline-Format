@@ -52,4 +52,4 @@ Los 13 archivos a continuación conservan los bytes y nombres de archivo de la [
 |Reproducibility| [09 · Proyecto de reproductividad](../../../../examples/5.4/09-reproducibility.ostfp) |
 |Generación| [· Proyecto portátil](../../../../examples/5.4/10-generative-portable-project.ostfp) · [11 · Subvención](../../../../examples/5.4/11-generation-submit.json) · [12 · Proyecto candidato](../../../../examples/5.4/12-generation-candidate.ostfp) · [· Intercambio de generaciones](../../../../examples/5.4/13-generation-exchange.json) |
 
-[Reanudar el teclado tras una interrupción de audio](../../../../examples/sdk/keys-recovery/README.md#es)
+[Resumir un teclado después de una brecha de salida / Resumir la fuente de sonido del teclado después de detener el suministro](sdk/keys-recovery/README.md)

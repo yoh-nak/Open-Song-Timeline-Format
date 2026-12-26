@@ -6,15 +6,17 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 
 
-[Keys 0.25.0-rc.1 · Play a two-part keyboard arrangement](../../../../sdk/instrument-dsp/START.en.md)
+[Keys 0.26.0-rc.1 · Play a two-part keyboard arrangement](../../../../sdk/instrument-dsp/START.en.md)
 
 [Separate sustained sounds and attacks offline](source-separation/README.md)
 
-[Compare audio measurements and review edit guides](../../../../examples/sdk/audio-analysis/README.md)
+[Compare audio measurements and review edit guides](../examples/sdk/audio-analysis/README.md)
 
 Install the stable SDK 1.1.27 from GitHub Releases. The specification and SDK are versioned independently. This branch's scope lists features under development.
 
 [Read the MIDI messages under a held note](../../../guides/en/score.md#midi-messages) · [Read the consonant before a note](../../../guides/en/score.md#phoneme-window) · [Read the lyrics for a selected vocal passage](../../../guides/en/score.md#lyric-window)
+
+[Piano roll and MIDI editing maturity](../../../../sdk/features/maturity.md#area-midi-editing) · [Design and execution of DAW editing using without screen](HEADLESS_DAW.ja.md)
 
 [Choose an SDK for your app and try the C++ and Rust examples](../../../OVERVIEW.md#choose-sdk)
 
@@ -151,6 +153,14 @@ Read the SDK source in Node type conversion and run both test files. Formal buil
 ### Re-start the receipt of Efficient Exchange
 
 On the application side, save the original bit of the request and response checked in a pair. When reboot, the original pair is transferred to the restore API and combined with a newly tested short range of chancks. The completed blob is used after the combination of the entire digest and length. Storage and retention periods are administered by the application. For a common sample, see fixtures/efficient-blob-cases.json resume-with-retained-pieces.
+
+### MIDI audition and take adoption
+
+The [Python session preview](python/README.md#midi-session-preview) connects a revision 1 Tool to host callbacks for selection, audition, atomic adoption and Undo. [Installed consumer](../examples/sdk/tool-session/README.md#installed-midi-session)
+
+### Score edit CLI preview
+
+Use the [development Python CLI](python/README.md#score-workspace--python-cli-preview) to review, save and undo velocity edits, note splits or scale additions in a local SQLite working copy. [Run the six installed-wheel cases](../examples/sdk/tools-editing/README.md#compare-score-edits).
 
 ### OSTFP Validator CLI
 
@@ -315,3 +325,11 @@ The current status of the OSTFP is fixed to 5.4. `ostf-convert project-candidate
 If you want to project the prepared session to fixed 0.7. `project-candidate` to `--prepared-session FILE.json` to designate it. for JSON. `participants` and the right number. `maxDocumentBytes` to designate it. Success reporting. `preparedSession` It shows the 0.7 snapshots ID and the original Visit and coordinates. `anchor` It is included.
 
 `ostf-validate --audio-take-groups --auto FILE.ostfp` Identify the fixed OSTFP 1.4.0 and candidate OSTFP 2.0.0, and check the Comp selection and Visit designation during storage. The diagnosis includes the Production member pas, JSON Pointer, and the target ID. The end code is 0 without diagnosis, 1 with diagnosis or reading and format error, and 2 with argument or file input error.
+
+### Managed Project Sync
+
+Python development preview [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) exposes ProjectSession, ProjectView and Subscription for scoped background refresh and one in-memory Undo/Redo level. [Installed host and JS replay](../examples/sdk/tools-editing/README.md#managed-project-sync). Persistence and independent DAWs remain separate.
+
+### Stored Project Sync
+
+Python development preview [StoredProjectSession](python/README.md#stored-project-sync-preview) adds conditional SQLite saves and confirmed reload to ProjectSession. [Two connections and lost responses](../examples/sdk/tools-editing/README.md#stored-project-sync). No automatic merge, process crash recovery of unsaved edits or independent DAW verification.

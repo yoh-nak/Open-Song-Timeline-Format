@@ -189,7 +189,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [チャンネルアフタータッチ](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-channel-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
 | [ポリフォニックアフタータッチ](../HEADLESS_DAW.ja.md)<a id="scope-midi-edit-poly-pressure"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | PythonでCoreの保存済みイベントを参照し、value 0–127 の変更候補を作成。Windowsの画面なし参照例で保存・再読込・Undoを検証。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
 | [ノートの移動・長さ変更・削除](../HEADLESS_DAW.ja.md)<a id="scope-piano-roll-general-edit"></a> | **P** | A | ? | — | [✓](#scope-midi-tool-value-transport) | Pythonで単体Coreの1クリップ内を編集。歌詞、MIDIイベント、Takeなどを含むスコアは別途確認が必要です。 Windows x64で、別プロセスのToolとPythonホストの共通経路を検証済み。 |
-| [Toolsからのピアノロール・MIDI編集提案](../../examples/sdk/tools-editing/README.md#piano-roll-tools)<a id="scope-midi-tool-value-transport"></a> | **P** | E | ? | — | — | Windows x64でPythonホストと別プロセスのToolを検証。単体Coreで能力交渉・プレビュー・保存・再読込・Undoに対応。 |
+| [Toolsからのピアノロール・MIDI編集提案](../../examples/sdk/tools-editing/README.md#piano-roll-tools)<a id="scope-midi-tool-value-transport"></a> | **P** | E | ? | — | — | Windows x64 の導入済み Python wheel と別プロセスの Tool で、MIDI 5レーン、機能交渉、保存、再読込、元バイトへの Undo、拒否13件を確認。単体 Core 6.0.0 限定。DAW 未検証。 |
 
 <a id="area-notation"></a>
 ## 記譜・楽譜編集

@@ -53,6 +53,16 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 ## Compare the live VST3 and CLAP gain controls
 
+Use a fresh typed catalog to check a proposed gain change. The SDK checks the target, revisions, read and write grants, current value and domain. The host owns confirmation and native dispatch. Existing SDK signatures are unchanged.
+
+For Apply and Undo the synchronous reference adapter must return the exact observed value with `applied`. A missing, mistyped or different value produces `reopen-required`. The write may already have occurred. Reopen and inspect the device before retrying. The reference host does not issue a success receipt or advance the revision in this case. The Python session also closes Project Sync and revokes client handles.
+
+- Japanese — When applied and undo, match the type and contents of the returned value.If the result is unknown, please reopen the session, check the current value and try again.
+- Español — Al aplicar o deshacer se comprueban el tipo y el valor devuelto. Si hay dudas, vuelva a abrir la sesión y consulte el valor antes de reintentar.
+- 简体中文 — Check return type and content on apply and Undo. If uncertain, reopen and read current values before retrying.
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation immediate`. The installed packages check three parameter types, all 16 grant combinations and five decisions per combination. The reference tests also inject invalid readback during Apply and Undo.
+
 Build the independent Portable DSP CLAP gain and host test. Set `$ClapHost` and `$ClapGain` to the resulting host executable and gain module. Run the same bridge with both formats:
 
 ```powershell
@@ -183,6 +193,244 @@ The macOS workflow also publishes `macos-tools-checkpoint`. A separate Linux job
 The mixed AUv3 and CLAP workflow on macOS also requests the two intermediate OSTFP exports. The `macos-au-clap-checkpoint` artifact contains all eight exports in its `exports` directory. The Linux job checks both devices' saved state changes offline.
 
 The macOS same-product AUv3 trial uses the same eight-file check with two instances of one AU component. It distinguishes the instances by their saved channel and device IDs. A synthetic package with two devices of that same product on one channel also tests an exchanged mapping.
+
+<a id="effect-roots"></a>
+### Find VST3 and CLAP in selected folders
+
+After installing a missing effect, scan the host's absolute, trusted local roots
+on the control thread. `scan_effect_roots(roots)` returns an `EffectScan` without
+executing any modules. The host decides which exact candidates it trusts.
+Pass a mapping from approved records to zero-argument worker factories.
+Only the [inventory](#effect-discovery) step starts workers.
+
+```python
+from effect_roots import scan_effect_roots
+
+scan = scan_effect_roots(installation_roots)
+if scan.issues:
+    raise ValueError(scan.issues)
+approved = {item: factory_for(item.path) for item in scan.candidates if host_approves(item)}
+inventory = scan.inventory(approved)
+result = host.recover("lead", inventory, expected_revision=reviewed_revision)
+```
+
+| Stage | Host observation |
+| --- | --- |
+| Scan | One candidate per path, including overlapping roots. A bundle is one candidate. |
+| Approve | Each record binds path, format and a SHA-256 digest of length-prefixed relative file names, sizes and contents. |
+| Probe and load | Recheck before each worker starts. A changed file requires a new scan and approval. |
+| Recover | Match the live format and product ID. Renew grants after success. |
+
+The scan rejects links and Windows reparse points. Incomplete scans cannot create
+an inventory. Limits are 64 roots, 16,384 directory entries, 16 directory levels
+including each root, and per candidate 4,096 descendants, depth 24 and 512 MiB.
+Use stable local directories. Digest checks cannot prevent a concurrent change
+between verification and loading. The host remains responsible for code trust,
+signing checks, permissions and worker isolation.
+
+- Japanese Explore the specified folder and enumerate the candidate.Read only the candidates allowed by the host and ask for re-search and re-authorization if the content changes.
+- Español　Se enumeran las carpetas indicadas. Solo se cargan candidatos autorizados. Si cambia el contenido, vuelva a buscar y autorizar.
+- Scan only selected folders and load authorized candidates. Rescan and reauthorize after a change.
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_effect_roots.py "$VST3_PROBE" "$VST3_MODULE" "$CLAP_PROBE" "$CLAP_MODULE"
+```
+
+<a id="effect-discovery"></a>
+### Find saved effects in the host inventory
+
+A host can open a mixed VST3/CLAP project while an effect is missing and
+retry after installation. Pass only trusted, host-authorized factories. Each
+factory takes no arguments and returns a context manager for a fresh worker.
+The host probes each candidate once and checks format and product ID again
+when loading each slot. No path from the project is executed.
+
+```python
+inventory = EffectInventory(authorized_factories)
+with open_discovered_session(store, bindings, inventory, views, allow_instance, allow_parameter) as host:
+    print(inventory.failures, host.unresolved)
+    if "lead" in host.unresolved:
+        revision = host.sync.project_revision
+        updated = EffectInventory(rescan_authorized_factories())
+        result = host.recover("lead", updated, expected_revision=revision)
+        if result == "recovered":
+            print(host.session.list_instances())
+```
+
+| Observation | Result |
+| --- | --- |
+| Probe failed | Factory label and exception type in `inventory.failures` |
+| Zero or multiple exact matches | `not-found` or `ambiguous` |
+| Worker cannot start or reports a different identity | `load-failed` or `identity-changed` |
+| One verified match, current revision | `recovered` with a new session and Project Sync |
+
+Unresolved slots follow [missing effect handling](#missing-effects). A stale
+revision raises RuntimeError. Saved state errors propagate. On success renew
+all access grants. On context exit all owned workers and subscriptions close.
+The host supplies discovery candidates and decides which code is trusted.
+This example does not enumerate system directories or certify third-party DAWs.
+
+- Japanese Only the equipment that the format and product ID are uniquely matched will be recovered.Report product changes during duplication and loading, and keep them unconnected.Re-enable the connection after recovery.
+- Español　Solo se recupera una coincidencia única de formato e identificador entre los candidatos autorizados. Los duplicados o cambios de identidad quedan sin conectar. Renueve los permisos tras recuperar el efecto.
+- Restore only a unique authorized format and product match. Remain offline on duplicates or changed identity. Reauthorize after recovery.
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_discovered_effects.py "$VST3_PROBE" "$VST3_MODULE" "$CLAP_PROBE" "$CLAP_MODULE"
+```
+
+[macOS 15 verification of explicit replacement and missing effects](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51041607490/job/157590904846)
+
+<a id="missing-effects"></a>
+### Open OSTFP with unavailable effects
+
+When a worker cannot be loaded, pass `None` for that instance and provide explicit
+`DeviceBinding` entries for every slot. Inspect `session.unavailable_effects` on the
+trusted host control thread. Each immutable report identifies the instance, channel,
+device, format, product, saved state asset and SHA-256, and the file's actual
+`on_unavailable` preference. Report missing DSP to the user. No fallback sound is
+rendered. Missing devices receive no parameter grants or fabricated gain values.
+The project view retains the original data. Invalid or inactive bindings raise an exception
+when opening the project. Reopen if a missing device's binding changes externally.
+
+```python
+session, sync = open_saved_plugin_session(
+    project_id, {"lead": None, "backing": backing}, store, views,
+    allows_instance, allows_parameter, bindings=bindings)
+for effect in session.unavailable_effects:
+    print("DSP unavailable", effect.device_id, effect.plugin_id, effect.on_unavailable)
+session, sync = session.replace_saved_instance(
+    "lead", None, loaded_worker, expected_revision=sync.project_revision)
+```
+
+| Windows and macOS reference run | Available controls | Saved revision |
+| --- | --- | --- |
+| Lead missing, edit backing, undo and edit again | Backing | 1 → 4 |
+| Reopen without either worker | None | 4 |
+| Reject a wrong product ID, then restore lead | Lead | 4 |
+| Restore backing and renew all grants | Both | 4 |
+
+Each successful [replacement](#saved-replacement) requires fresh grants.
+Only active effects with bound state are covered. The reference test injects missing
+workers and exercises all three saved preferences with both native formats.
+It compares each device's state and stereo PCM after recovery.
+
+- Japanese Unreadable equipment keeps the state of storage and designation, and reports that the host is not available.Other devices can be edited.Re-enable the connection every time it is recovered.No substitute audio is generated.
+- Español　El anfitrión informa de cada efecto ausente y conserva su estado y preferencia. Permite editar los demás y renueva los permisos tras cada recuperación. No genera audio sustitutivo.
+- Report missing effects and preserve state and preferences. Other devices remain editable. Reauthorize after each recovery. No substitute audio is generated.
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_unavailable_effects.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_unavailable_effects.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
+<a id="saved-replacement"></a>
+### Replacing one worker in a saved OSTFP session
+
+Use this when a host needs to reload an effect from its saved state while the other
+worker stays open. On the control thread, call the session returned by
+`open_saved_plugin_session` with the current worker and a separate, prepared
+worker for the same format and product.
+
+```python
+session, sync = session.replace_saved_instance(
+    "lead", old_worker, new_worker, expected_revision=catalog["projectRevision"])
+```
+
+The host owns worker lifetimes. Close the retired worker after success. A successful
+handoff closes the old Project Sync and **all** client grants. Subscribe and grant
+access again using the returned session and sync. The saved revision stays unchanged.
+The new session starts at revision 1 with a new identity and empty Undo history.
+Stale revisions and conflicting saves raise RuntimeError. Loading or validation errors
+propagate. On failure discard the candidate and refresh the original session.
+This single-writer fixture keeps the device binding and product unchanged.
+
+| Operation | Saved revision | Session revision |
+| --- | --- | --- |
+| Edit lead | 2 | 2 |
+| Reload lead from OSTFP | 2 | 1 |
+| Edit and undo both devices | 6 | 5 |
+| Restart both and reject the old proposal | 6 | 1 |
+
+- Reload the same saved product and keep the other device running. Reauthorize all connections after switching. Reject the switch if another edit was saved during preparation.
+- Español　Se recarga el mismo producto sin cerrar el otro dispositivo. Se renuevan todos los permisos. Si se guarda otra edición durante la carga, se cancela la sustitución y se conserva la opción de deshacer esa edición.
+- Reload the same saved product while keeping the other device active. Reauthorize all connections and reject concurrent edits during loading.
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_saved_replacement.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_saved_replacement.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
+<a id="live-replacement"></a>
+### Live VST3 and CLAP replacement
+
+`ReferencePluginSession.replace_live_instance(instance_id, expected_backend, replacement, *, expected_revision)`
+runs on the trusted host control thread. Pass the current slot ID, exact backend object,
+a separate prepared backend and the last observed project revision. Only a
+`replaced` result transfers routing and returns the new revision. The host owns
+both lifetimes. Close the retired backend after success. On refusal keep the
+current backend and refresh the catalog before retrying. Use a new client grant
+for the replacement. This example excludes persistent layouts, Project Sync,
+global mix transactions and real-time callbacks.
+
+| Project revision | Reference host observation |
+| --- | --- |
+| 1 → 2 | Edit lead gain and preview a second change. |
+| 2 → 3 | Replace with identical state. Existing clients lose only lead access. Even a fresh client cannot apply the old proposal or undo the old edit. |
+| 3 → 7 | Edit and undo backing, then lead. Both native states and PCM outputs match their own baselines. |
+
+- Replacing a device removes only that slot from existing connections. Even after reauthorization, old proposals and Undo requests remain invalid.
+- Español　Al sustituir un efecto, los clientes pierden acceso solo a esa ranura. Un permiso nuevo tampoco permite reutilizar la propuesta ni deshacer el cambio anterior. Se comprueban ambos estados y señales sin persistencia ni sincronización.
+- Replacement revokes access only to the affected slot. Reauthorization does not revive stale proposals or Undo.
+
+Windows x64 · [Windows CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51011253238/job/157487863558)
+
+Run each fixture from the repository root with its matching probe executable and module.
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_live_replacement.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_live_replacement.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
+<a id="clap-pair"></a>
+### CLAP · Two instances on one channel
+
+[macOS 15 verification](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50995616050) · [Windows workflow](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50995616241) · [Source](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/49cea713cdf3694324d4dffdf06a24982a3f07fc)
+
+The Windows x64 local run also passed with `--direct-ostfp` before the probe path. Each Windows run independently replayed eight saved OSTFP observations. The two checks use separate worker processes for persistence and one native process for shared-module isolation.
+
+Use the same gain effect to find out that one-way changes and Undo will not affect the other's audio and storage state.Real DAW and commercial plug-ins are not verified.
+
+Use two instances of the same gain effect. One process tests stereo samples and state after edits, inverse edits and sibling destruction. The OSTFP adapter uses two isolated worker processes. It checks two device IDs on one shared Production channel across restart. External DAWs and commercial plug-ins remain untested.
+
+Dos instancias del mismo efecto de ganancia comparten un canal. Se comprueban el audio estéreo y el estado por separado en un proceso. Dos procesos verifican la reapertura de OSTFP y la función de deshacer.
+
+Two gain instances on one channel keep separate states. Test stereo and isolation in one process, then reopen OSTFP and undo in two separate processes.
+
+| Action | Lead gain | Backing gain |
+|---|---:|---:|
+| Open | 75% | 50% |
+| Apply lead | 25% | 50% |
+| Apply backing | 25% | 25% |
+| Undo backing | 25% | 50% |
+
+Build the CLAP gain module and `portable_dsp_clap_test` from `sdk/portable-dsp/examples/clap`. Run from the repository root with Python 3.12. Set PROBE and MODULE to the executable and module paths and use an unused directory for evidence.
+
+```sh
+"$PROBE" "$MODULE" --gain-pair
+export PYTHONPATH=sdk/python/src
+checker=examples/sdk/tools-editing/check_parameter_checkpoint.py
+set -- --require-saved-ostfp --require-device-bindings --require-instance-scope --require-device-isolation --artifacts pair-exports
+python3 "$checker" --clap-pair-fixture "$@" --host-build "CLAP pair" --evidence pair.json \
+  --host-adapter python3 examples/sdk/tools-editing/clap_pair_checkpoint_adapter.py "$PROBE" "$MODULE"
+python3 "$checker" --verify-evidence pair.json --expect-fixture clap-pair "$@"
+```
+
+The pair checks reject a mixed product, unexpected format, aliased device or different channel before editing. Use the mixed fixture for a VST3 and CLAP combination.
 
 On Windows, `--vst3-pair-fixture` with `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` exercises two instances of the same VST3 product on one saved Production channel. Use the same archive and device isolation flags as for the mixed fixture, and pass `--expect-fixture vst3-pair` when verifying the recorded evidence.
 
@@ -435,6 +683,8 @@ JavaScript and Python reopen the package and check the state bytes for each devi
 
 ### Replace one saved device state
 
+The installed SDK regression covers VST3, CLAP and AU archive writes with opaque fixture bytes. It checks different-length replacements, exact no-op ZIPs, member and binding preservation, stale and mismatched requests, missing devices, and refusal of a shared state. The host replay below exercises native application separately. [Installed archive regression](../../../../../../examples/sdk/tools-editing/check_opaque_plugin_state.py)
+
 The same replay captures a second VST3 state at 62.5%. Each SDK stages the replacement against the original ZIP identity and the exact saved plug-in ID. Both SDKs produce identical ZIP bytes. In fresh instances, VST3 restores 62.5% and CLAP still restores 25%. The Score, unrelated WAV and CLAP state member remain byte-identical.
 
 Reusing the old ZIP identity, or supplying another plug-in ID, is refused. An unchanged state returns the exact ZIP. A different byte length is staged as opaque data and its declarations are updated. The host commits the candidate and owns Undo. [API contract](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
@@ -480,6 +730,16 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 The checker exports eight pairs of views from each SDK. The native host replays each set with two live VST3 Tool instances. It checks the exact returned view bytes, a response with an old revision, a queued notice from before scope narrowing, and the absence of extra reads on duplicates or refused saves. The VST3 Tool instances in this replay are fixtures. An independent DAW run remains open.
 
 ### Read a typed parameter catalog
+
+Read one host-authorized Parameter Catalog revision 1 (up to 65,536 UTF-8 bytes) to display a control. Use the parameter ID for selection. Names and choice labels may repeat. Show the current value only with read access. Write, automation and modulation are independent grants.
+
+The SDK validates structure and domains. Check the returned instance and product against discovery and the project and revision against the current request before displaying values. A denied pipe reply (`null`) differs from a valid empty parameter list. A mismatched reply must be discarded. Re-read before proposing an edit. SDK 1.x retains the existing signatures and diagnostics. No migration is needed.
+
+- Japanese — Check instance ID and product even when several instances share a product. Hide values without read permission.
+- Español — Compruebe la instancia y el producto aunque haya varias copias. Oculte el valor sin permiso de lectura.
+- 简体中文 — Examples of the same commodity of the same type of commodities, the gang gang nucleus example ID 和产品信息.縲 縲 ❘ 縲 
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation catalog`. The 122 paired Windows x64 cases cover three types, all 16 access combinations, identity mismatches and the UTF-8 boundary. The diagram below still describes the numeric adapters. Boolean and choice coverage comes from fixtures.
 
 The same native replay asks JavaScript and Python to read the gain catalog before Apply, after Apply and after Undo. Both adapters present percent to the client. VST3 declares a normalized source interval and CLAP declares a linear gain ratio.
 
@@ -678,6 +938,16 @@ To run this replay with VST3, build the [Windows VST3 fixture](../../../sdk/cpp/
 
 ## Check a block automation proposal
 
+SDK 1.x checks one revision 1 step or linear ramp proposal against an authorized catalog and host-issued block. Frame offsets must increase strictly within `[0, frameCount)`. Ramps require an explicitly enabled numeric parameter. Durations are positive integers up to the block length. A ramp may finish in the next block. The host tracks outstanding events across requests.
+
+A `checked` result permits further review. The reference host requires boolean grants, confirms separately and rechecks access, block identity and catalog after the handoff callback. An expired or replaced offer returns `stale-block`. Revoked access returns `denied`. Neither dispatches audio. Existing SDK signatures and decisions are unchanged.
+
+- Japanese — Reconfirm referral rights, automatic control permissions, and target blocks just before speech processing.The host is responsible for managing the lamp across the block.
+- Español — Antes de procesar audio se revisan el bloque y los permisos de lectura y automatización. El anfitrión gestiona las rampas entre bloques.
+- 简体中文 — Recheck target block, read and automation permissions before processing. The host manages ramps across blocks.
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation block` against installed packages. The paired tests cover 900 combinations of frame positions, block lengths and step or ramp durations. Native audio checks below cover offline steps.
+
 The same reference test, `python examples/sdk/tools-editing/test_typed_parameter_gate.py`, also checks 26 automation proposals in both SDKs. The host's four-frame block accepts offsets 0 through 3. The example below sets 25.5% at frame 0 and 50% at frame 3. It checks the project and catalog revision, current value, block ID and the explicit automation grant before accepting points.
 
 | Frame offset | 0 | 1 | 2 | 3 |
@@ -800,6 +1070,16 @@ Revision 4 restores the exact ZIP from revision 2. The proposal issued at revisi
 
 ## Sync saved automation after commit
 
+SDK 1.x supports one numeric device step point per edit in a supported OSTFP with one Production Session companion. Address the lane by ID and use a nonnegative safe integer Source Tick. Insert only at an empty tick. Replace or remove only an existing point. Values range from 0 to 1 inclusive. Removing the last point is refused. After removing the first point, the baseline before the next point is unresolved.
+
+The writers return candidate bytes. They reject a stale ZIP identity and preserve the original bytes on an unchanged replacement. The reference host checks the saved revision even after an exact Undo. Only boolean `true` confirms a save or grants permission. Hosts that supplied strings or numbers must pass explicit booleans. SDK signatures are unchanged.
+
+- Japanese — Adding is empty, changing, or deleting is subject to existing points.Use a false value to approve and write permissions.You can't reuse old proposals even if you return to the original content with Undo.
+- Español — Inserte en un tick libre y cambie o borre un punto existente. Use booleanos para confirmar y autorizar. Tras deshacer debe renovar la propuesta.
+- 简体中文 — Insert at empty ticks only. Update or delete existing points only. Confirmation and permission values must be Boolean. Submit a new proposal after Undo.
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation points` for the installed wheel and npm package. The test compares complete ZIP bytes for all three edits, refuses non-boolean grants, reopens SQLite and checks exact Undo. It uses opaque fixture states. The native checks below separately measure audio and notifications.
+
 The same edit replay reads the committed SQLite checkpoints into both SDKs' Project Sync hosts. The editor keeps its CLAP selection while the VST3 point at Source Tick 4 changes in its background view.
 
 | Checkpoint | VST3 watcher value | Editor scope | Revision notice |
@@ -821,6 +1101,144 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
 ```
 
 ## Compare score edits
+
+### Score workspace · Python CLI preview
+
+Install the development wheel in a clean Python 3.11+ environment. The following PowerShell example uses a fresh directory containing a supported Core 6.0.0 file named `song.ostf`. Prepare `velocity.json` with the proposed changes. The example assumes the named note currently has velocity 100. Use the actual IDs and value from your score.
+
+```json
+[{"noteId":"lite.note.2.1","before":100,"after":90}]
+```
+
+```powershell
+$opened = ostf-score-edit init edits.sqlite song.ostf | ConvertFrom-Json
+$editArgs = @('edits.sqlite', 'edit-note-velocity', 'velocity.json',
+              '--track', 'lite.melody', '--clip', 'lite.clip.2', '--note', 'lite.note.2.1',
+              '--base', $opened.base)
+$review = ostf-score-edit preview @editArgs | ConvertFrom-Json
+$review | ConvertTo-Json -Depth 8
+```
+
+After checking the IDs, before and after values and candidate digest, run the next commands to save, export and restore the original.
+
+```powershell
+$saved = ostf-score-edit apply @editArgs --approve $review.approval | ConvertFrom-Json
+ostf-score-edit export edits.sqlite changed.ostf --base $saved.base
+$restored = ostf-score-edit undo edits.sqlite --base $saved.base | ConvertFrom-Json
+ostf-score-edit export edits.sqlite restored.ostf --base $restored.base
+```
+
+| Observed stage | Revision | Velocity | Undo available |
+|---|---:|---:|---|
+| Open and preview | 1 | 100 | No |
+| Apply and reopen | 2 | 90 | Yes |
+| Undo and reopen | 3 | 100 | No |
+
+- Japanese — In the development Python CLI, save to SQLite for work without changing the original.Apply only the proposed proposal, and return the previous one to the original byte column even after rebooting.Even if the original is changed separately after importing, it will not be reflected in the work version.
+- Español — La CLI preliminar de Python guarda una copia en SQLite. Revise la propuesta antes de aplicarla. Al volver a abrir puede deshacer el último cambio y recuperar los bytes originales. La copia es independiente del archivo importado.
+- 简体中文 — The development Python CLI stores the working copy in SQLite. Review before applying. After reopening, you can undo the latest change.
+
+[Command reference and limits](../../../sdk/python/README.md#score-workspace--python-cli-preview) · [Independent consumer](../../../../../../examples/sdk/tools-editing/check_save_contract.py)
+
+Run `python tools/check_selected_velocity.py --operation save` from the repository root to build and install the wheel and run the actual command. The six Windows x64 cases cover velocity, splits and scales in Core and score-only OSTFP. Each races two writers and verifies stale refusal, reopened content and byte-exact Undo. The velocity cases also simulate a failed SQLite write. The published 1.1.27 wheel and the JavaScript reference host do not provide this CLI.
+
+### Adding scales · stable SDK 1.x contract
+
+Use revision 1 `edit-scale` with `harmony-range` to add a timed scale over an
+existing chord. The [Python](../../../sdk/python/README.md#scale-additions)
+and [TypeScript](../../../sdk/typescript/README.md#scale-additions) package roots
+cover supported Core 5.4.0 and 6.0.0 scores and score-only OSTFP projects.
+Existing public draft names and return types stay available.
+
+For a selection from Score Tick 480 up to 960, a chord starting at 470
+and ending at 500 appears in the context. The proposal below adds A minor
+for the full selection. An existing scale ending at 480 or starting at 960
+remains untouched.
+
+```json
+[{"id":"profile.scale","start":480,"duration":480,"tonic":{"step":"A","alter":0},"intervals":[0,2,3,5,7,8,10]}]
+```
+
+| Step | Result |
+| --- | --- |
+| Read and encode | Return PPQ, the half-open range and intersecting chord and scale placements in saved order. |
+| Parse | Require a nonempty array, unique IDs, integral ticks and positive durations inside the range. Tonic is A–G with integer alteration −2 to 2. Intervals are distinct integers 0–11 including 0. |
+| Stage | Check the live revision and all existing scale placements. Adjacent intervals are allowed. A one-tick overlap rejects the batch. |
+| Write | Check source identity, chord placements and fresh IDs. Append in proposal order, keeping existing score tokens. The host checks freshness again before commit and Undo. |
+
+Use a fresh ID of 1–128 ASCII characters starting with a letter or digit,
+followed by letters, digits or `._:-`. Writers now reserve existing `id`
+fields including references throughout the score, skipping opaque
+`extensions` payloads. A conflicting ID requires a new proposal.
+Use `SDK.INVALID_ARGUMENT` to diagnose an invalid range or revision,
+`SDK.INVALID_STRUCTURE` for invalid placements, overlaps or ID conflicts,
+`SDK.STALE_ARTIFACT` for a changed revision or source, and `SDK.RESOURCE_LIMIT`
+when the context or proposal exceeds 65,536 UTF-8 bytes.
+
+This contract covers additions. Replacement, deletion, key changes,
+dependent documents, transport and DAW storage have separate scopes.
+The existing comparison diagram applies because the transaction flow is unchanged.
+
+- Japanese Read the specified range and the weighted code and scale in the order of saving.In the example, add a scale in a minor from 480 ticks to 960 ticks.You can share the boundaries between existing sections.If one tick is overlapped, or if the used ID is specified, it will be refused at once.
+- Español　Se leen los acordes y escalas que cruzan la selección en el orden guardado. Se añade la menor desde el tick 480 hasta el 960, sin incluirlo. Se admite el contacto entre extremos. Un solapamiento o un ID ocupado rechaza el lote.
+- Read overlapping chords and scales in saved order. The example adds A natural minor from tick 480 to 960 exclusive.
+
+The [installed SDK checks](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51268778704) passed on Windows Server 2022 and Ubuntu 24.04 with Python 3.12 and Node 22.13.1. Windows x64 also passed the separate VST3 reference comparison.
+
+Run the [Python consumer](../../../../../../examples/sdk/tools-editing/check_scale_contract.py) and [Node consumer](../../../../../../examples/sdk/tools-editing/scale-contract.mjs)
+against freshly packaged SDKs.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation scale
+```
+
+### Selected note velocity · stable SDK 1.x contract
+
+Use `edit-note-velocity` revision 1 with `note-selection` to soften a chord without
+moving notes. This contract covers the [Python](../../../sdk/python/README.md#selected-velocity)
+and [TypeScript](../../../sdk/typescript/README.md#selected-velocity) package roots for
+direct notes of one Track and Clip in supported 5.4.0 or 6.0.0 Core and score-only
+OSTFP inputs. It preserves the existing draft function names. The optional Tools
+transport, comp and take resolution, multiple clips, external dependencies and
+each DAW's persistence and Undo implementation have separate scopes.
+
+| Input or action | Result |
+| --- | --- |
+| Select unique IDs in any order | The host sends notes in Clip order. A proposal may change a subset. |
+| `[{"noteId":"n1","before":60,"after":70},{"noteId":"n2","before":null,"after":50}]` | Replace 60 with 70 and add 50 only if n2 had no attack velocity. |
+| Unchanged value, including `6.00e1` → 60 | Keep the original numeric spelling. An entirely unchanged proposal creates no host Undo entry. |
+| Missing or ambiguous Track or Clip | `SDK.UNRESOLVED_RESOURCE` |
+| Empty or duplicate selection, unknown selected note, change outside selection or empty edit | `SDK.INVALID_ARGUMENT` |
+| Stale velocity or mismatched archive identity | `SDK.STALE_ARTIFACT` |
+| Duplicate proposal ID, invalid attack velocity or retained deviation endpoint outside 1–127 | `SDK.INVALID_STRUCTURE` |
+| Proposal larger than 65,536 UTF-8 bytes | `SDK.RESOURCE_LIMIT` |
+
+Validate every change before returning a candidate. Preserve the bytes outside
+modified Score tokens, including unknown data allowed by the edit policy. The
+host checks project identity and revision again at commit. A competing edit
+prevents commit or Undo. Archive pins are updated on save. Undo restores the
+original bytes in the reference hosts. Existing callers should remove duplicate
+selection IDs before submission. No method rename or file migration is needed.
+
+- SDK 1.x supports onset velocity edits on selected notes directly inside one clip. When the value is absent, use `null` . Keep both proposed and adjusted values in 1–127. Reject the whole batch on mismatch and preserve the spelling of untouched notes.
+- Español　El SDK 1.x garantiza la edición de la velocidad de ataque de notas directas de un clip. Use `null` si falta el valor previo. El valor y el resultado con desviación deben quedar entre 1 y 127. Un conflicto rechaza todo el lote y se conserva la escritura de los valores intactos.
+- SDK 1.x supports onset velocity edits for selected notes in one clip. When the original value is absent, use `null`Both the new value and the adjusted value must be in 1–127. Reject the whole batch on conflict and retain unchanged values exactly.
+
+Run the [independent consumer](../../../../../../examples/sdk/tools-editing/check_velocity_contract.py) and its
+[Node counterpart](../../../../../../examples/sdk/tools-editing/velocity-contract.mjs) with freshly packaged SDKs.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py
+```
+
+The Windows x64 local check and [Windows Server 2022 and Ubuntu 24.04 package tests](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51262367328) cover 147 Core cases per language,
+22 paired host scenarios and 16 prelaunch refusals. It does not certify
+a published package. The diagram below also applies to the selected-note
+contract because the request and transaction sequence is unchanged.
+
+### Compare the three reference operations
 
 The JavaScript and Python samples run the same test tool. Each host builds its own request from the same score and selection, validates the reply with its SDK, commits the edit, reopens the saved file and restores the original bytes with Undo. The selection arrives in reverse click order and each host rebuilds the saved Clip order.
 
@@ -852,6 +1270,16 @@ In the portable run, the test tool runs as a subprocess through standard input a
 
 ## Refresh background harmony after a commit
 
+SDK 1.x guarantees serialized in-process polling. Give each open project a unique ID. Poll `notice` from the last **accepted** revision, even for the sender. Repeat a missed poll. On `notify`, hide the old snapshot and use `read` and `accept` to refresh. A newer notice raises the minimum acceptable revision. Disconnect clients on close.
+
+Publish complete authorized views after commit. A competing commit or closure during capture raises `SDK.STALE_ARTIFACT`. A changed set of scopes raises `SDK.INVALID_ARGUMENT`. Neither failure publishes the rejected views. No signature migration is needed. Persistence and external DAWs are outside this guarantee.
+
+- Japanese — We will re-inquiry the client from the last revision.Only the latest display is used to send notifications together.
+- Español — El emisor también consulta desde la última revisión aceptada. Si se agrupan avisos, solo se muestra la vista actualizada.
+- 简体中文 — Search for:Notice of the latest announcement.
+
+After building TypeScript, run `python tools/check_selected_velocity.py --operation sync` to test the installed wheel and npm tarball. Each consumer checks all 24 orders of four notices with replies in reverse order, plus a competing publication.
+
 These two examples run the same scale edit on the host. The Tool that displays Notes reads the updated harmony without changing its selection. The examples also test a notes-only read grant, a different open project, an old proposal, coalesced notices and Undo. They drive ProjectSyncClient with a delayed reply and verify that it exposes the refreshed view only after receiving the expected revision.
 
 ```sh
@@ -874,6 +1302,69 @@ The examples also reject unrecognized scope names, objects and arrays during gra
 | 3 | Original harmony restored by Undo | Selection retained |
 
 ## Run the Windows VST3 comparison
+
+### Selected note splitting · stable SDK 1.x contract
+
+The [Python](../../../sdk/python/README.md#selected-split) and
+[TypeScript](../../../sdk/typescript/README.md#selected-split) package roots
+support revision 1 `split-notes` with `note-selection`. Use direct notes in one
+Clip of supported Core 5.4.0 or 6.0.0 scores or score-only OSTFP projects.
+The VST3 fixture below tests one way to carry a proposal. Discovery, native
+transport, playback and a DAW's storage and Undo are separate contracts.
+
+For a Clip starting at Score Tick 30720, split a sustained note into two
+attacks with a gap. The host supplies the second ID, here `new.1`.
+
+```json
+[{"noteId":"n1","strokes":[
+  {"startTick":30720,"endTick":31200,"velocity":72},
+  {"startTick":31680,"endTick":32640,"velocity":88}
+]}]
+```
+
+| Result | Clip-relative start | Duration | Attack |
+| --- | ---: | ---: | ---: |
+| n1 | 0 | 480 | 72 |
+| Gap | 480 | 480 | — |
+| new.1 | 960 | 960 | 88 |
+
+Use unique selected IDs and integer half-open Score Tick intervals. Strokes
+may touch or leave gaps within the original interval. The first keeps the
+source ID. Reserve one distinct, unused ID for every additional stroke in
+proposal order, even if the groups arrive in reverse Clip order. Use ASCII
+letters or digits first, then letters, digits or `._:-`, up to 128 characters.
+Retain pitch, enabled state, release velocity and supported deviation.
+An omitted group, empty strokes or an identical single stroke keeps the
+original note bytes. An absent velocity differs from an explicit value.
+Existing names and signatures remain valid. Pass ID sequences, never a bare string.
+
+| Rejected input | Diagnostic |
+| --- | --- |
+| Stale revision or changed source identity | `SDK.STALE_ARTIFACT` |
+| Duplicate selection, wrong ID count or occupied new ID | `SDK.INVALID_ARGUMENT` |
+| Unknown owner or note outside selection | `SDK.UNRESOLVED_RESOURCE` |
+| Overlap, zero duration, out-of-range stroke or attack outside 1–127 | `SDK.INVALID_STRUCTURE` |
+| Incompatible retained deviation, unsupported references or attributes | `SDK.UNSUPPORTED_FORMAT` |
+| Proposal over 65,536 UTF-8 bytes | `SDK.RESOURCE_LIMIT` |
+
+Validate the complete edit before committing a candidate. The host checks
+freshness again at commit and before Undo. Review lyrics, take references
+and dependent documents separately. The [independent consumer](../../../../../../examples/sdk/tools-editing/check_split_contract.py)
+and [Node reader](../../../../../../examples/sdk/tools-editing/split-contract.mjs) compare every interior cut of a 240-tick
+note, reverse-order groups, untouched notes and rejection of invalid batches.
+
+- Japanese Split the selected notes in one clip into multiple notes that do not exceed the original section.Keep the first ID, sound height, and active state, and assign the host not overlapping ID to continue.If there are overlapping or old proposals between sections, it will be refused at once.
+- Español　Divida notas de un clip dentro de sus intervalos originales. Se conservan la altura, la activación y el primer ID. El anfitrión asigna los demás. Un solapamiento o una revisión obsoleta impide aplicar el lote.
+- Split notes within their original intervals in one clip. Preserve pitch, enabled state and first ID. The host supplies other IDs. Reject overlaps and stale revisions.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation split
+```
+
+The [installed-package checks](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51266137916) passed on Windows Server 2022 and Ubuntu 24.04 with Python 3.12 and Node 22.13.1. The native test below was verified separately on Windows x64.
+
+### Native Windows reference test
 
 Use the existing LLVM-MinGW, VST3 SDK header root and jsoncons 1.5.0 include root. Set `$vstSdk` and `$jsoncons` to those include paths. Build the TypeScript SDK first.
 
@@ -1667,3 +2158,84 @@ When the host also enables removal writes, use apply-effect-remove, undo-effect-
 The cancellation fixture uses check_saved_effect_mcp_cancellation.py --remove with the same four native fixture paths. It cancels removal and Undo on either side of the SQLite commit in DELETE and WAL modes.
 
 The saved native insertion replay also removes the CLAP over MCP and reopens that checkpoint in a separate process with only the VST3 factory. It checks that the retained CLAP state asset stays exact while the remaining VST3 restores its saved gain and mono PCM.
+
+<a id="piano-roll-tools"></a>
+
+## Piano-roll Tools
+
+The Python score workspace and a separate reference Tool exchange revision 1 JSON for one standalone Core 6.0.0 Clip.
+
+```mermaid
+sequenceDiagram
+  participant H as Workspace host
+  participant T as OSTF Tool
+  participant S as SQLite score
+  T->>H: Operation descriptor
+  H->>T: Request with revision and selected data
+  T->>H: Proposal with request SHA-256
+  H->>H: Validate and show preview for approval
+  H->>S: Apply approved change and record Undo atomically
+  S-->>H: Saved revision for reopen or Undo
+```
+
+| Operation | Target | Host selection | Tool proposal |
+|---|---|---|---|
+| `read-piano-roll` | `piano-roll-range` | Track, Clip and source-tick window | Read-only. Receives intersecting Notes and saved MIDI events in the window. |
+| `place-notes` | `empty-note-clip` | Window and host-reserved Note IDs | `{noteId,startTick,endTick,pitch}` for each new Note. One empty, enabled melodic Clip with nonoverlapping gates. |
+| `edit-note-gates` | `note-selection` | Window and selected pitched Note IDs | `{noteId,startTick,endTick}` or `{noteId,delete:true}` for each changed Note. Note identity distinguishes overlapping pitches. |
+| `edit-midi-event-values` | `midi-event-selection` | Window and selected saved event IDs | `{eventId,before,after}` for CC, PC, pitch bend, channel pressure or polyphonic pressure. Position, type and addressing are retained. |
+
+Use `ostf-score-edit tool-describe` for the host descriptor. For a Tool descriptor saved in `TOOL.json`, call `ostf-score-edit tool-request DB OP --base BASE --track TRACK --clip CLIP --ticks START END --tool-description TOOL.json`. Add repeated `--new-id`, `--note` or `--event` for the corresponding edit. The edits require `edit-transaction`. The read operation has its own capability and never enters the write transaction.
+
+The returned `request` string encodes the exact UTF-8 JSON envelope. Send its bytes without reserializing. Its `input` carries the workspace `base`, `selection: {trackId,clipId,startTick,endTick,ids}` and the relevant `notes` or `midiEvents` arrays with IDs and saved values. The window is half-open. A Note's `startTick` and `endTick` retain its original gate. New and modified gates must fit inside the window as well as the supported Clip. A Note may be deleted if its original gate intersects the window and its ID is explicitly selected.
+
+The reply file contains `{requestSha256,changes}`, where the digest covers the original request bytes and `changes` contains 1–64 distinct rows from the table. The host supplies all reserved Note IDs. The request and reply each have a 65,536-byte limit. For edits, call `preview DB OP REPLY.json` and `apply DB OP REPLY.json` with the same selection, descriptor and base. Apply additionally requires the preview's `--approve TOKEN`. The host recomputes and validates the request and candidate within the transaction. A mismatched request, stale base or stale MIDI value yields `SDK.STALE_ARTIFACT`. Ineligible operations, excess selection, and invalid payload fields are rejected before save. An unchanged candidate creates no Undo step. The Tool has no path or workspace access through this protocol.
+
+```sh
+python -B examples/sdk/tools-editing/check_piano_roll_tools.py sdk/python/src
+```
+
+The script tests separate host and Tool processes, selection and revision checks, all five editable MIDI event types, persisted output after reopening and exact Undo. The Python CLI preview covers standalone Core. Dependency-aware Note edits, OSTFP edits, native plug-in transports and external DAW verification have separate acceptance requirements.
+
+## Managed Project Sync
+
+Run from the repository root after building the TypeScript SDK.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation sync --no-build-isolation
+```
+
+[Python host](../../../../../../examples/sdk/tools-editing/managed_sync.py) · [JavaScript client](../../../../../../examples/sdk/tools-editing/managed-sync-client.mjs) · [API](../../../sdk/python/README.md#managed-project-sync-preview) · [Separate native reference](#verify-the-native-project-sync-binding)
+
+| Revision | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Host | Open | Add scale | Undo | Redo | Undo | New edit |
+| Score | A | B | A | B | A | B |
+
+**EN** The development wheel keeps the selected note during a harmony edit. Narrowing to notes drops the scale selection. A separate JS client skips to revision 3 and refuses the delayed revision 2. The host rejects revision 1 even when the score bytes match again. One in-memory Undo level. No external DAW or disk recovery tested.
+
+**Japanese** The development wheel maintains the selected notes even after changing the chord, and the scale selection can be removed if you narrow down the power to the note only.JS Clients in another process will be subject to revision 2 delayed upon receiving revision 3.Revised 1 proposal will expire even if the score is restored.Undo is one step on memory.Recovery of external DAWs and preservation failures is not eligible.
+
+**ES** La selección de notas se conserva al editar la armonía. Al limitar la vista a notas se pierde la selección de escala. El cliente JS rechaza la revisión 2 tardía tras la 3. La revisión 1 caduca aunque coincidan los bytes. Una operación de deshacer en memoria, sin DAW externo ni recuperación en disco.
+
+**Chinese** Preserve selected notes after harmony edits. Clear scale selection when permissions narrow to notes. After revision 3 the independent JS client rejects delayed revision 2.
+
+## Stored Project Sync
+
+Run the [managed Project Sync commands](#managed-project-sync) to execute
+[the SQLite consumer](../../../../../../examples/sdk/tools-editing/stored_sync.py) against the installed Python development wheel.
+[API and recovery rules](../../../sdk/python/README.md#stored-project-sync-preview) · [Receipt reference example](#recover-a-lost-save-response-by-operation-id)
+
+| Storage revision | 1 | 2–3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Writer | Create | Other window | Retry after lost reply | Undo, reply lost | Other window | Reopened host |
+| Stored score | Original | Original | Edited | Original | Edited | Original |
+
+**EN** A conflicting save leaves the local edit in memory. Review both versions before discarding it. Replaying the receipt for revision 5 cannot overwrite revision 6. Unsaved edits do not survive closing the session.
+
+**Japanese** Even if the save conflicts, the score in the editing remains in memory.Check both contents before discarding.Revised 6 will not be overwritten even if re-inquiring the saved result of revision 5.Unsave edits are lost when the session is closed.
+
+**ES** Un conflicto conserva la edición local en memoria. Revise ambas versiones antes de descartarla. Consultar el recibo de la revisión 5 no sobrescribe la 6. Los cambios sin guardar se pierden al cerrar la sesión.
+
+**Chinese** The pending time of preservation is still in existence.A book for both sides.Revised 5 Revised Revised Survival Revised 6.The closed-up call was not saved.

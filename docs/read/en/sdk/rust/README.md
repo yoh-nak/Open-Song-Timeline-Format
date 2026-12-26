@@ -1,9 +1,12 @@
 <a id="rust-sdk-development-preview"></a>
+
 # Rust SDK
 
 [![English](../../../../images/nav/lang-en.svg)](README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/rust/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/rust/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/rust/README.md)
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../sdk/rust/README.md)
+
+
 
 <a id="ostfp-stable-reading"></a>
 
@@ -15,9 +18,15 @@ Use `inspect_ostfp_stored_zip` or pass a host raw-Deflate inflater to `inspect_o
 
 [Compatibility scope](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
-
-
 Read the title and track names of an OSTF score for a Rust song catalog.
+
+<a id="package-c-binary-boundary"></a>
+
+## Use a compatible Package C DLL from a Rust executable
+
+The Rust source contract covers recompiling a Rust application. For Windows x64 applications that need to swap a compatible OSTFP reader DLL while keeping the Rust executable fixed, use the versioned Package C ABI 1. The independent example checks the version and required exports before requesting a reviewed-opening report. [Rust consumer and replay](../../examples/sdk/package-c-rust/README.md)
+
+The stable Score C ABI v1 covers title reads from standalone Core scores. A compiled client can load a compatible Rust-built shared library for the same OS and architecture. Direct reuse of native Rust libraries across compiler versions remains dependent on the compiler. [Score C ABI compatibility and replay](score-c-abi/README.md) · [Compiler diagnostic E0514](https://doc.rust-lang.org/error_codes/E0514.html)
 
 ## Use the crate from a separate application
 

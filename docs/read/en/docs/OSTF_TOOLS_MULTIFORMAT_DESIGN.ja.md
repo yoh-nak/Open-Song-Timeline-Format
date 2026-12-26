@@ -3,11 +3,11 @@
 
 [![English](../../../images/nav/lang-en.svg)](OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![日本語](../../../images/nav/lang-ja.svg)](../../ja/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![Español](../../../images/nav/lang-es.svg)](../../es/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md) [![简体中文](../../../images/nav/lang-zh.svg)](../../zh/docs/OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 
-[macOS VST3 and CLAP compatibility and build instructions](../../../MAC_PLUGINS.md#en)
-
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../OSTF_TOOLS_MULTIFORMAT_DESIGN.ja.md)
 
 
+
+[Compatibility table and build procedure when using VST3/CLAP on macOS](MAC_PLUGINS.md#ja)
 
 **Design proposal.** The snapshot under review is `8506af22` on `develop`. The published baselines are `ostf-v6.0.0` and `sdk-v0.6.0`. The observations below come from development-branch reference implementations. The common host contract is proposed. [GitHub Releases](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases)
 

@@ -6695,4 +6695,7 @@ DAWprojectを直接開けるホストでは、記録のinputModeをdawprojectに
 
 [SDKの対応範囲と証拠](SDK_COVERAGE_PLAN.md) · [開発状況](../../../../STATUS.json)
 
-[OSTF Tools · 試聴とMIDIテイク採用](../../../../examples/sdk/tool-session/README.md#ja) · SDK 1.1.27 · 独立環境で11件が通過。試聴の能力照会と2ホストの一括編集・Undoを検証。実DAWと音声は未検証。
+<a id="audition-and-adopt-midi-takes"></a>
+## オーディションと MIDI の採用
+
+[2つのツールの利用側を実行](../examples/sdk/tool-session/README.md). 実行から発見を個別にチェックし、一時的なMIDIを選択した機器にルートし、保存されたCompスイッチを1つのUndoで確認します。 オプションのリビジョン1の例では、SDK 1.1.27パッケージを使用します。

@@ -7,15 +7,17 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 
 
-[Keys 0.25.0-rc.1 · Teclado a dos partes](../../../../sdk/instrument-dsp/START.en.md)
+[Keys 0.26.0-rc.1 · Juega un arreglo de teclado de dos partes](../../../../sdk/instrument-dsp/START.en.md)
 
 [Separar sonidos sostenidos y ataques sin conexión](source-separation/README.md)
 
-[Comparar mediciones y revisar guías de edición](../../../../examples/sdk/audio-analysis/README.md)
+[Comparar mediciones y revisar guías de edición](../examples/sdk/audio-analysis/README.md)
 
 Instala la versión estable SDK 1.1.27 desde GitHub Releases. La especificación y el SDK tienen versiones independientes. El alcance de esta rama incluye funciones en desarrollo.
 
 [Leer los mensajes MIDI durante una nota sostenida](../../../guides/es/score.md#midi-messages) · [Leer la consonante que precede a una nota](../../../guides/es/score.md#phoneme-window) · [Leer la letra de un pasaje vocal](../../../guides/es/score.md#lyric-window)
+
+[Rollo de piano y madurez de edición MIDI](../../../../sdk/features/maturity.es.md#area-midi-editing) · [Diseño y ejecución de edición DAW usando sin pantalla](HEADLESS_DAW.ja.md)
 
 [Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../../OVERVIEW.es.md#choose-sdk)
 
@@ -152,6 +154,16 @@ Con la conversión de tipo de nodo, leer la fuente SDK y ejecutar ambos archivos
 ### Reinicia la recepción de Eficiente Exchange.
 
 En el lado de la aplicación, almacenar en pareja el número original de solicitudes y respuestas examinadas. Al reiniciar, la pareja original se entrega a la API de restauración y se combina con un chancón de escasez recientemente probado. El blob terminado se utiliza después de la combinación de todo el digesto y la longitud. El tiempo de conservación y el tiempo de almacenamiento se mantiene por la aplicación. Se puede ver el ejemplo común en fixtures/efficient-blob-cases.json resume-with-retained-pieces.
+
+<a id="midi-audition-and-take-adoption"></a>
+### Audición de MIDI y adopción
+
+El [Python sesión vista previa](python/README.md#midi-session-preview) conecta una herramienta de revisión 1 para albergar callbacks para la selección, audición, adopción atómica y Deshacer. [Consumo instalado](../examples/sdk/tool-session/README.md#installed-midi-session)
+
+<a id="score-edit-cli-preview"></a>
+### Edición de puntuación CLI vista
+
+Use el [desarrollo Python CLI](python/README.md#score-workspace--python-cli-preview) para revisar, guardar y deshacer ediciones de velocidad, particiones de notas o adiciones de escala en una copia de trabajo local SQLite. [Ejecutar los seis casos instalados de rueda](../examples/sdk/tools-editing/README.md#compare-score-edits).
 
 <a id="ostfp-validator-cli"></a>
 ### Validación CLI
@@ -317,3 +329,11 @@ Para que el estado actual de la OSTFP sea fijado en 5.4 `ostf-convert project-ca
 Si la sesión está preparada para proyectar a 0.7 `project-candidate` en `--prepared-session FILE.json` que se designan. En el JSON. `participants` y el número correcto. `maxDocumentBytes` que se designan. El informe de éxito. `preparedSession` Se muestra el identificador de 0.7 snapshots y el original Visit y las coordenadas. `anchor` que se incluye.
 
 `ostf-validate --audio-take-groups --auto FILE.ostfp` Identificar la OSTFP 1.4.0 y el candidato OSTFP 2.0.0, y comprobar la selección de Comp y la designación de Visit en el momento del almacenamiento. El diagnóstico incluye el pasaporte de miembro de Production, JSON Pointer y el ID del objeto. El código final es 0 sin diagnóstico, 1 con error de diagnóstico o de lectura y 2 con error de argumento o de entrada de archivo.
+
+### Managed Project Sync
+
+Python desarrollo de previsualización [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) expone ProjectSession, ProjectView y Subscription para el refresco de fondo y un nivel de Undo/Redo en memoria. [Instalación de host y JS replay](../examples/sdk/tools-editing/README.md#managed-project-sync). Persistencia e independencia DAWs permanecer separado.
+
+### Stored Project Sync
+
+Python desarrollo de previsualización [StoredProjectSession](python/README.md#stored-project-sync-preview) añade SQLite condicional ahorra y confirma la recarga a ProjectSession. [Dos conexiones y respuestas perdidas](../examples/sdk/tools-editing/README.md#stored-project-sync). Ninguna fusión automática, proceso de recuperación de fallos de ediciones no salvadas o verificación independiente DAW.

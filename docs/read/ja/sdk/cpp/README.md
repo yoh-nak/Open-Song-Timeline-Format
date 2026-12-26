@@ -1,23 +1,25 @@
 <a id="c-sdk-development-preview"></a>
+
 # C++ SDK
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/cpp/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/cpp/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/cpp/README.md)
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../sdk/cpp/README.md)
 
+
+
 <a id="ostfp-stable-reading"></a>
 
-## OSTFP読込の安定範囲
+<a id="stable-ostfp-reading"></a>
+## 安定したOSTFP読書
 
-安定範囲はOSTFP 1.4.0／Core 5.4.0とOSTFP 2.0.0／Core 6.0.0の読込です。ASCIIパスと、対応する無圧縮・DeflateメンバーのZIP32を対象とします。編集・音声再生・ZIP64・その他のインターフェースは別の対応範囲です。
+安定した源の契約カバーはOSTFP 1.4.0/Core 5.4.0およびOSTFP 2.0.0/Core 6.0.0読書にバインドしました。 ZIP32は、保存されたか、メンバーとASCIIのパスを保護することでカバーします。 プロジェクトの編集、メディアの再生、ZIP64および残りのインターフェイスは別の規模を持っています。
 
-メモリーでは `inspectOstfpReadOnly`、ホストのストリームでは `readOstfpReadOnly` を使います。対応するパッケージから検証済みのスコア概要を取得できます。ホストに処理を委ねる版では、宣言された版と空の概要が返ります。SDKに合わせて再ビルドしてください。
+用途 `inspectOstfpReadOnly` 記憶のためにまたは `readOstfpReadOnly` ホスト ストリーム。 サポートされているパッケージは、検証済みのスコアの概要を返します。 バージョンのペアがホストに委任されている場合、結果は宣言されたバージョンと空の概要を処理します。 C++ ソースの互換性のために選択した SDK から再構築します。
 
-[互換性契約](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
+[互換性スコープ](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
-
-
-このC++17 SDKでは、プロジェクトの曲名とトラックを既存アプリに表示したり、ホストで対応VST3ツールを発見したりできます。
+このC++17 SDKを使用して、ネイティブアプリケーションでパッケージ化された曲のタイトルとトラックを表示したり、ホスト内の互換性のあるVST3ツールを発見したりできます。
 
 [アプリの用途からSDKを選ぶ（C++・Rustの実行例付き）](../../../../OVERVIEW.ja.md#choose-sdk)
 

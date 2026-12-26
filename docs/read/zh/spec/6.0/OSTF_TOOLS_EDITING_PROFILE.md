@@ -99,3 +99,8 @@ Windows 引用运行也通过共享提案 IID 加载了本地 VST3。JavaScript 
 对于一个独立的 DAW 要求,运行参考比较与 DAW 的实际项目模型的适配器,持续保存和重新打开操作,以及 Undo 插槽。适配器可以自动化这些操作。它不应取代这些步骤的参考主机。一个参考路由驱动器只检查测试界面。
 
 保持项目和工具构建身份,请求和提议观察,保存和重新开放的结果,以及观察的 Undo 堆数。过去的烟雾比较适用于所进行的操作和项目子组。提交分开案例的错误和未选择的提议,以及任何额外依赖范围要求的DAW。看《 [外部主持程序](../../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter).
+
+<a id="optional-piano-roll-and-midi-editing-preview"></a>
+## ▁可选钢琴卷和 MIDI 编辑预览
+
+ [钢琴卷接线合同](../../examples/sdk/tools-editing/README.md#piano-roll-tools) 定义当前版本1信封的4个可选操作。 ▁按行动和目标发现支持。 现有的编辑配置要求,Core schemas和OSTFPschemas保留了已发表的含义.

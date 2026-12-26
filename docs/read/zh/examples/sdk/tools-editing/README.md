@@ -57,6 +57,16 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 <a id="compare-the-live-vst3-and-clap-gain-controls"></a>
 ## 比较运行中的 VST3 与 CLAP 增益控件
 
+使用新打入的目录来检查拟议增益变化 。 SDK检查目标,修改,读取和写出赠款,当前值和域. 主办方拥有确认和本土发送. 现有的SDK签名不变.
+
+▁对于应用和撤消,同步引用适配器必须返回精确的观测值 `applied`. 缺少、打错或不同的值生成 `reopen-required`. 写作可能已经发生 。 重试前重新打开并检查设备 。 参考主机不发出成功收发或提前办理本案的改版. Python会话也关闭了工程同步并取消客户端的处理.
+
+- 日本语 — 应用并撤消时, 匹配返回值的类型和内容。▁如果结果未知,▁请重新打开会话,▁请检查当前值并再次尝试 。
+- Español — ▁阿普利卡尔·奥德沙克·德沙克(Al aplicar o deshacer se comprueban el▁tipo y el valor devuelto) 互联网档案馆的存檔,存档日期2013-12-21.. 干草干草,活活活活的活活活 和我们协商,再生活活的蚂蚁
+- 简体中文 — 检查应用程序和撤消时的返回类型和内容 。 ▁如果不确定,▁在重试前重新打开并读取当前值 。
+
+创建类型脚本后, 运行 `python tools/check_selected_velocity.py --operation immediate`. 已安装的软件包检查了三个参数类型,全部16个赠款组合和每个组合的5个决定. 参考测试还在应用和撤销时注入无效的回读.
+
 构建独立 Portable DSP CLAP 增益模块与测试宿主。将宿主可执行文件和增益模块路径赋给 `$ClapHost` 与 `$ClapGain`，然后用同一桥接程序测试两种格式。
 
 ```powershell
@@ -187,6 +197,250 @@ macOS 工作流也会发布 `macos-tools-checkpoint`。一个独立的 Linux 作
 macOS 上的 AUv3 和 CLAP 混合工作流也会请求两个中间 OSTFP 导出文件。`macos-au-clap-checkpoint` 产物的 `exports` 目录包含全部八个文件。Linux 作业会离线核对两个设备已保存状态的变化。
 
 macOS 的同产品 AUv3 测试对同一 AU 组件的两个实例使用相同的八文件验证，以保存的声道和设备 ID 区分它们。另用同一声道上含两个同产品设备的合成包测试绑定互换。
+
+<a id="effect-roots"></a>
+<a id="find-vst3-and-clap-in-selected-folders"></a>
+### ▁在选中的文件夹中查找 VST3 和 CLAP
+
+▁在安装缺失效果后, 扫描主机的绝对, 信任的本地根
+▁在控制线上。 `scan_effect_roots(roots)` 返回一个 `EffectScan` 不含
+执行任何模块。 东道主决定它相信哪一个候选人
+▁从批准的记录到零辩证工人工厂的地图。
+仅限 [inventory](#effect-discovery) 步骤开始工人。
+
+```python
+from effect_roots import scan_effect_roots
+
+scan = scan_effect_roots(installation_roots)
+if scan.issues:
+    raise ValueError(scan.issues)
+approved = {item: factory_for(item.path) for item in scan.candidates if host_approves(item)}
+inventory = scan.inventory(approved)
+result = host.recover("lead", inventory, expected_revision=reviewed_revision)
+```
+
+| Stage | 东道国观察 |
+| --- | --- |
+| Scan | ▁每条路有一个候选人,包括重叠的根. ▁一捆是一名候选人。 |
+| Approve | ▁每个记录会绑定路径,格式和一个SHA-256的长度前缀相对文件名称,大小和内容的文摘. |
+| 探测和装载 | 在每个工人开始前重新检查。 已更改的文件需要新的扫描和批准 。 |
+| Recover | 匹配活格式和产品ID. 成功后延长赠款。 |
+
+扫描拒绝链接和Windows重放点. 无法创建不完整的扫描
+一份清单。 限制是64个根,16,384个目录条目,16个目录级别
+包括每个根,以及每个候选人4,096个后代,深度24和512个米B.
+使用稳定的本地目录 。 文摘检查无法防止同时发生的变化
+▁在核查和装入之间。 ▁主机仍然负责代码信任,
+签字检查、许可和工人隔离。
+
+- 日文 Explore 指定文件夹并列出候选对象. 仅读取主机允许的候选对象,如果内容有变化,则请求重新研究和重新授权.
+- (原始内容存档于2012-10-29). Español Se enumeran las caredas indicadas. (原始内容存档于2018-09-21). Solo se cargan frantatos autorizados. (原始内容存档于2018-09-21) (英语). Si Cambia el Contenido, vuelva a buscar y autirizar.
+- ▁只扫描选中的文件夹并加载授权候选人 。 更改后重新扫描并重新授权 。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_effect_roots.py "$VST3_PROBE" "$VST3_MODULE" "$CLAP_PROBE" "$CLAP_MODULE"
+```
+
+<a id="effect-discovery"></a>
+<a id="find-saved-effects-in-the-host-inventory"></a>
+### ▁在主机目录中查找已保存的效果
+
+▁主机可以打开一个混合的 VST3/CLAP 工程,同时缺少一个效果,
+安装后重试。 只能通过受信任的 东道主授权的工厂 每一个
+工厂不需要任何论据,为新工人返回一个上下文管理器。
+▁主机对每个候选者进行一次探测,并再次检查格式和产品ID
+▁当装入每个插槽时。 工程没有路径执行 。
+
+```python
+inventory = EffectInventory(authorized_factories)
+with open_discovered_session(store, bindings, inventory, views, allow_instance, allow_parameter) as host:
+    print(inventory.failures, host.unresolved)
+    if "lead" in host.unresolved:
+        revision = host.sync.project_revision
+        updated = EffectInventory(rescan_authorized_factories())
+        result = host.recover("lead", updated, expected_revision=revision)
+        if result == "recovered":
+            print(host.session.list_instances())
+```
+
+| Observation | 结果 |
+| --- | --- |
+| 测试失败 | 工厂标签和例外类型 `inventory.failures` |
+| 0个或多个精确匹配 | `not-found` 或 `ambiguous` |
+| 工人不能开始或报告不同的身份 | `load-failed` 或 `identity-changed` |
+| 1个经核实的匹配,▁当前修订版 | `recovered` 带有新会话和项目同步 |
+
+▁未解接的空档接踵而至 [缺失效应处理](#missing-effects). 烂透了
+修订提高运行时 Error 。 已保存的状态错误已传播 。 成功续约
+▁所有进入补助金。 ▁在上下文中退出所有拥有的工人和订阅关闭.
+▁主机提供发现候选人,并决定信任哪个代码.
+▁此示例不列出系统目录或认证 third-party DAWs.
+
+- ▁日本语中只有格式和产品ID唯一匹配的设备才会被回收。 报告复制和加载期间的产品变化, 并保持不连接。 回收后可以重新连接 。
+- ▁西班牙索洛语重新命名为 " 统一格式 " 和 " 身份证明 " 。 (原始内容存档于2018-10-29) (英语). Los duplicados o cambios de identidad quedan sin conectar. (原始内容存档于2017-10-12) (英语). Renueve los permisos tras recuperar el efecto.
+- ▁只恢复唯一授权格式和产品匹配 。 保留在重复或已更改的身份上。 恢复后重新授权.
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_discovered_effects.py "$VST3_PROBE" "$VST3_MODULE" "$CLAP_PROBE" "$CLAP_MODULE"
+```
+
+[MacOS 15 明确替换和缺失效应的核查](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51041607490/job/157590904846)
+
+<a id="missing-effects"></a>
+<a id="open-ostfp-with-unavailable-effects"></a>
+### 打开没有效果的 OSTFP
+
+▁当工人不能上膛时,请通过 `None` ▁例如,提供明确的
+`DeviceBinding` ▁每个插槽的条目。 检查 `session.unavailable_effects` 日报
+信任的主机控制线程 。 ▁每一份不可更改的报告都指明实例、渠道、
+设备、格式、产品、保存的国有资产和SHA-256,以及文件的实际
+`on_unavailable` 优先选择。 向用户报告缺少 DSP 。 ▁没有倒置的声音是
+已经完成。 丢失的设备没有获得参数授权或虚构收益值。
+▁项目视图保留了原始数据. 无效或不活动绑定引起例外
+▁当打开项目时。 ▁如果缺少设备的绑定更改, 则重新打开 。
+
+```python
+session, sync = open_saved_plugin_session(
+    project_id, {"lead": None, "backing": backing}, store, views,
+    allows_instance, allows_parameter, bindings=bindings)
+for effect in session.unavailable_effects:
+    print("DSP unavailable", effect.device_id, effect.plugin_id, effect.on_unavailable)
+session, sync = session.replace_saved_instance(
+    "lead", None, loaded_worker, expected_revision=sync.project_revision)
+```
+
+| Windows 和 macOS 参考运行 | 可用控制 | 已保存的修订版 |
+| --- | --- | --- |
+| 引导缺失、 编辑备份、 撤销并再次编辑 | Backing | 1 → 4 |
+| ▁在没有工人的情况下重新打开 | None | 4 |
+| 拒绝错误的产品 ID,▁然后恢复铅 | Lead | 4 |
+| 恢复支持和延长所有赠款 | Both | 4 |
+
+每一个成功 [replacement](#saved-replacement) 需要新的赠款。
+仅涵盖有约束状态的活性效应。 引用测试缺失
+工人和行使所有这三种保存的偏好,同时采用当地模式。
+▁它比较了恢复后每个设备的状态和立体PCM.
+
+- 日文不可读设备保持了存储状态和指定状态,并报告主机不可用.▁其他设备可以编辑.▁每次恢复连接时都可以重新启用.▁没有生成替代音频.
+- 埃斯帕诺·阿菲特里翁(西班牙語:El anfitrión)是西班牙的特有代表,是法国的特有政治人物。 (原始内容存档于2018-09-29) (英语). Require editar los demás y renueva los permisos tras cada recuperación. ▁没有音频悬疑。
+- 报告缺失效应并保留状态和偏好。 ▁其他设备仍可编辑。 ▁每次收复后重新授权. ▁没有生成替代音频 。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_unavailable_effects.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_unavailable_effects.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
+<a id="saved-replacement"></a>
+<a id="replacing-one-worker-in-a-saved-ostfp-session"></a>
+### ▁在一次节省的OSTFP会议上替换一名工人
+
+▁当一个主机需要从保存状态重新装入效果时使用此功能,▁而另一个状态
+工人保持开放。 ▁在控制线条上, 调用会话返回
+`open_saved_plugin_session` 与现任工人,以及一个单独的,准备的
+使用相同格式和产品的工人。
+
+```python
+session, sync = session.replace_saved_instance(
+    "lead", old_worker, new_worker, expected_revision=catalog["projectRevision"])
+```
+
+东道主拥有工人一生. 成功后关闭退休工人. ▁一个成功的
+交接关闭旧工程同步和 **全部** 客户赠款。 订阅和赠款
+使用返回的会话和同步再次访问 。 保存的修订版保持不变。
+新的届会从修订开始 1 带有新身份和空空的 Undo 历史 。
+Stale 修订和相冲突保存 提高 RuntimeError 。 装入或校验错误
+宣传。 失败时丢弃候选人并刷新原来的会话 。
+▁这种单打机固定装置保持了设备装订和产品不变.
+
+| Operation | 已保存的修订版 | ▁会话修订 |
+| --- | --- | --- |
+| 编辑铅 | 2 | 2 |
+| ▁从 OSTFP 重新装入铅 | 2 | 1 |
+| 编辑并撤销两个设备 | 6 | 5 |
+| 重新讨论和拒绝旧建议 | 6 | 1 |
+
+- 重新装入相同的被保存出的产品并保持其他设备运行. 切换后重新授权所有连接 。 ▁如果在准备中保存了另一个编辑, 则拒绝开关 。
+- (原始内容存档于2018-03-26). Español Se recarga el▁mismo producto sin cerrar el otro depositivo. (原始内容存档于2018-10-21). Se renuevan todos los permisos. (原始内容存档于2018-10-21) (英语). Sise guarda otra edicion durante la carga, sen sustitución y se conserva la occión deshacer esa edición.
+- 重新装入同一被保存的产品,同时保持其他设备的活性. 重新授权所有连接, 并拒绝在加载时同时编辑 。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_saved_replacement.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_saved_replacement.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
+<a id="live-replacement"></a>
+<a id="live-vst3-and-clap-replacement"></a>
+### 实时 VST3 和 CLAP 替换
+
+`ReferencePluginSession.replace_live_instance(instance_id, expected_backend, replacement, *, expected_revision)`
+运行在信任的主机控制线程上 。 传递当前插槽 ID, 准确的后端对象,
+单独的后端和最后观察到的项目修订。 仅a
+`replaced` ▁结果转移路径并返回新的修订。 ▁主机拥有
+▁两生俱来. 成功后关闭已退役后端. 拒绝时保留
+▁当前后端,▁在重试前刷新目录 。 使用新的客户端补助金
+替换。 ▁此示例不包括持续布局, 工程同步 ,
+▁全球混合交易和实时回调。
+
+| ▁项目修订 | 参考主机观察 |
+| --- | --- |
+| 1 → 2 | 编辑铅增益并预览第二次更改。 |
+| 2 → 3 | 替换为相同的状态。 现有客户只失去主访问权限. 即使是新客户端也无法应用旧建议或取消旧编辑. |
+| 3 → 7 | 编辑并取消备份,然后引导。 原生州和PCM产出都符合各自的基线。 |
+
+- 替换一个设备只会从现有的连接中去掉该位点 。 即使在重新授权后,旧提案和"撤销"请求仍然无效.
+- 阿尔苏斯提图尔没有感染, 洛斯客户 穿出acceso 独行一说esa ranura。 un permiso nuevo▁tampoco 允许在前方使用 " propeesta ni deshacer el cambio " 。 6▁《刑法》第5条。
+- 替换只取消对受影响槽的访问。 重新授权并不能使过时的提案或撤销复活。
+
+视窗 x64 − [视窗 CI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51011253238/job/157487863558)
+
+以匹配的可执行探测器和模块从寄存器根上运行每个固定器 。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_live_replacement.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_live_replacement.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
+<a id="clap-pair"></a>
+<a id="clap--two-instances-on-one-channel"></a>
+### CLAP –▁一个频道的两个实例
+
+[macOS 15 核查](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50995616050) · [窗口工作流程](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50995616241) · [Source](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/49cea713cdf3694324d4dffdf06a24982a3f07fc)
+
+Windows x64 本地运行也随之通过 `--direct-ostfp` ▁在探测路径之前。 ▁每个Windows运行独立重放8个保存了OSTFP的观察. 这两项检查使用单独的工人流程进行持久性测试,并使用一个本地流程进行共享模块隔离测试。
+
+使用同样的增益效果来发现单向更改和Undo不会影响对方的音频和存储状态. Real DAW 和商业插件没有被验证.
+
+使用两个相同增益效果的例. ▁一个过程测试立体标本,并在编辑,反向编辑和兄弟会破坏后进行状态处理.. 密码 OSTFP 适配器使用两个孤立的工人流程. ▁它检查两个装置 IDs 在一个共享的生产频道上,通过重新启动. 外部 DAWs 商业 plug-ins 仍没有经过测试。
+
+(原始内容存档于2018-09-26) (英语). dos instancias del▁mismo efecto de ganancia compaten un Canal. 声优 音优 音高 音高 (原始内容存档于2013-10-12). Dos procesos verifican la receertura de OSTFP y la función de deshacer.
+
+▁一个频道的两个增益实例保持单独的状态. 在一个过程中测试立体和隔离,然后重新打开OSTFP,并分出两个独立的过程去除.
+
+| Action | 铅收益 | 退后收益 |
+|---|---:|---:|
+| 打开 | 75% | 50% |
+| 应用铅 | 25% | 50% |
+| 应用支持 | 25% | 25% |
+| 撤销支持 | 25% | 50% |
+
+构建 CLAP 增益模块 `portable_dsp_clap_test` 来自 `sdk/portable-dsp/examples/clap`. 以 Python 3.12▁从寄存器根中运行. 将 PROBE 和 MODULE 设定为可执行路径和模块路径, 并使用未使用的证据目录 。
+
+```sh
+"$PROBE" "$MODULE" --gain-pair
+export PYTHONPATH=sdk/python/src
+checker=examples/sdk/tools-editing/check_parameter_checkpoint.py
+set -- --require-saved-ostfp --require-device-bindings --require-instance-scope --require-device-isolation --artifacts pair-exports
+python3 "$checker" --clap-pair-fixture "$@" --host-build "CLAP pair" --evidence pair.json \
+  --host-adapter python3 examples/sdk/tools-editing/clap_pair_checkpoint_adapter.py "$PROBE" "$MODULE"
+python3 "$checker" --verify-evidence pair.json --expect-fixture clap-pair "$@"
+```
+
+配对检查在编辑前拒绝混合产品,出乎意料的格式,别名设备或不同的通道. 使用混合固定为一VST3和CLAP组合.
 
 在 Windows 上，使用 `--vst3-pair-fixture` 和 `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` 可测试同一 VST3 产品在一个已保存 Production 声道上的两个实例。使用与混合测试相同的归档和设备隔离选项，并在验证已录制证据时传入 `--expect-fixture vst3-pair`。
 
@@ -447,6 +701,8 @@ JavaScript 和 Python 重新打开包，并核对各设备的状态字节。参�
 <a id="replace-one-saved-device-state"></a>
 ### 替换一个已保存的设备状态
 
+已安装 SDK 回归覆盖 VST3, CLAP 财务报告和已审计财务报表 AU 以不透明的固定字节撰写归档. 检查一下 different-length 替换,精确 no-op ZIPs、成员与约束性保存、搁置和不匹配的请求、缺失的装置以及共享国家的拒绝. ▁下面的主机重放会分别练习本地应用程序. [已安装归档回归](../../../../../../examples/sdk/tools-editing/check_opaque_plugin_state.py)
+
 同一重放还会捕获 62.5% 的第二份 VST3 状态。各 SDK 核对原 ZIP 标识和准确的已保存插件 ID，然后准备替换。两套 SDK 生成的 ZIP 字节完全相同。新实例中 VST3 恢复到 62.5%，CLAP 仍恢复到 25%。Score、无关的 WAV 及 CLAP 状态成员均保留原字节。
 
 复用旧 ZIP 标识或提供不同插件 ID 会被拒绝。状态无变化时返回字节完全相同的 ZIP。字节长度变化时将其作为不透明数据准备替换，并更新相应声明。宿主负责确认候选与 Undo。 [API 契约](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
@@ -496,6 +752,16 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 <a id="read-a-typed-parameter-catalog"></a>
 ### 读取有类型的参数目录
+
+读取一个主机授权的参数目录修订 1(最多为65,536 UTF-8字节)以显示一个控制. 使用参数ID来选择 。 名称和选择标签可能重复。 仅用读取权限显示当前值 。 书写、自动化和调制是独立的赠款。
+
+SDK验证结构和域. ▁在显示值前,▁请检查返回的实例和产品与发现和项目, 并对照当前请求进行修改 。 拒绝的管道答复(`null`)与有效的空参数列表不同。 ▁必须丢弃不匹配的回复 。 ▁在提议编辑前重读. SDK 1.x保留了现有的签名和诊断. 不需要移徙。
+
+- 日本语 — 检查实例 ID 和产品,▁即使有多个实例共享一个产品 。 ▁未读权限而隐藏值 。
+- Español — (原始内容存档于2018-10-25) (英语). Compruebe la Instancia y el producto aunque haya varias copias. (原始内容存档于2018-10-21). Ocute el valor sin permiso de lectura.
+- 简体中文 — 类似商品的同种商品的例子,帮派核心的例子ID . .
+
+创建类型脚本后, 运行 `python tools/check_selected_velocity.py --operation catalog`. 122对相配的Windows x64案例包括三种类型,全部16个访问组合,身份错配和UTF-8边界. ▁下面的图仍然描述了数字适配符. 布尔和选择范围来自固定装置。
 
 同一原生重放让 JavaScript 与 Python 在 Apply 前后及 Undo 后读取增益目录。适配器分别从 VST3 的归一化值和 CLAP 的线性增益比换算为客户端看到的百分比。
 
@@ -702,6 +968,16 @@ flowchart LR
 <a id="check-a-block-automation-proposal"></a>
 ## 核对块内自动化提案
 
+SDK 1.x对照授权的目录和主机发布的块检查一修订一阶或线性坡道提案. 框架抵消额必须严格在内部增加 `[0, frameCount)`. 公羊需要一个明确启用的数字参数. 持续时间为正整数至区块长度. 斜坡在下一个街区可能完成. 主办方追踪各项请求中未完成的事件。
+
+A `checked` ▁结果允许进一步审查。 参考主机需要布尔赠款,单独确认并重新检查访问权限、块身份和交接回话后的目录。 过期或被替换的要约返回 `stale-block`. 已撤消的访问返回 `denied`. 无论是发送音频。 现有的SDK签名和决定不变.
+
+- 日本语 — 重新确认推荐权限,自动控制权限,以及目标块就在语音处理之前.▁主机负责管理横跨块的灯.
+- Español — Antes de processar audio se revisan el blogue y los permisos de lectura y automatización.▁中国植物物种信息数据库. 动物摄入量 las spopas tele blogues. 动物摄取量 动物摄出量
+- 简体中文 — 处理前重新检查目标块,读取和自动化权限. ▁主机管理横跨街区的坡道.
+
+创建类型脚本后, 运行 `python tools/check_selected_velocity.py --operation block` ▁对已安装的软件包。 配对测试涵盖900个组合的车架位置,区块长度和台阶或坡道持续时间. 地下原声检查覆盖下线下台阶.
+
 共享测试 `python examples/sdk/tools-editing/test_typed_parameter_gate.py` 在两个 SDK 中核对 26 份自动化提案。宿主的四帧处理块允许偏移 0 到 3。示例在第 0 帧设为 25.5%，在第 3 帧设为 50%。接收变更点前会检查项目和目录修订、当前值、块 ID 及明确授予的自动化权限。
 
 | 帧偏移 | 0 | 1 | 2 | 3 |
@@ -830,6 +1106,16 @@ Project Sync 重放检查 13 个检查点。VST3 观察方在空闲 Tick 读到 
 <a id="sync-saved-automation-after-commit"></a>
 ## 保存提交后同步自动化
 
+SDK 1.x支持在支持的OSTFP中每编辑一个数字设备步骤点,并配有一个制作会话伴奏. 以ID方式解决车道问题,并使用非负式安全整数"源头滴答". 只在空勾选时插入。 仅替换或去除已存在的点。 数值从0到1不等。 ▁删除最后一点被拒绝 。 ▁删除了第一个点后,下一个点之前的基线就未解决了.
+
+编剧们还原候选字节. ▁他们拒绝一个僵硬的ZIP身份,在不变的替换上保留了原来的字节. 参考主机检查保存的修订版, 即使是在精确的 Undo 之后 。 ▁只有布尔 `true` (c) 证实一项储蓄或许可。 提供字符串或数字的主机必须经过明显的布尔值 。 SDK签名不变.
+
+- 日本语 — 添加是空的, 更改的,▁或者删除的, 取决于已有的分数 。 使用假值来批准和写入权限 。▁即使您用 Undo 返回到原始内容,▁您也不能重用旧建议 。
+- Español — 插入 en un▁chick libre y cambie o borre un punto existent. 添加 en libure 和 combie o bourre unpunto sistente , 输入 lible 和 o bunto 活化 。 使用布尔诺斯参数确认和自定义。 (原始内容存档于2018-09-21). Tras deshacer debe renovar la propuesta.
+- 简体中文 — 仅在空勾点插入。 ▁只更新或删除已存在的点 。 ▁确认和许可值必须是布尔值 。 ▁在 Undo 后提交新提案 。
+
+创建类型脚本后, 运行 `python tools/check_selected_velocity.py --operation points` 用于安装的轮子和 npm 包。 测试比较了所有三个编辑的完整 ZIP 字节,拒绝非boole 赠款,重开 SQLite 并检查精确的 Undo 。 ▁它使用不透明的固定状态. ▁下面的本地检查分别衡量音频和通知。
+
 同一编辑重放会把 SQLite 中已提交的检查点载入两套 SDK 的 Project Sync 宿主。编辑端保留 CLAP 选区，同时在后台视图中更新 VST3 在 Source Tick 4 的点。
 
 | 检查点 | VST3 观察端的值 | 编辑端的读取范围 | 通知的修订 |
@@ -852,6 +1138,148 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
 
 <a id="compare-score-edits"></a>
 ## 比较 Score 编辑结果
+
+<a id="score-workspace--python-cli-preview"></a>
+### 分数工作空间 ^ Python CLI 预览
+
+▁在干净的 Python 中安装开发轮 3.11+ 环境. ▁以下内容: PowerShell 示例使用包含一个支持的 Core 的新目录 6.0.0 名为文件 `song.ostf`. 准备 `velocity.json` 与拟议变动合并. ▁这个例子假设命名的音符目前有速度 100. 使用实际 IDs 和价值从你的分数。
+
+```json
+[{"noteId":"lite.note.2.1","before":100,"after":90}]
+```
+
+```powershell
+$opened = ostf-score-edit init edits.sqlite song.ostf | ConvertFrom-Json
+$editArgs = @('edits.sqlite', 'edit-note-velocity', 'velocity.json',
+              '--track', 'lite.melody', '--clip', 'lite.clip.2', '--note', 'lite.note.2.1',
+              '--base', $opened.base)
+$review = ostf-score-edit preview @editArgs | ConvertFrom-Json
+$review | ConvertTo-Json -Depth 8
+```
+
+检查过之后 IDs,在数值和候选摘要前后,运行下一个命令来保存,导出并恢复原始.
+
+```powershell
+$saved = ostf-score-edit apply @editArgs --approve $review.approval | ConvertFrom-Json
+ostf-score-edit export edits.sqlite changed.ostf --base $saved.base
+$restored = ostf-score-edit undo edits.sqlite --base $saved.base | ConvertFrom-Json
+ostf-score-edit export edits.sqlite restored.ostf --base $restored.base
+```
+
+| 央视舞台 | Revision | Velocity | 撤销可用文件 |
+|---|---:|---:|---|
+| 打开并预览 | 1 | 100 | No |
+| 应用和重开 | 2 | 90 | Yes |
+| 撤消并重开 | 3 | 100 | No |
+
+- 日本语 — ▁在开发的 Python CLI 中,保存到 SQLite 用于工作而不修改原作. pply▁只修改拟议提案,甚至重开后将上一个还原为原作字节列.▁即使原作在导入后被单独更改,也不会在工作版本中反映出来.
+- Español — (原始内容存档于2018-10-21) (英语). La CLI preliminar de Python guarda una copia en SQLite. 修正 propuesta antes de aplicarla.▁中国植物物种信息数据库. Al volver a brir puede deshacer el último cambio y recuperar los 字节原生. (原始内容存档于2013-10-12). La Copia es independente del archivo interminado.
+- 简体中文 — 开发的Python CLI在SQLite中存储了工作副本. 申请前审查。 重新开放后,▁您可以取消最新的更改 。
+
+[命令参考和限制](../../../sdk/python/README.md#score-workspace--python-cli-preview) · [独立使用方](../../../../../../examples/sdk/tools-editing/check_save_contract.py)
+
+Run `python tools/check_selected_velocity.py --operation save` ▁从寄存器根来构建并安装轮子并运行实际命令. 6个Windows x64案件涵盖Core和只得分的OSTFP中的速度,分数和分数. 每一场比赛都有两名编剧,并验证了▁stale 拒绝,重新打开的内容和字节准确的Undo. 速度大小写还模拟失败的 SQLite 写入 。 已公布的1.1.27轮和JavaScript参考主机不提供这个CLI.
+
+<a id="adding-scales--stable-sdk-1x-contract"></a>
+### · 稳定的SDK 1.x合同
+
+使用修订版 1 `edit-scale` 与 `harmony-range` 以时间缩放方式添加
+现有和弦。 密码 [Python](../../../sdk/python/README.md#scale-additions)
+和 [TypeScript](../../../sdk/typescript/README.md#scale-additions) 软件包根
+封面支持了核心5.4.0和6.0.0分和只得分的OSTFP项目.
+现有的公开名称和返回类型暂存。
+
+480到960,从470开始的和弦
+以500为结束出现在上下文中。 ▁以下建议增加了一个未成年人。
+完全选择。 以480为终止或以960为起始的现有比额表
+仍无动于衷。
+
+```json
+[{"id":"profile.scale","start":480,"duration":480,"tonic":{"step":"A","alter":0},"intervals":[0,2,3,5,7,8,10]}]
+```
+
+| Step | 结果 |
+| --- | --- |
+| 读取和编码 | 返回 PPQ,半开行范围并按保存顺序相交的和弦和分级布置. |
+| Parse | 需要一个非空阵列, 唯一 IDs,在幅度内的组成部分勾和正持续时间. 通心粉为A-G并有整数改变−2 改为: 2. 间距是不同的整数 0–11 包括 0. |
+| Stage | ▁请检查access-date=中的日期值 (帮助) 现场审校和所有现存的尺度布置. 相接间隔是允许的. 单打重合拒绝批次 。 |
+| Write | ▁请检查date=中的日期值 (帮助) IDs. ▁按提案顺序附加, 保留已有的分数符号. ▁主机在承诺和撤销前再次检查新鲜度 。 |
+
+使用从字母或数字开始的 1–128 ASCII 字符的新ID,
+之后是字母、数字或 `._:-`. ▁现在保留已有的作家 `id`
+字段,包括整个分数的引用,跳过不透明
+`extensions` 载荷。 ▁一个相互矛盾的ID需要一个新的建议.
+用途 `SDK.INVALID_ARGUMENT` 诊断无效范围或修正,
+`SDK.INVALID_STRUCTURE` 无效位置、重叠或ID冲突,
+`SDK.STALE_ARTIFACT` 用于修改的修订版或源,以及 `SDK.RESOURCE_LIMIT`
+▁当上下文或提议超过65,536 UTF-8字节时。
+
+▁本合同涵盖额外合同。 替换、删除、关键更改、
+附属单证、运输和 DAW 存储有单独的瞄准镜。
+现行比较图适用,因为交易流量没有变化.
+
+- 日文按保存顺序读取指定范围及加权代码和比例尺.▁在示例中,▁在小节中从 480 勾选到 960 勾选后加入一个比例尺。▁您可以分享现有各节之间的边界。▁如果一个勾选被重叠,▁或者指定了使用的ID, 则会立即被拒绝 。
+- 西班牙语 法语 法语 西班牙语 西班牙语 葡萄牙语 法语 葡萄牙语 西班牙语 德语 西班牙语 阿拉伯语 西班牙语 英语 西班牙语 语言 西班牙语 俄语 西班牙语 语法 西班牙语 拉丁语 西班牙语 西班牙语 西班牙语. 死神之门 480 拥有 el 960罪孽深重. 承认联系人 极地主. 松开相机 ID (原始内容存档于2018-10-12). occupado rechaza el lade.
+- 以保存顺序读取相重叠的和弦和比例尺 。 ▁这个例子增加了一个天生未成年人,从tick 480到960独家.
+
+ [已安装的 SDK 检查](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51268778704) 与Python 3.12和Node 22.13.1相接而来,传入了Windows Server 2022和Ubuntu 24.04. Windows x64也通过了单独的VST3参考比较.
+
+运行 [Python 消费者](../../../../../../examples/sdk/tools-editing/check_scale_contract.py) 和 [节点消费者](../../../../../../examples/sdk/tools-editing/scale-contract.mjs)
+▁对正包装的 SDKs.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation scale
+```
+
+<a id="selected-note-velocity--stable-sdk-1x-contract"></a>
+### · 稳定的SDK 1.x合同
+
+用途 `edit-note-velocity` 订正1改为: `note-selection` 柔和的和弦没有
+移动笔记。 ▁本合同涵盖 [Python](../../../sdk/python/README.md#selected-velocity)
+和 [TypeScript](../../../sdk/typescript/README.md#selected-velocity) 软件包根用于
+支持的5.4.0或6.0.0 中一个音轨和剪接的直接音符 核心和只得分
+OSTFP投入. ▁它保留了现有的函数草案名称。 ▁可选工具
+运输、压缩和取回分辨率、多片段、外部依赖性和
+▁各别 DAW其持久性和 " 撤销 " 执行有单独的范畴。
+
+| 投入或行动 | 结果 |
+| --- | --- |
+| 选择唯一 IDs 任何顺序 | ▁主机按剪接顺序发送笔记. 提案可以改变一个子集。 |
+| `[{"noteId":"n1","before":60,"after":70},{"noteId":"n2","before":null,"after":50}]` | 将60改为70,仅在n2没有攻击速度的情况下再加50. |
+| ▁未改变的数值,包括 `6.00e1` → 60 | 保留原数字拼法. ▁一个完全不变的建议不会创建主机"Undo"条目. |
+| 缺少或模糊的音轨或剪贴板 | `SDK.UNRESOLVED_RESOURCE` |
+| 空或重复选择, 未知选中的注释, 更改外部选择或空编辑 | `SDK.INVALID_ARGUMENT` |
+| 速度或不匹配的归档身份 | `SDK.STALE_ARTIFACT` |
+| 重复建议 ID、 无效攻击速度或保留 1–127 外的偏移端点 | `SDK.INVALID_STRUCTURE` |
+| 大于 65 536 UTF-8 字节的提案 | `SDK.RESOURCE_LIMIT` |
+
+▁在将候选人送回之前,确认所有变动。 保护外部的字节
+修改分数符号,包括编辑策略允许的未知数据. 密码
+▁主机检查项目身份,并在承诺时再次修改。 相竞的编辑
+防止执行或撤消。 存档针被更新为保存 。 撤消恢复
+参考主机中的原始字节 。 现有呼叫者应去除重复
+选择 IDs 提交前. 不需要重命名或文件迁移方法 。
+
+- SDK 1.x支持在一个剪辑内直接对所选的音符进行发起速度编辑. 值缺失时,请使用 `null` . 将拟议值和调整值均保留在1-127上。 拒绝整批错配,保留未擦除音符的拼写.
+- 西班牙语:El SDK 1.x garantiza la edición de la velocidad de ataque de notas directas de un shap.▁中国主题 政治主题 使用 `null` (原始内容存档于2016-10-12). si falta el valor previo. 荣誉勋章和荣誉勋章1 y 127 ▁不相冲突 rechaza todo el Late y se conserva la escritura de los valores fieldos.▁中国植物物种信息数据库.
+- SDK 1.x 支持在一个剪辑中为所选的音符进行发起速度编辑. ▁当原值不存在时, 使用 `null`▁新价值和调整后的价值都必须在1-127中。 拒绝关于冲突的整个批次,并保留准确不变的数值。
+
+运行 [独立消费者](../../../../../../examples/sdk/tools-editing/check_velocity_contract.py) ▁联▁合 国
+[节点对应](../../../../../../examples/sdk/tools-editing/velocity-contract.mjs) 重新包装 SDKs.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py
+```
+
+Windows x64 本地检查和 [Windows 服务器 2022 和 Ubuntu 24.04 软件包测试](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51262367328) 涵盖147个核心案件,每种语言,
+22对宿主场景和16次发射前拒绝. ▁它不证明
+▁一个已出版的软件包。 ▁以下图表也适用于所选注
+合同,因为请求和交易顺序没有变化。
+
+<a id="compare-the-three-reference-operations"></a>
+### 比较三个参考操作
 
 JavaScript 和 Python 示例运行同一个测试 Tool。两个宿主从相同的 Score 和选区创建请求，经各自的 SDK 验证响应，提交编辑并重新打开文件，再用 Undo 恢复原始字节。即使以点击的逆序接收选区，宿主也会恢复已保存的 Clip 顺序。
 
@@ -884,6 +1312,16 @@ python examples/sdk/tools-editing/check.py
 <a id="refresh-background-harmony-after-a-commit"></a>
 ## 提交编辑后在后台更新和声
 
+SDK 1.x保证在过程内进行连续投票. 给每个打开的工程一个独特的ID. 民意调查 `notice` ▁从上一个开始 **已接受** 修订,甚至对发送者。 重复一次错过的民意调查。 打开 `notify`,隐藏旧的快照并使用 `read` 和 `accept` 来刷新。 较新的通知提高了最低限度可接受的修订。 关闭连接客户端 。
+
+承诺后公布完整的授权视图。 捕获过程中相互竞争的承诺或关闭 `SDK.STALE_ARTIFACT`. 一套改变范围的建议 `SDK.INVALID_ARGUMENT`. 既不公布被否决的意见,也不公布失败. 不需要签名迁移. 持久性和外部性 DAWs 是在这种担保之外。
+
+- 日本语 — ▁我们将从上次修改中重新询问客户端。▁只有最新的显示用于一起发送通知 。
+- Español — El emisor▁también conferencea desde la ultima revisión aceptada.▁中国植物物种信息数据库. 斯人自相残杀 斯人独相残杀
+- 简体中文 — 搜:最新公告的通知.
+
+创建类型脚本后, 运行 `python tools/check_selected_velocity.py --operation sync` 测试安装的轮子和 npm 沥青球。 ▁每个消费者检查所有24个通知的顺序,并按反向顺序答复,加上一份相互竞争的出版物。
+
 两个示例均在宿主上执行相同的音阶编辑。显示音符的 Tool 保持原选区，读取更新后的和声。示例也会测试仅限音符的读取授权、另一个打开的工程、过期提案、通知合并和 Undo。测试会延迟 ProjectSyncClient 的响应，核实仅在收到预期修订后才提供更新后的视图。
 
 ```sh
@@ -907,6 +1345,71 @@ python examples/sdk/tools-editing/project_sync.py
 
 <a id="run-the-windows-vst3-comparison"></a>
 ## 在 Windows 上使用 VST3 进行比较
+
+<a id="selected-note-splitting--stable-sdk-1x-contract"></a>
+### · 稳定的SDK 1.x合同
+
+ [Python](../../../sdk/python/README.md#selected-split) 和
+[TypeScript](../../../sdk/typescript/README.md#selected-split) 软件包根
+支助订正1 `split-notes` 与 `note-selection`. 使用一个直接的注释
+所支持的核心5.4.0或6.0.0分或只得分的OSTFP项目的剪接.
+VST3的下方固定装置测试了一种方式来携带一个建议书. 发现,本地人
+运输、回放和DAW的储存和Undo是单独的合同。
+
+▁从30720分计分开始, 将一个持续音符分成两个
+带有空白的攻击. 主办方提供第二批 ID此处 `new.1`.
+
+```json
+[{"noteId":"n1","strokes":[
+  {"startTick":30720,"endTick":31200,"velocity":72},
+  {"startTick":31680,"endTick":32640,"velocity":88}
+]}]
+```
+
+| 结果 | 剪贴相接开始 | Duration | Attack |
+| --- | ---: | ---: | ---: |
+| n1 | 0 | 480 | 72 |
+| Gap | 480 | 480 | — |
+| 新设1个 | 960 | 960 | 88 |
+
+使用唯一选中的 IDs 和整数 half-open 计分间隔. 划线
+可在原间隔内触及或留下空白。 初一持诵.
+源代码 。 ▁每增加中风一次保留一个不同的、未使用的ID
+▁即使各组以反向剪接顺序到达,也按建议顺序排列。 使用 ASCII 软件
+字母或数字,然后是字母,数字或 `._:-`,最多128个字符。
+保留投出,启用状态,释放速度以及支持偏差.
+省略的组合、空中键或相同的单中键保持
+原音符字节. 缺失速度与明确值不同。
+现有名称和签名仍然有效。 传出ID序列,从不赤出弦.
+
+| 拒绝输入 | Diagnostic |
+| --- | --- |
+| Stale 修订或更改源身份 | `SDK.STALE_ARTIFACT` |
+| 复制选择、 错误的 ID 计数或占用新 ID | `SDK.INVALID_ARGUMENT` |
+| 未知的拥有者或选择外的注释 | `SDK.UNRESOLVED_RESOURCE` |
+| 重叠、零持续、外出中风或1-127外出攻击 | `SDK.INVALID_STRUCTURE` |
+| 无法兼容的保留偏差、▁不支持的引用或属性 | `SDK.UNSUPPORTED_FORMAT` |
+| 超过 65 536 UTF-8 字节的提案 | `SDK.RESOURCE_LIMIT` |
+
+▁在指定候选人之前验证完整的编辑。 ▁主机检查
+重新焕发新意▁在承诺和Undo之前。 评议歌词, 引用
+和附属文件分开。 密码 [独立消费者](../../../../../../examples/sdk/tools-editing/check_split_contract.py)
+和 [节点读取器](../../../../../../examples/sdk/tools-editing/split-contract.mjs) 比较每个内部切口的240tick
+注释、倒序组合、未调整的注释和无效批次的拒绝。
+
+- 日文将所选的音符从一个剪辑中分割成多个音符,这些音符不会超过原来的音节. 保留第一个ID,音高,以及活动状态,并指定主机不相重叠的ID继续.▁如果各节之间有重叠或旧的建议,将一并拒绝.
+- (原始内容存档于2017-09-29). Español Divida notas de un slit de sus listers 原创. (原始内容存档于2018-09-26) (英语). Se Conservan la altura, la activación y el pirmer ID. (原始内容存档于2013-10-12). El anfitrión asigna los demás. ▁无声无息地活泼地活泼活泼地花
+- 将原间隔内的音符分出一个片段. 保存投出, 启用状态和第一个ID 。 主办方提供其他身份证明. 拒绝重叠和过时的修订。
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation split
+```
+
+ [安装包装检查](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51266137916) 与Python 3.12和Node 22.13.1相接而来,传入了Windows Server 2022和Ubuntu 24.04. ▁下面的本土测试在Windows x64上被单独验证.
+
+<a id="native-windows-reference-test"></a>
+### 原生 Windows 参考测试
 
 准备 LLVM-MinGW、VST3 SDK 头文件和 jsoncons 1.5.0。将相应的头文件目录赋给 `$vstSdk` 和 `$jsoncons`，并先构建 TypeScript SDK。
 
@@ -1741,3 +2244,87 @@ OSTFP 一旦超出归档大小限制，检查器就停止读取。只有 SDK 在
 取消测试使用相同的四个原生测试路径运行 check_saved_effect_mcp_cancellation.py --remove，在 SQLite 的 DELETE 和 WAL 模式下测试移除与 Undo 提交前后的取消。
 
 保存插入的原生测试还会通过 MCP 移除 CLAP，并在仅有 VST3 工厂的独立进程中重新打开该保存点。测试确认 CLAP 状态资源逐字节保留，同时剩余 VST3 恢复保存的增益和单声道 PCM。
+
+<a id="piano-roll-tools"></a>
+
+<a id="piano-roll-tools"></a>
+## 钢琴卷工具
+
+Python分数工作空间和单独的参考工具交换版本 1 JSON▁一个独立的Core 6.0.0 Clip.
+
+```mermaid
+sequenceDiagram
+  participant H as Workspace host
+  participant T as OSTF Tool
+  participant S as SQLite score
+  T->>H: Operation descriptor
+  H->>T: Request with revision and selected data
+  T->>H: Proposal with request SHA-256
+  H->>H: Validate and show preview for approval
+  H->>S: Apply approved change and record Undo atomically
+  S-->>H: Saved revision for reopen or Undo
+```
+
+| Operation | Target | ▁主机选择 | 工具建议 |
+|---|---|---|---|
+| `read-piano-roll` | `piano-roll-range` | 音轨、剪贴和出处选择窗口 | 唯相读取. 接收相交笔记并保存窗口中的 MIDI 事件 。 |
+| `place-notes` | `empty-note-clip` | 窗口和 host-reserved 说明 IDs | `{noteId,startTick,endTick,pitch}` ▁每个新注释。 ▁一个是空的,启用了有不相重叠的门的相接器 Clip。 |
+| `edit-note-gates` | `note-selection` | 窗口和所选投注 IDs | `{noteId,startTick,endTick}` 或 `{noteId,delete:true}` ▁每个已更改的注释。 注意身份区分了相重叠的投出. |
+| `edit-midi-event-values` | `midi-event-selection` | 窗口和所选已保存的事件 IDs | `{eventId,before,after}` 用于CC,PC,投管弯曲,通道压力或多声压. 保留位置、类型和地址。 |
+
+用途 `ostf-score-edit tool-describe` ▁为主描述符。 用于保存到的工具描述符 `TOOL.json`电话 `ostf-score-edit tool-request DB OP --base BASE --track TRACK --clip CLIP --ticks START END --tool-description TOOL.json`. 添加重复 `--new-id`, `--note` 或 `--event` 用于相应的编辑。 编辑需要 `edit-transaction`. 读取操作有自己的能力,从不进入写入交易.
+
+回来的 `request` 字符串编码了准确的UTF-8 JSON信封. 发送其字节而不重排 。 其产地 `input` 携带工作空间 `base`, `selection: {trackId,clipId,startTick,endTick,ids}` 相关决定 `notes` 或 `midiEvents` 数组为 IDs 保存的数值. 窗户是 half-open. 笔记 `startTick` 和 `endTick` 保留原有大门. 新建和修改的大门必须适合窗口内部以及支持的剪贴板. ▁如果原门与窗口相交叉,则可能删除该说明。 ID 被明确选中。
+
+回复文件包含 `{requestSha256,changes}`,其中摘要涵盖原始请求字节和 `changes` 包含 1–64 ▁从表格中分出一行. ▁主机供应所有保留备忘 IDs. 请求和答复各有一个 65,536-byte 限制. 编辑时,请打电话 `preview DB OP REPLY.json` 和 `apply DB OP REPLY.json` 具有相同的选择、描述和基础。 附加应用需要预览 `--approve TOKEN`. ▁主机在交易中重新计算并验证请求和候选. 请求不匹配、 停滞基数或停滞的 MIDI 值收益率 `SDK.STALE_ARTIFACT`. ▁不合格的操作、超量选择和无效的有效载荷域在保存前被拒绝。 不变的候选人不会产生退步 。 ▁该工具通过此协议没有路径或工作空间访问.
+
+```sh
+python -B examples/sdk/tools-editing/check_piano_roll_tools.py sdk/python/src
+```
+
+脚本测试了单独的主机和工具进程,选择和修订检查,所有5个可编辑的MIDI事件类型,在重开后持续输出并精确Undo. Python CLI预览覆盖了独立的Core. 依赖感-意识"Note"编辑,OSTFP编辑,本土插件传输和外部DAW验证有单独的接受要求.
+
+<a id="managed-project-sync"></a>
+## 管理项目同步
+
+▁在构建 TypeScript SDK 后从寄存器根中运行 。
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation sync --no-build-isolation
+```
+
+[Python▁主机](../../../../../../examples/sdk/tools-editing/managed_sync.py) · [Java 脚本客户端](../../../../../../examples/sdk/tools-editing/managed-sync-client.mjs) · [API](../../../sdk/python/README.md#managed-project-sync-preview) · [单独的本地引用](#verify-the-native-project-sync-binding)
+
+| Revision | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Host | 打开 | 添加缩放 | Undo | Redo | Undo | 新建编辑 |
+| Score | A | B | A | B | A | B |
+
+**EN** 开发轮在和谐编辑时保留所选的音符. 缩小到音符会减少比例选择. ▁一个单独的 JS 客户端跳转到版本 3 并拒绝延迟的修订 2. ▁主机拒绝修改 1 ▁即使分数字节再次匹配. ▁一个 in-memory 撤消级别. ▁无外部 DAW 或测试了磁盘回收。
+
+**日本语** 开发轮即使在更改和弦后仍维持所选的音符,而如果将功率缩小到音符上,则可以去除音标选择. JS客户端在另一个过程中会因收到音符而延迟被修订2. 修订1的建议即使恢复分数也会过期. Undo是内存上的一步. Recovery of external DAWs并保存失败是不符合条件的.
+
+**ES** (原始内容存档于2018-10-21) (中文(简体) ). La selección de notas se conserva al editar la armonía. 限制 la vista a notas se pierde la selección de escala.▁中国植物物种信息数据库. JS Rechaza la revisión 2 tardía tras la 3. 互联网档案馆的存檔,存档日期2013-12-21. (原始内容存档于2017-03-29). La revisión 1 cuduca aunque compicdan los bytes. 回忆录中的 " 迪斯科舞厅 " 和 " 迪斯克舞厅 " (Sin DAW Externo ni recuperación en Disco)
+
+**中文** ▁在和谐编辑后保留选中的注释 。 ▁当权限被缩小为注释时, 清除大小选择 。 ▁在修订3之后,独立的JS客户拒绝推迟修订2。
+
+<a id="stored-project-sync"></a>
+## 存储的工程同步
+
+运行 [管理的项目同步命令](#managed-project-sync) ▁要执行
+[SQLite 消费者](../../../../../../examples/sdk/tools-editing/stored_sync.py) ▁对已安装的 Python 开发轮。
+[API和追回规则](../../../sdk/python/README.md#stored-project-sync-preview) · [收款参考示例](#recover-a-lost-save-response-by-operation-id)
+
+| 储存修订 | 1 | 2–3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Writer | Create | ▁其他窗口 | 丢失回复后重试 | 撤消, 回复已丢失 | ▁其他窗口 | 重新打开的主机 |
+| 存储分数 | Original | Original | Edited | Original | Edited | Original |
+
+**EN** 相冲突的保存将本地编辑留给内存 。 ▁在丢弃前先审查两个版本. 重放修订稿5的收条不能覆盖修订稿6. ▁未保存的编辑无法幸存到会话的闭幕.
+
+**日本语** ▁即使保存相冲突,编辑中的分数仍然在内存中.▁在丢弃前检查两个内容. 修订版 6 将不会被覆盖,即使重新查询修订版 5 保存的结果. Unsave 编辑在会话关闭时丢失 。
+
+**ES** (原始内容存档于2018-10-12). Un coflicto conserva la edición local en memory. 修改 Antes de descartarla 版本。 5号协议没有6号协议。 (原始内容存档于2018-09-21) (英语). Los Cambios sin guardar se pierden al cerrar la sesión.
+
+**中文** 有待保存的保存时间仍然存在。 一本供双方使用的书。订正本5《订正生存订正本》6. 关闭通知没有保存。

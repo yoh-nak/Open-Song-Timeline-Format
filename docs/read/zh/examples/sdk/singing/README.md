@@ -3,10 +3,58 @@
 
 [![English](../../../../../images/nav/lang-en.svg)](../../../../en/examples/sdk/singing/README.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/examples/sdk/singing/README.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/examples/sdk/singing/README.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](README.md)
 
-[ɑ → s · i → y → ɛ](../../../../../../examples/sdk/singing/early-release.md#zh) · [IPA 24/48 kHz](../../../../../../examples/sdk/singing/timed-ipa.md#zh) · [120 → 80 → 150 BPM](../../../../../../examples/sdk/singing/tempo.md#zh)
-
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../examples/sdk/singing/README.md)
 
+
+[实验项目交换 · 洲际实验 ·](../note-exchange.md)
+
+[-我 -我 -没有](nasal-links.md) · [ɑ → y · +2 dB](join-level.md) · [RMS · 0 / 0.5 / 1](vowel-level.md) · [日本语](vowel-level.md#ja) · [Español](vowel-level.md#es) · [简体中文](vowel-level.md#zh)
+
+[25-70▁ms / PCM( PCM) 互联网档案馆的存檔,存档日期2013-12-02.](short-tail.md) · [日本语](short-tail.md#ja) · [Español](short-tail.md#es) · [简体中文](short-tail.md#zh)
+
+[CV · 25 分钟](short-cv.md) · [日本语](short-cv.md#ja) · [Español](short-cv.md#es) · [简体中文](short-cv.md#zh)
+
+[- 25分钟](short-links.md) · [日本语](short-links.md#ja) · [Español](short-links.md#es) · [简体中文](short-links.md#zh)
+
+[ɯ → ɑ · 音分](curve-links.md) · [日本语](curve-links.md#ja) · [Español](curve-links.md#es) · [简体中文](curve-links.md#zh)
+
+[ɑ → s · i → y → ɛ](early-release.md) · [日本语](early-release.md#ja) · [Español](early-release.md#es) · [简体中文](early-release.md#zh)
+
+[IPA 24/48 kHz](timed-ipa.md) · [日本语](timed-ipa.md#ja) · [Español](timed-ipa.md#es) · [简体中文](timed-ipa.md#zh)
+
+[120 → 80 → 150 BPM](tempo.md) · [日本语](tempo.md#ja) · [Español](tempo.md#es) · [简体中文](tempo.md#zh)
+
+[a → o](vowel-links.md) · [日本语](vowel-links.md#ja) · [Español](vowel-links.md#es) · [简体中文](vowel-links.md#zh)
+
+[p/b/m](nasal-context.md) · [IPA ɴ](nasal.md) · [日本语](nasal.md#ja) · [Español](nasal.md#es) · [简体中文](nasal.md#zh)
+
+[IPA t͡ɕ t͡s](affricates.md) · [日本语](affricates.md#ja) · [Español](affricates.md#es) · [简体中文](affricates.md#zh)
+
+[IPA ɕ ç ɸ](friction.md) · [日本语](friction.md#ja) · [Español](friction.md#es) · [简体中文](friction.md#zh)
+
+[IPA ɾ](tap.md) · [日本语](tap.md#ja) · [Español](tap.md#es) · [简体中文](tap.md#zh)
+
+[递增预览](refresh.md) · [日本语](refresh.md#ja) · [Español](refresh.md#es) · [简体中文](refresh.md#zh)
+
+[PCM 窗口](window.md) · [日本语](window.md#ja) · [Español](window.md#es) · [简体中文](window.md#zh)
+
+[/b d / -- -- 独立攻击](voiced.md) · [日本语](voiced.md#ja) · [Español](voiced.md#es) · [简体中文](voiced.md#zh)
+
+[/p t k/](stops.md) · [日本语](stops.md#ja) · [Español](stops.md#es) · [简体中文](stops.md#zh)
+
+[/m n l/](sonorants.md) · [日本语](sonorants.md#ja) · [Español](sonorants.md#es) · [简体中文](sonorants.md#zh)
+
+[呼吸释放](breath.md) · [日本语](breath.md#ja) · [Español](breath.md#es) · [简体中文](breath.md#zh)
+
+[词组动态](dynamics.md) · [日本语](dynamics.md#ja) · [Español](dynamics.md#es) · [简体中文](dynamics.md#zh)
+
+[Vibrato](vibrato.md) · [日本语](vibrato.md#ja) · [Español](vibrato.md#es) · [简体中文](vibrato.md#zh)
+
+[Legato](legato.md) · [日本语](legato.md#ja) · [Español](legato.md#es) · [简体中文](legato.md#zh)
+
+[/s/ · /h/](air.md) · [日本语](air.md#ja) · [Español](air.md#es) · [简体中文](air.md#zh)
+
+[SMF 1 = OSTF 核心 6.0.0](import-smf.md) · [日本语](import-smf.md#ja) · [Español](import-smf.md#es) · [简体中文](import-smf.md#zh)
 
 
 ```sh

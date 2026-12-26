@@ -291,6 +291,11 @@ Both entry points use the same functions as the public root. A compatible DAW or
 
 <a id="rendering-entry-points"></a>
 
+<a id="midi試聴とテイク採用のプレビュー"></a>
+### Preview of MIDI listening and take-up
+
+Development Version Python Independent Entrance [ostf_sdk.midi_session](python/README.md#midi-session-preview) binds the Core 6.0.0 selection to a Tools revision 1 proposal. Query start, stop and selected track audition separately. Keep existing takes and prepare a new take and Comp output together. Check the source and revision again before saving.[Examples and Validation Ranges](../examples/sdk/tool-session/README.md#installed-midi-session)
+
 <a id="renderingの機能別入口"></a>
 ## Rendering entry points
 
@@ -335,3 +340,13 @@ Studio's save workflow also exports MusicXML. When evaluating an SDK migration, 
 The first step updates docs and links. Common results need types and tests in both languages. General conversion, rendering and plugin connections need independent format-specific validation and can progress outside the 1.0 requirements.
 
 TypeScript and Python support opening tempo and repeat import into standalone Core. Both support static routing and explicit recording-window review when importing repeats into OSTFP. Distribution tests use SCOPE.json to verify the same exports at the root and in Conversion. [SDK coverage](../../../../sdk/SCOPE.json)
+
+<a id="project-sync-の購読管理"></a>
+### Project Sync
+
+Python version [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) receives the scope permitted by the host in ProjectView and updates each Subscription when ProjectSession changes.Undo and Redo use current privileges.[Examples](../examples/sdk/tools-editing/README.md#managed-project-sync) handles one-stage history on memory.
+
+<a id="project-sync-の条件付き保存"></a>
+### Project Sync
+
+Python version [StoredProjectSession](python/README.md#stored-project-sync-preview) manage the revision of the subscription and the revision of SQLite.[Example of recovery](../examples/sdk/tools-editing/README.md#stored-project-sync) Then, the operation saved and the current storage contents that have lost the response are closely matched.

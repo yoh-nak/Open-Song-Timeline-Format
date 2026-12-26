@@ -1,3 +1,4 @@
+import { checkBindingCapabilities } from "./check_binding_capabilities.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -89,7 +90,8 @@ if (report.distributionReportVersion === 2) {
     assert.ok([claims, offers, dependencies].every(Array.isArray), "Missing installed declarations for " + binding);
     declarations.push({ claims, offers, dependencies });
   }
-  assert.deepEqual(declarations[0], declarations[1], "Installed SDK declarations disagree across packages");
+  if (report.sdkVersion === "1.1.28") checkBindingCapabilities(...declarations);
+  else assert.deepEqual(declarations[0], declarations[1], "Installed SDK declarations disagree across packages");
   console.log("Verified the implementation profiles captured from both installed packages.");
 }
 for (const [field, operation] of [["installedMusicXmlTempoCases", "tempo"], ["installedMusicXmlRepeatCases", "repeat"]]) {

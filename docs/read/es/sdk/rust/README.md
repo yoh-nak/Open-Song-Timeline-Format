@@ -1,28 +1,38 @@
 <a id="rust-sdk-development-preview"></a>
-# SDK de Rust
+
+# Rust SDK
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/rust/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/rust/README.md) [![Español](../../../../images/nav/lang-es.svg)](README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/rust/README.md)
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../sdk/rust/README.md)
 
+
+
 <a id="ostfp-stable-reading"></a>
 
-## Lectura estable de OSTFP
+## Stable OSTFP reading
 
-El contrato estable de código fuente cubre la lectura acotada de OSTFP 1.4.0 con Core 5.4.0 y OSTFP 2.0.0 con Core 6.0.0. Admite ZIP32 con rutas ASCII y miembros almacenados o Deflate dentro del perfil indicado. La edición, la reproducción, ZIP64 y las demás interfaces tienen su propio alcance.
+El contrato de fuente estable abarca la lectura limitada de OSTFP 1.4.0/Core 5.4.0 y OSTFP 2.0.0/Core 6.0.0. Cubre ZIP32 con miembros almacenados o Deflados y caminos ASCII compatibles. Edición de proyectos, reproducción de medios, ZIP64 y las interfaces restantes tienen un alcance separado.
 
-Usa `inspect_ostfp_stored_zip` o proporciona un descompresor Deflate del anfitrión a `inspect_ostfp_zip32`. Conserva la inspección mientras se toman prestados los bytes. Verifica la partitura con `verify_ostfp_manifest_members`, `decode_ostfp_manifest_json` y `sha256`, y obtén el resumen con `inspect_score_overview`.
+Uso `inspect_ostfp_stored_zip` o pasar un host crudo-Deflate inflater para `inspect_ostfp_zip32`. Mantenga viva la inspección del archivo cuando se preste los bytes miembros exactos. Verificar el Puntaje con `verify_ostfp_manifest_members`, `decode_ostfp_manifest_json` y `sha256`, entonces llama `inspect_score_overview` en los bytes verificados.
 
-[Contrato de compatibilidad](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
-
-
+[Alcance de compatibilidad](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
 Lee el título y las pistas de una partitura OSTF para crear un catálogo escrito en Rust.
+
+<a id="package-c-binary-boundary"></a>
+
+<a id="use-a-compatible-package-c-dll-from-a-rust-executable"></a>
+## Usar un paquete compatible con DLL de un ejecutable en Rust
+
+El contrato fuente Rust cubre la recompilación de una aplicación Rust. Para aplicaciones Windows x64 que necesitan cambiar un DLL OSTFP compatible mientras mantiene el ejecutable Rust fijo, utilice el paquete C ABI 1. El ejemplo independiente verifica la versión y requiere exportaciones antes de solicitar un informe de apertura revisado. [Consumo de óxido y repetición](../../examples/sdk/package-c-rust/README.md)
+
+La puntuación estable C ABI v1 cubre el título leídos de las puntuaciones básicas independientes. Un cliente compilado puede cargar un cliente compatible Rust-built biblioteca compartida para la misma OS y arquitectura. La reutilización directa de las bibliotecas nativas de Rust en las versiones de compilador sigue dependiendo del compilador. [Compatibilidad y repetición de partituras C ABI](score-c-abi/README.md) · [Diagnóstico de compilador E0514](https://doc.rust-lang.org/error_codes/E0514.html)
 
 <a id="use-the-crate-from-a-separate-application"></a>
 ## Usar el crate desde una aplicación independiente
 
-Prepare un archivo local de Cargo desde la raíz del repositorio. El archivo se usa como dependencia local.
+Construya un archivo Cargo local de la raíz del repositorio. El archivo Cargo es para uso local.
 
 ```sh
 cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml

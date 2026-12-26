@@ -2,6 +2,10 @@
 
 [![English](../../../../images/nav/lang-en.svg)](README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/source-separation/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/source-separation/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/source-separation/README.md)
 
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../sdk/source-separation/README.md)
+
+
+
 <a id="planar"></a>
 
 ## Offline clip integration · 2026.12.21-rc.4
@@ -27,10 +31,6 @@ Capture a stable selection and its edit revision. Keep the module loaded until t
 Use disjoint output planes with capacity ≥ frames. Provide 1–65536 frames per block and finite input in [−1, 1]. Status 1 means invalid input, 2 allocation failure, 3 cancellation, 4 I/O failure and 5 unsupported method. On failure accepted_frames counts discarded work, even when it equals the clip length.
 
 ## Whole-clip HPSS
-
-Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../sdk/source-separation/README.md)
-
-
 
 Use this C++17 preview in an editor or a plug-in worker to turn down attacks during practice. Call the C function once per clip outside the audio callback. No OSTF file or model is required.
 

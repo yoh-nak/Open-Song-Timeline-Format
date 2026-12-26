@@ -16,6 +16,7 @@ Read scores, notes, timing and history
 | [CoreInspection](#coreinspection) | Display a score's basic information while retaining its original bytes. | Read a supported Core score's title, version, PPQ and unmodified byte sequence. |
 | [CoreInterchangeInspection](#coreinterchangeinspection) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [CoreLyricWindow](#corelyricwindow) | Send a selected vocal passage to another editor with its lyrics. | Read the notes, including those with no lyrics, the alignment groups and a lookup from unit ID to text. |
+| [CoreMeterPoint](#coremeterpoint) | I want to show a group of beats and beats | Get the original Tick, spur and saved spur group. |
 | [CoreMigrationSource](#coremigrationsource) | Find blockers before migrating an older score. | Inspect the original, its version, declared assets and migration blockers. |
 | [CoreNotePlacement](#corenoteplacement) | Specify a pitch and song-wide start and end positions | Pass a MIDI pitch, an integer Source Tick range and a Note ID. |
 | [CoreResourceStructureDiagnostic](#coreresourcestructurediagnostic) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -26,6 +27,8 @@ Read scores, notes, timing and history
 | [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
 | [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [CoreTakeGroupInspection](#coretakegroupinspection) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
+| [CoreTempoMeterMap](#coretempometermap) | I want to list the tempo and spur point in the same time axis | Read PPQ, two independent maps and the start and length of each measure. |
+| [CoreTempoPoint](#coretempopoint) | I want to get the BPM of the saved tempo point without error | You can get the default number of original Tick and quarter note BPM. |
 | [CoreTitleEditPreview](#coretitleeditpreview) | Preview a title change before committing the edit. | Compare the before and after identities. For a package, also check the impact on related documents. |
 | [CoreVisitNote](#corevisitnote) | Distinguish repeated appearances of one written note. | Use Visit ID and playback position for each occurrence. Trace its source clip, note ID and original interval through the note. |
 | [CoreVocalReferenceInspection](#corevocalreferenceinspection) | Check lyrics, voices and notes before handing data to a singing application. | See whether the inspected vocal references match their targets in the score. |
@@ -44,6 +47,7 @@ Read scores, notes, timing and history
 | [inspect_supplied_core_resource](#inspect_supplied_core_resource) | Check that a received file matches a standalone score resource by ID | Read the saved URI and the digest of the supplied bytes. A pin mismatch raises a diagnostic. |
 | [NativeHistoryEntry](#nativehistoryentry) | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. |
 | [NativeHistoryValidation](#nativehistoryvalidation) | Inspect the edit history stored in a package. | Trace each history entry to its saved target to find inconsistencies. |
+| [plan_transport_block](#plan_transport_block) | I want to specify the reading section of the playback block, including stops, seeks and loops. | It does not depend on the audio device, you can get the playback section and the following position. |
 | [preview_core_subtitle_addition](#preview_core_subtitle_addition) | Preview adding a subtitle to a song that has none. | Get a preview that can be compared with the original identity. |
 | [preview_core_subtitle_edit](#preview_core_subtitle_edit) | Preview replacing an existing subtitle. | Compare the original score with the preview of the replacement. |
 | [preview_core_subtitle_removal](#preview_core_subtitle_removal) | Preview adding or removing the score subtitle. | Compare the field before and after the proposed change. |
@@ -52,6 +56,7 @@ Read scores, notes, timing and history
 | [read_core_midi_event_window](#read_core_midi_event_window) | Show CC, aftertouch and bend points for a selected clip in a controller lane. | Read each saved MIDI value and its original position within the selected passage. |
 | [read_core_note_window](#read_core_note_window) | Find saved notes sounding in a piano-roll selection. | Read each overlapping note's track, clip, pitch or drum slot and original start and end ticks, including notes that began before the selection. |
 | [read_core_phoneme_window](#read_core_phoneme_window) | Show where a singer starts a consonant before the note. | Get each written phoneme with its complete score interval, clip offset and lyric unit. |
+| [read_core_tempo_meter_map](#read_core_tempo_meter_map) | I want to display DAW temporal and meter markers in the middle of the song | You can get all core tempo points and spur points with original Source Tick. |
 | [read_core_visit_note_window](#read_core_visit_note_window) | Show the notes selected on each pass through a repeated bar. | For overlapping notes, read the Visit ID, source position, pitch or drum slot and playback start/end ticks after per-track fixed or silent Parts and cuts. |
 | [read_notation_multi_measure_rests](#read_notation_multi_measure_rests) | Get multi-measure rest ranges for display | Return the start and exclusive end of each multi-measure rest in written order. |
 | [remove_core_subtitle](#remove_core_subtitle) | Remove a saved subtitle. | Get output with the subtitle field removed. |
@@ -59,6 +64,8 @@ Read scores, notes, timing and history
 | [replace_core_subtitle](#replace_core_subtitle) | Correct the wording of an existing subtitle. | Get output containing the replacement subtitle. |
 | [replace_core_title](#replace_core_title) | Change the song title stored in a score. | Get the updated score in a supported format. An OSTFP package has a separate title. |
 | [set_candidate_core_subtitle](#set_candidate_core_subtitle) | Set a subtitle in a standalone 6.0 score or supported package. | Receive the edited output separately from the original input. |
+| [stage_core_midi_event_values](#stage_core_midi_event_values) | I want to edit the selected MIDI event value without screen |Stage selected MIDI values in a reviewed Core score.|
+| [stage_core_note_edits](#stage_core_note_edits) | I want to move, stretch, and delete the above notes in the same clip. | Identifiers and selections of the original can be confirmed and saved candidates can be obtained. |
 | [stage_core_note_placements](#stage_core_note_placements) | Stage reviewed pitches and times in an empty melodic Clip | Verify the destination and original bytes, reject overlaps and return a candidate with only the Note array changed. |
 | [stage_notation_beams](#stage_notation_beams) | Group beams by beat and split them before selected notes | Records beams and partial beams per voice and returns a score candidate with playback preserved. |
 | [stage_notation_courtesy_accidentals](#stage_notation_courtesy_accidentals) | Add courtesy accidentals to principal or grace notes | Return a candidate score with courtesy signs in the selected enclosures while preserving pitch. |
@@ -75,6 +82,7 @@ Read scores, notes, timing and history
 | [stage_notation_splits](#stage_notation_splits) | Split and tie written notes while preserving playback | Return a candidate score with notes or chords split and tied at the selected positions. |
 | [stage_notation_transposition](#stage_notation_transposition) | Create a part for a transposing instrument while preserving the sounding pitches in playback | Sets the written-to-sounding interval and returns a score candidate with updated notation, including key signatures and tied notes. |
 | [stage_piano_score](#stage_piano_score) | Enter both piano hands on the grand staff and move notes to another staff while keeping the same playing hand | Combines treble and bass staves in one part and returns a score candidate with only the display staff changed for the selected notes. Each hand can use single and double dots and different tuplets. |
+| [TransportBlock](#transportblock) | I want to receive the processing result of the playback block | You can check the number of reading sections and silent frames, and the following playback status. |
 | [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | Check takes and the saved comp before switching takes. | Inspect take references, ranges and selections. Choose the function for the document version and use diagnostics to find errors. |
 | [validate_core_interchange](#validate_core_interchange) | Inspect external source material and its targets in a score. | Check original references, digests and targets to identify required resources and deferred targets. |
 | [validate_core_resource_structure](#validate_core_resource_structure) | Show where resource declarations in a standalone score are invalid. | Inspect the resource entries and locate structural issues using their diagnostics. |
@@ -187,6 +195,33 @@ CoreLyricWindow
 **Used by** [read_core_lyric_window](score.md#read_core_lyric_window)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2026)
+
+## CoreMeterPoint
+
+[JA](../../../../ja/sdk/reference/python/score.md#coremeterpoint) · [ES](../../../../es/sdk/reference/python/score.md#coremeterpoint) · [ZH](../../../../zh/sdk/reference/python/score.md#coremeterpoint)
+
+**When to use**　I want to show a group of spur and spur.
+
+**What you get**　Get the original Tick, spur and saved spur group.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Source Tick, time signature and optional authored denominator-unit groups.
+
+~~~python
+CoreMeterPoint
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `source_tick: int` | — |
+| `numerator: int` | — |
+| `denominator: int` | — |
+| `beat_groups: tuple[int, ...] \| None` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L21) · [Operation contract](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map)
 
 ## CoreMigrationSource
 
@@ -453,6 +488,62 @@ CoreTakeGroupInspection
 **Used by** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1532)
+
+## CoreTempoMeterMap
+
+[JA](../../../../ja/sdk/reference/python/score.md#coretempometermap) · [ES](../../../../es/sdk/reference/python/score.md#coretempometermap) · [ZH](../../../../zh/sdk/reference/python/score.md#coretempometermap)
+
+**When to use**　I want to list the tempo and spur point in the same time axis.
+
+**What you get**　Read PPQ, two independent maps and the start and length of each measure.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+The two independent maps on one original Score Tick clock.
+
+~~~python
+CoreTempoMeterMap
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `ppq: int` | — |
+| `duration_ticks: int \| None` | — |
+| `bar_origin: int \| None` | — |
+| `tempos: tuple[CoreTempoPoint, ...]` | — |
+| `meters: tuple[CoreMeterPoint, ...]` | — |
+
+**Used by** [read_core_tempo_meter_map](score.md#read_core_tempo_meter_map)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L31) · [Operation contract](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map)
+
+## CoreTempoPoint
+
+[JA](../../../../ja/sdk/reference/python/score.md#coretempopoint) · [ES](../../../../es/sdk/reference/python/score.md#coretempopoint) · [ZH](../../../../zh/sdk/reference/python/score.md#coretempopoint)
+
+**When to use**　I want to get the BPM of the saved tempo point without any error.
+
+**What you get**　You can get the default number of original Tick and quarter note BPM.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Source Tick and exact reduced quarter-note BPM fraction.
+
+~~~python
+CoreTempoPoint
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `source_tick: int` | — |
+| `bpm_numerator: str` | — |
+| `bpm_denominator: str` | — |
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L12) · [Operation contract](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map)
 
 ## CoreTitleEditPreview
 
@@ -776,7 +867,7 @@ export_notation_multi_measure_rests(source: bytes | bytearray, target: str, allo
 
 **Returns** `tuple[ByteSequence | None, tuple[str, ...]]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1320) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/multi-rests.py#L25)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1393) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/multi-rests.py#L25)
 
 ## inspect_core
 
@@ -864,7 +955,7 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **Returns** `CoreInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3686)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [Operation contract](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3730)
 
 ## inspect_supplied_core_resource
 
@@ -943,6 +1034,28 @@ NativeHistoryValidation
 **Used by** [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L27)
+
+## plan_transport_block
+
+[JA](../../../../ja/sdk/reference/python/score.md#plan_transport_block) · [ES](../../../../es/sdk/reference/python/score.md#plan_transport_block) · [ZH](../../../../zh/sdk/reference/python/score.md#plan_transport_block)
+
+**When to use**　I want to specify the reading section of the playback block, including stops, seeks and loops.
+
+**What you get**　It does not depend on the audio device, you can get the playback section and the following position.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Plan a finite block starting at a host-selected playback frame.
+
+~~~python
+plan_transport_block(position_frame: int, total_frames: int, block_frames: int, *, playing: bool, loop: tuple[int, int] | None=None, max_spans: int) -> TransportBlock
+~~~
+
+**Call** `plan_transport_block(position_frame, total_frames, block_frames, playing=playing, loop=loop, max_spans=max_spans)`
+
+**Returns** `TransportBlock`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core_transport.py#L18) · [Operation contract](../../API_REFERENCE.md#plan-a-playback-frame-block) · [Usage example](../../../../../../examples/sdk/check_transport_block.py#L42)
 
 ## preview_core_subtitle_addition
 
@@ -1134,7 +1247,29 @@ read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str,
 
 **Returns** `list[CoreWindowPhoneme]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [Operation contract](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [Usage example](../../../../../../examples/sdk/phoneme-window/read.py#L5)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [Operation contract](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [Usage example](../../../../../../examples/sdk/phoneme-window/check_candidates.py#L54)
+
+## read_core_tempo_meter_map
+
+[JA](../../../../ja/sdk/reference/python/score.md#read_core_tempo_meter_map) · [ES](../../../../es/sdk/reference/python/score.md#read_core_tempo_meter_map) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_tempo_meter_map)
+
+**When to use**　I want to display DAW temporane and meter markers until the middle of the song.
+
+**What you get**　You can get all core tempo points and spur points with original Source Tick.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Read the ordered step tempos and meters authored in a Core 5.4 or 6.0 score.
+
+~~~python
+read_core_tempo_meter_map(source: bytes | bytearray, max_input_bytes: int, max_points: int) -> CoreTempoMeterMap
+~~~
+
+**Call** `read_core_tempo_meter_map(source, max_input_bytes, max_points)`
+
+**Returns** `CoreTempoMeterMap`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L45) · [Operation contract](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map) · [Usage example](../../../../../../examples/sdk/check_core_tempo_meter_map.py#L41)
 
 ## read_core_visit_note_window
 
@@ -1182,7 +1317,7 @@ read_notation_multi_measure_rests(source: bytes | bytearray, include_suggestions
 
 **Returns** `tuple[tuple[int, int], ...]`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1313) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/compatibility.py#L83)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1386) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/compatibility.py#L83)
 
 ## remove_core_subtitle
 
@@ -1294,6 +1429,50 @@ set_candidate_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 [Declaration](../../../../../../sdk/python/src/ostf_sdk/_core.py#L204) · [Operation contract](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
 
+## stage_core_midi_event_values
+
+[JA](../../../../ja/sdk/reference/python/score.md#stage_core_midi_event_values) · [ES](../../../../es/sdk/reference/python/score.md#stage_core_midi_event_values) · [ZH](../../../../zh/sdk/reference/python/score.md#stage_core_midi_event_values)
+
+**When to use**　I want to edit the selected MIDI event value without screen.
+
+**What you get**Stage selected MIDI values in a reviewed Core score.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core) · [OSTF Tools](../../../../../OVERVIEW.md#tools)
+
+Stage MIDI value changes as event ID to (before, after) pairs within a reviewed selection.
+
+~~~python
+stage_core_midi_event_values(source: bytes | bytearray, changes: Mapping[str, tuple[int, int]], *, track_id: str, clip_id: str, start_tick: int, end_tick: int, selected_event_ids: Sequence[str], expected_sha256: str, max_input_bytes: int, max_checks: int) -> ByteSequence
+~~~
+
+**Call** `stage_core_midi_event_values(source, changes, track_id=track_id, clip_id=clip_id, start_tick=start_tick, end_tick=end_tick, selected_event_ids=selected_event_ids, expected_sha256=expected_sha256, max_input_bytes=max_input_bytes, max_checks=max_checks)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core_midi_edit.py#L20) · [Operation contract](../../API_REFERENCE.md#stage-existing-core-midi-event-values) · [Usage example](../../../../../../examples/sdk/tools-editing/check_headless_midi_edit.py#L81)
+
+## stage_core_note_edits
+
+[JA](../../../../ja/sdk/reference/python/score.md#stage_core_note_edits) · [ES](../../../../es/sdk/reference/python/score.md#stage_core_note_edits) · [ZH](../../../../zh/sdk/reference/python/score.md#stage_core_note_edits)
+
+**When to use**　I want to move, stretch, and delete the above notes in the same clip.
+
+**What you get**　Identifiers and selections of the original can be confirmed and saved candidates can be obtained.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Stage selected Notes in one standalone Core Clip. A Source Tick pair replaces the gate, None deletes.
+
+~~~python
+stage_core_note_edits(source: bytes | bytearray, changes: Mapping[str, tuple[int, int] | None], *, track_id: str, clip_id: str, selected_note_ids: Sequence[str], expected_sha256: str, max_input_bytes: int, max_checks: int) -> ByteSequence
+~~~
+
+**Call** `stage_core_note_edits(source, changes, track_id=track_id, clip_id=clip_id, selected_note_ids=selected_note_ids, expected_sha256=expected_sha256, max_input_bytes=max_input_bytes, max_checks=max_checks)`
+
+**Returns** `ByteSequence`
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core_note_edit.py#L41) · [Operation contract](../../API_REFERENCE.md#stage-direct-core-note-edits) · [Usage example](../../../../../../examples/sdk/tools-editing/check_direct_note_edits.py#L48)
+
 ## stage_core_note_placements
 
 [JA](../../../../ja/sdk/reference/python/score.md#stage_core_note_placements) · [ES](../../../../es/sdk/reference/python/score.md#stage_core_note_placements) · [ZH](../../../../zh/sdk/reference/python/score.md#stage_core_note_placements)
@@ -1336,7 +1515,7 @@ stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str]=()) 
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1211) · [Operation contract](../../API_REFERENCE.md#beams-by-beat) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.py#L14)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1283) · [Operation contract](../../API_REFERENCE.md#beams-by-beat) · [Usage example](../../../../../../examples/sdk/notation-melody/beams.py#L14)
 
 ## stage_notation_courtesy_accidentals
 
@@ -1358,7 +1537,7 @@ stage_notation_courtesy_accidentals(source: bytes | bytearray, courtesy: Sequenc
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1279) · [Operation contract](../../API_REFERENCE.md#courtesy-accidentals) · [Usage example](../../../../../../examples/sdk/notation-melody/courtesy.py#L16)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1351) · [Operation contract](../../API_REFERENCE.md#courtesy-accidentals) · [Usage example](../../../../../../examples/sdk/notation-melody/courtesy.py#L16)
 
 ## stage_notation_ending
 
@@ -1380,7 +1559,7 @@ stage_notation_ending(source: bytes | bytearray, final_bar_ticks: int, right_bar
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1222) · [Operation contract](../../API_REFERENCE.md#closing-measures-and-barlines) · [Usage example](../../../../../../examples/sdk/notation-melody/ending.py#L18)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1294) · [Operation contract](../../API_REFERENCE.md#closing-measures-and-barlines) · [Usage example](../../../../../../examples/sdk/notation-melody/check_beam_pickups.py#L50)
 
 ## stage_notation_grace_notes
 
@@ -1402,7 +1581,7 @@ stage_notation_grace_notes(source: bytes | bytearray, graces: Sequence[tuple[str
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1270) · [Operation contract](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [Usage example](../../../../../../examples/sdk/notation-melody/grace.py#L18)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1342) · [Operation contract](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [Usage example](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L513)
 
 ## stage_notation_jump
 
@@ -1424,7 +1603,7 @@ stage_notation_jump(source: bytes | bytearray, jump_after: int, return_stop: int
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1240) · [Operation contract](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Usage example](../../../../../../examples/sdk/notation-melody/jump.py#L17)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1312) · [Operation contract](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [Usage example](../../../../../../examples/sdk/notation-melody/jump.py#L17)
 
 ## stage_notation_marks
 
@@ -1446,7 +1625,7 @@ stage_notation_marks(source: bytes | bytearray, marks: Sequence[tuple[str, str]]
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1252) · [Operation contract](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Usage example](../../../../../../examples/sdk/notation-melody/compatibility.py#L86)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1324) · [Operation contract](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [Usage example](../../../../../../examples/sdk/notation-melody/compatibility.py#L86)
 
 ## stage_notation_melody
 
@@ -1468,7 +1647,7 @@ stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], so
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1162) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.py#L16)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1234) · [Operation contract](../../API_REFERENCE.md#native-melody-editing) · [Usage example](../../../../../../examples/sdk/notation-melody/edit.py#L16)
 
 ## stage_notation_multi_measure_rests
 
@@ -1490,7 +1669,7 @@ stage_notation_multi_measure_rests(source: bytes | bytearray, ranges: Sequence[t
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1305) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/compatibility.py#L85)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1378) · [Operation contract](../../API_REFERENCE.md#multi-measure-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/compatibility.py#L85)
 
 ## stage_notation_phrasing
 
@@ -1512,7 +1691,7 @@ stage_notation_phrasing(source: bytes | bytearray, symbols: Sequence[tuple[str, 
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1261) · [Operation contract](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Usage example](../../../../../../examples/sdk/notation-melody/phrasing.py#L17)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1333) · [Operation contract](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [Usage example](../../../../../../examples/sdk/notation-melody/phrasing.py#L17)
 
 ## stage_notation_repeats
 
@@ -1534,7 +1713,7 @@ stage_notation_repeats(source: bytes | bytearray, repeats: Sequence[tuple[int, i
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1231) · [Operation contract](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Usage example](../../../../../../examples/sdk/notation-melody/repeats.py#L17)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1303) · [Operation contract](../../API_REFERENCE.md#repeats-and-alternate-endings) · [Usage example](../../../../../../examples/sdk/notation-melody/repeats.py#L17)
 
 ## stage_notation_rests
 
@@ -1556,7 +1735,7 @@ stage_notation_rests(source: bytes | bytearray, rests: Sequence[tuple[str, int, 
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1297) · [Operation contract](../../API_REFERENCE.md#split-and-combine-rests) · [Usage example](../../../../../../examples/sdk/notation-melody/rests.py#L17)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1370) · [Operation contract](../../API_REFERENCE.md#musicxml-interchange-documented-develop-profile) · [Usage example](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L31)
 
 ## stage_notation_spelling
 
@@ -1578,7 +1757,7 @@ stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1187) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/spelling.py#L15)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1259) · [Operation contract](../../API_REFERENCE.md#key-signatures-and-spelling) · [Usage example](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L228)
 
 ## stage_notation_splits
 
@@ -1600,7 +1779,7 @@ stage_notation_splits(source: bytes | bytearray, splits: Sequence[tuple[str, int
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1289) · [Operation contract](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [Usage example](../../../../../../examples/sdk/notation-melody/splits.py#L16)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1361) · [Operation contract](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [Usage example](../../../../../../examples/sdk/notation-melody/move_staff.py#L510)
 
 ## stage_notation_transposition
 
@@ -1622,7 +1801,7 @@ stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1195) · [Operation contract](../../API_REFERENCE.md#transposing-instruments) · [Usage example](../../../../../../examples/sdk/notation-melody/transpose.py#L14)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1267) · [Operation contract](../../API_REFERENCE.md#transposing-instruments) · [Usage example](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L278)
 
 ## stage_piano_score
 
@@ -1644,7 +1823,36 @@ stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: 
 
 **Returns** `ByteSequence`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1172) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/piano.py#L22)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1244) · [Operation contract](../../API_REFERENCE.md#piano-grand-staff) · [Usage example](../../../../../../examples/sdk/notation-melody/check_beam_pickups.py#L22)
+
+## TransportBlock
+
+[JA](../../../../ja/sdk/reference/python/score.md#transportblock) · [ES](../../../../es/sdk/reference/python/score.md#transportblock) · [ZH](../../../../zh/sdk/reference/python/score.md#transportblock)
+
+**When to use**　I want to receive the processing result of the playback block.
+
+**What you get**　You can check the number of reading sections and silent frames, and the following playback status.
+
+**Relevant part of OSTF**　[Core](../../../../../OVERVIEW.md#core)
+
+Playback spans (start frame, frame count), then silence and the next state.
+
+~~~python
+TransportBlock
+~~~
+
+**Public members**
+
+| Declaration | Description |
+|---|---|
+| `spans: tuple[tuple[int, int], ...]` | — |
+| `silence_frames: int` | — |
+| `next_frame: int` | — |
+| `playing: bool` | — |
+
+**Used by** [plan_transport_block](score.md#plan_transport_block)
+
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_core_transport.py#L9) · [Operation contract](../../API_REFERENCE.md#plan-a-playback-frame-block)
 
 ## validate_candidate_core_take_groups
 
@@ -1666,7 +1874,7 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 **Returns** `CoreTakeGroupInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L571)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [Operation contract](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [Usage example](../../../../../../examples/sdk/tool-session/session.py#L76)
 
 ## validate_core_interchange
 
@@ -1754,7 +1962,7 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **Returns** `CoreSpecialTrackReferenceInspection`
 
-[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3444)
+[Declaration](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [Operation contract](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [Usage example](../../../../../../sdk/python/tests/test_bytes.py#L3488)
 
 ## validate_core_take_groups
 

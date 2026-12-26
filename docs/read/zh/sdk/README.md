@@ -6,15 +6,17 @@
 
 
 
-[Keys 0.25.0-rc.1 · 双声部键盘演奏](../../../../sdk/instrument-dsp/START.en.md)
+[密钥 0.26.0-rc.1 ▁* 播放一个 two-part 键盘安排](../../../../sdk/instrument-dsp/START.en.md)
 
 [离线分离持续音和打击音](source-separation/README.md)
 
-[比较音频测量结果并审核编辑建议](../../../../examples/sdk/audio-analysis/README.md)
+[比较音频测量结果并审核编辑建议](../examples/sdk/audio-analysis/README.md)
 
 可从 GitHub Releases 安装正式版 SDK 1.1.27。规范与 SDK 分别管理版本。本分支的范围表也列出正在开发的功能。
 
 [读取持续音期间的 MIDI 消息](../../../guides/zh/score.md#midi-messages) · [读取提前进入的辅音](../../../guides/zh/score.md#phoneme-window) · [读取所选唱段的音符和歌词](../../../guides/zh/score.md#lyric-window)
+
+[钢琴卷和MIDI编辑成熟度](../../../../sdk/features/maturity.zh.md#area-midi-editing) · [使用不带屏幕的 DAW 编辑的设计和操作](HEADLESS_DAW.ja.md)
 
 [按应用用途选择 SDK，并运行 C++ 和 Rust 示例](../../../OVERVIEW.zh.md#choose-sdk)
 
@@ -151,6 +153,16 @@ node --experimental-transform-types tools/check_typescript_sdk_source.mjs
 ### 重新启动 Efficient Exchange 接收
 
 在应用程序方面,将检查的请求和答案的原始工作保存为对。在重新启动时,将原始对转移到恢复API,并将其与新测试的缺陷范围组成。完成的 blob 将用于整个直径和长度的合并后。保存前和保存期由应用程序管理。共用样本请参见 fixtures/efficient-blob-cases.json 的 resume-with-retained-pieces。
+
+<a id="midi-audition-and-take-adoption"></a>
+### MIDI 试镜和收养
+
+ [Python▁会话预览](python/README.md#midi-session-preview) 连接一个修订版 1 工具, 用于主机调用回调, 用于选择、 试镜、 原子采纳和 Undo 。 [安装的消费者](../examples/sdk/tool-session/README.md#installed-midi-session)
+
+<a id="score-edit-cli-preview"></a>
+### 分数编辑 CLI 预览
+
+请使用 [开发 Python CLI](python/README.md#score-workspace--python-cli-preview) 以审查、保存和取消本地 SQLite 工作副本中的速度编辑、注释分出或缩放添加。 [运行6个已安装的轮子](../examples/sdk/tools-editing/README.md#compare-score-edits).
 
 <a id="ostfp-validator-cli"></a>
 ### OSTFP 验证器 CLI
@@ -316,3 +328,13 @@ JSON的 `verified` 序列包含原始和后转换的Render ID、ZIP ID、Product
 如果您将准备好的会议投影到固定0.7 `project-candidate` 為 `--prepared-session FILE.json` 要指定。JSON的 `participants` 正确的整数。 `maxDocumentBytes` 要指定。成功报告 `preparedSession` 顯示 0.7 snapshots 的識別符和原始 Visit 和座標 `anchor` 包括在其中。
 
 `ostf-validate --audio-take-groups --auto FILE.ostfp` 确定固定OSTFP 1.4.0 和候选OSTFP 2.0.0,并检查保存时的Comp选择和Visit指定。诊断包括Production的会员护照、JSON Pointer和对象ID。终端代码是 0 没有诊断,1 是诊断或阅读和格式错误,2 是论点或文件输入错误。
+
+<a id="managed-project-sync"></a>
+### 管理项目同步
+
+Python 开发预览 [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) 显示项目会议、项目查看和订阅,以更新范围背景和一个模拟倒置/重置级别。 [安装了主机和 JS 重放](../examples/sdk/tools-editing/README.md#managed-project-sync). 持久性和独立性 DAWs 继续分开。
+
+<a id="stored-project-sync"></a>
+### 存储的工程同步
+
+Python 开发预览 [StoredProjectSession](python/README.md#stored-project-sync-preview) 将有条件的 SQLite 保存和确认的重新装入到项目会议 。 [两次连接和失联反应](../examples/sdk/tools-editing/README.md#stored-project-sync). ▁没有自动合并,处理未保存编辑的崩溃恢复或独立的 DAW 验证.

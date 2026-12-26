@@ -2,13 +2,18 @@
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/source-separation/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/source-separation/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/source-separation/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](README.md)
 
+本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../sdk/source-separation/README.md)
+
+
+
 <a id="planar"></a>
 
-## 离线片段集成 · 2026.12.21-rc.4
+<a id="offline-clip-integration--20261221-rc4"></a>
+## 离线夹集成 − 2026.12.21-rc.4.
 
-在宿主的工作线程中调用 [ostf_separation_planar_v1](../../../../../sdk/source-separation/include/ostf_separation.h)。传入片段在时间线上的首帧、一个或两个独立的 float 声道数组和两组输出缓冲区。HPSS 的引导参数为空，pitch-comb 按相对片段起点的音符位置处理。可查询两个输出的角色。暂不支持按乐器分离。
+Run [ostf_separation_planar_v1](../../../../../sdk/source-separation/include/ostf_separation.h) 在一个主机上工作,以获得一个选中的剪辑。 传出片段的第一个时间框架,一到两架相接相接的浮点飞机和两组目的地飞机. 选择带无向导的 HPSS 或带剪接相接注释的 pitch-comb 。 方法描述器提供了这两个角色. 仪器源源未出。
 
-开始时和每块处理后会报告进度。回调返回非零值即可取消，包括最后一块。调用期间独占缓冲区，仅在返回 0 时写入两条音轨。此方法暂存两份完整输出，长音频可使用原有的分块接口。旧版本不含此符号。
+进度回调为0并在每个相接区块后运行. 返回非零以取消, 包括在最后一个区块 。 仅在状态 0后发布两首曲目. 在整个过程中保持缓冲装置的私人性和有效性. ▁这个离线路由阶段 都完全输出为内存。 ▁对于长会话,使用现有的块回调. 更古老的二进制缺少这个符号.
 
 ~~~c
 ostf_separation_planes_v1 pcm = {
@@ -20,17 +25,14 @@ int status = ostf_separation_planar_v1(
     4096, &pcm, NULL, NULL, &result);
 ~~~
 
-[planar_host](../../../../../sdk/source-separation/examples/installed-c/planar.c) → [clip_worker](../../../../../sdk/source-separation/examples/installed-c/worker.c) → [C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) → outputs[role][channel]
+[planar_host](../../../../../sdk/source-separation/examples/installed-c/planar.c) → [clip_worker](../../../../../sdk/source-separation/examples/installed-c/worker.c) → [C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) ▁• 产出[角色][频道]
 
-固定所选音频并记录编辑版本。复制输出角色名称后再卸载模块。若源音频已变更则丢弃结果，否则在 result.input_start 同时插入两条音轨。示例使用独立动态模块，不依赖特定插件格式。
+获取一个稳定的选择及其编辑版本. 将模块加载到工人返回为止,▁您已经复制了任何借用的角色串. ▁在编辑器线索上,▁如果源头改变, 拒绝▁stale▁结果. 将两个音轨一起插入 result.input_start. 示例加载本地模块,▁无 DAW ▁或者说 plug-in 格式依赖。
 
-输入必须是 −1 到 1 之间的有限值，每块 1 到 65536 帧。每个输出至少容纳全部帧，缓冲区不得重叠。错误码 1 表示参数无效，2 表示内存不足，3 表示取消，4 表示输入输出错误，5 表示方法不可用。即使 accepted_frames 等于总帧数，失败时也要丢弃全部结果。
+使用容量为% 1 帧的断接输出平面. 提供 1–65536 ▁每个区块和有限输入的帧 [−1, 1]. 状态 1 表示无效输入, 2 分配失败, 3 取消, 4 I/O 失败和 5 ▁不支持的方法. 失败时 accepted_frames 计算被丢弃的工作,即使它等于剪辑长度。
 
-## 整段音频的 HPSS
-
-本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../sdk/source-separation/README.md)
-
-
+<a id="whole-clip-hpss"></a>
+## ▁全剪 HPSS 系统
 
 此 C++17 预览版可在练习时降低打击音量。在编辑器或插件的工作线程中对每个片段调用一次 C 函数。请勿在音频回调中调用。无需 OSTF 文件或模型。
 
@@ -64,11 +66,12 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ## pitch-guided
 
-### 2026.12.21-rc.3
+<a id="20261221-rc3"></a>
+### 2026.12.21-rc.3 (中文(简体) ).
 
-Python 示例 --refine-harmonics 在 64 种 80 至 200 毫秒合成混音中将误校正从 16 次减至 0 次。单独衰减音的 16 种 ±25 音分偏差均得到校正。
+▁在Python-refine-homonics的例子中,64个合成混合物的假变化从16个下降到了零,持续了80-200毫秒。 ▁所有16个单独衰变控制器都纠正了±25%的抵消率。
 
-partial-consensus/3 在每个音的五个窗口中检查谐波振幅和相位。相对候选音的变化超过测量能量的 2% 且原引导值能解释其中一半以上时，保留原值。44.1 和 48 kHz 下，六个相邻音的两路输出均与单独处理后拼接的结果一致。不支持连续追踪。默认行为和 C ABI 不变。复现旧结果时用 --guide 传入保存的 guide 数组并省略校正。
+部分共识/3检查口琴振幅和相相,每个音符内有5个窗口. ▁如果与候选人相比的变化超过所测量能量的2%,则该指南将保留该指南,而该指南将解释该变化的一半以上。 ▁在44.1和48克赫兹时,6个相相邻的音符的输出都与同音单音符相匹配。 ▁没有连续追踪。 默认和C ABI不变. ▁通过 -- guide 重放较早的结果和保存的向导阵列,而不作改进。
 
 ```text
 220 Hz + (216.8 or 223.2 Hz)    × 4 phases
@@ -79,15 +82,16 @@ rc.3 changes / 8      0    0    0    0    0    0    0    0
 
 `python tests/check_short.py LIBRARY`
 
-[Python](../../../../../sdk/source-separation/tests/check_short.py) · [rc.2 JSON](../../../../../sdk/source-separation/tests/short-rc2.json) · [rc.3 JSON](../../../../../sdk/source-separation/tests/short.json)
+[Python](../../../../../sdk/source-separation/tests/check_short.py) · [rC.2 JSON 数据](../../../../../sdk/source-separation/tests/short-rc2.json) · [rC.3. JSON号](../../../../../sdk/source-separation/tests/short.json)
 
-### 2026.12.21-rc.2
+<a id="20261221-rc2"></a>
+### 2026.12.21-rc.2 (韩语).
 
-Python 示例 --refine-harmonics 在 32 种合成混音中将误校正从 16 次减至 0 次。另一位歌手的四次录音中，8 种偏调条件有 7 种比未校正时的目标误差更低。
+Python-refine-homonics的例子将32个合成混合物中的假向导变化从16个降低到0个. 与未修正的指南相比,在8个变形案件中,目标出错在7个。
 
-partial-consensus/2 在至少两个原引导谐波与候选峰相隔至少两个频率格且功率不低于对应峰的 1/16 时保留原值。过近或过弱的竞争音仍可能漏检。默认处理和 C ABI 不变。复现旧结果时用 --guide 传入已保存的 guide 数组并省略校正。
+▁当两个或两个以上要求的口琴从至少拥有1/16个功率的候选峰值中至少保留两个频率箱时,部分共识/2保留了向导. ▁未解或弱竞争者可以逃避被检测. 默认和C ABI不变. 重放一个旧结果,通过 -- guide 而不进行精细化保存的引导阵列。
 
-下表是 277 Hz 伴奏下 ±25 音分共八种条件的 dB 算术平均值。四个参考音高均未改变。伴奏泄漏最多增加 0.54 dB。用 --takes 指定含清单中 WAV 的目录。
+算术在dB中指有277个Hz支持的8个±25%的病例. ▁所有四份参考指南都保持不变。 后退渗出增加可达0.54分贝. 将包含列出的WAVs的文件夹传递至 -- takes 。
 
 ```text
 dB (8)                 guide    partial-consensus/2
@@ -98,15 +102,16 @@ backing → target      -27.27         -27.23
 
 `python tests/check_competing.py LIBRARY --takes takes`
 
-[Python](../../../../../sdk/source-separation/tests/check_competing.py) · [rc.1 JSON](../../../../../sdk/source-separation/tests/competing-rc1.json) · [rc.2 JSON](../../../../../sdk/source-separation/tests/competing.json) · [Human Voice Dataset WAV / MIT](../../../../../sdk/source-separation/tests/other-voices.json)
+[Python](../../../../../sdk/source-separation/tests/check_competing.py) · [rC.1 JSON 数据](../../../../../sdk/source-separation/tests/competing-rc1.json) · [rC.2 JSON 数据](../../../../../sdk/source-separation/tests/competing.json) · [人类之声数据集 WAV / MIT](../../../../../sdk/source-separation/tests/other-voices.json)
 
-### 2026.12.21-rc.1
+<a id="20261221-rc1"></a>
+### 2026.12.21-rc.1 (韩语).
 
-Python 示例新增 --refine-harmonics。四段 VocalSet 元音的 24 种偏调条件下，目标误差均降低，伴奏泄漏最多增加 2.49 dB。
+Python的例子加-refine-谐音. 目标出错在四个VocalSet元音的所有24个调试病例中都下降了. 后退渗出增加至2.49分贝.
 
-适用于基频较弱的持续音。必须提供 --guide，不能与 --refine-guide 同用。在音符中央最多 200 ms 内分析第 2 至第 8 次谐波。至少三个估计值须位于 8 音分范围内，谐波序号的最大公约数须为 1。仅在偏差中位数的绝对值为 6 至 50 音分时校正。少于 16 个周期或证据不足时保留指定值。result.json 中 requested_guide 为输入，guide 为应用值，guide_refinement 为 partial-consensus/1。默认处理和 C ABI 不变。不支持连续追踪或乐器识别。
+试试这个 持续纸条 基础薄弱. 要求 -- -- 指南并排除 -- --refine-guide. 最多结束 200 ▁在音符中心,检查口琴 2–8. 要求至少三个估计数在 8 百分率范围及口琴指数,常见指数最大 1. 仅对下列数值适用中位数: 6–50 百分点. 将输入保留在小于 16 期限或证据不足. 单位 result.json, requested_guide ▁是输入,引导应用值,以及 guide_refinement 实值 partial-consensus/1. 默认和 C ABI 不变. ▁没有持续跟踪或仪器识别。
 
-下表为 ±25 音分、277 Hz 伴奏及每秒 0、9、18 dB 衰减条件下的 dB 算术平均值。12 个基准引导值未变。测试重复使用四段短录音。
+dB值的算术手段为±25美分,有277Hz后卫和0,9或18dB/s等. 12份参考指南保持不变。 ▁这些条件重新利用了四个简短的节录.
 
 ```text
 dB (24)               steady-phase/3    partial-consensus/1
@@ -120,13 +125,14 @@ python examples/result.py LIBRARY out input.wav --guide notes.json --refine-harm
 python tests/check_partials.py LIBRARY --voices voices
 ```
 
-[Python](../../../../../sdk/source-separation/tests/check_partials.py) · [JSON](../../../../../sdk/source-separation/tests/partials.json) · [VocalSet CC BY 4.0](../../../../../sdk/source-separation/tests/voice-sources.json)
+[Python](../../../../../sdk/source-separation/tests/check_partials.py) · [JSON](../../../../../sdk/source-separation/tests/partials.json) · [VocalSet CC BY 4.0 (英语).](../../../../../sdk/source-separation/tests/voice-sources.json)
 
-### 2026.12.20-rc.6
+<a id="20261220-rc6"></a>
+### 2026.12.20-rc.6 (英语).
 
-Python 示例 steady-phase/3 支持音高稳定且呈指数衰减的声音。对 220 Hz 合成音的 +25 音分偏差，12 种条件中的成功校正数从 6 增至 12。96 种近邻音条件均无误校正。
+Python的例子平相/3接受有指数衰减的稳定发球. 合成220赫兹语调后加25%的更正从12个案件中的6个增加到12个。 ▁在96个邻国的测试中,没有出现错误的更正。
 
-使用 --refine-guide 时，若恒定振幅检查未通过，则在九个位置检查双声道是否符合共同的指数衰减。末端振幅须至少保留 25%，每处复振幅相对误差不得超过 4%。下例将每秒衰减 9 dB 的音与 277 Hz 混合一秒。不支持连续追踪或乐器识别。复现旧结果时请将保存的 guide 数组传给 --guide，并省略 --refine-guide。
+使用 --refine-guide,一个被拒绝的常调在9个位置得到第二次检查. ▁两个通道必须匹配一个共享的指数衰变,每个位置至少还剩下25%的振幅和最多4%的相对复杂的振幅误差. 示例将9分贝/秒衰变与277赫兹相混合一秒. ▁没有持续跟踪或仪器识别。 ▁要重放早先的结果,▁请通过 -- guide 而不使用 -- refine-guide 提供保存的向导阵列 。
 
 ```text
 220 Hz + 277 Hz      guide (Hz)    target error (dB)
@@ -136,11 +142,12 @@ steady-phase/3         220.00          -25.51
 
 `python tests/check_decay.py LIBRARY` · [Python](../../../../../sdk/source-separation/tests/check_decay.py) · [JSON](../../../../../sdk/source-separation/tests/decay.json)
 
-### 2026.12.20-rc.5
+<a id="20261220-rc5"></a>
+### 2026.12.20-rc.5 (中文(简体) ).
 
-Python 示例采用 steady-phase/2 减少误校正。将 220 Hz 与 218 或 222 Hz 混合时，48 种条件中改动正确引导值的次数从 30 降至 0。
+Python的例子使用平相/2来减少错误的校正. ▁由于目标为220赫兹和218或222赫兹相邻,对正确向导的修改从30个下降到了48个案例的0个.
 
-在最长半秒内取九个窗口检查候选音的振幅和相位。变化部分的能量超过 2% 时保留指定值。测试覆盖三种振幅比和八种相位。每秒 ±6 Hz 的扫频也保留指定值。不支持连续跟踪，音量变化时也可能跳过校正。要复现 rc.4，请将已保存的 guide 数组传给 --guide，并省略 --refine-guide。
+9个窗口间隔长达半秒,检查拟议音调的振幅和相位。 超过2%的变能保持了输入向导. ▁我们测试了三个振幅比和八个阶段。 ±6 Hz/s的扫射都保持了供给的投出. ▁这不会连续跟踪投出,并且可以跳过水平变化的音符. ▁要重放rc 4. 将所保存的导线阵列传入 -- -- guide 而不是 -- refine-guide 。
 
 ```text
 220 Hz + 222 Hz   (2:1, 0°)
@@ -150,11 +157,12 @@ steady-phase/2      0.0000 cent
 
 [Python](../../../../../sdk/source-separation/tests/check_nearby.py) · [JSON](../../../../../sdk/source-separation/tests/nearby.json)
 
-### --refine-guide
+<a id="--refine-guide"></a>
+### --refine-指针
 
-对持续音可同时使用 --refine-guide 和 --guide。steady-phase/3 比较每个音中央四个重叠窗口的相位，每个音最多校正 50 音分，左右声道共用一个频率。时长不足、证据弱或不稳定时保留原值。result.json 用 requested_guide 保存原值，用 guide 保存实际值。省略该选项时行为不变。附近较强的音可能导致误判。
+使用 -- --refine-guide ▁有持续注释的 -- -- 指南. steady-phase/3 比较每个音符中心附近四个相重叠窗口的相位. 最多可以调整一下 50 ▁一分钱,每分一分. 短、弱或不稳定的证据使向导保持不变. ▁两个频道共享更正. result.json 保留 requested_guide 和有效指南. 刻出旗帜保留了先前的行为. 相邻的更强烈的语气会误导估计.
 
-Python 示例新增可选音高校正。混合 220 和 277 Hz 时，±25 和 ±50 音分的目标误差均降低。残差信号的瞬态峰值仍位于第 72000 帧，保留 95.83% 的幅度。四段 VocalSet 元音在 +25 音分时无变化。不支持连续跟踪或乐器识别。
+Python 例子中的可选指南改进. ▁对于220赫兹音与277赫兹辅音,目标误差为±25分和±50分. 余下打击仍停留在72000帧,峰值振幅为95.83%. 以+25美分计的4个VocalSet元音不变. ▁没有持续跟踪或仪器识别。
 
 ```sh
 python examples/result.py LIBRARY corrected --guide examples/pitch.json --refine-guide

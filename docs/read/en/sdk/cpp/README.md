@@ -1,8 +1,12 @@
+<a id="c-sdk-development-preview"></a>
+
 # C++ SDK
 
 [![English](../../../../images/nav/lang-en.svg)](README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/cpp/README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/cpp/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/cpp/README.md)
 
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../sdk/cpp/README.md)
+
+
 
 <a id="ostfp-stable-reading"></a>
 
@@ -13,8 +17,6 @@ The stable source contract covers bounded OSTFP 1.4.0/Core 5.4.0 and OSTFP 2.0.0
 Use `inspectOstfpReadOnly` for memory or `readOstfpReadOnly` for a host stream. A supported package returns a verified Score overview. If the version pair is delegated to the host, the result carries declared versions and an empty overview. Rebuild against the chosen SDK for C++ source compatibility.
 
 [Compatibility scope](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
-
-
 
 Use this C++17 SDK to show a packaged song’s title and tracks in a native application, or to discover compatible VST3 tools in a host.
 

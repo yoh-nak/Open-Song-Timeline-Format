@@ -57,6 +57,16 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 <a id="compare-the-live-vst3-and-clap-gain-controls"></a>
 ## 実VST3とCLAPのゲイン操作を比較する
 
+新規タイプのカタログを使用して、提案されたゲイン変更を確認します。 SDK は、ターゲット、リビジョン、読み取り、書き込み、付与、現在の値、ドメインを確認します。 ホストは確認とネイティブディスパッチを所有しています。 既存のSDKの署名は変更されません。
+
+同期参照アダプタを適用するとUndoのために、正確な観察値を返す必要があります。 `applied`. 欠落、誤型、または異なる値が生成される `reopen-required`. 既に書き込まれている可能性があります。 再試行の前に装置を再開し、点検して下さい。 参照ホストは、成功レシートを発行したり、この場合のリビジョンを事前に発行しません。 Python セッションは、Project Sync と Revokes クライアントのハンドルを閉じます。
+
+- 日本語 — 適用時とUndo時に、返された値の型と内容を照合します。結果が不明な場合はセッションを開き直し、現在値を確認してから再試行してください。
+- Español — Al aplicar o deshacer se comprueban el tipo y el valor devuelto. Si hay dudas, vuelva abrir la sesión y 相談 el valor antes de reintentar.
+- 简体中文 — 应用和撤销时均检查返回值的类型和内容。结果不确定时，请重新打开会话并读取当前值后再重试。
+
+TypeScript をビルドした後、実行 `python tools/check_selected_velocity.py --operation immediate`. インストールされたパッケージは、すべての16の助成金の組み合わせと組み合わせごとの5つの決定をチェックします。 参照テストは、 Apply と Undo の間に無効な読み込みバックを注入することもできます。
+
 独立Portable DSPのCLAPゲインモジュールとテストホストをビルドします。出力されたホストの実行ファイルとゲインモジュールのパスを `$ClapHost` と `$ClapGain` に設定し、同じブリッジで両形式を試します。
 
 ```powershell
@@ -187,6 +197,250 @@ macOSのワークフローも `macos-tools-checkpoint` を公開します。別�
 macOSのAUv3／CLAP混在試験でも中間のOSTFPを2個書き出します。`macos-au-clap-checkpoint` の `exports` ディレクトリに計8個を収録し、Linuxのジョブで両デバイスの保存状態の変化をオフラインで検証します。
 
 macOSでは、同じAUv3製品を2インスタンス読み込む試験にも8ファイルの照合を適用します。2台は保存済みのチャンネルIDとデバイスIDで区別します。同一製品の2台を同じチャンネルに置いた模擬OSTFPでは、紐付けの入れ替えも検査します。
+
+<a id="effect-roots"></a>
+<a id="find-vst3-and-clap-in-selected-folders"></a>
+### 選択したフォルダにVST3とCLAPを見つけます
+
+不足している効果を取付けた後、ホストの絶対的な信頼できるローカル根をスキャンして下さい
+制御ねじに。 `scan_effect_roots(roots)` リターン `EffectScan` なし
+モジュールを実行します。 ホストは、それが信頼する正確な候補を決定します。
+承認されたレコードからゼロアーグメントワーカー工場にマッピングを渡す。
+あなただけの [inventory](#effect-discovery) ステップは労働者を始めます。
+
+```python
+from effect_roots import scan_effect_roots
+
+scan = scan_effect_roots(installation_roots)
+if scan.issues:
+    raise ValueError(scan.issues)
+approved = {item: factory_for(item.path) for item in scan.candidates if host_approves(item)}
+inventory = scan.inventory(approved)
+result = host.recover("lead", inventory, expected_revision=reviewed_revision)
+```
+
+| Stage | ホストの観察 |
+| --- | --- |
+| Scan | 根を重ねるなど、1つのパスごとの1つの候補。 バンドルは1つの候補です。 |
+| Approve | 各レコードは、パス、フォーマット、および長さプレフィックスされた相対ファイル名、サイズ、コンテンツの SHA-256 ダイジェストをバインドします。 |
+| プローブと負荷 | 各ワーカーが始まる前にチェックを外します。 変更されたファイルには、新しいスキャンと承認が必要です。 |
+| Recover | ライブ形式と製品IDを一致させます。 成功の後に助成金を更新します。 |
+
+スキャンはリンクとWindowsのポイントを分離します。 不完全なスキャンは作成できません
+在庫。 制限は 64 ルーツ、16,384 ディレクトリエントリ、16 ディレクトリレベルです。
+各ルート、および候補4,096の子孫、深さ24および512 MiBを含む。
+安定したローカルディレクトリを使用します。 ダイジェストチェックは同時変更を防ぐことができません
+検証とロードの間。 ホストはコードの信頼のために責任を負います、
+チェック、パーミッション、ワーカーの分離の署名。
+
+- 日本語　指定フォルダーを探索して候補を列挙します。ホストが許可した候補だけを読み込み、内容が変わっていたら再探索と再許可を求めます。
+- Español Se enumeran las Carpetas メディカダス. ソロ se cargan candidatos autorizados. Si cambia el contenido, vuelva a buscar y autorizar.
+- 简体中文　只扫描指定目录并加载宿主授权的候选项。内容变更后须重新扫描和授权。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_effect_roots.py "$VST3_PROBE" "$VST3_MODULE" "$CLAP_PROBE" "$CLAP_MODULE"
+```
+
+<a id="effect-discovery"></a>
+<a id="find-saved-effects-in-the-host-inventory"></a>
+### ホストの在庫で保存された効果を見つける
+
+効果が欠落している間ホストは混合されたVST3/CLAPのプロジェクトを開けることができます
+取付けの後で再試して下さい。 信頼される、ホスト認証された工場だけを渡して下さい。 詳しくはこちら
+工場は引数をとりず、コンテクストマネージャーを新しいワーカーに戻します。
+ホストは各候補を一度プローブし、フォーマットと製品 ID を再度チェックします。
+各スロットをロードするとき。 プロジェクトからのパスは実行されません。
+
+```python
+inventory = EffectInventory(authorized_factories)
+with open_discovered_session(store, bindings, inventory, views, allow_instance, allow_parameter) as host:
+    print(inventory.failures, host.unresolved)
+    if "lead" in host.unresolved:
+        revision = host.sync.project_revision
+        updated = EffectInventory(rescan_authorized_factories())
+        result = host.recover("lead", updated, expected_revision=revision)
+        if result == "recovered":
+            print(host.session.list_instances())
+```
+
+| Observation | 結果 |
+| --- | --- |
+| プローブ失敗 | 工場のラベルおよび例外のタイプ `inventory.failures` |
+| ゼロか複数の厳密なマッチ | `not-found` あるいは `ambiguous` |
+| 労働者は、異なるアイデンティティを開始または報告することはできません | `load-failed` あるいは `identity-changed` |
+| 1つの検証済みのマッチ、現在のリビジョン | `recovered` 新規セッションとプロジェクト同期 |
+
+未解決のスロットフォロー [不当な効果の処理](#missing-effects). ステープル
+修正は RuntimeError を上げます。 保存された状態のエラーの propagate. 成功のアップデート
+すべてのアクセス助成金。 コンテキストで、所有するすべての労働者とサブスクリプションを閉じます。
+ホストは、ディスカバリー候補を調達し、どのコードが信頼されるかを決定します。
+この例では、システムディレクトリや認証を列挙しません。 third-party DAWs.
+
+- 日本語　許可済みの候補を調べ、形式と製品IDが一意に一致する機器だけを復旧します。重複や読み込み時の製品変更は報告し、未接続のまま保持します。復旧後は接続を再許可します。
+- Español ソロ se recupera una coincidencia única de formato e identificador entre los candidatos autorizados. Los duplicados o cambios de identidad quedan 罪 conectar. Renueve los permisos tras recuperar el efecto.
+- 简体中文　仅在已授权候选中格式和产品标识唯一匹配时恢复。遇到重复项或加载时标识变化则保持离线。恢复后须重新授权。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_discovered_effects.py "$VST3_PROBE" "$VST3_MODULE" "$CLAP_PROBE" "$CLAP_MODULE"
+```
+
+[macOS 15 明示的な置換と欠損効果の検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51041607490/job/157590904846)
+
+<a id="missing-effects"></a>
+<a id="open-ostfp-with-unavailable-effects"></a>
+### 利用できない効果でOSTFPを開く
+
+ワーカーがロードできない場合は、パス `None` そのインスタンスでexplicitを提供
+`DeviceBinding` すべてのスロットのエントリ。 インスペクト `session.unavailable_effects` にほんご
+信頼できるホスト制御の糸。 各不変なレポートは、インスタンス、チャネル、
+デバイス、フォーマット、製品、保存状態アセット、SHA-256、およびファイルの実際の
+`on_unavailable` 好み。 ユーザに欠落したDSPを報告します。 フォールバック音が無くなる
+レンダリングされる。 デバイスを見逃すと、パラメータの付与や製造されたゲイン値はありません。
+プロジェクトビューは、元のデータを保持します。 無効または非アクティブバインディングは例外を発生させます
+プロジェクトを開くとき。 デバイスのバインディングが外部に変化しなくなった場合、リオープンします。
+
+```python
+session, sync = open_saved_plugin_session(
+    project_id, {"lead": None, "backing": backing}, store, views,
+    allows_instance, allows_parameter, bindings=bindings)
+for effect in session.unavailable_effects:
+    print("DSP unavailable", effect.device_id, effect.plugin_id, effect.on_unavailable)
+session, sync = session.replace_saved_instance(
+    "lead", None, loaded_worker, expected_revision=sync.project_revision)
+```
+
+| Windows と macOS リファレンスラン | 利用可能な制御 | 保存されたリビジョン |
+| --- | --- | --- |
+| リード欠落, バックイングを編集, やり直し、再び編集 | Backing | 1 → 4 |
+| ワーカーなしでリオープン | None | 4 |
+| 間違ったプロダクトIDを取除き、そして鉛を元通りにして下さい | Lead | 4 |
+| すべての助成金を回復し、更新する | Both | 4 |
+
+各成功 [replacement](#saved-replacement) 新鮮な助成金が必要です。
+境界状態のアクティブ効果のみがカバーされます。 参照テストは欠落を注入します
+ワーカーと演習は、両方のネイティブフォーマットですべての3つの保存された好みを保存します。
+回復後に各デバイスの状態とステレオPCMを比較します。
+
+- 日本語　読み込めない機器は保存状態と指定を保持し、ホストが利用不可と報告します。他の機器は編集可能です。復旧のたびに接続を再許可します。代替音声は生成しません。
+- Español El anfitrión アナファ デ カダ efecto ausente y conserva su estado y likeencia. パーマイト編集者 los demás y renueva los permisos tras cada recuperación. genera オーディオ sustitutivo はありません。
+- 简体中文　宿主报告缺失的效果器并保留其状态和偏好。其他设备仍可编辑。每次恢复后均需重新授权，不生成替代音频。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_unavailable_effects.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_unavailable_effects.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
+<a id="saved-replacement"></a>
+<a id="replacing-one-worker-in-a-saved-ostfp-session"></a>
+### 保存されたOSTFPセッションで1人のワーカーを置き換える
+
+ホストが保存された状態から他の状態から効果を再ロードする必要があるとき、これを使用してください。
+ワーカーはオープンします。 コントロールスレッドで、返されたセッションを呼び出します。
+`open_saved_plugin_session` 現行のワーカーと別々に準備
+同じフォーマットおよびプロダクトのための労働者。
+
+```python
+session, sync = session.replace_saved_instance(
+    "lead", old_worker, new_worker, expected_revision=catalog["projectRevision"])
+```
+
+ホストは、ワーカーの寿命を所有しています。 成功の後に退職した労働者を閉じます。 成功を収める
+handoff は、古いプロジェクト Sync を閉じ、 **すべて すべて** クライアントの付与。 購読と助成金
+返されたセッションと同期を使用して再びアクセスします。 保存されたリビジョンは変更されません。
+新しいセッションは、新しいアイデンティティと空のUndo履歴でリビジョン1から始まります。
+スタレリビジョンとコンフリクトは、ランタイムエラーを発生させます。 読み込みまたは検証エラー
+プロパゲート。 失敗は候補を破棄し、元のセッションをリフレッシュします。
+この単一ライターの据え付け品は装置結合およびプロダクトを変更し続けます。
+
+| Operation | 保存されたリビジョン | セッションリビジョン |
+| --- | --- | --- |
+| リードの編集 | 2 | 2 |
+| OSTFPからリードをリロード | 2 | 1 |
+| 両方のデバイスを編集し、取り消し | 6 | 5 |
+| 両方を再起動し、古い提案を拒否する | 6 | 1 |
+
+- 日本語　保存済みの同じ製品を再読込し、もう一方の機器を維持します。切替後は全接続を再許可します。準備中に別の編集が保存された場合、その編集とUndoを保持して切替を拒否します。
+- Español Se recarga el mismo producto 罪 cerrar el otro dispositivo. Se renuevan todos los permisos. Si se Guarda otra edición durante la carga, se cancela la sustitución y se conserva la opción de shacer esa edicion.
+- 简体中文　从存档重新加载同一产品，另一设备保持运行。切换后所有连接均须重新授权。若加载期间保存了其他编辑，宿主拒绝切换并保留该编辑及其撤销记录。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_saved_replacement.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_saved_replacement.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
+<a id="live-replacement"></a>
+<a id="live-vst3-and-clap-replacement"></a>
+### ライブVST3およびCLAPの取り替え
+
+`ReferencePluginSession.replace_live_instance(instance_id, expected_backend, replacement, *, expected_revision)`
+信頼できるホスト制御スレッドで実行します。 現在のスロット ID、正確なバックエンドオブジェクトを渡して下さい、
+別の準備されたバックエンドと最後の観察されたプロジェクトリビジョン。 あなただけの
+`replaced` 結果はルーティングを転送し、新しいリビジョンを返します。 ホストの所有物
+両方の寿命。 成功の後に退職されたバックエンドを閉じます。 拒絶反応は、
+再試行する前に、現在のバックエンドとカタログを更新します。 新規クライアントの付与を使用する
+交換用。 この例では、永続的なレイアウト、プロジェクト同期、
+グローバルなミックス取引とリアルタイムコールバック。
+
+| プロジェクトの修正 | 参照ホストの観察 |
+| --- | --- |
+| 1 → 2 | リードゲインを編集し、2番目の変更をプレビューします。 |
+| 2 → 3 | 同一の状態に置換します。 既存の顧客は鉛アクセスだけを失います。 新規のクライアントであっても、古い提案を申請したり、古い編集を解除したりすることはできません。 |
+| 3 → 7 | バックアップを編集し、元に戻す。 ネイティブ状態とPCM出力の両方が、独自のベースラインにマッチします。 |
+
+- 日本語　ホストが同じスロットの機器を差し替えると、旧接続からはその機器だけが消えます。再許可後も旧提案とUndoは使えません。保存や同期を伴わない参照ホストで両方の音声と状態の復元を確認します。
+- Español Al sustituir un efecto, los クライアント pierden acceso ソロ a esa ranura. 非permiso nuevo tampoco 許可します reutilizar la propuesta ni deshacer el cambio anterior. Se comprueban ambos estados y señales 罪 persistencia ni sincronización.
+- 简体中文　替换效果器后，原连接仅失去该槽位的访问权。重新授权也不能应用旧提案或撤销旧编辑。参考宿主在无持久化和同步的会话中验证两路音频及状态恢复。
+
+ウィンドウズ x64 [ウィンドウズCI](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51011253238/job/157487863558)
+
+一致するプローブ実行可能とモジュールで、リポジトリのルートから各フィクスチャを実行します。
+
+```sh
+export PYTHONPATH=sdk/python/src
+python3 examples/sdk/tools-editing/check_live_replacement.py clap "$CLAP_PROBE" "$CLAP_MODULE"
+python3 examples/sdk/tools-editing/check_live_replacement.py vst3 "$VST3_PROBE" "$VST3_MODULE"
+```
+
+<a id="clap-pair"></a>
+<a id="clap--two-instances-on-one-channel"></a>
+### CLAP・1つのチャネル上の2つのインスタンス
+
+[macOS 15 検証](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50995616050) · [Windowsのワークフロー](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/50995616241) · [Source](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/49cea713cdf3694324d4dffdf06a24982a3f07fc)
+
+Windowsのx64ローカルランも一緒に渡しました `--direct-ostfp` プローブパスの前に。 各Windowsは独立して8つの保存されたOSTFPの観察を再生しました。 2つのチェックは、独立したワーカープロセスを使用して、永続性と共有モジュール分離のための1つのネイティブプロセスを使用します。
+
+同じゲインエフェクトを2台使い、片方の変更とUndoがもう片方の音声と保存状態に影響しないことを調べます。実DAWと市販プラグインは未検証です。
+
+同じゲイン効果の2つのインスタンスを使用する. 1つのプロセスは編集の後でステレオのサンプルそして状態、逆の編集をテストし、破壊を兄弟姉妹化します. ザ・オブ・ザ・ザ・ OSTFP アダプターは2つの独立した労働者プロセスを使用します. 2つのデバイスをチェックする IDs 1つの共有されたプロダクションチャネルで再起動. 外部リンク DAWs 商業・商業 plug-ins 未検査のまま。
+
+Dos instancias del mismo efecto de ganancia comparten un canal. Se comprueban el オーディオ estéreo y el estado por separado en un proceso. Dos procesos verifican la reapertura de OSTFP y la función deshacer.
+
+同一通道上的两个增益效果器实例分别保存状态。在同一进程检查双声道音频及状态隔离，另用两个独立进程检查 OSTFP 重开和撤销。
+
+| Action | リードゲイン | バックイングゲイン |
+|---|---:|---:|
+| 開く | 75% | 50% |
+| 鉛を適用する | 25% | 50% |
+| 裏付けを適用 | 25% | 25% |
+| Undo バックイング | 25% | 50% |
+
+CLAPの利益モジュールを造り、 `portable_dsp_clap_test` の応答を保存し、 `sdk/portable-dsp/examples/clap`. Python 3.12でリポジトリのルートから実行します。 PROBE と MODULE を実行可能かつモジュールパスに設定し、未使用のディレクトリを証拠に使用します。
+
+```sh
+"$PROBE" "$MODULE" --gain-pair
+export PYTHONPATH=sdk/python/src
+checker=examples/sdk/tools-editing/check_parameter_checkpoint.py
+set -- --require-saved-ostfp --require-device-bindings --require-instance-scope --require-device-isolation --artifacts pair-exports
+python3 "$checker" --clap-pair-fixture "$@" --host-build "CLAP pair" --evidence pair.json \
+  --host-adapter python3 examples/sdk/tools-editing/clap_pair_checkpoint_adapter.py "$PROBE" "$MODULE"
+python3 "$checker" --verify-evidence pair.json --expect-fixture clap-pair "$@"
+```
+
+ペアは、編集前に混合された製品、予期しない形式、エイリアスデバイスまたは異なるチャネルを拒否します。 VST3およびCLAPの組合せのための混合された備品を使用して下さい。
 
 Windowsでは、`--vst3-pair-fixture` と `vst3_pair_checkpoint_adapter.py VST3_PROBE VST3_MODULE` を使用すると、同じVST3製品の2インスタンスを保存済みProductionの同一チャンネルで検査できます。混在試験と同じアーカイブとデバイス状態の検証オプションを使い、試験記録の照合時は `--expect-fixture vst3-pair` を指定します。
 
@@ -447,6 +701,8 @@ JavaScriptとPythonでパッケージを開き直し、デバイスごとの状�
 <a id="replace-one-saved-device-state"></a>
 ### 保存済みデバイスの状態を1つ差し替える
 
+インストール済み SDK 回帰カバー VST3, CLAP そして、 AU アーカイブは、不透明フィクスチャーバイトで書き込みます. チェックします。 different-length 取り替え、厳密な no-op ZIPs、会員および結合の保存、固定および不一致させた要求、不足分装置および共有された状態の拒否. ホストは、ネイティブアプリケーションを別々に練習します。 [インストールされたアーカイブの回帰](../../../../../../examples/sdk/tools-editing/check_opaque_plugin_state.py)
+
 同じ試験で、62.5%にしたVST3の状態を追加で取得します。各SDKは元のZIPの同一性と保存済みプラグインのIDを照合して差し替え候補を作ります。両方のZIPは全バイト一致します。新しいインスタンスに復元すると、VST3は62.5%、CLAPは25%です。スコア、対象外のWAV、CLAPの状態メンバーは元のバイト列を保ちます。
 
 古いZIPの識別子や異なるプラグインIDは拒否します。変更がなければ元のZIPをそのまま返します。バイト数が違う状態は中身を解釈せずに差し替え候補に入れ、関連する宣言を更新します。候補の確定とUndoはホストが担当します。 [API契約](../../../sdk/API_REFERENCE.md#replace-saved-vst3-or-clap-state)
@@ -496,6 +752,16 @@ python examples/sdk/tools-editing/check_native_parameter.py artifacts/ostf-tools
 
 <a id="read-a-typed-parameter-catalog"></a>
 ### 型付きパラメーターカタログを読む
+
+制御を表示するには、ホスト認証パラメータ1(最大65,536 UTF-8バイト)を1つ読みます。 パラメータ ID を使用して選択します。 名前および選択のラベルは繰り返すかもしれません。 読み込みアクセスのみで現在の値を表示します。 書き込み、自動化、モジュレーションは独立した助成金です。
+
+SDK は構造とドメインを検証します。 値を表示する前に、返されたインスタンスと製品が検出とプロジェクトに対して確認し、現在のリクエストに対するリビジョンを行います。 否定された管の応答(`null`) は有効な空のパラメーターリストと異なる。 不一致の返信は破棄されなければなりません。 編集を行う前に再読み込みします。 SDK 1.xは、既存のシグネチャと診断を保持します。 移行は必要ありません。
+
+- 日本語 — 同一製品を複数開いたときも、取得先のインスタンスIDと製品情報を照合します。読取権限がない項目は値を表示しません。
+- Español — Compruebe la instancia y el producto aunque haya varias copias. Oculte el valor 罪 permiso de lectura.
+- 简体中文 — 即使打开同一产品的多个实例，也要核对实例 ID 和产品信息。没有读取权限时不显示值。
+
+TypeScript をビルドした後、実行 `python tools/check_selected_velocity.py --operation catalog`. 122 組の Windows x64 の場合、3 つのタイプ、すべての 16 のアクセスの組合せ、アイデンティティの不一致および UTF-8 境界をカバーします。 下の図は、まだ数値アダプターを記述しています。 ボオランと選択のカバレッジは、備品から来ます。
 
 同じネイティブ試験で、Apply前・Apply後・Undo後のゲインをJavaScriptとPythonで読み取ります。VST3の正規化値とCLAPの線形ゲイン比は、両アダプターともパーセントでクライアントに示します。
 
@@ -702,6 +968,16 @@ VST3では [Windows用フィクスチャー](../../../sdk/cpp/README.md#windows-
 <a id="check-a-block-automation-proposal"></a>
 ## ブロック単位のオートメーション提案を照合する
 
+SDK 1.xは1つのリビジョン1のステップまたは線形ランプの提案を承認されたカタログおよびホストissuedブロックから点検します。 フレームのオフセットは厳密に内で増加しなければなりません `[0, frameCount)`. Ramps は、明示的に有効な数値パラメータを必要とします。 期間は、ブロックの長さまで正の整数です。 ランプは、次のブロックで終了する場合があります。 ホストは、リクエスト全体で優れたイベントを追跡します。
+
+A `checked` 結果は、さらなるレビューを許可します。 参照ホストは、ブール付与を要求し、別々に確認し、ハンドオフコールバック後にアクセス、ブロックIDおよびカタログを再確認します。 期限切れまたは交換されたオファーのリターン `stale-block`. 呼び出されたアクセスのリターン `denied`. オーディオをディスパッチします。 SDK のシグネチャや決定書の発行は変更されません。
+
+- 日本語 — 音声処理の直前に参照権限、自動制御の許可、対象ブロックを再確認します。ブロックをまたぐランプの管理はホストが担当します。
+- Español — Antes de procesar オーディオ se revisan el bloque y los permisos de lectura y automatización. El anfitrión gestiona las rampas entre bloques.
+- 简体中文 — 处理音频前重新检查目标块、读取和自动化权限。跨块渐变由宿主管理。
+
+TypeScript をビルドした後、実行 `python tools/check_selected_velocity.py --operation block` インストールされたパッケージに対して。 ペアリングされたテストはフレームの位置、ブロックの長さおよびステップまたはランプの持続期間の900の組合せをカバーします。 ネイティブのオーディオは、オフラインの手順をカバーします。
+
 共通テスト `python examples/sdk/tools-editing/test_typed_parameter_gate.py` では、両SDKで26件の提案を照合します。ホストが指定した4フレームのブロックでは、オフセット0〜3が有効です。例ではフレーム0で25.5%、フレーム3で50%に設定します。ポイントを受け付ける前に、プロジェクトとカタログの改訂、現在値、ブロックID、明示的なオートメーション権限を照合します。
 
 | フレームオフセット | 0 | 1 | 2 | 3 |
@@ -830,6 +1106,16 @@ Windowsでは保存編集コマンドに `--vst3-tool TOOL_LOADER TOOL_FIXTURE` 
 <a id="sync-saved-automation-after-commit"></a>
 ## オートメーションを保存確定後に同期する
 
+SDK 1.xは1つのプロダクションセッションコンパニオンでサポートされているOSTFPで1つの数値デバイスステップポイントをサポートしています。 ID で車線をアドレスし、非負の安全な整数ソース ティックを使用します。 空のダニだけをインサートします。 既存のポイントのみを交換または削除します。 値の範囲は 0 から 1 までです。 最後のポイントを取り除くことは拒否されます。 最初のポイントを外した後、次の点前のベースラインは未解決です。
+
+作家は候補のバイトを返す。 ZIP ID のストールを拒絶し、変更されていない置換に元のバイトを保存します。 参照ホストは、正確なUndoの後に保存されたリビジョンをチェックします。 boolean のみ `true` 保存または付与許可を確認します。 与えられた文字列または数字を指定したホストは、明示的なブールを渡す必要があります。 SDK のシグネチャは変更されません。
+
+- 日本語 — 追加は空いている位置、変更・削除は既存の点が対象です。保存の承認と書込権限には真偽値を使います。Undoで元の内容に戻っても古い提案は再利用できません。
+- Español — Inserte en un ダニ libre y cambie o borre un punto 存在. booleanos の para checkar y autorizar を使用します。 トラスのdeshacer debe renovar la propuesta。
+- 简体中文 — 只能在空刻度插入，修改和删除须指定现有点。确认和授权使用布尔值。撤销后须重新提交新提案。
+
+TypeScript をビルドした後、実行 `python tools/check_selected_velocity.py --operation points` 設置された車輪およびnpmのパッケージのため。 テストは、すべての3つの編集のために完全なZIPバイトを比較し、非ブーランの付与を拒否し、SQLiteを再オープンし、正確なUndoをチェックします。 不透明な備品の状態を使用します。 ネイティブチェックは、音声と通知を個別に測定します。
+
 同じ編集の再生手順では、SQLiteに確定したチェックポイントを両SDKのProject Syncホストへ読み込みます。編集側はCLAPの選択を保ったまま、バックグラウンドのビューでVST3のSource Tick 4の点を読みます。
 
 | チェックポイント | VST3監視側の値 | 編集側の閲覧範囲 | 通知された改訂 |
@@ -852,6 +1138,148 @@ python examples/sdk/tools-editing/check_saved_automation_edit.py $VstHost $VstAu
 
 <a id="compare-score-edits"></a>
 ## スコア編集の結果を比較する
+
+<a id="score-workspace--python-cli-preview"></a>
+### スコアワークスペース・Python CLIプレビュー
+
+開発ホイールをクリーンなPython 3.11+環境にインストールします。 次のPowerShellの例では、サポートされているCore 6.0.0ファイルを含む新しいディレクトリを使用します。 `song.ostf`. 準備する `velocity.json` 提案された変更を使って. この例では、現在名前付きノートに速度があると仮定します 100. 実際の使用 IDs スコアからの価値を。
+
+```json
+[{"noteId":"lite.note.2.1","before":100,"after":90}]
+```
+
+```powershell
+$opened = ostf-score-edit init edits.sqlite song.ostf | ConvertFrom-Json
+$editArgs = @('edits.sqlite', 'edit-note-velocity', 'velocity.json',
+              '--track', 'lite.melody', '--clip', 'lite.clip.2', '--note', 'lite.note.2.1',
+              '--base', $opened.base)
+$review = ostf-score-edit preview @editArgs | ConvertFrom-Json
+$review | ConvertTo-Json -Depth 8
+```
+
+確認後 IDs, 値と候補の消化前後, 元の保存、エクスポート、復元する次のコマンドを実行します.
+
+```powershell
+$saved = ostf-score-edit apply @editArgs --approve $review.approval | ConvertFrom-Json
+ostf-score-edit export edits.sqlite changed.ostf --base $saved.base
+$restored = ostf-score-edit undo edits.sqlite --base $saved.base | ConvertFrom-Json
+ostf-score-edit export edits.sqlite restored.ostf --base $restored.base
+```
+
+| 観察段階 | Revision | Velocity | 宇都宮店 |
+|---|---:|---:|---|
+| 開いてプレビュー | 1 | 100 | No |
+| 申請と再オープン | 2 | 90 | Yes |
+| 解禁と再オープン | 3 | 100 | No |
+
+- 日本語 — 開発版Python CLIで、原本を変更せずに作業用のSQLiteへ保存します。確認した提案だけを適用し、再起動後も直前の1回を元のバイト列に戻せます。取り込み後に原本を別途変更しても作業版には反映されません。
+- Español — La CLI preliminar de Python Guarda una copia en SQLite. ラ・プロピッチェスタ・アンテス・デ・ペリサラを見直します。 アル ボルバー abrir puede deshacer el último cambio y recuperar los バイト オリジナル. ラコピア es インディペンデント デル archivo importado.
+- 简体中文 — 开发版 Python CLI 将工作副本保存在 SQLite 中。确认提案后再应用。重新打开后仍可撤销最近一次修改并恢复原始字节。副本与导入的原文件相互独立。
+
+[コマンドの参照と制限](../../../sdk/python/README.md#score-workspace--python-cli-preview) · [独立コンシューマー](../../../../../../examples/sdk/tools-editing/check_save_contract.py)
+
+Run `python tools/check_selected_velocity.py --operation save` リポジトリのルートから、ホイールをビルドしてインストールし、実際のコマンドを実行します。 6つのWindows x64のケースは、コアとスコアのみOSTFPで速度、分割、スケールをカバーします。 各レースは2つの作家を争い、階段の拒絶、再開されたコンテンツとバイトの解明のUndoを検証します。 速度ケースは、失敗したSQLite書き込みをシミュレートします。 公開された 1.1.27 ホイールと JavaScript リファレンス ホストは、この CLI を提供していません。
+
+<a id="adding-scales--stable-sdk-1x-contract"></a>
+### スケールの追加・安定SDK 1.x契約
+
+リビジョンを使用する 1 `edit-scale` とのこと `harmony-range` タイムされたスケールを上に加えるために
+既存のコード。 ザ・オブ・ザ・ザ・ [Python](../../../sdk/python/README.md#scale-additions)
+そして、 [TypeScript](../../../sdk/typescript/README.md#scale-additions) パッケージルート
+カバーは支えられた中心 5.4.0 および 6.0.0 のスコアおよびスコアだけ OSTFP のプロジェクト。
+公開のドラフト名や戻りタイプの滞在を想定しています。
+
+スコアティック 480 から 960 までの選択のために、コードは 470 から始まります
+500で終わると、文脈に現れます。 以下の提案はAマイナーを追加します。
+完全な選択のため。 480 で終わるか、960 で始まる既存のスケール
+触れないまま。
+
+```json
+[{"id":"profile.scale","start":480,"duration":480,"tonic":{"step":"A","alter":0},"intervals":[0,2,3,5,7,8,10]}]
+```
+
+| Step | 結果 |
+| --- | --- |
+| 読み、エンコード | 保存された順序でPPQ、半開いた範囲および交差のコードおよびスケールの配置を戻して下さい。 |
+| Parse | 非空の配列を要求して下さい、独特 IDs、必要なダニおよび範囲内の肯定的な持続期間. トーニックは整数変化を伴うA-Gです −2 へ へ に へ ? 2. インターバルは異なる整数 0–11 以下を含む 0. |
+| Stage | ライブリビジョンと既存のスケールの配置を確認してください。 隣接する間隔は許可されます。 1 tick の重複は、バッチを拒否します。 |
+| Write | ソースのアイデンティティ、コードのプレースメント、新鮮なチェック IDs. 既存のスコアトークンを維持し、提案順序で付く. ホストはコミットとUndoの前に再び新鮮さをチェックします。 |
+
+文字または数字で始まる1〜128のASCII文字の新鮮なIDを使用してください。
+続いて文字、数字、 `._:-`. Writersは現在、既存の予約を受け付けています `id`
+スコア全体で参照を含むフィールド、オパクをスキップする
+`extensions` ペイロード。 競合IDは、新しい提案が必要です。
+用途 `SDK.INVALID_ARGUMENT` 無効な範囲またはリビジョンを診断するには、
+`SDK.INVALID_STRUCTURE` 無効なプレースメント、重複またはIDの競合のため、
+`SDK.STALE_ARTIFACT` 変更されたリビジョンまたはソースのため、 `SDK.RESOURCE_LIMIT`
+コンテキストや提案が65,536 UTF-8バイトを超える場合。
+
+この契約は、追加をカバーしています。 交換、削除、キー変更、
+依存する文書、輸送、DAW ストレージは、別のスコープを持っています。
+トランザクションフローが変更されていないため、既存の比較図が適用されます。
+
+- 日本語　指定範囲と重なるコードとスケールを保存順で読みます。例では480ティックから960ティックの直前までイ短調のスケールを追加します。既存区間との境界は共有できます。1ティックでも重なる場合や、使用済みIDを指定した場合は一括で拒否します。
+- Español Se leen los acordes y escalas que cruzan la selección en el orden Guardado. Se añade la menor desde el ダニ 480 hasta el 960, 罪 incluirlo. Se アドマイト el コンタクト entre extremos. 未 solapamiento o un ID ocupado rechaza el lote.
+- 简体中文　按保存顺序读取与选区相交的和弦和音阶。示例在第 480 至 960 刻度之间添加 A 自然小调，不含终点。区间可以相邻。若有重叠或标识已占用，拒绝整批添加。
+
+対象の [インストールされたSDKチェック](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51268778704) Windows Server 2022 と Ubuntu 24.04 で Python 3.12 と Node 22.13.1 を渡しました。 Windows x64 は別の VST3 参照の比較を渡しました。
+
+以下を実行します。 [Pythonコンシューマー](../../../../../../examples/sdk/tools-editing/check_scale_contract.py) そして、 [ノードコンシューマー](../../../../../../examples/sdk/tools-editing/scale-contract.mjs)
+新鮮なパッケージに対して SDKs.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation scale
+```
+
+<a id="selected-note-velocity--stable-sdk-1x-contract"></a>
+### ノート速度・安定したSDK 1.x契約を選択
+
+用途 `edit-note-velocity` リビジョン1 `note-selection` コードを柔らかくしなくてもコードを柔らかくする
+メモを移動します。 この契約はカバーします [Python](../../../sdk/python/README.md#selected-velocity)
+そして、 [TypeScript](../../../sdk/typescript/README.md#selected-velocity) パッケージのルートのための
+サポートされている 5.4.0 または 6.0.0 コアとスコアのみで 1 つのトラックとクリップの直接メモ
+OSTFPの入力。 既存のドラフト関数名を保持します。 オプションツール
+トランスポート、コンプ、レゾリューション、複数のクリップ、外部依存関係、および
+各DAWの持続とUndoの実装は独立したスコープを持っています。
+
+| 入力またはアクション | 結果 |
+| --- | --- |
+| ユニークを選択 IDs あらゆる順序で | ホストはクリップ順にメモを送信します。 提案はサブセットを変更することがあります。 |
+| `[{"noteId":"n1","before":60,"after":70},{"noteId":"n2","before":null,"after":50}]` | 60を70に置き換え、n2がアタック速度がなかった場合にのみ50を追加してください。 |
+| 変更されていない値、を含む `6.00e1` → 60 | 元の数値のスペルを保持します。 全く変更されていない提案はホストのUndoの記入項目を作成しません。 |
+| ミスや曖昧なトラックやクリップ | `SDK.UNRESOLVED_RESOURCE` |
+| 選択を空にしたり、選択を複製したり、選択されたノートを未知に使用したり、選択または空の編集を変更したりする | `SDK.INVALID_ARGUMENT` |
+| 統計速度または不一致のアーカイブのアイデンティティ | `SDK.STALE_ARTIFACT` |
+| 重複した提案 ID、無効なアタック速度、または1〜127の外側の偏差エンドポイント | `SDK.INVALID_STRUCTURE` |
+| 提案は65,536 UTF-8バイトよりも大きい | `SDK.RESOURCE_LIMIT` |
+
+候補を返す前に、すべての変更を検証します。 バイトを外で保存する
+編集ポリシーによって許可されていないデータを含む変更されたスコアトークン。 ザ・オブ・ザ・ザ・
+ホストは、プロジェクト ID とリビジョンをコミットで再びチェックします。 競争の編集
+コミットやUndoを防止します。 保存時にアーカイブピンが更新されます。 Undoは復元します
+参照ホストの元のバイト。 既存の発信者は重複を削除する必要があります
+おすすめ商品 IDs 投稿前. ファイル名やファイルのマイグレーションは不要です。
+
+- 日本語　SDK 1.xでは、1つのクリップに直接含まれる選択音符の発音ベロシティを保証します。元値がない場合は `null` を指定し、変更後の値と偏差適用後の値を1～127に収めます。1件でも不一致なら全体を拒否し、変更しない音符の表記を保持します。
+- Español El SDK 1.x garantiza la edición de la velocidad de ataque de notas Directas de un クリップ. 利用条件 `null` si falta el valor previo. El valor y el resultado con desviación deben quedar entre 1 y 127. 反対のコンボrechaza todo el lote y se conserva la escritura de los valores intactos.
+- 简体中文　SDK 1.x 保证编辑单个片段直接包含的所选音符起音力度。原值缺失时使用 `null`。新值和加上偏差后的值都须在 1–127 之间。任一冲突都会拒绝整批修改，未变更的数值保留原始写法。
+
+以下を実行します。 [独立した利用側](../../../../../../examples/sdk/tools-editing/check_velocity_contract.py) そして、その
+[ノードカウンターパート](../../../../../../examples/sdk/tools-editing/velocity-contract.mjs) 新鮮なパッケージ付き SDKs.
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py
+```
+
+Windowsのx64ローカル点検および [Windowsサーバー2022およびUbuntu 24.04のパッケージのテスト](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51262367328) カバー 147 言語ごとの中心の箱、
+22 組のホストのシナリオと 16 個のプレランチの拒否. 認証しない
+公開パッケージ。 下記の図は、選択したノートにも適用されます。
+リクエストとトランザクションのシーケンスが変更されていないため、契約は変更されません。
+
+<a id="compare-the-three-reference-operations"></a>
+### 3つの参照操作を比較する
 
 JavaScriptとPythonの例は同じ試験用Toolを動かします。各ホストは同じスコアと選択範囲から要求を作り、SDKで応答を検証します。編集を確定して保存ファイルを開き直し、Undoで元のバイト列を復元します。選択を逆のクリック順で受け取っても、各ホストは保存されたクリップの順に並べ直します。
 
@@ -884,6 +1312,16 @@ python examples/sdk/tools-editing/check.py
 <a id="refresh-background-harmony-after-a-commit"></a>
 ## 編集確定後に背景の和声を更新する
 
+SDK 1.xは、シリアル化されたインプロセスポーリングを保証します。 それぞれのオープンプロジェクトを一意の ID に与えます。 ポイル `notice` 最後から **募集職種** 送信者でもリビジョン。 逃した投票を繰り返します。 オンリーワン `notify`, 古いスナップショットを隠して使用 `read` そして、 `accept` リフレッシュする。 新しい通知は、最小限の許容リビジョンを上げます。 クライアントをクローズ解除します。
+
+コミット後の完全承認されたビューを公開します。 キャプチャの発生時にコミットまたは閉鎖を補う `SDK.STALE_ARTIFACT`. スコープの変更セットが上昇する `SDK.INVALID_ARGUMENT`. ネザーの失敗は拒否されたビューを公開します. 署名の移行は必要ありません。. 持続性および外的な DAWs この保証の外にあります。
+
+- 日本語 — 依頼元も最後に受理した改訂から再照会します。通知がまとめて届いても最新の表示だけを採用します。
+- Español — El emisor también コンサルタント デド ラ ビュルティマ revisión aceptada. Si se agrupan avisos, ソロ se muestra la vista realizada.
+- 简体中文 — 发起方也从上次接受的版本开始查询。合并通知后只显示最新视图。
+
+TypeScript をビルドした後、実行 `python tools/check_selected_velocity.py --operation sync` 取り付けられた車輪およびnpmのtarballをテストするため。 各利用側は、逆注文で返信し、競合する出版物ですべての24の通知の注文をチェックします。
+
 2つの例は、ホストで同じスケール編集を行います。ノートを表示するToolは選択を維持したまま更新後の和声を読み取ります。ノートだけの読み取り権限、別のプロジェクト、古い提案、通知の集約、Undoも試します。ProjectSyncClientへの応答を遅らせ、必要な改訂を受け取った後にだけ新しいビューが公開されることを確かめます。
 
 ```sh
@@ -907,6 +1345,71 @@ python examples/sdk/tools-editing/project_sync.py
 
 <a id="run-the-windows-vst3-comparison"></a>
 ## Windowsで実VST3を使って比較する
+
+<a id="selected-note-splitting--stable-sdk-1x-contract"></a>
+### 選択されたノートの分割・安定したSDK 1.xの契約
+
+対象の [Python](../../../sdk/python/README.md#selected-split) そして、
+[TypeScript](../../../sdk/typescript/README.md#selected-split) パッケージルート
+サポートリビジョン1 `split-notes` とのこと `note-selection`. 直接メモを1つに使用して下さい
+サポートされているコアのクリップ 5.4.0 または 6.0.0 スコアまたはスコアのみ OSTFP プロジェクト.
+提案を運ぶ1つの方法のテストの下のVST3の据え付け品。 ディスカバリー、ネイティブ
+トランスポート、再生、DAWのストレージおよびUndoは別々の契約です。
+
+スコアティック30720で始まるクリップのために、持続的なノートを2つに分けて下さい
+ギャップでアタックする。 ホストは2番目のIDを供給します。 `new.1`.
+
+```json
+[{"noteId":"n1","strokes":[
+  {"startTick":30720,"endTick":31200,"velocity":72},
+  {"startTick":31680,"endTick":32640,"velocity":88}
+]}]
+```
+
+| 結果 | クリップ相対的な開始 | Duration | Attack |
+| --- | ---: | ---: | ---: |
+| n1 | 0 | 480 | 72 |
+| Gap | 480 | 480 | — |
+| 新規.1 | 960 | 960 | 88 |
+
+選択されたユニークな使用 IDs 整数と整数 half-open スコアティック間隔. ストローク
+元の間隔のギャップに触れるか、または残すかもしれません。 最初は保持します
+ソースID。 追加のストロークごとに1つの異なる未使用のIDを予約する
+グループがリバースクリップ注文に到着しても、提案順序。 ASCIIを使う
+文字または数字を最初に、文字、数字、または `._:-`最大128文字。
+ピッチ、有効な状態、解放の速度および支えられた偏差を達成して下さい。
+省略されたグループ、空のストローク、または同じ単一のストロークは、
+オリジナルノートバイト。 潜在速度は明示的な値とは異なる。
+既存の名前とシグネチャは有効です。 ID のシーケンスを渡して下さい、決してベール ストリング。
+
+| 注入された入力 | Diagnostic |
+| --- | --- |
+| 分離または変更されたソースのアイデンティティ | `SDK.STALE_ARTIFACT` |
+| 重複選択、間違ったIDカウントまたは新しいIDを占有する | `SDK.INVALID_ARGUMENT` |
+| 不明な所有者または選択の外側に注意してください | `SDK.UNRESOLVED_RESOURCE` |
+| オーバーラップ、ゼロ持続時間、範囲外ストロークまたはアタック1〜127外 | `SDK.INVALID_STRUCTURE` |
+| 互換性のない保持偏差、サポートされていない参照または属性 | `SDK.UNSUPPORTED_FORMAT` |
+| 65,536 UTF-8バイト以上の提案 | `SDK.RESOURCE_LIMIT` |
+
+候補をコミットする前に、完全な編集を検証します。 ホストチェック
+コミットし、Undoの前に再び新鮮さ。 レビュー 歌詞, 参照を取る
+それぞれに従属する文書。 ザ・オブ・ザ・ザ・ [独立した利用側](../../../../../../examples/sdk/tools-editing/check_split_contract.py)
+そして、 [ノードリーダー](../../../../../../examples/sdk/tools-editing/split-contract.mjs) 240 tick のすべての内部カットを比較します。
+注意、逆順グループ、無接触のメモ、無効なバッチの拒否。
+
+- 日本語　1クリップ内の選択音符を、元の区間を越えない複数の音符に分割します。先頭のIDと音高・有効状態を保ち、後続にはホストが重複しないIDを割り当てます。区間の重なりや古い提案があれば一括で拒否します。
+- Español Divida notas de un クリップ dentro de sus インターバルトス オリジナル. Se conservan la altura, la activación y el プライマー ID. El anfitrion asigna los demás. 非 solapamiento o una revisión obsoleta impide aplicar el lote.
+- 简体中文　在一个片段内按原音符的时间范围进行分割。保留音高、启用状态和首个标识，其余标识由宿主分配。发生重叠或版本过期时拒绝整批修改。
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation split
+```
+
+対象の [インストールパッケージチェック](https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51266137916) Windows Server 2022 と Ubuntu 24.04 で Python 3.12 と Node 22.13.1 を渡しました。 以下のネイティブテストは、Windows x64で別途検証されています。
+
+<a id="native-windows-reference-test"></a>
+### ネイティブWindowsリファレンステスト
 
 LLVM-MinGW、VST3 SDKヘッダー、jsoncons 1.5.0を用意します。`$vstSdk` と `$jsoncons` にはそれぞれのインクルードディレクトリを指定し、先にTypeScript SDKをビルドします。
 
@@ -1741,3 +2244,87 @@ python examples/sdk/tools-editing/check_saved_effect_layout.py VST3_HOST VST3_MO
 キャンセル試験では、同じ4つのネイティブ試験用パスを指定し、check_saved_effect_mcp_cancellation.py --remove を実行します。SQLiteのDELETEとWALで、削除とUndoを確定前後にキャンセルします。
 
 保存付きのネイティブ挿入試験では、MCPからCLAPを削除し、VST3のファクトリーだけを持つ別プロセスで保存結果を開きます。CLAPの状態素材を元のまま保持し、残ったVST3のゲインとモノPCMが復元されることを確認します。
+
+<a id="piano-roll-tools"></a>
+
+<a id="piano-roll-tools"></a>
+## ピアノロールツール
+
+Python スコアワークスペースと別の参照ツール交換リビジョン 1 スタンドアローンコア 6.0.0 クリップの JSON.
+
+```mermaid
+sequenceDiagram
+  participant H as Workspace host
+  participant T as OSTF Tool
+  participant S as SQLite score
+  T->>H: Operation descriptor
+  H->>T: Request with revision and selected data
+  T->>H: Proposal with request SHA-256
+  H->>H: Validate and show preview for approval
+  H->>S: Apply approved change and record Undo atomically
+  S-->>H: Saved revision for reopen or Undo
+```
+
+| Operation | Target | ホストの選択 | ツール提案 |
+|---|---|---|---|
+| `read-piano-roll` | `piano-roll-range` | 追跡、クリップおよびソース ティック ウィンドウ | 読むだけ。 ウィンドウ内のメモと保存されたMIDIイベントをインターセプトします。 |
+| `place-notes` | `empty-note-clip` | 窓と窓 host-reserved 注意: IDs | `{noteId,startTick,endTick,pitch}` それぞれの新しいノートに。 1つの空、非重複のゲートが付いている有効なメス クリップ。 |
+| `edit-note-gates` | `note-selection` | ウィンドウと選択したノート IDs | `{noteId,startTick,endTick}` あるいは `{noteId,delete:true}` 変更されたメモごとに。 ノートIDは、重複したピッチを区別します。 |
+| `edit-midi-event-values` | `midi-event-selection` | ウィンドウと選択した保存イベント IDs | `{eventId,before,after}` CC、PC、ピッチ曲げ、チャンネル圧力またはポリフォニック圧力。 位置、種類、住所を保持します。 |
+
+用途 `ostf-score-edit tool-describe` ホストの記述子のため。 保存されるツール記述子のため `TOOL.json`, コール `ostf-score-edit tool-request DB OP --base BASE --track TRACK --clip CLIP --ticks START END --tool-description TOOL.json`. 繰り返し追加 `--new-id`, `--note` あるいは `--event` 対応する編集のため。 編集は必要です `edit-transaction`. 読み取り操作は独自の機能を持ち、書き込みトランザクションを入力することはありません。
+
+返された `request` 文字列は、正確なUTF-8 JSONエンベロープをエンコードします。 再販することなく、そのバイトを送信します。 コンセプト `input` ワークスペースを運ぶ `base`, `selection: {trackId,clipId,startTick,endTick,ids}` そして関連性 `notes` あるいは `midiEvents` 配列と IDs 保存された値. ウィンドウは half-open. A ノート `startTick` そして、 `endTick` 元のゲートを保って下さい。 新しく変更されたゲートは、サポートされたクリップと同様に、ウィンドウ内で収まる必要があります。 元のゲートがウィンドウを交差させ、そのIDが明示的に選択されている場合は、メモが削除される場合があります。
+
+返信ファイルには、 `{requestSha256,changes}`消化器が元の要求を覆うところ、 `changes` コンテンツ 1–64 表の異なる行. ホストは、すべての予約済みノートを供給します IDs. リクエストを返し、それぞれにリクエストを返す 65,536-byte 制限なし. 編集のために、呼出し `preview DB OP REPLY.json` そして、 `apply DB OP REPLY.json` 同じ選択、記述子および基盤を使って。 追加でプレビューを要求します。 `--approve TOKEN`. ホストはトランザクション内のリクエストと候補を返し、検証します。 不一致の要求、ステープルベースまたはステープル MIDI 値の収量 `SDK.STALE_ARTIFACT`. 必須操作、過剰選択、および無効なペイロードフィールドは保存前に拒否されます。 変更されていない候補はUndoのステップを作成しません。 ツールは、このプロトコルを介してパスまたはワークスペースアクセスがありません。
+
+```sh
+python -B examples/sdk/tools-editing/check_piano_roll_tools.py sdk/python/src
+```
+
+スクリプトは、ホストとツールのプロセスを分離し、選択とリビジョンチェックを行い、すべての5つの編集可能なMIDIイベントタイプ、再オープン後の永続的な出力を検証します。 Python CLI プレビューはスタンドアローンコアをカバーします。 依存症注記 編集、OSTFP編集、ネイティブプラグイン輸送、外部DAW検証は独立した受諾要件を持っています。
+
+<a id="managed-project-sync"></a>
+## マネージド・プロジェクト・シンク
+
+TypeScript SDK をビルドした後、リポジトリのルートから実行します。
+
+```sh
+npm --prefix sdk/typescript run build
+python tools/check_selected_velocity.py --operation sync --no-build-isolation
+```
+
+[Python ホスト](../../../../../../examples/sdk/tools-editing/managed_sync.py) · [JavaScript クライアント](../../../../../../examples/sdk/tools-editing/managed-sync-client.mjs) · [API](../../../sdk/python/README.md#managed-project-sync-preview) · [独立したネイティブリファレンス](#verify-the-native-project-sync-binding)
+
+| Revision | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Host | 開く | スケールの追加 | Undo | Redo | Undo | 新しい編集 |
+| Score | A | B | A | B | A | B |
+
+**EN** 開発ホイールは、調和編集時に選択したノートを保持します。 メモを絞り込むと、スケール選択が低下します。 別のJSクライアントは、リビジョン3にスキップし、遅延されたリビジョン2を拒否します。 スコアのバイトが再び一致しても、ホストはリビジョン1を拒否します。 1つのインメモリーUndoレベル。 外的なDAWかディスク回復はテストしませんでした。
+
+**日本語** 開発版wheelでは和声の変更後も選択中の音符を維持し、音符だけに権限を絞るとスケールの選択が外れます。別プロセスのJSクライアントは改訂3を受け取ると遅れて届いた改訂2を拒否します。スコアが元に戻っても改訂1の提案は失効します。Undoはメモリ上の1段階です。外部DAWや保存障害の復旧は対象外です。
+
+**ES** La selección de notas se conserva al editar la armonía. アルリミッタラヴィスタはノタス・セ・ピエデ・ラ・セシオン・デ・エスケーラです。 El Cliente JS rechaza la revisión 2 tardía tras la 3. ラ・レビシオン1カドゥカ・ウンク・コシダン・ロス・バイト。 アンナ・オペラシオン・デ・シャサー・エン・メモリア, 罪 DAW externo ni recuperación en disco.
+
+**中文** 编辑和声后保留所选音符。权限缩小到音符时取消音阶选择。独立 JS 客户端收到修订 3 后拒绝迟到的修订 2。即使内容恢复原样，修订 1 的提案也已过期。仅支持内存中的单步撤销，未验证外部 DAW 或磁盘恢复。
+
+<a id="stored-project-sync"></a>
+## ストアド・プロジェクト・シンク
+
+以下を実行します。 [管理されたプロジェクト同期コマンド](#managed-project-sync) 実行する
+[SQLite の利用側](../../../../../../examples/sdk/tools-editing/stored_sync.py) インストールされたPython開発ホイールに対して。
+[APIと回復ルール](../../../sdk/python/README.md#stored-project-sync-preview) · [レシート参照例](#recover-a-lost-save-response-by-operation-id)
+
+| ストレージのリビジョン | 1 | 2–3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Writer | Create | その他のウィンドウ | 返信を失った後の再試行 | 取り消し, 返信が失われた | その他のウィンドウ | ホストを再オープン |
+| 保存されたスコア | Original | Original | Edited | Original | Edited | Original |
+
+**EN** 競合する保存は、ローカルの編集をメモリに保存します。 バージョンを破棄する前に、両方のバージョンを確認してください。 リビジョン5のレシートの再生はリビジョン6を上書きできません。 未保存の編集は、セッションを閉じることができません。
+
+**日本語** 保存が競合しても編集中のスコアはメモリに残ります。破棄する前に両方の内容を確認してください。改訂5の保存結果を再照会しても改訂6は上書きされません。未保存の編集はセッションを閉じると失われます。
+
+**ES** ウン・コンチェルバ・ラ・エリシオン・ローカル・エン・メモリア。 アンバサダーバージョンのAntes de descartarlaを見直します。 コンサルター・エル・レシボ・デ・ラ・レビシオン 5 ノーソブレーション・ラ 6. 罪を犯す罪のガードル・セピエデン・アル・サーラー・ラ・セシオンを失って下さい。
+
+**中文** 保存冲突时，本地编辑保留在内存中。放弃前请核对双方版本。重查修订 5 的保存回执不会覆盖修订 6。关闭会话后未保存的编辑将丢失。

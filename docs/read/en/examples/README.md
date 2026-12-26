@@ -50,4 +50,4 @@ The 13 files below retain the bytes and filenames from the [5.4.0 distribution](
 |Reproducibility| [09 · Reproducibility project](../../../../examples/5.4/09-reproducibility.ostfp) |
 |Generation| [10 · Portable project](../../../../examples/5.4/10-generative-portable-project.ostfp) · [11 · Submission](../../../../examples/5.4/11-generation-submit.json) · [12 · Candidate project](../../../../examples/5.4/12-generation-candidate.ostfp) · [13 · Generation exchange](../../../../examples/5.4/13-generation-exchange.json) |
 
-[Resume a keyboard after an output gap](../../../../examples/sdk/keys-recovery/README.md#en)
+[Resume a keyboard after an output gap / Resume the keyboard sound source after stopping supply](sdk/keys-recovery/README.md)

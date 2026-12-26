@@ -1,23 +1,24 @@
 <a id="c-sdk-development-preview"></a>
-# SDK de C++
+
+# C++ SDK
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/cpp/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/cpp/README.md) [![Español](../../../../images/nav/lang-es.svg)](README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/cpp/README.md)
 
 Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../sdk/cpp/README.md)
 
+
+
 <a id="ostfp-stable-reading"></a>
 
-## Lectura estable de OSTFP
+## Stable OSTFP reading
 
-El contrato estable de código fuente cubre la lectura acotada de OSTFP 1.4.0 con Core 5.4.0 y OSTFP 2.0.0 con Core 6.0.0. Admite ZIP32 con rutas ASCII y miembros almacenados o Deflate dentro del perfil indicado. La edición, la reproducción, ZIP64 y las demás interfaces tienen su propio alcance.
+El contrato de fuente estable abarca la lectura limitada de OSTFP 1.4.0/Core 5.4.0 y OSTFP 2.0.0/Core 6.0.0. Cubre ZIP32 con miembros almacenados o Deflados y caminos ASCII compatibles. Edición de proyectos, reproducción de medios, ZIP64 y las interfaces restantes tienen un alcance separado.
 
-Usa `inspectOstfpReadOnly` con memoria o `readOstfpReadOnly` con el flujo del anfitrión. Un paquete compatible devuelve un resumen verificado. Si se delega al anfitrión, se devuelven las versiones declaradas y un resumen vacío. Recompila con el SDK seleccionado.
+Uso `inspectOstfpReadOnly` para memoria o `readOstfpReadOnly` para una corriente de host. Un paquete compatible devuelve una descripción de la puntuación verificada. Si el par de versión se delega en el host, el resultado lleva versiones declaradas y una visión general vacía. Recompilado contra el SDK elegido para la compatibilidad de fuente C++.
 
-[Contrato de compatibilidad](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
+[Alcance de compatibilidad](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
-
-
-La versión preliminar de C++17 permite mostrar el título y las pistas de un proyecto en una aplicación nativa y descubrir herramientas VST3 compatibles desde un anfitrión.
+Utilice este SDK C+17 para mostrar el título y las pistas de una canción empaquetada en una aplicación nativa, o para descubrir herramientas VST3 compatibles en un host.
 
 [Elige un SDK para tu aplicación y prueba los ejemplos de C++ y Rust](../../../../OVERVIEW.es.md#choose-sdk)
 

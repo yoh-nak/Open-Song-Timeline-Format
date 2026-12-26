@@ -17,6 +17,7 @@
 | [CoreInspection](#coreinspection) | 単体譜面の基本情報を表示し、読み込んだ原本も保持したい。 | 対応するCoreの曲名・版・PPQと、変更前のバイト列を参照できる。 |
 | [CoreInterchangeInspection](#coreinterchangeinspection) | 譜面に記録された外部形式の元資料と対象を確認したい。 | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [CoreLyricWindow](#corelyricwindow) | 選んだ歌唱区間を歌詞付きで別のエディターに渡したい | 歌詞のないノートも含む音列、対応グループ、ユニットIDから文字列を引く辞書を得られる。 |
+| [CoreMeterPoint](#coremeterpoint) | 拍子と拍のグループを表示したい | 元のTick、拍子、保存された拍グループを得られる。 |
 | [CoreMigrationSource](#coremigrationsource) | 旧版Scoreを移行する前に何が引っかかるか知りたい。 | 原本、版、素材宣言、移行を妨げる項目を確認できる。 |
 | [CoreNotePlacement](#corenoteplacement) | 音高と曲全体での開始・終了位置を指定したい | MIDI音高と整数Source Tickの範囲とノートIDを指定する。 |
 | [CoreResourceStructureDiagnostic](#coreresourcestructurediagnostic) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -27,6 +28,8 @@
 | [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
 | [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [CoreTakeGroupInspection](#coretakegroupinspection) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
+| [CoreTempoMeterMap](#coretempometermap) | テンポ点と拍子点を同じ時間軸で一覧したい | PPQと独立した2つのマップ、小節起点と長さを得られる。 |
+| [CoreTempoPoint](#coretempopoint) | 保存したテンポ点のBPMを誤差なく取得したい | 元のTickと四分音符BPMの既約分数を得られる。 |
 | [CoreTitleEditPreview](#coretitleeditpreview) | 曲名変更を確定する前に、元データと変更後の影響を比較したい。 | 変更前後の識別情報を照合できる。パッケージでは関連文書への影響も確認する。 |
 | [CoreVisitNote](#corevisitnote) | 同じ元ノートの複数の演奏をピアノロール上で区別したい | Visit IDと演奏位置で各出現を区別し、noteから元クリップ・元ノートIDと編集前の区間をたどれる。 |
 | [CoreVocalReferenceInspection](#corevocalreferenceinspection) | 歌詞・声部・ノートの対応を歌唱ソフトへ渡す前に点検したい。 | 検査対象の歌唱参照が譜面内の対象と一致するかを確認できる。 |
@@ -45,6 +48,7 @@
 | [inspect_supplied_core_resource](#inspect_supplied_core_resource) | 単体スコアに記録した素材IDと受け取ったファイルを照合したい | 指定した素材のURIと実バイトのハッシュを取得できる。保存済みのハッシュと異なるファイルは診断で識別できる。 |
 | [NativeHistoryEntry](#nativehistoryentry) | パッケージに残された変更履歴を検査したい。 | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
 | [NativeHistoryValidation](#nativehistoryvalidation) | パッケージに残された変更履歴を検査したい。 | 履歴項目と保存された対象との対応を追い、不整合を見つけられる。 |
+| [plan_transport_block](#plan_transport_block) | 停止・シーク・ループを含む再生ブロックの読み出し区間を計算したい | 音声デバイスに依存せず、再生区間と次の位置を取得できます。 |
 | [preview_core_subtitle_addition](#preview_core_subtitle_addition) | 副題を持たない曲に副題を追加する前に変更案を確認したい。 | 追加操作のプレビューを得て、元の識別情報と照合できる。 |
 | [preview_core_subtitle_edit](#preview_core_subtitle_edit) | 既存の副題の変更を確定前に見たい。 | 副題差し替えのプレビューで、原本と変更結果を比較できる。 |
 | [preview_core_subtitle_removal](#preview_core_subtitle_removal) | 副題の有無を変える際に変更を事前確認したい。 | 副題フィールドの追加・削除の確認に使う変更前後の情報を扱える。 |
@@ -53,6 +57,7 @@
 | [read_core_midi_event_window](#read_core_midi_event_window) | コントローラーレーンに選択クリップのCC、アフタータッチ、ベンドなどの打点を表示したい。 | 指定した元スコア区間に記録された操作を、MIDI保存値と元の位置で得られる。 |
 | [read_core_note_window](#read_core_note_window) | ピアノロールの選択範囲に鳴っている音を、保存済みのテイクから取り出したい | 選択区間に重なる有効なノートの所属トラック・クリップ、音高または打楽器スロット、元の開始・終了tickを読める。選択前から伸びている音も含む。 |
 | [read_core_phoneme_window](#read_core_phoneme_window) | 歌唱エディターでノートに先行する子音の位置を表示したい。 | 音素ごとにスコア上の完全な区間、クリップからの位置、歌詞ユニットを取得できる。 |
+| [read_core_tempo_meter_map](#read_core_tempo_meter_map) | DAWのテンポレーンと拍子マーカーを曲の途中まで表示したい | Coreの全テンポ点と拍子点を元のSource Tickで取得できる。 |
 | [read_core_visit_note_window](#read_core_visit_note_window) | 同じ小節を繰り返す曲で、2回目に選ばれたテイクの音を再生順に表示したい | 演奏区間に重なるノートについて、Visit ID、元の譜面位置・音高または打楽器スロットと、トラック別の固定演奏・無音とカットを反映した演奏上の開始・終了tickを得られる。 |
 | [read_notation_multi_measure_rests](#read_notation_multi_measure_rests) | 楽譜に表示する長休符の範囲を取得したい | 長休符の開始小節と終了小節の次の位置を記譜順に返す。 |
 | [remove_core_subtitle](#remove_core_subtitle) | 保存済みの副題を取り除きたい。 | 副題のフィールドを削除した出力を得られる。 |
@@ -60,6 +65,8 @@
 | [replace_core_subtitle](#replace_core_subtitle) | 保存済みの副題を新しい表記に直したい。 | 対象の副題を置き換えた出力を得られる。 |
 | [replace_core_title](#replace_core_title) | 譜面の曲名を書き換えて保存したい。 | 対応する形式・構成のScoreの曲名を変更した出力を得られる。パッケージの題名は別項目。 |
 | [set_candidate_core_subtitle](#set_candidate_core_subtitle) | 6.0の単体Scoreまたは対応するパッケージで副題を設定したい。 | 対応する副題編集の結果を、元の入力と別の出力として取得できる。 |
+| [stage_core_midi_event_values](#stage_core_midi_event_values) | 選んだMIDIイベントの値を画面なしで編集したい |Coreの元データと選択を照合し、変更候補を作成する。|
+| [stage_core_note_edits](#stage_core_note_edits) | 選択ノートを同じクリップ内で移動・伸縮・削除したい | 原本の識別子と選択を確認し、保存候補を取得できる。 |
 | [stage_core_note_placements](#stage_core_note_placements) | 確認した音高と時刻を空のメロディークリップに保存したい | 対象と原本を照合して重複を拒否しノート配列だけを変更した候補を返す。 |
 | [stage_notation_beams](#stage_notation_beams) | 拍に合わせて連桁をまとめ、指定した音符の前で分けたい | 声部ごとに連桁と片側の連桁を記録し、演奏を保ったスコア候補を返す。 |
 | [stage_notation_courtesy_accidentals](#stage_notation_courtesy_accidentals) | 主音や装飾音に注意喚起の臨時記号を付けたい | 音高を保ち、括弧の種類を指定した注意喚起の臨時記号を記録したスコア候補を返す。 |
@@ -76,6 +83,7 @@
 | [stage_notation_splits](#stage_notation_splits) | 再生音を保ちながら楽譜上の音符を分割してタイでつなぎたい | 指定位置で音符や和音を分割し、タイでつないだスコア候補を返す。 |
 | [stage_notation_transposition](#stage_notation_transposition) | 実音の演奏を維持して移調楽器用のパートを作りたい | 記譜音から実音への音程を設定し、調号とタイ付き音符を含む表記を更新したスコア候補を返す。 |
 | [stage_piano_score](#stage_piano_score) | ピアノの両手を大譜表に入力し、手を変えずに音符を別の五線に移したい | ト音記号とヘ音記号の五線を1パートにまとめ、指定音の表示先だけを変えたスコア候補を返す。両手で付点・複付点と異なる連符を使える。 |
+| [TransportBlock](#transportblock) | 再生ブロックの処理結果を受け取りたい | 読む区間と無音フレーム数、次の再生状態を確認できます。 |
 | [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | テイク切替前に、保存された候補と採用Compが整合しているか確かめたい。 | テイクの参照・区間・選択を検査し、問題がある箇所を診断から特定できる。入力の版に合う関数を選ぶ。 |
 | [validate_core_interchange](#validate_core_interchange) | 譜面に記録された外部形式の元資料と対象を確認したい。 | 元資料の参照・ダイジェストと対象を検査し、必要な資源や保留対象を特定できる。 |
 | [validate_core_resource_structure](#validate_core_resource_structure) | 単体Scoreの資源宣言に問題がある箇所を利用者へ示したい。 | 対象の資源行を検査し、構造の問題を診断位置からたどれる。 |
@@ -188,6 +196,33 @@ CoreLyricWindow
 **この型を使う操作** [read_core_lyric_window](score.md#read_core_lyric_window)
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2026)
+
+## CoreMeterPoint
+
+[EN](../../../../en/sdk/reference/python/score.md#coremeterpoint) · [ES](../../../../es/sdk/reference/python/score.md#coremeterpoint) · [ZH](../../../../zh/sdk/reference/python/score.md#coremeterpoint)
+
+**使う場面**　拍子と拍のグループを表示したい。
+
+**得られるもの**　元のTick、拍子、保存された拍グループを得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+Source Tick、タイムシグネチャ、オプションの許可されたデノミネーターユニットグループ。
+
+~~~python
+CoreMeterPoint
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `source_tick: int` | — |
+| `numerator: int` | — |
+| `denominator: int` | — |
+| `beat_groups: tuple[int, ...] \| None` | — |
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L21) · [操作の契約](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map)
 
 ## CoreMigrationSource
 
@@ -454,6 +489,62 @@ CoreTakeGroupInspection
 **この型を使う操作** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1532)
+
+## CoreTempoMeterMap
+
+[EN](../../../../en/sdk/reference/python/score.md#coretempometermap) · [ES](../../../../es/sdk/reference/python/score.md#coretempometermap) · [ZH](../../../../zh/sdk/reference/python/score.md#coretempometermap)
+
+**使う場面**　テンポ点と拍子点を同じ時間軸で一覧したい。
+
+**得られるもの**　PPQと独立した2つのマップ、小節起点と長さを得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+1つの元のスコアのティック時計の2つの独立した地図。
+
+~~~python
+CoreTempoMeterMap
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `ppq: int` | — |
+| `duration_ticks: int \| None` | — |
+| `bar_origin: int \| None` | — |
+| `tempos: tuple[CoreTempoPoint, ...]` | — |
+| `meters: tuple[CoreMeterPoint, ...]` | — |
+
+**この型を使う操作** [read_core_tempo_meter_map](score.md#read_core_tempo_meter_map)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L31) · [操作の契約](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map)
+
+## CoreTempoPoint
+
+[EN](../../../../en/sdk/reference/python/score.md#coretempopoint) · [ES](../../../../es/sdk/reference/python/score.md#coretempopoint) · [ZH](../../../../zh/sdk/reference/python/score.md#coretempopoint)
+
+**使う場面**　保存したテンポ点のBPMを誤差なく取得したい。
+
+**得られるもの**　元のTickと四分音符BPMの既約分数を得られる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+ソースティックと正確な四半期ノートBPMの分数を削減します。
+
+~~~python
+CoreTempoPoint
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `source_tick: int` | — |
+| `bpm_numerator: str` | — |
+| `bpm_denominator: str` | — |
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L12) · [操作の契約](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map)
 
 ## CoreTitleEditPreview
 
@@ -777,7 +868,7 @@ export_notation_multi_measure_rests(source: bytes | bytearray, target: str, allo
 
 **戻り値** `tuple[ByteSequence | None, tuple[str, ...]]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1320) · [操作の契約](../../API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/multi-rests.py#L25)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1393) · [操作の契約](../../API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/multi-rests.py#L25)
 
 ## inspect_core
 
@@ -865,7 +956,7 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **戻り値** `CoreInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3686)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作の契約](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3730)
 
 ## inspect_supplied_core_resource
 
@@ -944,6 +1035,28 @@ NativeHistoryValidation
 **この型を使う操作** [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L27)
+
+## plan_transport_block
+
+[EN](../../../../en/sdk/reference/python/score.md#plan_transport_block) · [ES](../../../../es/sdk/reference/python/score.md#plan_transport_block) · [ZH](../../../../zh/sdk/reference/python/score.md#plan_transport_block)
+
+**使う場面**　停止・シーク・ループを含む再生ブロックの読み出し区間を計算したい。
+
+**得られるもの**　音声デバイスに依存せず、再生区間と次の位置を取得できます。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+ホスト選択された再生フレームで開始するfiniteブロックを計画します。
+
+~~~python
+plan_transport_block(position_frame: int, total_frames: int, block_frames: int, *, playing: bool, loop: tuple[int, int] | None=None, max_spans: int) -> TransportBlock
+~~~
+
+**呼び出し方** `plan_transport_block(position_frame, total_frames, block_frames, playing=playing, loop=loop, max_spans=max_spans)`
+
+**戻り値** `TransportBlock`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core_transport.py#L18) · [操作の契約](../../API_REFERENCE.md#plan-a-playback-frame-block) · [実際の呼び出し](../../../../../../examples/sdk/check_transport_block.py#L42)
 
 ## preview_core_subtitle_addition
 
@@ -1135,7 +1248,29 @@ read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str,
 
 **戻り値** `list[CoreWindowPhoneme]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作の契約](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し](../../../../../../examples/sdk/phoneme-window/read.py#L5)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作の契約](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し](../../../../../../examples/sdk/phoneme-window/check_candidates.py#L54)
+
+## read_core_tempo_meter_map
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_tempo_meter_map) · [ES](../../../../es/sdk/reference/python/score.md#read_core_tempo_meter_map) · [ZH](../../../../zh/sdk/reference/python/score.md#read_core_tempo_meter_map)
+
+**使う場面**　DAWのテンポレーンと拍子マーカーを曲の途中まで表示したい。
+
+**得られるもの**　Coreの全テンポ点と拍子点を元のSource Tickで取得できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+注文したステップテンポとメーターをコア5.4または6.0スコアで作成します。
+
+~~~python
+read_core_tempo_meter_map(source: bytes | bytearray, max_input_bytes: int, max_points: int) -> CoreTempoMeterMap
+~~~
+
+**呼び出し方** `read_core_tempo_meter_map(source, max_input_bytes, max_points)`
+
+**戻り値** `CoreTempoMeterMap`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L45) · [操作の契約](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map) · [実際の呼び出し](../../../../../../examples/sdk/check_core_tempo_meter_map.py#L41)
 
 ## read_core_visit_note_window
 
@@ -1183,7 +1318,7 @@ read_notation_multi_measure_rests(source: bytes | bytearray, include_suggestions
 
 **戻り値** `tuple[tuple[int, int], ...]`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1313) · [操作の契約](../../API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/compatibility.py#L83)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1386) · [操作の契約](../../API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/compatibility.py#L83)
 
 ## remove_core_subtitle
 
@@ -1295,6 +1430,50 @@ set_candidate_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 [宣言](../../../../../../sdk/python/src/ostf_sdk/_core.py#L204) · [操作の契約](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
 
+## stage_core_midi_event_values
+
+[EN](../../../../en/sdk/reference/python/score.md#stage_core_midi_event_values) · [ES](../../../../es/sdk/reference/python/score.md#stage_core_midi_event_values) · [ZH](../../../../zh/sdk/reference/python/score.md#stage_core_midi_event_values)
+
+**使う場面**　選んだMIDIイベントの値を画面なしで編集したい。
+
+**得られるもの**Coreの元データと選択を照合し、変更候補を作成する。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core) · [OSTFツール](../../../../../OVERVIEW.ja.md#tools)
+
+ステージ MIDI は、イベント ID から (前後) まで、レビューされた選択内でペアに値を変更します。
+
+~~~python
+stage_core_midi_event_values(source: bytes | bytearray, changes: Mapping[str, tuple[int, int]], *, track_id: str, clip_id: str, start_tick: int, end_tick: int, selected_event_ids: Sequence[str], expected_sha256: str, max_input_bytes: int, max_checks: int) -> ByteSequence
+~~~
+
+**呼び出し方** `stage_core_midi_event_values(source, changes, track_id=track_id, clip_id=clip_id, start_tick=start_tick, end_tick=end_tick, selected_event_ids=selected_event_ids, expected_sha256=expected_sha256, max_input_bytes=max_input_bytes, max_checks=max_checks)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core_midi_edit.py#L20) · [操作の契約](../../API_REFERENCE.md#stage-existing-core-midi-event-values) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check_headless_midi_edit.py#L81)
+
+## stage_core_note_edits
+
+[EN](../../../../en/sdk/reference/python/score.md#stage_core_note_edits) · [ES](../../../../es/sdk/reference/python/score.md#stage_core_note_edits) · [ZH](../../../../zh/sdk/reference/python/score.md#stage_core_note_edits)
+
+**使う場面**　選択ノートを同じクリップ内で移動・伸縮・削除したい。
+
+**得られるもの**　原本の識別子と選択を確認し、保存候補を取得できる。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+1 つのスタンドアローン コア クリップで選択したノートをステージします。 ソース ティック ペアは、ゲートを交換します。, なし 削除.
+
+~~~python
+stage_core_note_edits(source: bytes | bytearray, changes: Mapping[str, tuple[int, int] | None], *, track_id: str, clip_id: str, selected_note_ids: Sequence[str], expected_sha256: str, max_input_bytes: int, max_checks: int) -> ByteSequence
+~~~
+
+**呼び出し方** `stage_core_note_edits(source, changes, track_id=track_id, clip_id=clip_id, selected_note_ids=selected_note_ids, expected_sha256=expected_sha256, max_input_bytes=max_input_bytes, max_checks=max_checks)`
+
+**戻り値** `ByteSequence`
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core_note_edit.py#L41) · [操作の契約](../../API_REFERENCE.md#stage-direct-core-note-edits) · [実際の呼び出し](../../../../../../examples/sdk/tools-editing/check_direct_note_edits.py#L48)
+
 ## stage_core_note_placements
 
 [EN](../../../../en/sdk/reference/python/score.md#stage_core_note_placements) · [ES](../../../../es/sdk/reference/python/score.md#stage_core_note_placements) · [ZH](../../../../zh/sdk/reference/python/score.md#stage_core_note_placements)
@@ -1337,7 +1516,7 @@ stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str]=()) 
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1211) · [操作の契約](../../API_REFERENCE.md#beams-by-beat) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/beams.py#L14)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1283) · [操作の契約](../../API_REFERENCE.md#beams-by-beat) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/beams.py#L14)
 
 ## stage_notation_courtesy_accidentals
 
@@ -1359,7 +1538,7 @@ stage_notation_courtesy_accidentals(source: bytes | bytearray, courtesy: Sequenc
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1279) · [操作の契約](../../API_REFERENCE.md#courtesy-accidentals) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/courtesy.py#L16)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1351) · [操作の契約](../../API_REFERENCE.md#courtesy-accidentals) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/courtesy.py#L16)
 
 ## stage_notation_ending
 
@@ -1381,7 +1560,7 @@ stage_notation_ending(source: bytes | bytearray, final_bar_ticks: int, right_bar
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1222) · [操作の契約](../../API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/ending.py#L18)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1294) · [操作の契約](../../API_REFERENCE.md#closing-measures-and-barlines) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/check_beam_pickups.py#L50)
 
 ## stage_notation_grace_notes
 
@@ -1403,7 +1582,7 @@ stage_notation_grace_notes(source: bytes | bytearray, graces: Sequence[tuple[str
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1270) · [操作の契約](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/grace.py#L18)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1342) · [操作の契約](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L513)
 
 ## stage_notation_jump
 
@@ -1425,7 +1604,7 @@ stage_notation_jump(source: bytes | bytearray, jump_after: int, return_stop: int
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1240) · [操作の契約](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/jump.py#L17)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1312) · [操作の契約](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/jump.py#L17)
 
 ## stage_notation_marks
 
@@ -1447,7 +1626,7 @@ stage_notation_marks(source: bytes | bytearray, marks: Sequence[tuple[str, str]]
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1252) · [操作の契約](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/compatibility.py#L86)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1324) · [操作の契約](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/compatibility.py#L86)
 
 ## stage_notation_melody
 
@@ -1469,7 +1648,7 @@ stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], so
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1162) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/edit.py#L16)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1234) · [操作の契約](../../API_REFERENCE.md#native-melody-editing) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/edit.py#L16)
 
 ## stage_notation_multi_measure_rests
 
@@ -1491,7 +1670,7 @@ stage_notation_multi_measure_rests(source: bytes | bytearray, ranges: Sequence[t
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1305) · [操作の契約](../../API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/compatibility.py#L85)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1378) · [操作の契約](../../API_REFERENCE.md#multi-measure-rests) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/compatibility.py#L85)
 
 ## stage_notation_phrasing
 
@@ -1513,7 +1692,7 @@ stage_notation_phrasing(source: bytes | bytearray, symbols: Sequence[tuple[str, 
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1261) · [操作の契約](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/phrasing.py#L17)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1333) · [操作の契約](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/phrasing.py#L17)
 
 ## stage_notation_repeats
 
@@ -1535,7 +1714,7 @@ stage_notation_repeats(source: bytes | bytearray, repeats: Sequence[tuple[int, i
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1231) · [操作の契約](../../API_REFERENCE.md#repeats-and-alternate-endings) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/repeats.py#L17)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1303) · [操作の契約](../../API_REFERENCE.md#repeats-and-alternate-endings) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/repeats.py#L17)
 
 ## stage_notation_rests
 
@@ -1557,7 +1736,7 @@ stage_notation_rests(source: bytes | bytearray, rests: Sequence[tuple[str, int, 
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1297) · [操作の契約](../../API_REFERENCE.md#split-and-combine-rests) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/rests.py#L17)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1370) · [操作の契約](../../API_REFERENCE.md#musicxml-interchange-documented-develop-profile) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L31)
 
 ## stage_notation_spelling
 
@@ -1579,7 +1758,7 @@ stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1187) · [操作の契約](../../API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/spelling.py#L15)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1259) · [操作の契約](../../API_REFERENCE.md#key-signatures-and-spelling) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L228)
 
 ## stage_notation_splits
 
@@ -1601,7 +1780,7 @@ stage_notation_splits(source: bytes | bytearray, splits: Sequence[tuple[str, int
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1289) · [操作の契約](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/splits.py#L16)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1361) · [操作の契約](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/move_staff.py#L510)
 
 ## stage_notation_transposition
 
@@ -1623,7 +1802,7 @@ stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1195) · [操作の契約](../../API_REFERENCE.md#transposing-instruments) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/transpose.py#L14)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1267) · [操作の契約](../../API_REFERENCE.md#transposing-instruments) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L278)
 
 ## stage_piano_score
 
@@ -1645,7 +1824,36 @@ stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: 
 
 **戻り値** `ByteSequence`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1172) · [操作の契約](../../API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/piano.py#L22)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1244) · [操作の契約](../../API_REFERENCE.md#piano-grand-staff) · [実際の呼び出し](../../../../../../examples/sdk/notation-melody/check_beam_pickups.py#L22)
+
+## TransportBlock
+
+[EN](../../../../en/sdk/reference/python/score.md#transportblock) · [ES](../../../../es/sdk/reference/python/score.md#transportblock) · [ZH](../../../../zh/sdk/reference/python/score.md#transportblock)
+
+**使う場面**　再生ブロックの処理結果を受け取りたい。
+
+**得られるもの**　読む区間と無音フレーム数、次の再生状態を確認できます。
+
+**関連する仕様分野**　[Core](../../../../../OVERVIEW.ja.md#core)
+
+プレイバックスパン(スタートフレーム、フレームカウント)、そしてサイレンスと次の状態。
+
+~~~python
+TransportBlock
+~~~
+
+**公開メンバー**
+
+| 宣言 | 説明 |
+|---|---|
+| `spans: tuple[tuple[int, int], ...]` | — |
+| `silence_frames: int` | — |
+| `next_frame: int` | — |
+| `playing: bool` | — |
+
+**この型を使う操作** [plan_transport_block](score.md#plan_transport_block)
+
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_core_transport.py#L9) · [操作の契約](../../API_REFERENCE.md#plan-a-playback-frame-block)
 
 ## validate_candidate_core_take_groups
 
@@ -1667,7 +1875,7 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 **戻り値** `CoreTakeGroupInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L571)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [操作の契約](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [実際の呼び出し](../../../../../../examples/sdk/tool-session/session.py#L76)
 
 ## validate_core_interchange
 
@@ -1755,7 +1963,7 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **戻り値** `CoreSpecialTrackReferenceInspection`
 
-[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3444)
+[宣言](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作の契約](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [実際の呼び出し](../../../../../../sdk/python/tests/test_bytes.py#L3488)
 
 ## validate_core_take_groups
 

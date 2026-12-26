@@ -99,3 +99,8 @@ El curso de referencia de Windows también carga un nativo VST3 a través de la 
 Para una reclamación independiente de DAW, ejecuta la referencia en comparación con un adaptador al modelo de proyecto real de DAW, las operaciones persistentes Save and reopen, y el estadio Undo. El adaptador puede automatizar estas operaciones. No debe sustituir el alojador de referencia para dichos pasos. Un curso de referencia-loopback sólo verifica la interfaz de prueba.
 
 Mantenga el proyecto y la herramienta construyendo identidades, las observaciones de solicitud y propuesta, los resultados salvados y reabiertos, y los números de la caja Undo observados. Una comparación de humo pasada se aplica a las operaciones e subsetos de proyectos ejercidos. Ofrece casos separados para propuestas malformadas y fuera de selección, y para cualquier ámbito adicional de dependencia reclamado por la DAW. Ver el [Procedimiento de alojamiento externo](../../examples/sdk/tools-editing/README.md#run-a-third-party-host-adapter).
+
+<a id="optional-piano-roll-and-midi-editing-preview"></a>
+## Previsualización de edición de piano opcional y MIDI
+
+El [contrato de alambre de rueda de piano](../../examples/sdk/tools-editing/README.md#piano-roll-tools) define cuatro operaciones opcionales sobre el sobre de revisión 1 existente. Descubra el soporte por operación y destino. Los requisitos existentes de Editar Perfil, esquemas Core y esquemas OSTFP conservan sus significados publicados.

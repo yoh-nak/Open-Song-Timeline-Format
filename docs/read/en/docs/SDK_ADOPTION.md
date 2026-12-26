@@ -6474,4 +6474,6 @@ For a host that opens the DAWproject archive directly, set inputMode to dawproje
 
 [SDK coverage and evidence](SDK_COVERAGE_PLAN.md) · [Development status](../../../../STATUS.json)
 
-[OSTF Tools · Audition and MIDI take adoption](../../../../examples/sdk/tool-session/README.md#en) · SDK 1.1.27 · 11 isolated checks passed for audition capabilities and two consumers with atomic editing and Undo. No DAW or audio test.
+## Audition and adopt MIDI takes
+
+[Run the two Tools consumers](../examples/sdk/tool-session/README.md). Check discovery separately from execution, route temporary MIDI to the selected instrument and verify a saved Comp switch with one Undo. The optional revision 1 examples use the SDK 1.1.27 packages.

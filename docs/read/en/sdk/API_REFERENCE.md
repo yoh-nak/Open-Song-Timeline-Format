@@ -386,11 +386,13 @@ The reader checks the saved MIDI Take Groups and uses enabled tracks, clips and 
 
 ## Read a Lite note window
 
+Stable for TypeScript, JavaScript and Python. This query is a separate SDK contract alongside Lite conversion. Editors can read every full note gate overlapping a piano-roll viewport while retaining the original input. [SDK compatibility scope](../../../../sdk/SCOPE.json)
+
 `readLiteNoteWindow(source, startTick, endTick, maxInputBytes, maxEvents)` / `read_lite_note_window(source, start_tick, end_tick, max_input_bytes, max_events)` (SDK 0.2.0). The input is standalone Lite 1.0.0 UTF-8 bytes. The whole document passes the existing bounded Lite expansion before any result is returned. The event budget counts sections, emitted chord events and notes across the song.
 
 The bounded `lite-note-window` offer declares `org.ostf.sdk.lite-note-window.v1`. Hosts inspect its limits before use. The generic offer checker returns `unknown` for this bounded claim and `unsupported` for a Core request.
 
-Supply ordered, nonnegative safe-integer source ticks at 960 PPQ. A note matches a nonempty window when its start is before the window end and its end is after the window start. Empty windows, silent spans and windows beyond the song return an empty list. Each matching row carries its full absolute start and exclusive end, expanded note and clip IDs, MIDI pitch and optional velocity (absent in JavaScript, `None` in Python). Results retain authored note order. IDs are local to this specific expansion. The operation reads stored gates before performance processing. Range errors use `SDK.INVALID_ARGUMENT`; malformed or oversized documents retain the Lite reader's diagnostics.
+Supply ordered, nonnegative safe-integer source ticks at 960 PPQ. A note matches a nonempty window when its start is before the window end and its end is after the window start. Windows at the beginning or end of a note exclude that note when they only touch its gate. Empty windows, silent spans and windows beyond the song return an empty list after full-input validation. Each matching row carries its full absolute start and exclusive end, expanded note and clip IDs, MIDI pitch and optional velocity (absent in JavaScript, `None` in Python). Results retain authored note order. IDs are local to this specific expansion. The operation reads stored gates before performance processing. Range errors use `SDK.INVALID_ARGUMENT`; malformed or oversized documents retain the Lite reader's diagnostics.
 
 [JavaScript example](../../../../examples/sdk/note-window/read.mjs) · [Python example](../../../../examples/sdk/note-window/read.py) · [Illustrated example](../../../guides/en/score.md#note-window)
 
@@ -454,6 +456,8 @@ print([note.pitch for note in notes])
 ### Render a serial Portable DSP graph
 
 Import the renderer from `ostf-sdk-development/rendering` or `ostf_sdk.rendering`. The package root also exposes the same renderer.
+
+[Stable offline scope and package replay](../examples/sdk/serial-dsp/stable.md#serial) · Portable DSP 1.0.0. Version 1.1.0 remains scoped.
 
 `renderPortableDspSerial(project, graphId, inputF64le, options)` (async) and `render_portable_dsp_serial(project, graph_id, input_f64le, options)` execute an explicitly chosen graph from the active Portable DSP 1.0.0 or 1.1.0 companion. Each call starts at reset, enabled and unbypassed. Supply interleaved float64 little-endian bytes, the exact `sampleRateHz`, one or two `channels`, and boolean `includeTail`. Supply decoded frames at the graph rate for its main input. The supported node chain includes static gain, integer delay, hard-clip and tanh saturation, biquad, FIR, limiter and compressor.
 
@@ -867,7 +871,79 @@ The two SDKs produce equivalent Lite data and may serialize numbers differently.
 
 `convertOstfpToLiteResult` and `convert_ostfp_to_lite_result` apply the same outcome contract to a project archive. Pass the archive bytes, archive limits, the dispensable wrapper project ID, output byte and event limits and artifact locations. Without a wrapper ID the strict operation checks that the project identity can be retained. Authorizing Song omissions requires the wrapper ID. Refusal entries carry a member path and JSON pointer. The source identity refers to the entire original archive. [JavaScript example](../../../../examples/sdk/lite-projection/result.mjs) · [Python example](../../../../examples/sdk/lite-projection/result.py)
 
+<a id="convert-vocal"></a>
+## Vocal project exchange · Python CLI preview
+
+Use `ostf-convert convert-vocal SOURCE TARGET --preview`, review the JSON, then run `ostf-convert convert-vocal SOURCE TARGET --approve TOKEN` using its `approval` value. For example, transfer a melody with lyrics from SVP to USTX without an intermediate Core file. [Install and replay](../examples/sdk/vocal-cli.md#guide). The existing `note_exchange.py` example retains its arguments. Its output options do not apply to the new command.
+
+Use two distinct extensions from `.ostf` (Core 6.0.0), `.svp`, `.vsqx`, `.vpr`, `.ustx`, `.vsq` and `.ust`. Install LibreSVIP 2.9.3 separately and use trusted inputs and plug-ins only. Each file is at most 4 MiB. ZIP inputs allow at most 128 members and 16 MiB expanded. Use 1–8 monophonic tracks with 1–2048 notes each, one lyric per note, constant tempo up to 1000 BPM, 4/4, at most 10 million ticks at 480 PPQ. UST is single-track. VSQ and UST exports require Shift_JIS lyrics. VSQX output uses default_lang_id 0.
+
+Report v1 (`vocal-notes/1`) identifies formats, codec version, tracks, notes, tempo, meter, `ppq`, `generatedSourceNames` and `generatedTargetNames` (one-based track numbers), `notPreserved`, `projectionChecked` and `written`. Approval binds `sourceSha256`, the two formats, report scope, losses and `projectionSha256` over tempo, meter and ordered per-track note starts, ends, pitches and lyrics. Timing and lyric equality are checked after decoding. Original codec omissions cannot be detected. Random IDs and ZIP timestamps may change across calls. Use the save report's `outputSha256` for the actual file. Preview uses temporary files and leaves the destination untouched.
+
+Exit 0 returns JSON, 2 indicates incorrect syntax, 1 reports a diagnostic. `SDK.INVALID_ARGUMENT` covers format pairs or stale approval. `SDK.UNSUPPORTED_FORMAT` covers unavailable codecs, unsupported input and failed replay. `SDK.RESOURCE_LIMIT` covers oversized input. `CLI.OUTPUT_EXISTS` and `CLI.IO` signal save conflicts or I/O errors. Never replace an existing destination.
+
+<a id="dawproject"></a>
+## Score workspace · Python CLI preview
+
+`ostf-score-edit init|status|preview|apply|undo|export` works on a private SQLite copy of one Core 6.0.0 or score-only OSTFP project. The development wheel checks the selection, revision, proposal and approved output before committing. The previous bytes remain available for one Undo after restart. [Arguments and diagnostics](python/README.md#score-workspace--python-cli-preview) · [Example](../examples/sdk/tools-editing/README.md#compare-score-edits)
+
+## DAWproject 1.0 notes · Python CLI preview
+
+Use the development SDK to move a Core 6.0.0 arrangement to a new DAWproject file or create a new Core score from its note clips. [Run both directions](../examples/sdk/dawproject-cli.md#en). The previous example remains available with its own arguments. No released wheel or host integration is implied.
+
+- `ostf-convert export-dawproject FILE.ostf --preview`
+- `ostf-convert export-dawproject FILE.ostf OUTPUT.dawproject --approve TOKEN`
+- `ostf-convert import-dawproject FILE.dawproject --preview`
+- `ostf-convert import-dawproject FILE.dawproject OUTPUT.ostf --approve TOKEN`
+
+Review the JSON report before passing its `approval` field as TOKEN. It binds the source, candidate and report, not a user identity. Both steps reopen the candidate and compare title, track order and names, tempo, meter, duration, pitch, note boundaries and velocity. Report v1 includes `profile` (`dawproject-notes/1`), `sourceSha256`, `outputSha256`, `projectionChecked`, `written`, track and note counts, `durationTicks`, `ppq`, `tempo`, `meter`, `notPreserved` and, on export, `defaultedVelocityCount` (default 100). Clip layout, original IDs, lyrics, tuning, release velocity, audio and automation do not round-trip.
+
+Each file and each uncompressed XML member is limited to 4 MiB. Only project.xml and metadata.xml in a stored or deflated ZIP are accepted. Use channel 0, one full beat clip per track, 1–8 melodic tracks of 1–2048 notes, 4/4, a constant tempo up to 1000 BPM, and up to 10 million ticks at 480 PPQ. Beat decimals may differ from the tick grid by at most half a unit in the 18th decimal place. Missing titles on import default to Imported notes.
+
+Exit 0 returns JSON. Exit 2 indicates bad arguments. Exit 1 reports a diagnostic on stderr, including `SDK.INVALID_ARGUMENT` for changed approval, `SDK.UNSUPPORTED_FORMAT` for unsupported projections, `SDK.RESOURCE_LIMIT` for oversized input, `CLI.OUTPUT_EXISTS` or `CLI.IO`. Only the approved command creates a new file.
+
+<a id="import-musicxml"></a>
+## MusicXML interchange (documented develop profile)
+
+`ostf-convert import-musicxml FILE.musicxml OUTPUT.ostf` creates standalone Core 6.0.0 from an uncompressed UTF-8 score-partwise 4.0 document with 1–8 aligned parts without supplying an existing score. Use the [piano example](../examples/sdk/musicxml-playback/roundtrip.md) to exchange a two-hand phrase with cross-staff display. The existing preview/stage operations for edits to an existing score keep their separate compatibility scope.
+
+Use 1–64 measures, one fixed positive divisions value per part, initial meter and tempo, full voices in order with a full-measure backup for voice 2, treble or treble/bass piano, and the SDK rhythm grid. The initial pickup uses implicit measure 0. Durations must convert exactly to 480 PPQ. Input and output are limited to 1 MiB. Regenerated IDs, clip layout, part ID and XML formatting may differ. The checked re-export must match the normalized XML structure. The importer may split an untied single pitch or a chord of up to eight distinct pitches within a measure into tied values on the SDK grid. Dotted eighth, quarter and half notes and double-dotted quarter and half notes are supported. For subdivision, each `dot` must be empty, without attributes, immediately after `type` or a preceding dot. The number of dots and the base value must match the exact duration. It checks the exact total duration, pitch, voice, staff, stem and attack lyrics. The import report adds `splitNoteCount`, the number of original notes split across all parts (zero for existing ties). This does not preserve the original engraving. Chord members must be in ascending pitch order with the same onset and duration. Each member counts separately in `splitNoteCount`. Lyrics stay on the initial segment of their own pitch. Unequal gates or inconsistent written values are refused. Explicit rests can retain their grouping separately for each voice. The importer uses `stage_notation_rests` only for gaps whose spelling differs from the automatic score. Up to 1024 custom rests per part must start on the 120-tick grid within one measure outside tuplet beats. Existing scores with reviewed rest groups can now be exported. Tuplets and existing ties still require matching notation. Inconsistent rest types, dots and unsupported markings are refused. Alternate notation, lyric extensions, repeats, layout or conflicting part clocks can cause refusal even for valid MusicXML.
+
+[Choir interchange](../../../../examples/sdk/musicxml-playback/choir-input.musicxml) maps each plain lyric on a note attack to a written event in `notation.lyrics` and a matching `lyrics` unit, alignment and voice. A separate document, voice and concatenated phrase are generated per track and verse. The default verse number is 1. One nonblank text component may have a syllabic value and a simple language tag. Line name and above/below placement are optional. Update both views consistently when editing. Duplicate verse numbers at an attack, continuation lyrics on a tie, extension lines, phoneme overrides and inconsistent references refuse conversion.
+
+Without written lyrics the exporter also accepts the SDK music profile with one explicit vocal voice per lyric-bearing track, one document and one concatenated phrase per voice, and one plain unit per aligned note. Supply voices in track order and units/alignments in note order. Output uses verse 1. Reimport regenerates IDs and adds written lyrics. Separate pronunciation and timing fields cannot be represented in this subset.
+
+For [ensemble exchange](../../../../examples/sdk/musicxml-playback/ensemble-input.musicxml), list parts in score-part order with distinct IDs. Use the same meter map, pickup and measure lengths. The first part supplies the tempo. Other parts may repeat the same marking. Export writes it once. For multiple parts the report adds `parts`, counts measures per part and sums voices and imported staves. Generated Core IDs use `p1:`, `p2:` and so on for tracks, clips, notes and notation references. Preserve the grouped order and IDs for re-export. Inconsistent bindings or clocks stop conversion.
+
+On success the JSON report includes the export identity and count fields below, `operation` = `import-musicxml`, `staves`, `regenerated` and `projectionChecked`. The same exit codes and no-overwrite behavior apply. Unsupported notation returns `SDK.UNSUPPORTED_FORMAT` or an authoring diagnostic such as `SDK.INVALID_ARGUMENT`. This import command and the bounded writer are on develop only.
+
+### Single-score MXL
+
+`ostf-convert export-mxl FILE.ostf OUTPUT.mxl` wraps the checked MusicXML export. `ostf-convert import-musicxml FILE.mxl OUTPUT.ostf` detects ZIP by content. Both keep version 1 reports, with `container` set to `mxl` and `musicXmlSha256` for the inner XML. The source and output digests always identify the actual files. The ZIP and score are each limited to 1 MiB. Use stored or deflated entries, a UTF-8 `META-INF/container.xml` of at most 16 KiB, one local root score and optional `mimetype`. Additional resources, unsafe paths, duplicate entries, bad CRCs and unsupported compression fail with `SDK.UNSUPPORTED_FORMAT`. The CLI writes only new files. See [replay cases](../../../../sdk/python/tests/test_musicxml_container.py).
+
+<a id="export-pdf"></a>
+## Export a treble melody to PDF (documented develop profile)
+
+`ostf-convert export-pdf FILE.ostf OUTPUT.pdf` checks page count, cross-reference offset and EOF before writing a new A4 vector score for printing and reports `structureChecked: true`. Use the development Python package with the optional `pdf` extra. [Score, output and limits](../examples/sdk/score-pdf/README.md#en). The original input remains unchanged.
+
+Input is at most 1 MiB. Supply an SDK melody in SDK field order, single treble voice A3–C6, 480 PPQ, 1–64 bars, 3/4 or 4/4. A notation-free candidate matching the recognition bridge's single-track 4/4 profile is rebuilt only after comparison with the original Core data. Its spelling, rests and page breaks can change. This does not validate or approve recognition. Chords, tuplets, repeats, sixteenths and unsupported text or layout are refused. Use a local embeddable TrueType font via `OSTF_PDF_FONT` for non-ASCII text (default Windows Meiryo if present).
+
+Exit 0 prints JSON with `reportVersion` 1, `operation` = `export-pdf`, `pages`, `measures`, `notationRebuilt`, `sourceSha256` and `outputSha256`. Exit 1 reports an SDK diagnostic, including `SDK.UNSUPPORTED_FORMAT` for missing PDF support, or `CLI.IO` / `CLI.OUTPUT_EXISTS`. Exit 2 indicates incorrect arguments. No overwrite. Existing conversion commands do not need the extra.
+
+<a id="export-musicxml"></a>
+## Export an SDK score to MusicXML (stable Python CLI contract)
+
+`ostf-convert export-musicxml FILE.ostf OUTPUT.musicxml` (develop Python CLI). Use this to open an SDK melody in a notation editor. [Example and migration notes](../examples/sdk/musicxml-playback/export.md)
+
+The command accepts the Core 6.0.0 SDK melody or piano profile in SDK field order, up to 1 MiB, 1–64 measures, 480 PPQ, 1–8 aligned parts with 1–2 voices each, MIDI pitches 12–127. Keep the SDK layout and notation bindings. A custom nonblank title (up to 256 characters, no controls) and a single initial BPM in (0, 1000] with up to six decimal places are accepted. Notes, chords, ties, dots, rests, beat-local triplets and quintuplets, pickups and meter changes follow the SDK melody grid. [Grouped tuplets and beams](../examples/sdk/musicxml-playback/roundtrip.md#grouped-beams) in the development Python CLI support numbered primary and secondary beams, including forward and backward hooks. Chords carry beams on their first member. Import reconstructs primary breaks and checks both levels on re-export. Unreproducible beams and explicit OSTF manual tie split requests return SDK.UNSUPPORTED_FORMAT before saving. Automatic ties remain supported. [Silent pickups](../examples/sdk/musicxml-playback/roundtrip.md#pickup-reader) are written as rests with explicit values to preserve the first attack in readers that skip implicit measure rests. Earlier SDK pickup rests are accepted and normalized on re-export. On import-musicxml (XML or MXL), [omitted pickup voices](../examples/sdk/musicxml-playback/roundtrip.md#mixed-pickup) are completed only for one explicitly numbered voice in the initial implicit measure without backup or forward and two voices in every later measure. The optional addedPickupRests array lists one entry per completion with 1-based partNumber, voice (1 or 2) and durationTicks (480 PPQ). Unequal pickup durations across voices or parts return SDK.UNSUPPORTED_FORMAT before saving. For [two voices on one staff](../examples/sdk/musicxml-playback/roundtrip.md#tied-pickup), import-musicxml fills missing stem directions on pitched notes from the SDK projection. The optional addedStemCount field counts inserted stem elements across all parts (omitted when zero). Unreproducible explicit stems or ties return SDK.UNSUPPORTED_FORMAT before saving. The command creates a metronome mark and sound tempo. Internal IDs and JSON formatting are not exchanged.
+
+Before saving, the CLI reopens the generated bytes and compares the song, timeline, per-voice pitches and gates, event order, rests, staff assignments, ties, tuplets and text on each attack. Source IDs are local to Core. Both the output and the reconstructed score must fit 1 MiB. A candidate that cannot be verified is refused before creating the destination. This may reject inputs previously written without a replay check. XSD validation is a development test, not a runtime dependency.
+
+Exit 0 writes a new UTF-8 MusicXML 4.0 file and a JSON report with `reportVersion` 1, `operation`, `musicXmlVersion`, `measures`, `voices`, `sourceSha256`, `outputSha256` and additive `projectionChecked: true`. Multipart reports also contain `parts`. Consumers should ignore unknown report fields. Exit 1 reports invalid input, `SDK.RESOURCE_LIMIT`, `SDK.UNSUPPORTED_FORMAT`, `CLI.IO` or `CLI.OUTPUT_EXISTS` without replacing existing files. Exit 2 means incorrect arguments. Existing commands are unchanged. This command is absent from the published 1.1.27 packages.
+
 ## Import an opening tempo from MusicXML
+
+[Stable import contract and migration](../examples/sdk/musicxml-playback/stable-import.md). Development checks the selected quarter-note BPM and every saved playback tempo before staging. Values must be numeric and in (0, 1000]. A selected tempo above the maximum raises `tempo-out-of-range`. A missing, nonnumeric or out-of-range saved BPM raises `invalid-tempo-map`.
 
 Use the Conversion group in TypeScript, JavaScript or Python. Supply uncompressed UTF-8 MusicXML 4.0 score-partwise bytes up to 1 MiB and an existing OSTF Core 6.0.0 score up to 8 MiB. When a printed metronome mark is present, supply the mapped opening Notation measure ID. To insert a mark, also supply an unused mark ID.
 
@@ -1020,7 +1096,15 @@ Call `readSaveReceipt` / `read_save_receipt` with those four values if the reply
 
 On the Node.js 22.x line, the default invocation of this optional adapter requires 22.13.0 or later with `node:sqlite` enabled. The Python adapter requires a Python build with `sqlite3`. The documented package runtime targets and the exact runtimes exercised by distribution checks are recorded in [SDK scope](../../../../sdk/SCOPE.json). [Node.js SQLite module history](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html)
 
+### Python MIDI session preview
+
+`ostf_sdk.midi_session` exports `Session`, `Snapshot`, `Selection`, `LISTEN` and `EDIT`. Use `Session.prepare` and `Session.validate` to inspect a Tool reply. After user confirmation, `Session.apply` either routes audition events or returns the host's committed snapshot for `Session.undo`. [Signatures, callbacks and limits](python/README.md#midi-session-preview) · [Independent consumers](../examples/sdk/tool-session/README.md#installed-midi-session)
+
 ### Optional OSTF Tools discovery draft
+
+The [Python negotiation contract](python/README.md#tools-negotiation) guarantees a fresh dictionary and list or `None` through both `ostf_sdk` and `ostf_sdk.tools`.
+
+The [stable TypeScript negotiation contract](typescript/README.md#tools-negotiation) covers the pure selection function at both import paths. Keep the existing Draft spelling. Discovery, transport and execution retain their own maturity.
 
 `draftVst3ToolDiscoveryId` / `DRAFT_VST3_TOOL_DISCOVERY_ID` identifies the experimental discovery interface. `negotiateDraftTool` / `negotiate_draft_tool` accepts decoded capability declarations and returns the highest shared revision with unique usable operation IDs, or `null` / `None` when either intersection is empty. The adapter supplies the decoded declaration after interface discovery. Native VST3 discovery requires further implementation. [Tools draft](../spec/6.0/OSTF_TOOLS_DRAFT.ja.md)
 
@@ -1109,7 +1193,7 @@ Audio dependency evidence also compares declared Source, Render input, Render Sc
 
 Supported Score and Audio dependency links are traversed in both directions. Visited identifiers and owning operation IDs are retained per output throughout traversal, so cross-profile cycles terminate and findings keep the source edge.
 
-`validateGenerationCandidate(binding)` / `validate_generation_candidate(binding)` returns local diagnostics from the inspected candidate. They include missing required outputs, context projection issues, resource bindings, output selection and coverage findings, and unresolved dependencies. Evidence indices address the corresponding stored findings. A diagnostic-free result is scoped to these checks and grants no adoption.
+`validateGenerationCandidate(binding)` / `validate_generation_candidate(binding)` returns local diagnostics from the inspected candidate. They include missing required outputs, context projection issues, resource bindings, output selection and coverage findings, and unresolved dependencies. The [stable diagnostic contract](../examples/sdk/generation-validation/README.md#validation) fixes code, severity, owner, order and zero-based evidence references. Evidence indices address the corresponding stored findings. A diagnostic-free result is scoped to these checks and grants no adoption.
 
 `inspectGenerationSubmission` / `inspect_generation_submission` correlates a submission response to its inspected Submit. `inspectGenerationJobState` / `inspect_generation_job_state` compares a complete state with the retained current snapshot, returning advanced, stale or replayed and preserving bytes. Candidate artifact corroboration and historical sequence conflict tracking remain pending.
 
@@ -1487,7 +1571,11 @@ For an exact resource-set check, use `verifyPcmAuditScope` / `verify_pcm_audit_s
 
 `verifyPackagedPcmAuditOrigins(audit, project, memberPath, maxReportBytes)` / `verify_packaged_pcm_audit_origins` checks that the report identity and listed resource declarations agree with the package and that recorded external IDs are exactly the listed resources without Manifest bindings. It returns scope `pcm-audit-package-origins` and each listed resource's binding status. If the audit contains `packageIdentity`, it also checks the complete archive's SHA-256 and length. Packaged comparison failures include this pin by default. To save an audit for checking bindings across equivalent repacks, omit the pin with `toAuditRecord({ includePackageIdentity: false })` or `to_audit_record(include_package_identity=False)`. Use the other audit verifiers to check external bytes or selected-scope completeness.
 
-`verifyPackagedPcmAudit` / `verify_packaged_pcm_audit` combines the origin and selected-scope checks. Pass the audit, profile bytes and profile byte limit, profile claim ID and evidence index, opened project, report member path and report byte limit, then the per-resource and aggregate byte limits. Supply unbound resources through `externalResources` or `external_resources`. The result uses scope `pcm-audit-package-evidence` and includes the verified identities, effective evidence scope and origin details. This operation leaves the comparison result uncomputed.
+<a id="verify-packaged-pcm-audit"></a>
+
+Stable packaged PCM audit contract for TypeScript, JavaScript and Python. An engineer reopening a handed-off OSTFP can check that the audio files supplied for a saved comparison are the same artifacts identified by the original report. [SDK scope](../../../../sdk/SCOPE.json)
+
+`verifyPackagedPcmAudit` / `verify_packaged_pcm_audit` combines the origin and selected-scope checks. Pass the audit, profile bytes and profile byte limit, profile claim ID and evidence index, opened project, report member path and report byte limit, then the per-resource and aggregate byte limits. Supply unbound resources through `externalResources` or `external_resources`. The result uses scope `pcm-audit-package-evidence` and includes the verified identities, effective evidence scope and origin details. This operation leaves the comparison result uncomputed. An audit with the archive pin refuses a byte-different repack with `SDK.STALE_ARTIFACT`. An audit without that pin can verify a repack when the report, bindings and complete resource identities agree.
 
 The Validator CLI exposes the same check through `--pcm-audit`. Put `--scope direct` or a comma-separated selection of `dependencies`, `process`, and `environment` before the audit file to specify a scope explicitly. A saved scope must agree with any explicit selection. The CLI reads external bytes only from explicitly supplied local file arguments. Successful JSON output includes the SDK result under `auditVerification`.
 
@@ -1622,6 +1710,8 @@ The inventory and supplied external asset check accept an inspected Manifest wit
 
 `preflightEditionOstfp` / `preflight_edition_ostfp` report multiple external asset blockers in `findings`, with the target asset ID and its Manifest pointer. A host can present missing files, hash mismatches and undeclared IDs together before retrying. Reading and preview stay blocked when asset checks fail. Captured original bytes remain available for preservation. `inspectEditionOstfp` / `inspect_edition_ostfp` and the edition validator continue to return the first refusal. [Shared handoff example](../docs/SDK_ADOPTION.md#open-a-project-with-authorized-external-bytes)
 
+`validateEditionOstfp` / `validate_edition_ostfp` expose the identified target of the first error as `errorTargetId` (optional) or `error_target_id` (`None` when unavailable). Opening preflight uses this same value as `findings[].targetId`. A duplicate Manifest binding reports `SDK.INVALID_MANIFEST` at the later row's `/bindings/<index>` pointer, with the resource ID as the target. The previously published rejection and original archive preservation still apply. [Binding diagnostic contract](PROJECT_BINDING_DIAGNOSTICS.ja.md)
+
 Opening preflight reports an absent or invalid external authorization flag as `SDK.INVALID_MANIFEST` at `/externalAssets/<index>/authorizationRequired` with the affected asset ID. Supplying bytes that match the checksum cannot make this declaration valid. Hosts can still read the verified Score overview and preserve the original archive.
 
 If an external ID is repeated or also belongs to an embedded asset, opening preflight reports SDK.INVALID_MANIFEST at the external declaration's id field. The cause distinguishes duplicate external IDs from collisions with embedded assets. A verified Score overview and exact archive retention remain available.
@@ -1642,9 +1732,11 @@ The optional function ostf_package_preflight_reviewed_opening_v1 puts the archiv
 
 [C header](../../../../sdk/cpp/include/ostf/package_c.h) · [Acceptance example](../../../../examples/sdk/test_package_c_reviewed_opening.py)
 
-The preview function `ostf_package_preflight_opening_v1` shares the Package C ABI 1 buffer and error contract. Its versioned JSON report adds the declared OSTFP and Score versions and a status and reason for each operation. `preserve: ready` means the caller can retain its exact original archive bytes. `readScore: ready` covers the bounded Score overview. Full edition reading, editing, retained-audio preview, offline rendering and real-time execution each require their own checks. Unsupported version pairs and blocking asset findings prevent those operations. The caller supplies only authorized bytes and keeps the original archive for retry. When an optional external asset is missing, the opening preview reports `unresolved-external-asset` with its Manifest path and JSON Pointer. The warning leaves the bounded Score overview available. Supplied bytes that fail the declared SHA-256 check block opening even for an optional asset.
+<a id="package-c-detailed-report"></a>
 
-Package C ABI 1 can include retainedAudioCandidates in its opening report when the bounded reader can identify all alternatives in the verified Production Session and Portable DSP documents. The entries identify the alternative, device, graph, bound audio asset and saved Region IDs. Saved Region IDs include the materialized output of the saved active Comp when Take Group membership and mute flags agree. Unresolved membership or an unknown profile can leave the field absent. Comp segment timing and Visit overrides require edition-level checks. The operation status continues to govern whether preview can proceed.
+The stable `ostf_package_preflight_opening_v1` and `ostf_package_preflight_reviewed_opening_v1` reports share the Package C ABI 1 buffer and error contract. For each operation, use its `status` and `reason` to decide what the host must verify next. [Stable report fields](../../../../sdk/SCOPE.json) · [Independent replay](../../../../examples/sdk/test_package_c_reviewed_opening.py) Its versioned JSON report adds the declared OSTFP and Score versions and a status and reason for each operation. `preserve: ready` means the caller can retain its exact original archive bytes. `readScore: ready` covers the bounded Score overview. Full edition reading, editing, retained-audio preview, offline rendering and real-time execution each require their own checks. Unsupported version pairs and blocking asset findings prevent those operations. The caller supplies only authorized bytes and keeps the original archive for retry. When an optional external asset is missing, the opening report includes `unresolved-external-asset` with its Manifest path and JSON Pointer. The warning leaves the bounded Score overview available. Supplied bytes that fail the declared SHA-256 check block opening even for an optional asset.
+
+Package C ABI 1 can include `retainedAudioCandidates` in its opening report when the bounded reader can identify all alternatives in the verified Production Session and Portable DSP documents. The entries identify the alternative, device, graph, bound audio asset and saved Region IDs. Saved Region IDs include the materialized output of the saved active Comp when Take Group membership and mute flags agree. Unresolved membership or an unknown profile can leave the field absent. Comp segment timing and Visit overrides require edition-level checks. A candidate reports `assetStatus: bound` and `relationship: unassessed`. Confirm the retained render's input subjects and decode the audio before using it. An omitted list means C did not establish a complete inventory. The operation status governs the next host check.
 
 Opening preflight can explain why saved Take Group membership prevents a retained candidate list. A repeated reference reports conflicting-region, and a missing referenced Region reports missing-region. A missing saved active Comp reports missing-active-comp. A channel that cannot own the group reports invalid-take-group-channel. The finding names the verified Production member, the reference's JSON Pointer and the Region or Take Group ID. Full edition reading and rendering keep their own checks.
 
@@ -1654,7 +1746,7 @@ A retained-render Region with a missing or non-boolean mute flag yields SDK.INVA
 
 A host can pass the SHA-256 recorded when it reviewed the OSTFP as expectedArchiveSha256 in JavaScript or expected_archive_sha256 in Python. The SDK hashes its captured archive before parsing the ZIP or consulting supplied assets. If the archive differs, the report preserves the observed identity and returns SDK.STALE_ARTIFACT at /originalIdentity/sha256. Opening stays blocked until the host reviews the new archive.
 
-Package C reports scoreOverview whenever readScore is ready. This preview field contains the verified Score member path, format version, song title, PPQ and byte identity. The field is absent when the Score fails verification.
+Package C reports scoreOverview whenever readScore is ready. This field contains the verified Score member path, format version, song title, PPQ and byte identity. The field is absent when the Score fails verification.
 
 The Package C opening report can mark the bounded Score overview ready while a missing or mismatched external asset blocks full OSTFP reading. Score overview readiness still requires the supported version pair, verified embedded bytes and a successful Score inspection. If the Score also fails inspection, the report identifies both failures and retains the original bytes.
 
@@ -1783,13 +1875,27 @@ C++ returns the two byte counts and lowercase hexadecimal digests as ArtifactIde
 
 ## Replace saved plug-in state
 
+Stable OSTFP state storage contract for TypeScript, JavaScript and Python. A host can stage the bytes of one preset edit, reopen the candidate and retain the prior archive for Undo. Native state application and playback have their own checks. [SDK scope](../../../../sdk/SCOPE.json)
+
 `replaceOstfpPluginState(source, expected, limits, channelId, deviceId, pluginFormat, pluginId, state)` returns a `Promise<ByteSequence>`. Python's `replace_ostfp_plugin_state(source, expected, limits, channel_id, device_id, plugin_format, plugin_id, state)` returns a `ByteSequence`. Pass the exact base ZIP identity, the saved channel and device IDs, a format of `vst3`, `clap` or `au`, the exact stored plug-in ID, and nonempty native state bytes captured by the host.
 
 The writer stages an OSTFP 2.0.0 with a single Production companion. The device must have an exclusive local `pluginState` binding with a declared digest and length. The writer updates the state member, both digest and length declarations, and the Manifest's Production digest. It reopens the result. Other member bytes and binding descriptors are preserved. Identical input state returns the original ZIP bytes.
 
-A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty state yields `SDK.INVALID_ARGUMENT`. A missing device or state binding yields `SDK.UNRESOLVED_RESOURCE`. Shared state, other companion dependencies, history, external assets, or opaque Production dependencies require separate review and yield `SDK.UNSUPPORTED_FORMAT`. The host authorizes the write, captures native state, and owns commit and Undo. [Two-format replay](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
+A changed base ZIP yields `SDK.STALE_ARTIFACT`. A different plug-in ID or empty state yields `SDK.INVALID_ARGUMENT`. A missing device or state binding yields `SDK.UNRESOLVED_RESOURCE`. Shared state, other companion dependencies, history, external assets, or opaque Production dependencies require separate review and yield `SDK.UNSUPPORTED_FORMAT`. The host authorizes the write, captures native state, and owns commit and Undo. [Archive replay and native reference example](../examples/sdk/tools-editing/README.md#replace-one-saved-device-state)
 
 An existing AAX device remains readable as saved Production data. Its format declaration and bound state bytes survive an edit to a different supported device in the same package. AAX state replacement through this API returns SDK.INVALID_ARGUMENT. [Preservation check](../../../../examples/sdk/tools-editing/check_opaque_plugin_state.py)
+
+<a id="assess-native-restore"></a>
+
+## Assess native restoration before applying state
+
+The stable Plugin API `assessOstfpNativeRestore(project, request)` and `assess_ostfp_native_restore(project, request)` lets a DAW show why a saved instrument cannot be restored or what the host needs to check next. Pass an inspected OSTFP and a request with `expectedArchiveSha256`, `channelId`, `deviceId` and the observed `renderer`. A completed scan with no match uses explicit `null` or Python `None`.
+
+- `blocked` reports an archive, device, renderer or state check that failed, with a reason and a finding containing `code`, `pointer`, `targetId` and `cause`.
+- `requires-check` asks the host to apply and verify native state, or to review the renderer version first if the declared version differs or is missing. The result carries the archive identity and any verified renderer and saved state identities.
+- A malformed request raises `SDK.INVALID_ARGUMENT`. A stale archive is refused before returning saved-state metadata.
+
+The host supplies the renderer observation and verifies restoration by applying the state and checking readback or playback. [Compatibility scope](../../../../sdk/SCOPE.json) · [Independent replay](../../../../examples/sdk/check-native-restore-preflight.py)
 
 ## Read saved sidechain controls
 
@@ -1914,6 +2020,8 @@ Crop, move and Visit Comp edits preserve the original decimal spelling of unrela
 
 A stale identity yields `SDK.STALE_ARTIFACT`. An unresolved region or binding yields `SDK.UNRESOLVED_RESOURCE`. An invalid or out-of-range crop yields `SDK.INVALID_ARGUMENT`, unsupported dependencies yield `SDK.UNSUPPORTED_FORMAT`, and exhausted bounds yield `SDK.RESOURCE_LIMIT`. The host can reopen the candidate to preview placement, then conditionally save it against its current revision and attach Undo to the accepted change.
 
+Both editors compare the bound PCM WAV with the saved Production audio layout before returning a candidate, including for a no-op. A conflicting frame count or declared channel count yields `SDK.INVALID_STRUCTURE` with a pointer to the Production asset field. A WAV at a different sample rate uses the existing unsupported-format diagnostic. [Editing contract and replay](AUDIO_CLIP_EDITING.ja.md)
+
 ```sh
 node examples/sdk/tools-editing/bind-production-wave.mjs --crop bound.ostfp cropped.ostfp room-region 3 3 crop-review.json
 ```
@@ -1939,6 +2047,8 @@ node examples/sdk/tools-editing/bind-production-wave.mjs --move bound.ostfp move
 `stageOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, compId, maxChecks, review?)` and `clearOstfpAudioVisitCompSelection(source, expected, limits, groupId, planId, visitId, maxChecks, review?)` return `Promise<ByteSequence>`. Python's `stage_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, comp_id, max_checks, *, review=None)` and `clear_ostfp_audio_visit_comp_selection(source, expected, limits, group_id, plan_id, visit_id, max_checks, *, review=None)` return `ByteSequence`.
 
 Pass the reviewed OSTFP bytes and their identity, the Audio Take Group ID, the finite Performance Plan ID and the Visit ID. The group's Source Tick range must intersect that Visit. Supply a Comp ID from the same group to select its materialized output, or pass `null` in JavaScript and `None` in Python to save explicit silence. Calling the clear API removes the matching row so the Visit follows the group's saved selection. Editing one Visit keeps the other Visit rows, the saved group selection, the Score and the WAV members. Repeating the same explicit setting or clearing an absent setting returns the original archive bytes.
+
+When a changed override selects an audible Comp, the SDK confirms that its output slices in the selected Visit have resolved audio bindings. This also covers clearing an override to reveal the saved Comp. A missing binding yields `SDK.UNRESOLVED_RESOURCE` with the asset ID in the message and a pointer to the Comp's output Region list. An explicit silence selection can be staged while other Comp media is absent. After binding the correct WAV, retry with the new archive identity. [Editing contract and replay](TAKE_COMP_EDITING.ja.md)
 
 These writers handle OSTFP with one Production Session and optional Portable DSP and Expression companions. An Expression document may contain authored Source Tick lanes with inline basic dimensions that target the song or existing Core Tracks. The SDK verifies lane scopes and keeps their authored data. A Portable DSP document may contain gain, hard-clip saturation or fixed-kernel FIR effects or utilities with one required main input and no graph parameters. Production may route supported graphs as enabled portable effects on uniquely mapped Audio Track slots. Native plug-in state is unsupported. The SDK preserves saved device order and bypass flags and checks routing and bound kernel dependencies without executing the graphs. Existing Production digest pins are refreshed along with their Manifest digests. Unpinned documents and bound resources retain their original bytes. Expression interpretations, reports, Production targets, unsupported DSP routing or graph types, unsupported companion roles, Audio Model, other automation and host extensions yield `SDK.UNSUPPORTED_FORMAT`. An obsolete archive identity yields `SDK.STALE_ARTIFACT`. An unknown Comp, a group outside the Visit, or an unresolved DSP kernel dependency yields `SDK.UNRESOLVED_RESOURCE`. Invalid arguments or saved structure yield `SDK.INVALID_ARGUMENT` or `SDK.INVALID_STRUCTURE`. The ZIP limits apply to both archives, and `maxChecks` caps each validation or Visit inspection. A check exceeding its limit yields `SDK.RESOURCE_LIMIT`. The candidate is suitable for preview. The application owns revision-checked Save and Undo.
 
@@ -2102,6 +2212,8 @@ Create a standalone OSTF 6.0.0 score or replace the complete melody in an exact 
 
 One treble staff, 1–64 bars (default 4/4), 120 BPM, 480 PPQ. Each voice accepts up to 512 MIDI notes (0–127) on a 240-tick grid. Enable chords on creation and reopening for 2–8 distinct pitches with identical endpoints within a voice. Supply a lower voice to overlap independent rhythms on two tracks. Submit both complete lists on every edit. Omitting an existing lower voice is rejected. An empty lower list writes rests. In-place OSTFP editing is unsupported.
 
+[Stable single-voice contract](../examples/sdk/notation-melody/stable.md) · Default 4/4, eighth grid. [Stable chords, voices, meters and rhythm](../examples/sdk/notation-melody/voices.md). Develop adds [partial chord ties](../examples/sdk/notation-melody/voices.md#partial-chord) in both languages. With chords enabled, distinct pitches starting together may end before the longest member only at barlines. Earlier off-bar releases and overlapping attacks in that voice return SDK.INVALID_ARGUMENT. SDK 1.1.27 requires equal end ticks.
+
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/edit.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/edit.py)
 
 ~~~javascript
@@ -2174,6 +2286,8 @@ python examples/sdk/notation-melody/edit.py
 Write a piano grand staff with one voice per hand. Supply both complete note lists and the full list of note IDs to display on the opposite staff. An empty list restores the default staves. Moving a note moves all tied segments and preserves its hand, track, pitch and timing. Each hand supports chords on the same grid as melody editing. Only exact SDK melody and piano outputs can be reopened. The result is a standalone score. Rendering and in-place OSTFP edits are outside this operation.
 
 [`stagePianoScore`](../../../../examples/sdk/notation-melody/piano.mjs) · [`stage_piano_score`](../../../../examples/sdk/notation-melody/piano.py)
+
+[Move selected piano notes or split and rejoin a beam](../examples/sdk/notation-melody/staff.md) with a reviewed score hash. Staff moves accept playback IDs or written events including graces. The `inspect_beams(source)` helper and `inspect` command list each event’s Source Tick, voice, staff, available action or rejection reason and the reviewed score hash. The additional measures array reports half-open Source Tick ranges, active nominal length, pickup, short final measure and right barline independently. [Meter context](../examples/sdk/notation-melody/staff.md#rest-meter) is also available as measure in inspect_rest_splits and inspect_rest_joins. Its meter object reports numerator, denominator, printedBeats and the effective Source Tick (at). [Written key and fixed clefs](../examples/sdk/notation-melody/staff.md#rest-key) appear in each measure as keySignature (null or signed fifths and at) and clefsByStaff (staff ID to sign and line). Changes of clef within the score return UNSUPPORTED_SOURCE. [Transposition](../examples/sdk/notation-melody/staff.md#rest-transposition) adds writtenToSounding (null or diatonic steps, chromaticSemitones and octaveChange) and soundingKeySignature to each measure. Both staves use one fixed integral interval. Sounding fifths equal written fifths + 7 × chromaticSemitones − 12 × diatonic, without enharmonic normalization. Both keys are null when unspecified and share the same at Tick otherwise. [Ties and staff moves](../examples/sdk/notation-melody/staff.md#rest-linked-notes) appear in linkedNotes for the entire measure across both voices, excluding graces. Each tied or displaced segment reports eventId, playback noteId, voiceId, homeStaffId, display staffId and adjacent tieFromEventId and tieToEventId (null at open ends). An empty list means no such segments. [Chord selection](../examples/sdk/notation-melody/staff.md#chord-selection) uses measure.chordGroups in the overview and both rest queries. Each principal chord segment reports chordGroup, sourceTick, voiceId, homeStaffId, mixedStaves and all members (eventId, noteId, staffId). Simultaneous voices stay separate. An empty array indicates no chords. [Manual ties](../examples/sdk/notation-melody/staff.md#manual-ties) use edit_tie(source, expected_sha256, note_id, source_tick, action) → bytes or preview_tie with the same arguments → dict. Pass the playback ID, absolute Source Tick and split-note or join-note. Inspect manualSplits for ownership. Preview reports tieBefore, tieAfter and both hashes. Removing one request may leave a tie. Reinspect written IDs after editing. [inspect_ties(source, event_id) → dict](../examples/sdk/notation-melody/staff.md#inspect-ties) lists verified split-note or join-note previews and excluded positions for one principal note in the selected bar. startTick and endTickExclusive bound the playback note. measureStartTick and measureEndTickExclusive bound the scan. manualNoteIds lists current requests by chord members. A tie with no requests is automatic. [Beam and grace preservation](../examples/sdk/notation-melody/staff.md#tie-attachments) applies to the Python example’s tie inspection, preview and edit. A lost primary beam break yields BEAM_BREAK_CONFLICT. A changed grace attachment yields GRACE_ANCHOR_CONFLICT. The development SDK now preserves primary breaks directly. The Python example also checks grace ownership and supports SDK 1.1.27. Beam edits use one written event and retain unrelated cuts. [Split a written rest](../examples/sdk/notation-melody/staff.md#split-rest) with `split_rest` or `preview_rest_split` at an absolute Source Tick. [Join adjacent rests](../examples/sdk/notation-melody/staff.md#join-rests) with `join_rests` or `preview_rest_join` using two or more event IDs in one voice and measure. [Inspect split positions](../examples/sdk/notation-melody/staff.md#inspect-rest-splits) with `inspect_rest_splits(source, event_id)` to obtain ordered Source Ticks, both rest values, dot counts and exclusions. [Inspect available rest joins](../examples/sdk/notation-melody/staff.md#inspect-rest-joins) with `inspect_rest_joins(source, event_id)`. This returns verified candidates, exclusions and the reviewed revision for a single rest. Other rests and beam cuts are preserved. The preview_beam helper and --preview option report changed groups, hook directions and source/candidate hashes. Python reference example, no new SDK export.
 
 ~~~javascript
 const score = stagePianoScore(2, right, left, ["inner:c"], source).copyBytes();
@@ -2294,7 +2408,7 @@ python examples/sdk/notation-melody/spelling.py
 
 ## Meter changes in notation
 
-For melody and piano, pass ordered triples of measure index, numerator and denominator starting at measure zero. Omit meters to create in 4/4 or retain the previous map. Notes keep their absolute ticks. Shortening the score past a note fails. Tuplets require a quarter beat in 3/4 or 4/4. Run automatic beaming again after changing meter.
+For melody and piano, pass ordered triples of measure index, numerator and denominator starting at measure zero. Omit meters to create in 4/4 or retain the previous map. Notes keep their absolute ticks. Shortening the score past a note fails. Tuplets divide a quarter beat in 3/4 or 4/4. Development SDKs also accept [complete two-eighth groups](../examples/sdk/notation-melody/voices.md#grouped-tuplets) in full bars of supported eighth-note meters. Specify the absolute group start. Offsets inside the subdivision are relative to that group. Three-eighth groups and shortened eighth-meter bars return SDK.INVALID_ARGUMENT. Published SDK 1.1.27 does not accept these new placements. For [5/8 and 7/8 regrouping](../examples/sdk/notation-melody/staff.md#beam-regroup) with fixed barlines, stageNotationMelody / stage_notation_melody and stagePianoScore / stage_piano_score on develop regroup existing primary beams automatically. Within-beat breaks follow voice and Source Tick. An unrepresentable break returns SDK.INVALID_ARGUMENT at /notation/spans. Without existing beams or manual splits, request automatic beaming explicitly.
 
 [`stageNotationMelody`](../../../../examples/sdk/notation-melody/meters.mjs) · [`stage_notation_melody`](../../../../examples/sdk/notation-melody/meters.py)
 
@@ -2432,6 +2546,8 @@ python examples/sdk/notation-melody/rests.py
 
 Use a Core note ID and an offset from its onset at 480 ticks per quarter. Choose a position inside the note on the sixteenth-note grid or an existing tuplet subdivision. A split affects the whole chord in that voice. The SDK may add ties to fit the meter.
 
+[Development SDK behavior and 1.1.27 comparison](../examples/sdk/notation-melody/staff.md#direct-tie-beams). Primary beam breaks follow voice and absolute Source Tick across segment renumbering. With manual splits present, [meter and pickup edits](../examples/sdk/notation-melody/staff.md#beam-rebar) via stageNotationMelody / stage_notation_melody and stagePianoScore / stage_piano_score regroup on changed beats, preserving observable within-beat breaks. If one cannot be represented, SDK.INVALID_ARGUMENT at /notation/spans identifies the earliest conflicting tick and voice. A break that cannot survive the requested split list yields SDK.INVALID_ARGUMENT with pointer /notation/spans. Before and after graces follow the principal attack and release. The split API signatures are unchanged. On develop, [editing a partial chord](../examples/sdk/notation-melody/staff.md#partial-chord-beams) with stageNotationMelody / stage_notation_melody or stagePianoScore / stage_piano_score retains primary beam membership from surviving written event IDs when they identify one group. A new first head no longer breaks that connection. A manual split offset must remain strictly inside the selected playback note, including a member ending early (SDK.INVALID_ARGUMENT).
+
 Replace all manual splits together. An empty list restores automatic grouping. Clear dependent courtesy signs before removing their positions. Existing scores need no conversion. Older SDK editors may reject scores with manual splits.
 
 [`stageNotationSplits`](../../../../examples/sdk/notation-melody/splits.mjs) · [`stage_notation_splits`](../../../../examples/sdk/notation-melody/splits.py)
@@ -2466,7 +2582,7 @@ For a tie crossing a barline, specify the Core note ID and the zero-based index 
 
 To mark a tied continuation inside a measure, add its offset in ticks from the measure start. A quarter note is 480 ticks. Omitting the offset selects the barline. The position must already be a tied continuation of that note. If regrouping removes the position, clear its sign first.
 
-Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. Existing scores need no conversion.
+Replace all courtesy signs together. An empty list restores automatic display. Clear a sign before removing its target. On develop, a missing tied continuation for a valid note ID returns SDK.INVALID_ARGUMENT at /notation/events with the playback ID, zero-based measure and offset in 480 PPQ ticks within that measure. The [piano example](../examples/sdk/notation-melody/staff.md#partial-chord-anchors) reports COURTESY_ANCHOR_CONFLICT during tie inspection or application. Duplicate requests remain invalid. Develop [meter and pickup edits](../examples/sdk/notation-melody/staff.md#courtesy-rebar) via stageNotationMelody / stage_notation_melody and stagePianoScore / stage_piano_score resolve saved tie signs by playback note ID and absolute Source Tick. A missing continuation or a target beyond the edited score returns SDK.INVALID_ARGUMENT at /notation/events. Explicit courtesy requests still use zero-based measure and local ticks. No schema or signature change. Existing scores need no conversion.
 
 [`stageNotationCourtesyAccidentals`](../../../../examples/sdk/notation-melody/courtesy.mjs) · [`stage_notation_courtesy_accidentals`](../../../../examples/sdk/notation-melody/courtesy.py)
 
@@ -2783,3 +2899,62 @@ SDK.UNSUPPORTED_FORMAT = nonmatching score
 node examples/sdk/notation-melody/transpose.mjs
 python examples/sdk/notation-melody/transpose.py
 ~~~
+
+## Stage existing Core MIDI event values
+
+Use Python `ostf_sdk.core.stage_core_midi_event_values` after reading a saved controller lane. The SDK returns candidate `ByteSequence` data for standalone Core 6.0.0. The host supplies the reviewed score SHA-256, Track and Clip IDs, a half-open Source Tick range, the selected event IDs and the old and proposed values. The Python capability snapshot lists this edit separately from the read operation as `core-midi-value-staging`.
+
+`changes` maps stable event IDs to `(before, after)` integer tuples. The caller limits the source and candidate size with `max_input_bytes` and bounds the event query with `max_checks`. The operation accepts at most 1024 selected IDs and 1024 changes in one clip.
+
+| Saved Core event type | Field changed | Range |
+|---|---|---|
+| `controlChange` | `value` | 0–127 |
+| `programChange` | `program` | 0–127 |
+| `pitchBend` | `value14` | 0–16383, centered at 8192 |
+| `channelPressure`, `polyPressure` | `value` | 0–127 |
+
+Only numeric value tokens are replaced. The event's position, channel, order, controller number, pitch and note link stay intact. Bank Select values can be changed as CC values, so review the associated Program Change when staging such an edit. This operation works on existing events. Changes to routing or note identity, event insertion and deletion, Channel Mode editing and package updates have separate requirements.
+
+The writer rejects edits beyond the selection or range, invalid values, stale bytes or old values, and unreviewed current extensions that declare dependencies. The host verifies the same project revision before saving the candidate. See the [headless workflow and runnable example](HEADLESS_DAW.ja.md).
+
+## Plan a playback-frame block
+
+Use Python `ostf_sdk.core.plan_transport_block` to compute the ordered playback spans that fill the next block. Each span is a pair of start frame and frame count. `TransportBlock` also gives the trailing silent frame count, next frame and next playing flag. The spans and silence together fill the requested block.
+
+Frames use the host's playback clock after any score repeats and jumps are expanded. To seek, supply the new position. With playback stopped, the entire block is silent and the cursor stays at the supplied position. A playing cursor stops at the project end and any remaining output is silent. A half-open loop wraps upon reaching its end, including when the end coincides with a block boundary. An explicit starting position at or after the loop end plays through to the project end.
+
+The method accepts safe nonnegative integer frames and a required span cap from 1 through 4096. A malformed interval or input raises `SDK.INVALID_ARGUMENT`. Exceeding the span cap raises `SDK.RESOURCE_LIMIT` before returning a partial block. Audio I/O, instrument note lifecycle and DSP state restoration belong to the host.
+
+[Design and replay in Japanese](TRANSPORT.ja.md) · [Runnable Python fixture](../../../../examples/sdk/check_transport_block.py)
+
+## Read the Core tempo and meter map
+
+Python `ostf_sdk.core.read_core_tempo_meter_map(source, max_input_bytes, max_points)` returns an immutable `CoreTempoMeterMap` from standalone Core 5.4.0 or 6.0.0 bytes. Both ordered maps start at Source Tick zero. Each point takes effect at its recorded tick. Change times in the two maps are independent.
+
+- `CoreTempoPoint` exposes exact reduced quarter-note BPM. The numerator and denominator are decimal integer strings, so the saved decimal does not become a binary floating-point approximation.
+- `CoreMeterPoint` exposes the numerator, denominator and optional beat groups. Groups are measured in units of the denominator and sum to the numerator. Meter changes and groups do not shift saved note timestamps.
+- The map includes PPQ and the authored optional duration and bar-number origin. Use `read_core_source_frame_positions` and `read_core_source_tick_positions` for exact conversion on the same written tempo clock.
+
+The point limit covers both maps together. The API returns a diagnostic before returning a result for malformed or over-limit inputs. For a packaged score, inspect the OSTFP and pass its original score bytes. See the [tempo and meter map guide](TEMPO_METER_MAP.ja.md) and the [runnable fixture](../../../../examples/sdk/check_core_tempo_meter_map.py).
+
+## Stage direct Core Note edits
+
+Python `ostf_sdk.core.stage_core_note_edits` takes a mapping of selected Note IDs to either a replacement half-open Source Tick gate `(start, end)` or `None` for deletion. The caller passes the reviewed Core SHA-256, the Track and Clip IDs, the authorized Note selection, a byte limit and a check budget. At most 64 Notes can be selected. The result is an unapplied `ByteSequence` candidate for standalone Core 6.0.0.
+
+New gates must fit the original Clip and any saved Timeline duration. The edit preserves other Note data and its authored order. A no-op returns the original bytes. The host owns commit and Undo. A changed digest raises `SDK.STALE_ARTIFACT`, an absent selected Note raises `SDK.UNRESOLVED_RESOURCE`, and unsupported score dependencies raise `SDK.UNSUPPORTED_FORMAT`. Lyrics, MIDI event lanes, scales, Take Groups, notation and performance plans require their own dependency checks before editing.
+
+[Headless workflow](HEADLESS_DAW.ja.md#direct-note-edits) · [Runnable test](../../../../examples/sdk/tools-editing/check_direct_note_edits.py)
+
+<a id="piano-roll-tools"></a>
+
+## Piano-roll Tools · Python CLI preview
+
+The score workspace exposes `tool-describe` and `tool-request` for negotiated reads and immutable request snapshots. Its `preview` and `apply` accept revision-bound proposals for `place-notes`, `edit-note-gates` and `edit-midi-event-values`. [Operation contracts and reference Tool](../examples/sdk/tools-editing/README.md#piano-roll-tools)
+
+### Managed Project Sync
+
+Python development preview [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) exposes ProjectSession, ProjectView and Subscription for scoped background refresh and one in-memory Undo/Redo level. [Installed host and JS replay](../examples/sdk/tools-editing/README.md#managed-project-sync). Persistence and independent DAWs remain separate.
+
+### Stored Project Sync
+
+Python development preview [StoredProjectSession](python/README.md#stored-project-sync-preview) adds conditional SQLite saves and confirmed reload to ProjectSession. [Two connections and lost responses](../examples/sdk/tools-editing/README.md#stored-project-sync). No automatic merge, process crash recovery of unsaved edits or independent DAW verification.

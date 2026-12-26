@@ -6,6 +6,12 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../../../../examples/sdk/musicxml-playback/README.md)
 
 
+[MusicXML → OSTF → 交互式 → Intercambio →▁多相](roundtrip.md)
+
+[▁导出旋律](export.md)
+
+[进口相容性 进口相相容性](stable-import.md)
+
 
 [MusicXML 记谱与播放指南](../../../../../guides/zh/score.md#exchange-notation-control)
 
@@ -41,7 +47,7 @@ flowchart LR
 python examples/sdk/musicxml-playback/check.py
 ```
 
-验证程序读取示例的 XML 并与编写好的预期结果比较，也会使用派生的播放顺序构造 Core 播放计划并核对代表性音符的播放位置。通用导入、导出和播放渲染仍待实现。 [W3C MusicXML 4.0 参考](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
+检查读取了这个固定的XML,并将其与作者的期望相提并论. ▁它还比较了由衍生回放顺序所构建的核心计划中具有代表性的音符门. 密码 [Python▁导出命令](export.md) 写单人SDK的分数和钢琴大分 ▁一般分数转换和回放渲染仍然是今后的工作。 [W3C MusicXML 4.0 参考](https://www.w3.org/2021/06/musicxml40/musicxml-reference/)
 
 <a id="notation-app-export"></a>
 

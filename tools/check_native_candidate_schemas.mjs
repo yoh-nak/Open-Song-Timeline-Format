@@ -1,3 +1,4 @@
+import { checkBindingCapabilities } from "./check_binding_capabilities.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -482,8 +483,7 @@ print(json.dumps({"candidate": base64.b64encode(candidate.output.copy_bytes()).d
   assert.equal(replay.status, 0, replay.stderr.toString());
   const observed = JSON.parse(replay.stdout);
   assert.ok(validateProfile(observed.profile), JSON.stringify(validateProfile.errors));
-  for (const key of ["claims", "offers", "dependencies"])
-    assert.deepEqual(observed.profile[key], typescriptProfile[key], "SDK profile " + key);
+  checkBindingCapabilities(typescriptProfile, observed.profile);
   assert.notEqual(observed.profile.implementation.id, typescriptProfile.implementation.id);
   assert.deepEqual(Buffer.from(observed.candidate, "base64"), Buffer.from(expandedCandidate.output.copyBytes()));
   assert.deepEqual(observed.refusal, refusal);

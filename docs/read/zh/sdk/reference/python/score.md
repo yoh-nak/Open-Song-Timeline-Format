@@ -17,6 +17,7 @@
 | [CoreInspection](#coreinspection) | 显示独立乐谱的基本信息，同时保留原始数据。 | 读取受支持 Core 乐谱的曲名、版本、PPQ 和未经修改的字节序列。 |
 | [CoreInterchangeInspection](#coreinterchangeinspection) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [CoreLyricWindow](#corelyricwindow) | 将所选唱段连同歌词发送给另一个编辑器。 | 获取音符（含无歌词音符）、对齐组以及按单元 ID 索引的歌词文本。 |
+| [CoreMeterPoint](#coremeterpoint) | ▁我想展示一组拍打和拍打 | 得到原始的Tick,刺激和保存的push组。 |
 | [CoreMigrationSource](#coremigrationsource) | 迁移旧版 Score 前查找阻碍项。 | 可查看原件、版本、素材声明及阻碍迁移的条目。 |
 | [CoreNotePlacement](#corenoteplacement) | 指定音高以及在全曲中的起止位置 | 指定 MIDI 音高、整数源 Tick 范围和音符 ID。 |
 | [CoreResourceStructureDiagnostic](#coreresourcestructurediagnostic) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
@@ -27,6 +28,8 @@
 | [CoreSubtitlePresenceEditPreview](#coresubtitlepresenceeditpreview) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
 | [CoreTakeGroupDiagnostic](#coretakegroupdiagnostic) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
 | [CoreTakeGroupInspection](#coretakegroupinspection) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
+| [CoreTempoMeterMap](#coretempometermap) | ▁我想在同一个时间轴上 列出节奏和点 | 读取PPQ,两个独立的地图以及每个度量的起始和长度. |
+| [CoreTempoPoint](#coretempopoint) | ▁我想得到保存的节点的 BPM▁不出错 | 原试题和季度试题 notesBPMget 默认分钟数。 |
 | [CoreTitleEditPreview](#coretitleeditpreview) | 提交曲名修改前比较其影响。 | 核对变更前后的标识。处理项目包时也可检查对相关文档的影响。 |
 | [CoreVisitNote](#corevisitnote) | 区分同一谱面音符的多次演奏。 | 用 Visit ID 和演奏位置区分各次出现，并通过 note 追溯原片段、音符 ID 及编辑前区间。 |
 | [CoreVocalReferenceInspection](#corevocalreferenceinspection) | 向歌声软件交付数据前，核对歌词、声部与音符。 | 确定受检歌唱引用是否与乐谱内相应目标一致。 |
@@ -45,6 +48,7 @@
 | [inspect_supplied_core_resource](#inspect_supplied_core_resource) | 按 ID 检查收到的文件是否匹配独立 Core 资源 | 读取保存的 URI 与所供字节的哈希；不匹配时返回诊断。 |
 | [NativeHistoryEntry](#nativehistoryentry) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
 | [NativeHistoryValidation](#nativehistoryvalidation) | 检查包内保存的变更历史。 | 核对历史条目与保存对象的对应，发现不一致。 |
+| [plan_transport_block](#plan_transport_block) | ▁我要指定回放块的读取部分,包括站点,搜索和回放. | ▁它不依赖于音频设备,你可以得到回放部分和以下位置. |
 | [preview_core_subtitle_addition](#preview_core_subtitle_addition) | 向歌曲添加首个副标题前预览修改。 | 取得新增副标题的预览，并与原件标识比对。 |
 | [preview_core_subtitle_edit](#preview_core_subtitle_edit) | 预览替换已有副标题的效果。 | 可将原文与替换后的副标题对照查看。 |
 | [preview_core_subtitle_removal](#preview_core_subtitle_removal) | 预览添加或删除乐谱副标题的效果。 | 可对照变更前后的副标题字段。 |
@@ -53,6 +57,7 @@
 | [read_core_midi_event_window](#read_core_midi_event_window) | 在控制器轨中显示所选片段的 CC、触后和弯音控制点。 | 获得选区内各条操作的原始 MIDI 值与源位置。 |
 | [read_core_note_window](#read_core_note_window) | 查找钢琴卷帘选区中正在发声的已保存音符。 | 读取相交音符的轨道、片段、音高或打击乐槽以及原始起止 tick，包括在选区之前开始的延音。 |
 | [read_core_phoneme_window](#read_core_phoneme_window) | 在歌唱编辑器中显示提前发出的辅音。 | 获取各音素的完整区间、片段偏移和歌词单元。 |
+| [read_core_tempo_meter_map](#read_core_tempo_meter_map) | ▁我想在歌曲的中间 展示DAW的时间和刺激标记 | ▁您可以获得所有核心节奏点并使用原始源滴答来刺激点. |
 | [read_core_visit_note_window](#read_core_visit_note_window) | 显示每次经过同一小节时采用的音符。 | 对相交音符读取 Visit ID、原谱位置、音高或打击乐槽，以及应用各轨固定演奏、静音和截断后的演奏起止 tick。 |
 | [read_notation_multi_measure_rests](#read_notation_multi_measure_rests) | 获取多小节休止符显示范围 | 按记谱顺序返回各多小节休止符的起点和不包含在范围内的终点。 |
 | [remove_core_subtitle](#remove_core_subtitle) | 删除已保存的副标题。 | 得到已移除副标题字段的输出。 |
@@ -60,6 +65,8 @@
 | [replace_core_subtitle](#replace_core_subtitle) | 修正已有副标题的文字。 | 得到已替换目标副标题的输出。 |
 | [replace_core_title](#replace_core_title) | 修改并保存乐谱里的曲名。 | 得到已更新曲名的受支持乐谱。OSTFP 包标题是另一个字段。 |
 | [set_candidate_core_subtitle](#set_candidate_core_subtitle) | 为独立 6.0 乐谱或受支持的项目包设置副标题。 | 取得单独的编辑输出，保留原始输入。 |
+| [stage_core_midi_event_values](#stage_core_midi_event_values) | ▁我想在不显示屏幕的情况下编辑选定的 MIDI 事件值 |▁在已审查的核心分数中分阶段选定 MIDI 值 。|
+| [stage_core_note_edits](#stage_core_note_edits) | ▁我要移动,拉伸, 并删除上面的音符▁在同一个剪辑。 | 原作的识别和选取可以确认,并可获得被保存的候选人. |
 | [stage_core_note_placements](#stage_core_note_placements) | 在空旋律片段中暂存已确认的音高和时间 | 核验目标和原始文件，拒绝重叠，并返回仅改变音符数组的候选。 |
 | [stage_notation_beams](#stage_notation_beams) | 按拍组合符杠，并在指定音符前断开 | 逐声部记录符杠和单侧符杠，并返回保持播放不变的候选乐谱。 |
 | [stage_notation_courtesy_accidentals](#stage_notation_courtesy_accidentals) | 为主音或倚音添加提示性临时记号 | 返回按指定括号样式添加提示性临时记号的候选乐谱，音高保持不变。 |
@@ -76,6 +83,7 @@
 | [stage_notation_splits](#stage_notation_splits) | 保持播放不变，将记谱音符拆分并用延音线连接 | 返回在指定位置拆分音符或和弦并用延音线连接的候选乐谱。 |
 | [stage_notation_transposition](#stage_notation_transposition) | 在保持实际发声音高的情况下制作移调乐器声部 | 设置记谱音到实际发声音的音程，并返回更新了调号、延音线音符等记谱信息的候选乐谱。 |
 | [stage_piano_score](#stage_piano_score) | 在钢琴大谱表中录入双手音符，并在保持演奏手不变的情况下将音符移到另一谱表 | 将高音和低音谱表合并为一个声部，并返回仅更改指定音符显示谱表的候选乐谱。双手可以分别使用单附点、双附点和不同的连音组。 |
+| [TransportBlock](#transportblock) | ▁我想得到回放的处理结果 | ▁您可以检查读取区和无声帧的数量,以及下面的回放状态. |
 | [validate_candidate_core_take_groups](#validate_candidate_core_take_groups) | 切换录音片段前核对各条 take 与保存的 comp。 | 按输入版本选择函数，检查 take 的引用、范围和选择，通过诊断定位问题。 |
 | [validate_core_interchange](#validate_core_interchange) | 检查乐谱中记录的外部格式来源资料与目标。 | 检查原资料引用、摘要与目标，识别所需资源及待处理目标。 |
 | [validate_core_resource_structure](#validate_core_resource_structure) | 向用户标明独立乐谱中资源声明的问题位置。 | 检查目标资源条目，通过诊断位置追踪结构问题。 |
@@ -188,6 +196,33 @@ CoreLyricWindow
 **使用的** [read_core_lyric_window](score.md#read_core_lyric_window)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2026)
+
+## CoreMeterPoint
+
+[EN](../../../../en/sdk/reference/python/score.md#coremeterpoint) · [JA](../../../../ja/sdk/reference/python/score.md#coremeterpoint) · [ES](../../../../es/sdk/reference/python/score.md#coremeterpoint)
+
+**使用场景**　▁我想展示一群刺激和刺激。
+
+**可以获得什么**　得到原始的Tick,刺激和保存的push组。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+出处滴答、时间签名和可选作者分母单元组。
+
+~~~python
+CoreMeterPoint
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `source_tick: int` | — |
+| `numerator: int` | — |
+| `denominator: int` | — |
+| `beat_groups: tuple[int, ...] \| None` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L21) · [操作约定](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map)
 
 ## CoreMigrationSource
 
@@ -454,6 +489,62 @@ CoreTakeGroupInspection
 **使用的** [validate_candidate_core_take_groups](score.md#validate_candidate_core_take_groups) · [validate_core_take_groups](score.md#validate_core_take_groups)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1532)
+
+## CoreTempoMeterMap
+
+[EN](../../../../en/sdk/reference/python/score.md#coretempometermap) · [JA](../../../../ja/sdk/reference/python/score.md#coretempometermap) · [ES](../../../../es/sdk/reference/python/score.md#coretempometermap)
+
+**使用场景**　▁我要列出同一时间轴上的节奏和点。
+
+**可以获得什么**　读取PPQ,两个独立的地图以及每个度量的起始和长度.
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+▁两个独立地图在一个原始的分数滴答钟上.
+
+~~~python
+CoreTempoMeterMap
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `ppq: int` | — |
+| `duration_ticks: int \| None` | — |
+| `bar_origin: int \| None` | — |
+| `tempos: tuple[CoreTempoPoint, ...]` | — |
+| `meters: tuple[CoreMeterPoint, ...]` | — |
+
+**使用的** [read_core_tempo_meter_map](score.md#read_core_tempo_meter_map)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L31) · [操作约定](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map)
+
+## CoreTempoPoint
+
+[EN](../../../../en/sdk/reference/python/score.md#coretempopoint) · [JA](../../../../ja/sdk/reference/python/score.md#coretempopoint) · [ES](../../../../es/sdk/reference/python/score.md#coretempopoint)
+
+**使用场景**　▁我想得到保存的节点的 BPM 没有任何错误。
+
+**可以获得什么**　原试题和季度试题 notesBPMget 默认分钟数。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+来源出价和准确减少的季度笔记BPM分数。
+
+~~~python
+CoreTempoPoint
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `source_tick: int` | — |
+| `bpm_numerator: str` | — |
+| `bpm_denominator: str` | — |
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L12) · [操作约定](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map)
 
 ## CoreTitleEditPreview
 
@@ -777,7 +868,7 @@ export_notation_multi_measure_rests(source: bytes | bytearray, target: str, allo
 
 **返回值** `tuple[ByteSequence | None, tuple[str, ...]]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1320) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/multi-rests.py#L25)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1393) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/multi-rests.py#L25)
 
 ## inspect_core
 
@@ -865,7 +956,7 @@ inspect_native_core_draft(source: bytes | bytearray, max_byte_length: int) -> Co
 
 **返回值** `CoreInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3686)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L188) · [操作约定](../../API_REFERENCE.md#generation-exchange-11-project-artifacts) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3730)
 
 ## inspect_supplied_core_resource
 
@@ -944,6 +1035,28 @@ NativeHistoryValidation
 **使用的** [validate_native_ostfp_history](score.md#validate_native_ostfp_history)
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_native_history.py#L27)
+
+## plan_transport_block
+
+[EN](../../../../en/sdk/reference/python/score.md#plan_transport_block) · [JA](../../../../ja/sdk/reference/python/score.md#plan_transport_block) · [ES](../../../../es/sdk/reference/python/score.md#plan_transport_block)
+
+**使用场景**　▁我要指定回放块的读取部分,包括站点,搜索和回放.
+
+**可以获得什么**　▁它不依赖于音频设备,你可以得到回放部分和以下位置.
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+计划一个从主机选中的回放框开始的有限块 。
+
+~~~python
+plan_transport_block(position_frame: int, total_frames: int, block_frames: int, *, playing: bool, loop: tuple[int, int] | None=None, max_spans: int) -> TransportBlock
+~~~
+
+**调用方式** `plan_transport_block(position_frame, total_frames, block_frames, playing=playing, loop=loop, max_spans=max_spans)`
+
+**返回值** `TransportBlock`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core_transport.py#L18) · [操作约定](../../API_REFERENCE.md#plan-a-playback-frame-block) · [调用示例](../../../../../../examples/sdk/check_transport_block.py#L42)
 
 ## preview_core_subtitle_addition
 
@@ -1135,7 +1248,29 @@ read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str,
 
 **返回值** `list[CoreWindowPhoneme]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/read.py#L5)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/check_candidates.py#L54)
+
+## read_core_tempo_meter_map
+
+[EN](../../../../en/sdk/reference/python/score.md#read_core_tempo_meter_map) · [JA](../../../../ja/sdk/reference/python/score.md#read_core_tempo_meter_map) · [ES](../../../../es/sdk/reference/python/score.md#read_core_tempo_meter_map)
+
+**使用场景**　▁我想展示DAW的节奏 并刺激标记▁直到歌曲的中段。
+
+**可以获得什么**　▁您可以获得所有核心节奏点并使用原始源滴答来刺激点.
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+读取命令的步节和仪表,以Core 5.4或6.0分来写出.
+
+~~~python
+read_core_tempo_meter_map(source: bytes | bytearray, max_input_bytes: int, max_points: int) -> CoreTempoMeterMap
+~~~
+
+**调用方式** `read_core_tempo_meter_map(source, max_input_bytes, max_points)`
+
+**返回值** `CoreTempoMeterMap`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core_time_map.py#L45) · [操作约定](../../API_REFERENCE.md#read-the-core-tempo-and-meter-map) · [调用示例](../../../../../../examples/sdk/check_core_tempo_meter_map.py#L41)
 
 ## read_core_visit_note_window
 
@@ -1183,7 +1318,7 @@ read_notation_multi_measure_rests(source: bytes | bytearray, include_suggestions
 
 **返回值** `tuple[tuple[int, int], ...]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1313) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.py#L83)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1386) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.py#L83)
 
 ## remove_core_subtitle
 
@@ -1295,6 +1430,50 @@ set_candidate_core_subtitle(source: bytes | bytearray, expected: ArtifactIdentit
 
 [声明](../../../../../../sdk/python/src/ostf_sdk/_core.py#L204) · [操作约定](../../API_REFERENCE.md#extract-baseline-companions-for-migration-review)
 
+## stage_core_midi_event_values
+
+[EN](../../../../en/sdk/reference/python/score.md#stage_core_midi_event_values) · [JA](../../../../ja/sdk/reference/python/score.md#stage_core_midi_event_values) · [ES](../../../../es/sdk/reference/python/score.md#stage_core_midi_event_values)
+
+**使用场景**　▁我想在不显示屏幕的情况下编辑选定的 MIDI 事件值 。
+
+**可以获得什么**▁在已审查的核心分数中分阶段选定 MIDI 值 。
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core) · [OSTF 工具](../../../../../OVERVIEW.zh.md#tools)
+
+阶段 MIDI 值作为事件 ID 更改为( 之前, 之后) 复选的配对 。
+
+~~~python
+stage_core_midi_event_values(source: bytes | bytearray, changes: Mapping[str, tuple[int, int]], *, track_id: str, clip_id: str, start_tick: int, end_tick: int, selected_event_ids: Sequence[str], expected_sha256: str, max_input_bytes: int, max_checks: int) -> ByteSequence
+~~~
+
+**调用方式** `stage_core_midi_event_values(source, changes, track_id=track_id, clip_id=clip_id, start_tick=start_tick, end_tick=end_tick, selected_event_ids=selected_event_ids, expected_sha256=expected_sha256, max_input_bytes=max_input_bytes, max_checks=max_checks)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core_midi_edit.py#L20) · [操作约定](../../API_REFERENCE.md#stage-existing-core-midi-event-values) · [调用示例](../../../../../../examples/sdk/tools-editing/check_headless_midi_edit.py#L81)
+
+## stage_core_note_edits
+
+[EN](../../../../en/sdk/reference/python/score.md#stage_core_note_edits) · [JA](../../../../ja/sdk/reference/python/score.md#stage_core_note_edits) · [ES](../../../../es/sdk/reference/python/score.md#stage_core_note_edits)
+
+**使用场景**　▁我要移动,拉伸, 并删除上面的音符▁在同一个剪辑。
+
+**可以获得什么**　原作的识别和选取可以确认,并可获得被保存的候选人.
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+阶段选中的笔记在一个独立的 Core Clip 中 。 源勾对取代了闸口,无删除.
+
+~~~python
+stage_core_note_edits(source: bytes | bytearray, changes: Mapping[str, tuple[int, int] | None], *, track_id: str, clip_id: str, selected_note_ids: Sequence[str], expected_sha256: str, max_input_bytes: int, max_checks: int) -> ByteSequence
+~~~
+
+**调用方式** `stage_core_note_edits(source, changes, track_id=track_id, clip_id=clip_id, selected_note_ids=selected_note_ids, expected_sha256=expected_sha256, max_input_bytes=max_input_bytes, max_checks=max_checks)`
+
+**返回值** `ByteSequence`
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core_note_edit.py#L41) · [操作约定](../../API_REFERENCE.md#stage-direct-core-note-edits) · [调用示例](../../../../../../examples/sdk/tools-editing/check_direct_note_edits.py#L48)
+
 ## stage_core_note_placements
 
 [EN](../../../../en/sdk/reference/python/score.md#stage_core_note_placements) · [JA](../../../../ja/sdk/reference/python/score.md#stage_core_note_placements) · [ES](../../../../es/sdk/reference/python/score.md#stage_core_note_placements)
@@ -1337,7 +1516,7 @@ stage_notation_beams(source: bytes | bytearray, break_before: Sequence[str]=()) 
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1211) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.py#L14)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1283) · [操作约定](../../API_REFERENCE.md#beams-by-beat) · [调用示例](../../../../../../examples/sdk/notation-melody/beams.py#L14)
 
 ## stage_notation_courtesy_accidentals
 
@@ -1359,7 +1538,7 @@ stage_notation_courtesy_accidentals(source: bytes | bytearray, courtesy: Sequenc
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1279) · [操作约定](../../API_REFERENCE.md#courtesy-accidentals) · [调用示例](../../../../../../examples/sdk/notation-melody/courtesy.py#L16)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1351) · [操作约定](../../API_REFERENCE.md#courtesy-accidentals) · [调用示例](../../../../../../examples/sdk/notation-melody/courtesy.py#L16)
 
 ## stage_notation_ending
 
@@ -1381,7 +1560,7 @@ stage_notation_ending(source: bytes | bytearray, final_bar_ticks: int, right_bar
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1222) · [操作约定](../../API_REFERENCE.md#closing-measures-and-barlines) · [调用示例](../../../../../../examples/sdk/notation-melody/ending.py#L18)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1294) · [操作约定](../../API_REFERENCE.md#closing-measures-and-barlines) · [调用示例](../../../../../../examples/sdk/notation-melody/check_beam_pickups.py#L50)
 
 ## stage_notation_grace_notes
 
@@ -1403,7 +1582,7 @@ stage_notation_grace_notes(source: bytes | bytearray, graces: Sequence[tuple[str
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1270) · [操作约定](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [调用示例](../../../../../../examples/sdk/notation-melody/grace.py#L18)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1342) · [操作约定](../../API_REFERENCE.md#grace-notes-before-and-after-a-note) · [调用示例](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L513)
 
 ## stage_notation_jump
 
@@ -1425,7 +1604,7 @@ stage_notation_jump(source: bytes | bytearray, jump_after: int, return_stop: int
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1240) · [操作约定](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [调用示例](../../../../../../examples/sdk/notation-melody/jump.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1312) · [操作约定](../../API_REFERENCE.md#dc-ds-fine-and-coda) · [调用示例](../../../../../../examples/sdk/notation-melody/jump.py#L17)
 
 ## stage_notation_marks
 
@@ -1447,7 +1626,7 @@ stage_notation_marks(source: bytes | bytearray, marks: Sequence[tuple[str, str]]
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1252) · [操作约定](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.py#L86)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1324) · [操作约定](../../API_REFERENCE.md#dynamics-articulations-and-hairpins) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.py#L86)
 
 ## stage_notation_melody
 
@@ -1469,7 +1648,7 @@ stage_notation_melody(measure_count: int, notes: Sequence[CoreNotePlacement], so
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1162) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/edit.py#L16)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1234) · [操作约定](../../API_REFERENCE.md#native-melody-editing) · [调用示例](../../../../../../examples/sdk/notation-melody/edit.py#L16)
 
 ## stage_notation_multi_measure_rests
 
@@ -1491,7 +1670,7 @@ stage_notation_multi_measure_rests(source: bytes | bytearray, ranges: Sequence[t
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1305) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.py#L85)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1378) · [操作约定](../../API_REFERENCE.md#multi-measure-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/compatibility.py#L85)
 
 ## stage_notation_phrasing
 
@@ -1513,7 +1692,7 @@ stage_notation_phrasing(source: bytes | bytearray, symbols: Sequence[tuple[str, 
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1261) · [操作约定](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [调用示例](../../../../../../examples/sdk/notation-melody/phrasing.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1333) · [操作约定](../../API_REFERENCE.md#slurs-ornaments-and-pauses) · [调用示例](../../../../../../examples/sdk/notation-melody/phrasing.py#L17)
 
 ## stage_notation_repeats
 
@@ -1535,7 +1714,7 @@ stage_notation_repeats(source: bytes | bytearray, repeats: Sequence[tuple[int, i
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1231) · [操作约定](../../API_REFERENCE.md#repeats-and-alternate-endings) · [调用示例](../../../../../../examples/sdk/notation-melody/repeats.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1303) · [操作约定](../../API_REFERENCE.md#repeats-and-alternate-endings) · [调用示例](../../../../../../examples/sdk/notation-melody/repeats.py#L17)
 
 ## stage_notation_rests
 
@@ -1557,7 +1736,7 @@ stage_notation_rests(source: bytes | bytearray, rests: Sequence[tuple[str, int, 
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1297) · [操作约定](../../API_REFERENCE.md#split-and-combine-rests) · [调用示例](../../../../../../examples/sdk/notation-melody/rests.py#L17)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1370) · [操作约定](../../API_REFERENCE.md#musicxml-interchange-documented-develop-profile) · [调用示例](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L31)
 
 ## stage_notation_spelling
 
@@ -1579,7 +1758,7 @@ stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1187) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/spelling.py#L15)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1259) · [操作约定](../../API_REFERENCE.md#key-signatures-and-spelling) · [调用示例](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L228)
 
 ## stage_notation_splits
 
@@ -1601,7 +1780,7 @@ stage_notation_splits(source: bytes | bytearray, splits: Sequence[tuple[str, int
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1289) · [操作约定](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [调用示例](../../../../../../examples/sdk/notation-melody/splits.py#L16)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1361) · [操作约定](../../API_REFERENCE.md#split-a-written-note-without-another-attack) · [调用示例](../../../../../../examples/sdk/notation-melody/move_staff.py#L510)
 
 ## stage_notation_transposition
 
@@ -1623,7 +1802,7 @@ stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1195) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/transpose.py#L14)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1267) · [操作约定](../../API_REFERENCE.md#transposing-instruments) · [调用示例](../../../../../../examples/sdk/notation-melody/check_rest_split.py#L278)
 
 ## stage_piano_score
 
@@ -1645,7 +1824,36 @@ stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], left: 
 
 **返回值** `ByteSequence`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1172) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/piano.py#L22)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_notation_melody.py#L1244) · [操作约定](../../API_REFERENCE.md#piano-grand-staff) · [调用示例](../../../../../../examples/sdk/notation-melody/check_beam_pickups.py#L22)
+
+## TransportBlock
+
+[EN](../../../../en/sdk/reference/python/score.md#transportblock) · [JA](../../../../ja/sdk/reference/python/score.md#transportblock) · [ES](../../../../es/sdk/reference/python/score.md#transportblock)
+
+**使用场景**　▁我想得到回放的处理结果。
+
+**可以获得什么**　▁您可以检查读取区和无声帧的数量,以及下面的回放状态.
+
+**所属规范领域**　[Core](../../../../../OVERVIEW.zh.md#core)
+
+▁回放跨度(起起放帧,起放帧计数),然后是沉默和下一个状态.
+
+~~~python
+TransportBlock
+~~~
+
+**公开成员**
+
+| 声明 | 说明 |
+|---|---|
+| `spans: tuple[tuple[int, int], ...]` | — |
+| `silence_frames: int` | — |
+| `next_frame: int` | — |
+| `playing: bool` | — |
+
+**使用的** [plan_transport_block](score.md#plan_transport_block)
+
+[声明](../../../../../../sdk/python/src/ostf_sdk/_core_transport.py#L9) · [操作约定](../../API_REFERENCE.md#plan-a-playback-frame-block)
 
 ## validate_candidate_core_take_groups
 
@@ -1667,7 +1875,7 @@ validate_candidate_core_take_groups(source: bytes | bytearray, max_byte_length: 
 
 **返回值** `CoreTakeGroupInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L571)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L1617) · [操作约定](../../API_REFERENCE.md#candidate-midi-take-group-validation) · [调用示例](../../../../../../examples/sdk/tool-session/session.py#L76)
 
 ## validate_core_interchange
 
@@ -1755,7 +1963,7 @@ validate_core_special_track_references(source: bytes | bytearray, max_byte_lengt
 
 **返回值** `CoreSpecialTrackReferenceInspection`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3444)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L97) · [操作约定](../../API_REFERENCE.md#manifest-and-member-inspection-scoped-validation-and-projection) · [调用示例](../../../../../../sdk/python/tests/test_bytes.py#L3488)
 
 ## validate_core_take_groups
 

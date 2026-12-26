@@ -2,13 +2,18 @@
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/source-separation/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](../../../ja/sdk/source-separation/README.md) [![Español](../../../../images/nav/lang-es.svg)](README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/source-separation/README.md)
 
+Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../sdk/source-separation/README.md)
+
+
+
 <a id="planar"></a>
 
+<a id="offline-clip-integration--20261221-rc4"></a>
 ## Integración de clips sin conexión · 2026.12.21-rc.4
 
-Ejecute [ostf_separation_planar_v1](../../../../../sdk/source-separation/include/ostf_separation.h) en un hilo de trabajo. Indique el primer fotograma del clip, uno o dos planos float y dos grupos de destinos. HPSS usa una guía nula y pitch-comb usa notas relativas al clip. Consulte los dos roles. La separación por instrumentos no está disponible.
+Run [ostf_separation_planar_v1](../../../../../sdk/source-separation/include/ostf_separation.h) en un trabajador anfitrión para un clip seleccionado. Pase el primer marco de línea de tiempo del clip, uno o dos planos flotantes contiguos y dos conjuntos de aviones de destino. Seleccione HPSS con una guía nula o con un portazo con notas relativas de clip. El descriptor del método proporciona las dos funciones. Los tallos de instrumentos siguen sin estar disponibles.
 
-El progreso se comunica al inicio y tras cada bloque. Un valor distinto de cero cancela incluso al final. Reserve los búferes hasta el retorno y publique ambas pistas solo con estado 0. La operación guarda dos salidas completas en memoria. Para sesiones largas use la API por bloques. Las versiones anteriores carecen de este símbolo.
+El callback de progreso corre a cero y después de cada bloque escenificado. Regrese a nonzero para cancelar, incluyendo en el último bloque. Publish both tracks only after status 0. Mantenga los búferes privados y válidos en todo el mundo. Esta ruta offline estrena tanto salidas completas en memoria. Para largas sesiones use los callbacks de bloqueo existentes. Los viejos binarios carecen de este símbolo.
 
 ~~~c
 ostf_separation_planes_v1 pcm = {
@@ -20,17 +25,13 @@ int status = ostf_separation_planar_v1(
     4096, &pcm, NULL, NULL, &result);
 ~~~
 
-[planar_host](../../../../../sdk/source-separation/examples/installed-c/planar.c) → [clip_worker](../../../../../sdk/source-separation/examples/installed-c/worker.c) → [C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) → outputs[role][channel]
+[planar_host](../../../../../sdk/source-separation/examples/installed-c/planar.c) → [clip_worker](../../../../../sdk/source-separation/examples/installed-c/worker.c) → [C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) → salidas[función][canal]
 
-Conserve la selección y su revisión. Copie los roles antes de descargar el módulo. Si la fuente cambió, descarte el resultado. Inserte ambas pistas juntas en result.input_start. Se usa un módulo nativo sin depender de un formato de plug-in.
+Capture una selección estable y su revisión de edición. Mantenga el módulo cargado hasta que el trabajador regrese y ha copiado cualquier cadena de rol prestada. En el hilo del editor, rechazar los resultados de estalla si la fuente cambió. Insertar ambas pistas juntas en result.input_start. El ejemplo carga un módulo nativo, sin dependencia de formato DAW o plug-in.
 
-Use planos de salida separados de al menos frames muestras, entrada finita entre −1 y 1 y bloques de 1 a 65536 fotogramas. Códigos de error 1 argumentos, 2 memoria, 3 cancelación, 4 E/S y 5 método no disponible. Descarte todo lo procesado incluso si accepted_frames alcanza el total.
+Use planos de salida descomunados con capacidad ≥ marcos. Proporción 1–65536 marcos por bloque y entrada finita en [−1, 1]. Situación 1 significa entrada inválida, 2 fracaso de la asignación, 3 cancelación, 4 I/O fracaso y 5 método no compatible. En el fracaso accepted_frames cuenta el trabajo descartado, incluso cuando iguala la longitud del clip.
 
-## HPSS del clip completo
-
-Traducción de consulta asistida por máquina · para los requisitos normativos, consulta el original · [Original](../../../../../sdk/source-separation/README.md)
-
-
+## Whole-clip HPSS
 
 Esta versión preliminar en C++17 permite reducir los ataques al practicar. Llame a la función C una vez por clip desde un hilo de trabajo del editor o complemento, fuera del callback de audio. No requiere archivos OSTF ni modelos.
 
@@ -66,9 +67,9 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ### 2026.12.21-rc.3
 
-En el ejemplo Python --refine-harmonics, las correcciones erróneas bajaron de 16 a cero en 64 mezclas sintéticas de 80 a 200 ms. Se corrigieron los desvíos de ±25 cents en los 16 controles de decaimiento aislado.
+En el ejemplo Python --refine-harmonics, los cambios falsos cayeron de 16 a cero en 64 mezclas sintéticas que duran entre 80 y 200 ms. Los 16 controles de desintegración en solitario corrigieron ± 25 % de compensación.
 
-partial-consensus/3 mide amplitud y fase en cinco ventanas dentro de cada nota. Conserva la guía si la variación respecto a la propuesta supera el 2 % de la energía y la guía explica más de la mitad de esa variación. A 44,1 y 48 kHz ambas salidas de seis notas contiguas coincidieron con las notas procesadas por separado. Sin seguimiento continuo. La ABI C y el modo predeterminado se mantienen. Para repetir un resultado pase la guía guardada con --guide sin corrección.
+parcial-consenso/3 comprueba la amplitud armónica y la fase en cinco ventanas dentro de cada nota. Mantiene la guía si la variación relativa al candidato supera el 2% de la energía medida y la guía explica más de la mitad de esa variación. A 44.1 y 48 kHz ambos salidas para seis notas adyacentes coinciden con los renders concatenados de una sola nota. No hay seguimiento continuo. Defaults y C ABI no cambian. Replay un resultado anterior con el array guía guardado a través de --guide sin refinamiento.
 
 ```text
 220 Hz + (216.8 or 223.2 Hz)    × 4 phases
@@ -83,11 +84,11 @@ rc.3 changes / 8      0    0    0    0    0    0    0    0
 
 ### 2026.12.21-rc.2
 
-El ejemplo Python --refine-harmonics redujo los ajustes falsos de 16 a 0 en 32 mezclas sintéticas. En cuatro tomas de otro cantante, el error bajó en 7 de 8 casos desafinados frente a la guía sin corregir.
+El ejemplo Python --refine-harmonics redujo cambios de guía falso de 16 a 0 en 32 mezclas sintéticas. A través de cuatro tomas de otro cantante, el error objetivo cayó en 7 de 8 casos detubados en comparación con la guía no corregida.
 
-partial-consensus/2 conserva la guía si al menos dos armónicos solicitados están a dos o más intervalos de frecuencia de los picos candidatos y conservan al menos 1/16 de su potencia. Los tonos débiles o sin resolver pueden pasar inadvertidos. Se mantienen los valores predeterminados y la ABI C. Para repetir un resultado use la guía guardada con --guide sin corrección.
+parcial-consensus/2 mantiene la guía cuando dos o más armónicos solicitados permanecen al menos dos cubos de frecuencia de los picos candidatos con al menos 1/16 de su poder. Los competidores no resueltos o débiles pueden escapar de la detección. Defaults y C ABI no cambian. Reproduce un viejo resultado con su matriz de guía guardada a través de --guide y sin refinamiento.
 
-Medias en dB de ocho casos de ±25 cents con fondo de 277 Hz. Se conservaron las cuatro guías de referencia. La filtración aumentó hasta 0,54 dB. Pase la carpeta de los WAV indicados a --takes.
+Aritmética significa en dB para ocho ±25 Porcentaje de casos 277 Hz backing. Las cuatro guías de referencia permanecieron sin cambios. Respaldo de las fugas aumentado hasta 0.54 dB. Pase la carpeta que contiene la lista WAVs a... tomas.
 
 ```text
 dB (8)                 guide    partial-consensus/2
@@ -98,15 +99,15 @@ backing → target      -27.27         -27.23
 
 `python tests/check_competing.py LIBRARY --takes takes`
 
-[Python](../../../../../sdk/source-separation/tests/check_competing.py) · [rc.1 JSON](../../../../../sdk/source-separation/tests/competing-rc1.json) · [rc.2 JSON](../../../../../sdk/source-separation/tests/competing.json) · [Human Voice Dataset WAV / MIT](../../../../../sdk/source-separation/tests/other-voices.json)
+[Python](../../../../../sdk/source-separation/tests/check_competing.py) · [rc.1 JSON](../../../../../sdk/source-separation/tests/competing-rc1.json) · [rc.2 JSON](../../../../../sdk/source-separation/tests/competing.json) · [Dataset de voz humana WAV / MIT](../../../../../sdk/source-separation/tests/other-voices.json)
 
 ### 2026.12.21-rc.1
 
-El ejemplo Python añade --refine-harmonics. Bajó el error del objetivo en los 24 casos desafinados con cuatro vocales de VocalSet. La filtración del acompañamiento aumentó hasta 2,49 dB.
+El ejemplo Python añade...refine-harmonics. El error objetivo cayó en todos 24 Casos de estudio en cuatro VocalSet vocales. Respaldo de las fugas aumentado hasta 2.49 dB.
 
-Para notas sostenidas con fundamental débil. Requiere --guide y excluye --refine-guide. Se analizan los armónicos 2–8 en hasta 200 ms del centro. Se exigen tres o más estimaciones en un intervalo de 8 cents e índices con máximo común divisor 1. Solo se aplica la mediana si la magnitud es de 6 a 50 cents. Con menos de 16 períodos o evidencia insuficiente se conserva la guía. En result.json, requested_guide es la entrada, guide el valor aplicado y guide_refinement es partial-consensus/1. Sin cambios en el modo por defecto ni en la ABI C. Sin seguimiento continuo ni identificación instrumental.
+Pruebe esto en notas sostenidas con un fundamental débil. Requiere --guide y excluye --refine-guide. Más de 200 ms en el centro de notas, verifique armónicos 2-8. Requiere al menos tres estimaciones dentro de un rango de 8 céntimo e índices armónicos con mayor divisor común 1. Aplicar la mediana offset sólo para las magnitudes de 6 a 50 centavos. Mantenga la entrada por menos de 16 períodos o pruebas insuficientes. En result.json, requested_guide es la entrada, guía el valor aplicado y guide_refinement es parcial-consensus/1. Defaults y C ABI no cambian. No hay seguimiento continuo ni identificación de instrumentos.
 
-Medias aritméticas en dB para ±25 cents con fondo de 277 Hz y caídas de 0, 9 o 18 dB/s. Se conservaron las 12 guías de referencia. Se reutilizaron cuatro fragmentos breves.
+Medios rítmicos de valores dB para ±25 céntimos con respaldo 277 Hz y 0, 9 o 18 dB/s fades. Doce guías de referencia se quedaron sin cambios. Estas condiciones reutilizan cuatro extractos cortos.
 
 ```text
 dB (24)               steady-phase/3    partial-consensus/1
@@ -124,9 +125,9 @@ python tests/check_partials.py LIBRARY --voices voices
 
 ### 2026.12.20-rc.6
 
-El ejemplo Python steady-phase/3 acepta tonos estables con decaimiento exponencial. La corrección de +25 cents en un tono sintético de 220 Hz pasó de 6 a 12 de 12 casos. No hubo correcciones erróneas en 96 pruebas con tonos cercanos.
+El Python ejemplo de fase estable/3 acepta lanzamientos estables con decadencia exponencial. Las correcciones de un offset de +25 % en un tono sintético de 220 Hz aumentaron de 6 a 12 de 12 casos. No se produjeron correcciones falsas en 96 pruebas vecinas.
 
-Con --refine-guide, si falla la prueba de amplitud constante, se comprueba un decaimiento exponencial común en nueve posiciones. Debe quedar al menos el 25 % de amplitud y el error relativo de amplitud compleja no puede superar el 4 % en cada posición. El ejemplo mezcla un decaimiento de 9 dB/s con 277 Hz durante un segundo. Sin seguimiento continuo ni identificación instrumental. Para repetir un resultado, pase el arreglo guide guardado a --guide sin --refine-guide.
+Con --refine-guide, un tono constante rechazado consigue un segundo cheque en nueve posiciones. Ambos canales deben ajustarse a una desintegración exponencial compartida con al menos un 25% de amplitud restante y a la mayoría de 4% relativa complejo error de amplitud en cada posición. El ejemplo mezcla un 9 dB/s decaimiento con 277 Hz por un segundo. No hay seguimiento continuo ni identificación de instrumentos. Para reproducir un resultado anterior, suministre la matriz de guía guardada a través de --guide sin --refine-guide.
 
 ```text
 220 Hz + 277 Hz      guide (Hz)    target error (dB)
@@ -138,9 +139,9 @@ steady-phase/3         220.00          -25.51
 
 ### 2026.12.20-rc.5
 
-El ejemplo Python usa steady-phase/2 para reducir correcciones erróneas. Al mezclar 220 Hz con 218 o 222 Hz, los cambios de una guía correcta bajaron de 30 a 0 en 48 casos.
+El ejemplo Python utiliza la fase 2 estable para reducir las correcciones falsas. Con un objetivo de 220 Hz y un vecino de 218 o 222 Hz, los cambios en la guía correcta cayeron de 30 a 0 a 48 casos.
 
-Nueve ventanas distribuidas en hasta medio segundo comprueban amplitud y fase. Si la energía variable supera el 2 %, se conserva la guía. Se probaron tres relaciones de amplitud y ocho fases. Se mantuvo el tono en ambos barridos de ±6 Hz/s. No hay seguimiento continuo y los cambios de nivel pueden impedir el ajuste. Para reproducir rc.4, use el arreglo guide guardado con --guide sin --refine-guide.
+Nueve ventanas situadas sobre hasta la mitad de un segundo comprueban la amplitud y la fase del tono propuesto. Más del 2% de energía variable mantiene la guía de entrada. Probamos tres ratios de amplitud y ocho fases. Ambos barridos ±6 Hz/s mantenían el lanzamiento suministrado. Esto no rastrea el lanzamiento continuamente y puede saltar notas de cambio de nivel. Para reproducir rc.4, pasar el array guía guardado a --guide sin --refine-guide.
 
 ```text
 220 Hz + 222 Hz   (2:1, 0°)
@@ -152,9 +153,9 @@ steady-phase/2      0.0000 cent
 
 ### --refine-guide
 
-Use --refine-guide con --guide para notas sostenidas. steady-phase/3 compara la fase en cuatro ventanas superpuestas en el centro de cada nota. Ajusta hasta 50 cents con una frecuencia común a ambos canales por nota. Si la señal es breve, débil o inestable, conserva la guía. result.json guarda requested_guide y la guía aplicada en guide. Sin esta opción se conserva el comportamiento anterior. Un tono cercano más fuerte puede sesgar la estimación.
+Use --refine-guide con --guide para notas sostenidas. constante-fase/3 compara la fase a través de cuatro ventanas superpuestas cerca de cada centro de notas. Se ajusta a la mayoría de 50 centavos y mantiene un lanzamiento por nota. La evidencia corta, débil o inestable deja sin cambios al guía. Ambos canales comparten la corrección. result.json mantiene requested_guide y la guía efectiva. Omitir la bandera preserva el comportamiento anterior. Un tono más fuerte cercano puede malinterpretar la estimación.
 
-Corrección opcional en el ejemplo Python. Con tonos de 220 y 277 Hz bajó el error a ±25 y ±50 cents. El golpe residual mantuvo el 95,83 % del pico en el fotograma 72000. Las cuatro vocales de VocalSet a +25 cents no cambiaron. Sin seguimiento continuo ni identificación instrumental.
+Refinación de guía opcional en el ejemplo Python. Para un tono de 220 Hz con acompañamiento de 277 Hz, el error objetivo cayó en ±25 y ±50 centavos. La huelga residual se mantuvo en el marco 72000 con 95.83% de amplitud pico. Cuatro vocales VocalSet a los +25 centavos no cambiaron. No hay seguimiento continuo ni identificación de instrumentos.
 
 ```sh
 python examples/result.py LIBRARY corrected --guide examples/pitch.json --refine-guide

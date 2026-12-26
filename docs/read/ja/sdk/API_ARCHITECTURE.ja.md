@@ -277,6 +277,10 @@ Rustでは `ostf_sdk_development::core` から原本バイトの保持、Coreと
 
 <a id="rendering-entry-points"></a>
 
+### MIDI試聴とテイク採用のプレビュー
+
+開発版Pythonの独立した入口 [ostf_sdk.midi_session](python/README.md#midi-session-preview) は、Core 6.0.0 の選択範囲とTools revision 1 の提案を結びます。試聴は開始、停止、選択トラックの音源出力を個別に照会します。採用時は既存テイクを保ち、新しいテイクとCompの出力をまとめて用意します。ホストが保存直前に原本と選択範囲を照合し、保存とUndo履歴を同じトランザクションで確定します。[利用例と検証範囲](../examples/sdk/tool-session/README.md#installed-midi-session)
+
 ## Renderingの機能別入口
 
 TypeScript／JavaScriptは `ostf-sdk-development/rendering` 、Pythonは `ostf_sdk.rendering` から、既存の直列グラフレンダーを呼べる。入力PCMとグラフIDを指定すると出力PCMと処理済みフレーム数が返る。FIRの例では1フレームの入力から3フレームの応答を出力する。 [引数・対応グラフ・実行例](API_REFERENCE.md#render-a-serial-portable-dsp-graph)
@@ -317,3 +321,11 @@ MusicXMLの書出しもStudioの保存処理にある。SDKへの移行を検討
 最初の工程は資料とリンクの更新で完了できる。共通結果の導入は型と両言語の試験が必要。汎用の外部形式変換、レンダー、プラグイン接続は形式ごとの独立検証を必要とするため、1.0の必須作業と個別に扱う。
 
 MusicXMLの冒頭テンポと単体Coreへの反復取り込みはTypeScriptとPythonで扱えます。OSTFPへの反復取り込みでは、両言語で静的ルーティングと明示的な録音区間レビューに対応します。配布試験はSCOPE.jsonを使い、公開ルートとConversionの両方から同じ関数を取得できるか確認します。 [SDKの対応範囲](../../../../sdk/SCOPE.json)
+
+### Project Sync の購読管理
+
+Python開発版の [ostf_sdk.project_sync](python/README.md#managed-project-sync-preview) は、ホストが許可した範囲を ProjectView で受け取り、ProjectSession が変更時に各 Subscription を更新します。Undo・Redo でも現在の権限を使います。[検証例](../examples/sdk/tools-editing/README.md#managed-project-sync) はメモリ上の1段階の履歴を扱います。
+
+### Project Sync の条件付き保存
+
+Python開発版の [StoredProjectSession](python/README.md#stored-project-sync-preview) は、購読の改訂とSQLiteの保存改訂を別に管理します。[復旧例](../examples/sdk/tools-editing/README.md#stored-project-sync) では応答を失った操作の保存記録と現在の保存内容を個別に照合します。

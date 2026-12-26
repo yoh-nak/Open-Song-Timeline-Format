@@ -4016,19 +4016,19 @@
     "target": "../../examples/sdk/tools-editing/README.md#piano-roll-tools",
     "en": [
       "Piano-roll and MIDI Tools proposals",
-      "Windows x64 Python host with a separate Tool process. Negotiation, preview, save, reopen and exact Undo in standalone Core."
+      "Windows x64, installed Python wheel, separate Tool. Five MIDI lanes, negotiation, save, reopen, exact Undo and 13 refusals. Core 6.0.0 only. No DAW."
     ],
     "ja": [
       "Toolsからのピアノロール・MIDI編集提案",
-      "Windows x64でPythonホストと別プロセスのToolを検証。単体Coreで能力交渉・プレビュー・保存・再読込・Undoに対応。"
+      "Windows x64 の導入済み Python wheel と別プロセスの Tool で、MIDI 5レーン、機能交渉、保存、再読込、元バイトへの Undo、拒否13件を確認。単体 Core 6.0.0 限定。DAW 未検証。"
     ],
     "es": [
       "Propuestas Tools de piano roll y MIDI",
-      "Anfitrión Python en Windows x64 con una Tool en otro proceso. Negociación, vista previa, guardado, reapertura y deshacer en Core independiente."
+      "Windows x64, wheel de Python instalado y Tool independiente. Cinco pistas de control MIDI, negociación, guardado, reapertura, Undo exacto y 13 rechazos. Solo Core 6.0.0. Sin DAW."
     ],
     "zh": [
       "钢琴卷帘与 MIDI Tools 提案",
-      "Windows x64 上的 Python 宿主与独立 Tool 进程已验证单独 Core 的协商、预览、保存、重新打开与撤销。"
+      "Windows x64 已安装 Python wheel 和独立 Tool 进程。验证五条 MIDI 控制通道、能力协商、保存、重新打开、逐字节撤销及 13 项拒绝。仅限独立 Core 6.0.0，未验证 DAW。"
     ]
   },
   "native-audio-region-edit": {

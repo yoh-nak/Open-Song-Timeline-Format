@@ -6695,4 +6695,7 @@ python examples/sdk/check-retained-dawproject-capture.py --prepare-receiving-med
 
 [SDK 覆盖范围与证据](SDK_COVERAGE_PLAN.md) · [开发状态](../../../../STATUS.json)
 
-[OSTF Tools · 试听与 MIDI 录音版本选用](../../../../examples/sdk/tool-session/README.md#zh) · SDK 1.1.27 · 通过 11 项隔离测试，覆盖试听能力查询及两个宿主的原子编辑和撤销。尚未验证真实 DAW 和音频。
+<a id="audition-and-adopt-midi-takes"></a>
+## 审核和通过MIDI
+
+[运行两个工具消费者](../examples/sdk/tool-session/README.md). 检查发现与执行分开, 将临时 MIDI 路由到选定的仪器, 并用一个 Undo 验证保存的 Comp 开关 。 ▁可选修订 1 例使用 SDK 1.1.27 包.

@@ -6695,4 +6695,6 @@ Si el DAW abre directamente el archivo DAWproject, configura inputMode como dawp
 
 [Cobertura y evidencia del SDK](SDK_COVERAGE_PLAN.md) · [Estado del desarrollo](../../../../STATUS.json)
 
-[OSTF Tools · Escucha y selección de tomas MIDI](../../../../examples/sdk/tool-session/README.md#es) · SDK 1.1.27 · Pasaron 11 pruebas aisladas de capacidades de escucha, edición atómica y deshacer en dos consumidores. Sin pruebas de audio ni DAW real.
+## Audition and adopt MIDI takes
+
+[Ejecutar los dos consumidores de Herramientas](../examples/sdk/tool-session/README.md). Compruebe el descubrimiento por separado de la ejecución, ruta MIDI temporal al instrumento seleccionado y verifique un interruptor Comp guardado con un Undo. Los ejemplos de revisión opcional 1 utilizan los paquetes SDK 1.1.27.

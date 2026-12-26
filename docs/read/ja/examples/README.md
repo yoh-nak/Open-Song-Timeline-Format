@@ -51,4 +51,4 @@ Daybreakの[コード進行とメロディー（OSTF Lite 1.0.0）](../../../../
 |再現性| [09 生殖能力プロジェクト](../../../../examples/5.4/09-reproducibility.ostfp) |
 |生成要求と候補の受け渡し| [10 携帯プロジェクト](../../../../examples/5.4/10-generative-portable-project.ostfp) · [11 提出](../../../../examples/5.4/11-generation-submit.json) · [12 候補者プロジェクト](../../../../examples/5.4/12-generation-candidate.ostfp) · [●13世代交換](../../../../examples/5.4/13-generation-exchange.json) |
 
-[供給停止後の鍵盤音源の再開](../../../../examples/sdk/keys-recovery/README.md#ja)
+[Resume a keyboard after an output gap / 供給停止後の鍵盤音源の再開](sdk/keys-recovery/README.md)

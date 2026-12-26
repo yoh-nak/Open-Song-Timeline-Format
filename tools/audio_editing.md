@@ -424,7 +424,12 @@ python -B tools/pitch_revise_span.py SOURCE.wav EDIT.json TRUSTED_SHA256 START E
 ```
 
 ```python
-undefined```
+from pitch_revise_span import replace_span
+points = [[0, 10], [15, 40], [23, 0], [40, 17]]
+moved = replace_span(points, 10, 30, -30, relative=True)
+assert moved == [[0, 10], [9, 28], [10, 0], [15, 10], [23, -30],
+                 [29, -24], [30, 7], [40, 17]]
+```
 
 | f2 source frame | Previous cents | −200 | +200 |
 |---|---:|---:|---:|

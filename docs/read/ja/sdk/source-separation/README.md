@@ -2,13 +2,18 @@
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/source-separation/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/source-separation/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/source-separation/README.md)
 
+機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../sdk/source-separation/README.md)
+
+
+
 <a id="planar"></a>
 
-## ソフトやプラグインへの組み込み · 2026.12.21-rc.4
+<a id="offline-clip-integration--20261221-rc4"></a>
+## オフラインクリップの統合・2026.12.21-rc.4
 
-選択したクリップをホストのワーカースレッドで [ostf_separation_planar_v1](../../../../../sdk/source-separation/include/ostf_separation.h) に渡します。タイムライン上の先頭フレーム、左右別のfloat配列（モノラルは1本）、2出力分の書き込み先を指定します。HPSSではガイドをNULLにし、pitch-combではクリップ先頭からの相対位置で音を指定します。2出力の役割は能力照会で確認できます。楽器別分離は未対応です。
+Run [ostf_separation_planar_v1](../../../../../sdk/source-separation/include/ostf_separation.h) 選択したクリップのホストワーカーで。 クリップの最初のタイムラインフレーム、1つまたは2つの連続フロート平面と2セットの目的地平面を渡します。 クリップ相対的なメモで、null ガイドまたはピッチコンブで HPSS を選択します。 方法記述子は2つのロールを供給します。 楽器の茎は使用できません。
 
-開始時と各ブロックの処理後に進捗が通知されます。最終ブロックを含め、コールバックが0以外を返すとキャンセルできます。呼び出し中はバッファを占有し、戻り値が0のときだけ両トラックを反映してください。2出力全体を一時保持するため、長尺では既存のブロックAPIを利用できます。旧版にはこの関数がありません。
+進行中のコールバックは、ステージブロックごとにゼロで実行されます。 最後のブロックに含めてキャンセルするnonzeroを返します。 ステータス 0 以降にのみ、両方のトラックを公開します。 バッファをプライベートに保ち、全体で有効にして下さい。 このオフライン ルートは、メモリ内のフル アウトプットの両方を段階的に設定します。 長いセッションでは、既存のブロックコールバックを使用します。 古いバイナリは、このシンボルが欠けています。
 
 ~~~c
 ostf_separation_planes_v1 pcm = {
@@ -20,17 +25,14 @@ int status = ostf_separation_planar_v1(
     4096, &pcm, NULL, NULL, &result);
 ~~~
 
-[planar_host](../../../../../sdk/source-separation/examples/installed-c/planar.c) → [clip_worker](../../../../../sdk/source-separation/examples/installed-c/worker.c) → [C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) → outputs[role][channel]
+[planar_host](../../../../../sdk/source-separation/examples/installed-c/planar.c) → [clip_worker](../../../../../sdk/source-separation/examples/installed-c/worker.c) → [C ABI](../../../../../sdk/source-separation/include/ostf_separation.h) → 出力[インフォメーション][チャンネル]
 
-選択範囲と編集時点を記録し、入力を固定します。処理終了後に必要な役割名をコピーしてからモジュールを解放します。編集側で元音声の変更を確認し、変更があれば結果を破棄します。変更がなければ result.input_start に2トラックを一緒に配置します。サンプルは特定のDAWやプラグイン形式に依存しない動的モジュールです。
+安定した選択と編集のリビジョンをキャプチャします。 ワーカーが返されるまで読み込まれたモジュールを保ち、借りたロール文字列をコピーしました。 エディタスレッドでは、ソースが変更された場合、ストール結果を拒否します。 result.input_start で両方を追跡します。 たとえば、 DAW や プラグイン 形式の依存関係がないネイティブ モジュールを読み込みます。
 
-入力は−1〜1の有限値、ブロックは1〜65536フレームです。各出力は入力や他の出力と重ならない領域に、入力フレーム数以上を確保します。戻り値は1が引数不正、2がメモリ不足、3がキャンセル、4が入出力エラー、5が未対応です。失敗時の accepted_frames は全長でも破棄対象です。
+容量の≥フレームが付いているdisjointの出力平面を使用して下さい. 提供サービス 1–65536 ブロックごとのフレームおよびfiniteの入力 [−1, 1]. ステータス 1 無効な入力を意味します。 2 割り当ての失敗, 3 キャンセル、 4 I/O 故障と故障 5 サポートされていない方法. 故障時 accepted_frames クリップの長さを等しい場合でも、破棄された作業をカウントします。
 
-## クリップ全体のHPSS
-
-機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../sdk/source-separation/README.md)
-
-
+<a id="whole-clip-hpss"></a>
+## 全クリップ HPSS
 
 練習用に打音を小さくするためのC++17プレビューです。エディターやプラグインのワーカースレッドでクリップごとに一度、C関数を呼びます。オーディオコールバック内では使えません。OSTFファイルやモデルは不要です。
 
@@ -66,9 +68,9 @@ python examples/separate.py build/libostf_separation.so stems input.wav
 
 ### 2026.12.21-rc.3
 
-Python例の --refine-harmonics で、80～200 msの合成音64条件の誤補正が16件から0件に減りました。単独の減衰音は±25セントのずれを16条件すべてで補正しました。
+Python --refine-harmonics の例では、偽の変更は 16 から 64 の合成混合物を渡るゼロに 80–200 ms を持続させます。 全 16 個の単独の腐食制御は ±25 の cent のオフセットを訂正しました。
 
-partial-consensus/3 は各音の範囲内の5か所で倍音の振幅と位相を測ります。補正候補を基準にした変動が全エネルギーの2%を超え、その半分を超える部分を元の指定音高で説明できるときは補正を見送ります。44.1 kHzと48 kHzで連続する6音を一括処理した結果は、個別処理をつないだ結果と両出力とも一致しました。音高の連続追従は未対応です。C ABIと既定動作は変わりません。旧版の再現には保存した guide を --guide で渡し、補正を省きます。
+部分的なconsensus/3は各ノートの中の5つの窓の調和的な広さそして段階を点検します。 測定されたエネルギーの2%を上回る候補とガイドのバリエーションが半分以上のバリエーションを記述した場合、ガイドを保持します。 44.1 および 48 kHz では、6 個の隣接したノートが連結された単一ノートのレンダリングにマッチした出力の両方が出力されます。 連続的な追跡無し。 デフォルトとC ABIは変更されません。 以前の結果を再再生します。 保存されたガイド配列を --guide で絞り込みます。
 
 ```text
 220 Hz + (216.8 or 223.2 Hz)    × 4 phases
@@ -79,15 +81,15 @@ rc.3 changes / 8      0    0    0    0    0    0    0    0
 
 `python tests/check_short.py LIBRARY`
 
-[Python](../../../../../sdk/source-separation/tests/check_short.py) · [rc.2 JSON](../../../../../sdk/source-separation/tests/short-rc2.json) · [rc.3 JSON](../../../../../sdk/source-separation/tests/short.json)
+[Python](../../../../../sdk/source-separation/tests/check_short.py) · [rc.2 JSON(ジェイソン)](../../../../../sdk/source-separation/tests/short-rc2.json) · [rc.3 JSON(ジェイソン)](../../../../../sdk/source-separation/tests/short.json)
 
 ### 2026.12.21-rc.2
 
-Python例の --refine-harmonics で競合する倍音を確認し、合成音32条件で誤補正を16件から0件に減らしました。別の歌手の4テイクでは、音高をずらした8条件中7件で補正前より抽出誤差が減りました。
+Python --refine-harmonics の例では、16 から 0 までの誤ったガイドが 32 の合成混合物で変更されます。 別の歌手によって4を渡って、ターゲット誤ったガイドと比較して、8の解読されたケースの7で落ちた。
 
-partial-consensus/2 は、指定音高の倍音が2つ以上残っていると補正を見送ります。判定には候補ピークとの間隔が周波数ビン2個分以上で、そのピークの1/16以上のパワーを持つ成分を使います。分解できない近接音や弱い成分には限界があります。既定の処理とC ABIは変更していません。旧版の結果を再現するには保存した guide を --guide に渡し、補正を省略します。
+部分的なconsensus/2 は、2 つ以上の要求された調和が少なくとも 2 つの頻度の bins を少なくとも 1/16 の力とピークから残っているときガイドを保ちます。 未解決または弱い競合他社は、検出をエスケープすることができます。 デフォルトとC ABIは変更されません。 --guide と refinement を経由して保存されたガイド配列で古い結果を再生します。
 
-下表は277 Hzの伴奏を加え、±25セントずらした8条件のdB値の算術平均です。基準音高の4条件は変更なし。伴奏の漏れは最大0.54 dB増えました。--takes には下記の録音一覧にあるWAVを置いたフォルダーを指定します。
+Arithmetic 手段で dB 8つの±のため25 cent の場合と 277 Hzの裏付け. 全4つの基準ガイドが変更されていないまま. バックアップ漏れが最大で増加 0.54 dB. リストされているフォルダを渡す WAVs --takes へ。
 
 ```text
 dB (8)                 guide    partial-consensus/2
@@ -98,15 +100,15 @@ backing → target      -27.27         -27.23
 
 `python tests/check_competing.py LIBRARY --takes takes`
 
-[Python](../../../../../sdk/source-separation/tests/check_competing.py) · [rc.1 JSON](../../../../../sdk/source-separation/tests/competing-rc1.json) · [rc.2 JSON](../../../../../sdk/source-separation/tests/competing.json) · [Human Voice Dataset WAV / MIT](../../../../../sdk/source-separation/tests/other-voices.json)
+[Python](../../../../../sdk/source-separation/tests/check_competing.py) · [rc.1 JSONの特長](../../../../../sdk/source-separation/tests/competing-rc1.json) · [rc.2 JSON(ジェイソン)](../../../../../sdk/source-separation/tests/competing.json) · [ヒューマンボイスデータセット WAV/MIT](../../../../../sdk/source-separation/tests/other-voices.json)
 
 ### 2026.12.21-rc.1
 
-Python例に倍音から音高を補正する --refine-harmonics を追加。VocalSetの母音4例で±25セントずらした24条件すべてで対象音の誤差が減り、伴奏の漏れは最大2.49 dB増えました。
+Python の例は --refine-harmonics を追加します。 ターゲットエラーは、VocalSet の 4 つに全 24 個の減衰症例で落ちました。 2.49 dB までのバックアップ漏れが増加しました。
 
-基音が弱い持続音に使います。--guide が必須で、--refine-guide とは併用できません。各音の中央200 ms以内で第2～8倍音を調べ、3つ以上の推定値が8セント幅に収まり、倍音番号の最大公約数が1なら、ずれの中央値が6～50セントのときだけ補正します。16周期未満や判定不能時は指定値を保ちます。result.json の requested_guide が指定値、guide が適用値、guide_refinement が partial-consensus/1 です。既定の処理とC ABIは変わりません。楽器識別や連続追従には未対応です。
+持続的なメモを弱体で試してみましょう. --guide を要求し、除外して下さい --refine-guide. 最多で 200 ノートセンターのms、調和をチェック 2–8. 少なくとも3つの見積りが必要です。 8 最高の共通のディバイザーが付いているcentの範囲そして調和的な徴候 1. 媒体のオフセットをmagnitudesだけ適用して下さい 6–50 恋物癖. より少数の入力を保って下さい 16 期間または不十分な証拠. でん result.json, requested_guide 入力は、適用された価値を導き、 guide_refinement は、 partial-consensus/1. デフォルトとC ABI 変更されていない. 連続的な追跡か器械の同一証明無し。
 
-下表は277 Hzの伴奏を加え、減衰を毎秒0、9、18 dBとした24条件のdB値の算術平均です。基準音高の12条件では変更なし。4人の短い抜粋を繰り返し使用しました。
+277 Hz の裏付けおよび 0、9 または 18 dB/s の ±25 cents のための dB の価値の有利な平均。 溶接の参照ガイドは変更されないままにしました。 これらの条件は4つの短い抜粋を再利用します。
 
 ```text
 dB (24)               steady-phase/3    partial-consensus/1
@@ -124,9 +126,9 @@ python tests/check_partials.py LIBRARY --voices voices
 
 ### 2026.12.20-rc.6
 
-Python例の steady-phase/3 は音高が安定したまま減衰する音も補正します。220 Hzの合成音で、+25セントのずれを補正できた条件は12件中6件から12件に増えました。近接音96条件で誤補正はありませんでした。
+Python の例は、安定したフェーズ/3 は、指数関数の decay で安定したピッチを受け入れます。 合成 220 Hz トーンの +25 センチメートルオフセットの補正は、6 から 12 の場合の 12 まで上昇します。 隣接する96個の検査では、誤った補正が発生しません。
 
---refine-guide を使うと、従来の判定で補正を見送った場合に、9か所の振幅と位相が左右共通の指数減衰に合うかを調べます。最後の振幅が最初の25%以上で、各点の複素振幅の相対誤差が4%以内なら候補を採用します。下図は毎秒9 dB減衰する音に277 Hzを混ぜた1秒間の測定です。連続的な音高変化や楽器識別には未対応です。旧版の結果を再現するには保存した guide 配列を --guide に渡し、--refine-guide を省略します。
+--refine-guide を使うと、拒否された定数のトーンが9つのポジションで2番目のチェックを取得します。 どちらのチャネルは、少なくとも25%の振幅の残量と各ポジションの4%の相対的な複雑な振幅の誤差で共有指数の減衰に合わなければなりません。 例は、1秒あたり277 Hzで9 dB/s のデッケーを混合します。 連続的な追跡か器械の同一証明無し。 以前の結果を再再生するには、--refine-guide なしで --guide を介して保存されたガイド配列を供給します。
 
 ```text
 220 Hz + 277 Hz      guide (Hz)    target error (dB)
@@ -136,11 +138,11 @@ steady-phase/3         220.00          -25.51
 
 `python tests/check_decay.py LIBRARY` · [Python](../../../../../sdk/source-separation/tests/check_decay.py) · [JSON](../../../../../sdk/source-separation/tests/decay.json)
 
-### 2026.12.20-rc.5
+### 2026.12.20 rc.5
 
-Python例の steady-phase/2 は近接音による誤補正を抑えます。220 Hzに218 Hzまたは222 Hzを重ねた48条件で、正しいガイドを変更した件数が30件から0件に減りました。
+Python の例では、偽の修正を削減するために、安定したフェーズ/2 を使用します。 220 Hz の目標と 218 または 222 Hz 隣接して、正しいガイドの変更は 30 から 0 に 48 のケースで落ちました。
 
-補正候補の振幅と位相を最大0.5秒の範囲に等間隔で置いた9か所で調べます。変動成分のエネルギーが2%を超えた場合は指定値を保ちます。振幅比3通り、位相8通りで測定しました。毎秒±6 Hzの変化でも補正を見送りました。連続追従には未対応で、音量が変わる持続音でも補正を見送る場合があります。rc.4の結果を再現するには保存済みの guide を --guide に渡し、--refine-guide を省略します。
+Nineウィンドウは、提案されたトーンの振幅とフェーズを最大半分の秒で確認しました。 2%以上のエネルギーは、入力ガイドを維持します。 3つの振幅比と8相を試験しました。 ±6 Hz/s は供給されたピッチを保ちました。 連続して追跡せず、レベル変更ノートをスキップできます。 rc.4 を再再生するには、保存されたガイド配列を --refine-guide なしで --guide に渡します。
 
 ```text
 220 Hz + 222 Hz   (2:1, 0°)
@@ -150,11 +152,12 @@ steady-phase/2      0.0000 cent
 
 [Python](../../../../../sdk/source-separation/tests/check_nearby.py) · [JSON](../../../../../sdk/source-separation/tests/nearby.json)
 
-### --refine-guide
+<a id="--refine-guide"></a>
+### --refineガイド
 
-持続音には --guide と --refine-guide を併用できます。steady-phase/3 は音の中央付近で重なり合う4区間の位相を比べ、各音を最大50セント補正します。短い音や、根拠が弱い場合、推定が安定しない場合は変更しません。左右共通で1音につき1つの音高を使います。result.json の requested_guide に指定値、guide に適用値を保存します。省略時は従来どおりです。近くの強い音に引き寄せられる場合があります。
+使用 --refine-guide 持続可能なノートのための --guide を使って. steady-phase/3 各ノートセンター付近の4つのオーバーラップウィンドウ間で相を比較. それはほとんどので調節します 50 cents は 1 つのピッチを 1 つのノートごとに保ち、. 短く、弱い、または不安定な証拠は、ガイドが変更されていないまま. どちらのチャンネルも修正を共有. result.json 保存する requested_guide 効果的なガイド. フラグを省略すると、前の挙動が保存されます。. 近距離の強烈なトーンで、お見積りを誤ってもらえます。
 
-Python例に任意の音高補正を追加。220 Hzに277 Hzを混ぜた合成音では±25、±50セントの指定ずれで抽出誤差が減少。残差の打音は72000フレーム目でピーク振幅95.83%を維持。+25セントのVocalSet母音4例は変化なし。連続追従と楽器識別は未対応。
+Python の例のオプションガイドの改良。 277 Hz の伴奏との 220 Hz 調子のために、目標誤差は ±25 および ±50 の cents で落ちました。 残留ストライキは、フレーム72000に95.83%のピーク振幅で滞在しました。 +25セントのVocalSetの4個のVocalsetのVowelsは変更されませんでした。 連続的な追跡か器械の同一証明無し。
 
 ```sh
 python examples/result.py LIBRARY corrected --guide examples/pitch.json --refine-guide

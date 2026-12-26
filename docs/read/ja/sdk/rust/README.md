@@ -1,28 +1,40 @@
 <a id="rust-sdk-development-preview"></a>
-# Rust SDK
+
+<a id="rust-sdk"></a>
+# Rust SDKのリリース
 
 [![English](../../../../images/nav/lang-en.svg)](../../../en/sdk/rust/README.md) [![日本語](../../../../images/nav/lang-ja.svg)](README.md) [![Español](../../../../images/nav/lang-es.svg)](../../../es/sdk/rust/README.md) [![简体中文](../../../../images/nav/lang-zh.svg)](../../../zh/sdk/rust/README.md)
 
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../../../sdk/rust/README.md)
 
+
+
 <a id="ostfp-stable-reading"></a>
 
-## OSTFP読込の安定範囲
+<a id="stable-ostfp-reading"></a>
+## 安定したOSTFP読書
 
-安定範囲はOSTFP 1.4.0／Core 5.4.0とOSTFP 2.0.0／Core 6.0.0の読込です。ASCIIパスと、対応する無圧縮・DeflateメンバーのZIP32を対象とします。編集・音声再生・ZIP64・その他のインターフェースは別の対応範囲です。
+安定した源の契約カバーはOSTFP 1.4.0/Core 5.4.0およびOSTFP 2.0.0/Core 6.0.0読書にバインドしました。 ZIP32は、保存されたか、メンバーとASCIIのパスを保護することでカバーします。 プロジェクトの編集、メディアの再生、ZIP64および残りのインターフェイスは別の規模を持っています。
 
-無圧縮では `inspect_ostfp_stored_zip`、Deflateではホストの展開関数を渡す `inspect_ostfp_zip32` を使います。メンバーのバイト列を借用する間は検査結果を保持します。`verify_ostfp_manifest_members` に `decode_ostfp_manifest_json` と `sha256` を渡し、検証済みスコアを `inspect_score_overview` で読みます。
+用途 `inspect_ostfp_stored_zip` またはホストの未加工 Deflate の膨脹器に渡して下さい `inspect_ostfp_zip32`. 正会員のバイトを借りるときにアーカイブの点検を生きたままにします。 スコアを検証する `verify_ostfp_manifest_members`, `decode_ostfp_manifest_json` そして、 `sha256`それから電話をかけて下さい `inspect_score_overview` 検証されたバイトで。
 
-[互換性契約](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
-
-
+[互換性スコープ](../../../../../sdk/SCOPE.json) · [SDK 1.1.27](../../../../releases/receipts/SDK-1.1.27.json)
 
 Rust製の曲目管理ツール向けに、OSTFの楽譜から曲名とトラック名を取得できます。
+
+<a id="package-c-binary-boundary"></a>
+
+<a id="use-a-compatible-package-c-dll-from-a-rust-executable"></a>
+## Rustの実行可能から互換性のあるパッケージC DLLを使用する
+
+Rustのソース契約は、Rustアプリケーションを再コンパイルするカバーします。 Rust実行可能固定を維持しながら、互換性のあるOSTFPリーダーDLLを交換する必要があるWindows x64アプリケーションでは、バージョン付きパッケージC ABI 1. 独立した例は、レビューされたオープンレポートを要求する前にバージョンと必要なエクスポートをチェックします。 [利用側および再生を追跡して下さい](../../examples/sdk/package-c-rust/README.md)
+
+安定したスコアC ABI v1は、スタンドアロンコアスコアからタイトル読み取りをカバーします。 コンパイルされたクライアントは、同じOSとアーキテクチャの互換性のあるRustビルド共有ライブラリをロードできます。 コンパイラバージョンのネイティブ Rust ライブラリを直接再利用することで、コンパイラに依存します。 [スコアC ABIの互換性と再生](score-c-abi/README.md) · [Compilerの診断E0514](https://doc.rust-lang.org/error_codes/E0514.html)
 
 <a id="use-the-crate-from-a-separate-application"></a>
 ## 別のアプリからクレートを使う
 
-リポジトリのルートからローカル用のCargoアーカイブを作成します。セットアップにはローカルのクレートを使います。
+リポジトリのルートからローカル貨物のアーカイブをビルドします。 貨物のアーカイブは、ローカルでの使用のためにあります。
 
 ```sh
 cargo package --offline --locked --manifest-path sdk/rust/Cargo.toml
