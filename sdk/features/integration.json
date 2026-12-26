@@ -192,8 +192,8 @@
   "midi-edit-poly-pressure": ["api", "unknown", "na"],
   "piano-roll-general-edit": ["api", "unknown", "na"],
   "midi-tool-value-transport": ["sample", "unknown", "na"],
-  "native-audio-region-edit": ["dev-studio-b", "unknown", "na"],
+  "native-audio-region-edit": ["dev-region", "unknown", "na"],
   "network-status": ["sample", "unknown", "unknown"],
   "network-suspend": ["sample", "unknown", "unknown"],
-  "audio-visit-comp-selection": ["dev-studio-b", "unknown", "na"]
+  "audio-visit-comp-selection": ["dev-region", "unknown", "na"]
 }

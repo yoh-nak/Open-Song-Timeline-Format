@@ -63,8 +63,8 @@
 | [MIDIリアルタイム録音](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　Coreに保存済みのイベントを参照。実機入力の収録は未確認。<br>**ホスト**　MIDIポート、時刻記録、遅延補正 |
 | [MIDIファイル交換](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python例で単音の歌声パートをSMF 1入出力。<br>**ホスト**　汎用の多音取込、トラック割当 |
 | [テンポ・拍子マップ](#scope-core-tempo-meter-map) | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | **SDK**　Coreに保存した全テンポ点・拍子点を参照し、Source Tickと音声フレームを換算。<br>**ホスト**　メトロノーム、外部クロック、実機再生 |
-| [オーディオクリップ編集（トリミング・移動）](#scope-native-audio-region-edit) | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | **SDK**　デバイスのないOSTFPで、元のWAVを保って素材範囲のトリミングと曲上の移動を候補化。<br>**ホスト**　波形表示、クロスフェード編集、確定とUndo |
-| [テイク選択・コンピング（反復ごとの選択）](#scope-audio-visit-comp-selection) | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | **SDK**　反復の1回だけ既存Compまたは無音に変更し、解除で既定の選択に戻す。他の反復と素材は保持。<br>**ホスト**　テイク収録、聴き比べ、新しいCompの作成 |
+| [オーディオクリップ編集（トリミング・移動）](#scope-native-audio-region-edit) | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#area-pitch) | ? | — | ? | **SDK**　デバイスのないOSTFPで、元のWAVを保って素材範囲のトリミングと曲上の移動を候補化。<br>**ホスト**　波形表示、クロスフェード編集、確定とUndo |
+| [テイク選択・コンピング（反復ごとの選択）](#scope-audio-visit-comp-selection) | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#area-pitch) | ? | — | ? | **SDK**　反復の1回だけ既存Compまたは無音に変更し、解除で既定の選択に戻す。他の反復と素材は保持。<br>**ホスト**　テイク収録、聴き比べ、新しいCompの作成 |
 | [録音のタイムストレッチ・ワープ](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　解析区間の確認は試作段階。音声のワープ処理は計画段階です。<br>**ホスト**　ワープマーカー、伸縮エンジン |
 | [モノ音声のオフライン移調](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　音程処理ABIでモノPCM16をレンダリング。<br>**ホスト**　区間選択と音高データの準備 |
 | [取り消し・やり直し](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　SQLite例で再起動後も編曲案の履歴を復元。<br>**ホスト**　各エディターを横断する履歴管理 |
@@ -159,7 +159,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [Rust・バイナリ互換性（Package C経由）](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **E** | A | ? | — | ? | Windows x64で、対応するPackage C ABI 1のDLLを差し替えても、同じRust実行ファイルでOSTFPの読込前確認ができます。 |
 | [Rustクレート・コンパイラーABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **!** | — | — | — | ? | Rust 1.85.1と1.86.0は相手の .rlib を拒否します。クレートを同じ版で再ビルドするか、検証済みのDLLのC ABIを使います。 |
 | [Rust製ライブラリ・差し替え可能なスコア読込](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **◎** | A | ? | — | ? | 単体Coreスコアの曲名取得用C ABI v1は安定。Windows x64 / Linux x64で、固定した旧実装とRust 1.85.1・1.86.0のビルドを独立したCクライアントで検証しました。 [Rust · Score C ABI v1](../rust/score-c-abi/README.md) · [検証](../rust/score-c-abi/check_toolchains.py) |
-| [OSTF Lite](../reference/README.ja.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#score) | ? | — | ? | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 [SDK 1.0 · bounded-lite-conversion](../../docs/releases/SDK-1.1.27.md) · [検証](../typescript/tests/bytes.test.mjs) |
+| [OSTF Lite](../reference/README.ja.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.ja.md#area-files) | ? | — | ? | TypeScript・JavaScript・PythonでLite 1.0からCoreへの展開と、対応範囲内のCore・OSTFPからLiteへの変換を保証します。保存前に省略の報告を確認できます。 [SDK 1.0 · bounded-lite-conversion](../../docs/releases/SDK-1.1.27.md) · [検証](../typescript/tests/bytes.test.mjs) |
 | [Liteの音符範囲参照](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **◆** | A | ? | — | ? | TypeScript・JavaScript・Pythonで、Lite 1.0.0の半開区間に重なる音符を、開始・終了Tickを保って読み取れます。 |
 | [OSTFP内のプラグイン状態](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **◆** | A | A | — | ? | 単独で紐付けたローカルのVST3・CLAP・AU状態を差し替え、再読込できます。 |
 | [復元前の条件確認](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **◆** | A | A | — | ? | 原本・デバイス・レンダラー・保存状態を照合し、blocked または requires-check とその理由を返します。 |
@@ -354,8 +354,8 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [音程カーブの切り出し・延長](pitch.ja.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python・Nodeで端点の丸め方を指定した切り出し12件と単音の延長48件でWAVが一致。 |
 | [音程の聴き比べ](pitch.ja.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | ブラウザーの消音再生と模擬回答を確認しました。 |
 | [音程編集の聴感評価](pitch.ja.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | 聴取者による音質評価の記録はありません。 |
-| [オーディオクリップのトリミング・移動](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | Python・TypeScript・JavaScriptで、デバイスのないOSTFP 2.0.0に保存されたPCM WAVのクリップを編集。Windowsで保存・再読込・PCM照合・Undoを検証。 |
-| [反復ごとのオーディオComp選択](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | Python・TypeScript・JavaScriptで、有限Visitの1回に既存Compまたは無音を指定・解除。選択先で使う素材の結合を確認します。 |
+| [オーディオクリップのトリミング・移動](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#area-pitch) | ? | — | ? | Python・TypeScript・JavaScriptで、デバイスのないOSTFP 2.0.0に保存されたPCM WAVのクリップを編集。Windowsで保存・再読込・PCM照合・Undoを検証。 |
+| [反復ごとのオーディオComp選択](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#area-pitch) | ? | — | ? | Python・TypeScript・JavaScriptで、有限Visitの1回に既存Compまたは無音を指定・解除。選択先で使う素材の結合を確認します。 |
 
 <a id="area-voice"></a>
 ## 歌声合成・発音と配役

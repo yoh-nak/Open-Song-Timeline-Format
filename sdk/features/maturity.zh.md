@@ -63,8 +63,8 @@
 | [实时 MIDI 录制](../reference/python/score.md#read_core_midi_event_window) | **H** | H | ? | ? | H | **SDK**　可读取 Core 已存事件，未确认实时采集。<br>**宿主**　MIDI 端口、时间戳与延迟补偿 |
 | [MIDI 文件交换](#scope-vocal-midi) | **E** | F | ? | — | ? | **SDK**　Python 示例可读写单音歌声声部的 SMF 1。<br>**宿主**　通用复音导入与轨道映射 |
 | [速度与拍号图](#scope-core-tempo-meter-map) | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | **SDK**　读取 Core 的完整变速和拍号，并换算源 Tick 与音频帧。<br>**宿主**　节拍器、外部时钟和设备播放 |
-| [音频片段编辑（裁剪与移动）](#scope-native-audio-region-edit) | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | **SDK**　在无设备的 OSTFP 中生成素材裁剪和时间轴移动候选，保留原始 WAV。<br>**宿主**　波形显示、交叉淡化编辑、确认与撤销 |
-| [多遍录音选段（按演奏段选择）](#scope-audio-visit-comp-selection) | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | **SDK**　为一次反复选择现有 Comp、静音或恢复默认值，并保留其他反复与素材。<br>**宿主**　分层录制、试听与创建新 Comp |
+| [音频片段编辑（裁剪与移动）](#scope-native-audio-region-edit) | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#area-pitch) | ? | — | ? | **SDK**　在无设备的 OSTFP 中生成素材裁剪和时间轴移动候选，保留原始 WAV。<br>**宿主**　波形显示、交叉淡化编辑、确认与撤销 |
+| [多遍录音选段（按演奏段选择）](#scope-audio-visit-comp-selection) | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#area-pitch) | ? | — | ? | **SDK**　为一次反复选择现有 Comp、静音或恢复默认值，并保留其他反复与素材。<br>**宿主**　分层录制、试听与创建新 Comp |
 | [音频时间伸缩与变形](#scope-warp-render) | **◇** | × | × | — | × | **SDK**　区间分析处于实验阶段，时间变形渲染仍在规划。<br>**宿主**　变形标记与时间伸缩引擎 |
 | [离线单声道移调](#scope-pitch) | **P** | A | A | ◇ | ? | **SDK**　通过音高 ABI 渲染单声道 PCM16。<br>**宿主**　选择区间并提供音高数据 |
 | [撤销与重做](#scope-arrangement) | **E** | E | ? | — | [H](#scope-tool-save) | **SDK**　SQLite 示例可在重启后恢复编曲历史。<br>**宿主**　跨编辑器的统一历史管理 |
@@ -159,7 +159,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [Rust · 通过 Package C 实现二进制兼容](../../examples/sdk/package-c-rust/README.md)<a id="scope-rust-package-c-binary"></a> | **E** | A | ? | — | ? | Windows x64 上，同一个 Rust 可执行文件可以使用不同的兼容 Package C ABI 1 DLL 预检 OSTFP。 |
 | [Rust crate · 编译器 ABI](../rust/README.md#package-c-binary-boundary)<a id="scope-rust-abi"></a> | **!** | — | — | — | ? | Rust 1.85.1 和 1.86.0 会拒绝对方的 .rlib。用相同版本重新编译，或使用已验证的 DLL C ABI。 |
 | [Rust 库 · 可替换的乐曲读取器](../rust/score-c-abi/README.md)<a id="scope-rust-score-c-abi"></a> | **◎** | A | ? | — | ? | 独立 Core 乐谱标题读取提供稳定的 C ABI v1。独立 C 客户端已在 Windows x64 / Linux x64 验证固定旧实现及 Rust 1.85.1 和 1.86.0 构建。 [Rust · Score C ABI v1](../rust/score-c-abi/README.md) · [验证](../rust/score-c-abi/check_toolchains.py) |
-| [OSTF Lite](../reference/README.zh.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.zh.md#score) | ? | — | ? | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 [SDK 1.0 · bounded-lite-conversion](../../docs/releases/SDK-1.1.27.md) · [验证](../typescript/tests/bytes.test.mjs) |
+| [OSTF Lite](../reference/README.zh.md#lite-stable-scope)<a id="scope-lite"></a> | **◎** | [D](../../docs/STUDIO_INTEGRATION.zh.md#area-files) | ? | — | ? | TypeScript、JavaScript 和 Python 支持 Lite 1.0 转为 Core，以及约定范围内的 Core／OSTFP 转为 Lite。保存前可查看省略报告。 [SDK 1.0 · bounded-lite-conversion](../../docs/releases/SDK-1.1.27.md) · [验证](../typescript/tests/bytes.test.mjs) |
 | [Lite 音符区间](../API_REFERENCE.md#read-a-lite-note-window)<a id="scope-lite-window"></a> | **◆** | A | ? | — | ? | TypeScript、JavaScript 和 Python 返回与 Lite 1.0.0 左闭右开区间重叠的音符，并保留原始起止 tick。 |
 | [OSTFP 插件状态](../typescript/FEATURES.tsv)<a id="scope-plugin-state"></a> | **◆** | A | A | — | ? | 替换并重新读取独占绑定的本地 VST3、CLAP 或 AU 状态。 |
 | [恢复预检](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-restore"></a> | **◆** | A | A | — | ? | 核对原件、设备、渲染器及状态，返回 blocked 或 requires-check 及原因。 |
@@ -354,8 +354,8 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [音高曲线裁剪与延长](pitch.zh.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python 与 Node 在 12 个指定端点取整的裁剪和 48 个单音延长样本中得到一致的 WAV。 |
 | [音高对比试听](pitch.zh.md#audition)<a id="scope-audition"></a> | **△** | E | ? | — | ? | 已验证浏览器静音播放和模拟回答。 |
 | [音高编辑听感评估](pitch.zh.md#audition)<a id="scope-audition-verification"></a> | **?** | — | — | — | ? | 暂无听众音质评价记录。 |
-| [音频片段裁剪与移动](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | Python、TypeScript 和 JavaScript 为无设备的 OSTFP 2.0.0 中已绑定 PCM WAV 的片段生成编辑候选。在 Windows 验证保存、重开、PCM 和撤销。 |
-| [单个演奏段的音频 Comp 选择](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | Python、TypeScript 和 JavaScript 可为单个有限演奏段选择现有 Comp、静音或保存的默认选择，并核对素材绑定。 |
+| [音频片段裁剪与移动](../AUDIO_CLIP_EDITING.ja.md)<a id="scope-native-audio-region-edit"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#area-pitch) | ? | — | ? | Python、TypeScript 和 JavaScript 为无设备的 OSTFP 2.0.0 中已绑定 PCM WAV 的片段生成编辑候选。在 Windows 验证保存、重开、PCM 和撤销。 |
+| [单个演奏段的音频 Comp 选择](../TAKE_COMP_EDITING.ja.md)<a id="scope-audio-visit-comp-selection"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#area-pitch) | ? | — | ? | Python、TypeScript 和 JavaScript 可为单个有限演奏段选择现有 Comp、静音或保存的默认选择，并核对素材绑定。 |
 
 <a id="area-voice"></a>
 ## 歌声合成、发音与配唱

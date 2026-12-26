@@ -2,201 +2,456 @@
 
 [![English](images/nav/lang-en.svg)](STUDIO_INTEGRATION.md) [![日本語](images/nav/lang-ja.svg)](STUDIO_INTEGRATION.ja.md) [![Español](images/nav/lang-es.svg)](STUDIO_INTEGRATION.es.md) [![简体中文](images/nav/lang-zh.svg)](STUDIO_INTEGRATION.zh.md)
 
-[SDK 兼容表](../sdk/features/compatibility.zh.md#integration)
+[SDK 兼容表](../sdk/features/compatibility.zh.md#integration) · [功能成熟度](../sdk/features/maturity.zh.md)
 
-2026-12-26 · 根据源码和已有测试记录整理的应用报告，不规定 OSTF 合规或发布要求。本文使用机器辅助编写。
+main 为公开版，A 与 B 是不同的本地分支。点击功能名查看成熟度表。↳ 表示具体操作。
 
-## Studio 操作与 SDK 结果
+**● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外**
 
-A 和 B 是使用 SDK 1.1.28 的两个本地分支。公开源码为 main。34 项操作只比较 main 与 A。B 与 A 有重叠，单独列出。未计入未提交的修改。
-
-```mermaid
-flowchart LR
-    I0["main + A · 打开 OSTFP"] --> S0["SDK C++"] --> R0["提取乐谱和 WAV"]
-    I1["main + A · VST3 编辑提案"] --> S1["OSTF Tools"] --> R1["核对选择范围"]
-    I2["A · MusicXML"] --> S2["SDK Python"] --> R2["将速度和反复写入副本"]
-    I3["B · 音频区域"] --> S3["SDK Python"] --> R3["在副本中移动或裁剪"]
-    I4["B · Formant Singer"] --> S4["SDK render"] --> R4["VST3 → Master"]
-    I5["B · SDK pitch"] --> S5["render_offline_pitch"] --> R5["WAV"]
-```
-
-[文件转换](#studio-files) · [B · SDK 歌声合成与音高校正](#studio-voice) · [↓ B · 时间线与项目副本](#studio-b)
-
-## 公开 main 与开发版 A
-
-| Studio | 已接入 SDK | 部分接入 | Studio 自有 | 未确认 |
-|---|---:|---:|---:|---:|
-| main | 8 | 0 | 7 | 19 |
-| A · 本地开发版 | 21 | 1 | 7 | 5 |
+● 表示确认调用 SDK 或共用 Tools 合同。× 仅针对已查路径。? 表示缺少调用或结果证据，未注明的原因未知。本次未重新运行测试。机器辅助编写。
 
 - [main · ae6476f](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md) · SDK [a577b5a](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/a577b5ae469e72ad587ad8d5c6058dfb273d3d08)
 - A · 本地开发版 · `codex/sdk-1-compatibility` · `7b678ee39ebf838b144fe695a9d52867aa2bd90a` · SDK [1.1.28](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/79bc4952583accfb0d1d65a9db8c9f11f8637ecc)
+- B · `codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28 + `codex/studio-singer-128` (`7c2a65a90`)
 
-两列比较相同的 34 个操作。公开源码链接指向 main，本地文件名和行号对应未公开的开发快照，不能据此判断发行版是否包含这些功能。
+`README.md` = `third_party/ostf-sdk/README.md` · `sdk_writer.py` = `src/ui/sdk_writer.py` · `SDK_REPLACEMENT_AUDIT.md` = `docs/SDK_REPLACEMENT_AUDIT.md`
 
-A 在 OSTFP 2.0 预检中显示速度与拍号。Windows x64 记录包含 16 项 CTest、90.125 BPM 和分组的 5/8 拍。此项不计入 34 项。 · DEV `src/ui/sdk_writer.py:1791` · `HANDOFF.md:3`
+[DAW 各功能的 SDK 成熟度](#daw) · [文件转换](#area-conversion) · [乐谱与工程](#area-files) · [钢琴卷帘与 MIDI 编辑](#area-midi-editing)
 
-## 判定标准
+[记谱与编辑](#area-notation) · [音乐生成与各声部](#area-arrangement) · [多小节编曲与节奏](#area-composition) · [保留原演奏的局部再生成](#area-regeneration)
 
-- **已接入 SDK**　该操作使用 SDK 或共用 Tools 协议。
-- **部分接入**　仅接入所列步骤，其他步骤需单独核实。
-- **Studio 自有**　确认了 Studio 自有实现。功能相似不能证明已调用 SDK。
-- **未确认**　缺少该路径的直接证据，不能据此判定不支持。
+[生成方案的比较、试听与采纳](#area-generation-review) · [播放控制、速度与拍号](#area-transport) · [音源与 DSP](#area-sound) · [音高与音频编辑](#area-pitch)
 
-已有 Windows x64 记录涉及侧链 WAV 渲染及 MusicXML 副本。本次未重新测试应用或硬件。验证运行时需记录应用构建、SDK 版本、系统、输入、操作和实测结果。
+[歌声合成、发音与配唱](#area-voice) · [演唱表现与听感评估](#area-voice-expression) · [歌声宿主集成、回放与重新合成](#area-voice-host) · [音频分析、语音与歌词](#area-analysis)
 
-[OSTFP](#ostfp) · [MIDI 与乐曲](#score) · [MusicXML](#musicxml) · [Portable DSP](#dsp) · [音高编辑](#pitch) · [HPSS / pitch-comb](#separation) · [歌声合成](#singing) · [OSTF Tools](#tools)
+[噪声排查与降噪](#area-noise) · [音源分离与 WAV 导出](#area-separation) · [Tools 发现与协商](#area-tools) · [Tools 乐谱编辑与保存](#area-score-tools)
 
-<a id="studio-files"></a>
+[Tools 工程同步](#area-project-sync) · [通过 Tools 控制插件](#area-plugin-control) · [各插件格式的宿主支持](#area-plugin-formats) · [网络协作](#area-network)
+
+<a id="daw"></a>
+## DAW 各功能的 SDK 成熟度
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [读写 OSTFP](../sdk/features/maturity.zh.md#daw) | ◐ | ◐ | ◐ | 打开乐曲或工程，检查版本与概览 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L8) · A `README.md:42` · B README.md:30–31 | 已确认打开，未验证所有字段编辑。 |
+| [播放、停止与循环（帧控制）](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [多轨录音](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [实时 MIDI 录制](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [MIDI 文件交换](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [速度与拍号图](../sdk/features/maturity.zh.md#daw) | ? | ● | ● | A `sdk_writer.py:1791` · 90.125 BPM · 5/8<br>速度与拍号 → 精确 BPM 和拍组 · B `sdk_writer.py:277` | 仅已保存的变化点 |
+| [音频片段编辑（裁剪与移动）](../sdk/features/maturity.zh.md#daw) | ? | ? | ◐ | 移动区域 → 在副本中更改起始 Tick · B `sdk_writer.py:61`<br>裁剪区域 → 在副本中指定起始帧和长度 · B `sdk_writer.py:63` | 仅副本，不支持的素材或设备依赖可能导致拒绝。 |
+| [多遍录音选段（按演奏段选择）](../sdk/features/maturity.zh.md#daw) | ? | ? | ◐ | 指定一次反复 → 在副本中选择 Comp、静音或恢复默认 · B `sdk_writer.py:68`<br>检查每轮反复的覆盖设置和侧链路径 · B `sdk_writer.py:785` | 限所列操作 |
+| [音频时间伸缩与变形](../sdk/features/maturity.zh.md#daw) | × | × | × | 用 AudioPitchWarp 改变音高，未确认 offline-pitch-v1 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · A `AudioPitchWarp.cpp:8` · B AudioPitchWarp | SDK 变速尚在规划，单音导出另计。 |
+| [离线单声道移调](../sdk/features/maturity.zh.md#daw) | ? | ? | ● | B · 校正单音 → 新 WAV<br>Windows x64 在 16/44.1/48 kHz 下 PCM 完全一致，音高中位数误差在 1e-8 Hz 以内。未验证听感与界面。 `HANDOFF.md` · `tests/sdk_pitch.py` | 限能连续测得音高的单音 · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34` |
+| [撤销与重做](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [键盘音源合成](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [采样器与鼓垫](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [通道混音台](../sdk/features/maturity.zh.md#daw) | × | × | × | Studio 实时效果与电平表 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · A `README.md:64` · B README.md:50 | Studio 自有实现 |
+| [总线、发送与侧链](../sdk/features/maturity.zh.md#daw) | ? | ◐ | ? | 用独立检测 WAV 进行离线侧链压缩 A `HANDOFF.md:59` | 仅确认侧链压缩 |
+| [串联插入效果](../sdk/features/maturity.zh.md#daw) | ? | ◐ | ? | 用 Python 离线将已保存的串行处理图渲染为 WAV A `sdk_writer.py:361` | 仅离线 WAV |
+| [参数自动化](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [第三方插件](../sdk/features/maturity.zh.md#daw) | ◐ | ◐ | ◐ | 发现 VST3 工具并请求编辑提案 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · A `README.md:62` · B README.md:48 | 仅确认接收提案。 |
+| [响度与频谱测量](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [轨道冻结](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [混缩与 WAV 导出](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [分轨导出](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [网络协作](../sdk/features/maturity.zh.md#daw) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [工程间音符交换](../sdk/features/maturity.zh.md#daw) | × | × | × | Studio · readDawProject / writeDawProject | Studio 也处理内嵌 WAV。SDK CLI 核对 1–8 轨音符与力度，音频保留未验证。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L803) · [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L813) · [SDK](../sdk/features/conversion.zh.md#dawproject) 未确认调用 SDK CLI |
+| [歌手分配与歌声恢复](../sdk/features/maturity.zh.md#daw) | ? | ? | ◐ | B · voice.lead / extended · voice.lower / compact-wide · `docs/SDK_SINGER.md` | 每个实例一个声部，两个声部分开验证。 |
+
+<a id="studio-files"></a><a id="musicxml"></a><a id="area-conversion"></a>
 ## 文件转换
 
-以下项目不计入 34 项。自行表示 Studio 自有实现，? 表示路径未确认。列出的限制不能证明技术上无法接入。
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-| 格式 | main | A | B | SDK 接入范围、限制与依据 |
-|---|---|---|---|---|
-| SVP | 自行导出 | 自行导出 | 自行导出 | 可选主唱、合唱或两者。导入未确认。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MainComponent.cpp#L1587) · [SDK](../sdk/features/conversion.zh.md#svp) |
-| VSQX | ? | 自行导出 | ? | A 通过 SynthVExport.cpp 导出。导入未确认。 A · `MainComponent.cpp:1651` · [SDK](../sdk/features/conversion.zh.md#vsqx) |
-| USTX | ? | 自行导出 | ? | A 可选主唱或合唱。导入未确认。 A · `MainComponent.cpp:1652` · [SDK](../sdk/features/conversion.zh.md#ustx) |
-| VPR | ? | ? | ? | SDK 有转换示例。未找到 Studio 导入导出入口。 [SDK](../sdk/features/conversion.zh.md#vpr) |
-| DAWproject | 自行导入导出 | 自行导入导出 | 自行导入导出 | Studio 也处理内嵌 WAV。SDK CLI 核对 1–8 轨音符与力度，音频保留未验证。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L803) · [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L813) · [SDK](../sdk/features/conversion.zh.md#dawproject) |
-| PDF → MXL | 本地识别 | 本地识别 | 本地识别 | Studio 需要 Audiveris 且只接受一个 MXL。SDK 示例从已审核的识别结果开始。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MediaImport.cpp#L279) · [SDK](../sdk/features/conversion.zh.md#recognition) |
-| → PDF | 自行导出 | 自行导出 | 自行导出 | Studio 导出主旋律谱和分谱。SDK 示例限 A4、高音谱号单声部、3/4 或 4/4、最多 64 小节。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/ScoreView.cpp#L433) · [SDK](../sdk/features/conversion.zh.md#pdf-export) |
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [DAWproject 音符双向转换](../sdk/features/maturity.zh.md#scope-exchange-dawproject) | × | × | × | Studio · readDawProject / writeDawProject | Studio 也处理内嵌 WAV。SDK CLI 核对 1–8 轨音符与力度，音频保留未验证。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L803) · [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L813) · [SDK](../sdk/features/conversion.zh.md#dawproject) 未确认调用 SDK CLI |
+| [MusicXML 双向转换](../sdk/features/maturity.zh.md#scope-musicxml-roundtrip) | × | × | × | Studio 自有实现 · MusicXmlImport.cpp / ScoreView.cpp [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MusicXmlImport.cpp#L291) · A `MusicXmlImport.cpp:291` | Studio 自行读写，未确认 SDK 往返。 |
+| [MusicXML 4.0 · 部分导入](../sdk/features/maturity.zh.md#scope-musicxml) | ? | ● | ? | 将起始速度写入独立 Core 6.0 副本 A `sdk_writer.py:703`<br>按小节映射在 Core 6.0 或 OSTFP 2.0 副本中设置反复 A `HANDOFF.md:89` | 仅复制播放信息，完整乐谱由 Studio 读取。 |
+| [压缩 MXL 互转](../sdk/features/maturity.zh.md#scope-mxl) | × | × | × | MXL → Studio · `MediaImport.cpp:285–287` | Studio 自行读取。压缩输出与 SDK 调用未确认。 |
+| [MusicXML 4.0 · Python CLI 导出](../sdk/features/maturity.zh.md#scope-xml-export) | × | × | × | Studio → writePartXml · `ScoreView.cpp:434` | 使用 Studio 写入，未确认调用 SDK CLI。 |
+| [乐谱识别 · PDF / PNG → OSTF](../sdk/features/maturity.zh.md#scope-recognition) | × | × | × | Audiveris → MXL → MusicXML | Studio 需要 Audiveris 且只接受一个 MXL。SDK 示例从已审核的识别结果开始。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MediaImport.cpp#L279) · [SDK](../sdk/features/conversion.zh.md#recognition) 未确认调用 SDK CLI |
+| [乐谱 PDF 导出 · OSTF → PDF](../sdk/features/maturity.zh.md#scope-pdf-export) | × | × | × | Studio · writeSheetPdf | Studio 导出主旋律谱和分谱。SDK 示例限 A4、高音谱号单声部、3/4 或 4/4、最多 64 小节。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/ScoreView.cpp#L433) · [SDK](../sdk/features/conversion.zh.md#pdf-export) 未确认调用 SDK CLI |
+| [扫描仪与 DAW 接入](../sdk/features/maturity.zh.md#scope-recognition-verification) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [歌声工程双向转换 · SVP](../sdk/features/maturity.zh.md#scope-exchange-svp) | × | × | × | Studio · 自行导出 (SynthVExport) | 可选主唱、合唱或两者。导入未确认。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MainComponent.cpp#L1587) · [SDK](../sdk/features/conversion.zh.md#svp) 未确认调用 SDK CLI |
+| [歌声工程双向转换 · VSQX](../sdk/features/maturity.zh.md#scope-exchange-vsqx) | ? | × | ? | Studio · 自行导出 (SynthVExport) | A 通过 SynthVExport.cpp 导出。导入未确认。 A · `MainComponent.cpp:1651` · [SDK](../sdk/features/conversion.zh.md#vsqx) 未确认调用 SDK CLI |
+| [歌声工程双向转换 · VPR](../sdk/features/maturity.zh.md#scope-exchange-vpr) | ? | ? | ? | 未确认 | SDK 有转换示例。未找到 Studio 导入导出入口。 [SDK](../sdk/features/conversion.zh.md#vpr) 未确认调用 SDK CLI |
+| [歌声工程双向转换 · USTX](../sdk/features/maturity.zh.md#scope-exchange-ustx) | ? | × | ? | Studio · 自行导出 (SynthVExport) | A 可选主唱或合唱。导入未确认。 A · `MainComponent.cpp:1652` · [SDK](../sdk/features/conversion.zh.md#ustx) 未确认调用 SDK CLI |
+| [VSQ / UST](../sdk/features/maturity.zh.md#scope-legacy-vocal-files) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [歌声编辑器内回放](../sdk/features/maturity.zh.md#scope-vocal-editor-check) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
 
-SDK 通过 Python 与 LibreSVIP 2.9.3 核对四种格式的音高、时段和歌词。未确认 Studio 调用该 CLI。文件交换与歌声合成是不同的处理。
+<a id="ostfp"></a><a id="area-files"></a>
+## 乐谱与工程
 
-<a id="studio-voice"></a>
-## B · SDK 歌声合成与音高校正
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-`codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28 + `codex/studio-singer-128` (`7c2a65a90`)
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [乐曲与工程读写](../sdk/features/maturity.zh.md#scope-score-io) | ● | ● | ● | 打开乐曲或工程，检查版本与概览 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L8) · A `README.md:42` · B README.md:30–31 | 已确认打开，未验证所有字段编辑。 |
+| ↳ 本地素材 | ? | ● | ● | 核对所选本地素材，不访问 URI A `README.md:5`<br>选择本地文件 → 核对声明。无哈希时无法确认一致性。 · B `SdkScoreOverview.cpp:659` | 限所列操作 |
+| ↳ 保存的 WAV | ? | ● | ? | 保存已核验的备用 WAV A `HANDOFF.md:25` | 限所列操作 |
+| ↳ 检查点 | ? | ● | ● | 恢复候选工程检查点 A `README.md:39` · B README.md:28 | 限所列操作 |
+| ↳ Interchange 原件 | ? | ? | ● | 提取 OSTFP 1.4 保存并核对的 Interchange 原件，不访问 URI · B `sdk_writer.py:661` | 限所列操作 |
+| ↳ OSTFP 1.4 | ? | ? | ● | OSTFP 1.4 → 显示检查结果，不自动修复 · B `sdk_writer.py:231` | 限所列操作 |
+| ↳ OSTFP 2.0 | ? | ? | ● | OSTFP 2.0 → 分别提示六项操作的准备情况 · B `sdk_writer.py:293` | 限所列操作 |
+| [Manifest 重复绑定诊断](../sdk/features/maturity.zh.md#scope-manifest-duplicate-diagnostic) | ? | ? | ? | 不打开工程即可查看清单被拒原因 A `HANDOFF.md:19` | 只确认一般诊断，重复项显示未验证。 |
+| [Package C · 读取预检](../sdk/features/maturity.zh.md#scope-native-package) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [Package C · 扩展报告](../sdk/features/maturity.zh.md#scope-package-report) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [OSTFP 读取（C++）](../sdk/features/maturity.zh.md#scope-native-package-languages) | ● | ● | ● | 提取乐曲原始字节 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L9) · A `README.md:43`<br>按清单提取内嵌 WAV [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L11) · A `README.md:46` · B README.md:32,35 | C++ · ZIP32 |
+| [Rust · OSTFP 读取](../sdk/features/maturity.zh.md#scope-rust) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [Rust · 通过 Package C 实现二进制兼容](../sdk/features/maturity.zh.md#scope-rust-package-c-binary) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [Rust crate · 编译器 ABI](../sdk/features/maturity.zh.md#scope-rust-abi) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [Rust 库 · 可替换的乐曲读取器](../sdk/features/maturity.zh.md#scope-rust-score-c-abi) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [OSTF Lite](../sdk/features/maturity.zh.md#scope-lite) | ? | ● | ● | 展开 Lite 并检查从 Core 转换的结果 A `README.md:29`<br>Core／OSTFP → 保存 Lite 副本前查看损失或拒绝原因 · B `sdk_writer.py:454` | 保存前检查损失 |
+| [Lite 音符区间](../sdk/features/maturity.zh.md#scope-lite-window) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [OSTFP 插件状态](../sdk/features/maturity.zh.md#scope-plugin-state) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [恢复预检](../sdk/features/maturity.zh.md#scope-restore) | ? | ◐ | ? | 评估设备与预设恢复，未确认实际应用与发声 A `SDK_REPLACEMENT_AUDIT.md:23` | 未验证实际设备应用及播放 |
+| [插件状态应用与回放](../sdk/features/maturity.zh.md#scope-restore-host) | — | — | — | 由宿主处理 | 由宿主负责 |
+| [PCM 核验](../sdk/features/maturity.zh.md#scope-pcm) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [PCM 审核与听感](../sdk/features/maturity.zh.md#scope-pcm-quality) | — | — | — | SDK | SDK 合同范围外 |
+| [外部 MIDI 输入](../sdk/features/maturity.zh.md#scope-midi-device) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
 
-● B 在以下离线步骤接入 SDK。常规 MIDI 歌唱、通用音高分析与 AudioPitchWarp 仍由 Studio 处理。
+<a id="score"></a><a id="area-midi-editing"></a>
+## 钢琴卷帘与 MIDI 编辑
 
-**Formant Singer VST3 → SDK render → OSTFPCM1 → PreviewTransport → Master**
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-选择带定时音素的乐谱，每个实例一个声部，音色为 extended 或 compact-wide。显示波形和播放区间，按绝对时间播放。修改音符或速度后需重新合成。
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [音符力度编辑](../sdk/features/maturity.zh.md#scope-tool-velocity) | ● | ● | ● | 验证选中音符的力度提案 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L17) · A `README.md:60` · B README.md:46 | VST3 · 限所列操作 |
+| [音符拆分](../sdk/features/maturity.zh.md#scope-tool-split) | ● | ● | ● | 验证 Note Split 提案并通过 Studio 撤销 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L14) · A `README.md:57` · B README.md:43 | VST3 · 限所列操作 |
+| [钢琴卷帘音符区间](../sdk/features/maturity.zh.md#scope-piano-roll-note-read) | ◐ | ◐ | ● | 查看片段、音符和帧位置 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L13) · A `README.md:56`<br>查询 Core 5.4／6.0 的源区间或演奏区间。音符、MIDI、歌词和音素查询限 6.0。 · B `sdk_writer.py:207` | 仅 B 确认区间查询 |
+| [在空片段中输入音符](../sdk/features/maturity.zh.md#scope-piano-roll-note-place) | ? | ? | ? | 待验证 · Studio → SDK → MIDI | 缺少 Studio 调用记录 |
+| [控制变更（CC）](../sdk/features/maturity.zh.md#scope-midi-edit-cc) | ? | ? | ? | 待验证 · Studio → SDK → MIDI | 缺少 Studio 调用记录 |
+| [音色变更（PC）](../sdk/features/maturity.zh.md#scope-midi-edit-pc) | ? | ? | ? | 待验证 · Studio → SDK → MIDI | 缺少 Studio 调用记录 |
+| [弯音](../sdk/features/maturity.zh.md#scope-midi-edit-bend) | ? | ? | ? | 待验证 · Studio → SDK → MIDI | 缺少 Studio 调用记录 |
+| [通道触后](../sdk/features/maturity.zh.md#scope-midi-edit-channel-pressure) | ? | ? | ? | 待验证 · Studio → SDK → MIDI | 缺少 Studio 调用记录 |
+| [复音触后](../sdk/features/maturity.zh.md#scope-midi-edit-poly-pressure) | ? | ? | ? | 待验证 · Studio → SDK → MIDI | 缺少 Studio 调用记录 |
+| [移动、调整长度和删除音符](../sdk/features/maturity.zh.md#scope-piano-roll-general-edit) | ? | ? | ? | 待验证 · Studio → SDK → MIDI | 缺少 Studio 调用记录 |
+| [钢琴卷帘与 MIDI Tools 提案](../sdk/features/maturity.zh.md#scope-midi-tool-value-transport) | ? | ? | ? | 待验证 · Studio → SDK → MIDI | 缺少 Studio 调用记录 |
 
-- 合成需要 Python、完整 SDK 工作进程及素材，仅内置 ZIP 不足。 `OSTF_SINGING_PYTHON` · `OSTF_SINGING_SDK` · `src/plugins/instruments/SdkSinger.h:94`
-- Windows x64、Python 3.12.16 分别合成两个声部，逐字节一致。恢复 VST3 状态并跳转后，44.1/48/96 kHz 主输出左右声道误差不超过 1e-7。未验证硬件输出或实时期限。 `docs/SDK_SINGER.md` · `src/app/Main.cpp:276`
+<a id="area-notation"></a>
+## 记谱与编辑
 
-**SDK pitch / Export source note → measure_mono_note → render_offline_pitch → WAV**
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-右键选择单个持续音，测量音高曲线并按指定偏移量导出新 WAV。不会自动校正整段录音或覆盖原片段。
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [乐谱布局](../sdk/features/maturity.zh.md#scope-layout) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [单声部记谱](../sdk/features/maturity.zh.md#scope-melody) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [扩展记谱](../sdk/features/maturity.zh.md#scope-notation-options) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [钢琴谱跨谱表移动、符杠和休止符编辑](../sdk/features/maturity.zh.md#scope-piano-staff) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [节拍分组](../sdk/features/maturity.zh.md#scope-meter) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [多小节休止符](../sdk/features/maturity.zh.md#scope-notation) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [多小节休止建议](../sdk/features/maturity.zh.md#scope-rest-hints) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [音符与和弦编辑](../sdk/features/maturity.zh.md#scope-chords) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [乐句编辑](../sdk/features/maturity.zh.md#scope-phrase) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| ↳ 乐句副本 | ? | ● | ● | 用选定片段生成乐句副本 A `HANDOFF.md:77` · B README.md:21 | 限所列操作 |
+| [节奏量化](../sdk/features/maturity.zh.md#scope-quantize) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [演奏顺序与音符跟踪](../sdk/features/maturity.zh.md#scope-playback) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [DAW 播放定位显示](../sdk/features/maturity.zh.md#scope-playback-verification) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
 
-- 限能连续测得音高的单音 · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34`
-- Windows x64 在 16/44.1/48 kHz 下 PCM 完全一致，音高中位数误差在 1e-8 Hz 以内。未验证听感与界面。 `HANDOFF.md` · `tests/sdk_pitch.py`
+<a id="area-arrangement"></a>
+## 音乐生成与各声部
 
-<a id="ostfp"></a>
-## OSTFP
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-| 操作与范围 | main | 本地开发版 | 依据 |
-|---|---|---|---|
-| 打开乐曲或工程，检查版本与概览 | 已接入 SDK | 已接入 SDK | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L8) · DEV `README.md:42` |
-| 提取乐曲原始字节 | 已接入 SDK | 已接入 SDK | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L9) · DEV `README.md:43` |
-| 按清单提取内嵌 WAV | 已接入 SDK | 已接入 SDK | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L11) · DEV `README.md:46` |
-| 核对所选本地素材，不访问 URI | 未确认 | 已接入 SDK | DEV `README.md:5` |
-| 不打开工程即可查看清单被拒原因 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:19` |
-| 保存已核验的备用 WAV | 未确认 | 已接入 SDK | DEV `HANDOFF.md:25` |
-| 评估设备与预设恢复，未确认实际应用与发声 | 未确认 | 部分接入 | DEV `SDK_REPLACEMENT_AUDIT.md:23` |
-| 恢复候选工程检查点 | 未确认 | 已接入 SDK | DEV `README.md:39` |
-| 通过文件交换单项资源，不含网络传输 | 未确认 | 已接入 SDK | DEV `README.md:25` |
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [四小节和弦进行](../sdk/features/maturity.zh.md#scope-gen-chords) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [终止式与进行变体](../sdk/features/maturity.zh.md#scope-gen-ending) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [单小节旋律](../sdk/features/maturity.zh.md#scope-gen-lead) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [根音与五音低音线](../sdk/features/maturity.zh.md#scope-gen-bass) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [底鼓、军鼓与踩镲](../sdk/features/maturity.zh.md#scope-gen-drums) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [同一小节的三个声部](../sdk/features/maturity.zh.md#scope-gen-phrase) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
 
-<a id="score"></a>
-## MIDI 与乐曲
+<a id="area-composition"></a>
+## 多小节编曲与节奏
 
-| 操作与范围 | main | 本地开发版 | 依据 |
-|---|---|---|---|
-| 查看片段、音符和帧位置 | 已接入 SDK | 已接入 SDK | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L13) · DEV `README.md:56` |
-| 展开 Lite 并检查从 Core 转换的结果 | 未确认 | 已接入 SDK | DEV `README.md:29` |
-| 检查 Visit 起点的 MIDI 状态，任意跳转未确认 | 未确认 | 已接入 SDK | DEV `README.md:35` |
-| 检查已保存的录音轮次及片段选择 | 未确认 | 已接入 SDK | DEV `README.md:31` |
-| 用选定片段生成乐句副本 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:77` |
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-<a id="musicxml"></a>
-## MusicXML
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [两小节乐句](../sdk/features/maturity.zh.md#scope-gen-two) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [带和弦的四小节三声部编曲](../sdk/features/maturity.zh.md#scope-gen-four) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [从前奏后生成四小节](../sdk/features/maturity.zh.md#scope-gen-intro) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [段落结构与轨道分配](../sdk/features/maturity.zh.md#scope-gen-layout) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [动机重复与变奏](../sdk/features/maturity.zh.md#scope-gen-motif) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [休止、反拍与时值](../sdk/features/maturity.zh.md#scope-gen-gates) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [变拍子与小节内和弦变化](../sdk/features/maturity.zh.md#scope-gen-groups) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [摇摆节奏与鼓过门](../sdk/features/maturity.zh.md#scope-groove) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
 
-| 操作与范围 | main | 本地开发版 | 依据 |
-|---|---|---|---|
-| 用 Studio 的读取器导入乐谱 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MusicXmlImport.cpp#L291) · DEV `MusicXmlImport.cpp:291` |
-| 将起始速度写入独立 Core 6.0 副本 | 未确认 | 已接入 SDK | DEV `sdk_writer.py:703` |
-| 按小节映射在 Core 6.0 或 OSTFP 2.0 副本中设置反复 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:89` |
+<a id="area-regeneration"></a>
+## 保留原演奏的局部再生成
 
-<a id="dsp"></a>
-## Portable DSP
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-| 操作与范围 | main | 本地开发版 | 依据 |
-|---|---|---|---|
-| 用 Python 离线将已保存的串行处理图渲染为 WAV | 未确认 | 已接入 SDK | DEV `sdk_writer.py:361` |
-| 用独立检测 WAV 进行离线侧链压缩 | 未确认 | 已接入 SDK | DEV `HANDOFF.md:59` |
-| Studio 实时效果与电平表 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · DEV `README.md:64` |
-| 实时混响，SDK 的 Room 和 Plate 方案使用其他路径 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/knobber/Reverb.cpp#L44) · DEV `SDK_REPLACEMENT_AUDIT.md:25` |
-| 通过 Portable DSP C ABI 处理音频块 | 未确认 | 未确认 | 相关资料 · DEV `SDK_REPLACEMENT_AUDIT.md:65` |
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [保留原音并填补空隙](../sdk/features/maturity.zh.md#scope-gen-infill) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [保留长音重编旋律与低音](../sdk/features/maturity.zh.md#scope-gen-duet) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [只改写桥段旋律](../sdk/features/maturity.zh.md#scope-gen-bridge) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
+| [固定旋律只重写低音](../sdk/features/maturity.zh.md#scope-gen-retry) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
 
-<a id="pitch"></a>
-## 音高编辑
+<a id="area-generation-review"></a>
+## 生成方案的比较、试听与采纳
 
-**main / A** · [→ B · 离线歌声与单音导出](#studio-voice)
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-| 操作与范围 | main | 本地开发版 | 依据 |
-|---|---|---|---|
-| 用 AudioPitchWarp 改变音高，未确认 offline-pitch-v1 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · DEV `AudioPitchWarp.cpp:8` |
-| 使用 Studio 自有音高分析 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · DEV `AudioPitchAnalysis.h:10` |
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [比较并应用两个编曲方案](../sdk/features/maturity.zh.md#scope-arrangement) | ? | ? | ? | 待验证 · Studio → SDK → Apply / Undo | 缺少 Studio 调用记录 |
+| [准备试听生成的乐句](../sdk/features/maturity.zh.md#scope-gen-audition) | ? | ? | ? | 待验证 · Studio → SDK → Apply / Undo | 缺少 Studio 调用记录 |
+| [按文字生成整首成品音频](../sdk/features/maturity.zh.md#scope-gen-full-song) | ? | ? | ? | 待验证 · Studio → SDK → Apply / Undo | 缺少 Studio 调用记录 |
+| [调回旧方案比较](../sdk/features/maturity.zh.md#scope-gen-recall) | ? | ? | ? | 待验证 · Studio → SDK → Apply / Undo | 缺少 Studio 调用记录 |
+| [生成候选诊断](../sdk/features/maturity.zh.md#scope-validation) | ? | ? | ? | 待验证 · Studio → SDK → Apply / Undo | 缺少 Studio 调用记录 |
+| [候选采纳](../sdk/features/maturity.zh.md#scope-adoption) | — | — | — | 由宿主处理 | 由宿主负责 |
+| [外部 AI 与 DAW 编曲接入](../sdk/features/maturity.zh.md#scope-arrangement-verification) | ? | ? | ? | 待验证 · Studio → SDK → Apply / Undo | 缺少 Studio 调用记录 |
+| [伴奏的 DAW 回放与听感](../sdk/features/maturity.zh.md#scope-groove-verification) | ? | ? | ? | 待验证 · Studio → SDK → Apply / Undo | 缺少 Studio 调用记录 |
 
-<a id="separation"></a>
-## HPSS / pitch-comb
+<a id="studio-b"></a><a id="area-transport"></a>
+## 播放控制、速度与拍号
 
-| 操作与范围 | main | 本地开发版 | 依据 |
-|---|---|---|---|
-| 使用 Studio 的 StemSeparator 分离乐器 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/StemSeparator.cpp#L6) · DEV `StemSeparator.cpp:6` |
-| 用 HPSS 分离谐波与打击成分 | 未确认 | 未确认 | 相关资料 · DEV `SDK_REPLACEMENT_AUDIT.md:28` |
-| 用 pitch-comb 按指定音高提取 | 未确认 | 未确认 | 相关资料 · DEV `LocalStemAnalysis.h:8` |
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-<a id="singing"></a>
-## 歌声合成
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [播放、停止、定位与循环（帧控制）](../sdk/features/maturity.zh.md#scope-transport-frame-control) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| ↳ MIDI 初始状态 | ? | ● | ● | 检查 Visit 起点的 MIDI 状态，任意跳转未确认 A `README.md:35` · B README.md:24 | 限所列操作 |
+| [音频设备播放与定位后的状态恢复](../sdk/features/maturity.zh.md#scope-transport-device-playback) | — | — | — | 由宿主处理 · B README.md:50 | 检查 Visit 起点的 MIDI 状态，任意跳转未确认 A `README.md:35` |
+| [Core 速度与拍号图](../sdk/features/maturity.zh.md#scope-core-tempo-meter-map) | ? | ● | ● | A `sdk_writer.py:1791` · 90.125 BPM · 5/8<br>速度与拍号 → 精确 BPM 和拍组 · B `sdk_writer.py:277` | 仅已保存的变化点 |
+| ↳ 帧 → Tick | ? | ? | ● | 播放帧 → 对应反复轮次的精确源 Tick · B `sdk_writer.py:123` | 限所列操作 |
+| [本地能力查询](../sdk/features/maturity.zh.md#scope-external-session) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
 
-**main / A** · [→ B · 离线歌声与单音导出](#studio-voice)
+<a id="dsp"></a><a id="area-sound"></a>
+## 音源与 DSP
 
-| 操作与范围 | main | 本地开发版 | 依据 |
-|---|---|---|---|
-| 使用 Studio 的 Singer 合成歌声 | Studio 自有 | Studio 自有 | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · DEV `Singer.cpp:17` |
-| 调用 SDK 的 IPA 示例或外部歌声工作进程 | 未确认 | 未确认 | 相关资料 · DEV `SDK_REPLACEMENT_AUDIT.md:38` |
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-<a id="tools"></a>
-## OSTF Tools
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [Keys · 分块合成](../sdk/features/maturity.zh.md#scope-keys) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [OSTF Synth · CLAP 乐器](../sdk/features/maturity.zh.md#scope-instrument-clap) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [Keys · 实时处理时限](../sdk/features/maturity.zh.md#scope-keys-deadline) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [正弦波音源](../sdk/features/maturity.zh.md#scope-sine) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [离线串联 DSP](../sdk/features/maturity.zh.md#scope-serial) | ? | ● | ? | 用 Python 离线将已保存的串行处理图渲染为 WAV A `sdk_writer.py:361` | 仅离线 WAV |
+| [Portable DSP · 原生 C ABI](../sdk/features/maturity.zh.md#scope-native-dsp) | ? | ? | ? | 相关资料 · A `SDK_REPLACEMENT_AUDIT.md:65` | 通过 Portable DSP C ABI 处理音频块 |
+| [DSP · 实时播放时限](../sdk/features/maturity.zh.md#scope-dsp-realtime) | × | × | × | Studio 实时效果与电平表 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · A `README.md:64` · B README.md:50 | Studio 自有实现 |
+| [Portable DSP 分块处理](../sdk/features/maturity.zh.md#scope-dsp) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [滤波与均衡](../sdk/features/maturity.zh.md#scope-filters) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [动态处理](../sdk/features/maturity.zh.md#scope-dynamics) | ? | ◐ | ? | 用独立检测 WAV 进行离线侧链压缩 A `HANDOFF.md:59` | 仅确认侧链压缩 |
+| [立体声延迟](../sdk/features/maturity.zh.md#scope-delay) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [离线混响](../sdk/features/maturity.zh.md#scope-reverb) | × | × | × | 实时混响，SDK 的 Room 和 Plate 方案使用其他路径 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/knobber/Reverb.cpp#L44) · A `SDK_REPLACEMENT_AUDIT.md:25` | Studio 自有实现 |
+| [响度与频谱](../sdk/features/maturity.zh.md#scope-meters) | × | × | × | Studio 实时效果与电平表 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · A `README.md:64` · B README.md:50 | Studio 自有实现 |
+| [外部设备多通道录音](../sdk/features/maturity.zh.md#scope-audio-device) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
 
-| 操作与范围 | main | 本地开发版 | 依据 |
-|---|---|---|---|
-| 发现 VST3 工具并请求编辑提案 | 已接入 SDK | 已接入 SDK | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · DEV `README.md:62` |
-| 验证选中音符的力度提案 | 已接入 SDK | 已接入 SDK | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L17) · DEV `README.md:60` |
-| 验证 Note Split 提案并通过 Studio 撤销 | 已接入 SDK | 已接入 SDK | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L14) · DEV `README.md:57` |
-| 为小节提议添加音阶，替换与删除由 Studio 处理 | 已接入 SDK | 已接入 SDK | [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L20) · DEV `README.md:63` |
-| 通过 CLAP 或 AUv3 接收提案 | 未确认 | 未确认 | 相关资料 · DEV `SdkToolProposals.cpp:23` |
+<a id="pitch"></a><a id="area-pitch"></a>
+## 音高与音频编辑
 
-DEV · `third_party/ostf-sdk/README.md` · `docs/SDK_REPLACEMENT_AUDIT.md` · `HANDOFF.md` · `src/ui/sdk_writer.py`
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-<a id="studio-b"></a>
-## B · 时间线与项目副本
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [离线音高处理](../sdk/features/maturity.zh.md#scope-pitch) | ? | ? | ● | B · 校正单音 → 新 WAV<br>Windows x64 在 16/44.1/48 kHz 下 PCM 完全一致，音高中位数误差在 1e-8 Hz 以内。未验证听感与界面。 `HANDOFF.md` · `tests/sdk_pitch.py` | 限能连续测得音高的单音 · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34` |
+| ↳ 常规移调 | × | × | × | 用 AudioPitchWarp 改变音高，未确认 offline-pitch-v1 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · A `AudioPitchWarp.cpp:8` [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · A `AudioPitchWarp.cpp:8` | Studio 自有实现 |
+| [音频区间编辑](../sdk/features/maturity.zh.md#scope-audio-editing) | ? | ? | ? | B · SDK pitch | 导出单音未验证修改原片段。 |
+| [音频时间变形渲染](../sdk/features/maturity.zh.md#scope-warp-render) | × | × | × | 用 AudioPitchWarp 改变音高，未确认 offline-pitch-v1 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · A `AudioPitchWarp.cpp:8` · B AudioPitchWarp | SDK 变速尚在规划，单音导出另计。 |
+| [音高曲线裁剪与延长](../sdk/features/maturity.zh.md#scope-curve) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [音高对比试听](../sdk/features/maturity.zh.md#scope-audition) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [音高编辑听感评估](../sdk/features/maturity.zh.md#scope-audition-verification) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [音频片段裁剪与移动](../sdk/features/maturity.zh.md#scope-native-audio-region-edit) | ? | ? | ● | 移动区域 → 在副本中更改起始 Tick · B `sdk_writer.py:61`<br>裁剪区域 → 在副本中指定起始帧和长度 · B `sdk_writer.py:63` | 仅副本，不支持的素材或设备依赖可能导致拒绝。 |
+| ↳ WAV 位置 | ? | ? | ● | 区域 ID 与 Tick → WAV 源帧（native／fit）。位置不能证明正在发声。 · B `sdk_writer.py:143` | 限所列操作 |
+| [单个演奏段的音频 Comp 选择](../sdk/features/maturity.zh.md#scope-audio-visit-comp-selection) | ? | ? | ● | 指定一次反复 → 在副本中选择 Comp、静音或恢复默认 · B `sdk_writer.py:68`<br>检查每轮反复的覆盖设置和侧链路径 · B `sdk_writer.py:785` | 限所列操作 |
 
-`codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28
+<a id="singing"></a><a id="studio-voice"></a><a id="area-voice"></a>
+## 歌声合成、发音与配唱
 
-每行表示 B 中的 SDK 调用。实时播放、录音和撤销由 Studio 负责。不支持的素材或设备依赖可能阻止生成副本。
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
-| 操作 → 结果 | 调用位置 | SDK / Studio |
-|---|---|---|
-| 速度与拍号 → 精确 BPM 和拍组 | `sdk_writer.py:277` | `read_core_tempo_meter_map` |
-| 查询 Core 5.4／6.0 的源区间或演奏区间。音符、MIDI、歌词和音素查询限 6.0。 | `sdk_writer.py:207` | `read_core_note_window` |
-| 播放帧 → 对应反复轮次的精确源 Tick | `sdk_writer.py:123` | `inspect_plan_source_ticks` |
-| 区域 ID 与 Tick → WAV 源帧（native／fit）。位置不能证明正在发声。 | `sdk_writer.py:143` | `inspect_native_audio_region_frames` |
-| 选择本地文件 → 核对声明。无哈希时无法确认一致性。 | `SdkScoreOverview.cpp:659` | `inspectSuppliedCoreResource` |
-| 提取 OSTFP 1.4 保存并核对的 Interchange 原件，不访问 URI | `sdk_writer.py:661` | `extract_ostfp_interchange_original` |
-| OSTFP 1.4 → 显示检查结果，不自动修复 | `sdk_writer.py:231` | `validate_ostfp` |
-| OSTFP 2.0 → 分别提示六项操作的准备情况 | `sdk_writer.py:293` | `preflight_edition_ostfp` |
-| 项目交换 → 对照已检查的请求核对响应，按分段恢复文件 | `sdk_writer.py:605` | `inspect_efficient_blob_request` |
-| Core／OSTFP → 保存 Lite 副本前查看损失或拒绝原因 | `sdk_writer.py:454` | `convert_core_to_lite_result` |
-| 检查每轮反复的覆盖设置和侧链路径 | `sdk_writer.py:785` | `inspect_audio_visit_override_diagnostics` |
-| 指定一次反复 → 在副本中选择 Comp、静音或恢复默认 | `sdk_writer.py:68` | `stage_ostfp_audio_visit_comp_selection` |
-| 移动区域 → 在副本中更改起始 Tick | `sdk_writer.py:61` | `stage_ostfp_native_audio_region_move` |
-| 裁剪区域 → 在副本中指定起始帧和长度 | `sdk_writer.py:63` | `stage_ostfp_native_audio_region_crop` |
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [IPA 转 WAV 试听](../sdk/features/maturity.zh.md#scope-singing) | ? | ? | ◐ | B · Formant Singer VST3 → SDK render → OSTFPCM1 | B 播放已合成 PCM，未确认直接调用 WAV 示例。 |
+| ↳ 常规 MIDI 歌唱 | × | × | × | 使用 Studio 的 Singer 合成歌声 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · A `Singer.cpp:17` | Studio 自有实现 · B `docs/SDK_SINGER.md` |
+| ↳ SDK 歌声合成 | ? | ? | ● | B · Formant Singer VST3 → SDK render → OSTFPCM1 | 需要定时音素与 Python，每实例一个声部。 |
+| [日语二声部短句](../sdk/features/maturity.zh.md#scope-singing-phrase) | ? | ? | ? | B · mixed.ostf | 两个声部的单独测试未覆盖此项。 |
+| [五种语言的手工 IPA](../sdk/features/maturity.zh.md#scope-singing-ipa-languages) | ? | ? | ? | B · mixed.ostf | 两个声部的单独测试未覆盖此项。 |
+| [歌词自动注音](../sdk/features/maturity.zh.md#scope-singing-auto-pronunciation) | ? | ? | ? | B · render_voice.py | 需要带时间的音素，自动发音未确认。 |
+| [各声部歌手与声源指定](../sdk/features/maturity.zh.md#scope-voice-binding) | ? | ? | ◐ | B · voice.lead / extended · voice.lower / compact-wide · `docs/SDK_SINGER.md` | 每个实例一个声部，两个声部分开验证。 |
+| [歌声 MIDI 交换](../sdk/features/maturity.zh.md#scope-vocal-midi) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
 
-依据为 B 的 src/ui。HANDOFF.md 记录了 Windows x64 上的 11 项 CTest 和单独的写入、MIDI、Lite 检查。未覆盖所有对话框和硬件播放。本次未重新构建或运行 Studio。
+<a id="area-voice-expression"></a>
+## 演唱表现与听感评估
 
-`tests/sdk_midi_entry.py` · `tests/sdk_project_history.py` · `tests/sdk_exchange.py` · `tests/sdk_lite.py`
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [音符间的音高过渡](../sdk/features/maturity.zh.md#scope-singing-pitch) | ? | ? | ? | 待验证 · Studio → render_voice.py | 缺少 Studio 调用记录 |
+| [按元音时长控制颤音](../sdk/features/maturity.zh.md#scope-singing-vibrato) | ? | ? | ? | 待验证 · Studio → render_voice.py | 缺少 Studio 调用记录 |
+| [休止前的元音衰减](../sdk/features/maturity.zh.md#scope-singing-release) | ? | ? | ? | 待验证 · Studio → render_voice.py | 缺少 Studio 调用记录 |
+| [二声部重叠齿音抑制](../sdk/features/maturity.zh.md#scope-singing-deess) | ? | ? | ? | 待验证 · Studio → render_voice.py | 缺少 Studio 调用记录 |
+| [歌词清晰度与自然度](../sdk/features/maturity.zh.md#scope-singing-quality) | ? | ? | ? | B · PCM | PCM 一致不能证明歌词清晰。 |
+
+<a id="area-voice-host"></a>
+## 歌声宿主集成、回放与重新合成
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [Python 内部歌声引擎](../sdk/features/maturity.zh.md#scope-singing-internal) | ? | ? | ◐ | B · Formant Singer VST3 → SDK render → OSTFPCM1 · render_voice.py | B 通过离线进程调用，未确认直接使用内部 API。 |
+| [外部歌声引擎](../sdk/features/maturity.zh.md#scope-singing-host) | ? | ? | ● | B · Formant Singer VST3 → SDK render → OSTFPCM1 · `src/plugins/instruments/SdkSinger.h:94` | 合成需要 Python、完整 SDK 工作进程及素材，仅内置 ZIP 不足。 `OSTF_SINGING_PYTHON` · `OSTF_SINGING_SDK` · `src/plugins/instruments/SdkSinger.h:94` |
+| [OSTFP 歌声回放与重新合成](../sdk/features/maturity.zh.md#scope-voice-archive) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [回放已保存歌声的片段](../sdk/features/maturity.zh.md#scope-singing-stored-range) | ? | ? | ◐ | B · OSTFPCM1 · `docs/SDK_SINGER.md` | 已验证绝对位置播放与跳转，区间 API 未确认。 |
+| [混合歌声回放](../sdk/features/maturity.zh.md#scope-hybrid) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [编辑后局部重合成](../sdk/features/maturity.zh.md#scope-refresh-host) | ? | ? | ? | B · SDK render · `docs/SDK_SINGER.md` | 修改音符或速度需重新合成，局部刷新未确认。 |
+| [声部分轨增量传输](../sdk/features/maturity.zh.md#scope-stem-session) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [歌声分轨交换](../sdk/features/maturity.zh.md#scope-vocals) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [实际 DAW、插件和实时播放](../sdk/features/maturity.zh.md#scope-singing-host-verification) | ? | ? | ◐ | B · VST3 → PreviewTransport → Master<br>Windows x64、Python 3.12.16 分别合成两个声部，逐字节一致。恢复 VST3 状态并跳转后，44.1/48/96 kHz 主输出左右声道误差不超过 1e-7。未验证硬件输出或实时期限。 `docs/SDK_SINGER.md` · `src/app/Main.cpp:276` | 仅离线验证，未确认硬件输出和实时期限。 |
+
+<a id="area-analysis"></a>
+## 音频分析、语音与歌词
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [按电平变化定位起音](../sdk/features/maturity.zh.md#scope-onset-level) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [各乐器的起音偏差](../sdk/features/maturity.zh.md#scope-onsets) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [同音重奏与余音](../sdk/features/maturity.zh.md#scope-onset-repeat) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [按起音间隔估算速度](../sdk/features/maturity.zh.md#scope-analysis-tempo) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [单音音高与周期性](../sdk/features/maturity.zh.md#scope-analysis-tone) | × | × | ◐ | 使用 Studio 自有音高分析 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · A `AudioPitchAnalysis.h:10` · B `SdkPitch.cpp:28` | B 仅测量导出的单个持续音。 |
+| [分析结果审阅层](../sdk/features/maturity.zh.md#scope-analysis-guide) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [长录音分块分析](../sdk/features/maturity.zh.md#scope-analysis-blocks) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [WAV 语音转文字](../sdk/features/maturity.zh.md#scope-speech-text) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [按单词定位录音](../sdk/features/maturity.zh.md#scope-speech-words) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [从歌声自动提取歌词](../sdk/features/maturity.zh.md#scope-singing-transcription) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [为已有歌词对齐时间](../sdk/features/maturity.zh.md#scope-lyrics-align) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [导出带时间的 LRC 歌词](../sdk/features/maturity.zh.md#scope-lyrics-lrc) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [外部分析请求](../sdk/features/maturity.zh.md#scope-analysis-external) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+
+<a id="area-noise"></a>
+## 噪声排查与降噪
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [频谱峰值与嗡声排查](../sdk/features/maturity.zh.md#scope-spectrum-check) | ? | ? | ? | 待验证 · Studio → SDK → PCM | 缺少 Studio 调用记录 |
+| [以环境声为基准比较各频带](../sdk/features/maturity.zh.md#scope-noise-profile) | ? | ? | ? | 待验证 · Studio → SDK → PCM | 缺少 Studio 调用记录 |
+| [降噪前后响度比较](../sdk/features/maturity.zh.md#scope-loudness-check) | ? | ? | ? | 待验证 · Studio → SDK → PCM | 缺少 Studio 调用记录 |
+| [立体声相关性与单声道兼容性](../sdk/features/maturity.zh.md#scope-stereo-check) | ? | ? | ? | 待验证 · Studio → SDK → PCM | 缺少 Studio 调用记录 |
+| [白噪声下的音高误差](../sdk/features/maturity.zh.md#scope-white-noise-pitch) | ? | ? | ? | 待验证 · Studio → SDK → PCM | 缺少 Studio 调用记录 |
+| [相关噪声下的音高估计修正](../sdk/features/maturity.zh.md#scope-correlated-noise-pitch) | ? | ? | ? | 待验证 · Studio → SDK → PCM | 缺少 Studio 调用记录 |
+| [自动降噪与音频输出](../sdk/features/maturity.zh.md#scope-noise-reduction) | ? | ? | ? | 待验证 · Studio → SDK → PCM | 缺少 Studio 调用记录 |
+
+<a id="separation"></a><a id="area-separation"></a>
+## 音源分离与 WAV 导出
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [持续音与打击音分离（HPSS）](../sdk/features/maturity.zh.md#scope-hpss) | ? | ? | ? | 相关资料 · A `SDK_REPLACEMENT_AUDIT.md:28` | 用 HPSS 分离谐波与打击成分 |
+| [按音高提取与残余信号](../sdk/features/maturity.zh.md#scope-guided) | ? | ? | ? | 相关资料 · A `LocalStemAnalysis.h:8` | 用 pitch-comb 按指定音高提取 |
+| [提取引导的音高校正](../sdk/features/maturity.zh.md#scope-guide-refine) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [分离结果导出 WAV](../sdk/features/maturity.zh.md#scope-separation-wav) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [分平面音频分离](../sdk/features/maturity.zh.md#scope-planar) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [分块分离与会话恢复](../sdk/features/maturity.zh.md#scope-separation-host) | ? | ? | ? | 待验证 · Studio → SDK | 缺少 Studio 调用记录 |
+| [按乐器分轨](../sdk/features/maturity.zh.md#scope-stems) | × | × | × | 使用 Studio 的 StemSeparator 分离乐器 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/StemSeparator.cpp#L6) · A `StemSeparator.cpp:6` | HPSS 分离成分，无法按乐器输出。 |
+
+<a id="tools"></a><a id="area-tools"></a>
+## Tools 发现与协商
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [Tools 协商（TypeScript / JS）](../sdk/features/maturity.zh.md#scope-negotiation) | ● | ● | ● | main README.md:18 · A README.md:61 · B README.md:47 · negotiateDraftTool | VST3 · 限所列操作 |
+| [Tools 协商（Python）](../sdk/features/maturity.zh.md#scope-python-tools) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [插件发现与加载](../sdk/features/maturity.zh.md#scope-tools-runtime) | ● | ● | ● | 发现 VST3 工具并请求编辑提案 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · A `README.md:62` · B README.md:48 | VST3 · 限所列操作 |
+| [Tools 编辑审批](../sdk/features/maturity.zh.md#scope-tools-approval) | — | — | — | 由宿主处理 | 验证选中音符的力度提案 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L17) · A `README.md:60` |
+| [Tool 发现与启动](../sdk/features/maturity.zh.md#scope-tool-start) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+
+<a id="area-score-tools"></a>
+## Tools 乐谱编辑与保存
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [添加音阶](../sdk/features/maturity.zh.md#scope-tool-scale) | ● | ● | ● | 为小节提议添加音阶，替换与删除由 Studio 处理 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L20) · A `README.md:63` · B README.md:49 | VST3 · 限所列操作 |
+| [乐谱修改的应用、保存与撤销](../sdk/features/maturity.zh.md#scope-tool-save) | ◐ | ◐ | ◐ | 验证 Note Split 提案并通过 Studio 撤销 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L14) · A `README.md:57` | 仅确认 Note Split 撤销，通用保存未确认。 |
+| [MIDI 试听与录音片段采纳](../sdk/features/maturity.zh.md#scope-tool-take) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| ↳ 保存的录音 | ? | ● | ● | 检查已保存的录音轮次及片段选择 A `README.md:31` · B README.md:20 | 限所列操作 |
+
+<a id="area-project-sync"></a>
+## Tools 工程同步
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [Project Sync · 变更通知](../sdk/features/maturity.zh.md#scope-sync-view) | ? | ? | ? | 待验证 · Studio → Project Sync | 缺少 Studio 调用记录 |
+| [读取授权与后台刷新](../sdk/features/maturity.zh.md#scope-sync-grants) | ? | ? | ? | 待验证 · Studio → Project Sync | 缺少 Studio 调用记录 |
+| [撤销与延迟通知](../sdk/features/maturity.zh.md#scope-sync-undo) | ? | ? | ? | 待验证 · Studio → Project Sync | 缺少 Studio 调用记录 |
+| [重开与保存冲突处理](../sdk/features/maturity.zh.md#scope-sync-save) | ? | ? | ? | 待验证 · Studio → Project Sync | 缺少 Studio 调用记录 |
+| [独立 DAW 同步验证](../sdk/features/maturity.zh.md#scope-sync-daw) | ? | ? | ? | 待验证 · Studio → Project Sync | 缺少 Studio 调用记录 |
+
+<a id="area-plugin-control"></a>
+## 通过 Tools 控制插件
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [读取插件参数](../sdk/features/maturity.zh.md#scope-param-list) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [实时修改参数](../sdk/features/maturity.zh.md#scope-param-write) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [参数值与名称变更通知](../sdk/features/maturity.zh.md#scope-param-notify) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [音频块内自动化](../sdk/features/maturity.zh.md#scope-param-block) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [增改和删除自动化点](../sdk/features/maturity.zh.md#scope-param-points) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [独立控制多个实例](../sdk/features/maturity.zh.md#scope-param-pair) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [插件状态保存与恢复](../sdk/features/maturity.zh.md#scope-param-state) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [Global Mix 批量修改](../sdk/features/maturity.zh.md#scope-param-mix) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [查看与重排效果链](../sdk/features/maturity.zh.md#scope-chain-order) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [插入效果](../sdk/features/maturity.zh.md#scope-chain-add) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [删除效果](../sdk/features/maturity.zh.md#scope-chain-remove) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [替换与缺失恢复](../sdk/features/maturity.zh.md#scope-chain-replace) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+| [外部应用控制](../sdk/features/maturity.zh.md#scope-tools-client) | ? | ? | ? | 待验证 · Studio → OSTF Tools → plug-in | 缺少 Studio 调用记录 |
+
+<a id="area-plugin-formats"></a>
+## 各插件格式的宿主支持
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [VST3 宿主](../sdk/features/maturity.zh.md#scope-hosts) | ◐ | ◐ | ◐ | 发现 VST3 工具并请求编辑提案 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · A `README.md:62` · B README.md:48 | 仅确认接收提案。 |
+| [CLAP 宿主](../sdk/features/maturity.zh.md#scope-clap) | ? | ? | ? | 相关资料 · A `SdkToolProposals.cpp:23` | 通过 CLAP 或 AUv3 接收提案 |
+| [AUv3 宿主](../sdk/features/maturity.zh.md#scope-au) | ? | ? | ? | 相关资料 · A `SdkToolProposals.cpp:23` | 通过 CLAP 或 AUv3 接收提案 |
+| [AUv2 宿主](../sdk/features/maturity.zh.md#scope-auv2) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [AAX 适配器](../sdk/features/maturity.zh.md#scope-aax) | — | — | — | SDK | SDK 合同范围外 |
+
+<a id="area-network"></a>
+## 网络协作
+
+● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
+
+| 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
+|---|:---:|:---:|:---:|---|---|
+| [工程分段传输](../sdk/features/maturity.zh.md#scope-exchange-ranges) | ? | ● | ● | 通过文件交换单项资源，不含网络传输 A `README.md:25`<br>项目交换 → 对照已检查的请求核对响应，按分段恢复文件 · B `sdk_writer.py:605` | 仅文件交换，网络发送未验证。 |
+| [编辑提案与冲突](../sdk/features/maturity.zh.md#scope-exchange-review) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |
+| [断线后查询编辑结果](../sdk/features/maturity.zh.md#scope-network-recovery) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |
+| [Distributed Session 0.7 历史恢复](../sdk/features/maturity.zh.md#scope-session-history) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |
+| [Distributed Session 0.8 读取](../sdk/features/maturity.zh.md#scope-session-read) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |
+| [参与者身份和权限](../sdk/features/maturity.zh.md#scope-network-access) | — | — | — | 由宿主处理 | 由宿主负责 |
+| [跨设备协作](../sdk/features/maturity.zh.md#scope-network-devices) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |
+| [多设备同步播放](../sdk/features/maturity.zh.md#scope-network-playback) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |
+| [使用双向 TLS 恢复编辑](../sdk/features/maturity.zh.md#scope-network-mtls) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |
+| [HTTPS 传输自动恢复](../sdk/features/maturity.zh.md#scope-network-delivery) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |
+| [独立启动协作宿主与发送端](../sdk/features/maturity.zh.md#scope-network-standalone) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |
+| [连接诊断与传输进度](../sdk/features/maturity.zh.md#scope-network-status) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |
+| [暂停和恢复参与者权限](../sdk/features/maturity.zh.md#scope-network-suspend) | ? | ? | ? | 待验证 · Studio → Distributed Session | 缺少 Studio 调用记录 |

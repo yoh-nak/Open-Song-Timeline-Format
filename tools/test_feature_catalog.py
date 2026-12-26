@@ -1,5 +1,6 @@
 """Regression checks for catalog editing. No repository files are changed."""
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -10,6 +11,34 @@ import build_feature_catalog as catalog
 
 
 class CatalogTests(unittest.TestCase):
+    def test_studio_matches_maturity(self):
+        root = Path(__file__).resolve().parents[1]
+        reference = None
+        for suffix in ("", ".ja", ".es", ".zh"):
+            maturity = (root / f"sdk/features/maturity{suffix}.md").read_text("utf8")
+            studio = (root / f"docs/STUDIO_INTEGRATION{suffix}.md").read_text("utf8")
+            def groups(text):
+                return re.findall(r'<a id="(daw|area-[^"]+)"></a>\n## (.+)', text)
+            self.assertEqual(groups(studio), groups(maturity))
+            def labels(text):
+                return [line.split("](")[0] for line in text.split('<a id="daw"></a>')[1].splitlines()
+                        if line.startswith("| [")]
+            self.assertEqual(labels(studio), labels(maturity))
+            self.assertEqual(re.findall(r'#scope-([\w-]+)\)', studio),
+                             re.findall(r'id="scope-([\w-]+)"', maturity))
+            marks = []
+            for line in studio.splitlines():
+                if not line.startswith(("| [", "| ↳")):
+                    continue
+                cells = line.strip("|").split(" | ")
+                self.assertEqual(len(cells), 6, line)
+                self.assertTrue(all(cell.strip() for cell in cells))
+                self.assertTrue(set(cells[1:4]) <= {"●", "◐", "×", "?", "—"})
+                marks.append(cells[1:4])
+            if reference is None:
+                reference = marks
+            self.assertEqual(reference, marks)
+
     def test_reject_ambiguous_or_historical_updates(self):
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             json.loads('{"pitch": {}, "pitch": {}}', object_pairs_hook=catalog.unique)
