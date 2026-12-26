@@ -385,6 +385,16 @@
     "scope": "Raw bounded offline graph and resource checks before supplying PCM, using the same planner as serial rendering. Input layout and resource limits are reported separately from per-sample and real-time observations.",
     "evidence": "examples/sdk/check-dsp-parameter-contract.py --require-pointers --require-preflight"
   },
+  "renderedAudioWorker": {
+    "status": "preview",
+    "profile": "rendered-audio-v1",
+    "command": "python -m ostf_sdk.render_worker",
+    "source": "Host-rendered interleaved float32 stereo, little endian",
+    "targets": ["wav@1", "aiff@1", "flac@1", "vorbis@1", "opus@1", "mp3@1", "aac-m4a@1"],
+    "limits": "Optional av==16.0.1. 120000000 stereo frames, 1 GiB private candidate, 44100/48000 Hz, Opus 48000 only. Decoded length differences reported. No synthesis, mix or host adoption.",
+    "guide": "examples/sdk/conversion-host/README.md#render",
+    "verification": ["sdk/python/tests/test_render_worker.py", "examples/sdk/conversion-host/check_render.py"]
+  },
   "conversionWorker": {
     "status": "preview",
     "protocol": 1,

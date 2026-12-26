@@ -89,7 +89,7 @@ class CatalogTests(unittest.TestCase):
             cells = catalog.integration_cells(features, lang)
             self.assertIn(catalog.anchor("plan" + suffix), plan)
             for key in ("exchange-svp", "exchange-vsqx", "exchange-vpr", "exchange-ustx",
-                        "package-conversion", "score-midi", "chordpro", "pcm-exchange", "midi-events", "exchange-dawproject", "musicxml-roundtrip", "musicxml", "xml-export",
+                        "package-conversion", "score-midi", "chordpro", "rendered-audio", "pcm-exchange", "midi-events", "exchange-dawproject", "musicxml-roundtrip", "musicxml", "xml-export",
                         "recognition", "pdf-export", "mxl", "legacy-vocal-files"):
                 self.assertEqual(cells[key].split(" | ")[2],
                                  f"[◇](../../examples/sdk/external-conversion.md#plan{suffix})")

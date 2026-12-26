@@ -252,6 +252,45 @@ For a custom host launch `python -m ostf_sdk.conversion_worker --large-media`, p
 
 [Limits](../../../sdk/python/src/ostf_sdk/_media_limits.py) · [Boundary fixture](check_large.py) · Windows x64, MSVC C++20. Four 16 MiB WAVs round-tripped byte-exactly with preview, acceptance and cancellation. Rejected a 16 MiB + 2 byte member. Checked 16 MiB WAV to FLAC and 5 MiB MIDI and OSTFP fixtures. Two existing DAWproject archives passed both XSDs after re-export. No live application or macOS test.
 
+<a id="render"></a><a id="render.ja"></a><a id="render.es"></a><a id="render.zh"></a>
+### Stereo export / ステレオ音声書き出し / Exportación estéreo / 立体声导出
+
+- 日本語　ホストがミックスしたステレオ音声をファイルに変換します。左・右交互のリトルエンディアン32ビット浮動小数点を渡してください。プレビュー結果はホストの一時領域に保持します。確定時に同じ版と音声を再送して、出力のダイジェストを照合してから保存します。音源・エフェクトの実行、保存先の選択と反映はホストが担当します。
+- English　The host supplies its rendered stereo mix. Stage the preview privately. Confirm the same revision and audio, verify the digest, then save. The host owns synthesis, effects and publication.
+- Español　El anfitrión entrega la mezcla estéreo y guarda la vista previa temporalmente. Confirme la misma revisión y audio, coteje el resumen y guarde. La síntesis y los efectos corresponden al anfitrión.
+- 简体中文　宿主提供已混合的立体声，暂存预览。确认时重发相同版本与音频，核对摘要后保存。宿主负责合成、效果及最终保存。
+
+[Worker](../../../sdk/python/src/ostf_sdk/render_worker.py) · [C++20 client](../../../sdk/python/src/ostf_sdk/conversion_example.cpp) · [Installed check](check_render.py) · [Tests](../../../sdk/python/tests/test_render_worker.py)
+
+Install the optional `render` extra with [PyAV 16.0.1](https://pypi.org/project/av/16.0.1/) (BSD-3-Clause). FFmpeg and individual encoders have their own license terms. No codec binaries are bundled with the SDK. Check the deployment's build and capabilities. Windows x64 verification used CPython 3.12.14 and libavcodec 62.11.100. No macOS or application verification.
+
+```sh
+python -m ostf_sdk.render_demo ./client.exe mix.f32le wav@1 48000 24 --accept-loss
+python -m ostf_sdk.render_demo ./client.exe mix.f32le aac-m4a@1 48000 192 --accept-loss
+python examples/sdk/conversion-host/check_render.py ./client.exe
+```
+
+The example consumes the encoded bytes and prints the metadata without writing an output file. A consuming host must stage them and verify SHA-256. The C++ client feeds blocks of 512 frames, including the final partial block. Never run pipe I/O on a real-time audio thread.
+
+```text
+host                         python -m ostf_sdk.render_worker
+preview + revision       →   validate route and report nextFrame
+block + float32 stereo   →   encode into private temporary file
+                         ←   lossy + sourceSha256 + outputSha256
+read + offset            →   return up to 1 MiB until empty
+acceptLoss + revision    →   repeat source blocks for freshness
+                         ←   ok + matching metadata, or stale
+```
+
+Use the [v1 frame layout](#wire) on dedicated pipes. Start a separate worker for each query and transaction. No filesystem paths cross the boundary. The source is interleaved stereo little-endian float32 at the declared rate. No implicit resampling. A 1 GiB temporary output limit and a 120,000,000 frame input limit apply. A private temporary file may require equivalent free disk space.
+
+1. Send `{"v":1,"op":"capabilities"}`. Select a target with a non-empty quality list. Rates are 44100 or 48000 Hz, Opus 48000 only. WAV 16/24 integer or 32 float, AIFF and FLAC 16/24 integer. Ogg Vorbis, Opus, MP3 and AAC in M4A use target kbps from the returned list. Actual bitrate can vary.
+2. Start with `{"v":1,"op":"preview","revision":"r1","target":"wav@1","frames":48000,"rate":48000,"quality":24}`. For each `ok` with `nextFrame`, submit `{"v":1,"op":"block","at":0}` using the requested absolute position and 1–65536 frames of body bytes. Reject nonfinite samples. Report excursions above full scale. The last block returns `lossy` after decoding the file for rate, channel count and duration. Quantization, lossy compression and decoded length differences have distinct warning codes.
+3. Send `{"v":1,"op":"read","offset":0}` at consecutive byte offsets, including one final read at outputBytes that returns an empty body. Hash and hold the candidate. Check the open project revision again. Repeat the original request with `op=acceptLoss` and supply the current source blocks again. The final `ok` identifies the exact retained preview. No second encode occurs. Discard on `stale`, error, EOF, timeout or cancellation. Send `{"v":1,"op":"cancel"}` instead of a pending block, read or decision. Closing the worker also discards pending data.
+4. The host can spool a deterministic source snapshot if synthesis varies, but it must check freshness against the actual live project before publication. Never use an old snapshot after edits. Keep existing routes for missing codecs or unsupported settings.
+
+Measured on a 4801-frame stereo impulse fixture at 48 kHz. WAV, AIFF, FLAC, MP3 and Opus decoded to 4801 frames. At 192 kbps Vorbis decoded to 5824 and AAC to 5120. Inspect `decodedFrames` and `DECODED_LENGTH_DELTA`. Lossless modes require matching frame count. Compressed output with absolute length difference above 2048 frames is rejected. These checks do not establish gapless editor playback or equivalence between encoders. A separate three-minute silent 24-bit WAV test matched 8640000 frames and the staged digest at acceptance.
+
 <a id="wire"></a>
 ## Protocol 1
 

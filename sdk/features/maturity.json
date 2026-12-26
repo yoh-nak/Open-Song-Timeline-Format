@@ -335,6 +335,27 @@
       "Windows x64、C++20。导出55个和弦和32个主要歌词短句。仅初始拍号与速度。未验证编辑器。"
     ]
   },
+  "rendered-audio": {
+    "area": "conversion",
+    "level": "preview",
+    "target": "../../examples/sdk/conversion-host/README.md#render{lang}",
+    "en": [
+      "Stereo audio export · 7 formats",
+      "Windows x64 C++20 · PyAV 16.0.1. WAV, AIFF, FLAC, Vorbis, Opus, MP3 and AAC. Length warnings for Vorbis and AAC. Host renders the mix. No application test."
+    ],
+    "ja": [
+      "ステレオ音声書き出し · 7形式",
+      "Windows x64のC++20例とPyAV 16.0.1。WAV、AIFF、FLAC、Vorbis、Opus、MP3、AACを確認。Vorbis・AACは復号長に差あり。ミックスはホスト側。本体未検証。"
+    ],
+    "es": [
+      "Exportación estéreo · 7 formatos",
+      "Windows x64 C++20 · PyAV 16.0.1. WAV, AIFF, FLAC, Vorbis, Opus, MP3 y AAC. Diferencias de duración en Vorbis y AAC. Mezcla externa. Sin prueba de aplicación."
+    ],
+    "zh": [
+      "立体声导出 · 7 种格式",
+      "Windows x64、C++20 与 PyAV 16.0.1。验证 WAV、AIFF、FLAC、Vorbis、Opus、MP3 和 AAC。Vorbis 和 AAC 解码长度有差异。宿主负责混音。应用未验证。"
+    ]
+  },
   "pcm-exchange": {
     "area": "conversion",
     "level": "preview",

@@ -30356,6 +30356,16 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionRenderedAudioV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "a1267afbd08d08e51c9521b9a3a3868d86b71914",
+    "wheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "959871310b61dffc5c2b6ec150b853f9998b9dfae6051cd21c91ced542768e87",
+    "implementation": "sdk/python/src/ostf_sdk/render_worker.py and render_demo.py. Optional av==16.0.1, no third-party binaries bundled.",
+    "verification": "Windows x64 CPython 3.12.14 MSVC C++20. Nine installed client transactions across seven formats plus cancellation. Four streaming tests with rate and quality subcases. Three-minute silent WAV at 48 kHz, 8640000 frames and 51840102 bytes, SHA-256 4d95a3cd654b87a54a8ce18fec56e5cbe692c200d988051db7a5f08c15f18310. Existing 27 worker and 10 CLI tests, 35 installed client acceptances and large-media fixture passed.",
+    "limits": "No live host, macOS, synthesis or mix engine test. Decoded length warnings on AAC and Vorbis. PDF recognition out of scope. No release.",
+    "next": "Verify host-provided render freshness, staged output adoption and fallback where codec or timing requirements differ."
+  },
   "conversionLargeMediaV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "a79a652fb5f3e9a79e6e2896f033e4372dfdd3e8",

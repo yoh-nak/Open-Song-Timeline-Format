@@ -16,6 +16,7 @@
   "package-conversion": ["file", "unknown", "conversion-plan"],
   "score-midi": ["file", "unknown", "conversion-plan"],
   "chordpro": ["file", "unknown", "conversion-plan"],
+  "rendered-audio": ["file", "unknown", "conversion-plan"],
   "pcm-exchange": ["file", "unknown", "conversion-plan"],
   "midi-events": ["file", "unknown", "conversion-plan"],
   "exchange-dawproject": ["file", "unknown", "conversion-plan"],

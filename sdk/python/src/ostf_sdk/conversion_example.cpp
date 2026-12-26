@@ -57,12 +57,62 @@ Reply call(std::istream& in, std::ostream& out, const std::string& json, const B
 }
 } // namespace exchange
 
+// Rendered stereo float32 LE. The example consumes preview bytes without publishing them.
+// A real host supplies its own render and staging callbacks, then checks the final digest.
+int renderExample(int argc, char** argv) {
+    if (argc != 5 && argc != 6) return 64;
+    const auto call = [&](const std::string& body, const exchange::Bytes& bytes = {}) {
+        return exchange::call(std::cin, std::cout, R"({"v":1,)" + body, bytes);
+    };
+    const auto begin = [&](const std::string& op) {
+        return call(R"("op":")" + op + "\"," + argv[3]);
+    };
+    const auto supply = [&](exchange::Reply reply) {
+        std::ifstream source(argv[2], std::ios::binary);
+        if (!source) throw std::runtime_error("render source");
+        std::uint64_t at = 0;
+        exchange::Bytes block(512 * 8);
+        const auto frames = std::stoull(argv[4]);
+        while (reply.status == 0 && at < frames) {
+            source.read(block.data(), 512 * 8);
+            const auto n = source.gcount();
+            if (n <= 0 || n % 8 || source.bad()) throw std::runtime_error("invalid stereo block");
+            block.resize(static_cast<std::size_t>(n));
+            reply = call(R"("op":"block","at":)" + std::to_string(at) + "}", block);
+            at += static_cast<std::uint64_t>(n / 8);
+        }
+        if (reply.status == 0 && (at != frames || source.peek() != std::char_traits<char>::eof()))
+            throw std::runtime_error("changed render length");
+        return reply;
+    };
+    auto preview = supply(begin("preview"));
+    std::cerr << preview.json << '\n';
+    if (preview.status != 1) return preview.status == 0 ? 67 : static_cast<int>(preview.status);
+    std::uint64_t offset = 0;
+    for (;;) {
+        auto chunk = call(R"("op":"read","offset":)" + std::to_string(offset) + "}");
+        if (chunk.status != 0) return static_cast<int>(chunk.status);
+        if (chunk.bytes.empty()) break;
+        offset += chunk.bytes.size();
+        if (offset > 1073741824) return 67;
+    }
+    if (!offset) return 67;
+    if (argc != 6 || std::string(argv[5]) != "--accept-loss")
+        return call(R"("op":"cancel"})").status == 6 ? 0 : 66;
+    auto result = supply(begin("acceptLoss"));
+    std::cerr << result.json << '\n';
+    if (result.status != 0) return static_cast<int>(result.status);
+    std::cerr << "Checked " << offset << " encoded bytes\n";
+    return 0;
+}
+
 // Only the example host reads paths. The worker receives bytes and UTF-8 JSON.
 int main(int argc, char** argv) try {
 #ifdef _WIN32
     _setmode(_fileno(stdin), _O_BINARY);
     _setmode(_fileno(stdout), _O_BINARY);
 #endif
+    if (argc > 1 && std::string(argv[1]) == "--render") return renderExample(argc, argv);
     const bool large = argc > 1 && std::string(argv[1]) == "--large-media";
     if (large) { --argc; ++argv; }
     if (argc == 1) {
