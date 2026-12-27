@@ -195,6 +195,13 @@ def check(client):
             incoming.write_bytes(worker.prepare(dict(source=worker.CORE, target=target), source.read_bytes())[1])
             run([incoming, target, worker.CORE, "--overlap", "fifo", "--accept-loss"])
             print("PASS score-midi-v1", target, "both ways", flush=True)
+        from check_midi_tracks import fixture as midi_tracks
+        selected = Path(tmp) / "part.ostf"
+        selected.write_bytes(midi_tracks())
+        run([selected, worker.CORE, "smf@1", "--track", "t1", "--track-only", "--channel", "t1", "7",
+             "--accept-loss"])
+        run([selected, worker.CORE, "smf@1", "--default-channel", "1", "--meter-bytes", "1", "96",
+             "--keep-empty-tracks", "--accept-loss"])
         run([source, worker.CORE, "chordpro@1", "--accept-loss"])
         print("PASS chordpro@1", flush=True)
         if worker.pcm.codec() is not None:

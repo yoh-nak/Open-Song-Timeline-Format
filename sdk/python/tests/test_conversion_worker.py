@@ -1532,6 +1532,48 @@ class Worker(unittest.TestCase):
         self.failure(route, file("80808080"), "invalid", "VLQ")
         self.failure(route, file("00ff2f00"), "invalid", "AFTER_END")
 
+    def test_midi_selected_part(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_midi_tracks as midi
+        midi.check()
+        req, raw = midi.route(), midi.fixture()
+        _, part = convert(req, raw)
+        info, restored = convert(dict(source="smf@1", target=worker.CORE), part)
+        self.assertIn("DEFAULT_CLOCK", {w["code"] for w in info["warnings"]})
+        self.assertEqual(info["report"]["notes"], 2)
+        self.assertEqual(json.loads(restored)["timeline"]["duration"], 7680)
+        info, ordinary = convert(dict(req, options={}), raw)
+        self.assertEqual(info["report"]["smfTracks"], 2)
+        self.assertFalse(info["report"]["conductorOmitted"])
+        self.assertNotEqual(part, ordinary)
+        _, pkg = convert(dict(source=worker.CORE, target="ostfp@2.0.0",
+                              options=dict(projectId="song")), raw)
+        _, selected = convert(dict(req, source="ostfp@2.0.0"), pkg)
+        self.assertEqual(part, selected)
+        _, (reply, out) = replay(frame(dict(req, op="preview"), raw) +
+                                 frame(dict(req, op="acceptLoss", options={}), raw))
+        self.assertEqual((reply["status"], out), ("stale", b""))
+
+    def test_midi_selected_part_errors(self):
+        req = dict(source=worker.CORE, target="smf@1", options=dict(trackOnly=True))
+        self.failure(req, SOURCE, "invalid", "TRACK_ONLY")
+        self.failure(dict(req, trackIds=["lead", "lower"]), SOURCE, "invalid", "TRACK_ONLY")
+        req["trackIds"] = ["lead"]
+        self.failure(dict(req, target="smf@0"), SOURCE, "unsupported", "OPTION")
+        for opts, code in [(dict(trackOnly=1), "TRACK_ONLY"),
+                           (dict(trackOnly=True, keepEmptyTracks=True), "OPTION"),
+                           (dict(trackOnly=True, meterBytes=[1, 96]), "METER_BYTES"),
+                           (dict(meterBytes=[0, 1]), "METER_BYTES"),
+                           (dict(meterBytes=[24, True]), "METER_BYTES"),
+                           (dict(defaultChannel=17), "RANGE"),
+                           (dict(channels={"lower": 2}), "CHANNEL_MAP")]:
+            self.failure(dict(req, options=opts), SOURCE, "invalid", code)
+        caps = worker.capabilities()["routes"]
+        for route in caps:
+            if route.get("profile") == "score-midi-v1":
+                self.assertEqual("trackOnly" in route["options"], route["target"] == "smf@1")
+
     def test_direct_midi(self):
         for target in ("smf@0", "smf@1"):
             route = dict(source=worker.CORE, target=target, trackIds=["lead"],

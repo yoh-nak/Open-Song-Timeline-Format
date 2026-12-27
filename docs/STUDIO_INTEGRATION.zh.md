@@ -76,7 +76,7 @@ C 沿用的路径中 A/B 指原始证据。C 的 Windows x64 记录见 HANDOFF.m
 | 功能 | main | A | B | C | Studio 路径与依据 | 未接入原因或限制 |
 |---|:---:|:---:|:---:|:---:|---|---|
 | [OSTFP 乐谱提取与打包](../sdk/features/maturity.zh.md#scope-package-conversion) | ? | ? | ? | ● | C · OSTFP ↔ Core | 仅封装乐谱，不重建省略的素材。 |
-| [乐谱与 MIDI 互转 · SMF 0/1](../sdk/features/maturity.zh.md#scope-score-midi) | ? | ? | ? | ● | C · Core ↔ SMF 0/1 | 仅 PPQ，保存前检查损失。 |
+| [乐谱与 MIDI 互转 · SMF 0/1](../sdk/features/maturity.zh.md#scope-score-midi) | ? | ? | ? | ● | C · Core ↔ SMF 0/1 | 仅 PPQ，保存前检查损失。 与 b12365a 原生整曲及单轨导出对比，20 组事件一致。临时接入另存 9 次。常规保存和拖放未改。 |
 | [ChordPro 导出](../sdk/features/maturity.zh.md#scope-chordpro) | ? | ? | ? | ● | C · Core → ChordPro | 仅导出 |
 | [立体声导出 · 7 种格式](../sdk/features/maturity.zh.md#scope-rendered-audio) | ? | ? | ? | ● | C · render_worker · PyAV 16.0.1 | 立体声文件 44.1/48 kHz，最多 16 MiB 且不超过 400 万帧。Opus 需 48 kHz，依赖编码器。 |
 | [音频素材互转 · WAV、AIFF、FLAC](../sdk/features/maturity.zh.md#scope-pcm-exchange) | ? | ? | ? | ● | C · WAV / AIFF / FLAC | 需 SoundFile 0.13.1 |

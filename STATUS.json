@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMidiTracksV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "c4155ee3bc13d4d20acd5c3bde27caa4f38b29cf",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "1a12bdd4bb03ba110ce84929ee09b320df69d56fd46f6b6f287c4c0c32cd40d0",
+    "localImportZipSha256": "4cc04eccbcb8bb4bdd9493d549020deaee5c656cbe373eef8ec6979da5b88e70",
+    "scope": "After 1.1.29: score-midi-v1 configurable defaultChannel and meterBytes, SMF 1 single-part export (trackOnly) and keepEmptyTracks. Existing defaults retained.",
+    "checks": [
+      "Windows x64 CPython 3.12 wheel 81 passes 3 optional skips, 84 worker tests with extras, 10 CLI, 5 render, 13 catalog. MSVC C++20 three matches. examples/sdk/conversion-host/check_midi_tracks.py verifies controls, same-tick order, note and release velocities, channels and silent tail.",
+      "Native writeSongMidi via existing test objects, Studio b12365a. Matched decoded SMF models for 03-midi-take-comp, 30-special-tracks-shared-lyrics, 31-special-tracks-shared-core-track and two temporary variants with controls, release velocity and an empty track. Each checked merged, multitrack, last track, last track on channel 7. Full exports used defaultChannel 1 and meterBytes [1,96]. Event equivalence only.",
+      "Temporary host saved 9 copies: 6 SDK byte matches from Core 6.0 and OSTFP 2.0 plus track count and note channels on three OSTFP 1.2 exports."
+    ],
+    "remaining": "Standalone part omits conductor. No direct normal save, drag/drop, GUI or macOS arm64 verification. No empty-only export. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_midi_tracks.py. Compare native import handling of MIDI channel grouping before host adoption."
+  },
   "conversionVocalVisitsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "8dec1ec526dea11f93d30b419e8f225c3d037124",

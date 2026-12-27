@@ -14,8 +14,17 @@ CORE = "ostf@6.0.0"
 PAIRS = [(s, t) for s in SOURCES for t in smf.FILES] + [(s, CORE) for s in smf.FILES]
 
 
+def _options(target):
+    if target not in smf.FILES:
+        return ["overlap", "drumChannels"]
+    result = ["channels", "missingVelocity", "defaultChannel", "meterBytes"]
+    if target == "smf@1":
+        result.extend(["trackOnly", "keepEmptyTracks"])
+    return result
+
+
 def routes():
-    return [dict(source=s, target=t, options=["channels", "missingVelocity"] if t in smf.FILES else ["overlap", "drumChannels"],
+    return [dict(source=s, target=t, options=_options(t),
                  trackSelection=t in smf.FILES, profile="score-midi-v1", ppq=[1, 32767],
                  maxTracks=64, maxEvents=smf.MAX_EVENTS, constantTempo=False)
             for s, t in PAIRS]
@@ -139,6 +148,18 @@ def export_score(score, fmt, ids, opts, require, warn):
     if ids is not None:
         require(isinstance(ids, list) and ids and len(set(ids)) == len(ids) and set(ids) <= keys,
                 "invalid", "TRACK_SELECTION", "/trackIds")
+    single = opts.get("trackOnly", False)
+    keep_empty = opts.get("keepEmptyTracks", False)
+    require(type(single) is bool and (not single or ids is not None and len(ids) == 1),
+            "invalid", "TRACK_ONLY", "/options/trackOnly")
+    require(type(keep_empty) is bool and not (single and keep_empty),
+            "invalid", "OPTION", "/options/keepEmptyTracks")
+    if "defaultChannel" in opts:
+        integer(opts["defaultChannel"], 1, 16, "/options/defaultChannel")
+    meter_bytes = opts.get("meterBytes", [24, 8])
+    require(isinstance(meter_bytes, list) and len(meter_bytes) == 2 and
+            all(type(x) is int and 1 <= x <= 255 for x in meter_bytes) and
+            not (single and "meterBytes" in opts), "invalid", "METER_BYTES", "/options/meterBytes")
     channels = opts.get("channels", {})
     require(isinstance(channels, dict) and set(channels) <= (set(ids) if ids else keys),
             "invalid", "CHANNEL_MAP", "/options/channels")
@@ -164,7 +185,7 @@ def export_score(score, fmt, ids, opts, require, warn):
                 num = integer(change["numerator"], 1, 64, path)
                 den = integer(change["denominator"], 1, 64, path)
                 require(not den & (den-1), "unsupported", "METER", path)
-                conductor.append(meta(tick, 88, bytes([num, den.bit_length()-1, 24, 8])))
+                conductor.append(meta(tick, 88, bytes([num, den.bit_length()-1, *meter_bytes])))
             else:
                 bpm = change["bpm"]
                 require(type(bpm) in (float, int) and 0 < bpm <= 1000, "invalid", "BPM", path)
@@ -175,7 +196,9 @@ def export_score(score, fmt, ids, opts, require, warn):
                 if us != exact:
                     warn("ROUND_TEMPO", path)
                 conductor.append(meta(tick, 81, us.to_bytes(3, "big")))
-    streams = [conductor]
+    streams = [] if single else [conductor]
+    if single:
+        warn("CONDUCTOR_OMITTED", "/options/trackOnly")
     for i, track in enumerate(tracks):
         tid, path = track["id"], f"/tracks/{i}"
         if ids is not None and tid not in ids:
@@ -204,7 +227,8 @@ def export_score(score, fmt, ids, opts, require, warn):
                     ch = event.get("channel", fallback)
                     if ch is None:
                         warn("DEFAULT_CHANNEL", ep)
-                        ch = 10 if track.get("trackType") == "drum" else i+1
+                        ch = (10 if track.get("trackType") == "drum"
+                              else opts.get("defaultChannel", 1 if single else i+1))
                     channel = integer(ch, 1, 16, ep+"/channel") - 1
 
                     def add(at, order, status, *values):
@@ -237,13 +261,15 @@ def export_score(score, fmt, ids, opts, require, warn):
                         add(start, order, 208, event["value"])
                     else:
                         require(False, "unsupported", "MIDI_EVENT", ep)
-        if not part:
+        if not part and not keep_empty:
             warn("EMPTY_TRACK", path)
-        elif fmt:
+            continue
+        if fmt:
             streams.append([meta(0, 3, track["name"].encode()), *part])
         else:
             conductor.extend(part)
     result = []
+    require(streams, "unsupported", "NO_PERFORMANCE", "/tracks")
     for stream in streams:
         stream.sort(key=lambda pair: (pair[1]["tick"], pair[0]))
         result.append([event for _, event in stream] + [meta(end, 47, b"")[1]])
@@ -252,7 +278,7 @@ def export_score(score, fmt, ids, opts, require, warn):
 
 def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
     importing = src in smf.FILES
-    require(isinstance(opts, dict) and set(opts) <= ({"overlap", "drumChannels"} if importing else {"channels", "missingVelocity"})
+    require(isinstance(opts, dict) and set(opts) <= set(_options(dst))
             and (not importing or ids is None), "unsupported", "OPTION", "/options")
     warnings = {}
 
@@ -290,5 +316,9 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
                   outputSha256=sha256(output).hexdigest(), ppq=model["ppq"], projectionChecked=True,
                   tracks=len(score["tracks"]), notes=sum(len(t["clips"][0]["notes"]) for t in score["tracks"]),
                   notPreserved=losses)
+    if not importing:
+        report.update(smfTracks=len(model["tracks"]), conductorOmitted=opts.get("trackOnly", False))
+        if report["conductorOmitted"]:
+            losses.extend(["song title", "tempo map", "meter map"])
     return dict(source=src, target=dst, trackIds=ids, options=opts, report=report,
                 warnings=list(warnings.values())), output

@@ -31,6 +31,11 @@ def main():
     parser.add_argument("--render-clip", action="append", help="one JSON edit object per clip")
     parser.add_argument("--overlap", choices=["reject", "fifo"])
     parser.add_argument("--drum-channel", type=int, action="append")
+    parser.add_argument("--track-only", action="store_true", help="Export one SMF 1 track without a conductor.")
+    parser.add_argument("--keep-empty-tracks", action="store_true")
+    parser.add_argument("--default-channel", type=int)
+    parser.add_argument("--meter-bytes", nargs=2, type=int, metavar=("CLOCKS", "THIRTY_SECONDS"))
+    parser.add_argument("--channel", nargs=2, action="append", metavar=("TRACK_ID", "CHANNEL"))
     parser.add_argument("--large-media", action="store_true")
     parser.add_argument("--project-id")
     parser.add_argument("--fallback-bpm", type=int)
@@ -122,6 +127,22 @@ def main():
             fields.setdefault("options", {})["normalizeAudio"] = True
         if args.overlap:
             fields.setdefault("options", {})["overlap"] = args.overlap
+        if args.track_only:
+            fields.setdefault("options", {})["trackOnly"] = True
+        if args.keep_empty_tracks:
+            fields.setdefault("options", {})["keepEmptyTracks"] = True
+        if args.meter_bytes is not None:
+            fields.setdefault("options", {})["meterBytes"] = args.meter_bytes
+        if args.default_channel is not None:
+            fields.setdefault("options", {})["defaultChannel"] = args.default_channel
+        if args.channel:
+            if len(dict(args.channel)) != len(args.channel):
+                parser.error("--channel requires distinct track IDs")
+            try:
+                mapping = {key: int(ch) for key, ch in args.channel}
+            except ValueError:
+                parser.error("--channel requires integer MIDI channels")
+            fields.setdefault("options", {})["channels"] = mapping
         if args.drum_channel:
             fields.setdefault("options", {})["drumChannels"] = args.drum_channel
         command.extend([args.file, json.dumps(fields)[1:]])

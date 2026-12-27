@@ -534,6 +534,42 @@ Only XML and MXL import accept the optional host tempo above. Use the [existing 
 - `overlap` defaults to `reject`. Explicit `fifo` emits `AMBIGUOUS_GATE` for overlaps. FIFO cannot recover arbitrary nested same-key gates. Check the preview before accepting. A missing end, orphan end or zero length is invalid. Default `drumChannels` is empty. Drum slots use custom MIDI mappings. Imported titles, IDs, routing, same-tick control order, clip layout, audio and expression may differ. Import checks generated Core with the SDK inspector. Export reopens and compares the wire events.
 - Run `python check_external.py --performance input.ostf` to compare a resolved score with channels and drum channel 10. Windows x64, PPQ 960, eight tracks, 1914 notes each way in each format. Compared channel, key, start, duration and both velocities exactly as a multiset with FIFO selected. This checks the SDK against the original score, without launching Studio.
 
+<a id="midi-part"></a>
+### SMF 1 · trackOnly
+
+- 日本語　選んだトラックを既存の曲に取り込むときは、`--track-only` で演奏トラックを1本だけ渡せます。ノート位置、トラック名、曲末の空白を残し、曲名とテンポ・拍子を省きます。新しい曲として読み込む場合は、元のテンポと拍子を含む通常の書き出しを使ってください。
+- English · Use `--track-only` to place a single performance track into an existing song. The track name, positions and trailing silence remain. The song title, tempo and meter are omitted. Keep the conductor when the receiving project needs the original clock.
+- Español · Use `--track-only` para llevar una pista a una canción existente. Se conservan el nombre de la pista, las posiciones y el silencio final. Se omiten título, tempo y compás. Conserve la pista directora si necesita el reloj original.
+- 简体中文 · 将单轨演奏导入现有歌曲时，可使用 `--track-only`。保留轨名、位置和末尾空白，省略曲名、速度和拍号。需要原始速度和拍号时请保留指挥轨。
+
+```json
+{"v":1,"op":"preview","source":"ostf@6.0.0","target":"smf@1","trackIds":["t1"],"options":{"trackOnly":true,"channels":{"t1":7}}}
+```
+
+[Independent test](check_midi_tracks.py) · Windows x64 · 960 PPQ
+
+| Tick | Event | MIDI channel |
+|---|---|---|
+| 0 | Program 12 | 7 from the track map |
+| 480 | CC 64, then note 67 on | 16 from the event, then 7 |
+| 1920 | Note 67 off, velocity 32 | 7 |
+| 4320–5760 | Note 68, release velocity 33 | 3 from the note |
+| 7680 | End of track | — |
+
+```sh
+python check_midi_tracks.py
+python -c "import check_midi_tracks as t; open('parts.ostf','xb').write(t.fixture())"
+python -m ostf_sdk.conversion_demo ./client.exe parts.ostf ostf@6.0.0 smf@1 --track t1 --track-only --channel t1 7 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe parts.ostf ostf@6.0.0 smf@1 --default-channel 1 --meter-bytes 1 96 --keep-empty-tracks --accept-loss
+```
+
+Check the target route's options before use. All switches default to off.
+
+- `trackOnly` requires SMF 1 and exactly one selected track (`TRACK_ONLY`). Its clock still undergoes source validation. Check `CONDUCTOR_OMITTED`, `report.conductorOmitted` and `report.smfTracks`. The latter counts physical tracks including the conductor if present. The score reader uses 120 BPM and 4/4 when these events are absent (`DEFAULT_CLOCK`).
+- `keepEmptyTracks` retains named empty enabled tracks in full SMF 1 export. Do not combine with `trackOnly` (`OPTION`). At least one performance event is required (`NO_PERFORMANCE`).
+- `defaultChannel` (1–16) replaces only the melodic index fallback. In single-track mode it defaults to 1. Drum fallback remains 10. Event channels precede `channels`, then track MIDI channel and fallback. Repeat `--channel ID NUMBER` for distinct selected IDs.
+- `meterBytes` sets the last two bytes of each time signature event, MIDI clocks per click and notated 32nd notes per quarter, each 1–255. Default `[24,8]`. Invalid pairs and use with `trackOnly` return `METER_BYTES`. Score import drops non-default click parameters (`METRONOME_LOSS`). Use the MIDI event exchange to preserve those bytes.
+
 <a id="chordpro"></a><a id="chordpro.ja"></a><a id="chordpro.es"></a><a id="chordpro.zh"></a>
 ### ChordPro
 
