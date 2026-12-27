@@ -227,9 +227,10 @@ def pack(model, require, large=False):
         except (Error, wave.Error, EOFError, ValueError):
             valid(False, "/assets")
     ids, refs, used = {}, [], set()
-    linear_targets = []
+    curves = []
+    units = {}
 
-    def build(item, allowed, path, depth=0):
+    def build(item, allowed, path, depth=0, parent_unit=None):
         require(depth < 24, "limit", "DEPTH", path)
         valid(isinstance(item, list) and len(item) == 3, path)
         tag, fields, children = item
@@ -242,6 +243,7 @@ def pack(model, require, large=False):
             key = fields["id"]
             valid(key and key not in ids, path)
             ids[key] = tag
+            units[key] = fields.get("unit")
         for name, kinds in (("track", ("Track",)), ("destination", ("Channel",)),
                             ("parameter", ("Pan", "Volume", "Tempo", "TimeSignature"))):
             if name in fields:
@@ -252,7 +254,8 @@ def pack(model, require, large=False):
             require(fields.get(k, "beats") in (("beats", "seconds") if tag == "Clips" or k == "fadeTimeUnit" else ("beats",)), "unsupported", "TIME_UNIT", path)
         for key in ("time", "contentTime", "duration", "vel", "rel", "playStart", "playStop", "loopStart", "loopEnd", "fadeInTime", "fadeOutTime", "value"):
             if key in fields and not (tag == "Mute" and key == "value"):
-                db = tag == "Volume" and fields.get("unit") == "decibel" and key == "value"
+                db = key == "value" and ((tag == "Volume" and fields.get("unit") == "decibel")
+                                         or (tag == "RealPoint" and parent_unit == "decibel"))
                 magnitude = fields[key].removeprefix("-") if db else fields[key]
                 valid(re.fullmatch(r"(?:[0-9]{1,12}(?:\.[0-9]{0,24})?|\.[0-9]{1,24})(?:[Ee][+-]?[0-9]{1,2})?", magnitude), path)
                 try:
@@ -268,7 +271,7 @@ def pack(model, require, large=False):
                 valid(fields[key].isascii() and fields[key].isdigit() and lo <= int(fields[key]) <= hi, path)
         el = ET.Element(tag, fields)
         for i, child in enumerate(children):
-            el.append(build(child, nested.split(), f"{path}/2/{i}", depth+1))
+            el.append(build(child, nested.split(), f"{path}/2/{i}", depth+1, fields.get("unit")))
         if tag == "Project":
             require(fields.get("version") == "1.0", "unsupported", "VERSION", path)
         if tag in ("Project", "Transport", "Arrangement", "Track", "Audio", "Points", "TempoAutomation", "TimeSignatureAutomation"):
@@ -311,13 +314,16 @@ def pack(model, require, large=False):
             kinds = {"TempoAutomation": ("Tempo",), "TimeSignatureAutomation": ("TimeSignature",),
                      "Points": ("Pan", "Volume")}[tag]
             refs.append((el.find("Target").attrib["parameter"], kinds, path))
-            expected = {"TempoAutomation": "bpm", "Points": "normalized"}.get(tag)
-            require(fields.get("unit") == expected, "unsupported", "UNIT", path)
+            unit = fields.get("unit")
+            if tag == "Points":
+                require(unit in ("normalized", "linear", "decibel"), "unsupported", "UNIT", path)
+                curves.append((el.find("Target").attrib["parameter"], unit, path, el))
+            else:
+                require(unit == ("bpm" if tag == "TempoAutomation" else None), "unsupported", "UNIT", path)
             for j, point in enumerate(el):
                 if point.get("interpolation") == "linear":
                     location = f"{path}/2/{j}"
                     require(tag == "Points", "unsupported", "INTERPOLATION", location)
-                    linear_targets.append((el.find("Target").attrib["parameter"], location))
             previous = -1
             for point in list(el)[1:]:
                 pos = float(point.attrib["time"])
@@ -325,7 +331,7 @@ def pack(model, require, large=False):
                 previous = pos
                 if tag != "TimeSignatureAutomation":
                     value = float(point.attrib["value"])
-                    valid(value > 0 if tag == "TempoAutomation" else value <= 1, path)
+                    valid(value > 0 if tag == "TempoAutomation" else unit != "normalized" or value <= 1, path)
         if tag == "Audio":
             name = el[0].attrib["path"]
             valid(name in assets, path)
@@ -338,8 +344,13 @@ def pack(model, require, large=False):
     root = build(model["project"], ["Project"], "/project")
     for key, kinds, path in refs:
         valid(ids.get(key) in kinds, path)
-    for parameter, path in linear_targets:
-        require(ids[parameter] == "Pan", "unsupported", "INTERPOLATION", path)
+    for parameter, unit, path, curve in curves:
+        if unit != "normalized":
+            require(ids[parameter] == "Volume" and units[parameter] == unit, "unsupported", "UNIT", path)
+        elif ids[parameter] == "Volume" and units[parameter] != unit:
+            # Preserve the earlier editable-only normalized hold projection.
+            require(all(p.get("interpolation") == "hold" for p in curve.findall("RealPoint")),
+                    "unsupported", "INTERPOLATION", path)
     valid(used == set(assets), "/assets")
     timing.inspect(root, step_clock, require)
     meta = ET.Element("MetaData")
@@ -533,13 +544,21 @@ def mixer_summary(root, warnings):
         counts["linearPanPoints"] += linear
         counts["heldPanPoints"] += len(points) - linear
         counts["mixedPanCurves"] += int(0 < linear < len(points))
+    volumes = {v.get("id") for v in root.iter("Volume") if v.get("id")}
+    automated = [c for c in root.iter("Points") if c.find("Target").get("parameter") in volumes]
+    if automated:
+        counts["volumeCurves"] = len(automated)
+        counts["volumePoints"] = sum(len(c.findall("RealPoint")) for c in automated)
+        warnings.append(dict(code="VOLUME_AUTOMATION", path="/project/Arrangement/Lanes"))
     if counts["mixedPanCurves"]:
         warnings.append(dict(code="MIXED_PAN_INTERPOLATION", path="/project/Arrangement/Lanes"))
     return counts
 
 
 def convert(src, dst, data, require, options):
-    require(not options or (dst == DAW and set(options) == {"renderClips"}) or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation"}
+    require(not options or (dst == DAW and "renderClips" in options
+                            and set(options) <= {"renderClips", "renderVolumeAutomation"}
+                            and options.get("renderVolumeAutomation", True) is True) or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation"}
                             and all(v is True for v in options.values())), "unsupported", "OPTION", "/options")
     require(not options.get("resolveAudioLoops") or options.get("normalizeAudio"),
             "unsupported", "OPTION", "/options/resolveAudioLoops")
@@ -561,6 +580,11 @@ def convert(src, dst, data, require, options):
     resolved = options.get("resolveClipTiming", False)
     info = timing.inspect(root, step_clock, require, resolve=resolved,
                           lane_automation=options.get("resolveLaneAutomation", False))
+    if "volumeTargets" in info:
+        losses.append("clip-local volume automation, muted windows and original point grouping")
+        warnings.append(dict(code="MATERIALIZED_VOLUME", path="/project/Arrangement/Lanes"))
+    if "mergedTargets" in info:
+        warnings.append(dict(code="MERGED_AUTOMATION", path="/project/Arrangement/Lanes"))
     if "panTargets" in info:
         losses.append("clip-local pan automation, muted windows and original point grouping")
         warnings.append(dict(code="MATERIALIZED_PAN", path="/project/Arrangement/Lanes"))
@@ -590,7 +614,9 @@ def convert(src, dst, data, require, options):
     if "renderClips" in options:
         from ._clip_render import render_clips
         rendered = render_clips(root, model, options["renderClips"], step_clock(root, playback=True),
-                                large, require, warnings)
+                                large, require, warnings, options.get("renderVolumeAutomation", False))
+        if options.get("renderVolumeAutomation"):
+            losses.extend(["editable volume curves", "original static track levels"])
         model["project"] = tree(root)
         archive, root = pack(model, require, large)
         require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")

@@ -356,8 +356,8 @@ Generated points share the clip expansion budget.
 | Hold, 8 points | Beat 2 at 0.75 | Beat 3 at 0.25, beat 4 at 0.75 | Base 0.5 at beat 5, restart at 6, reset at 8 |
 | Linear, 11 points | Beat 2 interpolated to 0.5 | Beats 3–5 from 0.5 through 0.75 and 0.25 to 0.5 | Base through beat 6, return to 0.5 at beat 8 |
 
-Overlaps and existing outer automation for the target return `AUTOMATION_CONFLICT`.
-Other unsupported cases include non-pan targets (`AUTOMATION_TARGET`), no normalized track base (`AUTOMATION_BASE`), mixed modes or a missing initial point (`AUTOMATION_SHAPE`), discontinuous linear joins (`AUTOMATION_JUMP`) and time collisions after serialization (`AUTOMATION_GRID`).
+Overlaps with differing values or slopes and existing outer automation for the target return `AUTOMATION_CONFLICT`.
+Other unsupported cases include unknown targets (`AUTOMATION_TARGET`), no matching track base (`AUTOMATION_BASE`), mixed modes or a missing initial point (`AUTOMATION_SHAPE`), discontinuous linear joins (`AUTOMATION_JUMP`) and time collisions after serialization (`AUTOMATION_GRID`).
 Retain the source on any failure. This checks stored curves, not audible playback.
 
 日本語 · 反復するフレーズのパンを曲全体の位置に展開します。ステップ8点、直線11点を確認しました。空白では元のパンに戻ります。既存の変化と競合する場合や直線がつながらない場合は停止します。編集用には原本を保持してください。
@@ -365,6 +365,38 @@ Retain the source on any failure. This checks stored curves, not audible playbac
 Español · El panorama de la frase repetida se lleva a la línea de tiempo. Se verificaron 8 puntos escalonados y 11 lineales. Los huecos recuperan el valor del canal. Los conflictos y saltos lineales detienen la operación. Conserve el original.
 
 中文 · 将重复乐句的声像映射到全曲时间轴。已核对 8 个阶跃点和 11 个线性点。空白处恢复声道原值。遇到冲突或线性跳变时停止。请保留原件。
+
+<a id="lane-volume"></a>
+#### Preserve or print volume changes
+
+[Run the independent sample check](check_lane_volume.py) with
+`python examples/sdk/conversion-host/check_lane_volume.py`. Use this when a destination plays WAV clips but skips volume curves.
+
+1. Without options the arrangement retains editable control points. The preview reports `VOLUME_AUTOMATION` and counts in `report.mixer.volumeCurves` and `volumePoints`. Keep this copy.
+2. For nested curves use `resolveClipTiming` and `resolveLaneAutomation` as above. Match the parameter ID and unit. Check `nestedVolumeUnits` and `matchingAutomationOverlap`. The modes are hold or continuous linear, starting at beat zero. Identical overlapping functions merge only when their values and slopes agree throughout the intersection. Review `MATERIALIZED_VOLUME`, `MERGED_AUTOMATION` and the optional `clipTiming` counts `volumeWindows`, `volumePoints`, `volumeTargets`, `disabledVolumeWindows` and `mergedTargets`. Conflicts stop the transaction.
+3. To print, query `printVolumeUnits` on the export route. Use the following options on the resolved JSON or ZIP. The clip index and SHA-256 refer to the resolved clip and its exact embedded WAV. Replace the placeholder. The C++ demo accepts `--render-volume-automation` alongside `--render-clip`.
+
+```json
+{"renderVolumeAutomation":true,"renderClips":[{"clip":0,"sourceSha256":"<WAV SHA-256>"}]}
+```
+
+Only regular audio tracks without incoming channels qualify. Select every audio clip on every automated volume track, including muted clips. Omission returns `VOLUME_COVERAGE`. A missing curve returns `NO_VOLUME_CURVE`. Each curve uses one mode. For `linear` units the factor is 0–16. For `decibel` units the range is −100 to +24 dB. Interpolation uses the authored units before converting dB to gain. Normalized volume has no fixed mapping to gain and returns `VOLUME_UNIT` on print. Out-of-range values return `VOLUME_RANGE`. Master or hybrid tracks return `VOLUME_TRACK`. Multiple curves for a parameter return `AUTOMATION_CONFLICT`.
+
+The curve gives absolute gain. The renderer combines it with clip gain and fades at each output sample, removes the printed curve and sets the track level to unity. Check `PRINTED_VOLUME`, each `renderedClips[].printedVolume` and `clippedSamples` before accepting. Keep the original for edits. The print contains no bus processing or pan mix.
+
+| 24 kHz mono fixture | First 3000 frames | Next 4000 frames |
+|---|---|---|
+| Tempo | 120 BPM | 90 BPM |
+| Hold | Unity | 0.25 or −12 dB |
+| Linear interpolation | Unity to 0.25 or −12 dB | Return to unity |
+
+Windows x64 · All four combinations matched the independent PCM24 formula exactly. The beat-4 boundary is frame 3000. Each JSON and ZIP route also survived a native resave and reimport. This checks samples, not the sound of an entire mix.
+
+日本語 · 音量の制御点を読まないソフトに渡すときは、編集用の原本を残して音量をWAVに反映します。同じ区間で値と傾きが一致する制御だけを統合します。対象トラックの全音声クリップを指定してください。反映後は音量を等倍に戻して二重適用を防ぎます。4例で計28,000サンプルを照合しました。
+
+Español · Conserve la copia editable. Para lectores que omiten curvas de volumen, seleccione todos los clips de audio de las pistas automatizadas y aplique el volumen al WAV. Solo se unen tramos con igual valor y pendiente. Se restablece la ganancia unitaria. Coincidieron 28 000 muestras en cuatro casos.
+
+中文 · 请保留可编辑原件。若目标软件忽略音量曲线，请选择相关轨道的全部音频片段，将音量写入 WAV。仅在重叠区间的值和斜率均相同的情况下合并。写入后恢复单位增益，避免重复应用。四个示例共 28000 个采样一致。
 
 For shared recordings, check `nestedAudioSeconds`, `nestedAudioLoops`, `secondsFades` and `containerFades` on the route. Keep the editable input and request the preview above for playback. A seconds fade also requires `resolveClipTiming` before rendering. The report counts explicitly marked clips under `clipTiming.secondsFades` when present. Use the new indices after expansion. The same timing diagram applies to every pass.
 

@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLaneVolumeV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "b1bfecb3bbec37cfeab7780481ca3b34d91a232a",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "f1ad73c71bcb57766f1934596dfd5ceb0b8832b58a3f5f1221c4e14bd1392860",
+    "localImportZipSha256": "f7c821477438ef98b2bf991a16c94b54706bff558b7d50ccce3daf13588253db",
+    "scope": "DAWproject 1.0 nested volume curves, exact matching overlaps for pan and volume, PCM24 volume printing on complete regular audio tracks. Branch preview only.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed wheel 59 passed and 3 skipped before extras, then 63 worker tests with extras including additional overlap and routing cases. 10 CLI, 5 render, 73 C++ matches. 13 catalog tests.",
+      "Studio 81ffa2032be9b7ea5f2c0c8289d37f6c30557d1a headless tests/sdk_conversion.py --all-routes saved 87/87 with temporary ZIP built by tools/bundle_sdk_python.py. Test executable SHA256 a65ae7d6cf8afdaf5e5072995ac8100e0458114f1afdd7a93d7e18a9daf0858b. Native readers ignore editable volume points.",
+      "examples/sdk/conversion-host/check_lane_volume.py. Linear gain and decibel units, hold and linear interpolation. Four 7000-frame 24 kHz mono tests at 120 then 90 BPM. Project and MetaData XSDs on 4 sources and 8 exports via JSON/ZIP. Maximum absolute PCM24 delta zero at SDK output, native --dawproject-file resave and SDK reimport. Equivalent dB duplicate with extra point merged, 0.000001 dB mismatch refused."
+    ],
+    "remaining": "Default Studio reader and export paths are unchanged. No GUI, audible mix, external playback or macOS arm64 check. No bus printing or arbitrary overlap priority. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_lane_volume.py on macOS arm64. Compare normal project actions in the consuming host after replacing the native entry points."
+  },
   "conversionLanePanV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "5c74eb0706fae7ee53f49f8cfbdeee950c24a43a",

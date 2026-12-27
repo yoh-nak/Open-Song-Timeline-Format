@@ -702,6 +702,102 @@ class Worker(unittest.TestCase):
         pair[2][0][2][0] = ["Clip", dict(time="0", duration="1", reference="pair"), []]
         self.failure(fixture.EXPORT, json.dumps(model).encode(), "invalid", "CLIP_CYCLE")
 
+    def test_volume_print_and_coverage(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_lane_volume as volume
+        for unit in ("linear", "decibel"):
+            for mode in ("linear", "hold"):
+                self.assertLessEqual(volume.check(unit, mode), 1)
+        source, edit = volume.fixture("decibel", "linear")
+        _, archive = convert(volume.EXPORT, source)
+        meta, flat = convert(dict(volume.IMPORT, options=volume.OPTIONS), archive)
+        self.assertIn("MATERIALIZED_VOLUME", [w["code"] for w in meta["warnings"]])
+        req = dict(volume.EXPORT, options=dict(renderClips=[edit], renderVolumeAutomation=True))
+        meta, printed = convert(req, flat)
+        self.assertEqual(meta["report"]["renderedClips"][0]["printedVolume"]["unit"], "decibel")
+        self.assertLessEqual(volume.verify(printed, "decibel", "linear"), 1)
+        self.failure(dict(volume.EXPORT, options=dict(renderVolumeAutomation=True)),
+                     flat, "unsupported", "OPTION")
+        self.failure(req, source, "unsupported", "RESOLVE_CLIP_TIMING")
+        model = json.loads(flat)
+        group = model["project"][2][-1][2][0][2][0][2][0]
+        group[2].append(group[2][0])
+        self.failure(req, json.dumps(model).encode(), "unsupported", "VOLUME_COVERAGE")
+        req["options"]["renderClips"].append(dict(edit, clip=1))
+        meta, _ = convert(req, json.dumps(model).encode())
+        self.assertEqual(len(meta["report"]["renderedClips"]), 2)
+        req["options"]["renderClips"][1]["sourceSha256"] = "0"*64
+        self.failure(req, json.dumps(model).encode(), "stale", "ASSET_CHANGED")
+
+    def test_matching_volume_overlay_and_safety(self):
+        import sys
+        from copy import deepcopy
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_lane_volume as volume
+        raw, edit = volume.fixture("decibel", "linear")
+        model = json.loads(raw)
+        groups = model["project"][2][-1][2][0][2][0][2][0][2][0][2][0][2]
+        extra = deepcopy(groups[-1])
+        # The extra point lies exactly on the same dB ramp.
+        extra[2].insert(2, ["RealPoint", dict(time=".125", value="-6", interpolation="linear"), []])
+        groups.append(extra)
+        request = dict(volume.IMPORT, options=volume.OPTIONS)
+
+        def source():
+            return convert(volume.EXPORT, json.dumps(model).encode())[1]
+
+        meta, flat = convert(request, source())
+        self.assertEqual(meta["report"]["clipTiming"]["mergedTargets"], 1)
+        out = dict(volume.EXPORT, options=dict(renderClips=[edit], renderVolumeAutomation=True))
+        self.assertLessEqual(volume.verify(convert(out, flat)[1], "decibel", "linear"), 1)
+        extra[2][2][1]["value"] = "-6.000001"
+        self.failure(request, source(), "unsupported", "AUTOMATION_CONFLICT")
+        groups.pop()
+        tracks = model["project"][2][2][2]
+        tracks[0][2][0][1]["id"] = "bus"
+        tracks.append(["Track", dict(id="other", contentType="audio"),
+                       [["Channel", dict(role="regular", destination="bus"), []]]])
+        _, flat = convert(request, source())
+        self.failure(out, flat, "unsupported", "VOLUME_TRACK")
+
+    def test_volume_units(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_lane_volume as volume
+        raw, edit = volume.fixture()
+        model = json.loads(raw)
+        points = model["project"][2][-1][2][0][2][0][2][0][2][0][2][0][2][-1]
+        points[1]["unit"] = "decibel"
+        self.failure(volume.EXPORT, json.dumps(model).encode(), "unsupported", "UNIT")
+        points[1]["unit"] = "linear"
+        points[2][2][1]["value"] = "-2"
+        self.failure(volume.EXPORT, json.dumps(model).encode(), "invalid", "VALUE")
+        points[2][2][1]["value"] = "17"
+        _, archive = convert(volume.EXPORT, json.dumps(model).encode())
+        _, flat = convert(dict(volume.IMPORT, options=volume.OPTIONS), archive)
+        req = dict(volume.EXPORT, options=dict(renderClips=[edit], renderVolumeAutomation=True))
+        self.failure(req, flat, "unsupported", "VOLUME_RANGE")
+
+    def test_matching_automation_overlap(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_lane_pan as pan
+        route = dict(pan.IMPORT, options=pan.OPTIONS)
+        for mode in ("hold", "linear"):
+            model = json.loads(pan.fixture(mode))
+            first, second = model["project"][2][-1][2][0][2][0][2][0][2]
+            second[1]["time"] = "3"
+            _, source = convert(pan.EXPORT, json.dumps(model).encode())
+            meta, flat = convert(route, source)
+            self.assertEqual(meta["report"]["clipTiming"]["mergedTargets"], 1)
+            self.assertIn("MERGED_AUTOMATION", [w["code"] for w in meta["warnings"]])
+            _, saved = convert(pan.EXPORT, flat)
+            self.assertEqual(pan.points(saved), [p for p in pan.points(pan.check(mode)) if p[0] <= 5])
+            second[1]["time"] = "3.25"
+            _, source = convert(pan.EXPORT, json.dumps(model).encode())
+            self.failure(route, source, "unsupported", "AUTOMATION_CONFLICT")
+
     def test_nested_pan_windows(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

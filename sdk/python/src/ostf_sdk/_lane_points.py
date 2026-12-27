@@ -1,20 +1,52 @@
-"""Project bounded, beat-based clip pan envelopes onto arrangement tracks."""
+"""Project bounded, beat-based clip pan and volume envelopes onto arrangement tracks."""
 from bisect import bisect_right
 from fractions import Fraction
 from xml.etree import ElementTree as ET
+
+
+def merge_matching(spans, require):
+    """Compare exact affine functions on each shared half-open interval."""
+    events = []
+    mode = spans[0][2]
+    for start, end, kind, points, final, path in spans:
+        require(kind == mode, "unsupported", "AUTOMATION_SHAPE", path)
+        for (a, va), (b, vb) in zip(points, points[1:] + [(end, final)]):
+            slope = (vb-va)/(b-a) if mode == "linear" else 0
+            line = (slope, va-slope*a)
+            events.append((a, 1, line, path))
+            events.append((b, -1, line, path))
+    # Retire the ending segment before taking the next value at a shared beat.
+    events.sort(key=lambda x: (x[0], x[1]))
+    active = 0
+    merged = []
+    for time, delta, line, path in events:
+        if delta < 0:
+            active -= 1
+            if not active:
+                final = line[0]*time + line[1]
+                merged.append((begin, time, mode, points, final, path))
+        else:
+            if active:
+                require(line == current, "unsupported", "AUTOMATION_CONFLICT", path)
+            else:
+                begin, current = time, line
+                points = [(time, line[0]*time + line[1])]
+            active += 1
+    return merged
 
 
 class LanePoints:
     def __init__(self, root, require, charge):
         self.require = require
         self.charge = charge
-        self.targets = {pan.get("id"): (track.get("id"), pan)
+        self.targets = {param.get("id"): (track.get("id"), param)
                         for track in root.findall("Structure/Track")
-                        for pan in track.findall("Channel/Pan") if pan.get("id")}
+                        for param in track.findall("Channel/*")
+                        if param.tag in ("Pan", "Volume") and param.get("id")}
         self.outer = set()
         self.sources = {}
         self.windows = {}
-        self.disabled = 0
+        self.disabled = {"pan": 0, "volume": 0}
 
     def collect(self, curve, window, path):
         target = curve.find("Target").attrib["parameter"]
@@ -24,12 +56,12 @@ class LanePoints:
         self.charge(path)
         if target not in self.targets:
             self.require(False, "unsupported", "AUTOMATION_TARGET", path)
-        track, pan = self.targets[target]
-        self.require(track and pan.get("unit") == "normalized" and pan.get("value") is not None,
+        track, parameter = self.targets[target]
+        self.require(track and parameter.get("unit") == curve.get("unit") and parameter.get("value") is not None,
                      "unsupported", "AUTOMATION_BASE", path)
         start, offset, length, enabled = window
         if not enabled:
-            self.disabled += 1
+            self.disabled[parameter.tag.lower()] += 1
             return
         if curve not in self.sources:
             times, values, modes = [], [], set()
@@ -66,15 +98,27 @@ class LanePoints:
         for lane in arrangement.iter("Lanes"):
             if lane.get("track"):
                 lanes.setdefault(lane.get("track"), lane)
-        count = 0
+        report = {}
+        for kind, disabled in self.disabled.items():
+            if disabled:
+                report.update({kind+"Targets": 0, kind+"Points": 0, kind+"Windows": 0,
+                               "disabled"+kind.title()+"Windows": disabled})
         for target, spans in self.windows.items():
-            track, pan = self.targets[target]
-            base = Fraction(pan.attrib["value"])
+            track, parameter = self.targets[target]
+            base = Fraction(parameter.attrib["value"])
+            prefix = parameter.tag.lower()
+            count = 0
+            report[prefix+"Targets"] = report.get(prefix+"Targets", 0) + 1
+            report[prefix+"Windows"] = report.get(prefix+"Windows", 0) + len(spans)
+            report.setdefault("disabled"+prefix.title()+"Windows", 0)
             spans.sort(key=lambda row: row[0])
+            if any(a[1] > b[0] for a, b in zip(spans, spans[1:])):
+                spans = merge_matching(spans, self.require)
+                report["mergedTargets"] = report.get("mergedTargets", 0) + 1
             mode = spans[0][2]
             path = spans[0][-1]
             self.require(target not in self.outer, "unsupported", "AUTOMATION_CONFLICT", path)
-            curve = ET.Element("Points", timeUnit="beats", unit="normalized")
+            curve = ET.Element("Points", timeUnit="beats", unit=parameter.attrib["unit"])
             ET.SubElement(curve, "Target", parameter=target)
             last = None
 
@@ -105,7 +149,5 @@ class LanePoints:
             if track not in lanes:
                 lanes[track] = ET.SubElement(arrangement, "Lanes", track=track)
             lanes[track].append(curve)
-        if not self.windows and not self.disabled:
-            return {}
-        return dict(panTargets=len(self.windows), panPoints=count,
-                    panWindows=sum(map(len, self.windows.values())), disabledPanWindows=self.disabled)
+            report[prefix+"Points"] = report.get(prefix+"Points", 0) + count
+        return report

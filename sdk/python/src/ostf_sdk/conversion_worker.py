@@ -77,8 +77,11 @@ def capabilities(large=False):
             if route["source"] == DAW:
                 route["options"].extend(["resolveClipTiming", "resolveLaneAutomation"])
                 route["nestedPanModes"] = ["hold", "linear"]
+                route["nestedVolumeUnits"] = ["linear", "decibel", "normalized"]
+                route["matchingAutomationOverlap"] = True
             if route["target"] == DAW:
-                route["options"] = ["renderClips"]
+                route["options"] = ["renderClips", "renderVolumeAutomation"]
+                route["printVolumeUnits"] = ["linear", "decibel"]
                 from ._clip_warp import backend
                 installed = backend() is not None
                 route.update(renderBits=24, maxRenderedClips=64, rateWarp=True,

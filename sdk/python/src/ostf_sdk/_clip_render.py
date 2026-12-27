@@ -10,7 +10,7 @@ from ._media_limits import ASSET_BYTES, MEDIA_BYTES
 from ._note_exchange import LIMIT
 
 
-def render_one(clip, raw, edit, clock, budget, require, path, work):
+def render_one(clip, raw, edit, clock, budget, require, path, work, volume=None):
     beat_at, seconds = clock
     audio = clip.find("Audio")
     require(clip.get("contentTimeUnit") == "seconds", "unsupported", "CONTENT_UNIT", path)
@@ -67,8 +67,10 @@ def render_one(clip, raw, edit, clock, budget, require, path, work):
                 break
             frame = left
         envelope = gain
-        if fade_in or fade_out:
+        if fade_in or fade_out or volume is not None:
             beat = beat_at((start_frame + i) / rate)
+            if volume is not None:
+                envelope *= volume.gain(beat)
             if fade_in:
                 envelope *= min(1., max(0., (beat - start_beat) / fade_in))
             if fade_out:
@@ -100,12 +102,20 @@ def render_one(clip, raw, edit, clock, budget, require, path, work):
     audio.set("duration", format(count / rate, ".17g"))
     report = dict(clip=edit["clip"], frames=count, sampleRate=rate, clippedSamples=clipped,
                   paddedFrames=0 if loop else max(0, count - span), sha256=sha256(result).hexdigest())
+    if volume is not None:
+        report["printedVolume"] = dict(parameter=volume.parameter, unit=volume.unit,
+                                        points=len(volume.times))
     report.update(timing)
     return result, report
 
 
-def render_clips(root, model, edits, clock, large, require, warnings):
+def render_clips(root, model, edits, clock, large, require, warnings, print_volume=False):
     require(isinstance(edits, list) and 1 <= len(edits) <= 64, "invalid", "EDITS", "/options/renderClips")
+    volumes = {}
+    if print_volume:
+        from ._volume_render import volume_plan
+        volumes = volume_plan(root, edits, require)
+        warnings.append(dict(code="PRINTED_VOLUME", path="/options/renderVolumeAutomation"))
     clips = list(root.iter("Clip"))
     seconds_clips = {c for group in root.iter("Clips") if group.get("timeUnit") == "seconds" for c in group}
     assets = model["assets"]
@@ -131,7 +141,8 @@ def render_clips(root, model, edits, clock, large, require, warnings):
         source = assets[file.attrib["path"]]
         raw = source if large else b64decode(source, validate=True)
         require(edit.get("sourceSha256") == sha256(raw).hexdigest(), "stale", "ASSET_CHANGED", path + "/sourceSha256")
-        data, report = render_one(clip, raw, edit, clock, min(budget, ASSET_BYTES), require, path, work)
+        data, report = render_one(clip, raw, edit, clock, min(budget, ASSET_BYTES), require, path, work,
+                                  volumes.get(index))
         budget -= len(data)
         name = "audio/" + report["sha256"] + ".wav"
         encoded = data if large else b64encode(data).decode("ascii")

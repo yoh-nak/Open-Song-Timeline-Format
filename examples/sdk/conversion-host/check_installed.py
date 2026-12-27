@@ -70,6 +70,20 @@ def check(client):
                 flags = ["--large-media"] if fmt == "arrangement-zip@1" else []
                 run([incoming, worker.DAW, fmt, "--resolve-clip-timing", "--resolve-notes",
                      "--resolve-lane-automation", "--accept-loss", *flags])
+        from check_lane_volume import fixture as volume_fixture, OPTIONS
+        for unit, mode in (("linear", "hold"), ("decibel", "linear")):
+            data, edit = volume_fixture(unit, mode)
+            incoming.write_bytes(worker.prepare(EXPORT, data)[1])
+            for fmt in ("arrangement@1", "arrangement-zip@1"):
+                flags = ["--large-media"] if fmt == "arrangement-zip@1" else []
+                run([incoming, worker.DAW, fmt, "--resolve-clip-timing", "--resolve-lane-automation",
+                     "--accept-loss", *flags])
+                _, flat = worker.prepare(dict(source=worker.DAW, target=fmt, options=OPTIONS),
+                                         incoming.read_bytes(), large=bool(flags))
+                request = Path(tmp) / "volume.input"
+                request.write_bytes(flat)
+                run([request, fmt, worker.DAW, *flags, "--render-clip", json.dumps(edit),
+                     "--render-volume-automation", "--accept-loss"])
         from check_daw_timing import example
         data, edits = example()
         incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), data)[1])
