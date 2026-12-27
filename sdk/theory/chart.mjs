@@ -252,3 +252,17 @@ export function groupChordContexts(chords,keyAt) {
     .sort((a,b)=>b.ids.length-a.ids.length||a.first-b.first);
   return {rows,repeated};
 }
+
+// Opt-in suffix vocabulary for label-only input. Never reinterpret authored tones.
+export function chordLabelView(row,aliases) {
+  if (!row || typeof row!=="object" || !aliases || typeof aliases!=="object" || Array.isArray(aliases))
+    throw RangeError("Expected chord and suffix dictionary");
+  if (row.root!==undefined || row.intervals!==undefined || typeof row.label!=="string") return row;
+  const parts=/^([A-Ga-g][#b]{0,2})(.*)$/.exec(row.label);
+  if (!parts || !Object.hasOwn(aliases,parts[2])) return row;
+  const suffix=aliases[parts[2]];
+  if (typeof suffix!=="string") throw RangeError("Expected replacement suffix");
+  const label=parts[1]+suffix;
+  parseSymbol(label);
+  return {...row,label};
+}

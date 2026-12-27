@@ -312,3 +312,77 @@ export function diatonicChords(tonic,mode) {
             roman:(intervals[1]===3?roman.toLowerCase():roman)+suffix};
   }));
 }
+
+// One-based letter degree, independent of octave and enharmonic notation.
+export function toneDegree(interval,quality="") {
+  if (!Number.isSafeInteger(interval) || typeof quality!=="string") throw RangeError("Expected interval and quality");
+  const pc=mod(interval);
+  if (pc===3 && (interval===15 || quality.includes("#9"))) return 2;
+  if (pc===6 && quality.includes("#11")) return 4;
+  if (pc===8 && quality.includes("b13")) return 6;
+  if (pc===9 && /dim(?:inished)?\s*7|\u00b07/i.test(quality)) return 7;
+  return [1,2,2,3,3,4,5,5,5,6,7,7][pc];
+}
+
+function midiVoices(notes) {
+  if (!Array.isArray(notes) || !notes.length || notes.length>128)
+    throw RangeError("Expected 1 to 128 voices");
+  for (const n of notes) if (!Number.isInteger(n) || n<0 || n>127) throw RangeError("Invalid MIDI pitch");
+}
+
+export function voicingDistance(from,to) {
+  midiVoices(from);
+  midiVoices(to);
+  let sum=0;
+  for (const n of from) {
+    let best=128;
+    for (const m of to) best=Math.min(best,Math.abs(n-m));
+    sum+=best;
+  }
+  return sum/from.length;
+}
+
+export function inspectVoicing(root,intervals,notes,{degrees,rootless=false,partial=false,tertian=true}={}) {
+  midiVoices(notes);
+  if (!Number.isInteger(root) || root<0 || root>11 || !Array.isArray(intervals) ||
+      !intervals.length || intervals.length>12 || !Array.from(intervals).every(Number.isSafeInteger) ||
+      ![rootless,partial,tertian].every(flag=>typeof flag==="boolean"))
+    throw RangeError("Invalid voicing definition");
+  const offsets=intervals.map(mod);
+  if (new Set(offsets).size!==offsets.length) throw RangeError("Duplicate chord class");
+  if (degrees===undefined) degrees=intervals.map(n=>toneDegree(n));
+  if (!Array.isArray(degrees) || degrees.length!==offsets.length ||
+      !Array.from(degrees).every(n=>Number.isInteger(n)&&n>=1&&n<=7)) throw RangeError("Invalid letter degrees");
+  const present=new Set(notes.map(n=>mod(n-root)));
+  const outside=[...present].filter(n=>!offsets.includes(n)).sort((a,b)=>a-b);
+  const missing=offsets.filter(n=>!present.has(n));
+  const rootOmitted=!present.has(0);
+  const intentionalRootless=rootless && rootOmitted;
+  const intentional=missing.filter(n=>partial || (n===0 && intentionalRootless));
+  const constrained=missing.filter(n=>!intentional.includes(n));
+  const bassMidi=Math.min(...notes), bass=mod(bassMidi-root);
+  const index=offsets.indexOf(bass);
+  const inversion=tertian && !intentionalRootless ?
+    ({3:"first",5:"second",7:"third"}[degrees[index]]??"member") : "member";
+  const position=index<0?"nonChord":present.size<2?"member":bass===0?"root":inversion;
+  return {missing,intentional,constrained,outside,span:Math.max(...notes)-bassMidi,
+    bass,bassMidi,position,rootOmitted,intentionalRootless};
+}
+
+// Keep compound extensions distinct from simple thirds and sevenths.
+export function chordShell(intervals,diminishedSeventh=false) {
+  if (!Array.isArray(intervals) || !intervals.length || !Array.from(intervals).every(Number.isSafeInteger) ||
+      typeof diminishedSeventh!=="boolean") throw RangeError("Invalid chord intervals");
+  const third=intervals.find(n=>n===3 || n===4);
+  const seventh=intervals.find(n=>n===10 || n===11 || (diminishedSeventh && n===9));
+  return intervals.includes(0) && third!==undefined && seventh!==undefined ? [0,third,seventh] : null;
+}
+
+// Return null when a valid set of MIDI notes cannot form a four-part drop.
+export function dropVoicing(close,voice) {
+  midiVoices(close);
+  if (voice!==2 && voice!==3) throw RangeError("Expected drop 2 or 3");
+  if (close.length!==4 || close[3]-close[0]>=12 || close[4-voice]<12 ||
+      !close.every((n,i)=>!i || n>close[i-1])) return null;
+  return close.map((n,i)=>i===4-voice?n-12:n).sort((a,b)=>a-b);
+}

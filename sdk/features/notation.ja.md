@@ -20,7 +20,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| ローカル ZIP 0.8.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 5,810 件の度数表記、モードの主音、三度堆積、保存済みの指定。 分離環境で検証。 | [音名と保存済みスケール](../theory/spelling.md#ja) · [スケールの範囲編集とコードの前後関係](../theory/ranges.md#ja) · [トラック別の理論解析](../theory/analysis.md#track) · [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| 0.9.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · ボイシング解析、コード名の別名、類似スケール36,084件の比較。 分離環境で検証。 | [ボイシングと類似スケール](../theory/voicing.md#ja) · [音名と保存済みスケール](../theory/spelling.md#ja) · [スケールの範囲編集とコードの前後関係](../theory/ranges.md#ja) · [トラック別の理論解析](../theory/analysis.md#track) · [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 楽譜編集・MusicXML

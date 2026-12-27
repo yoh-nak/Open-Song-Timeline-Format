@@ -706,3 +706,22 @@ export function scaleFocus(scale,approach="chord",context={}) {
   return {bonus,overlap:tonal?scale.pcs.length-outside.length:0,outside,
           source:key?"authored":estimate?"estimated":"none"};
 }
+
+// A directional difference, with no implicit tonic transposition.
+export function rankScaleNeighbors(pcs,collections,{sameSize=true,includeExact=false,maxChanges=12,tieBreak}={}) {
+  requireClasses(pcs);
+  if (!Array.isArray(collections) || typeof sameSize!=="boolean" || typeof includeExact!=="boolean" ||
+      !Number.isInteger(maxChanges) || maxChanges<0 || maxChanges>12 ||
+      (tieBreak!==undefined && typeof tieBreak!=="function")) throw RangeError("Invalid neighbor query");
+  const rows=[];
+  for (const [index,other] of collections.entries()) {
+    const {common:shared,added:outgoing,removed:incoming}=comparePitchClasses(pcs,other);
+    const changes=Math.max(outgoing.length,incoming.length);
+    if ((sameSize && pcs.length!==other.length) || (!includeExact && !changes) || changes>maxChanges) continue;
+    const closest=incoming.length ? outgoing.reduce((sum,n)=>
+      sum+Math.min(...incoming.map(m=>distance(n,m))),0) : 0;
+    rows.push({index,shared,outgoing,incoming,changes,closest});
+  }
+  return rows.sort((a,b)=>a.changes-b.changes || b.shared.length-a.shared.length ||
+    a.closest-b.closest || (tieBreak && tieBreak(a.index,b.index)) || a.index-b.index);
+}
