@@ -2,53 +2,53 @@
   "svp": {
     "en": {
       "name": "SVP · Synthesizer V",
-      "purpose": "Exchange pitch, timing and lyrics between Core and Synthesizer V. Use one syllable per note and one melody per track.",
-      "status": "Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification.",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "Exchange pitch, timing and lyrics between SVP 113 and Core. Choose vocal parts on export.",
+      "status": "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ SVP 113. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. 100 export only. Trusted CLI inputs only. Import one voice per track.",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts)"
     },
     "ja": {
       "name": "SVP · Synthesizer V",
-      "purpose": "Synthesizer VとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。",
-      "status": "Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "SVP 113とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。",
+      "status": "Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でSVP 113の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 100は書出のみ。 CLIは信頼済み入力のみ。読込は各トラック1声。",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts)"
     },
     "es": {
       "name": "SVP · Synthesizer V",
-      "purpose": "Intercambia tono, tiempos y letra entre Synthesizer V y Core. Una sílaba por nota y una melodía por pista.",
-      "status": "Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores.",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "Intercambie altura, tiempos y letra entre SVP 113 y Core. Seleccione las voces al exportar.",
+      "status": "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ SVP 113. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. 100 solo salida. CLI solo con entradas fiables. Importa una voz por pista.",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts)"
     },
     "zh": {
       "name": "SVP · Synthesizer V",
-      "purpose": "在 Synthesizer V 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。",
-      "status": "Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 限可信输入。不转移调声，未验证编辑器播放。",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "在 SVP 113 和 Core 之间交换音高、时值和歌词。导出时可选择声部。",
+      "status": "Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 SVP 113 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 100 仅导出。 CLI 仅限可信输入。导入每轨一声部。",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts)"
     }
   },
   "vsqx": {
     "en": {
       "name": "VSQX · VOCALOID",
-      "purpose": "Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable per note and one melody per track.",
-      "status": "Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Language ID 0. Trusted inputs only. No tuning or editor playback verification.",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "Exchange pitch, timing and lyrics between VSQX 4 and Core. Choose vocal parts on export.",
+      "status": "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ VSQX 4. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. LibreSVIP meter shift. Trusted CLI inputs only. Import one voice per track.",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts)"
     },
     "ja": {
       "name": "VSQX · VOCALOID",
-      "purpose": "VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。",
-      "status": "Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "VSQX 4とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。",
+      "status": "Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でVSQX 4の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 LibreSVIPで変拍時にずれ。 CLIは信頼済み入力のみ。読込は各トラック1声。",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts)"
     },
     "es": {
       "name": "VSQX · VOCALOID",
-      "purpose": "Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y una melodía por pista.",
-      "status": "Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Idioma 0. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores.",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "Intercambie altura, tiempos y letra entre VSQX 4 y Core. Seleccione las voces al exportar.",
+      "status": "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ VSQX 4. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. Desfase en LibreSVIP. CLI solo con entradas fiables. Importa una voz por pista.",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts)"
     },
     "zh": {
       "name": "VSQX · VOCALOID",
-      "purpose": "在 VOCALOID 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。",
-      "status": "Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。输出语言编号 0。 限可信输入。不转移调声，未验证编辑器播放。",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "在 VSQX 4 和 Core 之间交换音高、时值和歌词。导出时可选择声部。",
+      "status": "Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 VSQX 4 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 LibreSVIP 变拍时有偏移。 CLI 仅限可信输入。导入每轨一声部。",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts)"
     }
   },
   "vpr": {
@@ -80,53 +80,53 @@
   "ustx": {
     "en": {
       "name": "USTX · OpenUtau",
-      "purpose": "Exchange pitch, timing and lyrics between Core and OpenUtau. Use one syllable per note and one melody per track.",
-      "status": "Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification.",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "Exchange pitch, timing and lyrics between USTX 0.6 and Core. Choose vocal parts on export.",
+      "status": "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ USTX 0.6. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. Trusted CLI inputs only. Import one voice per track.",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts)"
     },
     "ja": {
       "name": "USTX · OpenUtau",
-      "purpose": "OpenUtauとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。",
-      "status": "Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "USTX 0.6とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。",
+      "status": "Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でUSTX 0.6の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 CLIは信頼済み入力のみ。読込は各トラック1声。",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts)"
     },
     "es": {
       "name": "USTX · OpenUtau",
-      "purpose": "Intercambia tono, tiempos y letra entre OpenUtau y Core. Una sílaba por nota y una melodía por pista.",
-      "status": "Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores.",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "Intercambie altura, tiempos y letra entre USTX 0.6 y Core. Seleccione las voces al exportar.",
+      "status": "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ USTX 0.6. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. CLI solo con entradas fiables. Importa una voz por pista.",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts)"
     },
     "zh": {
       "name": "USTX · OpenUtau",
-      "purpose": "在 OpenUtau 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。",
-      "status": "Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 限可信输入。不转移调声，未验证编辑器播放。",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py)"
+      "purpose": "在 USTX 0.6 和 Core 之间交换音高、时值和歌词。导出时可选择声部。",
+      "status": "Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 USTX 0.6 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 CLI 仅限可信输入。导入每轨一声部。",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts)"
     }
   },
   "dawproject": {
     "en": {
       "name": "DAWproject 1.0",
-      "purpose": "Exchange notes and velocity between Core and a DAW project.",
-      "status": "Python CLI preview · Fixed tempo, 4/4, one full clip per track, channel 0. No audio, devices or automation. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd",
-      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py)"
+      "purpose": "Exchange notes, mixer settings and audio. Print edits on selected clips to WAV.",
+      "status": "Windows x64 · CLI 1–8 tracks, 24 notes, XSDs. 2049 notes, mix, loops, WAV 4×16 MiB. Shared Warps and playStop round trip. Rate/stretch PCM24 delta ≤1. App untested. CLI fixed tempo and 4/4. No plugins. FLAC/AIFF import at 48 kHz. Pitch and stretch need a local build with Stretch 1.3.2.",
+      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [ZIP](../../examples/sdk/conversion-host/README.md#large) · [Printed WAV](../../examples/sdk/conversion-host/README.md#clip-render) · [Pitch and timing](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing)"
     },
     "ja": {
       "name": "DAWproject 1.0",
-      "purpose": "CoreとDAWプロジェクトの間で音符とベロシティを交換します。",
-      "status": "Python CLIプレビュー。一定テンポ、4/4、各トラックに全長1クリップ、チャンネル0。音声・機器・自動制御は移しません。 Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd",
-      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py)"
+      "purpose": "音符・ミキサー・音声素材を交換し、選択したクリップの編集をWAVに反映します。",
+      "status": "Windows x64 · CLI 1〜8トラック・24音・両XSD、固定4/4・一定テンポ。2049音、ミックス、ループ、WAV 4×16 MiBを確認。共有Warps・playStop往復。PCM24差は最大1。48 kHz FLAC・AIFF取込。移調・音程維持はStretch 1.3.2別途ビルド。プラグイン対象外。本体未検証。",
+      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [ZIP](../../examples/sdk/conversion-host/README.md#large.ja) · [編集済みWAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音程と時間](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing)"
     },
     "es": {
       "name": "DAWproject 1.0",
-      "purpose": "Intercambia notas y velocidad entre Core y un proyecto de DAW.",
-      "status": "Vista previa CLI Python. Tempo fijo, 4/4, un clip completo por pista, canal 0. Sin audio, dispositivos ni automatización. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd",
-      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py)"
+      "purpose": "Intercambie notas, mezcla y audio. Aplique ediciones de clips seleccionados a WAV.",
+      "status": "Windows x64 · CLI 1–8 pistas, 24 notas, XSD. 2049 notas, mezcla, bucles, WAV 4×16 MiB. Warps compartidos y playStop de ida y vuelta. Diferencia PCM24 ≤1. App sin probar. CLI a tempo fijo y 4/4. Sin plugins. Importa FLAC y AIFF a 48 kHz. Tono y duración requieren Stretch 1.3.2 compilado aparte.",
+      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [ZIP](../../examples/sdk/conversion-host/README.md#large.es) · [WAV procesado](../../examples/sdk/conversion-host/README.md#clip-render) · [Tono y tiempo](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing)"
     },
     "zh": {
       "name": "DAWproject 1.0",
-      "purpose": "在 Core 与 DAW 工程之间交换音符及力度。",
-      "status": "Python CLI 预览。固定速度、4/4 拍、每轨一个全长片段、通道 0。不转移音频、设备和自动化。 Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd",
-      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py)"
+      "purpose": "交换音符、混音设置及音频素材，将选定片段的编辑写入 WAV。",
+      "status": "Windows x64 · CLI 1–8 轨、24 音、两个 XSD、固定速度及 4/4。验证 2049 音、混音、循环、WAV 4×16 MiB。共享 Warps 和 playStop 往返，PCM24 最大差 1。导入 48 kHz FLAC/AIFF。移调和保调需编译 Stretch 1.3.2。无插件，应用未验证。",
+      "links": "[Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) · [已处理 WAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音高与时间](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing)"
     }
   },
   "recognition": {
@@ -159,26 +159,26 @@
     "en": {
       "name": "Score PDF export · OSTF → PDF",
       "purpose": "Create an A4 vector score from a Core melody or reviewed recognition candidate.",
-      "status": "Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets.",
-      "links": "[Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
+      "status": "Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. Worker v1 · C++20, 16 bars with 4.4.10. No host test.",
+      "links": "[Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#en)"
     },
     "ja": {
       "name": "楽譜PDF書出 · OSTF → PDF",
       "purpose": "Coreのメロディーや認識後に確認したスコア候補をA4のベクター楽譜にします。",
-      "status": "プレビュー · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。",
-      "links": "[ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
+      "status": "プレビュー · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。 ワーカーv1はC++20・4.4.10で16小節を確認。ホスト未検証。",
+      "links": "[ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#ja)"
     },
     "es": {
       "name": "Exportar partitura · OSTF → PDF",
       "purpose": "Crea una partitura vectorial A4 de una melodía Core o de un candidato revisado.",
-      "status": "Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares.",
-      "links": "[Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
+      "status": "Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares. Proceso v1 · C++20, 16 compases con 4.4.10. Sin anfitrión.",
+      "links": "[Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#es)"
     },
     "zh": {
       "name": "乐谱 PDF 导出 · OSTF → PDF",
       "purpose": "从 Core 旋律或复核后的识别候选乐曲生成 A4 矢量乐谱。",
-      "status": "预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。",
-      "links": "[指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf)"
+      "status": "预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 工作进程 v1 用 C++20 和 4.4.10 核对16小节。宿主未验证。",
+      "links": "[指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#zh)"
     }
   },
   "musicxml-import": {
@@ -211,26 +211,26 @@
     "en": {
       "name": "MusicXML interchange",
       "purpose": "Create a new Core score from MusicXML or exchange a multipart score with lyrics.",
-      "status": "Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses.",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en)"
+      "status": "Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. Worker v1 · C++20, two voices both ways. No host test.",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) · [C++20](../../examples/sdk/conversion-host/README.md#en)"
     },
     "ja": {
       "name": "MusicXML相互変換",
       "purpose": "MusicXMLから新規Coreスコアを作成し、歌詞を含む合奏譜を往復します。",
-      "status": "プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja)"
+      "status": "プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 ワーカーv1はC++20で2声を往復。ホスト未検証。",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) · [C++20](../../examples/sdk/conversion-host/README.md#ja)"
     },
     "es": {
       "name": "Intercambio MusicXML",
       "purpose": "Crea una partitura Core desde MusicXML o intercambia varias partes con letra.",
-      "status": "Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas.",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es)"
+      "status": "Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas. Proceso v1 · C++20, dos voces en ambas direcciones. Sin anfitrión.",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) · [C++20](../../examples/sdk/conversion-host/README.md#es)"
     },
     "zh": {
       "name": "MusicXML 双向转换",
       "purpose": "从 MusicXML 创建 Core 乐谱，往返交换含歌词的多声部乐谱。",
-      "status": "预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh)"
+      "status": "预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 工作进程 v1 在 C++20 中双向核对两个声部。宿主未验证。",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) · [C++20](../../examples/sdk/conversion-host/README.md#zh)"
     }
   }
 }

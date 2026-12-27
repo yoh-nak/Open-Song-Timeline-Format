@@ -30357,6 +30357,170 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawTimingV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "108d3cfdff12ca2c4b79fba2843961980525e314",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "5f80d05067ddc00270b1a0e6be80e53dae9147769796c21d96182c39e2c2a7ce",
+    "scope": "Branch preview DAWproject 1.0 shared Warps/Audio references, playStop, clip time resolution and note loop gates. Optional Stretch 1.3.2 for pitch-preserving prints. No release change.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed wheel 46 passes, 3 skips before extras. With optional modules 49 worker tests, 10 CLI, 5 render and 51 C++ client matches including JSON and large ZIP timing resolution and prints.",
+      "Independent native test resave compared against SDK print of two stereo 24 kHz intervals of 24000 and 48000 frames. Maximum PCM24 difference in rate and stretch modes 1 LSB. Both XML schemas passed on all four files. Three note-loop offsets matched native onsets and durations.",
+      "Rechecked 2049 notes and embedded WAV, mixer and 3 loop windows, large media bounds and cancellation."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md#clip-timing",
+    "remaining": "No live integration or macOS arm64 verification. Nested timelines, looped warp containers and external assets remain unsupported. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_daw_timing.py --write timing --client ./client on macOS arm64"
+  },
+  "conversionClipWarpV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "325b3181ebb7a4b0211710f2e92decd9301b14d0",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "35b4ad49ed5421348f844d5d8d3e54e4f4814fb5c8e69ea4ca29db122de96293",
+    "scope": "DAWproject arrangement and bundle export, printed PCM24. Rate warp built in. Pitch ranges and pitch-preserving stretch require optional local build. No release change.",
+    "optionalNative": {
+      "source": "sdk/python/src/ostf_sdk/clip_stretch.cpp",
+      "build": "examples/sdk/conversion-host/build_clip_stretch.py",
+      "dependency": "Signalsmith Stretch 1.3.2 and Linear, MIT notices and header hashes pinned in build script",
+      "localTestDllSha256": "c3a8501e8ff948a6758c2d8027970f66ef34a03feb567d94f1ca175eae2a716f",
+      "includedInWheel": false
+    },
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed wheel 41 worker passes with three skips before extras, 44 with native module and extras, 10 CLI and 5 render. 47 installed-client matches plus rate-only and three native configuration cases.",
+      "Independent float reference comparison using Studio 01a66d06b764ddf8aaab3f73e0be284e6b709227 src/core/AudioPitchWarp.cpp, same compiler and pinned headers. Stereo 24 kHz test, 440/660 Hz. Max difference 0.125 PCM24 unit for 48000 channel samples at +12 semitones and zero for 72000 with a nonlinear warp. Three files passed both XSDs and WAV identity after native resave."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md#clip-warp",
+    "remaining": "macOS arm64 and live integration unverified. Standalone comparison does not cover all sessions or device graphs. Optional binary must be built and packaged by host. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_clip_warp.py --write native-test --client ./client --native on macOS arm64 after local build"
+  },
+  "conversionVocalPartsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "82f633a24857d0361eba42f2502e8df1b7ef5748",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "9c0ffd41aac58374a32ba7703d6cbfb67eb4f84b3e18d57799bd9c173d4b5492",
+    "scope": "Branch preview, voices-v1 parts for SVP 113, VSQX 4 and USTX 0.6. No public release change.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20 installed wheel. 41 worker, 10 CLI, 5 render, 47 installed client matches, 13 catalog tests. Without extras 39 worker passes and two skips.",
+      "Core 5.1.0 external SVP references matched 194 lead and 10 backing notes independently. VSQX and USTX subsets matched their combined export lanes. All three 204-note projections checked both ways.",
+      "5.2.0 fixtures 03/30/31 checked active comp, harmony, shared singers, reversed lyric note order and melisma. Core 6.0.0 and OSTFP 2.0.0 selected output equality, changed parts rejected."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md#voice-parts",
+    "remaining": "Studio integration, macOS arm64 and editor playback unverified. No voice bank, tuning or phoneme conversion. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_installed.py ./client with the branch wheel on macOS arm64"
+  },
+  "conversionClipRenderV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "44cad515b940c14528b7d144475f39c18de6646b",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "5ebc2e145ba028bf3d7a10db190af8194c773d0fd28d0681ba1d4719b8763751",
+    "scope": "DAWproject 1.0 export preview for arrangement@1 and arrangement-zip@1. Opt-in renderClips for PCM24 gain, beat fades, source trim, loops and silence. Corrected default capability limit to 4 MiB. No release change.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20 installed wheel. 37 worker, 10 CLI and 5 render tests, 41 installed client matches, large-media and render checks. Without extras 35 worker passes, two skips. Catalog 13 tests.",
+      "Synthetic mono 24 kHz ramp through tempo change, two beat fades, loop and -6 dB. 9000 frames matched within one PCM24 unit. Both XSDs passed. Standalone native resave kept WAV SHA-256 65fc8dea2e34612ef5f71d87a5c0ce6065da7f20beefb8870e6199288888c0dc. Also checked stereo clipping, stale source and options, shared source identity, cancellation and rounded endpoint reimport.",
+      "Rechecked native resave for 2 and 2049 notes, one embedded WAV, mixer and three loop windows."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md#clip-render",
+    "remaining": "No pitch/time warp or device effects. Live project integration, playback null comparison, undo and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_clip_render.py --write prints with the installed wheel on macOS arm64"
+  },
+  "conversionDawMixerV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "10f10735c1f678506f3fa25a98eab32d178e6848",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "ffd488063ff5005a02c3be2ffaec028c44a07bc05449eab3663c636dc9ddc079",
+    "scope": "Branch preview, DAWproject 1.0 arrangement-v1 and arrangement-zip-v1. No release change.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20 installed wheel. 33 worker, 10 CLI and 5 render tests passed. 40 installed client matches, large-media tests and separate C++ loop acceptance. Without extras 31 worker passes, 2 skips.",
+      "Project.xsd and MetaData.xsd checked on mixer and loop exports. Independent native resave preserved track and master gain within 1e-6, mute, solo, routing and linear pan. 24 kHz audio loop at tempo change matched three intervals at 960 PPQ and source offsets 48,24,24 frames."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md#mix-loop",
+    "remaining": "Live application, macOS arm64, edited audio renders, device graphs and undo unverified. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_mixer.py with the installed branch wheel on macOS arm64"
+  },
+  "conversionVocalImportV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "e27ef511e9eac8257e4c9fec7848a521919ed128",
+    "localWheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "2423722227bf665b147d3f776592f013d7baa8744d3494fa7542faa021fb8f5c",
+    "scope": "Branch preview only. 85 routes including voices-import-v1, SDK 1.1.28 release unchanged.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20 installed wheel, 30 worker, 10 CLI, 5 render tests, 38 client matches. Without extras 28 worker passes and two skips. Catalog 13 tests.",
+      "SVP 113, VSQX 4 and USTX 0.6 two voices and 204 notes per format both ways. VSQX meter and tempo tick 1920 internally, LibreSVIP 2.9.3 discrepancy remains.",
+      "Independent native resave of two DAWproject outputs matched 2 and 2049 notes at 960 PPQ and one embedded WAV by SHA-256.",
+      "48 kHz 4801 frames Vorbis and AAC presentation, 319 additional AAC decoded frames."
+    ],
+    "guide": "examples/sdk/conversion-host/README.md",
+    "remaining": "No application integration or macOS run. Host must map live project, mixer, freshness and undo. No full tuning preservation. PDF recognition excluded.",
+    "next": "python examples/sdk/conversion-host/check_installed.py ./client on macOS arm64 with the branch wheel and optional codecs"
+  },
+  "conversionRenderedAudioV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "a1267afbd08d08e51c9521b9a3a3868d86b71914",
+    "wheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "959871310b61dffc5c2b6ec150b853f9998b9dfae6051cd21c91ced542768e87",
+    "implementation": "sdk/python/src/ostf_sdk/render_worker.py and render_demo.py. Optional av==16.0.1, no third-party binaries bundled.",
+    "verification": "Windows x64 CPython 3.12.14 MSVC C++20. Nine installed client transactions across seven formats plus cancellation. Four streaming tests with rate and quality subcases. Three-minute silent WAV at 48 kHz, 8640000 frames and 51840102 bytes, SHA-256 4d95a3cd654b87a54a8ce18fec56e5cbe692c200d988051db7a5f08c15f18310. Existing 27 worker and 10 CLI tests, 35 installed client acceptances and large-media fixture passed.",
+    "limits": "No live host, macOS, synthesis or mix engine test. Decoded length warnings on AAC and Vorbis. PDF recognition out of scope. No release.",
+    "next": "Verify host-provided render freshness, staged output adoption and fallback where codec or timing requirements differ."
+  },
+  "conversionLargeMediaV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "a79a652fb5f3e9a79e6e2896f033e4372dfdd3e8",
+    "localWheelSha256": "e2dd0ce50bb96e09e497bc86c38f6e420736a1adbfb2aa905c54bed2e2944939",
+    "implementation": "Optional --large-media worker and C++ client. sdk/python/src/ostf_sdk/_media_limits.py, _arrangement_archive.py and examples/sdk/conversion-host/check_large.py. No release.",
+    "verification": "Windows x64 CPython 3.12.14 MSVC C++20. 27 worker tests, 10 CLI tests, 35 default transactions plus opt-in tests. 64 MiB of PCM WAV exact on DAWproject round trip. 16 MiB WAV to FLAC, 5 MiB SMF and OSTFP. Both XSDs on two external DAWproject outputs.",
+    "limits": "Still bounded in memory. No application, macOS or live mix verification. PDF recognition out of scope.",
+    "next": "Check host mapping, snapshot adoption and audio export from rendered blocks."
+  },
+  "conversionPackageV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "f0745015b78d014070862cb533e25bd3e6eda69f",
+    "wheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "f48327d51b893d05b57533d0d6849683faa51a3d7a7e0ce7c4c43d33e6152729",
+    "implementation": "sdk/python/src/ostf_sdk/_package_conversion.py via conversion_worker.py. See examples/sdk/conversion-host/README.md. Branch candidate only.",
+    "verification": "Windows x64 CPython 3.12.14 MSVC C++20. 35 installed-client acceptances plus 7 direct legacy package checks. 25 worker and 10 CLI tests. Base-only install passed 23 with two optional skips. 17 legacy scores byte-identical. Separate 1.4 and 2.0 score-only round trips.",
+    "limits": "Legacy 1.1 and 1.2 inspect the declared score only. No live Studio integration, full session migration or macOS test. PDF recognition excluded.",
+    "next": "Exercise the consumer's current revision, mixer, cancellation and full save path with its own integration tests. Keep existing routes beyond worker limits."
+  },
+  "conversionScoreAudioV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "74f0322ce8717eac99119b331a7629948fcea73e",
+    "wheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "2dc08d512ef5acaf4083493436387fbbb2da37cb2e8409823dc30aacf397c899",
+    "implementation": "Branch-only sdk/python/src/ostf_sdk/_score_midi.py, _chordpro.py, _pcm_exchange.py and _arrangement_archive.py. See examples/sdk/conversion-host/README.md.",
+    "verification": "Windows x64 CPython 3.12.14 MSVC C++20. 30 accepted transactions, 23 worker and 10 CLI tests. Isolated base install passed 21 with 2 optional skips. SoundFile 0.13.1, libsndfile 1.2.2. Matched 1914 notes on eight tracks in SMF 0 and 1 using FIFO. ChordPro 55 chords and 32 phrases. Six PCM directions at 16/24 bits and embedded FLAC/AIFF frame windows.",
+    "limits": "No live Studio or macOS arm64 test. Ambiguous gates, 4 MiB limits, host mix and unsaved state still need host handling. PDF recognition excluded from this work.",
+    "next": "Verify live host mapping, cancellation and unchanged project, larger media and remaining conversion gaps before replacing host routes."
+  },
+  "conversionNotationMidiV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "282c4a7df9294a8578fa42175a267b1e8d7a3b60",
+    "wheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "3bce244998e87ea3162f91a06081a0edc64ad1e6f361219977a535d94dbd3e53",
+    "implementation": "sdk/python/src/ostf_sdk/_notation_worker.py and _midi_events.py via conversion_worker.py, branch only.",
+    "verification": "Windows x64 CPython 3.12.14. 18 worker, 10 CLI, 40 MusicXML and 6 PDF tests. Installed C++20 client accepted 19 transactions, including SMF 0 and 1, MusicXML and MXL in both directions, PDF export with local ReportLab 4.4.10. The 16-bar single page was rendered and inspected. See examples/sdk/conversion-host/README.md.",
+    "limits": "No app or macOS verification. MIDI events require host mapping. No PDF recognition. No release.",
+    "next": "Check host adoption and cancellation on live state, media, ChordPro, project I/O and remaining notation coverage."
+  },
+  "conversionArrangementV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "7a59c221be5d78d95acd3e84862754da79242e15",
+    "wheel": "ostf_sdk_development-1.1.28-py3-none-any.whl",
+    "localWheelSha256": "63a45c076a2290f462744854821b7c70a1ed9dcae928069455207671e7d9c2e8",
+    "implementation": "Branch-only sdk/python/src/ostf_sdk/_vocal_arrangement.py and _arrangement_archive.py via conversion_worker.py. See examples/sdk/conversion-host/README.md.",
+    "verification": "Windows x64 CPython 3.12.14, MSVC C++20. 14 worker tests, 10 CLI tests, 10 installed-client acceptances. External golden comparison 204 notes in SVP 113, VSQX 4 and USTX 0.6. DAWproject 2 and 2049 notes plus one WAV, both XSDs.",
+    "limits": "No live application, macOS arm64 or editor verification. VSQX meter reader risk with LibreSVIP 2.9.3. No release or specification change.",
+    "next": "Test host mapping, fallback, cancellation and application state. Extend audio and remaining file routes before replacement."
+  },
+  "conversionWorkerV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "fd2bb7129558c3afb429ea58487efdd58248b164",
+    "localWheelSha256": "1a339d997aae0bc734978beb012b6142e1be8c4edb8f3ddb3362d126d944563f",
+    "implementation": "sdk/python/src/ostf_sdk/conversion_worker.py plus conversion_demo.py and conversion_example.cpp in the branch wheel. No released SDK or specification change.",
+    "verification": "Windows x64, CPython 3.12.14, MSVC 14.44 C++20, optional LibreSVIP 2.9.3. Eight worker tests including both DAWproject XSDs, ten CLI tests, installed C++ example accepted identical candidate bytes for DAWproject in/out and SVP 100, VSQX 4, USTX 0.6 export. Cancellation and unsupported SVP 113 checked. The source tag sdk-v1.1.28 lacked the worker. Both its local build and the candidate passed the DAWproject CLI fixture with identical archive digest, all six vocal round trips, 30 solo directions and 12 multilingual directions.",
+    "limits": "No application integration, playback or macOS verification. Fixed tempo and 4/4, simple notes. See examples/sdk/conversion-host/README.md for adoption gates.",
+    "next": "Check receiving host routing and unchanged project on cancellation, then macOS arm64 and editor acceptance."
+  },
   "dawProjectNotesPreview": {
     "branch": "develop",
     "scope": "Python CLI dawproject-notes/1 in sdk/python/src/ostf_sdk/_dawproject.py, _note_exchange.py and convert_cli.py. Development checkout only, not the published SDK.",

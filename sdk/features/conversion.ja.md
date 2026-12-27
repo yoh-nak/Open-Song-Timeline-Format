@@ -18,20 +18,20 @@
 <a id="svp"></a>
 ## SVP · Synthesizer V
 
-Synthesizer VとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。
+SVP 113とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でSVP 113の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 100は書出のみ。 CLIは信頼済み入力のみ。読込は各トラック1声。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
 
-VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。
+VSQX 4とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。出力言語IDは0。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でVSQX 4の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 LibreSVIPで変拍時にずれ。 CLIは信頼済み入力のみ。読込は各トラック1声。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -45,20 +45,20 @@ VOCALOIDとCoreの間で音高、発音区間、歌詞を受け渡します。�
 <a id="ustx"></a>
 ## USTX · OpenUtau
 
-OpenUtauとCoreの間で音高、発音区間、歌詞を受け渡します。各トラックは単音で、歌詞は1音に1単位です。
+USTX 0.6とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · 開発版Python CLI＋LibreSVIP 2.9.3。3声24音の音高・発音区間・歌詞を再照合。4形式間の直接変換12方向を確認。 信頼できる入力専用。調声は移さず、編集ソフトでの再生は未検証です。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でUSTX 0.6の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 CLIは信頼済み入力のみ。読込は各トラック1声。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
 
-CoreとDAWプロジェクトの間で音符とベロシティを交換します。
+音符・ミキサー・音声素材を交換し、選択したクリップの編集をWAVに反映します。
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Python CLIプレビュー。一定テンポ、4/4、各トラックに全長1クリップ、チャンネル0。音声・機器・自動制御は移しません。 Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) |
+| Windows x64 · CLI 1〜8トラック・24音・両XSD、固定4/4・一定テンポ。2049音、ミックス、ループ、WAV 4×16 MiBを確認。共有Warps・playStop往復。PCM24差は最大1。48 kHz FLAC・AIFF取込。移調・音程維持はStretch 1.3.2別途ビルド。プラグイン対象外。本体未検証。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [ZIP](../../examples/sdk/conversion-host/README.md#large.ja) · [編集済みWAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音程と時間](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) |
 
 <a id="recognition"></a>
 ## 楽譜認識 · PDF / PNG → OSTF
@@ -76,7 +76,7 @@ Coreのメロディーや認識後に確認したスコア候補をA4のベク�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| プレビュー · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。 | [ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| プレビュー · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。 ワーカーv1はC++20・4.4.10で16小節を確認。ホスト未検証。 | [ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#ja) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0・部分取込
@@ -94,4 +94,4 @@ MusicXMLから新規Coreスコアを作成し、歌詞を含む合奏譜を往�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) |
+| プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 ワーカーv1はC++20で2声を往復。ホスト未検証。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) · [C++20](../../examples/sdk/conversion-host/README.md#ja) |

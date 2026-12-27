@@ -1,0 +1,1025 @@
+"""Shared host fixtures. Run with the source binding or an installed wheel."""
+from hashlib import sha256
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import struct
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+from xml.etree import ElementTree as ET
+
+from ostf_sdk import conversion_worker as worker
+from ostf_sdk._note_exchange import from_core
+
+ROOT = Path(__file__).resolve().parents[3] / "examples/sdk/conversion-host"
+CASES = json.loads((ROOT / "cases.json").read_bytes())
+SOURCE = (ROOT / CASES["source"]).read_bytes()
+OUT, BACK, *VOCAL = CASES["routes"]
+
+
+def frame(req, data=b""):
+    head = json.dumps(dict(v=1, **req)).encode()
+    return struct.pack(">II", len(head), len(data)) + head + data
+
+
+def replay(blob, large=False):
+    output = BytesIO()
+    worker.serve(BytesIO(blob), output, large=large)
+    buf = BytesIO(output.getvalue())
+    results = []
+    while buf.tell() < len(output.getvalue()):
+        status, h, n = struct.unpack(">III", buf.read(12))
+        report = json.loads(buf.read(h))
+        data = buf.read(n)
+        assert report["status"] == worker.STATUS[status] and n == len(data)
+        if status > 1:
+            assert not data
+        results.append((report, data))
+    return results
+
+
+def convert(route, data):
+    original = sha256(data).hexdigest()
+    (a, first), (b, second) = replay(frame(dict(route, op="preview"), data) +
+                                     frame(dict(route, op="acceptLoss"), data))
+    assert a["status"] == "lossy" and b == dict(a, status="ok")
+    assert first and first == second
+    assert a["report"]["sourceSha256"] == original == sha256(data).hexdigest()
+    assert a["report"]["outputSha256"] == sha256(second).hexdigest()
+    return a, second
+
+
+def bundle(project):
+    buf = BytesIO()
+    with ZipFile(buf, "w") as archive:
+        archive.writestr("project.xml", project)
+        archive.writestr("metadata.xml", b"<MetaData><Title>Example</Title></MetaData>")
+    return buf.getvalue()
+
+
+class Worker(unittest.TestCase):
+    def failure(self, req, data, status, code):
+        (r, body), = replay(frame(dict(req, op="preview"), data))
+        self.assertEqual((r["status"], r["error"]["code"], body), (status, code, b""))
+        self.assertTrue(r["error"]["path"])
+        return r["error"]["path"]
+
+    def test_capabilities(self):
+        with patch.object(worker, "available", return_value=False):
+            (r, _), = replay(frame(dict(op="capabilities")))
+            self.assertEqual(len(r["routes"]), 85)
+            self.assertEqual(r["maxBytes"], 4 * 1024**2)
+            self.assertNotIn("resourceProfile", r)
+            self.assertFalse(any(x["source"] == "arrangement-zip@1" for x in r["routes"]))
+            for route in worker.capabilities(True)["routes"]:
+                if route["source"] in ("arrangement@1", "arrangement-zip@1"):
+                    self.assertIn("renderClips", route["options"])
+                    self.assertEqual(route["renderBits"], 24)
+            self.assertFalse(r["routes"][2]["codecInstalled"])
+            self.failure(VOCAL[0], SOURCE, "unsupported", "CODEC_REQUIRED")
+
+    def test_arranged_voices(self):
+        score = json.loads(SOURCE)
+        score["timeline"]["meterChanges"].append(dict(at=3840, numerator=3, denominator=4))
+        score["timeline"]["tempoChanges"].append(dict(at=3840, bpm=93))
+        for target in worker.arrangement.TARGETS:
+            route = dict(source=worker.CORE, target=target, options=dict(profile="voices-v1", voiceIds=["v.lead"]))
+            h, data = convert(route, json.dumps(score).encode())
+            tempos, meters, lanes = worker.arrangement.decode(target, data)
+            self.assertEqual(tempos[-1], (4 * (705600000 if target == "svp@113" else 480), 93))
+            self.assertEqual(meters[-1], (1, 3, 4))
+            self.assertEqual((len(lanes), h["report"]["notes"]), (1, 8))
+            if target == "svp@113":
+                self.assertTrue(data.endswith(b"\0"))
+            if os.environ.get("OSTF_RUN_VOCAL_WORKER") == "1":
+                from tempfile import TemporaryDirectory
+                from libresvip.extension.manager import get_svs_plugin_by_value
+                ext = target.split("@")[0]
+                with TemporaryDirectory() as tmp:
+                    path = Path(tmp) / ("export." + ext)
+                    path.write_bytes(data)
+                    reopened = get_svs_plugin_by_value(ext).load(path, {})
+                    # LibreSVIP 2.9.3 shifts SVP meter and SVP/USTX tempo into its lead-in.
+                    offset = int(ext == "svp")
+                    self.assertEqual([(m.bar_index, m.numerator, m.denominator)
+                                      for m in reopened.time_signature_list], [(0, 4, 4), (1+offset, 3, 4)], target)
+                    if ext == "vsqx":
+                        # Known reader discrepancy. The file itself is checked above.
+                        self.assertIn("METER_READER_RISK", [w["code"] for w in h["warnings"]])
+                        self.assertEqual(reopened.song_tempo_list[1].position, 2400)
+                    else:
+                        self.assertEqual([(t.position, t.bpm) for t in reopened.song_tempo_list],
+                                         [(0, tempos[0][1]), (3840, 93)], target)
+                    self.assertEqual(len(reopened.track_list[0].note_list), 8)
+
+    def test_vocal_part_selection(self):
+        for target in worker.arrangement.TARGETS:
+            for part, count in (("all", 24), ("lead", 8), ("chorus", 16)):
+                route = dict(source=worker.CORE, target=target, options=dict(profile="voices-v1", parts=part))
+                meta, payload = convert(route, SOURCE)
+                self.assertEqual(meta["report"]["notes"], count)
+                self.assertEqual(meta["report"]["primaryTrackId"], "lead")
+                lanes = meta["report"]["lanes"]
+                self.assertEqual([x["part"] for x in lanes],
+                                 [x for x in ("lead", "chorus", "chorus") if part in (x, "all")])
+                self.assertEqual(len(worker.arrangement.decode(target, payload)[2]), len(lanes))
+        route = dict(source=worker.CORE, target="svp@113",
+                     options=dict(profile="voices-v1", parts="lead", primaryTrackId="upper"))
+        meta, _ = convert(route, SOURCE)
+        self.assertEqual(meta["report"]["lanes"][0]["voiceId"], "v.upper")
+        self.failure(dict(route, trackIds=["lower"]), SOURCE, "unsupported", "NO_NOTES")
+        route["options"]["primaryTrackId"] = "missing"
+        self.failure(route, SOURCE, "invalid", "VALUE")
+        route["options"] = dict(profile="voices-v1", parts="duet")
+        self.failure(route, SOURCE, "invalid", "VALUE")
+
+    def test_package_part_selection(self):
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="test")), SOURCE)
+        for target in worker.arrangement.TARGETS:
+            route = dict(source="ostfp@2.0.0", target=target, options=dict(profile="voices-v1", parts="chorus"))
+            meta, result = convert(route, package)
+            self.assertEqual(meta["report"]["notes"], 16)
+            self.assertEqual(result, convert(dict(route, source=worker.CORE), SOURCE)[1])
+            self.assertEqual([x["voiceId"] for x in meta["report"]["lanes"]], ["v.upper", "v.lower"])
+            _, last = replay(frame(dict(route, op="preview"), package) +
+                             frame(dict(route, op="acceptLoss", options=dict(profile="voices-v1", parts="lead")), package))
+            self.assertEqual(last[0]["status"], "stale")
+
+    def test_shared_note_voice_lyrics(self):
+        score = json.loads(SOURCE)
+        lyrics = score["lyrics"]
+        lyrics["voices"][0]["role"] = "lead"
+        lyrics["voices"].insert(0, dict(id="double", name="Double", trackId="lead",
+                                         role="backing", documentId="lite.lyrics"))
+        lyrics["alignments"].append(dict(id="double1", voiceId="double", noteIds=["lead0"], unitIds=["u1"]))
+        lyrics["alignments"].append(dict(id="double2", voiceId="double", noteIds=["lead0"], unitIds=["u2"]))
+        clip = score["tracks"][0]["clips"][0]
+        clip["vocalPerformances"] = [dict(id="doublePerf", voiceId="double", noteIds=["lead0", "lead1"])]
+        lyrics["alignments"][1].pop("voiceId")
+        data = json.dumps(score).encode()
+        route = dict(source=worker.CORE, target="svp@113", trackIds=["lead"], options=dict(profile="voices-v1"))
+        self.failure(route, data, "unsupported", "MULTIPLE_VOICES")
+        route["options"]["parts"] = "all"
+        for fmt in worker.arrangement.TARGETS:
+            route["target"] = fmt
+            meta, payload = convert(route, data)
+            double, lead = worker.arrangement.decode(fmt, payload)[2]
+            self.assertEqual([x["voiceId"] for x in meta["report"]["lanes"]], ["double", "v.lead"])
+            self.assertEqual([e[3] for e in double[1]], ["おmi", "お"])
+            self.assertEqual(lead[1][0][3], "あ")
+            self.assertEqual(len(lead[1]), 7)
+            self.assertTrue({"SHARED_NOTE", "JOINED_LYRICS"} <= {x["code"] for x in meta["warnings"]})
+            selected = dict(route, options=dict(profile="voices-v1", parts="chorus", voiceIds=["double"]))
+            self.assertEqual(worker.arrangement.decode(fmt, convert(selected, data)[1])[2], [double])
+
+    def test_part_selection_omissions(self):
+        score = json.loads(SOURCE)
+        clip = score["tracks"][0]["clips"][0]
+        clip["notes"][0]["pitchRole"] = "fixedTrigger"
+        clip["notes"][1]["enabled"] = False
+        score["lyrics"]["alignments"][2].pop("voiceId")
+        route = dict(source=worker.CORE, target="svp@113", options=dict(profile="voices-v1", parts="lead"))
+        meta, payload = convert(route, json.dumps(score).encode())
+        self.assertEqual(meta["report"]["notes"], 6)
+        self.assertEqual(worker.arrangement.decode("svp@113", payload)[2][0][1][0][3], "mi")
+        score["lyrics"]["alignments"][2]["noteIds"].append("lead1")
+        self.failure(route, json.dumps(score).encode(), "unsupported", "PARTIAL_ALIGNMENT")
+        score["lyrics"]["alignments"][2]["noteIds"].pop()
+        score["lyrics"]["voices"].append(dict(id="extra", trackId="lead", role="backing", documentId="lite.lyrics"))
+        meta, _ = convert(route, json.dumps(score).encode())
+        self.assertIn("UNASSIGNED_VOICE", [x["code"] for x in meta["warnings"]])
+        self.assertEqual([x["voiceId"] for x in meta["report"]["lanes"]], ["v.lead", None])
+        score["lyrics"]["voices"][0]["documentId"] = "other"
+        self.failure(route, json.dumps(score).encode(), "invalid", "LYRIC_DOCUMENT")
+
+    def test_voice_boundary(self):
+        score = json.loads(SOURCE)
+        route = dict(source=worker.CORE, target="ustx@0.6", options=dict(profile="voices-v1"))
+        notes = score["tracks"][0]["clips"][0]["notes"]
+        notes[1]["start"] = 0
+        h, _ = convert(route, json.dumps(score).encode())
+        self.assertEqual(h["report"]["tracks"], 4)
+        notes[0]["start"], notes[0]["duration"] = 1, 1
+        self.failure(route, json.dumps(score).encode(), "unsupported", "COLLAPSED_NOTE")
+        score["timeline"]["meterChanges"].append(dict(at=1, numerator=3, denominator=4))
+        self.failure(route, json.dumps(score).encode(), "unsupported", "MID_BAR")
+        self.failure(dict(route, options=dict(profile="voices-v1", voiceIds=["missing"])), SOURCE, "invalid", "VALUE")
+
+    def test_mixer_levels_and_pan(self):
+        model = (ROOT / "mixer.json").read_bytes()
+        route = dict(source="arrangement@1", target=worker.DAW)
+        back = dict(source=worker.DAW, target="arrangement@1")
+        meta, payload = convert(route, model)
+        expected = dict(channels=2, masters=1, decibelVolumes=2, linearPanPoints=2,
+                        heldPanPoints=0, mixedPanCurves=0)
+        self.assertEqual(meta["report"]["mixer"], expected)
+        meta, restored = convert(back, payload)
+        self.assertEqual(meta["report"]["mixer"], expected)
+        self.assertEqual(json.loads(restored), json.loads(model))
+        mixed = model.replace(b'"interpolation":"linear"', b'"interpolation":"hold"', 1)
+        meta, payload = convert(route, mixed)
+        self.assertIn("MIXED_PAN_INTERPOLATION", [w["code"] for w in meta["warnings"]])
+        self.assertEqual(meta["report"]["mixer"]["mixedPanCurves"], 1)
+        self.assertEqual(json.loads(convert(back, payload)[1]), json.loads(mixed))
+
+    def test_mixer_rejections(self):
+        model = (ROOT / "mixer.json").read_bytes()
+        route = dict(source="arrangement@1", target=worker.DAW)
+        for change in (model.replace(b'"decibel"', b'"linear"', 1),
+                       model.replace(b'"-6"', b'"--6"'), model.replace(b'"0.25"', b'"-0.25"'),
+                       model.replace(b'"0.8"', b'"1.2"')):
+            self.failure(route, change, "invalid", "VALUE")
+        self.failure(route, model.replace(b'"interpolation":"linear"', b'"interpolation":"cubic"'),
+                     "unsupported", "INTERPOLATION")
+        volume = model.replace(b'"id":"pan",', b'').replace(b'"unit":"decibel"', b'"id":"pan","unit":"decibel"', 1)
+        self.failure(route, volume, "unsupported", "INTERPOLATION")
+
+    def test_editable_archive(self):
+        route = dict(source="arrangement@1", target=worker.DAW)
+        back = dict(source=worker.DAW, target="arrangement@1")
+        model = (ROOT / "arrangement.json").read_bytes()
+        h, payload = convert(route, model)
+        self.assertEqual((h["report"]["tracks"], h["report"]["notes"]), (1, 1))
+        _, restored = convert(back, payload)
+        self.assertEqual(json.loads(restored), json.loads(model))
+        changed = restored.replace(b'"key":"60"', b'"key":"61"')
+        self.assertNotEqual(restored, changed)
+        _, updated = convert(route, changed)
+        with ZipFile(BytesIO(updated)) as z:
+            self.assertEqual(ET.fromstring(z.read("project.xml")).find(".//Note").get("key"), "61")
+        self.failure(route, changed.replace(b'"key":"61"', b'"key":"128"'), "invalid", "VALUE")
+        self.failure(route, changed.replace(b'"hold"', b'"linear"'), "unsupported", "INTERPOLATION")
+        self.failure(route, changed.replace(b'"track":"a"', b'"track":"b"'), "invalid", "VALUE")
+
+    def wave_model(self):
+        import base64
+        import wave
+        buf = BytesIO()
+        with wave.open(buf, "wb") as wav:
+            wav.setparams((1, 2, 24000, 0, "NONE", ""))
+            wav.writeframes(bytes(480))
+        model = json.loads((ROOT / "arrangement.json").read_bytes())
+        model["assets"]["audio/test.wav"] = base64.b64encode(buf.getvalue()).decode()
+        clip = model["project"][2][-1][2][0][2][0][2][0][2][0]
+        clip[1] = dict(time="0", duration="0.02", contentTimeUnit="seconds", playStart="0")
+        clip[2] = [["Audio", dict(channels="1", sampleRate="24000", duration="0.01"),
+                    [["File", dict(path="audio/test.wav"), []]]]]
+        model["project"][2][2][2][0][1]["contentType"] = "audio"
+        route = dict(source="arrangement@1", target=worker.DAW)
+        return model, clip, route, buf
+
+    def test_render_clip_source_trim_and_sharing(self):
+        import base64
+        import copy
+        import wave
+        model, clip, route, buf = self.wave_model()
+        original = bytearray(buf.getvalue())
+        original[44:] = struct.pack("<240h", *range(240))
+        raw = bytes(original)
+        model["assets"]["audio/test.wav"] = base64.b64encode(raw).decode()
+        clip[1].update(playStart=".001", enable="false")
+        model["project"][2][-1][2][0][2][0][2][0][2].append(copy.deepcopy(clip))
+        edit = dict(clip=0, sourceSha256=sha256(raw).hexdigest(), sourceFrames=2)
+        route["options"] = dict(renderClips=[edit])
+        meta, out = convert(route, json.dumps(model).encode())
+        result, = meta["report"]["renderedClips"]
+        self.assertEqual(result["paddedFrames"], 238)
+        with ZipFile(BytesIO(out)) as z:
+            self.assertEqual(z.read("audio/test.wav"), raw)
+            first, second = ET.fromstring(z.read("project.xml")).findall(".//Clip")
+            self.assertEqual(first.get("enable"), "false")
+            self.assertEqual(second.get("playStart"), ".001")
+            rendered = z.read(first.find("Audio/File").get("path"))
+            self.assertEqual(sha256(rendered).hexdigest(), result["sha256"])
+            with wave.open(BytesIO(rendered)) as w:
+                self.assertEqual(w.readframes(240), bytes([0, 24, 0, 0, 25, 0]) + bytes(714))
+        model["assets"]["audio/test.wav"] = raw
+        bundle = worker.archive_model.write_bundle(model, worker.require)
+        _, big = worker.prepare(dict(route, source="arrangement-zip@1"), bundle, large=True)
+        self.assertEqual(big, out)
+
+    def test_render_stereo_clipping_and_fades(self):
+        import base64
+        import wave
+        model, clip, route, _ = self.wave_model()
+        buf = BytesIO()
+        with wave.open(buf, "wb") as wav:
+            wav.setparams((2, 3, 24000, 0, "NONE", ""))
+            wav.writeframes(bytes.fromhex("ffff7f000080") * 240)
+        model["assets"]["audio/test.wav"] = base64.b64encode(buf.getvalue()).decode()
+        clip[2][0][1]["channels"] = "2"
+        clip[1].update(loopStart="0", loopEnd=".01", duration=".04", fadeInTime=".02", fadeOutTime=".02")
+        route["options"] = dict(renderClips=[dict(clip=0, gainDb=12, sourceSha256=sha256(buf.getvalue()).hexdigest())])
+        meta, out = convert(route, json.dumps(model).encode())
+        self.assertIn("PCM_CLIPPED", [w["code"] for w in meta["warnings"]])
+        self.assertGreater(meta["report"]["renderedClips"][0]["clippedSamples"], 0)
+        with ZipFile(BytesIO(out)) as z:
+            node = ET.fromstring(z.read("project.xml")).find(".//Clip")
+            self.assertNotIn("loopStart", node.attrib)
+            self.assertNotIn("fadeInTime", node.attrib)
+            with wave.open(BytesIO(z.read(node.find("Audio/File").get("path")))) as w:
+                self.assertEqual(w.readframes(1), bytes(6))
+                w.setpos(240)
+                self.assertEqual(w.readframes(1), bytes.fromhex("ffff7f000080"))
+
+    def test_render_absolute_frame_rounding(self):
+        model, clip, route, buf = self.wave_model()
+        # 0.6 to 240.2 frames becomes [1, 240), not a 240-frame window.
+        clip[1].update(time=".00005", duration=".0199666666666667")
+        route["options"] = dict(renderClips=[dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest())])
+        meta, archive = convert(route, json.dumps(model).encode())
+        self.assertEqual(meta["report"]["renderedClips"][0]["frames"], 239)
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(normalizeAudio=True))
+        meta, _ = convert(back, archive)
+        self.assertEqual(meta["report"]["audioWindows"][0]["frameCount"], 239)
+
+    def test_rate_warp_trim_phase_loop_and_delay(self):
+        import base64
+        import wave
+        model, clip, route, buf = self.wave_model()
+        raw = buf.getvalue()[:44] + struct.pack("<240h", *range(240))
+        model["assets"]["audio/test.wav"] = base64.b64encode(raw).decode()
+        clip[1].update(playStart=".001", duration=".03")
+        warp = dict(cycleBeats=.02, phase=.25, leadingBeats=.005, markers=[[.5, .25]], loop=True)
+        edit = dict(clip=0, sourceSha256=sha256(raw).hexdigest(), sourceFrames=120, warp=warp)
+        route["options"] = dict(renderClips=[edit])
+        meta, data = convert(route, json.dumps(model).encode())
+        report = meta["report"]["renderedClips"][0]
+        self.assertEqual((report["leadingFrames"], report["paddedFrames"]), (60, 0))
+        with ZipFile(BytesIO(data)) as z:
+            with wave.open(BytesIO(z.read("audio/"+report["sha256"]+".wav"))) as w:
+                samples = w.readframes(360)
+        def value(i):
+            return int.from_bytes(samples[3*i:3*i+3], "little", signed=True)
+        self.assertEqual([value(i) for i in (59, 60, 61, 120, 240)], [0, 39*256, 39*256+64, 54*256, 24*256])
+        warp.update(loop=False, limitBeats=.005)
+        meta, _ = convert(route, json.dumps(model).encode())
+        self.assertEqual(meta["report"]["renderedClips"][0]["paddedFrames"], 240)
+
+    def test_warp_diagnostics(self):
+        model, clip, route, buf = self.wave_model()
+        edit = dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest())
+        source = json.dumps(model).encode()
+        pitch = dict(start=0, end=.6, semitones=7)
+        checks = [
+            (dict(warp=dict(cycleBeats=1, markers=[[.3,.6],[.8,.5]])), "invalid", "MARKER_ORDER"),
+            (dict(warp=dict(phase=1.01)), "invalid", "TIMING"),
+            (dict(warp=dict(loop=True, limitBeats=1)), "unsupported", "LOOP_LIMIT"),
+            (dict(warp=dict(preservePitch=True)), "invalid", "CYCLE_REQUIRED"),
+            (dict(pitchRanges=[pitch, dict(pitch, start=.5, end=1)]), "invalid", "PITCH_RANGE"),
+            (dict(pitchRanges=[dict(pitch, semitones=25)]), "invalid", "PITCH_RANGE"),
+            (dict(pitchRanges=[dict(pitch, end=.0001)]), "unsupported", "PITCH_GRID"),
+            (dict(pitchRanges=[pitch]), "unsupported", "STRETCH_REQUIRED"),
+            (dict(warp=dict(cycleBeats=1, preservePitch=True)), "unsupported", "STRETCH_REQUIRED")]
+        with patch("ostf_sdk._clip_warp.backend", return_value=None):
+            for changes, status, code in checks:
+                route["options"] = dict(renderClips=[dict(edit, **changes)])
+                self.failure(route, source, status, code)
+            for item in worker.capabilities(True)["routes"]:
+                if item.get("rateWarp"):
+                    self.assertFalse(item["preservePitch"] or item["pitchRanges"])
+            clip[1].update(loopStart="0", loopEnd=".01")
+            self.failure(route, json.dumps(model).encode(), "unsupported", "DOUBLE_LOOP")
+
+    def test_optional_pitch_and_warp(self):
+        from ostf_sdk._clip_warp import backend
+        if backend() is None:
+            self.skipTest("optional native clip backend")
+        model, clip, route, buf = self.wave_model()
+        clip[1].update(duration=".045")
+        edit = dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest(),
+                    pitchRanges=[dict(start=.125, end=.875, semitones=-3)],
+                    warp=dict(cycleBeats=.02, loop=True, preservePitch=True, phase=.5))
+        route["options"] = dict(renderClips=[edit])
+        meta, data = convert(route, json.dumps(model).encode())
+        result = meta["report"]["renderedClips"][0]
+        self.assertEqual((result["frames"], result["pitchRanges"], result["paddedFrames"]), (540, 1, 0))
+        self.assertTrue(result["nativeStretch"] and result["pitchPreserved"])
+        self.assertEqual(convert(route, json.dumps(model).encode())[1], data)
+
+    def test_render_clip_boundaries(self):
+        model, clip, route, buf = self.wave_model()
+        edit = dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest())
+        for changes, status, code in [
+                (dict(clip=True), "invalid", "CLIP"), (dict(sourceSha256="0"*64), "stale", "ASSET_CHANGED"),
+                (dict(sourceFrames=241), "invalid", "AUDIO_RANGE"), (dict(gainDb=25), "invalid", "GAIN"),
+                (dict(pitch=1), "unsupported", "EDIT")]:
+            route["options"] = dict(renderClips=[dict(edit, **changes)])
+            self.failure(route, json.dumps(model).encode(), status, code)
+        route["options"] = dict(renderClips=[edit, edit])
+        self.failure(route, json.dumps(model).encode(), "invalid", "CLIP")
+        route["options"] = dict(renderClips=[edit])
+        clip[1]["duration"] = "500"
+        self.failure(route, json.dumps(model).encode(), "limit", "RENDER_BYTES")
+        clip[1].update(duration=".02", playStart=".00001")
+        self.failure(route, json.dumps(model).encode(), "unsupported", "SOURCE_GRID")
+        clip[1].update(playStart="0")
+        data = json.dumps(model).encode()
+        preview = frame(dict(route, op="preview"), data)
+        edit["gainDb"] = -3
+        for msg, expected in [(frame(dict(route, op="acceptLoss"), data), "stale"),
+                              (frame(dict(op="cancel")), "cancelled")]:
+            (_, candidate), (response, body) = replay(preview + msg)
+            self.assertTrue(candidate)
+            self.assertEqual((response["status"], body), (expected, b""))
+
+    def test_audio_loop_windows(self):
+        model, clip, route, _ = self.wave_model()
+        clip[1].update(time="3.99", duration="0.0235", playStart=".002", loopStart=".001", loopEnd=".006")
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(normalizeAudio=True))
+        _, archive = convert(route, json.dumps(model).encode())
+        self.failure(back, archive, "unsupported", "AUDIO_LOOP")
+        self.failure(dict(back, options=dict(resolveAudioLoops=True)), archive, "unsupported", "OPTION")
+        back["options"]["resolveAudioLoops"] = True
+        meta, restored = convert(back, archive)
+        windows = meta["report"]["audioWindows"]
+        self.assertEqual([(w["startBeat"], w["startFrame"], w["frameCount"]) for w in windows],
+                         [(3.99, 48, 96), (3.998, 24, 120), (4.006, 24, 120)])
+        self.assertEqual(json.loads(restored), model)
+        clip[1].update(time="0", duration=".01", playStart=".012")
+        _, archive = convert(route, json.dumps(model).encode())
+        self.assertEqual([w["frameCount"] for w in convert(back, archive)[0]["report"]["audioWindows"]], [96, 24])
+        for kwargs, status, code in [
+                (dict(loopEnd=".02"), "invalid", "AUDIO_RANGE"),
+                (dict(loopEnd=".00601"), "unsupported", "LOOP_GRID"),
+                (dict(loopEnd=".006", duration="3"), "limit", "AUDIO_WINDOWS")]:
+            clip[1].update(kwargs)
+            _, archive = convert(route, json.dumps(model).encode())
+            self.failure(back, archive, status, code)
+
+    def test_embedded_wave(self):
+        model, clip, route, buf = self.wave_model()
+        _, archive = convert(route, json.dumps(model).encode())
+        with ZipFile(BytesIO(archive)) as z:
+            self.assertEqual(z.read("audio/test.wav"), buf.getvalue())
+        _, restored = convert(dict(source=worker.DAW, target="arrangement@1"), archive)
+        self.assertEqual(json.loads(restored), model)
+        self.failure(route, restored.replace(b"24000", b"44100"), "invalid", "VALUE")
+        self.failure(route, restored.replace(b"audio/test", b"../outside"), "invalid", "VALUE")
+        self.failure(route, restored.replace(b"UklG", b"AAAA"), "invalid", "VALUE")
+
+    def test_split_voices_and_versions(self):
+        score = json.loads(SOURCE)
+        first, second = score["tracks"][:2]
+        first["clips"].extend(second["clips"])
+        second["clips"] = []
+        score["lyrics"]["voices"][1]["trackId"] = first["id"]
+        for source in worker.arrangement.SOURCES:
+            score["version"] = source.split("@")[1]  # synthetic projection input, no edition conversion
+            for target in worker.arrangement.TARGETS:
+                route = dict(source=source, target=target, options=dict(profile="voices-v1"),
+                             trackIds=[first["id"]])
+                h, _ = convert(route, json.dumps(score).encode())
+                self.assertEqual((h["report"]["tracks"], h["report"]["notes"]), (2, 16))
+
+    def test_play_stop_and_shared_audio(self):
+        model, clip, route, buf = self.wave_model()
+        clip[2][0][1]["id"] = "shared"
+        clip[1] = dict(time="3.99", playStart=".001", playStop=".01", contentTimeUnit="seconds")
+        clips = model["project"][2][-1][2][0][2][0][2][0]
+        clips[2].append(["Clip", dict(time="5", duration=".006", reference="shared",
+                                      contentTimeUnit="seconds", playStop=".009"), []])
+        _, archive = convert(route, json.dumps(model).encode())
+        back = dict(source=worker.DAW, target="arrangement@1")
+        self.assertEqual(json.loads(convert(back, archive)[1]), model)
+        back["options"] = dict(normalizeAudio=True)
+        self.failure(back, archive, "unsupported", "RESOLVE_CLIP_TIMING")
+        back["options"]["resolveClipTiming"] = True
+        meta, candidate = convert(back, archive)
+        report = meta["report"]
+        self.assertEqual(report["clipTiming"]["audioReferences"], 1)
+        self.assertEqual(report["clipTiming"]["playStops"], 2)
+        self.assertEqual([(w["startFrame"], w["frameCount"]) for w in report["audioWindows"]],
+                         [(24, 216), (0, 96)])
+        with ZipFile(BytesIO(convert(route, candidate)[1])) as z:
+            self.assertEqual(z.read("audio/test.wav"), buf.getvalue())
+            a, b = ET.fromstring(z.read("project.xml")).findall(".//Clip")
+            self.assertEqual(float(a.get("duration")), .016)
+            self.assertIsNone(b.get("reference"))
+            self.assertIsNone(b.find("Audio").get("id"))
+        clip[1]["playStop"] = ".001"
+        self.failure(route, json.dumps(model).encode(), "invalid", "PLAY_STOP")
+
+    def test_second_based_audio_stop_at_tempo_change(self):
+        model, clip, route, _ = self.wave_model()
+        clips = model["project"][2][-1][2][0][2][0][2][0]
+        clips[1]["timeUnit"] = "seconds"
+        clip[1] = dict(time="1.995", playStop=".01", contentTimeUnit="seconds")
+        _, archive = convert(route, json.dumps(model).encode())
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(resolveClipTiming=True, normalizeAudio=True))
+        meta, resolved = convert(back, archive)
+        window, = meta["report"]["audioWindows"]
+        self.assertEqual((window["startBeat"], window["frameCount"]), (3.99, 240))
+        with ZipFile(BytesIO(convert(route, resolved)[1])) as z:
+            node = ET.fromstring(z.read("project.xml")).find(".//Clip")
+            self.assertEqual(float(node.get("duration")), .0175)
+
+    def test_warped_asset(self):
+        model, clip, route, buf = self.wave_model()
+        clip[1] = dict(time="0", playStart=".005", playStop=".025", contentTimeUnit="beats")
+        audio = clip[2][0]
+        points = [["Warp", dict(time=t, contentTime=s), []]
+                  for t, s in [("0", "0"), (".015", ".0025"), (".03", ".01")]]
+        clip[2] = [["Warps", dict(contentTimeUnit="seconds", id="map"), [audio] + points]]
+        group = model["project"][2][-1][2][0][2][0][2][0]
+        group[2].append(["Clip", dict(time="2", duration=".03", reference="map"), []])
+        _, archive = convert(route, json.dumps(model).encode())
+        back = dict(source=worker.DAW, target="arrangement@1")
+        self.assertEqual(json.loads(convert(back, archive)[1]), model)
+        back["options"] = dict(resolveClipTiming=True, normalizeAudio=True, resolveNotes=True)
+        meta, candidate = convert(back, archive)
+        self.assertEqual(meta["report"]["clipTiming"]["warpClips"], 2)
+        windows = meta["report"]["audioWindows"]
+        self.assertEqual([(w["startFrame"], w["frameCount"]) for w in windows], [(20, 160), (0, 240)])
+        self.assertEqual(windows[0]["warp"]["markers"], [[.5, .25]])
+        edit = dict(clip=0, sourceSha256=sha256(buf.getvalue()).hexdigest())
+        render = dict(route, options=dict(renderClips=[edit]))
+        meta, printed = convert(render, candidate)
+        self.assertEqual(meta["report"]["renderedClips"][0]["frames"], 240)
+        with ZipFile(BytesIO(printed)) as z:
+            self.assertEqual(z.read("audio/test.wav"), buf.getvalue())
+            a, b = ET.fromstring(z.read("project.xml")).findall(".//Clip")
+            self.assertIsNotNone(a.find("Audio"))
+            self.assertIsNotNone(b.find("Warps"))
+        edit["warp"] = dict(phase=.5)
+        self.failure(render, candidate, "unsupported", "WARP_CONFLICT")
+        for value, code in [("0", "WARP_ORDER"), (".02", "WARP_COVERAGE")]:
+            points[-1][1]["time"] = value
+            self.failure(route, json.dumps(model).encode(), "invalid", code)
+        points[-1][1]["time"] = ".03"
+        points[-1][1]["contentTime"] = ".011"
+        self.failure(route, json.dumps(model).encode(), "invalid", "WARP_RANGE")
+
+    def test_seconds_and_note_stop(self):
+        model = json.loads((ROOT / "arrangement.json").read_bytes())
+        clips = model["project"][2][-1][2][0][2][0][2][0]
+        clips[1]["timeUnit"] = "seconds"
+        clip = clips[2][0]
+        clip[1] = dict(time="1.5", playStart="0", playStop="2.5", contentTimeUnit="beats")
+        clip[2][0][2][0][1].update(time="2", duration="1")
+        route = dict(source="arrangement@1", target=worker.DAW)
+        _, archive = convert(route, json.dumps(model).encode())
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(resolveClipTiming=True, resolveNotes=True))
+        meta, resolved = convert(back, archive)
+        self.assertEqual(meta["report"]["clipTiming"]["secondsGroups"], 1)
+        with ZipFile(BytesIO(convert(route, resolved)[1])) as z:
+            clip = ET.fromstring(z.read("project.xml")).find(".//Clip")
+            self.assertEqual((float(clip.get("time")), float(clip.get("duration"))), (3, 2.5))
+            self.assertEqual(float(clip.find("Notes/Note").get("duration")), .5)
+
+    def test_loop_partial_gates(self):
+        model = json.loads((ROOT / "arrangement.json").read_bytes())
+        clip = model["project"][2][-1][2][0][2][0][2][0][2][0]
+        clip[1].update(time="4", duration="4", loopStart="1", loopEnd="3")
+        note = clip[2][0][2][0]
+        note[1].update(time=".5", duration="1.5")
+        out = dict(source="arrangement@1", target=worker.DAW)
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(resolveNotes=True))
+        for offset, gates in [("0", [(.5, 1.5), (3, 1)]), ("1.5", [(0,.5), (1.5,1), (3.5,.5)]),
+                              ("3.5", [(0,.5), (1.5,1), (3.5,.5)])]:
+            clip[1]["playStart"] = offset
+            _, archive = convert(out, json.dumps(model).encode())
+            _, result = convert(back, archive)
+            with ZipFile(BytesIO(convert(out, result)[1])) as z:
+                xml = ET.fromstring(z.read("project.xml"))
+                self.assertEqual([(float(n.get("time")), float(n.get("duration")))
+                                  for n in xml.iter("Note")], gates)
+        clip[1].update(duration="1000000")
+        self.failure(back, convert(out, json.dumps(model).encode())[1], "limit", "EXPANSION")
+
+    def test_resolve_notes(self):
+        route = dict(source="arrangement@1", target=worker.DAW)
+        back = dict(source=worker.DAW, target="arrangement@1", options=dict(resolveNotes=True))
+        model = json.loads((ROOT / "arrangement.json").read_bytes())
+        clips = model["project"][2][-1][2][0][2][0][2][0]
+        clip = clips[2][0]
+        clip[1]["playStart"] = "1"
+        notes = clip[2][0]
+        notes[1]["id"] = "shared"
+        notes[2][0][1]["time"] = "1"
+        clips[2].append(["Clip", dict(reference="shared", time="6", duration="2"), []])
+
+        def project():
+            _, data = convert(route, json.dumps(model).encode())
+            _, resolved = convert(back, data)
+            _, archive = convert(route, resolved)
+            with ZipFile(BytesIO(archive)) as z:
+                return ET.fromstring(z.read("project.xml"))
+
+        root = project()
+        self.assertEqual([float(c.get("time")) + float(n.get("time"))
+                          for c in root.iter("Clip") for n in c.iter("Note")], [2, 4, 7])
+        clips[2].pop()
+        clips[1]["timeUnit"] = "seconds"
+        clip[1] = dict(time="2", duration="2", contentTimeUnit="beats")
+        root = project()
+        self.assertEqual(root.find(".//Clip").get("time"), "4")
+        self.assertEqual(root.find(".//Clip").get("duration"), "3")
+        self.assertEqual(root.find(".//Note").get("time"), "1")
+
+    def test_notation(self):
+        raw = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
+        incoming = dict(source="musicxml@4.0", target=worker.CORE)
+        meta, score = convert(incoming, raw)
+        self.assertEqual(meta["report"]["voices"], 2)
+        for target in ("mxl@4.0", "musicxml@4.0"):
+            meta, data = convert(dict(source=worker.CORE, target=target), score)
+            self.assertTrue(meta["report"]["projectionChecked"])
+            _, again = convert(dict(source=target, target=worker.CORE), data)
+            self.assertEqual(json.loads(again)["notation"], json.loads(score)["notation"])
+        self.failure(dict(incoming, source="mxl@4.0"), raw, "invalid", "CONTAINER")
+        self.failure(incoming, raw[:-20], "invalid", "CONTENT")
+        self.failure(dict(incoming, trackIds=["a"]), raw, "unsupported", "OPTION")
+        self.failure(incoming, b"x" * 1048577, "limit", "SCORE_SIZE")
+
+    def test_print(self):
+        score = (ROOT.parent / "score-pdf/meadow.ostf").read_bytes()
+        route = dict(source=worker.CORE, target="score-pdf@1")
+        with patch.object(worker.notation, "pdf_version", return_value=None):
+            self.failure(route, score, "unsupported", "CODEC_REQUIRED")
+        if worker.notation.pdf_version() in ("4.4.9", "4.4.10"):
+            h, doc = convert(route, score)
+            self.assertTrue(h["report"]["structureChecked"])
+            self.assertTrue(doc.startswith(b"%PDF-"))
+
+    def test_smf(self):
+        source = json.loads((ROOT / "midi.json").read_bytes())
+        for fmt in (1, 0):
+            if fmt == 0:
+                source["tracks"].pop(0)
+                source["format"] = 0
+            out = dict(source="midi-events@1", target=f"smf@{fmt}")
+            back = dict(source=out["target"], target=out["source"])
+            _, raw = convert(out, json.dumps(source).encode())
+            self.assertEqual(raw[:14], struct.pack(">4sIHHH", b"MThd", 6, fmt, 1+fmt, 960))
+            self.assertIn(bytes.fromhex("8170ff0503e3818200923c5f"), raw)
+            _, restored = convert(back, raw)
+            self.assertEqual(json.loads(restored), source)
+            self.failure(back, raw[:-1], "invalid", "TRUNCATED")
+            self.failure(back, raw[:12]+bytes.fromhex("e728")+raw[14:], "unsupported", "PPQ")
+            self.failure(out, restored.replace(b"3c5f", b"ff5f"), "invalid", "MIDI_VALUE")
+
+    def test_midi_status(self):
+        route = dict(source="smf@0", target="midi-events@1")
+
+        def file(hexdata):
+            raw = bytes.fromhex(hexdata + "00ff2f00")
+            return struct.pack(">4sIHHH4sI", b"MThd", 6, 0, 1, 480, b"MTrk", len(raw)) + raw
+
+        meta, data = convert(route, file("00903c4081403c0000f00201f7"))
+        self.assertEqual(json.loads(data)["tracks"][0][1], dict(tick=192, status=144, data="3c00"))
+        self.assertEqual(meta["warnings"][1]["code"], "OPAQUE_SYSEX")
+        self.failure(route, file("00903c4000ff0100003c00"), "invalid", "RUNNING_STATUS")
+        self.failure(route, file("80808080"), "invalid", "VLQ")
+        self.failure(route, file("00ff2f00"), "invalid", "AFTER_END")
+
+    def test_direct_midi(self):
+        for target in ("smf@0", "smf@1"):
+            route = dict(source=worker.CORE, target=target, trackIds=["lead"],
+                         options=dict(channels={"lead": 10}, missingVelocity=91))
+            h, data = convert(route, SOURCE)
+            self.assertEqual(h["report"]["notes"], 8)
+            back = dict(source=target, target=worker.CORE, options=dict(drumChannels=[10]))
+            _, score = convert(back, data)
+            root = json.loads(score)
+            track = root["tracks"][0]
+            self.assertEqual(track["trackType"], "drum")
+            self.assertEqual(track["midi"]["channel"], 10)
+            self.assertEqual(track["clips"][0]["notes"][0]["velocity"], 91)
+            self.assertEqual(root["soundSlots"][0]["midiMapping"]["note"], 62)
+            _, again = convert(dict(source=worker.CORE, target=target), score)
+            self.assertEqual(data, again)
+        model = json.loads((ROOT / "midi.json").read_bytes())
+        _, raw = convert(dict(source="midi-events@1", target="smf@1"), json.dumps(model).encode())
+        h, data = convert(dict(source="smf@1", target=worker.CORE), raw)
+        self.assertIn("LYRIC_LOSS", {w["code"] for w in h["warnings"]})
+        track = json.loads(data)["tracks"][0]
+        notes = track["clips"][0]["notes"]
+        self.assertEqual([(n["start"], n["duration"], n["releaseVelocity"]) for n in notes], [(240, 480, 33)])
+        self.assertEqual([e["type"] for e in track["clips"][0]["midiEvents"]],
+                         ["programChange", "controlChange", "pitchBend"])
+        self.assertEqual(json.loads(data)["timeline"]["meterChanges"][1]["at"], 3840)
+
+    def test_midi_note_pairing(self):
+        def midi(body):
+            events = bytes.fromhex(body+"00ff2f00")
+            return struct.pack(">4sIHHH4sI", b"MThd", 6, 0, 1, 480, b"MTrk", len(events)) + events
+        route = dict(source="smf@0", target=worker.CORE)
+        self.failure(route, midi("00903c40"), "invalid", "MISSING_OFF")
+        self.failure(route, midi("00803c40"), "invalid", "ORPHAN_OFF")
+        self.failure(route, midi("00903c4000903c00"), "invalid", "ZERO_GATE")
+        raw = midi("00903c4001903c4101903c0001803c08")
+        self.failure(route, raw, "unsupported", "OVERLAPPING_PITCH")
+        h, data = convert(dict(route, options=dict(overlap="fifo")), raw)
+        self.assertIn("AMBIGUOUS_GATE", {w["code"] for w in h["warnings"]})
+        self.assertEqual([n["duration"] for n in json.loads(data)["tracks"][0]["clips"][0]["notes"]], [2, 2])
+
+    def test_chordpro(self):
+        route = dict(source=worker.CORE, target="chordpro@1")
+        score = json.loads(SOURCE)
+        score["song"]["title"] = "Title\n{title: injected}"
+        score["harmony"]["chords"][0]["label"] = "F#m7"
+        score["timeline"]["sections"] = [dict(name="Verse", start=0)]
+        h, text = convert(route, json.dumps(score).encode())
+        self.assertEqual(text.count(b"{title:"), 1)
+        self.assertIn(b"{comment: Verse}\n[F#m7]", text)
+        self.assertIn(score["lyrics"]["phrases"][0]["text"].encode(), text)
+        self.assertEqual(h["report"]["phrases"], 1)
+        self.failure(dict(route, options=dict(documentId="missing")), SOURCE, "unsupported", "SELECT_DOCUMENT")
+
+    def test_audio_unavailable(self):
+        with patch.object(worker.pcm, "codec", return_value=None):
+            self.failure(dict(source="wav@1", target="aiff@1"), b"bad", "unsupported", "CODEC_REQUIRED")
+
+    @unittest.skipUnless(worker.pcm.codec(), "optional SoundFile 0.13.1")
+    def test_pcm_and_archive(self):
+        import wave
+        from base64 import b64decode
+        for width in (2, 3):
+            buf = BytesIO()
+            samples = bytes(range(240)) * (10*width)
+            with wave.open(buf, "wb") as wav:
+                wav.setparams((1, width, 48000, 0, "NONE", ""))
+                wav.writeframes(samples)
+            files = {"wav@1": buf.getvalue()}
+            for fmt in ("aiff@1", "flac@1"):
+                _, files[fmt] = convert(dict(source="wav@1", target=fmt), files["wav@1"])
+                name = "media/example."+fmt.split("@")[0]
+                project = f"""<Project version="1.0"><Application name="Example" version="1"/>
+                    <Structure><Track id="t" contentType="audio"/></Structure><Arrangement>
+                    <Lanes track="t" timeUnit="seconds"><Clips>
+                    <Clip time="1" duration=".04" playStart=".01">
+                    <Audio channels="1" sampleRate="48000" duration=".05"><File path="{name}"/></Audio>
+                    </Clip></Clips></Lanes></Arrangement></Project>"""
+                archive = BytesIO()
+                with ZipFile(archive, "w") as z:
+                    z.writestr("project.xml", project)
+                    z.writestr(name, files[fmt])
+                route = dict(source=worker.DAW, target="arrangement@1", options=dict(normalizeAudio=True))
+                preview, candidate = convert(route, archive.getvalue())
+                window = preview["report"]["audioWindows"][0]
+                self.assertEqual((window["startBeat"], window["startFrame"], window["frameCount"]), (2, 480, 1920))
+                raw = b64decode(next(iter(json.loads(candidate)["assets"].values())))
+                with wave.open(BytesIO(raw)) as wav:
+                    self.assertEqual(wav.readframes(2400), samples)
+                _, output = convert(dict(source="arrangement@1", target=worker.DAW), candidate)
+                with ZipFile(BytesIO(output)) as z:
+                    clip = ET.fromstring(z.read("project.xml")).find(".//Clip")
+                    self.assertEqual((clip.get("time"), clip.get("duration"), clip.get("playStart")),
+                                     ("2", "0.08", ".01"))
+            for src, dst in worker.pcm.PAIRS:
+                h, result = convert(dict(source=src, target=dst), files[src])
+                self.assertEqual(h["report"]["frames"], 2400)
+                self.assertEqual(result, files[dst])
+        self.failure(dict(source="flac@1", target="wav@1"), files["aiff@1"], "invalid", "AUDIO_TYPE")
+
+    def test_score_package(self):
+        for src, target, data in ((worker.CORE, "ostfp@2.0.0", SOURCE),
+                                  ("ostf@5.4.0", "ostfp@1.4.0",
+                                   (ROOT.parents[1] / "5.4/02-expanded-song.ostf").read_bytes())):
+            out = dict(source=src, target=target, options=dict(projectId="test"))
+            back = dict(source=target, target=src)
+            _, package = convert(out, data)
+            h, score = convert(back, package)
+            self.assertEqual(score, data)
+            self.assertEqual(h["report"]["scoreSha256"], sha256(data).hexdigest())
+            self.failure(dict(back, target="ostf@5.2.0"), package, "unsupported", "ROUTE")
+            with ZipFile(BytesIO(package)) as z:
+                raw = {k: z.read(k) for k in z.namelist()}
+            buf = BytesIO()
+            with ZipFile(buf, "w") as z:
+                for name, value in raw.items():
+                    z.writestr(name, value + (b" " if name == h["report"]["scorePath"] else b""))
+            self.failure(back, buf.getvalue(), "invalid", "DIGEST")
+
+    def test_direct_package(self):
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="test")), SOURCE)
+        for target in ("smf@1", "smf@0", "chordpro@1", "svp@113", "ustx@0.6", "vsqx@4"):
+            opts = dict(profile="voices-v1") if target in worker.arrangement.TARGETS else {}
+            route = dict(source="ostfp@2.0.0", target=target, options=opts)
+            h, result = convert(route, package)
+            self.assertEqual(result, convert(dict(route, source=worker.CORE), SOURCE)[1])
+            self.assertIn("SCORE_ONLY", {w["code"] for w in h["warnings"]})
+            first, last = replay(frame(dict(route, op="preview"), package) +
+                                 frame(dict(route, op="acceptLoss"), package+b"x"))
+            self.assertEqual(last[0]["status"], "stale")
+
+    def test_large_profile(self):
+        import runpy
+        fixture = runpy.run_path(str(ROOT / "check_large.py"))["fixture"]
+        data, digest = fixture()
+        route = dict(source=worker.DAW, target="arrangement-zip@1")
+        request = frame(dict(route, op="preview"), data)
+        self.assertEqual(replay(request)[0][0]["status"], "limit")
+        caps = replay(frame(dict(op="capabilities")), large=True)[0][0]
+        self.assertEqual(caps["resourceProfile"], "large-media-v1")
+        self.assertEqual(caps["maxBytes"], 76*1024**2)
+        preview, decision = replay(request+frame(dict(route, op="acceptLoss"), data), large=True)
+        self.assertEqual(decision[0]["status"], "ok")
+        self.assertEqual(preview[1], decision[1])
+        with ZipFile(BytesIO(preview[1])) as z:
+            assets = json.loads(z.read("arrangement.json"))["assets"]
+            name = "audio/silence0.wav"
+            self.assertEqual(assets[name], digest)
+            self.assertEqual(sha256(z.read(name)).hexdigest(), digest)
+            damaged = BytesIO()
+            with ZipFile(damaged, "w") as bad:
+                bad.writestr(name, b"modified")
+                bad.writestr("arrangement.json", z.read("arrangement.json"))
+        reverse = dict(source=route["target"], target=route["source"], op="preview")
+        error, = replay(frame(reverse, damaged.getvalue()), large=True)
+        self.assertEqual(error[0]["error"]["code"], "DIGEST")
+        self.assertEqual(error[1], b"")
+        for tail, expected in [(frame(dict(op="cancel")), "cancelled"),
+                               (frame(dict(route, op="acceptLoss"), data[:-1]+b"!"), "stale")]:
+            _, (info, result) = replay(request+tail, large=True)
+            self.assertEqual((info["status"], result), (expected, b""))
+
+    def test_large_policy(self):
+        for src, dst, mib in [(worker.CORE, "musicxml@4.0", 4), ("wav@1", "flac@1", 16),
+                              (worker.DAW, "arrangement-zip@1", 76), (worker.DAW, worker.CORE, 4)]:
+            header = frame(dict(source=src, target=dst, op="preview"))
+            blob = header[:4] + struct.pack(">I", mib*1024**2 + 1) + header[8:]
+            self.assertEqual(replay(blob, large=True)[0][0]["status"], "limit")
+        for size, count in [(16*1024**2+1, 1), (16*1024**2, 5)]:
+            from types import SimpleNamespace
+            items = [SimpleNamespace(filename=str(i), orig_filename=str(i), file_size=size,
+                                     flag_bits=0, compress_type=8) for i in range(count)]
+            with self.assertRaises(worker.Problem) as failure:
+                worker.archive_model.check_members(SimpleNamespace(infolist=lambda: items), {}, worker.require)
+            self.assertEqual(failure.exception.status, "limit")
+
+    def test_voice_import_clocks(self):
+        score = json.loads(SOURCE)
+        score["timeline"]["meterChanges"].append(dict(at=3840, numerator=3, denominator=4))
+        score["timeline"]["tempoChanges"].append(dict(at=3840, bpm=93))
+        for fmt in worker.arrangement.TARGETS:
+            req = dict(source=worker.CORE, target=fmt, options=dict(profile="voices-v1"))
+            _, external = convert(req, json.dumps(score).encode())
+            meta, data = convert(dict(source=fmt, target=worker.CORE), external)
+            result = json.loads(data)
+            self.assertEqual(meta["report"]["notes"], 24)
+            self.assertEqual(result["timeline"]["tempoChanges"][1], dict(at=1920, bpm=93))
+            self.assertEqual(result["timeline"]["meterChanges"][1], dict(at=1920, numerator=3, denominator=4))
+            _, restored = convert(req, data)
+            self.assertEqual(worker.arrangement.decode(fmt, restored), worker.arrangement.decode(fmt, external))
+            if fmt == "vsqx@4":
+                self.assertIn(b"<t>3840</t><v>9300</v>", restored)
+                self.assertIn(b"<m>2</m><nu>3</nu>", restored)
+
+    def test_voice_invalid_import(self):
+        for fmt in worker.arrangement.TARGETS:
+            _, payload = convert(dict(source=worker.CORE, target=fmt, options=dict(profile="voices-v1")), SOURCE)
+            route = dict(source=fmt, target=worker.CORE)
+            if fmt == "svp@113":
+                obj = json.loads(payload[:-1])
+                obj["tracks"][0]["mainRef"]["pitchOffset"] = 12
+                self.failure(route, json.dumps(obj).encode(), "unsupported", "GROUP")
+                obj["tracks"][0]["mainRef"]["pitchOffset"] = 0
+                obj["tracks"][0]["mainGroup"]["notes"][0]["duration"] = 1
+                self.failure(route, json.dumps(obj).encode(), "unsupported", "OFF_GRID")
+            elif fmt == "vsqx@4":
+                self.failure(route, payload.replace(b"<preMeasure>1", b"<preMeasure>2"), "unsupported", "CLOCK")
+                self.failure(route, payload.replace(b"<dur>480", b"<dur>99999"), "invalid", "PART_BOUNDS")
+                self.failure(route, b"<!DOCTYPE x>"+payload, "invalid", "XML")
+            else:
+                self.failure(route, payload+b"resolution: 480\n", "invalid", "DUPLICATE_KEY")
+                self.failure(route, payload.replace(b"wave_parts: []", b"wave_parts: [{}]"), "unsupported", "AUDIO")
+
+    def test_svp_exact_clock(self):
+        score = json.loads(SOURCE)
+        score["tracks"][0]["clips"][0]["notes"][0]["duration"] -= 1
+        _, svp = convert(dict(source=worker.CORE, target="svp@113"), json.dumps(score).encode())
+        h, restored = convert(dict(source="svp@113", target=worker.CORE), svp)
+        self.assertEqual(h["report"]["ppq"], 960)
+        self.assertEqual(json.loads(restored)["tracks"][0]["clips"][0]["notes"][0]["duration"], 959)
+
+    def test_round_trip(self):
+        a, project = convert(OUT, SOURCE)
+        b, core = convert(BACK, project)
+        if os.getenv("OSTF_DAWPROJECT_XSD"):
+            from lxml import etree
+            root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+            with ZipFile(BytesIO(project)) as archive:
+                for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                    etree.XMLSchema(etree.parse(str(root / schema))).assertValid(etree.fromstring(archive.read(name)))
+        for r, expect in zip((a, b), CASES["expected"][:2]):
+            for key in ("tracks", "notes"):
+                self.assertEqual(r["report"][key], expect[key])
+        self.assertEqual(a["report"]["defaultedVelocityCount"], 24)
+        self.assertEqual(b["report"]["durationTicks"], 3840)
+        self.assertEqual(a["report"]["outputSha256"], b["report"]["sourceSha256"])
+        x, y = json.loads(SOURCE), json.loads(core)
+        self.assertEqual((x["ppq"], y["ppq"]), (CASES["sourcePpq"], CASES["outputPpq"]))
+        for left, right in zip(x["tracks"], y["tracks"], strict=True):
+            for i, j in zip(left["clips"][0]["notes"], right["clips"][0]["notes"], strict=True):
+                self.assertEqual((i["start"], i["duration"], i["pitch"], 92),
+                                 (j["start"]*2, j["duration"]*2, j["pitch"], j["velocity"]))
+
+    def test_boundary_and_selection(self):
+        for velocity in (1, 127):
+            route = dict(OUT, trackIds=["upper"], options=dict(missingVelocity=velocity))
+            a, data = convert(route, SOURCE)
+            self.assertEqual(a["report"]["notes"], 8)
+            self.assertEqual(worker.daw.read_daw(data)["tracks"][0]["notes"][0]["velocity"], velocity)
+        self.failure(dict(OUT, trackIds=["missing"]), SOURCE, "invalid", "TRACK_ID")
+        self.failure(dict(OUT, options=dict(missingVelocity=128)), SOURCE, "invalid", "VELOCITY")
+        self.failure(dict(OUT, options=dict(keepAudio=True)), SOURCE, "unsupported", "OPTION")
+        self.failure(dict(OUT, target="svp@999"), SOURCE, "unsupported", "ROUTE")
+
+    def test_one_tick_and_shared_voice(self):
+        score = json.loads(SOURCE)
+        note = score["tracks"][0]["clips"][0]["notes"][0]
+        note.update(start=2, duration=958)
+        _, payload = convert(OUT, json.dumps(score).encode())
+        actual = worker.daw.read_daw(payload)["tracks"][0]["notes"][0]
+        self.assertEqual((actual["start"], actual["end"]), (1, 480))
+        score["lyrics"]["voices"][1]["trackId"] = "lead"
+        self.failure(VOCAL[0], json.dumps(score).encode(), "unsupported", "VOICE_MAPPING")
+
+    def test_clock_and_notes(self):
+        for pointer, value, status, code in CASES["mutations"]:
+            score = obj = json.loads(SOURCE)
+            *steps, last = pointer[1:].split("/")
+            for part in steps:
+                obj = obj[int(part)] if isinstance(obj, list) else obj[part]
+            if isinstance(obj, list):
+                self.assertEqual(int(last), len(obj))
+                obj.append(value)
+            else:
+                obj[last] = value
+            path = self.failure(OUT, json.dumps(score).encode(), status, code)
+            self.assertTrue(pointer.startswith(path))
+
+    def test_content_and_limits(self):
+        self.failure(OUT, b"{", "invalid", "SDK.INVALID_JSON")
+        self.failure(BACK, b"PK", "invalid", "CONTENT")
+        self.failure(BACK, bundle(b"<Project>"), "invalid", "CONTENT")
+        for channel, status, code in [(17, "invalid", "NOTE"), (2, "unsupported", "CHANNEL")]:
+            xml = f'<Project version="1.0"><Structure/><Arrangement><Note channel="{channel}"/></Arrangement></Project>'
+            self.failure(BACK, bundle(xml.encode()), status, code)
+        for feature in ("TempoAutomation", "TimeSignatureAutomation", "Audio", "Pan", "Points"):
+            xml = f'<Project version="1.0"><Structure/><Arrangement><{feature}/></Arrangement></Project>'
+            self.failure(BACK, bundle(xml.encode()), "unsupported", "FEATURE")
+        for prefix in (struct.pack(">II", 65537, 0), struct.pack(">II", 2, 4194305)):
+            self.assertEqual(replay(prefix)[0][0]["status"], "limit")
+        self.assertEqual(replay(frame(dict(op="preview"), SOURCE)[:-1])[0][0]["status"], "invalid")
+
+    def test_decision_and_error(self):
+        preview = frame(dict(OUT, op="preview"), SOURCE)
+        self.assertEqual(len(replay(preview)), 1)
+        self.assertEqual(replay(preview + frame(dict(op="cancel")))[1][0]["status"], "cancelled")
+        for request, data in [(OUT, SOURCE+b" "), (dict(OUT, trackIds=["lead"]), SOURCE),
+                              (dict(OUT, options={}), SOURCE), (BACK, SOURCE)]:
+            self.assertEqual(replay(preview + frame(dict(request, op="acceptLoss"), data))[1][0]["status"], "stale")
+        with patch.object(worker.daw, "prepare", side_effect=OSError):
+            self.failure(OUT, SOURCE, "failed", "ENGINE")
+
+    @unittest.skipUnless(os.getenv("OSTF_RUN_VOCAL_WORKER") == "1", "optional pinned environment")
+    def test_installed_codecs(self):
+        source = from_core(SOURCE, True)
+        for route, expect in zip(VOCAL, CASES["expected"][2:], strict=True):
+            with self.subTest(target=route["target"]):
+                a, payload = convert(route, SOURCE)
+                self.assertIn("PRONUNCIATION_LOSS", [w["code"] for w in a["warnings"]])
+                for key in ("tracks", "notes"):
+                    self.assertEqual(a["report"][key], expect[key])
+                restored, _ = worker.vocal.prepare(payload, worker.VOCALS[route["target"]], ".ostf")
+                actual = from_core(restored, True)
+                self.assertEqual([t["notes"][0]["pitch"] for t in actual["tracks"]], expect["firstPitches"])
+                expected = dict(source, tracks=[t for t, n in zip(source["tracks"], json.loads(SOURCE)["tracks"])
+                                                if n["id"] in route["trackIds"]])
+                self.assertEqual(worker.vocal._projection(actual), worker.vocal._projection(expected))
+                # Independently inspect native clocks and lyric text, without the importing codec.
+                if route["target"] == "svp@100":
+                    doc = json.loads(payload.rstrip(b"\0"))
+                    self.assertEqual(doc["version"], 100)
+                    raw = [[(n["onset"], n["duration"], n["pitch"], n["lyrics"])
+                            for n in t["mainGroup"]["notes"]] for t in doc["tracks"]]
+                    scale = 705600000 // 480
+                elif route["target"] == "vsqx@4":
+                    doc = ET.fromstring(payload)
+                    self.assertEqual(doc.findtext("{*}masterTrack/{*}resolution"), "480")
+                    self.assertEqual(doc.findtext("{*}masterTrack/{*}preMeasure"), "1")
+                    raw = []
+                    for part in doc.findall("{*}vsTrack/{*}vsPart"):
+                        self.assertEqual(part.findtext("{*}t"), "1920")
+                        raw.append([(int(n.findtext("{*}t")), int(n.findtext("{*}dur")),
+                                     int(n.findtext("{*}n")), n.findtext("{*}y"))
+                                    for n in part.findall("{*}note")])
+                    scale = 1
+                else:
+                    import yaml
+                    doc = yaml.safe_load(payload)
+                    self.assertEqual((doc["ustx_version"], doc["resolution"]), ("0.6", 480))
+                    raw = [[(p["position"] + n["position"], n["duration"], n["tone"], n["lyric"])
+                            for n in p["notes"]] for p in doc["voice_parts"]]
+                    scale = 1
+                self.assertEqual(raw, [[(n["start"]*scale, (n["end"]-n["start"])*scale, n["pitch"], n["lyric"])
+                                        for n in t["notes"]] for t in expected["tracks"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

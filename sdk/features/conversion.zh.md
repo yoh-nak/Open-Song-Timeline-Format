@@ -18,20 +18,20 @@
 <a id="svp"></a>
 ## SVP · Synthesizer V
 
-在 Synthesizer V 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。
+在 SVP 113 和 Core 之间交换音高、时值和歌词。导出时可选择声部。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 限可信输入。不转移调声，未验证编辑器播放。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 SVP 113 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 100 仅导出。 CLI 仅限可信输入。导入每轨一声部。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
 
-在 VOCALOID 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。
+在 VSQX 4 和 Core 之间交换音高、时值和歌词。导出时可选择声部。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。输出语言编号 0。 限可信输入。不转移调声，未验证编辑器播放。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 VSQX 4 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 LibreSVIP 变拍时有偏移。 CLI 仅限可信输入。导入每轨一声部。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -45,20 +45,20 @@
 <a id="ustx"></a>
 ## USTX · OpenUtau
 
-在 OpenUtau 与 Core 之间交换音高、起止时间和歌词。每轨单音，每音符一个歌词单位。
+在 USTX 0.6 和 Core 之间交换音高、时值和歌词。导出时可选择声部。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · 开发版 Python CLI 和 LibreSVIP 2.9.3。核对三轨 24 音的音高、起止时间和歌词，验证四种格式间 12 个方向的直转。 限可信输入。不转移调声，未验证编辑器播放。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 USTX 0.6 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 CLI 仅限可信输入。导入每轨一声部。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
 
-在 Core 与 DAW 工程之间交换音符及力度。
+交换音符、混音设置及音频素材，将选定片段的编辑写入 WAV。
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Python CLI 预览。固定速度、4/4 拍、每轨一个全长片段、通道 0。不转移音频、设备和自动化。 Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) |
+| Windows x64 · CLI 1–8 轨、24 音、两个 XSD、固定速度及 4/4。验证 2049 音、混音、循环、WAV 4×16 MiB。共享 Warps 和 playStop 往返，PCM24 最大差 1。导入 48 kHz FLAC/AIFF。移调和保调需编译 Stretch 1.3.2。无插件，应用未验证。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) · [已处理 WAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音高与时间](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) |
 
 <a id="recognition"></a>
 ## 乐谱识别 · PDF / PNG → OSTF
@@ -76,7 +76,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| 预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 工作进程 v1 用 C++20 和 4.4.10 核对16小节。宿主未验证。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · 部分导入
@@ -94,4 +94,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) |
+| 预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 工作进程 v1 在 C++20 中双向核对两个声部。宿主未验证。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |

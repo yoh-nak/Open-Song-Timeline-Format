@@ -18,20 +18,20 @@ Keep the original. The Python examples report known losses on reopen. Install Li
 <a id="svp"></a>
 ## SVP · Synthesizer V
 
-Exchange pitch, timing and lyrics between Core and Synthesizer V. Use one syllable per note and one melody per track.
+Exchange pitch, timing and lyrics between SVP 113 and Core. Choose vocal parts on export.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ SVP 113. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. 100 export only. Trusted CLI inputs only. Import one voice per track. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
 
-Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable per note and one melody per track.
+Exchange pitch, timing and lyrics between VSQX 4 and Core. Choose vocal parts on export.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Language ID 0. Trusted inputs only. No tuning or editor playback verification. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ VSQX 4. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. LibreSVIP meter shift. Trusted CLI inputs only. Import one voice per track. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -45,20 +45,20 @@ Exchange pitch, timing and lyrics between Core and VOCALOID. Use one syllable pe
 <a id="ustx"></a>
 ## USTX · OpenUtau
 
-Exchange pitch, timing and lyrics between Core and OpenUtau. Use one syllable per note and one melody per track.
+Exchange pitch, timing and lyrics between USTX 0.6 and Core. Choose vocal parts on export.
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · Python CLI preview, LibreSVIP 2.9.3. Rechecked timing, pitch and lyrics on 3 tracks and 24 notes, including direct exchange between four formats. Trusted inputs only. No tuning or editor playback verification. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ USTX 0.6. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. Trusted CLI inputs only. Import one voice per track. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
 
-Exchange notes and velocity between Core and a DAW project.
+Exchange notes, mixer settings and audio. Print edits on selected clips to WAV.
 
 | Current support | Usage and evidence |
 |---|---|
-| Python CLI preview · Fixed tempo, 4/4, one full clip per track, channel 0. No audio, devices or automation. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) |
+| Windows x64 · CLI 1–8 tracks, 24 notes, XSDs. 2049 notes, mix, loops, WAV 4×16 MiB. Shared Warps and playStop round trip. Rate/stretch PCM24 delta ≤1. App untested. CLI fixed tempo and 4/4. No plugins. FLAC/AIFF import at 48 kHz. Pitch and stretch need a local build with Stretch 1.3.2. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#en) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [ZIP](../../examples/sdk/conversion-host/README.md#large) · [Printed WAV](../../examples/sdk/conversion-host/README.md#clip-render) · [Pitch and timing](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) |
 
 <a id="recognition"></a>
 ## Score recognition · PDF / PNG → OSTF
@@ -76,7 +76,7 @@ Create an A4 vector score from a Core melody or reviewed recognition candidate.
 
 | Current support | Usage and evidence |
 |---|---|
-| Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. | [Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. Worker v1 · C++20, 16 bars with 4.4.10. No host test. | [Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#en) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · import
@@ -94,4 +94,4 @@ Create a new Core score from MusicXML or exchange a multipart score with lyrics.
 
 | Current support | Usage and evidence |
 |---|---|
-| Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) |
+| Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. Worker v1 · C++20, two voices both ways. No host test. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) · [C++20](../../examples/sdk/conversion-host/README.md#en) |

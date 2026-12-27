@@ -18,20 +18,20 @@ Conserva el original y revisa las pérdidas al volver a abrirlo. Los cuatro form
 <a id="svp"></a>
 ## SVP · Synthesizer V
 
-Intercambia tono, tiempos y letra entre Synthesizer V y Core. Una sílaba por nota y una melodía por pista.
+Intercambie altura, tiempos y letra entre SVP 113 y Core. Seleccione las voces al exportar.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ SVP 113. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. 100 solo salida. CLI solo con entradas fiables. Importa una voz por pista. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
 
-Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y una melodía por pista.
+Intercambie altura, tiempos y letra entre VSQX 4 y Core. Seleccione las voces al exportar.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Idioma 0. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ VSQX 4. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. Desfase en LibreSVIP. CLI solo con entradas fiables. Importa una voz por pista. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -45,20 +45,20 @@ Intercambia tono, tiempos y letra entre VOCALOID y Core. Una sílaba por nota y 
 <a id="ustx"></a>
 ## USTX · OpenUtau
 
-Intercambia tono, tiempos y letra entre OpenUtau y Core. Una sílaba por nota y una melodía por pista.
+Intercambie altura, tiempos y letra entre USTX 0.6 y Core. Seleccione las voces al exportar.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Windows x64 · Vista previa de CLI Python con LibreSVIP 2.9.3. Se cotejaron altura, tiempos y letra en 3 pistas y 24 notas, incluidas 12 conversiones directas entre cuatro formatos. Solo archivos de confianza. Sin afinación ni prueba de reproducción en editores. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) |
+| Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ USTX 0.6. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. CLI solo con entradas fiables. Importa una voz por pista. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0
 
-Intercambia notas y velocidad entre Core y un proyecto de DAW.
+Intercambie notas, mezcla y audio. Aplique ediciones de clips seleccionados a WAV.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Vista previa CLI Python. Tempo fijo, 4/4, un clip completo por pista, canal 0. Sin audio, dispositivos ni automatización. Windows x64 · CPython 3.12.14 · 24 notes · Project.xsd / MetaData.xsd | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) |
+| Windows x64 · CLI 1–8 pistas, 24 notas, XSD. 2049 notas, mezcla, bucles, WAV 4×16 MiB. Warps compartidos y playStop de ida y vuelta. Diferencia PCM24 ≤1. App sin probar. CLI a tempo fijo y 4/4. Sin plugins. Importa FLAC y AIFF a 48 kHz. Tono y duración requieren Stretch 1.3.2 compilado aparte. | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#es) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [ZIP](../../examples/sdk/conversion-host/README.md#large.es) · [WAV procesado](../../examples/sdk/conversion-host/README.md#clip-render) · [Tono y tiempo](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) |
 
 <a id="recognition"></a>
 ## Reconocimiento · PDF / PNG → OSTF
@@ -76,7 +76,7 @@ Crea una partitura vectorial A4 de una melodía Core o de un candidato revisado.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares. | [Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) |
+| Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos de reconocimiento verificados. Sin acordes ni grupos irregulares. Proceso v1 · C++20, 16 compases con 4.4.10. Sin anfitrión. | [Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#es) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · importación
@@ -94,4 +94,4 @@ Crea una partitura Core desde MusicXML o intercambia varias partes con letra.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) |
+| Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas. Proceso v1 · C++20, dos voces en ambas direcciones. Sin anfitrión. | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) · [C++20](../../examples/sdk/conversion-host/README.md#es) |

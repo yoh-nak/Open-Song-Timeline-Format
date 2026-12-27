@@ -78,9 +78,9 @@ def _digest(value):
     return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def _convert(data, src, dst, folder):
+def _convert(data, src, dst, folder, track_ids=None):
     if src == ".ostf":
-        song = from_core(data, True)
+        song = from_core(data, True, track_ids=track_ids)
     else:
         source = folder / ("source" + src)
         source.write_bytes(data)

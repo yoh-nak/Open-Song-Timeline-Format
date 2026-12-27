@@ -35,7 +35,7 @@ def check(song, singing):
     return song
 
 
-def from_core(data, singing):
+def from_core(data, singing, *, track_ids=None, missing_velocity=100):
     parse_json(data)
     score = json.loads(data)
     timeline = score["timeline"]
@@ -51,6 +51,8 @@ def from_core(data, singing):
         validate_core_vocal_references(data, LIMIT)
     tracks = []
     for track in score["tracks"]:
+        if track_ids is not None and track["id"] not in track_ids:
+            continue
         if track["trackType"] != "melodic":
             raise ValueError("only melodic tracks")
         lyrics = {}
@@ -67,7 +69,7 @@ def from_core(data, singing):
                 or any(n.probability != 1 or n.pitch is None for n in notes)):
             raise ValueError("disabled, probabilistic or unpitched notes")
         rows = [dict(start=ticks(Fraction(n.start_tick, ppq)), end=ticks(Fraction(n.end_tick, ppq)),
-                     pitch=n.pitch, velocity=100 if n.velocity is None else n.velocity,
+                     pitch=n.pitch, velocity=missing_velocity if n.velocity is None else n.velocity,
                      lyric=lyrics.get(n.id, "")) for n in sorted(notes, key=lambda n: n.start_tick)]
         tracks.append(dict(name=track["name"], notes=rows))
     return check(dict(title=score["song"]["title"], ppq=PPQ, durationTicks=ticks(Fraction(duration, ppq)),

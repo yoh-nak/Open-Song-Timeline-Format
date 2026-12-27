@@ -1,0 +1,134 @@
+{
+  "source": "../singing/voices.ostf",
+  "sourcePpq": 960,
+  "outputPpq": 480,
+  "tempo": 96,
+  "meter": [
+    4,
+    4
+  ],
+  "routes": [
+    {
+      "source": "ostf@6.0.0",
+      "target": "dawproject@1.0",
+      "options": {
+        "missingVelocity": 92
+      }
+    },
+    {
+      "source": "dawproject@1.0",
+      "target": "ostf@6.0.0"
+    },
+    {
+      "source": "ostf@6.0.0",
+      "target": "svp@100",
+      "trackIds": [
+        "lead"
+      ]
+    },
+    {
+      "source": "ostf@6.0.0",
+      "target": "vsqx@4",
+      "trackIds": [
+        "upper",
+        "lower"
+      ]
+    },
+    {
+      "source": "ostf@6.0.0",
+      "target": "ustx@0.6",
+      "trackIds": [
+        "lead",
+        "upper",
+        "lower"
+      ]
+    }
+  ],
+  "expected": [
+    {
+      "tracks": 3,
+      "notes": 24,
+      "velocity": 92
+    },
+    {
+      "tracks": 3,
+      "notes": 24,
+      "velocity": 92
+    },
+    {
+      "tracks": 1,
+      "notes": 8,
+      "firstPitches": [
+        62
+      ]
+    },
+    {
+      "tracks": 2,
+      "notes": 16,
+      "firstPitches": [
+        65,
+        50
+      ]
+    },
+    {
+      "tracks": 3,
+      "notes": 24,
+      "firstPitches": [
+        62,
+        65,
+        50
+      ]
+    }
+  ],
+  "mutations": [
+    [
+      "/tracks/0/clips/0/notes/0/start",
+      1,
+      "unsupported",
+      "OFF_GRID"
+    ],
+    [
+      "/tracks/0/clips/0/notes/0/pitch",
+      128,
+      "invalid",
+      "PITCH"
+    ],
+    [
+      "/tracks/0/clips/0/notes/0/duration",
+      0,
+      "invalid",
+      "DURATION"
+    ],
+    [
+      "/timeline/tempoChanges/1",
+      {
+        "at": 960,
+        "bpm": 93
+      },
+      "unsupported",
+      "CLOCK_CHANGE"
+    ],
+    [
+      "/timeline/meterChanges/1",
+      {
+        "at": 3840,
+        "numerator": 8,
+        "denominator": 8
+      },
+      "unsupported",
+      "CLOCK_CHANGE"
+    ],
+    [
+      "/timeline/meterChanges/0/numerator",
+      3,
+      "unsupported",
+      "METER"
+    ],
+    [
+      "/tracks/0/clips/0/loopEnd",
+      960,
+      "unsupported",
+      "CLIP"
+    ]
+  ]
+}

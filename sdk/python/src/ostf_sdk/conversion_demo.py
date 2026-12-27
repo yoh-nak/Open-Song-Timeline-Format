@@ -1,0 +1,101 @@
+"""Wire a trusted C++ demo executable to one worker. No shell or shared files."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("client", type=Path)
+    parser.add_argument("file", nargs="?")
+    parser.add_argument("source", nargs="?")
+    parser.add_argument("target", nargs="?")
+    parser.add_argument("--track", action="append")
+    parser.add_argument("--voice", action="append")
+    parser.add_argument("--voices-v1", action="store_true")
+    parser.add_argument("--parts", choices=["all", "lead", "chorus"])
+    parser.add_argument("--primary-track")
+    parser.add_argument("--normalize-audio", action="store_true")
+    parser.add_argument("--resolve-audio-loops", action="store_true")
+    parser.add_argument("--resolve-clip-timing", action="store_true")
+    parser.add_argument("--resolve-notes", action="store_true")
+    parser.add_argument("--render-clip", action="append", help="one JSON edit object per clip")
+    parser.add_argument("--overlap", choices=["reject", "fifo"])
+    parser.add_argument("--drum-channel", type=int, action="append")
+    parser.add_argument("--large-media", action="store_true")
+    parser.add_argument("--project-id")
+    parser.add_argument("--velocity", type=int)
+    parser.add_argument("--accept-loss", action="store_true")
+    args = parser.parse_args()
+    command = [str(args.client.resolve(strict=True))]
+    flags = ["--large-media"] if args.large_media else []
+    command.extend(flags)
+    if args.file:
+        if not args.source or not args.target:
+            parser.error("specify source and target")
+        if args.large_media:
+            from ._media_limits import limits
+            if Path(args.file).stat().st_size > limits(args.source, args.target)[0]:
+                print(json.dumps(dict(v=1, status="limit", error=dict(code="FRAME", path="/"))), file=sys.stderr)
+                return 7
+        fields = dict(source=args.source, target=args.target)
+        if args.track:
+            fields["trackIds"] = args.track
+        if args.velocity is not None:
+            fields["options"] = dict(missingVelocity=args.velocity)
+        if args.primary_track and not args.parts:
+            parser.error("--primary-track requires --parts")
+        if args.voice or args.voices_v1 or args.parts:
+            if args.velocity is not None:
+                parser.error("velocity is for DAWproject notes only")
+            fields["options"] = dict(profile="voices-v1")
+            if args.parts:
+                fields["options"]["parts"] = args.parts
+            if args.primary_track:
+                fields["options"]["primaryTrackId"] = args.primary_track
+            if args.voice:
+                fields["options"]["voiceIds"] = args.voice
+        if args.project_id:
+            fields.setdefault("options", {})["projectId"] = args.project_id
+        if args.render_clip:
+            from ._json import parse_json
+            # Validate duplicates and limits, then keep JSON integers for index and frame fields.
+            for item in args.render_clip:
+                parse_json(item.encode())
+            fields.setdefault("options", {})["renderClips"] = [json.loads(item) for item in args.render_clip]
+        if args.resolve_notes:
+            fields.setdefault("options", {})["resolveNotes"] = True
+        if args.resolve_clip_timing:
+            fields.setdefault("options", {})["resolveClipTiming"] = True
+        if args.resolve_audio_loops:
+            fields.setdefault("options", {})["resolveAudioLoops"] = True
+        if args.normalize_audio or args.resolve_audio_loops:
+            fields.setdefault("options", {})["normalizeAudio"] = True
+        if args.overlap:
+            fields.setdefault("options", {})["overlap"] = args.overlap
+        if args.drum_channel:
+            fields.setdefault("options", {})["drumChannels"] = args.drum_channel
+        command.extend([args.file, json.dumps(fields)[1:]])
+        if args.accept_loss:
+            command.append("--accept-loss")
+    with subprocess.Popen([sys.executable, "-m", "ostf_sdk.conversion_worker", *flags],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
+        try:
+            with subprocess.Popen(command, stdin=worker.stdout, stdout=worker.stdin) as client:
+                worker.stdin.close()
+                worker.stdout.close()
+                try:
+                    status = client.wait(timeout=90)
+                finally:
+                    if client.poll() is None:
+                        client.kill()
+            return status or worker.wait(timeout=5)
+        finally:
+            if worker.poll() is None:
+                worker.kill()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

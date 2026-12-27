@@ -1,0 +1,124 @@
+"""DAWproject timeline bounds and source-frame plans for editable audio."""
+from bisect import bisect_right
+from copy import deepcopy
+from fractions import Fraction
+from xml.etree import ElementTree as ET
+
+from ._note_exchange import LIMIT
+
+
+def decimal(value):
+    return str(float(value))
+
+
+def warp_window(clip, require, path, duration=None):
+    """Interpolate the visible range, including trims between authored points."""
+    parent = clip.find("Warps")
+    audio = parent.find("Audio")
+    rate = int(audio.attrib["sampleRate"])
+    if duration is None:
+        duration = Fraction(clip.attrib["duration"])
+    left = Fraction(clip.get("playStart", "0"))
+    right = left + duration
+    xs, ys = [], []
+    for i, point in enumerate(parent.findall("Warp")):
+        x, y = Fraction(point.attrib["time"]), Fraction(point.attrib["contentTime"])
+        require(not xs or (x > xs[-1] and y > ys[-1]), "invalid", "WARP_ORDER", f"{path}/Warps/Warp[{i+1}]")
+        xs.append(x)
+        ys.append(y)
+    require(xs[0] <= left < right <= xs[-1], "invalid", "WARP_COVERAGE", path)
+
+    def interpolate(pos):
+        k = min(len(xs)-2, bisect_right(xs, pos)-1)
+        return ys[k] + (pos-xs[k]) * (ys[k+1]-ys[k]) / (xs[k+1]-xs[k])
+
+    begin, stop = interpolate(left), interpolate(right)
+    first, end = (int(t*rate + Fraction(1, 2)) for t in (begin, stop))
+    frames = int(Fraction(audio.attrib["duration"])*rate + Fraction(1, 2))
+    require(0 <= first < end <= frames, "invalid", "WARP_RANGE", path)
+    markers = [[float((x-left)/duration), float((y-begin)/(stop-begin))]
+               for x, y in zip(xs, ys) if left < x < right]
+    require(len(markers) <= 128, "limit", "MARKERS", path)
+    for a, b in zip([[0, 0]] + markers, markers + [[1, 1]]):
+        require(a[0] < b[0] and a[1] < b[1], "unsupported", "WARP_PRECISION", path)
+    warp = dict(cycleBeats=float(duration), markers=markers, preservePitch=audio.get("algorithm") == "stretch")
+    return dict(startBeat=float(clip.attrib["time"]), startFrame=first, frameCount=end-first,
+                sampleRate=rate, warp=warp)
+
+
+def inspect(root, clock, require, *, resolve=False):
+    """Validate references even on passthrough. Expand only on explicit request."""
+    beat = seconds = None
+    timelines = {e.get("id"): e for e in root.iter() if e.tag in ("Notes", "Audio", "Warps") and e.get("id")}
+    budget = LIMIT
+    references = bounds = warped = seconds_groups = 0
+    points = 0
+    for i, clips in enumerate(root.iter("Clips")):
+        in_seconds = clips.get("timeUnit") == "seconds"
+        if in_seconds and resolve:
+            seconds_groups += 1
+            clips.set("timeUnit", "beats")
+        for j, clip in enumerate(clips):
+            path = f"project.xml//Clips[{i+1}]/Clip[{j+1}]"
+            ref = clip.get("reference")
+            content = timelines[ref] if ref else clip[0]
+            audio = content.tag == "Audio"
+            is_warp = content.tag == "Warps"
+            require(clip.get("contentTimeUnit", "beats") == ("seconds" if audio else "beats"),
+                    "unsupported", "CONTENT_UNIT", path)
+            if is_warp:
+                require(not in_seconds and "loopStart" not in clip.attrib, "unsupported", "WARP_CLOCK", path)
+                points += len(content)-1
+                require(points <= 32768, "limit", "WARP_POINTS", path)
+            if ref and (audio or is_warp):
+                references += 1
+                if resolve:
+                    budget -= len(ET.tostring(content, encoding="utf-8"))
+                    require(budget >= 0, "limit", "EXPANSION", path)
+                    content = deepcopy(content)
+                    for elem in content.iter():
+                        elem.attrib.pop("id", None)
+                    clip.append(content)
+                    del clip.attrib["reference"]
+            start = Fraction(clip.attrib["time"])
+            duration = Fraction(clip.get("duration", "0"))
+            if "playStop" in clip.attrib:
+                bounds += 1
+                span = Fraction(clip.attrib["playStop"]) - Fraction(clip.get("playStart", "0"))
+                require(span > 0, "invalid", "PLAY_STOP", path)
+                require("loopStart" not in clip.attrib, "unsupported", "LOOP_STOP", path)
+                if in_seconds != audio:
+                    if beat is None:
+                        beat, seconds = clock(root)
+                    span = (seconds(beat(start)+span)-start if in_seconds else beat(seconds(start)+span)-start)
+                duration = min(duration, span) if duration else span
+                require(0 < duration <= 2**31, "invalid", "PLAY_STOP", path)
+                if resolve:
+                    clip.set("duration", decimal(duration))
+                    del clip.attrib["playStop"]
+            if in_seconds and resolve:
+                if beat is None:
+                    beat, seconds = clock(root)
+                require(clip.get("contentTimeUnit") is not None, "unsupported", "AMBIGUOUS_CLOCK", path)
+                require(not any(k in clip.attrib for k in ("fadeInTime", "fadeOutTime"))
+                        or clip.get("fadeTimeUnit") == "beats", "unsupported", "FADE_CLOCK", path)
+                clip.set("time", decimal(beat(start)))
+                clip.set("duration", decimal(beat(start+duration)-beat(start)))
+            if is_warp:
+                warped += 1
+                visible = ET.Element("Clip", dict(clip.attrib, duration=decimal(duration)))
+                visible.append(content)
+                warp_window(visible, require, path, duration)
+    return dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
+
+
+def for_render(clip, edit, require, path):
+    """Convert the selected, validated warp only. Never apply a second time map."""
+    require("warp" not in edit and "sourceFrames" not in edit, "unsupported", "WARP_CONFLICT", path)
+    window = warp_window(clip, require, path)
+    audio = clip.find("Warps/Audio")
+    audio.attrib.pop("algorithm", None)
+    clip[:] = [audio]
+    clip.set("contentTimeUnit", "seconds")
+    clip.set("playStart", decimal(Fraction(window["startFrame"], window["sampleRate"])))
+    return dict(edit, warp=window["warp"], sourceFrames=window["frameCount"])

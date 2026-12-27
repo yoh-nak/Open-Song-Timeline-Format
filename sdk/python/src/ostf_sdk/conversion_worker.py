@@ -1,0 +1,355 @@
+"""One bounded, host-owned conversion transaction over binary stdin/stdout."""
+from contextlib import redirect_stdout
+from importlib.metadata import PackageNotFoundError, version
+from io import BytesIO
+import json
+from pathlib import Path
+import struct
+import sys
+from tempfile import TemporaryDirectory
+from xml.etree import ElementTree as ET
+from zipfile import BadZipFile, ZipFile
+from zlib import error as DeflateError
+
+from . import SdkError, describe_capabilities
+from . import _dawproject as daw, _vocal_exchange as vocal
+from . import _vocal_arrangement as arrangement
+from . import _arrangement_archive as archive_model
+from . import _notation_worker as notation
+from . import _midi_events as midi
+from . import _score_midi as score_midi
+from . import _pcm_exchange as pcm
+from . import _chordpro as chordpro
+from . import _package_conversion as package
+from . import _media_limits as media
+from . import _vocal_import as voice_input
+from ._json import parse_json
+from ._note_exchange import LIMIT
+
+CORE, DAW = "ostf@6.0.0", "dawproject@1.0"
+VOCALS = {"svp@100": ".svp", "vsqx@4": ".vsqx", "ustx@0.6": ".ustx"}
+HEADER = 65536
+STATUS = ("ok", "lossy", "unsupported", "invalid", "failed", "stale", "cancelled", "limit")
+
+
+class Problem(Exception):
+    def __init__(self, status, code, path):
+        self.status, self.code, self.path = status, code, path
+
+
+def require(condition, status, code, path):
+    if not condition:
+        raise Problem(status, code, path)
+
+
+def available(suffix):
+    try:
+        if version("libresvip") != vocal.CODEC:
+            return False
+        from libresvip.extension.manager import get_svs_plugin_by_value
+        return get_svs_plugin_by_value(suffix[1:]) is not None
+    except (PackageNotFoundError, ImportError):
+        return False
+
+
+def capabilities(large=False):
+    binding = json.loads(describe_capabilities())["implementation"]
+    result = dict(implementation=binding, maxBytes=LIMIT, maxHeader=HEADER, maxTracks=8,
+                ppq=480, meter=[4, 4], constantTempo=True, codec=vocal.CODEC,
+                routes=[dict(source=CORE, target=DAW, options=["trackIds", "missingVelocity"]),
+                        dict(source=DAW, target=CORE, options=[])] +
+                       [dict(source=CORE, target=t, options=["trackIds"], codecInstalled=available(VOCALS[t]))
+                        for t in VOCALS] + arrangement.routes() +
+                       [dict(source=s, target=t, options=["resolveNotes", "normalizeAudio", "resolveAudioLoops"] if s == DAW else [],
+                             audioCodecInstalled=pcm.codec() is not None, profile="arrangement-v1",
+                             constantTempo=False, timeUnit="beats", maxAssets=64)
+                        for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes() + score_midi.routes() + pcm.routes() + chordpro.routes() + voice_input.routes())
+    result["routes"].extend(package.routes(result["routes"]))
+    if large:
+        media.describe(result["routes"], pcm.codec() is not None)
+        result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)
+    for route in result["routes"]:
+        if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):
+            route.update(embeddedWarps=True, playStop=True, audioReferences=True)
+            if route["source"] == DAW:
+                route["options"].append("resolveClipTiming")
+            if route["target"] == DAW:
+                route["options"] = ["renderClips"]
+                from ._clip_warp import backend
+                installed = backend() is not None
+                route.update(renderBits=24, maxRenderedClips=64, rateWarp=True,
+                             pitchRanges=installed, preservePitch=installed, maxWarpMarkers=128,
+                             stretchBackend="signalsmith-stretch@1.3.2" if installed else None)
+            route.update(panInterpolation=["hold", "linear"], volumeUnits=["linear", "decibel"])
+    return result
+
+
+def core_scope(data, ids, singing):
+    try:
+        parse_json(data)
+        score = json.loads(data)
+    except SdkError as exc:
+        raise Problem("invalid", exc.diagnostic.code, "/") from exc
+    require(isinstance(score, dict) and score.get("format") == "OSTF", "invalid", "CORE", "/format")
+    require(score.get("version") == "6.0.0", "unsupported", "VERSION", "/version")
+    tracks = score["tracks"]
+    require(isinstance(tracks, list) and tracks, "invalid", "TRACKS", "/tracks")
+    require(len(tracks) <= 8, "unsupported", "TRACK_LIMIT", "/tracks")
+    all_ids = [t["id"] for t in tracks]
+    require(len(set(all_ids)) == len(tracks), "invalid", "DUPLICATE_ID", "/tracks")
+    require(ids is None or set(ids) <= set(all_ids), "invalid", "TRACK_ID", "/trackIds")
+    ppq = score["ppq"]
+    require(type(ppq) is int and ppq > 0, "invalid", "PPQ", "/ppq")
+    timeline = score["timeline"]
+    for key in ("tempoChanges", "meterChanges"):
+        path = "/timeline/" + key
+        require(isinstance(timeline[key], list) and timeline[key], "invalid", "CLOCK", path)
+        require(len(timeline[key]) == 1, "unsupported", "CLOCK_CHANGE", path + "/1")
+    m = timeline["meterChanges"][0]
+    require((m["numerator"], m["denominator"]) == (4, 4), "unsupported", "METER", "/timeline/meterChanges/0")
+    require(type(timeline["duration"]) is int and timeline["duration"] > 0,
+            "invalid", "DURATION", "/timeline/duration")
+    require(timeline["duration"] * 480 % ppq == 0, "unsupported", "OFF_GRID", "/timeline/duration")
+    warnings = []
+    if singing:
+        for i, unit in enumerate(score["lyrics"]["units"]):
+            if unit.get("phonetics") or unit.get("pronunciation"):
+                warnings.append(dict(code="PRONUNCIATION_LOSS", path=f"/lyrics/units/{i}"))
+                break
+    for key in ("resources", "soundSlots", "notation", "mixer", "audio", "automation"):
+        if score.get(key):
+            warnings.append(dict(code="NOT_TRANSFERRED", path="/" + key))
+    if not singing and score.get("lyrics", {}).get("alignments"):
+        warnings.append(dict(code="NOT_TRANSFERRED", path="/lyrics"))
+    if timeline.get("sections"):
+        warnings.append(dict(code="NOT_TRANSFERRED", path="/timeline/sections"))
+    for i, track in enumerate(tracks):
+        path = f"/tracks/{i}"
+        if ids is not None and track["id"] not in ids:
+            warnings.append(dict(code="EXCLUDED_TRACK", path=path))
+            continue
+        if any(track.get(key) for key in ("mixer", "automation", "devices", "audio")):
+            warnings.append(dict(code="TRACK_SETTINGS_LOSS", path=path))
+        require(track["trackType"] == "melodic", "unsupported", "TRACK_TYPE", path + "/trackType")
+        if singing:
+            voices = [v for v in score["lyrics"]["voices"] if v["trackId"] == track["id"]]
+            require(len(voices) == 1, "unsupported", "VOICE_MAPPING", path)
+        for j, clip in enumerate(track["clips"]):
+            if any(clip.get(key) for key in ("loop", "loopStart", "loopEnd", "loopLength", "playStart")):
+                raise Problem("unsupported", "CLIP", path + f"/clips/{j}")
+            for k, note in enumerate(clip["notes"]):
+                pos = path + f"/clips/{j}/notes/{k}"
+                require(type(note["start"]) is int and type(note["duration"]) is int,
+                        "invalid", "TICKS", pos)
+                require(type(note.get("pitch")) is int and 0 <= note["pitch"] <= 127,
+                        "invalid" if "pitch" in note else "unsupported", "PITCH", pos + "/pitch")
+                start = clip["start"] + note["start"]
+                require(note["duration"] > 0, "invalid", "DURATION", pos + "/duration")
+                require(start * 480 % ppq == 0 and note["duration"] * 480 % ppq == 0,
+                        "unsupported", "OFF_GRID", pos)
+                if "channel" in note and note["channel"] != 1:
+                    raise Problem("unsupported", "CHANNEL", pos + "/channel")
+                if "releaseVelocity" in note or "phonemes" in note:
+                    warnings.append(dict(code="EXPRESSION_LOSS", path=pos))
+                    require(len(warnings) <= 128, "limit", "DIAGNOSTICS", path)
+    return warnings
+
+
+def daw_scope(data):
+    with ZipFile(BytesIO(data)) as archive:
+        names = archive.namelist()
+        require("project.xml" in names and len(names) == len(set(names)), "invalid", "ZIP", "/")
+        require(set(names) == {"project.xml", "metadata.xml"}, "unsupported", "MEMBERS", "/")
+        for member in names:
+            entry = archive.getinfo(member)
+            require(entry.file_size <= LIMIT, "limit", "MEMBER_SIZE", member)
+            require(not entry.flag_bits & 1, "unsupported", "ENCRYPTION", member)
+            require(entry.compress_type in (0, 8), "unsupported", "COMPRESSION", member)
+            xml = archive.read(member)
+            require(b"<!" not in xml and b"\0" not in xml, "invalid", "XML", member)
+            root = ET.fromstring(xml.decode("utf-8"))
+            if member == "metadata.xml":
+                require(root.tag == "MetaData", "invalid", "ROOT", member)
+                continue
+            require(root.tag == "Project", "invalid", "ROOT", member)
+            require(root.get("version") == "1.0", "unsupported", "VERSION", member + "/@version")
+            for i, note in enumerate(root.iter("Note")):
+                path = f"project.xml//Note[{i+1}]"
+                for key in ("key", "channel"):
+                    if key in note.attrib:
+                        require(note.attrib[key].isascii() and note.attrib[key].isdigit()
+                                and len(note.attrib[key]) <= 3 and int(note.attrib[key]) <= (127 if key == "key" else 15),
+                                "invalid", "NOTE", path + "/@" + key)
+                require(note.get("channel", "0") == "0", "unsupported", "CHANNEL", path + "/@channel")
+            require(root.find("Structure") is not None and root.find("Arrangement") is not None,
+                    "invalid", "STRUCTURE", member)
+            for tag in ("TempoAutomation", "TimeSignatureAutomation", "Audio", "Points", "Markers",
+                        "Volume", "Pan", "Devices", "Sends"):
+                require(root.find(".//" + tag) is None, "unsupported", "FEATURE", member + "//" + tag)
+            for i, clip in enumerate(root.iter("Clip")):
+                require(not {"loopStart", "loopEnd", "reference"}.intersection(clip.attrib),
+                        "unsupported", "CLIP", f"project.xml//Clip[{i+1}]")
+    return []
+
+
+def prepare(req, data, *, large=False):
+    require(isinstance(req.get("source"), str) and isinstance(req.get("target"), str),
+            "invalid", "FORMAT", "/source")
+    require(set(req) <= {"v", "op", "source", "target", "trackIds", "options"},
+            "unsupported", "OPTION", "/")
+    src, dst = req["source"], req["target"]
+    opts = req.get("options", {})
+    incoming, outgoing = media.limits(src, dst) if large else (LIMIT, LIMIT)
+    require(len(data) <= incoming, "limit", "FRAME", "/")
+    if large and (src, dst) in media.BUNDLE_PAIRS:
+        require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return archive_model.convert(src, dst, data, require, opts)
+    if src in arrangement.TARGETS and dst == CORE:
+        require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return voice_input.convert(src, data, require)
+    if src in package.VERSIONS or (src, dst) in package.WRITERS:
+        return package.convert(req, data, require, prepare, incoming)
+    if src in arrangement.SOURCES and dst == chordpro.TARGET:
+        require("trackIds" not in req, "unsupported", "OPTION", "/trackIds")
+        return chordpro.convert(src, data, opts, require)
+    if (src, dst) in pcm.PAIRS:
+        require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return pcm.convert(src, dst, data, require, outgoing)
+    if (src, dst) in score_midi.PAIRS:
+        require("trackIds" not in req or req["trackIds"] is not None, "invalid", "TRACK_SELECTION", "/trackIds")
+        return score_midi.convert(src, dst, data, req.get("trackIds"), opts, require, outgoing)
+    if (src, dst) in midi.PAIRS:
+        require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return midi.convert(src, dst, data, require, outgoing)
+    if (src, dst) in notation.PAIRS:
+        require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return notation.convert(src, dst, data, require)
+    if (src, dst) in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW)):
+        require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return archive_model.convert(src, dst, data, require, opts)
+    if src in arrangement.SOURCES and dst in arrangement.TARGETS and (
+            dst == "svp@113" or src != CORE or isinstance(opts, dict) and "profile" in opts):
+        require(isinstance(opts, dict), "invalid", "OPTION", "/options")
+        require("trackIds" not in req or req["trackIds"] is not None, "invalid", "TRACK_SELECTION", "/trackIds")
+        return arrangement.project(data, src, dst, req.get("trackIds"), opts, require)
+    require((src, dst) == (DAW, CORE) or (src == CORE and dst in (DAW, *VOCALS)),
+            "unsupported", "ROUTE", "/target")
+    ids, opts = req.get("trackIds"), req.get("options", {})
+    if "trackIds" in req:
+        require(isinstance(ids, list) and 1 <= len(ids) <= 8 and all(isinstance(t, str) and t for t in ids)
+                and len(set(ids)) == len(ids), "invalid", "TRACK_SELECTION", "/trackIds")
+        require(src == CORE, "unsupported", "TRACK_SELECTION", "/trackIds")
+    require(isinstance(opts, dict) and set(opts) <= ({"missingVelocity"} if dst == DAW else set()),
+            "unsupported", "OPTION", "/options")
+    velocity = opts.get("missingVelocity", 100)
+    require(type(velocity) is int and 1 <= velocity <= 127, "invalid", "VELOCITY", "/options/missingVelocity")
+    require(data, "invalid", "EMPTY", "/")
+    warnings = daw_scope(data) if src == DAW else core_scope(data, ids, dst in VOCALS)
+    if dst in VOCALS:
+        require(available(VOCALS[dst]), "unsupported", "CODEC_REQUIRED", "/target")
+        try:
+            with TemporaryDirectory(prefix="ostf-convert-") as tmp:
+                output, report = vocal._convert(data, ".ostf", VOCALS[dst], Path(tmp), ids)
+        except (SdkError, ValueError):
+            raise
+        except Exception as exc:
+            raise Problem("failed", "CODEC", "/target") from exc
+        if dst == "svp@100":
+            valid = json.loads(output.rstrip(b"\0"))["version"] == 100
+        elif dst == "vsqx@4":
+            valid = ET.fromstring(output).tag == "{http://www.yamaha.co.jp/vocaloid/schema/vsq4/}vsq4"
+        else:
+            import yaml
+            decoded = yaml.safe_load(output)
+            valid = str(decoded["ustx_version"]) == "0.6" and decoded["resolution"] == 480
+        require(valid, "failed", "CODEC_VERSION", "/target")
+    else:
+        operation = "import-dawproject" if src == DAW else "export-dawproject"
+        output, report = daw.prepare(operation, data, track_ids=ids, missing_velocity=velocity)
+        if report.get("defaultedVelocityCount"):
+            warnings.append(dict(code="DEFAULT_VELOCITY", path="/tracks", value=velocity,
+                                 count=report["defaultedVelocityCount"]))
+    report.pop("approval", None)
+    return dict(source=src, target=dst, trackIds=ids, options=opts, warnings=warnings, report=report), output
+
+
+def receive(stream, large=False):
+    prefix = stream.read(8)
+    if not prefix:
+        raise EOFError
+    require(len(prefix) == 8, "invalid", "TRUNCATED", "/")
+    size, length = struct.unpack(">II", prefix)
+    require(0 < size <= HEADER and length <= (media.FRAME_BYTES if large else LIMIT), "limit", "FRAME", "/")
+    head = stream.read(size)
+    require(len(head) == size, "invalid", "TRUNCATED", "/")
+    try:
+        parse_json(head)
+        req = json.loads(head)
+    except SdkError as exc:
+        raise Problem("invalid", "HEADER", "/") from exc
+    require(isinstance(req, dict) and type(req.get("v")) is int and req["v"] == 1,
+            "unsupported", "PROTOCOL", "/v")
+    if large:
+        maximum = media.limits(req.get("source"), req.get("target"))[0] if req.get("op") in ("preview", "acceptLoss") else 0
+        require(length <= maximum, "limit", "FRAME", "/")
+    data = stream.read(length)
+    require(len(data) == length, "invalid", "TRUNCATED", "/")
+    return req, data
+
+
+def send(stream, status, meta, data=b"", budget=LIMIT):
+    head = json.dumps(dict(meta, v=1, status=status), separators=(",", ":"), allow_nan=False).encode()
+    require(len(head) <= HEADER and len(data) <= budget, "limit", "RESPONSE", "/")
+    stream.write(struct.pack(">III", STATUS.index(status), len(head), len(data)))
+    stream.write(head)
+    stream.write(data)
+    stream.flush()
+
+
+def transaction(reader, writer, large=False):
+    req, source = receive(reader, large)
+    if req.get("op") == "capabilities":
+        require(not source and set(req) == {"op", "v"}, "invalid", "UNEXPECTED_INPUT", "/")
+        send(writer, "ok", capabilities(large))
+        return
+    require(req.get("op") == "preview", "unsupported", "OPERATION", "/op")
+    meta, candidate = prepare(req, source, large=large)
+    budget = media.limits(req["source"], req["target"])[1] if large else LIMIT
+    send(writer, "lossy", meta, candidate, budget)
+    decision, current = receive(reader, large)
+    if decision == {"v": 1, "op": "cancel"} and not current:
+        send(writer, "cancelled", {})
+        return
+    require(json.dumps(decision, sort_keys=True) == json.dumps(dict(req, op="acceptLoss"), sort_keys=True)
+            and current == source,
+            "stale", "PREVIEW_CHANGED", "/")
+    send(writer, "ok", meta, candidate, budget)
+
+
+def serve(reader, writer, *, large=False):
+    try:
+        transaction(reader, writer, large)
+        return
+    except EOFError:
+        return
+    except Problem as exc:
+        status, code, path = exc.status, exc.code, exc.path
+    except SdkError as exc:
+        code, path = exc.diagnostic.code, "/"
+        status = {"SDK.RESOURCE_LIMIT": "limit", "SDK.UNSUPPORTED_FORMAT": "unsupported"}.get(code, "invalid")
+    except (BadZipFile, DeflateError, ET.ParseError, UnicodeError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
+        status, code, path = "invalid", "CONTENT", "/"
+    except (ValueError, NotImplementedError):
+        status, code, path = "unsupported", "PROFILE", "/"
+    except Exception:
+        status, code, path = "failed", "ENGINE", "/"
+    send(writer, status, dict(error=dict(code=code, path=path)))
+
+
+if __name__ == "__main__":
+    # Never mix Python codec messages into the binary response.
+    output = sys.stdout.buffer
+    with redirect_stdout(sys.stderr):
+        if sys.argv[1:] not in ([], ["--large-media"]):
+            raise SystemExit(64)
+        serve(sys.stdin.buffer, output, large=bool(sys.argv[1:]))
