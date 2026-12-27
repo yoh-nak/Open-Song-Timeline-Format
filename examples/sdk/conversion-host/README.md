@@ -931,3 +931,34 @@ python check_active_lyrics.py
 python -c "import check_active_lyrics as a; open('inactive.ostf','xb').write(a.fixture())"
 python -m ostf_sdk.conversion_demo ./client.exe inactive.ostf ostf@6.0.0 svp@113 --parts lead --active-lyrics --accept-loss
 ```
+
+<a id="vocal-comps"></a>
+## voices-v1 · compSelections
+
+- 日本語　複数のテイクから作った歌唱を、スコアの採用状態を変えずに書き出します。指定しなければ保存済みのコンプを使います。候補テイクから歌唱を再構成する処理はありません。反復ごとの切替やランダム選択は反映されません。
+- English · Export an existing vocal comp without changing the saved choice. Omit the option for the saved comp. Output clips must already exist. Per-visit and live choices are not replayed.
+- Español · Exporte una composición de tomas existente sin cambiar la selección guardada. Si omite la opción se usa la selección guardada. Deben existir los clips de salida. No se reproducen cambios por visita ni selecciones en directo.
+- 简体中文 · 导出由多个录音版本组合的现有演唱，不更改已保存的选择。省略选项时采用保存的组合。必须已有输出片段，不模拟逐次重复或实时选择。
+
+Check `options` on the SVP 113, VSQX 4 or USTX 0.6 **export** route. With explicit [parts](#voice-parts), pass a nonempty JSON object mapping take group IDs to comp IDs. Unlisted groups retain the saved selection. JSON null as a **value** silences that group. The CLI accepts repeated `--comp GROUP COMP` pairs for distinct groups. A group must belong to a selected non-drum track. These choices refer to MIDI note clips. Recorded WAV takes and pitch editing are outside this projection.
+
+```json
+{"profile":"voices-v1","parts":"lead","primaryTrackId":"lead","compSelections":{"solo":"B"}}
+```
+
+[Windows x64 fixture](check_vocal_comps.py) · 8 notes on the lead line
+
+| Selection | First MIDI pitch | First two lyrics | Source |
+|---|---|---|---|
+| Saved A | 62 | あ · お | Unchanged |
+| Export B | 64 | あ · お | Unchanged |
+
+```sh
+python check_vocal_comps.py
+python -c "import check_vocal_comps as c; open('comp.ostf','xb').write(c.fixture())"
+python -m ostf_sdk.conversion_demo ./client.exe comp.ostf ostf@6.0.0 svp@113 --parts lead --primary-track lead --comp solo B --accept-loss
+```
+
+Review `report.compSelections[]` for groupId, trackId, savedCompId and selectedCompId. These describe clip selection before the voice and part filters. `COMP_OVERRIDE` reports a changed choice. `STATIC_COMP` flags live or visit choices. Neither the selection history nor alternate clips travel with the exported notes. Changing a choice after preview requires another preview.
+
+The saved state is checked even when overriding it. Conflicting flags (`TAKE_SAVED_MATERIAL_FLAG`), missing active comp (`TAKE_UNRESOLVED_ACTIVE_COMP`) and gaps (`TAKE_COMP_MAP_GAP`) identify the affected source path. Unknown selections return `COMP_SELECTION`. Overrides with clipChoices return `CLIP_CHOICES`. An entirely silent selection returns `NO_NOTES`. Limits are 256 groups, 100,000 audit checks and 24 KiB for the comp report. Keep the original for all editing.

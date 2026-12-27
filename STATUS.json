@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalCompsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "3cd3677d68418ee98c66635baa8adc56e53181d7",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "2b36e7a50fc115c9d7e0db8e815eee2b32e78e4466a64fd4ed80e3df571a5464",
+    "localImportZipSha256": "e8279dd0020c52c0d7e5407054805b6ae0c6e92a138091c1e5395326c2a1bff7",
+    "scope": "Development after 1.1.29. voices-v1 validates MIDI take groups before SVP 113, VSQX 4 and USTX 0.6 export. Optional compSelections picks existing outputs with explicit parts. Static projection only.",
+    "checks": [
+      "Windows x64 CPython 3.12 installed wheel 77 passes 3 optional skips, 80 passes with extras, 10 CLI, 5 render, 13 catalog. MSVC C++20 six matches. examples/sdk/conversion-host/check_vocal_comps.py and sdk/python/tests/test_conversion_worker.py cover eight lead notes, paired lyrics, inactive flags, map gap, unknown IDs, silent output and stale approval.",
+      "Temporary file-copy host b12365a saved 18 outputs (Core 6.0, OSTFP 2.0 and 1.2, two comps and three formats). First 12 matched SDK bytes. OSTFP 1.2 opened editable and six pitch sequences matched.",
+      "Native test objects via temporary readOstfPreview and writeSynthV/writeVocalProject probe, track 0 primary, 03-midi-take-comp.ostf 5.2 copies with consistent compA and compB flags. 12 matched decoded projections including pitch 60/67 or 60/64, timing, clock, lyrics and VSQX velocity across lead and all parts."
+    ],
+    "remaining": "No replay of visit or live choices. No reconstructing missing outputs or materializing audio. Normal save paths unchanged. GUI, vocal editor playback and macOS arm64 untested. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_vocal_comps.py. Check per-visit clip selection and cross-format consistency before native replacement."
+  },
   "conversionActiveLyricsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "86ded24d376062b62243e939fe521de0e0708ea7",

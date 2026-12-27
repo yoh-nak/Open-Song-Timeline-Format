@@ -3,52 +3,52 @@
     "en": {
       "name": "SVP · Synthesizer V",
       "purpose": "Exchange pitch, timing and lyrics between SVP 113 and Core. Choose vocal parts on export.",
-      "status": "Windows x64 · SVP 113, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. 100 export only. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track.",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · SVP 113, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. 100 export only. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track. Saved and alternate comp export.",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     },
     "ja": {
       "name": "SVP · Synthesizer V",
       "purpose": "SVP 113とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。",
-      "status": "Windows x64 · SVP 113の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。100は書出のみ。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。読込は各トラック1声。",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · SVP 113の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。100は書出のみ。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。読込は各トラック1声。 採用コンプの検査と別コンプ書出。",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     },
     "es": {
       "name": "SVP · Synthesizer V",
       "purpose": "Intercambie altura, tiempos y letra entre SVP 113 y Core. Seleccione las voces al exportar.",
-      "status": "Windows x64 · SVP 113, ida y vuelta de 194 notas principales y 10 de coro. Letras compartidas y filtro de notas inactivas. Sin afinación. Editores sin probar. 100 solo salida. CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. Solo entradas fiables en CLI. Una voz por pista al importar.",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · SVP 113, ida y vuelta de 194 notas principales y 10 de coro. Letras compartidas y filtro de notas inactivas. Sin afinación. Editores sin probar. 100 solo salida. CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. Solo entradas fiables en CLI. Una voz por pista al importar. Exporta la toma compuesta guardada u otra.",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     },
     "zh": {
       "name": "SVP · Synthesizer V",
       "purpose": "在 SVP 113 和 Core 之间交换音高、时值和歌词。导出时可选择声部。",
-      "status": "Windows x64 · SVP 113 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。100 仅导出。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。",
-      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · SVP 113 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。100 仅导出。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。 可检查已选组合并导出其他组合。",
+      "links": "[Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     }
   },
   "vsqx": {
     "en": {
       "name": "VSQX · VOCALOID",
       "purpose": "Exchange pitch, timing and lyrics between VSQX 4 and Core. Choose vocal parts on export.",
-      "status": "Windows x64 · VSQX 4, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track.",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · VSQX 4, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track. Saved and alternate comp export.",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     },
     "ja": {
       "name": "VSQX · VOCALOID",
       "purpose": "VSQX 4とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。",
-      "status": "Windows x64 · VSQX 4の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。読込は各トラック1声。",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · VSQX 4の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。読込は各トラック1声。 採用コンプの検査と別コンプ書出。",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     },
     "es": {
       "name": "VSQX · VOCALOID",
       "purpose": "Intercambie altura, tiempos y letra entre VSQX 4 y Core. Seleccione las voces al exportar.",
-      "status": "Windows x64 · VSQX 4, ida y vuelta de 194 notas principales y 10 de coro. Letras compartidas y filtro de notas inactivas. Sin afinación. Editores sin probar. CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. Solo entradas fiables en CLI. Una voz por pista al importar.",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · VSQX 4, ida y vuelta de 194 notas principales y 10 de coro. Letras compartidas y filtro de notas inactivas. Sin afinación. Editores sin probar. CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. Solo entradas fiables en CLI. Una voz por pista al importar. Exporta la toma compuesta guardada u otra.",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     },
     "zh": {
       "name": "VSQX · VOCALOID",
       "purpose": "在 VSQX 4 和 Core 之间交换音高、时值和歌词。导出时可选择声部。",
-      "status": "Windows x64 · VSQX 4 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。",
-      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · VSQX 4 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。 可检查已选组合并导出其他组合。",
+      "links": "[Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     }
   },
   "vpr": {
@@ -81,26 +81,26 @@
     "en": {
       "name": "USTX · OpenUtau",
       "purpose": "Exchange pitch, timing and lyrics between USTX 0.6 and Core. Choose vocal parts on export.",
-      "status": "Windows x64 · USTX 0.6, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track.",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · USTX 0.6, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track. Saved and alternate comp export.",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     },
     "ja": {
       "name": "USTX · OpenUtau",
       "purpose": "USTX 0.6とCoreの間で音高、発音区間、歌詞を交換します。書き出す声部を選択できます。",
-      "status": "Windows x64 · USTX 0.6の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。読込は各トラック1声。",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · USTX 0.6の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。読込は各トラック1声。 採用コンプの検査と別コンプ書出。",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     },
     "es": {
       "name": "USTX · OpenUtau",
       "purpose": "Intercambie altura, tiempos y letra entre USTX 0.6 y Core. Seleccione las voces al exportar.",
-      "status": "Windows x64 · USTX 0.6, ida y vuelta de 194 notas principales y 10 de coro. Letras compartidas y filtro de notas inactivas. Sin afinación. Editores sin probar. CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. Solo entradas fiables en CLI. Una voz por pista al importar.",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · USTX 0.6, ida y vuelta de 194 notas principales y 10 de coro. Letras compartidas y filtro de notas inactivas. Sin afinación. Editores sin probar. CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. Solo entradas fiables en CLI. Una voz por pista al importar. Exporta la toma compuesta guardada u otra.",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.es) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Proceso v1](../../examples/sdk/conversion-host/README.md#es) · [Voces](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     },
     "zh": {
       "name": "USTX · OpenUtau",
       "purpose": "在 USTX 0.6 和 Core 之间交换音高、时值和歌词。导出时可选择声部。",
-      "status": "Windows x64 · USTX 0.6 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。",
-      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics)"
+      "status": "Windows x64 · USTX 0.6 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。 可检查已选组合并导出其他组合。",
+      "links": "[Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps)"
     }
   },
   "dawproject": {

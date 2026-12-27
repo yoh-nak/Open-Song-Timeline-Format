@@ -204,6 +204,47 @@ class Worker(unittest.TestCase):
         score["lyrics"]["voices"][0]["documentId"] = "other"
         self.failure(route, json.dumps(score).encode(), "invalid", "LYRIC_DOCUMENT")
 
+    def test_voice_comps(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_comps as comp
+        comp.check()
+        src = comp.fixture()
+        for fmt in worker.arrangement.TARGETS:
+            saved, other = comp.route(fmt, False), comp.route(fmt, True)
+            meta, chosen = convert(other, src)
+            self.assertIn(dict(code="COMP_OVERRIDE", path="/takeGroups/0/activeCompId"), meta["warnings"])
+            _, (reply, output) = replay(frame(dict(saved, op="preview"), src) +
+                                        frame(dict(other, op="acceptLoss"), src))
+            self.assertEqual((reply["status"], output), ("stale", b""))
+            switched = json.loads(src)
+            switched["takeGroups"][0]["activeCompId"] = "B"
+            clips = switched["tracks"][0]["clips"]
+            clips[0]["enabled"], clips[-1]["enabled"] = False, True
+            _, current = convert(saved, json.dumps(switched).encode())
+            self.assertEqual(worker.arrangement.decode(fmt, current), worker.arrangement.decode(fmt, chosen))
+            self.failure(dict(other, options=dict(other["options"], compSelections={"solo": None})),
+                         src, "unsupported", "NO_NOTES")
+
+    def test_voice_comp_errors(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_comps as comp
+        src = comp.fixture()
+        request = comp.route("svp@113", True)
+        for choices in ({}, [], {"solo": "x"}, {"unknown": "A"}, {"solo": 1}):
+            self.failure(dict(request, options=dict(request["options"], compSelections=choices)),
+                         src, "invalid", "COMP_SELECTION")
+        self.failure(dict(request, trackIds=["lower"]), src, "invalid", "COMP_SELECTION")
+        for change, code in [
+                (lambda g, c: g.update(activeCompId="B"), "TAKE_SAVED_MATERIAL_FLAG"),
+                (lambda g, c: g.update(activeCompId="missing"), "TAKE_UNRESOLVED_ACTIVE_COMP"),
+                (lambda g, c: c[-3].update(enabled=True), "TAKE_SAVED_MATERIAL_FLAG"),
+                (lambda g, c: g["comps"][0]["compRegions"][0].update(durationTicks=1), "TAKE_COMP_MAP_GAP")]:
+            score = json.loads(src)
+            change(score["takeGroups"][0], score["tracks"][0]["clips"])
+            self.failure(request, json.dumps(score).encode(), "invalid", code)
+
     def test_voice_active_lyrics(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -22,7 +22,7 @@ Exchange pitch, timing and lyrics between SVP 113 and Core. Choose vocal parts o
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · SVP 113, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. 100 export only. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) |
+| Windows x64 · SVP 113, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. 100 export only. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track. Saved and alternate comp export. | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ Exchange pitch, timing and lyrics between VSQX 4 and Core. Choose vocal parts on
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · VSQX 4, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) |
+| Windows x64 · VSQX 4, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track. Saved and alternate comp export. | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -49,7 +49,7 @@ Exchange pitch, timing and lyrics between USTX 0.6 and Core. Choose vocal parts 
 
 | Current support | Usage and evidence |
 |---|---|
-| Windows x64 · USTX 0.6, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) |
+| Windows x64 · USTX 0.6, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Trusted CLI inputs only. Import one voice per track. Saved and alternate comp export. | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [Worker v1](../../examples/sdk/conversion-host/README.md#en) · [Parts](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

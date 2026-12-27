@@ -14,18 +14,58 @@ NS = "http://www.yamaha.co.jp/vocaloid/schema/vsq4/"
 
 
 def routes():
-    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics"],
+    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections"],
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=64, maxLanes=16, constantTempo=False, meter="bar-boundary",
                  ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
             for s in SOURCES for t in TARGETS]
 
 
+def _take_outputs(parsed, tracks, selected, opts, require, warn):
+    """Check the saved state first. Only select existing materialized outputs."""
+    from ._validation import _audit_core_take_groups
+
+    choices = opts.get("compSelections", {})
+    require(isinstance(choices, dict) and ("compSelections" not in opts or
+            ("parts" in opts and choices)), "invalid", "COMP_SELECTION", "/options/compSelections")
+    if "takeGroups" not in parsed and not choices:
+        return {}, []
+    issues = _audit_core_take_groups(parsed, 100000)
+    if issues:
+        require(False, "invalid", "TAKE_" + issues[0].code.upper().replace("-", "_"), issues[0].pointer)
+    groups = parsed.get("takeGroups", [])
+    require(len(groups) <= 256, "limit", "TAKE_GROUPS", "/takeGroups")
+    require(set(choices) <= {g["id"] for g in groups}, "invalid", "COMP_SELECTION", "/options/compSelections")
+    flags, report = {}, []
+    for i, group in enumerate(groups):
+        gid, tid = group["id"], group["trackId"]
+        path = f"/takeGroups/{i}"
+        saved = group["activeCompId"]
+        choice = choices.get(gid, saved)
+        if gid in choices:
+            require(tid in selected and tracks[tid].get("trackType") != "drum" and
+                    (choice is None or isinstance(choice, str) and
+                     any(comp["id"] == choice for comp in group["comps"])),
+                    "invalid", "COMP_SELECTION", "/options/compSelections")
+            require(not parsed.get("clipChoices"), "unsupported", "CLIP_CHOICES", "/clipChoices")
+        if tid not in selected:
+            continue
+        if choice != saved:
+            warn("COMP_OVERRIDE", path + "/activeCompId")
+        if group.get("visitSelections") or group.get("liveSelection"):
+            warn("STATIC_COMP", path)
+        for comp in group["comps"]:
+            for key in comp["outputClipIds"]:
+                flags[tid, key] = comp["id"] == choice
+        report.append(dict(groupId=gid, trackId=tid, savedCompId=saved, selectedCompId=choice))
+    return flags, report
+
+
 def project(data, source, target, ids, opts, require):
-    parse_json(data)
+    parsed = parse_json(data)
     score = json.loads(data)
     require(score["format"] == "OSTF" and score["version"] == source.split("@")[1],
             "invalid", "BINDING", "/version")
-    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics"} and
+    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections"} and
             opts.get("profile", "voices-v1") == "voices-v1", "unsupported", "OPTION", "/options")
     warnings = [dict(code="NOTES_ONLY", path="/tracks")]
     seen = set()
@@ -111,6 +151,7 @@ def project(data, source, target, ids, opts, require):
     tracks = index(score["tracks"], "/tracks")
     require(len(tracks) <= 64, "limit", "TRACK_LIMIT", "/tracks")
     selected = select(ids, tracks, "/trackIds")
+    comp_flags, comp_report = _take_outputs(parsed, tracks, selected, opts, require, warn)
     lyrics = score.get("lyrics", {})
     voices = index(lyrics.get("voices", []), "/lyrics/voices")
     units = index(lyrics.get("units", []), "/lyrics/units")
@@ -181,7 +222,7 @@ def project(data, source, target, ids, opts, require):
         for j, clip in enumerate(track["clips"]):
             cp = f"{path}/clips/{j}"
             check(type(clip.get("enabled", True)) is bool, cp)
-            if not clip.get("enabled", True):
+            if not comp_flags.get((tid, clip.get("id")), clip.get("enabled", True)):
                 warn("DISABLED", cp)
                 if explicit:
                     excluded.update(n["id"] for n in clip["notes"])
@@ -358,6 +399,9 @@ def project(data, source, target, ids, opts, require):
                   outputSha256=sha256(output).hexdigest(), tracks=len(lanes), notes=sum(len(x) for _, x in lanes),
                   notPreserved=["audio", "mixer", "expression", "phonemes", "takes", "voice banks",
                                 "source IDs", "clip boundaries"] + ([] if target == "vsqx@4" else ["velocity"]))
+    if comp_report:
+        report["compSelections"] = comp_report
+        require(len(json.dumps(comp_report).encode()) <= 24576, "limit", "COMP_REPORT", "/takeGroups")
     if active:
         report["filteredLyricLinks"] = filtered
         if filtered:

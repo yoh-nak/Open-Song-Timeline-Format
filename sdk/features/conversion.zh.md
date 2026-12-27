@@ -22,7 +22,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · SVP 113 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。100 仅导出。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) |
+| Windows x64 · SVP 113 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。100 仅导出。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。 可检查已选组合并导出其他组合。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · VSQX 4 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) |
+| Windows x64 · VSQX 4 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。 可检查已选组合并导出其他组合。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -49,7 +49,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · USTX 0.6 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) |
+| Windows x64 · USTX 0.6 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。 CLI + LibreSVIP 2.9.3，3 声 24 音。CLI 仅可信输入。每轨导入一个声部。 可检查已选组合并导出其他组合。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.zh) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [声部选择](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

@@ -20,6 +20,12 @@ def check(client):
                 raise RuntimeError((args, result.returncode, expected))
 
         run([])
+        from check_vocal_comps import fixture as comp_fixture
+        comp_source = Path(tmp) / "comp.ostf"
+        comp_source.write_bytes(comp_fixture())
+        for target in worker.arrangement.TARGETS:
+            run([comp_source, worker.CORE, target, "--parts", "lead", "--primary-track", "lead",
+                 "--comp", "solo", "B", "--accept-loss"])
         from check_active_lyrics import fixture as inactive_fixture
         inactive = Path(tmp) / "inactive.ostf"
         inactive.write_bytes(inactive_fixture())

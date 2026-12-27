@@ -883,6 +883,8 @@ Run `python -m ostf_sdk.conversion_worker` over private binary pipes for one cap
 
 On voices-v1 export with explicit `parts`, `options.activeLyrics=true` filters disabled notes in partial lyric alignments. Default false. Inspect `INACTIVE_LYRIC_NOTES` and `report.filteredLyricLinks`. [Examples and errors](../examples/sdk/conversion-host/README.md#active-lyrics).
 
+The same export accepts `options.compSelections` (group ID → existing comp ID or null) with explicit `parts`. Omit to use saved outputs. Check `report.compSelections`, `COMP_OVERRIDE` and `STATIC_COMP` before accepting. [Take validation, limits and CLI](../examples/sdk/conversion-host/README.md#vocal-comps).
+
 <a id="convert-vocal"></a>
 ## Vocal project exchange · Python CLI preview
 

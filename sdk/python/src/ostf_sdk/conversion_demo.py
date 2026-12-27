@@ -17,6 +17,8 @@ def main():
     parser.add_argument("--voices-v1", action="store_true")
     parser.add_argument("--parts", choices=["all", "lead", "chorus"])
     parser.add_argument("--primary-track")
+    parser.add_argument("--comp", nargs=2, action="append", metavar=("GROUP", "COMP"),
+                        help="With --parts, select a materialized output for one take group.")
     parser.add_argument("--active-lyrics", action="store_true",
                         help="With --parts, filter disabled notes within lyric alignments.")
     parser.add_argument("--normalize-audio", action="store_true")
@@ -59,6 +61,8 @@ def main():
             fields["trackIds"] = args.track
         if args.velocity is not None:
             fields["options"] = dict(missingVelocity=args.velocity)
+        if args.comp and (not args.parts or len(dict(args.comp)) != len(args.comp)):
+            parser.error("--comp requires --parts and distinct group IDs")
         if args.active_lyrics and not args.parts:
             parser.error("--active-lyrics requires --parts")
         if args.primary_track and not args.parts:
@@ -69,6 +73,8 @@ def main():
             fields["options"] = dict(profile="voices-v1")
             if args.parts:
                 fields["options"]["parts"] = args.parts
+            if args.comp:
+                fields["options"]["compSelections"] = dict(args.comp)
             if args.active_lyrics:
                 fields["options"]["activeLyrics"] = True
             if args.primary_track:
