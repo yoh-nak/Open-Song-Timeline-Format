@@ -4,7 +4,7 @@
 
 [SDK対応表](../sdk/features/compatibility.ja.md) · [機能別成熟度](../sdk/features/maturity.ja.md)
 
-公開版はmain列、開発版はA列・B列を別々に見てください。AとBは異なるブランチです。機能名から成熟度表の該当箇所を開けます。↳ はその機能に含まれる個別の操作です。
+公開版はmain列、最新の開発版はC列を参照してください。A・BはCに統合された旧開発版です。機能名から成熟度表を開けます。↳ は個別の操作です。
 
 **● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外**
 
@@ -13,6 +13,9 @@
 - [main · ae6476f](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md) · SDK [a577b5a](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/a577b5ae469e72ad587ad8d5c6058dfb273d3d08)
 - A · ローカル開発版 · `codex/sdk-1-compatibility` · `7b678ee39ebf838b144fe695a9d52867aa2bd90a` · SDK [1.1.28](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/79bc4952583accfb0d1d65a9db8c9f11f8637ecc)
 - B · `codex/sdk-1-1-28` · `4e0a1567f3b46bd71b83e5e7c031542ae91a19b8` · SDK 1.1.28 + `codex/studio-singer-128` (`7c2a65a90`)
+- **C** · `codex/track-inspector` · `bd9b403132d62eec9b331ce71bb7d23f9d2858bd` · [SDK 1.1.29](https://github.com/yoh-nak/Open-Song-Timeline-Format/commit/6cd49f4faa445822ec61a1b247a1bd70b5685dbe)
+
+Cで継続している処理のA・B表記は元の実装の参照先です。Cの根拠はWindows x64の HANDOFF.md と docs/SDK_REPLACEMENT_AUDIT.md です。
 
 `README.md` = `third_party/ostf-sdk/README.md` · `sdk_writer.py` = `src/ui/sdk_writer.py` · `SDK_REPLACEMENT_AUDIT.md` = `docs/SDK_REPLACEMENT_AUDIT.md`
 
@@ -33,434 +36,436 @@
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [OSTFPの読込・保存](../sdk/features/maturity.ja.md#daw) | ◐ | ◐ | ◐ | スコアとパッケージを開く。5.4／6.0系のスコアと対応するOSTFPを判別し、概要を表示。全項目の編集可否は別。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L8) · A `README.md:42` · B README.md:30–31 | 読込を確認。全項目の編集は未確認。 |
-| [再生・停止・ループ（フレーム制御）](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [マルチトラック録音](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [MIDIリアルタイム録音](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [MIDIファイル交換](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [テンポ・拍子マップ](../sdk/features/maturity.ja.md#daw) | ? | ● | ● | A `sdk_writer.py:1791` · 90.125 BPM · 5/8<br>テンポ・拍子 → BPMの比と拍のグループ · B `sdk_writer.py:277` | 保存済みの変化点が対象 |
-| [オーディオクリップ編集（トリミング・移動）](../sdk/features/maturity.ja.md#daw) | ? | ? | ◐ | リージョン移動 → コピー上で開始Tickを変更 · B `sdk_writer.py:61`<br>トリミング → コピー上で素材の開始フレームと長さを変更 · B `sdk_writer.py:63` | 別コピーに限定。非対応素材や機器依存で拒否される場合あり。 |
-| [テイク選択・コンピング（反復ごとの選択）](../sdk/features/maturity.ja.md#daw) | ? | ? | ◐ | 反復の1回を指定 → Comp選択・無音化・既定に戻す変更をコピーに反映 · B `sdk_writer.py:68`<br>保存済み音声設定 → 反復ごとの上書きとサイドチェイン経路を点検 · B `sdk_writer.py:785` | 左記の処理に限定 |
-| [録音のタイムストレッチ・ワープ](../sdk/features/maturity.ja.md#daw) | × | × | × | 音声のピッチ変更。Studio内のAudioPitchWarpを確認。SDKのoffline-pitch-v1への接続は未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · A `AudioPitchWarp.cpp:8` · B AudioPitchWarp | SDKのワープは計画段階。単音の補正書出とは別。 |
-| [モノ音声のオフライン移調](../sdk/features/maturity.ja.md#daw) | ? | ? | ● | B · 単音を指定して補正 → 別WAVに書出<br>Windows x64の16／44.1／48 kHzで参照PCMと完全一致、音高中央値の差は1e-8 Hz以内。聴感・画面操作は未検証。 `HANDOFF.md` · `tests/sdk_pitch.py` | 連続して音高を測定できる単音に限定 · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34` |
-| [取り消し・やり直し](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [鍵盤音源の合成](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [サンプラー・ドラムパッド](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [チャンネルミキサー](../sdk/features/maturity.ja.md#daw) | × | × | × | 再生中のエフェクトとメーター。再生とミキサーはStudio側。準備済みC ABIの実時間経路への置き換えは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · A `README.md:64` · B README.md:50 | Studio独自処理 |
-| [バス・センド・サイドチェイン](../sdk/features/maturity.ja.md#daw) | ? | ◐ | ? | サイドチェイン圧縮。主音声と検出用WAVを渡すオフライン経路。Windowsで照合記録あり。 A `HANDOFF.md:59` | サイドチェイン圧縮のみ確認 |
-| [直列インサート処理](../sdk/features/maturity.ja.md#daw) | ? | ◐ | ? | 保存済みグラフからWAV出力。Pythonの直列レンダラーで対応グラフを処理。全エフェクトの一括対応を意味しない。 A `sdk_writer.py:361` | オフラインWAV出力に限定 |
-| [パラメーターの自動制御](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [外部プラグイン利用](../sdk/features/maturity.ja.md#daw) | ◐ | ◐ | ◐ | VST3の検出と編集提案。スキャンしたVST3から提案を取得。対象や対応する操作を確認してから編集。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · A `README.md:62` · B README.md:48 | 編集提案の受信まで。全プラグイン操作の確認は未実施。 |
-| [ラウドネス・周波数分析](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [トラックのフリーズ](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [ミックスダウン・WAV書出](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [ステム書き出し](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [ネットワークと共同制作](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [プロジェクト間の音符交換](../sdk/features/maturity.ja.md#daw) | × | × | × | Studio · readDawProject / writeDawProject | Studioは埋め込みWAVも扱います。SDKのCLIで確認したのは1〜8トラックの音符・ベロシティです。音声素材まで保持できるかは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L803) · [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L813) · [SDK](../sdk/features/conversion.ja.md#dawproject) SDK変換CLIの呼び出し未確認 |
-| [歌手の割当と歌声の再現](../sdk/features/maturity.ja.md#daw) | ? | ? | ◐ | B · voice.lead / extended · voice.lower / compact-wide · `docs/SDK_SINGER.md` | 1インスタンス1声部。2声部は別々に検証。 |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [OSTFPの読込・保存](../sdk/features/maturity.ja.md#daw) | ◐ | ◐ | ◐ | ◐ | スコアとパッケージを開く。5.4／6.0系のスコアと対応するOSTFPを判別し、概要を表示。全項目の編集可否は別。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L8) · A `README.md:42` · B README.md:30–31 | 読込を確認。全項目の編集は未確認。 |
+| [再生・停止・ループ（フレーム制御）](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [マルチトラック録音](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [MIDIリアルタイム録音](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [MIDIファイル交換](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ● | C · Core ↔ SMF 0/1 | PPQ方式。保存前に欠落を確認。 |
+| [テンポ・拍子マップ](../sdk/features/maturity.ja.md#daw) | ? | ● | ● | ● | A `sdk_writer.py:1791` · 90.125 BPM · 5/8<br>テンポ・拍子 → BPMの比と拍のグループ · B `sdk_writer.py:277` | 保存済みの変化点が対象 |
+| [オーディオクリップ編集（トリミング・移動）](../sdk/features/maturity.ja.md#daw) | ? | ? | ◐ | ◐ | リージョン移動 → コピー上で開始Tickを変更 · B `sdk_writer.py:61`<br>トリミング → コピー上で素材の開始フレームと長さを変更 · B `sdk_writer.py:63` | 別コピーに限定。非対応素材や機器依存で拒否される場合あり。 |
+| [テイク選択・コンピング（反復ごとの選択）](../sdk/features/maturity.ja.md#daw) | ? | ? | ◐ | ◐ | 反復の1回を指定 → Comp選択・無音化・既定に戻す変更をコピーに反映 · B `sdk_writer.py:68`<br>保存済み音声設定 → 反復ごとの上書きとサイドチェイン経路を点検 · B `sdk_writer.py:785` | 左記の処理に限定 |
+| [録音のタイムストレッチ・ワープ](../sdk/features/maturity.ja.md#daw) | × | × | × | ◐ | C · renderClips · `tests/sdk_clip_stretch.py` | DAWproject書出時のみ。clip_stretchがないと音程維持を拒否。実時間ワープは未確認。 |
+| [モノ音声のオフライン移調](../sdk/features/maturity.ja.md#daw) | ? | ? | ● | ● | B · 単音を指定して補正 → 別WAVに書出<br>Windows x64の16／44.1／48 kHzで参照PCMと完全一致、音高中央値の差は1e-8 Hz以内。聴感・画面操作は未検証。 `HANDOFF.md` · `tests/sdk_pitch.py` | 連続して音高を測定できる単音に限定 · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34` |
+| [取り消し・やり直し](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [鍵盤音源の合成](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [サンプラー・ドラムパッド](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [チャンネルミキサー](../sdk/features/maturity.ja.md#daw) | × | × | × | × | 再生中のエフェクトとメーター。再生とミキサーはStudio側。準備済みC ABIの実時間経路への置き換えは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · A `README.md:64` · B README.md:50 | Studio独自処理 |
+| [バス・センド・サイドチェイン](../sdk/features/maturity.ja.md#daw) | ? | ◐ | ? | ◐ | サイドチェイン圧縮。主音声と検出用WAVを渡すオフライン経路。Windowsで照合記録あり。 A `HANDOFF.md:59` | サイドチェイン圧縮のみ確認 |
+| [直列インサート処理](../sdk/features/maturity.ja.md#daw) | ? | ◐ | ? | ◐ | 保存済みグラフからWAV出力。Pythonの直列レンダラーで対応グラフを処理。全エフェクトの一括対応を意味しない。 A `sdk_writer.py:361` | オフラインWAV出力に限定 |
+| [パラメーターの自動制御](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [外部プラグイン利用](../sdk/features/maturity.ja.md#daw) | ◐ | ◐ | ◐ | ◐ | VST3の検出と編集提案。スキャンしたVST3から提案を取得。対象や対応する操作を確認してから編集。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · A `README.md:62` · B README.md:48 | 編集提案の受信まで。全プラグイン操作の確認は未実施。 |
+| [ラウドネス・周波数分析](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [トラックのフリーズ](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [ミックスダウン・WAV書出](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [ステム書き出し](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [ネットワークと共同制作](../sdk/features/maturity.ja.md#daw) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [プロジェクト間の音符交換](../sdk/features/maturity.ja.md#daw) | × | × | × | ● | C · SDK → DAWproject JSON / ZIP · renderClips | SDK経由で別ファイルを作成。通常の保存処理は独自。外部DAWでの再生は未確認。 |
+| [歌手の割当と歌声の再現](../sdk/features/maturity.ja.md#daw) | ? | ? | ◐ | ◐ | B · voice.lead / extended · voice.lower / compact-wide · `docs/SDK_SINGER.md` | 1インスタンス1声部。2声部は別々に検証。 |
 
 <a id="studio-files"></a><a id="musicxml"></a><a id="area-conversion"></a>
 ## ファイル変換
 
+**C · Convert → SDK file conversion** · 損失を確認し、承認後に新規ファイルを保存。標準のPython環境で78経路、追加コーデック導入時は計87経路で保存を確認。件数は変換方向別です。手動の画面操作と他社製品での再生は未確認。 `tests/sdk_conversion.py --all-routes`
+
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [OSTFPのスコア取出・格納](../sdk/features/maturity.ja.md#scope-package-conversion) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#packaged.ja) · ワーカー単体の確認のみ。 |
-| [スコアとMIDIの相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-score-midi) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#score-midi.ja) · ワーカー単体の確認のみ。 |
-| [ChordPro書き出し](../sdk/features/maturity.ja.md#scope-chordpro) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#chordpro.ja) · ワーカー単体の確認のみ。 |
-| [ステレオ音声書き出し · 7形式](../sdk/features/maturity.ja.md#scope-rendered-audio) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#render.ja) · 独立クライアントのみ。 |
-| [音声素材の相互変換 · WAV、AIFF、FLAC](../sdk/features/maturity.ja.md#scope-pcm-exchange) | ? | ? | ? | SDK | [C++20](../examples/sdk/conversion-host/README.md#pcm.ja) · ワーカー単体の確認のみ。 |
-| [MIDIイベント相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-midi-events) | ? | ? | ? | MIDI | [Worker v1](../examples/sdk/conversion-host/README.md#midi.ja) · C++20単体例のみ。Studio本体での結合は未検証です。 |
-| [DAWproject相互変換](../sdk/features/maturity.ja.md#scope-exchange-dawproject) | × | × | × | Studio · readDawProject / writeDawProject | Windows x64でSDK出力をStudioの単体試験で再保存し、2音と2049音、WAV 1件を照合。本体からの呼出は未検証。 [再保存で音量・パン・ループ3区間も確認。](../examples/sdk/conversion-host/README.md#mix-loop) [編集済みWAV · PCM24 · 9000](../examples/sdk/conversion-host/README.md#clip-render) [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L803) · [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/DawProject.cpp#L813) · [SDK](../sdk/features/conversion.ja.md#dawproject) SDK変換CLIの呼び出し未確認 [ワーカーv1](../examples/sdk/conversion-host/README.md#ja) [音声コア比較で移調の最大差0.125 LSB、音程維持は差なし](../examples/sdk/conversion-host/README.md#clip-warp) [共有ワープの音声化で最大差1 LSB。音符ループ3例一致](../examples/sdk/conversion-host/README.md#clip-timing) |
-| [MusicXML相互変換](../sdk/features/maturity.ja.md#scope-musicxml-roundtrip) | × | × | × | Studio独自処理 · MusicXmlImport.cpp / ScoreView.cpp [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MusicXmlImport.cpp#L291) · A `MusicXmlImport.cpp:291` | 楽譜入出力はStudio独自。SDKでの往復は未確認。 |
-| [MusicXML 4.0・部分取込](../sdk/features/maturity.ja.md#scope-musicxml) | ? | ● | ? | 冒頭テンポの取り込み。単体Core 6.0のコピーに適用。元ファイルの変更は行わない。 A `sdk_writer.py:703`<br>反復・演奏順の取り込み。小節対応表を使い、Core 6.0またはOSTFP 2.0の再生順を設定したコピーを作成。 A `HANDOFF.md:89` | 再生情報のコピーに限定。楽譜全体の読込はStudio独自。 |
-| [圧縮MXL相互変換](../sdk/features/maturity.ja.md#scope-mxl) | × | × | × | MXL → Studio · `MediaImport.cpp:285–287` | 読込はStudio独自。圧縮MXLの書出とSDK経由の変換は未確認。 |
-| [MusicXML 4.0 · Python CLI書出](../sdk/features/maturity.ja.md#scope-xml-export) | × | × | × | Studio → writePartXml · `ScoreView.cpp:434` | Studioの書出処理を使用。SDKのPython CLI呼び出しは未確認。 |
-| [楽譜認識 · PDF / PNG → OSTF](../sdk/features/maturity.ja.md#scope-recognition) | × | × | × | Audiveris → MXL → MusicXML | StudioはAudiverisを別途必要とし、認識結果のMXLが1件の場合に読み込みます。SDK例の入力は確認済みの認識結果です。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MediaImport.cpp#L279) · [SDK](../sdk/features/conversion.ja.md#recognition) SDK変換CLIの呼び出し未確認 |
-| [楽譜PDF書出 · OSTF → PDF](../sdk/features/maturity.ja.md#scope-pdf-export) | × | × | × | Studio · writeSheetPdf | Studioはリードシート・パート譜を出力。SDK例はA4・ト音記号1声・3/4か4/4・最大64小節に限定。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/ScoreView.cpp#L433) · [SDK](../sdk/features/conversion.ja.md#pdf-export) SDK変換CLIの呼び出し未確認 |
-| [実機スキャン・DAW連携](../sdk/features/maturity.ja.md#scope-recognition-verification) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [歌声プロジェクト相互変換 · SVP](../sdk/features/maturity.ja.md#scope-exchange-svp) | × | × | × | Studio · 独自書出 (SynthVExport) | 主旋律・コーラス・両方を選択。読込は未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MainComponent.cpp#L1587) · [SDK](../sdk/features/conversion.ja.md#svp) SDK変換CLIの呼び出し未確認 [ワーカーv1](../examples/sdk/conversion-host/README.md#ja) · C++20単体例の試験です。Studioからの結合は未検証です。 [主旋律194音・コーラス10音を個別SVPと照合](../examples/sdk/conversion-host/README.md#voice-parts) |
-| [歌声プロジェクト相互変換 · VSQX](../sdk/features/maturity.ja.md#scope-exchange-vsqx) | ? | × | ? | Studio · 独自書出 (SynthVExport) | Aの書出メニューからSynthVExport.cppを使用。読込は未確認。 A · `MainComponent.cpp:1651` · [SDK](../sdk/features/conversion.ja.md#vsqx) SDK変換CLIの呼び出し未確認 [ワーカーv1](../examples/sdk/conversion-host/README.md#ja) · C++20単体例の試験です。Studioからの結合は未検証です。 [全声部出力と主旋律194音・コーラス10音を照合](../examples/sdk/conversion-host/README.md#voice-parts) |
-| [歌声プロジェクト相互変換 · VPR](../sdk/features/maturity.ja.md#scope-exchange-vpr) | ? | ? | ? | 未確認 | SDK側に変換例あり。Studioの読込・書出メニューは確認できず、結合を妨げる条件も不明。 [SDK](../sdk/features/conversion.ja.md#vpr) SDK変換CLIの呼び出し未確認 |
-| [歌声プロジェクト相互変換 · USTX](../sdk/features/maturity.ja.md#scope-exchange-ustx) | ? | × | ? | Studio · 独自書出 (SynthVExport) | Aで主旋律・コーラスを選択可能。読込は未確認。 A · `MainComponent.cpp:1652` · [SDK](../sdk/features/conversion.ja.md#ustx) SDK変換CLIの呼び出し未確認 [ワーカーv1](../examples/sdk/conversion-host/README.md#ja) · C++20単体例の試験です。Studioからの結合は未検証です。 [全声部出力と主旋律194音・コーラス10音を照合](../examples/sdk/conversion-host/README.md#voice-parts) |
-| [VSQ / UST](../sdk/features/maturity.ja.md#scope-legacy-vocal-files) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [歌声編集ソフトでの再生](../sdk/features/maturity.ja.md#scope-vocal-editor-check) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [OSTFPのスコア取出・格納](../sdk/features/maturity.ja.md#scope-package-conversion) | ? | ? | ? | ● | C · OSTFP ↔ Core | スコアのみの格納。省略した素材は復元できません。 |
+| [スコアとMIDIの相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-score-midi) | ? | ? | ? | ● | C · Core ↔ SMF 0/1 | PPQ方式。保存前に欠落を確認。 |
+| [ChordPro書き出し](../sdk/features/maturity.ja.md#scope-chordpro) | ? | ? | ? | ● | C · Core → ChordPro | 書出のみ |
+| [ステレオ音声書き出し · 7形式](../sdk/features/maturity.ja.md#scope-rendered-audio) | ? | ? | ? | ● | C · render_worker · PyAV 16.0.1 | ステレオの既存ファイル、44.1／48 kHz、16 MiBかつ400万フレーム以下。Opusは48 kHz。導入済みコーデック限定。 |
+| [音声素材の相互変換 · WAV、AIFF、FLAC](../sdk/features/maturity.ja.md#scope-pcm-exchange) | ? | ? | ? | ● | C · WAV / AIFF / FLAC | SoundFile 0.13.1が必要 |
+| [MIDIイベント相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-midi-events) | ? | ? | ? | ● | C · SMF 0/1 ↔ MIDI events | イベントのファイル交換。実機収録は別。 |
+| [DAWproject相互変換](../sdk/features/maturity.ja.md#scope-exchange-dawproject) | × | × | × | ● | C · SDK → DAWproject JSON / ZIP · renderClips | SDK経由で別ファイルを作成。通常の保存処理は独自。外部DAWでの再生は未確認。 |
+| [MusicXML相互変換](../sdk/features/maturity.ja.md#scope-musicxml-roundtrip) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 冒頭テンポが必要。通常の楽譜編集はStudio独自。 |
+| [MusicXML 4.0・部分取込](../sdk/features/maturity.ja.md#scope-musicxml) | ? | ● | ? | ● | 冒頭テンポの取り込み。単体Core 6.0のコピーに適用。元ファイルの変更は行わない。 A `sdk_writer.py:703`<br>反復・演奏順の取り込み。小節対応表を使い、Core 6.0またはOSTFP 2.0の再生順を設定したコピーを作成。 A `HANDOFF.md:89` | 再生情報のコピーに限定。楽譜全体の読込はStudio独自。 |
+| [圧縮MXL相互変換](../sdk/features/maturity.ja.md#scope-mxl) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 冒頭テンポが必要。通常の楽譜編集はStudio独自。 |
+| [MusicXML 4.0 · Python CLI書出](../sdk/features/maturity.ja.md#scope-xml-export) | × | × | × | ? | Studio → writePartXml · `ScoreView.cpp:434` | Cはワーカー経由。Python CLIの直接呼び出しは未確認。 |
+| [楽譜認識 · PDF / PNG → OSTF](../sdk/features/maturity.ja.md#scope-recognition) | × | × | × | × | Audiveris → MXL → MusicXML | StudioはAudiverisを別途必要とし、認識結果のMXLが1件の場合に読み込みます。SDK例の入力は確認済みの認識結果です。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MediaImport.cpp#L279) · [SDK](../sdk/features/conversion.ja.md#recognition) SDK変換CLIの呼び出し未確認 |
+| [楽譜PDF書出 · OSTF → PDF](../sdk/features/maturity.ja.md#scope-pdf-export) | × | × | × | ● | C · SDK → score-pdf@1 | ReportLab 4.4.9／4.4.10で単一パートを書出。PDF認識は別経路。 |
+| [実機スキャン・DAW連携](../sdk/features/maturity.ja.md#scope-recognition-verification) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [歌声プロジェクト相互変換 · SVP](../sdk/features/maturity.ja.md#scope-exchange-svp) | × | × | × | ● | C · SVP 113 / 100 · voices-v1 / trackIds | 100は書出のみ。トラック指定書出にはLibreSVIPが必要。各社エディタでの再生は未確認。 |
+| [歌声プロジェクト相互変換 · VSQX](../sdk/features/maturity.ja.md#scope-exchange-vsqx) | ? | × | ? | ● | C · VSQX 4 · voices-v1 / trackIds | トラック指定書出にはLibreSVIPが必要。各社エディタでの再生は未確認。 |
+| [歌声プロジェクト相互変換 · VPR](../sdk/features/maturity.ja.md#scope-exchange-vpr) | ? | ? | ? | ? | SDK CLI · LibreSVIP | 単独CLIの対象。Studioが使うワーカーv1の対象外。 |
+| [歌声プロジェクト相互変換 · USTX](../sdk/features/maturity.ja.md#scope-exchange-ustx) | ? | × | ? | ● | C · USTX 0.6 · voices-v1 / trackIds | トラック指定書出にはLibreSVIPが必要。各社エディタでの再生は未確認。 |
+| [VSQ / UST](../sdk/features/maturity.ja.md#scope-legacy-vocal-files) | ? | ? | ? | ? | SDK CLI · LibreSVIP | 単独CLIの対象。Studioが使うワーカーv1の対象外。 |
+| [歌声編集ソフトでの再生](../sdk/features/maturity.ja.md#scope-vocal-editor-check) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
 
 <a id="ostfp"></a><a id="area-files"></a>
 ## スコア・プロジェクト
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [スコア・プロジェクト入出力](../sdk/features/maturity.ja.md#scope-score-io) | ● | ● | ● | スコアとパッケージを開く。5.4／6.0系のスコアと対応するOSTFPを判別し、概要を表示。全項目の編集可否は別。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L8) · A `README.md:42` · B README.md:30–31 | 読込を確認。全項目の編集は未確認。 |
-| ↳ ローカル素材照合 | ? | ● | ● | 外部素材の照合。利用者が指定したローカル素材を照合。参照先を自動取得しない。 A `README.md:5`<br>ローカルファイルを選ぶ → 宣言と照合。ハッシュがなければ同一性は確定しない。 · B `SdkScoreOverview.cpp:659` | 左記の処理に限定 |
-| ↳ 代替WAV | ? | ● | ? | 保存済み代替WAVの回収。検証済みの候補を保存。Windowsでバイト一致を確認した記録あり。 A `HANDOFF.md:25` | 左記の処理に限定 |
-| ↳ 履歴復旧 | ? | ● | ● | プロジェクト履歴の復旧。候補プロジェクトのチェックポイントを保存し復旧。編集全般のUndoとは別。 A `README.md:39` · B README.md:28 | 左記の処理に限定 |
-| ↳ Interchange原本 | ? | ? | ● | 原本を取り出す → OSTFP 1.4に保存したInterchange原本を照合して抽出。URIへのアクセスなし。 · B `sdk_writer.py:661` | 左記の処理に限定 |
-| ↳ OSTFP 1.4検証 | ? | ? | ● | OSTFP 1.4 → 検証結果を表示。自動修復なし。 · B `sdk_writer.py:231` | 左記の処理に限定 |
-| ↳ OSTFP 2.0事前確認 | ? | ? | ● | OSTFP 2.0 → 6操作の実行条件を個別に表示。実行可否の判断材料。 · B `sdk_writer.py:293` | 左記の処理に限定 |
-| [Manifestの重複指定の診断](../sdk/features/maturity.ja.md#scope-manifest-duplicate-diagnostic) | ? | ? | ? | 破損・不整合の診断。開けなかったManifestの問題を読み取り専用で表示。修復や保存は別。 A `HANDOFF.md:19` | Manifestの診断まで。重複専用の表示は未確認。 |
-| [Package C・読込前検査](../sdk/features/maturity.ja.md#scope-native-package) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [Package C・詳細レポート](../sdk/features/maturity.ja.md#scope-package-report) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [OSTFP読込（C++）](../sdk/features/maturity.ja.md#scope-native-package-languages) | ● | ● | ● | スコアの原本を取り出す。アーカイブ内のスコアを元のバイト列で取り出す。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L9) · A `README.md:43`<br>埋め込みWAVの取り出し。Manifestに登録された音声を選択して保存。音声の再生成は行わない。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L11) · A `README.md:46` · B README.md:32,35 | C++ · ZIP32 |
-| [Rust・OSTFP読込](../sdk/features/maturity.ja.md#scope-rust) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [Rust・バイナリ互換性（Package C経由）](../sdk/features/maturity.ja.md#scope-rust-package-c-binary) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [Rustクレート・コンパイラーABI](../sdk/features/maturity.ja.md#scope-rust-abi) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [Rust製ライブラリ・差し替え可能なスコア読込](../sdk/features/maturity.ja.md#scope-rust-score-c-abi) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [OSTF Lite](../sdk/features/maturity.ja.md#scope-lite) | ? | ● | ● | LiteとCoreの変換。Liteを展開し、Coreからの縮小時には変換結果を確認。 A `README.md:29`<br>Core／OSTFP → Liteコピーを保存する前に省略箇所や拒否理由を確認 · B `sdk_writer.py:454` | 保存前に省略・拒否理由を確認 |
-| [Liteの音符範囲参照](../sdk/features/maturity.ja.md#scope-lite-window) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [OSTFP内のプラグイン状態](../sdk/features/maturity.ja.md#scope-plugin-state) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [復元前の条件確認](../sdk/features/maturity.ja.md#scope-restore) | ? | ◐ | ? | 機器とプリセットの復元判定。受信側の情報と保存状態を比較。実際の機器への適用・発音は未確認。 A `SDK_REPLACEMENT_AUDIT.md:23` | 実機への適用・発音は未確認 |
-| [実機での状態復元・再生](../sdk/features/maturity.ja.md#scope-restore-host) | — | — | — | ホスト側の処理 | SDKが直接実行しない処理 |
-| [PCM照合](../sdk/features/maturity.ja.md#scope-pcm) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [PCM照合と聴感品質](../sdk/features/maturity.ja.md#scope-pcm-quality) | — | — | — | SDK | SDKの契約範囲外 |
-| [外部MIDI機器からの入力](../sdk/features/maturity.ja.md#scope-midi-device) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [スコア・プロジェクト入出力](../sdk/features/maturity.ja.md#scope-score-io) | ● | ● | ● | ● | スコアとパッケージを開く。5.4／6.0系のスコアと対応するOSTFPを判別し、概要を表示。全項目の編集可否は別。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L8) · A `README.md:42` · B README.md:30–31 | 読込を確認。全項目の編集は未確認。 |
+| ↳ ローカル素材照合 | ? | ● | ● | ● | 外部素材の照合。利用者が指定したローカル素材を照合。参照先を自動取得しない。 A `README.md:5`<br>ローカルファイルを選ぶ → 宣言と照合。ハッシュがなければ同一性は確定しない。 · B `SdkScoreOverview.cpp:659` | 左記の処理に限定 |
+| ↳ 代替WAV | ? | ● | ? | ● | 保存済み代替WAVの回収。検証済みの候補を保存。Windowsでバイト一致を確認した記録あり。 A `HANDOFF.md:25` | 左記の処理に限定 |
+| ↳ 履歴復旧 | ? | ● | ● | ● | プロジェクト履歴の復旧。候補プロジェクトのチェックポイントを保存し復旧。編集全般のUndoとは別。 A `README.md:39` · B README.md:28 | 左記の処理に限定 |
+| ↳ Interchange原本 | ? | ? | ● | ● | 原本を取り出す → OSTFP 1.4に保存したInterchange原本を照合して抽出。URIへのアクセスなし。 · B `sdk_writer.py:661` | 左記の処理に限定 |
+| ↳ OSTFP 1.4検証 | ? | ? | ● | ● | OSTFP 1.4 → 検証結果を表示。自動修復なし。 · B `sdk_writer.py:231` | 左記の処理に限定 |
+| ↳ OSTFP 2.0事前確認 | ? | ? | ● | ● | OSTFP 2.0 → 6操作の実行条件を個別に表示。実行可否の判断材料。 · B `sdk_writer.py:293` | 左記の処理に限定 |
+| [Manifestの重複指定の診断](../sdk/features/maturity.ja.md#scope-manifest-duplicate-diagnostic) | ? | ? | ? | ? | 破損・不整合の診断。開けなかったManifestの問題を読み取り専用で表示。修復や保存は別。 A `HANDOFF.md:19` | Manifestの診断まで。重複専用の表示は未確認。 |
+| [Package C・読込前検査](../sdk/features/maturity.ja.md#scope-native-package) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [Package C・詳細レポート](../sdk/features/maturity.ja.md#scope-package-report) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [OSTFP読込（C++）](../sdk/features/maturity.ja.md#scope-native-package-languages) | ● | ● | ● | ● | スコアの原本を取り出す。アーカイブ内のスコアを元のバイト列で取り出す。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L9) · A `README.md:43`<br>埋め込みWAVの取り出し。Manifestに登録された音声を選択して保存。音声の再生成は行わない。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L11) · A `README.md:46` · B README.md:32,35 | C++ · ZIP32 |
+| [Rust・OSTFP読込](../sdk/features/maturity.ja.md#scope-rust) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [Rust・バイナリ互換性（Package C経由）](../sdk/features/maturity.ja.md#scope-rust-package-c-binary) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [Rustクレート・コンパイラーABI](../sdk/features/maturity.ja.md#scope-rust-abi) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [Rust製ライブラリ・差し替え可能なスコア読込](../sdk/features/maturity.ja.md#scope-rust-score-c-abi) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [OSTF Lite](../sdk/features/maturity.ja.md#scope-lite) | ? | ● | ● | ● | LiteとCoreの変換。Liteを展開し、Coreからの縮小時には変換結果を確認。 A `README.md:29`<br>Core／OSTFP → Liteコピーを保存する前に省略箇所や拒否理由を確認 · B `sdk_writer.py:454` | 保存前に省略・拒否理由を確認 |
+| [Liteの音符範囲参照](../sdk/features/maturity.ja.md#scope-lite-window) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [OSTFP内のプラグイン状態](../sdk/features/maturity.ja.md#scope-plugin-state) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [復元前の条件確認](../sdk/features/maturity.ja.md#scope-restore) | ? | ◐ | ? | ◐ | 機器とプリセットの復元判定。受信側の情報と保存状態を比較。実際の機器への適用・発音は未確認。 A `SDK_REPLACEMENT_AUDIT.md:23` | 実機への適用・発音は未確認 |
+| [実機での状態復元・再生](../sdk/features/maturity.ja.md#scope-restore-host) | — | — | — | — | ホスト側の処理 | SDKが直接実行しない処理 |
+| [PCM照合](../sdk/features/maturity.ja.md#scope-pcm) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [PCM照合と聴感品質](../sdk/features/maturity.ja.md#scope-pcm-quality) | — | — | — | — | SDK | SDKの契約範囲外 |
+| [外部MIDI機器からの入力](../sdk/features/maturity.ja.md#scope-midi-device) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
 
 <a id="score"></a><a id="area-midi-editing"></a>
 ## ピアノロール・MIDI編集
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [選択音符のベロシティ編集](../sdk/features/maturity.ja.md#scope-tool-velocity) | ● | ● | ● | 選択ノートのベロシティー。選択範囲と提案内容をホストが照合。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L17) · A `README.md:60` · B README.md:46 | VST3 · 左記の処理に限定 |
-| [音符の分割](../sdk/features/maturity.ja.md#scope-tool-split) | ● | ● | ● | Note Split・取り消し。提案をSDKで検証し、Studio側のテイク編集とUndoに接続。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L14) · A `README.md:57` · B README.md:43 | VST3 · 左記の処理に限定 |
-| [ピアノロール・ノート範囲参照](../sdk/features/maturity.ja.md#scope-piano-roll-note-read) | ◐ | ◐ | ● | クリップ・ノートの表示。ノート位置とフレーム位置を確認。開いたファイルの直接編集は別。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L13) · A `README.md:56`<br>範囲を指定 → Core 5.4／6.0のスコア上と演奏順の区間を区別。ノート・MIDI・歌詞・音素の検索は6.0限定。 · B `sdk_writer.py:207` | 範囲検索はBで確認 |
-| [空のクリップへのノート入力](../sdk/features/maturity.ja.md#scope-piano-roll-note-place) | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
-| [コントロールチェンジ（CC）](../sdk/features/maturity.ja.md#scope-midi-edit-cc) | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
-| [プログラムチェンジ（PC）](../sdk/features/maturity.ja.md#scope-midi-edit-pc) | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
-| [ピッチベンド](../sdk/features/maturity.ja.md#scope-midi-edit-bend) | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
-| [チャンネルアフタータッチ](../sdk/features/maturity.ja.md#scope-midi-edit-channel-pressure) | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
-| [ポリフォニックアフタータッチ](../sdk/features/maturity.ja.md#scope-midi-edit-poly-pressure) | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
-| [ノートの移動・長さ変更・削除](../sdk/features/maturity.ja.md#scope-piano-roll-general-edit) | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
-| [Toolsからのピアノロール・MIDI編集提案](../sdk/features/maturity.ja.md#scope-midi-tool-value-transport) | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [選択音符のベロシティ編集](../sdk/features/maturity.ja.md#scope-tool-velocity) | ● | ● | ● | ● | 選択ノートのベロシティー。選択範囲と提案内容をホストが照合。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L17) · A `README.md:60` · B README.md:46 | VST3 · 左記の処理に限定 |
+| [音符の分割](../sdk/features/maturity.ja.md#scope-tool-split) | ● | ● | ● | ● | Note Split・取り消し。提案をSDKで検証し、Studio側のテイク編集とUndoに接続。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L14) · A `README.md:57` · B README.md:43 | VST3 · 左記の処理に限定 |
+| [ピアノロール・ノート範囲参照](../sdk/features/maturity.ja.md#scope-piano-roll-note-read) | ◐ | ◐ | ● | ● | クリップ・ノートの表示。ノート位置とフレーム位置を確認。開いたファイルの直接編集は別。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L13) · A `README.md:56`<br>範囲を指定 → Core 5.4／6.0のスコア上と演奏順の区間を区別。ノート・MIDI・歌詞・音素の検索は6.0限定。 · B `sdk_writer.py:207` | 範囲検索はBで確認 |
+| [空のクリップへのノート入力](../sdk/features/maturity.ja.md#scope-piano-roll-note-place) | ? | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
+| [コントロールチェンジ（CC）](../sdk/features/maturity.ja.md#scope-midi-edit-cc) | ? | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
+| [プログラムチェンジ（PC）](../sdk/features/maturity.ja.md#scope-midi-edit-pc) | ? | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
+| [ピッチベンド](../sdk/features/maturity.ja.md#scope-midi-edit-bend) | ? | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
+| [チャンネルアフタータッチ](../sdk/features/maturity.ja.md#scope-midi-edit-channel-pressure) | ? | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
+| [ポリフォニックアフタータッチ](../sdk/features/maturity.ja.md#scope-midi-edit-poly-pressure) | ? | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
+| [ノートの移動・長さ変更・削除](../sdk/features/maturity.ja.md#scope-piano-roll-general-edit) | ? | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
+| [Toolsからのピアノロール・MIDI編集提案](../sdk/features/maturity.ja.md#scope-midi-tool-value-transport) | ? | ? | ? | ? | 要確認 · Studio → SDK → MIDI | Studioからの呼び出し記録なし |
 
 <a id="area-notation"></a>
 ## 記譜・楽譜編集
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [コード・スケール解析](../sdk/features/maturity.ja.md#scope-theory) | ? | ? | ? | 独立ソースのプレビュー | Studio での利用は未確認 |
-| [楽譜レイアウト](../sdk/features/maturity.ja.md#scope-layout) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [単旋律の記譜](../sdk/features/maturity.ja.md#scope-melody) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [和音・複声部などの記譜](../sdk/features/maturity.ja.md#scope-notation-options) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [ピアノ譜の譜表移動・連桁・休符編集](../sdk/features/maturity.ja.md#scope-piano-staff) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [拍のグループ化](../sdk/features/maturity.ja.md#scope-meter) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [複小節休符](../sdk/features/maturity.ja.md#scope-notation) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [複小節休符の候補表示](../sdk/features/maturity.ja.md#scope-rest-hints) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [音符・和音編集](../sdk/features/maturity.ja.md#scope-chords) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [フレーズ編集](../sdk/features/maturity.ja.md#scope-phrase) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| ↳ フレーズのコピー | ? | ● | ● | フレーズの別コピー作成。指定したクリップを使ってOSTFPの候補を作成。元のプロジェクトを保持。 A `HANDOFF.md:77` · B README.md:21 | 左記の処理に限定 |
-| [リズムのクオンタイズ](../sdk/features/maturity.ja.md#scope-quantize) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [演奏順と音符の追跡](../sdk/features/maturity.ja.md#scope-playback) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [DAWでの音符追跡表示](../sdk/features/maturity.ja.md#scope-playback-verification) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [コード・スケール解析](../sdk/features/maturity.ja.md#scope-theory) | ? | ? | ? | ● | C · Fit · SDK scale plan · `tests/sdk_conversion.py` | 音長加重の適合度を計算。全曲レポートはNode 24.24.0、Core 6／OSTFP 2の読取専用。Clip Choicesは対象外。 |
+| [楽譜レイアウト](../sdk/features/maturity.ja.md#scope-layout) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [単旋律の記譜](../sdk/features/maturity.ja.md#scope-melody) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [和音・複声部などの記譜](../sdk/features/maturity.ja.md#scope-notation-options) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [ピアノ譜の譜表移動・連桁・休符編集](../sdk/features/maturity.ja.md#scope-piano-staff) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [拍のグループ化](../sdk/features/maturity.ja.md#scope-meter) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [複小節休符](../sdk/features/maturity.ja.md#scope-notation) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [複小節休符の候補表示](../sdk/features/maturity.ja.md#scope-rest-hints) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [音符・和音編集](../sdk/features/maturity.ja.md#scope-chords) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [フレーズ編集](../sdk/features/maturity.ja.md#scope-phrase) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| ↳ フレーズのコピー | ? | ● | ● | ● | フレーズの別コピー作成。指定したクリップを使ってOSTFPの候補を作成。元のプロジェクトを保持。 A `HANDOFF.md:77` · B README.md:21 | 左記の処理に限定 |
+| [リズムのクオンタイズ](../sdk/features/maturity.ja.md#scope-quantize) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [演奏順と音符の追跡](../sdk/features/maturity.ja.md#scope-playback) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [DAWでの音符追跡表示](../sdk/features/maturity.ja.md#scope-playback-verification) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
 
 <a id="area-arrangement"></a>
 ## 音楽生成・コードと各パート
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [4小節のコード進行](../sdk/features/maturity.ja.md#scope-gen-chords) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [終止形と進行の選び分け](../sdk/features/maturity.ja.md#scope-gen-ending) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [1小節のメロディー](../sdk/features/maturity.ja.md#scope-gen-lead) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [ルートと第5音のベース](../sdk/features/maturity.ja.md#scope-gen-bass) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [キック・スネア・ハイハット](../sdk/features/maturity.ja.md#scope-gen-drums) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [1小節を3パートで生成](../sdk/features/maturity.ja.md#scope-gen-phrase) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [4小節のコード進行](../sdk/features/maturity.ja.md#scope-gen-chords) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [終止形と進行の選び分け](../sdk/features/maturity.ja.md#scope-gen-ending) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [1小節のメロディー](../sdk/features/maturity.ja.md#scope-gen-lead) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [ルートと第5音のベース](../sdk/features/maturity.ja.md#scope-gen-bass) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [キック・スネア・ハイハット](../sdk/features/maturity.ja.md#scope-gen-drums) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [1小節を3パートで生成](../sdk/features/maturity.ja.md#scope-gen-phrase) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
 
 <a id="area-composition"></a>
 ## 複数小節の編曲とリズム
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [2小節のフレーズ](../sdk/features/maturity.ja.md#scope-gen-two) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [コード付き4小節の3パート編曲](../sdk/features/maturity.ja.md#scope-gen-four) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [イントロの後から4小節を生成](../sdk/features/maturity.ja.md#scope-gen-intro) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [曲の構成とパートの割り当て](../sdk/features/maturity.ja.md#scope-gen-layout) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [モチーフの反復と変奏](../sdk/features/maturity.ja.md#scope-gen-motif) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [休符・裏拍・音の長さ](../sdk/features/maturity.ja.md#scope-gen-gates) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [変拍子と小節途中のコード変更](../sdk/features/maturity.ja.md#scope-gen-groups) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [スウィングとドラムフィル](../sdk/features/maturity.ja.md#scope-groove) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [2小節のフレーズ](../sdk/features/maturity.ja.md#scope-gen-two) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [コード付き4小節の3パート編曲](../sdk/features/maturity.ja.md#scope-gen-four) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [イントロの後から4小節を生成](../sdk/features/maturity.ja.md#scope-gen-intro) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [曲の構成とパートの割り当て](../sdk/features/maturity.ja.md#scope-gen-layout) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [モチーフの反復と変奏](../sdk/features/maturity.ja.md#scope-gen-motif) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [休符・裏拍・音の長さ](../sdk/features/maturity.ja.md#scope-gen-gates) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [変拍子と小節途中のコード変更](../sdk/features/maturity.ja.md#scope-gen-groups) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [スウィングとドラムフィル](../sdk/features/maturity.ja.md#scope-groove) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
 
 <a id="area-regeneration"></a>
 ## 既存の演奏を残した部分再生成
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [既存の音を残した穴埋め](../sdk/features/maturity.ja.md#scope-gen-infill) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [持続音を保った旋律とベースの再生成](../sdk/features/maturity.ja.md#scope-gen-duet) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [ブリッジの旋律だけを変更](../sdk/features/maturity.ja.md#scope-gen-bridge) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
-| [旋律を固定してベースだけ再生成](../sdk/features/maturity.ja.md#scope-gen-retry) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [既存の音を残した穴埋め](../sdk/features/maturity.ja.md#scope-gen-infill) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [持続音を保った旋律とベースの再生成](../sdk/features/maturity.ja.md#scope-gen-duet) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [ブリッジの旋律だけを変更](../sdk/features/maturity.ja.md#scope-gen-bridge) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
+| [旋律を固定してベースだけ再生成](../sdk/features/maturity.ja.md#scope-gen-retry) | ? | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
 
 <a id="area-generation-review"></a>
 ## 生成案の比較・試聴・採用
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [編曲2案の比較と一括適用](../sdk/features/maturity.ja.md#scope-arrangement) | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
-| [生成したフレーズの試聴準備](../sdk/features/maturity.ja.md#scope-gen-audition) | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
-| [文章から1曲分の完成音源を生成](../sdk/features/maturity.ja.md#scope-gen-full-song) | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
-| [以前の編曲案を呼び戻して比較](../sdk/features/maturity.ja.md#scope-gen-recall) | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
-| [生成候補の診断](../sdk/features/maturity.ja.md#scope-validation) | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
-| [生成候補の採用判断](../sdk/features/maturity.ja.md#scope-adoption) | — | — | — | ホスト側の処理 | SDKが直接実行しない処理 |
-| [外部AI・実DAWへの編曲接続](../sdk/features/maturity.ja.md#scope-arrangement-verification) | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
-| [伴奏のDAW再生・聴感評価](../sdk/features/maturity.ja.md#scope-groove-verification) | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [編曲2案の比較と一括適用](../sdk/features/maturity.ja.md#scope-arrangement) | ? | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
+| [生成したフレーズの試聴準備](../sdk/features/maturity.ja.md#scope-gen-audition) | ? | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
+| [文章から1曲分の完成音源を生成](../sdk/features/maturity.ja.md#scope-gen-full-song) | ? | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
+| [以前の編曲案を呼び戻して比較](../sdk/features/maturity.ja.md#scope-gen-recall) | ? | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
+| [生成候補の診断](../sdk/features/maturity.ja.md#scope-validation) | ? | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
+| [生成候補の採用判断](../sdk/features/maturity.ja.md#scope-adoption) | — | — | — | — | ホスト側の処理 | SDKが直接実行しない処理 |
+| [外部AI・実DAWへの編曲接続](../sdk/features/maturity.ja.md#scope-arrangement-verification) | ? | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
+| [伴奏のDAW再生・聴感評価](../sdk/features/maturity.ja.md#scope-groove-verification) | ? | ? | ? | ? | 要確認 · Studio → SDK → Apply / Undo | Studioからの呼び出し記録なし |
 
 <a id="studio-b"></a><a id="area-transport"></a>
 ## 再生制御・テンポ・拍子
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [再生・停止・シーク・ループ（フレーム制御）](../sdk/features/maturity.ja.md#scope-transport-frame-control) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| ↳ MIDI初期状態 | ? | ● | ● | 再生区間のMIDI初期状態。指定したVisitの開始時に必要なイベント順や状態を確認。任意位置での自動復元は別。 A `README.md:35` · B README.md:24 | 左記の処理に限定 |
-| [音声デバイスの再生とシーク時の状態復元](../sdk/features/maturity.ja.md#scope-transport-device-playback) | — | — | — | ホスト側の処理 · B README.md:50 | 再生区間のMIDI初期状態。指定したVisitの開始時に必要なイベント順や状態を確認。任意位置での自動復元は別。 A `README.md:35` |
-| [Coreのテンポ・拍子マップ](../sdk/features/maturity.ja.md#scope-core-tempo-meter-map) | ? | ● | ● | A `sdk_writer.py:1791` · 90.125 BPM · 5/8<br>テンポ・拍子 → BPMの比と拍のグループ · B `sdk_writer.py:277` | 保存済みの変化点が対象 |
-| ↳ フレーム → Tick | ? | ? | ● | 再生フレーム → 反復の何回目かを考慮した元のTick · B `sdk_writer.py:123` | 左記の処理に限定 |
-| [ローカル機能照会](../sdk/features/maturity.ja.md#scope-external-session) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [グローバルレーンの試聴経路](../sdk/features/maturity.ja.md#scope-global-lane-audition-routes) | ? | ? | ? | 参考実装 | Studio での利用は未確認 |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [再生・停止・シーク・ループ（フレーム制御）](../sdk/features/maturity.ja.md#scope-transport-frame-control) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| ↳ MIDI初期状態 | ? | ● | ● | ● | 再生区間のMIDI初期状態。指定したVisitの開始時に必要なイベント順や状態を確認。任意位置での自動復元は別。 A `README.md:35` · B README.md:24 | 左記の処理に限定 |
+| [音声デバイスの再生とシーク時の状態復元](../sdk/features/maturity.ja.md#scope-transport-device-playback) | — | — | — | — | ホスト側の処理 · B README.md:50 | 再生区間のMIDI初期状態。指定したVisitの開始時に必要なイベント順や状態を確認。任意位置での自動復元は別。 A `README.md:35` |
+| [Coreのテンポ・拍子マップ](../sdk/features/maturity.ja.md#scope-core-tempo-meter-map) | ? | ● | ● | ● | A `sdk_writer.py:1791` · 90.125 BPM · 5/8<br>テンポ・拍子 → BPMの比と拍のグループ · B `sdk_writer.py:277` | 保存済みの変化点が対象 |
+| ↳ フレーム → Tick | ? | ? | ● | ● | 再生フレーム → 反復の何回目かを考慮した元のTick · B `sdk_writer.py:123` | 左記の処理に限定 |
+| [ローカル機能照会](../sdk/features/maturity.ja.md#scope-external-session) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [グローバルレーンの試聴経路](../sdk/features/maturity.ja.md#scope-global-lane-audition-routes) | ? | ? | ? | ? | 参考実装 | Studio での利用は未確認 |
 
 <a id="dsp"></a><a id="area-sound"></a>
 ## 音源・DSP
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [Keys・ブロック音声合成](../sdk/features/maturity.ja.md#scope-keys) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [OSTF Synth・CLAP音源](../sdk/features/maturity.ja.md#scope-instrument-clap) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [Keys・実時間の処理期限](../sdk/features/maturity.ja.md#scope-keys-deadline) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [正弦波音源](../sdk/features/maturity.ja.md#scope-sine) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [オフライン直列DSP](../sdk/features/maturity.ja.md#scope-serial) | ? | ● | ? | 保存済みグラフからWAV出力。Pythonの直列レンダラーで対応グラフを処理。全エフェクトの一括対応を意味しない。 A `sdk_writer.py:361` | オフラインWAV出力に限定 |
-| [Portable DSP・ネイティブC ABI](../sdk/features/maturity.ja.md#scope-native-dsp) | ? | ? | ? | 関連資料 · A `SDK_REPLACEMENT_AUDIT.md:65` | C ABIによるブロック処理。C ABIのサンプルや外部ホスト試験だけではStudioの呼び出しを確認できない。 |
-| [DSP・実時間再生の処理期限](../sdk/features/maturity.ja.md#scope-dsp-realtime) | × | × | × | 再生中のエフェクトとメーター。再生とミキサーはStudio側。準備済みC ABIの実時間経路への置き換えは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · A `README.md:64` · B README.md:50 | Studio独自処理 |
-| [Portable DSPブロック処理](../sdk/features/maturity.ja.md#scope-dsp) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [フィルター・EQ](../sdk/features/maturity.ja.md#scope-filters) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [コンプレッサー・リミッター](../sdk/features/maturity.ja.md#scope-dynamics) | ? | ◐ | ? | サイドチェイン圧縮。主音声と検出用WAVを渡すオフライン経路。Windowsで照合記録あり。 A `HANDOFF.md:59` | サイドチェイン圧縮のみ確認 |
-| [ステレオディレイ](../sdk/features/maturity.ja.md#scope-delay) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [オフライン残響](../sdk/features/maturity.ja.md#scope-reverb) | × | × | × | Room・Plateリバーブ。StudioのリバーブとSDKのオフライン処理では設定や実行条件が異なる。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/knobber/Reverb.cpp#L44) · A `SDK_REPLACEMENT_AUDIT.md:25` | Studio独自処理 |
-| [ラウドネス・スペクトル計測](../sdk/features/maturity.ja.md#scope-meters) | × | × | × | 再生中のエフェクトとメーター。再生とミキサーはStudio側。準備済みC ABIの実時間経路への置き換えは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · A `README.md:64` · B README.md:50 | Studio独自処理 |
-| [外部オーディオ機器からの多チャンネル録音](../sdk/features/maturity.ja.md#scope-audio-device) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [Keys・ブロック音声合成](../sdk/features/maturity.ja.md#scope-keys) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [OSTF Synth・CLAP音源](../sdk/features/maturity.ja.md#scope-instrument-clap) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [Keys・実時間の処理期限](../sdk/features/maturity.ja.md#scope-keys-deadline) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [正弦波音源](../sdk/features/maturity.ja.md#scope-sine) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [オフライン直列DSP](../sdk/features/maturity.ja.md#scope-serial) | ? | ● | ? | ● | 保存済みグラフからWAV出力。Pythonの直列レンダラーで対応グラフを処理。全エフェクトの一括対応を意味しない。 A `sdk_writer.py:361` | オフラインWAV出力に限定 |
+| [Portable DSP・ネイティブC ABI](../sdk/features/maturity.ja.md#scope-native-dsp) | ? | ? | ? | ? | 関連資料 · A `SDK_REPLACEMENT_AUDIT.md:65` | C ABIによるブロック処理。C ABIのサンプルや外部ホスト試験だけではStudioの呼び出しを確認できない。 |
+| [DSP・実時間再生の処理期限](../sdk/features/maturity.ja.md#scope-dsp-realtime) | × | × | × | × | 再生中のエフェクトとメーター。再生とミキサーはStudio側。準備済みC ABIの実時間経路への置き換えは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · A `README.md:64` · B README.md:50 | Studio独自処理 |
+| [Portable DSPブロック処理](../sdk/features/maturity.ja.md#scope-dsp) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [フィルター・EQ](../sdk/features/maturity.ja.md#scope-filters) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [コンプレッサー・リミッター](../sdk/features/maturity.ja.md#scope-dynamics) | ? | ◐ | ? | ◐ | サイドチェイン圧縮。主音声と検出用WAVを渡すオフライン経路。Windowsで照合記録あり。 A `HANDOFF.md:59` | サイドチェイン圧縮のみ確認 |
+| [ステレオディレイ](../sdk/features/maturity.ja.md#scope-delay) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [オフライン残響](../sdk/features/maturity.ja.md#scope-reverb) | × | × | × | × | Room・Plateリバーブ。StudioのリバーブとSDKのオフライン処理では設定や実行条件が異なる。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/knobber/Reverb.cpp#L44) · A `SDK_REPLACEMENT_AUDIT.md:25` | Studio独自処理 |
+| [ラウドネス・スペクトル計測](../sdk/features/maturity.ja.md#scope-meters) | × | × | × | × | 再生中のエフェクトとメーター。再生とミキサーはStudio側。準備済みC ABIの実時間経路への置き換えは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L21) · A `README.md:64` · B README.md:50 | Studio独自処理 |
+| [外部オーディオ機器からの多チャンネル録音](../sdk/features/maturity.ja.md#scope-audio-device) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
 
 <a id="pitch"></a><a id="area-pitch"></a>
 ## 音程・音声編集
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [オフライン音程処理](../sdk/features/maturity.ja.md#scope-pitch) | ? | ? | ● | B · 単音を指定して補正 → 別WAVに書出<br>Windows x64の16／44.1／48 kHzで参照PCMと完全一致、音高中央値の差は1e-8 Hz以内。聴感・画面操作は未検証。 `HANDOFF.md` · `tests/sdk_pitch.py` | 連続して音高を測定できる単音に限定 · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34` |
-| ↳ 通常の音程変更 | × | × | × | 音声のピッチ変更。Studio内のAudioPitchWarpを確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · A `AudioPitchWarp.cpp:8` | Studio独自処理 |
-| [音声区間の編集](../sdk/features/maturity.ja.md#scope-audio-editing) | ? | ? | ? | B · SDK pitch | 単音の別WAV書出では元クリップへの編集適用を確認できません。 |
-| [音声のワープ処理](../sdk/features/maturity.ja.md#scope-warp-render) | × | × | × | 音声のピッチ変更。Studio内のAudioPitchWarpを確認。SDKのoffline-pitch-v1への接続は未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · A `AudioPitchWarp.cpp:8` · B AudioPitchWarp | SDKのワープは計画段階。単音の補正書出とは別。 |
-| [音程カーブの切り出し・延長](../sdk/features/maturity.ja.md#scope-curve) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [音程の聴き比べ](../sdk/features/maturity.ja.md#scope-audition) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [音程編集の聴感評価](../sdk/features/maturity.ja.md#scope-audition-verification) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [オーディオクリップのトリミング・移動](../sdk/features/maturity.ja.md#scope-native-audio-region-edit) | ? | ? | ● | リージョン移動 → コピー上で開始Tickを変更 · B `sdk_writer.py:61`<br>トリミング → コピー上で素材の開始フレームと長さを変更 · B `sdk_writer.py:63` | 別コピーに限定。非対応素材や機器依存で拒否される場合あり。 |
-| ↳ 元WAV位置 | ? | ? | ● | リージョンIDとTick → 元WAVのフレーム位置（native／fit）。発音中かは別判定。 · B `sdk_writer.py:143` | 左記の処理に限定 |
-| [反復ごとのオーディオComp選択](../sdk/features/maturity.ja.md#scope-audio-visit-comp-selection) | ? | ? | ● | 反復の1回を指定 → Comp選択・無音化・既定に戻す変更をコピーに反映 · B `sdk_writer.py:68`<br>保存済み音声設定 → 反復ごとの上書きとサイドチェイン経路を点検 · B `sdk_writer.py:785` | 左記の処理に限定 |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [オフライン音程処理](../sdk/features/maturity.ja.md#scope-pitch) | ? | ? | ● | ● | B · 単音を指定して補正 → 別WAVに書出<br>Windows x64の16／44.1／48 kHzで参照PCMと完全一致、音高中央値の差は1e-8 Hz以内。聴感・画面操作は未検証。 `HANDOFF.md` · `tests/sdk_pitch.py` | 連続して音高を測定できる単音に限定 · mono PCM16 WAV · 16–48 kHz · ≈50 ms–2 s · 80–1000 Hz · ±600 cents · `src/ui/AudioNoteEditing.cpp:5` · `src/ui/SdkPitch.cpp:28–34` |
+| ↳ 通常の音程変更 | × | × | × | × | 音声のピッチ変更。Studio内のAudioPitchWarpを確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/core/AudioPitchWarp.cpp#L8) · A `AudioPitchWarp.cpp:8` | Studio独自処理 |
+| [音声区間の編集](../sdk/features/maturity.ja.md#scope-audio-editing) | ? | ? | ? | ? | B · SDK pitch | 単音の別WAV書出では元クリップへの編集適用を確認できません。 |
+| [音声のワープ処理](../sdk/features/maturity.ja.md#scope-warp-render) | × | × | × | ◐ | C · renderClips · `tests/sdk_clip_stretch.py` | DAWproject書出時のみ。clip_stretchがないと音程維持を拒否。実時間ワープは未確認。 |
+| [音程カーブの切り出し・延長](../sdk/features/maturity.ja.md#scope-curve) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [音程の聴き比べ](../sdk/features/maturity.ja.md#scope-audition) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [音程編集の聴感評価](../sdk/features/maturity.ja.md#scope-audition-verification) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [オーディオクリップのトリミング・移動](../sdk/features/maturity.ja.md#scope-native-audio-region-edit) | ? | ? | ● | ● | リージョン移動 → コピー上で開始Tickを変更 · B `sdk_writer.py:61`<br>トリミング → コピー上で素材の開始フレームと長さを変更 · B `sdk_writer.py:63` | 別コピーに限定。非対応素材や機器依存で拒否される場合あり。 |
+| ↳ 元WAV位置 | ? | ? | ● | ● | リージョンIDとTick → 元WAVのフレーム位置（native／fit）。発音中かは別判定。 · B `sdk_writer.py:143` | 左記の処理に限定 |
+| [反復ごとのオーディオComp選択](../sdk/features/maturity.ja.md#scope-audio-visit-comp-selection) | ? | ? | ● | ● | 反復の1回を指定 → Comp選択・無音化・既定に戻す変更をコピーに反映 · B `sdk_writer.py:68`<br>保存済み音声設定 → 反復ごとの上書きとサイドチェイン経路を点検 · B `sdk_writer.py:785` | 左記の処理に限定 |
 
 <a id="singing"></a><a id="studio-voice"></a><a id="area-voice"></a>
 ## 歌声合成・発音と配役
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [IPAから歌声をWAVで試聴](../sdk/features/maturity.ja.md#scope-singing) | ? | ? | ◐ | B · Formant Singer VST3 → SDK render → OSTFPCM1 | Bは合成済みPCMを再生。WAV試聴例の直接呼び出しは未確認。 |
-| ↳ 通常のMIDI歌唱 | × | × | × | Studioの歌声音源。StudioのSingerを使用。SDK付属のIPA合成例とは別の実装。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · A `Singer.cpp:17` | Studio独自処理 · B `docs/SDK_SINGER.md` |
-| ↳ SDKの歌声合成 | ? | ? | ● | B · Formant Singer VST3 → SDK render → OSTFPCM1 | 時間付き音素とPythonが必要。1インスタンス1声部。 |
-| [日本語の2声フレーズ](../sdk/features/maturity.ja.md#scope-singing-phrase) | ? | ? | ? | B · mixed.ostf | 2声部を個別に照合した記録だけでは、この機能の利用は未確認。 |
-| [5言語の手入力IPA](../sdk/features/maturity.ja.md#scope-singing-ipa-languages) | ? | ? | ? | B · mixed.ostf | 2声部を個別に照合した記録だけでは、この機能の利用は未確認。 |
-| [歌詞から読みと発音を自動生成](../sdk/features/maturity.ja.md#scope-singing-auto-pronunciation) | ? | ? | ? | B · render_voice.py | 時間付き音素が必要。歌詞だけからの自動生成は未確認。 |
-| [声部ごとの歌手・声フォント指定](../sdk/features/maturity.ja.md#scope-voice-binding) | ? | ? | ◐ | B · voice.lead / extended · voice.lower / compact-wide · `docs/SDK_SINGER.md` | 1インスタンス1声部。2声部は別々に検証。 |
-| [歌声MIDI連携](../sdk/features/maturity.ja.md#scope-vocal-midi) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [C++でIPA音節を演奏](../sdk/features/maturity.ja.md#scope-native-vowels) | ? | ? | ? | 参考実装 | Studio での利用は未確認 |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [IPAから歌声をWAVで試聴](../sdk/features/maturity.ja.md#scope-singing) | ? | ? | ◐ | ◐ | B · Formant Singer VST3 → SDK render → OSTFPCM1 | Bは合成済みPCMを再生。WAV試聴例の直接呼び出しは未確認。 |
+| ↳ 通常のMIDI歌唱 | × | × | × | × | Studioの歌声音源。StudioのSingerを使用。SDK付属のIPA合成例とは別の実装。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/instruments/Singer.cpp#L13) · A `Singer.cpp:17` | Studio独自処理 · B `docs/SDK_SINGER.md` |
+| ↳ SDKの歌声合成 | ? | ? | ● | ● | B · Formant Singer VST3 → SDK render → OSTFPCM1 | 時間付き音素とPythonが必要。1インスタンス1声部。 |
+| [日本語の2声フレーズ](../sdk/features/maturity.ja.md#scope-singing-phrase) | ? | ? | ? | ? | B · mixed.ostf | 2声部を個別に照合した記録だけでは、この機能の利用は未確認。 |
+| [5言語の手入力IPA](../sdk/features/maturity.ja.md#scope-singing-ipa-languages) | ? | ? | ? | ? | B · mixed.ostf | 2声部を個別に照合した記録だけでは、この機能の利用は未確認。 |
+| [歌詞から読みと発音を自動生成](../sdk/features/maturity.ja.md#scope-singing-auto-pronunciation) | ? | ? | ? | ? | B · render_voice.py | 時間付き音素が必要。歌詞だけからの自動生成は未確認。 |
+| [声部ごとの歌手・声フォント指定](../sdk/features/maturity.ja.md#scope-voice-binding) | ? | ? | ◐ | ◐ | B · voice.lead / extended · voice.lower / compact-wide · `docs/SDK_SINGER.md` | 1インスタンス1声部。2声部は別々に検証。 |
+| [歌声MIDI連携](../sdk/features/maturity.ja.md#scope-vocal-midi) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [C++でIPA音節を演奏](../sdk/features/maturity.ja.md#scope-native-vowels) | ? | ? | ? | ? | 参考実装 | Studio での利用は未確認 |
 
 <a id="area-voice-expression"></a>
 ## 歌い方の調整と聴感評価
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [音符の境界で音程を滑らかにつなぐ](../sdk/features/maturity.ja.md#scope-singing-pitch) | ? | ? | ? | 要確認 · Studio → render_voice.py | Studioからの呼び出し記録なし |
-| [母音の長さに合わせたビブラート](../sdk/features/maturity.ja.md#scope-singing-vibrato) | ? | ? | ? | 要確認 · Studio → render_voice.py | Studioからの呼び出し記録なし |
-| [休符前の母音の減衰](../sdk/features/maturity.ja.md#scope-singing-release) | ? | ? | ? | 要確認 · Studio → render_voice.py | Studioからの呼び出し記録なし |
-| [2声で重なる歯擦音の抑制](../sdk/features/maturity.ja.md#scope-singing-deess) | ? | ? | ? | 要確認 · Studio → render_voice.py | Studioからの呼び出し記録なし |
-| [歌詞の聞き取りやすさ・自然さ](../sdk/features/maturity.ja.md#scope-singing-quality) | ? | ? | ? | B · PCM | PCMの一致だけでは歌詞の聞き取りやすさを判定できません。 |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [音符の境界で音程を滑らかにつなぐ](../sdk/features/maturity.ja.md#scope-singing-pitch) | ? | ? | ? | ? | 要確認 · Studio → render_voice.py | Studioからの呼び出し記録なし |
+| [母音の長さに合わせたビブラート](../sdk/features/maturity.ja.md#scope-singing-vibrato) | ? | ? | ? | ? | 要確認 · Studio → render_voice.py | Studioからの呼び出し記録なし |
+| [休符前の母音の減衰](../sdk/features/maturity.ja.md#scope-singing-release) | ? | ? | ? | ? | 要確認 · Studio → render_voice.py | Studioからの呼び出し記録なし |
+| [2声で重なる歯擦音の抑制](../sdk/features/maturity.ja.md#scope-singing-deess) | ? | ? | ? | ? | 要確認 · Studio → render_voice.py | Studioからの呼び出し記録なし |
+| [歌詞の聞き取りやすさ・自然さ](../sdk/features/maturity.ja.md#scope-singing-quality) | ? | ? | ? | ? | B · PCM | PCMの一致だけでは歌詞の聞き取りやすさを判定できません。 |
 
 <a id="area-voice-host"></a>
 ## 歌声のホスト連携・再生・再合成
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [Python内部の歌声合成エンジン](../sdk/features/maturity.ja.md#scope-singing-internal) | ? | ? | ◐ | B · Formant Singer VST3 → SDK render → OSTFPCM1 · render_voice.py | Bはオフラインワーカー経由。内部APIの直接呼び出しは未確認。 |
-| [外部歌声エンジン連携](../sdk/features/maturity.ja.md#scope-singing-host) | ? | ? | ● | B · Formant Singer VST3 → SDK render → OSTFPCM1 · `src/plugins/instruments/SdkSinger.h:94` | 再合成にはPythonとSDKソース一式が必要です。同梱ZIPだけではワーカーと素材がそろいません。 `OSTF_SINGING_PYTHON` · `OSTF_SINGING_SDK` · `src/plugins/instruments/SdkSinger.h:94` |
-| [OSTFPの保存歌声と再合成](../sdk/features/maturity.ja.md#scope-voice-archive) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [保存した歌声の区間再生](../sdk/features/maturity.ja.md#scope-singing-stored-range) | ? | ? | ◐ | B · OSTFPCM1 · `docs/SDK_SINGER.md` | 曲頭基準の再生とシークを確認。SDKの区間読出APIは未確認。 |
-| [声部別の再合成・保存音声再生](../sdk/features/maturity.ja.md#scope-hybrid) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [編集後の部分再合成](../sdk/features/maturity.ja.md#scope-refresh-host) | ? | ? | ? | B · SDK render · `docs/SDK_SINGER.md` | ノート・テンポ変更後は再合成が必要。変更区間だけの更新は未確認。 |
-| [声部別PCMの差分転送](../sdk/features/maturity.ja.md#scope-stem-session) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [歌声の声部別音声受け渡し](../sdk/features/maturity.ja.md#scope-vocals) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [実DAW・プラグイン・実時間再生](../sdk/features/maturity.ja.md#scope-singing-host-verification) | ? | ? | ◐ | B · VST3 → PreviewTransport → Master<br>Windows x64・Python 3.12.16で2声部を別々に合成し、各参照ファイルとバイト一致。VST3の状態復元とシークを含む試験で、44.1／48／96 kHzのマスター左右出力が参照PCMと誤差1e-7以内で一致。実機出力・処理期限は未確認。 `docs/SDK_SINGER.md` · `src/app/Main.cpp:276` | オフライン照合まで。実機出力と実時間の処理期限は未確認。 |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [Python内部の歌声合成エンジン](../sdk/features/maturity.ja.md#scope-singing-internal) | ? | ? | ◐ | ◐ | B · Formant Singer VST3 → SDK render → OSTFPCM1 · render_voice.py | Bはオフラインワーカー経由。内部APIの直接呼び出しは未確認。 |
+| [外部歌声エンジン連携](../sdk/features/maturity.ja.md#scope-singing-host) | ? | ? | ● | ● | B · Formant Singer VST3 → SDK render → OSTFPCM1 · `src/plugins/instruments/SdkSinger.h:94` | 再合成にはPythonとSDKソース一式が必要です。同梱ZIPだけではワーカーと素材がそろいません。 `OSTF_SINGING_PYTHON` · `OSTF_SINGING_SDK` · `src/plugins/instruments/SdkSinger.h:94` |
+| [OSTFPの保存歌声と再合成](../sdk/features/maturity.ja.md#scope-voice-archive) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [保存した歌声の区間再生](../sdk/features/maturity.ja.md#scope-singing-stored-range) | ? | ? | ◐ | ◐ | B · OSTFPCM1 · `docs/SDK_SINGER.md` | 曲頭基準の再生とシークを確認。SDKの区間読出APIは未確認。 |
+| [声部別の再合成・保存音声再生](../sdk/features/maturity.ja.md#scope-hybrid) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [編集後の部分再合成](../sdk/features/maturity.ja.md#scope-refresh-host) | ? | ? | ? | ? | B · SDK render · `docs/SDK_SINGER.md` | ノート・テンポ変更後は再合成が必要。変更区間だけの更新は未確認。 |
+| [声部別PCMの差分転送](../sdk/features/maturity.ja.md#scope-stem-session) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [歌声の声部別音声受け渡し](../sdk/features/maturity.ja.md#scope-vocals) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [実DAW・プラグイン・実時間再生](../sdk/features/maturity.ja.md#scope-singing-host-verification) | ? | ? | ◐ | ◐ | B · VST3 → PreviewTransport → Master<br>Windows x64・Python 3.12.16で2声部を別々に合成し、各参照ファイルとバイト一致。VST3の状態復元とシークを含む試験で、44.1／48／96 kHzのマスター左右出力が参照PCMと誤差1e-7以内で一致。実機出力・処理期限は未確認。 `docs/SDK_SINGER.md` · `src/app/Main.cpp:276` | オフライン照合まで。実機出力と実時間の処理期限は未確認。 |
 
 <a id="area-analysis"></a>
 ## 音声解析・発音位置・音高・テンポ・文字起こし
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [音量変化から発音位置を検出](../sdk/features/maturity.ja.md#scope-onset-level) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [楽器ごとの発音時刻のずれ](../sdk/features/maturity.ja.md#scope-onsets) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [同音の弾き直しと余韻](../sdk/features/maturity.ja.md#scope-onset-repeat) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [発音間隔からテンポを推定](../sdk/features/maturity.ja.md#scope-analysis-tempo) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [単音の音高と周期性](../sdk/features/maturity.ja.md#scope-analysis-tone) | × | × | ◐ | 音高の解析。Studioのピッチ解析コードあり。SDKの音高測定を使っているかは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · A `AudioPitchAnalysis.h:10` · B `SdkPitch.cpp:28` | BのSDK測定は書き出す持続音1音のみ。一般解析は独自。 |
-| [解析結果の編集ガイド化](../sdk/features/maturity.ja.md#scope-analysis-guide) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [長い録音の分割解析](../sdk/features/maturity.ja.md#scope-analysis-blocks) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [WAVの話し声を文字起こし](../sdk/features/maturity.ja.md#scope-speech-text) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [単語から録音位置を検索](../sdk/features/maturity.ja.md#scope-speech-words) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [歌声から歌詞を自動抽出](../sdk/features/maturity.ja.md#scope-singing-transcription) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [用意した歌詞に時刻を付与](../sdk/features/maturity.ja.md#scope-lyrics-align) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [時刻付き歌詞のLRC出力](../sdk/features/maturity.ja.md#scope-lyrics-lrc) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [機器・LLMからの解析依頼](../sdk/features/maturity.ja.md#scope-analysis-external) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [音量変化から発音位置を検出](../sdk/features/maturity.ja.md#scope-onset-level) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [楽器ごとの発音時刻のずれ](../sdk/features/maturity.ja.md#scope-onsets) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [同音の弾き直しと余韻](../sdk/features/maturity.ja.md#scope-onset-repeat) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [発音間隔からテンポを推定](../sdk/features/maturity.ja.md#scope-analysis-tempo) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [単音の音高と周期性](../sdk/features/maturity.ja.md#scope-analysis-tone) | × | × | ◐ | ◐ | 音高の解析。Studioのピッチ解析コードあり。SDKの音高測定を使っているかは未確認。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/AudioPitchAnalysis.h#L10) · A `AudioPitchAnalysis.h:10` · B `SdkPitch.cpp:28` | BのSDK測定は書き出す持続音1音のみ。一般解析は独自。 |
+| [解析結果の編集ガイド化](../sdk/features/maturity.ja.md#scope-analysis-guide) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [長い録音の分割解析](../sdk/features/maturity.ja.md#scope-analysis-blocks) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [WAVの話し声を文字起こし](../sdk/features/maturity.ja.md#scope-speech-text) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [単語から録音位置を検索](../sdk/features/maturity.ja.md#scope-speech-words) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [歌声から歌詞を自動抽出](../sdk/features/maturity.ja.md#scope-singing-transcription) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [用意した歌詞に時刻を付与](../sdk/features/maturity.ja.md#scope-lyrics-align) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [時刻付き歌詞のLRC出力](../sdk/features/maturity.ja.md#scope-lyrics-lrc) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [機器・LLMからの解析依頼](../sdk/features/maturity.ja.md#scope-analysis-external) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
 
 <a id="area-noise"></a>
 ## ノイズの点検と低減
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [周波数分布とハム音の点検](../sdk/features/maturity.ja.md#scope-spectrum-check) | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
-| [環境音を基準にした帯域別の比較](../sdk/features/maturity.ja.md#scope-noise-profile) | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
-| [ノイズ処理前後の音量比較](../sdk/features/maturity.ja.md#scope-loudness-check) | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
-| [左右の相関とモノ互換性](../sdk/features/maturity.ja.md#scope-stereo-check) | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
-| [白色雑音による音高の誤検出](../sdk/features/maturity.ja.md#scope-white-noise-pitch) | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
-| [相関雑音下の推定音高の補正](../sdk/features/maturity.ja.md#scope-correlated-noise-pitch) | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
-| [自動ノイズ低減と音声出力](../sdk/features/maturity.ja.md#scope-noise-reduction) | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [周波数分布とハム音の点検](../sdk/features/maturity.ja.md#scope-spectrum-check) | ? | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
+| [環境音を基準にした帯域別の比較](../sdk/features/maturity.ja.md#scope-noise-profile) | ? | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
+| [ノイズ処理前後の音量比較](../sdk/features/maturity.ja.md#scope-loudness-check) | ? | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
+| [左右の相関とモノ互換性](../sdk/features/maturity.ja.md#scope-stereo-check) | ? | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
+| [白色雑音による音高の誤検出](../sdk/features/maturity.ja.md#scope-white-noise-pitch) | ? | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
+| [相関雑音下の推定音高の補正](../sdk/features/maturity.ja.md#scope-correlated-noise-pitch) | ? | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
+| [自動ノイズ低減と音声出力](../sdk/features/maturity.ja.md#scope-noise-reduction) | ? | ? | ? | ? | 要確認 · Studio → SDK → PCM | Studioからの呼び出し記録なし |
 
 <a id="separation"></a><a id="area-separation"></a>
 ## 音源分離とWAV書き出し
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [持続音と打撃音の分離（HPSS）](../sdk/features/maturity.ja.md#scope-hpss) | ? | ? | ? | 関連資料 · A `SDK_REPLACEMENT_AUDIT.md:28` | HPSSによる調波・打撃分離。SDKの出力仕様を比較した記録あり。Studioから呼び出した記録は未確認。 |
-| [音高を指定した抽出と残りの音](../sdk/features/maturity.ja.md#scope-guided) | ? | ? | ? | 関連資料 · A `LocalStemAnalysis.h:8` | pitch-combによる指定音高の抽出。音高ガイドを使う分離処理。Studioからの呼び出しと出力の照合が必要。 |
-| [抽出ガイドの音程ずれ補正](../sdk/features/maturity.ja.md#scope-guide-refine) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [分離結果のWAV書き出し](../sdk/features/maturity.ja.md#scope-separation-wav) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [チャンネル別バッファでの分離](../sdk/features/maturity.ja.md#scope-planar) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [分割処理と分離結果の再読込](../sdk/features/maturity.ja.md#scope-separation-host) | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
-| [楽器別ステム分離](../sdk/features/maturity.ja.md#scope-stems) | × | × | × | 楽器別ステム分離。StudioのStemSeparatorを確認。HPSSの調波・打撃成分とは出力の意味が異なる。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/StemSeparator.cpp#L6) · A `StemSeparator.cpp:6` | SDKのHPSSは調波・打撃成分を分離。楽器別の出力は得られません。 |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [持続音と打撃音の分離（HPSS）](../sdk/features/maturity.ja.md#scope-hpss) | ? | ? | ? | ? | 関連資料 · A `SDK_REPLACEMENT_AUDIT.md:28` | HPSSによる調波・打撃分離。SDKの出力仕様を比較した記録あり。Studioから呼び出した記録は未確認。 |
+| [音高を指定した抽出と残りの音](../sdk/features/maturity.ja.md#scope-guided) | ? | ? | ? | ? | 関連資料 · A `LocalStemAnalysis.h:8` | pitch-combによる指定音高の抽出。音高ガイドを使う分離処理。Studioからの呼び出しと出力の照合が必要。 |
+| [抽出ガイドの音程ずれ補正](../sdk/features/maturity.ja.md#scope-guide-refine) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [分離結果のWAV書き出し](../sdk/features/maturity.ja.md#scope-separation-wav) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [チャンネル別バッファでの分離](../sdk/features/maturity.ja.md#scope-planar) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [分割処理と分離結果の再読込](../sdk/features/maturity.ja.md#scope-separation-host) | ? | ? | ? | ? | 要確認 · Studio → SDK | Studioからの呼び出し記録なし |
+| [楽器別ステム分離](../sdk/features/maturity.ja.md#scope-stems) | × | × | × | × | 楽器別ステム分離。StudioのStemSeparatorを確認。HPSSの調波・打撃成分とは出力の意味が異なる。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/plugins/effects/StemSeparator.cpp#L6) · A `StemSeparator.cpp:6` | SDKのHPSSは調波・打撃成分を分離。楽器別の出力は得られません。 |
 
 <a id="tools"></a><a id="area-tools"></a>
 ## Tools・探索と機能交渉
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [Tools機能交渉（TypeScript・JS）](../sdk/features/maturity.ja.md#scope-negotiation) | ● | ● | ● | main README.md:18 · A README.md:61 · B README.md:47 · negotiateDraftTool | VST3 · 左記の処理に限定 |
-| [Tools機能交渉（Python）](../sdk/features/maturity.ja.md#scope-python-tools) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [プラグインの探索・ロード](../sdk/features/maturity.ja.md#scope-tools-runtime) | ● | ● | ● | VST3の検出と編集提案。スキャンしたVST3から提案を取得。対象や対応する操作を確認してから編集。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · A `README.md:62` · B README.md:48 | VST3 · 左記の処理に限定 |
-| [Toolsの編集承認](../sdk/features/maturity.ja.md#scope-tools-approval) | — | — | — | ホスト側の処理 | 選択ノートのベロシティー。選択範囲と提案内容をホストが照合。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L17) · A `README.md:60` |
-| [Toolの探索と起動](../sdk/features/maturity.ja.md#scope-tool-start) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [Tools機能交渉（TypeScript・JS）](../sdk/features/maturity.ja.md#scope-negotiation) | ● | ● | ● | ● | main README.md:18 · A README.md:61 · B README.md:47 · negotiateDraftTool | VST3 · 左記の処理に限定 |
+| [Tools機能交渉（Python）](../sdk/features/maturity.ja.md#scope-python-tools) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [プラグインの探索・ロード](../sdk/features/maturity.ja.md#scope-tools-runtime) | ● | ● | ● | ● | VST3の検出と編集提案。スキャンしたVST3から提案を取得。対象や対応する操作を確認してから編集。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · A `README.md:62` · B README.md:48 | VST3 · 左記の処理に限定 |
+| [Toolsの編集承認](../sdk/features/maturity.ja.md#scope-tools-approval) | — | — | — | — | ホスト側の処理 | 選択ノートのベロシティー。選択範囲と提案内容をホストが照合。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L17) · A `README.md:60` |
+| [Toolの探索と起動](../sdk/features/maturity.ja.md#scope-tool-start) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
 
 <a id="area-score-tools"></a>
 ## Tools・スコア編集と保存
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [スケールの追加](../sdk/features/maturity.ja.md#scope-tool-scale) | ● | ● | ● | Scale Editor。小節へのスケール追加提案を検証。置換・削除はStudioの編集機能。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L20) · A `README.md:63` · B README.md:49 | VST3 · 左記の処理に限定 |
-| [スコア変更の適用・保存・Undo](../sdk/features/maturity.ja.md#scope-tool-save) | ◐ | ◐ | ◐ | Note Split・取り消し。提案をSDKで検証し、Studio側のテイク編集とUndoに接続。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L14) · A `README.md:57` | Note SplitのUndoまで。汎用の保存は未確認。 |
-| [MIDI試聴とテイク採用](../sdk/features/maturity.ja.md#scope-tool-take) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| ↳ 保存テイクの確認 | ? | ● | ● | テイクとクリップの選択確認。保存済みテイクの選択状態を検証。 A `README.md:31` · B README.md:20 | 左記の処理に限定 |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [スケールの追加](../sdk/features/maturity.ja.md#scope-tool-scale) | ● | ● | ● | ● | Scale Editor。小節へのスケール追加提案を検証。置換・削除はStudioの編集機能。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L20) · A `README.md:63` · B README.md:49 | VST3 · 左記の処理に限定 |
+| [スコア変更の適用・保存・Undo](../sdk/features/maturity.ja.md#scope-tool-save) | ◐ | ◐ | ◐ | ◐ | Note Split・取り消し。提案をSDKで検証し、Studio側のテイク編集とUndoに接続。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L14) · A `README.md:57` | Note SplitのUndoまで。汎用の保存は未確認。 |
+| [MIDI試聴とテイク採用](../sdk/features/maturity.ja.md#scope-tool-take) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| ↳ 保存テイクの確認 | ? | ● | ● | ● | テイクとクリップの選択確認。保存済みテイクの選択状態を検証。 A `README.md:31` · B README.md:20 | 左記の処理に限定 |
 
 <a id="area-project-sync"></a>
 ## Tools・プロジェクト同期
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [Project Sync・変更通知](../sdk/features/maturity.ja.md#scope-sync-view) | ? | ? | ? | 要確認 · Studio → Project Sync | Studioからの呼び出し記録なし |
-| [参照権限とバックグラウンド更新](../sdk/features/maturity.ja.md#scope-sync-grants) | ? | ? | ? | 要確認 · Studio → Project Sync | Studioからの呼び出し記録なし |
-| [Undoと遅延通知の反映](../sdk/features/maturity.ja.md#scope-sync-undo) | ? | ? | ? | 要確認 · Studio → Project Sync | Studioからの呼び出し記録なし |
-| [再読込・保存競合の解決](../sdk/features/maturity.ja.md#scope-sync-save) | ? | ? | ? | 要確認 · Studio → Project Sync | Studioからの呼び出し記録なし |
-| [独立DAWでの同期検証](../sdk/features/maturity.ja.md#scope-sync-daw) | ? | ? | ? | 要確認 · Studio → Project Sync | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [Project Sync・変更通知](../sdk/features/maturity.ja.md#scope-sync-view) | ? | ? | ? | ? | 要確認 · Studio → Project Sync | Studioからの呼び出し記録なし |
+| [参照権限とバックグラウンド更新](../sdk/features/maturity.ja.md#scope-sync-grants) | ? | ? | ? | ? | 要確認 · Studio → Project Sync | Studioからの呼び出し記録なし |
+| [Undoと遅延通知の反映](../sdk/features/maturity.ja.md#scope-sync-undo) | ? | ? | ? | ? | 要確認 · Studio → Project Sync | Studioからの呼び出し記録なし |
+| [再読込・保存競合の解決](../sdk/features/maturity.ja.md#scope-sync-save) | ? | ? | ? | ? | 要確認 · Studio → Project Sync | Studioからの呼び出し記録なし |
+| [独立DAWでの同期検証](../sdk/features/maturity.ja.md#scope-sync-daw) | ? | ? | ? | ? | 要確認 · Studio → Project Sync | Studioからの呼び出し記録なし |
 
 <a id="area-plugin-control"></a>
 ## Tools・プラグイン操作
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [プラグインのパラメーター取得](../sdk/features/maturity.ja.md#scope-param-list) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [パラメーターの即時変更](../sdk/features/maturity.ja.md#scope-param-write) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [値・項目名の変更通知](../sdk/features/maturity.ja.md#scope-param-notify) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [ブロック内の自動制御](../sdk/features/maturity.ja.md#scope-param-block) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [自動制御点の追加・変更・削除](../sdk/features/maturity.ja.md#scope-param-points) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [複数インスタンスの個別操作](../sdk/features/maturity.ja.md#scope-param-pair) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [プラグイン状態の保存・復元](../sdk/features/maturity.ja.md#scope-param-state) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [複数機器の一括変更](../sdk/features/maturity.ja.md#scope-param-mix) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [エフェクト順の確認・並べ替え](../sdk/features/maturity.ja.md#scope-chain-order) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [エフェクトの挿入](../sdk/features/maturity.ja.md#scope-chain-add) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [エフェクトの削除](../sdk/features/maturity.ja.md#scope-chain-remove) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [機器の差し替え・欠落時の復旧](../sdk/features/maturity.ja.md#scope-chain-replace) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
-| [外部アプリからの操作](../sdk/features/maturity.ja.md#scope-tools-client) | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [プラグインのパラメーター取得](../sdk/features/maturity.ja.md#scope-param-list) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [パラメーターの即時変更](../sdk/features/maturity.ja.md#scope-param-write) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [値・項目名の変更通知](../sdk/features/maturity.ja.md#scope-param-notify) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [ブロック内の自動制御](../sdk/features/maturity.ja.md#scope-param-block) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [自動制御点の追加・変更・削除](../sdk/features/maturity.ja.md#scope-param-points) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [複数インスタンスの個別操作](../sdk/features/maturity.ja.md#scope-param-pair) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [プラグイン状態の保存・復元](../sdk/features/maturity.ja.md#scope-param-state) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [複数機器の一括変更](../sdk/features/maturity.ja.md#scope-param-mix) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [エフェクト順の確認・並べ替え](../sdk/features/maturity.ja.md#scope-chain-order) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [エフェクトの挿入](../sdk/features/maturity.ja.md#scope-chain-add) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [エフェクトの削除](../sdk/features/maturity.ja.md#scope-chain-remove) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [機器の差し替え・欠落時の復旧](../sdk/features/maturity.ja.md#scope-chain-replace) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
+| [外部アプリからの操作](../sdk/features/maturity.ja.md#scope-tools-client) | ? | ? | ? | ? | 要確認 · Studio → OSTF Tools → plug-in | Studioからの呼び出し記録なし |
 
 <a id="area-plugin-formats"></a>
 ## プラグイン形式別の接続
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [VST3ホスト](../sdk/features/maturity.ja.md#scope-hosts) | ◐ | ◐ | ◐ | VST3の検出と編集提案。スキャンしたVST3から提案を取得。対象や対応する操作を確認してから編集。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · A `README.md:62` · B README.md:48 | 編集提案の受信まで。全プラグイン操作の確認は未実施。 |
-| [CLAPホスト](../sdk/features/maturity.ja.md#scope-clap) | ? | ? | ? | 関連資料 · A `SdkToolProposals.cpp:23` | CLAP・AUv3の提案受信。参照ホストの試験とStudio本体の接続を区別。対象形式での提案受信を要確認。 |
-| [AUv3ホスト](../sdk/features/maturity.ja.md#scope-au) | ? | ? | ? | 関連資料 · A `SdkToolProposals.cpp:23` | CLAP・AUv3の提案受信。参照ホストの試験とStudio本体の接続を区別。対象形式での提案受信を要確認。 |
-| [AUv2ホスト](../sdk/features/maturity.ja.md#scope-auv2) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
-| [AAXアダプター](../sdk/features/maturity.ja.md#scope-aax) | — | — | — | SDK | SDKの契約範囲外 |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [VST3ホスト](../sdk/features/maturity.ja.md#scope-hosts) | ◐ | ◐ | ◐ | ◐ | VST3の検出と編集提案。スキャンしたVST3から提案を取得。対象や対応する操作を確認してから編集。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/third_party/ostf-sdk/README.md?plain=1#L19) · A `README.md:62` · B README.md:48 | 編集提案の受信まで。全プラグイン操作の確認は未実施。 |
+| [CLAPホスト](../sdk/features/maturity.ja.md#scope-clap) | ? | ? | ? | ? | 関連資料 · A `SdkToolProposals.cpp:23` | CLAP・AUv3の提案受信。参照ホストの試験とStudio本体の接続を区別。対象形式での提案受信を要確認。 |
+| [AUv3ホスト](../sdk/features/maturity.ja.md#scope-au) | ? | ? | ? | ? | 関連資料 · A `SdkToolProposals.cpp:23` | CLAP・AUv3の提案受信。参照ホストの試験とStudio本体の接続を区別。対象形式での提案受信を要確認。 |
+| [AUv2ホスト](../sdk/features/maturity.ja.md#scope-auv2) | ? | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [AAXアダプター](../sdk/features/maturity.ja.md#scope-aax) | — | — | — | — | SDK | SDKの契約範囲外 |
 
 <a id="area-network"></a>
 ## ネットワークと共同制作
 
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
-| 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
-|---|:---:|:---:|:---:|---|---|
-| [プロジェクトの分割転送](../sdk/features/maturity.ja.md#scope-exchange-ranges) | ? | ● | ● | メンバー単位のファイル交換。目録と要求ファイルから指定した素材を復元。ネットワーク送信は範囲外。 A `README.md:25`<br>プロジェクト交換 → 検査した要求と応答を照合し、分割データからファイルを復元 · B `sdk_writer.py:605` | ファイルでの交換まで。ネットワーク送信は未確認。 |
-| [編集案の作成と競合判定](../sdk/features/maturity.ja.md#scope-exchange-review) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
-| [切断後の編集結果の照会](../sdk/features/maturity.ja.md#scope-network-recovery) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
-| [Distributed Session 0.7の履歴復旧](../sdk/features/maturity.ja.md#scope-session-history) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
-| [Distributed Session 0.8の読込](../sdk/features/maturity.ja.md#scope-session-read) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
-| [参加者認証と権限管理](../sdk/features/maturity.ja.md#scope-network-access) | — | — | — | ホスト側の処理 | SDKが直接実行しない処理 |
-| [別端末間の共同編集](../sdk/features/maturity.ja.md#scope-network-devices) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
-| [複数端末の同期再生](../sdk/features/maturity.ja.md#scope-network-playback) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
-| [相互TLSによる編集再開](../sdk/features/maturity.ja.md#scope-network-mtls) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
-| [HTTPS転送の自動復旧](../sdk/features/maturity.ja.md#scope-network-delivery) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
-| [共同編集ホストと送信側の独立起動](../sdk/features/maturity.ja.md#scope-network-standalone) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
-| [接続診断と転送状況の照会](../sdk/features/maturity.ja.md#scope-network-status) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
-| [参加者のアクセス停止と再開](../sdk/features/maturity.ja.md#scope-network-suspend) | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
+|---|:---:|:---:|:---:|:---:|---|---|
+| [プロジェクトの分割転送](../sdk/features/maturity.ja.md#scope-exchange-ranges) | ? | ● | ● | ● | メンバー単位のファイル交換。目録と要求ファイルから指定した素材を復元。ネットワーク送信は範囲外。 A `README.md:25`<br>プロジェクト交換 → 検査した要求と応答を照合し、分割データからファイルを復元 · B `sdk_writer.py:605` | ファイルでの交換まで。ネットワーク送信は未確認。 |
+| [編集案の作成と競合判定](../sdk/features/maturity.ja.md#scope-exchange-review) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| [切断後の編集結果の照会](../sdk/features/maturity.ja.md#scope-network-recovery) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| [Distributed Session 0.7の履歴復旧](../sdk/features/maturity.ja.md#scope-session-history) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| [Distributed Session 0.8の読込](../sdk/features/maturity.ja.md#scope-session-read) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| [参加者認証と権限管理](../sdk/features/maturity.ja.md#scope-network-access) | — | — | — | — | ホスト側の処理 | SDKが直接実行しない処理 |
+| [別端末間の共同編集](../sdk/features/maturity.ja.md#scope-network-devices) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| [複数端末の同期再生](../sdk/features/maturity.ja.md#scope-network-playback) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| [相互TLSによる編集再開](../sdk/features/maturity.ja.md#scope-network-mtls) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| [HTTPS転送の自動復旧](../sdk/features/maturity.ja.md#scope-network-delivery) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| [共同編集ホストと送信側の独立起動](../sdk/features/maturity.ja.md#scope-network-standalone) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| [接続診断と転送状況の照会](../sdk/features/maturity.ja.md#scope-network-status) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |
+| [参加者のアクセス停止と再開](../sdk/features/maturity.ja.md#scope-network-suspend) | ? | ? | ? | ? | 要確認 · Studio → Distributed Session | Studioからの呼び出し記録なし |

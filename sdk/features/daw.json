@@ -104,26 +104,26 @@
     ]
   },
   "smf": {
-    "evidence": "vocal-midi",
+    "evidence": "score-midi",
     "en": [
       "MIDI file exchange",
-      "Python SMF 1 example for monophonic vocal parts.",
-      "General polyphonic import and track mapping"
+      "Exchange Core notes and PPQ SMF 0/1 through the SDK worker.",
+      "Track mapping and loss review"
     ],
     "ja": [
       "MIDIファイル交換",
-      "Python例で単音の歌声パートをSMF 1入出力。",
-      "汎用の多音取込、トラック割当"
+      "SDKワーカーでCoreの音符とPPQ方式のSMF 0/1を相互変換。",
+      "トラックの割当と欠落の確認"
     ],
     "es": [
       "Intercambio de archivos MIDI",
-      "Ejemplo Python de SMF 1 para voces monofónicas.",
-      "Importación polifónica general y asignación de pistas"
+      "Intercambiar notas Core y SMF 0/1 con PPQ mediante el SDK.",
+      "Asignar pistas y revisar pérdidas"
     ],
     "zh": [
       "MIDI 文件交换",
-      "Python 示例可读写单音歌声声部的 SMF 1。",
-      "通用复音导入与轨道映射"
+      "通过 SDK 在 Core 音符和 PPQ 格式 SMF 0/1 间转换。",
+      "分配轨道并核对损失"
     ]
   },
   "tempo": {
@@ -199,23 +199,23 @@
     "evidence": "warp-render",
     "en": [
       "Time stretching and warp",
-      "Window analysis is experimental. Warp rendering is planned.",
-      "Warp markers and time-stretch engine"
+      "DAWproject clip export with pitch preservation",
+      "Live warp markers and playback"
     ],
     "ja": [
       "録音のタイムストレッチ・ワープ",
-      "解析区間の確認は試作段階。音声のワープ処理は計画段階です。",
-      "ワープマーカー、伸縮エンジン"
+      "DAWprojectのクリップを音程を保って伸縮し、別ファイルに書き出します。",
+      "実時間再生とワープマーカー編集"
     ],
     "es": [
       "Estiramiento y ajuste temporal",
-      "El análisis de ventanas es experimental. El ajuste temporal está previsto.",
-      "Marcadores y motor de estiramiento"
+      "Exportar clips DAWproject conservando el tono",
+      "Marcadores y reproducción en vivo"
     ],
     "zh": [
       "音频时间伸缩与变形",
-      "区间分析处于实验阶段，时间变形渲染仍在规划。",
-      "变形标记与时间伸缩引擎"
+      "导出 DAWproject 片段并保调伸缩",
+      "实时播放与变速标记编辑"
     ]
   },
   "tune": {

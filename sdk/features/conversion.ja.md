@@ -58,7 +58,7 @@ USTX 0.6とCoreの間で音高、発音区間、歌詞を交換します。書�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · CLI 1〜8トラック・24音・両XSD、固定4/4・一定テンポ。2049音、ミックス、ループ、WAV 4×16 MiBを確認。共有Warps・playStop往復。PCM24差は最大1。48 kHz FLAC・AIFF取込。移調・音程維持はStretch 1.3.2別途ビルド。プラグイン対象外。本体未検証。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [ZIP](../../examples/sdk/conversion-host/README.md#large.ja) · [編集済みWAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音程と時間](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) · [SDK 1.1.29 Python 47/49 + 5/5](../../docs/releases/receipts/SDK-1.1.29.json) |
+| Windows x64 · CLI 1〜8トラック・24音・両XSD、固定4/4・一定テンポ。2049音、ミックス、ループ、WAV 4×16 MiBを確認。共有Warps・playStop往復。PCM24差は最大1。48 kHz FLAC・AIFF取込。移調・音程維持はStretch 1.3.2別途ビルド。プラグイン対象外。外部DAW未検証。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#ja) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [ZIP](../../examples/sdk/conversion-host/README.md#large.ja) · [編集済みWAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音程と時間](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) · [SDK 1.1.29 Python 47/49 + 5/5](../../docs/releases/receipts/SDK-1.1.29.json) |
 
 <a id="recognition"></a>
 ## 楽譜認識 · PDF / PNG → OSTF
@@ -76,7 +76,7 @@ Coreのメロディーや認識後に確認したスコア候補をA4のベク�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| プレビュー · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。 ワーカーv1はC++20・4.4.10で16小節を確認。ホスト未検証。 | [ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#ja) |
+| プレビュー · Windows x64のPython CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページと認識2例の再出力を確認。和音・連符は未対応です。 ワーカーv1はC++20・4.4.10で16小節を確認。Studio開発版で変換確認。 | [ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#ja) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0・部分取込
@@ -94,4 +94,4 @@ MusicXMLから新規Coreスコアを作成し、歌詞を含む合奏譜を往�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 ワーカーv1はC++20で2声を往復。ホスト未検証。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) · [C++20](../../examples/sdk/conversion-host/README.md#ja) |
+| プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 ワーカーv1はC++20で2声を往復。Studio開発版で変換確認。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) · [C++20](../../examples/sdk/conversion-host/README.md#ja) |

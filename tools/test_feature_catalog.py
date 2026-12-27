@@ -32,15 +32,16 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(labels(studio), labels(maturity))
             self.assertEqual(re.findall(r'#scope-([\w-]+)\)', studio),
                              re.findall(r'id="scope-([\w-]+)"', maturity))
+            self.assertEqual(studio.count(" | main | A | B | C | "), len(groups(maturity)))
             marks = []
             for line in studio.splitlines():
                 if not line.startswith(("| [", "| ↳")):
                     continue
                 cells = line.strip("|").split(" | ")
-                self.assertEqual(len(cells), 6, line)
+                self.assertEqual(len(cells), 7, line)
                 self.assertTrue(all(cell.strip() for cell in cells))
-                self.assertTrue(set(cells[1:4]) <= {"●", "◐", "×", "?", "—"})
-                marks.append(cells[1:4])
+                self.assertTrue(set(cells[1:5]) <= {"●", "◐", "×", "?", "—"})
+                marks.append(cells[1:5])
             if reference is None:
                 reference = marks
             self.assertEqual(reference, marks)

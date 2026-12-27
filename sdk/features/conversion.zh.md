@@ -58,7 +58,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64 · CLI 1–8 轨、24 音、两个 XSD、固定速度及 4/4。验证 2049 音、混音、循环、WAV 4×16 MiB。共享 Warps 和 playStop 往返，PCM24 最大差 1。导入 48 kHz FLAC/AIFF。移调和保调需编译 Stretch 1.3.2。无插件，应用未验证。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) · [已处理 WAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音高与时间](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) · [SDK 1.1.29 Python 47/49 + 5/5](../../docs/releases/receipts/SDK-1.1.29.json) |
+| Windows x64 · CLI 1–8 轨、24 音、两个 XSD、固定速度及 4/4。验证 2049 音、混音、循环、WAV 4×16 MiB。共享 Warps 和 playStop 往返，PCM24 最大差 1。导入 48 kHz FLAC/AIFF。移调和保调需编译 Stretch 1.3.2。无插件，外部 DAW 未验证。 | [Core ↔ DAWproject](../../examples/sdk/dawproject-cli.md#zh) · [CLI](../API_REFERENCE.md#dawproject) · [Test](../../examples/sdk/check_dawproject_cli.py) · [工作进程 v1](../../examples/sdk/conversion-host/README.md#zh) · [ZIP](../../examples/sdk/conversion-host/README.md#large.zh) · [已处理 WAV](../../examples/sdk/conversion-host/README.md#clip-render) · [音高与时间](../../examples/sdk/conversion-host/README.md#clip-warp) · [Warps](../../examples/sdk/conversion-host/README.md#clip-timing) · [SDK 1.1.29 Python 47/49 + 5/5](../../docs/releases/receipts/SDK-1.1.29.json) |
 
 <a id="recognition"></a>
 ## 乐谱识别 · PDF / PNG → OSTF
@@ -76,7 +76,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 工作进程 v1 用 C++20 和 4.4.10 核对16小节。宿主未验证。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |
+| 预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4 拍，1 至 64 小节。已验证分页和两个识别样例的重新排版。不支持和弦、连音组。 工作进程 v1 用 C++20 和 4.4.10 核对16小节。Studio 开发版已验证。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · 部分导入
@@ -94,4 +94,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 工作进程 v1 在 C++20 中双向核对两个声部。宿主未验证。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |
+| 预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 工作进程 v1 在 C++20 中双向核对两个声部。Studio 开发版已验证。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |
