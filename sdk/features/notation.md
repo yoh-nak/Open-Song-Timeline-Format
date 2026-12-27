@@ -20,7 +20,7 @@ Rank chord inversions and scales from a pitch set, saved notes or a chord chart.
 
 | Current support | Usage and evidence |
 |---|---|
-| 0.9.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · Voicing analysis, suffix aliases and 36084 neighbor comparisons. Isolated tests only. | [Voicings and similar scales](../theory/voicing.md#en) · [Pitch names and saved scales](../theory/spelling.md#en) · [Scale edits and chord contexts](../theory/ranges.md#en) · [Native track analysis](../theory/analysis.md#track) · [Interactive scale review](../theory/review.md#en) · [Plan scales across a song](../theory/planning.md#en) · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| Local ZIP 0.9.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · Voicing analysis, suffix aliases and 36084 neighbor comparisons. Isolated tests only. | [Voicings and similar scales](../theory/voicing.md#en) · [Pitch names and saved scales](../theory/spelling.md#en) · [Scale edits and chord contexts](../theory/ranges.md#en) · [Native track analysis](../theory/analysis.md#track) · [Interactive scale review](../theory/review.md#en) · [Plan scales across a song](../theory/planning.md#en) · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## Notation / MusicXML
