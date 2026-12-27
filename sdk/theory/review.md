@@ -1,10 +1,12 @@
-# Interactive scale review · 0.7.0-rc.1
+# Interactive scale review · 0.8.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Pitch names and saved scales](spelling.md#en)
 
 [Scale edits and chord contexts](ranges.md#en)
 ## Review choices without rescoring the song
@@ -17,6 +19,8 @@ Resolve a host's lanes once per edit. Inspect each chord by ID and compare a can
 
 <a id="ja"></a>
 
+[音名と保存済みスケール](spelling.md#ja)
+
 [スケールの範囲編集とコードの前後関係](ranges.md#ja)
 ## 曲全体を再計算せずに候補を比較する
 
@@ -28,6 +32,8 @@ parseSymbol は add2 と add4 に対応しました。指定した音だけを�
 
 <a id="es"></a>
 
+[Notas y escalas guardadas](spelling.md#es)
+
 [Edición de escalas y contexto armónico](ranges.md#es)
 ## Comparar opciones sin recalcular toda la canción
 
@@ -38,6 +44,8 @@ Para editar usa indexHarmony para consultar la tonalidad escrita y las opciones 
 Calcula las opciones una vez por edición. Selecciona un acorde por ID y compara las notas con una referencia fija. Vuelve a crear la vista si cambian los datos, la revisión o las preferencias. El ajuste de cada pista cuenta solo la duración dentro del intervalo elegido.
 
 <a id="zh"></a>
+
+[音名与已存音阶](spelling.md#zh)
 
 [音阶区间编辑与和弦上下文](ranges.md#zh)
 ## 比较候选时无需重新计算整曲

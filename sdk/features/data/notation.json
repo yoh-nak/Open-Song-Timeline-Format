@@ -3,26 +3,26 @@
     "en": {
       "name": "Chord and scale analysis",
       "purpose": "Rank chord inversions and scales from a pitch set, saved notes or a chord chart.",
-      "status": "Local ZIP 0.7.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 512 range cases, note evidence, repeating contexts and diatonic triads and sevenths. Isolated tests only.",
-      "links": "[Scale edits and chord contexts](../theory/ranges.md#en) · [Native track analysis](../theory/analysis.md#track) · [Interactive scale review](../theory/review.md#en) · [Plan scales across a song](../theory/planning.md#en) · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+      "status": "0.8.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 5810 degree spellings, mode roots, stacked thirds and saved assignments. Isolated tests only.",
+      "links": "[Pitch names and saved scales](../theory/spelling.md#en) · [Scale edits and chord contexts](../theory/ranges.md#en) · [Native track analysis](../theory/analysis.md#track) · [Interactive scale review](../theory/review.md#en) · [Plan scales across a song](../theory/planning.md#en) · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "ja": {
       "name": "コード・スケール解析",
       "purpose": "構成音、保存したノート、コード進行から転回形とスケールの候補を調べます。",
-      "status": "ローカル ZIP 0.7.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 範囲編集512件、音ごとの判定、繰り返し進行、各音上の三和音と四和音。 分離環境で検証。",
-      "links": "[スケールの範囲編集とコードの前後関係](../theory/ranges.md#ja) · [トラック別の理論解析](../theory/analysis.md#track) · [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+      "status": "0.8.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 5,810 件の度数表記、モードの主音、三度堆積、保存済みの指定。 分離環境で検証。",
+      "links": "[音名と保存済みスケール](../theory/spelling.md#ja) · [スケールの範囲編集とコードの前後関係](../theory/ranges.md#ja) · [トラック別の理論解析](../theory/analysis.md#track) · [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "es": {
       "name": "Análisis de acordes y escalas",
       "purpose": "Compara inversiones y escalas a partir de alturas, notas guardadas o cifrado de acordes.",
-      "status": "ZIP local 0.7.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 512 casos de edición, notas, repeticiones, tríadas y séptimas diatónicas. Solo pruebas aisladas.",
-      "links": "[Edición de escalas y contexto armónico](../theory/ranges.md#es) · [Análisis nativo por pista](../theory/analysis.md#track) · [Comparar escalas](../theory/review.md#es) · [Planificar escalas para una canción](../theory/planning.md#es) · [Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+      "status": "0.8.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 5810 grafías, tónicas modales, terceras y asignaciones guardadas. Solo pruebas aisladas.",
+      "links": "[Notas y escalas guardadas](../theory/spelling.md#es) · [Edición de escalas y contexto armónico](../theory/ranges.md#es) · [Análisis nativo por pista](../theory/analysis.md#track) · [Comparar escalas](../theory/review.md#es) · [Planificar escalas para una canción](../theory/planning.md#es) · [Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "zh": {
       "name": "和弦与音阶分析",
       "purpose": "根据音级集合、已保存的音符或和弦进行比较转位与音阶候选。",
-      "status": "本地 ZIP 0.7.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 512 个区间编辑用例、音符判定、重复进行、自然音阶三和弦与七和弦。 仅隔离测试。",
-      "links": "[音阶区间编辑与和弦上下文](../theory/ranges.md#zh) · [原生分轨分析](../theory/analysis.md#track) · [比较音阶候选](../theory/review.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
+      "status": "0.8.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 5810 个音名拼写、调式主音、三度叠置与已存设置。 仅隔离测试。",
+      "links": "[音名与已存音阶](../theory/spelling.md#zh) · [音阶区间编辑与和弦上下文](../theory/ranges.md#zh) · [原生分轨分析](../theory/analysis.md#track) · [比较音阶候选](../theory/review.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     }
   },
   "xml-status": {

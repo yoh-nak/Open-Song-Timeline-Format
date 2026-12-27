@@ -1,4 +1,4 @@
-# Scale planning · Theory 0.7.0-rc.1
+# Scale planning · Theory 0.8.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Examples](#examples)
 
@@ -6,12 +6,16 @@ Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助�
 
 <a id="en"></a>
 
+[Pitch names and saved scales](spelling.md#en)
+
 [Scale edits and chord contexts](ranges.md#en)
 ## Choose scales across a progression
 
 A melody can stay in one pitch collection while the chord roots change. Compare a whole-song path with each chord's local ranking. Written key changes and gaps stop continuity rewards. Review protected, ambiguous and conflicting rows before editing. The host supplies genre preferences. For a selected range, fill only uncovered portions and recheck the source identity before staging the proposal.
 
 <a id="ja"></a>
+
+[音名と保存済みスケール](spelling.md#ja)
 
 [スケールの範囲編集とコードの前後関係](ranges.md#ja)
 ## コード進行全体でスケールを選ぶ
@@ -22,12 +26,16 @@ A melody can stay in one pitch collection while the chord roots change. Compare 
 
 <a id="es"></a>
 
+[Notas y escalas guardadas](spelling.md#es)
+
 [Edición de escalas y contexto armónico](ranges.md#es)
 ## Elegir escalas para una progresión
 
 Compara la secuencia global con las opciones de cada acorde. Las pausas y los cambios de tonalidad escritos interrumpen la puntuación de continuidad. Revisa las asignaciones protegidas y los conflictos. El anfitrión aporta las preferencias de género. Para completar huecos, verifica la identidad del original antes de preparar las adiciones.
 
 <a id="zh"></a>
+
+[音名与已存音阶](spelling.md#zh)
 
 [音阶区间编辑与和弦上下文](ranges.md#zh)
 ## 为和弦进行选择音阶

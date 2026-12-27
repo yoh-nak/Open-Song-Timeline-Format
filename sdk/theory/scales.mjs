@@ -24,6 +24,80 @@ function pitch({step, alter = 0}) {
   return mod(natural[steps.indexOf(step)] + alter);
 }
 
+function nameAt(pc, letter, limit) {
+  const delta = mod(pc - natural[letter] + 6) - 6;
+  return Math.abs(delta) > limit ? sharp[pc] : steps[letter] + (delta < 0 ? "b" : "#").repeat(Math.abs(delta));
+}
+
+function asciiSigns(text) {
+  return text.replaceAll("♭","b").replaceAll("♯","#").replaceAll("\u{1D12A}","##").replaceAll("\u{1D12B}","bb");
+}
+
+export function readPitch(value) {
+  let {step,alter=0}=value??{};
+  if (typeof value==="string") {
+    const m=/^([A-Ga-g])(b{1,3}|#{1,3}|x)?$/.exec(asciiSigns(value));
+    if (!m) throw RangeError("Invalid pitch name");
+    step=m[1].toUpperCase();
+    const signs=m[2]??"";
+    alter=signs==="x"?2:signs.startsWith("b")?-signs.length:signs.length;
+  }
+  if (typeof step!=="string" || step.length!==1 || !steps.includes(step) ||
+      !Number.isInteger(alter) || Math.abs(alter)>3) throw RangeError("Invalid pitch spelling");
+  const index=steps.indexOf(step), pc=mod(natural[index]+alter);
+  return {step,alter,pc,name:nameAt(pc,index,3)};
+}
+
+function degreeParts(degree) {
+  const m=/^(b{1,3}|#{1,3})?([1-9]|1[0-3])$/.exec(asciiSigns(String(degree)));
+  if (!m) throw RangeError("Invalid degree");
+  const offset=(Number(m[2])-1)%7, signs=m[1]??"";
+  return {offset,interval:natural[offset]+(signs.startsWith("b")?-signs.length:signs.length)};
+}
+
+export function spellDegree(tonic, degree, interval, limit=2) {
+  const root=readPitch(tonic), part=degreeParts(degree);
+  if (interval===undefined) interval=part.interval;
+  if (!Number.isSafeInteger(interval) || !Number.isInteger(limit) || limit<1 || limit>6)
+    throw RangeError("Expected semitones and accidental limit");
+  return nameAt(mod(root.pc+mod(interval)),(steps.indexOf(root.step)+part.offset)%7,limit);
+}
+
+export function scalePattern(id) {
+  if (!scaleIds.includes(id)) throw RangeError("Unknown scale");
+  const degrees=patterns[id].split(" ");
+  return {degrees,intervals:degrees.map(d=>degreeParts(d).interval)};
+}
+
+function checkSeven(intervals) {
+  if (!Array.isArray(intervals) || intervals.length!==7 || intervals[0]!==0 ||
+      !Array.from(intervals).every((n,i)=>Number.isInteger(n)&&n<12&&(!i||n>intervals[i-1])))
+    throw RangeError("Expected seven ascending offsets starting at zero");
+}
+
+export function modeTonics(tonic, parent, index) {
+  checkSeven(parent);
+  if (!Number.isInteger(index)||index<0||index>6) throw RangeError("Invalid mode index");
+  const root=readPitch(tonic);
+  return parent.map((n,i)=>nameAt(mod(root.pc+n-parent[index]),(steps.indexOf(root.step)+7+i-index)%7,6));
+}
+
+function stackAt(intervals,i,size) {
+  const indices=[], offsets=[];
+  for (let j=0;j<size;j++) {
+    const pos=i+2*j;
+    indices.push(pos%7);
+    offsets.push(intervals[pos%7]+12*Math.floor(pos/7));
+  }
+  return {indices,offsets};
+}
+
+export function stackScale(intervals,size=3) {
+  checkSeven(intervals);
+  if (size!==3&&size!==4) throw RangeError("Expected triads or sevenths");
+  return intervals.map((_,i)=>stackAt(intervals,i,size));
+}
+
 function degrees(id, tonic) {
   if (!scaleIds.includes(id)) throw RangeError("Unknown scale");
   const root = pitch(tonic);
@@ -32,8 +106,7 @@ function degrees(id, tonic) {
     const interval = natural[offset] + (degree.startsWith("b") ? -1 : Number(degree.startsWith("#")));
     const pc = mod(root + interval);
     const letter = (steps.indexOf(tonic.step) + offset) % 7;
-    const diff = mod(pc - natural[letter] + 6) - 6;
-    const name = Math.abs(diff) > 2 ? sharp[pc] : steps[letter] + (diff < 0 ? "b" : "#").repeat(Math.abs(diff));
+    const name = nameAt(pc,letter,2);
     return {degree, interval, pc, name};
   });
 }
@@ -231,7 +304,7 @@ export function diatonicChords(tonic,mode) {
     "4,7,10":["dominant7","7"],"4,7,11":["major7","maj7"],"4,8,11":["augmentedMajor7","+maj7"]
   };
   return pcs.flatMap((root,i)=>[3,4].map(size=>{
-    const notes=Array.from({length:size},(_,j)=>pcs[(i+2*j)%7]);
+    const notes=stackAt(pcs,i,size).indices.map(j=>pcs[j]);
     const intervals=notes.map(n=>mod(n-root));
     const [quality,suffix]=qualities[intervals.slice(1).join()];
     const roman=["I","II","III","IV","V","VI","VII"][i];

@@ -92,9 +92,59 @@ export function scaleConnection(chord,scale,next,nextScale,strategy="balanced") 
   return connectionMetrics({harmony:a,cadence},{harmony:b},scale,nextScale,strategy);
 }
 
+function inScope(e,row,target) {
+  return e.start<row.endTick && row.startTick<e.start+e.duration &&
+    (target!=="harmony" || !e.targets?.length || e.targets.some(t=>t.type==="chord" && t.id===row.id));
+}
+
+function identify(scale,candidates) {
+  const root = rootOf(scale.tonic);
+  const pcs = [...new Set(scale.intervals.map(n=>mod(root+mod(n))))].sort((a,b)=>a-b);
+  const indices=[];
+  candidates.forEach((s,i)=>{
+    if (s.pcs.length===pcs.length && s.pcs.every(p=>pcs.includes(p))) indices.push(i);
+  });
+  return {root,pcs,indices};
+}
+
+export function matchScale(scale,candidates) {
+  if (!scale?.tonic || !Array.isArray(scale.intervals) || !scale.intervals.length ||
+      !Array.from(scale.intervals).every(Number.isSafeInteger) || !Array.isArray(candidates))
+    throw RangeError("Expected scale and candidates");
+  for (const s of candidates) requireClasses(s?.pcs);
+  return identify(scale,candidates);
+}
+
+export function savedScaleInfo(chord,entries,candidates=[],target="harmony") {
+  if (!chord || !Array.isArray(entries) || typeof target!=="string" || !target)
+    throw RangeError("Expected a chord, placements and target");
+  validateEntries([chord]);
+  const row={id:chord.id,startTick:chord.start,endTick:chord.start+chord.duration};
+  const indices=[], active=[];
+  entries.forEach((e,i)=>{
+    if (target==="harmony" || e?.type==="improvisation") {
+      if (!e) throw RangeError("Invalid placement");
+      active.push(e);
+      if (inScope(e,row,target)) indices.push(i);
+    }
+  });
+  validateEntries(active);
+  if (!indices.length) return {status:"none",indices};
+  const e=entries[indices[0]];
+  if (indices.length!==1 || e.start!==chord.start || e.duration!==chord.duration)
+    return {status:"overlap",indices};
+  const scale=target==="harmony"?e:e.parameters?.pitchSource?.scale;
+  if (!scale?.tonic || !Array.isArray(scale.intervals) || !scale.intervals.length ||
+      !Array.from(scale.intervals).every(Number.isSafeInteger)) return {status:"custom",indices};
+  return {status:"exact",indices,match:matchScale(scale,candidates),protected:protectedScale(e,target)};
+}
+
+function protectedScale(e,target) {
+  return target==="harmony" ? !!(e.targets?.length>1) : e.parameters?.pitchSource?.type!=="explicitScale";
+}
+
 function savedAt(row,entries,target) {
-  const matching = entries.filter(e=>e.start<row.endTick && row.startTick<e.start+e.duration &&
-    (target!=="harmony" || !e.targets?.length || e.targets.some(t=>t.type==="chord" && t.id===row.id)));
+  const matching = entries.filter(e=>inScope(e,row,target));
   if (!matching.length) return {status:"none"};
   const e = matching[0];
   if (matching.length!==1 || e.start!==row.startTick || e.start+e.duration!==row.endTick)
@@ -102,11 +152,9 @@ function savedAt(row,entries,target) {
   const scale = target==="harmony"?e:e.parameters?.pitchSource?.scale;
   if (!scale?.tonic || !Array.isArray(scale.intervals) || !scale.intervals.length ||
       !scale.intervals.every(Number.isSafeInteger)) return {status:"custom",id:e.id};
-  const root = rootOf(scale.tonic);
-  const pcs = [...new Set(scale.intervals.map(n=>mod(root+mod(n))))].sort((a,b)=>a-b);
-  const match = row.candidates.find(s=>s.pcs.length===pcs.length && s.pcs.every(p=>pcs.includes(p)));
-  const protectedScope = target==="harmony" ? e.targets?.length>1 :
-    e.parameters?.pitchSource?.type!=="explicitScale";
+  const {root,pcs,indices}=identify(scale,row.candidates);
+  const match=row.candidates[indices[0]];
+  const protectedScope=protectedScale(e,target);
   return {status:"exact",id:e.id,protected:protectedScope,scale:match??{id:"fixed",root,tonic:{...scale.tonic},pcs,score:64,
     missing:[],extra:[],melOutside:[],keyOutside:[]}};
 }

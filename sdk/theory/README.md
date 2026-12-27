@@ -1,10 +1,12 @@
-# OSTF Theory 0.7.0-rc.1
+# OSTF Theory 0.8.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [JSON Schema](request.schema.json)
 
 Machine-assisted guide · 機械支援によるガイド · Guía con asistencia automática · 机器辅助编写
 
 <a id="en"></a>
+
+[Pitch names and saved scales](spelling.md#en)
 
 [Scale edits and chord contexts](ranges.md#en)
 
@@ -19,6 +21,8 @@ Machine-assisted guide · 機械支援によるガイド · Guía con asistencia
 Send MIDI notes to identify an inversion. Use pitch classes for an unordered set with no known bass. For a project, compare saved notes with the written chords in separate calls. The chart below shows the first four windows of the published example. Both C major and A natural minor cover the whole chart. Coverage measures the share of input weight explained by a candidate. It cannot establish the key. Run the [example](#run) on a control thread and compare the project digest before displaying results.
 
 <a id="ja"></a>
+
+[音名と保存済みスケール](spelling.md#ja)
 
 [スケールの範囲編集とコードの前後関係](ranges.md#ja)
 
@@ -38,6 +42,8 @@ Send MIDI notes to identify an inversion. Use pitch classes for an unordered set
 
 <a id="es"></a>
 
+[Notas y escalas guardadas](spelling.md#es)
+
 [Edición de escalas y contexto armónico](ranges.md#es)
 
 [Comparar escalas](review.md#es)
@@ -51,6 +57,8 @@ Send MIDI notes to identify an inversion. Use pitch classes for an unordered set
 Usa MIDI para identificar inversiones o clases de altura cuando se desconoce el bajo. Compara las notas guardadas y las etiquetas de acordes en consultas separadas. La figura muestra las cuatro primeras ventanas del ejemplo. Do mayor y la menor natural cubren toda la progresión. La cobertura mide la proporción del peso explicado por cada candidato y no determina la tonalidad. Ejecuta el [ejemplo](#run) en el hilo de control y comprueba el resumen del proyecto.
 
 <a id="zh"></a>
+
+[音名与已存音阶](spelling.md#zh)
 
 [音阶区间编辑与和弦上下文](ranges.md#zh)
 
