@@ -75,6 +75,11 @@ def capabilities(large=False):
         media.describe(result["routes"], pcm.codec() is not None)
         result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)
     for route in result["routes"]:
+        if route.get("productionProfile", route.get("profile")) == "production-daw-v1":
+            from ._clip_warp import backend
+            route["options"] = [*route["options"], "renderRegions"]
+            route.update(editableFit=["followRate", "preserve"], renderBits=24, maxRenderedRegions=64,
+                         renderPreservePitch=backend() is not None)
         if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):
             route.update(embeddedWarps=True, playStop=True, audioReferences=True,
                          nestedClips=True, emptyBeatClips=True, warpLoops=True, maxClipLevels=8,

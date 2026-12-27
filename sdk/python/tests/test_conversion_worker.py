@@ -856,6 +856,73 @@ class Worker(unittest.TestCase):
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
 
+    def test_production_timing(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_timing as timing
+        timing.check()
+        req = timing.print_request(timing.EXPORT)
+        src = timing.source()
+        info, daw = convert(timing.EXPORT, src)
+        self.assertEqual(info["report"]["editableFitRegions"], 1)
+        meta, printed = convert(req, src)
+        self.assertIn("REGIONS_PRINTED", {w["code"] for w in meta["warnings"]})
+        self.assertEqual(len(meta["report"]["renderedRegions"]), 1)
+        with ZipFile(BytesIO(printed)) as z, ZipFile(BytesIO(src)) as orig:
+            self.assertIn(orig.read("audio/take.wav"), [z.read(n) for n in z.namelist() if n.endswith(".wav")])
+        _, editable = convert(timing.IMPORT, daw)
+        timing.verify(src, editable)
+        _, flattened = convert(timing.print_request(timing.IMPORT), daw)
+        _, plain = convert(timing.IMPORT, printed)
+        self.assertEqual(flattened, plain)
+        self.failure(dict(req, options=dict(req["options"], renderRegions=1)), src, "invalid", "OPTION")
+        caps = worker.capabilities()["routes"]
+        self.assertNotIn("renderRegions", next(r for r in caps if r["source"] == worker.CORE
+                                             and r["target"] == worker.DAW)["options"])
+        short = timing.fixture(lambda s: s["audioRegions"][0].update(sourceFrameCount=6000))
+        info, _ = convert(req, short)
+        self.assertEqual(info["report"]["renderedRegions"][0]["paddedFrames"], 6000)
+        info, _ = convert(req, timing.gain(src, 24))
+        self.assertIn("PCM_CLIPPED", {w["code"] for w in info["warnings"]})
+
+    def test_production_warp_points(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_timing as timing
+        _, daw = convert(timing.EXPORT, timing.source())
+        with ZipFile(BytesIO(daw)) as z:
+            members = {name: z.read(name) for name in z.namelist()}
+        tree = timing.ET.fromstring(members["project.xml"])
+        warp = tree.find(".//Warps")
+        warp.insert(2, timing.ET.Element("Warp", time="0.5", contentTime="0.125"))
+        members["project.xml"] = timing.ET.tostring(tree)
+        buf = BytesIO()
+        with ZipFile(buf, "w") as z:
+            for name, data in members.items():
+                z.writestr(name, data)
+        self.failure(timing.IMPORT, buf.getvalue(), "unsupported", "WARP_PRINT_REQUIRED")
+        info, package = convert(timing.print_request(timing.IMPORT), buf.getvalue())
+        self.assertEqual(info["report"]["renderedRegions"][0]["frames"], 12000)
+        with ZipFile(BytesIO(package)) as z:
+            first = json.loads(z.read("session.json"))["audioRegions"][0]
+            self.assertEqual(first["playbackMode"], "native")
+            self.assertNotIn("fadeInTicks", first)
+
+    def test_production_pitch_policy(self):
+        import sys
+        from ostf_sdk._clip_warp import backend
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_timing as timing
+        src = timing.source("preserve")
+        with patch("ostf_sdk._clip_warp.backend", return_value=None):
+            _, daw = convert(timing.EXPORT, src)
+            _, package = convert(timing.IMPORT, daw)
+            timing.verify(src, package)
+            self.failure(timing.print_request(timing.EXPORT), src, "unsupported", "STRETCH_REQUIRED")
+            self.failure(timing.print_request(timing.IMPORT), daw, "unsupported", "STRETCH_REQUIRED")
+        if backend() is not None:
+            timing.check("preserve")
+
     def test_production_routing(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

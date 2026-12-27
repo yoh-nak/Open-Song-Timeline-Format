@@ -74,6 +74,11 @@ def check(client):
         legacy = worker.prepare(dict(mixed.IMPORT, target="ostfp@1.2.0"), incoming.read_bytes())[1]
         package_input.write_bytes(legacy)
         run([package_input, "ostfp@1.2.0", worker.DAW, "--production-daw", "--accept-loss"])
+        import check_production_timing as timing
+        package_input.write_bytes(timing.gain(timing.source()))
+        run([package_input, "ostfp@2.0.0", worker.DAW, "--production-daw", "--render-regions", "--accept-loss"])
+        incoming.write_bytes(worker.prepare(mixed.EXPORT, timing.source())[1])
+        run([incoming, worker.DAW, "ostfp@1.2.0", "--ppq", "960", "--render-regions", "--accept-loss"])
         from check_score_daw import fixture as score_fixture, EXPORT as score_export
         dynamic = Path(tmp) / "dynamic.ostf"
         dynamic.write_bytes(score_fixture())

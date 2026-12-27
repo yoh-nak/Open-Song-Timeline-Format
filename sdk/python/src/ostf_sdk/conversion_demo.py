@@ -32,6 +32,7 @@ def main():
     daw = parser.add_mutually_exclusive_group()
     daw.add_argument("--score-daw", action="store_true")
     daw.add_argument("--production-daw", action="store_true")
+    parser.add_argument("--render-regions", action="store_true")
     parser.add_argument("--ppq", type=int)
     parser.add_argument("--velocity", type=int)
     parser.add_argument("--accept-loss", action="store_true")
@@ -70,6 +71,8 @@ def main():
             fields.setdefault("options", {})["profile"] = "production-daw-v1"
         if args.score_daw:
             fields.setdefault("options", {})["profile"] = "score-daw-v1"
+        if args.render_regions:
+            fields.setdefault("options", {})["renderRegions"] = True
         if args.ppq is not None:
             fields.setdefault("options", {})["ppq"] = args.ppq
         if args.project_id:

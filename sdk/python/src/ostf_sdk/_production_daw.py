@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 from . import _arrangement_archive as archive
 from . import _score_daw as score_daw
 from . import _daw_routing as routing
+from . import _production_timing as timing
 from ._dawproject import beat
 from ._media_limits import ASSET_BYTES, MEDIA_BYTES
 from ._note_exchange import LIMIT
@@ -20,7 +21,9 @@ PROFILE = "production-daw-v1"
 def convert(req, data, score, path, budget, require):
     opts = req["options"]
     legacy = req["source"] == "ostfp@1.2.0"
-    allowed = {"profile", "missingVelocity"}
+    printing = opts.get("renderRegions", False)
+    require(type(printing) is bool, "invalid", "OPTION", "/options/renderRegions")
+    allowed = {"profile", "missingVelocity", "renderRegions"}
     if legacy:
         allowed.add("omitHostExtensions")
     require(set(opts) <= allowed and "trackIds" not in req,
@@ -49,11 +52,16 @@ def convert(req, data, score, path, budget, require):
     require(len(regions) <= 256, "limit", "AUDIO_WINDOWS", doc)
     for i, region in enumerate(regions):
         rp = f"{doc}#/audioRegions/{i}"
-        require(region.get("playbackMode") == "native" and region["gainDb"] == 0,
+        mode = region.get("playbackMode")
+        require(mode == "native" or (mode == "fit" and region.get("pitchPolicy") in ("followRate", "preserve")),
                 "unsupported", "REGION_EDIT", rp)
+        require(printing or region["gainDb"] == 0, "unsupported", "REGION_EDIT", rp)
+        require(type(region["gainDb"]) in (int, float) and -100 <= region["gainDb"] <= 24,
+                "unsupported", "GAIN", rp+"/gainDb")
         require(type(region["mute"]) is bool, "invalid", "MUTE", rp)
+    descriptors = {a["id"]: a for a in session["assets"]}
     if not legacy:
-        placements = project.inspect_native_audio_region_placements([r["id"] for r in regions], 2000000)
+        placements = timing.placements(project, regions, descriptors, require)
     source = "ostf@5.2.0" if legacy else score_daw.CORE
     meta, notes = score_daw.convert(source, archive.DAW, score, None,
                                     dict(profile=score_daw.PROFILE, missingVelocity=opts.get("missingVelocity", 92)),
@@ -145,8 +153,10 @@ def convert(req, data, score, path, budget, require):
                     "invalid", "PAN_POINT", cp+f"/points/{j}")
             previous = at
             ET.SubElement(curve, "RealPoint", time=beat(at, ppq), value=str((value+1)/2), interpolation=mode)
-    descriptors = {a["id"]: a for a in session["assets"]}
     cache = {}
+    edits = {}
+    fits = 0
+    seconds = archive.step_clock(root)[1]
     total = 0
     expected = []
     require(len(descriptors) <= 64, "limit", "ASSETS", doc)
@@ -181,7 +191,23 @@ def convert(req, data, score, path, budget, require):
         sound = ET.SubElement(clip, "Audio", sampleRate=str(rate), channels=str(a["audioChannels"]),
                               duration=beat(a["frameCount"], rate))
         ET.SubElement(sound, "File", path=cache[aid])
-        expected.append((clip, pos.source_start_frame, pos.source_frame_count, rp))
+        fitted = r["playbackMode"] == "fit"
+        if fitted:
+            timing.fit_clip(clip, r, pos)
+        if printing and (fitted or r["gainDb"] != 0 or
+                         pos.source_frame_count != timing.frame_count(clip, rate, seconds)):
+            item = dict(gainDb=r["gainDb"])
+            if not fitted:
+                item["sourceFrames"] = pos.source_frame_count
+            edits[clip] = rp, item
+        else:
+            fits += int(fitted)
+            expected.append((clip, pos.source_start_frame, pos.source_frame_count, rp))
+    rendered = []
+    if edits:
+        model["project"] = archive.tree(root)
+        archive.pack(model, require, large)
+        rendered = timing.render(root, model, large, require, meta["warnings"], edits)
     model["project"] = archive.tree(root)
     output, _ = archive.pack(model, require, large)
     require(len(output) <= budget, "limit", "OUTPUT", "/")
@@ -208,4 +234,5 @@ def convert(req, data, score, path, budget, require):
                   staticMixChecked=True, panCurves=len(automated))
     report["notPreserved"] = [k for k in report["notPreserved"] if k != "mixer and routing"]
     report["notPreserved"].extend(["other documents", "unused assets", "session and channel metadata"])
+    timing.describe(report, rendered, fits)
     return meta, output

@@ -10,6 +10,7 @@ from . import ByteSequence
 from . import _arrangement_archive as archive
 from . import _score_daw as score_daw
 from . import _daw_routing as routing
+from . import _production_timing as timing
 from ._note_exchange import LIMIT
 from ._package import open_project, package_score
 from ._production_daw import PROFILE
@@ -55,7 +56,7 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     ppq = opts.get("ppq", 480)
@@ -66,6 +67,10 @@ def convert(req, data, budget, require):
     model = archive.unpack(data, require, large=large)
     _, root = archive.pack(model, require, large)
     require(model["assets"], "unsupported", "NO_AUDIO", "/assets")
+    printing = opts.get("renderRegions", False)
+    require(type(printing) is bool, "invalid", "OPTION", "/options/renderRegions")
+    issues = []
+    rendered = timing.render(root, model, large, require, issues) if printing else []
     pan_targets, automation = {}, []
     windows = {w["clip"]: w for w in archive.audio_windows(root, require)}
     indices = {c: i for i, c in enumerate(root.iter("Clip"))}
@@ -195,10 +200,13 @@ def convert(req, data, budget, require):
                     require(not sound and "playStart" not in c.attrib and "track" not in c[0].attrib and
                             c.get("contentTimeUnit", "beats") == "beats", "unsupported", "NOTE_CLIP", cp)
                     continue
-                require(sound and c[0].tag == "Audio" and "track" not in c[0].attrib
-                        and c.get("contentTimeUnit") == "seconds" and c.get("fadeTimeUnit", "beats") == "beats",
+                warped = c[0].tag == "Warps"
+                if warped:
+                    timing.check_warp(c, require, cp, False)
+                require(sound and (warped or (c[0].tag == "Audio" and "track" not in c[0].attrib
+                        and c.get("contentTimeUnit") == "seconds")) and c.get("fadeTimeUnit", "beats") == "beats",
                         "unsupported", "AUDIO_CLIP", cp)
-                audio = c[0]
+                audio = c[0].find("Audio") if warped else c[0]
                 name = audio.find("File").attrib["path"]
                 if name not in descriptors:
                     key = f"wave{len(assets)+1}"
@@ -215,12 +223,15 @@ def convert(req, data, budget, require):
                                          resourceId=key))
                     files.append((name, ByteSequence.capture(raw, budget)))
                 window = windows[indices[c]]
-                require(abs(Fraction(c.get("playStart", "0"))*window["sampleRate"]-window["startFrame"])
+                require(warped or abs(Fraction(c.get("playStart", "0"))*window["sampleRate"]-window["startFrame"])
                         <= Fraction(1, 10**6), "unsupported", "FRAME_GRID", cp)
                 region = dict(id=f"region{len(regions)+1}", channelId=channel, sourceAssetId=descriptors[name]["id"],
                               startTick=ticks(c.attrib["time"], cp), durationTicks=ticks(c.attrib["duration"], cp),
                               sourceStartFrame=window["startFrame"], sourceFrameCount=window["frameCount"],
                               gainDb=0, mute=c.get("enable") == "false", playbackMode="native")
+                if warped:
+                    region.update(playbackMode="fit", pitchPolicy="preserve" if window["warp"]["preservePitch"]
+                                  else "followRate")
                 for field in ("fadeIn", "fadeOut"):
                     if field+"Time" in c.attrib:
                         fade = ticks(c.get(field+"Time"), cp)
@@ -228,7 +239,7 @@ def convert(req, data, budget, require):
                         if fade:
                             region[field+"Ticks"] = fade
                 regions.append(region)
-                c.remove(audio)
+                c.remove(c[0])
     require(regions and len(files) == len(model["assets"]), "unsupported", "LAYOUT", "/project")
     score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn)
     require(all(row["points"][-1]["atTick"] <= score["timeline"]["duration"] for row in automation),
@@ -258,7 +269,7 @@ def convert(req, data, budget, require):
     require(checked.score.original.copy_bytes() == raw and checked.read_member("session.json").copy_bytes() == content
             and checked.production_routing is not None and not checked.production_routing.issues,
             "failed", "READBACK", "/session")
-    checked.inspect_native_audio_region_placements([r["id"] for r in regions], 2000000)
+    timing.placements(checked, regions, {a["id"]: a for a in descriptors.values()}, require)
     for a in descriptors.values():
         member = checked.resolve_resource("session.json", "productionAsset", a["id"])
         require(member.identify().sha256 == a["sha256"], "failed", "READBACK", a["uri"])
@@ -270,5 +281,6 @@ def convert(req, data, budget, require):
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
                   audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
+    timing.describe(report, rendered, sum(r["playbackMode"] == "fit" for r in regions))
     return dict(source=req["source"], target=req["target"], options=opts, report=report,
-                warnings=list(warnings.values())), output
+                warnings=list(warnings.values())+issues), output

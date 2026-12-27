@@ -425,19 +425,19 @@
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Windows x64 · OSTFP 1.2/2.0 round trips, 3 tracks, shared WAV, 6 pan points, 8 submixes and 8 returns. 1.2 output sends post-fader ≤0 dB. External DAWs untested."
+      "Windows x64 · OSTFP 1.2/2.0, 3 tracks, pan, buses, sends and editable two-point Warps. Optional PCM24 prints. External DAWs untested."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Windows x64 · OSTFP 1.2・2.0と往復。3トラックの音符・共有WAV2区間、速度・拍子変更、パン6点、サブミックス・リターン各8系統を確認。1.2出力はフェーダー後の0 dB以下。外部DAW未確認。"
+      "Windows x64 · OSTFP 1.2・2.0で3トラック、パン、バス、センド、2点の伸縮を往復。PCM24への反映は任意。外部DAW未検証。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "Windows x64 · OSTFP 1.2/2.0, 3 pistas, WAV compartido, 6 puntos de panorama, 8 submezclas y 8 retornos. Salida 1.2 con envíos posfader ≤0 dB. DAW externo sin probar."
+      "Windows x64 · OSTFP 1.2 y 2.0, 3 pistas, panorama, buses, envíos y ajuste editable de dos puntos. PCM24 opcional. Sin probar en DAW externos."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Windows x64 · OSTFP 1.2 和 2.0 双向转换，3 轨、共享 WAV、6 个声像点、8 个子混音和 8 个返回。1.2 输出仅支持不超过 0 dB 的推子后发送。外部 DAW 未测。"
+      "Windows x64 · OSTFP 1.2、2.0 往返支持 3 轨、声像、总线、发送和两点拉伸。可选 PCM24 渲染。外部 DAW 未测。"
     ]
   },
   "restore-host": {

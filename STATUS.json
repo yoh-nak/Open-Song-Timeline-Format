@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionFitDawV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "66551a7194554b038661a30596aec27691811ae3",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "9e657f806311a88c84769e1df7eb302cff7d0eb677f83329752b569d7a9efaf5",
+    "localImportZipSha256": "566b0992f6d6629170da0b746212279ecac5b87182da34cc35fad57274c1748f",
+    "scope": "Branch preview production-daw-v1. DAWproject 1.0 editable two-point Warps and explicit PCM24 renderRegions with OSTFP 1.2.0 and 2.0.0. SDK 1.1.29 development source only.",
+    "checks": [
+      "Windows x64 CPython 3.12 MSVC C++20. Installed wheel 70 passes 3 optional skips, with extras 73 worker passes, 10 CLI, 5 render, 81 C++ matches, 13 catalog tests.",
+      "Temporary writer-sdk.zip and d14e19e12ddc5be4c4db2961a29345ff1221621e file-copy host, 90 routes with three additional test cases. Both XSDs. Both pitch policies preserved through 2.0 to DAWproject to 1.2 and back. FollowRate print compared on ZIP. Rechecked edited notes, buses and sends.",
+      "Wheel with separate Signalsmith Stretch 1.3.2 versus native readOstfpPreview/writeDawProject via local probe bca620f04e88c0e107f5f33078bee76dbb02efdf1bfa35c2c63a0997b1560421. 24 kHz mono 6000 to 12000 frames plus 14400 frames at -6 dB. Max absolute PCM24 delta 1 for each of followRate and preserve."
+    ],
+    "remaining": "Native normal Studio actions unchanged. No GUI, external DAW or macOS arm64 verification. Separate stretch backend absent from ZIP. Multi-point maps require printing. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_production_timing.py with installed wheel, then compare muted regions, hybrid tracks and native save behavior."
+  },
   "conversionRoutingDawV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "148550e4b3e53e44ef470869f009ddd5561e5939",
