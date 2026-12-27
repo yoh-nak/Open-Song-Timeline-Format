@@ -20,7 +20,7 @@ Compara inversiones y escalas a partir de alturas, notas guardadas o cifrado de 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 100 000 intervalos, ajuste por ámbito, tonalidad, escalas y voces. Modelo JUCE 9.0.5 aislado, sin DAW publicado. | [Análisis nativo por pista](../theory/analysis.md#track) · [Comparar escalas](../theory/review.md#es) · [Planificar escalas para una canción](../theory/planning.md#es) · [Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| ZIP local 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 100 000 intervalos, ajuste por ámbito, tonalidad, escalas y voces. Modelo e interfaz JUCE 9.0.5 aislados, sin DAW publicado. | [Análisis nativo por pista](../theory/analysis.md#track) · [Comparar escalas](../theory/review.md#es) · [Planificar escalas para una canción](../theory/planning.md#es) · [Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## Notación y MusicXML

@@ -3,25 +3,25 @@
     "en": {
       "name": "Chord and scale analysis",
       "purpose": "Rank chord inversions and scales from a pitch set, saved notes or a chord chart.",
-      "status": "0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 100,000 intervals, scoped fits, keys, scale ranking and voice leading. Isolated JUCE 9.0.5 model checks, no deployed DAW.",
+      "status": "Local ZIP 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 100,000 intervals, scoped fits, keys, scale ranking and voice leading. Isolated JUCE 9.0.5 model and UI checks, no deployed DAW.",
       "links": "[Native track analysis](../theory/analysis.md#track) · [Interactive scale review](../theory/review.md#en) · [Plan scales across a song](../theory/planning.md#en) · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "ja": {
       "name": "コード・スケール解析",
       "purpose": "構成音、保存したノート、コード進行から転回形とスケールの候補を調べます。",
-      "status": "0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 10万区間、範囲別の適合率、調・コード判定、声部進行とスケール順位を確認。JUCE 9.0.5 の分離環境で検査。DAW配布版は未検証。",
+      "status": "ローカル ZIP 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 10万区間、範囲別の適合率、調・コード判定、声部進行とスケール順位を確認。JUCE 9.0.5 の分離環境でモデルと画面を検査。DAW配布版は未検証。",
       "links": "[トラック別の理論解析](../theory/analysis.md#track) · [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "es": {
       "name": "Análisis de acordes y escalas",
       "purpose": "Compara inversiones y escalas a partir de alturas, notas guardadas o cifrado de acordes.",
-      "status": "0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 100 000 intervalos, ajuste por ámbito, tonalidad, escalas y voces. Modelo JUCE 9.0.5 aislado, sin DAW publicado.",
+      "status": "ZIP local 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 100 000 intervalos, ajuste por ámbito, tonalidad, escalas y voces. Modelo e interfaz JUCE 9.0.5 aislados, sin DAW publicado.",
       "links": "[Análisis nativo por pista](../theory/analysis.md#track) · [Comparar escalas](../theory/review.md#es) · [Planificar escalas para una canción](../theory/planning.md#es) · [Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "zh": {
       "name": "和弦与音阶分析",
       "purpose": "根据音级集合、已保存的音符或和弦进行比较转位与音阶候选。",
-      "status": "0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 已验证十万个区间、分范围匹配率、调性、音阶排序与声部进行。仅在 JUCE 9.0.5 隔离环境检查，未验证已发布的 DAW。",
+      "status": "本地 ZIP 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 已验证十万个区间、分范围匹配率、调性、音阶排序与声部进行。仅在 JUCE 9.0.5 隔离环境检查模型和界面，未验证已发布的 DAW。",
       "links": "[原生分轨分析](../theory/analysis.md#track) · [比较音阶候选](../theory/review.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     }
   },

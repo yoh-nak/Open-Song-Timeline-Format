@@ -20,7 +20,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 10万区間、範囲別の適合率、調・コード判定、声部進行とスケール順位を確認。JUCE 9.0.5 の分離環境で検査。DAW配布版は未検証。 | [トラック別の理論解析](../theory/analysis.md#track) · [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| ローカル ZIP 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 10万区間、範囲別の適合率、調・コード判定、声部進行とスケール順位を確認。JUCE 9.0.5 の分離環境でモデルと画面を検査。DAW配布版は未検証。 | [トラック別の理論解析](../theory/analysis.md#track) · [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 楽譜編集・MusicXML
