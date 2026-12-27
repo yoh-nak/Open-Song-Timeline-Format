@@ -65,11 +65,14 @@ def check(client):
                      "--accept-loss", *flags])
         import check_production_daw as mixed
         package_input = Path(tmp) / "mixed.ostfp"
-        package_input.write_bytes(mixed.fixture())
+        package_input.write_bytes(mixed.fixture(mixed.add_pan))
         run([package_input, "ostfp@2.0.0", worker.DAW, "--production-daw", "--accept-loss"])
         incoming.write_bytes(worker.prepare(mixed.EXPORT, package_input.read_bytes())[1])
         run([incoming, worker.DAW, "ostfp@2.0.0", "--ppq", "960", "--accept-loss"])
         run([incoming, worker.DAW, "ostfp@1.2.0", "--ppq", "960", "--accept-loss"])
+        legacy = worker.prepare(dict(mixed.IMPORT, target="ostfp@1.2.0"), incoming.read_bytes())[1]
+        package_input.write_bytes(legacy)
+        run([package_input, "ostfp@1.2.0", worker.DAW, "--production-daw", "--accept-loss"])
         from check_score_daw import fixture as score_fixture, EXPORT as score_export
         dynamic = Path(tmp) / "dynamic.ostf"
         dynamic.write_bytes(score_fixture())

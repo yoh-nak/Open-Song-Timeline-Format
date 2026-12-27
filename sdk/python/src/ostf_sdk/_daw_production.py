@@ -15,7 +15,7 @@ from ._production_daw import PROFILE
 from ._zip import OstfpLimits, _write_stored_ostfp
 
 
-def _write_legacy(score, project_id, channels, regions, descriptors, assets, bindings, files, limits, require):
+def _write_legacy(score, project_id, channels, automation, regions, descriptors, assets, bindings, files, limits, require):
     """Emit the bounded 5.2 score and 0.5 session directly from the DAW clip projection."""
     from ._zip import read_zip
 
@@ -35,7 +35,8 @@ def _write_legacy(score, project_id, channels, regions, descriptors, assets, bin
     score_hash = core.identify().sha256
     session = member(dict(profile="OSTF-Production-Session", profileVersion="0.5.0",
                           score=dict(formatVersion="5.2.0", sha256=score_hash), channels=channels, devices=[],
-                          assets=list(descriptors.values()), audioRegions=regions))
+                          assets=list(descriptors.values()), audioRegions=regions,
+                          **({"automation": automation} if automation else {})))
     manifest = member(dict(packageFormat="OSTFP", packageVersion="1.2.0", projectId=project_id,
                            title=score["song"]["title"], assets=assets, bindings=bindings,
                            score=dict(path="score.ostf", format="OSTF", version="5.2.0", sha256=score_hash),
@@ -64,7 +65,7 @@ def convert(req, data, budget, require):
     model = archive.unpack(data, require, large=large)
     _, root = archive.pack(model, require, large)
     require(model["assets"], "unsupported", "NO_AUDIO", "/assets")
-    require(root.find(".//Points") is None, "unsupported", "AUTOMATION", "/project/Arrangement")
+    pan_targets, automation = {}, []
     windows = {w["clip"]: w for w in archive.audio_windows(root, require)}
     indices = {c: i for i, c in enumerate(root.iter("Clip"))}
     warnings = {}
@@ -118,6 +119,8 @@ def convert(req, data, budget, require):
         if master:
             require(not channel["solo"] and channel["pan"] == 0, "unsupported", "MASTER", path)
         else:
+            if pan is not None and pan.get("id"):
+                pan_targets[key] = pan.get("id")
             channel.update(trackId=f"t{len(regular)}", outputChannelId="master")
         channels.append(channel)
     if not masters:
@@ -128,9 +131,25 @@ def convert(req, data, budget, require):
             "unsupported", "LANE", "/project/Arrangement/Lanes")
     for lane in root.findall("Arrangement/Lanes/Lanes"):
         path = "/project/Arrangement/Lanes"
-        require(lane.get("track") in regular and all(el.tag == "Clips" for el in lane),
+        require(lane.get("track") in regular and all(el.tag in ("Clips", "Points") for el in lane),
                 "unsupported", "LANE", path)
         channel, sound = regular[lane.get("track")]
+        for curve in lane.findall("Points"):
+            target = curve.find("Target").get("parameter")
+            require(target and target == pan_targets.pop(lane.get("track"), None)
+                    and curve.get("unit") == "normalized", "unsupported", "AUTOMATION", path)
+            points = curve.findall("RealPoint")
+            modes = {p.get("interpolation") for p in points}
+            require(len(modes) == 1 and modes <= {"hold", "linear"}, "unsupported", "INTERPOLATION", path)
+            values = []
+            for point in points:
+                at = ticks(point.attrib["time"], path)
+                require(not values or at > values[-1]["atTick"], "unsupported", "PAN_GRID", path)
+                values.append(dict(atTick=at, value=2*float(point.attrib["value"])-1))
+            automation.append(dict(id="pan-"+channel, valueType="number", points=values,
+                                   interpolation="linear" if "linear" in modes else "step",
+                                   target=dict(kind="channel", channelId=channel, parameter="pan")))
+            lane.remove(curve)
         for group in lane:
             require(group.get("timeUnit", "beats") == "beats" and "track" not in group.attrib,
                     "unsupported", "LANE", path)
@@ -182,6 +201,8 @@ def convert(req, data, budget, require):
                 c.remove(audio)
     require(regions and len(files) == len(model["assets"]), "unsupported", "LAYOUT", "/project")
     score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn)
+    require(all(row["points"][-1]["atTick"] <= score["timeline"]["duration"] for row in automation),
+            "unsupported", "PAN_END", "/project/Arrangement")
     score_daw.project(score, None, 92, require, warn)
 
     def encode(obj):
@@ -194,7 +215,8 @@ def convert(req, data, budget, require):
     manifest = json.loads(base.read_member("manifest.json").copy_bytes())
     session = dict(profile="OSTF-Production-Session", profileVersion="0.8.0",
                    score=dict(formatVersion="6.0.0", sha256=manifest["score"]["sha256"]),
-                   channels=channels, devices=[], assets=list(descriptors.values()), audioRegions=regions)
+                   channels=channels, devices=[], assets=list(descriptors.values()), audioRegions=regions,
+                   **({"automation": automation} if automation else {}))
     content = encode(session)
     manifest.update(assets=assets, bindings=bindings, documents=[dict(id="session", path="session.json",
                     role="productionSession", family=session["profile"], version="0.8.0",
@@ -211,12 +233,12 @@ def convert(req, data, budget, require):
         member = checked.resolve_resource("session.json", "productionAsset", a["id"])
         require(member.identify().sha256 == a["sha256"], "failed", "READBACK", a["uri"])
     if req["target"] == "ostfp@1.2.0":
-        output = _write_legacy(score, project_id, channels, regions, descriptors, assets, bindings,
+        output = _write_legacy(score, project_id, channels, automation, regions, descriptors, assets, bindings,
                                files[1:], limits, require)
         warn("LEGACY_PROJECTION", "manifest.json")
     report = dict(profile=PROFILE, sourceSha256=sha256(data).hexdigest(), outputSha256=sha256(output).hexdigest(),
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
-                  audioRegions=len(regions), projectionChecked=True, staticMixChecked=True,
+                  audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
     return dict(source=req["source"], target=req["target"], options=opts, report=report,
                 warnings=list(warnings.values())), output

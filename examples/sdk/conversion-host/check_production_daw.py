@@ -14,6 +14,9 @@ EXPORT = dict(source="ostfp@2.0.0", target=worker.DAW, options=dict(profile="pro
 IMPORT = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(ppq=960, projectId="mixed"))
 
 
+LEGACY = dict(source="ostfp@1.2.0", target=worker.DAW)
+
+
 def fixture(change=None, standalone=False, large=False):
     score = json.loads(score_fixture())
     if not standalone:
@@ -64,14 +67,28 @@ def fixture(change=None, standalone=False, large=False):
             z.writestr(ZipInfo(name), b)
     return buf.getvalue()
 
+def add_pan(session):
+    session["automation"] = [
+        dict(id=f"pan{i}", target=dict(kind="channel", channelId=key, parameter="pan"),
+             valueType="number", interpolation=mode,
+             points=[dict(atTick=t, value=v) for t, v in [(0, 0.25), (2880, -0.75), (4000, 0.5)]])
+        for i, (key, mode) in enumerate([("stript0", "step"), ("stripmic", "linear")])]
+
+
 def verify(source, result):
     from check_score_daw import projection
     with ZipFile(BytesIO(source)) as before, ZipFile(BytesIO(result)) as after:
         old = json.loads(before.read("session.json"))
         new = json.loads(after.read("session.json"))
         assert projection(before.read("score.ostf")) == projection(after.read("score.ostf"))
+        def curves(session):
+            order = {ch["id"]: i for i, ch in enumerate(session["channels"])}
+            return {order[row["target"]["channelId"]]: (row["interpolation"], row["points"])
+                    for row in session.get("automation", [])}
+
+        assert curves(old) == curves(new)
         assert len(new["assets"]) == 1
-        assert after.read(new["assets"][0]["uri"]) == before.read("audio/take.wav")
+        assert after.read(new["assets"][0]["uri"]) == before.read(old["assets"][0]["uri"])
         assert len(new["audioRegions"]) == 2
         for a, b in zip(old["audioRegions"], new["audioRegions"], strict=True):
             for key in ("startTick", "durationTicks", "sourceStartFrame", "sourceFrameCount",
@@ -88,12 +105,16 @@ def verify(source, result):
 
 def check():
     for standalone in (False, True):
-        source = fixture(standalone=standalone)
+        source = fixture(add_pan, standalone=standalone)
         _, daw = worker.prepare(EXPORT, source)
         _, restored = worker.prepare(IMPORT, daw)
         verify(source, restored)
         _, legacy = worker.prepare(dict(IMPORT, target="ostfp@1.2.0"), daw)
         verify(source, legacy)
+        info, exported = worker.prepare(LEGACY, legacy)
+        assert info["report"]["panCurves"] == 2
+        _, reopened = worker.prepare(IMPORT, exported)
+        verify(source, reopened)
         _, again = worker.prepare(EXPORT, restored, large=True)
         _, second = worker.prepare(IMPORT, again, large=True)
         verify(source, second)
@@ -101,7 +122,7 @@ def check():
 
 
 def check_large():
-    source = fixture(large=True)
+    source = fixture(add_pan, large=True)
     try:
         worker.prepare(EXPORT, source)
     except worker.Problem as exc:
@@ -113,6 +134,10 @@ def check_large():
     for target in ("ostfp@1.2.0", "ostfp@2.0.0"):
         _, back = worker.prepare(dict(IMPORT, target=target), data, large=True)
         verify(source, back)
+        if target == LEGACY["source"]:
+            _, again = worker.prepare(LEGACY, back, large=True)
+            _, restored = worker.prepare(IMPORT, again, large=True)
+            verify(source, restored)
         print(target, len(source), len(data), len(back))
 
 

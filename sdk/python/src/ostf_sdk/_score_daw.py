@@ -262,7 +262,7 @@ def recover(model, root, ppq, require, warn):
 
 
 def convert(src, dst, data, ids, opts, require):
-    exporting = src == CORE
+    exporting = src in (CORE, "ostf@5.2.0")
     allowed = {"profile", "missingVelocity"} if exporting else {"profile", "ppq"}
     require(set(opts) <= allowed and (exporting or ids is None), "unsupported", "OPTION", "/options")
     warnings = {}
@@ -272,9 +272,16 @@ def convert(src, dst, data, ids, opts, require):
 
     warn("SCORE_PROJECTION", "/")
     if exporting:
-        _inspect_edition_core(ByteSequence.capture(data, LIMIT))
+        original = ByteSequence.capture(data, LIMIT)
+        if src == "ostf@5.2.0":
+            from ._json import parse_json
+            from ._validation import _inspect_core_value
+            _inspect_core_value(original, parse_json(data), "5.2.0")
+        else:
+            _inspect_edition_core(original)
         source = json.loads(data)
-        require(source["format"] == "OSTF" and source["version"] == "6.0.0", "invalid", "BINDING", "/version")
+        require(source["format"] == "OSTF" and source["version"] == src.split("@")[1],
+                "invalid", "BINDING", "/version")
         velocity = opts.get("missingVelocity", 92)
         require(type(velocity) is int and 1 <= velocity <= 127, "invalid", "VELOCITY", "/options/missingVelocity")
         ppq = source["ppq"]

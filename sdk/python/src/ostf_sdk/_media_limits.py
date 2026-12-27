@@ -12,7 +12,9 @@ PCM = ("wav@1", "flac@1", "aiff@1")
 
 
 def limits(src, dst):
-    if (src, dst) in BUNDLE_PAIRS or (src, dst) in (("ostfp@2.0.0", DAW), (DAW, "ostfp@2.0.0"), (DAW, "ostfp@1.2.0")):
+    if (src, dst) in BUNDLE_PAIRS or (src, dst) in (
+        ("ostfp@2.0.0", DAW), (DAW, "ostfp@2.0.0"), (DAW, "ostfp@1.2.0"), ("ostfp@1.2.0", DAW)
+    ):
         return FRAME_BYTES, FRAME_BYTES
     if src in PCM and dst in PCM and src != dst:
         return ASSET_BYTES, ASSET_BYTES

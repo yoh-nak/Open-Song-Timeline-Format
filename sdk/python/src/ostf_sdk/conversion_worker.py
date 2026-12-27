@@ -67,7 +67,7 @@ def capabilities(large=False):
     result["routes"].extend(package.routes(result["routes"]))
     for target in ("ostfp@2.0.0", "ostfp@1.2.0"):
         result["routes"].append(dict(source=DAW, target=target, profile="production-daw-v1",
-                                     options=["ppq", "projectId", "profile"], nativeAudioRegions=256, staticMixer=True))
+                                     options=["ppq", "projectId", "profile"], nativeAudioRegions=256, staticMixer=True, panModes=["step", "linear"]))
     if large:
         media.describe(result["routes"], pcm.codec() is not None)
         result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)

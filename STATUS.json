@@ -30557,6 +30557,22 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLegacyDawV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "1d5b36f53074a8f567658a85e162e43ff2c44f13",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "f18b58c74adbb637e4bff927b25a5d8100b28f1ff19899db5d64e95b27b4c742",
+    "localImportZipSha256": "228f190ff8b91d42e2633081442c98a269965be73db717d3f4960bae29fd43cc",
+    "scope": "Branch preview production-daw-v1. OSTFP 1.2.0 (5.2.0, Production Session 0.5.0) to DAWproject 1.0. Both directions of 1.2 and 2.0 now carry regular track step and linear pan. Session host extensions on 1.2 require explicit omission.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Isolated wheel 65 passed with 3 optional skips, 68 worker passes with extras. 10 CLI, 5 render, 79 C++ matches. Catalog 13 tests.",
+      "Studio d14e19e12ddc5be4c4db2961a29345ff1221621e. Temporary bundle using tools/bundle_sdk_python.py and a copy of tests/sdk_conversion.py --all-routes with three extra saves for DAWproject to both packages and 1.2 back to DAWproject. 90/90 separate-file saves. Original host source and installed SDK unchanged.",
+      "Temporary native probe SHA256 79bda6224039661a97202aebd00e23457b82033c41ca22b1517ba20a77f290f9 linked to existing OstfpPreview.obj SHA256 5a34030cd8c17aef4d206ef196c76b21517163b4a94c998a92f05ef4d7793ad0. readOstfpPreview, editNotes, writeOstfpPreview followed by SDK host conversion. Verified first pitch 60 to 61, six pan points, four notes, both XSDs, shared WAV bytes, two crops, fades, mute, levels and clocks with and without native DAWproject resave.",
+      "examples/sdk/conversion-host/check_production_daw.py --large-media verified 6 MiB PCM via both targets and legacy re-export. Binding, hash, range, curve and omitted host state regression checks in sdk/python/tests/test_conversion_worker.py."
+    ],
+    "remaining": "Separate conversion host only. MainComponent.cpp normal DAWproject and voice actions remain native. No full session fidelity, plugins, buses, mixed interpolation, fitted audio, macOS arm64, GUI or audible playback verification. PDF recognition excluded.",
+    "next": "Exercise the same cases on macOS arm64. Extend production exchange for routed stereo channels and playback edits, then check regular file actions in consuming hosts."
+  },
   "conversionProductionDawV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0cff58753c9e001eb9f68e698145b763f00aa151",

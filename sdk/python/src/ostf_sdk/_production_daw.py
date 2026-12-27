@@ -18,18 +18,30 @@ PROFILE = "production-daw-v1"
 
 def convert(req, data, score, path, budget, require):
     opts = req["options"]
-    require(set(opts) <= {"profile", "missingVelocity"} and "trackIds" not in req,
+    legacy = req["source"] == "ostfp@1.2.0"
+    allowed = {"profile", "missingVelocity"}
+    if legacy:
+        allowed.add("omitHostExtensions")
+    require(set(opts) <= allowed and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     large = budget > LIMIT
-    project = open_project(data, OstfpLimits(budget, 256, budget))
-    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
-    docs = [d for d in manifest["documents"] if d["role"] == "productionSession"]
-    require(len(docs) == 1 and docs[0]["version"] == "0.8.0", "unsupported", "SESSION", "/documents")
-    doc = docs[0]["path"]
-    session = json.loads(project.read_member(doc).copy_bytes())
-    require(project.production_routing is not None and not project.production_routing.issues,
-            "invalid", "ROUTING", doc)
-    for field in ("automation", "devices", "audioTakeGroups", "sidechainConnections"):
+    limits = OstfpLimits(budget, 256, budget)
+    if legacy:
+        from ._legacy_production import read
+        doc, session, placements, bindings = read(data, limits, score, require)
+        require(type(opts.get("omitHostExtensions", False)) is bool, "invalid", "OPTION", "/options/omitHostExtensions")
+        require(not session.get("hostExtensions") or opts.get("omitHostExtensions"),
+                "unsupported", "SESSION_STATE", doc+"#/hostExtensions")
+    else:
+        project = open_project(data, limits)
+        manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+        docs = [d for d in manifest["documents"] if d["role"] == "productionSession"]
+        require(len(docs) == 1 and docs[0]["version"] == "0.8.0", "unsupported", "SESSION", "/documents")
+        doc = docs[0]["path"]
+        session = json.loads(project.read_member(doc).copy_bytes())
+        require(project.production_routing is not None and not project.production_routing.issues,
+                "invalid", "ROUTING", doc)
+    for field in ("devices", "audioTakeGroups", "sidechainConnections"):
         require(not session.get(field), "unsupported", "SESSION_STATE", doc+"#/"+field)
     regions = session.get("audioRegions", [])
     require(regions, "unsupported", "NO_AUDIO", doc)
@@ -39,9 +51,12 @@ def convert(req, data, score, path, budget, require):
         require(region.get("playbackMode") == "native" and region["gainDb"] == 0,
                 "unsupported", "REGION_EDIT", rp)
         require(type(region["mute"]) is bool, "invalid", "MUTE", rp)
-    placements = project.inspect_native_audio_region_placements([r["id"] for r in regions], 2000000)
-    meta, notes = score_daw.convert(score_daw.CORE, archive.DAW, score, None,
-                                    dict(opts, profile=score_daw.PROFILE), require)
+    if not legacy:
+        placements = project.inspect_native_audio_region_placements([r["id"] for r in regions], 2000000)
+    source = "ostf@5.2.0" if legacy else score_daw.CORE
+    meta, notes = score_daw.convert(source, archive.DAW, score, None,
+                                    dict(profile=score_daw.PROFILE, missingVelocity=opts.get("missingVelocity", 92)),
+                                    require)
     model = archive.unpack(notes, require)
     _, root = archive.pack(model, require)
     structure = root.find("Structure")
@@ -55,6 +70,7 @@ def convert(req, data, score, path, budget, require):
     channels = session["channels"]
     masters = [c for c in channels if c["kind"] == "master"]
     require(len(masters) == 1, "unsupported", "MASTER", doc)
+    strips = {}
     seen = set()
     for i, ch in enumerate(channels):
         cp = f"{doc}#/channels/{i}"
@@ -84,6 +100,7 @@ def convert(req, data, score, path, budget, require):
                 require(not group.findall("Clip/Notes"), "unsupported", "HYBRID_TRACK", cp)
                 track.set("contentType", "audio")
                 targets[ch["id"]] = group
+            strips[ch["id"]] = (track.get("id"), strip)
             strip.set("destination", "master")
             strip.set("solo", str(ch["solo"]).lower())
         require(-100 <= ch["gainDb"] <= 24 and -1 <= ch["pan"] <= 1, "unsupported", "LEVEL", cp)
@@ -93,6 +110,34 @@ def convert(req, data, score, path, budget, require):
         ET.SubElement(strip, "Volume", unit="linear", value=str(10**(ch["gainDb"]/20)))
     require(seen == set(tracks), "unsupported", "UNROUTED_TRACK", doc)
     require(len(groups) <= 64, "limit", "TRACKS", doc)
+    lane_map = {lane.get("track"): lane for lane in lanes}
+    automated, ids = set(), set()
+    for i, row in enumerate(session.get("automation", [])):
+        cp = f"{doc}#/automation/{i}"
+        target = row["target"]
+        key = target.get("channelId")
+        require(target.get("kind") == "channel" and target.get("parameter") == "pan" and key in strips
+                and row["valueType"] == "number" and row["interpolation"] in ("step", "linear"),
+                "unsupported", "AUTOMATION", cp)
+        require(key not in automated and row["id"] and row["id"] not in ids,
+                "invalid", "DUPLICATE", cp)
+        ids.add(row["id"])
+        automated.add(key)
+        track, strip = strips[key]
+        parameter = "pan-"+track
+        strip.find("Pan").set("id", parameter)
+        curve = ET.SubElement(lane_map[track], "Points", unit="normalized", timeUnit="beats")
+        ET.SubElement(curve, "Target", parameter=parameter)
+        mode = "hold" if row["interpolation"] == "step" else "linear"
+        previous = -1
+        require(row["points"], "invalid", "EMPTY", cp)
+        for j, point in enumerate(row["points"]):
+            at, value = point["atTick"], point["value"]
+            require(type(at) is int and previous < at <= core["timeline"]["duration"]
+                    and type(value) in (int, float) and -1 <= value <= 1,
+                    "invalid", "PAN_POINT", cp+f"/points/{j}")
+            previous = at
+            ET.SubElement(curve, "RealPoint", time=beat(at, ppq), value=str((value+1)/2), interpolation=mode)
     descriptors = {a["id"]: a for a in session["assets"]}
     cache = {}
     total = 0
@@ -105,7 +150,8 @@ def convert(req, data, score, path, budget, require):
         a = descriptors[aid]
         require(a["mediaType"] == "audio/wav" and a["audioChannels"] in (1, 2), "unsupported", "WAVE", rp)
         if aid not in cache:
-            raw = project.resolve_resource(doc, "productionAsset", aid).copy_bytes()
+            member = bindings[aid] if legacy else project.resolve_resource(doc, "productionAsset", aid)
+            raw = member.copy_bytes()
             digest = sha256(raw).hexdigest()
             require(digest == a["sha256"], "invalid", "DIGEST", rp)
             key = "audio/"+digest+".wav"
@@ -140,12 +186,17 @@ def convert(req, data, score, path, budget, require):
         require((window["startFrame"], window["frameCount"]) == (start, count),
                 "unsupported", "SOURCE_WINDOW", rp)
     meta["warnings"].append(dict(code="PRODUCTION_PROJECTION", path=doc))
+    if legacy:
+        meta["warnings"].append(dict(code="LEGACY_PROJECTION", path=doc))
+    if session.get("hostExtensions"):
+        meta["warnings"].append(dict(code="HOST_EXTENSIONS_OMITTED", path=doc+"#/hostExtensions"))
+        meta["report"]["notPreserved"].append("host extensions and dependent playback settings")
     meta.update(source=req["source"], options=opts)
     report = meta["report"]
     report.update(profile=PROFILE, sourceSha256=sha256(data).hexdigest(), scorePath=path,
                   scoreSha256=sha256(score).hexdigest(), outputSha256=sha256(output).hexdigest(),
                   assets=len(model["assets"]), audioRegions=len(regions), tracks=len(structure)-1,
-                  staticMixChecked=True)
+                  staticMixChecked=True, panCurves=len(automated))
     report["notPreserved"] = [k for k in report["notPreserved"] if k != "mixer and routing"]
     report["notPreserved"].extend(["other documents", "unused assets", "session and channel metadata"])
     return meta, output

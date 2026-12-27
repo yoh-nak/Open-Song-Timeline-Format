@@ -617,7 +617,7 @@ For a custom host launch `python -m ostf_sdk.conversion_worker --large-media`, p
 | Direction | Maximum input → output | Additional bounds |
 |---|---|---|
 | DAWproject ↔ arrangement-zip@1 | 76 → 76 MiB | 64 WAV members, each ≤16 MiB and ≤8388608 frames, 64 MiB combined, XML ≤4 MiB each, model JSON ≤8 MiB |
-| OSTFP 2.0 ↔ DAWproject → OSTFP 1.2 (production-daw-v1) | 76 → 76 MiB | WAV ≤16 MiB each, ≤64 MiB total, 256 regions |
+| OSTFP 2.0 ↔ DAWproject ↔ OSTFP 1.2 (production-daw-v1) | 76 → 76 MiB | WAV ≤16 MiB each, ≤64 MiB total, 256 regions |
 | OSTFP → score or other direct export | 76 → 4 MiB | Aggregate expanded members ≤76 MiB, score and manifest ≤4 MiB each, 256 members |
 | SMF → score or ordered events | 16 → 16 MiB | 65536 events, ordinary reverse JSON input limits still apply |
 | WAV / FLAC / AIFF pairs | 16 → 16 MiB | Decoded PCM ≤16 MiB, ≤8388608 frames |
@@ -753,29 +753,27 @@ Use `options.profile="score-daw-v1"` in both directions. Export selects up to 64
 | DAWproject 1.0 | OSTFP | Core | Production Session |
 |---|---|---|---|
 | ↔ | 2.0.0 | 6.0.0 | 0.8.0 |
-| → | 1.2.0 | 5.2.0 | 0.5.0 |
+| ↔ | 1.2.0 | 5.2.0 | 0.5.0 |
 
-- 日本語　旧版を編集するホストには出力先を `ostfp@1.2.0` と指定します。DAWprojectの音符・音声区間から新規に生成し、全メンバーを再読込して照合します。1.2の音声付き逆変換は未対応です。
-- English · Choose `ostfp@1.2.0` for hosts editing the earlier edition. The writer creates fresh documents from the DAW clip projection, limits the meter numerator and denominator to 64 and rechecks every ZIP member. No production export from 1.2. The SDK checks the projected content and package bytes, without claiming full legacy schema coverage.
-- Español · Para editar la edición anterior seleccione `ostfp@1.2.0`. Se crean documentos nuevos a partir de los clips y se verifican todos los miembros del ZIP. La conversión inversa con audio desde 1.2 no está disponible.
-- 简体中文 · 旧版编辑器可选 `ostfp@1.2.0`，从 DAWproject 片段生成新文档并重新核对所有 ZIP 成员。暂不支持从 1.2 反向转换录音。
+- 日本語　録音とノートを別トラックで交換します。OSTFP 1.2では音声付きの変換が既定です。2.0は `--production-daw` を指定しない場合、スコアだけを変換します。ステップ・直線のパンをトラックごとに往復できます。元のIDと音声区間名は変わります。1.2のホスト固有設定は既定で変換を停止し、明示的に省略する場合も警告します。
+- English · Exchange recordings and notes on separate tracks. The 1.2 route includes audio by default. For 2.0 use `--production-daw` to include audio. Both editions exchange step and linear track pan. Original IDs and region names change. Host extensions in 1.2 block export unless explicitly omitted with a warning.
+- Español · Intercambie grabaciones y notas en pistas separadas. La ruta 1.2 incluye audio por defecto. En 2.0 use `--production-daw` para incluirlo. Ambas ediciones conservan el panorama por pasos o lineal. Cambian los identificadores y nombres de región. Las extensiones del anfitrión en 1.2 bloquean la exportación salvo omisión expresa con aviso.
+- 简体中文 · 分轨交换录音和音符。OSTFP 1.2 默认包含音频。2.0 需指定 `--production-daw` 才包含音频。两版均可往返保留阶梯或线性声像。原标识和区间名会变化。1.2 遇到宿主扩展时默认停止，明确选择省略时会提示损失。
 
-- 日本語　ノートと録音が別トラックにある曲を、OSTFPとDAWprojectの間で交換します。OSTFP書出元ではこの指定を省くと従来どおりスコアだけを変換します。共有WAVの切り出し位置、フェード、ミュート、固定音量とパンを確認します。元のIDや音声区間名は変わります。エフェクト、オートメーション、伸縮処理は対象外です。
-- English · Exchange separate melodic and recorded tracks. Exporting from OSTFP without the profile still projects the score alone. Check shared WAV crops, fades, mute, static gain and pan. IDs and audio region names change. Effects, automation and time stretching are outside this profile.
-- Español · Intercambie pistas de notas y de audio separadas. Al exportar desde OSTFP sin este perfil se extrae solo la partitura. Compruebe los cortes del WAV compartido, fundidos, silencio, volumen y panorama fijos. Cambian los identificadores y nombres de región. Sin efectos, automatización ni estiramiento.
-- 简体中文 · 在 OSTFP 和 DAWproject 之间交换分轨的音符和录音。导出 OSTFP 内容时若不指定此模式，仍只转换乐谱。核对共享 WAV 的剪辑位置、淡入淡出、静音、固定音量和声像。标识和音频区间名会变化。不支持效果、自动化或时间伸缩。
+The 1.2 route checks the 5.2 score and Production Session 0.5 hashes, asset bindings, WAV bytes, channel references and crop bounds. Only one production document and local embedded sources are supported. No external file is loaded. A single recording can feed several regions. The writer builds new documents from clips, limits meter components to 64 and rechecks every member. These checks cover the projection, not every legacy schema rule.
 
 ```sh
 python check_production_daw.py --large-media
-python -c "import check_production_daw as t; open('mixed.ostfp','xb').write(t.fixture()); open('mixed.dawproject','xb').write(t.worker.prepare(t.EXPORT,t.fixture())[1])"
+python -c "import check_production_daw as t; open('mixed.ostfp','xb').write(t.fixture()); open('mixed.dawproject','xb').write(t.worker.prepare(t.EXPORT,t.fixture())[1]); open('editable.ostfp','xb').write(t.worker.prepare(dict(t.IMPORT,target='ostfp@1.2.0'),open('mixed.dawproject','rb').read())[1])"
 python -m ostf_sdk.conversion_demo ./client.exe mixed.ostfp ostfp@2.0.0 dawproject@1.0 --production-daw --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe editable.ostfp ostfp@1.2.0 dawproject@1.0 --accept-loss
 python -m ostf_sdk.conversion_demo ./client.exe mixed.dawproject dawproject@1.0 ostfp@2.0.0 --ppq 960 --project-id mixed --accept-loss
 python -m ostf_sdk.conversion_demo ./client.exe mixed.dawproject dawproject@1.0 ostfp@1.2.0 --ppq 960 --project-id mixed --accept-loss
 ```
 
 The demo compares preview and acceptance in memory. Hosts own saving. The optional large test uses 6 MiB of deterministic noise as a byte fixture. Do not audition it. It checks the default frame refusal and both package targets in large mode. Inspect the route's `productionProfile` on export and `profile` on import. The published 1.1.29 package predates this addition. Existing score-only defaults are unchanged. Existing score clock and gate limits apply, including an import grid tolerance of 0.000001 tick. Pass the original PPQ explicitly when known. Import defaults to 480 PPQ and a project ID derived from the first 24 hex characters of the input SHA-256.
 
-Use one Production Session 0.8.0 with direct master outputs, at least one melodic note and separate native mono or stereo PCM WAV regions. Track-linked and independent audio channels export. Import produces track-linked channels. Up to 64 regular tracks, 64 WAV assets and 256 regions within the frame budget. Use `--large-media` on both ends for the larger limits above. Check bindings and hashes before export. The output is a new projection. Keep the original for other companions, unused media, original IDs, colors, lyrics and expression. No plug-in or audible playback claim.
+Use one matching Production Session with direct master outputs, at least one melodic note and separate native mono or stereo PCM WAV regions. Track-linked and independent audio channels export. Import produces track-linked channels. Up to 64 regular tracks, 64 WAV assets and 256 regions within the frame budget. Use `--large-media` on both ends for the larger limits above. Check bindings and hashes before export. The output is a new projection. Keep the original for other companions, unused media, original IDs, colors, lyrics and expression. No plug-in or audible playback claim.
 
 | Fixture | Expected after reopening |
 |---|---|
@@ -784,4 +782,6 @@ Use one Production Session 0.8.0 with direct master outputs, at least one melodi
 | Regions at 480 and 3360 ticks | 960 and 840 ticks, fades 48 and 96 ticks, second muted |
 | First strip | −6 dB within 0.00001 dB, pan −0.25 within 0.000001 |
 
-A note and recording on one track (`HYBRID_TRACK`), nonzero region gain or fitted playback (`REGION_EDIT`), an inconsistent crop (`SOURCE_WINDOW`) and off-grid time (`OFF_GRID` or `FRAME_GRID`) require review. Do not replace a rejected production request with a score-only export. For editable automation or loops use the separate arrangement exchange and inspect its losses.
+A note and recording on one track (`HYBRID_TRACK`), nonzero region gain or fitted playback (`REGION_EDIT`), an inconsistent crop (`SOURCE_WINDOW`) and off-grid time (`OFF_GRID` or `FRAME_GRID`) require review. Do not replace a rejected production request with a score-only export. Use the separate arrangement exchange for loops or automation beyond track pan. One pan curve per regular track is supported. DAWproject hold maps to step, linear maps to linear, and normalized pan maps to the range −1 to 1. Mixed interpolation within one curve is refused.
+
+The fixture checks step pan on the first melodic track and linear pan on the recording. Both use ticks 0, 2880 and 4000 with values 0.25, −0.75 and 0.5. Check `report.panCurves` and `report.notPreserved`. For OSTFP 1.2, `options.omitHostExtensions=true` permits loss of private session settings only after the host reviews `HOST_EXTENSIONS_OMITTED`. An invalid digest, unbound WAV or unsupported routing still blocks the conversion.

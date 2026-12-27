@@ -79,7 +79,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 87)
+            self.assertEqual(len(r["routes"]), 88)
             self.assertEqual(r["maxBytes"], 4 * 1024**2)
             self.assertNotIn("resourceProfile", r)
             self.assertFalse(any(x["source"] == "arrangement-zip@1" for x in r["routes"]))
@@ -855,6 +855,54 @@ class Worker(unittest.TestCase):
         _, score_only = convert(dict(mix.EXPORT, options=dict(profile="score-daw-v1")), src)
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
+
+    def test_legacy_production_bindings_and_pan(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as mix
+        src = mix.fixture(mix.add_pan)
+        _, daw = convert(mix.EXPORT, src)
+        _, package = convert(dict(mix.IMPORT, target="ostfp@1.2.0"), daw)
+        meta, back = convert(mix.LEGACY, package)
+        self.assertEqual(meta["report"]["panCurves"], 2)
+        self.assertIn("LEGACY_PROJECTION", {w["code"] for w in meta["warnings"]})
+        _, final = convert(mix.IMPORT, back)
+        mix.verify(src, final)
+
+        def changed(change):
+            with ZipFile(BytesIO(package)) as z:
+                parts = {name: z.read(name) for name in z.namelist()}
+            manifest = json.loads(parts["manifest.json"])
+            session = json.loads(parts["session.json"])
+            change(manifest, session, parts)
+            parts["session.json"] = json.dumps(session).encode()
+            manifest["documents"][0]["sha256"] = sha256(parts["session.json"]).hexdigest()
+            parts["manifest.json"] = json.dumps(manifest).encode()
+            out = BytesIO()
+            with ZipFile(out, "w") as z:
+                for key, data in parts.items():
+                    z.writestr(key, data)
+            return out.getvalue()
+
+        tagged = changed(lambda m, s, p: s.update(hostExtensions=[
+            dict(namespace="urn:example:mix", version="1.0", data=dict(cueDb=-3))]))
+        info, projected = convert(dict(mix.LEGACY, options=dict(omitHostExtensions=True)), tagged)
+        self.assertIn("HOST_EXTENSIONS_OMITTED", {w["code"] for w in info["warnings"]})
+        self.assertEqual(projected, back)
+        self.failure(dict(mix.LEGACY, options=dict(omitHostExtensions=1)), tagged, "invalid", "OPTION")
+        for change, status, code in (
+            (lambda m, s, p: s["score"].update(sha256="0"*64), "invalid", "BINDING"),
+            (lambda m, s, p: m["bindings"].clear(), "invalid", "BINDING"),
+            (lambda m, s, p: m["bindings"].append(m["bindings"][0]), "invalid", "BINDING"),
+            (lambda m, s, p: p.update({m["assets"][0]["path"]: b"altered"}), "invalid", "DIGEST"),
+            (lambda m, s, p: s["audioRegions"][0].update(sourceStartFrame=-1), "invalid", "RANGE"),
+            (lambda m, s, p: s["automation"][0]["points"][1].update(atTick=0), "invalid", "PAN_POINT"),
+            (lambda m, s, p: s["automation"][0]["target"].update(parameter="gainDb"), "unsupported", "AUTOMATION"),
+            (lambda m, s, p: s["automation"].append(s["automation"][0]), "invalid", "DUPLICATE"),
+            (lambda m, s, p: s.update(hostExtensions=[{}]), "unsupported", "SESSION_STATE"),
+        ):
+            with self.subTest(code=code):
+                self.failure(mix.LEGACY, changed(change), status, code)
 
     def test_score_daw_track_limit(self):
         import copy
