@@ -329,37 +329,60 @@ export function selectAssignments(score,catalog,options={},style=null) {
 
 // Compare one ranked candidate with a pinned scale and the two adjacent
 // selections. Keep pitch classes numeric so hosts control display spelling.
+function requireClasses(pcs) {
+  if (!Array.isArray(pcs) || !pcs.length || pcs.length>12 ||
+      !pcs.every(p=>Number.isInteger(p)&&p>=0&&p<12) || new Set(pcs).size!==pcs.length)
+    throw RangeError("Expected distinct pitch classes");
+}
+
+export function comparePitchClasses(pcs,reference) {
+  requireClasses(pcs);
+  requireClasses(reference);
+  return {added:pcs.filter(p=>!reference.includes(p)),common:pcs.filter(p=>reference.includes(p)),
+          removed:reference.filter(p=>!pcs.includes(p))};
+}
+
+// Caller selects the two sonorities. This does not infer temporal adjacency.
+export function scaleTransitions(chord,pcs,next,nextPcs) {
+  requireClasses(pcs);
+  requireClasses(nextPcs);
+  const source=chordProfile(chord), target=chordProfile(next);
+  const guides=source.offsets.filter(n=>[3,4,10,11].includes(n)).map(n=>mod(source.base+n));
+  return transitionRows(source.pcs,guides,pcs,target.pcs,nextPcs);
+}
+
+function transitionRows(chord,guides,pcs,target,nextPcs) {
+  const moves=[];
+  if (target.length) {
+    const source=new Set(guides);
+    for (const pc of pcs)
+      if (!chord.includes(pc) && target.some(p=>distance(pc,p)===1)) source.add(pc);
+    for (const from of source) {
+      const to=target.reduce((a,b)=>distance(from,a)<=distance(from,b)?a:b);
+      const delta=mod(to-from+5)-5;
+      if (Math.abs(delta)<=2) moves.push({from,to,delta,kind:chord.includes(from)?"guide":"approach",
+        inNext:nextPcs.includes(to)});
+    }
+    moves.sort((a,b)=>a.kind===b.kind?Math.abs(a.delta)-Math.abs(b.delta):a.kind==="guide"?-1:1);
+  }
+  return moves.slice(0,8);
+}
+
 export function inspectSelection(rows,id,candidateId,pinned=null) {
   const index=rows.findIndex(r=>r.id===id);
   const current=rows[index];
   const selected=current?.ranked.find(r=>r.scale.id===candidateId)?.scale;
   if (!selected) throw RangeError("Unknown chord or scale candidate");
   const reference=pinned??current.reference.pcs;
-  if (!Array.isArray(reference) || !reference.length || reference.length>12 ||
-      !reference.every(p=>Number.isInteger(p)&&p>=0&&p<12) || new Set(reference).size!==reference.length)
-    throw RangeError("Expected distinct reference pitch classes");
-  const added=selected.pcs.filter(p=>!reference.includes(p));
-  const common=selected.pcs.filter(p=>reference.includes(p));
-  const removed=reference.filter(p=>!selected.pcs.includes(p));
+  const {added,common,removed}=comparePitchClasses(selected.pcs,reference);
   const matrix=rows.slice(Math.max(0,index-1),index+2).map(r=>({
     id:r.id,selected:r===current,assigned:r.saved!=="none",chord:[...r.chordClasses],
     scale:[...(r===current?selected:r.choice)?.pcs??[]]
   }));
   const next=rows[index+1];
-  const moves=[];
-  if (next?.choice && next.chordClasses.length) {
-    const source=new Set(current.guideClasses);
-    for (const pc of selected.pcs)
-      if (!current.chordClasses.includes(pc) && next.chordClasses.some(p=>distance(pc,p)===1)) source.add(pc);
-    for (const from of source) {
-      const to=next.chordClasses.reduce((a,b)=>distance(from,a)<=distance(from,b)?a:b);
-      const delta=mod(to-from+5)-5;
-      if (Math.abs(delta)<=2) moves.push({from,to,delta,kind:current.chordClasses.includes(from)?"guide":"approach",
-        inNext:next.choice.pcs.includes(to)});
-    }
-    moves.sort((a,b)=>a.kind===b.kind?Math.abs(a.delta)-Math.abs(b.delta):a.kind==="guide"?-1:1);
-  }
-  return {added,common,removed,matrix,moves:moves.slice(0,8),adjacent:current.endTick===next?.startTick};
+  const moves=next?.choice ? transitionRows(current.chordClasses,current.guideClasses,
+    selected.pcs,next.chordClasses,next.choice.pcs) : [];
+  return {added,common,removed,matrix,moves,adjacent:current.endTick===next?.startTick};
 }
 
 // Hosts resolve enabled notes and source clocks before submitting pitched

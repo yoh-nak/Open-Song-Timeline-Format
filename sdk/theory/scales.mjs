@@ -101,6 +101,17 @@ const pools = {
   other: "ionian aeolian dorian mixolydian phrygian major_pent minor_pent blues",
 };
 
+// A mode is meaningful only with a spelled tonic. Non-tonal events are
+// handled by the timeline lookup, never by substituting a default key.
+export function keyProfile({mode,tonic}={}) {
+  const id = mode==="major"?"ionian":mode==="minor"?"aeolian":
+    typeof mode==="string"?mode.replace(" ","_"):null;
+  if (![...scaleIds.slice(0,8),"harmonic_minor"].includes(id)) throw RangeError("Unknown key mode");
+  if (!tonic) throw RangeError("Missing tonic");
+  return {id,tonic:{step:tonic.step,alter:tonic.alter??0},mode,root:pitch(tonic),
+          pcs:degrees(id,tonic).map(n=>n.pc)};
+}
+
 // Hosts supply the effective key and only an immediately adjacent following chord.
 export function recommend(chord, {next, key, melody = [], estimate, bluesTonic} = {}) {
   if (!Array.isArray(melody) || melody.length > 128 ||
@@ -112,9 +123,8 @@ export function recommend(chord, {next, key, melody = [], estimate, bluesTonic} 
   const choices = pools[c.family].split(" ").map(id => ({id, tonic:chord.root}));
   let keyClasses = [], degree = null;
   if (key) {
-    const id = key.mode === "major" ? "ionian" : key.mode === "minor" ? "aeolian" : key.mode?.replace(" ","_");
-    if (![...scaleIds.slice(0,8),"harmonic_minor"].includes(id)) throw RangeError("Unknown key mode");
-    keyClasses = degrees(id,key.tonic).map(n => n.pc);
+    const {id,pcs}=keyProfile(key);
+    keyClasses = pcs;
     degree = mod(c.base-pitch(key.tonic));
     if (degree) choices.push({id:"song_mode", mode:id, tonic:key.tonic});
   }

@@ -20,7 +20,7 @@ Compara inversiones y escalas a partir de alturas, notas guardadas o cifrado de 
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| ZIP local 0.4.0-rc.1 · Clasificación en caché, diferencias de notas y ajuste por pista. Windows x64 MSVC 19.44, motor JUCE 9.0.5, Node 24 y Python 3.12. Plan global, pesos del anfitrión y adiciones Core. Sin sustitución en DAW. | [Comparar escalas](../theory/review.md#es) · [Planificar escalas para una canción](../theory/planning.md#es) · [Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| 0.5.0-rc.1 · Cambios de tonalidad, funciones y conducción de voces. Clasificación en caché, diferencias de notas y ajuste por pista. Windows x64 MSVC 19.44, motor JUCE 9.0.5, Node 24 y Python 3.12. Plan global, pesos del anfitrión y adiciones Core. Sin sustitución en DAW. | [Comparar escalas](../theory/review.md#es) · [Planificar escalas para una canción](../theory/planning.md#es) · [Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## Notación y MusicXML

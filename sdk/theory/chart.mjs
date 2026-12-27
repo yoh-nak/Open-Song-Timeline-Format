@@ -1,4 +1,4 @@
-import {recommend, voiceLeading, chartContext} from "./scales.mjs";
+import {keyProfile, chordProfile, recommend, voiceLeading, chartContext} from "./scales.mjs";
 
 // A slash bass does not change the harmonic root used for scale selection.
 export function parseSymbol(label) {
@@ -94,14 +94,18 @@ export function analyzeHarmony(chords) {
 // An edition-neutral host view contains musical lanes only, never an
 // unvalidated document or a synthetic file version.
 export function analyzeLanes(lanes) {
+  return resolvedRows(lanes);
+}
+
+function resolvedRows(lanes,profiles) {
   const allowed = ["song","timeline","tracks","harmony","lyrics","specialTracks"];
   if (!lanes || Object.keys(lanes).some(k=>!allowed.includes(k)) ||
       !Array.isArray(lanes.harmony?.chords) || !Array.isArray(lanes.tracks))
     throw RangeError("Expected resolved musical lanes");
-  return analyzeRows({song:{},timeline:{},...lanes},true,true);
+  return analyzeRows({song:{},timeline:{},...lanes},true,true,profiles);
 }
 
-function analyzeRows(score,includeContext,skipUnknown) {
+function analyzeRows(score,includeContext,skipUnknown,profiles) {
   const changes = [...(score.timeline.keyChanges ?? [])].sort((a,b) => a.at-b.at);
   if (changes.some((k,i) => !Number.isSafeInteger(k.at) || k.at < 0 ||
       (i > 0 && changes[i-1].at === k.at))) throw RangeError("Ambiguous key changes");
@@ -122,6 +126,8 @@ function analyzeRows(score,includeContext,skipUnknown) {
     if (!row.root || !row.intervals) throw RangeError("Incomplete structured chord " + row.id);
     return {root:row.root,intervals:row.intervals};
   });
+  if (profiles) for (const c of chords)
+    profiles.push(c ? {...chordProfile(c),tonic:{step:c.root.step,alter:c.root.alter??0},altered:!!c.altered} : null);
   const gates = melodyGates(score);
   let key = score.song.key, change = 0, gate = 0, active = [], budget = 2000000;
   let initial = key;
@@ -153,4 +159,56 @@ function analyzeRows(score,includeContext,skipUnknown) {
             candidates:chords[i]?recommend(chords[i],{next,key:tonal,melody,estimate,bluesTonic}):[],
             motion:chords[i]?voiceLeading(chords[i],next):[]};
   });
+}
+
+// An independent snapshot for manual editing. Local suggestions must not
+// depend on a saved scale, an optimization strategy or a host style callback.
+export function indexHarmony(lanes) {
+  const profiles=[];
+  const rows=resolvedRows(lanes,profiles);
+  const ids=new Map(rows.map((r,i)=>[r.id,i]));
+  const tonal=k=>k?.state==="tonal"?keyProfile(k):null;
+  const keys=[{at:0,key:tonal(lanes.song?.key)},...(lanes.timeline?.keyChanges??[])
+    .map(e=>({at:e.at,key:tonal(e.key)})).sort((a,b)=>a.at-b.at)];
+  const copy=x=>JSON.parse(JSON.stringify(x));
+  function keyAt(tick) {
+    if (!Number.isSafeInteger(tick)||tick<0) throw RangeError("Invalid source tick");
+    let lo=0,hi=keys.length;
+    while (lo+1<hi) {
+      const mid=Math.floor((lo+hi)/2);
+      if (keys[mid].at<=tick) lo=mid;
+      else hi=mid;
+    }
+    return copy(keys[lo].key);
+  }
+  function at(id) {
+    const i=ids.get(id);
+    if (i===undefined) throw RangeError("Unknown chord ID");
+    const r=rows[i], chord=profiles[i], next=profiles[i+1]??null;
+    const key=keyAt(r.startTick);
+    const adjacent=rows[i+1]?.startTick===r.endTick;
+    const motion=adjacent && next && chord?.family==="dominant" ? (12+chord.base-next.base)%12 : null;
+    const degree=key && chord ? key.pcs.indexOf(chord.base)+1 : null;
+    let roman=null;
+    if (degree!==null) {
+      roman=["Chromatic","I","II","III","IV","V","VI","VII"][degree];
+      if (["minor","minorMajor","halfDim","dim"].includes(chord.family)) roman=roman.toLowerCase();
+      if (chord.family==="halfDim") roman+="ø";
+      if (chord.family==="dim") roman+="°";
+      if (chord.offsets.some(n=>n===10||n===11)) roman+="7";
+    }
+    const blues=chord?.family==="dominant" && !!r.bluesTonic &&
+      [0,5,7].includes((chord.base-chordProfile({root:r.bluesTonic,intervals:[0]}).base+12)%12);
+    const role=!chord?"unsupported":!chord.offsets.some(n=>n===3||n===4)?"open":
+      blues?"blues":motion===7?"dominant-resolution":motion===1?"possible-substitution":
+      chord.family==="dominant"?"dominant":key?"key-context":"local";
+    const targetDegree=motion===7 && key ? key.pcs.indexOf(next.base)+1 : null;
+    return copy({id,role,blues,targetDegree,startTick:r.startTick,endTick:r.endTick,chord,key,degree,roman,
+      previousId:rows[i-1]?.id??null,nextId:rows[i+1]?.id??null,next,adjacent,
+      cadence:motion===7,substitute:motion===1,
+      minorResolution:motion===7 && ["minor","minorMajor","halfDim"].includes(next.family),
+      keyChanges:r.keyChanges,estimate:r.estimate,bluesTonic:r.bluesTonic,melody:r.melody,
+      noteCount:r.noteCount,motion:r.motion,candidates:r.candidates});
+  }
+  return {at,keyAt};
 }
