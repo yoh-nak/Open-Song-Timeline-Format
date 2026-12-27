@@ -79,7 +79,7 @@ C 沿用的路径中 A/B 指原始证据。C 的 Windows x64 记录见 HANDOFF.m
 | [立体声导出 · 7 种格式](../sdk/features/maturity.zh.md#scope-rendered-audio) | ? | ? | ? | ● | C · render_worker · PyAV 16.0.1 | 立体声文件 44.1/48 kHz，最多 16 MiB 且不超过 400 万帧。Opus 需 48 kHz，依赖编码器。 |
 | [音频素材互转 · WAV、AIFF、FLAC](../sdk/features/maturity.zh.md#scope-pcm-exchange) | ? | ? | ? | ● | C · WAV / AIFF / FLAC | 需 SoundFile 0.13.1 |
 | [MIDI 事件互转 · SMF 0/1](../sdk/features/maturity.zh.md#scope-midi-events) | ? | ? | ? | ● | C · SMF 0/1 ↔ MIDI events | 仅文件事件交换，不含实时录制。 |
-| [DAWproject 音符双向转换](../sdk/features/maturity.zh.md#scope-exchange-dawproject) | × | × | × | ● | C · SDK → DAWproject JSON / ZIP · renderClips | SDK 另存副本。默认写入不变，外部 DAW 播放未验证。 Windows x64 · c18a4dd6 无界面主机临时加载开发版。嵌套音符与变速循环的时间和长度与原生输出一致。已回读空尾段。 |
+| [DAWproject 音符双向转换](../sdk/features/maturity.zh.md#scope-exchange-dawproject) | × | × | × | ● | C · SDK → DAWproject JSON / ZIP · renderClips | SDK 另存副本。默认写入不变，外部 DAW 播放未验证。 Windows x64 · c18a4dd6 无界面主机临时加载开发版。嵌套音符与变速循环的时间和长度与原生输出一致。已回读空尾段。 两种路径在 120/90 BPM 下均与原生输出的六段音频偏移和淡入淡出一致。 |
 | [MusicXML 双向转换](../sdk/features/maturity.zh.md#scope-musicxml-roundtrip) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 需要起始速度，常规编辑使用 Studio 自有实现。 |
 | [MusicXML 4.0 · 部分导入](../sdk/features/maturity.zh.md#scope-musicxml) | ? | ● | ? | ● | 将起始速度写入独立 Core 6.0 副本 A `sdk_writer.py:703`<br>按小节映射在 Core 6.0 或 OSTFP 2.0 副本中设置反复 A `HANDOFF.md:89` | 仅复制播放信息，完整乐谱由 Studio 读取。 |
 | [压缩 MXL 互转](../sdk/features/maturity.zh.md#scope-mxl) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 需要起始速度，常规编辑使用 Studio 自有实现。 |

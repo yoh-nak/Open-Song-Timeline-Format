@@ -603,6 +603,46 @@ class Worker(unittest.TestCase):
         tail[1]["playStart"] = "1"
         self.failure(route, json.dumps(model).encode(), "invalid", "VALUE")
 
+    def test_nested_audio_boundaries(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_clip_tree as fixture
+        opts = dict(resolveClipTiming=True, normalizeAudio=True)
+        back = dict(fixture.IMPORT, options=opts)
+        for data in (fixture.faded_audio(), fixture.shared_seconds()):
+            _, original = convert(fixture.EXPORT, data)
+            _, editable = convert(fixture.IMPORT, original)
+            self.assertEqual(json.loads(editable), json.loads(data))
+            meta, flat = convert(back, original)
+            self.assertIn("FLATTENED_CLIPS", [w["code"] for w in meta["warnings"]])
+            self.assertTrue(meta["report"]["clipTiming"]["nestedClips"])
+            _, resolved = convert(fixture.EXPORT, flat)
+            self.assertEqual(json.loads(convert(back, resolved)[1]), json.loads(flat))
+        model = json.loads(fixture.nested())
+        parent = model["project"][2][-1][2][0][2][0][2][0][2][0]
+        parent[2][0][1]["timeUnit"] = "seconds"
+        self.failure(fixture.EXPORT, json.dumps(model).encode(), "unsupported", "NESTED_CLOCK")
+
+    def test_warp_loop_edge_fades(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_clip_tree as fixture
+        data, edits = fixture.loop()
+        model = json.loads(data)
+        clip = model["project"][2][-1][2][0][2][0][2][0][2][0]
+        clip[1].update(fadeInTime="3", fadeOutTime=".125", fadeTimeUnit="seconds")
+        _, original = convert(fixture.EXPORT, json.dumps(model).encode())
+        back = dict(fixture.IMPORT, options=dict(resolveClipTiming=True))
+        meta, flat = convert(back, original)
+        self.assertEqual(meta["report"]["clipTiming"]["secondsFades"], 1)
+        first, last = json.loads(flat)["project"][2][-1][2][0][2][0][2][0][2]
+        self.assertEqual(float(first[1]["fadeInTime"]), 2)
+        self.assertNotIn("fadeOutTime", first[1])
+        self.assertEqual(float(last[1]["fadeOutTime"]), .25)
+        self.assertNotIn("fadeInTime", last[1])
+        _, printed = worker.prepare(dict(fixture.EXPORT, options=dict(renderClips=edits)), flat)
+        self.assertEqual(fixture.decoded(printed)[0][2][:6], bytes(6))
+
     def test_clip_tree(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

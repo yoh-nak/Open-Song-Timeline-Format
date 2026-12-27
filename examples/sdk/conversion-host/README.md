@@ -304,7 +304,19 @@ The same preview works with target `arrangement-zip@1` in large mode.
 
 - Preview first. `FLATTENED_CLIPS` means containers, loop structure, timeline IDs, references and unused media can disappear. Review the new clip indices before calling `renderClips`. Keep the original. Use the existing loss approval and digest checks.
 - The three (start, duration) pairs in beats are (2, 1), (3.5, 1.5), (6.5, 1.5). Repitch at 24 kHz prints 24000 and 18000 frames. Windows x64. No external DAW playback claim.
-- Eight Clips levels including the outer list. 32768 visits to clips and passes, 4 MiB expansion budget. Cycles return invalid/CLIP_CYCLE. Excess depth or work returns limit/CLIP_DEPTH or EXPANSION. Unsupported cases include nested seconds, nonzero container or split fades, and trimming the start of looped raw audio. Empty clips allow beat time, duration, name and enable only. Existing timing and preview diagrams still apply to each expanded window.
+- Eight Clips levels including the outer list. 32768 visits to clips and passes, 4 MiB expansion budget. Cycles return invalid/CLIP_CYCLE. Excess depth or work returns limit/CLIP_DEPTH or EXPANSION. A nested seconds list accepts Audio with explicit contentTimeUnit="seconds". Mixed notes or another list inside that clock are unsupported (NESTED_CLOCK). Empty clips allow beat time, duration, name and enable only. Existing timing and preview diagrams still apply to each expanded window.
+
+For shared recordings, check `nestedAudioSeconds`, `nestedAudioLoops`, `secondsFades` and `containerFades` on the route. Keep the editable input and request the preview above for playback. A seconds fade also requires `resolveClipTiming` before rendering. The report counts explicitly marked clips under `clipTiming.secondsFades` when present. Use the new indices after expansion. The same timing diagram applies to every pass.
+
+- `shared_seconds()` places a half-second clip at 120 and 90 BPM. Its lengths are 1 and 0.75 beats. Each 125 ms fade becomes 0.25 and 0.1875 beats respectively.
+- `faded_audio()` starts inside a raw loop. At 24 kHz the four source windows start at frames 12000, 6000, 6000 and 6000. Their lengths are 6000, 12000, 12000 and 6000 frames. Only touching edges inherit fades. The longer of coincident parent and child fades wins, capped at the visible span. Internal joins have no inherited fade.
+- Windows x64, both arrangement routes, step tempo. These checks compare placement and envelopes. They do not establish full mix equivalence.
+
+日本語 · 同じ0.5秒の音声を120・90 BPMに配置すると1拍・0.75拍です。125ミリ秒のフェードは0.25拍・0.1875拍になります。端が一致するときだけ長い方のフェードを区間内で適用します。秒単位の入れ子は音声専用です。
+
+Español · A 120 y 90 BPM, medio segundo ocupa 1 y 0,75 pulsos. Los fundidos de 125 ms ocupan 0,25 y 0,1875 pulsos. Solo se hereda el mayor fundido en los extremos coincidentes, limitado al segmento. Las listas anidadas en segundos solo admiten audio.
+
+中文 · 在 120 和 90 BPM 下，同一段半秒的音频分别占 1 和 0.75 拍，125 毫秒的淡入淡出分别占 0.25 和 0.1875 拍。仅在边界重合时取较长的淡入淡出，范围不超过片段长度。秒制嵌套列表仅支持音频。
 
 日本語 · 入れ子・空クリップ・反復を編集用に残すにはオプションを省略します。展開時は最大8階層です。原本を保持し、警告と展開後の番号を確認してください。音符3件と24 kHzの音声2区間を照合します。
 

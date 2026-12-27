@@ -249,7 +249,7 @@ def pack(model, require, large=False):
         for k in ("enable", "solo") + (("value",) if tag == "Mute" else ()):
             valid(fields.get(k, "true") in ("true", "false"), path)
         for k in ("timeUnit", "fadeTimeUnit"):
-            require(fields.get(k, "beats") in (("beats", "seconds") if tag == "Clips" else ("beats",)), "unsupported", "TIME_UNIT", path)
+            require(fields.get(k, "beats") in (("beats", "seconds") if tag == "Clips" or k == "fadeTimeUnit" else ("beats",)), "unsupported", "TIME_UNIT", path)
         for key in ("time", "contentTime", "duration", "vel", "rel", "playStart", "playStop", "loopStart", "loopEnd", "fadeInTime", "fadeOutTime", "value"):
             if key in fields and not (tag == "Mute" and key == "value"):
                 db = tag == "Volume" and fields.get("unit") == "decibel" and key == "value"
@@ -373,11 +373,11 @@ def step_clock(root, *, playback=False):
             beats.append(at)
 
     def beat(pos):
-        i = bisect_right(seconds, pos) - 1
+        i = max(0, bisect_right(seconds, pos) - 1)
         return beats[i] + (pos - seconds[i]) * rates[i]
 
     def time(pos):
-        i = bisect_right(beats, pos) - 1
+        i = max(0, bisect_right(beats, pos) - 1)
         return seconds[i] + (pos - beats[i]) / rates[i]
 
     if playback:
@@ -561,7 +561,7 @@ def convert(src, dst, data, require, options):
     if "expandedClips" in info:
         paths = {file.attrib["path"] for file in root.iter("File")}
         model["assets"] = {k: v for k, v in model["assets"].items() if k in paths}
-        losses.extend(["clip containers and loop boundaries", "timeline IDs and references", "unused assets"])
+        losses.extend(["fade units and container fade placement", "clip containers and loop boundaries", "timeline IDs and references", "unused assets"])
         warnings.append(dict(code="FLATTENED_CLIPS", path="/project/Arrangement"))
     if resolved and (info["audioReferences"] or info["playStops"] or info["secondsGroups"] or "expandedClips" in info):
         model["project"] = tree(root)
@@ -574,7 +574,7 @@ def convert(src, dst, data, require, options):
             losses.append("playStop and unused clip tail")
         if info["secondsGroups"]:
             losses.append("seconds-based clip positions")
-    if not resolved and options and (info.get("nestedClips") or info.get("warpLoops") or info["audioReferences"] or info["playStops"] or
+    if not resolved and options and (info.get("secondsFades") or info.get("nestedClips") or info.get("warpLoops") or info["audioReferences"] or info["playStops"] or
                                      (info["warpClips"] and options.get("normalizeAudio"))):
         require(False, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     if "renderClips" in options:

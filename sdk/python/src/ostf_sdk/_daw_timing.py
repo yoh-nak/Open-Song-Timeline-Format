@@ -51,8 +51,8 @@ def inspect(root, clock, require, *, resolve=False):
     """Validate references even on passthrough. Expand only on explicit request."""
     beat = seconds = None
     timelines = {e.get("id"): e for e in root.iter() if e.tag in ("Notes", "Audio", "Warps", "Clips") and e.get("id")}
-    _clip_tree.containers(root, timelines, require)
-    nested = warp_loops = 0
+    local_seconds = _clip_tree.containers(root, timelines, require)
+    nested = warp_loops = seconds_fades = 0
     budget = LIMIT
     references = bounds = warped = seconds_groups = 0
     points = 0
@@ -60,7 +60,8 @@ def inspect(root, clock, require, *, resolve=False):
         in_seconds = clips.get("timeUnit") == "seconds"
         if in_seconds and resolve:
             seconds_groups += 1
-            clips.set("timeUnit", "beats")
+            if clips not in local_seconds:
+                clips.set("timeUnit", "beats")
         for j, clip in enumerate(clips):
             path = f"project.xml//Clips[{i+1}]/Clip[{j+1}]"
             ref = clip.get("reference")
@@ -69,7 +70,10 @@ def inspect(root, clock, require, *, resolve=False):
                 continue
             content = timelines[ref] if ref else clip[0]
             nested += int(content.tag == "Clips")
+            seconds_fades += int(clip.get("fadeTimeUnit") == "seconds")
             audio = content.tag == "Audio"
+            if clips in local_seconds:
+                require(audio, "unsupported", "NESTED_CLOCK", path)
             is_warp = content.tag == "Warps"
             require(clip.get("contentTimeUnit", "beats") == ("seconds" if audio else "beats"),
                     "unsupported", "CONTENT_UNIT", path)
@@ -102,12 +106,12 @@ def inspect(root, clock, require, *, resolve=False):
                 if resolve:
                     clip.set("duration", decimal(duration))
                     del clip.attrib["playStop"]
-            if in_seconds and resolve:
+            if in_seconds and resolve and clips not in local_seconds:
                 if beat is None:
                     beat, seconds = clock(root)
                 require(clip.get("contentTimeUnit") is not None, "unsupported", "AMBIGUOUS_CLOCK", path)
                 require(not any(k in clip.attrib for k in ("fadeInTime", "fadeOutTime"))
-                        or clip.get("fadeTimeUnit") == "beats", "unsupported", "FADE_CLOCK", path)
+                        or clip.get("fadeTimeUnit") in ("beats", "seconds"), "unsupported", "FADE_CLOCK", path)
                 clip.set("time", decimal(beat(start)))
                 clip.set("duration", decimal(beat(start+duration)-beat(start)))
             if is_warp:
@@ -120,7 +124,9 @@ def inspect(root, clock, require, *, resolve=False):
                     visible.set("playStart", decimal(offset))
                     warp_window(visible, require, path, length)
     result = dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
-    if nested or warp_loops:
+    if seconds_fades:
+        result["secondsFades"] = seconds_fades
+    if nested or warp_loops or seconds_fades:
         result.update(nestedClips=nested, warpLoops=warp_loops)
         if resolve:
             result["expandedClips"] = _clip_tree.expand(root, clock, require)

@@ -50,7 +50,13 @@ def check(client):
         incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), mixer.read_bytes())[1])
         run([incoming, worker.DAW, "arrangement@1", "--accept-loss"])
         print("PASS mixer both ways", flush=True)
-        from check_clip_tree import nested, EXPORT
+        from check_clip_tree import nested, EXPORT, faded_audio, shared_seconds
+        for example_data in (faded_audio(), shared_seconds()):
+            incoming.write_bytes(worker.prepare(EXPORT, example_data)[1])
+            for fmt in ("arrangement@1", "arrangement-zip@1"):
+                flags = ["--large-media"] if fmt == "arrangement-zip@1" else []
+                run([incoming, worker.DAW, fmt, "--resolve-clip-timing", "--normalize-audio",
+                     "--accept-loss", *flags])
         incoming.write_bytes(worker.prepare(EXPORT, nested())[1])
         for fmt in ("arrangement@1", "arrangement-zip@1"):
             flags = ["--large-media"] if fmt == "arrangement-zip@1" else []

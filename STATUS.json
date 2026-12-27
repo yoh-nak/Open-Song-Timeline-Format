@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionAudioEdgesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "8d1f42be0f4d9f32cb61a85feec8a77352201047",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "76e9e5e0553ee78cda3d62490eab8a04684656cc042a90fb35a6051a4e821f9e",
+    "scope": "DAWproject 1.0 branch preview. Resolve audio in nested seconds lists at each placement, expand partially trimmed audio loops and apply seconds or beat fades only to matching edges. No published binary change.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed worker 50 passed, 3 skipped before optional modules. With extras 53 worker, 10 CLI, 5 render tests passed. 57 C++ matches. 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_clip_tree.py and sdk/python/tests/test_conversion_worker.py. 120/90 BPM step tempo, four loop passes and two shared seconds placements. Project and MetaData XSD checks on both sources and four exports.",
+      "Studio c18a4dd60a73d7a9b6c5ba09ed15c13b5baee19a tests/sdk_conversion.py --all-routes saved 87/87 via headless file-copy host with temporary development modules. Injected preview options. Native --dawproject-file reopened and resaved four SDK exports. Start, duration, source offset and both fade values matched native for six regions via JSON and ZIP. Also reimported native resaves through both SDK routes."
+    ],
+    "remaining": "Default open/save paths, GUI option selection, macOS arm64 and external DAW playback unverified. Nested seconds lists limited to audio. No Lanes inside Clip. PDF recognition excluded.",
+    "next": "Compare nested lane containers and shared track assignment before default host adoption. Repeat check_clip_tree.py on macOS arm64."
+  },
   "conversionClipTreeV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d2a7d0f168be8363997614e466d2850797153a0e",

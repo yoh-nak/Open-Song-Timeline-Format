@@ -26,7 +26,7 @@ def passes(clip, visible_start, visible_end, require, path):
 
 def containers(root, timelines, require):
     """Check every inline or referenced clip list for cycles, including silent branches."""
-    active, depths = set(), {}
+    active, depths, local_seconds = set(), {}, set()
 
     def visit(group, depth):
         require(group not in active, "invalid", "CLIP_CYCLE", "/project/Arrangement")
@@ -41,8 +41,9 @@ def containers(root, timelines, require):
                 continue
             child = timelines[ref] if ref else clip[0]
             if child.tag == "Clips":
-                require(group.get("timeUnit", "beats") == child.get("timeUnit", "beats") == "beats",
-                        "unsupported", "NESTED_CLOCK", "/project/Arrangement")
+                require(group.get("timeUnit") != "seconds", "unsupported", "NESTED_CLOCK", "/project/Arrangement")
+                if child.get("timeUnit") == "seconds":
+                    local_seconds.add(child)
                 height = max(height, 1 + visit(child, depth+1))
         active.remove(group)
         depths[group] = height
@@ -51,12 +52,13 @@ def containers(root, timelines, require):
 
     for group in root.iter("Clips"):
         visit(group, 1)
+    return local_seconds
 
 
 def expand(root, clock, require):
     """Render the visible hierarchy to independent clips, retaining shared media paths."""
     timelines = {e.get("id"): e for e in root.iter() if e.get("id")}
-    _, seconds = clock(root)
+    beat, seconds = clock(root)
     visits, remaining = 32768, LIMIT
     outputs = []
     sizes = {}
@@ -66,13 +68,27 @@ def expand(root, clock, require):
         visits -= 1
         require(visits >= 0, "limit", "EXPANSION", path)
 
-    def emit(clip, origin, lower, upper, enabled, name, path, out):
+    def audio_passes(clip, start, left, right, path):
+        # Source offsets are seconds, even across held tempo changes.
+        origin = seconds(start)
+        for dest, offset, span in passes(clip, seconds(left)-origin, seconds(right)-origin, require, path):
+            at = beat(origin+dest)
+            yield at-start, offset, beat(origin+dest+span)-at
+
+    def emit(clip, origin, lower, upper, enabled, name, path, out, parents=(), local_seconds=False):
         nonlocal remaining
         charge(path)
         ref = clip.get("reference")
         child = timelines[ref] if ref else next(iter(clip), None)
-        start = origin + Fraction(clip.attrib["time"])
-        end = start + Fraction(clip.attrib["duration"])
+        at = Fraction(clip.attrib["time"])
+        duration = Fraction(clip.attrib["duration"])
+        if local_seconds:
+            # Re-evaluate every placement, as a shared list can span different tempi.
+            base = seconds(origin) + at
+            start, end = beat(base), beat(base+duration)
+        else:
+            start = origin + at
+            end = start + duration
         left, right = max(start, lower), min(end, upper)
         if right <= left:
             return
@@ -89,21 +105,24 @@ def expand(root, clock, require):
             return
         container = child.tag == "Clips"
         split = container or child.tag == "Warps"
-        if container:
-            require(not any(Fraction(clip.get(k, "0")) for k in ("fadeInTime", "fadeOutTime")),
-                    "unsupported", "CONTAINER_FADE", path)
-        if child.tag == "Audio" and left > start:
-            require(start >= 0 and "loopStart" not in clip.attrib, "unsupported", "AUDIO_TRIM", path)
+        if child.tag == "Audio":
+            split = "loopStart" in clip.attrib
+        edges = parents + ((start, end, clip),)
         if child.tag == "Notes" and "loopStart" in clip.attrib and left > start:
             split = True
-        intervals = passes(clip, left-start, right-start, require, path) if split else [
-            (left-start, Fraction(clip.get("playStart", "0")) + left-start, right-left)]
+        if child.tag == "Audio":
+            intervals = audio_passes(clip, start, left, right, path)
+        elif split:
+            intervals = passes(clip, left-start, right-start, require, path)
+        else:
+            intervals = [(left-start, Fraction(clip.get("playStart", "0")) + left-start, right-left)]
         for dest, offset, length in intervals:
             charge(path)
             pos = start + dest
             if container:
                 for nested in child:
-                    emit(nested, pos-offset, pos, pos+length, enabled, name, path, out)
+                    emit(nested, pos-offset, pos, pos+length, enabled, name, path, out, edges,
+                         child.get("timeUnit") == "seconds")
                 continue
             if child not in sizes:
                 sizes[child] = len(ET.tostring(child, encoding="utf-8"))
@@ -113,19 +132,31 @@ def expand(root, clock, require):
                 attrs["name"] = name
             if not enabled:
                 attrs["enable"] = "false"
-            if child.tag == "Audio":
-                offset = Fraction(clip.get("playStart", "0"))
-                if left > start:
-                    offset += seconds(left) - seconds(start)
             if split:
                 attrs.pop("loopStart", None)
                 attrs.pop("loopEnd", None)
             if offset or "playStart" in attrs:
                 attrs["playStart"] = str(float(offset))
-            for key, edge in (("fadeInTime", pos == start), ("fadeOutTime", pos+length == end)):
-                if key in attrs and (not edge or length != end-start):
-                    require(not Fraction(attrs[key]), "unsupported", "SPLIT_FADE", path)
-                    attrs.pop(key)
+            # Only audio touching the original boundary inherits its fade.
+            if child.tag in ("Audio", "Warps"):
+                fades = [Fraction(0), Fraction(0)]
+                for begin, stop, owner in edges:
+                    incoming = Fraction(owner.get("fadeInTime", "0"))
+                    outgoing = Fraction(owner.get("fadeOutTime", "0"))
+                    if owner.get("fadeTimeUnit", "seconds" if local_seconds and owner is clip else "beats") == "seconds":
+                        if pos == begin:
+                            incoming = beat(seconds(begin)+incoming) - begin
+                        if pos+length == stop:
+                            outgoing = stop - beat(max(0, seconds(stop)-outgoing))
+                    if pos == begin:
+                        fades[0] = max(fades[0], incoming)
+                    if pos+length == stop:
+                        fades[1] = max(fades[1], outgoing)
+                attrs.pop("fadeTimeUnit", None)
+                for key, fade in zip(("fadeInTime", "fadeOutTime"), fades):
+                    attrs.pop(key, None)
+                    if fade:
+                        attrs[key] = str(float(min(length, fade)))
             result = ET.Element("Clip", attrs)
             remaining -= sizes[child] + len(ET.tostring(result, encoding="utf-8"))
             require(remaining >= 0, "limit", "EXPANSION", path)
@@ -139,10 +170,14 @@ def expand(root, clock, require):
         for group in lane.findall("Clips"):
             out = []
             for i, clip in enumerate(group):
-                emit(clip, 0, 0, Fraction(clip.attrib["time"])+Fraction(clip.attrib["duration"]),
-                     True, None, f"project.xml//Clips/Clip[{i+1}]", out)
+                end = Fraction(clip.attrib["time"]) + Fraction(clip.attrib["duration"])
+                local = group.get("timeUnit") == "seconds"
+                emit(clip, 0, 0, beat(end) if local else end,
+                     True, None, f"project.xml//Clips/Clip[{i+1}]", out, local_seconds=local)
             outputs.append((group, out))
     for group, out in outputs:
         group[:] = out
+        if group.get("timeUnit") == "seconds":
+            group.set("timeUnit", "beats")
         group.attrib.pop("id", None)
     return sum(len(out) for _, out in outputs)

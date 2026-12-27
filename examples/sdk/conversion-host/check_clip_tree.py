@@ -41,7 +41,63 @@ def gates(data):
             for c in root.iter("Clip") for n in c.iter("Note")]
 
 
+def faded_audio():
+    from check_clip_warp import fixture
+    model, clip, _ = fixture()
+    inner = ["Clip", dict(time="0", duration="3", contentTimeUnit="seconds",
+                          playStart=".25", loopStart=".25", loopEnd=".75", fadeInTime=".5", fadeOutTime=".125"), clip[2]]
+    clip[1] = dict(time="3", duration="2.5", playStart=".5", fadeTimeUnit="seconds",
+                   fadeInTime=".125", fadeOutTime=".125")
+    clip[2] = [["Clips", dict(timeUnit="beats"), [inner]]]
+    return json.dumps(model).encode()
+
+
+def audio_edges(data):
+    with ZipFile(BytesIO(data)) as z:
+        root = ET.fromstring(z.read("project.xml"))
+    return [tuple(float(c.get(k, "0")) for k in ("time", "duration", "playStart", "fadeInTime", "fadeOutTime"))
+            for c in root.iter("Clip") if c.find("Audio") is not None]
+
+
+def shared_seconds():
+    model = json.loads(faded_audio())
+    group = model["project"][2][-1][2][0][2][0][2][0]
+    clip = group[2][0]
+    clip[1] = dict(time="1", duration="2", contentTimeUnit="beats")
+    timeline = clip[2][0]
+    timeline[1] = dict(timeUnit="seconds", id="local")
+    timeline[2][0][1] = dict(time=".25", duration=".5", contentTimeUnit="seconds",
+                             fadeInTime=".125", fadeOutTime=".125")
+    group[2].append(["Clip", dict(time="4", duration="2", reference="local", contentTimeUnit="beats"), []])
+    return json.dumps(model).encode()
+
+
+def check_fades():
+    source = faded_audio()
+    _, original = worker.prepare(EXPORT, source)
+    _, editable = worker.prepare(IMPORT, original)
+    if json.loads(editable) != json.loads(source):
+        raise ValueError("Changed fade units or source loop")
+    opts = dict(normalizeAudio=True, resolveClipTiming=True)
+    meta, flat = worker.prepare(dict(IMPORT, options=opts), original)
+    _, result = worker.prepare(EXPORT, flat)
+    edges = audio_edges(result)
+    if edges != [(3, .5, .5, .25, 0), (3.5, .875, .25, 0, 0),
+                 (4.375, .75, .25, 0, 0), (5.125, .375, .25, 0, .1875)]:
+        raise ValueError(edges)
+    windows = meta["report"]["audioWindows"]
+    if [(w["startFrame"], w["frameCount"]) for w in windows] != [
+            (12000, 6000), (6000, 12000), (6000, 12000), (6000, 6000)]:
+        raise ValueError(windows)
+    _, original = worker.prepare(EXPORT, shared_seconds())
+    _, flat = worker.prepare(dict(IMPORT, options=opts), original)
+    edges = audio_edges(worker.prepare(EXPORT, flat)[1])
+    if edges != [(1.5, 1, 0, .25, .25), (4.375, .75, 0, .1875, .1875)]:
+        raise ValueError(edges)
+
+
 def check():
+    check_fades()
     audio, edits = loop()
     for source, options, render in [(nested(), dict(resolveNotes=True), {}),
                                      (audio, dict(normalizeAudio=True), dict(renderClips=edits))]:

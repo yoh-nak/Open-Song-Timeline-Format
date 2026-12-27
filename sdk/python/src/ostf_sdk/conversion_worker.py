@@ -71,7 +71,8 @@ def capabilities(large=False):
     for route in result["routes"]:
         if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):
             route.update(embeddedWarps=True, playStop=True, audioReferences=True,
-                         nestedClips=True, emptyBeatClips=True, warpLoops=True, maxClipLevels=8)
+                         nestedClips=True, emptyBeatClips=True, warpLoops=True, maxClipLevels=8,
+                         containerFades=True, secondsFades=True, nestedAudioLoops=True, nestedAudioSeconds=True)
             if route["source"] == DAW:
                 route["options"].append("resolveClipTiming")
             if route["target"] == DAW:
