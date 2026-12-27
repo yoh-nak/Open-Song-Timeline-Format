@@ -349,7 +349,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [离线音高处理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | 仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。 |
+| [离线音高处理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | 单声道 PCM16 C ABI 和 C++ 单音测量示例。Studio 仅导出独立 WAV。 |
 | [音频区间编辑](pitch.zh.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | ◇ | ? | Python 原型检查分析窗口和边界，52 个区间的 156 个 WAV 一致。 计划由宿主接收外设和 LLM 的编辑请求。 |
 | [音频时间变形渲染](pitch.zh.md#audio-editing)<a id="scope-warp-render"></a> | **◇** | × | × | — | × | 时间变形渲染仍在规划，选择分析区间不会改变录音长度。 |
 | [音高曲线裁剪与延长](pitch.zh.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python 与 Node 在 12 个指定端点取整的裁剪和 48 个单音延长样本中得到一致的 WAV。 |
@@ -409,7 +409,7 @@ Windows 参考示例按指定音符和音素离线合成，宿主为各声部选
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Python 内部歌声引擎](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Windows 离线 PCM 内部实现，无公开 Python 接口。 |
-| [外部歌声引擎](singing.zh.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | 宿主与离线进程交换 JSON 和 PCM。可选 CLAP 示例播放预备音频。未提供通用插件 ABI。 |
+| [外部歌声引擎](singing.zh.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | 宿主与离线进程交换 JSON 和 PCM。CLAP 示例播放预备音频。Windows x64 上的 Studio VST3 在 44.1/48/96 kHz 分别验证两个声部的主输出。未提供通用插件 ABI。 |
 | [OSTFP 歌声回放与重新合成](singing.zh.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · 双声部 ipa-voice-transfer/1。Node 和已构建的 TypeScript SDK 可在没有 Python 或声库时回放。三条路径的 C# 样本一致。包或配唱身份不符时停止。 |
 | [回放已保存歌声的片段](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | 从二声部 OSTFP 中读取指定范围，无需重新合成。Node 示例检查了 16 个区段和 8 种拒绝情况。 |
 | [混合歌声回放](singing.zh.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | Windows 下 C++17 与 CPython 可逐声部切换存储音频和离线合成。 |

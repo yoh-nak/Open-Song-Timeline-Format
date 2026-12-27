@@ -349,7 +349,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [オフライン音程処理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | C ABIのモノラルPCM16レンダリングが対象です。試聴・編集の試作は別に扱います。 |
+| [オフライン音程処理](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | C ABI のモノラル PCM16 処理と C++ の単音測定例。Studio は別 WAV への書き出しのみ。 |
 | [音声区間の編集](pitch.ja.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | ◇ | ? | Python試作で解析区間と境界を確認。52区間でWAV 156件が一致しました。 外部機器・LLMからホストへの編集指示は計画中。 |
 | [音声のワープ処理](pitch.ja.md#audio-editing)<a id="scope-warp-render"></a> | **◇** | × | × | — | × | 時間伸縮を伴う音声生成は計画段階です。解析区間の選択だけでは録音の長さは変わりません。 |
 | [音程カーブの切り出し・延長](pitch.ja.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python・Nodeで端点の丸め方を指定した切り出し12件と単音の延長48件でWAVが一致。 |
@@ -409,7 +409,7 @@ Windowsの参照例では、音符と発音を指定し、ホストが声部ご�
 | 機能・判定範囲 | 判&#8288;定 | DAW | PLG | EXT | Tools | 現在の対応内容と根拠 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Python内部の歌声合成エンジン](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | WindowsのオフラインPCM合成用です。内部実装のため公開Python APIはありません。 |
-| [外部歌声エンジン連携](singing.ja.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | ホストが選んだオフライン処理と JSON・PCM を交換。CLAP 参考例で準備済み音声を再生。汎用プラグイン ABI は未提供。 |
+| [外部歌声エンジン連携](singing.ja.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | 外部ワーカーと JSON・PCM を交換。CLAP 例は合成済み音声を再生。Windows x64 の Studio VST3 ホストで2声部を個別に再生し、44.1/48/96 kHz のマスター出力を照合。汎用プラグイン ABI は未提供。 |
 | [OSTFPの保存歌声と再合成](singing.ja.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64・2声のipa-voice-transfer/1。保存再生はNodeとビルド済みTypeScript SDKで動作し、Python・声フォントは不要。3経路のC#受信サンプルが一致。パッケージや配役の識別情報が異なる場合は停止します。 |
 | [保存した歌声の区間再生](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | 歌声を再合成せず、2声のOSTFPから指定範囲だけを読み出します。Nodeの例で16区間と拒否条件8件を確認しました。 |
 | [声部別の再合成・保存音声再生](singing.ja.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | WindowsのC++17とCPythonで声部ごとに保存音声とオフライン合成を切り替えます。 |

@@ -1664,19 +1664,19 @@
     "target": "../portable-dsp/FEATURES.tsv",
     "en": [
       "Offline pitch processing",
-      "Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate."
+      "Mono PCM16 C ABI and C++ single-note measurement example. Studio exports a separate WAV only."
     ],
     "ja": [
       "オフライン音程処理",
-      "C ABIのモノラルPCM16レンダリングが対象です。試聴・編集の試作は別に扱います。"
+      "C ABI のモノラル PCM16 処理と C++ の単音測定例。Studio は別 WAV への書き出しのみ。"
     ],
     "es": [
       "Procesamiento de tono sin conexión",
-      "Renderizado PCM16 mono mediante ABI de C. Las pruebas de escucha y edición son independientes."
+      "ABI de C para PCM16 mono y ejemplo C++ de medición de una nota. Studio solo exporta un WAV aparte."
     ],
     "zh": [
       "离线音高处理",
-      "仅指 C ABI 单声道 PCM16 渲染，试听与编辑原型另计。"
+      "单声道 PCM16 C ABI 和 C++ 单音测量示例。Studio 仅导出独立 WAV。"
     ]
   },
   "audio-editing": {
@@ -2041,19 +2041,19 @@
     "target": "singing{lang}.md#singing",
     "en": [
       "External singing engines",
-      "Host-selected offline workers exchange JSON and PCM. Optional CLAP example plays prepared audio. No general native SDK plug-in ABI."
+      "Offline JSON and PCM worker. CLAP plays prepared audio. Studio VST3 master matched two voices separately at 44.1/48/96 kHz on Windows x64. No general plug-in ABI."
     ],
     "ja": [
       "外部歌声エンジン連携",
-      "ホストが選んだオフライン処理と JSON・PCM を交換。CLAP 参考例で準備済み音声を再生。汎用プラグイン ABI は未提供。"
+      "外部ワーカーと JSON・PCM を交換。CLAP 例は合成済み音声を再生。Windows x64 の Studio VST3 ホストで2声部を個別に再生し、44.1/48/96 kHz のマスター出力を照合。汎用プラグイン ABI は未提供。"
     ],
     "es": [
       "Motores de canto externos",
-      "El anfitrión intercambia JSON y PCM con procesos sin conexión. El ejemplo CLAP reproduce audio preparado. Sin ABI general de complementos."
+      "Proceso JSON y PCM sin conexión. CLAP reproduce audio preparado. Studio VST3 verificó dos voces por separado a 44,1/48/96 kHz en Windows x64. Sin ABI general de complementos."
     ],
     "zh": [
       "外部歌声引擎",
-      "宿主与离线进程交换 JSON 和 PCM。可选 CLAP 示例播放预备音频。未提供通用插件 ABI。"
+      "宿主与离线进程交换 JSON 和 PCM。CLAP 示例播放预备音频。Windows x64 上的 Studio VST3 在 44.1/48/96 kHz 分别验证两个声部的主输出。未提供通用插件 ABI。"
     ],
     "area": "voice-host"
   },

@@ -1,4 +1,5 @@
 Feature	Distribution	Public API or ABI	OS scope	Host coverage	Maturity	Evidence
+Studio Singer offline voice comparison	Reference example	clap/render_voice.py to OSTFPCM1, no SDK ABI change	Windows x64	Python 3.12.16, Studio JUCE processor, two voices byte matched, Studio VST3 master recall and seek 44.1/48/96 kHz per voice, no device listening test	Experimental offline	clap/check_studio.py
 offline-singing/0.2 --back-crossing v2	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Nasal duration, glide boundary and four unrated pairs	check_nasal_rate.py
 offline-singing/0.2 --back-crossing	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Nasal harmonic crossing, four analysis windows and two unrated pairs	check_back_crossing.py
 offline-singing/0.2 --unrounded-join	Reference example	continuous.py CLI, no SDK export	Windows	Python 3.12.14, no DAW	Unrounded vowel resonance, PCM period estimates and four unrated pairs	check_unrounded_join.py

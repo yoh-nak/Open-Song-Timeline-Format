@@ -349,7 +349,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Offline pitch processing](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | Mono PCM16 rendering through C ABI. Audition and editing prototypes are separate. |
+| [Offline pitch processing](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | Mono PCM16 C ABI and C++ single-note measurement example. Studio exports a separate WAV only. |
 | [Audio range editing](pitch.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | ◇ | ? | Python prototype checks analysis windows and boundaries. 156 WAVs matched over 52 ranges. Device and LLM requests via host planned. |
 | [Audio warp rendering](pitch.md#audio-editing)<a id="scope-warp-render"></a> | **◇** | × | × | — | × | Time-warp rendering is planned. Window selection does not change the duration of a recording. |
 | [Pitch curve trim and extension](pitch.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python and Node matched 12 excerpt WAVs with explicit endpoint rounding and 48 mono extension WAVs. |
@@ -409,7 +409,7 @@ The Windows examples synthesize offline from notes and explicit phonemes. The ho
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Internal Python singing engine](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Internal offline PCM implementation on Windows. No public Python API. |
-| [External singing engines](singing.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | Host-selected offline workers exchange JSON and PCM. Optional CLAP example plays prepared audio. No general native SDK plug-in ABI. |
+| [External singing engines](singing.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | Offline JSON and PCM worker. CLAP plays prepared audio. Studio VST3 master matched two voices separately at 44.1/48/96 kHz on Windows x64. No general plug-in ABI. |
 | [Vocal playback from OSTFP](singing.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · Two voices. Stored playback uses Node and the built TypeScript SDK without Python or fonts. C# samples matched across all three modes. Identity mismatches rejected. |
 | [Play a range of saved vocals](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | Read a selected range from a two-voice OSTFP without resynthesis. The Node example checked 16 selections and eight refusals. |
 | [Hybrid vocal playback](singing.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | Windows C++17 and CPython switch each voice between saved audio and offline synthesis. |

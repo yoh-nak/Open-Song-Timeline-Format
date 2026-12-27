@@ -17,7 +17,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| Windows x64，Node 24 配合已安装的 C ABI 1 或 C++17，每条路径 12 项一致。仅限 44.1 kHz 单声道的单个有声区间。SDK 外部实验，未验证实际 DAW 或听感。 | [C99 边界测试](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.zh.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) |
+| Windows x64，Node 24 配合 C ABI 1 或 C++17 各 12 例一致（44.1 kHz 单声道，单个有声段）。Studio 单音 WAV 导出的三项 Windows 测试中 PCM 一致。未验证播放和听感。 | [C99 边界测试](../../tools/pitch_edge_study.md#edge-native) · [offline-pitch-v1](../abi/README.zh.md#portable_dsp_c_pitch_render) · [Python / Node](../portable-dsp/examples/c-api/verify_pitch_node.py) · [Studio](../portable-dsp/examples/check_studio_pitch.py) |
 
 <a id="audition"></a>
 ## 试听对比

@@ -349,7 +349,7 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Procesamiento de tono sin conexión](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | Renderizado PCM16 mono mediante ABI de C. Las pruebas de escucha y edición son independientes. |
+| [Procesamiento de tono sin conexión](../portable-dsp/FEATURES.tsv)<a id="scope-pitch"></a> | **P** | A | A | ◇ | ? | ABI de C para PCM16 mono y ejemplo C++ de medición de una nota. Studio solo exporta un WAV aparte. |
 | [Edición de intervalos de audio](pitch.es.md#audio-editing)<a id="scope-audio-editing"></a> | **△** | E | ? | ◇ | ? | Prototipo Python para ventanas y límites. Coincidieron 156 WAV en 52 intervalos. Se prevén solicitudes de dispositivos y LLM mediante el anfitrión. |
 | [Renderizado de deformación temporal](pitch.es.md#audio-editing)<a id="scope-warp-render"></a> | **◇** | × | × | — | × | Se prevé modificar la duración del audio. Elegir la ventana de análisis conserva la duración. |
 | [Recorte y extensión de curvas de tono](pitch.es.md#audio-editing)<a id="scope-curve"></a> | **△** | E | ? | — | ? | Python y Node coincidieron en 12 recortes WAV con redondeo explícito y 48 extensiones monofónicas. |
@@ -409,7 +409,7 @@ Los ejemplos de Windows sintetizan sin conexión a partir de notas y fonemas exp
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | [Motor interno de canto en Python](../python/src/ostf_sdk/FEATURES.tsv)<a id="scope-singing-internal"></a> | **△** | E | ? | ? | ? | Implementación interna PCM sin conexión en Windows. Sin API pública de Python. |
-| [Motores de canto externos](singing.es.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | El anfitrión intercambia JSON y PCM con procesos sin conexión. El ejemplo CLAP reproduce audio preparado. Sin ABI general de complementos. |
+| [Motores de canto externos](singing.es.md#singing)<a id="scope-singing-host"></a> | **△** | E | ? | — | ? | Proceso JSON y PCM sin conexión. CLAP reproduce audio preparado. Studio VST3 verificó dos voces por separado a 44,1/48/96 kHz en Windows x64. Sin ABI general de complementos. |
 | [Reproducción vocal desde OSTFP](singing.es.md#voice-archive)<a id="scope-voice-archive"></a> | **E** | E | ? | — | ? | Windows x64 · Dos voces. Node y el SDK TypeScript compilado reproducen audio guardado sin Python ni fuentes. Las muestras C# coincidieron en los tres modos. Se rechazan identidades incorrectas. |
 | [Reproducir un tramo guardado](../../examples/sdk/offline-singing/stored-ranges.md)<a id="scope-singing-stored-range"></a> | **E** | E | ? | — | ? | Lee un tramo de un OSTFP de dos voces sin volver a sintetizar. El ejemplo Node probó 16 selecciones y ocho rechazos. |
 | [Reproducción vocal híbrida](singing.es.md#hybrid)<a id="scope-hybrid"></a> | **△** | E | ? | — | ? | C++17 y CPython en Windows alternan audio guardado y síntesis sin conexión por voz. |
