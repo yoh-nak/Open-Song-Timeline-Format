@@ -1,4 +1,4 @@
-# Theory 0.5.0-rc.2
+# Theory 0.6.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [C++17](#native) · [JavaScript](#js) · [Python](README.md#api)
 
@@ -6,12 +6,16 @@ Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助�
 
 <a id="en"></a>
 
+Stream large edits with visit_regions. Use Timeline::inspect for track badges and note colours. When two scales apply to a note, the selection is ambiguous. The two scales still receive independent fits. [C++17](#track)
+
 [Plan scales across a song](planning.md#en)
 ## Review a chord and choose a scale
 
 Use the C++ index when changing one part of an arrangement. All sounding parts determine three chord suggestions, including incomplete voicings. The selected part supplies its own fit. A held note contributes only its overlap with each region. Use JavaScript to compare scales against a melody and the next chord. Results stay separate from saved events.
 
 <a id="ja"></a>
+
+長い編集範囲は visit_regions で順番に処理します。Timeline::inspect ではトラックの適合率と各音の色分けに使う情報を取得できます。同じ音に複数のスケールが適用される場合は候補を確定せず、各スケールの適合率を別々に集計します。 [C++17](#track)
 
 [曲全体のスケール選択と空き区間への提案](planning.md#ja)
 ## 編集したパートとコード、スケールの関係を調べる
@@ -24,12 +28,16 @@ JavaScript では、次のコードへの進行と旋律を考慮して24種類�
 
 <a id="es"></a>
 
+Recorre ediciones extensas con visit_regions. Timeline::inspect permite colorear notas y mostrar el ajuste por pista. Si coinciden dos escalas, la selección es ambigua y cada una conserva su medida de ajuste. [C++17](#track)
+
 [Planificar escalas para una canción](planning.md#es)
 ## Revisar un acorde y elegir una escala
 
 El índice C++ propone tres acordes a partir del conjunto, incluso con voces incompletas. Mide por separado el ajuste de la pista elegida. Cada nota sostenida cuenta solo durante su solapamiento con el intervalo. JavaScript compara las escalas con la melodía y la resolución siguiente. Las sugerencias no modifican los eventos guardados.
 
 <a id="zh"></a>
+
+用 visit_regions 逐段处理大范围编辑。Timeline::inspect 可用于音符着色和显示分轨匹配率。一个音符命中多个音阶时标为歧义，各音阶仍分别统计。 [C++17](#track)
 
 [整曲音阶选择与空白区间提案](planning.md#zh)
 ## 检查和弦并选择音阶
@@ -77,3 +85,29 @@ console.log(first.id, scaleNotes(first.mode, first.tonic, current).map(n=>n.name
 - Each row includes the source ID, ticks, melody classes, note count, candidates, adjacent motion and local hypotheses. The onset key controls the chord. Internal key changes are reported. Melody tracks, vocal lanes and eligible pitched melody notes contribute once per pitch class. No implicit key write, style preset or automatic scale assignment.
 - [scales.mjs](scales.mjs) exports `scaleIds`, `scaleNotes(id,tonic,chord) → note[]`, `voiceLeading(chord,next) → move[]`, `recommend(chord,{next,key,melody,estimate,bluesTonic}) → candidate[]` and `chartContext(chords,onsets,sections,openingKey) → {estimates,bluesTonic}`. A chord carries a spelled root {step,alter} and integer semitone intervals. Use alteration −2…2. Supply only an adjacent next chord. Melody values are pitch classes. Missing and extra are absent essential and color offsets from the chord root. keyOutside and melOutside are absolute classes. Scores are relative ranks. Use mode for the underlying scale of a song_mode or blues_tonic candidate. Local estimates use at most four chords on each side within the active section. Three distinct roots are required. Only moderate estimates affect scores.
 - Migration is additive. Existing Python and ostf.theory/1 requests retain their original vocabulary and ranking. The C++ and ES modules have separate entry points. Windows x64 checks cover MSVC 19.44, Node 24.19.0 and Python 3.12.16. No end-to-end DAW, live LLM, automatic assignment or platform-wide compatibility claim.
+
+<a id="track"></a>
+## C++17 · Track inspection · トラック別の適合率 · Ajuste por pista · 分轨匹配率
+
+- [visit_regions(end, bar, affected, saved, incoming, crop, visitor) → bool](review.hpp) validates all spans before calling the visitor. Return true from the visitor to continue. A false result means cancellation. Explicit edges are sorted in memory. Bar ticks are produced on demand, including over long rests. Use a fixed bar length in source ticks. Split meter changes in the host. No change to saved music.
+- Migration from 0.5.0-rc.2. The vector helper regions now enforces the 65,536 unique edge limit even for explicit events alone. Switch to visit_regions for larger inputs. Invalid spans throw invalid_argument. The bounded helper throws length_error on excess edges. Visitor exceptions propagate.
+- [Timeline::layout(), sequence(), labels()](timeline.hpp) return const references to cells, segments and harmonic functions valid for the timeline lifetime. Use these to draw a chart before any track is selected.
+- Timeline::inspect(track, gates, TrackOptions={}) → TrackReport returns analysis, bindings aligned to cells and an independent song fit. Each binding gives the half-open range of cell indices for its contiguous chord, the background selection and possible note or clip scopes. Timeline::resolve(binding, sourceNoteId, clipId) → Selection uses a binding from that timeline and report. Inspect id, ambiguous and song. A targeted note replaces the song fallback. Two matching timed scales conflict. No unique scale means an empty id.
+- Use reference to isolate one scale ID or song_only to select the fallback. Unknown IDs and incompatible options throw invalid_argument. observations=false skips per-note rows. song_fit=false skips the independent fallback total. group_unclipped_by_chord groups gates without a clip by chord ID. Keep clip and chord ID namespaces disjoint in this mode. source_notes maps unique gate IDs to source note IDs for repeated events. inactive_notes and inactive_clips add target IDs for display without adding musical weight.
+- Fit uses exact tick totals up to max_tick. Overflow raises overflow_error. WeightedFit::note(mask,pitch,duration) → WeightedFit and WeightedFit::percent() → int support wider display sums in double precision. Zero mask or nonpositive duration contributes nothing. Silence returns −1. Rounding follows nearbyint. Invalid floating totals throw invalid_argument. Rebuild C++ consumers after changing headers. No schema or transport change.
+- [check.cpp](check.cpp) exercises 1,000 deterministic comparisons with a dense grid, cancellation, 100,000 intervals, scoped references and repeated notes. The [interval diagram](windows.svg) applies because all ranges still use half-open source ticks.
+
+```cpp
+#include "timeline.hpp"
+#include <iostream>
+int main() {
+    using namespace ostf::theory;
+    Timeline line(480, {}, {{{{0,480},"lead"},bit(0),{{Scope::track,"solo"}}}}, {}, {});
+    auto report=line.inspect("solo",{{{0,360},"a","clip",60},{{360,480},"b","clip",61}});
+    std::cout << report.analysis.cells.at(0).local.scale.percent() << "%\n"; // 75%
+    visit_regions(480,240,{{0,480}},{},{},false,[](Span s) {
+        std::cout << s.start << " " << s.end << "\n";
+        return true;
+    });
+}
+```

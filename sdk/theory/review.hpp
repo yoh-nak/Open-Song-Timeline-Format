@@ -141,46 +141,83 @@ public:
     }
 };
 
-// Only insert bar lines in gaps of the saved chart. Incoming changes can
-// introduce additional boundaries without changing the original Score.
-inline std::vector<Span> regions(Tick end, Tick bar, std::vector<Span> affected,
-                                 std::vector<Span> saved = {}, std::vector<Span> incoming = {},
-                                 bool crop = false) {
+// Merge explicit event boundaries with a lazy bar grid. The grid is only
+// active near edits, and a saved chord suppresses bars across its entire span.
+namespace detail {
+template<class Visitor>
+bool sweep(Tick end, Tick bar, std::vector<Span> affected, std::vector<Span> saved,
+           const std::vector<Span>& incoming, bool crop, Visitor visit, std::size_t edge_limit) {
     validate({0,end});
     validate({0,bar});
     std::set<Tick> edges{0,end};
-    for (const auto* list : {&saved, &incoming}) for (auto s : *list) {
+    const auto insert = [&](Tick t) {
+        if (t < end) edges.insert(t);
+        if (edge_limit && edges.size() > edge_limit) throw std::length_error("Narrow review scope");
+    };
+    for (const auto& list : {&std::as_const(saved), &incoming}) for (auto s : *list) {
         validate(s);
-        if (s.start < end) edges.insert(s.start);
-        if (s.end < end) edges.insert(s.end);
+        insert(s.start);
+        insert(s.end);
     }
-    auto order = [](Span a, Span b) { return a.start < b.start; };
-    std::sort(saved.begin(), saved.end(), order);
-    std::sort(affected.begin(), affected.end(), order);
-    std::size_t chordIndex = 0;
-    Tick through = 0, next = 0;
     for (auto s : affected) {
         validate(s);
-        if (s.start >= end) continue;
-        s.end = std::min(s.end,end);
-        if (crop) { edges.insert(s.start); edges.insert(s.end); }
-        for (Tick t = std::max(next, s.start / bar * bar); t <= std::min(end,s.end + bar); t += bar) {
-            while (chordIndex < saved.size() && saved[chordIndex].start <= t)
-                through = std::max(through, saved[chordIndex++].end);
-            if (t >= through) edges.insert(t);
-            if (edges.size() > 65536) throw std::length_error("Narrow review scope");
-            next = t + bar;
-            if (through > next) t = ((through - 1) / bar) * bar;
+        if (crop) { insert(s.start); insert(s.end); }
+    }
+    const auto order = [](Span a, Span b) { return a.start < b.start; };
+    std::sort(saved.begin(),saved.end(),order);
+    std::sort(affected.begin(),affected.end(),order);
+    auto edit = affected.begin();
+    auto edge = std::next(edges.begin());
+    Tick previous = 0;
+    const auto emit = [&](Tick t) {
+        while (edit != affected.end() && edit->end <= previous) ++edit;
+        if (edit != affected.end() && edit->start < t && !visit(Span{previous,t})) return false;
+        previous = t;
+        return true;
+    };
+    std::size_t count = edges.size();
+    auto chord = saved.begin();
+    Tick through = 0, next = 0;
+    for (auto s : affected) {
+        if (s.start >= end) break;
+        const Tick stop = std::min(end,s.end+bar);
+        for (Tick t=std::max(next,s.start/bar*bar); t<=stop; t=next) {
+            while (chord != saved.end() && chord->start <= t) {
+                through = std::max(through,chord->end);
+                ++chord;
+            }
+            if (t < through) {
+                next = (through+bar-1)/bar*bar;
+                continue;
+            }
+            while (edge != edges.end() && *edge <= t)
+                if (!emit(*edge++)) return false;
+            if (t > previous) {
+                if (edge_limit && ++count > edge_limit) throw std::length_error("Narrow review scope");
+                if (!emit(t)) return false;
+            }
+            next = t+bar;
         }
     }
+    while (edge != edges.end()) if (!emit(*edge++)) return false;
+    return true;
+}
+} // namespace detail
+
+template<class Visitor>
+bool visit_regions(Tick end, Tick bar, std::vector<Span> affected,
+                   std::vector<Span> saved, const std::vector<Span>& incoming,
+                   bool crop, Visitor&& visit) {
+    return detail::sweep(end,bar,std::move(affected),std::move(saved),incoming,crop,
+                         std::forward<Visitor>(visit),0);
+}
+
+inline std::vector<Span> regions(Tick end, Tick bar, std::vector<Span> affected,
+                                 std::vector<Span> saved = {}, std::vector<Span> incoming = {},
+                                 bool crop = false) {
     std::vector<Span> result;
-    auto a = affected.begin();
-    Tick previous = 0;
-    for (auto t : edges) {
-        while (a != affected.end() && a->end <= previous) ++a;
-        if (t > previous && a != affected.end() && a->start < t) result.push_back({previous,t});
-        previous = t;
-    }
+    detail::sweep(end,bar,std::move(affected),std::move(saved),incoming,crop,
+                  [&](Span s) { result.push_back(s); return true; },65536);
     return result;
 }
 } // namespace ostf::theory

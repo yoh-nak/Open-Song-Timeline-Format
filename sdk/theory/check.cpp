@@ -1,10 +1,66 @@
 #include "timeline.hpp"
 #include <cassert>
 #include <iostream>
+#include <random>
 
 using namespace ostf::theory;
 
+static void check_regions() {
+    // Independent dense grid oracle, including overlapping and nested edits.
+    std::mt19937 random(714);
+    for (int trial=0;trial<1000;++trial) {
+        const Tick end=1+random()%80, bar=1+random()%17;
+        const bool crop=(trial%2)!=0;
+        std::vector<Span> affected,saved,incoming;
+        for (auto* lane : {&affected,&saved,&incoming}) {
+            const auto count=random()%10;
+            for (unsigned i=0;i<count;++i) {
+                const Tick a=random()%100;
+                lane->push_back({a,a+1+random()%31});
+            }
+        }
+        std::set<Tick> edges{0,end};
+        for (auto* lane : {&saved,&incoming,&affected}) {
+            if (lane==&affected && !crop) continue;
+            for (auto s : *lane) {
+                if (s.start<end) edges.insert(s.start);
+                if (s.end<end) edges.insert(s.end);
+            }
+        }
+        for (Tick t=0;t<end;t+=bar)
+            if (std::none_of(saved.begin(),saved.end(),[t](Span s){return s.start<=t && t<s.end;}))
+                edges.insert(t);
+        std::vector<Span> expected;
+        Tick left=0;
+        for (auto right : edges) {
+            if (left<right && std::any_of(affected.begin(),affected.end(),
+                [&](Span s){return s.start<right && s.end>left;})) expected.push_back({left,right});
+            left=right;
+        }
+        const auto got=regions(end,bar,affected,saved,incoming,crop);
+        assert(got.size()==expected.size());
+        for (std::size_t i=0;i<got.size();++i)
+            assert(got[i].start==expected[i].start && got[i].end==expected[i].end);
+    }
+    Tick seen=0;
+    assert(visit_regions(100000,1,{{0,100000}},{},{},false,[&](Span s){
+        assert(s.start==seen && s.end==seen+1);
+        ++seen;
+        return true;
+    }));
+    assert(seen==100000);
+    try { regions(100000,1,{{0,100000}}); assert(false); } catch (const std::length_error&) {}
+    seen=0;
+    assert(!visit_regions(max_tick,1,{{0,max_tick}},{},{},false,[&](Span){return ++seen<10;}));
+    assert(seen==10);
+    auto longChord=regions(max_tick,1,{{1,max_tick}},{{0,max_tick}});
+    assert(longChord.size()==1 && longChord.front().end==max_tick);
+    try { visit_regions(10,1,{{0,8},{4,4}},{},{},false,[](Span){return false;}); assert(false); }
+    catch (const std::invalid_argument&) {}
+}
+
 int main() {
+    check_regions();
     const Index band({{{0,960},60,0}, {{0,480},64,1}, {{0,480},67,1},
                       {{480,960},41,2}, {{480,960},69,1}});
     const auto first = band.review({0,480},1);
@@ -63,5 +119,32 @@ int main() {
     assert(result.clips.at({"x",0}).scale.total==380);
     assert(line.analyze("lead",gates,"note").cells[1].local.scale.percent()==0);
     assert(line.analyze("bass",gates).cells[0].local.scale.percent()==100);
+    assert(line.sequence().size()==2 && line.layout().size()==4 && line.labels().phrases.size()==1);
+    TrackOptions options;
+    options.observations=false;
+    options.group_unclipped_by_chord=true;
+    options.source_notes={{"take1","held"},{"take2","held"}};
+    const std::vector<Gate> projected{{{0,300},"take1","",65},{{300,480},"take2","",64}};
+    const auto view=line.inspect("lead",projected,options);
+    assert(view.analysis.observations.empty() && view.song.total==480 && view.song.inside==300);
+    assert(view.bindings[1].begin==0 && view.bindings[1].end==3);
+    assert(view.analysis.clips.at({"a",0}).scale.total==380);
+    assert(line.resolve(view.bindings[1],"held","").ambiguous);
+    assert(line.resolve(view.bindings[2],"held","").id=="note");
+    assert(line.resolve(view.bindings[2],"other","").song);
+    options.song_only=true;
+    const auto song=line.inspect("lead",projected,options);
+    assert(song.analysis.scales.at("note").total==280 && song.analysis.cells[1].local.scale.total==100);
+    assert(song.bindings[1].background.song);
+    options.reference="part";
+    try { line.inspect("lead",gates,options); return 1; } catch (const std::invalid_argument&) {}
+    options={};
+    options.inactive_notes.insert("held");
+    auto quiet=line.inspect("bass",{},options);
+    assert(quiet.bindings[2].individual.size()==1 && !quiet.analysis.cells[2].local.scale.total);
+    assert(WeightedFit::note(1,60,Tick(1)<<54).percent()==100);
+    assert((WeightedFit{0x1p53,0x1p54}.percent()==50));
+    assert((WeightedFit{1,8}.percent()==12));
+    assert((WeightedFit{3,8}.percent()==38));
     std::cout << "review, roles, regions, functions and scoped fits OK\n";
 }

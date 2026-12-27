@@ -1,4 +1,4 @@
-# Interactive scale review · 0.5.0-rc.2
+# Interactive scale review · 0.6.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 

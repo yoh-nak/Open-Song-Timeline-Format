@@ -20,7 +20,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 本地 ZIP 0.5.0-rc.2 · 调性变化、和弦功能与声部进行。 缓存排序、音高差异与分轨匹配率。 Windows x64 MSVC 19.44、JUCE 9.0.5 脚本引擎、Node 24 和 Python 3.12。已验证整曲选择、宿主权重和 Core 添加。未在实际 DAW 中替换。 | [比较音阶候选](../theory/review.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 已验证十万个区间、分范围匹配率、调性、音阶排序与声部进行。仅在 JUCE 9.0.5 隔离环境检查，未验证已发布的 DAW。 | [原生分轨分析](../theory/analysis.md#track) · [比较音阶候选](../theory/review.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 乐谱编辑与 MusicXML
