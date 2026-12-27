@@ -1,4 +1,4 @@
-import {keyProfile, chordProfile, recommend, voiceLeading, chartContext} from "./scales.mjs";
+import {readPitch, keyProfile, chordProfile, recommend, voiceLeading, chartContext} from "./scales.mjs";
 
 // A slash bass does not change the harmonic root used for scale selection.
 export function parseSymbol(label) {
@@ -265,4 +265,28 @@ export function chordLabelView(row,aliases) {
   const label=parts[1]+suffix;
   parseSymbol(label);
   return {...row,label};
+}
+
+// Resolve a single chart entry without rewriting the document. Aliases are
+// applied only to label-only rows, as in chordLabelView.
+export function resolveChord(row,{aliases={},maxAlter=3}={}) {
+  if (!Number.isInteger(maxAlter)||maxAlter<0||maxAlter>3||!aliases||
+      typeof aliases!=="object"||Array.isArray(aliases)) throw RangeError("Invalid chord options");
+  if (!row||typeof row!=="object"||Array.isArray(row)) throw RangeError("Expected chord row");
+  const label=String(row.label??"");
+  const authored=row.intervals!==undefined;
+  try {
+    const view=chordLabelView(row,aliases);
+    const chord=authored?row:parseSymbol(view.label);
+    if (!authored&&row.root!==undefined) throw RangeError("Incomplete explicit chord");
+    const {step,alter}=readPitch(chord.root);
+    if (Math.abs(alter)>maxAlter) throw RangeError("Unsupported root alteration");
+    const tonic={step,alter};
+    const profile=chordProfile({root:tonic,intervals:chord.intervals,colors:chord.colors});
+    return {supported:true,label,authored,resolvedLabel:view.label??null,tonic,
+      altered:!!chord.altered,profile};
+  } catch (error) {
+    if (error.name!=="RangeError") throw error;
+    return {supported:false,label,authored,reason:error.message};
+  }
 }

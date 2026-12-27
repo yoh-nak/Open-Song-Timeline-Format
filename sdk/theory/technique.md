@@ -1,25 +1,33 @@
-# Technique constraints and allocation · Theory 0.13.0-rc.1
+# Technique constraints and allocation · Theory 0.14.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Chord resolution and voicing preferences](preferences.md#en)
 ## Technique constraints and allocation
 
 Check whether the requested voices fit before generating a voicing. Two performers can each play two strikes, but may have only two independent lines together. Review dropped notes before displaying a shortened part.
 
 <a id="ja"></a>
+
+[コードの解釈と配置の採点](preferences.md#ja)
 ## 奏法の制約と音の割り当て
 
 配置を作る前に、指定の声部数が演奏できるかを確認します。2人が各2音を鳴らせても、1人1声部なら独立声部は合計2つです。表示用に音を減らすときは、省いた音を確認します。
 
 <a id="es"></a>
+
+[Interpretación de acordes y puntuación de voces](preferences.md#es)
 ## Restricciones técnicas y reparto
 
 Comprueba las voces antes de asignarlas. Dos músicos pueden tocar dos notas cada uno y aun así llevar solo dos líneas independientes. Revisa las notas omitidas.
 
 <a id="zh"></a>
+
+[和弦解析与声部评分](preferences.md#zh)
 ## 演奏限制与分配
 
 先检查声部数量。两人各演奏两个音时，若每人只负责一个声部，则共两个独立声部。显示前请检查省略的音。

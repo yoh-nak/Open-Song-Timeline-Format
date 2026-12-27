@@ -752,3 +752,26 @@ export function selectScalePattern(tones,patterns,{bass=null,rules=[],order=Obje
   }
   return null;
 }
+
+// A melodic fit preference, independent of chord coverage and authored warnings.
+export function scoreScaleFit(pcs,{key=null,estimate=null,weight=1,outsideCost=0,
+  estimateFactor=0,base=0,minimum=-Number.MAX_VALUE,maximum=Number.MAX_VALUE,
+  decimals=null}={}) {
+  requireClasses(pcs);
+  if (![weight,outsideCost,estimateFactor,base,minimum,maximum].every(Number.isFinite)||
+      weight<0||outsideCost<0||estimateFactor<0||estimateFactor>1||minimum>maximum||
+      (decimals!==null&&(!Number.isInteger(decimals)||decimals<0||decimals>6)))
+    throw RangeError("Invalid scale preference");
+  const reference=key??estimate;
+  const source=key!=null?"key":estimate!=null?"estimate":"none";
+  const factor=source==="key"?1:source==="estimate"?estimateFactor:0;
+  const inside=reference==null?null:comparePitchClasses(pcs,reference).common.length;
+  const outside=inside===null?null:pcs.length-inside;
+  const fit=factor===0?0:(inside/pcs.length*weight-outside*weight*outsideCost)*factor;
+  const raw=base+fit;
+  const bounded=Math.max(minimum,Math.min(maximum,raw));
+  const unit=10**(decimals??0);
+  const bonus=decimals===null?bounded:Math.round(bounded*unit)/unit;
+  if (!Number.isFinite(raw)||!Number.isFinite(bonus)) throw RangeError("Scale preference overflow");
+  return {source,inside,outside,fit,raw,bonus};
+}

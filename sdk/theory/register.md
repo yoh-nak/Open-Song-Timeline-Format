@@ -1,4 +1,4 @@
-# Written pitch and register · Theory 0.13.0-rc.1
+# Written pitch and register · Theory 0.14.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 

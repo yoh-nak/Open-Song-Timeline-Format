@@ -543,3 +543,57 @@ export function selectVoicing(attempts,accept) {
   }
   return null;
 }
+
+// Score a voiced chord against a caller's musical preferences. Keep the
+// physical feasibility check independent of soft preferences.
+export function scoreVoicing(parts,{root=0,base=0,wideGap=24,rules=[],
+  constrained=[],intentional=[],omission=Array(12).fill(0)}={}) {
+  bounded(root,0,11);
+  bounded(wideGap,0,127);
+  if (!Number.isFinite(base)||!Array.isArray(rules)||rules.length>128||
+      !Array.isArray(omission)||omission.length!==12||!Array.from(omission).every(Number.isFinite))
+    throw RangeError("Invalid voicing preferences");
+  for (const list of [constrained,intentional]) {
+    if (!Array.isArray(list)||list.length>12) throw RangeError("Invalid omitted tones");
+    for (const n of list) bounded(n,0,11);
+  }
+  const {keys,occupied,overlap,pcs,sizes,gaps}=ensembleProfile(parts);
+  const intervals=pcs.map(n=>(n-root+12)%12).sort((a,b)=>a-b);
+  const missing=new Set([...constrained,...intentional]);
+  if (missing.size!==constrained.length+intentional.length||intervals.some(n=>missing.has(n)))
+    throw RangeError("Conflicting omitted tones");
+  const both=!!(sizes[0]&&sizes[1]);
+  const metrics={notes:keys.length,occupied,overlap,distinct:pcs.length,low:keys[0]??null,
+    span:keys.length?keys.at(-1)-keys[0]:0,wide:gaps.filter(n=>n>wideGap).length,
+    first:sizes[0]??0,second:sizes[1]??0,both:Number(both),
+    crossed:Number(both&&Math.max(...parts[0])>Math.min(...parts[1])),
+    root:Number(intervals.includes(0)),third:Number(intervals.includes(3)||intervals.includes(4)),
+    intentional:intentional.length,constrained:constrained.length};
+  for (let i=0;i<12;i++) metrics["tone"+i]=Number(intervals.includes(i));
+  let score=base;
+  const terms=[];
+  function add(kind,index,amount) {
+    score+=amount;
+    if (!Number.isFinite(score)) throw RangeError("Score overflow");
+    if (amount) terms.push({kind,index,amount});
+  }
+  for (const [index,rule] of rules.entries()) {
+    const {metric,weight,mode="value",at=0,requireBoth=false}=rule??{};
+    if (!Object.hasOwn(metrics,metric)||typeof metric!=="string"||!Number.isFinite(weight)||
+        !Number.isFinite(at)||typeof requireBoth!=="boolean") throw RangeError("Invalid score rule");
+    const v=metrics[metric];
+    let factor;
+    switch (mode) {
+      case "value": factor=v; break;
+      case "min": factor=Number(v>=at); break;
+      case "max": factor=Number(v<=at); break;
+      case "distance": factor=Math.abs(v-at); break;
+      case "excess": factor=Math.max(0,v-at); break;
+      case "shortfall": factor=Math.max(0,at-v); break;
+      default: throw RangeError("Invalid score mode");
+    }
+    if (v!==null&&(!requireBoth||both)) add("rule",index,factor*weight);
+  }
+  for (const n of constrained) add("omission",n,-omission[n]);
+  return {score:keys.length?score:null,metrics,intervals,terms};
+}

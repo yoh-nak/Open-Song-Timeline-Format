@@ -209,7 +209,7 @@ Linked symbols open the supporting evidence.
 
 | Feature or scope | Status | DAW | PLG | EXT | Tools | Current support and evidence |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Chord and scale analysis](../theory/README.md)<a id="scope-theory"></a> | **P** | [D](../../docs/STUDIO_INTEGRATION.md#area-notation) | ? | E | ? | Windows x64 · Hand allocation and independent line limits. Node 24. No deployed DAW or unresolved Clip Choices. |
+| [Chord and scale analysis](../theory/README.md)<a id="scope-theory"></a> | **P** | [D](../../docs/STUDIO_INTEGRATION.md#area-notation) | ? | E | ? | Windows x64 · Chord aliases, explainable scores and JSON input. Node 24. No deployed DAW or unresolved Clip Choices. |
 | [Score layout](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | Coordinates for one staff and measure. No full engraving guarantee. |
 | [Single-voice notation](../../examples/sdk/notation-melody/stable.md#melody)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript and Python, 4/4, PPQ 480, eighth grid, 1–64 bars. Create, replace and reopen including rests and ties. 159 Windows x64 cases. |
 | [Extended notation](../../examples/sdk/notation-melody/voices.md#voices)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | Windows x64 TS/Python, two voices, up to 8 notes per chord. 1.1.27 requires equal releases (72 cases). Develop allows early releases at barlines (117 cases). Grouped tuplets 118/76. No DAW. |
