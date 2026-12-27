@@ -908,3 +908,26 @@ python -m ostf_sdk.conversion_demo ./client.exe parts.dawproject dawproject@1.0 
 | Part 2 | −3 dB | Linear | On |
 
 The fixture compares gain within 0.00001 dB, static pan within 0.000001 and the six automation points exactly. Both package versions are reopened. No playback claim.
+
+<a id="active-lyrics"></a>
+## voices-v1 · activeLyrics
+
+- 日本語　歌詞の途中に無効な音があっても、後の音に歌詞をずらさずに書き出せます。音と歌詞が同数なら元の対応を残します。数が違う場合は歌詞をつなぎ、有効な先頭音に置き、残りを「-」にします。
+- English · Keep the original syllable positions when a note is disabled. Unequal counts join the words on the first active note and put “-” on each following active note.
+- Español · Mantenga la posición de las sílabas al desactivar notas. Si las cantidades difieren, se une el texto en la primera nota activa y se usa «-» en las siguientes.
+- 简体中文 · 禁用音符时保留原来的音节对应关系。数量不等时将文字合并到首个有效音符，其余有效音符用“-”。
+
+Check the route's `options` for `activeLyrics`. Use a boolean with [explicit parts](#voice-parts) on export to SVP 113, VSQX 4 or USTX 0.6. Default false. A partial alignment still returns `PARTIAL_ALIGNMENT` unless explicitly enabled. Only disabled notes in enabled clips on the same selected track qualify. Clip exclusions, fixed triggers and cross-track omissions remain unsupported. Non-boolean values and true without `parts` return `VALUE`. Review `INACTIVE_LYRIC_NOTES` at the first affected alignment and `report.filteredLyricLinks` (omitted note references in partial alignments). A changed option requires a new preview. Phonemes and tuning remain outside this projection.
+
+[Windows x64 fixture](check_active_lyrics.py) · notes 1 and 3 active, note 2 disabled
+
+| Alignment | First active note | Last active note |
+|---|---|---|
+| Three units | あ | mi |
+| One unit | あ | - |
+
+```sh
+python check_active_lyrics.py
+python -c "import check_active_lyrics as a; open('inactive.ostf','xb').write(a.fixture())"
+python -m ostf_sdk.conversion_demo ./client.exe inactive.ostf ostf@6.0.0 svp@113 --parts lead --active-lyrics --accept-loss
+```

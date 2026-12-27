@@ -14,7 +14,7 @@ NS = "http://www.yamaha.co.jp/vocaloid/schema/vsq4/"
 
 
 def routes():
-    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId"],
+    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics"],
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=64, maxLanes=16, constantTempo=False, meter="bar-boundary",
                  ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
             for s in SOURCES for t in TARGETS]
@@ -25,7 +25,7 @@ def project(data, source, target, ids, opts, require):
     score = json.loads(data)
     require(score["format"] == "OSTF" and score["version"] == source.split("@")[1],
             "invalid", "BINDING", "/version")
-    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId"} and
+    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics"} and
             opts.get("profile", "voices-v1") == "voices-v1", "unsupported", "OPTION", "/options")
     warnings = [dict(code="NOTES_ONLY", path="/tracks")]
     seen = set()
@@ -123,6 +123,10 @@ def project(data, source, target, ids, opts, require):
     fallback = label(opts.get("fallbackLyric", "la"), "/options/fallbackLyric")
     part = opts.get("parts")
     explicit = "parts" in opts
+    active = opts.get("activeLyrics", False)
+    check(type(active) is bool and (not active or explicit), "/options/activeLyrics")
+    inactive = {}
+    filtered = 0
     if explicit:
         check(part in ("all", "lead", "chorus"), "/options/parts")
     primary = None
@@ -194,6 +198,9 @@ def project(data, source, target, ids, opts, require):
                 end = start + number(n["duration"], np, 1)
                 check(end <= size and offset + end <= duration, np)
                 if explicit and (n.get("enabled") is False or n.get("pitchRole") == "fixedTrigger"):
+                    if active and n.get("enabled") is False and n.get("pitchRole") != "fixedTrigger":
+                        check(key not in excluded, np)
+                        inactive[key] = (tid, offset + start)
                     excluded.add(key)
                     warn("EXCLUDED_NOTE", np)
                     continue
@@ -235,14 +242,27 @@ def project(data, source, target, ids, opts, require):
                         "invalid", "LYRIC_DOCUMENT", path)
         if not any(key in notes for key in keys):
             continue
-        require(not excluded.intersection(keys), "unsupported", "PARTIAL_ALIGNMENT", path)
-        keys = sorted(keys, key=lambda k: notes[k][1])
+        missing = excluded.intersection(keys)
+        paired = len(keys) == len(parts)
+        if missing:
+            # Never reassign syllables because a note was disabled. Track and
+            # clip selection, missing IDs and fixed triggers remain strict.
+            require(active and missing <= inactive.keys(), "unsupported", "PARTIAL_ALIGNMENT", path)
+            tids = {notes[k][0] if k in notes else inactive[k][0] for k in keys}
+            require(len(tids) == 1, "unsupported", "PARTIAL_ALIGNMENT", path)
+            filtered += len(missing)
+            warn("INACTIVE_LYRIC_NOTES", path)
+        keys = sorted(keys, key=lambda k: notes[k][1] if k in notes else inactive[k][1])
         if all("start" in unit for unit in parts):
             parts.sort(key=lambda unit: unit["start"])
         text = [u.get("text", "").strip() or u.get("pronunciation", "").strip() for u in parts]
         if any(u.get("pronunciation") or u.get("phonetics") for u in parts):
             warn("PRONUNCIATION_LOSS", path)
-        if len(keys) != len(text):
+        if missing:
+            if paired:
+                text = [word for key, word in zip(keys, text, strict=True) if key not in missing]
+            keys = [key for key in keys if key not in missing]
+        if not paired:
             warn("GROUPED_LYRICS", path)
             text = ["".join(text)] + ["-"] * (len(keys) - 1)
         for key, word in zip(keys, text):
@@ -338,6 +358,10 @@ def project(data, source, target, ids, opts, require):
                   outputSha256=sha256(output).hexdigest(), tracks=len(lanes), notes=sum(len(x) for _, x in lanes),
                   notPreserved=["audio", "mixer", "expression", "phonemes", "takes", "voice banks",
                                 "source IDs", "clip boundaries"] + ([] if target == "vsqx@4" else ["velocity"]))
+    if active:
+        report["filteredLyricLinks"] = filtered
+        if filtered:
+            report["notPreserved"].append("inactive note links within partial lyric alignments")
     if explicit:
         report.update(lanes=lane_map, primaryTrackId=primary)
         require(len(json.dumps(report, ensure_ascii=False).encode()) <= 49152,

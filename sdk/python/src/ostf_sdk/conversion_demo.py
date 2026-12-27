@@ -17,6 +17,8 @@ def main():
     parser.add_argument("--voices-v1", action="store_true")
     parser.add_argument("--parts", choices=["all", "lead", "chorus"])
     parser.add_argument("--primary-track")
+    parser.add_argument("--active-lyrics", action="store_true",
+                        help="With --parts, filter disabled notes within lyric alignments.")
     parser.add_argument("--normalize-audio", action="store_true")
     parser.add_argument("--resolve-audio-loops", action="store_true")
     parser.add_argument("--resolve-clip-timing", action="store_true")
@@ -57,6 +59,8 @@ def main():
             fields["trackIds"] = args.track
         if args.velocity is not None:
             fields["options"] = dict(missingVelocity=args.velocity)
+        if args.active_lyrics and not args.parts:
+            parser.error("--active-lyrics requires --parts")
         if args.primary_track and not args.parts:
             parser.error("--primary-track requires --parts")
         if args.voice or args.voices_v1 or args.parts:
@@ -65,6 +69,8 @@ def main():
             fields["options"] = dict(profile="voices-v1")
             if args.parts:
                 fields["options"]["parts"] = args.parts
+            if args.active_lyrics:
+                fields["options"]["activeLyrics"] = True
             if args.primary_track:
                 fields["options"]["primaryTrackId"] = args.primary_track
             if args.voice:

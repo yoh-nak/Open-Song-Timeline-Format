@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionActiveLyricsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "86ded24d376062b62243e939fe521de0e0708ea7",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "fc401ab0ff23290a873e0d69f24d7cd3ceb7c0d4cc7753f83132b4576856059f",
+    "localImportZipSha256": "90ebd0c89a95b29736fbaf7938c3e755699282ce040cf89d98a16e20d7fc0241",
+    "scope": "Development after 1.1.29. voices-v1 activeLyrics for explicit parts. Filter disabled notes inside partial alignments on SVP 113, VSQX 4, USTX 0.6 export. Default PARTIAL_ALIGNMENT retained.",
+    "checks": [
+      "Windows x64 CPython 3.12 isolated wheel, 75 worker tests passed, 3 optional skips. MSVC C++20 paired and grouped cases matched in all three formats. examples/sdk/conversion-host/check_active_lyrics.py. Preview change rejected.",
+      "Temporary SDK ZIP file-copy host at ad382e1 saved six byte matches. Native writeSynthV/writeVocalProject probe linked from existing test objects. Compared modified in-memory copies of 31-special-tracks-shared-core-track.ostf (5.2), disabled first singer note. Both lyric modes, lead/chorus/all across three formats: 18 decoded projections matched including clock, track names, pitch, position, duration, lyrics and VSQX velocity. Normal save unchanged."
+    ],
+    "remaining": "No installed application rollout, macOS arm64 or editor playback verification. No tuning, phoneme, take or general clip comping guarantee. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_active_lyrics.py and compare active takes and comp segments before adopting the writer."
+  },
   "conversionNoteMixV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "c3dc06f532a704a39b685b7db5cf7a4313c5f066",

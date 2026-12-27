@@ -2336,19 +2336,19 @@
     "target": "conversion{lang}.md#svp",
     "en": [
       "Vocal project exchange · SVP",
-      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ SVP 113. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. 100 export only."
+      "Windows x64 · SVP 113, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested. 100 export only."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · SVP",
-      "Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でSVP 113の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 100は書出のみ。"
+      "Windows x64 · SVP 113の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。100は書出のみ。"
     ],
     "es": [
       "Intercambio vocal · SVP",
-      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ SVP 113. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. 100 solo salida."
+      "Windows x64 · SVP 113, ida y vuelta de 194 notas principales y 10 de coro. Letras compartidas y filtro de notas inactivas. Sin afinación. Editores sin probar. 100 solo salida."
     ],
     "zh": [
       "歌声工程双向转换 · SVP",
-      "Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 SVP 113 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 100 仅导出。"
+      "Windows x64 · SVP 113 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。100 仅导出。"
     ]
   },
   "exchange-vsqx": {
@@ -2357,19 +2357,19 @@
     "target": "conversion{lang}.md#vsqx",
     "en": [
       "Vocal project exchange · VSQX",
-      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ VSQX 4. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested. LibreSVIP meter shift."
+      "Windows x64 · VSQX 4, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · VSQX",
-      "Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でVSQX 4の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。 LibreSVIPで変拍時にずれ。"
+      "Windows x64 · VSQX 4の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。"
     ],
     "es": [
       "Intercambio vocal · VSQX",
-      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ VSQX 4. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar. Desfase en LibreSVIP."
+      "Windows x64 · VSQX 4, ida y vuelta de 194 notas principales y 10 de coro. Letras compartidas y filtro de notas inactivas. Sin afinación. Editores sin probar."
     ],
     "zh": [
       "歌声工程双向转换 · VSQX",
-      "Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 VSQX 4 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。 LibreSVIP 变拍时有偏移。"
+      "Windows x64 · VSQX 4 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。"
     ]
   },
   "exchange-vpr": {
@@ -2399,19 +2399,19 @@
     "target": "conversion{lang}.md#ustx",
     "en": [
       "Vocal project exchange · USTX",
-      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voices, 24 notes. Worker v1 ↔ USTX 0.6. Checked 194 lead + 10 backing notes and shared-note lyrics. No tuning. Editors untested."
+      "Windows x64 · USTX 0.6, 194 lead + 10 backing notes round-tripped. Shared lyrics and disabled-note filtering checked. No tuning. Editors untested."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · USTX",
-      "Windows x64 · CLI＋LibreSVIP 2.9.3は3声24音。ワーカーv1でUSTX 0.6の204音を往復し、主旋律194音とコーラス10音を分けて照合。共有音の歌詞を声部別に保持。調声対象外。編集ソフト未検証。"
+      "Windows x64 · USTX 0.6の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。"
     ],
     "es": [
       "Intercambio vocal · USTX",
-      "Windows x64 · CLI + LibreSVIP 2.9.3, 3 voces, 24 notas. V1 ↔ USTX 0.6. Verificadas 194 notas solistas y 10 de coro y letras por voz. Sin ajustes. Editores sin probar."
+      "Windows x64 · USTX 0.6, ida y vuelta de 194 notas principales y 10 de coro. Letras compartidas y filtro de notas inactivas. Sin afinación. Editores sin probar."
     ],
     "zh": [
       "歌声工程双向转换 · USTX",
-      "Windows x64 · CLI＋LibreSVIP 2.9.3 验证 3 声部 24 音。工作进程 v1 双向转换 USTX 0.6 的 204 音，分别核对主唱 194 音和伴唱 10 音，共用音符可分声部保留歌词。无调声，编辑器未验证。"
+      "Windows x64 · USTX 0.6 往返主旋律 194 音和伴唱 10 音。已核对共享音符歌词及禁用音符过滤。不含调声。编辑器未测。"
     ]
   },
   "midi-device": {

@@ -204,6 +204,27 @@ class Worker(unittest.TestCase):
         score["lyrics"]["voices"][0]["documentId"] = "other"
         self.failure(route, json.dumps(score).encode(), "invalid", "LYRIC_DOCUMENT")
 
+    def test_voice_active_lyrics(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_active_lyrics as active
+        active.check()
+        data = active.fixture()
+        strict = dict(source=worker.CORE, target="svp@113", options=dict(profile="voices-v1", parts="lead"))
+        self.failure(strict, data, "unsupported", "PARTIAL_ALIGNMENT")
+        route = dict(strict, options=dict(strict["options"], activeLyrics=True))
+        info, _ = convert(route, data)
+        self.assertEqual(info["report"]["filteredLyricLinks"], 1)
+        for opts in (dict(profile="voices-v1", activeLyrics=True), dict(strict["options"], activeLyrics=1)):
+            self.failure(dict(route, options=opts), data, "invalid", "VALUE")
+        _, (reply, output) = replay(frame(dict(route, op="preview"), data) +
+                                    frame(dict(strict, op="acceptLoss"), data))
+        self.assertEqual((reply["status"], output), ("stale", b""))
+        bad = json.loads(data)
+        note = bad["tracks"][0]["clips"][0]["notes"][1]
+        note.update(enabled=True, pitchRole="fixedTrigger")
+        self.failure(route, json.dumps(bad).encode(), "unsupported", "PARTIAL_ALIGNMENT")
+
     def test_voice_boundary(self):
         score = json.loads(SOURCE)
         route = dict(source=worker.CORE, target="ustx@0.6", options=dict(profile="voices-v1"))

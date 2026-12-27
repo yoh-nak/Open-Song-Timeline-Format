@@ -20,6 +20,11 @@ def check(client):
                 raise RuntimeError((args, result.returncode, expected))
 
         run([])
+        from check_active_lyrics import fixture as inactive_fixture
+        inactive = Path(tmp) / "inactive.ostf"
+        inactive.write_bytes(inactive_fixture())
+        for target in ("svp@113", "vsqx@4", "ustx@0.6"):
+            run([inactive, worker.CORE, target, "--parts", "lead", "--active-lyrics", "--accept-loss"])
         incoming = Path(tmp) / "input.dawproject"
         _, payload = worker.prepare(cases["routes"][0], source.read_bytes())
         incoming.write_bytes(payload)
