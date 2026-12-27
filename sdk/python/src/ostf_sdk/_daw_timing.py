@@ -4,6 +4,7 @@ from copy import deepcopy
 from fractions import Fraction
 from xml.etree import ElementTree as ET
 
+from . import _clip_tree
 from ._note_exchange import LIMIT
 
 
@@ -49,7 +50,9 @@ def warp_window(clip, require, path, duration=None):
 def inspect(root, clock, require, *, resolve=False):
     """Validate references even on passthrough. Expand only on explicit request."""
     beat = seconds = None
-    timelines = {e.get("id"): e for e in root.iter() if e.tag in ("Notes", "Audio", "Warps") and e.get("id")}
+    timelines = {e.get("id"): e for e in root.iter() if e.tag in ("Notes", "Audio", "Warps", "Clips") and e.get("id")}
+    _clip_tree.containers(root, timelines, require)
+    nested = warp_loops = 0
     budget = LIMIT
     references = bounds = warped = seconds_groups = 0
     points = 0
@@ -61,15 +64,18 @@ def inspect(root, clock, require, *, resolve=False):
         for j, clip in enumerate(clips):
             path = f"project.xml//Clips[{i+1}]/Clip[{j+1}]"
             ref = clip.get("reference")
+            if not ref and not len(clip):
+                require(not in_seconds, "unsupported", "EMPTY_CLOCK", path)
+                continue
             content = timelines[ref] if ref else clip[0]
+            nested += int(content.tag == "Clips")
             audio = content.tag == "Audio"
             is_warp = content.tag == "Warps"
             require(clip.get("contentTimeUnit", "beats") == ("seconds" if audio else "beats"),
                     "unsupported", "CONTENT_UNIT", path)
             if is_warp:
-                require(not in_seconds and "loopStart" not in clip.attrib, "unsupported", "WARP_CLOCK", path)
-                points += len(content)-1
-                require(points <= 32768, "limit", "WARP_POINTS", path)
+                require(not in_seconds, "unsupported", "WARP_CLOCK", path)
+                warp_loops += int("loopStart" in clip.attrib)
             if ref and (audio or is_warp):
                 references += 1
                 if resolve:
@@ -108,8 +114,17 @@ def inspect(root, clock, require, *, resolve=False):
                 warped += 1
                 visible = ET.Element("Clip", dict(clip.attrib, duration=decimal(duration)))
                 visible.append(content)
-                warp_window(visible, require, path, duration)
-    return dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
+                for _, offset, length in _clip_tree.passes(clip, 0, duration, require, path):
+                    points += len(content)-1
+                    require(points <= 32768, "limit", "WARP_POINTS", path)
+                    visible.set("playStart", decimal(offset))
+                    warp_window(visible, require, path, length)
+    result = dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
+    if nested or warp_loops:
+        result.update(nestedClips=nested, warpLoops=warp_loops)
+        if resolve:
+            result["expandedClips"] = _clip_tree.expand(root, clock, require)
+    return result
 
 
 def for_render(clip, edit, require, path):

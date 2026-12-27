@@ -155,7 +155,7 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 {"v":1,"op":"preview","source":"dawproject@1.0","target":"arrangement@1","options":{"resolveNotes":true}}
 ```
 
-- Reverse source and target and omit options to export. This UTF-8 JSON structure is a worker payload, outside OSTF Core. `version` is integer 1, `title` a string or null, `project` an ordered tree of `[element, stringAttributes, children]`, `assets` a map of safe audio/*.wav member names to base64 PCM WAV bytes. All four keys are required. See the [field whitelist](../../../sdk/python/src/ostf_sdk/_arrangement_archive.py). Max 64 assets, 4 MiB aggregate expanded members, 4 MiB per frame including JSON/base64 expansion, depth below 12. No filesystem extraction. Re-encoding changes ZIP layout and XML formatting.
+- Reverse source and target and omit options to export. This UTF-8 JSON structure is a worker payload, outside OSTF Core. `version` is integer 1, `title` a string or null, `project` an ordered tree of `[element, stringAttributes, children]`, `assets` a map of safe audio/*.wav member names to base64 PCM WAV bytes. All four keys are required. See the [field whitelist](../../../sdk/python/src/ostf_sdk/_arrangement_archive.py). Max 64 assets, 4 MiB aggregate expanded members, 4 MiB per frame including JSON/base64 expansion, depth below 24. No filesystem extraction. Re-encoding changes ZIP layout and XML formatting.
 - Preserve channel, velocity and release, clip offsets, loops, referenced Notes, markers, mixer and linear or held pan and held tempo points. Optional `resolveNotes` materializes note loops and shared references, clips gates to the window and converts seconds on Clips through the tempo map. Limit 32768 source visits plus expanded events. The [example](arrangement.json) repeats its one stored note at beats 2 and 4. Unit changes, reference removal and excluded notes are losses. The default profile excludes FLAC/AIFF. See normalizeAudio below. No general plug-in graph or complete XSD validation at runtime. The host still needs to bind the tree to live state.
 - ホストは `project` の各要素を「要素名・文字列属性・子要素の配列」として読みます。`assets` のWAVとトラックの関連付け、保存承認、編集中データへの反映はホスト側です。`resolveNotes` を省くとループ・参照を保持し、指定すると音符を展開します。元のループ構造は失われます。
 
@@ -287,6 +287,31 @@ Each measurement needs a new directory. The client runs preview and acceptance. 
 
 Frequency estimates use positive zero crossings away from the edges. All three outputs passed both XML schema checks and retained identical WAV bytes after independent native resave. On the same machine, a separate reference build of the audio core used the same headers, default preset, seed 0 and 256-frame blocks. For +12 semitones the maximum absolute float difference over 48000 channel samples was 1.49 × 10⁻⁸ (0.125 PCM24 unit). Both 72000-sample warp outputs matched exactly. This comparison covers these signals and settings only. Full session playback, plug-in graphs and live host integration remain unverified.
 
+<a id="clip-tree"></a>
+### DAWproject 1.0 · nested Clips
+
+[Example](check_clip_tree.py) · [Implementation](../../../sdk/python/src/ostf_sdk/_clip_tree.py)
+
+Run `python examples/sdk/conversion-host/check_clip_tree.py` with the development wheel installed.
+Use this when a repeated section begins halfway through a note or ends halfway through a warped recording.
+Keep options empty to retain editable references, empty beat clips and loops.
+Check `nestedClips`, `emptyBeatClips`, `warpLoops` and `maxClipLevels` before requesting expansion.
+The same preview works with target `arrangement-zip@1` in large mode.
+
+```json
+{"v":1,"op":"preview","source":"dawproject@1.0","target":"arrangement@1","options":{"resolveClipTiming":true,"resolveNotes":true,"normalizeAudio":true}}
+```
+
+- Preview first. `FLATTENED_CLIPS` means containers, loop structure, timeline IDs, references and unused media can disappear. Review the new clip indices before calling `renderClips`. Keep the original. Use the existing loss approval and digest checks.
+- The three (start, duration) pairs in beats are (2, 1), (3.5, 1.5), (6.5, 1.5). Repitch at 24 kHz prints 24000 and 18000 frames. Windows x64. No external DAW playback claim.
+- Eight Clips levels including the outer list. 32768 visits to clips and passes, 4 MiB expansion budget. Cycles return invalid/CLIP_CYCLE. Excess depth or work returns limit/CLIP_DEPTH or EXPANSION. Unsupported cases include nested seconds, nonzero container or split fades, and trimming the start of looped raw audio. Empty clips allow beat time, duration, name and enable only. Existing timing and preview diagrams still apply to each expanded window.
+
+日本語 · 入れ子・空クリップ・反復を編集用に残すにはオプションを省略します。展開時は最大8階層です。原本を保持し、警告と展開後の番号を確認してください。音符3件と24 kHzの音声2区間を照合します。
+
+Español · Sin opciones se conservan los clips anidados, vacíos y repetidos. Hasta ocho niveles. Conserve el original y revise las advertencias e índices tras expandir. Se verifican tres notas y dos segmentos a 24 kHz.
+
+中文 · 省略选项可保留嵌套、空片段与循环。最多八层。保留原件并核对展开后的警告和编号。示例验证三个音符与两段 24 kHz 音频。
+
 <a id="clip-timing"></a>
 ### DAWproject 1.0 · Warps, references and playStop
 
@@ -313,7 +338,7 @@ Use new directories. Add `--native` for a stretch comparison with the [optional 
 - Probe `embeddedWarps`, `audioReferences`, `playStop` and the input route option `resolveClipTiming` on both editable profiles. With no options the round trip preserves supported XML fields and WAV bytes. ZIP layout and XML formatting can change.
 - Request timing resolution before editing shared sources. This expands references to Audio or Warps, removes copied IDs and keeps the File path shared. The source timeline stays addressable. `playStop` minus `playStart` sets the playable duration capped by the clip duration when both exist. For second-based placement specify content units. Beat/second conversion follows held tempo changes. Inspect `report.clipTiming` counts, `CLIP_TIMING_RESOLVED` and `report.notPreserved` before accepting. Repeated content with playStop is unsupported.
 - Use `normalizeAudio` with timing resolution for `report.audioWindows`. A warped window identifies the trimmed source in frames. Its `warp` describes cycle length in beats, pitch preservation and normalized interior markers. Interpolate at both trim boundaries, then round source endpoints to frames. The source frame count can differ from the rendered length.
-- A Warps timeline must contain one Audio followed by at least two strictly increasing Warp points, with beats on the timeline and seconds in source content. The map must span the visible clip. Use repitch (default) or stretch. Nested timelines, looping a Warps container, unknown algorithms and extrapolation are unsupported. At most 128 interior markers per visible range, 32768 visited warp points, 4 MiB expanded reference XML and 256 reported windows per operation. The response header ceiling also applies.
+- A Warps timeline must contain one Audio followed by at least two strictly increasing Warp points, with beats on the timeline and seconds in source content. The map must span the visible clip. Use repitch (default) or stretch. Nested Lanes within clips, unknown algorithms and extrapolation are unsupported. At most 128 interior markers per visible range, 32768 visited warp points, 4 MiB expanded reference XML and 256 reported windows per operation. The response header ceiling also applies.
 - On export of a resolved project, select the clip index and WAV digest through [renderClips](#clip-render). The SDK derives the trim and mapping. A second warp or sourceFrames override returns `WARP_CONFLICT`. Without a native processor the stretch map can still be preserved, but printing it returns `STRETCH_REQUIRED`. Invalid order, uncovered intervals and invalid source bounds return `WARP_ORDER`, `WARP_COVERAGE` or `WARP_RANGE`.
 - For note clips, `resolveNotes` plays an intro once, wraps offsets past loop end and clips each gate at both ends of every pass. The first pass can begin partway through a note. Shared note content is materialized within the existing expansion limit.
 

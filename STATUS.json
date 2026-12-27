@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionClipTreeV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d2a7d0f168be8363997614e466d2850797153a0e",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "af42edb5860069dfbcf4388e5888deefd975a46cf655051e3231862bae86d26d",
+    "scope": "DAWproject 1.0 branch preview only. Nested beat Clips, trailing empty clips, partial Warps loops. No published binary change.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed worker 48 passed, 3 skipped before optional modules. With extras 51 worker, 10 CLI, 5 render tests passed. 53 C++ matches. 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_clip_tree.py and sdk/python/tests/test_conversion_worker.py. Both XML schemas on the two sources and four host outputs. Three note intervals matched and two stereo PCM24 regions differed by at most one unit at 24 kHz.",
+      "Studio c18a4dd60a73d7a9b6c5ba09ed15c13b5baee19a tests/sdk_conversion.py --all-routes saved 87/87 via headless file-copy host with original 1.1.29 and again with a temporary overlay of four development modules. Injected preview options. Both native resaves reimported via JSON and ZIP with project.xml element order and attributes preserved."
+    ],
+    "remaining": "Default open/save paths, GUI option selection, macOS arm64 and external DAW playback unverified. Nested seconds, container fades, split fades and left trims of looping raw audio unsupported. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_clip_tree.py on macOS arm64 and compare default host round trips before adopting."
+  },
   "conversionDawTimingV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "108d3cfdff12ca2c4b79fba2843961980525e314",

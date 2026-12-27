@@ -425,19 +425,19 @@
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Windows x64 · CLI 1–8 tracks, 24 notes, XSDs. 2049 notes, mix, loops, WAV 4×16 MiB. Shared Warps and playStop round trip. Rate/stretch PCM24 delta ≤1. External DAW untested."
+      "Windows x64 · CLI 1–8 tracks, 24 notes, XSDs. 2049 notes, mix, loops, WAV 4×16 MiB. Shared Warps, playStop. Rate/stretch PCM24 delta ≤1. Nested clips, empty tails, warped loops. DAW untested."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Windows x64 · CLI 1〜8トラック・24音・両XSD。2049音、音量、パン、ループ、WAV 4×16 MiBを照合。共有ワープとplayStopを往復。速度変更・音程維持のPCM24差は最大1。外部DAW未検証。"
+      "Windows x64 · CLI 1〜8トラック・24音・両XSD。2049音、音量、パン、ループ、WAV 4×16 MiBを照合。共有ワープとplayStopを往復。速度変更・音程維持のPCM24差は最大1。入れ子・空クリップ・ワープ反復。外部DAW未検証。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "Windows x64 · CLI 1–8 pistas, 24 notas, XSD. 2049 notas, mezcla, bucles, WAV 4×16 MiB. Warps compartidos y playStop de ida y vuelta. Diferencia PCM24 ≤1. DAW externo sin probar."
+      "Windows x64 · CLI 1–8 pistas, 24 notas, XSD. 2049 notas, mezcla, bucles, WAV 4×16 MiB. Warps y playStop. Diferencia PCM24 ≤1. Clips anidados, vacíos y Warps en bucle. DAW externo sin probar."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Windows x64 · CLI 核对 1–8 轨、24 音及两个 XSD。验证 2049 音、音量、声像、循环和 WAV 4×16 MiB。共享 Warps 及 playStop 双向保留。变速及保调变速 PCM24 最大差值为 1。外部 DAW 未验证。"
+      "Windows x64 · CLI 核对 1–8 轨、24 音及两个 XSD。验证 2049 音、音量、声像、循环和 WAV 4×16 MiB。共享 Warps 及 playStop 双向保留。变速及保调变速 PCM24 最大差值为 1。嵌套、空尾段和变速循环。外部 DAW 未验证。"
     ]
   },
   "restore-host": {

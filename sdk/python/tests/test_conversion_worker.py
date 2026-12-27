@@ -589,6 +589,47 @@ class Worker(unittest.TestCase):
         clip[1].update(duration="1000000")
         self.failure(back, convert(out, json.dumps(model).encode())[1], "limit", "EXPANSION")
 
+    def test_trailing_empty_clip(self):
+        model = json.loads((ROOT / "arrangement.json").read_bytes())
+        group = model["project"][2][-1][2][0][2][0][2][0]
+        tail = ["Clip", dict(time="6", duration=".5"), []]
+        group[2].append(tail)
+        route = dict(source="arrangement@1", target=worker.DAW)
+        _, original = convert(route, json.dumps(model).encode())
+        back = dict(source=worker.DAW, target="arrangement@1")
+        self.assertEqual(json.loads(convert(back, original)[1]), model)
+        _, flat = convert(dict(back, options=dict(resolveNotes=True)), original)
+        self.assertEqual(json.loads(flat)["project"][2][-1][2][0][2][0][2][0][2][-1], tail)
+        tail[1]["playStart"] = "1"
+        self.failure(route, json.dumps(model).encode(), "invalid", "VALUE")
+
+    def test_clip_tree(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_clip_tree as fixture
+            fixture.check()
+        data = fixture.nested()
+        route = fixture.EXPORT
+        _, original = convert(route, data)
+        self.failure(dict(fixture.IMPORT, options=dict(resolveNotes=True)), original,
+                     "unsupported", "RESOLVE_CLIP_TIMING")
+        back = dict(fixture.IMPORT, options=dict(resolveClipTiming=True))
+        model = json.loads(data)
+        group = model["project"][2][-1][2][0][2][0][2][0]
+        outer = group[2][0]
+        outer[1]["enable"] = "false"
+        _, original = convert(route, json.dumps(model).encode())
+        meta, flat = convert(back, original)
+        clips = json.loads(flat)["project"][2][-1][2][0][2][0][2][0][2]
+        self.assertEqual([c[1].get("enable") for c in clips], ["false", "false", None])
+        outer[1]["duration"] = "100000"
+        _, original = convert(route, json.dumps(model).encode())
+        self.failure(back, original, "limit", "EXPANSION")
+        inner = outer[2][0][2][0]
+        inner[1]["reference"] = "sub"
+        inner[2] = []
+        self.failure(route, json.dumps(model).encode(), "invalid", "CLIP_CYCLE")
+
     def test_resolve_notes(self):
         route = dict(source="arrangement@1", target=worker.DAW)
         back = dict(source=worker.DAW, target="arrangement@1", options=dict(resolveNotes=True))

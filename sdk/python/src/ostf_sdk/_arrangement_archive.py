@@ -33,8 +33,8 @@ GRAMMAR = {
     "Volume": ("unit value id", ""),
     "Arrangement": ("", "Lanes Markers TempoAutomation TimeSignatureAutomation"),
     "Lanes": ("timeUnit track", "Lanes Clips Points"),
-    "Clips": ("timeUnit", "Clip"),
-    "Clip": ("time duration name enable fadeTimeUnit fadeInTime fadeOutTime contentTimeUnit playStart playStop loopStart loopEnd reference", "Notes Audio Warps"),
+    "Clips": ("id timeUnit", "Clip"),
+    "Clip": ("time duration name enable fadeTimeUnit fadeInTime fadeOutTime contentTimeUnit playStart playStop loopStart loopEnd reference", "Notes Audio Warps Clips"),
     "Notes": ("id", "Note"),
     "Note": ("time duration key channel vel rel", ""),
     "Audio": ("id channels sampleRate duration algorithm", "File"),
@@ -190,7 +190,7 @@ def unpack(data, require, warnings=None, large=False, resolve=False):
             return ET.fromstring(raw.decode("utf-8"))
 
         def node(el, depth=0):
-            require(depth < 12, "limit", "DEPTH", "project.xml")
+            require(depth < 24, "limit", "DEPTH", "project.xml")
             require(not (el.text or "").strip() and not (el.tail or "").strip(), "unsupported", "TEXT", "project.xml")
             return [el.tag, el.attrib, [node(c, depth+1) for c in el]]
 
@@ -230,7 +230,7 @@ def pack(model, require, large=False):
     linear_targets = []
 
     def build(item, allowed, path, depth=0):
-        require(depth < 12, "limit", "DEPTH", path)
+        require(depth < 24, "limit", "DEPTH", path)
         valid(isinstance(item, list) and len(item) == 3, path)
         tag, fields, children = item
         require(tag in allowed, "unsupported", "ELEMENT", path)
@@ -281,8 +281,10 @@ def pack(model, require, large=False):
                 valid("key" in fields, path)
             else:
                 if "reference" in fields:
-                    refs.append((fields["reference"], ("Notes", "Audio", "Warps"), path))
-                valid(len(el) == int("reference" not in fields) and ("loopStart" in fields) == ("loopEnd" in fields), path)
+                    refs.append((fields["reference"], ("Notes", "Audio", "Warps", "Clips"), path))
+                empty = not len(el) and fields.keys() <= {"time", "duration", "name", "enable"}
+                valid((empty or len(el) == int("reference" not in fields))
+                      and ("loopStart" in fields) == ("loopEnd" in fields), path)
                 if "loopStart" in fields:
                     valid(float(fields["loopEnd"]) > float(fields["loopStart"]), path)
         if tag == "Warp":
@@ -415,6 +417,8 @@ def resolve_notes(model, root, require):
             if clip.find("Audio") is not None or clip.find("Warps") is not None:
                 continue
             ref = clip.get("reference")
+            if not ref and not len(clip):
+                continue
             notes = shared[ref] if ref else clip.find("Notes")
             start, size = Fraction(clip.get("time")), Fraction(clip.get("duration"))
             if unit == "seconds":
@@ -554,7 +558,12 @@ def convert(src, dst, data, require, options):
     losses = ["ZIP layout", "XML formatting"]
     resolved = options.get("resolveClipTiming", False)
     info = timing.inspect(root, step_clock, require, resolve=resolved)
-    if resolved and (info["audioReferences"] or info["playStops"] or info["secondsGroups"]):
+    if "expandedClips" in info:
+        paths = {file.attrib["path"] for file in root.iter("File")}
+        model["assets"] = {k: v for k, v in model["assets"].items() if k in paths}
+        losses.extend(["clip containers and loop boundaries", "timeline IDs and references", "unused assets"])
+        warnings.append(dict(code="FLATTENED_CLIPS", path="/project/Arrangement"))
+    if resolved and (info["audioReferences"] or info["playStops"] or info["secondsGroups"] or "expandedClips" in info):
         model["project"] = tree(root)
         archive, root = pack(model, require, large)
         require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")
@@ -565,7 +574,7 @@ def convert(src, dst, data, require, options):
             losses.append("playStop and unused clip tail")
         if info["secondsGroups"]:
             losses.append("seconds-based clip positions")
-    if not resolved and options and (info["audioReferences"] or info["playStops"] or
+    if not resolved and options and (info.get("nestedClips") or info.get("warpLoops") or info["audioReferences"] or info["playStops"] or
                                      (info["warpClips"] and options.get("normalizeAudio"))):
         require(False, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     if "renderClips" in options:
