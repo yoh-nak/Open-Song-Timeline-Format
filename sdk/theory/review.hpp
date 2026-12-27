@@ -27,6 +27,25 @@ struct Chord {
     Mask tones, extensions, bass;
     Mask mask() const { return tones ? tones | bass : 0; }
 };
+// An unresolved spelling is distinct from pitch class C.
+inline constexpr int spelledClass(char step, int alter=0) {
+    constexpr int offsets[]{9,11,0,2,4,5,7};
+    return step>='A' && step<='G' ? pc(offsets[step-'A']+pc(alter)) : -1;
+}
+inline Chord chordFromIntervals(int root, const std::vector<int>& intervals, int bass=-1) {
+    if (root < -1 || root>11 || bass < -1 || bass>11)
+        throw std::invalid_argument("Expected pitch class or -1");
+    Chord value{root,0,0,0};
+    if (root<0) return value;
+    for (const int interval : intervals) {
+        const Mask tone=bit(root+pc(interval));
+        value.tones|=tone;
+        if (interval>=12) value.extensions|=tone;
+    }
+    if (value.tones && bass>=0) value.bass=bit(bass);
+    return value;
+}
+
 inline Chord chord(int root, std::initializer_list<int> intervals, int bass = -1) {
     if (root < 0 || root >= 12 || bass < -1 || bass >= 12)
         throw std::invalid_argument("Expected pitch classes");

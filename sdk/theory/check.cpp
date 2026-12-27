@@ -60,6 +60,18 @@ static void check_regions() {
 }
 
 int main() {
+    static_assert(spelledClass('C',-1)==11 && spelledClass('B',1)==0 && spelledClass('X')==-1);
+    static_assert(spelledClass('A')==9 && spelledClass('D')==2 && spelledClass('E')==4 &&
+                  spelledClass('F')==5 && spelledClass('G')==7);
+    for (int r=0;r<12;++r) for (int bass=0;bass<12;++bass) {
+        const auto c=chordFromIntervals(r,{0,4,-5,14,14},bass);
+        assert(c.tones==(bit(r)|bit(r+4)|bit(r+7)|bit(r+2)));
+        assert(c.extensions==bit(r+2) && c.mask()==(c.tones|bit(bass)));
+    }
+    assert(chordFromIntervals(-1,{0,4},7).mask()==0);
+    assert(chordFromIntervals(0,{},7).mask()==0);
+    try { (void)chordFromIntervals(12,{0}); assert(false); } catch (const std::invalid_argument&) {}
+
     check_regions();
     const Index band({{{0,960},60,0}, {{0,480},64,1}, {{0,480},67,1},
                       {{480,960},41,2}, {{480,960},69,1}});

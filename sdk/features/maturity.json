@@ -5,19 +5,19 @@
     "target": "../theory/README.md",
     "en": [
       "Chord and scale analysis",
-      "Windows x64 · Voicing analysis, suffix aliases and 36084 neighbor comparisons. Node 24, C++17 and JUCE. No deployed DAW or unresolved Clip Choices."
+      "Windows x64 · 764208 pitch comparisons, range masks, tone placement and scale selection. Node 24, C++17 and JUCE. No deployed DAW or unresolved Clip Choices."
     ],
     "ja": [
       "コード・スケール解析",
-      "Windows x64 · ボイシング解析、コード名の別名、類似スケール36,084件の比較。 Node 24、C++17、JUCE。未解決の Clip Choices は対象外。配布版 DAW 未検証。"
+      "Windows x64 · 764,208件の音名比較、音域・声部配置・スケール選択。 Node 24、C++17、JUCE。未解決の Clip Choices は対象外。配布版 DAW 未検証。"
     ],
     "es": [
       "Análisis de acordes y escalas",
-      "Windows x64 · Análisis de voces, alias y 36 084 comparaciones de escalas. Node 24, C++17 y JUCE. Sin DAW publicado ni Clip Choices pendientes."
+      "Windows x64 · 764 208 comparaciones de notas, rangos, voces y escalas. Node 24, C++17 y JUCE. Sin DAW publicado ni Clip Choices pendientes."
     ],
     "zh": [
       "和弦与音阶分析",
-      "Windows x64 · 和弦排列分析、后缀别名和 36084 次音阶比较。 Node 24、C++17 和 JUCE。未验证发布版 DAW，不处理未解析的 Clip Choices。"
+      "Windows x64 · 764208 次音名比较、音域、声部配置与音阶选择。 Node 24、C++17 和 JUCE。未验证发布版 DAW，不处理未解析的 Clip Choices。"
     ]
   },
   "score-io": {

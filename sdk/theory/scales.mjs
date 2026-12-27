@@ -386,3 +386,101 @@ export function dropVoicing(close,voice) {
       !close.every((n,i)=>!i || n>close[i-1])) return null;
   return close.map((n,i)=>i===4-voice?n-12:n).sort((a,b)=>a-b);
 }
+
+// Keep the sounding MIDI key separate from the written staff position.
+export function spellMidi(midi,{flats=false,root,intervals=[],degrees,semitones=0,letterSteps=semitones/12*7}={}) {
+  if (!Number.isInteger(midi) || midi<0 || midi>127 || typeof flats!=="boolean" ||
+      !Number.isInteger(semitones) || Math.abs(semitones)>48 ||
+      !Number.isInteger(letterSteps) || Math.abs(letterSteps)>28 ||
+      !Array.isArray(intervals) || intervals.length>12 ||
+      !Array.from(intervals).every(Number.isSafeInteger) ||
+      (degrees!==undefined && (!Array.isArray(degrees) || degrees.length!==intervals.length ||
+        !Array.from(degrees).every(n=>Number.isInteger(n)&&n>=1&&n<=7))))
+    throw RangeError("Invalid MIDI spelling");
+  const names=flats?flat:sharp;
+  let index=steps.indexOf(names[midi%12][0]);
+  if (intervals.length) {
+    const tonic=readPitch(root);
+    const offsets=intervals.map(mod);
+    if (new Set(offsets).size!==intervals.length) throw RangeError("Duplicate chord class");
+    const i=offsets.indexOf(mod(midi-tonic.pc));
+    if (i>=0) index=(steps.indexOf(tonic.step)+(degrees?.[i]??toneDegree(intervals[i]))-1)%7;
+  }
+  const delta=mod(midi-natural[index]+6)-6;
+  const staff=7*((midi-natural[index]-delta)/12)+index+letterSteps;
+  const octave=Math.floor(staff/7)-1;
+  const letter=staff-7*(octave+1);
+  const alter=midi+semitones-12*(octave+1)-natural[letter];
+  if (Math.abs(alter)>6) throw RangeError("Inconsistent transposition");
+  const sign=alter===2?"x":(alter<0?"b":"#").repeat(Math.abs(alter));
+  return {step:steps[letter],alter,octave,name:steps[letter]+sign+octave};
+}
+
+function midiKey(n) {return Number.isInteger(n) && n>=0 && n<=127;}
+
+// Snapshot a possibly discontinuous set of keys. The envelope alone does not imply playability.
+export function indexPitchRange(lo,hi,{mask,offset=0}={}) {
+  if (!midiKey(lo) || !midiKey(hi) || lo>hi || !midiKey(offset) ||
+      (mask!==undefined && (!Array.isArray(mask) || mask.length+offset>128 ||
+        !Array.from(mask).every(x=>[0,1,false,true].includes(x)))))
+    throw RangeError("Invalid pitch range or mask");
+  const keys=[];
+  for (let i=lo;i<=hi;i++) if (!mask || mask[i-offset]) keys.push(i);
+  const enabled=new Set(keys);
+  return Object.freeze({keys:Object.freeze(keys),lo:keys[0]??null,hi:keys.at(-1)??null,
+    contains:n=>enabled.has(n),inBounds:n=>midiKey(n)&&n>=lo&&n<=hi});
+}
+
+// Search only octave equivalents. The caller supplies register costs and preference policy.
+export function placeChordTone(root,intervals,target,{lo=0,hi=127,used=[],preferred=-1,
+    tolerance=0,changeCost=0,penalty,allowed}={}) {
+  if (!Number.isInteger(root)||root<0||root>11||!Array.isArray(intervals)||!intervals.length||
+      intervals.length>128||!Array.from(intervals).every(Number.isSafeInteger)||
+      !midiKey(lo)||!midiKey(hi)||lo>hi||!Number.isFinite(target)||
+      !Array.isArray(used)||!Array.from(used).every(midiKey)||
+      !Number.isInteger(preferred)||preferred< -1||preferred>=intervals.length||
+      !Number.isFinite(tolerance)||tolerance<0||!Number.isFinite(changeCost)||changeCost<0||
+      (penalty!==undefined&&typeof penalty!=="function")||(allowed!==undefined&&typeof allowed!=="function"))
+    throw RangeError("Invalid chord placement");
+  let best=null,priority=null;
+  for (const [index,interval] of intervals.entries()) {
+    for (let n=lo+mod(root+mod(interval)-lo);n<=hi;n+=12) {
+      if (used.includes(n)||(allowed&&!allowed(n))) continue;
+      const extra=penalty?penalty(n,interval):0;
+      if (!Number.isFinite(extra)||extra<0) throw RangeError("Invalid pitch penalty");
+      const cost=Math.abs(n-target)+extra+(preferred>=0&&preferred!==index?changeCost:0);
+      const item={note:n,index,cost};
+      if (!best||cost<best.cost) best=item;
+      if (index===preferred&&(!priority||cost<priority.cost)) priority=item;
+    }
+  }
+  return priority&&Math.abs(priority.note-target)<=tolerance?priority:best;
+}
+
+export function patternClasses(root,intervals,bass=null) {
+  if (!Number.isInteger(root)||root<0||root>11||!Array.isArray(intervals)||!intervals.length||
+      !Array.from(intervals).every(Number.isSafeInteger)||
+      (bass!==null&&(!Number.isInteger(bass)||bass<0||bass>11))) throw RangeError("Invalid pitch pattern");
+  const pcs=new Set(intervals.map(n=>mod(root+mod(n))));
+  if (bass!==null) pcs.add(bass);
+  return [...pcs];
+}
+
+export function degreeLabel(interval,index) {
+  if (!Number.isInteger(interval)||interval<0||interval>11||!Number.isInteger(index)||index<0||index>6)
+    throw RangeError("Expected pitch class and degree index");
+  const delta=interval-natural[index];
+  return (delta<0?"b":"#").repeat(Math.abs(delta))+(index+1);
+}
+
+// Labels in diagrams can require more accidentals than score tonic fields.
+export function writtenOctave(midi,name) {
+  if (!midiKey(midi) || typeof name!=="string") throw RangeError("Expected MIDI key and note name");
+  const m=/^([A-G])(b{1,6}|#{1,6}|x)?$/.exec(asciiSigns(name));
+  if (!m) throw RangeError("Invalid note name");
+  const signs=m[2]??"";
+  const alter=signs==="x"?2:signs.startsWith("b")?-signs.length:signs.length;
+  const octave=(midi-natural[steps.indexOf(m[1])]-alter)/12-1;
+  if (!Number.isInteger(octave)) throw RangeError("Pitch does not match spelling");
+  return octave;
+}

@@ -1,10 +1,12 @@
-# Theory 0.9.0-rc.1
+# Theory 0.10.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [C++17](#native) · [JavaScript](#js) · [Python](README.md#api)
 
 Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Native pitch masks](register.md#native)
 
 Stream large edits with visit_regions. Use Timeline::inspect for track badges and note colours. When two scales apply to a note, the selection is ambiguous. The two scales still receive independent fits. [C++17](#track)
 
@@ -14,6 +16,8 @@ Stream large edits with visit_regions. Use Timeline::inspect for track badges an
 Use the C++ index when changing one part of an arrangement. All sounding parts determine three chord suggestions, including incomplete voicings. The selected part supplies its own fit. A held note contributes only its overlap with each region. Use JavaScript to compare scales against a melody and the next chord. Results stay separate from saved events.
 
 <a id="ja"></a>
+
+[構成音とテンションの集計](register.md#native)
 
 長い編集範囲は visit_regions で順番に処理します。Timeline::inspect ではトラックの適合率と各音の色分けに使う情報を取得できます。同じ音に複数のスケールが適用される場合は候補を確定せず、各スケールの適合率を別々に集計します。 [C++17](#track)
 
@@ -28,6 +32,8 @@ JavaScript では、次のコードへの進行と旋律を考慮して24種類�
 
 <a id="es"></a>
 
+[Máscaras de notas](register.md#native)
+
 Recorre ediciones extensas con visit_regions. Timeline::inspect permite colorear notas y mostrar el ajuste por pista. Si coinciden dos escalas, la selección es ambigua y cada una conserva su medida de ajuste. [C++17](#track)
 
 [Planificar escalas para una canción](planning.md#es)
@@ -36,6 +42,8 @@ Recorre ediciones extensas con visit_regions. Timeline::inspect permite colorear
 El índice C++ propone tres acordes a partir del conjunto, incluso con voces incompletas. Mide por separado el ajuste de la pista elegida. Cada nota sostenida cuenta solo durante su solapamiento con el intervalo. JavaScript compara las escalas con la melodía y la resolución siguiente. Las sugerencias no modifican los eventos guardados.
 
 <a id="zh"></a>
+
+[音级掩码](register.md#native)
 
 用 visit_regions 逐段处理大范围编辑。Timeline::inspect 可用于音符着色和显示分轨匹配率。一个音符命中多个音阶时标为歧义，各音阶仍分别统计。 [C++17](#track)
 

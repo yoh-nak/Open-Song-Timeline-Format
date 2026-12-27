@@ -725,3 +725,30 @@ export function rankScaleNeighbors(pcs,collections,{sameSize=true,includeExact=f
   return rows.sort((a,b)=>a.changes-b.changes || b.shared.length-a.shared.length ||
     a.closest-b.closest || (tieBreak && tieBreak(a.index,b.index)) || a.index-b.index);
 }
+
+// Evaluate ordered preferences against chord tones. A separate bass affects containment only.
+export function selectScalePattern(tones,patterns,{bass=null,rules=[],order=Object.keys(patterns??{})}={}) {
+  requireClasses(tones);
+  if (!patterns || typeof patterns!=="object" || !Array.isArray(rules) || !Array.isArray(order) ||
+      (bass!==null&&(!Number.isInteger(bass)||bass<0||bass>11))) throw RangeError("Invalid scale query");
+  const required=bass===null?tones:[...tones,bass];
+  const ids=new Set();
+  for (const rule of rules) {
+    const {all=[],any=[],none=[],prefer}=rule??{};
+    for (const list of [all,any,none]) {
+      if (!Array.isArray(list)) throw RangeError("Invalid condition");
+      if (list.length) requireClasses(list);
+    }
+    if (!Array.isArray(prefer)) throw RangeError("Expected scale IDs");
+    if (all.every(n=>tones.includes(n)) && (!any.length||any.some(n=>tones.includes(n))) &&
+        !none.some(n=>tones.includes(n))) for (const id of prefer) ids.add(id);
+  }
+  for (const id of order) ids.add(id);
+  for (const id of ids) {
+    if (typeof id!=="string" || !Object.hasOwn(patterns,id)) throw RangeError("Unknown pattern");
+    const pcs=patterns[id];
+    requireClasses(pcs);
+    if (required.every(n=>pcs.includes(n))) return id;
+  }
+  return null;
+}
