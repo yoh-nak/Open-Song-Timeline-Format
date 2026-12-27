@@ -1,15 +1,19 @@
-# Scale planning · Theory 0.6.0-rc.1
+# Scale planning · Theory 0.7.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Examples](#examples)
 
 Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Scale edits and chord contexts](ranges.md#en)
 ## Choose scales across a progression
 
 A melody can stay in one pitch collection while the chord roots change. Compare a whole-song path with each chord's local ranking. Written key changes and gaps stop continuity rewards. Review protected, ambiguous and conflicting rows before editing. The host supplies genre preferences. For a selected range, fill only uncovered portions and recheck the source identity before staging the proposal.
 
 <a id="ja"></a>
+
+[スケールの範囲編集とコードの前後関係](ranges.md#ja)
 ## コード進行全体でスケールを選ぶ
 
 例えば Dm7 → G7 → Cmaj7 では、D Dorian → G Mixolydian → C Ionian を選ぶと、主音が変わっても同じ7音を使えます。曲全体で選んだ候補は `choice`、前後の候補を固定して比較した順位は `ranked` に入ります。休符でコードが途切れるときや明記された転調では、前の区間と音を共有することへの加点を止めます。
@@ -17,11 +21,15 @@ A melody can stay in one pitch collection while the chord roots change. Compare 
 既定の `fill` は保存済みの指定を保持します。部分的な重複、コード途中の転調、旋律との衝突は結果の `action` と `issues` を確認してください。演奏トラックに限り、明示的な指定でフレーズ向けの音階を許可できます。ジャンル別の好みはホストから渡します。選択範囲の空きだけを埋める場合は `proposeScales` を使い、元のスコアの識別情報を照合してから SDK で追加案を作成します。解析はプロジェクトを変更しません。
 
 <a id="es"></a>
+
+[Edición de escalas y contexto armónico](ranges.md#es)
 ## Elegir escalas para una progresión
 
 Compara la secuencia global con las opciones de cada acorde. Las pausas y los cambios de tonalidad escritos interrumpen la puntuación de continuidad. Revisa las asignaciones protegidas y los conflictos. El anfitrión aporta las preferencias de género. Para completar huecos, verifica la identidad del original antes de preparar las adiciones.
 
 <a id="zh"></a>
+
+[音阶区间编辑与和弦上下文](ranges.md#zh)
 ## 为和弦进行选择音阶
 
 比较整曲方案和每个和弦的局部候选。遇到和弦间的空白或已标明的转调时停止连续性加分。检查受保护的区间和冲突。曲风偏好由宿主提供。仅填补所选范围中的空白时，先核对源文件的标识，再准备添加方案。分析不会修改项目。

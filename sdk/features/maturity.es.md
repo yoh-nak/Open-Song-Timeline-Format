@@ -209,7 +209,7 @@ Los símbolos enlazados llevan a las pruebas.
 
 | Función o alcance | Estado | DAW | PLG | EXT | Tools | Soporte actual y pruebas |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [Análisis de acordes y escalas](../theory/README.md)<a id="scope-theory"></a> | **P** | [D](../../docs/STUDIO_INTEGRATION.es.md#area-notation) | ? | E | ? | Windows x64 MSVC C++17, 100 000 intervalos, ajuste por ámbito, tonalidad y voces. Node 24.24.0 iguala Core 6 y OSTFP 2. Sin Clip Choices ni DAW publicado. |
+| [Análisis de acordes y escalas](../theory/README.md)<a id="scope-theory"></a> | **P** | [D](../../docs/STUDIO_INTEGRATION.es.md#area-notation) | ? | E | ? | Windows x64 · 512 casos de edición, notas, repeticiones, tríadas y séptimas diatónicas. Node 24, C++17 y JUCE. Sin DAW publicado ni Clip Choices pendientes. |
 | [Diseño de partituras](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | Coordenadas de un pentagrama y compás. Sin garantía de maquetación completa. |
 | [Notación de una voz](../../examples/sdk/notation-melody/stable.md#melody.es)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript y Python, 4/4, PPQ 480, corcheas, 1–64 compases. Creación, sustitución y lectura con silencios y ligaduras. 159 casos en Windows x64. |
 | [Notación ampliada](../../examples/sdk/notation-melody/voices.md#voices.es)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | Windows x64 TS/Python, dos voces, 8 notas por acorde. 1.1.27 exige finales iguales (72 casos). Develop permite soltar notas en barras de compás (117 casos). Grupos 118/76. Sin DAW. |

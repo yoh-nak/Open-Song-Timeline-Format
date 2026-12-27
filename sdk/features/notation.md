@@ -20,7 +20,7 @@ Rank chord inversions and scales from a pitch set, saved notes or a chord chart.
 
 | Current support | Usage and evidence |
 |---|---|
-| Local ZIP 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 100,000 intervals, scoped fits, keys, scale ranking and voice leading. Isolated JUCE 9.0.5 model and UI checks, no deployed DAW. | [Native track analysis](../theory/analysis.md#track) · [Interactive scale review](../theory/review.md#en) · [Plan scales across a song](../theory/planning.md#en) · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| 0.7.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 512 range cases, note evidence, repeating contexts and diatonic triads and sevenths. Isolated tests only. | [Scale edits and chord contexts](../theory/ranges.md#en) · [Native track analysis](../theory/analysis.md#track) · [Interactive scale review](../theory/review.md#en) · [Plan scales across a song](../theory/planning.md#en) · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## Notation / MusicXML

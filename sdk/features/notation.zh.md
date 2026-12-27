@@ -20,7 +20,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 本地 ZIP 0.6.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24, Python 3.12 · 已验证十万个区间、分范围匹配率、调性、音阶排序与声部进行。仅在 JUCE 9.0.5 隔离环境检查模型和界面，未验证已发布的 DAW。 | [原生分轨分析](../theory/analysis.md#track) · [比较音阶候选](../theory/review.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| 0.7.0-rc.1 · Windows x64 MSVC 19.44 C++17, Node 24.19.0, Python 3.12, JUCE 9.0.5 · 512 个区间编辑用例、音符判定、重复进行、自然音阶三和弦与七和弦。 仅隔离测试。 | [音阶区间编辑与和弦上下文](../theory/ranges.md#zh) · [原生分轨分析](../theory/analysis.md#track) · [比较音阶候选](../theory/review.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 乐谱编辑与 MusicXML

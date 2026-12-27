@@ -1,10 +1,12 @@
-# Interactive scale review · 0.6.0-rc.1
+# Interactive scale review · 0.7.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Scale edits and chord contexts](ranges.md#en)
 ## Review choices without rescoring the song
 
 parseSymbol now accepts add2 and add4. Added degrees imply no other extensions. Check label-only imports and retain explicit intervals.
@@ -14,6 +16,8 @@ For manual edits use indexHarmony to query the authored key at a tick and local 
 Resolve a host's lanes once per edit. Inspect each chord by ID and compare a candidate with a pinned pitch collection. Rebuild the view when notes, scales, preferences or the source revision change. Supply pitched gates separately for track fit. A held note contributes only its overlap with the selection.
 
 <a id="ja"></a>
+
+[スケールの範囲編集とコードの前後関係](ranges.md#ja)
 ## 曲全体を再計算せずに候補を比較する
 
 parseSymbol は add2 と add4 に対応しました。指定した音だけを追加します。コード名だけの入力では解釈を確認し、明示された音程は保持してください。
@@ -23,6 +27,8 @@ parseSymbol は add2 と add4 に対応しました。指定した音だけを�
 ホストが読み込んだコード進行、旋律、調の情報から、編集時に一度だけ候補を計算します。コード ID で区間を選び、比較用に固定した音の集合と候補の差分を確認できます。構成音の不足、指定テンションの欠落、旋律との衝突を区別します。入力や評価方針が変わったらビューを作り直します。トラックの適合率には選択範囲内で鳴った長さだけを使います。無音の場合は −1 です。
 
 <a id="es"></a>
+
+[Edición de escalas y contexto armónico](ranges.md#es)
 ## Comparar opciones sin recalcular toda la canción
 
 parseSymbol acepta add2 y add4 sin añadir otras extensiones. Revisa las etiquetas y conserva los intervalos explícitos.
@@ -32,6 +38,8 @@ Para editar usa indexHarmony para consultar la tonalidad escrita y las opciones 
 Calcula las opciones una vez por edición. Selecciona un acorde por ID y compara las notas con una referencia fija. Vuelve a crear la vista si cambian los datos, la revisión o las preferencias. El ajuste de cada pista cuenta solo la duración dentro del intervalo elegido.
 
 <a id="zh"></a>
+
+[音阶区间编辑与和弦上下文](ranges.md#zh)
 ## 比较候选时无需重新计算整曲
 
 parseSymbol 支持 add2 和 add4，只加入指定音。请检查仅有标记的和弦并保留明确写出的音程。

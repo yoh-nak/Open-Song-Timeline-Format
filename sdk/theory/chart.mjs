@@ -210,5 +210,45 @@ export function indexHarmony(lanes) {
       keyChanges:r.keyChanges,estimate:r.estimate,bluesTonic:r.bluesTonic,melody:r.melody,
       noteCount:r.noteCount,motion:r.motion,candidates:r.candidates});
   }
-  return {at,keyAt};
+  function overlapping(start,end) {
+    if (!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start)
+      throw RangeError("Invalid source window");
+    const out=[];
+    for (let i=0;i<rows.length && rows[i].startTick<end;++i) {
+      const r=rows[i];
+      if (r.endTick>start) out.push({id:r.id,startTick:r.startTick,endTick:r.endTick,
+        chord:copy(profiles[i]),key:keyAt(r.startTick),keyChanges:[...r.keyChanges]});
+    }
+    return out;
+  }
+  return {at,keyAt,overlapping};
+}
+
+// Compare labelled neighbours in source time. A rest breaks a pair.
+// Supply an authored key lookup, never an estimated key, for exact matches.
+export function groupChordContexts(chords,keyAt) {
+  if (!Array.isArray(chords)||typeof keyAt!=="function") throw RangeError("Expected chords and key lookup");
+  const ordered=[...chords].sort((a,b)=>a.start-b.start);
+  const ids=new Set(),groups=new Map();
+  const normalize=s=>s.trim().replace(/\s+/g," ").replaceAll("♯","#").replaceAll("♭","b");
+  const rows=ordered.map((c,i)=>{
+    const end=endOf(c);
+    if (c.start<0 || !c.id || typeof c.id!=="string" || ids.has(c.id) ||
+        typeof c.label!=="string" || !c.label.trim() || (i && endOf(ordered[i-1])>c.start))
+      throw RangeError("Expected distinct nonoverlapping labelled chords");
+    ids.add(c.id);
+    const prev=i && endOf(ordered[i-1])===c.start?ordered[i-1]:null;
+    const next=ordered[i+1]?.start===end?ordered[i+1]:null;
+    const key=keyAt(c.start);
+    const identity=key?keyProfile(key):null;
+    const keyId=identity?identity.root+":"+identity.mode:"unconfirmed";
+    const signature=JSON.stringify([normalize(prev?.label||"·"),normalize(c.label),normalize(next?.label||"·"),
+                                  prev?.duration??0,c.duration,next?.duration??0,keyId]);
+    if (!groups.has(signature)) groups.set(signature,{signature,ids:[],first:i});
+    groups.get(signature).ids.push(c.id);
+    return {id:c.id,previousId:prev?.id??null,nextId:next?.id??null,keyId,signature};
+  });
+  const repeated=[...groups.values()].filter(g=>g.ids.length>1)
+    .sort((a,b)=>b.ids.length-a.ids.length||a.first-b.first);
+  return {rows,repeated};
 }

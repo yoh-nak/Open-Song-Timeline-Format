@@ -65,6 +65,10 @@ function local(row,s,strategy) {
 function connection(left,right,a,b,strategy) {
   if (!left || !right || !a.pcs.length || !b.pcs.length || left.endTick!==right.startTick || left.context.keyEvent!==right.context.keyEvent)
     return 0;
+  return connectionMetrics(left,right,a,b,strategy).total;
+}
+
+function connectionMetrics(left,right,a,b,strategy) {
   const shared = a.pcs.filter(p=>b.pcs.includes(p)).length;
   const near = (p,d) => right.harmony.pcs.some(q=>distance(p,q)===d);
   const approaches = a.pcs.filter(p=>!left.harmony.pcs.includes(p)&&near(p,1)).length;
@@ -72,7 +76,20 @@ function connection(left,right,a,b,strategy) {
   const continuity = (shared-3)*({smooth:2.1,balanced:1.3,tension:0.75})[strategy];
   const moving = left.cadence && strategy==="tension";
   const pull = Math.min(3,approaches)*(moving?2.7:left.cadence?1.5:0.55) + (moving&&tense.has(a.mode)?2:0);
-  return Math.max(-9,Math.min(15,continuity+pull+Math.min(2,resolved)*0.6));
+  const total=Math.max(-9,Math.min(15,continuity+pull+Math.min(2,resolved)*0.6));
+  const sharedChord=left.harmony.pcs.filter(p=>right.harmony.pcs.includes(p)).length;
+  return {total,shared,sharedChord,chromatic:approaches,resolved,dominant:left.cadence};
+}
+
+// A host can compare a manual pair without modifying the optimized path.
+export function scaleConnection(chord,scale,next,nextScale,strategy="balanced") {
+  if (!["smooth","balanced","tension"].includes(strategy)) throw RangeError("Unknown strategy");
+  if (!chord || !next || !scale || !nextScale) throw RangeError("Expected a pair of chords and scales");
+  requireClasses(scale.pcs);
+  requireClasses(nextScale.pcs);
+  const a=describe({context:{chord}}), b=describe({context:{chord:next}});
+  const cadence=a.dominant && mod(a.base-b.base)===7;
+  return connectionMetrics({harmony:a,cadence},{harmony:b},scale,nextScale,strategy);
 }
 
 function savedAt(row,entries,target) {
@@ -331,7 +348,7 @@ export function selectAssignments(score,catalog,options={},style=null) {
 // selections. Keep pitch classes numeric so hosts control display spelling.
 function requireClasses(pcs) {
   if (!Array.isArray(pcs) || !pcs.length || pcs.length>12 ||
-      !pcs.every(p=>Number.isInteger(p)&&p>=0&&p<12) || new Set(pcs).size!==pcs.length)
+      !Array.from(pcs).every(p=>Number.isInteger(p)&&p>=0&&p<12) || new Set(pcs).size!==pcs.length)
     throw RangeError("Expected distinct pitch classes");
 }
 
@@ -407,7 +424,7 @@ export function indexPitchGates(parts) {
   return (startTick,endTick,pcs)=>{
     if (!Number.isSafeInteger(startTick) || !Number.isSafeInteger(endTick) ||
         startTick<0 || endTick<=startTick || !Array.isArray(pcs) || !pcs.length ||
-        pcs.length>12 || !pcs.every(p=>Number.isInteger(p)&&p>=0&&p<12) ||
+        pcs.length>12 || !Array.from(pcs).every(p=>Number.isInteger(p)&&p>=0&&p<12) ||
         new Set(pcs).size!==pcs.length) throw RangeError("Invalid range or pitch classes");
     const mask=new Set(pcs);
     return index.map(({id,notes})=>{
@@ -477,4 +494,167 @@ export function reviewScales(lanes,options={},style=null) {
       return inspectSelection(rows,id,candidateId,pinned);
     }
   };
+}
+
+// All edit intervals are half-open source ticks. The caller owns persistent
+// IDs and must check source freshness before materializing the proposal.
+function checkWindow(span) {
+  if (!span || !Number.isSafeInteger(span.start) || !Number.isSafeInteger(span.end) ||
+      span.start<0 || span.start>=span.end) throw RangeError("Invalid source window");
+}
+
+function mergeCuts(window,cuts) {
+  checkWindow(window);
+  if (!Array.isArray(cuts)) throw RangeError("Expected excluded ranges");
+  const sorted=[];
+  for (const cut of cuts) {
+    checkWindow(cut);
+    const start=Math.max(window.start,cut.start), end=Math.min(window.end,cut.end);
+    if (start<end) sorted.push({start,end});
+  }
+  sorted.sort((a,b)=>a.start-b.start);
+  const merged=[];
+  for (const cut of sorted) {
+    const prev=merged[merged.length-1];
+    if (prev && cut.start<=prev.end) prev.end=Math.max(prev.end,cut.end);
+    else merged.push(cut);
+  }
+  return merged;
+}
+
+function gaps(window,merged) {
+  const out=[];
+  let start=window.start;
+  for (const cut of merged) {
+    if (start<cut.start) out.push({start,end:cut.start});
+    start=cut.end;
+  }
+  if (start<window.end) out.push({start,end:window.end});
+  return out;
+}
+
+export function subtractRanges(window,cuts) {
+  return gaps(window,mergeCuts(window,cuts));
+}
+
+export function planScaleRange(window,entries,mode="fill") {
+  checkWindow(window);
+  validateEntries(entries);
+  if (!["fill","replace"].includes(mode)) throw RangeError("Unknown placement policy");
+  const hits=[], protectedIds=[], blockers=[];
+  for (const e of entries) {
+    if (typeof e.locked!=="boolean") throw RangeError("Resolve placement protection first");
+    const end=e.start+e.duration;
+    if (end<=window.start || e.start>=window.end) continue;
+    hits.push(e.id);
+    if (e.locked) protectedIds.push(e.id);
+    if (mode==="fill" || e.locked) blockers.push({start:e.start,end});
+  }
+  const protectedRanges=mergeCuts(window,blockers);
+  const writable=gaps(window,protectedRanges);
+  const writtenTicks=writable.reduce((n,r)=>n+(r.end-r.start),0);
+  const protectedTicks=window.end-window.start-writtenTicks;
+  const retained=[];
+  if (mode==="replace") {
+    let budget=2000000;
+    for (const e of entries) {
+      const end=e.start+e.duration;
+      if (e.locked || end<=window.start || e.start>=window.end) continue;
+      budget-=writable.length;
+      if (budget<0) throw RangeError("Too many placement intersections");
+      const pieces=subtractRanges({start:e.start,end},writable);
+      if (pieces.length===1 && pieces[0].start===e.start && pieces[0].end===end) continue;
+      retained.push({id:e.id,pieces});
+    }
+  }
+  return {hits,protectedIds,protectedRanges,writable,retained,writtenTicks,protectedTicks,complete:protectedTicks===0};
+}
+
+// Accept a resolved harmony snapshot, including unknown chord labels.
+export function inspectScaleRange(index,window,pcs) {
+  checkWindow(window);
+  requireClasses(pcs);
+  return index.overlapping(window.start,window.end).map(row=>{
+    const {id,chord,key}=row;
+    const missing=chord ? [...new Set([...chord.essential,...chord.colors])]
+      .map(n=>mod(chord.base+n)).filter(pc=>!pcs.includes(pc)) : [];
+    const issue=!chord?"unsupported":!key && !chord.offsets.some(n=>n===3||n===4)?"open":null;
+    return {id,start:Math.max(window.start,row.startTick),end:Math.min(window.end,row.endTick),
+            missing,issue,keyChanges:row.keyChanges.filter(t=>t>window.start && t<window.end)};
+  });
+}
+
+// Project resolved gates into a time index. Neighbours are restricted to
+// one concrete clip on one track. No note or assignment is changed.
+export function indexNoteEvidence(gates,ppq) {
+  if (!Number.isSafeInteger(ppq)||ppq<1||!Array.isArray(gates))
+    throw RangeError("Expected resolved gates and positive PPQ");
+  const clips=new Map();
+  const rows=gates.map((g,index)=>{
+    checkWindow(g);
+    if (typeof g.trackId!=="string"||!g.trackId||typeof g.clipId!=="string"||!g.clipId||
+        !Number.isInteger(g.pitch)||g.pitch<0||g.pitch>127) throw RangeError("Invalid pitched gate");
+    const {start,end,pitch,trackId,clipId}=g;
+    const key=JSON.stringify([trackId,clipId]);
+    if (!clips.has(key)) clips.set(key,[]);
+    const row={index,start,end,pitch,trackId,pc:mod(pitch)};
+    clips.get(key).push(row);
+    return row;
+  });
+  for (const clip of clips.values()) {
+    clip.sort((a,b)=>a.start-b.start||a.pitch-b.pitch);
+    clip.forEach((r,i)=>{
+      r.prev=clip[i-1];
+      r.next=clip[i+1];
+    });
+  }
+  rows.sort((a,b)=>a.start-b.start);
+  let through=0;
+  for (const row of rows) row.through=through=Math.max(through,row.end);
+  return function evidence(window,chordClasses,scaleClasses,track=null) {
+    checkWindow(window);
+    if (chordClasses!==null) requireClasses(chordClasses);
+    if (scaleClasses!==null) requireClasses(scaleClasses);
+    if (track!==null && (typeof track!=="string"||!track)) throw RangeError("Invalid track");
+    let lo=0,hi=rows.length;
+    while (lo<hi) {
+      const mid=Math.floor((lo+hi)/2);
+      if (rows[mid].through<=window.start) lo=mid+1;
+      else hi=mid;
+    }
+    const notes=[],counts={inside:0,approach:0,outside:0,chordGap:0,unresolved:0};
+    for (let i=lo;i<rows.length && rows[i].start<window.end;i++) {
+      const r=rows[i];
+      if (r.end<=window.start || (track!==null && track!==r.trackId)) continue;
+      const chordTone=!!chordClasses?.includes(r.pc),inside=!!scaleClasses?.includes(r.pc);
+      const near=(other,gap)=>!!other && gap>=0 && gap<=ppq/3 &&
+        Math.abs(other.pitch-r.pitch)<=2 && scaleClasses.includes(other.pc);
+      const approach=!!scaleClasses && !inside && !chordTone && r.end-r.start<=ppq/2 &&
+        (near(r.prev,r.start-r.prev?.end)||near(r.next,r.next?.start-r.end));
+      const status=!scaleClasses?"unresolved":inside?"inside":chordTone?"chordGap":approach?"approach":"outside";
+      counts[status]++;
+      notes.push({index:r.index,chordTone,inside,approach,status,carried:r.start<window.start,
+                  overlapStart:Math.max(window.start,r.start),overlapEnd:Math.min(window.end,r.end)});
+    }
+    const missingChordTones=scaleClasses && chordClasses ? chordClasses.filter(n=>!scaleClasses.includes(n)) : [];
+    return {notes,counts,missingChordTones};
+  };
+}
+
+// Explain the same key or performance weight used by the path scorer.
+export function scaleFocus(scale,approach="chord",context={}) {
+  if (!scale || typeof scale.id!=="string" || !scale.id ||
+      !["chord","key","performance"].includes(approach) || !context)
+    throw RangeError("Expected a scale and a supported approach");
+  requireClasses(scale.pcs);
+  const {key,estimate,cadence=false,minorResolution=false}=context;
+  if (typeof cadence!=="boolean" || typeof minorResolution!=="boolean" ||
+      (minorResolution && !cadence)) throw RangeError("Invalid resolution");
+  const tonal=key??estimate;
+  if (tonal) requireClasses(tonal.pcs);
+  const outside=tonal?scale.pcs.filter(pc=>!tonal.pcs.includes(pc)):[];
+  const row={context:{key},estimate,cadence,minorResolution};
+  const bonus=approachBonus(row,{...scale,keyOutside:outside},approach);
+  return {bonus,overlap:tonal?scale.pcs.length-outside.length:0,outside,
+          source:key?"authored":estimate?"estimated":"none"};
 }

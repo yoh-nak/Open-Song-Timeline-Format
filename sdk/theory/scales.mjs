@@ -218,3 +218,24 @@ export function chartContext(chords, onsets, sections = [], openingKey = null) {
   });
   return {estimates,bluesTonic};
 }
+
+// Stack scale thirds on each degree. Keep quality separate from the
+// pitch-class set so hosts can apply their own chord label conventions.
+export function diatonicChords(tonic,mode) {
+  if (!Number.isInteger(tonic)||tonic<0||tonic>11) throw RangeError("Expected tonic class");
+  const {pcs}=keyProfile({tonic:spelled(tonic),mode});
+  const qualities={
+    "3,6":["diminished","°"],"3,7":["minor",""],"4,7":["major",""],"4,8":["augmented","+"],
+    "3,6,9":["diminished7","°7"],"3,6,10":["halfDiminished7","ø7"],
+    "3,7,10":["minor7","7"],"3,7,11":["minorMajor7","maj7"],
+    "4,7,10":["dominant7","7"],"4,7,11":["major7","maj7"],"4,8,11":["augmentedMajor7","+maj7"]
+  };
+  return pcs.flatMap((root,i)=>[3,4].map(size=>{
+    const notes=Array.from({length:size},(_,j)=>pcs[(i+2*j)%7]);
+    const intervals=notes.map(n=>mod(n-root));
+    const [quality,suffix]=qualities[intervals.slice(1).join()];
+    const roman=["I","II","III","IV","V","VI","VII"][i];
+    return {root,degree:i+1,quality,intervals,pcs:notes,
+            roman:(intervals[1]===3?roman.toLowerCase():roman)+suffix};
+  }));
+}
