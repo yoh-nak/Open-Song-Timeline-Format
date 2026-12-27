@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Python, Windows x64. XSD 4.0 + Verovio 5.6.0, 16 regroupings, 118 tuplets, 46 silent pickups, 92 omitted voices, 92 tied pickups, 28 partial ties. Studio dev, no playback. C++20 · XML/MXL"
+      "Python, Windows x64. XSD 4.0 + Verovio 5.6.0, 16 regroupings, 118 tuplets, 46 silent pickups, 92 omitted voices, 92 tied pickups, 28 partial ties. Studio dev. C++20 · XML/MXL · fallbackBpm"
     ],
     "ja": [
       "MusicXML相互変換",
-      "開発版Python、Windows x64。XSD 4.0とVerovio 5.6.0で5/8・7/8の連桁変更16例、連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、部分タイ28例。MXL往復済み。Studio開発版で変換確認。音声未検証。 C++20 · XML/MXL"
+      "開発版Python、Windows x64。XSD 4.0とVerovio 5.6.0で5/8・7/8の連桁変更16例、連符118例、休符の弱起46例、省略声部とタイ付き弱起各92例、部分タイ28例。MXL往復済み。Studio開発版で変換確認。音声未検証。 C++20 · XML/MXL · 未記載時のみ指定BPMを補完"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Python, Windows x64. XSD 4.0 y Verovio 5.6.0, 16 reagrupaciones, 118 grupos, 46 anacrusas mudas, 92 voces omitidas, 92 anacrusas ligadas, 28 ligaduras parciales. Studio en desarrollo. C++20 · XML/MXL"
+      "Python, Windows x64. XSD 4.0 y Verovio 5.6.0, 16 cambios, 118 grupos, 46 anacrusas, 92 voces omitidas, 92 ligadas, 28 ligaduras parciales. Studio dev. C++20 · XML/MXL · fallbackBpm"
     ],
     "zh": [
       "MusicXML 双向转换",
-      "开发版 Python，Windows x64。XSD 4.0 和 Verovio 5.6.0 验证16例符杠重组、118例连音、46例休止弱起、省略声部和弱起延音线各92例、28例部分延音线。MXL 往返。Studio 开发版已验证转换，音频未测试。 C++20 · XML/MXL"
+      "开发版 Python，Windows x64。XSD 4.0 和 Verovio 5.6.0 验证16例符杠重组、118例连音、46例休止弱起、省略声部和弱起延音线各92例、28例部分延音线。MXL 往返。Studio 开发版已验证转换，音频未测试。 C++20 · XML/MXL · 无标记时支持 fallbackBpm"
     ]
   },
   "musicxml": {
@@ -551,19 +551,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "Compressed MXL interchange",
-      "Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks. Beam replay checked. C++20 · XML/MXL"
+      "Python CLI, one score ≤1 MiB. Five scores round-tripped with manifest, CRC and XML replay checks. Beam replay checked. C++20 · XML/MXL · fallbackBpm"
     ],
     "ja": [
       "圧縮MXL相互変換",
-      "Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 連桁の再照合を確認。 C++20 · XML/MXL"
+      "Python CLI。1 MiB以内の単一楽譜。格納先とCRCを検査し、合唱・合奏・ピアノ・休符・和音の5例で往復を確認。 連桁の再照合を確認。 C++20 · XML/MXL · 未記載時のみ指定BPMを補完"
     ],
     "es": [
       "Intercambio MXL comprimido",
-      "CLI Python, una partitura de hasta 1 MiB. Cinco casos de ida y vuelta con control del índice, CRC y XML. Barras verificadas. C++20 · XML/MXL"
+      "CLI Python, una partitura de hasta 1 MiB. Cinco casos de ida y vuelta con control del índice, CRC y XML. Barras verificadas. C++20 · XML/MXL · fallbackBpm"
     ],
     "zh": [
       "压缩 MXL 互转",
-      "Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。 已核对符杠。 C++20 · XML/MXL"
+      "Python CLI，单份乐谱，限 1 MiB。核对清单、CRC 和 XML，完成五例往返。 已核对符杠。 C++20 · XML/MXL · 无标记时支持 fallbackBpm"
     ]
   },
   "xml-export": {

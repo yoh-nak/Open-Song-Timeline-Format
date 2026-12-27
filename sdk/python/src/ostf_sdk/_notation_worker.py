@@ -20,14 +20,19 @@ def pdf_version():
 
 
 def routes():
-    return [dict(source=src, target=dst, options=[], profile="notation-v1",
+    return [dict(source=src, target=dst, options=["fallbackBpm"] if dst == CORE else [], profile="notation-v1",
                  maxParts=1 if dst == PDF else 8,
                  **(dict(codec="reportlab", codecVersion=pdf_version(),
                          codecInstalled=pdf_version() in ("4.4.9", "4.4.10")) if dst == PDF else {}))
             for src, dst in PAIRS]
 
 
-def convert(src, dst, data, require):
+def convert(src, dst, data, require, options):
+    require(set(options) <= ({"fallbackBpm"} if dst == CORE else set()),
+            "unsupported", "OPTION", "/options")
+    if "fallbackBpm" in options:
+        tempo = options["fallbackBpm"]
+        require(type(tempo) is int and 1 <= tempo <= 1000, "invalid", "TEMPO", "/options/fallbackBpm")
     require(data, "invalid", "EMPTY", "/")
     if src == CORE:
         parse_json(data)
@@ -46,15 +51,18 @@ def convert(src, dst, data, require):
                 read_xml(data)
             except MusicXmlTempoError as exc:
                 require(False, "invalid" if exc.code == "invalid-xml" else "unsupported", "CONTENT", "/")
-        payload, report = import_score(data)
+        payload, report = import_score(data, fallback_bpm=options.get("fallbackBpm"))
         require(json.loads(payload)["version"] == "6.0.0", "failed", "BINDING", "/target")
-        losses = report.get("regenerated", ["IDs", "480 PPQ", "clip layout"])
+        losses = list(report.get("regenerated", ["IDs", "480 PPQ", "clip layout"]))
     require(report.get("structureChecked" if dst == PDF else "projectionChecked") is True,
             "failed", "UNCHECKED", "/target")
     report.update(profile="notation-v1", notPreserved=losses)
     warnings = [dict(code="PRINT_ONLY" if dst == PDF else "NOTATION_PROJECTION", path="/")]
+    if "assumedOpeningBpm" in report:
+        warnings.append(dict(code="ASSUMED_OPENING_TEMPO", path="/score-partwise/part[1]/measure[1]"))
+        losses.append("absence of an opening tempo")
     for key, code in (("addedPickupRests", "ADDED_RESTS"), ("addedStemCount", "ADDED_STEMS"),
                       ("splitNoteCount", "SPLIT_NOTES")):
         if report.get(key):
             warnings.append(dict(code=code, path="/notation" if src == CORE else "/score-partwise"))
-    return dict(source=src, target=dst, options={}, trackIds=None, warnings=warnings, report=report), payload
+    return dict(source=src, target=dst, options=options, trackIds=None, warnings=warnings, report=report), payload

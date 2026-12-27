@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--drum-channel", type=int, action="append")
     parser.add_argument("--large-media", action="store_true")
     parser.add_argument("--project-id")
+    parser.add_argument("--fallback-bpm", type=int)
     parser.add_argument("--velocity", type=int)
     parser.add_argument("--accept-loss", action="store_true")
     args = parser.parse_args()
@@ -57,6 +58,8 @@ def main():
                 fields["options"]["primaryTrackId"] = args.primary_track
             if args.voice:
                 fields["options"]["voiceIds"] = args.voice
+        if args.fallback_bpm is not None:
+            fields.setdefault("options", {})["fallbackBpm"] = args.fallback_bpm
         if args.project_id:
             fields.setdefault("options", {})["projectId"] = args.project_id
         if args.render_clip:

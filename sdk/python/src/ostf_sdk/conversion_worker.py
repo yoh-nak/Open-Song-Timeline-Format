@@ -225,8 +225,8 @@ def prepare(req, data, *, large=False):
         require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return midi.convert(src, dst, data, require, outgoing)
     if (src, dst) in notation.PAIRS:
-        require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
-        return notation.convert(src, dst, data, require)
+        require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
+        return notation.convert(src, dst, data, require, opts)
     if (src, dst) in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW)):
         require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return archive_model.convert(src, dst, data, require, opts)

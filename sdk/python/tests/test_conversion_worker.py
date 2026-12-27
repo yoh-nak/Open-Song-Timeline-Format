@@ -51,6 +51,16 @@ def convert(route, data):
     return a, second
 
 
+def unmarked_mxl(xml):
+    buf = BytesIO()
+    with ZipFile(buf, "w") as z:
+        z.writestr("META-INF/container.xml",
+                   '<container><rootfiles><rootfile full-path="score.musicxml" '
+                   'media-type="application/vnd.recordare.musicxml+xml"/></rootfiles></container>')
+        z.writestr("score.musicxml", xml)
+    return buf.getvalue()
+
+
 def bundle(project):
     buf = BytesIO()
     with ZipFile(buf, "w") as archive:
@@ -765,6 +775,40 @@ class Worker(unittest.TestCase):
         self.assertEqual(root.find(".//Clip").get("time"), "4")
         self.assertEqual(root.find(".//Clip").get("duration"), "3")
         self.assertEqual(root.find(".//Note").get("time"), "1")
+
+    def test_explicit_notation_tempo(self):
+        raw = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
+        mark = b'<sound tempo="96"/>'
+        self.assertEqual(raw.count(mark), 1)
+        missing = raw.replace(mark, b"")
+        route = dict(source="musicxml@4.0", target=worker.CORE, options=dict(fallbackBpm=120))
+        present, score = convert(route, raw)
+        self.assertNotIn("assumedOpeningBpm", present["report"])
+        self.assertEqual(json.loads(score)["timeline"]["tempoChanges"][0]["bpm"], 96)
+        for bpm in [0, 1001, True, None, "120", 120.5]:
+            self.failure(dict(route, options=dict(fallbackBpm=bpm)), missing, "invalid", "TEMPO")
+        for bad in [b'<sound tempo="bad"/>', b'<sound tempo="0"/>', b'<direction/>']:
+            (meta, body), = replay(frame(dict(route, op="preview"), raw.replace(mark, bad)))
+            self.assertNotIn(meta["status"], ("ok", "lossy"))
+            self.assertFalse(body)
+        for fmt, data in (("musicxml@4.0", missing), ("mxl@4.0", unmarked_mxl(missing))):
+            req = dict(route, source=fmt)
+            (meta, body), = replay(frame(dict(req, op="preview", options={}), data))
+            self.assertEqual((meta["status"], body), ("unsupported", b""))
+            meta, out = convert(req, data)
+            self.assertEqual(meta["report"]["assumedOpeningBpm"], 120)
+            self.assertNotIn("absence of an opening tempo", meta["report"]["regenerated"])
+            self.assertIn("absence of an opening tempo", meta["report"]["notPreserved"])
+            self.assertIn("ASSUMED_OPENING_TEMPO", [w["code"] for w in meta["warnings"]])
+            self.assertEqual(json.loads(out)["timeline"]["tempoChanges"][0]["bpm"], 120)
+            self.assertEqual(json.loads(out)["notation"], json.loads(score)["notation"])
+            if fmt.startswith("mxl"):
+                self.assertEqual(meta["report"]["musicXmlSha256"], sha256(missing).hexdigest())
+            back = dict(source=worker.CORE, target=fmt)
+            _, saved = convert(back, out)
+            _, reopened = convert(dict(req, options={}), saved)
+            self.assertEqual(json.loads(reopened), json.loads(out))
+            self.failure(dict(back, options=req["options"]), out, "unsupported", "OPTION")
 
     def test_notation(self):
         raw = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()

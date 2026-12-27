@@ -441,11 +441,27 @@ def _documents(root, added=None):
         yield single
 
 
-def _import_musicxml(data):
+def _import_musicxml(data, *, fallback_bpm=None):
     try:
         root = read_xml(bytes(data))
     except MusicXmlTempoError as error:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", str(error)) from None
+    # Never repair a malformed or conflicting mark. Only an entirely unmarked
+    # score may use a host-supplied quarter-note tempo. Keep raw input for hashes.
+    assumed = (fallback_bpm is not None and root.find(".//direction") is None
+               and root.find(".//sound") is None and root.find(".//metronome") is None)
+    if assumed:
+        opening = root.find("part/measure")
+        _require(opening is not None and len(opening) and opening[0].tag == "attributes",
+                 "A host tempo requires opening measure attributes.")
+        opening.insert(1, ET.Element("sound", tempo=str(fallback_bpm)))
+    output, report = _import_root(root, data)
+    if assumed:
+        report["assumedOpeningBpm"] = fallback_bpm
+    return output, report
+
+
+def _import_root(root, data):
     added = []
     if len(root.findall("part")) <= 1:
         output, report = _import_part(root, data, added=added)

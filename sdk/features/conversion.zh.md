@@ -94,4 +94,4 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 工作进程 v1 在 C++20 中双向核对两个声部。Studio 开发版已验证。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |
+| 预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 工作进程 v1 在 C++20 中双向核对两个声部。Studio 开发版已验证。 无速度标记时可由主机提供 fallbackBpm，并提示警告。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) · [C++20](../../examples/sdk/conversion-host/README.md#zh) · [fallbackBpm](../../examples/sdk/conversion-host/README.md#host-tempo) |

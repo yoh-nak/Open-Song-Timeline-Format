@@ -406,6 +406,25 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 ### notation-v1
 
+<a id="host-tempo"></a>
+#### Opening tempo supplied by a host
+
+[Installed C++20 test](check_tempo.py) · Run `python examples/sdk/conversion-host/check_tempo.py ./client.exe`.
+
+```json
+{"v":1,"op":"preview","source":"musicxml@4.0","target":"ostf@6.0.0","options":{"fallbackBpm":120}}
+```
+
+The same option works for `mxl@4.0`. Check that the route advertises `fallbackBpm` first. The demo flag is `--fallback-bpm 120`. Without it, import still requires an opening tempo. This option does not apply to export or the standalone score CLI. The host chooses a quarter-note tempo for rehearsal when none is printed or encoded. Only use integer BPM from 1 through 1000. Other values return invalid/TEMPO at `/options/fallbackBpm`.
+
+Only a document without direction, sound or metronome elements qualifies. Existing tempo wins and malformed directions remain errors. Preview shows `ASSUMED_OPENING_TEMPO` and `report.assumedOpeningBpm` only when applied. Re-export makes that tempo explicit. Retain the source because the original absence of a mark cannot be recovered from the converted score. sourceSha256 covers the original input bytes. For MXL, musicXmlSha256 covers the original inner XML. The existing notation figure still applies because the written durations do not change.
+
+日本語 · 冒頭テンポのない合唱の楽譜を練習用に取り込む例です。ホストが120 BPMを指定したときだけ補完し、警告を確認してから確定します。元の96 BPMは維持します。書き戻すと補完したテンポが記載されます。
+
+Español · Para ensayar una partitura sin tempo, el anfitrión puede indicar 120 BPM. Revise el aviso antes de aceptar. Se respetan los 96 BPM originales. La exportación escribe el tempo añadido.
+
+中文 · 导入无速度标记的合唱乐谱时，主机可指定 120 BPM。确认前请检查警告。原有的 96 BPM 保持不变。导出时会写入补充的速度。
+
 - 日本語　`ostf@6.0.0` と `musicxml@4.0` または `mxl@4.0` を往復できます。`score-pdf@1` はト音記号1声の印刷用書き出し専用です。PDF認識・編集データ保持は対象外です。
 - English　Exchange MusicXML or MXL with Core. Print a single treble voice to PDF. No PDF recognition.
 - Español　Intercambia MusicXML o MXL con Core. Exporta una voz en clave de sol a PDF. Sin reconocimiento PDF.
@@ -420,7 +439,7 @@ python -m ostf_sdk.conversion_demo ./client.exe midi.json midi-events@1 smf@1 --
 
 [Choir](../musicxml-playback/choir-input.musicxml) · [Print input](../score-pdf/meadow.ostf) · [Bindings](../../../sdk/python/src/ostf_sdk/_notation_worker.py)
 
-No options. Use the [existing MusicXML profile](../musicxml-playback/export.md) for 1–8 aligned parts with up to two voices each, XML or single-score MXL input up to 1 MiB. Accept regenerated IDs and clip layout. Check `projectionChecked`. The [PDF profile](../score-pdf/README.md) supports 1–64 bars of 3/4 or 4/4 and reports `structureChecked`. The target suffix denotes worker profile version. SDK extra pins ReportLab 4.4.9. Local worker ran with 4.4.10. Absent or other versions give `CODEC_REQUIRED`. Tested a one-page 16-bar PDF and two-voice XML/MXL on Windows x64. No live application, editor or macOS evidence.
+Only XML and MXL import accept the optional host tempo above. Use the [existing MusicXML profile](../musicxml-playback/export.md) for 1–8 aligned parts with up to two voices each, XML or single-score MXL input up to 1 MiB. Accept regenerated IDs and clip layout. Check `projectionChecked`. The [PDF profile](../score-pdf/README.md) supports 1–64 bars of 3/4 or 4/4 and reports `structureChecked`. The target suffix denotes worker profile version. SDK extra pins ReportLab 4.4.9. Local worker ran with 4.4.10. Absent or other versions give `CODEC_REQUIRED`. Tested a one-page 16-bar PDF and two-voice XML/MXL on Windows x64. No live application, editor or macOS evidence.
 
 <a id="score-midi"></a><a id="score-midi.ja"></a><a id="score-midi.es"></a><a id="score-midi.zh"></a>
 ### Score MIDI / スコアとMIDI / Partitura y MIDI / 乐谱与 MIDI

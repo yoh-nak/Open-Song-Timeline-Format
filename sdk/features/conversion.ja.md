@@ -94,4 +94,4 @@ MusicXMLから新規Coreスコアを作成し、歌詞を含む合奏譜を往�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 ワーカーv1はC++20で2声を往復。Studio開発版で変換確認。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) · [C++20](../../examples/sdk/conversion-host/README.md#ja) |
+| プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 ワーカーv1はC++20で2声を往復。Studio開発版で変換確認。 ワーカーはテンポ未記載時に限り指定BPMで補完し警告。 | [MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) · [C++20](../../examples/sdk/conversion-host/README.md#ja) · [fallbackBpm](../../examples/sdk/conversion-host/README.md#host-tempo) |

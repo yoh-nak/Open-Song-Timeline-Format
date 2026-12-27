@@ -80,9 +80,9 @@ Cで継続している処理のA・B表記は元の実装の参照先です。C�
 | [音声素材の相互変換 · WAV、AIFF、FLAC](../sdk/features/maturity.ja.md#scope-pcm-exchange) | ? | ? | ? | ● | C · WAV / AIFF / FLAC | SoundFile 0.13.1が必要 |
 | [MIDIイベント相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-midi-events) | ? | ? | ? | ● | C · SMF 0/1 ↔ MIDI events | イベントのファイル交換。実機収録は別。 |
 | [DAWproject相互変換](../sdk/features/maturity.ja.md#scope-exchange-dawproject) | × | × | × | ● | C · SDK → DAWproject JSON / ZIP · renderClips | SDK経由で別ファイルを作成。通常の保存処理は独自。外部DAWでの再生は未確認。 Windows x64 · c18a4dd6の変換ホストで開発版を一時検証。入れ子の音符とワープ反復の位置・長さが従来出力と一致。空末尾も再読込。 120・90 BPMの音声6区間で、音源位置とフェードが両経路で一致。 入れ子レーン6音と直接配置を含む7音の2例で、従来処理の再読込後も2トラックの割当・音高・位置・長さが一致。 |
-| [MusicXML相互変換](../sdk/features/maturity.ja.md#scope-musicxml-roundtrip) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 冒頭テンポが必要。通常の楽譜編集はStudio独自。 |
+| [MusicXML相互変換](../sdk/features/maturity.ja.md#scope-musicxml-roundtrip) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 既定は冒頭テンポ必須。開発版を一時接続しホスト試験で未記載時に120 BPMを指定、既存96 BPMは維持。通常の楽譜編集はStudio独自。 |
 | [MusicXML 4.0・部分取込](../sdk/features/maturity.ja.md#scope-musicxml) | ? | ● | ? | ● | 冒頭テンポの取り込み。単体Core 6.0のコピーに適用。元ファイルの変更は行わない。 A `sdk_writer.py:703`<br>反復・演奏順の取り込み。小節対応表を使い、Core 6.0またはOSTFP 2.0の再生順を設定したコピーを作成。 A `HANDOFF.md:89` | 再生情報のコピーに限定。楽譜全体の読込はStudio独自。 |
-| [圧縮MXL相互変換](../sdk/features/maturity.ja.md#scope-mxl) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 冒頭テンポが必要。通常の楽譜編集はStudio独自。 |
+| [圧縮MXL相互変換](../sdk/features/maturity.ja.md#scope-mxl) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 既定は冒頭テンポ必須。開発版を一時接続しホスト試験で未記載時に120 BPMを指定、既存96 BPMは維持。通常の楽譜編集はStudio独自。 |
 | [MusicXML 4.0 · Python CLI書出](../sdk/features/maturity.ja.md#scope-xml-export) | × | × | × | ? | Studio → writePartXml · `ScoreView.cpp:434` | Cはワーカー経由。Python CLIの直接呼び出しは未確認。 |
 | [楽譜認識 · PDF / PNG → OSTF](../sdk/features/maturity.ja.md#scope-recognition) | × | × | × | × | Audiveris → MXL → MusicXML | StudioはAudiverisを別途必要とし、認識結果のMXLが1件の場合に読み込みます。SDK例の入力は確認済みの認識結果です。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MediaImport.cpp#L279) · [SDK](../sdk/features/conversion.ja.md#recognition) SDK変換CLIの呼び出し未確認 |
 | [楽譜PDF書出 · OSTF → PDF](../sdk/features/maturity.ja.md#scope-pdf-export) | × | × | × | ● | C · SDK → score-pdf@1 | ReportLab 4.4.9／4.4.10で単一パートを書出。PDF認識は別経路。 |

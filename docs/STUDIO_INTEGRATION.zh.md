@@ -80,9 +80,9 @@ C 沿用的路径中 A/B 指原始证据。C 的 Windows x64 记录见 HANDOFF.m
 | [音频素材互转 · WAV、AIFF、FLAC](../sdk/features/maturity.zh.md#scope-pcm-exchange) | ? | ? | ? | ● | C · WAV / AIFF / FLAC | 需 SoundFile 0.13.1 |
 | [MIDI 事件互转 · SMF 0/1](../sdk/features/maturity.zh.md#scope-midi-events) | ? | ? | ? | ● | C · SMF 0/1 ↔ MIDI events | 仅文件事件交换，不含实时录制。 |
 | [DAWproject 音符双向转换](../sdk/features/maturity.zh.md#scope-exchange-dawproject) | × | × | × | ● | C · SDK → DAWproject JSON / ZIP · renderClips | SDK 另存副本。默认写入不变，外部 DAW 播放未验证。 Windows x64 · c18a4dd6 无界面主机临时加载开发版。嵌套音符与变速循环的时间和长度与原生输出一致。已回读空尾段。 两种路径在 120/90 BPM 下均与原生输出的六段音频偏移和淡入淡出一致。 嵌套分轨（6 音）和含直接音符（共 7 音）的两个示例经原生程序重读后，两轨分配、音高、起点及时长一致。 |
-| [MusicXML 双向转换](../sdk/features/maturity.zh.md#scope-musicxml-roundtrip) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 需要起始速度，常规编辑使用 Studio 自有实现。 |
+| [MusicXML 双向转换](../sdk/features/maturity.zh.md#scope-musicxml-roundtrip) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 默认要求开头速度。临时开发版在无界面主机测试中对缺失速度指定 120 BPM，保留已有的 96 BPM。常规编辑仍使用原生实现。 |
 | [MusicXML 4.0 · 部分导入](../sdk/features/maturity.zh.md#scope-musicxml) | ? | ● | ? | ● | 将起始速度写入独立 Core 6.0 副本 A `sdk_writer.py:703`<br>按小节映射在 Core 6.0 或 OSTFP 2.0 副本中设置反复 A `HANDOFF.md:89` | 仅复制播放信息，完整乐谱由 Studio 读取。 |
-| [压缩 MXL 互转](../sdk/features/maturity.zh.md#scope-mxl) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 需要起始速度，常规编辑使用 Studio 自有实现。 |
+| [压缩 MXL 互转](../sdk/features/maturity.zh.md#scope-mxl) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 默认要求开头速度。临时开发版在无界面主机测试中对缺失速度指定 120 BPM，保留已有的 96 BPM。常规编辑仍使用原生实现。 |
 | [MusicXML 4.0 · Python CLI 导出](../sdk/features/maturity.zh.md#scope-xml-export) | × | × | × | ? | Studio → writePartXml · `ScoreView.cpp:434` | C 使用工作进程，直接调用 CLI 未确认。 |
 | [乐谱识别 · PDF / PNG → OSTF](../sdk/features/maturity.zh.md#scope-recognition) | × | × | × | × | Audiveris → MXL → MusicXML | Studio 需要 Audiveris 且只接受一个 MXL。SDK 示例从已审核的识别结果开始。 [main](https://github.com/yoh-nak/OSTF-Studio/blob/ae6476f2a04c92701912068b6607ea4a75af04df/src/ui/MediaImport.cpp#L279) · [SDK](../sdk/features/conversion.zh.md#recognition) 未确认调用 SDK CLI |
 | [乐谱 PDF 导出 · OSTF → PDF](../sdk/features/maturity.zh.md#scope-pdf-export) | × | × | × | ● | C · SDK → score-pdf@1 | ReportLab 4.4.9 或 4.4.10 单声部导出，识别另计。 |

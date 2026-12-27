@@ -211,26 +211,26 @@
     "en": {
       "name": "MusicXML interchange",
       "purpose": "Create a new Core score from MusicXML or exchange a multipart score with lyrics.",
-      "status": "Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. Worker v1 · C++20, two voices both ways. Studio dev build tested.",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) · [C++20](../../examples/sdk/conversion-host/README.md#en)"
+      "status": "Preview · Windows x64 · XML / MXL · Python CLI, 1–8 aligned parts with 1–2 voices each. Rechecks notes, ties, rests, chords up to eight pitches and two verses. Worker v1 · C++20, two voices both ways. Studio dev build tested. Worker input without tempo can use explicit fallbackBpm with a warning.",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#en) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide) · [Export](../../examples/sdk/musicxml-playback/export.md#en) · [C++20](../../examples/sdk/conversion-host/README.md#en) · [fallbackBpm](../../examples/sdk/conversion-host/README.md#host-tempo)"
     },
     "ja": {
       "name": "MusicXML相互変換",
       "purpose": "MusicXMLから新規Coreスコアを作成し、歌詞を含む合奏譜を往復します。",
-      "status": "プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 ワーカーv1はC++20で2声を往復。Studio開発版で変換確認。",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) · [C++20](../../examples/sdk/conversion-host/README.md#ja)"
+      "status": "プレビュー · Windows x64 · XML / MXL · Python CLI。小節のそろった1〜8パート、各1〜2声。音符・タイ・休符・最大8音の同長和音と2番までの歌詞を再照合。 ワーカーv1はC++20で2声を往復。Studio開発版で変換確認。 ワーカーはテンポ未記載時に限り指定BPMで補完し警告。",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#ja) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.ja) · [Export](../../examples/sdk/musicxml-playback/export.md#ja) · [C++20](../../examples/sdk/conversion-host/README.md#ja) · [fallbackBpm](../../examples/sdk/conversion-host/README.md#host-tempo)"
     },
     "es": {
       "name": "Intercambio MusicXML",
       "purpose": "Crea una partitura Core desde MusicXML o intercambia varias partes con letra.",
-      "status": "Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas. Proceso v1 · C++20, dos voces en ambas direcciones. Probado en Studio de desarrollo.",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) · [C++20](../../examples/sdk/conversion-host/README.md#es)"
+      "status": "Vista previa · Windows x64 · XML / MXL · CLI Python, 1–8 partes alineadas de 1–2 voces. Verifica notas, ligaduras, silencios, acordes de hasta ocho notas y dos estrofas. Proceso v1 · C++20, dos voces en ambas direcciones. Probado en Studio de desarrollo. Sin tempo, el proceso admite fallbackBpm explícito y avisa.",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#es) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.es) · [Export](../../examples/sdk/musicxml-playback/export.md#es) · [C++20](../../examples/sdk/conversion-host/README.md#es) · [fallbackBpm](../../examples/sdk/conversion-host/README.md#host-tempo)"
     },
     "zh": {
       "name": "MusicXML 双向转换",
       "purpose": "从 MusicXML 创建 Core 乐谱，往返交换含歌词的多声部乐谱。",
-      "status": "预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 工作进程 v1 在 C++20 中双向核对两个声部。Studio 开发版已验证。",
-      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) · [C++20](../../examples/sdk/conversion-host/README.md#zh)"
+      "status": "预览版 · Windows x64 · XML / MXL · Python CLI，1–8 个小节对齐的乐部，每部 1–2 声部。核对音符、延音线、休止符、最多八音的等长和弦和两段歌词。 工作进程 v1 在 C++20 中双向核对两个声部。Studio 开发版已验证。 无速度标记时可由主机提供 fallbackBpm，并提示警告。",
+      "links": "[MusicXML](../../examples/sdk/musicxml-playback/stable-import.md#zh) · [CLI](../../examples/sdk/musicxml-playback/roundtrip.md#guide.zh) · [Export](../../examples/sdk/musicxml-playback/export.md#zh) · [C++20](../../examples/sdk/conversion-host/README.md#zh) · [fallbackBpm](../../examples/sdk/conversion-host/README.md#host-tempo)"
     }
   }
 }

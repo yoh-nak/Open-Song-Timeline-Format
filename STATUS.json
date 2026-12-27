@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionHostTempoV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "86444f6eeeed1789961ebf92b7e451d44b0b744b",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "4f61c137e8fd8f4d15daac90b0386ec69bee092f07fcd5135bcdba7744a49b1b",
+    "scope": "Worker v1 MusicXML 4.0/MXL to Core 6.0.0. Opt-in integer fallbackBpm for completely unmarked scores. Strict default and score CLI unchanged. Branch preview only.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed worker 54 passed, 3 skipped before extras. With extras 57 worker, 10 CLI, 5 render tests passed. check_tempo.py 3 C++ matches. 13 feature catalog tests. 40 MusicXML tests passed before a final worker-only report list copy.",
+      "Studio c18a4dd60a73d7a9b6c5ba09ed15c13b5baee19a tests/sdk_conversion.py --all-routes saved 87/87 with temporary development SDK modules. Headless host with injected options. Two unmarked XML/MXL imports warned at 120 BPM. Written 96 BPM retained without fallback warning. Three re-exports and reimports matched Core data."
+    ],
+    "remaining": "No GUI changes. Native default file operations still in use. No macOS arm64 or external playback validation. No repair of malformed marks. PDF recognition excluded.",
+    "next": "Check the host's native score import and default save against the same fixtures, including multi-part tempo changes, before switching default routes."
+  },
   "conversionLaneRoutingV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "ddb5752944ad47a2383655a4753f9f6e5da11cd8",
