@@ -3,25 +3,25 @@
     "en": {
       "name": "Chord and scale analysis",
       "purpose": "Rank chord inversions and scales from a pitch set, saved notes or a chord chart.",
-      "status": "0.13.0-rc.1 · Windows x64 Node 24.19.0 · Hand allocation and independent line limits. Isolated tests only.",
+      "status": "Local ZIP 0.13.0-rc.1 · Windows x64 Node 24.19.0, MSVC 19.44, JUCE 9.0.5 · Hand allocation and independent line limits. Isolated standalone Release smoke tests passed.",
       "links": "[Technique constraints and allocation](../theory/technique.md#en) · [Ensemble voicing and scoring](../theory/ensemble.md#en) · [Voice allocation and fingering](../theory/voices.md#en) · [Written pitch and register](../theory/register.md#en) · [Voicings and similar scales](../theory/voicing.md#en) · [Pitch names and saved scales](../theory/spelling.md#en) · [Scale edits and chord contexts](../theory/ranges.md#en) · [Native track analysis](../theory/analysis.md#track) · [Interactive scale review](../theory/review.md#en) · [Plan scales across a song](../theory/planning.md#en) · [Chord review, functions and 24 scales](../theory/analysis.md#en) · [Chord and scale analysis](../theory/README.md#en) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "ja": {
       "name": "コード・スケール解析",
       "purpose": "構成音、保存したノート、コード進行から転回形とスケールの候補を調べます。",
-      "status": "0.13.0-rc.1 · Windows x64 Node 24.19.0 · 左右の手への割り当てと独立声部数の制限。 分離環境で検証。",
+      "status": "ローカル ZIP 0.13.0-rc.1 · Windows x64 Node 24.19.0, MSVC 19.44, JUCE 9.0.5 · 左右の手への割り当てと独立声部数の制限。分離環境で単体版 Release の動作確認済み。",
       "links": "[奏法の制約と音の割り当て](../theory/technique.md#ja) · [合奏の配置と候補の採点](../theory/ensemble.md#ja) · [声部の割り当てと運指](../theory/voices.md#ja) · [記譜音と音域](../theory/register.md#ja) · [ボイシングと類似スケール](../theory/voicing.md#ja) · [音名と保存済みスケール](../theory/spelling.md#ja) · [スケールの範囲編集とコードの前後関係](../theory/ranges.md#ja) · [トラック別の理論解析](../theory/analysis.md#track) · [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "es": {
       "name": "Análisis de acordes y escalas",
       "purpose": "Compara inversiones y escalas a partir de alturas, notas guardadas o cifrado de acordes.",
-      "status": "0.13.0-rc.1 · Windows x64 Node 24.19.0 · Asignación de manos y límites de voces. Solo pruebas aisladas.",
+      "status": "ZIP local 0.13.0-rc.1 · Windows x64 Node 24.19.0, MSVC 19.44, JUCE 9.0.5 · Asignación de manos y límites de voces. Pruebas básicas de la aplicación Release en entorno aislado superadas.",
       "links": "[Restricciones técnicas y reparto](../theory/technique.md#es) · [Disposición y evaluación de conjuntos](../theory/ensemble.md#es) · [Distribución de voces y digitación](../theory/voices.md#es) · [Altura escrita y registro](../theory/register.md#es) · [Disposiciones y escalas similares](../theory/voicing.md#es) · [Notas y escalas guardadas](../theory/spelling.md#es) · [Edición de escalas y contexto armónico](../theory/ranges.md#es) · [Análisis nativo por pista](../theory/analysis.md#track) · [Comparar escalas](../theory/review.md#es) · [Planificar escalas para una canción](../theory/planning.md#es) · [Acordes, funciones y 24 escalas](../theory/analysis.md#es) · [Análisis de acordes y escalas](../theory/README.md#es) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     },
     "zh": {
       "name": "和弦与音阶分析",
       "purpose": "根据音级集合、已保存的音符或和弦进行比较转位与音阶候选。",
-      "status": "0.13.0-rc.1 · Windows x64 Node 24.19.0 · 左右手分配与独立声部限制。 仅隔离测试。",
+      "status": "本地 ZIP 0.13.0-rc.1 · Windows x64 Node 24.19.0, MSVC 19.44, JUCE 9.0.5 · 左右手分配与独立声部限制。隔离环境中的独立版 Release 冒烟测试通过。",
       "links": "[演奏限制与分配](../theory/technique.md#zh) · [合奏声部与候选评分](../theory/ensemble.md#zh) · [声部分配与指法](../theory/voices.md#zh) · [记谱音与音域](../theory/register.md#zh) · [和弦排列与相似音阶](../theory/voicing.md#zh) · [音名与已存音阶](../theory/spelling.md#zh) · [音阶区间编辑与和弦上下文](../theory/ranges.md#zh) · [原生分轨分析](../theory/analysis.md#track) · [比较音阶候选](../theory/review.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs)"
     }
   },

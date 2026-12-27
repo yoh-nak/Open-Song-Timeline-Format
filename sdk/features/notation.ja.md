@@ -20,7 +20,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 0.13.0-rc.1 · Windows x64 Node 24.19.0 · 左右の手への割り当てと独立声部数の制限。 分離環境で検証。 | [奏法の制約と音の割り当て](../theory/technique.md#ja) · [合奏の配置と候補の採点](../theory/ensemble.md#ja) · [声部の割り当てと運指](../theory/voices.md#ja) · [記譜音と音域](../theory/register.md#ja) · [ボイシングと類似スケール](../theory/voicing.md#ja) · [音名と保存済みスケール](../theory/spelling.md#ja) · [スケールの範囲編集とコードの前後関係](../theory/ranges.md#ja) · [トラック別の理論解析](../theory/analysis.md#track) · [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| ローカル ZIP 0.13.0-rc.1 · Windows x64 Node 24.19.0, MSVC 19.44, JUCE 9.0.5 · 左右の手への割り当てと独立声部数の制限。分離環境で単体版 Release の動作確認済み。 | [奏法の制約と音の割り当て](../theory/technique.md#ja) · [合奏の配置と候補の採点](../theory/ensemble.md#ja) · [声部の割り当てと運指](../theory/voices.md#ja) · [記譜音と音域](../theory/register.md#ja) · [ボイシングと類似スケール](../theory/voicing.md#ja) · [音名と保存済みスケール](../theory/spelling.md#ja) · [スケールの範囲編集とコードの前後関係](../theory/ranges.md#ja) · [トラック別の理論解析](../theory/analysis.md#track) · [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 楽譜編集・MusicXML
