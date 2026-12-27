@@ -1,4 +1,4 @@
-"""Score-only host projections of bounded OSTFP bytes."""
+"""Score and native production host projections of bounded OSTFP bytes."""
 from hashlib import sha256
 import json
 
@@ -25,7 +25,11 @@ def routes(base):
             if route["source"] == core and route["target"] in PROJECT_TARGETS:
                 if route["target"] in ("vsqx@4", "ustx@0.6") and route.get("profile") != "voices-v1":
                     continue
-                result.append(dict(route, source=package, projection=core, scoreOnly=True))
+                entry = dict(route, source=package, projection=core, scoreOnly=True)
+                if package == "ostfp@2.0.0" and route["target"] == "dawproject@1.0":
+                    entry.update(scoreOnly=False, defaultScoreOnly=True, productionProfile="production-daw-v1",
+                                 nativeAudioRegions=256, staticMixer=True)
+                result.append(entry)
     return result
 
 
@@ -78,6 +82,9 @@ def convert(req, data, require, prepare, budget=LIMIT):
         core = VERSIONS[src]
         require(dst == core or dst in PROJECT_TARGETS, "unsupported", "ROUTE", "/target")
         score, path = extract(data, src, require, OstfpLimits(budget, 256, budget))
+        if src == "ostfp@2.0.0" and dst == "dawproject@1.0" and opts.get("profile") == "production-daw-v1":
+            from ._production_daw import convert as mixed
+            return mixed(req, data, score, path, budget, require)
         warnings.append(dict(code="SCORE_ONLY", path=path))
         if src in ("ostfp@1.1.0", "ostfp@1.2.0"):
             warnings.append(dict(code="LEGACY_PROJECTION", path="manifest.json"))

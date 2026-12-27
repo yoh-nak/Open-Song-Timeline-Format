@@ -79,7 +79,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 85)
+            self.assertEqual(len(r["routes"]), 87)
             self.assertEqual(r["maxBytes"], 4 * 1024**2)
             self.assertNotIn("resourceProfile", r)
             self.assertFalse(any(x["source"] == "arrangement-zip@1" for x in r["routes"]))
@@ -819,6 +819,42 @@ class Worker(unittest.TestCase):
         _, restored = convert(daw.IMPORT, part)
         score["tracks"].pop(0)
         self.assertEqual(daw.projection(json.dumps(score)), daw.projection(restored))
+
+    def test_production_daw(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as mix
+        mix.check()
+        src = mix.fixture()
+        meta, daw = convert(mix.EXPORT, src)
+        self.assertNotIn("SCORE_ONLY", {issue["code"] for issue in meta["warnings"]})
+        self.assertEqual((meta["report"]["assets"], meta["report"]["audioRegions"]), (1, 2))
+        meta, back = convert(mix.IMPORT, daw)
+        mix.verify(src, back)
+        legacy = dict(mix.IMPORT, target="ostfp@1.2.0")
+        meta, editable = convert(legacy, daw)
+        self.assertIn("LEGACY_PROJECTION", {issue["code"] for issue in meta["warnings"]})
+        mix.verify(src, editable)
+        with ZipFile(BytesIO(editable)) as z:
+            manifest = json.loads(z.read("manifest.json"))
+            self.assertEqual(manifest["packageVersion"], "1.2.0")
+            self.assertEqual(manifest["score"]["version"], "5.2.0")
+            self.assertEqual(manifest["documents"][0]["version"], "0.5.0")
+            self.assertEqual(manifest["documents"][0]["sha256"], sha256(z.read("session.json")).hexdigest())
+        _, extracted = convert(dict(source="ostfp@1.2.0", target="ostf@5.2.0"), editable)
+        self.assertEqual(json.loads(extracted)["version"], "5.2.0")
+        self.assertTrue(meta["report"]["staticMixChecked"])
+        self.failure(dict(mix.EXPORT, trackIds=["t0"]), src, "unsupported", "OPTION")
+        self.failure(dict(mix.IMPORT, options=dict(ppq=1)), daw, "unsupported", "OFF_GRID")
+        self.failure(mix.EXPORT, mix.fixture(lambda s: s["audioRegions"][0].update(gainDb=-1)),
+                     "unsupported", "REGION_EDIT")
+        self.failure(mix.EXPORT, mix.fixture(lambda s: s["audioRegions"][0].update(sourceFrameCount=11999)),
+                     "unsupported", "SOURCE_WINDOW")
+        self.failure(mix.EXPORT, mix.fixture(lambda s: s["audioRegions"][0].update(channelId="stript0")),
+                     "unsupported", "HYBRID_TRACK")
+        _, score_only = convert(dict(mix.EXPORT, options=dict(profile="score-daw-v1")), src)
+        self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
+        self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
 
     def test_score_daw_track_limit(self):
         import copy

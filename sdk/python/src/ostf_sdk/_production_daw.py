@@ -1,0 +1,151 @@
+# SPDX-License-Identifier: MIT
+"""OSTFP native region and melodic track projection. No filesystem resolution."""
+from base64 import b64encode
+from hashlib import sha256
+import json
+from xml.etree import ElementTree as ET
+
+from . import _arrangement_archive as archive
+from . import _score_daw as score_daw
+from ._dawproject import beat
+from ._media_limits import ASSET_BYTES, MEDIA_BYTES
+from ._note_exchange import LIMIT
+from ._package import open_project
+from ._zip import OstfpLimits
+
+PROFILE = "production-daw-v1"
+
+
+def convert(req, data, score, path, budget, require):
+    opts = req["options"]
+    require(set(opts) <= {"profile", "missingVelocity"} and "trackIds" not in req,
+            "unsupported", "OPTION", "/options")
+    large = budget > LIMIT
+    project = open_project(data, OstfpLimits(budget, 256, budget))
+    manifest = json.loads(project.read_member("manifest.json").copy_bytes())
+    docs = [d for d in manifest["documents"] if d["role"] == "productionSession"]
+    require(len(docs) == 1 and docs[0]["version"] == "0.8.0", "unsupported", "SESSION", "/documents")
+    doc = docs[0]["path"]
+    session = json.loads(project.read_member(doc).copy_bytes())
+    require(project.production_routing is not None and not project.production_routing.issues,
+            "invalid", "ROUTING", doc)
+    for field in ("automation", "devices", "audioTakeGroups", "sidechainConnections"):
+        require(not session.get(field), "unsupported", "SESSION_STATE", doc+"#/"+field)
+    regions = session.get("audioRegions", [])
+    require(regions, "unsupported", "NO_AUDIO", doc)
+    require(len(regions) <= 256, "limit", "AUDIO_WINDOWS", doc)
+    for i, region in enumerate(regions):
+        rp = f"{doc}#/audioRegions/{i}"
+        require(region.get("playbackMode") == "native" and region["gainDb"] == 0,
+                "unsupported", "REGION_EDIT", rp)
+        require(type(region["mute"]) is bool, "invalid", "MUTE", rp)
+    placements = project.inspect_native_audio_region_placements([r["id"] for r in regions], 2000000)
+    meta, notes = score_daw.convert(score_daw.CORE, archive.DAW, score, None,
+                                    dict(opts, profile=score_daw.PROFILE), require)
+    model = archive.unpack(notes, require)
+    _, root = archive.pack(model, require)
+    structure = root.find("Structure")
+    lanes = root.find("Arrangement/Lanes")
+    core = json.loads(score)
+    ppq = core["ppq"]
+    tracks = {t["id"]: el for t, el in zip(core["tracks"], structure, strict=True)}
+    groups = {lane.get("track"): lane.find("Clips") for lane in lanes}
+    audio = {r["channelId"] for r in regions}
+    targets = {}
+    channels = session["channels"]
+    masters = [c for c in channels if c["kind"] == "master"]
+    require(len(masters) == 1, "unsupported", "MASTER", doc)
+    seen = set()
+    for i, ch in enumerate(channels):
+        cp = f"{doc}#/channels/{i}"
+        require(not ch.get("deviceIds") and not ch.get("sends") and not ch.get("soloSafe"),
+                "unsupported", "CHANNEL_STATE", cp)
+        require(type(ch["mute"]) is bool and type(ch["solo"]) is bool, "invalid", "CHANNEL_STATE", cp)
+        master = ch["kind"] == "master"
+        if master:
+            require(not ch["solo"] and ch["pan"] == 0, "unsupported", "MASTER", cp)
+            strip = ET.SubElement(ET.SubElement(structure, "Track", name="Master"), "Channel",
+                                  role="master", id="master")
+        else:
+            require(ch.get("outputChannelId") == masters[0]["id"], "unsupported", "OUTPUT", cp)
+            if ch["kind"] == "audioTrack":
+                key = f"audio{i+1}"
+                track = ET.SubElement(structure, "Track", id=key, name=ch.get("name") or ch["id"])
+                strip = ET.SubElement(track, "Channel", role="regular", audioChannels="2")
+                groups[key] = ET.SubElement(ET.SubElement(lanes, "Lanes", track=key), "Clips")
+            else:
+                require(ch["kind"] == "track" and ch["trackId"] in tracks and ch["trackId"] not in seen,
+                        "unsupported", "TRACK", cp)
+                seen.add(ch["trackId"])
+                track = tracks[ch["trackId"]]
+                strip = track.find("Channel")
+            group = groups[track.get("id")]
+            if ch["id"] in audio or ch["kind"] == "audioTrack":
+                require(not group.findall("Clip/Notes"), "unsupported", "HYBRID_TRACK", cp)
+                track.set("contentType", "audio")
+                targets[ch["id"]] = group
+            strip.set("destination", "master")
+            strip.set("solo", str(ch["solo"]).lower())
+        require(-100 <= ch["gainDb"] <= 24 and -1 <= ch["pan"] <= 1, "unsupported", "LEVEL", cp)
+        ET.SubElement(strip, "Mute", value=str(ch["mute"]).lower())
+        if not master:
+            ET.SubElement(strip, "Pan", unit="normalized", value=str((1+ch["pan"])/2))
+        ET.SubElement(strip, "Volume", unit="linear", value=str(10**(ch["gainDb"]/20)))
+    require(seen == set(tracks), "unsupported", "UNROUTED_TRACK", doc)
+    require(len(groups) <= 64, "limit", "TRACKS", doc)
+    descriptors = {a["id"]: a for a in session["assets"]}
+    cache = {}
+    total = 0
+    expected = []
+    require(len(descriptors) <= 64, "limit", "ASSETS", doc)
+    for i, (r, pos) in enumerate(zip(regions, placements, strict=True)):
+        rp = f"{doc}#/audioRegions/{i}"
+        require(pos.channel_id in targets, "unsupported", "CHANNEL", rp)
+        aid = pos.source_asset_id
+        a = descriptors[aid]
+        require(a["mediaType"] == "audio/wav" and a["audioChannels"] in (1, 2), "unsupported", "WAVE", rp)
+        if aid not in cache:
+            raw = project.resolve_resource(doc, "productionAsset", aid).copy_bytes()
+            digest = sha256(raw).hexdigest()
+            require(digest == a["sha256"], "invalid", "DIGEST", rp)
+            key = "audio/"+digest+".wav"
+            if key not in model["assets"]:
+                total += len(raw)
+                require(len(raw) <= ASSET_BYTES and total <= (MEDIA_BYTES if large else LIMIT),
+                        "limit", "MEDIA", rp)
+                model["assets"][key] = raw if large else b64encode(raw).decode()
+            cache[aid] = key
+        rate = pos.sample_rate_hz
+        clip = ET.SubElement(targets[pos.channel_id], "Clip", name=r["id"], contentTimeUnit="seconds",
+                             time=beat(r["startTick"], ppq), duration=beat(r["durationTicks"], ppq),
+                             enable=str(not r["mute"]).lower(), playStart=beat(pos.source_start_frame, rate))
+        for field in ("fadeIn", "fadeOut"):
+            ticks = r.get(field+"Ticks", 0)
+            require(type(ticks) is int and 0 <= ticks <= r["durationTicks"], "invalid", "FADE", rp)
+            if ticks:
+                clip.set("fadeTimeUnit", "beats")
+                clip.set(field+"Time", beat(ticks, ppq))
+        sound = ET.SubElement(clip, "Audio", sampleRate=str(rate), channels=str(a["audioChannels"]),
+                              duration=beat(a["frameCount"], rate))
+        ET.SubElement(sound, "File", path=cache[aid])
+        expected.append((clip, pos.source_start_frame, pos.source_frame_count, rp))
+    model["project"] = archive.tree(root)
+    output, _ = archive.pack(model, require, large)
+    require(len(output) <= budget, "limit", "OUTPUT", "/")
+    require(archive.unpack(output, require, large=large) == model, "failed", "READBACK", "/project")
+    indices = {c: i for i, c in enumerate(root.iter("Clip"))}
+    actual = {w["clip"]: w for w in archive.audio_windows(root, require)}
+    for clip, start, count, rp in expected:
+        window = actual[indices[clip]]
+        require((window["startFrame"], window["frameCount"]) == (start, count),
+                "unsupported", "SOURCE_WINDOW", rp)
+    meta["warnings"].append(dict(code="PRODUCTION_PROJECTION", path=doc))
+    meta.update(source=req["source"], options=opts)
+    report = meta["report"]
+    report.update(profile=PROFILE, sourceSha256=sha256(data).hexdigest(), scorePath=path,
+                  scoreSha256=sha256(score).hexdigest(), outputSha256=sha256(output).hexdigest(),
+                  assets=len(model["assets"]), audioRegions=len(regions), tracks=len(structure)-1,
+                  staticMixChecked=True)
+    report["notPreserved"] = [k for k in report["notPreserved"] if k != "mixer and routing"]
+    report["notPreserved"].extend(["other documents", "unused assets", "session and channel metadata"])
+    return meta, output

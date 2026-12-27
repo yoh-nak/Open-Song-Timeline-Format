@@ -1,0 +1,125 @@
+"""Independent OSTFP 2.0 mixed track fixture with a shared, cropped PCM source."""
+from hashlib import sha256
+from io import BytesIO
+import json
+import struct
+import wave
+from zipfile import ZipFile, ZipInfo
+
+from check_score_daw import fixture as score_fixture, worker
+
+EXPORT = dict(source="ostfp@2.0.0", target=worker.DAW, options=dict(profile="production-daw-v1"))
+
+
+IMPORT = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(ppq=960, projectId="mixed"))
+
+
+def fixture(change=None, standalone=False, large=False):
+    score = json.loads(score_fixture())
+    if not standalone:
+        score["tracks"].append(dict(id="mic", name="Mic", trackType="melodic", clips=[]))
+    raw = json.dumps(score).encode()
+    buf = BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setparams((1, 2, 24000, 0, "NONE", ""))
+        if large:
+            from random import Random
+            w.writeframes(Random(602).randbytes(6 * 1024 * 1024))
+        else:
+            w.writeframes(b"".join(struct.pack("<h", i % 5000 - 2500) for i in range(24000)))
+    wav = buf.getvalue()
+    digest = sha256(wav).hexdigest()
+    defaults = dict(audioChannels=2, gainDb=0, pan=0, mute=False, solo=False, soloSafe=False, deviceIds=[])
+    channels = [dict(defaults, id="strip"+t["id"], kind="track", trackId=t["id"], outputChannelId="master")
+                for t in score["tracks"]]
+    if standalone:
+        channels.append(dict(defaults, id="stripmic", kind="audioTrack", outputChannelId="master"))
+    channels.append(dict(defaults, id="master", kind="master"))
+    channels[0].update(gainDb=-6, pan=-0.25)
+    regions = [dict(id=f"r{i}", channelId="stripmic", sourceAssetId="source", playbackMode="native",
+                    startTick=start, durationTicks=length, sourceStartFrame=1000+i*4000,
+                    sourceFrameCount=count, gainDb=0, mute=bool(i), fadeInTicks=48, fadeOutTicks=96)
+               for i, (start, length, count) in enumerate([(480, 960, 12000), (3360, 840, 14400)])]
+    prod = dict(profile="OSTF-Production-Session", profileVersion="0.8.0",
+                score=dict(formatVersion="6.0.0", sha256=sha256(raw).hexdigest()),
+                channels=channels, devices=[], audioRegions=regions,
+                assets=[dict(id="source", purpose="audioSource", uri="audio/take.wav", sha256=digest,
+                             mediaType="audio/wav", sampleRateHz=24000, frameCount=3 * 1024 * 1024 if large else 24000, audioChannels=1)])
+    if change:
+        change(prod)
+    session = json.dumps(prod).encode()
+    manifest = dict(packageFormat="OSTFP", packageVersion="2.0.0", projectId="mixed", title="Mixed",
+                    score=dict(path="score.ostf", format="OSTF", version="6.0.0", sha256=sha256(raw).hexdigest()),
+                    documents=[dict(id="session", role="productionSession", path="session.json",
+                                    family=prod["profile"], version=prod["profileVersion"], required=True,
+                                    sha256=sha256(session).hexdigest())],
+                    assets=[dict(id="take", path="audio/take.wav", purpose="audioSource",
+                                 sha256=digest, sizeBytes=len(wav), mediaType="audio/wav")],
+                    bindings=[dict(assetId="take", documentPath="session.json",
+                                   resourceKind="productionAsset", resourceId="source")])
+    buf = BytesIO()
+    with ZipFile(buf, "w") as z:
+        for name, b in [("mimetype", b"application/vnd.ostf-project+zip"), ("manifest.json", json.dumps(manifest)),
+                        ("score.ostf", raw), ("session.json", session), ("audio/take.wav", wav)]:
+            z.writestr(ZipInfo(name), b)
+    return buf.getvalue()
+
+def verify(source, result):
+    from check_score_daw import projection
+    with ZipFile(BytesIO(source)) as before, ZipFile(BytesIO(result)) as after:
+        old = json.loads(before.read("session.json"))
+        new = json.loads(after.read("session.json"))
+        assert projection(before.read("score.ostf")) == projection(after.read("score.ostf"))
+        assert len(new["assets"]) == 1
+        assert after.read(new["assets"][0]["uri"]) == before.read("audio/take.wav")
+        assert len(new["audioRegions"]) == 2
+        for a, b in zip(old["audioRegions"], new["audioRegions"], strict=True):
+            for key in ("startTick", "durationTicks", "sourceStartFrame", "sourceFrameCount",
+                        "fadeInTicks", "fadeOutTicks", "mute", "gainDb", "playbackMode"):
+                assert a[key] == b[key], (key, a[key], b[key])
+            assert b["channelId"] == new["channels"][2]["id"]
+            assert b["sourceAssetId"] == new["assets"][0]["id"]
+        assert new["channels"][2]["trackId"] == json.loads(after.read("score.ostf"))["tracks"][2]["id"]
+        for a, b in zip(old["channels"], new["channels"], strict=True):
+            assert abs(a["gainDb"] - b["gainDb"]) <= 1e-5
+            assert abs(a["pan"] - b["pan"]) <= 1e-6
+            assert (a["mute"], a["solo"]) == (b["mute"], b["solo"])
+
+
+def check():
+    for standalone in (False, True):
+        source = fixture(standalone=standalone)
+        _, daw = worker.prepare(EXPORT, source)
+        _, restored = worker.prepare(IMPORT, daw)
+        verify(source, restored)
+        _, legacy = worker.prepare(dict(IMPORT, target="ostfp@1.2.0"), daw)
+        verify(source, legacy)
+        _, again = worker.prepare(EXPORT, restored, large=True)
+        _, second = worker.prepare(IMPORT, again, large=True)
+        verify(source, second)
+    print("Mixed tracks, notes, clock, shared WAV, crops, fades and static levels matched")
+
+
+def check_large():
+    source = fixture(large=True)
+    try:
+        worker.prepare(EXPORT, source)
+    except worker.Problem as exc:
+        assert (exc.status, exc.code) == ("limit", "FRAME")
+    else:
+        raise AssertionError("Default frame limit was ignored")
+    _, data = worker.prepare(EXPORT, source, large=True)
+    assert len(data) > 4 * 1024 * 1024
+    for target in ("ostfp@1.2.0", "ostfp@2.0.0"):
+        _, back = worker.prepare(dict(IMPORT, target=target), data, large=True)
+        verify(source, back)
+        print(target, len(source), len(data), len(back))
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--large-media", action="store_true")
+    check()
+    if parser.parse_args().large_media:
+        check_large()

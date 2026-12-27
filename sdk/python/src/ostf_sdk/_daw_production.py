@@ -1,0 +1,222 @@
+# SPDX-License-Identifier: MIT
+"""Build and reopen an OSTFP Production Session from separate note and WAV tracks."""
+from base64 import b64decode
+from fractions import Fraction
+from hashlib import sha256
+import json
+from math import log10
+
+from . import ByteSequence
+from . import _arrangement_archive as archive
+from . import _score_daw as score_daw
+from ._note_exchange import LIMIT
+from ._package import open_project, package_score
+from ._production_daw import PROFILE
+from ._zip import OstfpLimits, _write_stored_ostfp
+
+
+def _write_legacy(score, project_id, channels, regions, descriptors, assets, bindings, files, limits, require):
+    """Emit the bounded 5.2 score and 0.5 session directly from the DAW clip projection."""
+    from ._zip import read_zip
+
+    def member(obj):
+        return ByteSequence.capture(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode(), LIMIT)
+
+    clock = score["timeline"]
+    require(all(p["numerator"] <= 64 and p["denominator"] <= 64 for p in clock["meterChanges"]),
+            "unsupported", "LEGACY_METER", "/timeline/meterChanges")
+    tracks = []
+    for t in score["tracks"]:
+        tracks.append(dict(id=t["id"], name=t["name"], trackType="melodic", midi=dict(mode="multiChannel"),
+                           clips=t["clips"]))
+    core = member(dict(format="OSTF", version="5.2.0", ppq=score["ppq"], song=dict(title=score["song"]["title"]),
+                       timeline=clock, tracks=tracks, resources=[], soundSlots=[], harmony=dict(chords=[], scales=[]),
+                       lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[])))
+    score_hash = core.identify().sha256
+    session = member(dict(profile="OSTF-Production-Session", profileVersion="0.5.0",
+                          score=dict(formatVersion="5.2.0", sha256=score_hash), channels=channels, devices=[],
+                          assets=list(descriptors.values()), audioRegions=regions))
+    manifest = member(dict(packageFormat="OSTFP", packageVersion="1.2.0", projectId=project_id,
+                           title=score["song"]["title"], assets=assets, bindings=bindings,
+                           score=dict(path="score.ostf", format="OSTF", version="5.2.0", sha256=score_hash),
+                           documents=[dict(id="session", role="productionSession", path="session.json",
+                                           family="OSTF-Production-Session", version="0.5.0",
+                                           sha256=session.identify().sha256, required=True)]))
+    mime = ByteSequence.capture(b"application/vnd.ostf-project+zip", LIMIT)
+    package = _write_stored_ostfp("score.ostf", mime, manifest, core, [("session.json", session), *files], limits)
+    actual = read_zip(package, limits)
+    expected = {"mimetype": mime, "manifest.json": manifest, "score.ostf": core, "session.json": session, **dict(files)}
+    require(actual.keys() == expected.keys() and all(actual[k].identify() == v.identify() for k, v in expected.items()),
+            "failed", "READBACK", "/manifest.json")
+    return package.copy_bytes()
+
+
+def convert(req, data, budget, require):
+    opts = req.get("options", {})
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId"}
+            and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
+            "unsupported", "OPTION", "/options")
+    ppq = opts.get("ppq", 480)
+    require(type(ppq) is int and 1 <= ppq <= 960000, "invalid", "PPQ", "/options/ppq")
+    project_id = opts.get("projectId", "project-"+sha256(data).hexdigest()[:24])
+    require(isinstance(project_id, str) and project_id, "invalid", "PROJECT_ID", "/options/projectId")
+    large = budget > LIMIT
+    model = archive.unpack(data, require, large=large)
+    _, root = archive.pack(model, require, large)
+    require(model["assets"], "unsupported", "NO_AUDIO", "/assets")
+    require(root.find(".//Points") is None, "unsupported", "AUTOMATION", "/project/Arrangement")
+    windows = {w["clip"]: w for w in archive.audio_windows(root, require)}
+    indices = {c: i for i, c in enumerate(root.iter("Clip"))}
+    warnings = {}
+
+    def warn(code, path):
+        if code != "MIXER_LOSS":
+            warnings.setdefault(code, dict(code=code, path=path))
+
+    def ticks(value, path):
+        v = Fraction(value)*ppq
+        require(abs(round(v)-v) <= Fraction(1, 10**6), "unsupported", "OFF_GRID", path)
+        return round(v)
+
+    if "ppq" not in opts:
+        warn("DEFAULT_PPQ", "/options/ppq")
+    warn("PRODUCTION_PROJECTION", "/project")
+    channels, descriptors, regions, assets, bindings, files = [], {}, [], [], [], []
+    regular = {}
+    masters = [t.find("Channel") for t in root.findall("Structure/Track") if t.find("Channel").get("role") == "master"]
+    require(len(masters) <= 1, "unsupported", "MASTER", "/project/Structure")
+    for i, track in enumerate(root.findall("Structure/Track")):
+        path = f"/project/Structure/Track[{i+1}]"
+        strip = track.find("Channel")
+        master = strip.get("role") == "master"
+        require(strip.get("audioChannels", "2") == "2", "unsupported", "CHANNELS", path)
+        if "destination" in strip.attrib:
+            require(not master and masters and strip.get("destination") == masters[0].get("id"),
+                    "unsupported", "OUTPUT", path)
+        if not master:
+            key = track.get("id")
+            require(key and key not in regular and track.get("contentType", "notes") in ("audio", "notes"),
+                    "unsupported", "TRACK", path)
+            regular[key] = (f"strip{len(regular)+1}", track.get("contentType") == "audio")
+            track.set("contentType", "notes")
+        for field in ("Mute", "Volume", "Pan"):
+            require(len(strip.findall(field)) <= 1, "unsupported", "DUPLICATE", path)
+        vol, pan, mute = strip.find("Volume"), strip.find("Pan"), strip.find("Mute")
+        level = 0
+        if vol is not None:
+            require(vol.get("unit") in ("decibel", "linear"), "unsupported", "VOLUME", path)
+            level = float(vol.attrib["value"])
+            if vol.get("unit") == "linear":
+                require(level > 0, "unsupported", "SILENT_GAIN", path)
+                level = 20*log10(level)
+        require(-100 <= level <= 24 and (pan is None or pan.get("unit") == "normalized"),
+                "unsupported", "LEVEL", path)
+        channel = dict(id="master" if master else regular[key][0], kind="master" if master else "track",
+                       audioChannels=2, gainDb=level, pan=0 if pan is None else 2*float(pan.attrib["value"])-1,
+                       mute=mute is not None and mute.get("value") == "true", solo=strip.get("solo") == "true",
+                       soloSafe=False, deviceIds=[])
+        if master:
+            require(not channel["solo"] and channel["pan"] == 0, "unsupported", "MASTER", path)
+        else:
+            channel.update(trackId=f"t{len(regular)}", outputChannelId="master")
+        channels.append(channel)
+    if not masters:
+        channels.append(dict(id="master", kind="master", audioChannels=2, gainDb=0, pan=0,
+                             mute=False, solo=False, soloSafe=False, deviceIds=[]))
+        warn("DEFAULT_MASTER", "/project/Structure")
+    require(all(el.tag == "Lanes" for el in root.find("Arrangement/Lanes")),
+            "unsupported", "LANE", "/project/Arrangement/Lanes")
+    for lane in root.findall("Arrangement/Lanes/Lanes"):
+        path = "/project/Arrangement/Lanes"
+        require(lane.get("track") in regular and all(el.tag == "Clips" for el in lane),
+                "unsupported", "LANE", path)
+        channel, sound = regular[lane.get("track")]
+        for group in lane:
+            require(group.get("timeUnit", "beats") == "beats" and "track" not in group.attrib,
+                    "unsupported", "LANE", path)
+            for c in group:
+                cp = f"project.xml//Clip[{indices[c]+1}]"
+                require(not set(c.attrib).intersection(("loopStart", "playStop", "reference")),
+                        "unsupported", "CLIP", cp)
+                if not len(c):
+                    continue
+                if c[0].tag == "Notes":
+                    require(not any(attr in c.attrib for attr in ("fadeInTime", "fadeOutTime")),
+                            "unsupported", "NOTE_FADE", cp)
+                    require(not sound and "playStart" not in c.attrib and "track" not in c[0].attrib and
+                            c.get("contentTimeUnit", "beats") == "beats", "unsupported", "NOTE_CLIP", cp)
+                    continue
+                require(sound and c[0].tag == "Audio" and "track" not in c[0].attrib
+                        and c.get("contentTimeUnit") == "seconds" and c.get("fadeTimeUnit", "beats") == "beats",
+                        "unsupported", "AUDIO_CLIP", cp)
+                audio = c[0]
+                name = audio.find("File").attrib["path"]
+                if name not in descriptors:
+                    key = f"wave{len(assets)+1}"
+                    raw = model["assets"][name] if large else b64decode(model["assets"][name], validate=True)
+                    rate = int(audio.attrib["sampleRate"])
+                    require(int(audio.attrib["channels"]) in (1, 2), "unsupported", "CHANNELS", cp)
+                    digest = sha256(raw).hexdigest()
+                    descriptors[name] = dict(id=key, uri=name, purpose="audioSource", mediaType="audio/wav",
+                                             sha256=digest, sampleRateHz=rate, audioChannels=int(audio.attrib["channels"]),
+                                             frameCount=round(Fraction(audio.attrib["duration"])*rate))
+                    assets.append(dict(id=key, path=name, purpose="audioSource", mediaType="audio/wav",
+                                       sha256=digest, sizeBytes=len(raw)))
+                    bindings.append(dict(assetId=key, documentPath="session.json", resourceKind="productionAsset",
+                                         resourceId=key))
+                    files.append((name, ByteSequence.capture(raw, budget)))
+                window = windows[indices[c]]
+                require(abs(Fraction(c.get("playStart", "0"))*window["sampleRate"]-window["startFrame"])
+                        <= Fraction(1, 10**6), "unsupported", "FRAME_GRID", cp)
+                region = dict(id=f"region{len(regions)+1}", channelId=channel, sourceAssetId=descriptors[name]["id"],
+                              startTick=ticks(c.attrib["time"], cp), durationTicks=ticks(c.attrib["duration"], cp),
+                              sourceStartFrame=window["startFrame"], sourceFrameCount=window["frameCount"],
+                              gainDb=0, mute=c.get("enable") == "false", playbackMode="native")
+                for field in ("fadeIn", "fadeOut"):
+                    if field+"Time" in c.attrib:
+                        fade = ticks(c.get(field+"Time"), cp)
+                        require(0 <= fade <= region["durationTicks"], "unsupported", "FADE", cp)
+                        if fade:
+                            region[field+"Ticks"] = fade
+                regions.append(region)
+                c.remove(audio)
+    require(regions and len(files) == len(model["assets"]), "unsupported", "LAYOUT", "/project")
+    score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn)
+    score_daw.project(score, None, 92, require, warn)
+
+    def encode(obj):
+        return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+
+    limits = OstfpLimits(budget, 256, budget)
+    raw = encode(score)
+    require(len(raw) <= LIMIT, "limit", "SCORE_SIZE", "/score")
+    base = package_score(raw, limits, project_id, score["song"]["title"])
+    manifest = json.loads(base.read_member("manifest.json").copy_bytes())
+    session = dict(profile="OSTF-Production-Session", profileVersion="0.8.0",
+                   score=dict(formatVersion="6.0.0", sha256=manifest["score"]["sha256"]),
+                   channels=channels, devices=[], assets=list(descriptors.values()), audioRegions=regions)
+    content = encode(session)
+    manifest.update(assets=assets, bindings=bindings, documents=[dict(id="session", path="session.json",
+                    role="productionSession", family=session["profile"], version="0.8.0",
+                    sha256=sha256(content).hexdigest(), required=True)])
+    files.insert(0, ("session.json", ByteSequence.capture(content, LIMIT)))
+    output = _write_stored_ostfp(base.score_path, base.read_member("mimetype"), ByteSequence.capture(encode(manifest), LIMIT),
+                                 base.score.original, files, limits).copy_bytes()
+    checked = open_project(output, limits)
+    require(checked.score.original.copy_bytes() == raw and checked.read_member("session.json").copy_bytes() == content
+            and checked.production_routing is not None and not checked.production_routing.issues,
+            "failed", "READBACK", "/session")
+    checked.inspect_native_audio_region_placements([r["id"] for r in regions], 2000000)
+    for a in descriptors.values():
+        member = checked.resolve_resource("session.json", "productionAsset", a["id"])
+        require(member.identify().sha256 == a["sha256"], "failed", "READBACK", a["uri"])
+    if req["target"] == "ostfp@1.2.0":
+        output = _write_legacy(score, project_id, channels, regions, descriptors, assets, bindings,
+                               files[1:], limits, require)
+        warn("LEGACY_PROJECTION", "manifest.json")
+    report = dict(profile=PROFILE, sourceSha256=sha256(data).hexdigest(), outputSha256=sha256(output).hexdigest(),
+                  ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
+                  audioRegions=len(regions), projectionChecked=True, staticMixChecked=True,
+                  notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
+    return dict(source=req["source"], target=req["target"], options=opts, report=report,
+                warnings=list(warnings.values())), output

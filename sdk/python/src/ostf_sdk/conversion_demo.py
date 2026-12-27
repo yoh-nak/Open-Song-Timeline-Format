@@ -29,7 +29,9 @@ def main():
     parser.add_argument("--large-media", action="store_true")
     parser.add_argument("--project-id")
     parser.add_argument("--fallback-bpm", type=int)
-    parser.add_argument("--score-daw", action="store_true")
+    daw = parser.add_mutually_exclusive_group()
+    daw.add_argument("--score-daw", action="store_true")
+    daw.add_argument("--production-daw", action="store_true")
     parser.add_argument("--ppq", type=int)
     parser.add_argument("--velocity", type=int)
     parser.add_argument("--accept-loss", action="store_true")
@@ -64,6 +66,8 @@ def main():
                 fields["options"]["voiceIds"] = args.voice
         if args.fallback_bpm is not None:
             fields.setdefault("options", {})["fallbackBpm"] = args.fallback_bpm
+        if args.production_daw:
+            fields.setdefault("options", {})["profile"] = "production-daw-v1"
         if args.score_daw:
             fields.setdefault("options", {})["profile"] = "score-daw-v1"
         if args.ppq is not None:

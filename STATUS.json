@@ -30557,6 +30557,22 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionProductionDawV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "0cff58753c9e001eb9f68e698145b763f00aa151",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "0ae5875484eb2eb0ff91500e9ca771f7a369e3158e21206aec617dca811225e0",
+    "localImportZipSha256": "6f60ff6f38cf05bc9d96e3bde6e573b399a2bc838aee375498fe0ddf4e43a692",
+    "scope": "Branch preview production-daw-v1. OSTFP 2.0.0 (Core 6.0.0, Production Session 0.8.0) and DAWproject 1.0 mixed exchange, DAWproject to fresh OSTFP 1.2.0 (Core 5.2.0, Production Session 0.5.0). Separate melodic tracks and bound native WAV crops with direct static mixing.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed wheel 64 passed and 3 skipped before extras, 67 passed with extras. 10 CLI, 5 render, 78 C++ matches. 13 catalog tests.",
+      "Studio 81ffa2032be9b7ea5f2c0c8289d37f6c30557d1a tests/sdk_conversion.py --all-routes has no save cases for the two new targets. Temporary test copy with two extra calls saved 89/89 with temporary ZIP built by tools/bundle_sdk_python.py. Studio source, test and pinned bundle unchanged.",
+      "examples/sdk/conversion-host/check_production_daw.py through temporary host preview and acceptance, both DAWproject XSDs, --dawproject-file native resave and SDK reimport to both OSTFP targets. 960 PPQ, 4 notes, 3 tracks, 2 regions, 48044 WAV bytes exact, 120 to 87.5 BPM, 4/4 to 3/4, pan tolerance 1e-6, gain tolerance 1e-5 dB. --large-media independent SDK test rejected 6296324 bytes at default cap then matched 6 MiB PCM via both targets.",
+      "Temporary C++ reader probe using existing native test objects (OstfpPreview.obj SHA256 5a34030cd8c17aef4d206ef196c76b21517163b4a94c998a92f05ef4d7793ad0). readOstfpPreview with inspection returned overview only for 2.0.0, editable project for 1.2.0, 3 tracks, region ticks 480+960 and 3360+840, frames 1000+12000 and 5000+14400, fades 48/96 and second muted. No GUI or playback claim."
+    ],
+    "remaining": "Original normal host actions unchanged. No production export from 1.2, no legacy full-schema guarantee, hybrid tracks, fit, automation, devices, continuous ramps, GUI, external playback or macOS arm64 tests in this profile. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_production_daw.py --large-media on macOS arm64. Add bounded legacy Production Session input and compare regular import and save in the consuming host."
+  },
   "conversionScoreDawV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "79b56a714118d7292788b9a0c8bfa8579563a295",

@@ -65,6 +65,9 @@ def capabilities(large=False):
                              constantTempo=False, timeUnit="beats", maxAssets=64)
                         for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes() + score_midi.routes() + pcm.routes() + chordpro.routes() + voice_input.routes())
     result["routes"].extend(package.routes(result["routes"]))
+    for target in ("ostfp@2.0.0", "ostfp@1.2.0"):
+        result["routes"].append(dict(source=DAW, target=target, profile="production-daw-v1",
+                                     options=["ppq", "projectId", "profile"], nativeAudioRegions=256, staticMixer=True))
     if large:
         media.describe(result["routes"], pcm.codec() is not None)
         result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)
@@ -214,6 +217,9 @@ def prepare(req, data, *, large=False):
     if src in arrangement.TARGETS and dst == CORE:
         require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return voice_input.convert(src, data, require)
+    if src == DAW and dst in ("ostfp@2.0.0", "ostfp@1.2.0"):
+        from ._daw_production import convert as mixed
+        return mixed(req, data, outgoing, require)
     if src in package.VERSIONS or (src, dst) in package.WRITERS:
         return package.convert(req, data, require, prepare, incoming)
     if src in arrangement.SOURCES and dst == chordpro.TARGET:
