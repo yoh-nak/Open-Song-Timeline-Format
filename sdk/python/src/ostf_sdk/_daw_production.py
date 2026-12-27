@@ -241,10 +241,10 @@ def convert(req, data, budget, require):
                 regions.append(region)
                 c.remove(c[0])
     require(regions and len(files) == len(model["assets"]), "unsupported", "LAYOUT", "/project")
-    score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn)
+    score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn, has_audio=True)
     require(all(row["points"][-1]["atTick"] <= score["timeline"]["duration"] for row in automation),
             "unsupported", "PAN_END", "/project/Arrangement")
-    score_daw.project(score, None, 92, require, warn)
+    score_daw.project(score, None, 92, require, warn, has_audio=True)
 
     def encode(obj):
         return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()

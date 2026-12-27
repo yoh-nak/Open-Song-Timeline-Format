@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionRecordingOnlyV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "8494b6ad11087f9222287cd453b30b3988d0b8ce",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "de61a2ca0a41356b7c1b8e8e368313596b414ddc256e72fc8925b60ef412f1ca",
+    "localImportZipSha256": "69e7ea065aef1bf023f933f39462db67bd165cc3c7bfafb0bfc0a319f51c0558",
+    "scope": "Development after 1.1.29. production-daw-v1 audioOnly capability for DAWproject 1.0 and OSTFP 1.2.0/2.0.0 both ways. No placeholder notes. Score-only routes still reject NO_NOTES.",
+    "checks": [
+      "Windows x64 CPython 3.12 MSVC C++20. Installed wheel initial 72 passes and 3 optional skips. Final with extras 76 worker passes, CLI 10, render 5, C++ 86 matches, catalog 13.",
+      "examples/sdk/conversion-host/check_production_daw.py one recording, two regions, zero notes, shared WAV, linear pan and empty tail. sdk/python/tests/test_conversion_worker.py two tracks with shared WAV at exact end tick 4200. Both package editions.",
+      "Temporary file-copy host at d14e19e12ddc5be4c4db2961a29345ff1221621e with three supplementary save cases, 90 routes. Editable 1.2 native open. Native DAWproject resave passed both XSDs and SDK reimport, 960 PPQ, 7680 ticks, WAV, regions, pan and clock matched without notes."
+    ],
+    "remaining": "Requires a score track and a bound audio region. Hybrid audio and notes on the same track not supported. Normal save paths unchanged, GUI and macOS arm64 untested. PDF recognition excluded.",
+    "next": "Check note-only DAWproject to editable package without audio and compare native mixer retention. Run python examples/sdk/conversion-host/check_production_daw.py."
+  },
   "conversionMutedPrintsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "de41ab263f432dc4a0c67dfc588eb4670293e388",

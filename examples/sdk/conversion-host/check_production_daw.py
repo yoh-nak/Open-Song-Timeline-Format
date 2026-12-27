@@ -17,10 +17,16 @@ IMPORT = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(ppq=960, pro
 LEGACY = dict(source="ostfp@1.2.0", target=worker.DAW)
 
 
-def fixture(change=None, standalone=False, large=False):
+def fixture(change=None, standalone=False, large=False, *, audio_only=False):
     score = json.loads(score_fixture())
-    if not standalone:
+    if not standalone or audio_only:
         score["tracks"].append(dict(id="mic", name="Mic", trackType="melodic", clips=[]))
+    if audio_only:
+        score["tracks"] = [score["tracks"][-1]]
+        if standalone:
+            score["timeline"]["duration"] = 4200
+            last = score["timeline"]["sections"][-1]
+            last["duration"] = 4200 - last["start"]
     raw = json.dumps(score).encode()
     buf = BytesIO()
     with wave.open(buf, "wb") as w:
@@ -37,12 +43,16 @@ def fixture(change=None, standalone=False, large=False):
                 for t in score["tracks"]]
     if standalone:
         channels.append(dict(defaults, id="stripmic", kind="audioTrack", outputChannelId="master"))
+        if audio_only:
+            channels[-1].update(id="right", name="Right")
     channels.append(dict(defaults, id="master", kind="master"))
     channels[0].update(gainDb=-6, pan=-0.25)
     regions = [dict(id=f"r{i}", channelId="stripmic", sourceAssetId="source", playbackMode="native",
                     startTick=start, durationTicks=length, sourceStartFrame=1000+i*4000,
                     sourceFrameCount=count, gainDb=0, mute=bool(i), fadeInTicks=48, fadeOutTicks=96)
                for i, (start, length, count) in enumerate([(480, 960, 12000), (3360, 840, 14400)])]
+    if standalone and audio_only:
+        regions[1]["channelId"] = "right"
     prod = dict(profile="OSTF-Production-Session", profileVersion="0.8.0",
                 score=dict(formatVersion="6.0.0", sha256=sha256(raw).hexdigest()),
                 channels=channels, devices=[], audioRegions=regions,
@@ -75,7 +85,13 @@ def add_pan(session):
         for i, (key, mode) in enumerate([("stript0", "step"), ("stripmic", "linear")])]
 
 
-def verify(source, result):
+def recordings(session):
+    add_pan(session)
+    session["automation"] = session["automation"][1:]
+
+
+def verify(source, result, *, audio_only=False):
+    mic = 0 if audio_only else 2
     from check_score_daw import projection
     with ZipFile(BytesIO(source)) as before, ZipFile(BytesIO(result)) as after:
         old = json.loads(before.read("session.json"))
@@ -94,16 +110,38 @@ def verify(source, result):
             for key in ("startTick", "durationTicks", "sourceStartFrame", "sourceFrameCount",
                         "fadeInTicks", "fadeOutTicks", "mute", "gainDb", "playbackMode"):
                 assert a[key] == b[key], (key, a[key], b[key])
-            assert b["channelId"] == new["channels"][2]["id"]
+            assert b["channelId"] == new["channels"][mic]["id"]
             assert b["sourceAssetId"] == new["assets"][0]["id"]
-        assert new["channels"][2]["trackId"] == json.loads(after.read("score.ostf"))["tracks"][2]["id"]
+        assert new["channels"][mic]["trackId"] == json.loads(after.read("score.ostf"))["tracks"][mic]["id"]
+        if audio_only:
+            tracks = json.loads(after.read("score.ostf"))["tracks"]
+            assert len(tracks) == 1 and tracks[0]["name"] == "Mic" and not tracks[0]["clips"]
         for a, b in zip(old["channels"], new["channels"], strict=True):
             assert abs(a["gainDb"] - b["gainDb"]) <= 1e-5
             assert abs(a["pan"] - b["pan"]) <= 1e-6
             assert (a["mute"], a["solo"]) == (b["mute"], b["solo"])
 
 
+def check_recordings():
+    source = fixture(recordings, audio_only=True)
+    meta, daw = worker.prepare(EXPORT, source)
+    assert meta["report"]["notes"] == 0
+    for target, route in (("ostfp@1.2.0", LEGACY), ("ostfp@2.0.0", EXPORT)):
+        info, package = worker.prepare(dict(IMPORT, target=target), daw)
+        assert info["report"]["notes"] == 0 and info["report"]["tracks"] == 1
+        verify(source, package, audio_only=True)
+        _, daw = worker.prepare(route, package)
+        with ZipFile(BytesIO(daw)) as z:
+            from xml.etree import ElementTree as ET
+            root = ET.fromstring(z.read("project.xml"))
+            assert not root.findall(".//Notes") and len(root.findall(".//Audio")) == 2
+            assert [(float(c.get("time")), float(c.get("duration"))) for c in root.iter("Clip")
+                    if not len(c)] == [(4.375, 3.625)]
+    print("One recording track, no notes, two regions and timeline tail matched")
+
+
 def check():
+    check_recordings()
     for standalone in (False, True):
         source = fixture(add_pan, standalone=standalone)
         _, daw = worker.prepare(EXPORT, source)

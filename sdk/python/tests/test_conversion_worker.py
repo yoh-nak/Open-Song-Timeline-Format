@@ -856,6 +856,49 @@ class Worker(unittest.TestCase):
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
 
+    def test_production_audio_only(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as mix
+        src = mix.fixture(mix.recordings, audio_only=True)
+        info, daw = convert(mix.EXPORT, src)
+        self.assertEqual((info["report"]["notes"], info["report"]["tracks"]), (0, 1))
+        for target in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            _, pkg = convert(dict(mix.IMPORT, target=target), daw)
+            mix.verify(src, pkg, audio_only=True)
+        score = dict(source=worker.CORE, target=worker.DAW, options=dict(profile="score-daw-v1"))
+        with ZipFile(BytesIO(src)) as z:
+            self.failure(score, z.read("score.ostf"), "unsupported", "NO_NOTES")
+        empty = mix.fixture(lambda session: session["audioRegions"].clear(), audio_only=True)
+        self.failure(mix.EXPORT, empty, "unsupported", "NO_AUDIO")
+        routes = worker.capabilities()["routes"]
+        self.assertEqual({(r["source"], r["target"]) for r in routes if r.get("audioOnly")},
+                         {(a, b) for p in ("ostfp@1.2.0", "ostfp@2.0.0")
+                          for a, b in ((p, worker.DAW), (worker.DAW, p))})
+
+    def test_production_recording_end(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as mix
+        src = mix.fixture(standalone=True, audio_only=True)
+        _, daw = convert(mix.EXPORT, src)
+        for target, route in (("ostfp@1.2.0", mix.LEGACY), ("ostfp@2.0.0", mix.EXPORT)):
+            _, pkg = convert(dict(mix.IMPORT, target=target), daw)
+            with ZipFile(BytesIO(pkg)) as z:
+                score = json.loads(z.read("score.ostf"))
+                self.assertEqual(score["timeline"]["duration"], 4200)
+                self.assertEqual([t["name"] for t in score["tracks"]], ["Mic", "Right"])
+                session = json.loads(z.read("session.json"))
+                self.assertEqual(len(session["assets"]), 1)
+                self.assertEqual([r["channelId"] for r in session["audioRegions"]],
+                                 [c["id"] for c in session["channels"] if c["kind"] == "track"])
+            _, daw = convert(route, pkg)
+            with ZipFile(BytesIO(daw)) as z:
+                from xml.etree import ElementTree as ET
+                root = ET.fromstring(z.read("project.xml"))
+                self.assertEqual(len(root.findall(".//Clip")), 2)
+                self.assertEqual(len(root.findall(".//Clip/Audio")), 2)
+
     def test_production_timing(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

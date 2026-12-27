@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """OSTFP native region and melodic track projection. No filesystem resolution."""
 from base64 import b64encode
+from fractions import Fraction
 from hashlib import sha256
 import json
 from xml.etree import ElementTree as ET
@@ -68,7 +69,7 @@ def convert(req, data, score, path, budget, require):
     source = "ostf@5.2.0" if legacy else score_daw.CORE
     meta, notes = score_daw.convert(source, archive.DAW, score, None,
                                     dict(profile=score_daw.PROFILE, missingVelocity=opts.get("missingVelocity", 92)),
-                                    require)
+                                    require, has_audio=True)
     model = archive.unpack(notes, require)
     _, root = archive.pack(model, require)
     structure = root.find("Structure")
@@ -156,6 +157,20 @@ def convert(req, data, score, path, budget, require):
                     "invalid", "PAN_POINT", cp+f"/points/{j}")
             previous = at
             ET.SubElement(curve, "RealPoint", time=beat(at, ppq), value=str((value+1)/2), interpolation=mode)
+    # The score projection pads its timeline with one empty clip. Keep only
+    # the tail beyond the recording so the padding cannot cover real audio.
+    if not meta["report"]["notes"]:
+        last = max(r["startTick"] + r["durationTicks"] for r in regions)
+        end = core["timeline"]["duration"]
+        for group in groups.values():
+            for padding in list(group):
+                if padding.tag != "Clip" or len(padding):
+                    continue
+                if last >= end:
+                    group.remove(padding)
+                elif Fraction(padding.get("time")) < Fraction(last, ppq):
+                    padding.set("time", beat(last, ppq))
+                    padding.set("duration", beat(end-last, ppq))
     cache = {}
     edits = {}
     fits = 0

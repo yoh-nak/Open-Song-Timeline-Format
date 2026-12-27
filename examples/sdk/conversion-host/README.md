@@ -773,7 +773,7 @@ python -m ostf_sdk.conversion_demo ./client.exe mixed.dawproject dawproject@1.0 
 
 The demo compares preview and acceptance in memory. Hosts own saving. The optional large test uses 6 MiB of deterministic noise as a byte fixture. Do not audition it. It checks the default frame refusal and both package targets in large mode. Inspect the route's `productionProfile` on export and `profile` on import. The published 1.1.29 package predates this addition. Existing score-only defaults are unchanged. Existing score clock and gate limits apply, including an import grid tolerance of 0.000001 tick. Pass the original PPQ explicitly when known. Import defaults to 480 PPQ and a project ID derived from the first 24 hex characters of the input SHA-256.
 
-Use one matching Production Session with direct master outputs or [stereo routing](#production-routing), at least one melodic note and separate native or [fitted](#production-timing) mono or stereo PCM WAV regions. Track-linked and independent audio channels export. Import produces track-linked channels. Up to 64 regular tracks, 64 WAV assets and 256 regions within the frame budget. Use `--large-media` on both ends for the larger limits above. Check bindings and hashes before export. The output is a new projection. Keep the original for other companions, unused media, original IDs, colors, lyrics and expression. No plug-in or audible playback claim.
+Use one matching Production Session with direct master outputs or [stereo routing](#production-routing), at least one native or [fitted](#production-timing) mono or stereo PCM WAV region and optional melodic notes on separate tracks. See [recordings without notes](#recordings-only). Track-linked and independent audio channels export. Import produces track-linked channels. Up to 64 regular tracks, 64 WAV assets and 256 regions within the frame budget. Use `--large-media` on both ends for the larger limits above. Check bindings and hashes before export. The output is a new projection. Keep the original for other companions, unused media, original IDs, colors, lyrics and expression. No plug-in or audible playback claim.
 
 | Fixture | Expected after reopening |
 |---|---|
@@ -855,3 +855,30 @@ To exchange a printed clip that should stay silent when re-enabled, check for bo
 python -c "import check_production_timing as t; open('muted.ostfp','xb').write(t.gain(t.source(), mute=True))"
 python -m ostf_sdk.conversion_demo ./client.exe muted.ostfp ostfp@2.0.0 dawproject@1.0 --production-daw --render-regions --silence-muted-prints --accept-loss
 ```
+
+<a id="recordings-only"></a>
+## DAWproject 1.0 ↔ OSTFP 1.2 / 2.0 · audioOnly
+
+- 日本語　歌や楽器の録音だけを、仮のノートを追加せず交換できます。録音の終わりから曲末までの空白は、音を含まない区間として残します。2.0の書き出しでは `--production-daw` を指定します。
+- English · Exchange recordings without adding notes. An empty interval keeps the trailing silence after the last take. Select `--production-daw` for 2.0 export.
+- Español · Intercambie grabaciones sin añadir notas. Un intervalo vacío conserva el silencio tras la última toma. Para exportar desde 2.0, use `--production-daw`.
+- 简体中文 · 仅交换录音，无需添加音符。最后一段录音到曲末的空白由空区间保留。从 2.0 导出时请指定 `--production-daw`。
+
+Check the route capability `audioOnly: true` for [production-daw-v1](#production-daw). It is a capability, not a request option. Keep the score and at least one track even when its note clips are empty. Use at least one bound audio region. Missing recordings (`NO_AUDIO`) and a track combining note clips with recordings (`HYBRID_TRACK` on export) remain unsupported. The score-only profile still rejects a score without notes (`NO_NOTES`). Reopen using the source PPQ. Inspect `report.notes`, `report.audioRegions` and loss warnings before saving a copy.
+
+```sh
+python check_production_daw.py
+python -c "import check_production_daw as t; b=t.fixture(t.recordings,audio_only=True); open('mic.ostfp','xb').write(b); open('mic.dawproject','xb').write(t.worker.prepare(t.EXPORT,b)[1])"
+python -m ostf_sdk.conversion_demo ./client.exe mic.ostfp ostfp@2.0.0 dawproject@1.0 --production-daw --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe mic.dawproject dawproject@1.0 ostfp@1.2.0 --ppq 960 --accept-loss
+```
+
+[Fixture](check_production_daw.py) · Windows x64 · 960 PPQ · 24 kHz mono PCM16
+
+| Ticks | Source frames | Playback |
+|---|---|---|
+| 480–1440 | 1000–13000 | First region |
+| 3360–4200 | 5000–19400 | Second region muted |
+| 4200–7680 | None | Empty tail, 3.625 beats |
+
+The two-track boundary test uses the same WAV with an independent second channel. It ends at tick 4200 with exactly two audio clips. Both editions reuse one embedded WAV. These checks compare file content. They do not measure playback.

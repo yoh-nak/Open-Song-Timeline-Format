@@ -23,7 +23,7 @@ def routes():
             dict(common, source=DAW, target=CORE, options=["profile", "ppq"])]
 
 
-def project(score, ids, velocity, require, warn):
+def project(score, ids, velocity, require, warn, *, has_audio=False):
     def integer(value, low, high, path):
         require(type(value) is int and low <= value <= high, "invalid", "RANGE", path)
         return value
@@ -144,7 +144,7 @@ def project(score, ids, velocity, require, warn):
                     el.set("rel", str(integer(note["releaseVelocity"], 0, 127, np)/127))
                 count += 1
                 require(count <= 60000, "limit", "NOTES", np)
-    require(count, "unsupported", "NO_NOTES", "/tracks")
+    require(count or (has_audio and first is not None), "unsupported", "NO_NOTES", "/tracks")
     if latest < end:
         ET.SubElement(first, "Clip", time=beat(latest, ppq), duration=beat(end-latest, ppq))
     for k in ("lyrics", "harmony", "resources", "automation", "mixer", "notation", "extensions", "soundSlots"):
@@ -152,7 +152,7 @@ def project(score, ids, velocity, require, warn):
             warn("NOT_TRANSFERRED", "/"+k)
     return dict(version=1, title=score["song"]["title"], project=archive.tree(root), assets={})
 
-def recover(model, root, ppq, require, warn):
+def recover(model, root, ppq, require, warn, *, has_audio=False):
     def tick(text, path):
         exact = Fraction(text) * ppq
         value = round(exact)
@@ -229,7 +229,7 @@ def recover(model, root, ppq, require, warn):
                     clip["notes"].append(note)
                 target["clips"].append(clip)
     visit(arrangement.find("Lanes"))
-    require(count, "unsupported", "NO_NOTES", "/project/Arrangement")
+    require(count or (has_audio and length > 0), "unsupported", "NO_NOTES", "/project/Arrangement")
     clock = dict(duration=length, sections=[], barOrigin=0)
     for tag, field in (("Tempo", "tempoChanges"), ("TimeSignature", "meterChanges")):
         path = "/project/Transport/"+tag
@@ -261,7 +261,7 @@ def recover(model, root, ppq, require, warn):
                 harmony=dict(chords=[], scales=[]), lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[]))
 
 
-def convert(src, dst, data, ids, opts, require):
+def convert(src, dst, data, ids, opts, require, *, has_audio=False):
     exporting = src in (CORE, "ostf@5.2.0")
     allowed = {"profile", "missingVelocity"} if exporting else {"profile", "ppq"}
     require(set(opts) <= allowed and (exporting or ids is None), "unsupported", "OPTION", "/options")
@@ -285,7 +285,7 @@ def convert(src, dst, data, ids, opts, require):
         velocity = opts.get("missingVelocity", 92)
         require(type(velocity) is int and 1 <= velocity <= 127, "invalid", "VELOCITY", "/options/missingVelocity")
         ppq = source["ppq"]
-        model = project(source, ids, velocity, require, warn)
+        model = project(source, ids, velocity, require, warn, has_audio=has_audio)
         output, _ = archive.pack(model, require)
         require(archive.unpack(output, require) == model, "failed", "READBACK", "/project")
     else:
@@ -312,9 +312,9 @@ def convert(src, dst, data, ids, opts, require):
         model = project(score, None, 92, require, warn)
     require(len(output) <= LIMIT, "limit", "OUTPUT", "/")
     _, root = archive.pack(model, require)
-    reopened = recover(model, root, ppq, require, warn)
+    reopened = recover(model, root, ppq, require, warn, has_audio=has_audio)
     if exporting:
-        require(project(reopened, None, velocity, require, warn) == model, "failed", "READBACK", "/project")
+        require(project(reopened, None, velocity, require, warn, has_audio=has_audio) == model, "failed", "READBACK", "/project")
     else:
         _inspect_edition_core(ByteSequence.capture(output, LIMIT))
         require(score == reopened, "failed", "READBACK", "/tracks")

@@ -74,6 +74,13 @@ def check(client):
         legacy = worker.prepare(dict(mixed.IMPORT, target="ostfp@1.2.0"), incoming.read_bytes())[1]
         package_input.write_bytes(legacy)
         run([package_input, "ostfp@1.2.0", worker.DAW, "--production-daw", "--accept-loss"])
+        package_input.write_bytes(mixed.fixture(mixed.recordings, audio_only=True))
+        run([package_input, "ostfp@2.0.0", worker.DAW, "--production-daw", "--accept-loss"])
+        incoming.write_bytes(worker.prepare(mixed.EXPORT, package_input.read_bytes())[1])
+        run([incoming, worker.DAW, "ostfp@1.2.0", "--ppq", "960", "--accept-loss"])
+        package_input.write_bytes(worker.prepare(dict(mixed.IMPORT, target="ostfp@1.2.0"), incoming.read_bytes())[1])
+        run([package_input, "ostfp@1.2.0", worker.DAW, "--accept-loss"])
+        run([incoming, worker.DAW, "ostfp@2.0.0", "--ppq", "960", "--accept-loss"])
         import check_production_timing as timing
         package_input.write_bytes(timing.gain(timing.source()))
         run([package_input, "ostfp@2.0.0", worker.DAW, "--production-daw", "--render-regions", "--accept-loss"])

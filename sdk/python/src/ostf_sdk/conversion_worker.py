@@ -80,7 +80,7 @@ def capabilities(large=False):
             route["options"] = [*route["options"], "renderRegions"]
             if route["target"] == DAW:
                 route["options"].append("silenceMutedPrints")
-            route.update(editableFit=["followRate", "preserve"], renderBits=24, maxRenderedRegions=64,
+            route.update(audioOnly=True, editableFit=["followRate", "preserve"], renderBits=24, maxRenderedRegions=64,
                          renderPreservePitch=backend() is not None)
         if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):
             route.update(embeddedWarps=True, playStop=True, audioReferences=True,
