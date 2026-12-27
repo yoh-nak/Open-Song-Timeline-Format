@@ -570,6 +570,17 @@ Check the target route's options before use. All switches default to off.
 - `defaultChannel` (1–16) replaces only the melodic index fallback. In single-track mode it defaults to 1. Drum fallback remains 10. Event channels precede `channels`, then track MIDI channel and fallback. Repeat `--channel ID NUMBER` for distinct selected IDs.
 - `meterBytes` sets the last two bytes of each time signature event, MIDI clocks per click and notated 32nd notes per quarter, each 1–255. Default `[24,8]`. Invalid pairs and use with `trackOnly` return `METER_BYTES`. Score import drops non-default click parameters (`METRONOME_LOSS`). Use the MIDI event exchange to preserve those bytes.
 
+<a id="midi-chords"></a>
+
+### MIDI chord markers · コード記号 · Marcadores de acordes · 和弦标记
+
+`python examples/sdk/conversion-host/check_midi_chords.py` · `--chord-marker-track Harmony` · `{"options":{"chordMarkerTrack":"Harmony"}}`
+
+- EN · For a backing part with Dm7 and Bbmaj7/D, use the same exact, unique single-channel track name both ways. SMF 1 writes a marker immediately before the note attack. SMF 0/1 reads its duration from simultaneous notes of equal length. IDs regenerate. Without this option markers stay metadata and score chords are lost on export.
+- 日本語 · Dm7とBbmaj7/Dを伴奏と一緒に渡すには、往復とも1チャンネルのトラックを重複のない名前で指定します。SMF 1では発音直前にマーカーを書き、SMF 0/1では同時に始まる同じ長さの音からコードの長さを復元します。IDは再生成します。未指定時はマーカーをコードとして読まず、書出時にコード情報が失われます。
+- ES · Para acompañar con Dm7 y Bbmaj7/D, indique en ambos sentidos el nombre único de una pista de un canal. SMF 1 escribe el marcador justo antes del ataque. SMF 0/1 toma la duración de notas simultáneas de igual longitud. Se regeneran los ID. Sin la opción se ignoran los marcadores y se pierden los acordes al exportar.
+- 中文 · 往返转换 Dm7 和 Bbmaj7/D 伴奏时，请指定同名单通道轨，轨名必须唯一。SMF 1 在起音前写入标记，SMF 0/1 从同时起音且等长的音符恢复和弦时长。重新生成 ID。未指定时不解析标记，导出时丢失和弦信息。
+
 <a id="chordpro"></a><a id="chordpro.ja"></a><a id="chordpro.es"></a><a id="chordpro.zh"></a>
 ### ChordPro
 

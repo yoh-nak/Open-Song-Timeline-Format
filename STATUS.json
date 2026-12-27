@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMidiChordsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "f43505aa3f6a683e3bc2e97f8f1d2bbdacd90094",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "b02bcb0c26339be394b7b64ffcdd1d5a8a48831eaba7bfb247a2388ee65f8c0b",
+    "localImportZipSha256": "f96567abe2dc530ee01be2a890143c8dc8e26530fbdccd8b0624db722c1e4c9b",
+    "scope": "After 1.1.29: score-midi-v1 optional chordMarkerTrack for note-aligned SMF 1 export and SMF 0/1 import. sdk/python/src/ostf_sdk/_midi_chords.py and _score_midi.py. Existing timing illustrations still apply because labels use existing note gates.",
+    "checks": [
+      "Windows x64 wheel with optional dependencies: 85 worker, 10 CLI, 5 render tests. Catalog 13 tests.",
+      "Installed C++20 client matched in both directions. Compared b12365a MediaImport.cpp readMidi and GlobalTimelineEdit.h chord functions in isolated probe: 23 labels in two layouts matched, including a second slash chord. Rechecked 12 native export cases.",
+      "Temporary file host with bundled writer restored both chords after OSTF and OSTFP 2.0.0 to SMF 1 to Core. Original bytes unchanged."
+    ],
+    "remaining": "Normal save and drag paths unchanged. GUI/macOS unverified. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_midi_chords.py and compare native import channel and controller mapping before changing host defaults."
+  },
   "conversionMidiTracksV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "c4155ee3bc13d4d20acd5c3bde27caa4f38b29cf",

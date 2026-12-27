@@ -7,6 +7,7 @@ import json
 from fractions import Fraction
 
 from . import _midi_events as smf
+from . import _midi_chords as harmony
 from ._json import parse_json
 from ._vocal_arrangement import SOURCES
 
@@ -16,10 +17,10 @@ PAIRS = [(s, t) for s in SOURCES for t in smf.FILES] + [(s, CORE) for s in smf.F
 
 def _options(target):
     if target not in smf.FILES:
-        return ["overlap", "drumChannels"]
+        return ["overlap", "drumChannels", "chordMarkerTrack"]
     result = ["channels", "missingVelocity", "defaultChannel", "meterBytes"]
     if target == "smf@1":
-        result.extend(["trackOnly", "keepEmptyTracks"])
+        result.extend(["trackOnly", "keepEmptyTracks", "chordMarkerTrack"])
     return result
 
 
@@ -44,7 +45,9 @@ def control(status, data):
     return dict(type="pitchBend", value14=data[0] + (data[1] << 7))
 
 
-def import_score(model, require, warn, overlap, drums):
+def import_score(model, require, warn, overlap, drums, marker=None):
+    chord_track = harmony.marker_track(model, marker, require) if marker is not None else None
+    chords = []
     slots = {}
     tracks, tempos, meters = [], {}, {}
     title, duration, count = "", 1, 0
@@ -74,7 +77,7 @@ def import_score(model, require, warn, overlap, drums):
                             warn("METRONOME_LOSS", path)
                     require(table.setdefault(tick, value) == value, "unsupported", "CLOCK_CONFLICT", path)
                     duration = max(duration, tick+1)
-                elif meta != 47:
+                elif meta != 47 and not (meta == 6 and i == chord_track):
                     warn("LYRIC_LOSS" if meta == 5 else "META_LOSS", path)
                 continue
             if status >= 240:
@@ -111,6 +114,9 @@ def import_score(model, require, warn, overlap, drums):
                                      **control(status, data)))
                 duration = max(duration, tick+1)
         require(not active, "invalid", "MISSING_OFF", f"/tracks/{i}")
+        if i == chord_track:
+            require(len(parts) <= 1, "unsupported", "CHORD_CHANNELS", f"/tracks/{i}")
+            chords = harmony.recover(events, (n for notes, _ in parts.values() for n in notes), require, i)
         for channel, (notes, controls) in sorted(parts.items()):
             ident = f"{i}.{channel}"
             label = (name or f"MIDI {i+1}") + (f" / Ch {channel}" if not name or len(parts) > 1 else "")
@@ -129,7 +135,7 @@ def import_score(model, require, warn, overlap, drums):
                     tempoChanges=[dict(at=t, bpm=60000000/us) for t, us in sorted(tempos.items())],
                     meterChanges=[dict(at=t, numerator=n, denominator=d) for t, (n, d) in sorted(meters.items())])
     return dict(format="OSTF", version="6.0.0", ppq=model["ppq"], tracks=tracks, timeline=timeline,
-                song=dict(title=title or "MIDI"), soundSlots=list(slots.values()), resources=[], harmony=dict(chords=[], scales=[]),
+                song=dict(title=title or "MIDI"), soundSlots=list(slots.values()), resources=[], harmony=dict(chords=chords, scales=[]),
                 lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[]))
 
 
@@ -285,6 +291,9 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
     def warn(code, path):
         warnings.setdefault(code, dict(code=code, path=path))
 
+    marker = opts.get("chordMarkerTrack")
+    require("chordMarkerTrack" not in opts or isinstance(marker, str),
+            "invalid", "CHORD_TRACK", "/options/chordMarkerTrack")
     if importing:
         model = smf.decode(data, smf.FILES.index(src), require)
         smf.encode(model, model["format"], require)
@@ -292,7 +301,7 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         drums = opts.get("drumChannels", [])
         require(overlap in ("fifo", "reject") and isinstance(drums, list) and len(set(drums)) == len(drums)
                 and all(type(c) is int and 1 <= c <= 16 for c in drums), "invalid", "OPTION", "/options")
-        score = import_score(model, require, warn, overlap, drums)
+        score = import_score(model, require, warn, overlap, drums, marker)
         output = json.dumps(score, ensure_ascii=False, separators=(",", ":")).encode()
         require(len(output) <= budget, "limit", "OUTPUT", "/")
         _inspect_edition_core(ByteSequence.capture(output, budget))
@@ -306,16 +315,28 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         score = json.loads(data)
         require(score["format"] == "OSTF" and score["version"] == src.split("@")[1], "invalid", "BINDING", "/version")
         model = export_score(score, smf.FILES.index(dst), ids, opts, require, warn)
+        original_chords = score.get("harmony", {}).get("chords", [])
+        if marker is not None:
+            harmony.insert(model, marker, original_chords, require)
+        elif original_chords:
+            warn("CHORD_LOSS", "/harmony/chords")
         output = smf.encode(model, model["format"], require)
         reopened = smf.decode(output, model["format"], require)
         require(reopened == model, "failed", "READBACK", "/")
-        score = import_score(reopened, require, warn, "fifo", [])
+        score = import_score(reopened, require, warn, "fifo", [], marker)
+        if marker is not None:
+            restored = score["harmony"]["chords"]
+            require(all(a["duration"] == b["duration"] for a, b in
+                        zip(sorted(original_chords, key=lambda c: c["start"]), restored, strict=True)),
+                    "unsupported", "CHORD_DURATION", "/harmony/chords")
         losses = ["lyrics", "audio", "mixer", "clip layout", "source IDs", "take history", "articulation", "routing"]
     warn("PERFORMANCE_ONLY", "/tracks")
     report = dict(profile="score-midi-v1", sourceSha256=sha256(data).hexdigest(),
                   outputSha256=sha256(output).hexdigest(), ppq=model["ppq"], projectionChecked=True,
                   tracks=len(score["tracks"]), notes=sum(len(t["clips"][0]["notes"]) for t in score["tracks"]),
                   notPreserved=losses)
+    if marker is not None:
+        report["chordMarkers"] = len(score["harmony"]["chords"])
     if not importing:
         report.update(smfTracks=len(model["tracks"]), conductorOmitted=opts.get("trackOnly", False))
         if report["conductorOmitted"]:

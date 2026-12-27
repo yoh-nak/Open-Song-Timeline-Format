@@ -195,6 +195,14 @@ def check(client):
             incoming.write_bytes(worker.prepare(dict(source=worker.CORE, target=target), source.read_bytes())[1])
             run([incoming, target, worker.CORE, "--overlap", "fifo", "--accept-loss"])
             print("PASS score-midi-v1", target, "both ways", flush=True)
+        from check_midi_chords import fixture as chord_score
+        harmony = Path(tmp) / "harmony.ostf"
+        harmony.write_bytes(chord_score())
+        run([harmony, worker.CORE, "smf@1", "--chord-marker-track", "Harmony", "--accept-loss"])
+        markers = Path(tmp) / "markers.mid"
+        markers.write_bytes(worker.prepare(dict(source=worker.CORE, target="smf@1",
+                                                options=dict(chordMarkerTrack="Harmony")), harmony.read_bytes())[1])
+        run([markers, "smf@1", worker.CORE, "--chord-marker-track", "Harmony", "--accept-loss"])
         from check_midi_tracks import fixture as midi_tracks
         selected = Path(tmp) / "part.ostf"
         selected.write_bytes(midi_tracks())

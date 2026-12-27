@@ -1532,6 +1532,27 @@ class Worker(unittest.TestCase):
         self.failure(route, file("80808080"), "invalid", "VLQ")
         self.failure(route, file("00ff2f00"), "invalid", "AFTER_END")
 
+    def test_midi_chord_markers(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_midi_chords as midi
+        midi.check()
+        req = dict(source=worker.CORE, target="smf@1", options=dict(chordMarkerTrack="Harmony"))
+        src = midi.fixture()
+        _, data = convert(req, src)
+        load = dict(source="smf@1", target=worker.CORE, options=req["options"])
+        self.failure(load, data.replace(b"Dm7", b"\xffm7"), "invalid", "CHORD_LABEL")
+        self.failure(load, data.replace(b"Dm7", b"Dxx"), "unsupported", "CHORD_LABEL")
+        self.failure(dict(req, options=dict(chordMarkerTrack="Other")), src, "unsupported", "CHORD_TRACK")
+        for field, value, code in [("duration", 120, "CHORD_DURATION"), ("start", 481, "CHORD_ATTACK"),
+                                   ("label", "Em7", "CHORD_SPELLING")]:
+            score = json.loads(src)
+            score["harmony"]["chords"][0][field] = value
+            self.failure(req, json.dumps(score).encode(), "unsupported", code)
+        score = json.loads(src)
+        score["tracks"][0]["clips"][1]["notes"][0]["channel"] = 2
+        self.failure(req, json.dumps(score).encode(), "unsupported", "CHORD_CHANNELS")
+
     def test_midi_selected_part(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

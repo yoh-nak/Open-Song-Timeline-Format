@@ -34,6 +34,7 @@ def main():
     parser.add_argument("--track-only", action="store_true", help="Export one SMF 1 track without a conductor.")
     parser.add_argument("--keep-empty-tracks", action="store_true")
     parser.add_argument("--default-channel", type=int)
+    parser.add_argument("--chord-marker-track", help="Exact name of a track with note-aligned chord markers.")
     parser.add_argument("--meter-bytes", nargs=2, type=int, metavar=("CLOCKS", "THIRTY_SECONDS"))
     parser.add_argument("--channel", nargs=2, action="append", metavar=("TRACK_ID", "CHANNEL"))
     parser.add_argument("--large-media", action="store_true")
@@ -133,6 +134,8 @@ def main():
             fields.setdefault("options", {})["keepEmptyTracks"] = True
         if args.meter_bytes is not None:
             fields.setdefault("options", {})["meterBytes"] = args.meter_bytes
+        if args.chord_marker_track is not None:
+            fields.setdefault("options", {})["chordMarkerTrack"] = args.chord_marker_track
         if args.default_channel is not None:
             fields.setdefault("options", {})["defaultChannel"] = args.default_channel
         if args.channel:

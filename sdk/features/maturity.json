@@ -320,19 +320,19 @@
     "target": "../../examples/sdk/conversion-host/README.md#score-midi{lang}",
     "en": [
       "Score MIDI exchange · SMF 0/1",
-      "Windows x64 C++20. 1,914 notes on 8 tracks matched with FIFO in SMF 0/1. SMF 1 supports a single part or retaining empty tracks. Overlaps require a choice."
+      "Windows x64 C++20. 1,914 notes on 8 tracks matched with FIFO in SMF 0/1. SMF 1 supports a single part or retaining empty tracks. Overlaps require a choice. Named chord markers supported."
     ],
     "ja": [
       "スコアとMIDIの相互変換 · SMF 0/1",
-      "Windows x64・C++20。SMF 0/1で8トラック1914音をFIFOで照合。SMF 1は演奏1本のみの書出と空トラック保持を選択可能。チャンネル別に復元。同音重複は要指定。"
+      "Windows x64・C++20。SMF 0/1で8トラック1914音をFIFOで照合。SMF 1は演奏1本のみの書出と空トラック保持を選択可能。チャンネル別に復元。同音重複は要指定。指定トラックのコード記号も往復。"
     ],
     "es": [
       "Intercambio de partitura MIDI · SMF 0/1",
-      "Windows x64 C++20. FIFO coincidió en 1914 notas de 8 pistas, SMF 0/1. SMF 1 permite una pista sin director o conservar vacías. Elegir cómo tratar solapes."
+      "Windows x64 C++20. FIFO coincidió en 1914 notas de 8 pistas, SMF 0/1. SMF 1 permite una pista sin director o conservar vacías. Elegir cómo tratar solapes. Marcadores de acordes opcionales."
     ],
     "zh": [
       "乐谱与 MIDI 互转 · SMF 0/1",
-      "Windows x64 C++20。两种格式以 FIFO 核对 8 轨 1914 音。SMF 1 可单轨导出或保留空轨。同音重叠需指定处理方式。"
+      "Windows x64 C++20。两种格式以 FIFO 核对 8 轨 1914 音。SMF 1 可单轨导出或保留空轨。同音重叠需指定处理方式。可按轨名往返转换和弦标记。"
     ]
   },
   "chordpro": {
