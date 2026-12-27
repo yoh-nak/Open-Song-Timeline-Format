@@ -10,7 +10,7 @@ from ._media_limits import ASSET_BYTES, MEDIA_BYTES
 from ._note_exchange import LIMIT
 
 
-def render_one(clip, raw, edit, clock, budget, require, path, work, volume=None):
+def render_one(clip, raw, edit, clock, budget, require, path, work, volume=None, *, silence=False):
     beat_at, seconds = clock
     audio = clip.find("Audio")
     require(clip.get("contentTimeUnit") == "seconds", "unsupported", "CONTENT_UNIT", path)
@@ -61,7 +61,8 @@ def render_one(clip, raw, edit, clock, budget, require, path, work, volume=None)
     start_beat, end_beat = float(at), float(end)
     frame = first
     clipped = 0
-    for i in range(count):
+    # A silent print keeps the validated duration and channel layout.
+    for i in range(0 if silence else count):
         if processed is None and frame >= last:
             if not loop:
                 break
@@ -105,11 +106,13 @@ def render_one(clip, raw, edit, clock, budget, require, path, work, volume=None)
     if volume is not None:
         report["printedVolume"] = dict(parameter=volume.parameter, unit=volume.unit,
                                         points=len(volume.times))
+    if silence:
+        report['silenced'] = True
     report.update(timing)
     return result, report
 
 
-def render_clips(root, model, edits, clock, large, require, warnings, print_volume=False):
+def render_clips(root, model, edits, clock, large, require, warnings, print_volume=False, *, silence_muted=False):
     require(isinstance(edits, list) and 1 <= len(edits) <= 64, "invalid", "EDITS", "/options/renderClips")
     volumes = {}
     if print_volume:
@@ -142,7 +145,7 @@ def render_clips(root, model, edits, clock, large, require, warnings, print_volu
         raw = source if large else b64decode(source, validate=True)
         require(edit.get("sourceSha256") == sha256(raw).hexdigest(), "stale", "ASSET_CHANGED", path + "/sourceSha256")
         data, report = render_one(clip, raw, edit, clock, min(budget, ASSET_BYTES), require, path, work,
-                                  volumes.get(index))
+                                  volumes.get(index), silence=silence_muted and clip.get("enable") == "false")
         budget -= len(data)
         name = "audio/" + report["sha256"] + ".wav"
         encoded = data if large else b64encode(data).decode("ascii")

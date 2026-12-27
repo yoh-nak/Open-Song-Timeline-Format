@@ -78,6 +78,8 @@ def capabilities(large=False):
         if route.get("productionProfile", route.get("profile")) == "production-daw-v1":
             from ._clip_warp import backend
             route["options"] = [*route["options"], "renderRegions"]
+            if route["target"] == DAW:
+                route["options"].append("silenceMutedPrints")
             route.update(editableFit=["followRate", "preserve"], renderBits=24, maxRenderedRegions=64,
                          renderPreservePitch=backend() is not None)
         if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):

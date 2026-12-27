@@ -66,7 +66,7 @@ def check_warp(clip, require, path, printing):
             require(abs(exact-round(exact)) <= Fraction(1, 10**6), "unsupported", "FRAME_GRID", path)
 
 
-def render(root, model, large, require, warnings, edits=None):
+def render(root, model, large, require, warnings, edits=None, *, silence_muted=False):
     """Use existing clip budgets and PCM checks. Resolve source indices before mutation."""
     plan, paths, digests = [], [], {}
     for index, clip in enumerate(root.iter("Clip")):
@@ -93,9 +93,12 @@ def render(root, model, large, require, warnings, edits=None):
     if not plan:
         return []
     issues = []
-    reports = render_clips(root, model, plan, archive.step_clock(root, playback=True), large, require, issues)
+    reports = render_clips(root, model, plan, archive.step_clock(root, playback=True), large, require, issues,
+                           silence_muted=silence_muted)
     for report, path in zip(reports, paths, strict=True):
         report["path"] = path
+        if report.get("silenced"):
+            warnings.append(dict(code="MUTED_REGION_SILENCED", path=path))
         if report["clippedSamples"]:
             warnings.append(dict(code="PCM_CLIPPED", path=path))
     warnings.append(dict(code="REGIONS_PRINTED", path="/options/renderRegions"))
@@ -106,4 +109,6 @@ def describe(report, rendered, fits):
     report["editableFitRegions"] = fits
     if rendered:
         report["renderedRegions"] = rendered
+        if any(r.get("silenced") for r in rendered):
+            report["notPreserved"].append("audio under mute in silenced region prints")
         report["notPreserved"].extend(["printed source handles", "editable gain, fades and timing of printed regions"])

@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMutedPrintsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "de41ab263f432dc4a0c67dfc588eb4670293e388",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "b0bfb84cb3076f54e912ee39a84ea64f1d7f9852963d0dbc905dbac178e6ea5b",
+    "localImportZipSha256": "459f116adb8b39f1594746a775775b6a52a13b4e9f712e7d74a20de6b5c1baee",
+    "scope": "Development branch after 1.1.29. production-daw-v1 OSTFP 1.2.0/2.0.0 to DAWproject 1.0. Optional silenceMutedPrints with renderRegions. Reversible by default. Muted prints only. Shared source WAV may remain.",
+    "checks": [
+      "Windows x64 installed CPython 3.12 wheel, MSVC C++20. 71 passes 3 optional skips. With extras 74 passes including changed-option and stale-input refusal, 10 CLI, 5 render, 82 C++ matches. Catalog 13 passes.",
+      "examples/sdk/conversion-host/check_production_timing.py: both package editions, followRate and preserve, default audio unchanged, opt-in silence retains enable=false, unchanged audible clips. Pitch-preserving render requires separate Stretch.",
+      "Temporary test copy with three added save cases, 90 file-copy routes at d14e19e12ddc5be4c4db2961a29345ff1221621e. Both XSDs. FollowRate silent print matched native. Installed wheel with Stretch versus native readOstfpPreview/writeDawProject on 1.2: 12000 fitted and 14400 gain-adjusted mono samples muted, max PCM24 difference 0 for both pitch policies. Audible comparison on host followRate within 1."
+    ],
+    "remaining": "Not redaction. Does not silence track mute, untouched native clips or other shared uses. Not bundled in normal Studio operations. No GUI, external DAW or macOS arm64 verification. PDF recognition excluded.",
+    "next": "Compare native and projected note-only, audio-only and mixed document acceptance. Host must negotiate options before using this behavior."
+  },
   "conversionFitDawV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "66551a7194554b038661a30596aec27691811ae3",

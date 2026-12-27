@@ -23,7 +23,10 @@ def convert(req, data, score, path, budget, require):
     legacy = req["source"] == "ostfp@1.2.0"
     printing = opts.get("renderRegions", False)
     require(type(printing) is bool, "invalid", "OPTION", "/options/renderRegions")
-    allowed = {"profile", "missingVelocity", "renderRegions"}
+    silence = opts.get("silenceMutedPrints", False)
+    require(type(silence) is bool and (not silence or printing),
+            "invalid", "OPTION", "/options/silenceMutedPrints")
+    allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints"}
     if legacy:
         allowed.add("omitHostExtensions")
     require(set(opts) <= allowed and "trackIds" not in req,
@@ -207,7 +210,7 @@ def convert(req, data, score, path, budget, require):
     if edits:
         model["project"] = archive.tree(root)
         archive.pack(model, require, large)
-        rendered = timing.render(root, model, large, require, meta["warnings"], edits)
+        rendered = timing.render(root, model, large, require, meta["warnings"], edits, silence_muted=silence)
     model["project"] = archive.tree(root)
     output, _ = archive.pack(model, require, large)
     require(len(output) <= budget, "limit", "OUTPUT", "/")

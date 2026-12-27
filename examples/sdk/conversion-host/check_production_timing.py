@@ -82,6 +82,19 @@ def check(policy="followRate"):
             assert [c.get("enable") for c in root.iter("Clip")
                     if c.find("Audio") is not None] == ["false", "false"]
         assert list(samples(muted)) == blocks
+        request = print_request(route)
+        request["options"]["silenceMutedPrints"] = True
+        info, silent = worker.prepare(request, gain(package, mute=True))
+        assert [r["silenced"] for r in info["report"]["renderedRegions"]] == [True, True]
+        assert sum(w["code"] == "MUTED_REGION_SILENCED" for w in info["warnings"]) == 2
+        assert list(samples(silent)) == [[0] * 12000, [0] * 14400]
+        with ZipFile(BytesIO(silent)) as z:
+            root = ET.fromstring(z.read("project.xml"))
+            assert [c.get("enable") for c in root.iter("Clip")
+                    if c.find("Audio") is not None] == ["false", "false"]
+            assert len([n for n in z.namelist() if n.endswith(".wav")]) == 2
+        _, audible = worker.prepare(request, gain(package))
+        assert audible == printed
         _, flat = worker.prepare(IMPORT, printed)
         with ZipFile(BytesIO(flat)) as z:
             rows = json.loads(z.read("session.json"))["audioRegions"]

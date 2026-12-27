@@ -839,10 +839,19 @@ python -m ostf_sdk.conversion_demo ./client.exe fit.ostfp ostfp@2.0.0 dawproject
 
 Use the [production profile](#production-daw). Two markers must span the clip, starting at beat zero, with source times within 0.000001 frame of the sample grid (`FRAME_GRID`). Review `WARP_PRINT_REQUIRED` for extra markers or trims. Never retry automatically. On import the boolean option prints all supported Warps. On export it prints all fitted regions and native regions with gain (−100 to +24 dB) or mismatched frame counts. At most 64 prints (`RENDER_REGIONS`) within clip budgets. Pitch-preserving prints need [Stretch](build_clip_stretch.py) (`STRETCH_REQUIRED`). Inspect `report.editableFitRegions`, `report.renderedRegions`, `REGIONS_PRINTED`, `PCM_CLIPPED` and `report.notPreserved` before accepting. Keep originals for handles and editing. Unaffected regions can still share the original WAV.
 
-**ja** ミュートしてもWAVに音が残ります。
+**ja** ミュートした処理区間の無音出力は任意。共有WAVに注意。 無音出力指定で音程追従・維持とも各26,400サンプルが標準出力と一致。共有WAVや未処理区間は残るため音声の削除は保証しません。
 
-**en** Muted clips retain audio.
+**en** Optional silence for muted prints. Shared WAV may remain. Opt-in silence matched native export for 26,400 samples per pitch mode. Shared WAV and unprinted clips can remain. No redaction guarantee.
 
-**es** Silenciar conserva el audio.
+**es** Silencio opcional al imprimir. Puede quedar WAV compartido. El silencio opcional coincidió con la salida nativa en 26 400 muestras por modo de tono. Pueden quedar WAV compartidos y regiones sin procesar. No garantiza eliminar audio.
 
-**zh** 静音仍保留音频。
+**zh** 可选将静音区间渲染为无声。共享 WAV 可能保留。 启用无声输出后两种音高模式各 26,400 个采样均与原生导出相同。共享 WAV 和未渲染区间仍可能保留，不能保证删除音频。
+
+### `silenceMutedPrints` · OSTFP → DAWproject
+
+To exchange a printed clip that should stay silent when re-enabled, check for both `renderRegions` and `silenceMutedPrints` in the route options. Set both to true. The default false keeps mute reversible. True without printing or a non-boolean value fails with `OPTION`. This option never forces additional prints. Track mute and solo do not select clips. Each affected clip keeps `enable=false` and receives a silent WAV of identical rate, channels and frame count. Check `report.renderedRegions[].silenced`, `MUTED_REGION_SILENCED` with the region path and `report.notPreserved`. Existing DSP prerequisites and limits still apply. Keep the original and review shared sources before distribution.
+
+```sh
+python -c "import check_production_timing as t; open('muted.ostfp','xb').write(t.gain(t.source(), mute=True))"
+python -m ostf_sdk.conversion_demo ./client.exe muted.ostfp ostfp@2.0.0 dawproject@1.0 --production-daw --render-regions --silence-muted-prints --accept-loss
+```

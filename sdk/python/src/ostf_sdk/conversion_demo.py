@@ -33,6 +33,8 @@ def main():
     daw.add_argument("--score-daw", action="store_true")
     daw.add_argument("--production-daw", action="store_true")
     parser.add_argument("--render-regions", action="store_true")
+    parser.add_argument("--silence-muted-prints", action="store_true",
+                        help="With --render-regions, write silence for muted prints only. Shared sources may remain.")
     parser.add_argument("--ppq", type=int)
     parser.add_argument("--velocity", type=int)
     parser.add_argument("--accept-loss", action="store_true")
@@ -71,6 +73,8 @@ def main():
             fields.setdefault("options", {})["profile"] = "production-daw-v1"
         if args.score_daw:
             fields.setdefault("options", {})["profile"] = "score-daw-v1"
+        if args.silence_muted_prints:
+            fields.setdefault("options", {})["silenceMutedPrints"] = True
         if args.render_regions:
             fields.setdefault("options", {})["renderRegions"] = True
         if args.ppq is not None:

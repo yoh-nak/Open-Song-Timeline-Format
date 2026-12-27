@@ -885,6 +885,35 @@ class Worker(unittest.TestCase):
         info, _ = convert(req, timing.gain(src, 24))
         self.assertIn("PCM_CLIPPED", {w["code"] for w in info["warnings"]})
 
+    def test_production_muted_prints(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_timing as timing
+        src = timing.source()
+        for value, render in ((True, False), (1, True), ("yes", True)):
+            opts = dict(timing.EXPORT["options"], renderRegions=render, silenceMutedPrints=value)
+            self.failure(dict(timing.EXPORT, options=opts), src, "invalid", "OPTION")
+        routes = worker.capabilities()["routes"]
+        self.assertEqual({(r["source"], r["target"]) for r in routes
+                          if "silenceMutedPrints" in r.get("options", [])},
+                         {(s, worker.DAW) for s in ("ostfp@1.2.0", "ostfp@2.0.0")})
+        request = timing.print_request(timing.EXPORT)
+        request["options"]["silenceMutedPrints"] = True
+        muted = timing.gain(src, db=0, mute=True)
+        info, printed = convert(request, muted)
+        preview = frame(dict(request, op="preview"), muted)
+        reversible = timing.print_request(timing.EXPORT)
+        for decision in (frame(dict(reversible, op="acceptLoss"), muted),
+                         frame(dict(request, op="acceptLoss"), src)):
+            _, (reply, output) = replay(preview + decision)
+            self.assertEqual((reply["status"], output), ("stale", b""))
+        self.failure(dict(timing.IMPORT, options=dict(renderRegions=True, silenceMutedPrints=True)),
+                     printed, "unsupported", "OPTION")
+        self.assertEqual(len(info["report"]["renderedRegions"]), 1)
+        self.assertTrue(info["report"]["renderedRegions"][0]["silenced"])
+        with ZipFile(BytesIO(printed)) as z, ZipFile(BytesIO(src)) as orig:
+            self.assertIn(orig.read("audio/take.wav"), [z.read(n) for n in z.namelist() if n.endswith(".wav")])
+
     def test_production_warp_points(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

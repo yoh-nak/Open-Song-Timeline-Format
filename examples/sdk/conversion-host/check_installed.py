@@ -77,6 +77,9 @@ def check(client):
         import check_production_timing as timing
         package_input.write_bytes(timing.gain(timing.source()))
         run([package_input, "ostfp@2.0.0", worker.DAW, "--production-daw", "--render-regions", "--accept-loss"])
+        package_input.write_bytes(timing.gain(timing.source(), mute=True))
+        run([package_input, "ostfp@2.0.0", worker.DAW, "--production-daw", "--render-regions",
+             "--silence-muted-prints", "--accept-loss"])
         incoming.write_bytes(worker.prepare(mixed.EXPORT, timing.source())[1])
         run([incoming, worker.DAW, "ostfp@1.2.0", "--ppq", "960", "--render-regions", "--accept-loss"])
         from check_score_daw import fixture as score_fixture, EXPORT as score_export
