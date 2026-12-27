@@ -209,7 +209,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 
 | 功能与范围 | 状&#8288;态 | DAW | PLG | EXT | Tools | 当前支持情况与依据 |
 |---|:---:|:---:|:---:|:---:|:---:|---|
-| [和弦与音阶分析](../theory/README.md)<a id="scope-theory"></a> | **P** | [D](../../docs/STUDIO_INTEGRATION.zh.md#area-notation) | ? | E | ? | Windows x64 · 和弦别名、评分明细与 JSON 输入。 Node 24。未验证发布版 DAW，不处理未解析的 Clip Choices。 |
+| [和弦与音阶分析](../theory/README.md)<a id="scope-theory"></a> | **P** | [D](../../docs/STUDIO_INTEGRATION.zh.md#area-notation) | ? | E | ? | Windows x64 · 音阶规则与试听选音。 Node 24。未验证发布版 DAW，不处理未解析的 Clip Choices。 |
 | [乐谱布局](../score-layout/FEATURES.tsv)<a id="scope-layout"></a> | **P** | A | ? | ? | ? | 提供单谱表和小节坐标，不保证整谱排版。 |
 | [单声部记谱](../../examples/sdk/notation-melody/stable.md#melody.zh)<a id="scope-melody"></a> | **◆** | A | ? | — | ? | TypeScript 和 Python，4/4 拍、PPQ 480、八分音符网格、1–64 小节。含休止与延音线的创建、替换和重读已在 Windows x64 验证 159 例。 |
 | [扩展记谱](../../examples/sdk/notation-melody/voices.md#voices.zh)<a id="scope-notation-options"></a> | **◆** | A | ? | — | ? | Windows x64 TS/Python，两个声部，每和弦最多8音。1.1.27要求同时结束（72例）。开发版支持部分音在小节线处结束（117例）。分组连音往返118例，拒绝76例。未测试DAW。 |

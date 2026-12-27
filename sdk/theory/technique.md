@@ -1,10 +1,12 @@
-# Technique constraints and allocation · Theory 0.14.0-rc.1
+# Technique constraints and allocation · Theory 0.15.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Scale rules and comparison pitches](selection.md#en)
 
 [Chord resolution and voicing preferences](preferences.md#en)
 ## Technique constraints and allocation
@@ -13,6 +15,8 @@ Check whether the requested voices fit before generating a voicing. Two performe
 
 <a id="ja"></a>
 
+[スケールの判定条件と比較試聴の音選び](selection.md#ja)
+
 [コードの解釈と配置の採点](preferences.md#ja)
 ## 奏法の制約と音の割り当て
 
@@ -20,12 +24,16 @@ Check whether the requested voices fit before generating a voicing. Two performe
 
 <a id="es"></a>
 
+[Reglas de escalas y alturas de comparación](selection.md#es)
+
 [Interpretación de acordes y puntuación de voces](preferences.md#es)
 ## Restricciones técnicas y reparto
 
 Comprueba las voces antes de asignarlas. Dos músicos pueden tocar dos notas cada uno y aun así llevar solo dos líneas independientes. Revisa las notas omitidas.
 
 <a id="zh"></a>
+
+[音阶规则与对比试听选音](selection.md#zh)
 
 [和弦解析与声部评分](preferences.md#zh)
 ## 演奏限制与分配

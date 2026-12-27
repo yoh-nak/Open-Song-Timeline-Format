@@ -1,10 +1,12 @@
-# Voices and fretted courses · Theory 0.14.0-rc.1
+# Voices and fretted courses · Theory 0.15.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Scale rules and comparison pitches](selection.md#en)
 
 [Chord resolution and voicing preferences](preferences.md#en)
 
@@ -17,6 +19,8 @@ Split notes between two hands or assign one line per player. Each course is one 
 
 <a id="ja"></a>
 
+[スケールの判定条件と比較試聴の音選び](selection.md#ja)
+
 [コードの解釈と配置の採点](preferences.md#ja)
 
 [奏法の制約と音の割り当て](technique.md#ja)
@@ -28,6 +32,8 @@ Split notes between two hands or assign one line per player. Each course is one 
 
 <a id="es"></a>
 
+[Reglas de escalas y alturas de comparación](selection.md#es)
+
 [Interpretación de acordes y puntuación de voces](preferences.md#es)
 
 [Restricciones técnicas y reparto](technique.md#es)
@@ -38,6 +44,8 @@ Split notes between two hands or assign one line per player. Each course is one 
 Reparte las notas entre dos manos o asigna una línea a cada intérprete. Un orden puede contener varias cuerdas pulsadas juntas. Si truncated es true puede haber mejores opciones.
 
 <a id="zh"></a>
+
+[音阶规则与对比试听选音](selection.md#zh)
 
 [和弦解析与声部评分](preferences.md#zh)
 

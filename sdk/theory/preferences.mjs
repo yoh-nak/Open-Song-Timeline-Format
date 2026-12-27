@@ -1,16 +1,18 @@
 // One bounded, read-only JSON request. Never load paths or evaluate rules as code.
-import {scoreScaleFit} from "./plan.mjs";
+import {scoreScaleFit,scoreScaleRules,comparisonTones,nearestPitch} from "./plan.mjs";
 import {resolveChord} from "./chart.mjs";
 import {inspectVoicing,recommend} from "./scales.mjs";
 import {ensembleProfile,scoreVoicing} from "./voices.mjs";
 
-const version="ostf.preferences/1";
+let version="ostf.preferences/1";
 function fields(value,allowed) {
   if (!value||typeof value!=="object"||Array.isArray(value)||
       Object.keys(value).some(k=>!allowed.includes(k))) throw RangeError("Unexpected request fields");
 }
 function evaluate(request) {
-  fields(request,["version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
+  const extended=request?.version==="ostf.preferences/2";
+  if (extended) version=request.version;
+  fields(request,[...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
   if (request.version!==version) throw RangeError("Unsupported version");
   function resolve(row) {
     fields(row,["label","root","intervals","colors","altered"]);
@@ -29,6 +31,23 @@ function evaluate(request) {
   if (request.scaleFit!==undefined) {
     fields(request.scaleFit,["key","estimate","weight","outsideCost","estimateFactor","base","minimum","maximum","decimals"]);
     for (const scale of scales) scale.fit=scoreScaleFit(scale.pcs,request.scaleFit);
+  }
+  if (request.style!==undefined) {
+    fields(request.style,["context","policy"]);
+    const {context={},policy={}}=request.style;
+    fields(context,["key","estimate","lens","cadence","minorResolution","substitute","blues"]);
+    fields(policy,["rules","requireThirdOrKey","weight","outsideCost","estimateFactor","minimum","maximum","decimals"]);
+    const {family,offsets:intervals}=view.profile;
+    for (const scale of scales) scale.preference=scoreScaleRules(scale,{...context,family,intervals},policy);
+  }
+  if (request.comparison!==undefined) {
+    fields(request.comparison,["reference","anchor","low","high"]);
+    const {reference,anchor,low,high}=request.comparison;
+    if (anchor===undefined) throw RangeError("Missing comparison anchor");
+    for (const scale of scales) {
+      scale.tones=comparisonTones(scale.pcs,view.profile.pcs,reference)
+        .map(t=>({...t,midi:nearestPitch(t.pc,anchor,low,high)}));
+    }
   }
   const {parts,preferences={},rootless,partial}=request;
   if (parts===undefined) {

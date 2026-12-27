@@ -1,25 +1,33 @@
-# Chord resolution and voicing preferences · Theory 0.14.0-rc.1
+# Chord resolution and voicing preferences · Theory 0.15.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Scale rules and comparison pitches](selection.md#en)
 ## Chord resolution and voicing preferences
 
 Review a chord before applying a scale. Explicit intervals take precedence. Compare a rootless voicing with an unintentional omission by checking the individual terms. An outside note still needs review.
 
 <a id="ja"></a>
+
+[スケールの判定条件と比較試聴の音選び](selection.md#ja)
 ## コードの解釈と配置の採点
 
 保存済みの構成音を優先してコードを読み、次のコードに合うスケール候補を確認します。根音を意図して省いた場合と、弾けずに省いた場合の点差を確認できます。コード外の音は別に確認してください。
 
 <a id="es"></a>
+
+[Reglas de escalas y alturas de comparación](selection.md#es)
 ## Interpretación de acordes y puntuación de voces
 
 Revisa las escalas según el acorde siguiente. Se respetan los intervalos escritos. Compara la omisión deliberada de la fundamental con una omisión forzada. Revisa las notas ajenas.
 
 <a id="zh"></a>
+
+[音阶规则与对比试听选音](selection.md#zh)
 ## 和弦解析与声部评分
 
 先读取已写入的音程，再参考下一个和弦查看音阶候选。可比较有意省略根音和被迫省略时的分数差异。请单独检查和弦外音。

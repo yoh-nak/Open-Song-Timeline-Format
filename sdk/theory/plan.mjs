@@ -775,3 +775,110 @@ export function scoreScaleFit(pcs,{key=null,estimate=null,weight=1,outsideCost=0
   if (!Number.isFinite(raw)||!Number.isFinite(bonus)) throw RangeError("Scale preference overflow");
   return {source,inside,outside,fit,raw,bonus};
 }
+
+// Caller-owned dictionaries. Match literal names, never executable expressions.
+export function matchStyle(text,entries) {
+  if (typeof text!=="string"||text.length>65536||!Array.isArray(entries)||entries.length>128)
+    throw RangeError("Invalid style dictionary");
+  const normalize=s=>s.toLowerCase().replace(/[‐‑‒–—−]/g,"-");
+  const value=normalize(text);
+  let found=null;
+  for (const entry of entries) {
+    const {id,words=[],fragments=[]}=entry??{};
+    if (typeof id!=="string"||!id) throw RangeError("Invalid style id");
+    for (const group of [words,fragments]) {
+      if (!Array.isArray(group)||group.length>128) throw RangeError("Invalid style terms");
+      for (const term of group) {
+        if (typeof term!=="string"||!term||term.length>128) throw RangeError("Invalid style term");
+        if (found!==null) continue;
+        const name=normalize(term);
+        for (let i=value.indexOf(name);i>=0;i=value.indexOf(name,i+1)) {
+          if (group===fragments||(!/\w/.test(value[i-1]??"")&&!/\w/.test(value[i+name.length]??""))) {
+            found=id;
+            break;
+          }
+        }
+      }
+    }
+  }
+  return found;
+}
+
+// A style is data. Chord coverage, melody warnings and ranking stay separate.
+export function scoreScaleRules(scale,context,policy={}) {
+  const {id,pcs}=scale??{};
+  const {family,intervals,lens="chord",key=null,estimate=null,cadence=false,
+    minorResolution=false,substitute=false,blues=false}=context??{};
+  if (!policy||typeof policy!=="object"||Array.isArray(policy)) throw RangeError("Invalid scale policy");
+  const {rules=[],requireThirdOrKey=false,weight=0,outsideCost=0,estimateFactor=0,
+    minimum,maximum,decimals}=policy;
+  requireClasses(pcs);
+  requireClasses(intervals);
+  if (![id,family,lens].every(x=>typeof x==="string"&&x.length>0)||
+      ![cadence,minorResolution,substitute,blues,requireThirdOrKey].every(x=>typeof x==="boolean")||
+      !Array.isArray(rules)||rules.length>128) throw RangeError("Invalid scale rule context");
+  const flags={cadence,minorCadence:cadence&&minorResolution,substitute,blues,authored:key!=null};
+  const uncertain=requireThirdOrKey&&!flags.authored&&!intervals.some(n=>n===3||n===4);
+  const fit=scoreScaleFit(pcs,{key,estimate,weight,outsideCost,estimateFactor});
+  const applied=[];
+  let raw=uncertain?0:fit.fit;
+  for (const [index,rule] of rules.entries()) {
+    if (!Number.isFinite(rule?.amount)) throw RangeError("Invalid scale rule weight");
+    let match=!uncertain;
+    for (const [name,value] of Object.entries(rule)) {
+      if (name==="amount") continue;
+      if (Object.hasOwn(flags,name)) {
+        if (typeof value!=="boolean") throw RangeError("Invalid scale condition");
+        if (flags[name]!==value) match=false;
+      } else {
+        if (!["ids","families","lenses"].includes(name)||!Array.isArray(value)||!value.length||
+            value.length>128||!Array.from(value).every(x=>typeof x==="string"&&x.length))
+          throw RangeError("Invalid scale selector");
+        if (!value.includes(name==="ids"?id:name==="families"?family:lens)) match=false;
+      }
+    }
+    if (match) {raw+=rule.amount;applied.push(index);}
+  }
+  const {bonus}=scoreScaleFit(pcs,{base:raw,minimum,maximum,decimals});
+  return {bonus:uncertain?0:bonus,raw,fit,applied,uncertain};
+}
+
+// Pitch selection only. A host chooses the rhythmic slots and schedules audio.
+export function comparisonTones(pcs,chord,reference=[]) {
+  requireClasses(pcs);
+  requireClasses(chord);
+  if (!Array.isArray(reference)||reference.length) requireClasses(reference);
+  const colors=pcs.filter(n=>!chord.includes(n));
+  const distinct=colors.filter(n=>!reference.includes(n));
+  const pool=distinct.length?distinct:colors.length?colors:pcs;
+  return pool.map(pc=>({pc,different:!reference.includes(pc),chordTone:chord.includes(pc)}));
+}
+
+export function nearestPitch(pc,anchor,low=0,high=127) {
+  if (!Number.isSafeInteger(pc)||![anchor,low,high].every(n=>Number.isInteger(n)&&n>=0&&n<=127)||low>high)
+    throw RangeError("Invalid MIDI register");
+  const first=low+mod(mod(pc)-low);
+  if (first>high) return null;
+  const last=first+12*Math.floor((high-first)/12);
+  const lower=Math.max(first,Math.min(last,first+12*Math.floor((anchor-first)/12)));
+  return lower+12<=last&&anchor-lower>6?lower+12:lower;
+}
+
+export function selectChordTone(intervals,priority,{fallback=null}={}) {
+  requireClasses(intervals);
+  if (!Array.isArray(priority)||priority.length>128||
+      ![...priority,...(fallback===null?[]:[fallback])].every(n=>Number.isInteger(n)&&n>=0&&n<12))
+    throw RangeError("Invalid interval preference");
+  return priority.find(n=>intervals.includes(n))??fallback;
+}
+
+// A chromatic approach stays within the stated register. The caller chooses
+// the preferred side and any turnaround point.
+export function approachPitch(target,{step=1,above=false,turnAt=null,low=0,high=127}={}) {
+  if (![target,low,high].every(n=>Number.isInteger(n)&&n>=0&&n<=127)||target<low||target>high||
+      typeof above!=="boolean"||!Number.isInteger(step)||step<1||step>127||
+      (turnAt!==null&&(!Number.isInteger(turnAt)||turnAt<0||turnAt>127)))
+    throw RangeError("Invalid approach register");
+  const delta=above!==(turnAt!==null&&target>=turnAt)?step:-step;
+  return [target+delta,target-delta].find(n=>n>=low&&n<=high)??null;
+}
