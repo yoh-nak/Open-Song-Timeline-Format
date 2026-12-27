@@ -8,6 +8,8 @@ Machine-assisted reader translation · consult the original for normative wordin
 
 [Keys 0.26.0-rc.1 · Play a two-part keyboard arrangement](../../../../sdk/instrument-dsp/START.en.md)
 
+[Singing DSP / C++17](singing-dsp/README.md#ja)
+
 [Separate sustained sounds and attacks offline](source-separation/README.md)
 
 [Compare audio measurements and review edit guides](../examples/sdk/audio-analysis/README.md)

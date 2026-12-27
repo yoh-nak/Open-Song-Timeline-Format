@@ -344,3 +344,8 @@ def prepare_edit(storage, views, edited):
 - `SDK.STALE_ARTIFACT` チェックポイントの欠落、ハンドル、競合、または未確認の廃棄については、新鮮なレビューが必要です。 `SDK.IDEMPOTENCY_CONFLICT` 再使用されることを示します ID 別の基盤か内容を使って. 空室状況 IDs 収穫量 `SDK.INVALID_ARGUMENT`. ストレージバイトは、歩留まりを制限します `SDK.RESOURCE_LIMIT`. セッションとストレージを別々に閉じます。
 
 [実行可能な衝突と回復テスト](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/tools-editing/README.md#stored-project-sync)
+
+<a id="conversion-worker-v1--branch-preview"></a>
+## 変換ワーカーv1・ブランチプレビュー
+
+Run `python -m ostf_sdk.conversion_worker` バイナリパイプでDAWprojectノートを交換したり、選択したボーカルトラックをエクスポートしたりできます。 インストールされたパッケージには、 `conversion_example.cpp` そして、 `python -m ostf_sdk.conversion_demo CLIENT`. [プロトコル、前提条件、再生](../../examples/sdk/conversion-host/README.md#wire). このインターフェイスは、公開された1.1.28パッケージから非公開です。

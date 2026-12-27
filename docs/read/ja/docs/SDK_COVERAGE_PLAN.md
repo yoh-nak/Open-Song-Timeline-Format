@@ -4706,7 +4706,7 @@ Baseline Special Tracks 1.0 参照検査は両方の SDK で作成され、プ�
 | `midi` | M2 明確なノート/イベント/タイムの解釈およびスコットされた編集 | MIDI 輸入/輸出方向、パフォーマンス実現および音響エンジン選択。 |
 | `notation` | 変更していないデータと参照を早い段階で保持し、編集に必要な箇所を解釈する。[MusicXML参照ホスト](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)は、単体Coreと静的ルーティングのOSTFPで、保存競合、Undo・Redoでの完全な復元、SQLiteの確定結果が一致することを確認する。[複数リージョンの保存例](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save)は、Manifestだけの保存、WAVの差し替え、リージョンの移動の後に再確認できることを検証する。[オフラインDAWキャプチャー検査](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)は、12 kHzまたは48 kHzでOSTFPの5状態と10個のプリフェーダーWAVを使い、PCMサンプルとRIFF構造を確認する。[診断用試験データと4言語のガイド](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)に沿ってUbuntuのdevelop検証を12 kHzと48 kHzで実行し、それぞれのレポートを出力する。ローカルアダプターの実行には `--require-evidence` で保存トレースと2件のタイミング承認を必須にできる。 | 独立DAWでのキャプチャーと音声出力、その他の時間依存のProduction状態、自動MusicXML変換、楽譜表示とレイアウトの実装。 |
 
-[ワーカーv1](../../../../examples/sdk/conversion-host/README.md#ja) · DAWproject 1.0 ↔ Core · Core → SVP 100 / VSQX 4 / USTX 0.6 · C++20単体例の試験です。Studioからの結合は未検証です。
+[変換ワーカーv1](../examples/sdk/conversion-host/README.md#wire) ·Windows x64スタンドアロンC ++20クライアント、DAWproject 1.0は、両方の方法とSVP 100、VSQX 4、USTX 0.6エクスポートをノートします。 ホストと macOS の arm64 は、統一しました。
 
 [DAWproject Python CLI プレビュー](../examples/sdk/dawproject-cli.md#en) ・Python CLI、1～8トラックの開発 24 個のノートと場所をリオープンし、XML スキーマの両方を確認し、ステープルの承認を拒否します。 Windows x64のローカル ホイールだけ。 DAWの検証はありません。
 
@@ -5397,3 +5397,599 @@ Python開発プレビュー [ostf_sdk.project_sync](../sdk/python/README.md#mana
 ### ストアド・プロジェクト・シンク
 
 Python開発プレビュー [StoredProjectSession](../sdk/python/README.md#stored-project-sync-preview) 条件付き SQLite は、ProjectSession にリロードを保存し、確認したリロードを追加します。 [2つの接続と失われた応答](../examples/sdk/tools-editing/README.md#stored-project-sync). 自動マージ、未保存の編集または独立したDAW検証のプロセスクラッシュの回復はありません。
+
+[Chord and scale analysis / コード・スケール解析](../sdk/theory/planning.md) ・独立系 0.3.0-rc.1. Windows x64 C++17 スコープフィット、Node 24.19.0 シーケンス計画、JCE 9.0.5 JavaScript ホストチェック。 Python SDK 1.1.28 は、リビジョン 1 の追加を受け付け、ストール入力を拒否します。 集合重量は主催者から供給されます。 変更を追跡することは提案を残します。 完全なエディタの交換、保存およびundoは開きます。
+
+
+[息の層](../examples/sdk/offline-singing/breath-layer.md) · 6fa7fc501 +ローカル編集、Windows x64 CPython 3.12.14を開発します。 sdk/python/src/ostf_sdk /_breath.py内部と例/sdk・offline-sing/inhale_preview.py。 check_inhale _preview.ピーと check_breast_layer.py が渡しました。 193 ms は-40 dBFS、エネルギーセントロイド 1.96msにマッチしました。 オフラインのみ。 次に、ネイティブで用意された呼吸再生を検証します。 リリースなし。
+
+
+[オフラインワーカー入力](../examples/sdk/offline-singing/clap/worker-input.md) ・6fa7fc501 + ローカルソース、Windows x64 CPython 3.12.14 を開発します。例/sdk/offline-singing/clap/render_voice.py を check_render_breaths.py 経由して、分離されたインタープリターを使用して拡張およびコンパクトなワイドを渡しました。 48 kHz OSTFPCM1 フレーム [6000,84000)、inhale/exhale, mute, ドライボイス保存, 第二の音声変更, 探す, 重複拒否, 不定時IPA/カナの等価と3つのノートホールド. リファレンスワーカーのみ。 商用ホスト、ネイティブ MIDI、リスニング、タイミング保証はありません。 次に、ホストニュートラルの準備済みの再生とリアルタイムイベントハンドオフを検証します。
+
+
+[準備されたボーカル MIDI](../examples/sdk/offline-singing/clap/vocal-player.md) · 6fa7fc501 +ローカル編集を開発します。 Windows x64 LLVM-MinGW クラング 23.1.6 C++17. 44100/48000/96000 Hz 同一ブロック 1/257/512. オフセット、焼戻し空気抑制、MIDI 1.0 ノートオン/オフピッチ、曲げ、CC11/120/123 を参照してください。 参照再生のみ。 ネイティブDAW、リアルタイムの期限、リスニング、またはライブ合成テストはありません。 次は、保存されたオンセットとリリースで持続したボイスループを検証します。
+
+
+[ヴォーウェル・サステイナブルとCC64](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカル変更を開発 Windowsのx64チャン23.1.6 C++17例/sdk/offline-sing/clap/vocal_player.hppのVocalSample:::check_vocal_ player.cppによってテストされたサスペンド44100/48000/96000 Hzの延長Futt.ostfの鉛。 ブロック1/257/512およびペダル解放は一致しました。 48 kHz のソース攻撃と後傷終了マッチ。480 フレームオーバーラップ RMS 差 0.309139 から 0.078342、選択したフレーム 16138。 1つのWAVのオーディションはまだ循環的および合成物。 ホストは、母音の境界を選択します。 ライブホスト、コールバック期限、または定式保証はありません。 次回は、チェックされたホストのphonemeのタイミングから、安全なサステイナ地域を導き出します。
+
+
+[自動溶接ホールド](../examples/sdk/offline-singing/clap/vocal-player.md) · 6fa7fc501 +ローカルの変更を開発します。例/sdk/offline-sing/clap/render_voice.py --stain-plan to vocal_player.hpp は、check_sustain_worker.py と check_vocal_player。cpp を通じて、Vowel を持続させます。 Windows x64 CPython 3.12.14 と LLVM-MinGW のクランング 23.1.6. のデュエット.ostf の拡張/コンパクトワイド, 44100/48000/96000 Hz, 1/257/512 と CC64. プロファイルごとの6つのストールインプットチェック。 単一の完全なノートだけ、ライブホスト無し。 1つの延長WAVのオーディションはまだ循環的です。 次は、自動サステナブルによるプレロールとリリースの呼吸の配置を検証します。
+
+
+[オプションの事前ロール](../examples/sdk/offline-singing/clap/vocal-player.md) · 6fa7fc501 +ローカルの変更を開発します。例/sdk/offline-sing/clap/render_voice.py ボーカルサステーパー/ボイススタートフレームと check_sustain_worker.py check_vocal_player.cpp への check_attack. ウィンドウズx64 CPython 3.12.14 チャン 23.1.6 拡張/コンパクトワイド 44100/48000/96000 Hz. 15000 ソースフレーム スキップ, 2 s ドライ 違い <1e-6、CC64 の取消しおよび取り替えのキー、exhale を含む正確な 48 kHz 解放。 DAW、リスニング、期限テストはありません。 次に、同じキーイベントをオーバーラップします。
+
+
+[繰り返しキー](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/vocal_player.hpp VocalEvent.noteId、check_vocal_ player.cpp checkNoteIds via check_sustain_worker.py. x64 のクランング 23.1.6 CPython 3.12.14 拡張/コンパクト全体で息なし、44100/48000/96000 Hz、1/257/512 フレーム。 ペダルで同じキーをオフにし、ゼロレベルは、制御するために同じPCMを与えます。 1つの声/チャネル、不安定なMIDIのあいまい。 DAWや期限テストはありません。 次は、異なる攻撃でサイラブルの隣接していることを確認します。
+
+
+[シラブル参加](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/vocal_player.hpp VocalEvent.join、check_vocal_ player.cpp checkJoin、check_sustain_worker.py。 Windowsのx64は23.1.6 Cpython 3.12.14延長/compact-wide、saを別に準備しました。 44100/48000/96000のHz、132/144/288の出力フレームの線形重複、間違い <1e-6、同一の分裂1/257/512。 聴くこと、DAWか期限テスト無し。 次のテストはピッチおよび積み込みのスケジューリングを変えます。
+
+
+[攻撃配置](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/vocal_player.hpp VocalPlayer.planAttack、check_vocal_ player.cpp checkPlacement via check_sustain_worker.py. Windows x64 は 23.1.6 CPython 3.12.14 拡張/compact-wide sa を se に、MIDI 57/64/72/81 は 0/+0.5 を一定に曲げます。 最高の配置の間違い 0.5/0.481336/0.404177 のフレーム 44100/48000/96000 Hz の同じ 257 フレームは分けます。 ライブホストやリスニングだけをスケジューリングする。 ピックアップ時のベンドの変更を処理します。
+
+
+[段付きベンド](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/vocal_player.hpp planBentAttackとcheck_vocal_ player.cpp checkBentPickup via check_sustain_worker.py. Windowsのx64は23.1.6 Cpython 3.12.14延長/compact-wide、saをseの主72ステップされたくま、半分フレーム内の44100/48000/96000のHz、同じ1/257/512 PCMの内の。 継続的な補間やライブホストはありません。 次のテスト句のスケジューリング。
+
+
+[フレーズ再生](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/vocal_phrase.hpp VocalPhrase、check_vocal_player.cpp checkPhrase via check_sustain_worker.py. Windowsのx64は23.1.6 CPython 3.12.14の延長/compact-wideのsa/se/sa、ホスト120から60 bpm、残り、44100/48000/96000のHz。 マニュアルイベントPCM、257/512の分割と6の検索結果。 単一チャネルは60sまでのサンプル、労働者の再生準備しました。 DAW やリスニングなし。 次に、複数の同期レーンを確認します。
+
+
+[同期ステム](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/vocal_phrase.hpp VocalEnsemble と check_vocal_player.cpp checkCheck_sustain_worker.py を経由してアンサンブルします。 Windowsのx64クランング23.1.6 CPython 3.12.14デュエット.ostfリード/ローワー拡張およびコンパクトなワイドスワップ。 44100/48000/96000 Hz 257 / 512フレームと3は、分離PCMと一致します。 準備された2つの茎だけ。 パブリックライブエンジン、DAW、期限テストはありません。 次回は、不当なテキストと音声素材の互換性をカバーします。
+
+
+[混合されたphonemeのタイミング](../examples/sdk/offline-singing/clap/worker-input.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/render_voice.py --fill-untimed、check_mixed_timing.py、check_render_breaths.py。 ウィンドウズ x64 C.Python 3.12.14 拡張/コンパクトワイド。 マニュアルsaプラス劣ったseは、明示的にOSTFPCM1と一致します。 全欠席ユニットのみ。 ライブMIDIやリスニングは不要。 次に、音声素材の互換性を比較します。
+
+
+[WAV登録](../examples/sdk/offline-singing/clap/vocal-player.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/recorded_voice.py prepare_recording、check_recorded/voice.piおよびcheck_vocal_player.cpp checkRecording。 Windowsのx64 CPython 3.12.14は23.1.6モノラルPCM16 44100/48000 Hzへの44100/48000/96000 Hzを運びます。 合成フィクスチャのみ、ソースレート、ホールド、リリースごとに11の拒否。 エイリアスは、インポート、ピッチ検出、シンガー等価またはDAW検証を行わない。 次に、ホスト認証されたサンプルマーカーを検証します。
+
+
+[登録されたエイリアス](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/recorded_alias.py prepare_alias を check_recorded\_voice.py と check_vocal_player.cpp 経由で作成します。 Windows x64 C.Python 3.12.14 チャング 23.1.6. 単一カナサ、UTF-8 BOMおよびCP932の肯定的な/負の締切り、総合的な44100/48000への44100/48,000/96000のHz。 正確な直接PCM、入力率ごとの11のaliasの拒否。 実質の銀行、非ゼロ プレタランスか重複無し、ピッチの検出かDAWテスト無し。 次に、明示的なオンセットと重複マーカーを確認します。
+
+
+[記録されたタイミング](../examples/sdk/offline-singing/clap/vocal-player.md) · 6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/recorded_alias.py prepare_timed_alias、vocal_player.hpp VocalEvent.overlap via check_recorded/voice.py and check_vocal_ player.cpp checkMarker. Windows x64 C.Python 3.12.14 チャング 23.1.6. 総合的なWAV 44100/48000への44100/48000/96000のHzのキー69/81のプレタランス40のmsおよび重複10のmsのPCMの間違いと12の結合します <1e-6 と真のミッドジョイントのシーク。 check_sustain_worker.py が渡しました。 負の重複、実際の銀行、ライブホスト、またはリスニングはありません。 ピッチの推定値を検証します。
+
+
+[記録されたピッチ](../examples/sdk/offline-singing/clap/vocal-player.md) · 6fa7fc501 +ローカルの変更を開発します。例/sdk/offline-sing/clap/recorded_voice.py オプションのroot=None、ボーカル_player.hpp prepareTuned、check_recorded\_voices.py、check_vocal_player。cpp checkTuning。 Windowsのx64 CPython 3.12.14は23.1.6. 20の安定した合成信号44100/48000 Hzの82.41から659.25 Hzの上で、円形にされた最悪の0.656のcents。 432 HzへのMIDI 69は44100/48,000/96000 Hzの440.005 Hzを測定しました。 check_sustain_worker.pyは渡しました。 録音された歌手、定形保存、ライブホストテストはありません。 次は、定形保存を検証します。
+
+
+[ステディ・ヴォーウェルの転写](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/recorded_voice.py retune_vowel、check_retune.py、check_vocal_player.cpp checkRetuned。 Windows x64 C.Python 3.12.14 チャング 23.1.6. 2つの総合的な調和的な封筒、44100/48000のHzの源、MIDI 52から47/57。 2バンドピークエラーの合計が8の場合のレート変更よりも低い。 44100/48000/96000 Hzは、ホールド、リリース、および厳密に検索します。 check_recorded_voice.pyが渡しました。 実際の歌手、リスニング、ダイナミックピッチ、ライブホストの検証はありません。 次に記録された母音の遷移を検証します。
+
+
+[記録されたピッチ](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/recorded_voice.py prepare_score_note、check_recorded\_curve.py、check_vocal_player.cpp checkCurve。 ウィンドウズx64 CPython 3.12.14 チャン 23.1.6. デュエット.ostf バリアント 120～60 bpm, 44100/48000 ソース, リニア/ステップ ケースあたり 5 サンプル <安定した合成の入力の0.2セントの間違い。 44100/48000/96000のプレーバック、2は攻撃の後で捜します <1e-6. check_recorded_voice.py と check_retune.py が渡されました。 正確な適合だけ。 歌手やライブDAWテストはありません。 次は時間を調整します。
+
+
+[航海期間](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/recorded_voice.py prepare_score_note fit_vowel、vocal_player.hpp check_recorded/curve.py と check_vocal_ player.cpp checkCurve を経由してPacket を検索します。 Windows x64 C.Python 3.12.14 チャング 23.1.6. 総合的なCV 44100/48000の入力、テンポ120への240/80/40/24の線形/ステップ/カーブ無し、24は0.5-2xに合います。 4つのピッチはそれぞれ、最悪の調査します <1.36 cents。 44100/48000/96000 のプレーバック、2 はランプの後で捜します <1e-6. check_retune.py, check_recorded_voice.py と check_sustain_worker.py が渡されました。 実際の歌手やライブホストはありません。 次回は、付属のメモにご参加ください。
+
+
+[記録された句の労働者](../examples/sdk/offline-singing/clap/vocal-player.md) · 6fa7fc501 +ローカルの変更を開発します。例/sdk/offline-sing/clap/recorded_voice.py prepare_score_phrase、render_voice。py --recording、check_recorded/phrase.py、check_vocal_player.cpp checkCurve。 Windows x64 C.Python 3.12.14 チャング 23.1.6. 総合的なsa/se/so 44100/48000 Hzの入力、144フレームの結合、無声残り、CLIの十分におよび320フレームの窓のマッチ、階段スコアおよび地図は拒絶しました。44100/48000/96000のプレーバック、5はランプの後で捜します <1e-6. check_recorded_curve.py が渡されました。 有効期限のみ。 録音された歌手かDAWテスト無し。 呼吸と表情を繋いでいきます。
+
+
+[記録されたフレーズの呼吸](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/breath_placement.py は render_voice.py と record_voices.py prepare_score_phrase によって共有されます。 Windows x64 CPython 3.12.14. check_recorded_phrase.py 合成WAV 44100/48000 Hz, explicit 2 の吸入と 1 の呼出し, 変更されていない歌バイト範囲, 162000 フレームから 6000, CLI 2400-frame crop 正確, 3 件の衝突率で拒否. 実際の歌手、聴いたり、DAW をしたりしません。 次は式制御を検証します。
+
+
+[記録されたピッチの意図](../examples/sdk/offline-singing/clap/vocal-player.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/recorded_delivery.py は記録された_voice.py および render_voices.py --recordings を通しました。 Windowsのx64 CPython 3.12.14 check_recorded_delivery.py 48 kHz合成WAV、44プローブ、スクープ/フォール、テンポ変更、CLIパリティ、ネイティブがランプ、7つの入力拒否と2つのマスク効果チェックの後を探します。 リファレンスワーカーのみ。 DAWやリスニングテストはありません。 次のカバーアクセントと式カーブ。
+
+
+[録音された声のアクセント](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501 + ローカルの変更を生成します。例/sdk/offline-sing/clap/recorded_delivery.py は、記録_voice.py -- render_voices.py --recordings を経由して_accents を適用します。 Windows x64 CPython 3.12.14 check_recorded_delivery.py 48 kHzの合成WAV、ピッチとCLIのparity、限られたヘッドルーム、変更されていない呼吸およびconsonant、5-15 ms 1.167/1.334のRMSの比率のアクセント。 DAW、ライブ合成、リスニングテストはありません。 次の式カーブ。
+
+
+[記録された動的](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/recorded_dynamics.py via render_voice.py --recordings. Windows x64 CPython 3.12.14 チェック_recorded_delivery.py 合成 48 kHz WAV、3 x 39000 ノートオーバーライド、フォールバック、テンポ分割、変更されていない別の息、CLI のparity および 8 個の rejection の正確なサンプル。 ダイナミックスのみ。 ライブ合成、DAW、リスニングテストはありません。 次は、他の式パラメータ。
+
+
+[請求書の配達深さ](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501 +ローカルの変更を開発します。例/sdk/offline-sing/clap/render_voice.py 録画フレーズ/2 配信記録_voices.py と record_delivery.py を経由して。 Windows x64 CPython 3.12.14 チェック_recorded_delivery.py 合成 48 kHz WAV. オフライン 0/0.5/1, /1 PCM の並み, 6 個のマップ拒否. DAW、ライブパラメーターのランプやリスニングテストはありません。 次に、ライブ配信の変更を検証します。
+
+
+[準備されたボーカルの取り替え](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/vocal_player.hpp VocalPlayer::replacePacket。 Windowsのx64 C++17クラン++とCPythonチェック_recorded_delivery.py + check_vocal_player.cpp --replace. 準備された合成WAV配達Depth 0か0.5から1、44.1/48/96 kHzの15 ms、1/257/512フレーム ブロック、フェードの後の一致の行先。 ライブ合成、DAW負荷、リスニングテストはありません。 次に、ホストの出版物とパケットの寿命を検証します。
+
+
+[オーディオハンドオフへのワーカー](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/vocal_handoff.hpp VocalHandoff via check_vocal_player.cpp checkHandoff and check_recorded_delivery.py. ウィンドウズ x64 クラン++ C++17 合成 PCM 48 kHz, 15 同時作業者のアップデート, スタレ/フル, 720 フレームフェード と 144 フレーム参加寿命. カーブテストとフレーズテストが渡されました。 DAW、期限のプロファイリング、レースの探知器または生きている統合無し。 次のホスト生成は、輸送のリセットを渡って結合します。
+
+
+[探した後の再生の生成](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/vocal_player.hpp攻撃生成とボーカル_handoff.hpp publishFor。 Windowsのx64クラン++ C++17チェック_vocal_player.cpp checkSeekHandoff check_recorded_delivery.py、合成PCMミッドフェード、リビジョン再起動、同じIDリトリガー、44.1/48/96 kHzで停止します。 DAW、ライブ合成、リスニングテストはありません。 次に、マルチチャネルトランスポートの変更を確認します。
+
+
+[同時ボーカル交換](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発する。例/sdk/offline-sing/clap/vocal_handoff.hpp pollGroup、ボーカル_player.hpp。 Windowsのx64クラン++ C++17チェック_vocal_player.cpp checkGroupHandoff via check_recorded_delivery.py. 2つの合成チャネル遅延, 忙しい, 監督, 求めると停止 44.1/48/96 kHz x 1/257/512 フレーム, 正確なポストフェードPCM. カーブテストとフレーズテストが渡されました。 DAW、ライブ合成、リスニングテストはありません。 次に、より大きなグループと非等しいフレーズの長さを検証します。
+
+
+[ボーカルパーツを固定](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/vocal_handoff.hpp pollGroup 必須マスク。 Windowsのx64クラン++ C++17 check_vocal_player.cpp checkStaggered via check_recorded_delivery.py. 4つの合成PCMの部品、比類のない長さおよび起源、3/4/3/1/0の参加者、解放および階段の監視、44.1/48/96 kHzの厳密なポスト フェードPCM。 カーブとフレーズの回帰が経過しました。 DAWやライブ合成はありません。 次に、ホストスケジューリングを残りの部分で検証します。
+
+
+[自動ボーカルスケジュール](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/vocal_schedule.hpp VocalSchedule。 Windowsのx64クラン++ C++17 check_vocal_player.cpp checkSchedule via check_recorded_delivery.py. 総合的なPCM 2車線、直接でき事のparity 44.1/48/96 kHz x 1/257/512フレーム;同じID隣接し、分けられたcuesは、仕事主拒絶を捜します。 カーブとフレーズの回帰が経過しました。 DAWやライブ合成はありません。 次に、外部ホストテンポの編集と計画の変更を確認します。
+
+
+[Tempoの編集の再生](../examples/sdk/offline-singing/clap/vocal-player.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/vocal_schedule.hppのVocalTransportおよびrender_voice.pyの記録フレーズ/3はadmined_voices.pyによって録音しました。 Windowsのx64クラン++ C++17とCPythonチェック_recorded_delivery.py + check_vocal_player.cpp checkTempo. 合成 /s/ 3000 から 3750 フレーム、120/60 から 96/80 BPM のホスト供給されたダニ 1680 のアンカー、テスト PCM の二重プレーバック、44.1/48/96 kHz x 1/257/512 フレームの 15 ms のフェードそして厳密なポスト フェードのサンプル。 カーブとフレーズの回帰が経過しました。 DAW、ライブ合成、リスニングテストはありません。 次はテンポアンカーマッピングを自動化します。
+
+
+[キューイングテンポ変更](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/tempo_anchor.py ボーカルテンポ-anchor/1とボーカル_schedule.hpp VocalTransport キュー/カンセル。 Windows x64 CPython と clang ++17 check_recorded_delivery.py と check_vocal_player.cpp checkTempo. 労働者は120/60に96/80 BPMに、44.1/48/96 kHz x 1/257/512フレーム、PPQの転換および5つのRefusalsの厳密な予定/direct PCMのparityを渡る1680を刻みます。 カーブとフレーズの回帰が経過しました。 DAWやライブ合成はありません。 ホストは、移行前後のキャンセルを求めます。 ホストバインディングをチェックします。
+
+
+[確認された記録された茎](../examples/sdk/offline-singing/clap/vocal-player.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/render_voice.py --recording-receipt および receive_recordings.py 録画レンダリング/1 は、完全なパケットだけと信頼できる労働者のstdout。 Windows x64 CPython と clang ++17 チェック_recorded_delivery.py と check_vocal_player.cpp --tempo-pair. 2つのスコア、8つの結合の拒否、44.1/48/96 kHz x 1/257/512フレームの厳密なスイッチ点検上の440/220 Hz信号を分けて下さい。 カーブとフレーズの回帰が経過しました。 DAW、ライブ合成、リスニングテストはありません。 次のネイティブホスト結合。
+
+
+[ネイティブ録画受信機](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/recorded_host.hpp と check_recorded\_host.cpp を sdk / cpp/src/byte_identity_win.cpp. Windows x64 は、信頼できる Python ワーカーの stdout で check_recorded_delivery.py を経由して C++17 を clang++ します。 2つの合成声440 / 220 Hz、44.1/48 / 96 kHzでネイティブ257フレーム再生、リリースによる正確なポストフェードPCM、9つの無効な入力プラスルートとスコアピンの不一致チェック。 カーブとフレーズの回帰が経過しました。 DAW、ネイティブ合成、リスニングテストはありません。 次に、ホスト側ワーカーディスパッチを統合します。
+
+
+[ネイティブ vowel MIDI 例](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/formant_instrument.hpp、check_formant_Instrument。cpp Windows x64のclaang ++17/20、549のvowel/keyテーブルおよびMIDIのブロックのparity 1/257/512 44.1/48/96 kHzで。check_formANT_spectrum.py C++17とSDK_sm_max エラー8.454.544.458/64 例のみ。 実際のDAW、期限、聴覚、または共鳴者はありません。 次回のコンソニアンピックアップ。
+
+
+[ネイティブタイム IPA syllables](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/formant_syllable.hpp および check_formant_instrument.cpp の Windows x64 の clang ++17/20、MIDI 69、44.1/48/96 kHz の 90 の CV 組、最高の計画されたオンセットの間違い <0.482 ホストフレーム、境界 PCM エラー <3e-8 対サンプル補。 Phrase は、ベンド、レスト、シーク、およびブロック 1/257/512 に参加します。 check_formant_spectrum.py vowel の回帰が渡されます。 DAW、リスニング、音声オンセットのバリデーションはありません。 次の鼻の共鳴者。
+
+
+[ネイティブボイスオンセット](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/formant_syllable.hpp, check_formant_instrument.cpp と check_formANT_spectrum.py. Windowsのx64 C++17/20、17はMIDI 69、44.1/48/96 kHz、プレースメントエラーで9の母音を発音します <0.495フレーム。 2つの銀行, 5306 は、サンプル対 Python, 最大 s16 エラー 1 (破裂前のストップ) をボイス. 例のみ。 DAW、リスニング、パブリックABI検証はありません。 次のテストスタンドアローンモラックナサルとフレーズトランジション。
+
+
+[ネイティブ モザイク nasal](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/formant_instrument.hpp およびボーカル_player.hpp、explicit IPA U+0274 およびフレームゼロ ループ アンカー。 Windows x64 C++17/20 check_formant_instrument.cpp、44.1/48/96 kHz 接続および分離、曲がり、休息、1/257/512、参照。 check_formANT_spectrum.py 976 表、27584 調和とPython、最大エラー <0.000004290. C++17 check_vocal_player.cpp を led.ostfpcm が渡しました。 録画選択、DAW、リスニングテストのみの例です。 次に、コンテキストナサルターゲットを比較します。
+
+
+[ネイティブな鼻のコンテキスト](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/formant_syllable.hpp linkNasalとボーカル_player.hpp遅延ループブレンド。 Windowsのx64 C++17/20 check_formant_instrument.cpp 44.1/48/96 kHz、5つのコンテキスト、固定IPA、休息/チャンネル分離、曲がり、1/257/512、そして求める。 check_formANT_spectrum.py 1220テーブル、34480調和とPython、エラー <0.000004290. C++17 check_vocal_player.cpp が渡されました。 例えば消費者を再構築する。 DAWやリスニングテストはありません。 次のカバーは鼻のノートを結びました。
+
+
+[ネイティブな鼻のネクタイ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/formant_syllable.hppはNasalTiesとボーカル_phrase.hpp preparePitchOffsetsを準備します。 Windows x64 C++17/20 check_formant_instrument.cpp checkTies 2 run, 44.1/48/96 kHz, ブロック 1/257/512, 求める, 拒絶および僅かなピックアップ. C++17 check_vocal_player.cpp と led.ostfpcm. 例のみ。 ホストはタイを宣言します。 トランスポジションはフォームを移動します。 DAWやリスニングテストはありません。 次に、ピッチ固有のフォーマントテーブルを比較します。
+
+
+[ネイティブ鼻のピッチテーブル](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/formant_syllable.hpp NasalRun.useKeyTablesおよびボーカル_player.hpp、Windows x64 C++17/20 check_formant_instrument.cpp checkKeyTableds 2銀行、44.1/48/96 kHz、段階、鼻の転移、1/257/512および調査。 MIDI 69 から 81 対 81 のピークの絶対的な調和の広さの相違 (1-10) <0.0000562. C++17 check_vocal_player.cpp が渡されました。 クライアントを再構築します。 ベンドは依然、フォームパンツをシフトします。 DAWやリスニングテストはありません。 銀行振り返った発音ルーティングをチェックします。
+
+
+[ネイティブの歌詞選択](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/formant_lyric.hpp prepareLyric. Windows x64 C++17/20 check_formant_instrument.cpp checkLyrics and check_formANT_spectrum.py. 118 kana, 354 ピックアップは、同じテキスト/reading/IPA、22 の 2 番目の銀行で U+026F の診断を欠落させるための Python と一致します。 シングルプレコンポーズのかなのみ、ホストはIPAのバリアントを選択します。 DAWやリスニングテストはありません。 次に、マルチユニットホスト句のルーティングをチェックします。
+
+
+[ネイティブホストフレーズ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/formant_phrase.hpp FormantPhrase ワーカープラン。 Windows x64 C++17/20 check_formant_instrument.cpp checkHostPhrase 6つのノート4ユニット、44.1/48/96 kHz、ブロック1/257/512、残り、失敗した銀行スイッチは再生を保存します。 PCM はマニュアル IPA にマッチします。 C++17 フォームアント・インストラメント.md prepareHost と prepareAligned ビルドとレンダリング。 シングルレーン、サポートされたカナまたはホストレゾリュード読み取りのみ。 DAWやリスニングテストはありません。 次に、同時独立車線を確認します。
+
+
+[ネイティブホストアンサンブル](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/formant_ensemble.hpp FormantEnsembleとボーカル_phrase.hpp共有ピックアップアライメント。 Windows x64 C++17/20 check_formant_instrument.cpp checkHostEnsemble 2 ステム対ソロ, 44.1/48/96 kHz, 1/257/512, ホストマッピング 120 宛先 60 BPM, 範囲, 分離された銀行スイッチとロールバック. 16 同じステム x 257 フレームのみ. C++17 ガイドと check_sustain_worker.py が渡されました。 DAW、リスニング、期限テストはありません。 次に、準備されたボイスのホストハンドオフを確認します。
+
+
+[ネイティブホストハンドオフ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/formant_handoff.hpp FormantHandoff、formant_ensemble.hppsampleRate。 Windowsのx64 C++17/20チェック_formant_instrument.cppチェックスイッチで44.1/48 / 96 kHz、1/257 / 512とフルブロック、2つのステム、変更されていないリードPCM、ピックアップ編集、221/240 / 480フレームフェード、レイト、ワーカーの返還と12のキャンセルレース速度。 C++17スイッチコーラスガイドが渡しました。 1つの生産者と消費者、連続輸送のみ。 DAW、期限、リスニングテストはありません。 次のカバー連続輸送。
+
+
+[ネイティブホストの輸送](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/formant_transport.hpp FormantTransport. Windows x64 C++17/20 check_formant_instrument.cpp checkTransport で 44.1/48/96 kHz: 2 つの茎、1/257/512 と PCM の全体ブロック、 1/7/113/257 フレーム ループ、後方 探査、階段および逃された操業、1 レートあたりの 12 のキャンセルレース。 C++17 ループデュオ ガイドが渡しました。 1つの生産者と消費者。 正確なカットをクリックすることができます。 DAW、期限、リスニングテストはありません。 録音された声材料が付いている次のテスト輸送。
+
+
+[記録されたおよび原産の茎](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発する。例/sdk/offline-sing/clap/recorded_ensemble.hpp RecordedEnsemble:prepare。 Windows x64 C++17/20 check_recorded_host.cpp checkMixed via check_recodeed_delivery.py, 合成フィクスチャー, 混合されたネイティブと録音レンダリング/1レーン, 44.1/48/96 kHz (49613/54000/108000 フレーム), 48 kHz ユニリー PCM 正確, 257-フレームブロック, レンジ, 313-フレーム ループ, 分離されたスイッチと7つのリフューザー. C++17 の定形回帰およびガイドの拒否は渡しました。 生の声銀行の輸入、DAWまたはリスニングテスト無し。 次に、記録されたモラの選択とピッチマークを確認します。
+
+
+[登録銀行のメモ](../examples/sdk/offline-singing/clap/vocal-player.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/recorded_alias.py prepare_bank_note, record_voice.py ローカルピッチマーク, bank_note.hpp. Windows x64 CPython と C++17/20 check_bank_note.py の合成 PCM16 44.1/48 kHz, C++17 プライベート CP932 エイリアス 11/11 MIDI 65 推定エラー <=1.73 cents、44.1/48/96 kHz 257-frame と parity を探します。チェック_recorded_voice.py、check_retune.py と check_recorde_phrase.py が渡されます。 プライベートオーディオバンドル、DAW、リスニングテストはありません。 次は、ホストステム輸送と銀行のメモを統合します。
+
+
+[銀行幹事登録](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発。例/sdk/offline-sing/clap/formant_ensemble.hpp prepareVoices 参照のみ。 Windowsのx64 C++17/20 + CPythonチェック_bank_note.pyの合成校正、C++17 11 MIDI 65のプライベートな日本語メモ、合成調和。 44.1/48/96 kHz、正確なカナ/IPAおよび257フレームの解析、範囲およびハンドオフ、拒絶は状態を維持します。 C++17 check_formant_instrument.cpp, check_formANT_spectrum.py, check_recorded_delivery.py, guide が渡されました。 DAW、リスニング、パブリックABIクレームはありません。 次の表は、記録されたトランジションを横断したマルチノートユニットと式を支持した。
+
+
+[銀行のsyllablesを握って下さい](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発する。例/sdk/offline-sing/clap/formant_ensemble.hpp BankGate:継続参照。 Windows x64 CPython + C++17/20 check_bank_note.py 校正、C++17 ローカル /sa/ MIDI 65、44.1/48/96 kHz。 ベンドとリリースの3つのノートは、1つの連続サンプルにマッチし、次々のピックアップを探し、残りなしで8つの拒否します。 C++17 ガイドが渡しました。 一定した速度、速度の変更の材木。 パブリックAPI、DAW、リスニングクレームはありません。 次回は、録画中に連続したダイナミクスをサポートします。
+
+
+[開催ノートダイナミクス](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発。例/sdk/offline-sing/clap/vocal_player.hpp NoteLevel、vocal_phrase.hpp、formant_ensemble.hppは速度を保持しました。 Windows x64 CPython + C++17/20 check_bank_note.py 校正、C++17 ローカル /sa/、44.1/48/96 kHz。 速度 100/32/127 対の独立した封筒、ピークの絶対間違い <リリース前の4e-7。 ミッドランプは、急速リターゲ、ステープルID /キー、CC11が渡しました。 C++17ガイド、フォーマントスペクトラム、録画配信回帰が経過しました。 パブリックAPI、DAW、リスニングクレームのみを獲得できます。 次のテスト 外部連続式は、記録された句の上にカーブします。
+
+
+[茎の利益のカーブ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発する。例/sdk/offline-sing/clap/formant_ensemble.hpp FormantEnsemble:setGainCurve。 Windows x64 CPython と C++17/20 check_bank_note.py の校正、C++17 日本語銀行 11/11、44.1/48/96 kHz。 独立した茎は257フレームブロック、512フレームの範囲および1291フレームのループのための参照PCM、7の無効な編集の拒絶に一致しました。 C++17 ガイド、check_formant_spectrum.py、check_recorded_delivery.py は check_recorde_host.cpp 検証済みの再生ゲインが渡しました。 労働者準備された広さだけ。 パブリックAPI、DAW、リスニングクレームはありません。 次に、歌手スイッチを渡るライブホスト式イベントをカバーします。
+
+
+[ライブステム式](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発する。例/sdk/offline-sing/clap/formant_handoff.hpp FormantHandoff::renderWithExpression。 Windows x64 CPython と C++17/20 check_bank_note.py の校正、C++17 日本語銀行 11/11、44.1/48/96 kHz。 銀行ハンドオフマッチした113フレームとフルPCMの合成中に2面のゲインが変化します。 8 は、保存されたキュー、位置、出力のバッチを拒絶しました。 C++17ガイド、フォーマントスペクトラム、録画配信回帰が経過しました。 連続走行のみ、固定平面。 パブリックAPI、DAW期限、またはリスニングクレームはありません。 次に、連続輸送とループ変更を横断してライブ式を確認します。
+
+
+[トランスポート式](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/formant_transport.hpp publishWithLevels/renderAtWithExpression、formant_handoff.hppと共有される茎_expression.hpp。 Windows x64 CPython + C++17/20 check_bank_note.py 校正と C++17 日本語サンプル 11/11 MIDI 65, 44.1/48/96 kHz. ループ1/7/113、正確な37フレームのパーソナリティ、無効なレベル、階段ID、リセットを求める。 C++17ガイド、フォーマントスペクトラム、録画配信回帰が経過しました。 ハンドオフとトランスポートテストを分離します。 パブリックAPI、DAW期限、またはリスニングクレームはありません。 次に、ループ再生中に歌手が変化する単一のホストパスを確認します。
+
+
+[ループ歌手スイッチ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/formant_transport.hpp 公開スイッチ。 Windows x64 CPython + C++17/20 check_bank_note.py 校正と C++17 MIDI 65、44.1/48/96 kHz の日本語サンプル 11/11 。 checkLoopSwitch は、登録された音声、 113-frame ループとゲイン ランプ、 正確な 37-frame の解析、 カーソルを逃し、フェードを中断しました。 C++17ガイド、フォーマントスペクトラム、録画配信回帰が経過しました。 シングルペンディングトランジション。 パブリックAPI、DAW期限、またはリスニングクレームはありません。 次に、ホストコールバック予算と統合を独立したプラグインコンシューマーで検証します。
+
+
+[ライブCLAPフォーム](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/live_formants.cppとlive_formant.h、実験CLAP 1.2.7例0.1.0。 Windows x64 LLVM-MinGW C++17 チェック_live_formants.cpp は live.clap、MIDI 2 チャンネル、IPA と歌手の選択を非アクティブに、113/257 のパーティー対 9216 フレーム、リセットおよび拒絶チェックをロードしました。 44.1/48/96 kHz p99 56.9/73.1/51.6 256 フレームの場合は、2000 呼び出し/rate を 2 つのノートで処理します。 DAW、音声デバイス、リスニング、パブリックSDK ABIクレームはありません。 次に、歌詞とCVシーケンシングを動的ホストに接続します。
+
+
+[ライブCLAPの歌詞](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.cppとlive_formant.h、実験CLAP 1.2.7例0.2.0 live-lyrics/1。 Windows x64 LLVM-MinGW C++17/20 チェック_live_formants.cpp 2 MIDI ライン、カナ/reading 対 IPA、歌手再建、113/257 対 9216 パーティー 44.1/48/96 kHz. vowelのベンチマークC++17 256フレームは、96 kHzで2/2000をオーバーランし、44.1、C++20で5/2000以前の不完全なビルド。 DAW、リスニング、期限保証はありません。 次に、記録された銀行を動的ホストに接続します。
+
+
+[ライブCLAPの録画](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/live_formants.cppとlive_formant.h実験CLAP 1.2.7例 0.3.0 ライブ録画/1. Windows x64 C++17/20 独立した check_live_formants.cpp + check_bank_note.py --clap 校正と C++17 ローカル日本語録音 11/11 を MIDI 65 で行います。 記録されたメロディー、合成調和、非アクティブな歌手の変更、10の拒絶、10 / 257 vs 8192ブロック44.1/48 / 96のkHzで。 実際のDAW、録音されたコールバック期限またはリスニングクレームはありません。 次に、CLAP内部でアクティブな歌手トランジションを処理します。
+
+
+[ライブCLAPプログラム](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。例/sdk/offline-sing/clap/live_formants.cppとlive_formant.h実験CLAP 1.2.7例0.4.0ライブプログラム/1。 Windows x64 C++17/20 独立した check_live_formants.cpp + check_bank_note.py --clap 校正、C++17 ローカル日本語の録音 11/11. 44.1/48/96 kHz, 次のノート選択, プログラムのリターン, チャンネルの分離, ロールバック. C++17 1000は、調和、256フレーム、オーバーランなしのレートごとのブロックを切り替えます。 44.1および96 kHzで各自の母音テスト1/2000がオーバーランしました。 DAWやリスニングテストはありません。 次に、ホストの検索と歌詞のカーソルの復元を接続します。
+
+
+[ライブCLAP を求める](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.cppとlive_formant.h実験 CLAP 1.2.7例 0.5.0 ライブセック/1. Windows x64 C++17/20 check_live_formants.cpp + check_bank_note.py --clap, C++17 ローカル 日本語 11/11. 44.1/48/96 kHz 位置, チェックポイントは、コントローラとプログラム 1, 正確な 4096 サンプルで 113/257 ブロック, スタレ拒絶. C++17 は 44.1 で vowel 3/2000 のオーバーランを握り、96 kHz で 1/1000 を転換します。 DAWやリスニングテストはありません。 次に、独立したホストに自動輸送マッピングを統合します。
+
+
+[CLAPタイムラインホスト](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/live_timeline.hpp は変更されていない live-seek/1 CLAP の例 0.5.0 のためのアダプターをホストします。 Windows x64 C++17/20 check_live_formants.cpp + check_bank_note.py --clap, C++17 ローカル 日本語 11/11. 44.1/48/96 kHz, 6 は, 1/7/113-frame ループと 37-frame の分割と 直接 MIDI, 停止, ストールとリプレイの制限チェック. 96 kHzでC++17 vowelのベンチマーク1/2000オーバーランを保有。 ホストインテグレーションとテンポマップの MIDI が必要です。 DAW、リスニング、タイムラインの期限請求はありません。 ホストテンポの編集で次のテストリビジョンの変更。
+
+
+[CLAPテンポホスト](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発します。例/sdk/offline-sing/clap/live_tempo.hpp は変更されていない CLAP の例 0.5.0 のホスト アダプターをホストします。 Windows x64 C++17/20 check_live_formants.cpp + check_bank_note.py --clap, C++17 日本語の録音 11/11. 44.1/48/96 kHz, 120 から 80 BPM ステップ編集, 正確な合成および記録されたシーク/ループPCM対直接フレームスケジューリング, 負のピックアップ, リビジョン/オーダー/オーバーフローチェック. Python _clock 15 ポジションでの比較。 オフラインのリプライムのみ。 実際のDAW、リスニング、期限請求はありません。 次は、準備された交換タイムラインで継続的なホストテンポの変更を処理します。
+
+
+[CLAPライブテンポスイッチ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/live_timeline.hppと変更されていないCLAP 0.5.0のlive_tempo.hppホスト例。 Windows x64 C++17/20 check_live_formants.cpp + check_bank_note.py --clap, C++17 日本語の録音 11/11. 44.1/48/96 kHz, 120 から 80 BPM のスケジュールされたスイッチ, 正確な合成および録画された PCM 対直接スケジューリング. 過去の MIDI が拒否されました。 シリアル化されたハンドオフのみ。 DAW、リスニング、期限請求はありません。 次は、同時ホストキューと連続テンポラプスを検証します。
+
+
+[CLAPテンポキュー](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_tempo.hpp LiveTempoQueue、CLAP例0.5.0。 Windows x64 独立した C++17/20 check_live_formants.cpp + check_bank_note.py --clap, C++17 日本語の録音 11/11. 44.1/48/96 kHz. 固定された割れ目、1000の取消された/取消された要求および1操業ごとの1つの加えられた2つの糸。 別の 257-frame オンタイム/レート PCM チェック. Steadyの再生期限が欠落します。 DAW、リスニング、期限請求はありません。 次のアドレスは、検索とループを渡る編集を終了します。
+
+
+[CLAP トランスポートパス](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/live_timeline.hpp と live_tempo.hpp postCLAP の場合 0.5.0 Windowsのx64独立したC++17/20 check_live_formants.cpp + check_bank_note.py --clap、C++17日本語の録画11/11。 44.1/48/96 kHz、古いジョブは、検索、停止、再起動、ループ、113/339/350フレームは、直接スケジューリングと一致しました。 レガシーポストアンバウンド。 デッドラインオーバーラン、DAWやリスニングテストはありません。 次は、同時再生下での輸送作業を測定します。
+
+
+[CLAP の息のパケット](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.hとlive_formant.cpp CLAP例 0.6.0 ライブブレス/1 + ボーカル_player.hpp airStop. Windows x64 独立した C++17/20 check_live_breaths.py、check_live_formants.cpp および check_bank_note.py --clap、C++17 check_vocal_player.cpp、日本語の録音 11/11. 44.1/48/96 kHz、explicit SDK inhale/exhale、CC20/21 レベル、空気のみ停止、検索およびループ。 チャネルの結合はプログラムを渡る主張します。 別々の再生期限オーバーラン。 DAWやリスニングテストはありません。 次に、呼吸アセットをシンガープログラムにバインドします。
+
+
+[CLAPプログラムの呼吸](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.hとlive_formant.cpp CLAP例 0.7.0 ライブプログラム/breaths/1. Windowsのx64独立したC++17/20 check_live_breaths.py、check_live_formants.cpp、check_bank_note.py --clap、C++17日本語の録音11/11。 44.1/48/96 kHz、per-program inhale/exhale、欠落しているフラグ、開催された音声、同じフレームの注文、検索および記録された攻撃。 主催者は、各歌手の準備をした後、パケットを検証しました。 DAWやリスニングテストは、事前のオーバーラン。 次に、テンポを変化させるためのタイムドな呼吸の配置を検証します。
+
+
+[CLAP は息をのむ](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発します。例/sdk/offline-sing/clap/live_tempo.hpp LiveTempo::breathFramesとCLAP例0.7.0のCC20/21をタイマーしました。 独立したWindows x64 C++17/20 check_live_breaths.py、check_live_formants.cpp、check_bank_note.py --clap。 C++17 日本語の録音 11/11. 44.1/48/96 kHz は、インハレとエクスハレを横断して 120 から 80 BPM のステップに住んでおり、直接 CC を探し、ループを合わせました。 ホストは、境界パケットの長さを供給します。 伸張、DAW またはリスニングテストはありません。 Steady 再生オーバーラン。 次に、アクティブなプログラムバインディングからパケットの長さを検証します。
+
+
+[CLAPの息の在庫](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.h と live_formants。cpp の例 0.8.0 ライブブレアinfo/1、live_timeline.hpp とlive_tempo.hpp. Windows x64 C++17/20 独立した check_live_breaths.py、check_live_formants.cpp および check_bank_note.py --clap. 44.1/48/96 kHz. アクティブなプログラムの長さを確認し、PCM を予約する 120 から 40 BPM の変更を拒否しました。 C++17 は 48 kHz の 0.7.0 に対して、日本語の録音 11/11 に対して明示的な長さです。 デッドラインオーバーラン。 DAWやリスニングテストはありません。 次に、プログラムのバインディングで歌手と銀行のアイデンティティを検証します。
+
+
+[CLAP 音声選択](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.hとlive_formant.cpp例 0.9.0 ライブボイスマッチ/1. Windows x64 C11ヘッダー、独立したC++17/20 check_live_formants.cpp、check_live_breaths.py、check_bank_note.py --clap、44.1/48/96 kHz。 C++17 日本語録音 11/11. 銀行版変更および欠落した記録されたプログラムで活動を拒否しました。 ホストはアセットコンテンツを検証します。 事前の期限はオーバーランします。 DAWやリスニングテストはありません。 ホスト・プロジェクト・リロードによる保存されたボイス・ルーティングの確認
+
+
+[CLAPボイス状態](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.hとlive_formant.cpp例 0.10.0 clap.state と live-voice-requirements/1. Windowsのx64 C11ヘッダー、独立したC++17/20 check_live_formants.cpp、check_live_breaths.py、check_bank_note.py --clap。 メモリ内のピンリロード、同期/記録されたプログラムごとの8192サンプル44.1/48/96 kHzで同一。 C++17 日本語録音 11/11. 腐敗および欠落したリソースが拒否されました。 ホストはスコアとアセットを復元しなければなりません。 デッドラインオーバーラン、DAWやリスニングテストはありません。 次に、プログラムの変更と呼吸で完全なホストイベントシーケンスの復元を確認します。
+
+
+[CLAPホストリコール](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 +ローカルの変更を開発します。例/sdk/offline-sing/clap/live_recall.hpp ホストアダプター CLAP 例 0.10.0. Windows x64 独立したチェック_live_formants.cpp と check_bank_note.py --clap. 44.1/48/96 kHz, 257 対 113 フレーム ブロック, フル PCM と 3 は、プログラム スイッチでリロードした後、一致する検索, タイム ド アウト, テンポ ステップ, ベンドと式. C++17 ローカル 日本語 11 単位、C++20 2 単位。 ホストはスコアおよび資産を供給します。 デッドラインオーバーラン。 DAWやリスニングテストはありません。 次に、独立したリリックカーソルでマルチチャネルリコールを確認します。
+
+
+[CLAP デュエットリコール](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/live_tempo.hpp LiveTempo::Order:::CLAPのためのperChannel 例0.10.0。 Windows x64 独立した check_live_formants.cpp と check_bank_note.py --clap. 44.1/48/96 kHz のフル モノ PCM および 3 つはスイッチ、積み込み、刻まれた吸入およびテンポの編集との 2 つのチャネルのリコールの後で一致しました。 C++17 日本語11+2単位、C++17/20テスト2+2。 ホストはスコアおよび資産を供給します。 デッドラインオーバーラン。 DAWやリスニングテストはありません。 次に、イントラ・ノート・アーティキュレーションとピッチのトランジションを検証します。
+
+
+[CLAP は、アーティキュレーションを開催](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.h と live_formants。cpp は 0.11.0 のライブアルトレーション/1、live_recall.hpp とボーカル_player.hpp。 Windowsのx64 C11ヘッダー、独立したC++17/20 check_live_formants.cpp、check_bank_note.py --clap、Check_live_breaths.py 44.1/48/96 kHzで。 C++17 check_vocal_player.cpp 所有物と日本製 11 単位のノート、3 組は一致しました。 例のみ CC22. 別々の期限はオーバーランします。 DAWやリスニングテストはありません。 次に、ピッチトランジションを検証し、イントラノート電話をタイムアウトします。
+
+
+[CLAPピッチグライド](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.h と live_formants。cpp 0.12.0 ライブ グライド/1、ボーカル_player.hpp. Windows x64 C11 ヘッダー、C++17/20 check_live_formants.cpp はキー、曲がり、CC22、ピックアップの除外と 2 つは 44.1/48/96 kHz で厳密に調べます。 C++17 check_vocal_player.cpp ramp エラーは、crossfade の後の 0.001 ソース フレームの下です。 check_bank_note.py --clap と check_live_breaths.py は渡しました。 Steadyの再生期限がオーバーランします。 DAWやリスニングテストはありません。 次のカバー ショートリリースギャップとゲート固有の曲線。
+
+
+[CLAPリリースウィンドウ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.hとlive_formant.cpp 0.13.0 ライブフレーズ/1、ボーカル_player.hpp。 Windows x64 C11 ヘッダー、C++17/20 check_live_formants.cpp 3/12 ms リリース境界、ゲートキャップ、ギャップは 44.1/48/96 kHz で探します。 C++17 check_vocal_player.cpp ペダル/リセットとサイレントギャップ。 check_bank_note.py --clap と check_live_breaths.py が渡されました。 96 kHz の期限が過ぎました。 DAWやリスニングテストはありません。 次に、パーノートジェスチャーの除外とタイムドイントラノート電話を確認します。
+
+
+[CLAP ノート エントリー](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.h と live_formants。cpp 0.14.0 のライブエントリー/1、live_recall.hpp とボーカル_player.hpp. Windowsのx64 C11ヘッダー、C++17/20 check_live_formants.cpp 2つのプログラム、曲がり、CC22および正確に44.1/48/96 kHzで見ます。 C++17 check_vocal_player.cpp エントリーランプと check_bank_note.py --clap 11+2 リコール、check_live_breaths.py の回帰。 デッドラインオーバーラン。 DAWやリスニングテストはありません。 次に、遅延式とphonemeのスケジューリングを確認します。
+
+
+[CLAP の腸の記入項目](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.h と live_formants。cpp 0.15.0 ライブエントリー/2、live_recall.hpp とボーカル_player.hpp. Windows x64 C11 ヘッダー、C++17/20 check_live_formants.cpp 合成腸エントリと 2 は 44.1/48/96 kHz で探します。 C++17 check_vocal_player.cpp のベンドとマーカーのバインド、check_bank_note.py --clap 日本語プレフィックスと11+2 のデュエットリコール。 C++20 2+2 リコール、check_live_breaths.py 回帰が経過しました。 DAW、リスニング、期限保証はありません。 次に、イントラノートタイムの変更を確認します。
+
+
+[CLAP タイム フレーズ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_phrase.hpp、live_tempo.hpp, live_recall.hpp. CLAP 0.15.0 のホスト例 Windows x64 C++17/20 check_live_formants.cpp 5 は 3 つのノート、テンポ ステップ、階段の地図および 3 の上の総合的な IPA の単位を 3 回しました 44.1/48/96 kHz で捜します。 C++17 ガイドスニペットと 6000 の僅かなテンポポジション, check_bank_note.py --clap と check_live_breaths.py 回帰. 96 kHz の期限がオーバーラン. DAW やリスニングなし。 次に、スコア ID と録音マーカーのバインディングを確認します。
+
+
+[CLAPスコアバインディング](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。例/sdk/offline-sing/clap/live_score.pyおよびCLAPのためのlive_sコア.hppのホストのアダプター例0.15.0。 Windows x64 CPython、C++17/20 check_live_formants.cpp --score は 44.1/48/96 kHz でチェック_live_score.py を経由します。 一つひとつのノートに、pert.ostf のボイスは別々に 2 個ずつ表示されます。 正確なノート・スタートが求める。 ピッチカーブは除外されます。 DAWやリスニング、期限保証はありません。 次のマップの作者のピッチ曲線。
+
+
+[CLAPピッチカーブ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/live_score.py、live_sコア.hpp、live_formants.h、live_FORMants.cpp、およびボーカル_player.hpp。 CLAP例 0.16.0 ライブピッチ/1. Windows x64 CPython、C11 ヘッダー、C++17/20 check_live_formants.cpp --score を経由して 44.1/48/96 kHz でチェックします。 線形およびステップ cents、テンポの変更、CC22 および 2 の厳密な一見。 C++17 check_vocal_player.cpp ramp, check_bank_note.py --clap 11+2, check_live_breaths.py.py. デッドラインは3つの料金でオーバーランします。 DAWやリスニングテストはありません。 次に、内部の共鳴タイミングでピッチを検証します。
+
+
+[歌うDSP C++17](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing.hppおよび例/main.cpp。 Windowsのx64 LLVM-MinGW 23.1.6、CMake 4.5.1、独立した再配置されたC++17/20コンシューマー44.1/48/96 kHz、2つのボイス、正確な1/257 PCM。例/sdk/offline-singing/clap/live_formants.cpp 0.17.0はSDK、check_live_score.py内部共鳴およびカーブ、C++17 check_vocal_player.cpp ソースとチェックボックス11.py_live_ther.cpen.py_bre_live_consonant.cpp.cppは、11.bre_sp&nbsp&bsp&n&nbnbspbsp&gbsp&pnbspecpbsp&debsp&vnbsp; デッドラインオーバーラン。 実際のDAW、リスニング、または安定したABIはありません。 ローカルソースのスナップショットのみ。 次に、ホストに依存しないサンプルと式パティを検証します。
+
+
+[歌うDSP配達](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/pitch_gesture.hpp およびボーカル_player.hpp、例/sdk /オフラインの歌うこと/clap/live_score.py、live_sコア.hpp, live_formants.cpp 0.18.0. Windows x64 LLVM-MinGW C++17/20、44.1/48/96 kHz、check_live_score.py LSP1/2/3、バイブレーター、スクープ、落下、作者されたピッチとアクセントをつけ、PCMを厳密に調べます。 C++17 check_vocal_player.cpp は別々の空、check_bank_note.py 11+2、check_live_breaths.py です。 C++消費者を再構築します。 ノートに1つのアクセントをつけて下さい。 実際のDAW、リスニング、期限保証はありません。 次に、記録された表現とライブ表現のパティを検証します。
+
+
+[DSPレイヤーピッチを歌う](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/pitch_gesture.hppおよび例/main.cpp。 Windowsのx64 C++17/20、44.1/48/96 kHz。例/sdk/offline-sing/clap/live_score.pyとlive_sコア.hpp、0.18.0 CLAPのcheck_live_s Core.py、レイヤピッチバック、0.001セント、アクセント、テンポステップ、シーク。記録された_delivery.py、check_recorded_delively。py: 440Hzで、PC7セントで推定値。 同じ種類の重複は拒否されました。 DAW、リスニング、期限保証はありません。 次は、ボイスバンクの等価およびノート相対的な妊娠のタイミングを検証します。
+
+
+[歌うDSPはvowelを記録しました](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/recorded_vowel.hppおよび例/main.cpp。 Windows x64 C++17/20 のワーカー、880 Hz のピークおよび接頭辞、7 の refusals を予約する 220 から 440 Hz まで。例/sdk/offline-sing/clap/check_bank_note.cpp および check_bank_Note.py --spectral --clap、 recordd_voice.py のフルレート測定。 CLAP 0.18.0独立した受信機。 C++17 11 MIDI 65、48 kHz ピッチの中央値が 0.05 cent、C++20 の 2 つの口径測定率は 54/60 です。 44.1/48/96 kHz は 2 つの声 PCM のマッチを捜します。 DAW、リスニング、コールバック保証はありません。 次に、ユニット間のフェーズアライメントを検証し、ライブピッチを変更します。
+
+
+[歌うDSPの溶接段階](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_player.hppおよび例/main.cpp PhaseJoin。 Windowsのx64 C++17/20 44.1/48/96 kHz、ループ、キーの変更および曲がるの間に0.001の下の正常化されたピークの間違い。例/sdk/offline-singing/clap/live_formants.hおよびlive_formants.cpp 0.19.0、check_live_formans.cpp --phase:inverted 440 Hz、接頭辞なしのvowel行、攻撃およびCC22、11257 同じ。 C++17 check_bank_note.py --spectral --clap 11+2 をデフォルトでオフにします。 予算C ++17 1/0/0およびC ++20 0/2/2/2の上の保持チャネルの負荷 2000 x 256 同時チェックの間に。 DAW、リスニング、期限保証はありません。 次に、記録されたスペクトルの封筒をシフトすることなくピッチを変更します。
+
+
+[歌うDSPの生きているスペクトル](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vowel_spectrum.hpp、vocal_sample.hppの、corded_vowel.hpp のボーカル_player.hppおよび例/main.cpp。 Windows x64 C++17/20 44.1/48/96 kHz, 220 から 440 Hz の校正は 880 Hz を保持します。例/sdk/offline-sing/clap/live_formants.h と live_formants。cpp 0.20.0, check_live_formants.cpp --spectrum と --phase, 113/257 は同じです。 C++17 check_bank_note.py --spectral --clap 11 日本語ユニット、正式なベンドチェックポイント 512 対 113+399. 尾が0/0/0の逃し、C++20の同時0/0/2は44.1/48/96 kHzで欠落し、C ++20の並列口径測定の音声。 DAW、リスニング、期限保証はありません。 次に、 dense の記録されたスペクトルの phrases およびコールバックの負荷を確かめて下さい。
+
+
+[DSPサイクルキャッシュを歌う](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vowel_spectrum.hpp およびボーカル_player.hpp、例/main.cpp。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20。例/sdk/offline-sing/clap/live_formants.hとlive_formant.cpp 0.21.0、check_live_formans.cpp --spectrumと--recordings-spectrum。 C++17 check_bank_note.py --spectral --clap 11 プライベート日本語の録音、11 s 2 音声のベンド、キャッシュされた 113/256 同一、44.1/48/96 kHz 相対 RMS と 0.000015 以下を指示します。 96 kHz 256 median 351.3 から 69.8 まで、キャッシュされた 113 は 6/9345 の期限を逃しました。 分離された同時口径測定はまた期限を逃しました。 C++20 2つの口径測定の単位。 プレイヤー 79376 バイト。 DAWやリスニングテストはありません。 次に、ポリフォニーの下で持続的な密なピッチ曲線とメモリを確認します。
+
+
+[歌うDSPピッチの追跡](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vowel_spectrum.hpp およびボーカル_player.hpp、例/main.cpp。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20。例/sdk/offline-sing/clap/live_formants.hとlive_formant.cpp 0.22.0、live_recall.hpp配信、check_live_formans.cpp --spectrumとcheck_bank_note.py --tracking --clap。 C++17 2つの音声、11個のプライベートな日本語ユニット、バイブレーター、ベンド、44.1/48/96 kHz、11 / 256の正確、相対的なRMSと直接0.000205、独立したリコール257 / 113以下を調べます。 96 kHz 256 median 387から100 私たち、1/4125のミス、113は6/9345を見逃しました。 C++20の口径測定。 プレイヤー 79888 バイト。 DAWやリスニングテストはありません。 LiveRecall::Slot:::expression のピッチおよびアクセントは3つのレートで一致しました、重複するピッチ フレームおよび混合された率は拒絶しました。 次に、ポリフォニーの下で同時ピッチとフェーズの修復とメモリを検証します。
+
+
+[歌うジェスチャーの深さ](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_player.hppおよび例/main.cpp。 VocalAction::gestureDepth、オプトインピッチ、アクセントスケーリング、ランプ反転、チャネル分離。 Windows x64 LLVM-MinGW 23.1.6 C++17/20. 例/sdk/offline-sing/clap/live_formants.h と live_formants .cpp 0.23.0, live_recall.hpp, check_live_formant.cpp による check_bank_note.py --tracking --clap. CC23 新鮮なリコール正確な 257/113 を含む 3 44.1/48/96 kHz で探す. C++17 11 日本語単位、C++20 校正。 プレイヤー80144バイト。 DAW、リスニング、期限保証はありません。 次に、テンポの変更時に電話のリミットをチェックします。
+
+
+[開催時期の歌唱](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/held_timing.hppおよび例/main.cpp。 Host-frame retimeHeldTargets, ピン留めされたサウンドピックアップ, コリジョンロールバック. 例/sdk/offline-singing/clap/live_tempo.hpp StageHeld and check_live_formants.cpp via check_bank_note.py --tracking --clap. Windows x64 LLVM-MinGW 23.1.6 C++17 11 日本語の録画、1つのテストトーンのC++20 3つの異なるエイリアス。 CLAP例 0.23.0、120～60/240 BPM 内腔またはピックアップ、独立したステップマップ正確なPCMと44.1/48/96 kHzで探す。 MIDIノートを1つ保持し、他の制御は固定しました。 DAW、リスニング、期限保証はありません。 次は、テンポリビジョンを横断した合成行を処理します。
+
+
+[歌うリビジョンフェード](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/revision_fade.hpp、formant_transport.hppの、例/main.cpp。例/sdk /offline-sing/clap/live_timeline.hppおよびcheck_live_formants.cpp、CLAP例0.23.0。 Windows x64 LLVM-MinGW 23.1.6 C++17/20、44.1/48/96 kHzの2つの別々のタイムド合成インスタンス。 共鳴、声および残りの間のHandoff。 1e-6内のスムーズなステップに対してチェックされた221/240/480フレームの転移、厳密なプレフィックス、suffix、調査および事前の編集の再生。 実際のDAW、移行期限、またはリスニングテストはありません。 次は、小さなブロックと繰り返し編集のための境界のハンドオフ作業をチェックします。
+
+
+[シンギング調製スイッチ](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/revision_fade.hpp のチェーンおよび例/main.cpp。例/sdk /オフラインの歌うこと/clap/live_timeline.hpp prepareHandoffs および handoffPrepared、check_liveformants.cpp、CLAP 例 0.23.0。 Windows x64 LLVM-MinGW 23.1.6 C++17/20、44.1/48/96 kHz、32/64/128 フレーム。 1e-6内のフェードの1分の1で普通のスイッチ、重複へのIdenticalは、厳密な見ます。 C++17 1 は 0/288 スイッチと最初のブロックのミスを隔離し、準備を除外する最大 32.5 を実行します。 C++20 0/288 max 25.7 私たち、同時チェック。 C++20 96 kHz 2 スペクトルループ/ベンドテストは 1/2000 期限を逃しました。 DAW、期限、リスニング保証はありません。 次に、外部プラグインホストのボイスアイデンティティと準備の寿命を確認します。
+
+
+[リソースチェックを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vowel_spectrum.hppモード()および例/main.cpp。例/sdk-offline-sing/clap/live_formants.h、live_formant.cpp、live_resources.hpp、live/timeline.hppおよびcheck_live_timeline.mpp。 CLAP例 0.24.0、Windows x64 LLVM-MinGW 23.1.6 C++17/20。 44.1/48/96 kHz でテンポリビジョン間で共有するオプションの正確な参照。 バージョン、定形スケール、予算、保護されていないスイッチは拒否されました。 check_bank_note.py -- を 48 kHz で追跡する --clap: 元の破壊後に 1 ビットの変更とモードの誤検出されたマッチを吸入します。 C++17 11 日本語単位、C++20 校正。 ホストはオリジンを認証します。 DAWやリスニングテストはありません。 次は、ガードされたリビジョンを横断して、歌手の変更と保持ノートの所有権を審議することを確認します。
+
+
+[交互な選択を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_resources.hpp prepareAlternate, live_timeline.hpp handoffAlternate and check_live_formants.cpp. CLAP例 0.24.0。 ウィンドウズ x64 LLVM-MinGW 23.1.6 C++17/20 で 44.1/48/96 kHz. 第1回プログラム1選をガードし、CC22の所有物と3名がマッチング遅延選択を求めます。 同じフレーム CC22 と合成銀行でテストされたノート攻撃。 check_bank_note.py -----tracking -- 合成からテンポステップ、C++17 11 日本語単位、C++20 3 校正エイリアスで録音する。 DAWやリスニングテストは行いません。 次に、選択したスロットを切り替えて再利用するチェックを行います。
+
+
+[繰り返し選択を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.h と live_formants。cpp のライブルーティング/1、live_timeline.hpp ルーティング()、live_tempo.hpp StageSelection と check_live_formant.cpp. CLAP例 0.25.0、Windows x64 LLVM-MinGW 23.1.6 C++17/20、44.1/48/96 kHzで。 CC22 の B/A/B を繰り返して、選択が遅れます。 check_bank_note.py --tracking --clap は、新しいリコールと 3 を求める、C++17 11 日本語ユニットとC++20 3 校正エイリアスとマッチします。 階段のルート、不在の呼吸および間違ったアイデンティティを注入しました。 すでに2つの声が読み込まれています。 DAWやリスニングテストは行いません。 次に、両方のプログラムが鳴った後、3番目の歌手のための歴史を保持します。
+
+
+[フレーズの歴史を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.26.0例/sdk/offline-sing/clap/live_history.hppとlive_timeline.hppおよびcheck_live_formants.cpp。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20。 テンポとCC22の3つの独立した合成声、113フレームブロック、3つは、44.1/48/96 kHzで別々にレンダリングされた合計と同一に見えるとループします。 斜面および不十分な preroll ミュート。 最大 16 個の専用のインスタンス、ミッドノートの置換なし、プロダクション DAW やリスニングテストなし。 次のテストは、重複したリリースを渡るフレーズを記録しました。
+
+
+[シンギング開催のセレクション](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.27.0例/sdk/offline-sing/clap/live_history.hppとcheck_live_formants.cpp. Windowsのx64 LLVM-MinGW 23.1.6 check_bank_note.py --ClapとC++17のプライベートな日本語の録音を追跡します (11) とC++20の校正エイリアス (3). 44.1/48/96 kHz、127 フレーム ブロックの2つの中ノート スイッチ。 最高の絶対的な違い 2.98023e-08 独立したスムーステップ ミックスに対して、フェードの間に厳密な探求し、ループ。 プリロードされたインスタンスのみを一元化しました。 DAW、リスニング、期限テストはありません。 次に、CV銀行の明示的なクロス言語の電話分割を確認します。
+
+
+[歌う vowel glides](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vowel_glide.hppの計画VowelGlideおよび例/main.cpp。 CLAP例 0.28.0例/sdk/offline-sing/clap/live_phrase.hpp と check_live_formants.cpp. Windowsのx64 LLVM-MinGW 23.1.6 C++17/20。 5つのエキスプリシットIPAまたはARPAbetヌクライ、オプトイン5-vowel近似。 合成PCMは手動で分裂単位に一致し、44.1/48/96 kHzでテンポの変更の後で見ます。 自動読書、生産DAWか聞くテスト無し。 次は、ソースの実証と記録されたCVのルックアップを確認します。
+
+
+[歌う記録されたグライド](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.29.0例/sdk/offline-sing/clap/recorded_glide.hpp, check_live_formants.cpp と check_bank_note.py --tracking --clap. Windows x64 LLVM-MinGW 23.1.6 C++17 日本語録音、C++20 校正エイリアス。 S AY と IPA を 1 つのノート、120 から 80 BPM、113 フレーム ブロック、正確な直接 MIDI と 2 で 44.1/48/96 kHz で探します。 自動読書、生産DAWか聞くテスト無し。 続いて、記録されたルーティングをミックスしたフレーズに拡張します。
+
+
+[歌う記録されたフレーズ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.30.0例/sdk/offline-sing/clap/recorded_glide.hpp RecordedPhrase, live_tempo.hpp attackFrame, check_live_formants.cpp via check_bank_note.py --tracking --clap. Windowsのx64 LLVM-MinGW 23.1.6 C++17の私的な日本語の録音およびC++20の口径測定のaliases。 3つのノート、4つの単位、日本の読書/explicit S AY/kana、テンポ ステップ、レガトおよび残り。 127フレームのプレーバックは直接MIDIに一致しました、4つは44.1/48/96 kHzで厳密な見ます。 1つのキー、辞書無し、DAWまたはリスニングテスト。 次は、ピッチ変更と音声を再選択して混合フレーズをチェックします。
+
+
+[記録されたピッチを歌うこと](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.31.0例/sdk/offline-sing/clap/recorded_pitch_bank.hpp, record_glide.hppとcheck_live_formants.cpp via check_bank_note.py --tracking --clap. Windowsのx64 LLVM-MinGW 23.1.6 C++17の私的な日本語の録音およびC++20の口径測定のaliases。 3つのキー、4つのノート、5つの単位。 演算/合成/中盤選択で録音、44.1/48/96 kHzの4つの位置を正確に調べます。 DAWやリスニングテストは行いません。 別の記録された銀行を渡るconsonantのルーティングを次点検して下さい。
+
+
+[歌う記録キャスト](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.32.0例/sdk/offline-sing/clap/recorded_cast.hpp と check_live_formants.cpp は check_bank_note.py --tracking --clap を経由します。 Windows x64 LLVM-MinGW 23.1.6 C++17 1つのプライベートな日本のコレクションは、2つの部分的な銀行、C++20の口径測定のエイリアスに分割します。 チャンネル1と3、3つのキー、4つのノート、5つのユニット、変更されたピックアップ。 97フレームの再生と5は、44.1/48 / 96 kHzで一致する直接MIDIを求める。 実際の歌手、DAW、リスニングテストは別々にありません。 次は、明示的な診断処理でクロス言語の共鳴マッピングを確認します。
+
+
+[英語のCVを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/singing/japanese_cv.hppプラン日本語CVと例/main.cpp、CLAP例 0.33.0例/sdk /オフラインシンギング/clap/recorded_glide.hpp、check_live_formants.cppとcheck_bank_note.py --tracking --clap.clap.hpp. Windowsのx64 LLVM-MinGW 23.1.6は、AAの前にC++17/20コンシューマー23 IPA/ARPAbetのオンセットをインストールしました。 C++17日本語の録音とC++20の校正エイリアスTH AA、SH IY、N AA、M AAはカナPCMと一致し、44.1/48/96 kHzで2つの検索を行います。 辞書、DAW、リスニングテストはありません。 次に、マルチホンのオンセットとコダのタイミングを確認します。
+
+
+[歌う英語グループ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 +ローカルの変更を開発します。 sdk/singing-dsp/include/ostf/sing/japanese_cv.hppプラン日本語Syllableと例/main.cpp、CLAP例 0.34.0例/sdk /オフラインスイング/clap/recorded_glide.hpp、録画_cast.hppとcheck_live_formants.cpp via check_bank_notes-noteclap-set --clap Windowsのx64 LLVM-MinGW 23.1.6はC++17/20の消費者を取付けました。 S K AY N 2つのexplicit AAサポート母音、録音されたカナターゲット300/600/1027/1200のダニが付いている。 C++17 日本語録画、C++20校正、113フレームブロック、4 は 44.1/48/96 kHz で直接 MIDI と同一です。 自動セグメンテーション、DAW、リスニングテストはありません。 次に、許可されたグループが存在しない場合、ホストのタイミングを検証します。
+
+
+[自動タイミングを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/japanese_cv.hpp timeJapaneseSyllable と example/main.cpp、CLAP の例 0.35.0 例/sdk / オフライン歌う/clap/recorded_glide.hpp、live_tempo.hpp と check_live_formants.cpp を check_bank_lapnoteset --clap Windowsのx64 LLVM-MinGW 23.1.6はC++17/20の消費者を取付けました。 Explicit S K AY N、AA サポートおよび自動タイミング。 日本語の録音 C++17 および校正エイリアス C++20 を 44.1/48/96 kHz、79-frame 再生、4 でマッチした直接 MIDI を求める。 単語のルックアップ、リスニング、またはDAWテストはありません。 次に、複数のsyllables と host lexicon 入力を検証します。
+
+
+[ホスト辞書を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/word_pronunciation.hppの解決方法発音および例/main.cpp。 CLAP例 0.36.0 例/sdk/offline-sing/clap/recorded_words.hpp と check_live_formants.cpp は check_bank_note.py --tracking --clap を経由します。 Windows x64 LLVM-MinGW 23.1.6 は C++17/20 をインストールしました。 2つのホストエントリ、 3つのノートの4つのsyllable、日本語の録音C++17および校正エイリアスC++20 44.1/48/96 kHzで。 97フレームの再生と3は、一致した直接MIDIを求めています。 一般的な辞書、リスニング、DAWテストはありません。 次に、手動のsyllable編集と明示的なタイミングを検証します。
+
+
+[単語の修正を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/word_pronunciation.hpp reviseWordPronunciationおよび例/main.cpp。 CLAP例 0.37.0 例/sdk/offline-sing/clap/recorded_words.hpp と check_live_formants.cpp を check_bank_note.py --tracking --clap. Windowsのx64 LLVM-MinGW 23.1.6はC++17/20を再配置しました。 2秒目のシラブルとターゲットティック810〜930を840でテンポ全体に変更しました。 日本語の録音 C++17 および校正エイリアス C++20 で 44.1/48/96 kHz. 変更されていない接頭辞、97フレームの再生は直接MIDIに一致しました、準備は995一致した連続的なPCMを捜します。 ゼロリプレイの予算はチェックポイントが必要です。 ステープル編集は拒否されました。 DAWやリスニングテストはありません。 次に、未指定の辞書トークン入力を確認します。
+
+
+[歌う英語のsyllableの境界](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/word_pronunciation.hpp splitEnglishWord と example/main.cpp. CLAP例 0.38.0例/sdk/offline-sing/clap/check_live_formants.cpp を check_bank_note.py --tracking --clap 経由で出力します。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20を再配置しました。 フラット M AA1 M AH0 は、プリスプリットユニットにマッチし、ストール応力を拒絶しました。 直接MIDIにマッチした3つのノートの4つのsyllablesは日本語の録音C++17および口径測定のaliases C++20を44.1/48/96 kHzで捜します。 ストレスメタデータのみ。 DAWやリスニングテストはありません。 次は、持続的な動脈硬化時にオプトイン応力を検証します。
+
+
+[静電気ストレスの対処](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_player.hppのVocalStressおよび例/main.cpp。 CLAP例 0.39.0例/sdk/offline-sing/clap/recorded_words.hpp live_recall.hpp ライブ_formants.h/.cpp check_live_formants。cpp は check_bank_note.py --tracking --clap を経由します。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20を再配置しました。 任意 syllable ごとの最初の非サポート パケット。 日本語の録音 C++17 および校正エイリアス C++20 で 44.1/48/96 kHz. RMS と 1024 以上のフレームをティックス 420 と 1050 約 1.06 と 0.94. 995 と 97 のフレーム ブロックをマッチさせた準備ができました。 手動アクセントの衝突は拒絶しました。 ピッチコントロールは、ストレスなく比較し、制御します。 DAWやリスニングテストはありません。 次に、作者のカナアライメントを英語のsyllablesで扱います。
+
+
+[カタカナのアライメントを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。 sdk/sing-dsp/include/ostf/sing/katakana_word.hpp alignKatakanaWord と example/main.cpp. CLAP例 0.40.0例/sdk/offline-sing/clap/recorded_words.hpp check_live_formants.cpp via check_bank_note.py --tracking --clap. Windowsのx64 LLVM-MinGW 23.1.6はC++17/20を再配置しました。 ない、通り、ライト、手および少しのための直線テスト。 作者のママは、テンポ、113フレームブロック全体で直接MIDIと一致し、日本語の録音C++17と校正エイリアスC++20を44.1/48/96 kHzで995を求める準備をしました。 間違ったバージョンと部分的なマッチは、事前の計画を維持しました。 限定カナ、ホストのタイミング、DAWやリスニングテストなし。 次に、整列したカナの重みのあるタイミングを検証します。
+
+
+[カタカナのタイミングを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発。 sdk/sing-dsp/include/ostf/sing/katakana_word.hpp timeKatakanaWord と example/main.cpp. CLAP例 0.41.0例/sdk/offline-sing/clap/recorded_words.hpp check_live_formants.cpp via check_bank_note.py --tracking --clap. Windowsのx64 LLVM-MinGW 23.1.6はC++17/20を再配置しました。 ロングマークとプライマリストレスは、810から995に2番目のターゲットを、840でテンポの変化を移動させ、明示的なターゲット930を保持しました。 直接MIDI、113フレームブロック、準備は、C++17の録音とC++20を44.1/48/96 kHzで校正したエイリアスC++20と合わせた1050を求める。 限定アライメント カナ、DAW、リスニングテストなし。 次に、辞書なしでリテラル読書のタイミングを検証します。
+
+
+[歌うリテラルカナ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発する。 sdk/sing-dsp/include/ostf/sing/kana_word.hpp readKanaWord, timeKanaWord と example/main.cpp. CLAP例 0.42.0例/sdk/offline-sing/clap/recorded_words.hpp check_live_formants.cpp via check_bank_note.py --tracking --clap. Windowsのx64 LLVM-MinGW 23.1.6はC++17/20を再配置しました。 辞書なしで読み、表示から文字のかな。 2番目のターゲットは、840でテンポ全体で947をチェックします。 直接MIDI、113フレームブロック、準備は、C++17の録音とC++20を44.1/48/96 kHzで校正したエイリアスC++20と合わせた1050を求める。 銀行の行と小津の保存先の計画を欠くこと。 限定カナ、DAW、リスニングテストなし。 次に明示的な閉鎖間隔を扱います。
+
+
+[歌うかなクロージャ](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/kana_word.hpp とボーカル_player.hpp closeVowel、例/main.cpp。 CLAP例 0.43.0例/sdk/offline-sing/clap/recorded_words.hpp live_formants.cpp live_recall.hpp check_live_formants。cpp via check_bank_note.py --tracking --clap. Windows x64 LLVM-MinGW 23.1.6 は C++17/20 を再配置しました。 840 のテンポ全体で 894 のためのピックアップまでダニ 700 からの 3 つの ms のランプおよび沈黙。 直接MIDI、113フレームブロックと準備は、日本語の録音C++17と校正エイリアスC++20と44.1/48/96 kHzで760と1050のマッチングを求めています。 最初か繰り返された閉鎖、隔離されたfricative、DAWまたは聞くテスト無し。 次回のチェックは、fricative材料とタッチゲートを保持しました。
+
+
+[ビングのfricativeのホールド](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_player.hppのVocalFricativeおよび例/main.cpp。 CLAP例 0.44.0例/sdk/offline-sing/clap/recorded_words.hpp live_formants.cpp live_recall.hpp check_live_formants。cpp via check_bank_note.py --tracking --clap. Windowsのx64 LLVM-MinGW 23.1.6はC++17/20を再配置しました。 ガードされたループ境界、1つの保持されたゲートおよび2つの接触ゲートは、残りを拒絶します。 直接MIDI、113フレームブロック、準備は、C++17と校正エイリアスC++20を44.1/48/96 kHzで、740と1050を合わせます。 ピックアップの中央半分だけをテストします。 音質、DAW、リスニングテストはありません。 次に、歌手の交互とルーティングの編集を検証して、fricative を保持します。
+
+
+[ビングのfricativeルーティング](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.45.0例/sdk/offline-sing/clap/live_formants.h live_formants。cpp live_timeline.hpp live_tempo.hpp check_live_formant.cpp via check_bank_note.py --tracking --clap. Windowsのx64 LLVM-MinGW 23.1.6。 C++17 日本語銀行とC++20校正エイリアス44.1/48/96 kHz、1つのソースと2つのテスト識別子のハーフ振幅代替ピックアップ。 初期のスイッチと準備は、マッチした新鮮な復元を求めます。 CC22保持所有者、不当なタッチ攻撃を拒否しました。 検出される1フレームの窓の変更。 独立した2人の歌手、DAWまたはリスニングテストはありません。 次に、テンポの編集とプログラム固有のピックアップの変更後の閉鎖時刻を確認します。
+
+
+[歌う閉鎖のタイミング](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/held_timing.hppの有効なClosureWindow、例/main.cpp。 CLAP例 0.46.0例/sdk/offline-sing/clap/live_tempo.hpp live_recall.hpp record_words.hpp check_live_formants.cpp via check_bank_note.py --tracking --clap. Windowsのx64 LLVM-MinGW 23.1.6 C++17の日本銀行およびC++20口径測定のaliases、44.1/48/96のkHz。 代替ピックアップ+480ソースフレーム。 テンポリビジョンは、新鮮なリコールと直接MIDIにマッチしました。 ショートクロージャは、保持ノートの長さの編集を拒否しました。 2つの独立した録音された歌手、DAWまたはリスニングテストはありません。 次に、チャンネルの編集をオーバーラップし、クロージャ中にリセットします。
+
+
+[ポリフォニーを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_polyphony.hpp およびボーカル_player.hpp、例/main.cpp。 CLAP 0.47.0例/sdk/offline-sing/clap/live_formants.cpp live_formants。h check_live_formant.cpp. Windowsのx64 LLVM-MinGW 23.1.6 C++17およびC++20 44.1/48/96 kHzで。 タグ付き unison, 持続, 16 SDK のメモとオーバーフロー拒否. 同じチャンネルの2キーフォーマントPCMは、CC11、ベンド、クロージャ、チェックポイントと別々のレンダリングの合計を等しい。 check_bank_note.py --tracking --clap を使って、デフォルトの単一行の日本語の録音と校正の回帰。 ホストは各負荷で選ぶ必要があります。 DAW、期限、リスニングテストはありません。 次に、リコールと編集でポリフォニックな歌詞ルーティングをアドレスします。
+
+
+[ポリフォニックリコールを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP 0.48.0例/sdk/offline-sing/clap/live_formants.cpp live_formants。hpp live_recall.hpp live/timeline.hpp ライブ_tempo.hpp and check_live_formant.cpp. Windowsのx64 LLVM-MinGW 23.1.6 C++17およびC++20 44.1/48/96 kHzで。 2つの合成プログラム、MIDIキー60と67、4列、テンポ120〜80。 オーバーラップ閉鎖中にプログラムの編集とチェックポイントは、復元されたPCMと一致しました。 44.1 kHz の丸みを補正した後、キー 60 だけをティック 256 マッチした新鮮なレンダリングにストレッチします。 C++17/20 check_live_keys.cpp は、プールの制限をサステナブルでカバーします。 check_bank_note.py --tracking --clap によるデフォルトの日本の銀行と校正の回帰。 チャネルごとの1つの順序の叙事詩のリスト。 市販のDAW、期限、リスニングテストは不要。 次のテストは、同時録音歌手と一キーの歌詞を驚かせたピックアップで同時録音します。
+
+
+[レコーディングアンサンブルを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.49.0例/sdk/offline-sing/clap/recorded_cast.hpp RecordedCast::prepareEnsemble、live_formants.cpp、check_bank_note.py --tracking --clap。 Windowsのx64 LLVM-MinGW 23.1.6のC++17は2セットに割れる日本銀行、C++20口径測定のaliases。 チャンネル1と3、独立した歌詞、120〜80 BPM、同時ボイスターゲットと別々のピックアップ。 48 kHz では、別々の信号は 46180 のフレームの非ゼロでした。 録音と 50578 のキャリブレーションで。 PCM を 127 フレームブロックの 44.1/48/96 kHz のマニュアル MIDI レンダーの合計と 5 個のシークで組み合わせました。 1行以内に重なり、近似が拒否されました。 独立して録音された歌手、外部DAW、またはリスニングテストはありません。 次に、リンクされたノートオフが変数ピックアップに従うときに歌手の変更を処理します。
+
+
+[シンギングリンク解除](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例:0.50.0例/sdk/offline-sing/clap/recorded_cast.hpp live_recall.hpp ライブ_tempo.hpplive_formants.cpp check_live_keys.cpp チェック_live_formant.cpp via check_bank_note.py --tracking --clap. Windows x64 LLVM-MinGW 23.1.6、C++17 1日本語録音セットとC++20校正エイリアス、44.1/48/96 kHz。 リンクされたリリースと攻撃は、テンポステップでプログラムの選択に従います。 ライブスイッチ、準備されたスコアの回復、直接MIDIは作り出された同じ作り出されたサンプルを捜します。 ホストの丸めが1つのフレームを加えても、オーファン、間違ったキー/チャネル、階段積み込みおよびゼロギャップを注入して下さい。 独立した録音された歌手、DAW、またはリスニングテストはありません。 次に、インターチャネルプログラムの編集をオーバーラップする呼吸を検証します。
+
+
+[呼吸の継続を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.51.0例/sdk/offline-sing/clap/live_formants.cpp live_formants。hpp live_recall.hpp live/tempo.hpp ライブ_timeline.hpp check_live_formant.cpp を check_live/breaths.py 経由で実行します。 Windows x64 LLVM-MinGW 23.1.6 C++17/20、44.1/48/96 kHz 3840-frame Python SDK は息を吹きます。 チャンネル 1 チェックボックスでプログラムスイッチを渡るインハレやエクスハレー, 同時チャンネル 2 エクスハレード, 120 宛先 80 BPM ティック 36. ライブチェンジ、準備された修復、42と72で探して、ティック60のサンプル識別子でスイッチを遅延させました。 チャネルごとの1つの呼吸。 デフォルトはスコープされたスイッチで停止します。 また0.50.0 C++17ホスト---breathsを0.51.0プラグインで渡しました。 実際のDAW、リスニング、期限テストはありません。 次は、同時呼吸ゲートとホストの編集で録音ノートピックアップを検証します。
+
+
+[息をのむようなピックアップ](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/held_timing.hppの計画BreathGateおよび例/main.cpp。 CLAP 0.52.0例/sdk/offline-sing/clap/live_tempo.hpp live_recall.hpp ライブ_formants.cpp check_live_keys.cpp チェック_live_formants。cpp による check_bank_note.py --tracking --clap と check_live.breaths.py. Windowsのx64 LLVM-MinGW 23.1.6 C++17の日本語録音セットおよびC++20の口径測定の調子44.1/48/96 kHz。 選択されたピックアップ、ライブセレクション、復元されたイベント、マニュアル MIDI の初期呼吸フェード、マッチした検索を行います。 保存されている明示的な重複制御。 CC22 ワーカーテストには、別のチャネルが含まれます。 独立した録音された歌手、DAW、期限またはリスニングテストはありません。 次のサポートは、保持ノートを編集するときに、依存したCC22と呼吸ゲートを一緒に移動します。
+
+
+[Singinging は呼吸の編集を握りました](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例0.53.0例/sdk/offline-sing/clap/live_tempo.hppステージヘルド、live_formants.cpp、check_live_keys.cpp, check_live_formant.cpp via check_live\breaths.py. ウィンドウズ x64 LLVM-MinGW 23.1.6 C++17/20 で 44.1/48/96 kHz. CC20/21と合成2チャンネルの編集とプログラムスイッチは、新鮮なMIDIスコアPCMと一致し、取得をカットします。 不十分なパケットと古い古いオーディオを保持した過去の変更。 回帰チェック_bank_note.py --C++17 1つの日本銀行とC++20校正で --clapを追跡します。 DAW、リスニング、期限の検証は行いません。 次に、タイムド合成の行を式ウィンドウで編集する時間を確認します。
+
+
+[IPA編集時間を短縮](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.54.0例/sdk/offline-sing/clap/live_phrase.hpp LivePhrase::resizeHeld, live_formants.cpp, check_live_formant.cpp. Windows x64 LLVM-MinGW 23.1.6 C++17/20 最小ホスト 44.1/48/96 kHz. 合成タイムドIPAは、テンポステップを横断し、ピックアップ内の拡張を短縮しました。 手動ダニの参照、5つのmsの手引き、32/64/128フレームは切口を準備し、確認された見ます。 オフグリッドのオンセット、過去の攻撃境界、重なり、固定ゲートの競合は拒否されました。 実際のDAW、リスニング、録音ボイスのサイズ変更、期限の検証はありません。 次に、外部ジェスチャーを調整し、タイムド編集でウィンドウをアクセントにします。
+
+
+[シンギング式編集](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例 0.55.0例/sdk/offline-sing/clap/live_score.hpp LiveScore::resizeHeld、live_formants.cpp、check_live_formant.cpp および check_live_sコア.py. Windows x64 LLVM-MinGW 23.1.6 C++17/20 最小ホスト 44.1/48/96 kHz. ステップまたはリニアピッチまたはスクープ/ビブラト/フォールでテンポ変化する合成IPA、プラスアクセント。 PCMは独立したティック割り当てと古いプレフィックスに一致し、マッチした、ショートウィンドウは拒否しました。 実際のDAW、リスニング、アクティブジェスチャーエンベロープの継続性、録音されたボイスリサイズまたは期限の検証はありません。 次のチェックは、アクティブな式ウィンドウとライブハンドオフの内側にカットします。
+
+
+[歌うジェスチャー参加](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/pitch_gesture.hppのjoinPitchGesturesおよび例/main.cpp。 CLAP例 0.56.0例/sdk/offline-sing/clap/live_score.hpp LiveScore::resizeHeld, live_formants.cpp, check_live_formants。cpp と check_live'score.py.py. Windowsのx64 LLVM-MinGW 23.1.6 CMake 4.5.1は44.1/48/96 kHzでC++17/20の消費者およびCLAPのホストを取付けました。 総合的な重複の振動、落下およびアクセント。 PCMプレフィックスは、拡張機能にマッチし、ハンドオフの短縮、準備、マッチド、ステープルカーブ、レートの拒否にマッチしました。 実際のDAW、リスニング、録音音声のサイズ変更、期限の検証はありません。 次のハンドルはアクセントの解放の中の編集を得ます。
+
+
+[Singingingのアクセント解放](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_player.hppのVocalAccent:resizeHeldおよび例/main.cpp。 CLAP例0.57.0例/sdk/offline-sing/clap/live_score.hpp、live_formants.h/.cpp OSTF_LIVE_ACCENT_EDITS_V1、check_live_formant.cppとcheck_live.score.py。 Windows x64 LLVM-MinGW 23.1.6 C++17/20、44.1/48/96 kHz。 オーバーラップ編集、振動/フォールハンドオフの合成ゲインプレフィックスをobsoleteのノートを横断し、検索し、無効な履歴。 Recompile C++ プレビュー 消費者、アクセントごとの8つの編集。 実際のDAW、リスニング、録音音声のサイズ変更、期限の検証はありません。 続いて、全16台のライブ MIDI レーンを占有する際の音声交換を行います。
+
+
+[ライブボイス交換を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_polyphony.hppのディスパッチReplacingFirst、vocal_player.hppおよび例/main.cpp。 CLAP例 0.58.0例/sdk/offline-sing/clap/live_formants.h/.cpp OSTF_LIVE_REPLACEMENT_V1、check_live_formant.cpp、check_ive_score.py。 Windows x64 LLVM-MinGW 23.1.6 C++17/20、44.1/48/96 kHz。 合成ライブ MIDI, 第17回攻撃デフォルト拒否または明示的な置換, per-channel control, stale Note-off, mislyric カーソル, resourcematch と 参照. 実際のDAW、リスニング、期限の検証はありません。 次のアドレス 保存スコア検証と明示的に要求された置換のためのキーの所有権。
+
+
+[保存されたボイス交換の歌うこと](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_polyphony.hppのdeterministic車線再使用。 CLAP例 0.59.0例/sdk/offline-sing/clap/live_formants.h/.cpp OSTF_LIVE_REPLACEMENT_MODE_V1、live_recall.hpp、live_timeline.hpp, check_live_keys.cpp, check@live_formants.cPP, checklive_concore.py.py. Windows x64 LLVM-MinGW 23.1.6 C++17/20、44.1/48/96 kHz。 合成保存されたイベントは、直接MIDIと3を組み合わせ、テンポ変化、CC22、ストールオフを乗り越えます。 ピックアップの注文を拒絶し、不変の継続。 実際のDAW、リスニング、期限の検証はありません。 次に、録音された歌手の割り当てとプログラムの変更を交換中に確認します。
+
+
+[歌う買収プログラム](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例0.60.0例/sdk/offline-sing/clap/live_formants.cpp, live_recall.hpp, live/timeline.hpp., live_tempo.hpp , check_live_keys.cpp , Check_live_formant.cpp via check_bank_note.py --tracking --clap. Windowsのx64 LLVM-MinGW 23.1.6 C++17 1つの日本のソース銀行およびC++20の口径測定の調子、44.1/48/96 kHz。 ペダルとCC22でチェックしたオリジナルプログラム。 ライブセレクションマッチしたマニュアルのMIDIと4つにマッチした16本コードの2つの置換。 同じソースからの異なるピックアップ。 独立した録音された歌手、DAW、リスニングまたは期限の検証はありません。 次に、CV 録画が欠落しているときに録画した声で、明示的な合成共鳴者を調査します。
+
+
+[合成のオンセットが付いている録音されたvowelを歌うこと](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/recorded_cv.hpp RecordedCV::prepareおよび例/main.cpp。 CLAP例0.61.0例/sdk/offline-sing/clap/recorded_onset.hpp、live_formants.cpp、check_bank_note.py --tracking --clap. Windows x64 LLVM-MinGW 23.1.6 C++17 1つの日本語の録音セットとC++20の口径測定の調子、44.1/48/96 kHz。 /i / を録音する前に合成 /k/ と 50 ms のピックアップをテンポステップ、マニュアル MIDI と 3 でマッチします。 正確な録音優先順位付け, 提案, 間違ったバージョン, 重複し、未サポートのオンセットチェック. 144フレーム直後のVowelバイト。 実際のDAW、リスニング、期限の検証はありません。 次回は、マルチユニット録画フレーズでCVを欠落させるサポートを実施しました。
+
+
+[記録されたフレーズを1単位の同意で歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカル変更を開発 CLAP例0.62.0例/sdk/offline-sing/clap/recorded_onset.hpp RecordedOnsetLine::prepare、live_formants.cpp、check_bank_note.py --tracking --clap。 Windows x64 LLVM-MinGW 23.1.6 C++17 1つの日本語の録音セットとC++20の口径測定の調子、44.1/48/96 kHz。 厳密に生成された攻撃、リンクオフ/オン、レスト、テンポステップと6つの2つのCC22の変更は、一致するマニュアルMIDIを探します。 一貫性、パケットの予算、オーバーラップ、未サポートのオンセットチェック。 実際のDAW、リスニング、期限の検証はありません。 次に、記録された鼻の攻撃と持続的な鼻の体を比較します。
+
+
+[記録された鼻の持続の歌うこと](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/recorded_nasal.hpp RecordedNasal:prepare、例/main.cppと例/sdk /オフラインセーリング/clap/recorde_alias.py allow_nasAL=True、check_bank_note.py --nasal、check_pensal、recorded-clap_alias。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20は消費者CTestおよびCLAP例0.62.0を取付けました。 MIDI 65でモザイク鼻に1つのプライベートな日本の銀行のma, トリムドリード, CC22を開催, プラス別の220 Hzの校正接頭辞. 113/257フレームPCMは、44.1/48/96 kHzで一致しました. DAWやリスニングテストはありません。 別のスペクトルの応力は期限を逃しました。 次に、録音した鼻の接頭辞をピッチとテンポの変更で独立して確認します。
+
+
+[鼻接接接頭調整](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/recorded_nasal.hpp RecordedNasalAttack:prepare と example/main.cpp、例/sdk /offline-sing/clap/recorde_nasAL_link.hpp、check_bank_note.py --nasal-m/al-m-nassal-n-clap/check.hpp.hpp と check_bank_press.py --anasal-nasal_nas-m/main.n-main.clap-nas と checkn-nasn-sal-main.hpp Windowsのx64 LLVM-MinGW 23.1.6はC++17/20の消費者CTest、口径測定のMIDI 55に57の最高の絶対PCMの間違い4.24389e-5をフレーム96.1199で取付けました。 CLAP例0.62.0、プライベートな日本の銀行。 測定された鼻接頭辞 m 62.8637 と n 62.5244 に MIDI 65 に 48 kHz で記録されたモザイク鼻に結合する前に。 CC22、テンポステップ120〜80 BPM 26 ms接尾辞、曲がり、6 は 44.1/48/96 kHz で一致したマニュアル MIDI を求めています。 出典範囲 ホスト検証、帳票移動。 実際のDAW、リスニング、期限保証はありません。 次に、録音されたボイスストップをホスト承認境界と比較します。
+
+
+[孤立したボイスストップを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/vocal_stop.hppと例/main.cpp、例/sdk /オフラインの歌/clap/live_formants.hと.cpp OSTF_LIVE_STOP_V1、live_recall.hpp、live_tempo.hpp, check_live_preformants.clap.clap_pretant.hp_app.cpp.cppおよび.cpp_pret_app_sets.hp.hp Windows x64 LLVM-MinGW 23.1.6 は C++17/20 CTest をインストールしました。 CLAP例0.63.0、1つのプライベート・ジャパン・バンク、b d g (IPA U+0261)、MIDI 65。 ピックアップまでの96のソース・フレーム、3120合計。 ループなし、80 ms からチェックされたサイレンスがオフに注意してください。 テンポ120〜80 BPMと6は、44.1/48/96 kHzで一致したマニュアルMIDIを求める。 DAWやリスニングテストはありません。 期限保証はありません。 次のサポートは、録画バーストが利用できない場合は、明示的に選択された合成リリースをサポートしています。
+
+
+[生成されたボイスストップを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_stop::synthesize、formant_syllable.hppおよび例/main.cpp、例/sdk-offline-sing/clap/live_formants.h および.cpp OSTF_LIVE_SYNTH_TOP_vresh_v_v_resh_react_vreactus.hpp および live_clap_formantss.hpp.clap/clap_live_formants.h と live_v.hpp_v.clap_v_live_live_vclap_premend_v_sp_v=react_sp&v_v=v=v_vnbsp&v=vclap=v=clap_sp=vcpp.html Windows x64 LLVM-MinGW 23.1.6 は C++17/20 CTest をインストールしました。 CLAP例0.64.0。 Explicit b d g (U+0261)、2つの合成プログラム、65 ms、テンポの変更、6 は 44.1/48/96 kHz で一致したマニュアル MIDI を求める。 再選択、スケール、シード編集後のリソースチェック。 記録された --stops は再実行します。 DAW、リスニング、期限保証はありません。 次は、ホスト選択された録音ウィンドウで独立した無声共鳴者をチェックします。
+
+
+[孤立した無声共鳴剤を歌うこと](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_stop.hpp は、Unvoiced および合成Unvoicated、例/main.cpp、例/sdk-offline-sing/clap/live_formants.h および .cpp OSTF_LIVE_UNVOICED_V1、live_recallback.cpp を生成します。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20 CTest、10の生成されたオンセット、記録された口径測定の圧縮および重複を取付けました。 CLAP例0.65.0。 1つのプライベート・ジャパン・バンクと2つのシンセ・プログラム、s k h、65 ms、テンポ・チェンジ、6 つは 44.1/48/96 kHz で一致させたマニュアル MIDI を捜します。 録音と生成された音声は再実行を停止します。 DAW、リスニング、期限保証はありません。 次に、ホスト承認されたクロス言語の分離された共鳴マッピングを検査します。
+
+
+[孤立した英語のコンサルタントを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/japanese_cv.hppプランJapaneseConsonantと例/main.cpp、例/sdk-offline-sing/clap/isolated_line.hpp、live_formants.cppとcheck_live_formant.cpp --generated-stop-stop/-generated--stop-unic-unic.go-unic_unic-to-unic/v.n-unicon/ Windows x64 LLVM-MinGW 23.1.6 は C++17/20 CTest をインストールしました。 24 IPA と ARPAbet は 9 をサポートしていない、3 つの鼻のルートを含むペアをペアリングします。 CLAP 0.66.0、1つのプライベート・ジャパン・バンクおよび2つのシンセ・プログラム。 TH k HH と B d G は、44.1/48/96 kHz で直接日本語 MIDI にマッチし、テンポの変更と 6 個の検索結果が取得しました。 s への TH は承認を必要とします。 保持される源。 DAW、リスニング、期限保証はありません。 次は、英語の携帯電話用の分離した鼻のルートを接続します。
+
+
+[歌う英語は鼻線を記録しました](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/isolated_line.hpp 隔離ライン:::prepareRecorded、live_formants.cpp 0.67.0、check_live_formants.cpp および check_bank_note.py -- 英語版nasals. Windows x64 LLVM-MinGW 23.1.6 C++17/20、1つのプライベートな日本語の録音セット、MIDI 65。 検証済みのプレフィックスと承認されたベラー近似のM k n NG、n時120〜80 BPM、7は44.1/48/96 kHzで手動で組み立てられたSDKパケットにマッチした。 ミスまたは間違った接頭辞、階段の承認、アイデンティティ、バイト予算の拒否。 実際のDAW、リスニング、期限の検証はありません。 次のサポートは、合成プログラムで隔離された英語の鼻のターゲットをサポートします。
+
+
+[孤立した合成鼻を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 +ローカルの変更を開発します。 sdk/singing-dsp/include/ostf/sing/formant_syllable.hpp FormantSyllable:prepareNasalと例/main.cpp。 例/sdk /オフラインスイング/clap/live_formants.h と.cpp OSTF_LIVE_NASAL_V1、孤立した_vip_sintre_hidesintreshre_sint-sintre-sint-insintre_resh.hides.hrace_sintressintreinsintresh.html Windowsのx64 LLVM-MinGW 23.1.6はC++17/20 CTest、3つの異なる鼻の波形とMIDI 36.96のニュートラル制御をインストールしました。 CLAP例 0.68.0、MIDI 65、M k n NG。 nと7の間の2つの合成プログラム、曲げ、120〜80 BPMは、44.1/48 / 96 kHzで一致するマニュアルMIDIを求める。 記録された鼻、声をかけられたおよび無声回帰の箱は再走します。 実際のDAW、リスニング、期限の検証はありません。 次は、分離された声のfricativesとaffricatesを比較します。
+
+
+[孤立した声優を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501 +ローカルの変更を開発します。 sdk/singing-dsp/include/ostf/sing/formant_syllable.hpp prepareVoiced、japanese_cv.hpp planSyntheticConsonant、例/main.cpp。 例/sdk /オフラインスイング/clap/live_formants.h と.cpp OSTF_LIVE_VODICE_VICE_Vice_v1, ライブ_v.hPP は、ライブ&n.cpp. Windows x64 LLVM-MinGW 23.1.6 C++17/20 は、MIDI 36.96 で CTest を 9 つの異なるボイスコゾナートにインストールしました。 CLAP 0.69.0、MIDI 65、DH JH L R V W Y Z ZH、k、2つのプログラム、曲げ、テンポ120〜80、7は、44.1/48 / 96 kHzでマニュアルMIDIに一致して求める。 合成のみ。 DAW、リスニング、期限の検証はありません。 次に、接続された英語の単語と、隔離されたルーティングに対するタイミングをチェックします。
+
+
+[接続された合成言葉を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 + ローカルの変更を開発します。例/sdk/offline-sing/clap/synthetic_words.hpp の合成語::prepare、live_formants.cpp 0.70.0、check_live_formants.cpp --synthtics-words。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20。 読書、表示、直接IPAによる3つの英語の単語。 明示的なカット、自動割り当て、11単位、120〜80 BPM、残り、7は44.1/48/96 kHzで一致したマニュアルMIDIを求める。 準備でチェックされている2つの注射可能な辞書の割り当て。 合成のみ。 ストレスは保持されず、適用されません。 実際のDAW、リスニング、期限の検証はありません。 次に、接続されたユニットを介した注射可能な応力と式をルート化します。
+
+
+[接続された腸の圧力を歌うこと](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発します。 sdk/singing-dsp/include/ostf/sing/vocal_player.hpp とボーカル_polyphony.hpp articulateStressed、例/main.cpp。 例/sdk /offline-singing/clap/live_formants.h と.cpp OSTF_LIVE_STRESS_JOIN_V1, live_thresh_id は、ライブ&nbsp&n&nbnbsp_vnbsp/snbspbsp&gbsp&bsp&msp&nbdk&nbt&nbpnbspvnbnvnbt=nbspclap&nbmsp&bnbn&n&vnbdpnbnhpnbmnbsp=bsp&pnb=nbnpnb Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTestを取付けました。 CLAP例 0.71.0、ボイス/レイン/this、ディクショナリ、ホストセカンダリと無stressed、120から80 BPM、7は44.1/48/96 kHzで一致したマニュアルMIDIを探します。 最大サンプルの絶対PCMエラー8.95e-8または乾燥時間VocalStressに対して以下:vowelインテリアで(オンセットから10msまで)、absは乾いた >=0.01). DAW、リスニング、期限の検証はありません。 次に、接続されたピッチのジェスチャーを、有限の共鳴攻撃でチェックします。
+
+
+[接続された単語のピッチを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/pitch_gesture.hppの切れPitchCurveおよび例/main.cpp。例/sdk-offline-sing/clap/synthetic_words.hpp、live_score.hpp 、live_tempo.hppおよび check_live_formants.cpp -- thetic-thetic-words.hipp. Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTest、フレームワイズ 線形およびステップ比較を取付けました。 CLAP例 0.72.0 音声/レイン/シング、ステップ、振動、リニア、ストレス、120〜80 BPM、7 は、44.1/48/96 kHz で一致したマニュアル MIDI とピッチバインディングを求めています。 有限共鳴者はピッチの転置なしで時間を消費します。 DAW、リスニング、期限の検証はありません。 次に、接続された携帯電話を介したダイナミックスと攻撃のアクセントをチェックします。
+
+
+[レイヤードノートのアクセントを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_player.hpp およびボーカル_polyphony.hpp setNoteAccent および articulateLayered、例/main.cpp。例/sdk /offline-singing/clap/live_formants.h および .cpp OSTF_LIVE_NOTE_NOTE.acent_vid は、sym.cpp をライブ_thetic_id します。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTest、半分の深さおよびノートのアイデンティティを取付けました。 CLAP 0.73.0 は、ストレス、ピッチ、有限の共鳴剤および 120 から 80 BPM に合成声/rain/sing を合成します。 最大絶対誤差 4.12e-8 以下 versus 事前アクセント PCM 回 電圧: 繰り返し 44.1/48/96 kHz. セブンは、マッチングシーケンシャルPCMを求めています。 DAW、リスニング、期限の検証はありません。 次に、finite 攻撃全体で接続された単語レベルの自動化をチェックします。
+
+
+[パーノートの広さのカーブを歌うこと](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/vocal_player.hpp とボーカル_polyphony.hpp VocalLevelCurve:prepare と setNoteLevelCurves、例/main.cpp。 例/sdk / オフラインスイング/clap/live_formants.h と .cpp OSTF_NOPP_LIVE_LIVE_VORDREVEL_Live_VEL_VOR_NOWORD_VORWORDREW_VORVORD_LIVE_SVEL_SVORVEL_NOPE_VORDE_VORFORD_SWORD は、例えば、sy_VELL_VORGEL_VELD_VAL_VORBEL_VIDEOSTREVAL_NOWEL_V_VORM_VEL、例えば、s Windows x64 LLVM-MinGW 23.1.6 C++17/20 は、CTest をインストールし、同じキーノート ID と別のチャネルをオーバーラップします。 CLAP 0.74.0 の総合的な声/圧力、ピッチ、finite の consonants および 120 から 80 BPM へのrain/sing。 ピーク絶対PCMのエラーは、44.1/48/96 kHzで5.07e-8対線形振幅下。 サイレントインターバルと7人が検証を求めています。 DAW、リスニング、期限の検証はありません。 次に、未準備の MIDI 歌詞の攻撃と準備された再生に対するメモのアイデンティティを保持していることを確認します。
+
+
+[歌う自動 MIDI の連結](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/vocal_player.hpp VocalMidiRunとVocalWheel、例/main.cpp。 例/sdk /オフラインで歌う/clap / live_formants.hと.cpp OSTF_LIVE_MIDI_RUN_V1、合成剣_mithetic_pp。 腕のチェック Windows x64 LLVM-MinGW 23.1.6 C++17/20 は、0, 2, 12, 24 の両エンドポイントポリシーで CTest, 16384 のホイール値をインストールしました。 CLAP 0.75.0 の合成声/rain/sing と 3 の MIDI ゲートマッチした 11 個の展開された行を 44.1/48/96 kHz で 7 件の検索結果を含む。 最初の変更、次の単語の回復および対称的な車輪で丁度テストされた解放。 チャンネルごとにキーを保持し、キーオーダーを準備し、テンポの変更は再準備が必要です。 DAW、リスニング、期限の検証はありません。 次に、独立したリリースで保持キーをオーバーラップする自動行ルーティングを拡張します。
+
+
+[MIDI の芸術を重くする歌うこと](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_polyphony.hppのプレビュー配置、例/main.cpp。例/sdk-offline-sing/clap/live_formants.cppの独立した実行カーソル、syndetic_words.hppはPolyMidiおよびmidiGates、check_liveformants.wを準備します。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTestを取付けました。 CLAP 0.76.0 MIDI 65 と 67 の合成ボイス/レインオーバーラップは、44.1/48/96 kHz で相応しいソロと一致しました。 トランジションで独立したリリース、4 つは、16 の保留期間の変更と、17 番目の鍵の拒否または置換を試みます。 共有された16の音声、ラインごとの準備されたチャネル、同時同じキーのスコアの入力無し。 DAW、リスニング、期限の検証はありません。 次のチェックは、シンガースイッチを渡る同時自動シラブルの間にプログラムの所有権を保持しました。
+
+
+[パーノートプログラムの選択を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/synthetic_words.hpp Gate::program、check_live_formants.cpp --synthtics-words。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20 CLAP 0.77.0。 2つのチャネルで合成シンガーを重ねると、2つのプログラムの変更で独立したレンダーの合計と4人が44.1/48/96 kHzで探している。 同時イベントの注文、欠落スロット、無効な選択をチェックしました。 DAW、リスニング、期限テストはありません。 次に、事前に割り当てられたピッチなしで、未計画のMIDIキー選択を検証します。
+
+
+[歌うキーボードの範囲](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.h と live_formants。cpp OSTF_LIVE_KEYBOARD_V1、check_live_formants.cpp --synthetic-words. Windows x64 LLVM-MinGW 23.1.6 C++17/20 CLAP例 0.78.0. MIDI 65 と 67 の 2 つのオーバーラップ合成シンガーは、4 人で正確な PCM にマッチしました。 鍵36と96の和紙も44.1/48/96 kHzでマッチ。 チェックされた容量、外側の範囲のスキップおよび厳密な回復。 合成のみ、1024行/キーペア。 C++17 デフォルトホストと check_live_score.py が渡されます。 DAW、リスニング、コールバックの期限テストはありません。 次に、リリックカーソルを独立して、リピート可能なパーキーアーティキュレーションをチェックします。
+
+
+[パーキーの関節を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_player.hppのVocalKeyMap、例/main.cpp。例/sdk-offline-sing/clap/live_formants.hおよびlive_formants.cpp OSTF_LIVE_KEY_MAP_V1、check_live_formans.cpp --inserts-thetic-words.hおよびre-phase-thetic_ Windowsのx64 LLVM-MinGW 23.1.6はCTest C++17/20 CLAP例0.79.0を取付けました。 プログラムスイッチでソロにマッチした合成シンガーを2回繰り返し、求める。 OSTFPCM1の口径測定の調子は44.1/48/96 kHzで57の69 57の一致させた順次PCMをしました。 重複し、欠落したキーテスト。 プログラムごとのキーごとの1つのグループ。 C++17 デフォルトホストと check_live_score.py が渡されます。 隔離された API インデックスの再生と関連のないアーカイブ/ツール ガイドの相違が残されていないと渡されたチェック。 DAW、リスニング、期限テストはありません。 次に、インスタンスを再構築することなく、MIDIイベントオフセットでアーティキュレーションの変更を確認します。
+
+
+[再生中の動脈硬化の変化を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vocal_player.hppのVocalKeyChoices、例/main.cpp。例/sdk-offline-sing/clap/live_formants.hおよびlive_formants.cpp OSTF_LIVE_KEY_CHOICES_V1、check_live_formaries.pp --int-thetic-thic-thetics.html Windowsのx64 LLVM-MinGW 23.1.6はCTest C++17/20 CLAP例0.80.0をインストールしました。 フレーム307でOSTFPCM1テストトーンが変更されました。CC22は、44.1/48/96 kHzでテストされた所定の信号、チェックポイント、無効な変更を保存しました。 合成行128、保留と内部行の拒否。 C++17 デフォルトホストと check_live_score.py が渡されます。 隔離された API の再生および渡された、無関係のアーカイブ/ツール ガイドの相違は無接触残しました。 単一の行をプレーする限られた更新を開催。 DAW、リスニング、期限テストはありません。 次に、保留中のノート境界線で自動電話グループを置換することを確認します。
+
+
+[歌うことはグループの取り替えを握りました](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.hとlive_formant.cpp OSTF_LIVE_KEY_CHOICES_V2、check_live_formans.cpp --synthetic-wordsと-phase。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20 CLAP例0.81.0。 フレーム256で保持された合成グループを置き換えることは、プログラムの変更、リトリガー速度、早期リリース、4が11 / 256フレームとV1の拒絶で、モノとポリの44.1/48 / 96 kHzでスケジュールされたPCMに一致しました。 保留中のグループをキャンセルする1行で置き換えます。 C++17 デフォルトホストと check_live_score.py が渡されます。 シンプルな着心地のヘッドのみ。 DAW、リスニング、期限テストはありません。 次のチェック録画と有限共鳴グループの変更。
+
+
+[シンギングが共鳴した変化](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発します。 sdk/singing-dsp/include/ostf/sing/vocal_player.hpp とボーカル_polyphony.hpp リトリッガーヘルド、例/main.cpp。 例/sdk /オフラインスイング/clap/live_formants.h と live_formants。cpp OSTF_LIVE_KEY_CHOSICE_CHOSICV3 - 生成 - チェック - 生成されたチェックを生成します。 Windowsのx64 LLVM-MinGW 23.1.6はCTestおよびCLAP例0.82.0 C++17/20を取付けました。 合成およびプライベート CP932 d/k を、単モードおよび多モードの 44.1/48/96 kHz で一致させたスケジュールされた PCM に。 早期リリース、キーアップ拒否、3つの試み、V2の拒絶。 SDK のペダルとノート ID のチェックを分離します。 DAW、リスニング、期限テストはありません。 次回は、開催されたエントリーとエクスプレス・オートメーションの変更を検証します。
+
+
+[開催された式の変更を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/vocal_player.hpp とボーカル_polyphony.hpp VocalAttackControls と retriggerExpressive、例/main.cpp.例/sdk /オフラインシング/clap/live_formants.h と live_formants。cpp OSTF_LIVE_KEY_KEY_LIVE_Schoice_位相続人 - 位相続人のチェック Windowsのx64 LLVM-MinGW 23.1.6はCTestおよびCLAP例0.83.0 C++17/20を取付けました。 単一モードおよび多モードの 44.1/48/96 kHz でスケジュールされた PCM に合わせられた総合的な記入項目、ピッチ、アクセントおよびレベルは合わせました。 個々のオミッションはPCMを変更しました。 4 つは、V3 の refusal、SDK の無効なオフセット ロールバックを捜します。 C++17 デフォルトホストと check_live_score.py が渡されます。 隔離された API の索引の再生および渡された、無関係のアーカイブ/ツールは左の無接触の相違を導きます。 C++17 プライベート CP932 V3 録画ストップと不正な回帰が渡されました。 DAW、リスニング、期限テストはありません。 次に、記録された表現的な変更を確認し、残りのボイスバンクの制約を特定します。
+
+
+[記録された式の変更を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_formants.h と live_formants。cpp OSTF_LIVE_NOTE_ACCENT_V2、live_recall.hpp はレイヤー式、check_live_formant.cpp を check_bank_note.py --stop-unvoiced で記録しました。 Windowsのx64 LLVM-MinGW 23.1.6 CLAP例0.84.0 C++17/20。 プライベートCP932 daとkaは、ノートのアクセント、レクチャーの応力、エントリー、ピッチ、およびレベルが予定されているPCMを44.1/48/96 kHzで単モードおよび多モードで保持しました。 個々のオミッションはPCMを変更しました。 エントリーとピッチは、完全なプレフィックスフレームに影響を与えませんでした。 4 つは、V1 の拒絶、無効なオフセット、C++17 の総合的な単語および相退を捜します。 DAW、リスニング、期限テストはありません。 次の調査は、ピッチの独立した持続期間を記録しました。
+
+
+[歌う記録された声の持続期間](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vowel_spectrum.hppのゲート48のコンストラクタ、sourceFrameおよびSend48のボーカル_player.hppの最初のパスのタイミング。例/sdk /オフライン歌うこと/clap/live_formants.hおよびlive_formant.cpp OSTF_LIVE_SUSTAIN_V1、ライブ_HPPは、ライブを呼び出します。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTestの追跡と直接相対的なRMSを取付けました <=0.000068 ベンドとバイブレーションで。 CLAP例 0.85.0 check_live_formants.cpp --spectrum 220 Hzの広さ 0.152205 と 300-400ms のネイティブ 0.216803 。 check_bank_note.py --stop --unvoiced プライベート da/ka 接頭辞、式と 4 は、両方のモードの 44.1/48/96 kHz で一致している。 最初のスペクトルパスストレッチのみ。 DAW、リスニング、期限テストはありません。 次にテンポマップに期間をバインドし、テンポの編集を確認します。
+
+
+[歌うテンポ-boundの母音の持続期間](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発します。例/sdk/offline-sing/clap/live_recall.hpp LiveRecall::restoreTimedとlive_tempo.hppイベント:sustain48、CLAP例0.86.0。 Windows x64 LLVM-MinGW 23.1.6 C++17/20 check_live_formants.cpp --spectrum 220 Hz 44.1/48/96 kHzで。 ピックアップ付き120〜80 BPM マニュアル62400ソースフレームと4つの検索、リンクされたリリース分割24000 + 38400、階段マップと欠落したリリースを拒否しました。 並列スペクトルのベンチマークは、96 kHzでオーバーランを見た。 単独C ++17 2 ループのベンド 2000 x 256 レート、オーバーランなし、96 kHz max 2227.9 私達。 C++17 一般的なホスト、check_live_score.py と check_bank_note.py --stops と --unvoiced が渡されます。 DAWやリスニングテストはありません。 次に、オープンエンドのキーボードの持続性を比較します。
+
+
+[開いたキーボードを歌うことは持続します](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vowel_spectrum.hpp ホールドおよびホールドHalf48、vocal_player.hppは維持します。例/sdk-offline-sing/clap/live_formants.hpp OSTF_LIVE_HOLD_V1、live_recallhpp 配達:48 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTestを渡しました取付けました。 C ++17 トラッキングと直接相対 RMS 0.000068 未満の振動と曲がります。 CLAP例 0.87.0 check_live_formants.cpp --spectrum 220 Hz, リリースと4は 44.1/48/96 kHzで探しています。 check_bank_note.py --stop --unvoiced プライベート da/ka と保持された制御とプレフィックス。 DAW、リスニング、期限、フルマイグレーションクレームなし。 次に、ショートゲートの記録されたオンセットタイミングを比較します。
+
+
+[音声移行を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vowel_spectrum.hpp の開始および stableFrame48/arrivalFrame48、vocal_player.hpp interpolation の境界。例/sdk /offline-singing/clap/live_formants.h およびlive_formant.cpp OSTF_LIVE_OPENING_V1、live_callhpp は、ライブチャット可能。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTestを渡しました取付けました。 C ++17 トラッキングと直接相対 RMS 0.000068 未満の振動と曲がります。 CLAP例 0.88.0 check_live_formants.cpp --spectrum 220 Hz 振幅 0.149281 対 0.121696 100 ms ボイスゲート、マニュアルおよびテンポ由来の PCM と 4 つは 44.1/48/96 kHz で探しています。 check_bank_note.py --stop --unvoiced プライベート da/ka をテストマーカー、保持制御、プレフィックスでチェックします。 アノテーション不当、DAW、リスニング、期限、フルマイグレーションクレームはありません。 次に、明示的な安定したエンド対ループブレンドを比較します。
+
+
+[安定した母音エンドポイントの歌うこと](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vowel_spectrum.hpp の開始::last48 および lastFrame48 のボーカル_player.hppのループ独立的な持続し、解放。例/sdk /オフライン歌うこと/clap/live_formants.h および live_formants。cpp OSTF_LIVE_OPENING_V2、ライブ_v2:hpp ライブ:hpp Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTestを渡しました取付けました。 C++17トラッキングと直接相対RMS 0.000067未満の振動と曲げ。 CLAP例 0.89.0 check_live_formants.cpp --spectrum 220 Hz の finite と open gates, release と 4 は 44.1/48/96 kHz で探しています。 check_bank_note.py --stops --unvoiced の専用 da/ka はテストマーカーで、制御とプレフィックスを保持しました。 アノテーション不当、DAW、リスニング、期限、フルマイグレーションクレームはありません。 次に、ホスト認証された記録銀行のオンセットアライメントを比較します。
+
+
+[レコーディングされたピックアップ予算を歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/bank_note.hpp銀行ノート::fitPickupおよびvocal_player.hppはオフセットの時計を償しました。例/sdk /オフラインで歌う/clap/live_recall:::ホストのオートメーションの前にfitPickUp。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTestを渡しました取付けました。 CLAP例 0.90.0 check_live_formants.cpp --spectrum 2400 から 960 フレーム, 整列トーン相対 RMS エラー 0 から 20 ms から 1 s まで修正後 44.1 kHz 段階のドリフト, マニュアル対テンポと 4 は 44.1/48/96 kHz で探します. check_bank_note.py --stops --unvoiced プライベート da/ka と保持された制御. 圧縮は任意、ピッチおよび材木を変えるかもしれません。 自動アノテーション、DAW、リスニング、期限、フルマイグレーションクレームはありません。 次は、隣接するノートを渡るピックアップ計画を検証します。
+
+
+[歌うフレーズピックアップ計画](../examples/sdk/offline-singing/clap/formant-instrument.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/bank_note.hpp銀行ノート::planPickupsおよび例/sdk /オフライン歌うこと/clap/live_recall.hppライブRecall::fitPhrase。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はvowelのラグおよびuint64の時計の限界を含む渡されたCTestを取付けました。 CLAP例 0.91.0 check_live_formants.cpp --spectrum 3つのテストノート、PPQ 480、120から80 BPMまでティック24。 ピックアップ 960 とレストピックアップ 900 フレーム 48 kHz, マニュアル PCM と 4 は 44.1/48/96 kHz でマッチします。 注入された圧縮の葉は変更されないスロットを置きます。 通話あたりの1つの記録されたモノラルチャンネル, 自動化の前に準備, ペダルなし, DAW, リスニング, 期限または完全な移行要求. 次に、歌手の変更とマルチチャネル計画を検証します。
+
+
+[シンギングアンサンブルピックアップ計画](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_recall.hpp LiveRecall::fitEnsemble、CLAP例 0.92.0。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20 check_live_formants.cpp --spectrum 2モノフォニックテストチャンネル, 連動リリース, チャネル上のプログラムスイッチ 1, 120 宛先 80 BPM. 計画された600および1200フレームはそれから残りの後で900を組み立てます。 マニュアルPCMと4は、44.1/48/96 kHzでマッチする。 代替の母音を変更すると、2番目のノートを変更しました。, 保存されたPCM. チャネル2の拒否保存されたチャネル1およびでき事の発注。 チャネルクロック、ノート、プログラムのみ、自動化前に準備します。 DAW、リスニング、期限、フルマイグレーションクレームなし。 ピックアップを計画するときにコントローラーのタイミングを次のハンドルします。
+
+
+[ピックアップ制御タイミングを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。例/sdk/offline-sing/clap/live_recall.hpp LiveRecall::fitEnsemble、CLAP例 0.93.0。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20 check_live_formants.cpp --spectrum 2モノラルテストチャンネル、連動リリース、プログラムスイッチ、120〜80 BPM。 曲がり、表現CC11、ジェスチャー深さCC23、CC64を持続させます。 左前の PCM を同一に省略し、後で出力を変更します。 マニュアルスケジューリングと4は、44.1/48/96 kHzでマッチする。 チャンネルごとの時計は、制御元のダニの順序を要求します。 実際のDAW、リスニング、期限、フルマイグレーションクレームはありません。 次に、ピックアップ計画中に明示的な呼吸イベントを統合します。
+
+
+[爽快な息の生成とピックアップのタイミングを歌う](../examples/sdk/offline-singing/clap/formant-instrument.md) ・6fa7fc501+ローカルの変更を開発します。sdk/sing-dsp/include/ostf/sing/vocal_breath.hpp VocalBreath、sing.hpp、例/main.cpp。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTestの固定および外的な進歩、明示的な沈黙および州のコピーを取付けました。 ストリーミングゲインはオフラインの正規化とは異なる。 別々のCLAPパケットパス例/sdk/offline-sing/clap/live_recall.hpp 0.94.0 FitPhraseとfitEnsemble。 check_live_formants.cpp --spectrum CC20/21 はプログラム変更と4つの検索でゲートを回しました。 口径測定パケットは、ゲート内のみの乾式で、固定式前299/300/300で、前方600フレームを44.1/48/96 kHzで捕捉しました。 C++17 check_live_breaths.py が渡されました。 DAW、リスニング、期限、フルマイグレーションクレームなし。 次に、内部電話のタイミングを評価し、エンジン交換の動作をスプライスします。
+
+
+[内部の循環のタイミングを歌う](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/vocal_phone_timing.hppとボーカル_player.hpp、例/main.cpp内部電話。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20はCTest、VocalNoteEnvelope 36および44 msはリリースを表明し、1/36秒は無声解放、m jに42/32/126 msは26/16/63 ms、境界サンプルの継続、前回のパケットの退職、44.1/48/96 kHzのスプライスの間に新しいキーおよび解放を再開しました。 ホストは、パケットを準備し、クロックを駆動します。 聴くこと、実質DAW、期限か完全な移行の要求無し。sdk/sing-dsp/include/ostf/singing/vocal_sample.hppのVocalSample::packet48のモノラルPCM16LE 16/24/48のkHzの源の格子C++17/20。 ローカルC++17は、16kHzと120kHzの16kHzで39のドライランで、3つのホストレートで、すべての元のフレームは正確で非サイレントなフィニト出力です。 中立ルートとキー 60, チューニングや木材のパリシティクレームなし. sdk/sing-dsp/include/ostf/sing/recorded_vowel.hpp と vowel_spectrum.hpp opt-in 変数期間. C++17/20 合成 248-272 Hz のわずかな 220 Hz で、沈黙は拒絶しました。 プライベートC ++17 15 英語と5つの日本語の母音、ラウンド推定MIDI +/-3。 オフライン 40 は、52 ms を超える 1/4 オフセットでの正規化相関による 8.3 cents 以内に出力されます(整数ラグ、銀行固有の下限、精度保証ではありません)。 追跡モード 44.1/48/96 kHz の 128 フレーム ブロック、120 の箱の半分秒以上出力されるfinite のnonzero。 木材や期限の請求はありません。 次は、共鳴境界を検証し、ライブジェスチャーで記録されたフレーズを完了します。
+
+
+[記録された共鳴者および声の境界](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/recorded_articulation.hpp、vowel_spectrum.hpp および例/main.cpp はArticulation を記録しました。 Windows x64 LLVM-MinGW 23.1.6 は C++17/20 をインストールしました。 保護されたピックアップ, リリース保持付き可変期間の証拠間隔, 1対128フレームで2つのジェスブルゲート, 沈黙とDCの拒否. ローカル C++17 シングルレーン 120 推定境界線を持つ日本のパケット, MIDI キーを交互に 65/66, scoop/vibrato/fall, 44.1/48/96 kHzの128フレームブロック, 119 レートとパケットの退職ごとの正確な境界サンプル. 独立した調整/マーカーの真実、リスニング、DAW、期限または完全な移行要求はありません。 次 録画した腸とソノラントの軌跡をチェックします。
+
+
+[記録された電話のtraversalおよびタイミング](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/vowel_spectrum.hpp Traversalおよびボーカル_player.hpp spliceTimedPhone。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20例/main.cppの線形および緩和された位置を、保持された進歩の帽子、1/128フレームの等価、+/-2のセミトーンの曲がりで55のmsのunpitched音同一取付けました。 プライベートC++17 4ピッチのソノラントと20時間のコンゾナートを15の英語の母音に、50ミリ秒 + 250ミリ秒それぞれ。 360は、各44.1/48 / 96kHzで、正確な最初のサンプル、有限出力、以前のパケットの退職と鍵60を報告しました。 ローカル診断推定器は最終的な操業の前に短い録音を縛るために訂正しました。 音響のピッチ、言語正確さ、DAWか期限の要求無し。 次に、ノートのリミットとライブ電話がフルスコアで変化するのを比較します。
+
+
+[ショートゲートフィッティングとライブタイム編集](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。 sdk/sing-dsp/include/ostf/sing/recorded_articulation.hpp は合い、ボーカル_player.hpp retimePhone に合います。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20例/main.cpp 4 72のmsのゲートおよび8つのmsのギャップ、圧縮の同意、suffixの同一性、finiteのrescanおよびtraversalの継続を取付けました。 ローカルC++17 120 圧縮許可された72 msの日本語サンプル、36 msの音声マーカーおよび変更されていないサフィックス。 44.1/48/96 kHzで各携帯電話内で24 x 15の英語の組み合わせを再入力。 聴くこと、DAWか期限の要求無し。 次に、注文されたIDと最終グライドで、メリヅマを検証します。
+
+
+[Melisma とノートの相対的な電話のタイミング](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/melisma.hpp、sing.hppおよび例/main.cpp unsplitWords。 Windows x64 LLVM-MinGW 23.1.6 は C++17/20 をインストールしました。 安定したノートID、5つの欠陥のあるdiphthongs、explicit IPAの核、固定および重くされた持続期間および厳密なauthoredフレームの端を発注しました。 ローカルC++17 英語は、注文から入力IDで1/2、1/4、1/3秒の3つのゲートの時間のための録音を録音します。 5つの音、4つの厳密な境界サンプル、解放および44.1/48/96 kHzの47775/52000/104000のゲート フレーム。 ホストは辞書、タイムマップ、シンガーを供給します。 聴くこと、DAW、自動言語または完全なマイグレーションの要求無し。 次に、スコアルーティング、ライブMIDI、ソースフォールバックを組み合わせたパスと比較します。
+
+
+[ボーカルライン再生とライブアーティキュレーション](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/vocal_line.hpp、ボーカル_phrase.hpp, ボーカル_player.hpp 、ボーカル\_polyphony.hppと例/main.cpp ボーカルLineChecks. Windowsのx64 LLVM-MinGW 23.1.6はC++17/20ゲートを、ピッチおよびアクセント、表現およびexplicitの息と時折consonant取付けました、全ライン保存された置換、階段ID/範囲の拒否および44.1/48/96 kHzの同じキーのノートIDを捜します。 C++17 ローカル 120 スコプ/ビブラト/フォール付き日本語クリップ 257 対 128 フレーム, 3 つの門の上に 1 つの英語の単語 5 で探します。 157 対 128 のフレーム, 直接 SDK のディスパッチに対する正確な比較. 前の CLAP の例 --spectrum は、タイムド・カーブの変更後に渡しました。 ホストは、辞書、テンポ変換、バインディング検証、およびピン化された銀行を供給します。 ボーカルライン、DAW、リスニング、フルマイグレーションクレーム内のパッケージ認証はありません。 次に、スコアに接続されたクロス言語の音声選択と合成されたフォールバックを比較します。
+
+
+[1つの記録された銀行の混合された読書](../sdk/singing-dsp/README.md) ・6fa7fc501 +ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/arpabet_bank.hpp、word_pronunciation.hpp 、ボーカル_line.hpp,sing.hppと例/main.cpp は、BankChecks を混合しました。 Windowsのx64 LLVM-MinGW 23.1.6 C++17/20は消費者を取付けました。 承認とトークンの診断、タイミング、VowelのストレスでKanaとexplicit IPAの投影はノートのアクセント、不足している歌手のロールバックと層化しました。 C++17 ローカル 39 付属の根本的な推定値、120 個の承認された日本語の kana ユニット、121 門、有限無ゼロ出力、120 の正確な結合、44.1/48/96 kHz で英語の門内を検索します。 聴くこと、完全な日本の適用範囲、DAWか完全な取り替えの要求無し。 次に、共焦点CV-bankパスと欠損オンセット合成を確認します。
+
+
+[記録されたCVの外観とオンセットの置換](../sdk/singing-dsp/README.md) ・6fa7fc501 + ローカルの変更を開発します。 sdk/sing-dsp/include/ostf/sing/recorded_mora.hpp、ボーカル_line.hpp 、sing.hppと例/main.cpp 録画Articulation。 Windows x64 LLVM-MinGW 23.1.6 は C++17/20 をインストールしました。 CVルックアップ、マッピング承認、圧縮ポリシー、生成されたオンセットのみ、ドライサフィックスバイトの比較、ロールバック、ゲートレート、検索。 ローカルC ++17 120 日本語 kana + 15 英語 vowel トークン + 1 K AY 強制欠落 CV、135 の厳密な境界サンプルおよび最後のゲートが付いている 136 の非ゼロ 有限ゲートは 44.1/48/96 kHz で捜します。 1つの合成攻撃のみ。 ホストは、選択した銀行と承認されたマーカーを供給しなければなりません。 単一のCVの投影、聞く、実質DAWか完全な移行の要求のコダ無し。 次に、独立した英語のコダと選択した銀行の鼻のネクタイを同じラインに接続します。
+
+
+[隔離された英語の共鳴者とコダ](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/recorded_english.hpp および記録_nasal.hpp、例/main.cpp の記録の連結。 Windowsのx64 LLVM-MinGW 23.1.6は口径測定の可聴周波、解放の境界、鼻の頭部、拒絶ロールバックを使用してC++17/20ライト/時間を取付けました。 ローカル C++17 で 44.1/48/96 kHz の日本語記録された母音、6 枚の閉鼻体、残りの子音が生成されます。 AY の前後に 24 の子音、48 個の有限の非ゼロ門率、47 は等しく結合し、最終的なゲートは同じ率を捜します。 実際のDAW、リスニング、または完全な交換クレームはありません。 C++17/20 時間、220 Hz の口径測定の攻撃は、48 kHz で 182-185 フレームを横切る上昇のキー 60 にシフトしました、前の準備が保持されてキー 63 は拒絶しました。 次に、ライブオシレータトランジションを比較します。
+
+
+[ライブソースと共鳴の動脈硬化](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/live_formant_voice.hpp、vocal_phone_timing.hppの例えば/main.cppのliveResonanceChecks。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20およびC++17ガイドexcerptを取付けました。30は、ブロックの割れ目、州のコピー、閉鎖、接続された攻撃、解放、4つのジェスチャー、無効出口の保持始まります。 44.1/48/96 kHz でローカル C++17 ソース式比較を分離します。22 のオンセット x 5 の vowels x 3 のグライド設定、160 ms + 160 ms はキー 57 で vowel を接続しました、最高の絶対 PCM の delta 1.50e-8 かより少ない乾燥したそして simultaneous gestures との 7.46e-9 またはより少し。 ホストの期限、実際のDAW、リスニング、または完全な交換要求はありません。 次は、記録されたと共振器レーンと共有ノートの所有権のソースの変更を確認します。
+
+
+[1つのノートに記録され、合成ソース](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/live_formant_voice.hpp、vocal_player.hppのvowel_spectrum.hppは、例えば/main.cppによって記録されるArticulationを記録しました。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20およびC++17の使用例を取付けました。 同じノートの乾燥した録音および生きている共鳴スイッチ、配達、ピッチのカーブ、retrigger/resetの後の階段解放、タイム・ド・リタイム、短いノート0/10/20のmsのギャップはexplicitの曲に対して点検しました。 ローカルC++17 120 ソースが44.1/48/96 kHzでそれぞれ変化する2つの日本語の録音、240は、レートごとに正確な結合、127フレームブロックで再再生します。 1.50e-8内で保持される乾式および式的な源のequationの比較。 ホストピンの音と曲線、チェックポイントの復元時にストールイベントを無効化します。 実際のDAW、期限、またはリスニングクレームはありません。 次に、ポリフォニックチャンネルのディスパッチと混合ソースの式を統一します。
+
+
+[Polyphonic MIDI および自動電話の変更](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/singing/live_vocal_mixer.hpp、sdk-sing-Dsp/example/main.cppの混合MidiChecks、mixedBankChecksの記録された連結。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20およびC++17ガイドのスニペットを取付けました。 MIDIオーダー、ロールバック、16スロット、オーバーフロー、ストールリリース、CC11、ベンド、独立した呼吸、乾燥および合成ソース交換。 自動KY AAのテンポは44.1/48/96 kHzの手動境界およびPCMに一致させました。 ローカルC++17 120 8のグループ全体で日本のクリップ + 8 レートあたりの合成音声, 127-フレームの再生同一, ゼロカウントスカラー演算子リセット中に新しい呼び出し, ディスパッチ, 再生およびスイッチ. 1 回のレートで 3 秒の音声が 0.785/0.777/1.612 s の 1 回の実行で、連続したレンダリングコールのみが実行されます。 このビルドで16816バイトのプールを修正しました。 DAW、ホストの期限、リスニング、または完全な取り替えの要求無し。 次に、記録された攻撃を比較して、持続的なフェーズに参加して、欠損したオンセットのフォールバックを接続します。
+
+
+[記録されたオンセットおよびvowel段階](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。 sdk/sing-dsp/include/ostf/sing/recorded_mora.hpp、live_formant_voice.hpp 、vowel_spectrum.hppのボーカル_player.hppおよび例/main.cppArticulationおよびmixedBankChecks。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20、C++17ガイドのスニペットを取付けました。 44.1/48/96 kHz, ローカル C++17 と 120 日本語 クリップ, 112 は、非ゼロ ピックアップを測定しました。. 48 kHz ピーク境界ステップ 0.104133 宛先 0.00000948, 周囲 5 ms 差 RMS 0.01705 に 0.01752. 114 意図的に同じ銀行の溶接でレンダリング, 32 ソフト, 40 停止, 42 fricative. 25 ms 後の 220 Hz 相テスト, 相対的には 0.092. 変速 0.020 に分割されたバッファから 0.092. DAW、リスニング、または完全な取り替えの要求無し。 次に、記録されたサイクルトランジションを比較し、残りの銀行選択行動を検証します。
+
+
+[録音された歌手の選択と接続されたサイクル](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。 sdk/sing-dsp/include/ostf/sing/recorded_cv_bank.hpp、 record_mora.hppの、kana_word.hppは、_articulation.hpp の live_formant_voice.hpp, live_vocal_mixer.hpp.、例/main.cppは、BankChecks および mixChecks を選択しました。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20、C++17ガイドexcerptを取付けました。 ミキサー50608バイト+トランザクションコピー。 ローカルホストは44.1 kHzで154のエイリアスをデコードし、 137はMIDI 60/48 kHz、7つの重複、10の未サポートの読み込みで非ゼロを追加しました。 相対的な拒絶の前にピッチの候補者を精製しました。 ローカル 120 接続された腸、114 強制欠乏 CV、113 の非ゼロ攻撃マーカー 44.1/48/96 kHz。 チャネル選択、古いトークン拒絶、保持されたピア、中断された10のms周期の転移。 自動ファイル読み込み、DAW、リスニング、フルマイグレーションの要求はありません。 次の監査は、現在のエンジンに対する残りのスコアとMIDIハンドリングを残します。
+
+
+[輸送およびタイム フォンの再生](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/live_vocal_score.hppおよび例/main.cpp liveScoreChecksおよびmixBankChecks。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20、C++17 README excerptをインストールしました。 44.1/48/96 kHz 7 は、ミッドノートのテンポの変化に一致する直接ティック PCM を録音した携帯電話を録音しました。配達は、手動の音声、呼吸にマッチしたサンプラーアット、不足しているソース、および無効なクロックが拒否されました。 C++17 ローカル 120 CV 録画と 15 個のマップされた英語の母音と 1 つの生成されたオンセット ケースは、各レートで 136 ゲートを果たしました。 モノレーン、風邪は、電話を再起動し、カーソルをコピーして、正確な継続を求めます。 DAW やリスニングなし。 次に、作者のピックアップスケジューリングと辞書の取り扱いを比較します。
+
+
+[スコアドのconsonantの位置](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/live_vocal_score.hppのプランOnsetおよび例/main.cppのliveScoreChecks。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20、C++17 READMEのexcerptsおよび136のローカル ゲートを44.1/48/96 kHzで取付けました。 検証された65 msは、120から60 BPM、44 msのリリーススペース、短いギャップ、明示的なインノートおよび事前ビートの位置、ブロックされた重複、同時開始および不一致につながります。 ホストは一致の記号を分類し、隔離されたconsonantを供給します。 DAW やリスニングなし。 次に、既存の SDK ワードと mora API で混合された lyric 解像度を比較します。
+
+
+[混合歌詞ユニットと分割単語](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/lyric_phrase.hpp alignLyricPhrase および例/main.cpp lyricPhroseChecks。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20およびC++17 README excerptをインストールしました。 日本語のかな、英語のスペルを分割、ストレス、カタカナ、マニュアル保護、全単語の拒絶にマッチ。 C++17 ローカル 126052-entry lexicon は、外部のデコードと合成のスペル スプリットを使用して、 125921 は、利用可能な境界と保持された電話とストレス、109615 多重合体と一致しました。 114 以外のスペルフィルタと 17 を核や十分な文字なしで除外しました。 ホスト用品は、注文されたユニットとバージョンアップされた候補を供給します。 DAW やリスニングなし。 次のマップユニットIDは、melismaと欠落の開始を含むIDに注意します。
+
+
+[歌詞IDの割り当てとノートリリース](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/lyric_assignment.hpp、melisma.hppの、例/main.cppの代入ChecksおよびmixedBankChecks。 Windows x64 LLVM-MinGW 23.1.6 はそれぞれ C++17/20 3 つは、C++17 README のスニペットを動かします。 安定した、不完全な時計、一対一の、グループ化し、ペアリングされたID、explicit IPAの核、日本の長い声、閉鎖、鼻および最終的な停止、nonzeroの口径測定された銀行PCMとの英語の2ノートの据え付け品44.1/48/96 kHz。 呼吸ゲート後のC++20テストクラッシュは、再実行時に再現されていないことを確認し、ポリフォニーテストスタックの使用を削減し、アドレスSanitizerの下でテストを検査します。 自信がない原因。 手動IPAはホストのタイミングを必要とします。 DAW やリスニングなし。 次は、隣接するノートを渡るシビルトの前にスタンドアローンの継続マークと閉鎖を処理します。
+
+
+[日本語長のマークとリンク閉鎖](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/connected_lyrics.hpp、lyric_assignment.hppのlyric_phrase.hppおよび例/main.cpp connectChecks。 Windows x64 LLVM-MinGW 23.1.6 はそれぞれ C++17/20 3 を実行します。 日本の母音と鼻の継続、接頭辞とスタンドアロンのマーク、ギャップ、コード、重なり、欠けている材料の閉鎖抑制。 ローカルC++17 S / SH、CVおよび持続型ボイス録画、圧縮機能、44.1/48 / 96 kHzでの6つの3つのノートシーケンス。 すべてのスロットのnonzero、全出力は257フレームのブロックを等しくします。 事前テスト スイート スタック オーバーフローは、アドレスSanitizer で再現されています。 メインの独立チェックを分離し、録画したボイステストコピーをヒープに移動しました。 C++17 アドレスSanitizer のフル例が 1 個の MiB スタックで 3 つの実行を渡しました。 記録された溶接の据え付け品の積み重ねフレーム943512への119672バイト。 DAWやリスニングは、自動英語から日本語までの長さのマッピングは行いません。 次は、ローマライズモラ入力と辞書の優先順位を比較します。
+
+
+[翻訳された読書と辞書の優先順位](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/connected_lyrics.hppの計画SungTokens、lyric_phrase.hpp、kana_word.hppは、_cv_bank.hppを記録しました_mora.hppを、arpabet_bank.Hppおよび例/main.cppのroopmanは、BankCheck、選択した。 Windows x64 LLVM-MinGW 23.1.6 は C++17/20 をインストールしました。 170 の合成の単一モレは 48 kHz で出力される非ゼロを作り出しました。 ローカルC++17 174日本語の形態と、付属のエントリの未処理:103辞書と71日本語。 HI は同じ IPA を kana にマッピングしました。 圧縮許可のキー 65 のローカル CV クリップを 120 個、360 の同一の非ゼロ カナ対ロマン PCM の比較は 44.1/48/96 kHz です。 マニュアル、あいまいでバージョンテスト、C++17ガイドの抜粋。 ホストは辞書を供給します。 制限なしの自動言語の検出、未知のスペルは拒否されません。 DAW やリスニングなし。 次の監査は、必要なエンジンの動作に対して、ホストアダプタとソースパスを残します。
+
+
+[MIDI のアーティキュレーションとスコアのジェスチャーウィンドウを分離](../sdk/singing-dsp/README.md) · 6fa7fc501 +ローカルの変更を開発して下さい。sdk/sing-dsp/include/ostf/sing/live_vocal_keyboard.hpp、live_vocar_mixer.hppのlive_formant_voice.hppおよびlive_vocals_score.hpp。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20例/main.cppのキーボードチェックとスコアGestureChecksをインストールしました。 44.1/48/96 kHz は、保持されたシーケンス変更のための手動 PCM に一致しました。1 回は、オフセット、呼吸、同時リリースおよびテンポ-aware 式ウィンドウを探します。 チェックされたストール選択、ロールバック、ハーフミリ秒のラウンド。 C++17ガイドの抜粋と2048キープローブ、134496バイト、ゼロ観察された通常の新しい/新しい[] ディスパッチ/レンダーの間の呼び出し。 ホストは不変な結合を供給し、パケットをデコードします。 DAW、期限、またはリスニングクレームはありません。 次は、既存の再生に対して、ソース切り替えを含む、完全な録音と合成フレーズパスを比較します。
+
+
+[混合された源のプレーバック](../sdk/singing-dsp/README.md) · 6fa7fc501 + ワークツリーを開発します。 sdk/sing-dsp/include/ostf/singing/live_vocal_part.hpp と live_vocal\_score.hpp. Windowsのx64 LLVM-MinGW 23.1.6はC++17/20例/main.cpp livePartChecksをインストールしました。 注文された車線、明示的な読書、CV、定形母線、定形および長さの印。 44.1/48/96 kHz 120 から 150 BPM フルテンポブロックマッチ 257 フレームロールバック、探し、銀行の保持。 合成JA～ARPAbet、AA～CV 48kHzのみ C++17 README とローカル 120 日本語の録音は 3 つのレートで、ノート ID と正のピークのみです。 DAW、リスニング、または古いエンジンのパシティクレームはありません。 次は、ソースの変更を介した閉鎖リリースと共鳴ピックアップをチェックします。
+
+
+[安定的なタイミングおよび閉鎖のプレーバック](../sdk/singing-dsp/README.md) ・6fa7fc501+ワークツリーを開発。 sdk/sing-dsp/include/ostf/sing/live_vocal_part.hpp. Windowsのx64 LLVM-MinGW 23.1.6はC++17/20例/main.cpp sibilantPartChecksをインストールしました。 合成S / SH閉鎖、沈黙、初期アクセント除外、マルチモラピックアップ、内部タイミング、不一致および競合エッジ 44.1/48 / 96 kHzで。 ローカル C++17 S と SH の録音は、CV または vowel、3 つのプレースメント x 3 レートで録音します。 すべての 18 出力で 257 フレームマッチダイレクト LiveVocalScore 全バッファ PCM. レガシーエンジンPCM、DAW、またはリスニングクレームはありません。 次に、選択した部分のソースを MIDI パッチに duplicating シンガーマッピングなしで接続します。
+
+
+[共有MIDIとスコアの携帯電話のシーケンス](../sdk/singing-dsp/README.md) ・6fa7fc501 + ワークツリーを開発します。 sdk/sing-dsp/include/ostf/singing/live_vocal_part.hpp、live_vocar_keyboard.hppとlive_vocals_mixer.hpp。 Windowsのx64 LLVM-MinGW 23.1.6はC++17/20例/main.cpppartKeyboardChecksをインストールしました。 MIDIキーを5つの録画ステージと定形ステージに切り替えました。 44.1/48/96 kHz で 257-frame MIDI 対 スコアをマッチさせました。 部分の処分、tempoの更新およびキーの不一致の後の点検された寿命。 ローカルC++17は、S / SHとCVを閉鎖、初期および内部配置、18マッチングMIDI対スコアPCMと絶対フレーム間隔で記録しました。 ガイドの調査はゼロの普通新しく/新しい観察しました[] bind、render、Note-off 時のみ。 Recompile プレビューヘッダー。 DAW、期限または古いエンジンPCMの主張はありません。 次は、直接キーボード入力で欠落した歌詞とデフォルトのアーティキュレーションカバレッジを確認します。
+
+
+[MIDI チャンネルの母音と不署名ノート](../sdk/singing-dsp/README.md) · 6fa7fc501 + ワークツリーを開発します。 sdk/sing-dsp/include/ostf/singing/live_vocal_part.hpp と live_vocal\_keyboard.hpp. Windows x64 LLVM-MinGW 23.1.6 は C++17/20 の例/main.cpp defaultKeyboardChecks と livePartChecks をインストールしました。 検証済みの128キー、一キーオーバーライド、ステープル選択拒否、誤字読取および重複ID拒絶、無割り当てノートと呼吸のみ再生。 48kHzの合成CVおよび英語AA。 C++17 ガイドとローカルの記録された日本語 a/i、195 ms、速度 100、128 キー x 3 レート(44.1/48/96 kHz)、768 の有限非ゼロ MIDI 出力は 257 フレーム ブロックの explicit スコア PCM に一致しました。 従来のバイナリ、オーディオの期限、DAW、またはリスニングクレームはありません。 次の監査は、既存のエンジンに対する直接的動脈硬化およびソースバンクパスを残します。
+
+
+[ダイレクト・アーティキュレーションと正確な録音選択](../sdk/singing-dsp/README.md) ・6fa7fc501 + ワークツリーを開発します。 sdk/sing-dsp/include/ostf/sing/connected_lyrics.hpp、lyric_assignment.hpp, formant_lyric.hpp , live_formant_voice.hpp Windowsのx64 LLVM-MinGW 23.1.6はC++17/20例/main.cpp直接PartChecksとlivePartChecksをインストールしました。 手動IPAのタイミングは、vowel、無効な単位および厳密なaliasの診断を握りました。 48 kHz の 24 の隔離された英語の consonants のための総合的なモデル。 C++17 ガイド例と、120 から 150 BPM、44.1/48/96 kHz のローカル 120 レコードの日本語レーン。 全360 カナ出力にマッチした、明示的なローンワード録画によるダイレクトIPA。 その結合なし w o は通常のエイリアスを使用します。. 任意のIPAのセグメンテーション、レガシーエンジンPCM、DAW、またはリスニングクレームはありません。 別の輝きおよび配達制御の次の監査の生きている入力処理。
+
+
+[独立したグライドとノート式](../sdk/singing-dsp/README.md) ・6fa7fc501+ワークツリーを開発。 sdk/sing-dsp/include/ostf/sing/live_vocal_part.hpp. Windowsのx64 LLVM-MinGW 23.1.6はC++17/20例/main.cppのdirectExpressionChecksおよびlivePartChecksをインストールしました。 明示的な palatal と labial glides, offset, 4 同時式と 1 種類のオーバーライド. 257フレームのフォーマントMIDIは、スコア、合成ARPAbetのグライドと48 kHzのストレスプローブと一致しました。 C++17 ガイドと、25 個の別個のグライド制御、120 から 150 BPM、44.1/48/96 kHz を含む 120 のローカル日本語の録音。 ミリ秒のウィンドウと直接IPAは、すべての360カナと絶対ティックPCM出力に一致しました。 レガシーエンジンPCM、DAW、期限またはリスニングクレームはありません。 次に、元のボイスバンクと発音経路を監視し、残りのエンジン依存関係を監視します。
+
+
+[インメモリー 日本語 CV 録画 インポート](../sdk/singing-dsp/README.md) ・6fa7fc501 + ワークツリーを開発。 sdk/sing-dsp/include/ostf/sing/cv_bank_import.hpp と record_cv_ bank.hpp. Windowsのx64 LLVM-MinGW 23.1.6はC++17/20例/main.cpp bankImportChecksをインストールしました。 総合的なステレオPCM 8/16/24/32およびfloat32最初のチャネル、肯定的なおよび否定的な締切り、CP932 kanaの失敗および部分的な負荷診断。 C++17 ガイドと 120 ローカル WAV を filename と UTF-8 のテーブルでインポートして、直接モノパケットにマッチしました。 120でスコア再生すると、150 BPMは257フレームブロックの44.1/48/96 kHzで360の比較に一致しました。 ホストはファイルバイトを供給し、非カナのレガシー名をトランスコードします。 従来のバイナリ、DAW、またはリスニングクレームはありません。 次 監査英語銀行のチューニングと記録されたソースの選択.
+
+
+[測定された英語の電話調整](../sdk/singing-dsp/README.md) ・6fa7fc501+ワークツリーを開発。 sdk/sing-dsp/include/ostf/sing/arpabet_bank.hpp。 Windowsのx64 LLVM-MinGW 23.1.6は16/24/48 kHzの入力でC++17/20例/main.cpp測定BankChecksを取付けました。 C++17 ガイドと 39 ローカル 16 kHz クリップ。 デフォルト 36 受け入れられる、AO/UH/UW は検討を要求します。 明示的な四半期の見積もりは、19の参照ルートに一致しました, 20 調整されていない. SDK の再生と explicit のルートは 117 フル/257 フレームのレンダリングに 44.1/48/96 kHz で一致しました。 DAW、レガシーバイナリまたはリスニングテストはありません。 live_vocal_part.hpp releaseRegionChecks と vowelOnlyEntryChecks (maximum オープニングエラー 2.98e-8)、 MIDI キー 0/35/97/127 をマッピングしました。 C++17は3つのレートで5つの記録されたリリースを記録しました。 ローカルlexicon 126044のsyllable割れ目および8つの直接consonantの記入項目。 3つの料金で、インハル、ジェスチャー、120から150のBPMと混合された日本語/英語は、127/509フレームブロックにマッチしました。 録音されたEnglishSyllable via live_vocal_part.hpp, recorded_english.hpp、 recorded_nasal.hpp と vocal_stop.hpp. MIDI 35/57/97 で体を使わずに、M/N を合成可能とする。 48 kHz でローカル C++17 は 2/8 で測定された M/N の窓を受け入れられ、明示的な CV の根と 8/8 を演じました。 これは、ピッチの認識を検証しません。 ホストは辞書および承認されたフレームを供給します。 次に、このSDKの外部の消費ホストを統合します。

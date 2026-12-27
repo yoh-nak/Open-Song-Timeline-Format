@@ -13,6 +13,8 @@ Publicar las declaraciones y los miembros publicados en la previsión. Se puede 
 
 [C++ · manual de previsión](../../cpp/README.md)
 
+[Cantando DSP / C+17](../../singing-dsp/README.md)
+
 [Mapa de OSTF](../../../../../OVERVIEW.es.md) · [Buscar por área](#by-area) · [A–Z](#公開名一覧--az)
 
 <a id="読み取り専用のスナップショットを作る--capture-original-bytes"></a>

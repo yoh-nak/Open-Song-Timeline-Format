@@ -1056,7 +1056,7 @@ inspect_ostfp_production_host_extension(source: bytes | bytearray, limits: Ostfp
 
 **返回值** `OstfpProductionHostExtension | None`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6885) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../sdk/python/tests/test_tool_negotiation.py#L1658)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_package.py#L6885) · [操作约定](../../API_REFERENCE.md#note-split-editing) · [调用示例](../../../../../../examples/sdk/global-lane-audition.py#L69)
 
 ## inspect_ostfp_tools_edit_scope
 

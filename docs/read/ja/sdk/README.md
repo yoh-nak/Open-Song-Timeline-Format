@@ -8,6 +8,8 @@
 
 [キー 0.26.0-rc.1 ・2部キーボードアレンジを再生](../../../../sdk/instrument-dsp/START.en.md)
 
+[歌うDSP/C++17](singing-dsp/README.md#ja)
+
 [持続音と打音をオフラインで分ける](source-separation/README.md)
 
 [オーディオ解析結果を比較して編集候補を確認する](../examples/sdk/audio-analysis/README.md)

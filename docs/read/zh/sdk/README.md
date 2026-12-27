@@ -8,6 +8,8 @@
 
 [密钥 0.26.0-rc.1 ▁* 播放一个 two-part 键盘安排](../../../../sdk/instrument-dsp/START.en.md)
 
+[正在唱 DSP / C++17](singing-dsp/README.md#ja)
+
 [离线分离持续音和打击音](source-separation/README.md)
 
 [比较音频测量结果并审核编辑建议](../examples/sdk/audio-analysis/README.md)

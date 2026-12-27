@@ -13,6 +13,8 @@
 
 [C++ · 预览手册](../../cpp/README.md)
 
+[正在唱 DSP / C++17](../../singing-dsp/README.md)
+
 [OSTF 全景图](../../../../../OVERVIEW.zh.md) · [按规范领域查找](#by-area) · [A–Z](#公開名一覧--az)
 
 <a id="読み取り専用のスナップショットを作る--capture-original-bytes"></a>

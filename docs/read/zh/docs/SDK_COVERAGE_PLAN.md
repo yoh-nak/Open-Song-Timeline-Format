@@ -4724,7 +4724,7 @@ Baseline Special Tracks 1.0 参考检查是由 SDK 编写的,与核心草案共�
 | `midi` | M2 明确的笔记/事件/时间解释和分散编辑。 | MIDI 进口/出口方向、性能实现和音频发动机选择。 |
 | `notation` | 尽早保留未修改的数据和引用，按编辑需要解析。[MusicXML 参考宿主](../examples/sdk/musicxml-playback/README.md#tempo-import-ostfp-save)核对了独立 Core 和使用静态路由的 OSTFP 在保存竞争、精确撤销和重做，以及 SQLite 回执方面的一致性。[多区域保存示例](../examples/sdk/musicxml-playback/README.md#multiple-recordings-save)验证了仅保存 Manifest、替换 WAV 或移动区域后的重新审核。[离线 DAW 捕获检查](../examples/sdk/musicxml-playback/README.md#daw-tempo-capture)在 12 kHz 或 48 kHz 下验证五个 OSTFP 状态和十个推子前 WAV，检查 PCM 样本与 RIFF 结构。[诊断用测试数据和四语指南](../examples/sdk/musicxml-playback/DAW_DIAGNOSTICS.md#diagnostic-fixture)在 Ubuntu 的 develop 检查中覆盖 12 kHz 和 48 kHz，每个采样率生成一份报告。本地适配器运行时可使用 `--require-evidence` 要求保存轨迹及两项时序批准。 | 独立 DAW 捕获及音频输出、其他随时间变化的 Production 状态、MusicXML 自动转换、乐谱显示和排版实现。 |
 
-[工作进程 v1](../../../../examples/sdk/conversion-host/README.md#zh) · DAWproject 1.0 ↔ Core · Core → SVP 100 / VSQX 4 / USTX 0.6 · 仅验证独立 C++20 示例，尚未验证 Studio 集成。
+[转换工人v1](../examples/sdk/conversion-host/README.md#wire) ^ Windows x64 独立的 C++20 客户端, DAWproject 1.0 注意两种方式和 SVP 100, VS 4, USTX 0.6▁导出. ▁主机和macOS arm64未验证.
 
 [DAWproject Python 键 CLI 预览](../examples/sdk/dawproject-cli.md#en) 开发Python CLI, 1–8个轨道。 重开24个音符和速度,检查两个XML计划并拒绝▁stale批准. Windows x64,仅限本地车轮. ▁没有DAW的验证。
 
@@ -5420,3 +5420,599 @@ Python 开发预览 [ostf_sdk.project_sync](../sdk/python/README.md#managed-proj
 ### 存储的工程同步
 
 Python 开发预览 [StoredProjectSession](../sdk/python/README.md#stored-project-sync-preview) 将有条件的 SQLite 保存和确认的重新装入到项目会议 。 [两次连接和失联反应](../examples/sdk/tools-editing/README.md#stored-project-sync). ▁没有自动合并,处理未保存编辑的崩溃恢复或独立的 DAW 验证.
+
+[和弦和比例分析](../sdk/theory/planning.md) · 独立 0.3.0- 弧度1级。 Windows x64 C++17 范围适合,节点 24.19.0 序列规划和JUCE 9.0.5 JavaScript▁主机检查. Python SDK 键盘 1.1.28 接受修订 1 添加并拒绝▁stale 输入。 流派重量由宿主提供. 轨迹变化仍是提议。 完整编辑器替换、保存和撤消已打开 。
+
+
+[呼吸层](../examples/sdk/offline-singing/breath-layer.md) · 开发6fa7fc501 + 本地编辑,Windows x64 CPython 3.12.14. sdk/python/src/ostf_sdk/_breath.py 内部和实例/sdk-offline-sing/inhale_preview.py.▁check_inhale-previval.py和check_breat_layer.py。 193▁ms 匹配-40 dBFS,能量中间行星82.60/91.96/69.62▁ms. 仅下线. 下一次验证本地准备的呼吸回放 。 ▁无有放出.
+
+
+[离线工人投入](../examples/sdk/offline-singing/clap/worker-input.md) 开发 6fa7 fc501 + 本地源, Windows x64 CPython 3.12.14. 实例/sdk/offline-sing/clap/resident_voice.py▁通过ceck-render_breaths.py通过扩展并使用孤立的解译器进行压缩。 48 kHz OSTFPCM1 帧 [6000,84000),吸入/出气,哑声,干声保存,第二声不变,求声,相接拒绝,未定时的IPA/kana等同和三音符等同. 仅供参考工作者使用。 ▁没有商业主机,本地MIDI,监听或计时保证. 下一次验证主机中性已准备的回放和实时事件交接 。
+
+
+[准备相声 MIDI](../examples/sdk/offline-singing/clap/vocal-player.md) · 开发 6fa7 fc501 + 本地编辑. example/sdk/offline- singing/clap/vocal_player.hpp 由▁check_vocal-players.cpp 测试,在 Windows x64 LLVM-MinGW clang 23.1.6 C++17. 44100/4800/96000 Hz 相同区块 1/257/512上延长二重唱.ostf OSTFPCM1 . 寻求抵消,烤制空气压制, MIDI 1.0▁注上/下, 投出弯曲, CC11/120/123。 仅引用回放 。 ▁没有原生的DAW,实时截止日期,监听或活体合成测试. 下一次验证持续元音循环与保存的发音和放出.
+
+
+[Vowel 维持和CC64](../examples/sdk/offline-singing/clap/vocal-player.md) 发展6fa7fc501 + 地方变化。 Windows x64 crange 23.1.6 C++17 example/sdk/offline-sing/clap/vocal_player. hpp VocalSample:::通过检查_vocal-player活塞.cpp在延长的二重奏上以44100/4800/96000 Hz测试. 1/257/512号区块和脚踏板的放行匹配. ▁在48克Hz源攻击和后断面相匹配. 480帧相重叠 RMS相差0.309139至0.078342,所选帧为16138. 一次WAV试镜仍为循环和合成. ▁主机选择元音边界. ▁没有现场直播的主持人,召回截止日期或组建保证. 接下来从主机电话计时中获取安全支撑区域 。
+
+
+[自动元音握住](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/render_voice.py -- sustain- plan to sign_player.hpp▁通过检查_sustain_worker.py和检查_vocal_players.cpp. Windows x64 CPython 3.12.14和LLVM-MinGW crange 23.1.6.▁二重唱.ostf extensed/compact-wide,44100/4800/96000 Hz,1/257/512和CC64. ▁每张档案有6个▁stale-input▁checks. 只有一个完整的音符,没有直播主机. 一次延长的WAV试镜仍为自行车. 接下来通过自动支撑来验证预滚并释放出呼吸位置.
+
+
+[▁可选预卷](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/resander_voice.py相声-sustain 1 语音StartFrame 并检查_sustain_worker.py 检查_攻击以检查_vocal_player.cpp. Windows x64 CPython 3.12.14 clang 23.1.6 扩展/压缩宽度 44100/4800/96000 Hz. 15000 源框被跳过,2 s干差数 <1e-6,CC64取消并更换密钥,准确释放出48kHz,包括呼气. 禁止监听或限时测试 下区分重叠的同键事件 。
+
+
+[重复的密钥](../examples/sdk/offline-singing/clap/vocal-player.md) ^ 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/vocal_ player.hpp VocalEvent.noteId,通过check_sustain_worker.py检查_vocal-player.cpp检查NoteIds. Win x64 crange 23.1.6 CPython 3.12.14▁有气和无气相通的扩展/配合,44100/4800/96000 Hz, 1/257/512帧. ▁用脚踏板把同键和零平相接 给相同的PCM来控制 ▁一个声音/频道,未加标记的MIDI模糊. ▁无 DAW 或最后期限测试 。 接下来用明显的攻击来验证相邻的音节.
+
+
+[▁可执行的连接](../examples/sdk/offline-singing/clap/vocal-player.md) 正在开发 6fa7fc501 + 本地变化。▁例如/ sdk/offline- singing/clap/vocal_ player.hpp VocalEvent.join,▁check_vocal-player.cpp▁checkJoin和check_sustain_worker.py。 Windows x64 crange 23.1.6 CPython 3.12.14 扩展/压缩范围,sa为单独编写。 44100/4800/96000 Hz,132/144/288 输出框架线性重叠,出错 <1e-6,同分数为1/257/512. ▁没有监听, DAW 或最后期限测试。 下一次测试 改变投出和取货日程。
+
+
+[攻击位置](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/vocal_player.hpp VocalPlayer. PlanAttack,通过check_sustain_worker.py检查_vocal- player.cpp检查Placement. Windows x64 crange 23.1.6 CPython 3.12.14 延伸/压缩宽sa到自身,MIDI 57/64/72/81 常弯0/+0.5. 最大放置出错0.5/0.481336/0.404177 帧于44100/4800/96000 Hz,同为257-帧分出. 排出时间,没有现场主持人或监听。 接地时下一个手柄会弯曲变化 。
+
+
+[步入弯曲](../examples/sdk/offline-singing/clap/vocal-player.md) · 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/vocal_ player. hpp plan BentAttack 并检查_vocal-player.cpp通过检查_sustain_worker.py检查 BentPickup. Windows x64 crange 23.1.6 CPython 3.12.14 扩展/通缩,sa至se键 72 踩出弯道,44100/4800/96000 Hz▁在半边框内,同 1/257/512 PCM. ▁没有连续的内插或活宿主. 下个测试短语排程 。
+
+
+[重播词组](../examples/sdk/offline-singing/clap/vocal-player.md) ^ 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/vocal_ speaten.hpp VocalPhrase,▁check_vocal-player.cpp▁checkPhrese▁通过check_sustain_worker.py. Windows x64 crange 23.1.6 CPython 3.12.14 扩展/配合宽sa/se/sa,主机120至60 bpm,休息,44100/4800/96000 Hz. ▁同种手动事件PCM,257/512分机和6个求取. 单道制取样品,工人回放可达60多分. ▁没有DAW或听。 接下来验证多条同步道.
+
+
+[同步树干](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/offline- sing/ clap/vocal_ speaten. hpp VocalEnsemble 和▁check_vocal- player.cpp▁checkEnsemble▁通过check_sustain_worker.py. Windows x64 crange 23.1.6 CPython 3.12.14▁二重奏.ostf lead/下同分长和全收缩互换. 44100/4800/96000 Hz 257/512帧并有3个寻求匹配相隔的PCM. ▁两个只有准备的茎。 ▁没有公共直播引擎,DAW或截止日期测试. 下个封面未计时的文本和语音材料相容性 。
+
+
+[混合电话计时](../examples/sdk/offline-singing/clap/worker-input.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/ 离线- singing/ clap/ render_voice.py -- fill-untimed,▁check_mixed_timing.py and▁check_reners_breaths.py。 Windows x64 CPython 3.12.14 扩展/压缩范围. 手动sa外加推想出与OSTFPCM1明确时间匹配。 整个缺失的单位。 ▁没有MIDI或听。 接下来比较语音材料相容性.
+
+
+[登记在册的WAV](../examples/sdk/offline-singing/clap/vocal-player.md) ^ 开发6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/ recorded_voice.py 准备_recording,▁check_ recording_vocal_player.cpp 检查记录. Windows x64 CPython 3.12.14 crange 23.1.6 单PCM16 44100/4800 Hz至44100/4800/96000 Hz. 仅合成固定装置,每个源速率11次拒绝,持有,放出并寻求. ▁没有别名导入,投出检测,歌手等同或 DAW 校验. 下一次验证主机提供的样本标记 。
+
+
+[注册的别名](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/ 离线- singing/ clap/ recorded_alias.py 准备_alias▁通过 recording_voked_vocal_ player.cpp. Windows x64 CPython 3.12.14 crange 23.1.6.▁中国植物物种信息数据库. 单卡纳萨,UTF-8 BOM和CP932,正/负截取,合成44100/4800至44100/4000/96000 Hz. 精确直接PCM,每输入率有11个别名拒绝. ▁没有真正的银行,非零先发制人或重叠,投出检测或DAW测试. 下一次验证明确发端和重叠标记.
+
+
+[录音时间](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7 fc501 + 本地变化。 例/ sdk/ 离线- singing/ clap/ recorded_alias.py prepare_timed_alias, sample_ player.hpp VocalEvent.overlap▁通过▁check_ recording_vocal_ players.cpp▁checkMarkers。 Windows x64 CPython 3.12.14 crange 23.1.6.▁中国植物物种信息数据库. 合成 WAV 44100/4800至44100/4800/96000 Hz,键69/81,前切除 40▁ms和相重叠 10▁ms, 12 与PCM 错误相接 <1e-6和精确的入会中寻找.▁check_sustain_worker.py通过. ▁没有负面重叠,真实的银行,现场主机或监听. 下一次验证投出估计 。
+
+
+[已录制投出](../examples/sdk/offline-singing/clap/vocal-player.md) ^ 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/ recorded_voice.py可选 root=none, 声- player.hpp prepared,▁check_ recording_vocal_player.cpp▁checkTuning. Windows x64 CPython 3.12.14 crange 23.1.6. 20平稳合成信号 82.41至659.25 Hz▁在44100/4800 Hz,最差的0.656分圆. 432 Hz到MIDI 69▁在44100/48000/96000 Hz.▁check_sustain_worker.py通过. ▁没有录制歌手,出品人保存或现场主机测试. 下一次验证成型剂保存。
+
+
+[稳定元音转换](../examples/sdk/offline-singing/clap/vocal-player.md) ^ 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/ recorded_voice.py retune_vowel,▁check_retune.py和check_vocal_player.cpp▁checkRetuned. Windows x64 CPython 3.12.14 crange 23.1.6.▁中国植物物种信息数据库. ▁两个合成口琴信封,44100/4800 Hz来源,MIDI 52至47/57. 双波段峰值误差和相差8起. 44100/4800/96000 Hz 持有,放出并精确求取.▁check_ recorded_voice.py通过. ▁没有真正的歌手,监听,动态投出或现场主机验证. 下一次验证所记录的元音转换.
+
+
+[录音分数投出](../examples/sdk/offline-singing/clap/vocal-player.md) ^ 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/ recorded_voice.py 准备_score_note,▁check_ recording_curve.py和check_vocal_player.cpp▁checkCurve. Windows x64 CPython 3.12.14 clang 23.1.6.▁二重奏.ostf变型120至60 bpm,44100/4800出处,每线性/步例有5个样本. <0.2分 恒合成输入误差。 44100/4800/96000回放,2回放攻击后 <1e-6.▁请检查date=中的日期值 (帮助) Check_ record_voice.py和check_retune.py通过. 准确的合适。 ▁没有歌手或现场DAW测试。 下一个适应期。
+
+
+[沃韦尔持续时间](../examples/sdk/offline-singing/clap/vocal-player.md) ^ 开发 6fa7fc501 + 本地变化. example/ sdk/offline- singing/clap/ recorded_voice.py 准备_score_note fit_vowel, 发声_ player. hpp 搜索Packet▁通过check_ recording_curve.p和check_vocal_ players.cpp▁checkCurve. Windows x64 CPython 3.12.14 crange 23.1.6.▁中国植物物种信息数据库. 合成 CV 44100/4800输入,节奏120至240/80/40/24,线性/步/无曲线,24相合0.5-2x. 4个投出探测器,最差的 <1.36分 44100/48000/96000回放 两次追逐斜坡 <1e-6.▁check_retune.py,▁check-record_voice.py和check_sustain_worker.py通过. ▁没有真正的歌手或现场主持人。 下一个加注
+
+
+[已录音的词组](../examples/sdk/offline-singing/clap/vocal-player.md) ^ 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/ recorded_voice.py prepare_score_plate, compare_voice-py -- recordings,▁check_cord_plate.py和check_vocal_player.cpp▁checkCurve. Windows x64 CPython 3.12.14 crange 23.1.6.▁中国植物物种信息数据库. 合成 sa/se/so 44100/4800 Hz 输入,144-帧相接,静静休息,CLI全和320-帧相匹配的窗口,分数和地图拒绝. 44100/4800000/96000回放,有5个追逐斜坡 <1e-6.▁请检查access-curve.py通过. 仅明确时间。 ▁没有录制歌手或 DAW 测试。 接下来连接呼吸和表达.
+
+
+[录音的词组呼吸](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化 。 例/ sdk/ 离线- singing/ clap/ breath_placement. py 由 commer_voice.py 和 recording_voice:py 准备_ score_plate 分享 。 Windows x64 CPython 3.12.14.▁check_ recorded_speak.py 合成WAV▁在44100/4800 Hz,明确两个吸气和一个出气,唱字节范围不变,从6000分起162000帧,CLI 2400帧的收成精确度,每个速率3个相撞被拒绝. ▁没有真正的歌手,听或DAW。 下一次验证表达式控制 。
+
+
+[录音投出意向](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7 fc501 + 本地变化。▁例如 / sdk/offline- singing/clap/ recorded_ service.py▁通过 recording_voice.py 和 compare_voice:py -- recordlings。 Windows x64 CPython 3.12.14▁check_ recorded_Production.py 48克Hz合成WAV,以44个探测器的2.27分以内活活塞活塞活化,勺/倒,节奏变化,CLI等分,自来追求后坡道,7个输入拒绝和2个口罩效果检查. 仅供参考工作者使用。 ▁没有DAW或监听测试。 下一个封面口音和表达式 Curves.
+
+
+[已录音的元音口音](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/ recorded_ Production.py通过 recording_voice.py -- commer_voice -- py -- 记录。 Windows x64 CPython 3.12.14▁check_ recorded_delive.py 48克Hz 合成WAV,口音有发音和CLI等同,头室有限,呼吸和相容不变,RMS比为5-15▁mss 1.167/1.334. ▁不进行DAW,活体合成或监听测试. 下一个表达式 Curves.
+
+
+[记录动态](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/ recorded_ differences.py▁通过 compare_voice.py -- recordings。 Windows x64 CPython 3.12.14▁check_ recorded_Production.py 合成 48 kHz WAV,3 x 39000 精确样本有注覆,倒回,节奏分出,没有改变分气,CLI等分并有8个拒绝. ▁只有动态。 ▁不进行活体合成,DAW或监听测试. 下个表达式参数 。
+
+
+[▁每张发票发送深度](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7 fc501 + 本地变化。▁例如 / sdk/offline- singing/clap/ respect_voice.py 收录-句式/2 交付深度▁通过收录-voice.平并收录_交付.py。 Windows x64 CPython 3.12.14▁check_ recorded_Production.py 合成48克Hz WAV. 下行0/0.5/1,/1PCM平分,6个地图拒绝. ▁没有 DAW, 实时参数坡道或监听测试 。 下一次验证现场发送更改 。
+
+
+[准备语音替换](../examples/sdk/offline-singing/clap/vocal-player.md) ^ 开发出 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/vocal_player. hpp VocalPlayer::取而代之的Packet. Windows x64 C++17 clang++和CPython▁check_ recorded_delive.py +▁check_vocal_player.cpp --重置. 以44.1/48/96克Hz,1/257/512帧区块,相匹配消散后目的地,制备合成WAV送出深度为0或0.5至1,15毫秒. ▁不进行活合成,DAW装入或监听测试. 下一次验证主机出版物和数据包寿命 。
+
+
+[工作到音频交接](../examples/sdk/offline-singing/clap/vocal-player.md) · 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/vocal_handoff. hpp VocalHandoff通过ceck_vocal-player.cpp▁checkHandoff 和cook_ recorded_ext.py. Windows x64 crange++ C++17 合成PCM在48 kHz, 15个同时的工人更新,▁stale/ full, 720-frame 淡出和144-frame相接寿命. 曲线和词组测试通过. ▁没有DAW,截止日期剖面,种族探测器或活合成. 下一代主机在运输重置时装订.
+
+
+[搜索后重播生成](../examples/sdk/offline-singing/clap/vocal-player.md) · 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/vocal_player.hpp 攻击Generation和相声-handoff.hpp出版For. Windows x64 crange++ C++17▁check_vocal_player.cpp▁checkSeekHandoff▁通过ceck_corded_交付.py,合成PCM中假求取,修订重启,同ID回取器并停止在44.1/48/96 kHz. ▁没有DAW,活合成或听取测试. ▁下次验证多通道传输变化 。
+
+
+[▁同时更换相声](../examples/sdk/offline-singing/clap/vocal-player.md) · 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/vocal_handoff.hpp polveGroup, 声优- player.hpp. Windows x64 crange++ C++17 检查_vocal_player.cpp通过检查_录制_交付.py检查GroupHandoff. ▁两条合成通道被延迟,繁忙,被取代,寻找并停在44.1/48/96克Hz x 1/257/512帧上,精确的后失效PCM. 曲线和词组测试通过. ▁没有DAW,活合成或听取测试. 下一个验证较大的组和不平等的短语长度 。
+
+
+[相接的相声部分](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/vocal_handoff.hpp pollGroup 需要口罩 。 Windows x64 clang++ C++17▁check_vocal_player.cpp通过check_ recorded_ext.py进行交接. 4个合成PCM部件,长度和起源不均,参与者为3/4/3/1/0,放行和被打碎的警卫,准确的后假PCM为44.1/48/96克Hz. 曲线和短语回归通过. ▁没有DAW或活体合成。 下一次验证主机整个排程暂停 。
+
+
+[自动相声排程](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7 fc501 + 本地变化。▁例如/sdk/offline- singing/clap/vocal_schedule.hpp VocalSchedule。 Windows x64 crange++ C++17▁check_vocal_player.cpp▁checkSchedule▁通过check_ recorded_交付.py. 合成 PCM▁二道,直接事件等同44.1/48/96克Hz x 1/257/512帧;同位ID相邻并相分离出出提示,求取,阻断工人拒绝. 曲线和短语回归通过. ▁没有DAW或活体合成。 下一次验证外部主机节奏编辑并计划更改 。
+
+
+[Tempo 编辑回放](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7 fc501 + 本地变化。 例/ sdk/ 离线- singing/clap/vocal_schedule.hpp Vocal▁Transport and compress_voice.py recorded-policy/3▁通过 recording_voice-py.py。 Windows x64 crang++ C++17 和 CPython 检查_ recorded_ext.py +▁check_vocal_player.cpp▁checkTempo. 合成 /s/ 3000至3750帧,120/60至96/80 BPM,主机提供出出1 680个锚,双回放测试PCM,15ms已淡出并精确地在44.1/48/96克Hz x 1/257/512帧后取出后取出样品. 曲线和短语回归通过. ▁没有DAW,活合成或听取测试. 下一个自动调速锚地映射 。
+
+
+[队列节奏变化](../examples/sdk/offline-singing/clap/vocal-player.md) · 开发6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/tempo_anchor.py 声波-tempo-anchor/1和声波_chedule.hpp Vocal▁Transport队列/cancel。 Windows x64 CPython and crang++ C++17▁check_ recorded_ext.py plus▁check_vocal_player.cpp▁checkTempo. 互联网档案馆的存檔,存档日期2013-12-20. 工人在120/60至96/80 BPM中标出1680分,精确的预定/直接PCM对等,为44.1/48/96克Hz x 1/257/512帧,PPQ转换和5次拒绝. 曲线和短语回归通过. ▁没有DAW或活体合成。 ▁主机在过渡通过之前和期间寻求取消. 下一次检查主机绑定 。
+
+
+[已核实的录制](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/resander_voice.py -- recording-recept and receive_recordings.py record-render/1, 仅用完整包的可信任的工人▁stdout。 Windows x64 CPython 和 crang++ C++17 检查_已记录_交付.py并检查_vocal_player.cpp --tempo-pair. 将440/220 Hz信号分出两个分数,8个装订拒绝,精确的开关检查在44.1/48/96 kHz x 1/257/512帧. 曲线和短语回归通过. ▁没有DAW,活合成或听取测试. 下一个本地主机装订 。
+
+
+[原生记录接收器](../examples/sdk/offline-singing/clap/vocal-player.md) ^ 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/ recorded_host.hpp 并用 sdk/cpp/src/byte_identity_win.cpp 检查_ recording_host活字.cpp. Windows x64 clang++ C++17▁通过检查_ recorded_delive.py 与可信赖的 Python 工人▁stdout. ▁两个合成声音为440/220 Hz,原生回放为257-帧回放为44.1/48/96克Hz,通过放出精确的后失效PCM,9个无效输入外加路由和得分比针不匹配检查. 曲线和短语回归通过. ▁不进行DAW,原生合成或听取试验. 接下来是整合东道方工人的调度
+
+
+[原生元音 MIDI 示例](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7 fc501 + 本地变化. example/sdk/offline- singing/clap/formats_instrument.hpp,▁check-format-instruction.cpp Windows x64 clang++ C++17/20, 549个元音/键表和MIDI区块平分 1/257/512,在44.1/48/96 kHz.▁check_formatant_spectrum.py C++/17 vs SDK_sing._setrum 854表,24136个调谐音最大常振误差4.228e-6或更低. 仅举一例. ▁没有实际的提高妇女地位司、最后期限、监听或配合。 下回接合拍车
+
+
+[本地计时 IPA 音节](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7 fc501 + 本地变化. example/sdk/offline- singing/clap/formant_ sylliable.hpp 和▁check_formant_instrument.cpp Windows x64 clang++ C++17/20, MIDI 69, 44.1/48/96 kHz 90 CV对,最大计划发端出错 <0482▁主机框架, 边界 PCM 错误 <3e-8对样本插值. 词组会加入,会弯曲,会休息,会寻求和块 1/257/512.▁check_format_spectrum.py元音回归通过. ▁没有 DAW 、 监听或表达的发端验证 。 接下来的鼻腔相通
+
+
+[原生发作](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/format_ sylliable.hpp,▁check_format-instrument.cpp和check_framant_spectrum.py。 Windows x64 C++17/20, 17发出相×9个元音▁在MIDI 69, 44.1/48/96 kHz, 放置错误 <0.495帧. ▁两个银行,5306 表示样本对 Python, 最大 s16 错误 1(在爆炸前停止). 仅举一例. ▁没有DAW,听或者公开的ABI验证. 下个测试独立的摩拉底鼻和词组过渡.
+
+
+[原生的喉咙](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. 例/sdk/下行- singing/clap/format_instrument.hpp和相声-player.hpp,明确IPA U+0274和帧-零回路锚. Windows x64 C++17/20▁check_formant_instrument.cpp, 44.1/48/96 kHz 相接并被隔离,弯曲,休息, 1/257/512, 求取.▁check_ formant_spectrum.py 976表, 27584口琴对 Python, 最大出错 <0.000004290. C++17▁check_vocal_player.cpp▁有铅.ostfpcm通过. 仅示例,不录入选择, DAW 或监听测试. 接下来比较背景的鼻部目标 。
+
+
+[原生鼻环境](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。▁例如/ sdk/offline- singing/clap/formant_ sylliable.hpp link Nasal 和 声- player.hpp 延迟循环混合 。 Windows x64 C++17/20▁check_formant_instrument.cpp 44.1/48/96 kHz,五种上下文,固定IPA,休息/通道隔离,弯道,1/257/512和求取.▁check_ formant_spectrum.py 1220表,34480口琴对Python,出错 <0.000004290. C++17▁check_vocal_player.cpp通过. 重建实例消费者。 ▁没有DAW或监听测试。 下一个封面绑住鼻音
+
+
+[原生鼻结](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化。 例/ sdk/ 离线- singing/ clap/ formant_ sylliable. hpp 准备 NasalTies 和 voice_ speak.hpp 准备 WithPitchOffsets。 Windows x64 C++17/20▁check_format_instrument.cpp▁checkTies▁二跑,44.1/48/96 kHz,区块 1/257/512,寻求,拒绝和分数接取. C++17▁check_vocal_player.cpp▁有铅.ostfpcm. 仅举一例. 东道主宣布联系。 转动起形剂. ▁没有DAW或听测试。 接下来比较投出特定成型表.
+
+
+[原生鼻音投球表](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化。▁例如/sdk/离线- singing/clap/format_ sylliable.hpp NasalRun.useKeyTables and sigm-player.hpp, Windows x64 C++17/20▁check_format-institution.cpp▁checkKeyTetables▁二库,44.1/48/96 kHz,相位,鼻过渡,1/257/512并寻求。 MIDI 69至81 vs 持有 81,峰值绝对谐振相差 (1-10) <0.0000562. C++17▁check_vocal_player.cpp通过. 重建实例客户端 。 弯道还是会变形的 ▁没有DAW或听测试。 下一回检查银行后置发音路由.
+
+
+[原生词组选择](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7 fc501 + 本地变化。▁例如/sdk/离线- singing/clap/formant_lyric.hpp 准备 Lyric。 Windows x64 C++17/20▁check_formant_instrument.cpp▁checkLyrics and▁check_ formant_spectrum.py. 118 kana,354 pick▁match vs Python,等同文本/reading/IPA的相同PCM,22个在第二岸缺失的U+026F诊断. 单曲预分出kana,主机选择IPA变体. ▁没有DAW或听测试。 下一次检查多单元主机短语路由 。
+
+
+[原生主机词组](../examples/sdk/offline-singing/clap/formant-instrument.md) 制定6fa7fc501 + 本地变化。▁例如/sdk/离线- singing/clap/formant_plate.hpp FormantPhase 工人计划。 Windows x64 C++17/20▁check_format_instrument.cpp▁checkHostPphase 6个注解4个单元,44.1/48/96克Hz,区块1/257/512,休息,找,失败的银行开关保存回放. PCM与手册IPA相匹配. C++17 成型器.md 准备Host和准备 相接已建立和渲染. 单行道,只支持kana或主机解读. ▁没有DAW或听测试。 接下来核查同时存在的独立车道.
+
+
+[原生主机综艺节目](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7 fc501 + 本地变化。▁例如/sdk/下行- sing/clap/formant_ semble.hpp Formant Ensemble 和 voice_ speak.hpp 共享接线对齐。 Windows x64 C++17/20▁check_formant_instrument.cpp▁check HostEnsemble 2 broade vs s solo, 44.1/48/96 kHz, 1/257/512,主机被放大了120到60个BPM,范围,孤立的银行开关和回滚. 16个完全相同的bround x 257帧. C++17 向导并检查_sustain_worker.py通过. 禁止监听或限时测试 下一次验证主机已准备好的声音的交接 。
+
+
+[原生主机交接](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. example/sdk/offline-sing/clap/formant_handoff.hpp FormantHandoff, formatt_usemble.hpp sampleRate. Windows x64 C++17/20▁check_formant_instrument.cpp▁checkSwitch at 44.1/48/96 kHz, 1/257/512 and full block, 2 broade, 不变铅PCM, pick edit, 221/240/480-frame 淡出,迟到,工人回收和每分12个取消赛. C++17开关Chorus指南通过. ▁一个生产者和消费者,仅持续运输。 ▁没有DAW,最后期限或监听测试. 接下来是无序运输。
+
+
+[原住地运输](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化。▁例如/sdk/离线- singing/clap/format_transport.hpp Formant▁Transport。 Windows x64 C++17/20▁check_formant_instrument.cpp▁check▁Transport at 44.1/48/96 kHz:▁二起起起伏, 1/257/512和整块PCM平分, 1/7/113/257-帧回转,后起伏找取,起伏和漏跑,每起取消比赛12起. C++17 循环 Duo 指南通过. ▁一个生产者和消费者。 精确剪切可能点击 。 ▁没有DAW,最后期限或监听测试. 接下来的测试传输,有录音的语音材料.
+
+
+[录音和原生的树干](../examples/sdk/offline-singing/clap/vocal-player.md) 开发 6fa7fc501 + 本地变化。▁例如/ sdk/offline- singing/ clap/ recorded_ commble.hpp Recorded Ensemble: prepare 。 Windows x64 C++17/20▁check_ recorded_host.cpp▁checkMixed▁通过check_recorded▁_ description.py,合成固定装置,混合原生和录制-reserve/1道,44.1/48/96克Hz(49613/5400/108000帧),48克Hz统一PCM精确,257帧块,范围,313帧环,隔离开关和7个拒绝. C++17 成型回归和向导拒绝通过. ▁没有原始的语音库导入, DAW 或监听测试. 下一次验证录制的摩拉选择和投出标记 。
+
+
+[已登记的银行票据](../examples/sdk/offline-singing/clap/vocal-player.md) · 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/ recorded_alias.py prepare_bank_note, recording_voice.py 本地投球分数,bank_ note.hpp. Windows x64 CPython和 C++17/20▁check_bank_note.py 合成 PCM16 44.1/48克Hz, C++活性CP932别名 11/11 MIDI 65 估计出错 <=1.73分, 44.1/48/96克Hz 257-frame并寻求等价.▁check_ recorded_voice.py,▁check_retune.py和check_ recoorded_plate.py通过. ▁没有私人的音频捆绑, DAW 或监听测试。 接下来将纸币与主干运输整合.
+
+
+[注册银行](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/ 离线 sing/ clap/formant_ seremble.hpp 仅编写 Voices 参考。 Windows x64 C++17/20 + CPython▁check_bank_note.py合成校正,C++17 MIDI 65上有11个日本私人音符并被合成和谐. 44.1/48/96 kHz,精确kana/IPA和257帧等分,范围与交接,拒绝保存状态. C++17 检查_格式_仪器.cpp,检查_格式-光谱.py,检查_记录_交付.py和向导通过. ▁没有DAW,听或者公开的ABI的声称. 下一个涵盖持续多音符单位和整个记录过渡的表达方式。
+
+
+[持有的银行音节](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/format_semble.hpp BankGate: 接续引用。 Windows x64 CPython + C++17/20▁check_bank_note.py校正,C++17 local /sa/▁在MIDI 65,44.1/48/96 kHz. 3个有弯曲和放行的音符 匹配一个连续的样本, 寻找,下一个皮卡 和没有休息,▁八次拒绝。 C++17 指南通过. 恒定速度,速度会变快 ▁没有公开的API,DAW或监听主张. 接下来支持在录音期间持续动态。
+
+
+[持有的注解动态](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/vocal_player.hpp notelevel, sample_plate.hpp 和 formant_semple.hpp hpp 所持速度 。 Windows x64 CPython + C++17/20▁check_bank_note.py校正,C++17 local /sa/, 44.1/48/96 kHz. 速度 100/32/127 vs 独立信封,峰值绝对错误 <4e-7发布前. 中取取取取入取取取出取取取去取取取回取取取快再取取取用取取取来取取取,取取取已取取取的已取取出去取取出而取出取出取入取出取去取出取回取出取来取出取用取出取自取出取的取出取而取出. C++17 向导,成型谱和所记录的送出回归通过. 仅获得,没有公开的API,DAW或监听要求. 下一次测试外部连续表达曲线比被记录的短语.
+
+
+[变相增益曲线](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/ 离线- singing/ clap/formant_ commble.hpp Formant Ensemble: setGainCurve。 Windows x64 CPython and C++17/20▁check_bank_note.py校正,C++17▁日本银行11/11,44.1/48/96 kHz. 独立干法收益与257个框架块的参考PCM、512个框架范围以及1291个框架回转相匹配,7个无效编辑被拒绝。 C++17 向导,▁check_formant_spectrum.py,▁check-record_Production.py 包括check_record-host.cpp 已校验回放收益通过. ▁只有工人准备的振幅。 ▁没有公开的API,DAW或监听主张. 下一封封面主机直播歌手交换机的表达事件.
+
+
+[活干表达式](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。▁例如/sdk/离线- singing/clap/formant_handoff.hpp FormantHandoff: renderWith Expression。 Windows x64 CPython and C++17/20▁check_bank_note.py校正,C++17▁日本银行11/11,44.1/48/96 kHz. ▁两架飞机在合成到银行交接过程中得到的改变 符合113帧对全PCM。 8个被拒绝的批次保留了队列,位置和输出. C++17 向导,成型谱和所记录的送出回归通过. 持续运行,只有固定的飞机。 ▁没有公开的API,DAW最后期限或监听要求. 下一次验证横跨不连续传输和回路变化的活性表达式 。
+
+
+[运输表达式](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/ 离线- singing/ clap/formant_transport.hpp 发布 With Levels/nderAtWith Expression,干-expression.hpp与format_handoff.hpp共享。 Windows x64 CPython + C++17/20▁check_bank_note.py校正和C++17▁日本样本11/11在MIDI 65,44.1/48/96 kHz. 1/7/113室,精确的37个框架对等,等级无效,分级的ID并寻求重置. C++17 向导,成型谱和所记录的送出回归通过. 分离出交接和运输测试. ▁没有公开的API,DAW最后期限或监听要求. 下一次验证循环回放时歌手更改的单一主机路径 。
+
+
+[循环歌手切换](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。▁例如/sdk/离线- singing/clap/format_transport.hpp 发布Switch。 Windows x64 CPython + C++17/20▁check_bank_note.py校正和C++17▁日本标本11/11在MIDI 65,44.1/48/96 kHz.▁checkLoopswitch 合成到注册语音,113帧回路有增益斜道和曲线,精确的37帧等分,光标被错过并被中断了淡出. C++17 向导,成型谱和所记录的送出回归通过. 单一待定过渡。 ▁没有公开的API,DAW最后期限或监听要求. 接下来通过独立的插头消费者验证主机回调预算和整合.
+
+
+[活的 CLAP 成型剂](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化.例/sdk/离线- singing/clap/live_formaters.cpp和活-formatants.h,实验性CLAP 1.2.7例0.1.0. Windows x64 LLVM-MinGW C++17▁check_live_formants.cpp▁加载活.clap,MIDI 2频道,IPA和歌手选择不活动时,113/257对等与9216帧,重置和拒绝检查. 44.1/48/96 kHz p99 56.73.1.51.6 Wes for 256帧,2000调用/速率有2个被持有的音符. ▁没有DAW,音频设备,监听或公开SDK ABI索赔. 接下来将 Lyric 和 CV 排序连接到动态主机 。
+
+
+[现场CLAP歌词](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 examples/sdk/offline-singing/clap/live_formants.cpp 和活性成型剂.h,实验性CLAP 1.2.7 实例 0.2.0 live-lyrics/1. Windows x64 LLVM-明格W C++17/20 检查_live_formaters.cpp▁两条MIDI行, kana/reading ▁对IPA,歌手重建, 113/257 vs 9216▁对等 44.1/48/96 (原始内容存档于2013-10-12). kHz. 持有元音基准 C++17 256-帧超支 2/2000 ▁在96千赫时,较早的不完整建筑 5/2000 ▁在44.1, C++20▁无。 禁止监听或限时监听 ▁下次连接已记录的银行到动态主机 。
+
+
+[现场CLAP录音](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化。▁例如/sdk/离线- singing/clap/live_formaters.cpp和活-formats.h 实验性CLAP 1.2.7 例0.3.0活-记录/1。 Windows x64 C++17/20 独立检查_live_formants.cpp +▁check_bank_note.py-clap校正与 C++ 17 本地日语录音 MIDI 65. ▁有录音的旋律,合成和谐,不活跃的歌手变化,10个拒绝,113/257 vs 8192 blocks at 44.1/48/96 kHz. ▁没有真实的DAW,记录的回调截止日期或监听请求. 下个处理 CLAP 内部活动歌手过渡 。
+
+
+[直播 CLAP 程序](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 局部变化.例/sdk/下行- singing/clap/live_formaters.cpp和活-formatants.h 实验性CLAP 1.2.7例0.4.0活-程序. Windows x64 C++17/20 独立检查_live_formants.cpp +▁check_bank_note.py-clap校正,C++17 本地日语录音 11/11. 44.1/48/96 kHz,下注选择,程序返回,频道隔离,回滚. C++17 1000个切换区块每速率与和谐相通,256帧,不超支. 持有元音测试1/2000每分44.1分和96克Hz. ▁没有DAW或听测试。 下一个连接主机搜索和 Lyric 光标恢复 。
+
+
+[Live CLAP 寻找](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化。 例/sdk/离线- singing/clap/live_formaters.cpp和活-formats.h 实验性CLAP 1.2.7例0.5.0活-seek/1。 Windows x64 C++17/20▁check_live_formaters.cpp +▁check_bank_note.py-clap, C+++17 本地日语 11/11. 44.1/48/96克Hz位置,检查点与控制器重放以及程序1,113/257个区块中准确的4096个样本,▁stale拒绝. C++17以44.1为元音3/2000的超音速,以96kHz为交换1/1000. ▁没有DAW或听测试。 接下来将自动传输映射整合到一个独立的主机中.
+
+
+[CLAP 时间表主机](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/offline- sing/clap/ live_timeline.hpp▁主机适配器,用于无变化的活塞克/1 CLAP 例0.5.0. Windows x64 C++17/20▁check_live_formaters.cpp +▁check_bank_note.py --clap,C++17 本地日文 11.11. 44.1/48/96克Hz,六通求取, 1/7/113-帧回路和37-帧分拆对直接MIDI,停止,▁stale和重放限制检查. 持有 C++17 元音基准1/2000▁在96 kHz 时超额. 需要主机集成和有节奏的MIDI. ▁没有DAW、监听或时间期限要求。 下一次测试修订会随着主机节奏编辑而改变.
+
+
+[CLAP 节奏主机](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 examples/sdk/offline-singing/clap/live_tempo.hpp ▁未修改 CLAP 示例的主机适配器 0.5.0. 视窗 x64 C++17/20 检查_live_formatants.cpp + 检查_bank_note.py-clap, C++17▁日本录音 11/11. 44.1/48/96 kHz, 120至80 BPM 步骤编辑、 精确地合成和记录 seek/loop PCM 与直接帧排程,负接取, revision/order/overflow 检查。 Python_在15个位置上进行小时比较. 离线重出炉了 ▁没有真正的提高妇女地位司, 监听或最后期限要求。 下一个处理连续主机节奏变化, 并准备替换时间表 。
+
+
+[CLAP 活节奏开关](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7 fc501 + 本地变化. 例/ sdk/offline- singing/clap/live_timeline.hpp 和 live_tempo.hpp▁主机例,用于无变化的 CLAP 0.5.0. Windows x64 C++17/20▁check_live_formaters.cpp +▁check_bank_note.py-clap, C++18▁日本录音11/11.44/1/48/96克Hz,120至80 BPM预定开关,准确合成并录制的PCM vs直接排行. 更改了过去 MIDI 拒绝 。 仅以相接相接相相接. ▁没有提高妇女地位司、监听或截止日期要求。 下一次验证同步主机队列和连续节奏坡道 。
+
+
+[CLAP 节奏队列](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 examples/sdk/offline-singing/clap/live_tempo.hpp LiveTempoQueue, CLAP 示例 0.5.0. Windows x64 独立 C++17/20 检查_live_formatants.cpp + 检查_bank_note.py-clap, C++17▁日本录音 11/11. 44.1/48/96 (原始内容存档于2013-10-12). kHz. 固定分出两道线程, 1 000 cancelled/rejected 请求和每次1次申请。 单独的257个框架 on-time/late PCM检查. 固定回放的最后期限已错过 。 ▁没有提高妇女地位司、监听或截止日期要求。 ▁在搜索和循环之间等待编辑的下一个地址。
+
+
+[CLAP 运输通行证](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/live_timeline.hpp 和 live_tempo.hpp postFor for CLAP 例0.5.0. Windows x64 独立 C++17/20▁check_live_formancants.cpp +▁check_bank_note.py-clap, C++18 日语录音 11/11. 44.1/48/96 kHz,在搜索,停止,重启和循环后被否决的旧工作,113/339/350帧匹配了直接调度. 遗事寄出无所入. 超过期限,没有DAW或监听测试。 下一项措施是在同时回放下进行运输工作。
+
+
+[CLAP 呼吸包](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发6fa7fc501 + 本地变化. 例/sdk/离线- singing/clap/live_formaters.h和活-formats.cpp CLAP 例0.6.0活-呼吸/1 + 声-玩.hpp Airstop. Windows x64 独立的 C++17/20 检查_live_breaths.py,▁check_live-formants.cpp 和▁check_bank_note.py-clap,C++17▁check_vocal_player.cpp和日语录音11/11. 44.1/48/96 kHz,明确SDK 吸气/呼气,CC20/21关卡,仅限空站,寻取和循环. 各种节目的频道约束一直存在。 单独的回放截止时间超时 。 ▁没有DAW或听测试。 接下来将呼吸资产绑入歌手节目中.
+
+
+[CLAP 程序呼吸](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化.例/sdk/离线- singing/clap/live_formaters.h和活-formats.cpp CLAP 例0.7.0活-程序-呼吸/1。 Windows x64 独立的 C++17/20 检查_live_breaths.py,▁check_live-formaters.cpp 并检查_bank_note.py-clap,C++17 日语录音 11/11. 44.1/48/96 kHz,每个程序吸入/呼气,缺少旗帜,有声音,同帧顺序,寻求并记录攻击. ▁主机用品在为每位歌手做准备后,验证了包. 先前的超支,没有DAW或监听测试. 下一次验证时速的气息位置 与变化的节奏相对应
+
+
+[CLAP 定时呼吸](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/live_tempo.hpp LiveTempo: breathFrames 和定时CC20/21, CLAP 例0.7.0. 独立 Windows x64 C++17/20▁check_live_breaths.py,▁check_ live_formaters.cpp和check_bank_note.py-clap. C++17 日语录音 11/11. 44.1/48/96克Hz活出120-80 BPM跨出吸气和出气,寻找并循环相匹配的直接CC. ▁主机提供捆绑包长 。 ▁没有伸展, DAW 或听测试。 稳定的回放超支。 下一个验证来自活动程序绑定的包长 。
+
+
+[CLAP 呼吸库存](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. 例/sdk/offline-sing/clap/live_formaters.h和活-formats.cpp 例0.8.0活-呼吸-info/1,活-时线.hpp和活-tempo.hpp. Windows x64 C++17/20 独立检查_live_breaths.py,▁check_live-formaters.cpp 并检查_bank_note.py-clap. 44.1/48/96 kHz. 检查了活动程序长度并拒绝120至40个BPM更改保留了PCM. C++17▁在48kHz对0.7.0的明确长度,日文录音11/11. 截止日期超期。 ▁没有DAW或听测试。 接下来用程序绑定来验证歌手和银行身份.
+
+
+[CLAP 语音选择](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化.例/sdk/下行- singing/clap/live_formaters.h和活-formatants.cpp 例0.9.0活-语音-match/1。 Windows x64 C11头,独立的C++17/20▁check_live_formaters.cpp,▁check_live_breaths.py和check_bank_note.py-clap,44.1/48/96 kHz. C++17 日语录音 11/11. 激活在银行版本更改上被拒绝,并丢失了被记录的程序. ▁主机验证资产内容 。 先前的最后期限已超过。 ▁没有DAW或听测试。 ▁下次检查通过主机项目重装保存了语音路由 。
+
+
+[CLAP 语音状态](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 examples/sdk/offline-singing/clap/live_formants.h 和 live_formaters.cpp 实例 0.10.0 掌声 状态和 live-voice-requirements/1. Windows x64 C11 标题, 独立的 C++17/20 检查_live_formaters.cpp,检查_liev_breaths.py和检查_bank_note.py --clap. 装入内存的重载,每件8192个样品 synth/recorded 程序相同时 44.1/48/96 (原始内容存档于2013-10-12). kHz. C++17 日语录音 11/11. 腐败和缺失的资源遭到拒绝。 ▁主机必须恢复得分和资产. 超过期限,没有DAW或监听测试。 接下来验证完整的主机事件序列随着程序变化和呼吸而得到恢复.
+
+
+[CLAP▁主机召回](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 examples/sdk/offline-singing/clap/live_recall.hpp CLAP 实例的主机适配器 0.10.0. Windows x64 独立检查_live_formaters.cpp和检查_bank_note.py-clap. 44.1/48/96 kHz, 257 vs 113 帧块, 完整的PCM 和▁三条搜索在重新装入后与程序开关相匹配, 定时吸气, 节奏步骤, 弯曲和表达. C++17 本地日文11个单元 C++20▁二个单元. 东道方用品和资产得分。 截止日期超期。 ▁没有DAW或听测试。 ▁下次用独立的管弦光标验证多通道回放 。
+
+
+[CLAP▁二重奏回忆](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 examples/sdk/offline-singing/clap/live_tempo.hpp LiveTempo:: 命令: perChannel for CLAP 示例 0.10.0. Windows x64 独立检查_live_formaters.cpp和检查_bank_note.py-clap. 完全单 PCM 时 44.1/48/96 kHz 和▁三条搜索在两道调回后配有开关、接车、定时吸气和节奏编辑。 C++17 日文 11+2 个单元, C++17/20 试验2+2。 东道方用品和资产得分。 截止日期超期。 ▁没有DAW或听测试。 接下来验证音符内部的表达和投出过渡.
+
+
+[CLAP 语言表达](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 examples/sdk/offline-singing/clap/live_formants.h 和 live_formaters.cpp 实例 0.11.0 live-articulation/1, live_ recall.hpp 和相声_播放器.hpp. Windows x64 C11 标题, 独立的 C++17/20 检查_live_formaters.cpp,检查_bank_note.py --clap和检查_liev_breaths.py at 44.1/48/96 (原始内容存档于2013-10-12). kHz. C++17▁check_vocal_player.cpp 所有权和日文11个单位所持注,3个搜索匹配. (原始内容存档于2019-03-27). Elected-lected CC22. 单独的最后期限超时。 ▁没有DAW或听测试。 接下来验证投出过渡和计时的纸币内手机.
+
+
+[CLAP 投球滑翔](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. 例/sdk/离线- singing/clap/live_formaters.h和活-formats.cpp 0.12.0活-滑翔1,声-player.hpp. Windows x64 C11头, C++17/20▁check_live_formaters.cpp 相重叠键,弯曲,CC22,皮克排除和两个精确求取为44.1/48/96 kHz. C++17 检查_vocal_player.cpp 横跨后在0.001源框下方的斜坡出错.▁check_bank_note.py --clap和check_live_breaths.py通过. 稳定回放截止时间超时. ▁没有DAW或听测试。 下个覆盖短放缺口和门特异性曲线.
+
+
+[CLAP 释放窗口](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. 例/sdk/下行- singing/clap/live_formaters.h和活-formats.cpp 0.13.0活-phrasing/1,相声-player.hpp. Windows x64 C11头, C++17/20▁check_live_formaters.cpp 3/12▁ms 释放边界,出站口盖,空隙求取于44.1/48/96 kHz. C++17 检查_vocal_player.cpp pedal/重置和无声漏洞.▁check_bank_note.py --clap和check_live_breaths.py通过. 96 kHz最后期限超时. ▁没有DAW或听测试。 下一次验证每个纸币手势排除和计时的纸币内手机.
+
+
+[CLAP 注释条目](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 examples/sdk/offline-singing/clap/live_formants.h 和活体成份. cpp 0.14.0 live-entry/1, live_ recall.hpp 和相声_播放器.hpp. Windows x64 C11▁页眉, C++17/20 检查_live_formaters.cpp▁两个程序,弯曲,CC22和精确求取 44.1/48/96 (原始内容存档于2013-10-12). kHz. C++17 检查_vocal_player.cpp 条目斜坡并检查_bank_note.py --clap 11+2 recall,▁check_live_breaths.py regress. 截止日期超期。 ▁没有DAW或听测试。 ▁下次验证延迟的表达式和电话调度 。
+
+
+[CLAP 元音条目](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. 例/sdk/离线- singing/clap/live_formaters.h和活-formats.cpp 0.15.0活-invers/2,活- recall.hpp和声-player.hpp. Windows x64 C11头, C++17/20▁check_live_formants.cpp 合成元音条目和两条求取于44.1/48/96 kHz. C++17▁check_vocal_player.cpp 弯曲并标记界限,check_bank_note.py --clap 日语前缀和11+2▁二重奏回放. C++20 2+2 recover,▁check_live_breaths.py回归通过. 禁止监听或限时监听 下一次验证注内定时的更改 。
+
+
+[CLAP 定时短语](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/offline- singing/clap/live_ speaten.hpp, live_tempo.hpp , live- recall.hpp。 CLAP 0.15.0. 0 的主机实例. Windows x64 C++17/20▁check_live_formants.cpp 5分时合成IPA单元超过3个音符,节奏步骤, Stale▁map 和 3求取于44.1/48/96 kHz. C++17 引导片段和6,000分节奏位置, 检查_ bank_ note.py -- clap 和▁check_lives_breaths.py regress. 96 kHz 最后期限被突破 。 ▁没有DAW或听。 下一次验证分数ID和记录标记的绑定.
+
+
+[CLAP 分数绑定](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。▁例如/sdk/offline- singing/clap/live_ score.py 和 live_score.hpp▁主机适配器,用于 CLAP 0.15.0. Windows x64 CPython, C++17/20▁check_live_formants.cpp -- score by▁check-live_score.py at 44.1/48/96 kHz.▁二重奏.stf voices 分开,一个音符上有两个单元. 精确的笔记启动搜索 。 皮奇曲线排除. 不准监听 也不准保证最后期限 下一个地图作者的投出曲线 。
+
+
+[CLAP 投出曲线](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/offline- singing/ clap/ live_ score.py, live_score.hpp, live-formaters.h,活_formatants.cpp和声-player.hpp。 CLAP案例0.16.0活-pitch/1. Windows x64 CPython, C11 标题 C++17/20▁check_live_formaters.cpp -- score by▁check_ live_score.py at 44.1/48/96 kHz. 线性与步分,节奏变化,CC22和两个精确的搜索. C++17 检查_vocal_player.cpp 坡道,检查_bank_note.py --clap 11+2和检查_live_breaths.py. 截止时间按所有三种费率计算。 ▁没有DAW或听测试。 下一次以内部匹配的时间验证投出 。
+
+
+[正在唱 DSP C++17](../sdk/singing-dsp/README.md) 发展6fa7fc501 + 地方变化。 sdk/singing-dsp/include/ostf/singing.hpp 财务报告和审定财务报表 example/main.cpp. Windows x64 LLVM- MinGW 窗口 23.1.6计算 4.5.1,独立迁移的 C++17/20 消费者 44.1/48/96 kHz,▁两个声音, 准确 1/257 PCM (中文(简体) ). examples/sdk/offline-singing/clap/live_formants.cpp 0.17.0 使用 SDK, 检查_ live_ score.py 内部对齐和曲线, C++17 检查_vocal_player.cpp 源位和检查_bank_note.py.py-11+2, 检查-live_breaths.py。 截止日期超期。 ▁没有真正的DAW,▁听或稳定ABI。 仅限本地来源快照 。 接下来验证主机独立的样本和表达式的等同性.
+
+
+[唱出DSP送货单](../sdk/singing-dsp/README.md) 发展6fa7fc501 + 地方变化。 sdk/singing-dsp/include/ostf/singing/pitch_gesture.hpp 和相声_播放器.hpp, examples/sdk/offline-singing/clap/live_score.py, live_score.hpp, live-formaters.cpp 数据输入系统 0.18.0. Windows x64 LLVM-明格W C++17/20, 44.1/48/96 kHz, 检查_ live_ score.py LSP1/2/3口音 配音 精准的PCM C++17▁check_vocal_player.cpp 分离空气,check_bank_note.py 11+2,check-lives_breaths.py. 重建C++消费者. ▁每个音符一个口音。 ▁没有真正的DAW, 监听或最后期限保证。 下一次验证记录和现场表达等同.
+
+
+[正在唱 DSP 分层投出](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/pitch_gesture.hpp和example/main.cpp. Windows x64 C++17/20,44.1/48/96 kHz. examples/sdk/offline-sing/clap/live_score.py和活_score.hpp. 检查_live-score. py 以0.18.0 CLAP为例,分层回放对接0.001%以内的三个独奏,口音,节奏步骤和求取. recorded_Production.py.▁check_cord-corded-priend.py:440 Hz at 48 kHz,7个PCM投放量估算 1.70分以内. ▁同种重叠被拒绝. 禁止监听或限时监听 接下来验证语音库等同性和相通相通的手势时间.
+
+
+[唱出 DSP 记录了元音](../sdk/singing-dsp/README.md) 开发6fa7fc501 + 本地变化。 sdk/ sing-dsp/包含/ostf/ sing/ record_vowel.hpp 和 example/main.cpp。 Windows x64 C++17/20 工人,220至440 Hz保留了880 Hz的峰值和前缀,有7个拒绝. example/sdk/offline-sing/clap/check_bank_note.cpp和check_Bank_not.py --光谱-clap,corded_voice.py全速测量. CLAP 0.18.0 独立接收器. C++17 11个日本私人单位在MIDI 65,48 kHz的投出中位误差低于0.05%,C++20▁两个校正速率在键54/60. 44.1/48/96 kHz 求取和两相声PCM相配. ▁没有DAW,监听或召回保证. 下一次验证单位之间的相位对接,并改变活投.
+
+
+[正在唱 DSP 元音相间](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/vocal_player.hpp和例/main.cpp相干. Windows x64 C++17/20 44.1/48/96 kHz,循环时正常峰值错误低于0.001,密钥变化和弯曲. example/sdk/offline-sing/clap/live_formants.h和活_formatants.cpp0.19.0,check_live-formaters.cpp-phase:倒置了440 Hz,在两个前缀自由元音行上选入,攻击和CC22,113/257完全相同. 单独的 C++17 检查_ bank_note.py -- s光谱 -- clap 11+2 默认关闭. ▁在同时检查时,在44.1/48/96克Hz时,在C++17 1/0和C++20 0/2/2预算的基础上,2000年被持有的通道载荷×256克. 禁止监听或限时监听 下一次在不移出记录的光谱信封的情况下验证更改的发音 。
+
+
+[正在唱 DSP 直播频谱](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/vowel_spectrum.hpp,相声_sample.hpp ,相声-vowel.hpp所收录的相声_player.hpp和例/main.cpp. Windows x64 C++17/20 44.1/48/96 kHz,220至440 Hz校正保留了880 Hz. example/sdk/offline-sing/clap/live_formants.h和活_formaters.cpp0.20.0,▁check_live-forments.cpp -- spectrum和 --phase,113/257完全相同. C++17▁check_bank_note.py --光谱-clap 11个日本单位,精确弯曲检查点512对113+399. ▁两个光谱校正声音,弯曲2000 x 256; C++17▁在尾端被打出0/0后; C+ 20▁同时被打入0/0/2;▁在44.1/48/96 kHz. 禁止监听或限时监听 接下来验证更长的短语和在密集记录光谱上的回调负载.
+
+
+[正在唱出 DSP 周期缓存](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/vowel_spectrum.hpp和相声_player.hpp,例/main.cpp. Windows x64 LLVM-MinGW 23.1.6 C++17/20. example/sdk/offline-sing/clap/live_formaters.h和liver_formalants.cpp 0.21.0,▁check_live_ formaters.cpp -- spectrum和 --recordings-spectrrum. C++17▁check_bank.py -- specal --clap 11个日本私自录音,11个有弯曲的相声,缓存113/256同同,44.1/48/96克Hz相对RMS vs 直接低于0.000015. 96克HZ 256中位数351.3至69.8▁我们,缓存了113个错过了6/9345最后期限. 单独同时校正也错过了最后期限。 C++20▁两个校正单元. 玩家79376字节. ▁没有DAW或听测试。 接下来在多声波下验证持续密集的投出曲线和内存.
+
+
+[歌唱 DSP 投出跟踪](../sdk/singing-dsp/README.md) 发展6fa7fc501 + 地方变化。 sdk/singing-dsp/include/ostf/singing/vowel_spectrum.hpp 和相声_播放器.hpp, example/main.cpp. Windows x64 LLVM- MinGW 窗口 23.1.6 C++17/20. examples/sdk/offline-singing/clap/live_formants.h 和活体成份. cpp 0.22.0, live_ recall.hpp 交付 ,▁check_live_formaters.cpp -- spectrum and▁check_bank_note.py -- tracking --clap. C++17▁两个声音,11个日本私人单位,紫外线和弯曲, 44.1/48/96 kHz, 跟踪 113/256 准确、相对的RMS对直接低于0.000205, 独立召回 257/113 96克赫兹256中位数387到100 1/4125 失事,113起失事,伤势严重 6/9345. C++20 校准. 玩家79888字节. ▁没有DAW或听测试。 LiveRecall:: Slot::表达出投出和口音恢复所有三种求取后的速率相匹配,重复投出框并拒绝混合速率. 接下来在多声波下验证同时投出和相相相还原和内存.
+
+
+[唱歌的手势深度](../sdk/singing-dsp/README.md) 开发 6fa7fc501 + 本地变化 . sdk/ sing-dsp/ 包含/ostf/ sing/vocal_player.hpp 和 example/main.cpp. Vocal Action::gesture Depth,可选入的投出和口音缩放,坡道倒转和通道隔离. Windows x64 LLVM-MinGW 23.1.6 C++17/20. example/sdk/offline-sing/clap/life_formaters.h和活_formalants.cpp 0.23.0,活_ recall.hpp,通过check_live_formants.cpp通过check-bank_note.py -- tracking-clap. CC23新召回精确为257/113, 包括3起44.1/48/96克赫兹的追索。 C++17 11个日本单位, C++20 校正. 玩家 80144 字节. ▁没有提高妇女地位司、监听或期限保证。 下一次检查在节奏变化时每通手机的重刻度 。
+
+
+[唱歌有时间](../sdk/singing-dsp/README.md) 开发 6fa7 fc501 + 本地变化。 sdk/ sing-dsp/ 包含/ostf/ sing/ hold_timing.hpp 和 example/main.cpp。 ▁主机-帧重回时速 HeldTargets,被钉住的收音机,相撞回滚. example/sdk/offline-sing/clap/live_tempo.hpp▁stage Held and▁check_live_formants.cpp通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 C++17 11个日语录音,C++20 3▁一个测试音调的明显别名. CLAP例0.23.0,120至60/240 BPM▁在元音或接取中,独立阶地图精确PCM并求取于44.1/48/96克Hz. ▁一个持有MIDI纸条,▁其他控制固定。 禁止监听或限时监听 下一个处理时间化合成行跨节奏修改 。
+
+
+[歌唱修正逐渐淡出](../sdk/singing-dsp/README.md) 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ 包含/ostf/ sing/ revision_fade.hpp, formant_transport.hpp 例/main.cpp. 例/sdk/offline-sing/clap/live_timeline.hpp并检查_live_formants.cpp,CLAP 例0.23.0. Windows x64 LLVM-MinGW 23.1.6 C++17/20,在44.1/48/96克Hz时有两个独立的分时合成实例. 调和、元音和休息期间的交接。 221/ 240/ 480 帧转换在 1e-6 内进行平滑步骤检查, 精确的前缀、 后缀、 查找和前期编辑重放 。 ▁没有真正的 DAW, 过渡期限或监听测试 。 下一次检查为小块和重复编辑的绑定交接工作 。
+
+
+[唱歌准备开关](../sdk/singing-dsp/README.md) 开发 6fa7 fc501 + 本地变化 . sdk/ sing-dsp/包含/ostf/ sing/revision_fade.hpp 链和例/main.cpp. 例/sdk/offline-sing/clap/live_timeline. hpp 准备汉道克和接发,检查_live_formants.cpp,CLAP 例0.23.0. Windows x64 LLVM-MinGW 23.1.6 C++17/20,在44.1/48/96克Hz,32/64/128帧. 与普通开关相同,重叠在 1e-6 以内已淡出三分之一,求精确. C++17▁一个孤立的运行 0/288开关 加上第一个区块漏了, 最大32.5我们排除准备。 C++20 0/288 最大25.7我们,▁同时检查。 单独的C++20 96 kHz 两种光谱回路/bends测试错过了1/2000的最后期限. 不得生产DAW,限期或监听保证. 下一次验证外部插件主机的语音身份和准备寿命 。
+
+
+[歌曲资源检查](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化 . sdk/ sing-dsp/包含/ostf/ sing/vowel_ spectrum.hpp 模式 ()和 例/main.cpp. 例子/sdk/offline- sing/clap/live_formaters.h,活_formants.cpp,活_resources.hpp,活-timeline.hpp和▁check_live_field_formans.cop. CLAP例0.24.0,Windows x64 LLVM-MinGW 23.1.6 C++17/20. ▁在44.1/48/96 kHz的节奏修订之间共用的可选确切参考。 版本, 成形尺度, 预算和无守护的开关被拒绝 。▁check_ bank_ note.py -- tracking -- clap at 48 kHz: 记录和吸入一位元的更改和模式不匹配,▁在原被销毁后检测到 。 C++17 11个日本单位, C++20 校正. ▁主机认证来源 。 ▁没有DAW或听测试。 接下来验证歌手的故意改变 和持有的笔记所有权▁通过谨慎的修改。
+
+
+[正在唱另选曲](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化. example/sdk/offline- singing/clap/live_resources.hpp 准备 Alternate,活_timeline.hpp handoffAlternate 并检查_live_formaters.cpp. CLAP案例0.24.0. Windows x64 LLVM-MinGW 23.1.6 C++17/20,位于44.1/48/96克赫兹. 守护了第一个程序 1 选择,拥有 CC22 的所有权,▁有▁三条寻求匹配的延迟选择. ▁同帧 CC22 和纸币攻击在合成库上测试.▁check_bank_note.py -- tracking --clap▁从合成到以节奏步骤记录,C++17 11个日本单位和C++20 3 校正别名. ▁没有生产DAW或监听测试。 ▁下次检查后切换并重用已选中的插槽 。
+
+
+[唱歌重复选择](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/offline- singing/clap/ live_formaters.h 和活_formalants.cpp活-route/1,活_timeline.hpp route (),活_tempo.hpp▁stageSelection and▁check_live_formants. cpp. CLAP例0.25.0,Windows x64 LLVM-MinGW 23.1.6 C++17/20,在44.1/48/96 kHz. 重复的 B/A/B▁有 CC22 匹配延迟选择.▁check_bank_note.py -- tracking --clap▁有 节奏变化匹配新召回和 3 reference, C++17 11个日本单位和 C++20 3 校正别名. 拒绝固态路线,没有呼吸 和错误的身份。 ▁两个已经装入的声音。 ▁没有生产DAW或监听测试。 ▁在两个节目响起之后,第三个歌手的下一个历史保留下来。
+
+
+[歌词历史](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP的例子 0.26.0 例子/sdk/offline-sing/clap/live_htory.hpp▁有活_timeline.hpp 和▁check_live_formaters.cpp. Windows x64 LLVM-MinGW 23.1.6 C++17/20 (英语). 3个独立合成声音,有节奏和CC22,113帧块,3个求和回路,与44.1/48/96克Hz的单独制得的总和完全相同. 和不足的预卷哑弹。 最多16个专用实例,没有中注替换,没有生产DAW或监听测试. 下一次测试记录了各版本重叠的短语.
+
+
+[唱歌有选择](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP的例子 0.27.0 实例/sdk/下行- singing/clap/live_htory.hpp和检查_live_formaters.cpp. Windows x64 LLVM-MinGW 23.1.6▁check_bank_note.py -- tracking --clap with C++17 私人日语录音(11)和C++20校正别名(3). ▁两个中间音符开关,位于44.1/48/96克Hz,127个机身区块. 最大绝对差2.98023e-08 与独立平滑步相接相接,在淡出时精确求取并循环. ▁只对齐了预加载实例 。 禁止监听或限时测试 下一次检查 CV 银行的清晰跨语言电话分拆 。
+
+
+[唱出元音滑动](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/vowel_glide.hpp plan VowelGlide 和 example/main.cpp. CLAP的例子 0.28.0 例子/sdk/offline-sing/clap/live_plate.hpp 和▁check_live_formants.cpp. Windows x64 LLVM-MinGW 23.1.6 C++17/20 (英语). 5个显式IPA或ARPAbet核,选入5-伏尔近似. 合成PCM与手动分拆单元相匹配,并寻求在44.1/48/96克Hz后进行节奏更改. ▁没有自动读取,生产DAW或听取测试. 下一次用源代码验证所记录的 CV 检查 。
+
+
+[歌唱录制了滑翔机](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP的例子 0.29.0 例/sdk/下行- singing/clap/ recorded_glide.hpp,▁check_live_formants.cpp和check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 C++17 日语录音 C++20 校正别名. 明确S AY和IPA在一纸纸上为sa + i,120至80 BPM,113个方格块,精确直接MIDI和2个要求为44.1/48/96 kHz. ▁没有自动读取,生产DAW或听取测试. 下个扩展录入的路由到混合词组.
+
+
+[演唱录制的词组](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP 实例 0.30.0 examples/sdk/offline-singing/clap/recorded_glide.hpp 已录入的Phase, live_tempo.hpp sattackFrame和通过check_bank_note.py -- tracking --clap检查_live_formants.cpp. Windows x64 LLVM- MinGW 窗口 23.1.6 C++17 私人日语录音和C++20校正别名. 3个音符,4个单元,日文读取 / 明确 S AY / kana, 节奏步骤, 条子和休息。 127帧的回放与直接的MIDI相匹配, 4个精确的求取 44.1/48/96 (原始内容存档于2013-10-12). kHz. ▁一个键,没有字典,DAW或听取测试. 下一次检查带有 pitch 更改并重选一个语音的混合短语 。
+
+
+[演唱录制的音标](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP 实例 0.31.0 examples/sdk/offline-singing/clap/recorded_pitch_bank.hpp,录入_glide.hpp和通过check_bank_note.py -- tracking --clap检查_live_formants.cpp。 Windows x64 LLVM- MinGW 窗口 23.1.6 C++17 私人日语录音和C++20校正别名. ▁三把钥匙▁四把笔记▁五把 Recorded/synthetic/recorded ▁在中注选择中,精确查找4个职位,即: 44.1/48/96 (原始内容存档于2013-10-12). kHz. ▁没有生产DAW或监听测试。 下一次检查不同记录的银行的路径是否一致 。
+
+
+[唱歌录制的演员](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP的例子 0.32.0 例/sdk/下行- singing/clap/ recorded_cast.hpp和通过check_bank_note.py -- tracking --clap检查_live_formants.cpp. Windows x64 LLVM-MinGW 23.1.6 C++17 一台日本私人收藏分出为两个部分库 C++20 校正别名. 1和3频道,3个键,4个音符,5个单元,换了接车。 ▁没有单独的真正的歌手, DAW 或听测试。 接下来验证跨语言的相容映射与清晰的诊断处理.
+
+
+[唱英语CV](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7 fc501 + 本地变化 . sdk/ sing-dsp/ including/ostf/ sing/japanese_cv.hpp plan JarianCV 和 example/main.cpp, CLAP 示例 0.33.0 examples/sdk/offline-sing/clap/ record_glide.hpp,▁check_live_formants.cpp 和▁check-bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6在AA之前安装了C++17/20消费者 23 IPA/ARPAbet发作. C++17 日语录音和 C++20 校正别名 TH AA, SH IY, N AA, M AA相匹配 kana PCM,▁有两款求取价为 44.1/48/96 kHz. ▁没有字典, DAW 或听测试。 接下来验证多通电话的起发和可达时间.
+
+
+[歌唱英语团体](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/including/ostf/ sing/japanese_cv.hpp 计划日语Sybase and example/main.cpp, CLAP 例0.34.0 examples/sdk/offline-sing/clap/ recorded_glide.hpp, recording_cast.hpp and▁check_live_formants.cpp▁通过ch_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 消费者. S K AY N▁有两种明确的AA支持元音,记录了kana目标300/600/1027/1200勾. C++17▁日本录音,C++20校正,113帧区块和4个请求与直接MIDI完全相同,位于44.1/48/96克Hz. ▁没有自动分片,DAW或听取测试. 下一次在不存在作者组时验证主机时间 。
+
+
+[自动演唱时间](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/japanese_cv.hpp时间 日语Sybase和例/main.cpp, CLAP例0.35.0 例/sdk/offline-sing/clap/ recorded_glide.hpp,活_tempo.hpp和通过check_bank_note.p. -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 消费者. 明确S K AY N,AA支持和自动计时. ▁日本唱片C++17和校正化名C++20在44.1/48/96 kHz,79-帧回放和4个匹配的直接MIDI. ▁没有文字检索,听或者DAW测试. 接下来验证多个音节和主机词典输入.
+
+
+[唱出主机词典](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/sing-dsp/包含/ostf/sing/word_pronition.hpp resolution WordPronition and example/main.cpp. CLAP例0.36.0 例/sdk/下行- singing/clap/ recorded_words.hpp和通过check_bank_note.py -- tracking-clap检查_live_formants.cpp. Windows x64 LLVM-MinGW 23.1.6已安装C++17/20. ▁两个主机条目,三个音符上四个音节,日语录音C++17和校正化名C++20,在44.1/48/96克Hz. 97帧回放,并有3个取相匹配的直接MIDI. ▁没有通用词典,听取或 DAW 测试. 接下来验证手动音节编辑和明确的时间.
+
+
+[唱词修订](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501+本地变化. sdk/sing-dsp/including/ostf/sing/word_pronition.hpp修订Word发音和实例/main.cpp. CLAP例0.37.0 例/sdk/下行- singing/clap/ recorded_words.hpp和通过check_bank_note.py -- tracking-clap检查_live_formants.cpp. Windows x64 LLVM-MinGW 23.1.6 迁移到 C++17/20. 将第二个音节和目标勾选810改为840分跨节930分. 日文录音 C++17并校正别名 C++20▁在44.1/48/96 kHz. ▁未更改前缀,97-帧回放匹配直接MIDI,已准备搜索995匹配连续PCM. 零重播预算需要检查点. Stale 编辑失败 。 ▁没有DAW或听测试。 ▁下次检查未分割的字典符号输入 。
+
+
+[唱出英语音节边界](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/word_pronition.hpp 将 EnglishWord 和 example/main.cpp 分开. CLAP实例 0.38.0 例/sdk/下行- singing/clap/check_live_formaters.cpp通过检查_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 迁移到 C++17/20. 平面 M AA1 M AH0 匹配预分单元, Stale pression 拒绝. 3个音符上有4个音节与直接MIDI相匹配,并用日本录音C++17和校正别名C++20编写求解,位于44.1/48/96 kHz. ▁只有元数据有压力 ▁没有DAW或听测试。 下一次验证持续表达时的选入应力.
+
+
+[歌词压力](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/vocal_player.hpp VocalStress 和 example/main.cpp. CLAP的例子 0.39.0 例/sdk/下行- singing/clap/ recorded_words.hpp活_ recall.hpp live_formants.h/.cpp▁check_life_formants.cpp▁通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 迁移到 C++17/20. ▁每个音节可选的第一个非支持包. 日文录音 C++17并校正别名 C++20▁在44.1/48/96 kHz. RMS在第420和1050号比分时对1024个框架没有变化,分别约为1.06和0.94. 已编制 995 和 97 个框块相匹配。 手动口音冲突被拒绝. 皮管控制比对和没有压力。 ▁没有DAW或听测试。 下一个手柄作者 kana 与 英文 音节对齐 。
+
+
+[歌唱卡塔克纳调制](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/katakana_word.hpp 使 Katakana Word 和 example/main.cpp 一致. CLAP例0.40.0例/sdk/offline-sing/clap/ recorded_words.hpp▁check_live_formaters.cpp通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 迁移到 C++17/20. 街上、灯光、手和手都不对劲 作者妈妈将直接MIDI比对了跨节奏,113帧块并用日文录音C++17和校正化名C++20准备了995的求取,标注在44.1/48/96 kHz. 错误的版本和部分匹配保留了先前的计划 。 有限kana,主机时间,没有DAW或监听测试. 下一次验证对等卡纳的加权时间 。
+
+
+[歌唱卡塔克纳计时](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7 fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/katakana_word.hpp time Katakana Word和例/main.cpp. CLAP实例 0.41.0 实例/sdk/下行- singing/clap/ recorded_words.hpp▁check_live_formants.cpp通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 迁移到 C++17/20. 长标和主应力将第二个目标从810个移动到995个,在840个时通过节奏变化,明确目标930保留. Direct MIDI,113帧区块并被制取出与日文录音C++17相匹配的1050个求同器和校正别名C++20在44.1/48/96 kHz. 有限对齐的kana,没有DAW或监听测试。 下一次验证无词典的字面读取的时间 。
+
+
+[歌词卡纳](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。 sdk/ sing-dsp/ 包含/ostf/ sing/kana_word.hpp 读取 KanaWord, TimeKanaWord 和 example/main.cpp。 CLAP实例 0.42.0 例/sdk/offline- singing/clap/claps/ recorded_words.hpp▁check_live_formants.cpp通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 迁移到 C++17/20. 文学卡纳从读取和显示没有字典。 ▁第二目标在8: 40横跑947分 Direct MIDI,113帧区块并被制取出与日文录音C++17相匹配的1050个求同器和校正别名C++20在44.1/48/96 kHz. 失踪的银行行和小Tsu保留了先前的计划. 有限卡纳,没有DAW或监听测试。 接下来处理明确的关闭间隔 。
+
+
+[歌唱卡纳关闭](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7 fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/kana_word.hpp和相声_player.hpp close Vowel, example/main.cpp. CLAP的例子 0.43.0 实例/sdk/offline-sing/clap/claps/croduced_words.hpp live_formaters.cpp live- recall.hpp▁check_live_formalants.cpp▁通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 迁移了 C++17/20. 3▁ms 坡道和静音从tick 700起,到取道894转速840起. Direct MIDI,113帧块并被制备的760和1050号请求与日文录音C++17相匹配,并被校准别名C++20,位于44.1/48/96克Hz. ▁没有初始或重复关闭,没有隔离的发作,没有DAW或监听测试. 下一次检查有防腐材料 和触摸大门。
+
+
+[歌唱的风情](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/vocal_player.hpp VocalFritical and example/main.cpp. CLAP实例 0.44.0个实例/sdk/offline-sing/clap/ recorded_words.hpp live_formaters.cpp live-recall.hpp▁check_live_formants.cpp通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 迁移到 C++17/20. 防守的圈圈,一个被守的门和两个触摸的门,拒绝休息. Direct MIDI,113帧块并被制备的740和1050号索赔与日文录音C++17相匹配并被校正别名C++20,位于44.1/48/96 kHz. 测试中间一半的皮卡。 ▁没有口述隔离, DAW 或监听测试。 下一回验证歌手候补和路线编辑 friticative hold 。
+
+
+[歌谣流传路线](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP的例子有:0.45.0个实例/sdk/offline-sing/clap/live_formaters.h活_formalants.cpp活_timeline.hpp活_tempo.hpp▁check_life_formants.cpp通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6. (中文(简体) ). C++17▁日本银行和C++20的校正别名以44.1/48/96克Hz为标准,一个来源和两个测试身份并带有半模相交接接器. 早期开关并准备寻找匹配的新恢复 。 持有CC22保留车主,不匹配触摸攻击被拒绝. 检测到一帧窗口变化 。 ▁没有两个独立的歌手,DAW或听取测试. 下一次在节奏编辑后验证关闭时间, 以及程序特定抓取的更改 。
+
+
+[唱结束时间](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7 fc501 + 本地变化。 sdk/ sing-dsp/ 包含/ostf/ sing/ hold_timing.hpp 有效的 Closure Window, example/main.cpp 。 CLAP的例子 0.46.0 实例/sdk/offline-sing/clap/live_tempo.hpp活_ recall.hpp录入_words.hpp▁check_live_formants.cpp通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 C++17▁日本银行和C++20校正别名,44.1/48/96 kHz. 备用接取+480源帧. 临时修订符合新的召回和直接MIDI。 短封口被拒绝, 持有标记长度编辑测试 。 ▁没有两位独立录制的歌手, DAW 或收听测试. 下一次验证关闭时重复的频道编辑和重置 。
+
+
+[唱多声调](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/vocal_polyphony.hpp和相声_player.hpp,例/main.cpp. CLAP 0.47.0 实例/sdk/离线-sing/clap/live_formaters.cpp live_formalants.h▁check_live-formats.cpp. Windows x64 LLVM-MinGW 23.1.6 C++17和C++20在44.1/48/96 kHz. ▁在SDK 16个笔记和拒绝声明 ▁同声道双键成型PCM等于与CC11相接而成的相接相接相和,弯曲相接,关闭相接和出站相接相通. 默认的单行日语录入和校正回归通过check_bank_note.py -- tracking --clap. ▁主机必须在每次负载中选择. ▁没有DAW,最后期限或监听测试. 下个地址多声道回放和编辑。
+
+
+[唱多声调的回忆](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP 0.48.0个实例/sdk/offline-sing/clap/live_formants.cpp live_recallants.h live_ recall.hpp live-timeline.hpp活_tempo.hpp 并检查_life_formants.cpp. Windows x64 LLVM-MinGW 23.1.6 C++17和C++20在44.1/48/96 kHz. ▁两个合成程序,MIDI键60和67,四行,节奏120到80. 重叠关闭期间的程序编辑和检查点与恢复的PCM匹配. ▁在修复了44.1千赫的四舍五入差异后,仅将60个键延伸至勾选出256个匹配的新成像。 C++17/20▁check_live_keys.cpp 覆盖有支撑的池限. ▁通过检查_bank_note.py -- tracking --clap 默认的日本银行和校正回归. ▁每个频道订购一首歌词列表 。 ▁没有商业DAW, 最后期限或监听测试。 下个测试同时录制歌手和按键歌词并配有交错接取.
+
+
+[演唱录制的综艺节目](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP的例子 0.49.0 实例/sdk/offline-sing/clap/claps/ recorded_cast.hpp 录音卡斯特::prepare Ensemble, live_formants.cpp和通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6, C++17▁日本一行拆分为两套,C++20校正别名. 频道1和3,独立歌词,120至80 BPM,并发元音目标并分出接取. ▁在48千赫时,46180帧的录音和50578分校准两个单独的信号都是非零的。 组合PCM与人工MIDI的总和完全相同,在127个方块和5个找法中计算出44.1/48/96克Hz。 ▁一行内重叠,未经批准的近似被否决. ▁没有两位独立录制的歌手,外部的DAW或收听测试. 下一个处理歌手在链接的便条跟随可变的接取时会改变.
+
+
+[歌唱链接发布](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP例0.50.0例/sdk/offline-sing/clap/ recorded_cast.hpp live_ recall.hpp活_tempo.hpp sive_formaters.cpp▁check_live_keys.cppch_live-formatants.capp通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6,C++17 1个日语录制集和C++20 校正别名,44.1/48/96 kHz. 链接的放出和攻击通过节奏步骤跟随程序选择. 活开关,准备分数恢复,直接MIDI并寻求生成相同的样品. 拒绝孤儿, 错误的密钥/ 通道,▁stale pick 和零空隙,▁即使主机四舍五入会增加一个框架 。 ▁没有独立录制的歌手,DAW或收听测试. 接下来验证频道间程序与相重叠的呼吸进行编辑.
+
+
+[唱出呼吸续作](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP的例子有: 0.51.0个实例/sdk/offline singing/clap/live_formaters.cpp活_formalants.h活_ recall.hpp活_tempo.hpp live_timeline.hpp▁check_life_formants.cpp▁通过check_live_breaths.py. Windows x64 LLVM-MinGW 23.1.6 C++17/20,位于44.1/48/96克Hz并有3840-frame Python SDK呼吸. 1频道在滴答24分,2频道同时呼出,120至80 BPM在滴答36分,通过程序开关进行吸入或呼出. 即时更改,准备恢复,要求42和72,延迟开关在抽查60同样。 ▁每道一口气来. 默认仍然停止在范围开关上 。 ▁还通过了0.50.0 C++17主机-呼吸器,并配有0.51.0插件. ▁没有真正的DAW,▁听或最后期限测试。 下一次验证有记录的带有同时呼吸门和主机编辑的便条接头.
+
+
+[唱出呼吸的车](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7 fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/ hold_timing.hpp plan BreathGate 和 example/main.cpp. CLAP 0.52.0个实例/sdk/offline-sing/clap/live_tempo.hpp活_ recall.hpp live_formaters.cpp▁check_live_keys.cppch_live-formatants.capp通过check_bank_note.py -- tracking --clap和check_lifit_breaths.py. Windows x64 LLVM-MinGW 23.1.6 C++17 日语录制集和 C++20 校正色调为44.1/48/96 kHz. ▁可选的早期呼吸在所选的皮卡上逐渐淡出,现场选择,恢复事件,手动MIDI并寻求匹配. 明确的重叠控制得到保留。 CC22工人测试包括了另一个通道. ▁没有独立录制的歌手, DAW, 截止日期或收听测试. 下一个支持在编辑所持音符时一起移动一个依赖的 CC22 和呼吸门 。
+
+
+[歌声被屏住呼吸编辑](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP示例 0.53.0 实例/sdk/offline-sing/clap/live_tempo.hpp▁stage Held,活_formaters.cpp,▁check_live_keys.cpp▁通过ceck_lives_breaths.py. Windows x64 LLVM-MinGW 23.1.6 C++17/20,位于44.1/48/96克赫兹. 由CC20/21进行合成双通道编辑,程序开关匹配新鲜的MIDI分数PCM并切入搜索. 数据包不足, 并改变了过去保留的旧音频 。 后退检查_bank_note.py -- tracking --clap 与 C++17▁一个日本银行和 C++20 校正. ▁没有完整的DAW,监听或截止日期验证. ▁下次检查持续时间会编辑带有表达窗口的定时合成行.
+
+
+[演唱时间 IPA 编辑](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP的例子 0.54.0 例/sdk/offline-sing/clap/live_ speaten.hpp LivePhrase: 调整大小的Held,活的-成型者.cpp,▁check_live_formants.cpp. Windows x64 LLVM-MinGW 23.1.6 C++17/20 最小主机在44.1/48/96克Hz. 合成时间将投资促进机构缩短一个节奏步骤,并在皮克内进行扩展。 手动计数参考书目,5毫秒交接,32/64/128帧编写剪接并寻求核实. 电网外起动、过去攻击边界、重叠和固定闸口冲突都遭到拒绝。 ▁没有真正的DAW,监听,录制的语音大小或截止日期验证. 下一个带有定时编辑的外部手势和口音窗口协调 。
+
+
+[唱歌表达式编辑](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP例0.55.0 例/sdk/offline-sing/clap/live_score.hpp LiveScore: 调整海尔德,live_formaters.cpp,▁check_live-formats.cpp和check-live_score.py. Windows x64 LLVM-MinGW 23.1.6 C++17/20 最小主机 44.1/48/96 kHz. 跨节奏变化的合成IPA有步调或线性投出或分音/活字/倒接,外加口音. PCM 匹配独立勾选任务和旧前缀, 寻求匹配, 短窗口被拒绝 。 ▁没有实际的 DAW,▁听觉, 主动的手势信封连续性, 记录的声音大小调整或截止日期验证 。 下一次检查剪切在活动表达窗口内并进行活交接 。
+
+
+[唱歌的手势加入](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化。 sdk/ sing-dsp/包含/ostf/ sing/pitch_gesture.hpp 加入PitchGestures和例/main.cpp。 CLAP的例子 0.56.0 例/sdk/offline-sing/clap/live_score.hpp LiveScore: 调整大小的Held,live_formaters.cpp,▁check_live_ formatants.cpp和check-live_score.py. Windows x64 LLVM-MinGW 23.1.6 CMake 4.5.1 安装了 C++17/20 消费者和 CLAP▁主机在44.1/48/96 kHz. 合成相重叠的活体,倒下和口音. PCM▁前缀在扩展时匹配,然后缩短,准备交接并寻求匹配, Stale 曲线和速率被拒绝. ▁没有实际的DAW,收听,录制的声音大小或截止日期验证. 下一个手柄增益在重音放出内部编辑.
+
+
+[唱出口音的释放](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7 fc501 + 本地变化. sdk/ sing-dsp/ 包含/ostf/ sing/vocal_ player. hpp VocalAccent: resize Held and example/main.cpp. CLAP例0.57.0例/sdk/offline-sing/clap/live_score.hpp,活_formaters.h/.cpp OSTF_LIVE_ACCENT_EDITS_V1,检查_live_formants.cpp和检查-活_score.py. Windows x64 LLVM-MinGW 23.1.6 C++17/20,44.1/48/96 kHz. 重叠编辑上的合成增益前缀,vibrato/fall shitchoff 跨越已过时的便条,求取和无效的历史. 重新编译 C++ 预览消费者,每口音8个编辑. ▁没有实际的DAW,收听,录制的声音大小或截止日期验证. 接下来,当所有16个MIDI活道被占用时,提供明确的语音替换.
+
+
+[演唱现场语音替换](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/vocal_polyphony.hpp 调度 Replacing First, sign_player.hpp and example/main.cpp. CLAP实例 0.58.0个实例/sdk/offline-sing/clap/live_formaters.h/.cpp OSTF_LIVE_REPLACEMENT_V1,检查_live_ formaters.cpp和检查-live_score.py. Windows x64 LLVM-MinGW 23.1.6 C++17/20,44.1/48/96 kHz. 合成活的MIDI,▁第17次攻击默认拒绝或明确替换,每个通道控制,▁stale note-off, lyric s光标, 资源不匹配并寻求. ▁没有实际的DAW,监听或截止日期验证. 用于明确请求替换的下一个地址保存分数验证和密钥所有权 。
+
+
+[歌曲保存的语音替换](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 局部变化。 sdk/ sing-dsp/包含/ostf/ sing/vocal_polyphony.hpp 确定道再利用。 CLAP示例 0.59.0 例/sdk/offline-sing/clap/live_formants.h/.cpp OSTF_LIVE_REPLACEMENT_MODE_V1,活_ recall.hpp,活_timeline.hpp.活_tempo.hpp 检查_live_keys.cpp,检查_liforments.capp,检查_活_live-score.p. Windows x64 LLVM-MinGW 23.1.6 C++17/20,44.1/48/96 kHz. 合成保存的事件与直接MIDI匹配, 三个寻求跨节奏变化, CC22和▁stale off. 拒绝重新订购小卡车,继续流离失所。 ▁没有实际的DAW,监听或截止日期验证. 下一次在替换时验证已录制的歌手任务和程序更改.
+
+
+[歌唱接管程序](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP的例子有:0.60.0个实例/sdk/offline-sing/clap/live_formaters.cpp,活_ recall.hpp,活-timeline.hpp;活-tempo.hpp 检查-life_keys.cpp 检查_life-formaties.cpp▁通过检查-bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 C++17▁一个日文源库和C++20 校正通音,44.1/48/96 kHz. 原始程序在踏板和CC22上检查. ▁两个16个音符和弦的替换,现场选择匹配的手动MIDI和四个搜索. 不同的皮卡▁从同一来源。 ▁没有独立录制的歌手,DAW,监听或截止日期验证. 接下来调查CV录音缺失时与已录入的元音明确合成相符合.
+
+
+[▁用合成发作来唱录入的元音](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ 包含/ostf/ sing/ record_cv.hpp 记录 CV: 预和例/main.cpp. CLAP的例子 0.61.0 实例/sdk/下行- singing/clap/ recorded_onset.hpp,活_formaters.cpp 和▁check_live_formants.cpp▁通过check_bank_note.py -- tracking-clap. Windows x64 LLVM-MinGW 23.1.6 C++17 一台日语录制机和C++20 校正声调,44.1/48/96 kHz. ▁在记录 /i/ 之前合成 / k/ , 并有 50 ms 的接车跨节奏步骤, 手动 MIDI 和▁三 个搜索匹配 。 精确记录优先级, 提议, 错误的版本, 重复和不支持的启动检查 。 ▁在144个框后准确的Vowel字节. ▁没有实际的DAW,监听或截止日期验证. 下一个支持缺失 CV 在一个持有的多单元录入的短语中 。
+
+
+[▁经每个单位同意后演唱录制的词组](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 CLAP的例子有: 0.62.0个实例/sdk/offline singing/clap/ recorded_onset.hpp 录音OnsetLine:: prepare, live_formaters.cpp和通过check_bank_note.py -- tracking --clap. Windows x64 LLVM-MinGW 23.1.6 C++17 一台日语录制机和C++20 校正声调,44.1/48/96 kHz. ▁有两次CC22更改,准确和产生攻击,连接/连接,休息,节奏步骤和6次匹配的人工MIDI。 同意、预算包、重叠和不支持的启动检查。 ▁没有实际的DAW,监听或截止日期验证. 接下来比较记录的鼻部攻击和持续鼻部尸体.
+
+
+[唱着有记录的鼻活](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 sdk/singing-dsp/include/ostf/singing/recorded_nasal.hpp 录音纳萨尔:预; example/main.cpp 财务报告和审定财务报表 examples/sdk/offline-singing/clap/recorded_alias.py 允许_nasal=True, 检查_bank_note.py --nasal, 检查-live_formaters.cpp -- spectrum. Windows x64 LLVM- MinGW 窗口 23.1.6 C++17/20 已安装的消费者CTest和CLAP实例 0.62.0. 一台日本私人银行 ma to moraic nasal at MIDI 65, 修剪铅, 持有CC22, 外加单独的220 Hz 校正前缀. 113/257 框架 PCM 匹配于 44.1/48/96 (原始内容存档于2013-10-12). kHz. ▁没有DAW或听测试。 单独的光谱压力 错过最后期限。 接下来独立校验收录的鼻音前缀有发音和节奏变化.
+
+
+[唱鼻音前缀调音](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ sing/ recorded_nasal.hpp▁有记录的纳萨尔阿塔克: 预和实例/main.cpp,例/sdk/offline-sing/clap/ recotted_naal_link.hpp,▁check_bank_note.p.p --naal-m/--naal-n 和check_live_formants.cpp. Windows x64 LLVM-MinGW 23.1.6安装了C++17/20消费者CTest,校准MIDI 55至57最大绝对PCM错误 4.24389e-5在帧 96.1199. CLAP案例0.62.0,一家日本私人银行. 测量到的鼻前缀为m 62.8637和n 62.5244到MIDI 65,在48 kHz时加入有记录的摩来克鼻前缀. CC22,节奏步骤120至80 BPM在26ms前缀,弯道和6个相匹配的人工MIDI在44.1/48/96克Hz. 源域主机已核实, 组装符会移动 。 ▁没有实际的提高妇女地位司、监听或截止日期保证。 下一次将记录的句号与主机核准的边界作比较。
+
+
+[单声道的歌声停止了](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化 . sdk/ sing-dsp/ 包含/ostf/ sing/vocal_stop.hpp 和 example/main.cpp, examples/sdk/offline-sing/clap/live_formaters.h和.cpp OSTF_LIVE_STOP_V1, live_ recall.hpp, live-tempo.hpp;▁check_live-formats.cpp and▁check_bank_note.p --▁stops。 Windows x64 LLVM-MinGW 23.1.6安装了C++17/20 CTest. CLAP例0.63.0,一家日本私人银行,b d克(IPA U+0261),MIDI 65.96源帧至取取取,共计3120. ▁没有循环, 静默检查▁从80毫秒的音符关闭。 Tempo 120至80 BPM和6人以44.1/48/96克赫兹的相配手动MIDI。 ▁没有DAW或听测试。 ▁无期限保证. 下一次支持在无记录突起时明确选择合成释放.
+
+
+[歌声产生的声响停止](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ sing/vocal_stop.hpp Vocal▁stop::: synthesize, formant_ sylable.hpp and example/main.cpp, examples/sdk/offline-sing/clap/live_formants.h和.cpp OSTF_LIVE_SYNTH_STOP_V1,live_ recall.hpp和ch_live_s-formans.cpp-gen-stop. Windows x64 LLVM-MinGW 23.1.6安装了C++17/20 CTest. CLAP案例0.64.0. 明确bd克(U+0261),两个合成程序,65ms,节奏变化和6个求取匹配的人工MIDI为44.1/48/96克Hz. 复选后的资源检查,比例和种子编辑. 已录制 --▁stops rerun. 禁止监听或限时监听 下一次检查与主机选中的录制窗口相隔的未收音机兼容 。
+
+
+[唱着孤立的无声配乐](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7 fc501 + 本地变化 . sdk/ sing-dsp/ including/ostf/ sing/vocal_stop.hpp 准备和合成▁未发声的,例/main.cpp,例/sdk/offline-sing/clap/live_formats.h和.cpp OSTF_LIVE_UNVOICED_V1,活的- recall.hpp,▁check_live_ife_formants.cpp -- 生成的-未发声的和check_bank_note.py-unvoiced. Windows x64 LLVM-MinGW 23.1.6安装了C++17/20 CTest,十个生成发芽,被记录的校正压缩和重叠. CLAP例0.65.0. ▁一个日本私人银行和两个合成程序,s k h, 65▁ms, 节奏变化和6个搜索匹配的人工MIDI at 44.1/48/96 kHz. 录音和生成的表达停止重跑 。 禁止监听或限时监听 接下来检查主机批准的相隔相通的相通相通映射 。
+
+
+[唱孤立的英语配音](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化 . sdk/ sing-dsp/ 包含/ostf/ sing/japanese_cv.hpp plan Jarian Consonant and example/main.cpp, examples/sdk/offline- sing/clap/ sislated_line.hpp, live_formatants.cpp and▁check_live_formants.cpp -- 生成-stops/--生成-无声+check_bank_note.p --stops /----无声. Windows x64 LLVM-MinGW 23.1.6安装了C++17/20 CTest. 24个IPA和ARPAbet对入9个不支持,3个鼻道. CLAP 0.66.0,一个日本私人银行和两个合成程序. TH k HH和B d G在44.1/48/96 kHz与日本的直接MIDI相匹配,并有节奏变化和6次探索。 TH到S需要批准。 来源保留。 禁止监听或限时监听 接下来连接英国手机的孤立鼻道.
+
+
+[唱出英语记录的鼻线](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化。 例/ sdk/下行- singing/clap/ solate_line. hpp 孤立Line:: 预录,活-成型者.cpp 0.67.0,▁check-live-formaters.cpp和check-bank_note.py -- english-nasals。 Windows x64 LLVM-MinGW 23.1.6 C++17/20,一款日本私人录音机MIDI 65. M k n NG▁有经核实的前缀和经批准的花瓣近似物,▁在 n 期间为120至80 BPM,▁有7个搜索物与手工组装的 SDK 包相匹配,▁在 44.1/48/96 kHz 。 缺少或错误的前缀,▁stale 批准,身份,字节预算被拒绝. ▁没有实际的DAW,监听或截止日期验证. 接下来在合成计划中支持孤立的英国鼻口目标.
+
+
+[唱出孤立的合成鼻音](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ singant_sill. hpp 格式音节: prepare Nasal and example/main.cpp. examples/sdk/offline-sing/clap/life_formants.h和.cpp OSTF_LIVE_NASAL_V1, 孤立_line.hpp 准备合成,活_ recall.hpp和▁check_live_forants.c-synthe-nas. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 CTest,三种明显的鼻波形并中性地控制了MIDI 36.96. CLAP例0.68.0,MIDI 65,Mk n NG. ▁两个合成程序,弯曲,n期间120至80个BPM,有7个在44.1/48/96克Hz时寻找匹配的手动MIDI. ▁有记录的鼻音、发音和无声音的回归案例重新运行。 ▁没有实际的DAW,监听或截止日期验证. 接下来比较孤立的发酵剂和发酵剂。
+
+
+[单声道的歌声](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ singant_sill.hpp 准备 Voiced, japanese_cv.hpp planSynthesonant and example/main.cpp 实例/sdk/offline-sing/clap/live_formants.h和.cpp OSTF_LIVE_VOICED_V1, 孤立_line.hpp, live_recall.hpp和ch_live-formants.c-solate-voidents. Windows x64 LLVM-MinGW 23.1.6 C++17/20 安装了CTest,在MIDI 36.96上有9个不同表达的对称. CLAP 0.69.0, MIDI 65, DH JH L R V W Y ZH 分三批分出 k,▁二个程序, 弯曲, 节奏 120至 80,▁有7个求取匹配的 MIDI 手动 分出 44.1/48/96 kHz. 唯能合成相. 禁止监听、监听或限期核查。 下一次检查将英文单词和时间与孤立的路由连接起来.
+
+
+[唱连通的合成词](../examples/sdk/offline-singing/clap/formant-instrument.md) ^ 开发 6fa7fc501 + 本地变化. 例/ sdk/offline- singing/clap/ synthetic_words. hpp 合成词: 预发,活式-成型. cpp 0.70.0,▁check_live-formants.cpp-synthetic-words。 Windows x64 LLVM-MinGW 23.1.6 C++17/20 (英语). ▁通过阅读,展示和直接IPA三个英文单词. 明确削减、自动分配、11个单元、120至80个BPM、休息和7个对应的人工MIDI(44.1/48/96克赫兹)。 双音节词典任务正在准备中检查 。 唯能合成相. 压力保持不变,但未得到应用。 ▁没有实际的提高妇女地位司、监听或截止日期核查。 下一条路由的音节应激和表达通过连接单元.
+
+
+[歌唱连接的元音压力](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ sing/vocal_player.hpp和相声_polyphony.hpp 发音 被支持,例/main.cpp. example/sdk/offline-sing/clap/live_formants.h和.cpp OSTF_LIVE_STRESS_JOIN_V1,合成-words.hpp,活_ recall.hpp.▁check_live_pants.c-synthe-worders。 Windows x64 LLVM-MinGW 23.1.6 C++17/20已安装CTest. CLAP例0.71.0,语音/雨/本,词典主,主机二级和未加固,120至80 BPM,▁有7个在44.1/48/96 kHz搜索匹配的手动MIDI. 最大抽样绝对PCM出错 8.95e-8 或更小于干数 VocalStress:gain in vonel insides (20▁ms后发作到10▁ms后后发作, abs干出) >=0.01). 禁止监听、监听或限期核查。 下一次检查连接的单词投出手势, 并带有有限的相容攻击 。
+
+
+[歌唱连接的单词投出](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/pitch_gesture.hpp s切克-PitchCurve和例/main.cpp. 例/sdk/offline-sing/clap/ synthetic_words.hpp,活_score.hpp.活_tempo.hpp和▁check_live_formaters.cpp-synthe-words。 Windows x64 LLVM-MinGW 23.1.6 C++17/20 安装了CTest,框架线性与步骤比较. CLAP的例子为: 0.72.0 语音/雨/声,步,活字,线性,应力,120-80 BPM, 7 求取匹配的手动MIDI并发音绑定在44.1/48/96 kHz. ▁有限度的对接会消耗时间而不进行投出转换。 禁止监听、监听或限期核查。 下一次检查音符动态 和攻击口音跨接通的电话。
+
+
+[唱出分层音符](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/including/ostf/sing/vocal_player.hpp和相声_polyphony.hpp 设置备注并阐明 Layered, 例/main.cpp. 例/sdk/离线 sing/clap/life_formants.h和.cpp OSTF_LIVE_NOTE_ACCENT_V1, 合成-words.hpp, live_ recall.hpp.▁check_live_formants.cpp-synthe-worders. Windows x64 LLVM-MinGW 23.1.6 C++17/20安装了CTest,有半深度和音符身份. CLAP 0.73.0 合成语音/发音/有压力、发音、有限度相通和120至80 BPM。 最大绝对错误 4.12e-8 或更小于 accent PCM 乘以 VocalAccent: again at 44.1/48/96 kHz. 7项搜索符合顺序的PCM。 禁止监听、监听或限期核查。 下一次检查在有限的攻击中连接到的单词级别自动化 。
+
+
+[▁按音符唱出振幅曲线](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ singing/vocal_player.hpp和相声_polyphony.hpp VocallevelCurve:: prepare and setNote LevelCurves, example/main.cpp. examp. /sdk/offline-sing/clap/live_formants.h和.cpp OSTF_LIVE_NOTE_LEVEL_V1,合成-words.hpp,live_recall.hpp.cpp-synthe-wers. Windows x64 LLVM-MinGW 23.1.6 C++17/20安装了CTest,重叠了同键音符ID和另一个通道. CLAP 0.74.0 合成语音/发音/有压力、发音、有限度相通和120至80 BPM。 峰值绝对PCM错误低于 5.07e-8,而线性振幅为44.1/48/96克Hz. 静静的间隔和7个请求得到证实。 禁止监听、监听或限期核查。 下一次检查未准备的MIDI词条攻击,并保留备注身份与已准备的回放.
+
+
+[自动唱出 MIDI 配音](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ sing/vocal_player. hpp VocalmidiRun和VocalWheel, example/main.cpp. examp.sdk/offline-sing/clap/live_formants.h和.cpp OSTF_LIVE_MIDI_R_UN_V1, 合成-words.hpp armmidi,▁check_live_ formants (中文).c-synthe-worders. Windows x64 LLVM-MinGW 23.1.6 C++17/20在0,2,12,24个半音位上安装了CTest,16384个轮值,同时带有两个端点政策. CLAP 0.75.0 合成语音/雨/有3个MIDI门的相匹配的11个扩展行,为44.1/48/96克赫兹,包括7个请求。 测试的释放精确地在初变时,下个单词恢复和对称轮. ▁每个通道都持有一个密钥,准备了密钥顺序,节奏变化需要重新准备. 禁止监听、监听或限期核查。 接下来将自动行路由延伸至相重叠的被持有的密钥,并独立发布.
+
+
+[重复的 MIDI 表达](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ sing/vocal_polyphony.hpp预览 重置,例/main.cpp. 例/sdk/offline-sing/clap/live_formants.cpp 独立运行光标,合成_words.hpp 准备PolyMidi和midiGates,▁check_liformaters.c-synthe-words。 Windows x64 LLVM-MinGW 23.1.6 C++17/20已安装CTest. CLAP 0.76.0合成语音/雨在MIDI 65和67上重叠,与44.1/48/96 kHz的相匹配。 ▁在过渡时独立发布,4个寻求,16个待修改加拒绝或替换第17个键. 共享16个声音,每行1个已准备好的频道,不同时输入同键分数. 禁止监听、监听或限期核查。 下一次检查在同步自动音节跨歌手开关时持有程序所有权 。
+
+
+[▁按音符唱的节目选择](../examples/sdk/offline-singing/clap/formant-instrument.md) ^ 开发出 6fa7fc501 + 本地变化. 例/sdk/offline- singing/clap/ synthetic_words.hpp门:: program,▁check_live_formaters.cpp-synthetic-words . Windows x64 LLVM-MinGW 23.1.6 C++17/20 CLAP 0.77.0. ▁一个频道的两位重叠合成歌手与两个程序变化的孤立组合一致,四个搜索频率为44.1/48/96克赫兹。 检查了同时事件顺序, 缺少槽和选择无效 。 ▁没有DAW,监听或最后期限测试。 下一次在未预先指定投出的情况下验证计划外的 MIDI 密钥选择 。
+
+
+[正在唱出键盘范围](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化。▁例如/sdk/离线- singing/clap/live_formaters.h 和活-formats.cpp OSTF_LIVE_KEYBOARD_V1,▁check_live-formants.cp -- synthetic-words。 Windows x64 LLVM-MinGW 23.1.6 C++17/20 CLAP例0.78.0. MIDI 65和67在两个相重叠的合成歌手上将精确的密钥PCM与四个搜索匹配. ▁日本卡在36和96键上也匹配44.1/48/96克赫兹. 检查容量,外出跳出并严格恢复. 仅能合成出1024行/键对. C++17 默认主机并检查_live_score.py通过. ▁没有DAW,听或回调的最后期限测试。 下一次检查可重复的每把键表达, 独立于 Lyric 光标 。
+
+
+[唱出按键的配音](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/including/ostf/ sing/vocal_player.hpp VocalKeyMap, example/main.cpp. examples/sdk/offline-sing/clap/live_formaters.h和活_formants.cpp OSTF_LIVE_KEY_MAP_V1,▁check_live-formants.cpp -- synthe-words和 --相. Windows x64 LLVM-MinGW 23.1.6安装了CTest C++17/20 CLAP实例0.79.0. 重复两位相重叠的合成歌手将独唱配以程序开关并寻找. OSTFPCM1 校正通音孔弹出57 69 57相匹配相继相继的PCM▁在44.1/48/96克Hz. 重复和缺失的关键测试。 ▁每个程序每个密钥一个组. C++17 默认主机并检查_live_score.py通过. 孤立的 API 索引再生和检查 与无关的归档/ 工具通过, 引导差异未触及 。 ▁没有DAW,监听或最后期限测试。 ▁在 MIDI 事件中的下一次检查表达式修改会抵消而不重建实例 。
+
+
+[▁回放时唱出表达式变化](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 sdk/singing-dsp/include/ostf/singing/vocal_player.hpp VocalKey Choices, (英语:Vocal Key Choices), (中文(中国大陆) ). example/main.cpp. examples/sdk/offline-singing/clap/live_formants.h 和 live_formaters.cpp OSTF_LIVE_KEY_CHOICES_V1, 检查_live_formants.cpp --同名词和 --相. Windows x64 LLVM- MinGW 窗口 23.1.6 已安装 CTest C++17/20 CLAP 实例 0.80.0. ▁在匹配 CC22 的307 帧内举行 OSTFPCM1 测试音调变化,仅次于保留了在 44.1/48/96 (原始内容存档于2013-10-12). kHz. 合成行128,待和内行拒绝. C++17 默认主机并检查_live_score.py通过. 孤立的API再生和检查通过,无关 archive/tools 向导差异未调整 。 仅限平面单行挂载更新 。 ▁没有DAW,监听或最后期限测试。 下一次核查替换持有的音符边界上待发的自动电话组。
+
+
+[演唱会举行小组替换](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 examples/sdk/offline-singing/clap/live_formants.h 和 live_formaters.cpp OSTF_LIVE_KEY_CHOICES_V2,检查_live_formants.cpp --合成-词和 --相. Windows x64 LLVM- MinGW 窗口 23.1.6 C++17/20 CLAP 实例 0.81.0. 替换装有256个框架的合成组,与预定的PCM相匹配。 44.1/48/96 kHz在单体和多体中,有程序改变,回起速度,提前发布,四起搜索, 113/256 帧和 V1 拒绝 。 以一行取代取消待决组 。 C++17 默认主机并检查_live_score.py通过. ▁只有简单的头部。 ▁没有DAW,监听或最后期限测试。 下一次检查记录和有限的对齐组更改 。
+
+
+[歌唱有一致的改变](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化 . sdk/ sing-dsp/ including/ostf/ sing/vocal_player.hpp 和相声_polyphony.hpp retrigger Held, example/main.cpp. examples/sdk/offline-sing/clap/liformants.h和活_formans.cpp OSTF_LIVE_KEY_CHOICES_V3,▁check_live_formants.cp - 生成-stopers -- 生成-unvoided,▁check-bank-note.py --▁stops -- unvoid. Windows x64 LLVM-MinGW 23.1.6安装了CTest和CLAP实例0.82.0 C++17/20. 合成和私人CP932 d/k,以44.1/48/96克Hz的单相和多相配定的PCM。 提前释放,按键拒绝,▁三求,V2拒绝. 分开SDK脚踏板和错误的笔记 身份证检查。 ▁没有DAW,监听或最后期限测试。 下一次验证持有的输入和表达式自动化更改 。
+
+
+[唱有表达变化](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/including/ostf/ sing/vocal_player.hpp和声-polyphony.hpp Vocal-attack Control and retrigration Expressive, example/main.cpp. examples/sdk/offline-sing/clap/live-formants.h和活-formaters.cpp OSTF_LIVE_KEY-CHOICES_V4,▁check_live_formans.c -- synthe-words and --phase. Windows x64 LLVM-MinGW 23.1.6安装了CTest和CLAP实例0.83.0 C++17/20. ▁在单体和多体模式下,在44.1/48/96克Hz时拥有与预定的PCM相匹配的合成输入、发音、口音和等分。 个别的遗漏改变了PCM。 4个寻求, V3 拒绝, SDK 无效倒置回滚. C++17 默认主机并检查_live_score.py通过. 孤立的 API 索引再生和检查通过,无关的归档/工具引导差异未触及. C++17 私人CP932 V3记录了停站和无声回归通过. ▁没有DAW,监听或最后期限测试。 接下来核查所记录的表达式变化,并找出剩余的语音库限制.
+
+
+[演唱录制的表达式变化](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。 例/ sdk/ 离线- singing/ clap/ live_formaters.h 和 live-formats.cpp OSTF_LIVE_NOTE_ACCENT_V2, live- recall.hpp 记录的分层表达式,通过▁check_live_formalants.capp▁通过▁check_bank_note.py --▁stops -- unvoid. Windows x64 LLVM-MinGW 23.1.6 CLAP例0.84.0 C++17/20. 私人CP932 da和 ka在单体和多体模式下,以44.1/48/96克Hz的标注口音、语法压力、入场、投出和水平对应的预定PCM进行了改动。 个别的遗漏改变了PCM。 输入和投出不影响完整的前缀框 。 4个求取,V1拒绝,无效偏移,C++17合成单词和相位回归. ▁没有DAW,监听或最后期限测试。 下一次调查记录 持续时间独立于投出。
+
+
+[唱出录制的元音持续时间](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化 . sdk/ sing-dsp/ including/ostf/ sing/vowel_spectrum.hpp gate48 构造器, sourceFrame并维持 End48, samp_player.hpp 首通时间. examp/sdk/offline-sing/clap/ live_formants.h和活-formatants.cpp OSTF_LIVE_SSPARN_V1,活- recall.hpp交付:gate48. Windows x64 LLVM-MinGW 23.1.6 C++17/20 安装了CTest跟踪对直接相对RMS <=0.0068▁有弯曲和紫外线. CLAP实例 0.85.0▁check_live_formants.cpp -- spectrum 220 Hz 振幅 0.152205 vs 土生土长的0.216803 以 300-400ms.▁check_bank_note.py --▁stops -- unvoiced profile da/ka▁前缀,持有表达式和四种求取相匹配的两种模式的44.1/48/96 kHz. ▁只有第一个光谱传出。 ▁没有DAW,监听或最后期限测试。 下一次将持续时间绑定在一个节奏图上并验证节奏编辑.
+
+
+[唱出节奏绑定的元音持续时间](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. 例/ sdk/offline- singing/clap/live_ recall. hpp LiveRecall:: restoreTimed and live_tempo.hpp Evention::sstain48, CLAP 例0.86.0. Windows x64 LLVM-MinGW 23.1.6 C++17/20▁check_live_formants.cpp -- spectrum 220 Hz at 44.1/48/96 kHz. 120至80 BPM 配有与手动62400源框相匹配的皮克 62400源帧并有4个求取,链接放出分出24000+38400,▁stale▁map and 缺失放出被拒绝. 平行的光谱基准出现96千赫的超支。 Solo C++17 双回路有弯曲2000×256每回速率,无超支,96千赫最大2227.9等. C++17 普通主机,▁check_live_score.py 和▁check_bank_note.py --▁stops和 -- 已通过。 ▁没有DAW或监听测试。 下一次比较可打开的键盘维护.
+
+
+[唱出打开的键盘](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ 包含/ostf/ sing.hpp hold and hold-half48, signal-player.hpp open support. example/sdk/offline- sing-clap/life_formaters.h and live_formants.cpp_LIVE_HOLD_V1,活地-召回.hpp交付: half48. Windows x64 LLVM-MinGW 23.1.6 C++17/20 已安装CTest通过. C++17 跟踪 vs 直接相对 RMS 低于 0.00068 并有紫外线并弯曲. CLAP示例 0.87.0▁check_live_formaters.cpp - spectrum 220 Hz,发行和四起求取为44.1/48/96 kHz.▁check_bank_note.py --▁stops --▁未发声的私人 da/ka▁有控件和前缀. ▁没有提高妇女地位司、监听、截止日期或完整的移民申请。 接下来比较短门上记录的发车时间 。
+
+
+[歌唱表达的过渡](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7 fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ sing/vowel_spectrum.hpp 开通和稳定Frame48/ 到达Frame48, 发声- player.hpp内插边界. examples/sdk/offline-sing/clap/liformants.h和活-formaters.cpp OSTF_LIVE_Opening_V1,活- recall.hpp交付:stable48. Windows x64 LLVM-MinGW 23.1.6 C++17/20 已安装CTest通过. C++17 跟踪 vs 直接相对 RMS 低于 0.00068 并有紫外线并弯曲. CLAP例为:0.88.0▁check_live_formaters.cpp -- spectrum 220 Hz振幅0.149281 vs 0.121696 100▁ms 发音门,手动和节奏出自PCM,并有4个请求:44.1/48/96 kHz.▁check_bank_note.py --▁stops --▁未发音的有测试标记的私人da/ka,控有控制和前缀. ▁没有注释推论、提高妇女地位司、监听、截止日期或全部移民申请。 接下来比较明显的稳定端与回路混合.
+
+
+[唱出稳定的元音终点](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ sing/vowel_spectrum.hpp 开通时间:last48和lastFrame48,声-player.hpp循环独立维持和发布. examples/sdk/offline-sing/clap/liformants.h和活-formants.cpp OSTF_LIVE_OPLENING_V2,活- recall.hpp交付时间:lust48. Windows x64 LLVM-MinGW 23.1.6 C++17/20 已安装CTest通过. C++17 跟踪 vs 直接相对 RMS 低于 0000067▁有活字形并弯曲. CLAP实例 0.89.0▁check_live_formaters.cpp -- spectrum 220 Hz 有限和开放的大门,释放和4个求取在44.1/48/96 kHz.▁check_bank_note.py --stops --▁未发声的有测试标记的私人da/ka,持有控制和前缀. ▁没有注释推论、提高妇女地位司、监听、截止日期或全部移民申请。 ▁对主机提供的已记录银行进行下一次比对。
+
+
+[演唱录制的皮克预算](../examples/sdk/offline-singing/clap/formant-instrument.md) 发展6fa7fc501 + 地方变化。 sdk/singing-dsp/include/ostf/singing/bank_note.hpp BankNote::fitPickup and sign_player.hpp 补偿发作时钟. examples/sdk/offline-singing/clap/live_recall.hpp LiveRecall:在主机自动化前:fitPickup. Windows x64 LLVM- MinGW 窗口 23.1.6 C++17/20 已安装的 CTest 通过了 。 CLAP 实例 0.90.0 ▁check_live_formaters.cpp -- spectrum 2400-960 帧,校正44.1 kHz相位漂移后,对齐的音调相对 RMS 出错 0▁从 20 ms到 1 s, 手动 vs 和▁四起求取 : 44.1/48/96 kHz.▁check_bank_ note.py --▁stops --▁未收声的私人 da/ka 拥有控制。 压抑可选,可能改变投出和起伏. ▁没有自动注释、提高妇女地位司、监听、截止日期或全部移民申请。 下一次验证邻近的纸币上的皮卡计划
+
+
+[唱出句子的皮克计划](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/bank_note.hpp Bank Note: PlanPickups and example/sdk/offline-sing/clap/live_ recall.hpp LiveRecall:fitPhrase. Windows x64 LLVM-MinGW 23.1.6 C++17/20被安装的CTest通过,包括元音滞后和uint64时钟限制. CLAP的例子 0.91.0▁check_live_formaters.cpp -- spectrum▁三试注, PPQ 480,▁第 120至 80 BPM▁在勾选 24 时. 将接车960和休息接车900帧相接48千赫,手动PCM和4个对接44.1/48/96千赫的求车. 拒绝压缩时段不变 。 ▁每通电话有一个录制的单声道,在自动化前准备,没有踏板,DAW,监听,截止日期或全部迁移申请. 接下来验证歌手变化和多频道规划.
+
+
+[唱综艺小提琴计划](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发 6fa7fc501 + 本地变化。 例/ sdk/offline- singing/clap/ live_ recall. hpp LiveRecall:: fitEnsemble, CLAP 例 0.92.0。 Windows x64 LLVM-MinGW 23.1.6 C++17/20▁check_live_formants.cpp -- spectrum▁两个单声道测试通道,互放链接放出,1频道的程序切换为120至80 BPM. 计划600和1200帧,休息后900帧。 手动PCM和4个搜索匹配44.1/48/96克赫兹. 更改备用元音更改了第二个音符,更早的PCM保存了下来. 2频道拒绝保留了1频道和事件顺序. ▁每个频道的时钟,音符和程序仅限,在自动化前准备. ▁没有提高妇女地位司、监听、截止日期或完整的移民申请。 下一个控制器在计划皮克时的处理时间.
+
+
+[唱歌的皮卡控制时间](../examples/sdk/offline-singing/clap/formant-instrument.md) 开发 6fa7fc501 + 本地变化。▁例如/ sdk/offline- singing/clap/ live_ recall.hpp LiveRecall:: fitEnsemble, CLAP 例 0.93.0. Windows x64 LLVM-MinGW 23.1.6 C++17/20▁check_live_formants.cpp -- spectrum▁两个单声道测试通道,互放链接释放,程序开关,120到80 BPM. Pitch弯曲,表达式为CC11,手势深度为CC23并维持CC64保留了它们的滴滴. Omitting 各自离开早期的PCM完全相同并更改了后期输出. 手动排程和4个要求对应44.1/48/96克赫兹。 ▁每道时钟,控制需要原始的勾选顺序. ▁没有实际的提高妇女地位司、监听、截止日期或全部移民申请。 接下来在皮克规划中整合出明确的呼吸事件.
+
+
+[唱出清晰的呼吸生成和接取时间](../examples/sdk/offline-singing/clap/formant-instrument.md) · 开发6fa7fc501 + 本地变化. sdk/sing-dsp/包含/ostf/sing/vocal_breath.hpp VocalBreath, singing.hpp和example/main.cpp. Windows x64 LLVM-MinGW 23.1.6 C++17/20 安装了CTest固定和外部进度,明确沉默和状态复制. 流动收益不同于离线正常化。 单独的 CLAP 数据包路径示例/sdk/offline-sing/clap/read_ recall.hpp 0.94.0 适配词和适配词.▁check_live_formaters.cpp -- spectrum CC20/21 计时闸门带有程序更改并有四个搜索. 校正包只与门内干燥不同,在299/300/300前固定,600前源框封顶为44.1/48/96克Hz. C++17 检查_live_breaths.py通过. ▁没有提高妇女地位司、监听、截止日期或完整的移民申请。 接下来评估内部的电话时间和相机行为以替换引擎.
+
+
+[唱出内部配音时间](../sdk/singing-dsp/README.md) 开发 6fa7 fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/vocal_phone_timing.hpp 和相声_player.hpp, example/main.cpp 内部Phones. Windows x64 LLVM-MinGW 23.1.6 C++17/20 安装了 CTest, Vocalnote Envelope 36和44▁ms 表示释放和1/36 秒无声释放,m j a 42/32/126▁ms 重回26/16/63▁ms,边界样本连续性,前包退役,新键和相接期间释放时间为44.1/48/96 kHz. ▁主机准备包并驱动时钟 。 ▁无监听,真实的DAW,截止日期或完全迁移索赔. sdk/sing-dsp/包含/ostf/sing/vocal_sample. hpp VocalSample: packet48,单PCM16LE 16/24/48克赫兹源网格 C++17/20. 本地C++17干燥运行39分以16克Hz为主,120分以24克Hz▁为主,所有原始帧均精确且不沉淀的有限输出均以所有三种宿主速率进行. 中性根和键 60,▁不调音或调音等同 . sdk/ sing-dsp/ 包含/ostf/ sing/ recorded_vowel.hpp和元音- spectrum.hpp 选入可变时段 。 C++17/20 合成 248-272 Hz▁在名义上为220 Hz,沉默拒绝了. 私人C++17 15个英语和5个日语元音,四舍五入估计的MIDI +/-3. 将8.3分之内的40个产出下线,通过1/4的正常相关性抵消52毫秒以上(整数滞后,银行专用下限,而不是精确的担保)。 跟踪模式128-帧区块在44.1/48/96克Hz,在120个案例中超过半秒的有限非零输出。 没有任何困难或最后期限要求。 接下来用活的手势验证相容的边界和完整的被记录的短语.
+
+
+[已录制的相和元音边界](../sdk/singing-dsp/README.md) ^ 开发出 6fa7fc501 + 本地变化. sdk/ sing-dsp/ 包含/ostf/ sing/ 收录_articulation.hpp,元音_spectrum.hpp 和 example/main.cpp 收录Articulation . Windows x64 LLVM-MinGW 23.1.6已安装C++17/20. 被保护的接车,可变时期证据间隔与保留释放,两个手势启用的门在1对128帧,沉默和DC拒绝. 本地 C++17 单行道 120 个日本包, 估计边界, 交替 MIDI 键 65/66, 勺子/活口/倒地, 128个框架块, 44.1/48/96克Hz, 119个精确边界样本,▁每包退休。 ▁没有独立的调音/标记真实性、倾听、提高妇女地位司、截止日期或全部移民申请。 下回检查录入的元音和相声轨迹.
+
+
+[录音电话转接和时间](../sdk/singing-dsp/README.md) 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/vowel_spectrum.hpp▁Traversal和相声_ player.hpp spliceTimedPhone. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 例/main.cpp 线性并被放宽的位置,持有进度上限,1/128-帧等同,55ms的未投放音效在+/-2半通弯下完全相同. 私人 C++17 4 发音和 20 分时对齐为 15 个英语元音,每分50 ms + 250 ms。 360 以 44.1/48/96 kHz 的每分分别加入,并有准确的第一样本、有限的输出、先前的包退休和持有的键 60 报告。 本地诊断估计器在最终运行前改正为捆绑的短录音. ▁没有声波,语言精度, DAW 或最后期限要求. 下个比较注解再计分和直播电话在全分数上的变化.
+
+
+[短门安装和直播持续时间编辑](../sdk/singing-dsp/README.md) 开发 6fa7 fc501 + 本地变化 . sdk/ sing-dsp/ 包含/ostf/ sing/ record_articulation.hpp fitGate和相声_ player.hpp retimePhone. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 example/main.cpp 4个72▁ms的门和8▁ms的间隙,压缩同意,后缀身份,有限度的再扫描和转录连续性. 本地C++17 120个日本样本,可压缩72▁ms,先用36▁ms和不变后缀表示出标记. 24 x 15个英文组合在每部手机内以44.1/48/96 kHz重新计时. 禁止监听 提高妇女地位司或限期索赔 接下来用点名的身份证和滑翔机来验证梅莉丝玛
+
+
+[美利美和注解式电话时间](../sdk/singing-dsp/README.md) 开发6fa7fc501 + 本地变化。 sdk/ sing-dsp/包含/ostf/ sing/melisma.hpp, singing.hpp 和 example/main.cpp unsplit Words。 Windows x64 LLVM-MinGW 23.1.6已安装C++17/20. 订购了稳定的音符ID,5个被推迟的diphthong,有明确的IPA核,固定和加权持续时间以及严格的写出框边. 1/2, 1/4, 1/3 秒的三道门上时间的 C++17 本地英语录音,输入ID异常. 5个音响,4个精确的边界样本,放出和44.1/48/96克Hz的47775/52000/104000门框. ▁主机提供词典,时间地图和歌手. 禁止监听、提高妇女地位司、自动语言或全部移民申请。 接下来比较分数的路由,活的MIDI和源回倒在了综合路径上.
+
+
+[Vocal 线回放和直播](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/including/ostf/ sing/vocal_line.hpp,相声-口号.hpp 相声-player.hpp相声-polyphony.hpp和相声/主声/cpp相声LineChecks. Windows x64 LLVM-MinGW 23.1.6 安装了C++17/20门,与发音和口音,表达和明确呼吸,求取,全线保存替代,▁stale 身份/距离拒绝和同键音符ID在44.1/48/96 kHz. C++17 本地120个日语片段,以257 vs 128帧为分叉/vibrato/fall,一个英文单词在三道门上,以157 vs  128. 帧为分码,与直接SDK发送进行精确比较. ▁前一个 CLAP 示例 -- spectrum▁在定时曲线变化后通过 。 ▁主机供应词典,节奏转换,装订验证和被钉入的银行. VocalLine, DAW 内部没有软件包认证, 无法监听或完整迁移请求 。 接下来比较分数相通的跨语言语音选择并合成回落.
+
+
+[在一个有记录的银行进行混合读取](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/arpabet_bank.hpp, word_pronucation.hpp , signal_line.hpp; sing.hpp和example/main.cpp▁mixbankChecks. Windows x64 LLVM-MinGW 23.1.6 C++17/20已安装消费者. Kana 和 明确的 IPA 投影 与 批准 和 符号 诊断 时间 元音应力 分层▁有 音符口音,回滚▁在缺失的歌手上. C++17 当地39个英语录音,提供根数估计,120个经批准的日本卡纳单位和一个英语单词跨越121个出入口,有限度地非零输出,120个精确的接合和在44.1/48/96克赫兹的英语出入口内找寻. ▁不收听,全由日语报道,DAW或完全重置索赔. 接下来验证对等的 CV- Bank 路径和缺失-接地合成.
+
+
+[记录的CV查取和启动替换](../sdk/singing-dsp/README.md) 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/ recorded_mora.hpp,相声_line.hpp; sing.hpp和example/main.cpp 相声录制. Windows x64 LLVM-MinGW 23.1.6已安装C++17/20. CV检索,映射批准,压缩政策,只生成发端,干后缀字节比较,回滚,出闸率和求取. 本地C++17 120个日语kana + 15个英语元音符 + 1个K AY 被强制丢失 CV,136个非零有限度的门,有135个精确的边界标本,最后一道门求取于44.1/48/96 kHz. 只有一个综合攻击。 ▁主机必须提供所选择的银行和经批准的标记. ▁在一次CV投影,监听,真实的DAW或完全的移民主张中,没有可达. 接下来连接孤立的英语codas和同线中被选中的-bank鼻结.
+
+
+[孤立的英语配音和codas](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/ recorded_english.hpp和 recording_nasal.hpp, example/main.cpp records Articulation. Windows x64 LLVM-MinGW 23.1.6 安装了C++17/20灯/时间,使用校正音频,放出边界,鼻头,拒绝回滚和求取. 当地C++17在44.1/48/96克Hz与日语所记录的元音相接,6个闭口鼻体相接,还生成相和. AY前后相接24个相和,48个有限度的非零相接门每分速率,47个相接等分相接,而最终相接的相接门每个相接相接. ▁没有真正的DAW,▁听或完全重置索赔。 C++17/20时间,220Hz校正攻击转移到了60号钥匙上,在48kHz时,不断上升的过道182-185帧相去甚远,63号钥匙被否决了,之前的准备被保留. 接下来比较活的振荡器过渡.
+
+
+[活源和共振发音](../sdk/singing-dsp/README.md) 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/live_formant_voice.hpp,相声_手机_timing.hpp , example/main.cpp liveResonanceChecks. Windows x64 LLVM-MinGW 23.1.6已安装 C++17/20和C++17 指南节选. 30起,块分拆,状态复制,关闭,连接攻击,放出,四个手势,无效事件保留. ▁在44.1/48/96克Hz,22发×5个元音×3个滑翔设置,在键57上160ms+160ms连接元音,最大绝对PCM三角洲1.50e-8或更干并用7.46e-9等并用并用手势. ▁没有主机截止时间,真正的DAW,监听或完全重置索赔. 下一次验证有共享音符所有权的已记录和共振道之间的源变化.
+
+
+[一张录音和合成来源](../sdk/singing-dsp/README.md) ^ 开发出 6fa7fc501 + 本地变化. sdk/ sing-dsp/including/ostf/ sing/live_formant_voice.hpp,相声_player.hpp ,元音_spectrum.hpp▁有例/主.cpp▁有记录的发音. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 和 C++取用例. ▁同音符干录和活共振开关,投出,投出曲线,回放后 Stale放出/重放,定时再放出,短音0/10/20毫秒的空隙与明确弯道核对. 本地 C++17 120 日语录音,每集以44.1/48/96克Hz为单位,每集240个正合,以127个方格块相同重放. 1.50e-8. 保持干和显源等式比较。 ▁主机针发声和曲线,使检查站恢复的已停滞事件无效. ▁没有实际的提高妇女地位司、截止日期或监听要求。 下一次统一多声道发送和表达,用于混合源.
+
+
+[▁多声道MIDI和自动电话更改](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 本地变化。 sdk/ sing-dsp/包含/ostf/ sing/live_vocal_mixer.hpp, sd克/ sing -- dsp/example/main.cpp 混合MidiChecks, 混合BankCheck,▁有记录的解析。 Windows x64 LLVM-MinGW 23.1.6安装了C++17/20和C++取出导片段. MIDI 顺序回滚 16个插槽 溢出  Stale 释放 CC11 弯曲 独立呼吸 干燥和合成源交换 K Y AA 自动节奏变化匹配手动边界和PCM,时间为44.1/48/96 kHz. 本地 C++17 120个日语片段分出15组,每组为干8个外加8个合成声音,127帧重放完全相同,0个计分的scalar操作员在重置,发送,回放和切换时新呼叫. ▁每发一发3秒的音频只用0.785/0.777/1.612 s进行连续渲染通话。 ▁这个建筑上的固定泳池16816字节. ▁没有DAW,主机截止日期,监听或完全更换索赔. 接下来比较有记录的攻击与持续相接的相接相接相通相接相继相接相去相接相隔相接相续相接相相接相邻相接相遇相接相距相接相近相接相离相接相被接相接时相接相机相接相向相接相合相接相逢相接相差相接相干相接相同相通相通相相接接相相通相遇相遇相相相相接互接相相相遇相通相同相接相会相接相交相相相被相接相取相相相同相相相通的相相相取相接相中相相相离相相相有相相相会相相相的相相接而相相相能相相相可相相相向相相相去相相相交相接相有相接相后相相相后相接相.
+
+
+[录音发音和元音相](../sdk/singing-dsp/README.md) 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ 包含/ostf/ sing/ recorded_mora.hpp, sive_formant_voice.hpp , synual_spectrum.hpp. 声优- player.hpp和例/main.cpp 记录的发音和混合 BankChecks. Windows x64 LLVM-MinGW 23.1.6已安装了C++17/20,C++717 向导片段. ▁在44.1/48/96克Hz时,当地C++17用120个日语片段,112位测量出非零接力. 48克Hz峰值边界阶次为0.104133至0.0000948,周围为相差5米的RMS 0.01705至0.01752. 114个特意不使用同银行元音制成的CV,32个软,40站,42个风切变相测试. 220个Hz相位测试在25米后,相对RMS在10-20米的不间断声调下从1.979到0.0213相差48克Hz. 120活元音转换率再被分出缓冲压. ▁没有提高妇女地位司、监听或完整的重置索赔。 接下来比较所记录的周期过渡并验证所剩的银行选择行为.
+
+
+[已录制的歌手选择和连接周期](../sdk/singing-dsp/README.md) · 开发 6fa7fc501 + 本地变化. sdk/ sing-dsp/ 包含/ostf/ sing/ record_cv_bank.hpp, recorded_mora.hpp , kana_word.hpp. record-articulation.hpp; sive_formant_vocal_mixer.hpp▁有选择的银行检查和混合银行检查。 Windows x64 LLVM-MinGW 23.1.6已安装了C++17/20,C++717指南节选. Mixer 50608字节外加交易副本. 本地主机以44.1kHz为标准解码了154个别名,在MIDI 60/48kHz上增加了137个并非0个,重复了7个,不支持了10个读取. ▁在相对拒绝之前精炼出投手候选人. 本地120个相接元音,114个被强制丢失的CV,113个非零攻击标记,位于44.1/48/96克Hz. 频道选择, 旧的符号拒绝, 保留对等, 中断 10 ms 周期过渡 。 ▁没有自动文件加载、 DAW、▁听取或全部迁移要求 。 下一次审计仍保持得分和MIDI处理当前引擎.
+
+
+[运输和定时电话播放](../sdk/singing-dsp/README.md) 开发 6fa7 fc501 + 本地变化。 sdk/ sing-dsp/包含/ostf/ sing/live_vocal_ score.hpp 和 example/main.cpp 活分数检查和混合银行检查。 Windows x64 LLVM-MinGW 23.1.6已安装了C++17/20,C++ 17 README节选. ▁在44.1/48/96千赫时,有7部记录的手机经过了中音节变换,与直接勾选的PCM匹配,捆绑的交付与手动语音匹配,呼吸匹配样本At,缺失源和无效时钟被拒绝. C++17 本地120 CV录音外加15个被映射出英国元音和一出被生成的发作案例按每分速打出136个闸门. Mono道, Cold 寻求重启电话, 复制光标以精确地继续 。 ▁没有DAW或听。 ▁下次比较作者的皮卡调度和字典处理 。
+
+
+[计分一致的职位](../sdk/singing-dsp/README.md) 开发 6fa7 fc501 + 本地变化 . sdk/ sing-dsp/ 包含/ostf/ sing/live_vocal_ score.hpp plan Onsets and example/main.cpp liveScorececks. Windows x64 LLVM-MinGW 23.1.6▁在44.1/48/96 kHz安装了C++17/20,C++取17 README节选和136个本地出入口. 已验证的65▁ms领先120至60 BPM,44▁ms放出空间,短空,有明显的音符和前置位置,被阻断重叠,同时起步和不匹配. ▁主机对匹配的符号进行分类,并且提供孤立的匹配. ▁没有DAW或听。 接下来将混音解析度与现有的SDK单词和mora API进行比较.
+
+
+[混合词组和分词](../sdk/singing-dsp/README.md) · 开发 6fa7 fc501 + 本地变化。 sdk/ sing-dsp/ 包含/ostf/ sing/ lyric_ speak.hpp 校正 LyricPhase 和 example/main.cpp lyri克Phasechecks。 Windows x64 LLVM-MinGW 23.1.6安装了C++17/20和C++ 17 README节选. 日语kana,分出英文拼写,压力,与Katakana相匹配,人工保护和全字拒绝. C++17 本地 126052-enter lexicon 使用外接解码和合成拼音分解,125921相匹配音节边界并保留了手机和应力,109615多音节. 不包括114个外接拼音过滤器和17个没有核或足够字母. ▁主机用品订购了单元和版本候选人. ▁没有DAW或听。 下一张地图单位的ID, 以记出包括melisma和缺失的ID开始 。
+
+
+[语言标识任务和注释发布](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/lyric_ degion.hpp, melisma.hpp 例/main.cpp 分配检查和混合银行检查。 Windows x64 LLVM-MinGW 23.1.6 已安装 C++17/20 3 相继运行 C++ 17 README splippe. 平稳而不完整的时钟,一对多,组合并配对的ID,有明显的IPA核,日语长元音,闭塞,鼻音和英语双音符固定有最后一站,非零校正的银行PCM为44.1/48/96克Hz. 较早的一次C++20测试在重新运行时没有重复的呼吸门检查后崩溃,减少了多声测试堆栈的使用,并在地址Sanitizer下检查了测试. 原因未证实。 人工投资促进机构需要东道主的时间安排。 ▁没有DAW或听。 下一个手柄独立地继续标记和关闭,然后横跨相邻的音符。
+
+
+[▁日本的长度标记和连接的关闭](../sdk/singing-dsp/README.md) 开发 6fa7 fc501 + 本地变化 . sdk/ sing-dsp/ 包含/ostf/ sing/ 连接_lyrics.hpp, lyric_ department.hpp , liric_ speak.hpp和 example/main.cpp 连接检查. Windows x64 LLVM-MinGW 23.1.6 已安装 C++17/20 3▁各运行. ▁日本元音和鼻接续,前缀和独立的标记相接,闭塞抑制了缺口,和弦和重叠,缺少了材料. 局部C++17 S/SH,CV和持续的元音录音,压缩启用,以44.1/48/96克Hz为6个3个音符序列. ▁所有槽非零,整个输出等于257个帧块. 之前的测试套接字堆叠 复制在地址安全器下 。 分离出主巢独立检查,将所记录的元音测试副本移动到堆放地. C++17 地址 Sanitizer 完整实例以 1 MiB 堆栈通过▁三通运行 。 被录制为元音固定堆放框943512至119672字节. ▁没有自动的英语至日语长度映射,没有DAW或收听. 接下来比较罗马化的mora输入和字典优先.
+
+
+[罗马化读物和字典优先](../sdk/singing-dsp/README.md) · 开发 6fa7 fc501 + 本地变化. sdk/ sing-dsp/ including/ostf/ sing/ sinked_lyrics. hpp plan SungTokens, lyric_ speater.hpp, kana_word.hpp , 收录_cv_bank.hpp(收录_mora.hpp), arpabet_bank (收录).hpp和例/main.cpp romanchecks, 所选的 Bankchecks. Windows x64 LLVM-MinGW 23.1.6已安装了C++17/20. 170合成单摩拉因以48克Hz出产了非零输出. 当地C++17 174个日文表格和未发号施令,提供条目:103个字典和71个日文. HI 映射到与 kana 相同的 IPA. 密钥 65 的120个本地 CV 剪辑, 并允许压缩, 360 完全一样的非零 kana 与 roman PCM▁在 44.1/48/96 kHz 的比较. 手动,模棱两可和版本测试, C++17 指南节选. ▁主机用品词典. ▁没有不受限制的自动语言检测,未知的拼写被拒绝. ▁没有DAW或听。 下一次针对需要的引擎行为审计剩余主机适配器和源路径.
+
+
+[分离 MIDI 表达式和打分的手势窗口](../sdk/singing-dsp/README.md) · 开发 6fa7 fc501 + 本地变化. sdk/ sing-dsp/包含/ostf/ sing/live_vocal_keyboard.hpp,活_vocAL_mixer.hpp ,活_formant_voice.hpp和活-vocal-score.hpp. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 例/main.cpp 键盘检查和分数GestureChecks. ▁在44.1/48/96克Hz对接手动PCM,用于所持序列变化,一用求同,呼吸,同时放出和有节奏意识的表达窗口. 检查了 Stale 选择,回滚, 半毫分秒圆。 C++17 向导节选和2048-键探测器,134496字节,零观测到普通新/新[] 发送/移交时的电话。 ▁主机提供不可改变的装订和解码包. ▁没有DAW,最后期限或监听要求. 接下来对照已存在的回放比较完整已录入并合成的短语路径,包括源切换.
+
+
+[混合源重播](../sdk/singing-dsp/README.md) 发展6fa7fc501 + 工作树. sdk/ sing-dsp/包含/ostf/ sing/live_vocal_part.hpp和活活活活-vocal-score.hpp. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 例/main.cpp sivePartChecks. 有序行道,明确读取,CV,成形元音,成形和长度标记. ▁在44.1/48/96克赫兹120至150个BPM全速区块上,257个框架配有回滚、求取和银行保留。 合成JA到ARPAbet,AA到CV只有48千赫. C++17 README和本地120个日语录音,收视率为三等分,音符ID和正峰仅收视. ▁没有DAW、监听或旧式对等索赔。 下一次检查缺失的关闭发布和源代码变化的匹配接合 。
+
+
+[禁闭时间和重播](../sdk/singing-dsp/README.md) 开发6fa7fc501 + 工作树. sdk/ sing-dsp/包含/ostf/ sing/live_vocal_part.hpp. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 例/main.cpp sibilantPartChecks. 合成 S/SH 关闭,沉默,早期口音排斥,多摩拉接车,内置时间,不匹配和相冲突的边缘在44.1/48/96 kHz. 本地C++17 S和SH录音有CV或元音,3放入×3速率. 257帧的所有18个输出都与直接活VocalScore全缓冲PCM相匹配. ▁没有遗留的引擎 PCM, DAW 或监听索赔. ▁下次将选中的部分源连接到 MIDI 补丁而不重复歌手映射 。
+
+
+[共享 MIDI 和分数电话序列](../sdk/singing-dsp/README.md) 发展6fa7fc501 + 工作树. sdk/ sing-dsp/包含/ostf/ sing/live_vocal_part.hpp,活活活活键盘.hpp和活活活-vocal-mixer.hpp. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 例/main.cpp partKeyboardChecks. ▁一个持有的MIDI密钥在5个有记录的和有表情的成型阶段间切换. 相匹配的257帧MIDI对分44.1/48/96克Hz. ▁在部分处理,节奏更新和密钥不匹配后检查了寿命 。 本地C++17在关闭,早期和内部布置下记录了S/SH和CV,18个匹配的MIDI vs得分PCM和绝对帧间隔. 引导探测器观测到零个普通新/新[] 仅限装订、装订和记事。 重新编译预览标题 。 ▁没有DAW、截止日期或旧式PCM索赔。 下一次在直接键盘输入中验证缺失的字典和默认的表达覆盖.
+
+
+[MIDI 频道元音和未指定的音符](../sdk/singing-dsp/README.md) 发展6fa7fc501 + 工作树. sdk/ sing-dsp/包含/ostf/ sing/live_vocal_part.hpp和活活活活键盘.hpp. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 例/main.cpp 默认键盘检查和活部分检查. 已验证128个密钥,每键重置,▁stale selection 拒绝,读取错误并重复ID拒绝,未指定音符并仅用呼吸回放. 48千赫时合成CV和英语AA. C++17指南和当地录制的日文a/i,195ms,速度100,128键×3速率(44.1/48/96克Hz),768个有限度的非零MIDI输出量相匹配于257个框架块中的明确分数PCM. ▁没有遗留的二进制,音频截止日期, DAW 或监听要求. 下一次审计仍然是与现有引擎相对应的直接表述和源库路径。
+
+
+[直接表述和准确记录选择](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 工作树. sdk/ sing-dsp/包含/ostf/ sing/连接_lyrics.hpp, lyric-dignation.hpp , communant_lyri克.hpp.活_formant_vocal_part.hpp;活-vocal-bank.hpp和record_english.hpp。 Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 例/main.cpp 直接部件检查和活性部件检查. 手动IPA计时,持有元音,无效单位和准确的别名诊断. 48千赫时24个孤立英语对齐的合成模型. C++17 向导示例和当地120-记录的日本国道在120-后为150 BPM,44.1/48/96 kHz. 直接投资促进机构有明确的出借词记录,与所有360卡纳产出相符。 ▁没有绑定的wo使用普通的别名. ▁没有任意IPA分割,遗留引擎PCM,DAW或监听主张. 下一次审计对单独的滑行和交付控制进行实时输入处理.
+
+
+[独立滑翔和音符表达式](../sdk/singing-dsp/README.md) 开发6fa7fc501 + 工作树. sdk/ sing-dsp/包含/ostf/ sing/live_vocal_part.hpp. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 例/main.cpp 直接ExpressionChecks和livePartCheckers. 显性平面滑翔和斜面滑翔,平面,四个同时表达和每样覆盖。 257帧的Frant MIDI相匹配分数,48千赫的合成ARPAbet滑翔和应力探测器. C++17指南和120个本地日语录音,包括25个独立的滑翔控制器,120后为150 BPM,44.1/48/96 kHz. 具有毫秒窗口的直接IPA匹配了全部360kana和绝对tick PCM输出. ▁没有遗留的引擎PCM, DAW, 截止日期或监听请求. 下一次审计剩下的引擎依赖性的原始语音库和发音路径.
+
+
+[模拟日本 CV 记录导入](../sdk/singing-dsp/README.md) · 开发6fa7fc501 + 工作树. sdk/ sing-dsp/包含/ostf/ sing/cv_bank_import.hpp和录入_cv_ bank.hpp. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 例/main.cpp 银行导入检查. 合成立体声PCM8/16/24/32并浮32▁第1通道,正负截取,CP932卡纳,故障及部分负载诊断. C++17指南和120个通过文件名和UTF-8表格导入的本地WAV匹配了直接的单包. 120分后150分BPM的分数回放比对了257个方块中44.1/48/96克Hz的360分比较. ▁主机供应文件字节并转码为非kana后遗症名. ▁没有遗产二进制, DAW 或监听主张 。 ▁下次审计 英国银行调音和记录源选择。
+
+
+[测量英语电话调音器](../sdk/singing-dsp/README.md) 开发6fa7fc501 + 工作树. sdk/ sing-dsp/包含/ostf/ sing/arpabet_bank.hpp. Windows x64 LLVM-MinGW 23.1.6 安装了 C++17/20 例/main.cpp▁在 16/24/48 kHz 输入时测量出 BankChecks. C++17指南和39个本地16kHz剪辑. 默认36被接受,AO/UH/UW需要审查. 明确的季度估计数与19个参考根吻合,20个未调整。 SDK回放与明确根相匹配 117个全257个机身 得出44.1/48/96克Hz。 ▁没有 DAW, 遗留的二进制或监听测试. live_vocal_part.hpp 发布 RegionChecks 和元音 Only EntryCheckers (最大开口错误 2.98e-8), 映射了 MIDI 密钥 0/35/97/127 . C++17▁有5个记录的释放量,分3个速率. 本地名词126044音节分出并有8个直接相通的条目. 混合的日文/英文有吸气,手势和120至150个BPM相匹配127/509帧区块,所有三种速率. ▁有收录的英语音节通过活地_vocal_part.hpp,收录于_english.hpp 收录于-nasal.hpp和相声-stop.hpp. ▁在MIDI 35/57/97号站,无论有无尸体,合成都维持了M/N。 48kHz的本地C++17接受了2/8测量出M/N窗口,并演奏了有明确CV根的8/8. ▁这并不能验证投出感知. ▁主机供应词典和批准的框架. 接下来将消耗宿主整合到这个 SDK 之外.

@@ -67,3 +67,49 @@ migrated = transfer_reviewed_production_host_extension(
 ```
 
 The two identifiers were obtained at the beginning of the review,`reviewedPayload` / `reviewed_payload` It gives the UTF-8 byts of the JSON object confirmed by the owner. The SDK will verify that there is a specified extension originally and that the candidate has the same name space and version group not registered. If any of the ZIPs have been changed, please review the current content again.
+
+<a id="global-lane-audition"></a>
+
+<a id="グローバルレーンのtool試聴を保存復元する"></a>
+## Save and Restore Global Lane Tool Listening
+
+If you choose a global lane such as a code or scale, the host will draw a dedicated sound source and FX order from the lane ID.The lane’s music information remains in Core’s existing item, and the listening setting is in the Production Session. `hostExtensions` Save it.Non-consolidated `.ostf` When working with the same configuration, the host will manage it.
+
+```mermaid
+flowchart LR
+  C["Coreのグローバルレーンと選択範囲"] --> H["ホストが試聴を開始"]
+  P["OSTFPのProduction Session hostExtensions"] --> R["レーンIDから音源・FXを照合"]
+  R --> H
+  H --> I["割り当てた音源"]
+  I --> F["FXを配列順に処理"]
+  F --> O["ホストの試聴出力"]
+```
+
+An example of a host-only payload that uses an existing storage contract.Namespace `org.example.lane-audition` Versions `1` is for sample.The lane ID and slot ID are supported by the host.
+
+```json
+{
+  "routes": [
+    {"laneId": "harmony.chords", "instrument": "chord.keys", "effects": ["filter", "delay"]},
+    {"laneId": "harmony.scales", "instrument": "scale.keys", "effects": ["gain"]}
+  ]
+}
+```
+
+| The item | ⁇ |
+|---|---|
+| `routes[].laneId` | Stable identifiers defined by the host.It does not depend on the display name or the position on the screen.Specify the same lane only once. |
+| `routes[].instrument` | Logic ID to solve the sound source slot.Hosts support plug-ins and built-in sound sources. |
+| `routes[].effects` | Array of logical IDs of FX slots arranged in the order of processing.The empty array is only a sound source.Each lane has a dedicated processing path. |
+
+The host is responsible for resolving the plugin’s entity, preset and binary status.In the implementation that refers to the existing Production device, the state of the device and the matching of the material are [Read device columns and ⁇](ostfp-production-attachment.md) ⁇The absolute path of the file is placed in the host's local configuration.If there is no corresponding lane, or if the specified sound source or FX cannot be solved, the saved allocation will be retained.The sample stops listening preparation in the lane unit.
+
+When saving, call the above addition/replacement API, and read the applicable extension when reopening.If you want to listen to the tool, the host will manage the start/stop of the selection and hearing, and will only provide a trial event for the resolved route.Normal MIDI tracks, CC, Bend, and ATs are not created in the score.Existing `track-tick-range` If you want to use the hearing test for the global lane, you need to agree with the different subjects and abilities.
+
+This example ⁇ s reading and allocation recovery.It is necessary to verify the logic ID between the hosts of other companies, such as applying and listening to the actual state.If you have other documents depending on the production digest, follow the existing editing ⁇ s.
+
+```sh
+python -B examples/sdk/global-lane-audition.py
+```
+
+[Python Round-trip Test](../../../../../examples/sdk/global-lane-audition.py)

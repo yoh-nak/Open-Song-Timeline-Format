@@ -9,6 +9,8 @@ Traducción de consulta asistida por máquina · para los requisitos normativos,
 
 [Keys 0.26.0-rc.1 · Juega un arreglo de teclado de dos partes](../../../../sdk/instrument-dsp/START.en.md)
 
+[Cantando DSP / C+17](singing-dsp/README.md#ja)
+
 [Separar sonidos sostenidos y ataques sin conexión](source-separation/README.md)
 
 [Comparar mediciones y revisar guías de edición](../examples/sdk/audio-analysis/README.md)

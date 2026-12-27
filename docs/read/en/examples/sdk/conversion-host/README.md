@@ -1,0 +1,583 @@
+# Conversion worker v1 · C++20 ↔ Python
+
+[![English](../../../../../images/nav/lang-en.svg)](README.md) [![日本語](../../../../../images/nav/lang-ja.svg)](../../../../ja/examples/sdk/conversion-host/README.md) [![Español](../../../../../images/nav/lang-es.svg)](../../../../es/examples/sdk/conversion-host/README.md) [![简体中文](../../../../../images/nav/lang-zh.svg)](../../../../zh/examples/sdk/conversion-host/README.md)
+
+Machine-assisted reader translation · consult the original for normative wording · [Source](../../../../../../examples/sdk/conversion-host/README.md)
+
+[English](#en)
+
+
+[English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [Wire protocol](#wire) · [採用条件](#comparison)
+
+[Worker](../../../../../../sdk/python/src/ostf_sdk/conversion_worker.py) · [C++20](../../../../../../sdk/python/src/ostf_sdk/conversion_example.cpp) · [Launcher](../../../../../../sdk/python/src/ostf_sdk/conversion_demo.py) · [Cases](../../../../../../examples/sdk/conversion-host/cases.json) · [Tests](../../../../../../sdk/python/tests/test_conversion_worker.py)
+
+```text
+host / ホスト                                    one worker / 1変換1プロセス
+  snapshot + options  ── preview ────────────►  decode → project → reopen
+  review              ◄─ lossy + candidate ──  retain exact bytes
+  current snapshot    ── acceptLoss ─────────►  compare request + source
+  compare and save    ◄─ ok + same bytes ─────  exit
+  cancel / close      ───────────────────────►  discard
+```
+
+<a id="ja"></a>
+## 日本語
+
+これは作業ブランチの開発版です。SDK 1.1.28と同じ版番号が表示されるため、専用の仮想環境にこのブランチのwheelを入れ、最初に別プロセスで `capabilities` を確認します。主旋律とコーラスの区別はホストで解決し、スコアのトラックIDを渡します。選択しない場合は全トラックを対象にします。保存先の選択、欠落の承認、編集中の状態との照合、保存とプロジェクト反映はホストが担当します。処理中はUIとオーディオスレッドを塞がないでください。
+
+次の例で `--accept-loss` は試験用の明示承認です。実装時は `warnings`、`report.notPreserved` と候補を提示し、同じプロセスに確定か取消を返してください。対応外の機能が必要なら既存経路を維持し、不正入力を互換経路で自動再試行しないでください。実測はWindows x64の独立したC++20例です。macOS arm64とStudio本体での結合・再生は未検証です。
+
+<a id="en"></a>
+## English
+
+Install this branch's wheel in an isolated environment. The version string still reads 1.1.28. Probe capabilities in a separate process. Resolve singer roles in the host and send track IDs in the Core score. Omit the selection for all tracks. Run outside UI and audio threads. Review losses and warnings before returning a decision to the same process. The example's explicit approval is for fixtures. The host owns the dialog, current project revision, save and adoption. Keep the existing route for unsupported features. Windows x64 standalone client tested. No Studio or macOS arm64 integration result.
+
+<a id="es"></a>
+## Español
+
+Instale el wheel de esta rama en un entorno aislado. La versión sigue indicando 1.1.28. Consulte las capacidades en otro proceso. El anfitrión identifica melodía y coros mediante los identificadores de pista de Core. Sin selección se usan todas las pistas. Revise las pérdidas antes de confirmar en el mismo proceso. La aprobación del ejemplo solo sirve para pruebas. El anfitrión conserva la selección de archivos, el control de cambios y el guardado. Mantenga la ruta anterior para casos no admitidos. Se probó un cliente independiente en Windows x64. Studio y macOS arm64 quedan sin verificar.
+
+<a id="zh"></a>
+## 简体中文
+
+在独立环境安装此分支的 wheel。版本号仍为 1.1.28，请先用单独进程查询能力。宿主负责区分主唱和合唱并传入 Core 轨道标识，省略选择表示全部轨道。在同一进程中核对损失后确认或取消。示例中的批准仅用于测试。文件选择、当前项目版本检查、保存及应用均由宿主负责。不支持的功能保留原有路径。仅验证了 Windows x64 独立客户端，未验证 Studio 集成及 macOS arm64。
+
+### Installed example / インストール後の実行
+
+Use a CPython 3.11+ environment and a C++20 compiler. Tested with CPython 3.12.14 and MSVC 14.44 on Windows x64. No JUCE, Python headers, repository paths, shells inside the worker or CLI output parsing are needed. The wheel includes the source and launcher. The host must provide a trusted Core input. Vocal exports additionally require the [pinned LibreSVIP 2.9.3 environment](../../../../../../examples/sdk/singing/requirements-exchange-win312.txt) with its dependencies and trusted codecs. DAWproject uses the standard library. No automatic installation or network access is required by the protocol.
+
+```powershell
+# Developer PowerShell with the candidate environment active
+$cpp = python -c "import ostf_sdk,pathlib; print(pathlib.Path(ostf_sdk.__file__).with_name('conversion_example.cpp'))"
+cl /nologo /std:c++20 /EHsc /utf-8 "$cpp" /Fe:client.exe
+python -m ostf_sdk.conversion_demo ./client.exe
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 dawproject@1.0 --velocity 92 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe notes.dawproject dawproject@1.0 ostf@6.0.0 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 svp@100 --track lead --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 vsqx@4 --track upper --track lower --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 ustx@0.6 --accept-loss
+```
+
+The input files above are independent host inputs. The demo only keeps bytes in memory and checks equality. Omit the last flag to cancel. For a POSIX build use `c++ -std=c++20 "$cpp" -o client` and pass `./client` to the same module. This build path is unverified. In a native app start the worker directly with binary pipes and call `exchange::call(std::istream&, std::ostream&, const std::string&, const Bytes&) -> Reply` with serialized JSON and bytes. Parse `Reply.json` with the host's JSON library. Use `Reply.bytes` only after reviewing the full response and status. The launcher is a test harness for a trusted executable.
+
+## Additional profiles / 追加プロファイル / Perfiles adicionales / 新增配置
+
+**日本語**　Windows x64の作業版で試験しています。既存の単音変換はそのまま使えます。歌声は `voices-v1` を指定し、主旋律とコーラスを役割または声部IDで選びます。DAWproject用の `arrangement@1` は編集可能な中間表現です。ホストはトラック、ミキサーと素材をプロジェクトへ対応付けてください。Studio本体・macOS・歌声編集ソフトでの再生は未確認です。既存の経路を残してください。
+
+**English**　On the Windows x64 branch build select voices by ID with `voices-v1`. Use `arrangement@1` for editable DAWproject data. Hosts map tracks, mixer and assets. Keep the existing route until application, macOS and editor verification.
+
+**Español**　En la rama probada en Windows x64, elija voces por ID con `voices-v1`. El anfitrión asigna pistas, mezclador y recursos de `arrangement@1` al proyecto. Conserve la ruta anterior hasta verificar la aplicación, macOS y los editores.
+
+**简体中文**　在 Windows x64 开发分支上，用 `voices-v1` 按 ID 选择声部。宿主负责将 `arrangement@1` 的音轨、混音和素材映射到工程。应用、macOS 和编辑器尚未验证，请保留原有路径。
+
+<a id="voice-input"></a>
+### voices-import-v1
+
+[Reader](../../../../../../sdk/python/src/ostf_sdk/_vocal_import.py) · `svp@113` / `vsqx@4` / `ustx@0.6` → `ostf@6.0.0`
+
+```json
+{"v":1,"op":"preview","source":"vsqx@4","target":"ostf@6.0.0","options":{}}
+```
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe vocals.vsqx vsqx@4 ostf@6.0.0 --accept-loss
+python compare_daw.py candidate.dawproject saved.dawproject
+```
+
+- 日本語　歌唱を編集用のスコアに取り込みます。全声部を対象とし、トラック指定はできません。各形式で2声204音の歌詞・音高・開始・長さを往復し、VSQXではベロシティも照合。予備小節を除いた拍子とテンポの変更はSDKで1920 tickに戻ります。歌手、発音、調声、ミックス、ID、末尾の無音、区切りは保持しません。原本を残し、警告を確認してから採用してください。
+- English · Import all voices into an editable score. Each format matched two voices and 204 notes including lyrics, pitch, onset and length, plus velocity for VSQX. The SDK restores the VSQX meter and tempo change at tick 1920 after removing the count-in. Keep originals and review losses before acceptance.
+- Español · Importe todas las voces a una partitura editable. Cada formato conservó dos voces y 204 notas con letra, altura, inicio y duración, además de velocidad en VSQX. Tras quitar el compás previo, el SDK recuperó ambos cambios en el tick 1920. Conserve los originales y revise las pérdidas de cantante, fonemas, ajustes, mezcla, identificadores, silencio final y agrupación.
+- 简体中文 · 全部声部导入可编辑的乐谱。每种格式核对两声部 204 音的歌词、音高、起点和时长，VSQX 另核对力度。去掉预备小节后，SDK 将变拍与变速还原至 1920 tick。请保留原件，确认歌手、发音、调声、混音、标识、结尾静音及分组的损失。
+
+| Input | Accepted layout · 対応範囲 · Alcance · 范围 |
+|---|---|
+| SVP 113 | JSON + optional NUL, 1 mainGroup/track, no offsets or library, exact PPQ 480…960000, generated title |
+| VSQX 4 | UTF-8, 480 PPQ, 1 preMeasure, 1 vsPart/track, no CC or WAV |
+| USTX 0.6 | 480 PPQ, 1 ordered part/track, one JSON value per top-level key on the same line, no wave parts |
+
+Up to 4 MiB, 16 monophonic tracks, 8192 notes. Omit `trackIds`. Re-encoding must match tracks, events, tempos and bar-aligned meters. Review `VOCAL_NOTES_ONLY` and `report.notPreserved` for discarded singer, phonemes, tuning, mixer, identifiers, grouping and trailing silence. Use fallback for `PART_LAYOUT` or `OFF_GRID`. Reject invalid `PART_BOUNDS`. The VSQX third-party risk below remains.
+
+[DAWproject comparison](../../../../../../examples/sdk/conversion-host/compare_daw.py) uses trusted flat fixtures only. On Windows x64 an independent native test executable reopened and saved both SDK outputs from `arrangement-zip@1`. The 1-lane and 9-lane cases matched 2 and 2049 notes including duplicates, pitch, channel, attack and release velocity at 7 bits, clip enable, position and duration rounded to 960 PPQ, and the one WAV by SHA-256. XML formatting and mixer floats can differ. This does not verify live project mapping, undo, macOS or application integration.
+
+<a id="voice-parts"></a>
+### voices-v1 · all / lead / chorus
+
+[Implementation](../../../../../../sdk/python/src/ostf_sdk/_vocal_arrangement.py) · [Fixture](../../../../../../examples/sdk/singing/voices.ostf) · [Tests](../../../../../../sdk/python/tests/test_conversion_worker.py) · [External comparison](../../../../../../examples/sdk/conversion-host/check_external.py)
+
+- 日本語　同じトラックで歌う主旋律とコーラスを分けて書き出します。同じ音符を複数の歌手に割り当てた場合、各声部の歌詞を優先し、指定がない場合に限り共通の歌詞を使います。歌手の指定がない音は別の声部として警告します。音源や調声は引き継ぎません。
+- English · Export lead and backing voices separately even on a shared track. Per-voice words override unscoped lyrics on shared notes. On multi-voice tracks, unassigned notes form a separate line with a warning. Voice banks and tuning are excluded.
+- Español · Exporte la voz principal y los coros por separado aunque compartan pista. La letra de cada voz tiene prioridad sobre la común. En pistas con varias voces, las notas sin asignar forman una línea aparte con aviso. Se excluyen bancos de voz y ajustes de afinación.
+- 简体中文 · 同一轨道的主唱与伴唱可分别导出。共用音符优先使用各自声部的歌词，未指定时才使用通用歌词。多声部轨道中未分配的音符单独成行并提示。不包含音源和调声。
+
+```json
+{"v":1,"op":"preview","source":"ostf@6.0.0","target":"svp@113","options":{"profile":"voices-v1","parts":"lead","primaryTrackId":"lead"}}
+```
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe ../singing/voices.ostf ostf@6.0.0 svp@113 --parts lead --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe ../singing/voices.ostf ostf@6.0.0 vsqx@4 --parts chorus --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe ../singing/voices.ostf ostf@6.0.0 ustx@0.6 --parts all --primary-track lead --accept-loss
+python check_external.py --score input.ostf --prefix combined --parts lead.svp chorus.svp
+```
+
+Probe `parts` on the voices-v1 route. Omit it to keep the existing single-owner policy. Supported source editions and target clocks are unchanged. The part selector is also available for supported score projections from OSTFP. Recheck the current score and selection on acceptance. The example client confirms equality and never saves a project.
+
+1. Set `parts` to `all`, `lead` or `chorus`. An optional `primaryTrackId` overrides the song's primary melody ID for this request. Otherwise, absent that ID, use the first lead or melody track. The only voice on a primary track is lead. With multiple voices, lead or melody roles and a first unlabelled voice on that track are lead. Without a primary track, lead or melody voice roles qualify. Other eligible voices are chorus. No pitch-based classification.
+2. Explicit `trackIds` also nominate pitched tracks for export. Without that selection use voices, lyrics, primary track or vocal/backing track roles. Omit drums, fixed triggers and inactive notes. Further restrict by `voiceIds` only when all requested voices should contribute to the selected part. No match returns `NO_NOTES` or `EMPTY_VOICE`.
+3. Use performance note IDs and scoped lyric links to assign shared notes. For a multi-voice track, an unassigned line is lead on the primary track and chorus elsewhere. Review `SHARED_NOTE`, `JOINED_LYRICS`, `UNASSIGNED_VOICE` and exclusion warnings. A scoped unit must belong to the voice document. A link spanning included and excluded notes returns `PARTIAL_ALIGNMENT` to avoid shifting syllables.
+4. Up to 8192 output notes after expansion, 16 monophonic lines. In output order, `report.lanes` gives `trackId`, nullable `voiceId`, `part` and one-based `line` within the voice. These IDs belong to the host report and cannot be inferred from imported files.
+
+| Windows x64 · source | Lead · 主旋律 | Chorus · コーラス | All · 全声部 |
+|---|---:|---:|---:|
+| Core 6.0.0 fixture, all three formats | 8 | 16 | 24 |
+| Core 5.1.0 external comparison | 194 | 10 | 204 |
+| Core 5.2.0 shared singing / humming track | 2 | 2 | 4 |
+
+The external check uses trusted local combined.svp, combined.vsqx and combined.ustx files. Separate SVP files matched directly. VSQX and USTX subsets matched the corresponding tracks of the checked combined export. Also checked active takes, reversed note IDs and melisma in the 5.2.0 examples. This measures note and lyric exchange. Playback, live selection state, voice models and macOS remain unverified.
+
+### voices-v1
+
+```json
+{"v":1,"op":"preview","source":"ostf@6.0.0","target":"svp@113","options":{"profile":"voices-v1","voiceIds":["v.lead"],"fallbackLyric":"la"}}
+```
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 svp@113 --voice v.lead --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 vsqx@4 --voices-v1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 ustx@0.6 --voices-v1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 dawproject@1.0 --accept-loss
+```
+
+[Score](../../../../../../examples/sdk/singing/voices.ostf) · [Editable arrangement](../../../../../../examples/sdk/conversion-host/arrangement.json) · [Encoder](../../../../../../sdk/python/src/ostf_sdk/_vocal_arrangement.py)
+
+- Match source, target **and profile** in capabilities. Route limits supersede legacy top-level clock and track limits. The built-in encoder accepts projections of standalone OSTF 5.1.0, 5.2.0, 5.4.0 and 6.0.0. No edition upgrade, full schema validation or take resolution. Pass resolved enabled clips. With Core 6.0.0, omitting the profile for VSQX and USTX still selects LibreSVIP.
+- Up to 64 input tracks, 16 output lines, integer PPQ 1–1,000,000. Optional top-level `trackIds` narrows the selection before `voiceIds`. Use explicit tracks when there are no declared voices. Voice assignment uses performance and alignment references, then a unique voice on the track. Overlaps open additional monophonic lines. Equal groups pair in time order where timestamps exist, otherwise unit order. Unequal groups concatenate text then use hyphens. Missing words use pronunciation, then hum “m” or fallback. No singer, tuning or phoneme transfer. VSQX uses placeholder “a” and velocity default 64.
+- Step tempo, meter at bar boundaries. Start and end round independently to nearest tick, ties up. SVP 113 uses 705600000 blick per beat and trailing NUL. VSQX 4 and USTX 0.6 use 480 PPQ. VSQX adds one initial measure and centi-BPM rounding. USTX writes `time_signatures` for LibreSVIP 2.9.3. The reference file used singular `time_signature`. Collapsed notes and mid-bar changes are unsupported.
+- **注意**　VSQXで拍子が変わる場合は `METER_READER_RISK` を確認してください。4/4から3/4への変更と同時にテンポを変えた例で、先頭小節を除く変更位置は1920 tickですがLibreSVIP 2.9.3では2400 tickでした。互換性を要する場合は既存経路を維持してください。
+- Reader caveat / Precaución / 注意　VSQX 4/4 → 3/4, 1920 → 2400 ticks in LibreSVIP 2.9.3. Keep fallback / Mantenga la ruta anterior / 保留原有路径. SVP reader adds a bar to later meter and tempo events. USTX reader adds 1920 ticks to later tempos.
+
+### arrangement@1
+
+```json
+{"v":1,"op":"preview","source":"dawproject@1.0","target":"arrangement@1","options":{"resolveNotes":true}}
+```
+
+- Reverse source and target and omit options to export. This UTF-8 JSON structure is a worker payload, outside OSTF Core. `version` is integer 1, `title` a string or null, `project` an ordered tree of `[element, stringAttributes, children]`, `assets` a map of safe audio/*.wav member names to base64 PCM WAV bytes. All four keys are required. See the [field whitelist](../../../../../../sdk/python/src/ostf_sdk/_arrangement_archive.py). Max 64 assets, 4 MiB aggregate expanded members, 4 MiB per frame including JSON/base64 expansion, depth below 12. No filesystem extraction. Re-encoding changes ZIP layout and XML formatting.
+- Preserve channel, velocity and release, clip offsets, loops, referenced Notes, markers, mixer and linear or held pan and held tempo points. Optional `resolveNotes` materializes note loops and shared references, clips gates to the window and converts seconds on Clips through the tempo map. Limit 32768 source visits plus expanded events. The [example](../../../../../../examples/sdk/conversion-host/arrangement.json) repeats its one stored note at beats 2 and 4. Unit changes, reference removal and excluded notes are losses. The default profile excludes FLAC/AIFF. See normalizeAudio below. No general plug-in graph or complete XSD validation at runtime. The host still needs to bind the tree to live state.
+- ホストは `project` の各要素を「要素名・文字列属性・子要素の配列」として読みます。`assets` のWAVとトラックの関連付け、保存承認、編集中データへの反映はホスト側です。`resolveNotes` を省くとループ・参照を保持し、指定すると音符を展開します。元のループ構造は失われます。
+
+### Windows x64 evidence
+
+CPython 3.12.14, MSVC C++20, [49 worker tests](../../../../../../sdk/python/tests/test_conversion_worker.py), 10 CLI tests, 51 installed-client transactions with optional codecs and 5 render tests. Optional LibreSVIP 2.9.3 independently reopened three exports. [External comparator](../../../../../../examples/sdk/conversion-host/check_external.py) accepts trusted local files only. Run `python check_external.py --score input.ostf --prefix reference --schemas XSD_DIR a.dawproject b.dawproject` with reference.svp, reference.vsqx and reference.ustx in the emitted subset. External files are not redistributed.
+
+<a id="mix-loop"></a>
+### DAWproject 1.0 · mixer and audio loops
+
+[Fixture](../../../../../../examples/sdk/conversion-host/mixer.json) · [Comparison](../../../../../../examples/sdk/conversion-host/check_mixer.py) · [Worker tests](../../../../../../sdk/python/tests/test_conversion_worker.py)
+
+- 日本語　トラックとマスターの音量、ミュート、ソロ、パンの直線・段階補間を保持します。音声ループの再生位置が必要な場合は下の2項目を指定してください。元のクリップを残したまま最大256区間を返します。区間を個別に鳴らす場合は、元のループを重ねて再生しないでください。
+- English · Preserve track and master levels, mute, solo and linear or held pan. Request both options below to plan up to 256 audio intervals without changing the clip. Play either the source loop or the intervals once.
+- Español · Se conservan volumen de pistas y salida, silencio, solo y panorama lineal o escalonado. Las dos opciones devuelven hasta 256 intervalos sin modificar el clip. Reproduzca el bucle original o los intervalos una sola vez.
+- 简体中文 · 保留轨道与主输出音量、静音、独奏、线性或阶梯声像。使用下方两个选项可得到最多 256 个播放区间，原片段保持不变。请避免同时播放原循环和展开后的区间。
+
+```json
+{"op":"preview","v":1,"source":"dawproject@1.0","target":"arrangement@1","options":{"normalizeAudio":true,"resolveAudioLoops":true}}
+```
+
+```sh
+python check_mixer.py --write cases
+python -m ostf_sdk.conversion_demo ./client.exe cases/loop.dawproject dawproject@1.0 arrangement@1 --resolve-audio-loops --accept-loss
+python check_mixer.py --saved saved-mixer.dawproject saved-loop.dawproject
+```
+
+Use a new directory for the first command. The last command takes trusted copies saved independently with the loop materialized. The demo flag sets both options. Probe `panInterpolation`, `volumeUnits` and the input route options for `arrangement@1` or `arrangement-zip@1`. Existing clients can omit the loop option. A normalized import then still rejects loops with `AUDIO_LOOP`. The unmodified tree remains available through ordinary import for supported WAVs.
+
+`report.mixer` counts channels including masters, master strips, dB levels, linear and held pan points and mixed pan curves. Follow each Target parameter ID to the channel Pan. Preserve per-point modes or keep the existing route on `MIXED_PAN_INTERPOLATION`. Tempo points require hold. Negative gain values are accepted only in decibels. No effects or graph rendering.
+
+Loop offsets and bounds are seconds on the sample grid. An offset at or after loop end wraps into the loop. An earlier intro plays once. The final interval stops at the transport-derived duration rounded to the nearest sample. `LOOP_GRID` rejects fractional source frames, `AUDIO_RANGE` rejects an out-of-bounds region, `AUDIO_WINDOWS` limits all clips together. Apply clip fades once at the outer boundaries. The reported windows do not bake in fades, gain, mute or pan.
+
+Windows x64, installed wheel, independent native read and resave, both XML schemas checked on SDK output. Track −6 dB and master −3 dB matched after conversion to linear gain within 0.000001. Routing to master, mute, solo, normalized pan 0.25 → 0.8 at beats 0 and 3 matched. The 24 kHz loop crosses 120 → 90 BPM at beat 4.
+
+| Start beat · 開始拍 · Pulso · 起拍 | Source frame · 素材位置 · Origen · 源帧 | Frames · 長さ · Duración · 帧数 | Resaved ticks · 再保存 · Guardado · 重存 (960 PPQ) |
+|---:|---:|---:|---:|
+| 3.990 | 48 | 96 | 3830–3838 |
+| 3.998 | 24 | 120 | 3838–3846 |
+| 4.006 | 24 | 120 | 3846–3853 |
+
+Source offsets matched and both endpoints of each interval matched after rounding to ticks. This comparison does not verify rendered sound or live host state.
+
+<a id="clip-render"></a>
+### DAWproject 1.0 · PCM24 clip export
+
+[Renderer](../../../../../../sdk/python/src/ostf_sdk/_clip_render.py) · [Sample comparison](../../../../../../examples/sdk/conversion-host/check_clip_render.py) · [Worker tests](../../../../../../sdk/python/tests/test_conversion_worker.py)
+
+- 日本語　音声クリップを選んでトリム、ゲイン、拍単位のフェード、秒単位のループを24ビットWAVに反映し、DAWprojectに埋め込みます。別のクリップが同じ素材を使うときは元のWAVも残します。設定は後から個別に編集できなくなるため原本を保管し、飽和と末尾の無音を確認してください。音程と時間の変更は[追加指定](#clip-warp)を参照してください。
+- English · Select audio clips for a portable DAWproject with trims, gain, beat fades and second-based loops printed to 24-bit WAV. Keep originals for editable settings. Other references retain the source WAV. Check for clipping and padded silence. See [pitch and timing](#clip-warp) for optional edits.
+- Español · Aplique recortes, ganancia, fundidos en pulsos y bucles en segundos a los clips elegidos y guárdelos en WAV de 24 bits dentro del DAWproject. Las demás referencias conservan el WAV original. Guarde los ajustes originales y revise la saturación y el silencio final. Véase [tono y tiempo](#clip-warp).
+- 简体中文 · 选择音频片段，将裁切、增益、按拍淡入淡出及按秒循环写入 24 位 WAV 并嵌入 DAWproject。其他片段引用的原始 WAV 保留。请另存原始编辑参数并检查削波和尾部补零。参见[音高与时间](#clip-warp)。
+
+```sh
+python check_clip_render.py --write prints
+python -m ostf_sdk.conversion_demo ./client.exe prints/source.json arrangement@1 dawproject@1.0 --render-clip "$(cat prints/edit.json)" --accept-loss
+python check_clip_render.py --saved independently-saved.dawproject
+```
+
+Run from this example directory in a POSIX shell with the installed wheel and compiled client. Use a new directory for the first command. The last command takes a trusted independent resave of `prints/rendered.dawproject`. The Python fixture is portable, and the [installed check](../../../../../../examples/sdk/conversion-host/check_installed.py) passes the JSON argument directly on Windows.
+
+Probe `renderClips` in the export route options. The frame body remains the editable arrangement JSON or the opt-in `arrangement-zip@1` bundle. Omit the option for ordinary archive export. The default frame ceiling is 4 MiB. Only a worker launched with `--large-media` advertises 76 MiB, with separate route limits.
+
+```python
+from hashlib import sha256
+
+edit = dict(clip=0, sourceSha256=sha256(wav_bytes).hexdigest(), gainDb=-6)
+request = dict(v=1, op="preview", source="arrangement@1", target="dawproject@1.0",
+               options=dict(renderClips=[edit]))
+```
+
+- Use 1–64 distinct zero-based Clip indices in XML document order including note clips. Select audio only. Bind each to the SHA-256 of its complete WAV bytes. A mismatched digest returns stale with `ASSET_CHANGED`. Recheck the entire current input and edits at acceptance. Cancel discards the staged candidate.
+- Mono or stereo PCM16/24, original sample rate. Use beat placement, seconds for content and beat fades. Optional `gainDb` defaults to 0, range −100 (silence) to +24. The optional positive integer `sourceFrames` limits the source after playStart for non-loop clips. The timeline duration sets the output length. Start and end round separately to sample frames. Unused output frames are zero. Sample-aligned loop bounds use an exclusive end. Fades multiply across the entire clip using the step tempo map. Keep clip enable and mixer state separate.
+- `report.renderedClips` identifies each clip, sample rate, frame count, WAV SHA-256, padded frames and clipped channel samples. Check `RENDERED_CLIPS` and `PCM_CLIPPED`. Rendered clips start at source frame zero without repeated loop or fade attributes. Matching output assets share a digest path. Original handles, edit controls and WAV metadata can be lost.
+- Reject fractional frame positions beyond 0.000001 frame (`SOURCE_GRID`), incompatible loop trim (`LOOP_TRIM`), unsupported edit keys (`EDIT`) and oversized output (`RENDER_BYTES`). Large mode budgets 16 MiB per WAV and 64 MiB combined. Keep the existing path for effects, unsupported mappings, clocks or larger assets.
+- Windows x64 · 24 kHz mono test ramp, −6 dB, beats 3.75–4.375 crossing 120 → 90 BPM, 0.5-beat fade-in and 0.125-beat fade-out. All 9000 samples matched the independent calculation within one PCM24 unit. Both XML schemas passed. A standalone native reader saved the embedded WAV byte-for-byte. Live playback and macOS remain unverified.
+
+<a id="clip-warp"></a>
+### DAWproject 1.0 · clip pitch and timing
+
+[Timing](../../../../../../sdk/python/src/ostf_sdk/_clip_warp.py) · [C++20 source](../../../../../../sdk/python/src/ostf_sdk/clip_stretch.cpp) · [Dependency hashes and build](../../../../../../examples/sdk/conversion-host/build_clip_stretch.py) · [Measurement](../../../../../../examples/sdk/conversion-host/check_clip_warp.py)
+
+- 日本語　通常の速度変更では音程も変わります。指定区間の移調と音程を保った伸縮には、別途ビルドする任意モジュールを使用します。切り取り後の素材を移調し、時間位置を変更してからゲインとフェードを適用します。出力は編集を反映した24ビットWAVです。後で修正できるように素材と編集設定を残してください。
+- English · Rate changes also change pitch. Build the optional module for regional transposition or pitch-preserving stretch. Transpose trimmed samples, map time, then apply gain and fades. Keep source assets and edit settings alongside the printed PCM24 WAV.
+- Español · Al cambiar la velocidad también cambia el tono. Compile el módulo opcional para transponer regiones o estirar manteniendo el tono. Tras recortar, se transpone, se ajusta el tiempo y se aplican ganancia y fundidos. Conserve el original y los ajustes junto al WAV de 24 bits.
+- 简体中文 · 普通变速也会改变音高。分段移调及保调变速需要另行构建可选模块。先裁切并移调，再映射时间，最后应用增益和淡入淡出。请在输出 24 位 WAV 后保留原素材及编辑参数。
+
+Add fields to one `renderClips` edit. The following uses the digest of the complete original WAV. Beat units are quarter notes. The normalized coordinates are fractions, independent of PPQ.
+
+```python
+from hashlib import sha256
+
+edit = dict(clip=0, sourceSha256=sha256(wav_bytes).hexdigest(),
+            pitchRanges=[dict(start=0, end=0.5, semitones=3)],
+            warp=dict(cycleBeats=3, markers=[[0.5, 0.25]], preservePitch=True))
+```
+
+| Field | Contract |
+|---|---|
+| `pitchRanges` | Up to 4096 sorted, non-overlapping ranges on the trimmed source. Start and end in [0,1], end exclusive, integer semitones −24…24. Crossfade both edges for up to 5 ms. |
+| `warp.cycleBeats` | Positive duration of one pass, minimum 0.000001 beat. Zero or omitted plays at native rate. |
+| `warp.markers` | Up to 128 pairs of timeline and source fractions strictly increasing between implicit [0,0] and [1,1]. Requires a cycle. Linear between markers. |
+| `warp.phase`, `warp.loop` | Initial cycle fraction 0…1 and repeat flag. Defaults 0 and false. Use the trimmed source for repetitions. Remove native loopStart and loopEnd before selecting this mapping. |
+| `warp.leadingBeats`, `warp.limitBeats` | Initial silence and optional one-shot limit from source onset. Defaults zero. A positive limit cannot be combined with loop. |
+| `warp.preservePitch` | Defaults false. True requires cycleBeats and the native module. Each pass restarts processing at the loop boundary. |
+
+Query export route capabilities for `rateWarp`, `pitchRanges`, `preservePitch` and `stretchBackend`. Use the original route on `STRETCH_REQUIRED` or unsupported clocks. Reject overlapping pitch ranges, reversed markers, sub-sample ranges and duplicate loop controls. No automatic substitution of a rate change for requested pitch preservation. The native path accepts 8000–192000 Hz, up to 4096 DSP passes per request. Across selected clips the timing path permits 32 × 2²⁰ source channel samples. DSP work is capped at 128 × 2²⁰ channel samples counting the processed range or whole source per warp pass plus a quarter-second allowance per pass. Output byte ceilings still apply.
+
+Review `PRINTED_TIMING` and `report.renderedClips` fields `leadingFrames`, `paddedFrames` (tail only), `pitchRanges` (active count), `pitchPreserved` (warp mode) and `nativeStretch`. The output retains the resulting samples. The original timing controls and interval boundaries cannot be recovered from that WAV.
+
+#### Optional local build
+
+Use a fresh writable virtual environment with the branch wheel. No native library or third-party headers are included. The wheel contains the C++ source. Run from this example directory with an x64 MSVC C++20 developer prompt on Windows. Supply a trusted [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) 1.3.2 header tree with [Linear](https://github.com/Signalsmith-Audio/linear) under `signalsmith-linear`. The build script verifies exact bytes for all three headers and both MIT notices before compiling. It places the module and notices beside the SDK in that environment. Retain both notices when redistributing. The worker loads only its package-local module. Start a fresh worker after installation. Do not take library paths from project files.
+
+```sh
+python check_clip_warp.py --write rate-test --client ./client.exe
+python build_clip_stretch.py PATH_TO_PINNED_HEADERS
+python check_clip_warp.py --write native-test --client ./client.exe --native
+```
+
+Each measurement needs a new directory. The client runs preview and acceptance. The example also writes the independently generated candidate for inspection. The C++ source and compiler invocation for macOS are unverified.
+
+| Windows x64 · synthetic stereo 24 kHz | Frames | Left Hz | Right Hz |
+|---|---:|---:|---:|
+| Native-rate source | 24000 | 440 | 660 |
+| Three beats at 120 BPM, rate change | 36000 | 293.64 | 440 |
+| +12 semitones | 24000 | 880 | 1320 |
+| Three beats, marker [0.5,0.25], preserve pitch | 36000 | 440 | 660 |
+
+Frequency estimates use positive zero crossings away from the edges. All three outputs passed both XML schema checks and retained identical WAV bytes after independent native resave. On the same machine, a separate reference build of the audio core used the same headers, default preset, seed 0 and 256-frame blocks. For +12 semitones the maximum absolute float difference over 48000 channel samples was 1.49 × 10⁻⁸ (0.125 PCM24 unit). Both 72000-sample warp outputs matched exactly. This comparison covers these signals and settings only. Full session playback, plug-in graphs and live host integration remain unverified.
+
+<a id="clip-timing"></a>
+### DAWproject 1.0 · Warps, references and playStop
+
+[Implementation](../../../../../../sdk/python/src/ostf_sdk/_daw_timing.py) · [Comparison](../../../../../../examples/sdk/conversion-host/check_daw_timing.py) · [Tests](../../../../../../sdk/python/tests/test_conversion_worker.py)
+
+- 日本語　編集を続ける場合はオプションを省略し、ワープ点・共有参照・再生終了位置を残します。再生用の区間が必要なら `resolveClipTiming` を指定します。音声は同じ素材を参照したまま、クリップごとに使う区間を計算します。音符はループ途中から始まる音の残りも取り出せます。編集情報を音声化すると元のワープ点は復元できないため原本を残してください。
+- English · Omit options for editable timing. Request `resolveClipTiming` for playback bounds. Shared clips keep one asset and receive separate source intervals. Note expansion includes partial gates. Retain the original before printing the mapping to PCM.
+- Español · Sin opciones se conservan los puntos, las referencias y el fin de reproducción. Con `resolveClipTiming` se calculan los intervalos por clip sin duplicar el audio. La expansión incluye las notas que ya sonaban al empezar el bucle. Guarde el original antes de generar PCM.
+- 简体中文 · 不传选项可保留变速点、共享引用及播放终点。指定 `resolveClipTiming` 后，各片段单独计算播放区间，仍共用音频素材。音符循环可保留起点前已发音的剩余部分。写入 PCM 前请保留原件。
+
+```json
+{"v":1,"op":"preview","source":"dawproject@1.0","target":"arrangement@1","options":{"resolveClipTiming":true,"normalizeAudio":true,"resolveNotes":true}}
+```
+
+```sh
+python check_daw_timing.py --write timing --client ./client.exe
+python -m ostf_sdk.conversion_demo ./client.exe timing/source.dawproject dawproject@1.0 arrangement@1 --resolve-clip-timing --normalize-audio --resolve-notes --accept-loss
+python check_daw_timing.py --write stretched --native --client ./client.exe
+python check_daw_timing.py --write comparison --saved independently-printed.dawproject
+```
+
+Use new directories. Add `--native` for a stretch comparison with the [optional processor](#clip-warp). The external reader must open source.dawproject and print its two clips. The last command compares decoded stereo WAV samples, beat positions and frame counts. It fails above two PCM24 units. It takes a trusted test file only.
+
+- Probe `embeddedWarps`, `audioReferences`, `playStop` and the input route option `resolveClipTiming` on both editable profiles. With no options the round trip preserves supported XML fields and WAV bytes. ZIP layout and XML formatting can change.
+- Request timing resolution before editing shared sources. This expands references to Audio or Warps, removes copied IDs and keeps the File path shared. The source timeline stays addressable. `playStop` minus `playStart` sets the playable duration capped by the clip duration when both exist. For second-based placement specify content units. Beat/second conversion follows held tempo changes. Inspect `report.clipTiming` counts, `CLIP_TIMING_RESOLVED` and `report.notPreserved` before accepting. Repeated content with playStop is unsupported.
+- Use `normalizeAudio` with timing resolution for `report.audioWindows`. A warped window identifies the trimmed source in frames. Its `warp` describes cycle length in beats, pitch preservation and normalized interior markers. Interpolate at both trim boundaries, then round source endpoints to frames. The source frame count can differ from the rendered length.
+- A Warps timeline must contain one Audio followed by at least two strictly increasing Warp points, with beats on the timeline and seconds in source content. The map must span the visible clip. Use repitch (default) or stretch. Nested timelines, looping a Warps container, unknown algorithms and extrapolation are unsupported. At most 128 interior markers per visible range, 32768 visited warp points, 4 MiB expanded reference XML and 256 reported windows per operation. The response header ceiling also applies.
+- On export of a resolved project, select the clip index and WAV digest through [renderClips](#clip-render). The SDK derives the trim and mapping. A second warp or sourceFrames override returns `WARP_CONFLICT`. Without a native processor the stretch map can still be preserved, but printing it returns `STRETCH_REQUIRED`. Invalid order, uncovered intervals and invalid source bounds return `WARP_ORDER`, `WARP_COVERAGE` or `WARP_RANGE`.
+- For note clips, `resolveNotes` plays an intro once, wraps offsets past loop end and clips each gate at both ends of every pass. The first pass can begin partway through a note. Shared note content is materialized within the existing expansion limit.
+
+| Windows x64 · stereo 24 kHz | Source frames [start, end) | Rendered frames | Max PCM24 delta, repitch / stretch |
+|---|---:|---:|---:|
+| Beat 1 · 2 beats at 120 BPM | [2000, 18000) | 24000 | 1 / 1 |
+| Beat 4 · 3 beats at 90 BPM | [0, 24000) | 48000 | 0 / 1 |
+
+The independent native file test and the SDK each printed the source. Both source and output passed Project.xsd and MetaData.xsd in both modes. For the note fixture with loop [1,3), the stored offsets 0, 1.5 and 3.5 produced matching onsets and lengths in all three cases. These results exclude the live application and macOS.
+
+Studio test output comparison on disk, separate from the independent SDK fixtures. The 5.1.0 score member at 960 PPQ yielded 194 lead and 10 backing notes. Track names, integer onset, duration, pitch, lyrics, clock maps and VSQX velocity matched in all applicable files. No byte identity claim across encoders. Two DAWproject archives with 2 and 2049 notes preserved the model and one 192044-byte WAV exactly. Both regenerated archives passed Project.xsd and MetaData.xsd. The live application, session mix mapping, unsaved edits, macOS arm64, editor playback and product integration remain unverified. Keep existing handling where limits apply and until live integration is verified.
+
+<a id="midi"></a><a id="midi.ja"></a><a id="midi.es"></a><a id="midi.zh"></a>
+### MIDI events / MIDIイベント / Eventos MIDI / MIDI 事件
+
+- 日本語　`smf@0` または `smf@1` と `midi-events@1` を双方向に変換します。歌詞のない演奏、テンポ、拍子、チャンネルとコントローラーも扱います。時刻は絶対tickです。ホストで発音開始と終了を対応付けてください。SysExは未解釈のまま保持し、機器には送信しません。
+- English　Exchange SMF 0 or 1 with ordered absolute-tick events. Hosts pair note starts and ends. SysEx is opaque and never sent.
+- Español　Intercambia SMF 0 o 1 con eventos ordenados en pulsos absolutos. El anfitrión asocia inicios y finales. SysEx se conserva sin transmitirlo.
+- 简体中文　SMF 0 或 1 与按绝对 tick 排序的事件互转。宿主负责配对音符起止。保留 SysEx 原始内容，不发送到设备。
+
+[Example](../../../../../../examples/sdk/conversion-host/midi.json) · [Implementation](../../../../../../sdk/python/src/ostf_sdk/_midi_events.py)
+
+```json
+{"v":1,"op":"preview","source":"smf@1","target":"midi-events@1"}
+```
+
+Reverse the pair for writing, keeping the same format. No options. Payload fields are integer `version=1`, `format=0|1`, `ppq=1..32767` and `tracks`, an array of ordered event arrays. Each event carries integer `tick`, integer `status` and lowercase hex `data` excluding delta, status and length. Only status 255 also requires integer `meta`. Preserve equal-tick ordering, final end-of-track and raw text bytes. One track for format 0, 1–256 for format 1, 65536 events total, 4 MiB frames including JSON. Running status expands. SMPTE and format 2 are unsupported. No semantic note pairing, playback, MIDI port or direct Core conversion. The existing [vocal MIDI example](../singing/import-smf.md) handles a different subset. Its 452-byte running-status sample re-encoded as 476 bytes and reimported to identical score bytes.
+
+### notation-v1
+
+- 日本語　`ostf@6.0.0` と `musicxml@4.0` または `mxl@4.0` を往復できます。`score-pdf@1` はト音記号1声の印刷用書き出し専用です。PDF認識・編集データ保持は対象外です。
+- English　Exchange MusicXML or MXL with Core. Print a single treble voice to PDF. No PDF recognition.
+- Español　Intercambia MusicXML o MXL con Core. Exporta una voz en clave de sol a PDF. Sin reconocimiento PDF.
+- 简体中文　MusicXML 或 MXL 与 Core 互转。PDF 只导出高音谱号单声部，不识别 PDF。
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe choir-input.musicxml musicxml@4.0 ostf@6.0.0 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe score.ostf ostf@6.0.0 mxl@4.0 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe meadow.ostf ostf@6.0.0 score-pdf@1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe midi.json midi-events@1 smf@1 --accept-loss
+```
+
+[Choir](../../../../../../examples/sdk/musicxml-playback/choir-input.musicxml) · [Print input](../../../../../../examples/sdk/score-pdf/meadow.ostf) · [Bindings](../../../../../../sdk/python/src/ostf_sdk/_notation_worker.py)
+
+No options. Use the [existing MusicXML profile](../musicxml-playback/export.md) for 1–8 aligned parts with up to two voices each, XML or single-score MXL input up to 1 MiB. Accept regenerated IDs and clip layout. Check `projectionChecked`. The [PDF profile](../score-pdf/README.md) supports 1–64 bars of 3/4 or 4/4 and reports `structureChecked`. The target suffix denotes worker profile version. SDK extra pins ReportLab 4.4.9. Local worker ran with 4.4.10. Absent or other versions give `CODEC_REQUIRED`. Tested a one-page 16-bar PDF and two-voice XML/MXL on Windows x64. No live application, editor or macOS evidence.
+
+<a id="score-midi"></a><a id="score-midi.ja"></a><a id="score-midi.es"></a><a id="score-midi.zh"></a>
+### Score MIDI / スコアとMIDI / Partitura y MIDI / 乐谱与 MIDI
+
+**日本語**　スコアから直接 SMF 0・1 を作成し、SMF から新しい Core 6.0.0 スコアを作成できます。読み込みでは元トラックとチャンネルの組ごとに分割します。同じ音高の重複は既定で拒否します。開始順に終了させる場合だけ `overlap=fifo` を指定してください。チャンネル10をドラムとして扱う場合も明示します。歌詞やメタデータはイベント経路で別途保持してください。
+
+**English**　Write SMF 0/1 directly from scores or build a new Core 6.0.0 score per file. Pair notes within each track and channel. Overlaps of the same pitch require explicit first-in-first-out pairing. Preserve raw lyrics separately through the event route.
+
+**Español**　Convierta la partitura a SMF 0/1 o cree una partitura Core 6.0.0. Se agrupa por pista y canal. Los solapamientos de la misma altura requieren selección FIFO. Conserve la letra mediante la ruta de eventos.
+
+**简体中文**　将乐谱导出为 SMF 0/1，或从 MIDI 按轨道和通道配对音符，生成 Core 6.0.0。重叠同音需明确选择 FIFO。歌词请通过事件接口另存。
+
+[Implementation](../../../../../../sdk/python/src/ostf_sdk/_score_midi.py) · [Independent fixture](../../../../../../examples/sdk/singing/voices.ostf)
+
+```json
+{"v":1,"op":"preview","source":"ostf@6.0.0","target":"smf@1","trackIds":["lead"],"options":{"channels":{"lead":1},"missingVelocity":92}}
+```
+
+```json
+{"v":1,"op":"preview","source":"smf@0","target":"ostf@6.0.0","options":{"overlap":"fifo","drumChannels":[10]}}
+```
+
+- Match `score-midi-v1` by direction. Export reads resolved 5.1.0, 5.2.0, 5.4.0 and 6.0.0 projections. Import writes 6.0.0. No general edition conversion. Limits include PPQ 1–32767, 64 score tracks, 65536 wire events, 4 MiB per frame. Export needs an explicit duration at most 268435455 ticks. Use the event route for exact text bytes, arbitrary meta events and SysEx.
+- Channel precedence is event, explicit track map, track MIDI channel, then one-based track index or 10 for drums. Disabled material is omitted. Notes use order 0 for off and 2 for on. Controls default to 1. Supported controls include pressure, program, pitch bend, controller and mode. Step BPM rounds to integer microseconds per quarter. Absent initial import clock defaults to 120 BPM and 4/4 where needed.
+- `overlap` defaults to `reject`. Explicit `fifo` emits `AMBIGUOUS_GATE` for overlaps. FIFO cannot recover arbitrary nested same-key gates. Check the preview before accepting. A missing end, orphan end or zero length is invalid. Default `drumChannels` is empty. Drum slots use custom MIDI mappings. Imported titles, IDs, routing, same-tick control order, clip layout, audio and expression may differ. Import checks generated Core with the SDK inspector. Export reopens and compares the wire events.
+- Run `python check_external.py --performance input.ostf` to compare a resolved score with channels and drum channel 10. Windows x64, PPQ 960, eight tracks, 1914 notes each way in each format. Compared channel, key, start, duration and both velocities exactly as a multiset with FIFO selected. This checks the SDK against the original score, without launching Studio.
+
+<a id="chordpro"></a><a id="chordpro.ja"></a><a id="chordpro.es"></a><a id="chordpro.zh"></a>
+### ChordPro
+
+- 日本語　コード、セクション、主歌詞のフレーズを小節ごとに書き出します。位置のない歌詞は末尾にまとめます。最初のテンポと拍子のみをヘッダーに記録します。
+- English　Write chord labels and primary lyric phrases by bar. Untimed text follows the timed lines. Only the initial meter and tempo go in the header.
+- Español　Exporta acordes y frases principales por compás. Las frases sin posición van al final. Solo incluye el tempo y compás iniciales.
+- 简体中文　按小节导出和弦与主要歌词，未定位的歌词放在末尾。仅记录初始速度和拍号。
+
+[Writer](../../../../../../sdk/python/src/ostf_sdk/_chordpro.py) · `ostf@6.0.0` → `chordpro@1` and the three earlier score projections above. The suffix is a worker profile version. Optional `options.documentId` overrides the primary lyric document. Warnings include removed delimiters and excluded documents. Blank chord labels are unsupported. UTF-8 output is a lead sheet, with no precise note durations or voicings. The structural check counts brackets. A 5.1.0 sample produced 55 chords, 32 primary phrases and passed the expected chord and Japanese phrase adjacency check. No editor or reverse-import verification.
+
+<a id="pcm"></a><a id="pcm.ja"></a><a id="pcm.es"></a><a id="pcm.zh"></a>
+### PCM audio / 音声素材 / Audio PCM / PCM 音频
+
+- 日本語　信頼済みの16・24ビット整数PCM素材を WAV、FLAC、AIFF の間で変換します。DAWproject内の素材は `normalizeAudio` でWAVに展開し、使用開始フレームと長さを返します。曲全体のミックス書き出しやエフェクトの描画は含みません。
+- English　Transcode trusted integer PCM assets. Optional DAWproject normalization returns clip frame windows. No mix rendering or effects.
+- Español　Convierte audio PCM entero de confianza. La normalización de DAWproject devuelve intervalos en muestras. No genera mezclas ni efectos.
+- 简体中文　转换可信的整数 PCM 素材。DAWproject 可选规范化返回片段的起始帧和长度。不渲染混音和效果。
+
+[Codec](../../../../../../sdk/python/src/ostf_sdk/_pcm_exchange.py) · [Archive handling](../../../../../../sdk/python/src/ostf_sdk/_arrangement_archive.py)
+
+```json
+{"v":1,"op":"preview","source":"dawproject@1.0","target":"arrangement@1","options":{"normalizeAudio":true}}
+```
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 chordpro@1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe song.mid smf@1 ostf@6.0.0 --overlap fifo --drum-channel 10 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe sound.flac flac@1 wav@1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe input.dawproject dawproject@1.0 arrangement@1 --normalize-audio --accept-loss
+```
+
+- Install the optional `audio` extra. [SoundFile 0.13.1](https://pypi.org/project/soundfile/0.13.1/) is BSD-3-Clause and uses LGPL libsndfile. Neither library is bundled in the SDK wheel. Windows x64 verification used CPython 3.12.14, libsndfile 1.2.2, NumPy 2.3.5, cffi 2.1.1 and pycparser 3.12. A missing codec returns `CODEC_REQUIRED`. Verify `codecInstalled` or `audioCodecInstalled` before use.
+- Six directed pairs between `wav@1`, `flac@1` and `aiff@1`. No options. Mono or stereo integer PCM16/24 at the original rate up to 384 kHz. Both frame bytes and the int32 working projection must fit 4 MiB. Decoded integer samples, rate, subtype and channel count are compared on reopen. Container metadata, cue points and loop metadata are excluded.
+- DAWproject import with `normalizeAudio` accepts simple audio or media member names and converts FLAC/AIFF to WAV. Missing transport defaults to 120 BPM and 4/4. Missing track channels default to regular. Metadata XML can be absent. For second-based audio across a tempo change include [resolveClipTiming](#clip-timing). The older normalization path requires fixed tempo. Beat positions use the step tempo map. Source offsets use seconds. See `report.audioWindows` for zero-based clip index, startBeat, startFrame, frameCount and sampleRate. Maximum 256 windows. Loop expansion requires the explicit option below. No external paths or resampling. JSON with base64 assets must fit one frame. Without the option the original archive constraints apply.
+- Both widths passed all six conversions. A 48000 Hz fixture with 2400 frames produced startBeat 2, startFrame 480 and frameCount 1920 after FLAC and AIFF import. Original samples were compared exactly. No application integration, macOS arm64 or playback claim.
+
+<a id="packaged"></a><a id="packaged.ja"></a><a id="packaged.es"></a><a id="packaged.zh"></a>
+### OSTFP score projection / スコアの取り出し / Extracción de la partitura / 提取乐谱
+
+- 日本語　OSTFPのマニフェストで参照されたスコアを元のバイト列のまま取り出し、直接変換することもできます。素材・セッション・関連文書は変換先に移りません。新しいスコア単体のパッケージを作る場合はプロジェクトIDを渡します。編集中のプロジェクトを保存する処理には使わないでください。
+- English　Extract the unchanged declared score or pass it directly to a worker converter. Assets, live state and companions are excluded. A new package requires a project ID and contains only the score. Keep full project saves separate.
+- Español　Extrae la partitura declarada sin cambios o la convierte directamente. Excluye recursos, sesión y documentos asociados. El paquete nuevo requiere un ID y solo contiene la partitura. No sustituye el guardado del proyecto.
+- 简体中文　按清单原样提取乐谱或直接转换。素材、会话及关联文档不会转移。新建仅含乐谱的包需提供项目 ID。请单独保存完整工程。
+
+[Worker](../../../../../../sdk/python/src/ostf_sdk/_package_conversion.py) · [Package API](../../../../../../sdk/python/src/ostf_sdk/_package.py)
+
+| Package | Score | Operations |
+|---|---|---|
+| `ostfp@1.1.0` | `ostf@5.1.0` | Score extraction and conversion |
+| `ostfp@1.2.0` | `ostf@5.2.0` | Score extraction and conversion |
+| `ostfp@1.4.0` | `ostf@5.4.0` | Extract, convert, package score |
+| `ostfp@2.0.0` | `ostf@6.0.0` | Extract, convert, package score |
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe voices.ostf ostf@6.0.0 ostfp@2.0.0 --project-id demo --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe project.ostfp ostfp@2.0.0 ostf@6.0.0 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe project.ostfp ostfp@1.1.0 svp@113 --accept-loss
+```
+
+- Creation uses `options.projectId` and optional `options.title` with SDK `package_score`. Extraction takes no options. Probe the exact source, target and profile. Direct exports accept the corresponding score options. VSQX and USTX use the built-in voice profile. Project conversion never consults external paths. Keep the full original archive for adoption and cancellation. `report.sourceSha256` binds the whole input, `scoreSha256` identifies the extracted bytes and `scorePath` identifies the declared member.
+- The SDK checks ZIP structure, CRC, MIME, declared edition pair and score digest within 4 MiB archive and aggregate expansion limits and 256 members. Versions 1.4 and 2.0 additionally use `open_project`. The older pairs only provide a bounded extraction with `LEGACY_PROJECTION`. They do not certify resource or companion validity. Missing digests or inconsistent declarations are rejected. No version rewriting.
+- Windows x64. Exact score bytes in 17 local legacy packages. One 1.1.0 file was also passed directly through the installed C++ example for score extraction, SMF 0 and 1, ChordPro, SVP 113, VSQX 4 and USTX 0.6. Independent 1.4 and 2.0 round trips, modified digest rejection and stale archive rejection are covered by [worker tests](../../../../../../sdk/python/tests/test_conversion_worker.py). Application integration and macOS arm64 remain unverified.
+
+<a id="large"></a><a id="large.ja"></a><a id="large.es"></a><a id="large.zh"></a>
+### Large media / 大容量素材 / Archivos grandes / 大型素材
+
+- 日本語　大容量の素材を扱う場合だけホストがワーカーとクライアントを `--large-media` で起動します。既定の4 MiB制限は変わりません。DAWprojectの編集用ZIPではWAVを個別に格納します。編集後は素材のSHA-256も更新してください。プレビューと確定で元の入力全体を照合します。
+- English　Start both processes with `--large-media` for larger inputs. The default stays at 4 MiB. Store WAV files separately in the editable ZIP. Update their SHA-256 after edits. Acceptance compares the entire source.
+- Español　Inicie ambos procesos con `--large-media` para archivos grandes. El límite predeterminado sigue en 4 MiB. El ZIP editable contiene los WAV por separado. Actualice sus SHA-256 tras editar. La confirmación comprueba el original completo.
+- 简体中文　处理大文件时用 `--large-media` 启动两端。默认仍为4 MiB。可编辑 ZIP 单独保存 WAV。编辑后更新 SHA-256。确认时比对完整原始输入。
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe --large-media
+python -m ostf_sdk.conversion_demo ./client.exe project.dawproject dawproject@1.0 arrangement-zip@1 --large-media --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe edited.zip arrangement-zip@1 dawproject@1.0 --large-media --accept-loss
+python examples/sdk/conversion-host/check_large.py ./client.exe
+```
+
+For a custom host launch `python -m ostf_sdk.conversion_worker --large-media`, probe `resourceProfile=large-media-v1` and check each route's `maxInputBytes` and `maxOutputBytes` before sending data. The C++ overload `exchange::call(in, out, json, bytes, true)` accepts the larger transport frames. Requests cannot enable this profile. Use one dedicated process per preview and decision. Data is buffered in memory. Reserve space for source, snapshot, decoded data and output copies. No files are extracted to disk. Closing the pipes discards the candidate.
+
+| Direction | Maximum input → output | Additional bounds |
+|---|---|---|
+| DAWproject ↔ arrangement-zip@1 | 76 → 76 MiB | 64 WAV members, each ≤16 MiB and ≤8388608 frames, 64 MiB combined, XML ≤4 MiB each, model JSON ≤8 MiB |
+| OSTFP → score or direct export | 76 → 4 MiB | Aggregate expanded members ≤76 MiB, score and manifest ≤4 MiB each, 256 members |
+| SMF → score or ordered events | 16 → 16 MiB | 65536 events, ordinary reverse JSON input limits still apply |
+| WAV / FLAC / AIFF pairs | 16 → 16 MiB | Decoded PCM ≤16 MiB, ≤8388608 frames |
+| Other routes | 4 → 4 MiB | Existing route limits apply |
+
+`arrangement-zip@1` contains `arrangement.json` with the same model as `arrangement@1`. Each asset value is the lowercase SHA-256 of a separate WAV member at that key. The exact member set, digest, file structure and clip references are verified. Options `resolveNotes` and `normalizeAudio` remain import-only. The original and edited ZIP have distinct byte identities.
+
+[Limits](../../../../../../sdk/python/src/ostf_sdk/_media_limits.py) · [Boundary fixture](../../../../../../examples/sdk/conversion-host/check_large.py) · Windows x64, MSVC C++20. Four 16 MiB WAVs round-tripped byte-exactly with preview, acceptance and cancellation. Rejected a 16 MiB + 2 byte member. Checked 16 MiB WAV to FLAC and 5 MiB MIDI and OSTFP fixtures. Two existing DAWproject archives passed both XSDs after re-export. No live application or macOS test.
+
+<a id="render"></a><a id="render.ja"></a><a id="render.es"></a><a id="render.zh"></a>
+### Stereo export / ステレオ音声書き出し / Exportación estéreo / 立体声导出
+
+- 日本語　ホストがミックスしたステレオ音声をファイルに変換します。左・右交互のリトルエンディアン32ビット浮動小数点を渡してください。プレビュー結果はホストの一時領域に保持します。確定時に同じ版と音声を再送して、出力のダイジェストを照合してから保存します。音源・エフェクトの実行、保存先の選択と反映はホストが担当します。
+- English　The host supplies its rendered stereo mix. Stage the preview privately. Confirm the same revision and audio, verify the digest, then save. The host owns synthesis, effects and publication.
+- Español　El anfitrión entrega la mezcla estéreo y guarda la vista previa temporalmente. Confirme la misma revisión y audio, coteje el resumen y guarde. La síntesis y los efectos corresponden al anfitrión.
+- 简体中文　宿主提供已混合的立体声，暂存预览。确认时重发相同版本与音频，核对摘要后保存。宿主负责合成、效果及最终保存。
+
+[Worker](../../../../../../sdk/python/src/ostf_sdk/render_worker.py) · [C++20 client](../../../../../../sdk/python/src/ostf_sdk/conversion_example.cpp) · [Installed check](../../../../../../examples/sdk/conversion-host/check_render.py) · [Tests](../../../../../../sdk/python/tests/test_render_worker.py)
+
+Install the optional `render` extra with [PyAV 16.0.1](https://pypi.org/project/av/16.0.1/) (BSD-3-Clause). FFmpeg and individual encoders have their own license terms. No codec binaries are bundled with the SDK. Check the deployment's build and capabilities. Windows x64 verification used CPython 3.12.14 and libavcodec 62.11.100. No macOS or application verification.
+
+```sh
+python -m ostf_sdk.render_demo ./client.exe mix.f32le wav@1 48000 24 --accept-loss
+python -m ostf_sdk.render_demo ./client.exe mix.f32le aac-m4a@1 48000 192 --accept-loss
+python examples/sdk/conversion-host/check_render.py ./client.exe
+```
+
+The example consumes the encoded bytes and prints the metadata without writing an output file. A consuming host must stage them and verify SHA-256. The C++ client feeds blocks of 512 frames, including the final partial block. Never run pipe I/O on a real-time audio thread.
+
+```text
+host                         python -m ostf_sdk.render_worker
+preview + revision       →   validate route and report nextFrame
+block + float32 stereo   →   encode into private temporary file
+                         ←   lossy + sourceSha256 + outputSha256
+read + offset            →   return up to 1 MiB until empty
+acceptLoss + revision    →   repeat source blocks for freshness
+                         ←   ok + matching metadata, or stale
+```
+
+Use the [v1 frame layout](#wire) on dedicated pipes. Start a separate worker for each query and transaction. No filesystem paths cross the boundary. The source is interleaved stereo little-endian float32 at the declared rate. No implicit resampling. A 1 GiB temporary output limit and a 120,000,000 frame input limit apply. A private temporary file may require equivalent free disk space.
+
+1. Send `{"v":1,"op":"capabilities"}`. Select a target with a non-empty quality list. Rates are 44100 or 48000 Hz, Opus 48000 only. WAV 16/24 integer or 32 float, AIFF and FLAC 16/24 integer. Ogg Vorbis, Opus, MP3 and AAC in M4A use target kbps from the returned list. Actual bitrate can vary.
+2. Start with `{"v":1,"op":"preview","revision":"r1","target":"wav@1","frames":48000,"rate":48000,"quality":24}`. For each `ok` with `nextFrame`, submit `{"v":1,"op":"block","at":0}` using the requested absolute position and 1–65536 frames of body bytes. Reject nonfinite samples. Report excursions above full scale. The last block returns `lossy` after decoding the file for rate, channel count and duration. Quantization, lossy compression and decoded length differences have distinct warning codes.
+3. Send `{"v":1,"op":"read","offset":0}` at consecutive byte offsets, including one final read at outputBytes that returns an empty body. Hash and hold the candidate. Check the open project revision again. Repeat the original request with `op=acceptLoss` and supply the current source blocks again. The final `ok` identifies the exact retained preview. No second encode occurs. Discard on `stale`, error, EOF, timeout or cancellation. Send `{"v":1,"op":"cancel"}` instead of a pending block, read or decision. Closing the worker also discards pending data.
+4. The host can spool a deterministic source snapshot if synthesis varies, but it must check freshness against the actual live project before publication. Never use an old snapshot after edits. Keep existing routes for missing codecs or unsupported settings.
+
+Measured on a 4801-frame stereo impulse fixture at 48 kHz. WAV, AIFF, FLAC, MP3 and Opus decoded to 4801 frames. At 192 kbps Vorbis decoded to 4801 and AAC to 5120. Both containers reported 4801 presentation frames. Inspect `presentationFrames`, `decodedFrames`, `trailingFrames` and `DECODED_LENGTH_DELTA`. Reject truncation, lossless length changes and padding above 2048 frames. AAC末尾の319フレームは再生長に含めません。 Los 319 cuadros de relleno AAC quedan fuera de la presentación. AAC 末尾的 319 帧填充不计入播放长度。 These checks do not establish gapless editor playback or equivalence between encoders. A separate three-minute silent 24-bit WAV test matched 8640000 frames and the staged digest at acceptance.
+
+<a id="wire"></a>
+## Protocol 1
+
+Run `python -m ostf_sdk.conversion_worker` with a trusted interpreter and dedicated binary pipes. No paths, prompts or project writes cross this boundary. Drain stderr separately. Frame lengths are unsigned 32-bit big-endian byte counts. A request is `headerBytes | payloadBytes | UTF-8 JSON | raw bytes`. A response prefixes that layout with `statusCode` (also uint32). Read exact lengths. The JSON header is 1–65,536 bytes and the default raw body is 0–4,194,304 bytes. The opt-in large media profile above sets route-specific body limits. Reject truncation, unknown protocol or status, inconsistent counts, unexpected bodies, duplicate keys and size violations. Treat lost pipes, timeouts, bad frames and abnormal process exit as failures. A host should limit concurrent jobs and terminate a blocked worker after its own deadline. The demo uses 90 seconds. Use one worker per transaction and serialize writes to its input. A host must never issue a second preview in a pending session.
+
+- Send `{"v":1,"op":"capabilities"}` with no payload. The response reuses the binding identity from `describe_capabilities()` and reports the worker's own directed routes, allowed options, limits and per-target codec availability. This process exits. Missing module, version mismatch or unavailable codec means keep the existing route.
+- Start another process. Send the Core or DAWproject bytes with a header such as `{"v":1,"op":"preview","source":"ostf@6.0.0","target":"dawproject@1.0","trackIds":["lead"],"options":{"missingVelocity":92}}`. The source and target encode direction and exact versions. Explicit track IDs must be distinct and present. Output follows source order. Import takes all lanes. Export velocity defaults to 100 unless an integer from 1 through 127 is supplied. These defaults apply to the original note routes. See the additional profiles above.
+- Each supported route is a potentially lossy projection. Status 1 returns the complete candidate and its scope. The report includes `sourceSha256`, `outputSha256`, `profile`, `projectionChecked`, track and note counts, PPQ, meter, tempo and `notPreserved`. Warnings describe observed exclusions, defaults or the first affected pronunciation unit. Diagnostics have `code` and `path` (input JSON pointer, ZIP member with XML location, request field or `/` for a document-wide issue). These are representative locations, not a complete semantic audit.
+- After approval, send the same request with only `op` changed to `acceptLoss` and fresh source bytes. Exact input and equivalent options are required. The pending candidate belongs to this single session. The worker returns the retained bytes, never reruns export, then exits. Verify byte identity and the host's own revision again before publishing. No token is transferable across sessions. External mixer state, selected takes, assets and edits outside the bytes are the host's responsibility.
+- Send `{"v":1,"op":"cancel"}` without data or close stdin to discard the pending result. No acceptance after cancellation. Mid-codec cancellation is cooperative at the transaction boundary. For immediate stop kill the process and discard all candidate bytes. A forced exit can leave private codec temporary files. Use an isolated temporary directory and clean it on exit.
+
+| Code | JSON status | Host action |
+|---|---|---|
+| 0 | ok | Capability response or accepted output |
+| 1 | lossy | Review candidate and reported omissions |
+| 2 | unsupported | Keep existing route or report missing capability |
+| 3 | invalid | Correct malformed input or request |
+| 4 | failed | Report execution failure, keep project unchanged |
+| 5 | stale | Discard and preview current snapshot |
+| 6 | cancelled | Discard |
+| 7 | limit | Refuse oversized request or response |
+
+<a id="comparison"></a>
+## 適用範囲と採用条件 / Adoption matrix
+
+[SDK 1.1.28 source](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/79bc4952583accfb0d1d65a9db8c9f11f8637ecc) and [develop used for comparison](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/fd2bb7129558c3afb429ea58487efdd58248b164) share the same three note conversion modules. Both use file-based CLI commands with separate preview and approval calls. Neither offers this byte worker or a corresponding C/C++ conversion entry point. Only the working branch adds the v1 calls. The Studio comparison is a source review at `01a66d06b764ddf8aaab3f73e0be284e6b709227`, independent of integration status.
+
+| 方向 | SDK 1.1.28 / develop | Studioの既存経路 | v1の採用条件 |
+|---|---|---|---|
+| DAWproject 1.0 → Core 6.0.0 | `import-dawproject` | `readDawProject` は960 PPQ、最大15トラック、秒・拍、ループ、共有クリップ、テンポ・拍子変化、マーカー、パン、音声を扱う | `dawproject@1.0` → `ostf@6.0.0`。最大8トラックの音符のみ。受け側が480 PPQを許容する場合 |
+| Core → DAWproject 1.0 | `export-dawproject` | `writeDawProject` はSessionMix、チャンネル、リリース速度、複数クリップ、WAVなどを扱う | 逆方向の指定。欠落を承認でき、外部ミキサー等が不要な場合だけ。Studioと既定ベロシティを合わせるなら92を指定 |
+| Core → SVP | `convert-vocal`、既定100 | `writeSynthV` は113、末尾NUL、拍子・テンポ変化、重なる音の声部分割 | 従来は `svp@100`。追加経路は `voices-v1` で113。1拍705600000 blick |
+| Core → VSQX | `convert-vocal`、VSQ4、言語ID 0 | `writeVocalProject` はVSQ4、発音欄に固定値を置く | `vsqx@4`。480 PPQ、4/4のプリメジャー1小節、パート開始1920。歌詞を保持し、発音欄の一致は要求しない場合 |
+| Core → USTX | `convert-vocal`、0.6 | `writeVocalProject` は0.6、480 PPQ、歌唱パートとテンポ・拍子列 | `ustx@0.6`。480 PPQの音高・歌詞・発音区間だけでよい場合。キー構成や歌手・音素処理の互換性は未確認 |
+
+### 従来の5経路の制約
+
+Coreは単体スコアのみです。OSTFP全体や編集途中のテイクはホスト側で解決してください。一定テンポ（0超〜1000 BPM）、冒頭から4/4、弱起なし、480 PPQ換算で1000万tick以内、入力1〜8トラック、各選択トラック1〜2048音が対象です。Coreの時刻は480 PPQへ整数で換算できるものだけです。DAWprojectは保存またはDeflateの2メンバー、各XML最大4 MiB、全長クリップ1個、チャンネル0、MIDIベロシティ1〜127に制限します。元のクリップ配置、識別子、音声、ミキサー、デバイス、自動制御は保持しません。テンポ変化やループを含むプロジェクトは既存経路に残します。
+
+歌声は信頼できる入力から、1トラック1声・単音・1音に歌詞1単位を取り出します。主旋律・コーラスの推測はしません。共有トラックや声部分割、代替音節、複数音への歌詞配分は[声部選択](#voice-parts)を参照してください。発音・調声・歌手の保持が必要なら既存経路を使います。SVP 100の読込、VPR、VSQ、USTはワーカーv1の対象外です。MusicXML・MXL・PDFは追加経路を参照してください。
+
+### Earlier evidence at 7a59c221
+
+Studio source review at the commit above covered `src/ui/DawProject.cpp`, `src/ui/SynthVExport.cpp`, `tests/dawproject_tests.cpp` and `tests/synthv_export_tests.cpp`. Studio tests were read only. No Studio binary or source was changed.
+
+[Fixtures](../../../../../../examples/sdk/conversion-host/cases.json) use [three voices](../../../../../../examples/sdk/singing/voices.ostf). Mutation paths use zero-based indexes, appending at the array length. Compare integer ticks, pitch, gate, lyrics, track order, MIDI velocity and confirmed bytes exactly. DAWproject beat input allows 0.5 × 10⁻¹⁸ beat error and the normalized velocity multiplied by 127 must be within 10⁻¹² of its integer step. Compare lyric text after decoding. No acoustic tolerance or playback claim.
+
+| Windows x64 installed candidate | Checked outcome |
+|---|---|
+| DAWproject out and back | 3 tracks, 24 notes, 960 → 480 PPQ, 96 BPM, 3840 ticks, velocity 92 |
+| SVP 100 | lead, 8 notes, first pitch 62, native blick times |
+| VSQX 4 | upper and lower, 16 notes, first pitches 65 and 50, note times relative to premeasure |
+| USTX 0.6 | all three, 24 notes, first pitches 62, 65 and 50, part offsets included |
+| C++20 | Exact preview and acceptance on all five routes, cancellation and rejection of SVP 113 |
+| Worker tests | Eight tests with optional codecs enabled, including malformed input, clock changes, stale bytes, changed selection, unsupported options, one-tick boundary and simulated engine failure |
+
+For a source checkout with the candidate installed, run `python examples/sdk/conversion-host/check_installed.py ./client.exe` and `python sdk/python/tests/test_conversion_worker.py` with `OSTF_RUN_VOCAL_WORKER=1`. To also validate the worker archive against both XSDs, install lxml in the test environment and set `OSTF_DAWPROJECT_XSD` to the directory containing `Project.xsd` and `MetaData.xsd` linked from the [existing example](../note-exchange.md). The Windows check used lxml 6.1.1. The [1.1.28 CLI comparison](../../../../../../examples/sdk/check_dawproject_cli.py) used a local wheel from the tagged source, including both DAWproject XSD checks and [six vocal round trips](../../../../../../examples/sdk/check_vocal_cli.py). These are separate from host acceptance. Next verify the host's fallback routing, cancellation, unchanged open project on failure, editor import and macOS arm64.

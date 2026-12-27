@@ -1248,7 +1248,7 @@ read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str,
 
 **返回值** `list[CoreWindowPhoneme]`
 
-[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/phoneme-window/check_candidates.py#L54)
+[声明](../../../../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作约定](../../API_REFERENCE.md#read-the-consonant-before-a-note) · [调用示例](../../../../../../examples/sdk/offline-singing/clap/live_score.py#L18)
 
 ## read_core_tempo_meter_map
 

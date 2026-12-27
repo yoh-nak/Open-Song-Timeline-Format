@@ -67,3 +67,49 @@ migrated = transfer_reviewed_production_host_extension(
 ```
 
 Los dos identificadores se obtienen al comienzo de la revisión,`reviewedPayload` / `reviewed_payload` Se entrega un UTF-8 bits de los objetos JSON confirmados por el propietario. El SDK confirma que existe una extensión especificada originalmente y que el candidato no tiene el mismo espacio de nombre y el grupo de versiones. Si uno de los ZIP ha cambiado, revise el contenido actual.
+
+<a id="global-lane-audition"></a>
+
+<a id="グローバルレーンのtool試聴を保存復元する"></a>
+## Guardar y Restaurar Global Lane Tool Listening
+
+Si usted elige un carril global como un código o escala, el host dibujará una fuente de sonido dedicada y orden FX del carril ID.La información de música del carril permanece en el elemento existente de Core, y el escenario de escucha está en la sesión de producción. `hostExtensions` Guárdalo.No consolidado `.ostf` Al trabajar con la misma configuración, el host lo gestionará.
+
+```mermaid
+flowchart LR
+  C["Coreのグローバルレーンと選択範囲"] --> H["ホストが試聴を開始"]
+  P["OSTFPのProduction Session hostExtensions"] --> R["レーンIDから音源・FXを照合"]
+  R --> H
+  H --> I["割り当てた音源"]
+  I --> F["FXを配列順に処理"]
+  F --> O["ホストの試聴出力"]
+```
+
+Un ejemplo de una carga útil única que utiliza un contrato de almacenamiento existente.Namespace `org.example.lane-audition` Versiones `1` es para la muestra.El ID de carril y el ID de ranura son compatibles por el host.
+
+```json
+{
+  "routes": [
+    {"laneId": "harmony.chords", "instrument": "chord.keys", "effects": ["filter", "delay"]},
+    {"laneId": "harmony.scales", "instrument": "scale.keys", "effects": ["gain"]}
+  ]
+}
+```
+
+| Objetos | ⁇ |
+|---|---|
+| `routes[].laneId` | Identificadores estables definidos por el host.No depende del nombre de la pantalla o de la posición en la pantalla.Especifique el mismo carril sólo una vez. |
+| `routes[].instrument` | ID lógico para resolver la ranura de fuente de sonido.Las estaciones soportan plug-ins y fuentes de sonido integradas. |
+| `routes[].effects` | Array de los IDs lógicos de las ranuras FX dispuestas en el orden de procesamiento.El array vacío es sólo una fuente de sonido.Cada carril tiene una ruta de procesamiento dedicada. |
+
+El host es responsable de resolver la entidad del plugin, preset y estado binario.En la implementación que se refiere al dispositivo de producción existente, el estado del dispositivo y la combinación del material son [¿Leer columnas de dispositivo y ??](ostfp-production-attachment.md) ??El camino absoluto del archivo se coloca en la configuración local del host.Si no hay carril correspondiente, o si la fuente de sonido especificada o FX no se puede resolver, se conservará la asignación guardada.La muestra detiene la preparación de la escucha en la unidad de carril.
+
+Al guardar, llame a la API de adición/reemplazamiento anterior y lea la extensión aplicable cuando vuelva a abrirse.Si desea escuchar la herramienta, el host gestionará el inicio/stop de la selección y la audiencia, y sólo proporcionará un evento de prueba para la ruta resuelta.Números pistas MIDI, CC, Bend y ATs no se crean en la puntuación. `track-tick-range` Si desea utilizar la prueba de audición para el carril global, necesita estar de acuerdo con los diferentes temas y habilidades.
+
+Este ejemplo ?? s recuperación de lectura y asignación.Es necesario verificar el ID lógico entre los anfitriones de otras empresas, como la aplicación y la escucha del estado real.Si usted tiene otros documentos dependiendo del digest de producción, siga la edición existente? s.
+
+```sh
+python -B examples/sdk/global-lane-audition.py
+```
+
+[Python Prueba de ida y vuelta](../../../../../examples/sdk/global-lane-audition.py)

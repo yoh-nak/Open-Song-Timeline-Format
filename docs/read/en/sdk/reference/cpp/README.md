@@ -12,6 +12,8 @@ Publications and members are published in the Preview. The range of responses fo
 
 [C++ · preview manual](../../cpp/README.md)
 
+[Singing DSP / C++17](../../singing-dsp/README.md)
+
 [OSTF ecosystem map](../../../../../OVERVIEW.md) · [Browse by area](#by-area) · [A–Z](#公開名一覧--az)
 
 <a id="読み取り専用のスナップショットを作る--capture-original-bytes"></a>

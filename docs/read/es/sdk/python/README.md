@@ -344,3 +344,8 @@ def prepare_edit(storage, views, edited):
 - `SDK.STALE_ARTIFACT` requiere una nueva revisión para un puesto de control perdido, un mango establo, un conflicto o un descarte no confirmado. `SDK.IDEMPOTENCY_CONFLICT` indica un ID reutilizado con una base o contenido diferente. Rendimiento de IDs vacías `SDK.INVALID_ARGUMENT`. Rendimiento de límites de byte de almacenamiento `SDK.RESOURCE_LIMIT`. Cerrar el período de sesiones y el almacenamiento por separado.
 
 [Prueba de conflictos y recuperación ejecutables](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/tools-editing/README.md#stored-project-sync)
+
+<a id="conversion-worker-v1--branch-preview"></a>
+## Conversor v1 · vista previa de rama
+
+Run `python -m ostf_sdk.conversion_worker` en tubos binarios para intercambiar notas DAWproject o exportar pistas vocales seleccionadas. El paquete instalado incluye `conversion_example.cpp` y `python -m ostf_sdk.conversion_demo CLIENT`. [Protocolo, requisitos previos y repetición](../../examples/sdk/conversion-host/README.md#wire). Esta interfaz está ausente del paquete publicado 1.1.28.

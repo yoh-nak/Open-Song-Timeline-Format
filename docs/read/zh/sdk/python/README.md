@@ -345,3 +345,8 @@ def prepare_edit(storage, views, edited):
 - `SDK.STALE_ARTIFACT` 需要重新审查缺失的检查站、僵硬的手柄、冲突或未经证实的抛弃物。 `SDK.IDEMPOTENCY_CONFLICT` 表示重复使用 ID 具有不同基础或内容. 空 IDs 产量 `SDK.INVALID_ARGUMENT`. 存储字节限制产量 `SDK.RESOURCE_LIMIT`. 关闭会话并分开存储 。
 
 [▁可操作的冲突和恢复测试](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/develop/examples/sdk/tools-editing/README.md#stored-project-sync)
+
+<a id="conversion-worker-v1--branch-preview"></a>
+## 转换工 v1 分机预览
+
+Run `python -m ostf_sdk.conversion_worker` ▁在二进制管道上交换 DAWproject 笔记或导出所选声道。 安装的软件包包括 `conversion_example.cpp` 和 `python -m ostf_sdk.conversion_demo CLIENT`. [协议、先决条件和重播](../../examples/sdk/conversion-host/README.md#wire)。已发布的 1.1.28 软件包中没有此接口。

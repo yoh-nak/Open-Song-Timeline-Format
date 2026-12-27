@@ -1155,7 +1155,7 @@ read_core_phoneme_window(source: bytes | bytearray, voice_id: str, clip_id: str,
 
 **戻り値 / Returns** `list[CoreWindowPhoneme]`
 
-[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し / Example](../../../examples/sdk/phoneme-window/check_candidates.py#L54)
+[宣言 / Source](../../../sdk/python/src/ostf_sdk/_validation.py#L2089) · [操作の契約 / Guide](../../../sdk/API_REFERENCE.md#read-the-consonant-before-a-note) · [実際の呼び出し / Example](../../../examples/sdk/offline-singing/clap/live_score.py#L18)
 
 ## read_core_tempo_meter_map
 

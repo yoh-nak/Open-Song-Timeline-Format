@@ -65,3 +65,48 @@ migrated = transfer_reviewed_production_host_extension(
 ```
 
 2つの識別子はレビュー開始時に取得し、`reviewedPayload` / `reviewed_payload` は所有ホストが確認したJSONオブジェクトのUTF-8バイトを渡します。SDKは元に指定の拡張が存在することと、候補に同じ名前空間と版の組が未登録であることを確認します。いずれかのZIPが変更された場合は、現在の内容をレビューし直してください。
+
+<a id="global-lane-audition"></a>
+
+## グローバルレーンのTool試聴を保存・復元する
+
+コードやスケールなどのグローバルレーンを選んで試聴する場合、ホストはレーンIDから専用の音源とFXの順序を引きます。レーンの音楽情報はCoreの既存項目に残し、試聴設定はProduction Sessionの `hostExtensions` に保存します。単体の `.ostf` で作業する場合、同じ設定はホスト側で管理します。
+
+```mermaid
+flowchart LR
+  C["Coreのグローバルレーンと選択範囲"] --> H["ホストが試聴を開始"]
+  P["OSTFPのProduction Session hostExtensions"] --> R["レーンIDから音源・FXを照合"]
+  R --> H
+  H --> I["割り当てた音源"]
+  I --> F["FXを配列順に処理"]
+  F --> O["ホストの試聴出力"]
+```
+
+既存の保存契約を使うホスト専用ペイロードの例です。名前空間 `org.example.lane-audition` と版 `1` はサンプル用です。レーンIDとスロットIDの対応は所有ホストが決めます。
+
+```json
+{
+  "routes": [
+    {"laneId": "harmony.chords", "instrument": "chord.keys", "effects": ["filter", "delay"]},
+    {"laneId": "harmony.scales", "instrument": "scale.keys", "effects": ["gain"]}
+  ]
+}
+```
+
+| 項目 | 解釈 |
+|---|---|
+| `routes[].laneId` | ホストが定義する安定した識別子。表示名や画面上の位置に依存しません。同じレーンは一度だけ指定します。 |
+| `routes[].instrument` | 音源スロットを解決する論理ID。ホストがプラグインや内蔵音源と対応付けます。 |
+| `routes[].effects` | FXスロットの論理IDを処理順に並べた配列。空配列は音源のみです。異なるレーンはそれぞれ専用の処理経路を持ちます。 |
+
+プラグインの実体、プリセットやバイナリ状態の解決はホストが担います。既存Productionデバイスを参照する実装では、デバイスの状態と素材の照合には既存の [デバイス列と状態の読込](ostfp-production-attachment.md) を利用できます。ファイルの絶対パスはホストのローカル設定に置きます。対応するレーンがない場合や、指定された音源・FXを解決できない場合も、保存済みの割り当てを保持します。サンプルはレーン単位で試聴の準備を止めます。
+
+保存時は上記の追加・差し替えAPIを呼び、再オープン時は該当する拡張を読みます。Toolに試聴を許可するホストは、選択と試聴の開始・停止を別途管理し、解決済みの専用経路にだけ試聴イベントを送ります。通常のMIDIトラックやCC・Bend・ATはスコアに作成しません。既存の `track-tick-range` を対象とする試聴操作をグローバルレーン向けに流用する場合は、別の対象と能力の合意が必要です。
+
+この例は、読込と割り当ての復元までを検証します。実機での状態適用・試聴や、他社ホスト間での論理IDの共通化は個別の検証が必要です。Productionのダイジェストに依存する他の文書がある場合は、既存の編集制約に従います。
+
+```sh
+python -B examples/sdk/global-lane-audition.py
+```
+
+[Python往復テスト](../../../../../examples/sdk/global-lane-audition.py)
