@@ -63,6 +63,13 @@ def check(client):
                 flags = ["--large-media"] if fmt == "arrangement-zip@1" else []
                 run([incoming, worker.DAW, fmt, "--resolve-clip-timing", "--resolve-notes",
                      "--accept-loss", *flags])
+        from check_lane_pan import fixture as pan_fixture
+        for mode in ("hold", "linear"):
+            incoming.write_bytes(worker.prepare(EXPORT, pan_fixture(mode))[1])
+            for fmt in ("arrangement@1", "arrangement-zip@1"):
+                flags = ["--large-media"] if fmt == "arrangement-zip@1" else []
+                run([incoming, worker.DAW, fmt, "--resolve-clip-timing", "--resolve-notes",
+                     "--resolve-lane-automation", "--accept-loss", *flags])
         from check_daw_timing import example
         data, edits = example()
         incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), data)[1])

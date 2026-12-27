@@ -323,13 +323,48 @@ No options preserves the editable tree. Older workers without these flags should
 | `lanes()` | Key 60 at beats 2, 3.5, 6.5 | Key 67 at the same positions |
 | `direct()` | Same plus key 72 at beat 9 for 0.5 beat | Same, assigned by Notes |
 
-Windows x64 · The three repeated gate lengths are 1, 1.5 and 1.5 beats. Both examples use the same window diagram as the clip example. Run the script above to verify both. A broken track ID is invalid. Unassigned nested content (`MISSING_TRACK`), conflicting warp and audio tracks (`WARP_TRACK`) and automation inside nested Lanes (`LANE_CONTENT`) block expansion. Preserve the input and use editable mode.
+Windows x64 · The three repeated gate lengths are 1, 1.5 and 1.5 beats. Both examples use the same window diagram as the clip example. Run the script above to verify both. A broken track ID is invalid. Unassigned nested content (`MISSING_TRACK`), conflicting warp and audio tracks (`WARP_TRACK`) and nested automation without explicit approval (`LANE_CONTENT`) block expansion. Preserve the input and use editable mode.
 
 日本語 · 親のトラックを引き継ぎ、子の指定を優先します。2トラックで6音と7音を照合しました。展開するとグループ分けが失われます。入れ子の自動化を保持するにはオプションを省略します。
 
 Español · La pista explícita del hijo tiene prioridad sobre la heredada. Se comprobaron dos pistas con 6 y 7 notas. La expansión pierde la agrupación. Omita las opciones para conservar la automatización anidada.
 
 中文 · 默认继承父轨，子级指定的轨道优先。已核对双轨的 6 音和 7 音示例。展开后分组丢失。省略选项可保留嵌套自动化。
+
+<a id="lane-pan"></a>
+#### Nested pan automation
+
+[Run the two examples](check_lane_pan.py) with `python examples/sdk/conversion-host/check_lane_pan.py`.
+Use this when a repeated phrase needs its local pan changes in a reader that only plays automation on the main timeline.
+Check `nestedPanModes` and `options` on the import route. Both arrangement targets support this request.
+
+```json
+{"v":1,"op":"preview","source":"dawproject@1.0","target":"arrangement@1","options":{"resolveClipTiming":true,"resolveLaneAutomation":true,"resolveNotes":true}}
+```
+
+The demo flags are `--resolve-clip-timing --resolve-lane-automation --resolve-notes`. The note flag is optional.
+No options preserves the editable curves. Approve `MATERIALIZED_PAN` only after reviewing the flattened timeline.
+The original grouping and disabled windows cannot be recovered from it.
+The report under `clipTiming` counts `panTargets`, `panWindows`, `panPoints` and `disabledPanWindows`.
+Pan refers to the target parameter ID, even if another lane carries the clip. Each normalized curve starts at local beat zero.
+One target supports a single interpolation mode. At a loop boundary the next pass starts immediately.
+At a gap the channel's static value applies. A linear curve must meet its neighbor continuously and return to that base at the end.
+Generated points share the clip expansion budget.
+
+| Windows x64, two tracks | First trimmed pass | Repeat | Gap and final placement |
+|---|---|---|---|
+| Hold, 8 points | Beat 2 at 0.75 | Beat 3 at 0.25, beat 4 at 0.75 | Base 0.5 at beat 5, restart at 6, reset at 8 |
+| Linear, 11 points | Beat 2 interpolated to 0.5 | Beats 3–5 from 0.5 through 0.75 and 0.25 to 0.5 | Base through beat 6, return to 0.5 at beat 8 |
+
+Overlaps and existing outer automation for the target return `AUTOMATION_CONFLICT`.
+Other unsupported cases include non-pan targets (`AUTOMATION_TARGET`), no normalized track base (`AUTOMATION_BASE`), mixed modes or a missing initial point (`AUTOMATION_SHAPE`), discontinuous linear joins (`AUTOMATION_JUMP`) and time collisions after serialization (`AUTOMATION_GRID`).
+Retain the source on any failure. This checks stored curves, not audible playback.
+
+日本語 · 反復するフレーズのパンを曲全体の位置に展開します。ステップ8点、直線11点を確認しました。空白では元のパンに戻ります。既存の変化と競合する場合や直線がつながらない場合は停止します。編集用には原本を保持してください。
+
+Español · El panorama de la frase repetida se lleva a la línea de tiempo. Se verificaron 8 puntos escalonados y 11 lineales. Los huecos recuperan el valor del canal. Los conflictos y saltos lineales detienen la operación. Conserve el original.
+
+中文 · 将重复乐句的声像映射到全曲时间轴。已核对 8 个阶跃点和 11 个线性点。空白处恢复声道原值。遇到冲突或线性跳变时停止。请保留原件。
 
 For shared recordings, check `nestedAudioSeconds`, `nestedAudioLoops`, `secondsFades` and `containerFades` on the route. Keep the editable input and request the preview above for playback. A seconds fade also requires `resolveClipTiming` before rendering. The report counts explicitly marked clips under `clipTiming.secondsFades` when present. Use the new indices after expansion. The same timing diagram applies to every pass.
 

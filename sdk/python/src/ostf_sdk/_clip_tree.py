@@ -4,6 +4,7 @@ from fractions import Fraction
 from xml.etree import ElementTree as ET
 
 from ._note_exchange import LIMIT
+from ._lane_points import LanePoints
 
 
 def passes(clip, visible_start, visible_end, require, path):
@@ -61,7 +62,7 @@ def containers(root, timelines, require, resolve):
     return local_seconds
 
 
-def expand(root, clock, require):
+def expand(root, clock, require, report):
     """Render the visible hierarchy to independent clips, retaining shared media paths."""
     timelines = {e.get("id"): e for e in root.iter() if e.get("id")}
     beat, seconds = clock(root)
@@ -74,6 +75,14 @@ def expand(root, clock, require):
         visits -= 1
         require(visits >= 0, "limit", "EXPANSION", path)
 
+    automation = LanePoints(root, require, charge)
+    locations = {node: f"project.xml//Points[{i}]" for i, node in enumerate(root.iter("Points"), 1)}
+
+    def require_space(curve, path):
+        nonlocal remaining
+        remaining -= len(ET.tostring(curve, encoding="utf-8"))
+        require(remaining >= 0, "limit", "EXPANSION", path)
+
     def audio_passes(clip, start, left, right, path):
         # Source offsets are seconds, even across held tempo changes.
         origin = seconds(start)
@@ -84,7 +93,7 @@ def expand(root, clock, require):
     # Keep virtual wrappers separate from the input until every reference has been read.
     wrappers, virtual = {}, set()
 
-    def lists(node, track, path=None):
+    def lists(node, track, path=None, window=None):
         # Stop at Clips. Their content is visited only within its playback window.
         if path is not None:
             charge(path)
@@ -103,8 +112,10 @@ def expand(root, clock, require):
             yield wrappers[node], track
             return
         for item in node:
-            if item.tag in ("Lanes", "Clips", "Notes"):
-                yield from lists(item, node.get("track", track), path)
+            if item.tag == "Points":
+                automation.collect(item, window, locations[item])
+            elif item.tag in ("Lanes", "Clips", "Notes"):
+                yield from lists(item, node.get("track", track), path, window)
 
     def emit(clip, origin, lower, upper, enabled, name, path, out, track, parents=(), local_seconds=False):
         nonlocal remaining
@@ -160,7 +171,7 @@ def expand(root, clock, require):
             charge(path)
             pos = start + dest
             if container:
-                for group, target in lists(child, track, path):
+                for group, target in lists(child, track, path, (pos, offset, length, enabled)):
                     target = group.get("track", target)
                     destination = out if track == target else routed.setdefault(target, [])
                     for nested in group:
@@ -243,4 +254,5 @@ def expand(root, clock, require):
             group.set("timeUnit", "beats")
         group.attrib.pop("id", None)
         group.attrib.pop("track", None)
+    report.update(automation.apply(arrangement, require_space))
     return sum(len(out) for _, out in outputs)

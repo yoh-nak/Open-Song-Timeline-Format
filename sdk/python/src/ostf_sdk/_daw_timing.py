@@ -47,11 +47,11 @@ def warp_window(clip, require, path, duration=None):
                 sampleRate=rate, warp=warp)
 
 
-def inspect(root, clock, require, *, resolve=False):
+def inspect(root, clock, require, *, resolve=False, lane_automation=False):
     """Validate references even on passthrough. Expand only on explicit request."""
     beat = seconds = None
     timelines = {e.get("id"): e for e in root.iter() if e.tag in ("Notes", "Audio", "Warps", "Clips", "Lanes") and e.get("id")}
-    local_seconds = _clip_tree.containers(root, timelines, require, resolve)
+    local_seconds = _clip_tree.containers(root, timelines, require, resolve and not lane_automation)
     nested = nested_lanes = warp_loops = seconds_fades = 0
     budget = LIMIT
     references = bounds = warped = seconds_groups = 0
@@ -139,7 +139,7 @@ def inspect(root, clock, require, *, resolve=False):
     if nested or warp_loops or seconds_fades or direct or overrides:
         result.update(nestedClips=nested, warpLoops=warp_loops)
         if resolve:
-            result["expandedClips"] = _clip_tree.expand(root, clock, require)
+            result["expandedClips"] = _clip_tree.expand(root, clock, require, result)
     return result
 
 

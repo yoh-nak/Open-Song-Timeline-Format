@@ -702,6 +702,60 @@ class Worker(unittest.TestCase):
         pair[2][0][2][0] = ["Clip", dict(time="0", duration="1", reference="pair"), []]
         self.failure(fixture.EXPORT, json.dumps(model).encode(), "invalid", "CLIP_CYCLE")
 
+    def test_nested_pan_windows(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_lane_pan as pan
+        for mode in ("hold", "linear"):
+            data = pan.fixture(mode)
+            _, source = convert(pan.EXPORT, data)
+            preview, flat = convert(dict(pan.IMPORT, options=pan.OPTIONS), source)
+            self.assertIn("MATERIALIZED_PAN", [w["code"] for w in preview["warnings"]])
+            report = preview["report"]["clipTiming"]
+            self.assertEqual((report["panTargets"], report["panWindows"]), (1, 3))
+            _, saved = convert(pan.EXPORT, flat)
+            self.assertEqual(pan.points(saved), pan.points(pan.check(mode)))
+            self.assertEqual(report["panPoints"], len(pan.points(saved)))
+            self.assertEqual(json.loads(convert(pan.IMPORT, saved)[1]), json.loads(flat))
+        self.failure(dict(pan.IMPORT, options=dict(resolveLaneAutomation=True)),
+                     source, "unsupported", "RESOLVE_CLIP_TIMING")
+
+    def test_nested_pan_boundaries(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_lane_pan as pan
+        route = dict(pan.IMPORT, options=pan.OPTIONS)
+        model = json.loads(pan.fixture("hold"))
+        lane = model["project"][2][-1][2][0][2][0]
+        first, second = lane[2][0][2]
+        curve = first[2][0][2][-1]
+
+        def original():
+            return convert(pan.EXPORT, json.dumps(model).encode())[1]
+
+        first[1]["enable"] = "false"
+        meta, flat = convert(route, original())
+        self.assertEqual(meta["report"]["clipTiming"]["disabledPanWindows"], 2)
+        self.assertEqual([p[0] for p in pan.points(convert(pan.EXPORT, flat)[1])], [0, 6, 7, 8])
+        first[1].pop("enable")
+        second[1]["time"] = "4"
+        self.failure(route, original(), "unsupported", "AUTOMATION_CONFLICT")
+        second[1]["time"] = "6"
+        lane[2].append(curve)
+        self.failure(route, original(), "unsupported", "AUTOMATION_CONFLICT")
+        lane[2].pop()
+        curve[2][1][1]["interpolation"] = "linear"
+        self.failure(route, original(), "unsupported", "AUTOMATION_SHAPE")
+        curve[2][2][1]["interpolation"] = "linear"
+        self.failure(route, original(), "unsupported", "AUTOMATION_JUMP")
+        curve[2][1][1]["time"] = ".25"
+        self.failure(route, original(), "unsupported", "AUTOMATION_SHAPE")
+        curve[2][1][1]["time"] = "0"
+        for point in curve[2][1:]:
+            point[1]["interpolation"] = "hold"
+        first[1]["duration"] = "1000000"
+        self.failure(route, original(), "limit", "EXPANSION")
+
     def test_lane_automation_preserved_or_rejected(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -75,7 +75,8 @@ def capabilities(large=False):
                          containerFades=True, secondsFades=True, nestedAudioLoops=True, nestedAudioSeconds=True,
                          nestedLanes=True, laneTrackRouting=True, directLaneNotes=True)
             if route["source"] == DAW:
-                route["options"].append("resolveClipTiming")
+                route["options"].extend(["resolveClipTiming", "resolveLaneAutomation"])
+                route["nestedPanModes"] = ["hold", "linear"]
             if route["target"] == DAW:
                 route["options"] = ["renderClips"]
                 from ._clip_warp import backend

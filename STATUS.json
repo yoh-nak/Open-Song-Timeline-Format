@@ -30557,6 +30557,22 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLanePanV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "5c74eb0706fae7ee53f49f8cfbdeee950c24a43a",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "62b887378f22c2d8967ce71ea6ed216215c6a077cf550bd3f8595672ae4a11f8",
+    "localImportZipSha256": "df28be3f0c33116748c648589f8c91b05a568ec65b94ad2312d3402583cb1d0f",
+    "scope": "DAWproject 1.0 resolveLaneAutomation with resolveClipTiming. Non-overlapping held or continuous linear pan, validation and explicit loss. Local development build only.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed worker 56 passed and 3 skipped before extras. With optional modules 59 worker, 10 CLI, 5 render, 65 C++ matches. 13 catalog tests.",
+      "Studio 9db97165dd79c5d7664ac3347171647388f0bbbb tests/sdk_conversion.py --all-routes saved 87/87 with the development wheel plus sdk/theory/ostf_theory.py, and separately with the ZIP from tools/bundle_sdk_python.py. Wheel alone lacks the separate theory module. Temporary copies only. No GUI run.",
+      "examples/sdk/conversion-host/check_lane_pan.py. Two XSDs on 2 inputs and 4 SDK outputs. Windows native --dawproject-file test executable sha256 a65ae7d6cf8afdaf5e5072995ac8100e0458114f1afdd7a93d7e18a9daf0858b. Native resave and SDK reimport retained all times, values and modes on 8 hold and 11 linear points through JSON and ZIP. Original nested Points are skipped by the native reader, so compare after explicit expansion.",
+      "Separate checks with rebuilt ZIP and existing native executable (embedded SDK unchanged). sdk_open_project, sdk_musicxml_copy, sdk_midi_entry, sdk_lite, sdk_core_window and sdk_lite_window test scripts passed."
+    ],
+    "remaining": "No default host replacement. src/ui/MainComponent.cpp still calls readDawProject, writeDawProject, writeSynthV and writeVocalProject. No macOS arm64, GUI, external playback or audible pan check. Mixed interpolation, volume, overlapping curves and linear jumps cannot be flattened. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_lane_pan.py on macOS arm64. Verify default open and export in the consuming host with the same SDK after integration."
+  },
   "conversionHostTempoV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "86444f6eeeed1789961ebf92b7e451d44b0b744b",

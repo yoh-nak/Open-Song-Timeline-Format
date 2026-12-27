@@ -69,6 +69,8 @@ C 沿用的路径中 A/B 指原始证据。C 的 Windows x64 记录见 HANDOFF.m
 
 **C · Convert → SDK file conversion** · 预览损失并确认后另存。基础 Python 环境验证 78 条路径，含可选编码器共 87 条，按方向计数。未验证手动操作或第三方播放。 `tests/sdk_conversion.py --all-routes`
 
+**本地集成测试 · Windows x64** · 在 Studio `9db97165` 下，用 `tools/bundle_sdk_python.py` 的临时副本从 SDK Git 对象生成 ZIP。启用可选编解码器后，重建的 ZIP 和另加 `sdk/theory/ostf_theory.py` 的 wheel 均完成了 87 条文件副本转换路径。wheel 本身不含该理论模块。测试在选择目标时传入 JSON。尚未验证 `src/ui/SdkConversion.cpp` 的界面操作或 macOS arm64。`src/ui/MainComponent.cpp` 的常规 DAWproject 读写和歌声导出仍使用原有实现。下表保留原有版本和判定。
+
 ● 已接入 SDK · ◐ 部分接入 · × 未接入（其他实现） · ? 未确认 · — 范围外
 
 | 功能 | main | A | B | C | Studio 路径与依据 | 未接入原因或限制 |
@@ -79,7 +81,7 @@ C 沿用的路径中 A/B 指原始证据。C 的 Windows x64 记录见 HANDOFF.m
 | [立体声导出 · 7 种格式](../sdk/features/maturity.zh.md#scope-rendered-audio) | ? | ? | ? | ● | C · render_worker · PyAV 16.0.1 | 立体声文件 44.1/48 kHz，最多 16 MiB 且不超过 400 万帧。Opus 需 48 kHz，依赖编码器。 |
 | [音频素材互转 · WAV、AIFF、FLAC](../sdk/features/maturity.zh.md#scope-pcm-exchange) | ? | ? | ? | ● | C · WAV / AIFF / FLAC | 需 SoundFile 0.13.1 |
 | [MIDI 事件互转 · SMF 0/1](../sdk/features/maturity.zh.md#scope-midi-events) | ? | ? | ? | ● | C · SMF 0/1 ↔ MIDI events | 仅文件事件交换，不含实时录制。 |
-| [DAWproject 音符双向转换](../sdk/features/maturity.zh.md#scope-exchange-dawproject) | × | × | × | ● | C · SDK → DAWproject JSON / ZIP · renderClips | SDK 另存副本。默认写入不变，外部 DAW 播放未验证。 Windows x64 · c18a4dd6 无界面主机临时加载开发版。嵌套音符与变速循环的时间和长度与原生输出一致。已回读空尾段。 两种路径在 120/90 BPM 下均与原生输出的六段音频偏移和淡入淡出一致。 嵌套分轨（6 音）和含直接音符（共 7 音）的两个示例经原生程序重读后，两轨分配、音高、起点及时长一致。 |
+| [DAWproject 音符双向转换](../sdk/features/maturity.zh.md#scope-exchange-dawproject) | × | × | × | ● | C · SDK → DAWproject JSON / ZIP · renderClips | SDK 另存副本。默认写入不变，外部 DAW 播放未验证。 Windows x64 · c18a4dd6 无界面主机临时加载开发版。嵌套音符与变速循环的时间和长度与原生输出一致。已回读空尾段。 两种路径在 120/90 BPM 下均与原生输出的六段音频偏移和淡入淡出一致。 嵌套分轨（6 音）和含直接音符（共 7 音）的两个示例经原生程序重读后，两轨分配、音高、起点及时长一致。 9db97165 无界面主机临时加载开发版。JSON、ZIP 两条路径经原生程序再次保存后保留 8 个阶跃和 11 个线性声像点。 |
 | [MusicXML 双向转换](../sdk/features/maturity.zh.md#scope-musicxml-roundtrip) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 默认要求开头速度。临时开发版在无界面主机测试中对缺失速度指定 120 BPM，保留已有的 96 BPM。常规编辑仍使用原生实现。 |
 | [MusicXML 4.0 · 部分导入](../sdk/features/maturity.zh.md#scope-musicxml) | ? | ● | ? | ● | 将起始速度写入独立 Core 6.0 副本 A `sdk_writer.py:703`<br>按小节映射在 Core 6.0 或 OSTFP 2.0 副本中设置反复 A `HANDOFF.md:89` | 仅复制播放信息，完整乐谱由 Studio 读取。 |
 | [压缩 MXL 互转](../sdk/features/maturity.zh.md#scope-mxl) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 默认要求开头速度。临时开发版在无界面主机测试中对缺失速度指定 120 BPM，保留已有的 96 BPM。常规编辑仍使用原生实现。 |

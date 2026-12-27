@@ -539,10 +539,12 @@ def mixer_summary(root, warnings):
 
 
 def convert(src, dst, data, require, options):
-    require(not options or (dst == DAW and set(options) == {"renderClips"}) or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio", "resolveAudioLoops", "resolveClipTiming"}
+    require(not options or (dst == DAW and set(options) == {"renderClips"}) or (src == DAW and set(options) <= {"resolveNotes", "normalizeAudio", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation"}
                             and all(v is True for v in options.values())), "unsupported", "OPTION", "/options")
     require(not options.get("resolveAudioLoops") or options.get("normalizeAudio"),
             "unsupported", "OPTION", "/options/resolveAudioLoops")
+    require(not options.get("resolveLaneAutomation") or options.get("resolveClipTiming"),
+            "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     warnings = [dict(code="RESERIALIZED", path="/")]
     large = BUNDLE in (src, dst)
     if src == DAW:
@@ -557,7 +559,11 @@ def convert(src, dst, data, require, options):
     require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")
     losses = ["ZIP layout", "XML formatting"]
     resolved = options.get("resolveClipTiming", False)
-    info = timing.inspect(root, step_clock, require, resolve=resolved)
+    info = timing.inspect(root, step_clock, require, resolve=resolved,
+                          lane_automation=options.get("resolveLaneAutomation", False))
+    if "panTargets" in info:
+        losses.append("clip-local pan automation, muted windows and original point grouping")
+        warnings.append(dict(code="MATERIALIZED_PAN", path="/project/Arrangement/Lanes"))
     if "expandedClips" in info:
         if info.get("nestedLanes") or info.get("directNotes") or info.get("trackOverrides"):
             losses.append("nested lane grouping and inherited track placement")

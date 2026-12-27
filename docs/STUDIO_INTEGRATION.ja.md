@@ -69,6 +69,8 @@ Cで継続している処理のA・B表記は元の実装の参照先です。C�
 
 **C · Convert → SDK file conversion** · 損失を確認し、承認後に新規ファイルを保存。標準のPython環境で78経路、追加コーデック導入時は計87経路で保存を確認。件数は変換方向別です。手動の画面操作と他社製品での再生は未確認。 `tests/sdk_conversion.py --all-routes`
 
+**Windows x64での一時結合試験** · Studio `9db97165` の `tools/bundle_sdk_python.py` を一時複製し、SDKのGitオブジェクトからZIPを作成。追加コーデックを有効にして、再作成したZIPと、wheelに別途 `sdk/theory/ostf_theory.py` を組み合わせた構成の両方で87経路を保存まで確認しました。wheel単体には理論モジュールが含まれません。試験では変換先選択時にJSONを渡しました。`src/ui/SdkConversion.cpp` に設定欄がありますが、画面操作とmacOS arm64は未検証です。`src/ui/MainComponent.cpp` の通常のDAWproject読込・保存と歌声書出は独自処理です。下表の同梱版と判定は据え置きです。
+
 ● SDK結合済み · ◐ 一部結合 · × SDK未結合（別実装） · ? 未確認 · — SDK対象外
 
 | 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
@@ -79,7 +81,7 @@ Cで継続している処理のA・B表記は元の実装の参照先です。C�
 | [ステレオ音声書き出し · 7形式](../sdk/features/maturity.ja.md#scope-rendered-audio) | ? | ? | ? | ● | C · render_worker · PyAV 16.0.1 | ステレオの既存ファイル、44.1／48 kHz、16 MiBかつ400万フレーム以下。Opusは48 kHz。導入済みコーデック限定。 |
 | [音声素材の相互変換 · WAV、AIFF、FLAC](../sdk/features/maturity.ja.md#scope-pcm-exchange) | ? | ? | ? | ● | C · WAV / AIFF / FLAC | SoundFile 0.13.1が必要 |
 | [MIDIイベント相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-midi-events) | ? | ? | ? | ● | C · SMF 0/1 ↔ MIDI events | イベントのファイル交換。実機収録は別。 |
-| [DAWproject相互変換](../sdk/features/maturity.ja.md#scope-exchange-dawproject) | × | × | × | ● | C · SDK → DAWproject JSON / ZIP · renderClips | SDK経由で別ファイルを作成。通常の保存処理は独自。外部DAWでの再生は未確認。 Windows x64 · c18a4dd6の変換ホストで開発版を一時検証。入れ子の音符とワープ反復の位置・長さが従来出力と一致。空末尾も再読込。 120・90 BPMの音声6区間で、音源位置とフェードが両経路で一致。 入れ子レーン6音と直接配置を含む7音の2例で、従来処理の再読込後も2トラックの割当・音高・位置・長さが一致。 |
+| [DAWproject相互変換](../sdk/features/maturity.ja.md#scope-exchange-dawproject) | × | × | × | ● | C · SDK → DAWproject JSON / ZIP · renderClips | SDK経由で別ファイルを作成。通常の保存処理は独自。外部DAWでの再生は未確認。 Windows x64 · c18a4dd6の変換ホストで開発版を一時検証。入れ子の音符とワープ反復の位置・長さが従来出力と一致。空末尾も再読込。 120・90 BPMの音声6区間で、音源位置とフェードが両経路で一致。 入れ子レーン6音と直接配置を含む7音の2例で、従来処理の再読込後も2トラックの割当・音高・位置・長さが一致。 9db97165の変換ホストに開発版を一時接続。JSON・ZIP経由でパンのステップ8点と直線11点を従来処理で再保存し一致。 |
 | [MusicXML相互変換](../sdk/features/maturity.ja.md#scope-musicxml-roundtrip) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 既定は冒頭テンポ必須。開発版を一時接続しホスト試験で未記載時に120 BPMを指定、既存96 BPMは維持。通常の楽譜編集はStudio独自。 |
 | [MusicXML 4.0・部分取込](../sdk/features/maturity.ja.md#scope-musicxml) | ? | ● | ? | ● | 冒頭テンポの取り込み。単体Core 6.0のコピーに適用。元ファイルの変更は行わない。 A `sdk_writer.py:703`<br>反復・演奏順の取り込み。小節対応表を使い、Core 6.0またはOSTFP 2.0の再生順を設定したコピーを作成。 A `HANDOFF.md:89` | 再生情報のコピーに限定。楽譜全体の読込はStudio独自。 |
 | [圧縮MXL相互変換](../sdk/features/maturity.ja.md#scope-mxl) | × | × | × | ● | C · SDK ↔ MusicXML / MXL | 既定は冒頭テンポ必須。開発版を一時接続しホスト試験で未記載時に120 BPMを指定、既存96 BPMは維持。通常の楽譜編集はStudio独自。 |
