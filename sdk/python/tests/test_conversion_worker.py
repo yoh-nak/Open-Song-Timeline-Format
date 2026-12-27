@@ -204,6 +204,60 @@ class Worker(unittest.TestCase):
         score["lyrics"]["voices"][0]["documentId"] = "other"
         self.failure(route, json.dumps(score).encode(), "invalid", "LYRIC_DOCUMENT")
 
+    def test_voice_performance_plan(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_visits as visit
+        visit.check()
+        source = visit.fixture()
+        req = visit.route("ustx@0.6")
+        _, expanded = convert(req, source)
+        ordinary = dict(req, options=dict(profile="voices-v1", parts="lead", primaryTrackId="lead"))
+        _, saved = convert(ordinary, source)
+        self.assertEqual(len(worker.arrangement.decode("ustx@0.6", saved)[2][0][1]), 8)
+        _, (reply, output) = replay(frame(dict(req, op="preview"), source) +
+                                    frame(dict(ordinary, op="acceptLoss"), source))
+        self.assertEqual((reply["status"], output), ("stale", b""))
+        _, pkg = convert(dict(source=worker.CORE, target="ostfp@2.0.0",
+                              options=dict(projectId="visits")), source)
+        _, from_package = convert(dict(req, source="ostfp@2.0.0"), pkg)
+        self.assertEqual(expanded, from_package)
+
+    def test_voice_performance_boundaries(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_visits as visit
+        req = visit.route("ustx@0.6")
+        src = visit.fixture()
+        for opts, code in [(dict(performancePlanId="other"), "PLAN_ID"),
+                           (dict(compSelections={"solo": "B"}), "PLAN_OPTIONS")]:
+            self.failure(dict(req, options=dict(req["options"], **opts)), src, "invalid", code)
+        self.failure(dict(req, options=dict(profile="voices-v1", performancePlanId="encore")),
+                     src, "invalid", "PLAN_OPTIONS")
+        score = json.loads(src)
+        second, first = score["performancePlans"][0]["visits"]
+        first["parts"] = [dict(trackId="lead", realization="silent")]
+        second.pop("sourceSectionIds")
+        second["sourceRange"] = dict(start=0, duration=1440)
+        info, out = convert(req, json.dumps(score).encode())
+        notes = worker.arrangement.decode("ustx@0.6", out)[2][0][1]
+        self.assertEqual([n[:3] for n in notes], [(3840, 480, 64), (4320, 240, 67)])
+        self.assertIn("VISIT_GATE_TRUNCATED", [x["code"] for x in info["warnings"]])
+        score["takeGroups"][0]["visitSelections"][0]["compId"] = None
+        self.failure(req, json.dumps(score).encode(), "unsupported", "NO_NOTES")
+        score = json.loads(src)
+        plan = score["performancePlans"][0]
+        plan["visits"] = [dict(id=str(i), ordinal=i, parts=[], sourceSectionIds=["lite.section.1"])
+                          for i in range(257)]
+        del score["takeGroups"][0]["visitSelections"]
+        self.failure(req, json.dumps(score).encode(), "limit", "PLAN_SEGMENTS")
+        score = json.loads(src)
+        score["performancePlans"][0]["visits"][1]["parts"] = [dict(trackId="lead", realization="open")]
+        self.failure(req, json.dumps(score).encode(), "unsupported", "SDK.UNSUPPORTED_FORMAT")
+        score = json.loads(src)
+        score["performancePlans"][0]["visits"][0]["ordinal"] = 0
+        self.failure(req, json.dumps(score).encode(), "invalid", "SDK.INVALID_STRUCTURE")
+
     def test_voice_comps(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

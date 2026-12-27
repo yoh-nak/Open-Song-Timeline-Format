@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--voices-v1", action="store_true")
     parser.add_argument("--parts", choices=["all", "lead", "chorus"])
     parser.add_argument("--primary-track")
+    parser.add_argument("--performance-plan", help="Flatten an ordered finite plan with --parts.")
     parser.add_argument("--comp", nargs=2, action="append", metavar=("GROUP", "COMP"),
                         help="With --parts, select a materialized output for one take group.")
     parser.add_argument("--active-lyrics", action="store_true",
@@ -61,6 +62,8 @@ def main():
             fields["trackIds"] = args.track
         if args.velocity is not None:
             fields["options"] = dict(missingVelocity=args.velocity)
+        if args.performance_plan is not None and (not args.parts or args.comp):
+            parser.error("--performance-plan requires --parts and excludes --comp")
         if args.comp and (not args.parts or len(dict(args.comp)) != len(args.comp)):
             parser.error("--comp requires --parts and distinct group IDs")
         if args.active_lyrics and not args.parts:
@@ -73,6 +76,8 @@ def main():
             fields["options"] = dict(profile="voices-v1")
             if args.parts:
                 fields["options"]["parts"] = args.parts
+            if args.performance_plan is not None:
+                fields["options"]["performancePlanId"] = args.performance_plan
             if args.comp:
                 fields["options"]["compSelections"] = dict(args.comp)
             if args.active_lyrics:

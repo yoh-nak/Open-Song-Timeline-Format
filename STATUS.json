@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalVisitsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "8dec1ec526dea11f93d30b419e8f225c3d037124",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "1e73cc0ee3d1b33733492e250829aee101242ef3f36c5ec7d6aa72a5111223c7",
+    "localImportZipSha256": "9d9c712f1dbf49aba44fc8599528f0359792f887badbfa75eb362885c17c765d",
+    "scope": "Development after 1.1.29. Optional performancePlanId with explicit parts on voices-v1 exports to SVP 113, VSQX 4 and USTX 0.6. Ordered finite visits with fixed or silent parts, visit comps and step clock.",
+    "checks": [
+      "Windows x64 CPython 3.12 installed wheel 79 worker passes and 3 optional skips, 82 with extras, 10 CLI, 5 render, 4 notation repeat/jump, 13 catalog. MSVC C++20 six matches. Native static comp regression comparison 12 matched projections.",
+      "examples/sdk/conversion-host/check_vocal_visits.py and sdk/python/tests/test_conversion_worker.py compare 16 gates with SDK performance windows. 960 PPQ to 480 PPQ reimport matched notes, lyrics, tempo and meter over two passes. Checked silent part, truncated gate, null comp, ambiguous ordinals, stale approval, unresolved part and 257 segments.",
+      "Temporary b12365a file-copy host: 12 exact byte matches for Core 6.0 and OSTFP 2.0, saved and expanded, three formats. Editable OSTFP 1.2 containing 03-midi-take-comp.ostf yielded pitches 60/67/60/64 at beats 0/4/8/12 in all three formats. Normal open and save unchanged."
+    ],
+    "remaining": "Reimport yields a linear score. No live or open part realization, clip choices, macOS arm64, GUI or editor playback verification. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_vocal_visits.py. Verify native file writer coverage on the remaining host paths before replacement."
+  },
   "conversionVocalCompsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "3cd3677d68418ee98c66635baa8adc56e53181d7",

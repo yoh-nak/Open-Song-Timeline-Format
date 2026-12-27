@@ -22,7 +22,7 @@ SVP 113とCoreの間で音高、発音区間、歌詞を交換します。書き
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · SVP 113の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。100は書出のみ。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。読込は各トラック1声。 採用コンプの検査と別コンプ書出。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) |
+| Windows x64 · SVP 113の主旋律194音とコーラス10音を往復。共有歌詞、無効音の除外、コンプ選択に対応。反復2回の16音と歌詞、テンポ・拍子を再読込。調声対象外。編集ソフト未検証。100は書出のみ。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。各トラック1声を読込。 | [Core ↔ SVP](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) · [Visits](../../examples/sdk/conversion-host/README.md#vocal-visits) |
 
 <a id="vsqx"></a>
 ## VSQX · VOCALOID
@@ -31,7 +31,7 @@ VSQX 4とCoreの間で音高、発音区間、歌詞を交換します。書き�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · VSQX 4の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。読込は各トラック1声。 採用コンプの検査と別コンプ書出。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) |
+| Windows x64 · VSQX 4の主旋律194音とコーラス10音を往復。共有歌詞、無効音の除外、コンプ選択に対応。反復2回の16音と歌詞、テンポ・拍子を再読込。調声対象外。編集ソフト未検証。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。各トラック1声を読込。 | [Core ↔ VSQX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) · [Visits](../../examples/sdk/conversion-host/README.md#vocal-visits) |
 
 <a id="vpr"></a>
 ## VPR · VOCALOID
@@ -49,7 +49,7 @@ USTX 0.6とCoreの間で音高、発音区間、歌詞を交換します。書�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| Windows x64 · USTX 0.6の204音を往復。主旋律194音、コーラス10音。共有音の歌詞と無効音を除く歌詞対応を確認。調声対象外。編集ソフト未検証。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。読込は各トラック1声。 採用コンプの検査と別コンプ書出。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) |
+| Windows x64 · USTX 0.6の主旋律194音とコーラス10音を往復。共有歌詞、無効音の除外、コンプ選択に対応。反復2回の16音と歌詞、テンポ・拍子を再読込。調声対象外。編集ソフト未検証。 CLI＋LibreSVIP 2.9.3は3声24音。信頼済み入力のみ。各トラック1声を読込。 | [Core ↔ USTX](../../examples/sdk/vocal-cli.md#guide.ja) · [CLI](../API_REFERENCE.md#convert-vocal) · [Test](../../examples/sdk/check_vocal_cli.py) · [ワーカーv1](../../examples/sdk/conversion-host/README.md#ja) · [声部選択](../../examples/sdk/conversion-host/README.md#voice-parts) · [activeLyrics](../../examples/sdk/conversion-host/README.md#active-lyrics) · [Comp](../../examples/sdk/conversion-host/README.md#vocal-comps) · [Visits](../../examples/sdk/conversion-host/README.md#vocal-visits) |
 
 <a id="dawproject"></a>
 ## DAWproject 1.0

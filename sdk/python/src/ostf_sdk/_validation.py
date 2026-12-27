@@ -1940,6 +1940,11 @@ def read_core_visit_note_window(source: bytes | bytearray, plan_id: str, start_t
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected a plan ID and ordered performance-tick range.")
     spend = _take_group_budget(max_checks)
     root = _note_window_score(source, max_input_bytes, spend)
+    return _visit_window_notes(root, plan_id, start_tick, end_tick, spend)
+
+
+def _visit_window_notes(root, plan_id, start_tick, end_tick, spend):
+    """Resolve notes from a parsed score after take-group and clip-choice checks."""
     plan = _unique_visit_record(root.get("performancePlans", []), plan_id, spend)
     from ._native_session import _index_plan_tracks, _inspect_plan_parts
     fallback = plan.get("defaultRealization")

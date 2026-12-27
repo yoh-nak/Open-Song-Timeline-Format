@@ -885,6 +885,8 @@ On voices-v1 export with explicit `parts`, `options.activeLyrics=true` filters d
 
 The same export accepts `options.compSelections` (group ID → existing comp ID or null) with explicit `parts`. Omit to use saved outputs. Check `report.compSelections`, `COMP_OVERRIDE` and `STATIC_COMP` before accepting. [Take validation, limits and CLI](../examples/sdk/conversion-host/README.md#vocal-comps).
 
+For a chorus sung differently on each pass, set `options.performancePlanId` to an ordered finite plan ID with explicit `parts`. Omit `compSelections`. Read `report.performancePlan` for visit and segment counts and duration in source ticks. Reimport restores linear notes, not the plan. [Example, limits and errors](../examples/sdk/conversion-host/README.md#vocal-visits).
+
 <a id="convert-vocal"></a>
 ## Vocal project exchange · Python CLI preview
 

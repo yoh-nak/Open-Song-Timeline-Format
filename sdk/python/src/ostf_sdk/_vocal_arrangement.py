@@ -14,7 +14,7 @@ NS = "http://www.yamaha.co.jp/vocaloid/schema/vsq4/"
 
 
 def routes():
-    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections"],
+    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId"],
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=64, maxLanes=16, constantTempo=False, meter="bar-boundary",
                  ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
             for s in SOURCES for t in TARGETS]
@@ -51,6 +51,10 @@ def _take_outputs(parsed, tracks, selected, opts, require, warn):
             continue
         if choice != saved:
             warn("COMP_OVERRIDE", path + "/activeCompId")
+        if "performancePlanId" in opts:
+            if group.get("liveSelection"):
+                warn("LIVE_SELECTION_OMITTED", path + "/liveSelection")
+            continue
         if group.get("visitSelections") or group.get("liveSelection"):
             warn("STATIC_COMP", path)
         for comp in group["comps"]:
@@ -65,7 +69,7 @@ def project(data, source, target, ids, opts, require):
     score = json.loads(data)
     require(score["format"] == "OSTF" and score["version"] == source.split("@")[1],
             "invalid", "BINDING", "/version")
-    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections"} and
+    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId"} and
             opts.get("profile", "voices-v1") == "voices-v1", "unsupported", "OPTION", "/options")
     warnings = [dict(code="NOTES_ONLY", path="/tracks")]
     seen = set()
@@ -112,47 +116,61 @@ def project(data, source, target, ids, opts, require):
         require(result <= (2**53-1 if scale == BLICK else 2**31-1-65536), "limit", "TIME", path)
         return result
 
-    tempos, meters = [], []
-    for key in ("tempoChanges", "meterChanges"):
-        events = timeline[key]
-        check(isinstance(events, list) and events, "/timeline/" + key)
-        prev = -1
-        for i, e in enumerate(events):
-            path = f"/timeline/{key}/{i}"
-            at = number(e["at"], path, 0, duration)
-            check(at > prev and (i or at == 0), path)
-            require(e.get("interpolation", "step") == "step", "unsupported", "RAMP", path)
-            if key == "tempoChanges":
-                bpm = e["bpm"]
-                check(type(bpm) in (int, float) and 0 < bpm <= 1000, path)
-                if target == "vsqx@4":
-                    require(20 <= bpm <= 300, "unsupported", "BPM", path)
-                    if round(bpm, 2) != bpm:
-                        warn("ROUND_TEMPO", path)
-                    bpm = round(bpm, 2)
-                pos = tick(at, path)
-                require(not tempos or pos > tempos[-1][0], "unsupported", "CLOCK_COLLISION", path)
-                tempos.append((pos, bpm))
-            else:
-                bar = 0
-                if meters:
-                    bar, num, den = meters[-1]
-                    count, rem = divmod((at - prev) * den, ppq * 4 * num)
-                    require(not rem, "unsupported", "MID_BAR", path)
-                    bar += count
-                num = number(e["numerator"], path, 1, 32)
-                den = number(e["denominator"], path, 1, 32)
-                check(den & (den - 1) == 0, path)
-                meters.append((bar, num, den))
-            prev = at
+    def clock(timeline):
+        duration = timeline["duration"]
+        tempos, meters = [], []
+        for key in ("tempoChanges", "meterChanges"):
+            events = timeline[key]
+            check(isinstance(events, list) and events, "/timeline/" + key)
+            prev = -1
+            for i, e in enumerate(events):
+                path = f"/timeline/{key}/{i}"
+                at = number(e["at"], path, 0, duration)
+                check(at > prev and (i or at == 0), path)
+                require(e.get("interpolation", "step") == "step", "unsupported", "RAMP", path)
+                if key == "tempoChanges":
+                    bpm = e["bpm"]
+                    check(type(bpm) in (int, float) and 0 < bpm <= 1000, path)
+                    if target == "vsqx@4":
+                        require(20 <= bpm <= 300, "unsupported", "BPM", path)
+                        if round(bpm, 2) != bpm:
+                            warn("ROUND_TEMPO", path)
+                        bpm = round(bpm, 2)
+                    pos = tick(at, path)
+                    require(not tempos or pos > tempos[-1][0], "unsupported", "CLOCK_COLLISION", path)
+                    tempos.append((pos, bpm))
+                else:
+                    bar = 0
+                    if meters:
+                        bar, num, den = meters[-1]
+                        count, rem = divmod((at - prev) * den, ppq * 4 * num)
+                        require(not rem, "unsupported", "MID_BAR", path)
+                        bar += count
+                    num = number(e["numerator"], path, 1, 32)
+                    den = number(e["denominator"], path, 1, 32)
+                    check(den & (den - 1) == 0, path)
+                    meters.append((bar, num, den))
+                prev = at
 
-    if target == "vsqx@4" and len(meters) > 1:
-        warn("METER_READER_RISK", "/timeline/meterChanges/1")
+        return tempos, meters
+
+    tempos, meters = clock(timeline)
+    occurrences = None
+    if "performancePlanId" in opts:
+        require("parts" in opts and "compSelections" not in opts,
+                "invalid", "PLAN_OPTIONS", "/options/performancePlanId")
     tracks = index(score["tracks"], "/tracks")
     require(len(tracks) <= 64, "limit", "TRACK_LIMIT", "/tracks")
     selected = select(ids, tracks, "/trackIds")
     comp_flags, comp_report = _take_outputs(parsed, tracks, selected, opts, require, warn)
     lyrics = score.get("lyrics", {})
+    if "performancePlanId" in opts:
+        from ._vocal_visits import project as project_visits
+        occurrences, played, expanded, plan_report = project_visits(
+            parsed, timeline, opts["performancePlanId"], require, warn)
+        tempos, meters = clock(expanded)
+    if target == "vsqx@4" and len(meters) > 1:
+        warn("METER_READER_RISK", "/timeline/meterChanges/1")
     voices = index(lyrics.get("voices", []), "/lyrics/voices")
     units = index(lyrics.get("units", []), "/lyrics/units")
     phrases = index(lyrics.get("phrases", []), "/lyrics/phrases") if "parts" in opts else {}
@@ -222,8 +240,11 @@ def project(data, source, target, ids, opts, require):
         for j, clip in enumerate(track["clips"]):
             cp = f"{path}/clips/{j}"
             check(type(clip.get("enabled", True)) is bool, cp)
-            if not comp_flags.get((tid, clip.get("id")), clip.get("enabled", True)):
-                warn("DISABLED", cp)
+            enabled = comp_flags.get((tid, clip.get("id")), clip.get("enabled", True))
+            if occurrences is not None:
+                enabled = (tid, clip.get("id")) in played
+            if not enabled:
+                warn("DISABLED" if occurrences is None else "OUTSIDE_PERFORMANCE", cp)
                 if explicit:
                     excluded.update(n["id"] for n in clip["notes"])
                 continue
@@ -318,6 +339,8 @@ def project(data, source, target, ids, opts, require):
     roles = {}
     event_count = 0
     for key, (tid, start, end, n, path, _) in notes.items():
+        if occurrences is not None and key not in occurrences:
+            continue
         candidates = by_track.get(tid, [])
         assigned = owners.get(key)
         if assigned:
@@ -352,13 +375,15 @@ def project(data, source, target, ids, opts, require):
             if not word:
                 warn("DEFAULT_LYRIC", path)
                 word = "m" if voice.get("vocalProfile", {}).get("deliveryMode") == "hum" else fallback
-            begin, stop = tick(start, path), tick(end, path)
-            require(stop > begin, "unsupported", "COLLAPSED_NOTE", path)
             pitch = number(n["pitch"], path, 0, 127)
             velocity = number(n.get("velocity", 64), path, 0, 127)
-            event_count += 1
-            require(not explicit or event_count <= 8192, "limit", "NOTES", path)
-            groups.setdefault((tid, owner), []).append((begin, stop - begin, pitch, label(word, path), velocity))
+            gates = occurrences[key] if occurrences is not None else [(start, end)]
+            for attack, release in gates:
+                begin, stop = tick(attack, path), tick(release, path)
+                require(stop > begin, "unsupported", "COLLAPSED_NOTE", path)
+                event_count += 1
+                require(not explicit or event_count <= 8192, "limit", "NOTES", path)
+                groups.setdefault((tid, owner), []).append((begin, stop - begin, pitch, label(word, path), velocity))
 
     lane_map = []
     if explicit:
@@ -399,6 +424,9 @@ def project(data, source, target, ids, opts, require):
                   outputSha256=sha256(output).hexdigest(), tracks=len(lanes), notes=sum(len(x) for _, x in lanes),
                   notPreserved=["audio", "mixer", "expression", "phonemes", "takes", "voice banks",
                                 "source IDs", "clip boundaries"] + ([] if target == "vsqx@4" else ["velocity"]))
+    if occurrences is not None:
+        report["performancePlan"] = plan_report
+        report["notPreserved"].append("performance plan structure and live choices")
     if comp_report:
         report["compSelections"] = comp_report
         require(len(json.dumps(comp_report).encode()) <= 24576, "limit", "COMP_REPORT", "/takeGroups")

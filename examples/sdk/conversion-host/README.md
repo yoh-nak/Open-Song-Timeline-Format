@@ -962,3 +962,34 @@ python -m ostf_sdk.conversion_demo ./client.exe comp.ostf ostf@6.0.0 svp@113 --p
 Review `report.compSelections[]` for groupId, trackId, savedCompId and selectedCompId. These describe clip selection before the voice and part filters. `COMP_OVERRIDE` reports a changed choice. `STATIC_COMP` flags live or visit choices. Neither the selection history nor alternate clips travel with the exported notes. Changing a choice after preview requires another preview.
 
 The saved state is checked even when overriding it. Conflicting flags (`TAKE_SAVED_MATERIAL_FLAG`), missing active comp (`TAKE_UNRESOLVED_ACTIVE_COMP`) and gaps (`TAKE_COMP_MAP_GAP`) identify the affected source path. Unknown selections return `COMP_SELECTION`. Overrides with clipChoices return `CLIP_CHOICES`. An entirely silent selection returns `NO_NOTES`. Limits are 256 groups, 100,000 audit checks and 24 KiB for the comp report. Keep the original for all editing.
+
+<a id="vocal-visits"></a>
+## voices-v1 · performancePlanId
+
+- 日本語　繰り返しの1回目と2回目で異なる歌唱を使う場合、演奏計画のIDを指定すると再生順に音符と歌詞を並べて書き出します。再読込すると展開済みのスコアになります。元の反復構造や別テイクを残すには原本を保管してください。
+- English · Export successive passes with different vocal comps in performance order. Reimport yields a linear score. Keep the source for repeat structure and alternate takes.
+- Español · Exporte cada pasada con su combinación de tomas en el orden de interpretación. Al volver a importar obtiene una partitura lineal. Conserve el original para recuperar repeticiones y tomas alternativas.
+- 简体中文 · 指定演奏计划，按演奏顺序导出各次重复所选的演唱组合和歌词。重新导入后得到展开的线性乐谱。请保留原件以保存重复结构和其他版本。
+
+For SVP 113, VSQX 4 and USTX 0.6 export, check for `performancePlanId` in the route options. Supply a nonempty ID and explicit [parts](#voice-parts). Omit it for the saved timeline. The plan must be `orderedFinite` with resolved fixed or silent parts. Visit choices override the saved comp. A null choice silences that group. Live choices are omitted with a warning. Do not combine with [compSelections](#vocal-comps).
+
+```json
+{"profile":"voices-v1","parts":"lead","primaryTrackId":"lead","performancePlanId":"encore"}
+```
+
+[Windows x64 fixture](check_vocal_visits.py) · 960 PPQ → 480 PPQ on reimport
+
+| Visit | Source ticks | Performance ticks | First pitch | Tempo and meter |
+|---|---|---|---|---|
+| first · A | [0, 7680) | [0, 7680) | 62 | 96 BPM 4/4 → 120 BPM 2/4 |
+| second · B | [0, 7680) | [7680, 15360) | 64 | 96 BPM 4/4 → 120 BPM 2/4 |
+
+```sh
+python check_vocal_visits.py
+python -c "import check_vocal_visits as v; open('visits.ostf','xb').write(v.fixture())"
+python -m ostf_sdk.conversion_demo ./client.exe visits.ostf ostf@6.0.0 svp@113 --parts lead --primary-track lead --performance-plan encore --accept-loss
+```
+
+Visit ordinals determine playback order. Adjacent source sections within one visit preserve gates. Only onsets inside the source interval play. A gate ending beyond the interval is shortened (`VISIT_GATE_TRUNCATED`). Step tempo and meter resume at each segment. Off-bar meter changes are rejected. Check `FINITE_PLAN_RENDERED`, `report.performancePlan` (id, visits, segments, durationTicks in source PPQ) and loss warnings before acceptance. Trailing silence may not survive a note-only file.
+
+Limits include 256 source segments, 100,000 traversal checks, 8,192 exported notes and 16 lines. Unknown IDs return `PLAN_ID`, option conflicts `PLAN_OPTIONS`, nonfinite plans `PLAN_MODE`, excessive segments `PLAN_SEGMENTS`. Clip choices, probabilistic attacks, open parts and an entirely silent export are unsupported. Changing the plan requires a new preview.
