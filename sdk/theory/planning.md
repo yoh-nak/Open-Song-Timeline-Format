@@ -1,10 +1,12 @@
-# Scale planning · Theory 0.11.0-rc.1
+# Scale planning · Theory 0.12.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Examples](#examples)
 
 Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Ensemble voicing and scoring](ensemble.md#en)
 
 [Voice allocation and fingering](voices.md#en)
 
@@ -20,6 +22,8 @@ Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助�
 A melody can stay in one pitch collection while the chord roots change. Compare a whole-song path with each chord's local ranking. Written key changes and gaps stop continuity rewards. Review protected, ambiguous and conflicting rows before editing. The host supplies genre preferences. For a selected range, fill only uncovered portions and recheck the source identity before staging the proposal.
 
 <a id="ja"></a>
+
+[合奏の配置と候補の採点](ensemble.md#ja)
 
 [声部の割り当てと運指](voices.md#ja)
 
@@ -38,6 +42,8 @@ A melody can stay in one pitch collection while the chord roots change. Compare 
 
 <a id="es"></a>
 
+[Disposición y evaluación de conjuntos](ensemble.md#es)
+
 [Distribución de voces y digitación](voices.md#es)
 
 [Altura escrita y registro](register.md#es)
@@ -52,6 +58,8 @@ A melody can stay in one pitch collection while the chord roots change. Compare 
 Compara la secuencia global con las opciones de cada acorde. Las pausas y los cambios de tonalidad escritos interrumpen la puntuación de continuidad. Revisa las asignaciones protegidas y los conflictos. El anfitrión aporta las preferencias de género. Para completar huecos, verifica la identidad del original antes de preparar las adiciones.
 
 <a id="zh"></a>
+
+[合奏声部与候选评分](ensemble.md#zh)
 
 [声部分配与指法](voices.md#zh)
 

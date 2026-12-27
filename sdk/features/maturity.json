@@ -5,19 +5,19 @@
     "target": "../theory/README.md",
     "en": [
       "Chord and scale analysis",
-      "Windows x64 · 220 exhaustive splits, 869 grip comparisons and 3000 native cases. Node 24, C++17 and JUCE. No deployed DAW or unresolved Clip Choices."
+      "Windows x64 · 144 exhaustive comparisons, 869 recovery and 948 bowed cases. Node 24, C++17 and JUCE. No deployed DAW or unresolved Clip Choices."
     ],
     "ja": [
       "コード・スケール解析",
-      "Windows x64 · 両手の配置220件、運指候補869件、C++の弦配置3,000件を比較。 Node 24、C++17、JUCE。未解決の Clip Choices は対象外。配布版 DAW 未検証。"
+      "Windows x64 · 総当たり比較144件、代替配置869件、弓奏の配置948件。 Node 24、C++17、JUCE。未解決の Clip Choices は対象外。配布版 DAW 未検証。"
     ],
     "es": [
       "Análisis de acordes y escalas",
-      "Windows x64 · 220 repartos exhaustivos, 869 digitaciones y 3000 casos nativos. Node 24, C++17 y JUCE. Sin DAW publicado ni Clip Choices pendientes."
+      "Windows x64 · 144 comparaciones exhaustivas, 869 recuperaciones y 948 casos de arco. Node 24, C++17 y JUCE. Sin DAW publicado ni Clip Choices pendientes."
     ],
     "zh": [
       "和弦与音阶分析",
-      "Windows x64 · 220 组双手穷举、869 组指法与 3000 组原生对比。 Node 24、C++17 和 JUCE。未验证发布版 DAW，不处理未解析的 Clip Choices。"
+      "Windows x64 · 144 组穷举对比、869 组替代配置与 948 组弓弦配置。 Node 24、C++17 和 JUCE。未验证发布版 DAW，不处理未解析的 Clip Choices。"
     ]
   },
   "score-io": {

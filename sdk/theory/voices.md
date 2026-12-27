@@ -1,25 +1,33 @@
-# Voices and fretted courses · Theory 0.11.0-rc.1
+# Voices and fretted courses · Theory 0.12.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Ensemble voicing and scoring](ensemble.md#en)
 ## Voice allocation and fingering
 
 Split notes between two hands or assign one line per player. Each course is one independently fingered string or group of strings. A search can return a useful candidate before its budget runs out. Check truncated before claiming an optimum.
 
 <a id="ja"></a>
+
+[合奏の配置と候補の採点](ensemble.md#ja)
 ## 声部の割り当てと運指
 
 両手で和音を分ける場合と各奏者に単音を割り当てる場合を分けて扱います。複弦は一緒に押さえる弦を1コースと数えます。探索結果の truncated が true なら、より良い候補が残っている可能性があります。
 
 <a id="es"></a>
+
+[Disposición y evaluación de conjuntos](ensemble.md#es)
 ## Distribución de voces y digitación
 
 Reparte las notas entre dos manos o asigna una línea a cada intérprete. Un orden puede contener varias cuerdas pulsadas juntas. Si truncated es true puede haber mejores opciones.
 
 <a id="zh"></a>
+
+[合奏声部与候选评分](ensemble.md#zh)
 ## 声部分配与指法
 
 可将和弦分配给双手，也可为每位演奏者分配一个音。同按的一组复弦视为一个弦组。若 truncated 为 true，仍可能存在更好的方案。

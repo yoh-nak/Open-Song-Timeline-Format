@@ -1,3 +1,4 @@
+import {voicingDistance} from "./scales.mjs";
 // MIDI voice allocation. Instrument profiles and preference weights belong to callers.
 function bounded(n,lo,hi) {
   if (!Number.isInteger(n)||n<lo||n>hi) throw RangeError("Invalid allocation parameter");
@@ -206,4 +207,248 @@ export function rankGrips(pcs,tuning,options={}) {
       positions:frets.size,stretch,score:state.score});
   }
   return {grips,truncated};
+}
+
+// Depth-first search over physical courses. Muting is tried before sounding a
+// course. A bounded shortlist and the visit budget both affect completeness.
+export function searchCourses(pcs,tuning,options={}) {
+  const {minNotes=1,maxNotes=tuning.length,stretch=127,courseSpan=11,
+    target,perCourse=128,limit=100000,score}=options;
+  const rows=courseOptions(pcs,tuning,options);
+  bounded(minNotes,1,rows.length); bounded(maxNotes,minNotes,rows.length);
+  bounded(stretch,0,127); bounded(courseSpan,0,11); bounded(perCourse,1,128);
+  bounded(limit,1,10000000);
+  if ((target!==undefined&&!Number.isFinite(target))||typeof score!=="function")
+    throw RangeError("Expected target and scoring function");
+  let best=null,visited=0,truncated=false,stopped=false;
+  for (const row of rows) {
+    if (target!==undefined) row.sort((a,b)=>Math.abs(a.note-target)-Math.abs(b.note-target));
+    if (row.length>perCourse) {row.length=perCourse;truncated=true;}
+  }
+  const active=[],used=new Set();
+  function visit(i,low,high) {
+    if (visited===limit) {stopped=true;return;}
+    visited++;
+    if (active.length===maxNotes || i===rows.length) {
+      if (active.length<minNotes) return;
+      const notes=[...used].sort((a,b)=>a-b);
+      const missing=pcs.filter(pc=>!notes.some(n=>n%12===pc));
+      const snapshot=()=>active.map(x=>({...x}));
+      const value=score({notes:notes.slice(),active:snapshot(),missing:missing.slice(),
+        covered:pcs.length-missing.length,highestFret:high,stretch:Math.max(0,high-low)});
+      if (value===null) return;
+      if (!Number.isFinite(value)) throw RangeError("Invalid course score");
+      if (!best||value>best.score) best={notes,active:snapshot(),missing,score:value};
+      return;
+    }
+    if (active.length+rows.length-i<minNotes) return;
+    visit(i+1,low,high);
+    if (active.length&&i-active[0].course>courseSpan) return;
+    for (const item of rows[i]) {
+      if (stopped) return;
+      if (used.has(item.note)) continue;
+      const lo=item.fret?Math.min(low,item.fret):low,hi=Math.max(high,item.fret);
+      if (hi-lo>stretch) continue;
+      active.push(item); used.add(item.note);
+      visit(i+1,lo,hi);
+      used.delete(item.note); active.pop();
+    }
+  }
+  visit(0,128,0);
+  return {best,visited,truncated:truncated||stopped};
+}
+
+// Each target is an independent monophonic voice. Keep pitch order and count
+// repeated classes separately from repeated MIDI keys.
+export function voiceEnsemble(pcs,keys,targets,{width=40,perClass=3,score}={}) {
+  pitches(pcs,12); pitches(keys);
+  if (!pcs.length || pcs.some(n=>n>11) || new Set(pcs).size!==pcs.length ||
+      !Array.isArray(targets)||!targets.length||targets.length>32||
+      !Array.from(targets).every(Number.isFinite)||typeof score!=="function")
+    throw RangeError("Invalid ensemble query");
+  bounded(width,1,512); bounded(perClass,1,128);
+  const groups=pcs.map(pc=>sorted(keys.filter(n=>n%12===pc)));
+  let truncated=groups.some(group=>group.length>perClass);
+  let states=[{notes:[],mask:0,score:0}];
+  for (const [index,target] of targets.entries()) {
+    const pool=groups.flatMap(row=>row.slice().sort((a,b)=>Math.abs(a-target)-Math.abs(b-target)||a-b).slice(0,perClass));
+    const next=[];
+    for (const state of states) for (const note of pool) {
+      const previous=state.notes.at(-1);
+      if (previous!==undefined&&note<=previous) continue;
+      const pc=note%12,bit=1<<pc;
+      const value=score({index,target,note,pc,distinct:!(state.mask&bit),
+        gap:previous===undefined?0:note-previous,prior:state.score});
+      if (!Number.isFinite(value)) throw RangeError("Invalid ensemble score");
+      next.push({notes:[...state.notes,note],mask:state.mask|bit,score:value});
+    }
+    if (!next.length) return {best:null,truncated};
+    next.sort((a,b)=>b.score-a.score||a.notes.join(",").localeCompare(b.notes.join(","),"en"));
+    if (next.length>width) truncated=true;
+    states=next.slice(0,width);
+  }
+  const {notes,score:value}=states[0];
+  return {best:{notes,score:value,missing:pcs.filter(pc=>!notes.some(n=>n%12===pc))},truncated};
+}
+
+// Greedy assignment in performer order, with explicit permission to reuse a
+// voicing. An unavailable part invalidates the whole assignment.
+export function chooseParts(players,attempts,candidate,{first=false}={}) {
+  bounded(players,1,32); bounded(attempts,1,256);
+  if (typeof candidate!=="function"||typeof first!=="boolean") throw RangeError("Invalid part selector");
+  const parts=[],seen=new Set();
+  for (let player=0;player<players;player++) {
+    let best=null;
+    for (let attempt=0;attempt<attempts;attempt++) {
+      const item=candidate(player,attempt);
+      if (item===null) continue;
+      pitches(item?.notes);
+      const {notes,score=0,allowRepeat=false,repeatCost=0}=item;
+      if (!notes.length||!Number.isFinite(score)||typeof allowRepeat!=="boolean"||
+          !Number.isFinite(repeatCost)||repeatCost<0) throw RangeError("Invalid part candidate");
+      const key=notes.slice().sort((a,b)=>a-b).join(","),repeated=seen.has(key);
+      if (repeated&&!allowRepeat) continue;
+      const value=score-(repeated?repeatCost:0);
+      if (!best||value>best.score) best={notes:notes.slice(),attempt,score:value,repeated,key};
+      if (first) break;
+    }
+    if (!best) return null;
+    seen.add(best.key);
+    const {notes,attempt,score,repeated}=best;
+    parts.push({notes,attempt,score,repeated});
+  }
+  return parts;
+}
+
+export function ensembleProfile(parts) {
+  if (!Array.isArray(parts)||parts.length>128) throw RangeError("Expected parts");
+  const keys=[],seen=new Map(),sizes=[],spans=[];
+  let occupied=0,overlap=0;
+  for (const part of parts) {
+    pitches(part);
+    if (part.length) occupied++;
+    sizes.push(part.length);
+    spans.push(part.length?Math.max(...part)-Math.min(...part):0);
+    for (const note of part) {keys.push(note);overlap+=seen.get(note)??0;}
+    for (const note of new Set(part)) seen.set(note,(seen.get(note)??0)+1);
+  }
+  keys.sort((a,b)=>a-b);
+  return {keys,sizes,spans,occupied,overlap,pcs:sorted(keys.map(n=>n%12)),
+    gaps:keys.slice(1).map((n,i)=>n-keys[i])};
+}
+
+// Rank with directed nearest-note distance. Incrementally update only the
+// distance to the most recent choice, retaining original indices for ties.
+export function rankVoicings(items,{bonus=()=>0,epsilon=0}={}) {
+  if (!Array.isArray(items)||items.length>512||typeof bonus!=="function"||
+      !Number.isFinite(epsilon)||epsilon<0) throw RangeError("Invalid ranking");
+  const pool=Array.from(items,(item,index)=>{
+    pitches(item?.notes);
+    const {notes,score,group="",tie=index}=item;
+    if (!notes.length||!Number.isFinite(score)||typeof group!=="string"||!Number.isFinite(tie))
+      throw RangeError("Invalid voicing");
+    return {index,notes:notes.slice(),score,group,tie,distance:null};
+  });
+  const used=new Set(),order=[];
+  let last;
+  while (pool.length) {
+    let best=0,high=-Infinity;
+    for (const [i,row] of pool.entries()) {
+      if (last) row.distance=Math.min(row.distance??Infinity,voicingDistance(row.notes,last.notes));
+      const extra=bonus({index:row.index,rank:order.length,newGroup:!used.has(row.group),distance:row.distance});
+      const value=row.score+extra;
+      if (!Number.isFinite(value)) throw RangeError("Invalid adjusted score");
+      if (value>high+epsilon || ((value===high||Math.abs(value-high)<epsilon)&&row.tie<pool[best].tie)) {
+        best=i;high=value;
+      }
+    }
+    last=pool.splice(best,1)[0];
+    used.add(last.group);
+    order.push({index:last.index,score:high,distance:last.distance});
+  }
+  return order;
+}
+
+// Structural limits are checked separately from a host's technique names.
+export function checkParts(parts,{lo=0,hi=127,unique=false,limits=[],groups=[],maxNotes=16384}={}) {
+  if (!Array.isArray(parts)||parts.length>128||!Array.isArray(limits)||limits.length>parts.length||
+      !Array.isArray(groups)||typeof unique!=="boolean") throw RangeError("Invalid part constraints");
+  bounded(lo,0,127); bounded(hi,lo,127); bounded(maxNotes,0,16384);
+  const seen=new Set();
+  let total=0;
+  for (const [i,part] of parts.entries()) {
+    const {min=0,max=128,span=127}=limits[i]??{};
+    bounded(min,0,128); bounded(max,min,128); bounded(span,0,127);
+    if (!Array.isArray(part)) throw RangeError("Expected a part");
+    if (part.length<min||part.length>max) return {ok:false,reason:"size",part:i};
+    for (const n of part) {
+      if (!Number.isInteger(n)||n<lo||n>hi) return {ok:false,reason:"range",part:i};
+      if (unique&&seen.has(n)) return {ok:false,reason:"duplicate",part:i};
+      seen.add(n);
+    }
+    if (part.length&&Math.max(...part)-Math.min(...part)>span) return {ok:false,reason:"span",part:i};
+    total+=part.length;
+  }
+  if (!total||total>maxNotes) return {ok:false,reason:"total"};
+  for (const [i,group] of groups.entries()) {
+    if (!Array.isArray(group)||!group.length) throw RangeError("Invalid performer group");
+    for (const index of group) bounded(index,0,parts.length-1);
+    if (!group.some(j=>parts[j].length)) return {ok:false,reason:"silent",group:i};
+  }
+  return {ok:true,total};
+}
+
+// Compare the original to independent octave shifts of one whole part.
+// Return the move as well as the note arrays so hosts can preserve metadata.
+export function improveRegister(parts,{lo=0,hi=127,epsilon=0,score}={}) {
+  bounded(lo,0,127); bounded(hi,lo,127);
+  if (typeof score!=="function"||!Number.isFinite(epsilon)||epsilon<0||
+      !Array.isArray(parts)||!parts.length||parts.length>32) throw RangeError("Invalid register query");
+  for (const part of parts) pitches(part);
+  let best=null;
+  function consider(index,delta) {
+    const trial=parts.map((part,i)=>part.map(n=>n+(i===index?delta:0)));
+    if (trial.some(part=>part.some(n=>n<lo||n>hi))) return;
+    const value=score(trial.map(a=>a.slice()));
+    if (value===null) return;
+    if (!Number.isFinite(value)) throw RangeError("Invalid register score");
+    if (!best||value>best.score+epsilon) best={parts:trial,index,delta,score:value};
+  }
+  consider(null,0);
+  for (let i=0;i<parts.length;i++) if (parts[i].length) {
+    consider(i,-12); consider(i,12);
+  }
+  return best;
+}
+
+// A data-only scoring contract. Keep raw evidence separate from penalties so a
+// host can explain a ranking or change its weights without altering the source notes.
+export function evaluateVoicing(pcs,parts,{omission=pcs.map(()=>0),lowBelow=0,
+    lowGap=0,lowCost=0,wideGap=127,wideCost=0,center=63.5,radius=63.5,edgeCost=0}={}) {
+  pitches(pcs,12);
+  if (!pcs.length||pcs.some(n=>n>11)||new Set(pcs).size!==pcs.length||
+      !Array.isArray(omission)||omission.length!==pcs.length||
+      ![...omission,lowCost,wideCost,radius,edgeCost].every(n=>Number.isFinite(n)&&n>=0)||
+      !Number.isFinite(center)||center<0||center>127) throw RangeError("Invalid voicing weights");
+  bounded(lowBelow,0,128); bounded(lowGap,0,127); bounded(wideGap,0,127);
+  const profile=ensembleProfile(parts);
+  const {keys,gaps,pcs:sounded}=profile;
+  if (!keys.length) throw RangeError("Expected sounding notes");
+  const outside=sounded.filter(pc=>!pcs.includes(pc)),missing=[],penalties=[];
+  let score=0;
+  function charge(kind,index,amount) {
+    if (!amount) return;
+    score-=amount;
+    if (!Number.isFinite(score)) throw RangeError("Voicing cost overflow");
+    penalties.push({kind,index,amount});
+  }
+  pcs.forEach((pc,i)=>{
+    if (!sounded.includes(pc)) {missing.push(pc);charge("omission",i,omission[i]);}
+  });
+  gaps.forEach((gap,i)=>{
+    if (keys[i+1]<lowBelow&&gap<lowGap) charge("lowGap",i,(lowGap-gap)*lowCost);
+    if (gap>wideGap) charge("wideGap",i,(gap-wideGap)*wideCost);
+  });
+  keys.forEach((key,i)=>{if (Math.abs(key-center)>radius) charge("edge",i,edgeCost);});
+  return {profile,missing,outside,penalties,score:outside.length?null:score};
 }
