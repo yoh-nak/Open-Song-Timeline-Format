@@ -273,4 +273,4 @@ Scale ranges and chord contexts	Independent source	planScaleRange, inspectScaleR
 Pitch spelling and saved scales	Independent source	readPitch, spellDegree, scalePattern, modeTonics, stackScale, matchScale, savedScaleInfo	Windows x64	Node 24.19.0 and isolated JUCE 9.0.5, no deployed DAW	Preview	theory/spelling.md
 Voicing and scale comparison	Independent source	toneDegree, inspectVoicing, voicingDistance, chordShell, dropVoicing, chordLabelView, rankScaleNeighbors	Windows x64	Node 24.19.0 and isolated JUCE 9.0.5, no deployed DAW	Preview	theory/voicing.md
 Written pitch and register	Independent source	spellMidi, writtenOctave, indexPitchRange, placeChordTone, patternClasses, degreeLabel, selectScalePattern	Windows x64	Node 24.19.0 and isolated JUCE 9.0.5, no deployed DAW	Preview	theory/register.md
-Native pitch masks	Independent source	ostf::theory::spelledClass, chordFromIntervals	Windows x64	MSVC 19.44 C++17, isolated JUCE 9.0.5, no deployed DAW	Preview	theory/register.md#native
+Native pitch masks	Independent source	ostf::theory::spelledClass, chordFromIntervals	Windows x64	MSVC 19.44 C++17, isolated JUCE 9.0.5, no deployed DAW	Preview	theory/register.md
