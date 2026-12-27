@@ -1,25 +1,33 @@
-# Ensemble voicing and scoring · Theory 0.12.0-rc.1
+# Ensemble voicing and scoring · Theory 0.13.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Technique constraints and allocation](technique.md#en)
 ## Ensemble voicing and scoring
 
 For two strings and three chord tones, inspect which class is missing. A partial choice needs review. Compare candidates with explicit costs. Check truncated before treating a search as complete.
 
 <a id="ja"></a>
+
+[奏法の制約と音の割り当て](technique.md#ja)
 ## 合奏の配置と候補の採点
 
 弦が2本で構成音が3つなら、どの音を省いたか確認できます。候補ごとに省略や音域のコストを確認し、採用を判断します。truncated が true の場合は未探索の候補があります。
 
 <a id="es"></a>
+
+[Restricciones técnicas y reparto](technique.md#es)
 ## Disposición y evaluación de conjuntos
 
 Si hay dos cuerdas para tres notas, revisa la nota omitida. Compara las penalizaciones de las opciones. Si truncated es true quedan opciones por explorar.
 
 <a id="zh"></a>
+
+[演奏限制与分配](technique.md#zh)
 ## 合奏声部与候选评分
 
 两根弦弹三个和弦音时，可检查省略的音级和音域代价。请在采用之前复核。truncated 为 true 表示尚有未搜索的候选。

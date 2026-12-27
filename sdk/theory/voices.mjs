@@ -452,3 +452,94 @@ export function evaluateVoicing(pcs,parts,{omission=pcs.map(()=>0),lowBelow=0,
   keys.forEach((key,i)=>{if (Math.abs(key-center)>radius) charge("edge",i,edgeCost);});
   return {profile,missing,outside,penalties,score:outside.length?null:score};
 }
+
+// Count sounding note slots separately from independently assigned lines.
+export function techniqueCapacity(players,slots,{ceiling=16384,independent=false,target=0}={}) {
+  bounded(players,1,128);
+  bounded(slots,1,128);
+  bounded(ceiling,0,16384);
+  bounded(target,0,16384);
+  if (typeof independent!=="boolean") throw RangeError("Expected line policy");
+  const notes=Math.min(ceiling,players*slots);
+  const lines=independent?Math.min(players,notes):notes;
+  return {notes,lines,reason:target>notes?"notes":target>lines?"lines":null};
+}
+
+export function inspectTechnique(parts,{maxNotes=16384,target=0,independent=false,
+  pairs=0,hand="any",count=parts.length,capacity=128,span=127}={}) {
+  const {keys,sizes,spans}=ensembleProfile(parts);
+  bounded(maxNotes,0,16384);
+  bounded(target,0,16384);
+  bounded(pairs,0,Math.floor(parts.length/2));
+  bounded(count,0,parts.length);
+  bounded(capacity,0,128);
+  bounded(span,0,127);
+  if (typeof independent!=="boolean"||!["any","left","right","both"].includes(hand)||
+      (!pairs&&hand!=="any")) throw RangeError("Invalid technique policy");
+  const total=keys.length,lines=independent?sizes.slice(0,count).filter(Boolean).length:total;
+  const result=(reason=null,index=-1)=>({ok:reason===null,reason,index,total,lines});
+  if (total>maxNotes) return result("notes");
+  for (let i=0;i<2*pairs&&hand!=="any";i+=2) {
+    if (!!sizes[i] !== (hand!=="right") || !!sizes[i+1] !== (hand!=="left")) return result("hand",i);
+  }
+  for (let i=0;i<count;i++) if (sizes[i]>capacity) return result("capacity",i);
+  for (let i=0;i<count;i++) if (spans[i]>span) return result("span",i);
+  return lines<target?result("lines"):result();
+}
+
+// Explicit display reduction is opt-in. Copy keeps original order and doublings.
+export function routeParts(parts,routes,{size=routes.length,truncate=false}={}) {
+  ensembleProfile(parts);
+  bounded(size,1,128);
+  if (!Array.isArray(routes)||routes.length>size||typeof truncate!=="boolean") throw RangeError("Invalid routes");
+  const output=Array.from({length:size},()=>[]),dropped=[];
+  for (const [i,{sources,merge=false,capacity=128}] of routes.entries()) {
+    if (!Array.isArray(sources)||sources.length>128||typeof merge!=="boolean") throw RangeError("Invalid sources");
+    bounded(capacity,0,128);
+    for (const index of sources) bounded(index,0,parts.length-1);
+    const raw=sources.flatMap(index=>parts[index]);
+    const notes=merge?sorted(raw):raw;
+    output[i]=notes.slice(0,capacity);
+    if (notes.length>capacity) dropped.push({index:i,notes:notes.slice(capacity)});
+  }
+  return {parts:dropped.length&&!truncate?null:output,dropped};
+}
+
+export function allocateHands(parts,pairs,hand,range,options={}) {
+  ensembleProfile(parts);
+  bounded(pairs,1,Math.floor(parts.length/2));
+  if (!["left","right"].includes(hand)) throw RangeError("Invalid hand");
+  const output=parts.map(p=>p.slice());
+  for (let i=0;i<pairs*2;i+=2) {
+    const notes=compactVoicing(parts[i].concat(parts[i+1]),range,options);
+    if (!notes) return null;
+    output[i]=hand==="left"?notes:[];
+    output[i+1]=hand==="right"?notes:[];
+  }
+  return output;
+}
+
+export function allocateStrikes(notes,players,capacity,{size=players,alternate=true}={}) {
+  pitches(notes);
+  bounded(players,1,128);
+  bounded(capacity,1,128);
+  bounded(size,players,128);
+  if (typeof alternate!=="boolean") throw RangeError("Invalid distribution");
+  const pool=sorted(notes);
+  if (pool.length>players*capacity) return null;
+  const parts=Array.from({length:size},()=>[]);
+  pool.forEach((n,i)=>parts[alternate?i%players:Math.floor(i/capacity)].push(n));
+  return parts;
+}
+
+export function selectVoicing(attempts,accept) {
+  if (!Array.isArray(attempts)||attempts.length>128||typeof accept!=="function"||
+      !Array.from(attempts).every(f=>typeof f==="function")) throw RangeError("Invalid voicing search");
+  for (const [index,attempt] of attempts.entries()) {
+    const parts=attempt();
+    if (parts===null) continue;
+    ensembleProfile(parts);
+    if (accept(parts,index)) return {index,parts};
+  }
+  return null;
+}

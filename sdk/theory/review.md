@@ -1,10 +1,12 @@
-# Interactive scale review · 0.12.0-rc.1
+# Interactive scale review · 0.13.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Technique constraints and allocation](technique.md#en)
 
 [Ensemble voicing and scoring](ensemble.md#en)
 
@@ -27,6 +29,8 @@ Resolve a host's lanes once per edit. Inspect each chord by ID and compare a can
 
 <a id="ja"></a>
 
+[奏法の制約と音の割り当て](technique.md#ja)
+
 [合奏の配置と候補の採点](ensemble.md#ja)
 
 [声部の割り当てと運指](voices.md#ja)
@@ -48,6 +52,8 @@ parseSymbol は add2 と add4 に対応しました。指定した音だけを�
 
 <a id="es"></a>
 
+[Restricciones técnicas y reparto](technique.md#es)
+
 [Disposición y evaluación de conjuntos](ensemble.md#es)
 
 [Distribución de voces y digitación](voices.md#es)
@@ -68,6 +74,8 @@ Para editar usa indexHarmony para consultar la tonalidad escrita y las opciones 
 Calcula las opciones una vez por edición. Selecciona un acorde por ID y compara las notas con una referencia fija. Vuelve a crear la vista si cambian los datos, la revisión o las preferencias. El ajuste de cada pista cuenta solo la duración dentro del intervalo elegido.
 
 <a id="zh"></a>
+
+[演奏限制与分配](technique.md#zh)
 
 [合奏声部与候选评分](ensemble.md#zh)
 
