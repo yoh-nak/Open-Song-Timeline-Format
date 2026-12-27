@@ -1,10 +1,12 @@
-# Interactive scale review · 0.10.0-rc.1
+# Interactive scale review · 0.11.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Voice allocation and fingering](voices.md#en)
 
 [Written pitch and register](register.md#en)
 
@@ -23,6 +25,8 @@ Resolve a host's lanes once per edit. Inspect each chord by ID and compare a can
 
 <a id="ja"></a>
 
+[声部の割り当てと運指](voices.md#ja)
+
 [記譜音と音域](register.md#ja)
 
 [ボイシングと類似スケール](voicing.md#ja)
@@ -40,6 +44,8 @@ parseSymbol は add2 と add4 に対応しました。指定した音だけを�
 
 <a id="es"></a>
 
+[Distribución de voces y digitación](voices.md#es)
+
 [Altura escrita y registro](register.md#es)
 
 [Disposiciones y escalas similares](voicing.md#es)
@@ -56,6 +62,8 @@ Para editar usa indexHarmony para consultar la tonalidad escrita y las opciones 
 Calcula las opciones una vez por edición. Selecciona un acorde por ID y compara las notas con una referencia fija. Vuelve a crear la vista si cambian los datos, la revisión o las preferencias. El ajuste de cada pista cuenta solo la duración dentro del intervalo elegido.
 
 <a id="zh"></a>
+
+[声部分配与指法](voices.md#zh)
 
 [记谱音与音域](register.md#zh)
 

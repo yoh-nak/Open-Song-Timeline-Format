@@ -240,3 +240,52 @@ inline std::vector<Span> regions(Tick end, Tick bar, std::vector<Span> affected,
     return result;
 }
 } // namespace ostf::theory
+
+namespace ostf::theory {
+// All courses sound in physical order. Retain a bounded result even when
+// no complete candidate was reached within the search budget.
+template<std::size_t N> struct CourseResult {
+    std::array<int,N> pitches{};
+    double cost=0;
+    std::size_t visited=0;
+    bool found=false, truncated=false;
+};
+
+template<std::size_t N,class Cost>
+CourseResult<N> rankCourseVoicing(const std::array<int,N>& tuning, Mask required,
+                                  int low, int high, Cost cost, std::size_t limit=1000000) {
+    static_assert(N>0 && N<=12,"Expected 1 to 12 courses");
+    if (!required || required>4095 || low<0 || low>high || high>127 || !limit)
+        throw std::invalid_argument("Invalid course query");
+    for (int n:tuning) if (n<0 || n>127) throw std::invalid_argument("Invalid tuning");
+    CourseResult<N> result;
+    std::array<int,N> notes{};
+    const auto search=[&](auto&& visit,std::size_t i, Mask used)->void {
+        if (result.visited==limit) {result.truncated=true; return;}
+        ++result.visited;
+        std::size_t missing=0;
+        for (Mask bits=required & ~used;bits;bits&=bits-1) ++missing;
+        if (missing>N-i) return;
+        if (i==N) {
+            const double value=cost(std::as_const(notes));
+            if (!std::isfinite(value)) throw std::invalid_argument("Invalid course cost");
+            if (!result.found || value<result.cost) {
+                result.found=true;
+                result.cost=value;
+                result.pitches=notes;
+            }
+            return;
+        }
+        for (int fret=low;fret<=high;++fret) {
+            const int n=tuning[i]+fret;
+            if (n>127) break;
+            if (!(required&bit(n)) || (i && n<=notes[i-1])) continue;
+            notes[i]=n;
+            visit(visit,i+1,used|bit(n));
+            if (result.truncated) return;
+        }
+    };
+    search(search,0,0);
+    return result;
+}
+} // namespace ostf::theory

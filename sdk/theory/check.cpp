@@ -60,6 +60,19 @@ static void check_regions() {
 }
 
 int main() {
+    {
+        const std::array<int,3> tuning{48,52,55};
+        const auto measure=[](const auto& notes){return notes.back()-notes.front();};
+        const auto mask=bit(0)|bit(4)|bit(7);
+        const auto result=rankCourseVoicing(tuning,mask,0,4,measure);
+        assert(result.found && !result.truncated && result.pitches==tuning);
+        assert(!rankCourseVoicing(tuning,mask|bit(9),0,5,measure).found);
+        assert(rankCourseVoicing(tuning,mask,0,5,measure,1).truncated);
+        assert(!rankCourseVoicing(tuning,bit(1),0,0,measure).found);
+        try { (void)rankCourseVoicing(tuning,mask,5,4,measure); assert(false); }
+        catch (const std::invalid_argument&) {}
+    }
+
     static_assert(spelledClass('C',-1)==11 && spelledClass('B',1)==0 && spelledClass('X')==-1);
     static_assert(spelledClass('A')==9 && spelledClass('D')==2 && spelledClass('E')==4 &&
                   spelledClass('F')==5 && spelledClass('G')==7);

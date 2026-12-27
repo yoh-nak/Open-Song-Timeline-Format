@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {runInNewContext} from "node:vm";
+import {indexPitchRange} from "./scales.mjs";
+import {orderTones,distributeVoices,compactVoicing,splitVoicing,assignCourses,
+        planFingering,courseOptions,rankGrips} from "./voices.mjs";
+
+const ctx={};
+runInNewContext(execFileSync(process.execPath,[fileURLToPath(new URL("embed.mjs",import.meta.url))],{encoding:"utf8"}),ctx);
+const api=ctx.ostfTheory;
+assert.deepEqual(orderTones([8,2,2,4],{defer:0,count:3}),[3,1,2]);
+assert.deepEqual(distributeVoices([67,60,64,60,72],4,2),[60,67,60,67]);
+assert.deepEqual(distributeVoices([],2),[]);
+assert.deepEqual(compactVoicing([48,64,67],indexPitchRange(58,72)),[60,64,67]);
+assert.equal(compactVoicing([48,64,67],indexPitchRange(58,63)),null);
+const cost=(a,b)=>a.reduce((s,n)=>s+Math.abs(n-48),0)+b.reduce((s,n)=>s+Math.abs(n-66),0);
+const source=Object.freeze([60,64,67,72]);
+const allocation=splitVoicing(source,{cost});
+assert.deepEqual(allocation.parts,[[48],[60,64,67]]);
+assert.equal(allocation.truncated,false);
+assert.deepEqual(JSON.parse(JSON.stringify(api.splitVoicing(source,{cost}))),allocation);
+assert.equal(splitVoicing(source,{cost,limit:1}).truncated,true);
+assert.equal(splitVoicing(source,{cost,capacity:1}).parts,null);
+assert.equal(splitVoicing([60],{cost,lo:61,hi:64}).parts,null);
+assert.equal(splitVoicing([60],{cost,limit:2}).truncated,true);
+
+// Independent two-part enumeration checks costs for all three-note subsets.
+let count=0;
+for(let x=0;x<10;x++) for(let y=x+1;y<11;y++) for(let z=y+1;z<12;z++) {
+  const notes=[60+x,60+y,60+z];
+  let expected=Infinity;
+  for(let k=0;k<216;k++) {
+    const hands=[[],[]];
+    notes.forEach((n,i)=>{
+      const digit=Math.floor(k/6**i)%6;
+      hands[digit%2].push(n+12*(Math.floor(digit/2)-1));
+    });
+    if (hands.every(a=>a.length<=2&&Math.max(...a)-Math.min(...a)<=7))
+      expected=Math.min(expected,cost(...hands));
+  }
+  assert.equal(splitVoicing(notes,{cost,capacity:2,span:7}).score??Infinity,expected);
+  count++;
+}
+assert.deepEqual(assignCourses([65,60],[60,64]),{frets:[0,1],courses:[1,0]});
+assert.deepEqual(assignCourses([60,60],[60,60]),{frets:[0,0],courses:[0,1]});
+assert.equal(assignCourses([61,60],[60]),null);
+assert.equal(assignCourses([61],[60],{openOnly:[0]}),null);
+assert.equal(assignCourses([61,79],[60,70],{span:3}),null);
+assert.equal(planFingering([1,3,3,2,1,1]).bar.required,true);
+assert.equal(planFingering([1,3,3,2,1,1],{barre:"avoid"}),null);
+assert.equal(planFingering([1,null,1],{fingers:1}),null);
+assert.equal(planFingering([1,0,1],{fingers:1}),null);
+assert.equal(planFingering([1,2,1]).bar.optional,true);
+assert.equal(planFingering([1,2,1],{barre:"prefer"}).fingers,2);
+assert.equal(planFingering([0,1,7]),null);
+const tuning=[67,60,64,69];
+const rows=courseOptions([0,4,7],tuning,{start:4,maxFret:5,openOnly:[3]});
+assert.deepEqual(rows[0],[{note:67,course:0,fret:0},{note:72,course:0,fret:5}]);
+assert.deepEqual(rows[3],[]);
+const options={priority:(coverage,size,pressed)=>coverage*8+size-pressed,maxFret:4,width:200};
+const result=rankGrips([0,4,7],tuning,options);
+assert.equal(result.truncated,false);
+assert.equal(result.grips[0].covered,3);
+assert.equal(result.grips[0].positions,0);
+assert.equal(rankGrips([0,4,7],tuning,{...options,width:1}).truncated,true);
+assert.deepEqual(JSON.parse(JSON.stringify(api.rankGrips([0,4,7],tuning,options))),result);
+for (const fail of [()=>orderTones([NaN]),()=>distributeVoices([60],0),
+  ()=>splitVoicing([60],{cost:()=>Infinity}),()=>planFingering([-1]),()=>assignCourses([60],[128]),
+  ()=>courseOptions([0,0],tuning),()=>rankGrips([0],tuning,{priority:()=>NaN})]) assert.throws(fail,RangeError);
+console.log(count,"part allocations, range, barre, tuning and beam checks OK");

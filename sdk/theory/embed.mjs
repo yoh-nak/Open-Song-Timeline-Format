@@ -1,7 +1,7 @@
-// Build the three dependency-free modules as one script for engines without
+// Build the dependency-free modules as one script for engines without
 // an ES module loader. Accept only the static declarations used by this unit.
 import {readFileSync} from "node:fs";
-const files=["scales","chart","plan"];
+const files=["scales","chart","plan","voices"];
 let script="(function (api) {\n'use strict';\n";
 for (const file of files) {
   const source=readFileSync(new URL(file+".mjs",import.meta.url),"utf8");
