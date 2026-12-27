@@ -1,0 +1,126 @@
+{
+  "sdkVersion": "1.1.29",
+  "specificationVersion": "6.0.0",
+  "tag": "sdk-v1.1.29",
+  "sourceCommit": "6cd49f4faa445822ec61a1b247a1bd70b5685dbe",
+  "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/52063884861",
+  "assets": {
+    "Open-Song-Timeline-Format-6.0.0-source-6cd49f4faa44.zip": {
+      "byteLength": 71612163,
+      "sha256": "f7b75ae5ef3ce76607a0b7dd2b721104e9b9cec2ac17e4bb89714c0c6769ed22",
+      "assetId": 950606753
+    },
+    "ostf-sdk-development-1.1.29.tgz": {
+      "byteLength": 740577,
+      "sha256": "e5e83a05702909767ddaab032bf59b696e26fdb1ae005c28511546db71b9ca80",
+      "assetId": 950607149
+    },
+    "ostf_sdk_development-1.1.29-py3-none-any.whl": {
+      "byteLength": 615495,
+      "sha256": "cf08c6deb34934293b96a824387b5676da35b292c9a773a73ac9aa299237f0a9",
+      "assetId": 950607229
+    },
+    "SDK-1.1.29-OSTFP-acceptance.zip": {
+      "byteLength": 368105,
+      "sha256": "92496fc5fdd07d771bbe74d5591e50c53e7e1f0f80a391e7153fdd685aaa4e28",
+      "assetId": 950607293
+    },
+    "SDK-1.1.29-verification.json": {
+      "byteLength": 14283,
+      "sha256": "9b1883586baa4508851170202d12d6556cd8b074047f48e313226f16c46ffcfa",
+      "assetId": 950607352
+    },
+    "SHA256SUMS.txt": {
+      "byteLength": 524,
+      "sha256": "023a1150a21f889f208131a04ab326fa507dd62734a31f0c0c11be0f5b762d9a",
+      "assetId": 950607415
+    }
+  },
+  "url": "https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/sdk-v1.1.29",
+  "publishedAt": "2026-12-27T05:58:30Z",
+  "releaseId": 499230349,
+  "status": "Stable SDK, nine SDK 1.0 operations. Conversion and render workers are previews. Independent source previews and host examples retain individual maturity.",
+  "ci": "28 distribution jobs passed. Catalog passed on develop, main and tag. Installed Node 22.13.1 and Python 3.13.9 clients on Windows Server 2022 x64, Ubuntu 24.04 x64 and macOS 15 arm64. Compatibility checked against 1.0.0 and 1.1.28. Windows local distribution passed with OSTF_DISTRIBUTION_TIMEOUT_MS=600000 after a 180-second CLI timeout.",
+  "publicReplay": {
+    "platform": "Windows x64 10.0.22621, Node 24.19.0, Python 3.12.16",
+    "checks": "Six public downloads matched approved hashes and lengths. SHA256SUMS and internal acceptance digests checked. ZIP CRC for 9355 source, 131 wheel and 39 acceptance members. New venv and offline npm consumer with saxes 6.0.0 and xmlchars 2.2.0. Python, JavaScript OSTFP replay and native restore preflight identical to the candidate. No third-party DAW, hardware, listening quality or real-time certification.",
+    "workers": "Conversion 47 passed, 2 skipped (native stretch and LibreSVIP). Render 5 passed. Installed wheel and source test fixtures, optional dependencies av 16.0.1, soundfile 0.13.1, numpy 2.5.5, cffi 2.1.1, pycparser 3.12.",
+    "reproductionCommands": [
+      "python -m venv venv",
+      "venv/Scripts/python -I -m pip install --no-deps --no-index ostf_sdk_development-1.1.29-py3-none-any.whl",
+      "npm install --offline --prefix js --ignore-scripts --no-audit --no-fund --no-save ostf-sdk-development-1.1.29.tgz saxes-6.0.0.tgz xmlchars-2.2.0.tgz",
+      "Expand-Archive -LiteralPath SDK-1.1.29-OSTFP-acceptance.zip -DestinationPath examples",
+      "cd examples",
+      "../venv/Scripts/python -E -s -B replay-retained-opening-acceptance.py ../SDK-1.1.29-OSTFP-acceptance.zip --sha256 92496fc5fdd07d771bbe74d5591e50c53e7e1f0f80a391e7153fdd685aaa4e28 --javascript-sdk ../js/node_modules/ostf-sdk-development/dist/index.js --check-native-restore",
+      "cd ..",
+      "$env:PYTHONPATH = (Resolve-Path ./extras).Path",
+      "./venv/Scripts/python -B ./source/sdk/python/tests/test_conversion_worker.py",
+      "./venv/Scripts/python -B ./source/sdk/python/tests/test_render_worker.py"
+    ],
+    "replaySha256": "11530048368b3f6368053ee14da2c5e8fe3dc5e99c620b7d3978fdcfdeb322f3",
+    "setup": "Run the first commands in a fresh directory with the downloaded assets and the two npm dependencies. For the last two checks put the matching test fixtures and tests under source/ and the optional dependencies under extras/. Use the installed wheel for imports."
+  },
+  "cleanup": {
+    "root": "artifacts/sdk129",
+    "removed": [
+      {
+        "files": 29,
+        "name": "models",
+        "bytes": 451326483
+      },
+      {
+        "files": 1487,
+        "name": "mtlibs",
+        "bytes": 123126980
+      },
+      {
+        "files": 303,
+        "name": "repo/artifacts/sdk-distribution-6RUB64",
+        "bytes": 5532702
+      },
+      {
+        "files": 2,
+        "name": "repo/artifacts/edition-source-7jg2qyl9",
+        "bytes": 69846410
+      },
+      {
+        "bytes": 2165561,
+        "files": 39,
+        "name": "local-6cd49f4faa44/examples"
+      },
+      {
+        "bytes": 4276607,
+        "files": 328,
+        "name": "local-6cd49f4faa44/js"
+      },
+      {
+        "bytes": 18420145,
+        "files": 1224,
+        "name": "local-6cd49f4faa44/venv"
+      },
+      {
+        "bytes": 2165561,
+        "files": 39,
+        "name": "clean-6cd49f4faa44/examples"
+      },
+      {
+        "bytes": 4276421,
+        "files": 328,
+        "name": "clean-6cd49f4faa44/js"
+      },
+      {
+        "bytes": 18419552,
+        "files": 1224,
+        "name": "clean-6cd49f4faa44/venv"
+      },
+      {
+        "bytes": 16768415,
+        "files": 939,
+        "name": "repo/artifacts/sdk-distribution-3CC52I"
+      }
+    ],
+    "logicalBytesBefore": 716324837,
+    "logicalBytesAfter": 0,
+    "files": 5942
+  }
+}
