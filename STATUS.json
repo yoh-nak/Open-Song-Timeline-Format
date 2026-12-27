@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMidiProjectV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "7ee5de20aac6903e0d07f57b7588f8b3d8833b0a",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "6c5996005cd3dd1e8ba643e5c5c19d5cf926e412ef952a2f4856ea0879144fa9",
+    "localImportZipSha256": "d9b64dc068730bc208da83de8f192847a90d76c024b6977ba883c79c84e7d36f",
+    "scope": "After 1.1.29: midi-project-v1 in sdk/python/src/ostf_sdk/_midi_project.py, SMF 0/1 to score-only OSTFP 1.2/2.0. Opening meter padding affects clip length only, existing gate illustrations apply.",
+    "checks": [
+      "Windows x64 isolated wheel with optional libraries: worker 87, CLI 10, render 5, catalog 13 passed. C++20 installed client matched all four routes.",
+      "examples/sdk/conversion-host/check_midi_project.py: deterministic projects, reopened score digest and re-exported note and control data matched. Unspecified release velocity becomes 0, regenerated IDs excluded.",
+      "Temporary file host saved all four outputs unchanged from SDK, preserving inputs. Native readOstfpPreview returned two editable tracks for both 1.2 projects, overview only for both 2.0 projects."
+    ],
+    "remaining": "Native default import and GUI unmodified. No macOS arm64 verification. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_midi_project.py. Compare additional editable score projections with the same project reader before switching host defaults."
+  },
   "conversionMidiPerformanceV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0b4b7f4e7f6cf70fc120535bf9241c463e2f4914",

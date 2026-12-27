@@ -320,19 +320,19 @@
     "target": "../../examples/sdk/conversion-host/README.md#score-midi{lang}",
     "en": [
       "Score MIDI exchange · SMF 0/1",
-      "Windows x64 C++20. FIFO matched 1,914 notes on 8 tracks. SMF 0/1 import supports retrigger and limits. SMF 1 supports single-part export, empty tracks and chord markers."
+      "Windows x64 C++20. SMF 0/1 via OSTFP 1.2/2.0 matched notes and controls on four routes. Optional bar padding. FIFO matched 1,914 notes on 8 tracks. Retrigger, single-part export and markers."
     ],
     "ja": [
       "スコアとMIDIの相互変換 · SMF 0/1",
-      "Windows x64・C++20。SMF 0/1で8トラック1914音をFIFO照合。再発音で前音を切る設定と取込上限を追加。SMF 1は単一トラック書出、空トラック保持、コード記号往復に対応。"
+      "Windows x64 C++20。SMF 0/1からOSTFP 1.2・2.0へ4経路で音符・演奏情報を往復。冒頭拍子で曲末を調整可能。FIFOで8トラック1914音を照合。再発音、単一トラック書出、コード記号にも対応。"
     ],
     "es": [
       "Intercambio de partitura MIDI · SMF 0/1",
-      "Windows x64 C++20. FIFO coincidió en 1914 notas de 8 pistas. SMF 0/1 admite reataque y límites. SMF 1 exporta una pista, conserva pistas vacías e intercambia acordes."
+      "Windows x64 C++20. SMF 0/1 vía OSTFP 1.2/2.0, notas y controles en cuatro rutas. Ajuste a compás opcional. FIFO 1914 notas en 8 pistas. Reataque, exportación de pista y acordes."
     ],
     "zh": [
       "乐谱与 MIDI 互转 · SMF 0/1",
-      "Windows x64 C++20。FIFO 核对 8 轨 1914 音。SMF 0/1 导入支持同音再触发和数量上限。SMF 1 支持单轨导出、保留空轨和和弦标记往返。"
+      "Windows x64 C++20。SMF 0/1 经 OSTFP 1.2/2.0 四条路径往返核对音符和控制事件。可补齐小节。FIFO 核对 8 轨 1914 音。支持再触发、单轨导出和和弦标记。"
     ]
   },
   "chordpro": {

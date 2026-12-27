@@ -43,6 +43,8 @@ def main():
     parser.add_argument("--channel", nargs=2, action="append", metavar=("TRACK_ID", "CHANNEL"))
     parser.add_argument("--large-media", action="store_true")
     parser.add_argument("--project-id")
+    parser.add_argument("--project-title")
+    parser.add_argument("--pad-to-bar", action="store_true")
     parser.add_argument("--fallback-bpm", type=int)
     daw = parser.add_mutually_exclusive_group()
     daw.add_argument("--score-daw", action="store_true")
@@ -110,6 +112,10 @@ def main():
             fields.setdefault("options", {})["renderRegions"] = True
         if args.ppq is not None:
             fields.setdefault("options", {})["ppq"] = args.ppq
+        if args.pad_to_bar:
+            fields.setdefault("options", {})["padToBar"] = True
+        if args.project_title is not None:
+            fields.setdefault("options", {})["title"] = args.project_title
         if args.project_id:
             fields.setdefault("options", {})["projectId"] = args.project_id
         if args.render_clip:

@@ -570,6 +570,19 @@ Check the target route's options before use. All switches default to off.
 - `defaultChannel` (1–16) replaces only the melodic index fallback. In single-track mode it defaults to 1. Drum fallback remains 10. Event channels precede `channels`, then track MIDI channel and fallback. Repeat `--channel ID NUMBER` for distinct selected IDs.
 - `meterBytes` sets the last two bytes of each time signature event, MIDI clocks per click and notated 32nd notes per quarter, each 1–255. Default `[24,8]`. Invalid pairs and use with `trackOnly` return `METER_BYTES`. Score import drops non-default click parameters (`METRONOME_LOSS`). Use the MIDI event exchange to preserve those bytes.
 
+<a id="midi-project"></a>
+
+### MIDI → OSTFP · 演奏のプロジェクト化 · Proyecto MIDI · MIDI 工程
+
+`python examples/sdk/conversion-host/check_midi_project.py`
+
+`python -m ostf_sdk.conversion_demo CLIENT take.mid smf@1 ostfp@1.2.0 --project-id take-1 --project-title Band --pad-to-bar --drum-channel 10 --overlap retrigger --omit-channel-mode --max-parts 15 --max-controls 60000 --accept-loss`
+
+- EN · Use SMF 0 or 1 to create a score-only OSTFP 1.2 (5.2) or 2.0 (6.0). Give the opening section a title. Optional padding uses the first meter. At 480 PPQ in 4/4 the example extends 30 ticks to 1920 without moving note ends. Verify host editing support separately.
+- 日本語 · SMF 0/1からスコアだけのOSTFP 1.2（5.2）または2.0（6.0）を作り、曲名を冒頭セクションに使います。小節末まで延ばす設定では冒頭の拍子を使います。例は480 PPQの4/4で、音の終わりを動かさず曲末を30 tickから1920 tickに延ばします。ホストでの編集可否は別途確認してください。
+- ES · SMF 0/1 crea un OSTFP 1.2 (5.2) o 2.0 (6.0) solo con la partitura. El título nombra la sección inicial. El ajuste opcional usa el primer compás. A 480 PPQ y 4/4 el final pasa de 30 a 1920 ticks sin alargar las notas. Compruebe la edición en el anfitrión.
+- 中文 · 将 SMF 0/1 转为仅含乐谱的 OSTFP 1.2（5.2）或 2.0（6.0）。标题用于首段。可按起始拍号补齐小节。示例为 480 PPQ、4/4 拍，结尾从 30 tick 延长至 1920 tick，音符时长不变。宿主编辑能力需另行确认。
+
 <a id="midi-performance"></a>
 
 ### MIDI retrigger · 同音の再発音 · Reataque · 同音再触发

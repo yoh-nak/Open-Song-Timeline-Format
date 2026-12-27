@@ -79,7 +79,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 88)
+            self.assertEqual(len(r["routes"]), 92)
             self.assertEqual(r["maxBytes"], 4 * 1024**2)
             self.assertNotIn("resourceProfile", r)
             self.assertFalse(any(x["source"] == "arrangement-zip@1" for x in r["routes"]))
@@ -1621,6 +1621,30 @@ class Worker(unittest.TestCase):
         self.assertEqual([e["type"] for e in track["clips"][0]["midiEvents"]],
                          ["programChange", "controlChange", "pitchBend"])
         self.assertEqual(json.loads(data)["timeline"]["meterChanges"][1]["at"], 3840)
+
+    def test_midi_project(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_midi_project as project
+        project.check()
+        routes = worker.capabilities()["routes"]
+        self.assertEqual({(r["source"], r["target"]) for r in routes if r.get("profile") == "midi-project-v1"},
+                         {(s, t) for s in ("smf@0", "smf@1") for t in ("ostfp@1.2.0", "ostfp@2.0.0")})
+        req = project.request(0, "ostfp@1.2.0")
+        raw = project.fixture()
+        for key, value, code in (("projectId", "../x", "PROJECT_ID"), ("title", "", "TITLE"),
+                                 ("padToBar", 1, "OPTION")):
+            self.failure(dict(req, options={**req["options"], key: value}), raw, "invalid", code)
+        self.failure(dict(req, trackIds=[]), raw, "unsupported", "OPTION")
+        req["options"]["padToBar"] = False
+        h, result = convert(req, raw)
+        self.assertEqual(h["report"]["paddedTicks"], 0)
+        _, core = convert(dict(source=req["target"], target="ostf@5.2.0"), result)
+        self.assertEqual(json.loads(core)["timeline"]["duration"], 30)
+        req["options"]["padToBar"] = True
+        meter = bytes.fromhex("00ff580401031808")
+        uneven = raw[:12] + bytes.fromhex("0001") + raw[14:18] + (len(raw)-22+len(meter)).to_bytes(4, "big") + meter + raw[22:]
+        self.failure(req, uneven, "unsupported", "BAR_GRID")
 
     def test_midi_performance_limits(self):
         import sys

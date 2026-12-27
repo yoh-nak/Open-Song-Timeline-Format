@@ -198,6 +198,10 @@ def check(client):
         from check_midi_performance import fixture as performance
         performance_path = Path(tmp) / "performance.mid"
         performance_path.write_bytes(performance())
+        for project_format in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            run([performance_path, "smf@0", project_format, "--project-id", "take-1", "--pad-to-bar",
+                 "--project-title", "Band", "--overlap", "retrigger", "--drum-channel", "10",
+                 "--omit-channel-mode", "--accept-loss"])
         run([performance_path, "smf@0", worker.CORE, "--overlap", "retrigger", "--drum-channel", "10",
              "--omit-channel-mode", "--max-parts", "2", "--max-notes", "3", "--max-controls", "5",
              "--accept-loss"])
