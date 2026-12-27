@@ -6,7 +6,7 @@
 
 [← Catalog](README.md) · [Maturity by feature](maturity.md) · [Compatibility tables](compatibility.md)
 
-[singing-host/1](#singing) · [Voice casting and external voice fonts](#voice-binding) · [Vocal playback from OSTFP](#voice-archive) · [Selective vocal resynthesis](#refresh-host) · [Incremental stem delivery](#stem-session) · [Per-voice regeneration or stored playback](#hybrid) · [Independent offline audition](#audition-duet) · [WAV / IPA](#ipa) · [MIDI · SMF 1](#midi)
+[singing-host/1](#singing) · [Voice casting and external voice fonts](#voice-binding) · [Vocal playback from OSTFP](#voice-archive) · [Selective vocal resynthesis](#refresh-host) · [Incremental stem delivery](#stem-session) · [Per-voice regeneration or stored playback](#hybrid) · [Independent offline audition](#audition-duet) · [WAV / IPA](#ipa) · [Play IPA syllables in C++](#native-vowels) · [MIDI · SMF 1](#midi)
 
 Machine-assisted text.
 
@@ -81,11 +81,20 @@ Compare voices rendered by different engines offline.
 <a id="ipa"></a>
 ## WAV / IPA
 
-Audition aligned syllables as WAV or send individual voices to a worker.
+render_voice.py IPA/kana·Win x64 C++17 CC64 bend seek·2 stems via C++, 4 lanes·test WAV CV F0 ±5 st·3 CV+air·curve/vibrato/scoop/fall/accent/dynamics·tempo 15ms·48kHz 3 slots·seek guard
 
 | Current support | Usage and evidence |
 |---|---|
 | Preview · 1–256 tempos, IPA edits, ɑ→s, y ɛ ≤60 s. High /e/ post-rest, F0, unheard · Win x64 CPython 3.12.14 · Tap F0 ×2 · paired-s · IPA/si/ · C#166×2 · ja ɯ→u · 17 onsets+ɴ (p/b/m,k/ɡ), 3 splits · 10 joins, F0, /y/25ms, CV, fade, m/n 12dB · vibrato 4/5.5/8 Hz · 6/10 dB, vowel/join RMS · air±1t, duet · phase reset · 4 rates, 8 checks | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#en) · [Vowel balance after /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#en) · [Short and sustained /si/](../../examples/sdk/offline-singing/fast-si.md#en) · [Brief voiced taps](../../examples/sdk/offline-singing/brief-tap-bridge.md#en) · [Pitch through short taps](../../examples/sdk/offline-singing/full-tap-slide.md#en) · [Octave-crossing taps](../../examples/sdk/offline-singing/wide-tap-slide.md#en) · [Vowel after a fall](../../examples/sdk/offline-singing/tap-fall.md#en) · [Rapid vowel decay](../../examples/sdk/offline-singing/tap-fall-decay.md#en) · [Nucleus vibrato](../../examples/sdk/offline-singing/nucleus-vibrato.md#en) · [Held vibrato](../../examples/sdk/offline-singing/held-vibrato-ramp.md#en) · [Wide held slide](../../examples/sdk/offline-singing/wide-held-slide.md#en) · [Held slide level](../../examples/sdk/offline-singing/held-slide-level.md#en) · [Held slide peaks](../../examples/sdk/offline-singing/held-slide-crest.md#en) · [High vowel recovery](../../examples/sdk/offline-singing/high-mid-recovery.md#en) · [Vowel before silence](../../examples/sdk/offline-singing/vowel-rest-edge.md#en) · [Vowel after a rest](../../examples/sdk/offline-singing/rest-air-span.md#en) · [Vowel level and nasal entries](../../examples/sdk/offline-singing/mid-vowel-balance.md#en) · [Stem pitch](../../examples/sdk/offline-singing/morning-timing.md#en) |
+
+<a id="native-vowels"></a>
+## Play IPA syllables in C++
+
+Prepare a voiced or unvoiced onset and a sustained vowel in the selected voice. Align the vowel to a host frame.
+
+| Current support | Usage and evidence |
+|---|---|
+| Windows x64 C++17/20. CV WAV import and English pitch, CV bursts, M/N. C++17 accepted 36/39 by default, 39/39 at 25% with 117 PCM matches. No DAW or listening test. | [Singing DSP](../singing-dsp/README.md#en) · [C++17 MIDI](../../examples/sdk/offline-singing/clap/formant-instrument.md#en) · [Test](../../examples/sdk/offline-singing/clap/check_formant_instrument.cpp) |
 
 <a id="midi"></a>
 ## MIDI · SMF 1

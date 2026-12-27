@@ -146,6 +146,7 @@ main 为公开版，A 与 B 是不同的本地分支。点击功能名查看成�
 
 | 功能 | main | A | B | Studio 路径与依据 | 未接入原因或限制 |
 |---|:---:|:---:|:---:|---|---|
+| [和弦与音阶分析](../sdk/features/maturity.zh.md#scope-theory) | ? | ? | ? | 独立源码预览版 | 未在 Studio 中验证 |
 | [乐谱布局](../sdk/features/maturity.zh.md#scope-layout) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
 | [单声部记谱](../sdk/features/maturity.zh.md#scope-melody) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
 | [扩展记谱](../sdk/features/maturity.zh.md#scope-notation-options) | ? | ? | ? | 待验证 · Studio → SDK → Core | 缺少 Studio 调用记录 |
@@ -231,6 +232,7 @@ main 为公开版，A 与 B 是不同的本地分支。点击功能名查看成�
 | [Core 速度与拍号图](../sdk/features/maturity.zh.md#scope-core-tempo-meter-map) | ? | ● | ● | A `sdk_writer.py:1791` · 90.125 BPM · 5/8<br>速度与拍号 → 精确 BPM 和拍组 · B `sdk_writer.py:277` | 仅已保存的变化点 |
 | ↳ 帧 → Tick | ? | ? | ● | 播放帧 → 对应反复轮次的精确源 Tick · B `sdk_writer.py:123` | 限所列操作 |
 | [本地能力查询](../sdk/features/maturity.zh.md#scope-external-session) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [全局轨道试听路由](../sdk/features/maturity.zh.md#scope-global-lane-audition-routes) | ? | ? | ? | 参考实现 | 未在 Studio 中验证 |
 
 <a id="dsp"></a><a id="area-sound"></a>
 ## 音源与 DSP
@@ -287,6 +289,7 @@ main 为公开版，A 与 B 是不同的本地分支。点击功能名查看成�
 | [歌词自动注音](../sdk/features/maturity.zh.md#scope-singing-auto-pronunciation) | ? | ? | ? | B · render_voice.py | 需要带时间的音素，自动发音未确认。 |
 | [各声部歌手与声源指定](../sdk/features/maturity.zh.md#scope-voice-binding) | ? | ? | ◐ | B · voice.lead / extended · voice.lower / compact-wide · `docs/SDK_SINGER.md` | 每个实例一个声部，两个声部分开验证。 |
 | [歌声 MIDI 交换](../sdk/features/maturity.zh.md#scope-vocal-midi) | ? | ? | ? | 未确认 | 缺少 Studio 调用记录 |
+| [C++ 演奏 IPA 音节](../sdk/features/maturity.zh.md#scope-native-vowels) | ? | ? | ? | 参考实现 | 未在 Studio 中验证 |
 
 <a id="area-voice-expression"></a>
 ## 演唱表现与听感评估

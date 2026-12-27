@@ -29,7 +29,7 @@ REGISTER = {
     "score": "core-status arrangement",
     "notation": "theory xml-status piano-staff delete stretch transpose quantize strength swing-quantize visits playhead rest-playhead reveal-playhead split-playhead",
     "effects": "dsp-status keys delay feedback both seek duck peak",
-    "singing": "singing voice-binding voice-archive refresh-host stem-session hybrid audition-duet ipa midi",
+    "singing": "singing voice-binding voice-archive refresh-host stem-session hybrid audition-duet ipa native-vowels midi",
     "pitch": "pitch audition offsets smoothing audio-editing",
     "analysis": "analysis attacks separation separation-host separation-blocks",
     "hosts": "tools-status mac-playback external-session",

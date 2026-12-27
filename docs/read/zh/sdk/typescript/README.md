@@ -13,7 +13,7 @@
 
 [描述的语言参考](https://github.com/yoh-nak/Open-Song-Timeline-Format/blob/sdk-v1.1.6/sdk/reference/typescript/README.md)
 
-Node.js SDK 编辑 **1.1.28** 打包为供 GitHub Releases 使用的 npm 归档。它读取 Core 乐谱和 OSTFP 包，保留原始字节，并提供限定范围的编辑、验证和转换。宿主可以向运行中的 SDK 查询受支持的 Lite、Expression、Portable DSP 和 Reproducibility 操作。 [SDK 发布列表](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [规格和SDK范围](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
+Node.js SDK 编辑 **1.1.29** 打包为供 GitHub Releases 使用的 npm 归档。它读取 Core 乐谱和 OSTFP 包，保留原始字节，并提供限定范围的编辑、验证和转换。宿主可以向运行中的 SDK 查询受支持的 Lite、Expression、Portable DSP 和 Reproducibility 操作。 [SDK 发布列表](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases) · [规格和SDK范围](https://github.com/yoh-nak/Open-Song-Timeline-Format/tree/sdk-v1.1.11)
 
 <a id="scale-additions"></a>
 <a id="adding-scales--sdk-1x"></a>
@@ -112,7 +112,7 @@ negotiateDraftTool(host, tool, target, available); // null
 在应用目录中安装下载的归档。如果本地缓存没有 MusicXML 解析器依赖，npm 会获取它们。
 
 ```sh
-npm install ./ostf-sdk-development-1.1.28.tgz
+npm install ./ostf-sdk-development-1.1.29.tgz
 ```
 
 测试从 develop 构建的包时，请在安装命令中使用实际文件名。使用下方示例查询已安装的 SDK 版本和能力。上方下载链接指向已发布的版本。

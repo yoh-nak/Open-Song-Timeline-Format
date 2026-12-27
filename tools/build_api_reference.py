@@ -158,6 +158,8 @@ def language_reference(language, rows):
         header += ["プレビューで公開している宣言とメンバーを掲載します。各機能の対応範囲はネイティブSDKのマニュアルで確認できます。", "", f"[{title} manual](../../{language}/README.md)", ""]
     else:
         header += ["関数・型・定数から宣言と使用例に進めます。 / Select a public name to see its contract and usage.", ""]
+    if language == "cpp":
+        header += ["[Singing DSP / C++17](../../singing-dsp/README.md)", ""]
     header += ["[OSTFの全体図 / Ecosystem map](../../../docs/OVERVIEW.md) · "
                "[仕様分野から探す / By area](#by-area) · [A–Z](#公開名一覧--az)", ""]
     header += INTRO[language].strip().splitlines() + ["", "## 目的から探す / By task", ""]

@@ -6,7 +6,7 @@
 
 [← 功能目录](README.zh.md) · [各功能的成熟度](maturity.zh.md) · [兼容性表](compatibility.zh.md)
 
-[singing-host/1](#singing) · [歌手与声库分配](#voice-binding) · [OSTFP 歌声回放与重新合成](#voice-archive) · [编辑后局部重合成](#refresh-host) · [声部分轨增量传输](#stem-session) · [逐声部重新合成或播放已存音频](#hybrid) · [其他引擎离线试听](#audition-duet) · [WAV / IPA](#ipa) · [MIDI · SMF 1](#midi)
+[singing-host/1](#singing) · [歌手与声库分配](#voice-binding) · [OSTFP 歌声回放与重新合成](#voice-archive) · [编辑后局部重合成](#refresh-host) · [声部分轨增量传输](#stem-session) · [逐声部重新合成或播放已存音频](#hybrid) · [其他引擎离线试听](#audition-duet) · [WAV / IPA](#ipa) · [C++ 演奏 IPA 音节](#native-vowels) · [MIDI · SMF 1](#midi)
 
 本文使用机器辅助编写。
 
@@ -81,11 +81,20 @@ Node.js 验证 singing-transfer/2 并可逐声部重新合成。C++17 无需解�
 <a id="ipa"></a>
 ## WAV / IPA
 
-用 WAV 试听已对齐的音节，或将各声部交给外部进程。
+render_voice.py IPA/假名·Win x64 C++17 MIDI预合成播放 CC64 ID/通道 弯音与定位·C++双声部直接核验、自动重入与同步切换及四声部休止·测试WAV 先行与重叠 音高估算 ±5半音 0.5～2倍·连续3音节与呼吸·音高曲线、颤音、上滑、下滑、重音和强弱·速度编辑预约15ms切换·48kHz 三槽传递·定位后丢弃旧结果
 
 | 当前状态 | 用法与依据 |
 |---|---|
 | 变速、IPA差分、ɑ→s、yɛ、≤60秒。休止后/e/和F0待听评・Win x64 CPython 3.12.14・双声闪音・paired-s・IPA/si/・C#166×2・ja ɯ→u・17声母及鼻音ɴ（双唇、软腭、3拆分）・连音10、短元音、CV淡出、RMS、m/n 12dB・颤音3・强弱6/10dB・气声±1t、双声换歌手・相位隔离・4频率核验8项 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#zh) · [调整 /s/ 后的元音强度](../../examples/sdk/offline-singing/s-vowel-crest.md#zh) · [短音与长音 /si/ 起音](../../examples/sdk/offline-singing/fast-si.md#zh) · [短闪音强度](../../examples/sdk/offline-singing/brief-tap-bridge.md#zh) · [短闪音音高过渡](../../examples/sdk/offline-singing/full-tap-slide.md#zh) · [闪音八度下行](../../examples/sdk/offline-singing/wide-tap-slide.md#zh) · [下行后的元音](../../examples/sdk/offline-singing/tap-fall.md#zh) · [元音快速衰减](../../examples/sdk/offline-singing/tap-fall-decay.md#zh) · [元音时长与颤音](../../examples/sdk/offline-singing/nucleus-vibrato.md#zh) · [连续元音颤音](../../examples/sdk/offline-singing/held-vibrato-ramp.md#zh) · [连续元音大跳](../../examples/sdk/offline-singing/wide-held-slide.md#zh) · [滑音电平](../../examples/sdk/offline-singing/held-slide-level.md#zh) · [滑音峰值](../../examples/sdk/offline-singing/held-slide-crest.md#zh) · [高音元音恢复](../../examples/sdk/offline-singing/high-mid-recovery.md#zh) · [休止前的元音](../../examples/sdk/offline-singing/vowel-rest-edge.md#zh) · [休止后的气声](../../examples/sdk/offline-singing/rest-air-span.md#zh) · [元音音量与休止后的鼻音](../../examples/sdk/offline-singing/mid-vowel-balance.md#zh) · [声部音高](../../examples/sdk/offline-singing/morning-timing.md#zh) |
+
+<a id="native-vowels"></a>
+## C++ 演奏 IPA 音节
+
+用宿主指定的音色衔接清浊辅音和持续元音，使元音对准指定拍位。
+
+| 当前状态 | 用法与依据 |
+|---|---|
+| Windows x64 C++17/20。CV 辅音、鼻音延音与英语定音。C++17 默认接受 36/39，指定 25% 位置时接受 39/39，三种采样率共 117 次 PCM 一致。未测 DAW 或听感。 | [Singing DSP](../singing-dsp/README.md#zh) · [C++17 MIDI](../../examples/sdk/offline-singing/clap/formant-instrument.md#zh) · [Test](../../examples/sdk/offline-singing/clap/check_formant_instrument.cpp) |
 
 <a id="midi"></a>
 ## MIDI · SMF 1

@@ -6,7 +6,7 @@
 
 [← 機能一覧](README.ja.md) · [機能別の成熟度](maturity.ja.md) · [対応表](compatibility.ja.md)
 
-[singing-host/1](#singing) · [歌手・声フォントの指定](#voice-binding) · [OSTFPの保存歌声と再合成](#voice-archive) · [編集後の部分再合成](#refresh-host) · [声部別PCMの差分転送](#stem-session) · [声部別の再合成と保存音声の切替](#hybrid) · [別エンジンのオフライン試聴](#audition-duet) · [WAV / IPA](#ipa) · [MIDI · SMF 1](#midi)
+[singing-host/1](#singing) · [歌手・声フォントの指定](#voice-binding) · [OSTFPの保存歌声と再合成](#voice-archive) · [編集後の部分再合成](#refresh-host) · [声部別PCMの差分転送](#stem-session) · [声部別の再合成と保存音声の切替](#hybrid) · [別エンジンのオフライン試聴](#audition-duet) · [WAV / IPA](#ipa) · [C++でIPA音節を演奏](#native-vowels) · [MIDI · SMF 1](#midi)
 
 機械支援で作成した資料です。
 
@@ -81,11 +81,20 @@ Node.jsでsinging-transfer/2の配役確認と声部別の再合成が可能。C
 <a id="ipa"></a>
 ## WAV / IPA
 
-歌詞とノートの対応をWAVで試聴し、声部ごとに外部処理へ渡せます。
+render_voice.py IPA/かな·Win x64 C++17 MIDI再生 CC64 発音ID/ch ベンド 途中再生·2声直接照合・同期・4声の途中参加と休止·試験WAV 先行・重なり 音高推定 ±5半音 0.5～2倍·連続3音節と息·音高曲線・ビブラート・しゃくり・フォール・アクセント・強弱·テンポ予約15ms差替·48kHz 3枠で受け渡し·旧音破棄
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
 | 変速・IPA差分・ɑ→s・yɛ・≤60秒。休符後/e/未試聴・Win x64 CPython 3.12.14・2声弾き音・paired-s・IPA/si/・C#166×2・ja ɯ→u・子音17＋撥音ɴ（両唇・軟口蓋・分割3）・連結10・短母音・CV減衰・RMS・m/n 12dB・ビブラート3・6/10dB・息±1t・2声差替・位相分離・4レート・版照合8件 | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#ja) · [サ行の母音の強さを調整](../../examples/sdk/offline-singing/s-vowel-crest.md#ja) · [短い /si/ と長い /si/ の発音](../../examples/sdk/offline-singing/fast-si.md#ja) · [短い弾き音の強さ](../../examples/sdk/offline-singing/brief-tap-bridge.md#ja) · [短い弾き音での音程移行](../../examples/sdk/offline-singing/full-tap-slide.md#ja) · [弾き音でのオクターブ下降](../../examples/sdk/offline-singing/wide-tap-slide.md#ja) · [下降後の母音](../../examples/sdk/offline-singing/tap-fall.md#ja) · [母音の急な減衰](../../examples/sdk/offline-singing/tap-fall-decay.md#ja) · [母音長とビブラート](../../examples/sdk/offline-singing/nucleus-vibrato.md#ja) · [連結母音のビブラート](../../examples/sdk/offline-singing/held-vibrato-ramp.md#ja) · [連結母音の広い音程移行](../../examples/sdk/offline-singing/wide-held-slide.md#ja) · [音程移行中の音量](../../examples/sdk/offline-singing/held-slide-level.md#ja) · [音程移行中の音量ピーク](../../examples/sdk/offline-singing/held-slide-crest.md#ja) · [高音の母音の立ち上がり](../../examples/sdk/offline-singing/high-mid-recovery.md#ja) · [休符前の母音](../../examples/sdk/offline-singing/vowel-rest-edge.md#ja) · [休符明けの息遣い](../../examples/sdk/offline-singing/rest-air-span.md#ja) · [母音の音量と休符明けの鼻音](../../examples/sdk/offline-singing/mid-vowel-balance.md#ja) · [声部別の音程](../../examples/sdk/offline-singing/morning-timing.md#ja) |
+
+<a id="native-vowels"></a>
+## C++でIPA音節を演奏
+
+ホスト指定の声で有声・無声子音と母音をつなぎ、母音を指定した拍に合わせます。
+
+| 現在の対応状況 | 使い方・根拠 |
+|---|---|
+| Windows x64 C++17/20。CV子音・鼻音持続と英語基準音測定。C++17で既定36/39件、25%位置指定で39件、3周波数で117件のPCM一致。実DAW・聴感未検証。 | [Singing DSP](../singing-dsp/README.md#ja) · [C++17 MIDI](../../examples/sdk/offline-singing/clap/formant-instrument.md#ja) · [Test](../../examples/sdk/offline-singing/clap/check_formant_instrument.cpp) |
 
 <a id="midi"></a>
 ## MIDI · SMF 1

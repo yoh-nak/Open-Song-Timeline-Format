@@ -15,7 +15,7 @@
 
 Each row rates one scope. A stable feature can have an experimental extension. Counts include separate boundaries and are not a completion percentage.
 
-**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **49** · △ Experimental **34** · E Reference example **46**
+**Implementation**  ◎ Stable contract **6** · ◆ Compared with 1.1.27 **10** · ◐ Limited support **28** · P Preview **49** · △ Experimental **34** · E Reference example **48**
 
 **Plans and gaps**  ◇ Planned **3** ([Audio warp rendering](#scope-warp-render) / [External analysis requests](#scope-analysis-external) / [Synchronized remote playback](#scope-network-playback)) · × Unsupported **1** ([Instrument stems](#scope-stems))
 
@@ -305,7 +305,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 <a id="area-transport"></a>
 ## Playback, tempo and meter
 
-[Symbol key](#legend) · **Status**　**◐** Limited support · **△** Experimental · **H** Host responsibility
+[Symbol key](#legend) · **Status**　**◐** Limited support · **△** Experimental · **E** Reference example · **H** Host responsibility
 
 **DAW / PLG / EXT**　**D** Dev build · **A** Component · **E** Example only · **H** Host work · **?** Unknown · **—** Not applicable
 
@@ -317,6 +317,7 @@ The offline SDK proposes chords and notes for a prepared score. Start with one b
 | [Device playback and seek restoration](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | The host drives the audio device and restores voices, MIDI state and DSP state after a seek. |
 | [Core tempo and meter maps](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.md#studio-b) | ? | — | ? | Python reads the complete authored Core 5.4.0 and 6.0.0 maps with exact step BPM, meter changes and optional beat groups. |
 | [Local capability discovery](hosts.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | Query the host before creating a project candidate, attenuating audio or simulating notes. |
+| [Global lane audition routing](../../examples/sdk/candidate-production-host-extension.md#global-lane-audition)<a id="scope-global-lane-audition-routes"></a> | **E** | E | ? | — | ? | Python reference saves and recalls separate instrument and ordered effect assignments through OSTFP host extensions. Host resolves device IDs. |
 
 <a id="area-sound"></a>
 ## Instruments and DSP
@@ -385,6 +386,7 @@ The Windows examples synthesize offline from notes and explicit phonemes. The ho
 | [Automatic pronunciation from lyrics](../../examples/sdk/offline-singing/README.md)<a id="scope-singing-auto-pronunciation"></a> | **?** | ? | ? | — | ? | The reference host keeps spelling and pronunciation separate. No verified path infers the required phonemes from lyrics alone. |
 | [Singer and voice font per part](singing.md#voice-binding)<a id="scope-voice-binding"></a> | **E** | E | ? | — | ? | Node and CPython tested two ipa-formants/1 fonts. Changing the lower singer altered only that voice. General voice bank loading is unverified. |
 | [Vocal MIDI exchange](singing.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | Exchange monophonic vocal parts with tempo and meter changes via SMF 1. Restore two clips with a matching export report. Pronunciation and timbre stay outside MIDI. |
+| [Play IPA syllables in C++](singing.md#native-vowels)<a id="scope-native-vowels"></a> | **E** | ? | E | E | ? | Independent C++ source preview. Host supplies banks and score mapping. One accent per note. CLAP remains an example. No stable ABI or deadline guarantee. |
 
 <a id="area-voice-expression"></a>
 ## Vocal expression and listening tests

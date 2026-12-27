@@ -6,7 +6,7 @@
 
 [← Catálogo](README.es.md) · [Madurez por función](maturity.es.md) · [Tablas de compatibilidad](compatibility.es.md)
 
-[singing-host/1](#singing) · [Asignación de cantantes y fuentes de voz](#voice-binding) · [Reproducción vocal desde OSTFP](#voice-archive) · [Resíntesis vocal parcial](#refresh-host) · [Transferencia parcial por voz](#stem-session) · [Síntesis o audio guardado por voz](#hybrid) · [Prueba sin conexión con otro motor](#audition-duet) · [WAV / IPA](#ipa) · [MIDI · SMF 1](#midi)
+[singing-host/1](#singing) · [Asignación de cantantes y fuentes de voz](#voice-binding) · [Reproducción vocal desde OSTFP](#voice-archive) · [Resíntesis vocal parcial](#refresh-host) · [Transferencia parcial por voz](#stem-session) · [Síntesis o audio guardado por voz](#hybrid) · [Prueba sin conexión con otro motor](#audition-duet) · [WAV / IPA](#ipa) · [Tocar sílabas IPA en C++](#native-vowels) · [MIDI · SMF 1](#midi)
 
 Texto con asistencia automática.
 
@@ -81,11 +81,20 @@ Compara sin conexión voces de distintos motores.
 <a id="ipa"></a>
 ## WAV / IPA
 
-Escucha sílabas alineadas en WAV o envía cada voz a un proceso externo.
+render_voice.py IPA/kana·Win x64 C++17 CC64 bend/seek·2 voces C++, 4 pistas·WAV CV F0 ±5 st·3 CV+aire·vibrato/scoop/fall/acento/dinámica·tempo 15ms·48kHz 3 ranuras·salto seguro
 
 | Estado actual | Uso y pruebas |
 |---|---|
 | Preview · 1–256 tempos, edición AFI ɑ→s yɛ≤60s. /e/ aguda tras pausa, F0, sin escucha · Win x64 CPython 3.12.14 · Tono ×2 · paired-s · IPA/si/ · C#166×2 · ja ɯ→u · 17 ataques+ɴ (p/b/m,k/ɡ) 3 cortes · 10 enlaces,F0, CV/y/25ms, m/n 12dB · vibrato 4/5,5/8 Hz · 6/10 dB, RMS vocal y enlace · aire±1t, dúo · fase local · 4 tasas, 8 cambios | [WAV / MIDI](../../examples/sdk/singing/README.md) · [singing-host/1](../../examples/sdk/offline-singing/singing-host.md) · [--upper-rest-e](../../examples/sdk/offline-singing/upper-rest-e.md#es) · [Nivel de vocal tras /s/](../../examples/sdk/offline-singing/s-vowel-crest.md#es) · [Ataque de /si/ corta y sostenida](../../examples/sdk/offline-singing/fast-si.md#es) · [Vibrantes breves](../../examples/sdk/offline-singing/brief-tap-bridge.md#es) · [Afinación de vibrantes breves](../../examples/sdk/offline-singing/full-tap-slide.md#es) · [Descenso de octava](../../examples/sdk/offline-singing/wide-tap-slide.md#es) · [Vocal tras el descenso](../../examples/sdk/offline-singing/tap-fall.md#es) · [Decaimiento rápido](../../examples/sdk/offline-singing/tap-fall-decay.md#es) · [Vibrato del núcleo](../../examples/sdk/offline-singing/nucleus-vibrato.md#es) · [Vibrato ligado](../../examples/sdk/offline-singing/held-vibrato-ramp.md#es) · [Intervalos amplios](../../examples/sdk/offline-singing/wide-held-slide.md#es) · [Nivel del deslizamiento](../../examples/sdk/offline-singing/held-slide-level.md#es) · [Picos del deslizamiento](../../examples/sdk/offline-singing/held-slide-crest.md#es) · [Recuperación de vocales agudas](../../examples/sdk/offline-singing/high-mid-recovery.md#es) · [Vocal antes del silencio](../../examples/sdk/offline-singing/vowel-rest-edge.md#es) · [Tras la pausa](../../examples/sdk/offline-singing/rest-air-span.md#es) · [Vocales](../../examples/sdk/offline-singing/mid-vowel-balance.md#es) · [Tono por voz](../../examples/sdk/offline-singing/morning-timing.md#es) |
+
+<a id="native-vowels"></a>
+## Tocar sílabas IPA en C++
+
+Prepare una consonante sonora o sorda y una vocal sostenida con la voz elegida y alinee la vocal al pulso.
+
+| Estado actual | Uso y pruebas |
+|---|---|
+| Windows x64 C++17/20. CV, M/N y tono inglés. C++17 aceptó 36/39 por defecto, 39/39 al 25 %, con 117 coincidencias PCM. Sin DAW ni escucha. | [Singing DSP](../singing-dsp/README.md#es) · [C++17 MIDI](../../examples/sdk/offline-singing/clap/formant-instrument.md#es) · [Test](../../examples/sdk/offline-singing/clap/check_formant_instrument.cpp) |
 
 <a id="midi"></a>
 ## MIDI · SMF 1

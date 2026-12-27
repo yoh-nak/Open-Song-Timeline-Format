@@ -15,7 +15,7 @@
 
 Cada fila evalúa un alcance. Una función estable puede tener extensiones experimentales. Las cifras incluyen límites separados y no miden el porcentaje completado.
 
-**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **49** · △ Experimental **34** · E Ejemplo de referencia **46**
+**Implementación**  ◎ Contrato estable **6** · ◆ Comparado con 1.1.27 **10** · ◐ Soporte limitado **28** · P Vista previa **49** · △ Experimental **34** · E Ejemplo de referencia **48**
 
 **Planes y carencias**  ◇ Previsto **3** ([Renderizado de deformación temporal](#scope-warp-render) / [Solicitudes externas de análisis](#scope-analysis-external) / [Reproducción sincronizada](#scope-network-playback)) · × Sin soporte **1** ([Separación por instrumento](#scope-stems))
 
@@ -305,7 +305,7 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 <a id="area-transport"></a>
 ## Transporte, tempo y compás
 
-[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **△** Experimental · **H** Responsabilidad del anfitrión
+[Leyenda](#legend) · **Estado**　**◐** Soporte limitado · **△** Experimental · **E** Ejemplo de referencia · **H** Responsabilidad del anfitrión
 
 **DAW / PLG / EXT**　**D** En desarrollo · **A** Componente · **E** Solo ejemplo · **H** Por integrar · **?** Sin verificar · **—** No aplica
 
@@ -317,6 +317,7 @@ El SDK propone acordes y notas sin conexión sobre una partitura preparada. Empi
 | [Salida de audio y restauración tras búsqueda](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | El anfitrión controla el dispositivo y restaura voces, MIDI y DSP tras un salto. |
 | [Mapas Core de tempo y compás](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.es.md#studio-b) | ? | — | ? | Python lee los mapas completos de Core 5.4.0 y 6.0.0 con BPM exactos, cambios de compás y agrupaciones de pulsos. |
 | [Consulta de capacidades locales](hosts.es.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | Consulta el host para crear un proyecto candidato, atenuar audio o simular notas. |
+| [Rutas de escucha por carril global](../../examples/sdk/candidate-production-host-extension.md#global-lane-audition)<a id="scope-global-lane-audition-routes"></a> | **E** | E | ? | — | ? | Ejemplo Python que guarda y recupera instrumentos y efectos ordenados mediante una extensión OSTFP. El anfitrión resuelve los dispositivos. |
 
 <a id="area-sound"></a>
 ## Instrumentos y DSP
@@ -385,6 +386,7 @@ Los ejemplos de Windows sintetizan sin conexión a partir de notas y fonemas exp
 | [Pronunciación automática de la letra](../../examples/sdk/offline-singing/README.md)<a id="scope-singing-auto-pronunciation"></a> | **?** | ? | ? | — | ? | El anfitrión conserva por separado texto y pronunciación. No se ha verificado la obtención automática de fonemas a partir de la letra. |
 | [Cantante y fuente de voz por parte](singing.es.md#voice-binding)<a id="scope-voice-binding"></a> | **E** | E | ? | — | ? | Node y CPython probaron dos fuentes ipa-formants/1. Al cambiar la voz grave solo cambió su PCM. No se validaron bancos comerciales. |
 | [Intercambio MIDI vocal](singing.es.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | Intercambia partes vocales monofónicas con cambios de tempo y compás por SMF 1. El informe permite recuperar dos clips. Se excluyen fonemas y timbre. |
+| [Tocar sílabas IPA en C++](singing.es.md#native-vowels)<a id="scope-native-vowels"></a> | **E** | ? | E | E | ? | Vista previa independiente en C++. El anfitrión aporta bancos y convierte la partitura. Un acento por nota. CLAP es un ejemplo. Sin ABI estable ni garantía de plazos. |
 
 <a id="area-voice-expression"></a>
 ## Expresión vocal y pruebas de escucha

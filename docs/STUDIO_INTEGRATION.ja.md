@@ -146,6 +146,7 @@
 
 | 機能 | main | A | B | Studioの処理・根拠 | 未結合の理由・制約 |
 |---|:---:|:---:|:---:|---|---|
+| [コード・スケール解析](../sdk/features/maturity.ja.md#scope-theory) | ? | ? | ? | 独立ソースのプレビュー | Studio での利用は未確認 |
 | [楽譜レイアウト](../sdk/features/maturity.ja.md#scope-layout) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
 | [単旋律の記譜](../sdk/features/maturity.ja.md#scope-melody) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
 | [和音・複声部などの記譜](../sdk/features/maturity.ja.md#scope-notation-options) | ? | ? | ? | 要確認 · Studio → SDK → Core | Studioからの呼び出し記録なし |
@@ -231,6 +232,7 @@
 | [Coreのテンポ・拍子マップ](../sdk/features/maturity.ja.md#scope-core-tempo-meter-map) | ? | ● | ● | A `sdk_writer.py:1791` · 90.125 BPM · 5/8<br>テンポ・拍子 → BPMの比と拍のグループ · B `sdk_writer.py:277` | 保存済みの変化点が対象 |
 | ↳ フレーム → Tick | ? | ? | ● | 再生フレーム → 反復の何回目かを考慮した元のTick · B `sdk_writer.py:123` | 左記の処理に限定 |
 | [ローカル機能照会](../sdk/features/maturity.ja.md#scope-external-session) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [グローバルレーンの試聴経路](../sdk/features/maturity.ja.md#scope-global-lane-audition-routes) | ? | ? | ? | 参考実装 | Studio での利用は未確認 |
 
 <a id="dsp"></a><a id="area-sound"></a>
 ## 音源・DSP
@@ -287,6 +289,7 @@
 | [歌詞から読みと発音を自動生成](../sdk/features/maturity.ja.md#scope-singing-auto-pronunciation) | ? | ? | ? | B · render_voice.py | 時間付き音素が必要。歌詞だけからの自動生成は未確認。 |
 | [声部ごとの歌手・声フォント指定](../sdk/features/maturity.ja.md#scope-voice-binding) | ? | ? | ◐ | B · voice.lead / extended · voice.lower / compact-wide · `docs/SDK_SINGER.md` | 1インスタンス1声部。2声部は別々に検証。 |
 | [歌声MIDI連携](../sdk/features/maturity.ja.md#scope-vocal-midi) | ? | ? | ? | 未確認 | Studioからの呼び出し記録なし |
+| [C++でIPA音節を演奏](../sdk/features/maturity.ja.md#scope-native-vowels) | ? | ? | ? | 参考実装 | Studio での利用は未確認 |
 
 <a id="area-voice-expression"></a>
 ## 歌い方の調整と聴感評価

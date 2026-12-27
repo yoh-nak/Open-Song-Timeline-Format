@@ -2,7 +2,7 @@
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [Bridge](prepare.py) · [Plugin](voice.cpp) · [Host](host.cpp) · [Test](check.py) · [Cast](../../phoneme-window/cast.md) · [Stems](../../phoneme-window/stems.md) · [Closure](../../phoneme-window/closure.md)
 
-[OSTFP recall](../cast-recall.md) · [offline-cast-worker/1](../cast-worker.md) · [CLAP group](group.md) · [singing-host/1 → OSTFPCM1](../voice-session.md) · [OSTFPCM1 CLI](worker.md) · [Edits](edits.md) · [C ABI](offline_render.h) · [Plugin](voice.cpp) · [Host](host.cpp) · [Worker](prepare.py) · [Test](check.py)
+[Live Formants CLAP](formant-instrument.md) · [Prepared MIDI](vocal-player.md) | [Worker input](worker-input.md) | [OSTFP recall](../cast-recall.md) · [offline-cast-worker/1](../cast-worker.md) · [CLAP group](group.md) · [singing-host/1 → OSTFPCM1](../voice-session.md) · [OSTFPCM1 CLI](worker.md) · [Edits](edits.md) · [C ABI](offline_render.h) · [Plugin](voice.cpp) · [Host](host.cpp) · [Worker](prepare.py) · [Test](check.py)
 
 `OSTF_CLAP_RENDER_V1` = `org.ostf.example.offline-render/1` · optional example extension
 

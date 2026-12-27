@@ -146,6 +146,7 @@ Read the three columns separately. main is public. A and B are independent local
 
 | Feature | main | A | B | Studio path and evidence | Gap or constraint |
 |---|:---:|:---:|:---:|---|---|
+| [Chord and scale analysis](../sdk/features/maturity.md#scope-theory) | ? | ? | ? | Independent source preview | Studio use unverified |
 | [Score layout](../sdk/features/maturity.md#scope-layout) | ? | ? | ? | To check · Studio → SDK → Core | No Studio call documented |
 | [Single-voice notation](../sdk/features/maturity.md#scope-melody) | ? | ? | ? | To check · Studio → SDK → Core | No Studio call documented |
 | [Extended notation](../sdk/features/maturity.md#scope-notation-options) | ? | ? | ? | To check · Studio → SDK → Core | No Studio call documented |
@@ -231,6 +232,7 @@ Read the three columns separately. main is public. A and B are independent local
 | [Core tempo and meter maps](../sdk/features/maturity.md#scope-core-tempo-meter-map) | ? | ● | ● | A `sdk_writer.py:1791` · 90.125 BPM · 5/8<br>Tempo and meter → exact BPM and beat groups · B `sdk_writer.py:277` | Saved map only |
 | ↳ Frame → Tick | ? | ? | ● | Playback frame → exact source tick for the current repeat · B `sdk_writer.py:123` | Limited to the stated operation |
 | [Local capability discovery](../sdk/features/maturity.md#scope-external-session) | ? | ? | ? | Unverified | No Studio call documented |
+| [Global lane audition routing](../sdk/features/maturity.md#scope-global-lane-audition-routes) | ? | ? | ? | Reference example | Studio use unverified |
 
 <a id="dsp"></a><a id="area-sound"></a>
 ## Instruments and DSP
@@ -287,6 +289,7 @@ Read the three columns separately. main is public. A and B are independent local
 | [Automatic pronunciation from lyrics](../sdk/features/maturity.md#scope-singing-auto-pronunciation) | ? | ? | ? | B · render_voice.py | Timed phonemes required. Automatic pronunciation unverified. |
 | [Singer and voice font per part](../sdk/features/maturity.md#scope-voice-binding) | ? | ? | ◐ | B · voice.lead / extended · voice.lower / compact-wide · `docs/SDK_SINGER.md` | One voice per instance. Two voices tested separately. |
 | [Vocal MIDI exchange](../sdk/features/maturity.md#scope-vocal-midi) | ? | ? | ? | Unverified | No Studio call documented |
+| [Play IPA syllables in C++](../sdk/features/maturity.md#scope-native-vowels) | ? | ? | ? | Reference example | Studio use unverified |
 
 <a id="area-voice-expression"></a>
 ## Vocal expression and listening tests

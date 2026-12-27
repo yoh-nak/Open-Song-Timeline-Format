@@ -91,6 +91,8 @@
   "curve": ["sample", "unknown", "na"],
   "audition": ["sample", "unknown", "na"],
   "audition-verification": ["na", "na", "na"],
+  "native-vowels": ["unknown", "sample", "sample"],
+  "global-lane-audition-routes": ["sample", "unknown", "na"],
   "singing": ["sample", "unknown", "na"],
   "singing-phrase": ["sample", "unknown", "na"],
   "singing-ipa-languages": ["sample", "unknown", "na"],

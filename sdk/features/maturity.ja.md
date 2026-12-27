@@ -15,7 +15,7 @@
 
 同じ機能でも、保証済みの処理と拡張・制約を別々に判定します。件数は判定範囲ごとの集計です。
 
-**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **49** · △ 実験段階 **34** · E 参照例 **46**
+**実装・提供状況**  ◎ 安定保証 **6** · ◆ 1.1.27と照合 **10** · ◐ 限定対応 **28** · P プレビュー **49** · △ 実験段階 **34** · E 参照例 **48**
 
 **計画・未対応**  ◇ 計画段階 **3** ([音声のワープ処理](#scope-warp-render) / [機器・LLMからの解析依頼](#scope-analysis-external) / [複数端末の同期再生](#scope-network-playback)) · × 未対応 **1** ([楽器別ステム分離](#scope-stems))
 
@@ -305,7 +305,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 <a id="area-transport"></a>
 ## 再生制御・テンポ・拍子
 
-[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **△** 実験段階 · **H** ホスト担当
+[記号の凡例](#legend) · **判&#8288;定**　**◐** 限定対応 · **△** 実験段階 · **E** 参照例 · **H** ホスト担当
 
 **DAW / PLG / EXT**　**D** 開発版 · **A** 部品あり · **E** 例のみ · **H** 要実装 · **?** 未確認 · **—** 非該当
 
@@ -317,6 +317,7 @@ Tools 列は OSTF Tool からホストに依頼できる範囲です。操作の
 | [音声デバイスの再生とシーク時の状態復元](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | ホストが音声デバイスを駆動し、シーク時の発音、MIDI、DSPの状態を復元します。 |
 | [Coreのテンポ・拍子マップ](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.ja.md#studio-b) | ? | — | ? | PythonでCore 5.4.0・6.0.0の保存済み全テンポ点と全拍子点を参照。BPMの十進値と拍のグループを保持します。 |
 | [ローカル機能照会](hosts.ja.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | ホストの機能を調べ、プロジェクト候補の生成、音量の減衰、演奏の模擬実行を行います。 |
+| [グローバルレーンの試聴経路](../../examples/sdk/candidate-production-host-extension.md#global-lane-audition)<a id="scope-global-lane-audition-routes"></a> | **E** | E | ? | — | ? | OSTFPのホスト拡張で、レーンごとの音源と順序付きFXを保存・復元するPython参照例。デバイスの解決はホストが担当。 |
 
 <a id="area-sound"></a>
 ## 音源・DSP
@@ -385,6 +386,7 @@ Windowsの参照例では、音符と発音を指定し、ホストが声部ご�
 | [歌詞から読みと発音を自動生成](../../examples/sdk/offline-singing/README.md)<a id="scope-singing-auto-pronunciation"></a> | **?** | ? | ? | — | ? | 参照ホストは歌詞の表記と発音を別々に保持します。歌詞だけから読みや歌唱用の音素列を自動で決める経路は未確認です。 |
 | [声部ごとの歌手・声フォント指定](singing.ja.md#voice-binding)<a id="scope-voice-binding"></a> | **E** | E | ? | — | ? | NodeとCPythonでipa-formants/1の試験用フォント2種を使用。下声の配役を変えると下声のPCMだけが変化しました。市販の歌声ライブラリの読込は未確認です。 |
 | [歌声MIDI連携](singing.ja.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | SMF 1で単音の歌声パートとテンポ・拍子の変化を交換します。対応する書出レポートで2クリップを復元。発音記号や声質は引き継ぎません。 |
+| [C++でIPA音節を演奏](singing.ja.md#native-vowels)<a id="scope-native-vowels"></a> | **E** | ? | E | E | ? | 独立C++ソースのプレビュー。音源指定・スコア変換はホスト側。アクセントは1音符1区間。CLAPは接続例。安定ABI・処理期限保証なし。 |
 
 <a id="area-voice-expression"></a>
 ## 歌い方の調整と聴感評価

@@ -146,6 +146,7 @@ main es público. A y B son ramas locales independientes. Cada función enlaza c
 
 | Función | main | A | B | Ruta y evidencia | Motivo o límite |
 |---|:---:|:---:|:---:|---|---|
+| [Análisis de acordes y escalas](../sdk/features/maturity.es.md#scope-theory) | ? | ? | ? | Código fuente preliminar independiente | Sin verificar en Studio |
 | [Diseño de partituras](../sdk/features/maturity.es.md#scope-layout) | ? | ? | ? | Por verificar · Studio → SDK → Core | Sin llamada documentada |
 | [Notación de una voz](../sdk/features/maturity.es.md#scope-melody) | ? | ? | ? | Por verificar · Studio → SDK → Core | Sin llamada documentada |
 | [Notación ampliada](../sdk/features/maturity.es.md#scope-notation-options) | ? | ? | ? | Por verificar · Studio → SDK → Core | Sin llamada documentada |
@@ -231,6 +232,7 @@ main es público. A y B son ramas locales independientes. Cada función enlaza c
 | [Mapas Core de tempo y compás](../sdk/features/maturity.es.md#scope-core-tempo-meter-map) | ? | ● | ● | A `sdk_writer.py:1791` · 90.125 BPM · 5/8<br>Tempo y compás → BPM exactos y grupos de pulsos · B `sdk_writer.py:277` | Solo mapa guardado |
 | ↳ Fotograma → Tick | ? | ? | ● | Fotograma de reproducción → tick exacto de origen según la repetición · B `sdk_writer.py:123` | Solo la operación indicada |
 | [Consulta de capacidades locales](../sdk/features/maturity.es.md#scope-external-session) | ? | ? | ? | Sin verificar | Sin llamada documentada |
+| [Rutas de escucha por carril global](../sdk/features/maturity.es.md#scope-global-lane-audition-routes) | ? | ? | ? | Ejemplo de referencia | Sin verificar en Studio |
 
 <a id="dsp"></a><a id="area-sound"></a>
 ## Instrumentos y DSP
@@ -287,6 +289,7 @@ main es público. A y B son ramas locales independientes. Cada función enlaza c
 | [Pronunciación automática de la letra](../sdk/features/maturity.es.md#scope-singing-auto-pronunciation) | ? | ? | ? | B · render_voice.py | Requiere fonemas temporizados. Pronunciación automática sin verificar. |
 | [Cantante y fuente de voz por parte](../sdk/features/maturity.es.md#scope-voice-binding) | ? | ? | ◐ | B · voice.lead / extended · voice.lower / compact-wide · `docs/SDK_SINGER.md` | Una voz por instancia. Dos voces probadas por separado. |
 | [Intercambio MIDI vocal](../sdk/features/maturity.es.md#scope-vocal-midi) | ? | ? | ? | Sin verificar | Sin llamada documentada |
+| [Tocar sílabas IPA en C++](../sdk/features/maturity.es.md#scope-native-vowels) | ? | ? | ? | Ejemplo de referencia | Sin verificar en Studio |
 
 <a id="area-voice-expression"></a>
 ## Expresión vocal y pruebas de escucha

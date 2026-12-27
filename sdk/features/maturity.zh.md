@@ -15,7 +15,7 @@
 
 同一功能的稳定部分、扩展和限制分别判定。数量按范围统计，不代表完成率。
 
-**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **49** · △ 实验阶段 **34** · E 参考示例 **46**
+**实现与提供情况**  ◎ 稳定保证 **6** · ◆ 已与 1.1.27 比对 **10** · ◐ 有限支持 **28** · P 预览版 **49** · △ 实验阶段 **34** · E 参考示例 **48**
 
 **规划与缺口**  ◇ 规划中 **3** ([音频时间变形渲染](#scope-warp-render) / [外部分析请求](#scope-analysis-external) / [多设备同步播放](#scope-network-playback)) · × 暂不支持 **1** ([按乐器分轨](#scope-stems))
 
@@ -305,7 +305,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 <a id="area-transport"></a>
 ## 播放控制、速度与拍号
 
-[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **△** 实验阶段 · **H** 宿主负责
+[符号说明](#legend) · **状&#8288;态**　**◐** 有限支持 · **△** 实验阶段 · **E** 参考示例 · **H** 宿主负责
 
 **DAW / PLG / EXT**　**D** 开发版 · **A** 已有组件 · **E** 仅示例 · **H** 需实现 · **?** 未确认 · **—** 不适用
 
@@ -317,6 +317,7 @@ Tools 列表示 OSTF Tool 可向宿主请求的操作。双方须协商操作，
 | [音频设备播放与定位后的状态恢复](../TRANSPORT.ja.md)<a id="scope-transport-device-playback"></a> | **H** | H | H | H | H | 宿主驱动音频设备，并在定位后恢复发声、MIDI 与 DSP 状态。 |
 | [Core 速度与拍号图](../TEMPO_METER_MAP.ja.md)<a id="scope-core-tempo-meter-map"></a> | **◐** | [D](../../docs/STUDIO_INTEGRATION.zh.md#studio-b) | ? | — | ? | Python 读取 Core 5.4.0 和 6.0.0 中保存的全部变速与拍号点，保留精确 BPM 与拍组。 |
 | [本地能力查询](hosts.zh.md#external-session)<a id="scope-external-session"></a> | **△** | ? | ? | E | ? | 查询宿主能力，生成候选工程、衰减音量或模拟演奏。 |
+| [全局轨道试听路由](../../examples/sdk/candidate-production-host-extension.md#global-lane-audition)<a id="scope-global-lane-audition-routes"></a> | **E** | E | ? | — | ? | Python 示例通过 OSTFP 宿主扩展保存和恢复各轨道的乐器与有序效果链。设备由宿主解析。 |
 
 <a id="area-sound"></a>
 ## 音源与 DSP
@@ -385,6 +386,7 @@ Windows 参考示例按指定音符和音素离线合成，宿主为各声部选
 | [歌词自动注音](../../examples/sdk/offline-singing/README.md)<a id="scope-singing-auto-pronunciation"></a> | **?** | ? | ? | — | ? | 参考宿主分别保留歌词文本与发音。尚未验证仅凭歌词自动生成演唱音素的路径。 |
 | [各声部歌手与声源指定](singing.zh.md#voice-binding)<a id="scope-voice-binding"></a> | **E** | E | ? | — | ? | Node 和 CPython 测试了两种 ipa-formants/1 声源。更换低声部歌手只改变该声部 PCM。未验证商用音源库。 |
 | [歌声 MIDI 交换](singing.zh.md#midi)<a id="scope-vocal-midi"></a> | **E** | F | ? | — | ? | 通过 SMF 1 交换单音歌声声部和速度、拍号变化。匹配导出报告可恢复两个片段，不保留音标和音色。 |
+| [C++ 演奏 IPA 音节](singing.zh.md#native-vowels)<a id="scope-native-vowels"></a> | **E** | ? | E | E | ? | 独立 C++ 源码预览。由宿主提供音库并转换歌曲。每音符一个重音。CLAP 为接入示例。无稳定 ABI 或时限保证。 |
 
 <a id="area-voice-expression"></a>
 ## 演唱表现与听感评估

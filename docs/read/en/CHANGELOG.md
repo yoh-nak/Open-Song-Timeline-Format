@@ -6,6 +6,8 @@
 Machine-assisted reader translation · consult the original for normative wording · [Source](../../../CHANGELOG.md)
 
 
+[SDK 1.1.29](docs/releases/SDK-1.1.29.md) · OSTF 6.0.0
+
 [SDK 1.1.28](docs/releases/SDK-1.1.28.md) · OSTF 6.0.0
 
 [ostf_separation_planar_v1](sdk/source-separation/README.md#planar) · [2026.12.21-rc.4](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64, offline C host and dynamically loaded module with shared and static libraries. Mono/stereo HPSS and pitch-comb, progress and cancellation. No DAW or VST3 test.

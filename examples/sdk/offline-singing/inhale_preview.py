@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 import wave
 
+from ostf_sdk._breath import texture
 from duet_preview import VOWELS
 from reuse import previous, previous_by_voice
 
@@ -19,37 +20,27 @@ def smooth(t):
     return t*t*(3-2*t)
 
 
-def texture(key, length, strength):
-    # Broadband turbulence through three damped resonances. The mouth
-    # opens then narrows, with a slower decay than the initial intake.
-    seed, shade, timing = struct.unpack("<IHH", key[:8])
-    scale = .92+.16*shade/65535
-    crest = .31+.12*timing/65535
-    bands = ((560, 210, 1.), (1480, 350, .72), (2820, 540, .38))
-    poles = [math.exp(-math.pi*width/RATE) for _, width, _ in bands]
-    last = [0.]*3
-    prior = [0.]*3
-    noise = 0.
-    values = []
-    for i in range(length):
-        t = i/(length-1)
-        envelope = smooth(t/crest)*smooth((1-t)/(1-crest))
-        seed = (1664525*seed+1013904223) & 0xffffffff
-        white = seed/2**31-1
-        excitation = white-.72*noise
-        noise = white
-        sample = 0.
-        for k, (center, _, gain) in enumerate(bands):
-            r = poles[k]
-            angle = math.tau*center*scale*(1+.12*envelope)/RATE
-            current = (2*r*math.cos(angle)*last[k]-r*r*prior[k]
-                       +math.sin(angle)*(1-r)*excitation)
-            prior[k], last[k] = last[k], current
-            sample += gain*current
-        values.append(envelope*sample)
-    rms = math.sqrt(sum(v*v for v in values)/length)
-    gain = min(32768*.01*strength/rms, 32767/max(map(abs, values)))
-    return struct.pack(f"<{length}h", *(round(gain*v) for v in values))
+def score_breath_layer(score, voice_id, start, count, *, occupied=(), preview=None):
+    """Render explicit breathEvents for one voice, or a host-authorized preview."""
+    from ostf_sdk._breath import render_breaths
+    from ostf_sdk._offline_singing import _clock
+
+    events = []
+    for track in score["tracks"]:
+        for clip in track["clips"]:
+            if not clip.get("enabled", True):
+                continue
+            for perf in clip.get("vocalPerformances", ()):
+                if perf["voiceId"] == voice_id:
+                    for event in perf.get("breathEvents", ()):
+                        events.append(dict(event, start=clip["start"]+event["start"]))
+    pcm, issues = render_breaths(voice_id, events, _clock(score), start, count, occupied=occupied)
+    # An explicit zero is a direction to stay silent. Never sum two air layers.
+    if not events and preview is not None:
+        if occupied or type(preview) is not bytes or len(preview) != len(pcm):
+            raise ValueError("expected one clear aligned preview")
+        return preview, issues
+    return pcm, issues
 
 
 def clear_span(job, others, start, stop):

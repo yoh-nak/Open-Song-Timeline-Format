@@ -6,6 +6,8 @@
 本阅读版含机器翻译，规范性措辞请以原文为准 · [原文](../../../CHANGELOG.md)
 
 
+[SDK 1.1.29](docs/releases/SDK-1.1.29.md) · OSTF 6.0.0
+
 [SDK 1.1.28](docs/releases/SDK-1.1.28.md) · OSTF 6.0.0
 
 [ostf_separation_planar_v1](sdk/source-separation/README.md#planar) · [2026.12.21-rc.4 (英语).](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) · Windows x64,离线C主机和动态加载模块,共享和静态库。 单相/定型HPSS和投出相接相接相通,进度和取消. ▁没有DAW或VST3测试.

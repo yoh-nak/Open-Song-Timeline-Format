@@ -6,6 +6,8 @@
 機械翻訳を含む閲覧用資料です。規範上の記述は原文を参照してください · [原文](../../../CHANGELOG.md)
 
 
+[SDK 1.1.29](docs/releases/SDK-1.1.29.md) · OSTF 6.0.0
+
 [SDK 1.1.28](docs/releases/SDK-1.1.28.md) · OSTF 6.0.0
 
 [ostf_separation_planar_v1](sdk/source-separation/README.md#planar) · [2026.12.21-rc.4(木)](https://github.com/yoh-nak/Open-Song-Timeline-Format/releases/tag/source-separation-v2026.12.21-rc.4) ·Windows x64のオフラインCのホストおよび共有されたおよび静的な図書館が付いている動的に荷を積まれたモジュール。 Mono/stereo HPSSとピッチコンブ、進行状況とキャンセル。 DAW や VST3 のテストはありません。

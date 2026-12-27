@@ -4282,5 +4282,47 @@
       "查询宿主能力，生成候选工程、衰减音量或模拟演奏。"
     ],
     "area": "transport"
+  },
+  "native-vowels": {
+    "level": "example",
+    "target": "singing{lang}.md#native-vowels",
+    "en": [
+      "Play IPA syllables in C++",
+      "Independent C++ source preview. Host supplies banks and score mapping. One accent per note. CLAP remains an example. No stable ABI or deadline guarantee."
+    ],
+    "ja": [
+      "C++でIPA音節を演奏",
+      "独立C++ソースのプレビュー。音源指定・スコア変換はホスト側。アクセントは1音符1区間。CLAPは接続例。安定ABI・処理期限保証なし。"
+    ],
+    "es": [
+      "Tocar sílabas IPA en C++",
+      "Vista previa independiente en C++. El anfitrión aporta bancos y convierte la partitura. Un acento por nota. CLAP es un ejemplo. Sin ABI estable ni garantía de plazos."
+    ],
+    "zh": [
+      "C++ 演奏 IPA 音节",
+      "独立 C++ 源码预览。由宿主提供音库并转换歌曲。每音符一个重音。CLAP 为接入示例。无稳定 ABI 或时限保证。"
+    ],
+    "area": "voice"
+  },
+  "global-lane-audition-routes": {
+    "level": "example",
+    "target": "../../examples/sdk/candidate-production-host-extension.md#global-lane-audition",
+    "en": [
+      "Global lane audition routing",
+      "Python reference saves and recalls separate instrument and ordered effect assignments through OSTFP host extensions. Host resolves device IDs."
+    ],
+    "ja": [
+      "グローバルレーンの試聴経路",
+      "OSTFPのホスト拡張で、レーンごとの音源と順序付きFXを保存・復元するPython参照例。デバイスの解決はホストが担当。"
+    ],
+    "es": [
+      "Rutas de escucha por carril global",
+      "Ejemplo Python que guarda y recupera instrumentos y efectos ordenados mediante una extensión OSTFP. El anfitrión resuelve los dispositivos."
+    ],
+    "zh": [
+      "全局轨道试听路由",
+      "Python 示例通过 OSTFP 宿主扩展保存和恢复各轨道的乐器与有序效果链。设备由宿主解析。"
+    ],
+    "area": "transport"
   }
 }

@@ -1,4 +1,6 @@
 {
+  "sdkVersion": "1.1.28",
+  "specificationVersion": "6.0.0",
   "tag": "sdk-v1.1.28",
   "sourceCommit": "79bc4952583accfb0d1d65a9db8c9f11f8637ecc",
   "ciRun": "https://github.com/yoh-nak/Open-Song-Timeline-Format/actions/runs/51874954303",

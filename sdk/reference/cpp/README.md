@@ -8,6 +8,8 @@
 
 [C++ · preview manual](../../cpp/README.md)
 
+[Singing DSP / C++17](../../singing-dsp/README.md)
+
 [OSTFの全体図 / Ecosystem map](../../../docs/OVERVIEW.md) · [仕様分野から探す / By area](#by-area) · [A–Z](#公開名一覧--az)
 
 ## 読み取り専用のスナップショットを作る / Capture original bytes
