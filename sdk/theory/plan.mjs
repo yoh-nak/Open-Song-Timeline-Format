@@ -882,3 +882,80 @@ export function approachPitch(target,{step=1,above=false,turnAt=null,low=0,high=
   const delta=above!==(turnAt!==null&&target>=turnAt)?step:-step;
   return [target+delta,target-delta].find(n=>n>=low&&n<=high)??null;
 }
+
+// Review supplied evidence separately from deciding whether a write is safe.
+export function reviewScaleChoice(scale,{intervals=null,authoredKey=false,keyChange=false,
+  performance=false,allowExpressive=false}={}) {
+  if (intervals!==null) requireClasses(intervals);
+  if (![authoredKey,keyChange,performance,allowExpressive].every(v=>typeof v==="boolean"))
+    throw RangeError("Invalid review policy");
+  if (scale!==null) {
+    if (typeof scale?.id!=="string"||!scale.id) throw RangeError("Expected scale id");
+    for (const list of [scale.missing,scale.extra,scale.melOutside]) {
+      if (!Array.isArray(list)||list.length>128||!Array.from(list).every(n=>Number.isInteger(n)&&n>=0&&n<12))
+        throw RangeError("Expected conflict classes");
+    }
+  }
+  const supported=intervals!==null;
+  const third=supported&&(intervals.includes(3)||intervals.includes(4));
+  const tentative=supported&&!third&&!authoredKey;
+  const stable=third&&authoredKey;
+  const coreFit=!!scale&&!scale.missing.length&&!scale.extra.length;
+  const fit=coreFit&&!scale.melOutside.length;
+  const expressive=!!scale&&performance&&allowExpressive&&phrase.has(scale.id)&&
+    !scale.extra.length&&!scale.melOutside.length;
+  const reason=!supported?"unsupported":keyChange?"key-change":tentative?"ambiguous":
+    !scale?"no-scale":scale.melOutside.length?"melody":!coreFit?"chord":!stable?"provisional":"clear";
+  const roles=scale?scaleRoles(scale.id):[];
+  return {third,tentative,stable,coreFit,fit,expressive,reason,roles};
+}
+
+export function scaleRoles(id) {
+  if (typeof id!=="string"||!id) throw RangeError("Expected scale id");
+  const roles=[];
+  roles.push(phrase.has(id)?"phrase":"harmony");
+  if (chromatic.has(id)||id==="blues"||id==="blues_tonic") roles.push("color");
+  if (id.startsWith("bebop")) roles.push("passing");
+  if (id.endsWith("_pent")) roles.push("reduced");
+  if (id==="lydian"||id==="phrygian") roles.push("modal");
+  if (id==="song_mode") roles.push("key");
+  return roles;
+}
+
+// Choose indices in the original order. A saved collection can be absent
+// from the current catalogue, so it has a distinct reference source.
+export function selectScaleComparison(items,{pinned=null,saved=null,selected=null,preferred=[]}={}) {
+  if (!Array.isArray(items)||items.length>512||!Array.isArray(preferred)||preferred.length>512||
+      ![pinned,selected].every(id=>id===null||typeof id==="string"&&id.length))
+    throw RangeError("Invalid scale selection");
+  const ids=new Map();
+  for (const [i,item] of items.entries()) {
+    if (typeof item?.id!=="string"||!item.id||ids.has(item.id)) throw RangeError("Expected unique scale ids");
+    requireClasses(item.pcs);
+    ids.set(item.id,i);
+  }
+  if (saved!==null) {
+    if (typeof saved?.id!=="string"||!saved.id) throw RangeError("Expected saved scale");
+    requireClasses(saved.pcs);
+  }
+  for (const i of preferred) if (!Number.isInteger(i)||i<0||i>=items.length)
+    throw RangeError("Invalid reference index");
+  const firstFit=preferred.find(i=>!items[i].missing?.length);
+  let source="none",index=null;
+  if (ids.has(pinned)) {source="pinned";index=ids.get(pinned);}
+  else if (saved&&saved.id!==selected) source="saved";
+  else if (firstFit!==undefined) {source="preferred";index=firstFit;}
+  else if (items.length) {source="first";index=0;}
+  const reference=source==="saved"?saved:index===null?null:items[index];
+  let contrast=null,difference=null;
+  if (reference) for (const [i,item] of items.entries()) {
+    if (item.id===reference.id) continue;
+    const changes=comparePitchClasses(item.pcs,reference.pcs);
+    if (changes.added.length||changes.removed.length) {
+      contrast=i;
+      difference=changes;
+      break;
+    }
+  }
+  return {source,index,contrast,difference};
+}

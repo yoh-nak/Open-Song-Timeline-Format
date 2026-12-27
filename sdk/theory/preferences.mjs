@@ -1,5 +1,5 @@
 // One bounded, read-only JSON request. Never load paths or evaluate rules as code.
-import {scoreScaleFit,scoreScaleRules,comparisonTones,nearestPitch} from "./plan.mjs";
+import {scoreScaleFit,scoreScaleRules,comparisonTones,nearestPitch,reviewScaleChoice,selectScaleComparison} from "./plan.mjs";
 import {resolveChord} from "./chart.mjs";
 import {inspectVoicing,recommend} from "./scales.mjs";
 import {ensembleProfile,scoreVoicing} from "./voices.mjs";
@@ -10,9 +10,10 @@ function fields(value,allowed) {
       Object.keys(value).some(k=>!allowed.includes(k))) throw RangeError("Unexpected request fields");
 }
 function evaluate(request) {
-  const extended=request?.version==="ostf.preferences/2";
+  const review=request?.version==="ostf.preferences/3";
+  const extended=review||request?.version==="ostf.preferences/2";
   if (extended) version=request.version;
-  fields(request,[...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
+  fields(request,[...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
   if (request.version!==version) throw RangeError("Unsupported version");
   function resolve(row) {
     fields(row,["label","root","intervals","colors","altered"]);
@@ -49,11 +50,22 @@ function evaluate(request) {
         .map(t=>({...t,midi:nearestPitch(t.pc,anchor,low,high)}));
     }
   }
+  const result={view,scales};
+  if (review) {
+    const options=request.review===undefined?{}:request.review;
+    fields(options,["authoredKey","keyChange","performance","allowExpressive","pinned","saved","selected","preferred"]);
+    const {authoredKey,keyChange,performance,allowExpressive,pinned,saved,selected,preferred}=options;
+    if (saved!=null) fields(saved,["id","pcs"]);
+    for (const scale of scales) scale.review=reviewScaleChoice(scale,{
+      intervals:view.profile.offsets,authoredKey,keyChange,performance,allowExpressive
+    });
+    result.selection=selectScaleComparison(scales,{pinned,saved,selected,preferred});
+  }
   const {parts,preferences={},rootless,partial}=request;
   if (parts===undefined) {
     if (request.preferences!==undefined||rootless!==undefined||partial!==undefined)
       throw RangeError("Voicing options require parts");
-    return {view,scales};
+    return result;
   }
   fields(preferences,["base","rules","wideGap","omission"]);
   if (preferences.rules!==undefined) {
@@ -65,7 +77,7 @@ function evaluate(request) {
   const structure=inspectVoicing(root,chord.intervals,keys,{rootless,partial});
   const {constrained,intentional}=structure;
   const evaluation=scoreVoicing(parts,{...preferences,root,constrained,intentional});
-  return {view,scales,structure,evaluation};
+  return {...result,structure,evaluation};
 }
 
 try {

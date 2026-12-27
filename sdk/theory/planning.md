@@ -1,10 +1,12 @@
-# Scale planning · Theory 0.15.0-rc.1
+# Scale planning · Theory 0.16.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Examples](#examples)
 
 Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Scale review and reference selection](choice.md#en)
 
 [Scale rules and comparison pitches](selection.md#en)
 
@@ -28,6 +30,8 @@ Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助�
 A melody can stay in one pitch collection while the chord roots change. Compare a whole-song path with each chord's local ranking. Written key changes and gaps stop continuity rewards. Review protected, ambiguous and conflicting rows before editing. The host supplies genre preferences. For a selected range, fill only uncovered portions and recheck the source identity before staging the proposal.
 
 <a id="ja"></a>
+
+[スケールの確認と比較候補の選択](choice.md#ja)
 
 [スケールの判定条件と比較試聴の音選び](selection.md#ja)
 
@@ -54,6 +58,8 @@ A melody can stay in one pitch collection while the chord roots change. Compare 
 
 <a id="es"></a>
 
+[Revisión y selección de escalas de referencia](choice.md#es)
+
 [Reglas de escalas y alturas de comparación](selection.md#es)
 
 [Interpretación de acordes y puntuación de voces](preferences.md#es)
@@ -76,6 +82,8 @@ A melody can stay in one pitch collection while the chord roots change. Compare 
 Compara la secuencia global con las opciones de cada acorde. Las pausas y los cambios de tonalidad escritos interrumpen la puntuación de continuidad. Revisa las asignaciones protegidas y los conflictos. El anfitrión aporta las preferencias de género. Para completar huecos, verifica la identidad del original antes de preparar las adiciones.
 
 <a id="zh"></a>
+
+[音阶复核与参照选择](choice.md#zh)
 
 [音阶规则与对比试听选音](selection.md#zh)
 

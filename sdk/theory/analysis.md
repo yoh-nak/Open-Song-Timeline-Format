@@ -1,10 +1,12 @@
-# Theory 0.15.0-rc.1
+# Theory 0.16.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [C++17](#native) · [JavaScript](#js) · [Python](README.md#api)
 
 Machine-assisted guide · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Scale review and reference selection](choice.md#en)
 
 [Scale rules and comparison pitches](selection.md#en)
 
@@ -20,6 +22,8 @@ Stream large edits with visit_regions. Use Timeline::inspect for track badges an
 Use the C++ index when changing one part of an arrangement. All sounding parts determine three chord suggestions, including incomplete voicings. The selected part supplies its own fit. A held note contributes only its overlap with each region. Use JavaScript to compare scales against a melody and the next chord. Results stay separate from saved events.
 
 <a id="ja"></a>
+
+[スケールの確認と比較候補の選択](choice.md#ja)
 
 [スケールの判定条件と比較試聴の音選び](selection.md#ja)
 
@@ -40,6 +44,8 @@ JavaScript では、次のコードへの進行と旋律を考慮して24種類�
 
 <a id="es"></a>
 
+[Revisión y selección de escalas de referencia](choice.md#es)
+
 [Reglas de escalas y alturas de comparación](selection.md#es)
 
 [Interpretación de acordes y puntuación de voces](preferences.md#es)
@@ -54,6 +60,8 @@ Recorre ediciones extensas con visit_regions. Timeline::inspect permite colorear
 El índice C++ propone tres acordes a partir del conjunto, incluso con voces incompletas. Mide por separado el ajuste de la pista elegida. Cada nota sostenida cuenta solo durante su solapamiento con el intervalo. JavaScript compara las escalas con la melodía y la resolución siguiente. Las sugerencias no modifican los eventos guardados.
 
 <a id="zh"></a>
+
+[音阶复核与参照选择](choice.md#zh)
 
 [音阶规则与对比试听选音](selection.md#zh)
 
