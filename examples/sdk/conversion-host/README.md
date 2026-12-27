@@ -722,3 +722,24 @@ Studio source review at the commit above covered `src/ui/DawProject.cpp`, `src/u
 | Worker tests | Eight tests with optional codecs enabled, including malformed input, clock changes, stale bytes, changed selection, unsupported options, one-tick boundary and simulated engine failure |
 
 For a source checkout with the candidate installed, run `python examples/sdk/conversion-host/check_installed.py ./client.exe` and `python sdk/python/tests/test_conversion_worker.py` with `OSTF_RUN_VOCAL_WORKER=1`. To also validate the worker archive against both XSDs, install lxml in the test environment and set `OSTF_DAWPROJECT_XSD` to the directory containing `Project.xsd` and `MetaData.xsd` linked from the [existing example](../note-exchange.md). The Windows check used lxml 6.1.1. The [1.1.28 CLI comparison](../check_dawproject_cli.py) used a local wheel from the tagged source, including both DAWproject XSD checks and [six vocal round trips](../check_vocal_cli.py). These are separate from host acceptance. Next verify the host's fallback routing, cancellation, unchanged open project on failure, editor import and macOS arm64.
+
+<a id="score-daw"></a>
+## score-daw-v1
+
+[check_score_daw.py](check_score_daw.py) · Windows x64 · Python 3.12 · C++20
+
+- 日本語　テンポと拍子が変わるスコアをクリップ単位で交換します。従来経路は変更せず、能力照会で `scoreProfile` を確認して選択します。読込PPQは明示してください。区間の終端は次のマーカーか曲末から復元します。歌詞・音源設定・ミックス・元のIDは復元できません。音声と連続的なテンポ変化は対象外です。
+- English · Select this profile after checking route `scoreProfile` to exchange clips across step tempo and meter changes. Existing defaults remain. Supply the import PPQ. Sections end at the next marker or song end. Lyrics, instruments, mixer state and IDs are lost. Audio and tempo ramps are unsupported.
+- Español · Consulte `scoreProfile` y seleccione el perfil para intercambiar clips con cambios de tempo por pasos y de compás. Se mantienen los valores anteriores. Indique el PPQ al importar. Cada sección termina en el marcador siguiente o al final. Se pierden letra, instrumentos, mezcla e identificadores. Sin audio ni rampas de tempo.
+- 简体中文 · 查询 `scoreProfile` 后选择此模式，交换含阶梯速度和拍号变化的片段。原默认路径不变。导入时请指定 PPQ。段落结束位置取下一标记或曲末。歌词、乐器、混音和原标识不保留。不支持音频和连续变速。
+
+```sh
+python check_score_daw.py
+python -c "import check_score_daw as t; t.Path('dynamic.ostf').open('xb').write(t.fixture())"
+python -m ostf_sdk.conversion_demo ./client.exe dynamic.ostf ostf@6.0.0 dawproject@1.0 --score-daw --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe notes.dawproject dawproject@1.0 ostf@6.0.0 --score-daw --ppq 960 --accept-loss
+```
+
+The demo verifies bytes in memory. For the last command supply a separately saved candidate as `notes.dawproject`. The fixture uses 960 PPQ, 120 → 87.5 BPM at tick 2880, 4/4 → 3/4 at 3840, two tracks, four clips and a silent tail to 7680. Compare note start, gate, key, channel, velocity and release velocity exactly. An empty interval represents trailing silence.
+
+Use `options.profile="score-daw-v1"` in both directions. Export selects up to 64 melodic tracks via optional top-level `trackIds`, up to 60000 notes total within existing archive and frame limits. Missing velocity uses `options.missingVelocity` (default 92). Import uses `options.ppq` from 1 to 960000 (default 480). An error over 0.000001 tick returns `OFF_GRID`. Fractional velocities round to MIDI with a warning. `RAMP`, `DISABLED_NOTE` or `AUDIO` require a different route. Keep the original and review losses even when the projected score passes readback. The same worker profile can export the score member of an OSTFP 2.0.0 package.

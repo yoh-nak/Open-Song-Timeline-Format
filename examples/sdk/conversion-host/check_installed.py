@@ -63,6 +63,12 @@ def check(client):
                 flags = ["--large-media"] if fmt == "arrangement-zip@1" else []
                 run([incoming, worker.DAW, fmt, "--resolve-clip-timing", "--resolve-notes",
                      "--accept-loss", *flags])
+        from check_score_daw import fixture as score_fixture, EXPORT as score_export
+        dynamic = Path(tmp) / "dynamic.ostf"
+        dynamic.write_bytes(score_fixture())
+        run([dynamic, worker.CORE, worker.DAW, "--score-daw", "--accept-loss"])
+        incoming.write_bytes(worker.prepare(score_export, dynamic.read_bytes())[1])
+        run([incoming, worker.DAW, worker.CORE, "--score-daw", "--ppq", "960", "--accept-loss"])
         from check_lane_pan import fixture as pan_fixture
         for mode in ("hold", "linear"):
             incoming.write_bytes(worker.prepare(EXPORT, pan_fixture(mode))[1])

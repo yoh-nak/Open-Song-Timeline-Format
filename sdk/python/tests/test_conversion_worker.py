@@ -798,6 +798,70 @@ class Worker(unittest.TestCase):
             _, source = convert(pan.EXPORT, json.dumps(model).encode())
             self.failure(route, source, "unsupported", "AUTOMATION_CONFLICT")
 
+    def test_score_daw_clocks(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_score_daw as daw
+        raw = daw.fixture()
+        info, data = convert(daw.EXPORT, raw)
+        self.assertTrue(info["report"]["projectionChecked"])
+        _, restored = convert(daw.IMPORT, data)
+        self.assertEqual(daw.projection(raw), daw.projection(restored))
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="test")), raw)
+        _, zipped = convert(dict(daw.EXPORT, source="ostfp@2.0.0"), package)
+        self.assertEqual(data, zipped)
+        score = json.loads(raw)
+        clip = score["tracks"][1]["clips"][0]
+        clip["enabled"] = False
+        clip["notes"][0]["releaseVelocity"] = 0
+        info, part = convert(dict(daw.EXPORT, trackIds=["t1"]), json.dumps(score).encode())
+        self.assertIn("EXCLUDED_TRACK", {w["code"] for w in info["warnings"]})
+        _, restored = convert(daw.IMPORT, part)
+        score["tracks"].pop(0)
+        self.assertEqual(daw.projection(json.dumps(score)), daw.projection(restored))
+
+    def test_score_daw_track_limit(self):
+        import copy
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_score_daw as daw
+        score = json.loads(daw.fixture())
+        for i in range(2, 65):
+            track = copy.deepcopy(score["tracks"][0])
+            track["id"] = f"t{i}"
+            track["name"] = f"Part {i+1}"
+            for j, clip in enumerate(track["clips"]):
+                clip["id"] = f"c{i}_{j}"
+                clip["notes"][0]["id"] = f"n{i}_{j}"
+            score["tracks"].append(track)
+        path = self.failure(daw.EXPORT, json.dumps(score).encode(), "limit", "TRACKS")
+        self.assertEqual(path, "/tracks/64")
+        score["tracks"].pop()
+        raw = json.dumps(score).encode()
+        _, data = convert(daw.EXPORT, raw)
+        _, back = convert(daw.IMPORT, data)
+        self.assertEqual(daw.projection(raw), daw.projection(back))
+
+    def test_score_daw_boundaries(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_score_daw as daw
+        score = json.loads(daw.fixture())
+        note = score["tracks"][0]["clips"][0]["notes"][0]
+        note["start"] = 481
+        _, data = convert(daw.EXPORT, json.dumps(score).encode())
+        for ppq in (0, 960001, True):
+            self.failure(dict(daw.IMPORT, options=dict(daw.IMPORT["options"], ppq=ppq)), data, "invalid", "PPQ")
+        self.failure(dict(daw.IMPORT, options=daw.EXPORT["options"]), data, "unsupported", "OFF_GRID")
+        note["enabled"] = False
+        self.failure(daw.EXPORT, json.dumps(score).encode(), "unsupported", "DISABLED_NOTE")
+        note.pop("enabled")
+        tempo = score["timeline"]["tempoChanges"][1]
+        tempo["interpolation"] = "linear"
+        self.failure(daw.EXPORT, json.dumps(score).encode(), "unsupported", "RAMP")
+        tempo["at"] = 0
+        self.failure(daw.EXPORT, json.dumps(score).encode(), "invalid", "RANGE")
+
     def test_nested_pan_windows(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

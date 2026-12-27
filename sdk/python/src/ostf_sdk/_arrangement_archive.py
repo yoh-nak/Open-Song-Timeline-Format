@@ -26,7 +26,7 @@ GRAMMAR = {
     "Tempo": ("id unit value", ""),
     "TimeSignature": ("id numerator denominator", ""),
     "Structure": ("", "Track"),
-    "Track": ("id name color contentType", "Channel"),
+    "Track": ("id name color contentType loaded", "Channel"),
     "Channel": ("id role destination audioChannels solo", "Mute Pan Volume"),
     "Mute": ("value", ""),
     "Pan": ("unit value id", ""),
@@ -35,7 +35,7 @@ GRAMMAR = {
     "Lanes": ("id timeUnit track", "Lanes Clips Points Notes"),
     "Clips": ("id timeUnit track", "Clip"),
     "Clip": ("time duration name enable fadeTimeUnit fadeInTime fadeOutTime contentTimeUnit playStart playStop loopStart loopEnd reference", "Notes Audio Warps Clips Lanes"),
-    "Notes": ("id track", "Note"),
+    "Notes": ("id track timeUnit", "Note"),
     "Note": ("time duration key channel vel rel", ""),
     "Audio": ("id track channels sampleRate duration algorithm", "File"),
     "Warps": ("id track timeUnit contentTimeUnit", "Audio Warp"),
@@ -248,7 +248,7 @@ def pack(model, require, large=False):
                             ("parameter", ("Pan", "Volume", "Tempo", "TimeSignature"))):
             if name in fields:
                 refs.append((fields[name], kinds, path))
-        for k in ("enable", "solo") + (("value",) if tag == "Mute" else ()):
+        for k in ("enable", "solo", "loaded") + (("value",) if tag == "Mute" else ()):
             valid(fields.get(k, "true") in ("true", "false"), path)
         for k in ("timeUnit", "fadeTimeUnit"):
             require(fields.get(k, "beats") in (("beats", "seconds") if tag == "Clips" or k == "fadeTimeUnit" else ("beats",)), "unsupported", "TIME_UNIT", path)

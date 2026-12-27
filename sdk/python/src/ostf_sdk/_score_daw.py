@@ -1,0 +1,321 @@
+# SPDX-License-Identifier: MIT
+"""Opt-in multi-clip score projection over the checked DAWproject archive codec."""
+from fractions import Fraction
+from hashlib import sha256
+import json
+from xml.etree import ElementTree as ET
+
+from . import ByteSequence, SDK_VERSION
+from . import _arrangement_archive as archive
+from ._dawproject import beat
+from ._note_exchange import LIMIT
+from ._validation import _inspect_edition_core
+
+PROFILE = "score-daw-v1"
+CORE = "ostf@6.0.0"
+DAW = "dawproject@1.0"
+
+
+def routes():
+    common = dict(scoreProfile=PROFILE, scorePpq=[1, 960000], scoreMaxTracks=64,
+                  scoreMaxNotes=60000, scoreClock="step", scoreClips=True)
+    return [dict(common, source=CORE, target=DAW, options=["trackIds", "missingVelocity", "profile"]),
+            dict(common, source=DAW, target=CORE, options=["profile", "ppq"])]
+
+
+def project(score, ids, velocity, require, warn):
+    def integer(value, low, high, path):
+        require(type(value) is int and low <= value <= high, "invalid", "RANGE", path)
+        return value
+
+    ppq = integer(score["ppq"], 1, 960000, "/ppq")
+    clock = score["timeline"]
+    end = integer(clock["duration"], 1, 2**31-1, "/timeline/duration")
+    require(clock.get("barOrigin", 0) == 0, "unsupported", "PICKUP", "/timeline/barOrigin")
+    root = ET.Element("Project", version="1.0")
+    ET.SubElement(root, "Application", name="OSTF SDK", version=SDK_VERSION)
+    transport = ET.SubElement(root, "Transport")
+    structure = ET.SubElement(root, "Structure")
+    arrange = ET.SubElement(root, "Arrangement")
+    lanes = ET.SubElement(arrange, "Lanes", timeUnit="beats")
+    sections = clock.get("sections", [])
+    if sections:
+        markers = ET.SubElement(arrange, "Markers", timeUnit="beats")
+        previous = -1
+        for i, section in enumerate(sections):
+            path = f"/timeline/sections/{i}"
+            at = integer(section["start"], 0, end-1, path)
+            require(at > previous and section.get("name"), "unsupported", "SECTION", path)
+            integer(section["duration"], 1, end-at, path+"/duration")
+            previous = at
+            ET.SubElement(markers, "Marker", time=beat(at, ppq), name=section["name"])
+        warn("SECTION_BOUNDS", "/timeline/sections")
+    for field, tag, ident in (("tempoChanges", "Tempo", "tempo"), ("meterChanges", "TimeSignature", "meter")):
+        changes = clock[field]
+        require(changes and changes[0]["at"] == 0, "unsupported", "CLOCK_ORIGIN", "/timeline/"+field)
+        previous = -1
+        if len(changes) > 1:
+            curve = ET.SubElement(arrange, tag+"Automation", timeUnit="beats")
+            if tag == "Tempo":
+                curve.set("unit", "bpm")
+            ET.SubElement(curve, "Target", parameter=ident)
+        for i, item in enumerate(changes):
+            path = f"/timeline/{field}/{i}"
+            at = integer(item["at"], previous+1, end-1, path)
+            previous = at
+            if tag == "Tempo":
+                bpm = item["bpm"]
+                require(type(bpm) in (int, float) and 0 < bpm <= 1000, "invalid", "BPM", path)
+                require(item.get("interpolation", "step") == "step", "unsupported", "RAMP", path)
+                if not i:
+                    ET.SubElement(transport, tag, id=ident, unit="bpm", value=str(float(bpm)))
+                if len(changes) > 1:
+                    ET.SubElement(curve, "RealPoint", time=beat(at, ppq), value=str(float(bpm)), interpolation="hold")
+            else:
+                num = integer(item["numerator"], 1, 128, path)
+                den = integer(item["denominator"], 1, 128, path)
+                require(not den & (den-1), "unsupported", "METER", path)
+                attrs = dict(numerator=str(num), denominator=str(den))
+                if not i:
+                    ET.SubElement(transport, tag, id=ident, **attrs)
+                if len(changes) > 1:
+                    ET.SubElement(curve, "TimeSignaturePoint", time=beat(at, ppq), **attrs)
+
+    keys = {track["id"] for track in score["tracks"]}
+    require(len(keys) == len(score["tracks"]), "invalid", "DUPLICATE_ID", "/tracks")
+    if ids is not None:
+        require(isinstance(ids, list) and ids and all(isinstance(x, str) for x in ids)
+                and len(set(ids)) == len(ids) and set(ids) <= keys,
+                "invalid", "TRACK_SELECTION", "/trackIds")
+    first, latest, count = None, 0, 0
+    for i, track in enumerate(score["tracks"]):
+        path = f"/tracks/{i}"
+        if ids is not None and track["id"] not in ids:
+            warn("EXCLUDED_TRACK", path)
+            continue
+        require(len(structure) < 64, "limit", "TRACKS", path)
+        require(track["trackType"] == "melodic" and track.get("enabled", True) is True,
+                "unsupported", "TRACK_TYPE", path)
+        key = f"track{len(structure)+1}"
+        t = ET.SubElement(structure, "Track", id=key, name=track["name"], contentType="notes")
+        ET.SubElement(t, "Channel", role="regular", audioChannels="2")
+        group = ET.SubElement(ET.SubElement(lanes, "Lanes", track=key), "Clips")
+        if first is None:
+            first = group
+        for k in ("automation", "mixer", "extensions", "soundSlotId"):
+            if track.get(k):
+                warn("NOT_TRANSFERRED", path+"/"+k)
+        default = track.get("midi", {}).get("channel")
+        for j, clip in enumerate(track["clips"]):
+            cp = f"{path}/clips/{j}"
+            require(not any(clip.get(k) for k in ("loop", "loopStart", "loopEnd", "playStart", "loopLength")),
+                    "unsupported", "CLIP", cp)
+            require(type(clip.get("enabled", True)) is bool, "invalid", "ENABLED", cp+"/enabled")
+            start = integer(clip["start"], 0, end-1, cp)
+            size = integer(clip["duration"], 1, end-start, cp)
+            latest = max(latest, start+size)
+            c = ET.SubElement(group, "Clip", time=beat(start, ppq), duration=beat(size, ppq),
+                              enable="true" if clip.get("enabled", True) else "false")
+            if clip.get("name"):
+                c.set("name", clip["name"])
+            for k in ("midiEvents", "vocalPerformances", "automation"):
+                if clip.get(k):
+                    warn("NOT_TRANSFERRED", cp+"/"+k)
+            notes = ET.SubElement(c, "Notes")
+            for n, note in enumerate(clip["notes"]):
+                np = f"{cp}/notes/{n}"
+                require(note.get("enabled", True) is True, "unsupported", "DISABLED_NOTE", np)
+                require(not any(k in note for k in ("probability", "velocityDeviation")),
+                        "unsupported", "VARIABLE_NOTE", np)
+                offset = integer(note["start"], 0, size-1, np)
+                length = integer(note["duration"], 1, size-offset, np)
+                pitch = integer(note["pitch"], 0, 127, np)
+                require(track.get("midi", {}).get("mode") != "multiChannel" or "channel" in note,
+                        "unsupported", "CHANNEL", np+"/channel")
+                channel = integer(note.get("channel", default if default is not None else 1), 1, 16, np)
+                vel = integer(note.get("velocity", velocity), 1, 127, np)
+                if "velocity" not in note:
+                    warn("DEFAULT_VELOCITY", np+"/velocity")
+                if default is None and "channel" not in note:
+                    warn("DEFAULT_CHANNEL", np+"/channel")
+                el = ET.SubElement(notes, "Note", key=str(pitch), channel=str(channel-1),
+                                   time=beat(offset, ppq), duration=beat(length, ppq), vel=str(vel/127))
+                if "releaseVelocity" in note:
+                    el.set("rel", str(integer(note["releaseVelocity"], 0, 127, np)/127))
+                count += 1
+                require(count <= 60000, "limit", "NOTES", np)
+    require(count, "unsupported", "NO_NOTES", "/tracks")
+    if latest < end:
+        ET.SubElement(first, "Clip", time=beat(latest, ppq), duration=beat(end-latest, ppq))
+    for k in ("lyrics", "harmony", "resources", "automation", "mixer", "notation", "extensions", "soundSlots"):
+        if score.get(k) and (k not in ("lyrics", "harmony") or any(score[k].values())):
+            warn("NOT_TRANSFERRED", "/"+k)
+    return dict(version=1, title=score["song"]["title"], project=archive.tree(root), assets={})
+
+def recover(model, root, ppq, require, warn):
+    def tick(text, path):
+        exact = Fraction(text) * ppq
+        value = round(exact)
+        require(abs(exact-value) <= Fraction(1, 10**6), "unsupported", "OFF_GRID", path)
+        require(0 <= value < 2**31, "limit", "TICKS", path)
+        return value
+
+    require(not model["assets"], "unsupported", "AUDIO", "/assets")
+    tracks = {}
+    for item in root.findall("Structure/Track"):
+        channel = item.find("Channel")
+        if channel.get("role") == "master":
+            warn("MIXER_LOSS", "/project/Structure")
+            continue
+        require(item.get("id") and item.get("contentType", "notes") == "notes"
+                and item.get("loaded", "true") == "true" and channel.get("role", "regular") == "regular",
+                "unsupported", "TRACK_TYPE", "/project/Structure")
+        key = item.get("id")
+        if len(channel) or channel.get("destination") or "solo" in channel.attrib:
+            warn("MIXER_LOSS", "/project/Structure")
+        tracks[key] = dict(id=f"t{len(tracks)+1}", name=item.get("name") or key,
+                           trackType="melodic", clips=[], midi=dict(mode="multiChannel"))
+    require(1 <= len(tracks) <= 64, "unsupported", "TRACKS", "/project/Structure")
+    length = count = 0
+    arrangement = root.find("Arrangement")
+
+    def visit(lane, track=None):
+        nonlocal length, count
+        track = lane.get("track", track)
+        for child in lane:
+            if child.tag == "Lanes":
+                visit(child, track)
+                continue
+            if child.tag == "Points":
+                warn("AUTOMATION_LOSS", "/project/Arrangement/Lanes/Points")
+                continue
+            require(child.tag == "Clips" and track in tracks, "unsupported", "TRACK_ID", "/project/Arrangement")
+            target = tracks[track]
+            for c in child:
+                path = f"/project/Arrangement/{track}/Clip[{len(target['clips'])+1}]"
+                start, duration = tick(c.get("time"), path), tick(c.get("duration"), path)
+                require(duration > 0, "unsupported", "OFF_GRID", path)
+                length = max(length, start+duration)
+                if not len(c):
+                    warn("EMPTY_INTERVAL", path)
+                    continue
+                require(c.get("contentTimeUnit", "beats") == "beats", "unsupported", "TIME_UNIT", path)
+                require(c[0].tag == "Notes", "unsupported", "CLIP", path)
+                clip = dict(id=f"c{target['id']}.{len(target['clips'])+1}", start=start,
+                            duration=duration, notes=[], enabled=c.get("enable", "true") == "true")
+                if c.get("name"):
+                    clip["name"] = c.get("name")
+                for n in c[0]:
+                    count += 1
+                    np = path + f"/Note[{len(clip['notes'])+1}]"
+                    require(count <= 60000, "limit", "NOTES", np)
+                    offset, size = tick(n.get("time"), np), tick(n.get("duration"), np)
+                    require(size > 0 and offset+size <= duration, "unsupported", "GATE", np)
+                    require("channel" in n.attrib, "unsupported", "CHANNEL", np)
+                    note = dict(id=f"n{count}", start=offset, duration=size,
+                                pitch=int(n.get("key")), channel=int(n.get("channel"))+1)
+                    for attr, field in (("vel", "velocity"), ("rel", "releaseVelocity")):
+                        if attr not in n.attrib:
+                            continue
+                        raw = Fraction(n.get(attr))*127
+                        value = int(raw+Fraction(1, 2))
+                        require(attr == "rel" or value > 0, "unsupported", "VELOCITY", np)
+                        if abs(value-raw) > Fraction(1, 10**8):
+                            warn("ROUND_VELOCITY", np)
+                        note[field] = value
+                    if "velocity" not in note:
+                        note["velocity"] = 127
+                        warn("DEFAULT_VELOCITY", np)
+                    clip["notes"].append(note)
+                target["clips"].append(clip)
+    visit(arrangement.find("Lanes"))
+    require(count, "unsupported", "NO_NOTES", "/project/Arrangement")
+    clock = dict(duration=length, sections=[], barOrigin=0)
+    for tag, field in (("Tempo", "tempoChanges"), ("TimeSignature", "meterChanges")):
+        path = "/project/Transport/"+tag
+        initial = root.find("Transport/"+tag)
+        changes = arrangement.findall(tag+"Automation")
+        require(len(changes) <= 1, "unsupported", "CLOCK", path)
+        if changes:
+            require(initial.get("id") and changes[0].find("Target").get("parameter") == initial.get("id"),
+                    "invalid", "CLOCK_TARGET", path)
+        rows = {}
+        for point in [initial] + (list(changes[0])[1:] if changes else []):
+            at = tick(point.get("time", "0"), path)
+            require(at < length, "unsupported", "CLOCK_END", path)
+            entry = (dict(at=at, bpm=float(point.attrib["value"])) if tag == "Tempo" else
+                     dict(at=at, numerator=int(point.attrib["numerator"]), denominator=int(point.attrib["denominator"])))
+            require(at not in rows or rows[at] == entry, "unsupported", "CLOCK_CONFLICT", path)
+            rows[at] = entry
+        clock[field] = list(rows.values())
+    markers = arrangement.findall("Markers/Marker")
+    for i, marker in enumerate(markers):
+        path = "/project/Arrangement/Markers"
+        at = tick(marker.get("time"), path)
+        stop = tick(markers[i+1].get("time"), path) if i+1 < len(markers) else length
+        require(at < stop <= length and marker.get("name"), "unsupported", "SECTION", path)
+        clock["sections"].append(dict(id=f"s{i+1}", name=marker.get("name"), start=at, duration=stop-at))
+        warn("SECTION_BOUNDS", path)
+    return dict(format="OSTF", version="6.0.0", ppq=ppq, song=dict(title=model["title"] or "DAWproject"),
+                timeline=clock, tracks=list(tracks.values()), resources=[], soundSlots=[],
+                harmony=dict(chords=[], scales=[]), lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[]))
+
+
+def convert(src, dst, data, ids, opts, require):
+    exporting = src == CORE
+    allowed = {"profile", "missingVelocity"} if exporting else {"profile", "ppq"}
+    require(set(opts) <= allowed and (exporting or ids is None), "unsupported", "OPTION", "/options")
+    warnings = {}
+
+    def warn(code, path):
+        warnings.setdefault(code, dict(code=code, path=path))
+
+    warn("SCORE_PROJECTION", "/")
+    if exporting:
+        _inspect_edition_core(ByteSequence.capture(data, LIMIT))
+        source = json.loads(data)
+        require(source["format"] == "OSTF" and source["version"] == "6.0.0", "invalid", "BINDING", "/version")
+        velocity = opts.get("missingVelocity", 92)
+        require(type(velocity) is int and 1 <= velocity <= 127, "invalid", "VELOCITY", "/options/missingVelocity")
+        ppq = source["ppq"]
+        model = project(source, ids, velocity, require, warn)
+        output, _ = archive.pack(model, require)
+        require(archive.unpack(output, require) == model, "failed", "READBACK", "/project")
+    else:
+        ppq = opts.get("ppq", 480)
+        require(type(ppq) is int and 1 <= ppq <= 960000, "invalid", "PPQ", "/options/ppq")
+        if "ppq" not in opts:
+            warn("DEFAULT_PPQ", "/options/ppq")
+        raw = archive.unpack(data, require)
+        require(not raw["assets"], "unsupported", "AUDIO", "/assets")
+        _, tree = archive.pack(raw, require)
+        if (tree.find(".//Clip/Clips") is not None or tree.find(".//Clip/Lanes") is not None or
+                tree.find(".//Lanes/Notes") is not None or
+                any(set(c.attrib) & {"playStart", "playStop", "reference", "loopStart"} for c in tree.iter("Clip"))
+                or any("track" in el.attrib or el.get("timeUnit") == "seconds"
+                       for tag in ("Notes", "Clips") for el in tree.iter(tag))):
+            meta, resolved = archive.convert(src, archive.MODEL, data, require,
+                                             dict(resolveClipTiming=True, resolveNotes=True))
+            for issue in meta["warnings"]:
+                warn(issue["code"], issue["path"])
+            raw = json.loads(resolved)
+            _, tree = archive.pack(raw, require)
+        score = recover(raw, tree, ppq, require, warn)
+        output = json.dumps(score, ensure_ascii=False, separators=(",", ":")).encode()
+        model = project(score, None, 92, require, warn)
+    require(len(output) <= LIMIT, "limit", "OUTPUT", "/")
+    _, root = archive.pack(model, require)
+    reopened = recover(model, root, ppq, require, warn)
+    if exporting:
+        require(project(reopened, None, velocity, require, warn) == model, "failed", "READBACK", "/project")
+    else:
+        _inspect_edition_core(ByteSequence.capture(output, LIMIT))
+        require(score == reopened, "failed", "READBACK", "/tracks")
+    report = dict(profile=PROFILE, sourceSha256=sha256(data).hexdigest(), outputSha256=sha256(output).hexdigest(),
+                  ppq=ppq, tracks=len(reopened["tracks"]), projectionChecked=True,
+                  notes=len(root.findall(".//Note")), tempoChanges=len(reopened["timeline"]["tempoChanges"]),
+                  meterChanges=len(reopened["timeline"]["meterChanges"]),
+                  notPreserved=["IDs", "mixer and routing", "instruments", "lyrics and expression",
+                                "non-note MIDI", "notation", "section ends", "extensions and history"])
+    return dict(source=src, target=dst, trackIds=ids, options=opts, report=report,
+                warnings=list(warnings.values())), output

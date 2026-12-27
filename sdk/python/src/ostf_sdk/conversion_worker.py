@@ -18,6 +18,7 @@ from . import _arrangement_archive as archive_model
 from . import _notation_worker as notation
 from . import _midi_events as midi
 from . import _score_midi as score_midi
+from . import _score_daw as score_daw
 from . import _pcm_exchange as pcm
 from . import _chordpro as chordpro
 from . import _package_conversion as package
@@ -56,8 +57,7 @@ def capabilities(large=False):
     binding = json.loads(describe_capabilities())["implementation"]
     result = dict(implementation=binding, maxBytes=LIMIT, maxHeader=HEADER, maxTracks=8,
                 ppq=480, meter=[4, 4], constantTempo=True, codec=vocal.CODEC,
-                routes=[dict(source=CORE, target=DAW, options=["trackIds", "missingVelocity"]),
-                        dict(source=DAW, target=CORE, options=[])] +
+                routes=score_daw.routes() +
                        [dict(source=CORE, target=t, options=["trackIds"], codecInstalled=available(VOCALS[t]))
                         for t in VOCALS] + arrangement.routes() +
                        [dict(source=s, target=t, options=["resolveNotes", "normalizeAudio", "resolveAudioLoops"] if s == DAW else [],
@@ -228,6 +228,10 @@ def prepare(req, data, *, large=False):
     if (src, dst) in midi.PAIRS:
         require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return midi.convert(src, dst, data, require, outgoing)
+    if ((src, dst) in ((CORE, DAW), (DAW, CORE)) and isinstance(opts, dict)
+            and opts.get("profile") == score_daw.PROFILE):
+        require("trackIds" not in req or req["trackIds"] is not None, "invalid", "TRACK_SELECTION", "/trackIds")
+        return score_daw.convert(src, dst, data, req.get("trackIds"), opts, require)
     if (src, dst) in notation.PAIRS:
         require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return notation.convert(src, dst, data, require, opts)

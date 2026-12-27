@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionScoreDawV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "79b56a714118d7292788b9a0c8bfa8579563a295",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "3ac9107827153e143309184e4abb712facda81cd49b997690fac55a68e9dc8ae",
+    "localImportZipSha256": "ed0da111819c14df5c62bb012d3573dbd49d4191bbec4d240d91852b8e02afc9",
+    "scope": "Opt-in score-daw-v1 direct DAWproject 1.0 and Core 6.0.0 melodic clips, step tempos and meters, sections and trailing silence. Branch preview only.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed wheel 62 passed and 3 skipped before extras, 65 passed with extras. 10 CLI, 5 render, 75 C++ matches. 13 catalog tests. Added 64-track round trip and 65-track rejection afterwards and ran all three score-daw tests against the same wheel.",
+      "Studio 81ffa2032be9b7ea5f2c0c8289d37f6c30557d1a headless tests/sdk_conversion.py --all-routes saved 87/87 with temporary ZIP built by tools/bundle_sdk_python.py. Test executable SHA256 a65ae7d6cf8afdaf5e5072995ac8100e0458114f1afdd7a93d7e18a9daf0858b.",
+      "examples/sdk/conversion-host/check_score_daw.py through temporary host preview and acceptance, both XSDs, --dawproject-file native resave and SDK reimport. 960 PPQ two tracks four clips, 120 to 87.5 BPM, 4/4 to 3/4, sections, note channels and velocities including release, gates, tail matched."
+    ],
+    "remaining": "No audio, ramps, mixer or lyrics in this direct profile. Studio default file actions unchanged. GUI, external playback and macOS arm64 untested. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_score_daw.py on macOS arm64. Compare native audio and mixed arrangements separately and verify normal host actions in consuming project."
+  },
   "conversionLaneVolumeV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "b1bfecb3bbec37cfeab7780481ca3b34d91a232a",

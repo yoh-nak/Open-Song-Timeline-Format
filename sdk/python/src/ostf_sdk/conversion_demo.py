@@ -29,6 +29,8 @@ def main():
     parser.add_argument("--large-media", action="store_true")
     parser.add_argument("--project-id")
     parser.add_argument("--fallback-bpm", type=int)
+    parser.add_argument("--score-daw", action="store_true")
+    parser.add_argument("--ppq", type=int)
     parser.add_argument("--velocity", type=int)
     parser.add_argument("--accept-loss", action="store_true")
     args = parser.parse_args()
@@ -62,6 +64,10 @@ def main():
                 fields["options"]["voiceIds"] = args.voice
         if args.fallback_bpm is not None:
             fields.setdefault("options", {})["fallbackBpm"] = args.fallback_bpm
+        if args.score_daw:
+            fields.setdefault("options", {})["profile"] = "score-daw-v1"
+        if args.ppq is not None:
+            fields.setdefault("options", {})["ppq"] = args.ppq
         if args.project_id:
             fields.setdefault("options", {})["projectId"] = args.project_id
         if args.render_clip:
