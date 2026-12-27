@@ -29,7 +29,11 @@ def main():
     parser.add_argument("--resolve-lane-automation", action="store_true")
     parser.add_argument("--render-volume-automation", action="store_true")
     parser.add_argument("--render-clip", action="append", help="one JSON edit object per clip")
-    parser.add_argument("--overlap", choices=["reject", "fifo"])
+    parser.add_argument("--overlap", choices=["reject", "fifo", "retrigger"])
+    parser.add_argument("--omit-channel-mode", action="store_true")
+    parser.add_argument("--max-parts", type=int)
+    parser.add_argument("--max-notes", type=int)
+    parser.add_argument("--max-controls", type=int)
     parser.add_argument("--drum-channel", type=int, action="append")
     parser.add_argument("--track-only", action="store_true", help="Export one SMF 1 track without a conductor.")
     parser.add_argument("--keep-empty-tracks", action="store_true")
@@ -126,6 +130,12 @@ def main():
             fields.setdefault("options", {})["resolveAudioLoops"] = True
         if args.normalize_audio or args.resolve_audio_loops:
             fields.setdefault("options", {})["normalizeAudio"] = True
+        if args.omit_channel_mode:
+            fields.setdefault("options", {})["omitChannelMode"] = True
+        for key, value in (("maxParts", args.max_parts), ("maxNotes", args.max_notes),
+                           ("maxControls", args.max_controls)):
+            if value is not None:
+                fields.setdefault("options", {})[key] = value
         if args.overlap:
             fields.setdefault("options", {})["overlap"] = args.overlap
         if args.track_only:

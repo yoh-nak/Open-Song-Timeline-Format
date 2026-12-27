@@ -1622,6 +1622,29 @@ class Worker(unittest.TestCase):
                          ["programChange", "controlChange", "pitchBend"])
         self.assertEqual(json.loads(data)["timeline"]["meterChanges"][1]["at"], 3840)
 
+    def test_midi_performance_limits(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_midi_performance as perf
+        perf.check()
+        req, raw = perf.route(), perf.fixture()
+        for key, code in (("maxParts", "TRACKS"), ("maxNotes", "NOTES"), ("maxControls", "CONTROLS")):
+            opts = req["options"].copy()
+            opts[key] -= 1
+            self.failure(dict(req, options=opts), raw, "limit", code)
+            opts[key] = True
+            self.failure(dict(req, options=opts), raw, "invalid", "OPTION")
+        self.failure(req, perf.fixture(ending=""), "invalid", "MISSING_OFF")
+        self.failure(req, perf.fixture(ending="0a803c200a803c2101803c22"), "invalid", "ORPHAN_OFF")
+        h, out = convert(req, perf.fixture(ending="00803c220a803c20"))
+        self.assertEqual(h["report"]["retriggers"], 0)
+        self.assertIn("REORDERED_OFF", {w["code"] for w in h["warnings"]})
+        self.assertEqual(json.loads(out)["tracks"][0]["clips"][0]["notes"][0]["releaseVelocity"], 34)
+        h, out = convert(dict(req, options=dict(overlap="retrigger")), raw)
+        self.assertEqual(h["report"]["controls"], 6)
+        self.assertEqual(h["report"]["omittedChannelModes"], 0)
+        self.assertIn("channelMode", [e["type"] for e in json.loads(out)["tracks"][0]["clips"][0]["midiEvents"]])
+
     def test_midi_note_pairing(self):
         def midi(body):
             events = bytes.fromhex(body+"00ff2f00")

@@ -17,7 +17,8 @@ PAIRS = [(s, t) for s in SOURCES for t in smf.FILES] + [(s, CORE) for s in smf.F
 
 def _options(target):
     if target not in smf.FILES:
-        return ["overlap", "drumChannels", "chordMarkerTrack"]
+        return ["overlap", "drumChannels", "chordMarkerTrack", "omitChannelMode",
+                "maxParts", "maxNotes", "maxControls"]
     result = ["channels", "missingVelocity", "defaultChannel", "meterBytes"]
     if target == "smf@1":
         result.extend(["trackOnly", "keepEmptyTracks", "chordMarkerTrack"])
@@ -27,7 +28,8 @@ def _options(target):
 def routes():
     return [dict(source=s, target=t, options=_options(t),
                  trackSelection=t in smf.FILES, profile="score-midi-v1", ppq=[1, 32767],
-                 maxTracks=64, maxEvents=smf.MAX_EVENTS, constantTempo=False)
+                 maxTracks=64, maxEvents=smf.MAX_EVENTS, constantTempo=False,
+                 **(dict(overlapPolicies=["reject", "fifo", "retrigger"]) if s in smf.FILES else {}))
             for s, t in PAIRS]
 
 
@@ -45,7 +47,40 @@ def control(status, data):
     return dict(type="pitchBend", value14=data[0] + (data[1] << 7))
 
 
-def import_score(model, require, warn, overlap, drums, marker=None):
+def _ordered_events(events, track, warn):
+    # Pair releases before new attacks at the same tick and key. Retain source
+    # indices for diagnostics and keep unrelated events in their original slots.
+    from itertools import groupby
+    for _, group in groupby(enumerate(events), key=lambda item: item[1]["tick"]):
+        batch = list(group)
+        attacks = {}
+        for slot, (index, event) in enumerate(batch):
+            status = event["status"]
+            if status >> 4 not in (8, 9):
+                continue
+            pitch, velocity = bytes.fromhex(event["data"])
+            key = (status & 15, pitch)
+            if status >> 4 == 9 and velocity:
+                attacks.setdefault(key, deque()).append(slot)
+            elif attacks.get(key):
+                first = attacks[key].popleft()
+                batch[first], batch[slot] = batch[slot], batch[first]
+                attacks[key].append(slot)
+                warn("REORDERED_OFF", f"/tracks/{track}/{index}")
+        yield from batch
+
+
+def import_score(model, require, warn, overlap, drums, marker=None, options=None, stats=None):
+    options = options or {}
+    stats = stats if stats is not None else {}
+    limits = {"maxParts": 64, "maxNotes": smf.MAX_EVENTS, "maxControls": smf.MAX_EVENTS}
+    for key, ceiling in limits.items():
+        value = options.get(key, ceiling)
+        require(type(value) is int and 1 <= value <= ceiling, "invalid", "OPTION", "/options/" + key)
+        limits[key] = value
+    omit_mode = options.get("omitChannelMode", False)
+    require(type(omit_mode) is bool, "invalid", "OPTION", "/options/omitChannelMode")
+    stats.update(controls=0, retriggers=0, extraReleases=0, omittedChannelModes=0)
     chord_track = harmony.marker_track(model, marker, require) if marker is not None else None
     chords = []
     slots = {}
@@ -53,7 +88,10 @@ def import_score(model, require, warn, overlap, drums, marker=None):
     title, duration, count = "", 1, 0
     for i, events in enumerate(model["tracks"]):
         parts, active, name = {}, {}, ""
-        for j, event in enumerate(events):
+        pending = {}
+        stream = (_ordered_events(events, i, warn)
+                  if overlap == "retrigger" else enumerate(events))
+        for j, event in stream:
             path = f"/tracks/{i}/{j}"
             status, tick = event["status"], event["tick"]
             duration = max(duration, tick)
@@ -84,14 +122,26 @@ def import_score(model, require, warn, overlap, drums, marker=None):
                 warn("SYSEX_LOSS", path)
                 continue
             channel = (status & 15) + 1
+            if omit_mode and status >> 4 == 11 and data[0] >= 120:
+                stats["omittedChannelModes"] += 1
+                warn("CHANNEL_MODE_LOSS", path)
+                continue
             notes, controls = parts.setdefault(channel, ([], []))
             kind = status >> 4
             key = (channel, data[0])
             if kind == 9 and data[1]:
-                if key in active:
+                if key in active and overlap == "retrigger":
+                    previous = active.pop(key)[0]
+                    require(tick > previous["start"], "invalid", "ZERO_GATE", path)
+                    previous["duration"] = tick - previous["start"]
+                    pending[key] = pending.get(key, 0) + 1
+                    stats["retriggers"] += 1
+                    warn("RETRIGGERED_NOTE", path)
+                elif key in active:
                     require(overlap == "fifo", "unsupported", "OVERLAPPING_PITCH", path)
                     warn("AMBIGUOUS_GATE", path)
                 count += 1
+                require(count <= limits["maxNotes"], "limit", "NOTES", path)
                 note = dict(id=f"n{count}", pitch=data[0], start=tick, velocity=data[1], channel=channel)
                 notes.append(note)
                 active.setdefault(key, deque()).append(note)
@@ -101,6 +151,11 @@ def import_score(model, require, warn, overlap, drums, marker=None):
                     slots[pitch] = dict(id=note["soundSlotId"], name=f"MIDI {pitch}",
                                         midiMapping=dict(standard="custom", note=pitch))
             elif kind in (8, 9):
+                if key not in active and pending.get(key):
+                    pending[key] -= 1
+                    stats["extraReleases"] += 1
+                    warn("EXTRA_RELEASE", path)
+                    continue
                 require(key in active, "invalid", "ORPHAN_OFF", path)
                 note = active[key].popleft()
                 if not active[key]:
@@ -110,6 +165,8 @@ def import_score(model, require, warn, overlap, drums, marker=None):
                 if kind == 8:
                     note["releaseVelocity"] = data[1]
             else:
+                stats["controls"] += 1
+                require(stats["controls"] <= limits["maxControls"], "limit", "CONTROLS", path)
                 controls.append(dict(id=f"e{i}.{j}", start=tick, channel=channel, order=1,
                                      **control(status, data)))
                 duration = max(duration, tick+1)
@@ -124,7 +181,7 @@ def import_score(model, require, warn, overlap, drums, marker=None):
                                midi=dict(mode="singleChannel", channel=channel),
                                clips=[dict(id="c"+ident, start=0, notes=notes, midiEvents=controls)]))
     require(tracks, "unsupported", "NO_PERFORMANCE", "/tracks")
-    require(len(tracks) <= 64, "limit", "TRACKS", "/tracks")
+    require(len(tracks) <= limits["maxParts"], "limit", "TRACKS", "/tracks")
     for track in tracks:
         track["clips"][0]["duration"] = duration
     if 0 not in tempos or 0 not in meters:
@@ -299,9 +356,10 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         smf.encode(model, model["format"], require)
         overlap = opts.get("overlap", "reject")
         drums = opts.get("drumChannels", [])
-        require(overlap in ("fifo", "reject") and isinstance(drums, list) and len(set(drums)) == len(drums)
-                and all(type(c) is int and 1 <= c <= 16 for c in drums), "invalid", "OPTION", "/options")
-        score = import_score(model, require, warn, overlap, drums, marker)
+        require(overlap in ("fifo", "reject", "retrigger") and isinstance(drums, list)
+                and all(type(c) is int and 1 <= c <= 16 for c in drums) and len(set(drums)) == len(drums), "invalid", "OPTION", "/options")
+        stats = {}
+        score = import_score(model, require, warn, overlap, drums, marker, opts, stats)
         output = json.dumps(score, ensure_ascii=False, separators=(",", ":")).encode()
         require(len(output) <= budget, "limit", "OUTPUT", "/")
         _inspect_edition_core(ByteSequence.capture(output, budget))
@@ -335,6 +393,8 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
                   outputSha256=sha256(output).hexdigest(), ppq=model["ppq"], projectionChecked=True,
                   tracks=len(score["tracks"]), notes=sum(len(t["clips"][0]["notes"]) for t in score["tracks"]),
                   notPreserved=losses)
+    if importing:
+        report.update(stats, overlap=overlap)
     if marker is not None:
         report["chordMarkers"] = len(score["harmony"]["chords"])
     if not importing:

@@ -570,6 +570,21 @@ Check the target route's options before use. All switches default to off.
 - `defaultChannel` (1–16) replaces only the melodic index fallback. In single-track mode it defaults to 1. Drum fallback remains 10. Event channels precede `channels`, then track MIDI channel and fallback. Repeat `--channel ID NUMBER` for distinct selected IDs.
 - `meterBytes` sets the last two bytes of each time signature event, MIDI clocks per click and notated 32nd notes per quarter, each 1–255. Default `[24,8]`. Invalid pairs and use with `trackOnly` return `METER_BYTES`. Score import drops non-default click parameters (`METRONOME_LOSS`). Use the MIDI event exchange to preserve those bytes.
 
+<a id="midi-performance"></a>
+
+### MIDI retrigger · 同音の再発音 · Reataque · 同音再触发
+
+`python examples/sdk/conversion-host/check_midi_performance.py`
+
+`--overlap retrigger --drum-channel 10 --omit-channel-mode --max-parts 2 --max-notes 3 --max-controls 5`
+
+`{"options":{"overlap":"retrigger","drumChannels":[10],"omitChannelMode":true,"maxParts":2,"maxNotes":3,"maxControls":5}}`
+
+- EN · In SMF 0/1 the repeated pitch at tick 10 ends the first note. Releases at ticks 20 and 30 close the second note and produce an extra-release warning. Both notes last 10 ticks. Only the requested projection drops CC 120–127. Exceeding any selected limit stops import.
+- 日本語 · SMF 0/1で同じ音を10 tick後に弾き直すと、そこで最初の音が終わります。20 tickで次の音が終わり、30 tickの余分な消音は警告になります。両方とも長さは10 tickです。CC 120～127の省略は指定時のみです。指定上限を超えると取込を中止します。
+- ES · En SMF 0/1 el reataque en el tick 10 corta la primera nota. El apagado en 20 cierra la segunda y el de 30 genera un aviso. Ambas duran 10 ticks. Se omiten CC 120–127 solo a petición. Superar un límite detiene la importación.
+- 中文 · SMF 0/1 在第 10 tick 再次起音时结束前音。第 20 tick 结束后音，第 30 tick 的多余关音会触发警告。两个音均持续 10 tick。仅按要求省略 CC 120–127。超过指定上限时停止导入。
+
 <a id="midi-chords"></a>
 
 ### MIDI chord markers · コード記号 · Marcadores de acordes · 和弦标记
