@@ -20,13 +20,16 @@ def source(policy="followRate"):
     return fixture(edit)
 
 
-def gain(package, db=-6):
+def gain(package, db=-6, *, mute=False):
     with ZipFile(BytesIO(package)) as z:
         parts = {n: z.read(n) for n in z.namelist()}
     m = json.loads(parts["manifest.json"])
     doc = m["documents"][0]
     session = json.loads(parts[doc["path"]])
     session["audioRegions"][1]["gainDb"] = db
+    if mute:
+        for region in session["audioRegions"]:
+            region["mute"] = True
     parts[doc["path"]] = json.dumps(session).encode()
     from hashlib import sha256
     doc["sha256"] = sha256(parts[doc["path"]]).hexdigest()
@@ -72,6 +75,13 @@ def check(policy="followRate"):
         assert blocks[1][6000] == round(-1500 * 256 * 10**(-6/20))
         if policy == "followRate":
             assert blocks[0][4000] == 500 * 256
+        # Mute is reversible. These bytes are unsuitable for redacting audio.
+        _, muted = worker.prepare(print_request(route), gain(package, mute=True))
+        with ZipFile(BytesIO(muted)) as z:
+            root = ET.fromstring(z.read("project.xml"))
+            assert [c.get("enable") for c in root.iter("Clip")
+                    if c.find("Audio") is not None] == ["false", "false"]
+        assert list(samples(muted)) == blocks
         _, flat = worker.prepare(IMPORT, printed)
         with ZipFile(BytesIO(flat)) as z:
             rows = json.loads(z.read("session.json"))["audioRegions"]

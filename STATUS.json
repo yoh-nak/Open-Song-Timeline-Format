@@ -30569,8 +30569,8 @@
       "Temporary writer-sdk.zip and d14e19e12ddc5be4c4db2961a29345ff1221621e file-copy host, 90 routes with three additional test cases. Both XSDs. Both pitch policies preserved through 2.0 to DAWproject to 1.2 and back. FollowRate print compared on ZIP. Rechecked edited notes, buses and sends.",
       "Wheel with separate Signalsmith Stretch 1.3.2 versus native readOstfpPreview/writeDawProject via local probe bca620f04e88c0e107f5f33078bee76dbb02efdf1bfa35c2c63a0997b1560421. 24 kHz mono 6000 to 12000 frames plus 14400 frames at -6 dB. Max absolute PCM24 delta 1 for each of followRate and preserve."
     ],
-    "remaining": "Native normal Studio actions unchanged. No GUI, external DAW or macOS arm64 verification. Separate stretch backend absent from ZIP. Multi-point maps require printing. PDF recognition excluded.",
-    "next": "Run python examples/sdk/conversion-host/check_production_timing.py with installed wheel, then compare muted regions, hybrid tracks and native save behavior."
+    "remaining": "Muted edited regions retain WAV samples with enable=false on both package routes, both pitch policies (check_production_timing.py). Native muted preserve output from 1.2 contained 26400 silent samples. Do not substitute for redaction. Native normal Studio actions unchanged. No GUI, external DAW or macOS arm64 verification. Separate stretch backend absent from ZIP. Multi-point maps require printing. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_production_timing.py with installed wheel, then compare hybrid tracks and native save behavior."
   },
   "conversionRoutingDawV1": {
     "branch": "codex/conversion-worker-01a29678",

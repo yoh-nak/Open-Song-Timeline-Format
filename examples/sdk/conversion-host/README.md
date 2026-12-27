@@ -838,3 +838,11 @@ python -m ostf_sdk.conversion_demo ./client.exe fit.ostfp ostfp@2.0.0 dawproject
 | `renderRegions=true` | Same input | New 12,000-frame WAV, applied fades cleared |
 
 Use the [production profile](#production-daw). Two markers must span the clip, starting at beat zero, with source times within 0.000001 frame of the sample grid (`FRAME_GRID`). Review `WARP_PRINT_REQUIRED` for extra markers or trims. Never retry automatically. On import the boolean option prints all supported Warps. On export it prints all fitted regions and native regions with gain (−100 to +24 dB) or mismatched frame counts. At most 64 prints (`RENDER_REGIONS`) within clip budgets. Pitch-preserving prints need [Stretch](build_clip_stretch.py) (`STRETCH_REQUIRED`). Inspect `report.editableFitRegions`, `report.renderedRegions`, `REGIONS_PRINTED`, `PCM_CLIPPED` and `report.notPreserved` before accepting. Keep originals for handles and editing. Unaffected regions can still share the original WAV.
+
+**ja** ミュートしてもWAVに音が残ります。
+
+**en** Muted clips retain audio.
+
+**es** Silenciar conserva el audio.
+
+**zh** 静音仍保留音频。
