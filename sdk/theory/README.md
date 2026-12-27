@@ -1,4 +1,4 @@
-# OSTF Theory 0.5.0-rc.1
+# OSTF Theory 0.5.0-rc.2
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [JSON Schema](request.schema.json)
 

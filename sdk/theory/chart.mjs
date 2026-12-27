@@ -29,7 +29,7 @@ export function parseSymbol(label) {
   if (number==="13") color(9);
   let rest = (quality.startsWith("sus")?quality:"")+tail;
   while (rest) {
-    const token = /^(sus[24]?|(?:no|omit)[35]|(?:add[#b]?|[#b])(?:13|11|9|5))/.exec(rest)?.[0];
+    const token = /^(sus[24]?|(?:no|omit)[35]|add[24]|(?:add[#b]?|[#b])(?:13|11|9|5))/.exec(rest)?.[0];
     if (!token) throw RangeError("Unsupported label");
     rest = rest.slice(token.length);
     if (token.startsWith("sus")) {
@@ -38,7 +38,7 @@ export function parseSymbol(label) {
       if (token.endsWith("5")) tones.delete(7);
       else { tones.delete(3); tones.delete(4); }
     } else {
-      const basic = {5:7,9:2,11:5,13:9}[token.match(/\d+$/)[0]];
+      const basic = {2:2,4:5,5:7,9:2,11:5,13:9}[token.match(/\d+$/)[0]];
       const delta = token.includes("#")?1:token.includes("b")?-1:0;
       if (delta) { tones.delete(basic); colors.delete(basic); }
       color(basic+delta);

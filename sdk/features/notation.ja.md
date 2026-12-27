@@ -20,7 +20,7 @@
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| 0.5.0-rc.1 · 転調・コードの役割・声部進行。 順位の再利用、構成音の差分、トラック別適合率。 Windows x64 MSVC 19.44、JUCE 9.0.5 のスクリプトエンジン、Node 24、Python 3.12。曲全体の選択、ホストの補正値、Core への追加を確認。DAW 本体での差し替えは未検証。 | [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| 0.5.0-rc.2 · 転調・コードの役割・声部進行。 順位の再利用、構成音の差分、トラック別適合率。 Windows x64 MSVC 19.44、JUCE 9.0.5 のスクリプトエンジン、Node 24、Python 3.12。曲全体の選択、ホストの補正値、Core への追加を確認。DAW 本体での差し替えは未検証。 | [スケール候補の比較](../theory/review.md#ja) · [曲全体のスケール選択と空き区間への提案](../theory/planning.md#ja) · [コード候補・和声機能と24種類のスケール](../theory/analysis.md#ja) · [コード・スケール解析](../theory/README.md#ja) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 楽譜編集・MusicXML

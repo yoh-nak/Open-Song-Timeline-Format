@@ -1,4 +1,4 @@
-# Interactive scale review · 0.5.0-rc.1
+# Interactive scale review · 0.5.0-rc.2
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -7,12 +7,16 @@ Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编
 <a id="en"></a>
 ## Review choices without rescoring the song
 
+parseSymbol now accepts add2 and add4. Added degrees imply no other extensions. Check label-only imports and retain explicit intervals.
+
 For manual edits use indexHarmony to query the authored key at a tick and local candidates by chord ID. Compare any two scales with comparePitchClasses and scaleTransitions. Rebuild after a musical edit. Estimates never replace an authored key. [API](#manual)
 
 Resolve a host's lanes once per edit. Inspect each chord by ID and compare a candidate with a pinned pitch collection. Rebuild the view when notes, scales, preferences or the source revision change. Supply pitched gates separately for track fit. A held note contributes only its overlap with the selection.
 
 <a id="ja"></a>
 ## 曲全体を再計算せずに候補を比較する
+
+parseSymbol は add2 と add4 に対応しました。指定した音だけを追加します。コード名だけの入力では解釈を確認し、明示された音程は保持してください。
 
 手動編集では indexHarmony で指定 tick の調とコード ID ごとの候補を取得します。comparePitchClasses で共通音と差分を、scaleTransitions で次のコードへ進む音を確認できます。編集後は再作成します。推定した調はスコアに書き込みません。 [API](#manual)
 
@@ -21,12 +25,16 @@ Resolve a host's lanes once per edit. Inspect each chord by ID and compare a can
 <a id="es"></a>
 ## Comparar opciones sin recalcular toda la canción
 
+parseSymbol acepta add2 y add4 sin añadir otras extensiones. Revisa las etiquetas y conserva los intervalos explícitos.
+
 Para editar usa indexHarmony para consultar la tonalidad escrita y las opciones por acorde. Compara notas y movimientos con comparePitchClasses y scaleTransitions. Vuelve a crear el índice tras editar. Las estimaciones no sustituyen la tonalidad escrita. [API](#manual)
 
 Calcula las opciones una vez por edición. Selecciona un acorde por ID y compara las notas con una referencia fija. Vuelve a crear la vista si cambian los datos, la revisión o las preferencias. El ajuste de cada pista cuenta solo la duración dentro del intervalo elegido.
 
 <a id="zh"></a>
 ## 比较候选时无需重新计算整曲
+
+parseSymbol 支持 add2 和 add4，只加入指定音。请检查仅有标记的和弦并保留明确写出的音程。
 
 手动编辑时，用 indexHarmony 按 tick 查询已写入的调性，按和弦 ID 读取候选。用 comparePitchClasses 和 scaleTransitions 查看共同音、差异及声部进行。编辑后重建索引。推测的调性不会覆盖原调性。 [API](#manual)
 

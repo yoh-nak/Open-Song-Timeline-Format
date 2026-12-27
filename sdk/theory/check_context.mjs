@@ -50,3 +50,11 @@ assert.ok(ix.at("0").candidates[0].pcs.length);
 assert.equal(ix.keyAt(0).pcs[0],0);
 assert.equal(ix.at("0").cadence,true);
 console.log("Key boundaries, local roles, independent selection, transitions and embedded parity OK");
+
+for (const [label,interval] of [["Cadd2",2],["Cadd4",5],["Cadd11",5],["Cadd13",9]]) {
+  const parsed=parseSymbol(label);
+  assert.deepEqual(parsed.intervals,[0,4,7,interval].sort((a,b)=>a-b));
+  assert.deepEqual(parsed.colors,[interval]);
+  assert.deepEqual(api.parseSymbol(label).intervals.join(),parsed.intervals.join());
+}
+assert.deepEqual(parseSymbol("Cmadd2/G").intervals,[0,2,3,7]);
