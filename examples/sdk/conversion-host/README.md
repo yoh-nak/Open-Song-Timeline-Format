@@ -304,7 +304,32 @@ The same preview works with target `arrangement-zip@1` in large mode.
 
 - Preview first. `FLATTENED_CLIPS` means containers, loop structure, timeline IDs, references and unused media can disappear. Review the new clip indices before calling `renderClips`. Keep the original. Use the existing loss approval and digest checks.
 - The three (start, duration) pairs in beats are (2, 1), (3.5, 1.5), (6.5, 1.5). Repitch at 24 kHz prints 24000 and 18000 frames. Windows x64. No external DAW playback claim.
-- Eight Clips levels including the outer list. 32768 visits to clips and passes, 4 MiB expansion budget. Cycles return invalid/CLIP_CYCLE. Excess depth or work returns limit/CLIP_DEPTH or EXPANSION. A nested seconds list accepts Audio with explicit contentTimeUnit="seconds". Mixed notes or another list inside that clock are unsupported (NESTED_CLOCK). Empty clips allow beat time, duration, name and enable only. Existing timing and preview diagrams still apply to each expanded window.
+- Eight container levels including the outer Clips list and its nested Lanes. 32768 visits to containers, clips and passes, 4 MiB expansion budget. Cycles return invalid/CLIP_CYCLE. Excess depth or work returns limit/CLIP_DEPTH or EXPANSION. A nested seconds list accepts Audio with explicit contentTimeUnit="seconds". Mixed notes or another list inside that clock are unsupported (NESTED_CLOCK). Empty clips allow beat time, duration, name and enable only. Existing timing and preview diagrams still apply to each expanded window.
+
+#### Track routing
+
+A repeated phrase may contain an answering voice assigned to another track.
+Check `nestedLanes`, `directLaneNotes` and `laneTrackRouting` on the arrangement route.
+Use the same preview above with `resolveClipTiming` and `resolveNotes` enabled.
+Omit `normalizeAudio` for notes alone. Read `report.clipTiming` for optional counts
+`nestedLanes` (clip placements), `directNotes` (lists) and `trackOverrides` (explicit timeline assignments).
+A child inherits the current track unless its own track ID takes precedence.
+Existing destinations keep their original clips. A track with no outside lane gets a new lane if needed.
+Preview `ROUTED_LANES` before accepting the loss of grouping, references and local positions.
+No options preserves the editable tree. Older workers without these flags should keep the original path.
+
+| Independent fixture | Test track | Response track |
+|---|---|---|
+| `lanes()` | Key 60 at beats 2, 3.5, 6.5 | Key 67 at the same positions |
+| `direct()` | Same plus key 72 at beat 9 for 0.5 beat | Same, assigned by Notes |
+
+Windows x64 · The three repeated gate lengths are 1, 1.5 and 1.5 beats. Both examples use the same window diagram as the clip example. Run the script above to verify both. A broken track ID is invalid. Unassigned nested content (`MISSING_TRACK`), conflicting warp and audio tracks (`WARP_TRACK`) and automation inside nested Lanes (`LANE_CONTENT`) block expansion. Preserve the input and use editable mode.
+
+日本語 · 親のトラックを引き継ぎ、子の指定を優先します。2トラックで6音と7音を照合しました。展開するとグループ分けが失われます。入れ子の自動化を保持するにはオプションを省略します。
+
+Español · La pista explícita del hijo tiene prioridad sobre la heredada. Se comprobaron dos pistas con 6 y 7 notas. La expansión pierde la agrupación. Omita las opciones para conservar la automatización anidada.
+
+中文 · 默认继承父轨，子级指定的轨道优先。已核对双轨的 6 音和 7 音示例。展开后分组丢失。省略选项可保留嵌套自动化。
 
 For shared recordings, check `nestedAudioSeconds`, `nestedAudioLoops`, `secondsFades` and `containerFades` on the route. Keep the editable input and request the preview above for playback. A seconds fade also requires `resolveClipTiming` before rendering. The report counts explicitly marked clips under `clipTiming.secondsFades` when present. Use the new indices after expansion. The same timing diagram applies to every pass.
 
@@ -350,7 +375,7 @@ Use new directories. Add `--native` for a stretch comparison with the [optional 
 - Probe `embeddedWarps`, `audioReferences`, `playStop` and the input route option `resolveClipTiming` on both editable profiles. With no options the round trip preserves supported XML fields and WAV bytes. ZIP layout and XML formatting can change.
 - Request timing resolution before editing shared sources. This expands references to Audio or Warps, removes copied IDs and keeps the File path shared. The source timeline stays addressable. `playStop` minus `playStart` sets the playable duration capped by the clip duration when both exist. For second-based placement specify content units. Beat/second conversion follows held tempo changes. Inspect `report.clipTiming` counts, `CLIP_TIMING_RESOLVED` and `report.notPreserved` before accepting. Repeated content with playStop is unsupported.
 - Use `normalizeAudio` with timing resolution for `report.audioWindows`. A warped window identifies the trimmed source in frames. Its `warp` describes cycle length in beats, pitch preservation and normalized interior markers. Interpolate at both trim boundaries, then round source endpoints to frames. The source frame count can differ from the rendered length.
-- A Warps timeline must contain one Audio followed by at least two strictly increasing Warp points, with beats on the timeline and seconds in source content. The map must span the visible clip. Use repitch (default) or stretch. Nested Lanes within clips, unknown algorithms and extrapolation are unsupported. At most 128 interior markers per visible range, 32768 visited warp points, 4 MiB expanded reference XML and 256 reported windows per operation. The response header ceiling also applies.
+- A Warps timeline must contain one Audio followed by at least two strictly increasing Warp points, with beats on the timeline and seconds in source content. The map must span the visible clip. Use repitch (default) or stretch. Unknown algorithms and extrapolation are unsupported. At most 128 interior markers per visible range, 32768 visited warp points, 4 MiB expanded reference XML and 256 reported windows per operation. The response header ceiling also applies.
 - On export of a resolved project, select the clip index and WAV digest through [renderClips](#clip-render). The SDK derives the trim and mapping. A second warp or sourceFrames override returns `WARP_CONFLICT`. Without a native processor the stretch map can still be preserved, but printing it returns `STRETCH_REQUIRED`. Invalid order, uncovered intervals and invalid source bounds return `WARP_ORDER`, `WARP_COVERAGE` or `WARP_RANGE`.
 - For note clips, `resolveNotes` plays an intro once, wraps offsets past loop end and clips each gate at both ends of every pass. The first pass can begin partway through a note. Shared note content is materialized within the existing expansion limit.
 

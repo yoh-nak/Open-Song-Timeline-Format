@@ -96,7 +96,71 @@ def check_fades():
         raise ValueError(edges)
 
 
+def lanes():
+    from copy import deepcopy
+    model = json.loads(nested())
+    structure = model["project"][2][2][2]
+    structure.append(["Track", dict(id="b", name="Response", contentType="notes"),
+                      [["Channel", dict(role="regular"), []]]])
+    group = model["project"][2][-1][2][0][2][0][2][0]
+    first, repeat = group[2]
+    part = first[2][0]
+    part[1].pop("id")
+    response = deepcopy(part)
+    response[2][0][2][0][2][0][1]["key"] = "67"
+    first[2] = [["Lanes", dict(id="pair"), [part, ["Lanes", dict(track="b"), [response]]]]]
+    repeat[1]["reference"] = "pair"
+    return json.dumps(model).encode()
+
+
+def direct():
+    model = json.loads(lanes())
+    a = model["project"][2][-1][2][0][2][0]
+    pair = a[2][0][2][0][2][0]
+    notes = pair[2][1][2][0][2][0][2][0]
+    notes[1]["track"] = "b"
+    notes[2][0][1]["time"] = ".5"
+    pair[2][1] = notes
+    a[2].append(["Notes", {}, [["Note", dict(time="9", duration=".5", key="72", channel="1"), []]]])
+    return json.dumps(model).encode()
+
+
+def by_track(data):
+    with ZipFile(BytesIO(data)) as z:
+        root = ET.fromstring(z.read("project.xml"))
+    names = {t.get("id"): t.get("name") for t in root.iter("Track")}
+    result = {}
+    for lane in root.iter("Lanes"):
+        for c in lane.findall("Clips/Clip"):
+            for n in c.findall("Notes/Note"):
+                key = names[lane.get("track")]
+                result.setdefault(key, []).append((int(n.get("key")), float(c.get("time")) +
+                                                    float(n.get("time")), float(n.get("duration"))))
+    return result
+
+
+def check_lanes():
+    source = lanes()
+    _, original = worker.prepare(EXPORT, source)
+    if json.loads(worker.prepare(IMPORT, original)[1]) != json.loads(source):
+        raise ValueError("Changed editable lane routing")
+    opts = dict(resolveClipTiming=True, resolveNotes=True)
+    meta, flat = worker.prepare(dict(IMPORT, options=opts), original)
+    if not any(w["code"] == "ROUTED_LANES" for w in meta["warnings"]):
+        raise ValueError("Missing lane warning")
+    tracks = by_track(worker.prepare(EXPORT, flat)[1])
+    if tracks != {name: [(key, 2, 1), (key, 3.5, 1.5), (key, 6.5, 1.5)]
+                  for name, key in [("Test", 60), ("Response", 67)]}:
+        raise ValueError(tracks)
+    _, original = worker.prepare(EXPORT, direct())
+    _, flat = worker.prepare(dict(IMPORT, options=opts), original)
+    tracks["Test"].append((72, 9, .5))
+    if by_track(worker.prepare(EXPORT, flat)[1]) != tracks:
+        raise ValueError("Lost a direct note or track override")
+
+
 def check():
+    check_lanes()
     check_fades()
     audio, edits = loop()
     for source, options, render in [(nested(), dict(resolveNotes=True), {}),
@@ -119,4 +183,4 @@ def check():
 
 if __name__ == "__main__":
     check()
-    print("Nested gates and partial warped loop passed")
+    print("Nested gates, lane routing, audio fades and partial warped loop passed")

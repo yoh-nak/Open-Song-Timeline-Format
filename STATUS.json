@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLaneRoutingV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "ddb5752944ad47a2383655a4753f9f6e5da11cd8",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "a66cada8420fc419b66ceb9c064f51b31c9ad27a9a164c2256244623750e4874",
+    "scope": "DAWproject 1.0 nested Lanes, direct Notes, track inheritance and overrides. Branch preview only.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed worker 53 passed, 3 skipped before extras. With extras 56 worker, 10 CLI, 5 render tests passed. 61 C++ matches. 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_clip_tree.py lanes() and direct(), sdk/python/tests/test_conversion_worker.py. Both XSDs for two sources and four exports. Nested automation preserved in editable mode and rejected for flattening.",
+      "Studio c18a4dd60a73d7a9b6c5ba09ed15c13b5baee19a tests/sdk_conversion.py --all-routes saved 87/87 using a temporary SDK overlay and headless file-copy host. Injected options for JSON and ZIP comparisons. Native --dawproject-file and SDK reopened each other's exports. Two tracks with 6 and 7 notes matched track name, MIDI key, start and duration exactly."
+    ],
+    "remaining": "Default open and export still use readDawProject, writeDawProject, writeSynthV and writeVocalProject in MainComponent.cpp. No GUI switch, macOS arm64 or external DAW playback verification. Nested Points are editable only. PDF recognition excluded.",
+    "next": "Compare MusicXML and MXL without an opening tempo against an explicitly chosen host tempo. Recheck default routes in the consuming host before adoption."
+  },
   "conversionAudioEdgesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "8d1f42be0f4d9f32cb61a85feec8a77352201047",

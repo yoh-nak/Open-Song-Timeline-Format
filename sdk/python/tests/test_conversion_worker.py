@@ -643,6 +643,72 @@ class Worker(unittest.TestCase):
         _, printed = worker.prepare(dict(fixture.EXPORT, options=dict(renderClips=edits)), flat)
         self.assertEqual(fixture.decoded(printed)[0][2][:6], bytes(6))
 
+    def test_direct_and_overridden_notes(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_clip_tree as fixture
+        model = json.loads(fixture.direct())
+        lane = model["project"][2][-1][2][0][2][0]
+        lane[2][0][1]["track"] = "b"
+        _, original = convert(fixture.EXPORT, json.dumps(model).encode())
+        _, editable = convert(fixture.IMPORT, original)
+        self.assertEqual(json.loads(editable), model)
+        self.failure(dict(fixture.IMPORT, options=dict(resolveNotes=True)), original,
+                     "unsupported", "RESOLVE_CLIP_TIMING")
+        back = dict(fixture.IMPORT, options=dict(resolveClipTiming=True, resolveNotes=True))
+        meta, flat = convert(back, original)
+        self.assertEqual(meta["report"]["clipTiming"]["directNotes"], 2)
+        self.assertEqual(meta["report"]["clipTiming"]["trackOverrides"], 2)
+        _, saved = convert(fixture.EXPORT, flat)
+        by_track = fixture.by_track(saved)
+        self.assertEqual(by_track["Test"], [(72, 9, .5)])
+        self.assertEqual(sorted(n[0] for n in by_track["Response"]), [60]*3 + [67]*3)
+        del lane[1]["track"]
+        _, unassigned = convert(fixture.EXPORT, json.dumps(model).encode())
+        self.failure(back, unassigned, "unsupported", "MISSING_TRACK")
+
+    def test_lane_routing_and_existing_destination(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_clip_tree as fixture
+        model = json.loads(fixture.lanes())
+        lanes = model["project"][2][-1][2][0][2]
+        lanes.append(["Lanes", {"track": "b"}, [["Clips", {}, [
+            ["Clip", dict(time="9", duration="1"), [["Notes", {}, [
+                ["Note", dict(time="0", duration="1", key="71", channel="0"), []]]]]]]]]])
+        route = dict(fixture.IMPORT, options=dict(resolveClipTiming=True, resolveNotes=True))
+        _, original = convert(fixture.EXPORT, json.dumps(model).encode())
+        meta, flat = convert(route, original)
+        self.assertEqual(meta["report"]["clipTiming"]["nestedLanes"], 2)
+        self.assertEqual(meta["report"]["clipTiming"]["expandedClips"], 7)
+        self.assertEqual(len(json.loads(flat)["project"][2][-1][2][0][2]), 2)
+        _, saved = convert(fixture.EXPORT, flat)
+        self.assertCountEqual(fixture.by_track(saved)["Response"],
+                              [(71, 9, 1), (67, 2, 1), (67, 3.5, 1.5), (67, 6.5, 1.5)])
+        pair = lanes[0][2][0][2][0][2][0]
+        pair[2][1][1]["track"] = "missing"
+        self.failure(fixture.EXPORT, json.dumps(model).encode(), "invalid", "VALUE")
+        pair[2][1][1]["track"] = "b"
+        pair[2][0][2][0] = ["Clip", dict(time="0", duration="1", reference="pair"), []]
+        self.failure(fixture.EXPORT, json.dumps(model).encode(), "invalid", "CLIP_CYCLE")
+
+    def test_lane_automation_preserved_or_rejected(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_clip_tree as fixture
+        model = json.loads(fixture.lanes())
+        lane = model["project"][2][-1][2][0][2][0]
+        pair = lane[2][0][2][0][2][0]
+        pair[2].append(lane[2].pop())
+        _, original = convert(fixture.EXPORT, json.dumps(model).encode())
+        self.assertEqual(json.loads(convert(fixture.IMPORT, original)[1]), model)
+        self.failure(dict(fixture.IMPORT, options=dict(resolveClipTiming=True)), original,
+                     "unsupported", "LANE_CONTENT")
+        pair[2].pop()
+        for _ in range(6):
+            pair[2] = [["Lanes", {}, pair[2]]]
+        self.failure(fixture.EXPORT, json.dumps(model).encode(), "limit", "CLIP_DEPTH")
+
     def test_clip_tree(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

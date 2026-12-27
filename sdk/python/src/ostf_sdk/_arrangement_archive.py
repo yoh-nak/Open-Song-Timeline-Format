@@ -32,13 +32,13 @@ GRAMMAR = {
     "Pan": ("unit value id", ""),
     "Volume": ("unit value id", ""),
     "Arrangement": ("", "Lanes Markers TempoAutomation TimeSignatureAutomation"),
-    "Lanes": ("timeUnit track", "Lanes Clips Points"),
-    "Clips": ("id timeUnit", "Clip"),
-    "Clip": ("time duration name enable fadeTimeUnit fadeInTime fadeOutTime contentTimeUnit playStart playStop loopStart loopEnd reference", "Notes Audio Warps Clips"),
-    "Notes": ("id", "Note"),
+    "Lanes": ("id timeUnit track", "Lanes Clips Points Notes"),
+    "Clips": ("id timeUnit track", "Clip"),
+    "Clip": ("time duration name enable fadeTimeUnit fadeInTime fadeOutTime contentTimeUnit playStart playStop loopStart loopEnd reference", "Notes Audio Warps Clips Lanes"),
+    "Notes": ("id track", "Note"),
     "Note": ("time duration key channel vel rel", ""),
-    "Audio": ("id channels sampleRate duration algorithm", "File"),
-    "Warps": ("id timeUnit contentTimeUnit", "Audio Warp"),
+    "Audio": ("id track channels sampleRate duration algorithm", "File"),
+    "Warps": ("id track timeUnit contentTimeUnit", "Audio Warp"),
     "Warp": ("time contentTime", ""),
     "File": ("path", ""),
     "Markers": ("timeUnit", "Marker"),
@@ -281,7 +281,7 @@ def pack(model, require, large=False):
                 valid("key" in fields, path)
             else:
                 if "reference" in fields:
-                    refs.append((fields["reference"], ("Notes", "Audio", "Warps", "Clips"), path))
+                    refs.append((fields["reference"], ("Notes", "Audio", "Warps", "Clips", "Lanes"), path))
                 empty = not len(el) and fields.keys() <= {"time", "duration", "name", "enable"}
                 valid((empty or len(el) == int("reference" not in fields))
                       and ("loopStart" in fields) == ("loopEnd" in fields), path)
@@ -559,6 +559,9 @@ def convert(src, dst, data, require, options):
     resolved = options.get("resolveClipTiming", False)
     info = timing.inspect(root, step_clock, require, resolve=resolved)
     if "expandedClips" in info:
+        if info.get("nestedLanes") or info.get("directNotes") or info.get("trackOverrides"):
+            losses.append("nested lane grouping and inherited track placement")
+            warnings.append(dict(code="ROUTED_LANES", path="/project/Arrangement/Lanes"))
         paths = {file.attrib["path"] for file in root.iter("File")}
         model["assets"] = {k: v for k, v in model["assets"].items() if k in paths}
         losses.extend(["fade units and container fade placement", "clip containers and loop boundaries", "timeline IDs and references", "unused assets"])
@@ -574,7 +577,8 @@ def convert(src, dst, data, require, options):
             losses.append("playStop and unused clip tail")
         if info["secondsGroups"]:
             losses.append("seconds-based clip positions")
-    if not resolved and options and (info.get("secondsFades") or info.get("nestedClips") or info.get("warpLoops") or info["audioReferences"] or info["playStops"] or
+    if not resolved and options and (info.get("directNotes") or info.get("trackOverrides") or
+                                     info.get("secondsFades") or info.get("nestedClips") or info.get("warpLoops") or info["audioReferences"] or info["playStops"] or
                                      (info["warpClips"] and options.get("normalizeAudio"))):
         require(False, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     if "renderClips" in options:

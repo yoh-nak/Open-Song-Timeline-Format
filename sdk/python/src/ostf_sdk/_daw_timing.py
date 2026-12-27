@@ -50,9 +50,9 @@ def warp_window(clip, require, path, duration=None):
 def inspect(root, clock, require, *, resolve=False):
     """Validate references even on passthrough. Expand only on explicit request."""
     beat = seconds = None
-    timelines = {e.get("id"): e for e in root.iter() if e.tag in ("Notes", "Audio", "Warps", "Clips") and e.get("id")}
-    local_seconds = _clip_tree.containers(root, timelines, require)
-    nested = warp_loops = seconds_fades = 0
+    timelines = {e.get("id"): e for e in root.iter() if e.tag in ("Notes", "Audio", "Warps", "Clips", "Lanes") and e.get("id")}
+    local_seconds = _clip_tree.containers(root, timelines, require, resolve)
+    nested = nested_lanes = warp_loops = seconds_fades = 0
     budget = LIMIT
     references = bounds = warped = seconds_groups = 0
     points = 0
@@ -69,7 +69,8 @@ def inspect(root, clock, require, *, resolve=False):
                 require(not in_seconds, "unsupported", "EMPTY_CLOCK", path)
                 continue
             content = timelines[ref] if ref else clip[0]
-            nested += int(content.tag == "Clips")
+            nested += int(content.tag in ("Clips", "Lanes"))
+            nested_lanes += int(content.tag == "Lanes")
             seconds_fades += int(clip.get("fadeTimeUnit") == "seconds")
             audio = content.tag == "Audio"
             if clips in local_seconds:
@@ -124,9 +125,18 @@ def inspect(root, clock, require, *, resolve=False):
                     visible.set("playStart", decimal(offset))
                     warp_window(visible, require, path, length)
     result = dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
+    direct = sum(len(lane.findall("Notes")) for lane in root.iter("Lanes"))
+    overrides = sum(1 for el in root.iter() if el.tag in ("Notes", "Audio", "Clips", "Warps")
+                    and "track" in el.attrib)
+    if direct:
+        result["directNotes"] = direct
+    if overrides:
+        result["trackOverrides"] = overrides
+    if nested_lanes:
+        result["nestedLanes"] = nested_lanes
     if seconds_fades:
         result["secondsFades"] = seconds_fades
-    if nested or warp_loops or seconds_fades:
+    if nested or warp_loops or seconds_fades or direct or overrides:
         result.update(nestedClips=nested, warpLoops=warp_loops)
         if resolve:
             result["expandedClips"] = _clip_tree.expand(root, clock, require)

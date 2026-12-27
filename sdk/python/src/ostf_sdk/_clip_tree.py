@@ -24,7 +24,7 @@ def passes(clip, visible_start, visible_end, require, path):
         offset = left
 
 
-def containers(root, timelines, require):
+def containers(root, timelines, require, resolve):
     """Check every inline or referenced clip list for cycles, including silent branches."""
     active, depths, local_seconds = set(), {}, set()
 
@@ -35,12 +35,18 @@ def containers(root, timelines, require):
             return depths[group]
         active.add(group)
         height = 1
-        for clip in group:
-            ref = clip.get("reference")
-            if not ref and not len(clip):
-                continue
-            child = timelines[ref] if ref else clip[0]
-            if child.tag == "Clips":
+        for item in group:
+            if group.tag == "Lanes":
+                if item.tag == "Points":
+                    require(not resolve, "unsupported", "LANE_CONTENT", "/project/Arrangement/Lanes/Points")
+                    continue
+                child = item
+            else:
+                ref = item.get("reference")
+                if not ref and not len(item):
+                    continue
+                child = timelines[ref] if ref else item[0]
+            if child.tag in ("Clips", "Lanes"):
                 require(group.get("timeUnit") != "seconds", "unsupported", "NESTED_CLOCK", "/project/Arrangement")
                 if child.get("timeUnit") == "seconds":
                     local_seconds.add(child)
@@ -75,7 +81,32 @@ def expand(root, clock, require):
             at = beat(origin+dest)
             yield at-start, offset, beat(origin+dest+span)-at
 
-    def emit(clip, origin, lower, upper, enabled, name, path, out, parents=(), local_seconds=False):
+    # Keep virtual wrappers separate from the input until every reference has been read.
+    wrappers, virtual = {}, set()
+
+    def lists(node, track, path=None):
+        # Stop at Clips. Their content is visited only within its playback window.
+        if path is not None:
+            charge(path)
+        if node.tag == "Clips":
+            yield node, track
+            return
+        if node.tag == "Notes":
+            if node not in wrappers:
+                group = ET.Element("Clips")
+                stop = max((Fraction(n.attrib["time"]) + Fraction(n.attrib["duration"])
+                            for n in node), default=0)
+                if stop:
+                    ET.SubElement(group, "Clip", time="0", duration=str(float(stop))).append(node)
+                wrappers[node] = group
+                virtual.add(group)
+            yield wrappers[node], track
+            return
+        for item in node:
+            if item.tag in ("Lanes", "Clips", "Notes"):
+                yield from lists(item, node.get("track", track), path)
+
+    def emit(clip, origin, lower, upper, enabled, name, path, out, track, parents=(), local_seconds=False):
         nonlocal remaining
         charge(path)
         ref = clip.get("reference")
@@ -103,7 +134,16 @@ def expand(root, clock, require):
             require(remaining >= 0, "limit", "EXPANSION", path)
             out.append(result)
             return
-        container = child.tag == "Clips"
+        container = child.tag in ("Clips", "Lanes")
+        if not container:
+            target = child.get("track", track)
+            if child.tag == "Warps":
+                require(child[0].get("track", target) == target,
+                        "unsupported", "WARP_TRACK", path)
+            if target != track:
+                out = routed.setdefault(target, [])
+            if parents or child in wrappers:
+                require(target is not None, "unsupported", "MISSING_TRACK", path)
         split = container or child.tag == "Warps"
         if child.tag == "Audio":
             split = "loopStart" in clip.attrib
@@ -120,9 +160,12 @@ def expand(root, clock, require):
             charge(path)
             pos = start + dest
             if container:
-                for nested in child:
-                    emit(nested, pos-offset, pos, pos+length, enabled, name, path, out, edges,
-                         child.get("timeUnit") == "seconds")
+                for group, target in lists(child, track, path):
+                    target = group.get("track", target)
+                    destination = out if track == target else routed.setdefault(target, [])
+                    for nested in group:
+                        emit(nested, pos-offset, pos, pos+length, enabled, name, path,
+                             destination, target, edges, group.get("timeUnit") == "seconds")
                 continue
             if child not in sizes:
                 sizes[child] = len(ET.tostring(child, encoding="utf-8"))
@@ -162,22 +205,42 @@ def expand(root, clock, require):
             require(remaining >= 0, "limit", "EXPANSION", path)
             copy = deepcopy(child)
             for item in copy.iter():
+                item.attrib.pop("track", None)
                 item.attrib.pop("id", None)
             result.append(copy)
             out.append(result)
 
+    arrangement = root.find("Arrangement/Lanes")
+    routed, existing = {}, {}
+    for group, inherited in lists(arrangement, None):
+        track = group.get("track", inherited)
+        if group in virtual:
+            out = routed.setdefault(track, [])
+        else:
+            original = []
+            existing.setdefault(inherited, original)
+            outputs.append((group, original))
+            out = original if track == inherited else routed.setdefault(track, [])
+        for i, clip in enumerate(group):
+            end = Fraction(clip.attrib["time"]) + Fraction(clip.attrib["duration"])
+            local = group.get("timeUnit") == "seconds"
+            emit(clip, 0, 0, beat(end) if local else end,
+                 True, None, f"project.xml//Clips/Clip[{i+1}]", out, track, local_seconds=local)
     for lane in root.iter("Lanes"):
-        for group in lane.findall("Clips"):
-            out = []
-            for i, clip in enumerate(group):
-                end = Fraction(clip.attrib["time"]) + Fraction(clip.attrib["duration"])
-                local = group.get("timeUnit") == "seconds"
-                emit(clip, 0, 0, beat(end) if local else end,
-                     True, None, f"project.xml//Clips/Clip[{i+1}]", out, local_seconds=local)
-            outputs.append((group, out))
+        for notes in lane.findall("Notes"):
+            lane.remove(notes)
+    for track, clips in routed.items():
+        if not clips:
+            continue
+        if track in existing:
+            existing[track].extend(clips)
+        else:
+            lane = ET.SubElement(arrangement, "Lanes", track=track)
+            outputs.append((ET.SubElement(lane, "Clips"), clips))
     for group, out in outputs:
         group[:] = out
         if group.get("timeUnit") == "seconds":
             group.set("timeUnit", "beats")
         group.attrib.pop("id", None)
+        group.attrib.pop("track", None)
     return sum(len(out) for _, out in outputs)
