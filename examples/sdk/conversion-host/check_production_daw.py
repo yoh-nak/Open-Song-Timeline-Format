@@ -140,7 +140,61 @@ def check_recordings():
     print("One recording track, no notes, two regions and timeline tail matched")
 
 
+def note_mix():
+    """Two note tracks and a master with no media, carrying step and linear pan."""
+    with ZipFile(BytesIO(fixture(add_pan))) as z:
+        members = {k: z.read(k) for k in z.namelist() if k != "audio/take.wav"}
+    score = score_fixture()
+    session = json.loads(members["session.json"])
+    session["score"]["sha256"] = sha256(score).hexdigest()
+    session["channels"].pop(2)
+    session["channels"][1].update(mute=True, gainDb=-3)
+    session["automation"][1]["target"]["channelId"] = "stript1"
+    session.update(assets=[], audioRegions=[])
+    manifest = json.loads(members["manifest.json"])
+    manifest.update(assets=[], bindings=[])
+    manifest["score"]["sha256"] = sha256(score).hexdigest()
+    members["score.ostf"] = score
+    members["session.json"] = json.dumps(session).encode()
+    manifest["documents"][0]["sha256"] = sha256(members["session.json"]).hexdigest()
+    members["manifest.json"] = json.dumps(manifest).encode()
+    buf = BytesIO()
+    with ZipFile(buf, "w") as z:
+        for name, data in members.items():
+            z.writestr(ZipInfo(name), data)
+    return buf.getvalue()
+
+
+def with_notes(route):
+    return dict(route, options=dict(route.get("options", {}), allowNoteOnly=True))
+
+
+def verify_notes(package):
+    from check_score_daw import projection
+    with ZipFile(BytesIO(package)) as z:
+        assert projection(z.read("score.ostf")) == projection(score_fixture())
+        session = json.loads(z.read("session.json"))
+        assert not session["audioRegions"] and not session["assets"]
+        assert not any(n.endswith(".wav") for n in z.namelist())
+        first, second, master = session["channels"]
+        assert abs(first["gainDb"] + 6) < 1e-5 and abs(first["pan"] + .25) < 1e-6
+        assert abs(second["gainDb"] + 3) < 1e-5 and second["mute"]
+        assert master["kind"] == "master"
+        expected = {}
+        add_pan(expected)
+        for curve, ref, channel in zip(session["automation"], expected["automation"], (first, second), strict=True):
+            assert curve["points"] == ref["points"] and curve["interpolation"] == ref["interpolation"]
+            assert curve["target"]["channelId"] == channel["id"]
+
+
 def check():
+    _, notes = worker.prepare(with_notes(EXPORT), note_mix())
+    for target, route in (("ostfp@1.2.0", LEGACY), ("ostfp@2.0.0", EXPORT)):
+        _, package = worker.prepare(with_notes(dict(IMPORT, target=target)), notes)
+        verify_notes(package)
+        report, notes = worker.prepare(with_notes(route), package)
+        assert report["report"]["notes"] == 4 and report["report"]["audioRegions"] == 0
+    print("Four notes, two pan curves, mute and levels matched without media")
     check_recordings()
     for standalone in (False, True):
         source = fixture(add_pan, standalone=standalone)

@@ -856,6 +856,25 @@ class Worker(unittest.TestCase):
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
 
+    def test_production_note_mix(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as mix
+        src = mix.note_mix()
+        self.failure(mix.EXPORT, src, "unsupported", "NO_AUDIO")
+        route = mix.with_notes(mix.EXPORT)
+        _, daw = convert(route, src)
+        self.failure(mix.IMPORT, daw, "unsupported", "NO_AUDIO")
+        for req, data in ((route, src), (mix.with_notes(mix.IMPORT), daw)):
+            self.failure(dict(req, options=dict(req["options"], allowNoteOnly=1)), data, "invalid", "OPTION")
+        for target, out in (("ostfp@1.2.0", mix.LEGACY), ("ostfp@2.0.0", mix.EXPORT)):
+            _, package = convert(mix.with_notes(dict(mix.IMPORT, target=target)), daw)
+            mix.verify_notes(package)
+            self.failure(out, package, "unsupported", "NO_AUDIO")
+            _, daw = convert(mix.with_notes(out), package)
+        unused = mix.fixture(lambda session: session["audioRegions"].clear())
+        self.failure(route, unused, "unsupported", "UNUSED_AUDIO")
+
     def test_production_audio_only(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

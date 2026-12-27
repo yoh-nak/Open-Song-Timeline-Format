@@ -760,7 +760,7 @@ Use `options.profile="score-daw-v1"` in both directions. Export selects up to 64
 - Español · Intercambie grabaciones y notas en pistas separadas. La ruta 1.2 incluye audio por defecto. En 2.0 use `--production-daw` para incluirlo. Ambas ediciones conservan el panorama por pasos o lineal. Cambian los identificadores y nombres de región. Las extensiones del anfitrión en 1.2 bloquean la exportación salvo omisión expresa con aviso.
 - 简体中文 · 分轨交换录音和音符。OSTFP 1.2 默认包含音频。2.0 需指定 `--production-daw` 才包含音频。两版均可往返保留阶梯或线性声像。原标识和区间名会变化。1.2 遇到宿主扩展时默认停止，明确选择省略时会提示损失。
 
-The 1.2 route checks the 5.2 score and Production Session 0.5 hashes, asset bindings, WAV bytes, channel references and crop bounds. Only one production document and local embedded sources are supported. No external file is loaded. A single recording can feed several regions. The writer builds new documents from clips, limits meter components to 64 and rechecks every member. These checks cover the projection, not every legacy schema rule.
+The 1.2 route checks the 5.2 score and Production Session 0.5 hashes, asset bindings, WAV bytes, channel references and crop bounds. Only one production document is supported. Audio sources, if present, must be embedded. No external file is loaded. A single recording can feed several regions. The writer builds new documents from clips, limits meter components to 64 and rechecks every member. These checks cover the projection, not every legacy schema rule.
 
 ```sh
 python check_production_daw.py --large-media
@@ -773,7 +773,7 @@ python -m ostf_sdk.conversion_demo ./client.exe mixed.dawproject dawproject@1.0 
 
 The demo compares preview and acceptance in memory. Hosts own saving. The optional large test uses 6 MiB of deterministic noise as a byte fixture. Do not audition it. It checks the default frame refusal and both package targets in large mode. Inspect the route's `productionProfile` on export and `profile` on import. The published 1.1.29 package predates this addition. Existing score-only defaults are unchanged. Existing score clock and gate limits apply, including an import grid tolerance of 0.000001 tick. Pass the original PPQ explicitly when known. Import defaults to 480 PPQ and a project ID derived from the first 24 hex characters of the input SHA-256.
 
-Use one matching Production Session with direct master outputs or [stereo routing](#production-routing), at least one native or [fitted](#production-timing) mono or stereo PCM WAV region and optional melodic notes on separate tracks. See [recordings without notes](#recordings-only). Track-linked and independent audio channels export. Import produces track-linked channels. Up to 64 regular tracks, 64 WAV assets and 256 regions within the frame budget. Use `--large-media` on both ends for the larger limits above. Check bindings and hashes before export. The output is a new projection. Keep the original for other companions, unused media, original IDs, colors, lyrics and expression. No plug-in or audible playback claim.
+Use one matching Production Session with direct master outputs or [stereo routing](#production-routing), by default at least one native or [fitted](#production-timing) mono or stereo PCM WAV region and optional melodic notes on separate tracks. See [recordings without notes](#recordings-only) and [notes without recordings](#note-mix). Track-linked and independent audio channels export. Import produces track-linked channels. Up to 64 regular tracks, 64 WAV assets and 256 regions within the frame budget. Use `--large-media` on both ends for the larger limits above. Check bindings and hashes before export. The output is a new projection. Keep the original for other companions, unused media, original IDs, colors, lyrics and expression. No plug-in or audible playback claim.
 
 | Fixture | Expected after reopening |
 |---|---|
@@ -882,3 +882,29 @@ python -m ostf_sdk.conversion_demo ./client.exe mic.dawproject dawproject@1.0 os
 | 4200–7680 | None | Empty tail, 3.625 beats |
 
 The two-track boundary test uses the same WAV with an independent second channel. It ends at tick 4200 with exactly two audio clips. Both editions reuse one embedded WAV. These checks compare file content. They do not measure playback.
+
+<a id="note-mix"></a>
+## DAWproject 1.0 ↔ OSTFP 1.2 / 2.0 · allowNoteOnly
+
+- 日本語　録音のない曲でも、ノートと一緒にミキサー設定を渡せます。両方向で `--allow-note-only` を指定します。OSTFP 2.0からの書き出しには `--production-daw` も必要です。音源やプラグインは移りません。
+- English · Keep mixer settings with notes when there are no recordings. Pass `--allow-note-only` both ways. Also select `--production-daw` for 2.0 export. Instruments and plug-ins are outside this exchange.
+- Español · Conserve la mezcla junto con las notas sin grabaciones. Use `--allow-note-only` en ambas direcciones y añada `--production-daw` para exportar desde 2.0. No se transfieren instrumentos ni complementos.
+- 简体中文 · 无录音时也可随音符交换混音设置。双向均需指定 `--allow-note-only`，从 2.0 导出时还需 `--production-daw`。不传输乐器或插件。
+
+Check the production route's options for `allowNoteOnly` (boolean, default false). Without it, a production conversion with no recordings returns `NO_AUDIO`. With it, a session without recordings needs notes (`NO_NOTES`), no unreferenced session audio (`UNUSED_AUDIO` on export) and the usual channel bindings. Non-boolean input fails with `OPTION`. Existing audio paths remain active when recordings exist. A bare score still uses the score route. Review the projection and loss warnings before accepting.
+
+```sh
+python check_production_daw.py
+python -c "import check_production_daw as t; b=t.note_mix(); open('parts.ostfp','xb').write(b); open('parts.dawproject','xb').write(t.worker.prepare(t.with_notes(t.EXPORT),b)[1])"
+python -m ostf_sdk.conversion_demo ./client.exe parts.ostfp ostfp@2.0.0 dawproject@1.0 --production-daw --allow-note-only --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe parts.dawproject dawproject@1.0 ostfp@1.2.0 --ppq 960 --allow-note-only --accept-loss
+```
+
+[Fixture](check_production_daw.py) · Windows x64 · 960 PPQ · 4 notes · 0 WAV
+
+| Track | Gain | Pan | Mute |
+|---|---|---|---|
+| Part 1 | −6 dB | Step | Off |
+| Part 2 | −3 dB | Linear | On |
+
+The fixture compares gain within 0.00001 dB, static pan within 0.000001 and the six automation points exactly. Both package versions are reopened. No playback claim.

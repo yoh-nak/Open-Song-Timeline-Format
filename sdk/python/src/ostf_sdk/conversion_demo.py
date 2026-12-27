@@ -32,6 +32,8 @@ def main():
     daw = parser.add_mutually_exclusive_group()
     daw.add_argument("--score-daw", action="store_true")
     daw.add_argument("--production-daw", action="store_true")
+    parser.add_argument("--allow-note-only", action="store_true",
+                        help="Allow a production session with notes and mixer but no recordings.")
     parser.add_argument("--render-regions", action="store_true")
     parser.add_argument("--silence-muted-prints", action="store_true",
                         help="With --render-regions, write silence for muted prints only. Shared sources may remain.")
@@ -75,6 +77,8 @@ def main():
             fields.setdefault("options", {})["profile"] = "score-daw-v1"
         if args.silence_muted_prints:
             fields.setdefault("options", {})["silenceMutedPrints"] = True
+        if args.allow_note_only:
+            fields.setdefault("options", {})["allowNoteOnly"] = True
         if args.render_regions:
             fields.setdefault("options", {})["renderRegions"] = True
         if args.ppq is not None:

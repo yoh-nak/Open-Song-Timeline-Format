@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNoteMixV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "c3dc06f532a704a39b685b7db5cf7a4313c5f066",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "4798d87dcdcc8ae0faf4a77e8f73d5dcbd487fc3439af2c422fbe05ce5cdb170",
+    "localImportZipSha256": "5307d17284ef6b8861ad54bcf6523f62577c5ddb585532f7058ebedc458a2a66",
+    "scope": "Development after 1.1.29. Opt-in allowNoteOnly on production-daw-v1 both ways for DAWproject 1.0 and OSTFP 1.2.0/2.0.0. Four notes, no WAV, mixer and automation. No change to score-only routes or default NO_AUDIO.",
+    "checks": [
+      "Windows x64 CPython 3.12 MSVC C++20. Installed wheel 74 passes and 3 optional skips, extras 77 worker passes, CLI 10, render 5, C++ 90 matches, catalog 13.",
+      "examples/sdk/conversion-host/check_production_daw.py: two tracks and master, 960 PPQ, 4 notes, step and linear pan 6 points, mute, gain. Native DAWproject resave matched including both XSDs. Temporary test copy with three supplemental cases, 90 routes at d14e19e12ddc5be4c4db2961a29345ff1221621e.",
+      "Native editable 1.2 open and save, edited pitch 60 to 61, projected via SDK DAWproject to 2.0. All four notes, clock and mix matched. Native recording-only 1.2 resave preserved two regions and shared WAV through same projection. GUI and macOS arm64 unverified."
+    ],
+    "remaining": "Normal open and save still use native code. No external DAW playback claim. Hybrid tracks, plug-ins, general mixer automation outside profile. PDF recognition excluded.",
+    "next": "Compare enabled vocal parts, lyrics and project export options against native file writers. Host must negotiate allowNoteOnly. Reproduce with python examples/sdk/conversion-host/check_production_daw.py."
+  },
   "conversionRecordingOnlyV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "8494b6ad11087f9222287cd453b30b3988d0b8ce",

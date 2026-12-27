@@ -27,7 +27,9 @@ def convert(req, data, score, path, budget, require):
     silence = opts.get("silenceMutedPrints", False)
     require(type(silence) is bool and (not silence or printing),
             "invalid", "OPTION", "/options/silenceMutedPrints")
-    allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints"}
+    allow_notes = opts.get("allowNoteOnly", False)
+    require(type(allow_notes) is bool, "invalid", "OPTION", "/options/allowNoteOnly")
+    allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints", "allowNoteOnly"}
     if legacy:
         allowed.add("omitHostExtensions")
     require(set(opts) <= allowed and "trackIds" not in req,
@@ -36,7 +38,7 @@ def convert(req, data, score, path, budget, require):
     limits = OstfpLimits(budget, 256, budget)
     if legacy:
         from ._legacy_production import read
-        doc, session, placements, bindings = read(data, limits, score, require)
+        doc, session, placements, bindings = read(data, limits, score, require, allow_notes=allow_notes)
         require(type(opts.get("omitHostExtensions", False)) is bool, "invalid", "OPTION", "/options/omitHostExtensions")
         require(not session.get("hostExtensions") or opts.get("omitHostExtensions"),
                 "unsupported", "SESSION_STATE", doc+"#/hostExtensions")
@@ -52,7 +54,9 @@ def convert(req, data, score, path, budget, require):
     for field in ("devices", "audioTakeGroups", "sidechainConnections"):
         require(not session.get(field), "unsupported", "SESSION_STATE", doc+"#/"+field)
     regions = session.get("audioRegions", [])
-    require(regions, "unsupported", "NO_AUDIO", doc)
+    require(isinstance(regions, list), "invalid", "ARRAY", doc+"#/audioRegions")
+    require(regions or allow_notes, "unsupported", "NO_AUDIO", doc)
+    require(regions or not session.get("assets"), "unsupported", "UNUSED_AUDIO", doc+"#/assets")
     require(len(regions) <= 256, "limit", "AUDIO_WINDOWS", doc)
     for i, region in enumerate(regions):
         rp = f"{doc}#/audioRegions/{i}"
@@ -69,7 +73,7 @@ def convert(req, data, score, path, budget, require):
     source = "ostf@5.2.0" if legacy else score_daw.CORE
     meta, notes = score_daw.convert(source, archive.DAW, score, None,
                                     dict(profile=score_daw.PROFILE, missingVelocity=opts.get("missingVelocity", 92)),
-                                    require, has_audio=True)
+                                    require, has_audio=bool(regions))
     model = archive.unpack(notes, require)
     _, root = archive.pack(model, require)
     structure = root.find("Structure")

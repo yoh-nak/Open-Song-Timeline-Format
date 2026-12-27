@@ -56,7 +56,7 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     ppq = opts.get("ppq", 480)
@@ -66,7 +66,9 @@ def convert(req, data, budget, require):
     large = budget > LIMIT
     model = archive.unpack(data, require, large=large)
     _, root = archive.pack(model, require, large)
-    require(model["assets"], "unsupported", "NO_AUDIO", "/assets")
+    allow_notes = opts.get("allowNoteOnly", False)
+    require(type(allow_notes) is bool, "invalid", "OPTION", "/options/allowNoteOnly")
+    require(model["assets"] or allow_notes, "unsupported", "NO_AUDIO", "/assets")
     printing = opts.get("renderRegions", False)
     require(type(printing) is bool, "invalid", "OPTION", "/options/renderRegions")
     issues = []
@@ -240,11 +242,11 @@ def convert(req, data, budget, require):
                             region[field+"Ticks"] = fade
                 regions.append(region)
                 c.remove(c[0])
-    require(regions and len(files) == len(model["assets"]), "unsupported", "LAYOUT", "/project")
-    score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn, has_audio=True)
+    require((regions or allow_notes) and len(files) == len(model["assets"]), "unsupported", "LAYOUT", "/project")
+    score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn, has_audio=bool(regions))
     require(all(row["points"][-1]["atTick"] <= score["timeline"]["duration"] for row in automation),
             "unsupported", "PAN_END", "/project/Arrangement")
-    score_daw.project(score, None, 92, require, warn, has_audio=True)
+    score_daw.project(score, None, 92, require, warn, has_audio=bool(regions))
 
     def encode(obj):
         return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()

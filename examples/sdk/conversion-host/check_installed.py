@@ -81,6 +81,14 @@ def check(client):
         package_input.write_bytes(worker.prepare(dict(mixed.IMPORT, target="ostfp@1.2.0"), incoming.read_bytes())[1])
         run([package_input, "ostfp@1.2.0", worker.DAW, "--accept-loss"])
         run([incoming, worker.DAW, "ostfp@2.0.0", "--ppq", "960", "--accept-loss"])
+        package_input.write_bytes(mixed.note_mix())
+        run([package_input, "ostfp@2.0.0", worker.DAW, "--production-daw", "--allow-note-only", "--accept-loss"])
+        incoming.write_bytes(worker.prepare(mixed.with_notes(mixed.EXPORT), package_input.read_bytes())[1])
+        for target in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            run([incoming, worker.DAW, target, "--ppq", "960", "--allow-note-only", "--accept-loss"])
+        package_input.write_bytes(worker.prepare(mixed.with_notes(dict(mixed.IMPORT, target="ostfp@1.2.0")),
+                                                 incoming.read_bytes())[1])
+        run([package_input, "ostfp@1.2.0", worker.DAW, "--allow-note-only", "--accept-loss"])
         import check_production_timing as timing
         package_input.write_bytes(timing.gain(timing.source()))
         run([package_input, "ostfp@2.0.0", worker.DAW, "--production-daw", "--render-regions", "--accept-loss"])

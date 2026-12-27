@@ -19,7 +19,7 @@ class Window:
     source_frame_count: int
 
 
-def read(data, limits, score, require):
+def read(data, limits, score, require, *, allow_notes=False):
     members = read_zip(ByteSequence.capture(data, limits.max_archive_bytes), limits)
     manifest = json.loads(members["manifest.json"].copy_bytes())  # already checked by extract()
     docs = manifest["documents"]
@@ -56,7 +56,7 @@ def read(data, limits, score, require):
             result[key] = row
         return result
 
-    require(session.get("audioRegions"), "unsupported", "NO_AUDIO", doc)
+    require(session.get("audioRegions") or allow_notes, "unsupported", "NO_AUDIO", doc)
     require(isinstance(session.get("automation", []), list), "invalid", "ARRAY", doc+"#/automation")
     assets = index(manifest["assets"], "manifest.json#/assets", 64)
     sources = index(session["assets"], doc+"#/assets", 64)
