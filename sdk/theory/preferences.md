@@ -1,10 +1,12 @@
-# Chord resolution and voicing preferences · Theory 0.16.0-rc.1
+# Chord resolution and voicing preferences · Theory 0.17.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Audio triad evidence](audio.md#en)
 
 [Scale review and reference selection](choice.md#en)
 
@@ -15,6 +17,8 @@ Review a chord before applying a scale. Explicit intervals take precedence. Comp
 
 <a id="ja"></a>
 
+[音声からの三和音推定](audio.md#ja)
+
 [スケールの確認と比較候補の選択](choice.md#ja)
 
 [スケールの判定条件と比較試聴の音選び](selection.md#ja)
@@ -24,6 +28,8 @@ Review a chord before applying a scale. Explicit intervals take precedence. Comp
 
 <a id="es"></a>
 
+[Estimación de tríadas en audio](audio.md#es)
+
 [Revisión y selección de escalas de referencia](choice.md#es)
 
 [Reglas de escalas y alturas de comparación](selection.md#es)
@@ -32,6 +38,8 @@ Review a chord before applying a scale. Explicit intervals take precedence. Comp
 Revisa las escalas según el acorde siguiente. Se respetan los intervalos escritos. Compara la omisión deliberada de la fundamental con una omisión forzada. Revisa las notas ajenas.
 
 <a id="zh"></a>
+
+[音频三和弦估计](audio.md#zh)
 
 [音阶复核与参照选择](choice.md#zh)
 

@@ -1,25 +1,33 @@
-# Scale review and reference selection · Theory 0.16.0-rc.1
+# Scale review and reference selection · Theory 0.17.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Audio triad evidence](audio.md#en)
 ## Scale review and reference selection
 
 Review a scale against a chord with no third. When no authored key is present either, show a provisional interpretation. A saved scale can serve as the reference even outside the ranked list.
 
 <a id="ja"></a>
+
+[音声からの三和音推定](audio.md#ja)
 ## スケールの確認と比較候補の選択
 
 第3音がなく、キーも指定されていなければ、スケールの解釈を暫定とします。保存済みのスケールは候補一覧になくても比較の基準にできます。音の並びだけが異なる候補は比較相手から外します。
 
 <a id="es"></a>
+
+[Estimación de tríadas en audio](audio.md#es)
 ## Revisión y selección de escalas de referencia
 
 Si faltan la tercera y la tonalidad escrita, la interpretación es provisional. Una escala guardada puede usarse como referencia aunque no esté en la lista. El orden de las notas no cambia la colección.
 
 <a id="zh"></a>
+
+[音频三和弦估计](audio.md#zh)
 ## 音阶复核与参照选择
 
 如果和弦没有三音且未指定调性，分析结果仅供参考。已保存的音阶即使不在候选列表中，也可用作参照。仅音序不同的候选不会被选作对比。

@@ -1,10 +1,12 @@
-# Scale rules and comparison pitches · Theory 0.16.0-rc.1
+# Scale rules and comparison pitches · Theory 0.17.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
 Machine-assisted text · 機械支援 · Traducción asistida · 机器辅助编写
 
 <a id="en"></a>
+
+[Audio triad evidence](audio.md#en)
 
 [Scale review and reference selection](choice.md#en)
 ## Scale rules and comparison pitches
@@ -13,6 +15,8 @@ Give two scales the same chord backing. Compare the tones unique to each scale f
 
 <a id="ja"></a>
 
+[音声からの三和音推定](audio.md#ja)
+
 [スケールの確認と比較候補の選択](choice.md#ja)
 ## スケールの判定条件と比較試聴の音選び
 
@@ -20,12 +24,16 @@ Give two scales the same chord backing. Compare the tones unique to each scale f
 
 <a id="es"></a>
 
+[Estimación de tríadas en audio](audio.md#es)
+
 [Revisión y selección de escalas de referencia](choice.md#es)
 ## Reglas de escalas y alturas de comparación
 
 Compara dos escalas con el mismo acorde. Se prefieren las notas que distinguen cada escala. El anfitrión define el vocabulario, los pesos, el ritmo y el sonido.
 
 <a id="zh"></a>
+
+[音频三和弦估计](audio.md#zh)
 
 [音阶复核与参照选择](choice.md#zh)
 ## 音阶规则与对比试听选音
