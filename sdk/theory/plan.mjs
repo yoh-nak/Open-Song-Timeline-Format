@@ -1,5 +1,5 @@
 import {chordProfile,scaleNotes} from "./scales.mjs";
-import {analyzeChart,analyzeHarmony} from "./chart.mjs";
+import {analyzeChart,analyzeHarmony,analyzeLanes} from "./chart.mjs";
 
 const phrase = new Set(["major_pent","minor_pent","blues","blues_tonic","song_mode","bebop_major","bebop_dominant"]);
 const inside = new Set(["ionian","dorian","mixolydian","aeolian","locrian","major_pent","minor_pent"]);
@@ -175,6 +175,10 @@ function definition(s) {
 // styleWeights is host-owned data indexed by chord ID and scale ID.
 // No product-specific presets, scripts or network access are required.
 export function planScales(score,options={},style=null) {
+  return planRows(score,options,style,false);
+}
+
+function planRows(score,options,style,interactive) {
   if (!options || typeof options!=="object" || Array.isArray(options)) throw RangeError("Expected options");
   if (style!==null && (typeof style!=="function" || options.styleWeights!==undefined))
     throw RangeError("Supply a host callback or a weight table");
@@ -189,7 +193,7 @@ export function planScales(score,options={},style=null) {
       typeof opts.target!=="string" || !opts.target || !opts.styleWeights ||
       typeof opts.styleWeights!=="object" || Array.isArray(opts.styleWeights))
     throw RangeError("Invalid scale plan options");
-  const rows = analyzeChart(score,{includeContext:true,skipUnknown:true});
+  const rows = interactive ? analyzeLanes(score) : analyzeChart(score,{includeContext:true,skipUnknown:true});
   const entries = selectEntries(score,opts.target);
   validateEntries(entries);
   if (entries.length*rows.length>8000000) throw RangeError("Too many placement comparisons");
@@ -250,7 +254,9 @@ export function planScales(score,options={},style=null) {
     const review = issues.some(x=>["key-change","unresolved-quality","overlap","unsupported"].includes(x)) ? "conflict" :
       row.saved.status==="exact" ? null : conflicts(row.choice) ? "conflict" :
       issues.includes("alternative") ? "alternative" : null;
-    return {id:row.id,startTick:row.startTick,endTick:row.endTick,choice:row.choice.id===null?null:row.choice,review,
+    const details=interactive ? {candidates:row.candidates,chord:row.context.chord,melody:row.melody,noteCount:row.noteCount,
+      keyChanges:row.keyChanges,context:row.context.chord?styleContext(row):null} : {};
+    return {...details,id:row.id,startTick:row.startTick,endTick:row.endTick,choice:row.choice.id===null?null:row.choice,review,
       chordClasses:row.harmony.pcs,guideClasses:row.harmony.guides,reference:row.saved.scale??ranked[0]?.scale??null,
       saved:row.saved.status,ranked,action,issues,proposal};
   });
@@ -354,4 +360,98 @@ export function inspectSelection(rows,id,candidateId,pinned=null) {
     moves.sort((a,b)=>a.kind===b.kind?Math.abs(a.delta)-Math.abs(b.delta):a.kind==="guide"?-1:1);
   }
   return {added,common,removed,matrix,moves:moves.slice(0,8),adjacent:current.endTick===next?.startTick};
+}
+
+// Hosts resolve enabled notes and source clocks before submitting pitched
+// gates. Sort once, then binary-search sustained gates on every selection.
+export function indexPitchGates(parts) {
+  if (!Array.isArray(parts)) throw RangeError("Expected pitched parts");
+  const seen=new Set();
+  const index=parts.map(({id,gates})=>{
+    if (typeof id!=="string" || !id || seen.has(id) || !Array.isArray(gates))
+      throw RangeError("Invalid or duplicate part");
+    seen.add(id);
+    let through=0;
+    const notes=gates.map(({pitch,startTick,endTick})=>{
+      if (!Number.isInteger(pitch) || pitch<0 || pitch>127 ||
+          !Number.isSafeInteger(startTick) || !Number.isSafeInteger(endTick) ||
+          startTick<0 || endTick<=startTick) throw RangeError("Invalid pitched gate");
+      return {startTick,endTick,pc:pitch%12};
+    }).sort((a,b)=>a.startTick-b.startTick);
+    for (const n of notes) n.through=through=Math.max(through,n.endTick);
+    return {id,notes};
+  });
+  return (startTick,endTick,pcs)=>{
+    if (!Number.isSafeInteger(startTick) || !Number.isSafeInteger(endTick) ||
+        startTick<0 || endTick<=startTick || !Array.isArray(pcs) || !pcs.length ||
+        pcs.length>12 || !pcs.every(p=>Number.isInteger(p)&&p>=0&&p<12) ||
+        new Set(pcs).size!==pcs.length) throw RangeError("Invalid range or pitch classes");
+    const mask=new Set(pcs);
+    return index.map(({id,notes})=>{
+      let first=0, last=notes.length, inside=0, total=0;
+      while (first<last) {
+        const mid=Math.floor((first+last)/2);
+        if (notes[mid].through<=startTick) first=mid+1;
+        else last=mid;
+      }
+      const outside=new Set();
+      for (let i=first;i<notes.length && notes[i].startTick<endTick;i++) {
+        const n=notes[i];
+        const ticks=Math.min(endTick,n.endTick)-Math.max(startTick,n.startTick);
+        if (ticks<=0) continue;
+        total+=ticks;
+        if (!Number.isSafeInteger(total)) throw RangeError("Unsafe aggregate tick weight");
+        if (mask.has(n.pc)) inside+=ticks;
+        else outside.add(n.pc);
+      }
+      return {id,inside,total,percent:total?Math.round(100*inside/total):-1,
+        outside:[...outside].sort((a,b)=>a-b)};
+    });
+  };
+}
+
+function describeCandidate(row,rank) {
+  const s=rank.scale;
+  const notes=scaleNotes(s.mode,s.tonic,row.chord);
+  const root=rootOf(row.chord.root);
+  const absolute=offsets=>offsets.map(n=>mod(root+n));
+  const flags=[];
+  if (s.missing.length) flags.push("missing-chord");
+  if (s.extra.length) flags.push("missing-color");
+  if (s.melOutside.length) flags.push("outside-melody");
+  if (row.context.intervals.includes(7) && !s.pcs.includes(mod(root+7))) flags.push("missing-fifth");
+  if (row.context.intervals.includes(4) && s.pcs.includes(mod(root+5))) flags.push("natural-eleventh");
+  if (s.id.startsWith("bebop")) flags.push("passing-tone");
+  if (s.mode==="blues" && row.context.family==="dominant") flags.push("cross-relation");
+  return {...rank,notes,flags,intervals:notes.map(n=>n.interval),
+    missingClasses:absolute(s.missing),missingColors:absolute(s.extra)};
+}
+
+// The returned view is a snapshot. Selection and pinning never mutate the
+// host or rerun the path search. Use a new view when the source changes.
+export function reviewScales(lanes,options={},style=null) {
+  const rows=planRows(lanes,options,style,true);
+  const byId=new Map(rows.map(r=>[r.id,r]));
+  const summaries=rows.map(r=>({id:r.id,startTick:r.startTick,endTick:r.endTick,
+    choice:r.choice?.id??null,review:r.review,issues:r.issues,action:r.action}));
+  const copy=value=>JSON.parse(JSON.stringify(value));
+  function rowFor(id) {
+    const row=byId.get(id);
+    if (!row) throw RangeError("Unknown chord ID");
+    return row;
+  }
+  return {
+    summaries:copy(summaries),
+    candidates(id) {
+      const row=rowFor(id);
+      const {candidates,...detail}=row;
+      return copy({...detail,ranked:row.ranked.map((rank,i)=>{
+        const originalIndex=candidates.indexOf(rank.scale);
+        return {...describeCandidate(row,rank),originalIndex,rankChange:originalIndex-i};
+      })});
+    },
+    inspect(id,candidateId,pinned=null) {
+      return inspectSelection(rows,id,candidateId,pinned);
+    }
+  };
 }

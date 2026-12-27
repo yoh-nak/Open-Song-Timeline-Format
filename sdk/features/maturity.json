@@ -5,19 +5,19 @@
     "target": "../theory/README.md",
     "en": [
       "Chord and scale analysis",
-      "Windows x64 · Studio uses SDK Fit for chord and scale scores. Node 24.24.0 produces matching Core 6 and OSTFP 2 scale reports. Read only, no Clip Choices."
+      "Windows x64 - Studio Fit, cached scale rankings and track fit. Node 24.24.0 matches Core 6 and OSTFP 2 read-only reports. No Clip Choices."
     ],
     "ja": [
       "コード・スケール解析",
-      "Windows x64でStudioがSDKのFitを使い、音の長さを加味してコード・スケールを採点。Node 24.24.0でCore 6とOSTFP 2の全曲レポートが一致。読取専用でClip Choicesは対象外。"
+      "Windows x64でStudioがSDKのFitを使い、音の長さを加味してコード・スケールを採点。Node 24.24.0でCore 6とOSTFP 2の全曲レポートが一致。読取専用でClip Choicesは対象外。 順位の再利用、構成音の差分、トラック別適合率。"
     ],
     "es": [
       "Análisis de acordes y escalas",
-      "Windows x64 · Studio usa Fit para puntuar acordes y escalas. Node 24.24.0 genera informes iguales de Core 6 y OSTFP 2. Solo lectura, sin Clip Choices."
+      "Windows x64 - Fit en Studio, escalas en caché y ajuste por pista. Node 24.24.0 iguala informes Core 6 y OSTFP 2. Solo lectura, sin Clip Choices."
     ],
     "zh": [
       "和弦与音阶分析",
-      "Windows x64 上 Studio 用 SDK Fit 按音长评估和弦与音阶。Node 24.24.0 的 Core 6 和 OSTFP 2 全曲报告一致。只读，不支持 Clip Choices。"
+      "Windows x64 上 Studio 用 SDK Fit 按音长评估和弦与音阶。Node 24.24.0 的 Core 6 和 OSTFP 2 全曲报告一致。只读，不支持 Clip Choices。 缓存排序、音高差异与分轨匹配率。"
     ]
   },
   "score-io": {

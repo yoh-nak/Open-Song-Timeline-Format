@@ -91,6 +91,16 @@ export function analyzeHarmony(chords) {
   return analyzeRows({song:{},timeline:{},tracks:[],harmony:{chords}},false,true);
 }
 
+// An edition-neutral host view contains musical lanes only, never an
+// unvalidated document or a synthetic file version.
+export function analyzeLanes(lanes) {
+  const allowed = ["song","timeline","tracks","harmony","lyrics","specialTracks"];
+  if (!lanes || Object.keys(lanes).some(k=>!allowed.includes(k)) ||
+      !Array.isArray(lanes.harmony?.chords) || !Array.isArray(lanes.tracks))
+    throw RangeError("Expected resolved musical lanes");
+  return analyzeRows({song:{},timeline:{},...lanes},true,true);
+}
+
 function analyzeRows(score,includeContext,skipUnknown) {
   const changes = [...(score.timeline.keyChanges ?? [])].sort((a,b) => a.at-b.at);
   if (changes.some((k,i) => !Number.isSafeInteger(k.at) || k.at < 0 ||

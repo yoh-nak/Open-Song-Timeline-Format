@@ -1,4 +1,4 @@
-# Scale planning · Theory 0.3.0-rc.1
+# Scale planning · Theory 0.4.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Examples](#examples)
 

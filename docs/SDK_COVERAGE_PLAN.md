@@ -5360,7 +5360,7 @@ Python development preview [ostf_sdk.project_sync](../sdk/python/README.md#manag
 
 Python development preview [StoredProjectSession](../sdk/python/README.md#stored-project-sync-preview) adds conditional SQLite saves and confirmed reload to ProjectSession. [Two connections and lost responses](../examples/sdk/tools-editing/README.md#stored-project-sync). No automatic merge, process crash recovery of unsaved edits or independent DAW verification.
 
-[Chord and scale analysis / コード・スケール解析](../sdk/theory/planning.md) · Independent 0.3.0-rc.1. Windows x64 C++17 scoped fits, Node 24.19.0 sequence planning and JUCE 9.0.5 JavaScript host checks. Python SDK 1.1.28 accepts revision 1 additions and rejects stale input. Genre weights are supplied by the host. Track changes remain proposals. Full editor replacement, save and undo are open.
+[Chord and scale analysis / コード・スケール解析](../sdk/theory/review.md) · Independent 0.4.0-rc.1. Windows x64 Node 24.19.0 and JUCE 9.0.5 isolated host. Review resolved lanes, compare pinned pitches and measure per-track gate overlap. Host owns edition handling, style, transport and edits. Complete editor replacement remains open.
 
 
 [Breath layers](../examples/sdk/offline-singing/breath-layer.md) · develop 6fa7fc501 + local edits, Windows x64 CPython 3.12.14. sdk/python/src/ostf_sdk/_breath.py internal and examples/sdk/offline-singing/inhale_preview.py. check_inhale_preview.py and check_breath_layer.py passed. 193 ms matched -40 dBFS, energy centroids 82.60/91.96/69.62 ms. Offline only. Next validate native prepared breath playback. No release.
