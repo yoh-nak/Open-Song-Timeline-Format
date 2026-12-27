@@ -856,6 +856,100 @@ class Worker(unittest.TestCase):
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
 
+    def test_production_routing(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_daw_routing as route
+        route.check()
+        meta, daw = convert(route.EXPORT, route.fixture(route.routed))
+        self.assertEqual(meta["report"]["routing"]["sends"], 2)
+        self.assertIn("ROUTING_REQUIRES_HOST_SUPPORT", {w["code"] for w in meta["warnings"]})
+        model_info, model = convert(dict(source=worker.DAW, target="arrangement@1"), daw)
+        self.assertEqual(model_info["report"]["mixer"]["routing"], meta["report"]["routing"])
+        _, from_model = convert(dict(source="arrangement@1", target=worker.DAW), model)
+        route.check_daw(from_model)
+        caps = {r["target"]: r for r in worker.capabilities()["routes"]
+                if r["source"] == worker.DAW and r["target"].startswith("ostfp@")}
+        self.assertEqual(caps["ostfp@1.2.0"]["sendTypes"], ["post"])
+        self.assertEqual(caps["ostfp@2.0.0"]["sendTypes"], ["pre", "post"])
+        for target in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            _, package = convert(dict(route.IMPORT, target=target), daw)
+            _, exported = convert(route.LEGACY if target == "ostfp@1.2.0" else route.EXPORT, package)
+            route.check_daw(exported)
+
+        def pre(session):
+            route.routed(session)
+            session["channels"][0]["sends"][0].update(preFader=True, enabled=False)
+
+        _, data = convert(route.EXPORT, route.fixture(pre))
+        info, package = convert(route.IMPORT, data)
+        self.assertEqual(info["report"]["routing"]["preFader"], 1)
+        self.assertEqual(info["report"]["routing"]["disabled"], 1)
+        with ZipFile(BytesIO(package)) as z:
+            send = json.loads(z.read("session.json"))["channels"][0]["sends"][0]
+            self.assertTrue(send["preFader"])
+            self.assertFalse(send["enabled"])
+        self.failure(dict(route.IMPORT, target="ostfp@1.2.0"), data, "unsupported", "LEGACY_SEND")
+
+        def boosted(session):
+            route.routed(session)
+            session["channels"][2]["sends"][0]["gainDb"] = 1
+
+        _, data = convert(route.EXPORT, route.fixture(boosted))
+        self.failure(dict(route.IMPORT, target="ostfp@1.2.0"), data, "unsupported", "LEGACY_SEND")
+        _, package = convert(route.IMPORT, data)
+        with ZipFile(BytesIO(package)) as z:
+            send = json.loads(z.read("session.json"))["channels"][2]["sends"][0]
+            self.assertEqual(send["gainDb"], 1)
+
+    def test_production_routing_boundaries(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_daw_routing as route
+
+        def banks(session, count):
+            for i in range(count):
+                session["channels"].append(dict(id=f"bus{i}", kind="bus", outputChannelId="master",
+                    audioChannels=2, gainDb=0, pan=0, mute=False, solo=False, soloSafe=False, deviceIds=[]))
+                session["channels"].append(dict(id=f"room{i}", kind="bus", outputChannelId="master",
+                    audioChannels=2, gainDb=0, pan=0, mute=False, solo=False, soloSafe=False, deviceIds=[]))
+                session["channels"][0].setdefault("sends", []).append(dict(id=f"send{i}",
+                    targetChannelId=f"room{i}", gainDb=-6, preFader=False, enabled=True))
+
+        _, data = convert(route.EXPORT, route.fixture(lambda s: banks(s, 8)))
+        _, package = convert(dict(route.IMPORT, target="ostfp@1.2.0"), data)
+        info, _ = convert(route.LEGACY, package)
+        self.assertEqual(info["report"]["routing"]["submixes"], 8)
+        self.assertEqual(info["report"]["routing"]["returns"], 8)
+        self.failure(route.EXPORT, route.fixture(lambda s: banks(s, 9)), "limit", "BUSES")
+
+        def conflict(session):
+            route.routed(session)
+            session["channels"][0]["sends"][0]["targetChannelId"] = "band"
+
+        self.failure(route.EXPORT, route.fixture(conflict), "unsupported", "BUS_ROLE")
+        _, daw = convert(route.EXPORT, route.fixture(route.routed))
+        with ZipFile(BytesIO(daw)) as z:
+            members = {key: z.read(key) for key in z.namelist()}
+
+        def changed(before, after):
+            out = BytesIO()
+            with ZipFile(out, "w") as z:
+                for name, content in members.items():
+                    if name == "project.xml":
+                        self.assertIn(before, content)
+                        content = content.replace(before, after, 1)
+                    z.writestr(name, content)
+            return out.getvalue()
+
+        self.failure(route.IMPORT, changed(b'destination="effect1"', b'destination="master"'),
+                     "unsupported", "SEND_TARGET")
+        self.failure(route.IMPORT, changed(b'destination="submix1"', b'destination="effect1"'),
+                     "unsupported", "OUTPUT")
+        self.failure(route.IMPORT, changed(b'type="post"', b'type="unknown"'), "unsupported", "SEND")
+        self.failure(route.IMPORT, changed(b'destination="effect1"', b'destination="missing"'),
+                     "invalid", "VALUE")
+
     def test_legacy_production_bindings_and_pan(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

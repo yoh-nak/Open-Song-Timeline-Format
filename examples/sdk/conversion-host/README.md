@@ -773,7 +773,7 @@ python -m ostf_sdk.conversion_demo ./client.exe mixed.dawproject dawproject@1.0 
 
 The demo compares preview and acceptance in memory. Hosts own saving. The optional large test uses 6 MiB of deterministic noise as a byte fixture. Do not audition it. It checks the default frame refusal and both package targets in large mode. Inspect the route's `productionProfile` on export and `profile` on import. The published 1.1.29 package predates this addition. Existing score-only defaults are unchanged. Existing score clock and gate limits apply, including an import grid tolerance of 0.000001 tick. Pass the original PPQ explicitly when known. Import defaults to 480 PPQ and a project ID derived from the first 24 hex characters of the input SHA-256.
 
-Use one matching Production Session with direct master outputs, at least one melodic note and separate native mono or stereo PCM WAV regions. Track-linked and independent audio channels export. Import produces track-linked channels. Up to 64 regular tracks, 64 WAV assets and 256 regions within the frame budget. Use `--large-media` on both ends for the larger limits above. Check bindings and hashes before export. The output is a new projection. Keep the original for other companions, unused media, original IDs, colors, lyrics and expression. No plug-in or audible playback claim.
+Use one matching Production Session with direct master outputs or [stereo routing](#production-routing), at least one melodic note and separate native mono or stereo PCM WAV regions. Track-linked and independent audio channels export. Import produces track-linked channels. Up to 64 regular tracks, 64 WAV assets and 256 regions within the frame budget. Use `--large-media` on both ends for the larger limits above. Check bindings and hashes before export. The output is a new projection. Keep the original for other companions, unused media, original IDs, colors, lyrics and expression. No plug-in or audible playback claim.
 
 | Fixture | Expected after reopening |
 |---|---|
@@ -785,3 +785,31 @@ Use one matching Production Session with direct master outputs, at least one mel
 A note and recording on one track (`HYBRID_TRACK`), nonzero region gain or fitted playback (`REGION_EDIT`), an inconsistent crop (`SOURCE_WINDOW`) and off-grid time (`OFF_GRID` or `FRAME_GRID`) require review. Do not replace a rejected production request with a score-only export. Use the separate arrangement exchange for loops or automation beyond track pan. One pan curve per regular track is supported. DAWproject hold maps to step, linear maps to linear, and normalized pan maps to the range −1 to 1. Mixed interpolation within one curve is refused.
 
 The fixture checks step pan on the first melodic track and linear pan on the recording. Both use ticks 0, 2880 and 4000 with values 0.25, −0.75 and 0.5. Check `report.panCurves` and `report.notPreserved`. For OSTFP 1.2, `options.omitHostExtensions=true` permits loss of private session settings only after the host reviews `HOST_EXTENSIONS_OMITTED`. An invalid digest, unbound WAV or unsupported routing still blocks the conversion.
+
+<a id="production-routing"></a>
+### Stereo routing · ステレオの信号経路 · Enrutamiento estéreo · 立体声路由
+
+[check_daw_routing.py](check_daw_routing.py) · `production-daw-v1` · Windows x64 · C++20 / Python 3.12
+
+- 日本語　複数トラックをまとめて音量調整するサブミックスと、センドで別の量を送るリターンを区別します。各8系統まで、出力先はマスターです。1.2への書き出しはフェーダー後の0 dB以下に限定します。接続先でバスを省略する場合があるため、再生前に出力先とミュートを確認してください。
+- English · Submixes receive the track output. Returns receive an independent send. Up to eight of each feed the master. Export to 1.2 accepts only post-fader sends at or below 0 dB. Check destinations and mutes before playback because a receiving host may discard buses.
+- Español · La submezcla recibe la salida de pista y el retorno recibe un envío independiente. Se admiten hasta ocho de cada tipo con salida al máster. Para 1.2 solo se admiten envíos posteriores al fader de hasta 0 dB. Compruebe destinos y silencios antes de reproducir porque el receptor puede omitir buses.
+- 简体中文 · 子混音接收轨道输出，返回通道接收独立发送。两类各最多八路，均输出到主通道。写入 1.2 时仅支持不超过 0 dB 的推子后发送。接收端可能忽略总线，请在播放前核对输出和静音。
+
+```sh
+python check_daw_routing.py
+python -c "import check_daw_routing as r; open('routed.ostfp','xb').write(r.fixture(r.routed))"
+python -m ostf_sdk.conversion_demo ./client.exe routed.ostfp ostfp@2.0.0 dawproject@1.0 --production-daw --accept-loss
+```
+
+| Source | Output | Post-fader send |
+|---|---|---|
+| Part 1 | Band | Room −9 dB |
+| Part 2 | Master | — |
+| Mic | Band | Room −11 dB |
+| Band (submix) | Master, −3 dB, muted | — |
+| Room (effect return) | Master, −7 dB | — |
+
+The return has no insert. Routing preserves paths and gains and does not synthesize an effect. The worker uses the destination channel ID. One bus cannot receive both outputs and sends. A production bus without incoming edges is classified as a submix. Bus and send identifiers are regenerated. Bus cascades, bus pan or solo, duplicate destinations, sends from buses, and unused DAWproject effect returns are refused. Inputs with unsupported devices still require review.
+
+Check `maxSubmixes`, `maxReturns`, `sendTypes` and target `maxSendDb` on the production route. The 2.0 target accepts pre/post and −100 to +24 dB. The 1.2 target accepts post and −100 to 0 dB. For linear volume the conversion uses 20 log10(gain). Zero linear gain is refused. Disabled sends retain their level and enable flag in the file. A host may ignore disabled sends. Review `ROUTING_REQUIRES_HOST_SUPPORT` and `report.routing` before accepting. The report counts submixes, returns, sends, preFader and disabled separately from `report.tracks`. No audible mix verification.

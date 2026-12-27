@@ -28,11 +28,13 @@ def routes(base):
                 entry = dict(route, source=package, projection=core, scoreOnly=True)
                 if package == "ostfp@2.0.0" and route["target"] == "dawproject@1.0":
                     entry.update(scoreOnly=False, defaultScoreOnly=True, productionProfile="production-daw-v1",
-                                 nativeAudioRegions=256, staticMixer=True, panModes=["step", "linear"])
+                                 nativeAudioRegions=256, staticMixer=True, maxSubmixes=8, maxReturns=8,
+                                 sendTypes=["pre", "post"], panModes=["step", "linear"])
                 result.append(entry)
     result.append(dict(source="ostfp@1.2.0", target="dawproject@1.0", profile="production-daw-v1",
                        productionProfile="production-daw-v1", options=["profile", "missingVelocity", "omitHostExtensions"],
-                       scoreOnly=False, nativeAudioRegions=256, staticMixer=True, panModes=["step", "linear"]))
+                       scoreOnly=False, nativeAudioRegions=256, staticMixer=True, maxSubmixes=8, maxReturns=8,
+                                 sendTypes=["pre", "post"], panModes=["step", "linear"]))
     return result
 
 

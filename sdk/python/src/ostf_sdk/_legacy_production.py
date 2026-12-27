@@ -60,7 +60,7 @@ def read(data, limits, score, require):
     require(isinstance(session.get("automation", []), list), "invalid", "ARRAY", doc+"#/automation")
     assets = index(manifest["assets"], "manifest.json#/assets", 64)
     sources = index(session["assets"], doc+"#/assets", 64)
-    channels = index(session["channels"], doc+"#/channels", 65)
+    channels = index(session["channels"], doc+"#/channels", 81)
     regions = index(session["audioRegions"], doc+"#/audioRegions", 256)
     for i, ch in enumerate(channels.values()):
         cp = f"{doc}#/channels/{i}"

@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionRoutingDawV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "148550e4b3e53e44ef470869f009ddd5561e5939",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "5af288ead909985422bf40ce3cf9c4b66cec988956f194553af53f5f5c059063",
+    "localImportZipSha256": "e07395ac02c060bf13cb75c32b23a34e93b6c75ab569c7e359e5346a63eaa96b",
+    "scope": "Branch preview production-daw-v1: DAWproject 1.0 stereo submix, return and send exchange with OSTFP 1.2.0 and 2.0.0. Direct master buses only. Up to eight of each. 1.2 output limited to post-fader sends at or below 0 dB.",
+    "checks": [
+      "Windows x64 CPython 3.12.14 MSVC C++20. Installed wheel 67 passes and 3 optional skips, 70 worker passes with extras, 10 CLI, 5 render, 79 C++ matches, 13 catalog tests. Rechecked two routing tests after adding assertions for capabilities, arrangement JSON and +1 dB send behavior.",
+      "Studio d14e19e12ddc5be4c4db2961a29345ff1221621e. Temporary bundle and copy of tests/sdk_conversion.py with three supplemental save cases: 90/90 separate-file saves. Both DAWproject XSDs before and after note edit. Native DAWproject open/resave of identical SDK file dropped both buses and all sends (three regular channels and master remained).",
+      "examples/sdk/conversion-host/check_daw_routing.py. Temporary probe SHA256 592487f38818abe5ea404954af1525f8e89a5f3862cc25989af898bba0e4fe90 using existing native test objects. readOstfpPreview on 1.2 saw outputs 0/-1/0, send amplitudes matching -9 and -11 dB within 1e-6, muted -3 dB submix and -7 dB return. Native editNotes 60 to 61 and writeOstfpPreview followed by SDK DAWproject re-export and 2.0 import retained routing, six pan points, shared WAV and regions. Verified disabled pre-fader send via 2.0 only."
+    ],
+    "remaining": "Ordinary host actions still native. No cascades, bus pan/solo, shared output and send destination, insert effects, audible mix, GUI or macOS arm64 verification. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_daw_routing.py on macOS arm64. Compare ordinary host actions after consuming project integrates production-daw-v1. Extend support for edited audio regions."
+  },
   "conversionLegacyDawV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "1d5b36f53074a8f567658a85e162e43ff2c44f13",

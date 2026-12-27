@@ -64,8 +64,9 @@ def check(client):
                 run([incoming, worker.DAW, fmt, "--resolve-clip-timing", "--resolve-notes",
                      "--accept-loss", *flags])
         import check_production_daw as mixed
+        from check_daw_routing import routed
         package_input = Path(tmp) / "mixed.ostfp"
-        package_input.write_bytes(mixed.fixture(mixed.add_pan))
+        package_input.write_bytes(mixed.fixture(routed))
         run([package_input, "ostfp@2.0.0", worker.DAW, "--production-daw", "--accept-loss"])
         incoming.write_bytes(worker.prepare(mixed.EXPORT, package_input.read_bytes())[1])
         run([incoming, worker.DAW, "ostfp@2.0.0", "--ppq", "960", "--accept-loss"])

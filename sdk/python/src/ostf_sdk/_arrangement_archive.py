@@ -27,7 +27,10 @@ GRAMMAR = {
     "TimeSignature": ("id numerator denominator", ""),
     "Structure": ("", "Track"),
     "Track": ("id name color contentType loaded", "Channel"),
-    "Channel": ("id role destination audioChannels solo", "Mute Pan Volume"),
+    "Channel": ("id role destination audioChannels solo", "Mute Pan Sends Volume"),
+    "Sends": ("", "Send"),
+    "Send": ("id destination type", "Enable Volume"),
+    "Enable": ("value", ""),
     "Mute": ("value", ""),
     "Pan": ("unit value id", ""),
     "Volume": ("unit value id", ""),
@@ -248,12 +251,12 @@ def pack(model, require, large=False):
                             ("parameter", ("Pan", "Volume", "Tempo", "TimeSignature"))):
             if name in fields:
                 refs.append((fields[name], kinds, path))
-        for k in ("enable", "solo", "loaded") + (("value",) if tag == "Mute" else ()):
+        for k in ("enable", "solo", "loaded") + (("value",) if tag in ("Mute", "Enable") else ()):
             valid(fields.get(k, "true") in ("true", "false"), path)
         for k in ("timeUnit", "fadeTimeUnit"):
             require(fields.get(k, "beats") in (("beats", "seconds") if tag == "Clips" or k == "fadeTimeUnit" else ("beats",)), "unsupported", "TIME_UNIT", path)
         for key in ("time", "contentTime", "duration", "vel", "rel", "playStart", "playStop", "loopStart", "loopEnd", "fadeInTime", "fadeOutTime", "value"):
-            if key in fields and not (tag == "Mute" and key == "value"):
+            if key in fields and not (tag in ("Mute", "Enable") and key == "value"):
                 db = key == "value" and ((tag == "Volume" and fields.get("unit") == "decibel")
                                          or (tag == "RealPoint" and parent_unit == "decibel"))
                 magnitude = fields[key].removeprefix("-") if db else fields[key]
@@ -290,6 +293,15 @@ def pack(model, require, large=False):
                       and ("loopStart" in fields) == ("loopEnd" in fields), path)
                 if "loopStart" in fields:
                     valid(float(fields["loopEnd"]) > float(fields["loopStart"]), path)
+        if tag == "Channel":
+            valid(len(el.findall("Sends")) <= 1, path)
+        if tag == "Send":
+            require(fields.get("type") in ("pre", "post") and fields.get("destination"),
+                    "unsupported", "SEND", path)
+            valid([child.tag for child in el] in (["Volume"], ["Enable", "Volume"])
+                  and "value" in el.find("Volume").attrib, path)
+        if tag == "Enable":
+            valid("value" in fields, path)
         if tag == "Warp":
             valid("time" in fields and "contentTime" in fields, path)
         if tag == "Warps":
@@ -550,6 +562,9 @@ def mixer_summary(root, warnings):
         counts["volumeCurves"] = len(automated)
         counts["volumePoints"] = sum(len(c.findall("RealPoint")) for c in automated)
         warnings.append(dict(code="VOLUME_AUTOMATION", path="/project/Arrangement/Lanes"))
+    if root.find(".//Sends") is not None:
+        from ._daw_routing import summary
+        counts["routing"] = summary(root)
     if counts["mixedPanCurves"]:
         warnings.append(dict(code="MIXED_PAN_INTERPOLATION", path="/project/Arrangement/Lanes"))
     return counts
@@ -612,6 +627,8 @@ def convert(src, dst, data, require, options):
                                      (info["warpClips"] and options.get("normalizeAudio"))):
         require(False, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     if "renderClips" in options:
+        if options.get("renderVolumeAutomation"):
+            require(root.find(".//Send[@type='pre']") is None, "unsupported", "PRE_FADER", "/project")
         from ._clip_render import render_clips
         rendered = render_clips(root, model, options["renderClips"], step_clock(root, playback=True),
                                 large, require, warnings, options.get("renderVolumeAutomation", False))

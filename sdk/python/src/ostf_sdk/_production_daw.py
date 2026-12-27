@@ -7,6 +7,7 @@ from xml.etree import ElementTree as ET
 
 from . import _arrangement_archive as archive
 from . import _score_daw as score_daw
+from . import _daw_routing as routing
 from ._dawproject import beat
 from ._media_limits import ASSET_BYTES, MEDIA_BYTES
 from ._note_exchange import LIMIT
@@ -70,11 +71,12 @@ def convert(req, data, score, path, budget, require):
     channels = session["channels"]
     masters = [c for c in channels if c["kind"] == "master"]
     require(len(masters) == 1, "unsupported", "MASTER", doc)
+    outputs, returns = routing.destinations(channels, masters[0]["id"], require)
     strips = {}
     seen = set()
     for i, ch in enumerate(channels):
         cp = f"{doc}#/channels/{i}"
-        require(not ch.get("deviceIds") and not ch.get("sends") and not ch.get("soloSafe"),
+        require(not ch.get("deviceIds") and not ch.get("soloSafe"),
                 "unsupported", "CHANNEL_STATE", cp)
         require(type(ch["mute"]) is bool and type(ch["solo"]) is bool, "invalid", "CHANNEL_STATE", cp)
         master = ch["kind"] == "master"
@@ -82,8 +84,12 @@ def convert(req, data, score, path, budget, require):
             require(not ch["solo"] and ch["pan"] == 0, "unsupported", "MASTER", cp)
             strip = ET.SubElement(ET.SubElement(structure, "Track", name="Master"), "Channel",
                                   role="master", id="master")
+        elif ch["kind"] == "bus":
+            role = "effect" if ch["id"] in returns else "submix"
+            bus = ET.SubElement(structure, "Track", name=ch.get("name") or ch["id"])
+            strip = ET.SubElement(bus, "Channel", role=role, id=outputs[ch["id"]],
+                                  audioChannels="2", destination="master")
         else:
-            require(ch.get("outputChannelId") == masters[0]["id"], "unsupported", "OUTPUT", cp)
             if ch["kind"] == "audioTrack":
                 key = f"audio{i+1}"
                 track = ET.SubElement(structure, "Track", id=key, name=ch.get("name") or ch["id"])
@@ -101,12 +107,13 @@ def convert(req, data, score, path, budget, require):
                 track.set("contentType", "audio")
                 targets[ch["id"]] = group
             strips[ch["id"]] = (track.get("id"), strip)
-            strip.set("destination", "master")
+            strip.set("destination", outputs[ch["outputChannelId"]])
             strip.set("solo", str(ch["solo"]).lower())
         require(-100 <= ch["gainDb"] <= 24 and -1 <= ch["pan"] <= 1, "unsupported", "LEVEL", cp)
         ET.SubElement(strip, "Mute", value=str(ch["mute"]).lower())
         if not master:
             ET.SubElement(strip, "Pan", unit="normalized", value=str((1+ch["pan"])/2))
+        routing.write_sends(strip, ch.get("sends", []), outputs)
         ET.SubElement(strip, "Volume", unit="linear", value=str(10**(ch["gainDb"]/20)))
     require(seen == set(tracks), "unsupported", "UNROUTED_TRACK", doc)
     require(len(groups) <= 64, "limit", "TRACKS", doc)
@@ -186,6 +193,8 @@ def convert(req, data, score, path, budget, require):
         require((window["startFrame"], window["frameCount"]) == (start, count),
                 "unsupported", "SOURCE_WINDOW", rp)
     meta["warnings"].append(dict(code="PRODUCTION_PROJECTION", path=doc))
+    if len(outputs) > 1:
+        meta["warnings"].append(dict(code="ROUTING_REQUIRES_HOST_SUPPORT", path=doc+"#/channels"))
     if legacy:
         meta["warnings"].append(dict(code="LEGACY_PROJECTION", path=doc))
     if session.get("hostExtensions"):
@@ -195,7 +204,7 @@ def convert(req, data, score, path, budget, require):
     report = meta["report"]
     report.update(profile=PROFILE, sourceSha256=sha256(data).hexdigest(), scorePath=path,
                   scoreSha256=sha256(score).hexdigest(), outputSha256=sha256(output).hexdigest(),
-                  assets=len(model["assets"]), audioRegions=len(regions), tracks=len(structure)-1,
+                  assets=len(model["assets"]), audioRegions=len(regions), tracks=len(groups), routing=routing.summary(root),
                   staticMixChecked=True, panCurves=len(automated))
     report["notPreserved"] = [k for k in report["notPreserved"] if k != "mixer and routing"]
     report["notPreserved"].extend(["other documents", "unused assets", "session and channel metadata"])

@@ -9,6 +9,7 @@ from math import log10
 from . import ByteSequence
 from . import _arrangement_archive as archive
 from . import _score_daw as score_daw
+from . import _daw_routing as routing
 from ._note_exchange import LIMIT
 from ._package import open_project, package_score
 from ._production_daw import PROFILE
@@ -86,19 +87,36 @@ def convert(req, data, budget, require):
     regular = {}
     masters = [t.find("Channel") for t in root.findall("Structure/Track") if t.find("Channel").get("role") == "master"]
     require(len(masters) <= 1, "unsupported", "MASTER", "/project/Structure")
-    for i, track in enumerate(root.findall("Structure/Track")):
+    structure = root.find("Structure")
+    master_id = masters[0].get("id") if masters else None
+    buses = routing.read_buses(structure, master_id, require)
+    route_counts = routing.summary(root)
+    if route_counts["sends"] or buses:
+        warn("ROUTING_REQUIRES_HOST_SUPPORT", "/project/Structure")
+    for i, track in enumerate(list(structure)):
         path = f"/project/Structure/Track[{i+1}]"
         strip = track.find("Channel")
         master = strip.get("role") == "master"
         require(strip.get("audioChannels", "2") == "2", "unsupported", "CHANNELS", path)
-        if "destination" in strip.attrib:
-            require(not master and masters and strip.get("destination") == masters[0].get("id"),
+        bus = strip.get("role") in ("submix", "effect")
+        dest = strip.get("destination")
+        output = "master"
+        if dest is not None:
+            require(not master and (dest == master_id or (dest in buses and buses[dest][0] == "submix")),
                     "unsupported", "OUTPUT", path)
-        if not master:
+            if dest in buses:
+                output = buses[dest][1]
+        if master:
+            require(strip.find("Sends") is None, "unsupported", "MASTER", path)
+            identifier = "master"
+        elif bus:
+            identifier = buses[strip.get("id")][1]
+        else:
             key = track.get("id")
             require(key and key not in regular and track.get("contentType", "notes") in ("audio", "notes"),
                     "unsupported", "TRACK", path)
             regular[key] = (f"strip{len(regular)+1}", track.get("contentType") == "audio")
+            identifier = regular[key][0]
             track.set("contentType", "notes")
         for field in ("Mute", "Volume", "Pan"):
             require(len(strip.findall(field)) <= 1, "unsupported", "DUPLICATE", path)
@@ -112,17 +130,29 @@ def convert(req, data, budget, require):
                 level = 20*log10(level)
         require(-100 <= level <= 24 and (pan is None or pan.get("unit") == "normalized"),
                 "unsupported", "LEVEL", path)
-        channel = dict(id="master" if master else regular[key][0], kind="master" if master else "track",
+        channel = dict(id=identifier, kind="master" if master else "track",
                        audioChannels=2, gainDb=level, pan=0 if pan is None else 2*float(pan.attrib["value"])-1,
                        mute=mute is not None and mute.get("value") == "true", solo=strip.get("solo") == "true",
                        soloSafe=False, deviceIds=[])
         if master:
             require(not channel["solo"] and channel["pan"] == 0, "unsupported", "MASTER", path)
+        elif bus:
+            require(not channel["solo"] and channel["pan"] == 0, "unsupported", "BUS", path)
+            channel.update(kind="bus", outputChannelId=output)
+            if track.get("name"):
+                channel["name"] = track.get("name")
+            structure.remove(track)
         else:
+            sends = routing.read_sends(strip, buses, identifier, req["target"] == "ostfp@1.2.0", require, path)
+            if sends:
+                channel["sends"] = sends
             if pan is not None and pan.get("id"):
                 pan_targets[key] = pan.get("id")
-            channel.update(trackId=f"t{len(regular)}", outputChannelId="master")
+            channel.update(trackId=f"t{len(regular)}", outputChannelId=output)
         channels.append(channel)
+    used = {s["targetChannelId"] for c in channels for s in c.get("sends", [])}
+    require(all(role != "effect" or key in used for role, key in buses.values()),
+            "unsupported", "UNUSED_RETURN", "/project/Structure")
     if not masters:
         channels.append(dict(id="master", kind="master", audioChannels=2, gainDb=0, pan=0,
                              mute=False, solo=False, soloSafe=False, deviceIds=[]))
@@ -238,7 +268,7 @@ def convert(req, data, budget, require):
         warn("LEGACY_PROJECTION", "manifest.json")
     report = dict(profile=PROFILE, sourceSha256=sha256(data).hexdigest(), outputSha256=sha256(output).hexdigest(),
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
-                  audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, panCurves=len(automation),
+                  audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
     return dict(source=req["source"], target=req["target"], options=opts, report=report,
                 warnings=list(warnings.values())), output
