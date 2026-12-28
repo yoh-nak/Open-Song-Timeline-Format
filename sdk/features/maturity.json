@@ -425,19 +425,19 @@
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Windows x64 · OSTFP 1.2/2.0 audio, notes, sends, drums, routed pan/gain, optional pan linearization and tail, PCM24 loops. Core 5.2/6 mix. 3-point warp, shared WAV, 256 regions. DAWs untested."
+      "Windows x64 · OSTFP 1.2/2.0 audio, notes, sends, drums, routed pan/gain, linear pan and tail, PCM24 loops. Core 5.2/6 mix. 3-point warp, shared WAV, 256 regions. DAWs untested. Preroll."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Windows x64 · OSTFP 1.2・2.0で録音・音符・ミキサーを往復。別レーンのパンと音量はIDで適用。混在パンの直線化、末尾延長、振幅と録音ループのPCM24反映は選択式。センド・ドラム対応。Core 5.2・6.0とOSTFPからミックスと音符ループを書出。対応表でループ・3点伸縮・WAVの入れ子と共有参照を復元。録音は計256区間。外部DAW未検証。"
+      "Windows x64 · OSTFP 1.2・2.0で録音・音符・ミキサーを往復。別レーンのパンと音量はIDで適用。混在パンの直線化、末尾延長、振幅と録音ループのPCM24反映は選択式。センド・ドラム対応。Core 5.2・6.0とOSTFPからミックスと音符ループを書出。対応表でループ・3点伸縮・WAVの入れ子と共有参照を復元。録音は計256区間。外部DAW未検証。 先行音の位置を保持。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "Windows x64 · OSTFP 1.2/2.0 audio, notas, envíos, batería, volumen por ID, panorama mixto a lineal y extensión opcional, bucles PCM24. Core 5.2/6 mezcla. 3 puntos, 256 tramos, WAV. DAW sin probar."
+      "Windows x64 · OSTFP 1.2/2.0 audio, notas, envíos, batería, volumen por ID, panorama lineal y extensión, bucles PCM24. Core 5.2/6 mezcla. 3 puntos, 256 tramos, WAV. DAW sin probar. Anticipos."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Windows x64 · OSTFP 1.2/2.0 往返音频、音符、混音。按 ID 分配跨轨声像与音量，可选混合声像线性化、延长末尾、振幅和循环写入 PCM24。支持发送和鼓轨。Core 5.2/6 和 OSTFP 导出混音和音符循环。凭映射恢复循环、三点伸缩、WAV 嵌套和共享引用。音频最多 256 个区间。外部 DAW 未测。"
+      "Windows x64 · OSTFP 1.2/2.0 往返音频、音符、混音。按 ID 分配跨轨声像与音量，可选混合声像线性化、延长末尾、振幅和循环写入 PCM24。支持发送和鼓轨。Core 5.2/6 和 OSTFP 导出混音和音符循环。凭映射恢复循环、三点伸缩、WAV 嵌套和共享引用。音频最多 256 个区间。外部 DAW 未测。 保留提前音位置。"
     ]
   },
   "restore-host": {
@@ -2336,19 +2336,19 @@
     "target": "conversion{lang}.md#svp",
     "en": [
       "Vocal project exchange · SVP",
-      "Windows x64 · SVP 113. 194+10 notes. 8192 lanes, IDs, pitch, gates, lyrics. Repeats, comps, groups. No tuning. Editors untested. 100 export only. Split before rounding. Unassigned notes. Clip lyrics."
+      "Windows x64 · SVP 113. 194+10 notes. 8192 lanes, IDs, pitch, gates, lyrics. Repeats, comps, groups. No tuning. Editors untested. 100 export only. Unassigned notes, clip lyrics, preroll."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · SVP",
-      "Windows x64・SVP 113。主旋律194音とコーラス10音を往復。8192声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択、編集中の歌声分類と表示名に対応。調声対象外。編集ソフト未検証。100は書出のみ。 時刻を丸める前に重なりを判定。 声が未指定の音符は保持・除外・停止を選択。 無効クリップをまたぐ歌詞はリンク順を選択可能。"
+      "Windows x64・SVP 113。主旋律194音とコーラス10音を往復。8192声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択、編集中の歌声分類と表示名に対応。調声対象外。編集ソフト未検証。100は書出のみ。 時刻を丸める前に重なりを判定。 声が未指定の音符は保持・除外・停止を選択。 無効クリップをまたぐ歌詞はリンク順を選択可能。 先行音の位置を保持。"
     ],
     "es": [
       "Intercambio vocal · SVP",
-      "Windows x64 · SVP 113. 194+10 notas. 8192 voces, ID, altura, duración, letra. Tomas y grupos. Sin ajuste. Editor no probado. 100 solo salida. Voces antes de redondear. Notas sin voz. Letra y clips."
+      "Windows x64 · SVP 113. 194+10 notas. 8192 voces, ID, altura, duración, letra. Tomas y grupos. Sin ajuste. Editor no probado. 100 solo salida. Notas sin voz, letra y anticipos."
     ],
     "zh": [
       "歌声工程双向转换 · SVP",
-      "Windows x64 · SVP 113。往返主旋律194音及和声10音。核对8192声部的顺序、音高、时值、歌词和 ID。支持反复、选段、编辑中的歌声分类和轨道名称。不含调声。编辑器未测。100 仅导出。 取整前分配声部。 未指定声部可保留、排除或停止。 跨禁用片段的歌词可按链接顺序配对。"
+      "Windows x64 · SVP 113。往返主旋律194音及和声10音。核对8192声部的顺序、音高、时值、歌词和 ID。支持反复、选段、编辑中的歌声分类和轨道名称。不含调声。编辑器未测。100 仅导出。 取整前分配声部。 未指定声部可保留、排除或停止。 跨禁用片段的歌词可按链接顺序配对。 保留提前音位置。"
     ]
   },
   "exchange-vsqx": {
@@ -2357,19 +2357,19 @@
     "target": "conversion{lang}.md#vsqx",
     "en": [
       "Vocal project exchange · VSQX",
-      "Windows x64 · VSQX 4. 194+10 notes. 16 lanes, IDs, pitch, gates, lyrics. Repeats, comps, groups. No tuning. Editors untested. Long Japanese IDs. Split before rounding. Unassigned notes. Clip lyrics."
+      "Windows x64 · VSQX 4. 194+10 notes. 16 lanes, IDs, pitch, gates, lyrics. Repeats, comps, groups. No tuning. Editors untested. Long Japanese IDs. Unassigned notes, clip lyrics, preroll."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · VSQX",
-      "Windows x64・VSQX 4。主旋律194音とコーラス10音を往復。16声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択、編集中の歌声分類と表示名に対応。調声対象外。編集ソフト未検証。長い日本語IDも確認。 時刻を丸める前に重なりを判定。 声が未指定の音符は保持・除外・停止を選択。 無効クリップをまたぐ歌詞はリンク順を選択可能。"
+      "Windows x64・VSQX 4。主旋律194音とコーラス10音を往復。16声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択、編集中の歌声分類と表示名に対応。調声対象外。編集ソフト未検証。長い日本語IDも確認。 時刻を丸める前に重なりを判定。 声が未指定の音符は保持・除外・停止を選択。 無効クリップをまたぐ歌詞はリンク順を選択可能。 先行音の位置を保持。"
     ],
     "es": [
       "Intercambio vocal · VSQX",
-      "Windows x64 · VSQX 4. 194+10 notas. 16 voces, ID, altura, duración, letra. Tomas y grupos. Sin ajuste. Editor no probado. ID japonés largo. Voces antes de redondear. Notas sin voz. Letra y clips."
+      "Windows x64 · VSQX 4. 194+10 notas. 16 voces, ID, altura, duración, letra. Tomas y grupos. Sin ajuste. Editor no probado. ID japonés largo. Notas sin voz, letra y anticipos."
     ],
     "zh": [
       "歌声工程双向转换 · VSQX",
-      "Windows x64 · VSQX 4。往返主旋律194音及和声10音。核对16声部的顺序、音高、时值、歌词和 ID。支持反复、选段、编辑中的歌声分类和轨道名称。不含调声。编辑器未测。已测日文长 ID。 取整前分配声部。 未指定声部可保留、排除或停止。 跨禁用片段的歌词可按链接顺序配对。"
+      "Windows x64 · VSQX 4。往返主旋律194音及和声10音。核对16声部的顺序、音高、时值、歌词和 ID。支持反复、选段、编辑中的歌声分类和轨道名称。不含调声。编辑器未测。已测日文长 ID。 取整前分配声部。 未指定声部可保留、排除或停止。 跨禁用片段的歌词可按链接顺序配对。 保留提前音位置。"
     ]
   },
   "exchange-vpr": {
@@ -2399,19 +2399,19 @@
     "target": "conversion{lang}.md#ustx",
     "en": [
       "Vocal project exchange · USTX",
-      "Windows x64 · USTX 0.6. 194+10 notes. 8192 lanes, IDs, pitch, gates, lyrics. Repeats, comps, groups. No tuning. Editors untested. Split before rounding. Unassigned notes. Clip lyrics."
+      "Windows x64 · USTX 0.6. 194+10 notes. 8192 lanes, IDs, pitch, gates, lyrics. Repeats, comps, groups. No tuning. Editors untested. Unassigned notes, clip lyrics, preroll."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · USTX",
-      "Windows x64・USTX 0.6。主旋律194音とコーラス10音を往復。8192声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択、編集中の歌声分類と表示名に対応。調声対象外。編集ソフト未検証。 時刻を丸める前に重なりを判定。 声が未指定の音符は保持・除外・停止を選択。 無効クリップをまたぐ歌詞はリンク順を選択可能。"
+      "Windows x64・USTX 0.6。主旋律194音とコーラス10音を往復。8192声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択、編集中の歌声分類と表示名に対応。調声対象外。編集ソフト未検証。 時刻を丸める前に重なりを判定。 声が未指定の音符は保持・除外・停止を選択。 無効クリップをまたぐ歌詞はリンク順を選択可能。 先行音の位置を保持。"
     ],
     "es": [
       "Intercambio vocal · USTX",
-      "Windows x64 · USTX 0.6. 194+10 notas. 8192 voces, ID, altura, duración, letra. Tomas y grupos. Sin ajuste. Editor no probado. Voces antes de redondear. Notas sin voz. Letra y clips."
+      "Windows x64 · USTX 0.6. 194+10 notas. 8192 voces, ID, altura, duración, letra. Tomas y grupos. Sin ajuste. Editor no probado. Notas sin voz, letra y anticipos."
     ],
     "zh": [
       "歌声工程双向转换 · USTX",
-      "Windows x64 · USTX 0.6。往返主旋律194音及和声10音。核对8192声部的顺序、音高、时值、歌词和 ID。支持反复、选段、编辑中的歌声分类和轨道名称。不含调声。编辑器未测。 取整前分配声部。 未指定声部可保留、排除或停止。 跨禁用片段的歌词可按链接顺序配对。"
+      "Windows x64 · USTX 0.6。往返主旋律194音及和声10音。核对8192声部的顺序、音高、时值、歌词和 ID。支持反复、选段、编辑中的歌声分类和轨道名称。不含调声。编辑器未测。 取整前分配声部。 未指定声部可保留、排除或停止。 跨禁用片段的歌词可按链接顺序配对。 保留提前音位置。"
     ]
   },
   "midi-device": {

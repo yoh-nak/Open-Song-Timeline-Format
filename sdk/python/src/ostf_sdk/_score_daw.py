@@ -158,7 +158,15 @@ def project(score, ids, velocity, require, warn, *, has_audio=False):
             start = integer(clip["start"], 0, end-1, cp)
             size = integer(clip["duration"], 1, end-start, cp)
             latest = max(latest, start+size)
-            c = ET.SubElement(group, "Clip", time=beat(start, ppq), duration=beat(size, ppq),
+            # DAWproject readers may trim notes before the visible clip. Move
+            # only its left edge, keeping absolute attacks and the end fixed.
+            earliest = 0
+            for n, note in enumerate(clip["notes"]):
+                local = integer(note["start"], -start, size-1, f"{cp}/notes/{n}")
+                earliest = min(earliest, local)
+            if earliest < 0:
+                warn("CLIP_PREROLL", cp+"/start")
+            c = ET.SubElement(group, "Clip", time=beat(start+earliest, ppq), duration=beat(size-earliest, ppq),
                               enable="true" if clip.get("enabled", True) else "false")
             if clip.get("name"):
                 c.set("name", clip["name"])
@@ -171,8 +179,8 @@ def project(score, ids, velocity, require, warn, *, has_audio=False):
                 require(note.get("enabled", True) is True, "unsupported", "DISABLED_NOTE", np)
                 require(not any(k in note for k in ("probability", "velocityDeviation")),
                         "unsupported", "VARIABLE_NOTE", np)
-                offset = integer(note["start"], 0, size-1, np)
-                length = integer(note["duration"], 1, size-offset, np)
+                offset = note["start"] - earliest
+                length = integer(note["duration"], 1, size-earliest-offset, np)
                 if drum:
                     key = slots.get(note.get("soundSlotId"))
                     require("pitch" not in note and type(key) is int and 0 <= key <= 127,
@@ -493,6 +501,8 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
         require(len(output) <= LIMIT, "limit", "OUTPUT", "/")
         require(archive.unpack(output, require) == model, "failed", "READBACK", "/project")
         report.update(noteLoops=len(opts["noteLoopTicks"]), outputSha256=sha256(output).hexdigest())
+    if exporting and "CLIP_PREROLL" in warnings:
+        report["notPreserved"].append("original clip starts before preroll expansion")
     if exporting and "DRUM_SLOT_TO_MIDI" in warnings:
         report["notPreserved"].append("drum slot identities and kit assignments")
     if not exporting and drums:

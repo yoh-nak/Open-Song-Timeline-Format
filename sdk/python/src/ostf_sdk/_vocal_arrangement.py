@@ -346,7 +346,7 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
                 np = f"{cp}/notes/{k}"
                 key = label(n["id"], np)
                 check(key not in notes, np)
-                start = number(n["start"], np)
+                start = number(n["start"], np, -offset)
                 end = start + number(n["duration"], np, 1)
                 check(end <= size and offset + end <= duration, np)
                 if explicit and (n.get("enabled") is False or n.get("pitchRole") == "fixedTrigger"):

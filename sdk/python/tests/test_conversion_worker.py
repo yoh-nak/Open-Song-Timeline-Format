@@ -166,6 +166,66 @@ class Worker(unittest.TestCase):
         self.assertIn(b'"beat_per_bar": 4', actual)
         self.assertEqual(actual, expected)
 
+    def test_clip_preroll(self):
+        import runpy
+        case = runpy.run_path(str(ROOT / "check_vocal_lanes.py"))
+        for shift in (0, 120):
+            score = json.loads(case["pickup_fixture"]())
+            clip = score["tracks"][0]["clips"][0]
+            clip["start"] += shift
+            score["timeline"]["duration"] += shift
+            data = json.dumps(score).encode()
+            _, pkg = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="pickup")), data)
+            expected = [(shift + i*480, 480, 32+i) for i in range(3)]
+            for fmt in (*worker.arrangement.TARGETS, worker.DAW):
+                req = case["route"](fmt)
+                if fmt == worker.DAW:
+                    req["options"] = dict(profile="score-daw-v1")
+                h, out = convert(req, data)
+                _, packed = convert(dict(req, source="ostfp@2.0.0"), pkg)
+                self.assertEqual(out, packed)
+                if fmt == worker.DAW:
+                    self.assertIn(dict(code="CLIP_PREROLL", path="/tracks/0/clips/0/start"), h["warnings"])
+                    self.assertIn("original clip starts before preroll expansion", h["report"]["notPreserved"])
+                    _, raw = convert(dict(source=fmt, target=worker.CORE,
+                                          options=dict(profile="score-daw-v1", ppq=480)), out)
+                    c = json.loads(raw)["tracks"][0]["clips"][0]
+                    self.assertEqual((c["start"], c["duration"]), (shift, 1440))
+                    self.assertEqual([(c["start"]+n["start"], n["duration"], n["pitch"]) for n in c["notes"]], expected)
+                else:
+                    lanes = worker.arrangement.decode(fmt, out)[2]
+                    scale = 705600000//480 if fmt == "svp@113" else 1
+                    self.assertEqual([e[:3] for e in lanes[0][1]],
+                                     [(t*scale, d*scale, p) for t, d, p in expected])
+                for index, field, bad in ((0, "start", -clip["start"]-1), (2, "duration", 481)):
+                    broken = json.loads(data)
+                    broken["timeline"]["duration"] += 480
+                    broken["tracks"][0]["clips"][0]["notes"][index][field] = bad
+                    self.failure(req, json.dumps(broken).encode(), "invalid", "RANGE" if fmt == worker.DAW else "VALUE")
+
+    def test_clip_preroll_multiclip(self):
+        import runpy
+        score = json.loads(runpy.run_path(str(ROOT / "check_vocal_lanes.py"))["pickup_fixture"]())
+        clips = score["tracks"][0]["clips"]
+        clips[0]["notes"].reverse()
+        clips.insert(0, dict(id="first", start=0, duration=240,
+                             notes=[dict(id="firstNote", start=0, duration=240, pitch=68, velocity=64)]))
+        request = dict(source=worker.CORE, target=worker.DAW, options=dict(profile="score-daw-v1"))
+        h, out = convert(request, json.dumps(score).encode())
+        self.assertIn(dict(code="CLIP_PREROLL", path="/tracks/0/clips/1/start"), h["warnings"])
+        if os.getenv("OSTF_DAWPROJECT_XSD"):
+            from lxml import etree
+            root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+            with ZipFile(BytesIO(out)) as archive:
+                for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                    etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(archive.read(name)))
+        _, raw = convert(dict(source=worker.DAW, target=worker.CORE,
+                              options=dict(profile="score-daw-v1", ppq=480)), out)
+        result = json.loads(raw)["tracks"][0]["clips"]
+        self.assertEqual([(c["start"], c["duration"]) for c in result], [(0, 240), (0, 1440)])
+        self.assertEqual(sorted((n["pitch"], n["start"]) for n in result[1]["notes"]),
+                         [(32, 0), (33, 480), (34, 960)])
+
     def test_vocal_unassigned_policy(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_vocal_lanes.py"))

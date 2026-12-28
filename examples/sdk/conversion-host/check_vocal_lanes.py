@@ -40,6 +40,17 @@ def shared_route(fmt, data, policy, parts="all"):
                 options=dict(profile="voices-v1", parts=parts, vocalTrackSnapshot=snapshot))
 
 
+def pickup_fixture():
+    """A pickup at tick zero and an unchanged release at the clip end."""
+    score = json.loads(fixture(3))
+    score["timeline"]["duration"] = 1440
+    clip = score["tracks"][0]["clips"][0]
+    clip.update(start=480, duration=960)
+    for note, start in zip(clip["notes"], (-480, 0, 480)):
+        note["start"] = start
+    return json.dumps(score, separators=(",", ":")).encode()
+
+
 def short_overlap(*, touching=False):
     """At 960 PPQ, 479 and 480 both map to 240 at 480 PPQ."""
     score = json.loads(fixture(3))

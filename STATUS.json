@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionClipPrerollV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "9fd72b8e3196a6603014135c74362b9f38d4b0f1",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "6241a2b660c61417ea8fc5ce0791755f3fa4d6e74ddde86025e6edb53c01caa6",
+    "localImportZipSha256": "67e1e48a6af64bdc10e712d404a40b7bc9fb22cae2910dd2723f80020fdca744",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_vocal_arrangement.py and _score_daw.py support signed local note attacks from song zero through the parent clip end. voices-v1 keeps absolute gates. score-daw-v1 expands the left edge and reports CLIP_PREROLL. See inherited 5.4 schema $defs/note/properties/start and COMPLETE_MANUAL.md line 5822.",
+    "checks": [
+      "Windows x64 installed wheel: 156 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Additional Worker.test_clip_preroll_multiclip passed with Project.xsd and MetaData.xsd for overlapping clips and reverse input order. Worker.test_clip_preroll compared Core 6.0.0 and OSTFP 2.0.0 outputs at 480 PPQ, song ticks 0 and 120, rejected negative song time and end overrun.",
+      "examples/sdk/conversion-host/check_vocal_lanes.py pickup_fixture: eight isolated host script and C++20 outputs matched SDK for SVP 113, VSQX 4, USTX 0.6, DAWproject 1.0. Initial host default DAW archive had different XML with same notes. Set score-daw-v1 explicitly on both sides. Compared src/ui/OstfpPreview.cpp:569-570."
+    ],
+    "remaining": "Consumer pins 6cd49f4f, MainComponent.cpp:5752-5756 still calls native writers. GUI, macOS arm64, external DAWs and vocal editors unverified. PDF recognition excluded. Original clip boundary cannot be reconstructed.",
+    "next": "Compare host-selected DAW profiles for multi-clip input and verify signed starts with repeat plans and production audio."
+  },
   "conversionDisabledClipLyricsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "f87a6d9215424ed3616b6c1e7d52e3dc52f2bab8",

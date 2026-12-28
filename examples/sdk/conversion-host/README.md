@@ -1640,6 +1640,30 @@ python -m ostf_sdk.conversion_demo ./client.exe parts.dawproject dawproject@1.0 
 The fixture compares gain within 0.00001 dB, static pan within 0.000001 and the six automation points exactly. Both package versions are reopened. No playback claim.
 
 <a id="active-lyrics"></a>
+<a id="clip-preroll"></a>
+## Notes before a clip · クリップより前に鳴る音符 · Notas anticipadas · 片段前的音符
+
+- 日本語　音符の開始位置がクリップ基準で負でも、曲頭以降に鳴り、クリップ終端までに終われば書き出せます。DAWprojectでは先行音までクリップの左端を広げます。音符の位置とクリップ終端は変わりません。
+- English · A negative local onset is valid if the note starts at or after song zero and ends within the clip. DAWproject moves the output clip start to the earliest note, keeping the clip end and absolute note positions.
+- Español · Una nota puede empezar antes del clip si no precede al inicio de la canción ni termina después del clip. DAWproject adelanta el borde izquierdo hasta la primera nota sin mover las notas ni el final.
+- 中文　音符可早于片段开始，但不能早于歌曲起点或超过片段终点。DAWproject 将片段左边界提前至最早的音符，保留音符的绝对位置与片段终点。
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_clip_preroll`.
+The [pickup_fixture](check_vocal_lanes.py) uses 480 PPQ. Add the clip start to each signed note start.
+
+| Ticks | Clip interval | Note onsets relative to clip | Song onsets |
+|---|---|---|---|
+| Core 6.0 / OSTFP 2.0 | [480, 1440) | −480, 0, 480 | 0, 480, 960 |
+| DAWproject 1.0 readback | [0, 1440) | 0, 480, 960 | 0, 480, 960 |
+
+For `score-daw-v1` (CLI example `--score-daw`), review `CLIP_PREROLL`
+at the first affected clip start and the boundary loss in `notPreserved`.
+Earlier clips can now overlap. Do not infer the original left edge on import.
+For `voices-v1` (`--parts all`), SVP 113, VSQX 4 and USTX 0.6 use
+absolute endpoints before conversion to the output grid. Invalid time bounds
+return `RANGE` for the score route and `VALUE` for vocals. This changes no
+meter origin, tempo or repeat rules. Re-preview previously rejected inputs.
+
 <a id="disabled-clip-lyrics"></a>
 ## voices-v1 · disabledClipLyrics
 
