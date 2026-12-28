@@ -1667,6 +1667,79 @@ class Worker(unittest.TestCase):
         self.assertNotIn("noteLoopCursorSnapshot", h["report"])
         self.assertIn("NOTE_LOOP_SNAPSHOT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
 
+    def test_daw_note_play_stop(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            core = fmt == worker.CORE
+            for loop in (False, True):
+                opts = dict(profile="score-daw-v1" if core else "production-daw-v1", ppq=960)
+                if not core:
+                    opts.update(dict(resolveNoteLoops=True) if loop else dict(resolveClipTiming=True, resolveNotes=True))
+                req = dict(source=worker.DAW, target=fmt, options=opts)
+                for duration in (True, False):
+                    data = case.stop_fixture(loop=loop, duration=duration, score_only=core)
+                    h, out = convert(req, data)
+                    report = h["report"]
+                    self.assertEqual(report["notePlayStops"], dict(
+                        bounded=int(not loop), looped=int(loop), shortened=int(not loop),
+                        omitted=int(not loop), derivedDuration=int(not duration)))
+                    code = "LOOP_STOP_RESOLVED" if loop else "NOTE_STOP_RESOLVED"
+                    self.assertIn(code, {w["code"] for w in h["warnings"]})
+                    self.assertEqual("noteLoopCursorSnapshot" in report, loop and duration)
+                    if not core:
+                        with ZipFile(BytesIO(out)) as z, ZipFile(BytesIO(case.fixture())) as src:
+                            session = json.loads(z.read("session.json"))
+                            self.assertEqual(z.read(session["assets"][0]["uri"]), src.read("audio/take.wav"))
+                            out = z.read("score.ostf")
+                    clip = json.loads(out)["tracks"][0]["clips"][int(loop)]
+                    expected = [(0, 360)] if loop else [(0, 480)]
+                    if loop and duration:
+                        expected.extend([(840, 480), (1800, 480), (2760, 480)])
+                    self.assertEqual([(n["start"], n["duration"]) for n in clip["notes"]], expected)
+                    self.assertEqual(clip["duration"], (3360 if loop else 2880) if duration else expected[0][1])
+
+    def test_daw_stop_roundtrip(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        req = dict(case.IMPORT, options=dict(case.IMPORT["options"], resolveNotes=True, resolveClipTiming=True))
+        for loop in (False, True):
+            for duration in (False, True):
+                source = case.stop_fixture(loop=loop, duration=duration)
+                h, package = convert(req, source)
+                opts = dict(case.EXPORT["options"])
+                if "noteLoopCursorSnapshot" in h["report"]:
+                    opts["noteLoopSnapshot"] = h["report"]["noteLoopCursorSnapshot"]
+                _, restored = convert(dict(case.EXPORT, options=opts), package)
+                _, again = convert(req, restored)
+                case.verify(package, again)
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for raw in (source, restored):
+                        with ZipFile(BytesIO(raw)) as z:
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+        # A later stop cannot extend the clip. Both note gates now intersect the window.
+        h, package = convert(req, case.stop_fixture(stop="6.0"))
+        self.assertEqual(h["report"]["notePlayStops"]["omitted"], 0)
+        with ZipFile(BytesIO(package)) as z:
+            clip = json.loads(z.read("score.ostf"))["tracks"][0]["clips"][0]
+            self.assertEqual(clip["duration"], 2880)
+            self.assertEqual([(n["start"], n["duration"]) for n in clip["notes"]], [(0, 1200), (480, 480)])
+        for loop in (False, True):
+            for stop in ("0.5", "0.75"):
+                bad = BytesIO()
+                with ZipFile(BytesIO(case.stop_fixture(loop=loop))) as z, ZipFile(bad, "w") as out:
+                    for name in z.namelist():
+                        raw = z.read(name)
+                        if name == "project.xml":
+                            raw = raw.replace(b'playStop="1.25"', f'playStop="{stop}"'.encode())
+                        out.writestr(name, raw)
+                self.failure(req, bad.getvalue(), "invalid", "PLAY_STOP")
+
     def test_daw_cursor_tick_edges(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -129,6 +129,10 @@ def convert(req, data, budget, require):
     local_curves = opts.get("resolveLaneAutomation", False)
     require(type(local_curves) is bool, "invalid", "OPTION", "/options/resolveLaneAutomation")
     require(not local_curves or flatten, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
+    stops = score_daw.note_stops(root, require, notes=opts.get("resolveNotes") is True,
+                                 loops=opts.get("resolveNotes") is True or opts.get("resolveNoteLoops") is True)
+    if stops[1]:
+        model["project"] = archive.tree(root)
     layouts = timing.capture_layout(root) if flatten else {}
     timing_info = {}
     if flatten:
@@ -444,6 +448,7 @@ def convert(req, data, budget, require):
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
                   audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
+    score_daw.report_note_stops(report, stops, warn)
     if mixed:
         report["linearizedPanChannels"] = mixed
         report["notPreserved"].append("held segments in mixed pan curves")

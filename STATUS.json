@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotePlayStopsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "0410754ac7846627b4e1daa55b2dcecfdd43ee50",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "2301ca8d0957acd73d9066e37294c40a43486e2173a243fdaa551b6b89c1660f",
+    "localImportZipSha256": "2112f998da05c7c143b6b3b2a1e8760b854e982593bc171a095782b0922f22a3",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_score_daw.py, _daw_timing.py, _daw_production.py and conversion_worker.py implement direct beat note playStop import. Preserve silent tails, derive omitted durations and honor explicit loop length. Report notePlayStops and losses. No release.",
+    "checks": [
+      "Windows x64 installed wheel: 162 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_daw_note_play_stop checked 12 cases across Core 6, OSTFP 1.2 and 2.0. Additional Worker.test_daw_stop_roundtrip passed, including Project.xsd and MetaData.xsd, exact WAV, note and region replay, late stops and invalid PLAY_STOP.",
+      "examples/sdk/conversion-host/check_production_daw.py stop_fixture: eight isolated host and C++20 import/export comparisons matched the SDK for single and repeating clips with and without duration. Compared Studio src/ui/DawProject.cpp:383-449."
+    ],
+    "remaining": "Direct unshared beat note clips only. The original playStop field and unused note material are not reconstructed. Studio pins 6cd49f4f and still calls native writers in MainComponent.cpp:5752-5768. No GUI, external DAW or macOS arm64 verification. PDF recognition excluded.",
+    "next": "Compare shared Notes references with independent playback windows, including nested clips."
+  },
   "conversionNoteLoopCursorsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "ed773babaa18809d2f30a3004090154bf6f3337c",

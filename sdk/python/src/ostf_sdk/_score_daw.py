@@ -324,6 +324,67 @@ def recover(model, root, ppq, require, warn, *, has_audio=False, clip_ids=None, 
                 harmony=dict(chords=[], scales=[]), lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[]))
 
 
+def note_stops(root, require, *, notes=True, loops=True):
+    """Resolve direct beat clips before timing normalization discards silent tails."""
+    from ._daw_timing import decimal
+    counts = dict(bounded=0, looped=0, shortened=0, omitted=0, derivedDuration=0)
+    issues = {}
+    shared = {c.get("reference") for c in root.iter("Clip") if "reference" in c.attrib}
+    for i, group in enumerate(root.findall("Arrangement/Lanes/Lanes/Clips")):
+        if group.get("timeUnit", "beats") != "beats":
+            continue
+        for j, clip in enumerate(group.findall("Clip")):
+            events = clip.find("Notes")
+            if ("playStop" not in clip.attrib or events is None or events.get("id") in shared
+                    or events.get("timeUnit", "beats") != "beats" or "track" in events.attrib
+                    or clip.get("contentTimeUnit", "beats") != "beats"):
+                continue
+            loop = "loopStart" in clip.attrib
+            if not (loops if loop else notes):
+                continue
+            path = f"/project/Arrangement/Lanes/Lanes[{i+1}]/Clips/Clip[{j+1}]"
+            left = Fraction(clip.get("playStart", "0"))
+            stop = Fraction(clip.get("playStop"))
+            if "duration" not in clip.attrib:
+                require(stop > left, "invalid", "PLAY_STOP", path)
+                clip.set("duration", decimal(stop-left))
+                counts["derivedDuration"] += 1
+            del clip.attrib["playStop"]
+            if loop:
+                # A loop runs to the clip end, not the first pass's playStop.
+                counts["looped"] += 1
+                issues.setdefault("LOOP_STOP_RESOLVED", path)
+                continue
+            require(stop > left, "invalid", "PLAY_STOP", path)
+            counts["bounded"] += 1
+            issues.setdefault("NOTE_STOP_RESOLVED", path)
+            # Keep the outer duration for layout. resolve_notes handles playStart.
+            right = min(stop, left + Fraction(clip.get("duration")))
+            kept = []
+            for event in events:
+                at = Fraction(event.get("time"))
+                end = at + Fraction(event.get("duration"))
+                if end <= left or at >= right:
+                    counts["omitted"] += 1
+                    continue
+                if end > right or at < left:
+                    counts["shortened"] += 1
+                if end > right:
+                    event.set("duration", decimal(right-at))
+                kept.append(event)
+            events[:] = kept
+    return counts, issues
+
+
+def report_note_stops(report, stops, warn):
+    counts, issues = stops
+    if issues:
+        report["notePlayStops"] = counts
+        report["notPreserved"].append("note playStop attributes and notes outside playback")
+        for code, path in issues.items():
+            warn(code, path)
+
+
 def loop_candidates(root, ppq):
     """Record only direct beat periods before timing resolution can change clip identity."""
     clips = list(root.iter("Clip"))
@@ -509,6 +570,12 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
         raw = archive.unpack(data, require)
         require(not raw["assets"], "unsupported", "AUDIO", "/assets")
         _, tree = archive.pack(raw, require)
+        stops = note_stops(tree, require)
+        if stops[1]:
+            raw["project"] = archive.tree(tree)
+            data_for_resolution, _ = archive.pack(raw, require)
+        else:
+            data_for_resolution = data
         loops = sum("loopStart" in c.attrib and c.find("Notes") is not None for c in tree.iter("Clip"))
         candidates = loop_candidates(tree, ppq) if loops else {}
         if (tree.find(".//Clip/Clips") is not None or tree.find(".//Clip/Lanes") is not None or
@@ -516,7 +583,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                 any(set(c.attrib) & {"playStart", "playStop", "reference", "loopStart"} for c in tree.iter("Clip"))
                 or any("track" in el.attrib or el.get("timeUnit") == "seconds"
                        for tag in ("Notes", "Clips") for el in tree.iter(tag))):
-            meta, resolved = archive.convert(src, archive.MODEL, data, require,
+            meta, resolved = archive.convert(src, archive.MODEL, data_for_resolution, require,
                                              dict(resolveClipTiming=True, resolveNotes=True))
             for issue in meta["warnings"]:
                 warn(issue["code"], issue["path"])
@@ -542,6 +609,8 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                   meterChanges=len(reopened["timeline"]["meterChanges"]),
                   notPreserved=["IDs", "mixer and routing", "instruments", "lyrics and expression",
                                 "non-note MIDI", "notation", "section ends", "extensions and history"])
+    if not exporting:
+        report_note_stops(report, stops, warn)
     if not exporting and loops:
         report["expandedNoteLoops"] = loops
         report["notPreserved"].append("editable note loop boundaries")

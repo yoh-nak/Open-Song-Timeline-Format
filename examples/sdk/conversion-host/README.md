@@ -1317,6 +1317,36 @@ or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
 
+<a id="daw-note-stop"></a>
+#### Note playback end · 音符の再生終了位置 · Fin de reproducción · 音符播放终点
+
+- 日本語　反復しない音符クリップでは、再生終了位置で音を切り、指定されたクリップ末尾までの無音を残します。反復する場合はクリップの長さを優先します。長さがない場合は再生開始から終了までの差を使います。
+- English · A non-looping note clip keeps its silent tail after playback stops. A loop fills the explicit clip duration. Without a duration, use the difference between the stop and start positions.
+- Español · Un clip sin bucle conserva el silencio después del fin de reproducción. El bucle ocupa la duración indicada. Si falta la duración, se toma la diferencia entre el fin y el inicio de reproducción.
+- 中文　普通音符片段在播放终点截断音符，保留至片段末尾的静音。循环按指定的片段长度播放。未指定长度时，使用播放终点与起点之差。
+
+Check `notePlayStops` on DAWproject 1.0 import. Use `--score-daw --ppq 960`
+for Core 6. For OSTFP 1.2/2.0, use `--production-daw --ppq 960` with
+`--resolve-clip-timing --resolve-notes` for mixed note clips, or
+`--resolve-note-loops` for loops alone. These rules apply to direct,
+unshared beat-based note clips. Retain the original file to recover
+the playStop field and unused material. Audio timing is unchanged.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_daw_note_play_stop`.
+The [stop_fixture example](check_production_daw.py) sets playStop to 1.25 beats.
+Numbers below are ticks relative to the output clip, at 960 PPQ.
+
+| Playback | playStart (beats) | Input duration (beats) | Output duration | Audible intervals |
+|---|---|---|---|---|
+| Single | 0.75 | 3 | 2880 | [0,480) |
+| Single | 0.75 | omitted | 480 | [0,480) |
+| Loop | 0.875 | 3.5 | 3360 | [0,360), [840,1320), [1800,2280), [2760,3240) |
+| Loop | 0.875 | omitted | 360 | [0,360) |
+
+A note starting exactly at the stop is omitted on single playback.
+The final example has no complete cycle for editable loop recovery.
+The clip clock and position diagrams remain valid.
+
 <a id="daw-loop-cursor"></a>
 #### Playback within a note · 持続音の途中から再生 · Inicio dentro de una nota · 从延音中途播放
 

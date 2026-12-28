@@ -99,6 +99,34 @@ def cursor_fixture(play="0.875"):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
+    """A note clip with two partial gates or an independent loop over a shared WAV."""
+    if score_only:
+        score = json.loads(score_fixture())
+        opts = dict(profile="score-daw-v1")
+        if loop:
+            add_pickup_loop(score)
+            opts.update(noteLoopTicks={"c01": 960})
+        data = worker.prepare(dict(source=worker.CORE, target=worker.DAW, options=opts), json.dumps(score).encode())[1]
+    else:
+        data = cursor_fixture() if loop else worker.prepare(EXPORT, fixture())[1]
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    node = root.find(".//Clip[@loopEnd]" if loop else ".//Clip[Notes]")
+    if loop:
+        node.set("playStart", "0.875")
+    else:
+        node.set("playStart", "0.75")
+        notes = node.find("Notes")
+        from xml.etree import ElementTree as ET
+        ET.SubElement(notes, "Note", dict(notes[0].attrib, time="1.25", duration="0.5", key="69"))
+    if not duration:
+        del node.attrib["duration"]
+    node.set("playStop", stop)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def add_pan(session):
     session["automation"] = [
         dict(id=f"pan{i}", target=dict(kind="channel", channelId=key, parameter="pan"),
