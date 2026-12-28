@@ -1691,6 +1691,36 @@ class Worker(unittest.TestCase):
         first["id"] = "unbound"
         self.failure(req, package(), "unsupported", "PITCH_BINDING")
 
+    def test_notation_clock_normalization(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_notation_clock as clock
+        clock.check()
+        req = dict(source="musicxml@4.0", target=worker.CORE)
+        raw = clock.fixture()
+        matching = raw.replace(b"</direction>", b'<sound tempo="96"/></direction>')
+        for fmt, data in ((req["source"], matching), ("mxl@4.0", unmarked_mxl(raw))):
+            h, score = convert(dict(req, source=fmt), data)
+            self.assertTrue({"TEMPO_UNIT_NORMALIZED", "DIVISIONS_NORMALIZED"} <=
+                            {w["code"] for w in h["warnings"]})
+            self.assertEqual(h["report"]["normalizedTempoMarks"][0]["dots"], 1)
+            self.assertEqual(h["report"]["normalizedDivisions"][0]["measure"], 2)
+            for dst in ("ostfp@1.2.0", "ostfp@2.0.0"):
+                _, project = convert(dict(source=fmt, target=dst), data)
+                _, normalized = convert(dict(source=dst, target=fmt), project)
+                _, reopened = convert(dict(source=fmt, target=worker.CORE), normalized)
+                self.assertEqual(reopened, score)
+        for bad in (matching.replace(b'tempo="96"', b'tempo="95"'),
+                    clock.fixture("eighth", "1.000001", False), clock.fixture("whole", "251", False),
+                    raw.replace(b"<beat-unit-dot/>", b"<beat-unit-dot/>"*2),
+                    raw.replace(b"<beat-unit-dot/>", b'<beat-unit-dot color="red"/>'),
+                    raw.replace(b"<divisions>12", b"<divisions>0"),
+                    raw.replace(b"<divisions>12", b"<divisions>7"),
+                    raw.replace(b"<divisions>12", b"<divisions>12</divisions><divisions>12"),
+                    raw.replace(b"<divisions>12", b'<divisions id="extra">12')):
+            (r, body), = replay(frame(dict(req, op="preview", options=dict(fallbackBpm=120)), bad))
+            self.assertEqual((r["status"], body), ("unsupported", b""))
+
     def test_explicit_notation_tempo(self):
         raw = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
         mark = b'<sound tempo="96"/>'

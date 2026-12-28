@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 1.2 note and lyric edits. 30 checks of phrases, units and readings as text. Multi-unit changes need explicit splits. No phonetic symbols."
+      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 24 opening beat and divisions checks. Quarter BPM and 480 PPQ export. 1.2 note and lyric edits supported."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。1.2で音符編集と歌詞を同期。表示歌詞・歌唱文字・読みの選択を30件照合。複数音への分割は要指定。発音記号は未対応。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。付点を含む冒頭速度と小節先頭の分解能変更を24件照合。書出は四分音符・480 PPQ。1.2の音符・歌詞編集に対応。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. En 1.2 se editan notas y letra. 30 casos de frases, unidades y lectura visible. Se exige división explícita. Sin símbolos fonéticos."
+      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 24 casos de pulso y divisiones. Salida en negras y 480 PPQ. Edición de notas y letra en 1.2."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。1.2 可同步音符和歌词。核对 30 次显示歌词、演唱文字和读音导出。跨多个单位的改动需指定切分。不支持音标。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。核对起始速度及小节开头时值单位变化 24 例。以四分音符和 480 PPQ 导出。1.2 支持编辑音符和歌词。"
     ]
   },
   "musicxml": {

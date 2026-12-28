@@ -8,7 +8,7 @@ import re
 from xml.etree import ElementTree as ET
 
 from . import SdkError
-from ._musicxml import MusicXmlTempoError, read_xml
+from ._musicxml import MusicXmlTempoError, read_metronome, read_xml
 from ._musicxml_export import _export_musicxml, _export_part, _spell_pickup
 from ._musicxml_lyrics import read_lines, vocal_data
 from ._musicxml_parts import _MAX_PARTS, _check, _join_scores
@@ -65,7 +65,42 @@ def _complete_pickup(part, added, part_number):
         added.append({"partNumber": part_number, "voice": int(missing), "durationTicks": ticks})
 
 
-def _normalize(root, added=None, part_number=1):
+def _opening_mark(direction, part_number, conversions):
+    """Normalize a plain printed beat without rounding or overriding playback."""
+    mark = direction.find("direction-type/metronome")
+    if mark is None or (mark.findtext("beat-unit") == "quarter" and mark.find("beat-unit-dot") is None):
+        return
+    try:
+        printed, bpm = read_metronome(mark)
+    except MusicXmlTempoError as exc:
+        raise SdkError("SDK.UNSUPPORTED_FORMAT", str(exc)) from None
+    _require(printed["dots"] <= 1 and printed["beatType"] in ("whole", "half", "quarter", "eighth")
+             and not mark.attrib and not (mark.text or "").strip()
+             and all(not child.attrib and not len(child) and not (child.tail or "").strip() for child in mark)
+             and not (mark.findtext("beat-unit-dot") or "").strip(),
+             "Expected a plain opening beat unit with at most one dot.")
+    scaled = bpm * 1000000
+    _require(scaled.denominator == 1 and 0 < bpm <= 1000,
+             "The printed beat cannot be represented as an exact quarter-note tempo.")
+    whole, fraction = divmod(scaled.numerator, 1000000)
+    token = f"{whole}.{fraction:06d}".rstrip("0").rstrip(".")
+    sound = direction.find("sound")
+    if sound is not None:
+        explicit = sound.get("tempo", "")
+        _require(re.fullmatch(r"(?:0|[1-9][0-9]{0,3})(?:\.[0-9]{1,6})?", explicit)
+                 and Decimal(explicit) == Decimal(token), "Printed and playback tempos disagree.")
+        token = explicit
+    mark.find("beat-unit").text = "quarter"
+    dot = mark.find("beat-unit-dot")
+    if dot is not None:
+        mark.remove(dot)
+    mark.find("per-minute").text = token
+    if conversions is not None:
+        conversions.setdefault("normalizedTempoMarks", []).append(
+            dict(part=part_number, quarterBpm=token, **printed))
+
+
+def _normalize(root, added=None, part_number=1, conversions=None):
     # Convert divisions exactly. Compare the rest of the XML tree after re-export,
     # including rests, stems, tie endpoints, staff assignments and tuplet markings.
     part = root.find("part")
@@ -100,6 +135,8 @@ def _normalize(root, added=None, part_number=1):
         direction.append(sound)
         opening.insert(position, direction)
     direction = opening.find("direction")
+    if direction is not None:
+        _opening_mark(direction, part_number, conversions)
     if direction is not None and direction.find("sound") is None:
         mark = direction.find("direction-type/metronome")
         _require(mark is not None and mark.findtext("beat-unit") == "quarter"
@@ -109,8 +146,25 @@ def _normalize(root, added=None, part_number=1):
     scale = _number(divisions.text if divisions is not None else None)
     _require(scale > 0, "Missing positive opening divisions.")
     divisions.text = "480"
-    for bar in part:
+    for index, bar in enumerate(part):
         _require(bar.tag == "measure", "Expected measures.")
+        if index and bar.findall("attributes/divisions"):
+            attrs = bar[0]
+            _require(attrs.tag == "attributes" and len(attrs) and attrs[0].tag == "divisions"
+                     and len(bar.findall("attributes/divisions")) == 1,
+                     "Change divisions only at a measure boundary.")
+            node = attrs[0]
+            _require(not node.attrib and not len(node) and not (node.tail or "").strip()
+                     and not attrs.attrib and not (attrs.text or "").strip() and not (attrs.tail or "").strip(),
+                     "Unsupported content in a divisions change.")
+            scale = _number(node.text)
+            _require(0 < scale <= 1000000, "Expected positive divisions up to 1000000.")
+            if conversions is not None:
+                conversions.setdefault("normalizedDivisions", []).append(
+                    dict(part=part_number, measure=index+1, divisions=scale))
+            attrs.remove(node)
+            if not len(attrs):
+                bar.remove(attrs)
         for item in bar:
             if item.tag not in ("note", "backup"):
                 continue
@@ -351,11 +405,11 @@ def _complete_stems(part, replay):
     return count
 
 
-def _import_part(root, data, normalized=False, added=None):
+def _import_part(root, data, normalized=False, added=None, conversions=None):
     if normalized:
         part, name = root.find("part"), root.findtext("part-list/score-part/part-name")
     else:
-        part, name = _normalize(root, added)
+        part, name = _normalize(root, added, conversions=conversions)
     _signature(root)  # Reject mixed content before any spelling changes.
     piano = part.findtext("measure/attributes/staves") == "2"
     sound = part.find("measure/direction/sound")
@@ -408,7 +462,7 @@ def _import_part(root, data, normalized=False, added=None):
                     "splitNoteCount": splits}
 
 
-def _documents(root, added=None):
+def _documents(root, added=None, conversions=None):
     """Isolate parts without dropping unrecognized project-level XML."""
     _signature(root)
     parts = root.findall("part")
@@ -433,7 +487,7 @@ def _documents(root, added=None):
             _check(opening is not None)
             if opening.find("direction") is None and opening.find("sound") is None:
                 opening.insert(1, deepcopy(tempo))
-        _normalize(single, added, index + 1)
+        _normalize(single, added, index + 1, conversions)
         if not index:
             work = single.find("work")
             tempo = single.find("part/measure/direction")
@@ -455,20 +509,22 @@ def _import_musicxml(data, *, fallback_bpm=None):
         _require(opening is not None and len(opening) and opening[0].tag == "attributes",
                  "A host tempo requires opening measure attributes.")
         opening.insert(1, ET.Element("sound", tempo=str(fallback_bpm)))
-    output, report = _import_root(root, data)
+    conversions = {}
+    output, report = _import_root(root, data, conversions)
+    report.update(conversions)
     if assumed:
         report["assumedOpeningBpm"] = fallback_bpm
     return output, report
 
 
-def _import_root(root, data):
+def _import_root(root, data, conversions=None):
     added = []
     if len(root.findall("part")) <= 1:
-        output, report = _import_part(root, data, added=added)
+        output, report = _import_part(root, data, added=added, conversions=conversions)
         if added:
             report["addedPickupRests"] = added
         return output, report
-    documents = list(_documents(root, added))
+    documents = list(_documents(root, added, conversions))
     results = [_import_part(doc, data, normalized=True) for doc in documents]
     origins = {json.loads(raw)["timeline"]["barOrigin"] for raw, _ in results}
     _require(len(origins) == 1, "MusicXML parts have different pickup durations.")

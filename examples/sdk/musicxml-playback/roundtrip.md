@@ -45,6 +45,8 @@ ostf-convert import-musicxml replay.musicxml replay.ostf
 <a id="guide"></a>
 ## English
 
+An opening dotted quarter at 64 gives 96 quarter BPM. Whole, half, quarter and eighth beats support one optional dot. In the example divisions change from 4 to 12 at measure 2. A half note of 24 units starts at tick 1920 and lasts 960 ticks. Export uses quarter beats and 480 PPQ. Conflicting playback tempo and inexact conversions are rejected. [check_notation_clock.py](../conversion-host/check_notation_clock.py)
+
 [◎ Stable Python CLI export and migration](export.md#en)
 
 In `rests-input.musicxml`, two eighth rests precede D4. A dotted quarter rest and an eighth rest follow it. The next silent bar retains two half rests. Each voice keeps its own grouping. Custom rests start on a sixteenth grid within a bar outside tuplet beats.
@@ -59,6 +61,8 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 
 <a id="guide.ja"></a>
 ## 日本語
+
+冒頭の付点四分音符が毎分64なら、四分音符換算で96 BPMです。全音符、二分音符、四分音符、八分音符と各付点1つまでを扱います。第2小節の先頭で divisions が4から12に変わる例では、長さ24の二分音符が1920 tickで始まり、960 tick続きます。書出では四分音符と480 PPQに統一します。再生速度と表示速度の不一致や、正確に換算できない値は拒否します。 [check_notation_clock.py](../conversion-host/check_notation_clock.py)
 
 [◎ Python CLI書出の安定保証と移行上の注意](export.md#ja)
 
@@ -79,6 +83,8 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 <a id="guide.es"></a>
 ## Español
 
+Una negra con puntillo a 64 equivale a 96 negras por minuto. Se admite redonda, blanca, negra o corchea con un puntillo opcional. Al pasar de 4 a 12 divisiones al inicio del compás 2, una blanca de 24 unidades empieza en el tick 1920 y dura 960 ticks. Se exporta en negras y 480 PPQ. Se rechazan desacuerdos de tempo y conversiones inexactas. [check_notation_clock.py](../conversion-host/check_notation_clock.py)
+
 [◎ Garantía de exportación de la CLI de Python y migración](export.md#es)
 
 En `dotted-input.musicxml`, tras un silencio de corchea, la blanca con doble puntillo se escribe como una corchea ligada a una blanca con puntillo. La letra queda en el único ataque, con sonido del tick 240 al 1920. No se dividen puntillos con atributos de estilo.
@@ -95,6 +101,8 @@ De 1 a 8 partes con una o dos voces cada una. La flauta entra en el segundo puls
 
 <a id="guide.zh"></a>
 ## 简体中文
+
+开头附点四分音符每分钟 64 拍等于四分音符每分钟 96 拍。支持全、二分、四分和八分音符，可带一个附点。示例在第 2 小节开头将 divisions 从 4 改为 12，长度为 24 个单位的二分音符从 1920 tick 开始，持续 960 tick。导出采用四分音符和 480 PPQ。拒绝冲突的速度和无法精确换算的时值。 [check_notation_clock.py](../conversion-host/check_notation_clock.py)
 
 [◎ Python CLI 导出稳定保证及迁移说明](export.md#zh)
 

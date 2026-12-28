@@ -521,6 +521,8 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 ### notation-v1
 
+`python examples/sdk/conversion-host/check_notation_clock.py` · [Opening beat and divisions](../musicxml-playback/roundtrip.md#guide) · [冒頭の速度と分解能](../musicxml-playback/roundtrip.md#guide.ja) · [Pulso y divisiones](../musicxml-playback/roundtrip.md#guide.es) · [起始速度和时值单位](../musicxml-playback/roundtrip.md#guide.zh)
+
 <a id="host-tempo"></a>
 #### Opening tempo supplied by a host
 

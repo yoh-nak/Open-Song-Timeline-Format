@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationClockV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "8f04b61efc4a97d4393f380f8fcf2636c38dee21",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "516a95a196c2123b72034e0c674302071e54f4f4e952de648937664f711e9401",
+    "localImportZipSha256": "7366cd66a26f7c69a8527f3072de8ec62dedbb909b249e0904af943a9b54489f",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_musicxml_import.py and _notation_worker.py normalize exact opening beat units and measure-start divisions changes. Existing notation figures still apply. Added measured timing example in examples/sdk/musicxml-playback/roundtrip.md and examples/sdk/conversion-host/check_notation_clock.py.",
+    "checks": [
+      "Windows x64 isolated wheel: worker 94, CLI 10, render 5, MusicXML 40, catalog 13 passed. Decimal tempo conflicts, decorated or repeated dots, invalid divisions and off-grid durations rejected.",
+      "a0ea243 src/ui/MusicXmlImport.cpp readMusicXml compiled in isolation. 24 comparisons matched tempo, notes, gates and song length across four beats, zero or one dot and divisions 1/12/960 after 4. Eight transfers via temporary file host and C++20 client matched on XML/MXL via OSTFP 1.2 and 2.0. Native reader exercised on XML after extracting MXL."
+    ],
+    "remaining": "Only opening tempos in notation conversion. Original unit glyphs and divisions changes replaced on export. No GUI, macOS arm64 or independent reader run. Native defaults unchanged. PDF recognition excluded.",
+    "next": "Compare ordinary song XML exports and tempo map support with the same readMusicXml probe."
+  },
   "conversionNotationPhraseV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "bbb0187a4e470192b83fa7dce08482a34fd1a08b",
