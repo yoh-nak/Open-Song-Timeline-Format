@@ -58,7 +58,8 @@ def convert(src, dst, data, require, options):
             "failed", "UNCHECKED", "/target")
     report.update(profile="notation-v1", notPreserved=losses)
     warnings = [dict(code="PRINT_ONLY" if dst == PDF else "NOTATION_PROJECTION", path="/")]
-    for key, code, field in (("normalizedTempoMarks", "TEMPO_UNIT_NORMALIZED", "printed beat unit"),
+    for key, code, field in (("restatedClefs", "CLEF_RESTATEMENT", "repeated clef display"),
+                             ("normalizedTempoMarks", "TEMPO_UNIT_NORMALIZED", "printed beat unit"),
                              ("normalizedDivisions", "DIVISIONS_NORMALIZED", "source divisions changes")):
         if report.get(key):
             first = report[key][0]

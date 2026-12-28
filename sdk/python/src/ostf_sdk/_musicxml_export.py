@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 from . import ByteSequence, SdkError
 from ._json import parse_json
 from ._musicxml_lyrics import detach_lines, write_lines
+from ._musicxml_keys import detach_keys
 from ._musicxml_parts import _check, _split_scores
 from ._notation_melody import _LIMIT, _meter_map, _review
 
@@ -19,6 +20,14 @@ def _unsupported():
 
 
 def _score(data):
+    """Keep the existing print projection closed to unrendered key signatures."""
+    notation, lyrics, title, keys, bpm, meters = _xml_score(data)
+    if keys:
+        raise _unsupported()
+    return notation, lyrics, title, bpm, meters
+
+
+def _xml_score(data):
     # The melody reviewer rebuilds the entire score, including the playback/notation
     # bindings. Allow a custom title and initial BPM independently of its defaults.
     raw = ByteSequence.capture(data, _LIMIT).copy_bytes()
@@ -42,18 +51,24 @@ def _score(data):
             raise _unsupported()
         notation["parts"][0]["name"] = "Piano" if piano else "Melody"
         lyrics = detach_lines(score)
+        keys = detach_keys(score)
         canonical = json.dumps(score, separators=(",", ":")).encode()
         _, _, _, _, _, plan, _, meters, _, ending, repeats, jump, directions = _review(
             canonical, True, True, True)
         notation["parts"][0]["name"] = name
-    except (KeyError, IndexError, TypeError, ValueError, InvalidOperation, SdkError, RecursionError):
+    except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError, InvalidOperation, SdkError, RecursionError):
         raise _unsupported() from None
     # Reviewed written rest groups (slot 7) are fully encoded by the rest events.
     if directions[6]:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "MusicXML cannot retain manual tie split ownership. No output written.")
-    if plan or repeats or jump or any(directions[:6] + directions[8:]) or ending != (0, "regular"):
+    if keys:
+        if not plan or plan[2] is not None or plan[0] != [(i, v[0]) for i, v in keys.items()]:
+            raise _unsupported()
+    elif plan:
         raise _unsupported()
-    return score["notation"], lyrics, title, format(Decimal(bpm), "f"), {row[0]: row[1:] for row in meters}
+    if repeats or jump or any(directions[:6] + directions[8:]) or ending != (0, "regular"):
+        raise _unsupported()
+    return score["notation"], lyrics, title, keys, format(Decimal(bpm), "f"), {row[0]: row[1:] for row in meters}
 
 
 def _ticks(q):
@@ -167,7 +182,7 @@ def _spell_pickup(bar, ticks, meter):
 
 
 def _export_part(data):
-    notation, lyrics, title, bpm, meters = _score(data)
+    notation, lyrics, title, keys, bpm, meters = _xml_score(data)
     piano = len(notation["staves"]) == 2
     root = ET.Element("score-partwise", version="4.0")
     _text(ET.SubElement(root, "work"), "work-title", title)
@@ -195,10 +210,16 @@ def _export_part(data):
         bar = ET.SubElement(part, "measure", number=measure["label"])
         if measure.get("implicit"):
             bar.set("implicit", "yes")
-        if i in meters:
+        if i in meters or i in keys:
             attributes = ET.SubElement(bar, "attributes")
             if i == 0:
                 _text(attributes, "divisions", 480)
+            if i in keys:
+                fifths, mode = keys[i]
+                key = ET.SubElement(attributes, "key")
+                _text(key, "fifths", fifths)
+                _text(key, "mode", mode)
+        if i in meters:
             meter = meters[i]
             time = ET.SubElement(attributes, "time")
             _text(time, "beats", "+".join(map(str, meter[2])) if len(meter) == 3 else meter[0])
@@ -235,6 +256,7 @@ def _export_part(data):
         raise SdkError("SDK.RESOURCE_LIMIT", "MusicXML exceeds 1 MiB.")
     return output, {"reportVersion": 1, "operation": "export-musicxml", "musicXmlVersion": "4.0",
                     "measures": len(notation["measures"]), "voices": len(notation["voices"]),
+                    **({"keySignatureCount": len(keys)} if keys else {}),
                     "sourceSha256": sha256(data).hexdigest(), "outputSha256": sha256(output).hexdigest()}
 
 

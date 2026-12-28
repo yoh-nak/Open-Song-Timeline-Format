@@ -45,7 +45,7 @@ ostf-convert import-musicxml replay.musicxml replay.ostf
 <a id="guide"></a>
 ## English
 
-The example omits key signatures. Scores with key signatures remain unsupported.
+D-flat and C-sharp keep distinct spellings at the same sounding pitch. D major changes to B-flat minor at tick 1920, the start of bar two. Specify major or minor in all parts from the opening, with up to seven sharps or flats. Repeated identical clefs at a key change are omitted with a warning. Transposing instruments and independent part keys are excluded. [check_notation_keys.py](../conversion-host/check_notation_keys.py)
 
 Harmony and sections last until the next like mark or the end. Cmaj7/E spans ticks 0–2400, Bbm spans 2400–3840. The second section starts at tick 1920. Plain rehearsal labels at bar lines become section names. [check_notation_symbols.py](../conversion-host/check_notation_symbols.py)
 
@@ -68,7 +68,7 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 <a id="guide.ja"></a>
 ## 日本語
 
-この例は調号を含みません。調号を含む入力は現在の変換範囲外です。
+変ニと嬰ハは同じ再生音高でも元の音名を保ちます。ニ長調から第2小節の先頭（1920 tick）で変ロ短調に転調します。冒頭と転調先の長調・短調を明記し、全パートでそろえます。調号はフラット7個からシャープ7個まで対応します。転調時の同一音部記号の再掲は省略し、警告を返します。移調楽器とパート別の調号は対象外です。 [check_notation_keys.py](../conversion-host/check_notation_keys.py)
 
 コードとセクションの終わりは、次の同種の記号または曲末です。例では Cmaj7/E が0〜2400 tick、Bbm が2400〜3840 tickで、セクション「サビ & A」は1920 tickからです。小節先頭のリハーサル記号をセクション名として扱います。 [check_notation_symbols.py](../conversion-host/check_notation_symbols.py)
 
@@ -95,7 +95,7 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 <a id="guide.es"></a>
 ## Español
 
-El ejemplo no tiene armadura. La conversión aún no admite partituras con armadura.
+Re bemol y do sostenido conservan su escritura aunque suenen igual. Re mayor pasa a si bemol menor al inicio del segundo compás (tick 1920). Indique mayor o menor desde el inicio en todas las partes, hasta siete sostenidos o bemoles. La repetición de la misma clave musical se omite con aviso. Se excluyen instrumentos transpositores y tonalidades distintas por parte. [check_notation_keys.py](../conversion-host/check_notation_keys.py)
 
 Cada acorde o sección dura hasta la siguiente marca del mismo tipo o el final. Cmaj7/E ocupa los ticks 0–2400 y Bbm los ticks 2400–3840. La segunda sección comienza en 1920. Las marcas de ensayo al inicio del compás dan nombre a las secciones. [check_notation_symbols.py](../conversion-host/check_notation_symbols.py)
 
@@ -120,7 +120,7 @@ De 1 a 8 partes con una o dos voces cada una. La flauta entra en el segundo puls
 <a id="guide.zh"></a>
 ## 简体中文
 
-此示例没有调号，目前不支持带调号的乐谱。
+降 D 和升 C 即使音高相同也保留各自的写法。第 2 小节开始（1920 tick）从 D 大调转到降 B 小调。所有声部从开头起须明确指定相同的大调或小调，最多七个升号或降号。转调时省略重复的相同谱号并给出警告。暂不支持移调乐器和分声部调号。 [check_notation_keys.py](../conversion-host/check_notation_keys.py)
 
 和弦和段落持续到下一同类标记或曲末。Cmaj7/E 占 0–2400 tick，Bbm 占 2400–3840 tick。第二段从 1920 tick 开始。小节开头的排练标记用作段落名。 [check_notation_symbols.py](../conversion-host/check_notation_symbols.py)
 

@@ -9,6 +9,8 @@ from xml.etree import ElementTree as ET
 
 from . import SdkError
 from ._musicxml import MusicXmlTempoError, read_metronome, read_xml
+from ._musicxml_keys import bind_keys, read_keys
+from ._notation_melody import stage_notation_spelling
 from ._musicxml_symbols import detach_symbols, restore_symbols
 from ._musicxml_tempos import detach_steps, restore_steps
 from ._musicxml_export import _export_musicxml, _export_part, _spell_pickup
@@ -167,6 +169,18 @@ def _normalize(root, added=None, part_number=1, conversions=None):
             attrs.remove(node)
             if not len(attrs):
                 bar.remove(attrs)
+        if index and bar.find("attributes/key") is not None:
+            # A restated clef at a key change carries no new staff mapping.
+            attrs = bar.find("attributes")
+            clefs = attrs.findall("clef")
+            if clefs:
+                _require(list(attrs)[-len(clefs):] == clefs
+                         and [_signature(c) for c in clefs] == [_signature(c) for c in attributes.findall("clef")],
+                         "Changing the clef at a key change is unsupported.")
+                for clef in clefs:
+                    attrs.remove(clef)
+                if conversions is not None:
+                    conversions.setdefault("restatedClefs", []).append(dict(part=part_number, measure=index+1))
         for item in bar:
             if item.tag not in ("note", "backup"):
                 continue
@@ -187,7 +201,7 @@ def _normalize(root, added=None, part_number=1, conversions=None):
     return part, definition.findtext("part-name")
 
 
-def _read_notes(part, piano, lines, rests):
+def _read_notes(part, piano, lines, rests, names):
     voices = [[], []]
     pending = {}
     cross = []
@@ -241,8 +255,10 @@ def _read_notes(part, piano, lines, rests):
                 continue
             step = item.findtext("pitch/step")
             _require(step in tuple("CDEFGAB"), "Invalid pitch step.")
+            alter = item.findtext("pitch/alter", "0")
+            _require(alter in ("-2", "-1", "0", "1", "2"), "Expected an integral pitch alteration within two semitones.")
             pitch = ((_number(item.findtext("pitch/octave")) + 1) * 12
-                     + "C D EF G A B".index(step) + _number(item.findtext("pitch/alter", "0")))
+                     + "C D EF G A B".index(step) + int(alter))
             key = hand, pitch
             if item.find("tie[@type='stop']") is not None:
                 old = pending.pop(key, None)
@@ -254,6 +270,7 @@ def _read_notes(part, piano, lines, rests):
                 name = f"xml{hand + 1}.{len(voices[hand])}"
                 row = [name, onset, end, pitch]
                 voices[hand].append(row)
+                names.append((name, step))
                 read_lines(item, name, lines)
                 if piano and item.findtext("staff") != str(hand + 1):
                     cross.append(name)
@@ -420,7 +437,9 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
              "Expected an opening playback tempo in (0, 1000] with up to six decimal places.")
     lines = []
     rests = []
-    staged = _read_notes(part, piano, lines, rests).copy_bytes()
+    names = []
+    keys = read_keys(part)
+    staged = _read_notes(part, piano, lines, rests, names).copy_bytes()
     score = json.loads(staged)
     if rests:
         # Preserve the existing Core bytes when the automatic rests already match.
@@ -435,6 +454,11 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
         if custom:
             score = json.loads(stage_notation_rests(staged, custom).copy_bytes())
     score = _restore_beams(part, score)
+    if keys:
+        source = json.dumps(score, separators=(",", ":")).encode()
+        signatures = [(bar, value[0]) for bar, value in keys.items()]
+        score = json.loads(stage_notation_spelling(source, signatures, names).copy_bytes())
+        bind_keys(score, keys)
     if lines:
         score["notation"]["lyrics"] = lines
         score["lyrics"] = vocal_data(score, lines)
@@ -460,6 +484,7 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
                     "measures": len(part), "voices": len(score["tracks"]), "staves": 2 if piano else 1,
                     "sourceSha256": sha256(data).hexdigest(), "outputSha256": sha256(result).hexdigest(),
                     "regenerated": ["IDs", "480 PPQ", "SDK clip layout"], "projectionChecked": True,
+                    **({"keySignatureCount": len(keys)} if keys else {}),
                     **({"addedStemCount": stems} if stems else {}),
                     "splitNoteCount": splits}
 

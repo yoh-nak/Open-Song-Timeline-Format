@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 256 tempo points at 480 PPQ, 16 slash chord kinds and bar-start sections. Intervals end at the next like mark or score end."
+      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 30 major/minor keys, shared bar-start changes, enharmonic spellings, 256 tempos, 16 slash chord kinds and section names."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。480 PPQで速度256点、分数コード16種、小節先頭のセクション名に対応。長さは次の同種の記号か曲末まで。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。長短調30通り、小節先頭の転調、異名同音、速度256点、分数コード16種、セクション名に対応。全パートで調を統一。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 256 tempos a 480 PPQ, 16 tipos de acorde con bajo y secciones hasta la siguiente marca del mismo tipo o el final."
+      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 30 tonalidades, cambios comunes al inicio del compás y enarmonía, 256 tempos, 16 tipos de acorde con bajo y secciones."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。480 PPQ，256 个速度点、16 种分数和弦和小节开头的段落，持续到下一同类标记或曲末。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。支持 30 种大小调、小节开头统一转调、等音异名、256 个速度点、16 种分数和弦和段落名。"
     ]
   },
   "musicxml": {

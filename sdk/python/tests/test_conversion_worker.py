@@ -1721,6 +1721,61 @@ class Worker(unittest.TestCase):
             (r, body), = replay(frame(dict(req, op="preview", options=dict(fallbackBpm=120)), bad))
             self.assertEqual((r["status"], body), ("unsupported", b""))
 
+    def test_notation_keys(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_notation_keys as case
+        case.check()
+        xml = case.fixture()
+        sig = case.signature
+        for step, alter, midi in (("D", -1, 61), ("C", 1, 61), ("B", -1, 70), ("F", 1, 66)):
+            name = f"<step>{step}</step><alter>{alter}</alter>".encode()
+            altered = xml.replace(b"<step>D</step>", name, 1)
+            _, pitched = worker.prepare(dict(source="musicxml@4.0", target=worker.CORE), altered)
+            self.assertEqual(json.loads(pitched)["tracks"][0]["clips"][0]["notes"][0]["pitch"], midi)
+            _, replayed = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0"), pitched)
+            self.assertIn(name, replayed)
+        req = dict(source="musicxml@4.0", target=worker.CORE)
+        for fmt, data in ((req["source"], xml), ("mxl@4.0", unmarked_mxl(xml))):
+            route = dict(req, source=fmt)
+            _, raw = convert(route, data)
+            for dst in ("ostfp@1.2.0", "ostfp@2.0.0"):
+                _, project = convert(dict(source=fmt, target=dst), data)
+                _, result = convert(dict(source=dst, target=fmt), project)
+                self.assertEqual(convert(route, result)[1], raw)
+        choir = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
+        both = choir.replace(b"<time>", sig(-2, "major") + b"<time>")
+        _, parts = convert(req, both)
+        self.assertEqual([s["initialAttributes"]["key"]["fifths"]
+                          for s in json.loads(parts)["notation"]["staves"]], [-2, -2])
+        if worker.notation.pdf_version() in ("4.4.9", "4.4.10"):
+            pdf = dict(source=worker.CORE, target="score-pdf@1", op="preview")
+            (meta, body), = replay(frame(pdf, parts))
+            self.assertEqual(meta["status"], "unsupported")
+            self.assertFalse(body)
+        _, back = convert(dict(source=worker.CORE, target=req["source"]), parts)
+        self.assertEqual(convert(req, back)[1], parts)
+        for bad in (xml.replace(b"</step>", b"</step><alter>-0.5</alter>"),
+                    xml.replace(b"<sign>G", b"<sign>F"),
+                    both.replace(sig(-2, "major"), sig(-2, "minor"), 1),
+                    xml.replace(sig(2, "major"), b""), xml.replace(b"major</mode>", b"dorian</mode>"),
+                    xml.replace(sig(2, "major"), sig(8, "major")), xml.replace(b"<key>", b"<key number='1'>")):
+            (meta, body), = replay(frame(dict(req, op="preview"), bad))
+            self.assertEqual(meta["status"], "unsupported")
+            self.assertFalse(body)
+        score = json.loads(raw)
+        for field, value in (("at", 1921), ("id", "other")):
+            altered = json.loads(raw)
+            altered["timeline"]["keyChanges"][0][field] = value
+            request = dict(source=worker.CORE, target=req["source"], op="preview")
+            (meta, body), = replay(frame(request, json.dumps(altered).encode()))
+            self.assertEqual(meta["status"], "unsupported")
+            self.assertFalse(body)
+        score["song"]["key"]["tonic"]["step"] = "F"
+        (meta, body), = replay(frame(request, json.dumps(score).encode()))
+        self.assertEqual(meta["status"], "unsupported")
+        self.assertFalse(body)
+
     def test_notation_symbols(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
