@@ -60,6 +60,10 @@ def import_score(data, *, fallback_bpm=None, chord_reference=None):
 
 def export_mxl(data, *, chord_reference=None):
     xml, report = checked_export(data, chord_reference=chord_reference)
+    return pack_checked(xml, report)
+
+
+def pack_checked(xml, report):
     buffer = BytesIO()
     with ZipFile(buffer, "w") as archive:
         archive.writestr(ZipInfo("mimetype"), _TYPE)

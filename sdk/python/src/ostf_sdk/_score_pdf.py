@@ -132,7 +132,7 @@ def _font(text, metrics):
     return font.fontName
 
 
-def export_pdf(data):
+def export_pdf(data, *, tablature=None):
     try:
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfbase import pdfmetrics
@@ -179,7 +179,7 @@ def export_pdf(data):
         column = 32
         for event in events:
             key = event["id"]
-            if key in positions:
+            if key in positions and not tablature:
                 column = max(column, 25 + pdfmetrics.stringWidth(positions[key][1], "Helvetica", 8))
             if key in fingers:
                 column = max(column, 8 + pdfmetrics.stringWidth(fingers[key], font, 10))
@@ -197,16 +197,18 @@ def export_pdf(data):
     c.setCreator("Open Song Timeline Format")
     # Only marked systems need extra clearance above the staff. Reserve
     # space below the last system for lyrics and the page number.
+    strings = tablature["openStrings"] if tablature else []
+    depth = 13 + 11*len(strings) if strings else 0
     layout = []
     pages = 0
     y = 0
     for row in rows:
-        marked = any(e["id"] in marks for _, events, _ in row for e in events)
-        y -= 134 if marked else 112
-        new_page = y < 80
+        marked = any(e["id"] in (fingers if strings else marks) for _, events, _ in row for e in events)
+        y -= (134 if marked else 112) + depth
+        new_page = y < 80 + depth
         if new_page:
             pages += 1
-            y = height - (199 if marked else 174)
+            y = height - (199 if marked else (183 if strings else 174))
         layout.append((pages, new_page, y))
     for row, (page, new_page, y) in zip(rows, layout):
         if new_page:
@@ -221,11 +223,22 @@ def export_pdf(data):
             c.setLineWidth(.55)
             c.line(left, height-100, right, height-100)
             c.setFont("Helvetica", 8)
+            if strings:
+                names = "C C# D D# E F F# G G# A A# B".split()
+                tuning = "   ".join(names[k % 12]+str(k//12-1) for k in strings)
+                c.drawString(left, height-112, f"TAB   1-{len(strings)}    {tuning}      Capo {tablature['capoFret']}")
             c.drawCentredString(width/2, 32, f"{page}   /   {pages}")
         c.setLineWidth(.55)
         for line in range(5):
             c.line(left, y+7*line, right, y+7*line)
         _clef(c, left+13, y)
+        if strings:
+            c.setFont("Helvetica-Bold", 9)
+            c.drawString(left+2, y-55-5.5*(len(strings)-1), "TAB")
+            for line in range(len(strings)):
+                level = y-52-line*11
+                c.line(left+25, level, right, level)
+            c.line(left+25, y-52, left+25, y-52-11*(len(strings)-1))
         x = left+30
         scale = (right-x)/sum(b[2] for b in row)
         previous = None
@@ -258,7 +271,15 @@ def export_pdf(data):
                     if key in fingers:
                         c.setFont(font, 10)
                         c.drawCentredString(cx, y+58, fingers[key])
-                    if key in positions:
+                    if strings:
+                        pos_info = marks[key]
+                        level = y-52-11*(pos_info["stringNumber"]-1)
+                        c.setFillGray(1)
+                        c.rect(cx-7, level-5, 14, 10, fill=1, stroke=0)
+                        c.setFillGray(0)
+                        c.setFont("Helvetica-Bold", 9)
+                        c.drawCentredString(cx, level-3, str(pos_info["fret"]))
+                    elif key in positions:
                         number, fret = positions[key]
                         left_edge = cx - (16 + pdfmetrics.stringWidth(fret, "Helvetica", 8))/2
                         c.setFont("Helvetica", 8)
@@ -282,6 +303,8 @@ def export_pdf(data):
                 c.line(x-4, y, x-4, y+28)
                 c.setLineWidth(2.5)
             c.line(x, y, x, y+28)
+            if strings:
+                c.line(x, y-52, x, y-52-11*(len(strings)-1))
     c.save()
     payload = output.getvalue()
     # The pinned writer emits classic cross-references and uncompressed page dictionaries.

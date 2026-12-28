@@ -50,10 +50,10 @@ Los candidatos revisados sin notación del perfil de reconocimiento en 4/4 se vu
 <a id="playing"></a>
 ## Playing indications · 運指と弦・フレット · Digitación y posiciones · 指法与弦品
 
-- English · Each written note can carry ordered fingerings above the staff. A circled string number and fret appear above the fingering. Open strings show fr. 0. Tied segments can have separate indications. The exporter refuses a measure too wide for the page. This layout does not include a TAB staff.
-- 日本語　音符の上に運指を記載順に並べ、その上に丸囲みの弦番号とフレット番号を印刷します。開放弦は fr. 0 です。タイでつないだ後の音にも別の指定ができます。小節がページ幅に収まらない場合は出力を停止します。TAB譜の併記は未対応です。
-- Español · La digitación aparece en el orden escrito. Encima se muestran la cuerda en un círculo y el traste. Una cuerda al aire indica fr. 0. Las notas ligadas pueden llevar indicaciones distintas. Si el compás no cabe, se detiene la exportación. No incluye tablatura.
-- 中文 · 按原顺序在音符上方打印指法，再在上方标注带圈弦号及品位。空弦标为 fr. 0。延音线后可单独标注。若小节超出页宽则停止导出。不包含六线谱。
+- English · Each written note can carry ordered fingerings above the staff. A circled string number and fret appear above the fingering. Open strings show fr. 0. Tied segments can have separate indications. The exporter refuses a measure too wide for the page. Optional paired TAB uses the same positions below each staff. [TAB](../conversion-host/README.md#paired-tab)
+- 日本語　音符の上に運指を記載順に並べ、その上に丸囲みの弦番号とフレット番号を印刷します。開放弦は fr. 0 です。タイでつないだ後の音にも別の指定ができます。小節がページ幅に収まらない場合は出力を停止します。設定すると、各段の下に同じ弦・フレットでTAB譜を併記します。 [TAB](../conversion-host/README.md#paired-tab)
+- Español · La digitación aparece en el orden escrito. Encima se muestran la cuerda en un círculo y el traste. Una cuerda al aire indica fr. 0. Las notas ligadas pueden llevar indicaciones distintas. Si el compás no cabe, se detiene la exportación. La tablatura opcional muestra esas posiciones debajo del pentagrama. [TAB](../conversion-host/README.md#paired-tab)
+- 中文 · 按原顺序在音符上方打印指法，再在上方标注带圈弦号及品位。空弦标为 fr. 0。延音线后可单独标注。若小节超出页宽则停止导出。可在五线谱下方按相同弦号和品位附加指板谱。 [TAB](../conversion-host/README.md#paired-tab)
 
 [Adopted part example](../conversion-host/check_adopted_part.py) · Windows x64 · ReportLab 4.4.10 · 16 measures on one A4 page. The existing unmarked example is unchanged.
 

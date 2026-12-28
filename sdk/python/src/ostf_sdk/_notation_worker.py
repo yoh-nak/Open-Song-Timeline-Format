@@ -40,7 +40,7 @@ def _adopted(data, score, choice, require, original):
     from ._musicxml_tempos import split_steps
 
     path = "/options/adoptedPart"
-    require(isinstance(choice, dict) and set(choice) == {"scoreSha256", "revision", "partId", "trackIds"},
+    require(isinstance(choice, dict) and set(choice) - {"tablature"} == {"scoreSha256", "revision", "partId", "trackIds"},
             "invalid", "ADOPTED_PART", path)
     digest = choice["scoreSha256"]
     require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
@@ -90,16 +90,29 @@ def convert(src, dst, data, require, options, *, original_score=None):
         score = json.loads(data)
         require(score["format"] == "OSTF" and score["version"] == "6.0.0", "invalid", "BINDING", "/version")
         source = data
+        tab = None
         if "adoptedPart" in options:
             data, excluded = _adopted(data, score, options["adoptedPart"], require,
                                       source if original_score is None else original_score)
+            if "tablature" in options["adoptedPart"]:
+                from ._notation_tab import validate
+                tab = options["adoptedPart"]["tablature"]
+                validate(json.loads(data)["notation"], tab, require)
             if dst == PDF:
                 for i, event in enumerate(json.loads(data)["notation"]["events"]):
                     require(not any(k in event for k in ("notehead", "stem")),
                             "unsupported", "PRINT_MARK", f"/notation/events/{i}")
         if dst == PDF:
             require(pdf_version() in ("4.4.9", "4.4.10"), "unsupported", "CODEC_REQUIRED", "/target")
-            payload, report = export_pdf(data)
+            payload, report = export_pdf(data, tablature=tab)
+        elif tab:
+            from ._notation_tab import paired_xml
+            from ._musicxml_container import pack_checked
+            xml, report = checked_export(data, chord_reference=reference)
+            payload = paired_xml(xml, tab, require)
+            report.update(outputSha256=sha256(payload).hexdigest(), alternateStaffChecked=True)
+            if dst == MXL:
+                payload, report = pack_checked(payload, report)
         else:
             payload, report = {XML: checked_export, MXL: export_mxl}[dst](data, chord_reference=reference)
         losses = (["editable data", "audio", "performance"] if dst == PDF else
@@ -120,6 +133,10 @@ def convert(src, dst, data, require, options, *, original_score=None):
     report.update(profile="notation-v1", notPreserved=losses)
     warnings = [dict(code="PRINT_ONLY" if dst == PDF else "NOTATION_PROJECTION", path="/")]
     if "adoptedPart" in options:
+        if tab:
+            report.update(tablature=tab)
+            if dst != PDF:
+                warnings.append(dict(code="ALTERNATE_STAFF_EXPORT_ONLY", path="/options/adoptedPart/tablature"))
         report.update(adoptedPart=options["adoptedPart"], sourceSha256=sha256(source).hexdigest(),
                       selectedScoreSha256=sha256(data).hexdigest(), excludedParts=excluded)
         if excluded:

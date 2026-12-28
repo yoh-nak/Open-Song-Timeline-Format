@@ -2883,6 +2883,32 @@ class Worker(unittest.TestCase):
         release["tick"] += 1
         self.failure(load, worker.midi.encode(model, 1, worker.require), "unsupported", "CHORD_DURATION")
 
+    def test_adopted_tab(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab.py"))
+        demo["check"]()
+        source = demo["fixture"]()
+        choice = demo["choice"](source)
+        req = dict(source=worker.CORE, target="musicxml@4.0", options=dict(adoptedPart=choice))
+        _, xml = convert(req, source)
+        self.assertEqual(ET.fromstring(xml).findtext(".//staff-lines"), "6")
+        for change, status, code in [
+                (dict(capoFret=True), "invalid", "TAB_CAPO"),
+                (dict(openStrings=[64]*3), "invalid", "TAB_TUNING"),
+                (dict(capoFret=0), "unsupported", "TAB_PITCH")]:
+            opts = dict(adoptedPart=dict(choice, tablature=dict(demo["TAB"], **change)))
+            self.failure(dict(req, options=opts), source, status, code)
+        for count in (4, 12):
+            keys = (demo["TAB"]["openStrings"]+[41]*6)[:count]
+            opts = dict(adoptedPart=dict(choice, tablature=dict(demo["TAB"], openStrings=keys)))
+            _, xml = convert(dict(req, options=opts), source)
+            self.assertEqual(len(ET.fromstring(xml).findall(".//staff-tuning")), count)
+        raw = json.loads(source)
+        event = next(e for e in raw["notation"]["events"] if e["id"].startswith("p2:") and "technical" in e)
+        del event["technical"]
+        data = json.dumps(raw).encode()
+        self.failure(dict(req, options=dict(adoptedPart=demo["choice"](data))), data, "unsupported", "TAB_POSITION")
+
     def test_adopted_part(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_part.py"))

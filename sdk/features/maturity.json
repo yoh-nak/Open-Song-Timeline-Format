@@ -572,19 +572,19 @@
     "target": "../../examples/sdk/musicxml-playback/export.md#export{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
-      "Windows x64 Python CLI. XSD and Verovio 5.6.0 for 118 tuplet and 46 pickup cases. MXL, fingering and string/fret replay. One mapped percussion staff via CLI. No DAW or audio test."
+      "Windows x64 Python CLI. XSD and Verovio 5.6.0 for 118 tuplet and 46 pickup cases. MXL, fingering and string/fret replay. One percussion staff. No DAW or audio test. Paired TAB export only."
     ],
     "ja": [
       "MusicXML 4.0 · Python CLI書出",
-      "開発版Python CLI · Windows x64。XSDとVerovio 5.6.0で連符118通り・休符の弱起46通りを確認。MXL、運指、弦・フレット、打楽器1段を往復。DAW・音声未検証。"
+      "開発版Python CLI · Windows x64。XSDとVerovio 5.6.0で連符118通り・休符の弱起46通りを確認。MXL、運指、弦・フレット、打楽器1段を往復。DAW・音声未検証。 TAB併記は書出のみ。"
     ],
     "es": [
       "MusicXML 4.0 · Exportación CLI de Python",
-      "CLI Python Windows x64. XSD y Verovio 5.6.0 en 118 grupos y 46 anacrusas. MXL, digitación, cuerda/traste y un pentagrama de percusión. Sin DAW ni audio."
+      "CLI Python Windows x64. XSD y Verovio 5.6.0 en 118 grupos y 46 anacrusas. MXL, digitación, cuerda/traste y un pentagrama de percusión. Sin DAW ni audio. TAB solo en salida."
     ],
     "zh": [
       "MusicXML 4.0 · Python CLI 导出",
-      "Windows x64 Python CLI。XSD 和 Verovio 5.6.0 验证 118 种连音和 46 种休止弱起。往返验证 MXL、指法、弦号和品位及单行打击乐。未测 DAW 或音频。"
+      "Windows x64 Python CLI。XSD 和 Verovio 5.6.0 验证 118 种连音和 46 种休止弱起。往返验证 MXL、指法、弦号和品位及单行打击乐。未测 DAW 或音频。 双谱表仅导出。"
     ]
   },
   "layout": {
@@ -866,19 +866,19 @@
     "target": "conversion{lang}.md#pdf-export",
     "en": [
       "Score PDF export · OSTF → PDF",
-      "Windows x64 C++20, ReportLab 4.4.10. Adopted part via Core 6 and OSTFP 1.2/2.0. A4 treble voice, 3/4 or 4/4, 1–64 bars. Fingerings and string/fret above notes. No TAB or GUI test."
+      "Windows x64 C++20, ReportLab 4.4.10. Adopted part via Core 6 and OSTFP 1.2/2.0. A4 treble voice, 3/4 or 4/4, 1–64 bars. Fingerings and string/fret above notes. GUI untested. Paired TAB export only."
     ],
     "ja": [
       "楽譜PDF書出 · OSTF → PDF",
-      "Windows x64・C++20、ReportLab 4.4.10。Core 6・OSTFP 1.2/2.0の採用譜面。A4、ト音記号1声、3/4・4/4、1～64小節。音符の上に運指・弦番号・フレットを印刷。TAB併記は未対応。GUI未検証。"
+      "Windows x64・C++20、ReportLab 4.4.10。Core 6・OSTFP 1.2/2.0の採用譜面。A4、ト音記号1声、3/4・4/4、1～64小節。音符の上に運指・弦番号・フレットを印刷。GUI未検証。 TAB併記は書出のみ。"
     ],
     "es": [
       "Exportar partitura · OSTF → PDF",
-      "Windows x64 C++20, ReportLab 4.4.10. Parte adoptada de Core 6 y OSTFP 1.2/2.0. A4, clave de sol, una voz, 3/4 o 4/4, 1–64 compases. Digitación, cuerda y traste. Sin TAB ni prueba de interfaz."
+      "Windows x64 C++20, ReportLab 4.4.10. Parte adoptada de Core 6 y OSTFP 1.2/2.0. A4, clave de sol, una voz, 3/4 o 4/4, 1–64 compases. Digitación, cuerda y traste. GUI sin probar. TAB solo en salida."
     ],
     "zh": [
       "乐谱 PDF 导出 · OSTF → PDF",
-      "Windows x64 C++20，ReportLab 4.4.10。Core 6 和 OSTFP 1.2/2.0 已采用声部。A4 高音谱号单声部，3/4 或 4/4，1–64 小节。音符上方显示指法、弦号及品位。不含六线谱。未测界面。"
+      "Windows x64 C++20，ReportLab 4.4.10。Core 6 和 OSTFP 1.2/2.0 已采用声部。A4 高音谱号单声部，3/4 或 4/4，1–64 小节。音符上方显示指法、弦号及品位。未测界面。 双谱表仅导出。"
     ]
   },
   "recognition-verification": {

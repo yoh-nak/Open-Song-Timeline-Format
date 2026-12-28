@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionPairedTabV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "467ee2c55aa4f1075b5fd38a0f8d303b385bbcfb",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "d9e913619cec0e7fd7f5513e818dd638ce401c5d35bd626fc0234d8fef5add4c",
+    "localImportZipSha256": "fb3c2d44f0a402760408f2dfcf9d5463b88253aa278057c9a8393763f351f555",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_notation_worker,_notation_tab,_musicxml_container,_score_pdf}.py support adoptedPart.tablature for a treble voice with explicit string, fret, open keys and capo. Worker export only.",
+    "checks": [
+      "Windows x64 installed wheel: 129 worker, 10 CLI, 5 render, 7 PDF and 13 catalog tests passed. MusicXML 4.0 XSD verified at 4, 6 and 12 strings. Poppler page one visually checked, pypdf headers on both pages, ReportLab 4.4.10. Poppler warned about Symbol and ArialUnicode.",
+      "examples/sdk/conversion-host/check_adopted_tab.py: isolated host script with simulated selection and C++20 matched for Core 6 and OSTFP 1.2/2.0 to XML, MXL and PDF, nine cases. SDK rejected paired XML reimport."
+    ],
+    "remaining": "Consumer pins 6cd49f4f. MainComponent.cpp still calls native writers. GUI adoption, playback and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Verify alternate staff equivalence before importing a single primary voice with tuning returned to the host."
+  },
   "conversionPdfTechnicalV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "9ac8a45a8f50cc534a6ead26073768460a1f7369",

@@ -523,6 +523,24 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 <a id="adopted-part"></a>
 
+<a id="paired-tab"></a>
+### TAB · MusicXML / MXL / PDF
+
+- English · Add the following object to the adopted part before preview. Supply one treble voice and every written string and fret. The first string appears at the top. Paired import and playback are unverified.
+- 日本語　プレビュー前に採用譜面に次の設定を加えます。ト音記号の単声で全音符に弦とフレットを指定します。最上段が第1弦です。併記譜の再取込と再生は未検証です。
+- Español · Añada estos valores a la parte adoptada antes de la vista previa. Una voz en clave de sol, con cuerda y traste en cada nota. La primera cuerda queda arriba. Sin verificar la reimportación ni la reproducción.
+- 中文 · 预览前将以下设置加入已采用声部。高音谱号单声部，每个音符指定弦号和品位。第一弦在最上方。未验证双谱表的重新导入和播放。
+
+```python
+options["adoptedPart"]["tablature"] = dict(openStrings=[64, 59, 55, 50, 45, 40], capoFret=2)
+```
+
+Protocol 1 · `--adopted-part` takes the entire selection as JSON. Use 4–12 integer open MIDI keys (12–119, before capo) in string-number order, capo 0–12. No pitch sorting. Fret 0–36 is relative to capo. Written MIDI key must equal open key + capo + fret. Remove the optional object for the previous single-staff output. Repeat preview after any change.
+
+Invalid settings return TAB_SETTINGS, TAB_CAPO or TAB_TUNING. Unsupported positions or pitch conflicts return TAB_POSITION or TAB_PITCH at the selected event. TAB_STAFF, TAB_NOTE and TAB_MEASURE reject unsupported layouts. Existing target limits still apply. MusicXML 4.0 uses alternate staff 2 with reversed tuning lines, voice 2 and a backup per measure. ALTERNATE_STAFF_EXPORT_ONLY warns that import is outside this profile. The original single staff passes the usual projection check. `report.alternateStaffChecked` compares serialized durations, pitches and positions. Check the target reader for doubled playback. PDF uses the same positions without duplicating lyrics.
+
+Run [check_adopted_tab.py](check_adopted_tab.py) with the installed SDK and PDF extra. The second part starts on string 1, fret 0 at F♯4.
+
 ### adoptedPart · MusicXML / MXL / PDF
 
 - 日本語　トラックの楽譜編集で採用した譜面を各形式の共通の出力元にします。ホストは未保存の採用済み編集を含むスコアを渡し、試聴中の候補や演奏データから作った代替譜を出力しません。確定時に採用状態を読み直してください。PDFが表現できない場合は出力を止めます。
