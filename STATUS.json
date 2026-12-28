@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMidiEndTickV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "49b52877127565d66a746acc74cfc9f6b5a78967",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "d25619048134f762f3d15889115ebf7650e81b7c10e9e72dd9a83fb001de8005",
+    "localImportZipSha256": "33b864892ab03313dc1c9ac173fcb5e2c7b97f92f4fc41aa976b72abb2084a79",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_score_midi,conversion_demo}.py optional endTick for SMF 0 and 1. Extend all end events without moving musical events. Existing timing diagrams remain valid.",
+    "checks": [
+      "Windows x64 installed wheel: 123 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_midi_end_tick covers unchanged, maximum, invalid, stale and truncated ends. examples/sdk/conversion-host/check_midi_tracks.py verifies EOT-only change from 7680 to 11520 ticks.",
+      "Isolated 7fbdaec src/ui/sdk_conversion.py using local ZIP and simulated selections matched installed C++20 demo hashes for Core 6 and OSTFP 2 in SMF 0, 1 and single part. README demo matched 339 bytes."
+    ],
+    "remaining": "No extra clip content. Consuming host supplies latest end. Native calls including MainComponent::writeTrackMidi remain. GUI drag and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare drag exports using current project duration and latest added clip end in the consuming GUI, including track selection and cancellation."
+  },
   "conversionChordProDisplayV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "76e36f85639b115008183e0db8ebd3b01a08da16",

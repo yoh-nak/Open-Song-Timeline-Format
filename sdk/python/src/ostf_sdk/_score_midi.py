@@ -19,7 +19,7 @@ def _options(target):
     if target not in smf.FILES:
         return ["overlap", "drumChannels", "chordMarkerTrack", "omitChannelMode",
                 "maxParts", "maxNotes", "maxControls"]
-    result = ["channels", "missingVelocity", "defaultChannel", "meterBytes", "allowEmptyPerformance"]
+    result = ["channels", "missingVelocity", "defaultChannel", "meterBytes", "allowEmptyPerformance", "endTick"]
     if target == "smf@1":
         result.extend(["trackOnly", "keepEmptyTracks", "chordMarkerTrack"])
     return result
@@ -206,6 +206,13 @@ def export_score(score, fmt, ids, opts, require, warn):
     timeline = score["timeline"]
     ppq = integer(score["ppq"], 1, 32767, "/ppq")
     end = integer(timeline["duration"], 1, 0xfffffff, "/timeline/duration")
+    # A host may have added material beyond the score. Extend EOT only.
+    export_end = opts.get("endTick", end)
+    require(type(export_end) is int and 1 <= export_end <= 0xfffffff,
+            "invalid", "END_TICK", "/options/endTick")
+    require(export_end >= end, "unsupported", "TRUNCATION", "/options/endTick")
+    if export_end > end:
+        warn("EXTENDED_END", "/options/endTick")
     tracks = score["tracks"]
     require(isinstance(tracks, list) and len(tracks) <= 64, "limit", "TRACKS", "/tracks")
     keys = {t["id"] for t in tracks}
@@ -339,7 +346,7 @@ def export_score(score, fmt, ids, opts, require, warn):
     require(streams, "unsupported", "NO_PERFORMANCE", "/tracks")
     for stream in streams:
         stream.sort(key=lambda pair: (pair[1]["tick"], pair[0]))
-        result.append([event for _, event in stream] + [meta(end, 47, b"")[1]])
+        result.append([event for _, event in stream] + [meta(export_end, 47, b"")[1]])
     return dict(version=1, format=fmt, ppq=ppq, tracks=result)
 
 
@@ -404,6 +411,8 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         report["chordMarkers"] = len(score["harmony"]["chords"])
     if not importing:
         report.update(smfTracks=len(model["tracks"]), conductorOmitted=opts.get("trackOnly", False))
+        if "endTick" in opts:
+            report["endTick"] = opts["endTick"]
         if not score["tracks"]:
             report["emptyPerformance"] = True
         if report["conductorOmitted"]:

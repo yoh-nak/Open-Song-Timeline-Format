@@ -76,7 +76,7 @@ C 沿用的路径中 A/B 指原始证据。C 的 Windows x64 记录见 HANDOFF.m
 | 功能 | main | A | B | C | Studio 路径与依据 | 未接入原因或限制 |
 |---|:---:|:---:|:---:|:---:|---|---|
 | [OSTFP 乐谱提取与打包](../sdk/features/maturity.zh.md#scope-package-conversion) | ? | ? | ? | ● | C · OSTFP ↔ Core | 仅封装乐谱，不重建省略的素材。 |
-| [乐谱与 MIDI 互转 · SMF 0/1](../sdk/features/maturity.zh.md#scope-score-midi) | ? | ? | ? | ● | C · Core ↔ SMF 0/1 | 仅 PPQ，保存前检查损失。 与 b12365a 原生整曲及单轨导出对比，20 组事件一致。临时接入另存 9 次。常规保存和拖放未改。 两种布局各23种和弦与 b12365a 读取函数一致。临时接入从 OSTF 和 OSTFP 经 MIDI 恢复和弦。 再触发、鼓和五种控制事件与 b12365a 导入函数核对 8 例，排除 ID 和关音力度。临时接入分别保存两种格式的导入结果。 临时接入保存四个工程。读取函数在 1.2 返回两个可编辑轨道，2.0 仅返回概览。未验证界面操作。 00ecea0 读写 Core 5.2，核对无演奏的 SMF 0、SMF 1 及单轨。未测界面和 macOS。 三种布局均核对未保存音符的通道 1 和轨道默认通道 7。 |
+| [乐谱与 MIDI 互转 · SMF 0/1](../sdk/features/maturity.zh.md#scope-score-midi) | ? | ? | ? | ● | C · Core ↔ SMF 0/1 | 仅 PPQ，保存前检查损失。 与 b12365a 原生整曲及单轨导出对比，20 组事件一致。临时接入另存 9 次。常规保存和拖放未改。 两种布局各23种和弦与 b12365a 读取函数一致。临时接入从 OSTF 和 OSTFP 经 MIDI 恢复和弦。 再触发、鼓和五种控制事件与 b12365a 导入函数核对 8 例，排除 ID 和关音力度。临时接入分别保存两种格式的导入结果。 临时接入保存四个工程。读取函数在 1.2 返回两个可编辑轨道，2.0 仅返回概览。未验证界面操作。 00ecea0 读写 Core 5.2，核对无演奏的 SMF 0、SMF 1 及单轨。未测界面和 macOS。 三种布局均核对未保存音符的通道 1 和轨道默认通道 7。 7fbdaec 宿主脚本与 C++20 在 Core 6 和 OSTFP 2 的六次末尾延长中结果一致。未测界面拖动。 |
 | [ChordPro 导出](../sdk/features/maturity.zh.md#scope-chordpro) | ? | ? | ? | ● | C · Core → ChordPro | 单独运行 7fbdaec 的宿主脚本，Core 6 和 OSTFP 2 的编辑中歌词一致。界面仍使用原生导出。 |
 | [立体声导出 · 7 种格式](../sdk/features/maturity.zh.md#scope-rendered-audio) | ? | ? | ? | ● | C · render_worker · PyAV 16.0.1 | 立体声文件 44.1/48 kHz，最多 16 MiB 且不超过 400 万帧。Opus 需 48 kHz，依赖编码器。 |
 | [音频素材互转 · WAV、AIFF、FLAC](../sdk/features/maturity.zh.md#scope-pcm-exchange) | ? | ? | ? | ● | C · WAV / AIFF / FLAC | 需 SoundFile 0.13.1 |

@@ -665,6 +665,22 @@ python examples/sdk/conversion-host/check_midi_notes.py
 - ZH · 无需保存乐谱即可发送编辑中的音符。SMF 1 单轨开头休止 480 tick，第 960 tick 先结束再重发同音，第 1440 tick 结束。默认通道 1、力度 92。同通道重叠同音将被拒绝。
 
 <a id="midi-part"></a>
+### SMF 0/1 · endTick
+
+- 日本語　追加したクリップに合わせて曲末の空白を延ばすには、元のスコアと同じPPQで終了位置を指定します。単独パートでも全曲でも音符や演奏情報は動きません。追加クリップの音は含みません。
+- English · To align trailing silence with a longer clip, pass the absolute end in score ticks. Only end-of-track events move, including on a single part. No added clip content is exported.
+- Español · Para ajustar el silencio final a un clip más largo, indique el final absoluto en ticks de la partitura. Solo se mueve el fin de cada pista, incluso al exportar una sola parte. No se añade el contenido del clip.
+- 简体中文　用乐谱的绝对 tick 指定较长片段的结束位置。整曲与单轨导出都只移动轨道结束事件，不移动音符，也不加入新片段的内容。
+
+`score-midi-v1` · Set `options.endTick` or `--end-tick` to an integer between `timeline.duration` and 268435455 inclusive. Omit it to retain the saved length. Check `report.endTick` when supplied and `EXTENDED_END` for added silence. Invalid ticks return `invalid/END_TICK`. Shortening returns `unsupported/TRUNCATION`. Resubmit the current end at acceptance. A changed end invalidates the preview. Existing note and clock examples retain their original positions.
+
+[check_midi_tracks.py](check_midi_tracks.py) · PPQ 960 · 7680 → 11520 ticks · SMF 0, SMF 1 and one part.
+
+```sh
+python check_midi_tracks.py
+python -m ostf_sdk.conversion_demo ./client.exe ../singing/voices.ostf ostf@6.0.0 smf@1 --end-tick 11520 --accept-loss
+```
+
 ### SMF 1 · trackOnly
 
 - 日本語　選んだトラックを既存の曲に取り込むときは、`--track-only` で演奏トラックを1本だけ渡せます。ノート位置、トラック名、曲末の空白を残し、曲名とテンポ・拍子を省きます。新しい曲として読み込む場合は、元のテンポと拍子を含む通常の書き出しを使ってください。

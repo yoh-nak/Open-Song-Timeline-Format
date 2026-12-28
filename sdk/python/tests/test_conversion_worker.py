@@ -3027,6 +3027,28 @@ class Worker(unittest.TestCase):
         self.assertEqual(h["report"]["phrases"], 1)
         self.failure(dict(route, options=dict(documentId="missing")), SOURCE, "unsupported", "SELECT_DOCUMENT")
 
+    def test_midi_end_tick(self):
+        import runpy
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            runpy.run_path(str(ROOT / "check_midi_tracks.py"))["check_end"]()
+        duration = json.loads(SOURCE)["timeline"]["duration"]
+        req = dict(source=worker.CORE, target="smf@1")
+        _, baseline = convert(req, SOURCE)
+        self.assertEqual(convert(dict(req, options=dict(endTick=duration)), SOURCE)[1], baseline)
+        for t in (False, 0, -1, 0x10000000, "960", 1.5):
+            self.failure(dict(req, options=dict(endTick=t)), SOURCE, "invalid", "END_TICK")
+        self.failure(dict(req, options=dict(endTick=duration-1)), SOURCE, "unsupported", "TRUNCATION")
+        req["options"] = dict(endTick=0xfffffff)
+        _, extended = convert(req, SOURCE)
+        tracks = worker.midi.decode(extended, 1, worker.require)["tracks"]
+        self.assertTrue(all(t[-1]["tick"] == 0xfffffff for t in tracks))
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="live")), SOURCE)
+        self.assertEqual(convert(dict(req, source="ostfp@2.0.0"), package)[1], extended)
+        preview = frame(dict(req, op="preview"), SOURCE)
+        req["options"]["endTick"] -= 1
+        self.assertEqual(replay(preview+frame(dict(req, op="acceptLoss"), SOURCE))[1][0]["status"], "stale")
+
     def test_chordpro_display_snapshot(self):
         rows = [dict(id="new", start=3840, text="次"),
                 dict(id="lite.lyric.phrase", start=0, text="今"),

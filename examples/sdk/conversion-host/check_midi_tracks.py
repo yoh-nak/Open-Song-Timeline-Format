@@ -80,6 +80,24 @@ def check_snapshot():
             assert info["report"]["notes"] == 1
 
 
+def check_end():
+    raw = fixture()
+    for request in (dict(source=worker.CORE, target="smf@0", options={}),
+                    dict(source=worker.CORE, target="smf@1", options=dict(keepEmptyTracks=True)), route()):
+        fmt = int(request["target"][-1])
+        _, baseline = worker.prepare(request, raw)
+        expected = smf.decode(baseline, fmt, worker.require)
+        for track in expected["tracks"]:
+            assert track[-1]["meta"] == 47 and track[-1]["tick"] == 7680
+            track[-1]["tick"] = 11520
+        request["options"]["endTick"] = 11520
+        info, output = worker.prepare(request, raw)
+        assert info["report"]["endTick"] == 11520
+        assert "EXTENDED_END" in {w["code"] for w in info["warnings"]}
+        assert smf.decode(output, fmt, worker.require) == expected
+    print("SMF 0, SMF 1 and part: only EOT moved from 7680 to 11520")
+
+
 def check():
     raw = fixture()
     req = route()
@@ -113,3 +131,4 @@ if __name__ == "__main__":
     check()
     check_empty()
     check_snapshot()
+    check_end()
