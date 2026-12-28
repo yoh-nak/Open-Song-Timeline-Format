@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawMixSnapshotV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "039dc0037a756a6f73b7c3ac091672dc729c7628",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "c6d24875546edaf6ce6824f86bdfdabba319d15305e1b64507efad5bedec70c8",
+    "localImportZipSha256": "44810adb4ed9a200d27eab8c7f69c33b1693267a77184cb09e9702a36014a335",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_production_daw.py, _score_daw.py, conversion_worker.py and conversion_demo.py support export with a source-bound mixSnapshot. Added Core 5.2 score-daw-v1 export. Existing timing diagrams still apply because only static controls and MIDI fallback change. See examples/sdk/conversion-host/check_daw_mix_snapshot.py.",
+    "checks": [
+      "Windows x64 isolated wheel worker 109, CLI 10, render 5, catalog 13. Stale input, changed controls, cancellation, unknown or excluded IDs, invalid controls, linear zero, retained pan curves, standalone audio and exact source WAV.",
+      "00ecea0 isolated readOstfPreview, editNotes, writeOstfPreview and writeDawProject. Compared two tracks and master with unsaved note 67 at channel 7, levels -9.5/-3/-2.5 dB to 1e-12 linear tolerance, pans -0.25/0.75, mute and solo. Temporary host and installed C++20 client matched exports from Core 5.2/6.0 and OSTFP 1.2/2.0. SDK production reimport succeeded on all four."
+    ],
+    "remaining": "Host must supply a current score and mix and restart after changes. Static controls only, no live device, bus or send edits. Existing pan automation remains active. Default native GUI routes unchanged. macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_daw_mix_snapshot.py. Compare timeline loops and live cue, bus and send handling before replacing host paths."
+  },
   "conversionMidiSnapshotChannelsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "6ca0a88233fa9a23a16ad553f54167be36ea9cb3",

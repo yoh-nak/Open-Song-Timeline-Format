@@ -311,7 +311,7 @@ def recover(model, root, ppq, require, warn, *, has_audio=False):
                 harmony=dict(chords=[], scales=[]), lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[]))
 
 
-def convert(src, dst, data, ids, opts, require, *, has_audio=False):
+def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
     exporting = src in (CORE, "ostf@5.2.0")
     allowed = {"profile", "missingVelocity"} if exporting else {"profile", "ppq", "drumChannels", "drumMapping"}
     require(set(opts) <= allowed and (exporting or ids is None), "unsupported", "OPTION", "/options")
@@ -334,6 +334,10 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False):
                 "invalid", "BINDING", "/version")
         velocity = opts.get("missingVelocity", 92)
         require(type(velocity) is int and 1 <= velocity <= 127, "invalid", "VELOCITY", "/options/missingVelocity")
+        if midi:
+            for track in source["tracks"]:
+                if track["id"] in midi:
+                    track["midi"] = dict(track.get("midi", {}), channel=midi[track["id"]])
         ppq = source["ppq"]
         model = project(source, ids, velocity, require, warn, has_audio=has_audio)
         output, _ = archive.pack(model, require)

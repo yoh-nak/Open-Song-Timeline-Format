@@ -33,6 +33,132 @@ def report_zero_gain(report, warnings, paths):
         warnings.extend(dict(code="ZERO_GAIN_FLOOR", path=path) for path in paths)
 
 
+def apply_snapshot(snapshot, data, channels, require):
+    """Merge static controls into private channel copies. Never patch a bound document."""
+    path = "/options/mixSnapshot"
+    require(isinstance(snapshot, dict) and set(snapshot) <= {"sourceSha256", "tracks", "master", "audioTracks"},
+            "invalid", "MIX_SNAPSHOT", path)
+    digest = snapshot.get("sourceSha256")
+    require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
+            "invalid", "MIX_DIGEST", path+"/sourceSha256")
+    require(digest == sha256(data).hexdigest(), "stale", "MIX_SOURCE", path+"/sourceSha256")
+    targets = {}
+    for channel in channels:
+        kind = channel["kind"]
+        if kind == "bus":
+            continue
+        if kind == "master":
+            key = ("master", None)
+        elif kind == "audioTrack":
+            key = ("audioTracks", channel["id"])
+        else:
+            key = ("tracks", channel["trackId"])
+        require(key not in targets, "unsupported", "MIX_AMBIGUOUS", path)
+        targets[key] = channel
+    changes = []
+    for name in ("tracks", "audioTracks"):
+        items = snapshot.get(name, {})
+        require(isinstance(items, dict), "invalid", "MIX_SNAPSHOT", path+"/"+name)
+        for ident, values in items.items():
+            pointer = ident.replace("~", "~0").replace("/", "~1")
+            changes.append(((name, ident), values, path+"/"+name+"/"+pointer))
+    if "master" in snapshot:
+        changes.append((("master", None), snapshot["master"], path+"/master"))
+    require(changes, "invalid", "MIX_EMPTY", path)
+    midi = {}
+    for key, values, location in changes:
+        require(key in targets, "invalid", "MIX_TARGET", location)
+        require(isinstance(values, dict) and values, "invalid", "MIX_VALUES", location)
+        allowed = {"gainDb", "mute"}
+        if key[0] != "master":
+            allowed.update(("pan", "solo"))
+        if key[0] == "tracks":
+            allowed.add("midiChannel")
+        require(set(values) <= allowed, "unsupported", "MIX_FIELD", location)
+        for field, value in values.items():
+            where = location+"/"+field
+            if field == "midiChannel":
+                require(type(value) is int and 1 <= value <= 16, "invalid", "MIX_VALUE", where)
+                midi[key[1]] = value
+                continue
+            if field in ("mute", "solo"):
+                valid = type(value) is bool
+            else:
+                low, high = (-1, 1) if field == "pan" else (-100, 24)
+                valid = type(value) in (int, float) and low <= value <= high
+            require(valid, "invalid", "MIX_VALUE", where)
+            targets[key][field] = value
+            if field == "gainDb":
+                targets[key]["_snapshotGainPath"] = where
+    return midi, len(changes)
+
+
+def describe_snapshot(meta, count):
+    meta["report"]["mixSnapshotChannels"] = count
+    meta["warnings"].append(dict(code="MIX_SNAPSHOT", path="/options/mixSnapshot"))
+
+
+def write_controls(strip, ch, zero_floor, mapped, cp, outputs):
+    master = ch["kind"] == "master"
+    ET.SubElement(strip, "Mute", value=str(ch["mute"]).lower())
+    if not master:
+        ET.SubElement(strip, "Pan", unit="normalized", value=str((1+ch["pan"])/2))
+    routing.write_sends(strip, ch.get("sends", []), outputs)
+    if zero_floor and ch["gainDb"] == -100:
+        mapped.append(ch.get("_snapshotGainPath", cp+"/gainDb"))
+        gain = "0"
+    else:
+        gain = str(10**(ch["gainDb"]/20))
+    ET.SubElement(strip, "Volume", unit="linear", value=gain)
+
+
+def score_snapshot(req, data, require):
+    """Add a host-provided static mix to the checked note-only projection."""
+    opts = dict(req["options"])
+    snapshot = opts.pop("mixSnapshot")
+    zero = zero_gain_policy(opts, require)
+    opts.pop("zeroGainAtMinus100Db", None)
+    ids = req.get("trackIds")
+    require(ids is None or isinstance(ids, list) and all(isinstance(k, str) for k in ids),
+            "invalid", "TRACK_SELECTION", "/trackIds")
+    from ._json import parse_json
+    parse_json(data)
+    score = json.loads(data)
+    selected = set(ids) if ids is not None else None
+    defaults = dict(gainDb=0, pan=0, mute=False, solo=False)
+    channels = [dict(defaults, kind="track", trackId=t["id"]) for t in score["tracks"]
+                if selected is None or t["id"] in selected]
+    channels.append(dict(defaults, kind="master"))
+    midi, count = apply_snapshot(snapshot, data, channels, require)
+    meta, notes = score_daw.convert(req["source"], req["target"], data, ids, opts, require, midi=midi)
+    model = archive.unpack(notes, require)
+    _, root = archive.pack(model, require)
+    structure = root.find("Structure")
+    master = ET.SubElement(structure, "Track", name="Master")
+    ET.SubElement(master, "Channel", role="master", id="master")
+    mapped = []
+    for track, ch in zip(structure, channels, strict=True):
+        strip = track.find("Channel")
+        cp = "/options/mixSnapshot/master"
+        if ch["kind"] == "track":
+            cp = "/options/mixSnapshot/tracks/"+ch["trackId"].replace("~", "~0").replace("/", "~1")
+            strip.set("destination", "master")
+            strip.set("solo", str(ch["solo"]).lower())
+        write_controls(strip, ch, zero, mapped, cp, {})
+    model["project"] = archive.tree(root)
+    output, _ = archive.pack(model, require)
+    require(len(output) <= LIMIT, "limit", "OUTPUT", "/")
+    require(archive.unpack(output, require) == model, "failed", "READBACK", "/project")
+    meta["options"] = req["options"]
+    report = meta["report"]
+    report.update(outputSha256=sha256(output).hexdigest(), staticMixChecked=True)
+    report["notPreserved"].remove("mixer and routing")
+    report["notPreserved"].append("mixer and routing outside the supplied static mix")
+    describe_snapshot(meta, count)
+    report_zero_gain(report, meta["warnings"], mapped)
+    return meta, output
+
+
 def convert(req, data, score, path, budget, require):
     opts = req["options"]
     legacy = req["source"] == "ostfp@1.2.0"
@@ -46,7 +172,7 @@ def convert(req, data, score, path, budget, require):
     zero_floor = zero_gain_policy(opts, require)
     mapped = []
     allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints", "allowNoteOnly",
-               "zeroGainAtMinus100Db"}
+               "zeroGainAtMinus100Db", "mixSnapshot"}
     if legacy:
         allowed.add("omitHostExtensions")
     require(set(opts) <= allowed and "trackIds" not in req,
@@ -87,10 +213,17 @@ def convert(req, data, score, path, budget, require):
     descriptors = {a["id"]: a for a in session["assets"]}
     if not legacy:
         placements = timing.placements(project, regions, descriptors, require)
+    channels = [dict(ch) for ch in session["channels"]]
+    midi = {}
+    if "mixSnapshot" in opts:
+        midi, snapshot_count = apply_snapshot(opts["mixSnapshot"], data, channels, require)
+        require(not any(ch.get("trackId") in midi and any(
+            r["channelId"] == ch["id"] for r in regions) for ch in channels),
+            "unsupported", "MIX_AUDIO_MIDI", "/options/mixSnapshot/tracks")
     source = "ostf@5.2.0" if legacy else score_daw.CORE
     meta, notes = score_daw.convert(source, archive.DAW, score, None,
                                     dict(profile=score_daw.PROFILE, missingVelocity=opts.get("missingVelocity", 92)),
-                                    require, has_audio=bool(regions))
+                                    require, has_audio=bool(regions), midi=midi)
     model = archive.unpack(notes, require)
     _, root = archive.pack(model, require)
     structure = root.find("Structure")
@@ -101,7 +234,6 @@ def convert(req, data, score, path, budget, require):
     groups = {lane.get("track"): lane.find("Clips") for lane in lanes}
     audio = {r["channelId"] for r in regions}
     targets = {}
-    channels = session["channels"]
     masters = [c for c in channels if c["kind"] == "master"]
     require(len(masters) == 1, "unsupported", "MASTER", doc)
     outputs, returns = routing.destinations(channels, masters[0]["id"], require)
@@ -143,16 +275,7 @@ def convert(req, data, score, path, budget, require):
             strip.set("destination", outputs[ch["outputChannelId"]])
             strip.set("solo", str(ch["solo"]).lower())
         require(-100 <= ch["gainDb"] <= 24 and -1 <= ch["pan"] <= 1, "unsupported", "LEVEL", cp)
-        ET.SubElement(strip, "Mute", value=str(ch["mute"]).lower())
-        if not master:
-            ET.SubElement(strip, "Pan", unit="normalized", value=str((1+ch["pan"])/2))
-        routing.write_sends(strip, ch.get("sends", []), outputs)
-        if zero_floor and ch["gainDb"] == -100:
-            mapped.append(cp+"/gainDb")
-            gain = "0"
-        else:
-            gain = str(10**(ch["gainDb"]/20))
-        ET.SubElement(strip, "Volume", unit="linear", value=gain)
+        write_controls(strip, ch, zero_floor, mapped, cp, outputs)
     require(seen == set(tracks), "unsupported", "UNROUTED_TRACK", doc)
     require(len(groups) <= 64, "limit", "TRACKS", doc)
     lane_map = {lane.get("track"): lane for lane in lanes}
@@ -278,6 +401,8 @@ def convert(req, data, score, path, budget, require):
                   staticMixChecked=True, panCurves=len(automated))
     report["notPreserved"] = [k for k in report["notPreserved"] if k != "mixer and routing"]
     report["notPreserved"].extend(["other documents", "unused assets", "session and channel metadata"])
+    if "mixSnapshot" in opts:
+        describe_snapshot(meta, snapshot_count)
     report_zero_gain(report, meta["warnings"], mapped)
     timing.describe(report, rendered, fits)
     return meta, output

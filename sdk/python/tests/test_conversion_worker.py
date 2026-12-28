@@ -79,7 +79,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 98)
+            self.assertEqual(len(r["routes"]), 99)
             self.assertEqual(r["maxBytes"], 4 * 1024**2)
             self.assertNotIn("resourceProfile", r)
             self.assertFalse(any(x["source"] == "arrangement-zip@1" for x in r["routes"]))
@@ -1123,6 +1123,59 @@ class Worker(unittest.TestCase):
         _, score_only = convert(dict(mix.EXPORT, options=dict(profile="score-daw-v1")), src)
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
+
+    def test_daw_mix_snapshot(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_daw_mix_snapshot as case
+            import check_production_daw as prod
+        case.check()
+        routes = worker.capabilities()["routes"]
+        for source in (worker.CORE, "ostf@5.2.0", "ostfp@1.2.0", "ostfp@2.0.0"):
+            self.assertTrue(any(r["source"] == source and r["target"] == worker.DAW
+                                and "mixSnapshot" in r["options"] for r in routes))
+        for data, source, ids in case.cases():
+            req = case.request(data, source, ids)
+            h, payload = convert(req, data)
+            case.verify(payload)
+            self.assertIn("MIX_SNAPSHOT", {w["code"] for w in h["warnings"]})
+            opts = req["options"]
+            snap = opts["mixSnapshot"]
+
+            def changed(**values):
+                return dict(req, options=dict(opts, mixSnapshot=dict(snap, **values)))
+
+            self.failure(changed(sourceSha256="0"*64), data, "stale", "MIX_SOURCE")
+            floor = changed(master=dict(gainDb=-100))
+            floor["options"]["zeroGainAtMinus100Db"] = True
+            silent, _ = convert(floor, data)
+            self.assertIn(dict(code="ZERO_GAIN_FLOOR", path="/options/mixSnapshot/master/gainDb"),
+                          silent["warnings"])
+            self.failure(changed(tracks={"unknown": dict(mute=True)}), data, "invalid", "MIX_TARGET")
+            self.failure(changed(master=dict(pan=0)), data, "unsupported", "MIX_FIELD")
+            for field, value in [("gainDb", True), ("gainDb", 25), ("pan", -2),
+                                 ("mute", 1), ("solo", "true"), ("midiChannel", 17)]:
+                bad = changed(tracks={ids[0]: {field: value}})
+                self.failure(bad, data, "invalid", "MIX_VALUE")
+            preview = frame(dict(req, op="preview"), data)
+            altered = changed(master=dict(mute=False))
+            _, (rejected, body) = replay(preview + frame(dict(altered, op="acceptLoss"), data))
+            self.assertEqual((rejected["status"], body), ("stale", b""))
+            _, (cancelled, body) = replay(preview + frame(dict(op="cancel")))
+            self.assertEqual((cancelled["status"], body), ("cancelled", b""))
+        data = case.score()
+        self.failure(dict(case.request(data), trackIds=["t1"]), data, "invalid", "MIX_TARGET")
+        raw = prod.fixture(standalone=True)
+        snap = dict(sourceSha256=sha256(raw).hexdigest(), audioTracks=dict(stripmic=dict(gainDb=-12, mute=True)))
+        req = dict(prod.EXPORT, options=dict(profile="production-daw-v1", mixSnapshot=snap))
+        h, out = convert(req, raw)
+        self.assertEqual(h["report"]["mixSnapshotChannels"], 1)
+        strip, = case.root(out).findall("Structure/Track[@contentType='audio']/Channel")
+        self.assertEqual(strip.find("Mute").get("value"), "true")
+        self.assertAlmostEqual(float(strip.find("Volume").get("value")), 10**(-12/20))
+        with ZipFile(BytesIO(out)) as z, ZipFile(BytesIO(raw)) as original:
+            asset, = [k for k in z.namelist() if k.endswith(".wav")]
+            self.assertEqual(z.read(asset), original.read("audio/take.wav"))
 
     def test_production_zero_gain(self):
         import sys

@@ -910,6 +910,32 @@ For a source checkout with the candidate installed, run `python examples/sdk/con
 <a id="score-daw"></a>
 ## score-daw-v1
 
+### [Current mix · 編集中のミキサー · Mezcla actual · 当前混音](check_daw_mix_snapshot.py)
+
+`python examples/sdk/conversion-host/check_daw_mix_snapshot.py`
+
+```python
+from hashlib import sha256
+from ostf_sdk import conversion_worker as worker
+
+mix = dict(sourceSha256=sha256(data).hexdigest(),
+           tracks={"t1": dict(gainDb=-3, pan=0.75, mute=False, solo=True, midiChannel=7)},
+           master=dict(gainDb=-2.5, mute=False))
+req = dict(source="ostf@5.2.0", target=worker.DAW,
+           options=dict(profile="score-daw-v1", mixSnapshot=mix))
+review, candidate = worker.prepare(req, data)
+```
+
+- EN · Capture the current score bytes and mixer together. Core 5.2 and 6.0 export with score-daw-v1. Use production-daw-v1 for OSTFP 1.2 or 2.0 and hash the complete ZIP. If either changes, restart preview. The host decides whether to save the candidate.
+- JA · 編集中のスコアとミキサーを同時に取得します。Core 5.2・6.0 の書出には score-daw-v1、OSTFP 1.2・2.0 には production-daw-v1 を指定します。OSTFP では ZIP 全体のハッシュを使います。どちらかが変わったら再プレビューし、候補の保存はホストで判断します。
+- ES · Capture la partitura y la mezcla a la vez. Para Core 5.2 y 6.0 use score-daw-v1. Para OSTFP 1.2 y 2.0 use production-daw-v1 y el hash del ZIP completo. Repita la vista previa tras cualquier cambio. El anfitrión decide si guarda el resultado.
+- ZH · 同时获取当前乐谱和混音设置。Core 5.2 和 6.0 导出使用 score-daw-v1。OSTFP 1.2 和 2.0 使用 production-daw-v1 和整个 ZIP 的哈希值。任一输入变化后重新预览，由宿主决定是否保存。
+
+`python -m ostf_sdk.conversion_demo CLIENT INPUT.ostf ostf@5.2.0 dawproject@1.0 --score-daw --mix-snapshot MIX_JSON`
+
+Pass the JSON object as one argument. See [fields and errors](../../../sdk/API_REFERENCE.md#dawproject-mix-snapshot).
+
+
 [DAWproject drum mapping · ドラムの割り当て · Percusión · 鼓轨映射](check_daw_drums.py)
 
 `python examples/sdk/conversion-host/check_daw_drums.py`

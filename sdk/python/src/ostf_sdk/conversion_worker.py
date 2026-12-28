@@ -67,6 +67,7 @@ def capabilities(large=False):
                              constantTempo=False, timeUnit="beats", maxAssets=64)
                         for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + notation_project.routes() + midi.routes() + score_midi.routes() + midi_project.routes() + pcm.routes() + chordpro.routes() + voice_input.routes())
     result["routes"].extend(package.routes(result["routes"]))
+    result["routes"].append(dict(score_daw.routes()[0], source="ostf@5.2.0"))
     for target in ("ostfp@2.0.0", "ostfp@1.2.0"):
         result["routes"].append(dict(source=DAW, target=target, profile="production-daw-v1",
                                      options=["ppq", "projectId", "profile"], nativeAudioRegions=256,
@@ -77,13 +78,15 @@ def capabilities(large=False):
         media.describe(result["routes"], pcm.codec() is not None)
         result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)
     for route in result["routes"]:
+        if route.get("scoreProfile") == score_daw.PROFILE and route["source"] in (CORE, "ostf@5.2.0"):
+            route["options"] = [*route["options"], "mixSnapshot", "zeroGainAtMinus100Db"]
         if route.get("productionProfile", route.get("profile")) == "production-daw-v1":
             from ._clip_warp import backend
             route["options"] = [*route["options"], "renderRegions", "allowNoteOnly", "zeroGainAtMinus100Db"]
             if route["source"] == DAW:
                 route["options"].extend(["drumChannels", "drumMapping"])
             if route["target"] == DAW:
-                route["options"].append("silenceMutedPrints")
+                route["options"].extend(["silenceMutedPrints", "mixSnapshot"])
             route.update(audioOnly=True, editableFit=["followRate", "preserve"], renderBits=24, maxRenderedRegions=64,
                          renderPreservePitch=backend() is not None)
         if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):
@@ -242,6 +245,8 @@ def prepare(req, data, *, large=False):
         # Only pass through a larger nested budget when the outer route offers it.
         def project_score(request, score):
             return prepare(request, score, large=large and dst == "svp@113")
+        if dst == DAW and isinstance(opts, dict) and "mixSnapshot" in opts:
+            require(opts.get("profile") == "production-daw-v1", "unsupported", "PROFILE", "/options/profile")
         return package.convert(req, data, require, project_score, incoming)
     if src in arrangement.SOURCES and dst == chordpro.TARGET:
         require("trackIds" not in req, "unsupported", "OPTION", "/trackIds")
@@ -255,9 +260,12 @@ def prepare(req, data, *, large=False):
     if (src, dst) in midi.PAIRS:
         require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return midi.convert(src, dst, data, require, outgoing)
-    if ((src, dst) in ((CORE, DAW), (DAW, CORE)) and isinstance(opts, dict)
+    if ((src, dst) in ((CORE, DAW), ("ostf@5.2.0", DAW), (DAW, CORE)) and isinstance(opts, dict)
             and opts.get("profile") == score_daw.PROFILE):
         require("trackIds" not in req or req["trackIds"] is not None, "invalid", "TRACK_SELECTION", "/trackIds")
+        if dst == DAW and "mixSnapshot" in opts:
+            from ._production_daw import score_snapshot
+            return score_snapshot(req, data, require)
         return score_daw.convert(src, dst, data, req.get("trackIds"), opts, require)
     if (src, dst) in notation.PAIRS:
         require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")

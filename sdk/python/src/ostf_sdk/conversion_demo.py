@@ -6,6 +6,19 @@ import subprocess
 import sys
 
 
+def _mix_snapshot(value):
+    from . import SdkError
+    from ._json import parse_json
+    try:
+        parse_json(value.encode("utf-8"))
+        result = json.loads(value)
+    except (SdkError, ValueError) as exc:
+        raise argparse.ArgumentTypeError("Expected JSON with unique channel IDs") from exc
+    if not isinstance(result, dict):
+        raise argparse.ArgumentTypeError("Expected a mix snapshot object")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("client", type=Path)
@@ -43,6 +56,7 @@ def main():
     parser.add_argument("--default-channel", type=int)
     parser.add_argument("--chord-marker-track", help="Exact name of a track with note-aligned chord markers.")
     parser.add_argument("--meter-bytes", nargs=2, type=int, metavar=("CLOCKS", "THIRTY_SECONDS"))
+    parser.add_argument("--mix-snapshot", type=_mix_snapshot, help="Static DAWproject mix as JSON bound to the input SHA-256.")
     parser.add_argument("--channel", nargs=2, action="append", metavar=("TRACK_ID", "CHANNEL"))
     parser.add_argument("--large-media", action="store_true")
     parser.add_argument("--project-id")
@@ -128,6 +142,8 @@ def main():
             fields.setdefault("options", {})["chordReference"] = args.chord_reference
         if args.fallback_bpm is not None:
             fields.setdefault("options", {})["fallbackBpm"] = args.fallback_bpm
+        if args.mix_snapshot is not None:
+            fields.setdefault("options", {})["mixSnapshot"] = args.mix_snapshot
         if args.production_daw:
             fields.setdefault("options", {})["profile"] = "production-daw-v1"
         if args.score_daw:
