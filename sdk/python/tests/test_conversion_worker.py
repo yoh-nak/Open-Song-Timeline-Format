@@ -2883,6 +2883,32 @@ class Worker(unittest.TestCase):
         release["tick"] += 1
         self.failure(load, worker.midi.encode(model, 1, worker.require), "unsupported", "CHORD_DURATION")
 
+    def test_paired_tab_readback(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab.py"))
+        data = demo["fixture"]()
+        for fmt in ("musicxml@4.0", "mxl@4.0"):
+            _, paired = convert(dict(source=worker.CORE, target=fmt, options=dict(adoptedPart=demo["choice"](data))), data)
+            for target in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+                req = dict(source=fmt, target=target)
+                meta, result = convert(req, paired)
+                self.assertEqual(meta["report"]["tablature"], demo["TAB"])
+                self.assertIn("TAB_SETTINGS_IN_REPORT", [w["code"] for w in meta["warnings"]])
+                core = result if target == worker.CORE else worker.prepare(dict(
+                    source=target, target="ostf@5.2.0" if target == "ostfp@1.2.0" else worker.CORE), result)[1]
+                self.assertEqual(len(json.loads(core)["notation"]["voices"]), 1)
+                choice = dict(partId="part", trackIds=["melody"], revision="review",
+                              scoreSha256=sha256(core).hexdigest(), tablature=meta["report"]["tablature"])
+                _, reopened = convert(dict(source=target, target=fmt, options=dict(adoptedPart=choice)), result)
+                self.assertEqual(reopened, paired)
+            if fmt == "musicxml@4.0":
+                left, right = paired.split(b"<backup>", 1)
+                for altered in (right.replace(b"<fret>0", b"<fret>1", 1),
+                                right.replace(b"<duration>1920", b"<duration>1", 1)):
+                    self.assertNotEqual(right, altered)
+                    self.failure(dict(source=fmt, target=worker.CORE), left+b"<backup>"+altered,
+                                 "unsupported", "TAB_MISMATCH")
+
     def test_adopted_tab(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_tab.py"))

@@ -83,3 +83,39 @@ def paired_xml(xml, tab, require):
                       "notations/technical/string", "notations/technical/fret")),
             "failed", "TAB_CHECK", "/")
     return output
+
+
+def primary(root, require):
+    """Extract a candidate only. Caller must re-export and match the original bytes."""
+    def check(ok):
+        require(ok, "unsupported", "TAB_MISMATCH", "/score-partwise/part")
+
+    attrs = root.find("part/measure/attributes")
+    check(len(root.findall("part")) == 1 and attrs is not None)
+    details = attrs.find("staff-details")
+    check(details is not None and len(attrs.findall("clef")) == 2 and attrs.findtext("staves") == "2")
+    tuning = details.findall("staff-tuning")
+    check(4 <= len(tuning) <= 12)
+    keys = []
+    for line in reversed(tuning):
+        name = line.findtext("tuning-step")
+        octave = line.findtext("tuning-octave")
+        check(name in tuple("CDEFGAB") and octave in tuple("012345678"))
+        keys.append(12*(int(octave)+1) + "C D EF G A B".index(name) +
+                    int(line.findtext("tuning-alter") == "1"))
+    capo = details.findtext("capo")
+    check(capo in {str(i) for i in range(13)})
+    tab = dict(openStrings=keys, capoFret=int(capo))
+    attrs.remove(details)
+    attrs.remove(attrs.findall("clef")[1])
+    attrs.find("clef").attrib.pop("number", None)
+    attrs.remove(attrs.find("staves"))
+    for bar in root.findall("part/measure"):
+        backup = bar.find("backup")
+        check(backup is not None)
+        del bar[list(bar).index(backup):]
+        for note in bar.findall("note"):
+            staff = note.find("staff")
+            check(staff is not None and staff.text == "1")
+            note.remove(staff)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True), tab

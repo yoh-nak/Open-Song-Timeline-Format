@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionTabReadbackV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "95d797c07b646b7f13b34da85eb21d8ba240314b",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "41c78816be9cc7ffef717ec5ec7d88b8e704b5789546b36851ef04f85f96d38b",
+    "localImportZipSha256": "7cf2ed4b5fbb791cb8a0f15cec97b6c09abd2c2e9d6130dd3744f95cda37f397",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_notation_worker,_notation_tab}.py compare reconstructed MusicXML 4.0 with original member bytes before accepting the alternate staff. Keep one primary voice, report.tablature holds tuning and capo separately.",
+    "checks": [
+      "Windows x64 installed wheel: 130 worker, 10 CLI, 5 render, 7 PDF and 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py Worker.test_paired_tab_readback verified six byte-identical round trips from SDK XML/MXL via Core 6 and OSTFP 1.2/2.0, rejected altered backup duration and alternate fret.",
+      "Isolated host script with simulated selection and C++20 example: six paired imports and nine exports matched. PDF ReportLab 4.4.10. Supersedes 95d797c0 read limitation only for exact SDK XML."
+    ],
+    "remaining": "Consumer pins 6cd49f4f. MainComponent.cpp calls native writers. GUI adoption, retention of report settings after save, playback, third-party layout variations and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare adopted part bindings with native notationScore and review the single-voice limit for chord positions."
+  },
   "conversionPairedTabV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "467ee2c55aa4f1075b5fd38a0f8d303b385bbcfb",

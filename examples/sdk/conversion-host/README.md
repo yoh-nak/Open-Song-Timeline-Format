@@ -526,10 +526,10 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 <a id="paired-tab"></a>
 ### TAB · MusicXML / MXL / PDF
 
-- English · Add the following object to the adopted part before preview. Supply one treble voice and every written string and fret. The first string appears at the top. Paired import and playback are unverified.
-- 日本語　プレビュー前に採用譜面に次の設定を加えます。ト音記号の単声で全音符に弦とフレットを指定します。最上段が第1弦です。併記譜の再取込と再生は未検証です。
-- Español · Añada estos valores a la parte adoptada antes de la vista previa. Una voz en clave de sol, con cuerda y traste en cada nota. La primera cuerda queda arriba. Sin verificar la reimportación ni la reproducción.
-- 中文 · 预览前将以下设置加入已采用声部。高音谱号单声部，每个音符指定弦号和品位。第一弦在最上方。未验证双谱表的重新导入和播放。
+- English · Add the following object to the adopted part before preview. Supply one treble voice and every written string and fret. The first string appears at the top. Import accepts an exact SDK pair. Retain the tuning report. Playback is unverified.
+- 日本語　プレビュー前に採用譜面に次の設定を加えます。ト音記号の単声で全音符に弦とフレットを指定します。最上段が第1弦です。SDK出力と完全一致する併記譜を1声に戻します。調弦とカポはレポートにだけ残るのでホストで保持します。再生は未検証です。
+- Español · Añada estos valores a la parte adoptada antes de la vista previa. Una voz en clave de sol, con cuerda y traste en cada nota. La primera cuerda queda arriba. Se admite la copia exacta del SDK. Conserve el informe con la afinación y la cejilla. Reproducción sin verificar.
+- 中文 · 预览前将以下设置加入已采用声部。高音谱号单声部，每个音符指定弦号和品位。第一弦在最上方。可将与 SDK 输出完全一致的双谱表还原为单声部。请保留报告中的调弦和变调夹信息。未验证播放。
 
 ```python
 options["adoptedPart"]["tablature"] = dict(openStrings=[64, 59, 55, 50, 45, 40], capoFret=2)
@@ -537,7 +537,9 @@ options["adoptedPart"]["tablature"] = dict(openStrings=[64, 59, 55, 50, 45, 40],
 
 Protocol 1 · `--adopted-part` takes the entire selection as JSON. Use 4–12 integer open MIDI keys (12–119, before capo) in string-number order, capo 0–12. No pitch sorting. Fret 0–36 is relative to capo. Written MIDI key must equal open key + capo + fret. Remove the optional object for the previous single-staff output. Repeat preview after any change.
 
-Invalid settings return TAB_SETTINGS, TAB_CAPO or TAB_TUNING. Unsupported positions or pitch conflicts return TAB_POSITION or TAB_PITCH at the selected event. TAB_STAFF, TAB_NOTE and TAB_MEASURE reject unsupported layouts. Existing target limits still apply. MusicXML 4.0 uses alternate staff 2 with reversed tuning lines, voice 2 and a backup per measure. ALTERNATE_STAFF_EXPORT_ONLY warns that import is outside this profile. The original single staff passes the usual projection check. `report.alternateStaffChecked` compares serialized durations, pitches and positions. Check the target reader for doubled playback. PDF uses the same positions without duplicating lyrics.
+Invalid settings return TAB_SETTINGS, TAB_CAPO or TAB_TUNING. Unsupported positions or pitch conflicts return TAB_POSITION or TAB_PITCH at the selected event. TAB_STAFF, TAB_NOTE and TAB_MEASURE reject unsupported layouts. Existing target limits still apply. MusicXML 4.0 uses alternate staff 2 with reversed tuning lines, voice 2 and a backup per measure. ALTERNATE_STAFF identifies the paired output. Import reconstructs the paired XML from the primary voice and compares the entire XML member byte for byte. Even whitespace changes can trigger TAB_MISMATCH. A conflict never authorizes dropping the other staff. The original single staff passes the usual projection check. `report.alternateStaffChecked` compares serialized durations, pitches and positions. Check the target reader for doubled playback. PDF uses the same positions without duplicating lyrics.
+
+For XML/MXL → Core 6 or OSTFP 1.2/2.0, TAB_SETTINGS_IN_REPORT means that the returned score contains one written voice with positions. Save `report.tablature` with its revision and original bytes. Tuning and capo are absent from the score itself. On re-export use a fresh binding and set `options["adoptedPart"]["tablature"] = report["tablature"]`. See [six round trips](../../../sdk/python/tests/test_conversion_worker.py) in `Worker.test_paired_tab_readback`. Arbitrary third-party TAB layouts are outside this profile.
 
 Run [check_adopted_tab.py](check_adopted_tab.py) with the installed SDK and PDF extra. The second part starts on string 1, fret 0 at F♯4.
 

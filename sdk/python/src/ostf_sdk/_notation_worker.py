@@ -120,12 +120,25 @@ def convert(src, dst, data, require, options, *, original_score=None):
     else:
         require(len(data) <= 1048576, "limit", "SCORE_SIZE", "/")
         require(data.startswith(b"PK") == (src == MXL), "invalid", "CONTAINER", "/source")
-        if src == XML:
-            try:
-                read_xml(data)
-            except MusicXmlTempoError as exc:
-                require(False, "invalid" if exc.code == "invalid-xml" else "unsupported", "CONTENT", "/")
-        payload, report = import_score(data, fallback_bpm=options.get("fallbackBpm"), chord_reference=reference)
+        from ._musicxml_container import _unpack
+        xml = _unpack(data) if src == MXL else data
+        try:
+            root = read_xml(xml)
+        except MusicXmlTempoError as exc:
+            require(False, "invalid" if exc.code == "invalid-xml" else "unsupported", "CONTENT", "/")
+        tab = None
+        single = xml
+        if root.find(".//staff-type[.='alternate']") is not None:
+            from ._notation_tab import primary, paired_xml, validate
+            single, tab = primary(root, require)
+        payload, report = import_score(single, fallback_bpm=options.get("fallbackBpm"), chord_reference=reference)
+        if tab:
+            validate(json.loads(payload)["notation"], tab, require)
+            restored, _ = checked_export(payload, chord_reference=reference)
+            require(paired_xml(restored, tab, require) == xml, "unsupported", "TAB_MISMATCH", "/score-partwise/part")
+            report.update(tablature=tab, alternateStaffChecked=True, sourceSha256=sha256(data).hexdigest())
+        if src == MXL:
+            report.update(container="mxl", musicXmlSha256=sha256(xml).hexdigest(), sourceSha256=sha256(data).hexdigest())
         require(json.loads(payload)["version"] == "6.0.0", "failed", "BINDING", "/target")
         losses = list(report.get("regenerated", ["IDs", "480 PPQ", "clip layout"]))
     require(report.get("structureChecked" if dst == PDF else "projectionChecked") is True,
@@ -136,12 +149,15 @@ def convert(src, dst, data, require, options, *, original_score=None):
         if tab:
             report.update(tablature=tab)
             if dst != PDF:
-                warnings.append(dict(code="ALTERNATE_STAFF_EXPORT_ONLY", path="/options/adoptedPart/tablature"))
+                warnings.append(dict(code="ALTERNATE_STAFF", path="/options/adoptedPart/tablature"))
         report.update(adoptedPart=options["adoptedPart"], sourceSha256=sha256(source).hexdigest(),
                       selectedScoreSha256=sha256(data).hexdigest(), excludedParts=excluded)
         if excluded:
             warnings.append(dict(code="EXCLUDED_PARTS", path="/notation/parts"))
             losses.append("unselected parts")
+    if src != CORE and tab:
+        warnings.append(dict(code="TAB_SETTINGS_IN_REPORT", path="/score-partwise/part/measure[1]/attributes/staff-details"))
+        losses.append("alternate staff layout and tuning outside the score")
     if "chordReference" in report:
         warnings.append(dict(code="CHORD_REFERENCE_" + report["chordReference"].upper(),
                              path="/options/chordReference"))
