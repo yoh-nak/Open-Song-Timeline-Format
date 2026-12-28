@@ -127,6 +127,30 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def shared_note_fixture(*, score_only=False, nested=False, loop=False, forward=False):
+    """Two placements of the same notes, one trimmed at the head, one at the tail."""
+    from xml.etree import ElementTree as ET
+    data = stop_fixture(score_only=score_only)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    clips = root.find("Arrangement/Lanes/Lanes/Clips")
+    first, second = clips[:2]
+    first.find("Notes").set("id", "sharedNotes")
+    second.clear()
+    second.attrib.update(reference="sharedNotes", time="4", duration="3", playStart="1.25", playStop="2")
+    if loop:
+        second.attrib.update(loopStart="1.25", loopEnd="2.25")
+    if nested:
+        clips.remove(second)
+        outer = ET.SubElement(clips, "Clip", time="4", duration="3")
+        second.set("time", "0")
+        ET.SubElement(outer, "Clips", timeUnit="beats").append(second)
+    if forward:
+        clips[:] = list(reversed(clips))
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def add_pan(session):
     session["automation"] = [
         dict(id=f"pan{i}", target=dict(kind="channel", channelId=key, parameter="pan"),

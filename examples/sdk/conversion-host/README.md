@@ -1317,6 +1317,33 @@ or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
 
+<a id="shared-note-stops"></a>
+#### Shared notes · 共有音符の再生範囲 · Notas compartidas · 共享音符
+
+- 日本語　同じ音符を参照するクリップごとに再生範囲を適用します。元のクリップで音符を短くしても、参照側では必要な長さが残ります。再書き出しでは音符が独立し、共有関係は戻りません。
+- English · Apply playback limits separately to each placement. Shortening a note in the source clip leaves the other placement intact. Re-export keeps independent notes and loses reference identity.
+- Español · Cada clip aplica su propio intervalo. Recortar la nota original no acorta la copia. Al exportar se conservan las notas independientes y se pierde el vínculo.
+- 中文　每个片段独立应用播放范围。缩短原片段中的音符不影响引用处的长度。重新导出后音符独立，原共享关系不保留。
+
+Check `sharedNotePlayStops` on DAWproject import. For Core 6 use
+`--score-daw --ppq 960`. For OSTFP 1.2/2.0 use
+`--production-daw --ppq 960 --resolve-clip-timing --resolve-notes`.
+Use the latter pair of options even for repeated shared notes.
+The [shared_note_fixture example](check_production_daw.py) places two
+clips in either XML order, with an optional nested Clips container.
+Both clips last 2880 ticks. The second clip starts at song tick 3840.
+
+| Placement | Local gates at 960 PPQ |
+|---|---|
+| First clip | Pitch 60 [0,480) |
+| Second clip | Pitch 60 [0,720), pitch 69 [0,480) |
+| Second clip with loop | Same two gates at offsets 0, 960 and 1920 |
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_daw_shared_note_stops Worker.test_daw_shared_note_replay Worker.test_daw_shared_note_budget`.
+The tests cover beat-based Notes, one nested list, WAV preservation and
+bounded expansion. Keep the original archive for shared editing, container
+structure and unused note data. The existing tick diagrams still apply.
+
 <a id="daw-note-stop"></a>
 #### Note playback end · 音符の再生終了位置 · Fin de reproducción · 音符播放终点
 
@@ -1328,8 +1355,7 @@ import. Without the map, notes stay expanded. The original clip boundary is not 
 Check `notePlayStops` on DAWproject 1.0 import. Use `--score-daw --ppq 960`
 for Core 6. For OSTFP 1.2/2.0, use `--production-daw --ppq 960` with
 `--resolve-clip-timing --resolve-notes` for mixed note clips, or
-`--resolve-note-loops` for loops alone. These rules apply to direct,
-unshared beat-based note clips. Retain the original file to recover
+`--resolve-note-loops` for loops alone. For shared notes and nested beat clips see [shared playback](#shared-note-stops). Retain the original file to recover
 the playStop field and unused material. Audio timing is unchanged.
 
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_daw_note_play_stop`.

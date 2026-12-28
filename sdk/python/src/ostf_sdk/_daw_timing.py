@@ -100,7 +100,7 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False):
                 if "loopStart" in clip.attrib:
                     # The archive can carry both fields. Only the direct beat
                     # note importer resolves their precedence before flattening.
-                    require(not resolve and not ref and not in_seconds and content.tag == "Notes"
+                    require(not resolve and not in_seconds and content.tag == "Notes"
                             and content.get("timeUnit", "beats") == "beats",
                             "unsupported", "LOOP_STOP", path)
                     continue

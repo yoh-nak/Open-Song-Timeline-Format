@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedNoteStopsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d99df566b60f9dc28b39f1723c83da8cb3b55e4e",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "7c27d3be16a67fd18cb77086d2206e1e95d8bcdfcf5897753866aeeb50127a3c",
+    "localImportZipSha256": "6b51ea2df40072985780d8e6f1705cf3fce96d3ca32fe856922a3ed69bc1c05c",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_score_daw.py, _daw_timing.py and conversion_worker.py provide sharedNotePlayStops. Copy affected Notes placements under byte and element limits before trimming. Preserve independent playback and report loss of sharing. No release.",
+    "checks": [
+      "Windows x64 installed wheel: 164 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_daw_shared_note_stops compared 24 Core 6 and OSTFP 1.2/2.0 cases (XML order, nesting and repetition). Additional Worker.test_daw_shared_note_replay and test_daw_shared_note_budget passed with Project.xsd, MetaData.xsd, unnamed clips, WAV, replay and EXPANSION refusal.",
+      "examples/sdk/conversion-host/check_production_daw.py shared_note_fixture: eight isolated host and C++20 import/export comparisons matched the SDK for forward references with and without a nested Clips group and a loop. Compared Studio src/ui/DawProject.cpp:400-449."
+    ],
+    "remaining": "Shared editing and container identity are not restored. Beat-based Notes only. Studio pins 6cd49f4f and retains native writers in MainComponent.cpp:5752-5768. No GUI, external DAW or macOS arm64 verification. PDF recognition excluded.",
+    "next": "Compare shared note references with track overrides and seconds-based placement across tempo changes."
+  },
   "conversionNotePlayStopsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0410754ac7846627b4e1daa55b2dcecfdd43ee50",

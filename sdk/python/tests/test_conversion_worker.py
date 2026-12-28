@@ -1667,6 +1667,82 @@ class Worker(unittest.TestCase):
         self.assertNotIn("noteLoopCursorSnapshot", h["report"])
         self.assertIn("NOTE_LOOP_SNAPSHOT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
 
+    def test_daw_shared_note_stops(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        with ZipFile(BytesIO(case.fixture())) as src:
+            wav = src.read("audio/take.wav")
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            core = fmt == worker.CORE
+            opts = dict(profile="score-daw-v1" if core else "production-daw-v1", ppq=960)
+            if not core:
+                opts.update(resolveClipTiming=True, resolveNotes=True)
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            for nested in (False, True):
+                for loop in (False, True):
+                    for forward in (False, True):
+                        data = case.shared_note_fixture(score_only=core, nested=nested, loop=loop, forward=forward)
+                        h, out = convert(req, data)
+                        info = h["report"]["notePlayStops"]
+                        self.assertEqual((info["references"], info["bounded"], info["looped"]),
+                                         (1, 1 if loop else 2, int(loop)))
+                        self.assertIn("shared note references", h["report"]["notPreserved"])
+                        self.assertIn("NOTE_REFERENCES_RESOLVED", {w["code"] for w in h["warnings"]})
+                        if not core:
+                            with ZipFile(BytesIO(out)) as z:
+                                session = json.loads(z.read("session.json"))
+                                self.assertEqual(z.read(session["assets"][0]["uri"]), wav)
+                                out = z.read("score.ostf")
+                        clips = json.loads(out)["tracks"][0]["clips"]
+                        early, late = sorted(clips, key=lambda c: c["start"])
+                        self.assertEqual([(c["start"], c["duration"]) for c in (early, late)],
+                                         [(0, 2880), (3840, 2880)])
+                        def gates(clip):
+                            return [(n["pitch"], n["start"], n["duration"]) for n in clip["notes"]]
+                        self.assertEqual(gates(early), [(60, 0, 480)])
+                        self.assertEqual(gates(late), [(key, t, d) for t in range(0, 2880 if loop else 960, 960)
+                                                       for key, d in ((60, 720), (69, 480))])
+
+    def test_daw_shared_note_replay(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        req = dict(case.IMPORT, options=dict(case.IMPORT["options"], resolveNotes=True, resolveClipTiming=True))
+        for nested in (False, True):
+            for loop in (False, True):
+                data = case.shared_note_fixture(nested=nested, loop=loop, forward=True)
+                h, package = convert(req, data)
+                opts = case.EXPORT["options"].copy()
+                if "noteLoopWindowSnapshot" in h["report"]:
+                    opts["noteLoopSnapshot"] = h["report"]["noteLoopWindowSnapshot"]
+                _, out = convert(dict(case.EXPORT, options=opts), package)
+                _, again = convert(req, out)
+                case.verify(package, again)
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for raw in (data, out):
+                        with ZipFile(BytesIO(raw)) as z:
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
+    def test_daw_shared_note_budget(self):
+        import sys
+        from copy import deepcopy
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        model = worker.archive_model.unpack(case.shared_note_fixture(score_only=True), worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        group = root.find("Arrangement/Lanes/Lanes/Clips")
+        notes = group[0].find("Notes")
+        notes.extend(deepcopy(notes[0]) for _ in range(254))
+        group.extend(deepcopy(group[1]) for _ in range(127))
+        model["project"] = worker.archive_model.tree(root)
+        data, _ = worker.archive_model.pack(model, worker.require)
+        req = dict(source=worker.DAW, target=worker.CORE, options=dict(profile="score-daw-v1", ppq=960))
+        self.assertIn("@reference", self.failure(req, data, "limit", "EXPANSION"))
+
     def test_daw_note_play_stop(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -324,13 +324,55 @@ def recover(model, root, ppq, require, warn, *, has_audio=False, clip_ids=None, 
                 harmony=dict(chords=[], scales=[]), lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[]))
 
 
+def _detach_stopped_notes(root, require, issues):
+    """Copy placements before trimming any shared source, including forward references."""
+    from copy import deepcopy
+    sources = {n.get("id"): n for n in root.iter("Notes") if "id" in n.attrib}
+    affected = set()
+    for clip in root.iter("Clip"):
+        if "playStop" in clip.attrib:
+            events = clip.find("Notes")
+            affected.add(clip.get("reference") if events is None else events.get("id"))
+    affected.intersection_update(sources)
+    if not affected:
+        return 0
+    count = 0
+    remaining = 32768
+    budget = LIMIT
+    sizes = {}
+    for i, clip in enumerate(root.iter("Clip")):
+        ref = clip.get("reference")
+        if ref not in affected:
+            continue
+        events = sources[ref]
+        path = f"project.xml//Clip[{i+1}]/@reference"
+        if ref not in sizes:
+            sizes[ref] = len(ET.tostring(events, encoding="utf-8"))
+        budget -= sizes[ref]
+        remaining -= 1 + len(events)
+        require(remaining >= 0 and budget >= 0, "limit", "EXPANSION", path)
+        copy = deepcopy(events)
+        del copy.attrib["id"]
+        del clip.attrib["reference"]
+        clip.append(copy)
+        issues.setdefault("NOTE_REFERENCES_RESOLVED", path)
+        count += 1
+    return count
+
+
 def note_stops(root, require, *, notes=True, loops=True):
-    """Resolve direct beat clips before timing normalization discards silent tails."""
+    """Resolve beat note windows before timing normalization discards silent tails."""
     from ._daw_timing import decimal
     counts = dict(bounded=0, looped=0, shortened=0, omitted=0, derivedDuration=0)
     issues = {}
+    copies = _detach_stopped_notes(root, require, issues) if notes else 0
+    if copies:
+        counts["references"] = copies
     shared = {c.get("reference") for c in root.iter("Clip") if "reference" in c.attrib}
-    for i, group in enumerate(root.findall("Arrangement/Lanes/Lanes/Clips")):
+    direct = set(root.findall("Arrangement/Lanes/Lanes/Clips"))
+    for i, group in enumerate(root.iter("Clips")):
+        if group not in direct and not notes:
+            continue
         if group.get("timeUnit", "beats") != "beats":
             continue
         for j, clip in enumerate(group.findall("Clip")):
@@ -342,7 +384,7 @@ def note_stops(root, require, *, notes=True, loops=True):
             loop = "loopStart" in clip.attrib
             if not (loops if loop else notes):
                 continue
-            path = f"/project/Arrangement/Lanes/Lanes[{i+1}]/Clips/Clip[{j+1}]"
+            path = f"project.xml//Clips[{i+1}]/Clip[{j+1}]"
             left = Fraction(clip.get("playStart", "0"))
             stop = Fraction(clip.get("playStop"))
             if "duration" not in clip.attrib:
@@ -380,7 +422,10 @@ def report_note_stops(report, stops, warn):
     counts, issues = stops
     if issues:
         report["notePlayStops"] = counts
-        report["notPreserved"].append("note playStop attributes and notes outside playback")
+        if counts.get("references"):
+            report["notPreserved"].append("shared note references")
+        if counts["bounded"] or counts["looped"]:
+            report["notPreserved"].append("note playStop attributes and notes outside playback")
         for code, path in issues.items():
             warn(code, path)
 

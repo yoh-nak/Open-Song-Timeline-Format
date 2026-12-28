@@ -86,6 +86,7 @@ def capabilities(large=False):
             route["noteLoopCursors"] = True
         if route["source"] == DAW and route["target"] in (CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
             route["notePlayStops"] = True
+            route["sharedNotePlayStops"] = True
             route["noteLoopSnapshot"] = True
             route["noteLoopWindows"] = True
             route["noteLoopCursors"] = True

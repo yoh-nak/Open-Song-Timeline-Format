@@ -34,7 +34,7 @@ def projection(raw):
     for s in score["timeline"]["sections"]:
         s.pop("id")
     return (score["ppq"], score["timeline"],
-            [(t["name"], c["start"], c["duration"], c["name"], c["enabled"],
+            [(t["name"], c["start"], c["duration"], c.get("name"), c["enabled"],
               [{k: v for k, v in n.items() if k != "id"} for n in c["notes"]])
              for t in score["tracks"] for c in t["clips"]])
 
