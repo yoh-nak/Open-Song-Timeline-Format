@@ -46,10 +46,11 @@ def _restore_audio_loops(snapshot, data, root, regions, clips, ppq, require):
         prior = stop
         group = regions[first:stop]
         head = clips[first]
+        require(head in parents, "unsupported", "LOOP_REGION", loc)
         parent = parents[head]
         at = group[0]["startTick"]
         for j, r in enumerate(group, first):
-            require(parents[clips[j]] is parent and r["startTick"] == at and r["playbackMode"] == "native"
+            require(parents.get(clips[j]) is parent and r["startTick"] == at and r["playbackMode"] == "native"
                     and all(r[k] == group[0][k] for k in ("sourceAssetId", "mute", "channelId"))
                     and (j == first or not r.get("fadeInTicks")) and (j == stop-1 or not r.get("fadeOutTicks")),
                     "unsupported", "LOOP_REGION", loc)
@@ -282,7 +283,7 @@ def convert(req, data, score, path, budget, require):
     zero_floor = zero_gain_policy(opts, require)
     mapped = []
     allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints", "allowNoteOnly",
-               "zeroGainAtMinus100Db", "mixSnapshot", "noteLoopTicks", "audioLoopSnapshot"}
+               "zeroGainAtMinus100Db", "mixSnapshot", "noteLoopTicks", "audioLoopSnapshot", "warpSnapshot"}
     if legacy:
         allowed.add("omitHostExtensions")
     require(set(opts) <= allowed and "trackIds" not in req,
@@ -491,6 +492,10 @@ def convert(req, data, score, path, budget, require):
         window = actual[indices[clip]]
         require((window["startFrame"], window["frameCount"]) == (start, count),
                 "unsupported", "SOURCE_WINDOW", rp)
+    if "warpSnapshot" in opts:
+        require(not edits, "unsupported", "WARP_RENDER", "/options/warpSnapshot")
+        meta["report"]["restoredWarps"] = timing.restore_warps(
+            opts["warpSnapshot"], data, root, regions, clips, ppq, require)
     if "audioLoopSnapshot" in opts:
         require(not edits, "unsupported", "LOOP_RENDER", "/options/audioLoopSnapshot")
         meta["report"]["restoredAudioLoops"] = _restore_audio_loops(

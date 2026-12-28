@@ -947,6 +947,17 @@ for key in ("audioLoopSnapshot", "noteLoopSnapshot"):
         req.setdefault("options", {})[key] = header["report"][key]
 ```
 
+### DAWproject · Warp markers / 伸縮マーカー / Marcadores de ajuste / 伸缩标记
+
+`python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --split-warp-markers --accept-loss`
+
+`python -m ostf_sdk.conversion_demo CLIENT INPUT.ostfp ostfp@2.0.0 dawproject@1.0 --production-daw --warp-snapshot JSON --accept-loss`
+
+- EN · Substitute the import report’s `warpSnapshot` object for JSON. OSTFP 1.2/2.0 keeps the WAV. At 960 PPQ and 24 kHz, a marker at 0.5 beats and 0.125 seconds splits the clip at local tick 480 and source frame 3000. Without the map, export creates separate clips. Check playback at segment boundaries.
+- JA · JSON には取込レポートの `warpSnapshot` を渡します。OSTFP 1.2・2.0 ともにWAVを保持します。960 PPQ・24 kHz では、0.5拍・0.125秒のマーカーでクリップ先頭から480ティック、素材先頭から3000フレームの位置に区切ります。対応表なしで再書出すると別クリップになります。境界での音のつながりは試聴してください。
+- ES · Sustituya JSON por `warpSnapshot` del informe. OSTFP 1.2/2.0 conserva el WAV. A 960 PPQ y 24 kHz, 0,5 pulsos y 0,125 s corresponden al tick local 480 y al fotograma 3000 del WAV. Sin el mapa se exportan clips separados. Compruebe el sonido en las uniones.
+- ZH · 用导入报告的 `warpSnapshot` 替换 JSON。OSTFP 1.2/2.0 保留 WAV。在 960 PPQ、24 kHz 下，0.5 拍和 0.125 秒对应片段内第 480 tick 和源文件第 3000 帧。省略映射时分别导出片段。请试听分段边界。
+
 ### DAWproject · Clip timing / クリップの位置 / Posición de clips / 片段位置
 
 `python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --resolve-clip-timing --accept-loss`

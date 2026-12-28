@@ -1589,6 +1589,62 @@ class Worker(unittest.TestCase):
             for name, data in members.items():
                 z.writestr(name, data)
         self.failure(timing.IMPORT, buf.getvalue(), "unsupported", "WARP_PRINT_REQUIRED")
+        opts = dict(profile="production-daw-v1", ppq=960, splitWarpMarkers=True)
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            inbound = dict(source=worker.DAW, target=fmt, options=opts)
+            h, split = convert(inbound, buf.getvalue())
+            self.assertIn("WARP_MARKERS_SPLIT", {w["code"] for w in h["warnings"]})
+            snapshot = h["report"]["warpSnapshot"]
+            self.assertEqual(snapshot, dict(sourceSha256=sha256(split).hexdigest(),
+                                            groups=[dict(firstRegion=0, count=2)]))
+
+            def outbound(mapping):
+                return dict(source=fmt, target=worker.DAW, options=dict(profile=opts["profile"], warpSnapshot=mapping))
+
+            result, joined = convert(outbound(snapshot), split)
+            self.assertEqual(result["report"]["restoredWarps"], 1)
+            with ZipFile(BytesIO(joined)) as z:
+                restored = ET.fromstring(z.read("project.xml")).find(".//Clip[Warps]")
+                self.assertEqual([node.attrib for node in restored.findall("Warps/Warp")],
+                                 [node.attrib for node in warp.findall("Warp")])
+                self.assertEqual(z.read(restored.find("Warps/Audio/File").get("path")),
+                                 members[warp.find("Audio/File").get("path")])
+            _, replay = convert(inbound, joined)
+            for raw in (split, replay):
+                with ZipFile(BytesIO(raw)) as z:
+                    rows = json.loads(z.read("session.json"))["audioRegions"]
+                    self.assertEqual(len(rows), 3)
+                    self.assertEqual([(r["startTick"], r["durationTicks"], r["sourceStartFrame"],
+                                       r["sourceFrameCount"], r.get("fadeInTicks"), r.get("fadeOutTicks"))
+                                      for r in rows[:2]], [(480, 480, 1000, 2000, 48, None),
+                                                           (960, 480, 3000, 4000, None, 96)])
+            self.failure(outbound(dict(snapshot, sourceSha256="0"*64)), split, "stale", "WARP_SOURCE")
+            self.failure(outbound(dict(snapshot, groups=snapshot["groups"]*2)), split, "invalid", "WARP_RANGE")
+            self.failure(outbound(dict(snapshot, groups=[dict(firstRegion=0, count=3)])), split,
+                         "unsupported", "WARP_REGION")
+        self.failure(timing.print_request(inbound), buf.getvalue(), "invalid", "OPTION")
+
+        def additional_marker(at, seconds):
+            expanded = ET.fromstring(members["project.xml"])
+            mapping = expanded.find(".//Warps")
+            mapping.find("Audio").set("algorithm", "stretch")
+            mapping.insert(3, ET.Element("Warp", time=at, contentTime=seconds))
+            stream = BytesIO()
+            with ZipFile(stream, "w") as z:
+                for name, data in members.items():
+                    z.writestr(name, ET.tostring(expanded) if name == "project.xml" else data)
+            return stream.getvalue()
+
+        self.failure(inbound, additional_marker("0.751", "0.25"), "unsupported", "OFF_GRID")
+        self.failure(inbound, additional_marker("0.75", "0.25001"), "unsupported", "FRAME_GRID")
+        h, split = convert(inbound, additional_marker("0.75", "0.25"))
+        _, joined = convert(outbound(h["report"]["warpSnapshot"]), split)
+        with ZipFile(BytesIO(joined)) as z:
+            mapping = ET.fromstring(z.read("project.xml")).find(".//Warps")
+            self.assertEqual(mapping.find("Audio").get("algorithm"), "stretch")
+            self.assertEqual(len(mapping.findall("Warp")), 4)
+            self.assertEqual(mapping.findall("Warp")[2].attrib, dict(time="0.75", contentTime="0.25"))
+
         info, package = convert(timing.print_request(timing.IMPORT), buf.getvalue())
         self.assertEqual(info["report"]["renderedRegions"][0]["frames"], 12000)
         with ZipFile(BytesIO(package)) as z:

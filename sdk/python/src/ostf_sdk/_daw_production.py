@@ -57,7 +57,7 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "splitWarpMarkers"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     zero_floor = zero_gain_policy(opts, require)
@@ -75,6 +75,9 @@ def convert(req, data, budget, require):
     require(model["assets"] or allow_notes, "unsupported", "NO_AUDIO", "/assets")
     printing = opts.get("renderRegions", False)
     require(type(printing) is bool, "invalid", "OPTION", "/options/renderRegions")
+    split = opts.get("splitWarpMarkers", False)
+    require(type(split) is bool and not (printing and split), "invalid", "OPTION", "/options/splitWarpMarkers")
+    warp_groups = []
     issues = []
     flatten = opts.get("resolveClipTiming", False)
     require(type(flatten) is bool, "invalid", "OPTION", "/options/resolveClipTiming")
@@ -236,7 +239,7 @@ def convert(req, data, budget, require):
                     continue
                 warped = c[0].tag == "Warps"
                 if warped:
-                    timing.check_warp(c, require, cp, False)
+                    timing.check_warp(c, require, cp, False, split=split)
                 require(sound and (warped or (c[0].tag == "Audio" and "track" not in c[0].attrib
                         and c.get("contentTimeUnit") == "seconds")) and c.get("fadeTimeUnit", "beats") == "beats",
                         "unsupported", "AUDIO_CLIP", cp)
@@ -257,6 +260,11 @@ def convert(req, data, budget, require):
                                          resourceId=key))
                     files.append((name, ByteSequence.capture(raw, budget)))
                 parts = windows[indices[c]]
+                if warped and split and len(c[0].findall("Warp")) > 2:
+                    parts = timing.split_warp(c, parts[0], require, cp)
+                    warp_groups.append(dict(firstRegion=len(regions), count=len(parts)))
+                    issues.append(dict(code="WARP_MARKERS_SPLIT", path=cp))
+                require(len(regions)+len(parts) <= 256, "limit", "AUDIO_WINDOWS", cp)
                 start = ticks(c.attrib["time"], cp)
                 end = start + ticks(c.attrib["duration"], cp)
                 if looped:
@@ -339,6 +347,9 @@ def convert(req, data, budget, require):
                           ("secondsGroups", "seconds-based positions"), ("expandedClips", "container grouping, loop boundaries and fade units")):
             if timing_info.get(key):
                 report["notPreserved"].append(loss)
+    if warp_groups:
+        report["warpSnapshot"] = dict(sourceSha256=report["outputSha256"], groups=warp_groups)
+        report["notPreserved"].append("single-clip warp grouping and continuous processing across marker boundaries")
     if audio_loops:
         report["expandedAudioLoops"] = len(audio_loops)
         snapshot = dict(sourceSha256=report["outputSha256"], loops=audio_loops)
