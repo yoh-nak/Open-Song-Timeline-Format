@@ -79,6 +79,8 @@ def main():
     parser.add_argument("--sync-note-timing", action="store_true")
     parser.add_argument("--sync-note-set", action="store_true")
     parser.add_argument("--sync-lyrics", action="store_true")
+    parser.add_argument("--display-snapshot", type=_snapshot_object,
+                        help="ChordPro JSON replacement for the selected document's displayed phrases")
     parser.add_argument("--document-id")
     parser.add_argument("--lyric-source", choices=["units", "phrases", "readings"])
     parser.add_argument("--phrase-unit", nargs=2, action="append", metavar=("UNIT_ID", "TEXT"))
@@ -142,6 +144,8 @@ def main():
                 fields["options"]["primaryTrackId"] = args.primary_track
             if args.voice:
                 fields["options"]["voiceIds"] = args.voice
+        if args.display_snapshot is not None:
+            fields.setdefault("options", {})["displaySnapshot"] = args.display_snapshot
         if args.document_id is not None:
             fields.setdefault("options", {})["documentId"] = args.document_id
         if args.lyric_source:

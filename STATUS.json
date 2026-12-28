@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionChordProDisplayV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "76e36f85639b115008183e0db8ebd3b01a08da16",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "f4d7df9968fcd5d6fb975c40c0d1d955fd83e5ff3c47d3842337b0e5f85c7186",
+    "localImportZipSha256": "3ffc5a00506b9b1d6a29a7ff0ca97aec5f42bd7f2f45f0b9403d6ac17f056b58",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_chordpro,_package_conversion,conversion_demo}.py lead-sheet-v1 displaySnapshot replaces the selected lyric display for export only. Existing bar diagrams still apply.",
+    "checks": [
+      "Windows x64 installed wheel: 122 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py covers replacement, deletion, document mismatch, count limit, cancellation and stale input.",
+      "examples/sdk/conversion-host/check_chordpro.py C++20: eight exports per wheel and temporary ZIP. Isolated 7fbdaec src/ui/sdk_conversion.py with simulated selections and local ZIP matched Core 6 and OSTFP 2 live lyrics."
+    ],
+    "remaining": "Native DAWproject, vocal, MIDI, MusicXML and ChordPro calls remain in src/ui/MainComponent.cpp. Host must submit complete rows for a selected document within frame limits. GUI, macOS arm64 and external editors unverified. PDF recognition excluded.",
+    "next": "Exercise GUI handoff and compare live display snapshots and chord positions to native exports in consuming project."
+  },
   "conversionChordProLyricsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "a644434f854234cadb18859e7fb7c692545c042a",

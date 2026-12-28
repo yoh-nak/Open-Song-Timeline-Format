@@ -105,7 +105,14 @@ def convert(req, data, require, prepare, budget=LIMIT):
         else:
             if dst in ("ustx@0.6", "vsqx@4"):
                 opts = {"profile": "voices-v1", **opts}
-            meta, output = prepare(dict(req, source=core, options=opts), score)
+            nested = opts
+            if dst == "chordpro@1" and "displaySnapshot" in opts:
+                from ._chordpro import check_display_source
+                # Bind the host request to the archive before projecting its verified score.
+                snapshot = opts["displaySnapshot"]
+                check_display_source(snapshot, data, require)
+                nested = dict(opts, displaySnapshot=dict(snapshot, sourceSha256=sha256(score).hexdigest()))
+            meta, output = prepare(dict(req, source=core, options=nested), score)
             warnings.extend(meta["warnings"])
             report.update(meta["report"])
         report.update(sourceSha256=sha256(data).hexdigest(), scorePath=path, scoreSha256=sha256(score).hexdigest())

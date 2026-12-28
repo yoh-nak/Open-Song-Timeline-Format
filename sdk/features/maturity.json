@@ -341,19 +341,19 @@
     "target": "../../examples/sdk/conversion-host/README.md#chordpro{lang}",
     "en": [
       "ChordPro export",
-      "Windows x64 C++20. 55 chords, 32 phrases. Core 6 and OSTFP 2 matched for phrases, 8 units and readings. Initial meter and tempo. No editor test."
+      "Windows x64 C++20. 55 chords, 32 phrases. Core 6 and OSTFP 2 matched for live phrases, saved phrases, 8 units and readings. Initial meter and tempo. No GUI test."
     ],
     "ja": [
       "ChordPro書き出し",
-      "Windows x64のC++20例でコード55件、主歌詞32フレーズを出力。Core 6とOSTFP 2でフレーズ、歌詞8単位、読みの出力が一致。拍子・テンポは冒頭のみ。編集ソフト未検証。"
+      "Windows x64のC++20例でコード55件、主歌詞32フレーズを出力。Core 6とOSTFP 2で編集中と保存済みのフレーズ、歌詞8単位、読みが一致。拍子・テンポは冒頭のみ。GUI未検証。"
     ],
     "es": [
       "Exportación ChordPro",
-      "Windows x64 C++20. 55 acordes, 32 frases. Coinciden frases, 8 unidades y lecturas de Core 6 y OSTFP 2. Solo compás y tempo iniciales. Sin probar en editor."
+      "Windows x64 C++20. 55 acordes y 32 frases. Core 6 y OSTFP 2 coinciden en frases editadas y guardadas, 8 unidades y lecturas. Solo compás y tempo iniciales. Sin prueba de interfaz."
     ],
     "zh": [
       "ChordPro 导出",
-      "Windows x64 C++20。55个和弦、32个短句。Core 6 和 OSTFP 2 的短句、8个歌词单元和读音输出一致。仅初始拍号与速度。未验证编辑器。"
+      "Windows x64 C++20。55个和弦、32个短句。Core 6 和 OSTFP 2 的编辑中短句、已保存短句、8个歌词单元和读音一致。仅初始拍号与速度。未测界面。"
     ]
   },
   "rendered-audio": {

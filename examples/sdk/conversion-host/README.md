@@ -768,6 +768,25 @@ python -m ostf_sdk.conversion_demo ./client.exe ../singing/voices.ostf ostf@6.0.
 python check_chordpro.py ./client.exe
 ```
 
+#### displaySnapshot · lead-sheet-v1
+
+- 日本語　編集中の歌詞を出力するには、選んだ文書の表示フレーズ全件を渡します。空配列は歌詞を出さない指定です。保存済みの歌詞には戻りません。入力全体のハッシュを使い、確定時に現在の一覧を再送します。
+- English　Send the complete displayed list for the selected document, including unsaved changes. An empty list suppresses lyrics. Hash the entire input and resubmit the current list at acceptance.
+- Español　Envíe todas las frases visibles del documento seleccionado, incluidos los cambios sin guardar. Una lista vacía suprime la letra. Calcule el hash de toda la entrada y reenvíe la lista actual al confirmar.
+- 简体中文　传入选中文档的全部显示短句，包括未保存的修改。空列表表示不输出歌词。计算整个输入的哈希值，确认时重新发送当前列表。
+
+`options.displaySnapshot` or `--display-snapshot` accepts a JSON object. In [check_chordpro.py](check_chordpro.py), the host builds the following value from the current Core or complete OSTFP bytes.
+
+```python
+from hashlib import sha256
+snapshot = dict(sourceSha256=sha256(data).hexdigest(), documentId="lite.lyrics",
+                phrases=[dict(id="live", start=0, text="更新")])
+options = dict(documentId=snapshot["documentId"], displaySnapshot=snapshot)
+```
+
+Use `lyricSource=phrases` (default). The snapshot must name the selected document. Include at most 512 entries within the 65,536-byte request and response headers. IDs must be unique and cannot belong to another document. Use absolute nonnegative score ticks below 2⁵³. Equal starts retain list order after the chord. Only displayed text and starts are projected. Saved lyrics are excluded (`DISPLAY_REPLACED`, `report.displaySnapshot=true`). Empty lyrics without chords still fail. A different source returns `stale/DISPLAY_SOURCE`, changed acceptance returns `stale/PREVIEW_CHANGED`. Omit the snapshot for the saved layout.
+
+
 - 日本語　コード、セクション、主歌詞のフレーズを小節ごとに書き出します。位置のない歌詞は末尾にまとめます。最初のテンポと拍子のみをヘッダーに記録します。
 - English　Write chord labels and primary lyric phrases by bar. Untimed text follows the timed lines. Only the initial meter and tempo go in the header.
 - Español　Exporta acordes y frases principales por compás. Las frases sin posición van al final. Solo incluye el tempo y compás iniciales.

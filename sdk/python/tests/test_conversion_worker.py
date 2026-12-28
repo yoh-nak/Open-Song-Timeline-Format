@@ -3027,6 +3027,44 @@ class Worker(unittest.TestCase):
         self.assertEqual(h["report"]["phrases"], 1)
         self.failure(dict(route, options=dict(documentId="missing")), SOURCE, "unsupported", "SELECT_DOCUMENT")
 
+    def test_chordpro_display_snapshot(self):
+        rows = [dict(id="new", start=3840, text="次"),
+                dict(id="lite.lyric.phrase", start=0, text="今"),
+                dict(id="extra", start=0, text="続")]
+        snap = dict(sourceSha256=sha256(SOURCE).hexdigest(), documentId="lite.lyrics", phrases=rows)
+        req = dict(source=worker.CORE, target="chordpro@1", options=dict(displaySnapshot=snap))
+        meta, out = convert(req, SOURCE)
+        self.assertIn("[Dm]今 続 ".encode(), out)
+        self.assertIn("次 ".encode(), out)
+        self.assertNotIn("あお".encode(), out)
+        self.assertTrue(meta["report"]["displaySnapshot"])
+        self.assertEqual(meta["report"]["phrases"], 3)
+        self.assertIn("DISPLAY_REPLACED", {w["code"] for w in meta["warnings"]})
+        _, project = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="live")), SOURCE)
+        packaged = dict(req, source="ostfp@2.0.0")
+        self.failure(packaged, project, "stale", "DISPLAY_SOURCE")
+        bound = dict(snap, sourceSha256=sha256(project).hexdigest())
+        packaged["options"] = dict(displaySnapshot=bound)
+        h, other = convert(packaged, project)
+        self.assertEqual(h["options"], packaged["options"])
+        self.assertEqual(other, out)
+        self.failure(req, SOURCE+b" ", "stale", "DISPLAY_SOURCE")
+        self.failure(dict(req, options=dict(displaySnapshot=snap, lyricSource="units")),
+                     SOURCE, "unsupported", "DISPLAY_MODE")
+        preview = frame(dict(req, op="preview"), SOURCE)
+        snap["phrases"] = []
+        self.assertEqual(convert(req, SOURCE)[0]["report"]["phrases"], 0)
+        self.assertEqual(replay(preview+frame(dict(req, op="acceptLoss"), SOURCE))[1][0]["status"], "stale")
+        self.assertEqual(replay(preview+frame(dict(op="cancel")))[1][0]["status"], "cancelled")
+        for bad, code in [([rows[0]]*2, "DISPLAY_ID"), ([dict(rows[0], start=True)], "TICK"),
+                          ([dict(rows[0], text=" ")], "TEXT")]:
+            snap["phrases"] = bad
+            self.failure(req, SOURCE, "invalid", code)
+        snap["phrases"] = [{}]*513
+        self.failure(req, SOURCE, "limit", "DISPLAY_COUNT")
+        snap.update(documentId="wrong", phrases=rows)
+        self.failure(req, SOURCE, "invalid", "DISPLAY_DOCUMENT")
+
     def test_chordpro_units(self):
         route = dict(source=worker.CORE, target="chordpro@1",
                      options=dict(documentId="lite.lyrics", lyricSource="units"))
