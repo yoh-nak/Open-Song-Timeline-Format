@@ -3,7 +3,7 @@ import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
 import {indexPitchRange} from "./scales.mjs";
-import {tonePolicy,orderTones,distributeVoices,compactVoicing,splitVoicing,assignCourses,
+import {placeRegisters,balanceRegisters,tonePolicy,orderTones,distributeVoices,compactVoicing,splitVoicing,assignCourses,
         planFingering,courseOptions,rankGrips} from "./voices.mjs";
 
 const ctx={};
@@ -84,4 +84,29 @@ for (const compile of [tonePolicy,api.tonePolicy]) {
   assert.throws(()=>compile([{priority:1,omit:-1}]));
   assert.throws(()=>compile([{min:3,priority:1,omit:2}]).weights([2]));
   assert.throws(()=>policy.weights([128]));
+}
+
+for (const engine of [{placeRegisters,balanceRegisters},api]) {
+  const options={lo:36,hi:84,weights:[3,2,1],tolerance:12,changeCost:16};
+  const bands=[{size:1,start:48,prefer:[1]},{size:3,start:60,step:4,drop:2}];
+  const plan=engine.placeRegisters(0,[0,4,7],bands,options);
+  const plain=x=>JSON.parse(JSON.stringify(x));
+  // Lowering E4 would collide with E3, so retain the complete upper triad.
+  assert.deepEqual(plain(plan.parts),[[52],[60,64,67]]);
+  assert.deepEqual(plain(plan.dropped),[]);
+  bands[0].prefer=[0];
+  const drop=engine.placeRegisters(0,[0,4,7],bands,options);
+  assert.deepEqual(plain(drop.parts),[[48],[52,60,67]]);
+  assert.deepEqual(plain(drop.dropped),[1]);
+  const narrow=engine.placeRegisters(0,[0,4,7],[{size:2,start:60}],{...options,lo:60,hi:60});
+  assert.deepEqual(plain(narrow.unfilled),[{part:0,slot:1}]);
+  const balanced=engine.balanceRegisters([48,52],[60,67],{span:12,crossing:30});
+  assert(!balanced.fallback&&!balanced.truncated);
+  assert.equal(balanced.score,9.5);
+  assert.deepEqual(plain(balanced.parts),[[48],[60,64,67]]);
+  const limited=engine.balanceRegisters([48,52],[60,67],{limit:1,span:5});
+  assert(limited.fallback&&limited.truncated);
+  assert.deepEqual(plain(limited.omitted),[67]);
+  assert.throws(()=>engine.placeRegisters(0,[0,4,7],[{size:1,start:60,prefer:[3]}],options));
+  assert.throws(()=>engine.balanceRegisters([48],[60],{hi:50}));
 }

@@ -1,4 +1,4 @@
-import {voicingDistance} from "./scales.mjs";
+import {voicingDistance,placeChordTone} from "./scales.mjs";
 // MIDI voice allocation. Instrument profiles and preference weights belong to callers.
 function bounded(n,lo,hi) {
   if (!Number.isInteger(n)||n<lo||n>hi) throw RangeError("Invalid allocation parameter");
@@ -120,6 +120,83 @@ export function splitVoicing(notes,{lo=0,hi=127,span=12,capacity=5,limit=200000,
   }
   if (src.length<=2*capacity) visit(0);
   return {parts,score,visited,truncated};
+}
+
+// Independent targets share one occupied-key set. A preferred interval is
+// a soft constraint, so report actual pitches and unfilled slots separately.
+export function placeRegisters(root,intervals,bands,{lo=0,hi=127,weights,
+    defer=-1,count=intervals.length,tolerance=0,changeCost=0}={}) {
+  pitches(intervals);
+  bounded(root,0,11); bounded(lo,0,127); bounded(hi,lo,127);
+  bounded(count,1,intervals.length);
+  if (!Array.isArray(bands)||!bands.length||bands.length>32||
+      !Array.isArray(weights)||weights.length!==intervals.length||
+      ![tolerance,changeCost].every(x=>Number.isFinite(x)&&x>=0))
+    throw RangeError("Invalid register plan");
+  const order=orderTones(weights,{defer,count});
+  const used=[],parts=[],unfilled=[],dropped=[];
+  for (const [part,band] of bands.entries()) {
+    const {size,start,step=0,offset=0,prefer=[],penalty,drop=0}=band;
+    bounded(size,0,32-used.length); bounded(offset,0,127);
+    if (![start,step].every(Number.isFinite)||!Array.isArray(prefer)||prefer.length>size||
+        ![0,2,3].includes(drop)||(penalty!==undefined&&typeof penalty!=="function"))
+      throw RangeError("Invalid register band");
+    let notes=[];
+    for (let i=0;i<size;i++) {
+      const preferred=prefer[i]===undefined?order[(offset+i)%count]:prefer[i];
+      bounded(preferred,-1,intervals.length-1);
+      const hit=placeChordTone(root,intervals,start+i*step,{lo,hi,used,
+        preferred,tolerance,changeCost,penalty});
+      if (hit) {notes.push(hit.note); used.push(hit.note);}
+      else unfilled.push({part,slot:i});
+    }
+    if (drop&&notes.length>=3) {
+      const lowered=sorted(notes),index=notes.length-drop;
+      const old=lowered[index],next=old-12;
+      if (next>=lo&&!used.includes(next)) {
+        used[used.indexOf(old)]=next;
+        lowered[index]=next;
+        notes=sorted(lowered);
+        dropped.push(part);
+      }
+    }
+    parts.push(notes);
+  }
+  return {parts,unfilled,dropped};
+}
+
+// Preserve each register's centre while searching octave-equivalent splits.
+// With no complete assignment, keep a bounded, explicitly partial result.
+export function balanceRegisters(lower,upper,{lo=0,hi=127,span=12,capacity=5,
+    limit=200000,centers=[48,65],distance=1,crossing=0,empty=[0,0],reserve=2}={}) {
+  pitches(lower,32); pitches(upper,32);
+  const notes=sorted(lower.concat(upper));
+  bounded(reserve,0,16);
+  if (![centers,empty].every(x=>Array.isArray(x)&&x.length===2)||
+      !Array.from(centers).every(Number.isFinite)||
+      ![distance,crossing,...empty].every(x=>Number.isFinite(x)&&x>=0)||
+      notes.some(n=>n<lo||n>hi)) throw RangeError("Invalid register balance");
+  const mean=(a,i)=>a.length?a.reduce((x,y)=>x+y,0)/a.length:centers[i];
+  const left=mean(lower,0),right=mean(upper,1);
+  const result=splitVoicing(notes,{lo,hi,span,capacity,limit,cost:(a,b)=>{
+    let score=0;
+    for (const n of a) score+=Math.abs(n-left)*distance;
+    for (const n of b) score+=Math.abs(n-right)*distance;
+    if (a.length&&b.length&&a.at(-1)>b[0]) score+=crossing;
+    if (!a.length) score+=empty[0];
+    if (!b.length) score+=empty[1];
+    return score;
+  }});
+  if (result.parts) return {...result,fallback:false,omitted:[]};
+  const parts=[[],[]],omitted=[];
+  for (const n of notes) {
+    const first=parts[0].length<reserve?0:1;
+    const dest=[parts[first],parts[1-first]].find(a=>
+      a.length<capacity&&(!a.length||n-a[0]<=span));
+    if (dest) dest.push(n);
+    else omitted.push(n);
+  }
+  return {...result,parts,fallback:true,omitted};
 }
 
 // One pitch per physical course, including reentrant tunings. Open notes do not

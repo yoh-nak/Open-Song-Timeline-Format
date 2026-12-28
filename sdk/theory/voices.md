@@ -1,4 +1,4 @@
-# Voices and fretted courses · Theory 0.18.0-rc.1
+# Voices and fretted courses · Theory 0.19.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -137,3 +137,36 @@ int main() {
     assert(pick.found && !pick.truncated && pick.cost==7);
 }
 ```
+
+## Register plans · 音域配置 · Registros · 音区配置
+
+Use one plan for ordered keyboard registers or mallet targets. The bass preference is soft. A drop that collides with a lower note is skipped. Check the final bass after balancing.
+
+鍵盤の左右やマレットごとに目標音を指定します。最低音の指定は優先条件です。オクターブ下げると他の音と重なる場合はそのままにします。両手に振り分けた後で最低音を確認してください。
+
+Define objetivos para el teclado o las baquetas. El bajo es una preferencia. Si bajar una octava duplica otra nota, se conserva la disposición. Comprueba el bajo final tras repartir las voces.
+
+为键盘或琴槌指定目标音。低音是偏好。如果降低八度后与其他音重合，就保留原位。分配双手后请检查最低音。
+
+Import from [voices.mjs](voices.mjs) or use [embed.mjs](embed.mjs). Additive JavaScript API for offline planning. Existing calls and file formats are unchanged. Invalid ranges throw RangeError.
+
+- `placeRegisters(root,intervals,bands,options) → {parts,unfilled,dropped}`. Root is 0–11. Supply 1–128 semitone intervals (integers 0–127) and matching finite options.weights. orderTones uses defer (default -1) and count (default all, minimum 1). lo and hi default to 0 and 127. tolerance and changeCost default to zero as in placeChordTone.
+- Each of 1–32 bands has integer size, numeric starting MIDI target start and optional step (default 0). Each size is between zero and the remaining capacity of 32 distinct keys. Unfilled slots consume no capacity. offset (0–127, default 0) shifts the cyclic priority order. prefer overrides individual slots with zero-based interval indices, -1 for no preference. penalty is an optional placeChordTone callback. drop 2 or 3 lowers that voice counted from the top by one octave when there are at least three notes and the key is free and in range. Default 0 disables drops.
+- Each part lists successful keys in slot order, sorted after an applied drop. unfilled records zero-based {part,slot} misses. dropped lists changed part indices. No exact MIDI key is reused.
+- `balanceRegisters(lower,upper,options={}) → {parts,score,visited,truncated,fallback,omitted}`. Input MIDI keys must be in range, at most 32 per input and 32 distinct overall. Uses splitVoicing with lo=0, hi=127, span=12, capacity=5, limit=200000. Scores absolute distances to input means (centers=[48,65] for empty parts) with distance=1, crossing=0 and empty=[0,0] costs. Use nonnegative finite costs. If no complete split was found, score is null. A greedy pass prefers the lower hand for its first reserve keys (integer 0–16, default 2), then the upper hand. Inspect omitted keys and truncated before adoption. A partial plan provides no optimality guarantee.
+
+```js
+import {placeRegisters,balanceRegisters} from "./voices.mjs";
+const {parts}=placeRegisters(0,[0,4,7],[
+  {size:1,start:48,prefer:[0]},
+  {size:3,start:60,step:4,drop:2}
+],{lo:36,hi:84,weights:[3,2,1],tolerance:12,changeCost:16});
+console.log(parts);
+console.log(balanceRegisters(...parts).parts);
+// MIDI     48  52  60  64  67
+// lower     x
+// upper         x   x       x
+//                       64 → 52
+```
+
+See [executable checks](check_voices.mjs) for collisions and bounded fallback.
