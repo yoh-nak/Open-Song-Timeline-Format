@@ -59,6 +59,7 @@ def main():
     parser.add_argument("--allow-empty-performance", action="store_true",
                         help="Permit SMF export without channel events, e.g. a tempo map.")
     parser.add_argument("--default-channel", type=int)
+    parser.add_argument("--chord-part", action="append", help="Repeat with each part ID to rebuild the marker track.")
     parser.add_argument("--multi-channel-chords", action="store_true",
                         help="Allow equal-duration marker attacks across channels on the named track.")
     parser.add_argument("--chord-marker-track", help="Exact name of a track with note-aligned chord markers.")
@@ -253,6 +254,8 @@ def main():
             fields.setdefault("options", {})["keepEmptyTracks"] = True
         if args.meter_bytes is not None:
             fields.setdefault("options", {})["meterBytes"] = args.meter_bytes
+        if args.chord_part is not None:
+            fields.setdefault("options", {})["chordPartIds"] = args.chord_part
         if args.multi_channel_chords:
             fields.setdefault("options", {})["multiChannelChords"] = True
         if args.chord_marker_track is not None:

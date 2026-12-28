@@ -51,8 +51,21 @@ def check_multi():
             ("Harmony / Ch 1", 1), ("Harmony / Ch 7", 7)]
         assert [(c["start"], c["duration"], c["label"]) for c in score["harmony"]["chords"]] == [
             (480, 1440, "Dm7"), (4320, 1440, "Bbmaj7/D")]
+        ids = meta["report"]["chordPartIds"]
+        assert ids == [t["id"] for t in score["tracks"]]
+        joined = dict(opts, chordPartIds=ids, trackOnly=True)
+        request = dict(export, options=joined, trackIds=ids)
+        report, rebuilt = worker.prepare(request, back)
+        assert report["report"]["smfTracks"] == 1
+        assert rebuilt == single
+        assert any(w["code"] == "CHORD_PARTS_MERGED" for w in report["warnings"])
+        if fmt == 1:
+            _, full = worker.prepare(dict(export, options=dict(opts, chordPartIds=ids)), back)
+            assert full == data
         for project in ("ostfp@1.2.0", "ostfp@2.0.0"):
-            _, package = worker.prepare(dict(load, target=project, options=dict(opts, projectId="test")), source)
+            project_info, package = worker.prepare(dict(load, target=project, options=dict(opts, projectId="test")), source)
+            assert project_info["report"]["chordPartIds"] == ids
+            assert worker.prepare(dict(request, source=project), package)[1] == single
             _, reopened = worker.prepare(dict(source=project, target=worker.package.VERSIONS[project]), package)
             assert json.loads(reopened)["harmony"]["chords"] == score["harmony"]["chords"]
     print("SMF 1 export and SMF 0/1 import: channels 1/7, two markers, both project editions")

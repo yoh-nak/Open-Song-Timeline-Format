@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMidiChordPartsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "01b52fa89d83e27bc1f9c986536c1caf35a274f7",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "7804ccc629ca607812e99424e1540d6fa43d52419026637e079cb7b47b57cbaa",
+    "localImportZipSha256": "4a7ecfde754b15aa38521399029e8aac3d323802b0f289850c177049bcebb3c7",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_score_midi,conversion_demo}.py return split marker part IDs and accept chordPartIds on SMF 1 export. Existing timing diagrams still apply.",
+    "checks": [
+      "Windows x64 installed wheel: 125 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_chord_part_regrouping checks alternating channels, pedal and conflicts. Source smoke with 16 channels kept an unrelated part separate.",
+      "Isolated 7fbdaec src/ui/sdk_conversion.py with temporary ZIP and simulated selections matched installed C++20 hashes. examples/sdk/conversion-host/check_midi_chords.py: six SMF 0/1 projections through Core 6 or OSTFP 1.2/2.0 rebuilt identical SMF 1 performance bytes."
+    ],
+    "remaining": "Host selects 2\u201316 active single-channel parts with distinct channels. Original part names are lost. No GUI, external DAW or macOS arm64 test. Native calls remain. PDF recognition excluded.",
+    "next": "Verify part selection against current host track IDs after edits and compare GUI exports with native commands."
+  },
   "conversionMidiChordChannelsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "88c339b5e18259e9a0233224ceea5c5a11e8c599",

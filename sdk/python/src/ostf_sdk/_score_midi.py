@@ -21,7 +21,7 @@ def _options(target):
                 "maxParts", "maxNotes", "maxControls"]
     result = ["channels", "missingVelocity", "defaultChannel", "meterBytes", "allowEmptyPerformance", "endTick"]
     if target == "smf@1":
-        result.extend(["trackOnly", "keepEmptyTracks", "chordMarkerTrack", "multiChannelChords"])
+        result.extend(["trackOnly", "keepEmptyTracks", "chordMarkerTrack", "multiChannelChords", "chordPartIds"])
     return result
 
 
@@ -179,6 +179,8 @@ def import_score(model, require, warn, overlap, drums, marker=None, options=None
             chords = harmony.recover(events, (n for notes, _ in parts.values() for n in notes), require, i)
         for channel, (notes, controls) in sorted(parts.items()):
             ident = f"{i}.{channel}"
+            if i == chord_track and len(parts) > 1:
+                stats.setdefault("chordPartIds", []).append("t"+ident)
             label = (name or f"MIDI {i+1}") + (f" / Ch {channel}" if not name or len(parts) > 1 else "")
             tracks.append(dict(id="t"+ident, name=label, trackType="drum" if channel in drums else "melodic",
                                midi=dict(mode="singleChannel", channel=channel),
@@ -227,7 +229,16 @@ def export_score(score, fmt, ids, opts, require, warn):
     require(type(allow_empty) is bool, "invalid", "OPTION", "/options/allowEmptyPerformance")
     single = opts.get("trackOnly", False)
     keep_empty = opts.get("keepEmptyTracks", False)
-    require(type(single) is bool and (not single or ids is not None and len(ids) == 1),
+    merge = opts.get("chordPartIds", [])
+    merge_path = "/options/chordPartIds"
+    if "chordPartIds" in opts:
+        require(opts.get("multiChannelChords") is True and isinstance(merge, list)
+                and 2 <= len(merge) <= 16 and all(isinstance(k, str) and k for k in merge)
+                and len(set(merge)) == len(merge) and set(merge) <= (set(ids) if ids else keys),
+                "invalid", "CHORD_PARTS", merge_path)
+    selection = set(merge) if merge else None
+    require(type(single) is bool and (not single or ids is not None and
+            (set(ids) == selection if merge else len(ids) == 1)),
             "invalid", "TRACK_ONLY", "/options/trackOnly")
     require(type(keep_empty) is bool and not (single and keep_empty),
             "invalid", "OPTION", "/options/keepEmptyTracks")
@@ -274,6 +285,8 @@ def export_score(score, fmt, ids, opts, require, warn):
                     warn("ROUND_TEMPO", path)
                 conductor.append(meta(tick, 81, us.to_bytes(3, "big")))
     streams = [] if single else [conductor]
+    merged = []
+    merged_channels = set()
     if single:
         warn("CONDUCTOR_OMITTED", "/options/trackOnly")
     for i, track in enumerate(tracks):
@@ -282,6 +295,7 @@ def export_score(score, fmt, ids, opts, require, warn):
             warn("EXCLUDED_TRACK", path)
             continue
         if track.get("enabled", True) is False:
+            require(tid not in merge, "unsupported", "CHORD_PART_DISABLED", path)
             warn("DISABLED", path)
             continue
         fallback = channels.get(tid, track.get("midi", {}).get("channel"))
@@ -338,6 +352,17 @@ def export_score(score, fmt, ids, opts, require, warn):
                         add(start, order, 208, event["value"])
                     else:
                         require(False, "unsupported", "MIDI_EVENT", ep)
+        if tid in merge:
+            # Keep original event priorities until all channels are assembled.
+            used = {(event["status"] & 15) + 1 for _, event in part}
+            require(len(used) == 1 and used.isdisjoint(merged_channels),
+                    "unsupported", "CHORD_PART_CHANNEL", path)
+            merged_channels.update(used)
+            if not merged:
+                merged.append(meta(0, 3, opts["chordMarkerTrack"].encode()))
+                streams.append(merged)
+            merged.extend(part)
+            continue
         if not part and not (keep_empty or (single and allow_empty)):
             warn("EMPTY_TRACK", path)
             continue
@@ -345,6 +370,8 @@ def export_score(score, fmt, ids, opts, require, warn):
             streams.append([meta(0, 3, track["name"].encode()), *part])
         else:
             conductor.extend(part)
+    if merge:
+        warn("CHORD_PARTS_MERGED", merge_path)
     result = []
     require(streams, "unsupported", "NO_PERFORMANCE", "/tracks")
     for stream in streams:
@@ -425,6 +452,9 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
             report["chordTrackChannels"] = stats["chordTrackChannels"]
     if not importing:
         report.update(smfTracks=len(model["tracks"]), conductorOmitted=opts.get("trackOnly", False))
+        if "chordPartIds" in opts:
+            report["chordPartIds"] = opts["chordPartIds"]
+            losses.extend(["individual part names", "track grouping"])
         if "endTick" in opts:
             report["endTick"] = opts["endTick"]
         if not score["tracks"]:

@@ -766,14 +766,27 @@ Check the target route's options before use. All switches default to off.
 
 #### multiChannelChords
 
-- 日本語　複数チャンネルの伴奏にコード記号を付けるときは、トラック名と下記のオプションを指定します。各マーカーと同時に始まる音の長さが一致する場合に限り、コードを1件復元します。読込後はチャンネル別に分かれるため、再書出時は全マーカーの位置に音があるパートを選び直します。
-- English · For a backing track spanning channels, pass the name and switch below. All notes starting at a marker must have the same length. Import creates one chord per marker and one part per channel. For re-export, select a resulting part with attacks at every marker.
-- Español · Para una pista con varios canales, indique el nombre y la opción siguiente. Las notas que empiezan en cada marcador deben durar lo mismo. Se importa un acorde por marcador y una parte por canal. Para volver a exportar, elija una parte con ataques en todos los marcadores.
-- 中文 · 多通道伴奏请指定轨名和下列选项。每个标记处同时起音的音符必须等长。导入时每个标记只生成一个和弦，按通道拆轨。再次导出时请选择在所有标记位置均有起音的轨道。
+- 日本語　複数チャンネルの伴奏にコード記号を付けるときは、トラック名と下記のオプションを指定します。各マーカーと同時に始まる音の長さが一致する場合に限り、コードを1件復元します。読込後はチャンネル別に分かれるため、再書出時は読込結果のパートIDをまとめて指定できます。各パートは別々の1チャンネルを使用します。元の個別のパート名は残りません。
+- English · For a backing track spanning channels, pass the name and switch below. All notes starting at a marker must have the same length. Import creates one chord per marker and one part per channel. For SMF 1 re-export, group the returned part IDs. Each part must use a distinct single channel. Individual names are lost.
+- Español · Para una pista con varios canales, indique el nombre y la opción siguiente. Las notas que empiezan en cada marcador deben durar lo mismo. Se importa un acorde por marcador y una parte por canal. Al exportar a SMF 1, agrupe los ID de las partes importadas. Cada parte debe usar un solo canal distinto. Se pierden los nombres individuales.
+- 中文 · 多通道伴奏请指定轨名和下列选项。每个标记处同时起音的音符必须等长。导入时每个标记只生成一个和弦，按通道拆轨。再次导出 SMF 1 时可按返回的声部 ID 合并。各声部必须使用不同的单一通道。各自的名称不会保留。
 
 `--chord-marker-track Harmony --multi-channel-chords` · `{"options":{"chordMarkerTrack":"Harmony","multiChannelChords":true}}`
 
 [check_midi_chords.py](check_midi_chords.py) · SMF 1 → SMF 0/1 fixtures → Core 6 / OSTFP 1.2 / 2.0 · `Harmony / Ch 1`, `Harmony / Ch 7` · 480, 4320 ticks · 1440 ticks each. Review `CHORD_TRACK_SPLIT` and `report.chordTrackChannels`. Different gate lengths stop conversion with `CHORD_DURATION`.
+
+`report.chordPartIds` → `options.chordPartIds` · 2–16 · `CHORD_PARTS_MERGED`. Use IDs from this import and verify the current selection. With `--track-only`, repeat `--track` for the same IDs. Other tracks remain separate on full export.
+
+```python
+# imported is the SMF import response. score_bytes is its Core 6 output.
+from ostf_sdk import conversion_worker as worker
+ids = imported["report"]["chordPartIds"]
+options = dict(chordMarkerTrack="Harmony", multiChannelChords=True, chordPartIds=ids)
+request = dict(source=worker.CORE, target="smf@1", options=options)
+preview, midi_bytes = worker.prepare(request, score_bytes)
+```
+
+`--chord-marker-track Harmony --multi-channel-chords --chord-part t1.1 --chord-part t1.7` · [check_midi_chords.py](check_midi_chords.py) compares the merged performance bytes for both SMF inputs through Core 6 and OSTFP 1.2/2.0. The existing note timing illustration still applies.
 
 #### Single channel · default
 

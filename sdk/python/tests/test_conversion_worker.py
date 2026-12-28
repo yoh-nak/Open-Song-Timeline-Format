@@ -2883,6 +2883,34 @@ class Worker(unittest.TestCase):
         release["tick"] += 1
         self.failure(load, worker.midi.encode(model, 1, worker.require), "unsupported", "CHORD_DURATION")
 
+    def test_chord_part_regrouping(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_midi_chords as midi
+        score = json.loads(midi.multi_fixture())
+        clips = score["tracks"][0]["clips"]
+        # Neither channel alone covers both markers.
+        del clips[0]["notes"][1]
+        del clips[1]["notes"][0]
+        clips[1]["midiEvents"] = [dict(id="pedal", start=480, type="controlChange",
+                                      channel=7, controller=64, value=90)]
+        opts = dict(chordMarkerTrack="Harmony", multiChannelChords=True)
+        req = dict(source=worker.CORE, target="smf@1", options=opts)
+        _, original = convert(req, json.dumps(score).encode())
+        meta, raw = convert(dict(source="smf@1", target=worker.CORE, options=opts), original)
+        ids = meta["report"]["chordPartIds"]
+        join = dict(opts, chordPartIds=ids)
+        self.assertEqual(convert(dict(req, options=join), raw)[1], original)
+        for bad in (None, [], ids[:1], ids*2, [ids[0], "unknown"], [ids[0], {}]):
+            self.failure(dict(req, options=dict(opts, chordPartIds=bad)), raw, "invalid", "CHORD_PARTS")
+        self.failure(dict(req, options=join, trackIds=ids[:1]), raw, "invalid", "CHORD_PARTS")
+        split = json.loads(raw)
+        split["tracks"][1]["enabled"] = False
+        self.failure(dict(req, options=join), json.dumps(split).encode(), "unsupported", "CHORD_PART_DISABLED")
+        del split["tracks"][1]["enabled"]
+        split["tracks"][1]["clips"][0]["notes"][0]["channel"] = 1
+        self.failure(dict(req, options=join), json.dumps(split).encode(), "unsupported", "CHORD_PART_CHANNEL")
+
     def test_midi_empty_performance(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
