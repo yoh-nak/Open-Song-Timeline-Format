@@ -17,8 +17,10 @@ IMPORT = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(ppq=960, pro
 LEGACY = dict(source="ostfp@1.2.0", target=worker.DAW)
 
 
-def fixture(change=None, standalone=False, large=False, *, audio_only=False):
+def fixture(change=None, standalone=False, large=False, *, audio_only=False, pickup=False):
     score = json.loads(score_fixture())
+    if pickup:
+        add_pickup_loop(score)
     if not standalone or audio_only:
         score["tracks"].append(dict(id="mic", name="Mic", trackType="melodic", clips=[]))
     if audio_only:
@@ -76,6 +78,15 @@ def fixture(change=None, standalone=False, large=False, *, audio_only=False):
                         ("score.ostf", raw), ("session.json", session), ("audio/take.wav", wav)]:
             z.writestr(ZipInfo(name), b)
     return buf.getvalue()
+
+def add_pickup_loop(score):
+    """One pickup, then three equal passes, alongside two native audio regions."""
+    clip = score["tracks"][0]["clips"][1]
+    note, = clip["notes"]
+    clip["notes"] = [dict(note, id="pre", start=-480, duration=480, pitch=55)]
+    for i in range(3):
+        clip["notes"].append(dict(note, id=f"pass{i}", start=i*960+240, duration=480))
+
 
 def add_pan(session):
     session["automation"] = [

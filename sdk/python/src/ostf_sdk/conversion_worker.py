@@ -82,8 +82,10 @@ def capabilities(large=False):
         if route["target"] == DAW and (route.get("scoreProfile") == score_daw.PROFILE
                                        or route.get("profile") == "production-daw-v1"):
             route["options"] = [*route["options"], "noteLoopTicks", "noteLoopSnapshot"]
+            route["noteLoopWindows"] = True
         if route["source"] == DAW and route["target"] in (CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
             route["noteLoopSnapshot"] = True
+            route["noteLoopWindows"] = True
         if route.get("scoreProfile") == score_daw.PROFILE and route["source"] in (CORE, "ostf@5.2.0"):
             route["options"] = [*route["options"], "mixSnapshot", "zeroGainAtMinus100Db"]
             route["mixSnapshotPan"] = ["step", "linear", "clear"]

@@ -337,13 +337,13 @@ def loop_candidates(root, ppq):
     for i, clip in enumerate(clips):
         if "loopEnd" not in clip.attrib or clip.find("Notes") is None:
             continue
-        if (clip.get("contentTimeUnit", "beats") != "beats" or Fraction(clip.get("loopStart")) != 0
-                or Fraction(clip.get("playStart", "0")) != 0):
+        if clip.get("contentTimeUnit", "beats") != "beats" or Fraction(clip.get("playStart", "0")) != 0:
             continue
-        ticks = Fraction(clip.get("loopEnd")) * ppq
-        period = round(ticks)
-        if period > 0 and abs(ticks - period) <= Fraction(1, 10**6):
-            candidates[i] = (period, clip.get("time"), clip.get("duration"))
+        left, right = (Fraction(clip.get(k)) * ppq for k in ("loopStart", "loopEnd"))
+        start, stop = round(left), round(right)
+        if 0 <= start < stop and max(abs(left-start), abs(right-stop)) <= Fraction(1, 10**6):
+            window = dict(startTick=start, periodTicks=stop-start) if start else stop
+            candidates[i] = (window, clip.get("time"), clip.get("duration"))
     return candidates
 
 
@@ -372,7 +372,9 @@ def describe_loops(report, candidates, tree, clip_ids, score, model, warn):
         check(len(json.dumps(snapshot, separators=(",", ":"))) <= 16384)
         _, projected = archive.pack(model, check)
         _write_note_loops(score, None, periods, projected, check)
-        report["noteLoopSnapshot"] = snapshot
+        # Keep the original integer-only report safe for existing hosts.
+        key = "noteLoopWindowSnapshot" if any(isinstance(v, dict) for v in periods.values()) else "noteLoopSnapshot"
+        report[key] = snapshot
     except NotReplayable:
         warn("NOTE_LOOP_SNAPSHOT_UNAVAILABLE", "/project/Arrangement/Lanes")
 
@@ -396,10 +398,18 @@ def _write_note_loops(source, ids, periods, root, require):
         path = location+"/"+key.replace("~", "~0").replace("/", "~1")
         require(key not in selected, "invalid", "DUPLICATE_ID", path)
         size = periods[key]
-        require(type(size) is int and 0 < size <= clip["duration"], "invalid", "LOOP_PERIOD", path)
+        start = 0
+        if isinstance(size, dict):
+            require(set(size) == {"startTick", "periodTicks"}, "invalid", "LOOP_WINDOW", path)
+            start, size = size["startTick"], size["periodTicks"]
+            require(type(start) is int and 0 <= start < clip["duration"], "invalid", "LOOP_WINDOW", path)
+        require(type(size) is int and 0 < size <= clip["duration"]-start, "invalid", "LOOP_PERIOD", path)
         require(len(node.find("Notes")), "unsupported", "EMPTY_LOOP", path)
-        node.set("loopStart", "0")
-        node.set("loopEnd", beat(size, source["ppq"]))
+        # project() expands only the leading edge. Loop offsets are relative
+        # to the source clip, not to the newly exposed pickup.
+        start -= min(0, min(n["start"] for n in clip["notes"]))
+        node.set("loopStart", beat(start, source["ppq"]) if start else "0")
+        node.set("loopEnd", beat(start+size, source["ppq"]))
         selected[key] = path
     require(selected.keys() == periods.keys(), "invalid", "LOOP_TARGET", location)
 

@@ -1291,6 +1291,38 @@ For a source checkout with the candidate installed, run `python examples/sdk/con
 
 ### [Note loops · 音符の繰り返し · Bucles de notas · 音符循环](check_daw_note_loops.py)
 
+<a id="daw-loop-window"></a>
+#### DAWproject · Intro before a loop · 反復前の先行音 · Entrada antes del bucle · 循环前的引子
+
+- 日本語　先行音があるときは、書き出すクリップの左端だけを広げ、反復の開始位置は元のままにします。取り込んだ後で反復を復元する場合は、出力バイト列と開始位置・周期の対応表を一緒に保持してください。
+- English · A pickup extends the exported clip to the left without moving the loop. Keep the returned bytes with the verified start and period map to restore the loop.
+- Español · La anacrusa adelanta el inicio del clip sin mover el bucle. Guarde los bytes devueltos junto con el mapa de inicios y períodos para restaurarlo.
+- 中文　提前音使片段左边界提前，循环起点保持不变。请同时保存返回的字节和已核对的起点与周期映射，以便恢复循环。
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_daw_pickup_loop`
+with the [mixed fixture](check_production_daw.py) using `fixture(pickup=True)`.
+At 960 PPQ, clip c01 begins at tick 3840. Export via `--production-daw --note-loop c01 960`.
+The output clip begins at 3360 and repeats the half-open interval [0.5, 1.5)
+in local beats. The pickup sounds once. The table shows absolute song ticks.
+
+| Event | Source | After two DAWproject 1.0 ↔ OSTFP 2.0 passes |
+|---|---|---|
+| Pickup | 3360 | 3360 |
+| Repeated attacks | 4080, 5040, 6000 | 4080, 5040, 6000 |
+
+For production import use `--resolve-note-loops --ppq 960`. With
+`noteLoopWindows` on both routes, pass the resulting
+`report.noteLoopWindowSnapshot` unchanged as `options.noteLoopSnapshot`
+or `--note-loop-snapshot JSON`. The generated clip ID maps to
+`{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
+import. Without the map, notes stay expanded. A shifted playback cursor
+is outside this restoration path. For a beat-based note loop with
+`playStart=0.75`, `loopStart=0.5`, `loopEnd=2`, production import with
+`resolveNoteLoops` alone returns `NOTE_CLIP`. Add `resolveClipTiming=true`
+and `resolveNotes=true` for performed notes only. The 960 PPQ fixture in
+`Worker.test_daw_loop_snapshot` gives durations 1200, 1440, 1440 and 720
+ticks across Core 6 and OSTFP 1.2/2.0, including both clipped ends. The original clip boundary is not restored.
+
 `python examples/sdk/conversion-host/check_daw_note_loops.py`
 
 `python -m ostf_sdk.conversion_demo CLIENT INPUT.ostf ostf@6.0.0 dawproject@1.0 --score-daw --note-loop insert 1920`
@@ -1304,6 +1336,8 @@ For a source checkout with the candidate installed, run `python examples/sdk/con
 
 ```python
 snapshot = header["report"].get("noteLoopSnapshot")
+if snapshot is None and export_route.get("noteLoopWindows"):
+    snapshot = header["report"].get("noteLoopWindowSnapshot")
 if snapshot is not None:
     req.setdefault("options", {})["noteLoopSnapshot"] = snapshot
 ```

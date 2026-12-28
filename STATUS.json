@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNoteLoopWindowsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "8de5f8043363e7f673e9e05d9f2d4a1792ac0655",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "19b9a9a5ed5bcad6428e7e4ae91fd32c78b92bafe666c69295ff28e536a7cf1b",
+    "localImportZipSha256": "0d0cddcf719c8994031bc55ed753e6f6df2190b4bf6263004d6ddf226468342c",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_score_daw.py and conversion_worker.py advertise noteLoopWindows. Keep pickup attacks before the first loop boundary and offer a checked noteLoopWindowSnapshot for direct beat windows with zero playback offset. Reuse noteLoopSnapshot input. No public release.",
+    "checks": [
+      "Windows x64 wheel: 158 worker, 10 CLI, 5 render, 7 PDF, 13 catalog passed. Additional Worker.test_daw_mixed_loop_windows checked simultaneous integer and offset periods on Core 6 and OSTFP 1.2/2.0. Worker.test_daw_pickup_loop compared two OSTFP 2.0 to DAWproject 1.0 round trips including Project.xsd, MetaData.xsd, one pickup, three repeated attacks, exact WAV, positions and frame ranges for two regions, malformed windows, mismatch and stale source.",
+      "examples/sdk/conversion-host/check_production_daw.py fixture(pickup=True): isolated host and C++20 export, import and snapshot replay matched SDK output digests. Compared src/ui/DawProject.cpp:410-449 and 716-719."
+    ],
+    "remaining": "Studio pins 6cd49f4f with native writers in MainComponent.cpp:5752-5756. GUI, external DAWs, macOS arm64 unverified. Nonzero playStart flattened without snapshot on score import, NOTE_CLIP on production resolveNoteLoops alone. With resolveClipTiming and resolveNotes the same held-note gates were verified on all three outputs without editable loop recovery. PDF recognition excluded.",
+    "next": "Evaluate reversible playback offsets for note loops with clipped first and last passes."
+  },
   "conversionClipPrerollV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "9fd72b8e3196a6603014135c74362b9f38d4b0f1",

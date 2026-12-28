@@ -1509,6 +1509,77 @@ class Worker(unittest.TestCase):
         req["options"]["noteLoopTicks"] = {"missing": 960}
         self.failure(req, data, "invalid", "LOOP_TARGET")
 
+    def test_daw_mixed_loop_windows(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_daw_note_loops as case
+        raw = json.loads(case.fixture())
+        raw["tracks"][0]["clips"].append(dict(id="intro", start=0, duration=2400, notes=[
+            dict(id=f"intro{i}", start=t, duration=240, pitch=60 if i else 55, velocity=90)
+            for i, t in enumerate((0, 720, 1680))]))
+        data = json.dumps(raw).encode()
+        req = case.export(data)
+        window = dict(startTick=480, periodTicks=960)
+        req["options"]["noteLoopTicks"]["intro"] = window
+        _, daw = convert(req, data)
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            h, score = convert(case.inbound(fmt), daw)
+            snapshot = h["report"]["noteLoopWindowSnapshot"]
+            self.assertCountEqual(list(snapshot["noteLoopTicks"].values()), [window, 1920])
+            restore = case.export(score, fmt, ("t1", "t2"), None)
+            restore["options"]["noteLoopSnapshot"] = snapshot
+            info, repeated = convert(restore, score)
+            self.assertEqual(info["report"]["noteLoops"], 2)
+            again, _ = convert(case.inbound(fmt), repeated)
+            self.assertEqual(again["report"]["noteLoopWindowSnapshot"]["noteLoopTicks"], snapshot["noteLoopTicks"])
+        window["unknown"] = 1
+        self.failure(req, data, "invalid", "LOOP_WINDOW")
+
+    def test_daw_pickup_loop(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        raw = case.fixture(pickup=True)
+        route = dict(case.EXPORT, options=dict(profile="production-daw-v1", noteLoopTicks={"c01": 960}))
+        inbound = dict(case.IMPORT, options=dict(case.IMPORT["options"], resolveNoteLoops=True))
+        first, daw = convert(route, raw)
+        self.assertEqual(first["report"]["noteLoops"], 1)
+        with ZipFile(BytesIO(raw)) as z:
+            wav = z.read("audio/take.wav")
+            regions = json.loads(z.read("session.json"))["audioRegions"]
+        for _ in range(2):
+            with ZipFile(BytesIO(daw)) as z:
+                from xml.etree import ElementTree
+                loop = ElementTree.fromstring(z.read("project.xml")).find(".//Clip[@loopStart]")
+                self.assertEqual((loop.get("loopStart"), loop.get("loopEnd")), ("0.5", "1.5"))
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                        etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+            meta, package = convert(inbound, daw)
+            snap = meta["report"]["noteLoopWindowSnapshot"]
+            self.assertNotIn("noteLoopSnapshot", meta["report"])
+            with ZipFile(BytesIO(package)) as z:
+                session = json.loads(z.read("session.json"))
+                self.assertEqual(z.read(session["assets"][0]["uri"]), wav)
+                for before, after in zip(regions, session["audioRegions"], strict=True):
+                    for key in ("startTick", "durationTicks", "sourceStartFrame", "sourceFrameCount", "mute"):
+                        self.assertEqual(before[key], after[key])
+                clip = json.loads(z.read("score.ostf"))["tracks"][0]["clips"][1]
+                self.assertEqual([(clip["start"]+n["start"], n["pitch"]) for n in clip["notes"]],
+                                 [(3360, 55), (4080, 61), (5040, 61), (6000, 61)])
+            self.assertEqual(snap["noteLoopTicks"], {clip["id"]: dict(startTick=480, periodTicks=960)})
+            req = dict(case.EXPORT, options=dict(profile="production-daw-v1", noteLoopSnapshot=snap))
+            _, daw = convert(req, package)
+            self.failure(req, package+b" ", "stale", "LOOP_SOURCE")
+        for start, period, status, code in [(True, 960, "invalid", "LOOP_WINDOW"),
+                                            (-1, 960, "invalid", "LOOP_WINDOW"),
+                                            (480, 2881, "invalid", "LOOP_PERIOD"),
+                                            (0, 960, "unsupported", "LOOP_MISMATCH")]:
+            snap["noteLoopTicks"][clip["id"]] = dict(startTick=start, periodTicks=period)
+            self.failure(req, package, status, code)
+
     def test_daw_loop_snapshot(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1547,7 +1618,38 @@ class Worker(unittest.TestCase):
         for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
             h, _ = convert(case.inbound(fmt), offset)
             self.assertNotIn("noteLoopSnapshot", h["report"])
+            window = h["report"]["noteLoopWindowSnapshot"]
+            self.assertEqual(list(window["noteLoopTicks"].values()), [dict(startTick=480, periodTicks=1440)])
+
+        # A loop ending beyond the clip still cannot be restored.
+        tree.find(".//Clip[@loopEnd]").set("loopEnd", "6.0")
+        model["project"] = worker.archive_model.tree(tree)
+        displaced, _ = worker.archive_model.pack(model, worker.require)
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            h, _ = convert(case.inbound(fmt), displaced)
+            self.assertNotIn("noteLoopSnapshot", h["report"])
+            self.assertNotIn("noteLoopWindowSnapshot", h["report"])
             self.assertIn("NOTE_LOOP_SNAPSHOT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
+
+        # Playback begins in the middle of the held note. Keep the audible
+        # suffix on pass one and truncate the final pass at the clip end.
+        tree.find(".//Clip[@loopEnd]").attrib.update(loopEnd="2.0", playStart="0.75")
+        model["project"] = worker.archive_model.tree(tree)
+        cursor, _ = worker.archive_model.pack(model, worker.require)
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            req = case.inbound(fmt)
+            if fmt != worker.CORE:
+                self.failure(req, cursor, "unsupported", "NOTE_CLIP")
+                req["options"].update(resolveClipTiming=True, resolveNotes=True)
+            h, raw = convert(req, cursor)
+            self.assertNotIn("noteLoopWindowSnapshot", h["report"])
+            self.assertNotIn("noteLoopSnapshot", h["report"])
+            if fmt != worker.CORE:
+                with ZipFile(BytesIO(raw)) as archive:
+                    raw = archive.read("score.ostf")
+            notes = json.loads(raw)["tracks"][1]["clips"][0]["notes"]
+            self.assertEqual([(n["start"], n["duration"]) for n in notes],
+                             [(0, 1200), (1200, 1440), (2640, 1440), (4080, 720)])
 
     def test_daw_snapshot_pan(self):
         import sys
