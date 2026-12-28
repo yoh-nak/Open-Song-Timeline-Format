@@ -166,6 +166,43 @@ class Worker(unittest.TestCase):
         self.assertIn(b'"beat_per_bar": 4', actual)
         self.assertEqual(actual, expected)
 
+    def test_vocal_unassigned_policy(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_vocal_lanes.py"))
+        data = demo["shared_fixture"]()
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0",
+                                  options=dict(projectId="choir")), data)
+        route = demo["shared_route"]
+        path = "/tracks/0/clips/0/notes/3"
+        for fmt in worker.arrangement.TARGETS:
+            _, default = convert(demo["route"](fmt), data)
+            h, kept = convert(route(fmt, data, "include"), data)
+            self.assertEqual(default, kept)
+            for policy in ("include", "exclude"):
+                core = route(fmt, data, policy)
+                direct, raw = convert(core, data)
+                wrapped, output = convert(dict(core, source="ostfp@2.0.0"), package)
+                self.assertEqual(raw, output)
+                self.assertEqual(direct["report"]["unassignedNotes"], wrapped["report"]["unassignedNotes"])
+            self.assertEqual(h["report"]["unassignedNotes"], dict(included=1, excluded=0))
+            self.assertEqual(h["report"]["notes"], 5)
+            req = route(fmt, data, "exclude")
+            h, saved = convert(req, data)
+            self.assertIn(dict(code="EXCLUDED_UNASSIGNED", path=path), h["warnings"])
+            self.assertEqual(h["report"]["unassignedNotes"], dict(included=0, excluded=1))
+            self.assertIn("unassigned notes on shared vocal tracks", h["report"]["notPreserved"])
+            lanes = worker.arrangement.decode(fmt, saved)[2]
+            self.assertEqual([[e[2:4] for e in line] for _, line in lanes],
+                             [[(32, "la"), (33, "la")], [(33, "m"), (34, "m")]])
+            for i, part in enumerate(("lead", "chorus")):
+                h, single = convert(route(fmt, data, "exclude" if not i else "reject", part), data)
+                self.assertEqual(worker.arrangement.decode(fmt, single)[2], lanes[i:i+1])
+            self.assertEqual(self.failure(route(fmt, data, "reject"), data,
+                                          "unsupported", "UNASSIGNED_VOICE"), path)
+            self.failure(req, data+b" ", "stale", "VOCAL_SOURCE")
+            for bad in ([], True, None, "ignore"):
+                self.failure(route(fmt, data, bad), data, "invalid", "VOCAL_POLICY")
+
     def test_vocal_source_overlap(self):
         import runpy
         case = runpy.run_path(str(ROOT / "check_vocal_lanes.py"))

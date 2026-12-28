@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedVoicePolicyV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "94b0d6c1147b2a2ee47adf8994b707a5c54db195",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "7bab21223c58fa539fbd17ef989793226569743159ea527cf728f4268e85a651",
+    "localImportZipSha256": "2d5f1c22acbc16715216f7e8de59531dff377dc7fe54f0fb0c0b41f538922f14",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_vocal_arrangement.py exposes vocalUnassignedPolicies in voices-v1. For a shared track the host can request include, exclude or reject after voice and part filtering. No policy or single voice retains previous behavior.",
+    "checks": [
+      "Windows x64 installed wheel: 154 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_vocal_unassigned_policy rerun after adding lyric document references for OSTFP 2.0.0. Six Core vs package byte comparisons passed with score digest. Stale source, invalid policy, shared note, la/m defaults, lead and chorus filters checked.",
+      "examples/sdk/conversion-host/check_vocal_lanes.py shared_fixture: six synthetic Core exports via isolated host script and C++20 matched SDK for SVP 113, VSQX 4 and USTX 0.6. Compared src/ui/SynthVExport.cpp vocalTracks. Host must explicitly choose exclusion on shared non-vocal tracks."
+    ],
+    "remaining": "No editor playback, voice banks, tuning, GUI or macOS arm64 verification. Consumer pins 6cd49f4f with native writers in MainComponent.cpp 5752-5768. PDF recognition excluded.",
+    "next": "Check host selection for mixed instrumental and vocal tracks and compare lyric ownership on partially linked phrases."
+  },
   "conversionVocalSourceGatesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "446de0b7ead9e897d220ea32dbbb8a4dcae0fc03",

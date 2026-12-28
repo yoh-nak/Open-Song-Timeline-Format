@@ -66,6 +66,33 @@ The input files above are independent host inputs. The demo only keeps bytes in 
 <a id="voice-input"></a>
 ### voices-import-v1
 
+<a id="shared-vocal-notes"></a>
+#### Unassigned notes · 声が未指定の音符 · Notas sin voz · 未分配声部的音符
+
+- EN · On tracks with multiple voices, keep unassigned notes in a separate lane, omit them with a warning or stop export. Shared notes stay in each assigned voice.
+- 日本語　複数の声を使うトラックでは、声が未指定の音符を別声部に残す、警告して除く、書き出しを止める、のいずれかを選べます。複数の声を指定した音符は各声に残ります。
+- ES · En pistas con varias voces, conserve las notas sin voz en una línea aparte, omítalas con aviso o detenga la exportación. Cada voz conserva las notas compartidas.
+- 中文　在多声部轨道中，可将未指定声部的音符另存为独立声部、警告后省略或停止导出。共享音符保留在每个指定声部中。
+
+For built-in SVP 113, VSQX 4 and USTX 0.6 export check the route's
+`vocalUnassignedPolicies` before using this optional field. With
+`profile=voices-v1` and `parts=all|lead|chorus`, set
+`options.vocalTrackSnapshot.tracks[trackId].unassignedNotes` to
+`include` (existing behavior), `exclude` or `reject`. Keep the snapshot
+bound to the exact Core bytes. A single declared voice still owns all
+its notes. Zero-voice tracks retain their existing classification.
+After voice and part filters, `report.unassignedNotes` counts source notes
+on opted-in tracks (`included`, `excluded`) before repeat expansion.
+Exclusion adds `EXCLUDED_UNASSIGNED` and a loss in `notPreserved`.
+Rejection returns unsupported `UNASSIGNED_VOICE` at the note with no output.
+Invalid values return `VOCAL_POLICY`. Without this field the report is unchanged.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_vocal_unassigned_policy`.
+In [shared_fixture](check_vocal_lanes.py), n1 belongs to both voices.
+With `shared_route(fmt, data, "exclude")` the lead sings n0/n1 (la),
+the chorus hums n1/n2 (m), and n3 is omitted. With `include`, n3 adds a
+third line. Timing is unchanged, so the existing timing figures still apply.
+
 <a id="vocal-source-overlap"></a>
 #### Vocal timing · 声部の振り分け · Distribución de voces · 声部分配
 

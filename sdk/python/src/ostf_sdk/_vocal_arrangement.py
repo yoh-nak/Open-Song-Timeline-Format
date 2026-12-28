@@ -62,8 +62,12 @@ def _lane_refs(rows, tracks, voices):
     return b64encode(packed).decode("ascii")
 
 
+UNASSIGNED_POLICIES = ("include", "exclude", "reject")
+
+
 def routes():
     return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"],
+                 vocalUnassignedPolicies=list(UNASSIGNED_POLICIES),
                  laneReports=["lanes", "laneRuns-v1", "laneRefs-v1"] if t != "vsqx@4" else ["lanes", "laneRefs-v1"],
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=TRACK_LIMITS[t], maxLanes=LANE_LIMITS[t], constantTempo=False, meter="bar-boundary",
                  ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
@@ -228,8 +232,11 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
         for tid, row in live_tracks.items():
             loc = path+"/tracks/"+tid.replace("~", "~0").replace("/", "~1")
             require(tracks[tid].get("trackType") == "melodic", "unsupported", "VOCAL_TRACK", loc)
-            require(isinstance(row, dict) and row and set(row) <= {"vocal", "name"}
+            require(isinstance(row, dict) and row and set(row) <= {"vocal", "name", "unassignedNotes"}
                     and row.get("vocal", True) is True, "invalid", "VOCAL_FIELDS", loc)
+            if "unassignedNotes" in row:
+                require(row["unassignedNotes"] in UNASSIGNED_POLICIES,
+                        "invalid", "VOCAL_POLICY", loc+"/unassignedNotes")
             if "name" in row:
                 label(row["name"], loc+"/name")
         warn("VOCAL_TRACK_SNAPSHOT", path)
@@ -408,6 +415,7 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
 
     groups = {}
     roles = {}
+    unassigned = dict(included=0, excluded=0)
     event_count = 0
     for key, (tid, start, end, n, path, _) in notes.items():
         if occurrences is not None and key not in occurrences:
@@ -443,6 +451,15 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
                     continue
             elif owner is None:
                 require(ids is not None, "unsupported", "SELECT_TRACK", "/trackIds")
+            if owner is None and len(candidates) > 1:
+                policy = live_tracks.get(tid, {}).get("unassignedNotes")
+                if policy is not None:
+                    require(policy != "reject", "unsupported", "UNASSIGNED_VOICE", path)
+                    if policy == "exclude":
+                        unassigned["excluded"] += 1
+                        warn("EXCLUDED_UNASSIGNED", path)
+                        continue
+                    unassigned["included"] += 1
             word = words.get((owner, key), words.get((None, key)))
             if not word:
                 warn("DEFAULT_LYRIC", path)
@@ -522,6 +539,10 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
         if filtered:
             report["notPreserved"].append("inactive note links within partial lyric alignments")
     if live_tracks:
+        if any("unassignedNotes" in row for row in live_tracks.values()):
+            report["unassignedNotes"] = unassigned
+            if unassigned["excluded"]:
+                report["notPreserved"].append("unassigned notes on shared vocal tracks")
         report["vocalSnapshotTracks"] = len(live_tracks)
         report["vocalSnapshotExported"] = len(set(live_tracks) & exported_tracks)
     if explicit:

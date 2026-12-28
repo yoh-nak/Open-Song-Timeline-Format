@@ -16,6 +16,30 @@ def fixture(count):
     return json.dumps(score, separators=(",", ":")).encode()
 
 
+def shared_fixture():
+    """Two voices share n1. Neither owns n3."""
+    score = json.loads(fixture(4))
+    clip = score["tracks"][0]["clips"][0]
+    score["timeline"]["duration"] = clip["duration"] = 1920
+    for i, note in enumerate(clip["notes"]):
+        note["start"] = i * 480
+    score["lyrics"]["documents"] = [dict(id="doc", language="en", text="")]
+    score["lyrics"]["voices"] = [
+        dict(id="solo", documentId="doc", name="Solo", trackId="choir", role="lead"),
+        dict(id="back", documentId="doc", name="Back", trackId="choir", role="chorus",
+             vocalProfile=dict(deliveryMode="hum"))]
+    clip["vocalPerformances"] = [dict(voiceId="solo", noteIds=["n0", "n1"]),
+                                 dict(voiceId="back", noteIds=["n1", "n2"])]
+    return json.dumps(score, separators=(",", ":")).encode()
+
+
+def shared_route(fmt, data, policy, parts="all"):
+    from hashlib import sha256
+    snapshot = dict(sourceSha256=sha256(data).hexdigest(), tracks=dict(choir=dict(unassignedNotes=policy)))
+    return dict(source=worker.CORE, target=fmt,
+                options=dict(profile="voices-v1", parts=parts, vocalTrackSnapshot=snapshot))
+
+
 def short_overlap(*, touching=False):
     """At 960 PPQ, 479 and 480 both map to 240 at 480 PPQ."""
     score = json.loads(fixture(3))
