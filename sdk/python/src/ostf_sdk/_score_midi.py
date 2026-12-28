@@ -17,11 +17,11 @@ PAIRS = [(s, t) for s in SOURCES for t in smf.FILES] + [(s, CORE) for s in smf.F
 
 def _options(target):
     if target not in smf.FILES:
-        return ["overlap", "drumChannels", "chordMarkerTrack", "omitChannelMode",
+        return ["overlap", "drumChannels", "chordMarkerTrack", "multiChannelChords", "omitChannelMode",
                 "maxParts", "maxNotes", "maxControls"]
     result = ["channels", "missingVelocity", "defaultChannel", "meterBytes", "allowEmptyPerformance", "endTick"]
     if target == "smf@1":
-        result.extend(["trackOnly", "keepEmptyTracks", "chordMarkerTrack"])
+        result.extend(["trackOnly", "keepEmptyTracks", "chordMarkerTrack", "multiChannelChords"])
     return result
 
 
@@ -172,7 +172,10 @@ def import_score(model, require, warn, overlap, drums, marker=None, options=None
                 duration = max(duration, tick+1)
         require(not active, "invalid", "MISSING_OFF", f"/tracks/{i}")
         if i == chord_track:
-            require(len(parts) <= 1, "unsupported", "CHORD_CHANNELS", f"/tracks/{i}")
+            if len(parts) > 1:
+                require(options.get("multiChannelChords"), "unsupported", "CHORD_CHANNELS", f"/tracks/{i}")
+                warn("CHORD_TRACK_SPLIT", f"/tracks/{i}")
+                stats["chordTrackChannels"] = sorted(parts)
             chords = harmony.recover(events, (n for notes, _ in parts.values() for n in notes), require, i)
         for channel, (notes, controls) in sorted(parts.items()):
             ident = f"{i}.{channel}"
@@ -360,6 +363,10 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         warnings.setdefault(code, dict(code=code, path=path))
 
     marker = opts.get("chordMarkerTrack")
+    stats = {}
+    multi = opts.get("multiChannelChords", False)
+    require(type(multi) is bool and (not multi or marker is not None),
+            "invalid", "CHORD_OPTION", "/options/multiChannelChords")
     require("chordMarkerTrack" not in opts or isinstance(marker, str),
             "invalid", "CHORD_TRACK", "/options/chordMarkerTrack")
     if importing:
@@ -369,7 +376,6 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         drums = opts.get("drumChannels", [])
         require(overlap in ("fifo", "reject", "retrigger") and isinstance(drums, list)
                 and all(type(c) is int and 1 <= c <= 16 for c in drums) and len(set(drums)) == len(drums), "invalid", "OPTION", "/options")
-        stats = {}
         score = import_score(model, require, warn, overlap, drums, marker, opts, stats)
         output = json.dumps(score, ensure_ascii=False, separators=(",", ":")).encode()
         require(len(output) <= budget, "limit", "OUTPUT", "/")
@@ -392,7 +398,13 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         output = smf.encode(model, model["format"], require)
         reopened = smf.decode(output, model["format"], require)
         require(reopened == model, "failed", "READBACK", "/")
-        score = import_score(reopened, require, warn, "fifo", [], marker,
+        # Readback checks all channel attacks, but the SMF itself retains the original track.
+        def replay_warning(code, path):
+            if code != "CHORD_TRACK_SPLIT":
+                warn(code, path)
+
+        score = import_score(reopened, require, replay_warning, "fifo", [], marker,
+                             dict(multiChannelChords=multi), stats,
                              allow_empty=opts.get("allowEmptyPerformance", False))
         if marker is not None:
             restored = score["harmony"]["chords"]
@@ -409,6 +421,8 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         report.update(stats, overlap=overlap)
     if marker is not None:
         report["chordMarkers"] = len(score["harmony"]["chords"])
+        if "chordTrackChannels" in stats:
+            report["chordTrackChannels"] = stats["chordTrackChannels"]
     if not importing:
         report.update(smfTracks=len(model["tracks"]), conductorOmitted=opts.get("trackOnly", False))
         if "endTick" in opts:

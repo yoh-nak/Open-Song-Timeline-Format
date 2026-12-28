@@ -18,6 +18,46 @@ def fixture(name="Harmony"):
     return json.dumps(score).encode()
 
 
+def multi_fixture():
+    score = json.loads(fixture())
+    score["tracks"] = score["tracks"][:1]
+    for i, clip in enumerate(score["tracks"][0]["clips"]):
+        note = clip["notes"][0]
+        clip["notes"].append(dict(note, id=f"extra{i}", channel=7, pitch=note["pitch"]+4))
+    return json.dumps(score).encode()
+
+
+def check_multi():
+    raw = multi_fixture()
+    opts = dict(chordMarkerTrack="Harmony", multiChannelChords=True)
+    export = dict(source=worker.CORE, target="smf@1", options=opts)
+    info, data = worker.prepare(export, raw)
+    assert info["report"]["chordTrackChannels"] == [1, 7]
+    assert not any(w["code"] == "CHORD_TRACK_SPLIT" for w in info["warnings"])
+    for fmt in (0, 1):
+        if fmt == 0:
+            _, single = worker.prepare(dict(export, trackIds=["t0"], options=dict(opts, trackOnly=True)), raw)
+            assert single[:10] == bytes.fromhex("4d546864000000060001")
+            # A single performance track is also a format 0 fixture after changing the format field.
+            source = single[:9] + bytes([0]) + single[10:]
+        else:
+            source = data
+        load = dict(source=f"smf@{fmt}", target=worker.CORE, options=opts)
+        meta, back = worker.prepare(load, source)
+        score = json.loads(back)
+        assert meta["report"]["chordTrackChannels"] == [1, 7]
+        assert any(w["code"] == "CHORD_TRACK_SPLIT" for w in meta["warnings"])
+        assert [(t["name"], t["midi"]["channel"]) for t in score["tracks"]] == [
+            ("Harmony / Ch 1", 1), ("Harmony / Ch 7", 7)]
+        assert [(c["start"], c["duration"], c["label"]) for c in score["harmony"]["chords"]] == [
+            (480, 1440, "Dm7"), (4320, 1440, "Bbmaj7/D")]
+        for project in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            _, package = worker.prepare(dict(load, target=project, options=dict(opts, projectId="test")), source)
+            _, reopened = worker.prepare(dict(source=project, target=worker.package.VERSIONS[project]), package)
+            assert json.loads(reopened)["harmony"]["chords"] == score["harmony"]["chords"]
+    print("SMF 1 export and SMF 0/1 import: channels 1/7, two markers, both project editions")
+
+
 def check():
     raw = fixture()
     opts = dict(chordMarkerTrack="Harmony")
@@ -37,3 +77,4 @@ def check():
 
 if __name__ == "__main__":
     check()
+    check_multi()

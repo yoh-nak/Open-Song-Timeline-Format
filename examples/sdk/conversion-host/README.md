@@ -764,6 +764,19 @@ Check the target route's options before use. All switches default to off.
 
 `python examples/sdk/conversion-host/check_midi_chords.py` · `--chord-marker-track Harmony` · `{"options":{"chordMarkerTrack":"Harmony"}}`
 
+#### multiChannelChords
+
+- 日本語　複数チャンネルの伴奏にコード記号を付けるときは、トラック名と下記のオプションを指定します。各マーカーと同時に始まる音の長さが一致する場合に限り、コードを1件復元します。読込後はチャンネル別に分かれるため、再書出時は全マーカーの位置に音があるパートを選び直します。
+- English · For a backing track spanning channels, pass the name and switch below. All notes starting at a marker must have the same length. Import creates one chord per marker and one part per channel. For re-export, select a resulting part with attacks at every marker.
+- Español · Para una pista con varios canales, indique el nombre y la opción siguiente. Las notas que empiezan en cada marcador deben durar lo mismo. Se importa un acorde por marcador y una parte por canal. Para volver a exportar, elija una parte con ataques en todos los marcadores.
+- 中文 · 多通道伴奏请指定轨名和下列选项。每个标记处同时起音的音符必须等长。导入时每个标记只生成一个和弦，按通道拆轨。再次导出时请选择在所有标记位置均有起音的轨道。
+
+`--chord-marker-track Harmony --multi-channel-chords` · `{"options":{"chordMarkerTrack":"Harmony","multiChannelChords":true}}`
+
+[check_midi_chords.py](check_midi_chords.py) · SMF 1 → SMF 0/1 fixtures → Core 6 / OSTFP 1.2 / 2.0 · `Harmony / Ch 1`, `Harmony / Ch 7` · 480, 4320 ticks · 1440 ticks each. Review `CHORD_TRACK_SPLIT` and `report.chordTrackChannels`. Different gate lengths stop conversion with `CHORD_DURATION`.
+
+#### Single channel · default
+
 - EN · For a backing part with Dm7 and Bbmaj7/D, use the same exact, unique single-channel track name both ways. SMF 1 writes a marker immediately before the note attack. SMF 0/1 reads its duration from simultaneous notes of equal length. IDs regenerate. Without this option markers stay metadata and score chords are lost on export.
 - 日本語 · Dm7とBbmaj7/Dを伴奏と一緒に渡すには、往復とも1チャンネルのトラックを重複のない名前で指定します。SMF 1では発音直前にマーカーを書き、SMF 0/1では同時に始まる同じ長さの音からコードの長さを復元します。IDは再生成します。未指定時はマーカーをコードとして読まず、書出時にコード情報が失われます。
 - ES · Para acompañar con Dm7 y Bbmaj7/D, indique en ambos sentidos el nombre único de una pista de un canal. SMF 1 escribe el marcador justo antes del ataque. SMF 0/1 toma la duración de notas simultáneas de igual longitud. Se regeneran los ID. Sin la opción se ignoran los marcadores y se pierden los acordes al exportar.

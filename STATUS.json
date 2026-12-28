@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMidiChordChannelsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "88c339b5e18259e9a0233224ceea5c5a11e8c599",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "6814370a4d86bbe6ad1592523ff1aa14f7da5d4997dfe8b625239417126d11cf",
+    "localImportZipSha256": "ab999a0e497eb8a112ef3b3f03d8f528a380c1525aab3ee7862bdc0e8fa6925b",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_score_midi,conversion_demo}.py optional multiChannelChords for SMF 1 export and SMF 0/1 import. Existing note timing diagrams apply.",
+    "checks": [
+      "Windows x64 installed wheel: 124 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_multi_channel_chord_markers includes differing gate rejection and part limit. examples/sdk/conversion-host/check_midi_chords.py covers two chords across channels 1/7.",
+      "Isolated 7fbdaec src/ui/sdk_conversion.py with temporary ZIP and simulated selections matched installed C++20 output hashes for Core 6 to SMF 1 and SMF 0/1 to Core 6, OSTFP 1.2 and 2.0."
+    ],
+    "remaining": "Select a uniquely named marker track. Import splits parts by channel. Re-export requires one part with all attacks. No GUI, external DAW or macOS arm64 test. Native calls remain. PDF recognition excluded.",
+    "next": "Verify host marker-track selection before and after import in the consuming application, including channel splits."
+  },
   "conversionMidiEndTickV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "49b52877127565d66a746acc74cfc9f6b5a78967",

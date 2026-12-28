@@ -2860,6 +2860,29 @@ class Worker(unittest.TestCase):
         score["tracks"][0]["clips"][1]["notes"][0]["channel"] = 2
         self.failure(req, json.dumps(score).encode(), "unsupported", "CHORD_CHANNELS")
 
+    def test_multi_channel_chord_markers(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_midi_chords as midi
+        midi.check_multi()
+        opts = dict(chordMarkerTrack="Harmony", multiChannelChords=True)
+        req = dict(source=worker.CORE, target="smf@1", options=opts)
+        raw = midi.multi_fixture()
+        _, data = convert(req, raw)
+        load = dict(source="smf@1", target=worker.CORE, options=opts)
+        convert(load, data)
+        self.failure(dict(load, options=dict(chordMarkerTrack="Harmony")), data, "unsupported", "CHORD_CHANNELS")
+        self.failure(dict(load, options=dict(opts, maxParts=1)), data, "limit", "TRACKS")
+        for bad in (dict(multiChannelChords=True), dict(opts, multiChannelChords=1)):
+            self.failure(dict(req, options=bad), raw, "invalid", "CHORD_OPTION")
+        score = json.loads(raw)
+        score["tracks"][0]["clips"][0]["notes"][1]["duration"] -= 1
+        self.failure(req, json.dumps(score).encode(), "unsupported", "CHORD_DURATION")
+        model = worker.midi.decode(data, 1, worker.require)
+        release = next(e for e in model["tracks"][1] if e["status"] == 0x86)
+        release["tick"] += 1
+        self.failure(load, worker.midi.encode(model, 1, worker.require), "unsupported", "CHORD_DURATION")
+
     def test_midi_empty_performance(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
