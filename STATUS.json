@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationStepsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "4a10bc8fb4b8b41ce688dca36a6388b127891cc9",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "a25b1f2f4e1ff603b1f01a7d13ebbfab993b87bd2784961fa6c2c652a5aafab3",
+    "localImportZipSha256": "90bd8659cacb1d72277487841d92ac5b71b55ca5f06d1fca6ec533657b044262",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_musicxml_tempos.py, _musicxml_import.py and _musicxml_checked.py preserve exact quarter steps through checked notation-v1 MusicXML/MXL conversion. Existing notation diagrams still apply because the note layout is unchanged. See examples/sdk/conversion-host/check_notation_tempos.py.",
+    "checks": [
+      "Windows x64 isolated wheel: worker 95, CLI 10, render 5, MusicXML 40. Catalog 13 passed. One and two parts at 256 tempo events matched and 257 refused.",
+      "Temporary file host and C++20 client matched eight XML/MXL transfers via OSTFP 1.2 and 2.0. a0ea243 readMusicXml on returned XML (MXL extracted) matched 96,112.125,80,120 at ticks 0,240,1920,2400, both note positions and durations, length 3840."
+    ],
+    "remaining": "No ramps, only matching printed and playback quarter steps before notes. No full GUI or macOS arm64 verification. Native default routes remain. PDF recognition excluded.",
+    "next": "Compare ordinary MusicXML export with harmony and section directions against the checked reader. Reproduce steps with python examples/sdk/conversion-host/check_notation_tempos.py."
+  },
   "conversionNotationClockV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "8f04b61efc4a97d4393f380f8fcf2636c38dee21",

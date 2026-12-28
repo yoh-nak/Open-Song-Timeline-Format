@@ -8,6 +8,7 @@ from . import SdkError
 from ._musicxml_export import _export_musicxml
 from ._musicxml_import import _import_musicxml
 from ._musicxml_lyrics import detach_lines
+from ._musicxml_tempos import split_steps, write_steps
 from ._musicxml_parts import _split_scores
 
 
@@ -39,11 +40,17 @@ def _projection(raw):
 
 def checked_export(data):
     """Reopen the exact candidate before the CLI creates a destination file."""
-    output, report = _export_musicxml(data)
+    base, rows = split_steps(data)
+    output, report = _export_musicxml(base)
+    if rows:
+        output = write_steps(output, base, rows)
+        report.update(tempoChangeCount=len(rows), sourceSha256=sha256(data).hexdigest(),
+                      outputSha256=sha256(output).hexdigest())
     reopened, check = _import_musicxml(output)
-    source_parts = _split_scores(data)
+    reopened, replay_rows = split_steps(reopened)
+    source_parts = _split_scores(base)
     replay_parts = _split_scores(reopened)
-    if (not check["projectionChecked"] or check["splitNoteCount"]
+    if (rows != replay_rows or not check["projectionChecked"] or check["splitNoteCount"]
             or check["sourceSha256"] != report["outputSha256"]
             or report["sourceSha256"] != sha256(data).hexdigest()
             or report.get("parts", 1) != len(source_parts) or len(replay_parts) != len(source_parts)

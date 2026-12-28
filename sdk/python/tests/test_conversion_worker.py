@@ -1721,6 +1721,37 @@ class Worker(unittest.TestCase):
             (r, body), = replay(frame(dict(req, op="preview", options=dict(fallbackBpm=120)), bad))
             self.assertEqual((r["status"], body), ("unsupported", b""))
 
+    def test_notation_tempo_steps(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_notation_tempos as case
+        case.check()
+        xml = case.fixture()
+        req = dict(source="musicxml@4.0", target=worker.CORE)
+        for fmt, data in ((req["source"], xml), ("mxl@4.0", unmarked_mxl(xml))):
+            _, raw = convert(dict(req, source=fmt), data)
+            for dst in ("ostfp@1.2.0", "ostfp@2.0.0"):
+                _, project = convert(dict(source=fmt, target=dst), data)
+                _, result = convert(dict(source=dst, target=fmt), project)
+                self.assertEqual(convert(dict(req, source=fmt), result)[1], raw)
+        for bad in (xml.replace(b'tempo="80"', b'tempo="81"'),
+                    xml.replace(b"<offset>2<", b"<offset>16<"),
+                    xml.replace(b"<divisions>12", b"<divisions>7"),
+                    xml.replace(case.mark(80), case.mark(80) * 2),
+                    xml.replace(case.mark(80), case.mark(80) + case.mark(120, 16)),
+                    xml.replace(case.mark(80), case.mark(80).replace(b"<sound", b'<sound pan="10"'))):
+            (meta, body), = replay(frame(dict(req, op="preview"), bad))
+            self.assertEqual(meta["status"], "unsupported")
+            self.assertFalse(body)
+        for row in (dict(at=3840, bpm=80), dict(at=1920, bpm=120), dict(at=2400, bpm=True),
+                    dict(at=2400, bpm=120, ramp=True), dict(at=2400, bpm=111.0000001)):
+            score = json.loads(raw)
+            score["timeline"]["tempoChanges"][-1] = row
+            request = dict(source=worker.CORE, target=req["source"], op="preview")
+            (meta, body), = replay(frame(request, json.dumps(score).encode()))
+            self.assertEqual(meta["status"], "unsupported")
+            self.assertFalse(body)
+
     def test_explicit_notation_tempo(self):
         raw = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
         mark = b'<sound tempo="96"/>'

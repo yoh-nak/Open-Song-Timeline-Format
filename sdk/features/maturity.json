@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 24 opening beat and divisions checks. Quarter BPM and 480 PPQ export. 1.2 note and lyric edits supported."
+      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 24 beat and divisions checks plus four tempo points. Up to 256 steps at 480 PPQ. No ramps."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。付点を含む冒頭速度と小節先頭の分解能変更を24件照合。書出は四分音符・480 PPQ。1.2の音符・歌詞編集に対応。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。冒頭速度と分解能24件、曲中の速度4点を照合。480 PPQで最大256点。連続変化は対象外。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 24 casos de pulso y divisiones. Salida en negras y 480 PPQ. Edición de notas y letra en 1.2."
+      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 24 casos de pulso y divisiones y cuatro puntos de tempo. Hasta 256 puntos a 480 PPQ. Sin rampas."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。核对起始速度及小节开头时值单位变化 24 例。以四分音符和 480 PPQ 导出。1.2 支持编辑音符和歌词。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。核对节拍和时值单位 24 例及 4 个速度点。480 PPQ，最多 256 点，不支持渐变。"
     ]
   },
   "musicxml": {

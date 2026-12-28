@@ -9,6 +9,7 @@ from xml.etree import ElementTree as ET
 
 from . import SdkError
 from ._musicxml import MusicXmlTempoError, read_metronome, read_xml
+from ._musicxml_tempos import detach_steps, restore_steps
 from ._musicxml_export import _export_musicxml, _export_part, _spell_pickup
 from ._musicxml_lyrics import read_lines, vocal_data
 from ._musicxml_parts import _MAX_PARTS, _check, _join_scores
@@ -510,7 +511,10 @@ def _import_musicxml(data, *, fallback_bpm=None):
                  "A host tempo requires opening measure attributes.")
         opening.insert(1, ET.Element("sound", tempo=str(fallback_bpm)))
     conversions = {}
+    steps = detach_steps(root, _signature)
     output, report = _import_root(root, data, conversions)
+    if steps:
+        output = restore_steps(output, steps, report)
     report.update(conversions)
     if assumed:
         report["assumedOpeningBpm"] = fallback_bpm
