@@ -95,7 +95,7 @@ def convert(src, dst, data, require, options, *, original_score=None):
                                       source if original_score is None else original_score)
             if dst == PDF:
                 for i, event in enumerate(json.loads(data)["notation"]["events"]):
-                    require(not any(k in event for k in ("technical", "notehead", "stem")),
+                    require(not any(k in event for k in ("notehead", "stem")),
                             "unsupported", "PRINT_MARK", f"/notation/events/{i}")
         if dst == PDF:
             require(pdf_version() in ("4.4.9", "4.4.10"), "unsupported", "CODEC_REQUIRED", "/target")

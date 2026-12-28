@@ -47,6 +47,22 @@ Los candidatos revisados sin notación del perfil de reconocimiento en 4/4 se vu
 
 符合识别配置且不含记谱信息的已复核 4/4 候选乐曲可重新排版，报告返回 `notationRebuilt: true`。降音可能改写为升音。原版面不会恢复，未验证任意 PDF 的识别。
 
+<a id="playing"></a>
+## Playing indications · 運指と弦・フレット · Digitación y posiciones · 指法与弦品
+
+- English · Each written note can carry ordered fingerings above the staff. A circled string number and fret appear above the fingering. Open strings show fr. 0. Tied segments can have separate indications. The exporter refuses a measure too wide for the page. This layout does not include a TAB staff.
+- 日本語　音符の上に運指を記載順に並べ、その上に丸囲みの弦番号とフレット番号を印刷します。開放弦は fr. 0 です。タイでつないだ後の音にも別の指定ができます。小節がページ幅に収まらない場合は出力を停止します。TAB譜の併記は未対応です。
+- Español · La digitación aparece en el orden escrito. Encima se muestran la cuerda en un círculo y el traste. Una cuerda al aire indica fr. 0. Las notas ligadas pueden llevar indicaciones distintas. Si el compás no cabe, se detiene la exportación. No incluye tablatura.
+- 中文 · 按原顺序在音符上方打印指法，再在上方标注带圈弦号及品位。空弦标为 fr. 0。延音线后可单独标注。若小节超出页宽则停止导出。不包含六线谱。
+
+[Adopted part example](../conversion-host/check_adopted_part.py) · Windows x64 · ReportLab 4.4.10 · 16 measures on one A4 page. The existing unmarked example is unchanged.
+
+```json
+{"technical":{"fingerings":["1","3"],"stringNumber":1,"fret":2}}
+```
+
+`report.fingeringEvents` and `report.stringFretEvents` count marked events when technical indications are present. Run `python examples/sdk/conversion-host/check_adopted_part.py` with the PDF extra.
+
 ## Verification / 検証 / Verificación / 验证
 
 Windows x64 · CPython 3.12.14 · [ReportLab 4.4.9, BSD](https://pypi.org/project/reportlab/4.4.9/) · pypdf 6.21.4 · Poppler. [Recognition fixture prerequisites](../score-recognition/README.md) · [Replay](check.py)

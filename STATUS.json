@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionPdfTechnicalV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "9ac8a45a8f50cc534a6ead26073768460a1f7369",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "dd35ccc4e211679375b550c3332fe64fd310889f514c35535c8557ab8c1cd529",
+    "localImportZipSha256": "4f6781d72ec4d2e784c4666c60082898d5da6b4be20b51cdd6794c8bcb590090",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_score_pdf,_notation_worker}.py render ordered fingerings and paired string/fret labels in adopted treble PDF parts. Existing unmarked meadow PDF output matched previous wheel SHA-256.",
+    "checks": [
+      "Windows x64 installed wheel: 128 worker, 10 CLI, 5 render, 7 PDF and 13 catalog tests passed. sdk/python/tests/test_score_pdf.py verifies tie segment indications, open string and overwide refusal. Poppler visual check: 16 bars on one page. Poppler warned about display fonts Symbol and ArialUnicode. Tested labels rendered.",
+      "examples/sdk/conversion-host/check_adopted_part.py: isolated host script with simulated selection and C++20 matched second part alone with technical markings for Core 6 and OSTFP 1.2/2.0 to XML, MXL and PDF (ReportLab 4.4.10), nine cases."
+    ],
+    "remaining": "One treble voice. Paired TAB, host GUI adoption and macOS arm64 unverified. Native calls remain. PDF recognition excluded.",
+    "next": "Compare paired staff and tuning bindings in the notation editor to the SDK export profile."
+  },
   "conversionAdoptedPartV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "7f3b8e9db580972f4315ad01697d7609bc40800f",

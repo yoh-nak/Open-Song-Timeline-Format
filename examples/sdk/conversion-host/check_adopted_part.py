@@ -17,6 +17,8 @@ def fixture():
     assert pitch["step"] == "E"
     pitch["step"] = "F"
     pitch["alter"]["numerator"] = 1
+    second["notation"]["events"][0]["technical"] = dict(fingerings=["1", "3"], stringNumber=1, fret=2)
+    second["notation"]["events"][1]["technical"] = dict(fingerings=["p"], stringNumber=2, fret=0)
     selected = json.dumps(second, separators=(",", ":")).encode()
     return _join_scores([first, selected]), selected
 
@@ -48,6 +50,7 @@ def check():
             assert any(w["code"] == "EXCLUDED_PARTS" for w in meta["warnings"])
             if target == "score-pdf@1":
                 assert not meta["report"]["notationRebuilt"]
+                assert meta["report"]["fingeringEvents"] == meta["report"]["stringFretEvents"] == 2
             print(fmt, target, "matched")
         req = dict(source="ostfp@1.2.0", target=target, options=dict(adoptedPart=choice(embedded)))
         meta, result = worker.prepare(req, old)

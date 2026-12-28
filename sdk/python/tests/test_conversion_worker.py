@@ -2901,7 +2901,7 @@ class Worker(unittest.TestCase):
         self.assertEqual(replay(preview + frame(dict(req, op="acceptLoss"), source))[1][0]["status"], "stale")
         self.failure(dict(source="ostfp@1.2.0", target="score-pdf@1"), b"", "unsupported", "ADOPTED_PART_REQUIRED")
         score = json.loads(selected)
-        score["notation"]["events"][0]["technical"] = dict(fingerings=["1"])
+        score["notation"]["events"][0]["stem"] = "up"
         for code in ("PRINT_MARK", "WRITTEN_PART_REQUIRED"):
             raw = json.dumps(score).encode()
             bound = dict(choice, scoreSha256=sha256(raw).hexdigest(), partId="part", trackIds=["melody"])

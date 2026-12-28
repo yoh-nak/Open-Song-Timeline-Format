@@ -155,7 +155,11 @@ def export_pdf(data):
                  "Expected one plain lyric below each attack.")
         words[key] = lines[0]["components"][0]["text"]
     part_name = score["parts"][0]["name"]
-    font = _font(title + part_name + "".join(words.values()), pdfmetrics)
+    marks = {e["id"]: e["technical"] for e in score["events"] if "technical" in e}
+    fingers = {key: "/".join(value["fingerings"]) for key, value in marks.items() if "fingerings" in value}
+    positions = {key: (str(value["stringNumber"]), "fr. " + str(value["fret"]))
+                 for key, value in marks.items() if "stringNumber" in value}
+    font = _font(title + part_name + "".join(words.values()) + "".join(fingers.values()), pdfmetrics)
     _require(pdfmetrics.stringWidth(part_name, font, 10) <= 230, "Part name does not fit the page.")
     width, height = A4
     left, right = 46, width-46
@@ -170,7 +174,17 @@ def export_pdf(data):
     # Equal columns guarantee space for accidentals, flags and lyric text.
     rows = []
     for i, events in enumerate(bars.values()):
-        minimum = max(110, 32*len(events)+12) + (22 if i in meters else 0)
+        # Reserve a full column for each indication, independently of the
+        # sounding pitch. Fail before creating a PDF if a bar cannot fit.
+        column = 32
+        for event in events:
+            key = event["id"]
+            if key in positions:
+                column = max(column, 25 + pdfmetrics.stringWidth(positions[key][1], "Helvetica", 8))
+            if key in fingers:
+                column = max(column, 8 + pdfmetrics.stringWidth(fingers[key], font, 10))
+        minimum = max(110, column*len(events)+12) + (22 if i in meters else 0)
+        _require(minimum <= right-left-30, "Playing indications exceed the available bar width.")
         if not rows or sum(b[2] for b in rows[-1])+minimum > right-left-30:
             rows.append([])
         rows[-1].append((i, events, minimum))
@@ -181,10 +195,22 @@ def export_pdf(data):
     c = Canvas(output, pagesize=A4, invariant=1, pageCompression=1)
     c.setTitle(title)
     c.setCreator("Open Song Timeline Format")
-    pages = (len(rows)+5)//6
-    for row_index, row in enumerate(rows):
-        if row_index % 6 == 0:
-            if row_index:
+    # Only marked systems need extra clearance above the staff. Reserve
+    # space below the last system for lyrics and the page number.
+    layout = []
+    pages = 0
+    y = 0
+    for row in rows:
+        marked = any(e["id"] in marks for _, events, _ in row for e in events)
+        y -= 134 if marked else 112
+        new_page = y < 80
+        if new_page:
+            pages += 1
+            y = height - (199 if marked else 174)
+        layout.append((pages, new_page, y))
+    for row, (page, new_page, y) in zip(rows, layout):
+        if new_page:
+            if page > 1:
                 c.showPage()
             c.setFont(font, title_size)
             c.drawCentredString(width/2, height-63, title)
@@ -195,8 +221,7 @@ def export_pdf(data):
             c.setLineWidth(.55)
             c.line(left, height-100, right, height-100)
             c.setFont("Helvetica", 8)
-            c.drawCentredString(width/2, 32, f"{row_index//6+1}   /   {pages}")
-        y = height-174-112*(row_index % 6)
+            c.drawCentredString(width/2, 32, f"{page}   /   {pages}")
         c.setLineWidth(.55)
         for line in range(5):
             c.line(left, y+7*line, right, y+7*line)
@@ -230,6 +255,17 @@ def export_pdf(data):
                     if key not in stops:
                         accidentals[pos] = alter
                     _note(c, cx, y, pos, value, mark)
+                    if key in fingers:
+                        c.setFont(font, 10)
+                        c.drawCentredString(cx, y+58, fingers[key])
+                    if key in positions:
+                        number, fret = positions[key]
+                        left_edge = cx - (16 + pdfmetrics.stringWidth(fret, "Helvetica", 8))/2
+                        c.setFont("Helvetica", 8)
+                        c.setLineWidth(.65)
+                        c.circle(left_edge+6, y+75, 6.3)
+                        c.drawCentredString(left_edge+6, y+72, number)
+                        c.drawString(left_edge+16, y+72, fret)
                     if key in stops:
                         _tie(c, left+26 if previous is None else previous+4, cx-4, y+pos*3.5, pos)
                     if key in starts and i == row[-1][0] and j == len(events)-1:
@@ -256,5 +292,6 @@ def export_pdf(data):
              "Incomplete PDF or unexpected page count.")
     return payload, dict(reportVersion=1, operation="export-pdf", pages=pages, measures=len(bars),
                          structureChecked=True,
+                         **(dict(fingeringEvents=len(fingers), stringFretEvents=len(positions)) if marks else {}),
                          notationRebuilt=rebuilt, sourceSha256=sha256(data).hexdigest(),
                          outputSha256=sha256(payload).hexdigest())

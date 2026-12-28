@@ -67,6 +67,24 @@ class ScorePdf(unittest.TestCase):
             self.convert(melody(1, []), "Incomplete PDF")
 
     @unittest.skipUnless(find_spec("reportlab"), "optional pdf extra")
+    def test_playing_indications(self):
+        score = json.loads(melody(2, [Note("tie", 1440, 2400, 66)]))
+        attack, continuation = [e for e in score["notation"]["events"] if e["kind"] == "note"]
+        attack["technical"] = dict(fingerings=["1", "3"], stringNumber=1, fret=2)
+        continuation["technical"] = dict(fingerings=["p"], stringNumber=2, fret=0)
+        raw = json.dumps(score, separators=(",", ":")).encode()
+        report, pdf = self.convert(raw)
+        self.assertEqual((report["fingeringEvents"], report["stringFretEvents"]), (2, 2))
+        self.assertEqual(self.convert(raw)[1], pdf)
+        if find_spec("pypdf"):
+            from pypdf import PdfReader
+            text = PdfReader(BytesIO(pdf)).pages[0].extract_text()
+            for label in ("1/3", "fr. 2", "fr. 0"):
+                self.assertIn(label, text)
+        attack["technical"]["fingerings"] = ["W"*64]*2
+        self.convert(json.dumps(score, separators=(",", ":")).encode(), "available bar width")
+
+    @unittest.skipUnless(find_spec("reportlab"), "optional pdf extra")
     def test_pages_and_ties(self):
         data = melody(64, [Note("low", 0, 240, 57), Note("tie", 1440, 2400, 66),
                            Note("high", 2400, 3120, 84)], dotted=True)
