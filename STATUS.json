@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDisabledClipLyricsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "f87a6d9215424ed3616b6c1e7d52e3dc52f2bab8",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "6ae13044e75c4456f5d654142a0fda6d849e8b45a221c4b253d67f64c9042b61",
+    "localImportZipSha256": "686b1e4adac8c5918a102df61b4480046ce55bbbbb0d57b4d5a909bb001c0b5d",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_vocal_arrangement.py and conversion_demo.py support disabledClipLyrics with activeLyrics and explicit parts. Keep declared note order when an ordinary disabled clip has no visible onset. Warn LYRIC_LINK_ORDER and report omitted links. No take groups or performance plans for this exception.",
+    "checks": [
+      "Windows x64 wheel: 155 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_voice_disabled_clip_lyrics rerun with stale option and cross-track guards. SVP 113, VSQX 4, USTX 0.6 paired and grouped lyrics compared across Core and OSTFP 2.0.0.",
+      "examples/sdk/conversion-host/check_active_lyrics.py clipped: six isolated host script and C++20 outputs matched SDK. Compared src/LyricAlignment.h and src/ui/SynthVExport.cpp LyricLinks with src/ui/OstfpPreview.cpp disabled clip handling."
+    ],
+    "remaining": "Consumer pins 6cd49f4f and retains native conversion paths. GUI, macOS arm64, editor playback, tuning and voice banks unverified. PDF recognition excluded.",
+    "next": "Check lead-in notes whose clip-relative start is negative but song-relative position is valid, against the supported Core contract."
+  },
   "conversionSharedVoicePolicyV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "94b0d6c1147b2a2ee47adf8994b707a5c54db195",

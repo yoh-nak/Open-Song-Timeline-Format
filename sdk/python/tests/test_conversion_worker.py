@@ -536,6 +536,40 @@ class Worker(unittest.TestCase):
             change(score["takeGroups"][0], score["tracks"][0]["clips"])
             self.failure(request, json.dumps(score).encode(), "invalid", code)
 
+    def test_voice_disabled_clip_lyrics(self):
+        import runpy
+        case = runpy.run_path(str(ROOT / "check_active_lyrics.py"))
+        opts = case["clip_options"]()
+        for paired in (True, False):
+            data = case["clipped"](paired)
+            _, pkg = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="clip")), data)
+            for fmt in worker.arrangement.TARGETS:
+                req = dict(source=worker.CORE, target=fmt, options=opts)
+                h, out = convert(req, data)
+                self.assertEqual(h["report"]["disabledClipLyricLinks"], 1)
+                self.assertEqual(h["report"]["filteredLyricLinks"], 1)
+                self.assertIn(dict(code="LYRIC_LINK_ORDER", path="/lyrics/alignments/0"), h["warnings"])
+                events = worker.arrangement.decode(fmt, out)[2][0][1]
+                self.assertEqual(len(events), 7)
+                self.assertEqual([e[3] for e in events[:2]], ["お" if paired else "-", "あ"])
+                _, wrapped = convert(dict(req, source="ostfp@2.0.0"), pkg)
+                self.assertEqual(out, wrapped)
+                strict = dict(req, options=dict(opts, disabledClipLyrics=False))
+                self.failure(strict, data, "unsupported", "PARTIAL_ALIGNMENT")
+                _, (reply, output) = replay(frame(dict(req, op="preview"), data) +
+                                            frame(dict(strict, op="acceptLoss"), data))
+                self.assertEqual((reply["status"], output), ("stale", b""))
+        # A hidden clip on another track cannot determine this voice's syllable positions.
+        mixed = json.loads(data)
+        other = mixed["tracks"][0]["clips"].pop()
+        mixed["tracks"].append(dict(id="other", trackType="melodic", name="Other", clips=[other]))
+        self.failure(req, json.dumps(mixed).encode(), "unsupported", "PARTIAL_ALIGNMENT")
+        for bad in (dict(opts, activeLyrics=False), dict(opts, disabledClipLyrics=1)):
+            self.failure(dict(req, options=bad), data, "invalid", "VALUE")
+        score = json.loads(data)
+        score["tracks"][0]["clips"][-1]["notes"][0]["pitchRole"] = "fixedTrigger"
+        self.failure(req, json.dumps(score).encode(), "unsupported", "PARTIAL_ALIGNMENT")
+
     def test_voice_active_lyrics(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

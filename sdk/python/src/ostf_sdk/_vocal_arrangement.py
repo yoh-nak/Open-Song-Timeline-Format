@@ -66,7 +66,7 @@ UNASSIGNED_POLICIES = ("include", "exclude", "reject")
 
 
 def routes():
-    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"],
+    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "disabledClipLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"],
                  vocalUnassignedPolicies=list(UNASSIGNED_POLICIES),
                  laneReports=["lanes", "laneRuns-v1", "laneRefs-v1"] if t != "vsqx@4" else ["lanes", "laneRefs-v1"],
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=TRACK_LIMITS[t], maxLanes=LANE_LIMITS[t], constantTempo=False, meter="bar-boundary",
@@ -123,7 +123,7 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
     score = json.loads(data)
     require(score["format"] == "OSTF" and score["version"] == source.split("@")[1],
             "invalid", "BINDING", "/version")
-    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"} and
+    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "disabledClipLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"} and
             opts.get("profile", "voices-v1") == "voices-v1", "unsupported", "OPTION", "/options")
     warnings = [dict(code="NOTES_ONLY", path="/tracks")]
     seen = set()
@@ -262,6 +262,10 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
     explicit = "parts" in opts
     active = opts.get("activeLyrics", False)
     check(type(active) is bool and (not active or explicit), "/options/activeLyrics")
+    disabled_clips = opts.get("disabledClipLyrics", False)
+    check(type(disabled_clips) is bool and (not disabled_clips or active), "/options/disabledClipLyrics")
+    hidden = {}
+    hidden_count = 0
     inactive = {}
     filtered = 0
     if explicit:
@@ -324,7 +328,15 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
             if not enabled:
                 warn("DISABLED" if occurrences is None else "OUTSIDE_PERFORMANCE", cp)
                 if explicit:
-                    excluded.update(n["id"] for n in clip["notes"])
+                    # Comp alternatives and skipped visits are not ordinary muted clips.
+                    eligible = (disabled_clips and occurrences is None and not clip.get("enabled", True)
+                                and not parsed.get("takeGroups"))
+                    for n in clip["notes"]:
+                        key = n["id"]
+                        if eligible and n.get("pitchRole") != "fixedTrigger":
+                            check(key not in excluded, cp)
+                            hidden[key] = tid
+                        excluded.add(key)
                 continue
             require(not any(clip.get(k) for k in ("loop", "loopStart", "loopEnd", "loopLength", "playStart")),
                     "unsupported", "CLIP", cp)
@@ -384,15 +396,21 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
             continue
         missing = excluded.intersection(keys)
         paired = len(keys) == len(parts)
+        muted = missing.intersection(hidden)
         if missing:
-            # Never reassign syllables because a note was disabled. Track and
-            # clip selection, missing IDs and fixed triggers remain strict.
-            require(active and missing <= inactive.keys(), "unsupported", "PARTIAL_ALIGNMENT", path)
-            tids = {notes[k][0] if k in notes else inactive[k][0] for k in keys}
+            require(active and all(k in inactive or k in hidden for k in missing),
+                    "unsupported", "PARTIAL_ALIGNMENT", path)
+            tids = {notes[k][0] if k in notes else hidden[k] if k in hidden else inactive[k][0]
+                    for k in keys}
             require(len(tids) == 1, "unsupported", "PARTIAL_ALIGNMENT", path)
             filtered += len(missing)
             warn("INACTIVE_LYRIC_NOTES", path)
-        keys = sorted(keys, key=lambda k: notes[k][1] if k in notes else inactive[k][1])
+            if muted:
+                hidden_count += len(muted)
+                warn("LYRIC_LINK_ORDER", path)
+        # Without all onsets, keep the complete link in declared order before filtering.
+        if not muted:
+            keys = sorted(keys, key=lambda k: notes[k][1] if k in notes else inactive[k][1])
         if all("start" in unit for unit in parts):
             parts.sort(key=lambda unit: unit["start"])
         text = [u.get("text", "").strip() or u.get("pronunciation", "").strip() for u in parts]
@@ -536,6 +554,8 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
         require(len(json.dumps(comp_report).encode()) <= 24576, "limit", "COMP_REPORT", "/takeGroups")
     if active:
         report["filteredLyricLinks"] = filtered
+        if disabled_clips:
+            report["disabledClipLyricLinks"] = hidden_count
         if filtered:
             report["notPreserved"].append("inactive note links within partial lyric alignments")
     if live_tracks:

@@ -18,6 +18,20 @@ def fixture(paired=True):
     return json.dumps(score, ensure_ascii=False).encode()
 
 
+def clipped(paired=True):
+    """Declared order is lead2, lead0, lead1. Only lead1 is in the muted clip."""
+    score = json.loads(fixture(paired))
+    clips = score["tracks"][0]["clips"]
+    note = clips[0]["notes"].pop(1)
+    del note["enabled"]
+    clips.append(dict(id="muted", enabled=False, start=0, duration=clips[0]["duration"], notes=[note]))
+    return json.dumps(score, ensure_ascii=False).encode()
+
+
+def clip_options():
+    return dict(profile="voices-v1", parts="lead", activeLyrics=True, disabledClipLyrics=True)
+
+
 def check():
     for paired in (True, False):
         data = fixture(paired)

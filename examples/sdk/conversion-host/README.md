@@ -1640,6 +1640,32 @@ python -m ostf_sdk.conversion_demo ./client.exe parts.dawproject dawproject@1.0 
 The fixture compares gain within 0.00001 dB, static pan within 0.000001 and the six automation points exactly. Both package versions are reopened. No playback claim.
 
 <a id="active-lyrics"></a>
+<a id="disabled-clip-lyrics"></a>
+## voices-v1 · disabledClipLyrics
+
+- 日本語　無効なクリップをまたぐ歌詞では、音符をリンクの記載順に並べたまま対応を決めます。無効な音と、それに対応する音節を除きます。歌詞を伸ばす場合は残った最初の音に歌詞を置きます。
+- English · For a link crossing a disabled clip, pair syllables in declared note order before removing the disabled positions. Grouped words begin on the first remaining note in that order.
+- Español · Si el enlace atraviesa un clip desactivado, asigne las sílabas según el orden declarado antes de quitar las posiciones inactivas. El texto agrupado empieza en la primera nota restante de ese orden.
+- 简体中文　遇到跨越禁用片段的歌词时，先按链接中声明的音符顺序配对，再删除禁用位置。合并歌词放在该顺序中首个保留的音符上。
+
+Check the route options for `disabledClipLyrics`. Set it to true with
+`activeLyrics=true` and explicit `parts` (CLI example flags
+`--parts lead --active-lyrics --disabled-clip-lyrics`). Default false.
+A non-boolean value or enabling without active lyrics returns `VALUE`.
+Use only on the same selected melodic track without take groups or a
+performance plan. Other partial clip omissions return `PARTIAL_ALIGNMENT`.
+When a linked onset is unavailable, preserve the whole note ID list order.
+Unit IDs still sort by start when all have times. Check `LYRIC_LINK_ORDER`
+at the first affected alignment and `report.disabledClipLyricLinks`,
+a subset of `filteredLyricLinks`. Preview again after changing the selection.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_voice_disabled_clip_lyrics`.
+The [clipped example](check_active_lyrics.py) declares lead2, lead0, lead1,
+with lead1 muted. The first two audible notes in time order are lead0 and
+lead2. Their labels are お, あ for equal counts and -, あ for one grouped
+unit. Check this order before accepting. Existing timing diagrams apply
+because no note times change.
+
 ## voices-v1 · activeLyrics
 
 - 日本語　歌詞の途中に無効な音があっても、後の音に歌詞をずらさずに書き出せます。音と歌詞が同数なら元の対応を残します。数が違う場合は歌詞をつなぎ、有効な先頭音に置き、残りを「-」にします。
@@ -1647,7 +1673,7 @@ The fixture compares gain within 0.00001 dB, static pan within 0.000001 and the 
 - Español · Mantenga la posición de las sílabas al desactivar notas. Si las cantidades difieren, se une el texto en la primera nota activa y se usa «-» en las siguientes.
 - 简体中文 · 禁用音符时保留原来的音节对应关系。数量不等时将文字合并到首个有效音符，其余有效音符用“-”。
 
-Check the route's `options` for `activeLyrics`. Use a boolean with [explicit parts](#voice-parts) on export to SVP 113, VSQX 4 or USTX 0.6. Default false. A partial alignment still returns `PARTIAL_ALIGNMENT` unless explicitly enabled. Only disabled notes in enabled clips on the same selected track qualify. Clip exclusions, fixed triggers and cross-track omissions remain unsupported. Non-boolean values and true without `parts` return `VALUE`. Review `INACTIVE_LYRIC_NOTES` at the first affected alignment and `report.filteredLyricLinks` (omitted note references in partial alignments). A changed option requires a new preview. Phonemes and tuning remain outside this projection.
+Check the route's `options` for `activeLyrics`. Use a boolean with [explicit parts](#voice-parts) on export to SVP 113, VSQX 4 or USTX 0.6. Default false. A partial alignment still returns `PARTIAL_ALIGNMENT` unless explicitly enabled. By default only disabled notes in enabled clips on the same selected track qualify. See [disabledClipLyrics](#disabled-clip-lyrics) for an explicit exception. Fixed triggers and cross-track omissions remain unsupported. Non-boolean values and true without `parts` return `VALUE`. Review `INACTIVE_LYRIC_NOTES` at the first affected alignment and `report.filteredLyricLinks` (omitted note references in partial alignments). A changed option requires a new preview. Phonemes and tuning remain outside this projection.
 
 [Windows x64 fixture](check_active_lyrics.py) · notes 1 and 3 active, note 2 disabled
 
