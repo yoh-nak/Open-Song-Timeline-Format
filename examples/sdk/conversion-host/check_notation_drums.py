@@ -115,12 +115,13 @@ def fast_example():
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def beam_example():
+def beam_example(*, offbeat=False):
     """Four patterns per bar. The first attack of every beat is a chord."""
     from copy import deepcopy
     from xml.etree import ElementTree as ET
     root = ET.fromstring(print_example())
-    patterns = ((360, 120), (240, 120, 120), (120, 120, 240), (120, 120, 120, 120))
+    opening = (120, 240, 120) if offbeat else (360, 120)
+    patterns = (opening, (240, 120, 120), (120, 120, 240), (120, 120, 120, 120))
     for i, bar in enumerate(root.findall("part")[1]):
         low, high = bar.findall("note")[:2]
         high.remove(high.find("chord"))

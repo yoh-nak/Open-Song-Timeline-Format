@@ -75,7 +75,7 @@ def _xml_score(data):
         reviewed, kit = drums.review_copy(score) if "instruments" in notation else (score, None)
         canonical = json.dumps(reviewed, separators=(",", ":")).encode()
         _, _, _, _, _, plan, _, meters, _, ending, repeats, jump, directions = _review(
-            canonical, True, True, True)
+            canonical, True, True, True, percussion=bool(kit))
         if kit:
             if technical:
                 raise _unsupported()

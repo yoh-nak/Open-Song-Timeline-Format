@@ -167,7 +167,7 @@ def _rest_plans(rows, bars, dual):
     return result
 
 
-def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits, rests, stem=None, cross=None):
+def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits, rests, stem=None, cross=None, *, percussion=False):
     if (not isinstance(notes, Sequence)
             or isinstance(notes, (str, bytes, bytearray)) or len(notes) > 512):
         raise SdkError("SDK.INVALID_ARGUMENT", "Expected 1–64 bars and at most 512 notes.")
@@ -256,6 +256,11 @@ def _write_voice(bars, notes, allow_chords, ids, voice_id, dotted, beats, splits
                 length, value, dots = remaining, "whole", 0
             elif actual:
                 length, value, dots = 480 // actual, "eighth" if actual == 3 else "16th", 0
+            elif percussion and group and not segment and available == end-cursor and available in (240, 480, 960, 1920):
+                # A mapped hit has one written head. Splitting a syncopation
+                # into tied segments would break the one-hit/one-slot binding.
+                length, value = next(pair for pair in _VALUES if pair[0] == available)
+                dots = 0
             elif match and local % match[2] == 0:
                 length, value, dots = available, match[0], match[1]
             else:
@@ -845,7 +850,7 @@ def _apply_directions(notation, notes, directions, plan):
                                   "end": {"eventId": b["id"], "edge": "end"}, "placement": placement})
 
 
-def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None, directions=None, legacy=False, capture_breaks=None):
+def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=False, tuplets=None, plan=None, beams=None, meters=None, pickup_ticks=0, ending=(0, "regular"), repeats=(), jump=None, directions=None, legacy=False, capture_breaks=None, *, percussion=False):
     piano = cross is not None
     dual = lower_voice is not None
     if meters is None:
@@ -855,7 +860,7 @@ def _build(count, notes, allow_chords, lower_voice=None, cross=None, dotted=Fals
     ids = {"melody", "clip", "lower", "lower-clip"} if dual else {"melody", "clip"}
     splits = _split_map(directions[6] if directions is not None else ())
     rests = _rest_plans(directions[7] if directions is not None else (), bars, dual)
-    playback, events, spans = _write_voice(bars, notes, allow_chords, ids, "voice", dotted, grids["melody"], splits, rests["melody"], "up" if dual and not piano else None, cross)
+    playback, events, spans = _write_voice(bars, notes, allow_chords, ids, "voice", dotted, grids["melody"], splits, rests["melody"], "up" if dual and not piano else None, cross, percussion=percussion)
     duration = bars[-1].end
     voices = [{"id": "voice", "partId": "part", "defaultStaffId": "staff"}]
     tracks = [{"id": "melody", "name": "Melody", "trackType": "melodic",
@@ -1082,7 +1087,7 @@ def _apply_accidentals(events, notes, fifths, legacy):
             active = next(iter(alterations)) if len(alterations) == 1 else None
 
 
-def _review(source, dual, piano, allow_chords, *, include_suggestions=False, capture_breaks=None):
+def _review(source, dual, piano, allow_chords, *, include_suggestions=False, capture_breaks=None, percussion=False):
     data = ByteSequence.capture(source, _LIMIT).copy_bytes()
     score = parse_json(data)
     try:
@@ -1163,7 +1168,7 @@ def _review(source, dual, piano, allow_chords, *, include_suggestions=False, cap
         args = (len(score["notation"]["measures"]), prior[0], allow_chords,
                   prior[1] if len(prior) == 2 else None, previous_cross, prior_dots, previous, plan, beams, meters, pickup_ticks, ending, repeats, jump, directions)
         # Only accept earlier grace scores if their original encoding matches exactly.
-        if _build(*args, capture_breaks=capture_breaks) != data and not (
+        if _build(*args, capture_breaks=capture_breaks, percussion=percussion) != data and not (
                 graces and not courtesy and _build(*args, legacy=True) == data):
             raise ValueError
         if include_suggestions:

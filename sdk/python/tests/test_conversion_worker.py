@@ -3433,6 +3433,48 @@ class Worker(unittest.TestCase):
             self.assertIn(meta["status"], ("invalid", "unsupported"))
             self.assertFalse(body)
 
+    def test_offbeat_kit_hits(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))
+        xml = demo["beam_example"](offbeat=True)
+        baseline = None
+        for fmt, wrap in ((demo["XML"], bytes), ("mxl@4.0", unmarked_mxl)):
+            for dst in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+                _, project = convert(dict(source=fmt, target=dst), wrap(xml))
+                _, written = convert(dict(source=dst, target=demo["XML"]), project)
+                tree = ET.fromstring(written)
+                kit = tree.findall("part")[1]
+                self.assertEqual(len(kit.findall("measure/note")), 136)
+                self.assertFalse(kit.findall(".//tie"))
+                for bar in kit:
+                    notes = bar.findall("note")
+                    self.assertEqual([n.findtext("duration") for n in notes[:4]], ["120", "120", "240", "120"])
+                    self.assertEqual(notes[0].findtext("beam[@number='2']"), "forward hook")
+                    self.assertEqual(notes[3].findtext("beam[@number='2']"), "backward hook")
+                _, core = convert(dict(source=demo["XML"], target=worker.CORE), written)
+                if baseline is None:
+                    baseline = project
+                self.assertEqual(core, baseline)
+        score = json.loads(baseline)
+        hits = score["tracks"][1]["clips"][0]["notes"]
+        self.assertEqual(len(hits), 136)
+        self.assertEqual([(n["start"], n["duration"]) for n in hits[:4]],
+                         [(0, 120), (0, 120), (120, 240), (360, 120)])
+        self.assertEqual(hits[2]["soundSlotId"], "p2:drum42")
+        # The same timing without any beam request must not manufacture beams.
+        for note in tree.findall(".//note"):
+            for beam in note.findall("beam"):
+                note.remove(beam)
+        req = dict(source=demo["XML"], target=worker.CORE)
+        _, plain = convert(req, ET.tostring(tree))
+        self.assertEqual(json.loads(plain)["tracks"], score["tracks"])
+        self.assertFalse(json.loads(plain)["notation"]["spans"])
+        for bad in (xml.replace(b">240</duration>", b">241</duration>", 1),
+                    xml.replace(b"forward hook", b"backward hook", 1)):
+            (meta, body), = replay(frame(dict(req, op="preview"), bad))
+            self.assertIn(meta["status"], ("invalid", "unsupported"))
+            self.assertFalse(body)
+
     def test_mixed_percussion(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))

@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 from . import SdkError, _musicxml_drums as drums
 from ._musicxml import MusicXmlTempoError, read_metronome, read_xml
 from ._musicxml_keys import bind_keys, read_keys, read_interval, report_intervals
-from ._notation_melody import _stage_spelling
+from ._notation_melody import _build, _review, _stage_spelling
 from ._musicxml_symbols import detach_symbols, restore_symbols
 from ._musicxml_tempos import detach_steps, restore_steps
 from ._musicxml_export import _export_musicxml, _export_part, _spell_pickup
@@ -404,12 +404,29 @@ def _rest_ticks(quarter):
     return ticks
 
 
-def _restore_beams(part, score):
+def _restore_beams(part, score, *, percussion=False):
     """Infer primary breaks from MusicXML, then require exact beam replay at both levels."""
-    if part.find(".//beam") is None:
+    beamed = part.find(".//beam") is not None
+    # Review the ordinary pitched rhythm first, including any explicit rest
+    # boundaries. Only the private kit projection can replace automatic ties.
+    split = percussion and any(s["kind"] == "tie" for s in score["notation"]["spans"])
+    if not beamed and not split:
         return score
     source = json.dumps(score, separators=(",", ":")).encode()
-    automatic = json.loads(stage_notation_beams(source).copy_bytes())["notation"]
+    if split:
+        count, prior, cross, dotted, groups, plan, _, meters, pickup, ending, repeats, jump, directions = _review(
+            source, False, False, True)
+
+        def regroup(cuts):
+            return json.loads(_build(count, prior[0], True, None, cross, dotted, groups, plan, cuts,
+                                     meters, pickup, ending, repeats, jump, directions, percussion=True))
+    else:
+        def regroup(cuts):
+            return json.loads(stage_notation_beams(source, sorted(cuts)).copy_bytes())
+
+    if not beamed:
+        return regroup(None)
+    automatic = regroup(set())["notation"]
     # Position by measure and voice, not XML IDs. Ignore following chord members.
     incoming = set()
     for bar, measure in zip(part, automatic["measures"], strict=True):
@@ -436,7 +453,7 @@ def _restore_beams(part, score):
                 if position not in incoming:
                     cuts.append(key)
             previous = chord
-    return json.loads(stage_notation_beams(source, cuts).copy_bytes())
+    return regroup(set(cuts))
 
 
 def _complete_stems(part, replay):
@@ -485,7 +502,7 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
                   not in automatic]
         if custom:
             score = json.loads(stage_notation_rests(staged, custom).copy_bytes())
-    score = _restore_beams(part, score)
+    score = _restore_beams(part, score, percussion=bool(drum_data))
     if keys or interval:
         source = json.dumps(score, separators=(",", ":")).encode()
         signatures = [(bar, value[0]) for bar, value in keys.items()]

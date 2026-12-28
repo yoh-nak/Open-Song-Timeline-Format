@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionOffbeatHitsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "cf13b6708d9a54db429bb6d414268a4bb4f0f842",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "e93753077abb7a28711fa21657a45c49df95a1c48ab97419f448ec605381358b",
+    "localImportZipSha256": "11fa3960a0b9ec2c8d9055dfefdaf6cbddc9040a0bcbde7867d2f27cebbf2226",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_notation_melody,_musicxml_import,_musicxml_export}.py keep exact undotted percussion hits within a measure without splitting them into tied segments, and replay beam cuts separately from pitched rhythm staging.",
+    "checks": [
+      "Windows x64 installed wheel: 151 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Source checks: 11 MusicXML syncopation, beam and tie tests plus 3 melody beam tests. Worker.test_offbeat_kit_hits checked 136 hits, 8 forward and 8 backward hooks, unmarked rhythm and malformed duration and hook. Separate eighth, quarter and half hits at tick 120 retained. XSD 4.0 validated input and selected part, Core bytes matched after MXL roundtrip via Core and OSTFP 1.2/2.0.",
+      "examples/sdk/conversion-host/check_notation_drums.py beam_example(offbeat=True) matched six PDF and three XML exports via isolated host and C++20. ReportLab 4.4.10, pypdf strict and two Poppler pages inspected. Symbol and ArialUnicode display font warnings. Synthetic fixtures only."
+    ],
+    "remaining": "One mapped kit voice. No tied or tuplet kit hits. Consumer pins 6cd49f4f with native writers in MainComponent.cpp 5752-5768. Editor adoption and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare Studio writer direction and meter changes and native track selection with portable conversion options."
+  },
   "conversionKitBeamChordsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "df310ad5ce80a676a5d54cf353b5c234796be306",

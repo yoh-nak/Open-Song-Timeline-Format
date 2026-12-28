@@ -603,10 +603,24 @@ as the previous example. Check `report.beamGroups` (32), `report.beamedChords`
 (32) and `report.beamHooks` (8 backward hooks). In the first beat of each bar
 a dotted eighth chord leads to a sixteenth. Only the first head carries
 beam marks in MusicXML. Ordinary single hits keep their previous positions.
-The importer still requires reproducible durations. At 480 PPQ a 240-tick
-hit starting at tick 120 can split into two segments and is rejected on
-a percussion staff. Coincident heads and adjacent whole or dotted heads
-are unsupported. Keep the original when the preview fails. The single-hit staff positions are unchanged.
+Coincident heads and adjacent whole or dotted heads are unsupported.
+Keep the original when the preview fails.
+
+<a id="kit-offbeat"></a>
+- English · A sixteenth, an eighth and a sixteenth fit in one beat. The middle kit hit keeps one head and one playback attack.
+- 日本語　1拍に16分・8分・16分音符を並べたとき、中央の打楽器の8分音符を分割せず、1打のまま保持します。
+- Español · En un pulso con semicorchea, corchea y semicorchea, la corchea de percusión conserva una sola cabeza y un solo ataque.
+- 中文　同一拍内的十六分、八分、十六分音符组合中，打击乐的八分音符保留一个符头和一次击打。
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_offbeat_kit_hits`.
+The [beam_example(offbeat=True) fixture](check_notation_drums.py) has 136 kit hits
+over eight bars. At 480 PPQ the first beat has two simultaneous hits at tick 0,
+one at tick 120 lasting 240 ticks and one at tick 360 lasting 120 ticks.
+Both hook directions are retained (8 each). No beams are added if absent.
+On earlier builds the middle hit could split during rhythm review and cause
+rejection. Reopen the original XML or MXL to use this support. No migration or
+change to pitched tie rules is needed. This applies to exact undotted hits
+within a measure. Tied kit notes and tuplets remain outside this example. The single-hit staff positions are unchanged.
 
 No kit lyrics, ties, TAB or playback data in this print profile.
 
