@@ -756,6 +756,18 @@ Check the target route's options before use. All switches default to off.
 <a id="chordpro"></a><a id="chordpro.ja"></a><a id="chordpro.es"></a><a id="chordpro.zh"></a>
 ### ChordPro
 
+- 日本語　`--document-id` で歌詞文書を選びます。`--lyric-source` の既定は `phrases`。音符ごとにコードと歌詞を並べるには `units`、読みを表示するには `readings` を使います。歌詞単位の開始位置を優先し、なければ最初の有効な対応音符に合わせます。読みが欠ける場合は停止します。
+- English　Select a document with `--document-id`. Keep `--lyric-source phrases` for the original layout or choose `units` for interleaved chords and words or `readings` for pronunciation as text. Unit start overrides the earliest active linked note. Missing readings stop export.
+- Español　Elija el documento con `--document-id`. Use `--lyric-source phrases` por defecto, `units` para intercalar palabras y acordes o `readings` para mostrar la pronunciación. El inicio de la unidad tiene prioridad sobre la primera nota activa enlazada. Si falta una lectura, se detiene la exportación.
+- 简体中文　用 `--document-id` 选择歌词文档。`--lyric-source` 默认为 `phrases`，可选 `units` 将歌词与和弦交错排列，或选 `readings` 显示读音。优先使用单元起点，否则采用最早的关联有效音符。缺少读音时停止导出。
+
+`lead-sheet-v1` · Core 5.1/5.2/5.4/6 or OSTFP 1.1/1.2/1.4/2 (score only). Set `options.lyricSource` and `options.documentId`. Read `report.lyricSource`, `phrases`, `units` and `unaligned`. Untimed units follow the bars with `UNALIGNED_TEXT`. Unit modes lose phrase layout. `MISSING_READING` identifies the missing pronunciation. Duplicate IDs in lyric collections and dangling alignment unit references now fail. Existing bar diagrams still apply.
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe ../singing/voices.ostf ostf@6.0.0 chordpro@1 --document-id lite.lyrics --lyric-source units --accept-loss
+python check_chordpro.py ./client.exe
+```
+
 - 日本語　コード、セクション、主歌詞のフレーズを小節ごとに書き出します。位置のない歌詞は末尾にまとめます。最初のテンポと拍子のみをヘッダーに記録します。
 - English　Write chord labels and primary lyric phrases by bar. Untimed text follows the timed lines. Only the initial meter and tempo go in the header.
 - Español　Exporta acordes y frases principales por compás. Las frases sin posición van al final. Solo incluye el tempo y compás iniciales.

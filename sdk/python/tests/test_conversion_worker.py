@@ -3027,6 +3027,40 @@ class Worker(unittest.TestCase):
         self.assertEqual(h["report"]["phrases"], 1)
         self.failure(dict(route, options=dict(documentId="missing")), SOURCE, "unsupported", "SELECT_DOCUMENT")
 
+    def test_chordpro_units(self):
+        route = dict(source=worker.CORE, target="chordpro@1",
+                     options=dict(documentId="lite.lyrics", lyricSource="units"))
+        score = json.loads(SOURCE)
+        lyrics = score["lyrics"]
+        lyrics["units"][0].update(text="空", pronunciation="そら")
+        lyrics["documents"].append(dict(id="other"))
+        lyrics["phrases"].append(dict(id="extra", documentId="other", text="excluded"))
+        lyrics["units"].append(dict(id="extra-unit", phraseId="extra", text="excluded"))
+        score["harmony"]["chords"][1]["start"] = 960
+        data = json.dumps(score).encode()
+        meta, out = convert(route, data)
+        self.assertIn("[Dm]空 [".encode(), out)
+        self.assertNotIn(b"excluded", out)
+        self.assertEqual(meta["report"]["units"], 8)
+        self.assertIn("EXCLUDED_DOCUMENTS", {w["code"] for w in meta["warnings"]})
+        _, project = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="test")), SOURCE)
+        _, direct = convert(route, SOURCE)
+        self.assertEqual(convert(dict(route, source="ostfp@2.0.0"), project)[1], direct)
+        route["options"]["lyricSource"] = "readings"
+        self.assertIn("[Dm]そら [".encode(), convert(route, data)[1])
+        del lyrics["units"][0]["pronunciation"]
+        self.failure(route, json.dumps(score).encode(), "unsupported", "MISSING_READING")
+        route["options"]["lyricSource"] = "units"
+        lyrics["units"][0]["start"] = 960
+        lyrics["alignments"] = [x for x in lyrics["alignments"] if "u1" not in x["unitIds"]]
+        meta, out = convert(route, json.dumps(score).encode())
+        self.assertIn(("[" + score["harmony"]["chords"][1]["label"] + "]空 ").encode(), out)
+        self.assertEqual(meta["report"]["unaligned"], 1)
+        self.assertTrue(out.rstrip().endswith("お".encode()))
+        lyrics["alignments"][0]["unitIds"] = ["missing"]
+        self.failure(route, json.dumps(score).encode(), "invalid", "UNIT_REFERENCE")
+        self.failure(dict(route, options=dict(lyricSource="unknown")), SOURCE, "unsupported", "LYRIC_SOURCE")
+
     def test_audio_unavailable(self):
         with patch.object(worker.pcm, "codec", return_value=None):
             self.failure(dict(source="wav@1", target="aiff@1"), b"bad", "unsupported", "CODEC_REQUIRED")

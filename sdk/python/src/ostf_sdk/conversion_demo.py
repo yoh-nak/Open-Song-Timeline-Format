@@ -79,6 +79,7 @@ def main():
     parser.add_argument("--sync-note-timing", action="store_true")
     parser.add_argument("--sync-note-set", action="store_true")
     parser.add_argument("--sync-lyrics", action="store_true")
+    parser.add_argument("--document-id")
     parser.add_argument("--lyric-source", choices=["units", "phrases", "readings"])
     parser.add_argument("--phrase-unit", nargs=2, action="append", metavar=("UNIT_ID", "TEXT"))
     parser.add_argument("--fallback-bpm", type=int)
@@ -141,6 +142,8 @@ def main():
                 fields["options"]["primaryTrackId"] = args.primary_track
             if args.voice:
                 fields["options"]["voiceIds"] = args.voice
+        if args.document_id is not None:
+            fields.setdefault("options", {})["documentId"] = args.document_id
         if args.lyric_source:
             fields.setdefault("options", {})["lyricSource"] = args.lyric_source
         if args.phrase_unit:

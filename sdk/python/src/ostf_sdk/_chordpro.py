@@ -11,14 +11,19 @@ TARGET = "chordpro@1"
 
 
 def routes():
-    return [dict(source=s, target=TARGET, options=["documentId"], profile="lead-sheet-v1") for s in SOURCES]
+    return [dict(source=s, target=TARGET, options=["documentId", "lyricSource"],
+                 lyricSources=["phrases", "units", "readings"], profile="lead-sheet-v1") for s in SOURCES]
 
 
 def convert(src, data, opts, require):
     parse_json(data)
     score = json.loads(data)
     require(score["format"] == "OSTF" and score["version"] == src.split("@")[1], "invalid", "BINDING", "/version")
-    require(isinstance(opts, dict) and set(opts) <= {"documentId"}, "unsupported", "OPTION", "/options")
+    require(isinstance(opts, dict) and set(opts) <= {"documentId", "lyricSource"}, "unsupported", "OPTION", "/options")
+    mode = opts.get("lyricSource", "phrases")
+    require(mode in ("phrases", "units", "readings"), "unsupported", "LYRIC_SOURCE", "/options/lyricSource")
+    if "documentId" in opts:
+        require(isinstance(opts["documentId"], str) and opts["documentId"], "invalid", "DOCUMENT", "/options/documentId")
     song, timeline, lyrics = score["song"], score["timeline"], score["lyrics"]
     warnings = {}
 
@@ -66,6 +71,7 @@ def convert(src, data, opts, require):
         header.append(f"{{tempo: {bpm}}}")
 
     docs = {d["id"] for d in lyrics["documents"]}
+    require(len(docs) == len(lyrics["documents"]), "invalid", "DUPLICATE_ID", "/lyrics/documents")
     doc = opts.get("documentId", song.get("primaryLyricDocumentId"))
     if doc is None and len(docs) == 1:
         doc = next(iter(docs))
@@ -87,24 +93,38 @@ def convert(src, data, opts, require):
                 for note in clip["notes"]:
                     if note.get("enabled", True):
                         starts[note["id"]] = clip["start"] + note["start"]
+    documents = {p["id"]: p["documentId"] for p in lyrics["phrases"]}
     phrases = {u["id"]: u["phraseId"] for u in lyrics["units"]}
+    require(len(documents) == len(lyrics["phrases"]), "invalid", "DUPLICATE_ID", "/lyrics/phrases")
+    require(len(phrases) == len(lyrics["units"]), "invalid", "DUPLICATE_ID", "/lyrics/units")
     aligned = {}
-    for link in lyrics["alignments"]:
+    for i, link in enumerate(lyrics["alignments"]):
         first = min((starts[k] for k in link["noteIds"] if k in starts), default=None)
-        if first is not None:
-            for unit in link["unitIds"]:
-                pid = phrases[unit]
-                aligned[pid] = min(first, aligned.get(pid, first))
+        for unit in link["unitIds"]:
+            require(unit in phrases, "invalid", "UNIT_REFERENCE", f"/lyrics/alignments/{i}/unitIds")
+            if first is not None:
+                key = phrases[unit] if mode == "phrases" else unit
+                aligned[key] = min(first, aligned.get(key, first))
     tail, count = [], 0
-    for i, phrase in enumerate(lyrics["phrases"]):
-        if phrase["documentId"] != doc:
+    collection = "phrases" if mode == "phrases" else "units"
+    field = "pronunciation" if mode == "readings" else "text"
+    for i, item in enumerate(lyrics[collection]):
+        path = f"/lyrics/{collection}/{i}"
+        if mode == "phrases":
+            owner = item["documentId"]
+        else:
+            require(item["phraseId"] in documents, "invalid", "PHRASE_REFERENCE", path+"/phraseId")
+            owner = documents[item["phraseId"]]
+        if owner != doc:
             continue
-        path = f"/lyrics/phrases/{i}"
-        word = clean(phrase["text"], path)
+        if mode == "readings":
+            require(isinstance(item.get(field), str) and item[field].strip(),
+                    "unsupported", "MISSING_READING", path+"/pronunciation")
+        word = clean(item[field], path)
         if not word:
             continue
         count += 1
-        at = phrase.get("start", aligned.get(phrase["id"]))
+        at = item.get("start", aligned.get(item["id"]))
         if at is None:
             warn("UNALIGNED_TEXT", path)
             tail.append(word)
@@ -137,6 +157,11 @@ def convert(src, data, opts, require):
     require(output.count(b"[") == output.count(b"]") == len(chords), "failed", "CHORD_COUNT", "/")
     report = dict(profile="lead-sheet-v1", sourceSha256=sha256(data).hexdigest(),
                   outputSha256=sha256(output).hexdigest(), structureChecked=True, chords=len(chords),
-                  phrases=count, documentId=doc, notPreserved=["note timing", "voicing", "audio", "pronunciation"])
+                  phrases=count if mode == "phrases" else 0, units=count if mode != "phrases" else 0,
+                  lyricSource=mode, unaligned=len(tail), documentId=doc,
+                  notPreserved=["note timing", "voicing", "audio",
+                                "display text" if mode == "readings" else "pronunciation"])
+    if mode != "phrases":
+        report["notPreserved"].append("phrase layout")
     return dict(source=src, target=TARGET, trackIds=None, options=opts, warnings=list(warnings.values()),
                 report=report), output

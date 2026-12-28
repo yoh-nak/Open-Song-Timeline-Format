@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionChordProLyricsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "a644434f854234cadb18859e7fb7c692545c042a",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "d8badaab1306cbe3b1855e0dacf7471ddcd3d7756e0427131123a31e323d4862",
+    "localImportZipSha256": "067941a2a652de004a2c3dc216cb80accb8f5f0587c34f2737b6dd753487d046",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_chordpro,conversion_demo}.py lead-sheet-v1 lyricSource and CLI document selector. Existing bar layout diagrams still apply.",
+    "checks": [
+      "Windows x64 installed wheel: 121 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py covers unit timestamps, alignment, unaligned tail, document filtering and missing readings.",
+      "examples/sdk/conversion-host/check_chordpro.py with C++20: six exports each from installed wheel and local import ZIP. Core 6 and OSTFP 2 matched in all three modes."
+    ],
+    "remaining": "Native writer still called by src/ui/MainComponent.cpp at 5cb581d (SDK pin 6cd49f4). No live display snapshot, GUI, external editor or macOS arm64 verification. PDF recognition excluded.",
+    "next": "Compare current host display phrase and unit snapshots against check_chordpro.py before migrating native commands."
+  },
   "conversionVocalTrackSnapshotV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d172050a03751259c99b3d97930ce67b1f44c3cf",
