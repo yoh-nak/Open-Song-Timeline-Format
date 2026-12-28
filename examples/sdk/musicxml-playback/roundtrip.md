@@ -45,7 +45,9 @@ ostf-convert import-musicxml replay.musicxml replay.ostf
 <a id="guide"></a>
 ## English
 
-Written D4 on a B-flat instrument sounds as C4. The staff keeps D major while the song uses concert C major. Set transposition once per part. All parts must agree on concert keys and their positions. Mid-score instrument changes and chord symbols with chromatic transposition are excluded. [check_notation_transpose.py](../conversion-host/check_notation_transpose.py)
+For a B-flat instrument choose `chordReference=concert` to keep Cmaj7/E as supplied, or `written` to import it as concert Bbmaj7/D. Choose the reference again on export. Mid-score interval changes are unsupported. [check_notation_harmony.py](../conversion-host/check_notation_harmony.py)
+
+Written D4 on a B-flat instrument sounds as C4. The staff keeps D major while the song uses concert C major. Set transposition once per part. All parts must agree on concert keys and their positions.  [check_notation_transpose.py](../conversion-host/check_notation_transpose.py)
 
 D-flat and C-sharp keep distinct spellings at the same sounding pitch. D major changes to B-flat minor at tick 1920, the start of bar two. Specify major or minor in all parts from the opening, with up to seven sharps or flats. Repeated identical clefs at a key change are omitted with a warning.  [check_notation_keys.py](../conversion-host/check_notation_keys.py)
 
@@ -70,7 +72,9 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 <a id="guide.ja"></a>
 ## 日本語
 
-変ロ調の楽器が譜面のレ（D4）を吹くと、実音はド（C4）です。記譜上のニ長調を譜表に残し、曲全体は実音のハ長調にします。パートごとに冒頭で移調量を指定し、実音の調と転調位置をそろえます。曲中の移調量変更や、半音単位の移調とコード記号の併用は対象外です。 [check_notation_transpose.py](../conversion-host/check_notation_transpose.py)
+変ロ調の楽器のコード Cmaj7/E を読み込む例です。コードがすでに実音なら `chordReference=concert` でそのまま残します。記譜音なら `written` で実音の Bbmaj7/D に変換します。書き出し時にも基準を指定します。曲中の移調量変更は対象外です。 [check_notation_harmony.py](../conversion-host/check_notation_harmony.py)
+
+変ロ調の楽器が譜面のレ（D4）を吹くと、実音はド（C4）です。記譜上のニ長調を譜表に残し、曲全体は実音のハ長調にします。パートごとに冒頭で移調量を指定し、実音の調と転調位置をそろえます。 [check_notation_transpose.py](../conversion-host/check_notation_transpose.py)
 
 変ニと嬰ハは同じ再生音高でも元の音名を保ちます。ニ長調から第2小節の先頭（1920 tick）で変ロ短調に転調します。冒頭と転調先の長調・短調を明記し、全パートでそろえます。調号はフラット7個からシャープ7個まで対応します。転調時の同一音部記号の再掲は省略し、警告を返します。 [check_notation_keys.py](../conversion-host/check_notation_keys.py)
 
@@ -99,7 +103,9 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 <a id="guide.es"></a>
 ## Español
 
-En un instrumento en si bemol, el re escrito (D4) suena como do (C4). El pentagrama conserva re mayor y la canción usa do mayor de concierto. Fije el intervalo al inicio de cada parte. Las tonalidades de concierto y sus posiciones deben coincidir. Se excluyen cambios de intervalo y acordes con transposición cromática. [check_notation_transpose.py](../conversion-host/check_notation_transpose.py)
+Para un instrumento en si bemol, use `chordReference=concert` para conservar Cmaj7/E o `written` para leerlo como Bbmaj7/D de concierto. Elija de nuevo al exportar. No se admiten cambios de intervalo. [check_notation_harmony.py](../conversion-host/check_notation_harmony.py)
+
+En un instrumento en si bemol, el re escrito (D4) suena como do (C4). El pentagrama conserva re mayor y la canción usa do mayor de concierto. Fije el intervalo al inicio de cada parte. Las tonalidades de concierto y sus posiciones deben coincidir.  [check_notation_transpose.py](../conversion-host/check_notation_transpose.py)
 
 Re bemol y do sostenido conservan su escritura aunque suenen igual. Re mayor pasa a si bemol menor al inicio del segundo compás (tick 1920). Indique mayor o menor desde el inicio en todas las partes, hasta siete sostenidos o bemoles. La repetición de la misma clave musical se omite con aviso.  [check_notation_keys.py](../conversion-host/check_notation_keys.py)
 
@@ -126,7 +132,9 @@ De 1 a 8 partes con una o dos voces cada una. La flauta entra en el segundo puls
 <a id="guide.zh"></a>
 ## 简体中文
 
-降 B 乐器记谱 D4，实音 C4。谱表保留 D 大调，歌曲使用实音 C 大调。各声部仅在开头指定移调量，实音调性及转调位置须一致。暂不支持中途改变移调量或同时使用半音移调和和弦标记。 [check_notation_transpose.py](../conversion-host/check_notation_transpose.py)
+降 B 乐器使用 `chordReference=concert` 保留实音 Cmaj7/E，或用 `written` 将记谱和弦转换为实音 Bbmaj7/D。导出时再次选择。暂不支持中途更改移调量。 [check_notation_harmony.py](../conversion-host/check_notation_harmony.py)
+
+降 B 乐器记谱 D4，实音 C4。谱表保留 D 大调，歌曲使用实音 C 大调。各声部仅在开头指定移调量，实音调性及转调位置须一致。 [check_notation_transpose.py](../conversion-host/check_notation_transpose.py)
 
 降 D 和升 C 即使音高相同也保留各自的写法。第 2 小节开始（1920 tick）从 D 大调转到降 B 小调。所有声部从开头起须明确指定相同的大调或小调，最多七个升号或降号。转调时省略重复的相同谱号并给出警告。 [check_notation_keys.py](../conversion-host/check_notation_keys.py)
 

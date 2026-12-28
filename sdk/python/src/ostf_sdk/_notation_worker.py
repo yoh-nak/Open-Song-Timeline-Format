@@ -19,8 +19,14 @@ def pdf_version():
         return None
 
 
+def _options(dst):
+    if dst == PDF:
+        return []
+    return ["fallbackBpm", "chordReference"] if dst == CORE else ["chordReference"]
+
+
 def routes():
-    return [dict(source=src, target=dst, options=["fallbackBpm"] if dst == CORE else [], profile="notation-v1",
+    return [dict(source=src, target=dst, options=_options(dst), profile="notation-v1",
                  maxParts=1 if dst == PDF else 8,
                  **(dict(codec="reportlab", codecVersion=pdf_version(),
                          codecInstalled=pdf_version() in ("4.4.9", "4.4.10")) if dst == PDF else {}))
@@ -28,8 +34,11 @@ def routes():
 
 
 def convert(src, dst, data, require, options):
-    require(set(options) <= ({"fallbackBpm"} if dst == CORE else set()),
+    require(set(options) <= set(_options(dst)),
             "unsupported", "OPTION", "/options")
+    reference = options.get("chordReference")
+    if "chordReference" in options:
+        require(reference in ("concert", "written"), "invalid", "CHORD_REFERENCE", "/options/chordReference")
     if "fallbackBpm" in options:
         tempo = options["fallbackBpm"]
         require(type(tempo) is int and 1 <= tempo <= 1000, "invalid", "TEMPO", "/options/fallbackBpm")
@@ -40,7 +49,9 @@ def convert(src, dst, data, require, options):
         require(score["format"] == "OSTF" and score["version"] == "6.0.0", "invalid", "BINDING", "/version")
         if dst == PDF:
             require(pdf_version() in ("4.4.9", "4.4.10"), "unsupported", "CODEC_REQUIRED", "/target")
-        payload, report = {XML: checked_export, MXL: export_mxl, PDF: export_pdf}[dst](data)
+            payload, report = export_pdf(data)
+        else:
+            payload, report = {XML: checked_export, MXL: export_mxl}[dst](data, chord_reference=reference)
         losses = (["editable data", "audio", "performance"] if dst == PDF else
                   ["source IDs", "clip layout", "audio", "performance"])
     else:
@@ -51,13 +62,16 @@ def convert(src, dst, data, require, options):
                 read_xml(data)
             except MusicXmlTempoError as exc:
                 require(False, "invalid" if exc.code == "invalid-xml" else "unsupported", "CONTENT", "/")
-        payload, report = import_score(data, fallback_bpm=options.get("fallbackBpm"))
+        payload, report = import_score(data, fallback_bpm=options.get("fallbackBpm"), chord_reference=reference)
         require(json.loads(payload)["version"] == "6.0.0", "failed", "BINDING", "/target")
         losses = list(report.get("regenerated", ["IDs", "480 PPQ", "clip layout"]))
     require(report.get("structureChecked" if dst == PDF else "projectionChecked") is True,
             "failed", "UNCHECKED", "/target")
     report.update(profile="notation-v1", notPreserved=losses)
     warnings = [dict(code="PRINT_ONLY" if dst == PDF else "NOTATION_PROJECTION", path="/")]
+    if "chordReference" in report:
+        warnings.append(dict(code="CHORD_REFERENCE_" + report["chordReference"].upper(),
+                             path="/options/chordReference"))
     for row in report.get("transpositions", []):
         path = (f"/score-partwise/part[{row['part']}]/measure[1]/attributes/transpose"
                 if src != CORE else f"/notation/parts/{row['part']-1}")

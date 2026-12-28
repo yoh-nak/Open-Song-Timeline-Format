@@ -52,6 +52,7 @@ def main():
     parser.add_argument("--lyric-source", choices=["units", "phrases", "readings"])
     parser.add_argument("--phrase-unit", nargs=2, action="append", metavar=("UNIT_ID", "TEXT"))
     parser.add_argument("--fallback-bpm", type=int)
+    parser.add_argument("--chord-reference", choices=("concert", "written"))
     daw = parser.add_mutually_exclusive_group()
     daw.add_argument("--score-daw", action="store_true")
     daw.add_argument("--production-daw", action="store_true")
@@ -118,6 +119,8 @@ def main():
             fields.setdefault("options", {})["syncNoteTiming"] = True
         if args.sync_note_pitches:
             fields.setdefault("options", {})["syncNotePitches"] = True
+        if args.chord_reference is not None:
+            fields.setdefault("options", {})["chordReference"] = args.chord_reference
         if args.fallback_bpm is not None:
             fields.setdefault("options", {})["fallbackBpm"] = args.fallback_bpm
         if args.production_daw:

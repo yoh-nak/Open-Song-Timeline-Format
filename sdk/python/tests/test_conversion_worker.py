@@ -1721,6 +1721,63 @@ class Worker(unittest.TestCase):
             (r, body), = replay(frame(dict(req, op="preview", options=dict(fallbackBpm=120)), bad))
             self.assertEqual((r["status"], body), ("unsupported", b""))
 
+    def test_notation_mixed_chord_parts(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            from check_notation_keys import signature
+            from check_notation_transpose import transpose
+        src = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
+        first, second = src.split(b'<part id="Low">')
+        first = first.replace(b"<time>", signature(0, "major") + b"<time>")
+        second = second.replace(b"<time>", signature(2, "major") + b"<time>")
+        second = second.replace(b"</attributes>", transpose(-1, -2) + b"</attributes>")
+        concert = (b"<harmony><root><root-step>C</root-step></root><kind>major</kind>"
+                   b"<bass><bass-step>E</bass-step></bass></harmony>")
+        written = concert.replace(b">C<", b">D<").replace(b">E</bass-step>", b">F</bass-step><bass-alter>1</bass-alter>")
+        for ref, chord in (("concert", concert), ("written", written)):
+            opts = dict(chordReference=ref)
+            route = dict(source="musicxml@4.0", target=worker.CORE, options=opts)
+            for mark in (b"", concert):
+                xml = (first.replace(b"<note>", mark + b"<note>", 1) + b'<part id="Low">'
+                       + second.replace(b"<note>", chord + b"<note>", 1))
+                _, raw = convert(route, xml)
+                self.assertEqual([c["label"] for c in json.loads(raw)["harmony"]["chords"]], ["C/E"])
+                _, back = convert(dict(source=worker.CORE, target=route["source"], options=opts), raw)
+                self.assertEqual(worker.prepare(route, back)[1], raw)
+            self.failure(route, xml.replace(b">C<", b">G<", 1), "unsupported", "SDK.UNSUPPORTED_FORMAT")
+
+    def test_notation_chord_reference(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_notation_harmony as case
+        case.check()
+        xml = case.fixture()
+        route = dict(source="musicxml@4.0", target=worker.CORE)
+        path = self.failure(route, xml, "unsupported", "SDK.UNSUPPORTED_FORMAT")
+        self.assertEqual(path, "/options/chordReference")
+        for value in (None, "automatic", 1, True, []):
+            self.failure(dict(route, options=dict(chordReference=value)), xml, "invalid", "CHORD_REFERENCE")
+        for reference in ("concert", "written"):
+            opts = dict(chordReference=reference)
+            for fmt, data in ((route["source"], xml), ("mxl@4.0", unmarked_mxl(xml))):
+                req = dict(source=fmt, target=worker.CORE, options=opts)
+                meta, core = convert(req, data)
+                self.assertIn("CHORD_REFERENCE_" + reference.upper(), {w["code"] for w in meta["warnings"]})
+                self.failure(dict(source=worker.CORE, target=fmt), core, "unsupported", "SDK.UNSUPPORTED_FORMAT")
+                for dst in ("ostfp@1.2.0", "ostfp@2.0.0"):
+                    _, project = convert(dict(req, target=dst), data)
+                    h, result = convert(dict(source=dst, target=fmt, options=opts), project)
+                    self.assertEqual(h["report"]["chordReference"], reference)
+                    self.assertEqual(convert(req, result)[1], core)
+        written = dict(route, options=dict(chordReference="written"))
+        _, score = worker.prepare(written, xml)
+        _, converted = worker.prepare(dict(source=worker.CORE, target=route["source"],
+                                           options=dict(chordReference="concert")), score)
+        self.assertIn(b"<root-step>B</root-step><root-alter>-1</root-alter>", converted)
+        self.assertIn(b"<bass-step>D</bass-step>", converted)
+        impossible = xml.replace(b"<root-step>C</root-step>", b"<root-step>C</root-step><root-alter>-2</root-alter>")
+        self.failure(written, impossible, "unsupported", "SDK.UNSUPPORTED_FORMAT")
+
     def test_notation_transpose(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

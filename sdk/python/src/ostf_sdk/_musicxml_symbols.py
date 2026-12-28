@@ -6,6 +6,7 @@ from xml.etree import ElementTree as ET
 
 from . import SdkError
 from ._midi_chords import symbol
+from ._notation_melody import _LETTERS, _NATURAL
 from ._musicxml_tempos import _bars, _bounded
 
 _KINDS = {
@@ -78,9 +79,27 @@ def _read_chord(node, divisions, signature):
     return ticks, label
 
 
-def detach_symbols(root, signature):
+def _shift_label(label, interval, sign):
+    """Transpose spelled root and slash bass independently without changing quality."""
+    if not interval or not any(interval[:2]):
+        return label
+    parts = symbol(label, "", _require)
+
+    def shift(pitch):
+        step = _LETTERS.index(pitch["step"])
+        octaves, dest = divmod(step + sign * interval[0], 7)
+        alter = (_NATURAL[step] + pitch["alter"] + sign * interval[1]
+                 - 12 * octaves - _NATURAL[dest])
+        _require(-2 <= alter <= 2)
+        return _LETTERS[dest] + ("#" if alter > 0 else "b") * abs(alter)
+
+    suffix = label.split("/")[0][1 + abs(parts["root"]["alter"]):]
+    return shift(parts["root"]) + suffix + ("/" + shift(parts["bass"]) if "bass" in parts else "")
+
+
+def detach_symbols(root, signature, intervals, chord_reference):
     shared = [[], []]
-    for part in root.findall("part"):
+    for part, interval in zip(root.findall("part"), intervals):
         divisions = None
         chords, sections = [], []
         for index, bar in enumerate(part.findall("measure")):
@@ -96,7 +115,10 @@ def detach_symbols(root, signature):
                     continue
                 elif child.tag == "harmony":
                     _require(prefix and len(chords) < 4096)
-                    chords.append((index, *_read_chord(child, divisions, signature)))
+                    ticks, label = _read_chord(child, divisions, signature)
+                    if chord_reference == "written":
+                        label = _shift_label(label, interval, 1)
+                    chords.append((index, ticks, label))
                     seen = True
                     bar.remove(child)
                 elif child.tag == "direction":
@@ -139,10 +161,13 @@ def restore_symbols(raw, marks, report):
     return _bounded(raw)
 
 
-def write_symbols(xml, base, marks, report):
+def write_symbols(xml, base, marks, report, chord_reference):
     root = ET.fromstring(xml)
     bars = list(_bars(json.loads(base)))
     measures = root.find("part").findall("measure")
+    # Shared symbols are published in part one, which may be at concert pitch.
+    first = next((row for row in report.get("transpositions", []) if row["part"] == 1), None)
+    interval = (first["diatonic"], first["chromatic"]) if first and chord_reference == "written" else None
     for key, rows in zip(("chord", "section"), marks):
         if not rows:
             continue
@@ -163,7 +188,7 @@ def write_symbols(xml, base, marks, report):
                 _require(offset >= 0)
                 if key == "chord":
                     _require(isinstance(item.get("label"), str))
-                    node = _harmony(item["label"], offset)
+                    node = _harmony(_shift_label(item["label"], interval, -1), offset)
                 else:
                     _require(offset == 0)
                     node = _direction(item.get("name"))

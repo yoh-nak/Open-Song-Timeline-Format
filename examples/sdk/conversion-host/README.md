@@ -521,6 +521,11 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 ### notation-v1
 
+`python examples/sdk/conversion-host/check_notation_harmony.py` · [Chord reference](../musicxml-playback/roundtrip.md#guide) · [移調とコード](../musicxml-playback/roundtrip.md#guide.ja) · [Acordes y transposición](../musicxml-playback/roundtrip.md#guide.es) · [和弦与移调](../musicxml-playback/roundtrip.md#guide.zh)
+
+`python -m ostf_sdk.conversion_demo CLIENT INPUT.musicxml musicxml@4.0 ostfp@2.0.0 --chord-reference concert`
+
+
 `python examples/sdk/conversion-host/check_notation_transpose.py` · [Transposing parts](../musicxml-playback/roundtrip.md#guide) · [移調楽器](../musicxml-playback/roundtrip.md#guide.ja) · [Instrumentos transpositores](../musicxml-playback/roundtrip.md#guide.es) · [移调乐器](../musicxml-playback/roundtrip.md#guide.zh)
 
 `python examples/sdk/conversion-host/check_notation_keys.py` · [Key changes](../musicxml-playback/roundtrip.md#guide) · [調号と転調](../musicxml-playback/roundtrip.md#guide.ja) · [Cambios de tonalidad](../musicxml-playback/roundtrip.md#guide.es) · [调号和转调](../musicxml-playback/roundtrip.md#guide.zh)

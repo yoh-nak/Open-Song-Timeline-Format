@@ -465,7 +465,7 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
         try:
             score = json.loads(_stage_spelling(source, signatures, names, interval).copy_bytes())
         except SdkError as error:
-            if error.code != "SDK.INVALID_ARGUMENT":
+            if error.diagnostic.code != "SDK.INVALID_ARGUMENT":
                 raise
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Cannot represent the written or sounding pitch.") from None
         bind_keys(score, keys)
@@ -532,12 +532,13 @@ def _documents(root, added=None, conversions=None):
         yield single
 
 
-def _import_musicxml(data, *, fallback_bpm=None):
+def _import_musicxml(data, *, fallback_bpm=None, chord_reference=None):
     try:
         root = read_xml(bytes(data))
     except MusicXmlTempoError as error:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", str(error)) from None
-    marks = detach_symbols(root, _signature)
+    intervals = [read_interval(part) for part in root.findall("part")]
+    marks = detach_symbols(root, _signature, intervals, chord_reference)
     # Never repair a malformed or conflicting mark. Only an entirely unmarked
     # score may use a host-supplied quarter-note tempo. Keep raw input for hashes.
     assumed = (fallback_bpm is not None and root.find(".//direction") is None
@@ -550,9 +551,11 @@ def _import_musicxml(data, *, fallback_bpm=None):
     conversions = {}
     steps = detach_steps(root, _signature)
     output, report = _import_root(root, data, conversions)
-    intervals = [read_interval(part) for part in root.findall("part")]
-    _require(not marks[0] or not any(v and v[1] for v in intervals),
-             "Harmony with transposed pitch classes requires an explicit chord reference.")
+    if marks[0] and any(v and any(v[:2]) for v in intervals):
+        if chord_reference not in ("concert", "written"):
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Choose the reference for transposed chords.",
+                           pointer="/options/chordReference")
+        report["chordReference"] = chord_reference
     report_intervals(report, intervals)
     if steps:
         output = restore_steps(output, steps, report)

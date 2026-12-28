@@ -17,7 +17,7 @@ PAIRS = [(s, t) for s in INPUTS for t in (OLD, CURRENT)] + [(OLD, t) for t in IN
 
 def routes():
     return [dict(source=s, target=t, profile=PROFILE, scoreOnly=True, maxParts=8,
-                 options=["syncNotePitches", "syncNoteTiming", "syncNoteSet", "syncLyrics", "lyricSource", "phraseUnits"] if s == OLD else ["fallbackBpm", "projectId"],
+                 options=["syncNotePitches", "syncNoteTiming", "syncNoteSet", "syncLyrics", "lyricSource", "phraseUnits", "chordReference"] if s == OLD else ["fallbackBpm", "projectId", "chordReference"],
                  projection=package.VERSIONS[OLD if s == OLD else t])
             for s, t in PAIRS]
 
@@ -103,7 +103,7 @@ def convert(req, data, require, budget):
     src, dst, opts = req["source"], req["target"], req.get("options", {})
     require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
     if src == OLD:
-        require(set(opts) <= {"syncNotePitches", "syncNoteTiming", "syncNoteSet", "syncLyrics", "lyricSource", "phraseUnits"}, "unsupported", "OPTION", "/options")
+        require(set(opts) <= {"syncNotePitches", "syncNoteTiming", "syncNoteSet", "syncLyrics", "lyricSource", "phraseUnits", "chordReference"}, "unsupported", "OPTION", "/options")
         sync = opts.get("syncNotePitches", False)
         require(type(sync) is bool, "invalid", "OPTION", "/options/syncNotePitches")
         core, path = package.extract(data, src, require, package.LIMITS)
@@ -142,7 +142,8 @@ def convert(req, data, require, budget):
             current = rebuild(current, changes, require, inserted, removed)
         if words:
             current, changed, added = reconcile(current, saved, lines, inserted, require)
-        meta, output = notation.convert(notation.CORE, dst, current, require, {})
+        settings = {k: v for k, v in opts.items() if k == "chordReference"}
+        meta, output = notation.convert(notation.CORE, dst, current, require, settings)
         if words:
             meta["report"].update(changedLyrics=changed, addedLyrics=added)
             if changed or added:

@@ -368,7 +368,7 @@ def serve(reader, writer, *, large=False):
     except Problem as exc:
         status, code, path = exc.status, exc.code, exc.path
     except SdkError as exc:
-        code, path = exc.diagnostic.code, "/"
+        code, path = exc.diagnostic.code, exc.pointer or "/"
         status = {"SDK.RESOURCE_LIMIT": "limit", "SDK.UNSUPPORTED_FORMAT": "unsupported"}.get(code, "invalid")
     except (BadZipFile, DeflateError, ET.ParseError, UnicodeError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
         status, code, path = "invalid", "CONTENT", "/"

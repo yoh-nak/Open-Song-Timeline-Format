@@ -39,7 +39,7 @@ def _projection(raw):
     return score["song"], score["timeline"], voices, notation
 
 
-def checked_export(data):
+def checked_export(data, *, chord_reference=None):
     """Reopen the exact candidate before the CLI creates a destination file."""
     base, rows, marks = split_steps(data)
     output, report = _export_musicxml(base)
@@ -47,10 +47,12 @@ def checked_export(data):
         output = write_steps(output, base, rows)
         report["tempoChangeCount"] = len(rows)
     if any(marks):
-        output = write_symbols(output, base, marks, report)
+        output = write_symbols(output, base, marks, report, chord_reference)
     if rows or any(marks):
         report.update(sourceSha256=sha256(data).hexdigest(), outputSha256=sha256(output).hexdigest())
-    reopened, check = _import_musicxml(output)
+    reopened, check = _import_musicxml(output, chord_reference=chord_reference)
+    if "chordReference" in check:
+        report["chordReference"] = check["chordReference"]
     reopened, replay_rows, replay_marks = split_steps(reopened)
     source_parts = _split_scores(base)
     replay_parts = _split_scores(reopened)

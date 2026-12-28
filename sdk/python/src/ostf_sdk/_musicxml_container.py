@@ -49,17 +49,17 @@ def _unpack(data):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Invalid MXL archive or manifest.") from exc
 
 
-def import_score(data, *, fallback_bpm=None):
+def import_score(data, *, fallback_bpm=None, chord_reference=None):
     if not data.startswith(b"PK"):
-        return _import_musicxml(data, fallback_bpm=fallback_bpm)
+        return _import_musicxml(data, fallback_bpm=fallback_bpm, chord_reference=chord_reference)
     xml = _unpack(data)
-    core, report = _import_musicxml(xml, fallback_bpm=fallback_bpm)
+    core, report = _import_musicxml(xml, fallback_bpm=fallback_bpm, chord_reference=chord_reference)
     return core, dict(report, container="mxl", musicXmlSha256=sha256(xml).hexdigest(),
                       sourceSha256=sha256(data).hexdigest())
 
 
-def export_mxl(data):
-    xml, report = checked_export(data)
+def export_mxl(data, *, chord_reference=None):
+    xml, report = checked_export(data, chord_reference=chord_reference)
     buffer = BytesIO()
     with ZipFile(buffer, "w") as archive:
         archive.writestr(ZipInfo("mimetype"), _TYPE)

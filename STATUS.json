@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationHarmonyV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "b99bc85b685e662d6c7387c55ba16c350a9a8b87",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "b5c39aeade9d3e4d2523b8c3e252d5fe232ad8203fa4d175e9cee7ab456cc946",
+    "localImportZipSha256": "56cd810d213babddc762824a5a35886d189dc9c7cf36a48ee56bde75cd30dd38",
+    "scope": "After 1.1.29: notation-v1 and notation-project-v1 accept chordReference concert or written for transposing instruments in XML/MXL. sdk/python/src/ostf_sdk/_musicxml_symbols.py maps roots and slash bass separately. Existing timing diagrams apply because harmony offsets and durations are unchanged.",
+    "checks": [
+      "Windows x64 isolated wheel worker 99 and one additional mixed-part test, CLI 10, render 5, MusicXML source 40, catalog 13. Verified both second-part-only and repeated maps, rejected conflicting chords.",
+      "Temporary file host plus C++20 client matched 16 transfers through OSTFP 1.2 and 2.0 across both references. Studio a0ea243 readMusicXml copied Cmaj7/E and Bbm unchanged. SDK written reference projected Bbmaj7/D and Abm and restored the written XML. MXL extracted for native read."
+    ],
+    "remaining": "Host must choose the chord reference. Studio a0ea243 ordinary reader does not transpose chord labels. No GUI or macOS arm64 verification. Native defaults remain. PDF recognition excluded.",
+    "next": "Check ordinary DAWproject and singing project routes for uncovered cases. Reproduce the chord comparison via python examples/sdk/conversion-host/check_notation_harmony.py."
+  },
   "conversionNotationTransposeV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "cc0da26026641d990bc925314884d58daff8bbcd",

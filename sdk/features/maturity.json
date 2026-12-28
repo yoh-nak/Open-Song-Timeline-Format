@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 38 transpositions, 30 keys, enharmonic spelling, 256 tempo points and 16 slash chord kinds. Fixed intervals per part, shared concert keys."
+      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 38 transpositions and 30 keys. Choose concert or written chord roots and slash bass. Fixed intervals per part."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。移調38例、長短調30通り、異名同音、速度256点、分数コード16種。移調量は各パートで固定し実音の調を統一。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。移調38例、長短調30通り。コードは実音か記譜音かを指定し、ルートとベースを変換。移調量は各パートで固定。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 38 transposiciones, 30 tonalidades, enarmonía, 256 tempos y 16 tipos de acorde con bajo. Intervalo fijo por parte y tonalidad de concierto común."
+      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 38 transposiciones y 30 tonalidades. Fundamental y bajo escritos o de concierto. Intervalo fijo por parte."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。核对 38 次移调、30 种调、等音异名、256 个速度点和 16 种分数和弦。各声部固定移调量，实音调性统一。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。核对 38 次移调和 30 种调。可选择实音或记谱音，转换根音和低音。各声部固定移调量。"
     ]
   },
   "musicxml": {
