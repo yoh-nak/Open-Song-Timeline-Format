@@ -7,7 +7,7 @@ import json
 import re
 from xml.etree import ElementTree as ET
 
-from . import ByteSequence, SdkError
+from . import ByteSequence, SdkError, _musicxml_drums as drums
 from ._json import parse_json
 from ._musicxml_lyrics import detach_lines, write_lines
 from ._musicxml_keys import detach_keys, staff_interval, report_intervals
@@ -22,7 +22,7 @@ def _unsupported():
 def _score(data):
     """Keep the existing print projection closed to unrendered key signatures."""
     notation, lyrics, title, keys, bpm, meters = _xml_score(data)
-    if keys or staff_interval(notation):
+    if keys or "instruments" in notation or staff_interval(notation):
         raise _unsupported()
     return notation, lyrics, title, bpm, meters
 
@@ -72,9 +72,14 @@ def _xml_score(data):
         keys = detach_keys(score)
         # Review the timing and pitch model independently of written playing indications.
         technical = [(e, _technical(e)) for e in notation["events"] if "technical" in e]
-        canonical = json.dumps(score, separators=(",", ":")).encode()
+        reviewed, kit = drums.review_copy(score) if "instruments" in notation else (score, None)
+        canonical = json.dumps(reviewed, separators=(",", ":")).encode()
         _, _, _, _, _, plan, _, meters, _, ending, repeats, jump, directions = _review(
             canonical, True, True, True)
+        if kit:
+            if technical:
+                raise _unsupported()
+            notation["_midiKeys"] = kit
         for event, value in technical:
             event["technical"] = value
         notation["parts"][0]["name"] = name
@@ -134,6 +139,10 @@ def _note(bar, event, voice, chord, ties, tuplets, piano, beams):
     full = event.get("fullMeasureRest")
     if event["kind"] == "rest":
         ET.SubElement(note, "rest", {"measure": "yes"} if full else {})
+    elif event["kind"] == "unpitched":
+        tone = ET.SubElement(note, "unpitched")
+        _text(tone, "display-step", event["unpitched"]["displayStep"])
+        _text(tone, "display-octave", event["unpitched"]["displayOctave"])
     else:
         written = event["writtenPitch"]
         if not 0 <= written["octave"] <= 9 or written["alter"]["denominator"] != 1:
@@ -146,6 +155,8 @@ def _note(bar, event, voice, chord, ties, tuplets, piano, beams):
     _text(note, "duration", _ticks(event["durationQuarter"]))
     for kind in ties:
         ET.SubElement(note, "tie", type=kind)
+    if event["kind"] == "unpitched":
+        ET.SubElement(note, "instrument", id=event["unpitched"]["instrumentId"])
     _text(note, "voice", voice)
     if not full:
         _text(note, "type", event["value"]["type"])
@@ -157,6 +168,8 @@ def _note(bar, event, voice, chord, ties, tuplets, piano, beams):
         _text(timing, "normal-notes", modification["normal"])
     if "stem" in event:
         _text(note, "stem", event["stem"])
+    if "notehead" in event:
+        _text(note, "notehead", event["notehead"])
     if piano:
         _text(note, "staff", 2 if event["staffId"] == "bass" else 1)
     for level, value in beams:
@@ -218,6 +231,8 @@ def _export_part(data):
     _text(ET.SubElement(root, "work"), "work-title", title)
     parts = ET.SubElement(root, "part-list")
     _text(ET.SubElement(parts, "score-part", id="P1"), "part-name", notation["parts"][0]["name"])
+    if "_midiKeys" in notation:
+        drums.write(parts[0], notation, notation.pop("_midiKeys"))
     part = ET.SubElement(root, "part", id="P1")
     events = defaultdict(list)
     for event in notation["events"]:
@@ -293,6 +308,7 @@ def _export_part(data):
         raise SdkError("SDK.RESOURCE_LIMIT", "MusicXML exceeds 1 MiB.")
     return output, {"reportVersion": 1, "operation": "export-musicxml", "musicXmlVersion": "4.0",
                     "measures": len(notation["measures"]), "voices": len(notation["voices"]),
+                    **({"percussionInstruments": len(notation["instruments"])} if "instruments" in notation else {}),
                     **({"keySignatureCount": len(keys)} if keys else {}),
                     "sourceSha256": sha256(data).hexdigest(), "outputSha256": sha256(output).hexdigest()}
 

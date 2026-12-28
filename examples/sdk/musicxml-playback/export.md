@@ -55,6 +55,19 @@ Antes de guardar se vuelven a leer y comparar tiempos, alturas, pentagramas, not
 
 保存前重新读取候选文件，核对时间、音高、谱表、记谱内容和歌词对应关系。输入、输出和重建的 Core 各限 1 MiB。以前能写出的文件若无法核对，现在会停止保存。不会覆盖已有文件。版本 1 的报告新增 `projectionChecked: true`。[单份乐谱 MXL 和导入](roundtrip.md#guide.zh)适用同一范围。未验证外部编辑器。
 
+### Percussion · 打楽器 · Percusión · 打击乐
+
+- English · One percussion staff, one voice, explicit channel 10. F4 and G5 are staff positions. The example plays MIDI keys 36 and 42. An x head stays on the second hit. Mixed parts and tied percussion are unsupported.
+- 日本語　打楽器1段・1声でMIDI第10チャンネルを明示します。譜面上の位置はF4とG5、再生するMIDI番号は36と42です。2音目の×符頭を保持します。ほかのパートとの混在や打楽器のタイは未対応です。
+- Español · Un pentagrama de percusión y una voz con canal 10 explícito. F4 y G5 indican posiciones gráficas. Suenan las notas MIDI 36 y 42. Se conserva la cabeza en x del segundo golpe. Sin mezcla de partes ni ligaduras de prolongación.
+- 中文 · 单行打击乐谱、单声部，明确指定 MIDI 通道 10。F4 和 G5 表示谱面位置，实际播放 MIDI 36 和 42。保留第二音的叉形符头。不支持混合声部或打击乐延音线。
+
+[check_notation_drums.py](../conversion-host/check_notation_drums.py) · [API](../../../sdk/API_REFERENCE.md)
+
+```sh
+python examples/sdk/conversion-host/check_notation_drums.py
+```
+
 ### [Fingering · 運指 · Digitación · 指法](roundtrip.md#technical)
 
 - English · Preserve plain fingering text and string/fret pairs at each written note. Bends and fingering attributes are unsupported.

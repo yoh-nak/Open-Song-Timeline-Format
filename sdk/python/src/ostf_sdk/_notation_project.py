@@ -23,14 +23,18 @@ def routes():
 
 
 def project_fields(score, writing, require):
-    # The notation importer's closed, pitched subset has no performance state.
+    drums = len(score["tracks"]) == 1 and score["tracks"][0].get("trackType") == "drum"
     fields = {"song", "timeline", "tracks", "harmony", "soundSlots", "resources", "lyrics", "notation", "ppq"}
-    require(set(score) == fields | {"format", "version"} and not score["resources"] and not score["soundSlots"]
+    require(set(score) == fields | {"format", "version"} and not score["resources"] and (drums or not score["soundSlots"])
             and score["notation"]["profileVersion"] == "1.0.0" and 1 <= len(score["tracks"]) <= 8,
             "unsupported", "NOTATION_SUBSET", "/score")
     for i, part in enumerate(score["tracks"]):
         path = f"/tracks/{i}"
         channel = dict(mode="singleChannel", channel=i+1)
+        if drums:
+            require(part.get("midi") == dict(mode="singleChannel", channel=10),
+                    "unsupported", "ROUTING", path)
+            continue
         require(part.get("trackType") == "melodic" and
                 part.get("midi") == (None if writing else channel), "unsupported", "ROUTING", path)
         if writing:
@@ -110,6 +114,8 @@ def convert(req, data, require, budget):
         timing = opts.get("syncNoteTiming", False)
         require(type(timing) is bool, "invalid", "OPTION", "/options/syncNoteTiming")
         score = json.loads(core)
+        if any(t.get("trackType") == "drum" for t in score["tracks"]):
+            require(not opts, "unsupported", "DRUM_SYNC", "/options")
         current = project_fields(score, False, require)
         membership = opts.get("syncNoteSet", False)
         require(type(membership) is bool, "invalid", "OPTION", "/options/syncNoteSet")

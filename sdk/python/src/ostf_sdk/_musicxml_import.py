@@ -7,7 +7,7 @@ import json
 import re
 from xml.etree import ElementTree as ET
 
-from . import SdkError
+from . import SdkError, _musicxml_drums as drums
 from ._musicxml import MusicXmlTempoError, read_metronome, read_xml
 from ._musicxml_keys import bind_keys, read_keys, read_interval, report_intervals
 from ._notation_melody import _stage_spelling
@@ -194,7 +194,7 @@ def _normalize(root, added=None, part_number=1, conversions=None):
                 if "number" not in lyric.attrib:
                     lyric.set("number", "1")
             if item.tag == "note" and item.find("voice") is None:
-                index = list(item).index(duration) + 1 + len(item.findall("tie"))
+                index = list(item).index(duration) + 1 + len(item.findall("tie")) + len(item.findall("instrument"))
                 voice = ET.Element("voice")
                 voice.text = "1"
                 item.insert(index, voice)
@@ -470,7 +470,8 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
     interval = read_interval(part)
     displacement = interval[1] + 12 * interval[2] if interval else 0
     technical = {}
-    staged = _read_notes(part, piano, lines, rests, names, displacement, technical).copy_bytes()
+    rhythm, drum_data = drums.read(root, part)
+    staged = _read_notes(rhythm, piano, lines, rests, names, displacement, technical).copy_bytes()
     score = json.loads(staged)
     if rests:
         # Preserve the existing Core bytes when the automatic rests already match.
@@ -502,6 +503,8 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
     if lines:
         score["notation"]["lyrics"] = lines
         score["lyrics"] = vocal_data(score, lines)
+    if drum_data:
+        drums.bind(score, drum_data)
     score["song"]["title"] = root.findtext("work/work-title")
     score["notation"]["parts"][0]["name"] = name
     # Insert the validated decimal token without a binary floating-point round trip.
@@ -526,6 +529,7 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
                     "regenerated": ["IDs", "480 PPQ", "SDK clip layout"], "projectionChecked": True,
                     **({"keySignatureCount": len(keys)} if keys else {}),
                     **({"addedStemCount": stems} if stems else {}),
+                    **({"percussionInstruments": len(drum_data[0])} if drum_data else {}),
                     "splitNoteCount": splits}
 
 
@@ -604,6 +608,7 @@ def _import_root(root, data, conversions=None):
         if added:
             report["addedPickupRests"] = added
         return output, report
+    _require(root.find(".//unpitched") is None, "Percussion requires a standalone part.")
     documents = list(_documents(root, added, conversions))
     results = [_import_part(doc, data, normalized=True) for doc in documents]
     origins = {json.loads(raw)["timeline"]["barOrigin"] for raw, _ in results}

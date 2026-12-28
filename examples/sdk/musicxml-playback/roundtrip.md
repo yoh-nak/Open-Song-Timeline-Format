@@ -160,6 +160,19 @@ De 1 a 8 partes con una o dos voces cada una. La flauta entra en el segundo puls
 
 [MusicXML 4.0 XSD replay](export.md#en) · Windows x64 · CPython 3.12.14 · lxml 6.1.1 · Machine-assisted translations / 機械翻訳併用 / Traducciones asistidas / 机器辅助翻译
 
+### Percussion · 打楽器 · Percusión · 打击乐
+
+- English · One percussion staff, one voice, explicit channel 10. F4 and G5 are staff positions. The example plays MIDI keys 36 and 42. An x head stays on the second hit. Mixed parts and tied percussion are unsupported.
+- 日本語　打楽器1段・1声でMIDI第10チャンネルを明示します。譜面上の位置はF4とG5、再生するMIDI番号は36と42です。2音目の×符頭を保持します。ほかのパートとの混在や打楽器のタイは未対応です。
+- Español · Un pentagrama de percusión y una voz con canal 10 explícito. F4 y G5 indican posiciones gráficas. Suenan las notas MIDI 36 y 42. Se conserva la cabeza en x del segundo golpe. Sin mezcla de partes ni ligaduras de prolongación.
+- 中文 · 单行打击乐谱、单声部，明确指定 MIDI 通道 10。F4 和 G5 表示谱面位置，实际播放 MIDI 36 和 42。保留第二音的叉形符头。不支持混合声部或打击乐延音线。
+
+[check_notation_drums.py](../conversion-host/check_notation_drums.py) · [API](../../../sdk/API_REFERENCE.md)
+
+```sh
+python examples/sdk/conversion-host/check_notation_drums.py
+```
+
 <a id="technical"></a>
 
 ## Fingering · 運指 · Digitación · 指法

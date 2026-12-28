@@ -2883,6 +2883,35 @@ class Worker(unittest.TestCase):
         release["tick"] += 1
         self.failure(load, worker.midi.encode(model, 1, worker.require), "unsupported", "CHORD_DURATION")
 
+    def test_notation_drums(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))
+        demo["check"]()
+        raw = demo["fixture"]()
+        req = dict(source="musicxml@4.0", target=worker.CORE)
+        reverse = dict(source=worker.CORE, target="musicxml@4.0")
+        _, core = convert(req, raw)
+        chord = raw.replace(b"<note><unpitched><display-step>G", b"<note><chord/><unpitched><display-step>G")
+        chord = chord.replace(b"</measure>", b"<note><rest/><duration>960</duration>"
+                              b"<voice>1</voice><type>half</type></note></measure>")
+        _, simultaneous = convert(req, chord)
+        _, replayed = convert(reverse, simultaneous)
+        self.assertEqual(convert(req, replayed)[1], simultaneous)
+        for key in (1, 128):
+            _, mapped = convert(req, raw.replace(b">43<", f">{key}<".encode()))
+            self.assertEqual(json.loads(mapped)["soundSlots"][1]["midiMapping"]["note"], key-1)
+        for old, new in [(b">43<", b">37<"), (b">43<", b">129<"), (b">43<", b">0<"),
+                         (b">10<", b">9<"), (b'<instrument id="P1-I36"/>', b""),
+                         (b">x<", b">triangle<"), (b"<notehead>", b'<notehead filled="no">')]:
+            (result, body), = replay(frame(dict(req, op="preview"), raw.replace(old, new)))
+            self.assertEqual(result["status"], "unsupported")
+            self.assertFalse(body)
+        score = json.loads(core)
+        score["tracks"][0]["clips"][0]["notes"][0]["soundSlotId"] = "drum42"
+        (result, body), = replay(frame(dict(reverse, op="preview"), json.dumps(score).encode()))
+        self.assertEqual(result["status"], "unsupported")
+        self.assertFalse(body)
+
     def test_notation_technical(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_notation_technical.py"))

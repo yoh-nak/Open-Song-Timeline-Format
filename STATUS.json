@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationPercussionV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "3a1b76ed337b4d5c1171365f1a64cf74d85090d5",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "0b4d69877a30d47cbd879db6feca530cc42444e81bb1e48ae66fbc0c6f2cff4a",
+    "localImportZipSha256": "68155952d8dbd45081cca64b3a026ab1b88460c1d49566d9275dc153bbdb7dbc",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_musicxml_drums,_musicxml_import,_musicxml_export,_musicxml_checked,_notation_project}.py standalone mapped percussion. Staff positions and authored channel-10 keys remain independent. Timing diagrams unchanged.",
+    "checks": [
+      "Windows x64 installed wheel: 127 worker, 10 CLI, 5 render, 40 MusicXML and 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_notation_drums covers missing and duplicate mappings, MIDI boundaries and simultaneous hits. examples/sdk/conversion-host/check_notation_drums.py verified F4/G5, x head, SMF 36/42. Separate source check accepted 8 and rejected 9 simultaneous hits.",
+      "Installed CLI matched. Isolated 7fbdaec src/ui/sdk_conversion.py with temporary ZIP and simulated selections matched C++20 output hashes over XML/MXL through Core 6 and OSTFP 1.2/2.0. Six normalized round trips matched."
+    ],
+    "remaining": "One percussion part, one voice, explicit unique channel-10 assignments. No mixed parts, tied percussion, external rendering, new XSD validation, GUI or macOS arm64 test. Native calls remain. PDF recognition excluded.",
+    "next": "Extend multipart notation bindings for mixed pitched and mapped percussion parts, maintaining distinct slot and instrument IDs."
+  },
   "conversionNotationTechnicalV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "f2cfa847f89f63afd657e76d9551ca8ea3650ca5",

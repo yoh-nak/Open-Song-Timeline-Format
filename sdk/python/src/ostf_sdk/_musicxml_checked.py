@@ -34,9 +34,9 @@ def _projection(raw):
             span[endpoint]["eventId"] = positions[span[endpoint]["eventId"]]
         if "eventIds" in span:
             span["eventIds"] = [positions[key] for key in span["eventIds"]]
-    voices = [[(n["pitch"], n["start"], n["duration"]) for n in track["clips"][0]["notes"]]
+    voices = [[(n.get("pitch", n.get("soundSlotId")), n["start"], n["duration"]) for n in track["clips"][0]["notes"]]
               for track in score["tracks"]]
-    return score["song"], score["timeline"], voices, notation
+    return score["song"], score["timeline"], voices, notation, score["soundSlots"]
 
 
 def checked_export(data, *, chord_reference=None):

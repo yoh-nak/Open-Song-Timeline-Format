@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 38 transpositions and 30 keys. Choose concert or written chord roots and slash bass. Fixed intervals per part. Fingerings and string/fret on ties."
+      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 38 transpositions, 30 keys, written/concert chords, fingerings, string/fret. One percussion staff, channel 10, x heads."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。移調38例、長短調30通り。コードは実音か記譜音かを指定し、ルートとベースを変換。移調量は各パートで固定。 タイ付き音符の運指順・弦・フレットを保持。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。移調38例、長短調30通り。実音・記譜音のコード、運指、弦・フレット。打楽器1段・1声、第10チャンネルと×符頭を保持。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 38 transposiciones y 30 tonalidades. Fundamental y bajo escritos o de concierto. Intervalo fijo por parte. Digitación y cuerda/traste en ligaduras."
+      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 38 transposiciones, 30 tonalidades, acordes escritos o de concierto, digitación, cuerda/traste. Percusión en canal 10 y cabezas en x."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。核对 38 次移调和 30 种调。可选择实音或记谱音，转换根音和低音。各声部固定移调量。 保留延音线音符上的指法顺序、弦号与品位。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。38 次移调、30 种调、记谱和实音和弦、指法、弦号和品位。单行打击乐保留第 10 通道及叉形符头。"
     ]
   },
   "musicxml": {
@@ -572,19 +572,19 @@
     "target": "../../examples/sdk/musicxml-playback/export.md#export{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
-      "Develop Python CLI, Windows x64. MusicXML 4.0 XSD and Verovio 5.6.0, 118 grouped tuplets and 46 silent pickups. MXL replay. No DAW or audio test. Plain fingerings and string/fret replayed."
+      "Windows x64 Python CLI. XSD and Verovio 5.6.0 for 118 tuplet and 46 pickup cases. MXL, fingering and string/fret replay. One mapped percussion staff via CLI. No DAW or audio test."
     ],
     "ja": [
       "MusicXML 4.0 · Python CLI書出",
-      "開発版Python CLI · Windows x64。MusicXML 4.0 XSDとVerovio 5.6.0で変拍子の連符118通り・休符の弱起46通りを確認。MXL往復済み。DAW・音声未検証。 運指と弦・フレットをCLIで往復。"
+      "開発版Python CLI · Windows x64。XSDとVerovio 5.6.0で連符118通り・休符の弱起46通りを確認。MXL、運指、弦・フレット、打楽器1段を往復。DAW・音声未検証。"
     ],
     "es": [
       "MusicXML 4.0 · Exportación CLI de Python",
-      "CLI Python en desarrollo, Windows x64. XSD MusicXML 4.0 y Verovio 5.6.0, 118 grupos y 46 anacrusas en silencio. MXL verificado. Sin DAW ni audio. Digitación y cuerda/traste verificados."
+      "CLI Python Windows x64. XSD y Verovio 5.6.0 en 118 grupos y 46 anacrusas. MXL, digitación, cuerda/traste y un pentagrama de percusión. Sin DAW ni audio."
     ],
     "zh": [
       "MusicXML 4.0 · Python CLI 导出",
-      "开发版 Python CLI · Windows x64。用 MusicXML 4.0 XSD 和 Verovio 5.6.0 验证 118 种分组连音及 46 种休止弱起。已验证 MXL 往返。未测试 DAW 或音频。 CLI 往返验证指法、弦号和品位。"
+      "Windows x64 Python CLI。XSD 和 Verovio 5.6.0 验证 118 种连音和 46 种休止弱起。往返验证 MXL、指法、弦号和品位及单行打击乐。未测 DAW 或音频。"
     ]
   },
   "layout": {
