@@ -1,4 +1,6 @@
 #pragma once
+#include <cstdint>
+#include <vector>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -117,6 +119,53 @@ public:
         }
         return classifyTriad(energy, frames, gate);
     }
+};
+
+struct TriadSpan {
+    std::int64_t start, duration;
+    int root, third;
+};
+
+// Fixed tempo only. A rejected window always breaks continuity, even
+// when its duration rounds to zero ticks.
+class TriadTimeline {
+    double rate_, ticksPerSecond_;
+    std::int64_t end_ = 0;
+    bool connected_ = false;
+    std::vector<TriadSpan> spans_;
+
+    std::int64_t tick(std::int64_t sample) const {
+        const double value = sample * ticksPerSecond_ / rate_;
+        if (!(value < 0x1p63)) throw std::overflow_error("Tick outside signed 64-bit range");
+        return std::llround(value);
+    }
+public:
+    TriadTimeline(double sampleRate, int ppq, double bpm)
+        : rate_(sampleRate), ticksPerSecond_(bpm / 60 * ppq) {
+        if (!(rate_ >= 8000 && rate_ <= 384000 && ppq > 0 &&
+              ticksPerSecond_ > 0 && std::isfinite(ticksPerSecond_)))
+            throw std::invalid_argument("Invalid timeline clock");
+    }
+
+    void append(std::int64_t start, std::int64_t end, const TriadEstimate& estimate) {
+        if (start < end_ || end <= start) throw std::invalid_argument("Unordered audio range");
+        const auto a = tick(start), b = tick(end);
+        const bool found = estimate.status == TriadStatus::detected;
+        if (found && (estimate.root < 0 || estimate.root > 11 ||
+                      (estimate.third != 3 && estimate.third != 4)))
+            throw std::invalid_argument("Invalid triad");
+        if (found && b > a) {
+            if (connected_ && !spans_.empty() && start == end_ && spans_.back().root == estimate.root &&
+                spans_.back().third == estimate.third)
+                spans_.back().duration = b - spans_.back().start;
+            else
+                spans_.push_back({a, b - a, estimate.root, estimate.third});
+        }
+        connected_ = found && b > a;
+        end_ = end;
+    }
+
+    const std::vector<TriadSpan>& spans() const noexcept { return spans_; }
 };
 
 } // namespace ostf::theory

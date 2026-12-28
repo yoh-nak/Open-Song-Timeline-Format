@@ -3,7 +3,7 @@ import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
 import {indexPitchRange} from "./scales.mjs";
-import {orderTones,distributeVoices,compactVoicing,splitVoicing,assignCourses,
+import {tonePolicy,orderTones,distributeVoices,compactVoicing,splitVoicing,assignCourses,
         planFingering,courseOptions,rankGrips} from "./voices.mjs";
 
 const ctx={};
@@ -69,3 +69,19 @@ for (const fail of [()=>orderTones([NaN]),()=>distributeVoices([60],0),
   ()=>splitVoicing([60],{cost:()=>Infinity}),()=>planFingering([-1]),()=>assignCourses([60],[128]),
   ()=>courseOptions([0,0],tuning),()=>rankGrips([0],tuning,{priority:()=>NaN})]) assert.throws(fail,RangeError);
 console.log(count,"part allocations, range, barre, tuning and beam checks OK");
+
+for (const compile of [tonePolicy,api.tonePolicy]) {
+  const rules=[{min:14,priority:7,omit:6,low:2},{priority:1,omit:2}];
+  const policy=compile(rules,{below:50,limited:.5});
+  rules[0].priority=0;
+  const test=policy.weights([0,2,14],2);
+  assert.deepEqual([...test.priorities],[1,1,7]);
+  assert.deepEqual([...test.omission],[1,1,3]);
+  assert.equal(policy.weights([14]).omission[0],6);
+  assert.equal(policy.penalty(46,14),8);
+  assert.equal(policy.penalty(46,2),0);
+  assert.equal(policy.penalty(55,14),0);
+  assert.throws(()=>compile([{priority:1,omit:-1}]));
+  assert.throws(()=>compile([{min:3,priority:1,omit:2}]).weights([2]));
+  assert.throws(()=>policy.weights([128]));
+}

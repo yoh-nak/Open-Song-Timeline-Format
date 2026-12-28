@@ -38,6 +38,20 @@ int main() {
         try { fn(); } catch (const std::invalid_argument&) { return; }
         assert(false);
     };
+    TriadTimeline timeline(44100, 961, 120);
+    timeline.append(0,22050,result);
+    timeline.append(22050,44100,result);
+    timeline.append(44100,44101,{});
+    timeline.append(44101,66150,result);
+    auto minor = result;
+    minor.third = 3;
+    timeline.append(66150,88200,minor);
+    timeline.append(88201,110250,minor);
+    const auto& spans = timeline.spans();
+    assert(spans.size()==4 && spans[0].duration==1922 && spans[1].start==1922);
+    assert(spans[2].third==3 && spans[3].start==3844);
+    rejects([&]{ timeline.append(0,100,result); });
+    rejects([]{ (void)TriadTimeline(8000,0,120); });
     rejects([]{ (void)TriadAnalyzer(7999); });
     rejects([&]{ bank.analyze(nullptr,1,1); });
     x[12000] = std::numeric_limits<float>::quiet_NaN();

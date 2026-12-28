@@ -1,4 +1,4 @@
-# Voices and fretted courses · Theory 0.17.0-rc.1
+# Voices and fretted courses · Theory 0.18.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -74,6 +74,24 @@ Reparte las notas entre dos manos o asigna una línea a cada intérprete. Un ord
 
 <a id="api"></a>
 ## API
+
+Use an interval policy to retain important tones when players are limited. A compound second can carry a different cost from a simple second.
+人数が限られるときに残したい構成音を指定します。長2度と長9度に別々の重みを設定できます。
+Define qué notas conservar con pocos intérpretes. Una segunda y una novena pueden tener costes distintos.
+演奏人数有限时，可指定优先保留的和弦音。二度和九度可设置不同权重。
+
+`tonePolicy(bands,{below=0,limited=1}={}) → {weights,penalty}` copies a nonempty ordered array. First match wins. Each band has inclusive semitone bounds min and max (default 0–127), optional zero-based index (0–127, default -1 for any), finite priority and nonnegative omission cost omit, plus optional nonnegative low cost per semitone.
+- `weights(intervals,capacity=intervals.length) → {priorities,omission}` accepts up to 128 integer intervals 0–127. When capacity (integer 0–128) is smaller than the input length, multiply omission costs by limited (0–1). Pass priorities to orderTones and omission to evaluateVoicing.
+- `penalty(note,interval) → number` ignores index-specific bands. Multiply the distance below the threshold (integer 0–128) by low. Use directly with placeChordTone. Invalid numeric values and uncovered intervals raise RangeError.
+
+```js
+import {tonePolicy} from "./voices.mjs";
+const policy=tonePolicy([{min:14,priority:7,omit:6,low:2},{priority:1,omit:2}],{below:50,limited:.5});
+console.log(policy.weights([0,2,14],2),policy.penalty(46,14));
+// semitones    0  2 14
+// priorities   1  1  7
+// omission     1  1  3     penalty 8
+```
 
 Import [voices.mjs](voices.mjs) or rebuild the [embedded script](embed.mjs) with this additional module. No file migration or CLI change. MIDI keys are integers 0–127. Provide tuning in physical course order. Models use fret geometry and supplied costs. They cannot certify comfort or technique. Use searches on a control thread.
 

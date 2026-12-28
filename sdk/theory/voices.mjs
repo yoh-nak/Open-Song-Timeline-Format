@@ -9,6 +9,40 @@ function pitches(notes,max=128) {
 }
 const sorted=notes=>[...new Set(notes)].sort((a,b)=>a-b);
 
+// Compile caller-supplied interval bands once, keeping compound intervals distinct.
+export function tonePolicy(bands,{below=0,limited=1}={}) {
+  bounded(below,0,128);
+  if (!Array.isArray(bands)||!bands.length||!Number.isFinite(limited)||limited<0||limited>1)
+    throw RangeError("Invalid tone policy");
+  const rules=Array.from(bands,({min=0,max=127,index=-1,priority,omit,low=0})=>{
+    bounded(min,0,127);
+    bounded(max,min,127);
+    bounded(index,-1,127);
+    if (![priority,omit,low].every(Number.isFinite)||omit<0||low<0||!Number.isFinite(low*below))
+      throw RangeError("Invalid tone costs");
+    return {min,max,index,priority,omit,low};
+  });
+  function match(interval,i) {
+    bounded(interval,0,127);
+    const rule=rules.find(r=>(r.index===-1||r.index===i)&&interval>=r.min&&interval<=r.max);
+    if (!rule) throw RangeError("Uncovered interval");
+    return rule;
+  }
+  return Object.freeze({
+    weights(intervals,capacity=intervals.length) {
+      pitches(intervals);
+      bounded(capacity,0,128);
+      const selected=intervals.map(match);
+      return {priorities:selected.map(r=>r.priority),
+        omission:selected.map(r=>r.omit*(capacity<intervals.length?limited:1))};
+    },
+    penalty(note,interval) {
+      bounded(note,0,127);
+      return Math.max(0,below-note)*match(interval,-1).low;
+    }
+  });
+}
+
 export function orderTones(weights,{defer=-1,count=weights.length}={}) {
   if (!Array.isArray(weights)||!Array.from(weights).every(Number.isFinite)) throw RangeError("Expected weights");
   bounded(defer,-1,weights.length-1);
