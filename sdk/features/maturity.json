@@ -425,19 +425,19 @@
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Windows x64 · OSTFP 1.2/2.0 audio, notes, pan, sends, PCM24, drums, silence. Core 5.2/6 and OSTFP mix. Loops and 3-point warp replay, 256 regions, flat nested/shared clips. DAWs untested."
+      "Windows x64 · OSTFP 1.2/2.0 audio, notes, pan, sends, PCM24, drums, silence. Core 5.2/6 and OSTFP mix. Loops and 3-point warp replay, 256 regions, nested/shared WAV replay. DAWs untested."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Windows x64 · OSTFP 1.2・2.0で録音・音符・ミキサーを往復。パン、センド、PCM24、ドラム、無音位置。Core 5.2・6.0とOSTFPからミックスと音符ループを書出。対応表でループと3点伸縮を復元。録音は計256区間。入れ子と共有録音は展開。外部DAW未検証。"
+      "Windows x64 · OSTFP 1.2・2.0で録音・音符・ミキサーを往復。パン、センド、PCM24、ドラム、無音位置。Core 5.2・6.0とOSTFPからミックスと音符ループを書出。対応表でループと3点伸縮を復元。録音は計256区間。WAVの入れ子・共有参照は対応表で復元。外部DAW未検証。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "Windows x64 · OSTFP 1.2/2.0 audio, notas, panorama, envíos, PCM24, batería y silencio. Core 5.2/6 y OSTFP mezcla. Bucles, ajuste de 3 puntos, 256 tramos y clips anidados expandidos. DAW sin probar."
+      "Windows x64 · OSTFP 1.2/2.0 audio, notas, panorama, envíos, PCM24, batería y silencio. Core 5.2/6 y OSTFP mezcla. Bucles, ajuste de 3 puntos, 256 tramos y grupos WAV recuperables. DAW sin probar."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Windows x64 · OSTFP 1.2/2.0 往返音频、音符和混音。支持声像、发送、PCM24、鼓轨和静音下限。Core 5.2/6 和 OSTFP 导出当前混音和音符循环。可凭映射恢复循环和三点伸缩，音频区间最多 256 个。嵌套片段和共享录音展开。未测外部 DAW。"
+      "Windows x64 · OSTFP 1.2/2.0 往返音频、音符和混音。支持声像、发送、PCM24、鼓轨和静音下限。Core 5.2/6 和 OSTFP 导出当前混音和音符循环。可凭映射恢复循环和三点伸缩，音频区间最多 256 个。可凭映射恢复 WAV 嵌套和共享引用。未测外部 DAW。"
     ]
   },
   "restore-host": {

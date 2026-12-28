@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: MIT
 """Exchange editable two-point source maps or explicitly print selected region edits."""
 from base64 import b64decode
+from copy import deepcopy
+import json
 from fractions import Fraction
 from hashlib import sha256
 from xml.etree import ElementTree as ET
 
 from . import _arrangement_archive as archive
-from ._daw_timing import warp_window
+from ._daw_timing import inspect as inspect_timing, warp_window
 from ._clip_render import render_clips
 from ._dawproject import beat
 from ._legacy_production import Window
@@ -65,6 +67,102 @@ def check_warp(clip, require, path, printing, *, split=False):
         for point in points:
             exact = Fraction(point.get("contentTime")) * rate
             require(abs(exact-round(exact)) <= Fraction(1, 10**6), "unsupported", "FRAME_GRID", path)
+
+
+def _plain_group(group):
+    """Only self-contained native audio. Never permit routing overrides or external references."""
+    ids = {node.get("id") for node in group.iter("Audio") if node.get("id")}
+    return (group.tag == "Clips" and group.find(".//Audio") is not None and
+            all(node.tag in ("Clips", "Clip", "Audio", "File") and "track" not in node.attrib
+                and "loopStart" not in node.attrib
+                and ("reference" not in node.attrib or node.get("reference") in ids)
+                for node in group.iter()))
+
+
+def capture_layout(root):
+    layouts = {}
+    for lane in root.findall("Arrangement/Lanes/Lanes"):
+        groups = lane.findall("Clips")
+        if len(groups) != 1 or not _plain_group(groups[0]):
+            continue
+        group = groups[0]
+        if group.find(".//Clip/Clips") is not None or group.find(".//Clip[@reference]") is not None:
+            layouts[lane.get("track")] = deepcopy(group)
+    return layouts
+
+
+def describe_layout(layouts, regular, descriptors, report, warn):
+    groups = {}
+    for key, group in layouts.items():
+        if key not in regular or not regular[key][1]:
+            continue
+        for file in group.iter("File"):
+            source = descriptors.get(file.get("path"))
+            if source is None:
+                warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+                return
+            file.set("path", "audio/"+source["sha256"]+".wav")
+        groups[regular[key][0]] = archive.tree(group)
+    if groups:
+        snapshot = dict(sourceSha256=report["outputSha256"], groups=groups)
+        if len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
+            report["audioLayoutSnapshot"] = snapshot
+        else:
+            warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+
+
+def restore_layout(snapshot, data, root, model, targets, ppq, large, require):
+    """Reproject the supplied grouping independently and compare every native window."""
+    path = "/options/audioLayoutSnapshot"
+    require(isinstance(snapshot, dict) and set(snapshot) == {"sourceSha256", "groups"}
+            and isinstance(snapshot["groups"], dict) and snapshot["groups"]
+            and len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384,
+            "invalid", "LAYOUT_SNAPSHOT", path)
+    digest = snapshot["sourceSha256"]
+    require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
+            "invalid", "LAYOUT_DIGEST", path)
+    require(digest == sha256(data).hexdigest(), "stale", "LAYOUT_SOURCE", path+"/sourceSha256")
+
+    def decode(item, depth=0):
+        require(depth < 24 and isinstance(item, list) and len(item) == 3 and isinstance(item[0], str)
+                and isinstance(item[1], dict) and all(isinstance(v, str) for v in item[1].values())
+                and isinstance(item[2], list), "invalid", "LAYOUT_SNAPSHOT", path)
+        node = ET.Element(item[0], item[1])
+        node.extend(decode(x, depth+1) for x in item[2])
+        return node
+
+    def signature(group):
+        rows = []
+        for clip in group:
+            audio = clip.find("Audio")
+            require(audio is not None and clip.get("contentTimeUnit") == "seconds"
+                    and clip.get("fadeTimeUnit", "beats") == "beats" and group.get("timeUnit", "beats") == "beats",
+                    "unsupported", "LAYOUT_CLIP", path)
+            rate = int(audio.get("sampleRate"))
+            times = [Fraction(clip.get(k, "0"))*ppq for k in ("time", "duration", "fadeInTime", "fadeOutTime")]
+            times.append(Fraction(clip.get("playStart", "0"))*rate)
+            require(all(abs(round(t)-t) <= Fraction(1, 10**6) for t in times), "unsupported", "LAYOUT_GRID", path)
+            rows.append((audio.find("File").get("path"), rate, clip.get("enable") != "false", *map(round, times)))
+        return rows
+
+    checks = {}
+    for channel, item in snapshot["groups"].items():
+        require(channel in targets, "invalid", "LAYOUT_CHANNEL", path)
+        group = targets[channel]
+        lane = next(l for l in root.findall("Arrangement/Lanes/Lanes") if group in l)
+        original = decode(item)
+        require(_plain_group(original), "unsupported", "LAYOUT_CLIP", path)
+        checks[lane.get("track")] = signature(group)
+        lane.insert(list(lane).index(group), original)
+        lane.remove(group)
+    # Validate the complete grammar, IDs, references and WAV bindings before interpreting options.
+    _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
+    inspect_timing(projected, archive.step_clock, require, resolve=True)
+    for key, expected in checks.items():
+        groups = [g for lane in projected.findall("Arrangement/Lanes/Lanes") if lane.get("track") == key
+                  for g in lane.findall("Clips")]
+        require(len(groups) == 1 and signature(groups[0]) == expected, "unsupported", "LAYOUT_REPLAY", path)
+    return len(checks)
 
 
 def split_warp(clip, window, require, path):

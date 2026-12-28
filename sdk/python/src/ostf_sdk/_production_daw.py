@@ -283,7 +283,7 @@ def convert(req, data, score, path, budget, require):
     zero_floor = zero_gain_policy(opts, require)
     mapped = []
     allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints", "allowNoteOnly",
-               "zeroGainAtMinus100Db", "mixSnapshot", "noteLoopTicks", "audioLoopSnapshot", "warpSnapshot"}
+               "zeroGainAtMinus100Db", "mixSnapshot", "noteLoopTicks", "audioLoopSnapshot", "warpSnapshot", "audioLayoutSnapshot"}
     if legacy:
         allowed.add("omitHostExtensions")
     require(set(opts) <= allowed and "trackIds" not in req,
@@ -492,6 +492,10 @@ def convert(req, data, score, path, budget, require):
         window = actual[indices[clip]]
         require((window["startFrame"], window["frameCount"]) == (start, count),
                 "unsupported", "SOURCE_WINDOW", rp)
+    if "audioLayoutSnapshot" in opts:
+        require(not edits, "unsupported", "LAYOUT_RENDER", "/options/audioLayoutSnapshot")
+        meta["report"]["restoredAudioLayouts"] = timing.restore_layout(
+            opts["audioLayoutSnapshot"], data, root, model, targets, ppq, large, require)
     if "warpSnapshot" in opts:
         require(not edits, "unsupported", "WARP_RENDER", "/options/warpSnapshot")
         meta["report"]["restoredWarps"] = timing.restore_warps(

@@ -1165,7 +1165,32 @@ class Worker(unittest.TestCase):
                 self.assertIn("CLIP_TIMING_RESOLVED", {w["code"] for w in h["warnings"]})
                 _, out = convert(dict(source=fmt, target=worker.DAW, options=dict(profile=opts["profile"])), pack)
                 _, replay = convert(req, out)
-                for raw in (pack, replay):
+                snapshot = h["report"]["audioLayoutSnapshot"]
+
+                def restore(layout):
+                    return dict(source=fmt, target=worker.DAW, options=dict(profile=opts["profile"],
+                                                                            audioLayoutSnapshot=layout))
+
+                checked, grouped = convert(restore(snapshot), pack)
+                self.assertEqual(checked["report"]["restoredAudioLayouts"], 1)
+                with ZipFile(BytesIO(grouped)) as z:
+                    root = ET.fromstring(z.read("project.xml"))
+                    if kind == "nested":
+                        outer = root.find(".//Clip[Clips]")
+                        self.assertEqual(outer.get("time"), "1")
+                        self.assertEqual(outer.find("Clips/Clip").get("time"), "0.5")
+                    else:
+                        self.assertIsNotNone(root.find(".//Audio[@id='shared']"))
+                        self.assertEqual(root.find(".//Clip[@reference='shared']").get("playStop"), "0.35")
+                _, recovered = convert(req, grouped)
+                self.failure(restore(dict(snapshot, sourceSha256="0"*64)), pack, "stale", "LAYOUT_SOURCE")
+                altered = json.loads(json.dumps(snapshot))
+                group = next(iter(altered["groups"].values()))
+                group[2][0][1]["time"] = "1.0"
+                self.failure(restore(altered), pack, "unsupported", "LAYOUT_REPLAY")
+                group[1]["track"] = "other"
+                self.failure(restore(altered), pack, "unsupported", "LAYOUT_CLIP")
+                for raw in (pack, replay, recovered):
                     with ZipFile(BytesIO(raw)) as z, ZipFile(BytesIO(src)) as old:
                         wave, = [n for n in z.namelist() if n.endswith(".wav")]
                         self.assertEqual(z.read(wave), old.read("audio/take.wav"))

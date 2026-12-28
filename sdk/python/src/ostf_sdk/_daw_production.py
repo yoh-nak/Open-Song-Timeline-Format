@@ -81,6 +81,7 @@ def convert(req, data, budget, require):
     issues = []
     flatten = opts.get("resolveClipTiming", False)
     require(type(flatten) is bool, "invalid", "OPTION", "/options/resolveClipTiming")
+    layouts = timing.capture_layout(root) if flatten else {}
     timing_info = {}
     if flatten:
         timing_info = clip_timing.inspect(root, archive.step_clock, require, resolve=True)
@@ -341,6 +342,8 @@ def convert(req, data, budget, require):
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
                   audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
+    if layouts:
+        timing.describe_layout(layouts, regular, descriptors, report, warn)
     if timing_info:
         report["clipTiming"] = timing_info
         for key, loss in (("audioReferences", "shared audio references"), ("playStops", "playStop and unused tails"),

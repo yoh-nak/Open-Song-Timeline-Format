@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawLayoutV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "bd2db357c915f332a837ac41c852ffcc8337c103",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "2d2ea29259a16f613675b3e3d79e182cda079591463fd34be02629002d7c1e6d",
+    "localImportZipSha256": "b53e4f05e36b79facc8f5a73cbdf567f6e5364320a8132920c53ba012ff03183",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_production_timing,_daw_production,_production_daw,conversion_worker,conversion_demo}.py audioLayoutSnapshot restores native WAV group structure while retaining flat session playback. Existing source window diagrams apply.",
+    "checks": [
+      "Windows x64: 114 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py -k production_clip_timing: nested start, local Audio ID, playStop and exact WAV in both OSTFP editions. Stale, altered time and track overrides rejected.",
+      "Temporary host from the 00ecea0 checkout and C++20 matched eight transfers via OSTFP 1.2 and 2.0 for nested and shared native WAV examples."
+    ],
+    "remaining": "Requires unchanged package and separate snapshot. Native WAV only, self-contained group, no cross-track or loop/warp grouping. Installed GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare native export paths with the current host and exercise clip-local automation with resolved timing."
+  },
   "conversionDawWarpSnapshotV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "042c2dfd122ae0c6b0be002ca3b091dac3798ff9",

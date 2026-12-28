@@ -58,6 +58,7 @@ def main():
     parser.add_argument("--meter-bytes", nargs=2, type=int, metavar=("CLOCKS", "THIRTY_SECONDS"))
     parser.add_argument("--note-loop", action="append", nargs=2, metavar=("CLIP_ID", "TICKS"))
     parser.add_argument("--split-warp-markers", action="store_true")
+    parser.add_argument("--audio-layout-snapshot", type=_snapshot_object, help="JSON audioLayoutSnapshot from production import")
     parser.add_argument("--warp-snapshot", type=_snapshot_object, help="JSON warpSnapshot from production import")
     parser.add_argument("--audio-loop-snapshot", type=_snapshot_object,
                         help="JSON audioLoopSnapshot returned on DAWproject import")
@@ -152,6 +153,8 @@ def main():
             fields.setdefault("options", {})["fallbackBpm"] = args.fallback_bpm
         if args.split_warp_markers:
             fields.setdefault("options", {})["splitWarpMarkers"] = True
+        if args.audio_layout_snapshot is not None:
+            fields.setdefault("options", {})["audioLayoutSnapshot"] = args.audio_layout_snapshot
         if args.warp_snapshot is not None:
             fields.setdefault("options", {})["warpSnapshot"] = args.warp_snapshot
         if args.audio_loop_snapshot is not None:
