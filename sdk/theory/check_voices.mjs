@@ -1,4 +1,4 @@
-import {planGrips,gripProfile,transposeGrip,describeGrip,inspectGrip,compactGrip,compareGrips,gripVariants} from "./voices.mjs";
+import {planCourses,planCourseParts,rankByDiversity,planGrips,gripProfile,transposeGrip,describeGrip,inspectGrip,compactGrip,compareGrips,gripVariants} from "./voices.mjs";
 import assert from "node:assert/strict";
 import {execFileSync,spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
@@ -187,3 +187,45 @@ console.log("Sounding pitches, omissions and extra tones passed");
     assert.equal(run({...query,gripPlan:{...gripPlan,...invalid}}).status,1);
 }
 console.log("Template transposition, profiled search and JSON v8 passed");
+
+{
+  const tuning=[48,55,62,69],tones=[0,4,7];
+  const options={minNotes:2,maxNotes:2,maxFret:12,courseSpan:1,positionGap:7,
+    weights:{coverage:30,center:-.65,width:-.3,highest:-.4,bass:4},lo:48,hi:81};
+  const variants=[{shift:-6},{shift:6,bassIndex:1}];
+  for(const lib of [{planCourses,planCourseParts,rankByDiversity},api]){
+    const best=lib.planCourses(0,tones,tuning,{...options,...variants[0]}).best;
+    assert.equal(best.notes.length,2);
+    assert.equal(best.active[1].course-best.active[0].course,1);
+    const two=lib.planCourseParts(0,tones,tuning,{...options,variants,attempts:2,players:2,spacing:12});
+    assert.equal(two.parts.length,2);
+    assert.equal(two.truncated,false);
+    assert(two.parts[0].notes[0]<two.parts[1].notes[0]);
+    const only={minNotes:2,maxNotes:2,start:8,maxFret:8,openOnly:[0]};
+    assert.equal(lib.planCourses(0,[0,4],[48,56],{...only,positionGap:7}).best,null);
+    assert.deepEqual(Array.from(lib.planCourses(0,[0,4],[48,56],only).best.notes),[48,64]);
+    const tie=lib.planCourses(0,[0],[36],{maxFret:24,lo:36,hi:60});
+    assert.equal(tie.best.notes[0],36);
+    assert.equal(lib.planCourses(0,[0],[36],{maxFret:24,lo:36,hi:60,shift:0}).best.notes[0],48);
+    assert.equal(lib.planCourseParts(0,[0],[48],{maxFret:0,players:2,allowRepeat:false}).parts,null);
+    assert.equal(lib.planCourseParts(0,tones,tuning,{limit:1}).truncated,true);
+    assert.throws(()=>lib.planCourses(0,tones,tuning,{weights:{unknown:4}}),{name:"RangeError"});
+    assert.throws(()=>lib.planCourseParts(0,tones,tuning,{variants:[{shift:NaN}]}),{name:"RangeError"});
+    const items=[{notes:[48],group:"a",score:5},{notes:[49],group:"a",score:4},{notes:[60],group:"b",score:2}];
+    const ranked=lib.rankByDiversity(items,{first:1,newGroup:3,distance:.5,cap:2});
+    assert.deepEqual(Array.from(ranked,x=>x.index),[0,2,1]);
+    assert.equal(ranked[0].score,6);
+    assert.throws(()=>lib.rankByDiversity(items,{cap:-1}),{name:"RangeError"});
+  }
+  const courseParts={...options,tuning,variants,attempts:2,players:2,spacing:12};
+  const query={version:"ostf.preferences/9",chord:{label:"C"},courseParts};
+  const run=req=>spawnSync(process.execPath,[fileURLToPath(new URL("./preferences.mjs",import.meta.url))],
+    {input:JSON.stringify(req),encoding:"utf8"});
+  const reply=run(query);
+  assert.equal(reply.status,0,reply.stdout);
+  assert.deepEqual(JSON.parse(reply.stdout).result.courseParts,planCourseParts(0,tones,tuning,courseParts));
+  assert.equal(run({...query,version:"ostf.preferences/8"}).status,1);
+  for(const invalid of [{limit:500001},{variants:[{unknown:true}]},{score:1},{tuning:[]}])
+    assert.equal(run({...query,courseParts:{...courseParts,...invalid}}).status,1);
+}
+console.log("Course ranking, performers, diversity and JSON v9 passed");

@@ -1,4 +1,4 @@
-# Voices and fretted courses · Theory 0.24.0-rc.1
+# Voices and fretted courses · Theory 0.25.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -212,6 +212,46 @@ const {frets}=transposeGrip(shape.frets,0,2);
 const {items}=planGrips(frets,[40,45,50,55,59,64],2,[0,4,7],
   {anchor:0,library:[shape],search:false});
 if (items[0].frets.join()!==",5,4,2,3,2") throw Error("unexpected position");
+```
+
+[Module, embedded and JSON checks](check_voices.mjs)
+
+## Course ensembles · 弦楽器の合奏 · Conjuntos de cuerda · 弦乐合奏
+
+A DAW can distribute a chord among performers, constrain simultaneous stops and rank alternatives by coverage and register. A browser can reward diverse alternatives without executable scoring callbacks.
+DAWで弦楽器の重音を選び、音域と構成音の充足度から奏者ごとの配置を決められます。候補一覧では似た配置が続かないように加点できます。
+Un DAW puede repartir un acorde entre intérpretes según el registro y las notas cubiertas. La lista puede premiar alternativas distintas.
+宿主可以根据音域与和弦音覆盖率分配各声部，限制双音的指位距离，并优先展示不同的配置。
+
+### ostf.preferences/9
+
+Pass one request on stdin to `node preferences.mjs`. Versions 1–8 reject the optional courseParts field. It takes tuning and the planCourseParts options below except assignment. The chord supplies the root and ordered pitch offsets. If members is supplied, its tones include additions. This is a scored search, so missing notes are possible and members.required and members.bass are not hard constraints. Invalid profiles, unknown fields or a worst-case budget over 1000000 visits return an error and exit 1.
+
+```json
+{"version":"ostf.preferences/9","chord":{"label":"C"},"courseParts":{"tuning":[48,55,62,69],"minNotes":2,"maxNotes":2,"maxFret":12,"courseSpan":1,"positionGap":7,"weights":{"coverage":30,"center":-0.65,"width":-0.3,"highest":-0.4,"bass":4},"lo":48,"hi":81,"variants":[{"shift":-6},{"shift":6,"bassIndex":1}],"attempts":2,"players":2,"spacing":12}}
+```
+
+Measured result · 実測結果 · Resultado medido · 实测结果
+
+```
+MIDI       60  64  72
+Player 1    C4  E4       [60,64]
+Player 2        E4  C5   [64,72]
+visited = 140    truncated = false
+```
+
+### JavaScript · voices.mjs
+
+- `planCourses(root,intervals,tuning,options={}) → {best,visited,truncated}`. Choose one assignment on 1–12 physical strings with MIDI open pitches, root class 0–11 and 1–128 ordered semitone offsets. Best is null or {notes,active,missing,score}. Use searchCourses bounds lo, hi, minNotes, maxNotes, start, span, maxFret, openOnly, stretch, courseSpan, perCourse and limit. positionGap=127 counts open strings when limiting the largest difference in stops. Optional assignment applies assignCourses constraints (up to eight strings). shift is a semitone offset from midrange, clamped to bounds. Omitting shift preserves ascending fret enumeration. Explicit zero sorts by proximity to midrange. Enumeration order breaks ties.
+- Signed weights default to zero. coverage counts distinct chord classes, center measures the distance between the outer pitches' midpoint and target, width is their separation, highest is the highest stop, bass rewards the lowest pitch matching the interval at bassIndex=0 (zero-based, wraps), count counts notes, deviation is the absolute difference from goal=1 and root rewards root presence. Use negative weights for costs.
+- `planCourseParts(root,intervals,tuning,options={}) → {parts,visited,truncated}`. Adds players and attempts (each 1–32, default 1) and variants (1–128 objects with optional shift and bassIndex, default [{}]). Select cyclically by startIndex (default 0) plus player×playerStep and attempt×attemptStep (steps default 1). Reuse identical variant indices. Each performer greedily prefers a mean pitch near center (default midrange) adjusted symmetrically by spacing=0 semitones. Set repeatCost=0 or allowRepeat=false to control exact duplicates. Each part includes notes, attempt, score and repeated. Parts is null if any performer cannot be assigned. Check truncated for shortlist or visit limits. Limit is per distinct variant.
+- `rankByDiversity(items,{first=0,newGroup=0,distance=0,cap=128,epsilon=0}={}) → Array<{index,score,distance}>`. Supply up to 512 rows with notes, score and optional group and tie. Apply first to the first choice, newGroup to later unseen groups and distance times the capped nearest voicing distance. Invalid bounds or nonfinite weights throw RangeError. Existing callback APIs remain available.
+
+```js
+import {planCourseParts} from "./voices.mjs";
+const options={"tuning":[48,55,62,69],"minNotes":2,"maxNotes":2,"maxFret":12,"courseSpan":1,"positionGap":7,"weights":{"coverage":30,"center":-0.65,"width":-0.3,"highest":-0.4,"bass":4},"lo":48,"hi":81,"variants":[{"shift":-6},{"shift":6,"bassIndex":1}],"attempts":2,"players":2,"spacing":12};
+const {parts}=planCourseParts(0,[0,4,7],options.tuning,options);
+if (parts.map(p=>p.notes.join()).join("/")!=="60,64/64,72") throw Error("unexpected notes");
 ```
 
 [Module, embedded and JSON checks](check_voices.mjs)

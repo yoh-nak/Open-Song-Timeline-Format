@@ -2,7 +2,7 @@
 import {scoreScaleFit,scoreScaleRules,comparisonTones,nearestPitch,reviewScaleChoice,selectScaleComparison} from "./plan.mjs";
 import {resolveChord} from "./chart.mjs";
 import {chordCatalog,inspectVoicing,recommend,planDrop,stackedDegrees,chordShell,toneDegree,harmonizeScale,chordMembers,chordDegreeLabel,scaleDegreeLabel,spellDegree,readPitch} from "./scales.mjs";
-import {planGrips,transposeGrip,describeGrip,ensembleProfile,scoreVoicing,planEnsemble,checkVoicing,selectGrip} from "./voices.mjs";
+import {planCourseParts,planGrips,transposeGrip,describeGrip,ensembleProfile,scoreVoicing,planEnsemble,checkVoicing,selectGrip} from "./voices.mjs";
 
 let version="ostf.preferences/1";
 function fields(value,allowed) {
@@ -10,7 +10,8 @@ function fields(value,allowed) {
       Object.keys(value).some(k=>!allowed.includes(k))) throw RangeError("Unexpected request fields");
 }
 function evaluate(request) {
-  const planning=request?.version==="ostf.preferences/8";
+  const courses=request?.version==="ostf.preferences/9";
+  const planning=courses||request?.version==="ostf.preferences/8";
   const catalog=planning||request?.version==="ostf.preferences/7";
   const naming=catalog||request?.version==="ostf.preferences/6";
   const audit=naming||request?.version==="ostf.preferences/5";
@@ -18,7 +19,7 @@ function evaluate(request) {
   const review=ensemble||request?.version==="ostf.preferences/3";
   const extended=review||request?.version==="ostf.preferences/2";
   if (extended) version=request.version;
-  fields(request,[...(planning?["gripPlan"]:[]),...(catalog?["catalog","played"]:[]),...(naming?["members","harmonization"]:[]),...(audit?["drop","stack","playability","grip"]:[]),...(ensemble?["ensemble"]:[]),...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
+  fields(request,[...(courses?["courseParts"]:[]),...(planning?["gripPlan"]:[]),...(catalog?["catalog","played"]:[]),...(naming?["members","harmonization"]:[]),...(audit?["drop","stack","playability","grip"]:[]),...(ensemble?["ensemble"]:[]),...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
   if (request.version!==version) throw RangeError("Unsupported version");
   function resolve(row) {
     fields(row,["label","root","intervals","colors","altered"]);
@@ -63,6 +64,19 @@ function evaluate(request) {
     const tensions=new Set((options.added??[]).map(x=>(x%12+12)%12));
     const labels=members.tones.map(n=>chordDegreeLabel(n,quality,{extended,tension:tensions.has(n)}));
     result.members={...members,labels};
+  }
+  if (request.courseParts!==undefined) {
+    fields(request.courseParts,["tuning","variants","startIndex","playerStep","attemptStep","players",
+      "attempts","spacing","center","repeatCost","allowRepeat","lo","hi","shift","bassIndex",
+      "positionGap","goal","weights","minNotes","maxNotes","stretch","courseSpan","perCourse",
+      "limit","maxFret","start","span","openOnly"]);
+    const {tuning,...options}=request.courseParts;
+    const {variants=[{}],players=1,attempts=1,limit=100000}=options;
+    if (!Array.isArray(variants)||![players,attempts,limit].every(Number.isSafeInteger)||
+        Math.min(variants.length,players*attempts)*limit>1000000)
+      throw RangeError("Course search budget exceeded");
+    const tones=result.members?.tones??request.chord.intervals??chord.intervals;
+    result.courseParts=planCourseParts(view.profile.base,tones,tuning,options);
   }
   if (request.gripPlan!==undefined) {
     fields(request.gripPlan,["source","tuning","library","anchor","octaves","maxFret","reach",

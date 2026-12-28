@@ -1,4 +1,4 @@
-import {voicingDistance,placeChordTone} from "./scales.mjs";
+import {patternClasses,voicingDistance,placeChordTone} from "./scales.mjs";
 // MIDI voice allocation. Instrument profiles and preference weights belong to callers.
 function bounded(n,lo,hi) {
   if (!Number.isInteger(n)||n<lo||n>hi) throw RangeError("Invalid allocation parameter");
@@ -1081,4 +1081,82 @@ export function planGrips(source,tuning,root,tones,{library=[],anchor=root,octav
   const result=gripVariants(source,tuning,root,tones,{...options,keep:keep-items.length,
     reach,limit,maxFret,score:score(root),exclude:items.map(row=>row.frets)});
   return {...result,items:items.concat(result.items)};
+}
+
+// A reusable numeric policy for catalogues whose first item and later
+// discoveries use different bonuses. The caller controls group labels.
+export function rankByDiversity(items,{first=0,newGroup=0,distance=0,cap=128,epsilon=0}={}) {
+  if (![first,newGroup,distance,cap].every(Number.isFinite)||cap<0)
+    throw RangeError("Invalid diversity profile");
+  return rankVoicings(items,{epsilon,bonus:row=>
+    (row.newGroup?(row.rank?newGroup:first):0)+Math.min(row.distance??0,cap)*distance});
+}
+
+// Rank physical course assignments for an ordered chord. A stopped/open
+// pair may have zero hand stretch but a large position difference.
+export function planCourses(root,intervals,tuning,{lo=0,hi=127,shift,bassIndex=0,
+    positionGap=127,goal=1,weights={},assignment,...search}={}) {
+  bounded(root,0,11); bounded(lo,0,127); bounded(hi,lo,127);
+  bounded(positionGap,0,127); bounded(goal,1,12); bounded(bassIndex,0,127);
+  if (!Array.isArray(intervals)||intervals.length>128||(shift!==undefined&&!Number.isFinite(shift))||
+      !weights||typeof weights!=="object"||Array.isArray(weights))
+    throw RangeError("Invalid course profile");
+  const pcs=patternClasses(root,intervals);
+  const bass=patternClasses(root,[intervals[bassIndex%intervals.length]])[0];
+  const target=Math.max(lo,Math.min(hi,(lo+hi)/2+(shift??0)));
+  const w={coverage:0,center:0,width:0,highest:0,bass:0,count:0,deviation:0,root:0};
+  for (const [key,value] of Object.entries(weights)) {
+    if (!Object.hasOwn(w,key)||!Number.isFinite(value)) throw RangeError("Invalid course weight");
+    w[key]=value;
+  }
+  if (assignment!==undefined) assignCourses([],tuning,assignment);
+  return searchCourses(pcs,tuning,{...search,lo,hi,target:shift===undefined?undefined:target,score:({notes,active,covered,highestFret})=>{
+    if (positionGap<127) {
+      const stops=active.map(a=>a.fret);
+      if (Math.max(...stops)-Math.min(...stops)>positionGap) return null;
+    }
+    if (assignment!==undefined&&!assignCourses(notes,tuning,assignment)) return null;
+    const low=notes[0],high=notes.at(-1);
+    return covered*w.coverage+Math.abs((low+high)/2-target)*w.center+(high-low)*w.width+
+      highestFret*w.highest+(low%12===bass?w.bass:0)+notes.length*w.count+
+      Math.abs(notes.length-goal)*w.deviation+(notes.some(n=>n%12===root)?w.root:0);
+  }});
+}
+
+// Allocate independent performers from a cyclic register palette. Share
+// repeated searches and expose whether any shortlist or visit cap was hit.
+export function planCourseParts(root,intervals,tuning,{variants=[{}],startIndex=0,
+    playerStep=1,attemptStep=1,players=1,attempts=1,spacing=0,center,
+    repeatCost=0,allowRepeat=true,...options}={}) {
+  bounded(players,1,32); bounded(attempts,1,32);
+  if (!Array.isArray(variants)||!variants.length||variants.length>128||
+      typeof allowRepeat!=="boolean"||!Number.isFinite(repeatCost)||repeatCost<0||
+      !Number.isFinite(spacing)) throw RangeError("Invalid course ensemble");
+  bounded(startIndex,0,variants.length-1); bounded(playerStep,0,127); bounded(attemptStep,0,127);
+  const middle=center===undefined?((options.lo??0)+(options.hi??127))/2:center;
+  if (!Number.isFinite(middle)||middle<0||middle>127) throw RangeError("Invalid ensemble center");
+  for (const row of variants) {
+    if (!row||typeof row!=="object"||Array.isArray(row)||
+        Object.keys(row).some(k=>k!=="shift"&&k!=="bassIndex")||
+        (row.shift!==undefined&&!Number.isFinite(row.shift))) throw RangeError("Invalid course variant");
+    if (row.bassIndex!==undefined) bounded(row.bassIndex,0,127);
+  }
+  let visited=0,truncated=false;
+  const cache=new Map();
+  const parts=chooseParts(players,attempts,(player,attempt)=>{
+    const index=(startIndex+player*playerStep+attempt*attemptStep)%variants.length;
+    if (!cache.has(index)) {
+      const result=planCourses(root,intervals,tuning,{...options,...variants[index]});
+      visited+=result.visited;
+      truncated=truncated||result.truncated;
+      cache.set(index,result.best);
+    }
+    const best=cache.get(index);
+    if (!best) return null;
+    const {notes}=best;
+    const mean=notes.reduce((sum,n)=>sum+n,0)/notes.length;
+    const aim=middle+(player-(players-1)/2)*spacing;
+    return {notes,allowRepeat,repeatCost,score:-Math.abs(mean-aim)};
+  });
+  return {parts,visited,truncated};
 }

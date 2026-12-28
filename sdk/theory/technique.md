@@ -1,4 +1,4 @@
-# Technique constraints and allocation · Theory 0.24.0-rc.1
+# Technique constraints and allocation · Theory 0.25.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
