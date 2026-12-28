@@ -63,7 +63,7 @@ def _lane_refs(rows, tracks, voices):
 
 
 def routes():
-    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId"],
+    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"],
                  laneReports=["lanes", "laneRuns-v1", "laneRefs-v1"] if t != "vsqx@4" else ["lanes", "laneRefs-v1"],
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=TRACK_LIMITS[t], maxLanes=LANE_LIMITS[t], constantTempo=False, meter="bar-boundary",
                  ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
@@ -119,7 +119,7 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
     score = json.loads(data)
     require(score["format"] == "OSTF" and score["version"] == source.split("@")[1],
             "invalid", "BINDING", "/version")
-    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId"} and
+    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"} and
             opts.get("profile", "voices-v1") == "voices-v1", "unsupported", "OPTION", "/options")
     warnings = [dict(code="NOTES_ONLY", path="/tracks")]
     seen = set()
@@ -212,6 +212,27 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
     tracks = index(score["tracks"], "/tracks")
     require(len(tracks) <= TRACK_LIMITS[target], "limit", "TRACK_LIMIT", "/tracks")
     selected = select(ids, tracks, "/trackIds")
+    live_tracks = {}
+    if "vocalTrackSnapshot" in opts:
+        path = "/options/vocalTrackSnapshot"
+        snapshot = opts["vocalTrackSnapshot"]
+        require("parts" in opts and isinstance(snapshot, dict) and set(snapshot) == {"sourceSha256", "tracks"},
+                "invalid", "VOCAL_SNAPSHOT", path)
+        digest = snapshot["sourceSha256"]
+        require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
+                "invalid", "VOCAL_DIGEST", path+"/sourceSha256")
+        require(digest == sha256(data).hexdigest(), "stale", "VOCAL_SOURCE", path+"/sourceSha256")
+        live_tracks = snapshot["tracks"]
+        require(isinstance(live_tracks, dict) and live_tracks and set(live_tracks) <= selected,
+                "invalid", "VOCAL_TRACKS", path+"/tracks")
+        for tid, row in live_tracks.items():
+            loc = path+"/tracks/"+tid.replace("~", "~0").replace("/", "~1")
+            require(tracks[tid].get("trackType") == "melodic", "unsupported", "VOCAL_TRACK", loc)
+            require(isinstance(row, dict) and row and set(row) <= {"vocal", "name"}
+                    and row.get("vocal", True) is True, "invalid", "VOCAL_FIELDS", loc)
+            if "name" in row:
+                label(row["name"], loc+"/name")
+        warn("VOCAL_TRACK_SNAPSHOT", path)
     comp_flags, comp_report = _take_outputs(parsed, tracks, selected, opts, require, warn)
     lyrics = score.get("lyrics", {})
     if "performancePlanId" in opts:
@@ -399,6 +420,7 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
             targets = candidates
         elif explicit:
             vocal = (candidates or tid == primary or tid in unscoped or ids is not None or
+                     live_tracks.get(tid, {}).get("vocal") or
                      tracks[tid].get("role", "").lower() in ("vocal", "vocals", "chorus", "backing", "backing vocal"))
             if not vocal:
                 warn("EXCLUDED_TRACK", path)
@@ -441,7 +463,8 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
         groups = {pair: groups[pair] for pair in order if pair in groups}
     lanes = []
     for (tid, owner), events in groups.items():
-        name = label(voices.get(owner, {}).get("name") or tracks[tid].get("name") or tid, "/tracks")
+        name = label(voices.get(owner, {}).get("name") or live_tracks.get(tid, {}).get("name")
+                     or tracks[tid].get("name") or tid, "/tracks")
         lines = []
         # Keep first-fit lane numbering even when several notes end out of order.
         busy = []
@@ -493,6 +516,9 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
         report["filteredLyricLinks"] = filtered
         if filtered:
             report["notPreserved"].append("inactive note links within partial lyric alignments")
+    if live_tracks:
+        report["vocalSnapshotTracks"] = len(live_tracks)
+        report["vocalSnapshotExported"] = len(set(live_tracks) & exported_tracks)
     if explicit:
         report["primaryTrackId"] = primary
         if len(lane_map) <= 512:

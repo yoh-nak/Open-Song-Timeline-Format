@@ -124,6 +124,25 @@ Up to 4 MiB (8 MiB for SVP 113 in large-media-v1), 8192 monophonic tracks (16 fo
 <a id="voice-parts"></a>
 ### voices-v1 · all / lead / chorus
 
+```python
+from hashlib import sha256
+from ostf_sdk import conversion_worker as worker
+
+def export_selection(core_bytes, track_id, target="svp@113"):
+    snapshot = dict(sourceSha256=sha256(core_bytes).hexdigest(),
+                    tracks={track_id: dict(vocal=True, name="回答")})
+    request = dict(source="ostf@6.0.0", target=target,
+                   options=dict(profile="voices-v1", parts="all", vocalTrackSnapshot=snapshot))
+    return worker.prepare(request, core_bytes)
+```
+
+CLI · `--parts all --vocal-track-snapshot JSON` · [test_live_vocal_tracks](../../../sdk/python/tests/test_conversion_worker.py)
+
+- EN · Add a live backing track without dropping the saved lead. A declared voice name takes priority. A rename alone adds no singer. Rebuild the snapshot after edits.
+- JA · 保存済みの主旋律を残して、編集中のコーラスを追加します。声部名があれば優先します。名前を変えただけでは歌声に分類しません。編集後は対応表を作り直します。
+- ES · Añada un coro sin quitar la melodía principal guardada. Tiene prioridad el nombre de voz declarado. Cambiar el nombre no añade una voz. Actualice los datos después de editar.
+- ZH · 保留已保存的主旋律并添加编辑中的和声轨。已声明的声部名优先。仅修改名称不会添加歌声。编辑后请重新生成映射。
+
 [Implementation](../../../sdk/python/src/ostf_sdk/_vocal_arrangement.py) · [Fixture](../singing/voices.ostf) · [Tests](../../../sdk/python/tests/test_conversion_worker.py) · [External comparison](check_external.py)
 
 - 日本語　同じトラックで歌う主旋律とコーラスを分けて書き出します。同じ音符を複数の歌手に割り当てた場合、各声部の歌詞を優先し、指定がない場合に限り共通の歌詞を使います。歌手の指定がない音は別の声部として警告します。音源や調声は引き継ぎません。

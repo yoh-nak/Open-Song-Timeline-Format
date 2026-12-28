@@ -90,6 +90,37 @@ class Worker(unittest.TestCase):
             self.assertFalse(r["routes"][2]["codecInstalled"])
             self.failure(VOCAL[0], SOURCE, "unsupported", "CODEC_REQUIRED")
 
+    def test_live_vocal_tracks(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_lanes as v
+        score = json.loads(v.fixture(1))
+        for i, tid in enumerate(("alt", "other")):
+            note = dict(id="n"+tid, start=0, duration=480, pitch=62+i)
+            clip = dict(id="c"+tid, start=0, duration=480, notes=[note])
+            score["tracks"].append(dict(id=tid, name=tid, trackType="melodic", clips=[clip]))
+        raw = json.dumps(score).encode()
+        live = dict(sourceSha256=sha256(raw).hexdigest(), tracks=dict(alt=dict(vocal=True, name="回答")))
+        for target in ("svp@113", "vsqx@4", "ustx@0.6"):
+            req = v.route(target)
+            default, _ = convert(req, raw)
+            self.assertEqual(default["report"]["tracks"], 1)
+            for part, expected in (("all", ["Choir", "回答"]), ("chorus", ["回答"]), ("lead", ["Choir"])):
+                req["options"].update(parts=part, vocalTrackSnapshot=live)
+                h, saved = convert(req, raw)
+                self.assertEqual(h["report"]["vocalSnapshotExported"], int(part != "lead"))
+                self.assertEqual(h["report"]["tracks"], len(expected))
+                _, result = convert(dict(source=target, target=worker.CORE), saved)
+                self.assertEqual([t["name"] for t in json.loads(result)["tracks"]], expected)
+            self.failure(req, raw+b" ", "stale", "VOCAL_SOURCE")
+            self.failure(dict(req, trackIds=["choir"]), raw, "invalid", "VOCAL_TRACKS")
+            req["options"]["vocalTrackSnapshot"] = dict(live, tracks=dict(alt=dict(vocal=1)))
+            self.failure(req, raw, "invalid", "VOCAL_FIELDS")
+            req["options"]["vocalTrackSnapshot"] = dict(live, tracks=dict(alt=dict(name="rename")))
+            req["options"]["parts"] = "all"
+            h, _ = convert(req, raw)
+            self.assertEqual(h["report"]["vocalSnapshotExported"], 0)
+
     def test_arranged_voices(self):
         score = json.loads(SOURCE)
         score["timeline"]["meterChanges"].append(dict(at=3840, numerator=3, denominator=4))

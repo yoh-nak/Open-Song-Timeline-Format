@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalTrackSnapshotV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d172050a03751259c99b3d97930ce67b1f44c3cf",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "0241000c7fecd04f3386422992fa58ec482ab066484b309569f5b55b789ad204",
+    "localImportZipSha256": "2aadb50421dacd85c07812e360e089428693f6f8ecc874bcf6cee3e31679346c",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_vocal_arrangement,conversion_demo}.py add optional source-bound vocalTrackSnapshot to voices-v1. Existing lane diagrams still apply.",
+    "checks": [
+      "Windows x64 installed wheel: 120 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py -k live_vocal_tracks: saved lead, added Japanese-named backing track, excluded accompaniment, all/lead/chorus and stale inputs checked for SVP 113, VSQX 4 and USTX 0.6.",
+      "Temporary host and C++20 matched outputs for all three targets from Core 6 and reopened the expected track names. Native calls still present in the 285f197 checkout."
+    ],
+    "remaining": "Host supplies live membership and names alongside the exact score bytes. No installed GUI, macOS arm64 or external editor validation. PDF recognition excluded.",
+    "next": "Exercise migrated host commands with a pinned candidate in the consuming application. Compare live take and track selection before removing native fallbacks."
+  },
   "conversionMidiNotesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d36c472c0969d15ba9f97b7952056766c3d0f003",

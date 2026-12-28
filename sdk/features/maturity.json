@@ -2336,19 +2336,19 @@
     "target": "conversion{lang}.md#svp",
     "en": [
       "Vocal project exchange · SVP",
-      "Windows x64 · SVP 113 (large-media-v1). 194+10 notes. 8192 reordered voices, IDs, pitch, gates and lyrics checked. Repeat and comp selection. No tuning. Editors untested. 100 export only."
+      "Windows x64 · SVP 113. 194+10 notes. 8192 lanes, IDs, pitch, gates, lyrics. Repeats, comps, live vocal groups and names. No tuning. Editors untested. 100 export only."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · SVP",
-      "Windows x64・SVP 113 (large-media-v1)。主旋律194音とコーラス10音を往復。歌声を逆順に登録した8192声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択に対応。調声対象外。編集ソフト未検証。100は書出のみ。"
+      "Windows x64・SVP 113。主旋律194音とコーラス10音を往復。8192声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択、編集中の歌声分類と表示名に対応。調声対象外。編集ソフト未検証。100は書出のみ。"
     ],
     "es": [
       "Intercambio vocal · SVP",
-      "Windows x64 · SVP 113 (large-media-v1). 194 notas y 10 de coro. ID, altura, duración y letra en 8192 voces reordenadas. Repetición y tomas. Sin afinación. Editores sin probar. 100 solo salida."
+      "Windows x64 · SVP 113. 194+10 notas. 8192 voces, ID, altura, duración, letra. Repeticiones, tomas, grupos y nombres actuales. Sin ajuste vocal. Editores sin probar. 100 solo exportación."
     ],
     "zh": [
       "歌声工程双向转换 · SVP",
-      "Windows x64 · SVP 113 (large-media-v1)。往返主旋律 194 音和伴唱 10 音。反转注册顺序后核对 8192 声部的ID、顺序、音高、时值和歌词。支持重复和组合选择。不含调声，编辑器未测。100 仅导出。"
+      "Windows x64 · SVP 113。往返主旋律194音及和声10音。核对8192声部的顺序、音高、时值、歌词和 ID。支持反复、选段、编辑中的歌声分类和轨道名称。不含调声。编辑器未测。100 仅导出。"
     ]
   },
   "exchange-vsqx": {
@@ -2357,19 +2357,19 @@
     "target": "conversion{lang}.md#vsqx",
     "en": [
       "Vocal project exchange · VSQX",
-      "Windows x64 · VSQX 4. 194 lead and 10 backing notes. Order, pitch, gates and lyrics matched at 16 lanes. Repeat and comp selection. No tuning. Editors untested. 16 lanes with a long Japanese ID."
+      "Windows x64 · VSQX 4. 194+10 notes. 16 lanes, IDs, pitch, gates, lyrics. Repeats, comps, live vocal groups and names. No tuning. Editors untested. Long Japanese IDs."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · VSQX",
-      "Windows x64・VSQX 4。主旋律194音とコーラス10音を往復。最大16声部で順序、音高、発音区間、歌詞を照合。反復、コンプ選択に対応。調声対象外。編集ソフト未検証。 長い日本語IDの16声を復元。"
+      "Windows x64・VSQX 4。主旋律194音とコーラス10音を往復。16声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択、編集中の歌声分類と表示名に対応。調声対象外。編集ソフト未検証。長い日本語IDも確認。"
     ],
     "es": [
       "Intercambio vocal · VSQX",
-      "Windows x64 · VSQX 4. 194 notas y 10 de coro. Orden, altura, duración y letra en 16 voces. Repetición y tomas. Sin afinación. Editores sin probar. 16 voces con ID japonés largo."
+      "Windows x64 · VSQX 4. 194+10 notas. 16 voces, ID, altura, duración, letra. Repeticiones, tomas, grupos y nombres actuales. Sin ajuste vocal. Editores sin probar. ID largos en japonés."
     ],
     "zh": [
       "歌声工程双向转换 · VSQX",
-      "Windows x64 · VSQX 4。往返主旋律 194 音和伴唱 10 音。核对 16 声部的顺序、音高、时值和歌词。支持重复和组合选择。不含调声，编辑器未测。 长日文 ID 的 16 声部已还原。"
+      "Windows x64 · VSQX 4。往返主旋律194音及和声10音。核对16声部的顺序、音高、时值、歌词和 ID。支持反复、选段、编辑中的歌声分类和轨道名称。不含调声。编辑器未测。已测日文长 ID。"
     ]
   },
   "exchange-vpr": {
@@ -2399,19 +2399,19 @@
     "target": "conversion{lang}.md#ustx",
     "en": [
       "Vocal project exchange · USTX",
-      "Windows x64 · USTX 0.6. 194+10 notes. 8192 reordered voices, IDs, pitch, gates and lyrics checked. Repeat and comp selection. No tuning. Editors untested."
+      "Windows x64 · USTX 0.6. 194+10 notes. 8192 lanes, IDs, pitch, gates, lyrics. Repeats, comps, live vocal groups and names. No tuning. Editors untested."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · USTX",
-      "Windows x64・USTX 0.6。主旋律194音とコーラス10音を往復。歌声を逆順に登録した8192声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択に対応。調声対象外。編集ソフト未検証。"
+      "Windows x64・USTX 0.6。主旋律194音とコーラス10音を往復。8192声部で順序、音高、発音区間、歌詞、IDを照合。反復、コンプ選択、編集中の歌声分類と表示名に対応。調声対象外。編集ソフト未検証。"
     ],
     "es": [
       "Intercambio vocal · USTX",
-      "Windows x64 · USTX 0.6. 194 notas y 10 de coro. ID, altura, duración y letra en 8192 voces reordenadas. Repetición y tomas. Sin afinación. Editores sin probar."
+      "Windows x64 · USTX 0.6. 194+10 notas. 8192 voces, ID, altura, duración, letra. Repeticiones, tomas, grupos y nombres actuales. Sin ajuste vocal. Editores sin probar."
     ],
     "zh": [
       "歌声工程双向转换 · USTX",
-      "Windows x64 · USTX 0.6。往返主旋律 194 音和伴唱 10 音。反转注册顺序后核对 8192 声部的ID、顺序、音高、时值和歌词。支持重复和组合选择。不含调声，编辑器未测。"
+      "Windows x64 · USTX 0.6。往返主旋律194音及和声10音。核对8192声部的顺序、音高、时值、歌词和 ID。支持反复、选段、编辑中的歌声分类和轨道名称。不含调声。编辑器未测。"
     ]
   },
   "midi-device": {

@@ -30,6 +30,7 @@ def main():
     parser.add_argument("--voices-v1", action="store_true")
     parser.add_argument("--parts", choices=["all", "lead", "chorus"])
     parser.add_argument("--primary-track")
+    parser.add_argument("--vocal-track-snapshot", type=_snapshot_object, help="JSON live track names and vocal membership bound to source bytes")
     parser.add_argument("--performance-plan", help="Flatten an ordered finite plan with --parts.")
     parser.add_argument("--comp", nargs=2, action="append", metavar=("GROUP", "COMP"),
                         help="With --parts, select a materialized output for one take group.")
@@ -118,6 +119,8 @@ def main():
             parser.error("--comp requires --parts and distinct group IDs")
         if args.active_lyrics and not args.parts:
             parser.error("--active-lyrics requires --parts")
+        if args.vocal_track_snapshot is not None and not args.parts:
+            parser.error("--vocal-track-snapshot requires --parts")
         if args.primary_track and not args.parts:
             parser.error("--primary-track requires --parts")
         if args.voice or args.voices_v1 or args.parts:
@@ -132,6 +135,8 @@ def main():
                 fields["options"]["compSelections"] = dict(args.comp)
             if args.active_lyrics:
                 fields["options"]["activeLyrics"] = True
+            if args.vocal_track_snapshot is not None:
+                fields["options"]["vocalTrackSnapshot"] = args.vocal_track_snapshot
             if args.primary_track:
                 fields["options"]["primaryTrackId"] = args.primary_track
             if args.voice:
