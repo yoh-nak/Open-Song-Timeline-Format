@@ -230,7 +230,7 @@ def prepare(req, data, *, large=False):
         return archive_model.convert(src, dst, data, require, opts)
     if src in arrangement.TARGETS and dst == CORE:
         require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
-        return voice_input.convert(src, data, require)
+        return voice_input.convert(src, data, require, replay_limit=incoming)
     if src == DAW and dst in ("ostfp@2.0.0", "ostfp@1.2.0"):
         from ._daw_production import convert as mixed
         return mixed(req, data, outgoing, require)
@@ -266,7 +266,7 @@ def prepare(req, data, *, large=False):
             dst == "svp@113" or src != CORE or isinstance(opts, dict) and "profile" in opts):
         require(isinstance(opts, dict), "invalid", "OPTION", "/options")
         require("trackIds" not in req or req["trackIds"] is not None, "invalid", "TRACK_SELECTION", "/trackIds")
-        return arrangement.project(data, src, dst, req.get("trackIds"), opts, require)
+        return arrangement.project(data, src, dst, req.get("trackIds"), opts, require, output_limit=outgoing)
     require((src, dst) == (DAW, CORE) or (src == CORE and dst in (DAW, *VOCALS)),
             "unsupported", "ROUTE", "/target")
     ids, opts = req.get("trackIds"), req.get("options", {})

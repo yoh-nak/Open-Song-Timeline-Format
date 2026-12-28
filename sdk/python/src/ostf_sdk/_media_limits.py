@@ -12,6 +12,10 @@ PCM = ("wav@1", "flac@1", "aiff@1")
 
 
 def limits(src, dst):
+    if src == "svp@113" and dst == "ostf@6.0.0":
+        return 8 * MIB, LIMIT
+    if dst == "svp@113" and src in ("ostf@5.1.0", "ostf@5.2.0", "ostf@5.4.0", "ostf@6.0.0"):
+        return LIMIT, 8 * MIB
     if (src, dst) in BUNDLE_PAIRS or (src, dst) in (
         ("ostfp@2.0.0", DAW), (DAW, "ostfp@2.0.0"), (DAW, "ostfp@1.2.0"), ("ostfp@1.2.0", DAW)
     ):

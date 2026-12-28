@@ -18,13 +18,33 @@ def route(fmt):
     return dict(source=worker.CORE, target=fmt, options=dict(profile="voices-v1", parts="all"))
 
 
-def check():
-    for fmt, count in (("svp@113", 512), ("ustx@0.6", 512), ("vsqx@4", 16)):
-        meta, data = worker.prepare(route(fmt), fixture(count))
-        assert meta["report"]["maxLanes"] == meta["report"]["tracks"] == count
-        assert [row["line"] for row in meta["report"]["lanes"]] == list(range(1, count + 1))
-        h, core = worker.prepare(dict(source=fmt, target=worker.CORE), data)
-        assert h["report"]["maxLanes"] == count
+def expanded(report, score):
+    """Recover the original per-lane IDs from the immutable input snapshot."""
+    if "lanes" in report:
+        return report["lanes"]
+    assert report["laneReport"] == "laneRuns-v1"
+    rows = []
+    for run in report["laneRuns"]:
+        for offset in range(run["groups"]):
+            tid = score["tracks"][run["trackIndex"] + offset]["id"]
+            index = run["voiceIndex"]
+            voice = None if index is None else score["lyrics"]["voices"][index + offset]["id"]
+            for line in range(1, run["lines"] + 1):
+                rows.append(dict(trackId=tid, voiceId=voice, part=run["part"], line=line))
+    assert len(rows) == report["tracks"]
+    return rows
+
+
+def check(full=False):
+    for fmt, bound in (("svp@113", 8192), ("ustx@0.6", 8192), ("vsqx@4", 16)):
+        count = bound if full else min(bound, 1024)
+        source = fixture(count)
+        meta, data = worker.prepare(route(fmt), source, large=full)
+        assert meta["report"]["maxLanes"] == bound and meta["report"]["tracks"] == count
+        rows = expanded(meta["report"], json.loads(source))
+        assert rows == [dict(trackId="choir", voiceId=None, part="lead", line=i+1) for i in range(count)]
+        h, core = worker.prepare(dict(source=fmt, target=worker.CORE), data, large=full)
+        assert h["report"]["maxLanes"] == bound
         tracks = json.loads(core)["tracks"]
         assert [t["name"] for t in tracks] == ["Choir"] + [f"Choir {i}" for i in range(2, count+1)]
         for i, track in enumerate(tracks):
@@ -35,4 +55,7 @@ def check():
 
 
 if __name__ == "__main__":
-    check()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--full", action="store_true", help="test 8192 lines with large-media-v1")
+    check(parser.parse_args().full)

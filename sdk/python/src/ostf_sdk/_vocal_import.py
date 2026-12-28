@@ -89,7 +89,7 @@ def checked_source(src, data, require):
     return master.findtext("seqName") or "Imported vocals"
 
 
-def convert(src, data, require):
+def convert(src, data, require, *, replay_limit=LIMIT):
     title = checked_source(src, data, require)
     tempos, meters, lanes = decode(src, data)
     require(tempos and meters and tempos[0][0] == meters[0][0] == 0, "invalid", "CLOCK", "/")
@@ -151,7 +151,7 @@ def convert(src, data, require):
     output = json.dumps(score, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
     require(len(output) <= LIMIT, "limit", "OUTPUT", "/")
     _inspect_edition_core(ByteSequence.capture(output, LIMIT))
-    _, replay = project(output, CORE, src, None, {}, require)
+    _, replay = project(output, CORE, src, None, {}, require, output_limit=replay_limit)
     require(decode(src, replay) == (tempos, meters, lanes), "failed", "ROUND_TRIP", "/")
     report = dict(profile="voices-import-v1", maxLanes=LANE_LIMITS[src], projectionChecked=True, sourceSha256=sha256(data).hexdigest(),
                   outputSha256=sha256(output).hexdigest(), tracks=len(tracks), notes=len(lyrics["units"]),

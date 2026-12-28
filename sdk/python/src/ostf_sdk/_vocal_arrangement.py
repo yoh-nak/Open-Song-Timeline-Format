@@ -16,12 +16,40 @@ NS = "http://www.yamaha.co.jp/vocaloid/schema/vsq4/"
 
 # Keep a single bounded projection budget on both directions. VSQX 4 has
 # a smaller track space than the other two supported singing projects.
-LANE_LIMITS = {"svp@113": 512, "ustx@0.6": 512, "vsqx@4": 16}
+LANE_LIMITS = {"svp@113": 8192, "ustx@0.6": 8192, "vsqx@4": 16}
 TRACK_LIMITS = {fmt: max(64, limit) for fmt, limit in LANE_LIMITS.items()}
+
+
+def _lane_runs(rows, tracks, voices):
+    """Group adjacent tracks only when their source indices advance in lockstep."""
+    track_index = {key: i for i, key in enumerate(tracks)}
+    voice_index = {key: i for i, key in enumerate(voices)}
+    runs = []
+    for row in rows:
+        if row["line"] != 1:
+            runs[-1]["lines"] += 1
+            continue
+        runs.append(dict(trackIndex=track_index[row["trackId"]],
+                         voiceIndex=voice_index.get(row["voiceId"]),
+                         part=row["part"], groups=1, lines=1))
+    result = []
+    for run in runs:
+        if result:
+            prev = result[-1]
+            step = prev["groups"]
+            voice = prev["voiceIndex"]
+            if (run["part"] == prev["part"] and run["lines"] == prev["lines"]
+                    and run["trackIndex"] == prev["trackIndex"] + step
+                    and run["voiceIndex"] == (None if voice is None else voice + step)):
+                prev["groups"] += 1
+                continue
+        result.append(run)
+    return result
 
 
 def routes():
     return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId"],
+                 laneReports=["lanes", "laneRuns-v1"] if t != "vsqx@4" else ["lanes"],
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=TRACK_LIMITS[t], maxLanes=LANE_LIMITS[t], constantTempo=False, meter="bar-boundary",
                  ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
             for s in SOURCES for t in TARGETS]
@@ -71,7 +99,7 @@ def _take_outputs(parsed, tracks, selected, opts, require, warn):
     return flags, report
 
 
-def project(data, source, target, ids, opts, require):
+def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
     parsed = parse_json(data)
     score = json.loads(data)
     require(score["format"] == "OSTF" and score["version"] == source.split("@")[1],
@@ -426,14 +454,15 @@ def project(data, source, target, ids, opts, require):
     if "voiceIds" in opts:
         require(chosen == {v for _, v in groups}, "unsupported", "EMPTY_VOICE", "/options/voiceIds")
     title = label(score.get("song", {}).get("title") or "Untitled", "/song/title")
-    require(sum(len(e[3].encode()) + 100 for _, line in lanes for e in line) <= LIMIT,
+    require(sum(len(e[3].encode()) + 100 for _, line in lanes for e in line) <= output_limit,
             "limit", "OUTPUT", "/tracks")
     output = encode(target, title, tempos, meters, lanes)
-    require(len(output) <= LIMIT, "limit", "OUTPUT", "/tracks")
+    require(len(output) <= output_limit, "limit", "OUTPUT", "/tracks")
     expected = [(name, [e if target == "vsqx@4" else e[:4] for e in line]) for name, line in lanes]
     require(decode(target, output) == (tempos, meters, expected), "failed", "READBACK", "/target")
+    exported_tracks = {tid for tid, _ in groups}
     for i, tid in enumerate(tracks):
-        if tid in selected and not any(k == tid for k, _ in groups):
+        if tid in selected and tid not in exported_tracks:
             warn("NO_EXPORTED_NOTES", f"/tracks/{i}")
     report = dict(profile="voices-v1", maxLanes=LANE_LIMITS[target], projectionChecked=True, sourceSha256=sha256(data).hexdigest(),
                   outputSha256=sha256(output).hexdigest(), tracks=len(lanes), notes=sum(len(x) for _, x in lanes),
@@ -450,7 +479,11 @@ def project(data, source, target, ids, opts, require):
         if filtered:
             report["notPreserved"].append("inactive note links within partial lyric alignments")
     if explicit:
-        report.update(lanes=lane_map, primaryTrackId=primary)
+        report["primaryTrackId"] = primary
+        if len(lane_map) <= 512:
+            report["lanes"] = lane_map
+        else:
+            report.update(laneReport="laneRuns-v1", laneRuns=_lane_runs(lane_map, tracks, voices))
         require(len(json.dumps(report, ensure_ascii=False).encode()) <= 49152,
                 "limit", "LANE_REPORT", "/lyrics/voices")
     return dict(source=source, target=target, trackIds=ids, options=opts, warnings=warnings, report=report), output

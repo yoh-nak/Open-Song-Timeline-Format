@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalLaneRunsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "2964ad64cf5f66a4f8577eaab4450072ddde13c4",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "4d287164c3cf1c84fcdfd197640e66260b7fde7665c3b11924b06feb97889f73",
+    "localImportZipSha256": "f2f9aa4bf806799884fd27bc95ced9958bc0f19f912c6b90408c6ed7a4c0f650",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_vocal_arrangement.py and _vocal_import.py support SVP 113 and USTX 0.6 through the 8192-note projection budget. Explicit parts above 512 lines use laneRuns-v1. _media_limits.py and conversion_worker.py allow 8 MiB SVP under large-media-v1. The existing split diagram applies since grouping the report leaves note order and timing unchanged.",
+    "checks": [
+      "Windows x64 wheel worker 105, CLI 10, render 5. Catalog 13. check_vocal_lanes.py --full matched 8192 lines in SVP and USTX and 16 VSQX. 100 synthetic mixed maps expanded exactly. Reversing 1100 voice entries produced LANE_REPORT.",
+      "Native 00ecea0 writer compared to SDK output for 513 and 8192 SVP/USTX lines and 16 VSQX lines. Temporary host and C++20 example matched 10 transfers. Native SVP 5021812 bytes and SDK SVP 4439034 bytes matched decoded timing, names, pitch and lyrics at 8192 lanes."
+    ],
+    "remaining": "48 KiB report, 64 KiB header, byte and note budgets require fallback. No GUI default switch, macOS arm64 or editor playback check. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_vocal_lanes.py --full. Check nonconsecutive voice associations and default host integration before adoption."
+  },
   "conversionVocalLaneReuseV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "bb367f576c767216a4e5364d4dc39d8650034091",

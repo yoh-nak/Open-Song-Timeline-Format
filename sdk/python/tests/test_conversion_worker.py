@@ -136,13 +136,24 @@ class Worker(unittest.TestCase):
             for r in (req, back):
                 matched = [x for x in routes if x["source"] == r["source"] and x["target"] == r["target"]
                            and x.get("profile") in ("voices-v1", "voices-import-v1")]
-                self.assertEqual([x["maxLanes"] for x in matched], [bound])
+                self.assertEqual([x["maxLanes"] for x in matched], [16 if fmt == "vsqx@4" else 8192])
             h, encoded = convert(req, case.fixture(bound))
             self.assertIn("SPLIT_POLYPHONY", {w["code"] for w in h["warnings"]})
             _, core = convert(back, encoded)
             _, regenerated = convert(dict(req, trackIds=[f"t{i}" for i in range(bound)]), core)
             decode = worker.arrangement.decode
             self.assertEqual(decode(fmt, encoded), decode(fmt, regenerated))
+            self.assertIn("lanes", h["report"])
+            if fmt != "vsqx@4":
+                self.failure(req, case.fixture(8193), "limit", "NOTES")
+                h, payload = convert(req, case.fixture(513))
+                self.assertNotIn("lanes", h["report"])
+                _, restored = convert(back, payload)
+                again, _ = convert(req, restored)
+                self.assertEqual(case.expanded(again["report"], json.loads(restored)),
+                                 [dict(trackId=f"t{i}", voiceId=f"v{i}", part="chorus", line=1)
+                                  for i in range(513)])
+                continue
             self.failure(req, case.fixture(bound + 1), "limit", "LANES")
             tempos, meters, lines = decode(fmt, encoded)
             # Supply a well-formed extra lane independently of the guarded writer.
@@ -150,6 +161,29 @@ class Worker(unittest.TestCase):
             rows.append(("Overflow", rows[-1][1]))
             too_many = worker.arrangement.encode(fmt, "Lane test", tempos, meters, rows)
             self.failure(back, too_many, "limit", "LANES_OR_NOTES")
+
+    def test_vocal_lane_runs_and_frame_limits(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_lanes as case
+        score = json.loads(case.fixture(513))
+        score["tracks"].append(dict(id="b", name="Second", role="chorus", trackType="melodic",
+                                    clips=[dict(id="cb", start=0, duration=480, notes=[
+                                        dict(id="other", pitch=66, velocity=64, start=0, duration=480)])]))
+        req = case.route("svp@113")
+        h, _ = convert(req, json.dumps(score).encode())
+        rows = case.expanded(h["report"], score)
+        self.assertEqual(rows[-2:], [dict(trackId="choir", part="lead", line=513, voiceId=None),
+                                     dict(trackId="b", part="chorus", line=1, voiceId=None)])
+        caps = worker.capabilities(large=True)["routes"]
+        svp = next(x for x in caps if x["source"] == worker.CORE and x["target"] == "svp@113")
+        self.assertIn("laneRuns-v1", svp["laneReports"])
+        self.assertEqual((svp["maxInputBytes"], svp["maxOutputBytes"]), (4 << 20, 8 << 20))
+        back = dict(source="svp@113", target=worker.CORE)
+        self.failure(req, case.fixture(8192), "limit", "OUTPUT")
+        self.failure(back, bytes((4 << 20) + 1), "limit", "FRAME")
+        result, = replay(frame(dict(back, op="preview"), bytes((8 << 20)+1)), large=True)
+        self.assertEqual((result[0]["status"], result[1]), ("limit", b""))
 
     def test_vocal_reuse_lowest_free_lane(self):
         import sys
