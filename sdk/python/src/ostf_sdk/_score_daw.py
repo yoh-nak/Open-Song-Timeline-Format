@@ -20,7 +20,42 @@ def routes():
     common = dict(scoreProfile=PROFILE, scorePpq=[1, 960000], scoreMaxTracks=64,
                   scoreMaxNotes=60000, scoreClock="step", scoreClips=True)
     return [dict(common, source=CORE, target=DAW, options=["trackIds", "missingVelocity", "profile"]),
-            dict(common, source=DAW, target=CORE, options=["profile", "ppq"])]
+            dict(common, source=DAW, target=CORE, options=["profile", "ppq", "drumChannels", "drumMapping"])]
+
+
+def drum_channels(opts, require):
+    values = opts.get("drumChannels", [])
+    require(isinstance(values, list) and len(values) <= 16
+            and all(type(ch) is int and 1 <= ch <= 16 for ch in values)
+            and len(values) == len(set(values)), "invalid", "OPTION", "/options/drumChannels")
+    mapping = opts.get("drumMapping", "custom")
+    require(mapping in ("gm1", "custom") and (values or "drumMapping" not in opts),
+            "invalid", "OPTION", "/options/drumMapping")
+    return set(values), mapping
+
+
+def map_drums(score, channels, mapping, warn):
+    """Only a whole single-channel track can use a single drum interpretation."""
+    if not channels:
+        return
+    slots = {}
+    for i, track in enumerate(score["tracks"]):
+        hits = [note for clip in track["clips"] for note in clip["notes"]]
+        used = {n["channel"] for n in hits}
+        if not used.intersection(channels):
+            continue
+        if len(used) != 1:
+            warn("MIXED_DRUM_CHANNELS", f"/tracks/{i}")
+            continue
+        warn("DRUM_MAPPING", f"/tracks/{i}")
+        track.update(trackType="drum", midi=dict(mode="singleChannel", channel=hits[0]["channel"]))
+        for note in hits:
+            key = note.pop("pitch")
+            gm = mapping == "gm1"
+            note["soundSlotId"] = f"gm-{key}" if gm else f"drum{key}"
+            slots[key] = dict(id=note["soundSlotId"], name=f"GM {key}" if gm else f"MIDI {key}",
+                              midiMapping=dict(standard=mapping, note=key))
+    score["soundSlots"] = list(slots.values())
 
 
 def project(score, ids, velocity, require, warn, *, has_audio=False):
@@ -87,6 +122,12 @@ def project(score, ids, velocity, require, warn, *, has_audio=False):
         require(isinstance(ids, list) and ids and all(isinstance(x, str) for x in ids)
                 and len(set(ids)) == len(ids) and set(ids) <= keys,
                 "invalid", "TRACK_SELECTION", "/trackIds")
+    slots = {}
+    for i, slot in enumerate(score.get("soundSlots", [])):
+        mapping = slot.get("midiMapping", {})
+        if mapping.get("standard") in ("custom", "gm1"):
+            require(slot["id"] not in slots, "invalid", "DUPLICATE_ID", f"/soundSlots/{i}")
+            slots[slot["id"]] = mapping.get("note")
     first, latest, count = None, 0, 0
     for i, track in enumerate(score["tracks"]):
         path = f"/tracks/{i}"
@@ -94,7 +135,7 @@ def project(score, ids, velocity, require, warn, *, has_audio=False):
             warn("EXCLUDED_TRACK", path)
             continue
         require(len(structure) < 64, "limit", "TRACKS", path)
-        require(track["trackType"] == "melodic" and track.get("enabled", True) is True,
+        require(track["trackType"] in ("melodic", "drum") and track.get("enabled", True) is True,
                 "unsupported", "TRACK_TYPE", path)
         key = f"track{len(structure)+1}"
         t = ET.SubElement(structure, "Track", id=key, name=track["name"], contentType="notes")
@@ -105,7 +146,10 @@ def project(score, ids, velocity, require, warn, *, has_audio=False):
         for k in ("automation", "mixer", "extensions", "soundSlotId"):
             if track.get(k):
                 warn("NOT_TRANSFERRED", path+"/"+k)
+        drum = track["trackType"] == "drum"
         default = track.get("midi", {}).get("channel")
+        if drum:
+            warn("DRUM_SLOT_TO_MIDI", path)
         for j, clip in enumerate(track["clips"]):
             cp = f"{path}/clips/{j}"
             require(not any(clip.get(k) for k in ("loop", "loopStart", "loopEnd", "playStart", "loopLength")),
@@ -129,10 +173,16 @@ def project(score, ids, velocity, require, warn, *, has_audio=False):
                         "unsupported", "VARIABLE_NOTE", np)
                 offset = integer(note["start"], 0, size-1, np)
                 length = integer(note["duration"], 1, size-offset, np)
-                pitch = integer(note["pitch"], 0, 127, np)
+                if drum:
+                    key = slots.get(note.get("soundSlotId"))
+                    require("pitch" not in note and type(key) is int and 0 <= key <= 127,
+                            "unsupported", "DRUM_MAPPING", np+"/soundSlotId")
+                else:
+                    key = note["pitch"]
+                pitch = integer(key, 0, 127, np)
                 require(track.get("midi", {}).get("mode") != "multiChannel" or "channel" in note,
                         "unsupported", "CHANNEL", np+"/channel")
-                channel = integer(note.get("channel", default if default is not None else 1), 1, 16, np)
+                channel = integer(note.get("channel", default if default is not None else (10 if drum else 1)), 1, 16, np)
                 vel = integer(note.get("velocity", velocity), 1, 127, np)
                 if "velocity" not in note:
                     warn("DEFAULT_VELOCITY", np+"/velocity")
@@ -263,7 +313,7 @@ def recover(model, root, ppq, require, warn, *, has_audio=False):
 
 def convert(src, dst, data, ids, opts, require, *, has_audio=False):
     exporting = src in (CORE, "ostf@5.2.0")
-    allowed = {"profile", "missingVelocity"} if exporting else {"profile", "ppq"}
+    allowed = {"profile", "missingVelocity"} if exporting else {"profile", "ppq", "drumChannels", "drumMapping"}
     require(set(opts) <= allowed and (exporting or ids is None), "unsupported", "OPTION", "/options")
     warnings = {}
 
@@ -289,6 +339,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False):
         output, _ = archive.pack(model, require)
         require(archive.unpack(output, require) == model, "failed", "READBACK", "/project")
     else:
+        drums, mapping = drum_channels(opts, require)
         ppq = opts.get("ppq", 480)
         require(type(ppq) is int and 1 <= ppq <= 960000, "invalid", "PPQ", "/options/ppq")
         if "ppq" not in opts:
@@ -308,6 +359,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False):
             raw = json.loads(resolved)
             _, tree = archive.pack(raw, require)
         score = recover(raw, tree, ppq, require, warn)
+        map_drums(score, drums, mapping, warn)
         output = json.dumps(score, ensure_ascii=False, separators=(",", ":")).encode()
         model = project(score, None, 92, require, warn)
     require(len(output) <= LIMIT, "limit", "OUTPUT", "/")
@@ -317,6 +369,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False):
         require(project(reopened, None, velocity, require, warn, has_audio=has_audio) == model, "failed", "READBACK", "/project")
     else:
         _inspect_edition_core(ByteSequence.capture(output, LIMIT))
+        map_drums(reopened, drums, mapping, warn)
         require(score == reopened, "failed", "READBACK", "/tracks")
     report = dict(profile=PROFILE, sourceSha256=sha256(data).hexdigest(), outputSha256=sha256(output).hexdigest(),
                   ppq=ppq, tracks=len(reopened["tracks"]), projectionChecked=True,
@@ -324,5 +377,9 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False):
                   meterChanges=len(reopened["timeline"]["meterChanges"]),
                   notPreserved=["IDs", "mixer and routing", "instruments", "lyrics and expression",
                                 "non-note MIDI", "notation", "section ends", "extensions and history"])
+    if exporting and "DRUM_SLOT_TO_MIDI" in warnings:
+        report["notPreserved"].append("drum slot identities and kit assignments")
+    if not exporting and drums:
+        report.update(drumChannels=sorted(drums), drumMapping=mapping, drumTracks=sum(t["trackType"] == "drum" for t in score["tracks"]))
     return dict(source=src, target=dst, trackIds=ids, options=opts, report=report,
                 warnings=list(warnings.values())), output

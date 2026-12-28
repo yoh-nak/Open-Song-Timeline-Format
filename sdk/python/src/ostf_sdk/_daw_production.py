@@ -29,10 +29,10 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
             "unsupported", "LEGACY_METER", "/timeline/meterChanges")
     tracks = []
     for t in score["tracks"]:
-        tracks.append(dict(id=t["id"], name=t["name"], trackType="melodic", midi=dict(mode="multiChannel"),
+        tracks.append(dict(id=t["id"], name=t["name"], trackType=t["trackType"], midi=t["midi"],
                            clips=t["clips"]))
     core = member(dict(format="OSTF", version="5.2.0", ppq=score["ppq"], song=dict(title=score["song"]["title"]),
-                       timeline=clock, tracks=tracks, resources=[], soundSlots=[], harmony=dict(chords=[], scales=[]),
+                       timeline=clock, tracks=tracks, resources=[], soundSlots=score["soundSlots"], harmony=dict(chords=[], scales=[]),
                        lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[])))
     score_hash = core.identify().sha256
     session = member(dict(profile="OSTF-Production-Session", profileVersion="0.5.0",
@@ -56,9 +56,10 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
+    drums, mapping = score_daw.drum_channels(opts, require)
     ppq = opts.get("ppq", 480)
     require(type(ppq) is int and 1 <= ppq <= 960000, "invalid", "PPQ", "/options/ppq")
     project_id = opts.get("projectId", "project-"+sha256(data).hexdigest()[:24])
@@ -247,6 +248,7 @@ def convert(req, data, budget, require):
     require(all(row["points"][-1]["atTick"] <= score["timeline"]["duration"] for row in automation),
             "unsupported", "PAN_END", "/project/Arrangement")
     score_daw.project(score, None, 92, require, warn, has_audio=bool(regions))
+    score_daw.map_drums(score, drums, mapping, warn)
 
     def encode(obj):
         return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
@@ -283,6 +285,8 @@ def convert(req, data, budget, require):
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
                   audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
+    if drums:
+        report.update(drumChannels=sorted(drums), drumMapping=mapping, drumTracks=sum(t["trackType"] == "drum" for t in score["tracks"]))
     timing.describe(report, rendered, sum(r["playbackMode"] == "fit" for r in regions))
     return dict(source=req["source"], target=req["target"], options=opts, report=report,
                 warnings=list(warnings.values())+issues), output

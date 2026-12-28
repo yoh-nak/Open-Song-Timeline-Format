@@ -80,6 +80,8 @@ def capabilities(large=False):
         if route.get("productionProfile", route.get("profile")) == "production-daw-v1":
             from ._clip_warp import backend
             route["options"] = [*route["options"], "renderRegions", "allowNoteOnly"]
+            if route["source"] == DAW:
+                route["options"].extend(["drumChannels", "drumMapping"])
             if route["target"] == DAW:
                 route["options"].append("silenceMutedPrints")
             route.update(audioOnly=True, editableFit=["followRate", "preserve"], renderBits=24, maxRenderedRegions=64,

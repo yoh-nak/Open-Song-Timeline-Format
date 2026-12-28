@@ -941,6 +941,32 @@ class Worker(unittest.TestCase):
             _, source = convert(pan.EXPORT, json.dumps(model).encode())
             self.failure(route, source, "unsupported", "AUTOMATION_CONFLICT")
 
+    def test_daw_drum_mapping(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_daw_drums as case
+        case.check()
+        _, daw = convert(case.EXPORT, case.fixture())
+        settings = dict(ppq=960, drumChannels=[10], drumMapping="gm1")
+        direct = dict(case.IMPORT, options=dict(settings, profile="score-daw-v1"))
+        _, core = convert(direct, daw)
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            options = dict(profile="production-daw-v1", allowNoteOnly=True)
+            meta, package = convert(dict(source=worker.DAW, target=fmt, options={**options, **settings}), daw)
+            self.assertEqual(meta["report"]["drumTracks"], 1)
+            score = json.loads(ZipFile(BytesIO(package)).read("score.ostf"))
+            for field in ("tracks", "soundSlots"):
+                self.assertEqual(score[field], json.loads(core)[field])
+            h, out = convert(dict(source=fmt, target=worker.DAW, options=options), package)
+            self.assertIn("DRUM_SLOT_TO_MIDI", {w["code"] for w in h["warnings"]})
+            self.assertEqual(convert(direct, out)[1], core)
+        for opts in (dict(drumChannels=[0]), dict(drumChannels=[True]), dict(drumChannels=[10, 10]),
+                     dict(drumChannels=[17]), dict(drumMapping="gm1"), dict(drumChannels=[10], drumMapping="auto")):
+            self.failure(dict(case.IMPORT, options={**case.IMPORT["options"], **opts}), daw, "invalid", "OPTION")
+        unmapped = json.loads(core)
+        del unmapped["soundSlots"][0]["midiMapping"]
+        self.failure(case.EXPORT, json.dumps(unmapped).encode(), "unsupported", "DRUM_MAPPING")
+
     def test_score_daw_clocks(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawDrumsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "4caf81ee98c92c17667f495a3ccd9b177bc29796",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "aeebe05686308acc9e2e46a6a7b26d82c6f356aca5e8905cb18767ca01812e19",
+    "localImportZipSha256": "9febe39ddc1e5dcc50cc2051c360f7caaf40c107e2e2b27f1b115eedde994a56",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_score_daw.py and _daw_production.py exchange dedicated drum tracks with explicit drumChannels and drumMapping. Existing clip diagrams apply because gates and clip timing are unchanged. See examples/sdk/conversion-host/check_daw_drums.py.",
+    "checks": [
+      "Windows x64 isolated wheel conversion worker 102, CLI 10, render 5. Catalog 13. Tested custom and GM1 slots, missing mappings, channel selection, mixed channels, legacy and current packages.",
+      "Studio 00ecea0 readDawProject/writeDawProject on synthetic two-track four-clip data, temporary host and C++20 client matched six transfers via Core, OSTFP 1.2 and 2.0. Compared GM1 slots 36/38, track kinds, mixed channels 10 and 3, note pitches, positions, lengths, velocity and release velocity at 960 PPQ."
+    ],
+    "remaining": "Host must request drumChannels [10] and drumMapping gm1 for this convention. Sound libraries are not transferred. Native defaults unchanged. No GUI, independent DAW or macOS arm64 test. PDF recognition excluded.",
+    "next": "Investigate the zero-linear-gain mixer boundary and preserve explicit silence. Run python examples/sdk/conversion-host/check_daw_drums.py."
+  },
   "conversionVocalLaneLimitsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "35c0de4a4e53f784df834924b84d0927ef2e2f7f",

@@ -881,6 +881,18 @@ For a source checkout with the candidate installed, run `python examples/sdk/con
 <a id="score-daw"></a>
 ## score-daw-v1
 
+[DAWproject drum mapping · ドラムの割り当て · Percusión · 鼓轨映射](check_daw_drums.py)
+
+`python examples/sdk/conversion-host/check_daw_drums.py`
+
+`python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostf@6.0.0 --score-daw --ppq 960 --drum-channel 10 --drum-mapping gm1`
+
+- EN · Use `{"drumChannels":[10],"drumMapping":"gm1"}` for a dedicated General MIDI drum track. Without a selection, tracks stay melodic. Mixed channels stay melodic with a warning. Review the mapping before accepting. Sound libraries are excluded.
+- 日本語 · GMドラム用にチャンネル10を指定する例です。指定を省略すると旋律トラックのままです。複数チャンネルの混在時は警告し、音高を保持します。確定前に割り当てを確認してください。音源本体は移しません。
+- ES · El ejemplo asigna el canal 10 a la percusión GM. Sin selección se conservan las pistas melódicas. Los canales mezclados mantienen las alturas con un aviso. Revise la asignación antes de aceptar. Se excluyen las bibliotecas de sonidos.
+- 中文 · 示例将通道 10 指定为 GM 鼓轨。未指定时保留旋律轨。多通道混合时保留音高并发出警告。确认前检查映射，不转移音色库。
+
+
 [check_score_daw.py](check_score_daw.py) · Windows x64 · Python 3.12 · C++20
 
 - 日本語　テンポと拍子が変わるスコアをクリップ単位で交換します。従来経路は変更せず、能力照会で `scoreProfile` を確認して選択します。読込PPQは明示してください。区間の終端は次のマーカーか曲末から復元します。歌詞・音源設定・ミックス・元のIDは復元できません。音声と連続的なテンポ変化は対象外です。
@@ -897,7 +909,7 @@ python -m ostf_sdk.conversion_demo ./client.exe notes.dawproject dawproject@1.0 
 
 The demo verifies bytes in memory. For the last command supply a separately saved candidate as `notes.dawproject`. The fixture uses 960 PPQ, 120 → 87.5 BPM at tick 2880, 4/4 → 3/4 at 3840, two tracks, four clips and a silent tail to 7680. Compare note start, gate, key, channel, velocity and release velocity exactly. An empty interval represents trailing silence.
 
-Use `options.profile="score-daw-v1"` in both directions. Export selects up to 64 melodic tracks via optional top-level `trackIds`, up to 60000 notes total within existing archive and frame limits. Missing velocity uses `options.missingVelocity` (default 92). Import uses `options.ppq` from 1 to 960000 (default 480). An error over 0.000001 tick returns `OFF_GRID`. Fractional velocities round to MIDI with a warning. `RAMP`, `DISABLED_NOTE` or `AUDIO` require a different route. Keep the original and review losses even when the projected score passes readback. The same worker profile can export the score member of an OSTFP 2.0.0 package.
+Use `options.profile="score-daw-v1"` in both directions. Export selects up to 64 melodic or MIDI-mapped drum tracks via optional top-level `trackIds`, up to 60000 notes total within existing archive and frame limits. Missing velocity uses `options.missingVelocity` (default 92). Import uses `options.ppq` from 1 to 960000 (default 480). An error over 0.000001 tick returns `OFF_GRID`. Fractional velocities round to MIDI with a warning. `RAMP`, `DISABLED_NOTE` or `AUDIO` require a different route. Keep the original and review losses even when the projected score passes readback. The same worker profile can export the score member of an OSTFP 2.0.0 package.
 
 <a id="production-daw"></a>
 ## production-daw-v1

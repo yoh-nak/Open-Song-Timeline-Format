@@ -35,6 +35,7 @@ def main():
     parser.add_argument("--max-notes", type=int)
     parser.add_argument("--max-controls", type=int)
     parser.add_argument("--drum-channel", type=int, action="append")
+    parser.add_argument("--drum-mapping", choices=("gm1", "custom"))
     parser.add_argument("--track-only", action="store_true", help="Export one SMF 1 track without a conductor.")
     parser.add_argument("--keep-empty-tracks", action="store_true")
     parser.add_argument("--default-channel", type=int)
@@ -185,6 +186,8 @@ def main():
             except ValueError:
                 parser.error("--channel requires integer MIDI channels")
             fields.setdefault("options", {})["channels"] = mapping
+        if args.drum_mapping:
+            fields.setdefault("options", {})["drumMapping"] = args.drum_mapping
         if args.drum_channel:
             fields.setdefault("options", {})["drumChannels"] = args.drum_channel
         command.extend([args.file, json.dumps(fields)[1:]])
