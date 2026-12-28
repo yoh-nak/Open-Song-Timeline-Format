@@ -923,6 +923,9 @@ mix = dict(sourceSha256=sha256(data).hexdigest(),
            master=dict(gainDb=-2.5, mute=False))
 req = dict(source="ostf@5.2.0", target=worker.DAW,
            options=dict(profile="score-daw-v1", mixSnapshot=mix))
+# Optional, for a score lasting at least 1920 ticks
+mix["tracks"]["t1"]["panAutomation"] = dict(interpolation="linear", points=[
+    dict(atTick=480, value=.5), dict(atTick=1920, value=-.5)])
 review, candidate = worker.prepare(req, data)
 ```
 
@@ -932,6 +935,11 @@ review, candidate = worker.prepare(req, data)
 - ZH · 同时获取当前乐谱和混音设置。Core 5.2 和 6.0 导出使用 score-daw-v1。OSTFP 1.2 和 2.0 使用 production-daw-v1 和整个 ZIP 的哈希值。任一输入变化后重新预览，由宿主决定是否保存。
 
 `python -m ostf_sdk.conversion_demo CLIENT INPUT.ostf ostf@5.2.0 dawproject@1.0 --score-daw --mix-snapshot MIX_JSON`
+
+- EN · Query `mixSnapshotPan`. Omit `panAutomation` to keep the saved curve. Supply step or linear points in score ticks to replace it, or JSON null to remove it. The static pan applies before the first point.
+- JA · mixSnapshotPan を確認します。panAutomation の省略で既存の曲線を保持し、step または linear の点列で置換します。時刻はスコアのティックです。明示的な null で解除します。最初の点より前は固定のパン値を使います。
+- ES · Consulte mixSnapshotPan. Omita panAutomation para conservar la curva, sustituya sus puntos en ticks con step o linear o use null para quitarla. Antes del primer punto se aplica el panorama fijo.
+- ZH · 查询 mixSnapshotPan。省略 panAutomation 会保留原曲线，使用乐谱 tick 指定 step 或 linear 点列可替换曲线。显式 null 会移除曲线。首点前使用固定声像。
 
 Pass the JSON object as one argument. See [fields and errors](../../../sdk/API_REFERENCE.md#dawproject-mix-snapshot).
 

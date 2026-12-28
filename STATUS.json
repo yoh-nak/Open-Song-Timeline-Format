@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawSnapshotPanV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "3aebf9099f5b0aabf19238dcffe3de173179febb",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "7f0b0e1fa582b155e1c21a966093a4eb6797eb01cbb5e920291d5e7a5b0cf257",
+    "localImportZipSha256": "4a1f4f1abc4a579dddfd0e278871e1a7c43079c1c024256573d0a7302af44e2a",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_production_daw.py and conversion_worker.py advertise mixSnapshotPan for DAWproject export. Static pan remains distinct from automation. Existing pan projection uses the same time and value units. examples/sdk/conversion-host/check_daw_mix_snapshot.py.",
+    "checks": [
+      "Windows x64 wheel worker 110, CLI 10, render 5, catalog 13. Step/linear, invalid points, explicit removal, retained curves and replacement warnings.",
+      "Compared 00ecea0 native writeDawProject with one unsaved note and a three-point step and two-point linear pan curve at 960 PPQ. Temporary host and C++20 client verified exports from Core 5.2 and 6.0 and OSTFP 1.2 and 2.0. All four outputs retained the five points and static controls on reimport and export via both OSTFP versions."
+    ],
+    "remaining": "64 KiB header, bounded routing and clips, existing GUI defaults, editor playback, macOS arm64 and third-party DAWs unverified. Studio read-only. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_daw_mix_snapshot.py. Compare live looping clips with native output before adoption."
+  },
   "conversionDawMixSnapshotV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "039dc0037a756a6f73b7c3ac091672dc729c7628",

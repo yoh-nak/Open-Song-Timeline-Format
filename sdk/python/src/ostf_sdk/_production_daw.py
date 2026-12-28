@@ -71,12 +71,23 @@ def apply_snapshot(snapshot, data, channels, require):
         require(isinstance(values, dict) and values, "invalid", "MIX_VALUES", location)
         allowed = {"gainDb", "mute"}
         if key[0] != "master":
-            allowed.update(("pan", "solo"))
+            allowed.update(("pan", "solo", "panAutomation"))
         if key[0] == "tracks":
             allowed.add("midiChannel")
         require(set(values) <= allowed, "unsupported", "MIX_FIELD", location)
         for field, value in values.items():
             where = location+"/"+field
+            if field == "panAutomation":
+                require(value is None or (isinstance(value, dict) and set(value) == {"interpolation", "points"}
+                        and value["interpolation"] in ("step", "linear")
+                        and isinstance(value["points"], list) and value["points"]),
+                        "invalid", "MIX_PAN", where)
+                if value is not None:
+                    for i, point in enumerate(value["points"]):
+                        require(isinstance(point, dict) and set(point) == {"atTick", "value"},
+                                "invalid", "PAN_POINT", where+f"/points/{i}")
+                targets[key]["_snapshotPan"] = (value, where)
+                continue
             if field == "midiChannel":
                 require(type(value) is int and 1 <= value <= 16, "invalid", "MIX_VALUE", where)
                 midi[key[1]] = value
@@ -112,6 +123,37 @@ def write_controls(strip, ch, zero_floor, mapped, cp, outputs):
     ET.SubElement(strip, "Volume", unit="linear", value=gain)
 
 
+def write_pan(lane, track, strip, row, cp, ppq, end, require):
+    parameter = "pan-"+track
+    strip.find("Pan").set("id", parameter)
+    curve = ET.SubElement(lane, "Points", unit="normalized", timeUnit="beats")
+    ET.SubElement(curve, "Target", parameter=parameter)
+    mode = "hold" if row["interpolation"] == "step" else "linear"
+    previous = -1
+    require(row["points"], "invalid", "EMPTY", cp)
+    for j, point in enumerate(row["points"]):
+        at, value = point["atTick"], point["value"]
+        require(type(at) is int and previous < at <= end
+                and type(value) in (int, float) and -1 <= value <= 1,
+                "invalid", "PAN_POINT", cp+f"/points/{j}")
+        previous = at
+        ET.SubElement(curve, "RealPoint", time=beat(at, ppq), value=str((value+1)/2), interpolation=mode)
+
+
+def snapshot_pan(ch, lane, track, strip, ppq, end, warnings, require):
+    row, path = ch["_snapshotPan"]
+    pan = strip.find("Pan")
+    old = pan.attrib.pop("id", None)
+    if old is not None:
+        for curve in lane.findall("Points"):
+            if curve.find("Target").get("parameter") == old:
+                lane.remove(curve)
+                warnings.append(dict(code="PAN_AUTOMATION_REPLACED", path=path))
+    if row is not None:
+        write_pan(lane, track, strip, row, path, ppq, end, require)
+    return row is not None
+
+
 def score_snapshot(req, data, require):
     """Add a host-provided static mix to the checked note-only projection."""
     opts = dict(req["options"])
@@ -137,6 +179,8 @@ def score_snapshot(req, data, require):
     master = ET.SubElement(structure, "Track", name="Master")
     ET.SubElement(master, "Channel", role="master", id="master")
     mapped = []
+    lane_map = {lane.get("track"): lane for lane in root.findall("Arrangement/Lanes/Lanes")}
+    curves = 0
     for track, ch in zip(structure, channels, strict=True):
         strip = track.find("Channel")
         cp = "/options/mixSnapshot/master"
@@ -145,13 +189,17 @@ def score_snapshot(req, data, require):
             strip.set("destination", "master")
             strip.set("solo", str(ch["solo"]).lower())
         write_controls(strip, ch, zero, mapped, cp, {})
+        if "_snapshotPan" in ch:
+            key = track.get("id")
+            curves += snapshot_pan(ch, lane_map[key], key, strip, score["ppq"], score["timeline"]["duration"],
+                                   meta["warnings"], require)
     model["project"] = archive.tree(root)
     output, _ = archive.pack(model, require)
     require(len(output) <= LIMIT, "limit", "OUTPUT", "/")
     require(archive.unpack(output, require) == model, "failed", "READBACK", "/project")
     meta["options"] = req["options"]
     report = meta["report"]
-    report.update(outputSha256=sha256(output).hexdigest(), staticMixChecked=True)
+    report.update(outputSha256=sha256(output).hexdigest(), staticMixChecked=True, panCurves=curves)
     report["notPreserved"].remove("mixer and routing")
     report["notPreserved"].append("mixer and routing outside the supplied static mix")
     describe_snapshot(meta, count)
@@ -292,20 +340,17 @@ def convert(req, data, score, path, budget, require):
         ids.add(row["id"])
         automated.add(key)
         track, strip = strips[key]
-        parameter = "pan-"+track
-        strip.find("Pan").set("id", parameter)
-        curve = ET.SubElement(lane_map[track], "Points", unit="normalized", timeUnit="beats")
-        ET.SubElement(curve, "Target", parameter=parameter)
-        mode = "hold" if row["interpolation"] == "step" else "linear"
-        previous = -1
-        require(row["points"], "invalid", "EMPTY", cp)
-        for j, point in enumerate(row["points"]):
-            at, value = point["atTick"], point["value"]
-            require(type(at) is int and previous < at <= core["timeline"]["duration"]
-                    and type(value) in (int, float) and -1 <= value <= 1,
-                    "invalid", "PAN_POINT", cp+f"/points/{j}")
-            previous = at
-            ET.SubElement(curve, "RealPoint", time=beat(at, ppq), value=str((value+1)/2), interpolation=mode)
+        write_pan(lane_map[track], track, strip, row, cp, ppq, core["timeline"]["duration"], require)
+    for ch in channels:
+        if "_snapshotPan" in ch:
+            key = ch["id"]
+            track, strip = strips[key]
+            active = snapshot_pan(ch, lane_map[track], track, strip, ppq, core["timeline"]["duration"],
+                                  meta["warnings"], require)
+            if active:
+                automated.add(key)
+            else:
+                automated.discard(key)
     # The score projection pads its timeline with one empty clip. Keep only
     # the tail beyond the recording so the padding cannot cover real audio.
     if not meta["report"]["notes"]:

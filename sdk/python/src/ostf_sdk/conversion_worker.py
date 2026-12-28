@@ -80,6 +80,7 @@ def capabilities(large=False):
     for route in result["routes"]:
         if route.get("scoreProfile") == score_daw.PROFILE and route["source"] in (CORE, "ostf@5.2.0"):
             route["options"] = [*route["options"], "mixSnapshot", "zeroGainAtMinus100Db"]
+            route["mixSnapshotPan"] = ["step", "linear", "clear"]
         if route.get("productionProfile", route.get("profile")) == "production-daw-v1":
             from ._clip_warp import backend
             route["options"] = [*route["options"], "renderRegions", "allowNoteOnly", "zeroGainAtMinus100Db"]
@@ -87,6 +88,7 @@ def capabilities(large=False):
                 route["options"].extend(["drumChannels", "drumMapping"])
             if route["target"] == DAW:
                 route["options"].extend(["silenceMutedPrints", "mixSnapshot"])
+                route["mixSnapshotPan"] = ["step", "linear", "clear"]
             route.update(audioOnly=True, editableFit=["followRate", "preserve"], renderBits=24, maxRenderedRegions=64,
                          renderPreservePitch=backend() is not None)
         if route.get("profile") in ("arrangement-v1", "arrangement-zip-v1"):

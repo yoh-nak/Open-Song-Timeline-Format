@@ -32,6 +32,29 @@ def request(data, source=worker.CORE, ids=("t0", "t1")):
     return dict(source=source, target=worker.DAW, options=opts)
 
 
+def with_pan(req):
+    tracks = req["options"]["mixSnapshot"]["tracks"]
+    first, second = tracks.values()
+    first["panAutomation"] = dict(interpolation="step", points=[
+        dict(atTick=0, value=-1), dict(atTick=1920, value=0), dict(atTick=3840, value=1)])
+    second["panAutomation"] = dict(interpolation="linear", points=[
+        dict(atTick=480, value=.5), dict(atTick=1920, value=-.5)])
+    return req
+
+
+def verify_pan(tree):
+    lanes = tree.findall("Arrangement/Lanes/Lanes")
+    channels = tree.findall("Structure/Track/Channel")
+    values = []
+    for lane, channel in zip(lanes, channels[:2], strict=True):
+        curve, = lane.findall("Points")
+        assert curve.find("Target").get("parameter") == channel.find("Pan").get("id")
+        values.append([(float(p.get("time")), float(p.get("value")), p.get("interpolation"))
+                       for p in curve.findall("RealPoint")])
+    assert values == [[(0, 0, "hold"), (2, .5, "hold"), (4, 1, "hold")],
+                      [(.5, .75, "linear"), (2, .25, "linear")]]
+
+
 def root(data):
     with ZipFile(BytesIO(data)) as z:
         return ET.fromstring(z.read("project.xml"))
@@ -74,7 +97,10 @@ def check():
             old = root(worker.prepare(saved, data)[1])
             for tag in ("Points", "Note"):
                 assert [ET.tostring(e) for e in tree.iter(tag)] == [ET.tostring(e) for e in old.iter(tag)]
-        print(source, "two tracks and master matched")
+        info, changed = worker.prepare(with_pan(req), data)
+        assert info["report"]["panCurves"] == 2
+        verify_pan(verify(changed))
+        print(source, "two tracks, master and live pan matched")
 
 
 if __name__ == "__main__":

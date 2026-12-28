@@ -1124,6 +1124,34 @@ class Worker(unittest.TestCase):
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
 
+    def test_daw_snapshot_pan(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_daw_mix_snapshot as case
+        for data, source, ids in case.cases():
+            req = case.with_pan(case.request(data, source, ids))
+            meta, payload = convert(req, data)
+            case.verify_pan(case.verify(payload))
+            paths = [w["path"] for w in meta["warnings"] if w["code"] == "PAN_AUTOMATION_REPLACED"]
+            expected = [] if source == worker.CORE else [f"/options/mixSnapshot/tracks/{k}/panAutomation" for k in ids]
+            self.assertEqual(paths, expected)
+            tracks = req["options"]["mixSnapshot"]["tracks"]
+            tracks[ids[0]]["panAutomation"] = None
+            h, cleared = convert(req, data)
+            self.assertEqual(h["report"]["panCurves"], 1)
+            root = case.verify(cleared)
+            self.assertIsNone(root.find("Structure/Track/Channel/Pan").get("id"))
+            self.assertFalse(root.find("Arrangement/Lanes/Lanes").findall("Points"))
+            self.assertEqual(len(root.findall("Arrangement/Lanes/Lanes/Points")), 1)
+            for value in ({}, False, dict(interpolation="step", points=[]),
+                          dict(interpolation="spline", points=[dict(atTick=0, value=.5)])):
+                tracks[ids[0]]["panAutomation"] = value
+                self.failure(req, data, "invalid", "MIX_PAN")
+            for tick, value in ((0, .5), (1, True), (1, 1.01), (7681, 0)):
+                tracks[ids[0]]["panAutomation"] = dict(interpolation="linear", points=[
+                    dict(atTick=0, value=0), dict(atTick=tick, value=value)])
+                self.failure(req, data, "invalid", "PAN_POINT")
+
     def test_daw_mix_snapshot(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -425,19 +425,19 @@
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Windows x64 · OSTFP 1.2/2.0 audio, notes, mixer, pan, sends, two-point warp, PCM24, drums and silence. Live mix export from Core 5.2/6 and OSTFP. External DAWs untested."
+      "Windows x64 · OSTFP 1.2/2.0 audio, notes, mixer, pan, sends, two-point warp, PCM24, drums and silence. Live faders and pan curves from Core 5.2/6 and OSTFP. External DAWs untested."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Windows x64 · OSTFP 1.2・2.0で録音、ノート、ミキサーを往復。パン、センド、2点の伸縮、PCM24、ドラム、無音位置に対応。Core 5.2・6.0とOSTFPから編集中のミックスを書出。外部DAW未検証。"
+      "Windows x64 · OSTFP 1.2・2.0で録音、ノート、ミキサーを往復。パン、センド、2点の伸縮、PCM24、ドラム、無音位置に対応。Core 5.2・6.0とOSTFPから編集中のミックスとパン曲線を書出。外部DAW未検証。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "Windows x64 · OSTFP 1.2/2.0 audio, notas, mezcla, panorama, envíos, ajuste de dos puntos, PCM24, percusión y silencio. Mezcla actual desde Core 5.2/6 y OSTFP. Otros DAW sin probar."
+      "Windows x64 · OSTFP 1.2/2.0 audio, notas, mezcla, panorama, envíos, ajuste de dos puntos, PCM24, percusión y silencio. Mezcla y curvas de panorama desde Core 5.2/6 y OSTFP. Otros DAW sin probar."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Windows x64 · OSTFP 1.2/2.0 往返音频、音符和混音。支持声像、发送、两点伸缩、PCM24、鼓轨和静音下限。Core 5.2/6 和 OSTFP 可导出当前混音。未测外部 DAW。"
+      "Windows x64 · OSTFP 1.2/2.0 往返音频、音符和混音。支持声像、发送、两点伸缩、PCM24、鼓轨和静音下限。Core 5.2/6 和 OSTFP 可导出当前混音和声像曲线。未测外部 DAW。"
     ]
   },
   "restore-host": {
