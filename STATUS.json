@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationSymbolsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "2cb427026a29036fae1f9e9aec4e1f53e18451a3",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "d74f77dd5e3033aac187e1378dd4234006bab53479796b201d11ec3175e0968c",
+    "localImportZipSha256": "22babfe43d114868ef11cb48a28dc218948a7e2877a4c0d16291982888061f4c",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_musicxml_symbols.py reads and writes plain bar-start rehearsal labels and 16 harmony kinds including optional bass and exact offsets in notation-v1. Interval lengths inferred through next mark or end. Existing timing figure applies. Reproducible example examples/sdk/conversion-host/check_notation_symbols.py.",
+    "checks": [
+      "Windows x64 isolated wheel worker 96, CLI 10, render 5, MusicXML 40. Catalog 13. One and two parts with chords, sections or both matched before and after opening sound.",
+      "Temporary host and C++20 client matched eight XML/MXL transfers through OSTFP 1.2 and 2.0. a0ea243 readMusicXml matched 16 slash qualities and timings. SDK checked section names including Japanese. Reader does not import rehearsal marks."
+    ],
+    "remaining": "Opening major keys with fifths 0 and 1 rejected by checked reader. Native defaults still used, GUI and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Reconcile opening song.key with staff initialAttributes.key for checked XML. Run python examples/sdk/conversion-host/check_notation_symbols.py."
+  },
   "conversionNotationStepsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "4a10bc8fb4b8b41ce688dca36a6388b127891cc9",

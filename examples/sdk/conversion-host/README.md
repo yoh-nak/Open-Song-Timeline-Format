@@ -521,6 +521,8 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 ### notation-v1
 
+`python examples/sdk/conversion-host/check_notation_symbols.py` · [Chord symbols and sections](../musicxml-playback/roundtrip.md#guide) · [コードとセクション](../musicxml-playback/roundtrip.md#guide.ja) · [Acordes y secciones](../musicxml-playback/roundtrip.md#guide.es) · [和弦与段落](../musicxml-playback/roundtrip.md#guide.zh)
+
 `python examples/sdk/conversion-host/check_notation_tempos.py` · [Tempo changes](../musicxml-playback/roundtrip.md#guide) · [テンポ変更](../musicxml-playback/roundtrip.md#guide.ja) · [Cambios de tempo](../musicxml-playback/roundtrip.md#guide.es) · [速度变化](../musicxml-playback/roundtrip.md#guide.zh)
 
 `python examples/sdk/conversion-host/check_notation_clock.py` · [Opening beat and divisions](../musicxml-playback/roundtrip.md#guide) · [冒頭の速度と分解能](../musicxml-playback/roundtrip.md#guide.ja) · [Pulso y divisiones](../musicxml-playback/roundtrip.md#guide.es) · [起始速度和时值单位](../musicxml-playback/roundtrip.md#guide.zh)

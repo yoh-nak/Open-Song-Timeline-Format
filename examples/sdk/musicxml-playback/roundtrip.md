@@ -45,6 +45,10 @@ ostf-convert import-musicxml replay.musicxml replay.ostf
 <a id="guide"></a>
 ## English
 
+The example omits key signatures. Scores with key signatures remain unsupported.
+
+Harmony and sections last until the next like mark or the end. Cmaj7/E spans ticks 0–2400, Bbm spans 2400–3840. The second section starts at tick 1920. Plain rehearsal labels at bar lines become section names. [check_notation_symbols.py](../conversion-host/check_notation_symbols.py)
+
 The example changes to 96, 112.125, 80 and 120 BPM at ticks 0, 240, 1920 and 2400. Use up to 256 steps including the opening. Place later quarter directions before notes with matching playback and exact bar offsets at 480 PPQ. No ramps. [check_notation_tempos.py](../conversion-host/check_notation_tempos.py)
 
 An opening dotted quarter at 64 gives 96 quarter BPM. Whole, half, quarter and eighth beats support one optional dot. In the example divisions change from 4 to 12 at measure 2. A half note of 24 units starts at tick 1920 and lasts 960 ticks. Export uses quarter beats and 480 PPQ. Conflicting playback tempo and inexact conversions are rejected. [check_notation_clock.py](../conversion-host/check_notation_clock.py)
@@ -63,6 +67,10 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 
 <a id="guide.ja"></a>
 ## 日本語
+
+この例は調号を含みません。調号を含む入力は現在の変換範囲外です。
+
+コードとセクションの終わりは、次の同種の記号または曲末です。例では Cmaj7/E が0〜2400 tick、Bbm が2400〜3840 tickで、セクション「サビ & A」は1920 tickからです。小節先頭のリハーサル記号をセクション名として扱います。 [check_notation_symbols.py](../conversion-host/check_notation_symbols.py)
 
 曲中で速度が変わる場合、小節先頭からの距離を480 PPQに換算します。例では0、240、1920、2400 tickで96、112.125、80、120 BPMになります。冒頭を含め256件まで。後続の指定は音符の前に置き、四分音符の表示と再生速度をそろえます。連続変化は対象外です。 [check_notation_tempos.py](../conversion-host/check_notation_tempos.py)
 
@@ -87,6 +95,10 @@ Use 1–8 aligned parts with one or two voices each. In the ensemble above the f
 <a id="guide.es"></a>
 ## Español
 
+El ejemplo no tiene armadura. La conversión aún no admite partituras con armadura.
+
+Cada acorde o sección dura hasta la siguiente marca del mismo tipo o el final. Cmaj7/E ocupa los ticks 0–2400 y Bbm los ticks 2400–3840. La segunda sección comienza en 1920. Las marcas de ensayo al inicio del compás dan nombre a las secciones. [check_notation_symbols.py](../conversion-host/check_notation_symbols.py)
+
 El ejemplo cambia a 96, 112,125, 80 y 120 BPM en los ticks 0, 240, 1920 y 2400. Hasta 256 cambios incluido el inicio. Indique las negras antes de las notas con idéntico tempo de reproducción y posición exacta desde el inicio del compás a 480 PPQ. Sin rampas. [check_notation_tempos.py](../conversion-host/check_notation_tempos.py)
 
 Una negra con puntillo a 64 equivale a 96 negras por minuto. Se admite redonda, blanca, negra o corchea con un puntillo opcional. Al pasar de 4 a 12 divisiones al inicio del compás 2, una blanca de 24 unidades empieza en el tick 1920 y dura 960 ticks. Se exporta en negras y 480 PPQ. Se rechazan desacuerdos de tempo y conversiones inexactas. [check_notation_clock.py](../conversion-host/check_notation_clock.py)
@@ -107,6 +119,10 @@ De 1 a 8 partes con una o dos voces cada una. La flauta entra en el segundo puls
 
 <a id="guide.zh"></a>
 ## 简体中文
+
+此示例没有调号，目前不支持带调号的乐谱。
+
+和弦和段落持续到下一同类标记或曲末。Cmaj7/E 占 0–2400 tick，Bbm 占 2400–3840 tick。第二段从 1920 tick 开始。小节开头的排练标记用作段落名。 [check_notation_symbols.py](../conversion-host/check_notation_symbols.py)
 
 示例在第 0、240、1920、2400 tick 处分别设为 96、112.125、80、120 BPM。含开头最多 256 个速度点。后续四分音符速度标记放在音符之前，播放速度须相同，相对小节起点的位置须能精确换算为 480 PPQ。不支持渐变。 [check_notation_tempos.py](../conversion-host/check_notation_tempos.py)
 

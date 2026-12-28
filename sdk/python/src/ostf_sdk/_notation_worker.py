@@ -65,6 +65,10 @@ def convert(src, dst, data, require, options):
             path = f"/score-partwise/part[{first['part']}]/measure[{first.get('measure', 1)}]"
             warnings.append(dict(code=code, path=path))
             losses.append(field)
+    for key, tag in (("chordCount", "harmony"), ("sectionCount", "direction/direction-type/rehearsal")):
+        if report.get(key) and src != CORE:
+            warnings.append(dict(code="INFERRED_INTERVALS", path=f"/score-partwise/part/measure/{tag}"))
+            losses.append(f"original {tag} placement across parts")
     if "assumedOpeningBpm" in report:
         warnings.append(dict(code="ASSUMED_OPENING_TEMPO", path="/score-partwise/part[1]/measure[1]"))
         losses.append("absence of an opening tempo")

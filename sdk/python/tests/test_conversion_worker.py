@@ -1721,6 +1721,51 @@ class Worker(unittest.TestCase):
             (r, body), = replay(frame(dict(req, op="preview", options=dict(fallbackBpm=120)), bad))
             self.assertEqual((r["status"], body), ("unsupported", b""))
 
+    def test_notation_symbols(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_notation_symbols as case
+        case.check()
+        xml = case.fixture()
+        for fmt, data in (("musicxml@4.0", xml), ("mxl@4.0", unmarked_mxl(xml))):
+            route = dict(source=fmt, target=worker.CORE)
+            meta, raw = convert(route, data)
+            self.assertIn("INFERRED_INTERVALS", {w["code"] for w in meta["warnings"]})
+            for dst in ("ostfp@1.2.0", "ostfp@2.0.0"):
+                _, project = convert(dict(source=fmt, target=dst), data)
+                _, result = convert(dict(source=dst, target=fmt), project)
+                self.assertEqual(convert(route, result)[1], raw)
+        chord = xml[xml.index(b"<harmony>"):xml.index(b"</harmony>")+10]
+        section = b"<direction><direction-type><rehearsal>A</rehearsal></direction-type></direction>"
+        for name in ("choir", "rests"):
+            src = (ROOT.parent / f"musicxml-playback/{name}-input.musicxml").read_bytes()
+            opening = b'<sound tempo="96"/>'
+            req = dict(source="musicxml@4.0", target=worker.CORE)
+            for mark in (section, chord, chord + section):
+                _, before = worker.prepare(req, src.replace(opening, mark + opening, 1))
+                _, after = worker.prepare(req, src.replace(opening, opening + mark, 1))
+                self.assertEqual(before, after)
+                _, back = worker.prepare(dict(source=worker.CORE, target=req["source"]), after)
+                self.assertEqual(worker.prepare(req, back)[1], before)
+        for bad in (xml.replace(chord, chord * 2), xml.replace(b'text="maj7"', b'text="7"'),
+                    xml.replace(b"<rehearsal>", b'<rehearsal color="#112233">'),
+                    xml.replace(b"</harmony>", b"<degree/></harmony>"),
+                    xml.replace(b"<offset>12</offset></harmony>", b"<offset>48</offset></harmony>")):
+            self.assertNotEqual(bad, xml)
+            req = dict(source="musicxml@4.0", target=worker.CORE, op="preview")
+            (meta, payload), = replay(frame(req, bad))
+            self.assertEqual(meta["status"], "unsupported")
+            self.assertFalse(payload)
+        for key, field, change in (("harmony", "chords", dict(duration=120)),
+                                   ("harmony", "chords", dict(intervals=[0, 3, 7])),
+                                   ("timeline", "sections", dict(start=480))):
+            score = json.loads(raw)
+            score[key][field][0].update(change)
+            req = dict(source=worker.CORE, target="musicxml@4.0", op="preview")
+            (meta, payload), = replay(frame(req, json.dumps(score).encode()))
+            self.assertEqual(meta["status"], "unsupported")
+            self.assertFalse(payload)
+
     def test_notation_tempo_steps(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

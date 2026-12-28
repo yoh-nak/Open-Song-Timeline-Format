@@ -104,10 +104,17 @@ def split_steps(raw):
     parsed = parse_json(raw)
     timeline = parsed.get("timeline") if isinstance(parsed, dict) else None
     rows = timeline.get("tempoChanges") if isinstance(timeline, dict) else None
-    if not isinstance(rows, list) or len(rows) < 2:
-        return raw, []
+    harmony = parsed.get("harmony") if isinstance(parsed, dict) else None
+    if not isinstance(rows, list) or not rows or not isinstance(harmony, dict):
+        return raw, [], ([], [])
+    if len(rows) == 1 and not harmony.get("chords") and not timeline.get("sections"):
+        return raw, [], ([], [])
     _require(len(rows) <= 256)
     score = json.loads(_bounded(raw), parse_float=Decimal)
+    marks = score["harmony"].get("chords"), score["timeline"].get("sections")
+    _require(all(isinstance(items, list) for items in marks))
+    score["harmony"]["chords"] = []
+    score["timeline"]["sections"] = []
     rows = score["timeline"]["tempoChanges"]
     previous = -1
     for row in rows:
@@ -118,7 +125,7 @@ def split_steps(raw):
         previous = row["at"]
     score["timeline"]["tempoChanges"] = rows[:1]
     try:
-        return _encode(score), rows
+        return _encode(score), rows if len(rows) > 1 else [], marks
     except (TypeError, ValueError):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "Invalid tempo score.") from None
 

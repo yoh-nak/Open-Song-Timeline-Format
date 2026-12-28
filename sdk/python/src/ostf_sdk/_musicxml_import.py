@@ -9,6 +9,7 @@ from xml.etree import ElementTree as ET
 
 from . import SdkError
 from ._musicxml import MusicXmlTempoError, read_metronome, read_xml
+from ._musicxml_symbols import detach_symbols, restore_symbols
 from ._musicxml_tempos import detach_steps, restore_steps
 from ._musicxml_export import _export_musicxml, _export_part, _spell_pickup
 from ._musicxml_lyrics import read_lines, vocal_data
@@ -501,6 +502,7 @@ def _import_musicxml(data, *, fallback_bpm=None):
         root = read_xml(bytes(data))
     except MusicXmlTempoError as error:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", str(error)) from None
+    marks = detach_symbols(root, _signature)
     # Never repair a malformed or conflicting mark. Only an entirely unmarked
     # score may use a host-supplied quarter-note tempo. Keep raw input for hashes.
     assumed = (fallback_bpm is not None and root.find(".//direction") is None
@@ -515,6 +517,8 @@ def _import_musicxml(data, *, fallback_bpm=None):
     output, report = _import_root(root, data, conversions)
     if steps:
         output = restore_steps(output, steps, report)
+    if any(marks):
+        output = restore_symbols(output, marks, report)
     report.update(conversions)
     if assumed:
         report["assumedOpeningBpm"] = fallback_bpm

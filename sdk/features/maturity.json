@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 24 beat and divisions checks plus four tempo points. Up to 256 steps at 480 PPQ. No ramps."
+      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 256 tempo points at 480 PPQ, 16 slash chord kinds and bar-start sections. Intervals end at the next like mark or score end."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。冒頭速度と分解能24件、曲中の速度4点を照合。480 PPQで最大256点。連続変化は対象外。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。480 PPQで速度256点、分数コード16種、小節先頭のセクション名に対応。長さは次の同種の記号か曲末まで。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 24 casos de pulso y divisiones y cuatro puntos de tempo. Hasta 256 puntos a 480 PPQ. Sin rampas."
+      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 256 tempos a 480 PPQ, 16 tipos de acorde con bajo y secciones hasta la siguiente marca del mismo tipo o el final."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。核对节拍和时值单位 24 例及 4 个速度点。480 PPQ，最多 256 点，不支持渐变。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。480 PPQ，256 个速度点、16 种分数和弦和小节开头的段落，持续到下一同类标记或曲末。"
     ]
   },
   "musicxml": {
