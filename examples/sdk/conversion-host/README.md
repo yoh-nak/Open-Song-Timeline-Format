@@ -658,7 +658,14 @@ python -m ostf_sdk.conversion_demo ./client.exe parts.ostf ostf@6.0.0 smf@1 --de
 Check the target route's options before use. All switches default to off.
 
 - `trackOnly` requires SMF 1 and exactly one selected track (`TRACK_ONLY`). Its clock still undergoes source validation. Check `CONDUCTOR_OMITTED`, `report.conductorOmitted` and `report.smfTracks`. The latter counts physical tracks including the conductor if present. The score reader uses 120 BPM and 4/4 when these events are absent (`DEFAULT_CLOCK`).
-- `keepEmptyTracks` retains named empty enabled tracks in full SMF 1 export. Do not combine with `trackOnly` (`OPTION`). At least one performance event is required (`NO_PERFORMANCE`).
+- `keepEmptyTracks` retains named empty enabled tracks in full SMF 1 export. Do not combine with `trackOnly` (`OPTION`). By default at least one performance event is required (`NO_PERFORMANCE`).
+- `allowEmptyPerformance=true` on export permits a timing template. Review `EMPTY_PERFORMANCE` and `report.emptyPerformance`. Use `keepEmptyTracks` for named SMF 1 tracks. With `trackOnly` the selected empty part has only a name and end tick. Score import still requires performance. See [clock and part comparisons](check_midi_tracks.py).
+  - JA · テンポと拍子だけを渡す場合に指定します。SMF 1 で空のトラック名も残すには keepEmptyTracks を併用します。trackOnly では名前と終了位置だけを渡します。スコアへの読込には演奏が必要です。
+  - ES · Permite exportar el tempo y el compás sin interpretación. En SMF 1, keepEmptyTracks conserva las pistas vacías. Con trackOnly solo se guardan nombre y final. La importación requiere interpretación.
+  - ZH · 允许仅导出速度和拍号。SMF 1 可加 keepEmptyTracks 保留空轨。trackOnly 仅保留空轨名称和结束位置。导入为乐谱仍需演奏事件。
+
+  `python -m ostf_sdk.conversion_demo CLIENT INPUT.ostf ostf@6.0.0 smf@1 --allow-empty-performance --keep-empty-tracks`
+
 - `defaultChannel` (1–16) replaces only the melodic index fallback. In single-track mode it defaults to 1. Drum fallback remains 10. Event channels precede `channels`, then track MIDI channel and fallback. Repeat `--channel ID NUMBER` for distinct selected IDs.
 - `meterBytes` sets the last two bytes of each time signature event, MIDI clocks per click and notated 32nd notes per quarter, each 1–255. Default `[24,8]`. Invalid pairs and use with `trackOnly` return `METER_BYTES`. Score import drops non-default click parameters (`METRONOME_LOSS`). Use the MIDI event exchange to preserve those bytes.
 

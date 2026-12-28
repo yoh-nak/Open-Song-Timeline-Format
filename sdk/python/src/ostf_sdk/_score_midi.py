@@ -19,7 +19,7 @@ def _options(target):
     if target not in smf.FILES:
         return ["overlap", "drumChannels", "chordMarkerTrack", "omitChannelMode",
                 "maxParts", "maxNotes", "maxControls"]
-    result = ["channels", "missingVelocity", "defaultChannel", "meterBytes"]
+    result = ["channels", "missingVelocity", "defaultChannel", "meterBytes", "allowEmptyPerformance"]
     if target == "smf@1":
         result.extend(["trackOnly", "keepEmptyTracks", "chordMarkerTrack"])
     return result
@@ -70,7 +70,7 @@ def _ordered_events(events, track, warn):
         yield from batch
 
 
-def import_score(model, require, warn, overlap, drums, marker=None, options=None, stats=None):
+def import_score(model, require, warn, overlap, drums, marker=None, options=None, stats=None, *, allow_empty=False):
     options = options or {}
     stats = stats if stats is not None else {}
     limits = {"maxParts": 64, "maxNotes": smf.MAX_EVENTS, "maxControls": smf.MAX_EVENTS}
@@ -180,7 +180,9 @@ def import_score(model, require, warn, overlap, drums, marker=None, options=None
             tracks.append(dict(id="t"+ident, name=label, trackType="drum" if channel in drums else "melodic",
                                midi=dict(mode="singleChannel", channel=channel),
                                clips=[dict(id="c"+ident, start=0, notes=notes, midiEvents=controls)]))
-    require(tracks, "unsupported", "NO_PERFORMANCE", "/tracks")
+    require(tracks or allow_empty, "unsupported", "NO_PERFORMANCE", "/tracks")
+    if not tracks:
+        warn("EMPTY_PERFORMANCE", "/tracks")
     require(len(tracks) <= limits["maxParts"], "limit", "TRACKS", "/tracks")
     for track in tracks:
         track["clips"][0]["duration"] = duration
@@ -211,6 +213,8 @@ def export_score(score, fmt, ids, opts, require, warn):
     if ids is not None:
         require(isinstance(ids, list) and ids and len(set(ids)) == len(ids) and set(ids) <= keys,
                 "invalid", "TRACK_SELECTION", "/trackIds")
+    allow_empty = opts.get("allowEmptyPerformance", False)
+    require(type(allow_empty) is bool, "invalid", "OPTION", "/options/allowEmptyPerformance")
     single = opts.get("trackOnly", False)
     keep_empty = opts.get("keepEmptyTracks", False)
     require(type(single) is bool and (not single or ids is not None and len(ids) == 1),
@@ -324,7 +328,7 @@ def export_score(score, fmt, ids, opts, require, warn):
                         add(start, order, 208, event["value"])
                     else:
                         require(False, "unsupported", "MIDI_EVENT", ep)
-        if not part and not keep_empty:
+        if not part and not (keep_empty or (single and allow_empty)):
             warn("EMPTY_TRACK", path)
             continue
         if fmt:
@@ -381,7 +385,8 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         output = smf.encode(model, model["format"], require)
         reopened = smf.decode(output, model["format"], require)
         require(reopened == model, "failed", "READBACK", "/")
-        score = import_score(reopened, require, warn, "fifo", [], marker)
+        score = import_score(reopened, require, warn, "fifo", [], marker,
+                             allow_empty=opts.get("allowEmptyPerformance", False))
         if marker is not None:
             restored = score["harmony"]["chords"]
             require(all(a["duration"] == b["duration"] for a, b in
@@ -399,6 +404,8 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         report["chordMarkers"] = len(score["harmony"]["chords"])
     if not importing:
         report.update(smfTracks=len(model["tracks"]), conductorOmitted=opts.get("trackOnly", False))
+        if not score["tracks"]:
+            report["emptyPerformance"] = True
         if report["conductorOmitted"]:
             losses.extend(["song title", "tempo map", "meter map"])
     return dict(source=src, target=dst, trackIds=ids, options=opts, report=report,

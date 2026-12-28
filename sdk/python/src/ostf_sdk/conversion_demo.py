@@ -38,6 +38,8 @@ def main():
     parser.add_argument("--drum-mapping", choices=("gm1", "custom"))
     parser.add_argument("--track-only", action="store_true", help="Export one SMF 1 track without a conductor.")
     parser.add_argument("--keep-empty-tracks", action="store_true")
+    parser.add_argument("--allow-empty-performance", action="store_true",
+                        help="Permit SMF export without channel events, e.g. a tempo map.")
     parser.add_argument("--default-channel", type=int)
     parser.add_argument("--chord-marker-track", help="Exact name of a track with note-aligned chord markers.")
     parser.add_argument("--meter-bytes", nargs=2, type=int, metavar=("CLOCKS", "THIRTY_SECONDS"))
@@ -172,6 +174,8 @@ def main():
                 fields.setdefault("options", {})[key] = value
         if args.overlap:
             fields.setdefault("options", {})["overlap"] = args.overlap
+        if args.allow_empty_performance:
+            fields.setdefault("options", {})["allowEmptyPerformance"] = True
         if args.track_only:
             fields.setdefault("options", {})["trackOnly"] = True
         if args.keep_empty_tracks:

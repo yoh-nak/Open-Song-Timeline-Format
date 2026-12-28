@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMidiEmptyPerformanceV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "a470e0f09d27e41c758c4033e0b80eb9500181c8",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "9f5759391e478d4f7b47478cf024cf2a8ff2a78ae7d9255a2f767c804a938be6",
+    "localImportZipSha256": "4696c150fcc0dec48976879cdf2a4a17a74cd81a57d75e3a2c5d2e13259bb201",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_score_midi.py and conversion_demo.py add explicit allowEmptyPerformance on score-midi-v1 export. No changes to note timing diagrams. Example examples/sdk/conversion-host/check_midi_tracks.py.",
+    "checks": [
+      "Windows x64 isolated wheel worker 108, CLI 10, render 5, catalog 13. Default refusal, empty named parts, disabled selection, unchanged performance bytes, preview and acceptance checked.",
+      "00ecea0 readOstfPreview and writeSongMidi using a temporary Core 5.2 fixture at 960 PPQ with two empty tracks. SMF 0, SMF 1 and isolated second part matched decoded events including title or track names, meter bytes [1,96], tempo changes and end tick 7680. Temporary host and C++20 matched six exports from Core 6 and OSTFP 2.0."
+    ],
+    "remaining": "The tested native reader rejected Core 6. Empty MIDI score import remains unsupported. Default GUI save still uses native functions. No macOS arm64 verification. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_midi_tracks.py. Compare current channel choices and live clip edits through a fresh Core snapshot before adopting native save replacements."
+  },
   "conversionVocalLaneRefsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "cc69241222435b79da8677eeb7830a4b5ea27d03",

@@ -2269,6 +2269,29 @@ class Worker(unittest.TestCase):
         score["tracks"][0]["clips"][1]["notes"][0]["channel"] = 2
         self.failure(req, json.dumps(score).encode(), "unsupported", "CHORD_CHANNELS")
 
+    def test_midi_empty_performance(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_midi_tracks as midi
+        midi.check_empty()
+        data = midi.empty_fixture()
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="clock")), data)
+        for req in midi.empty_routes():
+            opts = dict(req["options"])
+            opts.pop("allowEmptyPerformance")
+            self.failure(dict(req, options=opts), data, "unsupported", "NO_PERFORMANCE")
+            self.failure(dict(req, options=dict(opts, allowEmptyPerformance=1)), data, "invalid", "OPTION")
+            info, output = convert(req, data)
+            self.assertEqual(convert(dict(req, source="ostfp@2.0.0"), package)[1], output)
+            self.assertTrue(info["report"]["emptyPerformance"])
+            self.failure(dict(source=req["target"], target=worker.CORE), output, "unsupported", "NO_PERFORMANCE")
+            normal, performance = convert(req, midi.fixture())
+            self.assertNotIn("emptyPerformance", normal["report"])
+            self.assertEqual(convert(dict(req, options=opts), midi.fixture())[1], performance)
+        disabled = json.loads(data)
+        disabled["tracks"][1]["enabled"] = False
+        self.failure(req, json.dumps(disabled).encode(), "unsupported", "NO_PERFORMANCE")
+
     def test_midi_selected_part(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

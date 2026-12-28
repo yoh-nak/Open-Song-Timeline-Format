@@ -24,6 +24,39 @@ def route():
                 options=dict(trackOnly=True, channels={"t1": 7}))
 
 
+def empty_fixture():
+    score = json.loads(score_fixture())
+    for track in score["tracks"]:
+        track["clips"] = []
+    return json.dumps(score).encode()
+
+
+def empty_routes():
+    for fmt in (0, 1):
+        opts = dict(allowEmptyPerformance=True, meterBytes=[1, 96])
+        if fmt:
+            opts["keepEmptyTracks"] = True
+        yield dict(source=worker.CORE, target=f"smf@{fmt}", options=opts)
+    yield dict(source=worker.CORE, target="smf@1", trackIds=["t1"],
+               options=dict(trackOnly=True, allowEmptyPerformance=True))
+
+
+def check_empty():
+    for index, req in enumerate(empty_routes()):
+        info, data = worker.prepare(req, empty_fixture())
+        assert info["report"]["emptyPerformance"]
+        assert info["report"]["tracks"] == info["report"]["notes"] == 0
+        assert "EMPTY_PERFORMANCE" in {w["code"] for w in info["warnings"]}
+        tracks = smf.decode(data, int(req["target"][-1]), worker.require)["tracks"]
+        assert len(tracks) == (1, 3, 1)[index]
+        assert all(t[-1]["tick"] == 7680 and t[-1]["meta"] == 47 for t in tracks)
+        assert all(e["status"] == 255 for t in tracks for e in t)
+        assert [bytes.fromhex(t[0]["data"]).decode() for t in tracks] == [
+            ["Changing clocks"], ["Changing clocks", "Part 1", "Part 2"], ["Part 2"]][index]
+        assert [e["tick"] for e in tracks[0] if e["meta"] == 81] == ([] if index == 2 else [0, 2880])
+        assert [e["tick"] for e in tracks[0] if e["meta"] == 88] == ([] if index == 2 else [0, 3840])
+
+
 def check():
     raw = fixture()
     req = route()
@@ -55,3 +88,4 @@ def check():
 
 if __name__ == "__main__":
     check()
+    check_empty()

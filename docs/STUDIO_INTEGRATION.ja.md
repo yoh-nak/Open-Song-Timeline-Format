@@ -76,7 +76,7 @@ Cで継続している処理のA・B表記は元の実装の参照先です。C�
 | 機能 | main | A | B | C | Studioの処理・根拠 | 未結合の理由・制約 |
 |---|:---:|:---:|:---:|:---:|---|---|
 | [OSTFPのスコア取出・格納](../sdk/features/maturity.ja.md#scope-package-conversion) | ? | ? | ? | ● | C · OSTFP ↔ Core | スコアのみの格納。省略した素材は復元できません。 |
-| [スコアとMIDIの相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-score-midi) | ? | ? | ? | ● | C · Core ↔ SMF 0/1 | PPQ方式。保存前に欠落を確認。 b12365aの標準書出と全曲・単一トラックの20件でイベント一致。一時接続で9件保存。通常保存とドラッグ操作は独自。 b12365aの読込関数とコード23種×2通りで一致。一時接続でOSTF・OSTFPからMIDI経由でコードを復元。 b12365aの読込関数と再発音・ドラム・演奏イベント5種を8件照合。IDと消音強度を除く。一時接続でSMF 0/1を各1件保存。 一時接続でSMF 0/1から各2形式を保存。読込関数で1.2は2トラック編集可、2.0は概要のみ。画面操作は未確認。 |
+| [スコアとMIDIの相互変換 · SMF 0/1](../sdk/features/maturity.ja.md#scope-score-midi) | ? | ? | ? | ● | C · Core ↔ SMF 0/1 | PPQ方式。保存前に欠落を確認。 b12365aの標準書出と全曲・単一トラックの20件でイベント一致。一時接続で9件保存。通常保存とドラッグ操作は独自。 b12365aの読込関数とコード23種×2通りで一致。一時接続でOSTF・OSTFPからMIDI経由でコードを復元。 b12365aの読込関数と再発音・ドラム・演奏イベント5種を8件照合。IDと消音強度を除く。一時接続でSMF 0/1を各1件保存。 一時接続でSMF 0/1から各2形式を保存。読込関数で1.2は2トラック編集可、2.0は概要のみ。画面操作は未確認。 00ecea0 のCore 5.2読込・書出で演奏なしのSMF 0・1・単独パートを照合。GUI・macOS未検証。 |
 | [ChordPro書き出し](../sdk/features/maturity.ja.md#scope-chordpro) | ? | ? | ? | ● | C · Core → ChordPro | 書出のみ |
 | [ステレオ音声書き出し · 7形式](../sdk/features/maturity.ja.md#scope-rendered-audio) | ? | ? | ? | ● | C · render_worker · PyAV 16.0.1 | ステレオの既存ファイル、44.1／48 kHz、16 MiBかつ400万フレーム以下。Opusは48 kHz。導入済みコーデック限定。 |
 | [音声素材の相互変換 · WAV、AIFF、FLAC](../sdk/features/maturity.ja.md#scope-pcm-exchange) | ? | ? | ? | ● | C · WAV / AIFF / FLAC | SoundFile 0.13.1が必要 |
