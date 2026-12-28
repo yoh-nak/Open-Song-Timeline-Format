@@ -1,8 +1,8 @@
 // One bounded, read-only JSON request. Never load paths or evaluate rules as code.
 import {scoreScaleFit,scoreScaleRules,comparisonTones,nearestPitch,reviewScaleChoice,selectScaleComparison} from "./plan.mjs";
 import {resolveChord} from "./chart.mjs";
-import {inspectVoicing,recommend,planDrop,stackedDegrees,chordShell,toneDegree,harmonizeScale,chordMembers,chordDegreeLabel,scaleDegreeLabel,spellDegree,readPitch} from "./scales.mjs";
-import {ensembleProfile,scoreVoicing,planEnsemble,checkVoicing,selectGrip} from "./voices.mjs";
+import {chordCatalog,inspectVoicing,recommend,planDrop,stackedDegrees,chordShell,toneDegree,harmonizeScale,chordMembers,chordDegreeLabel,scaleDegreeLabel,spellDegree,readPitch} from "./scales.mjs";
+import {describeGrip,ensembleProfile,scoreVoicing,planEnsemble,checkVoicing,selectGrip} from "./voices.mjs";
 
 let version="ostf.preferences/1";
 function fields(value,allowed) {
@@ -10,13 +10,14 @@ function fields(value,allowed) {
       Object.keys(value).some(k=>!allowed.includes(k))) throw RangeError("Unexpected request fields");
 }
 function evaluate(request) {
-  const naming=request?.version==="ostf.preferences/6";
+  const catalog=request?.version==="ostf.preferences/7";
+  const naming=catalog||request?.version==="ostf.preferences/6";
   const audit=naming||request?.version==="ostf.preferences/5";
   const ensemble=audit||request?.version==="ostf.preferences/4";
   const review=ensemble||request?.version==="ostf.preferences/3";
   const extended=review||request?.version==="ostf.preferences/2";
   if (extended) version=request.version;
-  fields(request,[...(naming?["members","harmonization"]:[]),...(audit?["drop","stack","playability","grip"]:[]),...(ensemble?["ensemble"]:[]),...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
+  fields(request,[...(catalog?["catalog","played"]:[]),...(naming?["members","harmonization"]:[]),...(audit?["drop","stack","playability","grip"]:[]),...(ensemble?["ensemble"]:[]),...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
   if (request.version!==version) throw RangeError("Unsupported version");
   function resolve(row) {
     fields(row,["label","root","intervals","colors","altered"]);
@@ -61,6 +62,19 @@ function evaluate(request) {
     const tensions=new Set((options.added??[]).map(x=>(x%12+12)%12));
     const labels=members.tones.map(n=>chordDegreeLabel(n,quality,{extended,tension:tensions.has(n)}));
     result.members={...members,labels};
+  }
+  if (request.catalog!==undefined) {
+    fields(request.catalog,["pcs","patterns","filter","order"]);
+    const {pcs,patterns,filter,order}=request.catalog;
+    if (!Array.isArray(patterns)) throw RangeError("Expected patterns");
+    for (const row of patterns) fields(row,["quality","intervals"]);
+    result.catalog=chordCatalog(pcs,patterns,{filter,order});
+  }
+  if (request.played!==undefined) {
+    fields(request.played,["frets","tuning"]);
+    const {frets,tuning}=request.played;
+    result.played=describeGrip(frets,tuning,view.profile.base,
+      result.members?.tones??request.chord.intervals??chord.intervals);
   }
   if (request.harmonization!==undefined) {
     fields(request.harmonization,["tonic","intervals","size"]);

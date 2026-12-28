@@ -596,3 +596,36 @@ export function harmonizeScale(intervals,size=3) {
     return {indices,offsets,intervals:shape,quality,suffix};
   });
 }
+
+// Enumerate a caller's vocabulary. A scale-contained chord need not be
+// a stack of thirds (for example, a suspended chord).
+export function chordCatalog(pcs,patterns,{filter="all",order="root"}={}) {
+  if (!Array.isArray(pcs)||!pcs.length||pcs.length>12||new Set(pcs).size!==pcs.length||
+      !Array.from(pcs).every(n=>Number.isInteger(n)&&n>=0&&n<12)||!Array.isArray(patterns)||patterns.length>256||
+      !["all","inside","outside","stacked"].includes(filter)||!["root","quality","degree"].includes(order))
+    throw RangeError("Invalid chord catalog");
+  const ranks=new Map(),rows=[];
+  for (const pattern of patterns) {
+    const {quality,intervals}=pattern??{};
+    if (typeof quality!=="string"||!quality.length||quality.length>128||ranks.has(quality)||
+        !Array.isArray(intervals)||intervals.length>32) throw RangeError("Invalid chord pattern");
+    ranks.set(quality,ranks.size);
+    const offsets=patternClasses(0,intervals);
+    for (let root=0;root<12;root++) {
+      const notes=offsets.map(n=>mod(n+root)),outside=notes.filter(pc=>!pcs.includes(pc));
+      const i=pcs.indexOf(root);
+      if (filter==="inside"&&outside.length||filter==="outside"&&!outside.length) continue;
+      if (filter==="stacked") {
+        if (i<0||![3,4].includes(notes.length)) continue;
+        const stack=new Set(notes.map((_,j)=>pcs[(i+2*j)%pcs.length]));
+        if (!notes.every(pc=>stack.has(pc))) continue;
+      }
+      rows.push({root,quality,degree:i<0?null:i+1,pcs:notes,outside});
+    }
+  }
+  return rows.sort((a,b)=>{
+    const q=ranks.get(a.quality)-ranks.get(b.quality);
+    if (order==="degree") return (a.degree??13)-(b.degree??13)||a.pcs.length-b.pcs.length||q||a.root-b.root;
+    return order==="root"?a.root-b.root||q:q||a.root-b.root;
+  });
+}

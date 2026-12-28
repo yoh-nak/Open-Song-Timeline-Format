@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {execFileSync,spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
-import {harmonizeScale,chordMembers,chordDegreeLabel,scaleDegreeLabel,readPitch,scaleIds,scaleNotes,spellDegree,scalePattern,stackScale,modeTonics} from "./scales.mjs";
+import {chordCatalog,harmonizeScale,chordMembers,chordDegreeLabel,scaleDegreeLabel,readPitch,scaleIds,scaleNotes,spellDegree,scalePattern,stackScale,modeTonics} from "./scales.mjs";
 import {matchScale,savedScaleInfo} from "./plan.mjs";
 
 const ctx={};
@@ -93,3 +93,35 @@ for (const lib of [{harmonizeScale,chordMembers,chordDegreeLabel,scaleDegreeLabe
  assert.equal(run({...query,members:{wrong:true}}).status,1);
 }
 console.log("Chord and scale degree names, harmonization and JSON v6 passed");
+
+const patterns=[{quality:"M",intervals:[0,4,7]},{quality:"sus",intervals:[0,5,7]}];
+for(const catalog of [chordCatalog,api.chordCatalog]){
+  const inside=catalog(major,patterns,{filter:"inside"});
+  const outside=catalog(major,patterns,{filter:"outside"});
+  assert.equal(inside.length+outside.length,24);
+  assert(inside.some(x=>x.quality==="sus"));
+  assert(outside.every(x=>x.outside.length));
+  const rows=catalog([7,9,11,0,2,4,6],patterns,{filter:"stacked",order:"degree"});
+  assert.deepEqual(Array.from(rows,x=>x.root),[7,0,2]);
+  assert.equal(catalog(major,patterns,{order:"quality"})[11].quality,"M");
+  assert.throws(()=>catalog(major,patterns.concat(patterns)),{name:"RangeError"});
+  assert.throws(()=>catalog([0,0],patterns),{name:"RangeError"});
+  assert.throws(()=>catalog(major,patterns,{filter:"unknown"}),{name:"RangeError"});
+}
+{
+  const query={version:"ostf.preferences/7",chord:{label:"C7"},
+    catalog:{pcs:major,patterns,filter:"stacked"},
+    played:{frets:[null,3,2,0,1,0],tuning:[40,45,50,55,59,64]}};
+  const run=req=>spawnSync(process.execPath,[fileURLToPath(new URL("./preferences.mjs",import.meta.url))],
+    {input:JSON.stringify(req),encoding:"utf8"});
+  const reply=run(query);
+  assert.equal(reply.status,0,reply.stdout);
+  const {result}=JSON.parse(reply.stdout);
+  assert.deepEqual(result.catalog.map(x=>x.root),[0,5,7]);
+  assert.deepEqual(result.played.missing,[10]);
+  assert.deepEqual(JSON.parse(run({...query,members:{added:[6]}}).stdout).result.played.missing,[10,6]);
+  assert.equal(run({...query,version:"ostf.preferences/6"}).status,1);
+  assert.equal(run({...query,catalog:{pcs:major,patterns:[{...patterns[0],extra:0}]}}).status,1);
+  assert.equal(run({...query,played:{frets:[0],tuning:[]}}).status,1);
+}
+console.log("Catalog filters, ordering and JSON v7 passed");

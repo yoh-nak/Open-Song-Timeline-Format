@@ -1,4 +1,4 @@
-import {inspectGrip,compactGrip,compareGrips,gripVariants} from "./voices.mjs";
+import {describeGrip,inspectGrip,compactGrip,compareGrips,gripVariants} from "./voices.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
@@ -131,3 +131,14 @@ for (const lib of [{inspectGrip,compactGrip,compareGrips,gripVariants},api]) {
   assert.throws(()=>variants(row,tuning,0,tones,{...options,score:()=>NaN}),{name:"RangeError"});
 }
 console.log("Grip windows, slash bass, coverage, pruning and bounded search passed");
+
+for (const describe of [describeGrip,api.describeGrip]) {
+  const report=describe([0,null,0,2],[64,59,48,50],0,[0,4,7,19]);
+  assert.deepEqual(JSON.parse(JSON.stringify(report)),
+    {notes:[64,48,52],bass:0,present:[4,0],missing:[7],extra:[]});
+  assert.equal(describe([null],[40]).bass,null);
+  assert.deepEqual(Array.from(describe([0],[48],11,[0]).extra),[1]);
+  assert.throws(()=>describe([1],[127]),{name:"RangeError"});
+  assert.throws(()=>describe([0],[60],0,[0.5]),{name:"RangeError"});
+}
+console.log("Sounding pitches, omissions and extra tones passed");

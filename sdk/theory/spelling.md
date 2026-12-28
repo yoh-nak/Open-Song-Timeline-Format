@@ -1,4 +1,4 @@
-# Scale spelling and saved assignments · Theory 0.22.0-rc.1
+# Scale spelling and saved assignments · Theory 0.23.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -104,3 +104,40 @@ if (!result.items.length) throw Error("missing grip");
 ```
 
 [Degree checks](check_spelling.mjs) · [Grip checks](check_voices.mjs)
+
+## Chord catalog and sounding notes · コード一覧と実音 · Catálogo y notas · 和弦目录与实际音高
+
+A DAW can distinguish scale membership from stacked thirds. A guitar tutor can identify missing and extra tones even when a shape is incomplete.
+DAWではスケール内の全候補と三度堆積の候補を区別できます。ギターの運指から不足音と追加音を確認できます。
+Un DAW distingue acordes de la escala y acordes por terceras. Una aplicación de guitarra detecta notas ausentes y adicionales.
+宿主可区分音阶内和弦与三度叠置和弦。吉他工具可检测缺失音与额外音。
+Machine-assisted translations · 機械翻訳補助 · Traducción asistida · 机器辅助翻译
+
+### ostf.preferences/7
+
+Send one JSON object on stdin to `node preferences.mjs`. The optional catalog is independent of chord. played uses chord and includes members.added if supplied. Earlier versions reject both new fields. Invalid parameters or unknown fields return an error and exit 1.
+
+```json
+{"version":"ostf.preferences/7","chord":{"label":"C7"},"catalog":{"pcs":[0,2,4,5,7,9,11],"patterns":[{"quality":"M","intervals":[0,4,7]},{"quality":"sus","intervals":[0,5,7]}],"filter":"stacked"},"played":{"frets":[null,3,2,0,1,0],"tuning":[40,45,50,55,59,64]}}
+```
+
+Measured result · 実測結果 · Resultado medido · 实测结果
+
+```
+C major → result.catalog[].root → 0 (C), 5 (F), 7 (G)
+C7       C    E    G    Bb
+played   C    E    G    —   → result.played.missing = [10]
+```
+
+- `chordCatalog(pcs,patterns,{filter="all",order="root"}={}) → Array<{root,quality,degree,pcs,outside}>` in scales.mjs. Supply 1–12 distinct absolute classes (0–11) in scale order and up to 256 patterns with unique quality labels (1–128 UTF-16 units) and 1–32 integer semitone intervals. The filter accepts all, inside (every pitch in scale), outside (at least one outside), or stacked (exact triads and sevenths by alternating scale steps). Order by root, quality in input order or degree then size. Degrees start at 1 or are null outside the scale.
+- `describeGrip(frets,tuning,root=0,tones=[]) → {notes,bass,present,missing,extra}` in voices.mjs. Use 1–12 MIDI open pitches and matching nonnegative frets or null for mute. MIDI notes remain in string order. Bass is the lowest pitch class or null for silence. Up to 32 integer offsets are reduced modulo 12. Present, missing and extra are distinct relative classes. Both APIs throw RangeError for invalid bounds.
+
+```js
+import {chordCatalog} from "./scales.mjs";
+import {describeGrip} from "./voices.mjs";
+const rows=chordCatalog([0,2,4,5,7,9,11],[{quality:"M",intervals:[0,4,7]}],{filter:"stacked"});
+const report=describeGrip([null,3,2,0,1,0],[40,45,50,55,59,64],0,[0,4,7,10]);
+if (rows.map(x=>x.root).join()!=="0,5,7"||report.missing.join()!=="10") throw Error("unexpected result");
+```
+
+[Catalog and JSON tests](check_spelling.mjs) · [Grip tests](check_voices.mjs)

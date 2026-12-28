@@ -982,3 +982,16 @@ export function compactGrip(frets,tuning,pcs,{minimum=3,layout=planFingering,sco
   }
   return best;
 }
+
+// Observe even incomplete or muted shapes without imposing fingering rules.
+export function describeGrip(frets,tuning,root=0,tones=[]) {
+  bounded(root,0,11);
+  if (!Array.isArray(tones)||tones.length>32||!Array.from(tones).every(Number.isSafeInteger))
+    throw RangeError("Invalid grip intervals");
+  const notes=fretNotes(frets,tuning);
+  const expected=[...new Set(tones.map(n=>(n%12+12)%12))];
+  const present=[...new Set(notes.map(n=>(n+12-root)%12))];
+  const bass=notes.length?Math.min(...notes)%12:null;
+  return {notes,bass,present,missing:expected.filter(n=>!present.includes(n)),
+          extra:present.filter(n=>!expected.includes(n))};
+}
