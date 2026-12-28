@@ -1894,6 +1894,67 @@ class Worker(unittest.TestCase):
         self.failure(dict(pan.IMPORT, options=dict(resolveLaneAutomation=True)),
                      source, "unsupported", "RESOLVE_CLIP_TIMING")
 
+    def test_production_lane_automation(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_lane_pan as pan
+            import check_lane_volume as volume
+        basic = dict(profile="production-daw-v1", allowNoteOnly=True, gainAutomation=True)
+        opts = dict(basic, **pan.OPTIONS, ppq=960)
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            inbound = dict(source=worker.DAW, target=fmt, options=opts)
+            outbound = dict(source=fmt, target=worker.DAW, options=basic)
+            for mode in ("hold", "linear"):
+                _, data = convert(pan.EXPORT, pan.fixture(mode))
+                h, pack = convert(inbound, data)
+                self.assertIn("MATERIALIZED_PAN", {w["code"] for w in h["warnings"]})
+                self.assertEqual(h["report"]["clipTiming"]["panWindows"], 3)
+                _, saved = convert(outbound, pack)
+                self.assertEqual(pan.points(saved), pan.points(pan.check(mode)))
+            for unit, mode, low in (("decibel", "linear", -12), ("decibel", "hold", -12),
+                                    ("linear", "hold", -12.041199826559248)):
+                fixture, _ = volume.fixture(unit, mode)
+                _, data = convert(volume.EXPORT, fixture)
+                h, pack = convert(inbound, data)
+                self.assertIn("MATERIALIZED_VOLUME", {w["code"] for w in h["warnings"]})
+                result, saved = convert(outbound, pack)
+                for meta in (h, result):
+                    self.assertEqual((meta["report"]["panCurves"], meta["report"]["gainCurves"]), (1, 1))
+                with ZipFile(BytesIO(saved)) as z, ZipFile(BytesIO(data)) as original:
+                    root = ET.fromstring(z.read("project.xml"))
+                    curve = root.find(".//Points[@unit='decibel']")
+                    points = curve.findall("RealPoint")
+                    self.assertEqual([float(p.get("time")) for p in points], [0, 3.75, 4, 4.25])
+                    self.assertEqual({p.get("interpolation") for p in points}, {mode})
+                    self.assertAlmostEqual(float(points[2].get("value")), low, places=10)
+                    self.assertEqual(z.read(root.find(".//Audio/File").get("path")),
+                                     original.read("audio/test.wav"))
+                _, replay = convert(inbound, saved)
+                for raw in (pack, replay):
+                    with ZipFile(BytesIO(raw)) as z:
+                        lanes = json.loads(z.read("session.json"))["automation"]
+                        lane, = [r for r in lanes if r["target"]["parameter"] == "gainDb"]
+                        self.assertEqual([p["atTick"] for p in lane["points"]], [0, 3600, 3840, 4080])
+                        self.assertAlmostEqual(lane["points"][2]["value"], low, places=10)
+            self.failure(dict(outbound, options=dict(basic, gainAutomation=False)), pack,
+                         "unsupported", "AUTOMATION")
+        self.failure(dict(inbound, options=dict(opts, resolveClipTiming=False)), data,
+                     "unsupported", "RESOLVE_CLIP_TIMING")
+        self.failure(dict(inbound, options=dict(opts, gainAutomation=1)), data, "invalid", "OPTION")
+        _, ramp = convert(volume.EXPORT, volume.fixture("linear", "linear")[0])
+        self.failure(inbound, ramp, "unsupported", "GAIN_INTERPOLATION")
+        silent = json.loads(volume.fixture("linear", "hold")[0])
+        def points(node):
+            if node[0] == "RealPoint" and node[1]["value"] == ".25":
+                yield node[1]
+            for child in node[2]:
+                yield from points(child)
+
+        low_point, = points(silent["project"])
+        low_point["value"] = "0"
+        _, silence = convert(volume.EXPORT, json.dumps(silent).encode())
+        self.failure(inbound, silence, "unsupported", "GAIN_SILENCE")
+
     def test_nested_pan_boundaries(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

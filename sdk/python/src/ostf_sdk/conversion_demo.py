@@ -39,6 +39,7 @@ def main():
     parser.add_argument("--resolve-audio-loops", action="store_true")
     parser.add_argument("--resolve-clip-timing", action="store_true")
     parser.add_argument("--resolve-notes", action="store_true")
+    parser.add_argument("--gain-automation", action="store_true")
     parser.add_argument("--resolve-lane-automation", action="store_true")
     parser.add_argument("--render-volume-automation", action="store_true")
     parser.add_argument("--render-clip", action="append", help="one JSON edit object per clip")
@@ -203,6 +204,8 @@ def main():
             fields.setdefault("options", {})["resolveNotes"] = True
         if args.render_volume_automation:
             fields.setdefault("options", {})["renderVolumeAutomation"] = True
+        if args.gain_automation:
+            fields.setdefault("options", {})["gainAutomation"] = True
         if args.resolve_lane_automation:
             fields.setdefault("options", {})["resolveLaneAutomation"] = True
         if args.resolve_clip_timing:

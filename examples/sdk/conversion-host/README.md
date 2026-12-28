@@ -947,6 +947,21 @@ for key in ("audioLoopSnapshot", "noteLoopSnapshot"):
         req.setdefault("options", {})[key] = header["report"][key]
 ```
 
+<a id="production-curves"></a>
+### DAWproject · Track automation / トラックの音量とパン / Automatización de pista / 轨道自动化
+
+```sh
+python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --allow-note-only --ppq 960 --resolve-clip-timing --resolve-lane-automation --resolve-notes --gain-automation --accept-loss
+python -m ostf_sdk.conversion_demo CLIENT INPUT.ostfp ostfp@2.0.0 dawproject@1.0 --production-daw --allow-note-only --gain-automation --accept-loss
+```
+
+- EN · In OSTFP 1.2/2.0, project clip curves onto the track and keep the WAV. A −12 dB point at beat 4 lands at tick 3840. Positive amplitude steps convert to dB. Zero and amplitude ramps are rejected. Original clip grouping is lost.
+- JA · OSTFP 1.2・2.0では、WAVを保ち、クリップの音量とパンをトラック上の時刻に展開します。曲頭から4拍後の−12 dBは3840ティックです。正の振幅の段階変化はdBに換算します。振幅ゼロと振幅の直線補間は対象外です。元のクリップごとのまとまりは失われます。
+- ES · En OSTFP 1.2/2.0 se conserva el WAV y se sitúan las curvas en la pista. A los 4 pulsos, −12 dB corresponde al tick 3840. Se convierten los escalones de amplitud positiva a dB. Se rechazan el cero y las rampas de amplitud. Se pierde la agrupación original.
+- ZH · OSTFP 1.2/2.0 保留 WAV，并将片段音量和声像曲线展开到轨道。起点后 4 拍的 −12 dB 位于第 3840 tick。正振幅的阶梯变化转换为 dB。拒绝零振幅及振幅线性插值。原片段分组丢失。
+
+[Pan](check_lane_pan.py) · [Volume](check_lane_volume.py) · [test_production_lane_automation](../../../sdk/python/tests/test_conversion_worker.py)
+
 ### DAWproject · Warp markers / 伸縮マーカー / Marcadores de ajuste / 伸缩标记
 
 `python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --split-warp-markers --accept-loss`

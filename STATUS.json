@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawChannelAutomationV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "0e1885d97cde94e0135fd9828629db25113204a2",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "bbb4afd6e6d929cf9b6503ea1f267e1ffd48f0f3f3290eb72108cc417e1183dc",
+    "localImportZipSha256": "27d9197a773af90d517af05c7056948081ae27e0206d042ae05b900e4335fa97",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_daw_production,_production_daw,conversion_worker,conversion_demo}.py project nested gain and pan curves, note offsets and repeats onto track time and exchange editable track gainDb. Existing curve examples still apply.",
+    "checks": [
+      "Windows x64 installed wheel: 115 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py -k production_lane_automation: 8 held and 11 linear pan points and 4 volume points across a tempo change. Both OSTFP editions retained the WAV. Rejected amplitude ramps and zero. Reran full suite after making the zero fixture independent of JSON spacing.",
+      "Temporary host and C++20 matched eight transfers for nested pan and volume via DAWproject 1.0 and OSTFP 1.2/2.0."
+    ],
+    "remaining": "Original grouping lost. No editable amplitude ramps or zero in gainDb. Installed GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Exercise explicit volume printing for WAV tracks that cannot be represented by editable gainDb curves."
+  },
   "conversionDawLayoutV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "bd2db357c915f332a837ac41c852ffcc8337c103",

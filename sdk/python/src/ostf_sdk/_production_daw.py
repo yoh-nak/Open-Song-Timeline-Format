@@ -186,10 +186,16 @@ def write_controls(strip, ch, zero_floor, mapped, cp, outputs):
     ET.SubElement(strip, "Volume", unit="linear", value=gain)
 
 
-def write_pan(lane, track, strip, row, cp, ppq, end, require):
-    parameter = "pan-"+track
-    strip.find("Pan").set("id", parameter)
-    curve = ET.SubElement(lane, "Points", unit="normalized", timeUnit="beats")
+def write_curve(lane, track, strip, row, cp, ppq, end, require, *, gain_db=None):
+    gain = gain_db is not None
+    parameter = ("gain-" if gain else "pan-")+track
+    control = strip.find("Volume" if gain else "Pan")
+    if gain:
+        require(float(control.get("value")) > 0, "unsupported", "GAIN_SILENCE", cp)
+        control.set("value", str(gain_db))
+        control.set("unit", "decibel")
+    control.set("id", parameter)
+    curve = ET.SubElement(lane, "Points", unit=control.get("unit"), timeUnit="beats")
     ET.SubElement(curve, "Target", parameter=parameter)
     mode = "hold" if row["interpolation"] == "step" else "linear"
     previous = -1
@@ -197,10 +203,10 @@ def write_pan(lane, track, strip, row, cp, ppq, end, require):
     for j, point in enumerate(row["points"]):
         at, value = point["atTick"], point["value"]
         require(type(at) is int and previous < at <= end
-                and type(value) in (int, float) and -1 <= value <= 1,
-                "invalid", "PAN_POINT", cp+f"/points/{j}")
+                and type(value) in (int, float) and (-120 <= value <= 24 if gain else -1 <= value <= 1),
+                "invalid", "GAIN_POINT" if gain else "PAN_POINT", cp+f"/points/{j}")
         previous = at
-        ET.SubElement(curve, "RealPoint", time=beat(at, ppq), value=str((value+1)/2), interpolation=mode)
+        ET.SubElement(curve, "RealPoint", time=beat(at, ppq), value=str(value if gain else (value+1)/2), interpolation=mode)
 
 
 def snapshot_pan(ch, lane, track, strip, ppq, end, warnings, require):
@@ -213,7 +219,7 @@ def snapshot_pan(ch, lane, track, strip, ppq, end, warnings, require):
                 lane.remove(curve)
                 warnings.append(dict(code="PAN_AUTOMATION_REPLACED", path=path))
     if row is not None:
-        write_pan(lane, track, strip, row, path, ppq, end, require)
+        write_curve(lane, track, strip, row, path, ppq, end, require)
     return row is not None
 
 
@@ -283,7 +289,7 @@ def convert(req, data, score, path, budget, require):
     zero_floor = zero_gain_policy(opts, require)
     mapped = []
     allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints", "allowNoteOnly",
-               "zeroGainAtMinus100Db", "mixSnapshot", "noteLoopTicks", "audioLoopSnapshot", "warpSnapshot", "audioLayoutSnapshot"}
+               "zeroGainAtMinus100Db", "mixSnapshot", "noteLoopTicks", "audioLoopSnapshot", "warpSnapshot", "audioLayoutSnapshot", "gainAutomation"}
     if legacy:
         allowed.add("omitHostExtensions")
     require(set(opts) <= allowed and "trackIds" not in req,
@@ -392,20 +398,26 @@ def convert(req, data, score, path, budget, require):
     require(seen == set(tracks), "unsupported", "UNROUTED_TRACK", doc)
     require(len(groups) <= 64, "limit", "TRACKS", doc)
     lane_map = {lane.get("track"): lane for lane in lanes}
-    automated, ids = set(), set()
+    gain_curves = opts.get("gainAutomation", False)
+    require(type(gain_curves) is bool, "invalid", "OPTION", "/options/gainAutomation")
+    levels = {ch["id"]: ch["gainDb"] for ch in channels}
+    automated, gains, ids = set(), set(), set()
     for i, row in enumerate(session.get("automation", [])):
         cp = f"{doc}#/automation/{i}"
         target = row["target"]
         key = target.get("channelId")
-        require(target.get("kind") == "channel" and target.get("parameter") == "pan" and key in strips
+        gain = gain_curves and target.get("parameter") == "gainDb"
+        require(target.get("kind") == "channel" and (gain or target.get("parameter") == "pan") and key in strips
                 and row["valueType"] == "number" and row["interpolation"] in ("step", "linear"),
                 "unsupported", "AUTOMATION", cp)
-        require(key not in automated and row["id"] and row["id"] not in ids,
+        active_targets = gains if gain else automated
+        require(key not in active_targets and row["id"] and row["id"] not in ids,
                 "invalid", "DUPLICATE", cp)
         ids.add(row["id"])
-        automated.add(key)
+        active_targets.add(key)
         track, strip = strips[key]
-        write_pan(lane_map[track], track, strip, row, cp, ppq, core["timeline"]["duration"], require)
+        write_curve(lane_map[track], track, strip, row, cp, ppq, core["timeline"]["duration"], require,
+                    gain_db=levels[key] if gain else None)
     for ch in channels:
         if "_snapshotPan" in ch:
             key = ch["id"]
@@ -522,6 +534,8 @@ def convert(req, data, score, path, budget, require):
                   scoreSha256=sha256(score).hexdigest(), outputSha256=sha256(output).hexdigest(),
                   assets=len(model["assets"]), audioRegions=len(regions), tracks=len(groups), routing=routing.summary(root),
                   staticMixChecked=True, panCurves=len(automated))
+    if gain_curves:
+        report["gainCurves"] = len(gains)
     report["notPreserved"] = [k for k in report["notPreserved"] if k != "mixer and routing"]
     report["notPreserved"].extend(["other documents", "unused assets", "session and channel metadata"])
     if "mixSnapshot" in opts:

@@ -57,7 +57,7 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "splitWarpMarkers"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "gainAutomation", "splitWarpMarkers"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     zero_floor = zero_gain_policy(opts, require)
@@ -81,10 +81,17 @@ def convert(req, data, budget, require):
     issues = []
     flatten = opts.get("resolveClipTiming", False)
     require(type(flatten) is bool, "invalid", "OPTION", "/options/resolveClipTiming")
+    local_curves = opts.get("resolveLaneAutomation", False)
+    require(type(local_curves) is bool, "invalid", "OPTION", "/options/resolveLaneAutomation")
+    require(not local_curves or flatten, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     layouts = timing.capture_layout(root) if flatten else {}
     timing_info = {}
     if flatten:
-        timing_info = clip_timing.inspect(root, archive.step_clock, require, resolve=True)
+        timing_info = clip_timing.inspect(root, archive.step_clock, require, resolve=True,
+                                          lane_automation=local_curves)
+        for key, code in (("panTargets", "MATERIALIZED_PAN"), ("volumeTargets", "MATERIALIZED_VOLUME"), ("mergedTargets", "MERGED_AUTOMATION")):
+            if key in timing_info:
+                issues.append(dict(code=code, path="/project/Arrangement/Lanes"))
         if "expandedClips" in timing_info or any(timing_info[k] for k in ("audioReferences", "playStops", "secondsGroups")):
             model["project"] = archive.tree(root)
             _, root = archive.pack(model, require, large)
@@ -92,12 +99,23 @@ def convert(req, data, budget, require):
     resolve = opts.get("resolveNoteLoops", False)
     require(type(resolve) is bool, "invalid", "OPTION", "/options/resolveNoteLoops")
     loops = [c for c in root.iter("Clip") if "loopStart" in c.attrib and c.find("Notes") is not None]
-    candidates = score_daw.loop_candidates(root, ppq) if resolve and loops else {}
-    if resolve and loops:
+    materialize = opts.get("resolveNotes", False)
+    require(type(materialize) is bool, "invalid", "OPTION", "/options/resolveNotes")
+    require(not materialize or flatten, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
+    candidates = score_daw.loop_candidates(root, ppq) if (resolve or materialize) and loops else {}
+    if materialize:
+        require(all(n.get("timeUnit", "beats") == "beats" and "track" not in n.attrib
+                    for n in root.iter("Notes")), "unsupported", "NOTE_CLIP", "/project/Arrangement")
+        archive.resolve_notes(model, root, require)
+        issues.append(dict(code="NOTES_RESOLVED", path="/project/Arrangement/Lanes"))
+    elif resolve and loops:
         archive.resolve_notes(model, root, require, loop_notes_only=True)
+    if (resolve or materialize) and loops:
         issues.append(dict(code="NOTE_LOOPS_EXPANDED", path="/project/Arrangement/Lanes"))
     rendered = timing.render(root, model, large, require, issues) if printing else []
-    pan_targets, automation = {}, []
+    gain_curves = opts.get("gainAutomation", False)
+    require(type(gain_curves) is bool, "invalid", "OPTION", "/options/gainAutomation")
+    pan_targets, gain_targets, automation = {}, {}, []
     expand_audio = opts.get("resolveAudioLoops", False)
     require(type(expand_audio) is bool, "invalid", "OPTION", "/options/resolveAudioLoops")
     windows, audio_loops = {}, []
@@ -188,6 +206,8 @@ def convert(req, data, budget, require):
             sends = routing.read_sends(strip, buses, identifier, req["target"] == "ostfp@1.2.0", require, path)
             if sends:
                 channel["sends"] = sends
+            if gain_curves and vol is not None and vol.get("id"):
+                gain_targets[key] = vol.get("id")
             if pan is not None and pan.get("id"):
                 pan_targets[key] = pan.get("id")
             channel.update(trackId=f"t{len(regular)}", outputChannelId=output)
@@ -208,19 +228,36 @@ def convert(req, data, budget, require):
         channel, sound = regular[lane.get("track")]
         for curve in lane.findall("Points"):
             target = curve.find("Target").get("parameter")
-            require(target and target == pan_targets.pop(lane.get("track"), None)
-                    and curve.get("unit") == "normalized", "unsupported", "AUTOMATION", path)
+            track = lane.get("track")
+            gain = bool(target and target == gain_targets.get(track))
+            targets = gain_targets if gain else pan_targets
+            unit = curve.get("unit")
+            require(target and target == targets.pop(track, None)
+                    and unit in (("decibel", "linear") if gain else ("normalized",)),
+                    "unsupported", "AUTOMATION", path)
             points = curve.findall("RealPoint")
             modes = {p.get("interpolation") for p in points}
             require(len(modes) == 1 and modes <= {"hold", "linear"}, "unsupported", "INTERPOLATION", path)
+            # Linear amplitude ramps are not linear in dB. Only plateaus can change units exactly.
+            if gain and unit == "linear":
+                require(modes == {"hold"}, "unsupported", "GAIN_INTERPOLATION", path)
+                warn("GAIN_TO_DB", path)
             values = []
             for point in points:
                 at = ticks(point.attrib["time"], path)
-                require(not values or at > values[-1]["atTick"], "unsupported", "PAN_GRID", path)
-                values.append(dict(atTick=at, value=2*float(point.attrib["value"])-1))
-            automation.append(dict(id="pan-"+channel, valueType="number", points=values,
+                require(not values or at > values[-1]["atTick"], "unsupported", "GAIN_GRID" if gain else "PAN_GRID", path)
+                value = float(point.attrib["value"])
+                if gain:
+                    if unit == "linear":
+                        require(value > 0, "unsupported", "GAIN_SILENCE", path)
+                        value = 20*log10(value)
+                    require(-120 <= value <= 24, "unsupported", "GAIN_POINT", path)
+                else:
+                    value = 2*value-1
+                values.append(dict(atTick=at, value=value))
+            automation.append(dict(id=("gain-" if gain else "pan-")+channel, valueType="number", points=values,
                                    interpolation="linear" if "linear" in modes else "step",
-                                   target=dict(kind="channel", channelId=channel, parameter="pan")))
+                                   target=dict(kind="channel", channelId=channel, parameter="gainDb" if gain else "pan")))
             lane.remove(curve)
         for group in lane:
             require(group.get("timeUnit", "beats") == "beats" and "track" not in group.attrib,
@@ -302,8 +339,9 @@ def convert(req, data, budget, require):
     clip_ids = {} if candidates else None
     score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn,
                               has_audio=bool(regions), clip_ids=clip_ids)
-    require(all(row["points"][-1]["atTick"] <= score["timeline"]["duration"] for row in automation),
-            "unsupported", "PAN_END", "/project/Arrangement")
+    for row in automation:
+        require(row["points"][-1]["atTick"] <= score["timeline"]["duration"], "unsupported",
+                "GAIN_END" if row["target"]["parameter"] == "gainDb" else "PAN_END", "/project/Arrangement")
     projected = score_daw.project(score, None, 92, require, warn, has_audio=bool(regions))
     score_daw.map_drums(score, drums, mapping, warn)
 
@@ -342,10 +380,17 @@ def convert(req, data, budget, require):
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
                   audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
+    if gain_curves:
+        report["gainCurves"] = sum(row["target"]["parameter"] == "gainDb" for row in automation)
+        report["panCurves"] -= report["gainCurves"]
     if layouts:
         timing.describe_layout(layouts, regular, descriptors, report, warn)
     if timing_info:
         report["clipTiming"] = timing_info
+        if "volumeTargets" in timing_info:
+            report["notPreserved"].append("clip-local volume, muted windows and original point grouping")
+        if "panTargets" in timing_info:
+            report["notPreserved"].append("clip-local pan, muted windows and original point grouping")
         for key, loss in (("audioReferences", "shared audio references"), ("playStops", "playStop and unused tails"),
                           ("secondsGroups", "seconds-based positions"), ("expandedClips", "container grouping, loop boundaries and fade units")):
             if timing_info.get(key):
@@ -361,7 +406,9 @@ def convert(req, data, budget, require):
         else:
             warn("AUDIO_LOOP_SNAPSHOT_UNAVAILABLE", "/project/Arrangement/Lanes")
         report["notPreserved"].append("editable audio loop boundaries")
-    if resolve and loops:
+    if materialize:
+        report["notPreserved"].append("note references, playback offsets and trimmed note tails")
+    if (resolve or materialize) and loops:
         report["expandedNoteLoops"] = len(loops)
         report["notPreserved"].append("editable note loop boundaries")
         score_daw.describe_loops(report, candidates, root, clip_ids, score, projected, warn)
