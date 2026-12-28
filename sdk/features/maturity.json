@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. XML/MXL, OSTFP 1.2/2.0. ID/rev., 38 transpositions, 30 keys, written/concert chords, fingering, string/fret, 1-line drums (ch.10, ×), TAB triad, 1–2 voices + report. Reindented TAB."
+      "Windows x64 C++20. XML/MXL, OSTFP 1.2/2.0. ID/rev., 38 transpositions, 30 keys, chords, fingering, string/fret, drums (ch.10, ×), 1–2 voice TAB + report, reindent, 960 PPQ durations."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。採用譜面をID・編集版で指定。移調38例、長短調30通り、実音・記譜音のコード、運指、弦・フレット。打楽器1段・第10チャンネル・×符頭。 1～2声のTAB併記譜と三和音を調弦レポート付きで往復。字下げや改行が異なる併記譜も照合。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。採用譜面をID・編集版で指定。移調38例、長短調30通り、実音・記譜音のコード、運指、弦・フレット。打楽器1段・第10チャンネル・×符頭。 1～2声のTAB併記譜と三和音を調弦レポート付きで往復。字下げや改行が異なる併記譜も照合。960 PPQの音符・休符188個とカポ省略を照合。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. XML/MXL, OSTFP 1.2/2.0. ID/rev., 38 transposiciones, 30 tonalidades, acordes, digitación, cuerda/traste, percusión (1 línea, canal 10, ×), TAB 1–2 voces e informe. Admite sangría."
+      "Windows x64 C++20. XML/MXL, OSTFP 1.2/2.0. ID/rev., 38 transposiciones, 30 tonos, acordes, digitación, cuerda/traste, percusión (canal 10, ×), TAB 1–2 voces, informe, sangría y 960 PPQ."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。按 ID 和修订版选择已采用的谱面。38 次移调、30 种调、实音与记谱和弦、指法、弦号和品位。单行打击乐、第 10 通道及叉形符头。 1–2 声部双谱表及三和弦可配合调弦报告往返。可核对缩进和换行变化。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。按 ID 和修订版选择已采用的谱面。38 次移调、30 种调、实音与记谱和弦、指法、弦号和品位。单行打击乐、第 10 通道及叉形符头。 1–2 声部双谱表及三和弦可配合调弦报告往返。可核对缩进和换行变化。验证 960 PPQ、188 个音符和休止符及变调夹省略。"
     ]
   },
   "musicxml": {

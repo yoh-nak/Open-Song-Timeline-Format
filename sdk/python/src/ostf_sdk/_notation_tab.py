@@ -110,11 +110,11 @@ def paired_xml(xml, tab, require):
     return output
 
 
-def check_reconstruction(xml, rebuilt, require):
-    """Return true only for a formatting change after full paired reconstruction."""
+def check_reconstruction(xml, rebuilt, require, original, defaults):
+    """Compare both staves after completing only absent written defaults."""
     if xml == rebuilt:
         return False
-    from ._musicxml import read_xml
+    from ._musicxml_import import _complete_stems
     # The ordinary reader discards comments and processing instructions.
     # Do not classify discarded extensions as indentation.
     raw = xml.removeprefix(b"\xef\xbb\xbf")
@@ -122,8 +122,36 @@ def check_reconstruction(xml, rebuilt, require):
         raw = raw.partition(b"?>")[2]
     require(b"<!--" not in raw and b"<?" not in raw,
             "unsupported", "TAB_MISMATCH", "/score-partwise")
-    # primary() changed its input tree. Use the immutable source for comparison.
-    pending = [(read_xml(xml), ET.fromstring(rebuilt))]
+    expected = ET.fromstring(rebuilt)
+    # The primary reader already checked its 480 PPQ projection. Independently
+    # check all alternate durations and rewinds on the same fixed grid.
+    part = original.find("part")
+    units = part.findall("measure/attributes/divisions")
+    if len(units) == 1 and units[0].text != "480":
+        scale = units[0].text
+        require(scale and scale.isascii() and scale.isdigit() and len(scale) <= 9
+                and 0 < int(scale) <= 1000000 and part.find(".//offset") is None,
+                "unsupported", "TAB_DIVISIONS", "/score-partwise/part")
+        for node in part.findall("measure/note/duration") + part.findall("measure/backup/duration"):
+            value = node.text
+            require(value and value.isascii() and value.isdigit() and len(value) <= 9,
+                    "invalid", "TAB_DURATION", "/score-partwise/part")
+            ticks, remainder = divmod(int(value)*480, int(scale))
+            require(not remainder, "unsupported", "TAB_DIVISIONS", "/score-partwise/part")
+            node.text = str(ticks)
+        defaults["pairedSourceDivisions"] = int(scale)
+        units[0].text = "480"
+    stems = _complete_stems(original.find("part"), expected.find("part"))
+    if stems:
+        defaults["pairedDefaultStems"] = stems
+    for lyric in original.findall("part/measure/note/lyric"):
+        if "number" not in lyric.attrib:
+            lyric.set("number", "1")
+            defaults["defaultVerseCount"] = defaults.get("defaultVerseCount", 0)+1
+    if defaults.get("implicitZeroCapo"):
+        details = original.find("part/measure/attributes/staff-details")
+        ET.SubElement(details, "capo").text = "0"
+    pending = [(original, expected)]
     while pending:
         a, b = pending.pop()
         # Only XML whitespace between children can be ignored. In particular
@@ -136,7 +164,7 @@ def check_reconstruction(xml, rebuilt, require):
     return True
 
 
-def primary(root, require):
+def primary(root, require, defaults):
     """Extract a candidate only. Caller must re-export and compare both staves."""
     def check(ok):
         require(ok, "unsupported", "TAB_MISMATCH", "/score-partwise/part")
@@ -154,7 +182,9 @@ def primary(root, require):
         check(name in tuple("CDEFGAB") and octave in tuple("012345678"))
         keys.append(12*(int(octave)+1) + "C D EF G A B".index(name) +
                     int(line.findtext("tuning-alter") == "1"))
-    capo = details.findtext("capo")
+    if details.find("capo") is None:
+        defaults["implicitZeroCapo"] = True
+    capo = details.findtext("capo", "0")
     check(capo in {str(i) for i in range(13)})
     tab = dict(openStrings=keys, capoFret=int(capo))
     attrs.remove(details)

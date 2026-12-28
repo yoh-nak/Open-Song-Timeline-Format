@@ -75,6 +75,50 @@ def _adopted(data, score, choice, require, original):
     return selected, len(parts)-1
 
 
+def _written_defaults(root, require):
+    """Spell exact non-tuplet durations on the private worker projection."""
+    from xml.etree import ElementTree as ET
+    values = {1920: "whole", 960: "half", 480: "quarter", 240: "eighth", 120: "16th"}
+    spells = {base * factor // 4: (name, dots) for base, name in values.items()
+              for dots, factor in enumerate((4, 6, 7))}
+    changes = {}
+    for part_index, part in enumerate(root.findall("part"), 1):
+        if part.find(".//unpitched") is not None:
+            continue  # The percussion profile already handles its own defaults.
+        divisions = None
+        for bar_index, bar in enumerate(part.findall("measure"), 1):
+            note_index = 0
+            for item in bar:
+                if item.tag == "note":
+                    note_index += 1
+                if item.tag == "attributes" and item.find("divisions") is not None:
+                    divisions = item.findtext("divisions")
+                if item.tag != "note" or item.find("type") is not None or item.find("rest[@measure='yes']") is not None:
+                    continue
+                if item.find("pitch") is None and item.find("rest") is None:
+                    continue
+                path = f"/score-partwise/part[{part_index}]/measure[{bar_index}]/note[{note_index}]"
+                duration = item.findtext("duration")
+                voice = item.find("voice")
+                require(voice is not None and all(item.find(k) is None for k in
+                        ("grace", "cue", "dot", "time-modification", "notations/tuplet"))
+                        and all(isinstance(t, str) and t.isascii() and t.isdigit() and 1 <= len(t) <= 9
+                                for t in (duration, divisions)) and 0 < int(divisions) <= 1000000,
+                        "unsupported", "NOTE_VALUE", path)
+                ticks, remainder = divmod(int(duration)*480, int(divisions))
+                require(not remainder and ticks in spells, "unsupported", "NOTE_VALUE", path)
+                name, dots = spells[ticks]
+                at = list(item).index(voice)+1
+                value = ET.Element("type")
+                value.text = name
+                item.insert(at, value)
+                for _ in range(dots):
+                    item.insert(at+1, ET.Element("dot"))
+                changes.setdefault("firstInferredType", path)
+                changes["inferredTypeCount"] = changes.get("inferredTypeCount", 0)+1
+    return changes
+
+
 def convert(src, dst, data, require, options, *, original_score=None):
     require(set(options) <= set(_options(dst)),
             "unsupported", "OPTION", "/options")
@@ -138,18 +182,25 @@ def convert(src, dst, data, require, options, *, original_score=None):
         except MusicXmlTempoError as exc:
             require(False, "invalid" if exc.code == "invalid-xml" else "unsupported", "CONTENT", "/")
         tab = None
+        defaults = _written_defaults(root, require)
         single = xml
         if root.find(".//staff-type[.='alternate']") is not None:
             from ._notation_tab import primary, paired_xml, validate, check_reconstruction
-            single, tab = primary(root, require)
+            from copy import deepcopy
+            single, tab = primary(deepcopy(root), require, defaults)
+        elif defaults:
+            from xml.etree import ElementTree as ET
+            single = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         payload, report = import_score(single, fallback_bpm=options.get("fallbackBpm"), chord_reference=reference)
         if tab:
             validate(json.loads(payload)["notation"], tab, require)
             restored, _ = checked_export(payload, chord_reference=reference)
             rebuilt = paired_xml(restored, tab, require)
-            if check_reconstruction(xml, rebuilt, require):
+            if check_reconstruction(xml, rebuilt, require, root, defaults):
                 report.update(xmlFormattingChanged=True, reconstructedXmlSha256=sha256(rebuilt).hexdigest())
             report.update(tablature=tab, alternateStaffChecked=True, sourceSha256=sha256(data).hexdigest())
+        if defaults:
+            report.update(defaults, sourceSha256=sha256(data).hexdigest())
         if src == MXL:
             report.update(container="mxl", musicXmlSha256=sha256(xml).hexdigest(), sourceSha256=sha256(data).hexdigest())
         require(json.loads(payload)["version"] == "6.0.0", "failed", "BINDING", "/target")
@@ -168,6 +219,18 @@ def convert(src, dst, data, require, options, *, original_score=None):
         if excluded:
             warnings.append(dict(code="EXCLUDED_PARTS", path="/notation/parts"))
             losses.append("unselected parts")
+    if report.get("inferredTypeCount"):
+        warnings.append(dict(code="INFERRED_NOTE_TYPES", path=report["firstInferredType"]))
+        losses.append("omitted written note values")
+    if report.get("pairedDefaultStems") or report.get("defaultVerseCount"):
+        warnings.append(dict(code="PAIRED_NOTATION_DEFAULTS", path="/score-partwise/part"))
+        losses.append("omission of stem or verse defaults")
+    if report.get("pairedSourceDivisions"):
+        warnings.append(dict(code="TAB_DIVISIONS_NORMALIZED", path="/score-partwise/part/measure[1]/attributes/divisions"))
+        losses.append("original paired staff divisions")
+    if report.get("implicitZeroCapo"):
+        warnings.append(dict(code="IMPLICIT_ZERO_CAPO", path="/score-partwise/part/measure[1]/attributes/staff-details"))
+        losses.append("absence of explicit zero capo")
     if src != CORE and tab:
         if report.get("xmlFormattingChanged"):
             warnings.append(dict(code="XML_FORMATTING_CHANGED", path="/score-partwise"))

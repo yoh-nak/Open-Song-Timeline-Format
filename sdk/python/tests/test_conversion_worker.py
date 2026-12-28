@@ -3109,6 +3109,49 @@ class Worker(unittest.TestCase):
             self.assertNotEqual(suffix, altered)
             self.failure(req, prefix+b"<backup>"+altered, "unsupported", "TAB_MISMATCH")
 
+    def test_duration_only_tab(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
+        data = demo["fixture"](moving=True, phrasing=True, tied_chords=True, multiple_words=True, fingering=True)
+        selection = demo["choice"](data)
+        selection["tablature"] = dict(openStrings=[66, 61, 57, 52, 47, 42], capoFret=0)
+        _, xml = convert(dict(source=worker.CORE, target="musicxml@4.0",
+                              options=dict(adoptedPart=selection)), data)
+        compact = demo["duration_only"](xml, 2)
+        for fmt, wrap in (("musicxml@4.0", bytes), ("mxl@4.0", unmarked_mxl)):
+            for target in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+                req = dict(source=fmt, target=target, options={} if target == worker.CORE else dict(projectId="grid"))
+                _, expected = convert(req, wrap(xml))
+                meta, actual = convert(req, wrap(compact))
+                self.assertEqual(expected, actual)
+                r = meta["report"]
+                self.assertEqual((r["inferredTypeCount"], r["pairedSourceDivisions"], r["defaultVerseCount"]),
+                                 (188, 960, 11))
+                self.assertEqual(r["tablature"], selection["tablature"])
+                self.assertTrue({"INFERRED_NOTE_TYPES", "IMPLICIT_ZERO_CAPO", "TAB_DIVISIONS_NORMALIZED",
+                                 "PAIRED_NOTATION_DEFAULTS"} <= {w["code"] for w in meta["warnings"]})
+        req = dict(source="musicxml@4.0", target=worker.CORE)
+        for new in (b"<duration>961", b"<dot/><duration>960"):
+            altered = compact.replace(b"<duration>960", new, 1)
+            self.assertNotEqual(altered, compact)
+            self.failure(req, altered, "unsupported", "NOTE_VALUE")
+        before, after = compact.rsplit(b"<backup>", 1)
+        self.failure(req, before+b"<backup>"+after.replace(b">3840<", b">3839<", 1),
+                     "unsupported", "TAB_DIVISIONS")
+
+    def test_duration_only_plain(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
+        raw = demo["fixture"]()
+        selected = demo["choice"](raw)
+        del selected["tablature"]
+        _, xml = convert(dict(source=worker.CORE, target="musicxml@4.0", options=dict(adoptedPart=selected)), raw)
+        req = dict(source="musicxml@4.0", target=worker.CORE)
+        _, expected = convert(req, xml)
+        meta, result = convert(req, demo["duration_only"](xml, 2))
+        self.assertEqual(expected, result)
+        self.assertEqual(meta["report"]["inferredTypeCount"], len(ET.fromstring(xml).findall(".//note")))
+
     def test_tab_held_string(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))

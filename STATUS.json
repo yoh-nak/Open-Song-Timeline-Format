@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDurationOnlyV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d84fc454cc1ea388023aacfe49e455e9b9aee3aa",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "df60657aa451edadc6ef9ef2cd607fbaf7468e028800f738b3c7306fe92d4e40",
+    "localImportZipSha256": "84afdca251b7653c0a9eeb2bf902dad88984e86b58d77405224cefde02c865c0",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_notation_tab,_notation_worker}.py support exact duration-only written values, optional zero capo and checked stem/verse defaults. Verify both staves including scaled backup durations.",
+    "checks": [
+      "Windows x64 installed wheel: 143 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_duration_only_tab and test_duration_only_plain compare Core/OSTFP outputs with fully specified fixtures. XSD 4.0 passed. Eight 960 PPQ examples from 16th to whole including dotted and double dotted passed.",
+      "examples/sdk/conversion-host/check_adopted_tab_voices.py duration_only: nine exports and six imports matched in isolated host script and C++20. 188 missing values across paired staves, 148 stem directions and 11 verse numbers. Synthetic cases based on source comparison; no host GUI test."
+    ],
+    "remaining": "Paired rescaling limited to fixed divisions with exact 480 PPQ mapping and no offsets. Additional instrument metadata, print marks and mixed layouts remain to compare. Consumer pins 6cd49f4f with native writers at MainComponent.cpp 5727-5740. Editor adoption and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Review explicit pitched MIDI channel and part instrument metadata in MusicXML imports."
+  },
   "conversionChordLabelsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "3d30cbd16fa7f9bce1131b79b8a95a210b6bce24",

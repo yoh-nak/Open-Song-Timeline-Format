@@ -98,6 +98,24 @@ def reserialize(xml):
     return b"\xef\xbb\xbf" + text.replace(b"\n", b"\r\n")
 
 
+def duration_only(xml, factor=1):
+    """Omit graphic values and explicit zero capo while keeping playback durations."""
+    root = ET.fromstring(xml)
+    for node in root.findall(".//divisions") + root.findall(".//duration"):
+        node.text = str(int(node.text)*factor)
+    for note in root.findall("part/measure/note"):
+        for tag in ("type", "dot", "stem"):
+            for item in note.findall(tag):
+                note.remove(item)
+        for lyric in note.findall("lyric"):
+            if lyric.get("number") == "1":
+                del lyric.attrib["number"]
+    for details in root.findall("part/measure/attributes/staff-details"):
+        if details.findtext("capo") == "0":
+            details.remove(details.find("capo"))
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
 def check():
     raw = fixture()
     _, xml = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0",

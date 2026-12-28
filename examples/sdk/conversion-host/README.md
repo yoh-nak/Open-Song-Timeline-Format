@@ -537,7 +537,39 @@ options["adoptedPart"]["tablature"] = dict(openStrings=[64, 59, 55, 50, 45, 40],
 
 Protocol 1 · `--adopted-part` takes the entire selection as JSON. Use 4–12 integer open MIDI keys (12–119, before capo) in string-number order, capo 0–12. No pitch sorting. Fret 0–36 is relative to capo. Written MIDI key must equal open key + capo + fret. Remove the optional object for the previous single-staff output. Repeat preview after any change.
 
-Invalid settings return TAB_SETTINGS, TAB_CAPO or TAB_TUNING. Unsupported positions or pitch conflicts return TAB_POSITION or TAB_PITCH at the selected event. TAB_STAFF, TAB_NOTE and TAB_MEASURE reject unsupported layouts. Existing target limits still apply. MusicXML 4.0 uses alternate staff 2 with reversed tuning lines, voice 2 for one voice or voices 3 and 4 for two voices, with a full bar rewind before each additional voice. ALTERNATE_STAFF identifies the paired output. Import reconstructs both staves from the primary staff. After a byte mismatch it compares the complete ordered XML tree, including attributes and exact parsed leaf text. Only whitespace between elements, XML serialization choices such as attribute order, UTF-8 BOM, empty tag spelling and line endings may differ. Comments, processing instructions, extra elements or changed alternate notes are outside this comparison. TAB_MISMATCH refuses conflicting data. A conflict never authorizes dropping the other staff. The original single staff passes the usual projection check. `report.alternateStaffChecked` compares serialized durations, pitches and positions. Check the target reader for doubled playback. PDF uses the same positions without duplicating lyrics.
+Invalid settings return TAB_SETTINGS, TAB_CAPO or TAB_TUNING. Unsupported positions or pitch conflicts return TAB_POSITION or TAB_PITCH at the selected event. TAB_STAFF, TAB_NOTE and TAB_MEASURE reject unsupported layouts. Existing target limits still apply. MusicXML 4.0 uses alternate staff 2 with reversed tuning lines, voice 2 for one voice or voices 3 and 4 for two voices, with a full bar rewind before each additional voice. ALTERNATE_STAFF identifies the paired output. Import reconstructs both staves from the primary staff. After a byte mismatch it compares the complete ordered XML tree, including attributes and exact parsed leaf text. After the checked defaults below, only whitespace between elements and XML serialization choices such as attribute order, UTF-8 BOM, empty tag spelling and line endings may differ. Comments, processing instructions, extra elements or changed alternate notes are outside this comparison. TAB_MISMATCH refuses conflicting data. A conflict never authorizes dropping the other staff. The original single staff passes the usual projection check. `report.alternateStaffChecked` compares serialized durations, pitches and positions. Check the target reader for doubled playback. PDF uses the same positions without duplicating lyrics.
+
+<a id="duration-only"></a>
+#### MusicXML / MXL · duration · 音価 · duración · 时值
+
+- English · With explicit voices the worker can recover missing graphic note and rest values from exact durations. A missing capo on the alternate staff means zero. Check the warnings before saving.
+- 日本語　声部が明記され、音価の種類がない音符・休符は、長さから正確に表せる場合だけ補います。TABのカポ欄がない場合は0として照合します。保存前に警告を確認してください。
+- Español · Con voces explícitas se completan figuras y silencios solo si la duración es exacta. Sin cejilla indicada se comprueba el valor cero. Revise los avisos antes de guardar.
+- 中文 · 已指定声部但缺少音符或休止符类型时，仅按可精确表示的时长补全。指板谱省略变调夹时按零核对。保存前请查看提示。
+
+[Example](check_adopted_tab_voices.py) · [Worker.test_duration_only_tab](../../../sdk/python/tests/test_conversion_worker.py) · Windows x64 · C++20 · 960 divisions per quarter
+
+```python
+import runpy
+from ostf_sdk import conversion_worker as worker
+sample = runpy.run_path("examples/sdk/conversion-host/check_adopted_tab_voices.py")
+score = sample["fixture"](moving=True, phrasing=True, tied_chords=True, multiple_words=True, fingering=True)
+selection = sample["choice"](score)
+selection["tablature"] = dict(openStrings=[66, 61, 57, 52, 47, 42], capoFret=0)
+xml = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0", options=dict(adoptedPart=selection)), score)[1]
+short = sample["duration_only"](xml, 2)
+meta, candidate = worker.prepare(dict(source="musicxml@4.0", target=worker.CORE), short)
+assert meta["report"]["inferredTypeCount"] == 188
+```
+
+| Warning | Report field | Example |
+|---|---|---|
+| INFERRED_NOTE_TYPES | inferredTypeCount, firstInferredType | 188 written values across both staves |
+| PAIRED_NOTATION_DEFAULTS | pairedDefaultStems, defaultVerseCount | 148 stem directions, 11 verse numbers |
+| IMPLICIT_ZERO_CAPO | implicitZeroCapo | true |
+| TAB_DIVISIONS_NORMALIZED | pairedSourceDivisions | 960 → 480 |
+
+Only values on the checked 480 PPQ grid with an exact plain, dotted or double-dotted spelling from whole through 16th are candidates. Existing notation replay limits still apply. NOTE_VALUE rejects ambiguous values, explicit dots without a type, and missing types in tuplets. Paired rescaling requires one fixed divisions value and no offset elements. TAB_DIVISIONS rejects fractional rewinds and unsupported grids. Explicit conflicting markings remain subject to comparison. Keep the unchanged original separately.
 
 If `report.xmlFormattingChanged` is true, `XML_FORMATTING_CHANGED` warns that re-export will use the SDK serialization. `report.reconstructedXmlSha256` identifies the reconstructed uncompressed XML. Retain original bytes separately. Use the same explicit `projectId` when comparing OSTFP results because default IDs derive from input bytes. [Worker.test_reserialized_tab](../../../sdk/python/tests/test_conversion_worker.py) compares both inputs on six routes with the [reserialized example](check_adopted_tab_voices.py). These are controlled variations, without third-party editor testing.
 
