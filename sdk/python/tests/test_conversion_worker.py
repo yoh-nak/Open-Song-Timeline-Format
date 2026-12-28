@@ -2916,7 +2916,28 @@ class Worker(unittest.TestCase):
     def test_paired_tab_readback(self):
         self._paired_tab_readback("check_adopted_tab.py", b"<fret>0")
 
-    def _paired_tab_readback(self, fixture, first_fret):
+    def test_paired_tab_voices(self):
+        self._paired_tab_readback("check_adopted_tab_voices.py", b"<fret>3", ("melody", "lower"))
+
+    def test_tab_held_string(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
+        demo["check"]()
+        source = demo["fixture"]()
+        req = dict(source=worker.CORE, target="score-pdf@1", options=dict(adoptedPart=demo["choice"](source)))
+        self.failure(req, source, "unsupported", "TAB_PDF_VOICES")
+        raw = json.loads(source)
+        # Upper G4 starts a beat after the lower A3. Both positions are valid
+        # independently, but string 4 cannot be reused during that held note.
+        upper = [e for e in raw["notation"]["events"] if e["voiceId"] == "p2:voice"]
+        upper[3]["technical"].update(stringNumber=4, fret=15)
+        data = json.dumps(raw).encode()
+        for fmt in ("musicxml@4.0", "mxl@4.0"):
+            bad = dict(req, target=fmt, options=dict(adoptedPart=demo["choice"](data)))
+            self.assertEqual(self.failure(bad, data, "unsupported", "TAB_STRING_BUSY"),
+                             "/notation/events/3/technical/stringNumber")
+
+    def _paired_tab_readback(self, fixture, first_fret, tracks=("melody",)):
         import runpy
         demo = runpy.run_path(str(ROOT / fixture))
         data = demo["fixture"]()
@@ -2929,13 +2950,15 @@ class Worker(unittest.TestCase):
                 self.assertIn("TAB_SETTINGS_IN_REPORT", [w["code"] for w in meta["warnings"]])
                 core = result if target == worker.CORE else worker.prepare(dict(
                     source=target, target="ostf@5.2.0" if target == "ostfp@1.2.0" else worker.CORE), result)[1]
-                self.assertEqual(len(json.loads(core)["notation"]["voices"]), 1)
-                choice = dict(partId="part", trackIds=["melody"], revision="review",
+                self.assertEqual(len(json.loads(core)["notation"]["voices"]), len(tracks))
+                choice = dict(partId="part", trackIds=list(tracks), revision="review",
                               scoreSha256=sha256(core).hexdigest(), tablature=meta["report"]["tablature"])
                 _, reopened = convert(dict(source=target, target=fmt, options=dict(adoptedPart=choice)), result)
                 self.assertEqual(reopened, paired)
             if fmt == "musicxml@4.0":
-                left, right = paired.split(b"<backup>", 1)
+                # The first rewind separates primary voices when two are present.
+                sections = paired.split(b"<backup>", len(tracks))
+                left, right = b"<backup>".join(sections[:-1]), sections[-1]
                 for altered in (right.replace(first_fret, b"<fret>1", 1),
                                 right.replace(b"<duration>1920", b"<duration>1", 1)):
                     self.assertNotEqual(right, altered)

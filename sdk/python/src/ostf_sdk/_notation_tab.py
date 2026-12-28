@@ -1,5 +1,6 @@
 """Checked companion staff for a single adopted treble voice."""
 from copy import deepcopy
+from fractions import Fraction
 from xml.etree import ElementTree as ET
 
 
@@ -12,8 +13,8 @@ def validate(score, tab, require):
     require(isinstance(keys, list) and 4 <= len(keys) <= 12 and
             all(type(k) is int and 12 <= k <= 119 and k+capo <= 127 for k in keys),
             "invalid", "TAB_TUNING", path+"/openStrings")
-    require(len(score["voices"]) == len(score["staves"]) == 1, "unsupported", "TAB_STAFF", "/notation")
-    occupied = set()
+    require(1 <= len(score["voices"]) <= 2 and len(score["staves"]) == 1, "unsupported", "TAB_STAFF", "/notation")
+    occupied = {}
     for i, event in enumerate(score["events"]):
         if event["kind"] == "rest":
             continue
@@ -23,15 +24,23 @@ def validate(score, tab, require):
         string, fret = pos.get("stringNumber"), pos.get("fret")
         require(type(string) is int and 1 <= string <= len(keys) and type(fret) is int and 0 <= fret <= 36,
                 "unsupported", "TAB_POSITION", at+"/technical")
-        if "chordGroup" in event:
-            slot = (event["chordGroup"], string)
-            require(slot not in occupied, "unsupported", "TAB_STRING_BUSY", at+"/technical/stringNumber")
-            occupied.add(slot)
+        offset, duration = event["offsetQuarter"], event["durationQuarter"]
+        start = Fraction(offset["numerator"], offset["denominator"])
+        length = Fraction(duration["numerator"], duration["denominator"])
+        occupied.setdefault((event["measureId"], string), []).append((start, start+length, i))
         p = event["writtenPitch"]
         natural = (0, 2, 4, 5, 7, 9, 11)["CDEFGAB".index(p["step"])]
         pitch = 12*(p["octave"]+1) + natural + p["alter"]["numerator"]
         require(p["alter"]["denominator"] == 1 and keys[string-1]+capo+fret == pitch,
                 "unsupported", "TAB_PITCH", at+"/technical")
+
+    # Sort by written time, independent of the serialization order of the two voices.
+    for intervals in occupied.values():
+        end = 0
+        for start, stop, index in sorted(intervals):
+            require(start >= end, "unsupported", "TAB_STRING_BUSY",
+                    f"/notation/events/{index}/technical/stringNumber")
+            end = stop
 
 
 def paired_xml(xml, tab, require):
@@ -61,20 +70,28 @@ def paired_xml(xml, tab, require):
     ET.SubElement(details, "capo").text = str(tab["capoFret"])
     for bar in root.findall("part/measure"):
         notes = bar.findall("note")
-        require(notes and not any(n.tag in ("backup", "forward", "barline") for n in bar),
+        voices = len(bar.findall("backup")) + 1
+        require(notes and voices <= 2 and not any(n.tag in ("forward", "barline") for n in bar),
                 "unsupported", "TAB_MEASURE", "/notation/measures")
+        ticks = sum(int(n.findtext("duration")) for n in notes
+                    if n.findtext("voice") == "1" and n.find("chord") is None)
         backup = ET.SubElement(bar, "backup")
-        ET.SubElement(backup, "duration").text = str(sum(
-            int(n.findtext("duration")) for n in notes if n.find("chord") is None))
+        ET.SubElement(backup, "duration").text = str(ticks)
+        previous = 1
         for n in notes:
-            require(n.findtext("voice") == "1" and n.find("staff") is None and
+            voice = int(n.findtext("voice"))
+            require(previous <= voice <= voices and n.find("staff") is None and
                     (n.find("rest") is not None or n.find("notations/technical/string") is not None),
                     "unsupported", "TAB_NOTE", "/notation/events")
+            if voice != previous:
+                bar.append(deepcopy(backup))
+                previous = voice
             index = next((i for i, child in enumerate(n) if child.tag in ("beam", "notations", "lyric", "play")), len(n))
             n.insert(index, ET.Element("staff"))
             n.find("staff").text = "1"
             copy = deepcopy(n)
-            copy.find("voice").text = copy.find("staff").text = "2"
+            copy.find("voice").text = str(voice + voices)
+            copy.find("staff").text = "2"
             for lyric in copy.findall("lyric"):
                 copy.remove(lyric)
             bar.append(copy)
@@ -83,7 +100,9 @@ def paired_xml(xml, tab, require):
     # Check the serialized alternate against the primary before returning bytes.
     for bar in ET.fromstring(output).findall("part/measure"):
         primary, alternate = (bar.findall(f"note[staff='{i}']") for i in (1, 2))
+        voices = (len(bar.findall("backup"))+1)//2
         require(len(primary) == len(alternate) and all(
+            int(b.findtext("voice")) == int(a.findtext("voice")) + voices and
             (a.find("chord") is None) == (b.find("chord") is None) and a.findtext(k) == b.findtext(k) for a, b in zip(primary, alternate)
             for k in ("pitch/step", "pitch/alter", "pitch/octave", "duration",
                       "notations/technical/string", "notations/technical/fret")),
@@ -117,8 +136,9 @@ def primary(root, require):
     attrs.find("clef").attrib.pop("number", None)
     attrs.remove(attrs.find("staves"))
     for bar in root.findall("part/measure"):
-        backup = bar.find("backup")
-        check(backup is not None)
+        backups = bar.findall("backup")
+        check(len(backups) in (1, 3))
+        backup = backups[len(backups)//2]
         del bar[list(bar).index(backup):]
         for note in bar.findall("note"):
             staff = note.find("staff")

@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionTabVoicesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "1b798e5c147acb759748af320ec7dc857510e7d4",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "29d4b0351e133fa6e392a37f9aa3f6f2b25442c4f4bc240d41883897ab5bf8b6",
+    "localImportZipSha256": "63967eecc3bdaeb769ec5a56f060e799c0e3a6957aa360107fe06ec4a57b0b8a",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_notation_tab,_notation_worker}.py support one or two adopted treble voices with paired MusicXML/MXL TAB. Check exact rational occupation on each string across voices. TAB_PDF_VOICES rejects a second voice in print.",
+    "checks": [
+      "Windows x64 installed wheel: 135 worker, 10 CLI, 5 render, 7 PDF and 13 catalog tests passed. examples/sdk/conversion-host/check_adopted_tab_voices.py: MusicXML 4.0 XSD at 4, 6 and 12 strings. Six exact return trips via Core 6 and OSTFP 1.2/2.0. Held string conflict rejected. Previous single-note and chord XML and PDF samples unchanged byte for byte.",
+      "Temporary import ZIP, isolated host script with simulated selection and C++20 example: six imports and six exports matched for the two-voice fixture."
+    ],
+    "remaining": "Paired PDF one voice only. XML import restricted to exact SDK alternate staff. Host must retain tuning report. Consumer pins 6cd49f4f and calls native writers at MainComponent.cpp 5727-5735. GUI, playback and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Inspect shared onset alignment and stem direction for two-voice PDF printing; keep rejecting collisions that cannot be drawn without loss."
+  },
   "conversionTabChordsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "164b1c52e7ed1b857f56b53d8515a15a9fb3380a",

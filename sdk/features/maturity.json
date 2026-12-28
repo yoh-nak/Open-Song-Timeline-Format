@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. ID/rev., 38 transpositions, 30 keys, written/concert chords, fingering, string/fret, 1-line drums (ch.10, ×), SDK TAB triad with tuning report."
+      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. ID/rev., 38 transpositions, 30 keys, written/concert chords, fingering, string/fret, 1-line drums (ch.10, ×), TAB triad, 1–2 voices + report."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。採用譜面をID・編集版で指定。移調38例、長短調30通り、実音・記譜音のコード、運指、弦・フレット。打楽器1段・第10チャンネル・×符頭。 SDK併記譜の三和音を調弦レポート付きで往復。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。採用譜面をID・編集版で指定。移調38例、長短調30通り、実音・記譜音のコード、運指、弦・フレット。打楽器1段・第10チャンネル・×符頭。 1～2声のTAB併記譜と三和音を調弦レポート付きで往復。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. ID/rev., 38 transposiciones, 30 tonalidades, acordes, digitación, cuerda/traste, percusión (1 línea, canal 10, ×), Tríada TAB SDK e informe."
+      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. ID/rev., 38 transposiciones, 30 tonalidades, acordes, digitación, cuerda/traste, percusión (1 línea, canal 10, ×), TAB 1–2 voces e informe."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。按 ID 和修订版选择已采用的谱面。38 次移调、30 种调、实音与记谱和弦、指法、弦号和品位。单行打击乐、第 10 通道及叉形符头。 SDK 双谱表三和弦可配合调弦报告往返。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。按 ID 和修订版选择已采用的谱面。38 次移调、30 种调、实音与记谱和弦、指法、弦号和品位。单行打击乐、第 10 通道及叉形符头。 1–2 声部双谱表及三和弦可配合调弦报告往返。"
     ]
   },
   "musicxml": {
@@ -572,19 +572,19 @@
     "target": "../../examples/sdk/musicxml-playback/export.md#export{lang}",
     "en": [
       "MusicXML 4.0 · Python CLI export",
-      "Windows x64 Python CLI. XSD and Verovio 5.6.0 for 118 tuplet and 46 pickup cases. MXL, fingering and string/fret replay. One percussion staff. No DAW or audio test. SDK TAB triad with tuning report."
+      "Windows x64 Python CLI. XSD and Verovio 5.6.0 for 118 tuplet and 46 pickup cases. MXL, fingering and string/fret replay. One percussion staff. No DAW or audio test. TAB triad, 1–2 voices + report."
     ],
     "ja": [
       "MusicXML 4.0 · Python CLI書出",
-      "開発版Python CLI · Windows x64。XSDとVerovio 5.6.0で連符118通り・休符の弱起46通りを確認。MXL、運指、弦・フレット、打楽器1段を往復。DAW・音声未検証。 SDK併記譜の三和音を調弦レポート付きで往復。"
+      "開発版Python CLI · Windows x64。XSDとVerovio 5.6.0で連符118通り・休符の弱起46通りを確認。MXL、運指、弦・フレット、打楽器1段を往復。DAW・音声未検証。 1～2声のTAB併記譜と三和音を調弦レポート付きで往復。"
     ],
     "es": [
       "MusicXML 4.0 · Exportación CLI de Python",
-      "CLI Python Windows x64. XSD y Verovio 5.6.0 en 118 grupos y 46 anacrusas. MXL, digitación, cuerda/traste y un pentagrama de percusión. Sin DAW ni audio. Tríada TAB SDK e informe."
+      "CLI Python Windows x64. XSD y Verovio 5.6.0 en 118 grupos y 46 anacrusas. MXL, digitación, cuerda/traste y un pentagrama de percusión. Sin DAW ni audio. TAB 1–2 voces e informe."
     ],
     "zh": [
       "MusicXML 4.0 · Python CLI 导出",
-      "Windows x64 Python CLI。XSD 和 Verovio 5.6.0 验证 118 种连音和 46 种休止弱起。往返验证 MXL、指法、弦号和品位及单行打击乐。未测 DAW 或音频。 SDK 双谱表三和弦可配合调弦报告往返。"
+      "Windows x64 Python CLI。XSD 和 Verovio 5.6.0 验证 118 种连音和 46 种休止弱起。往返验证 MXL、指法、弦号和品位及单行打击乐。未测 DAW 或音频。 1–2 声部双谱表及三和弦可配合调弦报告往返。"
     ]
   },
   "layout": {

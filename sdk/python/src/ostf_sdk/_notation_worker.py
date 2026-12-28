@@ -97,7 +97,9 @@ def convert(src, dst, data, require, options, *, original_score=None):
             if "tablature" in options["adoptedPart"]:
                 from ._notation_tab import validate
                 tab = options["adoptedPart"]["tablature"]
-                validate(json.loads(data)["notation"], tab, require)
+                written = json.loads(data)["notation"]
+                require(dst != PDF or len(written["voices"]) == 1, "unsupported", "TAB_PDF_VOICES", "/notation/voices")
+                validate(written, tab, require)
             if dst == PDF:
                 for i, event in enumerate(json.loads(data)["notation"]["events"]):
                     require(not any(k in event for k in ("notehead", "stem")),
