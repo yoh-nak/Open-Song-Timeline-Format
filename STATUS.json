@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationTimingV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "000d89ec693f67598dbcf3227759fc1566623b02",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "35f482aa8939b4d554e85bd24288e6aedc66aaafeb08b8d21985bbabae249eda",
+    "localImportZipSha256": "fd7e2a006127c02aeb081d9b28362bae42bcd1aa6b2561d0e51e7bfd818968e0",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_notation_timing.py and _notation_project.py add optional syncNoteTiming on generated 480 PPQ OSTFP 1.2 projects exporting MusicXML or MXL. Existing notation writer and tie illustrations apply. New gate example in examples/sdk/conversion-host/README.md#notation-project.",
+    "checks": [
+      "Windows x64 installed wheel with optional libraries: 90 worker, 10 CLI, 5 render and 13 catalog tests passed. test_sync_written_timing covers matched preview and acceptance, no-op, broken tie, off-grid gate, zero length and combined pitch edits.",
+      "Compiled a0ea243 src/ui/OstfpPreview.cpp in a temporary probe. Native editNotes and writeOstfpPreview delayed first attack by 240 ticks, shortened gate by 240 ticks, or shortened it and raised pitch one semitone, on choir, chord, dotted and rests fixtures. Temporary file host and C++20 client matched 24 XML/MXL exports after installation. Reopened pitches, starts, durations, lyrics and timelines matched saved scores."
+    ],
+    "remaining": "No GUI or macOS arm64 validation. Stable note bindings required. No arbitrary score edits. PDF recognition excluded.",
+    "next": "Compare native insert/delete and lyric rebindings with checked notation export before switching application defaults."
+  },
   "conversionNotationPitchV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "09e1343509aff9517c094e320984c8c8df7736de",

@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. MusicXML/MXL via OSTFP 1.2/2.0, 16 round trips. 16 exports after 1.2 saves and edits. Optional pitch sync includes ties, excludes keys, transposition and attribute changes."
+      "Windows x64 C++20. MusicXML/MXL via OSTFP 1.2/2.0, 16 round trips. 24 exports after 1.2 timing edits. Optional tie/rest rebuild needs bound IDs. Pitch sync excludes keys and transposition."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。MusicXML／MXLとOSTFP 1.2・2.0の16例を往復。1.2で再保存・音高編集後の書出16件を確認。指定時にタイの全音符を同期。調号・移調・途中の属性変更は同期対象外。"
+      "Windows x64・C++20。MusicXML／MXLとOSTFP 1.2・2.0の16例を往復。1.2で開始・長さ・音高の編集後に24件を書出。指定時にタイと休符を再構成。音符IDの対応が必要。音高同期は調号・移調・属性変更対象外。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. 16 casos MusicXML/MXL con OSTFP 1.2/2.0 y 16 salidas tras guardar o editar 1.2. Sincronización opcional con ligaduras, sin armadura, transposición ni cambios de atributos."
+      "Windows x64 C++20. MusicXML/MXL y OSTFP 1.2/2.0, 16 casos y 24 salidas tras editar tiempos en 1.2. Requiere ID vinculados. Altura sin armadura ni transposición."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。MusicXML/MXL 经 OSTFP 1.2/2.0 往返 16 例，另核对 1.2 保存及改音后的 16 次导出。可同步连音线音高，不支持调号、移调和属性变更。"
+      "Windows x64 C++20。MusicXML/MXL 与 OSTFP 1.2/2.0 往返 16 例，1.2 调整时间后导出 24 例。需保留音符 ID，可重建连音线和休止符。音高同步不支持调号和移调。"
     ]
   },
   "musicxml": {

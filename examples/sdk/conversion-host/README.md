@@ -475,6 +475,13 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 ### notation-project-v1
 
+`python -m ostf_sdk.conversion_demo CLIENT edited.ostfp ostfp@1.2.0 mxl@4.0 --sync-note-timing --accept-loss`
+
+- EN · To use playback starts and durations, set `syncNoteTiming`. A 480-tick note moved from tick 0 to 240 with its end fixed becomes a 240-tick rest and a 240-tick note. Ties and rest grouping can change. Review `retimedNotes`. Add `--sync-note-pitches` for simultaneous pitch edits. Keep the original.
+- 日本語 · `syncNoteTiming` を指定すると演奏側の開始位置と長さを反映します。例えば冒頭の四分音符の終わりを固定して開始を240 tick遅らせると、八分休符と八分音符になります。タイや休符の区切りが変わるため、原本を残し、変更音数 `retimedNotes` と結果を確認してください。音高も変更した場合は `--sync-note-pitches` を併用します。
+- ES · Active `syncNoteTiming` para aplicar inicios y duraciones. Retrasar 240 ticks el inicio de una negra de 480 sin mover su final produce un silencio de corchea y una corchea. Revise las ligaduras, los silencios y `retimedNotes`. Añada `--sync-note-pitches` para cambios de altura. Conserve el original.
+- 中文 · 设置 `syncNoteTiming` 可应用演奏起点和时长。将开头 480 tick 的四分音符起点推迟 240 tick，终点不变，会得到八分休止符和八分音符。请保留原件，核对连音线、休止符和 `retimedNotes`。同时修改音高时加上 `--sync-note-pitches`。
+
 `python -m ostf_sdk.conversion_demo CLIENT edited.ostfp ostfp@1.2.0 musicxml@4.0 --sync-note-pitches --accept-loss`
 
 - EN · To use edited playback pitches in the exported notation, opt in with `syncNotePitches`. A single change can update several tied events. Review both counts. Use only with the generated untransposed subset without key signatures or attribute changes.

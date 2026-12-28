@@ -1469,6 +1469,60 @@ class Worker(unittest.TestCase):
             pkg = worker.midi_project.store_legacy(json.dumps(changed).encode(), "take", "Song", worker.LIMIT)
             self.failure(back, pkg, "unsupported", code)
 
+    def test_sync_written_timing(self):
+        src = "ostfp@1.2.0"
+        req = dict(source=src, target="musicxml@4.0", options={"syncNoteTiming": True})
+        for name in ("choir", "chord", "dotted", "rests"):
+            raw = (ROOT.parent / f"musicxml-playback/{name}-input.musicxml").read_bytes()
+            _, original = convert(dict(source="musicxml@4.0", target=src), raw)
+            _, data = convert(dict(source=src, target="ostf@5.2.0"), original)
+            score = json.loads(data)
+            notes = score["tracks"][0]["clips"][0]["notes"]
+            at = notes[0]["start"]
+            for note in notes:
+                if note["start"] == at:
+                    note["start"] += 240
+                    note["duration"] -= 240
+
+            def package():
+                return worker.midi_project.store_legacy(json.dumps(score).encode(), "test", "Score", worker.LIMIT)
+
+            def gates(doc):
+                return [[(n["start"], n["duration"], n["pitch"]) for n in t["clips"][0]["notes"]]
+                        for t in doc["tracks"]]
+
+            edited = package()
+            (r, body), = replay(frame(dict(req, options={}, op="preview"), edited))
+            self.assertEqual((r["status"], body), ("unsupported", b""))
+            for fmt in ("musicxml@4.0", "mxl@4.0"):
+                h, rendered = convert(dict(req, target=fmt), edited)
+                self.assertEqual(h["report"]["retimedNotes"], 3 if name == "chord" else 1)
+                self.assertIn("SYNCED_NOTE_TIMING", {item["code"] for item in h["warnings"]})
+                _, restored = convert(dict(source=fmt, target=worker.CORE), rendered)
+                back = json.loads(restored)
+                self.assertEqual(gates(score), gates(back))
+                self.assertEqual(score["lyrics"], back["lyrics"])
+                self.assertEqual(score["timeline"], back["timeline"])
+            if name == "chord":
+                tail = next(e for e in score["notation"]["events"] if e["id"] == "event:xml1.0:1")
+                tail["offsetQuarter"]["numerator"] += 1
+                self.failure(req, package(), "unsupported", "TIMING_TIE")
+            if name == "choir":
+                notes[0]["pitch"] += 1
+                both = dict(req, options=dict(syncNoteTiming=True, syncNotePitches=True))
+                h, output = convert(both, package())
+                self.assertEqual(h["report"]["syncedNotes"], 1)
+                _, restored = convert(dict(source=req["target"], target=worker.CORE), output)
+                self.assertEqual(gates(score), gates(json.loads(restored)))
+                notes[0]["duration"] = 239
+                self.failure(both, package(), "unsupported", "TIMING_LAYOUT")
+                notes[0]["duration"] = 0
+                self.failure(both, package(), "invalid", "TIMING_RANGE")
+        self.failure(dict(req, options=dict(syncNoteTiming=1)), original, "invalid", "OPTION")
+        h, output = convert(req, original)
+        self.assertEqual(h["report"]["retimedNotes"], 0)
+        self.assertEqual(output, convert(dict(req, options={}), original)[1])
+
     def test_sync_written_pitches(self):
         src = "ostfp@1.2.0"
         req = dict(source=src, target="musicxml@4.0", options={"syncNotePitches": True})

@@ -17,7 +17,7 @@ PAIRS = [(s, t) for s in INPUTS for t in (OLD, CURRENT)] + [(OLD, t) for t in IN
 
 def routes():
     return [dict(source=s, target=t, profile=PROFILE, scoreOnly=True, maxParts=8,
-                 options=["syncNotePitches"] if s == OLD else ["fallbackBpm", "projectId"],
+                 options=["syncNotePitches", "syncNoteTiming"] if s == OLD else ["fallbackBpm", "projectId"],
                  projection=package.VERSIONS[OLD if s == OLD else t])
             for s, t in PAIRS]
 
@@ -103,14 +103,30 @@ def convert(req, data, require, budget):
     src, dst, opts = req["source"], req["target"], req.get("options", {})
     require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
     if src == OLD:
-        require(set(opts) <= {"syncNotePitches"}, "unsupported", "OPTION", "/options")
+        require(set(opts) <= {"syncNotePitches", "syncNoteTiming"}, "unsupported", "OPTION", "/options")
         sync = opts.get("syncNotePitches", False)
         require(type(sync) is bool, "invalid", "OPTION", "/options/syncNotePitches")
         core, path = package.extract(data, src, require, package.LIMITS)
-        current = project_fields(json.loads(core), False, require)
+        timing = opts.get("syncNoteTiming", False)
+        require(type(timing) is bool, "invalid", "OPTION", "/options/syncNoteTiming")
+        score = json.loads(core)
+        current = project_fields(score, False, require)
+        if timing:
+            from ._notation_timing import restore_written_times, rebuild
+            prior = json.loads(current)
+            changes = restore_written_times(prior, require)
+            current = encode(prior)
         if sync:
             current, edits = _sync_pitch(current, require)
+        if timing and changes:
+            notation.checked_export(current)
+            current = rebuild(current, changes, require)
         meta, output = notation.convert(notation.CORE, dst, current, require, {})
+        if timing:
+            meta["report"]["retimedNotes"] = len(changes)
+            if changes:
+                meta["warnings"].append(dict(code="SYNCED_NOTE_TIMING", path=next(iter(changes.values()))[2]))
+                meta["report"]["notPreserved"].append("previous rhythm spelling")
         if sync:
             meta["report"].update(syncedNotes=len(edits), syncedEvents=sum(len(e[1]) for e in edits))
             if edits:
