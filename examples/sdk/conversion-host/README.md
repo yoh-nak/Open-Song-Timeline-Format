@@ -962,6 +962,18 @@ python -m ostf_sdk.conversion_demo CLIENT INPUT.ostfp ostfp@2.0.0 dawproject@1.0
 
 [Pan](check_lane_pan.py) · [Volume](check_lane_volume.py) · [test_production_lane_automation](../../../sdk/python/tests/test_conversion_worker.py)
 
+<a id="mixed-pan-tail"></a>
+#### Mixed pan and trailing points · パンの補間と末尾 · Panorama y duración · 声像与末尾
+
+`python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --linearize-mixed-pan --extend-automation-tail --accept-loss`
+
+- EN · The flags are independent. The first changes mixed pan curves to linear and can change playback between points. Review `linearizedPanChannels`. The second keeps the point at tick 4800 by extending a shorter score to 4801 ticks. Notes and WAVs stay the same length.
+- JA · 2つの指定は個別に使えます。前者は段階補間と直線補間が混ざるパンを直線にそろえるため、点の間で聞こえる位置が変わります。`linearizedPanChannels` で対象を確認してください。後者は4800ティック目の点を残すため、短いスコアを4801ティックまで延長します。音符やWAVの長さは変えません。
+- ES · Las opciones son independientes. La primera convierte el panorama mixto a interpolación lineal y puede cambiar el sonido entre puntos. Revise `linearizedPanChannels`. La segunda alarga la partitura a 4801 ticks para incluir el punto 4800 sin alargar las notas ni los WAV.
+- ZH · 两个选项可单独使用。前者将混合声像曲线改为线性插值，可能改变点之间的听感。请检查 `linearizedPanChannels`。后者将较短的时间线延长至 4801 tick，以保留第 4800 tick 的点。音符和 WAV 时长不变。
+
+[Test](../../../sdk/python/tests/test_conversion_worker.py) · `test_production_mixed_pan_tail`
+
 #### [Target IDs · 適用先ID · ID de destino · 目标 ID](check_routed_automation.py)
 
 `python examples/sdk/conversion-host/check_routed_automation.py`
@@ -1121,7 +1133,7 @@ Use one matching Production Session with direct master outputs or [stereo routin
 | Regions at 480 and 3360 ticks | 960 and 840 ticks, fades 48 and 96 ticks, second muted |
 | First strip | −6 dB within 0.00001 dB, pan −0.25 within 0.000001 |
 
-A note and recording on one track (`HYBRID_TRACK`), unprinted nonzero region gain (`REGION_EDIT`), an inconsistent crop (`SOURCE_WINDOW`) and off-grid time (`OFF_GRID` or `FRAME_GRID`) require review. Do not replace a rejected production request with a score-only export. Use the separate arrangement exchange for loops or automation beyond track pan. One pan curve per regular track is supported. DAWproject hold maps to step, linear maps to linear, and normalized pan maps to the range −1 to 1. Mixed interpolation within one curve is refused.
+A note and recording on one track (`HYBRID_TRACK`), unprinted nonzero region gain (`REGION_EDIT`), an inconsistent crop (`SOURCE_WINDOW`) and off-grid time (`OFF_GRID` or `FRAME_GRID`) require review. Do not replace a rejected production request with a score-only export. Use the separate arrangement exchange for loops or automation beyond track pan. One pan curve per regular track is supported. DAWproject hold maps to step, linear maps to linear, and normalized pan maps to the range −1 to 1. Mixed interpolation within one curve is refused by default. See [mixed pan and trailing points](#mixed-pan-tail).
 
 The fixture checks step pan on the first melodic track and linear pan on the recording. Both use ticks 0, 2880 and 4000 with values 0.25, −0.75 and 0.5. Check `report.panCurves` and `report.notPreserved`. For OSTFP 1.2, `options.omitHostExtensions=true` permits loss of private session settings only after the host reviews `HOST_EXTENSIONS_OMITTED`. An invalid digest, unbound WAV or unsupported routing still blocks the conversion.
 

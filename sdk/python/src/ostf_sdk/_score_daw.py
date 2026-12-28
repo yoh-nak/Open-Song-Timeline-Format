@@ -202,7 +202,7 @@ def project(score, ids, velocity, require, warn, *, has_audio=False):
             warn("NOT_TRANSFERRED", "/"+k)
     return dict(version=1, title=score["song"]["title"], project=archive.tree(root), assets={})
 
-def recover(model, root, ppq, require, warn, *, has_audio=False, clip_ids=None):
+def recover(model, root, ppq, require, warn, *, has_audio=False, clip_ids=None, minimum_duration=0):
     def tick(text, path):
         exact = Fraction(text) * ppq
         value = round(exact)
@@ -282,6 +282,9 @@ def recover(model, root, ppq, require, warn, *, has_audio=False, clip_ids=None):
                     clip_ids[c] = clip["id"]
     visit(arrangement.find("Lanes"))
     require(count or (has_audio and length > 0), "unsupported", "NO_NOTES", "/project/Arrangement")
+    if minimum_duration > length:
+        length = minimum_duration
+        warn("AUTOMATION_TAIL_EXTENDED", "/project/Arrangement")
     clock = dict(duration=length, sections=[], barOrigin=0)
     for tag, field in (("Tempo", "tempoChanges"), ("TimeSignature", "meterChanges")):
         path = "/project/Transport/"+tag

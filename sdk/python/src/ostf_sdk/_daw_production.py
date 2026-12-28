@@ -98,7 +98,7 @@ def _route_envelopes(root, require, info, issues):
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "gainAutomation", "renderVolumeAutomation", "splitWarpMarkers"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "gainAutomation", "renderVolumeAutomation", "splitWarpMarkers", "linearizeMixedPan", "extendAutomationTail"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     zero_floor = zero_gain_policy(opts, require)
@@ -167,6 +167,11 @@ def convert(req, data, budget, require):
         layouts = {}
     gain_curves = opts.get("gainAutomation", False)
     require(type(gain_curves) is bool, "invalid", "OPTION", "/options/gainAutomation")
+    linearize = opts.get("linearizeMixedPan", False)
+    extend_tail = opts.get("extendAutomationTail", False)
+    require(type(linearize) is bool, "invalid", "OPTION", "/options/linearizeMixedPan")
+    require(type(extend_tail) is bool, "invalid", "OPTION", "/options/extendAutomationTail")
+    mixed = []
     pan_targets, gain_targets, automation = {}, {}, []
     windows, audio_loops = {}, []
     for window in archive.audio_windows(root, require, loops=expand_audio):
@@ -287,6 +292,11 @@ def convert(req, data, budget, require):
                     "unsupported", "AUTOMATION", path)
             points = curve.findall("RealPoint")
             modes = {p.get("interpolation") for p in points}
+            if not gain and linearize and modes == {"hold", "linear"}:
+                mixed.append(channel)
+                issues.append(dict(code="PAN_LINEARIZED", path=path+"/Points",
+                                   parameter=target, channelId=channel))
+                modes = {"linear"}
             require(len(modes) == 1 and modes <= {"hold", "linear"}, "unsupported", "INTERPOLATION", path)
             # Linear amplitude ramps are not linear in dB. Only plateaus can change units exactly.
             if gain and unit == "linear":
@@ -387,8 +397,12 @@ def convert(req, data, budget, require):
                 c.remove(c[0])
     require((regions or allow_notes) and len(files) == len(model["assets"]), "unsupported", "LAYOUT", "/project")
     clip_ids = {} if candidates else None
+    minimum = 0
+    if extend_tail and automation:
+        minimum = 1 + max(row["points"][-1]["atTick"] for row in automation)
+        require(minimum <= 2**31-1, "limit", "AUTOMATION_END", "/project/Arrangement")
     score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn,
-                              has_audio=bool(regions), clip_ids=clip_ids)
+                              has_audio=bool(regions), clip_ids=clip_ids, minimum_duration=minimum)
     for row in automation:
         require(row["points"][-1]["atTick"] <= score["timeline"]["duration"], "unsupported",
                 "GAIN_END" if row["target"]["parameter"] == "gainDb" else "PAN_END", "/project/Arrangement")
@@ -430,6 +444,11 @@ def convert(req, data, budget, require):
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
                   audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
+    if mixed:
+        report["linearizedPanChannels"] = mixed
+        report["notPreserved"].append("held segments in mixed pan curves")
+    if "AUTOMATION_TAIL_EXTENDED" in warnings:
+        report["automationEndTickExclusive"] = minimum
     if gain_curves:
         report["gainCurves"] = sum(row["target"]["parameter"] == "gainDb" for row in automation)
         report["panCurves"] -= report["gainCurves"]

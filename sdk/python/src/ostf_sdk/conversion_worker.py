@@ -94,7 +94,8 @@ def capabilities(large=False):
                 route["audioLayoutSnapshot"] = True
                 route["warpSnapshot"] = True
                 route["audioLoopSnapshot"] = True
-                route["options"].extend(["drumChannels", "drumMapping", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "renderVolumeAutomation", "splitWarpMarkers"])
+                route["options"].extend(["drumChannels", "drumMapping", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "renderVolumeAutomation", "splitWarpMarkers",
+                                         "linearizeMixedPan", "extendAutomationTail"])
             if route["target"] == DAW:
                 route["options"].extend(["silenceMutedPrints", "mixSnapshot", "audioLoopSnapshot", "warpSnapshot", "audioLayoutSnapshot"])
                 route["mixSnapshotPan"] = ["step", "linear", "clear"]

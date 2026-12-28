@@ -1894,6 +1894,49 @@ class Worker(unittest.TestCase):
         self.failure(dict(pan.IMPORT, options=dict(resolveLaneAutomation=True)),
                      source, "unsupported", "RESOLVE_CLIP_TIMING")
 
+    def test_production_mixed_pan_tail(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_routed_automation as example
+        source = example.fixture()
+        stream = BytesIO()
+        with ZipFile(BytesIO(source)) as z, ZipFile(stream, "w") as out:
+            for name in z.namelist():
+                data = z.read(name)
+                if name == "project.xml":
+                    root = ET.fromstring(data)
+                    pan = root.find("Arrangement/Lanes/Points")
+                    ET.SubElement(pan, "RealPoint", time="5", value=".625", interpolation="linear")
+                    data = ET.tostring(root)
+                out.writestr(name, data)
+        raw = stream.getvalue()
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            req, back = example.routes(fmt, False)
+            self.failure(req, raw, "unsupported", "INTERPOLATION")
+            req["options"]["linearizeMixedPan"] = True
+            self.failure(req, raw, "unsupported", "PAN_END")
+            req["options"]["extendAutomationTail"] = True
+            meta, pack = convert(req, raw)
+            self.assertEqual(meta["report"]["automationEndTickExclusive"], 4801)
+            self.assertEqual(meta["report"]["linearizedPanChannels"], ["strip1"])
+            self.assertTrue({"PAN_LINEARIZED", "AUTOMATION_TAIL_EXTENDED"} <= {w["code"] for w in meta["warnings"]})
+            with ZipFile(BytesIO(pack)) as z:
+                self.assertEqual(json.loads(z.read("score.ostf"))["timeline"]["duration"], 4801)
+                curves = json.loads(z.read("session.json"))["automation"]
+                pans = {c["target"]["channelId"]: c for c in curves if c["target"]["parameter"] == "pan"}
+                self.assertEqual(pans["strip1"]["interpolation"], "linear")
+                self.assertEqual(pans["strip1"]["points"], [dict(atTick=0, value=-.75), dict(atTick=4800, value=.25)])
+                self.assertEqual(pans["strip2"]["interpolation"], "step")
+            _, saved = convert(back, pack)
+            h, replay = convert(req, saved)
+            self.assertNotIn("linearizedPanChannels", h["report"])
+            self.assertNotIn("automationEndTickExclusive", h["report"])
+            with ZipFile(BytesIO(replay)) as z:
+                self.assertEqual(json.loads(z.read("score.ostf"))["timeline"]["duration"], 4801)
+                self.assertEqual(json.loads(z.read("session.json"))["automation"], curves)
+        for name in ("linearizeMixedPan", "extendAutomationTail"):
+            self.failure(dict(req, options=dict(req["options"], **{name: 1})), raw, "invalid", "OPTION")
+
     def test_production_routed_automation(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
