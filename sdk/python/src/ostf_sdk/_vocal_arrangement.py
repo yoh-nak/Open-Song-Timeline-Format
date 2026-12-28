@@ -455,7 +455,8 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
                 require(stop > begin, "unsupported", "COLLAPSED_NOTE", path)
                 event_count += 1
                 require(not explicit or event_count <= 8192, "limit", "NOTES", path)
-                groups.setdefault((tid, owner), []).append((begin, stop - begin, pitch, label(word, path), velocity))
+                event = (begin, stop - begin, pitch, label(word, path), velocity)
+                groups.setdefault((tid, owner), []).append((attack, release, event, path))
 
     lane_map = []
     if explicit:
@@ -469,10 +470,14 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
         # Keep first-fit lane numbering even when several notes end out of order.
         busy = []
         free = []
-        for event in sorted(events, key=lambda e: e[0]):
-            while busy and busy[0][0] <= event[0]:
-                _, index_free = heappop(busy)
+        # Allocate in source time. Rounding to a coarser target grid can
+        # disguise an overlap or make two distinct attacks appear simultaneous.
+        for attack, release, event, path in sorted(events, key=lambda e: e[0]):
+            while busy and busy[0][0] <= attack:
+                _, index_free, _ = heappop(busy)
                 heappush(free, index_free)
+            if busy and busy[0][2] == event[0]:
+                warn("ROUNDED_OVERLAP", path)
             if free:
                 lane_index = heappop(free)
                 line = lines[lane_index]
@@ -487,7 +492,7 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
                     lane_map.append(dict(trackId=tid, voiceId=owner, part=roles[tid, owner], line=len(lines)))
                 lanes.append((name if len(lines) == 1 else f"{name} {len(lines)}", line))
             line.append(event)
-            heappush(busy, (event[0] + event[1], lane_index))
+            heappush(busy, (release, lane_index, event[0] + event[1]))
     require(lanes, "unsupported", "NO_NOTES", "/tracks")
     if "voiceIds" in opts:
         require(chosen == {v for _, v in groups}, "unsupported", "EMPTY_VOICE", "/options/voiceIds")
@@ -567,7 +572,10 @@ def encode(target, title, tempos, meters, lanes):
             notes = [dict(position=t, duration=d, tone=p, lyric=y) for t, d, p, y, _ in line]
             obj["voice_parts"].append(dict(name=name, track_no=i, position=0, duration=sum(line[-1][:2]),
                                            notes=notes, curves=[]))
-        return "".join(f"{k}: {json.dumps(v)}\n" for k, v in obj.items()).encode()
+        # Embedded hosts can replace the process-wide JSON encoder. Keep the
+        # standalone USTX byte layout even after other codecs are loaded.
+        return "".join(f"{key}: " + json.dumps(value, separators=(", ", ": ")) + "\n"
+                       for key, value in obj.items()).encode()
 
     def add(parent, tag, **fields):
         child = ET.SubElement(parent, tag)

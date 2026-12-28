@@ -155,6 +155,49 @@ class Worker(unittest.TestCase):
                                          [(0, tempos[0][1]), (3840, 93)], target)
                     self.assertEqual(len(reopened.track_list[0].note_list), 8)
 
+    def test_ustx_host_json_defaults(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_vocal_lanes.py"))
+        req = demo["route"]("ustx@0.6")
+        data = demo["short_overlap"]()
+        _, expected = convert(req, data)
+        with patch.object(json, "_default_encoder", json.JSONEncoder(separators=(",", ":"))):
+            _, actual = convert(req, data)
+        self.assertIn(b'"beat_per_bar": 4', actual)
+        self.assertEqual(actual, expected)
+
+    def test_vocal_source_overlap(self):
+        import runpy
+        case = runpy.run_path(str(ROOT / "check_vocal_lanes.py"))
+        for fmt in ("svp@113", "vsqx@4", "ustx@0.6"):
+            req = case["route"](fmt)
+            for touching in (True, False):
+                data = case["short_overlap"](touching=touching)
+                meta, out = convert(req, data)
+                _, _, lanes = worker.arrangement.decode(fmt, out)
+                self.assertEqual([[n[2] for n in line] for _, line in lanes],
+                                 [[32, 33, 34]] if touching else [[32, 34], [33]])
+                self.assertEqual(meta["report"]["tracks"], len(lanes))
+                self.assertEqual("ROUNDED_OVERLAP" in {w["code"] for w in meta["warnings"]},
+                                 not touching and fmt != "svp@113")
+                if not touching and fmt != "svp@113":
+                    self.assertEqual(lanes[1][1][0][:2], (240, 120))
+                    warning = next(w for w in meta["warnings"] if w["code"] == "ROUNDED_OVERLAP")
+                    self.assertEqual(warning["path"], "/tracks/0/clips/0/notes/1")
+            # A stable sort by target ticks alone would reverse these two lanes.
+            score = json.loads(data)
+            notes = score["tracks"][0]["clips"][0]["notes"]
+            notes[0].update(start=480, duration=240)
+            _, out = convert(req, json.dumps(score).encode())
+            self.assertEqual([line[0][2] for _, line in worker.arrangement.decode(fmt, out)[2]], [33, 32])
+        score = json.loads(case["fixture"](17))
+        score["ppq"] = 960
+        score["tracks"][0]["clips"][0]["notes"][-1].update(start=479, duration=1)
+        self.failure(case["route"]("vsqx@4"), json.dumps(score).encode(), "unsupported", "COLLAPSED_NOTE")
+        score["timeline"]["duration"] = score["tracks"][0]["clips"][0]["duration"] = 960
+        score["tracks"][0]["clips"][0]["notes"][-1]["duration"] = 241
+        self.failure(case["route"]("vsqx@4"), json.dumps(score).encode(), "limit", "LANES")
+
     def test_vocal_lane_budgets(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

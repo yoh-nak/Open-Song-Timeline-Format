@@ -66,6 +66,30 @@ The input files above are independent host inputs. The demo only keeps bytes in 
 <a id="voice-input"></a>
 ### voices-import-v1
 
+<a id="vocal-source-overlap"></a>
+#### Vocal timing · 声部の振り分け · Distribución de voces · 声部分配
+
+- EN · Allocate monophonic lanes before rounding endpoints. At 960 PPQ two notes overlapping by one tick need separate lanes even if they meet at 480 PPQ.
+- 日本語　出力用に時刻を丸める前に声部を振り分けます。960 PPQで1ティック重なる音は、480 PPQで境界が一致しても別の声部に残ります。
+- ES · Las voces se separan antes del redondeo. Un solapamiento de un tick a 960 PPQ conserva dos voces aunque los extremos coincidan a 480 PPQ.
+- 中文　先分配声部，再对时间取整。960 PPQ 下重叠一个刻度的音符，即使在 480 PPQ 下首尾相接，也会保留在两个声部。
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_vocal_source_overlap`.
+Use [short_overlap](check_vocal_lanes.py) with `voices-v1` and `parts=all`.
+The intervals [0,480), [479,720), [720,960) produce two lines with pitches
+[32,34] and [33]. With `touching=True` the second note starts at 480 and all
+three notes fit on one line. SVP 113 uses blicks, VSQX 4 and USTX 0.6 use
+480 PPQ. In the latter two, `ROUNDED_OVERLAP` points to the first affected
+note when the output grid hides an overlap. Re-preview earlier exports:
+lane numbering can change, and an extra line can now exceed the VSQX
+16-line limit (`LANES`). Zero-length rounded notes still fail with
+`COLLAPSED_NOTE`. The pitch and timing diagrams remain applicable.
+
+- EN · USTX 0.6 uses explicit JSON separators so a host's compact default encoder does not change the file digest.
+- 日本語　USTX 0.6のJSON区切り文字を明示し、ホストが空白を省く設定でも同じファイルを出力します。
+- ES · USTX 0.6 fija los separadores JSON para evitar cambios en el archivo cuando el anfitrión omite espacios.
+- 中文　USTX 0.6 明确指定 JSON 分隔符，宿主使用紧凑编码时也能保持输出文件一致。
+
 [Lane limits · 声部数 · Límites de voces · 声部上限](check_vocal_lanes.py) · `python examples/sdk/conversion-host/check_vocal_lanes.py`
 
 | Format | voices-v1 maxTracks | maxLanes (both directions) |

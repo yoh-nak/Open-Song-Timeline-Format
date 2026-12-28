@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalSourceGatesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "446de0b7ead9e897d220ea32dbbb8a4dcae0fc03",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "8fc01803f817109dbab98388bf0afd1e34336f4ca1d883630f74d7dc8beedf12",
+    "localImportZipSha256": "3b07c9856157dbfc9a306489b29ec10a266b623c130fb2ffa58391cdb79cb694",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_vocal_arrangement.py assigns lanes by unrounded source gates and reports ROUNDED_OVERLAP. USTX serialization uses fixed JSON separators independently of host defaults.",
+    "checks": [
+      "Windows x64 installed wheel: 153 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_vocal_source_overlap and test_ustx_host_json_defaults cover touching and overlapping gates, source ordering, 16-lane VSQX bound, collapsed durations and compact JSON. Six round trips and 15 independent first-fit comparisons at 480, 960, 1920, 3840 and 10000 PPQ passed for SVP 113, VSQX 4 and USTX 0.6.",
+      "examples/sdk/conversion-host/check_vocal_lanes.py short_overlap: synthetic notes compared through isolated host script and C++20. Initially USTX byte counts differed (669 vs 737) after loading optional codecs. Fixed explicit separators and verified all six output digests. Studio source comparison SynthVExport.cpp appendLines and rescaleTick."
+    ],
+    "remaining": "No editor playback, voice banks, tuning, GUI or macOS arm64 verification. Consumer pins 6cd49f4f with native writers in MainComponent.cpp 5752-5768. PDF recognition excluded.",
+    "next": "Compare per-voice ownership and default lyrics for shared lead and chorus notes."
+  },
   "conversionOffbeatHitsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "cf13b6708d9a54db429bb6d414268a4bb4f0f842",

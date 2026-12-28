@@ -16,6 +16,19 @@ def fixture(count):
     return json.dumps(score, separators=(",", ":")).encode()
 
 
+def short_overlap(*, touching=False):
+    """At 960 PPQ, 479 and 480 both map to 240 at 480 PPQ."""
+    score = json.loads(fixture(3))
+    score["ppq"] = score["timeline"]["duration"] = 960
+    clip = score["tracks"][0]["clips"][0]
+    clip["duration"] = 960
+    a, b, c = clip["notes"]
+    start = 480 if touching else 479
+    b.update(start=start, duration=720-start)
+    c.update(start=720, duration=240)
+    return json.dumps(score, separators=(",", ":")).encode()
+
+
 def route(fmt):
     return dict(source=worker.CORE, target=fmt, options=dict(profile="voices-v1", parts="all"))
 
