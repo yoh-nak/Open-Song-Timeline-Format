@@ -130,7 +130,7 @@ class Worker(unittest.TestCase):
             import check_vocal_lanes as case
         case.check()
         routes = worker.capabilities()["routes"]
-        for fmt, bound in (("svp@113", 256), ("ustx@0.6", 256), ("vsqx@4", 16)):
+        for fmt, bound in (("svp@113", 512), ("ustx@0.6", 512), ("vsqx@4", 16)):
             req = case.route(fmt)
             back = dict(source=fmt, target=worker.CORE)
             for r in (req, back):
@@ -150,6 +150,21 @@ class Worker(unittest.TestCase):
             rows.append(("Overflow", rows[-1][1]))
             too_many = worker.arrangement.encode(fmt, "Lane test", tempos, meters, rows)
             self.failure(back, too_many, "limit", "LANES_OR_NOTES")
+
+    def test_vocal_reuse_lowest_free_lane(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_lanes as case
+        score = json.loads(case.fixture(7))
+        notes = score["tracks"][0]["clips"][0]["notes"]
+        for note, (start, duration) in zip(notes, [(0, 240), (0, 120), (0, 360),
+                                                   (120, 60), (240, 120), (240, 120), (360, 120)]):
+            note.update(start=start, duration=duration)
+        for fmt in worker.arrangement.TARGETS:
+            _, data = convert(case.route(fmt), json.dumps(score).encode())
+            _, _, lines = worker.arrangement.decode(fmt, data)
+            self.assertEqual([[n[2] for n in events] for _, events in lines],
+                             [[32, 36, 38], [33, 35, 37], [34]])
 
     def test_vocal_part_selection(self):
         for target in worker.arrangement.TARGETS:

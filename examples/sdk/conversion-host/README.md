@@ -70,8 +70,8 @@ The input files above are independent host inputs. The demo only keeps bytes in 
 
 | Format | voices-v1 maxTracks | maxLanes (both directions) |
 |---|---:|---:|
-| SVP 113 | 256 | 256 |
-| USTX 0.6 | 256 | 256 |
+| SVP 113 | 512 | 512 |
+| USTX 0.6 | 512 | 512 |
 | VSQX 4 | 64 | 16 |
 
 **EN** Overlapping notes may use several lines per track. Check maxLanes before conversion. If the split exceeds that count the entire proposal is refused. The 4 MiB frame and report budgets still apply.
@@ -104,7 +104,7 @@ python compare_daw.py candidate.dawproject saved.dawproject
 | VSQX 4 | UTF-8, 480 PPQ, 1 preMeasure, 1 vsPart/track, no CC or WAV |
 | USTX 0.6 | 480 PPQ, 1 ordered part/track, one JSON value per top-level key on the same line, no wave parts |
 
-Up to 4 MiB, 256 monophonic tracks (16 for VSQX), 8192 notes. Omit `trackIds`. Re-encoding must match tracks, events, tempos and bar-aligned meters. Review `VOCAL_NOTES_ONLY` and `report.notPreserved` for discarded singer, phonemes, tuning, mixer, identifiers, grouping and trailing silence. Use fallback for `PART_LAYOUT` or `OFF_GRID`. Reject invalid `PART_BOUNDS`. The VSQX third-party risk below remains.
+Up to 4 MiB, 512 monophonic tracks (16 for VSQX), 8192 notes. Omit `trackIds`. Re-encoding must match tracks, events, tempos and bar-aligned meters. Review `VOCAL_NOTES_ONLY` and `report.notPreserved` for discarded singer, phonemes, tuning, mixer, identifiers, grouping and trailing silence. Use fallback for `PART_LAYOUT` or `OFF_GRID`. Reject invalid `PART_BOUNDS`. The VSQX third-party risk below remains.
 
 [DAWproject comparison](compare_daw.py) uses trusted flat fixtures only. On Windows x64 an independent native test executable reopened and saved both SDK outputs from `arrangement-zip@1`. The 1-lane and 9-lane cases matched 2 and 2049 notes including duplicates, pitch, channel, attack and release velocity at 7 bits, clip enable, position and duration rounded to 960 PPQ, and the one WAV by SHA-256. XML formatting and mixer floats can differ. This does not verify live project mapping, undo, macOS or application integration.
 
@@ -134,7 +134,7 @@ Probe `parts` on the voices-v1 route. Omit it to keep the existing single-owner 
 1. Set `parts` to `all`, `lead` or `chorus`. An optional `primaryTrackId` overrides the song's primary melody ID for this request. Otherwise, absent that ID, use the first lead or melody track. The only voice on a primary track is lead. With multiple voices, lead or melody roles and a first unlabelled voice on that track are lead. Without a primary track, lead or melody voice roles qualify. Other eligible voices are chorus. No pitch-based classification.
 2. Explicit `trackIds` also nominate pitched tracks for export. Without that selection use voices, lyrics, primary track or vocal/backing track roles. Omit drums, fixed triggers and inactive notes. Further restrict by `voiceIds` only when all requested voices should contribute to the selected part. No match returns `NO_NOTES` or `EMPTY_VOICE`.
 3. Use performance note IDs and scoped lyric links to assign shared notes. For a multi-voice track, an unassigned line is lead on the primary track and chorus elsewhere. Review `SHARED_NOTE`, `JOINED_LYRICS`, `UNASSIGNED_VOICE` and exclusion warnings. A scoped unit must belong to the voice document. A link spanning included and excluded notes returns `PARTIAL_ALIGNMENT` to avoid shifting syllables.
-4. Up to 8192 output notes after expansion, 256 monophonic lines (16 for VSQX). In output order, `report.lanes` gives `trackId`, nullable `voiceId`, `part` and one-based `line` within the voice. These IDs belong to the host report and cannot be inferred from imported files.
+4. Up to 8192 output notes after expansion, 512 monophonic lines (16 for VSQX). In output order, `report.lanes` gives `trackId`, nullable `voiceId`, `part` and one-based `line` within the voice. These IDs belong to the host report and cannot be inferred from imported files.
 
 | Windows x64 · source | Lead · 主旋律 | Chorus · コーラス | All · 全声部 |
 |---|---:|---:|---:|
@@ -160,7 +160,7 @@ python -m ostf_sdk.conversion_demo ./client.exe arrangement.json arrangement@1 d
 [Score](../singing/voices.ostf) · [Editable arrangement](arrangement.json) · [Encoder](../../../sdk/python/src/ostf_sdk/_vocal_arrangement.py)
 
 - Match source, target **and profile** in capabilities. Route limits supersede legacy top-level clock and track limits. The built-in encoder accepts projections of standalone OSTF 5.1.0, 5.2.0, 5.4.0 and 6.0.0. No edition upgrade, full schema validation or take resolution. Pass resolved enabled clips. With Core 6.0.0, omitting the profile for VSQX and USTX still selects LibreSVIP.
-- Up to 256 input tracks and output lines for SVP 113 and USTX 0.6, or 64 input tracks and 16 output lines for VSQX 4, integer PPQ 1–1,000,000. Optional top-level `trackIds` narrows the selection before `voiceIds`. Use explicit tracks when there are no declared voices. Voice assignment uses performance and alignment references, then a unique voice on the track. Overlaps open additional monophonic lines. Equal groups pair in time order where timestamps exist, otherwise unit order. Unequal groups concatenate text then use hyphens. Missing words use pronunciation, then hum “m” or fallback. No singer, tuning or phoneme transfer. VSQX uses placeholder “a” and velocity default 64.
+- Up to 512 input tracks and output lines for SVP 113 and USTX 0.6, or 64 input tracks and 16 output lines for VSQX 4, integer PPQ 1–1,000,000. Optional top-level `trackIds` narrows the selection before `voiceIds`. Use explicit tracks when there are no declared voices. Voice assignment uses performance and alignment references, then a unique voice on the track. Overlaps open additional monophonic lines. Equal groups pair in time order where timestamps exist, otherwise unit order. Unequal groups concatenate text then use hyphens. Missing words use pronunciation, then hum “m” or fallback. No singer, tuning or phoneme transfer. VSQX uses placeholder “a” and velocity default 64.
 - Step tempo, meter at bar boundaries. Start and end round independently to nearest tick, ties up. SVP 113 uses 705600000 blick per beat and trailing NUL. VSQX 4 and USTX 0.6 use 480 PPQ. VSQX adds one initial measure and centi-BPM rounding. USTX writes `time_signatures` for LibreSVIP 2.9.3. The reference file used singular `time_signature`. Collapsed notes and mid-bar changes are unsupported.
 - **注意**　VSQXで拍子が変わる場合は `METER_READER_RISK` を確認してください。4/4から3/4への変更と同時にテンポを変えた例で、先頭小節を除く変更位置は1920 tickですがLibreSVIP 2.9.3では2400 tickでした。互換性を要する場合は既存経路を維持してください。
 - Reader caveat / Precaución / 注意　VSQX 4/4 → 3/4, 1920 → 2400 ticks in LibreSVIP 2.9.3. Keep fallback / Mantenga la ruta anterior / 保留原有路径. SVP reader adds a bar to later meter and tempo events. USTX reader adds 1920 ticks to later tempos.
@@ -1170,4 +1170,4 @@ python -m ostf_sdk.conversion_demo ./client.exe visits.ostf ostf@6.0.0 svp@113 -
 
 Visit ordinals determine playback order. Adjacent source sections within one visit preserve gates. Only onsets inside the source interval play. A gate ending beyond the interval is shortened (`VISIT_GATE_TRUNCATED`). Step tempo and meter resume at each segment. Off-bar meter changes are rejected. Check `FINITE_PLAN_RENDERED`, `report.performancePlan` (id, visits, segments, durationTicks in source PPQ) and loss warnings before acceptance. Trailing silence may not survive a note-only file.
 
-Limits include 256 source segments, 100,000 traversal checks, 8,192 exported notes and 256 lines (16 for VSQX). Unknown IDs return `PLAN_ID`, option conflicts `PLAN_OPTIONS`, nonfinite plans `PLAN_MODE`, excessive segments `PLAN_SEGMENTS`. Clip choices, probabilistic attacks, open parts and an entirely silent export are unsupported. Changing the plan requires a new preview.
+Limits include 256 source segments, 100,000 traversal checks, 8,192 exported notes and 512 lines (16 for VSQX). Unknown IDs return `PLAN_ID`, option conflicts `PLAN_OPTIONS`, nonfinite plans `PLAN_MODE`, excessive segments `PLAN_SEGMENTS`. Clip choices, probabilistic attacks, open parts and an entirely silent export are unsupported. Changing the plan requires a new preview.

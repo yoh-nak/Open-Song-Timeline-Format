@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalLaneReuseV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "bb367f576c767216a4e5364d4dc39d8650034091",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "6786030c1b29c4a776f46fa7bca0ef0efa1a76b76d52545ba96183f7e2e265d6",
+    "localImportZipSha256": "dd5df295a43a8c7306e251f48f7ce0363d0d1967546b416bb4a3f9e4a0add253",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_vocal_arrangement.py uses two heaps to keep the lowest available voice number without scanning every occupied line. SVP 113 and USTX 0.6 maxTracks/maxLanes 512, VSQX 4 unchanged. Existing overlap diagram applies because the assignment order is unchanged.",
+    "checks": [
+      "Windows x64 isolated wheel conversion worker 104, CLI 10, render 5. Catalog 13. Lowest-free reuse, exact note boundaries, order, overflow, import and export.",
+      "00ecea0 native writer and SDK matched decoded tempos, meters, ordered names and notes. Temporary host and C++20 client matched ten transfers at 257 and 512 lanes for SVP and USTX and 16 for VSQX. Native 513-lane SVP and USTX rejected by SDK with LANES_OR_NOTES and no partial output."
+    ],
+    "remaining": "Native export above 512, 4 MiB frames and 48 KiB detailed lane report require fallback. No GUI default switch, editor playback or macOS arm64 test. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_vocal_lanes.py. Evaluate bounded reporting of repeated lane identities for larger arrangements."
+  },
   "conversionDawSilenceV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "9625c2f2115c131cab02267da87109b5a5635d80",

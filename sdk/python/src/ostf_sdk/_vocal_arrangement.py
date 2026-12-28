@@ -1,5 +1,6 @@
 """Vocal arrangement projection. No host types, plug-ins or file I/O."""
 from hashlib import sha256
+from heapq import heappop, heappush
 import json
 import uuid
 from xml.etree import ElementTree as ET
@@ -15,7 +16,7 @@ NS = "http://www.yamaha.co.jp/vocaloid/schema/vsq4/"
 
 # Keep a single bounded projection budget on both directions. VSQX 4 has
 # a smaller track space than the other two supported singing projects.
-LANE_LIMITS = {"svp@113": 256, "ustx@0.6": 256, "vsqx@4": 16}
+LANE_LIMITS = {"svp@113": 512, "ustx@0.6": 512, "vsqx@4": 16}
 TRACK_LIMITS = {fmt: max(64, limit) for fmt, limit in LANE_LIMITS.items()}
 
 
@@ -399,11 +400,18 @@ def project(data, source, target, ids, opts, require):
     for (tid, owner), events in groups.items():
         name = label(voices.get(owner, {}).get("name") or tracks[tid].get("name") or tid, "/tracks")
         lines = []
+        # Keep first-fit lane numbering even when several notes end out of order.
+        busy = []
+        free = []
         for event in sorted(events, key=lambda e: e[0]):
-            for line in lines:
-                if sum(line[-1][:2]) <= event[0]:
-                    break
+            while busy and busy[0][0] <= event[0]:
+                _, index_free = heappop(busy)
+                heappush(free, index_free)
+            if free:
+                lane_index = heappop(free)
+                line = lines[lane_index]
             else:
+                lane_index = len(lines)
                 require(len(lanes) < LANE_LIMITS[target], "limit", "LANES", "/tracks")
                 line = []
                 lines.append(line)
@@ -413,6 +421,7 @@ def project(data, source, target, ids, opts, require):
                     lane_map.append(dict(trackId=tid, voiceId=owner, part=roles[tid, owner], line=len(lines)))
                 lanes.append((name if len(lines) == 1 else f"{name} {len(lines)}", line))
             line.append(event)
+            heappush(busy, (event[0] + event[1], lane_index))
     require(lanes, "unsupported", "NO_NOTES", "/tracks")
     if "voiceIds" in opts:
         require(chosen == {v for _, v in groups}, "unsupported", "EMPTY_VOICE", "/options/voiceIds")

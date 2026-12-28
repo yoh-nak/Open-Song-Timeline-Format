@@ -19,7 +19,7 @@ def route(fmt):
 
 
 def check():
-    for fmt, count in (("svp@113", 256), ("ustx@0.6", 256), ("vsqx@4", 16)):
+    for fmt, count in (("svp@113", 512), ("ustx@0.6", 512), ("vsqx@4", 16)):
         meta, data = worker.prepare(route(fmt), fixture(count))
         assert meta["report"]["maxLanes"] == meta["report"]["tracks"] == count
         assert [row["line"] for row in meta["report"]["lanes"]] == list(range(1, count + 1))
