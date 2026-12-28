@@ -9,8 +9,8 @@ from xml.etree import ElementTree as ET
 
 from . import SdkError
 from ._musicxml import MusicXmlTempoError, read_metronome, read_xml
-from ._musicxml_keys import bind_keys, read_keys
-from ._notation_melody import stage_notation_spelling
+from ._musicxml_keys import bind_keys, read_keys, read_interval, report_intervals
+from ._notation_melody import _stage_spelling
 from ._musicxml_symbols import detach_symbols, restore_symbols
 from ._musicxml_tempos import detach_steps, restore_steps
 from ._musicxml_export import _export_musicxml, _export_part, _spell_pickup
@@ -123,7 +123,9 @@ def _normalize(root, added=None, part_number=1, conversions=None):
     attributes = opening.find("attributes")
     _require(attributes is not None, "Expected opening attributes.")
     if attributes.find("clef") is None and attributes.find("staves") is None:
-        clef = ET.SubElement(attributes, "clef")
+        clef = ET.Element("clef")
+        trans = attributes.find("transpose")
+        attributes.insert(list(attributes).index(trans) if trans is not None else len(attributes), clef)
         ET.SubElement(clef, "sign").text = "G"
         ET.SubElement(clef, "line").text = "2"
     # A bare playback tempo and a printed quarter mark are both unambiguous.
@@ -201,7 +203,7 @@ def _normalize(root, added=None, part_number=1, conversions=None):
     return part, definition.findtext("part-name")
 
 
-def _read_notes(part, piano, lines, rests, names):
+def _read_notes(part, piano, lines, rests, names, displacement):
     voices = [[], []]
     pending = {}
     cross = []
@@ -258,7 +260,8 @@ def _read_notes(part, piano, lines, rests, names):
             alter = item.findtext("pitch/alter", "0")
             _require(alter in ("-2", "-1", "0", "1", "2"), "Expected an integral pitch alteration within two semitones.")
             pitch = ((_number(item.findtext("pitch/octave")) + 1) * 12
-                     + "C D EF G A B".index(step) + int(alter))
+                     + "C D EF G A B".index(step) + int(alter) + displacement)
+            _require(0 <= pitch <= 127, "Sounding pitch falls outside MIDI range.")
             key = hand, pitch
             if item.find("tie[@type='stop']") is not None:
                 old = pending.pop(key, None)
@@ -439,7 +442,9 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
     rests = []
     names = []
     keys = read_keys(part)
-    staged = _read_notes(part, piano, lines, rests, names).copy_bytes()
+    interval = read_interval(part)
+    displacement = interval[1] + 12 * interval[2] if interval else 0
+    staged = _read_notes(part, piano, lines, rests, names, displacement).copy_bytes()
     score = json.loads(staged)
     if rests:
         # Preserve the existing Core bytes when the automatic rests already match.
@@ -454,10 +459,15 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
         if custom:
             score = json.loads(stage_notation_rests(staged, custom).copy_bytes())
     score = _restore_beams(part, score)
-    if keys:
+    if keys or interval:
         source = json.dumps(score, separators=(",", ":")).encode()
         signatures = [(bar, value[0]) for bar, value in keys.items()]
-        score = json.loads(stage_notation_spelling(source, signatures, names).copy_bytes())
+        try:
+            score = json.loads(_stage_spelling(source, signatures, names, interval).copy_bytes())
+        except SdkError as error:
+            if error.code != "SDK.INVALID_ARGUMENT":
+                raise
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Cannot represent the written or sounding pitch.") from None
         bind_keys(score, keys)
     if lines:
         score["notation"]["lyrics"] = lines
@@ -540,6 +550,10 @@ def _import_musicxml(data, *, fallback_bpm=None):
     conversions = {}
     steps = detach_steps(root, _signature)
     output, report = _import_root(root, data, conversions)
+    intervals = [read_interval(part) for part in root.findall("part")]
+    _require(not marks[0] or not any(v and v[1] for v in intervals),
+             "Harmony with transposed pitch classes requires an explicit chord reference.")
+    report_intervals(report, intervals)
     if steps:
         output = restore_steps(output, steps, report)
     if any(marks):

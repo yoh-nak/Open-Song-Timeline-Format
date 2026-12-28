@@ -1259,9 +1259,18 @@ def stage_piano_score(measure_count: int, right: Sequence[CoreNotePlacement], le
 def stage_notation_spelling(source: bytes | bytearray, keys: Sequence[tuple[int, int]],
                             names: Sequence[tuple[str, str]]) -> ByteSequence:
     """Replace printed key signatures and pitch spellings without changing any playback note."""
+    return _stage_spelling(source, keys, names)
+
+
+def _stage_spelling(source, keys, names, interval=None):
+    """Build written and sounding pitches together when importing a transposing part."""
     count, prior, cross, dotted, groups, saved, beams, meters, pickup_ticks, ending, repeats, jump, directions = _review(source, True, True, True)
     lower = prior[1] if len(prior) == 2 else None
-    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups, (keys, names, saved[2] if saved else None), beams, meters, pickup_ticks, ending, repeats, jump, directions), _LIMIT)
+    if interval is None and saved:
+        interval = saved[2]
+    return ByteSequence.capture(_build(count, prior[0], True, lower, cross, dotted, groups,
+                                       (keys, names, interval), beams, meters, pickup_ticks,
+                                       ending, repeats, jump, directions), _LIMIT)
 
 
 def stage_notation_transposition(source: bytes | bytearray, diatonic: int, chromatic: int,

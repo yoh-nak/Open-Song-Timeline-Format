@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationTransposeV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "cc0da26026641d990bc925314884d58daff8bbcd",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "c45a681af0cd7b6155fd899da1e5392e7ed6f7e6ce1f6fda488ee2511a1b7be4",
+    "localImportZipSha256": "45d2b6dc5d5fb0d8e79e08c23ba32f8579450d1993b6f8266ccd5da8faab5aac",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_musicxml_keys.py and _notation_melody.py preserve separate written and concert pitches for one opening interval per part in checked XML/MXL. Existing timing figures still apply because transposition does not alter note timing. Reproduce with python examples/sdk/conversion-host/check_notation_transpose.py.",
+    "checks": [
+      "Windows x64 isolated wheel worker 98, CLI 10, render 5, spelling/transposition 3. MusicXML source 40. Catalog 13. Reran the focused worker case with the expanded 38-interval example.",
+      "Temporary host and C++20 matched eight transfers through OSTFP 1.2 and 2.0. Studio a0ea243 readMusicXml matched 38 sounding intervals. Native reader keys D major and Bb minor are written. SDK staff agrees and song keys are concert C major and Ab minor. MXL extracted for native read."
+    ],
+    "remaining": "Static opening intervals only. Chromatic transposition with chord symbols is refused. No syncNotePitches or PDF rendering of transposed parts. Native paths in MainComponent.cpp remain. No GUI or macOS arm64 test. PDF recognition excluded.",
+    "next": "Check chord reference and transposing parts together. Run python examples/sdk/conversion-host/check_notation_transpose.py."
+  },
   "conversionNotationKeysV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "527feadf14c2c09b7487a73bf6c389c5e2c90cd3",

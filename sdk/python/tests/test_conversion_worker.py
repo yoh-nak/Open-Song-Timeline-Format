@@ -1721,6 +1721,50 @@ class Worker(unittest.TestCase):
             (r, body), = replay(frame(dict(req, op="preview", options=dict(fallbackBpm=120)), bad))
             self.assertEqual((r["status"], body), ("unsupported", b""))
 
+    def test_notation_transpose(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_notation_transpose as case
+            from check_notation_keys import signature
+            from check_notation_clock import fixture as unkeyed
+        case.check()
+        xml = case.fixture()
+        req = dict(source="musicxml@4.0", target=worker.CORE)
+        for fmt, data in ((req["source"], xml), ("mxl@4.0", unmarked_mxl(xml))):
+            route = dict(req, source=fmt)
+            h, raw = convert(route, data)
+            self.assertIn("WRITTEN_TO_SOUNDING", {w["code"] for w in h["warnings"]})
+            for dst in ("ostfp@1.2.0", "ostfp@2.0.0"):
+                _, project = convert(dict(source=fmt, target=dst), data)
+                _, result = convert(dict(source=dst, target=fmt), project)
+                self.assertEqual(convert(route, result)[1], raw)
+        self.assertEqual(worker.prepare(req, xml.replace(b"-2</chromatic>", b"-2.0</chromatic>"))[1], raw)
+        first, second = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes().split(b'<part id="Low">')
+        tr = case.transpose(-1, -2)
+        duo = (first.replace(b"<time>", signature(0, "major") + b"<time>") + b'<part id="Low">'
+               + second.replace(b"<time>", signature(2, "major") + b"<time>").replace(
+                   b"</attributes>", tr + b"</attributes>"))
+        h, combined = convert(req, duo)
+        self.assertEqual(h["report"]["transpositions"][0]["part"], 2)
+        self.assertEqual(json.loads(combined)["tracks"][1]["clips"][0]["notes"][0]["pitch"], 67)
+        _, out = convert(dict(source=worker.CORE, target=req["source"]), combined)
+        self.assertEqual(convert(req, out)[1], combined)
+        for interval, pitch in [((0, 0, -1), 50), ((0, 0, 2), 86), ((4, 7, 0), 69), ((-4, -7, -1), 43)]:
+            shifted = unkeyed().replace(b"</attributes>", case.transpose(*interval) + b"</attributes>", 1)
+            _, result = worker.prepare(req, shifted)
+            self.assertEqual(json.loads(result)["tracks"][0]["clips"][0]["notes"][0]["pitch"], pitch)
+            _, back = worker.prepare(dict(source=worker.CORE, target=req["source"]), result)
+            self.assertEqual(worker.prepare(req, back)[1], result)
+        for bad in (xml.replace(tr, tr * 2), xml.replace(tr, case.transpose(-1, -2, -3)),
+                    xml.replace(b"-2</chromatic>", b"-2.5</chromatic>"),
+                    xml.replace(b"<octave>4", b"<octave>9").replace(tr, case.transpose(0, 0, 1)),
+                    xml.replace(tr, case.transpose(6, -2)),
+                    duo.replace(signature(2, "major"), signature(1, "major")),
+                    case.keyed().replace(b"</attributes>", tr + b"</attributes>", 1)):
+            (meta, body), = replay(frame(dict(req, op="preview"), bad))
+            self.assertEqual(meta["status"], "unsupported")
+            self.assertFalse(body)
+
     def test_notation_keys(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

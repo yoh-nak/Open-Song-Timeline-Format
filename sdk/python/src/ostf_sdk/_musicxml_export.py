@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 from . import ByteSequence, SdkError
 from ._json import parse_json
 from ._musicxml_lyrics import detach_lines, write_lines
-from ._musicxml_keys import detach_keys
+from ._musicxml_keys import detach_keys, staff_interval, report_intervals
 from ._musicxml_parts import _check, _split_scores
 from ._notation_melody import _LIMIT, _meter_map, _review
 
@@ -22,7 +22,7 @@ def _unsupported():
 def _score(data):
     """Keep the existing print projection closed to unrendered key signatures."""
     notation, lyrics, title, keys, bpm, meters = _xml_score(data)
-    if keys:
+    if keys or staff_interval(notation):
         raise _unsupported()
     return notation, lyrics, title, bpm, meters
 
@@ -62,9 +62,9 @@ def _xml_score(data):
     if directions[6]:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "MusicXML cannot retain manual tie split ownership. No output written.")
     if keys:
-        if not plan or plan[2] is not None or plan[0] != [(i, v[0]) for i, v in keys.items()]:
+        if not plan or plan[0] != [(i, v[0]) for i, v in keys.items()]:
             raise _unsupported()
-    elif plan:
+    elif plan and (plan[0] or not plan[2]):
         raise _unsupported()
     if repeats or jump or any(directions[:6] + directions[8:]) or ending != (0, "regular"):
         raise _unsupported()
@@ -234,6 +234,13 @@ def _export_part(data):
                     value = staff["initialAttributes"]["clef"]
                     _text(clef, "sign", value["sign"])
                     _text(clef, "line", value["line"])
+                interval = staff_interval(notation)
+                if interval:
+                    trans = ET.SubElement(attributes, "transpose")
+                    _text(trans, "diatonic", interval[0])
+                    _text(trans, "chromatic", interval[1])
+                    if interval[2]:
+                        _text(trans, "octave-change", interval[2])
                 direction = ET.SubElement(bar, "direction")
                 mark = ET.SubElement(ET.SubElement(direction, "direction-type"), "metronome")
                 _text(mark, "beat-unit", "quarter")
@@ -264,6 +271,7 @@ def _export_musicxml(data):
     parts = _split_scores(data)
     output, report = _export_part(parts[0])
     if len(parts) == 1:
+        report_intervals(report, [staff_interval(json.loads(parts[0])["notation"])])
         return output, report
     root = ET.fromstring(output)
     definitions = root.find("part-list")
@@ -284,5 +292,6 @@ def _export_musicxml(data):
     output = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     if len(output) > _LIMIT:
         raise SdkError("SDK.RESOURCE_LIMIT", "Combined MusicXML exceeds 1 MiB.")
+    report_intervals(report, [staff_interval(json.loads(raw)["notation"]) for raw in parts])
     report.update(parts=len(parts), sourceSha256=sha256(data).hexdigest(), outputSha256=sha256(output).hexdigest())
     return output, report
