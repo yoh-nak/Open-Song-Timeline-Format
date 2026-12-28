@@ -16,6 +16,7 @@ from . import _dawproject as daw, _vocal_exchange as vocal
 from . import _vocal_arrangement as arrangement
 from . import _arrangement_archive as archive_model
 from . import _notation_worker as notation
+from . import _notation_project as notation_project
 from . import _midi_events as midi
 from . import _score_midi as score_midi
 from . import _midi_project as midi_project
@@ -64,7 +65,7 @@ def capabilities(large=False):
                        [dict(source=s, target=t, options=["resolveNotes", "normalizeAudio", "resolveAudioLoops"] if s == DAW else [],
                              audioCodecInstalled=pcm.codec() is not None, profile="arrangement-v1",
                              constantTempo=False, timeUnit="beats", maxAssets=64)
-                        for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + midi.routes() + score_midi.routes() + midi_project.routes() + pcm.routes() + chordpro.routes() + voice_input.routes())
+                        for s, t in ((DAW, archive_model.MODEL), (archive_model.MODEL, DAW))] + notation.routes() + notation_project.routes() + midi.routes() + score_midi.routes() + midi_project.routes() + pcm.routes() + chordpro.routes() + voice_input.routes())
     result["routes"].extend(package.routes(result["routes"]))
     for target in ("ostfp@2.0.0", "ostfp@1.2.0"):
         result["routes"].append(dict(source=DAW, target=target, profile="production-daw-v1",
@@ -231,6 +232,8 @@ def prepare(req, data, *, large=False):
     if src == DAW and dst in ("ostfp@2.0.0", "ostfp@1.2.0"):
         from ._daw_production import convert as mixed
         return mixed(req, data, outgoing, require)
+    if (src, dst) in notation_project.PAIRS:
+        return notation_project.convert(req, data, require, outgoing)
     if src in midi.FILES and dst in midi_project.TARGETS:
         return midi_project.convert(req, data, require, outgoing)
     if src in package.VERSIONS or (src, dst) in package.WRITERS:

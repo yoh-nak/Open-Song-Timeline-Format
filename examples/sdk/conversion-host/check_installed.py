@@ -169,6 +169,11 @@ def check(client):
         mxl = Path(tmp) / "score.mxl"
         mxl.write_bytes(worker.prepare(dict(source=worker.CORE, target="mxl@4.0"), score.read_bytes())[1])
         for file, fmt in ((xml, "musicxml@4.0"), (mxl, "mxl@4.0")):
+            for target in ("ostfp@1.2.0", "ostfp@2.0.0"):
+                run([file, fmt, target, "--project-id", "choir", "--accept-loss"])
+                project = Path(tmp) / "notation.ostfp"
+                project.write_bytes(worker.prepare(dict(source=fmt, target=target), file.read_bytes())[1])
+                run([project, target, fmt, "--accept-loss"])
             run([file, fmt, worker.CORE, "--accept-loss"])
             run([score, worker.CORE, fmt, "--accept-loss"])
             print("PASS", fmt, "both ways", flush=True)

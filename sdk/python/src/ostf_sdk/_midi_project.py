@@ -36,14 +36,18 @@ def legacy(score, project_id, limit):
                        timeline=score["timeline"], tracks=score["tracks"], soundSlots=score["soundSlots"],
                        harmony=score["harmony"], resources=[],
                        lyrics=dict(documents=[], units=[], phrases=[], alignments=[])))
+    return core, store_legacy(core, project_id, score["song"]["title"], limit)
+
+
+def store_legacy(core, project_id, title, limit):
     manifest = encode(dict(packageFormat="OSTFP", packageVersion="1.2.0", projectId=project_id,
-                           title=score["song"]["title"], assets=[], bindings=[], documents=[],
+                           title=title, assets=[], bindings=[], documents=[],
                            score=dict(path="score.ostf", format="OSTF", version="5.2.0",
                                       sha256=sha256(core).hexdigest())))
     output = _write_stored_ostfp("score.ostf", ByteSequence.capture(b"application/vnd.ostf-project+zip", limit),
                                  ByteSequence.capture(manifest, limit), ByteSequence.capture(core, limit),
                                  [], package.LIMITS)
-    return core, output.copy_bytes()
+    return output.copy_bytes()
 
 
 def convert(req, data, require, budget):

@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationProjectV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "175788c56f5fd3c7128f62fbe6cd84b9c8e32959",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "146bb71a621559a15dc9c88f30077c0d7f16ffc33590705c098b39960eb99b94",
+    "localImportZipSha256": "bfde485bdc126974526d14d1cb30047a68ef052d9a286437498050ddcdcf9250",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_notation_project.py notation-project-v1 adds six routes for MusicXML 4.0/MXL to score-only OSTFP 1.2/2.0 and the generated 1.2 subset back. Existing notation figures apply because the notation projection is unchanged.",
+    "checks": [
+      "Windows x64 installed wheel with optional libraries: worker 88, CLI 10, render 5, catalog 13. examples/sdk/conversion-host/check_notation_project.py: 16 normalized round trips, notation, lyric bindings, timing and digest checked. Prior MusicXML regression scope in base SDK catalog.",
+      "C++20 client and temporary file host (a0ea243) matched eight choir transfers, sources unchanged. Native readOstfpPreview probe returned two editable tracks for 1.2, overview only for 2.0."
+    ],
+    "remaining": "No GUI, edit/save session or macOS arm64 validation. Not a general 5.2 migration. PDF recognition excluded.",
+    "next": "Check native score edits and saved notation bindings before replacing default import."
+  },
   "conversionMidiProjectV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "7ee5de20aac6903e0d07f57b7588f8b3d8833b0a",

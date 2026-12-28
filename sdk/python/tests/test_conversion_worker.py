@@ -79,7 +79,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 92)
+            self.assertEqual(len(r["routes"]), 98)
             self.assertEqual(r["maxBytes"], 4 * 1024**2)
             self.assertNotIn("resourceProfile", r)
             self.assertFalse(any(x["source"] == "arrangement-zip@1" for x in r["routes"]))
@@ -1441,6 +1441,33 @@ class Worker(unittest.TestCase):
         self.assertEqual(root.find(".//Clip").get("time"), "4")
         self.assertEqual(root.find(".//Clip").get("duration"), "3")
         self.assertEqual(root.find(".//Note").get("time"), "1")
+
+    def test_notation_project(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_notation_project as projects
+        projects.check()
+        raw = (projects.FIXTURES / "choir-input.musicxml").read_bytes()
+        req = dict(source="musicxml@4.0", target="ostfp@1.2.0")
+        self.failure(dict(req, options=dict(projectId="../bad")), raw, "invalid", "PROJECT_ID")
+        self.failure(dict(req, trackIds=[]), raw, "unsupported", "OPTION")
+        self.failure(dict(req, source="mxl@4.0"), raw, "invalid", "CONTAINER")
+        missing = raw.replace(b'<sound tempo="96"/>', b"")
+        h, archive = convert(dict(req, options=dict(fallbackBpm=112)), missing)
+        self.assertIn("ASSUMED_OPENING_TEMPO", {w["code"] for w in h["warnings"]})
+        _, core = convert(dict(source=req["target"], target="ostf@5.2.0"), archive)
+        score = json.loads(core)
+        self.assertEqual(score["timeline"]["tempoChanges"][0]["bpm"], 112)
+        back = dict(source=req["target"], target=req["source"])
+        for code in ("PERFORMANCE", "ROUTING"):
+            changed = json.loads(core)
+            part = changed["tracks"][0]
+            if code == "PERFORMANCE":
+                part["clips"][0]["notes"][0]["velocity"] = 99
+            else:
+                part["midi"]["channel"] = 7
+            pkg = worker.midi_project.store_legacy(json.dumps(changed).encode(), "take", "Song", worker.LIMIT)
+            self.failure(back, pkg, "unsupported", code)
 
     def test_explicit_notation_tempo(self):
         raw = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()

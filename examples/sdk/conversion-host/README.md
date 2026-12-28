@@ -471,6 +471,19 @@ Studio test output comparison on disk, separate from the independent SDK fixture
 
 Reverse the pair for writing, keeping the same format. No options. Payload fields are integer `version=1`, `format=0|1`, `ppq=1..32767` and `tracks`, an array of ordered event arrays. Each event carries integer `tick`, integer `status` and lowercase hex `data` excluding delta, status and length. Only status 255 also requires integer `meta`. Preserve equal-tick ordering, final end-of-track and raw text bytes. One track for format 0, 1–256 for format 1, 65536 events total, 4 MiB frames including JSON. Running status expands. SMPTE and format 2 are unsupported. No semantic note pairing, playback, MIDI port or direct Core conversion. The existing [vocal MIDI example](../singing/import-smf.md) handles a different subset. Its 452-byte running-status sample re-encoded as 476 bytes and reimported to identical score bytes.
 
+<a id="notation-project"></a>
+
+### notation-project-v1
+
+`python examples/sdk/conversion-host/check_notation_project.py`
+
+`python -m ostf_sdk.conversion_demo CLIENT examples/sdk/musicxml-playback/choir-input.musicxml musicxml@4.0 ostfp@1.2.0 --project-id choir --accept-loss`
+
+- EN · Use a score-only OSTFP 1.2 or 2.0 project to exchange a choir part, lyrics and written notation via MusicXML 4.0 or MXL. The 1.2 projection assigns channels by part and velocity 80. Changed channels or velocities block the return conversion. Compare against the SDK’s normalized export. Retain the original file.
+- 日本語 · MusicXML 4.0またはMXLの合唱譜を、歌詞と記譜情報を含むスコアだけのOSTFP 1.2または2.0として渡せます。1.2ではパート順にチャンネルを割り当て、音の強さを80にします。変更された場合は再書出を止めます。往復結果はSDKの標準書出と照合します。原本も保管してください。
+- ES · Intercambie coro, letra y notación entre MusicXML 4.0 o MXL y un OSTFP 1.2 o 2.0 con solo la partitura. En 1.2 se asignan canales por parte y velocidad 80. Cambiarlos impide la exportación de vuelta. Compare con la salida normalizada del SDK y conserve el original.
+- 中文 · 可通过 MusicXML 4.0 或 MXL 与仅含乐谱的 OSTFP 1.2 或 2.0 交换合唱谱、歌词和记谱信息。1.2 按声部分配通道，力度设为 80。修改这些值后将停止回转。往返结果与 SDK 标准导出对比，请保留原文件。
+
 ### notation-v1
 
 <a id="host-tempo"></a>
