@@ -110,8 +110,34 @@ def paired_xml(xml, tab, require):
     return output
 
 
+def check_reconstruction(xml, rebuilt, require):
+    """Return true only for a formatting change after full paired reconstruction."""
+    if xml == rebuilt:
+        return False
+    from ._musicxml import read_xml
+    # The ordinary reader discards comments and processing instructions.
+    # Do not classify discarded extensions as indentation.
+    raw = xml.removeprefix(b"\xef\xbb\xbf")
+    if raw.startswith(b"<?xml") and raw[5:6] in (b" ", b"\n", b"\r", b"\t"):
+        raw = raw.partition(b"?>")[2]
+    require(b"<!--" not in raw and b"<?" not in raw,
+            "unsupported", "TAB_MISMATCH", "/score-partwise")
+    # primary() changed its input tree. Use the immutable source for comparison.
+    pending = [(read_xml(xml), ET.fromstring(rebuilt))]
+    while pending:
+        a, b = pending.pop()
+        # Only XML whitespace between children can be ignored. In particular
+        # preserve every character of lyrics, names and numeric leaf values.
+        require(a.tag == b.tag and a.attrib == b.attrib and len(a) == len(b)
+                and not (a.tail or "").strip(" \t\r\n")
+                and (not (a.text or "").strip(" \t\r\n") if len(b) else a.text == b.text),
+                "unsupported", "TAB_MISMATCH", "/score-partwise/part")
+        pending.extend(zip(a, b))
+    return True
+
+
 def primary(root, require):
-    """Extract a candidate only. Caller must re-export and match the original bytes."""
+    """Extract a candidate only. Caller must re-export and compare both staves."""
     def check(ok):
         require(ok, "unsupported", "TAB_MISMATCH", "/score-partwise/part")
 

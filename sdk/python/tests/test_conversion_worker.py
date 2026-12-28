@@ -3032,6 +3032,43 @@ class Worker(unittest.TestCase):
         self.assertEqual(meta["report"]["chordCount"], 1)
         self.failure(dict(req, options={}), source, "unsupported", "SDK.UNSUPPORTED_FORMAT")
 
+    def test_reserialized_tab(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
+        raw = demo["fixture"](moving=True, phrasing=True, tied_chords=True)
+        _, xml = convert(dict(source=worker.CORE, target="musicxml@4.0",
+                              options=dict(adoptedPart=demo["choice"](raw))), raw)
+        pretty = demo["reserialize"](xml)
+        for fmt, wrap in (("musicxml@4.0", bytes), ("mxl@4.0", unmarked_mxl)):
+            for target in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+                req = dict(source=fmt, target=target)
+                if target != worker.CORE:
+                    # Default package IDs intentionally depend on the original bytes.
+                    req["options"] = dict(projectId="paired-test")
+                before, expected = convert(req, wrap(xml))
+                meta, result = convert(req, wrap(pretty))
+                self.assertEqual(result, expected)
+                self.assertNotIn("xmlFormattingChanged", before["report"])
+                self.assertTrue(meta["report"]["xmlFormattingChanged"])
+                self.assertEqual(meta["report"]["reconstructedXmlSha256"], sha256(xml).hexdigest())
+                self.assertEqual(meta["report"]["tablature"], demo["TAB"])
+                self.assertIn("XML_FORMATTING_CHANGED", [w["code"] for w in meta["warnings"]])
+                self.assertIn("original XML serialization", meta["report"]["notPreserved"])
+        # Whitespace in a lyric belongs to the score.
+        changed = pretty.replace(b">Hold<", b"> Hold <", 1)
+        req = dict(source="musicxml@4.0", target=worker.CORE)
+        _, score = convert(req, changed)
+        texts = [line["components"][0]["text"] for line in json.loads(score)["notation"]["lyrics"]]
+        self.assertIn(" Hold ", texts)
+        # Test the alternate independently of the primary-staff parser.
+        prefix, suffix = pretty.rsplit(b"<backup>", 1)
+        for old, new in [(b"<fret>5", b"<fret>6"), (b"<voice>4", b"<voice>3"),
+                         (b"<staff>2", b"<staff>1"), (b"<note>", b'<note print-object="no">'),
+                         (b"<note>", b"<!--extension--><note>"), (b"<note>", b"<?app keep?><note>")]:
+            altered = suffix.replace(old, new, 1)
+            self.assertNotEqual(suffix, altered)
+            self.failure(req, prefix+b"<backup>"+altered, "unsupported", "TAB_MISMATCH")
+
     def test_tab_held_string(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))

@@ -77,6 +77,16 @@ def choice(raw):
     return dict(chords["choice"](raw), trackIds=["p2:melody", "p2:lower"])
 
 
+def reserialize(xml):
+    """Change XML presentation only, retaining the written data of both staves."""
+    root = ET.fromstring(xml)
+    ET.indent(root, space="  ")
+    for node in root.iter():
+        node.attrib = dict(reversed(list(node.attrib.items())))
+    text = ET.tostring(root, encoding="utf-8", xml_declaration=False, short_empty_elements=False)
+    return b"\xef\xbb\xbf" + text.replace(b"\n", b"\r\n")
+
+
 def check():
     raw = fixture()
     _, xml = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0",

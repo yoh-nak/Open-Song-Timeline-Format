@@ -140,13 +140,15 @@ def convert(src, dst, data, require, options, *, original_score=None):
         tab = None
         single = xml
         if root.find(".//staff-type[.='alternate']") is not None:
-            from ._notation_tab import primary, paired_xml, validate
+            from ._notation_tab import primary, paired_xml, validate, check_reconstruction
             single, tab = primary(root, require)
         payload, report = import_score(single, fallback_bpm=options.get("fallbackBpm"), chord_reference=reference)
         if tab:
             validate(json.loads(payload)["notation"], tab, require)
             restored, _ = checked_export(payload, chord_reference=reference)
-            require(paired_xml(restored, tab, require) == xml, "unsupported", "TAB_MISMATCH", "/score-partwise/part")
+            rebuilt = paired_xml(restored, tab, require)
+            if check_reconstruction(xml, rebuilt, require):
+                report.update(xmlFormattingChanged=True, reconstructedXmlSha256=sha256(rebuilt).hexdigest())
             report.update(tablature=tab, alternateStaffChecked=True, sourceSha256=sha256(data).hexdigest())
         if src == MXL:
             report.update(container="mxl", musicXmlSha256=sha256(xml).hexdigest(), sourceSha256=sha256(data).hexdigest())
@@ -167,6 +169,9 @@ def convert(src, dst, data, require, options, *, original_score=None):
             warnings.append(dict(code="EXCLUDED_PARTS", path="/notation/parts"))
             losses.append("unselected parts")
     if src != CORE and tab:
+        if report.get("xmlFormattingChanged"):
+            warnings.append(dict(code="XML_FORMATTING_CHANGED", path="/score-partwise"))
+            losses.append("original XML serialization")
         warnings.append(dict(code="TAB_SETTINGS_IN_REPORT", path="/score-partwise/part/measure[1]/attributes/staff-details"))
         losses.append("alternate staff layout and tuning outside the score")
     if "chordReference" in report:

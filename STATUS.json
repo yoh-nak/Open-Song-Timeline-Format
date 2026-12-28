@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionTabSerializationV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "fc6bb74e5020c37302fdacf8f19bd62dba93eb56",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "eeb5829af199b5e2398b4dd4b74f6078536303cf4d9cfb3af444b58a8a5cad02",
+    "localImportZipSha256": "322aacf7305d6879e6af3143d2e441a483f89bcd45b47ca1071083f8f7817dee",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_notation_tab,_notation_worker}.py accept paired XML/MXL serialization variations after full ordered reconstruction. Report XML_FORMATTING_CHANGED and reconstructed XML digest while retaining source byte identity.",
+    "checks": [
+      "Windows x64 installed wheel: 140 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_reserialized_tab compares XML/MXL imports via Core and both package versions with fixed projectId, preserves lyric spaces and refuses six alternate-staff changes. Default IDs intentionally depend on input bytes.",
+      "examples/sdk/conversion-host/check_adopted_tab_voices.py reserialize(): XSD 4.0 passed. Six recomputed XML/MXL/PDF outputs via Core matched pre-formatting SDK output bytes. Isolated host script with simulated selection and C++20 matched nine exports and six reformatted imports."
+    ],
+    "remaining": "Controlled formatting variants only. Third-party editor layouts, GUI, playback and macOS arm64 unverified. Host must keep tuning report and original bytes. Consumer pins 6cd49f4f with native writers in MainComponent.cpp 5727-5740. PDF recognition excluded.",
+    "next": "Compare native staff styles and multi-part projection with the remaining independent host export cases."
+  },
   "conversionChordPhrasingV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "07a43051364b1b64be2123e9df59cd039e1a2a69",
