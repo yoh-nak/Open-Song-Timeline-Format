@@ -1124,6 +1124,33 @@ class Worker(unittest.TestCase):
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
 
+    def test_daw_note_loops(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_daw_note_loops as case
+        case.check()
+        data = case.fixture()
+        req = case.export(data)
+        _, archive = convert(req, data)
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            back = case.inbound(fmt)
+            h, score = convert(back, archive)
+            self.assertIn("NOTE_LOOPS_EXPANDED", {w["code"] for w in h["warnings"]})
+            case.verify(score, fmt)
+            if fmt != worker.CORE:
+                back["options"].pop("resolveNoteLoops")
+                self.failure(back, archive, "unsupported", "CLIP")
+        for field, value in (("pitch", 68), ("velocity", 1), ("duration", 479), ("channel", 2)):
+            changed = json.loads(data)
+            changed["tracks"][1]["clips"][0]["notes"][-1][field] = value
+            raw = json.dumps(changed).encode()
+            self.failure(case.export(raw), raw, "unsupported", "LOOP_MISMATCH")
+        for period in (False, 0, -1, 4801, 1.5):
+            req["options"]["noteLoopTicks"] = {"insert": period}
+            self.failure(req, data, "invalid", "LOOP_PERIOD")
+        req["options"]["noteLoopTicks"] = {"missing": 960}
+        self.failure(req, data, "invalid", "LOOP_TARGET")
+
     def test_daw_snapshot_pan(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

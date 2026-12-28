@@ -311,9 +311,48 @@ def recover(model, root, ppq, require, warn, *, has_audio=False):
                 harmony=dict(chords=[], scales=[]), lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[]))
 
 
+def _write_note_loops(source, ids, periods, root, require):
+    """Only add loop metadata when it reproduces the entire projected performance."""
+    from copy import deepcopy
+    from collections import Counter
+    location = "/options/noteLoopTicks"
+    require(isinstance(periods, dict) and periods and all(isinstance(k, str) and k for k in periods),
+            "invalid", "LOOP_MAP", location)
+    clips = [clip for track in source["tracks"] if ids is None or track["id"] in ids
+             for clip in track["clips"]]
+    nodes = root.findall("Arrangement/Lanes/Lanes/Clips/Clip[Notes]")
+    require(len(nodes) == len(clips), "failed", "CLIP_BINDING", location)
+    selected = {}
+    for clip, node in zip(clips, nodes):
+        key = clip.get("id")
+        if key not in periods:
+            continue
+        path = location+"/"+key.replace("~", "~0").replace("/", "~1")
+        require(key not in selected, "invalid", "DUPLICATE_ID", path)
+        size = periods[key]
+        require(type(size) is int and 0 < size <= clip["duration"], "invalid", "LOOP_PERIOD", path)
+        require(len(node.find("Notes")), "unsupported", "EMPTY_LOOP", path)
+        node.set("loopStart", "0")
+        node.set("loopEnd", beat(size, source["ppq"]))
+        selected[key] = path
+    require(selected.keys() == periods.keys(), "invalid", "LOOP_TARGET", location)
+
+    def events(clip):
+        return Counter((round(Fraction(n.get("time"))*source["ppq"]),
+                        round(Fraction(n.get("duration"))*source["ppq"]),
+                        n.get("key"), n.get("channel"), n.get("vel"), n.get("rel")) for n in clip.find("Notes"))
+
+    replay = deepcopy(root)
+    archive.resolve_notes({}, replay, require, loop_notes_only=True)
+    restored = replay.findall("Arrangement/Lanes/Lanes/Clips/Clip[Notes]")
+    for clip, original, expanded in zip(clips, nodes, restored, strict=True):
+        if clip.get("id") in selected:
+            require(events(original) == events(expanded), "unsupported", "LOOP_MISMATCH", selected[clip["id"]])
+
+
 def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
     exporting = src in (CORE, "ostf@5.2.0")
-    allowed = {"profile", "missingVelocity"} if exporting else {"profile", "ppq", "drumChannels", "drumMapping"}
+    allowed = {"profile", "missingVelocity", "noteLoopTicks"} if exporting else {"profile", "ppq", "drumChannels", "drumMapping"}
     require(set(opts) <= allowed and (exporting or ids is None), "unsupported", "OPTION", "/options")
     warnings = {}
 
@@ -351,6 +390,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
         raw = archive.unpack(data, require)
         require(not raw["assets"], "unsupported", "AUDIO", "/assets")
         _, tree = archive.pack(raw, require)
+        loops = sum("loopStart" in c.attrib and c.find("Notes") is not None for c in tree.iter("Clip"))
         if (tree.find(".//Clip/Clips") is not None or tree.find(".//Clip/Lanes") is not None or
                 tree.find(".//Lanes/Notes") is not None or
                 any(set(c.attrib) & {"playStart", "playStop", "reference", "loopStart"} for c in tree.iter("Clip"))
@@ -381,6 +421,17 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                   meterChanges=len(reopened["timeline"]["meterChanges"]),
                   notPreserved=["IDs", "mixer and routing", "instruments", "lyrics and expression",
                                 "non-note MIDI", "notation", "section ends", "extensions and history"])
+    if not exporting and loops:
+        report["expandedNoteLoops"] = loops
+        report["notPreserved"].append("editable note loop boundaries")
+        warn("NOTE_LOOPS_EXPANDED", "/project/Arrangement/Lanes")
+    if exporting and "noteLoopTicks" in opts:
+        _write_note_loops(source, ids, opts["noteLoopTicks"], root, require)
+        model["project"] = archive.tree(root)
+        output, _ = archive.pack(model, require)
+        require(len(output) <= LIMIT, "limit", "OUTPUT", "/")
+        require(archive.unpack(output, require) == model, "failed", "READBACK", "/project")
+        report.update(noteLoops=len(opts["noteLoopTicks"]), outputSha256=sha256(output).hexdigest())
     if exporting and "DRUM_SLOT_TO_MIDI" in warnings:
         report["notPreserved"].append("drum slot identities and kit assignments")
     if not exporting and drums:

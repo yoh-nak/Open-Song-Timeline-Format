@@ -56,6 +56,8 @@ def main():
     parser.add_argument("--default-channel", type=int)
     parser.add_argument("--chord-marker-track", help="Exact name of a track with note-aligned chord markers.")
     parser.add_argument("--meter-bytes", nargs=2, type=int, metavar=("CLOCKS", "THIRTY_SECONDS"))
+    parser.add_argument("--note-loop", action="append", nargs=2, metavar=("CLIP_ID", "TICKS"))
+    parser.add_argument("--resolve-note-loops", action="store_true")
     parser.add_argument("--mix-snapshot", type=_mix_snapshot, help="Static DAWproject mix as JSON bound to the input SHA-256.")
     parser.add_argument("--channel", nargs=2, action="append", metavar=("TRACK_ID", "CHANNEL"))
     parser.add_argument("--large-media", action="store_true")
@@ -142,6 +144,16 @@ def main():
             fields.setdefault("options", {})["chordReference"] = args.chord_reference
         if args.fallback_bpm is not None:
             fields.setdefault("options", {})["fallbackBpm"] = args.fallback_bpm
+        if args.note_loop:
+            if len(dict(args.note_loop)) != len(args.note_loop):
+                parser.error("--note-loop requires distinct clip IDs")
+            try:
+                periods = {key: int(value) for key, value in args.note_loop}
+            except ValueError:
+                parser.error("--note-loop requires integer periods")
+            fields.setdefault("options", {})["noteLoopTicks"] = periods
+        if args.resolve_note_loops:
+            fields.setdefault("options", {})["resolveNoteLoops"] = True
         if args.mix_snapshot is not None:
             fields.setdefault("options", {})["mixSnapshot"] = args.mix_snapshot
         if args.production_daw:

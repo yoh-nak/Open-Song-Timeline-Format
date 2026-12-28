@@ -416,7 +416,7 @@ def step_clock(root, *, playback=False):
     return beat, time
 
 
-def resolve_notes(model, root, require):
+def resolve_notes(model, root, require, *, loop_notes_only=False):
     """Materialize beat notes only. Non-note clips retain their original units."""
     from fractions import Fraction
     beat, _ = step_clock(root)
@@ -430,6 +430,10 @@ def resolve_notes(model, root, require):
     for index, clips in enumerate(root.iter("Clips")):
         path = f"project.xml//Clips[{index+1}]"
         unit = clips.get("timeUnit", "beats")
+        if loop_notes_only:
+            if not any("loopStart" in c.attrib and c.find("Notes") is not None for c in clips):
+                continue
+            require(unit == "beats", "unsupported", "TIME_UNIT", path)
         audio = [c.find("Audio") is not None or c.find("Warps") is not None for c in clips]
         if any(audio):
             if all(audio):
@@ -439,6 +443,14 @@ def resolve_notes(model, root, require):
         for clip in clips:
             if clip.find("Audio") is not None or clip.find("Warps") is not None:
                 continue
+            if loop_notes_only:
+                if "loopStart" not in clip.attrib or clip.find("Notes") is None:
+                    continue
+                require(not {"playStart", "playStop", "reference"}.intersection(clip.attrib)
+                        and clip.get("contentTimeUnit", "beats") == "beats"
+                        and clip.find("Notes").get("timeUnit", "beats") == "beats"
+                        and "track" not in clip.find("Notes").attrib,
+                        "unsupported", "NOTE_CLIP", path)
             ref = clip.get("reference")
             if not ref and not len(clip):
                 continue

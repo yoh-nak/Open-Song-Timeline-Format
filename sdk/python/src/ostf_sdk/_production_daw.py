@@ -220,7 +220,7 @@ def convert(req, data, score, path, budget, require):
     zero_floor = zero_gain_policy(opts, require)
     mapped = []
     allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints", "allowNoteOnly",
-               "zeroGainAtMinus100Db", "mixSnapshot"}
+               "zeroGainAtMinus100Db", "mixSnapshot", "noteLoopTicks"}
     if legacy:
         allowed.add("omitHostExtensions")
     require(set(opts) <= allowed and "trackIds" not in req,
@@ -269,8 +269,10 @@ def convert(req, data, score, path, budget, require):
             r["channelId"] == ch["id"] for r in regions) for ch in channels),
             "unsupported", "MIX_AUDIO_MIDI", "/options/mixSnapshot/tracks")
     source = "ostf@5.2.0" if legacy else score_daw.CORE
-    meta, notes = score_daw.convert(source, archive.DAW, score, None,
-                                    dict(profile=score_daw.PROFILE, missingVelocity=opts.get("missingVelocity", 92)),
+    score_opts = dict(profile=score_daw.PROFILE, missingVelocity=opts.get("missingVelocity", 92))
+    if "noteLoopTicks" in opts:
+        score_opts["noteLoopTicks"] = opts["noteLoopTicks"]
+    meta, notes = score_daw.convert(source, archive.DAW, score, None, score_opts,
                                     require, has_audio=bool(regions), midi=midi)
     model = archive.unpack(notes, require)
     _, root = archive.pack(model, require)

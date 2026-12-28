@@ -56,7 +56,7 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     zero_floor = zero_gain_policy(opts, require)
@@ -75,6 +75,12 @@ def convert(req, data, budget, require):
     printing = opts.get("renderRegions", False)
     require(type(printing) is bool, "invalid", "OPTION", "/options/renderRegions")
     issues = []
+    resolve = opts.get("resolveNoteLoops", False)
+    require(type(resolve) is bool, "invalid", "OPTION", "/options/resolveNoteLoops")
+    loops = [c for c in root.iter("Clip") if "loopStart" in c.attrib and c.find("Notes") is not None]
+    if resolve and loops:
+        archive.resolve_notes(model, root, require, loop_notes_only=True)
+        issues.append(dict(code="NOTE_LOOPS_EXPANDED", path="/project/Arrangement/Lanes"))
     rendered = timing.render(root, model, large, require, issues) if printing else []
     pan_targets, automation = {}, []
     windows = {w["clip"]: w for w in archive.audio_windows(root, require)}
@@ -294,6 +300,9 @@ def convert(req, data, budget, require):
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
                   audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
+    if resolve and loops:
+        report["expandedNoteLoops"] = len(loops)
+        report["notPreserved"].append("editable note loop boundaries")
     if drums:
         report.update(drumChannels=sorted(drums), drumMapping=mapping, drumTracks=sum(t["trackType"] == "drum" for t in score["tracks"]))
     report_zero_gain(report, issues, mapped)

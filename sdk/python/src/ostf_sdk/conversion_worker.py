@@ -78,6 +78,9 @@ def capabilities(large=False):
         media.describe(result["routes"], pcm.codec() is not None)
         result.update(resourceProfile="large-media-v1", maxBytes=media.FRAME_BYTES)
     for route in result["routes"]:
+        if route["target"] == DAW and (route.get("scoreProfile") == score_daw.PROFILE
+                                       or route.get("profile") == "production-daw-v1"):
+            route["options"] = [*route["options"], "noteLoopTicks"]
         if route.get("scoreProfile") == score_daw.PROFILE and route["source"] in (CORE, "ostf@5.2.0"):
             route["options"] = [*route["options"], "mixSnapshot", "zeroGainAtMinus100Db"]
             route["mixSnapshotPan"] = ["step", "linear", "clear"]
@@ -85,7 +88,7 @@ def capabilities(large=False):
             from ._clip_warp import backend
             route["options"] = [*route["options"], "renderRegions", "allowNoteOnly", "zeroGainAtMinus100Db"]
             if route["source"] == DAW:
-                route["options"].extend(["drumChannels", "drumMapping"])
+                route["options"].extend(["drumChannels", "drumMapping", "resolveNoteLoops"])
             if route["target"] == DAW:
                 route["options"].extend(["silenceMutedPrints", "mixSnapshot"])
                 route["mixSnapshotPan"] = ["step", "linear", "clear"]

@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawNoteLoopV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d37d1669f10eb8701dd4976b865c58ea0c5587e8",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "96cde5ab21a6db17c67b7018ceb0ae45e8188dc30a309b4bc42e117fd47af4cf",
+    "localImportZipSha256": "0584a19b082e222074694cb82066e06c1253d5c03152ea7b1917cd546b7252a1",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_score_daw.py verifies supplied noteLoopTicks against expanded notes before writing loop bounds. _daw_production.py uses _arrangement_archive.py for optional direct note loop expansion. Existing clip timing figures apply. See examples/sdk/conversion-host/check_daw_note_loops.py.",
+    "checks": [
+      "Windows x64 isolated wheel worker 111, CLI 10, render 5, catalog 13. Checked mismatched pitch, velocity, gate, channel and invalid periods. Mixed audio example retained exact WAV and two regions in OSTFP 1.2 and 2.0.",
+      "Studio 00ecea0 readOstfPreview, editNotes, editMidiClip toggle and resize, writeOstfPreview and writeDawProject via isolated native functions. Core 5.2 export, then Core 6 and OSTFP 1.2/2.0 imports and exports via temporary host and C++20 matched period 1920, length 4800, last gate 480, mix, pan and note attributes at 960 PPQ. Seven transfers."
+    ],
+    "remaining": "Import flattens repetitions and loses boundaries. Host supplied the period by current clip ID on each export. No GUI switch, macOS arm64 or independent DAW confirmation. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_daw_note_loops.py. Consider returning verified clip period bindings on import. Check offsets and live audio loops."
+  },
   "conversionDawSnapshotPanV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "3aebf9099f5b0aabf19238dcffe3de173179febb",
