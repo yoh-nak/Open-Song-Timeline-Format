@@ -404,19 +404,19 @@
     "target": "../../examples/sdk/conversion-host/README.md#midi{lang}",
     "en": [
       "MIDI events · SMF 0/1",
-      "Windows x64 · C++20 worker, PPQ 960. Preserves absolute ticks, tempo, meter, lyrics and controllers. Host pairs notes. No SMPTE. 5 MiB tested."
+      "Windows x64 C++20, 960 PPQ. SMF 0/1 ticks, tempo, meter, lyrics and controls. 5 MiB tested. Temporary notes to one SMF 1 track with retriggers. Host pairs imported notes. No SMPTE."
     ],
     "ja": [
       "MIDIイベント相互変換 · SMF 0/1",
-      "Windows x64のC++20例で960 PPQの絶対tick、テンポ、拍子、歌詞、制御情報を往復。発音開始・終了の対応付けはホスト側です。SMPTE非対応。 5 MiB確認。"
+      "Windows x64 C++20、960 PPQ。SMF 0/1で絶対tick、テンポ、拍子、歌詞、制御情報を往復。5 MiB確認。編集中の音符一覧からSMF 1単一トラックを書出。同音再発音の順序を照合。読込時の発音対応付けはホスト側。SMPTE非対応。"
     ],
     "es": [
       "Eventos MIDI · SMF 0/1",
-      "Windows x64 · C++20, 960 PPQ. Conserva tiempos, tempo, compás, letras y controles. El anfitrión empareja las notas. Sin SMPTE. 5 MiB probado."
+      "Windows x64 C++20, 960 PPQ. SMF 0/1 tiempos, tempo, compás, letras y controles. 5 MiB. Notas temporales a una pista SMF 1 con reataque. El anfitrión empareja notas al importar. Sin SMPTE."
     ],
     "zh": [
       "MIDI 事件互转 · SMF 0/1",
-      "Windows x64 上用 C++20 核对960 PPQ绝对时刻、速度、拍号、歌词和控制信息。宿主配对音符。不支持SMPTE。 已测5 MiB。"
+      "Windows x64 C++20、960 PPQ。SMF 0/1 往返绝对时刻、速度、拍号、歌词和控制事件。已测 5 MiB。编辑中的音符可导出为 SMF 1 单轨，核对同音重发顺序。导入时宿主配对音符。不支持 SMPTE。"
     ]
   },
   "exchange-dawproject": {

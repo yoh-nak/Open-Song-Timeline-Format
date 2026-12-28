@@ -289,7 +289,7 @@ def prepare(req, data, *, large=False):
     if (src, dst) in score_midi.PAIRS:
         require("trackIds" not in req or req["trackIds"] is not None, "invalid", "TRACK_SELECTION", "/trackIds")
         return score_midi.convert(src, dst, data, req.get("trackIds"), opts, require, outgoing)
-    if (src, dst) in midi.PAIRS:
+    if (src, dst) in midi.PAIRS or (src, dst) == (midi.NOTES, "smf@1"):
         require(opts == {} and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return midi.convert(src, dst, data, require, outgoing)
     if ((src, dst) in ((CORE, DAW), ("ostf@5.2.0", DAW), (DAW, CORE)) and isinstance(opts, dict)

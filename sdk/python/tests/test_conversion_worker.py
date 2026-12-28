@@ -79,7 +79,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 99)
+            self.assertEqual(len(r["routes"]), 100)
             self.assertEqual(r["maxBytes"], 4 * 1024**2)
             self.assertNotIn("resourceProfile", r)
             self.assertFalse(any(x["source"] == "arrangement-zip@1" for x in r["routes"]))
@@ -1893,6 +1893,33 @@ class Worker(unittest.TestCase):
             self.assertEqual(json.loads(convert(pan.IMPORT, saved)[1]), json.loads(flat))
         self.failure(dict(pan.IMPORT, options=dict(resolveLaneAutomation=True)),
                      source, "unsupported", "RESOLVE_CLIP_TIMING")
+
+    def test_note_track_export(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_midi_notes as example
+        req = example.REQUEST
+        data = example.fixture()
+        h, saved = convert(req, data)
+        example.verify(saved)
+        self.assertEqual(h["report"]["defaultedVelocities"], 1)
+        self.assertEqual(h["report"]["endTick"], 1440)
+        self.assertIn("DEFAULT_VELOCITY", {w["code"] for w in h["warnings"]})
+        model = json.loads(data)
+        for field, value, code in [("pitch", True, "RANGE"), ("velocity", 0, "RANGE"),
+                                   ("endTick", 2**28, "NOTE_TIME"), ("startTick", -1, "NOTE_TIME"),
+                                   ("channel", 17, "RANGE"), ("name", "extra", "NOTE")]:
+            altered = dict(model, notes=[dict(model["notes"][0], **{field: value})])
+            self.failure(req, json.dumps(altered).encode(), "invalid", code)
+        notes = [dict(startTick=0, endTick=0x0fffffff, pitch=127, channel=16, velocity=127, releaseVelocity=127)]
+        edge = json.dumps(dict(model, ppq=32767, notes=notes)).encode()
+        _, raw = convert(req, edge)
+        _, reopened = convert(dict(source="smf@1", target="midi-events@1"), raw)
+        self.assertEqual(json.loads(reopened)["tracks"][0][1], dict(tick=0x0fffffff, status=143, data="7f7f"))
+        self.failure(req, json.dumps(dict(model, notes=notes*2)).encode(), "unsupported", "NOTE_OVERLAP")
+        self.failure(req, json.dumps(dict(model, notes=[])).encode(), "invalid", "NOTES")
+        self.failure(req, json.dumps(dict(model, notes=notes*32768)).encode(), "limit", "NOTES")
+        self.failure(dict(req, trackIds=["t1"]), data, "unsupported", "OPTION")
 
     def test_production_mixed_pan_tail(self):
         import sys

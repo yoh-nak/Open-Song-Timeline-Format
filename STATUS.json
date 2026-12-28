@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMidiNotesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d36c472c0969d15ba9f97b7952056766c3d0f003",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "9b64f228b87508a7f6d11b0bff21e84ce0481dfd4234cfca9c4e2defcade23e0",
+    "localImportZipSha256": "c1da6e77a0f55ac92e005689c103c992f2c0337184ee7e074e99eea4849de4be",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_midi_events,conversion_worker}.py midi-notes@1 to smf@1, one temporary PPQ track without conductor. Existing MIDI event diagrams apply to tick and note order.",
+    "checks": [
+      "Windows x64 installed wheel: 119 worker, 10 CLI, 5 render, 13 catalog tests passed. examples/sdk/conversion-host/check_midi_notes.py matched an independent 45-byte SMF including release before retrigger and end at 1440. PPQ and tick maximum, note count rejection and same-key overlap tested.",
+      "C++20 client matched 45 bytes after approval. 100 routes advertised. Compared source of track drag path in fb7e417. No installed application or drag operation tested."
+    ],
+    "remaining": "Requires a note list supplied by the host. Overlapping equal pitch and channel unsupported. No installed GUI, macOS arm64 or external DAW validation. PDF recognition excluded.",
+    "next": "Check live edited MIDI controls and vocal export against host fixtures before migration."
+  },
   "conversionDawPanTailV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "beaff52a8d0b70d1c96d37571eab9ad5743bedf1",

@@ -6,15 +6,20 @@ import struct
 from ._json import parse_json
 from ._note_exchange import LIMIT
 
+NOTES = "midi-notes@1"
 MODEL = "midi-events@1"
 FILES = ("smf@0", "smf@1")
 PAIRS = tuple((s, t) for f in FILES for s, t in ((f, MODEL), (MODEL, f)))
 MAX_EVENTS = 65536
+MAX_NOTES = (MAX_EVENTS-1)//2
 
 
 def routes():
     return [dict(source=s, target=t, options=[], profile="midi-events-v1", maxTracks=256,
-                 maxEvents=MAX_EVENTS, ppq=[1, 32767], constantTempo=False) for s, t in PAIRS]
+                 maxEvents=MAX_EVENTS, ppq=[1, 32767], constantTempo=False) for s, t in PAIRS] + [
+        dict(source=NOTES, target="smf@1", options=[], profile="midi-notes-v1", maxTracks=1,
+             maxNotes=MAX_NOTES, ppq=[1, 32767], maxTick=0x0fffffff, defaultVelocity=92,
+             defaultChannel=1, conductor=False)]
 
 
 def vlq(value):
@@ -137,7 +142,61 @@ def encode(model, fmt, require):
     return bytes(raw)
 
 
+def _note_track(data, require, budget):
+    """Encode one unsaved PPQ performance. Keep stable note-off priority on retrigger."""
+    parse_json(data)
+    doc = json.loads(data)
+    require(isinstance(doc, dict) and set(doc) == {"version", "ppq", "notes"}
+            and type(doc["version"]) is int and doc["version"] == 1, "invalid", "NOTE_MODEL", "/")
+    ppq, notes = doc["ppq"], doc["notes"]
+    require(type(ppq) is int and 1 <= ppq <= 32767, "invalid", "PPQ", "/ppq")
+    require(isinstance(notes, list) and notes, "invalid", "NOTES", "/notes")
+    require(len(notes) <= MAX_NOTES, "limit", "NOTES", "/notes")
+    events, warnings, active = [], [], {}
+    defaults = 0
+    for i, note in enumerate(notes):
+        path = f"/notes/{i}"
+        require(isinstance(note, dict) and {"startTick", "endTick", "pitch"} <= set(note)
+                and set(note) <= {"startTick", "endTick", "pitch", "velocity", "channel", "releaseVelocity"},
+                "invalid", "NOTE", path)
+        start, stop = note["startTick"], note["endTick"]
+        require(type(start) is int and type(stop) is int and 0 <= start < stop <= 0x0fffffff,
+                "invalid", "NOTE_TIME", path)
+        for key, low, high in (("pitch", 0, 127), ("velocity", 1, 127), ("channel", 1, 16),
+                               ("releaseVelocity", 0, 127)):
+            if key in note:
+                require(type(note[key]) is int and low <= note[key] <= high, "invalid", "RANGE", path+"/"+key)
+        channel, pitch = note.get("channel", 1)-1, note["pitch"]
+        if "velocity" not in note:
+            if not defaults:
+                warnings.append(dict(code="DEFAULT_VELOCITY", path=path+"/velocity"))
+            defaults += 1
+        events.append((start, 1, i, channel, pitch, note.get("velocity", 92)))
+        events.append((stop, 0, i, channel, pitch, note.get("releaseVelocity", 0)))
+    stream = []
+    for tick, on, i, channel, pitch, velocity in sorted(events):
+        key = channel, pitch
+        if on:
+            require(key not in active, "unsupported", "NOTE_OVERLAP", f"/notes/{i}")
+            active[key] = i
+        else:
+            del active[key]
+        stream.append(dict(tick=tick, status=(144 if on else 128)+channel, data=bytes([pitch, velocity]).hex()))
+    end = stream[-1]["tick"]
+    stream.append(dict(tick=end, status=255, meta=47, data=""))
+    model = dict(version=1, format=1, ppq=ppq, tracks=[stream])
+    output = encode(model, 1, require)
+    require(len(output) <= budget, "limit", "OUTPUT", "/")
+    require(decode(output, 1, require) == model, "failed", "READBACK", "/tracks")
+    report = dict(profile="midi-notes-v1", projectionChecked=True, sourceSha256=sha256(data).hexdigest(),
+                  outputSha256=sha256(output).hexdigest(), tracks=1, notes=len(notes), events=len(stream),
+                  ppq=ppq, endTick=end, defaultedVelocities=defaults, conductorOmitted=True, notPreserved=[])
+    return dict(source=NOTES, target="smf@1", trackIds=None, options={}, warnings=warnings, report=report), output
+
+
 def convert(src, dst, data, require, budget=LIMIT):
+    if src == NOTES and dst == "smf@1":
+        return _note_track(data, require, budget)
     fmt = FILES.index(src if src != MODEL else dst)
     if src == MODEL:
         parse_json(data)

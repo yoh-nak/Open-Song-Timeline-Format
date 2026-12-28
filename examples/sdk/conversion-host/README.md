@@ -626,6 +626,25 @@ Only XML and MXL import accept the optional host tempo above. Use the [existing 
 - `overlap` defaults to `reject`. Explicit `fifo` emits `AMBIGUOUS_GATE` for overlaps. FIFO cannot recover arbitrary nested same-key gates. Check the preview before accepting. A missing end, orphan end or zero length is invalid. Default `drumChannels` is empty. Drum slots use custom MIDI mappings. Imported titles, IDs, routing, same-tick control order, clip layout, audio and expression may differ. Import checks generated Core with the SDK inspector. Export reopens and compares the wire events.
 - Run `python check_external.py --performance input.ostf` to compare a resolved score with channels and drum channel 10. Windows x64, PPQ 960, eight tracks, 1914 notes each way in each format. Compared channel, key, start, duration and both velocities exactly as a multiset with FIFO selected. This checks the SDK against the original score, without launching Studio.
 
+<a id="midi-selection"></a>
+#### Note selection · 選択中の音符 · Selección de notas · 选中的音符
+
+[Byte comparison](check_midi_notes.py) · [API](../../../sdk/API_REFERENCE.md)
+
+```json
+{"version":1,"ppq":960,"notes":[{"startTick":960,"endTick":1440,"pitch":60,"velocity":105},{"startTick":480,"endTick":960,"pitch":60}]}
+```
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe notes.json midi-notes@1 smf@1 --accept-loss
+python examples/sdk/conversion-host/check_midi_notes.py
+```
+
+- EN · Send a temporary note list without saving a score. One SMF 1 track starts with 480 ticks of rest. At tick 960 the release precedes the next attack. The track ends at 1440. Channel defaults to 1, velocity to 92. Overlapping unisons on one channel are refused.
+- JA · 編集中の音符をスコアの保存前に渡せます。SMF 1の1トラックを書き出し、冒頭の480ティックは休みます。960ティック目では前の音を止めてから同音を鳴らし、1440ティック目で終了します。既定はチャンネル1、ベロシティ92です。同じチャンネルで同音が重なる場合は停止します。
+- ES · Envíe las notas sin guardar la partitura. La pista SMF 1 comienza con 480 ticks de silencio. En el tick 960 se apaga la nota antes del nuevo ataque. Termina en 1440. Canal 1 y velocidad 92 por defecto. Se rechazan unísonos superpuestos en un canal.
+- ZH · 无需保存乐谱即可发送编辑中的音符。SMF 1 单轨开头休止 480 tick，第 960 tick 先结束再重发同音，第 1440 tick 结束。默认通道 1、力度 92。同通道重叠同音将被拒绝。
+
 <a id="midi-part"></a>
 ### SMF 1 · trackOnly
 
