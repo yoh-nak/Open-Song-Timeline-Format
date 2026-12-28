@@ -666,6 +666,13 @@ Check the target route's options before use. All switches default to off.
 
   `python -m ostf_sdk.conversion_demo CLIENT INPUT.ostf ostf@6.0.0 smf@1 --allow-empty-performance --keep-empty-tracks`
 
+  `python -m ostf_sdk.conversion_demo CLIENT SNAPSHOT.ostf ostf@5.2.0 smf@1 --track t1 --track-only --channel t1 7`
+
+  - EN · Capture current notes and channel choices together. An explicit event channel 1 wins over the selected track channel 7. Without an event channel the same note uses 7. Restart preview if either input changes.
+  - JA · 編集中の音符とチャンネル設定を同時に取得します。音符に1が指定されていれば1、未指定ならトラックで選択した7を使います。どちらかが変わったら再プレビューしてください。
+  - ES · Capture las notas y los canales actuales juntos. El canal explícito 1 de la nota prevalece. Si se omite, se usa el canal 7 de la pista. Repita la vista previa si cambia algún dato.
+  - ZH · 同时获取当前音符和通道设置。音符明确指定通道 1 时优先使用 1，未指定时使用所选轨道通道 7。任一输入变化时重新预览。
+
 - `defaultChannel` (1–16) replaces only the melodic index fallback. In single-track mode it defaults to 1. Drum fallback remains 10. Event channels precede `channels`, then track MIDI channel and fallback. Repeat `--channel ID NUMBER` for distinct selected IDs.
 - `meterBytes` sets the last two bytes of each time signature event, MIDI clocks per click and notated 32nd notes per quarter, each 1–255. Default `[24,8]`. Invalid pairs and use with `trackOnly` return `METER_BYTES`. Score import drops non-default click parameters (`METRONOME_LOSS`). Use the MIDI event exchange to preserve those bytes.
 

@@ -2274,6 +2274,7 @@ class Worker(unittest.TestCase):
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
             import check_midi_tracks as midi
         midi.check_empty()
+        midi.check_snapshot()
         data = midi.empty_fixture()
         _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="clock")), data)
         for req in midi.empty_routes():

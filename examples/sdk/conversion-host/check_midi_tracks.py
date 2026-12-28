@@ -57,6 +57,29 @@ def check_empty():
         assert [e["tick"] for e in tracks[0] if e["meta"] == 88] == ([] if index == 2 else [0, 3840])
 
 
+def check_snapshot():
+    """Project an edit using the current channel map without rewriting its source."""
+    for explicit in (True, False):
+        score = json.loads(empty_fixture())
+        track = score["tracks"][1]
+        note = dict(id="edit", start=480, duration=1440, pitch=67, velocity=89)
+        if explicit:
+            note["channel"] = 1
+        else:
+            track["midi"] = dict(mode="singleChannel", channel=1)
+        track["clips"] = [dict(id="edited", start=0, duration=3840, notes=[note])]
+        snapshot = json.dumps(score).encode()
+        for index, req in enumerate(empty_routes()):
+            req["options"].pop("allowEmptyPerformance")
+            req["options"]["channels"] = {"t1": 7} if index == 2 else {"t0": 4, "t1": 7}
+            info, data = worker.prepare(req, snapshot)
+            events = smf.decode(data, int(req["target"][-1]), worker.require)["tracks"]
+            channel = 0 if explicit else 6
+            assert [(e["tick"], e["status"], e["data"]) for part in events for e in part
+                    if e["status"] != 255] == [(480, 144+channel, "4359"), (1920, 128+channel, "4300")]
+            assert info["report"]["notes"] == 1
+
+
 def check():
     raw = fixture()
     req = route()
@@ -89,3 +112,4 @@ def check():
 if __name__ == "__main__":
     check()
     check_empty()
+    check_snapshot()

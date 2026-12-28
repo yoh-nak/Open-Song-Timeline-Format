@@ -30557,6 +30557,16 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMidiSnapshotChannelsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "6ca0a88233fa9a23a16ad553f54167be36ea9cb3",
+    "scope": "Test and documentation follow-up. No engine changes. examples/sdk/conversion-host/check_midi_tracks.py now covers current channel selections on an edited snapshot. Existing timing diagram unchanged.",
+    "checks": [
+      "Windows x64 Studio 00ecea0 isolated readOstfPreview, editNotes, writeOstfPreview and writeSongMidi. Inserted an unsaved note at ticks 480 to 1920, pitch 67, velocity 89 in track 2 of temporary Core 5.2 scores. A multi-channel note kept channel 1, a note without an explicit channel followed the track setting 7. Decoded SMF 0, full SMF 1 and single part matched for both via the temporary host and the installed C++20 example. Input bytes unchanged. Focused worker test and 13 catalog checks passed."
+    ],
+    "remaining": "No GUI switch or macOS arm64 verification. Host must supply a fresh snapshot and restart preview when channel choices change. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_midi_tracks.py. Compare in-memory mixer changes on DAWproject export."
+  },
   "conversionMidiEmptyPerformanceV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "a470e0f09d27e41c758c4033e0b80eb9500181c8",
