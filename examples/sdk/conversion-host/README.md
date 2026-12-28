@@ -563,7 +563,24 @@ In a combined score, `p2:drum36` belongs only to part 2. The same key in
 part 3 uses `p3:drum36`. Instrument IDs must be unique across the XML.
 Check `report.percussionInstruments` for the total. A cross-part slot link
 blocks export. Select a part by its saved track IDs for XML or MXL.
-No change to PDF rendering or to the illustrated staff positions.
+<a id="percussion-print"></a>
+#### Percussion PDF · 打楽器譜の印刷 · PDF de percusión · 打击乐谱 PDF
+
+- English · Select the written kit part for one five-line staff with a percussion clef. Playback mappings stay in the original score.
+- 日本語　採用した打楽器パートを選ぶと、打楽器記号の五線譜を出力します。音色と再生用の割り当ては元のスコアに残ります。
+- Español · Seleccione la parte de batería para imprimir un pentagrama con clave de percusión. El mapa de reproducción se conserva en el original.
+- 中文　选择已采用的打击乐分谱，输出带打击乐谱号的五线谱。播放映射保留在原始文件中。
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_adopted_kit_pdf`.
+The [print_example fixture](check_notation_drums.py) uses 8 bars, 12 ordinary heads,
+20 crosses and 8 simultaneous pairs. The written F4 is in the bottom space and
+G5 above the top line. The existing staff positions apply independently of playback.
+Use `adoptedPart` and target `score-pdf@1` for simultaneous hits. Review
+`report.percussionInstruments`, `report.crossHeads`, `report.chordCount` (when present)
+and `PRINT_NO_ROUTING` before accepting. One mapped percussion voice, 3/4 or 4/4,
+whole through eighth, A3–C6 display coordinates. Simultaneous heads must be
+at least two staff steps apart. Long cross heads use an open outline.
+No kit lyrics, ties, TAB or playback data in this print profile.
 
 <a id="assigned-parts"></a>
 - English · Each of 1–8 pitched parts may have its own channel or omit the assignment. Both voices in a part share it.

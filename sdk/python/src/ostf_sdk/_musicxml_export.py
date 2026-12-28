@@ -19,10 +19,10 @@ def _unsupported():
     return SdkError("SDK.UNSUPPORTED_FORMAT", "Expected a supported SDK melody or piano score.")
 
 
-def _score(data):
+def _score(data, *, allow_percussion=False):
     """Keep the existing print projection closed to unrendered key signatures."""
     notation, lyrics, title, keys, bpm, meters = _xml_score(data)
-    if keys or "instruments" in notation or staff_interval(notation):
+    if keys or ("instruments" in notation and not (allow_percussion and notation.get("_midiKeys"))) or staff_interval(notation):
         raise _unsupported()
     return notation, lyrics, title, bpm, meters
 

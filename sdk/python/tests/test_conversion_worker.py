@@ -3310,6 +3310,49 @@ class Worker(unittest.TestCase):
             self.failure(dict(req, target="score-pdf@1", options=dict(adoptedPart=bound)), raw, "unsupported", code)
             score.pop("notation", None)
 
+    @unittest.skipUnless(worker.notation.pdf_version() in ("4.4.9", "4.4.10"), "needs ReportLab")
+    def test_adopted_kit_pdf(self):
+        import runpy
+        from ostf_sdk import _score_pdf as pdf
+        demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))
+        raw = demo["print_example"]()
+        expected = None
+        for src in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            _, data = convert(dict(source=demo["XML"], target=src), raw)
+            core = data if src == worker.CORE else worker.prepare(
+                dict(source=src, target="ostf@5.2.0" if src == "ostfp@1.2.0" else worker.CORE), data)[1]
+            score = json.loads(core)
+            choice = dict(scoreSha256=sha256(core).hexdigest(), revision="print",
+                          trackIds=[score["tracks"][1]["id"]], partId=score["notation"]["parts"][1]["id"])
+            req = dict(source=src, target="score-pdf@1", options=dict(adoptedPart=choice))
+            with patch.object(pdf, "_note", wraps=pdf._note) as draw:
+                meta, output = convert(req, data)
+            info = meta["report"]
+            self.assertEqual((info["percussionInstruments"], info["crossHeads"], info["chordCount"]), (2, 20, 8))
+            self.assertIn("PRINT_NO_ROUTING", [w["code"] for w in meta["warnings"]])
+            marks = [(c.args[3], c.kwargs["cross"]) for c in draw.call_args_list]
+            self.assertEqual(marks.count((1, False)), 12)  # acceptance reuses the preview
+            self.assertEqual(marks.count((9, True)), 20)
+            self.assertEqual(len(marks), 32)
+            if expected is None:
+                expected = output
+            self.assertEqual(output, expected)
+        # Changing the playback key cannot move the displayed head.
+        for key in (1, 128):
+            _, core = convert(dict(source=demo["XML"], target=worker.CORE),
+                              raw.replace(b">43<", f">{key}<".encode()))
+            choice["scoreSha256"] = sha256(core).hexdigest()
+            _, output = convert(dict(req, source=worker.CORE), core)
+            self.assertEqual(output, expected)
+        for bad in (raw.replace(b">G</display-step>", b">E</display-step>").replace(
+                    b">5</display-octave>", b">4</display-octave>"),
+                    raw.replace(b">5</display-octave>", b">8</display-octave>")):
+            _, core = convert(dict(source=demo["XML"], target=worker.CORE), bad)
+            choice["scoreSha256"] = sha256(core).hexdigest()
+            (meta, body), = replay(frame(dict(req, source=worker.CORE, op="preview"), core))
+            self.assertEqual(meta["status"], "unsupported")
+            self.assertFalse(body)
+
     def test_mixed_percussion(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))

@@ -315,7 +315,8 @@ def convert(src, dst, data, require, options, *, original_score=None):
                     matched = (event.get("kind") == "note" and event["value"]["type"] != "whole"
                                and event.get("stem") in ("up", "down")
                                and stems.get(event["voiceId"]) == event["stem"])
-                    require("notehead" not in event and ("stem" not in event or matched),
+                    mapped = event.get("kind") == "unpitched" and event.get("notehead") in ("normal", "x")
+                    require(("notehead" not in event or mapped) and ("stem" not in event or matched),
                             "unsupported", "PRINT_MARK", f"/notation/events/{i}")
         selected_digest = sha256(data).hexdigest()
         selected = json.loads(data) if "adoptedPart" in options else score
@@ -405,6 +406,9 @@ def convert(src, dst, data, require, options, *, original_score=None):
         if dst == PDF:
             losses.append("instrument definition and MIDI routing")
             warnings.append(dict(code="PRINT_NO_ROUTING", path="/tracks/0/midi"))
+    if dst == PDF and report.get("percussionInstruments"):
+        losses.append("drum kit assignments and MIDI routing")
+        warnings.append(dict(code="PRINT_NO_ROUTING", path="/soundSlots"))
     if report.get("inferredTypeCount"):
         warnings.append(dict(code="INFERRED_NOTE_TYPES", path=report["firstInferredType"]))
         losses.append("omitted written note values")

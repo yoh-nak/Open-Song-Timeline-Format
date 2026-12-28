@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionKitPrintV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "0fc76acc3a7f1073f0166e792bd72b67f501f58f",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "5b803c5cdae8a610366820d4a15a89323212974e8b25386cc9fdbf0f2817ea18",
+    "localImportZipSha256": "c4b1e38c656f9de21b85e9a6c32ee5ecf8be46b003aab66391274162adbbd482",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_score_pdf,_musicxml_export,_notation_worker}.py print mapped percussion display coordinates and normal or x heads. Worker adoptedPart supports simultaneous hits. PRINT_NO_ROUTING warns about omitted mappings.",
+    "checks": [
+      "Windows x64 installed wheel: 148 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_adopted_kit_pdf verified 12 normal and 20 cross heads in eight bars with eight chords. Playback keys 1 and 128 gave the same PDF. Adjacent and out-of-range heads refused. ReportLab 4.4.10, pypdf strict and visual Poppler checks. Poppler display-font warnings for Symbol and ArialUnicode. Standalone CLI printed single hits.",
+      "examples/sdk/conversion-host/check_notation_drums.py print_example: six PDF exports and three XML exports compared through isolated host script and C++20. Synthetic fixtures, no GUI."
+    ],
+    "remaining": "One five-line kit voice, no adjacent heads, no TAB, ties or lyrics. 3/4 or 4/4, whole through eighth. Consumer pins 6cd49f4f with native writers at MainComponent.cpp 5727-5740. Editor adoption and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare simultaneous adjacent percussion heads and sixteenth-note drum rhythms against the print layout."
+  },
   "conversionMixedPercussionV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "e42f30d54b6642df4f8135db5e12e1fcd74558f1",

@@ -1,4 +1,4 @@
-"""Experimental A4 treble scores. ReportLab is optional and loaded only on export."""
+"""Experimental A4 treble and mapped percussion scores. ReportLab is optional and loaded only on export."""
 
 from fractions import Fraction
 from hashlib import sha256
@@ -78,7 +78,7 @@ def _rest(c, x, y, value):
         c.line(x+4, y+19, x, y+6)
 
 
-def _note(c, x, y, pos, value, accidental, *, head_only=False):
+def _note(c, x, y, pos, value, accidental, *, head_only=False, cross=False):
     h = y + 3.5 * pos
     c.setLineWidth(.85)
     for line in range(-2, pos-1, -2) if pos < 0 else range(10, pos+1, 2):
@@ -93,12 +93,24 @@ def _note(c, x, y, pos, value, accidental, *, head_only=False):
             c.line(x-13-extra, h+dy, x-10+extra, h+dy+1.5)
     c.saveState()
     c.translate(x, h)
-    c.rotate(0 if value == "whole" else 20)
-    c.setLineWidth(1.45)
-    c.ellipse(-4.2, -2.7, 4.2, 2.7, fill=1, stroke=1)
-    if value in ("half", "whole"):
-        c.setFillColorRGB(1, 1, 1)
-        c.ellipse(-3.1, -1.6, 3.1, 1.6, fill=1, stroke=0)
+    if cross:
+        # An open outline distinguishes longer values even with a cross head.
+        if value in ("half", "whole"):
+            c.setLineWidth(1)
+            c.ellipse(-4.6, -3.4, 4.6, 3.4, fill=0, stroke=1)
+            dx, dy = 3, 2.4
+        else:
+            dx, dy = 4, 3
+        c.setLineWidth(1.35)
+        c.line(-dx, -dy, dx, dy)
+        c.line(-dx, dy, dx, -dy)
+    else:
+        c.rotate(0 if value == "whole" else 20)
+        c.setLineWidth(1.45)
+        c.ellipse(-4.2, -2.7, 4.2, 2.7, fill=1, stroke=1)
+        if value in ("half", "whole"):
+            c.setFillColorRGB(1, 1, 1)
+            c.ellipse(-3.1, -1.6, 3.1, 1.6, fill=1, stroke=0)
     c.restoreState()
     if not head_only:
         _stem(c, x, y, pos, pos, value)
@@ -140,6 +152,13 @@ def _font(text, metrics):
 
 
 def _level(event):
+    if event["kind"] == "unpitched":
+        # The percussion clef does not establish pitch. Use only MusicXML's
+        # five-line display coordinates, never the kit's MIDI note number.
+        display = event["unpitched"]
+        pos = (display["displayOctave"]-4)*7 + "CDEFGAB".index(display["displayStep"])-2
+        _require(-4 <= pos <= 12, "Percussion head outside the supported display range.")
+        return pos
     pitch = event["writtenPitch"]
     pos = (pitch["octave"]-4)*7 + "CDEFGAB".index(pitch["step"])-2
     _require(-4 <= pos <= 12, "PDF treble range is A3 to C6.")
@@ -225,7 +244,10 @@ def export_pdf(data, *, tablature=None, adopted=False):
     except ImportError:
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "PDF export requires the optional pdf extra (ReportLab).") from None
     raw, rebuilt = _written(data)
-    score, lyrics, title, bpm, meters = _score(raw)
+    score, lyrics, title, bpm, meters = _score(raw, allow_percussion=True)
+    kit = score.get("_midiKeys")
+    if kit:
+        _require(not tablature and not lyrics and not score["spans"], "Unsupported percussion markings.")
     duo = adopted and len(score["voices"]) == 2
     _require(len(score["staves"]) == len(score["parts"]) == 1 and (duo or len(score["voices"]) == 1),
              "Two voices require one adopted treble staff.")
@@ -367,7 +389,11 @@ def export_pdf(data, *, tablature=None, adopted=False):
         c.setLineWidth(.55)
         for line in range(5):
             c.line(left, y+7*line, right, y+7*line)
-        _clef(c, left+13, y)
+        if kit:
+            for offset in (9, 14):
+                c.rect(left+offset, y+7, 3, 14, stroke=0, fill=1)
+        else:
+            _clef(c, left+13, y)
         tab_y = y-52-lyric_space
         if strings:
             c.setFont("Helvetica-Bold", 9)
@@ -415,15 +441,15 @@ def export_pdf(data, *, tablature=None, adopted=False):
                         pos = 5+shift/3.5
                     else:
                         pos = _level(event)
-                        pitch = event["writtenPitch"]
-                        alter = pitch["alter"]["numerator"]
+                        alter = 0 if kit else event["writtenPitch"]["alter"]["numerator"]
                         mark = alter if accidentals.get(pos, 0) != alter and key not in stops else None
                         if key not in stops:
                             accidentals[pos] = alter
                         if mark is not None:
                             accidental_count += 1
                             _require(accidental_count <= 1, "Multiple simultaneous accidentals need extra columns.")
-                        _note(c, cx, y, pos, value, mark, head_only=duo or bool(chord))
+                        _note(c, cx, y, pos, value, mark, head_only=duo or bool(chord),
+                              cross=bool(kit) and event.get("notehead") == "x")
                         if duo and not chord:
                             _stem(c, cx, y, pos, pos, value, direction)
                         if key in above:
@@ -482,6 +508,8 @@ def export_pdf(data, *, tablature=None, adopted=False):
              "Incomplete PDF or unexpected page count.")
     return payload, dict(reportVersion=1, operation="export-pdf", pages=pages, measures=len(bars),
                          structureChecked=True,
+                         **(dict(percussionInstruments=len(kit),
+                                 crossHeads=sum(e.get("notehead") == "x" for e in score["events"])) if kit else {}),
                          **(dict(voices=2, onsetColumns=sum(counts)) if duo else {}),
                          **(dict(lyricEvents=len(words)) if duo and words else {}),
                          **(dict(voiceTies=len(starts)) if duo and starts else {}),

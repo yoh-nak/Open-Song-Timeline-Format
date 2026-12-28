@@ -54,6 +54,31 @@ def mixed(*, drums_first=False, assigned=True):
     return ET.tostring(tree, encoding="utf-8", xml_declaration=True)
 
 
+def print_example():
+    """Eight bars with simultaneous mapped heads, single hits and rests."""
+    from copy import deepcopy
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(mixed())
+    lead, kit = root.findall("part")
+    low, high = kit[0].findall("note")
+    for attack in (low, high):
+        attack.find("duration").text = "480"
+        attack.find("type").text = "quarter"
+    for attack in (low, high):
+        kit[0].remove(attack)
+    rest = ET.fromstring("<note><rest/><duration>480</duration><voice>1</voice><type>quarter</type></note>")
+    for i in range(8):
+        if i:
+            bar = ET.SubElement(lead, "measure", number=str(i+1))
+            bar.append(deepcopy(lead[0].find("note")))
+            ET.SubElement(kit, "measure", number=str(i+1))
+        together = deepcopy(high)
+        together.insert(0, ET.Element("chord"))
+        for n in (low, together, high, rest if i % 2 else low, high if i % 2 else rest):
+            kit[i].append(deepcopy(n))
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
 def check():
     request = dict(source=XML, target=worker.CORE)
     no_type = fixture().replace(b"<type>half</type>", b"")
