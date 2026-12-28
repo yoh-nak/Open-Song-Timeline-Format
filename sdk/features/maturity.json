@@ -425,19 +425,19 @@
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Windows x64 · OSTFP 1.2/2.0 audio, notes, mixer and mixed tracks. Pan, sends, two-point warp and PCM24. Dedicated drum channels with GM or custom maps. External DAWs untested."
+      "Windows x64 · OSTFP 1.2/2.0 audio, notes, mixer and mixed tracks. Pan, sends, two-point warp and PCM24. Dedicated drum channels with GM or custom maps. External DAWs untested. Optional silent floor."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Windows x64 · OSTFP 1.2・2.0で録音、ノート、ミキサー、混在を往復。パン、センド、2点の伸縮、PCM24。指定チャンネルのドラムをGMまたは独自配列で変換。外部DAW未検証。"
+      "Windows x64 · OSTFP 1.2・2.0で録音、ノート、ミキサー、混在を往復。パン、センド、2点の伸縮、PCM24。指定チャンネルのドラムをGMまたは独自配列で変換。外部DAW未検証。無音位置の指定に対応。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "Windows x64 · OSTFP 1.2/2.0 audio, notas y mezcla. Panorama, envíos, ajuste de dos puntos y PCM24. Percusión por canal con mapa GM o personalizado. Sin prueba en otros DAW."
+      "Windows x64 · OSTFP 1.2/2.0 audio, notas y mezcla. Panorama, envíos, ajuste de dos puntos y PCM24. Percusión por canal con mapa GM o personalizado. Sin prueba en otros DAW. Silencio opcional."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Windows x64 · OSTFP 1.2/2.0 往返音频、音符和混音。支持声像、发送、两点伸缩和 PCM24。专用鼓通道支持 GM 或自定义映射。未测外部 DAW。"
+      "Windows x64 · OSTFP 1.2/2.0 往返音频、音符和混音。支持声像、发送、两点伸缩和 PCM24。专用鼓通道支持 GM 或自定义映射。未测外部 DAW。可指定静音下限。"
     ]
   },
   "restore-host": {

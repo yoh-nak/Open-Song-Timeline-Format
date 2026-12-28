@@ -914,6 +914,18 @@ Use `options.profile="score-daw-v1"` in both directions. Export selects up to 64
 <a id="production-daw"></a>
 ## production-daw-v1
 
+[Silent faders · フェーダーの無音位置 · Faders en silencio · 推子静音位置](check_daw_silence.py)
+
+`python examples/sdk/conversion-host/check_daw_silence.py`
+
+`python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --allow-note-only --ppq 960 --zero-gain-at-minus-100-db`
+
+- EN · Set `zeroGainAtMinus100Db: true` both ways only if the host reserves −100 dB for silence on track, bus and master faders. Mute stays independent. A finite −100 dB input from DAWproject conflicts with that convention.
+- JA · ホストがトラック、バス、マスターの −100 dB を無音専用にする場合に限り、往復とも有効にします。ミュートは独立です。DAWproject で有限の −100 dB を使う場合は無効にします。
+- ES · Active la opción en ambos sentidos solo si el anfitrión reserva −100 dB para el silencio en pistas, buses y máster. El mute es independiente. Desactívela para −100 dB finitos en DAWproject.
+- ZH · 仅当宿主将音轨、总线和主输出的 −100 dB 专用于静音时，双向启用此选项。静音开关独立。DAWproject 中有限的 −100 dB 需关闭此选项。
+
+
 [check_production_daw.py](check_production_daw.py) · Windows x64 · Python 3.12 · C++20 · Development
 
 | DAWproject 1.0 | OSTFP | Core | Production Session |

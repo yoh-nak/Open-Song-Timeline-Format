@@ -79,7 +79,7 @@ def capabilities(large=False):
     for route in result["routes"]:
         if route.get("productionProfile", route.get("profile")) == "production-daw-v1":
             from ._clip_warp import backend
-            route["options"] = [*route["options"], "renderRegions", "allowNoteOnly"]
+            route["options"] = [*route["options"], "renderRegions", "allowNoteOnly", "zeroGainAtMinus100Db"]
             if route["source"] == DAW:
                 route["options"].extend(["drumChannels", "drumMapping"])
             if route["target"] == DAW:

@@ -19,6 +19,20 @@ from ._zip import OstfpLimits
 PROFILE = "production-daw-v1"
 
 
+def zero_gain_policy(opts, require):
+    enabled = opts.get("zeroGainAtMinus100Db", False)
+    require(type(enabled) is bool, "invalid", "OPTION", "/options/zeroGainAtMinus100Db")
+    return enabled
+
+
+def report_zero_gain(report, warnings, paths):
+    if paths:
+        report["zeroGainAtMinus100Db"] = True
+        report["zeroGainChannels"] = len(paths)
+        report["notPreserved"].append("distinction between linear zero and the -100 dB fader floor")
+        warnings.extend(dict(code="ZERO_GAIN_FLOOR", path=path) for path in paths)
+
+
 def convert(req, data, score, path, budget, require):
     opts = req["options"]
     legacy = req["source"] == "ostfp@1.2.0"
@@ -29,7 +43,10 @@ def convert(req, data, score, path, budget, require):
             "invalid", "OPTION", "/options/silenceMutedPrints")
     allow_notes = opts.get("allowNoteOnly", False)
     require(type(allow_notes) is bool, "invalid", "OPTION", "/options/allowNoteOnly")
-    allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints", "allowNoteOnly"}
+    zero_floor = zero_gain_policy(opts, require)
+    mapped = []
+    allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints", "allowNoteOnly",
+               "zeroGainAtMinus100Db"}
     if legacy:
         allowed.add("omitHostExtensions")
     require(set(opts) <= allowed and "trackIds" not in req,
@@ -130,7 +147,12 @@ def convert(req, data, score, path, budget, require):
         if not master:
             ET.SubElement(strip, "Pan", unit="normalized", value=str((1+ch["pan"])/2))
         routing.write_sends(strip, ch.get("sends", []), outputs)
-        ET.SubElement(strip, "Volume", unit="linear", value=str(10**(ch["gainDb"]/20)))
+        if zero_floor and ch["gainDb"] == -100:
+            mapped.append(cp+"/gainDb")
+            gain = "0"
+        else:
+            gain = str(10**(ch["gainDb"]/20))
+        ET.SubElement(strip, "Volume", unit="linear", value=gain)
     require(seen == set(tracks), "unsupported", "UNROUTED_TRACK", doc)
     require(len(groups) <= 64, "limit", "TRACKS", doc)
     lane_map = {lane.get("track"): lane for lane in lanes}
@@ -256,5 +278,6 @@ def convert(req, data, score, path, budget, require):
                   staticMixChecked=True, panCurves=len(automated))
     report["notPreserved"] = [k for k in report["notPreserved"] if k != "mixer and routing"]
     report["notPreserved"].extend(["other documents", "unused assets", "session and channel metadata"])
+    report_zero_gain(report, meta["warnings"], mapped)
     timing.describe(report, rendered, fits)
     return meta, output

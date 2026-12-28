@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawSilenceV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "9625c2f2115c131cab02267da87109b5a5635d80",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "072b7aa5f0640fe30f253b903b2be3c86abdc699dacb29ca1375e0cbf0f83627",
+    "localImportZipSha256": "70d0c49fc082b8cb7846f48689846df45f11145c118d65f4710177d733cebfe4",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_production_daw.py and _daw_production.py exchange linear zero and reserved static fader floor in production-daw-v1 with explicit zeroGainAtMinus100Db. Clip diagrams still apply because timing is unchanged.",
+    "checks": [
+      "Windows x64 isolated wheel conversion worker 103, CLI 10, render 5. Catalog 13. Finite -100 dB conflict, negative values, nearby positive gain, silent submix and effect buses and unchanged sends.",
+      "Studio 00ecea0 readDawProject/writeDawProject with two silent tracks and silent master, independent mute matched. Temporary host and C++20 example matched four transfers via OSTFP 1.2 and 2.0."
+    ],
+    "remaining": "A finite -100 dB value remains audible in other implementations. Requires explicit agreement both ways. No GUI default switch, audio rendering equivalence or macOS arm64 validation. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_daw_silence.py. Validate host selection of the policy with real project files before enabling it."
+  },
   "conversionDawDrumsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "4caf81ee98c92c17667f495a3ccd9b177bc29796",

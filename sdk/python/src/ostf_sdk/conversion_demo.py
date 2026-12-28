@@ -57,6 +57,8 @@ def main():
     daw = parser.add_mutually_exclusive_group()
     daw.add_argument("--score-daw", action="store_true")
     daw.add_argument("--production-daw", action="store_true")
+    parser.add_argument("--zero-gain-at-minus-100-db", action="store_true",
+                        help="Reserve the -100 dB mixer floor for linear zero on production DAW routes.")
     parser.add_argument("--allow-note-only", action="store_true",
                         help="Allow a production session with notes and mixer but no recordings.")
     parser.add_argument("--render-regions", action="store_true")
@@ -130,6 +132,8 @@ def main():
             fields.setdefault("options", {})["profile"] = "score-daw-v1"
         if args.silence_muted_prints:
             fields.setdefault("options", {})["silenceMutedPrints"] = True
+        if args.zero_gain_at_minus_100_db:
+            fields.setdefault("options", {})["zeroGainAtMinus100Db"] = True
         if args.allow_note_only:
             fields.setdefault("options", {})["allowNoteOnly"] = True
         if args.render_regions:

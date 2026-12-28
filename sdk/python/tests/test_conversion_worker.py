@@ -1025,6 +1025,59 @@ class Worker(unittest.TestCase):
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
 
+    def test_production_zero_gain(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_daw_silence as case
+            import check_daw_routing as routing
+        case.check()
+        data = case.fixture()
+        routes = worker.capabilities()["routes"]
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            inbound = case.route(worker.DAW, fmt)
+            outbound = case.route(fmt, worker.DAW)
+            for r in (inbound, outbound):
+                self.assertTrue(any(t["source"] == r["source"] and t["target"] == r["target"]
+                                    and "zeroGainAtMinus100Db" in t["options"] for t in routes))
+            missing = dict(inbound, options=dict(profile="production-daw-v1", allowNoteOnly=True, ppq=960))
+            self.failure(missing, data, "unsupported", "SILENT_GAIN")
+            self.failure(inbound, case.fixture("-0.1"), "invalid", "VALUE")
+            h, packed = convert(inbound, data)
+            out, back = convert(outbound, packed)
+            self.assertEqual(case.gains(back), case.gains(data))
+            for info in (h, out):
+                self.assertEqual(info["report"]["zeroGainChannels"], 3)
+            for r, blob in ((inbound, data), (outbound, packed)):
+                self.failure(dict(r, options=dict(r["options"], zeroGainAtMinus100Db=1)),
+                             blob, "invalid", "OPTION")
+            for value, unit in (("0.00001", "linear"), ("-100", "decibel")):
+                finite = case.fixture(value, unit)
+                self.failure(inbound, finite, "unsupported", "GAIN_FLOOR_COLLISION")
+                _, saved = convert(missing, finite)
+                regular = dict(outbound, options=dict(profile="production-daw-v1", allowNoteOnly=True))
+                _, normal = convert(regular, saved)
+                self.assertEqual([v for v, _ in case.gains(normal)], [1e-5]*3)
+            h, near = convert(inbound, case.fixture("0.000011"))
+            self.assertNotIn("zeroGainChannels", h["report"])
+            _, positive = convert(outbound, near)
+            for v, _ in case.gains(positive):
+                self.assertAlmostEqual(v, .000011, places=14)
+
+            def silent_buses(session):
+                routing.routed(session)
+                for row in session["channels"]:
+                    if row["kind"] == "bus":
+                        row["gainDb"] = -100
+            _, routed = convert(case.route("ostfp@2.0.0", worker.DAW), routing.fixture(silent_buses))
+            _, package = convert(inbound, routed)
+            _, returned = convert(outbound, package)
+            with ZipFile(BytesIO(returned)) as z:
+                root = ET.fromstring(z.read("project.xml"))
+            strips = root.findall("Structure/Track/Channel")
+            self.assertEqual({s.get("role") for s in strips if float(s.find("Volume").get("value")) == 0},
+                             {"submix", "effect"})
+            self.assertEqual(sorted(float(v.get("value")) for v in root.findall(".//Send/Volume")), [-11, -9])
+
     def test_production_note_mix(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

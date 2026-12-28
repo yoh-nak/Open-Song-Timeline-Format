@@ -13,7 +13,7 @@ from . import _daw_routing as routing
 from . import _production_timing as timing
 from ._note_exchange import LIMIT
 from ._package import open_project, package_score
-from ._production_daw import PROFILE
+from ._production_daw import PROFILE, report_zero_gain, zero_gain_policy
 from ._zip import OstfpLimits, _write_stored_ostfp
 
 
@@ -56,9 +56,11 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
+    zero_floor = zero_gain_policy(opts, require)
+    mapped = []
     drums, mapping = score_daw.drum_channels(opts, require)
     ppq = opts.get("ppq", 480)
     require(type(ppq) is int and 1 <= ppq <= 960000, "invalid", "PPQ", "/options/ppq")
@@ -133,9 +135,16 @@ def convert(req, data, budget, require):
         if vol is not None:
             require(vol.get("unit") in ("decibel", "linear"), "unsupported", "VOLUME", path)
             level = float(vol.attrib["value"])
-            if vol.get("unit") == "linear":
-                require(level > 0, "unsupported", "SILENT_GAIN", path)
-                level = 20*log10(level)
+            vp = path + "/Channel/Volume/@value"
+            if vol.get("unit") == "linear" and level == 0:
+                require(zero_floor, "unsupported", "SILENT_GAIN", vp)
+                mapped.append(vp)
+                level = -100
+            else:
+                if vol.get("unit") == "linear":
+                    level = 20*log10(level)
+                # Never fold a finite source level into the reserved silence value.
+                require(not zero_floor or level != -100, "unsupported", "GAIN_FLOOR_COLLISION", vp)
         require(-100 <= level <= 24 and (pan is None or pan.get("unit") == "normalized"),
                 "unsupported", "LEVEL", path)
         channel = dict(id=identifier, kind="master" if master else "track",
@@ -287,6 +296,7 @@ def convert(req, data, budget, require):
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
     if drums:
         report.update(drumChannels=sorted(drums), drumMapping=mapping, drumTracks=sum(t["trackType"] == "drum" for t in score["tracks"]))
+    report_zero_gain(report, issues, mapped)
     timing.describe(report, rendered, sum(r["playbackMode"] == "fit" for r in regions))
     return dict(source=req["source"], target=req["target"], options=opts, report=report,
                 warnings=list(warnings.values())+issues), output
