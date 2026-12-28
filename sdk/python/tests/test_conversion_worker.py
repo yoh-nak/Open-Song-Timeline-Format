@@ -2919,20 +2919,53 @@ class Worker(unittest.TestCase):
     def test_paired_tab_voices(self):
         self._paired_tab_readback("check_adopted_tab_voices.py", b"<fret>3", ("melody", "lower"))
 
+    @unittest.skipUnless(worker.notation.pdf_version() in ("4.4.9", "4.4.10"), "needs ReportLab")
+    def test_adopted_pdf_voices(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
+
+        def request(data, tab=True):
+            selection = demo["choice"](data)
+            if not tab:
+                del selection["tablature"]
+            return dict(source=worker.CORE, target="score-pdf@1", options=dict(adoptedPart=selection))
+
+        for moving, columns in ((False, 61), (True, 62)):
+            source = demo["fixture"](moving=moving)
+            meta, pdf = convert(request(source), source)
+            self.assertTrue(pdf.startswith(b"%PDF-"))
+            report = meta["report"]
+            self.assertEqual((report["voices"], report["onsetColumns"], report["chordCount"]), (2, columns, 1))
+            self.assertEqual(report["stringFretEvents"], 78 if moving else 76)
+            self.assertFalse(report["notationRebuilt"])
+        self.failure(request(source, False), source, "unsupported", "TAB_SETTINGS_REQUIRED")
+        score = json.loads(source)
+        for e in score["notation"]["events"]:
+            e.pop("technical", None)
+        plain = json.dumps(score).encode()
+        meta, _ = convert(request(plain, False), plain)
+        self.assertEqual(meta["report"]["onsetColumns"], 62)
+        first = next(e for e in score["notation"]["events"] if e["voiceId"] == "p2:voice")
+        first["stem"] = "down"
+        wrong = json.dumps(score).encode()
+        self.failure(request(wrong, False), wrong, "unsupported", "PRINT_MARK")
+        close = demo["fixture"](close=True)
+        self.assertEqual(self.failure(request(close), close, "unsupported", "SDK.UNSUPPORTED_FORMAT"),
+                         "/notation/measures/0")
+
     def test_tab_held_string(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
         demo["check"]()
         source = demo["fixture"]()
         req = dict(source=worker.CORE, target="score-pdf@1", options=dict(adoptedPart=demo["choice"](source)))
-        self.failure(req, source, "unsupported", "TAB_PDF_VOICES")
         raw = json.loads(source)
         # Upper G4 starts a beat after the lower A3. Both positions are valid
         # independently, but string 4 cannot be reused during that held note.
         upper = [e for e in raw["notation"]["events"] if e["voiceId"] == "p2:voice"]
         upper[3]["technical"].update(stringNumber=4, fret=15)
         data = json.dumps(raw).encode()
-        for fmt in ("musicxml@4.0", "mxl@4.0"):
+        for fmt in ("musicxml@4.0", "mxl@4.0", "score-pdf@1"):
             bad = dict(req, target=fmt, options=dict(adoptedPart=demo["choice"](data)))
             self.assertEqual(self.failure(bad, data, "unsupported", "TAB_STRING_BUSY"),
                              "/notation/events/3/technical/stringNumber")

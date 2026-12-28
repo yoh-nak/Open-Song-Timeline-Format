@@ -47,6 +47,28 @@ Los candidatos revisados sin notación del perfil de reconocimiento en 4/4 se vu
 
 符合识别配置且不含记谱信息的已复核 4/4 候选乐曲可重新排版，报告返回 `notationRebuilt: true`。降音可能改写为升音。原版面不会恢复，未验证任意 PDF 的识别。
 
+<a id="two-voices"></a>
+## Two voices · 2声の採用譜面 · Dos voces · 双声部
+
+[Worker v1](../conversion-host/README.md#paired-tab) · [Python fixture](../conversion-host/check_adopted_tab_voices.py) · [Worker.test_adopted_pdf_voices](../../../sdk/python/tests/test_conversion_worker.py)
+
+- English · Bind both tracks of the adopted treble part. Voice 1 stems point up, voice 2 down. A lower entry after an eighth rest adds one column between the upper attacks. Two voices exclude ties and lyrics. Supply TAB tuning for string positions.
+- 日本語　採用したト音記号のパートに属する両トラックを指定します。上声の符尾は上、下声は下に向けます。下声が八分休符の後に入ると、上声の音符の間に1列を追加します。2声ではタイと歌詞は扱えません。弦指定があればTABの調弦も必要です。
+- Español · Seleccione ambas pistas de la parte en clave de sol. Las plicas van hacia arriba en la primera voz y hacia abajo en la segunda. La entrada tras un silencio de corchea añade una columna. Sin ligaduras ni letra a dos voces. Indique la afinación si hay cuerdas.
+- 中文 · 指定所选高音谱表的两条音轨。第一声部符干向上，第二声部向下。低声部在八分休止符后进入时，增加一列。双声部暂不支持延音线和歌词。指定弦位时需提供调弦。
+
+```python
+import runpy
+from ostf_sdk import conversion_worker as worker
+demo = runpy.run_path("examples/sdk/conversion-host/check_adopted_tab_voices.py")
+data = demo["fixture"](moving=True)
+options = dict(adoptedPart=demo["choice"](data))
+meta, pdf = worker.prepare(dict(source=worker.CORE, target="score-pdf@1", options=options), data)
+assert meta["report"]["onsetColumns"] == 62
+```
+
+Windows x64, ReportLab 4.4.10 · 16 bars, 2 pages. With a sustained bass the same part has 61 onset columns. Each column represents a distinct written start within a measure. Spacing is equal per column. Without string positions omit `tablature`. The standalone melody CLI keeps its previous limits.
+
 <a id="paired-chords"></a>
 ## TAB chords · TAB併記の和音 · Acordes con TAB · 双谱表和弦
 

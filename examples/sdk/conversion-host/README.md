@@ -543,10 +543,10 @@ For XML/MXL → Core 6 or OSTFP 1.2/2.0, TAB_SETTINGS_IN_REPORT means that the r
 
 [check_adopted_tab_voices.py](check_adopted_tab_voices.py) · MusicXML 4.0 / MXL · 480 PPQ
 
-- English · Include both track IDs. While the lower voice holds A3 on string 4, the upper voice can use strings 1–3. Reusing string 4 before release returns TAB_STRING_BUSY. Two-voice PDF returns TAB_PDF_VOICES.
-- 日本語　両方のトラックIDを指定します。下声が第4弦のA3を伸ばす間、上声は第1～3弦を使えます。第4弦を途中で使うと TAB_STRING_BUSY、2声のPDFは TAB_PDF_VOICES で止まります。
-- Español · Incluya ambos identificadores de pista. Mientras la voz grave sostiene A3 en la cuarta cuerda, la superior usa las cuerdas 1–3. Si se solapan en la cuarta, se devuelve TAB_STRING_BUSY. El PDF a dos voces devuelve TAB_PDF_VOICES.
-- 中文 · 指定两个轨道 ID。低声部在第 4 弦持续 A3 时，高声部可用第 1 至 3 弦。提前复用第 4 弦返回 TAB_STRING_BUSY。双声部 PDF 返回 TAB_PDF_VOICES。
+- English · Include both track IDs. While the lower voice holds A3 on string 4, the upper voice can use strings 1–3. Reusing string 4 before release returns TAB_STRING_BUSY. Two-voice PDF supports separate rhythms without ties or lyrics. [PDF](../score-pdf/README.md#two-voices)
+- 日本語　両方のトラックIDを指定します。下声が第4弦のA3を伸ばす間、上声は第1～3弦を使えます。第4弦を途中で使うと TAB_STRING_BUSY で停止します。2声のPDFは別々のリズムに対応し、タイと歌詞は未対応です。 [PDF](../score-pdf/README.md#two-voices)
+- Español · Incluya ambos identificadores de pista. Mientras la voz grave sostiene A3 en la cuarta cuerda, la superior usa las cuerdas 1–3. Si se solapan en la cuarta, se devuelve TAB_STRING_BUSY. El PDF a dos voces admite ritmos independientes sin ligaduras ni letra. [PDF](../score-pdf/README.md#two-voices)
+- 中文 · 指定两个轨道 ID。低声部在第 4 弦持续 A3 时，高声部可用第 1 至 3 弦。提前复用第 4 弦返回 TAB_STRING_BUSY。双声部 PDF 支持独立节奏，暂不支持延音线和歌词。 [PDF](../score-pdf/README.md#two-voices)
 
 [check_adopted_tab_chords.py](check_adopted_tab_chords.py) · C4 E4 G4 · capo 2 · 4/4 · 480 PPQ
 

@@ -1,4 +1,4 @@
-"""Checked companion staff for a single adopted treble voice."""
+"""Checked companion staff for one or two adopted treble voices."""
 from copy import deepcopy
 from fractions import Fraction
 from xml.etree import ElementTree as ET

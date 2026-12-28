@@ -10,7 +10,7 @@ chords = runpy.run_path(str(Path(__file__).with_name("check_adopted_tab_chords.p
 TAB = chords["TAB"]
 
 
-def fixture():
+def fixture(*, moving=False, close=False):
     raw = chords["fixture"]()
     picked = chords["choice"](raw)
     del picked["tablature"]
@@ -22,6 +22,21 @@ def fixture():
             "<note><pitch><step>A</step><octave>3</octave></pitch><duration>1920</duration>"
             "<voice>2</voice><type>whole</type><notations><technical><string>4</string>"
             "<fret>5</fret></technical></notations></note>"))
+    first_bar = root.find("part/measure")
+    bass = first_bar.find("note[voice='2']")
+    if close:
+        bass.find("pitch/step").text = "B"
+        bass.find("notations/technical/fret").text = "7"
+    if moving:
+        from copy import deepcopy
+        first_bar.remove(bass)
+        first_bar.append(ET.fromstring(
+            "<note><rest/><duration>240</duration><voice>2</voice><type>eighth</type></note>"))
+        for ticks, value in ((240, "eighth"), (480, "quarter"), (960, "half")):
+            attack = deepcopy(bass)
+            attack.find("duration").text = str(ticks)
+            attack.find("type").text = value
+            first_bar.append(attack)
     _, part = worker.prepare(dict(source="musicxml@4.0", target=worker.CORE), ET.tostring(root))
     first = (Path(__file__).resolve().parents[1] / "score-pdf/meadow.ostf").read_bytes()
     return _join_scores([first, part])

@@ -98,15 +98,23 @@ def convert(src, dst, data, require, options, *, original_score=None):
                 from ._notation_tab import validate
                 tab = options["adoptedPart"]["tablature"]
                 written = json.loads(data)["notation"]
-                require(dst != PDF or len(written["voices"]) == 1, "unsupported", "TAB_PDF_VOICES", "/notation/voices")
                 validate(written, tab, require)
             if dst == PDF:
-                for i, event in enumerate(json.loads(data)["notation"]["events"]):
-                    require(not any(k in event for k in ("notehead", "stem")),
+                notation = json.loads(data)["notation"]
+                stems = {}
+                if len(notation["voices"]) == 2:
+                    stems = dict(zip((v["id"] for v in notation["voices"]), ("up", "down")))
+                for i, event in enumerate(notation["events"]):
+                    require(not stems or tab or "stringNumber" not in event.get("technical", {}),
+                            "unsupported", "TAB_SETTINGS_REQUIRED", f"/notation/events/{i}/technical")
+                    matched = (event.get("kind") == "note" and event["value"]["type"] != "whole"
+                               and event.get("stem") in ("up", "down")
+                               and stems.get(event["voiceId"]) == event["stem"])
+                    require("notehead" not in event and ("stem" not in event or matched),
                             "unsupported", "PRINT_MARK", f"/notation/events/{i}")
         if dst == PDF:
             require(pdf_version() in ("4.4.9", "4.4.10"), "unsupported", "CODEC_REQUIRED", "/target")
-            payload, report = export_pdf(data, tablature=tab)
+            payload, report = export_pdf(data, tablature=tab, adopted="adoptedPart" in options)
         elif tab:
             from ._notation_tab import paired_xml
             from ._musicxml_container import pack_checked

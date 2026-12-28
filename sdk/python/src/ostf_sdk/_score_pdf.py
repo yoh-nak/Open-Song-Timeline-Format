@@ -1,5 +1,6 @@
 """Experimental A4 treble scores. ReportLab is optional and loaded only on export."""
 
+from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -103,9 +104,9 @@ def _note(c, x, y, pos, value, accidental, *, head_only=False):
         _stem(c, x, y, pos, pos, value)
 
 
-def _stem(c, x, y, low, high, value):
+def _stem(c, x, y, low, high, value, direction=0):
     if value != "whole":
-        sign = 1 if low + high < 8 else -1
+        sign = direction or (1 if low + high < 8 else -1)
         h = y + 3.5 * (low if sign > 0 else high)
         stem = x + sign*4
         tip = h + sign*(24 + 3.5*(high-low))
@@ -145,7 +146,50 @@ def _level(event):
     return pos
 
 
-def export_pdf(data, *, tablature=None):
+def _voice_columns(events, companions, directions, fingers, bar, rest_shifts):
+    """Sort attacks by exact written time, leaving sustained notes in their own voice."""
+    def onset(e):
+        q = e["offsetQuarter"]
+        return Fraction(q["numerator"], q["denominator"])
+
+    events.sort(key=lambda e: (onset(e), -directions[e["voiceId"]]))
+    columns = {}
+    previous = None
+    index = -1
+    for event in events:
+        start = onset(event)
+        if previous is None or start != onset(previous):
+            index += 1
+        else:
+            # Move rests by whole staff spaces when the opposite voice
+            # extends into their usual position. Keep space for the TAB below.
+            def levels(e):
+                return [_level(n) for n in companions.get(e["id"], [e])]
+
+            upper = min(levels(previous)) if previous["kind"] != "rest" else None
+            lower = max(levels(event)) if event["kind"] != "rest" else None
+            crowded = False
+            if upper is not None and lower is not None:
+                crowded = upper - lower < 2
+            elif lower is not None:
+                shift = 14 + 7*max(0, (lower-2)//2)
+                rest_shifts[previous["id"]] = shift
+                crowded = shift > 42
+            elif upper is not None:
+                shift = 14 + 7*max(0, (6-upper)//2)
+                rest_shifts[event["id"]] = -shift
+                crowded = shift > 42
+            if (crowded or directions[previous["voiceId"]] != 1
+                    or directions[event["voiceId"]] != -1
+                    or (previous["id"] in fingers and event["id"] in fingers)):
+                raise SdkError("SDK.UNSUPPORTED_FORMAT", "Overlapping voice marks in two-voice PDF.",
+                               pointer=f"/notation/measures/{bar}")
+        columns[event["id"]] = index
+        previous = event
+    return columns
+
+
+def export_pdf(data, *, tablature=None, adopted=False):
     try:
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfbase import pdfmetrics
@@ -154,8 +198,13 @@ def export_pdf(data, *, tablature=None):
         raise SdkError("SDK.UNSUPPORTED_FORMAT", "PDF export requires the optional pdf extra (ReportLab).") from None
     raw, rebuilt = _written(data)
     score, lyrics, title, bpm, meters = _score(raw)
-    _require(len(score["voices"]) == len(score["staves"]) == len(score["parts"]) == 1,
-             "PDF export supports one treble staff and one voice.")
+    duo = adopted and len(score["voices"]) == 2
+    _require(len(score["staves"]) == len(score["parts"]) == 1 and (duo or len(score["voices"]) == 1),
+             "Two voices require one adopted treble staff.")
+    directions = {}
+    if duo:
+        _require(not score["spans"] and not lyrics, "Two-voice PDF cannot place ties or lyrics.")
+        directions = dict(zip((v["id"] for v in score["voices"]), (1, -1)))
     _require(all(len(m) == 2 and m[1] == 4 and m[0] in (3, 4) for m in meters.values()),
              "Expected 3/4 or 4/4.")
     _require(all(s["kind"] == "tie" for s in score["spans"]), "PDF tuplets are not supported.")
@@ -182,8 +231,8 @@ def export_pdf(data, *, tablature=None):
     groups = {}
     companions = {}
     for e in score["events"]:
-        _require(("chordGroup" not in e or tablature) and e["value"]["type"] in ("whole", "half", "quarter", "eighth"),
-                 "PDF supports whole to eighth values and requires paired TAB for chords.")
+        _require(("chordGroup" not in e or tablature or duo) and e["value"]["type"] in ("whole", "half", "quarter", "eighth"),
+                 "PDF supports whole to eighth values and requires paired TAB or two adopted voices for chords.")
         _require(pdfmetrics.stringWidth(words.get(e["id"], ""), font, 10) <= 24, "Lyric exceeds its column.")
         if "chordGroup" in e:
             group = groups.setdefault(e["chordGroup"], [])
@@ -197,23 +246,32 @@ def export_pdf(data, *, tablature=None):
     for group in groups.values():
         levels = sorted(_level(e) for e in group)
         _require(2 <= len(group) <= 8 and all(b-a >= 2 for a, b in zip(levels, levels[1:])),
-                 "Paired PDF chords need at least a third between heads.")
+                 "PDF chords need at least a third between heads.")
         _require(all(e["value"] == group[0]["value"] and e["id"] not in starts
                      and e["id"] not in stops and e["id"] not in fingers and e["id"] not in words
                      for e in group), "Unsupported chord tie, fingering, lyric or value.")
     # Equal columns guarantee space for accidentals, flags and lyric text.
     rows = []
+    columns = {}
+    counts = []
+    rest_shifts = {}
     for i, events in enumerate(bars.values()):
         # Reserve a full column for each indication, independently of the
         # sounding pitch. Fail before creating a PDF if a bar cannot fit.
-        column = 32
+        if duo:
+            positions_in_bar = _voice_columns(events, companions, directions, fingers, i, rest_shifts)
+            columns.update(positions_in_bar)
+            counts.append(len(set(positions_in_bar.values())))
+        else:
+            counts.append(len(events))
+        column = 36 if duo else 32
         for event in events:
             key = event["id"]
             if key in positions and not tablature:
                 column = max(column, 25 + pdfmetrics.stringWidth(positions[key][1], "Helvetica", 8))
             if key in fingers:
                 column = max(column, 8 + pdfmetrics.stringWidth(fingers[key], font, 10))
-        minimum = max(110, column*len(events)+12) + (22 if i in meters else 0)
+        minimum = max(110, column*counts[i]+12) + (22 if i in meters else 0)
         _require(minimum <= right-left-30, "Playing indications exceed the available bar width.")
         if not rows or sum(b[2] for b in rows[-1])+minimum > right-left-30:
             rows.append([])
@@ -234,11 +292,11 @@ def export_pdf(data, *, tablature=None):
     y = 0
     for row in rows:
         marked = any(e["id"] in (fingers if strings else marks) for _, events, _ in row for e in events)
-        y -= (134 if marked else 112) + depth
+        y -= (134 if marked else 112) + depth + (35 if duo else 0)
         new_page = y < 80 + depth
         if new_page:
             pages += 1
-            y = height - (199 if marked else (183 if strings else 174))
+            y = height - (199 if marked else (183 if strings else 174)) - (25 if duo else 0)
         layout.append((pages, new_page, y))
     for row, (page, new_page, y) in zip(rows, layout):
         if new_page:
@@ -281,18 +339,28 @@ def export_pdf(data, *, tablature=None):
                 for j, number in enumerate(meters[i]):
                     c.drawCentredString(x+8, y+15-14*j, str(number))
                 x += 22
-            step = (end-x)/len(events)
+            step = (end-x)/counts[i]
             accidentals = {}
-            for j, event in enumerate(events):
-                cx = x+(j+.5)*step
-                chord = companions.get(event["id"])
-                accidental_count = 0
-                for member in chord or [event]:
-                    event = member
+            last_column = None
+            for j, attack in enumerate(events):
+                column = columns.get(attack["id"], j)
+                if column != last_column:
+                    accidental_count = 0
+                    last_column = column
+                cx = x+(column+.5)*step
+                chord = companions.get(attack["id"])
+                direction = directions.get(attack["voiceId"], 0)
+                for event in chord or [attack]:
                     key, value = event["id"], event["value"]["type"]
                     if event["kind"] == "rest":
-                        _rest(c, cx, y, value)
-                        pos = 5
+                        shift = rest_shifts.get(key, 14*direction)
+                        if duo and value in ("whole", "half"):
+                            baseline = shift + (21 if value == "whole" else 14)
+                            if not 0 <= baseline <= 28:
+                                c.setLineWidth(.7)
+                                c.line(cx-6, y+baseline, cx+6, y+baseline)
+                        _rest(c, cx, y+shift, value)
+                        pos = 5+shift/3.5
                     else:
                         pos = _level(event)
                         pitch = event["writtenPitch"]
@@ -303,10 +371,12 @@ def export_pdf(data, *, tablature=None):
                         if mark is not None:
                             accidental_count += 1
                             _require(accidental_count <= 1, "Multiple simultaneous accidentals need extra columns.")
-                        _note(c, cx, y, pos, value, mark, head_only=bool(chord))
+                        _note(c, cx, y, pos, value, mark, head_only=duo or bool(chord))
+                        if duo and not chord:
+                            _stem(c, cx, y, pos, pos, value, direction)
                         if key in fingers:
                             c.setFont(font, 10)
-                            c.drawCentredString(cx, y+58, fingers[key])
+                            c.drawCentredString(cx, y+(78 if duo else 58), fingers[key])
                         if strings:
                             pos_info = marks[key]
                             level = y-52-11*(pos_info["stringNumber"]-1)
@@ -335,7 +405,7 @@ def export_pdf(data, *, tablature=None):
                         c.circle(cx+8+d*4, y+(pos if pos % 2 else pos+1)*3.5, 1.15, stroke=0, fill=1)
                 if chord:
                     levels = [_level(e) for e in chord]
-                    _stem(c, cx, y, min(levels), max(levels), value)
+                    _stem(c, cx, y, min(levels), max(levels), value, direction)
             x = end
             c.setLineWidth(.8)
             if i == len(bars)-1:
@@ -354,6 +424,7 @@ def export_pdf(data, *, tablature=None):
              "Incomplete PDF or unexpected page count.")
     return payload, dict(reportVersion=1, operation="export-pdf", pages=pages, measures=len(bars),
                          structureChecked=True,
+                         **(dict(voices=2, onsetColumns=sum(counts)) if duo else {}),
                          **(dict(chordCount=len(groups)) if groups else {}),
                          **(dict(fingeringEvents=len(fingers), stringFretEvents=len(positions)) if marks else {}),
                          notationRebuilt=rebuilt, sourceSha256=sha256(data).hexdigest(),

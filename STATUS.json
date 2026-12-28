@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionTwoVoicePdfV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d5183c61896f22e5e579ef0d948c96a624253a14",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "49f66b77a2f6c2837af4412fd1b229e4557433a4a3e5d3a6f312b70aa3af7350",
+    "localImportZipSha256": "48eda99674b9a69991a7a50b42cb86b00c4d49d3728bec07d061fa919e99987c",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_score_pdf,_notation_worker}.py print one or two adopted treble voices, optional TAB, exact shared onset columns, separate stem and rest directions. No change to standalone melody CLI.",
+    "checks": [
+      "Windows x64 installed wheel: 136 worker, 10 CLI, 5 render, 7 PDF and 13 catalog tests passed. Worker.test_adopted_pdf_voices checks 61 vs 62 columns, early refusal of crowded heads, mismatching stems and missing tuning. Previous single-note and chord XML and PDF samples unchanged byte for byte.",
+      "examples/sdk/conversion-host/check_adopted_tab_voices.py moving=True, temporary import ZIP and simulated host selection matched C++20 via Core 6 and OSTFP 1.2/2.0 on nine exports and six imports. ReportLab 4.4.10. pypdf two pages, Poppler visual inspection of opening bars with and without TAB despite Symbol and ArialUnicode font warnings."
+    ],
+    "remaining": "Two-voice ties and lyrics not printed. XML paired import limited to exact SDK output. Host retains tuning. Consumer still pins 6cd49f4f with native writers in MainComponent.cpp 5727-5735. GUI, playback and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare tie endpoints by written voice across system breaks and check clearance for lyrics."
+  },
   "conversionTabVoicesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "1b798e5c147acb759748af320ec7dc857510e7d4",
