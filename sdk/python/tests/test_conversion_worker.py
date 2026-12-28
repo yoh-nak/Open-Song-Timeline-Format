@@ -1469,6 +1469,51 @@ class Worker(unittest.TestCase):
             pkg = worker.midi_project.store_legacy(json.dumps(changed).encode(), "take", "Song", worker.LIMIT)
             self.failure(back, pkg, "unsupported", code)
 
+    def test_notation_phrase_selection(self):
+        src = "ostfp@1.2.0"
+        req = dict(source=src, target="musicxml@4.0", options=dict(lyricSource="phrases"))
+        raw = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
+        _, original = convert(dict(source="musicxml@4.0", target=src), raw)
+        _, data = convert(dict(source=src, target="ostf@5.2.0"), original)
+        score = json.loads(data)
+        words = score["lyrics"]
+        words["phrases"][0]["text"] = "青空"
+
+        def package():
+            return worker.midi_project.store_legacy(json.dumps(score).encode(), "test", "Score", worker.LIMIT)
+
+        self.failure(req, package(), "unsupported", "PHRASE_SPLIT_REQUIRED")
+        self.failure(dict(req, options=dict(syncLyrics=True)), package(), "unsupported", "LYRIC_BINDING")
+        self.failure(dict(req, options=dict(lyricSource="unknown")), package(), "invalid", "LYRIC_SOURCE")
+        ids = [u["id"] for u in words["units"][:2]]
+        mapping = dict(zip(ids, "空青"))
+        req["options"]["phraseUnits"] = mapping
+        self.failure(req, package(), "invalid", "PHRASE_TEXT")
+        mapping.update(zip(ids, "青空"))
+        mapping["unknown"] = "余"
+        self.failure(req, package(), "invalid", "PHRASE_UNITS")
+        del mapping["unknown"]
+        words["units"].reverse()
+        for fmt in ("musicxml@4.0", "mxl@4.0"):
+            h, output = convert(dict(req, target=fmt), package())
+            self.assertEqual(h["report"]["conflictingPhrases"], 1)
+            self.assertIn("LYRIC_SOURCE_SELECTED", {item["code"] for item in h["warnings"]})
+            _, back = convert(dict(source=fmt, target=worker.CORE), output)
+            lines = json.loads(back)["notation"]["lyrics"]
+            self.assertEqual([lines[i]["components"][0]["text"] for i in (0, 2)], ["青", "空"])
+            self.assertEqual(lines[1], score["notation"]["lyrics"][1])
+            _, sung = convert(dict(req, target=fmt, options=dict(lyricSource="units")), package())
+            self.assertEqual(sung, convert(dict(source=src, target=fmt), original)[1])
+        words["units"][-1]["pronunciation"] = "a"
+        self.failure(req, package(), "unsupported", "LYRIC_READING")
+        readings = dict(req, options=dict(lyricSource="readings"))
+        h, out = convert(readings, package())
+        self.assertIn(b">a<", out)
+        self.assertEqual(h["report"]["projectedReadings"], 1)
+        self.assertIn("READINGS_AS_TEXT", {item["code"] for item in h["warnings"]})
+        words["units"][-1]["phonetics"] = []
+        self.failure(readings, package(), "unsupported", "LYRIC_READING")
+
     def test_notation_lyric_sync(self):
         src = "ostfp@1.2.0"
         req = dict(source=src, target="musicxml@4.0", options=dict(syncLyrics=True))

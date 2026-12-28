@@ -6,6 +6,61 @@ from ._musicxml_lyrics import vocal_data, _string
 from ._musicxml_parts import _bind, _join_scores, _split_scores
 
 
+def select_text(lyrics, options, require):
+    """Select one text projection without inferring syllable boundaries."""
+    source = options.get("lyricSource")
+    require(source in ("units", "phrases", "readings"), "invalid", "LYRIC_SOURCE", "/options/lyricSource")
+    splits = options.get("phraseUnits", {})
+    require(isinstance(splits, dict) and (source == "phrases" or "phraseUnits" not in options)
+            and all(isinstance(k, str) and _string(v) for k, v in splits.items()),
+            "invalid", "PHRASE_UNITS", "/options/phraseUnits")
+    used = set()
+    groups = defaultdict(list)
+    readings = 0
+    for i, unit in enumerate(lyrics["units"]):
+        path = f"/lyrics/units/{i}"
+        require(_string(unit["text"]), "invalid", "LYRIC_TEXT", path)
+        require("phonetics" not in unit and ("pronunciation" not in unit or source == "readings"),
+                "unsupported", "LYRIC_READING", path)
+        if "pronunciation" in unit:
+            reading = unit.pop("pronunciation")
+            require(_string(reading), "invalid", "LYRIC_READING", path)
+            unit["text"] = reading
+            readings += 1
+        groups[unit["phraseId"]].append(unit)
+    # Explicit segments follow the existing sung alignment order, even if
+    # units were serialized in a different order by a host.
+    positions = {}
+    for i, row in enumerate(lyrics["alignments"]):
+        require(len(row["unitIds"]) == 1 and row["unitIds"][0] not in positions,
+                "unsupported", "LYRIC_TARGET", f"/lyrics/alignments/{i}")
+        positions[row["unitIds"][0]] = i
+    conflicts = []
+    for i, phrase in enumerate(lyrics["phrases"]):
+        path = f"/lyrics/phrases/{i}"
+        units = groups[phrase["id"]]
+        require(units and _string(phrase["text"]), "unsupported", "LYRIC_BINDING", path)
+        require(all(u["id"] in positions for u in units), "unsupported", "LYRIC_BINDING", path)
+        units.sort(key=lambda u: positions[u["id"]])
+        sung = "".join(u["text"] for u in units)
+        if sung == phrase["text"]:
+            continue
+        conflicts.append(path)
+        if source != "phrases":
+            phrase["text"] = sung
+        elif len(units) == 1:
+            units[0]["text"] = phrase["text"]
+        else:
+            require(all(u["id"] in splits for u in units), "unsupported", "PHRASE_SPLIT_REQUIRED", path)
+            require("".join(splits[u["id"]] for u in units) == phrase["text"],
+                    "invalid", "PHRASE_TEXT", path)
+            for unit in units:
+                unit["text"] = splits[unit["id"]]
+                used.add(unit["id"])
+    require(used == set(splits), "invalid", "PHRASE_UNITS", "/options/phraseUnits")
+    return conflicts, readings
+
+
 def detach(score, require):
     lyrics = score["lyrics"]
     for i, unit in enumerate(lyrics["units"]):

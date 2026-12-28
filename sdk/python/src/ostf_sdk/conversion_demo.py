@@ -49,6 +49,8 @@ def main():
     parser.add_argument("--sync-note-timing", action="store_true")
     parser.add_argument("--sync-note-set", action="store_true")
     parser.add_argument("--sync-lyrics", action="store_true")
+    parser.add_argument("--lyric-source", choices=["units", "phrases", "readings"])
+    parser.add_argument("--phrase-unit", nargs=2, action="append", metavar=("UNIT_ID", "TEXT"))
     parser.add_argument("--fallback-bpm", type=int)
     daw = parser.add_mutually_exclusive_group()
     daw.add_argument("--score-daw", action="store_true")
@@ -102,6 +104,12 @@ def main():
                 fields["options"]["primaryTrackId"] = args.primary_track
             if args.voice:
                 fields["options"]["voiceIds"] = args.voice
+        if args.lyric_source:
+            fields.setdefault("options", {})["lyricSource"] = args.lyric_source
+        if args.phrase_unit:
+            if args.lyric_source != "phrases" or len(dict(args.phrase_unit)) != len(args.phrase_unit):
+                parser.error("--phrase-unit requires --lyric-source phrases and distinct unit IDs")
+            fields.setdefault("options", {})["phraseUnits"] = dict(args.phrase_unit)
         if args.sync_lyrics:
             fields.setdefault("options", {})["syncLyrics"] = True
         if args.sync_note_set:

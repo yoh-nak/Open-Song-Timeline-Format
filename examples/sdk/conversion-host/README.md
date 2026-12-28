@@ -475,6 +475,13 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 ### notation-project-v1
 
+`python -m ostf_sdk.conversion_demo CLIENT edited.ostfp ostfp@1.2.0 musicxml@4.0 --lyric-source phrases --phrase-unit p1:unit:0:0 青 --phrase-unit p1:unit:0:1 空 --accept-loss`
+
+- EN · In an edited copy of the choir example, the first displayed phrase is now 青空. Choose `phrases` and give one text per unit in the changed phrase. `units` retains the sung syllables instead. `readings` renders pronunciation as visible text, falling back to the sung text. Keep the original for the alternate text and phonetics.
+- 日本語 · 合唱例の1番の表示歌詞を「青空」に変更した場合、`phrases` と歌唱単位ごとの「青」「空」を指定します。`units` を選ぶと元の歌唱用の文字を使います。`readings` は読みがあれば読みを、なければ歌唱用の文字を表示します。別の表記や発音情報を残すには原本を保管してください。
+- ES · Si la primera frase visible del coro cambia a 青空, elija `phrases` y asigne 青 y 空 a sus unidades. `units` usa el texto cantado. `readings` muestra la pronunciación o, si falta, el texto cantado. Conserve el original para las demás representaciones.
+- 中文 · 合唱示例的第一段显示歌词改成「青空」后，选择 `phrases` 并分别指定「青」「空」。`units` 使用原演唱文字。`readings` 将读音显示为歌词，无读音时使用演唱文字。请保留原文件中的其他写法和发音信息。
+
 `python -m ostf_sdk.conversion_demo CLIENT edited.ostfp ostfp@1.2.0 musicxml@4.0 --sync-lyrics --sync-note-set --accept-loss`
 
 - EN · Use `syncLyrics` to copy edited plain text from aligned singing units into written verses. Add `syncNoteSet` for inserted notes. Review changed and added lyrics and keep the original phrase grouping in the source project. Distinct pronunciation data blocks this projection.

@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationPhraseV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "bbb0187a4e470192b83fa7dce08482a34fd1a08b",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "d9b227d7e65b22c252a31f714c51e3bd4559d135e964b3d052bcd6a42560924e",
+    "localImportZipSha256": "161277b92d9a3c40e9dec2b075eae264e7aede0412cb6f662df2255bbca3fe0e",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_notation_words.py and _notation_project.py add lyricSource and phraseUnits for generated OSTFP 1.2 to XML/MXL. Existing lyric position figures apply because note gates and verse targets stay fixed. New example in examples/sdk/conversion-host/README.md#notation-project.",
+    "checks": [
+      "Windows x64 installed wheel with optional libraries: 93 worker, 10 CLI, 5 render and 13 catalog tests. test_notation_phrase_selection covers explicit split, reversed unit array, incomplete, extra and mismatched segments, readings and refusal of phonetics.",
+      "a0ea243 OstfpPreview.cpp editDisplayPhrase and writeOstfpPreview changed six phrases without changing units or written notation. Tested both unit and display choices plus three previous editVocalNote reading saves. Temporary file host and C++20 client matched 30 XML/MXL transfers by text, voice, target note pitch, position, duration and timeline. Source bytes unchanged."
+    ],
+    "remaining": "One displayed representation per verse. No separate pronunciation or phonetic symbols preserved. GUI and macOS arm64 unverified. PDF recognition excluded. Host defaults unchanged.",
+    "next": "Compare the remaining native MusicXML file routes and their input coverage before replacing application defaults."
+  },
   "conversionNotationLyricsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "bbca13a9d60a644b8828f2aeaf9f6bd0f3d57173",
