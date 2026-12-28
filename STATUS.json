@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionAssignedPartsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "219658a96ff9dfef1196139f40a922f8d724bdb6",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "f165f02c36930afd983cf10d57db18a646d47778d126cb704b1f1980e921bf07",
+    "localImportZipSha256": "431f079764dd10787d83adbe9cfdf57598be1c21258ac8e3b0d4f3d0315172ac",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_notation_worker,_notation_project}.py keep one optional pitched definition per aligned part. Route by part and track IDs. Retain existing single-part report when selecting one part.",
+    "checks": [
+      "Windows x64 installed wheel: 145 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_assigned_parts exercises same-name instruments with 3 and 16 or omitted and 16. MusicXML 4.0 XSD verified on two and eight parts. Eight-part XML matched through Core and OSTFP 1.2/2.0. Each of the eight selections validated separately with channels 1, absent, 3, 4, 5, 10, 15, 16.",
+      "examples/sdk/conversion-host/check_adopted_tab_voices.py assigned_parts: nine exports of the second adopted part and six imports with first channel omitted matched isolated host script and C++20. Synthetic fixtures."
+    ],
+    "remaining": "One pitched instrument per part, no mixed percussion or independent routing within one part. OSTFP 1.2 maximum eight tracks. Consumer pins 6cd49f4f with native writers at MainComponent.cpp 5727-5740. Editor adoption and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare pitched and percussion parts in the same MusicXML score and verify independent slot references."
+  },
   "conversionPitchedInstrumentV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "f8c73efb03639afbd2adec3e29023a7578b4c2ca",

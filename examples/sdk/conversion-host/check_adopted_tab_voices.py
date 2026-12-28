@@ -128,6 +128,21 @@ def pitched(xml, channel=16):
     return ET.tostring(tree, encoding="utf-8", xml_declaration=True)
 
 
+def assigned_parts(raw, channels=(3, 16)):
+    """Keep unassigned positions. Use identical names to test ID-based routing."""
+    _, xml = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0"), raw)
+    root = ET.fromstring(xml)
+    for part, channel in zip(root.findall("part-list/score-part"), channels, strict=True):
+        if channel is None:
+            continue
+        key = part.get("id")+"-instrument"
+        definition = ET.SubElement(part, "score-instrument", id=key)
+        ET.SubElement(definition, "instrument-name").text = "弦 & Lead"
+        mapping = ET.SubElement(part, "midi-instrument", id=key)
+        ET.SubElement(mapping, "midi-channel").text = str(channel)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
 def check():
     raw = fixture()
     _, xml = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0",

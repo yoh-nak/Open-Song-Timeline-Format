@@ -547,13 +547,28 @@ Invalid settings return TAB_SETTINGS, TAB_CAPO or TAB_TUNING. Unsupported positi
 - Español · Las voces de una parte melódica pueden compartir instrumento y canal MIDI. El PDF imprime el nombre de la parte y omite el enrutamiento.
 - 中文　一个有音高声部中的两条声线可共用乐器和 MIDI 通道。PDF 只印分谱名称，不保存路由。
 
+<a id="assigned-parts"></a>
+- English · Each of 1–8 pitched parts may have its own channel or omit the assignment. Both voices in a part share it.
+- 日本語　音高のある1～8パートに個別の楽器とチャンネルを割り当てられます。未指定のパートも保持します。同じパートの2声は共通の設定です。
+- Español · Cada una de las 1–8 partes melódicas puede tener su propio canal o quedar sin asignar. Ambas voces de la parte comparten el canal.
+- 中文　1–8 个有音高分谱可分别指定乐器和通道，也可留空。同一分谱的两条声线共用设置。
+
+For multiple parts read `report.pitchedInstruments` with one-based `part`,
+`id`, `name` and `channel` for each assigned part only. Match IDs, even
+when names coincide. Pass the saved score digest and exact track IDs to
+`adoptedPart` to export just that part. Single-part output keeps the existing
+`pitchedInstrument` field. The legacy OSTFP 1.2 route allows eight tracks total.
+The example `assigned_parts(raw, (None, 16))` leaves part 1 unassigned and
+routes both voices of part 2 to channel 16. Test with
+`python sdk/python/tests/test_conversion_worker.py Worker.test_assigned_parts`.
+
 Worker v1 maps one score-instrument and its matching midi-instrument to
 `notation.instruments`, `parts[0].instrumentIds` in notation and each track's
 `midi = {"mode":"singleChannel","channel":16}`. Read `report.pitchedInstrument`
 (id, name, channel) on import and export. An explicit pitched channel 10
 does not imply percussion. PDF reports PRINT_NO_ROUTING. Keep the source
-and use the existing editor for multiple instruments, program changes or
-independent routing (PITCHED_INSTRUMENT, ROUTING). MIDI_CHANNEL rejects
+and use the existing editor for multiple instruments per part, program changes or
+independent routing within a part (PITCHED_INSTRUMENT, ROUTING). MIDI_CHANNEL rejects
 numbers outside 1–16. This scope applies to the worker, including OSTFP
 1.2 and 2.0. The standalone CLI is unchanged.
 

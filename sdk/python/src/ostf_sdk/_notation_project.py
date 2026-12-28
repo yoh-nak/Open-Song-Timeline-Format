@@ -29,8 +29,11 @@ def project_fields(score, writing, require):
     drums = len(score["tracks"]) == 1 and score["tracks"][0].get("trackType") == "drum"
     fields = {"song", "timeline", "tracks", "harmony", "soundSlots", "resources", "lyrics", "notation", "ppq"}
     require(set(score) == fields | {"format", "version"} and not score["resources"] and (drums or not score["soundSlots"])
-            and score["notation"]["profileVersion"] == "1.0.0" and 1 <= len(score["tracks"]) <= 8,
+            and score["notation"]["profileVersion"] == "1.0.0" and 1 <= len(score["tracks"]) <= 8
+            and 1 <= len(score["notation"]["parts"]) <= 8,
             "unsupported", "NOTATION_SUBSET", "/score")
+    routed = {i for index, definition in enumerate(score["notation"]["parts"])
+              if "instrumentIds" in definition and not drums for i, _ in notation._lanes(score, index)}
     for i, part in enumerate(score["tracks"]):
         path = f"/tracks/{i}"
         channel = dict(mode="singleChannel", channel=i+1)
@@ -38,7 +41,7 @@ def project_fields(score, writing, require):
             require(part.get("midi") == dict(mode="singleChannel", channel=10),
                     "unsupported", "ROUTING", path)
             continue
-        explicit = "instruments" in score["notation"]
+        explicit = i in routed
         require(part.get("trackType") == "melodic" and (explicit or
                 part.get("midi") == (None if writing else channel)), "unsupported", "ROUTING", path)
         if not explicit and writing:

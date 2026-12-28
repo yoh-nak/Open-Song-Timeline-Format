@@ -62,6 +62,9 @@ def _adopted(data, score, choice, require, original):
     else:
         # Only the checked multipart profile defines these prefixes. Display
         # names and track ordinals alone are not a binding.
+        bindings = _plain_score(score, require)
+        if bindings:
+            data = json.dumps(score, separators=(",", ":")).encode()
         base, steps, marks = split_steps(data)
         selected = _split_scores(base)[index]
         prefix = f"p{index+1}:"
@@ -69,6 +72,10 @@ def _adopted(data, score, choice, require, original):
             local = json.loads(selected)
             local["timeline"] = score["timeline"]
             local["harmony"] = score["harmony"]
+            selected = json.dumps(local, separators=(",", ":")).encode()
+        if bindings and bindings[index]:
+            local = json.loads(selected)
+            _attach(local, [bindings[index]], require)
             selected = json.dumps(local, separators=(",", ":")).encode()
     expected = [prefix + t["id"] for t in json.loads(selected)["tracks"]]
     require(sorted(ids) == sorted(expected), "unsupported", "PART_TRACKS", path+"/trackIds")
@@ -87,15 +94,28 @@ def _pitched_binding(key, name, channel, require):
 
 
 def _take_instrument(root, require):
-    """Detach exactly one pitched part-wide definition on the private tree."""
+    """Keep unassigned parts in place. Never associate instruments by display name."""
     definitions = root.findall("part-list/score-part")
     if root.find(".//unpitched") is not None or not any(
             d.find("midi-instrument") is not None for d in definitions):
         return None
     path = "/score-partwise/part-list/score-part"
-    require(len(definitions) == len(root.findall("part")) == 1,
+    require(1 <= len(definitions) == len(root.findall("part")) <= 8,
             "unsupported", "PITCHED_INSTRUMENT", path)
-    part = definitions[0]
+    used = {p.get("id") for p in definitions} | {f"P{i+1}" for i in range(len(definitions))}
+    result = []
+    for i, part in enumerate(definitions, 1):
+        if part.find("midi-instrument") is None:
+            result.append(None)
+            continue
+        item = _take_definition(part, require, f"{path}[{i}]")
+        require(item["id"] not in used, "invalid", "PITCHED_INSTRUMENT", f"{path}[{i}]")
+        used.add(item["id"])
+        result.append(item)
+    return result
+
+
+def _take_definition(part, require, path):
     require([child.tag for child in part] == ["part-name", "score-instrument", "midi-instrument"],
             "unsupported", "PITCHED_INSTRUMENT", path)
     _, instrument, midi = part
@@ -115,34 +135,73 @@ def _take_instrument(root, require):
     return result
 
 
+def _lanes(score, index):
+    prefix = f"p{index+1}:" if len(score["notation"]["parts"]) > 1 else ""
+    return [(i, t) for i, t in enumerate(score["tracks"]) if t["id"].startswith(prefix)]
+
+
+def _attach(score, bindings, require):
+    notation = score["notation"]
+    require(len(bindings) == len(notation["parts"]), "failed", "READBACK", "/notation/parts")
+    notation["instruments"] = []
+    for index, binding in enumerate(bindings):
+        if binding:
+            notation["instruments"].append(dict(id=binding["id"], name=binding["name"]))
+            notation["parts"][index]["instrumentIds"] = [binding["id"]]
+            for _, track in _lanes(score, index):
+                track["midi"] = dict(mode="singleChannel", channel=binding["channel"])
+
+
 def _plain_score(score, require):
     notation = score.get("notation", {})
     if "instruments" not in notation or any(t.get("trackType") == "drum" for t in score["tracks"]):
         return None
     items = notation["instruments"]
-    require(isinstance(items, list) and len(items) == len(notation["parts"]) == 1
-            and isinstance(items[0], dict) and set(items[0]) == {"id", "name"}
-            and notation["parts"][0].get("instrumentIds") == [items[0]["id"]]
-            and score["tracks"], "unsupported", "PITCHED_INSTRUMENT", "/notation/instruments")
-    routing = score["tracks"][0].get("midi")
-    require(isinstance(routing, dict) and set(routing) == {"mode", "channel"}
-            and routing["mode"] == "singleChannel", "unsupported", "ROUTING", "/tracks/0/midi")
-    binding = _pitched_binding(items[0]["id"], items[0]["name"], routing["channel"], require)
-    for i, track in enumerate(score["tracks"]):
-        require(track.get("trackType") == "melodic" and track.get("midi") == routing
-                and type(track["midi"]["channel"]) is int, "unsupported", "ROUTING", f"/tracks/{i}/midi")
-        del track["midi"]
-    del notation["parts"][0]["instrumentIds"], notation["instruments"]
-    return binding
+    parts = notation["parts"]
+    path = "/notation/instruments"
+    require(isinstance(items, list) and 1 <= len(items) <= len(parts) <= 8,
+            "unsupported", "PITCHED_INSTRUMENT", path)
+    require(len(score["tracks"]) <= 2*len(parts), "unsupported", "ROUTING", "/tracks")
+    used = {f"P{i+1}" for i in range(len(parts))}
+    bindings = []
+    pos = 0
+    for index, part in enumerate(parts):
+        lanes = _lanes(score, index)
+        if "instrumentIds" not in part:
+            require(all("midi" not in t for _, t in lanes), "unsupported", "ROUTING", f"/notation/parts/{index}")
+            bindings.append(None)
+            continue
+        require(pos < len(items) and lanes, "unsupported", "PITCHED_INSTRUMENT", path)
+        item = items[pos]
+        pos += 1
+        require(isinstance(item, dict) and set(item) == {"id", "name"}
+                and part["instrumentIds"] == [item["id"]] and isinstance(item["id"], str)
+                and item["id"] not in used, "unsupported", "PITCHED_INSTRUMENT", path)
+        used.add(item["id"])
+        routing = lanes[0][1].get("midi")
+        for i, track in lanes:
+            require(track.get("trackType") == "melodic" and isinstance(routing, dict)
+                    and set(routing) == {"mode", "channel"} and routing["mode"] == "singleChannel"
+                    and track.get("midi") == routing and type(track["midi"]["channel"]) is int,
+                    "unsupported", "ROUTING", f"/tracks/{i}/midi")
+            del track["midi"]
+        bindings.append(_pitched_binding(item["id"], item["name"], routing["channel"], require))
+        del part["instrumentIds"]
+    require(pos == len(items), "unsupported", "PITCHED_INSTRUMENT", path)
+    del notation["instruments"]
+    return bindings
 
 
 def _instrument_xml(xml, binding, require):
     from xml.etree import ElementTree as ET
     tree = read_xml(xml)
-    part = tree.find("part-list/score-part")
-    for tag, field, value in (("score-instrument", "instrument-name", binding["name"]),
-                              ("midi-instrument", "midi-channel", str(binding["channel"]))):
-        ET.SubElement(ET.SubElement(part, tag, id=binding["id"]), field).text = value
+    parts = tree.findall("part-list/score-part")
+    require(len(parts) == len(binding), "failed", "READBACK", "/score-partwise/part-list")
+    for part, item in zip(parts, binding):
+        if item:
+            for tag, field, value in (("score-instrument", "instrument-name", item["name"]),
+                                      ("midi-instrument", "midi-channel", str(item["channel"]))):
+                ET.SubElement(ET.SubElement(part, tag, id=item["id"]), field).text = value
     output = ET.tostring(tree, encoding="utf-8", xml_declaration=True)
     require(len(output) <= 1048576, "limit", "SCORE_SIZE", "/")
     replay = read_xml(output)
@@ -288,10 +347,7 @@ def convert(src, dst, data, require, options, *, original_score=None):
             report.update(tablature=tab, alternateStaffChecked=True, sourceSha256=sha256(data).hexdigest())
         if binding:
             score = json.loads(payload)
-            score["notation"]["instruments"] = [dict(id=binding["id"], name=binding["name"])]
-            score["notation"]["parts"][0]["instrumentIds"] = [binding["id"]]
-            for track in score["tracks"]:
-                track["midi"] = dict(mode="singleChannel", channel=binding["channel"])
+            _attach(score, binding, require)
             payload = json.dumps(score, separators=(",", ":")).encode()
             require(_plain_score(score, require) == binding, "failed", "READBACK", "/notation/instruments")
         if defaults:
@@ -315,7 +371,11 @@ def convert(src, dst, data, require, options, *, original_score=None):
             warnings.append(dict(code="EXCLUDED_PARTS", path="/notation/parts"))
             losses.append("unselected parts")
     if binding:
-        report.update(pitchedInstrument=binding, sourceSha256=sha256(data if src != CORE else source).hexdigest(),
+        if len(binding) == 1:
+            report["pitchedInstrument"] = binding[0]
+        else:
+            report["pitchedInstruments"] = [dict(item, part=i) for i, item in enumerate(binding, 1) if item]
+        report.update(sourceSha256=sha256(data if src != CORE else source).hexdigest(),
                       outputSha256=sha256(payload).hexdigest())
         if dst == PDF:
             losses.append("instrument definition and MIDI routing")
