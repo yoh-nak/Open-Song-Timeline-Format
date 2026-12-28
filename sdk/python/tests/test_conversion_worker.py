@@ -3386,6 +3386,53 @@ class Worker(unittest.TestCase):
             _, replayed = convert(dict(source=src, target=demo["XML"]), data)
             self.assertEqual(len(ET.fromstring(replayed).findall(".//beam")), 128)
 
+    @unittest.skipUnless(worker.notation.pdf_version() in ("4.4.9", "4.4.10"), "needs ReportLab")
+    def test_beamed_kit_chords(self):
+        import runpy
+        from ostf_sdk import _score_pdf as pdf
+        from reportlab.pdfgen.canvas import Canvas
+        demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))
+        xml = demo["beam_example"]()
+        baseline = None
+        for src in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            _, data = convert(dict(source=demo["XML"], target=src), xml)
+            core = data if src == worker.CORE else worker.prepare(
+                dict(source=src, target="ostf@5.2.0" if src == "ostfp@1.2.0" else worker.CORE), data)[1]
+            score = json.loads(core)
+            choice = dict(scoreSha256=sha256(core).hexdigest(), revision="print",
+                          trackIds=[score["tracks"][1]["id"]], partId=score["notation"]["parts"][1]["id"])
+            req = dict(source=src, target="score-pdf@1", options=dict(adoptedPart=choice))
+            lines = []
+            draw = Canvas.line
+
+            def record(canvas, x, y, end, height):
+                if canvas._lineWidth == 3 and y == height:
+                    lines.append(end-x)
+                return draw(canvas, x, y, end, height)
+
+            with patch.object(Canvas, "line", record), patch.object(
+                    pdf, "_draw_kit_beam", wraps=pdf._draw_kit_beam) as stems:
+                meta, out = convert(req, data)
+            info = meta["report"]
+            self.assertEqual([info[k] for k in ("beamGroups", "beamHooks", "beamedChords",
+                                               "displacedHeads", "crossHeads")], [32, 8, 32, 24, 72])
+            self.assertEqual(stems.call_count, 96)
+            self.assertEqual(sum(abs(dx+9) < .001 for dx in lines), 8)
+            self.assertEqual(sum(dx > 9 for dx in lines), 56)
+            if baseline is None:
+                baseline = out
+            self.assertEqual(out, baseline)
+            _, written = convert(dict(req, target=demo["XML"]), data)
+            tree = ET.fromstring(written)
+            self.assertEqual(len(tree.findall(".//note/chord")), 32)
+            self.assertFalse(tree.findall(".//note[chord]/beam"))
+            self.assertEqual([b.text for b in tree.findall(".//beam")].count("backward hook"), 8)
+        for bad in (xml.replace(b"backward hook", b"forward hook", 1),
+                    xml.replace(b' number="2"', b' number="1"', 1)):
+            (meta, body), = replay(frame(dict(source=demo["XML"], target=worker.CORE, op="preview"), bad))
+            self.assertIn(meta["status"], ("invalid", "unsupported"))
+            self.assertFalse(body)
+
     def test_mixed_percussion(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))

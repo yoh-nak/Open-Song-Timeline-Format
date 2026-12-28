@@ -245,32 +245,72 @@ def _place_labels(events, companions, columns, directions, fingers, words, above
 
 
 def _kit_beams(score):
-    """Only reproduce complete, uniform groups within a measure."""
-    events = {e["id"]: e for e in score["events"]}
-    order = {key: i for i, key in enumerate(events)}
-    groups = {}
-    for span in score["spans"]:
-        _require(span["kind"] == "beam", "Only beams are supported on a percussion staff.")
-        keys = tuple(span["eventIds"])
-        levels = groups.setdefault(keys, set())
-        _require(span["beamLevel"] not in levels, "Duplicate percussion beam.")
-        levels.add(span["beamLevel"])
+    """Use the same chord leaders and beam boundaries as the MusicXML writer."""
+    from ._musicxml_export import _beam_marks
+    _require(all(s["kind"] == "beam" and s["beamLevel"] in (1, 2) for s in score["spans"]),
+             "Only one or two beam levels are supported on a percussion staff.")
+    marks = _beam_marks(score)
     plans = {}
-    for keys, levels in groups.items():
-        group = [events[k] for k in keys]
-        value = group[0]["value"]
-        _require(len(group) >= 2 and value["type"] in ("eighth", "16th") and not value["dots"]
-                 and levels == ({1, 2} if value["type"] == "16th" else {1})
-                 and all(e["kind"] == "unpitched" and "chordGroup" not in e and e["value"] == value
-                         and e["measureId"] == group[0]["measureId"] and e["id"] not in plans
-                         and order[e["id"]] == order[keys[0]]+i for i, e in enumerate(group)),
-                 "Expected contiguous single hits with matching beam levels.")
-        low, high = min(map(_level, group)), max(map(_level, group))
+    group = []
+    secondary = False
+    for event in score["events"]:
+        key = event["id"]
+        if event.get("chordGroup") and group and event["chordGroup"] == group[-1].get("chordGroup"):
+            group.append(event)
+            continue
+        if key not in marks:
+            _require(not group, "Interrupted percussion beam.")
+            continue
+        levels = dict(marks[key])
+        primary, lower = levels.get(1), levels.get(2)
+        value = event["value"]["type"]
+        _require(len(levels) == len(marks[key]) and event["kind"] == "unpitched"
+                 and value in ("eighth", "16th") and (lower is not None) == (value == "16th")
+                 and primary in (("continue", "end") if group else ("begin",))
+                 and (not group or event["measureId"] == group[0]["measureId"]),
+                 "Invalid percussion beam membership.")
+        _require(lower in (("continue", "end") if secondary else (None, "begin", "forward hook", "backward hook"))
+                 and not (primary == "end" and lower == "forward hook")
+                 and not (primary == "begin" and lower == "backward hook"),
+                 "Invalid secondary percussion beam.")
+        secondary = lower in ("begin", "continue")
+        group.append(event)
+        if primary == "end":
+            _require(not secondary, "Open secondary percussion beam.")
+            group = []
+    _require(not group, "Unclosed percussion beam.")
+    events = {e["id"]: e for e in score["events"]}
+    for span in score["spans"]:
+        if span["beamLevel"] != 1:
+            continue
+        members = [events[k] for k in span["eventIds"]]
+        low, high = min(map(_level, members)), max(map(_level, members))
         sign = 1 if low+high < 8 else -1
-        tip = (high if sign > 0 else low)*3.5 + sign*(28 if len(levels) == 2 else 24)
-        for k in keys:
-            plans[k] = (keys[0], keys[-1], sign, tip, len(levels))
+        double = any(e["value"]["type"] == "16th" for e in members)
+        tip = (high if sign > 0 else low)*3.5 + sign*(28 if double else 24)
+        for event in members:
+            key = event["id"]
+            if key in marks:
+                plans[key] = (sign, tip, marks[key])
+    _require(len(plans) == len(marks), "Missing primary percussion beam.")
     return plans
+
+
+def _draw_kit_beam(c, x, y, members, plan, starts):
+    sign, tip, marks = plan
+    stem = x+4*sign
+    extreme = min if sign > 0 else max
+    c.setLineWidth(.95)
+    c.line(stem, y+3.5*extreme(map(_level, members)), stem, y+tip)
+    c.setLineWidth(3)
+    for level, mark in marks:
+        h = y+tip-sign*5*(level-1)
+        if mark == "begin":
+            starts[level] = stem
+        elif mark == "end":
+            c.line(starts.pop(level)-.45, h, stem+.45, h)
+        elif mark in ("forward hook", "backward hook"):
+            c.line(stem, h, stem+(9 if mark == "forward hook" else -9), h)
 
 
 def export_pdf(data, *, tablature=None, adopted=False):
@@ -343,7 +383,8 @@ def export_pdf(data, *, tablature=None, adopted=False):
         if kit and any(b-a == 1 for a, b in zip(levels, levels[1:])):
             _require(not group[0]["value"]["dots"] and group[0]["value"]["type"] != "whole",
                      "Adjacent drum heads require an undotted stemmed value.")
-            sign = 1 if levels[0]+levels[-1] < 8 else -1
+            plan = beams.get(group[0]["id"])
+            sign = plan[0] if plan else (1 if levels[0]+levels[-1] < 8 else -1)
             previous = None
             for e in sorted(group, key=_level, reverse=sign < 0):
                 pos = _level(e)
@@ -508,19 +549,6 @@ def export_pdf(data, *, tablature=None, adopted=False):
                         _note(c, cx+displaced.get(key, 0), y, pos, value, mark,
                               head_only=duo or bool(chord) or key in beams,
                               cross=bool(kit) and event.get("notehead") == "x")
-                        if key in beams:
-                            first, final, sign, offset, count = beams[key]
-                            stem = cx+4*sign
-                            c.setLineWidth(.95)
-                            c.line(stem, y+pos*3.5, stem, y+offset)
-                            if key == first:
-                                beam_starts[key] = stem
-                            if key == final:
-                                left_stem = beam_starts.pop(first)
-                                c.setLineWidth(3)
-                                for n in range(count):
-                                    level = y+offset-sign*5*n
-                                    c.line(left_stem-.45, level, stem+.45, level)
                         if duo and not chord:
                             _stem(c, cx, y, pos, pos, value, direction)
                         if key in above:
@@ -558,7 +586,9 @@ def export_pdf(data, *, tablature=None, adopted=False):
                             c.drawCentredString(cx, y-baseline-13*line, text)
                     for d in range(event["value"]["dots"]):
                         c.circle(cx+8+d*4, y+(pos if pos % 2 else pos+1)*3.5, 1.15, stroke=0, fill=1)
-                if chord:
+                if attack["id"] in beams:
+                    _draw_kit_beam(c, cx, y, chord or [attack], beams[attack["id"]], beam_starts)
+                elif chord:
                     levels = [_level(e) for e in chord]
                     _stem(c, cx, y, min(levels), max(levels), value, direction)
             x = end
@@ -580,7 +610,9 @@ def export_pdf(data, *, tablature=None, adopted=False):
     return payload, dict(reportVersion=1, operation="export-pdf", pages=pages, measures=len(bars),
                          structureChecked=True,
                          **(dict(displacedHeads=len(displaced)) if displaced else {}),
-                         **(dict(beamGroups=sum(key == plan[0] for key, plan in beams.items())) if beams else {}),
+                         **(dict(beamGroups=sum(s["beamLevel"] == 1 for s in score["spans"]),
+                                 beamHooks=sum("beamHook" in s for s in score["spans"]),
+                                 beamedChords=sum(key in companions for key in beams)) if beams else {}),
                          **(dict(sixteenthEvents=sum(e["value"]["type"] == "16th" for e in score["events"]))
                             if kit and any(e["value"]["type"] == "16th" for e in score["events"]) else {}),
                          **(dict(percussionInstruments=len(kit),

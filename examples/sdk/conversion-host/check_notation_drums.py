@@ -115,6 +115,48 @@ def fast_example():
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
+def beam_example():
+    """Four patterns per bar. The first attack of every beat is a chord."""
+    from copy import deepcopy
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(print_example())
+    patterns = ((360, 120), (240, 120, 120), (120, 120, 240), (120, 120, 120, 120))
+    for i, bar in enumerate(root.findall("part")[1]):
+        low, high = bar.findall("note")[:2]
+        high.remove(high.find("chord"))
+        for note in bar.findall("note"):
+            bar.remove(note)
+        for head, step in ((low, "B" if i % 2 else "E"), (high, "C" if i % 2 else "F")):
+            head.find("unpitched/display-step").text = step
+            head.find("unpitched/display-octave").text = "5" if step == "C" else "4"
+        for pattern in patterns:
+            for j, ticks in enumerate(pattern):
+                note = deepcopy(low if j % 2 == 0 else high)
+                note.find("duration").text = str(ticks)
+                note.find("type").text = "16th" if ticks == 120 else "eighth"
+                if ticks == 360:
+                    ET.SubElement(note, "dot")
+                ET.SubElement(note, "beam", number="1").text = (
+                    "begin" if not j else "end" if j == len(pattern)-1 else "continue")
+                if ticks == 120:
+                    before = j > 0 and pattern[j-1] == 120
+                    after = j+1 < len(pattern) and pattern[j+1] == 120
+                    ET.SubElement(note, "beam", number="2").text = (
+                        "continue" if before and after else "begin" if after else "end" if before
+                        else "backward hook" if j else "forward hook")
+                bar.append(note)
+                if not j:
+                    companion = deepcopy(high)
+                    companion.insert(0, ET.Element("chord"))
+                    companion.find("duration").text = str(ticks)
+                    companion.find("type").text = note.findtext("type")
+                    if ticks == 360:
+                        companion.find("unpitched/display-step").text = "E" if i % 2 else "G"
+                        companion.insert(list(companion).index(companion.find("type"))+1, ET.Element("dot"))
+                    bar.append(companion)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
 def check():
     request = dict(source=XML, target=worker.CORE)
     no_type = fixture().replace(b"<type>half</type>", b"")

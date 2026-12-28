@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionKitBeamChordsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "df310ad5ce80a676a5d54cf353b5c234796be306",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "a274a498d138803f0247ed44745c67091de23ffbaec08e43cb354affc8f0856f",
+    "localImportZipSha256": "1cb517d86450063d5c034084289afb074bb3bbe81fb8641242422afd6d6f50a6",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_score_pdf.py uses the MusicXML beam marks for kit chords, partial secondary beams, and mixed eighths and sixteenths.",
+    "checks": [
+      "Windows x64 installed wheel: 150 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_beamed_kit_chords verified 96 stems, 32 beamed chords, 24 displaced heads and 8 backward partial beams across eight bars. Wrong hook and repeated beam level rejected. Input and adopted MusicXML 4.0 XSD passed. Complete Core bytes matched after MXL roundtrip from Core, OSTFP 1.2 and 2.0. ReportLab 4.4.10, pypdf strict, two Poppler pages inspected with Symbol and ArialUnicode display font warnings.",
+      "examples/sdk/conversion-host/check_notation_drums.py beam_example: six PDF exports and three XML exports matched isolated host and C++20. Synthetic fixtures only."
+    ],
+    "remaining": "One mapped kit staff. A 240-tick attack at tick 120 in 480 PPQ can split in the rhythm projection and is rejected. Forward hook not measured end to end. Consumer pins 6cd49f4f, separate SDK conversion menu and native writers in MainComponent.cpp 5752-5768. GUI and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Review exact offbeat eighth hit notation and prevent extra percussion attacks during staging."
+  },
   "conversionKitSixteenthsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "e7c989326bd4cc14ab10c1150cc081bc1f9d99eb",

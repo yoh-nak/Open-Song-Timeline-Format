@@ -591,9 +591,22 @@ Use `fast_example()` in [the kit fixture](check_notation_drums.py).
 Read `report.sixteenthEvents` (including rests and individual heads),
 `report.displacedHeads` and `report.beamGroups` when present.
 The eight bars contain 144 sixteenth events, 16 displaced heads and 16 double-beam groups.
-Uniform undotted single hits within a bar support one beam for eighths and two
-for sixteenths. Mixed beams, beamed chords, coincident heads and adjacent
-whole or dotted heads are rejected. The single-hit staff positions are unchanged.
+<a id="kit-mixed-beams"></a>
+- English · Mixed eighths and sixteenths share a primary beam. Simultaneous hits share one stem. A short secondary beam follows the written hook direction.
+- 日本語　8分音符と16分音符が混在する連桁に対応します。同時打ちは1本の符幹にまとめ、短い連桁の向きは譜面の指定に従います。
+- Español · Las corcheas y semicorcheas comparten la barra principal. Los golpes simultáneos comparten plica. La barra parcial sigue la dirección escrita.
+- 中文　八分音符和十六分音符共用第一道符杠，同时击打的音符共用一根符干。短符杠沿用原谱方向。
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_beamed_kit_chords`.
+The [beam_example fixture](check_notation_drums.py) uses the same part selection
+as the previous example. Check `report.beamGroups` (32), `report.beamedChords`
+(32) and `report.beamHooks` (8 backward hooks). In the first beat of each bar
+a dotted eighth chord leads to a sixteenth. Only the first head carries
+beam marks in MusicXML. Ordinary single hits keep their previous positions.
+The importer still requires reproducible durations. At 480 PPQ a 240-tick
+hit starting at tick 120 can split into two segments and is rejected on
+a percussion staff. Coincident heads and adjacent whole or dotted heads
+are unsupported. Keep the original when the preview fails. The single-hit staff positions are unchanged.
 
 No kit lyrics, ties, TAB or playback data in this print profile.
 
