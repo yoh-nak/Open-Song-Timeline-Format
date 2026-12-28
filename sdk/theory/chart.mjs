@@ -171,7 +171,7 @@ export function indexHarmony(lanes) {
   const keys=[{at:0,key:tonal(lanes.song?.key)},...(lanes.timeline?.keyChanges??[])
     .map(e=>({at:e.at,key:tonal(e.key)})).sort((a,b)=>a.at-b.at)];
   const copy=x=>JSON.parse(JSON.stringify(x));
-  function keyAt(tick) {
+  function keyIndex(tick) {
     if (!Number.isSafeInteger(tick)||tick<0) throw RangeError("Invalid source tick");
     let lo=0,hi=keys.length;
     while (lo+1<hi) {
@@ -179,7 +179,16 @@ export function indexHarmony(lanes) {
       if (keys[mid].at<=tick) lo=mid;
       else hi=mid;
     }
-    return copy(keys[lo].key);
+    return lo;
+  }
+  function keyAt(tick) {
+    return copy(keys[keyIndex(tick)].key);
+  }
+  // Compare event positions, not key names. A return to the original
+  // key or an explicit reassertion still separates authored contexts.
+  function hasKeyChange(fromTick,toTick) {
+    if (toTick<fromTick) throw RangeError("Reversed key interval");
+    return keyIndex(fromTick)!==keyIndex(toTick);
   }
   function at(id) {
     const i=ids.get(id);
@@ -221,7 +230,11 @@ export function indexHarmony(lanes) {
     }
     return out;
   }
-  return {at,keyAt,overlapping};
+  function sameKey(a,b) {
+    const left=keys[keyIndex(a)].key,right=keys[keyIndex(b)].key;
+    return left?.root===right?.root&&left?.mode===right?.mode;
+  }
+  return {at,keyAt,hasKeyChange,sameKey,overlapping};
 }
 
 // Compare labelled neighbours in source time. A rest breaks a pair.

@@ -40,6 +40,23 @@ assert.ok(moves.some(m=>m.from===11&&m.to===0&&m.kind==="guide"));
 assert.deepEqual(moves,view.inspect("0",top.id).moves);
 const script=execFileSync(process.execPath,[fileURLToPath(new URL("embed.mjs",import.meta.url))],{encoding:"utf8"});
 const api=runInNewContext(script+"\nostfTheory");
+for (const build of [indexHarmony,api.indexHarmony]) {
+  const snapshot=build({...lanes,timeline:{keyChanges:[
+    {at:10,key},{at:50,key:{...key,mode:"minor"}},{at:70,key},{at:90,key:{state:"unspecified"}}
+  ]}});
+  assert.equal(snapshot.sameKey(70,10),true);
+  assert.equal(snapshot.sameKey(50,10),false);
+  assert.equal(snapshot.sameKey(10,90),false);
+  assert.equal(snapshot.sameKey(90,91),true);
+  assert.equal(snapshot.hasKeyChange(0,9),false);
+  assert.equal(snapshot.hasKeyChange(0,10),true);
+  assert.equal(snapshot.hasKeyChange(10,10),false);
+  assert.equal(snapshot.hasKeyChange(10,49),false);
+  assert.equal(snapshot.hasKeyChange(10,70),true);
+  assert.equal(snapshot.hasKeyChange(70,90),true);
+  assert.throws(()=>snapshot.hasKeyChange(11,10),{name:"RangeError"});
+  assert.throws(()=>snapshot.hasKeyChange(0,1.5),{name:"RangeError"});
+}
 assert.equal(JSON.stringify(api.indexHarmony(lanes).at("1")),JSON.stringify(ix.at("1")));
 ix.at("0").candidates[0].pcs.length=0;
 ix.keyAt(0).pcs.length=0;

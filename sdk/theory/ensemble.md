@@ -1,4 +1,4 @@
-# Ensemble voicing and scoring · Theory 0.19.0-rc.1
+# Ensemble voicing and scoring · Theory 0.20.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -102,4 +102,33 @@ console.log(report.score,report.penalties[0].index); // -8 2
 class         0      4      7
 MIDI          60     64     --
 omission      0      0      8
+```
+
+## Ensemble plans · 単音合奏 · Conjuntos · 单音乐器合奏
+
+Choose one pitch per player and report gaps in coverage. A fallback can use another set of playable keys. Check unfilled before audition.
+
+奏者ごとに1音を選び、配置できなかった人数と省略された構成音を返します。代替案には別の演奏可能音域を指定できます。試聴前に unfilled を確認してください。
+
+Elige una nota por intérprete e indica las voces sin asignar y los sonidos omitidos. La alternativa admite otras teclas. Comprueba unfilled antes de escuchar.
+
+每位演奏者分配一个音，返回未分配的人数和省略的和弦音。备选方案可使用其他可演奏键。试听前请检查 unfilled。
+
+`planEnsemble(root,intervals,keys,targets,options={}) → {mode,best,truncated,unfilled}` in [voices.mjs](voices.mjs) and [embed.mjs](embed.mjs). Use on a control thread. Root is a pitch class 0–11. Supply 1–128 semitone intervals and up to 128 playable MIDI keys (both integer arrays 0–127). Supply 1–32 target pitches in player order. weights defaults to one per interval. Targets and weights must be finite with absolute value at most 1e9. Costs and bonuses range from 0 to 1e9. Invalid ranges raise RangeError.
+
+- search (default) uses voiceEnsemble with width=40 (1–512) and perClass=3 (1–128). Reward each newly covered pitch class once at its largest weight. Subtract repeat=0 for duplicates, distance=1 per semitone from target, closeCost=0 for gaps below minGap=0, wideCost=0 per excess semitone above maxGap=127, and rootCost=0 per root when classes outnumber players. Gaps use integer thresholds 0–127 in ascending order.
+- greedy ranks intervals by weight plus coverage=0 for unused classes. First player only adds bassBonus=0 to interval index bass (default -1 disables), and subtracts rootCost=0 for roots. Prefer the closest unused key of the winning class using distance=1. Penalize descending motion by crossing=0 plus crossStep=0 per semitone. Above maxGap=127 charge wideCost=0 times the full gap. When that class is unavailable try the lowest unused key of the next available class. Keys are returned sorted.
+- Optional fallback on search supplies greedy options without mode, optionally replacing keys and targets at unchanged player count. Costs default independently. If complete search fails, return the greedy result. truncated carries the search limit flag. best is null when no assignment exists, otherwise it contains notes, missing pitch classes and score (null for greedy). Greedy can be partial. unfilled counts players without a pitch. No optimality or physical playability guarantee.
+
+Run `node sdk/theory/preferences.mjs` with one JSON request on stdin. Versions 1–3 are unchanged. Version 4 adds optional ensemble to version 3. Supply keys, targets and options as direct fields. Explicit chord intervals retain input order and compound intervals. For labels use the sorted pitch-class offsets from the resolved chord. Unknown fields or invalid values yield error and exit 1. [Tests](check_ensemble.mjs) exercise both engines and JSON.
+
+```json
+{"version":"ostf.preferences/4","chord":{"label":"C"},"ensemble":{"keys":[48,52,55,60,64,67],"targets":[48,55,64],"weights":[3,5,2]}}
+```
+
+```text
+player          1    2    3
+target         48   55   64
+best.notes     48   55   64
+weight          3    2    5    score 10
 ```

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
+import {execFileSync,spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
-import {evaluateVoicing,searchCourses,voiceEnsemble,chooseParts,ensembleProfile,checkParts,improveRegister,rankVoicings} from "./voices.mjs";
+import {planEnsemble,evaluateVoicing,searchCourses,voiceEnsemble,chooseParts,ensembleProfile,checkParts,improveRegister,rankVoicings} from "./voices.mjs";
 
 const ctx={};
 runInNewContext(execFileSync(process.execPath,[fileURLToPath(new URL("embed.mjs",import.meta.url))],{encoding:"utf8"}),ctx);
@@ -82,3 +82,41 @@ for(const fail of [()=>evaluateVoicing(pcs,[]),()=>evaluateVoicing(pcs,[[60]],{o
   ()=>checkParts(parts,{groups:[[2]]}),()=>rankVoicings([{notes:[-1],score:0}]),
   ()=>improveRegister(parts,{score:()=>Infinity})]) assert.throws(fail,RangeError);
 console.log(comparisons,"ensemble comparisons, recovery, constraints and ranking OK");
+
+for (const plan of [planEnsemble,api.planEnsemble]) {
+  const input=[0,[0,4,7],[48,52,55,60,64,67],[48,55,64]];
+  const a=plan(...input);
+  assert.deepEqual(plain(a.best.notes),[48,55,64]);
+  assert.equal(a.unfilled,0);
+  assert.equal(a.mode,"search");
+  assert.equal(plan(0,[0,12,4],[60,64],[60],{weights:[1,10,5]}).best.score,10);
+  const b=plan(0,[0,4,7],[60,64,67],[60,64],{mode:"greedy",weights:[5,3,1],bass:2,bassBonus:8});
+  assert.deepEqual(plain(b.best.notes),[60,67]);
+  assert.deepEqual(plain(b.best.missing),[4]);
+  const partial=plan(0,[0,4],[60],[60,64],{fallback:{}});
+  assert.equal(partial.mode,"greedy");
+  assert.equal(partial.unfilled,1);
+  assert.equal(partial.best.score,null);
+  const rescued=plan(0,[0,4],[60],[60,64],{fallback:{keys:[60,64],coverage:5}});
+  assert.deepEqual(plain(rescued.best.notes),[60,64]);
+  assert.equal(plan(0,[0],[],[60]).best,null);
+  assert.equal(plan(...input,{width:1}).truncated,true);
+  for (const opts of [{weights:[1]},{bass:3},{mode:"greedy",fallback:{}},
+    {fallback:{targets:[]}},{fallback:{weights:[1]}},{repeat:-1},{width:513}])
+    assert.throws(()=>plan(...input,opts),{name:"RangeError"});
+}
+const cli=fileURLToPath(new URL("./preferences.mjs",import.meta.url));
+const request={version:"ostf.preferences/4",chord:{label:"C"},ensemble:{
+  keys:[48,52,55,60,64,67],targets:[48,55,64],weights:[3,5,2]}};
+const run=req=>spawnSync(process.execPath,[cli],{input:JSON.stringify(req),encoding:"utf8"});
+const reply=run(request);
+assert.equal(reply.status,0,reply.stdout);
+const {result}=JSON.parse(reply.stdout);
+assert.deepEqual(result.ensemble.best.notes,[48,55,64]);
+assert.equal(result.ensemble.best.score,10);
+assert.ok(result.scales.length&&result.selection);
+assert.equal(run({...request,version:"ostf.preferences/3"}).status,1);
+assert.equal(run({...request,ensemble:{...request.ensemble,fallback:{foo:1}}}).status,1);
+const explicit=run({...request,chord:{root:{step:"C",alter:0},intervals:[0,12,4]}});
+assert.equal(explicit.status,0,explicit.stdout);
+console.log("Ensemble search, greedy fallback, embedded and JSON v4 checks passed");

@@ -1,4 +1,4 @@
-# Chord resolution and voicing preferences · Theory 0.19.0-rc.1
+# Chord resolution and voicing preferences · Theory 0.20.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -86,3 +86,5 @@ Run `node preferences.mjs` from this directory with one UTF-8 JSON request on st
 ```
 
 The first scale is phrygian_dominant with all seven classes inside the given key, the omitted relative class is 7 and the score is 5.
+
+[Ensemble plans · 単音合奏 · Conjuntos · 单音乐器合奏](ensemble.md#api) · planEnsemble · ostf.preferences/4

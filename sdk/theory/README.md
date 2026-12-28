@@ -1,4 +1,4 @@
-# OSTF Theory 0.19.0-rc.1
+# OSTF Theory 0.20.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [JSON Schema](request.schema.json)
 
@@ -190,3 +190,5 @@ print([c["label"] for c in analyze(dict(version=VERSION, op="classes",
 - Sort by coverage, then chord bass agreement or local exact-chord root agreement for scales, then root weight, lower root number and vocabulary order. Aggregate scales omit the local preference. Equal coverage can reflect several modes. Use limit (default 5, range 1–132) per list. Results are suggestions only.
 - Invalid requests, ranges and unsupported data raise ValueError including SDK errors. Missing SDK raises ImportError. Limits include 64 MiB input, 4096 archive members, 128 MiB expanded, 2 million SDK checks and 2 million note/window intersections. Use at most 4096 windows and 32768 for windows × limit. Split longer ranges. No live DAW, LLM, hardware or real-time guarantees.
 - [Tests](test_theory.py) include all 12 transpositions, ambiguity, errors, worker recovery, saved gates, chart boundaries and standalone/package agreement. In the independent source directory run `python test_theory.py Theory` without SDK fixtures. Run the full suite from the repository root.
+
+[Ensemble plans · 単音合奏 · Conjuntos · 单音乐器合奏](ensemble.md#api) · planEnsemble · ostf.preferences/4

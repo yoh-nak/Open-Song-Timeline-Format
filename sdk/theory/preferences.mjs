@@ -2,7 +2,7 @@
 import {scoreScaleFit,scoreScaleRules,comparisonTones,nearestPitch,reviewScaleChoice,selectScaleComparison} from "./plan.mjs";
 import {resolveChord} from "./chart.mjs";
 import {inspectVoicing,recommend} from "./scales.mjs";
-import {ensembleProfile,scoreVoicing} from "./voices.mjs";
+import {ensembleProfile,scoreVoicing,planEnsemble} from "./voices.mjs";
 
 let version="ostf.preferences/1";
 function fields(value,allowed) {
@@ -10,10 +10,11 @@ function fields(value,allowed) {
       Object.keys(value).some(k=>!allowed.includes(k))) throw RangeError("Unexpected request fields");
 }
 function evaluate(request) {
-  const review=request?.version==="ostf.preferences/3";
+  const ensemble=request?.version==="ostf.preferences/4";
+  const review=ensemble||request?.version==="ostf.preferences/3";
   const extended=review||request?.version==="ostf.preferences/2";
   if (extended) version=request.version;
-  fields(request,[...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
+  fields(request,[...(ensemble?["ensemble"]:[]),...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
   if (request.version!==version) throw RangeError("Unsupported version");
   function resolve(row) {
     fields(row,["label","root","intervals","colors","altered"]);
@@ -51,6 +52,16 @@ function evaluate(request) {
     }
   }
   const result={view,scales};
+  if (request.ensemble!==undefined) {
+    const common=["keys","targets","weights","distance","maxGap","wideCost","rootCost"];
+    const greedy=["coverage","bass","bassBonus","crossing","crossStep"];
+    const search=["width","perClass","repeat","minGap","closeCost","fallback"];
+    fields(request.ensemble,[...common,"mode",...(request.ensemble?.mode==="greedy"?greedy:search)]);
+    const {keys,targets,...options}=request.ensemble;
+    if (options.fallback!==undefined) fields(options.fallback,[...common,...greedy]);
+    const intervals=request.chord.intervals??chord.intervals;
+    result.ensemble=planEnsemble(view.profile.base,intervals,keys,targets,options);
+  }
   if (review) {
     const options=request.review===undefined?{}:request.review;
     fields(options,["authoredKey","keyChange","performance","allowExpressive","pinned","saved","selected","preferred"]);

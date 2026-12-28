@@ -708,3 +708,68 @@ export function scoreVoicing(parts,{root=0,base=0,wideGap=24,rules=[],
   for (const n of constrained) add("omission",n,-omission[n]);
   return {score:keys.length?score:null,metrics,intervals,terms};
 }
+
+// Rank one note per player. Keep chromatic classes separate from interval
+// indices so a ninth and a second can carry different preferences.
+export function planEnsemble(root,intervals,keys,targets,{fallback,...options}={}) {
+  if (fallback===undefined) return ensembleAttempt(root,intervals,keys,targets,options);
+  if (!fallback||typeof fallback!=="object"||Array.isArray(fallback)) throw RangeError("Invalid ensemble fallback");
+  const {keys:otherKeys=keys,targets:otherTargets=targets,...policy}=fallback;
+  if ((options.mode??"search")!=="search"||policy.mode!==undefined||
+      policy.fallback!==undefined||otherTargets.length!==targets.length)
+    throw RangeError("Invalid ensemble fallback");
+  // Validate the alternate plan even when search succeeds.
+  const alternate=ensembleAttempt(root,intervals,otherKeys,otherTargets,{...policy,mode:"greedy"});
+  const result=ensembleAttempt(root,intervals,keys,targets,options);
+  return result.best?result:{...alternate,truncated:result.truncated};
+}
+
+function ensembleAttempt(root,intervals,keys,targets,{
+  weights=intervals.map(()=>1),width=40,perClass=3,distance=1,repeat=0,
+  minGap=0,closeCost=0,maxGap=127,wideCost=0,rootCost=0,
+  mode="search",coverage=0,bass=-1,bassBonus=0,crossing=0,crossStep=0
+}={}) {
+  bounded(root,0,11);
+  pitches(intervals); pitches(keys);
+  bounded(bass,-1,intervals.length-1);
+  bounded(width,1,512); bounded(perClass,1,128);
+  bounded(minGap,0,127); bounded(maxGap,minGap,127);
+  if (!intervals.length||!Array.isArray(weights)||weights.length!==intervals.length||
+      !Array.isArray(targets)||!targets.length||targets.length>32||
+      !["search","greedy"].includes(mode)||
+      ![...weights,...targets].every(x=>Number.isFinite(x)&&Math.abs(x)<=1e9)||
+      ![distance,repeat,closeCost,wideCost,rootCost,coverage,bassBonus,crossing,crossStep]
+        .every(x=>Number.isFinite(x)&&x>=0&&x<=1e9))
+    throw RangeError("Invalid ensemble policy");
+  const classes=intervals.map(n=>(root+n)%12),pcs=[...new Set(classes)];
+  const bestWeight=new Map();
+  classes.forEach((pc,i)=>bestWeight.set(pc,Math.max(bestWeight.get(pc)??-Infinity,weights[i])));
+  if (mode==="search") {
+    const result=voiceEnsemble(pcs,keys,targets,{width,perClass,score:({prior,distinct,pc,note,target,gap})=>{
+      let value=prior+(distinct?bestWeight.get(pc):-repeat)-Math.abs(note-target)*distance;
+      if (gap&&gap<minGap) value-=closeCost;
+      if (gap>maxGap) value-=(gap-maxGap)*wideCost;
+      if (pc===root&&pcs.length>targets.length) value-=rootCost;
+      return value;
+    }});
+    return {mode,...result,unfilled:result.best?0:targets.length};
+  }
+  const pool=sorted(keys),notes=[],chosen=new Set();
+  for (const [i,target] of targets.entries()) {
+    const order=orderTones(classes.map((pc,j)=>weights[j]+(chosen.has(pc)?0:coverage)+
+      (!i&&j===bass?bassBonus:0)-(!i&&pc===root?rootCost:0)));
+    for (const [rank,j] of order.entries()) {
+      let pick=null,cost=Infinity;
+      for (const note of pool) {
+        if (note%12!==classes[j]||notes.includes(note)) continue;
+        const gap=i?note-notes.at(-1):0;
+        const extra=!i||rank?0:gap<=0?crossing-gap*crossStep:gap>maxGap?gap*wideCost:0;
+        const value=rank?note:Math.abs(note-target)*distance+extra;
+        if (value<cost) {cost=value;pick=note;}
+      }
+      if (pick!==null) {notes.push(pick);chosen.add(classes[j]);break;}
+    }
+  }
+  const best=notes.length?{notes:sorted(notes),score:null,missing:pcs.filter(pc=>!chosen.has(pc))}:null;
+  return {mode,best,truncated:false,unfilled:targets.length-notes.length};
+}

@@ -1,4 +1,4 @@
-# Interactive scale review · 0.19.0-rc.1
+# Interactive scale review · 0.20.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -159,7 +159,7 @@ console.log(fit(50,80,[0])[0].percent); // 75
 ## Manual selection · 手動選択 · Selección manual · 手动选择
 
 - [keyProfile({tonic, mode}) → {id, tonic, mode, root, pcs}](scales.mjs) expands a spelled tonic and major, minor, diatonic mode, harmonic minor or melodic minor into ordered pitch classes. Use id for the scale catalogue.
-- [indexHarmony(lanes) → {keyAt(tick), at(id)}](chart.mjs) takes the same resolved lanes as analyzeLanes. Query any nonnegative safe integer source tick. A tonal key applies from its event tick until the next event. Other states return null. Duplicate event ticks are invalid. Results are detached snapshots.
+- [indexHarmony(lanes) → {keyAt, at, overlapping, sameKey, hasKeyChange}](chart.mjs) takes the same resolved lanes as analyzeLanes. Query any nonnegative safe integer source tick. A tonal key applies from its event tick until the next event. Other states return null. Duplicate event ticks are invalid. Results are detached snapshots.
 - at(id) returns a local ranking independent of saved choices and style. Read chord, next, previousId, nextId, adjacent, key, estimate, melody, noteCount, keyChanges inside the interval and candidates. degree and targetDegree count from 1 with 0 for chromatic and null for unavailable. roman is a compact degree and quality hint. role distinguishes unsupported, open, blues, dominant-resolution, possible-substitution, dominant, key-context and local. Resolution requires adjacency. A role is a hypothesis. Unsupported labels produce no candidates.
 - [comparePitchClasses(pcs, reference) → {added, common, removed}](plan.mjs) retains input order. [scaleTransitions(chord, pcs, next, nextPcs) → Move[]](plan.mjs) uses explicit chords with root and intervals. It proposes up to eight guide or approach motions of at most two semitones. Each move has from, to, signed delta, kind and inNext. The caller chooses the pair and timing.
 - Use distinct integer pitch classes 0–11 in nonempty arrays. Unknown IDs, invalid ticks, unsupported modes and invalid arrays raise RangeError. No file migration or new JSON Lines operation. The [tick diagram](windows.svg) still applies. Run [check_context.mjs](check_context.mjs) with Node.
@@ -172,4 +172,28 @@ const view=indexHarmony({song:{key:{state:"tonal",mode:"major",tonic:{step:"C"}}
     {id:"c",label:"C",start:480,duration:480}]}});
 console.log(view.at("g").roman, view.at("g").role); // V7 dominant-resolution
 console.log(comparePitchClasses([0,4,7],[0,3,7]).added); // [4]
+```
+
+## Key events · 調の変更 · Cambios de tonalidad · 调性变化
+
+Use the [index](chart.mjs) to separate phrases even after a return to the initial key. The same snapshot supports comparison in either direction.
+
+調が元に戻っても、途中の調変更でフレーズを分けられます。2地点の調そのものも比較できます。
+
+Separa las frases aunque se vuelva a la tonalidad inicial. También puedes comparar las tonalidades de dos posiciones.
+
+即使回到原调，也能根据中间的调性变化划分乐句。还可比较两处的调性。
+
+- `hasKeyChange(fromTick,toTick) → boolean` tests the half-open source tick interval (fromTick,toTick]. A repeated written key counts as an event. An empty interval returns false.
+- `sameKey(a,b) → boolean` compares effective pitch class and mode, ignoring intervening changes. Two unresolved keys compare equal. Either order is valid.
+- Both methods use the existing immutable snapshot in O(log n) time. Negative, fractional or unsafe ticks and a reversed event interval raise RangeError. No migration is required. Run [check_context.mjs](check_context.mjs).
+
+```js
+import {indexHarmony} from "./chart.mjs";
+const key={state:"tonal",tonic:{step:"C"},mode:"major"};
+const index=indexHarmony({song:{key},tracks:[],harmony:{chords:[]},
+  timeline:{keyChanges:[{at:50,key:{...key,mode:"minor"}},{at:70,key}]}});
+console.log(index.sameKey(10,70),index.hasKeyChange(10,70)); // true true
+// tick 10       50       70
+//      C major  C minor  C major
 ```
