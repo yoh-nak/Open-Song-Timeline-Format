@@ -160,6 +160,25 @@ De 1 a 8 partes con una o dos voces cada una. La flauta entra en el segundo puls
 
 [MusicXML 4.0 XSD replay](export.md#en) · Windows x64 · CPython 3.12.14 · lxml 6.1.1 · Machine-assisted translations / 機械翻訳併用 / Traducciones asistidas / 机器辅助翻译
 
+<a id="technical"></a>
+
+## Fingering · 運指 · Digitación · 指法
+
+- English · The E in the chord carries two ordered fingerings, string 1 and open fret 0. Subdivision retains them only at the attack. A separately marked tie continuation retains its own fingering. Plain text only, with string and fret supplied together.
+- 日本語　和音のミに運指2件と第1弦の開放弦（0フレット）を指定します。音符をタイで分割したときは先頭の音にだけ残し、継続音に別の運指があればその位置に残します。運指は単純な文字列、弦とフレットは対で指定します。
+- Español · El mi del acorde lleva dos indicaciones de digitación ordenadas, cuerda 1 y traste 0. Al dividir la nota se conservan en el ataque. Una digitación en la continuación ligada se mantiene allí. Solo texto simple y pares de cuerda y traste.
+- 简体中文　和弦中的 E 音带有两个有序指法标记和第 1 弦空弦（0 品）。拆分音符时仅在起音处保留标记，延音线后单独标注的指法保留在原位置。指法限纯文本，弦号与品位成对指定。
+
+[XML / MXL ↔ Core 6, OSTFP 1.2 / 2.0](../conversion-host/check_notation_technical.py) · [API](../../../sdk/API_REFERENCE.md) · `notation.events[].technical`
+
+```json
+{"fingerings":["2","p"],"stringNumber":1,"fret":0}
+```
+
+```sh
+python examples/sdk/conversion-host/check_notation_technical.py
+```
+
 ## MXL · [Tests](../../../sdk/python/tests/test_musicxml_container.py)
 
 ```sh

@@ -2883,6 +2883,35 @@ class Worker(unittest.TestCase):
         release["tick"] += 1
         self.failure(load, worker.midi.encode(model, 1, worker.require), "unsupported", "CHORD_DURATION")
 
+    def test_notation_technical(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_notation_technical.py"))
+        demo["check"]()
+        req = dict(source=demo["XML"], target=worker.CORE)
+        raw = demo["fixture"]()
+        _, score = convert(req, raw)
+        reverse = dict(source=worker.CORE, target=demo["XML"])
+        _, xml = convert(reverse, score)
+        root = ET.fromstring(xml)
+        tied = root.find(".//note[notations]/notations/tied[@type='stop']/..")
+        ET.SubElement(ET.SubElement(tied, "technical"), "fingering").text = "3"
+        _, continued = convert(req, ET.tostring(root))
+        _, again = convert(reverse, continued)
+        self.assertIn(b"<fingering>3</fingering>", again)
+        for bad in (raw.replace(b"<fret>0</fret>", b""), raw.replace(b"<string>1", b"<string>0"),
+                    raw.replace(b"<fret>0", b"<fret>256"), raw.replace(b"<fingering>2", b'<fingering substitution="yes">2'),
+                    raw.replace(b"<notations>", b"<notations>unknown"),
+                    raw.replace(b"<technical>", b"<technical><harmonic/>")):
+            (result, body), = replay(frame(dict(req, op="preview"), bad))
+            self.assertIn(result["status"], ("invalid", "unsupported"))
+            self.assertFalse(body)
+        doc = json.loads(score)
+        event = next(e for e in doc["notation"]["events"] if "technical" in e)
+        event["technical"]["fret"] = False
+        (result, body), = replay(frame(dict(reverse, op="preview"), json.dumps(doc).encode()))
+        self.assertEqual(result["status"], "unsupported")
+        self.assertFalse(body)
+
     def test_chord_part_regrouping(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationTechnicalV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "f2cfa847f89f63afd657e76d9551ca8ea3650ca5",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "73b1692f728dc9684b4748579acd19d0f8b8789fe0a6e93b867f8bc8cedee015",
+    "localImportZipSha256": "084cdeb5d4e84c801026915b228519c3137042a1eb56ec79a272aad072f2f0c7",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_musicxml_import,_musicxml_export}.py plain ordered fingerings and string/fret pairs on pitched notes. Existing timing diagrams still apply. No schema change.",
+    "checks": [
+      "Windows x64 installed wheel: 126 worker, 10 CLI, 5 render, 40 MusicXML and 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_notation_technical exercises tie continuation and unsupported content including mixed wrapper text. examples/sdk/conversion-host/check_notation_technical.py checks the tied chord attack, open string, two-part Unicode and escaped text.",
+      "Installed CLI import/export/import matched. Isolated 7fbdaec src/ui/sdk_conversion.py with temporary ZIP and simulated selections matched C++20 output hashes over XML/MXL through Core 6 and OSTFP 1.2/2.0. Six normalized round trips matched."
+    ],
+    "remaining": "Plain fingerings and paired positions only. No tuning inference, technical attributes, bends, external rendering, new XSD validation, GUI or macOS arm64 test. Native calls remain. PDF recognition excluded.",
+    "next": "Check written percussion and noteheads using independent notation fixtures. Compare current GUI exports and SDK results in the consuming project."
+  },
   "conversionMidiChordPartsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "01b52fa89d83e27bc1f9c986536c1caf35a274f7",

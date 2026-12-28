@@ -55,6 +55,13 @@ Antes de guardar se vuelven a leer y comparar tiempos, alturas, pentagramas, not
 
 保存前重新读取候选文件，核对时间、音高、谱表、记谱内容和歌词对应关系。输入、输出和重建的 Core 各限 1 MiB。以前能写出的文件若无法核对，现在会停止保存。不会覆盖已有文件。版本 1 的报告新增 `projectionChecked: true`。[单份乐谱 MXL 和导入](roundtrip.md#guide.zh)适用同一范围。未验证外部编辑器。
 
+### [Fingering · 運指 · Digitación · 指法](roundtrip.md#technical)
+
+- English · Preserve plain fingering text and string/fret pairs at each written note. Bends and fingering attributes are unsupported.
+- 日本語　各音符の運指の文字列と弦・フレットの組を保持します。ベンドや運指の追加属性は未対応です。
+- Español · Se conservan el texto de digitación y el par cuerda/traste por nota. No se admiten estiramientos ni atributos de digitación.
+- 中文 · 每个音符保留指法文本及弦号与品位组合。暂不支持推弦或指法附加属性。
+
 ## Verification / 検証 / Verificación / 验证
 
 Windows x64 · Python 3.12.14 · lxml 6.1.1 · [W3C MusicXML v4.0](https://github.com/w3c/musicxml/tree/v4.0/schema)

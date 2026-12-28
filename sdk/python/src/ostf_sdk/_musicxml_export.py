@@ -27,6 +27,24 @@ def _score(data):
     return notation, lyrics, title, bpm, meters
 
 
+def _technical(event):
+    value = event.pop("technical")
+    if (event["kind"] != "note" or not isinstance(value, dict) or not value
+            or set(value) - {"fingerings", "stringNumber", "fret"}):
+        raise _unsupported()
+    if "fingerings" in value:
+        fingers = value["fingerings"]
+        if (not isinstance(fingers, list) or not 1 <= len(fingers) <= 16
+                or any(not isinstance(s, str) or not s.strip() or len(s) > 64
+                       or re.search(r"[\x00-\x1f\ud800-\udfff\ufffe\uffff]", s) for s in fingers)):
+            raise _unsupported()
+    if "stringNumber" in value or "fret" in value:
+        if (type(value.get("stringNumber")) is not int or not 1 <= value["stringNumber"] <= 64
+                or type(value.get("fret")) is not int or not 0 <= value["fret"] <= 255):
+            raise _unsupported()
+    return value
+
+
 def _xml_score(data):
     # The melody reviewer rebuilds the entire score, including the playback/notation
     # bindings. Allow a custom title and initial BPM independently of its defaults.
@@ -52,9 +70,13 @@ def _xml_score(data):
         notation["parts"][0]["name"] = "Piano" if piano else "Melody"
         lyrics = detach_lines(score)
         keys = detach_keys(score)
+        # Review the timing and pitch model independently of written playing indications.
+        technical = [(e, _technical(e)) for e in notation["events"] if "technical" in e]
         canonical = json.dumps(score, separators=(",", ":")).encode()
         _, _, _, _, _, plan, _, meters, _, ending, repeats, jump, directions = _review(
             canonical, True, True, True)
+        for event, value in technical:
+            event["technical"] = value
         notation["parts"][0]["name"] = name
     except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError, InvalidOperation, SdkError, RecursionError):
         raise _unsupported() from None
@@ -139,7 +161,7 @@ def _note(bar, event, voice, chord, ties, tuplets, piano, beams):
         _text(note, "staff", 2 if event["staffId"] == "bass" else 1)
     for level, value in beams:
         ET.SubElement(note, "beam", number=str(level)).text = value
-    if ties or tuplets:
+    if ties or tuplets or "technical" in event:
         notation = ET.SubElement(note, "notations")
         for kind in ties:
             ET.SubElement(notation, "tied", type=kind)
@@ -148,6 +170,14 @@ def _note(bar, event, voice, chord, ties, tuplets, piano, beams):
             if kind == "start":
                 element.set("bracket", "yes")
                 element.set("show-number", "actual")
+        if "technical" in event:
+            value = event["technical"]
+            tech = ET.SubElement(notation, "technical")
+            for finger in value.get("fingerings", []):
+                _text(tech, "fingering", finger)
+            if "stringNumber" in value:
+                _text(tech, "string", value["stringNumber"])
+                _text(tech, "fret", value["fret"])
 
 
 def _spell_pickup(bar, ticks, meter):

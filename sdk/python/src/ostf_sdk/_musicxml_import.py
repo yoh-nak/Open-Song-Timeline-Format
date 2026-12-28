@@ -203,7 +203,8 @@ def _normalize(root, added=None, part_number=1, conversions=None):
     return part, definition.findtext("part-name")
 
 
-def _read_notes(part, piano, lines, rests, names, displacement):
+def _read_notes(part, piano, lines, rests, names, displacement, technical):
+    segments = {}
     voices = [[], []]
     pending = {}
     cross = []
@@ -277,6 +278,20 @@ def _read_notes(part, piano, lines, rests, names, displacement):
                 read_lines(item, name, lines)
                 if piano and item.findtext("staff") != str(hand + 1):
                     cross.append(name)
+            segment = segments.get(row[0], 0)
+            segments[row[0]] = segment + 1
+            tech = item.find("notations/technical")
+            if tech is not None:
+                value = {}
+                fingers = [element.text for element in tech.findall("fingering")]
+                if fingers:
+                    value["fingerings"] = fingers
+                for tag, field in (("string", "stringNumber"), ("fret", "fret")):
+                    if tech.find(tag) is not None:
+                        text = tech.findtext(tag)
+                        _require(re.fullmatch(r"[0-9]{1,3}", text), "Invalid string or fret.")
+                        value[field] = int(text)
+                technical[f"event:{row[0]}:{segment}"] = value
             if item.find("tie[@type='start']") is not None:
                 pending[key] = row
         if not index and bar.get("implicit") == "yes":
@@ -325,7 +340,15 @@ def _split_member(note, lengths, types):
         for offset, kind in enumerate(kinds, list(piece).index(piece.find("duration")) + 1):
             piece.insert(offset, ET.Element("tie", type=kind))
             ET.SubElement(marking, "tied", type=kind)
-        piece.insert(len(piece) - len(piece.findall("lyric")), marking)
+        # An unsplit note's playing indication belongs to its attack only.
+        original = piece.find("notations")
+        if original is not None and first:
+            # Preserve the wrapper, including its position and text, for strict replay.
+            original[:0] = list(marking)
+        else:
+            if original is not None:
+                piece.remove(original)
+            piece.insert(len(piece) - len(piece.findall("lyric")), marking)
         pieces.append(piece)
     return pieces
 
@@ -347,7 +370,9 @@ def _expand_ties(part, replay):
             pos = len(expanded)
             if (pos >= len(written) or written[pos].find("tie[@type='start']") is None
                     or any(note.tag != "note" or note.find("pitch") is None
-                           or any(note.find(tag) is not None for tag in ("tie", "notations", "time-modification"))
+                           or any(note.find(tag) is not None for tag in ("tie", "time-modification"))
+                           or any(n.attrib or len(n) != 1 or n[0].tag != "technical"
+                                  for n in note.findall("notations"))
                            for note in group)):
                 expanded.extend(group)
                 continue
@@ -444,7 +469,8 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
     keys = read_keys(part)
     interval = read_interval(part)
     displacement = interval[1] + 12 * interval[2] if interval else 0
-    staged = _read_notes(part, piano, lines, rests, names, displacement).copy_bytes()
+    technical = {}
+    staged = _read_notes(part, piano, lines, rests, names, displacement, technical).copy_bytes()
     score = json.loads(staged)
     if rests:
         # Preserve the existing Core bytes when the automatic rests already match.
@@ -469,6 +495,10 @@ def _import_part(root, data, normalized=False, added=None, conversions=None):
                 raise
             raise SdkError("SDK.UNSUPPORTED_FORMAT", "Cannot represent the written or sounding pitch.") from None
         bind_keys(score, keys)
+    for event in score["notation"]["events"]:
+        if event["id"] in technical:
+            event["technical"] = technical.pop(event["id"])
+    _require(not technical, "Unbound technical marking.")
     if lines:
         score["notation"]["lyrics"] = lines
         score["lyrics"] = vocal_data(score, lines)
