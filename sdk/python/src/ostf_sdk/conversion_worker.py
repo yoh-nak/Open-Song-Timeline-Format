@@ -92,7 +92,7 @@ def capabilities(large=False):
             route["options"] = [*route["options"], "renderRegions", "allowNoteOnly", "zeroGainAtMinus100Db"]
             if route["source"] == DAW:
                 route["audioLoopSnapshot"] = True
-                route["options"].extend(["drumChannels", "drumMapping", "resolveNoteLoops", "resolveAudioLoops"])
+                route["options"].extend(["drumChannels", "drumMapping", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming"])
             if route["target"] == DAW:
                 route["options"].extend(["silenceMutedPrints", "mixSnapshot", "audioLoopSnapshot"])
                 route["mixSnapshotPan"] = ["step", "linear", "clear"]

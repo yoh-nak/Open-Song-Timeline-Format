@@ -10,6 +10,7 @@ from . import ByteSequence
 from . import _arrangement_archive as archive
 from . import _score_daw as score_daw
 from . import _daw_routing as routing
+from . import _daw_timing as clip_timing
 from . import _production_timing as timing
 from ._note_exchange import LIMIT
 from ._package import open_project, package_score
@@ -56,7 +57,7 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     zero_floor = zero_gain_policy(opts, require)
@@ -75,6 +76,15 @@ def convert(req, data, budget, require):
     printing = opts.get("renderRegions", False)
     require(type(printing) is bool, "invalid", "OPTION", "/options/renderRegions")
     issues = []
+    flatten = opts.get("resolveClipTiming", False)
+    require(type(flatten) is bool, "invalid", "OPTION", "/options/resolveClipTiming")
+    timing_info = {}
+    if flatten:
+        timing_info = clip_timing.inspect(root, archive.step_clock, require, resolve=True)
+        if "expandedClips" in timing_info or any(timing_info[k] for k in ("audioReferences", "playStops", "secondsGroups")):
+            model["project"] = archive.tree(root)
+            _, root = archive.pack(model, require, large)
+            issues.append(dict(code="CLIP_TIMING_RESOLVED", path="/project/Arrangement"))
     resolve = opts.get("resolveNoteLoops", False)
     require(type(resolve) is bool, "invalid", "OPTION", "/options/resolveNoteLoops")
     loops = [c for c in root.iter("Clip") if "loopStart" in c.attrib and c.find("Notes") is not None]
@@ -323,6 +333,12 @@ def convert(req, data, budget, require):
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
                   audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
+    if timing_info:
+        report["clipTiming"] = timing_info
+        for key, loss in (("audioReferences", "shared audio references"), ("playStops", "playStop and unused tails"),
+                          ("secondsGroups", "seconds-based positions"), ("expandedClips", "container grouping, loop boundaries and fade units")):
+            if timing_info.get(key):
+                report["notPreserved"].append(loss)
     if audio_loops:
         report["expandedAudioLoops"] = len(audio_loops)
         snapshot = dict(sourceSha256=report["outputSha256"], loops=audio_loops)

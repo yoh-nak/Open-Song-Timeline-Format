@@ -947,6 +947,15 @@ for key in ("audioLoopSnapshot", "noteLoopSnapshot"):
         req.setdefault("options", {})[key] = header["report"][key]
 ```
 
+### DAWproject · Clip timing / クリップの位置 / Posición de clips / 片段位置
+
+`python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --resolve-clip-timing --accept-loss`
+
+- EN · With `resolveClipTiming`, OSTFP 1.2/2.0 imports nested clips at absolute positions and expands shared references. At 24 kHz the range 0.10–0.35 s starts at frame 2400 and spans 6000 frames. Re-export keeps the WAV and playback positions but loses container and reference identity.
+- JA · `resolveClipTiming` でOSTFP 1.2・2.0に取り込むと、入れ子のクリップを曲頭からの位置に展開します。同じ録音を参照する0.10〜0.35秒の区間は、24 kHzで開始2400フレーム、長さ6000フレームです。再書出ではWAVと再生位置を保ち、親子関係と共有参照の識別子は失われます。
+- ES · Con `resolveClipTiming`, OSTFP 1.2/2.0 importa clips anidados en posiciones absolutas y expande referencias. A 24 kHz, el tramo 0,10–0,35 s empieza en el fotograma 2400 y dura 6000. Se conservan el WAV y las posiciones, pero se pierden la jerarquía y los identificadores de referencia.
+- ZH · 使用 `resolveClipTiming` 导入 OSTFP 1.2/2.0 时，嵌套片段展开为绝对位置。24 kHz 共享录音的 0.10–0.35 秒区间从第 2400 帧开始，长度 6000 帧。再次导出保留 WAV 和播放位置，丢失层级关系和引用标识。
+
 ### [Current mix · 編集中のミキサー · Mezcla actual · 当前混音](check_daw_mix_snapshot.py)
 
 `python examples/sdk/conversion-host/check_daw_mix_snapshot.py`

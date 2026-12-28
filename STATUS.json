@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawClipTimingV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "2183a231bfd9382abee8ca876641565dd8c717bb",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "d9b1f393e2608ea25847690889a65e032b9f80ae6156167e0702d60ad75b9b03",
+    "localImportZipSha256": "c23c7677437ce52fd18601390551753edbeb8b679cc54888c19eb7336a5df115",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_daw_production,conversion_worker}.py expose the existing resolveClipTiming resolver for production import. Existing source window diagrams apply.",
+    "checks": [
+      "Windows x64: 114 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py -k production_clip_timing: nested start 1440 ticks, shared WAV offset 2400 frames and length 6000, exact waveform file through both editions and reimport, invalid playStop and disabled resolution refused.",
+      "00ecea0 temporary host and C++20 matched eight transfers (shared and nested DAWproject 1.0 to and from OSTFP 1.2 and 2.0)."
+    ],
+    "remaining": "Flat regions lose hierarchy and shared clip IDs. No installed GUI, external DAW or macOS arm64 validation. PDF recognition excluded.",
+    "next": "Compare automation on grouped clips and non-linear warp rendering against native exports."
+  },
   "conversionDawRestoreAudioV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d00a0f37afae04aca3c34f5c85d2a12a4df82614",

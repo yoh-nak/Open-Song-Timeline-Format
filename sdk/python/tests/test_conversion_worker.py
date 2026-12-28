@@ -1124,6 +1124,59 @@ class Worker(unittest.TestCase):
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
 
+    def test_production_clip_timing(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as mix
+        src = mix.fixture(standalone=True)
+        _, original = convert(mix.EXPORT, src)
+
+        def change(kind):
+            buf = BytesIO()
+            with ZipFile(BytesIO(original)) as z, ZipFile(buf, "w") as out:
+                for name in z.namelist():
+                    data = z.read(name)
+                    if name == "project.xml":
+                        root = ET.fromstring(data)
+                        audio = root.find(".//Clip[Audio]")
+                        audio.find("Audio").set("id", "shared")
+                        audio.set("playStart", "0")
+                        parent = next(g for g in root.iter("Clips") if audio in list(g))
+                        if kind == "nested":
+                            parent.remove(audio)
+                            outer = ET.SubElement(parent, "Clip", time="1", duration="1.5")
+                            ET.SubElement(outer, "Clips").append(audio)
+                        else:
+                            ET.SubElement(parent, "Clip", time="2", duration="1", playStart="0.1",
+                                          playStop="0.05" if kind == "bad" else "0.35",
+                                          contentTimeUnit="seconds", reference="shared")
+                        data = ET.tostring(root, encoding="utf-8")
+                    out.writestr(name, data)
+            return buf.getvalue()
+
+        opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True)
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            for kind, field, expected in [("nested", "nestedClips", (1440, 960, 0, 12000)),
+                                          ("reference", "audioReferences", (1920, 480, 2400, 6000))]:
+                data = change(kind)
+                h, pack = convert(req, data)
+                self.assertEqual(h["report"]["clipTiming"][field], 1)
+                self.assertIn("CLIP_TIMING_RESOLVED", {w["code"] for w in h["warnings"]})
+                _, out = convert(dict(source=fmt, target=worker.DAW, options=dict(profile=opts["profile"])), pack)
+                _, replay = convert(req, out)
+                for raw in (pack, replay):
+                    with ZipFile(BytesIO(raw)) as z, ZipFile(BytesIO(src)) as old:
+                        wave, = [n for n in z.namelist() if n.endswith(".wav")]
+                        self.assertEqual(z.read(wave), old.read("audio/take.wav"))
+                        rows = json.loads(z.read("session.json"))["audioRegions"]
+                        self.assertEqual(len(rows), 2 if kind == "nested" else 3)
+                        self.assertIn(expected, [(r["startTick"], r["durationTicks"], r["sourceStartFrame"],
+                                                  r["sourceFrameCount"]) for r in rows])
+        self.failure(req, change("bad"), "invalid", "PLAY_STOP")
+        self.failure(dict(req, options=dict(opts, resolveClipTiming=1)), data, "invalid", "OPTION")
+        self.failure(dict(req, options=dict(opts, resolveClipTiming=False)), data, "unsupported", "CLIP")
+
     def test_production_audio_loops(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
