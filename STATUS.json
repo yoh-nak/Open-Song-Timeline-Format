@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionKitSixteenthsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "e7c989326bd4cc14ab10c1150cc081bc1f9d99eb",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "3219c10806275cbe4824c11de9673b278227cfa1be6472dc419d09657097b0f8",
+    "localImportZipSha256": "cff4c3b22e7aefe03ec2873bd1f6987ceb8e114b9ed5b5d271ceaf9af8144d7a",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_score_pdf.py prints kit sixteenth notes and rests, single and double beams, and offsets adjacent undotted stemmed heads.",
+    "checks": [
+      "Windows x64 installed wheel: 149 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_fast_kit_pdf verified 112 heads, 32 rests, 16 displaced heads and 16 double-beam groups across eight bars. Input and selected MusicXML 4.0 XSD passed. ReportLab 4.4.10, pypdf strict and visual review of two Poppler pages. Display font warnings for Symbol and ArialUnicode. Unit probes rejected mixed, wrong-level, noncontiguous and chord beams.",
+      "examples/sdk/conversion-host/check_notation_drums.py fast_example: six PDF exports and three XML exports matched isolated host and C++20. Synthetic fixtures, no GUI."
+    ],
+    "remaining": "One five-line kit voice. No mixed beams, beamed chords, coincident, adjacent whole or adjacent dotted heads. Consumer pins 6cd49f4f with native writers at MainComponent.cpp 5727-5740. Editor adoption and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare mixed eighth and sixteenth beam groups including secondary hooks and beamed chords."
+  },
   "conversionKitPrintV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0fc76acc3a7f1073f0166e792bd72b67f501f58f",

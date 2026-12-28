@@ -3344,7 +3344,7 @@ class Worker(unittest.TestCase):
             choice["scoreSha256"] = sha256(core).hexdigest()
             _, output = convert(dict(req, source=worker.CORE), core)
             self.assertEqual(output, expected)
-        for bad in (raw.replace(b">G</display-step>", b">E</display-step>").replace(
+        for bad in (raw.replace(b">G</display-step>", b">F</display-step>").replace(
                     b">5</display-octave>", b">4</display-octave>"),
                     raw.replace(b">5</display-octave>", b">8</display-octave>")):
             _, core = convert(dict(source=demo["XML"], target=worker.CORE), bad)
@@ -3352,6 +3352,39 @@ class Worker(unittest.TestCase):
             (meta, body), = replay(frame(dict(req, source=worker.CORE, op="preview"), core))
             self.assertEqual(meta["status"], "unsupported")
             self.assertFalse(body)
+
+    @unittest.skipUnless(worker.notation.pdf_version() in ("4.4.9", "4.4.10"), "needs ReportLab")
+    def test_fast_kit_pdf(self):
+        import runpy
+        from ostf_sdk import _score_pdf as pdf
+        demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))
+        xml = demo["fast_example"]()
+        baseline = None
+        for src in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            _, data = convert(dict(source=demo["XML"], target=src), xml)
+            core = data if src == worker.CORE else worker.prepare(
+                dict(source=src, target="ostf@5.2.0" if src == "ostfp@1.2.0" else worker.CORE), data)[1]
+            score = json.loads(core)
+            choice = dict(scoreSha256=sha256(core).hexdigest(), revision="print",
+                          trackIds=[score["tracks"][1]["id"]], partId=score["notation"]["parts"][1]["id"])
+            req = dict(source=src, target="score-pdf@1", options=dict(adoptedPart=choice))
+            with patch.object(pdf, "_note", wraps=pdf._note) as heads, patch.object(
+                    pdf, "_rest", wraps=pdf._rest) as rests:
+                meta, out = convert(req, data)
+            info = meta["report"]
+            self.assertEqual([info[key] for key in ("pages", "sixteenthEvents", "crossHeads",
+                                                   "displacedHeads", "beamGroups")], [2, 144, 64, 16, 16])
+            self.assertEqual(len(heads.call_args_list), 112)
+            self.assertEqual([c.args[3] for c in rests.call_args_list], ["16th"]*32)
+            marks = heads.call_args_list
+            for start in (0, 12, 56, 68):
+                for i in range(start, start+12, 3):
+                    self.assertAlmostEqual(marks[i+1].args[1]-marks[i].args[1], 8)
+            if baseline is None:
+                baseline = out
+            self.assertEqual(out, baseline)
+            _, replayed = convert(dict(source=src, target=demo["XML"]), data)
+            self.assertEqual(len(ET.fromstring(replayed).findall(".//beam")), 128)
 
     def test_mixed_percussion(self):
         import runpy

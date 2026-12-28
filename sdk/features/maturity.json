@@ -866,19 +866,19 @@
     "target": "conversion{lang}.md#pdf-export",
     "en": [
       "Score PDF export · OSTF → PDF",
-      "Windows x64 C++20, ReportLab 4.4.10. Core 6 and OSTFP 1.2/2.0. 1–2 treble voices or one kit (×). 3/4 or 4/4, 1–64 bars. TAB optional. Per-note chord ties, fingerings and lyrics. GUI untested."
+      "Windows x64 C++20, ReportLab 4.4.10. Core 6, OSTFP 1.2/2.0. Treble 1–2 voices, TAB, chord labels. Kit: adjacent heads, 16ths and beams. 3/4, 4/4, 1–64 bars. GUI untested."
     ],
     "ja": [
       "楽譜PDF書出 · OSTF → PDF",
-      "Windows x64・C++20、ReportLab 4.4.10。Core 6・OSTFP 1.2/2.0の採用譜面。ト音記号1～2声または打楽器1声（×符頭）、3/4・4/4、1～64小節。和音とTAB併記に対応。和音の各音にタイ・運指・歌詞。GUI未検証。"
+      "Windows x64・C++20、ReportLab 4.4.10。Core 6・OSTFP 1.2/2.0の採用譜面。ト音記号1～2声または打楽器1声。3/4・4/4、1～64小節。和音・TAB・タイ・運指・歌詞。打楽器は×符頭、隣接符頭、16分音符・休符、連桁に対応。GUI未検証。"
     ],
     "es": [
       "Exportar partitura · OSTF → PDF",
-      "Windows x64 C++20, ReportLab 4.4.10. Core 6 y OSTFP 1.2/2.0. 1–2 voces en sol o batería (×), 3/4 o 4/4, 1–64 compases. TAB opcional. Ligaduras, digitación y letra por nota. GUI sin probar."
+      "Windows x64 C++20, ReportLab 4.4.10. Core 6, OSTFP 1.2/2.0. Sol 1–2 voces, TAB y acordes. Batería con cabezas contiguas, semicorcheas y barras. 3/4, 4/4, 1–64 compases. Sin GUI probada."
     ],
     "zh": [
       "乐谱 PDF 导出 · OSTF → PDF",
-      "Windows x64 C++20，ReportLab 4.4.10。Core 6 和 OSTFP 1.2/2.0。高音谱号一至两个声部或单声部打击乐（叉形符头），3/4 或 4/4，1–64 小节。支持和弦和指板谱。和弦逐音支持延音线、指法和歌词。未测界面。"
+      "Windows x64 C++20，ReportLab 4.4.10。Core 6 和 OSTFP 1.2/2.0。高音谱号一至两个声部或单声部打击乐。3/4 或 4/4，1–64 小节。支持和弦、指板谱、延音线、指法和歌词。打击乐支持叉形符头、相邻符头、十六分音符及休止符和符杠。未测界面。"
     ]
   },
   "recognition-verification": {

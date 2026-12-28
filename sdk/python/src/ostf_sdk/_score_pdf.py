@@ -71,6 +71,12 @@ def _rest(c, x, y, value):
         p.curveTo(x-6, y+11, x-4, y+6, x, y+4)
         c.setLineWidth(1.9)
         c.drawPath(p)
+    elif value == "16th":
+        c.setLineWidth(1.1)
+        for dx, dy in ((0, 0), (-2, -7)):
+            c.circle(x-2+dx, y+22+dy, 1.8, fill=1, stroke=0)
+            c.bezier(x-2+dx, y+21+dy, x+dx, y+19+dy, x+2+dx, y+21+dy, x+4+dx, y+23+dy)
+        c.line(x+4, y+23, x-2, y+3)
     else:
         c.setLineWidth(1)
         c.circle(x-2, y+18, 1.8, fill=1, stroke=0)
@@ -121,12 +127,14 @@ def _stem(c, x, y, low, high, value, direction=0):
         sign = direction or (1 if low + high < 8 else -1)
         h = y + 3.5 * (low if sign > 0 else high)
         stem = x + sign*4
-        tip = h + sign*(24 + 3.5*(high-low))
+        tip = h + sign*((29 if value == "16th" else 24) + 3.5*(high-low))
         c.setLineWidth(.95)
         c.line(stem, h, stem, tip)
-        if value == "eighth":
+        if value in ("eighth", "16th"):
             c.setLineWidth(1.6)
-            c.bezier(stem, tip, stem+1, tip-6*sign, stem+9, tip-6*sign, stem+5, tip-15*sign)
+            for i in range(2 if value == "16th" else 1):
+                start = tip - 6*i*sign
+                c.bezier(stem, start, stem+1, start-6*sign, stem+9, start-6*sign, stem+5, start-15*sign)
 
 
 def _tie(c, left, right, h, pos, direction=0):
@@ -236,6 +244,35 @@ def _place_labels(events, companions, columns, directions, fingers, words, above
             above[member["id"]] = (text, line)
 
 
+def _kit_beams(score):
+    """Only reproduce complete, uniform groups within a measure."""
+    events = {e["id"]: e for e in score["events"]}
+    order = {key: i for i, key in enumerate(events)}
+    groups = {}
+    for span in score["spans"]:
+        _require(span["kind"] == "beam", "Only beams are supported on a percussion staff.")
+        keys = tuple(span["eventIds"])
+        levels = groups.setdefault(keys, set())
+        _require(span["beamLevel"] not in levels, "Duplicate percussion beam.")
+        levels.add(span["beamLevel"])
+    plans = {}
+    for keys, levels in groups.items():
+        group = [events[k] for k in keys]
+        value = group[0]["value"]
+        _require(len(group) >= 2 and value["type"] in ("eighth", "16th") and not value["dots"]
+                 and levels == ({1, 2} if value["type"] == "16th" else {1})
+                 and all(e["kind"] == "unpitched" and "chordGroup" not in e and e["value"] == value
+                         and e["measureId"] == group[0]["measureId"] and e["id"] not in plans
+                         and order[e["id"]] == order[keys[0]]+i for i, e in enumerate(group)),
+                 "Expected contiguous single hits with matching beam levels.")
+        low, high = min(map(_level, group)), max(map(_level, group))
+        sign = 1 if low+high < 8 else -1
+        tip = (high if sign > 0 else low)*3.5 + sign*(28 if len(levels) == 2 else 24)
+        for k in keys:
+            plans[k] = (keys[0], keys[-1], sign, tip, len(levels))
+    return plans
+
+
 def export_pdf(data, *, tablature=None, adopted=False):
     try:
         from reportlab.lib.pagesizes import A4
@@ -247,7 +284,9 @@ def export_pdf(data, *, tablature=None, adopted=False):
     score, lyrics, title, bpm, meters = _score(raw, allow_percussion=True)
     kit = score.get("_midiKeys")
     if kit:
-        _require(not tablature and not lyrics and not score["spans"], "Unsupported percussion markings.")
+        _require(not tablature and not lyrics, "Unsupported percussion markings.")
+    beams = _kit_beams(score) if kit else {}
+    beam_starts = {}
     duo = adopted and len(score["voices"]) == 2
     _require(len(score["staves"]) == len(score["parts"]) == 1 and (duo or len(score["voices"]) == 1),
              "Two voices require one adopted treble staff.")
@@ -256,9 +295,9 @@ def export_pdf(data, *, tablature=None, adopted=False):
         directions = dict(zip((v["id"] for v in score["voices"]), (1, -1)))
     _require(all(len(m) == 2 and m[1] == 4 and m[0] in (3, 4) for m in meters.values()),
              "Expected 3/4 or 4/4.")
-    _require(all(s["kind"] == "tie" for s in score["spans"]), "PDF tuplets are not supported.")
-    starts = {s["start"]["eventId"] for s in score["spans"]}
-    stops = {s["end"]["eventId"]: s["start"]["eventId"] for s in score["spans"]}
+    _require(kit or all(s["kind"] == "tie" for s in score["spans"]), "PDF tuplets are not supported.")
+    starts = set() if kit else {s["start"]["eventId"] for s in score["spans"]}
+    stops = {} if kit else {s["end"]["eventId"]: s["start"]["eventId"] for s in score["spans"]}
     words = {}
     for key, lines in lyrics.items():
         _require(len(lines) == 1 and lines[0]["verse"] == "1" and lines[0].get("placement", "below") == "below"
@@ -279,9 +318,12 @@ def export_pdf(data, *, tablature=None, adopted=False):
     bars = {m["id"]: [] for m in score["measures"]}
     groups = {}
     companions = {}
+    values = {"whole", "half", "quarter", "eighth"}
+    if kit:
+        values.add("16th")
     for e in score["events"]:
-        _require(("chordGroup" not in e or adopted) and e["value"]["type"] in ("whole", "half", "quarter", "eighth"),
-                 "PDF supports whole to eighth values and requires an adopted part for chords.")
+        _require(("chordGroup" not in e or adopted) and e["value"]["type"] in values,
+                 "Unsupported PDF duration or chord without an adopted part.")
         _require(pdfmetrics.stringWidth(words.get(e["id"], ""), font, 10) <= 24, "Lyric exceeds its column.")
         if "chordGroup" in e:
             group = groups.setdefault(e["chordGroup"], [])
@@ -295,9 +337,22 @@ def export_pdf(data, *, tablature=None, adopted=False):
     chord_ties = 0
     chord_words = 0
     chord_fingers = 0
+    displaced = {}
     for group in groups.values():
         levels = sorted(_level(e) for e in group)
-        _require(2 <= len(group) <= 8 and all(b-a >= 2 for a, b in zip(levels, levels[1:])),
+        if kit and any(b-a == 1 for a, b in zip(levels, levels[1:])):
+            _require(not group[0]["value"]["dots"] and group[0]["value"]["type"] != "whole",
+                     "Adjacent drum heads require an undotted stemmed value.")
+            sign = 1 if levels[0]+levels[-1] < 8 else -1
+            previous = None
+            for e in sorted(group, key=_level, reverse=sign < 0):
+                pos = _level(e)
+                if previous is not None and pos-previous == sign:
+                    displaced[e["id"]] = 8*sign
+                    previous = None
+                else:
+                    previous = pos
+        _require(2 <= len(group) <= 8 and all(b-a >= (1 if kit else 2) for a, b in zip(levels, levels[1:])),
                  "PDF chords need at least a third between heads.")
         _require(all(e["value"] == group[0]["value"] for e in group), "Unsupported chord value.")
         chord_fingers += sum(e["id"] in fingers for e in group)
@@ -320,6 +375,8 @@ def export_pdf(data, *, tablature=None, adopted=False):
             counts.append(len(events))
         _place_labels(events, companions, columns, directions, fingers, words, above, below)
         column = 36 if duo else 32
+        if kit and counts[i] > 13:
+            column = 27
         for event in events:
             key = event["id"]
             if key in positions and not tablature:
@@ -448,8 +505,22 @@ def export_pdf(data, *, tablature=None, adopted=False):
                         if mark is not None:
                             accidental_count += 1
                             _require(accidental_count <= 1, "Multiple simultaneous accidentals need extra columns.")
-                        _note(c, cx, y, pos, value, mark, head_only=duo or bool(chord),
+                        _note(c, cx+displaced.get(key, 0), y, pos, value, mark,
+                              head_only=duo or bool(chord) or key in beams,
                               cross=bool(kit) and event.get("notehead") == "x")
+                        if key in beams:
+                            first, final, sign, offset, count = beams[key]
+                            stem = cx+4*sign
+                            c.setLineWidth(.95)
+                            c.line(stem, y+pos*3.5, stem, y+offset)
+                            if key == first:
+                                beam_starts[key] = stem
+                            if key == final:
+                                left_stem = beam_starts.pop(first)
+                                c.setLineWidth(3)
+                                for n in range(count):
+                                    level = y+offset-sign*5*n
+                                    c.line(left_stem-.45, level, stem+.45, level)
                         if duo and not chord:
                             _stem(c, cx, y, pos, pos, value, direction)
                         if key in above:
@@ -508,6 +579,10 @@ def export_pdf(data, *, tablature=None, adopted=False):
              "Incomplete PDF or unexpected page count.")
     return payload, dict(reportVersion=1, operation="export-pdf", pages=pages, measures=len(bars),
                          structureChecked=True,
+                         **(dict(displacedHeads=len(displaced)) if displaced else {}),
+                         **(dict(beamGroups=sum(key == plan[0] for key, plan in beams.items())) if beams else {}),
+                         **(dict(sixteenthEvents=sum(e["value"]["type"] == "16th" for e in score["events"]))
+                            if kit and any(e["value"]["type"] == "16th" for e in score["events"]) else {}),
                          **(dict(percussionInstruments=len(kit),
                                  crossHeads=sum(e.get("notehead") == "x" for e in score["events"])) if kit else {}),
                          **(dict(voices=2, onsetColumns=sum(counts)) if duo else {}),

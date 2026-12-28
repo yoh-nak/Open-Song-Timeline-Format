@@ -578,8 +578,23 @@ G5 above the top line. The existing staff positions apply independently of playb
 Use `adoptedPart` and target `score-pdf@1` for simultaneous hits. Review
 `report.percussionInstruments`, `report.crossHeads`, `report.chordCount` (when present)
 and `PRINT_NO_ROUTING` before accepting. One mapped percussion voice, 3/4 or 4/4,
-whole through eighth, A3–C6 display coordinates. Simultaneous heads must be
-at least two staff steps apart. Long cross heads use an open outline.
+whole through sixteenth, A3–C6 display coordinates. Long cross heads use an open outline.
+
+<a id="kit-sixteenths"></a>
+- English · The kit can show sixteenth notes and rests. Adjacent undotted heads alternate sides of a shared stem.
+- 日本語　打楽器譜では16分音符・16分休符に対応します。隣り合う付点なしの符頭は、共通の符幹の左右に交互に配置します。
+- Español · La batería admite semicorcheas y sus silencios. Las cabezas contiguas sin puntillo alternan a ambos lados de la plica.
+- 中文　打击乐谱支持十六分音符和休止符。相邻的无附点符头交替置于共用符干两侧。
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_fast_kit_pdf`.
+Use `fast_example()` in [the kit fixture](check_notation_drums.py).
+Read `report.sixteenthEvents` (including rests and individual heads),
+`report.displacedHeads` and `report.beamGroups` when present.
+The eight bars contain 144 sixteenth events, 16 displaced heads and 16 double-beam groups.
+Uniform undotted single hits within a bar support one beam for eighths and two
+for sixteenths. Mixed beams, beamed chords, coincident heads and adjacent
+whole or dotted heads are rejected. The single-hit staff positions are unchanged.
+
 No kit lyrics, ties, TAB or playback data in this print profile.
 
 <a id="assigned-parts"></a>

@@ -79,6 +79,42 @@ def print_example():
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
+def fast_example():
+    """Alternating stem directions, adjacent hits and sixteenth rests."""
+    from copy import deepcopy
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(print_example())
+    _, kit = root.findall("part")
+    for i, bar in enumerate(kit):
+        low, high = bar.findall("note")[:2]
+        high.remove(high.find("chord"))
+        rest = bar.find("note/rest/..")
+        for node in bar.findall("note"):
+            bar.remove(node)
+        for node, step in ((low, "B" if i % 2 else "E"), (high, "C" if i % 2 else "F")):
+            node.find("unpitched/display-step").text = step
+            node.find("unpitched/display-octave").text = "5" if step == "C" else "4"
+        for node in (low, high, rest):
+            node.find("duration").text = "120"
+            node.find("type").text = "16th"
+        if i % 4 >= 2:
+            for tick in range(16):
+                note = deepcopy(high if tick % 2 else low)
+                for level in ("1", "2"):
+                    ET.SubElement(note, "beam", number=level).text = ("begin", "continue", "continue", "end")[tick % 4]
+                bar.append(note)
+            continue
+        for tick in range(16):
+            if tick % 4 == 0:
+                bar.append(deepcopy(low))
+                chord = deepcopy(high)
+                chord.insert(0, ET.Element("chord"))
+                bar.append(chord)
+            else:
+                bar.append(deepcopy(rest if tick % 4 in (1, 3) else high))
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
 def check():
     request = dict(source=XML, target=worker.CORE)
     no_type = fixture().replace(b"<type>half</type>", b"")
