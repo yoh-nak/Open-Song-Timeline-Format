@@ -962,6 +962,15 @@ python -m ostf_sdk.conversion_demo CLIENT INPUT.ostfp ostfp@2.0.0 dawproject@1.0
 
 [Pan](check_lane_pan.py) · [Volume](check_lane_volume.py) · [test_production_lane_automation](../../../sdk/python/tests/test_conversion_worker.py)
 
+#### [Target IDs · 適用先ID · ID de destino · 目标 ID](check_routed_automation.py)
+
+`python examples/sdk/conversion-host/check_routed_automation.py`
+
+- EN · Two tracks share a name and WAV. With `resolveClipTiming` and `resolveLaneAutomation`, the parameter IDs place pan at −0.75 and +0.75. Only the first track receives the gain curve. Duplicate targets stop conversion. Add `--resolve-audio-loops` to the print example below for direct WAV loops. The print consumes the loop and keeps the second track’s original WAV.
+- JA · 同名の2トラックが同じWAVを使います。`resolveClipTiming` と `resolveLaneAutomation` を指定すると、適用先IDに従ってパンを−0.75と＋0.75に設定し、音量曲線は1本目にだけ適用します。同じ対象への重複指定は停止します。下の例に `--resolve-audio-loops` を加えると録音の繰り返しもWAVに反映します。ループ設定は失われ、2本目のWAVは元のままです。
+- ES · Dos pistas comparten nombre y WAV. Con `resolveClipTiming` y `resolveLaneAutomation`, los ID asignan el panorama a −0,75 y +0,75 y el volumen solo a la primera pista. Se rechazan destinos duplicados. Añada `--resolve-audio-loops` al ejemplo siguiente para imprimir bucles. Se pierde el bucle editable y se conserva el WAV original de la segunda pista.
+- ZH · 两条同名轨道共用一个 WAV。启用 `resolveClipTiming` 和 `resolveLaneAutomation` 后，按参数 ID 将声像设为 −0.75 和 +0.75，音量曲线仅作用于第一轨。重复目标会停止转换。在下例添加 `--resolve-audio-loops` 可写入录音循环。循环设置丢失，第二轨的 WAV 保持原样。
+
 #### PCM24 · Volume / 音量 / Volumen / 音量
 
 `python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --resolve-clip-timing --resolve-lane-automation --render-regions --render-volume-automation --accept-loss`

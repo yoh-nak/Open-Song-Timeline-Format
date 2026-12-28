@@ -227,10 +227,10 @@ def restore_warps(snapshot, data, root, regions, clips, ppq, require):
     return len(groups)
 
 
-def render(root, model, large, require, warnings, edits=None, *, silence_muted=False, print_volume=False):
+def render(root, model, large, require, warnings, edits=None, *, silence_muted=False, print_volume=False, print_loops=False):
     """Use existing clip budgets and PCM checks. Resolve source indices before mutation."""
     plan, paths, digests = [], [], {}
-    volume_indices = set()
+    volume_indices, loop_indices = set(), set()
     if print_volume:
         from ._volume_render import volume_plan
         require(root.find(".//Send[@type='pre']") is None, "unsupported", "PRE_FADER", "/project")
@@ -239,6 +239,12 @@ def render(root, model, large, require, warnings, edits=None, *, silence_muted=F
         probe = deepcopy(root)
         all_clips = [dict(clip=i) for i, _ in enumerate(probe.iter("Clip"))]
         volume_indices = set(volume_plan(probe, all_clips, require))
+        loop_indices = {i for i, clip in enumerate(root.iter("Clip"))
+                        if i in volume_indices and "loopStart" in clip.attrib}
+        if loop_indices:
+            require(print_loops, "unsupported", "VOLUME_CLIP", "/options/resolveAudioLoops")
+            # Keep the same exact frame grid and 256-window bound as editable expansion.
+            archive.audio_windows(root, require, loops=True)
     for index, clip in enumerate(root.iter("Clip")):
         warped = clip.find("Warps") is not None
         if edits is None:
@@ -249,7 +255,7 @@ def render(root, model, large, require, warnings, edits=None, *, silence_muted=F
                 check_warp(clip, require, path, True)
             else:
                 require(clip.get("contentTimeUnit") == "seconds" and "playStop" not in clip.attrib
-                        and "track" not in clip.find("Audio").attrib and "loopStart" not in clip.attrib,
+                        and "track" not in clip.find("Audio").attrib and clip.get("fadeTimeUnit", "beats") == "beats",
                         "unsupported", "VOLUME_CLIP", path)
             item = {}
         else:
@@ -274,6 +280,9 @@ def render(root, model, large, require, warnings, edits=None, *, silence_muted=F
         warnings.append(dict(code="PRINTED_VOLUME", path="/options/renderVolumeAutomation"))
     for report, path in zip(reports, paths, strict=True):
         report["path"] = path
+        if report["clip"] in loop_indices:
+            report["printedLoop"] = True
+            warnings.append(dict(code="AUDIO_LOOP_PRINTED", path=path))
         if report.get("silenced"):
             warnings.append(dict(code="MUTED_REGION_SILENCED", path=path))
         if report["clippedSamples"]:
@@ -286,6 +295,8 @@ def describe(report, rendered, fits):
     report["editableFitRegions"] = fits
     if rendered:
         report["renderedRegions"] = rendered
+        if any(r.get("printedLoop") for r in rendered):
+            report["notPreserved"].append("editable audio loops on printed volume tracks")
         if any(r.get("silenced") for r in rendered):
             report["notPreserved"].append("audio under mute in silenced region prints")
         report["notPreserved"].extend(["printed source handles", "editable gain, fades and timing of printed regions"])

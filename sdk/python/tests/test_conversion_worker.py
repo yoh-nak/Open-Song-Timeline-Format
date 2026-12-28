@@ -1894,6 +1894,35 @@ class Worker(unittest.TestCase):
         self.failure(dict(pan.IMPORT, options=dict(resolveLaneAutomation=True)),
                      source, "unsupported", "RESOLVE_CLIP_TIMING")
 
+    def test_production_routed_automation(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_routed_automation as example
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            for printing in (False, True):
+                req, back = example.routes(fmt, printing)
+                data = example.fixture(loop=printing)
+                h, pack = convert(req, data)
+                self.assertEqual(h["report"]["clipTiming"]["routedEnvelopes"], 3)
+                self.assertEqual(h["report"]["panCurves"], 2)
+                warnings = {w["code"] for w in h["warnings"]}
+                self.assertIn("AUTOMATION_ROUTED", warnings)
+                if printing:
+                    self.assertIn("AUDIO_LOOP_PRINTED", warnings)
+                    self.assertEqual(h["report"]["printedVolumeRegions"], 1)
+                    self.assertTrue(h["report"]["renderedRegions"][0]["printedLoop"])
+                else:
+                    self.assertEqual(h["report"]["gainCurves"], 1)
+                _, saved = convert(back, pack)
+                example.verify(data, saved, printing)
+                self.failure(req, example.fixture(duplicate=True, loop=printing),
+                             "unsupported", "AUTOMATION_CONFLICT")
+            self.failure(dict(req, options=dict(req["options"], resolveAudioLoops=False)), data,
+                         "unsupported", "VOLUME_CLIP")
+            disabled = dict(req, options=dict(req["options"], resolveLaneAutomation=False,
+                                              renderRegions=False, renderVolumeAutomation=False))
+            self.failure(disabled, data, "unsupported", "LANE")
+
     def test_production_volume_print(self):
         import sys
         import wave

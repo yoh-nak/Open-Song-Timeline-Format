@@ -55,6 +55,47 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
     return package.copy_bytes()
 
 
+def _route_envelopes(root, require, info, issues):
+    """Resolve outer lanes by parameter identity, preserving the order of each track's clips."""
+    from xml.etree import ElementTree as ET
+    path = "/project/Arrangement/Lanes"
+    top = root.find("Arrangement/Lanes")
+    owners = {param.get("id"): track.get("id") for track in root.findall("Structure/Track")
+              for param in track.findall("Channel/*") if param.tag in ("Pan", "Volume") and param.get("id")
+              and track.find("Channel").get("role", "regular") == "regular"}
+    groups, seen = {}, set()
+    moved = nested = 0
+
+    def visit(lane, inherited, depth):
+        nonlocal moved, nested
+        current = lane.get("track", inherited)
+        for child in lane:
+            if child.tag == "Lanes":
+                nested += int(depth > 0)
+                visit(child, current, depth+1)
+                continue
+            if child.tag == "Points":
+                target = child.find("Target").get("parameter")
+                owner = owners.get(target)
+                require(owner, "unsupported", "AUTOMATION_TARGET", path+"/Points")
+                require(target not in seen, "unsupported", "AUTOMATION_CONFLICT", path+"/Points")
+                seen.add(target)
+                moved += int(owner != current)
+            else:
+                require(child.tag == "Clips" and current and "track" not in child.attrib,
+                        "unsupported", "LANE", path)
+                owner = current
+            groups.setdefault(owner, []).append(child)
+
+    visit(top, None, 0)
+    if moved or nested or top.findall("Points"):
+        top[:] = []
+        for track, children in groups.items():
+            ET.SubElement(top, "Lanes", track=track).extend(children)
+        info.update(routedEnvelopes=moved, groupedLanes=nested)
+        issues.append(dict(code="AUTOMATION_ROUTED", path=path))
+
+
 def convert(req, data, budget, require):
     opts = req.get("options", {})
     require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "gainAutomation", "renderVolumeAutomation", "splitWarpMarkers"}
@@ -100,6 +141,8 @@ def convert(req, data, budget, require):
             model["project"] = archive.tree(root)
             _, root = archive.pack(model, require, large)
             issues.append(dict(code="CLIP_TIMING_RESOLVED", path="/project/Arrangement"))
+    if local_curves:
+        _route_envelopes(root, require, timing_info, issues)
     resolve = opts.get("resolveNoteLoops", False)
     require(type(resolve) is bool, "invalid", "OPTION", "/options/resolveNoteLoops")
     loops = [c for c in root.iter("Clip") if "loopStart" in c.attrib and c.find("Notes") is not None]
@@ -116,14 +159,15 @@ def convert(req, data, budget, require):
         archive.resolve_notes(model, root, require, loop_notes_only=True)
     if (resolve or materialize) and loops:
         issues.append(dict(code="NOTE_LOOPS_EXPANDED", path="/project/Arrangement/Lanes"))
-    rendered = timing.render(root, model, large, require, issues, print_volume=print_volume) if printing else []
+    expand_audio = opts.get("resolveAudioLoops", False)
+    require(type(expand_audio) is bool, "invalid", "OPTION", "/options/resolveAudioLoops")
+    rendered = timing.render(root, model, large, require, issues, print_volume=print_volume,
+                             print_loops=expand_audio) if printing else []
     if print_volume:
         layouts = {}
     gain_curves = opts.get("gainAutomation", False)
     require(type(gain_curves) is bool, "invalid", "OPTION", "/options/gainAutomation")
     pan_targets, gain_targets, automation = {}, {}, []
-    expand_audio = opts.get("resolveAudioLoops", False)
-    require(type(expand_audio) is bool, "invalid", "OPTION", "/options/resolveAudioLoops")
     windows, audio_loops = {}, []
     for window in archive.audio_windows(root, require, loops=expand_audio):
         windows.setdefault(window["clip"], []).append(window)
@@ -393,6 +437,8 @@ def convert(req, data, budget, require):
         timing.describe_layout(layouts, regular, descriptors, report, warn)
     if timing_info:
         report["clipTiming"] = timing_info
+        if "routedEnvelopes" in timing_info:
+            report["notPreserved"].append("original automation lane placement and grouping")
         if "volumeTargets" in timing_info:
             report["notPreserved"].append("clip-local volume, muted windows and original point grouping")
         if "panTargets" in timing_info:

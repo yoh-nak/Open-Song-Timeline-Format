@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawRoutedAutomationV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "1a39af63f4b4e7339bd397acf36d5c0d849a84a2",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "85111ff2d01fff00a144f5ee86f1de47e5065dd645e309f6fd19d60518164761",
+    "localImportZipSha256": "89388b6c5f312f08d168f3aeb9237f399791ffd7477fc7bc9c5a649a68890fb3",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_daw_production,_production_timing}.py resolveLaneAutomation routes by target IDs and resolveAudioLoops enables direct loop prints. Existing curve diagrams still apply.",
+    "checks": [
+      "Windows x64 installed wheel: 117 worker, 10 CLI, 5 render, 13 catalog tests passed. examples/sdk/conversion-host/check_routed_automation.py checked two identically named tracks sharing one WAV, three cross-track or grouped curves, 7000 looped PCM24 frames within one LSB and untouched second WAV. Duplicate curves and missing consent refused.",
+      "Temporary host c040647 checkout and C++20 matched eight transfers via DAWproject 1.0 and OSTFP 1.2/2.0."
+    ],
+    "remaining": "Original envelope placement is flattened. Volume prints consume loop boundaries. Installed GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Compare mixed pan interpolation and trailing envelope points with native import."
+  },
   "conversionDawPrintVolumeV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d7145187196d81fcd929a666d483d866f611ec72",
