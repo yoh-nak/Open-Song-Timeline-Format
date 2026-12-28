@@ -19,6 +19,68 @@ from ._zip import OstfpLimits
 PROFILE = "production-daw-v1"
 
 
+def _restore_audio_loops(snapshot, data, root, regions, clips, ppq, require):
+    """Coalesce only consecutive native regions whose replay matches every source window."""
+    path = "/options/audioLoopSnapshot"
+    require(isinstance(snapshot, dict) and set(snapshot) == {"sourceSha256", "loops"},
+            "invalid", "LOOP_SNAPSHOT", path)
+    digest = snapshot["sourceSha256"]
+    require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
+            "invalid", "LOOP_DIGEST", path+"/sourceSha256")
+    require(digest == sha256(data).hexdigest(), "stale", "LOOP_SOURCE", path+"/sourceSha256")
+    loops = snapshot["loops"]
+    require(isinstance(loops, list) and 1 <= len(loops) <= 256 and
+            len(json.dumps(snapshot, separators=(",", ":"))) <= 16384, "invalid", "LOOP_SNAPSHOT", path)
+    parents = {c: group for group in root.iter("Clips") for c in group}
+    prior = 0
+    checks = {}
+    for i, item in enumerate(loops):
+        loc = f"{path}/loops/{i}"
+        require(isinstance(item, dict) and set(item) == {"firstRegion", "count", "playFrame", "startFrame", "endFrame"}
+                and all(type(n) is int and 0 <= n <= 2**53-1 for n in item.values()),
+                "invalid", "LOOP_SNAPSHOT", loc)
+        first = item["firstRegion"]
+        stop = first + item["count"]
+        require(prior <= first < stop <= len(regions) and item["startFrame"] < item["endFrame"],
+                "invalid", "LOOP_RANGE", loc)
+        prior = stop
+        group = regions[first:stop]
+        head = clips[first]
+        parent = parents[head]
+        at = group[0]["startTick"]
+        for j, r in enumerate(group, first):
+            require(parents[clips[j]] is parent and r["startTick"] == at and r["playbackMode"] == "native"
+                    and all(r[k] == group[0][k] for k in ("sourceAssetId", "mute", "channelId"))
+                    and (j == first or not r.get("fadeInTicks")) and (j == stop-1 or not r.get("fadeOutTicks")),
+                    "unsupported", "LOOP_REGION", loc)
+            at += r["durationTicks"]
+        rate = int(head.find("Audio").get("sampleRate"))
+        for attr, key in (("playStart", "playFrame"), ("loopStart", "startFrame"), ("loopEnd", "endFrame")):
+            value = beat(item[key], rate)
+            require(Fraction(value)*rate == item[key], "unsupported", "LOOP_GRID", loc)
+            head.set(attr, value)
+        head.set("duration", beat(at-group[0]["startTick"], ppq))
+        if group[-1].get("fadeOutTicks"):
+            head.set("fadeTimeUnit", "beats")
+            head.set("fadeOutTime", beat(group[-1]["fadeOutTicks"], ppq))
+        for child in clips[first+1:stop]:
+            parent.remove(child)
+        checks[head] = (loc, group)
+    by_clip = {}
+    for w in archive.audio_windows(root, require, loops=True):
+        by_clip.setdefault(w["clip"], []).append(w)
+    for index, clip in enumerate(root.iter("Clip")):
+        if clip in checks:
+            loc, group = checks[clip]
+            windows = by_clip[index]
+            require(len(windows) == len(group) and all(
+                (w["startFrame"], w["frameCount"]) == (r["sourceStartFrame"], r["sourceFrameCount"])
+                and abs(Fraction(w["startBeat"])*ppq-r["startTick"]) <= Fraction(1, 10**6)
+                for w, r in zip(windows, group)), "unsupported", "LOOP_REPLAY", loc)
+    return len(checks)
+
+
+
 def zero_gain_policy(opts, require):
     enabled = opts.get("zeroGainAtMinus100Db", False)
     require(type(enabled) is bool, "invalid", "OPTION", "/options/zeroGainAtMinus100Db")
@@ -220,7 +282,7 @@ def convert(req, data, score, path, budget, require):
     zero_floor = zero_gain_policy(opts, require)
     mapped = []
     allowed = {"profile", "missingVelocity", "renderRegions", "silenceMutedPrints", "allowNoteOnly",
-               "zeroGainAtMinus100Db", "mixSnapshot", "noteLoopTicks"}
+               "zeroGainAtMinus100Db", "mixSnapshot", "noteLoopTicks", "audioLoopSnapshot"}
     if legacy:
         allowed.add("omitHostExtensions")
     require(set(opts) <= allowed and "trackIds" not in req,
@@ -372,7 +434,7 @@ def convert(req, data, score, path, budget, require):
     fits = 0
     seconds = archive.step_clock(root)[1]
     total = 0
-    expected = []
+    expected, clips = [], []
     require(len(descriptors) <= 64, "limit", "ASSETS", doc)
     for i, (r, pos) in enumerate(zip(regions, placements, strict=True)):
         rp = f"{doc}#/audioRegions/{i}"
@@ -402,6 +464,7 @@ def convert(req, data, score, path, budget, require):
             if ticks:
                 clip.set("fadeTimeUnit", "beats")
                 clip.set(field+"Time", beat(ticks, ppq))
+        clips.append(clip)
         sound = ET.SubElement(clip, "Audio", sampleRate=str(rate), channels=str(a["audioChannels"]),
                               duration=beat(a["frameCount"], rate))
         ET.SubElement(sound, "File", path=cache[aid])
@@ -422,16 +485,20 @@ def convert(req, data, score, path, budget, require):
         model["project"] = archive.tree(root)
         archive.pack(model, require, large)
         rendered = timing.render(root, model, large, require, meta["warnings"], edits, silence_muted=silence)
-    model["project"] = archive.tree(root)
-    output, _ = archive.pack(model, require, large)
-    require(len(output) <= budget, "limit", "OUTPUT", "/")
-    require(archive.unpack(output, require, large=large) == model, "failed", "READBACK", "/project")
     indices = {c: i for i, c in enumerate(root.iter("Clip"))}
     actual = {w["clip"]: w for w in archive.audio_windows(root, require)}
     for clip, start, count, rp in expected:
         window = actual[indices[clip]]
         require((window["startFrame"], window["frameCount"]) == (start, count),
                 "unsupported", "SOURCE_WINDOW", rp)
+    if "audioLoopSnapshot" in opts:
+        require(not edits, "unsupported", "LOOP_RENDER", "/options/audioLoopSnapshot")
+        meta["report"]["restoredAudioLoops"] = _restore_audio_loops(
+            opts["audioLoopSnapshot"], data, root, regions, clips, ppq, require)
+    model["project"] = archive.tree(root)
+    output, _ = archive.pack(model, require, large)
+    require(len(output) <= budget, "limit", "OUTPUT", "/")
+    require(archive.unpack(output, require, large=large) == model, "failed", "READBACK", "/project")
     meta["warnings"].append(dict(code="PRODUCTION_PROJECTION", path=doc))
     if len(outputs) > 1:
         meta["warnings"].append(dict(code="ROUTING_REQUIRES_HOST_SUPPORT", path=doc+"#/channels"))

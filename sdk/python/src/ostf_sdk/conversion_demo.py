@@ -57,6 +57,8 @@ def main():
     parser.add_argument("--chord-marker-track", help="Exact name of a track with note-aligned chord markers.")
     parser.add_argument("--meter-bytes", nargs=2, type=int, metavar=("CLOCKS", "THIRTY_SECONDS"))
     parser.add_argument("--note-loop", action="append", nargs=2, metavar=("CLIP_ID", "TICKS"))
+    parser.add_argument("--audio-loop-snapshot", type=_snapshot_object,
+                        help="JSON audioLoopSnapshot returned on DAWproject import")
     parser.add_argument("--note-loop-snapshot", type=_snapshot_object,
                         help="JSON noteLoopSnapshot returned on DAWproject import")
     parser.add_argument("--resolve-note-loops", action="store_true")
@@ -146,6 +148,8 @@ def main():
             fields.setdefault("options", {})["chordReference"] = args.chord_reference
         if args.fallback_bpm is not None:
             fields.setdefault("options", {})["fallbackBpm"] = args.fallback_bpm
+        if args.audio_loop_snapshot is not None:
+            fields.setdefault("options", {})["audioLoopSnapshot"] = args.audio_loop_snapshot
         if args.note_loop_snapshot is not None:
             fields.setdefault("options", {})["noteLoopSnapshot"] = args.note_loop_snapshot
         if args.note_loop:

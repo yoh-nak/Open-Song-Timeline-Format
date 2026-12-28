@@ -933,11 +933,19 @@ CLI · `--note-loop-snapshot JSON`
 
 `python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --resolve-note-loops --resolve-audio-loops --accept-loss`
 
-- EN · With OSTFP 1.2/2.0, `resolveAudioLoops` expands a 0.2 s loop over 0.5 s at 24 kHz into 4800, 4800 and 2400 frames sharing the WAV. Fades stay on the outer edges. Up to 256 audio windows total. Re-export loses editable audio loops.
-- JA · OSTFP 1.2・2.0 では `resolveAudioLoops` で、24 kHz の0.2秒周期を0.5秒分、同じWAVを参照する4800・4800・2400フレームの区間に展開します。フェードは両端に残ります。録音は合計256区間までです。再書出時に録音のループ設定は戻りません。
-- ES · En OSTFP 1.2/2.0, `resolveAudioLoops` expande un bucle de 0,2 s durante 0,5 s a 24 kHz en 4800, 4800 y 2400 fotogramas del mismo WAV. Los fundidos quedan en los extremos. Máximo 256 segmentos de audio en total. Se pierde el bucle editable al exportar.
-- ZH · OSTFP 1.2/2.0 的 `resolveAudioLoops` 将 24 kHz 下周期 0.2 秒、总长 0.5 秒的录音展开为共享 WAV 的 4800、4800、2400 帧。淡入淡出保留在两端。音频区间合计最多 256 个。再次导出不恢复可编辑的音频循环。
+- EN · With OSTFP 1.2/2.0, `resolveAudioLoops` expands a 0.2 s loop over 0.5 s at 24 kHz into 4800, 4800 and 2400 frames sharing the WAV. Fades stay on the outer edges. Up to 256 audio windows total. Keep report.audioLoopSnapshot alongside the exact OSTFP bytes. Pass it back to restore editable loops after replay checks. Without it the clips stay separate.
+- JA · OSTFP 1.2・2.0 では `resolveAudioLoops` で、24 kHz の0.2秒周期を0.5秒分、同じWAVを参照する4800・4800・2400フレームの区間に展開します。フェードは両端に残ります。録音は合計256区間までです。取込時の report.audioLoopSnapshot をOSTFPと一緒に保存し、同じファイルの再書出時に渡すと、再生区間を照合して録音ループを復元します。省略時は区間が分かれたままです。
+- ES · En OSTFP 1.2/2.0, `resolveAudioLoops` expande un bucle de 0,2 s durante 0,5 s a 24 kHz en 4800, 4800 y 2400 fotogramas del mismo WAV. Los fundidos quedan en los extremos. Máximo 256 segmentos de audio en total. Guarde report.audioLoopSnapshot con los bytes de OSTFP y devuélvalo al exportar para restaurar los bucles tras verificar la reproducción. Sin él se mantienen separados los clips.
+- ZH · OSTFP 1.2/2.0 的 `resolveAudioLoops` 将 24 kHz 下周期 0.2 秒、总长 0.5 秒的录音展开为共享 WAV 的 4800、4800、2400 帧。淡入淡出保留在两端。音频区间合计最多 256 个。请把 report.audioLoopSnapshot 和原始 OSTFP 字节一起保存。再次导出时传回映射，核对播放区间后恢复循环。省略时保留独立片段。
 
+
+CLI · `--audio-loop-snapshot JSON` · [Python test](../../../sdk/python/tests/test_conversion_worker.py) · `test_production_audio_loops`
+
+```python
+for key in ("audioLoopSnapshot", "noteLoopSnapshot"):
+    if key in header["report"]:
+        req.setdefault("options", {})[key] = header["report"][key]
+```
 
 ### [Current mix · 編集中のミキサー · Mezcla actual · 当前混音](check_daw_mix_snapshot.py)
 

@@ -86,7 +86,7 @@ def convert(req, data, budget, require):
     pan_targets, automation = {}, []
     expand_audio = opts.get("resolveAudioLoops", False)
     require(type(expand_audio) is bool, "invalid", "OPTION", "/options/resolveAudioLoops")
-    windows, expanded_audio = {}, 0
+    windows, audio_loops = {}, []
     for window in archive.audio_windows(root, require, loops=expand_audio):
         windows.setdefault(window["clip"], []).append(window)
     indices = {c: i for i, c in enumerate(root.iter("Clip"))}
@@ -250,7 +250,11 @@ def convert(req, data, budget, require):
                 start = ticks(c.attrib["time"], cp)
                 end = start + ticks(c.attrib["duration"], cp)
                 if looped:
-                    expanded_audio += 1
+                    rate = parts[0]["sampleRate"]
+                    audio_loops.append(dict(firstRegion=len(regions), count=len(parts),
+                                            playFrame=int(Fraction(c.get("playStart", "0")) * rate),
+                                            startFrame=int(Fraction(c.get("loopStart")) * rate),
+                                            endFrame=int(Fraction(c.get("loopEnd")) * rate)))
                     issues.append(dict(code="AUDIO_LOOPS_EXPANDED", path=cp))
                 elif not warped:
                     first = parts[0]
@@ -319,8 +323,13 @@ def convert(req, data, budget, require):
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
                   audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
-    if expanded_audio:
-        report["expandedAudioLoops"] = expanded_audio
+    if audio_loops:
+        report["expandedAudioLoops"] = len(audio_loops)
+        snapshot = dict(sourceSha256=report["outputSha256"], loops=audio_loops)
+        if len(encode(snapshot)) <= 16384:
+            report["audioLoopSnapshot"] = snapshot
+        else:
+            warn("AUDIO_LOOP_SNAPSHOT_UNAVAILABLE", "/project/Arrangement/Lanes")
         report["notPreserved"].append("editable audio loop boundaries")
     if resolve and loops:
         report["expandedNoteLoops"] = len(loops)

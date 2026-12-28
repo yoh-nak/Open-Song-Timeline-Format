@@ -1155,8 +1155,33 @@ class Worker(unittest.TestCase):
             snapshot = h["report"]["noteLoopSnapshot"]
             _, returned = convert(dict(source=fmt, target=worker.DAW,
                                        options=dict(profile=opts["profile"], noteLoopSnapshot=snapshot)), pack)
+            audio = h["report"]["audioLoopSnapshot"]
+            self.assertEqual(audio, dict(sourceSha256=sha256(pack).hexdigest(), loops=[
+                dict(firstRegion=0, count=3, playFrame=2400, startFrame=2400, endFrame=7200)]))
+            def outbound(binding):
+                return dict(source=fmt, target=worker.DAW,
+                            options=dict(profile=opts["profile"], noteLoopSnapshot=snapshot,
+                                         audioLoopSnapshot=binding))
+
+            checked, restored = convert(outbound(audio), pack)
+            self.assertEqual(checked["report"]["restoredAudioLoops"], 1)
+            with ZipFile(BytesIO(restored)) as z:
+                clips = ET.fromstring(z.read("project.xml")).findall(".//Clip[Audio]")
+                self.assertEqual(len(clips), 2)
+                self.assertEqual([float(clips[0].get(k)) for k in (
+                    "time", "duration", "playStart", "loopStart", "loopEnd", "fadeInTime", "fadeOutTime")],
+                    [0.5, 1, 0.1, 0.1, 0.3, 0.05, 0.1])
+            _, repeated = convert(req, restored)
+            self.failure(outbound(dict(audio, sourceSha256="0"*64)), pack, "stale", "LOOP_SOURCE")
+            self.failure(outbound(dict(audio, loops=audio["loops"]*2)), pack, "invalid", "LOOP_RANGE")
+            for change, status, code in [
+                    (dict(count=True), "invalid", "LOOP_SNAPSHOT"),
+                    (dict(count=4), "unsupported", "LOOP_REGION"),
+                    (dict(endFrame=6000), "unsupported", "LOOP_REPLAY"),
+                    (dict(playFrame=2401), "unsupported", "LOOP_GRID")]:
+                self.failure(outbound(dict(audio, loops=[dict(audio["loops"][0], **change)])), pack, status, code)
             _, replayed = convert(req, returned)
-            for raw in (pack, replayed):
+            for raw in (pack, replayed, repeated):
                 with ZipFile(BytesIO(raw)) as z, ZipFile(BytesIO(src)) as old:
                     wave, = [k for k in z.namelist() if k.endswith(".wav")]
                     self.assertEqual(z.read(wave), old.read("audio/take.wav"))
