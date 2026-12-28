@@ -78,10 +78,13 @@ The input files above are independent host inputs. The demo only keeps bytes in 
 
 `python -m ostf_sdk.conversion_demo CLIENT INPUT.ostf ostf@6.0.0 svp@113 --parts all --large-media`
 
-- EN · With explicit parts, use `report.lanes` through 512 lines. Above that, expand `report.laneRuns` against the original score using [expanded](check_vocal_lanes.py). Only SVP 113 grows to 8 MiB in large-media-v1 on these routes. Core stays at 4 MiB.
-- JA · parts 指定時、512声までは report.lanes、513声からは report.laneRuns を使います。元のスコアと上の expanded 関数で声部ごとの対応を復元できます。large-media-v1 では SVP 113 側のみ 8 MiB、Core は 4 MiB です。
-- ES · Con parts, use report.lanes hasta 512 voces. Desde 513, use expanded con report.laneRuns y la partitura original. En large-media-v1 solo SVP 113 admite 8 MiB en estas rutas. Core conserva 4 MiB.
-- ZH · 指定 parts 时，最多 512 声部使用 report.lanes。从 513 声部起，使用 expanded、report.laneRuns 和原始乐谱恢复对应关系。large-media-v1 在这些路径中仅将 SVP 113 扩至 8 MiB，Core 仍为 4 MiB。
+- EN · For explicit parts check `laneReport` first. Use [expanded](check_vocal_lanes.py) with the original score to recover each voice. When either the detailed list (through 512) or runs (above 512) exceed the budget, laneRefs-v1 uses four Base64 characters per line. SVP 113 accepts 8 MiB in large-media-v1, including export from OSTFP.
+- JA · parts 指定時は laneReport を先に確認します。通常の一覧（512声まで）や連続区間（513声以上）が大きすぎる場合は、laneRefs-v1 が1声をBase64の4文字で表します。元のスコアと expanded 関数で各声部を復元できます。large-media-v1 は OSTFP からの書出を含め SVP 113 側で 8 MiB まで扱えます。
+- ES · Con parts, consulte primero laneReport. Si la lista (hasta 512 voces) o los grupos (desde 513) exceden el límite, laneRefs-v1 usa cuatro caracteres Base64 por voz. Use expanded con la partitura original. SVP 113 admite 8 MiB en large-media-v1, también desde OSTFP.
+- ZH · 指定 parts 时先检查 laneReport。列表（最多 512 声部）或连续分组（从 513 声部起）过大时，laneRefs-v1 用四个 Base64 字符表示一个声部。使用 expanded 和原始乐谱恢复对应关系。large-media-v1 支持最大 8 MiB 的 SVP 113，包括从 OSTFP 导出。
+
+`python -m ostf_sdk.conversion_demo CLIENT INPUT.ostfp ostfp@2.0.0 svp@113 --parts all --large-media`
+
 
 
 **EN** Overlapping notes may use several lines per track. Check maxLanes before conversion. If the split exceeds that count the entire proposal is refused. Check frame and report limits separately.
@@ -144,7 +147,7 @@ Probe `parts` on the voices-v1 route. Omit it to keep the existing single-owner 
 1. Set `parts` to `all`, `lead` or `chorus`. An optional `primaryTrackId` overrides the song's primary melody ID for this request. Otherwise, absent that ID, use the first lead or melody track. The only voice on a primary track is lead. With multiple voices, lead or melody roles and a first unlabelled voice on that track are lead. Without a primary track, lead or melody voice roles qualify. Other eligible voices are chorus. No pitch-based classification.
 2. Explicit `trackIds` also nominate pitched tracks for export. Without that selection use voices, lyrics, primary track or vocal/backing track roles. Omit drums, fixed triggers and inactive notes. Further restrict by `voiceIds` only when all requested voices should contribute to the selected part. No match returns `NO_NOTES` or `EMPTY_VOICE`.
 3. Use performance note IDs and scoped lyric links to assign shared notes. For a multi-voice track, an unassigned line is lead on the primary track and chorus elsewhere. Review `SHARED_NOTE`, `JOINED_LYRICS`, `UNASSIGNED_VOICE` and exclusion warnings. A scoped unit must belong to the voice document. A link spanning included and excluded notes returns `PARTIAL_ALIGNMENT` to avoid shifting syllables.
-4. Up to 8192 output notes after expansion, 8192 monophonic lines (16 for VSQX). For up to 512 lines, `report.lanes` gives `trackId`, nullable `voiceId`, `part` and one-based `line` within the voice. These IDs belong to the host report and cannot be inferred from imported files.
+4. Up to 8192 output notes after expansion, 8192 monophonic lines (16 for VSQX). When present, `report.lanes` gives `trackId`, nullable `voiceId`, `part` and one-based `line` within the voice. These IDs belong to the host report and cannot be inferred from imported files.
 
 | Windows x64 · source | Lead · 主旋律 | Chorus · コーラス | All · 全声部 |
 |---|---:|---:|---:|
@@ -782,6 +785,7 @@ For a custom host launch `python -m ostf_sdk.conversion_worker --large-media`, p
 |---|---|---|
 | DAWproject ↔ arrangement-zip@1 | 76 → 76 MiB | 64 WAV members, each ≤16 MiB and ≤8388608 frames, 64 MiB combined, XML ≤4 MiB each, model JSON ≤8 MiB |
 | OSTFP 2.0 ↔ DAWproject ↔ OSTFP 1.2 (production-daw-v1) | 76 → 76 MiB | WAV ≤16 MiB each, ≤64 MiB total, 256 regions |
+| OSTFP → SVP 113 | 76 → 8 MiB | Extracted score ≤4 MiB |
 | OSTFP → score or other direct export | 76 → 4 MiB | Aggregate expanded members ≤76 MiB, score and manifest ≤4 MiB each, 256 members |
 | SMF → score or ordered events | 16 → 16 MiB | 65536 events, ordinary reverse JSON input limits still apply |
 | WAV / FLAC / AIFF pairs | 16 → 16 MiB | Decoded PCM ≤16 MiB, ≤8388608 frames |

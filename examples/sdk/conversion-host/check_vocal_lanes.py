@@ -1,4 +1,5 @@
 """Check the monophonic lane budget independently for each vocal format."""
+from base64 import b64decode
 import json
 from ostf_sdk import conversion_worker as worker
 
@@ -9,6 +10,7 @@ def fixture(count):
                  clips=[dict(id="clip", start=0, duration=480, notes=notes)])
     score = dict(format="OSTF", version="6.0.0", ppq=480, song=dict(title="Lane test"),
                  tracks=[track], soundSlots=[], resources=[], harmony=dict(chords=[], scales=[]),
+                 lyrics=dict(documents=[], phrases=[], units=[], alignments=[], voices=[]),
                  timeline=dict(duration=480, sections=[], tempoChanges=[dict(at=0, bpm=120)],
                                meterChanges=[dict(at=0, numerator=4, denominator=4)]))
     return json.dumps(score, separators=(",", ":")).encode()
@@ -22,6 +24,23 @@ def expanded(report, score):
     """Recover the original per-lane IDs from the immutable input snapshot."""
     if "lanes" in report:
         return report["lanes"]
+    if report["laneReport"] == "laneRefs-v1":
+        raw = b64decode(report["laneRefs"], validate=True)
+        assert len(raw) == 3 * report["tracks"]
+        rows = []
+        previous, line = None, 0
+        for offset in range(0, len(raw), 3):
+            ref = int.from_bytes(raw[offset:offset+3], "big")
+            index = ref >> 2
+            if ref & 2:
+                tid, voice = score["tracks"][index]["id"], None
+            else:
+                owner = score["lyrics"]["voices"][index]
+                tid, voice = owner["trackId"], owner["id"]
+            line = line + 1 if previous == ref else 1
+            previous = ref
+            rows.append(dict(trackId=tid, voiceId=voice, part="lead" if ref & 1 else "chorus", line=line))
+        return rows
     assert report["laneReport"] == "laneRuns-v1"
     rows = []
     for run in report["laneRuns"]:
@@ -33,6 +52,16 @@ def expanded(report, score):
                 rows.append(dict(trackId=tid, voiceId=voice, part=run["part"], line=line))
     assert len(rows) == report["tracks"]
     return rows
+
+
+def reversed_score(count):
+    """Reverse only the voice registry, preserving track order and all ID links."""
+    fmt = "ustx@0.6"
+    _, project = worker.prepare(route(fmt), fixture(count))
+    _, source = worker.prepare(dict(source=fmt, target=worker.CORE), project)
+    score = json.loads(source)
+    score["lyrics"]["voices"].reverse()
+    return json.dumps(score, separators=(",", ":")).encode()
 
 
 def check(full=False):

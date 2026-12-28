@@ -185,6 +185,56 @@ class Worker(unittest.TestCase):
         result, = replay(frame(dict(back, op="preview"), bytes((8 << 20)+1)), large=True)
         self.assertEqual((result[0]["status"], result[1]), ("limit", b""))
 
+    def test_vocal_reordered_voice_registry(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_lanes as case
+        data = case.reversed_score(1100)
+        score = json.loads(data)
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="choir")), data)
+        expected = [dict(trackId=f"t{i}", voiceId=f"v{i}", part="chorus", line=1) for i in range(1100)]
+        for fmt in ("ustx@0.6", "svp@113"):
+            req = case.route(fmt)
+            direct, output = convert(req, data)
+            wrapped, other = convert(dict(req, source="ostfp@2.0.0"), package)
+            self.assertEqual(output, other)
+            self.assertEqual(wrapped["report"]["scoreSha256"], sha256(data).hexdigest())
+            for meta in (direct, wrapped):
+                report = meta["report"]
+                self.assertEqual(report["laneReport"], "laneRefs-v1")
+                self.assertNotIn("laneRuns", report)
+                self.assertEqual(len(report["laneRefs"]), 4400)
+                self.assertEqual(case.expanded(report, score), expected)
+
+        # Long unassigned track IDs and adjacent split lines must survive as well.
+        score = json.loads(case.fixture(512))
+        score["tracks"][0]["id"] = "声" * 80
+        meta, _ = convert(case.route("svp@113"), json.dumps(score).encode())
+        self.assertEqual(case.expanded(meta["report"], score),
+                         [dict(trackId="声"*80, voiceId=None, part="lead", line=i+1) for i in range(512)])
+
+    def test_vocal_large_package_output(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_lanes as case
+        routes = worker.capabilities(large=True)["routes"]
+        for version in ("1.1.0", "1.2.0", "1.4.0", "2.0.0"):
+            route = next(r for r in routes if r["source"] == "ostfp@"+version and r["target"] == "svp@113")
+            self.assertIn("laneRefs-v1", route["laneReports"])
+            self.assertEqual(route["maxOutputBytes"], 8 << 20)
+        score = case.fixture(8192)
+        _, package = worker.prepare(dict(source=worker.CORE, target="ostfp@2.0.0",
+                                         options=dict(projectId="choir")), score)
+        req = dict(case.route("svp@113"), source="ostfp@2.0.0")
+        self.failure(req, package, "limit", "OUTPUT")
+        preview, accepted = replay(frame(dict(req, op="preview"), package) +
+                                   frame(dict(req, op="acceptLoss"), package), large=True)
+        self.assertEqual(accepted[0], dict(preview[0], status="ok"))
+        self.assertEqual(preview[0]["status"], "lossy")
+        self.assertGreater(len(accepted[1]), 4 << 20)
+        self.assertEqual(accepted[1], preview[1])
+        self.assertEqual(accepted[1], worker.prepare(case.route("svp@113"), score, large=True)[1])
+
     def test_vocal_reuse_lowest_free_lane(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -239,7 +239,10 @@ def prepare(req, data, *, large=False):
     if src in midi.FILES and dst in midi_project.TARGETS:
         return midi_project.convert(req, data, require, outgoing)
     if src in package.VERSIONS or (src, dst) in package.WRITERS:
-        return package.convert(req, data, require, prepare, incoming)
+        # Only pass through a larger nested budget when the outer route offers it.
+        def project_score(request, score):
+            return prepare(request, score, large=large and dst == "svp@113")
+        return package.convert(req, data, require, project_score, incoming)
     if src in arrangement.SOURCES and dst == chordpro.TARGET:
         require("trackIds" not in req, "unsupported", "OPTION", "/trackIds")
         return chordpro.convert(src, data, opts, require)

@@ -1,4 +1,5 @@
 """Vocal arrangement projection. No host types, plug-ins or file I/O."""
+from base64 import b64encode
 from hashlib import sha256
 from heapq import heappop, heappush
 import json
@@ -47,9 +48,23 @@ def _lane_runs(rows, tracks, voices):
     return result
 
 
+def _lane_refs(rows, tracks, voices):
+    """One 24-bit reference per output line, even for an arbitrary permutation."""
+    track_index = {key: i for i, key in enumerate(tracks)}
+    voice_index = {key: i for i, key in enumerate(voices)}
+    packed = bytearray()
+    for row in rows:
+        # A voice already binds its track. An unassigned line references the track itself.
+        voice = row["voiceId"]
+        index = track_index[row["trackId"]] if voice is None else voice_index[voice]
+        ref = (index << 2) | (2 if voice is None else 0) | (row["part"] == "lead")
+        packed.extend(ref.to_bytes(3, "big"))
+    return b64encode(packed).decode("ascii")
+
+
 def routes():
     return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId"],
-                 laneReports=["lanes", "laneRuns-v1"] if t != "vsqx@4" else ["lanes"],
+                 laneReports=["lanes", "laneRuns-v1", "laneRefs-v1"] if t != "vsqx@4" else ["lanes", "laneRefs-v1"],
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=TRACK_LIMITS[t], maxLanes=LANE_LIMITS[t], constantTempo=False, meter="bar-boundary",
                  ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
             for s in SOURCES for t in TARGETS]
@@ -484,6 +499,12 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
             report["lanes"] = lane_map
         else:
             report.update(laneReport="laneRuns-v1", laneRuns=_lane_runs(lane_map, tracks, voices))
+        # Retain existing reports when they fit. Account for ASCII escapes in send().
+        if (len(json.dumps(report, ensure_ascii=False).encode()) > 49152 or
+                len(json.dumps(report, separators=(",", ":"))) > 49152):
+            report.pop("lanes", None)
+            report.pop("laneRuns", None)
+            report.update(laneReport="laneRefs-v1", laneRefs=_lane_refs(lane_map, tracks, voices))
         require(len(json.dumps(report, ensure_ascii=False).encode()) <= 49152,
                 "limit", "LANE_REPORT", "/lyrics/voices")
     return dict(source=source, target=target, trackIds=ids, options=opts, warnings=warnings, report=report), output

@@ -30557,6 +30557,21 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalLaneRefsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "cc69241222435b79da8677eeb7830a4b5ea27d03",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "43afb8946b61abbee4662b8fcfaedad9ef2d73cafddbe491e9ad084db92e20d5",
+    "localImportZipSha256": "5e1b0c8d92872f6b5f87ca9d27cacf0cab2cfcc9b54c06df8e286946e5c8a1ae",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_vocal_arrangement.py packs oversized lane reports as laneRefs-v1. _media_limits.py and conversion_worker.py pass the large-media-v1 8 MiB SVP 113 output budget through OSTFP projection. Lane timing and existing diagrams unchanged.",
+    "checks": [
+      "Windows x64 isolated wheel conversion worker 107, CLI 10, render 5 and catalog 13. check_vocal_lanes.py --full passed. 100 mixed reference maps expanded exactly. VSQX 4 with 16 lines and a 512-character Japanese ID selected laneRefs-v1.",
+      "Reversed 1100 and 8192 voice registries: isolated native 00ecea0 writer and SDK matched decoded SVP 113 and USTX 0.6 tempo, meter, names, notes and lyrics. Temporary host and C++20 client matched eight exports via Core 6 and OSTFP 2.0 including every reconstructed ID. Core and package SDK outputs byte-identical.",
+      "Synthetic minimal legacy projections 1.1/1.2 and SDK packages 1.4/2.0 each matched their corresponding Core output at 4439034 SVP bytes. No full legacy validation claim."
+    ],
+    "remaining": "Consumers must recognize laneRefs-v1 and bind to the exact source score. Overall message and note budgets still apply. Studio 00ecea0 MainComponent.cpp calls readDawProject, writeDawProject, writeSynthV, writeVocalProject, writeSongXml, writeChordPro and writeSongMidi. No GUI switch, macOS arm64 or external editor test. PDF recognition excluded.",
+    "next": "Run python sdk/python/tests/test_conversion_worker.py -k vocal_reordered -k vocal_large_package. Compare live track state versus file projections before any host migration."
+  },
   "conversionVocalLaneRunsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "2964ad64cf5f66a4f8577eaab4450072ddde13c4",

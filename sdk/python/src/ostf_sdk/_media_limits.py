@@ -23,7 +23,7 @@ def limits(src, dst):
     if src in PCM and dst in PCM and src != dst:
         return ASSET_BYTES, ASSET_BYTES
     if src in ("ostfp@1.1.0", "ostfp@1.2.0", "ostfp@1.4.0", "ostfp@2.0.0"):
-        return FRAME_BYTES, LIMIT
+        return FRAME_BYTES, 8 * MIB if dst == "svp@113" else LIMIT
     if src in ("smf@0", "smf@1") and dst in ("ostf@6.0.0", "midi-events@1"):
         return ASSET_BYTES, ASSET_BYTES
     return LIMIT, LIMIT
