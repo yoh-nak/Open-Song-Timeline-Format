@@ -1,4 +1,4 @@
-# OSTF Theory 0.23.0-rc.1
+# OSTF Theory 0.24.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [JSON Schema](request.schema.json)
 
@@ -198,3 +198,5 @@ print([c["label"] for c in analyze(dict(version=VERSION, op="classes",
 [Degree names and grips · 度数と運指 · Grados y digitaciones · 级数与指法](spelling.md#ostfpreferences6) · ostf.preferences/6
 
 [Chord catalog · コード一覧 · Catálogo de acordes · 和弦目录](spelling.md#ostfpreferences7) · ostf.preferences/7
+
+[Movable grips · 運指の移調 · Digitaciones móviles · 指法移调](voices.md#ostfpreferences8) · ostf.preferences/8

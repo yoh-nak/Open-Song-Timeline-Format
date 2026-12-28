@@ -1,4 +1,4 @@
-# Scale spelling and saved assignments · Theory 0.23.0-rc.1
+# Scale spelling and saved assignments · Theory 0.24.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -141,3 +141,5 @@ if (rows.map(x=>x.root).join()!=="0,5,7"||report.missing.join()!=="10") throw Er
 ```
 
 [Catalog and JSON tests](check_spelling.mjs) · [Grip tests](check_voices.mjs)
+
+[Movable grips · 運指の移調 · Digitaciones móviles · 指法移调](voices.md#ostfpreferences8) · ostf.preferences/8

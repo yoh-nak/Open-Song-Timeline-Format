@@ -1,6 +1,6 @@
-import {describeGrip,inspectGrip,compactGrip,compareGrips,gripVariants} from "./voices.mjs";
+import {planGrips,gripProfile,transposeGrip,describeGrip,inspectGrip,compactGrip,compareGrips,gripVariants} from "./voices.mjs";
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
+import {execFileSync,spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
 import {indexPitchRange} from "./scales.mjs";
@@ -142,3 +142,48 @@ for (const describe of [describeGrip,api.describeGrip]) {
   assert.throws(()=>describe([0],[60],0,[0.5]),{name:"RangeError"});
 }
 console.log("Sounding pitches, omissions and extra tones passed");
+
+{
+  const tuning=[40,45,50,55,59,64],source={root:0,frets:[null,3,2,0,1,0]};
+  const moved=[null,5,4,2,3,2];
+  const weights={coverage:30,moves:-2,added:-3,omitted:-4,stretch:-1,count:1,bar:-1};
+  for (const lib of [{planGrips,gripProfile,transposeGrip},api]) {
+    const shifted=lib.transposeGrip(source.frets,0,2);
+    assert.deepEqual(Array.from(shifted.frets),moved);
+    assert.equal(lib.transposeGrip([0],11,0,{anchor:0}).complete,false);
+    assert.equal(lib.transposeGrip([0],11,0).delta,1);
+    assert.equal(lib.transposeGrip([12],0,1,{octaves:1}).complete,false);
+    assert.throws(()=>lib.transposeGrip([null],0,1),{name:"RangeError"});
+    const profile=lib.gripProfile({span:2,upperFrom:8,upperSpan:4,barre:"avoid",weights:{span:-2,deviation:-1,edge:-3}});
+    assert.equal(profile.layout([7,10]),null);
+    assert.equal(profile.layout([8,11]).stretch,3);
+    assert.equal(profile.inspect([1,1,1,1,1]).exceedsFingers,true);
+    assert.equal(profile.compact({span:3,count:5,start:0}),-10);
+    assert.throws(()=>lib.gripProfile({weights:{unrecognized:1}}),{name:"RangeError"});
+    const opts={library:[source,source],anchor:0,profile:{weights},keep:5};
+    const report=lib.planGrips(moved,tuning,2,[0,4,7],opts);
+    assert.equal(report.items[0].index,0);
+    assert.equal(report.items[0].delta,2);
+    assert.equal(new Set(report.items.map(x=>x.frets.join())).size,report.items.length);
+    assert(report.items.length>1);
+    const manual=gripVariants(moved,tuning,2,[0,4,7],{keep:4,exclude:[moved],
+      score:({coverage,count,moves,added,omitted,layout})=>30*coverage+count-2*moves-3*added-4*omitted-layout.stretch-Number(!!layout.bar)});
+    assert.deepEqual(JSON.parse(JSON.stringify(report.items.slice(1))),manual.items);
+    assert.equal(lib.planGrips(moved,tuning,2,[0,4,7],{...opts,search:false,bass:0}).items.length,0);
+    assert.equal(lib.planGrips(moved,tuning,2,[0,4,7],{...opts,limit:1}).truncated,true);
+    assert.throws(()=>lib.planGrips(moved,tuning,2,[0,4,7],{library:[{root:0,frets:[1]}]}),{name:"RangeError"});
+  }
+  const gripPlan={tuning,source,library:[source],profile:{weights},keep:3};
+  const query={version:"ostf.preferences/8",chord:{label:"D"},gripPlan};
+  const run=req=>spawnSync(process.execPath,[fileURLToPath(new URL("./preferences.mjs",import.meta.url))],
+    {input:JSON.stringify(req),encoding:"utf8"});
+  const reply=run(query);
+  assert.equal(reply.status,0,reply.stdout);
+  const {result}=JSON.parse(reply.stdout);
+  assert.deepEqual(result.gripPlan.items[0].frets,moved);
+  assert.equal(result.gripPlan.items.length,3);
+  assert.equal(run({...query,version:"ostf.preferences/7"}).status,1);
+  for(const invalid of [{limit:100001},{profile:{score:2}},{octaves:3},{source:{root:0,frets:[0],unknown:true}}])
+    assert.equal(run({...query,gripPlan:{...gripPlan,...invalid}}).status,1);
+}
+console.log("Template transposition, profiled search and JSON v8 passed");

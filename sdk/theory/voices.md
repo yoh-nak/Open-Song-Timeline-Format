@@ -1,4 +1,4 @@
-# Voices and fretted courses · Theory 0.23.0-rc.1
+# Voices and fretted courses · Theory 0.24.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -174,3 +174,44 @@ See [executable checks](check_voices.mjs) for collisions and bounded fallback.
 [Degree names and grips · 度数と運指 · Grados y digitaciones · 级数与指法](spelling.md#ostfpreferences6) · ostf.preferences/6
 
 [Chord catalog · コード一覧 · Catálogo de acordes · 和弦目录](spelling.md#ostfpreferences7) · ostf.preferences/7
+
+## Movable grips · 運指の移調 · Digitaciones móviles · 指法移调
+
+For a chord browser, transpose saved shapes, test a slash bass and fill open slots with ranked alternatives. For diagrams, inspect an incomplete position without playing it.
+コード一覧で登録フォームを移調し、最低音を確認して、残りの枠を探索候補で補えます。指板の範囲外にあるフォームは図示だけに使えます。
+En una lista de acordes se pueden transportar posiciones guardadas, comprobar el bajo y completar la lista con alternativas. Las posiciones fuera de rango sirven para diagramas.
+和弦列表可移调已保存的指法，检查低音并用搜索结果补足候选。超出指板的指法仅供图示。
+
+### ostf.preferences/8
+
+Send this single JSON object to `node preferences.mjs` on stdin. Optional gripPlan is new in v8. Versions 1–7 reject it. Source and library use absolute pitch classes and physical string order. The target is chord. Supply members for added or required tones, rootless playing and an explicit bass. Invalid fields, invalid positions or limit above 100000 yield an error and exit 1. No callbacks are evaluated from JSON.
+
+```json
+{"version":"ostf.preferences/8","chord":{"label":"D"},"gripPlan":{"source":{"root":0,"frets":[null,3,2,0,1,0]},"library":[{"root":0,"frets":[null,3,2,0,1,0]}],"tuning":[40,45,50,55,59,64],"profile":{"weights":{"coverage":30,"moves":-2,"added":-3,"omitted":-4,"stretch":-1,"count":1,"bar":-1}},"keep":3}}
+```
+
+Measured result · 実測結果 · Resultado medido · 实测结果
+
+```
+String       6  5  4  3  2  1
+C            x  3  2  0  1  0
+D (+2)       x  5  4  2  3  2    result.gripPlan.items[0]  (index 0)
+                                  result.gripPlan.items.length = 3
+```
+
+### JavaScript · voices.mjs
+
+- `transposeGrip(frets,sourceRoot,root,{anchor=sourceRoot,octaves=0,maxFret=24}={}) → {frets,base,delta,low,high,complete}`. Use 1–12 strings, null for mute, at least one sounding fret 0–127, roots and anchor 0–11, octaves −10…10, maxFret 0–127. Subtract the source offset from the target offset, each measured upward from the same anchor modulo 12. Only the target adds octaves. Incomplete positions can contain negative frets.
+- `gripProfile({fingers=4,span=4,upperSpan=span,upperFrom=0,barre="auto",target=4,edgeCount=5,openThreshold=7,weights={}}={}) → {layout,inspect,compact,score}`. layout(frets) applies upperSpan when no pressed fret lies below upperFrom. inspect(frets) gives plan, low, high and exceedsFingers with barre set to avoid. Other barre values are auto and prefer. Use compact with compactGrip, score(root) with gripVariants. Finite signed weights default to zero. Compact factors are span, deviation from target count and edge (window begins at string index zero and meets edgeCount). Search factors are coverage, count, moves, omitted, added, stretch, fingers minus one, inversion, openHigh (open and at or above openThreshold), skipped and bar. Positive weights reward larger values. Equal scores preserve enumeration order.
+- `planGrips(source,tuning,root,tones,options={}) → {items,visited,truncated}`. Pass an already positioned source and MIDI tuning, relative tones, required=tones, minimum=1 and bass=null. Options include library=[] (up to 4096 rows of root and frets), anchor=root, octaves=0, profile={}, search=true, keep=8 (1–512), reach=1, maxFret=24 and limit=100000 (1–10000000). Library positions are shifted from the common anchor, validated, deduplicated and prioritized in input order with index and delta. Remaining slots use scored variants. An empty list is valid. Check truncated before claiming exhaustive search. Invalid bounds or unknown weights throw RangeError. JSON positions source automatically and defaults anchor to source.root.
+
+```js
+import {transposeGrip,planGrips} from "./voices.mjs";
+const shape={root:0,frets:[null,3,2,0,1,0]};
+const {frets}=transposeGrip(shape.frets,0,2);
+const {items}=planGrips(frets,[40,45,50,55,59,64],2,[0,4,7],
+  {anchor:0,library:[shape],search:false});
+if (items[0].frets.join()!==",5,4,2,3,2") throw Error("unexpected position");
+```
+
+[Module, embedded and JSON checks](check_voices.mjs)

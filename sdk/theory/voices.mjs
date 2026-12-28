@@ -995,3 +995,90 @@ export function describeGrip(frets,tuning,root=0,tones=[]) {
   return {notes,bass,present,missing:expected.filter(n=>!present.includes(n)),
           extra:present.filter(n=>!expected.includes(n))};
 }
+
+// Place a shape relative to a common anchor. Preserve out-of-range positions
+// for neck diagrams, but never pass them to the playable candidate search.
+export function transposeGrip(frets,sourceRoot,root,{anchor=sourceRoot,octaves=0,maxFret=24}={}) {
+  for (const pc of [sourceRoot,root,anchor]) bounded(pc,0,11);
+  bounded(octaves,-10,10); bounded(maxFret,0,127);
+  if (!Array.isArray(frets)) throw RangeError("Expected grip");
+  bounded(frets.length,1,12);
+  const base=(root+12-anchor)%12+12*octaves;
+  const delta=base-(sourceRoot+12-anchor)%12;
+  const row=Array.from(frets,f=>{
+    if (f===null) return null;
+    bounded(f,0,127);
+    return f+delta;
+  });
+  const used=row.filter(f=>f!==null);
+  if (!used.length) throw RangeError("Empty grip");
+  const low=Math.min(...used),high=Math.max(...used);
+  return {frets:row,base,delta,low,high,complete:low>=0&&high<=maxFret};
+}
+
+// Profiles contain only caller-selected numeric weights. Positive values
+// reward, negative values penalize. Unspecified factors contribute nothing.
+export function gripProfile({fingers=4,span=4,upperSpan=span,upperFrom=0,barre="auto",
+    target=4,edgeCount=5,openThreshold=7,weights={}}={}) {
+  bounded(fingers,1,12); bounded(span,0,127); bounded(upperSpan,0,127);
+  bounded(upperFrom,0,127); bounded(target,1,12); bounded(edgeCount,1,12);
+  bounded(openThreshold,1,127);
+  if (!["auto","prefer","avoid"].includes(barre)||!weights||typeof weights!=="object"||Array.isArray(weights))
+    throw RangeError("Invalid grip profile");
+  const w={coverage:0,count:0,moves:0,omitted:0,added:0,stretch:0,fingers:0,
+    inversion:0,openHigh:0,skipped:0,bar:0,span:0,deviation:0,edge:0};
+  for (const [key,value] of Object.entries(weights)) {
+    if (!Object.hasOwn(w,key)||!Number.isFinite(value)) throw RangeError("Invalid grip weight");
+    w[key]=value;
+  }
+  const layout=frets=>planFingering(frets,{fingers,barre,
+    span:frets.some(f=>f>0&&f<upperFrom)?span:upperSpan});
+  const compact=({span,count,start})=>w.span*span+w.deviation*Math.abs(count-target)+
+    w.edge*(start===0&&count>=edgeCount);
+  function score(root) {
+    bounded(root,0,11);
+    return ({coverage,count,moves,omitted,added,layout,bass,frets,skipped})=>
+      w.coverage*coverage+w.count*count+w.moves*moves+w.omitted*omitted+w.added*added+
+      w.stretch*layout.stretch+w.fingers*(layout.fingers-1)+w.inversion*(bass!==root)+
+      w.openHigh*(frets.includes(0)&&frets.some(f=>f>=openThreshold))+w.skipped*skipped+
+      w.bar*Number(!!layout.bar);
+  }
+  function inspect(frets) {
+    const plan=layout(frets);
+    const used=frets.filter(f=>f!==null);
+    return {plan,low:used.length?Math.min(...used):null,high:used.length?Math.max(...used):null,
+      exceedsFingers:barre==="avoid"&&used.filter(f=>f>0).length>fingers};
+  }
+  return {layout,compact,score,inspect};
+}
+
+// Keep authored order, then fill unused slots with distinct nearby variants.
+// A returned index points into the caller's library, never copied metadata.
+export function planGrips(source,tuning,root,tones,{library=[],anchor=root,octaves=0,
+    search=true,keep=8,maxFret=24,reach=1,limit=100000,profile={},required=tones,
+    minimum=1,bass=null}={}) {
+  if (!Array.isArray(library)||library.length>4096||typeof search!=="boolean")
+    throw RangeError("Invalid grip library");
+  pitches(tuning,12); bounded(tuning.length,1,12);
+  const {layout,score}=gripProfile(profile);
+  const options={required,minimum,bass,layout};
+  const check=gripCheck(tuning,root,tones,options);
+  bounded(anchor,0,11); bounded(octaves,-10,10); bounded(keep,1,512);
+  bounded(maxFret,0,127-Math.max(...tuning)); bounded(reach,0,127); bounded(limit,1,10000000);
+  if (!fretNotes(source,tuning).length||source.some(f=>f>maxFret)) throw RangeError("Invalid starting grip");
+  const items=[],seen=new Set();
+  for (const [index,row] of library.entries()) {
+    if (!Array.isArray(row?.frets)||row.frets.length!==tuning.length) throw RangeError("Invalid grip entry");
+    const {complete,frets,delta}=transposeGrip(row.frets,row.root,root,{anchor,octaves,maxFret});
+    const key=frets.join();
+    if (!complete||seen.has(key)||items.length===keep) continue;
+    const fit=check(frets);
+    if (!fit) continue;
+    seen.add(key);
+    items.push({...fit,frets,index,delta});
+  }
+  if (!search||items.length===keep) return {items,visited:0,truncated:false};
+  const result=gripVariants(source,tuning,root,tones,{...options,keep:keep-items.length,
+    reach,limit,maxFret,score:score(root),exclude:items.map(row=>row.frets)});
+  return {...result,items:items.concat(result.items)};
+}
