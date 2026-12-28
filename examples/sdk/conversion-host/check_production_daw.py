@@ -88,6 +88,17 @@ def add_pickup_loop(score):
         clip["notes"].append(dict(note, id=f"pass{i}", start=i*960+240, duration=480))
 
 
+def cursor_fixture(play="0.875"):
+    """Shared native WAV with a playback cursor in the first note of a loop."""
+    req = dict(EXPORT, options=dict(EXPORT["options"], noteLoopTicks={"c01": 960}))
+    _, data = worker.prepare(req, fixture(pickup=True))
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    root.find(".//Clip[@loopEnd]").set("playStart", play)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def add_pan(session):
     session["automation"] = [
         dict(id=f"pan{i}", target=dict(kind="channel", channelId=key, parameter="pan"),

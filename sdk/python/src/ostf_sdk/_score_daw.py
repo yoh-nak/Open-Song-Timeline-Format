@@ -337,12 +337,18 @@ def loop_candidates(root, ppq):
     for i, clip in enumerate(clips):
         if "loopEnd" not in clip.attrib or clip.find("Notes") is None:
             continue
-        if clip.get("contentTimeUnit", "beats") != "beats" or Fraction(clip.get("playStart", "0")) != 0:
+        if clip.get("contentTimeUnit", "beats") != "beats":
             continue
         left, right = (Fraction(clip.get(k)) * ppq for k in ("loopStart", "loopEnd"))
+        cursor = Fraction(clip.get("playStart", "0")) * ppq
+        play = round(cursor)
+        if not 0 <= play < 2**31 or abs(cursor-play) > Fraction(1, 10**6):
+            continue
         start, stop = round(left), round(right)
         if 0 <= start < stop and max(abs(left-start), abs(right-stop)) <= Fraction(1, 10**6):
             window = dict(startTick=start, periodTicks=stop-start) if start else stop
+            if play:
+                window = dict(startTick=start, periodTicks=stop-start, playTick=play)
             candidates[i] = (window, clip.get("time"), clip.get("duration"))
     return candidates
 
@@ -374,9 +380,35 @@ def describe_loops(report, candidates, tree, clip_ids, score, model, warn):
         _write_note_loops(score, None, periods, projected, check)
         # Keep the original integer-only report safe for existing hosts.
         key = "noteLoopWindowSnapshot" if any(isinstance(v, dict) for v in periods.values()) else "noteLoopSnapshot"
+        if any(isinstance(v, dict) and "playTick" in v for v in periods.values()):
+            key = "noteLoopCursorSnapshot"
         report[key] = snapshot
     except NotReplayable:
         warn("NOTE_LOOP_SNAPSHOT_UNAVAILABLE", "/project/Arrangement/Lanes")
+
+
+def _restore_cursor(node, start, period, play, duration, ppq, path, require):
+    """Use one complete audible pass. Never guess the missing part of a held note."""
+    stop = start + period
+    offset = play if play < stop else start + (play-start) % period
+    # If playback begins inside the cycle, its first pass is only a suffix.
+    first = start-offset if offset <= start else stop-offset
+    require(first + period <= duration, "unsupported", "LOOP_INCOMPLETE", path)
+    notes = node.find("Notes")
+    kept = []
+    for note in notes:
+        at = round(Fraction(note.get("time")) * ppq)
+        if at < start-offset:
+            local = at + offset  # One-shot introduction.
+        elif first <= at < first + period:
+            local = start + at - first
+        else:
+            continue
+        note.set("time", beat(local, ppq))
+        kept.append(note)
+    require(kept, "unsupported", "EMPTY_LOOP", path)
+    notes[:] = kept
+    node.set("playStart", beat(play, ppq))
 
 
 def _write_note_loops(source, ids, periods, root, require):
@@ -390,6 +422,12 @@ def _write_note_loops(source, ids, periods, root, require):
              for clip in track["clips"]]
     nodes = root.findall("Arrangement/Lanes/Lanes/Clips/Clip[Notes]")
     require(len(nodes) == len(clips), "failed", "CLIP_BINDING", location)
+    def events(clip):
+        return Counter((round(Fraction(n.get("time"))*source["ppq"]),
+                        round(Fraction(n.get("duration"))*source["ppq"]),
+                        n.get("key"), n.get("channel"), n.get("vel"), n.get("rel")) for n in clip.find("Notes"))
+
+    expected = {}
     selected = {}
     for clip, node in zip(clips, nodes):
         key = clip.get("id")
@@ -398,32 +436,37 @@ def _write_note_loops(source, ids, periods, root, require):
         path = location+"/"+key.replace("~", "~0").replace("/", "~1")
         require(key not in selected, "invalid", "DUPLICATE_ID", path)
         size = periods[key]
-        start = 0
+        start = play = 0
         if isinstance(size, dict):
-            require(set(size) == {"startTick", "periodTicks"}, "invalid", "LOOP_WINDOW", path)
+            require(set(size) in ({"startTick", "periodTicks"}, {"startTick", "periodTicks", "playTick"}),
+                    "invalid", "LOOP_WINDOW", path)
+            play = size.get("playTick", 0)
+            require(type(play) is int and 0 <= play < 2**31, "invalid", "LOOP_CURSOR", path)
             start, size = size["startTick"], size["periodTicks"]
             require(type(start) is int and 0 <= start < clip["duration"], "invalid", "LOOP_WINDOW", path)
         require(type(size) is int and 0 < size <= clip["duration"]-start, "invalid", "LOOP_PERIOD", path)
         require(len(node.find("Notes")), "unsupported", "EMPTY_LOOP", path)
         # project() expands only the leading edge. Loop offsets are relative
         # to the source clip, not to the newly exposed pickup.
-        start -= min(0, min(n["start"] for n in clip["notes"]))
+        earliest = min(0, min(n["start"] for n in clip["notes"]))
+        start -= earliest
+        if play:
+            require(not earliest, "unsupported", "LOOP_CURSOR", path)
+            expected[key] = events(node)
+            _restore_cursor(node, start, size, play, clip["duration"], source["ppq"], path, require)
         node.set("loopStart", beat(start, source["ppq"]) if start else "0")
         node.set("loopEnd", beat(start+size, source["ppq"]))
         selected[key] = path
     require(selected.keys() == periods.keys(), "invalid", "LOOP_TARGET", location)
-
-    def events(clip):
-        return Counter((round(Fraction(n.get("time"))*source["ppq"]),
-                        round(Fraction(n.get("duration"))*source["ppq"]),
-                        n.get("key"), n.get("channel"), n.get("vel"), n.get("rel")) for n in clip.find("Notes"))
 
     replay = deepcopy(root)
     archive.resolve_notes({}, replay, require, loop_notes_only=True)
     restored = replay.findall("Arrangement/Lanes/Lanes/Clips/Clip[Notes]")
     for clip, original, expanded in zip(clips, nodes, restored, strict=True):
         if clip.get("id") in selected:
-            require(events(original) == events(expanded), "unsupported", "LOOP_MISMATCH", selected[clip["id"]])
+            key = clip["id"]
+            before = expected[key] if key in expected else events(original)
+            require(before == events(expanded), "unsupported", "LOOP_MISMATCH", selected[key])
 
 
 def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):

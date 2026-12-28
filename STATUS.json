@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNoteLoopCursorsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "ed773babaa18809d2f30a3004090154bf6f3337c",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "a4c50daa61ae20d48fa9ca53114165fd2f4e835a04b2356c9c272a29806f4f67",
+    "localImportZipSha256": "5a521f0a84d73d0a0672f4834d66c0fe86523e6d71d2059122c03ab5ec2adce3",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_score_daw.py, _arrangement_archive.py and conversion_worker.py support direct beat note loops with playStart via resolveNoteLoops. noteLoopCursors advertises noteLoopCursorSnapshot for replay via noteLoopSnapshot. Use one complete audible pass and compare every flattened event. No publication.",
+    "checks": [
+      "Windows x64 wheel: 160 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed, plus Worker.test_daw_cursor_tick_edges comparing 16 cursor positions against independent exact tick intersections. Worker.test_daw_loop_snapshot and test_daw_cursor_audio cover Core 6, OSTFP 1.2/2.0, partial first and last gates, insufficient duration, malformed cursor, stale bytes and replay mismatch. Mixed OSTFP 2.0 retained WAV and regions and passed Project.xsd and MetaData.xsd.",
+      "examples/sdk/conversion-host/check_production_daw.py cursor_fixture: six isolated host and C++20 import/export comparisons matched SDK for playStart 0.125, 0.875 and 1.875 beats. Compared src/ui/DawProject.cpp:410-449."
+    ],
+    "remaining": "Studio pins 6cd49f4f, retains native writers. GUI, external DAWs, macOS arm64 unverified. No recovery of unplayed events, incomplete cycles or explicit playStop. PDF recognition excluded.",
+    "next": "Compare playStop and loop precedence with direct beat-based note clips and verify limits on mixed sessions."
+  },
   "conversionNoteLoopWindowsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "8de5f8043363e7f673e9e05d9f2d4a1792ac0655",

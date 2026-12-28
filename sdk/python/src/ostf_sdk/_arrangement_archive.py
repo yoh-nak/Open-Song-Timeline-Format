@@ -446,7 +446,8 @@ def resolve_notes(model, root, require, *, loop_notes_only=False):
             if loop_notes_only:
                 if "loopStart" not in clip.attrib or clip.find("Notes") is None:
                     continue
-                require(not {"playStart", "playStop", "reference"}.intersection(clip.attrib)
+                require(not {"playStop", "reference"}.intersection(clip.attrib)
+                        and Fraction(clip.get("playStart", "0")) >= 0
                         and clip.get("contentTimeUnit", "beats") == "beats"
                         and clip.find("Notes").get("timeUnit", "beats") == "beats"
                         and "track" not in clip.find("Notes").attrib,

@@ -1315,13 +1315,41 @@ For production import use `--resolve-note-loops --ppq 960`. With
 `report.noteLoopWindowSnapshot` unchanged as `options.noteLoopSnapshot`
 or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
-import. Without the map, notes stay expanded. A shifted playback cursor
-is outside this restoration path. For a beat-based note loop with
-`playStart=0.75`, `loopStart=0.5`, `loopEnd=2`, production import with
-`resolveNoteLoops` alone returns `NOTE_CLIP`. Add `resolveClipTiming=true`
-and `resolveNotes=true` for performed notes only. The 960 PPQ fixture in
-`Worker.test_daw_loop_snapshot` gives durations 1200, 1440, 1440 and 720
-ticks across Core 6 and OSTFP 1.2/2.0, including both clipped ends. The original clip boundary is not restored.
+import. Without the map, notes stay expanded. The original clip boundary is not restored.
+
+<a id="daw-loop-cursor"></a>
+#### Playback within a note · 持続音の途中から再生 · Inicio dentro de una nota · 从延音中途播放
+
+- 日本語　音符の途中から再生する場合、完全な1周期から編集用の音符を取り出します。再展開して最初と最後の短い音を含む全音符が一致すれば、再生位置を復元できます。再生されなかった素材は対象外です。
+- English · Rebuild the loop from one complete pass and check every audible note, including both clipped ends. Unplayed material is outside this projection.
+- Español · Se reconstruye el bucle desde una vuelta completa y se verifican las notas audibles, incluidos ambos extremos recortados. Se excluye el material no reproducido.
+- 中文　用一个完整周期重建循环，重新展开后核对所有可听音符，包括首尾被截短的音符。未播放的素材不在恢复范围内。
+
+Check `noteLoopCursors` on both routes. For direct beat clips use
+`score-daw-v1` or `production-daw-v1` with `resolveNoteLoops=true` on
+production import. Keep `report.noteLoopCursorSnapshot` with the exact
+returned bytes. Send it unchanged as `options.noteLoopSnapshot` or
+`--note-loop-snapshot JSON` for re-export. Older consumers can keep the
+expanded notes. This restores the audible cycle and cursor, not hidden
+notes or the exact original note layout. Keep the source archive.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_daw_loop_snapshot Worker.test_daw_cursor_audio`.
+For 960 PPQ, `loopStart=0.5`, `loopEnd=2`, `playStart=0.75` beats,
+the returned entry is `{"startTick":480,"periodTicks":1440,"playTick":720}`.
+The following gates match before and after replay on Core 6 and OSTFP 1.2/2.0.
+
+| Pass | Attack (ticks) | Duration (ticks) |
+|---|---:|---:|
+| First suffix | 0 | 1200 |
+| Complete | 1200 | 1440 |
+| Complete | 2640 | 1440 |
+| Last prefix | 4080 | 720 |
+
+The [mixed fixture](check_production_daw.py) uses `cursor_fixture()` with
+a shared WAV. It also checks playback before the loop and beyond its end.
+A short clip without one complete pass retains its expanded notes with
+`NOTE_LOOP_SNAPSHOT_UNAVAILABLE`. A playback offset combined with negative
+local note starts is outside the manual export path.
 
 `python examples/sdk/conversion-host/check_daw_note_loops.py`
 
@@ -1338,6 +1366,8 @@ ticks across Core 6 and OSTFP 1.2/2.0, including both clipped ends. The original
 snapshot = header["report"].get("noteLoopSnapshot")
 if snapshot is None and export_route.get("noteLoopWindows"):
     snapshot = header["report"].get("noteLoopWindowSnapshot")
+if snapshot is None and export_route.get("noteLoopCursors"):
+    snapshot = header["report"].get("noteLoopCursorSnapshot")
 if snapshot is not None:
     req.setdefault("options", {})["noteLoopSnapshot"] = snapshot
 ```
