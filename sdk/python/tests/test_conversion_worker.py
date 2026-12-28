@@ -1894,6 +1894,49 @@ class Worker(unittest.TestCase):
         self.failure(dict(pan.IMPORT, options=dict(resolveLaneAutomation=True)),
                      source, "unsupported", "RESOLVE_CLIP_TIMING")
 
+    def test_production_volume_print(self):
+        import sys
+        import wave
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_lane_volume as volume
+        opts = dict(profile="production-daw-v1", ppq=960, **volume.OPTIONS,
+                    renderRegions=True, renderVolumeAutomation=True)
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            inbound = dict(source=worker.DAW, target=fmt, options=opts)
+            outbound = dict(source=fmt, target=worker.DAW, options=dict(profile=opts["profile"]))
+            for unit in ("decibel", "linear"):
+                for mode in ("linear", "hold"):
+                    fixture, _ = volume.fixture(unit, mode)
+                    _, data = convert(volume.EXPORT, fixture)
+                    h, pack = convert(inbound, data)
+                    self.assertIn("PRINTED_VOLUME", {w["code"] for w in h["warnings"]})
+                    self.assertEqual(h["report"]["printedVolumeRegions"], 1)
+                    _, saved = convert(outbound, pack)
+                    self.assertEqual(volume.verify(saved, unit, mode), 0)
+                    with ZipFile(BytesIO(saved)) as z:
+                        root = ET.fromstring(z.read("project.xml"))
+                        self.assertEqual(len(root.findall(".//Points")), 1)
+                        self.assertEqual(root.find(".//Points").get("unit"), "normalized")
+            silent = json.loads(fixture)
+            def zero_low(node):
+                if node[0] == "RealPoint" and node[1]["value"] == ".25":
+                    node[1]["value"] = "0"
+                for child in node[2]:
+                    zero_low(child)
+
+            zero_low(silent["project"])
+            _, data = convert(volume.EXPORT, json.dumps(silent).encode())
+            _, pack = convert(inbound, data)
+            with ZipFile(BytesIO(pack)) as z:
+                wav, = [name for name in z.namelist() if name.endswith(".wav")]
+                with wave.open(BytesIO(z.read(wav))) as w:
+                    self.assertEqual(w.readframes(3000), (4000*256).to_bytes(3, "little") * 3000)
+                    self.assertEqual(w.readframes(4000), bytes(12000))
+        self.failure(dict(inbound, options=dict(opts, renderRegions=False)), data,
+                     "unsupported", "RENDER_REGIONS")
+        self.failure(dict(inbound, options=dict(opts, gainAutomation=True)), data, "invalid", "OPTION")
+        self.failure(dict(inbound, options=dict(opts, renderVolumeAutomation=1)), data, "invalid", "OPTION")
+
     def test_production_lane_automation(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

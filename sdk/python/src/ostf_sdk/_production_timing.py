@@ -227,16 +227,30 @@ def restore_warps(snapshot, data, root, regions, clips, ppq, require):
     return len(groups)
 
 
-def render(root, model, large, require, warnings, edits=None, *, silence_muted=False):
+def render(root, model, large, require, warnings, edits=None, *, silence_muted=False, print_volume=False):
     """Use existing clip budgets and PCM checks. Resolve source indices before mutation."""
     plan, paths, digests = [], [], {}
+    volume_indices = set()
+    if print_volume:
+        from ._volume_render import volume_plan
+        require(root.find(".//Send[@type='pre']") is None, "unsupported", "PRE_FADER", "/project")
+        # Discover affected clips without consuming the original envelope. The renderer
+        # validates full track coverage again and resets only the printed faders.
+        probe = deepcopy(root)
+        all_clips = [dict(clip=i) for i, _ in enumerate(probe.iter("Clip"))]
+        volume_indices = set(volume_plan(probe, all_clips, require))
     for index, clip in enumerate(root.iter("Clip")):
         warped = clip.find("Warps") is not None
         if edits is None:
-            if not warped:
+            if not warped and index not in volume_indices:
                 continue
             path = f"project.xml//Clip[{index+1}]"
-            check_warp(clip, require, path, True)
+            if warped:
+                check_warp(clip, require, path, True)
+            else:
+                require(clip.get("contentTimeUnit") == "seconds" and "playStop" not in clip.attrib
+                        and "track" not in clip.find("Audio").attrib and "loopStart" not in clip.attrib,
+                        "unsupported", "VOLUME_CLIP", path)
             item = {}
         else:
             if clip not in edits:
@@ -255,7 +269,9 @@ def render(root, model, large, require, warnings, edits=None, *, silence_muted=F
         return []
     issues = []
     reports = render_clips(root, model, plan, archive.step_clock(root, playback=True), large, require, issues,
-                           silence_muted=silence_muted)
+                           silence_muted=silence_muted, print_volume=print_volume)
+    if print_volume:
+        warnings.append(dict(code="PRINTED_VOLUME", path="/options/renderVolumeAutomation"))
     for report, path in zip(reports, paths, strict=True):
         report["path"] = path
         if report.get("silenced"):

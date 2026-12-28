@@ -57,7 +57,7 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "gainAutomation", "splitWarpMarkers"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "gainAutomation", "renderVolumeAutomation", "splitWarpMarkers"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     zero_floor = zero_gain_policy(opts, require)
@@ -75,6 +75,10 @@ def convert(req, data, budget, require):
     require(model["assets"] or allow_notes, "unsupported", "NO_AUDIO", "/assets")
     printing = opts.get("renderRegions", False)
     require(type(printing) is bool, "invalid", "OPTION", "/options/renderRegions")
+    print_volume = opts.get("renderVolumeAutomation", False)
+    require(type(print_volume) is bool and not (print_volume and opts.get("gainAutomation")),
+            "invalid", "OPTION", "/options/renderVolumeAutomation")
+    require(not print_volume or printing, "unsupported", "RENDER_REGIONS", "/options/renderRegions")
     split = opts.get("splitWarpMarkers", False)
     require(type(split) is bool and not (printing and split), "invalid", "OPTION", "/options/splitWarpMarkers")
     warp_groups = []
@@ -112,7 +116,9 @@ def convert(req, data, budget, require):
         archive.resolve_notes(model, root, require, loop_notes_only=True)
     if (resolve or materialize) and loops:
         issues.append(dict(code="NOTE_LOOPS_EXPANDED", path="/project/Arrangement/Lanes"))
-    rendered = timing.render(root, model, large, require, issues) if printing else []
+    rendered = timing.render(root, model, large, require, issues, print_volume=print_volume) if printing else []
+    if print_volume:
+        layouts = {}
     gain_curves = opts.get("gainAutomation", False)
     require(type(gain_curves) is bool, "invalid", "OPTION", "/options/gainAutomation")
     pan_targets, gain_targets, automation = {}, {}, []
@@ -415,6 +421,9 @@ def convert(req, data, budget, require):
     if drums:
         report.update(drumChannels=sorted(drums), drumMapping=mapping, drumTracks=sum(t["trackType"] == "drum" for t in score["tracks"]))
     report_zero_gain(report, issues, mapped)
+    if print_volume:
+        report["printedVolumeRegions"] = sum("printedVolume" in r for r in rendered)
+        report["notPreserved"].append("editable volume automation and original track gain on printed tracks")
     timing.describe(report, rendered, sum(r["playbackMode"] == "fit" for r in regions))
     return dict(source=req["source"], target=req["target"], options=opts, report=report,
                 warnings=list(warnings.values())+issues), output

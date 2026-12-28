@@ -962,6 +962,15 @@ python -m ostf_sdk.conversion_demo CLIENT INPUT.ostfp ostfp@2.0.0 dawproject@1.0
 
 [Pan](check_lane_pan.py) · [Volume](check_lane_volume.py) · [test_production_lane_automation](../../../sdk/python/tests/test_conversion_worker.py)
 
+#### PCM24 · Volume / 音量 / Volumen / 音量
+
+`python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --resolve-clip-timing --resolve-lane-automation --render-regions --render-volume-automation --accept-loss`
+
+- EN · To print amplitude ramps or silence, use both render flags and omit `--gain-automation`. Check clipping. The affected WAVs become PCM24, the fader returns to unity and pan stays editable. The fixture spans 3000 frames at 120 BPM and 4000 at 90 BPM.
+- JA · 振幅の直線変化や無音をWAVに反映するには、上記の2つのレンダー指定を併用し、`--gain-automation` は省きます。クリッピングを確認してください。対象のWAVはPCM24になり、音量は0 dBに戻り、パンは編集できます。試験例は120 BPMで3000フレーム、90 BPMで4000フレームです。
+- ES · Para imprimir rampas o silencio use las dos opciones de renderizado y omita `--gain-automation`. Compruebe la saturación. Los WAV afectados pasan a PCM24, el volumen vuelve a 0 dB y el panorama sigue editable. El ejemplo abarca 3000 fotogramas a 120 BPM y 4000 a 90 BPM.
+- ZH · 写入振幅线性变化或静音时同时启用上述两个渲染选项，省略 `--gain-automation`。请检查削波。目标 WAV 转为 PCM24，音量回到 0 dB，声像仍可编辑。示例在 120 BPM 下有 3000 帧，在 90 BPM 下有 4000 帧。
+
 ### DAWproject · Warp markers / 伸縮マーカー / Marcadores de ajuste / 伸缩标记
 
 `python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --split-warp-markers --accept-loss`

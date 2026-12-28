@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawPrintVolumeV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d7145187196d81fcd929a666d483d866f611ec72",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "5f4affd486ee2f58a15f8e024455452e287662da5ffa331051800af2035a9b8e",
+    "localImportZipSha256": "a269a72a0f352de4597242bb879d9e8eab1f39ac1df96965d3b4bf72e043c673",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_daw_production,_production_timing,conversion_worker}.py expose renderVolumeAutomation with renderRegions for PCM24 production import. Existing volume example and diagrams use the same render engine.",
+    "checks": [
+      "Windows x64 installed wheel: 116 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py -k production_volume_print: all 7000 PCM24 frames matched the independent reference in both OSTFP editions, hold and linear, amplitude and dB, across 120 to 90 BPM. Exact silence for 4000 frames and no double gain. Pan retained.",
+      "Temporary host and C++20 matched four transfers for an amplitude ramp via DAWproject 1.0 and OSTFP 1.2/2.0. All 7000 output frames checked."
+    ],
+    "remaining": "Printed gain and fades no longer editable, no pre-fader sends, looped audio or partial track printing. Installed GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Compare cross-track and grouped envelopes with current host paths and verify non-destructive fallback when a print is ineligible."
+  },
   "conversionDawChannelAutomationV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0e1885d97cde94e0135fd9828629db25113204a2",
