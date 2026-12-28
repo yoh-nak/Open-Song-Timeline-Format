@@ -3139,6 +3139,37 @@ class Worker(unittest.TestCase):
         self.failure(req, before+b"<backup>"+after.replace(b">3840<", b">3839<", 1),
                      "unsupported", "TAB_DIVISIONS")
 
+    def test_pitched_instrument(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
+        raw = demo["fixture"](moving=True, phrasing=True)
+        _, xml = convert(dict(source=worker.CORE, target="musicxml@4.0",
+                              options=dict(adoptedPart=demo["choice"](raw))), raw)
+        for channel in (1, 10, 16):
+            source = demo["pitched"](demo["duration_only"](xml, 2) if channel == 16 else xml, channel)
+            binding = dict(id="P1-instrument", name="弦 & Lead", channel=channel)
+            for fmt, wrap in (("musicxml@4.0", bytes), ("mxl@4.0", unmarked_mxl)):
+                for dst in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+                    meta, result = convert(dict(source=fmt, target=dst), wrap(source))
+                    self.assertEqual(meta["report"]["pitchedInstrument"], binding)
+                    if dst == worker.CORE:
+                        score = json.loads(result)
+                        self.assertEqual([t["midi"]["channel"] for t in score["tracks"]], [channel]*2)
+                        self.assertEqual(score["notation"]["parts"][0]["instrumentIds"], [binding["id"]])
+                    info, plain = convert(dict(source=dst, target=fmt), result)
+                    self.assertEqual(info["report"]["pitchedInstrument"], binding)
+                    _, again = convert(dict(source=fmt, target=worker.CORE), plain)
+                    self.assertEqual(json.loads(again), score)
+        req = dict(source="musicxml@4.0", target=worker.CORE)
+        for channel in (0, 17):
+            self.failure(req, demo["pitched"](xml, channel), "invalid", "MIDI_CHANNEL")
+        for bad in (source.replace(b'midi-instrument id="P1', b'midi-instrument id="P2'),
+                    source.replace(b"</midi-instrument>", b"<midi-program>1</midi-program></midi-instrument>")):
+            self.failure(req, bad, "unsupported", "PITCHED_INSTRUMENT")
+        score["tracks"][1]["midi"]["channel"] = 3
+        self.failure(dict(source=worker.CORE, target="musicxml@4.0"), json.dumps(score).encode(),
+                     "unsupported", "ROUTING")
+
     def test_duration_only_plain(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))

@@ -75,6 +75,82 @@ def _adopted(data, score, choice, require, original):
     return selected, len(parts)-1
 
 
+def _pitched_binding(key, name, channel, require):
+    import re
+    require(isinstance(key, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]{0,63}", key)
+            and key != "P1" and isinstance(name, str) and name.strip() and len(name) <= 256
+            and all(ord(c) >= 32 and ord(c) not in (65534, 65535) for c in name),
+            "unsupported", "PITCHED_INSTRUMENT", "/notation/instruments")
+    require(type(channel) is int and 1 <= channel <= 16,
+            "invalid", "MIDI_CHANNEL", "/tracks/0/midi/channel")
+    return dict(id=key, name=name, channel=channel)
+
+
+def _take_instrument(root, require):
+    """Detach exactly one pitched part-wide definition on the private tree."""
+    definitions = root.findall("part-list/score-part")
+    if root.find(".//unpitched") is not None or not any(
+            d.find("midi-instrument") is not None for d in definitions):
+        return None
+    path = "/score-partwise/part-list/score-part"
+    require(len(definitions) == len(root.findall("part")) == 1,
+            "unsupported", "PITCHED_INSTRUMENT", path)
+    part = definitions[0]
+    require([child.tag for child in part] == ["part-name", "score-instrument", "midi-instrument"],
+            "unsupported", "PITCHED_INSTRUMENT", path)
+    _, instrument, midi = part
+    key = instrument.get("id")
+    for node, field in ((instrument, "instrument-name"), (midi, "midi-channel")):
+        require(node.attrib == {"id": key} and len(node) == 1 and node[0].tag == field
+                and not node[0].attrib and not len(node[0]) and not (node.text or "").strip()
+                and not (node.tail or "").strip() and not (node[0].tail or "").strip(),
+                "unsupported", "PITCHED_INSTRUMENT", path+"/"+node.tag)
+    text = midi[0].text or ""
+    require(text in {str(i) for i in range(1, 17)}, "invalid", "MIDI_CHANNEL",
+            path+"/midi-instrument/midi-channel")
+    require(key != part.get("id"), "invalid", "PITCHED_INSTRUMENT", path)
+    result = _pitched_binding(key, instrument[0].text, int(text), require)
+    part.remove(instrument)
+    part.remove(midi)
+    return result
+
+
+def _plain_score(score, require):
+    notation = score.get("notation", {})
+    if "instruments" not in notation or any(t.get("trackType") == "drum" for t in score["tracks"]):
+        return None
+    items = notation["instruments"]
+    require(isinstance(items, list) and len(items) == len(notation["parts"]) == 1
+            and isinstance(items[0], dict) and set(items[0]) == {"id", "name"}
+            and notation["parts"][0].get("instrumentIds") == [items[0]["id"]]
+            and score["tracks"], "unsupported", "PITCHED_INSTRUMENT", "/notation/instruments")
+    routing = score["tracks"][0].get("midi")
+    require(isinstance(routing, dict) and set(routing) == {"mode", "channel"}
+            and routing["mode"] == "singleChannel", "unsupported", "ROUTING", "/tracks/0/midi")
+    binding = _pitched_binding(items[0]["id"], items[0]["name"], routing["channel"], require)
+    for i, track in enumerate(score["tracks"]):
+        require(track.get("trackType") == "melodic" and track.get("midi") == routing
+                and type(track["midi"]["channel"]) is int, "unsupported", "ROUTING", f"/tracks/{i}/midi")
+        del track["midi"]
+    del notation["parts"][0]["instrumentIds"], notation["instruments"]
+    return binding
+
+
+def _instrument_xml(xml, binding, require):
+    from xml.etree import ElementTree as ET
+    tree = read_xml(xml)
+    part = tree.find("part-list/score-part")
+    for tag, field, value in (("score-instrument", "instrument-name", binding["name"]),
+                              ("midi-instrument", "midi-channel", str(binding["channel"]))):
+        ET.SubElement(ET.SubElement(part, tag, id=binding["id"]), field).text = value
+    output = ET.tostring(tree, encoding="utf-8", xml_declaration=True)
+    require(len(output) <= 1048576, "limit", "SCORE_SIZE", "/")
+    replay = read_xml(output)
+    require(_take_instrument(replay, require) == binding and ET.tostring(replay) == ET.tostring(read_xml(xml)),
+            "failed", "READBACK", "/score-partwise/part-list")
+    return output
+
+
 def _written_defaults(root, require):
     """Spell exact non-tuplet durations on the private worker projection."""
     from xml.etree import ElementTree as ET
@@ -157,15 +233,24 @@ def convert(src, dst, data, require, options, *, original_score=None):
                                and stems.get(event["voiceId"]) == event["stem"])
                     require("notehead" not in event and ("stem" not in event or matched),
                             "unsupported", "PRINT_MARK", f"/notation/events/{i}")
+        selected_digest = sha256(data).hexdigest()
+        selected = json.loads(data) if "adoptedPart" in options else score
+        binding = _plain_score(selected, require)
+        if binding:
+            data = json.dumps(selected, separators=(",", ":")).encode()
         if dst == PDF:
             require(pdf_version() in ("4.4.9", "4.4.10"), "unsupported", "CODEC_REQUIRED", "/target")
             payload, report = export_pdf(data, tablature=tab, adopted="adoptedPart" in options)
-        elif tab:
+        elif tab or binding:
             from ._notation_tab import paired_xml
             from ._musicxml_container import pack_checked
             xml, report = checked_export(data, chord_reference=reference)
-            payload = paired_xml(xml, tab, require)
-            report.update(outputSha256=sha256(payload).hexdigest(), alternateStaffChecked=True)
+            payload = paired_xml(xml, tab, require) if tab else xml
+            if tab:
+                report["alternateStaffChecked"] = True
+            if binding:
+                payload = _instrument_xml(payload, binding, require)
+            report.update(outputSha256=sha256(payload).hexdigest())
             if dst == MXL:
                 payload, report = pack_checked(payload, report)
         else:
@@ -182,13 +267,14 @@ def convert(src, dst, data, require, options, *, original_score=None):
         except MusicXmlTempoError as exc:
             require(False, "invalid" if exc.code == "invalid-xml" else "unsupported", "CONTENT", "/")
         tab = None
+        binding = _take_instrument(root, require)
         defaults = _written_defaults(root, require)
         single = xml
         if root.find(".//staff-type[.='alternate']") is not None:
             from ._notation_tab import primary, paired_xml, validate, check_reconstruction
             from copy import deepcopy
             single, tab = primary(deepcopy(root), require, defaults)
-        elif defaults:
+        elif defaults or binding:
             from xml.etree import ElementTree as ET
             single = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         payload, report = import_score(single, fallback_bpm=options.get("fallbackBpm"), chord_reference=reference)
@@ -196,9 +282,18 @@ def convert(src, dst, data, require, options, *, original_score=None):
             validate(json.loads(payload)["notation"], tab, require)
             restored, _ = checked_export(payload, chord_reference=reference)
             rebuilt = paired_xml(restored, tab, require)
-            if check_reconstruction(xml, rebuilt, require, root, defaults):
-                report.update(xmlFormattingChanged=True, reconstructedXmlSha256=sha256(rebuilt).hexdigest())
+            comparison = _instrument_xml(rebuilt, binding, require) if binding else rebuilt
+            if xml != comparison and check_reconstruction(xml, rebuilt, require, root, defaults):
+                report.update(xmlFormattingChanged=True, reconstructedXmlSha256=sha256(comparison).hexdigest())
             report.update(tablature=tab, alternateStaffChecked=True, sourceSha256=sha256(data).hexdigest())
+        if binding:
+            score = json.loads(payload)
+            score["notation"]["instruments"] = [dict(id=binding["id"], name=binding["name"])]
+            score["notation"]["parts"][0]["instrumentIds"] = [binding["id"]]
+            for track in score["tracks"]:
+                track["midi"] = dict(mode="singleChannel", channel=binding["channel"])
+            payload = json.dumps(score, separators=(",", ":")).encode()
+            require(_plain_score(score, require) == binding, "failed", "READBACK", "/notation/instruments")
         if defaults:
             report.update(defaults, sourceSha256=sha256(data).hexdigest())
         if src == MXL:
@@ -215,10 +310,16 @@ def convert(src, dst, data, require, options, *, original_score=None):
             if dst != PDF:
                 warnings.append(dict(code="ALTERNATE_STAFF", path="/options/adoptedPart/tablature"))
         report.update(adoptedPart=options["adoptedPart"], sourceSha256=sha256(source).hexdigest(),
-                      selectedScoreSha256=sha256(data).hexdigest(), excludedParts=excluded)
+                      selectedScoreSha256=selected_digest, excludedParts=excluded)
         if excluded:
             warnings.append(dict(code="EXCLUDED_PARTS", path="/notation/parts"))
             losses.append("unselected parts")
+    if binding:
+        report.update(pitchedInstrument=binding, sourceSha256=sha256(data if src != CORE else source).hexdigest(),
+                      outputSha256=sha256(payload).hexdigest())
+        if dst == PDF:
+            losses.append("instrument definition and MIDI routing")
+            warnings.append(dict(code="PRINT_NO_ROUTING", path="/tracks/0/midi"))
     if report.get("inferredTypeCount"):
         warnings.append(dict(code="INFERRED_NOTE_TYPES", path=report["firstInferredType"]))
         losses.append("omitted written note values")

@@ -38,11 +38,12 @@ def project_fields(score, writing, require):
             require(part.get("midi") == dict(mode="singleChannel", channel=10),
                     "unsupported", "ROUTING", path)
             continue
-        require(part.get("trackType") == "melodic" and
-                part.get("midi") == (None if writing else channel), "unsupported", "ROUTING", path)
-        if writing:
+        explicit = "instruments" in score["notation"]
+        require(part.get("trackType") == "melodic" and (explicit or
+                part.get("midi") == (None if writing else channel)), "unsupported", "ROUTING", path)
+        if not explicit and writing:
             part["midi"] = channel
-        else:
+        elif not explicit:
             del part["midi"]
         for j, clip in enumerate(part["clips"]):
             require("midiEvents" not in clip, "unsupported", "PERFORMANCE", f"{path}/clips/{j}")

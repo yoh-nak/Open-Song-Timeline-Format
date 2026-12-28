@@ -539,6 +539,32 @@ Protocol 1 · `--adopted-part` takes the entire selection as JSON. Use 4–12 in
 
 Invalid settings return TAB_SETTINGS, TAB_CAPO or TAB_TUNING. Unsupported positions or pitch conflicts return TAB_POSITION or TAB_PITCH at the selected event. TAB_STAFF, TAB_NOTE and TAB_MEASURE reject unsupported layouts. Existing target limits still apply. MusicXML 4.0 uses alternate staff 2 with reversed tuning lines, voice 2 for one voice or voices 3 and 4 for two voices, with a full bar rewind before each additional voice. ALTERNATE_STAFF identifies the paired output. Import reconstructs both staves from the primary staff. After a byte mismatch it compares the complete ordered XML tree, including attributes and exact parsed leaf text. After the checked defaults below, only whitespace between elements and XML serialization choices such as attribute order, UTF-8 BOM, empty tag spelling and line endings may differ. Comments, processing instructions, extra elements or changed alternate notes are outside this comparison. TAB_MISMATCH refuses conflicting data. A conflict never authorizes dropping the other staff. The original single staff passes the usual projection check. `report.alternateStaffChecked` compares serialized durations, pitches and positions. Check the target reader for doubled playback. PDF uses the same positions without duplicating lyrics.
 
+<a id="pitched-instrument"></a>
+#### MusicXML / MXL · pitched instrument · 有音高楽器 · instrumento melódico · 有音高乐器
+
+- English · One pitched part may share one named instrument and MIDI channel across both voices. PDF retains the printed part name only.
+- 日本語　音高のある1パートで各声部に同じ楽器とMIDIチャンネルを指定できます。PDFにはパート名を印刷し、演奏用の楽器指定は含めません。
+- Español · Las voces de una parte melódica pueden compartir instrumento y canal MIDI. El PDF imprime el nombre de la parte y omite el enrutamiento.
+- 中文　一个有音高声部中的两条声线可共用乐器和 MIDI 通道。PDF 只印分谱名称，不保存路由。
+
+Worker v1 maps one score-instrument and its matching midi-instrument to
+`notation.instruments`, `parts[0].instrumentIds` in notation and each track's
+`midi = {"mode":"singleChannel","channel":16}`. Read `report.pitchedInstrument`
+(id, name, channel) on import and export. An explicit pitched channel 10
+does not imply percussion. PDF reports PRINT_NO_ROUTING. Keep the source
+and use the existing editor for multiple instruments, program changes or
+independent routing (PITCHED_INSTRUMENT, ROUTING). MIDI_CHANNEL rejects
+numbers outside 1–16. This scope applies to the worker, including OSTFP
+1.2 and 2.0. The standalone CLI is unchanged.
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_pitched_instrument
+```
+
+The shared `pitched(xml, channel)` fixture in [check_adopted_tab_voices.py](check_adopted_tab_voices.py)
+checks channels 1, 10 and 16. The existing TAB illustration still applies
+because routing leaves the printed pitches and strings unchanged.
+
 <a id="duration-only"></a>
 #### MusicXML / MXL · duration · 音価 · duración · 时值
 

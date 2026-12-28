@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionPitchedInstrumentV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "f8c73efb03639afbd2adec3e29023a7578b4c2ca",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "e06396a885e82554e7ac24d45fc7d67630136b521f1cd409c21e7e615d309baf",
+    "localImportZipSha256": "84637533d49f1fd62ccb84030f96d6ecc87f4d7d4e3be1bd698167c1ab4e7732",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_notation_worker,_notation_project}.py preserve one pitched definition and shared MIDI channel across voices in XML/MXL, Core and OSTFP 1.2/2.0. PDF reports omitted routing.",
+    "checks": [
+      "Windows x64 installed wheel: 144 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_pitched_instrument exercised 1, 10, 16 with two voices. MusicXML 4.0 XSD verified on duration-only 960 PPQ input and paired output for each channel. Core bytes matched after paired reimport.",
+      "examples/sdk/conversion-host/check_adopted_tab_voices.py pitched: nine exports and six imports matched in isolated host script and C++20 with channel 16. Synthetic fixtures. The combined duration-only case initially failed TAB_MISMATCH and passed after comparing both staves separately from the verified instrument."
+    ],
+    "remaining": "Single part, single named pitched instrument only. No program changes or independent routing. Consumer pins 6cd49f4f with native writers at MainComponent.cpp 5727-5740. Editor adoption and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare mixed part layouts and independent routing against the notation part split and join contract."
+  },
   "conversionDurationOnlyV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d84fc454cc1ea388023aacfe49e455e9b9aee3aa",

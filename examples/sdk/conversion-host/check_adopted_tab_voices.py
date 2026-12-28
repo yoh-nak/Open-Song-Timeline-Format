@@ -116,6 +116,18 @@ def duration_only(xml, factor=1):
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
+def pitched(xml, channel=16):
+    """One instrument shared by the voices, independently of TAB staff count."""
+    tree = ET.fromstring(xml)
+    part = tree.find("part-list/score-part")
+    key = part.get("id")+"-instrument"
+    definition = ET.SubElement(part, "score-instrument", id=key)
+    ET.SubElement(definition, "instrument-name").text = "弦 & Lead"
+    mapping = ET.SubElement(part, "midi-instrument", id=key)
+    ET.SubElement(mapping, "midi-channel").text = str(channel)
+    return ET.tostring(tree, encoding="utf-8", xml_declaration=True)
+
+
 def check():
     raw = fixture()
     _, xml = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0",
