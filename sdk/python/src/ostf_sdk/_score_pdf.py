@@ -208,7 +208,7 @@ def export_pdf(data, *, tablature=None, adopted=False):
              "Expected 3/4 or 4/4.")
     _require(all(s["kind"] == "tie" for s in score["spans"]), "PDF tuplets are not supported.")
     starts = {s["start"]["eventId"] for s in score["spans"]}
-    stops = {s["end"]["eventId"] for s in score["spans"]}
+    stops = {s["end"]["eventId"]: s["start"]["eventId"] for s in score["spans"]}
     words = {}
     for key, lines in lyrics.items():
         _require(len(lines) == 1 and lines[0]["verse"] == "1" and lines[0].get("placement", "below") == "below"
@@ -230,8 +230,8 @@ def export_pdf(data, *, tablature=None, adopted=False):
     groups = {}
     companions = {}
     for e in score["events"]:
-        _require(("chordGroup" not in e or tablature or duo) and e["value"]["type"] in ("whole", "half", "quarter", "eighth"),
-                 "PDF supports whole to eighth values and requires paired TAB or two adopted voices for chords.")
+        _require(("chordGroup" not in e or adopted) and e["value"]["type"] in ("whole", "half", "quarter", "eighth"),
+                 "PDF supports whole to eighth values and requires an adopted part for chords.")
         _require(pdfmetrics.stringWidth(words.get(e["id"], ""), font, 10) <= 24, "Lyric exceeds its column.")
         if "chordGroup" in e:
             group = groups.setdefault(e["chordGroup"], [])
@@ -242,13 +242,24 @@ def export_pdf(data, *, tablature=None, adopted=False):
         bars[e["measureId"]].append(e)
     # A chord occupies one column. Keep the bounded engraving profile explicit:
     # adjacent heads and stacked accidentals need horizontal displacement.
+    chord_ties = 0
+    chord_words = 0
     for group in groups.values():
         levels = sorted(_level(e) for e in group)
         _require(2 <= len(group) <= 8 and all(b-a >= 2 for a, b in zip(levels, levels[1:])),
                  "PDF chords need at least a third between heads.")
-        _require(all(e["value"] == group[0]["value"] and e["id"] not in starts
-                     and e["id"] not in stops and e["id"] not in fingers and e["id"] not in words
-                     for e in group), "Unsupported chord tie, fingering, lyric or value.")
+        _require(all(e["value"] == group[0]["value"] and e["id"] not in fingers
+                     for e in group), "Unsupported chord fingering or value.")
+        # Keep the source binding intact. The layout uses one text slot per
+        # chord, even when the lyric is attached to a non-leading member.
+        labelled = [e["id"] for e in group if e["id"] in words]
+        if len(labelled) > 1:
+            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Multiple lyrics on a single chord.",
+                           pointer=f"/notation/events/{score['events'].index(group[0])}")
+        if labelled:
+            words[group[0]["id"]] = words.pop(labelled[0])
+            chord_words += 1
+        chord_ties += sum(e["id"] in starts for e in group)
     # Equal columns guarantee space for accidentals, flags and lyric text.
     rows = []
     columns = {}
@@ -333,7 +344,9 @@ def export_pdf(data, *, tablature=None, adopted=False):
             c.line(left+25, tab_y, left+25, tab_y-11*(len(strings)-1))
         x = left+30
         scale = (right-x)/sum(b[2] for b in row)
-        previous = {}
+        # Resolve each tie by its explicit event IDs. A single previous x per
+        # voice would bind the second chord member to the first at this onset.
+        anchors = {}
         last = {e["voiceId"]: e["id"] for _, events, _ in row for e in events}
         for i, events, minimum in row:
             end = x+minimum*scale
@@ -400,12 +413,12 @@ def export_pdf(data, *, tablature=None, adopted=False):
                             c.drawString(left_edge+16, y+72, fret)
                         voice = event["voiceId"]
                         if key in stops:
-                            # An intervening attack in the other voice is never a tie endpoint.
-                            anchor = previous.get(voice, left+22)
+                            anchor = anchors.get(stops[key], left+22)
                             _tie(c, anchor+4, cx-4, y+pos*3.5, pos, direction)
-                        if key in starts and last[voice] == key:
-                            _tie(c, cx+4, right-1, y+pos*3.5, pos, direction)
-                        previous[voice] = cx
+                        if key in starts:
+                            anchors[key] = cx
+                            if last[voice] == attack["id"]:
+                                _tie(c, cx+4, right-1, y+pos*3.5, pos, direction)
                         if key in words:
                             c.setFont(font, 10)
                             baseline = (54 if direction == 1 else 67) if duo else 35
@@ -436,6 +449,8 @@ def export_pdf(data, *, tablature=None, adopted=False):
                          **(dict(voices=2, onsetColumns=sum(counts)) if duo else {}),
                          **(dict(lyricEvents=len(words)) if duo and words else {}),
                          **(dict(voiceTies=len(starts)) if duo and starts else {}),
+                         **(dict(chordTieStarts=chord_ties) if chord_ties else {}),
+                         **(dict(chordLyrics=chord_words) if chord_words else {}),
                          **(dict(chordCount=len(groups)) if groups else {}),
                          **(dict(fingeringEvents=len(fingers), stringFretEvents=len(positions)) if marks else {}),
                          notationRebuilt=rebuilt, sourceSha256=sha256(data).hexdigest(),

@@ -159,25 +159,25 @@
     "en": {
       "name": "Score PDF export · OSTF → PDF",
       "purpose": "Create an A4 vector score from a Core melody or reviewed recognition candidate.",
-      "status": "Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. Studio dev: one voice. Worker v1 · C++20, 4.4.10. Two voices with chord and TAB, 16 bars, 62 columns, lyrics and ties. GUI untested for two voices.",
+      "status": "Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. Studio dev: one voice. Worker v1 · C++20, 4.4.10. Two voices with chord and TAB, 16 bars, 62 columns, chord lyrics and ties. GUI untested for two voices.",
       "links": "[Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#en)"
     },
     "ja": {
       "name": "楽譜PDF書出 · OSTF → PDF",
       "purpose": "Coreのメロディーや認識後に確認したスコア候補をA4のベクター楽譜にします。",
-      "status": "プレビュー · Windows x64 Python CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページ・認識2例を確認。CLIは和音・連符非対応。Studio開発版は1声確認。ワーカーv1・C++20・4.4.10で2声とTAB、和音、歌詞2行とタイ3組を16小節・62列で出力。2声のGUI未検証。",
+      "status": "プレビュー · Windows x64 Python CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページ・認識2例を確認。CLIは和音・連符非対応。Studio開発版は1声確認。ワーカーv1・C++20・4.4.10で2声とTAB、和音、和音のタイ9本・歌詞3か所を16小節で確認。2声のGUI未検証。",
       "links": "[ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#ja)"
     },
     "es": {
       "name": "Exportar partitura · OSTF → PDF",
       "purpose": "Crea una partitura vectorial A4 de una melodía Core o de un candidato revisado.",
-      "status": "Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos. Sin acordes ni grupos irregulares. Studio probado con una voz. Proceso v1 · C++20, 4.4.10. Dos voces con acorde y TAB, 16 compases, 62 columnas, letra y ligaduras. GUI sin probar a dos voces.",
+      "status": "Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos. Sin acordes ni grupos irregulares. Studio probado con una voz. Proceso v1 · C++20, 4.4.10. Dos voces con acorde y TAB, 16 compases, letra y ligaduras de acorde. GUI sin probar a dos voces.",
       "links": "[Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#es)"
     },
     "zh": {
       "name": "乐谱 PDF 导出 · OSTF → PDF",
       "purpose": "从 Core 旋律或复核后的识别候选乐曲生成 A4 矢量乐谱。",
-      "status": "预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4，1–64 小节。分页及两例。不支持和弦、连音组。Studio 开发版已测单声部。工作进程 v1 用 C++20 和 4.4.10 导出双声部和弦及指板谱，16 小节 62 列，含歌词及延音线。界面未测。",
+      "status": "预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4，1–64 小节。分页及两例。不支持和弦、连音组。Studio 开发版已测单声部。工作进程 v1 用 C++20 和 4.4.10 导出双声部和弦及指板谱，16 小节 62 列，含和弦歌词及延音线。界面未测。",
       "links": "[指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#zh)"
     }
   },

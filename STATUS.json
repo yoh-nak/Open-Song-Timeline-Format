@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionChordPhrasingV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "07a43051364b1b64be2123e9df59cd039e1a2a69",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "0514d9b0d0f500738a8d2f77ce2f9c61008608ade5249c7ab4085df98b67eea0",
+    "localImportZipSha256": "c823c6850f39eff691cf2dae3fab44445bb3e13a251f7d1b8a2ec828baae7135",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_score_pdf,_notation_worker}.py bind ties by written event ID and print one lyric on any member of a chord. Include plain adopted one-voice chords. Standalone melody CLI unchanged.",
+    "checks": [
+      "Windows x64 installed wheel: 139 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_pdf_chord_ties checks 15 arcs for nine ties, three labels and rejection of multiple labels. Previous single-note and chord XML and PDF samples unchanged byte for byte.",
+      "examples/sdk/conversion-host/check_adopted_tab_voices.py moving=True, phrasing=True, tied_chords=True: isolated host script with simulated selection and C++20 matched nine exports and six imports. Exact XML and MXL return trips via Core. MusicXML 4.0 XSD at 4, 6, 12 strings. ReportLab 4.4.10. pypdf confirmed words, Poppler inspection of first two pages despite Symbol and ArialUnicode warnings."
+    ],
+    "remaining": "PDF chord fingerings, close simultaneous heads and multiple accidentals per onset unsupported. Exact SDK paired XML only, tuning retained by host. Consumer pins 6cd49f4f with native writers at MainComponent.cpp 5727-5740. Editor adoption, playback and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check reserialized paired staff XML against full structured reconstruction."
+  },
   "conversionVoicePhrasingV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d6fe1e916532856cc03a2d591977a212a618f591",

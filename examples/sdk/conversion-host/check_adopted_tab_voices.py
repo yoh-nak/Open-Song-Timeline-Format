@@ -10,7 +10,7 @@ chords = runpy.run_path(str(Path(__file__).with_name("check_adopted_tab_chords.p
 TAB = chords["TAB"]
 
 
-def fixture(*, moving=False, close=False, phrasing=False):
+def fixture(*, moving=False, close=False, phrasing=False, tied_chords=False, multiple_words=False):
     raw = chords["fixture"]()
     picked = chords["choice"](raw)
     del picked["tablature"]
@@ -49,6 +49,25 @@ def fixture(*, moving=False, close=False, phrasing=False):
             lyric = ET.SubElement(note, "lyric", number="1")
             ET.SubElement(lyric, "syllabic").text = "single"
             ET.SubElement(lyric, "text").text = text
+    if tied_chords:
+        from copy import deepcopy
+        measures = root.findall("part/measure")
+        template = first_bar.findall("note")[:3]
+        for boundary in (2, 4, 5):
+            for bar, index, kind in ((measures[boundary-1], -1, "start"), (measures[boundary], 0, "stop")):
+                replace = bar.findall("note[voice='1']")[index]
+                at = list(bar).index(replace)
+                bar.remove(replace)
+                for i, original in enumerate(template):
+                    member = deepcopy(original)
+                    duration = member.find("duration")
+                    member.insert(list(member).index(duration)+1, ET.Element("tie", type=kind))
+                    member.find("notations").insert(0, ET.Element("tied", type=kind))
+                    if kind == "start" and (i == 1 or multiple_words):
+                        lyric = ET.SubElement(member, "lyric", number="1")
+                        ET.SubElement(lyric, "syllabic").text = "single"
+                        ET.SubElement(lyric, "text").text = "Hold"
+                    bar.insert(at+i, member)
     _, part = worker.prepare(dict(source="musicxml@4.0", target=worker.CORE), ET.tostring(root))
     first = (Path(__file__).resolve().parents[1] / "score-pdf/meadow.ostf").read_bytes()
     return _join_scores([first, part])

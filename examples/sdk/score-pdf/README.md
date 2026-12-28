@@ -80,10 +80,19 @@ Windows x64, ReportLab 4.4.10 · 16 bars, 2 pages. With a sustained bass the sam
 
 [Example · C4 E4 G4](../conversion-host/README.md#paired-tab) · Windows x64 · ReportLab 4.4.10
 
-- English · Paired PDF chords share one stem and one TAB column. Use 2–8 equal values at least a third apart, at most one visible accidental, and no ties, fingerings or lyrics on those notes.
-- 日本語　併記時は和音を共通の符尾とTABの1列にまとめます。同じ長さの2～8音で、隣の音と3度以上離れ、表示する臨時記号は1つまでです。和音のタイ・運指・歌詞は未対応です。
-- Español · Una plica y una columna TAB por acorde. De 2 a 8 notas de igual valor separadas por terceras o más, una alteración visible como máximo, sin ligaduras, digitación ni letra en el acorde.
-- 中文 · 双谱表和弦共用符干和一个指板谱列。2 至 8 个等时值音，相邻音至少相距三度，最多显示一个临时变音记号。和弦不支持延音线、指法和歌词。
+- English · Paired PDF chords share one stem and one TAB column. Use 2–8 equal values at least a third apart, at most one visible accidental, and no chord fingerings. An adopted chord can also print without TAB when string positions are absent. Each member can have a tie. Bind one short lyric to any one member. Multiple bindings stop export.
+- 日本語　併記時は和音を共通の符尾とTABの1列にまとめます。同じ長さの2～8音で、隣の音と3度以上離れ、表示する臨時記号は1つまでです。弦指定のない採用譜は五線譜だけでも出力できます。各音のタイと、和音中のいずれか1音に付けた短い歌詞に対応します。複数音に歌詞が付く場合や和音に運指がある場合は停止します。
+- Español · Una plica y una columna TAB por acorde. De 2 a 8 notas de igual valor separadas por terceras o más, una alteración visible como máximo, sin digitación en el acorde. Sin posiciones de cuerda se admite el pentagrama sin TAB. Cada nota admite ligadura. Una sola nota del acorde puede llevar letra breve. Varias letras detienen la salida.
+- 中文 · 双谱表和弦共用符干和一个指板谱列。2 至 8 个等时值音，相邻音至少相距三度，最多显示一个临时变音记号。无弦位时可只输出五线谱。每个音可有延音线。和弦中的任一音可附一条短歌词。多音同时附歌词或和弦带指法时停止输出。
+
+[Worker.test_pdf_chord_ties](../../../sdk/python/tests/test_conversion_worker.py) · `demo["fixture"](moving=True, phrasing=True, tied_chords=True)` · C4 E4 G4 · 16 bars · 6 strings · 3 pages
+
+| Measures / 小節 / Compases / 小节 | 2–3 | 4–5 | 5–6 |
+|---|---|---|---|
+| Chord ties / 和音のタイ / Ligaduras / 和弦延音线 | 3 | 3 | 3 |
+| Arcs / 弧 / Arcos / 弧线 | 6 | 3 | 6 |
+
+`report.chordTieStarts = 9` · `report.chordLyrics = 3`
 
 <a id="playing"></a>
 ## Playing indications · 運指と弦・フレット · Digitación y posiciones · 指法与弦品

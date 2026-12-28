@@ -76,7 +76,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4，1–64 小节。分页及两例。不支持和弦、连音组。Studio 开发版已测单声部。工作进程 v1 用 C++20 和 4.4.10 导出双声部和弦及指板谱，16 小节 62 列，含歌词及延音线。界面未测。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |
+| 预览版 · Windows x64 Python CLI，ReportLab 4.4.9。高音谱号单声部，3/4 或 4/4，1–64 小节。分页及两例。不支持和弦、连音组。Studio 开发版已测单声部。工作进程 v1 用 C++20 和 4.4.10 导出双声部和弦及指板谱，16 小节 62 列，含和弦歌词及延音线。界面未测。 | [指南和示例](../../examples/sdk/score-pdf/README.md#zh) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#zh) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · 部分导入

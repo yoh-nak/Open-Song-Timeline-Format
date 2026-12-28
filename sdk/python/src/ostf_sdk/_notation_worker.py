@@ -105,7 +105,8 @@ def convert(src, dst, data, require, options, *, original_score=None):
                 if len(notation["voices"]) == 2:
                     stems = dict(zip((v["id"] for v in notation["voices"]), ("up", "down")))
                 for i, event in enumerate(notation["events"]):
-                    require(not stems or tab or "stringNumber" not in event.get("technical", {}),
+                    require(tab or not (stems or "chordGroup" in event)
+                            or "stringNumber" not in event.get("technical", {}),
                             "unsupported", "TAB_SETTINGS_REQUIRED", f"/notation/events/{i}/technical")
                     matched = (event.get("kind") == "note" and event["value"]["type"] != "whole"
                                and event.get("stem") in ("up", "down")

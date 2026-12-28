@@ -866,19 +866,19 @@
     "target": "conversion{lang}.md#pdf-export",
     "en": [
       "Score PDF export · OSTF → PDF",
-      "Windows x64 C++20, ReportLab 4.4.10. Core 6 and OSTFP 1.2/2.0. Worker: 1–2 treble voices, 3/4 or 4/4, 1–64 bars. TAB optional. Single-note ties and lyrics. GUI untested."
+      "Windows x64 C++20, ReportLab 4.4.10. Core 6 and OSTFP 1.2/2.0. Worker: 1–2 treble voices, 3/4 or 4/4, 1–64 bars. TAB optional. Chord ties, one lyric per chord. GUI untested."
     ],
     "ja": [
       "楽譜PDF書出 · OSTF → PDF",
-      "Windows x64・C++20、ReportLab 4.4.10。Core 6・OSTFP 1.2/2.0の採用譜面。ト音記号1～2声、3/4・4/4、1～64小節。和音とTAB併記に対応。各声部の単音にタイと歌詞。GUI未検証。"
+      "Windows x64・C++20、ReportLab 4.4.10。Core 6・OSTFP 1.2/2.0の採用譜面。ト音記号1～2声、3/4・4/4、1～64小節。和音とTAB併記に対応。和音の各音にタイ、和音ごとに歌詞1つ。GUI未検証。"
     ],
     "es": [
       "Exportar partitura · OSTF → PDF",
-      "Windows x64 C++20, ReportLab 4.4.10. Core 6 y OSTFP 1.2/2.0. 1–2 voces en clave de sol, 3/4 o 4/4, 1–64 compases. TAB opcional. Ligaduras y letra en notas sueltas. GUI sin probar."
+      "Windows x64 C++20, ReportLab 4.4.10. Core 6 y OSTFP 1.2/2.0. 1–2 voces en clave de sol, 3/4 o 4/4, 1–64 compases. TAB opcional. Ligaduras y una letra por acorde. GUI sin probar."
     ],
     "zh": [
       "乐谱 PDF 导出 · OSTF → PDF",
-      "Windows x64 C++20，ReportLab 4.4.10。Core 6 和 OSTFP 1.2/2.0。高音谱号一至两个声部，3/4 或 4/4，1–64 小节。支持和弦和指板谱。各声部单音支持延音线和歌词。未测界面。"
+      "Windows x64 C++20，ReportLab 4.4.10。Core 6 和 OSTFP 1.2/2.0。高音谱号一至两个声部，3/4 或 4/4，1–64 小节。支持和弦和指板谱。和弦逐音支持延音线，每个和弦可附一条歌词。未测界面。"
     ]
   },
   "recognition-verification": {

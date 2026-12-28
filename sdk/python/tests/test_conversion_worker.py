@@ -2986,6 +2986,52 @@ class Worker(unittest.TestCase):
         # several intervening upper attacks precede the tied continuation.
         self.assertGreater(ties.call_args_list[2].args[2] - ties.call_args_list[2].args[1], 100)
 
+    @unittest.skipUnless(worker.notation.pdf_version() in ("4.4.9", "4.4.10"), "needs ReportLab")
+    def test_pdf_chord_ties(self):
+        import runpy
+        from ostf_sdk import _score_pdf
+        from reportlab.pdfgen.canvas import Canvas
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
+        raw = demo["fixture"](moving=True, phrasing=True, tied_chords=True)
+        req = dict(source=worker.CORE, target="score-pdf@1", options=dict(adoptedPart=demo["choice"](raw)))
+        labels = []
+        draw = Canvas.drawCentredString
+
+        def capture(canvas, x, y, text, *args, **kwargs):
+            if text == "Hold":
+                labels.append((x, y))
+            return draw(canvas, x, y, text, *args, **kwargs)
+
+        with patch.object(Canvas, "drawCentredString", capture), patch.object(
+                _score_pdf, "_tie", wraps=_score_pdf._tie) as ties:
+            meta, _ = convert(req, raw)
+        report = meta["report"]
+        self.assertEqual((report["chordTieStarts"], report["chordLyrics"], report["voiceTies"]), (9, 3, 12))
+        self.assertEqual(len(labels), 3)
+        # One unbroken chord and two split across systems or pages.
+        arcs = [call.args for call in ties.call_args_list if call.args[-1] == 1]
+        self.assertEqual(len(arcs), 15)
+        for i in range(0, len(arcs), 3):
+            triad = arcs[i:i+3]
+            self.assertEqual({args[4] for args in triad}, {-2, 0, 2})
+            self.assertEqual(len({args[1:3] for args in triad}), 1)
+            self.assertGreater(triad[0][2], triad[0][1])
+        ambiguous = demo["fixture"](tied_chords=True, multiple_words=True)
+        bad = dict(req, options=dict(adoptedPart=demo["choice"](ambiguous)))
+        path = self.failure(bad, ambiguous, "unsupported", "SDK.UNSUPPORTED_FORMAT")
+        self.assertTrue(path.startswith("/notation/events/"))
+
+    @unittest.skipUnless(worker.notation.pdf_version() in ("4.4.9", "4.4.10"), "needs ReportLab")
+    def test_adopted_plain_chord_pdf(self):
+        from ostf_sdk import CoreNotePlacement, stage_notation_melody
+        source = stage_notation_melody(1, [CoreNotePlacement(str(p), 0, 480, p)
+                                           for p in (60, 64, 67)], allow_chords=True).copy_bytes()
+        selection = dict(partId="part", trackIds=["melody"], revision="1", scoreSha256=sha256(source).hexdigest())
+        req = dict(source=worker.CORE, target="score-pdf@1", options=dict(adoptedPart=selection))
+        meta, _ = convert(req, source)
+        self.assertEqual(meta["report"]["chordCount"], 1)
+        self.failure(dict(req, options={}), source, "unsupported", "SDK.UNSUPPORTED_FORMAT")
+
     def test_tab_held_string(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
