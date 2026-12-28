@@ -1151,6 +1151,46 @@ class Worker(unittest.TestCase):
         req["options"]["noteLoopTicks"] = {"missing": 960}
         self.failure(req, data, "invalid", "LOOP_TARGET")
 
+    def test_daw_loop_snapshot(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_daw_note_loops as case
+        raw = case.fixture()
+        _, data = convert(case.export(raw), raw)
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            header, score = convert(case.inbound(fmt), data)
+            snapshot = header["report"]["noteLoopSnapshot"]
+            self.assertEqual(snapshot["sourceSha256"], sha256(score).hexdigest())
+            req = case.export(score, fmt, ("t1", "t2"), None)
+            opts = req["options"]
+            opts["noteLoopSnapshot"] = snapshot
+            h, restored = convert(req, score)
+            self.assertEqual(h["options"], opts)
+            self.assertEqual(h["report"]["noteLoops"], 1)
+            self.assertEqual(case.mix.root(restored).find(".//Clip[@loopEnd]").get("loopEnd"), "2.0")
+            self.failure(req, score+b" ", "stale", "LOOP_SOURCE")
+            opts["noteLoopTicks"] = snapshot["noteLoopTicks"]
+            self.failure(req, score, "invalid", "LOOP_SNAPSHOT")
+            del opts["noteLoopTicks"]
+            opts["noteLoopSnapshot"] = dict(snapshot, noteLoopTicks={"missing": 1})
+            self.assertEqual(self.failure(req, score, "invalid", "LOOP_TARGET"),
+                             "/options/noteLoopSnapshot/noteLoopTicks")
+            _, (stale, body) = replay(frame(dict(req, op="preview",
+                                                 options=dict(opts, noteLoopSnapshot=snapshot)), score)
+                                      + frame(dict(req, op="acceptLoss"), score))
+            self.assertEqual((stale["status"], body), ("stale", b""))
+
+        # A nonzero left edge cannot be reconstructed by a zero-origin tick period.
+        model = worker.archive_model.unpack(data, worker.require)
+        _, tree = worker.archive_model.pack(model, worker.require)
+        tree.find(".//Clip[@loopEnd]").set("loopStart", "0.5")
+        model["project"] = worker.archive_model.tree(tree)
+        offset, _ = worker.archive_model.pack(model, worker.require)
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            h, _ = convert(case.inbound(fmt), offset)
+            self.assertNotIn("noteLoopSnapshot", h["report"])
+            self.assertIn("NOTE_LOOP_SNAPSHOT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
+
     def test_daw_snapshot_pan(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

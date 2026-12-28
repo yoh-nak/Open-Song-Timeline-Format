@@ -202,7 +202,7 @@ def project(score, ids, velocity, require, warn, *, has_audio=False):
             warn("NOT_TRANSFERRED", "/"+k)
     return dict(version=1, title=score["song"]["title"], project=archive.tree(root), assets={})
 
-def recover(model, root, ppq, require, warn, *, has_audio=False):
+def recover(model, root, ppq, require, warn, *, has_audio=False, clip_ids=None):
     def tick(text, path):
         exact = Fraction(text) * ppq
         value = round(exact)
@@ -278,6 +278,8 @@ def recover(model, root, ppq, require, warn, *, has_audio=False):
                         warn("DEFAULT_VELOCITY", np)
                     clip["notes"].append(note)
                 target["clips"].append(clip)
+                if clip_ids is not None:
+                    clip_ids[c] = clip["id"]
     visit(arrangement.find("Lanes"))
     require(count or (has_audio and length > 0), "unsupported", "NO_NOTES", "/project/Arrangement")
     clock = dict(duration=length, sections=[], barOrigin=0)
@@ -309,6 +311,59 @@ def recover(model, root, ppq, require, warn, *, has_audio=False):
     return dict(format="OSTF", version="6.0.0", ppq=ppq, song=dict(title=model["title"] or "DAWproject"),
                 timeline=clock, tracks=list(tracks.values()), resources=[], soundSlots=[],
                 harmony=dict(chords=[], scales=[]), lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[]))
+
+
+def loop_candidates(root, ppq):
+    """Record only direct beat periods before timing resolution can change clip identity."""
+    clips = list(root.iter("Clip"))
+    if (len(clips) != len(root.findall("Arrangement/Lanes/Lanes/Clips/Clip"))
+            or root.find(".//Lanes/Notes") is not None
+            or any("reference" in clip.attrib or "playStop" in clip.attrib for clip in clips)
+            or any("track" in node.attrib or node.get("timeUnit", "beats") != "beats"
+                   for tag in ("Notes", "Clips") for node in root.iter(tag))):
+        return {}
+    candidates = {}
+    for i, clip in enumerate(clips):
+        if "loopEnd" not in clip.attrib or clip.find("Notes") is None:
+            continue
+        if (clip.get("contentTimeUnit", "beats") != "beats" or Fraction(clip.get("loopStart")) != 0
+                or Fraction(clip.get("playStart", "0")) != 0):
+            continue
+        ticks = Fraction(clip.get("loopEnd")) * ppq
+        period = round(ticks)
+        if period > 0 and abs(ticks - period) <= Fraction(1, 10**6):
+            candidates[i] = (period, clip.get("time"), clip.get("duration"))
+    return candidates
+
+
+def describe_loops(report, candidates, tree, clip_ids, score, model, warn):
+    """Offer a complete replay map or leave the existing flattened import intact."""
+    class NotReplayable(Exception):
+        pass
+
+    def check(ok, *_):
+        if not ok:
+            raise NotReplayable
+
+    try:
+        check(len(candidates) == report["expandedNoteLoops"])
+        periods = {}
+        for i, clip in enumerate(tree.iter("Clip")):
+            if i not in candidates:
+                continue
+            period, start, duration = candidates[i]
+            check(clip in clip_ids and start is not None and duration is not None)
+            for value, key in ((start, "time"), (duration, "duration")):
+                check(abs(Fraction(value) - Fraction(clip.get(key))) * score["ppq"] <= Fraction(1, 10**6))
+            periods[clip_ids[clip]] = period
+        check(len(periods) == len(candidates))
+        snapshot = dict(sourceSha256=report["outputSha256"], noteLoopTicks=periods)
+        check(len(json.dumps(snapshot, separators=(",", ":"))) <= 16384)
+        _, projected = archive.pack(model, check)
+        _write_note_loops(score, None, periods, projected, check)
+        report["noteLoopSnapshot"] = snapshot
+    except NotReplayable:
+        warn("NOTE_LOOP_SNAPSHOT_UNAVAILABLE", "/project/Arrangement/Lanes")
 
 
 def _write_note_loops(source, ids, periods, root, require):
@@ -391,6 +446,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
         require(not raw["assets"], "unsupported", "AUDIO", "/assets")
         _, tree = archive.pack(raw, require)
         loops = sum("loopStart" in c.attrib and c.find("Notes") is not None for c in tree.iter("Clip"))
+        candidates = loop_candidates(tree, ppq) if loops else {}
         if (tree.find(".//Clip/Clips") is not None or tree.find(".//Clip/Lanes") is not None or
                 tree.find(".//Lanes/Notes") is not None or
                 any(set(c.attrib) & {"playStart", "playStop", "reference", "loopStart"} for c in tree.iter("Clip"))
@@ -402,7 +458,8 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                 warn(issue["code"], issue["path"])
             raw = json.loads(resolved)
             _, tree = archive.pack(raw, require)
-        score = recover(raw, tree, ppq, require, warn)
+        clip_ids = {} if candidates else None
+        score = recover(raw, tree, ppq, require, warn, clip_ids=clip_ids)
         map_drums(score, drums, mapping, warn)
         output = json.dumps(score, ensure_ascii=False, separators=(",", ":")).encode()
         model = project(score, None, 92, require, warn)
@@ -425,6 +482,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
         report["expandedNoteLoops"] = loops
         report["notPreserved"].append("editable note loop boundaries")
         warn("NOTE_LOOPS_EXPANDED", "/project/Arrangement/Lanes")
+        describe_loops(report, candidates, tree, clip_ids, score, model, warn)
     if exporting and "noteLoopTicks" in opts:
         _write_note_loops(source, ids, opts["noteLoopTicks"], root, require)
         model["project"] = archive.tree(root)

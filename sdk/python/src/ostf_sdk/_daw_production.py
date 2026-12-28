@@ -78,6 +78,7 @@ def convert(req, data, budget, require):
     resolve = opts.get("resolveNoteLoops", False)
     require(type(resolve) is bool, "invalid", "OPTION", "/options/resolveNoteLoops")
     loops = [c for c in root.iter("Clip") if "loopStart" in c.attrib and c.find("Notes") is not None]
+    candidates = score_daw.loop_candidates(root, ppq) if resolve and loops else {}
     if resolve and loops:
         archive.resolve_notes(model, root, require, loop_notes_only=True)
         issues.append(dict(code="NOTE_LOOPS_EXPANDED", path="/project/Arrangement/Lanes"))
@@ -259,10 +260,12 @@ def convert(req, data, budget, require):
                 regions.append(region)
                 c.remove(c[0])
     require((regions or allow_notes) and len(files) == len(model["assets"]), "unsupported", "LAYOUT", "/project")
-    score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn, has_audio=bool(regions))
+    clip_ids = {} if candidates else None
+    score = score_daw.recover(dict(title=model["title"], assets={}), root, ppq, require, warn,
+                              has_audio=bool(regions), clip_ids=clip_ids)
     require(all(row["points"][-1]["atTick"] <= score["timeline"]["duration"] for row in automation),
             "unsupported", "PAN_END", "/project/Arrangement")
-    score_daw.project(score, None, 92, require, warn, has_audio=bool(regions))
+    projected = score_daw.project(score, None, 92, require, warn, has_audio=bool(regions))
     score_daw.map_drums(score, drums, mapping, warn)
 
     def encode(obj):
@@ -303,6 +306,7 @@ def convert(req, data, budget, require):
     if resolve and loops:
         report["expandedNoteLoops"] = len(loops)
         report["notPreserved"].append("editable note loop boundaries")
+        score_daw.describe_loops(report, candidates, root, clip_ids, score, projected, warn)
     if drums:
         report.update(drumChannels=sorted(drums), drumMapping=mapping, drumTracks=sum(t["trackType"] == "drum" for t in score["tracks"]))
     report_zero_gain(report, issues, mapped)

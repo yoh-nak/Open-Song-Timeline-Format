@@ -19,7 +19,8 @@ def fixture():
 
 def export(data, fmt=worker.CORE, ids=("t0", "t1"), clip="insert"):
     req = mix.with_pan(mix.request(data, fmt, ids))
-    req["options"]["noteLoopTicks"] = {clip: 1920}
+    if clip is not None:
+        req["options"]["noteLoopTicks"] = {clip: 1920}
     return req
 
 
@@ -51,7 +52,10 @@ def check():
         header, result = worker.prepare(inbound(target), data)
         assert header["report"]["expandedNoteLoops"] == 1
         key = verify(result, target)
-        req = export(result, target, ("t1", "t2"), key)
+        req = export(result, target, ("t1", "t2"), None)
+        snapshot = header["report"]["noteLoopSnapshot"]
+        assert snapshot["noteLoopTicks"] == {key: 1920}
+        req["options"]["noteLoopSnapshot"] = snapshot
         _, back = worker.prepare(req, result)
         root = mix.verify(back)
         mix.verify_pan(root)

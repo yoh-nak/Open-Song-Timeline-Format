@@ -918,10 +918,18 @@ For a source checkout with the candidate installed, run `python examples/sdk/con
 
 `python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --allow-note-only --resolve-note-loops`
 
-- EN · Supply `noteLoopTicks` by current clip ID for already repeated notes. At 960 PPQ a period of 1920 ticks in 4800 ticks gives two cycles and a half. The last gate is clipped to 480 ticks in the example. Import expands playback and loses loop boundaries. Use new clip IDs on re-export.
-- JA · 展開済みの音符に対し、現在のクリップIDごとに noteLoopTicks を指定します。960 PPQ で周期1920、長さ4800ティックなら2回半です。例では最後の音を480ティックに短縮します。取込では演奏を展開し、繰り返し境界は残りません。再書出時は新しいIDで周期を指定します。
-- ES · Indique noteLoopTicks por ID de clip con las notas ya repetidas. A 960 PPQ, 4800 ticks con período de 1920 dan dos vueltas y media. La última nota dura 480 ticks. La importación expande las notas y pierde los límites del bucle. Use los nuevos ID al exportar de nuevo.
-- ZH · 按当前片段 ID 为已展开的音符指定 noteLoopTicks。960 PPQ 下，长度 4800、周期 1920 tick 等于两次半。示例末音缩短至 480 tick。导入时展开演奏，不保留循环边界。再次导出时请用新的片段 ID 指定周期。
+- EN · At 960 PPQ a 1920-tick period in 4800 ticks plays twice and a half. Import expands the notes. Keep the optional checked snapshot with the returned bytes and pass it back unchanged to restore loops. Without it, export stays expanded. After edits use `noteLoopTicks` with current IDs and already repeated notes.
+- JA · 960 PPQ で周期1920、長さ4800ティックなら2回半です。取込時に音符を展開します。検証済みの対応表が返った場合は出力と一緒に保管し、再書出時にそのまま渡すとループを復元できます。省略すると展開したままです。編集後は展開済みの音符に対して現在のIDで `noteLoopTicks` を指定します。
+- ES · A 960 PPQ, 4800 ticks con período de 1920 dan dos vueltas y media. La importación expande las notas. Guarde el mapa verificado, si existe, junto a los bytes devueltos y envíelo sin cambios para recuperar los bucles. Sin él se exportan las notas expandidas. Tras editar use `noteLoopTicks` con los ID actuales y las notas ya repetidas.
+- ZH · 960 PPQ 下，长度 4800、周期 1920 tick 等于两次半。导入时展开音符。若返回已验证的映射，请与输出字节一起保存，再次导出时原样传回以恢复循环。省略时保持展开。编辑后请用当前 ID 为已展开的音符指定 `noteLoopTicks`。
+
+```python
+snapshot = header["report"].get("noteLoopSnapshot")
+if snapshot is not None:
+    req.setdefault("options", {})["noteLoopSnapshot"] = snapshot
+```
+
+CLI · `--note-loop-snapshot JSON`
 
 
 ### [Current mix · 編集中のミキサー · Mezcla actual · 当前混音](check_daw_mix_snapshot.py)

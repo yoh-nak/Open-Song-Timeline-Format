@@ -6,16 +6,16 @@ import subprocess
 import sys
 
 
-def _mix_snapshot(value):
+def _snapshot_object(value):
     from . import SdkError
     from ._json import parse_json
     try:
         parse_json(value.encode("utf-8"))
         result = json.loads(value)
     except (SdkError, ValueError) as exc:
-        raise argparse.ArgumentTypeError("Expected JSON with unique channel IDs") from exc
+        raise argparse.ArgumentTypeError("Expected JSON with unique keys") from exc
     if not isinstance(result, dict):
-        raise argparse.ArgumentTypeError("Expected a mix snapshot object")
+        raise argparse.ArgumentTypeError("Expected a snapshot object")
     return result
 
 
@@ -57,8 +57,10 @@ def main():
     parser.add_argument("--chord-marker-track", help="Exact name of a track with note-aligned chord markers.")
     parser.add_argument("--meter-bytes", nargs=2, type=int, metavar=("CLOCKS", "THIRTY_SECONDS"))
     parser.add_argument("--note-loop", action="append", nargs=2, metavar=("CLIP_ID", "TICKS"))
+    parser.add_argument("--note-loop-snapshot", type=_snapshot_object,
+                        help="JSON noteLoopSnapshot returned on DAWproject import")
     parser.add_argument("--resolve-note-loops", action="store_true")
-    parser.add_argument("--mix-snapshot", type=_mix_snapshot, help="Static DAWproject mix as JSON bound to the input SHA-256.")
+    parser.add_argument("--mix-snapshot", type=_snapshot_object, help="Static DAWproject mix as JSON bound to the input SHA-256.")
     parser.add_argument("--channel", nargs=2, action="append", metavar=("TRACK_ID", "CHANNEL"))
     parser.add_argument("--large-media", action="store_true")
     parser.add_argument("--project-id")
@@ -144,6 +146,8 @@ def main():
             fields.setdefault("options", {})["chordReference"] = args.chord_reference
         if args.fallback_bpm is not None:
             fields.setdefault("options", {})["fallbackBpm"] = args.fallback_bpm
+        if args.note_loop_snapshot is not None:
+            fields.setdefault("options", {})["noteLoopSnapshot"] = args.note_loop_snapshot
         if args.note_loop:
             if len(dict(args.note_loop)) != len(args.note_loop):
                 parser.error("--note-loop requires distinct clip IDs")

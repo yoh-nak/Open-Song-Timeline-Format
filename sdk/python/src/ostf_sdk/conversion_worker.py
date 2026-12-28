@@ -1,5 +1,6 @@
 """One bounded, host-owned conversion transaction over binary stdin/stdout."""
 from contextlib import redirect_stdout
+from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
 from io import BytesIO
 import json
@@ -80,7 +81,9 @@ def capabilities(large=False):
     for route in result["routes"]:
         if route["target"] == DAW and (route.get("scoreProfile") == score_daw.PROFILE
                                        or route.get("profile") == "production-daw-v1"):
-            route["options"] = [*route["options"], "noteLoopTicks"]
+            route["options"] = [*route["options"], "noteLoopTicks", "noteLoopSnapshot"]
+        if route["source"] == DAW and route["target"] in (CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            route["noteLoopSnapshot"] = True
         if route.get("scoreProfile") == score_daw.PROFILE and route["source"] in (CORE, "ostf@5.2.0"):
             route["options"] = [*route["options"], "mixSnapshot", "zeroGainAtMinus100Db"]
             route["mixSnapshotPan"] = ["step", "linear", "clear"]
@@ -233,6 +236,26 @@ def prepare(req, data, *, large=False):
     opts = req.get("options", {})
     incoming, outgoing = media.limits(src, dst) if large else (LIMIT, LIMIT)
     require(len(data) <= incoming, "limit", "FRAME", "/")
+    if dst == DAW and isinstance(opts, dict) and "noteLoopSnapshot" in opts:
+        path = "/options/noteLoopSnapshot"
+        snapshot = opts["noteLoopSnapshot"]
+        require(isinstance(snapshot, dict) and set(snapshot) == {"sourceSha256", "noteLoopTicks"}
+                and "noteLoopTicks" not in opts, "invalid", "LOOP_SNAPSHOT", path)
+        digest = snapshot["sourceSha256"]
+        require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
+                "invalid", "LOOP_DIGEST", path+"/sourceSha256")
+        require(digest == sha256(data).hexdigest(), "stale", "LOOP_SOURCE", path+"/sourceSha256")
+        replay = dict(opts)
+        del replay["noteLoopSnapshot"]
+        replay["noteLoopTicks"] = snapshot["noteLoopTicks"]
+        try:
+            meta, output = prepare(dict(req, options=replay), data, large=large)
+        except Problem as exc:
+            if exc.path.startswith("/options/noteLoopTicks"):
+                raise Problem(exc.status, exc.code, path+exc.path[len("/options"):]) from exc
+            raise
+        meta["options"] = opts
+        return meta, output
     if large and (src, dst) in media.BUNDLE_PAIRS:
         require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
         return archive_model.convert(src, dst, data, require, opts)

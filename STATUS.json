@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawNoteBindingsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "fc598626039a997474a24e6063e46475645c6f1c",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "35dd9529d8201f9ff4e04823f8b96368ecd04997189aa5f44806b3948c80f72f",
+    "localImportZipSha256": "b0a7a6385bfe2f087572f2a5f0e6cca6e5f7547f1f5412d9fc9d3a984482a67b",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_score_daw,_daw_production,conversion_worker,conversion_demo}.py offer noteLoopSnapshot for replayable direct beat loops. Timing is unchanged so existing figures still apply.",
+    "checks": [
+      "Windows x64: 112 worker, 10 CLI, 5 render, 13 catalog tests passed. examples/sdk/conversion-host/check_daw_note_loops.py; mixed PCM exact WAV and two regions across both OSTFP generations.",
+      "00ecea0 temporary Python host and C++20 matched seven transfers including native writer and Core 6, OSTFP 1.2/2.0 re-export via returned snapshots (1920/4800 ticks)."
+    ],
+    "remaining": "Keep snapshot outside imported bytes. No installed GUI, macOS arm64 or external DAW validation. PDF recognition excluded.",
+    "next": "Check production audio loop import against exact source windows."
+  },
   "conversionDawNoteLoopV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d37d1669f10eb8701dd4976b865c58ea0c5587e8",
