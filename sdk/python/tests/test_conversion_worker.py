@@ -1124,6 +1124,56 @@ class Worker(unittest.TestCase):
         self.failure(mix.IMPORT, score_only, "unsupported", "NO_AUDIO")
         self.failure(mix.IMPORT, b"broken", "invalid", "CONTENT")
 
+    def test_production_audio_loops(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as mix
+        src = mix.fixture(standalone=True)
+        _, archive = convert(mix.EXPORT, src)
+
+        def loop(**changes):
+            out = BytesIO()
+            with ZipFile(BytesIO(archive)) as original, ZipFile(out, "w") as target:
+                for name in original.namelist():
+                    data = original.read(name)
+                    if name == "project.xml":
+                        tree = ET.fromstring(data)
+                        clip = tree.find(".//Clip[Audio]")
+                        clip.attrib.update(loopStart="0.1", loopEnd="0.3", playStart="0.1")
+                        clip.attrib.update(changes)
+                        tree.find(".//Clip[Notes]").attrib.update(loopStart="0", loopEnd="2")
+                        data = ET.tostring(tree, encoding="utf-8")
+                    target.writestr(name, data)
+            return out.getvalue()
+
+        opts = dict(profile="production-daw-v1", ppq=960, resolveNoteLoops=True, resolveAudioLoops=True)
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            h, pack = convert(req, loop())
+            self.assertEqual(h["report"]["expandedAudioLoops"], 1)
+            self.assertIn("AUDIO_LOOPS_EXPANDED", {i["code"] for i in h["warnings"]})
+            snapshot = h["report"]["noteLoopSnapshot"]
+            _, returned = convert(dict(source=fmt, target=worker.DAW,
+                                       options=dict(profile=opts["profile"], noteLoopSnapshot=snapshot)), pack)
+            _, replayed = convert(req, returned)
+            for raw in (pack, replayed):
+                with ZipFile(BytesIO(raw)) as z, ZipFile(BytesIO(src)) as old:
+                    wave, = [k for k in z.namelist() if k.endswith(".wav")]
+                    self.assertEqual(z.read(wave), old.read("audio/take.wav"))
+                    rows = json.loads(z.read("session.json"))["audioRegions"]
+                    self.assertEqual(len(rows), 4)
+                    self.assertEqual([(r["startTick"], r["durationTicks"], r["sourceStartFrame"],
+                                       r["sourceFrameCount"], r.get("fadeInTicks"), r.get("fadeOutTicks"))
+                                      for r in rows[:3]], [(480, 384, 2400, 4800, 48, None),
+                                                           (864, 384, 2400, 4800, None, None),
+                                                           (1248, 192, 2400, 2400, None, 96)])
+        self.failure(dict(req, options=dict(opts, resolveAudioLoops=False)), loop(), "unsupported", "AUDIO_LOOP")
+        self.failure(dict(req, options=dict(opts, resolveAudioLoops=1)), loop(), "invalid", "OPTION")
+        self.failure(req, loop(loopEnd="0.30001"), "unsupported", "LOOP_GRID")
+        self.failure(req, loop(loopEnd="0.301"), "unsupported", "OFF_GRID")
+        self.failure(req, loop(loopEnd="0.101"), "limit", "AUDIO_WINDOWS")
+        self.failure(req, loop(fadeOutTime="0.25"), "unsupported", "FADE")
+
     def test_daw_note_loops(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

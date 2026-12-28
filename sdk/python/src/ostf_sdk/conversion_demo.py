@@ -196,7 +196,7 @@ def main():
             fields.setdefault("options", {})["resolveClipTiming"] = True
         if args.resolve_audio_loops:
             fields.setdefault("options", {})["resolveAudioLoops"] = True
-        if args.normalize_audio or args.resolve_audio_loops:
+        if args.normalize_audio or (args.resolve_audio_loops and not args.production_daw):
             fields.setdefault("options", {})["normalizeAudio"] = True
         if args.omit_channel_mode:
             fields.setdefault("options", {})["omitChannelMode"] = True

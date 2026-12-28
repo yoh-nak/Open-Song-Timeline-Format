@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDawAudioLoopsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "64d66553ff15eee11c161d993d5414f56cefde20",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "343a37a259b3c5a9c4ffe7643856522242f911d4c055d283b3b013d6e378a13f",
+    "localImportZipSha256": "8cff7e4155984bb598da3134cf233f42a1339f934802c1762bf14c5456ee2338",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_daw_production,conversion_worker,conversion_demo}.py resolveAudioLoops imports native WAV regions from DAWproject 1.0. Existing diagrams still apply to source windows.",
+    "checks": [
+      "Windows x64: 113 worker, 10 CLI, 5 render, 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py -k production_audio_loops: offset 2400 frames, counts 4800/4800/2400, edge fades, original WAV through re-export, rejection of fractional frames, off-grid positions, excessive fades and window overflow.",
+      "00ecea0 temporary host and C++20 matched four mixed note/audio transfers for OSTFP 1.2 and 2.0."
+    ],
+    "remaining": "Audio loop boundaries lost. No installed GUI, external DAW or macOS arm64 validation. PDF recognition excluded.",
+    "next": "Compare nested audio clip timing and offsets against independent fixtures."
+  },
   "conversionDawNoteBindingsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "fc598626039a997474a24e6063e46475645c6f1c",

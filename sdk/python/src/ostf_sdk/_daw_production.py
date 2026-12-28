@@ -56,7 +56,7 @@ def _write_legacy(score, project_id, channels, automation, regions, descriptors,
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     zero_floor = zero_gain_policy(opts, require)
@@ -84,7 +84,11 @@ def convert(req, data, budget, require):
         issues.append(dict(code="NOTE_LOOPS_EXPANDED", path="/project/Arrangement/Lanes"))
     rendered = timing.render(root, model, large, require, issues) if printing else []
     pan_targets, automation = {}, []
-    windows = {w["clip"]: w for w in archive.audio_windows(root, require)}
+    expand_audio = opts.get("resolveAudioLoops", False)
+    require(type(expand_audio) is bool, "invalid", "OPTION", "/options/resolveAudioLoops")
+    windows, expanded_audio = {}, 0
+    for window in archive.audio_windows(root, require, loops=expand_audio):
+        windows.setdefault(window["clip"], []).append(window)
     indices = {c: i for i, c in enumerate(root.iter("Clip"))}
     warnings = {}
 
@@ -209,7 +213,8 @@ def convert(req, data, budget, require):
                     "unsupported", "LANE", path)
             for c in group:
                 cp = f"project.xml//Clip[{indices[c]+1}]"
-                require(not set(c.attrib).intersection(("loopStart", "playStop", "reference")),
+                looped = expand_audio and "loopStart" in c.attrib and c.find("Audio") is not None
+                require(("loopStart" not in c.attrib or looped) and not {"playStop", "reference"} & set(c.attrib),
                         "unsupported", "CLIP", cp)
                 if not len(c):
                     continue
@@ -241,23 +246,34 @@ def convert(req, data, budget, require):
                     bindings.append(dict(assetId=key, documentPath="session.json", resourceKind="productionAsset",
                                          resourceId=key))
                     files.append((name, ByteSequence.capture(raw, budget)))
-                window = windows[indices[c]]
-                require(warped or abs(Fraction(c.get("playStart", "0"))*window["sampleRate"]-window["startFrame"])
-                        <= Fraction(1, 10**6), "unsupported", "FRAME_GRID", cp)
-                region = dict(id=f"region{len(regions)+1}", channelId=channel, sourceAssetId=descriptors[name]["id"],
-                              startTick=ticks(c.attrib["time"], cp), durationTicks=ticks(c.attrib["duration"], cp),
-                              sourceStartFrame=window["startFrame"], sourceFrameCount=window["frameCount"],
-                              gainDb=0, mute=c.get("enable") == "false", playbackMode="native")
-                if warped:
-                    region.update(playbackMode="fit", pitchPolicy="preserve" if window["warp"]["preservePitch"]
-                                  else "followRate")
-                for field in ("fadeIn", "fadeOut"):
-                    if field+"Time" in c.attrib:
-                        fade = ticks(c.get(field+"Time"), cp)
-                        require(0 <= fade <= region["durationTicks"], "unsupported", "FADE", cp)
-                        if fade:
-                            region[field+"Ticks"] = fade
-                regions.append(region)
+                parts = windows[indices[c]]
+                start = ticks(c.attrib["time"], cp)
+                end = start + ticks(c.attrib["duration"], cp)
+                if looped:
+                    expanded_audio += 1
+                    issues.append(dict(code="AUDIO_LOOPS_EXPANDED", path=cp))
+                elif not warped:
+                    first = parts[0]
+                    require(abs(Fraction(c.get("playStart", "0"))*first["sampleRate"]-first["startFrame"])
+                            <= Fraction(1, 10**6), "unsupported", "FRAME_GRID", cp)
+                boundaries = [start, *(ticks(w["startBeat"], cp) for w in parts[1:]), end]
+                for index, window in enumerate(parts):
+                    at, stop = boundaries[index:index+2]
+                    require(stop > at, "unsupported", "OFF_GRID", cp)
+                    region = dict(id=f"region{len(regions)+1}", channelId=channel, sourceAssetId=descriptors[name]["id"],
+                                  startTick=at, durationTicks=stop-at,
+                                  sourceStartFrame=window["startFrame"], sourceFrameCount=window["frameCount"],
+                                  gainDb=0, mute=c.get("enable") == "false", playbackMode="native")
+                    if warped:
+                        region.update(playbackMode="fit", pitchPolicy="preserve" if window["warp"]["preservePitch"]
+                                      else "followRate")
+                    for field, edge in (("fadeIn", 0), ("fadeOut", len(parts)-1)):
+                        if index == edge and field+"Time" in c.attrib:
+                            fade = ticks(c.get(field+"Time"), cp)
+                            require(0 <= fade <= stop-at, "unsupported", "FADE", cp)
+                            if fade:
+                                region[field+"Ticks"] = fade
+                    regions.append(region)
                 c.remove(c[0])
     require((regions or allow_notes) and len(files) == len(model["assets"]), "unsupported", "LAYOUT", "/project")
     clip_ids = {} if candidates else None
@@ -303,6 +319,9 @@ def convert(req, data, budget, require):
                   ppq=ppq, tracks=len(regular), notes=len(root.findall(".//Note")), assets=len(assets),
                   audioRegions=len(regions), projectionChecked=True, staticMixChecked=True, routing=route_counts, panCurves=len(automation),
                   notPreserved=["IDs", "audio clip names", "colors", "section ends", "application metadata"])
+    if expanded_audio:
+        report["expandedAudioLoops"] = expanded_audio
+        report["notPreserved"].append("editable audio loop boundaries")
     if resolve and loops:
         report["expandedNoteLoops"] = len(loops)
         report["notPreserved"].append("editable note loop boundaries")

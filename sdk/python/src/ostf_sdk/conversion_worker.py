@@ -91,7 +91,7 @@ def capabilities(large=False):
             from ._clip_warp import backend
             route["options"] = [*route["options"], "renderRegions", "allowNoteOnly", "zeroGainAtMinus100Db"]
             if route["source"] == DAW:
-                route["options"].extend(["drumChannels", "drumMapping", "resolveNoteLoops"])
+                route["options"].extend(["drumChannels", "drumMapping", "resolveNoteLoops", "resolveAudioLoops"])
             if route["target"] == DAW:
                 route["options"].extend(["silenceMutedPrints", "mixSnapshot"])
                 route["mixSnapshotPan"] = ["step", "linear", "clear"]
