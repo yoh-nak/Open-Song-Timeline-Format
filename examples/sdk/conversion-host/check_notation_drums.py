@@ -23,6 +23,37 @@ def fixture():
 </measure></part></score-partwise>"""
 
 
+def mixed(*, drums_first=False, assigned=True):
+    """One pitched lane and an independent mapped percussion lane."""
+    from xml.etree import ElementTree as ET
+    tree = ET.fromstring(fixture())
+    work = ET.Element("work")
+    ET.SubElement(work, "work-title").text = "Ensemble"
+    tree.insert(0, work)
+    parts = tree.find("part-list")
+    lead = ET.Element("score-part", id="Lead")
+    ET.SubElement(lead, "part-name").text = "Lead"
+    if assigned:
+        ET.SubElement(ET.SubElement(lead, "score-instrument", id="Lead-I"), "instrument-name").text = "Lead"
+        ET.SubElement(ET.SubElement(lead, "midi-instrument", id="Lead-I"), "midi-channel").text = "3"
+    melody = ET.fromstring("""<part id="Lead"><measure number="1">
+<attributes><divisions>480</divisions><time><beats>4</beats><beat-type>4</beat-type></time>
+<clef><sign>G</sign><line>2</line></clef></attributes>
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>1920</duration>
+<voice>1</voice><type>whole</type></note></measure></part>""")
+    if drums_first:
+        parts.append(lead)
+        tree.append(melody)
+    else:
+        parts.insert(0, lead)
+        kit = tree.find("part/measure")
+        tempo = kit.find("sound")
+        kit.remove(tempo)
+        melody[0].insert(1, tempo)
+        tree.insert(2, melody)
+    return ET.tostring(tree, encoding="utf-8", xml_declaration=True)
+
+
 def check():
     request = dict(source=XML, target=worker.CORE)
     no_type = fixture().replace(b"<type>half</type>", b"")

@@ -3310,6 +3310,68 @@ class Worker(unittest.TestCase):
             self.failure(dict(req, target="score-pdf@1", options=dict(adoptedPart=bound)), raw, "unsupported", code)
             score.pop("notation", None)
 
+    def test_mixed_percussion(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))
+        xml = demo["XML"]
+        for first in (True, False):
+            for assigned in (True, False):
+                raw = demo["mixed"](drums_first=first, assigned=assigned)
+                for fmt, wrap in ((xml, bytes), ("mxl@4.0", unmarked_mxl)):
+                    for target in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+                        meta, result = convert(dict(source=fmt, target=target), wrap(raw))
+                        self.assertEqual(meta["report"]["percussionInstruments"], 2)
+                        back, output = convert(dict(source=target, target=fmt), result)
+                        self.assertEqual(back["report"]["percussionInstruments"], 2)
+                        _, replayed = convert(dict(source=fmt, target=worker.CORE), output)
+                        if target == worker.CORE:
+                            original = json.loads(result)
+                        self.assertEqual(json.loads(replayed), original)
+                for i, track in enumerate(original["tracks"]):
+                    selection = dict(scoreSha256=sha256(replayed).hexdigest(), revision="test",
+                                     trackIds=[track["id"]], partId=original["notation"]["parts"][i]["id"])
+                    _, one = convert(dict(source=worker.CORE, target=xml, options=dict(adoptedPart=selection)), replayed)
+                    part = ET.fromstring(one)
+                    self.assertEqual(len(part.findall("part")), 1)
+                    if i == int(not first):
+                        self.assertEqual([n.text for n in part.findall(".//midi-unpitched")], ["37", "43"])
+                        self.assertEqual(part.findtext(".//notehead"), "x")
+                        self.assertNotIn(b"Lead-I", one)
+                    else:
+                        self.assertIsNone(part.find(".//unpitched"))
+                        self.assertEqual(part.findtext(".//midi-channel"), "3" if assigned else None)
+
+    def test_separate_percussion_slots(self):
+        import runpy
+        from copy import deepcopy
+        demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))
+        tree = ET.fromstring(demo["mixed"]())
+        for parent, element in ((tree.find("part-list"), tree.findall("part-list/score-part")[-1]),
+                                (tree, tree.findall("part")[-1])):
+            other = deepcopy(element)
+            for item in other.iter():
+                if "id" in item.attrib:
+                    item.set("id", item.get("id").replace("P1", "Kit2"))
+            parent.append(other)
+        req = dict(source=demo["XML"], target=worker.CORE)
+        _, core = convert(req, ET.tostring(tree))
+        for collision in (b"P1-I36", b"Lead", b"P3"):
+            broken = ET.tostring(tree).replace(b"Kit2-I36", collision)
+            (meta, body), = replay(frame(dict(req, op="preview"), broken))
+            self.assertNotIn(meta["status"], ("ok", "lossy"))
+            self.assertFalse(body)
+        score = json.loads(core)
+        self.assertEqual([s["id"] for s in score["soundSlots"]],
+                         ["p2:drum36", "p2:drum42", "p3:drum36", "p3:drum42"])
+        reverse = dict(source=worker.CORE, target=demo["XML"])
+        report, xml = convert(reverse, core)
+        self.assertEqual(report["report"]["percussionInstruments"], 4)
+        self.assertEqual(convert(req, xml)[1], core)
+        score["tracks"][2]["clips"][0]["notes"][0]["soundSlotId"] = "p2:drum36"
+        (meta, body), = replay(frame(dict(reverse, op="preview"), json.dumps(score).encode()))
+        self.assertEqual(meta["status"], "unsupported")
+        self.assertFalse(body)
+
     def test_notation_drums(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_notation_drums.py"))

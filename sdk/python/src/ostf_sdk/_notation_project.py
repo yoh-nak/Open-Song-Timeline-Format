@@ -26,18 +26,18 @@ def routes():
 
 
 def project_fields(score, writing, require):
-    drums = len(score["tracks"]) == 1 and score["tracks"][0].get("trackType") == "drum"
+    drums = any(t.get("trackType") == "drum" for t in score["tracks"])
     fields = {"song", "timeline", "tracks", "harmony", "soundSlots", "resources", "lyrics", "notation", "ppq"}
     require(set(score) == fields | {"format", "version"} and not score["resources"] and (drums or not score["soundSlots"])
             and score["notation"]["profileVersion"] == "1.0.0" and 1 <= len(score["tracks"]) <= 8
             and 1 <= len(score["notation"]["parts"]) <= 8,
             "unsupported", "NOTATION_SUBSET", "/score")
     routed = {i for index, definition in enumerate(score["notation"]["parts"])
-              if "instrumentIds" in definition and not drums for i, _ in notation._lanes(score, index)}
+              if "instrumentIds" in definition for i, _ in notation._lanes(score, index)}
     for i, part in enumerate(score["tracks"]):
         path = f"/tracks/{i}"
         channel = dict(mode="singleChannel", channel=i+1)
-        if drums:
+        if part.get("trackType") == "drum":
             require(part.get("midi") == dict(mode="singleChannel", channel=10),
                     "unsupported", "ROUTING", path)
             continue

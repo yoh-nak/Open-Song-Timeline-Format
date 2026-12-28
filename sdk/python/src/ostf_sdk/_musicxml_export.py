@@ -335,6 +335,8 @@ def _export_musicxml(data):
         definitions.append(definition)
         root.append(part)
         report["voices"] += info["voices"]
+        if "percussionInstruments" in info:
+            report["percussionInstruments"] = report.get("percussionInstruments", 0) + info["percussionInstruments"]
     output = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     if len(output) > _LIMIT:
         raise SdkError("SDK.RESOURCE_LIMIT", "Combined MusicXML exceeds 1 MiB.")

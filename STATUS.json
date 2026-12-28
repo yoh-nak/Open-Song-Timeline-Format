@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMixedPercussionV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "e42f30d54b6642df4f8135db5e12e1fcd74558f1",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "9a09f4177c36eb144cf062febe31ff8e31fb2c0808186edef06fbd1233e1d02f",
+    "localImportZipSha256": "a7589ca02aaf893c3f4224f09a5f819e3805cc097e0ee3f0319a85f23180220f",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/{_musicxml_parts,_musicxml_import,_musicxml_export,_notation_worker,_notation_project}.py support separate mapped percussion and pitched parts, part-local slots and document-wide MusicXML instrument IDs.",
+    "checks": [
+      "Windows x64 installed wheel: 147 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_mixed_percussion and test_separate_percussion_slots cover both orders, same keys on separate kits, cross-part errors. MusicXML 4.0 XSD passed for four input/output pairs and Core bytes matched. Final wheel differs only in FEATURES.tsv and RECORD. CLI mixed XML to Core to MXL to Core matched on final wheel with no explicit pitched assignment.",
+      "examples/sdk/conversion-host/check_notation_drums.py mixed: nine adopted XML/MXL exports and six mixed imports matched isolated host and C++20. Synthetic fixtures."
+    ],
+    "remaining": "One voice per kit, no pitched notes on the same staff or kit ties/lyrics. No change to percussion PDF. Consumer pins 6cd49f4f with native writers at MainComponent.cpp 5727-5740. Editor adoption and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare adopted percussion staff printing with existing PDF profiles."
+  },
   "conversionAssignedPartsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "219658a96ff9dfef1196139f40a922f8d724bdb6",

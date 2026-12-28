@@ -96,7 +96,7 @@ def _pitched_binding(key, name, channel, require):
 def _take_instrument(root, require):
     """Keep unassigned parts in place. Never associate instruments by display name."""
     definitions = root.findall("part-list/score-part")
-    if root.find(".//unpitched") is not None or not any(
+    if not any(
             d.find("midi-instrument") is not None for d in definitions):
         return None
     path = "/score-partwise/part-list/score-part"
@@ -104,7 +104,14 @@ def _take_instrument(root, require):
             "unsupported", "PITCHED_INSTRUMENT", path)
     used = {p.get("id") for p in definitions} | {f"P{i+1}" for i in range(len(definitions))}
     result = []
-    for i, part in enumerate(definitions, 1):
+    for i, (part, body) in enumerate(zip(definitions, root.findall("part")), 1):
+        if body.find(".//unpitched") is not None:
+            for instrument in part.findall("score-instrument"):
+                key = instrument.get("id")
+                require(key and key not in used, "unsupported", "PITCHED_INSTRUMENT", f"{path}[{i}]")
+                used.add(key)
+            result.append(None)
+            continue
         if part.find("midi-instrument") is None:
             result.append(None)
             continue
@@ -112,7 +119,7 @@ def _take_instrument(root, require):
         require(item["id"] not in used, "invalid", "PITCHED_INSTRUMENT", f"{path}[{i}]")
         used.add(item["id"])
         result.append(item)
-    return result
+    return result if any(result) else None
 
 
 def _take_definition(part, require, path):
@@ -143,9 +150,12 @@ def _lanes(score, index):
 def _attach(score, bindings, require):
     notation = score["notation"]
     require(len(bindings) == len(notation["parts"]), "failed", "READBACK", "/notation/parts")
+    percussion = {item["id"]: item for item in notation.get("instruments", [])}
     notation["instruments"] = []
     for index, binding in enumerate(bindings):
-        if binding:
+        if not binding:
+            notation["instruments"].extend(percussion[key] for key in notation["parts"][index].get("instrumentIds", []))
+        else:
             notation["instruments"].append(dict(id=binding["id"], name=binding["name"]))
             notation["parts"][index]["instrumentIds"] = [binding["id"]]
             for _, track in _lanes(score, index):
@@ -154,19 +164,31 @@ def _attach(score, bindings, require):
 
 def _plain_score(score, require):
     notation = score.get("notation", {})
-    if "instruments" not in notation or any(t.get("trackType") == "drum" for t in score["tracks"]):
+    if "instruments" not in notation or all(t.get("trackType") == "drum" for t in score["tracks"]):
         return None
     items = notation["instruments"]
     parts = notation["parts"]
     path = "/notation/instruments"
-    require(isinstance(items, list) and 1 <= len(items) <= len(parts) <= 8,
+    require(isinstance(items, list) and 1 <= len(parts) <= 8 and 1 <= len(items) <= 128*len(parts),
             "unsupported", "PITCHED_INSTRUMENT", path)
     require(len(score["tracks"]) <= 2*len(parts), "unsupported", "ROUTING", "/tracks")
     used = {f"P{i+1}" for i in range(len(parts))}
     bindings = []
+    percussion = []
     pos = 0
     for index, part in enumerate(parts):
         lanes = _lanes(score, index)
+        if len(lanes) == 1 and lanes[0][1].get("trackType") == "drum":
+            ids = part.get("instrumentIds")
+            require(isinstance(ids, list) and 1 <= len(ids) <= 128, "unsupported", "PITCHED_INSTRUMENT", path)
+            for key in ids:
+                require(isinstance(key, str) and key not in used and pos < len(items) and items[pos]["id"] == key,
+                        "unsupported", "PITCHED_INSTRUMENT", path)
+                percussion.append(items[pos])
+                used.add(key)
+                pos += 1
+            bindings.append(None)
+            continue
         if "instrumentIds" not in part:
             require(all("midi" not in t for _, t in lanes), "unsupported", "ROUTING", f"/notation/parts/{index}")
             bindings.append(None)
@@ -188,8 +210,11 @@ def _plain_score(score, require):
         bindings.append(_pitched_binding(item["id"], item["name"], routing["channel"], require))
         del part["instrumentIds"]
     require(pos == len(items), "unsupported", "PITCHED_INSTRUMENT", path)
-    del notation["instruments"]
-    return bindings
+    if percussion:
+        notation["instruments"] = percussion
+    else:
+        del notation["instruments"]
+    return bindings if any(bindings) else None
 
 
 def _instrument_xml(xml, binding, require):

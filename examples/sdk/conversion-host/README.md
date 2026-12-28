@@ -547,6 +547,24 @@ Invalid settings return TAB_SETTINGS, TAB_CAPO or TAB_TUNING. Unsupported positi
 - Español · Las voces de una parte melódica pueden compartir instrumento y canal MIDI. El PDF imprime el nombre de la parte y omite el enrutamiento.
 - 中文　一个有音高声部中的两条声线可共用乐器和 MIDI 通道。PDF 只印分谱名称，不保存路由。
 
+<a id="mixed-percussion"></a>
+#### Mixed percussion · 打楽器を含む楽譜 · Percusión en conjunto · 含打击乐的总谱
+
+- English · Use a separate one-voice part for each drum kit. Channel 10 and the note mapping control playback. Staff position and x heads are independent.
+- 日本語　打楽器セットごとに1声のパートを用意します。再生には第10チャンネルとMIDIノート番号を使い、五線上の位置と×符頭を別に保持します。
+- Español · Use una parte de una voz por batería. El canal 10 y la nota MIDI controlan el sonido. La posición y la cabeza en aspa se conservan por separado.
+- 中文　每套鼓使用单独的单声部分谱。播放使用第 10 通道及 MIDI 音符编号，谱面位置和叉形符头单独保留。
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_percussion Worker.test_separate_percussion_slots`.
+[Sample generator](check_notation_drums.py) · `mixed(drums_first=False, assigned=True)`.
+The first part uses channel 3 and the second uses channel 10.
+MusicXML keys 37 and 43 become local MIDI notes 36 and 42.
+In a combined score, `p2:drum36` belongs only to part 2. The same key in
+part 3 uses `p3:drum36`. Instrument IDs must be unique across the XML.
+Check `report.percussionInstruments` for the total. A cross-part slot link
+blocks export. Select a part by its saved track IDs for XML or MXL.
+No change to PDF rendering or to the illustrated staff positions.
+
 <a id="assigned-parts"></a>
 - English · Each of 1–8 pitched parts may have its own channel or omit the assignment. Both voices in a part share it.
 - 日本語　音高のある1～8パートに個別の楽器とチャンネルを割り当てられます。未指定のパートも保持します。同じパートの2声は共通の設定です。

@@ -542,7 +542,9 @@ def _documents(root, added=None, conversions=None):
     _check(not definitions.attrib and not (definitions.text or "").strip())
     work = root.find("work")
     _check(list(root) == ([work] if work is not None else []) + [definitions, *parts])
-    ids = set()
+    instrument_ids = [item.get("id") for item in definitions.findall("score-part/score-instrument")]
+    ids = set(instrument_ids)
+    _check(len(ids) == len(instrument_ids))
     for index, (part, definition) in enumerate(zip(parts, definitions)):
         key = part.get("id")
         _check(key and key not in ids and definition.tag == "score-part" and definition.get("id") == key)
@@ -608,7 +610,6 @@ def _import_root(root, data, conversions=None):
         if added:
             report["addedPickupRests"] = added
         return output, report
-    _require(root.find(".//unpitched") is None, "Percussion requires a standalone part.")
     documents = list(_documents(root, added, conversions))
     results = [_import_part(doc, data, normalized=True) for doc in documents]
     origins = {json.loads(raw)["timeline"]["barOrigin"] for raw, _ in results}
@@ -619,6 +620,9 @@ def _import_root(root, data, conversions=None):
     _require([_signature(doc) for doc in documents] == [_signature(doc) for doc in reopened],
              "The combined score cannot reproduce all normalized MusicXML parts.")
     report = results[0][1].copy()
+    drums = sum(info.get("percussionInstruments", 0) for _, info in results)
+    if drums:
+        report["percussionInstruments"] = drums
     stems = sum(info.get("addedStemCount", 0) for _, info in results)
     if stems:
         report["addedStemCount"] = stems
