@@ -541,6 +541,20 @@ Invalid settings return TAB_SETTINGS, TAB_CAPO or TAB_TUNING. Unsupported positi
 
 For XML/MXL → Core 6 or OSTFP 1.2/2.0, TAB_SETTINGS_IN_REPORT means that the returned score contains one written voice with positions. Save `report.tablature` with its revision and original bytes. Tuning and capo are absent from the score itself. On re-export use a fresh binding and set `options["adoptedPart"]["tablature"] = report["tablature"]`. See [six round trips](../../../sdk/python/tests/test_conversion_worker.py) in `Worker.test_paired_tab_readback`. Arbitrary third-party TAB layouts are outside this profile.
 
+[check_adopted_tab_chords.py](check_adopted_tab_chords.py) · C4 E4 G4 · capo 2 · 4/4 · 480 PPQ
+
+| Pitch / 音高 / Altura / 音高 | C4 | E4 | G4 |
+|---|---:|---:|---:|
+| String / 弦 / Cuerda / 弦 | 3 | 2 | 1 |
+| Fret / フレット / Traste / 品 | 3 | 3 | 1 |
+
+- English · The three notes advance time once. One quarter chord plus three quarters gives a 1920-tick backup. A repeated string fails with TAB_STRING_BUSY.
+- 日本語　和音は1回だけ時間を進めます。四分音符の和音と続く四分音符3つで、TAB譜の開始前に1920ティック戻します。同じ弦の重複は TAB_STRING_BUSY で停止します。
+- Español · El acorde cuenta una vez. Una negra en acorde y tres negras más requieren retroceder 1920 tics. Repetir una cuerda produce TAB_STRING_BUSY.
+- 中文 · 和弦只推进一次时间。一个四分和弦加三个四分音符，第二谱表前回退 1920 刻度。重复使用同一弦时返回 TAB_STRING_BUSY。
+
+`Worker.test_paired_chord_readback` checks six exact round trips on Windows x64. [PDF limits](../score-pdf/README.md#paired-chords).
+
 Run [check_adopted_tab.py](check_adopted_tab.py) with the installed SDK and PDF extra. The second part starts on string 1, fret 0 at F♯4.
 
 ### adoptedPart · MusicXML / MXL / PDF

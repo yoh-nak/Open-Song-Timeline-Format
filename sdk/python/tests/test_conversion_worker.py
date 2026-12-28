@@ -2883,9 +2883,42 @@ class Worker(unittest.TestCase):
         release["tick"] += 1
         self.failure(load, worker.midi.encode(model, 1, worker.require), "unsupported", "CHORD_DURATION")
 
-    def test_paired_tab_readback(self):
+    def test_adopted_tab_chords(self):
         import runpy
-        demo = runpy.run_path(str(ROOT / "check_adopted_tab.py"))
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_chords.py"))
+        demo["check"]()
+        raw = json.loads(demo["fixture"]())
+        chord = [e for e in raw["notation"]["events"] if "chordGroup" in e]
+        # E4 is also possible on string 3, but C4 already occupies it.
+        chord[1]["technical"].update(stringNumber=3, fret=7)
+        data = json.dumps(raw).encode()
+        for fmt in ("musicxml@4.0", "mxl@4.0", "score-pdf@1"):
+            req = dict(source=worker.CORE, target=fmt, options=dict(adoptedPart=demo["choice"](data)))
+            path = self.failure(req, data, "unsupported", "TAB_STRING_BUSY")
+            self.assertTrue(path.endswith("/technical/stringNumber"))
+
+    @unittest.skipUnless(worker.notation.pdf_version() in ("4.4.9", "4.4.10"), "needs ReportLab")
+    def test_paired_chord_pdf_limits(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_chords.py"))
+        raw = json.loads(demo["fixture"]())
+        first = next(e for e in raw["notation"]["events"] if "chordGroup" in e)
+        first["technical"]["fingerings"] = ["2"]
+        source = json.dumps(raw).encode()
+        req = dict(source=worker.CORE, target="musicxml@4.0", options=dict(adoptedPart=demo["choice"](source)))
+        _, xml = convert(req, source)
+        self.assertEqual(ET.fromstring(xml).findtext(".//technical/fingering"), "2")
+        self.failure(dict(req, target="score-pdf@1"), source, "unsupported", "SDK.UNSUPPORTED_FORMAT")
+
+    def test_paired_chord_readback(self):
+        self._paired_tab_readback("check_adopted_tab_chords.py", b"<fret>3")
+
+    def test_paired_tab_readback(self):
+        self._paired_tab_readback("check_adopted_tab.py", b"<fret>0")
+
+    def _paired_tab_readback(self, fixture, first_fret):
+        import runpy
+        demo = runpy.run_path(str(ROOT / fixture))
         data = demo["fixture"]()
         for fmt in ("musicxml@4.0", "mxl@4.0"):
             _, paired = convert(dict(source=worker.CORE, target=fmt, options=dict(adoptedPart=demo["choice"](data))), data)
@@ -2903,7 +2936,7 @@ class Worker(unittest.TestCase):
                 self.assertEqual(reopened, paired)
             if fmt == "musicxml@4.0":
                 left, right = paired.split(b"<backup>", 1)
-                for altered in (right.replace(b"<fret>0", b"<fret>1", 1),
+                for altered in (right.replace(first_fret, b"<fret>1", 1),
                                 right.replace(b"<duration>1920", b"<duration>1", 1)):
                     self.assertNotEqual(right, altered)
                     self.failure(dict(source=fmt, target=worker.CORE), left+b"<backup>"+altered,

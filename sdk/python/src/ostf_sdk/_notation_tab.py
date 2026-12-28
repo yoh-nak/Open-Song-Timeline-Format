@@ -13,15 +13,20 @@ def validate(score, tab, require):
             all(type(k) is int and 12 <= k <= 119 and k+capo <= 127 for k in keys),
             "invalid", "TAB_TUNING", path+"/openStrings")
     require(len(score["voices"]) == len(score["staves"]) == 1, "unsupported", "TAB_STAFF", "/notation")
+    occupied = set()
     for i, event in enumerate(score["events"]):
         if event["kind"] == "rest":
             continue
         at = f"/notation/events/{i}"
-        require("writtenPitch" in event and "chordGroup" not in event, "unsupported", "TAB_NOTE", at)
+        require("writtenPitch" in event, "unsupported", "TAB_NOTE", at)
         pos = event.get("technical", {})
         string, fret = pos.get("stringNumber"), pos.get("fret")
         require(type(string) is int and 1 <= string <= len(keys) and type(fret) is int and 0 <= fret <= 36,
                 "unsupported", "TAB_POSITION", at+"/technical")
+        if "chordGroup" in event:
+            slot = (event["chordGroup"], string)
+            require(slot not in occupied, "unsupported", "TAB_STRING_BUSY", at+"/technical/stringNumber")
+            occupied.add(slot)
         p = event["writtenPitch"]
         natural = (0, 2, 4, 5, 7, 9, 11)["CDEFGAB".index(p["step"])]
         pitch = 12*(p["octave"]+1) + natural + p["alter"]["numerator"]
@@ -59,7 +64,8 @@ def paired_xml(xml, tab, require):
         require(notes and not any(n.tag in ("backup", "forward", "barline") for n in bar),
                 "unsupported", "TAB_MEASURE", "/notation/measures")
         backup = ET.SubElement(bar, "backup")
-        ET.SubElement(backup, "duration").text = str(sum(int(n.findtext("duration")) for n in notes))
+        ET.SubElement(backup, "duration").text = str(sum(
+            int(n.findtext("duration")) for n in notes if n.find("chord") is None))
         for n in notes:
             require(n.findtext("voice") == "1" and n.find("staff") is None and
                     (n.find("rest") is not None or n.find("notations/technical/string") is not None),
@@ -78,7 +84,7 @@ def paired_xml(xml, tab, require):
     for bar in ET.fromstring(output).findall("part/measure"):
         primary, alternate = (bar.findall(f"note[staff='{i}']") for i in (1, 2))
         require(len(primary) == len(alternate) and all(
-            a.findtext(k) == b.findtext(k) for a, b in zip(primary, alternate)
+            (a.find("chord") is None) == (b.find("chord") is None) and a.findtext(k) == b.findtext(k) for a, b in zip(primary, alternate)
             for k in ("pitch/step", "pitch/alter", "pitch/octave", "duration",
                       "notations/technical/string", "notations/technical/fret")),
             "failed", "TAB_CHECK", "/")

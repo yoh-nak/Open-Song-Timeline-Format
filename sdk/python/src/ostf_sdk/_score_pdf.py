@@ -77,7 +77,7 @@ def _rest(c, x, y, value):
         c.line(x+4, y+19, x, y+6)
 
 
-def _note(c, x, y, pos, value, accidental):
+def _note(c, x, y, pos, value, accidental, *, head_only=False):
     h = y + 3.5 * pos
     c.setLineWidth(.85)
     for line in range(-2, pos-1, -2) if pos < 0 else range(10, pos+1, 2):
@@ -99,10 +99,16 @@ def _note(c, x, y, pos, value, accidental):
         c.setFillColorRGB(1, 1, 1)
         c.ellipse(-3.1, -1.6, 3.1, 1.6, fill=1, stroke=0)
     c.restoreState()
+    if not head_only:
+        _stem(c, x, y, pos, pos, value)
+
+
+def _stem(c, x, y, low, high, value):
     if value != "whole":
-        sign = 1 if pos < 4 else -1
+        sign = 1 if low + high < 8 else -1
+        h = y + 3.5 * (low if sign > 0 else high)
         stem = x + sign*4
-        tip = h + sign*24
+        tip = h + sign*(24 + 3.5*(high-low))
         c.setLineWidth(.95)
         c.line(stem, h, stem, tip)
         if value == "eighth":
@@ -130,6 +136,13 @@ def _font(text, metrics):
     _require(all(font.face.charToGlyph.get(ord(ch)) for ch in text), "Missing text glyph in OSTF_PDF_FONT.")
     metrics.registerFont(font)
     return font.fontName
+
+
+def _level(event):
+    pitch = event["writtenPitch"]
+    pos = (pitch["octave"]-4)*7 + "CDEFGAB".index(pitch["step"])-2
+    _require(-4 <= pos <= 12, "PDF treble range is A3 to C6.")
+    return pos
 
 
 def export_pdf(data, *, tablature=None):
@@ -166,11 +179,28 @@ def export_pdf(data, *, tablature=None):
     title_size = min(24, (right-left)/max(1, pdfmetrics.stringWidth(title, font, 1)))
     _require(title_size >= 12, "Title does not fit the page.")
     bars = {m["id"]: [] for m in score["measures"]}
+    groups = {}
+    companions = {}
     for e in score["events"]:
-        _require("chordGroup" not in e and e["value"]["type"] in ("whole", "half", "quarter", "eighth"),
-                 "PDF export requires monophonic whole to eighth values.")
+        _require(("chordGroup" not in e or tablature) and e["value"]["type"] in ("whole", "half", "quarter", "eighth"),
+                 "PDF supports whole to eighth values and requires paired TAB for chords.")
         _require(pdfmetrics.stringWidth(words.get(e["id"], ""), font, 10) <= 24, "Lyric exceeds its column.")
+        if "chordGroup" in e:
+            group = groups.setdefault(e["chordGroup"], [])
+            group.append(e)
+            if len(group) > 1:
+                continue
+            companions[e["id"]] = group
         bars[e["measureId"]].append(e)
+    # A chord occupies one column. Keep the bounded engraving profile explicit:
+    # adjacent heads and stacked accidentals need horizontal displacement.
+    for group in groups.values():
+        levels = sorted(_level(e) for e in group)
+        _require(2 <= len(group) <= 8 and all(b-a >= 2 for a, b in zip(levels, levels[1:])),
+                 "Paired PDF chords need at least a third between heads.")
+        _require(all(e["value"] == group[0]["value"] and e["id"] not in starts
+                     and e["id"] not in stops and e["id"] not in fingers and e["id"] not in words
+                     for e in group), "Unsupported chord tie, fingering, lyric or value.")
     # Equal columns guarantee space for accidentals, flags and lyric text.
     rows = []
     for i, events in enumerate(bars.values()):
@@ -255,48 +285,57 @@ def export_pdf(data, *, tablature=None):
             accidentals = {}
             for j, event in enumerate(events):
                 cx = x+(j+.5)*step
-                key, value = event["id"], event["value"]["type"]
-                if event["kind"] == "rest":
-                    _rest(c, cx, y, value)
-                    pos = 5
-                else:
-                    pitch = event["writtenPitch"]
-                    pos = (pitch["octave"]-4)*7 + "CDEFGAB".index(pitch["step"])-2
-                    _require(-4 <= pos <= 12, "PDF treble range is A3 to C6.")
-                    alter = pitch["alter"]["numerator"]
-                    mark = alter if accidentals.get(pos, 0) != alter and key not in stops else None
-                    if key not in stops:
-                        accidentals[pos] = alter
-                    _note(c, cx, y, pos, value, mark)
-                    if key in fingers:
-                        c.setFont(font, 10)
-                        c.drawCentredString(cx, y+58, fingers[key])
-                    if strings:
-                        pos_info = marks[key]
-                        level = y-52-11*(pos_info["stringNumber"]-1)
-                        c.setFillGray(1)
-                        c.rect(cx-7, level-5, 14, 10, fill=1, stroke=0)
-                        c.setFillGray(0)
-                        c.setFont("Helvetica-Bold", 9)
-                        c.drawCentredString(cx, level-3, str(pos_info["fret"]))
-                    elif key in positions:
-                        number, fret = positions[key]
-                        left_edge = cx - (16 + pdfmetrics.stringWidth(fret, "Helvetica", 8))/2
-                        c.setFont("Helvetica", 8)
-                        c.setLineWidth(.65)
-                        c.circle(left_edge+6, y+75, 6.3)
-                        c.drawCentredString(left_edge+6, y+72, number)
-                        c.drawString(left_edge+16, y+72, fret)
-                    if key in stops:
-                        _tie(c, left+26 if previous is None else previous+4, cx-4, y+pos*3.5, pos)
-                    if key in starts and i == row[-1][0] and j == len(events)-1:
-                        _tie(c, cx+4, right-1, y+pos*3.5, pos)
-                    previous = cx
-                    if key in words:
-                        c.setFont(font, 10)
-                        c.drawCentredString(cx, y-35, words[key])
-                for d in range(event["value"]["dots"]):
-                    c.circle(cx+8+d*4, y+(pos if pos % 2 else pos+1)*3.5, 1.15, stroke=0, fill=1)
+                chord = companions.get(event["id"])
+                accidental_count = 0
+                for member in chord or [event]:
+                    event = member
+                    key, value = event["id"], event["value"]["type"]
+                    if event["kind"] == "rest":
+                        _rest(c, cx, y, value)
+                        pos = 5
+                    else:
+                        pos = _level(event)
+                        pitch = event["writtenPitch"]
+                        alter = pitch["alter"]["numerator"]
+                        mark = alter if accidentals.get(pos, 0) != alter and key not in stops else None
+                        if key not in stops:
+                            accidentals[pos] = alter
+                        if mark is not None:
+                            accidental_count += 1
+                            _require(accidental_count <= 1, "Multiple simultaneous accidentals need extra columns.")
+                        _note(c, cx, y, pos, value, mark, head_only=bool(chord))
+                        if key in fingers:
+                            c.setFont(font, 10)
+                            c.drawCentredString(cx, y+58, fingers[key])
+                        if strings:
+                            pos_info = marks[key]
+                            level = y-52-11*(pos_info["stringNumber"]-1)
+                            c.setFillGray(1)
+                            c.rect(cx-7, level-5, 14, 10, fill=1, stroke=0)
+                            c.setFillGray(0)
+                            c.setFont("Helvetica-Bold", 9)
+                            c.drawCentredString(cx, level-3, str(pos_info["fret"]))
+                        elif key in positions:
+                            number, fret = positions[key]
+                            left_edge = cx - (16 + pdfmetrics.stringWidth(fret, "Helvetica", 8))/2
+                            c.setFont("Helvetica", 8)
+                            c.setLineWidth(.65)
+                            c.circle(left_edge+6, y+75, 6.3)
+                            c.drawCentredString(left_edge+6, y+72, number)
+                            c.drawString(left_edge+16, y+72, fret)
+                        if key in stops:
+                            _tie(c, left+26 if previous is None else previous+4, cx-4, y+pos*3.5, pos)
+                        if key in starts and i == row[-1][0] and j == len(events)-1:
+                            _tie(c, cx+4, right-1, y+pos*3.5, pos)
+                        previous = cx
+                        if key in words:
+                            c.setFont(font, 10)
+                            c.drawCentredString(cx, y-35, words[key])
+                    for d in range(event["value"]["dots"]):
+                        c.circle(cx+8+d*4, y+(pos if pos % 2 else pos+1)*3.5, 1.15, stroke=0, fill=1)
+                if chord:
+                    levels = [_level(e) for e in chord]
+                    _stem(c, cx, y, min(levels), max(levels), value)
             x = end
             c.setLineWidth(.8)
             if i == len(bars)-1:
@@ -315,6 +354,7 @@ def export_pdf(data, *, tablature=None):
              "Incomplete PDF or unexpected page count.")
     return payload, dict(reportVersion=1, operation="export-pdf", pages=pages, measures=len(bars),
                          structureChecked=True,
+                         **(dict(chordCount=len(groups)) if groups else {}),
                          **(dict(fingeringEvents=len(fingers), stringFretEvents=len(positions)) if marks else {}),
                          notationRebuilt=rebuilt, sourceSha256=sha256(data).hexdigest(),
                          outputSha256=sha256(payload).hexdigest())

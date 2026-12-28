@@ -47,6 +47,16 @@ Los candidatos revisados sin notación del perfil de reconocimiento en 4/4 se vu
 
 符合识别配置且不含记谱信息的已复核 4/4 候选乐曲可重新排版，报告返回 `notationRebuilt: true`。降音可能改写为升音。原版面不会恢复，未验证任意 PDF 的识别。
 
+<a id="paired-chords"></a>
+## TAB chords · TAB併記の和音 · Acordes con TAB · 双谱表和弦
+
+[Example · C4 E4 G4](../conversion-host/README.md#paired-tab) · Windows x64 · ReportLab 4.4.10
+
+- English · Paired PDF chords share one stem and one TAB column. Use 2–8 equal values at least a third apart, at most one visible accidental, and no ties, fingerings or lyrics on those notes.
+- 日本語　併記時は和音を共通の符尾とTABの1列にまとめます。同じ長さの2～8音で、隣の音と3度以上離れ、表示する臨時記号は1つまでです。和音のタイ・運指・歌詞は未対応です。
+- Español · Una plica y una columna TAB por acorde. De 2 a 8 notas de igual valor separadas por terceras o más, una alteración visible como máximo, sin ligaduras, digitación ni letra en el acorde.
+- 中文 · 双谱表和弦共用符干和一个指板谱列。2 至 8 个等时值音，相邻音至少相距三度，最多显示一个临时变音记号。和弦不支持延音线、指法和歌词。
+
 <a id="playing"></a>
 ## Playing indications · 運指と弦・フレット · Digitación y posiciones · 指法与弦品
 
