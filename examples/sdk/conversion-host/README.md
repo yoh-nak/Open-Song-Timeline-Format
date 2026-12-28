@@ -475,6 +475,13 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 ### notation-project-v1
 
+`python -m ostf_sdk.conversion_demo CLIENT edited.ostfp ostfp@1.2.0 musicxml@4.0 --sync-lyrics --sync-note-set --accept-loss`
+
+- EN · Use `syncLyrics` to copy edited plain text from aligned singing units into written verses. Add `syncNoteSet` for inserted notes. Review changed and added lyrics and keep the original phrase grouping in the source project. Distinct pronunciation data blocks this projection.
+- 日本語 · `syncLyrics` で音符に割り当てた歌詞の文字を楽譜に反映します。音符も追加したときは `syncNoteSet` を併用します。変更数と追加数を確認し、元のフレーズ区分が残る原本を保管してください。読み仮名や発音記号を別に持つ場合は書き出しを止めます。
+- ES · Use `syncLyrics` para trasladar el texto editado de las unidades cantadas a las estrofas. Añada `syncNoteSet` para notas insertadas. Revise los recuentos y conserve el proyecto con sus frases originales. La pronunciación separada impide esta conversión.
+- 中文 · 用 `syncLyrics` 将音符绑定的演唱文本更新到乐谱。插入音符时同时启用 `syncNoteSet`。请核对修改及新增数量，保留原工程中的分句。单独的读音或音标会阻止此次导出。
+
 `python -m ostf_sdk.conversion_demo CLIENT edited.ostfp ostfp@1.2.0 musicxml@4.0 --sync-note-set --accept-loss`
 
 - EN · With `syncNoteSet`, adding a note before a sung chord keeps the lyric on the original chord member. Review `insertedNotes` and `removedNotes`. The SDK refuses to guess where a deleted note's lyric should go. Keep the original project.

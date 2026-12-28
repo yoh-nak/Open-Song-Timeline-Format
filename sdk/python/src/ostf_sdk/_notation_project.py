@@ -17,7 +17,7 @@ PAIRS = [(s, t) for s in INPUTS for t in (OLD, CURRENT)] + [(OLD, t) for t in IN
 
 def routes():
     return [dict(source=s, target=t, profile=PROFILE, scoreOnly=True, maxParts=8,
-                 options=["syncNotePitches", "syncNoteTiming", "syncNoteSet"] if s == OLD else ["fallbackBpm", "projectId"],
+                 options=["syncNotePitches", "syncNoteTiming", "syncNoteSet", "syncLyrics"] if s == OLD else ["fallbackBpm", "projectId"],
                  projection=package.VERSIONS[OLD if s == OLD else t])
             for s, t in PAIRS]
 
@@ -103,7 +103,7 @@ def convert(req, data, require, budget):
     src, dst, opts = req["source"], req["target"], req.get("options", {})
     require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
     if src == OLD:
-        require(set(opts) <= {"syncNotePitches", "syncNoteTiming", "syncNoteSet"}, "unsupported", "OPTION", "/options")
+        require(set(opts) <= {"syncNotePitches", "syncNoteTiming", "syncNoteSet", "syncLyrics"}, "unsupported", "OPTION", "/options")
         sync = opts.get("syncNotePitches", False)
         require(type(sync) is bool, "invalid", "OPTION", "/options/syncNotePitches")
         core, path = package.extract(data, src, require, package.LIMITS)
@@ -113,6 +113,13 @@ def convert(req, data, require, budget):
         current = project_fields(score, False, require)
         membership = opts.get("syncNoteSet", False)
         require(type(membership) is bool, "invalid", "OPTION", "/options/syncNoteSet")
+        words = opts.get("syncLyrics", False)
+        require(type(words) is bool, "invalid", "OPTION", "/options/syncLyrics")
+        if words:
+            from ._notation_words import detach, reconcile
+            projection = json.loads(current)
+            saved, lines = detach(projection, require)
+            current = encode(projection)
         inserted, removed, changes = {}, {}, {}
         if timing or membership:
             from ._notation_timing import restore_note_set, restore_written_times, rebuild
@@ -127,7 +134,14 @@ def convert(req, data, require, budget):
         if changes or inserted or removed:
             notation.checked_export(current)
             current = rebuild(current, changes, require, inserted, removed)
+        if words:
+            current, changed, added = reconcile(current, saved, lines, inserted, require)
         meta, output = notation.convert(notation.CORE, dst, current, require, {})
+        if words:
+            meta["report"].update(changedLyrics=changed, addedLyrics=added)
+            if changed or added:
+                meta["warnings"].append(dict(code="SYNCED_LYRICS", path="/lyrics/alignments"))
+                meta["report"]["notPreserved"].append("previous written text and phrase grouping")
         if membership:
             meta["report"].update(insertedNotes=sum(map(len, inserted.values())), removedNotes=len(removed))
             if inserted:

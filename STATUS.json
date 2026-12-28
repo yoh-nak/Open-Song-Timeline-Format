@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationLyricsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "bbca13a9d60a644b8828f2aeaf9f6bd0f3d57173",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "f0d624b262e45323cffaa6267f37f81615dc683300020e67e438ca739e7aa93e",
+    "localImportZipSha256": "ef742e0b9544faaa3a555d3acee6e6465310bd5965ac0f711f88638e5c4f01e3",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_notation_words.py and _notation_project.py optional syncLyrics for plain-text singing unit edits on generated OSTFP 1.2 to MusicXML/MXL. Existing notation figures still apply because syncLyrics leaves gates unchanged. Example in examples/sdk/conversion-host/README.md#notation-project.",
+    "checks": [
+      "Windows x64 installed wheel: 92 worker, 10 CLI, 5 render and 13 catalog tests. test_notation_lyric_sync checks combined edits with new note, language, two verses, unsupported pronunciation, wrong track, missing target and default refusal.",
+      "a0ea243 native OstfpPreview.cpp probe saved 3 existing edits and 4 new notes with lyrics. Temporary file host and C++20 matched lyric targets by track, pitch, start and duration and preserved the timeline in 14 MusicXML/MXL transfers. 3 separate readings refused by SDK. Native host refused two edits to a note with multiple lyric alignments."
+    ],
+    "remaining": "No GUI or macOS arm64 evidence. No independent phrase changes, arbitrary lyric reassignment or pronunciation transfer. PDF recognition excluded. Host defaults unchanged.",
+    "next": "Check display phrase edits separately from unit edits before switching normal save paths."
+  },
   "conversionNotationNoteSetV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "ab3ced1725bfcccd42540882b994a4c475c3c433",

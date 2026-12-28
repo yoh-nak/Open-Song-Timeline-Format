@@ -1469,6 +1469,54 @@ class Worker(unittest.TestCase):
             pkg = worker.midi_project.store_legacy(json.dumps(changed).encode(), "take", "Song", worker.LIMIT)
             self.failure(back, pkg, "unsupported", code)
 
+    def test_notation_lyric_sync(self):
+        src = "ostfp@1.2.0"
+        req = dict(source=src, target="musicxml@4.0", options=dict(syncLyrics=True))
+        raw = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
+        _, original = convert(dict(source="musicxml@4.0", target=src), raw)
+        _, data = convert(dict(source=src, target="ostf@5.2.0"), original)
+        score = json.loads(data)
+        words = score["lyrics"]
+
+        def package():
+            return worker.midi_project.store_legacy(json.dumps(score).encode(), "test", "Score", worker.LIMIT)
+
+        _, plain = convert(dict(req, options={}), original)
+        self.assertEqual(convert(req, original)[1], plain)
+        self.failure(dict(req, options=dict(syncLyrics=1)), original, "invalid", "OPTION")
+        words["units"][0]["text"] = "そ"
+        (reply, payload), = replay(frame(dict(req, options={}, op="preview"), package()))
+        self.assertEqual((reply["status"], payload), ("unsupported", b""))
+        voice = words["voices"][0]
+        notes = score["tracks"][0]["clips"][0]["notes"]
+        notes.append(dict(id="added", pitch=69, start=960, duration=240, velocity=80))
+        words["phrases"].append(dict(id="ph", documentId=voice["documentId"], text="ら"))
+        words["units"].append(dict(id="u", phraseId="ph", text="ら"))
+        words["alignments"].append(dict(id="link", voiceId=voice["id"], unitIds=["u"], noteIds=["added"]))
+        req["options"]["syncNoteSet"] = True
+        for fmt in ("musicxml@4.0", "mxl@4.0"):
+            h, out = convert(dict(req, target=fmt), package())
+            self.assertEqual((h["report"]["changedLyrics"], h["report"]["addedLyrics"]), (1, 1))
+            self.assertIn("SYNCED_LYRICS", {w["code"] for w in h["warnings"]})
+            _, back = convert(dict(source=fmt, target=worker.CORE), out)
+            recovered = json.loads(back)
+            before = score["notation"]["lyrics"]
+            after = recovered["notation"]["lyrics"]
+            self.assertEqual(after[0]["components"][0], dict(kind="text", language="ja", text="そ"))
+            self.assertEqual(after[1], before[1])
+            extra = next(line for line in after if line["components"][0]["text"] == "ら")
+            self.assertEqual(extra["verse"], "1")
+            attack = recovered["tracks"][0]["clips"][0]["notes"][-1]
+            self.assertEqual(extra["eventId"], "p1:event:" + attack["id"][3:] + ":0")
+            self.assertEqual((attack["pitch"], attack["start"]), (69, 960))
+        words["units"][0]["pronunciation"] = "so"
+        self.failure(req, package(), "unsupported", "LYRIC_READING")
+        del words["units"][0]["pronunciation"]
+        words["alignments"][-1]["voiceId"] = words["voices"][-1]["id"]
+        self.failure(req, package(), "unsupported", "LYRIC_BINDING")
+        words["alignments"][-1]["noteIds"] = ["missing"]
+        self.failure(req, package(), "unsupported", "LYRIC_TARGET")
+
     def test_sync_note_set(self):
         src = "ostfp@1.2.0"
         req = dict(source=src, target="musicxml@4.0", options=dict(syncNoteSet=True))

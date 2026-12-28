@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. 16 XML/MXL round trips via OSTFP 1.2/2.0. 1.2 pitch and timing sync. 12 exports after insertions, deletions or replacements. Missing lyric targets block export."
+      "Windows x64 C++20. 16 XML/MXL round trips via OSTFP 1.2/2.0. 1.2 note, pitch and timing sync. 14 exports with changed or added lyrics. Separate pronunciation is unsupported."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0の16例を往復。1.2で音高・長さ・開始位置の同期に対応。追加・削除・差し替え後の12件で歌詞と発音を照合。歌詞の参照先を失う削除は不可。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0の16例を往復。1.2で音符の増減・音高・時間を同期。歌詞の変更・追加後の14件で割当を照合。別の読み仮名・発音記号は同期不可。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. 16 casos XML/MXL vía OSTFP 1.2/2.0. En 1.2 se sincronizan alturas y tiempos. 12 salidas al insertar, borrar o sustituir. Se protegen las notas con letra."
+      "Windows x64 C++20. 16 casos XML/MXL vía OSTFP 1.2/2.0. En 1.2 se sincronizan notas, alturas y tiempos. 14 salidas con letras editadas o nuevas. Sin pronunciación separada."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返 16 例。1.2 支持同步音高和时间。插入、删除或替换后核对 12 次导出。歌词失去目标时停止。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返 16 例。1.2 支持音符增删、音高和时间同步。核对修改或新增歌词的 14 次导出。不支持单独读音。"
     ]
   },
   "musicxml": {
