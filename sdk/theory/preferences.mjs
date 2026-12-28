@@ -1,7 +1,7 @@
 // One bounded, read-only JSON request. Never load paths or evaluate rules as code.
 import {scoreScaleFit,scoreScaleRules,comparisonTones,nearestPitch,reviewScaleChoice,selectScaleComparison} from "./plan.mjs";
 import {resolveChord} from "./chart.mjs";
-import {inspectVoicing,recommend,planDrop,stackedDegrees,chordShell,toneDegree} from "./scales.mjs";
+import {inspectVoicing,recommend,planDrop,stackedDegrees,chordShell,toneDegree,harmonizeScale,chordMembers,chordDegreeLabel,scaleDegreeLabel,spellDegree,readPitch} from "./scales.mjs";
 import {ensembleProfile,scoreVoicing,planEnsemble,checkVoicing,selectGrip} from "./voices.mjs";
 
 let version="ostf.preferences/1";
@@ -10,12 +10,13 @@ function fields(value,allowed) {
       Object.keys(value).some(k=>!allowed.includes(k))) throw RangeError("Unexpected request fields");
 }
 function evaluate(request) {
-  const audit=request?.version==="ostf.preferences/5";
+  const naming=request?.version==="ostf.preferences/6";
+  const audit=naming||request?.version==="ostf.preferences/5";
   const ensemble=audit||request?.version==="ostf.preferences/4";
   const review=ensemble||request?.version==="ostf.preferences/3";
   const extended=review||request?.version==="ostf.preferences/2";
   if (extended) version=request.version;
-  fields(request,[...(audit?["drop","stack","playability","grip"]:[]),...(ensemble?["ensemble"]:[]),...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
+  fields(request,[...(naming?["members","harmonization"]:[]),...(audit?["drop","stack","playability","grip"]:[]),...(ensemble?["ensemble"]:[]),...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
   if (request.version!==version) throw RangeError("Unsupported version");
   function resolve(row) {
     fields(row,["label","root","intervals","colors","altered"]);
@@ -53,6 +54,24 @@ function evaluate(request) {
     }
   }
   const result={view,scales};
+  if (request.members!==undefined) {
+    fields(request.members,["added","required","rootless","bass","quality","extended"]);
+    const {quality="",extended=false,...options}=request.members;
+    const members=chordMembers(view.profile.base,request.chord.intervals??chord.intervals,options);
+    const tensions=new Set((options.added??[]).map(x=>(x%12+12)%12));
+    const labels=members.tones.map(n=>chordDegreeLabel(n,quality,{extended,tension:tensions.has(n)}));
+    result.members={...members,labels};
+  }
+  if (request.harmonization!==undefined) {
+    fields(request.harmonization,["tonic","intervals","size"]);
+    const {tonic,intervals,size}=request.harmonization;
+    const root=readPitch(tonic);
+    result.harmonization=harmonizeScale(intervals,size).map((row,i)=>{
+      const degree=scaleDegreeLabel(intervals[i],intervals,{diatonic:true});
+      const name=spellDegree(root.name,i+1,intervals[i],6);
+      return {...row,degree,name,label:row.suffix===null?null:name+row.suffix};
+    });
+  }
   if (request.ensemble!==undefined) {
     const common=["keys","targets","weights","distance","maxGap","wideCost","rootCost"];
     const greedy=["coverage","bass","bassBonus","crossing","crossStep"];

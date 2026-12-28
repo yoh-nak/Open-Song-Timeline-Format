@@ -1,4 +1,4 @@
-# Voices and fretted courses · Theory 0.21.0-rc.1
+# Voices and fretted courses · Theory 0.22.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -170,3 +170,5 @@ console.log(balanceRegisters(...parts).parts);
 ```
 
 See [executable checks](check_voices.mjs) for collisions and bounded fallback.
+
+[Degree names and grips · 度数と運指 · Grados y digitaciones · 级数与指法](spelling.md#ostfpreferences6) · ostf.preferences/6

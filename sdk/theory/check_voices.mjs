@@ -1,3 +1,4 @@
+import {inspectGrip,compactGrip,compareGrips,gripVariants} from "./voices.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
@@ -110,3 +111,23 @@ for (const engine of [{placeRegisters,balanceRegisters},api]) {
   assert.throws(()=>engine.placeRegisters(0,[0,4,7],[{size:1,start:60,prefer:[3]}],options));
   assert.throws(()=>engine.balanceRegisters([48],[60],{hi:50}));
 }
+
+for (const lib of [{inspectGrip,compactGrip,compareGrips,gripVariants},api]) {
+  const {inspectGrip:check,compactGrip:compact,compareGrips:compare,gripVariants:variants}=lib;
+  const tuning=[48,52,55,60],row=[0,0,0,0],tones=[0,4,7];
+  assert.equal(check(row,tuning,0,tones).coverage,3);
+  assert.equal(check(row,tuning,0,tones,{bass:4}),null);
+  assert.equal(check([0,0,0],[60,47,64],0,[0,4],{bass:11}).bass,11);
+  assert.equal(check([0,0,0],[59,47,64],0,[4],{bass:11}),null);
+  const short=compact(row,tuning,tones,{score:({count})=>-count});
+  assert.deepEqual(Array.from(short.frets),[0,0,0,null]);
+  assert.deepEqual(Array.from(compare(row,short.frets,tuning).sharedPitches),[48,52,55]);
+  const options={reach:0,score:({count})=>count};
+  const res=variants(row,tuning,0,tones,options);
+  assert.equal(res.truncated,false);
+  assert.deepEqual(Array.from(res.items[0].frets),row);
+  assert.equal(variants(row,tuning,0,tones,{...options,limit:1}).truncated,true);
+  assert.equal(variants(row,tuning,0,tones,{...options,exclude:[row]}).items[0].score,3);
+  assert.throws(()=>variants(row,tuning,0,tones,{...options,score:()=>NaN}),{name:"RangeError"});
+}
+console.log("Grip windows, slash bass, coverage, pruning and bounded search passed");

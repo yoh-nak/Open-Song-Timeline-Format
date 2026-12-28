@@ -1,4 +1,4 @@
-# Scale spelling and saved assignments · Theory 0.21.0-rc.1
+# Scale spelling and saved assignments · Theory 0.22.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -57,3 +57,50 @@ degree     1   2   3   4   5   6   7  | 1   2   3   4   5   6
 offset     0   2   4   5   7   9  11  |12  14  16  17  19  21
 stack                              B  |     D       F       A
 ```
+
+## Degree names and grips · 度数と運指 · Grados y digitaciones · 级数与指法
+
+A DAW can spell added tones and harmonize a scale. A guitar view can check required tones and rank nearby shapes. Search may stop early.
+DAWで追加音の度数とスケール上の和音を表示できます。ギターでは必須音を確認し、近い運指を順位付けできます。探索上限に達した場合は全候補を調べていません。
+Un DAW puede nombrar las tensiones y armonizar una escala. La guitarra admite validar notas y ordenar digitaciones cercanas. La búsqueda tiene límite.
+宿主可标注扩展音并为音阶配和弦。吉他视图可检查必需音并对邻近指法排序。搜索次数有限。
+Machine-assisted translations · 機械翻訳補助 · Traducción asistida · 机器辅助翻译
+
+### ostf.preferences/6
+
+Run `node preferences.mjs` with this JSON on stdin. Versions 1–5 do not accept the two new sections. Invalid fields or sizes return an error and exit 1. Both sections are optional. Supply members.quality for special spellings and members.extended for compound intervals. Added tones use tension names.
+
+```json
+{"version":"ostf.preferences/6","chord":{"label":"C7"},"members":{"added":[6],"bass":4},"harmonization":{"tonic":"F","intervals":[0,2,4,5,7,9,11],"size":4}}
+```
+
+Measured output · 実測結果 · Resultado medido · 实测结果
+
+```
+C7 + 6 semitones → result.members.labels
+ 1    3    5    b7    #11
+F major → result.harmonization[].label
+ I      II    III   IV      V    VI    VII
+ Fmaj7  Gm7   Am7   Bbmaj7  C7   Dm7   Em7b5
+```
+
+### JavaScript
+
+- `chordDegreeLabel(interval,quality="",{extended=false,tension=false}={}) → string` distinguishes altered tones, suspensions and sixths. `scaleDegreeLabel(interval,intervals,{diatonic=false,overrides={}}={}) → string|null` returns null outside the scale. Overrides map intervals to matching degree names.
+- `chordMembers(root,intervals,{added=[],required=intervals,rootless=false,bass=null}={}) → {tones,required,pcs}` merges relative semitones. Rootless removes the mandatory root. Absolute pitch classes include the optional bass.
+- `harmonizeScale(intervals,size=3) → Array<{indices,offsets,intervals,quality,suffix}>` stacks thirds on seven increasing steps from 0, size 3 or 4. Empty suffix means major, null means unrecognized.
+- `inspectGrip(frets,tuning,root,tones,{required=tones,bass=null,minimum=1,layout=planFingering}={}) → {present,bass,coverage,layout}|null` accepts relative classes 0–11 and absolute root and bass classes. An extra bass is allowed only once at the lowest pitch. Use MIDI tuning in physical string order and null for mute. A layout callback returns fingers and stretch or null.
+- `compareGrips(a,b,tuning) → {sharedFrets,sharedPitches}` compares identical string positions and MIDI pitches independently.
+- `gripVariants(source,tuning,root,tones,options) → {items,visited,truncated}` extends inspection options with reach=1, maxFret=24, exclude=[], limit=100000 (1–10000000), keep=8 (1–512) and required score. Rank by descending finite score using coverage, moves, added, omitted, skipped and count. Check truncated before treating the result as exhaustive within the window.
+- `compactGrip(frets,tuning,pcs,{minimum=3,layout=planFingering,score}) → {frets,score}|null` maximizes score({span,count,start,end}) over contiguous windows containing every absolute class. Invalid bounds, inconsistent required tones and nonfinite scores throw RangeError. No matching grip yields null or empty items.
+
+```js
+import {chordMembers} from "./scales.mjs";
+import {gripVariants} from "./voices.mjs";
+const {tones}=chordMembers(0,[0,4,7]);
+const result=gripVariants([null,3,2,0,1,0],[40,45,50,55,59,64],0,tones,
+  {score:({count,moves})=>count-moves});
+if (!result.items.length) throw Error("missing grip");
+```
+
+[Degree checks](check_spelling.mjs) · [Grip checks](check_voices.mjs)

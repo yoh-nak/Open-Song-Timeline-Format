@@ -852,3 +852,133 @@ export function selectGrip(pcs,tuning,{starts=[0],target=tuning.length,minimum=1
   }
   return {best,truncated};
 }
+
+// Physical order matters for courses. Musical bass is the lowest sounding
+// pitch and can occur on a later course of a reentrant instrument.
+function fretNotes(frets,tuning) {
+  pitches(tuning,12);
+  bounded(tuning.length,1,12);
+  if (!Array.isArray(frets)||frets.length!==tuning.length) throw RangeError("Invalid fret layout");
+  const notes=[];
+  for (const [i,fret] of frets.entries()) if (fret!==null) {
+    bounded(fret,0,127-tuning[i]);
+    notes.push(tuning[i]+fret);
+  }
+  return notes;
+}
+
+export function compareGrips(a,b,tuning) {
+  const from=fretNotes(a,tuning),to=new Set(fretNotes(b,tuning));
+  return {sharedFrets:a.flatMap((fret,string)=>fret!==null&&fret===b[string]?[{string,fret}]:[]),
+    sharedPitches:sorted(from.filter(n=>to.has(n)))};
+}
+
+function gripCheck(tuning,root,tones,{required=tones,bass=null,minimum=1,layout=planFingering}) {
+  bounded(root,0,11); bounded(minimum,1,tuning.length);
+  if (bass!==null) bounded(bass,0,11);
+  for (const row of [tones,required]) {
+    pitches(row,12);
+    if (row.some(n=>n>11)||new Set(row).size!==row.length) throw RangeError("Invalid relative classes");
+  }
+  if (!tones.length||required.some(n=>!tones.includes(n))||typeof layout!=="function")
+    throw RangeError("Invalid grip policy");
+  return frets=>{
+    const notes=fretNotes(frets,tuning);
+    if (notes.length<minimum) return null;
+    const lowest=Math.min(...notes),index=notes.indexOf(lowest);
+    if (bass!==null&&lowest%12!==bass) return null;
+    const relative=notes.map(n=>(n+12-root)%12);
+    if (relative.some((d,i)=>!tones.includes(d)&&(bass===null||i!==index))||
+        required.some(n=>!relative.includes(n))) return null;
+    const plan=layout(frets.slice());
+    if (plan==null) return null;
+    if (!Number.isFinite(plan.stretch)||!Number.isFinite(plan.fingers))
+      throw RangeError("Invalid fingering");
+    const present=[...new Set(relative)];
+    return {present,bass:lowest%12,coverage:tones.filter(n=>present.includes(n)).length,layout:plan};
+  };
+}
+
+export function inspectGrip(frets,tuning,root,tones,options={}) {
+  return gripCheck(tuning,root,tones,options)(frets);
+}
+
+// Search a bounded neighbourhood around an authored fingering. Muted
+// courses search the same fret window as the active courses as a group.
+export function gripVariants(source,tuning,root,tones,{reach=1,maxFret=24,exclude=[],
+    limit=100000,keep=8,score,...options}={}) {
+  const notes=fretNotes(source,tuning);
+  bounded(reach,0,127); bounded(maxFret,0,127-Math.max(...tuning));
+  bounded(limit,1,10000000); bounded(keep,1,512);
+  if (!notes.length||typeof score!=="function"||!Array.isArray(exclude)||exclude.length>4096)
+    throw RangeError("Invalid variant search");
+  const check=gripCheck(tuning,root,tones,options);
+  const blocked=new Set(exclude.map(row=>{fretNotes(row,tuning);return row.join();}));
+  const used=source.filter(f=>f!==null),lo=Math.min(...used),hi=Math.max(...used);
+  const choices=source.map((old,i)=>{
+    const row=[null];
+    for (let f=Math.max(0,(old??lo)-reach);f<=Math.min(maxFret,(old??hi)+reach);f++) {
+      const pc=(tuning[i]+f)%12;
+      if (tones.includes((pc+12-root)%12)||pc===options.bass) row.push(f);
+    }
+    return row;
+  });
+  const frets=[],items=[];
+  let visited=0,truncated=false;
+  function visit(i) {
+    if (i<choices.length) {
+      for (const fret of choices[i]) {
+        frets.push(fret);visit(i+1);frets.pop();
+        if (truncated) return;
+      }
+      return;
+    }
+    if (visited===limit) {truncated=true;return;}
+    visited++;
+    if (blocked.has(frets.join())) return;
+    const fit=check(frets);
+    if (!fit) return;
+    let moves=0,added=0,omitted=0;
+    const active=[];
+    frets.forEach((f,j)=>{
+      if (f===null) {if (source[j]!==null) omitted++;}
+      else {
+        active.push(j);
+        if (source[j]===null) added++;
+        else moves+=Math.abs(source[j]-f);
+      }
+    });
+    const skipped=active.at(-1)-active[0]+1-active.length;
+    const value=score({...fit,frets:frets.slice(),moves,added,omitted,skipped,count:active.length});
+    if (!Number.isFinite(value)) throw RangeError("Invalid grip score");
+    if (items.length===keep&&value<=items.at(-1).score) return;
+    items.push({...fit,frets:frets.slice(),moves,score:value});
+    items.sort((a,b)=>b.score-a.score);
+    if (items.length>keep) items.pop();
+  }
+  visit(0);
+  return {items,visited,truncated};
+}
+
+// Compare contiguous course ranges without moving notes. A valid window
+// must retain every requested pitch class, but may include other notes.
+export function compactGrip(frets,tuning,pcs,{minimum=3,layout=planFingering,score}={}) {
+  const notes=fretNotes(frets,tuning);
+  pitches(pcs,12); bounded(minimum,1,tuning.length);
+  if (!pcs.length||pcs.some(n=>n>11)||typeof score!=="function"||typeof layout!=="function")
+    throw RangeError("Invalid compact grip");
+  if (notes.length<minimum) return null;
+  let best=null;
+  for (let start=0;start<tuning.length;start++) for (let end=start+minimum;end<=tuning.length;end++) {
+    const row=frets.map((f,i)=>i>=start&&i<end?f:null);
+    const active=row.filter(f=>f!==null);
+    if (active.length<minimum) continue;
+    const present=new Set(fretNotes(row,tuning).map(n=>n%12));
+    if (!pcs.every(pc=>present.has(pc))||!layout(row.slice())) continue;
+    const span=Math.max(...active)-Math.min(...active);
+    const value=score({span,count:active.length,start,end});
+    if (!Number.isFinite(value)) throw RangeError("Invalid compact score");
+    if (!best||value>best.score) best={frets:row,score:value};
+  }
+  return best;
+}

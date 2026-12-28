@@ -1,4 +1,4 @@
-# Voicing and scale comparison · Theory 0.21.0-rc.1
+# Voicing and scale comparison · Theory 0.22.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -111,3 +111,5 @@ playability   ok, 4 notes
 ```
 
 [Runnable comparisons and invalid requests](check_voicing.mjs)
+
+[Degree names and grips · 度数と運指 · Grados y digitaciones · 级数与指法](spelling.md#ostfpreferences6) · ostf.preferences/6

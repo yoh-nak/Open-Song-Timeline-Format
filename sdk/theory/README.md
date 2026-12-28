@@ -1,4 +1,4 @@
-# OSTF Theory 0.21.0-rc.1
+# OSTF Theory 0.22.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [JSON Schema](request.schema.json)
 
@@ -194,3 +194,5 @@ print([c["label"] for c in analyze(dict(version=VERSION, op="classes",
 [Ensemble plans · 単音合奏 · Conjuntos · 单音乐器合奏](ensemble.md#api) · planEnsemble · ostf.preferences/4
 
 [Playable voicings · 演奏可能な配置 · Disposiciones tocables · 可演奏的配置](voicing.md#api) · ostf.preferences/5
+
+[Degree names and grips · 度数と運指 · Grados y digitaciones · 级数与指法](spelling.md#ostfpreferences6) · ostf.preferences/6

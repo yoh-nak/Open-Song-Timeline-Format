@@ -297,16 +297,10 @@ export function chartContext(chords, onsets, sections = [], openingKey = null) {
 export function diatonicChords(tonic,mode) {
   if (!Number.isInteger(tonic)||tonic<0||tonic>11) throw RangeError("Expected tonic class");
   const {pcs}=keyProfile({tonic:spelled(tonic),mode});
-  const qualities={
-    "3,6":["diminished","°"],"3,7":["minor",""],"4,7":["major",""],"4,8":["augmented","+"],
-    "3,6,9":["diminished7","°7"],"3,6,10":["halfDiminished7","ø7"],
-    "3,7,10":["minor7","7"],"3,7,11":["minorMajor7","maj7"],
-    "4,7,10":["dominant7","7"],"4,7,11":["major7","maj7"],"4,8,11":["augmentedMajor7","+maj7"]
-  };
   return pcs.flatMap((root,i)=>[3,4].map(size=>{
     const notes=stackAt(pcs,i,size).indices.map(j=>pcs[j]);
     const intervals=notes.map(n=>mod(n-root));
-    const [quality,suffix]=qualities[intervals.slice(1).join()];
+    const [quality,suffix]=stackNames[intervals.slice(1).join()];
     const roman=["I","II","III","IV","V","VI","VII"][i];
     return {root,degree:i+1,quality,intervals,pcs:notes,
             roman:(intervals[1]===3?roman.toLowerCase():roman)+suffix};
@@ -530,4 +524,75 @@ export function placeMembers(root,intervals,targets,{lo=0,hi=127,allowed,bassPen
     used.push(item.note);
   }
   return used;
+}
+
+const stackNames={
+  "3,6":["diminished","°","dim"],"3,7":["minor","","m"],
+  "4,7":["major","",""],"4,8":["augmented","+","aug"],
+  "3,6,9":["diminished7","°7","dim7"],"3,6,10":["halfDiminished7","ø7","m7b5"],
+  "3,7,10":["minor7","7","m7"],"3,7,11":["minorMajor7","maj7","m(maj7)"],
+  "4,7,10":["dominant7","7","7"],"4,7,11":["major7","maj7","maj7"],
+  "4,8,11":["augmentedMajor7","+maj7","maj7(#5)"],"4,8,10":["augmented7","+7","7(#5)"],
+  "4,6,10":["dominantFlatFive","7(b5)","7(b5)"],"4,6,11":["majorSevenFlatFive","maj7(b5)","maj7(b5)"]
+};
+
+// Canonical ASCII names. Keep rendering choices (accidental glyphs, root
+// marker and local chord vocabulary) outside the interval calculation.
+const simpleNames=["1","b2","2","b3","3","4","b5","5","b6","6","b7","7"];
+const tensionNames={1:"b9",2:"9",3:"#9",5:"11",6:"#11",8:"b13",9:"13"};
+
+export function chordDegreeLabel(interval,quality="",{extended=false,tension=false}={}) {
+  if (!Number.isSafeInteger(interval)||typeof quality!=="string"||
+      typeof extended!=="boolean"||typeof tension!=="boolean") throw RangeError("Invalid chord degree");
+  const d=mod(interval),q=quality.replaceAll("♭","b").replaceAll("♯","#");
+  if (tension&&tensionNames[d]) return tensionNames[d];
+  if (tensionNames[d]&&/^[b#]/.test(tensionNames[d])&&q.includes(tensionNames[d]))
+    return tensionNames[d];
+  if (d===8&&(/^(aug|\+)/i.test(q)||q.includes("#5"))) return "#5";
+  if (d===9&&/^(?:dim7|°7)$/i.test(q)) return "bb7";
+  if (extended) {
+    if (d===2&&!q.endsWith("sus2")) return "9";
+    if (d===5&&!q.endsWith("sus4")) return "11";
+    if (d===9&&!/^(?:m?6|m?6\/9)$/.test(q)) return "13";
+  }
+  return simpleNames[d];
+}
+
+export function scaleDegreeLabel(interval,intervals,{diatonic=false,overrides={}}={}) {
+  if (!Number.isInteger(interval)||interval<0||interval>11||typeof diatonic!=="boolean"||
+      !Array.isArray(intervals)||!intervals.length||intervals.length>12||
+      !Array.from(intervals).every(n=>Number.isInteger(n)&&n>=0&&n<12)||
+      new Set(intervals).size!==intervals.length||!overrides||typeof overrides!=="object")
+    throw RangeError("Invalid scale degree");
+  if (diatonic) checkSeven(intervals);
+  const index=intervals.indexOf(interval);
+  if (index<0) return null;
+  if (diatonic) return degreeLabel(interval,index);
+  if (Object.hasOwn(overrides,interval)) {
+    const name=overrides[interval];
+    if (typeof name!=="string"||!/^([b#]{0,6})[1-7]$/.test(name)||
+        degreeLabel(interval,Number(name.at(-1))-1)!==name) throw RangeError("Inconsistent degree spelling");
+    return name;
+  }
+  return interval===6?"#4":simpleNames[interval];
+}
+
+export function chordMembers(root,intervals,{added=[],required=intervals,rootless=false,bass=null}={}) {
+  for (const row of [intervals,added,required]) {
+    if (!Array.isArray(row)||row.length>128||!Array.from(row).every(Number.isSafeInteger))
+      throw RangeError("Invalid chord members");
+  }
+  if (!intervals.length||typeof rootless!=="boolean") throw RangeError("Invalid chord policy");
+  const tones=[...new Set([...intervals,...added].map(mod))];
+  const must=[...new Set([...required,...added].map(mod))].filter(n=>!rootless||n!==0);
+  if (must.some(n=>!tones.includes(n))) throw RangeError("Required member outside chord");
+  return {tones,required:must,pcs:patternClasses(root,tones,bass)};
+}
+
+export function harmonizeScale(intervals,size=3) {
+  return stackScale(intervals,size).map(({indices,offsets})=>{
+    const shape=offsets.map(n=>n-offsets[0]);
+    const [quality,,suffix]=stackNames[shape.slice(1).join()]??[null,null,null];
+    return {indices,offsets,intervals:shape,quality,suffix};
+  });
 }
