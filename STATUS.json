@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVoicePhrasingV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d6fe1e916532856cc03a2d591977a212a618f591",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "f53e5f3cfae3277b371567e13f578de0f69e92f2763dce54907afe454b2e16db",
+    "localImportZipSha256": "5def61249b7e47d2bf5d5e72f36203f15622930b9e6d782a1f6332ade29ab914",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_score_pdf.py prints separate short verse-1 lyrics and per-voice single-note ties across bars, systems and pages. Supersedes the previous two-voice PDF restriction for these markings.",
+    "checks": [
+      "Windows x64 installed wheel: 137 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed after correcting a test expectation for cached acceptance. Worker.test_two_voice_pdf_phrasing checks five arcs for three ties and separate text baselines. Previous single-note and chord XML and PDF samples unchanged byte for byte.",
+      "examples/sdk/conversion-host/check_adopted_tab_voices.py moving=True, phrasing=True: isolated host script with simulated selection and C++20 matched nine exports and six imports. Exact XML and MXL return trips via Core. MusicXML 4.0 XSD at 4, 6, 12 strings. ReportLab 4.4.10 and pypdf: 2, 2, 3 pages with both words once. Poppler visual check for 6 and 12 strings despite Symbol and ArialUnicode warnings."
+    ],
+    "remaining": "PDF chord ties, chord lyrics, close simultaneous heads and multiple accidentals per onset unsupported. Exact SDK paired XML only, tuning retained by host. Consumer pins 6cd49f4f with native writers at MainComponent.cpp 5727-5740. Editor adoption, playback and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare native notationScore track bindings and review remaining projection losses, especially mixed part styles and chord ties."
+  },
   "conversionTwoVoicePdfV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d5183c61896f22e5e579ef0d948c96a624253a14",

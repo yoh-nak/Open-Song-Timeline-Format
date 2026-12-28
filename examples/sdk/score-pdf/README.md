@@ -52,10 +52,10 @@ Los candidatos revisados sin notación del perfil de reconocimiento en 4/4 se vu
 
 [Worker v1](../conversion-host/README.md#paired-tab) · [Python fixture](../conversion-host/check_adopted_tab_voices.py) · [Worker.test_adopted_pdf_voices](../../../sdk/python/tests/test_conversion_worker.py)
 
-- English · Bind both tracks of the adopted treble part. Voice 1 stems point up, voice 2 down. A lower entry after an eighth rest adds one column between the upper attacks. Two voices exclude ties and lyrics. Supply TAB tuning for string positions.
-- 日本語　採用したト音記号のパートに属する両トラックを指定します。上声の符尾は上、下声は下に向けます。下声が八分休符の後に入ると、上声の音符の間に1列を追加します。2声ではタイと歌詞は扱えません。弦指定があればTABの調弦も必要です。
-- Español · Seleccione ambas pistas de la parte en clave de sol. Las plicas van hacia arriba en la primera voz y hacia abajo en la segunda. La entrada tras un silencio de corchea añade una columna. Sin ligaduras ni letra a dos voces. Indique la afinación si hay cuerdas.
-- 中文 · 指定所选高音谱表的两条音轨。第一声部符干向上，第二声部向下。低声部在八分休止符后进入时，增加一列。双声部暂不支持延音线和歌词。指定弦位时需提供调弦。
+- English · Bind both tracks of the adopted treble part. Voice 1 stems point up, voice 2 down. A lower entry after an eighth rest adds one column between the upper attacks. Each voice supports single-note ties and a short plain first verse. The two lyric lines sit 13 pt apart. Supply TAB tuning for string positions.
+- 日本語　採用したト音記号のパートに属する両トラックを指定します。上声の符尾は上、下声は下に向けます。下声が八分休符の後に入ると、上声の音符の間に1列を追加します。各声部の単音にタイと1番の短い歌詞を付けられます。歌詞は上下13ポイント間隔の2行です。弦指定があればTABの調弦も必要です。
+- Español · Seleccione ambas pistas de la parte en clave de sol. Las plicas van hacia arriba en la primera voz y hacia abajo en la segunda. La entrada tras un silencio de corchea añade una columna. Cada voz admite ligaduras en notas individuales y una primera estrofa breve. Las líneas se separan 13 puntos. Indique la afinación si hay cuerdas.
+- 中文 · 指定所选高音谱表的两条音轨。第一声部符干向上，第二声部向下。低声部在八分休止符后进入时，增加一列。各声部的单音支持延音线和简短的第一段歌词。两行歌词相距 13 点。指定弦位时需提供调弦。
 
 ```python
 import runpy
@@ -66,6 +66,12 @@ options = dict(adoptedPart=demo["choice"](data))
 meta, pdf = worker.prepare(dict(source=worker.CORE, target="score-pdf@1", options=options), data)
 assert meta["report"]["onsetColumns"] == 62
 ```
+
+Use `demo["fixture"](moving=True, phrasing=True)` in the example above to print separate lyrics and ties. `report.lyricEvents = 2`, `report.voiceTies = 3`. [Worker.test_two_voice_pdf_phrasing](../../../sdk/python/tests/test_conversion_worker.py) checks the two baselines and five drawn arcs.
+
+| Measures / 小節 / Compases / 小节 | 2–3 | 4–5 | 8–9 |
+|---|---|---|---|
+| Tie / タイ / Ligadura / 延音线 | System break / 改段 / Cambio de sistema / 换行 | Same system / 同じ段 / Mismo sistema / 同行 | Page break / 改ページ / Cambio de página / 换页 |
 
 Windows x64, ReportLab 4.4.10 · 16 bars, 2 pages. With a sustained bass the same part has 61 onset columns. Each column represents a distinct written start within a measure. Spacing is equal per column. Without string positions omit `tablature`. The standalone melody CLI keeps its previous limits.
 

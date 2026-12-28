@@ -76,7 +76,7 @@ Crea una partitura vectorial A4 de una melodía Core o de un candidato revisado.
 
 | Estado actual | Uso y pruebas |
 |---|---|
-| Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos verificados. Sin acordes ni grupos irregulares. Studio probado con una voz. Proceso v1 · C++20, 4.4.10. Dos voces con acorde y TAB, 16 compases, 62 columnas. Interfaz sin probar a dos voces. | [Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#es) |
+| Vista previa · CLI Python, Windows x64, ReportLab 4.4.9. Una voz en clave de sol, 3/4 o 4/4, 1–64 compases. Paginación y dos casos. Sin acordes ni grupos irregulares. Studio probado con una voz. Proceso v1 · C++20, 4.4.10. Dos voces con acorde y TAB, 16 compases, 62 columnas, letra y ligaduras. GUI sin probar a dos voces. | [Guía y ejemplo](../../examples/sdk/score-pdf/README.md#es) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#es) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · importación

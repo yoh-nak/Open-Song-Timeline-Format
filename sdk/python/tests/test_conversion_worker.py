@@ -2953,6 +2953,39 @@ class Worker(unittest.TestCase):
         self.assertEqual(self.failure(request(close), close, "unsupported", "SDK.UNSUPPORTED_FORMAT"),
                          "/notation/measures/0")
 
+    @unittest.skipUnless(worker.notation.pdf_version() in ("4.4.9", "4.4.10"), "needs ReportLab")
+    def test_two_voice_pdf_phrasing(self):
+        import runpy
+        from ostf_sdk import _score_pdf
+        from reportlab.pdfgen.canvas import Canvas
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
+        source = demo["fixture"](moving=True, phrasing=True)
+        req = dict(source=worker.CORE, target="score-pdf@1", options=dict(adoptedPart=demo["choice"](source)))
+        labels = {}
+        original = Canvas.drawCentredString
+
+        def capture(canvas, x, y, text, *args, **kwargs):
+            if text in ("High", "Low"):
+                labels[text] = (x, y)
+            return original(canvas, x, y, text, *args, **kwargs)
+
+        with patch.object(Canvas, "drawCentredString", capture), patch.object(
+                _score_pdf, "_tie", wraps=_score_pdf._tie) as ties:
+            meta, _ = convert(req, source)
+        report = meta["report"]
+        self.assertEqual((report["pages"], report["lyricEvents"], report["voiceTies"]), (2, 2, 3))
+        self.assertEqual(labels["High"][0], labels["Low"][0])
+        self.assertEqual(labels["High"][1] - labels["Low"][1], 13)
+        # Acceptance reuses the preview with one full tie and two split ties.
+        self.assertEqual(ties.call_count, 5)
+        for call in ties.call_args_list:
+            _, left, right, _, level, direction = call.args
+            self.assertLess(left, right)
+            self.assertEqual((level, direction), (-4, -1))
+        # The lower whole note starts near the left of its bar, even though
+        # several intervening upper attacks precede the tied continuation.
+        self.assertGreater(ties.call_args_list[2].args[2] - ties.call_args_list[2].args[1], 100)
+
     def test_tab_held_string(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))

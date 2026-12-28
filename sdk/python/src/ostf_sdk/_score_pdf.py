@@ -117,8 +117,8 @@ def _stem(c, x, y, low, high, value, direction=0):
             c.bezier(stem, tip, stem+1, tip-6*sign, stem+9, tip-6*sign, stem+5, tip-15*sign)
 
 
-def _tie(c, left, right, h, pos):
-    sign = -1 if pos < 4 else 1
+def _tie(c, left, right, h, pos, direction=0):
+    sign = direction or (-1 if pos < 4 else 1)
     c.setLineWidth(.95)
     c.bezier(left, h+sign*4, left+5, h+sign*10, right-5, h+sign*10, right, h+sign*4)
 
@@ -203,7 +203,6 @@ def export_pdf(data, *, tablature=None, adopted=False):
              "Two voices require one adopted treble staff.")
     directions = {}
     if duo:
-        _require(not score["spans"] and not lyrics, "Two-voice PDF cannot place ties or lyrics.")
         directions = dict(zip((v["id"] for v in score["voices"]), (1, -1)))
     _require(all(len(m) == 2 and m[1] == 4 and m[0] in (3, 4) for m in meters.values()),
              "Expected 3/4 or 4/4.")
@@ -286,19 +285,23 @@ def export_pdf(data, *, tablature=None, adopted=False):
     # Only marked systems need extra clearance above the staff. Reserve
     # space below the last system for lyrics and the page number.
     strings = tablature["openStrings"] if tablature else []
+    # Both text baselines stay below the lowest possible downward stem.
     depth = 13 + 11*len(strings) if strings else 0
+    previous_lyrics = 0
     layout = []
     pages = 0
     y = 0
     for row in rows:
         marked = any(e["id"] in (fingers if strings else marks) for _, events, _ in row for e in events)
-        y -= (134 if marked else 112) + depth + (35 if duo else 0)
-        new_page = y < 80 + depth
+        lyric_space = 32 if duo and any(e["id"] in words for _, events, _ in row for e in events) else 0
+        y -= (134 if marked else 112) + depth + (24 if duo else 0) + previous_lyrics
+        new_page = y < 80 + depth + lyric_space
         if new_page:
             pages += 1
-            y = height - (199 if marked else (183 if strings else 174)) - (25 if duo else 0)
-        layout.append((pages, new_page, y))
-    for row, (page, new_page, y) in zip(rows, layout):
+            y = height - (199 if marked else (183 if strings else 174)) - (16 if duo else 0)
+        layout.append((pages, new_page, y, lyric_space))
+        previous_lyrics = lyric_space
+    for row, (page, new_page, y, lyric_space) in zip(rows, layout):
         if new_page:
             if page > 1:
                 c.showPage()
@@ -320,16 +323,18 @@ def export_pdf(data, *, tablature=None, adopted=False):
         for line in range(5):
             c.line(left, y+7*line, right, y+7*line)
         _clef(c, left+13, y)
+        tab_y = y-52-lyric_space
         if strings:
             c.setFont("Helvetica-Bold", 9)
-            c.drawString(left+2, y-55-5.5*(len(strings)-1), "TAB")
+            c.drawString(left+2, tab_y-3-5.5*(len(strings)-1), "TAB")
             for line in range(len(strings)):
-                level = y-52-line*11
+                level = tab_y-line*11
                 c.line(left+25, level, right, level)
-            c.line(left+25, y-52, left+25, y-52-11*(len(strings)-1))
+            c.line(left+25, tab_y, left+25, tab_y-11*(len(strings)-1))
         x = left+30
         scale = (right-x)/sum(b[2] for b in row)
-        previous = None
+        previous = {}
+        last = {e["voiceId"]: e["id"] for _, events, _ in row for e in events}
         for i, events, minimum in row:
             end = x+minimum*scale
             c.setFont("Helvetica", 7)
@@ -379,7 +384,7 @@ def export_pdf(data, *, tablature=None, adopted=False):
                             c.drawCentredString(cx, y+(78 if duo else 58), fingers[key])
                         if strings:
                             pos_info = marks[key]
-                            level = y-52-11*(pos_info["stringNumber"]-1)
+                            level = tab_y-11*(pos_info["stringNumber"]-1)
                             c.setFillGray(1)
                             c.rect(cx-7, level-5, 14, 10, fill=1, stroke=0)
                             c.setFillGray(0)
@@ -393,14 +398,18 @@ def export_pdf(data, *, tablature=None, adopted=False):
                             c.circle(left_edge+6, y+75, 6.3)
                             c.drawCentredString(left_edge+6, y+72, number)
                             c.drawString(left_edge+16, y+72, fret)
+                        voice = event["voiceId"]
                         if key in stops:
-                            _tie(c, left+26 if previous is None else previous+4, cx-4, y+pos*3.5, pos)
-                        if key in starts and i == row[-1][0] and j == len(events)-1:
-                            _tie(c, cx+4, right-1, y+pos*3.5, pos)
-                        previous = cx
+                            # An intervening attack in the other voice is never a tie endpoint.
+                            anchor = previous.get(voice, left+22)
+                            _tie(c, anchor+4, cx-4, y+pos*3.5, pos, direction)
+                        if key in starts and last[voice] == key:
+                            _tie(c, cx+4, right-1, y+pos*3.5, pos, direction)
+                        previous[voice] = cx
                         if key in words:
                             c.setFont(font, 10)
-                            c.drawCentredString(cx, y-35, words[key])
+                            baseline = (54 if direction == 1 else 67) if duo else 35
+                            c.drawCentredString(cx, y-baseline, words[key])
                     for d in range(event["value"]["dots"]):
                         c.circle(cx+8+d*4, y+(pos if pos % 2 else pos+1)*3.5, 1.15, stroke=0, fill=1)
                 if chord:
@@ -413,7 +422,7 @@ def export_pdf(data, *, tablature=None, adopted=False):
                 c.setLineWidth(2.5)
             c.line(x, y, x, y+28)
             if strings:
-                c.line(x, y-52, x, y-52-11*(len(strings)-1))
+                c.line(x, tab_y, x, tab_y-11*(len(strings)-1))
     c.save()
     payload = output.getvalue()
     # The pinned writer emits classic cross-references and uncompressed page dictionaries.
@@ -425,6 +434,8 @@ def export_pdf(data, *, tablature=None, adopted=False):
     return payload, dict(reportVersion=1, operation="export-pdf", pages=pages, measures=len(bars),
                          structureChecked=True,
                          **(dict(voices=2, onsetColumns=sum(counts)) if duo else {}),
+                         **(dict(lyricEvents=len(words)) if duo and words else {}),
+                         **(dict(voiceTies=len(starts)) if duo and starts else {}),
                          **(dict(chordCount=len(groups)) if groups else {}),
                          **(dict(fingeringEvents=len(fingers), stringFretEvents=len(positions)) if marks else {}),
                          notationRebuilt=rebuilt, sourceSha256=sha256(data).hexdigest(),

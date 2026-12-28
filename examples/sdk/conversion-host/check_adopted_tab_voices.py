@@ -10,7 +10,7 @@ chords = runpy.run_path(str(Path(__file__).with_name("check_adopted_tab_chords.p
 TAB = chords["TAB"]
 
 
-def fixture(*, moving=False, close=False):
+def fixture(*, moving=False, close=False, phrasing=False):
     raw = chords["fixture"]()
     picked = chords["choice"](raw)
     del picked["tablature"]
@@ -37,6 +37,18 @@ def fixture(*, moving=False, close=False):
             attack.find("duration").text = str(ticks)
             attack.find("type").text = value
             first_bar.append(attack)
+    if phrasing:
+        # Bass holds over a bar and a system boundary, independent of upper attacks.
+        measures = root.findall("part/measure")
+        for i, kind in ((1, "start"), (2, "stop"), (3, "start"), (4, "stop"), (7, "start"), (8, "stop")):
+            note = measures[i].find("note[voice='2']")
+            note.insert(2, ET.Element("tie", type=kind))
+            note.find("notations").insert(0, ET.Element("tied", type=kind))
+        for voice, text in ((1, "High"), (2, "Low")):
+            note = measures[1].find(f"note[voice='{voice}']")
+            lyric = ET.SubElement(note, "lyric", number="1")
+            ET.SubElement(lyric, "syllabic").text = "single"
+            ET.SubElement(lyric, "text").text = text
     _, part = worker.prepare(dict(source="musicxml@4.0", target=worker.CORE), ET.tostring(root))
     first = (Path(__file__).resolve().parents[1] / "score-pdf/meadow.ostf").read_bytes()
     return _join_scores([first, part])
