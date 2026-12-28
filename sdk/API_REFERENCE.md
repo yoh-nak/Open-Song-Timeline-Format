@@ -2562,6 +2562,12 @@ node examples/sdk/notation-melody/splits.mjs
 python examples/sdk/notation-melody/splits.py
 ~~~
 
+## OSTF 5.2.0 linked pitch (internal Python preview)
+
+`ostf_sdk._authored_notation.stage_authored_pitch(source, expected_sha256, track_id, clip_id, note_id, source_tick, pitch) -> ByteSequence`
+
+[Change one linked note and reopen the result](../examples/sdk/notation-melody/linked-pitch-52.md). Input up to 1 MiB, SHA-256 of the reviewed bytes, exact IDs, absolute integer Source Tick, natural MIDI pitch 12–127. A stale hash or tick returns SDK.STALE_ARTIFACT. Invalid argument types return SDK.INVALID_ARGUMENT. Unsupported pitch spelling, references or notation return SDK.UNSUPPORTED_FORMAT. The caller retains the input. No automatic version conversion. Not exported from SDK 1.1.29.
+
 ## Courtesy accidentals
 
 Select a Core note ID for the first tied segment or a grace ID for an individual grace note. Show the written accidental alone, in parentheses or in square brackets. The sign follows respelling and transposition without changing playback.

@@ -1,0 +1,392 @@
+{
+  "format": "OSTF",
+  "version": "5.2.0",
+  "ppq": 960,
+  "song": {
+    "title": "Linked pitch test"
+  },
+  "timeline": {
+    "sections": [],
+    "tempoChanges": [
+      {
+        "at": 0,
+        "bpm": 120
+      }
+    ],
+    "meterChanges": [
+      {
+        "at": 0,
+        "numerator": 4,
+        "denominator": 4
+      }
+    ]
+  },
+  "harmony": {
+    "chords": [],
+    "scales": []
+  },
+  "tracks": [
+    {
+      "id": "track-main",
+      "name": "Main part",
+      "trackType": "melodic",
+      "clips": [
+        {
+          "id": "extra0",
+          "start": 3840,
+          "duration": 3840,
+          "notes": []
+        },
+        {
+          "id": "clip-main",
+          "start": 0,
+          "duration": 3840,
+          "notes": [
+            {
+              "id": "note-main",
+              "start": 0,
+              "duration": 3840,
+              "pitch": 60,
+              "velocity": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "track-other",
+      "name": "Main part",
+      "trackType": "melodic",
+      "clips": [
+        {
+          "id": "extra1",
+          "start": 3840,
+          "duration": 3840,
+          "notes": []
+        },
+        {
+          "id": "clip-other",
+          "start": 0,
+          "duration": 3840,
+          "notes": [
+            {
+              "id": "note-other",
+              "start": 0,
+              "duration": 3840,
+              "pitch": 60,
+              "velocity": 90
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "soundSlots": [],
+  "lyrics": {
+    "documents": [],
+    "phrases": [],
+    "units": [],
+    "alignments": []
+  },
+  "resources": [],
+  "notation": {
+    "profileVersion": "1.0.0",
+    "id": "notation-basic",
+    "title": "Two parts",
+    "parts": [
+      {
+        "id": "p1",
+        "name": "Piano",
+        "order": 0
+      },
+      {
+        "id": "p1-other",
+        "name": "Piano",
+        "order": 1
+      }
+    ],
+    "staves": [
+      {
+        "id": "s1",
+        "partId": "p1",
+        "number": 1,
+        "kind": "standard",
+        "initialAttributes": {
+          "clef": {
+            "sign": "G",
+            "line": 2
+          },
+          "meter": {
+            "kind": "measured",
+            "groups": [
+              {
+                "beats": [
+                  4
+                ],
+                "beatType": 4
+              }
+            ]
+          },
+          "key": {
+            "kind": "traditional",
+            "fifths": 0
+          }
+        }
+      },
+      {
+        "id": "s1-other",
+        "partId": "p1-other",
+        "number": 1,
+        "kind": "standard",
+        "initialAttributes": {
+          "clef": {
+            "sign": "G",
+            "line": 2
+          },
+          "meter": {
+            "kind": "measured",
+            "groups": [
+              {
+                "beats": [
+                  4
+                ],
+                "beatType": 4
+              }
+            ]
+          },
+          "key": {
+            "kind": "traditional",
+            "fifths": 0
+          }
+        }
+      }
+    ],
+    "voices": [
+      {
+        "id": "v1",
+        "partId": "p1",
+        "label": "1",
+        "defaultStaffId": "s1"
+      },
+      {
+        "id": "v1-other",
+        "partId": "p1-other",
+        "label": "1",
+        "defaultStaffId": "s1-other"
+      }
+    ],
+    "measures": [
+      {
+        "id": "m1",
+        "partId": "p1",
+        "order": 0,
+        "label": "1",
+        "durationQuarter": {
+          "numerator": 4,
+          "denominator": 1
+        }
+      },
+      {
+        "id": "m1-other",
+        "partId": "p1-other",
+        "order": 0,
+        "label": "1",
+        "durationQuarter": {
+          "numerator": 4,
+          "denominator": 1
+        }
+      }
+    ],
+    "events": [
+      {
+        "id": "n1",
+        "kind": "note",
+        "partId": "p1",
+        "staffId": "s1",
+        "voiceId": "v1",
+        "measureId": "m1",
+        "offsetQuarter": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "durationQuarter": {
+          "numerator": 4,
+          "denominator": 1
+        },
+        "value": {
+          "type": "whole",
+          "dots": 0
+        },
+        "writtenPitch": {
+          "step": "C",
+          "alter": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "octave": 4
+        },
+        "musicalObjectId": "mo-main"
+      },
+      {
+        "id": "n1-other",
+        "kind": "note",
+        "partId": "p1-other",
+        "staffId": "s1-other",
+        "voiceId": "v1-other",
+        "measureId": "m1-other",
+        "offsetQuarter": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "durationQuarter": {
+          "numerator": 4,
+          "denominator": 1
+        },
+        "value": {
+          "type": "whole",
+          "dots": 0
+        },
+        "writtenPitch": {
+          "step": "C",
+          "alter": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "octave": 4
+        },
+        "musicalObjectId": "mo-main-other"
+      }
+    ]
+  },
+  "musicalModel": {
+    "profileVersion": "1.0.0",
+    "id": "model-main",
+    "objects": [
+      {
+        "id": "mo-main",
+        "kind": "note",
+        "members": [
+          {
+            "domain": "core",
+            "type": "note",
+            "id": "note-main",
+            "ownerId": "clip-main"
+          },
+          {
+            "domain": "notation",
+            "type": "event",
+            "id": "n1"
+          }
+        ],
+        "state": "authored",
+        "authorities": [
+          {
+            "aspect": "pitch",
+            "source": {
+              "domain": "notation",
+              "type": "event",
+              "id": "n1"
+            },
+            "policy": "manual"
+          },
+          {
+            "aspect": "timing",
+            "source": {
+              "domain": "core",
+              "type": "note",
+              "id": "note-main",
+              "ownerId": "clip-main"
+            },
+            "policy": "manual"
+          }
+        ]
+      },
+      {
+        "id": "mo-main-other",
+        "kind": "note",
+        "members": [
+          {
+            "domain": "core",
+            "type": "note",
+            "id": "note-other",
+            "ownerId": "clip-other"
+          },
+          {
+            "domain": "notation",
+            "type": "event",
+            "id": "n1-other"
+          }
+        ],
+        "state": "authored",
+        "authorities": [
+          {
+            "aspect": "pitch",
+            "source": {
+              "domain": "notation",
+              "type": "event",
+              "id": "n1-other"
+            },
+            "policy": "manual"
+          },
+          {
+            "aspect": "timing",
+            "source": {
+              "domain": "core",
+              "type": "note",
+              "id": "note-other",
+              "ownerId": "clip-other"
+            },
+            "policy": "manual"
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "id": "relation-realization",
+        "type": "realizes",
+        "from": [
+          {
+            "domain": "core",
+            "type": "note",
+            "id": "note-main",
+            "ownerId": "clip-main"
+          }
+        ],
+        "to": [
+          {
+            "domain": "notation",
+            "type": "event",
+            "id": "n1"
+          }
+        ],
+        "status": "confirmed",
+        "coverage": "full"
+      },
+      {
+        "id": "relation-realization-other",
+        "type": "realizes",
+        "from": [
+          {
+            "domain": "core",
+            "type": "note",
+            "id": "note-other",
+            "ownerId": "clip-other"
+          }
+        ],
+        "to": [
+          {
+            "domain": "notation",
+            "type": "event",
+            "id": "n1-other"
+          }
+        ],
+        "status": "confirmed",
+        "coverage": "full"
+      }
+    ],
+    "clocks": [],
+    "timeMaps": [],
+    "occurrences": []
+  }
+}
