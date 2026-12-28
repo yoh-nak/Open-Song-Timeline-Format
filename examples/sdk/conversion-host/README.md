@@ -475,6 +475,13 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 ### notation-project-v1
 
+`python -m ostf_sdk.conversion_demo CLIENT edited.ostfp ostfp@1.2.0 musicxml@4.0 --sync-note-set --accept-loss`
+
+- EN · With `syncNoteSet`, adding a note before a sung chord keeps the lyric on the original chord member. Review `insertedNotes` and `removedNotes`. The SDK refuses to guess where a deleted note's lyric should go. Keep the original project.
+- 日本語 · `syncNoteSet` を指定すると、歌詞付きの和音の前に音符を追加しても、歌詞は元の和音の同じ音に残ります。`insertedNotes` と `removedNotes` で増減を確認してください。削除された音符を歌詞が参照している場合は変換を止めます。原本は保管してください。
+- ES · Con `syncNoteSet`, insertar una nota antes de un acorde cantado conserva la letra en su nota original. Revise `insertedNotes` y `removedNotes`. Si la letra apunta a una nota eliminada, la conversión se detiene. Conserve el original.
+- 中文 · 启用 `syncNoteSet` 后，在带歌词的和弦前插入音符时，歌词仍绑定在和弦中原来的音上。请核对 `insertedNotes` 和 `removedNotes`。若歌词仍指向已删除的音符，转换将停止。请保留原件。
+
 `python -m ostf_sdk.conversion_demo CLIENT edited.ostfp ostfp@1.2.0 mxl@4.0 --sync-note-timing --accept-loss`
 
 - EN · To use playback starts and durations, set `syncNoteTiming`. A 480-tick note moved from tick 0 to 240 with its end fixed becomes a 240-tick rest and a 240-tick note. Ties and rest grouping can change. Review `retimedNotes`. Add `--sync-note-pitches` for simultaneous pitch edits. Keep the original.

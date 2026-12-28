@@ -47,6 +47,7 @@ def main():
     parser.add_argument("--pad-to-bar", action="store_true")
     parser.add_argument("--sync-note-pitches", action="store_true")
     parser.add_argument("--sync-note-timing", action="store_true")
+    parser.add_argument("--sync-note-set", action="store_true")
     parser.add_argument("--fallback-bpm", type=int)
     daw = parser.add_mutually_exclusive_group()
     daw.add_argument("--score-daw", action="store_true")
@@ -100,6 +101,8 @@ def main():
                 fields["options"]["primaryTrackId"] = args.primary_track
             if args.voice:
                 fields["options"]["voiceIds"] = args.voice
+        if args.sync_note_set:
+            fields.setdefault("options", {})["syncNoteSet"] = True
         if args.sync_note_timing:
             fields.setdefault("options", {})["syncNoteTiming"] = True
         if args.sync_note_pitches:

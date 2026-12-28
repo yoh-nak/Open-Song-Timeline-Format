@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationNoteSetV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "ab3ced1725bfcccd42540882b994a4c475c3c433",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "89de949b90805adc3d5789862f508fcbe4fd644f8d8141a181791d4a3a3f5ffe",
+    "localImportZipSha256": "31982b7f3391f3f79622e7a12c61e7206c8df76838dc73cbe1c315ab375727f2",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_notation_timing.py and _notation_project.py optional syncNoteSet for generated OSTFP 1.2 to XML/MXL. Existing notation figures still apply. New lyric-binding example in examples/sdk/conversion-host/README.md#notation-project.",
+    "checks": [
+      "Windows x64 wheel with optional dependencies: 91 worker, 10 CLI, 5 render and 13 catalog tests. test_sync_note_set checks preview, output, protected references, duplicate IDs and no-op.",
+      "Native a0ea243 OstfpPreview.cpp temporary editNotes and writeOstfpPreview probe: four insertions, one unlinked chord note deletion and one replacement saved. Six attempts to remove or replace linked notes rejected by the native editor. Temporary file host and C++20 checked 12 XML/MXL exports for equivalent notes, lyric targets by track/pitch/gate, and timeline."
+    ],
+    "remaining": "Application defaults unchanged. GUI and macOS arm64 unverified. New notes have no lyrics. Does not infer new lyric bindings. PDF recognition excluded.",
+    "next": "Compare explicit lyric edits against score and notation bindings before switching application defaults."
+  },
   "conversionNotationTimingV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "000d89ec693f67598dbcf3227759fc1566623b02",

@@ -17,7 +17,7 @@ PAIRS = [(s, t) for s in INPUTS for t in (OLD, CURRENT)] + [(OLD, t) for t in IN
 
 def routes():
     return [dict(source=s, target=t, profile=PROFILE, scoreOnly=True, maxParts=8,
-                 options=["syncNotePitches", "syncNoteTiming"] if s == OLD else ["fallbackBpm", "projectId"],
+                 options=["syncNotePitches", "syncNoteTiming", "syncNoteSet"] if s == OLD else ["fallbackBpm", "projectId"],
                  projection=package.VERSIONS[OLD if s == OLD else t])
             for s, t in PAIRS]
 
@@ -103,7 +103,7 @@ def convert(req, data, require, budget):
     src, dst, opts = req["source"], req["target"], req.get("options", {})
     require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
     if src == OLD:
-        require(set(opts) <= {"syncNotePitches", "syncNoteTiming"}, "unsupported", "OPTION", "/options")
+        require(set(opts) <= {"syncNotePitches", "syncNoteTiming", "syncNoteSet"}, "unsupported", "OPTION", "/options")
         sync = opts.get("syncNotePitches", False)
         require(type(sync) is bool, "invalid", "OPTION", "/options/syncNotePitches")
         core, path = package.extract(data, src, require, package.LIMITS)
@@ -111,17 +111,31 @@ def convert(req, data, require, budget):
         require(type(timing) is bool, "invalid", "OPTION", "/options/syncNoteTiming")
         score = json.loads(core)
         current = project_fields(score, False, require)
-        if timing:
-            from ._notation_timing import restore_written_times, rebuild
+        membership = opts.get("syncNoteSet", False)
+        require(type(membership) is bool, "invalid", "OPTION", "/options/syncNoteSet")
+        inserted, removed, changes = {}, {}, {}
+        if timing or membership:
+            from ._notation_timing import restore_note_set, restore_written_times, rebuild
             prior = json.loads(current)
-            changes = restore_written_times(prior, require)
+            if membership:
+                inserted, removed = restore_note_set(prior, require)
+            changes = restore_written_times(prior, require, removed)
+            require(not changes or timing, "unsupported", "TIMING_CONFLICT", "/tracks")
             current = encode(prior)
         if sync:
             current, edits = _sync_pitch(current, require)
-        if timing and changes:
+        if changes or inserted or removed:
             notation.checked_export(current)
-            current = rebuild(current, changes, require)
+            current = rebuild(current, changes, require, inserted, removed)
         meta, output = notation.convert(notation.CORE, dst, current, require, {})
+        if membership:
+            meta["report"].update(insertedNotes=sum(map(len, inserted.values())), removedNotes=len(removed))
+            if inserted:
+                meta["warnings"].append(dict(code="INSERTED_NOTES", path=next(iter(inserted.values()))[0][1]))
+            if removed:
+                meta["warnings"].append(dict(code="REMOVED_NOTES", path=next(iter(removed.values()))))
+            if inserted or removed:
+                meta["report"]["notPreserved"].append("previous note set and rhythm spelling")
         if timing:
             meta["report"]["retimedNotes"] = len(changes)
             if changes:
