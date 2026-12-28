@@ -124,6 +124,33 @@ class Worker(unittest.TestCase):
                                          [(0, tempos[0][1]), (3840, 93)], target)
                     self.assertEqual(len(reopened.track_list[0].note_list), 8)
 
+    def test_vocal_lane_budgets(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_lanes as case
+        case.check()
+        routes = worker.capabilities()["routes"]
+        for fmt, bound in (("svp@113", 256), ("ustx@0.6", 256), ("vsqx@4", 16)):
+            req = case.route(fmt)
+            back = dict(source=fmt, target=worker.CORE)
+            for r in (req, back):
+                matched = [x for x in routes if x["source"] == r["source"] and x["target"] == r["target"]
+                           and x.get("profile") in ("voices-v1", "voices-import-v1")]
+                self.assertEqual([x["maxLanes"] for x in matched], [bound])
+            h, encoded = convert(req, case.fixture(bound))
+            self.assertIn("SPLIT_POLYPHONY", {w["code"] for w in h["warnings"]})
+            _, core = convert(back, encoded)
+            _, regenerated = convert(dict(req, trackIds=[f"t{i}" for i in range(bound)]), core)
+            decode = worker.arrangement.decode
+            self.assertEqual(decode(fmt, encoded), decode(fmt, regenerated))
+            self.failure(req, case.fixture(bound + 1), "limit", "LANES")
+            tempos, meters, lines = decode(fmt, encoded)
+            # Supply a well-formed extra lane independently of the guarded writer.
+            rows = [(name, [(*note[:4], 64) for note in notes]) for name, notes in lines]
+            rows.append(("Overflow", rows[-1][1]))
+            too_many = worker.arrangement.encode(fmt, "Lane test", tempos, meters, rows)
+            self.failure(back, too_many, "limit", "LANES_OR_NOTES")
+
     def test_vocal_part_selection(self):
         for target in worker.arrangement.TARGETS:
             for part, count in (("all", 24), ("lead", 8), ("chorus", 16)):

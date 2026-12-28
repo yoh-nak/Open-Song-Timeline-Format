@@ -7,13 +7,13 @@ from xml.etree import ElementTree as ET
 from . import ByteSequence
 from ._json import parse_json
 from ._validation import _inspect_edition_core
-from ._vocal_arrangement import BLICK, LIMIT, NS, TARGETS, decode, project
+from ._vocal_arrangement import BLICK, LANE_LIMITS, LIMIT, NS, TARGETS, decode, project
 
 CORE = "ostf@6.0.0"
 
 
 def routes():
-    return [dict(source=fmt, target=CORE, profile="voices-import-v1", options=[], maxLanes=16,
+    return [dict(source=fmt, target=CORE, profile="voices-import-v1", options=[], maxLanes=LANE_LIMITS[fmt],
                  maxNotes=8192, constantTempo=False, meter="bar-boundary", codec="builtin")
             for fmt in TARGETS]
 
@@ -93,7 +93,7 @@ def convert(src, data, require):
     title = checked_source(src, data, require)
     tempos, meters, lanes = decode(src, data)
     require(tempos and meters and tempos[0][0] == meters[0][0] == 0, "invalid", "CLOCK", "/")
-    require(1 <= len(lanes) <= 16 and sum(len(notes) for _, notes in lanes) <= 8192,
+    require(1 <= len(lanes) <= LANE_LIMITS[src] and sum(len(notes) for _, notes in lanes) <= 8192,
             "limit", "LANES_OR_NOTES", "/tracks")
     scale = BLICK if src == "svp@113" else 480
     ppq = 480
@@ -153,7 +153,7 @@ def convert(src, data, require):
     _inspect_edition_core(ByteSequence.capture(output, LIMIT))
     _, replay = project(output, CORE, src, None, {}, require)
     require(decode(src, replay) == (tempos, meters, lanes), "failed", "ROUND_TRIP", "/")
-    report = dict(profile="voices-import-v1", projectionChecked=True, sourceSha256=sha256(data).hexdigest(),
+    report = dict(profile="voices-import-v1", maxLanes=LANE_LIMITS[src], projectionChecked=True, sourceSha256=sha256(data).hexdigest(),
                   outputSha256=sha256(output).hexdigest(), tracks=len(tracks), notes=len(lyrics["units"]),
                   ppq=ppq, notPreserved=["singer", "phonemes", "tuning", "mixer", "IDs", "part boundaries",
                                          "trailing silence", "lyric phrase grouping"])

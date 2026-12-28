@@ -13,9 +13,15 @@ BLICK = 705600000
 NS = "http://www.yamaha.co.jp/vocaloid/schema/vsq4/"
 
 
+# Keep a single bounded projection budget on both directions. VSQX 4 has
+# a smaller track space than the other two supported singing projects.
+LANE_LIMITS = {"svp@113": 256, "ustx@0.6": 256, "vsqx@4": 16}
+TRACK_LIMITS = {fmt: max(64, limit) for fmt, limit in LANE_LIMITS.items()}
+
+
 def routes():
     return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "compSelections", "performancePlanId"],
-                 parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=64, maxLanes=16, constantTempo=False, meter="bar-boundary",
+                 parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=TRACK_LIMITS[t], maxLanes=LANE_LIMITS[t], constantTempo=False, meter="bar-boundary",
                  ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
             for s in SOURCES for t in TARGETS]
 
@@ -160,7 +166,7 @@ def project(data, source, target, ids, opts, require):
         require("parts" in opts and "compSelections" not in opts,
                 "invalid", "PLAN_OPTIONS", "/options/performancePlanId")
     tracks = index(score["tracks"], "/tracks")
-    require(len(tracks) <= 64, "limit", "TRACK_LIMIT", "/tracks")
+    require(len(tracks) <= TRACK_LIMITS[target], "limit", "TRACK_LIMIT", "/tracks")
     selected = select(ids, tracks, "/trackIds")
     comp_flags, comp_report = _take_outputs(parsed, tracks, selected, opts, require, warn)
     lyrics = score.get("lyrics", {})
@@ -176,7 +182,7 @@ def project(data, source, target, ids, opts, require):
     phrases = index(lyrics.get("phrases", []), "/lyrics/phrases") if "parts" in opts else {}
     chosen = select(opts.get("voiceIds"), voices, "/options/voiceIds")
     if ids is not None:
-        check(len(ids) <= 64, "/trackIds")
+        check(len(ids) <= TRACK_LIMITS[target], "/trackIds")
     if "voiceIds" in opts:
         check(opts["voiceIds"] and all(voices[v]["trackId"] in selected for v in chosen), "/options/voiceIds")
     fallback = label(opts.get("fallbackLyric", "la"), "/options/fallbackLyric")
@@ -398,7 +404,7 @@ def project(data, source, target, ids, opts, require):
                 if sum(line[-1][:2]) <= event[0]:
                     break
             else:
-                require(len(lanes) < 16, "limit", "LANES", "/tracks")
+                require(len(lanes) < LANE_LIMITS[target], "limit", "LANES", "/tracks")
                 line = []
                 lines.append(line)
                 if len(lines) > 1:
@@ -420,7 +426,7 @@ def project(data, source, target, ids, opts, require):
     for i, tid in enumerate(tracks):
         if tid in selected and not any(k == tid for k, _ in groups):
             warn("NO_EXPORTED_NOTES", f"/tracks/{i}")
-    report = dict(profile="voices-v1", projectionChecked=True, sourceSha256=sha256(data).hexdigest(),
+    report = dict(profile="voices-v1", maxLanes=LANE_LIMITS[target], projectionChecked=True, sourceSha256=sha256(data).hexdigest(),
                   outputSha256=sha256(output).hexdigest(), tracks=len(lanes), notes=sum(len(x) for _, x in lanes),
                   notPreserved=["audio", "mixer", "expression", "phonemes", "takes", "voice banks",
                                 "source IDs", "clip boundaries"] + ([] if target == "vsqx@4" else ["velocity"]))

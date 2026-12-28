@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalLaneLimitsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "35c0de4a4e53f784df834924b84d0927ef2e2f7f",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "9e2fb4389e6e8d2e7805b06416fe27d4f6bdfd1623a7590ab2214a6981b7cb09",
+    "localImportZipSha256": "b39afb9e296699ab7ead51528f82a6de9c03d671b14d9fc117ec736356962d22",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_vocal_arrangement.py and _vocal_import.py set per-format maxLanes. SVP 113 and USTX 0.6 support 256 input tracks and lanes. VSQX 4 keeps 64 input tracks and 16 lanes. Existing overlap diagram still applies. Example examples/sdk/conversion-host/check_vocal_lanes.py.",
+    "checks": [
+      "Windows x64 isolated wheel worker 101, CLI 10, render 5. Catalog 13. Verified maxLanes negotiation, boundary and overflow in both directions, ordered track selection and reimport.",
+      "Studio 00ecea0 SynthVExport.cpp isolated native writer compared against independent simultaneous-note fixtures. SVP/USTX 16,17,64,65,256 and VSQX 16 matched decoded tempos, meters, names and notes. VSQX rejected 17 with zero output. Native SVP/USTX 257 accepted by Studio and explicitly rejected by SDK. Temporary host and C++20 matched six transfers at the SDK boundaries."
+    ],
+    "remaining": "SVP and USTX above 256 lanes, frame and report limits require fallback. No editor playback, GUI or macOS arm64 check. Native routes in MainComponent.cpp remain. PDF recognition excluded.",
+    "next": "Check DAWproject MIDI routing and automation against 00ecea0. Run python examples/sdk/conversion-host/check_vocal_lanes.py."
+  },
   "conversionNotationHarmonyV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "b99bc85b685e662d6c7387c55ba16c350a9a8b87",

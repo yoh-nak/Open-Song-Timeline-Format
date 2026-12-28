@@ -2336,19 +2336,19 @@
     "target": "conversion{lang}.md#svp",
     "en": [
       "Vocal project exchange · SVP",
-      "Windows x64 · SVP 113, 194 lead + 10 backing notes. Shared lyrics, inactive notes, comps. Two visits: 16 notes, lyrics and clock reimported. No tuning. Editors untested. 100 export only."
+      "Windows x64 · SVP 113. 194 lead and 10 backing notes. Order, pitch, gates and lyrics matched at 256 lanes. Repeat and comp selection. No tuning. Editors untested. 100 export only."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · SVP",
-      "Windows x64 · SVP 113の主旋律194音とコーラス10音を往復。共有歌詞、無効音の除外、コンプ選択に対応。反復2回の16音と歌詞、テンポ・拍子を再読込。調声対象外。編集ソフト未検証。100は書出のみ。"
+      "Windows x64・SVP 113。主旋律194音とコーラス10音を往復。最大256声部で順序、音高、発音区間、歌詞を照合。反復、コンプ選択に対応。調声対象外。編集ソフト未検証。100は書出のみ。"
     ],
     "es": [
       "Intercambio vocal · SVP",
-      "Windows x64 · SVP 113, 194 notas y 10 de coro. Letras compartidas, notas inactivas y tomas. Dos pasadas, 16 notas con letra y reloj. Sin afinación. Editores sin probar. 100 solo salida."
+      "Windows x64 · SVP 113. 194 notas y 10 de coro. Orden, altura, duración y letra en 256 voces. Repetición y tomas. Sin afinación. Editores sin probar. 100 solo salida."
     ],
     "zh": [
       "歌声工程双向转换 · SVP",
-      "Windows x64 · SVP 113 往返主旋律 194 音和伴唱 10 音。支持共享歌词、禁用音符过滤和选择组合。两次重复共 16 音，已核对歌词、速度和拍号。不含调声。编辑器未测。100 仅导出。"
+      "Windows x64 · SVP 113。往返主旋律 194 音和伴唱 10 音。核对 256 声部的顺序、音高、时值和歌词。支持重复和组合选择。不含调声，编辑器未测。100 仅导出。"
     ]
   },
   "exchange-vsqx": {
@@ -2357,19 +2357,19 @@
     "target": "conversion{lang}.md#vsqx",
     "en": [
       "Vocal project exchange · VSQX",
-      "Windows x64 · VSQX 4, 194 lead + 10 backing notes. Shared lyrics, inactive notes, comps. Two visits: 16 notes, lyrics and clock reimported. No tuning. Editors untested."
+      "Windows x64 · VSQX 4. 194 lead and 10 backing notes. Order, pitch, gates and lyrics matched at 16 lanes. Repeat and comp selection. No tuning. Editors untested."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · VSQX",
-      "Windows x64 · VSQX 4の主旋律194音とコーラス10音を往復。共有歌詞、無効音の除外、コンプ選択に対応。反復2回の16音と歌詞、テンポ・拍子を再読込。調声対象外。編集ソフト未検証。"
+      "Windows x64・VSQX 4。主旋律194音とコーラス10音を往復。最大16声部で順序、音高、発音区間、歌詞を照合。反復、コンプ選択に対応。調声対象外。編集ソフト未検証。"
     ],
     "es": [
       "Intercambio vocal · VSQX",
-      "Windows x64 · VSQX 4, 194 notas y 10 de coro. Letras compartidas, notas inactivas y tomas. Dos pasadas, 16 notas con letra y reloj. Sin afinación. Editores sin probar."
+      "Windows x64 · VSQX 4. 194 notas y 10 de coro. Orden, altura, duración y letra en 16 voces. Repetición y tomas. Sin afinación. Editores sin probar."
     ],
     "zh": [
       "歌声工程双向转换 · VSQX",
-      "Windows x64 · VSQX 4 往返主旋律 194 音和伴唱 10 音。支持共享歌词、禁用音符过滤和选择组合。两次重复共 16 音，已核对歌词、速度和拍号。不含调声。编辑器未测。"
+      "Windows x64 · VSQX 4。往返主旋律 194 音和伴唱 10 音。核对 16 声部的顺序、音高、时值和歌词。支持重复和组合选择。不含调声，编辑器未测。"
     ]
   },
   "exchange-vpr": {
@@ -2399,19 +2399,19 @@
     "target": "conversion{lang}.md#ustx",
     "en": [
       "Vocal project exchange · USTX",
-      "Windows x64 · USTX 0.6, 194 lead + 10 backing notes. Shared lyrics, inactive notes, comps. Two visits: 16 notes, lyrics and clock reimported. No tuning. Editors untested."
+      "Windows x64 · USTX 0.6. 194 lead and 10 backing notes. Order, pitch, gates and lyrics matched at 256 lanes. Repeat and comp selection. No tuning. Editors untested."
     ],
     "ja": [
       "歌声プロジェクト相互変換 · USTX",
-      "Windows x64 · USTX 0.6の主旋律194音とコーラス10音を往復。共有歌詞、無効音の除外、コンプ選択に対応。反復2回の16音と歌詞、テンポ・拍子を再読込。調声対象外。編集ソフト未検証。"
+      "Windows x64・USTX 0.6。主旋律194音とコーラス10音を往復。最大256声部で順序、音高、発音区間、歌詞を照合。反復、コンプ選択に対応。調声対象外。編集ソフト未検証。"
     ],
     "es": [
       "Intercambio vocal · USTX",
-      "Windows x64 · USTX 0.6, 194 notas y 10 de coro. Letras compartidas, notas inactivas y tomas. Dos pasadas, 16 notas con letra y reloj. Sin afinación. Editores sin probar."
+      "Windows x64 · USTX 0.6. 194 notas y 10 de coro. Orden, altura, duración y letra en 256 voces. Repetición y tomas. Sin afinación. Editores sin probar."
     ],
     "zh": [
       "歌声工程双向转换 · USTX",
-      "Windows x64 · USTX 0.6 往返主旋律 194 音和伴唱 10 音。支持共享歌词、禁用音符过滤和选择组合。两次重复共 16 音，已核对歌词、速度和拍号。不含调声。编辑器未测。"
+      "Windows x64 · USTX 0.6。往返主旋律 194 音和伴唱 10 音。核对 256 声部的顺序、音高、时值和歌词。支持重复和组合选择。不含调声，编辑器未测。"
     ]
   },
   "midi-device": {
