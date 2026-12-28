@@ -1,0 +1,60 @@
+"""Compare host-selected notation against rendering the same part on its own."""
+from hashlib import sha256
+import json
+from pathlib import Path
+
+from ostf_sdk import conversion_worker as worker
+from ostf_sdk._musicxml_parts import _join_scores
+
+
+def fixture():
+    first = (Path(__file__).resolve().parents[1] / "score-pdf/meadow.ostf").read_bytes()
+    second = json.loads(first)
+    second["notation"]["parts"][0]["name"] = "Adopted"
+    # Different written and sounding content, independent of the part name.
+    second["tracks"][0]["clips"][0]["notes"][0]["pitch"] += 2
+    pitch = second["notation"]["events"][0]["writtenPitch"]
+    assert pitch["step"] == "E"
+    pitch["step"] = "F"
+    pitch["alter"]["numerator"] = 1
+    selected = json.dumps(second, separators=(",", ":")).encode()
+    return _join_scores([first, selected]), selected
+
+
+def choice(raw):
+    return dict(partId="p2:part", trackIds=["p2:melody"], revision="edit-8",
+                scoreSha256=sha256(raw).hexdigest())
+
+
+def check():
+    source, selected = fixture()
+    targets = ["musicxml@4.0", "mxl@4.0"]
+    if worker.notation.pdf_version() in ("4.4.9", "4.4.10"):
+        targets.append("score-pdf@1")
+    _, package = worker.prepare(dict(source=worker.CORE, target="ostfp@2.0.0",
+                                     options=dict(projectId="adopted")), source)
+    _, xml = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0"), source)
+    _, old = worker.prepare(dict(source="musicxml@4.0", target="ostfp@1.2.0"), xml)
+    _, embedded = worker.prepare(dict(source="ostfp@1.2.0", target="ostf@5.2.0"), old)
+    for target in targets:
+        _, expected = worker.prepare(dict(source=worker.CORE, target=target), selected)
+        for fmt, data in [(worker.CORE, source), ("ostfp@2.0.0", package)]:
+            req = dict(source=fmt, target=target, options=dict(adoptedPart=choice(source)))
+            meta, result = worker.prepare(req, data)
+            assert result == expected and meta["report"]["excludedParts"] == 1
+            assert meta["report"]["sourceSha256"] == sha256(data).hexdigest()
+            assert meta["report"]["selectedScoreSha256"] == sha256(selected).hexdigest()
+            assert meta["report"]["adoptedPart"] == choice(source)
+            assert any(w["code"] == "EXCLUDED_PARTS" for w in meta["warnings"])
+            if target == "score-pdf@1":
+                assert not meta["report"]["notationRebuilt"]
+            print(fmt, target, "matched")
+        req = dict(source="ostfp@1.2.0", target=target, options=dict(adoptedPart=choice(embedded)))
+        meta, result = worker.prepare(req, old)
+        assert meta["report"]["adoptedPart"] == choice(embedded)
+        assert result == expected
+        print("ostfp@1.2.0", target, "matched")
+
+
+if __name__ == "__main__":
+    check()

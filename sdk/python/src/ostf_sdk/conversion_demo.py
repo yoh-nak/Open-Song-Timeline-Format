@@ -83,6 +83,8 @@ def main():
     parser.add_argument("--sync-note-timing", action="store_true")
     parser.add_argument("--sync-note-set", action="store_true")
     parser.add_argument("--sync-lyrics", action="store_true")
+    parser.add_argument("--adopted-part", type=_snapshot_object,
+                        help="JSON written part, bound tracks, revision and exact score digest.")
     parser.add_argument("--display-snapshot", type=_snapshot_object,
                         help="ChordPro JSON replacement for the selected document's displayed phrases")
     parser.add_argument("--document-id")
@@ -148,6 +150,8 @@ def main():
                 fields["options"]["primaryTrackId"] = args.primary_track
             if args.voice:
                 fields["options"]["voiceIds"] = args.voice
+        if args.adopted_part is not None:
+            fields.setdefault("options", {})["adoptedPart"] = args.adopted_part
         if args.display_snapshot is not None:
             fields.setdefault("options", {})["displaySnapshot"] = args.display_snapshot
         if args.document_id is not None:

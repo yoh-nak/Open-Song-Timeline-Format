@@ -1,6 +1,7 @@
 """Bind the existing checked notation converters to worker transactions."""
 from importlib.metadata import PackageNotFoundError, version
 import json
+from hashlib import sha256
 from ._musicxml import read_xml, MusicXmlTempoError
 
 from ._json import parse_json
@@ -21,8 +22,8 @@ def pdf_version():
 
 def _options(dst):
     if dst == PDF:
-        return []
-    return ["fallbackBpm", "chordReference"] if dst == CORE else ["chordReference"]
+        return ["adoptedPart"]
+    return ["fallbackBpm", "chordReference"] if dst == CORE else ["chordReference", "adoptedPart"]
 
 
 def routes():
@@ -33,7 +34,48 @@ def routes():
             for src, dst in PAIRS]
 
 
-def convert(src, dst, data, require, options):
+def _adopted(data, score, choice, require, original):
+    """Select only a host-confirmed written part. Never infer a staff from performance notes."""
+    from ._musicxml_parts import _split_scores
+    from ._musicxml_tempos import split_steps
+
+    path = "/options/adoptedPart"
+    require(isinstance(choice, dict) and set(choice) == {"scoreSha256", "revision", "partId", "trackIds"},
+            "invalid", "ADOPTED_PART", path)
+    digest = choice["scoreSha256"]
+    require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
+            "invalid", "SCORE_DIGEST", path+"/scoreSha256")
+    require(digest == sha256(original).hexdigest(), "stale", "SCORE_CHANGED", path+"/scoreSha256")
+    for key in ("revision", "partId"):
+        value = choice[key]
+        require(isinstance(value, str) and value.strip() and len(value) <= 256, "invalid", "ADOPTED_PART", path+"/"+key)
+    ids = choice["trackIds"]
+    require(isinstance(ids, list) and ids and all(isinstance(i, str) and i for i in ids)
+            and len(ids) == len(set(ids)), "invalid", "PART_TRACKS", path+"/trackIds")
+    require(isinstance(score.get("notation"), dict), "unsupported", "WRITTEN_PART_REQUIRED", "/notation")
+    parts = score["notation"]["parts"]
+    matches = [i for i, part in enumerate(parts) if part["id"] == choice["partId"]]
+    require(len(matches) == 1, "unsupported", "PART_SELECTION", path+"/partId")
+    index = matches[0]
+    if len(parts) == 1:
+        selected, prefix = data, ""
+    else:
+        # Only the checked multipart profile defines these prefixes. Display
+        # names and track ordinals alone are not a binding.
+        base, steps, marks = split_steps(data)
+        selected = _split_scores(base)[index]
+        prefix = f"p{index+1}:"
+        if steps or any(marks):
+            local = json.loads(selected)
+            local["timeline"] = score["timeline"]
+            local["harmony"] = score["harmony"]
+            selected = json.dumps(local, separators=(",", ":")).encode()
+    expected = [prefix + t["id"] for t in json.loads(selected)["tracks"]]
+    require(sorted(ids) == sorted(expected), "unsupported", "PART_TRACKS", path+"/trackIds")
+    return selected, len(parts)-1
+
+
+def convert(src, dst, data, require, options, *, original_score=None):
     require(set(options) <= set(_options(dst)),
             "unsupported", "OPTION", "/options")
     reference = options.get("chordReference")
@@ -47,6 +89,14 @@ def convert(src, dst, data, require, options):
         parse_json(data)
         score = json.loads(data)
         require(score["format"] == "OSTF" and score["version"] == "6.0.0", "invalid", "BINDING", "/version")
+        source = data
+        if "adoptedPart" in options:
+            data, excluded = _adopted(data, score, options["adoptedPart"], require,
+                                      source if original_score is None else original_score)
+            if dst == PDF:
+                for i, event in enumerate(json.loads(data)["notation"]["events"]):
+                    require(not any(k in event for k in ("technical", "notehead", "stem")),
+                            "unsupported", "PRINT_MARK", f"/notation/events/{i}")
         if dst == PDF:
             require(pdf_version() in ("4.4.9", "4.4.10"), "unsupported", "CODEC_REQUIRED", "/target")
             payload, report = export_pdf(data)
@@ -69,6 +119,12 @@ def convert(src, dst, data, require, options):
             "failed", "UNCHECKED", "/target")
     report.update(profile="notation-v1", notPreserved=losses)
     warnings = [dict(code="PRINT_ONLY" if dst == PDF else "NOTATION_PROJECTION", path="/")]
+    if "adoptedPart" in options:
+        report.update(adoptedPart=options["adoptedPart"], sourceSha256=sha256(source).hexdigest(),
+                      selectedScoreSha256=sha256(data).hexdigest(), excludedParts=excluded)
+        if excluded:
+            warnings.append(dict(code="EXCLUDED_PARTS", path="/notation/parts"))
+            losses.append("unselected parts")
     if "chordReference" in report:
         warnings.append(dict(code="CHORD_REFERENCE_" + report["chordReference"].upper(),
                              path="/options/chordReference"))

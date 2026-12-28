@@ -79,7 +79,7 @@ class Worker(unittest.TestCase):
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
-            self.assertEqual(len(r["routes"]), 100)
+            self.assertEqual(len(r["routes"]), 101)
             self.assertEqual(r["maxBytes"], 4 * 1024**2)
             self.assertNotIn("resourceProfile", r)
             self.assertFalse(any(x["source"] == "arrangement-zip@1" for x in r["routes"]))
@@ -2882,6 +2882,31 @@ class Worker(unittest.TestCase):
         release = next(e for e in model["tracks"][1] if e["status"] == 0x86)
         release["tick"] += 1
         self.failure(load, worker.midi.encode(model, 1, worker.require), "unsupported", "CHORD_DURATION")
+
+    def test_adopted_part(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_part.py"))
+        demo["check"]()
+        source, selected = demo["fixture"]()
+        choice = demo["choice"](source)
+        req = dict(source=worker.CORE, target="musicxml@4.0", options=dict(adoptedPart=choice))
+        _, xml = convert(req, source)
+        self.assertEqual(ET.fromstring(xml).findtext("part-list/score-part/part-name"), "Adopted")
+        self.failure(req, source + b" ", "stale", "SCORE_CHANGED")
+        for change, code in [(dict(trackIds=["p1:melody"]), "PART_TRACKS"),
+                             (dict(partId="absent"), "PART_SELECTION")]:
+            self.failure(dict(req, options=dict(adoptedPart=dict(choice, **change))), source, "unsupported", code)
+        preview = frame(dict(req, op="preview"), source)
+        choice["revision"] = "edit-9"
+        self.assertEqual(replay(preview + frame(dict(req, op="acceptLoss"), source))[1][0]["status"], "stale")
+        self.failure(dict(source="ostfp@1.2.0", target="score-pdf@1"), b"", "unsupported", "ADOPTED_PART_REQUIRED")
+        score = json.loads(selected)
+        score["notation"]["events"][0]["technical"] = dict(fingerings=["1"])
+        for code in ("PRINT_MARK", "WRITTEN_PART_REQUIRED"):
+            raw = json.dumps(score).encode()
+            bound = dict(choice, scoreSha256=sha256(raw).hexdigest(), partId="part", trackIds=["melody"])
+            self.failure(dict(req, target="score-pdf@1", options=dict(adoptedPart=bound)), raw, "unsupported", code)
+            score.pop("notation", None)
 
     def test_notation_drums(self):
         import runpy

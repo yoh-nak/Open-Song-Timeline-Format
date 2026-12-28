@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. 38 transpositions, 30 keys, written/concert chords, fingerings, string/fret. One percussion staff, channel 10, x heads."
+      "Windows x64 C++20. XML/MXL via OSTFP 1.2/2.0. Adopted part by ID and revision. 38 transpositions, 30 keys, written/concert chords, fingerings and string/fret. One drum staff, channel 10, x heads."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。移調38例、長短調30通り。実音・記譜音のコード、運指、弦・フレット。打楽器1段・1声、第10チャンネルと×符頭を保持。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。採用譜面をID・編集版で指定。移調38例、長短調30通り、実音・記譜音のコード、運指、弦・フレット。打楽器1段・第10チャンネル・×符頭。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. 38 transposiciones, 30 tonalidades, acordes escritos o de concierto, digitación, cuerda/traste. Percusión en canal 10 y cabezas en x."
+      "Windows x64 C++20. XML/MXL vía OSTFP 1.2/2.0. Parte adoptada por ID y revisión. 38 transposiciones, 30 tonalidades, acordes, digitación y cuerda/traste. Percusión en canal 10 y cabeza x."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。38 次移调、30 种调、记谱和实音和弦、指法、弦号和品位。单行打击乐保留第 10 通道及叉形符头。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。按 ID 和修订版选择已采用的谱面。38 次移调、30 种调、实音与记谱和弦、指法、弦号和品位。单行打击乐、第 10 通道及叉形符头。"
     ]
   },
   "musicxml": {
@@ -866,19 +866,19 @@
     "target": "conversion{lang}.md#pdf-export",
     "en": [
       "Score PDF export · OSTF → PDF",
-      "Python CLI, ReportLab 4.4.9. A4 treble melody, 3/4 or 4/4, 1–64 bars. Checks page count, cross-reference offset and file ending. C++20 · 16 bars"
+      "Windows x64 C++20. ReportLab 4.4.10. Adopted part from Core 6 and OSTFP 1.2/2.0 matched single-part PDF. A4 treble, one voice, 3/4 or 4/4, 1–64 bars. GUI untested."
     ],
     "ja": [
       "楽譜PDF書出 · OSTF → PDF",
-      "Python CLI、ReportLab 4.4.9。A4、ト音記号1声、3/4・4/4、1〜64小節。ページ数・相互参照表の位置・ファイル末尾を保存前に確認。 C++20 · 16 bars"
+      "Windows x64・C++20、ReportLab 4.4.10。Core 6・OSTFP 1.2/2.0で採用パートと単独PDFが一致。A4、ト音記号1声、3/4・4/4、1～64小節。GUI未検証。"
     ],
     "es": [
       "Exportar partitura · OSTF → PDF",
-      "CLI Python, ReportLab 4.4.9. A4, melodía en clave de sol, 3/4 o 4/4, 1–64 compases. Verifica páginas, posición de referencias y fin de archivo. C++20 · 16 bars"
+      "Windows x64 C++20, ReportLab 4.4.10. Parte adoptada de Core 6 y OSTFP 1.2/2.0 idéntica al PDF individual. A4, clave de sol, una voz, 3/4 o 4/4, 1–64 compases. Sin prueba de interfaz."
     ],
     "zh": [
       "乐谱 PDF 导出 · OSTF → PDF",
-      "Python CLI、ReportLab 4.4.9。A4 高音谱号单声部，3/4 或 4/4，1–64 小节。保存前检查页数、交叉引用表位置及文件末尾。 C++20 · 16 bars"
+      "Windows x64 C++20、ReportLab 4.4.10。Core 6 和 OSTFP 1.2/2.0 的已采用声部与单独 PDF 一致。A4 高音谱号单声部，3/4 或 4/4，1–64 小节。未测界面。"
     ]
   },
   "recognition-verification": {

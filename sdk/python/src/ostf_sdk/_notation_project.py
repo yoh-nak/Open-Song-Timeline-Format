@@ -12,12 +12,15 @@ OLD = "ostfp@1.2.0"
 CURRENT = "ostfp@2.0.0"
 INPUTS = (notation.XML, notation.MXL)
 PROFILE = "notation-project-v1"
-PAIRS = [(s, t) for s in INPUTS for t in (OLD, CURRENT)] + [(OLD, t) for t in INPUTS]
+PAIRS = [(s, t) for s in INPUTS for t in (OLD, CURRENT)] + [(OLD, t) for t in (*INPUTS, notation.PDF)]
 
 
 def routes():
-    return [dict(source=s, target=t, profile=PROFILE, scoreOnly=True, maxParts=8,
-                 options=["syncNotePitches", "syncNoteTiming", "syncNoteSet", "syncLyrics", "lyricSource", "phraseUnits", "chordReference"] if s == OLD else ["fallbackBpm", "projectId", "chordReference"],
+    pdf = next(r for r in notation.routes() if r["target"] == notation.PDF)
+    return [dict(pdf, source=OLD, profile=PROFILE, scoreOnly=True, requiredOptions=["adoptedPart"],
+                 projection=package.VERSIONS[OLD]) if t == notation.PDF else
+            dict(source=s, target=t, profile=PROFILE, scoreOnly=True, maxParts=8,
+                 options=["syncNotePitches", "syncNoteTiming", "syncNoteSet", "syncLyrics", "lyricSource", "phraseUnits", "chordReference", "adoptedPart"] if s == OLD else ["fallbackBpm", "projectId", "chordReference"],
                  projection=package.VERSIONS[OLD if s == OLD else t])
             for s, t in PAIRS]
 
@@ -107,7 +110,11 @@ def convert(req, data, require, budget):
     src, dst, opts = req["source"], req["target"], req.get("options", {})
     require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
     if src == OLD:
-        require(set(opts) <= {"syncNotePitches", "syncNoteTiming", "syncNoteSet", "syncLyrics", "lyricSource", "phraseUnits", "chordReference"}, "unsupported", "OPTION", "/options")
+        if dst == notation.PDF:
+            require(set(opts) == {"adoptedPart"}, "unsupported", "ADOPTED_PART_REQUIRED", "/options")
+        require(set(opts) <= {"syncNotePitches", "syncNoteTiming", "syncNoteSet", "syncLyrics", "lyricSource", "phraseUnits", "chordReference", "adoptedPart"}, "unsupported", "OPTION", "/options")
+        if "adoptedPart" in opts:
+            require(set(opts) <= {"adoptedPart", "chordReference"}, "unsupported", "ADOPTION_SYNC", "/options")
         sync = opts.get("syncNotePitches", False)
         require(type(sync) is bool, "invalid", "OPTION", "/options/syncNotePitches")
         core, path = package.extract(data, src, require, package.LIMITS)
@@ -115,7 +122,7 @@ def convert(req, data, require, budget):
         require(type(timing) is bool, "invalid", "OPTION", "/options/syncNoteTiming")
         score = json.loads(core)
         if any(t.get("trackType") == "drum" for t in score["tracks"]):
-            require(not opts, "unsupported", "DRUM_SYNC", "/options")
+            require(set(opts) <= {"adoptedPart"}, "unsupported", "DRUM_SYNC", "/options")
         current = project_fields(score, False, require)
         membership = opts.get("syncNoteSet", False)
         require(type(membership) is bool, "invalid", "OPTION", "/options/syncNoteSet")
@@ -148,8 +155,8 @@ def convert(req, data, require, budget):
             current = rebuild(current, changes, require, inserted, removed)
         if words:
             current, changed, added = reconcile(current, saved, lines, inserted, require)
-        settings = {k: v for k, v in opts.items() if k == "chordReference"}
-        meta, output = notation.convert(notation.CORE, dst, current, require, settings)
+        settings = {k: v for k, v in opts.items() if k in ("chordReference", "adoptedPart")}
+        meta, output = notation.convert(notation.CORE, dst, current, require, settings, original_score=core)
         if words:
             meta["report"].update(changedLyrics=changed, addedLyrics=added)
             if changed or added:

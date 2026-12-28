@@ -521,6 +521,30 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 <a id="notation-project"></a>
 
+<a id="adopted-part"></a>
+
+### adoptedPart · MusicXML / MXL / PDF
+
+- 日本語　トラックの楽譜編集で採用した譜面を各形式の共通の出力元にします。ホストは未保存の採用済み編集を含むスコアを渡し、試聴中の候補や演奏データから作った代替譜を出力しません。確定時に採用状態を読み直してください。PDFが表現できない場合は出力を止めます。
+- English · Send the written part adopted in the track editor, including unsaved accepted edits. Use the same source for each format. Exclude auditioned candidates and automatic performance reconstructions. Recheck the adoption at acceptance and stop on unsupported PDF notation.
+- Español · Envíe la partitura adoptada en el editor de la pista, incluidos los cambios aceptados sin guardar. Use la misma fuente en cada formato. Excluya pruebas y reconstrucciones automáticas. Compruebe la selección al confirmar y detenga la salida si PDF no admite la notación.
+- 中文 · 所有格式均使用轨道编辑器中已采用的谱面，包含已采用但未保存的修改。排除试听候选及自动重建的谱面。确认时重新检查采用状态。PDF 不支持该记谱时停止导出。
+
+[check_adopted_part.py](check_adopted_part.py) · [API](../../../sdk/API_REFERENCE.md) · `--adopted-part` (JSON) · Windows x64 · ReportLab 4.4.10 for PDF.
+
+```python
+from hashlib import sha256
+# score_bytes is the current Core score or the exact score member inside OSTFP.
+options = dict(adoptedPart=dict(scoreSha256=sha256(score_bytes).hexdigest(),
+                                revision="edit-8", partId="p2:part", trackIds=["p2:melody"]))
+```
+
+Use the actual written part and all bound tracks from the checked SDK profile. Replace the example IDs and revision with the editor's current values. Preview each target separately and resend the current bytes and options to accept. Review `EXCLUDED_PARTS`. The host owns adoption, file approval and rendering fallback decisions. PDF remains one treble voice. Pixel-identical editor layout is outside this profile.
+
+```sh
+python examples/sdk/conversion-host/check_adopted_part.py
+```
+
 ### notation-project-v1
 
 `python -m ostf_sdk.conversion_demo CLIENT edited.ostfp ostfp@1.2.0 musicxml@4.0 --lyric-source phrases --phrase-unit p1:unit:0:0 青 --phrase-unit p1:unit:0:1 空 --accept-loss`

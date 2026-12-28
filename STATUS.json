@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionAdoptedPartV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "7f3b8e9db580972f4315ad01697d7609bc40800f",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "48e3d52d1a8219eba7a12f55dae4ebc959471ee8dc7e74b00463a7a0c9024f4a",
+    "localImportZipSha256": "ed4e3a50524071f019f02adedd0ccb3123e38c3c1b954fd91e2f4b875a73f2e0",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/{_notation_worker,_notation_project,conversion_demo}.py adoptedPart uses one host-confirmed written part for XML, MXL and PDF. Required for the new 1.2 PDF route. Existing staff diagrams apply.",
+    "checks": [
+      "Windows x64 installed wheel: 128 worker, 10 CLI, 5 render and 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_adopted_part checks stale score, changed revision, track mismatch, missing notation and unsupported PDF marks.",
+      "examples/sdk/conversion-host/check_adopted_part.py: isolated 7fbdaec src/ui/sdk_conversion.py with simulated host selections and C++20 demo produced the same bytes as the second part alone for Core 6 and OSTFP 1.2/2.0 to XML, MXL and PDF (ReportLab 4.4.10), nine cases."
+    ],
+    "remaining": "Host must pass current adopted notation, revision and track membership. Checked SDK score subset only. PDF limited to one treble voice. GUI selection, editor layout parity and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Connect adopted score selection and revision in the consuming editor. Check switching parts and unsaved edits at acceptance."
+  },
   "conversionNotationPercussionV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "3a1b76ed337b4d5c1171365f1a64cf74d85090d5",
