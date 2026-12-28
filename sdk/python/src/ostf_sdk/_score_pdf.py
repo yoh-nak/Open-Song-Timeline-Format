@@ -146,7 +146,7 @@ def _level(event):
     return pos
 
 
-def _voice_columns(events, companions, directions, fingers, bar, rest_shifts):
+def _voice_columns(events, companions, directions, bar, rest_shifts):
     """Sort attacks by exact written time, leaving sustained notes in their own voice."""
     def onset(e):
         q = e["offsetQuarter"]
@@ -180,13 +180,41 @@ def _voice_columns(events, companions, directions, fingers, bar, rest_shifts):
                 rest_shifts[event["id"]] = -shift
                 crowded = shift > 42
             if (crowded or directions[previous["voiceId"]] != 1
-                    or directions[event["voiceId"]] != -1
-                    or (previous["id"] in fingers and event["id"] in fingers)):
+                    or directions[event["voiceId"]] != -1):
                 raise SdkError("SDK.UNSUPPORTED_FORMAT", "Overlapping voice marks in two-voice PDF.",
                                pointer=f"/notation/measures/{bar}")
         columns[event["id"]] = index
         previous = event
     return columns
+
+
+def _pitch_label(event):
+    pitch = event["writtenPitch"]
+    alteration = pitch["alter"]["numerator"]
+    sign = "#" if alteration >= 0 else "b"
+    return pitch["step"] + sign*abs(alteration) + str(pitch["octave"])
+
+
+def _place_labels(events, companions, columns, directions, fingers, words, above, below):
+    """Keep pitch order on the page, independently of chord serialization order."""
+    attacks = {}
+    for index, event in enumerate(events):
+        key = event["id"]
+        members = companions.get(key, [event])
+        attacks.setdefault(columns.get(key, index), []).extend(members)
+        labelled = sorted((e for e in members if e["id"] in words), key=_level, reverse=True)
+        for line, member in enumerate(labelled):
+            text = words[member["id"]]
+            if len(labelled) > 1:
+                text = _pitch_label(member) + "  " + text
+            below[member["id"]] = (text, line, directions.get(event["voiceId"], 0))
+    for members in attacks.values():
+        labelled = sorted((e for e in members if e["id"] in fingers), key=_level)
+        for line, member in enumerate(labelled):
+            text = fingers[member["id"]]
+            if sum(note["kind"] == "note" for note in members) > 1:
+                text = _pitch_label(member) + "  " + text
+            above[member["id"]] = (text, line)
 
 
 def export_pdf(data, *, tablature=None, adopted=False):
@@ -244,24 +272,18 @@ def export_pdf(data, *, tablature=None, adopted=False):
     # adjacent heads and stacked accidentals need horizontal displacement.
     chord_ties = 0
     chord_words = 0
+    chord_fingers = 0
     for group in groups.values():
         levels = sorted(_level(e) for e in group)
         _require(2 <= len(group) <= 8 and all(b-a >= 2 for a, b in zip(levels, levels[1:])),
                  "PDF chords need at least a third between heads.")
-        _require(all(e["value"] == group[0]["value"] and e["id"] not in fingers
-                     for e in group), "Unsupported chord fingering or value.")
-        # Keep the source binding intact. The layout uses one text slot per
-        # chord, even when the lyric is attached to a non-leading member.
-        labelled = [e["id"] for e in group if e["id"] in words]
-        if len(labelled) > 1:
-            raise SdkError("SDK.UNSUPPORTED_FORMAT", "Multiple lyrics on a single chord.",
-                           pointer=f"/notation/events/{score['events'].index(group[0])}")
-        if labelled:
-            words[group[0]["id"]] = words.pop(labelled[0])
-            chord_words += 1
+        _require(all(e["value"] == group[0]["value"] for e in group), "Unsupported chord value.")
+        chord_fingers += sum(e["id"] in fingers for e in group)
+        chord_words += sum(e["id"] in words for e in group)
         chord_ties += sum(e["id"] in starts for e in group)
     # Equal columns guarantee space for accidentals, flags and lyric text.
     rows = []
+    above, below = {}, {}
     columns = {}
     counts = []
     rest_shifts = {}
@@ -269,18 +291,22 @@ def export_pdf(data, *, tablature=None, adopted=False):
         # Reserve a full column for each indication, independently of the
         # sounding pitch. Fail before creating a PDF if a bar cannot fit.
         if duo:
-            positions_in_bar = _voice_columns(events, companions, directions, fingers, i, rest_shifts)
+            positions_in_bar = _voice_columns(events, companions, directions, i, rest_shifts)
             columns.update(positions_in_bar)
             counts.append(len(set(positions_in_bar.values())))
         else:
             counts.append(len(events))
+        _place_labels(events, companions, columns, directions, fingers, words, above, below)
         column = 36 if duo else 32
         for event in events:
             key = event["id"]
             if key in positions and not tablature:
                 column = max(column, 25 + pdfmetrics.stringWidth(positions[key][1], "Helvetica", 8))
-            if key in fingers:
-                column = max(column, 8 + pdfmetrics.stringWidth(fingers[key], font, 10))
+            for member in companions.get(key, [event]):
+                for labels in (above, below):
+                    if member["id"] in labels:
+                        text = labels[member["id"]][0]
+                        column = max(column, 8 + pdfmetrics.stringWidth(text, font, 10))
         minimum = max(110, column*counts[i]+12) + (22 if i in meters else 0)
         _require(minimum <= right-left-30, "Playing indications exceed the available bar width.")
         if not rows or sum(b[2] for b in rows[-1])+minimum > right-left-30:
@@ -303,16 +329,24 @@ def export_pdf(data, *, tablature=None, adopted=False):
     pages = 0
     y = 0
     for row in rows:
-        marked = any(e["id"] in (fingers if strings else marks) for _, events, _ in row for e in events)
-        lyric_space = 32 if duo and any(e["id"] in words for _, events, _ in row for e in events) else 0
-        y -= (134 if marked else 112) + depth + (24 if duo else 0) + previous_lyrics
+        keys = [m["id"] for _, events, _ in row for e in events for m in companions.get(e["id"], [e])]
+        marked = any(k in (above if strings else marks) for k in keys)
+        extra_top = 13 * max((above[k][1] for k in keys if k in above), default=0)
+        # Keep a stable baseline per voice throughout the system, even when
+        # multiple lyric syllables occur on only one chord in that voice.
+        extra_upper = 13 * max((below[k][1] for k in keys if k in below and below[k][2] != -1), default=0)
+        extra_lower = 13 * max((below[k][1] for k in keys if k in below and below[k][2] == -1), default=0)
+        lyric_space = 32 if duo and any(k in below for k in keys) else 0
+        lyric_space += extra_upper + extra_lower
+        y -= (134 if marked else 112) + depth + (24 if duo else 0) + previous_lyrics + extra_top
         new_page = y < 80 + depth + lyric_space
         if new_page:
             pages += 1
-            y = height - (199 if marked else (183 if strings else 174)) - (16 if duo else 0)
-        layout.append((pages, new_page, y, lyric_space))
+            y = height - (199 if marked else (183 if strings else 174)) - (16 if duo else 0) - extra_top
+            _require(y >= 80 + depth + lyric_space, "Playing indications exceed page height.")
+        layout.append((pages, new_page, y, lyric_space, extra_upper))
         previous_lyrics = lyric_space
-    for row, (page, new_page, y, lyric_space) in zip(rows, layout):
+    for row, (page, new_page, y, lyric_space, extra_upper) in zip(rows, layout):
         if new_page:
             if page > 1:
                 c.showPage()
@@ -392,9 +426,10 @@ def export_pdf(data, *, tablature=None, adopted=False):
                         _note(c, cx, y, pos, value, mark, head_only=duo or bool(chord))
                         if duo and not chord:
                             _stem(c, cx, y, pos, pos, value, direction)
-                        if key in fingers:
+                        if key in above:
+                            text, line = above[key]
                             c.setFont(font, 10)
-                            c.drawCentredString(cx, y+(78 if duo else 58), fingers[key])
+                            c.drawCentredString(cx, y+(78 if duo else 58)+13*line, text)
                         if strings:
                             pos_info = marks[key]
                             level = tab_y-11*(pos_info["stringNumber"]-1)
@@ -419,10 +454,11 @@ def export_pdf(data, *, tablature=None, adopted=False):
                             anchors[key] = cx
                             if last[voice] == attack["id"]:
                                 _tie(c, cx+4, right-1, y+pos*3.5, pos, direction)
-                        if key in words:
+                        if key in below:
+                            text, line, _ = below[key]
                             c.setFont(font, 10)
-                            baseline = (54 if direction == 1 else 67) if duo else 35
-                            c.drawCentredString(cx, y-baseline, words[key])
+                            baseline = (54 if direction == 1 else 67+extra_upper) if duo else 35
+                            c.drawCentredString(cx, y-baseline-13*line, text)
                     for d in range(event["value"]["dots"]):
                         c.circle(cx+8+d*4, y+(pos if pos % 2 else pos+1)*3.5, 1.15, stroke=0, fill=1)
                 if chord:
@@ -450,6 +486,7 @@ def export_pdf(data, *, tablature=None, adopted=False):
                          **(dict(lyricEvents=len(words)) if duo and words else {}),
                          **(dict(voiceTies=len(starts)) if duo and starts else {}),
                          **(dict(chordTieStarts=chord_ties) if chord_ties else {}),
+                         **(dict(chordFingerings=chord_fingers) if chord_fingers else {}),
                          **(dict(chordLyrics=chord_words) if chord_words else {}),
                          **(dict(chordCount=len(groups)) if groups else {}),
                          **(dict(fingeringEvents=len(fingers), stringFretEvents=len(positions)) if marks else {}),

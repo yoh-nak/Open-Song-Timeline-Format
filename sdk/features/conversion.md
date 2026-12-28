@@ -76,7 +76,7 @@ Create an A4 vector score from a Core melody or reviewed recognition candidate.
 
 | Current support | Usage and evidence |
 |---|---|
-| Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. Studio dev: one voice. Worker v1 · C++20, 4.4.10. Two voices with chord and TAB, 16 bars, 62 columns, chord lyrics and ties. GUI untested for two voices. | [Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#en) |
+| Preview · Python CLI, Windows x64, ReportLab 4.4.9. One treble voice, 3/4 or 4/4, 1–64 bars. Checked page breaks and re-engraved two recognition fixtures. No chords or tuplets. Studio dev: one voice. Worker v1 · C++20, 4.4.10. Two voices with chord and TAB, 16 bars, chord ties, lyrics and fingering. GUI untested for two voices. | [Guide and sample](../../examples/sdk/score-pdf/README.md#en) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#en) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0 · import

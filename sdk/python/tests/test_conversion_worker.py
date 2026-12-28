@@ -2908,7 +2908,12 @@ class Worker(unittest.TestCase):
         req = dict(source=worker.CORE, target="musicxml@4.0", options=dict(adoptedPart=demo["choice"](source)))
         _, xml = convert(req, source)
         self.assertEqual(ET.fromstring(xml).findtext(".//technical/fingering"), "2")
-        self.failure(dict(req, target="score-pdf@1"), source, "unsupported", "SDK.UNSUPPORTED_FORMAT")
+        meta, _ = convert(dict(req, target="score-pdf@1"), source)
+        self.assertEqual(meta["report"]["chordFingerings"], 1)
+        first["technical"]["fingerings"] = ["W"*64]
+        wide = json.dumps(raw).encode()
+        bad = dict(req, target="score-pdf@1", options=dict(adoptedPart=demo["choice"](wide)))
+        self.failure(bad, wide, "unsupported", "SDK.UNSUPPORTED_FORMAT")
 
     def test_paired_chord_readback(self):
         self._paired_tab_readback("check_adopted_tab_chords.py", b"<fret>3")
@@ -3016,10 +3021,45 @@ class Worker(unittest.TestCase):
             self.assertEqual({args[4] for args in triad}, {-2, 0, 2})
             self.assertEqual(len({args[1:3] for args in triad}), 1)
             self.assertGreater(triad[0][2], triad[0][1])
-        ambiguous = demo["fixture"](tied_chords=True, multiple_words=True)
-        bad = dict(req, options=dict(adoptedPart=demo["choice"](ambiguous)))
-        path = self.failure(bad, ambiguous, "unsupported", "SDK.UNSUPPORTED_FORMAT")
-        self.assertTrue(path.startswith("/notation/events/"))
+
+    @unittest.skipUnless(worker.notation.pdf_version() in ("4.4.9", "4.4.10"), "needs ReportLab")
+    def test_chord_member_labels(self):
+        import runpy
+        from reportlab.pdfgen.canvas import Canvas
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
+        data = demo["fixture"](moving=True, phrasing=True, tied_chords=True,
+                               multiple_words=True, fingering=True)
+        options = dict(adoptedPart=demo["choice"](data))
+        req = dict(source=worker.CORE, target="score-pdf@1", options=options)
+        labels = {}
+        draw = Canvas.drawCentredString
+
+        def capture(canvas, x, y, text, *args, **kwargs):
+            labels.setdefault(text, []).append((canvas.getPageNumber(), x, y))
+            return draw(canvas, x, y, text, *args, **kwargs)
+
+        with patch.object(Canvas, "drawCentredString", capture):
+            meta, _ = convert(req, data)
+        self.assertEqual(meta["report"]["chordFingerings"], 9)
+        self.assertEqual(meta["report"]["chordLyrics"], 9)
+        for names in [("G4  4", "E4  2/3", "C4  1"), ("G4  Sol", "E4  Mi", "C4  Do")]:
+            self.assertEqual([len(labels[n]) for n in names], [3, 3, 3])
+            for top, middle, bottom in zip(*(labels[n] for n in names)):
+                self.assertEqual(top[:2], middle[:2])
+                self.assertEqual(top[:2], bottom[:2])
+                self.assertEqual((top[2]-middle[2], middle[2]-bottom[2]), (13, 13))
+        self.assertIn("A3  p", labels)
+        # Ordinary notation keeps all pitch labels even without string data.
+        plain = json.loads(data)
+        for event in plain["notation"]["events"]:
+            tech = event.pop("technical", {})
+            if "fingerings" in tech:
+                event["technical"] = dict(fingerings=tech["fingerings"])
+        raw = json.dumps(plain).encode()
+        choice = demo["choice"](raw)
+        del choice["tablature"]
+        report = convert(dict(req, options=dict(adoptedPart=choice)), raw)[0]["report"]
+        self.assertEqual((report["chordFingerings"], report["chordLyrics"]), (9, 9))
 
     @unittest.skipUnless(worker.notation.pdf_version() in ("4.4.9", "4.4.10"), "needs ReportLab")
     def test_adopted_plain_chord_pdf(self):

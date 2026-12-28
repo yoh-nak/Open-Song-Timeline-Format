@@ -76,7 +76,7 @@ Coreのメロディーや認識後に確認したスコア候補をA4のベク�
 
 | 現在の対応状況 | 使い方・根拠 |
 |---|---|
-| プレビュー · Windows x64 Python CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページ・認識2例を確認。CLIは和音・連符非対応。Studio開発版は1声確認。ワーカーv1・C++20・4.4.10で2声とTAB、和音、和音のタイ9本・歌詞3か所を16小節で確認。2声のGUI未検証。 | [ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#ja) |
+| プレビュー · Windows x64 Python CLI、ReportLab 4.4.9。ト音記号1声、3/4・4/4、1〜64小節。改ページ・認識2例を確認。CLIは和音・連符非対応。Studio開発版は1声確認。ワーカーv1・C++20・4.4.10で2声とTAB、和音のタイ・歌詞・運指各9か所を16小節で確認。2声のGUI未検証。 | [ガイドと譜例](../../examples/sdk/score-pdf/README.md#ja) · [PDF](../../examples/sdk/score-pdf/meadow.pdf) · [OSTF](../../examples/sdk/score-pdf/meadow.ostf) · [C++20](../../examples/sdk/conversion-host/README.md#ja) |
 
 <a id="musicxml-import"></a>
 ## MusicXML 4.0・部分取込

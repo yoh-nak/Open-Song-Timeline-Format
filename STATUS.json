@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionChordLabelsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "3d30cbd16fa7f9bce1131b79b8a95a210b6bce24",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "df2262276c86c916c93142a3c538b200512804a0e74313e86b00527f8d944d0e",
+    "localImportZipSha256": "d92eda26cd4c852858e128bd7a89665877d33052919c3165e3b37173adcc0361",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_score_pdf.py prints written pitch labels for simultaneous fingerings and multiple chord lyrics. Reserves horizontal and vertical space, rejects overwide measures. Standalone melody CLI unchanged.",
+    "checks": [
+      "Windows x64 installed wheel: 141 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_chord_member_labels verifies nine marked members, ordered 2/3, separate lyric rows and ordinary treble output without TAB.",
+      "examples/sdk/conversion-host/check_adopted_tab_voices.py with moving, phrasing, tied_chords, multiple_words, fingering: nine exports and six reformatted imports matched in isolated host script and C++20. XML/MXL exact replay, 4/6/12 string XSD passed. ReportLab 4.4.10, pypdf and Poppler inspection (Symbol and ArialUnicode warnings). Prior single-note and chord samples unchanged."
+    ],
+    "remaining": "PDF close heads and simultaneous multiple accidentals unsupported. Consumer pins 6cd49f4f with native writers at MainComponent.cpp 5727-5740. Editor adoption and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check omitted MusicXML note types and optional zero capo."
+  },
   "conversionTabSerializationV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "fc6bb74e5020c37302fdacf8f19bd62dba93eb56",

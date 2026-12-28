@@ -10,7 +10,7 @@ chords = runpy.run_path(str(Path(__file__).with_name("check_adopted_tab_chords.p
 TAB = chords["TAB"]
 
 
-def fixture(*, moving=False, close=False, phrasing=False, tied_chords=False, multiple_words=False):
+def fixture(*, moving=False, close=False, phrasing=False, tied_chords=False, multiple_words=False, fingering=False):
     raw = chords["fixture"]()
     picked = chords["choice"](raw)
     del picked["tablature"]
@@ -66,8 +66,19 @@ def fixture(*, moving=False, close=False, phrasing=False, tied_chords=False, mul
                     if kind == "start" and (i == 1 or multiple_words):
                         lyric = ET.SubElement(member, "lyric", number="1")
                         ET.SubElement(lyric, "syllabic").text = "single"
-                        ET.SubElement(lyric, "text").text = "Hold"
+                        ET.SubElement(lyric, "text").text = ("Do", "Mi", "Sol")[i] if multiple_words else "Hold"
                     bar.insert(at+i, member)
+    if fingering:
+        for note in root.findall("part/measure/note"):
+            if note.find("pitch") is None:
+                continue
+            if note.find("tie[@type='start']") is None and note.findtext("voice") == "1":
+                continue
+            tech = note.find("notations/technical")
+            values = {"C": ["1"], "E": ["2", "3"], "G": ["4"], "A": ["p"]}
+            for i, finger in enumerate(values[note.findtext("pitch/step")]):
+                tech.insert(i, ET.Element("fingering"))
+                tech[i].text = finger
     _, part = worker.prepare(dict(source="musicxml@4.0", target=worker.CORE), ET.tostring(root))
     first = (Path(__file__).resolve().parents[1] / "score-pdf/meadow.ostf").read_bytes()
     return _join_scores([first, part])
