@@ -475,6 +475,13 @@ Reverse the pair for writing, keeping the same format. No options. Payload field
 
 ### notation-project-v1
 
+`python -m ostf_sdk.conversion_demo CLIENT edited.ostfp ostfp@1.2.0 musicxml@4.0 --sync-note-pitches --accept-loss`
+
+- EN · To use edited playback pitches in the exported notation, opt in with `syncNotePitches`. A single change can update several tied events. Review both counts. Use only with the generated untransposed subset without key signatures or attribute changes.
+- 日本語 · 演奏用の音高を楽譜に反映する場合は `syncNotePitches` を指定します。1音の変更でタイ付き音符をまとめて更新するため、音数と記譜イベント数を確認してください。調号・移調・途中の属性変更がないSDK生成分が対象です。
+- ES · Active `syncNotePitches` para aplicar las alturas editadas a la partitura. Revise el número de notas y eventos ligados. Solo para partituras generadas sin armadura, transposición ni cambios de atributos.
+- 中文 · 指定 `syncNotePitches` 可把演奏音高的修改反映在乐谱中。一个音可能对应多个连音线事件，请核对两项计数。仅支持生成时无调号、移调和属性变更的子集。
+
 `python examples/sdk/conversion-host/check_notation_project.py`
 
 `python -m ostf_sdk.conversion_demo CLIENT examples/sdk/musicxml-playback/choir-input.musicxml musicxml@4.0 ostfp@1.2.0 --project-id choir --accept-loss`

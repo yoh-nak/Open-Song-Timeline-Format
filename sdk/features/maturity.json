@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. MusicXML/MXL via OSTFP 1.2/2.0 matched normalized export in 16 choir, chord, dot and rest cases. Lyrics, notation and meter checked. Changed 1.2 velocity or routing stops export."
+      "Windows x64 C++20. MusicXML/MXL via OSTFP 1.2/2.0, 16 round trips. 16 exports after 1.2 saves and edits. Optional pitch sync includes ties, excludes keys, transposition and attribute changes."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。MusicXML 4.0／MXLからOSTFP 1.2・2.0を経由し、合唱・和音・付点音符・休符の16例で標準書出と一致。歌詞・記譜・拍子を照合。1.2では既定の強さ80やチャンネルの変更時に再書出を停止。"
+      "Windows x64・C++20。MusicXML／MXLとOSTFP 1.2・2.0の16例を往復。1.2で再保存・音高編集後の書出16件を確認。指定時にタイの全音符を同期。調号・移調・途中の属性変更は同期対象外。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. MusicXML/MXL vía OSTFP 1.2/2.0 coincidió con la salida normalizada en 16 casos de coro, acordes, puntillos y silencios. Se verificaron letra, notación y compás."
+      "Windows x64 C++20. 16 casos MusicXML/MXL con OSTFP 1.2/2.0 y 16 salidas tras guardar o editar 1.2. Sincronización opcional con ligaduras, sin armadura, transposición ni cambios de atributos."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。MusicXML/MXL 经 OSTFP 1.2/2.0 往返，合唱、和弦、附点和休止符共 16 例与标准导出一致。核对歌词、记谱和拍号。1.2 修改力度或通道后停止导出。"
+      "Windows x64 C++20。MusicXML/MXL 经 OSTFP 1.2/2.0 往返 16 例，另核对 1.2 保存及改音后的 16 次导出。可同步连音线音高，不支持调号、移调和属性变更。"
     ]
   },
   "musicxml": {

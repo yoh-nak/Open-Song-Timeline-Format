@@ -17,7 +17,7 @@ PAIRS = [(s, t) for s in INPUTS for t in (OLD, CURRENT)] + [(OLD, t) for t in IN
 
 def routes():
     return [dict(source=s, target=t, profile=PROFILE, scoreOnly=True, maxParts=8,
-                 options=[] if s == OLD else ["fallbackBpm", "projectId"],
+                 options=["syncNotePitches"] if s == OLD else ["fallbackBpm", "projectId"],
                  projection=package.VERSIONS[OLD if s == OLD else t])
             for s, t in PAIRS]
 
@@ -51,14 +51,71 @@ def project_fields(score, writing, require):
                        **{key: score[key] for key in score if key in fields}))
 
 
+def _sync_pitch(current, require):
+    """Resolve only pitch conflicts in the importer's untransposed notation."""
+    from ._notation_melody import _LETTERS, _NATURAL, _spelling
+
+    score = json.loads(current)
+    written = score["notation"]
+    require(not written.get("attributeChanges") and
+            all(not ({"key", "transpose"} & set(staff["initialAttributes"])) for staff in written["staves"]),
+            "unsupported", "PITCH_CONTEXT", "/notation/staves")
+    natural = dict(zip(_LETTERS, _NATURAL))
+    groups = {}
+    for i, event in enumerate(written["events"]):
+        if event["kind"] != "note":
+            continue
+        path = f"/notation/events/{i}"
+        match = re.fullmatch(r"(p[1-8]:)?event:(.+):([0-9]+)", event["id"])
+        require(match, "unsupported", "PITCH_BINDING", path)
+        identity = (match[1] or "") + match[2]
+        groups.setdefault(identity, []).append(event)
+    edits = []
+    for i, part in enumerate(score["tracks"]):
+        for j, clip in enumerate(part["clips"]):
+            for k, note in enumerate(clip["notes"]):
+                path = f"/tracks/{i}/clips/{j}/notes/{k}/pitch"
+                notes = groups.pop(note["id"], None)
+                require(notes, "unsupported", "PITCH_BINDING", path)
+                pitch = note["pitch"]
+                require(type(pitch) is int and 0 <= pitch <= 127, "invalid", "PITCH", path)
+                old = notes[0]["writtenPitch"]
+                require(all(e["writtenPitch"] == old for e in notes), "unsupported", "PITCH_TIE", path)
+                require(old.get("step") in natural and type(old.get("octave")) is int and
+                        type(old["alter"]["numerator"]) is int, "invalid", "PITCH", path)
+                previous = (old["octave"] + 1) * 12 + natural[old["step"]] + old["alter"]["numerator"]
+                require(old == _spelling(previous), "unsupported", "PITCH_CONTEXT", path)
+                if pitch != previous:
+                    edits.append((note, notes, pitch, path))
+                    note["pitch"] = previous
+    require(not groups, "unsupported", "PITCH_BINDING", "/notation/events")
+    if edits:
+        # Verify the old notation and every non-pitch binding before changing it.
+        notation.checked_export(encode(score))
+        for note, notes, pitch, _ in edits:
+            note["pitch"] = pitch
+            for event in notes:
+                event["writtenPitch"] = _spelling(pitch)
+    return encode(score), edits
+
+
 def convert(req, data, require, budget):
     src, dst, opts = req["source"], req["target"], req.get("options", {})
     require(isinstance(opts, dict) and "trackIds" not in req, "unsupported", "OPTION", "/options")
     if src == OLD:
-        require(not opts, "unsupported", "OPTION", "/options")
+        require(set(opts) <= {"syncNotePitches"}, "unsupported", "OPTION", "/options")
+        sync = opts.get("syncNotePitches", False)
+        require(type(sync) is bool, "invalid", "OPTION", "/options/syncNotePitches")
         core, path = package.extract(data, src, require, package.LIMITS)
         current = project_fields(json.loads(core), False, require)
+        if sync:
+            current, edits = _sync_pitch(current, require)
         meta, output = notation.convert(notation.CORE, dst, current, require, {})
+        if sync:
+            meta["report"].update(syncedNotes=len(edits), syncedEvents=sum(len(e[1]) for e in edits))
+            if edits:
+                meta["warnings"].append(dict(code="SYNCED_NOTE_PITCH", path=edits[0][3]))
+                meta["report"]["notPreserved"].append("previous written pitches")
         meta["report"]["notPreserved"].extend(["assets", "session state", "companion documents"])
     else:
         project_id = opts.get("projectId", "notation-" + sha256(data).hexdigest())

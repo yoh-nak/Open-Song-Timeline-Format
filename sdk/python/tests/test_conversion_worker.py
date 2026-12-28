@@ -1469,6 +1469,39 @@ class Worker(unittest.TestCase):
             pkg = worker.midi_project.store_legacy(json.dumps(changed).encode(), "take", "Song", worker.LIMIT)
             self.failure(back, pkg, "unsupported", code)
 
+    def test_sync_written_pitches(self):
+        src = "ostfp@1.2.0"
+        req = dict(source=src, target="musicxml@4.0", options={"syncNotePitches": True})
+        raw = (ROOT.parent / "musicxml-playback/chord-input.musicxml").read_bytes()
+        _, original = convert(dict(source="musicxml@4.0", target=src), raw)
+        _, data = convert(dict(source=src, target="ostf@5.2.0"), original)
+        score = json.loads(data)
+        note = score["tracks"][0]["clips"][0]["notes"][0]
+        note["pitch"] += 1
+
+        def package():
+            return worker.midi_project.store_legacy(json.dumps(score).encode(), "test", "Score", worker.LIMIT)
+
+        edited = package()
+        for fmt in ("musicxml@4.0", "mxl@4.0"):
+            h, output = convert(dict(req, target=fmt), edited)
+            self.assertEqual((h["report"]["syncedNotes"], h["report"]["syncedEvents"]), (1, 3))
+            self.assertIn("SYNCED_NOTE_PITCH", {x["code"] for x in h["warnings"]})
+            _, back = convert(dict(source=fmt, target=worker.CORE), output)
+            self.assertEqual(json.loads(back)["tracks"][0]["clips"][0]["notes"][0]["pitch"], 61)
+        (r, body), = replay(frame(dict(req, options={}, op="preview"), edited))
+        self.assertEqual((r["status"], body), ("unsupported", b""))
+        self.failure(dict(req, options=dict(syncNotePitches=1)), edited, "invalid", "OPTION")
+        note["pitch"] = 128
+        self.failure(req, package(), "invalid", "PITCH")
+        note["pitch"] = 61
+        events = score["notation"]["events"]
+        first = next(e for e in events if e["kind"] == "note")
+        first["writtenPitch"]["octave"] += 1
+        self.failure(req, package(), "unsupported", "PITCH_TIE")
+        first["id"] = "unbound"
+        self.failure(req, package(), "unsupported", "PITCH_BINDING")
+
     def test_explicit_notation_tempo(self):
         raw = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
         mark = b'<sound tempo="96"/>'

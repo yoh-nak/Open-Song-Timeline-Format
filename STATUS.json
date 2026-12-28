@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationPitchV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "09e1343509aff9517c094e320984c8c8df7736de",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "a2c901817095a2c994085664704ff4665fc54410ca65406d0a69f9591b52a49e",
+    "localImportZipSha256": "b87ad6ed829c9db439880f498a840e1f720eb0362167cad1e302353a9536f7aa",
+    "scope": "After 1.1.29: sdk/python/src/ostf_sdk/_notation_project.py optional syncNotePitches for exported MusicXML 4.0 and MXL from generated OSTFP 1.2 scores. Existing timing illustrations apply because note gates and lyric positions do not move.",
+    "checks": [
+      "Windows x64 wheel with optional libraries: 89 worker, 10 CLI, 5 render, 13 catalog tests. test_sync_written_pitches includes a three-event tie, explicit selection, unresolved ID and inconsistent pitch failures.",
+      "Old test objects with current headers failed before save. Recompiled a0ea243 src/ui/OstfpPreview.cpp for native read, editNotes and writeOstfpPreview probe. Four choir, chord, dotted and rests fixtures saved unchanged and with first pitch raised one semitone. Compared 16 MusicXML/MXL transfers via temporary file host and C++20 client, matching pitches, gates, timeline and lyric bindings. No GUI or macOS arm64 test."
+    ],
+    "remaining": "No key signatures, transposition or attribute changes for pitch sync. No timing edit reconciliation. PDF recognition excluded. Application defaults unchanged.",
+    "next": "Test timing edits and notation consistency after native saves before replacing host defaults."
+  },
   "conversionNotationProjectV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "175788c56f5fd3c7128f62fbe6cd84b9c8e32959",
