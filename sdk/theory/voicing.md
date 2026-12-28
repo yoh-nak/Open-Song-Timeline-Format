@@ -1,4 +1,4 @@
-# Voicing and scale comparison · Theory 0.20.0-rc.1
+# Voicing and scale comparison · Theory 0.21.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [Example](#example)
 
@@ -61,3 +61,53 @@ MIDI        55    60    64    67    71
 close              C     E     G     B
 Drop 2       G     C     E           B
 ```
+
+## Playable voicings · 演奏可能な配置 · Disposiciones tocables · 可演奏的配置
+
+Plan a four-note drop or a shell, spell a stack of fourths or fifths and check parts against available keys and technique limits. For strings, compare grips across fret windows. A passing result covers only the supplied constraints.
+
+密集配置からドロップ2・3を作り、楽器の音域や奏法に照らして確認できます。四度・五度堆積の表記、指定した構成音の配置、弦ごとの押さえ方の比較にも使えます。判定は渡された制約の範囲に限ります。
+
+Crea un drop 2 o 3, determina los grados por cuartas o quintas y coloca notas concretas. Compara digitaciones en varios trastes y comprueba solo los límites de registro y técnica indicados.
+
+从密集排列生成 Drop 2 或 3，确定四度或五度叠置的音级，安排指定和弦音并比较不同把位。可演奏性检查只涵盖给定的限制。
+
+### [scales.mjs](scales.mjs)
+
+- `stackedDegrees(count,step,{first=1}={}) → number[]`. Spell 1–128 ordered voices by repeating a diatonic interval (1–8, fourth=4, fifth=5). Degrees wrap within 1–7 starting at first.
+- `placeMembers(root,intervals,targets,{lo=0,hi=127,allowed,bassPenalty}={}) → number[] | null`. Choose each requested interval in order near its MIDI target, without key reuse. Supply 1–128 safe integer semitone intervals, the same number of finite targets, root pitch class 0–11 and inclusive MIDI bounds. As with placeChordTone, allowed(note) filters keys and bassPenalty(note,interval) adds nonnegative cost for the first voice. An unavailable member yields null.
+- `planDrop(root,intervals,voice,{keys,lo=0,hi=127,bassMax=hi,diminishedSeventh=false}) → {close,notes} | null`. Provide playable MIDI keys (up to 128), ordered semitones, voice 2 or 3 counted from the top, and inclusive source bounds. With a third and seventh shell, use root, third, intervals[2] and seventh. Otherwise take the first four members. Starting with the lowest available note at or below bassMax, use the first strictly ascending realization within one octave. Require the lowered key in keys, even if below lo. No retry at a higher octave. Return null if impossible.
+
+### [voices.mjs](voices.mjs)
+
+- `checkVoicing(root,intervals,parts,{constraints={},keys,fretboard,technique}={}) → {ok,total} | {ok:false,reason,...}`. Pass 1–128 intervals and arrays of MIDI keys. checkParts checks physical constraints first. Reject duplicates in one part, keys outside the optional mask (unavailable) and nonmembers (outside). fretboard accepts tuning and assignCourses options. By default one player covers all parts. Set separate=true for one player per part. Failed assignment reports courses. Optional inspectTechnique settings add a technique check with detail. Reports the first failure, without modifying input.
+- `selectGrip(pcs,tuning,options={}) → {best,truncated}`. Use rankGrips options with starts (1–128 fret positions, default [0]) in place of start and a costs object in place of priority. target defaults to tuning length, minimum to 1. Both are positive and at most the number of courses. split defaults to half the courses rounded down. An optional avoid pitch class can increase cost. The best result supplies start, cost, covered, physical active courses and two parts with duplicate keys removed. Equal costs keep the first plan. No grip yields null for best. Check truncated before assuming exhaustive search.
+
+The beam rewards coverage and subtracts size times the absolute difference from target and pressed per stopped course. Minimize missing per absent class, deviation per note from target, stretch per fret, positions per distinct stopped fret, open per open string, full for meeting a full-course target, avoided if avoid occurs, and extra per note beyond the first. coverage, size, missing and deviation default to 1. Other weights default to 0. Use finite weights of magnitude at most 1e9.
+
+Use integer MIDI keys 0–127. Invalid numeric parameters raise RangeError. Use offline or on a control thread. These additions leave existing signatures and formats unchanged.
+
+```js
+import {stackedDegrees,placeMembers} from "./scales.mjs";
+import {selectGrip} from "./voices.mjs";
+console.log(stackedDegrees(4,4)); // 1 4 7 3
+console.log(placeMembers(0,[0,4,10],[47,54,59])); // 48 52 58
+console.log(selectGrip([0,4,7],[48,52,55],{maxFret:0}).best.parts); // [[48],[52,55]]
+```
+
+### JSON
+
+Send one request on stdin to `node sdk/theory/preferences.mjs`. Version 5 adds optional drop (voice plus planDrop options), grip (tuning plus selectGrip options), stack (step and optional first, explicit intervals required), and playability (checkVoicing options, parts required). Explicit intervals preserve order. Labels use resolved chromatic classes and the interpreted fifth for extended drops. Results appear under result.drop, grip, degrees and playability. The check evaluates the supplied parts independently of any generated drop. Unknown fields and malformed requests return error and exit 1. Versions 1–4 retain their contracts.
+
+```json
+{"version":"ostf.preferences/5","chord":{"label":"C7"},"drop":{"voice":2,"lo":48,"keys":[43,48,52,55,58]},"parts":[[43],[48,52,58]],"playability":{"constraints":{"unique":true},"technique":{"capacity":3}}}
+```
+
+```text
+MIDI         43  48  52  55  58
+close             C   E   G  Bb
+drop 2        G   C   E      Bb
+playability   ok, 4 notes
+```
+
+[Runnable comparisons and invalid requests](check_voicing.mjs)

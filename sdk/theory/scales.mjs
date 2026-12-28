@@ -484,3 +484,50 @@ export function writtenOctave(midi,name) {
   if (!Number.isInteger(octave)) throw RangeError("Pitch does not match spelling");
   return octave;
 }
+
+// Diatonic degrees are one-based and wrap independently of chromatic pitch.
+export function stackedDegrees(count,step,{first=1}={}) {
+  if (!Number.isInteger(count)||count<1||count>128||
+      !Number.isInteger(step)||step<1||step>8||!Number.isInteger(first)||first<1||first>7)
+    throw RangeError("Invalid diatonic stack");
+  return Array.from({length:count},(_,i)=>(first-1+i*(step-1))%7+1);
+}
+
+// Construct the lowest ordered close position before lowering a voice.
+// The close-position window is independent of the final playable-key mask.
+export function planDrop(root,intervals,voice,{keys,lo=0,hi=127,bassMax=hi,
+    diminishedSeventh=false}={}) {
+  if (!Number.isInteger(root)||root<0||root>11||![2,3].includes(voice)||
+      !midiKey(lo)||!midiKey(hi)||lo>hi||!midiKey(bassMax)||
+      !Array.isArray(keys)||keys.length>128||!Array.from(keys).every(midiKey))
+    throw RangeError("Invalid drop register");
+  const shell=chordShell(intervals,diminishedSeventh);
+  if (intervals.length<4) return null;
+  const skeleton=shell?[0,shell[1],intervals[2],shell[2]]:intervals.slice(0,4);
+  const available=new Set(keys),close=[];
+  let n=lo;
+  for (const degree of skeleton) {
+    while (n<=hi&&(!available.has(n)||mod(n-root)!==mod(degree))) n++;
+    if (n>hi||(!close.length&&n>bassMax)) return null;
+    close.push(n++);
+  }
+  const notes=dropVoicing(close,voice);
+  return notes&&notes.every(x=>available.has(x))?{close,notes}:null;
+}
+
+// Place a specific ordered set of chord members, one per target.
+// No substitution when a requested member is unavailable.
+export function placeMembers(root,intervals,targets,{lo=0,hi=127,allowed,bassPenalty}={}) {
+  if (!Array.isArray(intervals)||!intervals.length||intervals.length>128||
+      !Array.from(intervals).every(Number.isSafeInteger)||!Array.isArray(targets)||
+      intervals.length!==targets.length||!Array.from(targets).every(Number.isFinite))
+    throw RangeError("Invalid chord member targets");
+  const used=[];
+  for (const [index,interval] of intervals.entries()) {
+    const item=placeChordTone(root,[interval],targets[index],{
+      lo,hi,used,allowed,penalty:index===0?bassPenalty:undefined});
+    if (!item) return null;
+    used.push(item.note);
+  }
+  return used;
+}

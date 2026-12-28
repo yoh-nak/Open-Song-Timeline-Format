@@ -20,7 +20,7 @@
 
 | 当前状态 | 用法与依据 |
 |---|---|
-| 本地 ZIP · 2048 组调性对比，独立程序和 VST3 · 0.20.0-rc.1 · Windows x64 MSVC 19.44 / Node 24.19.0 · 合奏方案对比 3792 组。JSON v4。 | [音频三和弦估计](../theory/audio.md#zh) · [音阶复核与参照选择](../theory/choice.md#zh) · [音阶规则与对比试听选音](../theory/selection.md#zh) · [和弦解析与声部评分](../theory/preferences.md#zh) · [演奏限制与分配](../theory/technique.md#zh) · [合奏声部与候选评分](../theory/ensemble.md#zh) · [声部分配与指法](../theory/voices.md#zh) · [记谱音与音域](../theory/register.md#zh) · [和弦排列与相似音阶](../theory/voicing.md#zh) · [音名与已存音阶](../theory/spelling.md#zh) · [音阶区间编辑与和弦上下文](../theory/ranges.md#zh) · [原生分轨分析](../theory/analysis.md#track) · [比较音阶候选](../theory/review.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
+| 0.21.0-rc.1 · Windows x64 Node 24.19.0 · 对比 109968 组 Drop 配置和 104760 组可演奏性判定。JSON v5。 | [音频三和弦估计](../theory/audio.md#zh) · [音阶复核与参照选择](../theory/choice.md#zh) · [音阶规则与对比试听选音](../theory/selection.md#zh) · [和弦解析与声部评分](../theory/preferences.md#zh) · [演奏限制与分配](../theory/technique.md#zh) · [合奏声部与候选评分](../theory/ensemble.md#zh) · [声部分配与指法](../theory/voices.md#zh) · [记谱音与音域](../theory/register.md#zh) · [和弦排列与相似音阶](../theory/voicing.md#zh) · [音名与已存音阶](../theory/spelling.md#zh) · [音阶区间编辑与和弦上下文](../theory/ranges.md#zh) · [原生分轨分析](../theory/analysis.md#track) · [比较音阶候选](../theory/review.md#zh) · [整曲音阶选择与空白区间提案](../theory/planning.md#zh) · [和弦候选、和声功能与24种音阶](../theory/analysis.md#zh) · [和弦与音阶分析](../theory/README.md#zh) · [JSON](../theory/request.schema.json) · [Node](../theory/host.mjs) |
 
 <a id="xml-status"></a>
 ## 乐谱编辑与 MusicXML

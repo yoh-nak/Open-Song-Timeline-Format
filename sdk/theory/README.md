@@ -1,4 +1,4 @@
-# OSTF Theory 0.20.0-rc.1
+# OSTF Theory 0.21.0-rc.1
 
 [English](#en) · [日本語](#ja) · [Español](#es) · [简体中文](#zh) · [API](#api) · [JSON Schema](request.schema.json)
 
@@ -192,3 +192,5 @@ print([c["label"] for c in analyze(dict(version=VERSION, op="classes",
 - [Tests](test_theory.py) include all 12 transpositions, ambiguity, errors, worker recovery, saved gates, chart boundaries and standalone/package agreement. In the independent source directory run `python test_theory.py Theory` without SDK fixtures. Run the full suite from the repository root.
 
 [Ensemble plans · 単音合奏 · Conjuntos · 单音乐器合奏](ensemble.md#api) · planEnsemble · ostf.preferences/4
+
+[Playable voicings · 演奏可能な配置 · Disposiciones tocables · 可演奏的配置](voicing.md#api) · ostf.preferences/5

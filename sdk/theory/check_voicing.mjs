@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
+import {execFileSync,spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
-import {chordShell,dropVoicing,toneDegree,voicingDistance,inspectVoicing} from "./scales.mjs";
+import {checkVoicing,selectGrip} from "./voices.mjs";
+import {placeMembers,planDrop,stackedDegrees,chordShell,dropVoicing,toneDegree,voicingDistance,inspectVoicing} from "./scales.mjs";
 import {rankScaleNeighbors} from "./plan.mjs";
 import {chordLabelView,parseSymbol} from "./chart.mjs";
 
@@ -70,3 +71,61 @@ assert.equal(dropVoicing([60,64,67,72],3),null);
 assert.equal(dropVoicing([60,67,64,71],2),null);
 assert.throws(()=>dropVoicing(close,4),RangeError);
 console.log("144 circular distances, 48 inversions, aliases, omissions and embedded parity OK");
+
+for (const engine of [{stackedDegrees,planDrop,checkVoicing,selectGrip,placeMembers},api]) {
+  assert.deepEqual([...engine.placeMembers(0,[0,4,10],[47,54,59])],[48,52,58]);
+  assert.equal(engine.placeMembers(0,[0,4],[48,52],{hi:1}),null);
+  const grip=engine.selectGrip([0,4,7],[48,52,55],{starts:[0,1],maxFret:1,minimum:3});
+  assert.equal(grip.best.start,0);
+  assert.equal(grip.best.covered,3);
+  assert.deepEqual(Array.from(grip.best.parts.flat()),[48,52,55]);
+  assert.equal(engine.selectGrip([0],[49],{maxFret:0}).best,null);
+  assert.throws(()=>engine.selectGrip([0],[48],{costs:{typo:1}}),{name:"RangeError"});
+  const {stackedDegrees:stack,planDrop:drop,checkVoicing:check}=engine;
+  assert.deepEqual([...stack(4,4)],[1,4,7,3]);
+  assert.deepEqual([...stack(3,5)],[1,5,2]);
+  assert.deepEqual([...stack(3,4,{first:6})],[6,2,5]);
+  assert.throws(()=>stack(0,5),{name:"RangeError"});
+  const keys=[40,43,48,52,55,58],tones=[0,4,7,10,14];
+  const query={lo:48,hi:72,keys};
+  const plan=drop(0,tones,2,query);
+  assert.deepEqual([...plan.close],[48,52,55,58]);
+  assert.deepEqual([...plan.notes],[43,48,52,58]);
+  assert.deepEqual([...drop(0,tones,3,query).notes],[40,48,55,58]);
+  assert.equal(drop(0,tones,2,{...query,bassMax:47}),null);
+  assert.equal(drop(0,tones,2,{...query,keys:keys.slice(2)}),null);
+  assert.equal(drop(0,[0,4,7],2,query),null);
+  assert.equal(check(0,tones,[[48],[48]]).ok,true);
+  assert.equal(check(0,tones,[[48],[48]],{constraints:{unique:true}}).reason,"duplicate");
+  assert.equal(check(0,tones,[[48,48]]).reason,"duplicate");
+  assert.equal(check(0,tones,[[49]]).reason,"outside");
+  assert.equal(check(0,tones,[[48]],{keys:[60]}).reason,"unavailable");
+  assert.equal(check(0,tones,[[48,52]],{technique:{capacity:1}}).reason,"technique");
+  assert.equal(check(0,tones,[[48],[52]],{fretboard:{tuning:[48]}}).reason,"courses");
+  assert.ok(check(0,tones,[[48],[52]],{fretboard:{tuning:[48],separate:true}}).ok);
+  assert.throws(()=>drop(0,tones,1,query),{name:"RangeError"});
+}
+{
+ const cli=fileURLToPath(new URL("./preferences.mjs",import.meta.url));
+ const run=req=>spawnSync(process.execPath,[cli],{input:JSON.stringify(req),encoding:"utf8"});
+ const request={version:"ostf.preferences/5",chord:{label:"C7"},
+   drop:{voice:2,lo:48,keys:[43,48,52,55,58]},parts:[[43],[48,52,58]],
+   playability:{constraints:{unique:true},technique:{capacity:3}}};
+ const reply=run(request);
+ assert.equal(reply.status,0,reply.stdout);
+ const {result}=JSON.parse(reply.stdout);
+ assert.deepEqual(result.drop.notes,[43,48,52,58]);
+ assert.equal(result.playability.ok,true);
+ const extra=run({...request,chord:{label:"C9"},grip:{tuning:[48,52,55],maxFret:0}});
+ assert.equal(extra.status,0,extra.stdout);
+ const extended=JSON.parse(extra.stdout).result;
+ assert.deepEqual(extended.drop.notes,[43,48,52,58]);
+ assert.equal(extended.grip.best.covered,3);
+ assert.equal(run({...request,grip:{tuning:[48],costs:{typo:1}}}).status,1);
+ const stacked=run({version:request.version,chord:{root:{step:"C"},intervals:[0,5,10,15]},stack:{step:4}});
+ assert.deepEqual(JSON.parse(stacked.stdout).result.degrees,[1,4,7,3]);
+ assert.equal(run({...request,version:"ostf.preferences/4"}).status,1);
+ assert.equal(run({...request,stack:{step:4}}).status,1);
+ assert.equal(run({...request,playability:{constraints:{limits:[{typo:5}]}}}).status,1);
+}
+console.log("Drop plans, stacked degrees, playable parts and JSON v5 passed");

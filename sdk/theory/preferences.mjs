@@ -1,8 +1,8 @@
 // One bounded, read-only JSON request. Never load paths or evaluate rules as code.
 import {scoreScaleFit,scoreScaleRules,comparisonTones,nearestPitch,reviewScaleChoice,selectScaleComparison} from "./plan.mjs";
 import {resolveChord} from "./chart.mjs";
-import {inspectVoicing,recommend} from "./scales.mjs";
-import {ensembleProfile,scoreVoicing,planEnsemble} from "./voices.mjs";
+import {inspectVoicing,recommend,planDrop,stackedDegrees,chordShell,toneDegree} from "./scales.mjs";
+import {ensembleProfile,scoreVoicing,planEnsemble,checkVoicing,selectGrip} from "./voices.mjs";
 
 let version="ostf.preferences/1";
 function fields(value,allowed) {
@@ -10,11 +10,12 @@ function fields(value,allowed) {
       Object.keys(value).some(k=>!allowed.includes(k))) throw RangeError("Unexpected request fields");
 }
 function evaluate(request) {
-  const ensemble=request?.version==="ostf.preferences/4";
+  const audit=request?.version==="ostf.preferences/5";
+  const ensemble=audit||request?.version==="ostf.preferences/4";
   const review=ensemble||request?.version==="ostf.preferences/3";
   const extended=review||request?.version==="ostf.preferences/2";
   if (extended) version=request.version;
-  fields(request,[...(ensemble?["ensemble"]:[]),...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
+  fields(request,[...(audit?["drop","stack","playability","grip"]:[]),...(ensemble?["ensemble"]:[]),...(review?["review"]:[]),...(extended?["style","comparison"]:[]),"version","chord","next","aliases","melody","scaleFit","parts","rootless","partial","preferences"]);
   if (request.version!==version) throw RangeError("Unsupported version");
   function resolve(row) {
     fields(row,["label","root","intervals","colors","altered"]);
@@ -73,6 +74,54 @@ function evaluate(request) {
     result.selection=selectScaleComparison(scales,{pinned,saved,selected,preferred});
   }
   const {parts,preferences={},rootless,partial}=request;
+  if (audit) {
+    const intervals=request.chord.intervals??chord.intervals;
+    if (request.drop!==undefined) {
+      fields(request.drop,["voice","keys","lo","hi","bassMax","diminishedSeventh"]);
+      const {voice,...options}=request.drop;
+      // Label resolution returns sorted classes. Pick the fifth before
+      // reducing extended chords rather than using the third array slot.
+      let ordered=intervals;
+      if (!view.authored) {
+        const quality=view.resolvedLabel??"";
+        options.diminishedSeventh??=toneDegree(9,quality)===7;
+        const shell=chordShell(intervals,options.diminishedSeventh);
+        if (shell&&intervals.length>=4) {
+          const fifth=intervals.find(n=>toneDegree(n,quality)===5);
+          ordered=fifth===undefined?shell:[0,shell[1],fifth,shell[2]];
+        }
+      }
+      result.drop=planDrop(view.profile.base,ordered,voice,options);
+    }
+    if (request.grip!==undefined) {
+      fields(request.grip,["tuning","starts","target","minimum","split","avoid","costs",
+        "lo","hi","maxFret","span","positions","openOnly","width","perGroup"]);
+      const {tuning,...options}=request.grip;
+      if (options.costs!==undefined) fields(options.costs,["coverage","size","pressed",
+        "missing","deviation","stretch","positions","open","full","avoided","extra"]);
+      result.grip=selectGrip(view.profile.pcs,tuning,options);
+    }
+    if (request.stack!==undefined) {
+      fields(request.stack,["step","first"]);
+      if (!view.authored) throw RangeError("Stack spelling requires ordered explicit intervals");
+      result.degrees=stackedDegrees(intervals.length,request.stack.step,request.stack);
+    }
+    if (request.playability!==undefined) {
+      if (parts===undefined) throw RangeError("Playability requires parts");
+      fields(request.playability,["constraints","keys","fretboard","technique"]);
+      const {constraints,fretboard,technique}=request.playability;
+      if (constraints!==undefined) {
+        fields(constraints,["lo","hi","unique","limits","groups","maxNotes"]);
+        if (constraints.limits!==undefined) {
+          if (!Array.isArray(constraints.limits)) throw RangeError("Expected part limits");
+          for (const limit of constraints.limits) fields(limit,["min","max","span"]);
+        }
+      }
+      if (fretboard!==undefined) fields(fretboard,["tuning","separate","maxFret","span","positions","openOnly"]);
+      if (technique!==undefined) fields(technique,["maxNotes","target","independent","pairs","hand","count","capacity","span"]);
+      result.playability=checkVoicing(view.profile.base,intervals,parts,request.playability);
+    }
+  }
   if (parts===undefined) {
     if (request.preferences!==undefined||rootless!==undefined||partial!==undefined)
       throw RangeError("Voicing options require parts");

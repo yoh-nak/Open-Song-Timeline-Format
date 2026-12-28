@@ -773,3 +773,82 @@ function ensembleAttempt(root,intervals,keys,targets,{
   const best=notes.length?{notes:sorted(notes),score:null,missing:pcs.filter(pc=>!chosen.has(pc))}:null;
   return {mode,best,truncated:false,unfilled:targets.length-notes.length};
 }
+
+// Apply physical limits, note membership, fretting and technique in one pass.
+// Distinct performers may share a pitch, but not twice within the same part.
+export function checkVoicing(root,intervals,parts,{constraints={},keys,
+    fretboard,technique}={}) {
+  if (!Array.isArray(intervals)||!intervals.length||intervals.length>128||
+      !Array.from(intervals).every(Number.isSafeInteger)) throw RangeError("Invalid intervals");
+  bounded(root,0,11);
+  if (keys!==undefined) pitches(keys);
+  const result=checkParts(parts,constraints);
+  if (!result.ok) return result;
+  const allowed=new Set(intervals.map(x=>(root+(x%12)+12)%12));
+  const playable=keys===undefined?null:new Set(keys);
+  for (const [part,line] of parts.entries()) {
+    const seen=new Set();
+    for (const note of line) {
+      if (seen.has(note)) return {ok:false,reason:"duplicate",part,note};
+      if (playable&&!playable.has(note)) return {ok:false,reason:"unavailable",part,note};
+      if (!allowed.has(note%12)) return {ok:false,reason:"outside",part,note};
+      seen.add(note);
+    }
+  }
+  if (fretboard!==undefined) {
+    const {tuning,separate=false,...options}=fretboard;
+    if (typeof separate!=="boolean") throw RangeError("Invalid fretboard grouping");
+    for (const [i,line] of (separate?parts:[parts.flat()]).entries()) {
+      if (line.length&&(line.length>8||!assignCourses(line,tuning,options)))
+        return {ok:false,reason:"courses",part:separate?i:null};
+    }
+  }
+  if (technique!==undefined) {
+    const test=inspectTechnique(parts,technique);
+    if (!test.ok) return {ok:false,reason:"technique",detail:test.reason};
+  }
+  return result;
+}
+
+// Compare windows in caller order. Equal cost retains the first physical grip.
+// A sounding pitch may be present on multiple strings but needs one MIDI key.
+export function selectGrip(pcs,tuning,{starts=[0],target=tuning.length,minimum=1,
+    split=Math.floor(tuning.length/2),avoid=null,costs={},...options}={}) {
+  if (!Array.isArray(starts)||!starts.length||starts.length>128)
+    throw RangeError("Invalid fret windows");
+  bounded(target,1,tuning.length); bounded(minimum,1,tuning.length);
+  bounded(split,0,tuning.length);
+  if (avoid!==null) bounded(avoid,0,11);
+  const weights={coverage:1,size:1,pressed:0,missing:1,deviation:1,stretch:0,
+    positions:0,open:0,full:0,avoided:0,extra:0};
+  for (const [key,value] of Object.entries(costs)) {
+    if (!Object.hasOwn(weights,key)||!Number.isFinite(value)||Math.abs(value)>1e9)
+      throw RangeError("Invalid grip weight");
+    weights[key]=value;
+  }
+  const w=weights;
+  let best=null,truncated=false;
+  for (const start of starts) {
+    const result=rankGrips(pcs,tuning,{...options,start,
+      priority:(covered,count,pressed)=>covered*w.coverage-Math.abs(count-target)*w.size-pressed*w.pressed});
+    truncated||=result.truncated;
+    for (const grip of result.grips) {
+      const {active,covered,stretch,positions}=grip,n=active.length;
+      if (n<minimum) continue;
+      let cost=(pcs.length-covered)*w.missing+Math.abs(n-target)*w.deviation+
+        stretch*w.stretch+positions*w.positions;
+      cost+=active.filter(x=>!x.fret).length*w.open;
+      if (n===target&&n===tuning.length) cost+=w.full;
+      if (active.some(x=>x.note%12===avoid)) cost+=w.avoided;
+      cost+=(n-1)*w.extra;
+      if (best&&cost>=best.cost) continue;
+      const parts=[[],[]],seen=new Set();
+      for (const {course,note} of active) if (!seen.has(note)) {
+        parts[course<split?0:1].push(note);
+        seen.add(note);
+      }
+      best={start,cost,active,parts,covered};
+    }
+  }
+  return {best,truncated};
+}
