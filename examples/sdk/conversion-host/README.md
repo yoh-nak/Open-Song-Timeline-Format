@@ -1361,13 +1361,35 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="shared-placement-clocks"></a>
+#### Shared recording and curves · 共有録音と制御点 · Grabación y curvas compartidas · 共享录音与控制点
+
+- 日本語　伸縮付きの録音、またはパン・音量だけのレーンを、秒指定の位置と拍指定の位置で再利用します。クリップの中は拍単位と明示してください。展開すると連動編集は失われます。
+- English · Reuse a warped recording or a pan/gain-only lane at positions in seconds and beats. Specify beat content explicitly. Resolved placements lose linked editing.
+- Español · Reutilice una grabación ajustada o un carril de panorama y volumen en segundos y pulsos. Indique el contenido en pulsos. Al resolver se pierde la edición vinculada.
+- 中文　按秒和拍复用伸缩录音或仅含声像与音量的轨道。请明确指定片段内容以拍为单位。展开后无法联动编辑。
+
+For DAWproject 1.0 → OSTFP 1.2/2.0 use
+`--production-daw --resolve-clip-timing --resolve-lane-automation --ppq 960`.
+Use `--production-daw` for export. Retain the source for linked editing.
+The example runs at 120 BPM until 1.5 s and then 87.5 BPM.
+
+| Capability | Fixture and options | Expected ticks at 960 PPQ |
+|---|---|---|
+| `secondsWarpPlacements` | `shared_warp_fixture(cross=True)` with `--split-warp-markers` | Starts 2640 and 6120. Each spans 240 + 480 ticks, 6000 + 6000 frames from frame 3000 at 24 kHz. |
+| `sharedCurvePlacements` | `shared_curve_fixture()` with `--gain-automation` in both directions | Pan 0.5 and gain −12 dB at 2400 and 6330, back to −0.25 and −6 dB at 2880 and 6680. |
+
+Supply the unchanged import report’s `warpSnapshot` on export to restore three markers.
+Absolute seconds placements require `Clip.contentTimeUnit="beats"`. Missing inherited clock information can return `AMBIGUOUS_CLOCK`. Warp points must span every audible beat or validation returns `WARP_COVERAGE`. A nested relative seconds parent is outside this example.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_seconds_warp_placements Worker.test_seconds_warp_bounds Worker.test_shared_curve_placements Worker.test_shared_placement_archive` with the SDK on PYTHONPATH.
+
 <a id="nested-lane-references"></a>
 #### Nested note references · 入れ子の音符参照 · Referencias anidadas a notas · 嵌套音符引用
 
-- 日本語　秒指定のグループを拍単位で再利用するとき、内部で参照する音符も配置先の単位で展開します。展開後の音符は個別編集になります。連動編集には原本を残してください。グループ内の自動化と伸縮は対象外です。
-- English · Reusing a seconds lane group in beats resolves nested notes in the placement clock. Keep the source for linked edits. Split groups exclude automation and warps.
-- Español · Al reutilizar en pulsos un grupo en segundos, las notas se calculan según el destino. Conserve el original para la edición vinculada. Se excluyen automatización y estiramiento en el grupo dividido.
-- 中文　以拍为单位复用秒轨道中的组时，嵌套音符按目标位置展开。联动编辑需保留原件。拆分组不支持自动化和时间伸缩。
+- 日本語　秒指定のグループを拍単位で再利用するとき、内部で参照する音符も配置先の単位で展開します。展開後の音符は個別編集になります。連動編集には原本を残してください。伸縮と制御点の条件は[共有録音と制御点](#shared-placement-clocks)を参照してください。
+- English · Reusing a seconds lane group in beats resolves nested notes in the placement clock. Keep the source for linked edits. See [shared recording and curves](#shared-placement-clocks) for warp and automation limits.
+- Español · Al reutilizar en pulsos un grupo en segundos, las notas se calculan según el destino. Conserve el original para la edición vinculada. Consulte los límites de [grabación y curvas compartidas](#shared-placement-clocks).
+- 中文　以拍为单位复用秒轨道中的组时，嵌套音符按目标位置展开。联动编辑需保留原件。伸缩与自动化限制见[共享录音与控制点](#shared-placement-clocks)。
 
 Check `nestedLaneReferences` before importing DAWproject 1.0 into OSTFP with
 `--production-daw --resolve-clip-timing --resolve-lane-automation --resolve-notes --ppq 960`.

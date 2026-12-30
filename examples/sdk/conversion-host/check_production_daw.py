@@ -319,6 +319,52 @@ def shared_audio_clock_fixture(*, kind="Clips", forward=False, stop=False, trim=
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def shared_curve_fixture(*, mode="linear", inherited=True, forward=False):
+    """Reuse local pan and gain under absolute seconds and beat placements."""
+    from xml.etree import ElementTree as ET
+    data = local_seconds_fixture(inherited=inherited, mode=mode)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes")
+    lane.set("timeUnit", "seconds")
+    for existing in lane.findall("Clips")[:-1]:
+        existing.set("timeUnit", "beats")
+    group = lane.findall("Clips")[-1]
+    group.attrib.clear()
+    group.set("id", "sharedCurves")
+    del group[1:]
+    group[0].attrib.update(time="0.5", duration="2")
+    target = ET.SubElement(lane, "Clips", timeUnit="beats")
+    ET.SubElement(target, "Clip", reference="sharedCurves", time="5", duration="3", contentTimeUnit="beats")
+    if forward:
+        lane.remove(target)
+        lane.insert(0, target)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
+def shared_warp_fixture(*, forward=False, cross=False, markers=True):
+    """A beat warp is placed once in seconds and once in beats."""
+    from xml.etree import ElementTree as ET
+    data = shared_audio_clock_fixture(forward=forward)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    root.find(".//Clip[@reference='sharedAudio']").set("duration", "3")
+    clip = root.find(".//Clips[@id='sharedAudio']/Clip")
+    audio = clip[0]
+    clip.clear()
+    clip.attrib.update(time="1.375" if cross else "0.5", duration="0.75",
+                       contentTimeUnit="beats", playStop="0.75")
+    warp = ET.SubElement(clip, "Warps", timeUnit="beats", contentTimeUnit="seconds")
+    warp.append(audio)
+    ET.SubElement(warp, "Warp", time="0", contentTime="0.125")
+    if markers:
+        ET.SubElement(warp, "Warp", time="0.25", contentTime="0.375")
+    ET.SubElement(warp, "Warp", time="0.75", contentTime="0.625")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def nested_reference_fixture(*, score_only=False, forward=False, inner_forward=False, repeat=False):
     """A seconds-based shared list contains both a note source and a reference to it."""
     from xml.etree import ElementTree as ET

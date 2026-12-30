@@ -78,6 +78,8 @@ def containers(root, timelines, require, resolve):
     """Check every inline or referenced clip list for cycles, including silent branches."""
     active, depths, local_seconds = set(), {}, set()
 
+    absolute = set(root.findall("Arrangement/Lanes/Lanes/Clips"))
+
     def visit(group, depth):
         require(group not in active, "invalid", "CLIP_CYCLE", "/project/Arrangement")
         require(depth <= 8, "limit", "CLIP_DEPTH", "/project/Arrangement")
@@ -97,7 +99,12 @@ def containers(root, timelines, require, resolve):
                     continue
                 child = timelines[ref] if ref else item[0]
             if child.tag in ("Clips", "Lanes"):
-                require(group.get("timeUnit") != "seconds", "unsupported", "NESTED_CLOCK", "/project/Arrangement")
+                # Resolve absolute clip bounds before collecting local curves.
+                # Relative seconds containers still need a parent placement.
+                curves = (group in absolute and item.get("contentTimeUnit") == "beats"
+                          and child.tag == "Lanes" and len(child) and all(c.tag == "Points" for c in child))
+                require(group.get("timeUnit") != "seconds" or curves,
+                        "unsupported", "NESTED_CLOCK", "/project/Arrangement")
                 if child.get("timeUnit") == "seconds":
                     local_seconds.add(child)
                 height = max(height, 1 + visit(child, depth+1))

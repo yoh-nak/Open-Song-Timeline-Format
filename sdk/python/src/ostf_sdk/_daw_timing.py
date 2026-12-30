@@ -88,7 +88,8 @@ def _split_lane_sources(root, require):
         require(len(ancestors) < 8, "limit", "CLIP_DEPTH", path)
         if source not in sizes:
             nodes = list(source.iter())
-            require(all(n.tag in ("Lanes", "Clips", "Clip", "Notes", "Note", "Audio", "File")
+            require(all(n.tag in ("Lanes", "Clips", "Clip", "Notes", "Note", "Audio", "File", "Warps", "Warp",
+                                "Points", "Target", "RealPoint")
                         for n in nodes), "unsupported", "SHARED_LANE_CLOCK", path)
             sizes[source] = len(nodes), len(ET.tostring(source, encoding="utf-8"))
         count, size = sizes[source]
@@ -290,7 +291,10 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
             require(clip.get("contentTimeUnit", "beats") == ("seconds" if audio else "beats"),
                     "unsupported", "CONTENT_UNIT", path)
             if is_warp:
-                require(not in_seconds, "unsupported", "WARP_CLOCK", path)
+                # A beat warp may be placed on an absolute seconds timeline.
+                # A relative seconds group needs its parent tempo first.
+                require(not in_seconds or (clips not in nested_groups and
+                        clip.get("contentTimeUnit") == "beats"), "unsupported", "WARP_CLOCK", path)
                 warp_loops += int("loopStart" in clip.attrib)
             if ref and (audio or is_warp):
                 references += 1
@@ -338,6 +342,12 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
                 clip.set("time", decimal(beat(start)))
                 clip.set("duration", decimal(beat(start+duration)-beat(start)))
             if is_warp:
+                if in_seconds:
+                    # Warp offsets, loop bounds and coverage are in beats even
+                    # during the read-only validation pass.
+                    if beat is None:
+                        beat, seconds = clock(root)
+                    duration = beat(start+duration)-beat(start)
                 warped += 1
                 visible = ET.Element("Clip", dict(clip.attrib, duration=decimal(duration)))
                 visible.append(content)

@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedPlacementsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "99f86dde5083d9f91ea1ba1b84353f3b3118e0d0",
+    "localImportZipSha256": "60786bc2a1b8141b9d3da29cf244db699217de684b5661e3835c8ef8c5fc405b",
+    "scope": "Development after 1.1.29, sdk/python/src/ostf_sdk/_daw_timing.py, _clip_tree.py and conversion_worker.py. DAWproject 1.0 secondsWarpPlacements and sharedCurvePlacements support explicit beat content at absolute seconds positions. No release.",
+    "checks": [
+      "Windows x64 Python worker, staged _stretch_v1.dll, 199 passed without skips. Then 4 focused checks passed including new test_shared_placement_archive. 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_seconds_warp_placements, test_seconds_warp_bounds and test_shared_curve_placements cover 32 OSTFP 1.2/2.0 round trips, Project and MetaData XSDs, exact tick/frame ranges, unchanged WAV bytes, linear and hold automation, clock and coverage errors.",
+      "examples/sdk/conversion-host/check_production_daw.py shared_curve_fixture and shared_warp_fixture, 4 inputs in both directions via temporary Studio tests/sdk_conversion.py harness and C++20 client. All 8 OSTFP 2.0/DAWproject outputs per host matched SDK bytes or SHA-256. Three-point warpSnapshot restoration tested in worker only."
+    ],
+    "limitations": "Resolved copies lose linked editing. Relative seconds parents and mixed local lanes remain restricted. Studio pins 6cd49f4f, native paths in MainComponent.cpp:4616,5307,5778-5786 remain. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check mixed local automation and nested recordings under relative seconds parents. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_shared_placement_archive Worker.test_seconds_warp_placements Worker.test_seconds_warp_bounds Worker.test_shared_curve_placements."
+  },
   "conversionNestedLaneReferencesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "cf89077c37886a363b1af1b01d46c2d0952d8143",
