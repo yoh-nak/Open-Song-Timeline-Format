@@ -1672,6 +1672,27 @@ python -m ostf_sdk.conversion_demo CLIENT INPUT.ostfp ostfp@2.0.0 dawproject@1.0
 
 [Pan](check_lane_pan.py) · [Volume](check_lane_volume.py) · [test_production_lane_automation](../../../sdk/python/tests/test_conversion_worker.py)
 
+<a id="mixed-clip-pan"></a>
+#### Mixed clip pan · クリップ内のパン補間 · Panorama mixto del clip · 片段内混合声像
+
+- 日本語　保持と直線が混在するパンは、直線化すると制御点の間で音の位置が変わります。トラックとクリップで許可を分け、対象チャンネルを確認してから確定します。元の補間を編集するには原本を残します。
+- English · Linearization changes pan between control points. Approve track and clip changes separately. Check affected channels before accepting. Preserve the original for editing.
+- Español · La conversión a líneas cambia el panorama entre puntos. Autorice por separado la pista y el clip. Revise los canales y conserve el original.
+- 中文　线性化会改变控制点之间的声像。分别授权轨道与片段操作，确认受影响的通道后再接受，并保留原件。
+
+Use `python -m ostf_sdk.conversion_demo CLIENT INPUT.dawproject dawproject@1.0 ostfp@2.0.0 --production-daw --ppq 960 --gain-automation --resolve-clip-timing --resolve-lane-automation --linearize-local-pan`.
+Review `LOCAL_PAN_LINEARIZED`, including the source path, parameter and channel ID, before repeating with `--accept-loss`.
+For track pan use `--linearize-mixed-pan` instead. Neither option changes gain.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_pan_clocks Worker.test_mixed_pan_scope`.
+The [mixed_pan_fixture](check_production_daw.py) uses two placements starting at ticks 1920 and 4800.
+
+| Control | First tick | Second tick |
+|---|---|---|
+| Clip peak at 0.75 seconds | 3230 | 5850 |
+| Clip peak at 0.75 beats | 2640 | 5520 |
+| Track endpoints at 0.5 and 2.5 seconds | 960 | 4280 |
+
 <a id="mixed-pan-tail"></a>
 #### Mixed pan and trailing points · パンの補間と末尾 · Panorama y duración · 声像与末尾
 

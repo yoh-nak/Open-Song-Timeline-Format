@@ -104,13 +104,14 @@ def capabilities(large=False):
             from ._clip_warp import backend
             route["options"] = [*route["options"], "renderRegions", "allowNoteOnly", "zeroGainAtMinus100Db", "gainAutomation"]
             if route["source"] == DAW:
+                route["mixedSecondsPan"] = True
                 route["audioLayoutSnapshot"] = True
                 route["secondsAutomation"] = True
                 route["localSecondsAutomation"] = True
                 route["warpSnapshot"] = True
                 route["audioLoopSnapshot"] = True
                 route["options"].extend(["drumChannels", "drumMapping", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "renderVolumeAutomation", "splitWarpMarkers",
-                                         "linearizeMixedPan", "extendAutomationTail"])
+                                         "linearizeMixedPan", "linearizeLocalPan", "extendAutomationTail"])
             if route["target"] == DAW:
                 route["options"].extend(["silenceMutedPrints", "mixSnapshot", "audioLoopSnapshot", "warpSnapshot", "audioLayoutSnapshot"])
                 route["mixSnapshotPan"] = ["step", "linear", "clear"]

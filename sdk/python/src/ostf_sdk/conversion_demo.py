@@ -43,6 +43,7 @@ def main():
     parser.add_argument("--resolve-clip-timing", action="store_true")
     parser.add_argument("--resolve-notes", action="store_true")
     parser.add_argument("--linearize-mixed-pan", action="store_true")
+    parser.add_argument("--linearize-local-pan", action="store_true")
     parser.add_argument("--extend-automation-tail", action="store_true")
     parser.add_argument("--gain-automation", action="store_true")
     parser.add_argument("--resolve-lane-automation", action="store_true")
@@ -232,6 +233,8 @@ def main():
             fields.setdefault("options", {})["resolveNotes"] = True
         if args.render_volume_automation:
             fields.setdefault("options", {})["renderVolumeAutomation"] = True
+        if args.linearize_local_pan:
+            fields.setdefault("options", {})["linearizeLocalPan"] = True
         if args.linearize_mixed_pan:
             fields.setdefault("options", {})["linearizeMixedPan"] = True
         if args.extend_automation_tail:

@@ -46,7 +46,8 @@ def merge_matching(spans, require):
 
 
 class LanePoints:
-    def __init__(self, root, require, charge, beat, seconds, stats):
+    def __init__(self, root, require, charge, beat, seconds, stats, local_changes):
+        self.local_changes = local_changes
         self.beat, self.seconds, self.stats = beat, seconds, stats
         self.cuts = list(tempo_changes(root)) if stats and stats.get("localCurves") else []
         self.require = require
@@ -82,6 +83,10 @@ class LanePoints:
                 times.append(Fraction(point.attrib["time"]))
                 values.append(Fraction(point.attrib["value"]))
                 modes.add(point.attrib["interpolation"])
+            if (self.local_changes is not None and parameter.tag == "Pan"
+                    and curve.get("unit") == "normalized" and modes == {"hold", "linear"}):
+                self.local_changes.setdefault(target, []).append(path)
+                modes = {"linear"}
             self.require(len(modes) == 1 and times[0] == 0,
                          "unsupported", "AUTOMATION_SHAPE", path)
             self.sources[curve] = times, values, modes.pop()

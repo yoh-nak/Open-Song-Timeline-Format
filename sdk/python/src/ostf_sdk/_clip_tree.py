@@ -111,7 +111,7 @@ def containers(root, timelines, require, resolve):
     return local_seconds
 
 
-def expand(root, clock, require, report, second_notes, timelines):
+def expand(root, clock, require, report, second_notes, timelines, local_changes):
     """Render the visible hierarchy to independent clips, retaining shared media paths."""
     beat, seconds = clock(root)
     visits, remaining = 32768, LIMIT
@@ -123,7 +123,7 @@ def expand(root, clock, require, report, second_notes, timelines):
         visits -= 1
         require(visits >= 0, "limit", "EXPANSION", path)
 
-    automation = LanePoints(root, require, charge, beat, seconds, report.get("secondsAutomation"))
+    automation = LanePoints(root, require, charge, beat, seconds, report.get("secondsAutomation"), local_changes)
     locations = {node: f"project.xml//Points[{i}]" for i, node in enumerate(root.iter("Points"), 1)}
 
     def require_space(curve, path):

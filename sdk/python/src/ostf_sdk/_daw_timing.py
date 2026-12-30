@@ -102,7 +102,7 @@ def lane_clocks(root, require):
     return count
 
 
-def _second_curves(root, curves, clock, referenced, require):
+def _second_curves(root, curves, clock, referenced, require, linearize_pan):
     """Map absolute automation to beats, preserving affine segments in real time."""
     beat, seconds = clock(root)
     cuts = [seconds(at) for at in tempo_changes(root)]
@@ -113,6 +113,7 @@ def _second_curves(root, curves, clock, referenced, require):
             if lane.get("id") not in referenced:
                 allowed.update(lane.findall("Points"))
     local = set(root.findall(".//Clip//Points"))
+    pan_ids = {p.get("id") for p in root.findall("Structure/Track/Channel/Pan")} if linearize_pan else set()
     stats = dict(curves=len(curves), points=0, inserted=0)
     for i, curve in enumerate(curves, 1):
         path = f"project.xml//Points[@timeUnit='seconds'][{i}]"
@@ -125,7 +126,10 @@ def _second_curves(root, curves, clock, referenced, require):
         require(curve in allowed, "unsupported", "LOCAL_SECONDS_POINTS", path)
         points = curve.findall("RealPoint")
         modes = {p.get("interpolation") for p in points}
-        require(len(modes) == 1, "unsupported", "INTERPOLATION", path)
+        # Mixed track pan is linearized on the destination tick grid. Keep its
+        # original control points and let production report the lost holds.
+        mixed_pan = curve.get("unit") == "normalized" and curve.find("Target").get("parameter") in pan_ids
+        require(len(modes) == 1 or mixed_pan, "unsupported", "INTERPOLATION", path)
         stats["points"] += len(points)
         require(stats["points"] + stats["inserted"] <= 32768, "limit", "EXPANSION", path)
         output = []
@@ -151,7 +155,8 @@ def _second_curves(root, curves, clock, referenced, require):
     return stats
 
 
-def inspect(root, clock, require, *, resolve=False, lane_automation=False, resolve_notes=False):
+def inspect(root, clock, require, *, resolve=False, lane_automation=False, resolve_notes=False,
+            linearize_pan=False, local_changes=None):
     """Validate references even on passthrough. Expand only on explicit request."""
     lane_count = 0
     if root.find(".//Lanes[@timeUnit='seconds']") is not None:
@@ -281,7 +286,7 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
         result["secondsLanes"] = lane_count
     curves = root.findall(".//Points[@timeUnit='seconds']")
     if curves:
-        result["secondsAutomation"] = (_second_curves(root, curves, clock, referenced, require)
+        result["secondsAutomation"] = (_second_curves(root, curves, clock, referenced, require, linearize_pan)
                                        if resolve else dict(curves=len(curves)))
     lane_seconds = [n for n in root.findall(".//Lanes/Notes") if n.get("timeUnit") == "seconds"]
     if lane_seconds and resolve:
@@ -303,7 +308,7 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
     if nested or warp_loops or seconds_fades or direct or overrides:
         result.update(nestedClips=nested, warpLoops=warp_loops)
         if resolve:
-            result["expandedClips"] = _clip_tree.expand(root, clock, require, result, second_notes, timelines)
+            result["expandedClips"] = _clip_tree.expand(root, clock, require, result, second_notes, timelines, local_changes)
             if second_notes["clips"]:
                 result["secondNotes"] = second_notes
     return result

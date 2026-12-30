@@ -98,7 +98,7 @@ def _route_envelopes(root, require, info, issues):
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "gainAutomation", "renderVolumeAutomation", "splitWarpMarkers", "linearizeMixedPan", "extendAutomationTail"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "gainAutomation", "renderVolumeAutomation", "splitWarpMarkers", "linearizeMixedPan", "linearizeLocalPan", "extendAutomationTail"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     zero_floor = zero_gain_policy(opts, require)
@@ -129,6 +129,12 @@ def convert(req, data, budget, require):
     local_curves = opts.get("resolveLaneAutomation", False)
     require(type(local_curves) is bool, "invalid", "OPTION", "/options/resolveLaneAutomation")
     require(not local_curves or flatten, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
+    linearize = opts.get("linearizeMixedPan", False)
+    local_pan = opts.get("linearizeLocalPan", False)
+    require(type(linearize) is bool, "invalid", "OPTION", "/options/linearizeMixedPan")
+    require(type(local_pan) is bool, "invalid", "OPTION", "/options/linearizeLocalPan")
+    require(not local_pan or local_curves, "unsupported", "RESOLVE_LANE_AUTOMATION", "/options/resolveLaneAutomation")
+    local_changes = {} if local_pan else None
     lane_count = clip_timing.lane_clocks(root, require)
     require(flatten or (not lane_count and root.find(".//Points[@timeUnit='seconds']") is None), "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     stops = score_daw.note_stops(root, require, notes=opts.get("resolveNotes") is True,
@@ -139,7 +145,8 @@ def convert(req, data, budget, require):
     timing_info = {}
     if flatten:
         timing_info = clip_timing.inspect(root, archive.step_clock, require, resolve=True,
-                                          lane_automation=local_curves, resolve_notes=opts.get("resolveNotes") is True)
+                                          lane_automation=local_curves, resolve_notes=opts.get("resolveNotes") is True,
+                                          linearize_pan=linearize, local_changes=local_changes)
         for key, code in (("panTargets", "MATERIALIZED_PAN"), ("volumeTargets", "MATERIALIZED_VOLUME"), ("mergedTargets", "MERGED_AUTOMATION")):
             if key in timing_info:
                 issues.append(dict(code=code, path="/project/Arrangement/Lanes"))
@@ -173,9 +180,7 @@ def convert(req, data, budget, require):
         layouts = {}
     gain_curves = opts.get("gainAutomation", False)
     require(type(gain_curves) is bool, "invalid", "OPTION", "/options/gainAutomation")
-    linearize = opts.get("linearizeMixedPan", False)
     extend_tail = opts.get("extendAutomationTail", False)
-    require(type(linearize) is bool, "invalid", "OPTION", "/options/linearizeMixedPan")
     require(type(extend_tail) is bool, "invalid", "OPTION", "/options/extendAutomationTail")
     mixed = []
     pan_targets, gain_targets, automation = {}, {}, []
@@ -298,6 +303,11 @@ def convert(req, data, budget, require):
                     "unsupported", "AUTOMATION", path)
             points = curve.findall("RealPoint")
             modes = {p.get("interpolation") for p in points}
+            if not gain and local_changes and target in local_changes:
+                mixed.append(channel)
+                for location in local_changes[target]:
+                    issues.append(dict(code="LOCAL_PAN_LINEARIZED", path=location,
+                                       parameter=target, channelId=channel))
             if not gain and linearize and modes == {"hold", "linear"}:
                 mixed.append(channel)
                 issues.append(dict(code="PAN_LINEARIZED", path=path+"/Points",

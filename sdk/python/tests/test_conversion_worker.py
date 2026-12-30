@@ -1895,6 +1895,78 @@ class Worker(unittest.TestCase):
         parent.set("loopEnd", "2.000001")
         self.failure(req, packed(), "limit", "EXPANSION")
 
+    def test_mixed_pan_clocks(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            common = dict(profile="production-daw-v1", gainAutomation=True)
+            back = dict(source=fmt, target=worker.DAW, options=common)
+            for local, beat in ((False, False), (True, False), (True, True)):
+                for inherited in (False, True):
+                    raw = case.mixed_pan_fixture(local=local, inherited=inherited, beat=beat)
+                    opts = dict(common, ppq=960, resolveClipTiming=True, resolveLaneAutomation=True)
+                    req = dict(source=worker.DAW, target=fmt, options=opts)
+                    error = "AUTOMATION_SHAPE" if local else "INTERPOLATION"
+                    self.failure(req, raw, "unsupported", error)
+                    option = "linearizeLocalPan" if local else "linearizeMixedPan"
+                    other = "linearizeMixedPan" if local else "linearizeLocalPan"
+                    self.failure(dict(req, options=dict(opts, **{other: True})), raw, "unsupported", error)
+                    opts[option] = True
+                    h, pack = convert(req, raw)
+                    code = "LOCAL_PAN_LINEARIZED" if local else "PAN_LINEARIZED"
+                    warning, = [w for w in h["warnings"] if w["code"] == code]
+                    self.assertEqual(warning["parameter"], "curvePan")
+                    self.assertIn("Points", warning["path"])
+                    self.assertEqual(h["report"]["linearizedPanChannels"], [warning["channelId"]])
+                    self.assertIn("held segments in mixed pan curves", h["report"]["notPreserved"])
+                    _, daw = convert(back, pack)
+                    del opts[option]
+                    h, again = convert(req, daw)
+                    self.assertNotIn("linearizedPanChannels", h["report"])
+                    case.verify(pack, again)
+                    with ZipFile(BytesIO(pack)) as z, ZipFile(BytesIO(again)) as replayed:
+                        rows = json.loads(z.read("session.json"))["automation"]
+                        self.assertEqual(rows, json.loads(replayed.read("session.json"))["automation"])
+                    pan, = [r for r in rows if r["target"]["parameter"] == "pan"]
+                    self.assertEqual(pan["interpolation"], "linear")
+                    self.assertEqual(pan["target"]["channelId"], warning["channelId"])
+                    if not local:
+                        self.assertEqual(pan["points"], [dict(atTick=960, value=-.75), dict(atTick=4280, value=.75)])
+                    else:
+                        peak = [p["atTick"] for p in pan["points"] if p["value"] == .5]
+                        self.assertEqual(peak, [2640, 5520] if beat else [3230, 5850])
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        schema = etree.XMLSchema(etree.parse(str(Path(os.environ["OSTF_DAWPROJECT_XSD"])/"Project.xsd")))
+                        for source in (raw, daw):
+                            with ZipFile(BytesIO(source)) as z:
+                                schema.assertValid(etree.fromstring(z.read("project.xml")))
+
+    def test_mixed_pan_scope(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.mixed_pan_fixture(local=True)
+        opts = dict(profile="production-daw-v1", gainAutomation=True, ppq=960, resolveClipTiming=True,
+                    linearizeLocalPan=1)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=opts)
+        self.failure(req, data, "invalid", "OPTION")
+        opts["linearizeLocalPan"] = True
+        self.failure(req, data, "unsupported", "RESOLVE_LANE_AUTOMATION")
+        opts.update(resolveLaneAutomation=True, linearizeMixedPan=True)
+        for local in (False, True):
+            raw = case.mixed_pan_fixture(local=local)
+            model = worker.archive_model.unpack(raw, worker.require)
+            _, root = worker.archive_model.pack(model, worker.require)
+            root.find(".//Points[@unit='decibel']/RealPoint").set("interpolation", "hold")
+            model["project"] = worker.archive_model.tree(root)
+            self.failure(req, worker.archive_model.pack(model, worker.require)[0], "unsupported",
+                         "AUTOMATION_SHAPE" if local else "INTERPOLATION")
+        for mode in ("hold", "linear"):
+            h, _ = convert(req, case.local_seconds_fixture(mode=mode))
+            self.assertNotIn("linearizedPanChannels", h["report"])
+
     def test_local_seconds_passes(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

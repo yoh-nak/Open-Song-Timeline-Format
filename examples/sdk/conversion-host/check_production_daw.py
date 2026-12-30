@@ -218,6 +218,20 @@ def nested_gate_fixture(*, score_only=False, routed=False, derived=False, loop=F
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def mixed_pan_fixture(*, local=False, inherited=True, beat=False):
+    """A mixed pan curve plus an independent uniform volume curve."""
+    source = local_seconds_fixture if local else seconds_automation_fixture
+    data = source(inherited=inherited, mode="linear")
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    pan = root.find(".//Points[@unit='normalized']")
+    if beat:
+        pan.set("timeUnit", "beats")
+    pan[1].set("interpolation", "hold")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def local_seconds_fixture(*, inherited=True, mode="linear"):
     """Repeat one seconds-based envelope on both sides of a tempo change."""
     from xml.etree import ElementTree as ET
