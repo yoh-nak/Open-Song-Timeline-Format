@@ -1317,6 +1317,36 @@ or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
 
+<a id="seconds-note-placement"></a>
+#### Seconds and beats · 秒単位の配置と拍単位の音符 · Segundos y pulsos · 秒与拍
+
+- 日本語　秒単位で配置したクリップに拍単位の音符があるときは、開始と終了の各時点をテンポ表で拍に換算します。音の終了後もクリップ末尾まで無音を残します。再書き出しでは配置も拍単位になります。
+- English · Convert each endpoint of a seconds-based placement through the tempo map. Beat notes can stop before the clip ends. The silent tail remains and re-export uses beat positions.
+- Español · Ambos extremos del clip en segundos se convierten a pulsos con el mapa de tempo. Se conserva el silencio final y se exportan posiciones en pulsos.
+- 中文　按速度表分别将片段的起点和终点从秒换算成拍。音符结束后保留片段末尾的静音，再次导出时位置以拍为单位。
+
+Check `secondsNotePlacements` for DAWproject 1.0 import. Use `--score-daw --ppq 960`
+for Core 6 or `--production-daw --ppq 960 --resolve-clip-timing --resolve-notes`
+for OSTFP 1.2/2.0. Direct Clips use `timeUnit="seconds"`, each Clip declares
+`contentTimeUnit="beats"`, and Notes use beats. Nested seconds groups and
+seconds-based note content are outside this example. Preserve the input
+for the original units and shared editing.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_daw_seconds_note_windows Worker.test_daw_seconds_note_edges`.
+The [seconds_note_fixture example](check_production_daw.py) changes from
+120 to 87.5 BPM at 1.5 s. A 1 s clip from 1.25 s spans 480 ticks before
+the change and 1050 after it. The table shows measured ticks at 960 PPQ.
+
+| Placement | Start | Duration | Audible intervals relative to start |
+|---|---:|---:|---|
+| 1.25 s, duration 1 s | 2400 | 1530 | [0,480) |
+| 1.25 s, one beat inferred from playback bounds | 2400 | 960 | [0,960), [480,960) |
+| 2.7 s, duration 1.8 s, last loop pass | 4560 | 2520 | [1920,2520), [1920,2400) |
+
+For an editable loop, pass back the checked cursor snapshot as described
+in [loop playback](#daw-loop-cursor). The existing tick diagrams still
+apply after placement conversion.
+
 <a id="shared-note-stops"></a>
 #### Shared notes · 共有音符の再生範囲 · Notas compartidas · 共享音符
 

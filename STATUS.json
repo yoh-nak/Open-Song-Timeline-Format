@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSecondsNotePlacementV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "388a840cd9a5a324073822fb07f88e4679304f2c",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "912a8c7c0350b2c5e78989f84d85f241a1ecfb8da84234b8790a62e7cdb5e19e",
+    "localImportZipSha256": "7d12e45af1a055a15ebe532d12074ac7b3f0ea0e9df32b607fd042ab8c621b1a",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_score_daw.py, _daw_timing.py and conversion_worker.py support secondsNotePlacements. Map direct seconds-group endpoints through held tempo changes, with explicit beat note content and independently bounded playStop. No release.",
+    "checks": [
+      "Windows x64 wheel: 167 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_daw_seconds_note_windows compared 12 Core 6 and OSTFP 1.2/2.0 cases with inferred and explicit durations, shared beat notes, truncated loops, cursor replay and XSD checks. Additional Worker.test_daw_seconds_note_edges passed at tempo boundary plus or minus one tick, OFF_GRID and AMBIGUOUS_CLOCK.",
+      "examples/sdk/conversion-host/check_production_daw.py seconds_note_fixture: eight isolated host and C++20 import/export comparisons matched SDK. 1.25 to 2.25 seconds maps to ticks 2400 to 3930 at 960 PPQ, 120 to 87.5 BPM. Compared Studio src/ui/DawProject.cpp:383-449."
+    ],
+    "remaining": "Re-export places notes in beats. Shared editing, nested seconds groups and seconds-based note content not covered. Studio pins 6cd49f4f and still uses native writers in MainComponent.cpp:5778-5786. GUI, external DAW and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check nested clip timing and track routing across tempo steps."
+  },
   "conversionSharedNoteStopsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d99df566b60f9dc28b39f1723c83da8cb3b55e4e",

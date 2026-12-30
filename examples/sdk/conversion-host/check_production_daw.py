@@ -151,6 +151,31 @@ def shared_note_fixture(*, score_only=False, nested=False, loop=False, forward=F
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def seconds_note_fixture(*, score_only=False, loop=False, derived=False):
+    """Shared beat notes at 1.25 and 2.7 seconds. Tempo changes at 1.5 seconds."""
+    data = shared_note_fixture(score_only=score_only)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    clips = root.find("Arrangement/Lanes/Lanes/Clips")
+    # Keep the generated silent end marker on the beat clock.
+    if len(clips) > 2:
+        from xml.etree import ElementTree as ET
+        spacer = ET.SubElement(root.find("Arrangement/Lanes/Lanes"), "Clips")
+        spacer.extend(clips[2:])
+        del clips[2:]
+    clips.set("timeUnit", "seconds")
+    first, second = clips[:2]
+    first.attrib.update(time="1.25", duration="1", contentTimeUnit="beats")
+    second.attrib.update(time="2.7", duration="1.8", contentTimeUnit="beats")
+    if loop:
+        second.attrib.update(loopStart="1.25", loopEnd="2.25")
+    if derived:
+        first.set("playStop", "1.75")
+        del first.attrib["duration"]
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def add_pan(session):
     session["automation"] = [
         dict(id=f"pan{i}", target=dict(kind="channel", channelId=key, parameter="pan"),

@@ -369,11 +369,13 @@ def note_stops(root, require, *, notes=True, loops=True):
     if copies:
         counts["references"] = copies
     shared = {c.get("reference") for c in root.iter("Clip") if "reference" in c.attrib}
+    beat_at = None
     direct = set(root.findall("Arrangement/Lanes/Lanes/Clips"))
     for i, group in enumerate(root.iter("Clips")):
         if group not in direct and not notes:
             continue
-        if group.get("timeUnit", "beats") != "beats":
+        seconds = group.get("timeUnit") == "seconds"
+        if seconds and (group not in direct or not notes):
             continue
         for j, clip in enumerate(group.findall("Clip")):
             events = clip.find("Notes")
@@ -387,21 +389,34 @@ def note_stops(root, require, *, notes=True, loops=True):
             path = f"project.xml//Clips[{i+1}]/Clip[{j+1}]"
             left = Fraction(clip.get("playStart", "0"))
             stop = Fraction(clip.get("playStop"))
+            require(stop > left, "invalid", "PLAY_STOP", path)
+            if seconds:
+                require(clip.get("contentTimeUnit") == "beats", "unsupported", "AMBIGUOUS_CLOCK", path)
+                if beat_at is None:
+                    beat_at, time_at = archive.step_clock(root)
+                at_seconds = Fraction(clip.get("time"))
+                at_beat = beat_at(at_seconds)
+                counts["secondsPlacements"] = counts.get("secondsPlacements", 0) + 1
+                issues.setdefault("NOTE_SECONDS_PLACEMENT", path)
             if "duration" not in clip.attrib:
-                require(stop > left, "invalid", "PLAY_STOP", path)
-                clip.set("duration", decimal(stop-left))
+                span = stop-left
+                duration = time_at(at_beat+span)-at_seconds if seconds else span
+                clip.set("duration", decimal(duration))
                 counts["derivedDuration"] += 1
+            else:
+                duration = Fraction(clip.get("duration"))
+                # The endpoints can lie on opposite sides of a tempo change.
+                span = beat_at(at_seconds+duration)-at_beat if seconds else duration
             del clip.attrib["playStop"]
             if loop:
                 # A loop runs to the clip end, not the first pass's playStop.
                 counts["looped"] += 1
                 issues.setdefault("LOOP_STOP_RESOLVED", path)
                 continue
-            require(stop > left, "invalid", "PLAY_STOP", path)
             counts["bounded"] += 1
             issues.setdefault("NOTE_STOP_RESOLVED", path)
             # Keep the outer duration for layout. resolve_notes handles playStart.
-            right = min(stop, left + Fraction(clip.get("duration")))
+            right = min(stop, left + span)
             kept = []
             for event in events:
                 at = Fraction(event.get("time"))
@@ -422,6 +437,8 @@ def report_note_stops(report, stops, warn):
     counts, issues = stops
     if issues:
         report["notePlayStops"] = counts
+        if counts.get("secondsPlacements"):
+            report["notPreserved"].append("seconds-based note placement")
         if counts.get("references"):
             report["notPreserved"].append("shared note references")
         if counts["bounded"] or counts["looped"]:
@@ -436,9 +453,13 @@ def loop_candidates(root, ppq):
     if (len(clips) != len(root.findall("Arrangement/Lanes/Lanes/Clips/Clip"))
             or root.find(".//Lanes/Notes") is not None
             or any("reference" in clip.attrib or "playStop" in clip.attrib for clip in clips)
+            or any("track" in node.attrib for node in root.iter("Clips"))
             or any("track" in node.attrib or node.get("timeUnit", "beats") != "beats"
-                   for tag in ("Notes", "Clips") for node in root.iter(tag))):
+                   for node in root.iter("Notes"))):
         return {}
+    seconds = {c for g in root.iter("Clips") if g.get("timeUnit") == "seconds" for c in g}
+    if seconds:
+        beat_at, _ = archive.step_clock(root)
     candidates = {}
     for i, clip in enumerate(clips):
         if "loopEnd" not in clip.attrib or clip.find("Notes") is None:
@@ -455,7 +476,12 @@ def loop_candidates(root, ppq):
             window = dict(startTick=start, periodTicks=stop-start) if start else stop
             if play:
                 window = dict(startTick=start, periodTicks=stop-start, playTick=play)
-            candidates[i] = (window, clip.get("time"), clip.get("duration"))
+            at, length = clip.get("time"), clip.get("duration")
+            if clip in seconds:
+                pos = Fraction(at)
+                at = beat_at(pos)
+                length = beat_at(pos + Fraction(length)) - at
+            candidates[i] = (window, at, length)
     return candidates
 
 

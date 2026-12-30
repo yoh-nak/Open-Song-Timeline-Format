@@ -1667,6 +1667,84 @@ class Worker(unittest.TestCase):
         self.assertNotIn("noteLoopCursorSnapshot", h["report"])
         self.assertIn("NOTE_LOOP_SNAPSHOT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
 
+    def test_daw_seconds_note_windows(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+            from check_score_daw import projection
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            core = fmt == worker.CORE
+            profile = "score-daw-v1" if core else "production-daw-v1"
+            opts = dict(profile=profile, ppq=960)
+            if not core:
+                opts.update(resolveClipTiming=True, resolveNotes=True)
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            for loop in (False, True):
+                for derived in (False, True):
+                    source = case.seconds_note_fixture(score_only=core, loop=loop, derived=derived)
+                    meta, result = convert(req, source)
+                    stats = meta["report"]["notePlayStops"]
+                    self.assertEqual((stats["secondsPlacements"], stats["derivedDuration"]), (2, int(derived)))
+                    self.assertIn("NOTE_SECONDS_PLACEMENT", {w["code"] for w in meta["warnings"]})
+                    raw = result
+                    if not core:
+                        with ZipFile(BytesIO(result)) as z:
+                            raw = z.read("score.ostf")
+                    first, second = json.loads(raw)["tracks"][0]["clips"]
+                    # 0.25 s at 120 bpm + 0.75 s at 87.5 bpm, 960 PPQ.
+                    self.assertEqual((first["start"], first["duration"]), (2400, 960 if derived else 1530))
+                    self.assertEqual((second["start"], second["duration"]), (4560, 2520))
+                    def gates(clip):
+                        return [(n["start"], n["duration"]) for n in clip["notes"]]
+                    self.assertEqual(gates(first), [(0, 960), (480, 480)] if derived else [(0, 480)])
+                    expected = [(0, 720), (0, 480)]
+                    export = dict(profile=profile)
+                    if loop:
+                        expected.extend([(960, 720), (960, 480), (1920, 600), (1920, 480)])
+                        export["noteLoopSnapshot"] = meta["report"]["noteLoopCursorSnapshot"]
+                    self.assertEqual(gates(second), expected)
+                    _, daw = convert(dict(source=fmt, target=worker.DAW, options=export), result)
+                    _, again = convert(req, daw)
+                    if core:
+                        self.assertEqual(projection(result), projection(again))
+                    else:
+                        case.verify(result, again)
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for data in (source, daw):
+                            with ZipFile(BytesIO(data)) as z:
+                                for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                    etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
+    def test_daw_seconds_note_edges(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        source = case.seconds_note_fixture(score_only=True)
+        model = worker.archive_model.unpack(source, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        clip = root.find("Arrangement/Lanes/Lanes/Clips/Clip")
+        req = dict(source=worker.DAW, target=worker.CORE, options=dict(profile="score-daw-v1", ppq=960))
+
+        def candidate():
+            model["project"] = worker.archive_model.tree(root)
+            return worker.archive_model.pack(model, worker.require)[0]
+
+        # Started at 2400, before the tempo step at tick 2880. Clip ends
+        # just before, exactly at or just after that step.
+        for delta in (-1, 0, 1):
+            clip.set("duration", str(0.25 + delta/(1920 if delta < 0 else 1400)))
+            _, out = convert(req, candidate())
+            first = json.loads(out)["tracks"][0]["clips"][0]
+            self.assertEqual(first["duration"], 480+delta)
+            self.assertEqual(first["notes"][0]["duration"], min(480, 480+delta))
+        clip.set("duration", "0.2501")
+        self.failure(req, candidate(), "unsupported", "OFF_GRID")
+        clip.set("duration", "1")
+        del clip.attrib["contentTimeUnit"]
+        self.failure(req, candidate(), "unsupported", "AMBIGUOUS_CLOCK")
+
     def test_daw_shared_note_stops(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -98,9 +98,10 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False):
                 span = Fraction(clip.attrib["playStop"]) - Fraction(clip.get("playStart", "0"))
                 require(span > 0, "invalid", "PLAY_STOP", path)
                 if "loopStart" in clip.attrib:
-                    # The archive can carry both fields. Only the direct beat
+                    # The archive can carry both fields. Only the beat-content
                     # note importer resolves their precedence before flattening.
-                    require(not resolve and not in_seconds and content.tag == "Notes"
+                    require(not resolve and (not in_seconds or clip.get("contentTimeUnit") == "beats")
+                            and content.tag == "Notes"
                             and content.get("timeUnit", "beats") == "beats",
                             "unsupported", "LOOP_STOP", path)
                     continue
