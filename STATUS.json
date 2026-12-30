@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNestedTrackAutomationLayoutsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "20e1eca822231f89cc7114f944cea16dd575b2dc",
+    "localImportZipSha256": "d15e56f6fc0e4417286b5a97023a957196b8666839f316d293242af4ff04d320",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _production_timing.py, _production_daw.py and conversion_worker.py support nestedTrackAutomationLayouts on DAWproject 1.0 production import to OSTFP 1.2/2.0. Restore nested envelopes on shared WAV lanes with optional channel-qualified outer targets in audioLayoutSnapshot. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. An initial run exposed 16 shared audio cases without snapshots. Fixed by allowing Clips in shared lane definitions and excluding referenced clocks from absolute automation. Rechecked 227 tests in three partitions without skips. test_nested_track_automation_layouts checks 64 combinations with both XSDs, exact session bytes, inherited clocks and altered timing. test_outgoing_track_curve verifies remote pan and dB gain, missing, self and clip-local qualified targets across both editions. Both capabilities and 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py track_curve_fixture(nested=True) via temporary Studio tests/sdk_conversion.py harness and C++20 client, 4 cases both directions OSTFP 2.0, 8 outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "Original lane restoration requires a captured shared WAV source. Other envelopes move to parameter owner. No clip track overrides. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check source layout preservation for envelopes on note lanes. Run python sdk/python/tests/test_conversion_worker.py Worker.test_nested_track_automation_layouts Worker.test_outgoing_track_curve Worker.test_shared_audio_layouts."
+  },
   "conversionTrackAutomationLayoutsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0703d9bcdb8c6f7506192213eb246446cfe6e32d",

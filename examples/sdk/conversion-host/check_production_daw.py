@@ -412,7 +412,7 @@ def mixed_lane_fixture(*, forward=False, seconds=True, mode="linear", trim=False
     return worker.archive_model.pack(model, worker.require)[0]
 
 
-def track_curve_fixture(*, forward=False, relative=False, mode="linear", routed=False, pan=False):
+def track_curve_fixture(*, forward=False, relative=False, mode="linear", routed=False, pan=False, nested=False):
     """Combine a shared clip curve with an independent envelope crossing the tempo change."""
     data = mixed_lane_fixture(forward=forward, relative=relative, mode=mode)
     model = worker.archive_model.unpack(data, worker.require)
@@ -426,6 +426,11 @@ def track_curve_fixture(*, forward=False, relative=False, mode="linear", routed=
     if routed:
         lane = root.find("Arrangement/Lanes/Lanes")
         curve.set("timeUnit", "seconds")
+    if nested:
+        from xml.etree import ElementTree as ET
+        curve.attrib.pop("timeUnit", None)
+        parent = ET.SubElement(lane, "Lanes", timeUnit="seconds", id="envelopes")
+        lane = ET.SubElement(parent, "Lanes", id="control")
     lane.append(curve)
     model["project"] = worker.archive_model.tree(root)
     return worker.archive_model.pack(model, worker.require)[0]

@@ -1361,13 +1361,33 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="nested-track-layout"></a>
+#### Nested envelopes · 入れ子の制御曲線 · Curvas anidadas · 嵌套曲线
+
+- 日本語　共有録音のレーン内にある制御曲線は、親レーンから秒単位の時刻を引き継ぎます。別トラックを制御する場合も、制御元が復元対象の共有録音なら元の階層に戻します。それ以外は制御先にまとめます。
+- English · Envelope groups inherit the parent clock. Cross-track curves from a restored shared WAV lane keep their source hierarchy. Other routed curves move to the owner.
+- Español · Las curvas heredan el reloj del grupo. Si parten de un carril WAV compartido restaurado, conservan su jerarquía aunque controlen otra pista. Las demás se guardan en el destino.
+- 中文　嵌套曲线继承父级时间单位。来自可恢复共享录音通道的跨轨曲线保留原有层级，其他跨轨曲线写入目标轨道。
+
+Check `nestedTrackAutomationLayouts` on DAWproject import and use the [track options](#track-automation-layout).
+Use the same worker for export. Older workers can reject qualified targets.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_track_automation_layouts Worker.test_outgoing_track_curve`.
+
+| Source | Snapshot | Export |
+|---|---|---|
+| `track_curve_fixture(nested=True)` | `envelopes / control / Volume` | 0, 0.5, 2.5 s |
+| Pan routed from shared WAV to first channel | `envelopes / control / Pan@strip1` | Original group, new first-channel parameter ID |
+
+Only outer envelopes can use a channel suffix. Clip targets stay local. An unavailable destination returns `LAYOUT_TARGET`.
+The timing table below also applies to the nested example.
+
 <a id="track-automation-layout"></a>
 #### Track and clip automation · トラックとクリップの制御 · Automatización de pista y clip · 轨道和片段自动化
 
-- 日本語　共有クリップでパン、トラックで音量を動かす場合と、その逆に対応します。別トラックからの制御は制御先に拍単位でまとめます。元の表示位置は復元しません。
-- English · Pair clip pan with track gain or vice versa. A routed track curve moves to its target in beats. Its original lane placement is lost.
-- Español · Combine panorama del clip con ganancia de pista o viceversa. La curva entre pistas se guarda en pulsos en su destino. Se pierde su ubicación original.
-- 中文　共享片段控制声像，轨道控制增益，也可反过来。跨轨曲线按拍写入目标轨道，原显示位置不保留。
+- 日本語　共有クリップでパン、トラックで音量を動かす場合と、その逆に対応します。共有録音の復元範囲外からの制御は制御先に拍単位でまとめます。
+- English · Pair clip pan with track gain or vice versa. Curves from outside the restored layout move to the target in beats.
+- Español · Combine panorama del clip con ganancia de pista o viceversa. Las curvas externas al grupo restaurado se guardan en pulsos en el destino.
+- 中文　共享片段控制声像，轨道控制增益，也可反过来。恢复范围外的跨轨曲线按拍写入目标轨道。
 
 Check `trackAutomationLayouts` on the import route. Use the [same snapshot options](#shared-automation-layout) with
 `check_production_daw.track_curve_fixture()`. The two curves must address distinct controls.

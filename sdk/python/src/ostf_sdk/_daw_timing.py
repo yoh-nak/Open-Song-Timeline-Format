@@ -180,16 +180,25 @@ def lane_clocks(root, require):
     return count, split
 
 
+def outer_lanes(lane, referenced=()):
+    """Visit arrangement lanes without crossing a clip or a reusable timeline."""
+    pending = [lane]
+    while pending:
+        node = pending.pop()
+        if node.get("id") not in referenced:
+            yield node
+            pending.extend(reversed(node.findall("Lanes")))
+
+
 def _second_curves(root, curves, clock, referenced, require, linearize_pan):
     """Map absolute automation to beats, preserving affine segments in real time."""
     beat, seconds = clock(root)
     cuts = [seconds(at) for at in tempo_changes(root)]
     allowed = set()
     arrangement = root.find("Arrangement/Lanes")
-    if arrangement is not None and arrangement.get("id") not in referenced:
-        for lane in (arrangement, *arrangement.findall("Lanes")):
-            if lane.get("id") not in referenced:
-                allowed.update(lane.findall("Points"))
+    if arrangement is not None:
+        for lane in outer_lanes(arrangement, referenced):
+            allowed.update(lane.findall("Points"))
     local = set(root.findall(".//Clip//Points"))
     pan_ids = {p.get("id") for p in root.findall("Structure/Track/Channel/Pan")} if linearize_pan else set()
     stats = dict(curves=len(curves), points=0, inserted=0)

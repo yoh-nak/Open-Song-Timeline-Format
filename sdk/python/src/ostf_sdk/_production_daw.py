@@ -508,7 +508,7 @@ def convert(req, data, score, path, budget, require):
         require(not edits, "unsupported", "LAYOUT_RENDER", "/options/audioLayoutSnapshot")
         meta["report"]["restoredAudioLayouts"] = timing.restore_layout(
             opts["audioLayoutSnapshot"], data, root, model, targets, ppq, large, require,
-            loop_snapshot="audioLoopSnapshot" in opts, warp_snapshot="warpSnapshot" in opts)
+            strips=strips, loop_snapshot="audioLoopSnapshot" in opts, warp_snapshot="warpSnapshot" in opts)
     if "warpSnapshot" in opts:
         require(not edits, "unsupported", "WARP_RENDER", "/options/warpSnapshot")
         meta["report"]["restoredWarps"] = timing.restore_warps(

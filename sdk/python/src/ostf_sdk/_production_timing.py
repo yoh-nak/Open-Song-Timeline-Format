@@ -9,7 +9,7 @@ from hashlib import sha256
 from xml.etree import ElementTree as ET
 
 from . import _arrangement_archive as archive
-from ._daw_timing import inspect as inspect_timing, warp_window
+from ._daw_timing import inspect as inspect_timing, outer_lanes, warp_window
 from ._clip_render import render_clips
 from ._dawproject import beat
 from ._legacy_production import Window
@@ -86,7 +86,12 @@ def _shared_lane(lane):
         return False
     ids = {node.get("id"): node.tag for node in lane.iter() if node.get("id")}
     shared = False
-    local = set(lane.findall(".//Clip//Points")) | set(lane.findall("Points"))
+    local = set(lane.findall(".//Clip//Points"))
+    # Shared timeline definitions can themselves contain Clips. Their points
+    # cannot be assumed to use absolute time when the lane is referenced.
+    referenced = {n.get("reference") for n in lane.iter("Clip") if n.get("reference")}
+    for group in outer_lanes(lane, referenced):
+        local.update(group.findall("Points"))
     for node in lane.iter():
         if node.tag == "Points" and node not in local:
             return False
@@ -114,27 +119,24 @@ def capture_shared_lanes(root):
     counts = Counter(lane.get("track") for lane in lanes)
     controls = {track.get("id"): {key: role for role, key in _lane_controls(track).items()}
                 for track in root.findall("Structure/Track")}
-    known = {key for mapping in controls.values() for key in mapping}
+    owners = {key: (track, role) for track, mapping in controls.items() for key, role in mapping.items()}
     for lane in lanes:
         track = lane.get("track")
         if not track or counts[track] != 1 or lane.find(".//Clip[@reference]") is None:
             continue
         candidate = deepcopy(lane)
         del candidate.attrib["track"]
-        # Outer curves addressed to another track are exported on their owner.
-        for curve in candidate.findall("Points"):
-            key = curve.find("Target").get("parameter")
-            if key in known and key not in controls.get(track, {}):
-                candidate.remove(curve)
         if not _shared_lane(candidate):
             continue
-        # Store roles instead of transient parameter IDs. Never rebind a
-        # reference to a parameter owned by another channel.
+        # Only absolute track envelopes can address a different channel.
+        outer = {target for group in outer_lanes(candidate) for target in group.findall("Points/Target")}
         for target in candidate.iter("Target"):
-            role = controls.get(track, {}).get(target.get("parameter"))
-            if not role:
+            owner, role = owners.get(target.get("parameter"), (None, None))
+            if not role or (owner != track and target not in outer):
                 break
             target.set("parameter", role)
+            if owner != track:
+                target.set("owner", owner)
         else:
             layouts[track] = candidate
     return layouts
@@ -157,6 +159,13 @@ def describe_layout(layouts, regular, descriptors, report, warn):
     for key, group in layouts.items():
         if key not in regular or not regular[key][1]:
             continue
+        for target in group.iter("Target"):
+            owner = target.attrib.pop("owner", None)
+            if owner is not None:
+                if owner not in regular:
+                    warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+                    return
+                target.set("parameter", target.get("parameter")+"@"+regular[owner][0])
         for file in group.iter("File"):
             source = descriptors.get(file.get("path"))
             if source is None:
@@ -172,7 +181,7 @@ def describe_layout(layouts, regular, descriptors, report, warn):
             warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
 
 
-def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, loop_snapshot=False, warp_snapshot=False):
+def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, strips, loop_snapshot=False, warp_snapshot=False):
     """Reproject the supplied grouping independently and compare every native and fitted window."""
     path = "/options/audioLayoutSnapshot"
     require(isinstance(snapshot, dict) and set(snapshot) == {"sourceSha256", "groups"}
@@ -230,7 +239,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
 
     def curves(lane):
         rows = []
-        for curve in lane.findall("Points"):
+        for curve in (c for group in outer_lanes(lane) for c in group.findall("Points")):
             points = []
             unit = curve.get("unit")
             for point in curve.findall("RealPoint"):
@@ -244,7 +253,11 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
         return sorted(rows)
 
     tracks = {t.get("id"): t for t in root.findall("Structure/Track")}
-    checks, automation = {}, {}
+    checks, replaced = {}, set()
+    arrangement = root.find("Arrangement/Lanes")
+    expected_curves = curves(arrangement)
+    generated = [(lane, c) for lane in arrangement.findall("Lanes") for c in lane.findall("Points")]
+    automation = False
     playback = windows(root)
     for channel, item in snapshot["groups"].items():
         require(channel in targets, "invalid", "LAYOUT_CHANNEL", path)
@@ -258,36 +271,39 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             require(not loop_snapshot, "unsupported", "LAYOUT_LOOP_CONFLICT", path)
             require(not warp_snapshot or original.find(".//Warps") is None,
                     "unsupported", "LAYOUT_WARP_CONFLICT", path)
-            retained = []
-            if original.find(".//Points") is not None or lane.find("Points") is not None:
-                track = lane.get("track")
-                controls = _lane_controls(tracks[track])
-                replaced = set()
+            retained = lane.findall("Points")
+            require(len(lane) == 1 + len(retained), "unsupported", "LAYOUT_LANE", path)
+            if original.find(".//Points") is not None or retained:
+                automation = True
+                outer = {t for group_node in outer_lanes(original) for t in group_node.findall("Points/Target")}
                 for target in original.iter("Target"):
-                    parameter = controls.get(target.get("parameter"))
+                    role, sep, owner = target.get("parameter", "").partition("@")
+                    track = lane.get("track")
+                    if sep:
+                        require(target in outer and owner in strips and owner != channel,
+                                "unsupported", "LAYOUT_TARGET", path)
+                        track = strips[owner][0]
+                    parameter = _lane_controls(tracks[track]).get(role)
                     require(parameter is not None, "unsupported", "LAYOUT_TARGET", path)
                     target.set("parameter", parameter)
                     replaced.add(parameter)
-                # Incoming curves routed from other lanes already use explicit beats.
-                retained = [c for c in lane.findall("Points")
-                            if c.find("Target").get("parameter") not in replaced]
-                automation[track] = curves(lane)
-                require(len(lane) == 1 + len(automation[track]) and automation[track],
-                        "unsupported", "LAYOUT_LANE", path)
-            else:
-                require(len(lane) == 1, "unsupported", "LAYOUT_LANE", path)
             if "timeUnit" in original.attrib:
                 lane.set("timeUnit", original.get("timeUnit"))
             lane[:] = list(original) + retained
         else:
             lane.insert(list(lane).index(group), original)
             lane.remove(group)
+    # Remove only generated curves, after every source lane has been rebound.
+    for lane, curve in generated:
+        if curve.find("Target").get("parameter") in replaced:
+            lane.remove(curve)
     # Validate the complete grammar, IDs, references and WAV bindings before interpreting options.
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
     inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation))
-    for track, expected in automation.items():
-        lanes = [l for l in projected.findall("Arrangement/Lanes/Lanes") if l.get("track") == track]
-        require(len(lanes) == 1 and curves(lanes[0]) == expected, "unsupported", "LAYOUT_AUTOMATION", path)
+    if automation:
+        # Bound parameter IDs identify the actual owner regardless of display lane.
+        require(curves(projected.find("Arrangement/Lanes")) == expected_curves,
+                "unsupported", "LAYOUT_AUTOMATION", path)
     playback = windows(projected)
     for key, expected in checks.items():
         groups = [g for lane in projected.findall("Arrangement/Lanes/Lanes") if lane.get("track") == key
