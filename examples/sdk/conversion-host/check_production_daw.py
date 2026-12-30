@@ -412,6 +412,25 @@ def mixed_lane_fixture(*, forward=False, seconds=True, mode="linear", trim=False
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def track_curve_fixture(*, forward=False, relative=False, mode="linear", routed=False, pan=False):
+    """Combine a shared clip curve with an independent envelope crossing the tempo change."""
+    data = mixed_lane_fixture(forward=forward, relative=relative, mode=mode)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes[@track='track3']")
+    local = lane.find(".//Lanes[@id='sharedAutomation']")
+    curve = local.findall("Points")[0 if pan else 1]
+    local.remove(curve)
+    for point, time in zip(curve.findall("RealPoint"), ("0", "0.5", "2.5"), strict=True):
+        point.set("time", time)
+    if routed:
+        lane = root.find("Arrangement/Lanes/Lanes")
+        curve.set("timeUnit", "seconds")
+    lane.append(curve)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def shared_warp_fixture(*, forward=False, cross=False, markers=True):
     """A beat warp is placed once in seconds and once in beats."""
     from xml.etree import ElementTree as ET

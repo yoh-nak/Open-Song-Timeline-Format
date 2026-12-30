@@ -86,7 +86,7 @@ def _shared_lane(lane):
         return False
     ids = {node.get("id"): node.tag for node in lane.iter() if node.get("id")}
     shared = False
-    local = set(lane.findall(".//Clip//Points"))
+    local = set(lane.findall(".//Clip//Points")) | set(lane.findall("Points"))
     for node in lane.iter():
         if node.tag == "Points" and node not in local:
             return False
@@ -114,12 +114,18 @@ def capture_shared_lanes(root):
     counts = Counter(lane.get("track") for lane in lanes)
     controls = {track.get("id"): {key: role for role, key in _lane_controls(track).items()}
                 for track in root.findall("Structure/Track")}
+    known = {key for mapping in controls.values() for key in mapping}
     for lane in lanes:
         track = lane.get("track")
         if not track or counts[track] != 1 or lane.find(".//Clip[@reference]") is None:
             continue
         candidate = deepcopy(lane)
         del candidate.attrib["track"]
+        # Outer curves addressed to another track are exported on their owner.
+        for curve in candidate.findall("Points"):
+            key = curve.find("Target").get("parameter")
+            if key in known and key not in controls.get(track, {}):
+                candidate.remove(curve)
         if not _shared_lane(candidate):
             continue
         # Store roles instead of transient parameter IDs. Never rebind a
@@ -252,13 +258,19 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             require(not loop_snapshot, "unsupported", "LAYOUT_LOOP_CONFLICT", path)
             require(not warp_snapshot or original.find(".//Warps") is None,
                     "unsupported", "LAYOUT_WARP_CONFLICT", path)
-            if original.find(".//Points") is not None:
+            retained = []
+            if original.find(".//Points") is not None or lane.find("Points") is not None:
                 track = lane.get("track")
                 controls = _lane_controls(tracks[track])
+                replaced = set()
                 for target in original.iter("Target"):
                     parameter = controls.get(target.get("parameter"))
                     require(parameter is not None, "unsupported", "LAYOUT_TARGET", path)
                     target.set("parameter", parameter)
+                    replaced.add(parameter)
+                # Incoming curves routed from other lanes already use explicit beats.
+                retained = [c for c in lane.findall("Points")
+                            if c.find("Target").get("parameter") not in replaced]
                 automation[track] = curves(lane)
                 require(len(lane) == 1 + len(automation[track]) and automation[track],
                         "unsupported", "LAYOUT_LANE", path)
@@ -266,7 +278,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
                 require(len(lane) == 1, "unsupported", "LAYOUT_LANE", path)
             if "timeUnit" in original.attrib:
                 lane.set("timeUnit", original.get("timeUnit"))
-            lane[:] = list(original)
+            lane[:] = list(original) + retained
         else:
             lane.insert(list(lane).index(group), original)
             lane.remove(group)

@@ -1407,6 +1407,79 @@ class Worker(unittest.TestCase):
         self.failure(dict(req, options=dict(opts, resolveClipTiming=1)), data, "invalid", "OPTION")
         self.failure(dict(req, options=dict(opts, resolveClipTiming=False)), data, "unsupported", "CLIP")
 
+    def test_outgoing_track_curve(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        model = worker.archive_model.unpack(case.track_curve_fixture(pan=True), worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        first = root.find("Structure/Track[@id='track1']/Channel/Pan")
+        mic = root.find("Structure/Track[@id='track3']/Channel/Pan")
+        first.attrib, mic.attrib = mic.attrib, first.attrib
+        model["project"] = worker.archive_model.tree(root)
+        data, _ = worker.archive_model.pack(model, worker.require)
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                      resolveLaneAutomation=True))
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        result, daw = convert(back, pack)
+        self.assertEqual(result["report"]["restoredAudioLayouts"], 1)
+        _, again = convert(req, daw)
+        with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+            self.assertEqual(before.read("session.json"), after.read("session.json"))
+            curves = json.loads(after.read("session.json"))["automation"]
+            self.assertEqual({c["target"]["parameter"]: c["target"]["channelId"] for c in curves},
+                             {"pan": "strip1", "gainDb": "strip3"})
+
+    def test_track_automation_layouts(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        for fmt, forward, relative, routed, pan, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"),
+                (False, True), (False, True), (False, True), (False, True), ("linear", "hold")):
+            with self.subTest(fmt=fmt, forward=forward, relative=relative, routed=routed, pan=pan, mode=mode):
+                data = case.track_curve_fixture(forward=forward, relative=relative, routed=routed, pan=pan, mode=mode)
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                       resolveLaneAutomation=True))
+                h, pack = convert(req, data)
+                snap = h["report"]["audioLayoutSnapshot"]
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                self.assertEqual(result["report"]["restoredAudioLayouts"], 1)
+                with ZipFile(BytesIO(daw)) as z:
+                    project = ET.fromstring(z.read("project.xml"))
+                    lane = next(l for l in project.findall("Arrangement/Lanes/Lanes")
+                                if l.find(".//Clip[@reference='sharedCurves']") is not None)
+                    strip = project.find(f"Structure/Track[@id='{lane.get('track')}']/Channel")
+                    outer, = lane.findall("Points")
+                    inner, = lane.findall(".//Lanes[@id='sharedAutomation']/Points")
+                    self.assertEqual(outer.find("Target").get("parameter"), strip.find("Pan" if pan else "Volume").get("id"))
+                    self.assertEqual(inner.find("Target").get("parameter"), strip.find("Volume" if pan else "Pan").get("id"))
+                    if not routed:
+                        self.assertEqual([p.get("time") for p in outer.findall("RealPoint")], ["0", "0.5", "2.5"])
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    self.assertEqual(before.read("session.json"), after.read("session.json"))
+                    row = next(r for r in json.loads(before.read("session.json"))["automation"]
+                               if r["target"]["parameter"] == ("pan" if pan else "gainDb"))
+                    self.assertEqual([p["atTick"] for p in row["points"]],
+                                     [0, 960, 2880, 4280] if mode == "linear" else [0, 960, 4280])
+                if not routed:
+                    curve = next(n for n in snap["groups"]["strip3"][2] if n[0] == "Points")
+                    curve[2][2][1]["time"] = "0.25"
+                    self.failure(back, pack, "unsupported", "LAYOUT_AUTOMATION")
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for source in (data, daw):
+                        with ZipFile(BytesIO(source)) as z:
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
     def test_shared_automation_layouts(self):
         import sys
         from itertools import product

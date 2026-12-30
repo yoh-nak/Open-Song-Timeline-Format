@@ -1361,6 +1361,29 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="track-automation-layout"></a>
+#### Track and clip automation · トラックとクリップの制御 · Automatización de pista y clip · 轨道和片段自动化
+
+- 日本語　共有クリップでパン、トラックで音量を動かす場合と、その逆に対応します。別トラックからの制御は制御先に拍単位でまとめます。元の表示位置は復元しません。
+- English · Pair clip pan with track gain or vice versa. A routed track curve moves to its target in beats. Its original lane placement is lost.
+- Español · Combine panorama del clip con ganancia de pista o viceversa. La curva entre pistas se guarda en pulsos en su destino. Se pierde su ubicación original.
+- 中文　共享片段控制声像，轨道控制增益，也可反过来。跨轨曲线按拍写入目标轨道，原显示位置不保留。
+
+Check `trackAutomationLayouts` on the import route. Use the [same snapshot options](#shared-automation-layout) with
+`check_production_daw.track_curve_fixture()`. The two curves must address distinct controls.
+At 960 PPQ the linear volume ramp crosses the tempo change from 120 to 87.5 BPM.
+
+| s | tick | dB |
+|---|---|---|
+| 0 | 0 | −6 |
+| 0.5 | 960 | −12 |
+| 1.5 | 2880 | −9 |
+| 2.5 | 4280 | −6 |
+
+The extra point at tick 2880 preserves the linear slope in seconds. Hold needs no extra point.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_track_automation_layouts Worker.test_outgoing_track_curve`.
+The existing clip diagram still applies because the WAV placements are unchanged.
+
 <a id="shared-automation-layout"></a>
 #### Local automation on a shared recording · 共有録音のパンと音量 · Automatización de una grabación compartida · 共享录音的局部自动化
 

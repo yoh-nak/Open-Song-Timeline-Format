@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionTrackAutomationLayoutsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "0703d9bcdb8c6f7506192213eb246446cfe6e32d",
+    "localImportZipSha256": "478be5642f993465095ff586d3278d0b956f8cd10d78ff0207ae7b1e9cfcb9b0",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py advertise trackAutomationLayouts on DAWproject 1.0 production import to OSTFP 1.2/2.0. Restore independent track and shared clip envelopes via audioLayoutSnapshot. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll, 225 passed without skips, plus test_outgoing_track_curve separately passed. test_track_automation_layouts checks 64 combinations with both XSDs, exact session bytes, routed targets and altered time rejection on same-track cases. Both import capabilities verified. 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py track_curve_fixture via temporary Studio tests/sdk_conversion.py harness and C++20 client, 4 cases both directions OSTFP 2.0, 8 outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "Distinct controls only. Routed outer curves move to parameter owner. Clip track overrides excluded. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check nested track envelope containers and source lane placement. Run python sdk/python/tests/test_conversion_worker.py Worker.test_track_automation_layouts Worker.test_outgoing_track_curve."
+  },
   "conversionSharedAutomationLayoutsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0a9ab2440c480f7b6f3b989636651578fe599b88",
