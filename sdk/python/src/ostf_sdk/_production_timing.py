@@ -345,12 +345,12 @@ _CURSORS = {"playStart", "playStop", "loopStart", "loopEnd"}
 
 
 def _note_placement(clip, to_beat):
-    """Unwrap a single path without hidden siblings, overrides or parent trims."""
+    """Retain the parent playback windows on an unbranched reference path."""
     parents = []
     while clip.find("Clips") is not None:
         group = clip.find("Clips")
         if (len(group) != 1 or set(group.attrib) - {"timeUnit"} or group.get("timeUnit", "beats") != "beats"
-                or set(clip.attrib) - {"time", "duration", "contentTimeUnit"}
+                or set(clip.attrib) - {"time", "duration", "contentTimeUnit", "playStart", "loopStart", "loopEnd"}
                 or clip.get("contentTimeUnit", "beats") != "beats" or "duration" not in clip.attrib):
             return None
         child = group[0]
@@ -358,10 +358,13 @@ def _note_placement(clip, to_beat):
         if not parents and to_beat:
             at = Fraction(clip.get("time"))
             span = to_beat(at+span) - to_beat(at)
-        if ("duration" not in child.attrib or
-                Fraction(child.get("time")) + Fraction(child.get("duration")) > span + Fraction(1, 10**12)):
+        if "duration" not in child.attrib:
             return None
-        parents.append([clip.get("time"), clip.get("duration")])
+        window = {k: clip.get(k) for k in ("playStart", "loopStart", "loopEnd") if k in clip.attrib}
+        frame = [clip.get("time"), clip.get("duration")]
+        if window or Fraction(child.get("time")) + Fraction(child.get("duration")) > span + Fraction(1, 10**12):
+            frame.append(window)
+        parents.append(frame)
         clip = child
     if clip.find("Notes") is None and not clip.get("reference"):
         return None
@@ -382,8 +385,8 @@ def capture_note_references(root):
                 or "track" in groups[0].attrib):
             continue
         seconds = groups[0].get("timeUnit") == "seconds"
-        entries = [_note_placement(c, to_beat if seconds else None)
-                   for c in groups[0] if len(c) or c.get("reference")]
+        originals = [c for c in groups[0] if len(c) or c.get("reference")]
+        entries = [_note_placement(c, to_beat if seconds else None) for c in originals]
         if None in entries:
             continue
         for index, (clip, parents) in enumerate(entries):
@@ -398,23 +401,32 @@ def capture_note_references(root):
                         start = Fraction(clip.get("time"))
                         end = to_beat(start+end)-to_beat(start)
                     if all(Fraction(n.get("time")) + Fraction(n.get("duration")) <= end for n in notes):
-                        sources[notes.get("id")] = (track, index, seconds)
+                        sources[notes.get("id")] = (track, index, seconds, originals[index])
             elif clip.get("reference"):
                 extra = {}
                 if parents:
                     extra.update(parents=parents, offset=clip.get("time"))
+                    if any(len(frame) == 3 for frame in parents):
+                        extra["leafDuration"] = clip.get("duration")
                 if seconds:
                     extra["targetUnit"] = "seconds"
-                placements.append((track, index, clip.get("reference"), cursor, extra))
-    return [(sources[key], (track, index), key, cursor, extra)
-            for track, index, key, cursor, extra in placements if key in sources]
+                placements.append(((track, index, originals[index]), clip.get("reference"), cursor, extra))
+    return [(sources[key], pos, key, cursor, extra)
+            for pos, key, cursor, extra in placements if key in sources]
 
 
-def describe_note_references(rows, regular, report, warn):
+def describe_note_references(rows, regular, report, warn, note_spans):
     if not rows:
         return
     refs = []
-    for (source, i, seconds), (target, j), key, cursor, extra in rows:
+    for (source, i, seconds, original), (target, j, placement), key, cursor, extra in rows:
+        i, source_count = note_spans.get(original, (i, 1))
+        j, count = note_spans.get(placement, (j, 1))
+        if source_count != 1 or not count or (count > 1 and "leafDuration" not in extra):
+            warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+            continue
+        if "leafDuration" in extra:
+            extra["visits"] = count
         if source not in regular or target not in regular or regular[source][1] or regular[target][1]:
             continue
         if seconds:
@@ -446,9 +458,9 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path):
         require(not _CURSORS.intersection(clip.attrib), "unsupported", "LAYOUT_NOTE_CONFLICT", path)
         return clip
 
-    sources, destinations, clocks = {}, {}, {}
+    sources, destinations, clocks, consumed = {}, {}, {}, set()
     for row in rows:
-        require(isinstance(row, dict) and set(row) - {"parents", "offset", "sourceUnit", "targetUnit"}
+        require(isinstance(row, dict) and set(row) - {"parents", "offset", "sourceUnit", "targetUnit", "visits", "leafDuration"}
                 == {"source", "target", "id", "cursor"}
                 and isinstance(row["id"], str) and row["id"] and isinstance(row["cursor"], dict)
                 and set(row["cursor"]) <= _CURSORS and all(isinstance(v, str) for v in row["cursor"].values()),
@@ -459,13 +471,29 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path):
             unit = row.get(side+"Unit", "beats")
             require(unit in ("beats", "seconds") and clocks.setdefault(channel, unit) == unit,
                     "invalid", "LAYOUT_NOTE_CLOCK", path)
-        if "parents" in row or "offset" in row:
+        if {"parents", "offset", "visits", "leafDuration"}.intersection(row):
             parents = row.get("parents")
             require(isinstance(parents, list) and 1 <= len(parents) <= 8
                     and isinstance(row.get("offset"), str)
-                    and all(isinstance(pair, list) and len(pair) == 2
-                            and all(isinstance(v, str) for v in pair) for pair in parents),
+                    and all(isinstance(pair, list) and len(pair) in (2, 3)
+                            and all(isinstance(v, str) for v in pair[:2])
+                            and (len(pair) == 2 or (isinstance(pair[2], dict)
+                                 and set(pair[2]) <= {"playStart", "loopStart", "loopEnd"}
+                                 and all(isinstance(v, str) for v in pair[2].values()))) for pair in parents),
                     "invalid", "LAYOUT_NOTE_PARENT", path)
+            windowed = any(len(pair) == 3 for pair in parents)
+            require(windowed == ("visits" in row) == ("leafDuration" in row)
+                    and (not windowed or (type(row["visits"]) is int and row["visits"] > 0
+                                         and isinstance(row["leafDuration"], str))),
+                    "invalid", "LAYOUT_NOTE_PARENT", path)
+        channel, start = row["target"]
+        end = start + row.get("visits", 1)
+        require(end <= len(clips[channel]), "invalid", "LAYOUT_NOTE_POSITION", path)
+        for visit in clips[channel][start:end]:
+            require(visit not in consumed and visit not in sources and visit is not source
+                    and not _CURSORS.intersection(visit.attrib), "unsupported", "LAYOUT_NOTE_CONFLICT", path)
+            consumed.add(visit)
+        require(source not in consumed, "unsupported", "LAYOUT_NOTE_CONFLICT", path)
         key = row["id"]
         require(target not in destinations and source not in destinations and target not in sources
                 and source is not target and sources.get(source, key) == key,
@@ -489,6 +517,11 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path):
         return result
 
     expected = {strips[key][0]: [signature(c) for c in clips[key]] for key in clocks}
+    # Preserve the entire expanded signature, then collapse only the recorded visits.
+    redundant = consumed.difference(destinations)
+    for key in clocks:
+        group = lanes[strips[key][0]].find("Clips")
+        group[:] = [c for c in group if c not in redundant]
     _, seconds = archive.step_clock(root)
     for key, unit in clocks.items():
         if unit != "seconds":
@@ -520,9 +553,14 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path):
         if "parents" in row:
             leaf = deepcopy(target)
             leaf.set("time", row["offset"])
+            if "leafDuration" in row:
+                leaf.set("duration", row["leafDuration"])
             target.clear()
             current = target
-            for index, (at, duration) in enumerate(row["parents"]):
+            for index, frame in enumerate(row["parents"]):
+                at, duration = frame[:2]
+                if len(frame) == 3:
+                    current.attrib.update(frame[2])
                 current.attrib.update(time=at, duration=duration, contentTimeUnit="beats")
                 group = ET.SubElement(current, "Clips", timeUnit="beats")
                 if index+1 < len(row["parents"]):

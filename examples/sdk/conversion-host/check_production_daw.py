@@ -146,7 +146,7 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
-def placed_note_fixture(*, forward=False, cross=False, mode="trim", depth=0, seconds=False):
+def placed_note_fixture(*, forward=False, cross=False, mode="trim", depth=0, seconds=False, window=None):
     """Place a beat reference inside containers or on an absolute seconds list."""
     from fractions import Fraction
     from xml.etree import ElementTree as ET
@@ -159,6 +159,12 @@ def placed_note_fixture(*, forward=False, cross=False, mode="trim", depth=0, sec
         at = list(owner).index(ref)
         outer = ET.Element("Clip", time="3", duration="4", contentTimeUnit="beats")
         owner[at] = outer
+        if window == "loop":
+            outer.attrib.update(playStart="1.25", loopStart="1", loopEnd="2.5")
+        elif window == "head":
+            outer.set("playStart", "1.75")
+        elif window == "tail":
+            outer.set("duration", "2.5")
         for i in range(depth):
             group = ET.SubElement(outer, "Clips", timeUnit="beats")
             if i+1 < depth:

@@ -1585,7 +1585,12 @@ class Worker(unittest.TestCase):
         for depth, seconds in ((0, True), (1, False), (1, True), (2, False), (2, True)):
             self.check_linked_note_layouts(depth, seconds)
 
-    def check_linked_note_layouts(self, depth, seconds):
+    def test_parent_note_windows(self):
+        for window in ("head", "tail", "loop"):
+            for depth, seconds in ((1, False), (2, True)):
+                self.check_linked_note_layouts(depth, seconds, window)
+
+    def check_linked_note_layouts(self, depth, seconds, window=None):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1593,15 +1598,21 @@ class Worker(unittest.TestCase):
         opts = dict(profile="production-daw-v1")
         for fmt, forward, cross, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"),
                 (False, True), (False, True), ("plain", "trim", "loop")):
-            with self.subTest(fmt=fmt, forward=forward, cross=cross, mode=mode, depth=depth, seconds=seconds):
+            with self.subTest(fmt=fmt, forward=forward, cross=cross, mode=mode, depth=depth,
+                              seconds=seconds, window=window):
                 data = case.placed_note_fixture(forward=forward, cross=cross, mode=mode,
-                                                depth=depth, seconds=seconds)
+                                                depth=depth, seconds=seconds, window=window)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                                                                        resolveNotes=True))
                 h, pack = convert(req, data)
                 snap = h["report"]["audioLayoutSnapshot"]
                 row, = snap["noteReferences"]
                 self.assertEqual(row["target"][0], "strip2" if cross else "strip1")
+                if window:
+                    self.assertEqual(row["leafDuration"], "3")
+                    self.assertGreaterEqual(row["visits"], 3 if window == "loop" else 1)
+                    if forward and not cross:
+                        self.assertEqual(row["source"][1], row["visits"])
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
                 self.assertEqual(result["report"]["restoredNoteReferences"], 1)
@@ -1623,6 +1634,8 @@ class Worker(unittest.TestCase):
                         self.assertEqual(path[-1][0], "seconds" if seconds else "beats")
                         self.assertEqual(parents[parents[key]].get("timeUnit", "beats"), path[-1][0])
                         return ([(unit, round(at, 10), round(size, 10)) for unit, at, size in path],
+                                [[c.get(k) for k in ("playStart", "loopStart", "loopEnd")]
+                                 for c in project.iter("Clip") if c.find("Clips") is not None],
                                 [n.attrib for n in key], {k: ref.get(k) for k in
                                 ("playStart", "playStop", "loopStart", "loopEnd")})
                     self.assertEqual(layout(source), layout(output))
@@ -1641,10 +1654,56 @@ class Worker(unittest.TestCase):
                     row["parents"][0][0] = "0"
                     self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
                     row["parents"][0][0] = at
+                if window:
+                    visits = row["visits"]
+                    row["visits"] = 0
+                    self.failure(back, pack, "invalid", "LAYOUT_NOTE_PARENT")
+                    row["visits"] = visits
+                    row["parents"][0][2]["reference"] = "other"
+                    self.failure(back, pack, "invalid", "LAYOUT_NOTE_PARENT")
+                    continue
                 row["cursor"]["playStart"] = "0.25"
                 self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
                 row["target"] = row["source"]
                 self.failure(back, pack, "unsupported", "LAYOUT_NOTE_CONFLICT")
+
+    def test_parent_note_window_guards(self):
+        import sys
+        from copy import deepcopy
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveNotes=True))
+        data = case.placed_note_fixture(depth=1, window="loop")
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        group = root.find("Arrangement/Lanes/Lanes/Clips")
+        neighbor = deepcopy(group[0])
+        neighbor.find("Notes").attrib.pop("id")
+        neighbor.set("name", "Independent")
+        group.insert(2, neighbor)
+        model["project"] = worker.archive_model.tree(root)
+        h, pack = convert(req, worker.archive_model.pack(model, worker.require)[0])
+        snap = h["report"]["audioLayoutSnapshot"]
+        row, = snap["noteReferences"]
+        count = row["visits"]
+        self.assertEqual(count, 3)
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        for wrong in (count-1, count+1):
+            row["visits"] = wrong
+            self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+        row["visits"] = count
+        snap["noteReferences"].append(deepcopy(row))
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_CONFLICT")
+        snap["noteReferences"].pop()
+        _, daw = convert(back, pack)
+        with ZipFile(BytesIO(daw)) as z:
+            project = ET.fromstring(z.read("project.xml"))
+            self.assertIsNotNone(project.find(".//Clip[@name='Independent']/Notes/Note"))
+        _, again = convert(req, daw)
+        with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+            self.assertEqual(before.read("session.json"), after.read("session.json"))
 
     def test_linked_note_guards(self):
         import sys

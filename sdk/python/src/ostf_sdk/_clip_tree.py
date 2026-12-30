@@ -113,7 +113,7 @@ def containers(root, timelines, require, resolve):
     return local_seconds
 
 
-def expand(root, clock, require, report, second_notes, timelines, local_changes, resolve_warp, keep_audio_loops):
+def expand(root, clock, require, report, second_notes, timelines, local_changes, resolve_warp, keep_audio_loops, note_spans=None):
     """Render the visible hierarchy to independent clips, retaining shared media paths."""
     beat, seconds = clock(root)
     visits, remaining = 32768, LIMIT
@@ -362,11 +362,17 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             existing.setdefault(inherited, original)
             outputs.append((group, original))
             out = original if track == inherited else routed.setdefault(track, [])
+        note_index = 0
         for i, clip in enumerate(group):
+            before = len(out)
             local = group.get("timeUnit") == "seconds"
             # No parent trim. Let emit derive the end from duration or playStop.
             emit(clip, 0, 0, None,
                  True, None, f"project.xml//Clips/Clip[{i+1}]", out, track, local_seconds=local)
+            if note_spans is not None:
+                count = sum(c.find("Notes") is not None for c in out[before:])
+                note_spans[clip] = (note_index, count)
+                note_index += count
     for lane in root.iter("Lanes"):
         for notes in lane.findall("Notes"):
             lane.remove(notes)

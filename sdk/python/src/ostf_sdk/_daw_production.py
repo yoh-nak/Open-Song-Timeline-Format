@@ -150,11 +150,12 @@ def convert(req, data, budget, require):
     expand_audio = opts.get("resolveAudioLoops", False)
     require(type(expand_audio) is bool, "invalid", "OPTION", "/options/resolveAudioLoops")
     timing_info = {}
+    note_spans = {} if references else None
     if flatten:
         timing_info = clip_timing.inspect(root, archive.step_clock, require, resolve=True,
                                           lane_automation=local_curves, resolve_notes=opts.get("resolveNotes") is True,
                                           linearize_pan=linearize, local_changes=local_changes,
-                                          keep_audio_loops=expand_audio and not printing)
+                                          keep_audio_loops=expand_audio and not printing, note_spans=note_spans)
         for key, code in (("panTargets", "MATERIALIZED_PAN"), ("volumeTargets", "MATERIALIZED_VOLUME"), ("mergedTargets", "MERGED_AUTOMATION")):
             if key in timing_info:
                 issues.append(dict(code=code, path="/project/Arrangement/Lanes"))
@@ -477,7 +478,7 @@ def convert(req, data, budget, require):
         report["panCurves"] -= report["gainCurves"]
     if layouts:
         timing.describe_layout(layouts, regular, descriptors, report, warn, projected)
-    timing.describe_note_references(references, regular, report, warn)
+    timing.describe_note_references(references, regular, report, warn, note_spans)
     if split_refs:
         report["splitLaneReferences"] = split_refs
         report["notPreserved"].append("shared editing across inherited lane clocks")

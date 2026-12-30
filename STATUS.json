@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionParentNoteWindowsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "0633553c7adddf69ce84dccb7e81082536a99364",
+    "localImportZipSha256": "2349807a1db0cbdbf8b54d31668f706079e0d4e73048cddf3590c36aedce9b57",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _clip_tree.py, _daw_production.py, _daw_timing.py and conversion_worker.py support parentNoteWindows on DAWproject 1.0 production import to OSTFP 1.2/2.0. Measure note expansion spans and restore parent trims and loops via audioLayoutSnapshot.noteReferences. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 237 tests passed in three partitions without skips. test_parent_note_windows covers 144 cases with both XSDs and exact score and session bytes. test_parent_note_window_guards verifies adjacent clips, changed visit counts and overlapping spans. Both import capabilities and 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py placed_note_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "Intact direct source and beat-based content only. Verified single-child parent windows at depth one in beats and depth two with an outer seconds list. Trimmed sources and branching parents excluded. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check referenced sibling branches. Run python sdk/python/tests/test_conversion_worker.py Worker.test_parent_note_windows Worker.test_parent_note_window_guards."
+  },
   "conversionPlacedNoteReferencesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "bc8ec6986e95d0352700b183a2daba718988d183",

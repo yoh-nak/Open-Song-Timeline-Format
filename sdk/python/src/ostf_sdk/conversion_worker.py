@@ -118,6 +118,7 @@ def capabilities(large=False):
                 route["multipleNoteGroupLayouts"] = True
                 route["sharedNoteReferences"] = True
                 route["nestedNoteReferenceLayouts"] = True
+                route["parentNoteWindows"] = True
                 route["secondsNoteReferenceLayouts"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True
