@@ -344,44 +344,83 @@ def describe_layout(layouts, regular, descriptors, report, warn, projected):
 _CURSORS = {"playStart", "playStop", "loopStart", "loopEnd"}
 
 
+def _note_placement(clip, to_beat):
+    """Unwrap a single path without hidden siblings, overrides or parent trims."""
+    parents = []
+    while clip.find("Clips") is not None:
+        group = clip.find("Clips")
+        if (len(group) != 1 or set(group.attrib) - {"timeUnit"} or group.get("timeUnit", "beats") != "beats"
+                or set(clip.attrib) - {"time", "duration", "contentTimeUnit"}
+                or clip.get("contentTimeUnit", "beats") != "beats" or "duration" not in clip.attrib):
+            return None
+        child = group[0]
+        span = Fraction(clip.get("duration"))
+        if not parents and to_beat:
+            at = Fraction(clip.get("time"))
+            span = to_beat(at+span) - to_beat(at)
+        if ("duration" not in child.attrib or
+                Fraction(child.get("time")) + Fraction(child.get("duration")) > span + Fraction(1, 10**12)):
+            return None
+        parents.append([clip.get("time"), clip.get("duration")])
+        clip = child
+    if clip.find("Notes") is None and not clip.get("reference"):
+        return None
+    return clip, parents
+
+
 def capture_note_references(root):
-    """Index direct beat placements before detaching or trimming any references."""
+    """Index intact beat note sources and single-path placements before expansion."""
     lanes = root.findall("Arrangement/Lanes/Lanes")
     counts = Counter(l.get("track") for l in lanes)
     sources, placements = {}, []
+    to_beat, _ = archive.step_clock(root)
     for lane in lanes:
         track = lane.get("track")
-        groups = lane.findall(".//Clips")
-        if (not track or counts[track] != 1 or len(groups) != 1 or groups[0] not in lane
+        groups = [g for g in lane.findall("Clips") if any(len(c) or c.get("reference") for c in g)]
+        if (not track or counts[track] != 1 or len(groups) != 1 or lane.find("Lanes/Clips") is not None
                 or lane.find(".//Lanes/Notes") is not None or lane.find("Notes") is not None
-                or groups[0].get("timeUnit", "beats") != "beats" or "track" in groups[0].attrib):
+                or "track" in groups[0].attrib):
             continue
-        clips = [c for c in groups[0] if len(c) or "reference" in c.attrib]
-        for index, clip in enumerate(clips):
+        seconds = groups[0].get("timeUnit") == "seconds"
+        entries = [_note_placement(c, to_beat if seconds else None)
+                   for c in groups[0] if len(c) or c.get("reference")]
+        if None in entries:
+            continue
+        for index, (clip, parents) in enumerate(entries):
             if clip.get("contentTimeUnit", "beats") != "beats" or "duration" not in clip.attrib:
                 continue
             notes = clip.find("Notes")
             cursor = {k: clip.get(k) for k in sorted(_CURSORS) if k in clip.attrib}
-            if notes is not None and notes.get("id") and not cursor and len(notes):
+            if notes is not None and notes.get("id") and not cursor and len(notes) and not parents:
                 if notes.get("timeUnit", "beats") == "beats" and "track" not in notes.attrib:
                     end = Fraction(clip.get("duration"))
+                    if seconds:
+                        start = Fraction(clip.get("time"))
+                        end = to_beat(start+end)-to_beat(start)
                     if all(Fraction(n.get("time")) + Fraction(n.get("duration")) <= end for n in notes):
-                        sources[notes.get("id")] = (track, index)
+                        sources[notes.get("id")] = (track, index, seconds)
             elif clip.get("reference"):
-                placements.append((track, index, clip.get("reference"), cursor))
-    return [(sources[key], (track, index), key, cursor)
-            for track, index, key, cursor in placements if key in sources]
+                extra = {}
+                if parents:
+                    extra.update(parents=parents, offset=clip.get("time"))
+                if seconds:
+                    extra["targetUnit"] = "seconds"
+                placements.append((track, index, clip.get("reference"), cursor, extra))
+    return [(sources[key], (track, index), key, cursor, extra)
+            for track, index, key, cursor, extra in placements if key in sources]
 
 
 def describe_note_references(rows, regular, report, warn):
     if not rows:
         return
     refs = []
-    for (source, i), (target, j), key, cursor in rows:
+    for (source, i, seconds), (target, j), key, cursor, extra in rows:
         if source not in regular or target not in regular or regular[source][1] or regular[target][1]:
             continue
+        if seconds:
+            extra["sourceUnit"] = "seconds"
         refs.append(dict(source=[regular[source][0], i], target=[regular[target][0], j],
-                         id=key, cursor=cursor))
+                         id=key, cursor=cursor, **extra))
     if not refs:
         return
     snapshot = dict(report.get("audioLayoutSnapshot", dict(sourceSha256=report["outputSha256"], groups={})))
@@ -393,8 +432,6 @@ def describe_note_references(rows, regular, report, warn):
 
 
 def _restore_note_references(rows, root, strips, targets, ppq, require, path):
-    from ._score_daw import note_stops
-
     lanes = {l.get("track"): l for l in root.findall("Arrangement/Lanes/Lanes")}
     clips = {}
     for key, (track, _) in strips.items():
@@ -409,13 +446,26 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path):
         require(not _CURSORS.intersection(clip.attrib), "unsupported", "LAYOUT_NOTE_CONFLICT", path)
         return clip
 
-    sources, destinations = {}, {}
+    sources, destinations, clocks = {}, {}, {}
     for row in rows:
-        require(isinstance(row, dict) and set(row) == {"source", "target", "id", "cursor"}
+        require(isinstance(row, dict) and set(row) - {"parents", "offset", "sourceUnit", "targetUnit"}
+                == {"source", "target", "id", "cursor"}
                 and isinstance(row["id"], str) and row["id"] and isinstance(row["cursor"], dict)
                 and set(row["cursor"]) <= _CURSORS and all(isinstance(v, str) for v in row["cursor"].values()),
                 "invalid", "LAYOUT_NOTE_REFERENCE", path)
         source, target = lookup(row["source"]), lookup(row["target"])
+        for side in ("source", "target"):
+            channel = row[side][0]
+            unit = row.get(side+"Unit", "beats")
+            require(unit in ("beats", "seconds") and clocks.setdefault(channel, unit) == unit,
+                    "invalid", "LAYOUT_NOTE_CLOCK", path)
+        if "parents" in row or "offset" in row:
+            parents = row.get("parents")
+            require(isinstance(parents, list) and 1 <= len(parents) <= 8
+                    and isinstance(row.get("offset"), str)
+                    and all(isinstance(pair, list) and len(pair) == 2
+                            and all(isinstance(v, str) for v in pair) for pair in parents),
+                    "invalid", "LAYOUT_NOTE_PARENT", path)
         key = row["id"]
         require(target not in destinations and source not in destinations and target not in sources
                 and source is not target and sources.get(source, key) == key,
@@ -423,38 +473,79 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path):
         sources[source] = key
         destinations[target] = row
     require(len(set(sources.values())) == len(sources), "unsupported", "LAYOUT_NOTE_CONFLICT", path)
+
+    def signature(clip):
+        result = []
+        for n in (clip, *clip.findall("Notes/Note")):
+            ticks = []
+            for name in ("time", "duration"):
+                tick = Fraction(n.get(name))*ppq
+                require(abs(round(tick)-tick) <= Fraction(1, 10**6), "unsupported", "LAYOUT_NOTE_REPLAY", path)
+                ticks.append(round(tick))
+            attrs = {k: v for k, v in n.attrib.items() if k not in ("time", "duration", "contentTimeUnit")}
+            if n is clip:
+                attrs.setdefault("enable", "true")
+            result.append((ticks, attrs))
+        return result
+
+    expected = {strips[key][0]: [signature(c) for c in clips[key]] for key in clocks}
+    _, seconds = archive.step_clock(root)
+    for key, unit in clocks.items():
+        if unit != "seconds":
+            continue
+        lane = lanes[strips[key][0]]
+        group = lane.find("Clips")
+        group.set("timeUnit", "seconds")
+        # Empty end markers have no content clock. Keep them on a beat list.
+        markers = [c for c in group if not len(c)]
+        if markers:
+            group[:] = [c for c in group if len(c)]
+            ET.SubElement(lane, "Clips", timeUnit="beats").extend(markers)
+        for clip in group:
+            if destinations.get(clip, {}).get("parents"):
+                # The parent already carries its original seconds. The leaf stays in beats.
+                continue
+            at = Fraction(clip.get("time"))
+            end = at + Fraction(clip.get("duration"))
+            start = seconds(at)
+            length = seconds(end)-start
+            clip.attrib.update(time=beat(start.numerator, start.denominator),
+                               duration=beat(length.numerator, length.denominator), contentTimeUnit="beats")
     for source, key in sources.items():
         source.find("Notes").set("id", key)
-    expected = []
     for target, row in destinations.items():
-        expected.append(target.find("Notes"))
         target[:] = []
         target.set("reference", row["id"])
         target.attrib.update(row["cursor"])
+        if "parents" in row:
+            leaf = deepcopy(target)
+            leaf.set("time", row["offset"])
+            target.clear()
+            current = target
+            for index, (at, duration) in enumerate(row["parents"]):
+                current.attrib.update(time=at, duration=duration, contentTimeUnit="beats")
+                group = ET.SubElement(current, "Clips", timeUnit="beats")
+                if index+1 < len(row["parents"]):
+                    current = ET.SubElement(group, "Clip")
+            group.append(leaf)
 
-    def verify():
-        # Replay only the affected placements after normal archive validation.
+    def verify(projected):
+        # Use the actual normalized placement, including parent windows and tempo changes.
         probe = ET.Element("Project")
-        probe.append(deepcopy(root.find("Transport")))
-        group = ET.SubElement(ET.SubElement(probe, "Arrangement"), "Clips")
-        group.extend(deepcopy(c) for c in (*sources, *destinations))
-        note_stops(probe, require)
+        probe.append(deepcopy(projected.find("Transport")))
+        arrangement = ET.SubElement(probe, "Arrangement")
+        selected = {}
+        for lane in projected.findall("Arrangement/Lanes/Lanes"):
+            key = lane.get("track")
+            if key in expected:
+                require(key not in selected, "unsupported", "LAYOUT_NOTE_REPLAY", path)
+                selected[key] = deepcopy(lane)
+                arrangement.append(selected[key])
         archive.resolve_notes({}, probe, require)
-
-        def signature(events):
-            result = []
-            for n in events:
-                ticks = []
-                for name in ("time", "duration"):
-                    tick = Fraction(n.get(name))*ppq
-                    require(abs(round(tick)-tick) <= Fraction(1, 10**6),
-                            "unsupported", "LAYOUT_NOTE_REPLAY", path)
-                    ticks.append(round(tick))
-                result.append((ticks, {k: v for k, v in n.attrib.items() if k not in ("time", "duration")}))
-            return result
-
-        for before, clip in zip(expected, group[len(sources):], strict=True):
-            require(signature(before) == signature(clip.find("Notes")), "unsupported", "LAYOUT_NOTE_REPLAY", path)
+        for key, rows in expected.items():
+            require(key in selected and [signature(c) for c in selected[key].findall("Clips/Clip")
+                                         if c.find("Notes") is not None] == rows,
+                    "unsupported", "LAYOUT_NOTE_REPLAY", path)
     return verify
 
 
@@ -619,11 +710,12 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
     if verify_notes:
         from ._score_daw import note_stops
-        verify_notes()
         # Follow the import order: resolve note playStop before generic loop timing.
         note_stops(projected, require)
     inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation),
                    resolve_notes=bool(verify_notes))
+    if verify_notes:
+        verify_notes(projected)
     if automation:
         # Bound parameter IDs identify the actual owner regardless of display lane.
         require(curves(projected.find("Arrangement/Lanes")) == expected_curves,

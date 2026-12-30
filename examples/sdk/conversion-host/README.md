@@ -1383,6 +1383,29 @@ For `mixed_note_envelope_fixture(nested=True, last=True)` the child lane is `phr
 A duplicate or populated marker returns `LAYOUT_ENVELOPE`. With unmatched clip lists,
 keep the source for editing when `LAYOUT_UNAVAILABLE` reports flattening.
 
+<a id="placed-note-layout"></a>
+#### Nested placements · 入れ子の参照配置 · Referencias anidadas · 嵌套引用
+
+- 日本語　共有元を直接配置し、参照側だけを入れ子にできます。外側のクリップ一覧が秒単位でも、内側の音符は拍単位を維持します。各親クリップは子を1つだけ含み、子の再生範囲全体を覆う必要があります。
+- English · Keep the complete source directly on a track. The reference may be nested. Outer lists can use seconds while inner notes stay in beats. Each parent must contain exactly one child and cover it fully.
+- Español · La fuente completa va directamente en la pista. La referencia puede estar anidada. La lista exterior admite segundos y las notas conservan los pulsos. Cada contenedor debe abarcar por completo a su único hijo.
+- 中文　完整音符源直接放在轨道上，引用可以嵌套。外层列表可用秒，内部音符仍按拍计时。每层父片段只能包含一个子片段，且须覆盖其完整范围。
+
+Check `nestedNoteReferenceLayouts` and `secondsNoteReferenceLayouts` on the import route.
+Use the [shared note options](#linked-note-layout) and keep the complete snapshot.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_placed_note_layouts Worker.test_linked_note_layouts`.
+For `placed_note_fixture(depth=2, seconds=True)` the tempo changes from 120 to 87.5 BPM at beat 3.
+
+| Placement | Start | Length |
+|---|---|---|
+| Outer clip | 1.5 s | ≈ 2.742857 s |
+| Inner parent | 0 beats relative | 4 beats |
+| Reference | 1 beat relative | 3 beats |
+
+The reference starts at beat 4. Export replays the normalized lane and compares note gates and placement at session PPQ.
+A shifted parent that changes playback returns `LAYOUT_NOTE_REPLAY`. Empty end markers remain on a separate beat list.
+Keep the original for trimmed sources, parent loops, sibling branches or notes timed internally in seconds.
+
 <a id="linked-note-layout"></a>
 #### Shared notes · 音符の共有参照 · Notas compartidas · 共享音符
 
@@ -1404,7 +1427,7 @@ Check `restoredNoteReferences` before applying. The mapping contains no replacem
 | loop | 4 | 1.25 | 1.25 → 2.25 |
 
 The loop runs to the placement end. The SDK compares note gates on the session tick grid and checks note attributes after expansion.
-Only direct beat lists with an intact source qualify. Nested references, seconds and trimmed sources still require the original file.
+The source must be intact and direct. For parent clips and seconds see [nested placements](#placed-note-layout).
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_linked_note_layouts Worker.test_linked_note_guards`.
 
 <a id="split-note-layout"></a>

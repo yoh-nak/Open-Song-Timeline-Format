@@ -146,6 +146,45 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def placed_note_fixture(*, forward=False, cross=False, mode="trim", depth=0, seconds=False):
+    """Place a beat reference inside containers or on an absolute seconds list."""
+    from fractions import Fraction
+    from xml.etree import ElementTree as ET
+    data = linked_note_fixture(forward=forward, cross=cross, mode=mode)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    ref = root.find(".//Clip[@reference='sharedNotes']")
+    if depth:
+        owner = next(g for g in root.iter("Clips") if ref in g)
+        at = list(owner).index(ref)
+        outer = ET.Element("Clip", time="3", duration="4", contentTimeUnit="beats")
+        owner[at] = outer
+        for i in range(depth):
+            group = ET.SubElement(outer, "Clips", timeUnit="beats")
+            if i+1 < depth:
+                outer = ET.SubElement(group, "Clip", time="0", duration="4", contentTimeUnit="beats")
+        ref.set("time", "1")
+        group.append(ref)
+    if seconds:
+        _, clock = worker.archive_model.step_clock(root)
+        for lane in root.findall("Arrangement/Lanes/Lanes"):
+            group = lane.find("Clips")
+            if group.find(".//Notes[@id='sharedNotes']") is None and ref not in group.iter("Clip"):
+                continue
+            markers = [c for c in group if not len(c) and not c.get("reference")]
+            if markers:
+                group[:] = [c for c in group if c not in markers]
+                ET.SubElement(lane, "Clips", timeUnit="beats").extend(markers)
+            group.set("timeUnit", "seconds")
+            for clip in group:
+                start = Fraction(clip.get("time"))
+                end = start + Fraction(clip.get("duration"))
+                clip.attrib.update(time=str(float(clock(start))), duration=str(float(clock(end)-clock(start))),
+                                   contentTimeUnit="beats")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def linked_note_fixture(*, forward=False, cross=False, mode="trim"):
     """One intact note source and a beat-based placement on this or another track."""
     data = shared_note_fixture(loop=mode == "loop")

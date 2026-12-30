@@ -1579,6 +1579,13 @@ class Worker(unittest.TestCase):
         self.assertNotIn("audioLayoutSnapshot", h["report"])
 
     def test_linked_note_layouts(self):
+        self.check_linked_note_layouts(0, False)
+
+    def test_placed_note_layouts(self):
+        for depth, seconds in ((0, True), (1, False), (1, True), (2, False), (2, True)):
+            self.check_linked_note_layouts(depth, seconds)
+
+    def check_linked_note_layouts(self, depth, seconds):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1586,8 +1593,9 @@ class Worker(unittest.TestCase):
         opts = dict(profile="production-daw-v1")
         for fmt, forward, cross, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"),
                 (False, True), (False, True), ("plain", "trim", "loop")):
-            with self.subTest(fmt=fmt, forward=forward, cross=cross, mode=mode):
-                data = case.linked_note_fixture(forward=forward, cross=cross, mode=mode)
+            with self.subTest(fmt=fmt, forward=forward, cross=cross, mode=mode, depth=depth, seconds=seconds):
+                data = case.placed_note_fixture(forward=forward, cross=cross, mode=mode,
+                                                depth=depth, seconds=seconds)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                                                                        resolveNotes=True))
                 h, pack = convert(req, data)
@@ -1603,7 +1611,19 @@ class Worker(unittest.TestCase):
                         key = project.find(".//Notes[@id='sharedNotes']")
                         ref, = project.findall(".//Clip[@reference='sharedNotes']")
                         self.assertEqual(len(ref), 0)
-                        return ([n.attrib for n in key], {k: ref.get(k) for k in
+                        parents = {child: node for node in project.iter() for child in node}
+                        path = []
+                        node = ref
+                        while node.tag == "Clip":
+                            group = parents[node]
+                            path.append((group.get("timeUnit", "beats"), float(node.get("time")),
+                                         float(node.get("duration"))))
+                            node = parents[group]
+                        self.assertEqual(len(path), depth+1)
+                        self.assertEqual(path[-1][0], "seconds" if seconds else "beats")
+                        self.assertEqual(parents[parents[key]].get("timeUnit", "beats"), path[-1][0])
+                        return ([(unit, round(at, 10), round(size, 10)) for unit, at, size in path],
+                                [n.attrib for n in key], {k: ref.get(k) for k in
                                 ("playStart", "playStop", "loopStart", "loopEnd")})
                     self.assertEqual(layout(source), layout(output))
                     if os.getenv("OSTF_DAWPROJECT_XSD"):
@@ -1616,6 +1636,11 @@ class Worker(unittest.TestCase):
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
+                if depth:
+                    at = row["parents"][0][0]
+                    row["parents"][0][0] = "0"
+                    self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+                    row["parents"][0][0] = at
                 row["cursor"]["playStart"] = "0.25"
                 self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
                 row["target"] = row["source"]

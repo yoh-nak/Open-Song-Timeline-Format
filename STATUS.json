@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionPlacedNoteReferencesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "bc8ec6986e95d0352700b183a2daba718988d183",
+    "localImportZipSha256": "eee0dc2452913021fa7284c1901c53513f3943e47d6f0db4e229f50623ef89d9",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py support nestedNoteReferenceLayouts and secondsNoteReferenceLayouts on DAWproject 1.0 production import to OSTFP 1.2/2.0. Restore parent clips and seconds lists via audioLayoutSnapshot.noteReferences and verify normalized placement and replay before export. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 235 tests passed in three partitions without skips. test_placed_note_layouts covers 120 additional combinations with both XSDs, exact score and session bytes, forward references, cross-track playback, modified parents and cursors. test_linked_note_layouts and test_linked_note_guards passed. Both import capabilities and 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py placed_note_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "Intact direct source and beat-based content only. Verified single-child parents at depths one and two. Trimmed sources, branching containers and parent loops excluded. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check shared placements with parent windows and sibling branches. Run python sdk/python/tests/test_conversion_worker.py Worker.test_placed_note_layouts Worker.test_linked_note_layouts Worker.test_linked_note_guards."
+  },
   "conversionSharedNoteReferencesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "c4747dcde537d1fc00cb8d567ae60ce28098477e",
