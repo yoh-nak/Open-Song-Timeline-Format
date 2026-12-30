@@ -1361,6 +1361,31 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="nested-lane-references"></a>
+#### Nested note references · 入れ子の音符参照 · Referencias anidadas a notas · 嵌套音符引用
+
+- 日本語　秒指定のグループを拍単位で再利用するとき、内部で参照する音符も配置先の単位で展開します。展開後の音符は個別編集になります。連動編集には原本を残してください。グループ内の自動化と伸縮は対象外です。
+- English · Reusing a seconds lane group in beats resolves nested notes in the placement clock. Keep the source for linked edits. Split groups exclude automation and warps.
+- Español · Al reutilizar en pulsos un grupo en segundos, las notas se calculan según el destino. Conserve el original para la edición vinculada. Se excluyen automatización y estiramiento en el grupo dividido.
+- 中文　以拍为单位复用秒轨道中的组时，嵌套音符按目标位置展开。联动编辑需保留原件。拆分组不支持自动化和时间伸缩。
+
+Check `nestedLaneReferences` before importing DAWproject 1.0 into OSTFP with
+`--production-daw --resolve-clip-timing --resolve-lane-automation --resolve-notes --ppq 960`.
+Preview reports `LANE_REFERENCES_SPLIT` and `splitLaneReferences=2` even when looping.
+Use plain `arrangement@1` to retain references. Export OSTFP with `--production-daw`.
+
+| nested_reference_fixture · 120 → 87.5 BPM at 1.5 s | Start tick | Duration ticks |
+|---|---:|---:|
+| 1.125 s | 2160 | 480 |
+| 2.7 s | 4560 | 350 |
+| 7 + 1.125 beats | 7800 | 240 |
+| 7 + 2.7 beats | 9312 | 240 |
+| 7 + 4 + 1.125 beats (repeat) | 11640 | 240 |
+
+From the repository root with the development SDK on PYTHONPATH, run
+`python sdk/python/tests/test_conversion_worker.py Worker.test_nested_lane_references Worker.test_nested_lane_reference_limits`.
+Set `OSTF_DAWPROJECT_XSD` to the directory with Project.xsd and MetaData.xsd for both XML checks.
+
 <a id="shared-audio-clocks"></a>
 #### Shared WAV placement · 共有録音の配置 · Posición de una grabación compartida · 共享录音位置
 

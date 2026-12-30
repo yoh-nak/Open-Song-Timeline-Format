@@ -319,6 +319,28 @@ def shared_audio_clock_fixture(*, kind="Clips", forward=False, stop=False, trim=
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def nested_reference_fixture(*, score_only=False, forward=False, inner_forward=False, repeat=False):
+    """A seconds-based shared list contains both a note source and a reference to it."""
+    from xml.etree import ElementTree as ET
+    data = lane_clock_fixture(score_only=score_only)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes")
+    group = lane.find("Clips")
+    group.set("id", "sharedList")
+    if inner_forward:
+        group[:] = reversed(list(group))
+    dest = ET.SubElement(lane, "Clips", timeUnit="beats")
+    parent = ET.SubElement(dest, "Clip", time="7", duration="4", contentTimeUnit="beats", reference="sharedList")
+    if repeat:
+        parent.attrib.update(duration="6", loopStart="0", loopEnd="4")
+    if forward:
+        lane.remove(dest)
+        lane.insert(0, dest)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def shared_clock_fixture(*, score_only=False, kind="Notes", forward=False):
     """Read the same unitless timeline in seconds at source and beats at reference."""
     from xml.etree import ElementTree as ET

@@ -76,10 +76,37 @@ def _split_lane_sources(root, require):
             refs.setdefault(clip.get("reference"), []).append(clip)
     if not refs:
         return 0
-    audio_ids = {el.get("id") for el in root.iter("Audio") if el.get("id")}
+    sources = {n.get("id"): n for n in root.iter() if n.get("id")}
     inherited = set()
     budget, visits = LIMIT, 32768
-    plan = []
+    plan, sizes = [], {}
+    copies = 0
+
+    def detached(source, path, ancestors=()):
+        nonlocal budget, visits, copies
+        require(source not in ancestors, "invalid", "CLIP_CYCLE", path)
+        require(len(ancestors) < 8, "limit", "CLIP_DEPTH", path)
+        if source not in sizes:
+            nodes = list(source.iter())
+            require(all(n.tag in ("Lanes", "Clips", "Clip", "Notes", "Note", "Audio", "File")
+                        for n in nodes), "unsupported", "SHARED_LANE_CLOCK", path)
+            sizes[source] = len(nodes), len(ET.tostring(source, encoding="utf-8"))
+        count, size = sizes[source]
+        visits -= count
+        budget -= size
+        require(visits >= 0 and budget >= 0, "limit", "EXPANSION", path)
+        copies += 1
+        copy = deepcopy(source)
+        # Read every edge from the unmodified ID table. Audio stays linked to
+        # its validated asset and is handled by the audio timing resolver.
+        for item in list(copy.iter()):
+            item.attrib.pop("id", None)
+            key = item.get("reference")
+            if key and sources[key].tag != "Audio":
+                item.append(detached(sources[key], path, ancestors + (source,)))
+                del item.attrib["reference"]
+        return copy
+
     for index, lane in enumerate(list(root.iter("Lanes")), 1):
         if lane.get("timeUnit") != "seconds" and lane not in inherited:
             continue
@@ -92,25 +119,13 @@ def _split_lane_sources(root, require):
             if not placements:
                 continue
             path = f"project.xml//Lanes[{index}]/{child.tag}"
-            # Audio/File is a path into the same validated asset table. Copy
-            # only timeline metadata, never the recording bytes.
-            nodes = list(child.iter())
-            require(all(n.tag in ("Lanes", "Clips", "Clip", "Notes", "Note", "Audio", "File")
-                        and ("reference" not in n.attrib or n.get("reference") in audio_ids) for n in nodes),
-                    "unsupported", "SHARED_LANE_CLOCK", path)
-            visits -= len(nodes) * len(placements)
-            budget -= len(ET.tostring(child, encoding="utf-8")) * len(placements)
-            require(visits >= 0 and budget >= 0, "limit", "EXPANSION", path)
-            plan.extend((placement, child) for placement in placements)
-    # Do not mutate until all sources are checked. Otherwise an earlier
-    # reference could change which later subtrees appear self-contained.
-    for placement, child in plan:
-        copy = deepcopy(child)
-        for item in copy.iter():
-            item.attrib.pop("id", None)
+            for placement in placements:
+                plan.append((placement, detached(child, path)))
+    # Commit only after every source has passed the shared expansion limits.
+    for placement, copy in plan:
         placement.append(copy)
         del placement.attrib["reference"]
-    return len(plan)
+    return copies
 
 
 def lane_clocks(root, require):

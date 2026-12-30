@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNestedLaneReferencesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "cf89077c37886a363b1af1b01d46c2d0952d8143",
+    "localImportZipSha256": "f1f59dcb41e2e8e53ca8222f2eb26c66f5352e47e5ac98f827bb73f80cd239f0",
+    "scope": "Development after 1.1.29, sdk/python/src/ostf_sdk/_daw_timing.py and conversion_worker.py. DAWproject 1.0 nestedLaneReferences resolves nested note references in shared groups with inherited clocks. No release.",
+    "checks": [
+      "Windows x64 Python worker, staged _stretch_v1.dll, 196 passed without skips. 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py Worker.test_nested_lane_references checked 24 Core 6 and OSTFP 1.2/2.0 round trips with exact gates at PPQ 960 and Project/MetaData XSDs. Worker.test_nested_lane_reference_limits checked arrangement@1 preservation, cycles and expansion.",
+      "examples/sdk/conversion-host/check_production_daw.py nested_reference_fixture, 4 inputs in both directions via temporary Studio tests/sdk_conversion.py harness and C++20 client. All 8 OSTFP 2.0/DAWproject outputs per host matched the SDK by bytes or SHA-256."
+    ],
+    "limitations": "Resolved copies lose linked editing. Automation and Warps in split subtrees unsupported. Studio pins 6cd49f4f, native paths in MainComponent.cpp:4616,5307,5778-5786 remain. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check shared Warps and automation. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_nested_lane_references Worker.test_nested_lane_reference_limits."
+  },
   "conversionSharedAudioClocksV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "385acdcb4d2a4bcad63d087c1b9e4be0c32bc2ea",

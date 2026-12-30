@@ -2262,6 +2262,76 @@ class Worker(unittest.TestCase):
         self.failure(dict(source="arrangement@1", target=worker.DAW), json.dumps(model).encode(),
                      "limit", "EXPANSION")
 
+    def test_nested_lane_references(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+            from check_score_daw import projection
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            core = fmt == worker.CORE
+            profile = "score-daw-v1" if core else "production-daw-v1"
+            opts = dict(profile=profile, ppq=960)
+            if not core:
+                opts.update(resolveClipTiming=True, resolveNotes=True, resolveLaneAutomation=True)
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            for forward, inner, repeat in product((False, True), repeat=3):
+                with self.subTest(fmt=fmt, forward=forward, inner=inner, repeat=repeat):
+                    source = case.nested_reference_fixture(score_only=core, forward=forward,
+                                                           inner_forward=inner, repeat=repeat)
+                    h, out = convert(req, source)
+                    self.assertEqual(h["report"]["splitLaneReferences"], 2)
+                    self.assertIn("LANE_REFERENCES_SPLIT", {w["code"] for w in h["warnings"]})
+                    raw = out
+                    if not core:
+                        with ZipFile(BytesIO(out)) as z:
+                            raw = z.read("score.ostf")
+                    clips = json.loads(raw)["tracks"][0]["clips"]
+                    gates = sorted((c["start"] + n["start"], n["duration"]) for c in clips for n in c["notes"])
+                    expected = [(2160, 480), (4560, 350), (7800, 240), (9312, 240)]
+                    if repeat:
+                        expected.append((11640, 240))
+                    self.assertEqual(gates, expected)
+                    _, daw = convert(dict(source=fmt, target=worker.DAW, options=dict(profile=profile)), out)
+                    _, again = convert(req, daw)
+                    if core:
+                        self.assertEqual(projection(out), projection(again))
+                    else:
+                        case.verify(out, again)
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for data in (source, daw):
+                            with ZipFile(BytesIO(data)) as z:
+                                for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                    etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
+    def test_nested_lane_reference_limits(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.nested_reference_fixture(forward=True, inner_forward=True)
+        archive = dict(source=worker.DAW, target="arrangement@1")
+        h, editable = convert(archive, data)
+        self.assertNotIn("LANE_REFERENCES_SPLIT", {w["code"] for w in h["warnings"]})
+        export = dict(source="arrangement@1", target=worker.DAW)
+        _, restored = convert(export, editable)
+        model = json.loads(editable)
+        self.assertEqual(worker.archive_model.unpack(restored, worker.require), model)
+        _, root = worker.archive_model.pack(model, worker.require)
+        group = root.find(".//Clips[@id='sharedList']")
+        repeated = group.find("Clip[@reference]")
+        repeated.set("reference", "sharedList")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(export, json.dumps(model).encode(), "invalid", "CLIP_CYCLE")
+        repeated.set("reference", "sharedNotes")
+        notes = group.find("Clip/Notes")
+        for i in range(185):
+            ET.SubElement(notes, "Note", time=str(3+i), duration=".25", channel="0", key="64")
+            ET.SubElement(group, "Clip", time=str(210+i), duration="0.5", reference="sharedNotes")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(export, json.dumps(model).encode(), "limit", "EXPANSION")
+
     def test_shared_lane_clocks(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -2369,8 +2439,9 @@ class Worker(unittest.TestCase):
         ref = ET.SubElement(lane, "Clips", timeUnit="beats")
         ET.SubElement(ref, "Clip", reference="inherited", time="8", duration="4")
         model["project"] = worker.archive_model.tree(root)
-        self.failure(dict(source="arrangement@1", target=worker.DAW), json.dumps(model).encode(),
-                     "unsupported", "SHARED_LANE_CLOCK")
+        _, shared = convert(dict(source="arrangement@1", target=worker.DAW), json.dumps(model).encode())
+        _, reopened = convert(archive, shared)
+        self.assertEqual(json.loads(reopened), model)
         lane.remove(ref)
         group[0].find("Notes").set("timeUnit", "beats")
         model["project"] = worker.archive_model.tree(root)

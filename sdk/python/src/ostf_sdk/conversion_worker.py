@@ -95,6 +95,7 @@ def capabilities(large=False):
             route["sharedSecondLists"] = True
             route["secondsLanes"] = True
             route["sharedLaneClocks"] = True
+            route["nestedLaneReferences"] = True
             route["noteLoopSnapshot"] = True
             route["noteLoopWindows"] = True
             route["noteLoopCursors"] = True
@@ -127,6 +128,7 @@ def capabilities(large=False):
             if route["source"] == DAW:
                 route["options"].extend(["resolveClipTiming", "resolveLaneAutomation"])
                 route["sharedLaneClocks"] = True
+                route["nestedLaneReferences"] = True
                 route["sharedAudioClocks"] = True
                 route["nestedPanModes"] = ["hold", "linear"]
                 route["secondsAutomation"] = True
