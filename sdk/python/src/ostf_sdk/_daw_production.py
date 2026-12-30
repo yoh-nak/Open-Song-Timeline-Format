@@ -142,11 +142,14 @@ def convert(req, data, budget, require):
     if stops[1] or lane_count:
         model["project"] = archive.tree(root)
     layouts = timing.capture_layout(root) if flatten else {}
+    expand_audio = opts.get("resolveAudioLoops", False)
+    require(type(expand_audio) is bool, "invalid", "OPTION", "/options/resolveAudioLoops")
     timing_info = {}
     if flatten:
         timing_info = clip_timing.inspect(root, archive.step_clock, require, resolve=True,
                                           lane_automation=local_curves, resolve_notes=opts.get("resolveNotes") is True,
-                                          linearize_pan=linearize, local_changes=local_changes)
+                                          linearize_pan=linearize, local_changes=local_changes,
+                                          keep_audio_loops=expand_audio and not printing)
         for key, code in (("panTargets", "MATERIALIZED_PAN"), ("volumeTargets", "MATERIALIZED_VOLUME"), ("mergedTargets", "MERGED_AUTOMATION")):
             if key in timing_info:
                 issues.append(dict(code=code, path="/project/Arrangement/Lanes"))
@@ -172,8 +175,6 @@ def convert(req, data, budget, require):
         archive.resolve_notes(model, root, require, loop_notes_only=True)
     if (resolve or materialize) and loops:
         issues.append(dict(code="NOTE_LOOPS_EXPANDED", path="/project/Arrangement/Lanes"))
-    expand_audio = opts.get("resolveAudioLoops", False)
-    require(type(expand_audio) is bool, "invalid", "OPTION", "/options/resolveAudioLoops")
     rendered = timing.render(root, model, large, require, issues, print_volume=print_volume,
                              print_loops=expand_audio) if printing else []
     if print_volume:
@@ -484,6 +485,9 @@ def convert(req, data, budget, require):
         if timing_info.get("loopStops"):
             report["notPreserved"].append("loop playStop attributes after resolving playback duration")
             warn("LOOP_STOP_RESOLVED", timing_info["loopStops"][0]["path"])
+        if timing_info.get("unmappedAudioLoops"):
+            report["notPreserved"].append("unmapped audio loop boundaries")
+            warn("AUDIO_LOOP_SNAPSHOT_UNAVAILABLE", "/project/Arrangement/Lanes")
         if timing_info.get("relativeWarpWindows"):
             report["notPreserved"].append("shared warp editing and markers outside playback windows")
             warn("RELATIVE_WARPS_RESOLVED", "/project/Arrangement")

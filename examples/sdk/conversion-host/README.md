@@ -1361,6 +1361,31 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="placed-loops"></a>
+#### Nested WAV loops · 入れ子の録音ループ · Bucles WAV anidados · 嵌套录音循环
+
+- 日本語　共有録音の冒頭を親クリップで切り出しても、各配置の再生開始位置とループ範囲を復元できます。ループの編集は配置ごとに独立します。親子関係や連動編集を残すには原本を保管してください。
+- English · A parent trim advances the recording cursor through the loop. Each visible placement exports as an independent loop. Keep the source for parent grouping and linked edits.
+- Español · El recorte del clip padre avanza el cursor de la grabación. Cada posición se exporta como un bucle independiente. Conserve el original para mantener la jerarquía y la edición vinculada.
+- 中文　父片段裁剪后，播放起点随循环推进。每个位置导出为独立的录音循环。请保留原件以保存层级和联动编辑。
+
+Check `placedAudioLoops` on the DAWproject 1.0 → OSTFP 1.2/2.0 production route.
+Import with `--production-daw --resolve-clip-timing --resolve-audio-loops --resolve-lane-automation --ppq 960`.
+Save `report.audioLoopSnapshot` with the exact OSTFP bytes. Export with `--production-daw` and pass the compact JSON object to `--audio-loop-snapshot` in preview and commit.
+Check `report.restoredAudioLoops`. A stale OSTFP gives `LOOP_SOURCE`. A changed cursor that cannot reproduce the windows gives `LOOP_REPLAY`.
+
+`placed_loop_fixture()` reuses a 24 kHz WAV at 120 and 87.5 BPM with loop frames [3000, 7800).
+The table shows the second placement. Fades apply only to visible original boundaries.
+
+| Fixture | Start tick | First frame | Frames per pass | Fade out (ticks) |
+|---|---:|---:|---|---:|
+| default | 5280 | 3000 | 4800 + 2400 | 48 |
+| `trim=True` | 4800 | 6600 | 1200 + 2400 | 48 |
+| `skip=True` | 4800 | 4200 | 3600 | 48 |
+
+When a playable fragment has no exact loop mapping, inspect `AUDIO_LOOP_SNAPSHOT_UNAVAILABLE` and `report.clipTiming.unmappedAudioLoops`. Only listed groups can be restored. Rendered regions and Warps are outside this path.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_placed_audio_loops Worker.test_placed_audio_loop_bounds Worker.test_partial_placed_loop_snapshot Worker.test_placed_loop_tempo_boundary` with the SDK on PYTHONPATH.
+
 <a id="audio-loop-stops"></a>
 #### Loop playback length · 録音ループの再生時間 · Duración del bucle de audio · 录音循环时长
 

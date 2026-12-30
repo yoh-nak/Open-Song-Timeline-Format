@@ -362,6 +362,20 @@ def shared_curve_fixture(*, mode="linear", inherited=True, forward=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def placed_loop_fixture(*, kind="Clips", forward=False, trim=False, skip=False):
+    """One shared recording, a seconds placement and a beat placement with a trimmed cursor."""
+    data = shared_audio_clock_fixture(kind=kind, forward=forward, trim=trim)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    clip = root.find(".//Clip[Audio]")
+    clip.attrib.update(loopStart="0.125", loopEnd="0.325")
+    if skip:
+        clip.set("duration", "0.875")
+        root.find(".//Clip[@reference='sharedAudio']").set("playStart", "1.15625")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def mixed_lane_fixture(*, forward=False, seconds=True, mode="linear", trim=False, relative=False):
     """Place the same recording with local pan and gain before and after a tempo change."""
     from xml.etree import ElementTree as ET

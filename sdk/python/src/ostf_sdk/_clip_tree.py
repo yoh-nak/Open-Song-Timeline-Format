@@ -113,7 +113,7 @@ def containers(root, timelines, require, resolve):
     return local_seconds
 
 
-def expand(root, clock, require, report, second_notes, timelines, local_changes, resolve_warp):
+def expand(root, clock, require, report, second_notes, timelines, local_changes, resolve_warp, keep_audio_loops):
     """Render the visible hierarchy to independent clips, retaining shared media paths."""
     beat, seconds = clock(root)
     visits, remaining = 32768, LIMIT
@@ -255,8 +255,33 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
         edges = parents + ((start, end, clip),)
         if child.tag == "Notes" and "loopStart" in clip.attrib and left > start:
             split = True
+        fade_limits = None
         if child.tag == "Audio":
             intervals = audio_passes(clip, start, left, right, path)
+            if split and keep_audio_loops:
+                # Pass a single visible loop to the native region writer. Its
+                # cursor includes parent trims, including any skipped cycles.
+                visible = []
+                for interval in intervals:
+                    require(len(visible) < 256, "limit", "AUDIO_WINDOWS", path)
+                    visible.append(interval)
+                cursor = visible[0][1]
+                rate = int(child.get("sampleRate"))
+                bounds = (cursor, Fraction(clip.get("loopStart")), Fraction(clip.get("loopEnd")))
+                # A playable fragment may not expose the original loop end.
+                # Keep the previous split result if it cannot be replayed.
+                if (all((value * rate).denominator == 1 for value in bounds)
+                        and Fraction(str(float(cursor))) == cursor
+                        and bounds[2] <= Fraction(child.get("duration"))):
+                    for _ in range(len(visible)-1):
+                        charge(path)
+                    fade_limits = (visible[0][2], visible[-1][2])
+                    intervals = [(left-start, cursor, right-left)]
+                    split = False
+                    report["placedAudioLoops"] = report.get("placedAudioLoops", 0) + 1
+                else:
+                    intervals = visible
+                    report["unmappedAudioLoops"] = report.get("unmappedAudioLoops", 0) + 1
         elif split:
             intervals = passes(clip, left-start, right-start, require, path)
         else:
@@ -303,10 +328,10 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                     if pos+length == stop:
                         fades[1] = max(fades[1], outgoing)
                 attrs.pop("fadeTimeUnit", None)
-                for key, fade in zip(("fadeInTime", "fadeOutTime"), fades):
+                for key, fade, limit in zip(("fadeInTime", "fadeOutTime"), fades, fade_limits or (length, length)):
                     attrs.pop(key, None)
                     if fade:
-                        attrs[key] = str(float(min(length, fade)))
+                        attrs[key] = str(float(min(limit, fade)))
             result = ET.Element("Clip", attrs)
             remaining -= sizes[child] + len(ET.tostring(result, encoding="utf-8"))
             require(remaining >= 0, "limit", "EXPANSION", path)

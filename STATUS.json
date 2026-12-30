@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionPlacedAudioLoopsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d6d6a5409613ff055f365bbfd71072b1c3d127bb",
+    "localImportZipSha256": "adf69dad34f4188b4e4d2317a46d3d43b32526ae3cb47eb3f284d726186cc031",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _clip_tree.py, _daw_production.py and conversion_worker.py support placedAudioLoops on DAWproject 1.0 production import to OSTFP 1.2/2.0. Reuse audioLoopSnapshot for export. No release.",
+    "checks": [
+      "Windows x64 Python worker with staged _stretch_v1.dll, 212 passed without skips. A separate 6-test run includes the two additional mixed-mapping and tempo boundary tests. 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_placed_audio_loops and test_placed_audio_loop_bounds check 24 round trips with Project and MetaData XSDs, WAV bytes, ticks, source frames, fades, old flat output, stale source and replay mismatch.",
+      "examples/sdk/conversion-host/check_production_daw.py placed_loop_fixture, 4 inputs in both directions via temporary Studio tests/sdk_conversion.py harness and C++20 client. All 8 OSTFP 2.0/DAWproject outputs per host matched SDK bytes or SHA-256. Export used audioLoopSnapshot and restored two loops per fixture. Capability paths and example anchor checked."
+    ],
+    "limitations": "Native regions only. Only exact cursors and loop bounds are mapped. Parent grouping and linked editing are lost. Studio pins 6cd49f4f and still uses native MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check restoring shared editing and parent grouping from unchanged placements. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_placed_audio_loops Worker.test_placed_audio_loop_bounds Worker.test_partial_placed_loop_snapshot Worker.test_placed_loop_tempo_boundary."
+  },
   "conversionAudioLoopStopsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0d316913173631ed5f593b1a1e599a9003ae7609",
