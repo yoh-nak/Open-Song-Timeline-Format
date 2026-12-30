@@ -1407,6 +1407,87 @@ class Worker(unittest.TestCase):
         self.failure(dict(req, options=dict(opts, resolveClipTiming=1)), data, "invalid", "OPTION")
         self.failure(dict(req, options=dict(opts, resolveClipTiming=False)), data, "unsupported", "CLIP")
 
+    def test_audio_loop_stop_tempo(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True, resolveAudioLoops=True)
+        for duration in (True, False):
+            model = worker.archive_model.unpack(case.audio_stop_fixture(duration=duration), worker.require)
+            _, root = worker.archive_model.pack(model, worker.require)
+            clip = root.find(".//Clip[Audio]")
+            clip.set("time", "2.6")
+            if duration:
+                clip.set("duration", "0.8375")
+            model["project"] = worker.archive_model.tree(root)
+            data, _ = worker.archive_model.pack(model, worker.require)
+            _, out = convert(dict(source=worker.DAW, target="ostfp@2.0.0", options=opts), data)
+            with ZipFile(BytesIO(out)) as z:
+                regions = json.loads(z.read("session.json"))["audioRegions"]
+            # At 1.5 s the tempo falls from 120 to 87.5 BPM.
+            self.assertEqual([(r["startTick"], r["durationTicks"], r["sourceFrameCount"]) for r in regions[:3]],
+                             [(2496, 384, 4800), (2880, 280, 4800), (3160, 140, 2400)])
+
+    def test_audio_loop_stop_bounds(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.audio_stop_fixture()
+        req = dict(source=worker.DAW, target="arrangement@1", options=dict(resolveClipTiming=True))
+        h, flat = convert(req, data)
+        self.assertIn("LOOP_STOP_RESOLVED", {w["code"] for w in h["warnings"]})
+        _, root = worker.archive_model.pack(json.loads(flat), worker.require)
+        clip = root.find(".//Clip[Audio]")
+        self.assertNotIn("playStop", clip.attrib)
+        self.assertEqual(float(clip.get("duration")), 1)
+        for duration in (True, False):
+            with self.assertRaises(worker.Problem) as caught:
+                case.audio_stop_fixture(duration=duration, stop="0.1")
+            self.assertEqual(caught.exception.code, "PLAY_STOP")
+
+    def test_audio_loop_stops(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True, resolveAudioLoops=True)
+        for fmt, seconds, duration in product(("ostfp@1.2.0", "ostfp@2.0.0"), (False, True), (False, True)):
+            with self.subTest(fmt=fmt, seconds=seconds, duration=duration):
+                data = case.audio_stop_fixture(duration=duration, seconds=seconds)
+                archive = dict(source=worker.DAW, target="arrangement@1")
+                header, editable = convert(archive, data)
+                self.assertNotIn("LOOP_STOP_RESOLVED", {w["code"] for w in header["warnings"]})
+                _, original = convert(dict(source="arrangement@1", target=worker.DAW), editable)
+                self.assertEqual(worker.archive_model.unpack(original, worker.require), json.loads(editable))
+                req = dict(source=worker.DAW, target=fmt, options=opts)
+                h, pack = convert(req, data)
+                self.assertIn("LOOP_STOP_RESOLVED", {w["code"] for w in h["warnings"]})
+                self.assertEqual(h["report"]["clipTiming"]["loopStops"],
+                                 [dict(path="project.xml//Clips[3]/Clip[1]", span="duration" if duration else "playStop")])
+                back = dict(profile=opts["profile"], audioLoopSnapshot=h["report"]["audioLoopSnapshot"])
+                result, daw = convert(dict(source=fmt, target=worker.DAW, options=back), pack)
+                self.assertEqual(result["report"]["restoredAudioLoops"], 1)
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(data)) as z:
+                    wav = z.read(next(n for n in z.namelist() if n.endswith(".wav")))
+                for output in (pack, again):
+                    with ZipFile(BytesIO(output)) as z:
+                        session = json.loads(z.read("session.json"))
+                        asset, = session["assets"]
+                        self.assertEqual(z.read(asset["uri"]), wav)
+                        regions = session["audioRegions"]
+                        self.assertEqual(len(regions), 3 if seconds else 4)
+                        self.assertEqual([(r["startTick"], r["durationTicks"], r["sourceStartFrame"],
+                                           r["sourceFrameCount"]) for r in regions[:3]],
+                                         [(480, 384, 2400, 4800), (864, 384, 2400, 4800), (1248, 192, 2400, 2400)])
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for source in (data, daw):
+                        with ZipFile(BytesIO(source)) as z:
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
     def test_production_audio_loops(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -2231,8 +2312,16 @@ class Worker(unittest.TestCase):
         _, root = worker.archive_model.pack(model, worker.require)
         clip = root.find(".//Clips[@id='sharedCurves']/Clip")
         original = dict(clip.attrib)
-        for changes, code in ((dict(loopStart="0", loopEnd="2"), "LOOP_STOP"),
-                              (dict(fadeInTime="0.125"), "FADE_CLOCK"),
+        clip.attrib.update(loopStart="0", loopEnd="2")
+        model["project"] = worker.archive_model.tree(root)
+        looped = worker.archive_model.pack(model, worker.require)[0]
+        resolve = dict(req, options=dict(resolveClipTiming=True, resolveLaneAutomation=True))
+        self.failure(resolve, looped, "unsupported", "AUTOMATION_JUMP")
+        clip.set("loopEnd", "4")
+        model["project"] = worker.archive_model.tree(root)
+        report, _ = convert(resolve, worker.archive_model.pack(model, worker.require)[0])
+        self.assertEqual(report["report"]["clipTiming"]["loopStops"][0]["span"], "duration")
+        for changes, code in ((dict(fadeInTime="0.125"), "FADE_CLOCK"),
                               (dict(contentTimeUnit="seconds"), "NESTED_CLOCK")):
             clip.attrib = dict(original, **changes)
             model["project"] = worker.archive_model.tree(root)
@@ -2295,14 +2384,17 @@ class Worker(unittest.TestCase):
         clip = root.find(".//Clip[Warps]")
         clip.attrib.update(loopStart="0", loopEnd="0.75", duration="0.45")
         model["project"] = worker.archive_model.tree(root)
-        self.failure(dict(source="arrangement@1", target=worker.DAW),
-                     json.dumps(model).encode(), "unsupported", "LOOP_STOP")
+        with_stop, _ = worker.archive_model.pack(model, worker.require)
         del clip.attrib["playStop"]
         model["project"] = worker.archive_model.tree(root)
         data, _ = worker.archive_model.pack(model, worker.require)
         opts = dict(profile="production-daw-v1", resolveClipTiming=True, splitWarpMarkers=True, ppq=960)
         req = dict(source=worker.DAW, target="ostfp@2.0.0", options=opts)
         h, out = convert(req, data)
+        stop_report, stop_out = convert(req, with_stop)
+        self.assertIn("LOOP_STOP_RESOLVED", {w["code"] for w in stop_report["warnings"]})
+        with ZipFile(BytesIO(out)) as before, ZipFile(BytesIO(stop_out)) as after:
+            self.assertEqual(before.read("session.json"), after.read("session.json"))
         self.assertEqual(h["report"]["clipTiming"]["relativeWarpWindows"], 3)
         with ZipFile(BytesIO(out)) as z:
             regions = json.loads(z.read("session.json"))["audioRegions"]

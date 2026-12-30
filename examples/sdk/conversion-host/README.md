@@ -1361,6 +1361,30 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="audio-loop-stops"></a>
+#### Loop playback length · 録音ループの再生時間 · Duración del bucle de audio · 录音循环时长
+
+- 日本語　録音ループはクリップの長さまで繰り返します。長さを省略したときは再生終了位置から開始位置を引いた長さを使います。親の再生範囲を超える部分は切り詰めます。両方の設定を保持するには原本か編集用データを残してください。
+- English · A loop runs for the clip duration. If omitted, subtract playback start from stop. The parent window can shorten playback. Keep the source or editable archive for both settings.
+- Español · El bucle dura lo que indique el clip. Si falta la duración, se resta el inicio al final de reproducción. El clip padre puede acortarlo. Conserve el original o el archivo editable para mantener ambos ajustes.
+- 中文　循环播放到片段指定的时长。省略时长时，以播放终点减去起点计算。播放范围受父片段限制。请保留原件或可编辑数据以保存两项设置。
+
+Check `audioLoopStops` for DAWproject 1.0 → OSTFP 1.2/2.0 or `arrangement@1`.
+Use `--production-daw --resolve-clip-timing --resolve-audio-loops --ppq 960` for OSTFP.
+Check `LOOP_STOP_RESOLVED` and each `report.clipTiming.loopStops` entry’s `path` and `span`.
+Export with `--production-daw` and the matching `audioLoopSnapshot` to restore the loop.
+The original `playStop` survives in plain `arrangement@1` only. A stop at or before the start returns `PLAY_STOP`.
+
+`audio_stop_fixture()` places a 24 kHz WAV at tick 480 at 120 BPM. Playback and loop start at 0.1 s.
+The loop ends at 0.3 s. Both rows produce two full passes and a short final pass.
+
+| duration | playStop | span | Start ticks | Frames per pass |
+|---|---:|---|---|---|
+| 1 beat or 0.5 s | 0.25 s | duration | 480, 864, 1248 | 4800, 4800, 2400 |
+| omitted | 0.6 s | playStop | 480, 864, 1248 | 4800, 4800, 2400 |
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_audio_loop_stops Worker.test_audio_loop_stop_bounds Worker.test_audio_loop_stop_tempo Worker.test_relative_warp_passes Worker.test_mixed_seconds_guards` with the SDK on PYTHONPATH.
+
 <a id="relative-warp-placement"></a>
 #### Relative warp placement · 伸縮付き録音の相対配置 · Ajuste temporal relativo · 伸缩录音的相对位置
 
@@ -1385,7 +1409,7 @@ The earlier limit wins. The last row uses `trim=True` on the second placement.
 | 87.5 (trim) | 4800 | 352 | 10000 | 4400 |
 
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_relative_warp_placements Worker.test_relative_warp_bounds Worker.test_relative_warp_passes Worker.test_relative_warp_frame_grid` with the SDK on PYTHONPATH.
-Production requires frame-aligned endpoints. Combining a loop and a playback stop returns `LOOP_STOP`.
+Production requires frame-aligned endpoints. See [loop playback length](#audio-loop-stops) when a loop also specifies a playback stop.
 
 <a id="mixed-seconds"></a>
 #### Recording with local automation · 録音と制御点の一括配置 · Grabación con automatización local · 录音与局部自动化

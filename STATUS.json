@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionAudioLoopStopsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "0d316913173631ed5f593b1a1e599a9003ae7609",
+    "localImportZipSha256": "66681b7e631f0cace10ef95aeb193a4058e7b6e4385d05b8d96ef2ce52a058b3",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _arrangement_archive.py, _daw_production.py and conversion_worker.py support audioLoopStops on DAWproject 1.0 import to arrangement@1 and OSTFP 1.2/2.0. Explicit duration controls loop playback, otherwise derive it from playStop minus playStart. No release.",
+    "checks": [
+      "Windows x64 Python worker with staged _stretch_v1.dll, 209 tests passed without skips. Separate focused run passed 6 tests including additional test_audio_loop_stop_tempo. 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_audio_loop_stops and test_audio_loop_stop_bounds checked 8 round trips with Project and MetaData XSDs, preserved WAV bytes, loop restoration via audioLoopSnapshot, exact ticks and frames, invalid spans and editable archive preservation. Verified relative warp and local automation guards.",
+      "examples/sdk/conversion-host/check_production_daw.py audio_stop_fixture, 4 inputs in both directions via temporary Studio tests/sdk_conversion.py harness and C++20 client. All 8 OSTFP 2.0/DAWproject outputs per host matched SDK bytes or SHA-256. Snapshot restoration tested separately in worker. Capability paths and localized example anchor checked."
+    ],
+    "limitations": "Resolved playback loses the redundant playStop attribute. Nonpositive stop spans rejected. Discontinuous linear automation remains unsupported. Studio pins 6cd49f4f and still uses native MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check shared audio loop restoration after nested placement and trims. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_audio_loop_stops Worker.test_audio_loop_stop_bounds Worker.test_audio_loop_stop_tempo."
+  },
   "conversionRelativeWarpPlacementsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "303361183afba5ab38d42515034d0327797fbc12",

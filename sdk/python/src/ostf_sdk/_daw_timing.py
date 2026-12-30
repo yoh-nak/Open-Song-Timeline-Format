@@ -238,6 +238,7 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
     """Validate references even on passthrough. Expand only on explicit request."""
     original = root
     relative_warps = 0
+    loop_stops = []
     lane_count = split = 0
     if root.find(".//Lanes[@timeUnit='seconds']") is not None:
         if not resolve:
@@ -276,6 +277,21 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
             nested_lanes += int(content.tag == "Lanes")
             seconds_fades += int(clip.get("fadeTimeUnit") == "seconds")
             audio = content.tag == "Audio"
+            # The loop bounds control the source cursor. playStop only sets
+            # the outer span when duration is absent. Leave note policy to
+            # the existing note resolver and never edit the archived source.
+            loop_stop = (content.tag in ("Audio", "Warps", "Clips", "Lanes")
+                         and "loopStart" in clip.attrib and "playStop" in clip.attrib)
+            explicit_span = loop_stop and "duration" in clip.attrib
+            if loop_stop:
+                require(Fraction(clip.get("playStop")) > Fraction(clip.get("playStart", "0")),
+                        "invalid", "PLAY_STOP", path)
+                if resolve:
+                    loop_stops.append(dict(path=path, span="duration" if explicit_span else "playStop"))
+                if explicit_span:
+                    bounds += 1
+                    if resolve:
+                        del clip.attrib["playStop"]
             if content.tag == "Notes" and (clip.get("contentTimeUnit") == "seconds"
                                             or content.get("timeUnit") == "seconds"):
                 require((clips in direct_groups or clips in nested_groups) and
@@ -317,8 +333,7 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
                     if "playStop" in clip.attrib:
                         require(Fraction(clip.get("playStop")) > Fraction(clip.get("playStart", "0")),
                                 "invalid", "PLAY_STOP", path)
-                        require(local_notes or "loopStart" not in clip.attrib, "unsupported", "LOOP_STOP", path)
-                        bounds += 1
+                        bounds += int(not explicit_span)
                     continue
             is_warp = content.tag == "Warps"
             require(clip.get("contentTimeUnit", "beats") == ("seconds" if audio else "beats"),
@@ -341,13 +356,12 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
                     del clip.attrib["reference"]
             start = Fraction(clip.attrib["time"])
             duration = Fraction(clip.get("duration", "0"))
-            if "playStop" in clip.attrib:
+            if "playStop" in clip.attrib and not explicit_span:
                 bounds += 1
                 span = Fraction(clip.attrib["playStop"]) - Fraction(clip.get("playStart", "0"))
                 require(span > 0, "invalid", "PLAY_STOP", path)
-                if "loopStart" in clip.attrib:
-                    # The archive can carry both fields. Only the beat-content
-                    # note importer resolves their precedence before flattening.
+                if "loopStart" in clip.attrib and not loop_stop:
+                    # The beat-content note importer resolves note stops.
                     require(not resolve and (not in_seconds or clip.get("contentTimeUnit") == "beats")
                             and content.tag == "Notes"
                             and content.get("timeUnit", "beats") == "beats",
@@ -393,6 +407,8 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
         # Preflight the same bounded placement walk without mutating the archive.
         inspect(deepcopy(original), clock, require, resolve=True, lane_automation=True, resolve_notes=True)
     result = dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
+    if loop_stops:
+        result["loopStops"] = loop_stops
     if split and resolve:
         result["splitLaneReferences"] = split
     if lane_count:

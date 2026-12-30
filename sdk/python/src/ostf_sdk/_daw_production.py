@@ -481,6 +481,9 @@ def convert(req, data, budget, require):
         warn("LANE_SECONDS_RESOLVED", "/project/Arrangement/Lanes")
     if timing_info:
         report["clipTiming"] = timing_info
+        if timing_info.get("loopStops"):
+            report["notPreserved"].append("loop playStop attributes after resolving playback duration")
+            warn("LOOP_STOP_RESOLVED", timing_info["loopStops"][0]["path"])
         if timing_info.get("relativeWarpWindows"):
             report["notPreserved"].append("shared warp editing and markers outside playback windows")
             warn("RELATIVE_WARPS_RESOLVED", "/project/Arrangement")

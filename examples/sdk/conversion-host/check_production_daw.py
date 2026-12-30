@@ -88,6 +88,25 @@ def add_pickup_loop(score):
         clip["notes"].append(dict(note, id=f"pass{i}", start=i*960+240, duration=480))
 
 
+def audio_stop_fixture(*, duration=True, stop=None, seconds=False):
+    """A 24 kHz WAV loops from 0.1 to 0.3 seconds, ending on a partial pass."""
+    _, data = worker.prepare(EXPORT, fixture(standalone=True))
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    group = next(g for g in root.iter("Clips") if g.find("Clip/Audio") is not None)
+    clip = group[0]
+    if seconds:
+        group.set("timeUnit", "seconds")
+        clip.attrib.update(time="0.25", duration="0.5")
+        del group[1:]
+    clip.attrib.update(loopStart="0.1", loopEnd="0.3", playStart="0.1",
+                       playStop=stop if stop is not None else ("0.25" if duration else "0.6"))
+    if not duration:
+        del clip.attrib["duration"]
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def cursor_fixture(play="0.875"):
     """Shared native WAV with a playback cursor in the first note of a loop."""
     req = dict(EXPORT, options=dict(EXPORT["options"], noteLoopTicks={"c01": 960}))

@@ -613,6 +613,9 @@ def convert(src, dst, data, require, options):
     if info.get("secondsAutomation") and resolved:
         warnings.append(dict(code="AUTOMATION_SECONDS_RESOLVED", path="/project/Arrangement/Lanes"))
         losses.append("seconds automation clock and original point grouping")
+    if info.get("loopStops"):
+        losses.append("loop playStop attributes after resolving playback duration")
+        warnings.append(dict(code="LOOP_STOP_RESOLVED", path=info["loopStops"][0]["path"]))
     if info.get("splitLaneReferences") and resolved:
         warnings.append(dict(code="LANE_REFERENCES_SPLIT", path="/project/Arrangement/Lanes"))
         losses.append("shared editing across inherited lane clocks")
